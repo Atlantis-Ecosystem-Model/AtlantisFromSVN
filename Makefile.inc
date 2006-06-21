@@ -1,0 +1,39 @@
+BASEDIR = /cluster1/roger/atlantis
+
+INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
+	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantismain/include \
+	-I$(BASEDIR)/atmanage/include -I$(BASEDIR)/atphysics/include \
+	-I$(BASEDIR)/sjwlib/include -I. -I$(BASEDIR)/atlantismain
+
+LIBDIRS = -L$(BASEDIR)/atassess -L$(BASEDIR)/atecology \
+	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantismain \
+	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics \
+	-L$(BASEDIR)/sjwlib -I. -L$(BASEDIR)/unix -L$(BASEDIR)/netcdf/lib
+
+LIBS =
+#LIBS += 
+
+#OPT =
+#OPT += -O0 -pipe
+
+DGB =
+DBG += -g
+
+WARN =
+#WARN += -Wnon-virtual-dtor
+#WARN += -fstrict-prototype
+WARN += -Wall
+WARN += -Wno-pointer-arith
+#WARN += -Wreorder
+#WARN += -Woverloaded-virtual
+
+INCLUDE = $(INCLUDES)
+
+CFLAGS =  $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
+
+LDFLAGS = $(LIBDIRS) $(EF) $(LIBS) 
+
+
+%.o:    %.cxx 
+	$(XC) -c $< $(XFLAGS) 
+

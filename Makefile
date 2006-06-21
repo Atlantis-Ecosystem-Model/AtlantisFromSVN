@@ -1,0 +1,17 @@
+all:
+	$(MAKE) -C atassess
+	$(MAKE) -C atecology
+	$(MAKE) -C ateconomic
+	$(MAKE) -C atmanage
+	$(MAKE) -C atphysics
+	$(MAKE) -C sjwlib
+	$(MAKE) -C atlantismain
+
+clean:
+	$(MAKE) -C atassess clean
+	$(MAKE) -C atecology clean
+	$(MAKE) -C ateconomic clean
+	$(MAKE) -C atmanage clean
+	$(MAKE) -C atphysics clean
+	$(MAKE) -C sjwlib clean
+	$(MAKE) -C atlantismain clean

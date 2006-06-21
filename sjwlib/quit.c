@@ -1,0 +1,43 @@
+/*
+
+    File:           quit.c
+    
+    Created:        Mon May 24 14:44:35 EST 1993
+    
+    Author:         Stephen Walker
+                    CSIRO Division of Oceanography
+    
+    Purpose:        Print an error message and exit.
+    
+    Arguments:      Variable arguments, in the style of printf()
+
+    Revisions:      none
+
+    $Id$
+
+*/
+
+#include <stdarg.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include "sjwlib.h"
+
+
+/** Print an error message and exit the process.
+  *
+  * @param format printf-like format string.
+  * @param ellipsis list of variable arguments appropriate to
+  *        the format specified.
+  */
+void quit(char *format, ...)
+{
+    va_list args;
+
+    fflush( stdout );
+    fflush( stderr );
+    va_start(args,format);
+    vfprintf(stderr,format,args);
+    va_end(args);
+    //exit(1);
+    abort();
+}

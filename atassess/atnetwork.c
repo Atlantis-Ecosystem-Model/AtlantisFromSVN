@@ -1,0 +1,298 @@
+/*********************************************************************
+
+    File:           atnetwork.c
+    
+    Created:        20/12/2003
+    
+    Author:         Beth Fulton
+    
+    Purpose:        Routine to calculate network based indices. Much of	the code is adapted
+					from Villy Christensen's Ecopath with Ecosim visual basic code
+					Modified from general bay version of sampling model
+
+    Arguments:      bm - Pointer to box model.
+
+    Returns:        void
+    
+    Revisions:      8/8/2004 Created from southeast network.c
+
+					11/9/2004 Removed Ecopath routines
+
+					22/9/2004 Replaced numbers in switch statements with id
+					guild numbers.
+
+					22/10/2004 Replaced K_num_tot with K_num_tot_assess
+
+					16/8/2005 Put in default case for all switch statements
+					
+
+*********************************************************************/
+
+#include <stdio.h>
+#include <ctype.h>
+#include <math.h>
+#include <sjwlib.h>
+#include "atsample.h"
+
+void CalcNetworkInfo(MSEBoxModel *bm, int z)
+/* This calculates the network information for use by network indices
+Assumes no immigration, emigration for all groups despite the fact fish move around
+and plankton are advected as the production, consumption etc estimates come from within
+the main biological calculations in Atlantis and the advection etc terms aren't recorded there.		
+*/
+{
+	int j, k, sp;
+	double  eatsum, exsum, imsum, prodsum, biomsum, respsum, 
+		u, pcalc, ge, aprop, afprop;
+
+	for(j=0; j<netwk_tetot_id+1; j++)
+		netwkindx[j][z] = 0.0;
+
+	if( verbose > 1 )
+		fprintf(stderr, "Calculating network info\n");
+
+	eatnetwk[0][z] = 0;
+	prodnetwk[0][z] = 0.0;
+	biomnetwk[0][z] = 0.0;
+	exportnetwk[0][z] = 0;
+	respnetwk[0][z] = 0;
+	importnetwk[0][z] = 0.0;
+	mortnetwk[0][z] = 0.0;
+	for(j=0; j<bm->K_num_tot_assess; j++){
+		if(z != bm->nfzones){
+			sp = SPpreyid[j];
+			switch(j)
+				{
+				case PLinv_id:  
+				case PSinv_id:  
+				case MBpred_id:  /* Phytoplankton and Microphytobenthos */
+					eatnetwk[j+1][z] = 0;
+					prodnetwk[j+1][z] = sampleprod[sp][z];
+					biomnetwk[j+1][z] = samplebiom[sp][z];
+					exportnetwk[j+1][z] = 0;
+					importnetwk[j+1][z] = 0.0;
+					break;
+				case ZSinv_id:
+				case ZMinv_id:
+				case ZLinv_id:
+				case ZGinv_id:  /* Zooplankton */
+					eatnetwk[j+1][z] = sampleeat[sp-2][z];
+					prodnetwk[j+1][z] = sampleprod[sp][z];
+					u = drandom(1, 3);
+					ge = u / 10;
+					pcalc = ge * eatnetwk[j+1][z];
+					if( pcalc < prodnetwk[j+1][z])
+						prodnetwk[j+1][z] = pcalc;
+					biomnetwk[j+1][z] = samplebiom[sp][z];
+					exportnetwk[j+1][z] = 0;
+					importnetwk[j+1][z] = 0.0;
+					break;	
+				case CEPinv_id:
+				case PWNinv_id:
+				case BDpred_id:
+				case BCpred_id:
+				case BFSpred_id:
+				case BFFpred_id:
+				case BFDpred_id:
+				case BGpred_id:
+				case BMSpred_id:
+				case BMLpred_id:
+				case BMDpred_id: /* Cephalopods, prawns and benthos */
+					eatnetwk[j+1][z] = sampleeat[sp-2][z];
+					prodnetwk[j+1][z] = sampleprod[sp][z];
+					u = drandom(1, 3);
+					ge = u / 10;
+					pcalc = ge * eatnetwk[j+1][z];
+					if( pcalc < prodnetwk[j+1][z])
+						prodnetwk[j+1][z] = pcalc;
+					biomnetwk[j+1][z] = samplebiom[sp][z];
+					sp = SPAguildid[j] - CEPguild_id;
+					exportnetwk[j+1][z] = invstockinfo[fcatch_id][sp][z] / (zonearea[z] + TINY);
+					importnetwk[j+1][z] = 0.0;
+					break;	
+				case MApred_id:
+				case SGpred_id:  /* Macrophytes */
+					eatnetwk[j+1][z] = 0;
+					prodnetwk[j+1][z] = sampleprod[j][z];
+					biomnetwk[j+1][z] = samplebiom[j][z];
+					exportnetwk[j+1][z] = invstockinfo[fcatch_id][sp][z] / (zonearea[z] + TINY);
+					importnetwk[j+1][z] = 0.0;
+					break;
+				case FPLeatj_id:
+				case FPLeata_id:
+				case FPOeatj_id:
+				case FPOeata_id:
+				case FPSeatj_id:
+				case FPSeata_id:
+				case FVDeatj_id:
+				case FVDeata_id:
+				case FVVeatj_id:
+				case FVVeata_id:
+				case FVSeatj_id:
+				case FVSeata_id:
+				case FVBeatj_id:
+				case FVBeata_id:
+				case FVTeatj_id:
+				case FVTeata_id:
+				case FVOeatj_id:
+				case FVOeata_id:
+				case FMMeatj_id:
+				case FMMeata_id:
+				case FMNeatj_id:
+				case FMNeata_id:
+				case FBPeatj_id:
+				case FBPeata_id:
+				case FDDeatj_id:
+				case FDDeata_id:
+				case FDEeatj_id:
+				case FDEeata_id:
+				case FDSeatj_id:
+				case FDSeata_id:
+				case FDBeatj_id:
+				case FDBeata_id:
+				case FDCeatj_id:
+				case FDCeata_id:
+				case FDOeatj_id:
+				case FDOeata_id:
+				case FDFeatj_id:
+				case FDFeata_id:
+				case FDMeatj_id:
+				case FDMeata_id:
+				case FDPeatj_id:
+				case FDPeata_id:
+				case SHBeatj_id:
+				case SHBeata_id:
+				case SHDeatj_id:
+				case SHDeata_id:
+				case SHCeatj_id:
+				case SHCeata_id:
+				case SHPeatj_id:
+				case SHPeata_id:
+				case SHReatj_id:
+				case SHReata_id:
+				case SSKeatj_id:
+				case SSKeata_id:
+				case SBeatj_id:
+				case SBeata_id:
+				case SPeatj_id:
+				case SPeata_id:
+				case PINeatj_id:
+				case PINeata_id:
+				case REPeatj_id:
+				case REPeata_id:
+				case WHBeatj_id:
+				case WHBeata_id:
+				case WHTeatj_id:
+				case WHTeata_id:
+				case WDGeatj_id:
+				case WDGeata_id:  /* Vertebrates */
+					if(j/2 - floor(j/2) > 0){
+						aprop = 1 - pop_fraction[0][sp][z];
+						afprop = 1 - pop_fraction[1][sp][z];
+					}
+					else {
+						aprop = pop_fraction[0][sp][z];
+						afprop = pop_fraction[1][sp][z];
+					}
+					eatnetwk[j+1][z] = stockinfo[seat_id][sp][z] * aprop;
+					prodnetwk[j+1][z] = stockinfo[sprod_id][sp][z] * aprop;
+					u = drandom(1, 3);
+					ge = u / 10;
+					pcalc = ge * eatnetwk[j+1][z];
+					if( pcalc < prodnetwk[j+1][z])
+						prodnetwk[j+1][z] = pcalc;
+					biomnetwk[j+1][z] = stockinfo[sbiomass_id][sp][z] * aprop / (zonearea[z] + TINY);
+					exportnetwk[j+1][z] = stockinfo[stotcatch_id][sp][z] * afprop / (zonearea[z] + TINY);
+					importnetwk[j+1][z] = 0.0;
+					break;
+				case DLpred_id:
+				case DLsedpred_id:
+				case DRpred_id:
+				case DRsedpred_id:  /* Detritus - spreads carrion across the other detritus types */
+					eatnetwk[j+1][z] = 0;
+					prodnetwk[j+1][z] = 0;
+					biomnetwk[j+1][z] = samplebiom[sp][z] + DiscardFate[sp-DLinv_id] * samplebiom[DCinv_id][z];
+					exportnetwk[j+1][z] = 0;
+					importnetwk[j+1][z] = detrit_import[sp-DLinv_id][z];
+					respnetwk[j+1][z] = 0;
+					break;
+				default:
+					quit("No such species network id defined (%d) - how did it get here?\n", j);
+					break;
+			}
+
+			mortnetwk[j+1][z] = prodnetwk[j+1][z] / (biomnetwk[j+1][z] + TINY);
+			netwkindx[netwk_cons_id][z] += eatnetwk[j+1][z];
+			netwkindx[netwk_prod_id][z] += prodnetwk[j+1][z];
+			netwkindx[netwk_biom_id][z] += biomnetwk[j+1][z];
+			netwkindx[netwk_ex_id][z] += exportnetwk[j+1][z];
+			netwkindx[netwk_imm_req_id][z] += importnetwk[j+1][z];
+		} else {
+			/* For system as a whole */
+			eatsum = 0;
+			prodsum = 0;
+			biomsum = 0;
+			exsum = 0;
+			imsum = 0;
+			respsum = 0;
+			for(k=0; k<bm->nfzones; k++){
+				eatsum += eatnetwk[j+1][k];
+				prodsum += prodnetwk[j+1][k];
+				biomsum += biomnetwk[j+1][k];
+				exsum += exportnetwk[j+1][k];
+				imsum += importnetwk[j+1][k];
+				respsum += respnetwk[j+1][k];
+			}
+			eatnetwk[j+1][z] = eatsum;
+			prodnetwk[j+1][z] = prodsum;
+			biomnetwk[j+1][z] = biomsum;
+			exportnetwk[j+1][z] = exsum;
+			importnetwk[j+1][z] = imsum;
+			respnetwk[j+1][z] = respsum;
+
+			mortnetwk[j+1][z] = prodsum / (biomsum + TINY);
+			netwkindx[netwk_cons_id][z] += eatnetwk[j+1][z];
+			netwkindx[netwk_prod_id][z] += prodnetwk[j+1][z];
+			netwkindx[netwk_biom_id][z] += biomnetwk[j+1][z];
+			netwkindx[netwk_ex_id][z] += exportnetwk[j+1][z];
+			netwkindx[netwk_imm_req_id][z] += importnetwk[j+1][z];
+
+			/* For ECOPATH calculation purposes, make sure there is an entry
+			for each group in each zone. Where a group is missing set the
+			biomass to minpool and the production etc estimates to the level
+			matching the average per biomass unit from the areas with the 
+			group present. Assume no export or import for these "missing" 
+			groups in the zone they're missing from */		
+			for(k=0; k<bm->nfzones; k++){
+				if(!biomnetwk[j+1][k]){
+					biomnetwk[j+1][k] = minpool;
+					eatnetwk[j+1][k] = eatsum * biomnetwk[j+1][k] / (biomsum + TINY);
+					prodnetwk[j+1][k] = prodsum * biomnetwk[j+1][k] / (biomsum + TINY);
+					respnetwk[j+1][k] = respsum * biomnetwk[j+1][k] / (biomsum + TINY);
+				}
+			}
+		}
+	}
+
+	CalcTotalPP(bm,z);
+
+	return;
+
+}
+
+void CalcTotalPP(MSEBoxModel *bm, int z)
+/* Calculates total primary production */
+{
+	int i;
+    double totPP = 0;
+    
+	for(i=0; i<bm->K_num_live+1; i++)
+        if(!CON[i])
+			totPP += prodnetwk[i][z];
+
+	netwkindx[netwk_pprod_id][z] = totPP;
+
+	return;
+
+}
+

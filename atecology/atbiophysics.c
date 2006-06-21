@@ -1,0 +1,493 @@
+/****************************************************************************
+    File:		atbiophysics.c 
+	Created:	5/10/2005
+	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2005
+				Based on work by Ouyang and Fulton for Port Phillip Bay
+	Purpose:	C file for running the environmental conditions (light,
+				temperature etc) for use in the ecological models in south east. 
+    Note:  
+    Revisions: 	5/10/2005 Created from atbiology.c (moved biophysical routines 
+					to this file)
+
+**************************************************************************
+
+  Table 1. Summary of Model State Variables.
+
+Description	Symbol					Units
+------------------              ------------
+Large phytoplankton				PL	mg N m-3
+Small phytoplankton (pico)		PS	mg N m-3
+Dinoflagellates					DF	mg N m-3
+Seagrass						SG	mg N m-2
+Macroalgae						MA	mg N m-2
+Microphytobenthos				MB	mg N m-2
+Small planktivorous fish        FPS special
+Large planktivorous fish        FPL special
+Other planktivorous fish        FPO special
+Deep piscivorous fish           FVD special
+Vulnerable piscivorous fish     FVV special
+Shallow piscivorous fish        FVS special
+Other piscivorous fish          FVB special
+Large piscivorous fish (tuna)   FVT special
+Other tuna                      FVO special
+Migratory mesopelagics fish     FMM special
+Non-migratory mesopelagics fish FMN special
+Benthopelagics                  FBP special
+Herbivorous demersal fish       FDE special
+Shallow demersal fish           FDS special
+Other shallow demersal fish     FDB special
+Deep demersal fish              FDD special
+Other deep demersal fish        FDC special
+Longlived deep demersal fish    FDO special
+Flat deep demersal fish         FDF special
+Protected demersal fish         FDP special
+Miscellaneous demersal fish     FDM special
+Demersal sharks                 SHD special
+Dogfish                         SHC special
+Other demersal sharks           SHB special
+Pelagic sharks                  SHP special
+Reef sharks                     SHR special
+Skates and rays                 SSK special
+Seabirds                        SB  special
+Penguins                        SP  special
+Pinnipeds                       PIN special
+Reptiles						REP special
+Baleen whales                   WHB special
+Small toothed whales            WHS special
+Toothed whales                  WHT special
+Dugongs                         WDG special
+Prawns                          PWN mg N m-3
+Cephalopods                     CEP mg N m-3
+Gelatinous zooplankton			ZG	mg N m-3  
+Large carnivorous zooplankton	ZL	mg N m-3
+Mesozooplankton					ZM	mg N m-3
+Small zooplankton				ZS	mg N m-3
+Pelagic associated bacteria		PB	mg N m-2
+Sedimentary bacteria			BB	mg N m-2
+Meiobenthos						BO	mg N m-2
+Deposit feeders					BD	mg N m-2
+Benthic infaunal carnivores		BC	mg N m-2
+Benthic grazers					BG	mg N m-2
+Benthic filter feeders shallow	BFS	mg N m-2
+Benthic filter feeders deep		BFD	mg N m-2
+Other benthic filter feeders	BFF	mg N m-2
+Macrozoobenthos shallow			BMS	mg N m-2
+Macrozoobenthos deep			BMD	mg N m-2
+Megazoobenthos      			BML	mg N m-2
+Labile detritus					DL	mg N m-3
+Refractory detritus				DR	mg N m-3
+Carrion							DC	mg N m-3
+Dissolved organic nitrogen		DON	mg N m-3
+Ammonia							NH	mg N m-3
+Nitrate							NO	mg N m-3
+Dissolved silica				Si	mg Si m-3
+Biogenic silica					DSi	mg Si m-3
+Dissolved oxygen				O2	mg O m-3
+Light							IRR	W m-2
+
+  Those marked with a + also have Si pool too.
+  Those marked special have three pools, a sructural N (mg N individual-1),
+  reserve N (mg N individual-1) and numbers (per box)
+*************/
+
+
+/*  Open library routines */
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+#include <malloc.h>
+#include <sjwlib.h>
+#include "attime.h"
+#include "atbiology.h"
+  
+/*****Light**************************************************************************
+
+Light falls off exponentially with depth.
+The light attenuation coefficient Kd is given by:
+
+ Kd = k_w + k_P * (PL + PS) + k_DON * DON + k_DL * (DL + DR) + k_IS	
+
+In any given cell, with an upper light intensity Itop, and thickness dz, the
+bottom light intensity is:
+
+Ibot = Itop * exp(-Kd * dz)
+
+The average light intensity is:
+
+Iav = (Itop - Ibot) / (Kd * zd)
+
+NB. The light intensity for sediment layers below the top sediment layer
+should be zero.
+*****/
+void LightProcess(MSEBoxModel *bm, Box *pBox)
+/*  This subroutine calculates light intensity on surfaces of all
+ *  cells and on the bottom of the bottom cell in water column
+ */
+{
+	double  DepthBotm,  /* Depth from water surface to the current cell bottom */ 
+			DepthTop;   /* Depth from water surface to the current cell top */
+	int     ij;
+	double	*Y1;		/*Pointer to initial variables of a WC cell */ 
+	double	Kd = 0;		/* Light Attenuation */
+	double  dz;			/* depth of a cell */
+	double  lighttop, lightbot, lightsurf, midwater_dz;
+	double  MB, PL, PS, DON, DL, DR, DF;
+	double totdepth = pBox->botz;
+	int	numwclayer = pBox->nz;		/* Number of cells in WC */
+	int	numsmlayer = pBox->sm.nz;	/* Number of cells in Sm */	
+
+	double addepth, adfactor, derivative, KI_PL_aint, KI_PS_aint, KI_MB_aint, KI_DF_aint, ddepth;
+
+	if(verbose > 1)
+		printf("Light levels are assessed\n");
+
+/* 	Io and flagseason are global data */
+
+/*	Get light intensity on the surface of a box from transport module, 
+	or from a constant data Io.  
+ */
+	if (bm->flagseason == 1) 
+	   lighttop = pBox->swr;
+/*	else 
+	   lighttop = Io;	
+*/
+	if(!bm->flagday)
+		lighttop = 0.00000001;
+
+	lightsurf = lighttop;
+
+/* Calculate thickness and light intensity on surfaces of water column cells */
+	DepthTop = 0;
+	/* Loop for all water column cells */
+	for (ij=numwclayer-1; ij>-1; ij--)  	{
+	    Y1 = (double*) pBox->tr[ij];
+
+	    MB = Y1[MicroPB_N_i];
+	    PL = Y1[Diatom_N_i];
+	    PS = Y1[PicoPhytopl_N_i];
+	    DF = Y1[DinoFlag_N_i];
+	    DON = Y1[DON_i];
+	    DL  = Y1[Lab_Det_N_i];
+	    DR  = Y1[Ref_Det_N_i];
+
+/* Depth related water absorption of light to reflect difference between
+coastal k_w and open ocean k_w */
+		if(totdepth < k_w_depth)
+		    Kd = k_w_deep + k_PN*(PL + PS + MB + DF)+ k_DON*DON + k_DL*(DL+DR) + k_IS;
+		else
+			Kd = k_w_shallow + k_PN*(PL + PS + MB + DF)+ k_DON*DON + k_DL*(DL+DR) + k_IS;
+/* Water-column overloading of unused diagnostic  */
+	    Y1[PercentDenitri_i] = Kd;
+
+		DepthBotm = - pBox->gridz[ij];
+	    dz = DepthBotm - DepthTop;
+
+		if(ij == numwclayer-1)
+			midwater_dz = DepthBotm / 2;
+		
+		if(bm->flaglight){
+/** 
+Optional - Light adaptation so that production is not so tightly bound
+irradiance and does capture algae's ability to adapt to a wide range of light
+conditions - adaptation calculated here.
+**/
+			ddepth = DepthBotm - dz/2;
+			addepth = min(ddepth,K_addepth);
+			adfactor = exp(-Kd * addepth);
+			derivative = max(pBox->swr * KI_avail * adfactor,KIOP_min);
+
+			KI_MB_aint = derivative - Y1[Light_Adaptn_MB_i];
+			KI_PL_aint = derivative - Y1[Light_Adaptn_PL_i];
+			KI_PS_aint = derivative - Y1[Light_Adaptn_PS_i];
+			KI_DF_aint = derivative - Y1[Light_Adaptn_DF_i];
+			Y1[Light_Adaptn_MB_i] += KIOP_shift * KI_MB_aint;
+			Y1[Light_Adaptn_PL_i] += KIOP_shift * KI_PL_aint;
+			Y1[Light_Adaptn_PS_i] += KIOP_shift * KI_PS_aint;
+			Y1[Light_Adaptn_DF_i] += KIOP_shift * KI_DF_aint;
+		}
+
+	    
+	    DepthTop = DepthBotm;
+	    lightbot = lighttop*exp(-Kd*dz);
+
+		/* The neglible value is used at night and in very deep water */
+
+		switch(bm->flaglightopt){
+		case light_orig:
+		case light_mid:
+			if (dz != 0){
+			   Y1[Light_i] = max(small,(lighttop-lightbot)/(Kd*dz));
+			}
+			else
+			   Y1[Light_i] = max(small,lighttop);
+			break;
+		case light_bott:
+			Y1[Light_i] = max(small,lightbot);
+			break;
+		case light_top:
+			Y1[Light_i] = max(small,lighttop);
+			break;
+		default:
+			quit("No such flaglightopt setting\n");
+			break;
+		}
+
+		lighttop = lightbot;
+	}
+
+/* Save light intensity on surface of the first sediment cell. */
+
+  	switch(bm->flaglightopt){
+	case light_orig:
+		lightbot = lightsurf*exp(-Kd*midwater_dz);
+	
+		/* For estuarine and deep water use the surface light levels, 
+		for the coastal water use the midwater light levels to reflect
+		fact some coastal reefs are in shallow enough water to recieve
+		some light. Thius is only really appropriate for use where
+		the shelf boxes are set quite deep with minimal layering */
+		
+		if(totdepth < k_w_cdepth)
+			Y1[Light_i] = max(small,lighttop);
+		else {
+			if(totdepth > k_w_depth)
+				Y1[Light_i] = max(small,lighttop);
+			else
+				Y1[Light_i] = max(small,lightbot);	
+		}
+		break;
+	case light_bott: /* Light from bottom of water column */
+		Y1[Light_i] = max(small,lightbot);
+		break;
+	case light_top: 
+	case light_mid:
+					/* Light at top of sediment (same as lightbot as
+					lighttop set = lightbot at end of watercolumn
+					layer calcs */
+		Y1[Light_i] = max(small,lighttop);
+		break;
+	default:
+		quit("No such flaglightopt setting\n");
+		break;
+	}
+
+
+	/* from the second sediment cell, LightIntensity is 0. */
+	for(ij=pBox->sm.topk+1; ij<numsmlayer; ij++)
+	{
+	   Y1 = (double*) pBox->sm.tr[ij];
+	   Y1[Light_i] = 0.0;
+	}
+	return;
+}
+
+
+
+/******************************************************************************************
+	Calculate O2depth using
+
+  O2depth = 2 * [O2]sed * sediment_layer_thickness / [O2]bottom_H20
+
+  Based on formulation used by John Parlsow for Moreton Bay work.
+*******/
+void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
+{
+	int     ij;
+	double  smLayerThick;	/* Thickness of sediment layer */ 
+	double	*Y1,			/* Pointer to initial variables of a water column cell */ 
+			*Y2;			/* Pointer to initial variables of a sediment cell */ 
+	double  O2_bottomH2O, O2_sed, O2activity, irrigenh, turbenh, newO2;
+	int	numwclayer = pBox->nz;		/* Number of cells in WC */
+	int	numsmlayer = pBox->sm.nz;	/* Number of cells in Sm */	
+	
+	if(verbose > 1)
+		printf("Oxygen levels are assessed\n");
+
+/* Identify the current box */
+	bm->current_box = pBox->n;
+
+/* Get value of oxygen in the bottom water */
+	ij = 0;
+	Y1 = (double*) pBox->tr[ij];
+
+	O2_bottomH2O = Y1[Oxygen_i];
+
+/* Get value of oxygen in the sediment */
+	ij = pBox->sm.topk;
+	Y2 = (double*) pBox->sm.tr[ij];
+	smLayerThick = - pBox->sm.gridz[ij+1];
+
+	O2_sed = Y2[Oxygen_i];
+
+	/* Update the sediment oxygen levels */
+	irrigenh = pBox->sm.irrigenh;
+	turbenh = pBox->sm.turbenh;
+	O2activity = min(1.0,max(irrigenh,turbenh));
+	newO2 = (O2_sed * O2activity + O2_bottomH2O) / 2;
+	O2_sed = newO2;
+
+	O2depth = 2 * O2_sed * smLayerThick / (O2_bottomH2O + small);
+
+	if( O2depth < 0.0 )
+		O2depth = 0.0;
+
+	if( O2depth > 10.0 )
+		O2depth = 10.0;
+
+	/* Update new oxygen concentration and horizon */
+	bm->boxes[bm->current_box].sm.oxdepth = O2depth;
+	Y2[Oxygen_i] = O2_sed;
+
+	return;
+
+}
+
+/******************************************************************
+Calculate current temperature at current depth at curent time
+*/
+void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, 
+						   int clayer, double midpoint, int flagmodel, double *ansH2Otemp, FILE *llogfp)
+{
+	int i, now_change, past_change, checked_already;
+    double where = cell_depth;
+    double  surfH2Otemp, deepH2Otemp, basetemp, end_date, TmultA, TmultB,
+		Tstart, Tperiod, T_scale, base_salt, SmultA, SmultB, Sstart, Speriod,
+		S_scale, ansSalt, Vmult;
+	double	*Y1;		/* Pointer to initial variables of a WC cell */
+
+	Y1 = (double*) pBox->tr[clayer];
+	checked_already = bm->checkedalready[pBox->n][clayer+flagmodel*bm->wcnz];
+	*ansH2Otemp = 15.0;
+
+	if((bm->flagmodeltemp == 1) && !bm->flaghemisphere){
+		/* Determine sea surface temperature using linear regression
+		equations determined from CARS data. Assumes midpoint is 
+		the value in metres of the latitude (-ve metres as -ve latitude) */
+		if(cdepth < -250.0){
+			basetemp = 0.000005 * midpoint + 38.158;
+		} else {
+			basetemp = 0.000006 * midpoint + 38.365;
+		}
+	} else if(bm->flagmodeltemp == 2){
+		basetemp = bm->baseline_temp;
+	} else {
+		basetemp = Y1[Temp_i];
+	}
+
+	if(!checked_already){		/* Only do calculations if haven't already */
+		/* If general change in average base temperature through time (gradual change) calculate
+		new levels here. Note don't need to correct end_date to seconds here as bm->dayt 
+		is in days too */
+		if(bm->flagtempchange && (bm->dayt >= Tchange[0][start_id]) && (Tchange[0][start_id] != 0) ){
+			for(i=0; i<Tchange_max_num; i++){
+				if( bm->dayt >= Tchange[i][start_id])
+					now_change = i;
+			}
+			end_date = (Tchange[now_change][start_id] + Tchange[now_change][period_id]);
+			past_change = now_change - 1;
+			TmultA = Tchange[now_change][mult_id];
+			Vmult = Vchange[now_change][clayer][tempscale_id];
+			if(now_change > 0)
+				TmultB = Tchange[past_change][mult_id];
+			else
+				TmultB = 1;
+			Tstart = Tchange[now_change][start_id];
+			Tperiod = Tchange[now_change][period_id] + small;
+			
+			if( end_date < bm->dayt ){
+				/* Change over */
+				T_scale = TmultA;
+			} else {
+				/* Change still underway - calculate scaling based on time elapsed
+				since change started */
+				if( TmultA >= TmultB ){
+					T_scale = TmultB + (TmultA - TmultB) * (bm->dayt - Tstart) / Tperiod;
+				} else {
+					T_scale = TmultB - (TmultB - TmultA) * (bm->dayt - Tstart) / Tperiod;
+				}
+			} 
+
+			/* Correct for differential effects with depth */
+			T_scale *= Vmult;
+		} else {
+			T_scale = 1.0;
+		}
+
+		if (bm->flagseason && bm->flagmodeltemp > 0){
+			if(!bm->flaghemisphere) // Southern hemisphere
+				surfH2Otemp = (5.0*cos(2*3.1415926*(dayt-31)/365) + basetemp) * T_scale;
+			else					// Northern hemisphere
+				surfH2Otemp = (5.0*sin(2*3.1415926*(dayt-124)/365) + basetemp) * T_scale;
+		} else // From data
+			surfH2Otemp = basetemp * T_scale;
+
+		H2Otemp = surfH2Otemp;
+		
+		/* If need be determine correction for depth */
+		if(numwclayer > 1){
+			/* Shape of this depth temperature relationship is due to fitting trendline
+			to data from Bax and Williams 2000 SE ecosystem report and Parlsow et al 1996
+			Tasmanian slope trophodynamics temperature-at-depth data (r-squared = 0.98) */
+			deepH2Otemp = surfH2Otemp*exp(0.0011*cell_depth);
+			H2Otemp = deepH2Otemp;
+		}
+
+		/* Save water temperature */
+		Y1[Temp_i] = H2Otemp;
+
+		/* Scale salinity to represent environmental change through time (gradual change).
+		Note don't need to correct end_date to seconds here as bm->dayt 
+		is in days too */
+
+		base_salt = Y1[Salinity_i];
+
+		if(bm->flagsaltchange && (bm->dayt >= Schange[0][start_id]) && (Schange[0][start_id] != 0) ){
+			for(i=0; i<Schange_max_num; i++){
+				if( bm->dayt >= Schange[i][start_id])
+					now_change = i;
+			}
+			end_date = (Schange[now_change][start_id] + Schange[now_change][period_id]);
+			past_change = now_change - 1;
+			SmultA = Schange[now_change][mult_id];
+			Vmult = Vchange[now_change][clayer][saltscale_id];
+			if(now_change > 0)
+				SmultB = Schange[past_change][mult_id];
+			else
+				SmultB = 1;
+			Sstart = Schange[now_change][start_id];
+			Speriod = Schange[now_change][period_id] + small;
+			
+			if( end_date < bm->dayt ){
+				/* Change over */
+				S_scale = SmultA;
+			} else {
+				/* Change still underway - calculate scaling based on time elapsed
+				since change started */
+				if( SmultA >= SmultB ){
+					S_scale = SmultB + (SmultA - SmultB) * (bm->dayt - Sstart) / Speriod;
+				} else {
+					S_scale = SmultB - (SmultB - SmultA) * (bm->dayt - Sstart) / Speriod;
+				}
+			} 
+
+			/* Correct for differential effects with depth */
+			S_scale *= Vmult;
+		} else {
+			S_scale = 1.0;
+		}
+
+		ansSalt = base_salt * S_scale;
+		Y1[Salinity_i] = ansSalt;
+
+		/* Update checked counter */
+		bm->checkedalready[pBox->n][clayer+flagmodel*bm->wcnz]++;
+	}
+
+	*ansH2Otemp = H2Otemp;
+
+	return;
+}
+
+
+

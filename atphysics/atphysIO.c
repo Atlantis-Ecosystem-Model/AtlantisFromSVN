@@ -1,0 +1,796 @@
+/*********************************************************************
+
+    File:           atphysIO.c
+    
+    Created:        Mon May 15 20:38:29 EST 1995
+    
+    Author:         Stephen Walker
+                    CSIRO Division of Oceanography
+    
+    Purpose:        Routines which deal with variables in the
+                    box model which have physical significance
+                    are not tracers and are time dependent.
+					These files are in netCDF format
+					and should be read, written and created
+					using the routines below.
+    
+    Arguments:      See each routine below.
+
+    Returns:        See each routine below.
+    
+    Revisions:      8/8/2004 EA Fulton
+					Ported across the code from the southeast (sephys) model
+
+					17/11/2004 EA Fulton
+					Converted original routine definitions from
+					void
+					routine_name(blah,blahblah)
+					int blah;
+					double blahblah;
+					
+					to
+
+					void routine_name(int blah, double blahblah)
+*********************************************************************/
+
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <malloc.h>
+#include <math.h>
+#include <sjwlib.h>
+#include <netcdf.h>
+#include "atlantisboxmodel.h"
+
+
+/*********************************************************************
+Routine to read the physical information from a netCDF file.
+This routine assumes that the file has the following
+format (roughly written in CDL).
+
+  dimensions:
+
+  t = unlimited;    // Time dimension
+  b = N;            // Number of boxes
+  z = N;	    // Number of layers (water column + sediment)
+
+  // z values correspont to vertical positions as follows:
+  // z = 0             Bottom water layer
+  // z = wcnz-1        Surface water column layer
+  // z = wcnz          Uppermost sediment layer
+  // z = wcnz+sednz-1  Deepest sediment layer
+
+  variables:
+
+  // Time value for each record
+  double t(t);
+    // Units for time value - usually seconds since some epoch
+    // Order is year month day hour minute sec timezone
+    // For example:
+    t:units = "seconds since 1994-11-24 16:09:00 +10";
+
+  // The netCDF file has global attributes as follows
+  :title = "Description of this data set";
+  :geometry = "Name of geometry file";
+  :parameters = "Name of parameter file";
+  :wcnz = N;     // Number of water column layers
+  :sednz = N;    // Number of sediment layers
+
+*********************************************************************/
+void readBMphysInfo(int fid, MSEBoxModel *bm)
+{
+    int ndims;      /* Number of dimensions */
+    int nvars;      /* Number of variables */
+    int ngatts;     /* Number of global attributes */
+    int recdim;     /* ID of unlimited dimension */
+    int t_id;       /* Dimension ids */
+    int b_id;
+    int z_id;
+    long n;
+    nc_type ty;
+    int len;
+
+    if( verbose > 1 )
+	fprintf(stderr,"Entering readBMphysInfo\n");
+
+    /* Set netCDF library error handling */
+    ncopts = NC_VERBOSE | NC_FATAL;
+    
+    /* Inquire about this file */
+    ncinquire(fid,&ndims,&nvars,&ngatts,&recdim);
+    if( ndims < 3 )
+        quit("readBMphysInfo: not enough dimensions\n");
+    if( nvars < 2 )
+        quit("readBMphysInfo: not enough variables\n");
+    if( ngatts < 2 )
+        quit("readBMphysInfo: not enough attributes\n");
+
+    /* Check dimensions are as expected */
+    if( (t_id = ncdimid(fid,"t"))  == -1 )
+        quit("readBMphysInfo: no t dimension");
+    if( t_id != recdim )
+        quit("readBMphysInfo: t dimension not unlimited\n");
+    if( (b_id = ncdimid(fid,"b"))  == -1 )
+        quit("readBMphysInfo: no b dimension\n");
+    if( (z_id = ncdimid(fid,"z"))  == -1 )
+        quit("readBMphysInfo: no z dimension\n");
+    
+    /* Get max numbers of layers from attributes */
+    ncattinq(fid,NC_GLOBAL,"wcnz",&ty,&len);
+    if( nctypelen(ty) != sizeof(bm->wcnz) || len != 1 )
+	quit("readBMphysInfo: wcnz attribute has wrong type\n");
+    ncattinq(fid,NC_GLOBAL,"sednz",&ty,&len);
+    if( nctypelen(ty) != sizeof(bm->sednz) || len != 1 )
+	quit("readBMphysInfo: sednz attribute has wrong type\n");
+    ncattget(fid,NC_GLOBAL,"wcnz",&bm->wcnz);
+    ncattget(fid,NC_GLOBAL,"sednz",&bm->sednz);
+    if( bm->wcnz < 1 )
+	quit("readBMphysInfo: Must be at least 1 water column layer\n");
+    if( bm->sednz < 0 )
+	quit("readBMphysInfo: Must be at least 0 sediment layer\n");
+
+    if( verbose > 1 )
+		printf("readBMphysInfo: %d water column layers, %d sediment layers\n", bm->wcnz, bm->sednz);
+
+    /* Get dimension sizes and check against geometry */
+    ncdiminq(fid,b_id,NULL,&n);
+    if( n != bm->nbox )
+        quit("readBMphysInfo: Number of boxes (%ld) doesn't match geometry (%d)\n",n,bm->nbox);
+    ncdiminq(fid,z_id,NULL,&n);
+    if( n != bm->wcnz+bm->sednz )
+        quit("readBMphysInfo: Size of z dimension (%ld) doesn't match geometry (%d+%d)\n",n,bm->wcnz,bm->sednz);
+
+    /* Read time units */
+    ncattget(fid,ncvarid(fid,"t"),"units",bm->t_units);
+
+    /* Allocate memory for vertical arrays */
+    for(n=0; n<bm->nbox; n++) {
+	bm->boxes[n].gridz = d_alloc1d(bm->wcnz+1);
+	bm->boxes[n].cellz = d_alloc1d(bm->wcnz);
+	bm->boxes[n].kz = d_alloc1d(bm->wcnz+1);
+	bm->boxes[n].sm.nz = bm->sednz;
+	bm->boxes[n].sm.gridz = d_alloc1d(bm->sednz+1);
+	bm->boxes[n].sm.cellz = d_alloc1d(bm->sednz);
+	bm->boxes[n].sm.filltime = d_alloc1d(bm->sednz);
+	bm->boxes[n].sm.css = d_alloc1d(bm->sednz);
+	bm->boxes[n].sm.er = d_alloc1d(bm->sednz);
+	bm->boxes[n].sm.dissol_kz = d_alloc1d(bm->sednz+1);
+	bm->boxes[n].sm.partic_kz = d_alloc1d(bm->sednz+1);
+
+    }
+}
+
+
+/**** Added free routine for physical info.
+ ****/
+void freeBMphysInfo(MSEBoxModel *bm)
+{
+int n=0;
+
+    /* Deallocate memory for vertical arrays */
+    for(n=0; n<bm->nbox; n++) {
+	d_free1d(bm->boxes[n].gridz);
+	d_free1d(bm->boxes[n].cellz);
+	d_free1d(bm->boxes[n].kz);
+	d_free1d(bm->boxes[n].sm.gridz);
+	d_free1d(bm->boxes[n].sm.cellz);
+	d_free1d(bm->boxes[n].sm.filltime);
+	d_free1d(bm->boxes[n].sm.css);
+	d_free1d(bm->boxes[n].sm.er);
+	d_free1d(bm->boxes[n].sm.dissol_kz);
+	d_free1d(bm->boxes[n].sm.partic_kz);
+    }
+}
+
+
+void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype)
+{
+    int i;
+    nc_type dt;
+    int dim[3];
+
+    if( verbose > 1 )
+	fprintf(stderr,"Entering writeBMphysInfo\n");
+
+    /* set netCDF data type */
+    switch( sizeof(FPTYPE) ) {
+	case sizeof(double): dt = NC_DOUBLE; break;
+	case sizeof(float): dt = NC_FLOAT; break;
+	default: quit("writeBMphysInfo: unknown FPTYPE\n");
+    }
+
+    /* Get dimension ids */
+    dim[0] = ncdimid(fid,"t");
+    dim[1] = ncdimid(fid,"b");
+    dim[2] = ncdimid(fid,"z");
+
+    /* Define time variable */
+    i = ncvardef(fid,"t",NC_DOUBLE,1,dim);
+    ncattput(fid,i,"units",NC_CHAR,strlen(bm->t_units)+1,bm->t_units);
+    
+    /* Define the volume variable */
+    i = ncvardef(fid,"volume",dt,3,dim);
+    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,strlen("m3")+1,"m3");
+    ncattput(fid,i,"long_name",NC_CHAR,strlen("Volume")+1,"Volume");
+	
+	if(!dtype){
+		/* The following are only required in the general data set not the
+		fisheries data or summary data */
+		
+		/* Define the hydrodynamics source variable */
+		i = ncvardef(fid,"hdsource",dt,3,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Hydrodynamic sources")+1,"Hydrodynamic sources");
+		
+		/* Define the hydrodynamics sink - only included in general data set */
+		i = ncvardef(fid,"hdsink",dt,3,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Hydrodynamic sinks")+1,"Hydrodynamic sinks");
+
+		/* Define the exchange horizontal flux variable */
+		i = ncvardef(fid,"eflux",dt,3,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Hydrodynamic net exchanges")+1,"Hydrodynamic net exchanges");
+
+		/* Define the vertical exchange flux variable */
+		i = ncvardef(fid,"vflux",dt,3,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Hydrodynamic net vertical exchanges")+1,"Hydrodynamic net vertical exchanges");
+
+		/* Define the porosity variable - only included in general data set */
+		i = ncvardef(fid,"porosity",dt,3,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Porosity")+1,"Porosity");
+	}
+
+    /* Define the thickness variables */
+    /* Note that nominal_dz is not time dependent */
+    i = ncvardef(fid,"nominal_dz",dt,2,&dim[1]);
+    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
+    ncattput(fid,i,"long_name",NC_CHAR,strlen("Thickness")+1,"Thickness");
+    i = ncvardef(fid,"dz",dt,3,dim);
+    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
+    ncattput(fid,i,"long_name",NC_CHAR,strlen("Thickness")+1,"Thickness");
+
+    /* Define the sediment top index variable */
+    i = ncvardef(fid,"topk",NC_SHORT,2,dim);
+    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,strlen("")+1,"");
+    ncattput(fid,i,"long_name",NC_CHAR,strlen("Sediment top index")+1,"Sediment top index");
+
+	/* Define the sediment top index variable */
+    i = ncvardef(fid,"numlayers",NC_SHORT,2,dim);
+    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,strlen("")+1,"");
+    ncattput(fid,i,"long_name",NC_CHAR,strlen("Number of layers")+1,"Number of layers");
+
+	if(!dtype){ 
+		/* The following are only required in the general data set not the
+		fisheries data or summary data */
+
+		/* Define the sediment biological depth variable */
+		i = ncvardef(fid,"sedbiodepth",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Depth of biological activity")+1,"Depth of biological activity");
+
+		/* Define the detrital depth variable */
+		i = ncvardef(fid,"seddetdepth",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Max depth of detritus")+1,"Max depth of detritus");
+
+		/* Define the oxygen horizon depth variable */
+		i = ncvardef(fid,"sedoxdepth",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Depth of oxygen horizon")+1,"Depth of oxygen horizon");
+
+		/* Define the sediment biological activity variable */
+		i = ncvardef(fid,"sedbiodens",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("Animals m-2")+1,"Animals m-2");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Biological activity")+1,"Biological activity");
+
+		/* Define the sediment biological activity (bioirrigation) enhancement variable */
+		i = ncvardef(fid,"sedirrigenh",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Bioirrigation enhancement")+1,"Bioirrigation enhancement");
+
+		/* Define the sediment biological activity (bioturbation) enhancement variable */
+		i = ncvardef(fid,"sedturbenh",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Bioturbation enhancement")+1,"Bioturbation enhancement");
+
+		/* Define the erosion rate variable */
+		i = ncvardef(fid,"erosion_rate",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("m s-1")+1,"m s-1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Erosion rate")+1,"Erosion rate");
+
+		/* Define the percent bottom cover due to reefs variable */
+		i = ncvardef(fid,"reef",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Percent reef cover")+1,"Percent reef cover");
+
+		/* Define the percent bottom cover due to flat ground variable */
+		i = ncvardef(fid,"flat",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Percent flat cover")+1,"Percent flat cover");
+
+		/* Define the percent bottom cover due to soft ground variable */
+		i = ncvardef(fid,"soft",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Percent soft cover")+1,"Percent soft cover");
+
+		/* Define the percent canyon area variable */
+		i = ncvardef(fid,"canyon",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Percent canyon")+1,"Percent canyon");
+
+		/* Define the eddy strength variable */
+		i = ncvardef(fid,"eddy",dt,2,dim);
+		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,strlen("Eddy strength")+1,"Eddy strength");
+
+	}
+}
+
+
+/*********************************************************************
+Routine to read the physical data from a netCDF file.
+This routine assumes that the file has the following
+format (roughly written in CDL).
+
+  dimensions:
+
+  t = unlimited;    // Time dimension
+  b = N;            // Number of boxes
+  z = N;	    // Number of layers (water column + sediment)
+
+  // z values correspont to vertical positions as follows:
+  // z = 0             Bottom water layer
+  // z = wcnz-1        Surface water column layer
+  // z = wcnz          Uppermost sediment layer
+  // z = wcnz+sednz-1  Deepest sediment layer
+
+  variables:
+
+  // Time value for each record
+  double t(t);
+    // Units for time value - usually seconds since some epoch
+    // Order is year month day hour minute sec timezone
+    // For example:
+    t:units = "seconds since 1994-11-24 16:09:00 +10";
+
+  // Nominal cell thicknesses
+  double nominal_dz(b,z);
+      nominal_dz:bmtype = "phys";      // This is a physical variable
+      nominal_dz:units = "m";          // Units
+      nominal_dz:long_name = "Thickness"; // Long name
+
+  // Time varying cell thicknesses
+  double dz(t,b,z);
+      dz:bmtype = "phys";      // This is a physical variable
+      dz:units = "m";          // Units
+      dz:long_name = "Thickness"; // Long name
+
+  // Top sediment layer index
+  short topk(t,b);
+      topk:bmtype = "phys";      // This is a physical variable
+      topk:units = "";           // Units
+      topk:long_name = "Top sediment index"; // Long name
+
+  // Depth of biological activity in sediment
+  double sedbiodepth(t, b);
+      sedbiodepth:bmtype = "phys"; // This is a physical variable!
+      sedbiodepth:units = "m";     // Units are metres
+      sedbiodepth:long_name = "Depth of biological activity";  // Long name
+
+  // Amount of biological activity
+  double sedbiodens(t, b);
+      sedbiodens:bmtype = "phys";  // This is a physical variable!
+      sedbiodens:units = "Animals per m2";      // Units are animals per m2
+      sedbiodens:long_name = "Biological activity";  // Long name
+
+  // Erosion rate
+  double erosion_rate(t, b);
+      erosion_rate:bmtype = "phys";  // This is a physical variable!
+      erosion_rate:
+	  units = "m s-1";      // Units are m s-1
+      erosion_rate:long_name = "Erosion rate";  // Long name
+
+  // The netCDF file has global attributes as follows
+  :title = "Description of this data set";
+  :geometry = "Name of geometry file";
+  :parameters = "Name of parameter file";
+  :wcnz = N;     // Number of water column layers
+  :sednz = N;    // Number of sediment layers
+
+*********************************************************************/
+void readBMphysData(int fid, int dump, MSEBoxModel *bm)
+{
+    long start[3];
+    long count[3];
+    int b;
+	long n;
+    int id;
+    short *topk;
+	short *numnz;
+    FPTYPE *fptmp;
+
+    if( verbose > 1 )
+	fprintf(stderr,"Entering readBMphysData\n");
+
+    /* Allocate temporary arrays */
+    switch( sizeof(FPTYPE) ) {
+	case sizeof(float):
+	    fptmp = (FPTYPE *)f_alloc1d(bm->nbox);
+	    break;
+	case sizeof(double):
+	    fptmp = (FPTYPE *)d_alloc1d(bm->nbox);
+	    break;
+	default:
+	    quit("readBMphysData: Unknown size for FPTYPE\n");
+    }
+    topk = s_alloc1d(bm->nbox);
+	numnz = s_alloc1d(bm->nbox);
+
+    /* Set netCDF library error handling */
+    ncopts = NC_VERBOSE | NC_FATAL;
+    
+    /* Check that requested dump exists in file */
+    ncdiminq(fid,ncdimid(fid,"t"),NULL,&n);
+    if( dump >= n )
+        quit("readBMphysData: dump %d not in file (%ld records)\n",dump,n);
+ 
+    /* Read time value */
+    start[0] = dump;
+    count[0] = 1L;
+    ncvarget(fid,ncvarid(fid,"t"),start,count,(void *)&bm->t);
+    
+    /* Indices for reading 3D values */
+    start[0] = dump;
+    start[1] = 0;
+    start[2] = 0;
+    count[0] = 1;
+    count[1] = bm->nbox;
+    count[2] = bm->wcnz+bm->sednz;
+    
+    /* Read physical variables */
+    ncvarread(fid,"nominal_dz",sizeof(FPTYPE),&start[1],&count[1],(void *)bm->nom_dz[0]);
+    /* Check if time varying dz is present */
+    ncopts = 0;
+    id = ncvarid(fid,"dz");
+    ncopts = NC_VERBOSE | NC_FATAL;
+    if( id >= 0 )
+		ncvarread(fid,"dz",sizeof(FPTYPE),start,count,(void *)bm->dz[0]);
+    else
+		ncvarread(fid,"nominal_dz",sizeof(FPTYPE),&start[1],&count[1],(void *)bm->dz[0]);
+    ncvarread(fid,"topk",sizeof(short),start,count,(void *)topk);
+    for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].sm.topk = topk[b];
+    ncvarread(fid,"numlayers",sizeof(short),start,count,(void *)numnz);
+    for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].numlayers = numnz[b];
+    ncvarread(fid,"sedbiodepth",sizeof(FPTYPE),start,count,(void *)fptmp);
+    for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].sm.biodepth = fptmp[b];
+	
+	ncvarread(fid,"seddetdepth",sizeof(FPTYPE),start,count,(void *)fptmp);
+    for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].sm.detdepth = fptmp[b];
+    ncvarread(fid,"sedoxdepth",sizeof(FPTYPE),start,count,(void *)fptmp);
+    for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].sm.oxdepth = fptmp[b];
+    
+	ncvarread(fid,"sedbiodens",sizeof(FPTYPE),start,count,(void *)fptmp);
+	for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].sm.biodens = fptmp[b];
+	
+	ncvarread(fid,"sedirrigenh",sizeof(FPTYPE),start,count,(void *)fptmp);  
+	for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].sm.irrigenh = fptmp[b];
+	ncvarread(fid,"sedturbenh",sizeof(FPTYPE),start,count,(void *)fptmp);  
+	for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].sm.turbenh = fptmp[b];
+
+	ncvarread(fid,"erosion_rate",sizeof(FPTYPE),start,count,(void *)fptmp);
+	for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].erosion_rate = fptmp[b];
+
+	ncvarread(fid,"reef",sizeof(FPTYPE),start,count,(void *)fptmp);
+	for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].reef = fptmp[b];
+	ncvarread(fid,"flat",sizeof(FPTYPE),start,count,(void *)fptmp);
+	for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].flat = fptmp[b];
+	ncvarread(fid,"soft",sizeof(FPTYPE),start,count,(void *)fptmp);
+	for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].soft = fptmp[b];
+	ncvarread(fid,"canyon",sizeof(FPTYPE),start,count,(void *)fptmp);
+	for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].canyon = fptmp[b];
+
+	ncvarread(fid,"eddy",sizeof(FPTYPE),start,count,(void *)fptmp);
+	for(b=0; b<bm->nbox; b++)
+		bm->boxes[b].eddy = fptmp[b];
+
+	/* Read hydrodynamic sources if present */
+	id = ncvarid(fid,"hdsource");
+    if( id >= 0 )
+		ncvarread(fid,"hdsource",sizeof(FPTYPE),start,count,(void *)bm->hddrain[0]);
+		
+	/* Read hydrodynamic sinks if present */
+	id = ncvarid(fid,"hdsink");
+    if( id >= 0 )
+		ncvarread(fid,"hdsink",sizeof(FPTYPE),start,count,(void *)bm->hdpool[0]);
+		
+	/* Read hydrodynamic exchanges if present */
+	id = ncvarid(fid,"eflux");
+    if( id >= 0 )
+		ncvarread(fid,"eflux",sizeof(FPTYPE),start,count,(void *)bm->efluxes[0]);
+
+	/* Read hydrodynamic vertical exchanges if present */
+	id = ncvarid(fid,"vflux");
+    if( id >= 0 )
+		ncvarread(fid,"vflux",sizeof(FPTYPE),start,count,(void *)bm->vfluxes[0]);
+
+	/* Read porosity if it is present */
+	id = ncvarid(fid,"porosity");
+    if( id >= 0 )
+		ncvarread(fid,"porosity",sizeof(FPTYPE),start,count,(void *)bm->por[0]);
+		
+	/* Calculate number of layers in each box from nominal dz values */
+    nz_from_nomdz(bm);
+
+    /* Calculate volumes from cell thicknesses. */
+    volume_from_dz(bm);
+
+    /* Calculate gridz and cellz coordinates */
+    layer_coords(bm);
+
+    /* Free temporary arrays */
+    switch( sizeof(FPTYPE) ) {
+	case sizeof(float):
+	    f_free1d((float *)fptmp);
+	    break;
+	case sizeof(double):
+	    d_free1d((double *)fptmp);
+	    break;
+	default:
+	    quit("readBMphysData: Unknown size for FPTYPE\n");
+    }
+    s_free1d(topk);
+	s_free1d(numnz);
+}
+
+
+void writeBMphysData(int fid, int dump, MSEBoxModel *bm, int dtype)
+{
+    long start[3];
+    long count[3];
+    short *topk;
+	short *numnz;
+    FPTYPE *fptmp;
+	FPTYPE **valsrc;
+	FPTYPE **valsink;
+	FPTYPE **valeflux;
+	FPTYPE **valvflux;
+	FPTYPE **valdz;
+	FPTYPE **valvol;
+    int b, k, kdiff;
+
+    if( verbose > 0)
+		fprintf(stderr,"Entering writeBMphysData\n");
+
+    /* Allocate temporary arrays */
+    switch( sizeof(FPTYPE) ) {
+	case sizeof(float):
+	    fptmp = (FPTYPE *)f_alloc1d(bm->nbox);
+	    valsrc = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valsink = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valeflux = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valvflux = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valdz = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valvol = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+	    break;
+	case sizeof(double):
+	    fptmp = (FPTYPE *)d_alloc1d(bm->nbox);
+	    valsrc = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valsink = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valeflux = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valvflux = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valdz = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valvol = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+	    break;
+	default:
+	    quit("readBMphysData: Unknown size for FPTYPE\n");
+    }
+    topk = s_alloc1d(bm->nbox);
+	numnz = s_alloc1d(bm->nbox);
+
+    /* Set netCDF library error handling */
+    ncopts = NC_VERBOSE | NC_FATAL;
+
+    /* Write time value */
+    start[0] = dump;
+    count[0] = 1L;
+    ncvarput(fid,ncvarid(fid,"t"),start,count,&bm->t);
+    
+	/* Indices for writing 3D values */
+    start[0] = dump;
+    start[1] = 0;
+    start[2] = 0;
+    count[0] = 1;
+    count[1] = bm->nbox;
+    count[2] = bm->wcnz+bm->sednz;
+    
+    /* Write physical variables */
+	ncvarput(fid,ncvarid(fid,"nominal_dz"),&start[1],&count[1],bm->nom_dz[0]);
+    
+	/* Slide the dz and volume in the same way the tracers are. Old
+	   code preserved below should reversal be necessary.
+	*/
+	for(b=0; b<bm->nbox; b++){
+		kdiff = bm->wcnz - bm->boxes[b].nz;
+		for(k=0; k<bm->wcnz; k++){
+			if(k < kdiff){
+				valdz[b][k] = 0.0;
+				valvol[b][k] = 0.0;
+			} else {
+				valdz[b][k] = bm->boxes[b].dz[k-kdiff];
+				valvol[b][k] = bm->boxes[b].volume[k-kdiff];
+			}
+		}
+	}
+
+	/* Get sediment data from model storage */
+	for(b=0; b<bm->nbox; b++){
+		for(k=0; k<bm->sednz; k++){
+			valdz[b][k+bm->wcnz] = bm->boxes[b].sm.dz[k];
+			valvol[b][k+bm->wcnz] = bm->boxes[b].sm.volume[k];
+		}
+	}
+
+	/* Write data */
+	//ncvarput(fid,ncvarid(fid,"dz"),start,count,bm->dz[0]);
+	ncvarput(fid,ncvarid(fid,"dz"),start,count,valdz[0]);
+	//ncvarput(fid,ncvarid(fid,"volume"),start,count,bm->vol[0]);
+	ncvarput(fid,ncvarid(fid,"volume"),start,count,valvol[0]);
+
+	if(!dtype){ 
+
+		/* Get water column data from model storage */
+		for(b=0; b<bm->nbox; b++){
+			kdiff = bm->wcnz - bm->boxes[b].nz;
+			for(k=0; k<bm->wcnz; k++){
+				if(k < kdiff){
+					valsrc[b][k] = 0.0;
+					valsink[b][k] = 0.0;
+					valeflux[b][k] = 0.0;
+					valvflux[b][k] = 0.0;
+				} else {
+					valsrc[b][k] = bm->boxes[b].hdsource[k-kdiff];
+					valsink[b][k] = bm->boxes[b].hdsink[k-kdiff];
+					valeflux[b][k] = bm->boxes[b].eflux[k-kdiff];
+					valvflux[b][k] = bm->boxes[b].vflux[k-kdiff];
+				}
+			}
+		}
+
+		/* Get sediment data from model storage */
+		for(b=0; b<bm->nbox; b++){
+			for(k=0; k<bm->sednz; k++){
+				valsrc[b][k+bm->wcnz] = 0.0;
+				valsink[b][k+bm->wcnz] = 0.0;
+				valeflux[b][k+bm->wcnz] = 0.0;
+				valvflux[b][k+bm->wcnz] = 0.0;
+			}
+		}
+
+		/* Write data */
+		ncvarput(fid,ncvarid(fid,"hdsource"),start,count,valsrc[0]);
+		ncvarput(fid,ncvarid(fid,"hdsink"),start,count,valsink[0]);
+		ncvarput(fid,ncvarid(fid,"eflux"),start,count,valeflux[0]);
+		ncvarput(fid,ncvarid(fid,"vflux"),start,count,valvflux[0]);
+		ncvarput(fid,ncvarid(fid,"porosity"),start,count,bm->por[0]);
+	}
+    
+	for(b=0; b<bm->nbox; b++)
+		topk[b] = bm->boxes[b].sm.topk;
+	ncvarput(fid,ncvarid(fid,"topk"),start,count,topk);
+
+	for(b=0; b<bm->nbox; b++)
+		numnz[b] = bm->boxes[b].numlayers;
+	ncvarput(fid,ncvarid(fid,"numlayers"),start,count,numnz);
+		
+	if(!dtype){ 
+		/* The following are only written for the general data set */
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].sm.biodepth;
+		ncvarput(fid,ncvarid(fid,"sedbiodepth"),start,count,fptmp);
+		
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].sm.detdepth;
+		ncvarput(fid,ncvarid(fid,"seddetdepth"),start,count,fptmp);
+
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].sm.oxdepth;
+		ncvarput(fid,ncvarid(fid,"sedoxdepth"),start,count,fptmp);
+    
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].sm.biodens;
+		ncvarput(fid,ncvarid(fid,"sedbiodens"),start,count,fptmp); 
+		
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].sm.irrigenh;
+		ncvarput(fid,ncvarid(fid,"sedirrigenh"),start,count,fptmp);
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].sm.turbenh;
+		ncvarput(fid,ncvarid(fid,"sedturbenh"),start,count,fptmp);
+		
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].erosion_rate;
+		ncvarput(fid,ncvarid(fid,"erosion_rate"),start,count,fptmp);
+
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].reef;
+		ncvarput(fid,ncvarid(fid,"reef"),start,count,fptmp); 
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].flat;
+		ncvarput(fid,ncvarid(fid,"flat"),start,count,fptmp); 
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].soft;
+		ncvarput(fid,ncvarid(fid,"soft"),start,count,fptmp); 
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].canyon;
+		ncvarput(fid,ncvarid(fid,"canyon"),start,count,fptmp); 
+
+		for(b=0; b<bm->nbox; b++)
+		fptmp[b] = bm->boxes[b].eddy;
+		ncvarput(fid,ncvarid(fid,"eddy"),start,count,fptmp); 
+		
+	}
+
+	/* Free temporary arrays */
+    switch( sizeof(FPTYPE) ) {
+	case sizeof(float):
+	    f_free1d((float *)fptmp);
+		f_free2d((float **)valsrc);
+		f_free2d((float **)valsink);
+		f_free2d((float **)valeflux);
+		f_free2d((float **)valvflux);
+		f_free2d((float **)valdz);
+		f_free2d((float **)valvol);
+	    break;
+	case sizeof(double):
+	    d_free1d((double *)fptmp);
+	    d_free2d((double **)valsrc);
+	    d_free2d((double **)valsink);
+	    d_free2d((double **)valeflux);
+	    d_free2d((double **)valvflux);
+	    d_free2d((double **)valdz);
+	    d_free2d((double **)valvol);
+	    break;
+	default:
+	    quit("readBMphysData: Unknown size for FPTYPE\n");
+    }
+    s_free1d(topk);
+	s_free1d(numnz);
+}

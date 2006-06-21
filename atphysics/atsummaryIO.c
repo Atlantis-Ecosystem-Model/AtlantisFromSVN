@@ -1,0 +1,374 @@
+/*********************************************************************
+
+    File:           atsummaryIO.c
+    
+    Created:        Sun Dec 5 11:05:21 EST 2004
+    
+    Author:         Beth Fulton
+                    CSIRO Division of Marine Research
+    
+    Purpose:        Routines which deal with summary tracer data
+					files. These files are in netCDF format
+					and should be written and created using the routines below.
+    
+    Arguments:      See each routine below
+
+    Returns:        See each routine below
+    
+    Revisions:      
+
+*********************************************************************/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <sjwlib.h>
+#include <netcdf.h>
+#include "atlantisboxmodel.h"
+
+
+/*******************************************************************************************
+Routine to create overall data summary file
+********************************************************************************************/
+int createBMSummaryDataFile(char *name, MSEBoxModel *bm)
+{
+    int fid;
+
+    /* Set netCDF error handling */
+    ncopts = NC_VERBOSE | NC_FATAL;
+
+    /* Create new netCDF file */
+	if(bm->flagreusefile == 2)
+		fid = nccreate(name,NC_CLOBBER);
+	else
+		fid = nccreate(name,NC_NOCLOBBER);
+
+    /* Define dimensions */
+    ncdimdef(fid,"t",NC_UNLIMITED);
+    ncdimdef(fid,"b",bm->nbox);
+    ncdimdef(fid,"z",bm->wcnz+bm->sednz);
+
+    /* Global attributes */
+    ncattput(fid,NC_GLOBAL,"title",NC_CHAR,strlen(bm->title)+1,bm->title);
+    ncattput(fid,NC_GLOBAL,"geometry",NC_CHAR,strlen(bm->geomIfname)+1,bm->geomIfname);
+    ncattput(fid,NC_GLOBAL,"parameters",NC_CHAR,strlen(bm->params)+1,bm->params);
+    ncattput(fid,NC_GLOBAL,"wcnz",NC_LONG,1,&bm->wcnz);
+    ncattput(fid,NC_GLOBAL,"sednz",NC_LONG,1,&bm->sednz);
+
+    /* Variables and their attributes */
+    writeBMSummaryInfo(fid,bm);
+    
+    /* Exit from netCDF define mode */
+    ncendef(fid);
+    ncsync(fid);
+
+    return(fid);
+}
+
+/***************************************************************************************
+Routine to write summary tracer info to general data file
+***************************************************************************************/
+void writeBMSummaryInfo(int fid, MSEBoxModel *bm)
+{
+    int i;
+    nc_type dt;
+    int dim[3];
+
+    /* set netCDF data type */
+    switch( sizeof(FPTYPE) ) {
+	case sizeof(double): dt = NC_DOUBLE; break;
+	case sizeof(float): dt = NC_FLOAT; break;
+	default: quit("writeBMSummaryInfo: unknown FPTYPE\n");
+    }
+
+	 /* Get dimension ids */
+    dim[0] = ncdimid(fid,"t");
+    dim[1] = ncdimid(fid,"b");
+	dim[2] = ncdimid(fid,"z");
+
+    /* Define time variable */
+    i = ncvardef(fid,"t",NC_DOUBLE,1,dim);
+    ncattput(fid,i,"units",NC_CHAR,strlen(bm->t_units)+1,bm->t_units);
+
+	/* Define the volume variable */
+    i = ncvardef(fid,"volume",dt,3,dim);
+    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,strlen("m3")+1,"m3");
+    ncattput(fid,i,"long_name",NC_CHAR,strlen("Volume")+1,"Volume");
+	
+    /* Define the thickness variables */
+    /* Note that nominal_dz is not time dependent */
+    i = ncvardef(fid,"nominal_dz",dt,2,&dim[1]);
+    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
+    ncattput(fid,i,"long_name",NC_CHAR,strlen("Thickness")+1,"Thickness");
+    i = ncvardef(fid,"dz",dt,3,dim);
+    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
+    ncattput(fid,i,"long_name",NC_CHAR,strlen("Thickness")+1,"Thickness");
+
+    /* Define the sediment top index variable */
+    i = ncvardef(fid,"topk",NC_SHORT,2,dim);
+    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,strlen("")+1,"");
+    ncattput(fid,i,"long_name",NC_CHAR,strlen("Sediment top index")+1,"Sediment top index");
+   
+    /* Loop over the tracers */
+    for(i=0; i<bm->ntracer; i++) {
+		int vid;	
+	
+		/* Check to see which output stream being dealt with */
+		if(bm->tinfo[i].sumtype){
+
+			/* Define the variable */
+			vid = ncvardef(fid,bm->tinfo[i].name,dt,2,dim);
+
+			/* Set the attributes - even tracers entered as epibenthos here so
+			olive knows how to present it*/
+			ncattput(fid,vid,"bmtype",NC_CHAR,strlen("epibenthos")+1,"epibenthos");
+			
+			if( strcmp(bm->tinfo[i].name, "Chl_a") == 0){
+				ncattput(fid,vid,"units",NC_CHAR,strlen("mg m-2")+1,"mg m-2");
+			} else {
+				ncattput(fid,vid,"units",NC_CHAR,strlen("t km-2")+1,"t km-2");
+			}
+			
+			ncattput(fid,vid,"long_name",NC_CHAR,strlen(bm->tinfo[i].long_name)+1,bm->tinfo[i].long_name);
+			ncattput(fid,vid,"dtype",NC_LONG,1,&bm->tinfo[i].dtype);
+			ncattput(fid,vid,"sumtype",NC_LONG,1,&bm->tinfo[i].sumtype);
+			
+			if( verbose > 1 )
+				fprintf(stderr,"writeBMSummaryInfo: %s info written\n",bm->tinfo[i].name);
+
+		}
+	}
+
+	/* Loop over the epi variables */
+    for(i=0; i<bm->nepi; i++) {
+		int vid;
+
+		if(bm->einfo[i].sumtype){
+
+			/* Define the variable */
+			vid = ncvardef(fid,bm->einfo[i].name,dt,2,dim);
+
+			/* Set the attributes */
+			ncattput(fid,vid,"bmtype",NC_CHAR,strlen("epibenthos")+1,"epibenthos");
+			ncattput(fid,vid,"units",NC_CHAR,strlen("t km-2")+1,"t km-2");
+			ncattput(fid,vid,"long_name",NC_CHAR,strlen(bm->einfo[i].long_name)+1,bm->einfo[i].long_name);
+			ncattput(fid,vid,"dtype",NC_LONG,1,&bm->einfo[i].dtype);
+			ncattput(fid,vid,"sumtype",NC_LONG,1,&bm->einfo[i].sumtype);
+			
+			if( verbose > 1 )
+				fprintf(stderr,"writeBMSummaryInfo: %s info written\n",bm->einfo[i].name);
+		}
+    }
+}
+
+/*********************************************************************
+Routine to write the summary tracer data to a netCDF file. This routine
+assumes that the tracer information in the MSEBoxModel is valid and
+corresponds with the netCDF file. Minimal checking for consistency
+is done here. Does check to see if going to correct output file.
+*********************************************************************/
+void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm)
+{
+    int i;
+    FPTYPE *val;
+	short *topk;
+    long start[3];
+    long count[3];
+    int n, b;
+
+	if( verbose > 0)
+		fprintf(stderr,"Entering writeBMSummaryData\n");
+
+    /* Set netCDF library error handling */
+    ncopts = NC_VERBOSE | NC_FATAL;
+    
+    /* Allocate temporary storage for one tracer */
+    switch( sizeof(FPTYPE) ) {
+	case sizeof(float):
+	    val = (FPTYPE *)f_alloc1d(bm->nbox);
+	    break;
+	case sizeof(double):
+	    val = (FPTYPE *)d_alloc1d(bm->nbox);
+	    break;
+	default:
+	    quit("writeBMSummaryData: Unknown size for FPTYPE\n");
+    }
+	topk = s_alloc1d(bm->nbox);
+
+    /* Write time value */
+    start[0] = dump;
+    count[0] = 1L;
+    ncvarput(fid,ncvarid(fid,"t"),start,count,&bm->t);
+    
+	/* Set indices for writing tracers */
+    start[0] = dump;
+    start[1] = 0;
+    start[2] = 0;
+    count[0] = 1;
+    count[1] = bm->nbox;
+    count[2] = bm->wcnz+bm->sednz;
+ 
+    /* Write physical variables */
+	ncvarput(fid,ncvarid(fid,"nominal_dz"),&start[1],&count[1],bm->nom_dz[0]);
+	ncvarput(fid,ncvarid(fid,"dz"),start,count,bm->dz[0]);
+	ncvarput(fid,ncvarid(fid,"volume"),start,count,bm->vol[0]);
+      
+	for(b=0; b<bm->nbox; b++)
+		topk[b] = bm->boxes[b].sm.topk;
+	ncvarput(fid,ncvarid(fid,"topk"),start,count,topk);
+    
+    /* Loop over each tracer */
+    for(i=0; i<bm->ntracer; i++) {
+        int vid;
+        int k;
+
+ 		if(bm->tinfo[i].sumtype){
+	       /* Get netCDF variable id */
+	        vid = ncvarid(fid,bm->tinfo[i].name);
+
+			/* Check FPTYPE compatibility */
+			if( (n=ncvarsize(fid,vid)) != sizeof(FPTYPE) )
+				quit("writeBMSummaryData: %s has %d bytes per value in file, code compiled with %d\n",bm->tinfo[i].name,n,sizeof(FPTYPE));
+
+			/* Check to see if chlorophyll */
+			if( strcmp(bm->tinfo[i].name, "Chl_a") == 0){
+				/* Get water column data from model storage */
+				for(b=0; b<bm->nbox; b++){
+					val[b] = 0.0;
+					for(k=0; k<bm->wcnz; k++){
+						val[b] += bm->wctr[b][k][i]*bm->boxes[b].dz[k];
+					}
+				}
+
+				/* No sediment data required from model storage and
+				no unit conversion necessary as assuming mg/m2 */
+
+			} else {
+
+				/* Check to see if water column variable or vertebrate
+				summary variable (which are set with inwc and insed == 0) */
+				if(bm->tinfo[n].inwc || (!bm->tinfo[n].inwc && !bm->tinfo[n].insed)){
+					/* Get water column data from model storage */
+					for(b=0; b<bm->nbox; b++){
+						val[b] = 0.0;
+						for(k=0; k<bm->wcnz; k++){
+							val[b] += bm->wctr[b][k][i]*bm->boxes[b].dz[k];
+						}
+					}
+				}
+
+				if(bm->tinfo[n].insed){
+					/* Get sediment data from model storage */
+					for(b=0; b<bm->nbox; b++){
+						for(k=0; k<bm->sednz; k++){
+							val[b] += bm->sedtr[b][k][i]*bm->boxes[b].sm.dz[k];
+						}
+					}
+				}
+
+				/* Do units conversion - assuming units are t/km2 (= g/m2) */
+				for(b=0; b<bm->nbox; b++)
+					val[b] *= (5.7 * 20) / 1000;
+			}
+
+			/* Write data */
+			ncvarput(fid,vid,start,count,val);
+		}
+    }
+    
+    /* Free temporary storage */
+    switch( sizeof(FPTYPE) ) {
+	case sizeof(float):
+	    f_free1d((float *)val);
+	    break;
+	case sizeof(double):
+	    d_free1d((double *)val);
+	    break;
+	default:
+	    quit("writeBMSummaryData: Unknown size for FPTYPE\n");
+    }
+	s_free1d(topk);
+}
+
+/*********************************************************************
+Routine to write the summary epi data to a netCDF file. This routine
+assumes that the epi information in the MSEBoxModel is valid and
+corresponds with the netCDF file. Minimal checking for consistency
+is done here.
+*********************************************************************/
+void writeBMSummaryEpiData(int fid, int dump, MSEBoxModel *bm)
+{
+    int i;
+    FPTYPE *val;
+    long start[2];
+    long count[2];
+
+	if( verbose > 0)
+		fprintf(stderr,"Entering writeBMSummaryEpiData\n");
+
+    /* Set netCDF library error handling */
+    ncopts = NC_VERBOSE | NC_FATAL;
+    
+    /* Allocate temporary storage for one epi variable */
+    switch( sizeof(FPTYPE) ) {
+	case sizeof(float):
+	    val = (FPTYPE *)f_alloc1d(bm->nbox);
+	    break;
+	case sizeof(double):
+	    val = (FPTYPE *)d_alloc1d(bm->nbox);
+	    break;
+	default:
+	    quit("writeBMEpiData: Unknown size for FPTYPE\n");
+    }
+
+    /* Set indices for writing epis */
+    start[0] = dump;
+    start[1] = 0;
+    count[0] = 1;
+    count[1] = bm->nbox;
+    
+    /* Loop over each epi */
+    for(i=0; i<bm->nepi; i++) {
+        int vid;
+        int b;
+        int n;
+        
+        if(bm->einfo[i].sumtype){
+			/* Get netCDF variable id */
+			vid = ncvarid(fid,bm->einfo[i].name);
+
+			/* Check FPTYPE compatibility */
+			if( (n=ncvarsize(fid,vid)) != sizeof(FPTYPE) )
+			quit("writeBMSummaryEpiData: %s has %d bytes per value in file, code compiled with %d\n",bm->einfo[i].name,n,sizeof(FPTYPE));
+
+			/* Get epi data from model storage */
+			for(b=0; b<bm->nbox; b++){
+				val[b] = bm->epi[b][i];
+
+				/* Do units conversion - assuming units are t/km2 (= g/m2) */
+				val[b] *= (5.7 * 20) / 1000;
+			}
+
+			/* Write data */
+			ncvarput(fid,vid,start,count,val);
+		}
+    }
+    
+    /* Free temporary storage */
+    switch( sizeof(FPTYPE) ) {
+	case sizeof(float):
+	    f_free1d((float *)val);
+	    break;
+	case sizeof(double):
+	    d_free1d((double *)val);
+	    break;
+	default:
+	    quit("writeBMSummaryEpiData: Unknown size for FPTYPE\n");
+    }
+}
+
