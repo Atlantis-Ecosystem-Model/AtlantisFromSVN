@@ -39,12 +39,12 @@
 Modelling variables for control of processes within the model 
 */
 
-extern int **catchind, *flagdropeffort, *SP_of_Concerni, ***MPAset, **BoxKeyMap;
+extern int **catchind, *flagdropeffort, *SP_of_Concerni, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-extern double ***FFCDR, ***p_fishi, **k_cover, **Effort_vdistrib, ***MPAarea,
-	****Qchange, ****DISCRDchange, ****p_fish_origi, ***SELchange,
+extern double ***FFCDR, ***p_fishi, **k_cover, **Effort_vdistrib, ****TACchange,
+	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***SWEPTchange, ***selectivity, ***Effort_hdistrib,
-	**mEff, **FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale,
+	**mEff, **FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale, ***CAPchange,
 	**CatchSum, **gear_conflict, *oldFishEndDay, *scale_effort, *prev_mult;
 
 /* External parameters */
@@ -2670,9 +2670,11 @@ extern int
 	ZL_Catch_FC28_i,
 	FPL_Catch_FC3_i,
 	FPL_Catch_FC9_i,
+	FPL_Catch_FC17_i,
 	FPL_Catch_FC27_i,
 	FPS_Catch_FC3_i,
 	FPS_Catch_FC9_i,
+	FPS_Catch_FC17_i,
 	FPS_Catch_FC27_i,
 	FPO_Catch_FC3_i,
 	FPO_Catch_FC9_i,
@@ -2689,6 +2691,7 @@ extern int
 	FDD_Catch_FC14_i,
 	FDD_Catch_FC17_i,
 	FDD_Catch_FC19_i,
+	FDD_Catch_FC29_i,
 	FDD_Catch_FC31_i,
 	FDS_Catch_FC1_i,
 	FDS_Catch_FC5_i,
@@ -2719,6 +2722,7 @@ extern int
 	FDE_Catch_FC9_i,
 	FDE_Catch_FC14_i,
 	FDE_Catch_FC15_i,
+	FDE_Catch_FC17_i,
 	FDE_Catch_FC27_i,
 	FDE_Catch_FC29_i,
 	FDE_Catch_FC30_i,
@@ -2726,6 +2730,7 @@ extern int
 	FDF_Catch_FC5_i,
 	FDF_Catch_FC14_i,
 	FDF_Catch_FC19_i,
+	FDF_Catch_FC30_i,
 	FDP_Catch_FC1_i,
 	FDP_Catch_FC6_i,
 	FDP_Catch_FC10_i,
@@ -2757,6 +2762,7 @@ extern int
 	FMN_Catch_FC30_i,
 	FBP_Catch_FC3_i,
 	FBP_Catch_FC9_i,
+	FBP_Catch_FC17_i,
 	FBP_Catch_FC27_i,
 	FVO_Catch_FC6_i,
 	FVO_Catch_FC7_i,
@@ -2799,6 +2805,8 @@ extern int
 	SP_Catch_FC9_i,
 	SP_Catch_FC27_i,
 	SHB_Catch_FC6_i,
+	SHB_Catch_FC15_i,
+	SHB_Catch_FC17_i,
 	SHB_Catch_FC21_i,
 	SHD_Catch_FC6_i,
 	SHD_Catch_FC7_i,
@@ -2806,6 +2814,7 @@ extern int
 	SHD_Catch_FC21_i,
 	SHC_Catch_FC6_i,
 	SHC_Catch_FC21_i,
+	SHC_Catch_FC30_i,
 	SHP_Catch_FC5_i,
 	SHP_Catch_FC7_i,
 	SHP_Catch_FC19_i,
@@ -3036,6 +3045,7 @@ extern int
 	FDD_Discards_FC17_i,
 	FDD_Discards_FC19_i,
 	FDD_Discards_FC26_i,
+	FDD_Discards_FC29_i,
 	FDD_Discards_FC30_i,
 	FDD_Discards_FC31_i,
 	FDS_Discards_FC1_i,
@@ -3081,20 +3091,24 @@ extern int
 	FDC_Discards_FC11_i,
 	FDC_Discards_FC13_i,
 	FDC_Discards_FC14_i,
+	FDC_Discards_FC15_i,
 	FDC_Discards_FC16_i,
 	FDC_Discards_FC19_i,
 	FDC_Discards_FC26_i,
 	FDC_Discards_FC27_i,
+	FDC_Discards_FC29_i,
 	FDC_Discards_FC32_i,
 	FDO_Discards_FC5_i,
 	FDO_Discards_FC14_i,
 	FDO_Discards_FC16_i,
 	FDO_Discards_FC26_i,
+	FDO_Discards_FC29_i,
 	FDE_Discards_FC1_i,
 	FDE_Discards_FC3_i,
 	FDE_Discards_FC9_i,
 	FDE_Discards_FC14_i,
 	FDE_Discards_FC15_i,
+	FDE_Discards_FC17_i,
 	FDE_Discards_FC18_i,
 	FDE_Discards_FC25_i,
 	FDE_Discards_FC26_i,
@@ -3289,6 +3303,7 @@ extern int
 	SHB_Discards_FC14_i,
 	SHB_Discards_FC15_i,
 	SHB_Discards_FC16_i,
+	SHB_Discards_FC17_i,
 	SHB_Discards_FC18_i,
 	SHB_Discards_FC19_i,
 	SHB_Discards_FC20_i,
@@ -3321,6 +3336,7 @@ extern int
 	SHC_Discards_FC19_i,
 	SHC_Discards_FC21_i,
 	SHC_Discards_FC27_i,
+	SHC_Discards_FC30_i,
 	SHP_Discards_FC3_i,
 	SHP_Discards_FC5_i,
 	SHP_Discards_FC6_i,
@@ -3584,55 +3600,66 @@ extern double k_wetdry, X_CN;
 
 int DISCRD_changes, Q_changes, POP_changes, tsCatchwarned, tsDiscardwarned, first_data_done,
 	Effort_max_num_changes, MPA_max_num_changes, SEL_max_num_changes, POP_max_num_changes,
-	P_max_num_changes, DISCRD_max_num_changes, Q_max_num_changes, SWEPT_max_num_changes;
+	P_max_num_changes, DISCRD_max_num_changes, Q_max_num_changes, SWEPT_max_num_changes,
+	mFC_max_num_changes, mFC_changes, CAP_max_num_changes, max_co_sp, TAC_changes, TAC_max_num_changes;
 
 /**************************************************************************
   Function prototypes 
 */
 
 /* Harvesting routines */
-void    Basic_Habitat_Overlap(MSEBoxModel *bm, int b);
+void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp);
+void Check_CAP(MSEBoxModel *bm, FILE *llogfp);
 void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id, int trigger_tripped, int end_trigger_tripped);
 void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FCpressure,
        double *FCpressure, double *FCdisplaced, int *new_fish_loc, FILE *llogfp);
+void UpdatePortPopulation(MSEBoxModel *bm, FILE *llogfp);
 
 double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel, 
           double prop_pop_fish, FILE *llogfp);
-double  Endangered_check(MSEBoxModel *bm, int fishery_id, double EFF_scale1, int *end_trigger_tripped, FILE *llogfp);
+double Endangered_check(MSEBoxModel *bm, int fishery_id, double EFF_scale1, int *end_trigger_tripped, FILE *llogfp);
 double ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
 double Season_check(MSEBoxModel *bm, int fishery_id, FILE *llogfp);
-double  TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp);
+double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp);
 
 /* Management routines */
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
 
 /* Initialisation routines */
-double  readFCValue(int localecotest, FILE *infile, int entry_type, char  *valueName);
+double readFCValue(int localecotest, FILE *infile, int entry_type, char  *valueName);
 
 int  readFCTargetValue(MSEBoxModel *bm, int localecotest, FILE *infile, char *valueName);
-int     readModelBioParameter(MSEBoxModel *bm, char *filename);
-int     readModelFCParameter(MSEBoxModel *bm, char *filename);
+int  readModelBioParameter(MSEBoxModel *bm, char *filename);
+int  readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp);
 int  trIndex(TracerInfo *tinfo, int n, char* name);
 
-void    FreeFCParamArrays(MSEBoxModel *bm);
-void    getCatchIndex(MSEBoxModel *bm);
-void    InitialiseFCArrays(MSEBoxModel *bm);
+void FreeFCParamArrays(MSEBoxModel *bm);
+void getCatchIndex(MSEBoxModel *bm);
+void InitialiseFCArrays(MSEBoxModel *bm);
+void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp);
 void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);
-void    setFisheriesIDMatches(MSEBoxModel *bm);
-void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile);
+void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp);
+void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp);
+void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts);
 
 /* Index routines */
-void    Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp);
-void    Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp);
+void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp);
+void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp);
 void Output_Indices(MSEBoxModel *bm);
 
 /* Record output prototypes */
-void    Report_Annual_Fisheries_Stats(MSEBoxModel *bm);
-void    writeAnnCatch(FILE *fid, FILE *fid2, MSEBoxModel *bm);
-void    writePMeasure(FILE *fid, MSEBoxModel *bm);
+void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
+void writeAnnCatch(FILE *fid, FILE *fid2, MSEBoxModel *bm, FILE *llogfp);
+void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
+void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
+void writeAnnTAC(FILE *fid, MSEBoxModel *bm);
+void writePMeasure(FILE *fid, MSEBoxModel *bm);
 
 /* Output files */
 FILE * initAnnCatchFile(MSEBoxModel *bm);
+FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm);
 FILE * initAnnDiscardFile(MSEBoxModel *bm);
+FILE * initAnnEffortFile(MSEBoxModel *bm);
+FILE * initAnnTACFile(MSEBoxModel *bm);
 FILE * initPMeasureFile(MSEBoxModel *bm);

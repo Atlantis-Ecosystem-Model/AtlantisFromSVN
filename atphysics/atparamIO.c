@@ -60,7 +60,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 {
 	int counter, sp;
     FILE *fp;
-	char   *init_scalar = "init_scalar";
+	char *init_scalars = "init_scalar";
 	double *init_scalari;
 
 	/* Open the file */
@@ -76,12 +76,13 @@ void readRunParams(char *name, MSEBoxModel *bm)
     /* Print a heading on stdout if verbose enough */
     if( verbose > 1 ) {
 	printf("# Run parameters\n");
-	keyprm_verbose = verbose;
+	keyprm_verbose = max(0,verbose - 2);
     }
 
     /* Read whether expect fisheries and economics code to be on */
     readkeyprm_i(fp,"flagecon_on",&bm->flagecon_on);
 	readkeyprm_i(fp,"flag_fisheries_on",&bm->flag_fisheries_on);
+	readkeyprm_i(fp,"flag_skip_biol",&bm->flag_skip_biol);
 
 	if(!bm->flagecon_on)
 		warn("flagecon_on in %s set to zero - assume economics model disabled\n", name);
@@ -92,12 +93,15 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	if(bm->flagecon_on && !bm->flag_fisheries_on)
 		quit("Can't have economic model (flagecon_on) active without fisheries (flag_fisheries_on) active - reset one or the other in %s\n", name);
 
+	if(!bm->flag_skip_biol)
+		warn("flag_skip_biol in %s set to one - assume all but economics is disabled\n", name);
+
     /* Read diagnostic and debug flags */
 	readkeyprm_i(fp,"checkbox",&bm->checkbox);
 	time_sec_param(fp,"checkstart",&bm->checkstart);	
 
 	/* Correct checkstart from seconds to days */
-	bm->checkstart /= 86400;
+	bm->checkstart /= 86400.0;
 
     readkeyprm_i(fp,"fishtest",&fishtest);
 	readkeyprm_i(fp,"flaggape",&bm->flaggape);
@@ -109,6 +113,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"checkDL",&bm->checkDL);
 	readkeyprm_i(fp,"checkDR",&bm->checkDR);
 	readkeyprm_i(fp,"checkbiom",&bm->checkbiom);
+	readkeyprm_i(fp,"which_fleet",&bm->which_fleet);
 	readkeyprm_i(fp,"which_check",&bm->which_check);
 	readkeyprm_i(fp,"move_check",&bm->move_check);
 	readkeyprm_i(fp,"fishmove",&bm->fishmove);
@@ -123,6 +128,8 @@ void readRunParams(char *name, MSEBoxModel *bm)
 		warn("Debugging code - Log file may grow VERY large if this is a long run\n");
 		warn("Debugging code - Run times could be much slower than usual\n");
 	}
+
+	readkeyprm_i(fp,"debug_it",&bm->debug_it);
 
 	/* This is where the parameters are read. */
     /* Model title */
@@ -183,6 +190,10 @@ void readRunParams(char *name, MSEBoxModel *bm)
 		quit("The code assumes K_num_fisheries = %d. Please reset the parameters to match this assumption\n", No_such_fishery_id);
 
 	bm->K_num_fishedtac_sp = bm->K_num_fished_sp + K_num_extra_tac;
+	if(bm->K_num_fishedtac_sp < bm->K_num_impacted_sp){
+		bm->K_num_fishedtac_sp = bm->K_num_impacted_sp;
+		warn("Increasing K_num_fishedtac_sp to %d\n", bm->K_num_fishedtac_sp);
+	}
 
 	/* Identify hemisphere model is in */
 	readkeyprm_i(fp,"flaghemisphere",&bm->flaghemisphere);
@@ -196,7 +207,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"flagscaleinit",&bm->flagscaleinit);
 	if(bm->flagscaleinit){
 		counter = bm->K_num_vert_sp;
-		readkeyprm_darray_checked(fp, no_checking, init_scalar, &init_scalari, &counter, bm->K_num_vert_sp);
+		readkeyprm_darray_checked(fp, no_checking, init_scalars, &init_scalari, &counter, bm->K_num_vert_sp);
 
 		/* Allocate values to the scalar array */
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){

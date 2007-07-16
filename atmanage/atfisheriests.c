@@ -75,11 +75,11 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
     
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
-        quit("readFisheriesTimeSeries: Can't open %s\n",name);
+        quit("read%sTimeSeries: Can't open %s\n", tsname, name);
 
     /* Print a heading on stderr if verbose enough */
     if( verbose > 1)
-		fprintf(stderr, "Reading Fisheries Time Series %s\n",name);
+		fprintf(stderr, "Reading %s Time Series\n",tsname);
 
     /* Get the number of time series */
 	sprintf(keyn,"n%sts",tsname);
@@ -91,7 +91,7 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
     
     /* Allocate memory for list of time series */
     if( (fts=(FisheryTimeSeries *)malloc(nnts*sizeof(FisheryTimeSeries))) == NULL )
-        quit("readFisheriesTimeSeries: Can't allocate memory for fisheries %s time series list\n", tsname);
+        quit("read%sTimeSeries: Can't allocate memory for %s time series list\n", tsname);
     
     /* Read each fisheries time series input */
     for(i=0; i<nnts; i++) {
@@ -138,6 +138,21 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
 	return;
 }
 
+/* Free Fishery TS */
+void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts)
+{
+	int i;
+
+    for(i=0; i<nnts; i++) {
+		fts[i].x = 0;
+		fts[i].y = 0;
+		fts[i].b = -1;
+		tsFree(&fts[i].ts);
+	}
+
+
+	return;
+}
 
 /******************************************************************************************
 Routine to recalculate CatchTS_agedistrib and DiscardTS_agedistrib when age classes are
@@ -149,9 +164,15 @@ under original distribution (to reflect changing size preferences).
 ******************************************************************************************/
 void Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp)
 {
-	int ij, ncum;
+	int ij, ncum, do_debug;
 	int fishery_id = 0;
+	int flagimposecatch = (int)(bm->SP_prms[sp][flagimpose_id]);
 	double cumtot, sumtotc, sumtotd;
+
+	if((bm->which_check == sp) && (bm->debug == debug_fishing)){
+		do_debug = 1;
+	} else
+		do_debug = 0;
 
 	sumtotc = 0;
 	sumtotd = 0;
@@ -160,7 +181,7 @@ void Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FI
 		cumtot = 0;
 		ncum = 0;
 		for(ij=bm->K_num_cohorts-1; ij>=0; ij--){
-			if((bm->which_check == sp) && (bm->debug == debug_fishing)){
+			if(do_debug){
 				fprintf(llogfp, "Time: %e, %s-%d startcatchTS: %e ",
 					bm->dayt, bm->spNAME[sp], ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
 			}
@@ -180,7 +201,7 @@ void Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FI
 			sumtotc += bm->CatchTS_agedistrib[fishery_id][sp][ij];
 			sumtotd += bm->DiscardTS_agedistrib[fishery_id][sp][ij];
 
-			if((bm->which_check == sp) && (bm->debug == debug_fishing)){
+			if(do_debug){
 				fprintf(llogfp, "contracts to: %e (sumtotc: %e)\n", bm->CatchTS_agedistrib[fishery_id][sp][ij], sumtotc);
 			}
 		}
@@ -191,7 +212,7 @@ void Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FI
 		cumtot = 0;
 		ncum = 0;
 		for(ij=bm->K_num_cohorts-1; ij>=0; ij--){
-			if((bm->which_check == sp) && (bm->debug == debug_fishing)){
+			if(do_debug){
 				fprintf(llogfp, "Time: %e, %s-%d startcatchTS: %e ",
 					bm->dayt, bm->spNAME[sp], ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
 			}
@@ -211,32 +232,45 @@ void Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FI
 			sumtotc += bm->CatchTS_agedistrib[fishery_id][sp][ij];
 			sumtotd += bm->DiscardTS_agedistrib[fishery_id][sp][ij];
 
-			if((bm->which_check == sp) && (bm->debug == debug_fishing)){
+			if(do_debug){
 				fprintf(llogfp, "expands to: %e (sumtotc: %e)\n", bm->CatchTS_agedistrib[fishery_id][sp][ij], sumtotc);
 			}
 		}
 	}
 
-	/* Normalise resulting distributions */
-	for(ij=0; ij<bm->K_num_cohorts; ij++){
+	/* Normalise resulting distributions and determine desired size/age classes (for high grading) */
+	for(ij=bm->K_num_cohorts-1; ij>=0; ij--){
 		bm->CatchTS_agedistrib[fishery_id][sp][ij] /= (sumtotc + small);
 		bm->DiscardTS_agedistrib[fishery_id][sp][ij] /= (sumtotd + small);
 
-		if((bm->which_check == sp) && (bm->debug == debug_fishing)){
+		/* Do the for loop in descending order so last entry in desired_chrt_id is smallest acceptable */
+		if(bm->CatchTS_agedistrib[fishery_id][sp][ij] > bm->highgrade_thresh){
+			bm->SP_FISHERYprms[sp][fishery_id][desired_chrt_id] = ij;
+		}
+
+		if(do_debug){
 			fprintf(llogfp,"Time: %e, %s-%d new_catchTSdistrib: %e\n", 
 				bm->dayt, bm->spNAME[sp], ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
 		}
 	}
 
-	/* Assign to all other fisheries - FIX - if ever get fishery specific patterns
-	   then make above loop per fishery not one size fits all 
-	*/
-	for(fishery_id=1; fishery_id<bm->K_num_fisheries; fishery_id++){
-		for(ij=0; ij<bm->K_num_cohorts; ij++){
-			bm->CatchTS_agedistrib[fishery_id][sp][ij] = bm->CatchTS_agedistrib[0][sp][ij];
-			bm->DiscardTS_agedistrib[fishery_id][sp][ij] = bm->DiscardTS_agedistrib[0][sp][ij];
+	/* Let all fisheries impacting the group know the new desired size for high grading */
+	if(bm->flaghighgrading){
+		for(fishery_id=1; fishery_id<bm->K_num_fisheries; fishery_id++){
+			bm->SP_FISHERYprms[sp][fishery_id][desired_chrt_id] = bm->SP_FISHERYprms[sp][0][desired_chrt_id];
 		}
-	}		
+	}
 
+	/* If for imposed catch assign to all other fisheries (not necessary if only for high grading) */
+	/* FIX - if ever get fishery specific patterns then make above loop per fishery not one size fits all */
+	if(flagimposecatch){
+		for(fishery_id=1; fishery_id<bm->K_num_fisheries; fishery_id++){
+			for(ij=0; ij<bm->K_num_cohorts; ij++){
+				bm->CatchTS_agedistrib[fishery_id][sp][ij] = bm->CatchTS_agedistrib[0][sp][ij];
+				bm->DiscardTS_agedistrib[fishery_id][sp][ij] = bm->DiscardTS_agedistrib[0][sp][ij];
+			}
+		}		
+	}
 	return;
 }
+

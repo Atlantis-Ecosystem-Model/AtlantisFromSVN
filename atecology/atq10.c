@@ -17,7 +17,7 @@
 
 			  26/4/2005 Added Dinoflagellates
 
-************************************************************************************
+************************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -54,7 +54,7 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	TemperatureAtDepth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, &current_temp, llogfp);
 		
     if (bm->flagq10){
-		current_corr = (current_temp - 15) / 10;
+		current_corr = (current_temp - 15.0) / 10.0;
 	    Tcorr = pow(Q10, current_corr);
 	} else
 		Tcorr = 1.0;
@@ -63,6 +63,7 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	if(verbose)
 		fprintf(llogfp,"Checking for temperature corrections in box: %d, (day: %e) with temp %e\n",
 			bm->current_box, bm->dayt, current_temp);
+	*/
 
 	/* Temperature influence on recruitment */
 	bm->temp_influence = Tcorr;

@@ -21,7 +21,6 @@
 #include <stdlib.h>
 #include "sjwlib.h"
 #include <string.h>
-#include <assert.h>
 
 
 /** Allocate and clear a 1d array of double values.
@@ -36,7 +35,6 @@ d_alloc1d(long int n1)
 	size_t size;
 	long i;
 
-	assert( n1 );
 	/* allocate storage */
 	size = n1*sizeof(double);
 	if( (p=(double *)malloc(size)) == NULL )
@@ -77,8 +75,6 @@ d_alloc2d(long int n1, long int n2)
 	size_t size;
 	long i;
 
-	assert( n1 ); 
-	assert( n2 );
 	/* first allocate main storage */
 	size = n1*n2*sizeof(double);
 	if( (p=(double *)malloc(size)) == NULL )
@@ -140,9 +136,6 @@ d_alloc3d(long int n1, long int n2, long int n3)
 	size_t size;
 	long i;
 
-	assert( n1 ); 
-	assert( n2 );
-	assert( n3 );
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(double);
 	if( (p=(double *)malloc(size)) == NULL )
@@ -219,10 +212,6 @@ d_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
-	assert( n3 );
-	assert( n4 );
 	/* first allocate main storage */
 	size = n1*n2*n3*n4*sizeof(double);
 	if( (p=(double *)malloc(size)) == NULL )
@@ -308,7 +297,6 @@ f_alloc1d(long int n1)
 	size_t size;
 	long i;
 
-	assert( n1 );
 	/* allocate storage */
 	size = n1*sizeof(float);
 	if( (p=(float *)malloc(size)) == NULL )
@@ -348,8 +336,6 @@ float **f_alloc2d(long int n1, long int n2)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
 	/* first allocate main storage */
 	size = n1*n2*sizeof(float);
 	if( (p=(float *)malloc(size)) == NULL )
@@ -411,9 +397,6 @@ f_alloc3d(long int n1, long int n2, long int n3)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
-	assert( n3 );
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(float);
 	if( (p=(float *)malloc(size)) == NULL )
@@ -490,10 +473,6 @@ f_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
-	assert( n3 );
-	assert( n4 );
 	/* first allocate main storage */
 	size = n1*n2*n3*n4*sizeof(float);
 	if( (p=(float *)malloc(size)) == NULL )
@@ -579,7 +558,6 @@ l_alloc1d(long int n1)
 	size_t size;
 	long i;
 
-	assert( n1 );
 	/* allocate storage */
 	size = n1*sizeof(long);
 	if( (p=(long *)malloc(size)) == NULL )
@@ -620,8 +598,6 @@ l_alloc2d(long int n1, long int n2)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
 	/* first allocate main storage */
 	size = n1*n2*sizeof(long);
 	if( (p=(long *)malloc(size)) == NULL )
@@ -683,9 +659,6 @@ l_alloc3d(long int n1, long int n2, long int n3)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
-	assert( n3 );
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(long);
 	if( (p=(long *)malloc(size)) == NULL )
@@ -754,7 +727,6 @@ i_alloc1d(long int n1)
 	size_t size;
 	long i;
 
-	assert( n1 );
 	/* allocate storage */
 	size = n1*sizeof(int);
 	if( (p=(int *)malloc(size)) == NULL )
@@ -795,8 +767,6 @@ int **i_alloc2d(long int n1, long int n2)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
 	/* first allocate main storage */
 	size = n1*n2*sizeof(int);
 	if( (p=(int *)malloc(size)) == NULL )
@@ -858,9 +828,6 @@ i_alloc3d(long int n1, long int n2, long int n3)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
-	assert( n3 );
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(int);
 	if( (p=(int *)malloc(size)) == NULL )
@@ -937,10 +904,6 @@ i_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
-	assert( n3 );
-	assert( n4 );
 	/* first allocate main storage */
 	size = n1*n2*n3*n4*sizeof(int);
 	if( (p=(int *)malloc(size)) == NULL )
@@ -1026,7 +989,6 @@ s_alloc1d(long int n1)
 	size_t size;
 	long i;
 
-	assert( n1 );
 	/* allocate storage */
 	size = n1*sizeof(short);
 	if( (p=(short *)malloc(size)) == NULL )
@@ -1067,8 +1029,6 @@ s_alloc2d(long int n1, long int n2)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
 	/* first allocate main storage */
 	size = n1*n2*sizeof(short);
 	if( (p=(short *)malloc(size)) == NULL )
@@ -1130,9 +1090,6 @@ s_alloc3d(long int n1, long int n2, long int n3)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
-	assert( n3 );
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(short);
 	if( (p=(short *)malloc(size)) == NULL )
@@ -1209,10 +1166,6 @@ s_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
-	assert( n3 );
-	assert( n4 );
 	/* first allocate main storage */
 	size = n1*n2*n3*n4*sizeof(short);
 	if( (p=(short *)malloc(size)) == NULL )
@@ -1300,7 +1253,6 @@ c_alloc1d(long int n1)
 	size_t size;
 	long i;
 
-	assert( n1 );
 	/* allocate storage */
 	size = n1*sizeof(char);
 	if( (p=(char *)malloc(size)) == NULL )
@@ -1340,8 +1292,6 @@ char **c_alloc2d(long int n1, long int n2)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
 	/* first allocate main storage */
 	size = n1*n2*sizeof(char);
 	if( (p=(char *)malloc(size)) == NULL )
@@ -1403,9 +1353,6 @@ c_alloc3d(long int n1, long int n2, long int n3)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
-	assert( n3 );
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(char);
 	if( (p=(char *)malloc(size)) == NULL )
@@ -1482,10 +1429,6 @@ c_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	size_t size;
 	long i;
 
-	assert( n1 );
-	assert( n2 );
-	assert( n3 );
-	assert( n4 );
 	/* first allocate main storage */
 	size = n1*n2*n3*n4*sizeof(char);
 	if( (p=(char *)malloc(size)) == NULL )

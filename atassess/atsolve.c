@@ -148,21 +148,21 @@ many zero elements, so it is efficent for use in matrix inversion.
 }
 
 void AmoebaL(double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, 
-			 int YrMax, double prm_sp, int *nfunk, int *ilow, FILE *ofp)
+			 int YrMax, double prm_sp, int sp, int *nfunk, int *ilow, FILE *ofp)
 {
 	/* Not all calls to Amoeba will have the extra info needed by the Assessment model calls
 	so reflect this in the two step call */
 
 	char *dummyname = "blank";
 
-	Amoeba(0, 1.0, dummyname, p, y, ndim, ftol, itmax, funkflag, nchrt, YrMax, prm_sp, 
+	Amoeba(0, sp, 1.0, dummyname, p, y, ndim, ftol, itmax, funkflag, nchrt, YrMax, prm_sp, 
 		nfunk, ilow, ofp);
 
 	return;
 }
 
 
-void Amoeba(int assessing, double dayt, char* speciesname, double **p, double *y, int ndim, 
+void Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, double *y, int ndim, 
 			double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp, 
 			int *nfunk, int *ilow, FILE *ofp)
 /* Downhill Simplex (amoeba) routine from Numerical Recipes second edition pg 308 */
@@ -225,16 +225,16 @@ void Amoeba(int assessing, double dayt, char* speciesname, double **p, double *y
 		/* Begin a new iteration */
 		/* First extrapolate by a factor alpha through the face of the simplex
 		across from the high point (i.e. reflect the simplex from the high point) */
-		ytry = amotry(p,y,psum,ndim,funkflag,ihi,nfunk,-alpha,nchrt,YrMax,prm_sp,ofp);
+		ytry = amotry(p,y,psum,ndim,funkflag,ihi,nfunk,-alpha,nchrt,YrMax,prm_sp,sp,ofp);
 		if(ytry <= y[ilo]){
 			/* Gives a result better than the best point, so try an additional
 			extrapolation by a factor gamma */
-			ytry = amotry(p,y,psum,ndim,funkflag,ihi,nfunk,-gamma,nchrt,YrMax,prm_sp,ofp);
+			ytry = amotry(p,y,psum,ndim,funkflag,ihi,nfunk,-gamma,nchrt,YrMax,prm_sp,sp,ofp);
 		} else if(ytry >= y[inhi]){
 			/* The reflected point is worse then the second highest, so look for
 			an intermediate lower point (i.e. do a 1-dimensional contraction. */
 			ysave = y[ihi];
-			ytry = amotry(p,y,psum,ndim,funkflag,ihi,nfunk,-beta,nchrt,YrMax,prm_sp,ofp);
+			ytry = amotry(p,y,psum,ndim,funkflag,ihi,nfunk,-beta,nchrt,YrMax,prm_sp,sp,ofp);
 			if(ytry >= ysave){
 				/* Can't seem to get rid of that high point. Better contract
 				around the lowest (best) point */
@@ -244,11 +244,11 @@ void Amoeba(int assessing, double dayt, char* speciesname, double **p, double *y
 							psum[j] = 0.5 * (p[i][j] + p[ilo][j]);
 							p[i][j] = psum[j];
 						}
-						y[i] = funk(funkflag, nchrt, ndim, YrMax, prm_sp, psum, ofp);
+						y[i] = funk(funkflag, sp, nchrt, ndim, YrMax, prm_sp, psum, ofp);
 					}
 				}
 				/* Keep track of function evaluations */
-				*nfunk += ndim;
+				(*nfunk) += ndim;
 
 				/* Recompute psum */
 				for(j=0; j<ndim; j++){
@@ -272,7 +272,7 @@ void Amoeba(int assessing, double dayt, char* speciesname, double **p, double *y
 }
 
 double amotry(double **p, double *y, double *psum, int ndim, int funkflag, int ihi, int *nfunk,
-			 double fac, int nchrt, int YrMax, double prm_sp, FILE *ofp)
+			 double fac, int nchrt, int YrMax, double prm_sp, int sp, FILE *ofp)
 /* Extrapolates by a factor fac through the face of the simplex across from the high point,
 tries it, and replaces the high point if the new point is better */
 {
@@ -287,9 +287,9 @@ tries it, and replaces the high point if the new point is better */
 	}
 
 	/* Evaluate the function at the trial point */
-	ytry = funk(funkflag, nchrt, ndim, YrMax, prm_sp, ptry, ofp);
+	ytry = funk(funkflag, sp, nchrt, ndim, YrMax, prm_sp, ptry, ofp);
 
-	*nfunk++;
+	(*nfunk)++;
 
 	/* If its better than the highest, the replace the highest */
 	if(ytry < y[ihi]){

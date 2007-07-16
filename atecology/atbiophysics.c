@@ -115,7 +115,7 @@ Ibot = Itop * exp(-Kd * dz)
 
 The average light intensity is:
 
-Iav = (Itop - Ibot) / (Kd * zd)
+Iav = (Itop - Ibot) / (Kd * dz)
 
 NB. The light intensity for sediment layers below the top sediment layer
 should be zero.
@@ -184,7 +184,7 @@ coastal k_w and open ocean k_w */
 	    dz = DepthBotm - DepthTop;
 
 		if(ij == numwclayer-1)
-			midwater_dz = DepthBotm / 2;
+			midwater_dz = DepthBotm / 2.0;
 		
 		if(bm->flaglight){
 /** 
@@ -192,7 +192,7 @@ Optional - Light adaptation so that production is not so tightly bound
 irradiance and does capture algae's ability to adapt to a wide range of light
 conditions - adaptation calculated here.
 **/
-			ddepth = DepthBotm - dz/2;
+			ddepth = DepthBotm - dz/2.0;
 			addepth = min(ddepth,K_addepth);
 			adfactor = exp(-Kd * addepth);
 			derivative = max(pBox->swr * KI_avail * adfactor,KIOP_min);
@@ -324,10 +324,10 @@ void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 	irrigenh = pBox->sm.irrigenh;
 	turbenh = pBox->sm.turbenh;
 	O2activity = min(1.0,max(irrigenh,turbenh));
-	newO2 = (O2_sed * O2activity + O2_bottomH2O) / 2;
+	newO2 = (O2_sed * O2activity + O2_bottomH2O) / 2.0;
 	O2_sed = newO2;
 
-	O2depth = 2 * O2_sed * smLayerThick / (O2_bottomH2O + small);
+	O2depth = 2.0 * O2_sed * smLayerThick / (O2_bottomH2O + small);
 
 	if( O2depth < 0.0 )
 		O2depth = 0.0;
@@ -416,9 +416,9 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 		if (bm->flagseason && bm->flagmodeltemp > 0){
 			if(!bm->flaghemisphere) // Southern hemisphere
-				surfH2Otemp = (5.0*cos(2*3.1415926*(dayt-31)/365) + basetemp) * T_scale;
+				surfH2Otemp = (bm->temp_amplitude*cos(2.0*3.1415926*(dayt-31.0)/365.0) + basetemp) * T_scale;
 			else					// Northern hemisphere
-				surfH2Otemp = (5.0*sin(2*3.1415926*(dayt-124)/365) + basetemp) * T_scale;
+				surfH2Otemp = (bm->temp_amplitude*sin(2.0*3.1415926*(dayt-124.0)/365.0) + basetemp) * T_scale;
 		} else // From data
 			surfH2Otemp = basetemp * T_scale;
 

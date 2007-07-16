@@ -273,7 +273,7 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm)
 
 				/* Do units conversion - assuming units are t/km2 (= g/m2) */
 				for(b=0; b<bm->nbox; b++)
-					val[b] *= (5.7 * 20) / 1000;
+					val[b] *= (bm->X_CN * mg_2_g);
 			}
 
 			/* Write data */
@@ -351,7 +351,7 @@ void writeBMSummaryEpiData(int fid, int dump, MSEBoxModel *bm)
 				val[b] = bm->epi[b][i];
 
 				/* Do units conversion - assuming units are t/km2 (= g/m2) */
-				val[b] *= (5.7 * 20) / 1000;
+				val[b] *= (bm->X_CN * mg_2_g);
 			}
 
 			/* Write data */

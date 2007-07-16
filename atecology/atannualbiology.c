@@ -23,7 +23,7 @@
 					initBiology() to AnnualBiology()
 
 
-**************************************************************************
+**************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -58,8 +58,13 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 	int i, j, k, b, layerk, sp, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den,
 		migrate_sp, migrate2_sp, migrate3_sp, spmig, VarTime1, VarTime2, stock_id,
 		VarTime3, VarTime4,	sp_Migrate_Time, sp_Migrate_Return, mig_window,
-		diffdeep, Time_Age_sp, spinv, cohort, flagdem, recruit_sp,
-		sp_stock_type, age_mat, diff, relk;
+		diffdeep, Time_Age_sp, spinv, cohort, flagdem, recruit_sp, do_debug,
+		sp_stock_type, age_mat, diff, relk, flag_sp;
+
+	if(bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit))){
+		do_debug = 1;
+	} else
+		do_debug = 0;
 
 	if(verbose > 0)
 		printf("First day of year so annual events are done first\n");
@@ -81,391 +86,410 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 		recruit_sp = (int)(bm->SP_prms[sp][flagrecruit_id]);
 		sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
 		age_mat = (int)(bm->SP_prms[sp][age_mat_id]);
+		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
 	
-		if(bm->flagrandom){
-			temp1 = drandom(-14, 14);
-			if( temp1 < 0.0 )
-				VarTime1 = (int)(ceil(temp1 - 0.5));
-			else
-				VarTime1 = (int)(floor(temp1 + 0.5));
-			temp2 = drandom(-7, 7);
-			if( temp2 < 0.0 )
-				VarTime2 = (int)(ceil(temp2 - 0.5));
-			else
-				VarTime2 = (int)(floor(temp2 + 0.5));
-		} else {
-			VarTime1 = 0;
-			VarTime2 = 0;
-		}
-		
-		/* Find spawning date */
-		Spawn_Now[sp] = Time_Spawn_sp + VarTime1;
-		if( Spawn_Now[sp] <= 2 )
-			Spawn_Now[sp] = 2;
-		else if( Spawn_Now[sp] >= 364 )
-			Spawn_Now[sp] = 363;
-		
-		/* Find dates of recruitment (beginning and end) */
-		if(!first_year) // If not the first year of the run then take on previous values
-			StartDayOld[sp] = StartDay[sp];	
-		StartDay[sp] = Spawn_Now[sp] + Recruit_Time_sp + VarTime2;
-		if( StartDay[sp] < Spawn_Now[sp] )
-			StartDay[sp] = Spawn_Now[sp];
-
-		if(!first_year){ // If not the first year of the run then take on previous values
-			EndDayOld[sp] = EndDay[sp];
-			WrapOld[sp] = Wrap[sp];
-			for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
-				VERTembryoOld[sp][stock_id] = VERTembryo[sp][stock_id];
-			}
-			for(i=0; i<nboxes; i++){
-				for(j=0; j<nlayers; j++){
-					num_recruits_old[i][j][sp] = num_recruits[i][j][sp];
-				}
-			}
-		}
-		EndDay[sp] = StartDay[sp] + Recruit_Period_sp;
-
-		if( EndDay[sp] > 364 ){
-			if((StartDay[sp] < 362) && (EndDay[sp]-364 < 30)){
-				EndDay[sp] = 363;
-				Wrap[sp] = 0;
+		if(flag_sp){
+			if(bm->flagrandom){
+				temp1 = drandom(-14.0, 14.0);
+				if( temp1 < 0.0 )
+					VarTime1 = (int)(ceil(temp1 - 0.5));
+				else
+					VarTime1 = (int)(floor(temp1 + 0.5));
+				temp2 = drandom(-7.0, 7.0);
+				if( temp2 < 0.0 )
+					VarTime2 = (int)(ceil(temp2 - 0.5));
+				else
+					VarTime2 = (int)(floor(temp2 + 0.5));
 			} else {
-				Wrap[sp] = 1;
-				EndDay[sp] -= 364;
+				VarTime1 = 0;
+				VarTime2 = 0;
+			}
+			
+			/* Find spawning date */
+			Spawn_Now[sp] = Time_Spawn_sp + VarTime1;
+			if( Spawn_Now[sp] <= 2 )
+				Spawn_Now[sp] = 2;
+			else if( Spawn_Now[sp] >= 364 )
+				Spawn_Now[sp] = 363;
+			
+			/* Find dates of recruitment (beginning and end) */
+			if(!first_year) // If not the first year of the run then take on previous values
+				StartDayOld[sp] = StartDay[sp];	
+			StartDay[sp] = Spawn_Now[sp] + Recruit_Time_sp + VarTime2;
+
+			if(bm->debug == debug_recruit){
+				fprintf(llogfp,"%s StartDay: %d, SpawnNow: %d, RecTime: %d, VarTime: %d\n",
+					bm->spNAME[sp], StartDay[sp], Spawn_Now[sp], Recruit_Time_sp, VarTime2);
 			}
 
-			if(EndDay[sp] > 364)
-				EndDay[sp] = 363;
-		} else
-			Wrap[sp] = 0;
-		
-		if( StartDay[sp] > 364 )
-			StartDay[sp] -= 364;
+			if( StartDay[sp] < Spawn_Now[sp] )
+				StartDay[sp] = Spawn_Now[sp];
 
-		if( StartDay[sp] < 0 )
-			StartDay[sp] = 0;
-
-		if(first_year) // If the first year of the run set to current values
-			StartDayOld[sp] = StartDay[sp];	
-
-		/* Get initial first year number of recruits */
-		if(first_year){  // If the first year of the run set to current values 
-			EndDayOld[sp] = EndDay[sp];
-			WrapOld[sp] = Wrap[sp];
-
-			if( WrapOld[sp] ){
-				/* If a vertebrate using fixed_linear_recruit need to get entire adult 
-				 population to see total recruits produced - can't base it on local
-				 population as adults and juveniles spatial disjunct */
-				if(recruit_sp != fixed_linear_recruit){
-					for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
-						adults_spawning[stock_id] = 1.0;
-					}
-				} else {
-					for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
-						adults_spawning[stock_id] = 0.0;
-					}
-					for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
-
-						/* Start with Migrants */
-						if( cohort < age_mat )
-							i = 0;
-						else 
-							i = 1;
-
-						/* Assume from first migrant group only */ 
-						stock_id = (int)(MigrateIO[sp][i][0][returnstock_id]) - 1;
-						if(stock_id < 0){
-							/* Homogeneously spread across stocks */
-							maxstock = bm->SP_prms[sp][numstock_id];
-							for(j=0; j<maxstock; j++)
-								adults_spawning[j] += bm->FSPB[sp][cohort] * (KMIGa_i[sp][cohort][DEN_id] / maxstock);
-						} else /* Directed to a specific stock */
-							adults_spawning[stock_id] += bm->FSPB[sp][cohort] * KMIGa_i[sp][cohort][DEN_id];
-
-						/* Now do those inside the model domain */
-						den = VERTind[sp][cohort][DEN_id];
-						for(i=0; i<nboxes; i++){
-							diff = bm->wcnz - bm->boxes[i].nz;
-							for(j=0; j<bm->boxes[i].nz; j++){
-								relk = j + diff;
-								switch(sp_stock_type){
-								case horiz_only:
-									stock_id = bm->stock_struct[i][sp] - 1;
-									break;
-								case vert_only:
-									stock_id = bm->v_stock_struct[relk][sp] - 1;
-									break;
-								case mixed_stock:
-									stock_id = (bm->stock_struct[i][sp] - 1) + 
-										(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
-									break;
-								default:
-									quit("No such stock structure case (%d) defined. Recode\n");
-									break;
-								}
-								adults_spawning[stock_id] += bm->FSPB[sp][cohort] * bm->boxes[i].tr[j][den];
-							}
-						}
-					}
-
-					/* Initialuse VERTembryoOld for use below */
-					for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
-						VERTembryoOld[sp][stock_id] = 0;
-					}
+			if(!first_year){ // If not the first year of the run then take on previous values
+				EndDayOld[sp] = EndDay[sp];
+				WrapOld[sp] = Wrap[sp];
+				for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
+					VERTembryoOld[sp][stock_id] = VERTembryo[sp][stock_id];
 				}
-
-				/* Get actual number of recruits arriving and their settlement sites */
 				for(i=0; i<nboxes; i++){
-					diff = bm->wcnz - bm->boxes[i].nz;
-					for(j=0; j<bm->boxes[i].nz; j++){
-						if(bm->boxes[i].nz < nlayers){
-							diffdeep = nlayers - bm->boxes[i].nz;
-							sumnzj1 = 0.0;
-							sumnzj2 = 0.0;
-							for(k=0; k<bm->boxes[i].nz; k++){
-								layerk = k + diffdeep - 1;
-								sumnzj1 += recruit_vdistrib[layerk][sp];
-								sumnzj2 += recruit_vdistrib[k][sp];
-							}
-							if(sumnzj1 < sumnzj2){
-								vertdistrib = recruit_vdistrib[j][sp] / sumnzj2;
-							} else if(!sumnzj1){
-								/* If demersal and on the bottom */
-								if(flagdem && (j == 0)){
-									vertdistrib = 1;
-								/* If pelagic and at the surface */
-								} else if (!flagdem && (j == bm->boxes[i].nz - 1)){
-									vertdistrib = 1;
-								} else
-									vertdistrib = 0;
-							} else {
-								layerk = j + diffdeep - 1;
-								vertdistrib = recruit_vdistrib[layerk][sp] / sumnzj1;
-							}
-						} else 
-							vertdistrib = recruit_vdistrib[j][sp];
-
-						relk = j + diff;
-						switch(sp_stock_type){
-						case horiz_only:
-							stock_id = bm->stock_struct[i][sp] - 1;
-							break;
-						case vert_only:
-							stock_id = bm->v_stock_struct[relk][sp] - 1;
-							break;
-						case mixed_stock:
-							stock_id = (bm->stock_struct[i][sp] - 1) + 
-								(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
-							break;
-						default:
-							quit("No such stock structure case (%d) defined. Recode\n");
-							break;
-						}
-
-						/* If not fixed_linear_recruit then adults_spawning = 1.0
-						so effectively just spreading recruits read-in voa KDENR
-						across the model domain (boxes and layers). If 
-						fixed_linear_recruit is in use then adults_spawning
-						is the number spawning so scaling pups)per_adult by number
-						of adults to get the final numbers produced */
-						num_recruits_old[i][j][sp] = KDENR[sp][stock_id] * adults_spawning[stock_id] * vertdistrib * bm->recruit_hdistrib[i][sp];
-
-						/* Update total number of potential recruits 
-						that were spawned last year (before model began)
-						and arriving this year (first year of model run).
-						All potential recruits spawned year one will
-						happen explicitly in the run so no calculations
-						needed here - or will end up with too many of them!!!! */
-						VERTembryoOld[sp][stock_id] += num_recruits_old[i][j][sp];
-
-						if(((bm->debug == debug_spawn) || (bm->debug == debug_age)) && (sp == bm->which_check)){
-							fprintf(llogfp,"%s, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e (old: %e), adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e\n",
-								bm->spNAME[sp], i, j, num_recruits_old[i][j][sp], bm->spNAME[sp], stock_id, VERTembryo[sp][stock_id], VERTembryoOld[sp][i], adults_spawning[stock_id], vertdistrib, i, bm->spNAME[sp], bm->recruit_hdistrib[i][sp]);
-						}
-						
+					for(j=0; j<nlayers; j++){
+						num_recruits_old[i][j][sp] = num_recruits[i][j][sp];
 					}
 				}
 			}
+			EndDay[sp] = StartDay[sp] + Recruit_Period_sp;
 
-			/* Reset all VERTembryo - if wrapped then covered by VERTembryoOld 
-			   and if not wrapped then need to be calculated a fresh anyway
-			*/
-			for(b=0; b<bm->K_num_stocks_per_sp; b++){
-				VERTembryo[sp][b] = 0;
+			if(bm->debug == debug_recruit){
+				fprintf(llogfp,"%s EndDay: %d, StartDay: %d, RecPeriod: %d\n",
+					bm->spNAME[sp], EndDay[sp], StartDay[sp], Recruit_Period_sp);
 			}
-		}
 
-		/* Find the recruit period */
-		if(!first_year) // If not the first year of the run then take on previous values
-			RecruitPeriodOld[sp] = RecruitPeriod[sp];
-
-		if( StartDay[sp] > EndDay[sp] )
-			RecruitPeriod[sp] = EndDay[sp] + 364 - StartDay[sp];
-		else
-			RecruitPeriod[sp] = EndDay[sp] - StartDay[sp];
-
-		if(RecruitPeriod[sp] < 1)
-			RecruitPeriod[sp] = 1;
-
-		if(first_year) // If the first year of the run set to current values
-			RecruitPeriodOld[sp] = RecruitPeriod[sp];
-
-		/* Find date of aging */
-		if( AgeClassSize_sp >= 1 ){
-			if( WrapOld[sp] )
-				Age_Now[sp] = StartDayOld[sp] - 1;
-			else
-				Age_Now[sp] = StartDay[sp] - 1;
-		} else 
-			Age_Now[sp] = (int)(364 * AgeClassSize_sp);
-
-		if(Age_Now[sp] < 1)
-			Age_Now[sp] = 1;
-
-		/* Check dates sensible */
-		if((Age_Now[sp] > 364) || (StartDay[sp] > 364) || (StartDayOld[sp] > 364) || (EndDay[sp] > 364) || (EndDayOld[sp] > 364)){
-			fprintf(llogfp,"%s StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d\n",
-				bm->spNAME[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp], WrapOld[sp]);
-			quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details\n", bm->spNAME[sp]);
-		}
-
-		/* Calibration helper messages */
-		if(bm->debug == debug_age && sp == bm->which_check){
-			fprintf(llogfp,"%s StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d\n",
-				bm->spNAME[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp], WrapOld[sp]);
-			for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
-				fprintf(llogfp,"%s stock: %d VERTembryo: %e VERTembryoOld: %e\n",
-					bm->spNAME[sp], stock_id, VERTembryo[sp][stock_id], VERTembryoOld[sp][stock_id]);
-			}
-		}
-
-		/* Store first year info and correct subsequent years if necessary */
-		if(first_year){
-			initDATES[sp][startday_id] = StartDay[sp];
-			initDATES[sp][endday_id] = EndDay[sp];
-			initDATES[sp][ageday_id] = Age_Now[sp];
-			initDATES[sp][recdays_id] = RecruitPeriod[sp];
-			initDATES[sp][wrapon_id] = Wrap[sp];
-		} else {
-			/* Getting wrapping mis-match so reset to initial state
-			(if aging about day 1 of the year then sometimes will wrap,
-			sometimes won't. Unfortunately causes problems within
-			aging model if have a calendar year where no recruits arrive,
-			so safer with this reset( */
-			if(Wrap[sp] != initDATES[sp][wrapon_id]){
-				StartDay[sp] = initDATES[sp][startday_id];
-				EndDay[sp] = initDATES[sp][endday_id];
-				Age_Now[sp] = initDATES[sp][ageday_id];
-				RecruitPeriod[sp] = initDATES[sp][recdays_id];	
-				Wrap[sp] = initDATES[sp][wrapon_id];
-
-				fprintf(llogfp,"Time: %e, %s had recruitdate etc reset as had wrapping mismatch (not a problem just for info sake)\n",
-					bm->dayt, bm->spNAME[sp]);
-				fprintf(llogfp,"Now AgeDate: %d, SpawnDate: %d, RecruitDate:%d, EndDate: %d, (Wrap: %d, WrapOld: %d) RecruitPeriod: %d\n",
-						Age_Now[sp], Spawn_Now[sp], StartDay[sp], EndDay[sp], Wrap[sp], WrapOld[sp], RecruitPeriod[sp]);
-			}
-		}
-
-		/* Final check on consistency */
-		if(Wrap[sp] != WrapOld[sp])
-			quit("Time: %e, %s had wrap mismatch even after reallocation\n", bm->dayt, bm->spNAME[sp]);
-
-		/* Do migration */
-		spmig = sp;
-		for(cohort=0; cohort<2; cohort++){	
-			for(i=0; i<3; i++){
-				migrate_sp = 0;
-
-				MigrateAway[i][cohort][spmig] = 366;
-				MigrateBack[i][cohort][spmig] = 366;
-				
-				if((int)(bm->SP_prms[sp][num_migrate_id]) >= i && (MigrateIO[sp][cohort][i][Period_id] > 0))
-					migrate_sp = 1;
-
-				sp_Migrate_Time = (int)(MigrateIO[sp][cohort][i][Time_id]);
-				sp_Migrate_Return = (int)(MigrateIO[sp][cohort][i][Return_id]);
-
-				/* Check for zero length migrations */
-				if(sp_Migrate_Time < sp_Migrate_Return){
-					real_mig_length = sp_Migrate_Return - sp_Migrate_Time;
-				} else if(sp_Migrate_Time > sp_Migrate_Return){
-					real_mig_length = sp_Migrate_Return + 364 - sp_Migrate_Time;
-				} else
-					real_mig_length = 0;
-
-				if(bm->debug == debug_migrate && sp ==bm->which_check){
-					fprintf(llogfp, "%s-%d migrate_sp_start%d: %d, T%d: %d, R%d: %d, mig_length: %e\n",
-						bm->spNAME[sp], cohort, i, migrate_sp, i, sp_Migrate_Time, i, sp_Migrate_Return, real_mig_length);
+			if( EndDay[sp] > 364 ){
+				if((StartDay[sp] < 362) && (EndDay[sp]-364 < 30)){
+					EndDay[sp] = 363;
+					Wrap[sp] = 0;
+				} else {
+					Wrap[sp] = 1;
+					EndDay[sp] -= 364;
 				}
 
-				if(fabs(real_mig_length) <= 1)
-					migrate_sp = 0;
-				
-				if(bm->debug == debug_migrate && sp ==bm->which_check){
-					fprintf(llogfp, "%s-%d migrate_sp_end%d: %d, T%d: %d, R%d: %d\n",
-						bm->spNAME[sp], cohort, i, migrate_sp, i, sp_Migrate_Time, i, sp_Migrate_Return);
-				}
+				if(EndDay[sp] > 364)
+					EndDay[sp] = 363;
+			} else
+				Wrap[sp] = 0;
+			
+			if( StartDay[sp] > 364 )
+				StartDay[sp] -= 364;
 
-				/* If assuming migrants just emerge into the model domain at the correct size */
-				if(!bm->flagavgmig && migrate_sp && !cohort){
-					for(b=0; b<bm->K_num_cohorts; b++){	
-						Migration[sp][i][b][SN_id] = KMIGa_i[sp][b][SN_id];
-						Migration[sp][i][b][RN_id] = KMIGa_i[sp][b][RN_id];
+			if( StartDay[sp] < 0 )
+				StartDay[sp] = 0;
 
-						/*
-						if(bm->debug == debug_migrate && sp ==bm->which_check){
-							fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
-								bm->spNAME[sp], b, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id]);
+			if(first_year) // If the first year of the run set to current values
+				StartDayOld[sp] = StartDay[sp];	
+
+			/* Get initial first year number of recruits */
+			if(first_year){  // If the first year of the run set to current values 
+				EndDayOld[sp] = EndDay[sp];
+				WrapOld[sp] = Wrap[sp];
+
+				if( WrapOld[sp] ){
+					/* If a vertebrate using fixed_linear_recruit need to get entire adult 
+					 population to see total recruits produced - can't base it on local
+					 population as adults and juveniles spatial disjunct */
+					if(recruit_sp != fixed_linear_recruit){
+						for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
+							adults_spawning[stock_id] = 1.0;
 						}
-						*/
-					}
-				}
-
-				/* Timing of migration out of model domain */
-				if(migrate_sp){
-					mig_window = min(14, abs(sp_Migrate_Return - sp_Migrate_Time) / 2);
-					if(bm->flagrandom){
-						temp3 = drandom(-mig_window, mig_window);
-						if( temp3 < 0.0 )
-							VarTime3 = (int)(ceil(temp3 - 0.5));
-						else
-							VarTime3 = (int)(floor(temp3 + 0.5));
-						
-						temp4 = drandom(-mig_window, mig_window);
-						if( temp4 < 0.0 )
-							VarTime4 = (int)(ceil(temp4 - 0.5));
-						else
-							VarTime4 = (int)(floor(temp4 + 0.5));
 					} else {
-						VarTime3 = 0;
-						VarTime4 = 0;
+						for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
+							adults_spawning[stock_id] = 0.0;
+						}
+						for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
+
+							/* Start with Migrants */
+							if( cohort < age_mat )
+								i = 0;
+							else 
+								i = 1;
+
+							/* Assume from first migrant group only */ 
+							stock_id = (int)(MigrateIO[sp][i][0][returnstock_id]) - 1;
+							if(stock_id < 0){
+								/* Homogeneously spread across stocks */
+								maxstock = bm->SP_prms[sp][numstock_id];
+								for(j=0; j<maxstock; j++)
+									adults_spawning[j] += bm->FSPB[sp][cohort] * (KMIGa_i[sp][cohort][DEN_id] / maxstock);
+							} else /* Directed to a specific stock */
+								adults_spawning[stock_id] += bm->FSPB[sp][cohort] * KMIGa_i[sp][cohort][DEN_id];
+
+							/* Now do those inside the model domain */
+							den = bm->VERTind[sp][cohort][DEN_id];
+							for(i=0; i<nboxes; i++){
+								diff = bm->wcnz - bm->boxes[i].nz;
+								for(j=0; j<bm->boxes[i].nz; j++){
+									relk = j + diff;
+									switch(sp_stock_type){
+									case horiz_only:
+										stock_id = bm->stock_struct[i][sp] - 1;
+										break;
+									case vert_only:
+										stock_id = bm->v_stock_struct[relk][sp] - 1;
+										break;
+									case mixed_stock:
+										stock_id = (bm->stock_struct[i][sp] - 1) + 
+											(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+										break;
+									default:
+										quit("No such stock structure case (%d) defined. Recode\n");
+										break;
+									}
+									adults_spawning[stock_id] += bm->FSPB[sp][cohort] * bm->boxes[i].tr[j][den];
+								}
+							}
+						}
+
+						/* Initialuse VERTembryoOld for use below */
+						for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
+							VERTembryoOld[sp][stock_id] = 0;
+						}
 					}
 
-					MigrateAway[i][cohort][spmig] = sp_Migrate_Time + VarTime3;
-					MigrateBack[i][cohort][spmig] = sp_Migrate_Return + VarTime4;
+					/* Get actual number of recruits arriving and their settlement sites */
+					for(i=0; i<nboxes; i++){
+						diff = bm->wcnz - bm->boxes[i].nz;
+						for(j=0; j<bm->boxes[i].nz; j++){
+							if(bm->boxes[i].nz < nlayers){
+								diffdeep = nlayers - bm->boxes[i].nz;
+								sumnzj1 = 0.0;
+								sumnzj2 = 0.0;
+								for(k=0; k<bm->boxes[i].nz; k++){
+									layerk = k + diffdeep - 1;
+									sumnzj1 += recruit_vdistrib[layerk][sp];
+									sumnzj2 += recruit_vdistrib[k][sp];
+								}
+								if(sumnzj1 < sumnzj2){
+									vertdistrib = recruit_vdistrib[j][sp] / sumnzj2;
+								} else if(!sumnzj1){
+									/* If demersal and on the bottom */
+									if(flagdem && (j == 0)){
+										vertdistrib = 1;
+									/* If pelagic and at the surface */
+									} else if (!flagdem && (j == bm->boxes[i].nz - 1)){
+										vertdistrib = 1;
+									} else
+										vertdistrib = 0;
+								} else {
+									layerk = j + diffdeep - 1;
+									vertdistrib = recruit_vdistrib[layerk][sp] / sumnzj1;
+								}
+							} else 
+								vertdistrib = recruit_vdistrib[j][sp];
+
+							relk = j + diff;
+							switch(sp_stock_type){
+							case horiz_only:
+								stock_id = bm->stock_struct[i][sp] - 1;
+								break;
+							case vert_only:
+								stock_id = bm->v_stock_struct[relk][sp] - 1;
+								break;
+							case mixed_stock:
+								stock_id = (bm->stock_struct[i][sp] - 1) + 
+									(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+								break;
+							default:
+								quit("No such stock structure case (%d) defined. Recode\n");
+								break;
+							}
+
+							/* If not fixed_linear_recruit then adults_spawning = 1.0
+							so effectively just spreading recruits read-in voa KDENR
+							across the model domain (boxes and layers). If 
+							fixed_linear_recruit is in use then adults_spawning
+							is the number spawning so scaling pups)per_adult by number
+							of adults to get the final numbers produced */
+							num_recruits_old[i][j][sp] = KDENR[sp][stock_id] * adults_spawning[stock_id] * vertdistrib * bm->recruit_hdistrib[i][sp];
+
+							/* Update total number of potential recruits 
+							that were spawned last year (before model began)
+							and arriving this year (first year of model run).
+							All potential recruits spawned year one will
+							happen explicitly in the run so no calculations
+							needed here - or will end up with too many of them!!!! */
+							VERTembryoOld[sp][stock_id] += num_recruits_old[i][j][sp];
+
+							if(do_debug && (sp == bm->which_check)){
+								fprintf(llogfp,"%s, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e (old: %e), KDENR: %e, adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e\n",
+									bm->spNAME[sp], i, j, num_recruits_old[i][j][sp], bm->spNAME[sp], stock_id, VERTembryo[sp][stock_id], VERTembryoOld[sp][i], KDENR[sp][stock_id], adults_spawning[stock_id], vertdistrib, i, bm->spNAME[sp], bm->recruit_hdistrib[i][sp]);
+							}
+							
+						}
+					}
+				}
+
+				/* Reset all VERTembryo - if wrapped then covered by VERTembryoOld 
+				   and if not wrapped then need to be calculated a fresh anyway
+				*/
+				for(b=0; b<bm->K_num_stocks_per_sp; b++){
+					VERTembryo[sp][b] = 0;
+				}
+			}
+
+			/* Find the recruit period */
+			if(!first_year) // If not the first year of the run then take on previous values
+				RecruitPeriodOld[sp] = RecruitPeriod[sp];
+
+			if( StartDay[sp] > EndDay[sp] )
+				RecruitPeriod[sp] = EndDay[sp] + 364 - StartDay[sp];
+			else
+				RecruitPeriod[sp] = EndDay[sp] - StartDay[sp];
+
+			if(RecruitPeriod[sp] < 1)
+				RecruitPeriod[sp] = 1;
+
+			if(first_year) // If the first year of the run set to current values
+				RecruitPeriodOld[sp] = RecruitPeriod[sp];
+
+			/* Find date of aging */
+			if( AgeClassSize_sp >= 1 ){
+				if( WrapOld[sp] )
+					Age_Now[sp] = StartDayOld[sp] - 1;
+				else
+					Age_Now[sp] = StartDay[sp] - 1;
+			} else 
+				Age_Now[sp] = (int)(364.0 * AgeClassSize_sp);
+
+			if(Age_Now[sp] < 1)
+				Age_Now[sp] = 1;
+
+			/* Check dates sensible */
+			if((Age_Now[sp] > 364) || (StartDay[sp] > 364) || (StartDayOld[sp] > 364) || (EndDay[sp] > 364) || (EndDayOld[sp] > 364)){
+				fprintf(llogfp,"%s Spawn_Now: %d, StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d\n",
+					bm->spNAME[sp], Spawn_Now[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp], WrapOld[sp]);
+				quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details\n", bm->spNAME[sp]);
+			}
+
+			/* Calibration helper messages */
+			if(do_debug && (bm->which_check == sp)){
+				fprintf(llogfp,"%s StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d\n",
+					bm->spNAME[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp], WrapOld[sp]);
+				for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
+					fprintf(llogfp,"%s stock: %d VERTembryo: %e VERTembryoOld: %e\n",
+						bm->spNAME[sp], stock_id, VERTembryo[sp][stock_id], VERTembryoOld[sp][stock_id]);
+				}
+			}
+
+			/* Store first year info and correct subsequent years if necessary */
+			if(first_year){
+				initDATES[sp][startday_id] = StartDay[sp];
+				initDATES[sp][endday_id] = EndDay[sp];
+				initDATES[sp][ageday_id] = Age_Now[sp];
+				initDATES[sp][recdays_id] = RecruitPeriod[sp];
+				initDATES[sp][wrapon_id] = Wrap[sp];
+			} else {
+				/* Getting wrapping mis-match so reset to initial state
+				(if aging about day 1 of the year then sometimes will wrap,
+				sometimes won't. Unfortunately causes problems within
+				aging model if have a calendar year where no recruits arrive,
+				so safer with this reset( */
+				if(Wrap[sp] != initDATES[sp][wrapon_id]){
+					StartDay[sp] = initDATES[sp][startday_id];
+					EndDay[sp] = initDATES[sp][endday_id];
+					Age_Now[sp] = initDATES[sp][ageday_id];
+					RecruitPeriod[sp] = initDATES[sp][recdays_id];	
+					Wrap[sp] = initDATES[sp][wrapon_id];
+
+					fprintf(llogfp,"Time: %e, %s had recruitdate etc reset as had wrapping mismatch (not a problem just for info sake)\n",
+						bm->dayt, bm->spNAME[sp]);
+					fprintf(llogfp,"Now AgeDate: %d, SpawnDate: %d, RecruitDate:%d, EndDate: %d, (Wrap: %d, WrapOld: %d) RecruitPeriod: %d\n",
+							Age_Now[sp], Spawn_Now[sp], StartDay[sp], EndDay[sp], Wrap[sp], WrapOld[sp], RecruitPeriod[sp]);
+				}
+			}
+
+			/* Final check on consistency */
+			if(Wrap[sp] != WrapOld[sp])
+				quit("Time: %e, %s had wrap mismatch even after reallocation\n", bm->dayt, bm->spNAME[sp]);
+
+			/* Do migration */
+			spmig = sp;
+			for(cohort=0; cohort<2; cohort++){	
+				for(i=0; i<bm->K_num_migout; i++){
+					migrate_sp = 0;
+
+					MigrateAway[i][cohort][spmig] = 366;
+					MigrateBack[i][cohort][spmig] = 366;
 					
-					if(MigrateAway[i][cohort][spmig] > 364)
-						MigrateAway[i][cohort][spmig] = MigrateAway[i][cohort][spmig] - 364;
-					if(MigrateBack[i][cohort][spmig] > 364)
-						MigrateBack[i][cohort][spmig] = MigrateBack[i][cohort][spmig] - 364;
-					if(MigrateAway[i][cohort][spmig] < 1)
-						MigrateAway[i][cohort][spmig] = 1;
-					if(MigrateBack[i][cohort][spmig] < 1)
-						MigrateBack[i][cohort][spmig] = 1;
+					if((int)(bm->SP_prms[sp][num_migrate_id]) >= i && (MigrateIO[sp][cohort][i][Period_id] > 0))
+						migrate_sp = 1;
 
-					if((MigrateAway[i][cohort][spmig] > MigrateBack[i][cohort][spmig]) && (sp_Migrate_Return > sp_Migrate_Time)){
-						MigrateAway[i][cohort][spmig] = sp_Migrate_Time;
-						MigrateBack[i][cohort][spmig] = sp_Migrate_Return;
-					} else if((MigrateBack[i][cohort][spmig] > MigrateAway[i][cohort][spmig]) && (sp_Migrate_Return < sp_Migrate_Time)){
-						MigrateAway[i][cohort][spmig] = sp_Migrate_Time;
-						MigrateBack[i][cohort][spmig] = sp_Migrate_Return;
-					} 
+					sp_Migrate_Time = (int)(MigrateIO[sp][cohort][i][Time_id]);
+					sp_Migrate_Return = (int)(MigrateIO[sp][cohort][i][Return_id]);
 
-					if(bm->debug == debug_migrate && sp ==bm->which_check){
-						fprintf(llogfp, "sp: %s-%d, MigrateAway%d: %d, MigrateBack%d: %d (migwindow%d: %d, VarTime3: %d, sp_Migrate%d_Time: %d, VarTime4: %d, sp_Migrate%d_Return: %d)\n",
-							bm->spNAME[spmig], cohort, i, MigrateAway[i][cohort][spmig], i, MigrateBack[i][cohort][spmig], i, mig_window, VarTime3, i, sp_Migrate_Time, VarTime4, i, sp_Migrate_Return);
+					/* Check for zero length migrations */
+					if(sp_Migrate_Time < sp_Migrate_Return){
+						real_mig_length = sp_Migrate_Return - sp_Migrate_Time;
+					} else if(sp_Migrate_Time > sp_Migrate_Return){
+						real_mig_length = sp_Migrate_Return + 364 - sp_Migrate_Time;
+					} else
+						real_mig_length = 0;
+
+					if(fabs(real_mig_length) <= 1)
+						migrate_sp = 0;
+					
+					/* Check for cases where not really migrating - especially when one age group
+					does and the other doesn't. Assumes these will be marked as Migrate_Time = 364
+					and Return_Time = 0. Used to be the reverse, but need to use that option for
+					adults that are not present in the model domain, but where still need Beverton-Holt
+					recruitment.
+					*/
+					if(!sp_Migrate_Return && (sp_Migrate_Time == 364))
+						migrate_sp = 0;
+					
+					if(do_debug && (sp == bm->which_check)){
+						fprintf(llogfp, "%s-%d migrate_sp%d: %d, T%d: %d, R%d: %d, mig_length: %e\n",
+							bm->spNAME[sp], cohort, i, migrate_sp, i, sp_Migrate_Time, i, sp_Migrate_Return, real_mig_length);
+					}
+
+					/* Calculate migration information */
+					if(migrate_sp){
+						/* If assuming migrants just emerge into the model domain at the correct size */
+						if(!bm->flagavgmig && !cohort){
+							for(b=0; b<bm->K_num_cohorts; b++){	
+								Migration[sp][i][b][SN_id] = KMIGa_i[sp][b][SN_id];
+								Migration[sp][i][b][RN_id] = KMIGa_i[sp][b][RN_id];
+
+								/*
+								if(do_debug && (sp == bm->which_check)){
+									fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
+										bm->spNAME[sp], b, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id]);
+								}
+								*/
+							}
+						}
+
+						/* Timing of migration out of model domain */
+						mig_window = (int)(min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0)));
+						if(bm->flagrandom){
+							temp3 = drandom(-mig_window, mig_window);
+							if( temp3 < 0.0 )
+								VarTime3 = (int)(ceil(temp3 - 0.5));
+							else
+								VarTime3 = (int)(floor(temp3 + 0.5));
+							
+							temp4 = drandom(-mig_window, mig_window);
+							if( temp4 < 0.0 )
+								VarTime4 = (int)(ceil(temp4 - 0.5));
+							else
+								VarTime4 = (int)(floor(temp4 + 0.5));
+						} else {
+							VarTime3 = 0;
+							VarTime4 = 0;
+						}
+
+						MigrateAway[i][cohort][spmig] = sp_Migrate_Time + VarTime3;
+						MigrateBack[i][cohort][spmig] = sp_Migrate_Return + VarTime4;
+						
+						if(MigrateAway[i][cohort][spmig] > 364)
+							MigrateAway[i][cohort][spmig] = MigrateAway[i][cohort][spmig] - 364;
+						if(MigrateBack[i][cohort][spmig] > 364)
+							MigrateBack[i][cohort][spmig] = MigrateBack[i][cohort][spmig] - 364;
+						if(MigrateAway[i][cohort][spmig] < 1)
+							MigrateAway[i][cohort][spmig] = 1;
+						if(MigrateBack[i][cohort][spmig] < 1)
+							MigrateBack[i][cohort][spmig] = 1;
+
+						if((MigrateAway[i][cohort][spmig] > MigrateBack[i][cohort][spmig]) && (sp_Migrate_Return > sp_Migrate_Time)){
+							MigrateAway[i][cohort][spmig] = sp_Migrate_Time;
+							MigrateBack[i][cohort][spmig] = sp_Migrate_Return;
+						} else if((MigrateBack[i][cohort][spmig] > MigrateAway[i][cohort][spmig]) && (sp_Migrate_Return < sp_Migrate_Time)){
+							MigrateAway[i][cohort][spmig] = sp_Migrate_Time;
+							MigrateBack[i][cohort][spmig] = sp_Migrate_Return;
+						} 
+
+						if(do_debug && (sp == bm->which_check)){
+							fprintf(llogfp, "sp: %s-%d, MigrateAway%d: %d, MigrateBack%d: %d (migwindow%d: %d, VarTime3: %d, sp_Migrate%d_Time: %d, VarTime4: %d, sp_Migrate%d_Return: %d)\n",
+								bm->spNAME[spmig], cohort, i, MigrateAway[i][cohort][spmig], i, MigrateBack[i][cohort][spmig], i, mig_window, VarTime3, i, sp_Migrate_Time, VarTime4, i, sp_Migrate_Return);
+						}
 					}
 				}
 			}
@@ -494,7 +518,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 				break;
 			}
 
-			temp1 = drandom(-14, 14);
+			temp1 = drandom(-14.0, 14.0);
 			if( temp1 < 0.0 )
 				VarTime1 = (int)(ceil(temp1 - 0.5));
 			else
@@ -551,7 +575,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 			sp_Migrate_Return = (int)(MigrateIO[spmig][i][0][Return_id]);
 
 			if(migrate_sp){
-				mig_window = min(14, abs(sp_Migrate_Return - sp_Migrate_Time) / 2);
+				mig_window = (int)(min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0)));
 				temp3 = drandom(-mig_window, mig_window);
 				if( temp3 < 0.0 )
 					VarTime3 = (int)(ceil(temp3 - 0.5));
@@ -603,7 +627,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 		sp_Migrate_Return = (int)(MigrateIO[spmig][0][0][Return_id]);
 
 		if(migrate_sp){
-			mig_window = min(14, abs(sp_Migrate_Return - sp_Migrate_Time) / 2);
+			mig_window = (int)(min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0)));
 			temp3 = drandom(-mig_window, mig_window);
 			if( temp3 < 0.0 )
 				VarTime3 = (int)(ceil(temp3 - 0.5));

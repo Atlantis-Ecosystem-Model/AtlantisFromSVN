@@ -26,6 +26,15 @@ Boxmodel annual economic routines
 */
 void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 {
+	int nf;
+
+	if(verbose > 1)
+		printf("Doing annual economics\n");
+
+	/** Get current fish prices - this way initialised before needed at start of year and run **/
+	Economic_Response(bm, llogfp);
+	Get_Fish_Prices(bm, llogfp);
+
 	/** Update Economic Indices and Output them **/
 	Update_Econ_Indx(bm, llogfp);
 	Update_Port_Indx(bm, llogfp);
@@ -39,6 +48,17 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 	/** Annual scale economic decisions - also write out econ indicators at this scale **/
 	Annual_Effort_Schedule(bm, llogfp);
 
+	/* Reinitialise indices for the first year */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		bm->econindx[nf][fleet_switch_id] = 0;
+		bm->econindx[nf][overallrent_id] = 0;
+		bm->econindx[nf][SubfleetCash_id] = 0;
+		bm->econindx[nf][LeaseVal_id] = 0;
+		bm->econindx[nf][InvestReturn_id] = 0;
+		bm->econindx[nf][GrossVal_id] = 0;
+	}
+		
+
 	return;
 }
 
@@ -47,8 +67,16 @@ Boxmodel economic routines
 */
 void Economics(MSEBoxModel *bm, FILE *llogfp)
 {
-	/* Divide current catch amongst subfleets */
-	Allocate_Catch(bm, llogfp);
+	int nf, ns, sp, trip_on;
+	trip_on = 1;
+
+	if(verbose > 1)
+		printf("Doing economics\n");
+
+	/* Divide current catch amongst subfleets - not needed in first timestep
+	   as done in initialisation in initEconomic() */
+	if(bm->dayt > 0)
+		Allocate_Catch(bm, llogfp);
 
 	/** Coarse scale economic decisions 
 	 Roughly monthly level calculations, some part of quota calulations, but
@@ -56,25 +84,66 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 	**/
 
 	/* Call indicator calculations */
-	if(!bm->TofY || bm->newmonth){
+	if((!bm->TofY || bm->newmonth) && bm->flagday){
 		Economic_Indicators(bm, llogfp);
+		Update_Econ_Indx(bm, llogfp);
 
-	/* Update other economic and social concerns */
-		Economic_Response(bm, llogfp);
+	/* Update other economic and social concerns - not needed in first month as already done
+		in Annual_Economics()
+	*/
+		if(bm->TofY)
+			Economic_Response(bm, llogfp);
 	}
 
 	/* Allocate effort accordingly */
-	if(bm->newmonth)
+	if(bm->newmonth && bm->flagday)
 		Monthly_Effort_Schedule(bm, llogfp);
 
 	/** Fine scale economic decisions 
 	 Quota trading happens at this scale, time scale is typically about one week 
 	**/
-	if(bm->newweek){
+	if(!bm->econweekly){
+		/* If effort allocation has non-weekly update (e.g. as per Dan Holland)
+		   then have non-week updating capability. Check done for updating within
+		   the actual routine now as may vary between fleets.
+
+		   For the base economic model the update is assumed to happen once per week,
+		   which is caught by the bm->newweek check and so set trip_on = 0 here so only
+		   tripped once per week in that case.
+		*/
+		trip_on = 0 ;
+	}
+	if((trip_on || bm->newweek) && bm->flagday){
 		Quota_trade(bm, llogfp);
 
 	/** Calculate final realised effort allocation **/
 		Allocate_Final_Effort(bm, llogfp);
+	}
+
+	/* Initialise weekly catch records if necessary - do this after done all other calculations so 
+	  always working with a week of fisheries data in the economics (if did it at the start
+	  would only have one days worth, which throws all the cost calculations out as they're based around
+	  trips, which are typically a week or more
+	*/
+	if(bm->newweek){
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+				for(sp=0; sp<bm->K_num_fished_sp; sp++){
+					bm->QuotaAlloc[nf][ns][sp][boatcatch_id] = 0;
+				}
+			}
+			bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] = 0;
+			bm->SUBFLEET_ECONprms[nf][ns][discards_ind_id] = 0;
+		}
+	}
+	if(bm->newmonth){
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+				for(sp=0; sp<bm->K_num_fished_sp; sp++){
+					bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] = 0;
+				}
+			}
+		}
 	}
 
 	return;

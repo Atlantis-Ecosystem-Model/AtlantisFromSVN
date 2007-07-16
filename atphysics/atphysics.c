@@ -45,6 +45,7 @@ void    check_neg(MSEBoxModel *bm, FPTYPE ***val, char *msg);
 void    decayBM(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
 void	Eddy_Strength_Update(MSEBoxModel *bm);
 void    gasExchange(MSEBoxModel *bm, FPTYPE ***newwctr);
+void    hdiffBMwc(MSEBoxModel *bm, FPTYPE ***newwctr);
 void    resuspendBM(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
 void    Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
 void    settleBMwc(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
@@ -87,6 +88,16 @@ void initPhysics(MSEBoxModel *bm)
 		quit("initPhysics: routine called multiple times\n");
     called = 1;
 
+	/* Create arrays for horizontal diffusion */
+    for(b=0; b<bm->nbox; b++) {
+		bm->max_nconn = 0;
+		if(bm->boxes[b].nconn > bm->max_nconn)
+			bm->max_nconn = bm->boxes[b].nconn;
+	}
+	bm->hc = d_alloc1d(bm->max_nconn);
+	bm->hx = d_alloc1d(bm->max_nconn);
+	bm->hk = d_alloc1d(bm->max_nconn);
+
     /* Open parameter file */
     if( (pfp=fopen(bm->physprmIfname,"r")) == NULL )
 		quit("initPhysics: can't open parameter file %s\n",bm->physprmIfname);
@@ -104,6 +115,8 @@ void initPhysics(MSEBoxModel *bm)
 		Box *bp = &bm->boxes[b];
 		for(k=1; k<bp->nz; k++)
 			bp->kz[k] = bm->wc_kz;
+		for(k=0; k<bm->max_nconn; k++)
+			bm->hk[k] = bm->wc_kz;
 	}
 
     /* Read dz tolerance - wate column dz values will be
@@ -145,9 +158,13 @@ void initPhysics(MSEBoxModel *bm)
 		readkeyprm_s(pfp,"biooxprofile",buf);
 		bm->biooxprofile = tolower(buf[0]);
 
-	/* Read coefficient used in area corrected scaling of exchanges
+	/* Read coefficient used to set baseline temperature for the model
 	 */
 		readkeyprm_d(pfp,"baseline_temp",&bm->baseline_temp);
+
+	/* Read coefficient used to set amplitude of temperature variation for the model
+	 */
+		readkeyprm_d(pfp,"temp_ampltiude",&bm->temp_amplitude);
 
 	/* Read switch indicating whether or not to constrain water depth
 	 */
@@ -185,6 +202,10 @@ void initPhysics(MSEBoxModel *bm)
 	/* Read switch indicating whether or not to use bioturbation model
 	 */
 		readkeyprm_i(pfp,"bioturbation",&bm->bioturbation);
+
+	/* Read switch indicating whether or not to use horizontal diffusion model
+	 */
+		readkeyprm_i(pfp,"horiz_diffusion",&bm->horiz_diffusion);
 
 	/* Read switch indicating whether or not to use vertical diffusion model
 	 */
@@ -390,7 +411,14 @@ void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr)
      * paper
      */
 
-    /* Vertical diffusion within water column.
+    /* Horizontal diffusion - this should really be covered
+	 * in the transport model, but if all else fails in fine
+	 * estuarine boxes use this rather than panic.
+     */
+	if (bm->horiz_diffusion == 1)
+		hdiffBMwc(bm,newwctr);
+
+	/* Vertical diffusion within water column.
      * This process should be done after all other non-forced
      * vertical processes, so that vertical gradients
      * introduced by sources and sinks (or other things)
@@ -477,3 +505,4 @@ void Eddy_Strength_Update(MSEBoxModel *bm)
 	}
 	return;
 }
+

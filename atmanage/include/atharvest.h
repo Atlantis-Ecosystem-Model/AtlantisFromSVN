@@ -13,12 +13,12 @@
 Modelling variables for control of processes within the model 
 */
 
-extern int **catchind, **BoxKeyMap;
+extern int **catchind, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-extern double ***FFCDR, ***p_fishi, **k_cover, **Effort_vdistrib, **CatchSum, 
-	****Qchange, ****DISCRDchange, ****p_fish_origi, ***SELchange,
+extern double ***FFCDR, ***p_fishi, **k_cover, **Effort_vdistrib, **CatchSum, ****TACchange,
+	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***MPAchange, ***SWEPTchange, **FC_hdistrib, 
-	***selectivity, ***Effort_hdistrib;
+	***selectivity, ***Effort_hdistrib,***CAPchange;
 
 extern double cell_vol, H2Otemp, sec_in_tsz, tot_model_area;
 
@@ -32,3 +32,37 @@ extern double k_wetdry, X_CN;
 extern int tsCatchwarned, tsDiscardwarned, first_data_done;
 extern double k_mismatch, k_pattern, k_patches, k_proprecfish, KDEP_fishery;
 
+extern int
+	Tot_Effort_FC1_i,
+	Tot_Effort_FC2_i,
+	Tot_Effort_FC3_i,
+	Tot_Effort_FC4_i,
+	Tot_Effort_FC5_i,
+	Tot_Effort_FC6_i,
+	Tot_Effort_FC7_i,
+	Tot_Effort_FC8_i,
+	Tot_Effort_FC9_i,
+	Tot_Effort_FC10_i,
+	Tot_Effort_FC11_i,
+	Tot_Effort_FC12_i,
+	Tot_Effort_FC13_i,
+	Tot_Effort_FC14_i,
+	Tot_Effort_FC15_i,
+	Tot_Effort_FC16_i,
+	Tot_Effort_FC17_i,
+	Tot_Effort_FC18_i,
+	Tot_Effort_FC19_i,
+	Tot_Effort_FC20_i,
+	Tot_Effort_FC21_i,
+	Tot_Effort_FC22_i,
+	Tot_Effort_FC23_i,
+	Tot_Effort_FC24_i,
+	Tot_Effort_FC25_i,
+	Tot_Effort_FC26_i,
+	Tot_Effort_FC27_i,
+	Tot_Effort_FC28_i,
+	Tot_Effort_FC29_i,
+	Tot_Effort_FC30_i,
+	Tot_Effort_FC31_i,
+	Tot_Effort_FC32_i,
+	Tot_Effort_Recfish_i;

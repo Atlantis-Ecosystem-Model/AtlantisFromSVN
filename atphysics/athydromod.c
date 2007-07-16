@@ -140,7 +140,7 @@ void get_hydro(MSEBoxModel *bm)
     bm->hd.b = bm->hd.bbuf[offset];
     bm->hd.k = bm->hd.kbuf[offset];
 
-	/* Debug check to see what exchanges are read in *
+#if 0
 	for(b=0; b<bm->nbox; b++){
 		for(k=0; k<bm->wcnz; k++){
 			for(d=0; d<bm->hd.dsize; d++){
@@ -149,9 +149,10 @@ void get_hydro(MSEBoxModel *bm)
 			}
 		}
 	}
+#endif
 
     /* Store hydrodynamic time value */
-    bm->hd.t = bm->hd.tbuf[offset] + bm->hd.dt/2;
+    bm->hd.t = bm->hd.tbuf[offset] + bm->hd.dt/2.0;
 	
     /* Reset time left for this hydrodynamic step */
     bm->hd.tleft = bm->hd.dt;

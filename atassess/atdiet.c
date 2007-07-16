@@ -51,7 +51,7 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
 {
 	int bb, b, pred, j;
 	double d, sumin, sumoff, sumtot;
-	int K_num_stomaches_small = (int)(ceil(K_num_stomaches/100));
+	int K_num_stomaches_small = (int)(ceil(K_num_stomaches/100.0));
 	
 	if( verbose )
 		fprintf(stderr,"Calculating diet matrix\n");
@@ -364,7 +364,7 @@ void Multinomial(int n, double *p, int **count, int m, int pred)
 	/* Generate n uniform variates in the interval [0,1] */
 	for(i=0; i<n; i++) {
 
-		u = drandom(0, 1);
+		u = drandom(0.0, 1.0);
 
 		lower =0.0;
 		upper = 0.0;
@@ -409,13 +409,13 @@ Assumes coefftmat[pred][prey] and diet[pred][prey]
 	for(i=0; i<bm->K_num_live; i++){
 		for(j=0; j<bm->K_num_tot_assess; j++)
 			coefftmat[i][j] = -indiet[i][j];
-		coefftmat[i][i] = 1 - indiet[i][i];
+		coefftmat[i][i] = 1.0 - indiet[i][i];
 	}
 
 	for(i=bm->K_num_live; i<bm->K_num_tot_assess; i++){
 		for(j=0; j<bm->K_num_tot_assess; j++)
 			coefftmat[i][j] = 0.0;
-		coefftmat[i][i] = 1;
+		coefftmat[i][i] = 1.0;
 	}
 
 	Ludecomp(coefftmat,bm->K_num_tot_assess,permpivot,&ans);
@@ -433,13 +433,13 @@ Assumes coefftmat[pred][prey] and diet[pred][prey]
 	for(i=0; i<bm->K_num_live; i++){
 		for(j=0; j<bm->K_num_tot_assess; j++)
 			coefftmat[i][j] = -offdiet[i][j];
-		coefftmat[i][i] = 1 - offdiet[i][i];
+		coefftmat[i][i] = 1.0 - offdiet[i][i];
 	}
 
 	for(i=bm->K_num_live; i<bm->K_num_tot_assess; i++){
 		for(j=0; j<bm->K_num_tot_assess; j++)
 			coefftmat[i][j] = 0.0;
-		coefftmat[i][i] = 1;
+		coefftmat[i][i] = 1.0;
 	}
 
 	Ludecomp(coefftmat,bm->K_num_tot_assess,permpivot,&ans);
@@ -457,13 +457,13 @@ Assumes coefftmat[pred][prey] and diet[pred][prey]
 	for(i=0; i<bm->K_num_live; i++){
 		for(j=0; j<bm->K_num_tot_assess; j++)
 			coefftmat[i][j] = -totdiet[i][j];
-		coefftmat[i][i] = 1 - totdiet[i][i];
+		coefftmat[i][i] = 1.0 - totdiet[i][i];
 	}
 
 	for(i=bm->K_num_live; i<bm->K_num_tot_assess; i++){
 		for(j=0; j<bm->K_num_tot_assess; j++)
 			coefftmat[i][j] = 0.0;
-		coefftmat[i][i] = 1;
+		coefftmat[i][i] = 1.0;
 	}
 
 	Ludecomp(coefftmat,bm->K_num_tot_assess,permpivot,&ans);

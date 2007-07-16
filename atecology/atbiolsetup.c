@@ -1,3 +1,4 @@
+
 /************************************************************************************
     File:		atbiolsetup.c 
 	Created:	21/9/2004
@@ -245,9 +246,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	int nvertsp = bm->K_num_vert_sp;
 	int ncohorts = bm->K_num_cohorts;
 	int nstock = bm->K_num_stocks_per_sp;
-	int nummigsp, sp, b, sp_active, i, totalNumberVars, spage, k, pid, 
+	int nummigsp, sp, b, sp_active, i, totalNumberVars, spage, k, pid, relk, stock_id,
 		ninvmig, pred, prey, chrtstage, preyage, ninvcohort, nprey, update_popratio,
-		spmig, spmigrate, age_mat, ij, totalNumberDiagVars, 
+		spmig, spmigrate, age_mat, ij, totalNumberDiagVars, sp_stock_type, diff,
 		totalNumberDynVars, check_for_ts, checkspot, done_it, done_itA;
 	double sum, mstock, totsum;	
 	
@@ -335,6 +336,15 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	if(SOFTchange_max_num > BEDchange_max_num)
 		BEDchange_max_num = SOFTchange_max_num;
 
+	/* Find number of biomass reporting regions */
+	bm->K_num_reg = 1;
+	if(bm->K_num_stocks_per_sp > 1){
+		for(b=0; b<bm->nbox; b++){
+			if(regIDi[b] >= bm->K_num_reg){
+				bm->K_num_reg = (int)(regIDi[b]) + 1;
+			}
+		}
+	}
 
 	/* Setup memory for arrays ***********************************************************/
 	printf("Create biological arrays\n");
@@ -357,7 +367,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	VERTfoodDead = (double **)d_alloc2d(ncohorts, ncells);
 	VERTgrazeLive = (double **)d_alloc2d(ncohorts, nvertsp);
 	VERTgrow = (double ***)d_alloc3d(2, ncohorts, nvertsp);
-	VERTind = (int ***)i_alloc3d(3, ncohorts, nvertsp);
+	bm->VERTind = (int ***)i_alloc3d(3, ncohorts, nvertsp);
 	VERTinfo = (double ***)d_alloc3d(3, ncohorts, nvertsp);
 	
 	/* Set up arrays for migration out of model domain; total system state;
@@ -378,6 +388,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	boxVERTpopratio = (double *****)d_alloc5d(maxspage,ncohorts,nvertsp, nlayer, ncells);
 		
 	COVERid = (int *)i_alloc1d(K_num_cover_sp);
+	cover2guild = (int *)i_alloc1d(K_num_cover_sp);
 	currentden = (double ****)d_alloc4d(ncells, nlayer, ncohorts, nvertsp);
 
 	DIET_check = (int **)i_alloc2d(ntotsp, ntotsp);
@@ -399,6 +410,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	IndSpawn = (double *)d_alloc1d(ncohorts);
 	init_stock_struct_prop = (double ***)d_alloc3d(nstock, ncohorts, nvertsp);
 	initDATES = (int **)i_alloc2d(K_num_agecheck_id, bm->K_num_vert_sp);
+	bm->initreg_prop = (double **)d_alloc2d(bm->K_num_reg, ntotsp+1);
 	initVERTinfo = (double ***)d_alloc3d(3, ncohorts, nvertsp);
 	INVpopratio = (double ***)d_alloc3d(2,ninvcohort,K_num_inv_aging);
 	Inv_Spawn_Now = (int **)i_alloc2d(bm->K_num_invcohorts,K_num_inv_aging);
@@ -424,25 +436,27 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	num_recruits_old = (double ***)d_alloc3d(nvertsp, bm->wcnz, bm->nbox);
 	
 	preyamt = (double **)d_alloc2d(ncells, i);
-	PREYid = (int *)i_alloc1d(K_num_prey);
 	PREYinfo = (double *)d_alloc1d(nprey);
 	prop_mig = (double ***)d_alloc3d(3,ncohorts,nvertsp);
 	pSTOCK = (double ***)d_alloc3d(2, bm->K_num_stocks_per_sp, nvertsp);
 
-	ratioA = (double *)d_alloc1d(tot_target_id);
+	ratioA = (double *)d_alloc1d(bm->K_num_fisheries);
 	readytospawn = (int *)i_alloc1d(nvertsp);
 	recover_help = (int **)i_alloc2d(2,nvertsp);
 	recover_help_set = (double *)d_alloc1d(nvertsp);
 	recruit_vdistrib = (double **)d_alloc2d(nvertsp, bm->wcnz);
 	RecruitPeriod = (int *)i_alloc1d(nvertsp);
 	RecruitPeriodOld = (int *)i_alloc1d(nvertsp);
+	recSTOCK = (double **)d_alloc2d(bm->K_num_stocks_per_sp, nvertsp);
 	recVERTpopratio = (double ***)d_alloc3d(maxspage,nvertsp,nstock);
+	bm->regID = (int *)i_alloc1d(bm->nbox);
+	bm->reg_prop = (double **)d_alloc2d(bm->K_num_reg, ntotsp+1);
 	roc = (double **)d_alloc2d(ncohorts, ncells);
 	
 	Schange = (double **)d_alloc2d(3, Schange_max_num);
 	shiftVERT = (double ***)d_alloc3d(3, ncohorts, nvertsp);
 	shiftVERTON = (int *)i_alloc1d(nvertsp);
-	sizeMinMax = (double **)d_alloc2d(4, nvertsp);
+	sizeMinMax = (double *)d_alloc1d(4);
 	sp_amt = (double *)d_alloc1d(nvertsp);
 	Spawn_Now = (int *)i_alloc1d(nvertsp);
 	spMinMax = (int **)i_alloc2d(4, nvertsp);
@@ -452,20 +466,22 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	StartDay = (int *)i_alloc1d(nvertsp);
 	StartDayOld = (int *)i_alloc1d(nvertsp);
 	starve_vert = (int **)i_alloc2d(ncells, nvertsp);
-	stock_struct_prop = (double ***)d_alloc3d(nstock, ncohorts, nvertsp);
+	bm->stock_struct_prop = (double ***)d_alloc3d(nstock, ncohorts, nvertsp);
 	stock_prop = (double **)d_alloc2d(nstock, nvertsp);
 	sumSTOCK = (double **)d_alloc2d(maxspage, nstock);
 
 	Tchange = (double **)d_alloc2d(3, Tchange_max_num);
 	tempdistrib = (double **)d_alloc2d(2, bm->wcnz);
 	tempINVpopratio = (double ***)d_alloc3d(invert_reprod_prm,ninvcohort,K_num_inv_aging);
-	tempVERTpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
+	bm->tempVERTpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
 	bm->totbiom = (double *)d_alloc1d(ntotsp+1);	// The +1 is for DIN
+	tot_SSB = (double *)d_alloc1d(ntotsp+1);	// Use same size as totbiom as can initialise it quickly
 	totboxden = (double *)d_alloc1d(ncohorts);
 	totden = (double **)d_alloc2d(ncohorts, nvertsp);
 	tot_new_mat = (double *)d_alloc1d(ncohorts);
 	totprop_mig = (double **)d_alloc2d(ncohorts,nvertsp);
 	totrecruit = (double **)d_alloc2d(nstock,nvertsp);
+	tot_yoy = (double **)d_alloc2d(nstock, nvertsp);
 	totroc = (double *)d_alloc1d(ncohorts);
 	TotVERT = (double *)d_alloc1d(nvertsp);
 
@@ -505,6 +521,14 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 	
 	/* Populate arrays ***********************************************************/
+
+	/* Set biomass reporting region IDs */
+	if(bm->K_num_stocks_per_sp > 1){
+		for(b=0; b<bm->nbox; b++){
+			bm->regID[b] = (int)(regIDi[b]);
+		}
+	}
+
 	/* Set temperature change parameters */
 	for(b=0; b<Tchange_max_num; b++){ 
 		Tchange[b][start_id] = Tchange_starti[b];
@@ -1673,7 +1697,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigIOBox[b][0][0][FVV_id] = MigIOBox_FVVjuvi[b];
 		MigIOBox[b][0][0][FVS_id] = MigIOBox_FVSjuvi[b];
 		MigIOBox[b][0][0][FVB_id] = MigIOBox_FVBjuvi[b];
-		MigIOBox[b][0][0][FVB_id] = MigIOBox_FVBjuv2i[b];
+		MigIOBox[b][1][0][FVB_id] = MigIOBox_FVBjuv2i[b];
 		MigIOBox[b][0][0][FVT_id] = MigIOBox_FVTjuvi[b];
 		MigIOBox[b][1][0][FVT_id] = MigIOBox_FVTjuv2i[b];
 		MigIOBox[b][0][0][FVO_id] = MigIOBox_FVOjuvi[b];
@@ -1703,7 +1727,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigIOBox[b][0][0][REP_id] = MigIOBox_REPjuvi[b];
 		MigIOBox[b][1][0][REP_id] = MigIOBox_REPjuv2i[b];
 		MigIOBox[b][0][0][PIN_id] = MigIOBox_PINjuvi[b];
-		MigIOBox[b][0][0][PIN_id] = MigIOBox_PINjuv2i[b];
+		MigIOBox[b][1][0][PIN_id] = MigIOBox_PINjuv2i[b];
 		MigIOBox[b][0][0][WDG_id] = MigIOBox_WDGjuvi[b];
 		MigIOBox[b][0][0][WHB_id] = MigIOBox_WHBjuvi[b];
 		MigIOBox[b][1][0][WHB_id] = MigIOBox_WHBjuv2i[b];
@@ -1720,7 +1744,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigIOBox[b][0][1][FVV_id] = MigIOBox_FVVadi[b];
 		MigIOBox[b][0][1][FVS_id] = MigIOBox_FVSadi[b];
 		MigIOBox[b][0][1][FVB_id] = MigIOBox_FVBadi[b];
-		MigIOBox[b][0][1][FVB_id] = MigIOBox_FVBad2i[b];
+		MigIOBox[b][1][1][FVB_id] = MigIOBox_FVBad2i[b];
 		MigIOBox[b][0][1][FVT_id] = MigIOBox_FVTadi[b];
 		MigIOBox[b][1][1][FVT_id] = MigIOBox_FVTad2i[b];
 		MigIOBox[b][0][1][FVO_id] = MigIOBox_FVOadi[b];
@@ -1750,7 +1774,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigIOBox[b][0][1][REP_id] = MigIOBox_REPadi[b];
 		MigIOBox[b][1][1][REP_id] = MigIOBox_REPad2i[b];
 		MigIOBox[b][0][1][PIN_id] = MigIOBox_PINadi[b];
-		MigIOBox[b][0][1][PIN_id] = MigIOBox_PINad2i[b];
+		MigIOBox[b][1][1][PIN_id] = MigIOBox_PINad2i[b];
 		MigIOBox[b][0][1][WDG_id] = MigIOBox_WDGadi[b];
 		MigIOBox[b][0][1][WHB_id] = MigIOBox_WHBadi[b];
 		MigIOBox[b][1][1][WHB_id] = MigIOBox_WHBad2i[b];
@@ -1759,6 +1783,16 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigIOBox[b][0][1][WHS_id] = MigIOBox_WHSadi[b];
 		MigIOBox[b][1][1][CEPmigrate_id] = MigIOBox_CEPadi[b];
 		MigIOBox[b][1][1][PWNmigrate_id] = MigIOBox_PWNadi[b];
+
+		if(bm->debug && ((bm->debug == debug_age) || (bm->debug == debug_migrate))){
+			for(sp=0; sp<bm->K_num_vert_sp; sp++){
+				for(k=0; k<3; k++){
+					for(i=0; i<2; i++){
+						fprintf(llogfp, "MigIO%s-%d-%d-%d %e\n", bm->spNAME[sp], k, i, b, MigIOBox[b][k][i][sp]);
+					}
+				}
+			}
+		}
 
 		/* Populate stock structure distribution array */
 		bm->stock_struct[b][FPL_id] = (int)(FPL_stock_structi[b]);
@@ -1797,6 +1831,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->stock_struct[b][WHT_id] = (int)(WHT_stock_structi[b]);
 		bm->stock_struct[b][WHS_id] = (int)(WHS_stock_structi[b]);
 	}
+
+
 
 	for(b=0; b<bm->wcnz; b++){
 		/* Populate vertical stock structure distribution array */
@@ -1890,6 +1926,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FPLi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFPLi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FPLi[b];
+		recSTOCK[sp][b] = recSTOCK_FPLi[b];
 	}
 	bm->SP_prms[FPL_id][KDENR_id] = sum;
 
@@ -1901,6 +1938,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FPSi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFPSi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FPSi[b];
+		recSTOCK[sp][b] = recSTOCK_FPSi[b];
 	}
 	bm->SP_prms[FPS_id][KDENR_id] = sum;
 
@@ -1912,6 +1950,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FPOi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFPOi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FPOi[b];
+		recSTOCK[sp][b] = recSTOCK_FPOi[b];
 	}
 	bm->SP_prms[FPO_id][KDENR_id] = sum;
 
@@ -1923,7 +1962,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FVDi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFVDi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FVDi[b];
-
+		recSTOCK[sp][b] = recSTOCK_FVDi[b];
 	}
 	bm->SP_prms[FVD_id][KDENR_id] = sum;
 
@@ -1935,6 +1974,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FVVi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFVVi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FVVi[b];
+		recSTOCK[sp][b] = recSTOCK_FVVi[b];
 	}
 	bm->SP_prms[FVV_id][KDENR_id] = sum;
 
@@ -1946,6 +1986,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FVSi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFVSi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FVSi[b];
+		recSTOCK[sp][b] = recSTOCK_FVSi[b];
 	}
 	bm->SP_prms[FVS_id][KDENR_id] = sum;
 
@@ -1957,6 +1998,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FVTi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFVTi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FVTi[b];
+		recSTOCK[sp][b] = recSTOCK_FVTi[b];
 	}
 	bm->SP_prms[FVT_id][KDENR_id] = sum;
 
@@ -1968,6 +2010,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FVOi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFVOi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FVOi[b];
+		recSTOCK[sp][b] = recSTOCK_FVOi[b];
 	}
 	bm->SP_prms[FVO_id][KDENR_id] = sum;
 
@@ -1979,6 +2022,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FVBi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFVBi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FVBi[b];
+		recSTOCK[sp][b] = recSTOCK_FVBi[b];
 	}
 	bm->SP_prms[FVB_id][KDENR_id] = sum;
 
@@ -1990,6 +2034,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FMMi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFMMi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FMMi[b];
+		recSTOCK[sp][b] = recSTOCK_FMMi[b];
 	}
 	bm->SP_prms[FMM_id][KDENR_id] = sum;
 
@@ -2001,6 +2046,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FMNi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFMNi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FMNi[b];
+		recSTOCK[sp][b] = recSTOCK_FMNi[b];
 
 	}
 	bm->SP_prms[FMN_id][KDENR_id] = sum;
@@ -2013,6 +2059,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FBPi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFBPi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FBPi[b];
+		recSTOCK[sp][b] = recSTOCK_FBPi[b];
 	}
 	bm->SP_prms[FBP_id][KDENR_id] = sum;
 
@@ -2024,6 +2071,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FDDi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFDDi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FDDi[b];
+		recSTOCK[sp][b] = recSTOCK_FDDi[b];
 	}
 	bm->SP_prms[FDD_id][KDENR_id] = sum;
 
@@ -2035,6 +2083,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FDSi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFDSi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FDSi[b];
+		recSTOCK[sp][b] = recSTOCK_FDSi[b];
 	}
 	bm->SP_prms[FDS_id][KDENR_id] = sum;
 
@@ -2046,6 +2095,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FDBi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFDBi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FDBi[b];
+		recSTOCK[sp][b] = recSTOCK_FDBi[b];
 	}
 	bm->SP_prms[FDB_id][KDENR_id] = sum;
 
@@ -2057,6 +2107,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FDCi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFDCi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FDCi[b];
+		recSTOCK[sp][b] = recSTOCK_FDCi[b];
 	}
 	bm->SP_prms[FDC_id][KDENR_id] = sum;
 
@@ -2068,6 +2119,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FDEi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFDEi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FDEi[b];
+		recSTOCK[sp][b] = recSTOCK_FDEi[b];
 	}
 	bm->SP_prms[FDE_id][KDENR_id] = sum;
 
@@ -2079,6 +2131,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FDFi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFDFi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FDFi[b];
+		recSTOCK[sp][b] = recSTOCK_FDFi[b];
 	}
 	bm->SP_prms[FDF_id][KDENR_id] = sum;
 
@@ -2090,6 +2143,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FDMi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFDMi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FDMi[b];
+		recSTOCK[sp][b] = recSTOCK_FDMi[b];
 	}
 	bm->SP_prms[FDM_id][KDENR_id] = sum;
 
@@ -2101,6 +2155,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FDPi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFDPi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FDPi[b];
+		recSTOCK[sp][b] = recSTOCK_FDPi[b];
 	}
 	bm->SP_prms[FDP_id][KDENR_id] = sum;
 
@@ -2112,6 +2167,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_FDOi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jFDOi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_FDOi[b];
+		recSTOCK[sp][b] = recSTOCK_FDOi[b];
 	}
 	bm->SP_prms[FDO_id][KDENR_id] = sum;
 
@@ -2123,6 +2179,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_SHBi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jSHBi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_SHBi[b];
+		recSTOCK[sp][b] = recSTOCK_SHBi[b];
 	}
 	bm->SP_prms[SHB_id][KDENR_id] = sum;
 
@@ -2134,6 +2191,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_SHDi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jSHDi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_SHDi[b];
+		recSTOCK[sp][b] = recSTOCK_SHDi[b];
 	}
 	bm->SP_prms[SHD_id][KDENR_id] = sum;
 
@@ -2145,6 +2203,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_SHCi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jSHCi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_SHCi[b];
+		recSTOCK[sp][b] = recSTOCK_SHCi[b];
 	}
 	bm->SP_prms[SHC_id][KDENR_id] = sum;
 
@@ -2156,6 +2215,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_SHPi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jSHPi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_SHPi[b];
+		recSTOCK[sp][b] = recSTOCK_SHPi[b];
 	}
 	bm->SP_prms[SHP_id][KDENR_id] = sum;
 
@@ -2167,6 +2227,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_SHRi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jSHRi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_SHRi[b];
+		recSTOCK[sp][b] = recSTOCK_SHRi[b];
 	}
 	bm->SP_prms[SHR_id][KDENR_id] = sum;
 
@@ -2178,6 +2239,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_SSKi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jSSKi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_SSKi[b];
+		recSTOCK[sp][b] = recSTOCK_SSKi[b];
 	}
 	bm->SP_prms[SSK_id][KDENR_id] = sum;
 
@@ -2189,6 +2251,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_SBi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jSBi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_SBi[b];
+		recSTOCK[sp][b] = recSTOCK_SBi[b];
 	}
 	bm->SP_prms[SB_id][KDENR_id] = sum;
 
@@ -2200,6 +2263,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_SPi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jSPi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_SPi[b];
+		recSTOCK[sp][b] = recSTOCK_SPi[b];
 	}
 	bm->SP_prms[SP_id][KDENR_id] = sum;
 
@@ -2211,6 +2275,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_REPi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jREPi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_REPi[b];
+		recSTOCK[sp][b] = recSTOCK_REPi[b];
 	}
 	bm->SP_prms[REP_id][KDENR_id] = sum;
 
@@ -2222,6 +2287,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_WDGi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jWDGi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_WDGi[b];
+		recSTOCK[sp][b] = recSTOCK_WDGi[b];
 	}
 	bm->SP_prms[WDG_id][KDENR_id] = sum;
 
@@ -2233,6 +2299,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_PINi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jPINi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_PINi[b];
+		recSTOCK[sp][b] = recSTOCK_PINi[b];
 	}
 	bm->SP_prms[PIN_id][KDENR_id] = sum;
 
@@ -2244,6 +2311,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_WHBi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jWHBi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_WHBi[b];
+		recSTOCK[sp][b] = recSTOCK_WHBi[b];
 	}
 	bm->SP_prms[WHB_id][KDENR_id] = sum;
 
@@ -2255,6 +2323,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_WHSi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jWHSi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_WHSi[b];
+		recSTOCK[sp][b] = recSTOCK_WHSi[b];
 	}
 	bm->SP_prms[WHS_id][KDENR_id] = sum;
 
@@ -2266,6 +2335,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		sum += KDENR_WHTi[b];
 		pSTOCK[sp][b][juv_id] = pSTOCK_jWHTi[b];
 		pSTOCK[sp][b][adult_id] = pSTOCK_WHTi[b];
+		recSTOCK[sp][b] = recSTOCK_WHTi[b];
 	}
 	bm->SP_prms[WHT_id][KDENR_id] = sum;
 
@@ -2412,7 +2482,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigrateIO[sp][juv_id][i][FSMG_id] = jFVB_FSMGi[i];
 		MigrateIO[sp][juv_id][i][returnstock_id] = jFVB_ReturnStocki[i];
 
-		if(bm->debug == debug_migrate && sp ==bm->which_check){
+		if(bm->debug && ((bm->debug == debug_migrate) && (sp ==bm->which_check))){
 				fprintf(llogfp, "%s-juv T%d, %s-ad T: %d\n", 
 					bm->spNAME[sp], (int)(MigrateIO[sp][juv_id][i][Time_id]), bm->spNAME[sp], (int)(MigrateIO[sp][adult_id][i][Time_id]));
 		}
@@ -3358,7 +3428,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			else 
 				pid = 1;
 
-			if(bm->debug && bm->which_check == sp){
+			if(bm->debug && (bm->which_check == sp)){
 				fprintf(llogfp, "%s cohort %d (pid: %d, age_mat: %d, spmigrate: %d)\n",
 					bm->spNAME[sp], b, pid, age_mat, spmigrate);
 			}
@@ -3371,7 +3441,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			}
 
 			for(i=0; i<3; i++){
-				if(bm->debug && bm->which_check == sp){
+				if(bm->debug && (bm->which_check == sp)){
 					fprintf(llogfp, "%s-%d Time: %e, Return: %e\n",
 						bm->spNAME[sp], b, MigrateIO[sp][pid][i][Time_id], MigrateIO[sp][pid][i][Return_id]);
 				}
@@ -3385,7 +3455,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 						warn("%s-%d added %e to Migration array %d (ok if migrants are supposed to be outside model at run start)\n",
 							bm->spNAME[sp], b, KMIGa_i[sp][b][DEN_id] / done_itA, i);
 
-					if(bm->debug && bm->which_check == sp){
+					if(bm->debug && (bm->which_check == sp)){
 						fprintf(llogfp, "%s-%d added %e (SN: %e RN: %e) to Migration array %d\n",
 							bm->spNAME[sp], b, KMIGa_i[sp][b][DEN_id] / done_itA, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id], i);
 					}
@@ -3446,58 +3516,127 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	/* Allocate initial distribution of relative cohort strengths for each vertebrate
-	groups - uniform distibution assumed. */
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		for(b=0; b<bm->K_num_cohorts; b++){
-			for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
-
-				/* Population age distributions */
-				for(ij=0; ij<bm->nbox; ij++){
-					for(k=0; k<bm->wcnz; k++){
-						boxVERTpopratio[ij][k][sp][b][i] = min(1.0, 1 / bm->SP_prms[sp][AgeClassSize_id]);
+	/** Allocate initial distribution of relative cohort strengths for each vertebrate groups **/
+	/* First allocate any pre-existing distributions that have been read-in */
+	if(readin_popratio){
+		readinpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
+		for(ij=0; ij<nstock; ij++){
+			for(sp=0; sp<nvertsp; sp++){
+				for(b=0; b<ncohorts; b++){
+					for(k=0; k<maxspage; k++){
+						readinpopratio[ij][sp][b][k] = 0;
 					}
 				}
-
-				/* Initialise stock summaries of age distributions */
-				for(ij=0; ij<bm->SP_prms[sp][numstock_id]; ij++){
-					tempVERTpopratio[ij][sp][b][i] = min(1.0, 1 / bm->SP_prms[sp][AgeClassSize_id]);
-				}
 			}
-			
-			/* Make sure the props sum to one */
-			update_popratio = 0;
-			totsum = 0;
-			for(ij=0; ij<bm->SP_prms[sp][numstock_id]; ij++){
-				totsum = 0;
+		}
+
+		if(nstock > 4){
+			quit("Can not load age distributions if have > 4 stocks (nstocks = %d here). Reset or recode Load_PopRatio\n", nstock); 
+		}
+
+		Read_PopRatio(bm, biologyfile, llogfp);
+		Load_PopRatio(bm,llogfp);				
+	}
+
+	/* Do the actual initial allocations. If no popratios readin then simply assign numbers
+	uniformly, otherwise assign	pre-loaded distributions readin above */
+	if(!readin_popratio){
+		/* Case where no pre-existing distributions are loaded then uniform distibution assumed*/
+		for(sp=0; sp<bm->K_num_vert_sp; sp++){
+			for(b=0; b<bm->K_num_cohorts; b++){
 				for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
-					totsum += tempVERTpopratio[ij][sp][b][i];
-				}
-				if(totsum != 1.0){
-					for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
-						tempVERTpopratio[ij][sp][b][i] /= totsum;
+					/* Population age distributions */
+					for(ij=0; ij<bm->nbox; ij++){
+						for(k=0; k<bm->wcnz; k++){
+							boxVERTpopratio[ij][k][sp][b][i] = min(1.0, 1.0 / bm->SP_prms[sp][AgeClassSize_id]);
+						}
 					}
-					update_popratio++;
-				}
-			}
 
-			if(update_popratio){
-				for(ij=0; ij<bm->nbox; ij++){
-					for(k=0; k<bm->wcnz; k++){
+					/* Initialise stock summaries of age distributions */
+					for(ij=0; ij<bm->SP_prms[sp][numstock_id]; ij++){
+						bm->tempVERTpopratio[ij][sp][b][i] = min(1.0, 1.0 / bm->SP_prms[sp][AgeClassSize_id]);
+					}
+				}
+				
+				/* Make sure the props sum to one */
+				update_popratio = 0;
+				totsum = 0;
+				for(ij=0; ij<bm->SP_prms[sp][numstock_id]; ij++){
+					totsum = 0;
+					for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
+						totsum += bm->tempVERTpopratio[ij][sp][b][i];
+					}
+					if(totsum != 1.0){
 						for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
-							boxVERTpopratio[ij][k][sp][b][i] = tempVERTpopratio[0][sp][b][i];
+							bm->tempVERTpopratio[ij][sp][b][i] /= totsum;
+						}
+						update_popratio++;
+					}
+				}
+
+				if(update_popratio){
+					for(ij=0; ij<bm->nbox; ij++){
+						for(k=0; k<bm->wcnz; k++){
+							for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
+								boxVERTpopratio[ij][k][sp][b][i] = bm->tempVERTpopratio[0][sp][b][i];
+							}
 						}
 					}
 				}
 			}
 		}
+	} else {
+		/* Loading pre-existing distributions */
+		for(sp=0; sp<bm->K_num_vert_sp; sp++){
+			for(ij=0; ij<bm->nbox; ij++){
+				for(k=0; k<bm->boxes[ij].nz; k++){					
+					sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+					diff = bm->wcnz - bm->boxes[ij].nz;
+					relk = k + diff;
+					switch(sp_stock_type){
+					case horiz_only:
+						stock_id = bm->stock_struct[ij][sp] - 1;
+						break;
+					case vert_only:
+						stock_id = bm->v_stock_struct[relk][sp] - 1;
+						break;
+					case mixed_stock:
+						stock_id = (bm->stock_struct[ij][sp] - 1) + 
+							(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+						break;
+					default:
+						quit("No such stock structure case (%d) defined. Recode\n");
+						break;
+					}
+					/* Local population age distributions */
+					for(b=0; b<bm->K_num_cohorts; b++){
+						for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
+							boxVERTpopratio[ij][k][sp][b][i] = readinpopratio[stock_id][sp][b][i];
+						}
+					}
+				}
+			}
+		
+			/* Initialise stock summaries of age distributions */
+			for(stock_id=0; stock_id<bm->SP_prms[sp][numstock_id]; stock_id++){
+				for(b=0; b<bm->K_num_cohorts; b++){
+					for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
+						bm->tempVERTpopratio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
+					}
+				}
+			}
+		}
+
+		/* Free readinpopratio as no longer needed */
+		free_ReadinPopratio(bm, llogfp);
 	}
+
 
 	/* Initialise invertebrate cohort sizes */
 	for(sp=0; sp<K_num_inv_aging; sp++){
 		for(i=0; i<ninvcohort; i++){
 			for(k=0; k<2; k++){
-				INVpopratio[sp][i][k] = 1 / (ninvcohort + small);
+				INVpopratio[sp][i][k] = 1.0 / (ninvcohort + small);
 			}
 		}
 	}
@@ -3540,7 +3679,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
 			for(b=0; b<bm->env_force->nv; b++){
 				if(strcmp(bm->spNAME[sp],bm->env_force->varname[b]) == 0)
-					bm->SP_prms[b][envforce_id] = b;
+					bm->SP_prms[sp][envforce_id] = b;
 			}
 		}
 	}
@@ -3557,12 +3696,13 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
 			for(b=0; b<bm->tsRecruit->nv; b++){
 				if(strcmp(bm->spNAME[sp],bm->tsRecruit->varname[b]) == 0)
-					bm->SP_prms[b][tsrecruit_id] = b;
+					bm->SP_prms[sp][tsrecruit_id] = b;
 			}
 		}
 	}
 
 	predayt = -2.0;
+	bm->DofW = 6;		/* So that newweek flag tripped for first step of run */
 
 	return;
 }
@@ -3665,6 +3805,14 @@ void setBiologyIDMatches(MSEBoxModel *bm)
 	1 = demersal
  */
 	int counter = 0;	
+
+	/* Set up conversion of COVER_id to guild ids */
+	cover2guild[BFScover_id] = BFSguild_id;
+	cover2guild[BFFcover_id] = BFFguild_id;
+	cover2guild[BFDcover_id] = BFDguild_id;
+	cover2guild[MAcover_id] = MAguild_id;
+	cover2guild[SGcover_id] = SGguild_id;
+	cover2guild[MBcover_id] = MBguild_id;
 
 	/* Set up conversion of invertebrate migration ids to guild ids for movement code */
 	bm->SPmove2guild[ZGmove_id] = ZGguild_id;
@@ -3989,7 +4137,7 @@ void setDiagnosticIndex(MSEBoxModel* bm, FILE *llogfp)
 		printf("Set diagnostic ids\n");
 
     for (id=0; id<numdiagvar+numfstatvar; id++) {
-		DiagFluxflag[id] = 1;
+		DiagFluxflag[id] = 0;
 		DiagTolflag[id]  = 0;
 		DiagBioflag[id]  = 0;
 		DiagActiveflag[id]  = 0;
@@ -4080,1090 +4228,1090 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->conflict_id = Gear_Conflict_i;
 
 	/* Get tracer indices for vertebrate characteristics  */
-	VERTind[FPL_id][0][SN_id] = Planktiv_L_Fish1_StructN_i;
-	VERTind[FPL_id][1][SN_id] = Planktiv_L_Fish2_StructN_i;
-	VERTind[FPL_id][2][SN_id] = Planktiv_L_Fish3_StructN_i;
-	VERTind[FPL_id][3][SN_id] = Planktiv_L_Fish4_StructN_i;
-	VERTind[FPL_id][4][SN_id] = Planktiv_L_Fish5_StructN_i;
-	VERTind[FPL_id][5][SN_id] = Planktiv_L_Fish6_StructN_i;
-	VERTind[FPL_id][6][SN_id] = Planktiv_L_Fish7_StructN_i;
-	VERTind[FPL_id][7][SN_id] = Planktiv_L_Fish8_StructN_i;
-	VERTind[FPL_id][8][SN_id] = Planktiv_L_Fish9_StructN_i;
-	VERTind[FPL_id][9][SN_id] = Planktiv_L_Fish10_StructN_i;
-	VERTind[FPL_id][0][RN_id] = Planktiv_L_Fish1_ResN_i;
-	VERTind[FPL_id][1][RN_id] = Planktiv_L_Fish2_ResN_i;
-	VERTind[FPL_id][2][RN_id] = Planktiv_L_Fish3_ResN_i;
-	VERTind[FPL_id][3][RN_id] = Planktiv_L_Fish4_ResN_i;
-	VERTind[FPL_id][4][RN_id] = Planktiv_L_Fish5_ResN_i;
-	VERTind[FPL_id][5][RN_id] = Planktiv_L_Fish6_ResN_i;
-	VERTind[FPL_id][6][RN_id] = Planktiv_L_Fish7_ResN_i;
-	VERTind[FPL_id][7][RN_id] = Planktiv_L_Fish8_ResN_i;
-	VERTind[FPL_id][8][RN_id] = Planktiv_L_Fish9_ResN_i;
-	VERTind[FPL_id][9][RN_id] = Planktiv_L_Fish10_ResN_i;
-	VERTind[FPL_id][0][DEN_id] = Planktiv_L_Fish1_Nums_i;
-	VERTind[FPL_id][1][DEN_id] = Planktiv_L_Fish2_Nums_i;
-	VERTind[FPL_id][2][DEN_id] = Planktiv_L_Fish3_Nums_i;
-	VERTind[FPL_id][3][DEN_id] = Planktiv_L_Fish4_Nums_i;
-	VERTind[FPL_id][4][DEN_id] = Planktiv_L_Fish5_Nums_i;
-	VERTind[FPL_id][5][DEN_id] = Planktiv_L_Fish6_Nums_i;
-	VERTind[FPL_id][6][DEN_id] = Planktiv_L_Fish7_Nums_i;
-	VERTind[FPL_id][7][DEN_id] = Planktiv_L_Fish8_Nums_i;
-	VERTind[FPL_id][8][DEN_id] = Planktiv_L_Fish9_Nums_i;
-	VERTind[FPL_id][9][DEN_id] = Planktiv_L_Fish10_Nums_i;
+	bm->VERTind[FPL_id][0][SN_id] = Planktiv_L_Fish1_StructN_i;
+	bm->VERTind[FPL_id][1][SN_id] = Planktiv_L_Fish2_StructN_i;
+	bm->VERTind[FPL_id][2][SN_id] = Planktiv_L_Fish3_StructN_i;
+	bm->VERTind[FPL_id][3][SN_id] = Planktiv_L_Fish4_StructN_i;
+	bm->VERTind[FPL_id][4][SN_id] = Planktiv_L_Fish5_StructN_i;
+	bm->VERTind[FPL_id][5][SN_id] = Planktiv_L_Fish6_StructN_i;
+	bm->VERTind[FPL_id][6][SN_id] = Planktiv_L_Fish7_StructN_i;
+	bm->VERTind[FPL_id][7][SN_id] = Planktiv_L_Fish8_StructN_i;
+	bm->VERTind[FPL_id][8][SN_id] = Planktiv_L_Fish9_StructN_i;
+	bm->VERTind[FPL_id][9][SN_id] = Planktiv_L_Fish10_StructN_i;
+	bm->VERTind[FPL_id][0][RN_id] = Planktiv_L_Fish1_ResN_i;
+	bm->VERTind[FPL_id][1][RN_id] = Planktiv_L_Fish2_ResN_i;
+	bm->VERTind[FPL_id][2][RN_id] = Planktiv_L_Fish3_ResN_i;
+	bm->VERTind[FPL_id][3][RN_id] = Planktiv_L_Fish4_ResN_i;
+	bm->VERTind[FPL_id][4][RN_id] = Planktiv_L_Fish5_ResN_i;
+	bm->VERTind[FPL_id][5][RN_id] = Planktiv_L_Fish6_ResN_i;
+	bm->VERTind[FPL_id][6][RN_id] = Planktiv_L_Fish7_ResN_i;
+	bm->VERTind[FPL_id][7][RN_id] = Planktiv_L_Fish8_ResN_i;
+	bm->VERTind[FPL_id][8][RN_id] = Planktiv_L_Fish9_ResN_i;
+	bm->VERTind[FPL_id][9][RN_id] = Planktiv_L_Fish10_ResN_i;
+	bm->VERTind[FPL_id][0][DEN_id] = Planktiv_L_Fish1_Nums_i;
+	bm->VERTind[FPL_id][1][DEN_id] = Planktiv_L_Fish2_Nums_i;
+	bm->VERTind[FPL_id][2][DEN_id] = Planktiv_L_Fish3_Nums_i;
+	bm->VERTind[FPL_id][3][DEN_id] = Planktiv_L_Fish4_Nums_i;
+	bm->VERTind[FPL_id][4][DEN_id] = Planktiv_L_Fish5_Nums_i;
+	bm->VERTind[FPL_id][5][DEN_id] = Planktiv_L_Fish6_Nums_i;
+	bm->VERTind[FPL_id][6][DEN_id] = Planktiv_L_Fish7_Nums_i;
+	bm->VERTind[FPL_id][7][DEN_id] = Planktiv_L_Fish8_Nums_i;
+	bm->VERTind[FPL_id][8][DEN_id] = Planktiv_L_Fish9_Nums_i;
+	bm->VERTind[FPL_id][9][DEN_id] = Planktiv_L_Fish10_Nums_i;
 	
-	VERTind[FPS_id][0][SN_id] = Planktiv_S_Fish1_StructN_i;
-	VERTind[FPS_id][1][SN_id] = Planktiv_S_Fish2_StructN_i;
-	VERTind[FPS_id][2][SN_id] = Planktiv_S_Fish3_StructN_i;
-	VERTind[FPS_id][3][SN_id] = Planktiv_S_Fish4_StructN_i;
-	VERTind[FPS_id][4][SN_id] = Planktiv_S_Fish5_StructN_i;
-	VERTind[FPS_id][5][SN_id] = Planktiv_S_Fish6_StructN_i;
-	VERTind[FPS_id][6][SN_id] = Planktiv_S_Fish7_StructN_i;
-	VERTind[FPS_id][7][SN_id] = Planktiv_S_Fish8_StructN_i;
-	VERTind[FPS_id][8][SN_id] = Planktiv_S_Fish9_StructN_i;
-	VERTind[FPS_id][9][SN_id] = Planktiv_S_Fish10_StructN_i;
-	VERTind[FPS_id][0][RN_id] = Planktiv_S_Fish1_ResN_i;
-	VERTind[FPS_id][1][RN_id] = Planktiv_S_Fish2_ResN_i;
-	VERTind[FPS_id][2][RN_id] = Planktiv_S_Fish3_ResN_i;
-	VERTind[FPS_id][3][RN_id] = Planktiv_S_Fish4_ResN_i;
-	VERTind[FPS_id][4][RN_id] = Planktiv_S_Fish5_ResN_i;
-	VERTind[FPS_id][5][RN_id] = Planktiv_S_Fish6_ResN_i;
-	VERTind[FPS_id][6][RN_id] = Planktiv_S_Fish7_ResN_i;
-	VERTind[FPS_id][7][RN_id] = Planktiv_S_Fish8_ResN_i;
-	VERTind[FPS_id][8][RN_id] = Planktiv_S_Fish9_ResN_i;
-	VERTind[FPS_id][9][RN_id] = Planktiv_S_Fish10_ResN_i;
-	VERTind[FPS_id][0][DEN_id] = Planktiv_S_Fish1_Nums_i;
-	VERTind[FPS_id][1][DEN_id] = Planktiv_S_Fish2_Nums_i;
-	VERTind[FPS_id][2][DEN_id] = Planktiv_S_Fish3_Nums_i;
-	VERTind[FPS_id][3][DEN_id] = Planktiv_S_Fish4_Nums_i;
-	VERTind[FPS_id][4][DEN_id] = Planktiv_S_Fish5_Nums_i;
-	VERTind[FPS_id][5][DEN_id] = Planktiv_S_Fish6_Nums_i;
-	VERTind[FPS_id][6][DEN_id] = Planktiv_S_Fish7_Nums_i;
-	VERTind[FPS_id][7][DEN_id] = Planktiv_S_Fish8_Nums_i;
-	VERTind[FPS_id][8][DEN_id] = Planktiv_S_Fish9_Nums_i;
-	VERTind[FPS_id][9][DEN_id] = Planktiv_S_Fish10_Nums_i;
+	bm->VERTind[FPS_id][0][SN_id] = Planktiv_S_Fish1_StructN_i;
+	bm->VERTind[FPS_id][1][SN_id] = Planktiv_S_Fish2_StructN_i;
+	bm->VERTind[FPS_id][2][SN_id] = Planktiv_S_Fish3_StructN_i;
+	bm->VERTind[FPS_id][3][SN_id] = Planktiv_S_Fish4_StructN_i;
+	bm->VERTind[FPS_id][4][SN_id] = Planktiv_S_Fish5_StructN_i;
+	bm->VERTind[FPS_id][5][SN_id] = Planktiv_S_Fish6_StructN_i;
+	bm->VERTind[FPS_id][6][SN_id] = Planktiv_S_Fish7_StructN_i;
+	bm->VERTind[FPS_id][7][SN_id] = Planktiv_S_Fish8_StructN_i;
+	bm->VERTind[FPS_id][8][SN_id] = Planktiv_S_Fish9_StructN_i;
+	bm->VERTind[FPS_id][9][SN_id] = Planktiv_S_Fish10_StructN_i;
+	bm->VERTind[FPS_id][0][RN_id] = Planktiv_S_Fish1_ResN_i;
+	bm->VERTind[FPS_id][1][RN_id] = Planktiv_S_Fish2_ResN_i;
+	bm->VERTind[FPS_id][2][RN_id] = Planktiv_S_Fish3_ResN_i;
+	bm->VERTind[FPS_id][3][RN_id] = Planktiv_S_Fish4_ResN_i;
+	bm->VERTind[FPS_id][4][RN_id] = Planktiv_S_Fish5_ResN_i;
+	bm->VERTind[FPS_id][5][RN_id] = Planktiv_S_Fish6_ResN_i;
+	bm->VERTind[FPS_id][6][RN_id] = Planktiv_S_Fish7_ResN_i;
+	bm->VERTind[FPS_id][7][RN_id] = Planktiv_S_Fish8_ResN_i;
+	bm->VERTind[FPS_id][8][RN_id] = Planktiv_S_Fish9_ResN_i;
+	bm->VERTind[FPS_id][9][RN_id] = Planktiv_S_Fish10_ResN_i;
+	bm->VERTind[FPS_id][0][DEN_id] = Planktiv_S_Fish1_Nums_i;
+	bm->VERTind[FPS_id][1][DEN_id] = Planktiv_S_Fish2_Nums_i;
+	bm->VERTind[FPS_id][2][DEN_id] = Planktiv_S_Fish3_Nums_i;
+	bm->VERTind[FPS_id][3][DEN_id] = Planktiv_S_Fish4_Nums_i;
+	bm->VERTind[FPS_id][4][DEN_id] = Planktiv_S_Fish5_Nums_i;
+	bm->VERTind[FPS_id][5][DEN_id] = Planktiv_S_Fish6_Nums_i;
+	bm->VERTind[FPS_id][6][DEN_id] = Planktiv_S_Fish7_Nums_i;
+	bm->VERTind[FPS_id][7][DEN_id] = Planktiv_S_Fish8_Nums_i;
+	bm->VERTind[FPS_id][8][DEN_id] = Planktiv_S_Fish9_Nums_i;
+	bm->VERTind[FPS_id][9][DEN_id] = Planktiv_S_Fish10_Nums_i;
 	
-	VERTind[FPO_id][0][SN_id] = Planktiv_O_Fish1_StructN_i;
-	VERTind[FPO_id][1][SN_id] = Planktiv_O_Fish2_StructN_i;
-	VERTind[FPO_id][2][SN_id] = Planktiv_O_Fish3_StructN_i;
-	VERTind[FPO_id][3][SN_id] = Planktiv_O_Fish4_StructN_i;
-	VERTind[FPO_id][4][SN_id] = Planktiv_O_Fish5_StructN_i;
-	VERTind[FPO_id][5][SN_id] = Planktiv_O_Fish6_StructN_i;
-	VERTind[FPO_id][6][SN_id] = Planktiv_O_Fish7_StructN_i;
-	VERTind[FPO_id][7][SN_id] = Planktiv_O_Fish8_StructN_i;
-	VERTind[FPO_id][8][SN_id] = Planktiv_O_Fish9_StructN_i;
-	VERTind[FPO_id][9][SN_id] = Planktiv_O_Fish10_StructN_i;
-	VERTind[FPO_id][0][RN_id] = Planktiv_O_Fish1_ResN_i;
-	VERTind[FPO_id][1][RN_id] = Planktiv_O_Fish2_ResN_i;
-	VERTind[FPO_id][2][RN_id] = Planktiv_O_Fish3_ResN_i;
-	VERTind[FPO_id][3][RN_id] = Planktiv_O_Fish4_ResN_i;
-	VERTind[FPO_id][4][RN_id] = Planktiv_O_Fish5_ResN_i;
-	VERTind[FPO_id][5][RN_id] = Planktiv_O_Fish6_ResN_i;
-	VERTind[FPO_id][6][RN_id] = Planktiv_O_Fish7_ResN_i;
-	VERTind[FPO_id][7][RN_id] = Planktiv_O_Fish8_ResN_i;
-	VERTind[FPO_id][8][RN_id] = Planktiv_O_Fish9_ResN_i;
-	VERTind[FPO_id][9][RN_id] = Planktiv_O_Fish10_ResN_i;
-	VERTind[FPO_id][0][DEN_id] = Planktiv_O_Fish1_Nums_i;
-	VERTind[FPO_id][1][DEN_id] = Planktiv_O_Fish2_Nums_i;
-	VERTind[FPO_id][2][DEN_id] = Planktiv_O_Fish3_Nums_i;
-	VERTind[FPO_id][3][DEN_id] = Planktiv_O_Fish4_Nums_i;
-	VERTind[FPO_id][4][DEN_id] = Planktiv_O_Fish5_Nums_i;
-	VERTind[FPO_id][5][DEN_id] = Planktiv_O_Fish6_Nums_i;
-	VERTind[FPO_id][6][DEN_id] = Planktiv_O_Fish7_Nums_i;
-	VERTind[FPO_id][7][DEN_id] = Planktiv_O_Fish8_Nums_i;
-	VERTind[FPO_id][8][DEN_id] = Planktiv_O_Fish9_Nums_i;
-	VERTind[FPO_id][9][DEN_id] = Planktiv_O_Fish10_Nums_i;
+	bm->VERTind[FPO_id][0][SN_id] = Planktiv_O_Fish1_StructN_i;
+	bm->VERTind[FPO_id][1][SN_id] = Planktiv_O_Fish2_StructN_i;
+	bm->VERTind[FPO_id][2][SN_id] = Planktiv_O_Fish3_StructN_i;
+	bm->VERTind[FPO_id][3][SN_id] = Planktiv_O_Fish4_StructN_i;
+	bm->VERTind[FPO_id][4][SN_id] = Planktiv_O_Fish5_StructN_i;
+	bm->VERTind[FPO_id][5][SN_id] = Planktiv_O_Fish6_StructN_i;
+	bm->VERTind[FPO_id][6][SN_id] = Planktiv_O_Fish7_StructN_i;
+	bm->VERTind[FPO_id][7][SN_id] = Planktiv_O_Fish8_StructN_i;
+	bm->VERTind[FPO_id][8][SN_id] = Planktiv_O_Fish9_StructN_i;
+	bm->VERTind[FPO_id][9][SN_id] = Planktiv_O_Fish10_StructN_i;
+	bm->VERTind[FPO_id][0][RN_id] = Planktiv_O_Fish1_ResN_i;
+	bm->VERTind[FPO_id][1][RN_id] = Planktiv_O_Fish2_ResN_i;
+	bm->VERTind[FPO_id][2][RN_id] = Planktiv_O_Fish3_ResN_i;
+	bm->VERTind[FPO_id][3][RN_id] = Planktiv_O_Fish4_ResN_i;
+	bm->VERTind[FPO_id][4][RN_id] = Planktiv_O_Fish5_ResN_i;
+	bm->VERTind[FPO_id][5][RN_id] = Planktiv_O_Fish6_ResN_i;
+	bm->VERTind[FPO_id][6][RN_id] = Planktiv_O_Fish7_ResN_i;
+	bm->VERTind[FPO_id][7][RN_id] = Planktiv_O_Fish8_ResN_i;
+	bm->VERTind[FPO_id][8][RN_id] = Planktiv_O_Fish9_ResN_i;
+	bm->VERTind[FPO_id][9][RN_id] = Planktiv_O_Fish10_ResN_i;
+	bm->VERTind[FPO_id][0][DEN_id] = Planktiv_O_Fish1_Nums_i;
+	bm->VERTind[FPO_id][1][DEN_id] = Planktiv_O_Fish2_Nums_i;
+	bm->VERTind[FPO_id][2][DEN_id] = Planktiv_O_Fish3_Nums_i;
+	bm->VERTind[FPO_id][3][DEN_id] = Planktiv_O_Fish4_Nums_i;
+	bm->VERTind[FPO_id][4][DEN_id] = Planktiv_O_Fish5_Nums_i;
+	bm->VERTind[FPO_id][5][DEN_id] = Planktiv_O_Fish6_Nums_i;
+	bm->VERTind[FPO_id][6][DEN_id] = Planktiv_O_Fish7_Nums_i;
+	bm->VERTind[FPO_id][7][DEN_id] = Planktiv_O_Fish8_Nums_i;
+	bm->VERTind[FPO_id][8][DEN_id] = Planktiv_O_Fish9_Nums_i;
+	bm->VERTind[FPO_id][9][DEN_id] = Planktiv_O_Fish10_Nums_i;
 	
-	VERTind[FVD_id][0][SN_id] = Pisciv_D_Fish1_StructN_i;
-	VERTind[FVD_id][1][SN_id] = Pisciv_D_Fish2_StructN_i;
-	VERTind[FVD_id][2][SN_id] = Pisciv_D_Fish3_StructN_i;
-	VERTind[FVD_id][3][SN_id] = Pisciv_D_Fish4_StructN_i;
-	VERTind[FVD_id][4][SN_id] = Pisciv_D_Fish5_StructN_i;
-	VERTind[FVD_id][5][SN_id] = Pisciv_D_Fish6_StructN_i;
-	VERTind[FVD_id][6][SN_id] = Pisciv_D_Fish7_StructN_i;
-	VERTind[FVD_id][7][SN_id] = Pisciv_D_Fish8_StructN_i;
-	VERTind[FVD_id][8][SN_id] = Pisciv_D_Fish9_StructN_i;
-	VERTind[FVD_id][9][SN_id] = Pisciv_D_Fish10_StructN_i;
-	VERTind[FVD_id][0][RN_id] = Pisciv_D_Fish1_ResN_i;
-	VERTind[FVD_id][1][RN_id] = Pisciv_D_Fish2_ResN_i;
-	VERTind[FVD_id][2][RN_id] = Pisciv_D_Fish3_ResN_i;
-	VERTind[FVD_id][3][RN_id] = Pisciv_D_Fish4_ResN_i;
-	VERTind[FVD_id][4][RN_id] = Pisciv_D_Fish5_ResN_i;
-	VERTind[FVD_id][5][RN_id] = Pisciv_D_Fish6_ResN_i;
-	VERTind[FVD_id][6][RN_id] = Pisciv_D_Fish7_ResN_i;
-	VERTind[FVD_id][7][RN_id] = Pisciv_D_Fish8_ResN_i;
-	VERTind[FVD_id][8][RN_id] = Pisciv_D_Fish9_ResN_i;
-	VERTind[FVD_id][9][RN_id] = Pisciv_D_Fish10_ResN_i;
-	VERTind[FVD_id][0][DEN_id] = Pisciv_D_Fish1_Nums_i;
-	VERTind[FVD_id][1][DEN_id] = Pisciv_D_Fish2_Nums_i;
-	VERTind[FVD_id][2][DEN_id] = Pisciv_D_Fish3_Nums_i;
-	VERTind[FVD_id][3][DEN_id] = Pisciv_D_Fish4_Nums_i;
-	VERTind[FVD_id][4][DEN_id] = Pisciv_D_Fish5_Nums_i;
-	VERTind[FVD_id][5][DEN_id] = Pisciv_D_Fish6_Nums_i;
-	VERTind[FVD_id][6][DEN_id] = Pisciv_D_Fish7_Nums_i;
-	VERTind[FVD_id][7][DEN_id] = Pisciv_D_Fish8_Nums_i;
-	VERTind[FVD_id][8][DEN_id] = Pisciv_D_Fish9_Nums_i;
-	VERTind[FVD_id][9][DEN_id] = Pisciv_D_Fish10_Nums_i;
+	bm->VERTind[FVD_id][0][SN_id] = Pisciv_D_Fish1_StructN_i;
+	bm->VERTind[FVD_id][1][SN_id] = Pisciv_D_Fish2_StructN_i;
+	bm->VERTind[FVD_id][2][SN_id] = Pisciv_D_Fish3_StructN_i;
+	bm->VERTind[FVD_id][3][SN_id] = Pisciv_D_Fish4_StructN_i;
+	bm->VERTind[FVD_id][4][SN_id] = Pisciv_D_Fish5_StructN_i;
+	bm->VERTind[FVD_id][5][SN_id] = Pisciv_D_Fish6_StructN_i;
+	bm->VERTind[FVD_id][6][SN_id] = Pisciv_D_Fish7_StructN_i;
+	bm->VERTind[FVD_id][7][SN_id] = Pisciv_D_Fish8_StructN_i;
+	bm->VERTind[FVD_id][8][SN_id] = Pisciv_D_Fish9_StructN_i;
+	bm->VERTind[FVD_id][9][SN_id] = Pisciv_D_Fish10_StructN_i;
+	bm->VERTind[FVD_id][0][RN_id] = Pisciv_D_Fish1_ResN_i;
+	bm->VERTind[FVD_id][1][RN_id] = Pisciv_D_Fish2_ResN_i;
+	bm->VERTind[FVD_id][2][RN_id] = Pisciv_D_Fish3_ResN_i;
+	bm->VERTind[FVD_id][3][RN_id] = Pisciv_D_Fish4_ResN_i;
+	bm->VERTind[FVD_id][4][RN_id] = Pisciv_D_Fish5_ResN_i;
+	bm->VERTind[FVD_id][5][RN_id] = Pisciv_D_Fish6_ResN_i;
+	bm->VERTind[FVD_id][6][RN_id] = Pisciv_D_Fish7_ResN_i;
+	bm->VERTind[FVD_id][7][RN_id] = Pisciv_D_Fish8_ResN_i;
+	bm->VERTind[FVD_id][8][RN_id] = Pisciv_D_Fish9_ResN_i;
+	bm->VERTind[FVD_id][9][RN_id] = Pisciv_D_Fish10_ResN_i;
+	bm->VERTind[FVD_id][0][DEN_id] = Pisciv_D_Fish1_Nums_i;
+	bm->VERTind[FVD_id][1][DEN_id] = Pisciv_D_Fish2_Nums_i;
+	bm->VERTind[FVD_id][2][DEN_id] = Pisciv_D_Fish3_Nums_i;
+	bm->VERTind[FVD_id][3][DEN_id] = Pisciv_D_Fish4_Nums_i;
+	bm->VERTind[FVD_id][4][DEN_id] = Pisciv_D_Fish5_Nums_i;
+	bm->VERTind[FVD_id][5][DEN_id] = Pisciv_D_Fish6_Nums_i;
+	bm->VERTind[FVD_id][6][DEN_id] = Pisciv_D_Fish7_Nums_i;
+	bm->VERTind[FVD_id][7][DEN_id] = Pisciv_D_Fish8_Nums_i;
+	bm->VERTind[FVD_id][8][DEN_id] = Pisciv_D_Fish9_Nums_i;
+	bm->VERTind[FVD_id][9][DEN_id] = Pisciv_D_Fish10_Nums_i;
 
-	VERTind[FVV_id][0][SN_id] = Pisciv_V_Fish1_StructN_i;
-	VERTind[FVV_id][1][SN_id] = Pisciv_V_Fish2_StructN_i;
-	VERTind[FVV_id][2][SN_id] = Pisciv_V_Fish3_StructN_i;
-	VERTind[FVV_id][3][SN_id] = Pisciv_V_Fish4_StructN_i;
-	VERTind[FVV_id][4][SN_id] = Pisciv_V_Fish5_StructN_i;
-	VERTind[FVV_id][5][SN_id] = Pisciv_V_Fish6_StructN_i;
-	VERTind[FVV_id][6][SN_id] = Pisciv_V_Fish7_StructN_i;
-	VERTind[FVV_id][7][SN_id] = Pisciv_V_Fish8_StructN_i;
-	VERTind[FVV_id][8][SN_id] = Pisciv_V_Fish9_StructN_i;
-	VERTind[FVV_id][9][SN_id] = Pisciv_V_Fish10_StructN_i;
-	VERTind[FVV_id][0][RN_id] = Pisciv_V_Fish1_ResN_i;
-	VERTind[FVV_id][1][RN_id] = Pisciv_V_Fish2_ResN_i;
-	VERTind[FVV_id][2][RN_id] = Pisciv_V_Fish3_ResN_i;
-	VERTind[FVV_id][3][RN_id] = Pisciv_V_Fish4_ResN_i;
-	VERTind[FVV_id][4][RN_id] = Pisciv_V_Fish5_ResN_i;
-	VERTind[FVV_id][5][RN_id] = Pisciv_V_Fish6_ResN_i;
-	VERTind[FVV_id][6][RN_id] = Pisciv_V_Fish7_ResN_i;
-	VERTind[FVV_id][7][RN_id] = Pisciv_V_Fish8_ResN_i;
-	VERTind[FVV_id][8][RN_id] = Pisciv_V_Fish9_ResN_i;
-	VERTind[FVV_id][9][RN_id] = Pisciv_V_Fish10_ResN_i;
-	VERTind[FVV_id][0][DEN_id] = Pisciv_V_Fish1_Nums_i;
-	VERTind[FVV_id][1][DEN_id] = Pisciv_V_Fish2_Nums_i;
-	VERTind[FVV_id][2][DEN_id] = Pisciv_V_Fish3_Nums_i;
-	VERTind[FVV_id][3][DEN_id] = Pisciv_V_Fish4_Nums_i;
-	VERTind[FVV_id][4][DEN_id] = Pisciv_V_Fish5_Nums_i;
-	VERTind[FVV_id][5][DEN_id] = Pisciv_V_Fish6_Nums_i;
-	VERTind[FVV_id][6][DEN_id] = Pisciv_V_Fish7_Nums_i;
-	VERTind[FVV_id][7][DEN_id] = Pisciv_V_Fish8_Nums_i;
-	VERTind[FVV_id][8][DEN_id] = Pisciv_V_Fish9_Nums_i;
-	VERTind[FVV_id][9][DEN_id] = Pisciv_V_Fish10_Nums_i;
+	bm->VERTind[FVV_id][0][SN_id] = Pisciv_V_Fish1_StructN_i;
+	bm->VERTind[FVV_id][1][SN_id] = Pisciv_V_Fish2_StructN_i;
+	bm->VERTind[FVV_id][2][SN_id] = Pisciv_V_Fish3_StructN_i;
+	bm->VERTind[FVV_id][3][SN_id] = Pisciv_V_Fish4_StructN_i;
+	bm->VERTind[FVV_id][4][SN_id] = Pisciv_V_Fish5_StructN_i;
+	bm->VERTind[FVV_id][5][SN_id] = Pisciv_V_Fish6_StructN_i;
+	bm->VERTind[FVV_id][6][SN_id] = Pisciv_V_Fish7_StructN_i;
+	bm->VERTind[FVV_id][7][SN_id] = Pisciv_V_Fish8_StructN_i;
+	bm->VERTind[FVV_id][8][SN_id] = Pisciv_V_Fish9_StructN_i;
+	bm->VERTind[FVV_id][9][SN_id] = Pisciv_V_Fish10_StructN_i;
+	bm->VERTind[FVV_id][0][RN_id] = Pisciv_V_Fish1_ResN_i;
+	bm->VERTind[FVV_id][1][RN_id] = Pisciv_V_Fish2_ResN_i;
+	bm->VERTind[FVV_id][2][RN_id] = Pisciv_V_Fish3_ResN_i;
+	bm->VERTind[FVV_id][3][RN_id] = Pisciv_V_Fish4_ResN_i;
+	bm->VERTind[FVV_id][4][RN_id] = Pisciv_V_Fish5_ResN_i;
+	bm->VERTind[FVV_id][5][RN_id] = Pisciv_V_Fish6_ResN_i;
+	bm->VERTind[FVV_id][6][RN_id] = Pisciv_V_Fish7_ResN_i;
+	bm->VERTind[FVV_id][7][RN_id] = Pisciv_V_Fish8_ResN_i;
+	bm->VERTind[FVV_id][8][RN_id] = Pisciv_V_Fish9_ResN_i;
+	bm->VERTind[FVV_id][9][RN_id] = Pisciv_V_Fish10_ResN_i;
+	bm->VERTind[FVV_id][0][DEN_id] = Pisciv_V_Fish1_Nums_i;
+	bm->VERTind[FVV_id][1][DEN_id] = Pisciv_V_Fish2_Nums_i;
+	bm->VERTind[FVV_id][2][DEN_id] = Pisciv_V_Fish3_Nums_i;
+	bm->VERTind[FVV_id][3][DEN_id] = Pisciv_V_Fish4_Nums_i;
+	bm->VERTind[FVV_id][4][DEN_id] = Pisciv_V_Fish5_Nums_i;
+	bm->VERTind[FVV_id][5][DEN_id] = Pisciv_V_Fish6_Nums_i;
+	bm->VERTind[FVV_id][6][DEN_id] = Pisciv_V_Fish7_Nums_i;
+	bm->VERTind[FVV_id][7][DEN_id] = Pisciv_V_Fish8_Nums_i;
+	bm->VERTind[FVV_id][8][DEN_id] = Pisciv_V_Fish9_Nums_i;
+	bm->VERTind[FVV_id][9][DEN_id] = Pisciv_V_Fish10_Nums_i;
 
-	VERTind[FVS_id][0][SN_id] = Pisciv_S_Fish1_StructN_i;
-	VERTind[FVS_id][1][SN_id] = Pisciv_S_Fish2_StructN_i;
-	VERTind[FVS_id][2][SN_id] = Pisciv_S_Fish3_StructN_i;
-	VERTind[FVS_id][3][SN_id] = Pisciv_S_Fish4_StructN_i;
-	VERTind[FVS_id][4][SN_id] = Pisciv_S_Fish5_StructN_i;
-	VERTind[FVS_id][5][SN_id] = Pisciv_S_Fish6_StructN_i;
-	VERTind[FVS_id][6][SN_id] = Pisciv_S_Fish7_StructN_i;
-	VERTind[FVS_id][7][SN_id] = Pisciv_S_Fish8_StructN_i;
-	VERTind[FVS_id][8][SN_id] = Pisciv_S_Fish9_StructN_i;
-	VERTind[FVS_id][9][SN_id] = Pisciv_S_Fish10_StructN_i;
-	VERTind[FVS_id][0][RN_id] = Pisciv_S_Fish1_ResN_i;
-	VERTind[FVS_id][1][RN_id] = Pisciv_S_Fish2_ResN_i;
-	VERTind[FVS_id][2][RN_id] = Pisciv_S_Fish3_ResN_i;
-	VERTind[FVS_id][3][RN_id] = Pisciv_S_Fish4_ResN_i;
-	VERTind[FVS_id][4][RN_id] = Pisciv_S_Fish5_ResN_i;
-	VERTind[FVS_id][5][RN_id] = Pisciv_S_Fish6_ResN_i;
-	VERTind[FVS_id][6][RN_id] = Pisciv_S_Fish7_ResN_i;
-	VERTind[FVS_id][7][RN_id] = Pisciv_S_Fish8_ResN_i;
-	VERTind[FVS_id][8][RN_id] = Pisciv_S_Fish9_ResN_i;
-	VERTind[FVS_id][9][RN_id] = Pisciv_S_Fish10_ResN_i;
-	VERTind[FVS_id][0][DEN_id] = Pisciv_S_Fish1_Nums_i;
-	VERTind[FVS_id][1][DEN_id] = Pisciv_S_Fish2_Nums_i;
-	VERTind[FVS_id][2][DEN_id] = Pisciv_S_Fish3_Nums_i;
-	VERTind[FVS_id][3][DEN_id] = Pisciv_S_Fish4_Nums_i;
-	VERTind[FVS_id][4][DEN_id] = Pisciv_S_Fish5_Nums_i;
-	VERTind[FVS_id][5][DEN_id] = Pisciv_S_Fish6_Nums_i;
-	VERTind[FVS_id][6][DEN_id] = Pisciv_S_Fish7_Nums_i;
-	VERTind[FVS_id][7][DEN_id] = Pisciv_S_Fish8_Nums_i;
-	VERTind[FVS_id][8][DEN_id] = Pisciv_S_Fish9_Nums_i;
-	VERTind[FVS_id][9][DEN_id] = Pisciv_S_Fish10_Nums_i;
+	bm->VERTind[FVS_id][0][SN_id] = Pisciv_S_Fish1_StructN_i;
+	bm->VERTind[FVS_id][1][SN_id] = Pisciv_S_Fish2_StructN_i;
+	bm->VERTind[FVS_id][2][SN_id] = Pisciv_S_Fish3_StructN_i;
+	bm->VERTind[FVS_id][3][SN_id] = Pisciv_S_Fish4_StructN_i;
+	bm->VERTind[FVS_id][4][SN_id] = Pisciv_S_Fish5_StructN_i;
+	bm->VERTind[FVS_id][5][SN_id] = Pisciv_S_Fish6_StructN_i;
+	bm->VERTind[FVS_id][6][SN_id] = Pisciv_S_Fish7_StructN_i;
+	bm->VERTind[FVS_id][7][SN_id] = Pisciv_S_Fish8_StructN_i;
+	bm->VERTind[FVS_id][8][SN_id] = Pisciv_S_Fish9_StructN_i;
+	bm->VERTind[FVS_id][9][SN_id] = Pisciv_S_Fish10_StructN_i;
+	bm->VERTind[FVS_id][0][RN_id] = Pisciv_S_Fish1_ResN_i;
+	bm->VERTind[FVS_id][1][RN_id] = Pisciv_S_Fish2_ResN_i;
+	bm->VERTind[FVS_id][2][RN_id] = Pisciv_S_Fish3_ResN_i;
+	bm->VERTind[FVS_id][3][RN_id] = Pisciv_S_Fish4_ResN_i;
+	bm->VERTind[FVS_id][4][RN_id] = Pisciv_S_Fish5_ResN_i;
+	bm->VERTind[FVS_id][5][RN_id] = Pisciv_S_Fish6_ResN_i;
+	bm->VERTind[FVS_id][6][RN_id] = Pisciv_S_Fish7_ResN_i;
+	bm->VERTind[FVS_id][7][RN_id] = Pisciv_S_Fish8_ResN_i;
+	bm->VERTind[FVS_id][8][RN_id] = Pisciv_S_Fish9_ResN_i;
+	bm->VERTind[FVS_id][9][RN_id] = Pisciv_S_Fish10_ResN_i;
+	bm->VERTind[FVS_id][0][DEN_id] = Pisciv_S_Fish1_Nums_i;
+	bm->VERTind[FVS_id][1][DEN_id] = Pisciv_S_Fish2_Nums_i;
+	bm->VERTind[FVS_id][2][DEN_id] = Pisciv_S_Fish3_Nums_i;
+	bm->VERTind[FVS_id][3][DEN_id] = Pisciv_S_Fish4_Nums_i;
+	bm->VERTind[FVS_id][4][DEN_id] = Pisciv_S_Fish5_Nums_i;
+	bm->VERTind[FVS_id][5][DEN_id] = Pisciv_S_Fish6_Nums_i;
+	bm->VERTind[FVS_id][6][DEN_id] = Pisciv_S_Fish7_Nums_i;
+	bm->VERTind[FVS_id][7][DEN_id] = Pisciv_S_Fish8_Nums_i;
+	bm->VERTind[FVS_id][8][DEN_id] = Pisciv_S_Fish9_Nums_i;
+	bm->VERTind[FVS_id][9][DEN_id] = Pisciv_S_Fish10_Nums_i;
 	
-	VERTind[FVT_id][0][SN_id] = Pisciv_T_Fish1_StructN_i;
-	VERTind[FVT_id][1][SN_id] = Pisciv_T_Fish2_StructN_i;
-	VERTind[FVT_id][2][SN_id] = Pisciv_T_Fish3_StructN_i;
-	VERTind[FVT_id][3][SN_id] = Pisciv_T_Fish4_StructN_i;
-	VERTind[FVT_id][4][SN_id] = Pisciv_T_Fish5_StructN_i;
-	VERTind[FVT_id][5][SN_id] = Pisciv_T_Fish6_StructN_i;
-	VERTind[FVT_id][6][SN_id] = Pisciv_T_Fish7_StructN_i;
-	VERTind[FVT_id][7][SN_id] = Pisciv_T_Fish8_StructN_i;
-	VERTind[FVT_id][8][SN_id] = Pisciv_T_Fish9_StructN_i;
-	VERTind[FVT_id][9][SN_id] = Pisciv_T_Fish10_StructN_i;
-	VERTind[FVT_id][0][RN_id] = Pisciv_T_Fish1_ResN_i;
-	VERTind[FVT_id][1][RN_id] = Pisciv_T_Fish2_ResN_i;
-	VERTind[FVT_id][2][RN_id] = Pisciv_T_Fish3_ResN_i;
-	VERTind[FVT_id][3][RN_id] = Pisciv_T_Fish4_ResN_i;
-	VERTind[FVT_id][4][RN_id] = Pisciv_T_Fish5_ResN_i;
-	VERTind[FVT_id][5][RN_id] = Pisciv_T_Fish6_ResN_i;
-	VERTind[FVT_id][6][RN_id] = Pisciv_T_Fish7_ResN_i;
-	VERTind[FVT_id][7][RN_id] = Pisciv_T_Fish8_ResN_i;
-	VERTind[FVT_id][8][RN_id] = Pisciv_T_Fish9_ResN_i;
-	VERTind[FVT_id][9][RN_id] = Pisciv_T_Fish10_ResN_i;
-	VERTind[FVT_id][0][DEN_id] = Pisciv_T_Fish1_Nums_i;
-	VERTind[FVT_id][1][DEN_id] = Pisciv_T_Fish2_Nums_i;
-	VERTind[FVT_id][2][DEN_id] = Pisciv_T_Fish3_Nums_i;
-	VERTind[FVT_id][3][DEN_id] = Pisciv_T_Fish4_Nums_i;
-	VERTind[FVT_id][4][DEN_id] = Pisciv_T_Fish5_Nums_i;
-	VERTind[FVT_id][5][DEN_id] = Pisciv_T_Fish6_Nums_i;
-	VERTind[FVT_id][6][DEN_id] = Pisciv_T_Fish7_Nums_i;
-	VERTind[FVT_id][7][DEN_id] = Pisciv_T_Fish8_Nums_i;
-	VERTind[FVT_id][8][DEN_id] = Pisciv_T_Fish9_Nums_i;
-	VERTind[FVT_id][9][DEN_id] = Pisciv_T_Fish10_Nums_i;
+	bm->VERTind[FVT_id][0][SN_id] = Pisciv_T_Fish1_StructN_i;
+	bm->VERTind[FVT_id][1][SN_id] = Pisciv_T_Fish2_StructN_i;
+	bm->VERTind[FVT_id][2][SN_id] = Pisciv_T_Fish3_StructN_i;
+	bm->VERTind[FVT_id][3][SN_id] = Pisciv_T_Fish4_StructN_i;
+	bm->VERTind[FVT_id][4][SN_id] = Pisciv_T_Fish5_StructN_i;
+	bm->VERTind[FVT_id][5][SN_id] = Pisciv_T_Fish6_StructN_i;
+	bm->VERTind[FVT_id][6][SN_id] = Pisciv_T_Fish7_StructN_i;
+	bm->VERTind[FVT_id][7][SN_id] = Pisciv_T_Fish8_StructN_i;
+	bm->VERTind[FVT_id][8][SN_id] = Pisciv_T_Fish9_StructN_i;
+	bm->VERTind[FVT_id][9][SN_id] = Pisciv_T_Fish10_StructN_i;
+	bm->VERTind[FVT_id][0][RN_id] = Pisciv_T_Fish1_ResN_i;
+	bm->VERTind[FVT_id][1][RN_id] = Pisciv_T_Fish2_ResN_i;
+	bm->VERTind[FVT_id][2][RN_id] = Pisciv_T_Fish3_ResN_i;
+	bm->VERTind[FVT_id][3][RN_id] = Pisciv_T_Fish4_ResN_i;
+	bm->VERTind[FVT_id][4][RN_id] = Pisciv_T_Fish5_ResN_i;
+	bm->VERTind[FVT_id][5][RN_id] = Pisciv_T_Fish6_ResN_i;
+	bm->VERTind[FVT_id][6][RN_id] = Pisciv_T_Fish7_ResN_i;
+	bm->VERTind[FVT_id][7][RN_id] = Pisciv_T_Fish8_ResN_i;
+	bm->VERTind[FVT_id][8][RN_id] = Pisciv_T_Fish9_ResN_i;
+	bm->VERTind[FVT_id][9][RN_id] = Pisciv_T_Fish10_ResN_i;
+	bm->VERTind[FVT_id][0][DEN_id] = Pisciv_T_Fish1_Nums_i;
+	bm->VERTind[FVT_id][1][DEN_id] = Pisciv_T_Fish2_Nums_i;
+	bm->VERTind[FVT_id][2][DEN_id] = Pisciv_T_Fish3_Nums_i;
+	bm->VERTind[FVT_id][3][DEN_id] = Pisciv_T_Fish4_Nums_i;
+	bm->VERTind[FVT_id][4][DEN_id] = Pisciv_T_Fish5_Nums_i;
+	bm->VERTind[FVT_id][5][DEN_id] = Pisciv_T_Fish6_Nums_i;
+	bm->VERTind[FVT_id][6][DEN_id] = Pisciv_T_Fish7_Nums_i;
+	bm->VERTind[FVT_id][7][DEN_id] = Pisciv_T_Fish8_Nums_i;
+	bm->VERTind[FVT_id][8][DEN_id] = Pisciv_T_Fish9_Nums_i;
+	bm->VERTind[FVT_id][9][DEN_id] = Pisciv_T_Fish10_Nums_i;
 
-	VERTind[FVO_id][0][SN_id] = Pisciv_O_Fish1_StructN_i;
-	VERTind[FVO_id][1][SN_id] = Pisciv_O_Fish2_StructN_i;
-	VERTind[FVO_id][2][SN_id] = Pisciv_O_Fish3_StructN_i;
-	VERTind[FVO_id][3][SN_id] = Pisciv_O_Fish4_StructN_i;
-	VERTind[FVO_id][4][SN_id] = Pisciv_O_Fish5_StructN_i;
-	VERTind[FVO_id][5][SN_id] = Pisciv_O_Fish6_StructN_i;
-	VERTind[FVO_id][6][SN_id] = Pisciv_O_Fish7_StructN_i;
-	VERTind[FVO_id][7][SN_id] = Pisciv_O_Fish8_StructN_i;
-	VERTind[FVO_id][8][SN_id] = Pisciv_O_Fish9_StructN_i;
-	VERTind[FVO_id][9][SN_id] = Pisciv_O_Fish10_StructN_i;
-	VERTind[FVO_id][0][RN_id] = Pisciv_O_Fish1_ResN_i;
-	VERTind[FVO_id][1][RN_id] = Pisciv_O_Fish2_ResN_i;
-	VERTind[FVO_id][2][RN_id] = Pisciv_O_Fish3_ResN_i;
-	VERTind[FVO_id][3][RN_id] = Pisciv_O_Fish4_ResN_i;
-	VERTind[FVO_id][4][RN_id] = Pisciv_O_Fish5_ResN_i;
-	VERTind[FVO_id][5][RN_id] = Pisciv_O_Fish6_ResN_i;
-	VERTind[FVO_id][6][RN_id] = Pisciv_O_Fish7_ResN_i;
-	VERTind[FVO_id][7][RN_id] = Pisciv_O_Fish8_ResN_i;
-	VERTind[FVO_id][8][RN_id] = Pisciv_O_Fish9_ResN_i;
-	VERTind[FVO_id][9][RN_id] = Pisciv_O_Fish10_ResN_i;
-	VERTind[FVO_id][0][DEN_id] = Pisciv_O_Fish1_Nums_i;
-	VERTind[FVO_id][1][DEN_id] = Pisciv_O_Fish2_Nums_i;
-	VERTind[FVO_id][2][DEN_id] = Pisciv_O_Fish3_Nums_i;
-	VERTind[FVO_id][3][DEN_id] = Pisciv_O_Fish4_Nums_i;
-	VERTind[FVO_id][4][DEN_id] = Pisciv_O_Fish5_Nums_i;
-	VERTind[FVO_id][5][DEN_id] = Pisciv_O_Fish6_Nums_i;
-	VERTind[FVO_id][6][DEN_id] = Pisciv_O_Fish7_Nums_i;
-	VERTind[FVO_id][7][DEN_id] = Pisciv_O_Fish8_Nums_i;
-	VERTind[FVO_id][8][DEN_id] = Pisciv_O_Fish9_Nums_i;
-	VERTind[FVO_id][9][DEN_id] = Pisciv_O_Fish10_Nums_i;
+	bm->VERTind[FVO_id][0][SN_id] = Pisciv_O_Fish1_StructN_i;
+	bm->VERTind[FVO_id][1][SN_id] = Pisciv_O_Fish2_StructN_i;
+	bm->VERTind[FVO_id][2][SN_id] = Pisciv_O_Fish3_StructN_i;
+	bm->VERTind[FVO_id][3][SN_id] = Pisciv_O_Fish4_StructN_i;
+	bm->VERTind[FVO_id][4][SN_id] = Pisciv_O_Fish5_StructN_i;
+	bm->VERTind[FVO_id][5][SN_id] = Pisciv_O_Fish6_StructN_i;
+	bm->VERTind[FVO_id][6][SN_id] = Pisciv_O_Fish7_StructN_i;
+	bm->VERTind[FVO_id][7][SN_id] = Pisciv_O_Fish8_StructN_i;
+	bm->VERTind[FVO_id][8][SN_id] = Pisciv_O_Fish9_StructN_i;
+	bm->VERTind[FVO_id][9][SN_id] = Pisciv_O_Fish10_StructN_i;
+	bm->VERTind[FVO_id][0][RN_id] = Pisciv_O_Fish1_ResN_i;
+	bm->VERTind[FVO_id][1][RN_id] = Pisciv_O_Fish2_ResN_i;
+	bm->VERTind[FVO_id][2][RN_id] = Pisciv_O_Fish3_ResN_i;
+	bm->VERTind[FVO_id][3][RN_id] = Pisciv_O_Fish4_ResN_i;
+	bm->VERTind[FVO_id][4][RN_id] = Pisciv_O_Fish5_ResN_i;
+	bm->VERTind[FVO_id][5][RN_id] = Pisciv_O_Fish6_ResN_i;
+	bm->VERTind[FVO_id][6][RN_id] = Pisciv_O_Fish7_ResN_i;
+	bm->VERTind[FVO_id][7][RN_id] = Pisciv_O_Fish8_ResN_i;
+	bm->VERTind[FVO_id][8][RN_id] = Pisciv_O_Fish9_ResN_i;
+	bm->VERTind[FVO_id][9][RN_id] = Pisciv_O_Fish10_ResN_i;
+	bm->VERTind[FVO_id][0][DEN_id] = Pisciv_O_Fish1_Nums_i;
+	bm->VERTind[FVO_id][1][DEN_id] = Pisciv_O_Fish2_Nums_i;
+	bm->VERTind[FVO_id][2][DEN_id] = Pisciv_O_Fish3_Nums_i;
+	bm->VERTind[FVO_id][3][DEN_id] = Pisciv_O_Fish4_Nums_i;
+	bm->VERTind[FVO_id][4][DEN_id] = Pisciv_O_Fish5_Nums_i;
+	bm->VERTind[FVO_id][5][DEN_id] = Pisciv_O_Fish6_Nums_i;
+	bm->VERTind[FVO_id][6][DEN_id] = Pisciv_O_Fish7_Nums_i;
+	bm->VERTind[FVO_id][7][DEN_id] = Pisciv_O_Fish8_Nums_i;
+	bm->VERTind[FVO_id][8][DEN_id] = Pisciv_O_Fish9_Nums_i;
+	bm->VERTind[FVO_id][9][DEN_id] = Pisciv_O_Fish10_Nums_i;
 			
-	VERTind[FVB_id][0][SN_id] = Pisciv_B_Fish1_StructN_i;
-	VERTind[FVB_id][1][SN_id] = Pisciv_B_Fish2_StructN_i;
-	VERTind[FVB_id][2][SN_id] = Pisciv_B_Fish3_StructN_i;
-	VERTind[FVB_id][3][SN_id] = Pisciv_B_Fish4_StructN_i;
-	VERTind[FVB_id][4][SN_id] = Pisciv_B_Fish5_StructN_i;
-	VERTind[FVB_id][5][SN_id] = Pisciv_B_Fish6_StructN_i;
-	VERTind[FVB_id][6][SN_id] = Pisciv_B_Fish7_StructN_i;
-	VERTind[FVB_id][7][SN_id] = Pisciv_B_Fish8_StructN_i;
-	VERTind[FVB_id][8][SN_id] = Pisciv_B_Fish9_StructN_i;
-	VERTind[FVB_id][9][SN_id] = Pisciv_B_Fish10_StructN_i;
-	VERTind[FVB_id][0][RN_id] = Pisciv_B_Fish1_ResN_i;
-	VERTind[FVB_id][1][RN_id] = Pisciv_B_Fish2_ResN_i;
-	VERTind[FVB_id][2][RN_id] = Pisciv_B_Fish3_ResN_i;
-	VERTind[FVB_id][3][RN_id] = Pisciv_B_Fish4_ResN_i;
-	VERTind[FVB_id][4][RN_id] = Pisciv_B_Fish5_ResN_i;
-	VERTind[FVB_id][5][RN_id] = Pisciv_B_Fish6_ResN_i;
-	VERTind[FVB_id][6][RN_id] = Pisciv_B_Fish7_ResN_i;
-	VERTind[FVB_id][7][RN_id] = Pisciv_B_Fish8_ResN_i;
-	VERTind[FVB_id][8][RN_id] = Pisciv_B_Fish9_ResN_i;
-	VERTind[FVB_id][9][RN_id] = Pisciv_B_Fish10_ResN_i;
-	VERTind[FVB_id][0][DEN_id] = Pisciv_B_Fish1_Nums_i;
-	VERTind[FVB_id][1][DEN_id] = Pisciv_B_Fish2_Nums_i;
-	VERTind[FVB_id][2][DEN_id] = Pisciv_B_Fish3_Nums_i;
-	VERTind[FVB_id][3][DEN_id] = Pisciv_B_Fish4_Nums_i;
-	VERTind[FVB_id][4][DEN_id] = Pisciv_B_Fish5_Nums_i;
-	VERTind[FVB_id][5][DEN_id] = Pisciv_B_Fish6_Nums_i;
-	VERTind[FVB_id][6][DEN_id] = Pisciv_B_Fish7_Nums_i;
-	VERTind[FVB_id][7][DEN_id] = Pisciv_B_Fish8_Nums_i;
-	VERTind[FVB_id][8][DEN_id] = Pisciv_B_Fish9_Nums_i;
-	VERTind[FVB_id][9][DEN_id] = Pisciv_B_Fish10_Nums_i;
+	bm->VERTind[FVB_id][0][SN_id] = Pisciv_B_Fish1_StructN_i;
+	bm->VERTind[FVB_id][1][SN_id] = Pisciv_B_Fish2_StructN_i;
+	bm->VERTind[FVB_id][2][SN_id] = Pisciv_B_Fish3_StructN_i;
+	bm->VERTind[FVB_id][3][SN_id] = Pisciv_B_Fish4_StructN_i;
+	bm->VERTind[FVB_id][4][SN_id] = Pisciv_B_Fish5_StructN_i;
+	bm->VERTind[FVB_id][5][SN_id] = Pisciv_B_Fish6_StructN_i;
+	bm->VERTind[FVB_id][6][SN_id] = Pisciv_B_Fish7_StructN_i;
+	bm->VERTind[FVB_id][7][SN_id] = Pisciv_B_Fish8_StructN_i;
+	bm->VERTind[FVB_id][8][SN_id] = Pisciv_B_Fish9_StructN_i;
+	bm->VERTind[FVB_id][9][SN_id] = Pisciv_B_Fish10_StructN_i;
+	bm->VERTind[FVB_id][0][RN_id] = Pisciv_B_Fish1_ResN_i;
+	bm->VERTind[FVB_id][1][RN_id] = Pisciv_B_Fish2_ResN_i;
+	bm->VERTind[FVB_id][2][RN_id] = Pisciv_B_Fish3_ResN_i;
+	bm->VERTind[FVB_id][3][RN_id] = Pisciv_B_Fish4_ResN_i;
+	bm->VERTind[FVB_id][4][RN_id] = Pisciv_B_Fish5_ResN_i;
+	bm->VERTind[FVB_id][5][RN_id] = Pisciv_B_Fish6_ResN_i;
+	bm->VERTind[FVB_id][6][RN_id] = Pisciv_B_Fish7_ResN_i;
+	bm->VERTind[FVB_id][7][RN_id] = Pisciv_B_Fish8_ResN_i;
+	bm->VERTind[FVB_id][8][RN_id] = Pisciv_B_Fish9_ResN_i;
+	bm->VERTind[FVB_id][9][RN_id] = Pisciv_B_Fish10_ResN_i;
+	bm->VERTind[FVB_id][0][DEN_id] = Pisciv_B_Fish1_Nums_i;
+	bm->VERTind[FVB_id][1][DEN_id] = Pisciv_B_Fish2_Nums_i;
+	bm->VERTind[FVB_id][2][DEN_id] = Pisciv_B_Fish3_Nums_i;
+	bm->VERTind[FVB_id][3][DEN_id] = Pisciv_B_Fish4_Nums_i;
+	bm->VERTind[FVB_id][4][DEN_id] = Pisciv_B_Fish5_Nums_i;
+	bm->VERTind[FVB_id][5][DEN_id] = Pisciv_B_Fish6_Nums_i;
+	bm->VERTind[FVB_id][6][DEN_id] = Pisciv_B_Fish7_Nums_i;
+	bm->VERTind[FVB_id][7][DEN_id] = Pisciv_B_Fish8_Nums_i;
+	bm->VERTind[FVB_id][8][DEN_id] = Pisciv_B_Fish9_Nums_i;
+	bm->VERTind[FVB_id][9][DEN_id] = Pisciv_B_Fish10_Nums_i;
 
-	VERTind[FMM_id][0][SN_id] = Mesopel_M_Fish1_StructN_i;
-	VERTind[FMM_id][1][SN_id] = Mesopel_M_Fish2_StructN_i;
-	VERTind[FMM_id][2][SN_id] = Mesopel_M_Fish3_StructN_i;
-	VERTind[FMM_id][3][SN_id] = Mesopel_M_Fish4_StructN_i;
-	VERTind[FMM_id][4][SN_id] = Mesopel_M_Fish5_StructN_i;
-	VERTind[FMM_id][5][SN_id] = Mesopel_M_Fish6_StructN_i;
-	VERTind[FMM_id][6][SN_id] = Mesopel_M_Fish7_StructN_i;
-	VERTind[FMM_id][7][SN_id] = Mesopel_M_Fish8_StructN_i;
-	VERTind[FMM_id][8][SN_id] = Mesopel_M_Fish9_StructN_i;
-	VERTind[FMM_id][9][SN_id] = Mesopel_M_Fish10_StructN_i;
-	VERTind[FMM_id][0][RN_id] = Mesopel_M_Fish1_ResN_i;
-	VERTind[FMM_id][1][RN_id] = Mesopel_M_Fish2_ResN_i;
-	VERTind[FMM_id][2][RN_id] = Mesopel_M_Fish3_ResN_i;
-	VERTind[FMM_id][3][RN_id] = Mesopel_M_Fish4_ResN_i;
-	VERTind[FMM_id][4][RN_id] = Mesopel_M_Fish5_ResN_i;
-	VERTind[FMM_id][5][RN_id] = Mesopel_M_Fish6_ResN_i;
-	VERTind[FMM_id][6][RN_id] = Mesopel_M_Fish7_ResN_i;
-	VERTind[FMM_id][7][RN_id] = Mesopel_M_Fish8_ResN_i;
-	VERTind[FMM_id][8][RN_id] = Mesopel_M_Fish9_ResN_i;
-	VERTind[FMM_id][9][RN_id] = Mesopel_M_Fish10_ResN_i;
-	VERTind[FMM_id][0][DEN_id] = Mesopel_M_Fish1_Nums_i;
-	VERTind[FMM_id][1][DEN_id] = Mesopel_M_Fish2_Nums_i;
-	VERTind[FMM_id][2][DEN_id] = Mesopel_M_Fish3_Nums_i;
-	VERTind[FMM_id][3][DEN_id] = Mesopel_M_Fish4_Nums_i;
-	VERTind[FMM_id][4][DEN_id] = Mesopel_M_Fish5_Nums_i;
-	VERTind[FMM_id][5][DEN_id] = Mesopel_M_Fish6_Nums_i;
-	VERTind[FMM_id][6][DEN_id] = Mesopel_M_Fish7_Nums_i;
-	VERTind[FMM_id][7][DEN_id] = Mesopel_M_Fish8_Nums_i;
-	VERTind[FMM_id][8][DEN_id] = Mesopel_M_Fish9_Nums_i;
-	VERTind[FMM_id][9][DEN_id] = Mesopel_M_Fish10_Nums_i;
+	bm->VERTind[FMM_id][0][SN_id] = Mesopel_M_Fish1_StructN_i;
+	bm->VERTind[FMM_id][1][SN_id] = Mesopel_M_Fish2_StructN_i;
+	bm->VERTind[FMM_id][2][SN_id] = Mesopel_M_Fish3_StructN_i;
+	bm->VERTind[FMM_id][3][SN_id] = Mesopel_M_Fish4_StructN_i;
+	bm->VERTind[FMM_id][4][SN_id] = Mesopel_M_Fish5_StructN_i;
+	bm->VERTind[FMM_id][5][SN_id] = Mesopel_M_Fish6_StructN_i;
+	bm->VERTind[FMM_id][6][SN_id] = Mesopel_M_Fish7_StructN_i;
+	bm->VERTind[FMM_id][7][SN_id] = Mesopel_M_Fish8_StructN_i;
+	bm->VERTind[FMM_id][8][SN_id] = Mesopel_M_Fish9_StructN_i;
+	bm->VERTind[FMM_id][9][SN_id] = Mesopel_M_Fish10_StructN_i;
+	bm->VERTind[FMM_id][0][RN_id] = Mesopel_M_Fish1_ResN_i;
+	bm->VERTind[FMM_id][1][RN_id] = Mesopel_M_Fish2_ResN_i;
+	bm->VERTind[FMM_id][2][RN_id] = Mesopel_M_Fish3_ResN_i;
+	bm->VERTind[FMM_id][3][RN_id] = Mesopel_M_Fish4_ResN_i;
+	bm->VERTind[FMM_id][4][RN_id] = Mesopel_M_Fish5_ResN_i;
+	bm->VERTind[FMM_id][5][RN_id] = Mesopel_M_Fish6_ResN_i;
+	bm->VERTind[FMM_id][6][RN_id] = Mesopel_M_Fish7_ResN_i;
+	bm->VERTind[FMM_id][7][RN_id] = Mesopel_M_Fish8_ResN_i;
+	bm->VERTind[FMM_id][8][RN_id] = Mesopel_M_Fish9_ResN_i;
+	bm->VERTind[FMM_id][9][RN_id] = Mesopel_M_Fish10_ResN_i;
+	bm->VERTind[FMM_id][0][DEN_id] = Mesopel_M_Fish1_Nums_i;
+	bm->VERTind[FMM_id][1][DEN_id] = Mesopel_M_Fish2_Nums_i;
+	bm->VERTind[FMM_id][2][DEN_id] = Mesopel_M_Fish3_Nums_i;
+	bm->VERTind[FMM_id][3][DEN_id] = Mesopel_M_Fish4_Nums_i;
+	bm->VERTind[FMM_id][4][DEN_id] = Mesopel_M_Fish5_Nums_i;
+	bm->VERTind[FMM_id][5][DEN_id] = Mesopel_M_Fish6_Nums_i;
+	bm->VERTind[FMM_id][6][DEN_id] = Mesopel_M_Fish7_Nums_i;
+	bm->VERTind[FMM_id][7][DEN_id] = Mesopel_M_Fish8_Nums_i;
+	bm->VERTind[FMM_id][8][DEN_id] = Mesopel_M_Fish9_Nums_i;
+	bm->VERTind[FMM_id][9][DEN_id] = Mesopel_M_Fish10_Nums_i;
 
-	VERTind[FMN_id][0][SN_id] = Mesopel_N_Fish1_StructN_i;
-	VERTind[FMN_id][1][SN_id] = Mesopel_N_Fish2_StructN_i;
-	VERTind[FMN_id][2][SN_id] = Mesopel_N_Fish3_StructN_i;
-	VERTind[FMN_id][3][SN_id] = Mesopel_N_Fish4_StructN_i;
-	VERTind[FMN_id][4][SN_id] = Mesopel_N_Fish5_StructN_i;
-	VERTind[FMN_id][5][SN_id] = Mesopel_N_Fish6_StructN_i;
-	VERTind[FMN_id][6][SN_id] = Mesopel_N_Fish7_StructN_i;
-	VERTind[FMN_id][7][SN_id] = Mesopel_N_Fish8_StructN_i;
-	VERTind[FMN_id][8][SN_id] = Mesopel_N_Fish9_StructN_i;
-	VERTind[FMN_id][9][SN_id] = Mesopel_N_Fish10_StructN_i;
-	VERTind[FMN_id][0][RN_id] = Mesopel_N_Fish1_ResN_i;
-	VERTind[FMN_id][1][RN_id] = Mesopel_N_Fish2_ResN_i;
-	VERTind[FMN_id][2][RN_id] = Mesopel_N_Fish3_ResN_i;
-	VERTind[FMN_id][3][RN_id] = Mesopel_N_Fish4_ResN_i;
-	VERTind[FMN_id][4][RN_id] = Mesopel_N_Fish5_ResN_i;
-	VERTind[FMN_id][5][RN_id] = Mesopel_N_Fish6_ResN_i;
-	VERTind[FMN_id][6][RN_id] = Mesopel_N_Fish7_ResN_i;
-	VERTind[FMN_id][7][RN_id] = Mesopel_N_Fish8_ResN_i;
-	VERTind[FMN_id][8][RN_id] = Mesopel_N_Fish9_ResN_i;
-	VERTind[FMN_id][9][RN_id] = Mesopel_N_Fish10_ResN_i;
-	VERTind[FMN_id][0][DEN_id] = Mesopel_N_Fish1_Nums_i;
-	VERTind[FMN_id][1][DEN_id] = Mesopel_N_Fish2_Nums_i;
-	VERTind[FMN_id][2][DEN_id] = Mesopel_N_Fish3_Nums_i;
-	VERTind[FMN_id][3][DEN_id] = Mesopel_N_Fish4_Nums_i;
-	VERTind[FMN_id][4][DEN_id] = Mesopel_N_Fish5_Nums_i;
-	VERTind[FMN_id][5][DEN_id] = Mesopel_N_Fish6_Nums_i;
-	VERTind[FMN_id][6][DEN_id] = Mesopel_N_Fish7_Nums_i;
-	VERTind[FMN_id][7][DEN_id] = Mesopel_N_Fish8_Nums_i;
-	VERTind[FMN_id][8][DEN_id] = Mesopel_N_Fish9_Nums_i;
-	VERTind[FMN_id][9][DEN_id] = Mesopel_N_Fish10_Nums_i;
+	bm->VERTind[FMN_id][0][SN_id] = Mesopel_N_Fish1_StructN_i;
+	bm->VERTind[FMN_id][1][SN_id] = Mesopel_N_Fish2_StructN_i;
+	bm->VERTind[FMN_id][2][SN_id] = Mesopel_N_Fish3_StructN_i;
+	bm->VERTind[FMN_id][3][SN_id] = Mesopel_N_Fish4_StructN_i;
+	bm->VERTind[FMN_id][4][SN_id] = Mesopel_N_Fish5_StructN_i;
+	bm->VERTind[FMN_id][5][SN_id] = Mesopel_N_Fish6_StructN_i;
+	bm->VERTind[FMN_id][6][SN_id] = Mesopel_N_Fish7_StructN_i;
+	bm->VERTind[FMN_id][7][SN_id] = Mesopel_N_Fish8_StructN_i;
+	bm->VERTind[FMN_id][8][SN_id] = Mesopel_N_Fish9_StructN_i;
+	bm->VERTind[FMN_id][9][SN_id] = Mesopel_N_Fish10_StructN_i;
+	bm->VERTind[FMN_id][0][RN_id] = Mesopel_N_Fish1_ResN_i;
+	bm->VERTind[FMN_id][1][RN_id] = Mesopel_N_Fish2_ResN_i;
+	bm->VERTind[FMN_id][2][RN_id] = Mesopel_N_Fish3_ResN_i;
+	bm->VERTind[FMN_id][3][RN_id] = Mesopel_N_Fish4_ResN_i;
+	bm->VERTind[FMN_id][4][RN_id] = Mesopel_N_Fish5_ResN_i;
+	bm->VERTind[FMN_id][5][RN_id] = Mesopel_N_Fish6_ResN_i;
+	bm->VERTind[FMN_id][6][RN_id] = Mesopel_N_Fish7_ResN_i;
+	bm->VERTind[FMN_id][7][RN_id] = Mesopel_N_Fish8_ResN_i;
+	bm->VERTind[FMN_id][8][RN_id] = Mesopel_N_Fish9_ResN_i;
+	bm->VERTind[FMN_id][9][RN_id] = Mesopel_N_Fish10_ResN_i;
+	bm->VERTind[FMN_id][0][DEN_id] = Mesopel_N_Fish1_Nums_i;
+	bm->VERTind[FMN_id][1][DEN_id] = Mesopel_N_Fish2_Nums_i;
+	bm->VERTind[FMN_id][2][DEN_id] = Mesopel_N_Fish3_Nums_i;
+	bm->VERTind[FMN_id][3][DEN_id] = Mesopel_N_Fish4_Nums_i;
+	bm->VERTind[FMN_id][4][DEN_id] = Mesopel_N_Fish5_Nums_i;
+	bm->VERTind[FMN_id][5][DEN_id] = Mesopel_N_Fish6_Nums_i;
+	bm->VERTind[FMN_id][6][DEN_id] = Mesopel_N_Fish7_Nums_i;
+	bm->VERTind[FMN_id][7][DEN_id] = Mesopel_N_Fish8_Nums_i;
+	bm->VERTind[FMN_id][8][DEN_id] = Mesopel_N_Fish9_Nums_i;
+	bm->VERTind[FMN_id][9][DEN_id] = Mesopel_N_Fish10_Nums_i;
 
-	VERTind[FBP_id][0][SN_id] = Benthopel_Fish1_StructN_i;
-	VERTind[FBP_id][1][SN_id] = Benthopel_Fish2_StructN_i;
-	VERTind[FBP_id][2][SN_id] = Benthopel_Fish3_StructN_i;
-	VERTind[FBP_id][3][SN_id] = Benthopel_Fish4_StructN_i;
-	VERTind[FBP_id][4][SN_id] = Benthopel_Fish5_StructN_i;
-	VERTind[FBP_id][5][SN_id] = Benthopel_Fish6_StructN_i;
-	VERTind[FBP_id][6][SN_id] = Benthopel_Fish7_StructN_i;
-	VERTind[FBP_id][7][SN_id] = Benthopel_Fish8_StructN_i;
-	VERTind[FBP_id][8][SN_id] = Benthopel_Fish9_StructN_i;
-	VERTind[FBP_id][9][SN_id] = Benthopel_Fish10_StructN_i;
-	VERTind[FBP_id][0][RN_id] = Benthopel_Fish1_ResN_i;
-	VERTind[FBP_id][1][RN_id] = Benthopel_Fish2_ResN_i;
-	VERTind[FBP_id][2][RN_id] = Benthopel_Fish3_ResN_i;
-	VERTind[FBP_id][3][RN_id] = Benthopel_Fish4_ResN_i;
-	VERTind[FBP_id][4][RN_id] = Benthopel_Fish5_ResN_i;
-	VERTind[FBP_id][5][RN_id] = Benthopel_Fish6_ResN_i;
-	VERTind[FBP_id][6][RN_id] = Benthopel_Fish7_ResN_i;
-	VERTind[FBP_id][7][RN_id] = Benthopel_Fish8_ResN_i;
-	VERTind[FBP_id][8][RN_id] = Benthopel_Fish9_ResN_i;
-	VERTind[FBP_id][9][RN_id] = Benthopel_Fish10_ResN_i;
-	VERTind[FBP_id][0][DEN_id] = Benthopel_Fish1_Nums_i;
-	VERTind[FBP_id][1][DEN_id] = Benthopel_Fish2_Nums_i;
-	VERTind[FBP_id][2][DEN_id] = Benthopel_Fish3_Nums_i;
-	VERTind[FBP_id][3][DEN_id] = Benthopel_Fish4_Nums_i;
-	VERTind[FBP_id][4][DEN_id] = Benthopel_Fish5_Nums_i;
-	VERTind[FBP_id][5][DEN_id] = Benthopel_Fish6_Nums_i;
-	VERTind[FBP_id][6][DEN_id] = Benthopel_Fish7_Nums_i;
-	VERTind[FBP_id][7][DEN_id] = Benthopel_Fish8_Nums_i;
-	VERTind[FBP_id][8][DEN_id] = Benthopel_Fish9_Nums_i;
-	VERTind[FBP_id][9][DEN_id] = Benthopel_Fish10_Nums_i;
+	bm->VERTind[FBP_id][0][SN_id] = Benthopel_Fish1_StructN_i;
+	bm->VERTind[FBP_id][1][SN_id] = Benthopel_Fish2_StructN_i;
+	bm->VERTind[FBP_id][2][SN_id] = Benthopel_Fish3_StructN_i;
+	bm->VERTind[FBP_id][3][SN_id] = Benthopel_Fish4_StructN_i;
+	bm->VERTind[FBP_id][4][SN_id] = Benthopel_Fish5_StructN_i;
+	bm->VERTind[FBP_id][5][SN_id] = Benthopel_Fish6_StructN_i;
+	bm->VERTind[FBP_id][6][SN_id] = Benthopel_Fish7_StructN_i;
+	bm->VERTind[FBP_id][7][SN_id] = Benthopel_Fish8_StructN_i;
+	bm->VERTind[FBP_id][8][SN_id] = Benthopel_Fish9_StructN_i;
+	bm->VERTind[FBP_id][9][SN_id] = Benthopel_Fish10_StructN_i;
+	bm->VERTind[FBP_id][0][RN_id] = Benthopel_Fish1_ResN_i;
+	bm->VERTind[FBP_id][1][RN_id] = Benthopel_Fish2_ResN_i;
+	bm->VERTind[FBP_id][2][RN_id] = Benthopel_Fish3_ResN_i;
+	bm->VERTind[FBP_id][3][RN_id] = Benthopel_Fish4_ResN_i;
+	bm->VERTind[FBP_id][4][RN_id] = Benthopel_Fish5_ResN_i;
+	bm->VERTind[FBP_id][5][RN_id] = Benthopel_Fish6_ResN_i;
+	bm->VERTind[FBP_id][6][RN_id] = Benthopel_Fish7_ResN_i;
+	bm->VERTind[FBP_id][7][RN_id] = Benthopel_Fish8_ResN_i;
+	bm->VERTind[FBP_id][8][RN_id] = Benthopel_Fish9_ResN_i;
+	bm->VERTind[FBP_id][9][RN_id] = Benthopel_Fish10_ResN_i;
+	bm->VERTind[FBP_id][0][DEN_id] = Benthopel_Fish1_Nums_i;
+	bm->VERTind[FBP_id][1][DEN_id] = Benthopel_Fish2_Nums_i;
+	bm->VERTind[FBP_id][2][DEN_id] = Benthopel_Fish3_Nums_i;
+	bm->VERTind[FBP_id][3][DEN_id] = Benthopel_Fish4_Nums_i;
+	bm->VERTind[FBP_id][4][DEN_id] = Benthopel_Fish5_Nums_i;
+	bm->VERTind[FBP_id][5][DEN_id] = Benthopel_Fish6_Nums_i;
+	bm->VERTind[FBP_id][6][DEN_id] = Benthopel_Fish7_Nums_i;
+	bm->VERTind[FBP_id][7][DEN_id] = Benthopel_Fish8_Nums_i;
+	bm->VERTind[FBP_id][8][DEN_id] = Benthopel_Fish9_Nums_i;
+	bm->VERTind[FBP_id][9][DEN_id] = Benthopel_Fish10_Nums_i;
 		
-	VERTind[FDD_id][0][SN_id] = Demersal_D_Fish1_StructN_i;
-	VERTind[FDD_id][1][SN_id] = Demersal_D_Fish2_StructN_i;
-	VERTind[FDD_id][2][SN_id] = Demersal_D_Fish3_StructN_i;
-	VERTind[FDD_id][3][SN_id] = Demersal_D_Fish4_StructN_i;
-	VERTind[FDD_id][4][SN_id] = Demersal_D_Fish5_StructN_i;
-	VERTind[FDD_id][5][SN_id] = Demersal_D_Fish6_StructN_i;
-	VERTind[FDD_id][6][SN_id] = Demersal_D_Fish7_StructN_i;
-	VERTind[FDD_id][7][SN_id] = Demersal_D_Fish8_StructN_i;
-	VERTind[FDD_id][8][SN_id] = Demersal_D_Fish9_StructN_i;
-	VERTind[FDD_id][9][SN_id] = Demersal_D_Fish10_StructN_i;
-	VERTind[FDD_id][0][RN_id] = Demersal_D_Fish1_ResN_i;
-	VERTind[FDD_id][1][RN_id] = Demersal_D_Fish2_ResN_i;
-	VERTind[FDD_id][2][RN_id] = Demersal_D_Fish3_ResN_i;
-	VERTind[FDD_id][3][RN_id] = Demersal_D_Fish4_ResN_i;
-	VERTind[FDD_id][4][RN_id] = Demersal_D_Fish5_ResN_i;
-	VERTind[FDD_id][5][RN_id] = Demersal_D_Fish6_ResN_i;
-	VERTind[FDD_id][6][RN_id] = Demersal_D_Fish7_ResN_i;
-	VERTind[FDD_id][7][RN_id] = Demersal_D_Fish8_ResN_i;
-	VERTind[FDD_id][8][RN_id] = Demersal_D_Fish9_ResN_i;
-	VERTind[FDD_id][9][RN_id] = Demersal_D_Fish10_ResN_i;
-	VERTind[FDD_id][0][DEN_id] = Demersal_D_Fish1_Nums_i;
-	VERTind[FDD_id][1][DEN_id] = Demersal_D_Fish2_Nums_i;
-	VERTind[FDD_id][2][DEN_id] = Demersal_D_Fish3_Nums_i;
-	VERTind[FDD_id][3][DEN_id] = Demersal_D_Fish4_Nums_i;
-	VERTind[FDD_id][4][DEN_id] = Demersal_D_Fish5_Nums_i;
-	VERTind[FDD_id][5][DEN_id] = Demersal_D_Fish6_Nums_i;
-	VERTind[FDD_id][6][DEN_id] = Demersal_D_Fish7_Nums_i;
-	VERTind[FDD_id][7][DEN_id] = Demersal_D_Fish8_Nums_i;
-	VERTind[FDD_id][8][DEN_id] = Demersal_D_Fish9_Nums_i;
-	VERTind[FDD_id][9][DEN_id] = Demersal_D_Fish10_Nums_i;
+	bm->VERTind[FDD_id][0][SN_id] = Demersal_D_Fish1_StructN_i;
+	bm->VERTind[FDD_id][1][SN_id] = Demersal_D_Fish2_StructN_i;
+	bm->VERTind[FDD_id][2][SN_id] = Demersal_D_Fish3_StructN_i;
+	bm->VERTind[FDD_id][3][SN_id] = Demersal_D_Fish4_StructN_i;
+	bm->VERTind[FDD_id][4][SN_id] = Demersal_D_Fish5_StructN_i;
+	bm->VERTind[FDD_id][5][SN_id] = Demersal_D_Fish6_StructN_i;
+	bm->VERTind[FDD_id][6][SN_id] = Demersal_D_Fish7_StructN_i;
+	bm->VERTind[FDD_id][7][SN_id] = Demersal_D_Fish8_StructN_i;
+	bm->VERTind[FDD_id][8][SN_id] = Demersal_D_Fish9_StructN_i;
+	bm->VERTind[FDD_id][9][SN_id] = Demersal_D_Fish10_StructN_i;
+	bm->VERTind[FDD_id][0][RN_id] = Demersal_D_Fish1_ResN_i;
+	bm->VERTind[FDD_id][1][RN_id] = Demersal_D_Fish2_ResN_i;
+	bm->VERTind[FDD_id][2][RN_id] = Demersal_D_Fish3_ResN_i;
+	bm->VERTind[FDD_id][3][RN_id] = Demersal_D_Fish4_ResN_i;
+	bm->VERTind[FDD_id][4][RN_id] = Demersal_D_Fish5_ResN_i;
+	bm->VERTind[FDD_id][5][RN_id] = Demersal_D_Fish6_ResN_i;
+	bm->VERTind[FDD_id][6][RN_id] = Demersal_D_Fish7_ResN_i;
+	bm->VERTind[FDD_id][7][RN_id] = Demersal_D_Fish8_ResN_i;
+	bm->VERTind[FDD_id][8][RN_id] = Demersal_D_Fish9_ResN_i;
+	bm->VERTind[FDD_id][9][RN_id] = Demersal_D_Fish10_ResN_i;
+	bm->VERTind[FDD_id][0][DEN_id] = Demersal_D_Fish1_Nums_i;
+	bm->VERTind[FDD_id][1][DEN_id] = Demersal_D_Fish2_Nums_i;
+	bm->VERTind[FDD_id][2][DEN_id] = Demersal_D_Fish3_Nums_i;
+	bm->VERTind[FDD_id][3][DEN_id] = Demersal_D_Fish4_Nums_i;
+	bm->VERTind[FDD_id][4][DEN_id] = Demersal_D_Fish5_Nums_i;
+	bm->VERTind[FDD_id][5][DEN_id] = Demersal_D_Fish6_Nums_i;
+	bm->VERTind[FDD_id][6][DEN_id] = Demersal_D_Fish7_Nums_i;
+	bm->VERTind[FDD_id][7][DEN_id] = Demersal_D_Fish8_Nums_i;
+	bm->VERTind[FDD_id][8][DEN_id] = Demersal_D_Fish9_Nums_i;
+	bm->VERTind[FDD_id][9][DEN_id] = Demersal_D_Fish10_Nums_i;
 		
-	VERTind[FDS_id][0][SN_id] = Demersal_S_Fish1_StructN_i;
-	VERTind[FDS_id][1][SN_id] = Demersal_S_Fish2_StructN_i;
-	VERTind[FDS_id][2][SN_id] = Demersal_S_Fish3_StructN_i;
-	VERTind[FDS_id][3][SN_id] = Demersal_S_Fish4_StructN_i;
-	VERTind[FDS_id][4][SN_id] = Demersal_S_Fish5_StructN_i;
-	VERTind[FDS_id][5][SN_id] = Demersal_S_Fish6_StructN_i;
-	VERTind[FDS_id][6][SN_id] = Demersal_S_Fish7_StructN_i;
-	VERTind[FDS_id][7][SN_id] = Demersal_S_Fish8_StructN_i;
-	VERTind[FDS_id][8][SN_id] = Demersal_S_Fish9_StructN_i;
-	VERTind[FDS_id][9][SN_id] = Demersal_S_Fish10_StructN_i;
-	VERTind[FDS_id][0][RN_id] = Demersal_S_Fish1_ResN_i;
-	VERTind[FDS_id][1][RN_id] = Demersal_S_Fish2_ResN_i;
-	VERTind[FDS_id][2][RN_id] = Demersal_S_Fish3_ResN_i;
-	VERTind[FDS_id][3][RN_id] = Demersal_S_Fish4_ResN_i;
-	VERTind[FDS_id][4][RN_id] = Demersal_S_Fish5_ResN_i;
-	VERTind[FDS_id][5][RN_id] = Demersal_S_Fish6_ResN_i;
-	VERTind[FDS_id][6][RN_id] = Demersal_S_Fish7_ResN_i;
-	VERTind[FDS_id][7][RN_id] = Demersal_S_Fish8_ResN_i;
-	VERTind[FDS_id][8][RN_id] = Demersal_S_Fish9_ResN_i;
-	VERTind[FDS_id][9][RN_id] = Demersal_S_Fish10_ResN_i;
-	VERTind[FDS_id][0][DEN_id] = Demersal_S_Fish1_Nums_i;
-	VERTind[FDS_id][1][DEN_id] = Demersal_S_Fish2_Nums_i;
-	VERTind[FDS_id][2][DEN_id] = Demersal_S_Fish3_Nums_i;
-	VERTind[FDS_id][3][DEN_id] = Demersal_S_Fish4_Nums_i;
-	VERTind[FDS_id][4][DEN_id] = Demersal_S_Fish5_Nums_i;
-	VERTind[FDS_id][5][DEN_id] = Demersal_S_Fish6_Nums_i;
-	VERTind[FDS_id][6][DEN_id] = Demersal_S_Fish7_Nums_i;
-	VERTind[FDS_id][7][DEN_id] = Demersal_S_Fish8_Nums_i;
-	VERTind[FDS_id][8][DEN_id] = Demersal_S_Fish9_Nums_i;
-	VERTind[FDS_id][9][DEN_id] = Demersal_S_Fish10_Nums_i;
+	bm->VERTind[FDS_id][0][SN_id] = Demersal_S_Fish1_StructN_i;
+	bm->VERTind[FDS_id][1][SN_id] = Demersal_S_Fish2_StructN_i;
+	bm->VERTind[FDS_id][2][SN_id] = Demersal_S_Fish3_StructN_i;
+	bm->VERTind[FDS_id][3][SN_id] = Demersal_S_Fish4_StructN_i;
+	bm->VERTind[FDS_id][4][SN_id] = Demersal_S_Fish5_StructN_i;
+	bm->VERTind[FDS_id][5][SN_id] = Demersal_S_Fish6_StructN_i;
+	bm->VERTind[FDS_id][6][SN_id] = Demersal_S_Fish7_StructN_i;
+	bm->VERTind[FDS_id][7][SN_id] = Demersal_S_Fish8_StructN_i;
+	bm->VERTind[FDS_id][8][SN_id] = Demersal_S_Fish9_StructN_i;
+	bm->VERTind[FDS_id][9][SN_id] = Demersal_S_Fish10_StructN_i;
+	bm->VERTind[FDS_id][0][RN_id] = Demersal_S_Fish1_ResN_i;
+	bm->VERTind[FDS_id][1][RN_id] = Demersal_S_Fish2_ResN_i;
+	bm->VERTind[FDS_id][2][RN_id] = Demersal_S_Fish3_ResN_i;
+	bm->VERTind[FDS_id][3][RN_id] = Demersal_S_Fish4_ResN_i;
+	bm->VERTind[FDS_id][4][RN_id] = Demersal_S_Fish5_ResN_i;
+	bm->VERTind[FDS_id][5][RN_id] = Demersal_S_Fish6_ResN_i;
+	bm->VERTind[FDS_id][6][RN_id] = Demersal_S_Fish7_ResN_i;
+	bm->VERTind[FDS_id][7][RN_id] = Demersal_S_Fish8_ResN_i;
+	bm->VERTind[FDS_id][8][RN_id] = Demersal_S_Fish9_ResN_i;
+	bm->VERTind[FDS_id][9][RN_id] = Demersal_S_Fish10_ResN_i;
+	bm->VERTind[FDS_id][0][DEN_id] = Demersal_S_Fish1_Nums_i;
+	bm->VERTind[FDS_id][1][DEN_id] = Demersal_S_Fish2_Nums_i;
+	bm->VERTind[FDS_id][2][DEN_id] = Demersal_S_Fish3_Nums_i;
+	bm->VERTind[FDS_id][3][DEN_id] = Demersal_S_Fish4_Nums_i;
+	bm->VERTind[FDS_id][4][DEN_id] = Demersal_S_Fish5_Nums_i;
+	bm->VERTind[FDS_id][5][DEN_id] = Demersal_S_Fish6_Nums_i;
+	bm->VERTind[FDS_id][6][DEN_id] = Demersal_S_Fish7_Nums_i;
+	bm->VERTind[FDS_id][7][DEN_id] = Demersal_S_Fish8_Nums_i;
+	bm->VERTind[FDS_id][8][DEN_id] = Demersal_S_Fish9_Nums_i;
+	bm->VERTind[FDS_id][9][DEN_id] = Demersal_S_Fish10_Nums_i;
 		
-	VERTind[FDB_id][0][SN_id] = Demersal_B_Fish1_StructN_i;
-	VERTind[FDB_id][1][SN_id] = Demersal_B_Fish2_StructN_i;
-	VERTind[FDB_id][2][SN_id] = Demersal_B_Fish3_StructN_i;
-	VERTind[FDB_id][3][SN_id] = Demersal_B_Fish4_StructN_i;
-	VERTind[FDB_id][4][SN_id] = Demersal_B_Fish5_StructN_i;
-	VERTind[FDB_id][5][SN_id] = Demersal_B_Fish6_StructN_i;
-	VERTind[FDB_id][6][SN_id] = Demersal_B_Fish7_StructN_i;
-	VERTind[FDB_id][7][SN_id] = Demersal_B_Fish8_StructN_i;
-	VERTind[FDB_id][8][SN_id] = Demersal_B_Fish9_StructN_i;
-	VERTind[FDB_id][9][SN_id] = Demersal_B_Fish10_StructN_i;
-	VERTind[FDB_id][0][RN_id] = Demersal_B_Fish1_ResN_i;
-	VERTind[FDB_id][1][RN_id] = Demersal_B_Fish2_ResN_i;
-	VERTind[FDB_id][2][RN_id] = Demersal_B_Fish3_ResN_i;
-	VERTind[FDB_id][3][RN_id] = Demersal_B_Fish4_ResN_i;
-	VERTind[FDB_id][4][RN_id] = Demersal_B_Fish5_ResN_i;
-	VERTind[FDB_id][5][RN_id] = Demersal_B_Fish6_ResN_i;
-	VERTind[FDB_id][6][RN_id] = Demersal_B_Fish7_ResN_i;
-	VERTind[FDB_id][7][RN_id] = Demersal_B_Fish8_ResN_i;
-	VERTind[FDB_id][8][RN_id] = Demersal_B_Fish9_ResN_i;
-	VERTind[FDB_id][9][RN_id] = Demersal_B_Fish10_ResN_i;
-	VERTind[FDB_id][0][DEN_id] = Demersal_B_Fish1_Nums_i;
-	VERTind[FDB_id][1][DEN_id] = Demersal_B_Fish2_Nums_i;
-	VERTind[FDB_id][2][DEN_id] = Demersal_B_Fish3_Nums_i;
-	VERTind[FDB_id][3][DEN_id] = Demersal_B_Fish4_Nums_i;
-	VERTind[FDB_id][4][DEN_id] = Demersal_B_Fish5_Nums_i;
-	VERTind[FDB_id][5][DEN_id] = Demersal_B_Fish6_Nums_i;
-	VERTind[FDB_id][6][DEN_id] = Demersal_B_Fish7_Nums_i;
-	VERTind[FDB_id][7][DEN_id] = Demersal_B_Fish8_Nums_i;
-	VERTind[FDB_id][8][DEN_id] = Demersal_B_Fish9_Nums_i;
-	VERTind[FDB_id][9][DEN_id] = Demersal_B_Fish10_Nums_i;
+	bm->VERTind[FDB_id][0][SN_id] = Demersal_B_Fish1_StructN_i;
+	bm->VERTind[FDB_id][1][SN_id] = Demersal_B_Fish2_StructN_i;
+	bm->VERTind[FDB_id][2][SN_id] = Demersal_B_Fish3_StructN_i;
+	bm->VERTind[FDB_id][3][SN_id] = Demersal_B_Fish4_StructN_i;
+	bm->VERTind[FDB_id][4][SN_id] = Demersal_B_Fish5_StructN_i;
+	bm->VERTind[FDB_id][5][SN_id] = Demersal_B_Fish6_StructN_i;
+	bm->VERTind[FDB_id][6][SN_id] = Demersal_B_Fish7_StructN_i;
+	bm->VERTind[FDB_id][7][SN_id] = Demersal_B_Fish8_StructN_i;
+	bm->VERTind[FDB_id][8][SN_id] = Demersal_B_Fish9_StructN_i;
+	bm->VERTind[FDB_id][9][SN_id] = Demersal_B_Fish10_StructN_i;
+	bm->VERTind[FDB_id][0][RN_id] = Demersal_B_Fish1_ResN_i;
+	bm->VERTind[FDB_id][1][RN_id] = Demersal_B_Fish2_ResN_i;
+	bm->VERTind[FDB_id][2][RN_id] = Demersal_B_Fish3_ResN_i;
+	bm->VERTind[FDB_id][3][RN_id] = Demersal_B_Fish4_ResN_i;
+	bm->VERTind[FDB_id][4][RN_id] = Demersal_B_Fish5_ResN_i;
+	bm->VERTind[FDB_id][5][RN_id] = Demersal_B_Fish6_ResN_i;
+	bm->VERTind[FDB_id][6][RN_id] = Demersal_B_Fish7_ResN_i;
+	bm->VERTind[FDB_id][7][RN_id] = Demersal_B_Fish8_ResN_i;
+	bm->VERTind[FDB_id][8][RN_id] = Demersal_B_Fish9_ResN_i;
+	bm->VERTind[FDB_id][9][RN_id] = Demersal_B_Fish10_ResN_i;
+	bm->VERTind[FDB_id][0][DEN_id] = Demersal_B_Fish1_Nums_i;
+	bm->VERTind[FDB_id][1][DEN_id] = Demersal_B_Fish2_Nums_i;
+	bm->VERTind[FDB_id][2][DEN_id] = Demersal_B_Fish3_Nums_i;
+	bm->VERTind[FDB_id][3][DEN_id] = Demersal_B_Fish4_Nums_i;
+	bm->VERTind[FDB_id][4][DEN_id] = Demersal_B_Fish5_Nums_i;
+	bm->VERTind[FDB_id][5][DEN_id] = Demersal_B_Fish6_Nums_i;
+	bm->VERTind[FDB_id][6][DEN_id] = Demersal_B_Fish7_Nums_i;
+	bm->VERTind[FDB_id][7][DEN_id] = Demersal_B_Fish8_Nums_i;
+	bm->VERTind[FDB_id][8][DEN_id] = Demersal_B_Fish9_Nums_i;
+	bm->VERTind[FDB_id][9][DEN_id] = Demersal_B_Fish10_Nums_i;
 		
-	VERTind[FDC_id][0][SN_id] = Demersal_DC_Fish1_StructN_i;
-	VERTind[FDC_id][1][SN_id] = Demersal_DC_Fish2_StructN_i;
-	VERTind[FDC_id][2][SN_id] = Demersal_DC_Fish3_StructN_i;
-	VERTind[FDC_id][3][SN_id] = Demersal_DC_Fish4_StructN_i;
-	VERTind[FDC_id][4][SN_id] = Demersal_DC_Fish5_StructN_i;
-	VERTind[FDC_id][5][SN_id] = Demersal_DC_Fish6_StructN_i;
-	VERTind[FDC_id][6][SN_id] = Demersal_DC_Fish7_StructN_i;
-	VERTind[FDC_id][7][SN_id] = Demersal_DC_Fish8_StructN_i;
-	VERTind[FDC_id][8][SN_id] = Demersal_DC_Fish9_StructN_i;
-	VERTind[FDC_id][9][SN_id] = Demersal_DC_Fish10_StructN_i;
-	VERTind[FDC_id][0][RN_id] = Demersal_DC_Fish1_ResN_i;
-	VERTind[FDC_id][1][RN_id] = Demersal_DC_Fish2_ResN_i;
-	VERTind[FDC_id][2][RN_id] = Demersal_DC_Fish3_ResN_i;
-	VERTind[FDC_id][3][RN_id] = Demersal_DC_Fish4_ResN_i;
-	VERTind[FDC_id][4][RN_id] = Demersal_DC_Fish5_ResN_i;
-	VERTind[FDC_id][5][RN_id] = Demersal_DC_Fish6_ResN_i;
-	VERTind[FDC_id][6][RN_id] = Demersal_DC_Fish7_ResN_i;
-	VERTind[FDC_id][7][RN_id] = Demersal_DC_Fish8_ResN_i;
-	VERTind[FDC_id][8][RN_id] = Demersal_DC_Fish9_ResN_i;
-	VERTind[FDC_id][9][RN_id] = Demersal_DC_Fish10_ResN_i;
-	VERTind[FDC_id][0][DEN_id] = Demersal_DC_Fish1_Nums_i;
-	VERTind[FDC_id][1][DEN_id] = Demersal_DC_Fish2_Nums_i;
-	VERTind[FDC_id][2][DEN_id] = Demersal_DC_Fish3_Nums_i;
-	VERTind[FDC_id][3][DEN_id] = Demersal_DC_Fish4_Nums_i;
-	VERTind[FDC_id][4][DEN_id] = Demersal_DC_Fish5_Nums_i;
-	VERTind[FDC_id][5][DEN_id] = Demersal_DC_Fish6_Nums_i;
-	VERTind[FDC_id][6][DEN_id] = Demersal_DC_Fish7_Nums_i;
-	VERTind[FDC_id][7][DEN_id] = Demersal_DC_Fish8_Nums_i;
-	VERTind[FDC_id][8][DEN_id] = Demersal_DC_Fish9_Nums_i;
-	VERTind[FDC_id][9][DEN_id] = Demersal_DC_Fish10_Nums_i;
+	bm->VERTind[FDC_id][0][SN_id] = Demersal_DC_Fish1_StructN_i;
+	bm->VERTind[FDC_id][1][SN_id] = Demersal_DC_Fish2_StructN_i;
+	bm->VERTind[FDC_id][2][SN_id] = Demersal_DC_Fish3_StructN_i;
+	bm->VERTind[FDC_id][3][SN_id] = Demersal_DC_Fish4_StructN_i;
+	bm->VERTind[FDC_id][4][SN_id] = Demersal_DC_Fish5_StructN_i;
+	bm->VERTind[FDC_id][5][SN_id] = Demersal_DC_Fish6_StructN_i;
+	bm->VERTind[FDC_id][6][SN_id] = Demersal_DC_Fish7_StructN_i;
+	bm->VERTind[FDC_id][7][SN_id] = Demersal_DC_Fish8_StructN_i;
+	bm->VERTind[FDC_id][8][SN_id] = Demersal_DC_Fish9_StructN_i;
+	bm->VERTind[FDC_id][9][SN_id] = Demersal_DC_Fish10_StructN_i;
+	bm->VERTind[FDC_id][0][RN_id] = Demersal_DC_Fish1_ResN_i;
+	bm->VERTind[FDC_id][1][RN_id] = Demersal_DC_Fish2_ResN_i;
+	bm->VERTind[FDC_id][2][RN_id] = Demersal_DC_Fish3_ResN_i;
+	bm->VERTind[FDC_id][3][RN_id] = Demersal_DC_Fish4_ResN_i;
+	bm->VERTind[FDC_id][4][RN_id] = Demersal_DC_Fish5_ResN_i;
+	bm->VERTind[FDC_id][5][RN_id] = Demersal_DC_Fish6_ResN_i;
+	bm->VERTind[FDC_id][6][RN_id] = Demersal_DC_Fish7_ResN_i;
+	bm->VERTind[FDC_id][7][RN_id] = Demersal_DC_Fish8_ResN_i;
+	bm->VERTind[FDC_id][8][RN_id] = Demersal_DC_Fish9_ResN_i;
+	bm->VERTind[FDC_id][9][RN_id] = Demersal_DC_Fish10_ResN_i;
+	bm->VERTind[FDC_id][0][DEN_id] = Demersal_DC_Fish1_Nums_i;
+	bm->VERTind[FDC_id][1][DEN_id] = Demersal_DC_Fish2_Nums_i;
+	bm->VERTind[FDC_id][2][DEN_id] = Demersal_DC_Fish3_Nums_i;
+	bm->VERTind[FDC_id][3][DEN_id] = Demersal_DC_Fish4_Nums_i;
+	bm->VERTind[FDC_id][4][DEN_id] = Demersal_DC_Fish5_Nums_i;
+	bm->VERTind[FDC_id][5][DEN_id] = Demersal_DC_Fish6_Nums_i;
+	bm->VERTind[FDC_id][6][DEN_id] = Demersal_DC_Fish7_Nums_i;
+	bm->VERTind[FDC_id][7][DEN_id] = Demersal_DC_Fish8_Nums_i;
+	bm->VERTind[FDC_id][8][DEN_id] = Demersal_DC_Fish9_Nums_i;
+	bm->VERTind[FDC_id][9][DEN_id] = Demersal_DC_Fish10_Nums_i;
 
-	VERTind[FDO_id][0][SN_id] = Demersal_O_Fish1_StructN_i;
-	VERTind[FDO_id][1][SN_id] = Demersal_O_Fish2_StructN_i;
-	VERTind[FDO_id][2][SN_id] = Demersal_O_Fish3_StructN_i;
-	VERTind[FDO_id][3][SN_id] = Demersal_O_Fish4_StructN_i;
-	VERTind[FDO_id][4][SN_id] = Demersal_O_Fish5_StructN_i;
-	VERTind[FDO_id][5][SN_id] = Demersal_O_Fish6_StructN_i;
-	VERTind[FDO_id][6][SN_id] = Demersal_O_Fish7_StructN_i;
-	VERTind[FDO_id][7][SN_id] = Demersal_O_Fish8_StructN_i;
-	VERTind[FDO_id][8][SN_id] = Demersal_O_Fish9_StructN_i;
-	VERTind[FDO_id][9][SN_id] = Demersal_O_Fish10_StructN_i;
-	VERTind[FDO_id][0][RN_id] = Demersal_O_Fish1_ResN_i;
-	VERTind[FDO_id][1][RN_id] = Demersal_O_Fish2_ResN_i;
-	VERTind[FDO_id][2][RN_id] = Demersal_O_Fish3_ResN_i;
-	VERTind[FDO_id][3][RN_id] = Demersal_O_Fish4_ResN_i;
-	VERTind[FDO_id][4][RN_id] = Demersal_O_Fish5_ResN_i;
-	VERTind[FDO_id][5][RN_id] = Demersal_O_Fish6_ResN_i;
-	VERTind[FDO_id][6][RN_id] = Demersal_O_Fish7_ResN_i;
-	VERTind[FDO_id][7][RN_id] = Demersal_O_Fish8_ResN_i;
-	VERTind[FDO_id][8][RN_id] = Demersal_O_Fish9_ResN_i;
-	VERTind[FDO_id][9][RN_id] = Demersal_O_Fish10_ResN_i;
-	VERTind[FDO_id][0][DEN_id] = Demersal_O_Fish1_Nums_i;
-	VERTind[FDO_id][1][DEN_id] = Demersal_O_Fish2_Nums_i;
-	VERTind[FDO_id][2][DEN_id] = Demersal_O_Fish3_Nums_i;
-	VERTind[FDO_id][3][DEN_id] = Demersal_O_Fish4_Nums_i;
-	VERTind[FDO_id][4][DEN_id] = Demersal_O_Fish5_Nums_i;
-	VERTind[FDO_id][5][DEN_id] = Demersal_O_Fish6_Nums_i;
-	VERTind[FDO_id][6][DEN_id] = Demersal_O_Fish7_Nums_i;
-	VERTind[FDO_id][7][DEN_id] = Demersal_O_Fish8_Nums_i;
-	VERTind[FDO_id][8][DEN_id] = Demersal_O_Fish9_Nums_i;
-	VERTind[FDO_id][9][DEN_id] = Demersal_O_Fish10_Nums_i;
+	bm->VERTind[FDO_id][0][SN_id] = Demersal_O_Fish1_StructN_i;
+	bm->VERTind[FDO_id][1][SN_id] = Demersal_O_Fish2_StructN_i;
+	bm->VERTind[FDO_id][2][SN_id] = Demersal_O_Fish3_StructN_i;
+	bm->VERTind[FDO_id][3][SN_id] = Demersal_O_Fish4_StructN_i;
+	bm->VERTind[FDO_id][4][SN_id] = Demersal_O_Fish5_StructN_i;
+	bm->VERTind[FDO_id][5][SN_id] = Demersal_O_Fish6_StructN_i;
+	bm->VERTind[FDO_id][6][SN_id] = Demersal_O_Fish7_StructN_i;
+	bm->VERTind[FDO_id][7][SN_id] = Demersal_O_Fish8_StructN_i;
+	bm->VERTind[FDO_id][8][SN_id] = Demersal_O_Fish9_StructN_i;
+	bm->VERTind[FDO_id][9][SN_id] = Demersal_O_Fish10_StructN_i;
+	bm->VERTind[FDO_id][0][RN_id] = Demersal_O_Fish1_ResN_i;
+	bm->VERTind[FDO_id][1][RN_id] = Demersal_O_Fish2_ResN_i;
+	bm->VERTind[FDO_id][2][RN_id] = Demersal_O_Fish3_ResN_i;
+	bm->VERTind[FDO_id][3][RN_id] = Demersal_O_Fish4_ResN_i;
+	bm->VERTind[FDO_id][4][RN_id] = Demersal_O_Fish5_ResN_i;
+	bm->VERTind[FDO_id][5][RN_id] = Demersal_O_Fish6_ResN_i;
+	bm->VERTind[FDO_id][6][RN_id] = Demersal_O_Fish7_ResN_i;
+	bm->VERTind[FDO_id][7][RN_id] = Demersal_O_Fish8_ResN_i;
+	bm->VERTind[FDO_id][8][RN_id] = Demersal_O_Fish9_ResN_i;
+	bm->VERTind[FDO_id][9][RN_id] = Demersal_O_Fish10_ResN_i;
+	bm->VERTind[FDO_id][0][DEN_id] = Demersal_O_Fish1_Nums_i;
+	bm->VERTind[FDO_id][1][DEN_id] = Demersal_O_Fish2_Nums_i;
+	bm->VERTind[FDO_id][2][DEN_id] = Demersal_O_Fish3_Nums_i;
+	bm->VERTind[FDO_id][3][DEN_id] = Demersal_O_Fish4_Nums_i;
+	bm->VERTind[FDO_id][4][DEN_id] = Demersal_O_Fish5_Nums_i;
+	bm->VERTind[FDO_id][5][DEN_id] = Demersal_O_Fish6_Nums_i;
+	bm->VERTind[FDO_id][6][DEN_id] = Demersal_O_Fish7_Nums_i;
+	bm->VERTind[FDO_id][7][DEN_id] = Demersal_O_Fish8_Nums_i;
+	bm->VERTind[FDO_id][8][DEN_id] = Demersal_O_Fish9_Nums_i;
+	bm->VERTind[FDO_id][9][DEN_id] = Demersal_O_Fish10_Nums_i;
 		
-	VERTind[FDE_id][0][SN_id] = Demersal_E_Fish1_StructN_i;
-	VERTind[FDE_id][1][SN_id] = Demersal_E_Fish2_StructN_i;
-	VERTind[FDE_id][2][SN_id] = Demersal_E_Fish3_StructN_i;
-	VERTind[FDE_id][3][SN_id] = Demersal_E_Fish4_StructN_i;
-	VERTind[FDE_id][4][SN_id] = Demersal_E_Fish5_StructN_i;
-	VERTind[FDE_id][5][SN_id] = Demersal_E_Fish6_StructN_i;
-	VERTind[FDE_id][6][SN_id] = Demersal_E_Fish7_StructN_i;
-	VERTind[FDE_id][7][SN_id] = Demersal_E_Fish8_StructN_i;
-	VERTind[FDE_id][8][SN_id] = Demersal_E_Fish9_StructN_i;
-	VERTind[FDE_id][9][SN_id] = Demersal_E_Fish10_StructN_i;
-	VERTind[FDE_id][0][RN_id] = Demersal_E_Fish1_ResN_i;
-	VERTind[FDE_id][1][RN_id] = Demersal_E_Fish2_ResN_i;
-	VERTind[FDE_id][2][RN_id] = Demersal_E_Fish3_ResN_i;
-	VERTind[FDE_id][3][RN_id] = Demersal_E_Fish4_ResN_i;
-	VERTind[FDE_id][4][RN_id] = Demersal_E_Fish5_ResN_i;
-	VERTind[FDE_id][5][RN_id] = Demersal_E_Fish6_ResN_i;
-	VERTind[FDE_id][6][RN_id] = Demersal_E_Fish7_ResN_i;
-	VERTind[FDE_id][7][RN_id] = Demersal_E_Fish8_ResN_i;
-	VERTind[FDE_id][8][RN_id] = Demersal_E_Fish9_ResN_i;
-	VERTind[FDE_id][9][RN_id] = Demersal_E_Fish10_ResN_i;
-	VERTind[FDE_id][0][DEN_id] = Demersal_E_Fish1_Nums_i;
-	VERTind[FDE_id][1][DEN_id] = Demersal_E_Fish2_Nums_i;
-	VERTind[FDE_id][2][DEN_id] = Demersal_E_Fish3_Nums_i;
-	VERTind[FDE_id][3][DEN_id] = Demersal_E_Fish4_Nums_i;
-	VERTind[FDE_id][4][DEN_id] = Demersal_E_Fish5_Nums_i;
-	VERTind[FDE_id][5][DEN_id] = Demersal_E_Fish6_Nums_i;
-	VERTind[FDE_id][6][DEN_id] = Demersal_E_Fish7_Nums_i;
-	VERTind[FDE_id][7][DEN_id] = Demersal_E_Fish8_Nums_i;
-	VERTind[FDE_id][8][DEN_id] = Demersal_E_Fish9_Nums_i;
-	VERTind[FDE_id][9][DEN_id] = Demersal_E_Fish10_Nums_i;
+	bm->VERTind[FDE_id][0][SN_id] = Demersal_E_Fish1_StructN_i;
+	bm->VERTind[FDE_id][1][SN_id] = Demersal_E_Fish2_StructN_i;
+	bm->VERTind[FDE_id][2][SN_id] = Demersal_E_Fish3_StructN_i;
+	bm->VERTind[FDE_id][3][SN_id] = Demersal_E_Fish4_StructN_i;
+	bm->VERTind[FDE_id][4][SN_id] = Demersal_E_Fish5_StructN_i;
+	bm->VERTind[FDE_id][5][SN_id] = Demersal_E_Fish6_StructN_i;
+	bm->VERTind[FDE_id][6][SN_id] = Demersal_E_Fish7_StructN_i;
+	bm->VERTind[FDE_id][7][SN_id] = Demersal_E_Fish8_StructN_i;
+	bm->VERTind[FDE_id][8][SN_id] = Demersal_E_Fish9_StructN_i;
+	bm->VERTind[FDE_id][9][SN_id] = Demersal_E_Fish10_StructN_i;
+	bm->VERTind[FDE_id][0][RN_id] = Demersal_E_Fish1_ResN_i;
+	bm->VERTind[FDE_id][1][RN_id] = Demersal_E_Fish2_ResN_i;
+	bm->VERTind[FDE_id][2][RN_id] = Demersal_E_Fish3_ResN_i;
+	bm->VERTind[FDE_id][3][RN_id] = Demersal_E_Fish4_ResN_i;
+	bm->VERTind[FDE_id][4][RN_id] = Demersal_E_Fish5_ResN_i;
+	bm->VERTind[FDE_id][5][RN_id] = Demersal_E_Fish6_ResN_i;
+	bm->VERTind[FDE_id][6][RN_id] = Demersal_E_Fish7_ResN_i;
+	bm->VERTind[FDE_id][7][RN_id] = Demersal_E_Fish8_ResN_i;
+	bm->VERTind[FDE_id][8][RN_id] = Demersal_E_Fish9_ResN_i;
+	bm->VERTind[FDE_id][9][RN_id] = Demersal_E_Fish10_ResN_i;
+	bm->VERTind[FDE_id][0][DEN_id] = Demersal_E_Fish1_Nums_i;
+	bm->VERTind[FDE_id][1][DEN_id] = Demersal_E_Fish2_Nums_i;
+	bm->VERTind[FDE_id][2][DEN_id] = Demersal_E_Fish3_Nums_i;
+	bm->VERTind[FDE_id][3][DEN_id] = Demersal_E_Fish4_Nums_i;
+	bm->VERTind[FDE_id][4][DEN_id] = Demersal_E_Fish5_Nums_i;
+	bm->VERTind[FDE_id][5][DEN_id] = Demersal_E_Fish6_Nums_i;
+	bm->VERTind[FDE_id][6][DEN_id] = Demersal_E_Fish7_Nums_i;
+	bm->VERTind[FDE_id][7][DEN_id] = Demersal_E_Fish8_Nums_i;
+	bm->VERTind[FDE_id][8][DEN_id] = Demersal_E_Fish9_Nums_i;
+	bm->VERTind[FDE_id][9][DEN_id] = Demersal_E_Fish10_Nums_i;
 		
-	VERTind[FDF_id][0][SN_id] = Demersal_F_Fish1_StructN_i;
-	VERTind[FDF_id][1][SN_id] = Demersal_F_Fish2_StructN_i;
-	VERTind[FDF_id][2][SN_id] = Demersal_F_Fish3_StructN_i;
-	VERTind[FDF_id][3][SN_id] = Demersal_F_Fish4_StructN_i;
-	VERTind[FDF_id][4][SN_id] = Demersal_F_Fish5_StructN_i;
-	VERTind[FDF_id][5][SN_id] = Demersal_F_Fish6_StructN_i;
-	VERTind[FDF_id][6][SN_id] = Demersal_F_Fish7_StructN_i;
-	VERTind[FDF_id][7][SN_id] = Demersal_F_Fish8_StructN_i;
-	VERTind[FDF_id][8][SN_id] = Demersal_F_Fish9_StructN_i;
-	VERTind[FDF_id][9][SN_id] = Demersal_F_Fish10_StructN_i;
-	VERTind[FDF_id][0][RN_id] = Demersal_F_Fish1_ResN_i;
-	VERTind[FDF_id][1][RN_id] = Demersal_F_Fish2_ResN_i;
-	VERTind[FDF_id][2][RN_id] = Demersal_F_Fish3_ResN_i;
-	VERTind[FDF_id][3][RN_id] = Demersal_F_Fish4_ResN_i;
-	VERTind[FDF_id][4][RN_id] = Demersal_F_Fish5_ResN_i;
-	VERTind[FDF_id][5][RN_id] = Demersal_F_Fish6_ResN_i;
-	VERTind[FDF_id][6][RN_id] = Demersal_F_Fish7_ResN_i;
-	VERTind[FDF_id][7][RN_id] = Demersal_F_Fish8_ResN_i;
-	VERTind[FDF_id][8][RN_id] = Demersal_F_Fish9_ResN_i;
-	VERTind[FDF_id][9][RN_id] = Demersal_F_Fish10_ResN_i;
-	VERTind[FDF_id][0][DEN_id] = Demersal_F_Fish1_Nums_i;
-	VERTind[FDF_id][1][DEN_id] = Demersal_F_Fish2_Nums_i;
-	VERTind[FDF_id][2][DEN_id] = Demersal_F_Fish3_Nums_i;
-	VERTind[FDF_id][3][DEN_id] = Demersal_F_Fish4_Nums_i;
-	VERTind[FDF_id][4][DEN_id] = Demersal_F_Fish5_Nums_i;
-	VERTind[FDF_id][5][DEN_id] = Demersal_F_Fish6_Nums_i;
-	VERTind[FDF_id][6][DEN_id] = Demersal_F_Fish7_Nums_i;
-	VERTind[FDF_id][7][DEN_id] = Demersal_F_Fish8_Nums_i;
-	VERTind[FDF_id][8][DEN_id] = Demersal_F_Fish9_Nums_i;
-	VERTind[FDF_id][9][DEN_id] = Demersal_F_Fish10_Nums_i;
+	bm->VERTind[FDF_id][0][SN_id] = Demersal_F_Fish1_StructN_i;
+	bm->VERTind[FDF_id][1][SN_id] = Demersal_F_Fish2_StructN_i;
+	bm->VERTind[FDF_id][2][SN_id] = Demersal_F_Fish3_StructN_i;
+	bm->VERTind[FDF_id][3][SN_id] = Demersal_F_Fish4_StructN_i;
+	bm->VERTind[FDF_id][4][SN_id] = Demersal_F_Fish5_StructN_i;
+	bm->VERTind[FDF_id][5][SN_id] = Demersal_F_Fish6_StructN_i;
+	bm->VERTind[FDF_id][6][SN_id] = Demersal_F_Fish7_StructN_i;
+	bm->VERTind[FDF_id][7][SN_id] = Demersal_F_Fish8_StructN_i;
+	bm->VERTind[FDF_id][8][SN_id] = Demersal_F_Fish9_StructN_i;
+	bm->VERTind[FDF_id][9][SN_id] = Demersal_F_Fish10_StructN_i;
+	bm->VERTind[FDF_id][0][RN_id] = Demersal_F_Fish1_ResN_i;
+	bm->VERTind[FDF_id][1][RN_id] = Demersal_F_Fish2_ResN_i;
+	bm->VERTind[FDF_id][2][RN_id] = Demersal_F_Fish3_ResN_i;
+	bm->VERTind[FDF_id][3][RN_id] = Demersal_F_Fish4_ResN_i;
+	bm->VERTind[FDF_id][4][RN_id] = Demersal_F_Fish5_ResN_i;
+	bm->VERTind[FDF_id][5][RN_id] = Demersal_F_Fish6_ResN_i;
+	bm->VERTind[FDF_id][6][RN_id] = Demersal_F_Fish7_ResN_i;
+	bm->VERTind[FDF_id][7][RN_id] = Demersal_F_Fish8_ResN_i;
+	bm->VERTind[FDF_id][8][RN_id] = Demersal_F_Fish9_ResN_i;
+	bm->VERTind[FDF_id][9][RN_id] = Demersal_F_Fish10_ResN_i;
+	bm->VERTind[FDF_id][0][DEN_id] = Demersal_F_Fish1_Nums_i;
+	bm->VERTind[FDF_id][1][DEN_id] = Demersal_F_Fish2_Nums_i;
+	bm->VERTind[FDF_id][2][DEN_id] = Demersal_F_Fish3_Nums_i;
+	bm->VERTind[FDF_id][3][DEN_id] = Demersal_F_Fish4_Nums_i;
+	bm->VERTind[FDF_id][4][DEN_id] = Demersal_F_Fish5_Nums_i;
+	bm->VERTind[FDF_id][5][DEN_id] = Demersal_F_Fish6_Nums_i;
+	bm->VERTind[FDF_id][6][DEN_id] = Demersal_F_Fish7_Nums_i;
+	bm->VERTind[FDF_id][7][DEN_id] = Demersal_F_Fish8_Nums_i;
+	bm->VERTind[FDF_id][8][DEN_id] = Demersal_F_Fish9_Nums_i;
+	bm->VERTind[FDF_id][9][DEN_id] = Demersal_F_Fish10_Nums_i;
 		
-	VERTind[FDM_id][0][SN_id] = Demersal_M_Fish1_StructN_i;
-	VERTind[FDM_id][1][SN_id] = Demersal_M_Fish2_StructN_i;
-	VERTind[FDM_id][2][SN_id] = Demersal_M_Fish3_StructN_i;
-	VERTind[FDM_id][3][SN_id] = Demersal_M_Fish4_StructN_i;
-	VERTind[FDM_id][4][SN_id] = Demersal_M_Fish5_StructN_i;
-	VERTind[FDM_id][5][SN_id] = Demersal_M_Fish6_StructN_i;
-	VERTind[FDM_id][6][SN_id] = Demersal_M_Fish7_StructN_i;
-	VERTind[FDM_id][7][SN_id] = Demersal_M_Fish8_StructN_i;
-	VERTind[FDM_id][8][SN_id] = Demersal_M_Fish9_StructN_i;
-	VERTind[FDM_id][9][SN_id] = Demersal_M_Fish10_StructN_i;
-	VERTind[FDM_id][0][RN_id] = Demersal_M_Fish1_ResN_i;
-	VERTind[FDM_id][1][RN_id] = Demersal_M_Fish2_ResN_i;
-	VERTind[FDM_id][2][RN_id] = Demersal_M_Fish3_ResN_i;
-	VERTind[FDM_id][3][RN_id] = Demersal_M_Fish4_ResN_i;
-	VERTind[FDM_id][4][RN_id] = Demersal_M_Fish5_ResN_i;
-	VERTind[FDM_id][5][RN_id] = Demersal_M_Fish6_ResN_i;
-	VERTind[FDM_id][6][RN_id] = Demersal_M_Fish7_ResN_i;
-	VERTind[FDM_id][7][RN_id] = Demersal_M_Fish8_ResN_i;
-	VERTind[FDM_id][8][RN_id] = Demersal_M_Fish9_ResN_i;
-	VERTind[FDM_id][9][RN_id] = Demersal_M_Fish10_ResN_i;
-	VERTind[FDM_id][0][DEN_id] = Demersal_M_Fish1_Nums_i;
-	VERTind[FDM_id][1][DEN_id] = Demersal_M_Fish2_Nums_i;
-	VERTind[FDM_id][2][DEN_id] = Demersal_M_Fish3_Nums_i;
-	VERTind[FDM_id][3][DEN_id] = Demersal_M_Fish4_Nums_i;
-	VERTind[FDM_id][4][DEN_id] = Demersal_M_Fish5_Nums_i;
-	VERTind[FDM_id][5][DEN_id] = Demersal_M_Fish6_Nums_i;
-	VERTind[FDM_id][6][DEN_id] = Demersal_M_Fish7_Nums_i;
-	VERTind[FDM_id][7][DEN_id] = Demersal_M_Fish8_Nums_i;
-	VERTind[FDM_id][8][DEN_id] = Demersal_M_Fish9_Nums_i;
-	VERTind[FDM_id][9][DEN_id] = Demersal_M_Fish10_Nums_i;
+	bm->VERTind[FDM_id][0][SN_id] = Demersal_M_Fish1_StructN_i;
+	bm->VERTind[FDM_id][1][SN_id] = Demersal_M_Fish2_StructN_i;
+	bm->VERTind[FDM_id][2][SN_id] = Demersal_M_Fish3_StructN_i;
+	bm->VERTind[FDM_id][3][SN_id] = Demersal_M_Fish4_StructN_i;
+	bm->VERTind[FDM_id][4][SN_id] = Demersal_M_Fish5_StructN_i;
+	bm->VERTind[FDM_id][5][SN_id] = Demersal_M_Fish6_StructN_i;
+	bm->VERTind[FDM_id][6][SN_id] = Demersal_M_Fish7_StructN_i;
+	bm->VERTind[FDM_id][7][SN_id] = Demersal_M_Fish8_StructN_i;
+	bm->VERTind[FDM_id][8][SN_id] = Demersal_M_Fish9_StructN_i;
+	bm->VERTind[FDM_id][9][SN_id] = Demersal_M_Fish10_StructN_i;
+	bm->VERTind[FDM_id][0][RN_id] = Demersal_M_Fish1_ResN_i;
+	bm->VERTind[FDM_id][1][RN_id] = Demersal_M_Fish2_ResN_i;
+	bm->VERTind[FDM_id][2][RN_id] = Demersal_M_Fish3_ResN_i;
+	bm->VERTind[FDM_id][3][RN_id] = Demersal_M_Fish4_ResN_i;
+	bm->VERTind[FDM_id][4][RN_id] = Demersal_M_Fish5_ResN_i;
+	bm->VERTind[FDM_id][5][RN_id] = Demersal_M_Fish6_ResN_i;
+	bm->VERTind[FDM_id][6][RN_id] = Demersal_M_Fish7_ResN_i;
+	bm->VERTind[FDM_id][7][RN_id] = Demersal_M_Fish8_ResN_i;
+	bm->VERTind[FDM_id][8][RN_id] = Demersal_M_Fish9_ResN_i;
+	bm->VERTind[FDM_id][9][RN_id] = Demersal_M_Fish10_ResN_i;
+	bm->VERTind[FDM_id][0][DEN_id] = Demersal_M_Fish1_Nums_i;
+	bm->VERTind[FDM_id][1][DEN_id] = Demersal_M_Fish2_Nums_i;
+	bm->VERTind[FDM_id][2][DEN_id] = Demersal_M_Fish3_Nums_i;
+	bm->VERTind[FDM_id][3][DEN_id] = Demersal_M_Fish4_Nums_i;
+	bm->VERTind[FDM_id][4][DEN_id] = Demersal_M_Fish5_Nums_i;
+	bm->VERTind[FDM_id][5][DEN_id] = Demersal_M_Fish6_Nums_i;
+	bm->VERTind[FDM_id][6][DEN_id] = Demersal_M_Fish7_Nums_i;
+	bm->VERTind[FDM_id][7][DEN_id] = Demersal_M_Fish8_Nums_i;
+	bm->VERTind[FDM_id][8][DEN_id] = Demersal_M_Fish9_Nums_i;
+	bm->VERTind[FDM_id][9][DEN_id] = Demersal_M_Fish10_Nums_i;
 	
-	VERTind[FDP_id][0][SN_id] = Demersal_P_Fish1_StructN_i;
-	VERTind[FDP_id][1][SN_id] = Demersal_P_Fish2_StructN_i;
-	VERTind[FDP_id][2][SN_id] = Demersal_P_Fish3_StructN_i;
-	VERTind[FDP_id][3][SN_id] = Demersal_P_Fish4_StructN_i;
-	VERTind[FDP_id][4][SN_id] = Demersal_P_Fish5_StructN_i;
-	VERTind[FDP_id][5][SN_id] = Demersal_P_Fish6_StructN_i;
-	VERTind[FDP_id][6][SN_id] = Demersal_P_Fish7_StructN_i;
-	VERTind[FDP_id][7][SN_id] = Demersal_P_Fish8_StructN_i;
-	VERTind[FDP_id][8][SN_id] = Demersal_P_Fish9_StructN_i;
-	VERTind[FDP_id][9][SN_id] = Demersal_P_Fish10_StructN_i;
-	VERTind[FDP_id][0][RN_id] = Demersal_P_Fish1_ResN_i;
-	VERTind[FDP_id][1][RN_id] = Demersal_P_Fish2_ResN_i;
-	VERTind[FDP_id][2][RN_id] = Demersal_P_Fish3_ResN_i;
-	VERTind[FDP_id][3][RN_id] = Demersal_P_Fish4_ResN_i;
-	VERTind[FDP_id][4][RN_id] = Demersal_P_Fish5_ResN_i;
-	VERTind[FDP_id][5][RN_id] = Demersal_P_Fish6_ResN_i;
-	VERTind[FDP_id][6][RN_id] = Demersal_P_Fish7_ResN_i;
-	VERTind[FDP_id][7][RN_id] = Demersal_P_Fish8_ResN_i;
-	VERTind[FDP_id][8][RN_id] = Demersal_P_Fish9_ResN_i;
-	VERTind[FDP_id][9][RN_id] = Demersal_P_Fish10_ResN_i;
-	VERTind[FDP_id][0][DEN_id] = Demersal_P_Fish1_Nums_i;
-	VERTind[FDP_id][1][DEN_id] = Demersal_P_Fish2_Nums_i;
-	VERTind[FDP_id][2][DEN_id] = Demersal_P_Fish3_Nums_i;
-	VERTind[FDP_id][3][DEN_id] = Demersal_P_Fish4_Nums_i;
-	VERTind[FDP_id][4][DEN_id] = Demersal_P_Fish5_Nums_i;
-	VERTind[FDP_id][5][DEN_id] = Demersal_P_Fish6_Nums_i;
-	VERTind[FDP_id][6][DEN_id] = Demersal_P_Fish7_Nums_i;
-	VERTind[FDP_id][7][DEN_id] = Demersal_P_Fish8_Nums_i;
-	VERTind[FDP_id][8][DEN_id] = Demersal_P_Fish9_Nums_i;
-	VERTind[FDP_id][9][DEN_id] = Demersal_P_Fish10_Nums_i;
+	bm->VERTind[FDP_id][0][SN_id] = Demersal_P_Fish1_StructN_i;
+	bm->VERTind[FDP_id][1][SN_id] = Demersal_P_Fish2_StructN_i;
+	bm->VERTind[FDP_id][2][SN_id] = Demersal_P_Fish3_StructN_i;
+	bm->VERTind[FDP_id][3][SN_id] = Demersal_P_Fish4_StructN_i;
+	bm->VERTind[FDP_id][4][SN_id] = Demersal_P_Fish5_StructN_i;
+	bm->VERTind[FDP_id][5][SN_id] = Demersal_P_Fish6_StructN_i;
+	bm->VERTind[FDP_id][6][SN_id] = Demersal_P_Fish7_StructN_i;
+	bm->VERTind[FDP_id][7][SN_id] = Demersal_P_Fish8_StructN_i;
+	bm->VERTind[FDP_id][8][SN_id] = Demersal_P_Fish9_StructN_i;
+	bm->VERTind[FDP_id][9][SN_id] = Demersal_P_Fish10_StructN_i;
+	bm->VERTind[FDP_id][0][RN_id] = Demersal_P_Fish1_ResN_i;
+	bm->VERTind[FDP_id][1][RN_id] = Demersal_P_Fish2_ResN_i;
+	bm->VERTind[FDP_id][2][RN_id] = Demersal_P_Fish3_ResN_i;
+	bm->VERTind[FDP_id][3][RN_id] = Demersal_P_Fish4_ResN_i;
+	bm->VERTind[FDP_id][4][RN_id] = Demersal_P_Fish5_ResN_i;
+	bm->VERTind[FDP_id][5][RN_id] = Demersal_P_Fish6_ResN_i;
+	bm->VERTind[FDP_id][6][RN_id] = Demersal_P_Fish7_ResN_i;
+	bm->VERTind[FDP_id][7][RN_id] = Demersal_P_Fish8_ResN_i;
+	bm->VERTind[FDP_id][8][RN_id] = Demersal_P_Fish9_ResN_i;
+	bm->VERTind[FDP_id][9][RN_id] = Demersal_P_Fish10_ResN_i;
+	bm->VERTind[FDP_id][0][DEN_id] = Demersal_P_Fish1_Nums_i;
+	bm->VERTind[FDP_id][1][DEN_id] = Demersal_P_Fish2_Nums_i;
+	bm->VERTind[FDP_id][2][DEN_id] = Demersal_P_Fish3_Nums_i;
+	bm->VERTind[FDP_id][3][DEN_id] = Demersal_P_Fish4_Nums_i;
+	bm->VERTind[FDP_id][4][DEN_id] = Demersal_P_Fish5_Nums_i;
+	bm->VERTind[FDP_id][5][DEN_id] = Demersal_P_Fish6_Nums_i;
+	bm->VERTind[FDP_id][6][DEN_id] = Demersal_P_Fish7_Nums_i;
+	bm->VERTind[FDP_id][7][DEN_id] = Demersal_P_Fish8_Nums_i;
+	bm->VERTind[FDP_id][8][DEN_id] = Demersal_P_Fish9_Nums_i;
+	bm->VERTind[FDP_id][9][DEN_id] = Demersal_P_Fish10_Nums_i;
 	
-	VERTind[SHD_id][0][SN_id] = Shark_D1_StructN_i;
-	VERTind[SHD_id][1][SN_id] = Shark_D2_StructN_i;
-	VERTind[SHD_id][2][SN_id] = Shark_D3_StructN_i;
-	VERTind[SHD_id][3][SN_id] = Shark_D4_StructN_i;
-	VERTind[SHD_id][4][SN_id] = Shark_D5_StructN_i;
-	VERTind[SHD_id][5][SN_id] = Shark_D6_StructN_i;
-	VERTind[SHD_id][6][SN_id] = Shark_D7_StructN_i;
-	VERTind[SHD_id][7][SN_id] = Shark_D8_StructN_i;
-	VERTind[SHD_id][8][SN_id] = Shark_D9_StructN_i;
-	VERTind[SHD_id][9][SN_id] = Shark_D10_StructN_i;
-	VERTind[SHD_id][0][RN_id] = Shark_D1_ResN_i;
-	VERTind[SHD_id][1][RN_id] = Shark_D2_ResN_i;
-	VERTind[SHD_id][2][RN_id] = Shark_D3_ResN_i;
-	VERTind[SHD_id][3][RN_id] = Shark_D4_ResN_i;
-	VERTind[SHD_id][4][RN_id] = Shark_D5_ResN_i;
-	VERTind[SHD_id][5][RN_id] = Shark_D6_ResN_i;
-	VERTind[SHD_id][6][RN_id] = Shark_D7_ResN_i;
-	VERTind[SHD_id][7][RN_id] = Shark_D8_ResN_i;
-	VERTind[SHD_id][8][RN_id] = Shark_D9_ResN_i;
-	VERTind[SHD_id][9][RN_id] = Shark_D10_ResN_i;
-	VERTind[SHD_id][0][DEN_id] = Shark_D1_Nums_i;
-	VERTind[SHD_id][1][DEN_id] = Shark_D2_Nums_i;
-	VERTind[SHD_id][2][DEN_id] = Shark_D3_Nums_i;
-	VERTind[SHD_id][3][DEN_id] = Shark_D4_Nums_i;
-	VERTind[SHD_id][4][DEN_id] = Shark_D5_Nums_i;
-	VERTind[SHD_id][5][DEN_id] = Shark_D6_Nums_i;
-	VERTind[SHD_id][6][DEN_id] = Shark_D7_Nums_i;
-	VERTind[SHD_id][7][DEN_id] = Shark_D8_Nums_i;
-	VERTind[SHD_id][8][DEN_id] = Shark_D9_Nums_i;
-	VERTind[SHD_id][9][DEN_id] = Shark_D10_Nums_i;
+	bm->VERTind[SHD_id][0][SN_id] = Shark_D1_StructN_i;
+	bm->VERTind[SHD_id][1][SN_id] = Shark_D2_StructN_i;
+	bm->VERTind[SHD_id][2][SN_id] = Shark_D3_StructN_i;
+	bm->VERTind[SHD_id][3][SN_id] = Shark_D4_StructN_i;
+	bm->VERTind[SHD_id][4][SN_id] = Shark_D5_StructN_i;
+	bm->VERTind[SHD_id][5][SN_id] = Shark_D6_StructN_i;
+	bm->VERTind[SHD_id][6][SN_id] = Shark_D7_StructN_i;
+	bm->VERTind[SHD_id][7][SN_id] = Shark_D8_StructN_i;
+	bm->VERTind[SHD_id][8][SN_id] = Shark_D9_StructN_i;
+	bm->VERTind[SHD_id][9][SN_id] = Shark_D10_StructN_i;
+	bm->VERTind[SHD_id][0][RN_id] = Shark_D1_ResN_i;
+	bm->VERTind[SHD_id][1][RN_id] = Shark_D2_ResN_i;
+	bm->VERTind[SHD_id][2][RN_id] = Shark_D3_ResN_i;
+	bm->VERTind[SHD_id][3][RN_id] = Shark_D4_ResN_i;
+	bm->VERTind[SHD_id][4][RN_id] = Shark_D5_ResN_i;
+	bm->VERTind[SHD_id][5][RN_id] = Shark_D6_ResN_i;
+	bm->VERTind[SHD_id][6][RN_id] = Shark_D7_ResN_i;
+	bm->VERTind[SHD_id][7][RN_id] = Shark_D8_ResN_i;
+	bm->VERTind[SHD_id][8][RN_id] = Shark_D9_ResN_i;
+	bm->VERTind[SHD_id][9][RN_id] = Shark_D10_ResN_i;
+	bm->VERTind[SHD_id][0][DEN_id] = Shark_D1_Nums_i;
+	bm->VERTind[SHD_id][1][DEN_id] = Shark_D2_Nums_i;
+	bm->VERTind[SHD_id][2][DEN_id] = Shark_D3_Nums_i;
+	bm->VERTind[SHD_id][3][DEN_id] = Shark_D4_Nums_i;
+	bm->VERTind[SHD_id][4][DEN_id] = Shark_D5_Nums_i;
+	bm->VERTind[SHD_id][5][DEN_id] = Shark_D6_Nums_i;
+	bm->VERTind[SHD_id][6][DEN_id] = Shark_D7_Nums_i;
+	bm->VERTind[SHD_id][7][DEN_id] = Shark_D8_Nums_i;
+	bm->VERTind[SHD_id][8][DEN_id] = Shark_D9_Nums_i;
+	bm->VERTind[SHD_id][9][DEN_id] = Shark_D10_Nums_i;
 		
-	VERTind[SHC_id][0][SN_id] = Shark_C1_StructN_i;
-	VERTind[SHC_id][1][SN_id] = Shark_C2_StructN_i;
-	VERTind[SHC_id][2][SN_id] = Shark_C3_StructN_i;
-	VERTind[SHC_id][3][SN_id] = Shark_C4_StructN_i;
-	VERTind[SHC_id][4][SN_id] = Shark_C5_StructN_i;
-	VERTind[SHC_id][5][SN_id] = Shark_C6_StructN_i;
-	VERTind[SHC_id][6][SN_id] = Shark_C7_StructN_i;
-	VERTind[SHC_id][7][SN_id] = Shark_C8_StructN_i;
-	VERTind[SHC_id][8][SN_id] = Shark_C9_StructN_i;
-	VERTind[SHC_id][9][SN_id] = Shark_C10_StructN_i;
-	VERTind[SHC_id][0][RN_id] = Shark_C1_ResN_i;
-	VERTind[SHC_id][1][RN_id] = Shark_C2_ResN_i;
-	VERTind[SHC_id][2][RN_id] = Shark_C3_ResN_i;
-	VERTind[SHC_id][3][RN_id] = Shark_C4_ResN_i;
-	VERTind[SHC_id][4][RN_id] = Shark_C5_ResN_i;
-	VERTind[SHC_id][5][RN_id] = Shark_C6_ResN_i;
-	VERTind[SHC_id][6][RN_id] = Shark_C7_ResN_i;
-	VERTind[SHC_id][7][RN_id] = Shark_C8_ResN_i;
-	VERTind[SHC_id][8][RN_id] = Shark_C9_ResN_i;
-	VERTind[SHC_id][9][RN_id] = Shark_C10_ResN_i;
-	VERTind[SHC_id][0][DEN_id] = Shark_C1_Nums_i;
-	VERTind[SHC_id][1][DEN_id] = Shark_C2_Nums_i;
-	VERTind[SHC_id][2][DEN_id] = Shark_C3_Nums_i;
-	VERTind[SHC_id][3][DEN_id] = Shark_C4_Nums_i;
-	VERTind[SHC_id][4][DEN_id] = Shark_C5_Nums_i;
-	VERTind[SHC_id][5][DEN_id] = Shark_C6_Nums_i;
-	VERTind[SHC_id][6][DEN_id] = Shark_C7_Nums_i;
-	VERTind[SHC_id][7][DEN_id] = Shark_C8_Nums_i;
-	VERTind[SHC_id][8][DEN_id] = Shark_C9_Nums_i;
-	VERTind[SHC_id][9][DEN_id] = Shark_C10_Nums_i;
+	bm->VERTind[SHC_id][0][SN_id] = Shark_C1_StructN_i;
+	bm->VERTind[SHC_id][1][SN_id] = Shark_C2_StructN_i;
+	bm->VERTind[SHC_id][2][SN_id] = Shark_C3_StructN_i;
+	bm->VERTind[SHC_id][3][SN_id] = Shark_C4_StructN_i;
+	bm->VERTind[SHC_id][4][SN_id] = Shark_C5_StructN_i;
+	bm->VERTind[SHC_id][5][SN_id] = Shark_C6_StructN_i;
+	bm->VERTind[SHC_id][6][SN_id] = Shark_C7_StructN_i;
+	bm->VERTind[SHC_id][7][SN_id] = Shark_C8_StructN_i;
+	bm->VERTind[SHC_id][8][SN_id] = Shark_C9_StructN_i;
+	bm->VERTind[SHC_id][9][SN_id] = Shark_C10_StructN_i;
+	bm->VERTind[SHC_id][0][RN_id] = Shark_C1_ResN_i;
+	bm->VERTind[SHC_id][1][RN_id] = Shark_C2_ResN_i;
+	bm->VERTind[SHC_id][2][RN_id] = Shark_C3_ResN_i;
+	bm->VERTind[SHC_id][3][RN_id] = Shark_C4_ResN_i;
+	bm->VERTind[SHC_id][4][RN_id] = Shark_C5_ResN_i;
+	bm->VERTind[SHC_id][5][RN_id] = Shark_C6_ResN_i;
+	bm->VERTind[SHC_id][6][RN_id] = Shark_C7_ResN_i;
+	bm->VERTind[SHC_id][7][RN_id] = Shark_C8_ResN_i;
+	bm->VERTind[SHC_id][8][RN_id] = Shark_C9_ResN_i;
+	bm->VERTind[SHC_id][9][RN_id] = Shark_C10_ResN_i;
+	bm->VERTind[SHC_id][0][DEN_id] = Shark_C1_Nums_i;
+	bm->VERTind[SHC_id][1][DEN_id] = Shark_C2_Nums_i;
+	bm->VERTind[SHC_id][2][DEN_id] = Shark_C3_Nums_i;
+	bm->VERTind[SHC_id][3][DEN_id] = Shark_C4_Nums_i;
+	bm->VERTind[SHC_id][4][DEN_id] = Shark_C5_Nums_i;
+	bm->VERTind[SHC_id][5][DEN_id] = Shark_C6_Nums_i;
+	bm->VERTind[SHC_id][6][DEN_id] = Shark_C7_Nums_i;
+	bm->VERTind[SHC_id][7][DEN_id] = Shark_C8_Nums_i;
+	bm->VERTind[SHC_id][8][DEN_id] = Shark_C9_Nums_i;
+	bm->VERTind[SHC_id][9][DEN_id] = Shark_C10_Nums_i;
 		
-	VERTind[SHB_id][0][SN_id] = Shark_B1_StructN_i;
-	VERTind[SHB_id][1][SN_id] = Shark_B2_StructN_i;
-	VERTind[SHB_id][2][SN_id] = Shark_B3_StructN_i;
-	VERTind[SHB_id][3][SN_id] = Shark_B4_StructN_i;
-	VERTind[SHB_id][4][SN_id] = Shark_B5_StructN_i;
-	VERTind[SHB_id][5][SN_id] = Shark_B6_StructN_i;
-	VERTind[SHB_id][6][SN_id] = Shark_B7_StructN_i;
-	VERTind[SHB_id][7][SN_id] = Shark_B8_StructN_i;
-	VERTind[SHB_id][8][SN_id] = Shark_B9_StructN_i;
-	VERTind[SHB_id][9][SN_id] = Shark_B10_StructN_i;
-	VERTind[SHB_id][0][RN_id] = Shark_B1_ResN_i;
-	VERTind[SHB_id][1][RN_id] = Shark_B2_ResN_i;
-	VERTind[SHB_id][2][RN_id] = Shark_B3_ResN_i;
-	VERTind[SHB_id][3][RN_id] = Shark_B4_ResN_i;
-	VERTind[SHB_id][4][RN_id] = Shark_B5_ResN_i;
-	VERTind[SHB_id][5][RN_id] = Shark_B6_ResN_i;
-	VERTind[SHB_id][6][RN_id] = Shark_B7_ResN_i;
-	VERTind[SHB_id][7][RN_id] = Shark_B8_ResN_i;
-	VERTind[SHB_id][8][RN_id] = Shark_B9_ResN_i;
-	VERTind[SHB_id][9][RN_id] = Shark_B10_ResN_i;
-	VERTind[SHB_id][0][DEN_id] = Shark_B1_Nums_i;
-	VERTind[SHB_id][1][DEN_id] = Shark_B2_Nums_i;
-	VERTind[SHB_id][2][DEN_id] = Shark_B3_Nums_i;
-	VERTind[SHB_id][3][DEN_id] = Shark_B4_Nums_i;
-	VERTind[SHB_id][4][DEN_id] = Shark_B5_Nums_i;
-	VERTind[SHB_id][5][DEN_id] = Shark_B6_Nums_i;
-	VERTind[SHB_id][6][DEN_id] = Shark_B7_Nums_i;
-	VERTind[SHB_id][7][DEN_id] = Shark_B8_Nums_i;
-	VERTind[SHB_id][8][DEN_id] = Shark_B9_Nums_i;
-	VERTind[SHB_id][9][DEN_id] = Shark_B10_Nums_i;
+	bm->VERTind[SHB_id][0][SN_id] = Shark_B1_StructN_i;
+	bm->VERTind[SHB_id][1][SN_id] = Shark_B2_StructN_i;
+	bm->VERTind[SHB_id][2][SN_id] = Shark_B3_StructN_i;
+	bm->VERTind[SHB_id][3][SN_id] = Shark_B4_StructN_i;
+	bm->VERTind[SHB_id][4][SN_id] = Shark_B5_StructN_i;
+	bm->VERTind[SHB_id][5][SN_id] = Shark_B6_StructN_i;
+	bm->VERTind[SHB_id][6][SN_id] = Shark_B7_StructN_i;
+	bm->VERTind[SHB_id][7][SN_id] = Shark_B8_StructN_i;
+	bm->VERTind[SHB_id][8][SN_id] = Shark_B9_StructN_i;
+	bm->VERTind[SHB_id][9][SN_id] = Shark_B10_StructN_i;
+	bm->VERTind[SHB_id][0][RN_id] = Shark_B1_ResN_i;
+	bm->VERTind[SHB_id][1][RN_id] = Shark_B2_ResN_i;
+	bm->VERTind[SHB_id][2][RN_id] = Shark_B3_ResN_i;
+	bm->VERTind[SHB_id][3][RN_id] = Shark_B4_ResN_i;
+	bm->VERTind[SHB_id][4][RN_id] = Shark_B5_ResN_i;
+	bm->VERTind[SHB_id][5][RN_id] = Shark_B6_ResN_i;
+	bm->VERTind[SHB_id][6][RN_id] = Shark_B7_ResN_i;
+	bm->VERTind[SHB_id][7][RN_id] = Shark_B8_ResN_i;
+	bm->VERTind[SHB_id][8][RN_id] = Shark_B9_ResN_i;
+	bm->VERTind[SHB_id][9][RN_id] = Shark_B10_ResN_i;
+	bm->VERTind[SHB_id][0][DEN_id] = Shark_B1_Nums_i;
+	bm->VERTind[SHB_id][1][DEN_id] = Shark_B2_Nums_i;
+	bm->VERTind[SHB_id][2][DEN_id] = Shark_B3_Nums_i;
+	bm->VERTind[SHB_id][3][DEN_id] = Shark_B4_Nums_i;
+	bm->VERTind[SHB_id][4][DEN_id] = Shark_B5_Nums_i;
+	bm->VERTind[SHB_id][5][DEN_id] = Shark_B6_Nums_i;
+	bm->VERTind[SHB_id][6][DEN_id] = Shark_B7_Nums_i;
+	bm->VERTind[SHB_id][7][DEN_id] = Shark_B8_Nums_i;
+	bm->VERTind[SHB_id][8][DEN_id] = Shark_B9_Nums_i;
+	bm->VERTind[SHB_id][9][DEN_id] = Shark_B10_Nums_i;
 
-	VERTind[SHP_id][0][SN_id] = Shark_P1_StructN_i;
-	VERTind[SHP_id][1][SN_id] = Shark_P2_StructN_i;
-	VERTind[SHP_id][2][SN_id] = Shark_P3_StructN_i;
-	VERTind[SHP_id][3][SN_id] = Shark_P4_StructN_i;
-	VERTind[SHP_id][4][SN_id] = Shark_P5_StructN_i;
-	VERTind[SHP_id][5][SN_id] = Shark_P6_StructN_i;
-	VERTind[SHP_id][6][SN_id] = Shark_P7_StructN_i;
-	VERTind[SHP_id][7][SN_id] = Shark_P8_StructN_i;
-	VERTind[SHP_id][8][SN_id] = Shark_P9_StructN_i;
-	VERTind[SHP_id][9][SN_id] = Shark_P10_StructN_i;
-	VERTind[SHP_id][0][RN_id] = Shark_P1_ResN_i;
-	VERTind[SHP_id][1][RN_id] = Shark_P2_ResN_i;
-	VERTind[SHP_id][2][RN_id] = Shark_P3_ResN_i;
-	VERTind[SHP_id][3][RN_id] = Shark_P4_ResN_i;
-	VERTind[SHP_id][4][RN_id] = Shark_P5_ResN_i;
-	VERTind[SHP_id][5][RN_id] = Shark_P6_ResN_i;
-	VERTind[SHP_id][6][RN_id] = Shark_P7_ResN_i;
-	VERTind[SHP_id][7][RN_id] = Shark_P8_ResN_i;
-	VERTind[SHP_id][8][RN_id] = Shark_P9_ResN_i;
-	VERTind[SHP_id][9][RN_id] = Shark_P10_ResN_i;
-	VERTind[SHP_id][0][DEN_id] = Shark_P1_Nums_i;
-	VERTind[SHP_id][1][DEN_id] = Shark_P2_Nums_i;
-	VERTind[SHP_id][2][DEN_id] = Shark_P3_Nums_i;
-	VERTind[SHP_id][3][DEN_id] = Shark_P4_Nums_i;
-	VERTind[SHP_id][4][DEN_id] = Shark_P5_Nums_i;
-	VERTind[SHP_id][5][DEN_id] = Shark_P6_Nums_i;
-	VERTind[SHP_id][6][DEN_id] = Shark_P7_Nums_i;
-	VERTind[SHP_id][7][DEN_id] = Shark_P8_Nums_i;
-	VERTind[SHP_id][8][DEN_id] = Shark_P9_Nums_i;
-	VERTind[SHP_id][9][DEN_id] = Shark_P10_Nums_i;
+	bm->VERTind[SHP_id][0][SN_id] = Shark_P1_StructN_i;
+	bm->VERTind[SHP_id][1][SN_id] = Shark_P2_StructN_i;
+	bm->VERTind[SHP_id][2][SN_id] = Shark_P3_StructN_i;
+	bm->VERTind[SHP_id][3][SN_id] = Shark_P4_StructN_i;
+	bm->VERTind[SHP_id][4][SN_id] = Shark_P5_StructN_i;
+	bm->VERTind[SHP_id][5][SN_id] = Shark_P6_StructN_i;
+	bm->VERTind[SHP_id][6][SN_id] = Shark_P7_StructN_i;
+	bm->VERTind[SHP_id][7][SN_id] = Shark_P8_StructN_i;
+	bm->VERTind[SHP_id][8][SN_id] = Shark_P9_StructN_i;
+	bm->VERTind[SHP_id][9][SN_id] = Shark_P10_StructN_i;
+	bm->VERTind[SHP_id][0][RN_id] = Shark_P1_ResN_i;
+	bm->VERTind[SHP_id][1][RN_id] = Shark_P2_ResN_i;
+	bm->VERTind[SHP_id][2][RN_id] = Shark_P3_ResN_i;
+	bm->VERTind[SHP_id][3][RN_id] = Shark_P4_ResN_i;
+	bm->VERTind[SHP_id][4][RN_id] = Shark_P5_ResN_i;
+	bm->VERTind[SHP_id][5][RN_id] = Shark_P6_ResN_i;
+	bm->VERTind[SHP_id][6][RN_id] = Shark_P7_ResN_i;
+	bm->VERTind[SHP_id][7][RN_id] = Shark_P8_ResN_i;
+	bm->VERTind[SHP_id][8][RN_id] = Shark_P9_ResN_i;
+	bm->VERTind[SHP_id][9][RN_id] = Shark_P10_ResN_i;
+	bm->VERTind[SHP_id][0][DEN_id] = Shark_P1_Nums_i;
+	bm->VERTind[SHP_id][1][DEN_id] = Shark_P2_Nums_i;
+	bm->VERTind[SHP_id][2][DEN_id] = Shark_P3_Nums_i;
+	bm->VERTind[SHP_id][3][DEN_id] = Shark_P4_Nums_i;
+	bm->VERTind[SHP_id][4][DEN_id] = Shark_P5_Nums_i;
+	bm->VERTind[SHP_id][5][DEN_id] = Shark_P6_Nums_i;
+	bm->VERTind[SHP_id][6][DEN_id] = Shark_P7_Nums_i;
+	bm->VERTind[SHP_id][7][DEN_id] = Shark_P8_Nums_i;
+	bm->VERTind[SHP_id][8][DEN_id] = Shark_P9_Nums_i;
+	bm->VERTind[SHP_id][9][DEN_id] = Shark_P10_Nums_i;
 		
-	VERTind[SHR_id][0][SN_id] = Shark_R1_StructN_i;
-	VERTind[SHR_id][1][SN_id] = Shark_R2_StructN_i;
-	VERTind[SHR_id][2][SN_id] = Shark_R3_StructN_i;
-	VERTind[SHR_id][3][SN_id] = Shark_R4_StructN_i;
-	VERTind[SHR_id][4][SN_id] = Shark_R5_StructN_i;
-	VERTind[SHR_id][5][SN_id] = Shark_R6_StructN_i;
-	VERTind[SHR_id][6][SN_id] = Shark_R7_StructN_i;
-	VERTind[SHR_id][7][SN_id] = Shark_R8_StructN_i;
-	VERTind[SHR_id][8][SN_id] = Shark_R9_StructN_i;
-	VERTind[SHR_id][9][SN_id] = Shark_R10_StructN_i;
-	VERTind[SHR_id][0][RN_id] = Shark_R1_ResN_i;
-	VERTind[SHR_id][1][RN_id] = Shark_R2_ResN_i;
-	VERTind[SHR_id][2][RN_id] = Shark_R3_ResN_i;
-	VERTind[SHR_id][3][RN_id] = Shark_R4_ResN_i;
-	VERTind[SHR_id][4][RN_id] = Shark_R5_ResN_i;
-	VERTind[SHR_id][5][RN_id] = Shark_R6_ResN_i;
-	VERTind[SHR_id][6][RN_id] = Shark_R7_ResN_i;
-	VERTind[SHR_id][7][RN_id] = Shark_R8_ResN_i;
-	VERTind[SHR_id][8][RN_id] = Shark_R9_ResN_i;
-	VERTind[SHR_id][9][RN_id] = Shark_R10_ResN_i;
-	VERTind[SHR_id][0][DEN_id] = Shark_R1_Nums_i;
-	VERTind[SHR_id][1][DEN_id] = Shark_R2_Nums_i;
-	VERTind[SHR_id][2][DEN_id] = Shark_R3_Nums_i;
-	VERTind[SHR_id][3][DEN_id] = Shark_R4_Nums_i;
-	VERTind[SHR_id][4][DEN_id] = Shark_R5_Nums_i;
-	VERTind[SHR_id][5][DEN_id] = Shark_R6_Nums_i;
-	VERTind[SHR_id][6][DEN_id] = Shark_R7_Nums_i;
-	VERTind[SHR_id][7][DEN_id] = Shark_R8_Nums_i;
-	VERTind[SHR_id][8][DEN_id] = Shark_R9_Nums_i;
-	VERTind[SHR_id][9][DEN_id] = Shark_R10_Nums_i;
+	bm->VERTind[SHR_id][0][SN_id] = Shark_R1_StructN_i;
+	bm->VERTind[SHR_id][1][SN_id] = Shark_R2_StructN_i;
+	bm->VERTind[SHR_id][2][SN_id] = Shark_R3_StructN_i;
+	bm->VERTind[SHR_id][3][SN_id] = Shark_R4_StructN_i;
+	bm->VERTind[SHR_id][4][SN_id] = Shark_R5_StructN_i;
+	bm->VERTind[SHR_id][5][SN_id] = Shark_R6_StructN_i;
+	bm->VERTind[SHR_id][6][SN_id] = Shark_R7_StructN_i;
+	bm->VERTind[SHR_id][7][SN_id] = Shark_R8_StructN_i;
+	bm->VERTind[SHR_id][8][SN_id] = Shark_R9_StructN_i;
+	bm->VERTind[SHR_id][9][SN_id] = Shark_R10_StructN_i;
+	bm->VERTind[SHR_id][0][RN_id] = Shark_R1_ResN_i;
+	bm->VERTind[SHR_id][1][RN_id] = Shark_R2_ResN_i;
+	bm->VERTind[SHR_id][2][RN_id] = Shark_R3_ResN_i;
+	bm->VERTind[SHR_id][3][RN_id] = Shark_R4_ResN_i;
+	bm->VERTind[SHR_id][4][RN_id] = Shark_R5_ResN_i;
+	bm->VERTind[SHR_id][5][RN_id] = Shark_R6_ResN_i;
+	bm->VERTind[SHR_id][6][RN_id] = Shark_R7_ResN_i;
+	bm->VERTind[SHR_id][7][RN_id] = Shark_R8_ResN_i;
+	bm->VERTind[SHR_id][8][RN_id] = Shark_R9_ResN_i;
+	bm->VERTind[SHR_id][9][RN_id] = Shark_R10_ResN_i;
+	bm->VERTind[SHR_id][0][DEN_id] = Shark_R1_Nums_i;
+	bm->VERTind[SHR_id][1][DEN_id] = Shark_R2_Nums_i;
+	bm->VERTind[SHR_id][2][DEN_id] = Shark_R3_Nums_i;
+	bm->VERTind[SHR_id][3][DEN_id] = Shark_R4_Nums_i;
+	bm->VERTind[SHR_id][4][DEN_id] = Shark_R5_Nums_i;
+	bm->VERTind[SHR_id][5][DEN_id] = Shark_R6_Nums_i;
+	bm->VERTind[SHR_id][6][DEN_id] = Shark_R7_Nums_i;
+	bm->VERTind[SHR_id][7][DEN_id] = Shark_R8_Nums_i;
+	bm->VERTind[SHR_id][8][DEN_id] = Shark_R9_Nums_i;
+	bm->VERTind[SHR_id][9][DEN_id] = Shark_R10_Nums_i;
 
-	VERTind[SSK_id][0][SN_id] = SkateRay1_StructN_i;
-	VERTind[SSK_id][1][SN_id] = SkateRay2_StructN_i;
-	VERTind[SSK_id][2][SN_id] = SkateRay3_StructN_i;
-	VERTind[SSK_id][3][SN_id] = SkateRay4_StructN_i;
-	VERTind[SSK_id][4][SN_id] = SkateRay5_StructN_i;
-	VERTind[SSK_id][5][SN_id] = SkateRay6_StructN_i;
-	VERTind[SSK_id][6][SN_id] = SkateRay7_StructN_i;
-	VERTind[SSK_id][7][SN_id] = SkateRay8_StructN_i;
-	VERTind[SSK_id][8][SN_id] = SkateRay9_StructN_i;
-	VERTind[SSK_id][9][SN_id] = SkateRay10_StructN_i;
-	VERTind[SSK_id][0][RN_id] = SkateRay1_ResN_i;
-	VERTind[SSK_id][1][RN_id] = SkateRay2_ResN_i;
-	VERTind[SSK_id][2][RN_id] = SkateRay3_ResN_i;
-	VERTind[SSK_id][3][RN_id] = SkateRay4_ResN_i;
-	VERTind[SSK_id][4][RN_id] = SkateRay5_ResN_i;
-	VERTind[SSK_id][5][RN_id] = SkateRay6_ResN_i;
-	VERTind[SSK_id][6][RN_id] = SkateRay7_ResN_i;
-	VERTind[SSK_id][7][RN_id] = SkateRay8_ResN_i;
-	VERTind[SSK_id][8][RN_id] = SkateRay9_ResN_i;
-	VERTind[SSK_id][9][RN_id] = SkateRay10_ResN_i;
-	VERTind[SSK_id][0][DEN_id] = SkateRay1_Nums_i;
-	VERTind[SSK_id][1][DEN_id] = SkateRay2_Nums_i;
-	VERTind[SSK_id][2][DEN_id] = SkateRay3_Nums_i;
-	VERTind[SSK_id][3][DEN_id] = SkateRay4_Nums_i;
-	VERTind[SSK_id][4][DEN_id] = SkateRay5_Nums_i;
-	VERTind[SSK_id][5][DEN_id] = SkateRay6_Nums_i;
-	VERTind[SSK_id][6][DEN_id] = SkateRay7_Nums_i;
-	VERTind[SSK_id][7][DEN_id] = SkateRay8_Nums_i;
-	VERTind[SSK_id][8][DEN_id] = SkateRay9_Nums_i;
-	VERTind[SSK_id][9][DEN_id] = SkateRay10_Nums_i;
+	bm->VERTind[SSK_id][0][SN_id] = SkateRay1_StructN_i;
+	bm->VERTind[SSK_id][1][SN_id] = SkateRay2_StructN_i;
+	bm->VERTind[SSK_id][2][SN_id] = SkateRay3_StructN_i;
+	bm->VERTind[SSK_id][3][SN_id] = SkateRay4_StructN_i;
+	bm->VERTind[SSK_id][4][SN_id] = SkateRay5_StructN_i;
+	bm->VERTind[SSK_id][5][SN_id] = SkateRay6_StructN_i;
+	bm->VERTind[SSK_id][6][SN_id] = SkateRay7_StructN_i;
+	bm->VERTind[SSK_id][7][SN_id] = SkateRay8_StructN_i;
+	bm->VERTind[SSK_id][8][SN_id] = SkateRay9_StructN_i;
+	bm->VERTind[SSK_id][9][SN_id] = SkateRay10_StructN_i;
+	bm->VERTind[SSK_id][0][RN_id] = SkateRay1_ResN_i;
+	bm->VERTind[SSK_id][1][RN_id] = SkateRay2_ResN_i;
+	bm->VERTind[SSK_id][2][RN_id] = SkateRay3_ResN_i;
+	bm->VERTind[SSK_id][3][RN_id] = SkateRay4_ResN_i;
+	bm->VERTind[SSK_id][4][RN_id] = SkateRay5_ResN_i;
+	bm->VERTind[SSK_id][5][RN_id] = SkateRay6_ResN_i;
+	bm->VERTind[SSK_id][6][RN_id] = SkateRay7_ResN_i;
+	bm->VERTind[SSK_id][7][RN_id] = SkateRay8_ResN_i;
+	bm->VERTind[SSK_id][8][RN_id] = SkateRay9_ResN_i;
+	bm->VERTind[SSK_id][9][RN_id] = SkateRay10_ResN_i;
+	bm->VERTind[SSK_id][0][DEN_id] = SkateRay1_Nums_i;
+	bm->VERTind[SSK_id][1][DEN_id] = SkateRay2_Nums_i;
+	bm->VERTind[SSK_id][2][DEN_id] = SkateRay3_Nums_i;
+	bm->VERTind[SSK_id][3][DEN_id] = SkateRay4_Nums_i;
+	bm->VERTind[SSK_id][4][DEN_id] = SkateRay5_Nums_i;
+	bm->VERTind[SSK_id][5][DEN_id] = SkateRay6_Nums_i;
+	bm->VERTind[SSK_id][6][DEN_id] = SkateRay7_Nums_i;
+	bm->VERTind[SSK_id][7][DEN_id] = SkateRay8_Nums_i;
+	bm->VERTind[SSK_id][8][DEN_id] = SkateRay9_Nums_i;
+	bm->VERTind[SSK_id][9][DEN_id] = SkateRay10_Nums_i;
 
-	VERTind[SB_id][0][SN_id] = Seabird1_StructN_i;
-	VERTind[SB_id][1][SN_id] = Seabird2_StructN_i;
-	VERTind[SB_id][2][SN_id] = Seabird3_StructN_i;
-	VERTind[SB_id][3][SN_id] = Seabird4_StructN_i;
-	VERTind[SB_id][4][SN_id] = Seabird5_StructN_i;
-	VERTind[SB_id][5][SN_id] = Seabird6_StructN_i;
-	VERTind[SB_id][6][SN_id] = Seabird7_StructN_i;
-	VERTind[SB_id][7][SN_id] = Seabird8_StructN_i;
-	VERTind[SB_id][8][SN_id] = Seabird9_StructN_i;
-	VERTind[SB_id][9][SN_id] = Seabird10_StructN_i;
-	VERTind[SB_id][0][RN_id] = Seabird1_ResN_i;
-	VERTind[SB_id][1][RN_id] = Seabird2_ResN_i;
-	VERTind[SB_id][2][RN_id] = Seabird3_ResN_i;
-	VERTind[SB_id][3][RN_id] = Seabird4_ResN_i;
-	VERTind[SB_id][4][RN_id] = Seabird5_ResN_i;
-	VERTind[SB_id][5][RN_id] = Seabird6_ResN_i;
-	VERTind[SB_id][6][RN_id] = Seabird7_ResN_i;
-	VERTind[SB_id][7][RN_id] = Seabird8_ResN_i;
-	VERTind[SB_id][8][RN_id] = Seabird9_ResN_i;
-	VERTind[SB_id][9][RN_id] = Seabird10_ResN_i;
-	VERTind[SB_id][0][DEN_id] = Seabird1_Nums_i;
-	VERTind[SB_id][1][DEN_id] = Seabird2_Nums_i;
-	VERTind[SB_id][2][DEN_id] = Seabird3_Nums_i;
-	VERTind[SB_id][3][DEN_id] = Seabird4_Nums_i;
-	VERTind[SB_id][4][DEN_id] = Seabird5_Nums_i;
-	VERTind[SB_id][5][DEN_id] = Seabird6_Nums_i;
-	VERTind[SB_id][6][DEN_id] = Seabird7_Nums_i;
-	VERTind[SB_id][7][DEN_id] = Seabird8_Nums_i;
-	VERTind[SB_id][8][DEN_id] = Seabird9_Nums_i;
-	VERTind[SB_id][9][DEN_id] = Seabird10_Nums_i;
+	bm->VERTind[SB_id][0][SN_id] = Seabird1_StructN_i;
+	bm->VERTind[SB_id][1][SN_id] = Seabird2_StructN_i;
+	bm->VERTind[SB_id][2][SN_id] = Seabird3_StructN_i;
+	bm->VERTind[SB_id][3][SN_id] = Seabird4_StructN_i;
+	bm->VERTind[SB_id][4][SN_id] = Seabird5_StructN_i;
+	bm->VERTind[SB_id][5][SN_id] = Seabird6_StructN_i;
+	bm->VERTind[SB_id][6][SN_id] = Seabird7_StructN_i;
+	bm->VERTind[SB_id][7][SN_id] = Seabird8_StructN_i;
+	bm->VERTind[SB_id][8][SN_id] = Seabird9_StructN_i;
+	bm->VERTind[SB_id][9][SN_id] = Seabird10_StructN_i;
+	bm->VERTind[SB_id][0][RN_id] = Seabird1_ResN_i;
+	bm->VERTind[SB_id][1][RN_id] = Seabird2_ResN_i;
+	bm->VERTind[SB_id][2][RN_id] = Seabird3_ResN_i;
+	bm->VERTind[SB_id][3][RN_id] = Seabird4_ResN_i;
+	bm->VERTind[SB_id][4][RN_id] = Seabird5_ResN_i;
+	bm->VERTind[SB_id][5][RN_id] = Seabird6_ResN_i;
+	bm->VERTind[SB_id][6][RN_id] = Seabird7_ResN_i;
+	bm->VERTind[SB_id][7][RN_id] = Seabird8_ResN_i;
+	bm->VERTind[SB_id][8][RN_id] = Seabird9_ResN_i;
+	bm->VERTind[SB_id][9][RN_id] = Seabird10_ResN_i;
+	bm->VERTind[SB_id][0][DEN_id] = Seabird1_Nums_i;
+	bm->VERTind[SB_id][1][DEN_id] = Seabird2_Nums_i;
+	bm->VERTind[SB_id][2][DEN_id] = Seabird3_Nums_i;
+	bm->VERTind[SB_id][3][DEN_id] = Seabird4_Nums_i;
+	bm->VERTind[SB_id][4][DEN_id] = Seabird5_Nums_i;
+	bm->VERTind[SB_id][5][DEN_id] = Seabird6_Nums_i;
+	bm->VERTind[SB_id][6][DEN_id] = Seabird7_Nums_i;
+	bm->VERTind[SB_id][7][DEN_id] = Seabird8_Nums_i;
+	bm->VERTind[SB_id][8][DEN_id] = Seabird9_Nums_i;
+	bm->VERTind[SB_id][9][DEN_id] = Seabird10_Nums_i;
 		
-	VERTind[SP_id][0][SN_id] = Penguin1_StructN_i;
-	VERTind[SP_id][1][SN_id] = Penguin2_StructN_i;
-	VERTind[SP_id][2][SN_id] = Penguin3_StructN_i;
-	VERTind[SP_id][3][SN_id] = Penguin4_StructN_i;
-	VERTind[SP_id][4][SN_id] = Penguin5_StructN_i;
-	VERTind[SP_id][5][SN_id] = Penguin6_StructN_i;
-	VERTind[SP_id][6][SN_id] = Penguin7_StructN_i;
-	VERTind[SP_id][7][SN_id] = Penguin8_StructN_i;
-	VERTind[SP_id][8][SN_id] = Penguin9_StructN_i;
-	VERTind[SP_id][9][SN_id] = Penguin10_StructN_i;
-	VERTind[SP_id][0][RN_id] = Penguin1_ResN_i;
-	VERTind[SP_id][1][RN_id] = Penguin2_ResN_i;
-	VERTind[SP_id][2][RN_id] = Penguin3_ResN_i;
-	VERTind[SP_id][3][RN_id] = Penguin4_ResN_i;
-	VERTind[SP_id][4][RN_id] = Penguin5_ResN_i;
-	VERTind[SP_id][5][RN_id] = Penguin6_ResN_i;
-	VERTind[SP_id][6][RN_id] = Penguin7_ResN_i;
-	VERTind[SP_id][7][RN_id] = Penguin8_ResN_i;
-	VERTind[SP_id][8][RN_id] = Penguin9_ResN_i;
-	VERTind[SP_id][9][RN_id] = Penguin10_ResN_i;
-	VERTind[SP_id][0][DEN_id] = Penguin1_Nums_i;
-	VERTind[SP_id][1][DEN_id] = Penguin2_Nums_i;
-	VERTind[SP_id][2][DEN_id] = Penguin3_Nums_i;
-	VERTind[SP_id][3][DEN_id] = Penguin4_Nums_i;
-	VERTind[SP_id][4][DEN_id] = Penguin5_Nums_i;
-	VERTind[SP_id][5][DEN_id] = Penguin6_Nums_i;
-	VERTind[SP_id][6][DEN_id] = Penguin7_Nums_i;
-	VERTind[SP_id][7][DEN_id] = Penguin8_Nums_i;
-	VERTind[SP_id][8][DEN_id] = Penguin9_Nums_i;
-	VERTind[SP_id][9][DEN_id] = Penguin10_Nums_i;
+	bm->VERTind[SP_id][0][SN_id] = Penguin1_StructN_i;
+	bm->VERTind[SP_id][1][SN_id] = Penguin2_StructN_i;
+	bm->VERTind[SP_id][2][SN_id] = Penguin3_StructN_i;
+	bm->VERTind[SP_id][3][SN_id] = Penguin4_StructN_i;
+	bm->VERTind[SP_id][4][SN_id] = Penguin5_StructN_i;
+	bm->VERTind[SP_id][5][SN_id] = Penguin6_StructN_i;
+	bm->VERTind[SP_id][6][SN_id] = Penguin7_StructN_i;
+	bm->VERTind[SP_id][7][SN_id] = Penguin8_StructN_i;
+	bm->VERTind[SP_id][8][SN_id] = Penguin9_StructN_i;
+	bm->VERTind[SP_id][9][SN_id] = Penguin10_StructN_i;
+	bm->VERTind[SP_id][0][RN_id] = Penguin1_ResN_i;
+	bm->VERTind[SP_id][1][RN_id] = Penguin2_ResN_i;
+	bm->VERTind[SP_id][2][RN_id] = Penguin3_ResN_i;
+	bm->VERTind[SP_id][3][RN_id] = Penguin4_ResN_i;
+	bm->VERTind[SP_id][4][RN_id] = Penguin5_ResN_i;
+	bm->VERTind[SP_id][5][RN_id] = Penguin6_ResN_i;
+	bm->VERTind[SP_id][6][RN_id] = Penguin7_ResN_i;
+	bm->VERTind[SP_id][7][RN_id] = Penguin8_ResN_i;
+	bm->VERTind[SP_id][8][RN_id] = Penguin9_ResN_i;
+	bm->VERTind[SP_id][9][RN_id] = Penguin10_ResN_i;
+	bm->VERTind[SP_id][0][DEN_id] = Penguin1_Nums_i;
+	bm->VERTind[SP_id][1][DEN_id] = Penguin2_Nums_i;
+	bm->VERTind[SP_id][2][DEN_id] = Penguin3_Nums_i;
+	bm->VERTind[SP_id][3][DEN_id] = Penguin4_Nums_i;
+	bm->VERTind[SP_id][4][DEN_id] = Penguin5_Nums_i;
+	bm->VERTind[SP_id][5][DEN_id] = Penguin6_Nums_i;
+	bm->VERTind[SP_id][6][DEN_id] = Penguin7_Nums_i;
+	bm->VERTind[SP_id][7][DEN_id] = Penguin8_Nums_i;
+	bm->VERTind[SP_id][8][DEN_id] = Penguin9_Nums_i;
+	bm->VERTind[SP_id][9][DEN_id] = Penguin10_Nums_i;
 			
-	VERTind[PIN_id][0][SN_id] = Pinniped1_StructN_i;
-	VERTind[PIN_id][1][SN_id] = Pinniped2_StructN_i;
-	VERTind[PIN_id][2][SN_id] = Pinniped3_StructN_i;
-	VERTind[PIN_id][3][SN_id] = Pinniped4_StructN_i;
-	VERTind[PIN_id][4][SN_id] = Pinniped5_StructN_i;
-	VERTind[PIN_id][5][SN_id] = Pinniped6_StructN_i;
-	VERTind[PIN_id][6][SN_id] = Pinniped7_StructN_i;
-	VERTind[PIN_id][7][SN_id] = Pinniped8_StructN_i;
-	VERTind[PIN_id][8][SN_id] = Pinniped9_StructN_i;
-	VERTind[PIN_id][9][SN_id] = Pinniped10_StructN_i;
-	VERTind[PIN_id][0][RN_id] = Pinniped1_ResN_i;
-	VERTind[PIN_id][1][RN_id] = Pinniped2_ResN_i;
-	VERTind[PIN_id][2][RN_id] = Pinniped3_ResN_i;
-	VERTind[PIN_id][3][RN_id] = Pinniped4_ResN_i;
-	VERTind[PIN_id][4][RN_id] = Pinniped5_ResN_i;
-	VERTind[PIN_id][5][RN_id] = Pinniped6_ResN_i;
-	VERTind[PIN_id][6][RN_id] = Pinniped7_ResN_i;
-	VERTind[PIN_id][7][RN_id] = Pinniped8_ResN_i;
-	VERTind[PIN_id][8][RN_id] = Pinniped9_ResN_i;
-	VERTind[PIN_id][9][RN_id] = Pinniped10_ResN_i;
-	VERTind[PIN_id][0][DEN_id] = Pinniped1_Nums_i;
-	VERTind[PIN_id][1][DEN_id] = Pinniped2_Nums_i;
-	VERTind[PIN_id][2][DEN_id] = Pinniped3_Nums_i;
-	VERTind[PIN_id][3][DEN_id] = Pinniped4_Nums_i;
-	VERTind[PIN_id][4][DEN_id] = Pinniped5_Nums_i;
-	VERTind[PIN_id][5][DEN_id] = Pinniped6_Nums_i;
-	VERTind[PIN_id][6][DEN_id] = Pinniped7_Nums_i;
-	VERTind[PIN_id][7][DEN_id] = Pinniped8_Nums_i;
-	VERTind[PIN_id][8][DEN_id] = Pinniped9_Nums_i;
-	VERTind[PIN_id][9][DEN_id] = Pinniped10_Nums_i;
+	bm->VERTind[PIN_id][0][SN_id] = Pinniped1_StructN_i;
+	bm->VERTind[PIN_id][1][SN_id] = Pinniped2_StructN_i;
+	bm->VERTind[PIN_id][2][SN_id] = Pinniped3_StructN_i;
+	bm->VERTind[PIN_id][3][SN_id] = Pinniped4_StructN_i;
+	bm->VERTind[PIN_id][4][SN_id] = Pinniped5_StructN_i;
+	bm->VERTind[PIN_id][5][SN_id] = Pinniped6_StructN_i;
+	bm->VERTind[PIN_id][6][SN_id] = Pinniped7_StructN_i;
+	bm->VERTind[PIN_id][7][SN_id] = Pinniped8_StructN_i;
+	bm->VERTind[PIN_id][8][SN_id] = Pinniped9_StructN_i;
+	bm->VERTind[PIN_id][9][SN_id] = Pinniped10_StructN_i;
+	bm->VERTind[PIN_id][0][RN_id] = Pinniped1_ResN_i;
+	bm->VERTind[PIN_id][1][RN_id] = Pinniped2_ResN_i;
+	bm->VERTind[PIN_id][2][RN_id] = Pinniped3_ResN_i;
+	bm->VERTind[PIN_id][3][RN_id] = Pinniped4_ResN_i;
+	bm->VERTind[PIN_id][4][RN_id] = Pinniped5_ResN_i;
+	bm->VERTind[PIN_id][5][RN_id] = Pinniped6_ResN_i;
+	bm->VERTind[PIN_id][6][RN_id] = Pinniped7_ResN_i;
+	bm->VERTind[PIN_id][7][RN_id] = Pinniped8_ResN_i;
+	bm->VERTind[PIN_id][8][RN_id] = Pinniped9_ResN_i;
+	bm->VERTind[PIN_id][9][RN_id] = Pinniped10_ResN_i;
+	bm->VERTind[PIN_id][0][DEN_id] = Pinniped1_Nums_i;
+	bm->VERTind[PIN_id][1][DEN_id] = Pinniped2_Nums_i;
+	bm->VERTind[PIN_id][2][DEN_id] = Pinniped3_Nums_i;
+	bm->VERTind[PIN_id][3][DEN_id] = Pinniped4_Nums_i;
+	bm->VERTind[PIN_id][4][DEN_id] = Pinniped5_Nums_i;
+	bm->VERTind[PIN_id][5][DEN_id] = Pinniped6_Nums_i;
+	bm->VERTind[PIN_id][6][DEN_id] = Pinniped7_Nums_i;
+	bm->VERTind[PIN_id][7][DEN_id] = Pinniped8_Nums_i;
+	bm->VERTind[PIN_id][8][DEN_id] = Pinniped9_Nums_i;
+	bm->VERTind[PIN_id][9][DEN_id] = Pinniped10_Nums_i;
 	
-	VERTind[REP_id][0][SN_id] = Reptile1_StructN_i;
-	VERTind[REP_id][1][SN_id] = Reptile2_StructN_i;
-	VERTind[REP_id][2][SN_id] = Reptile3_StructN_i;
-	VERTind[REP_id][3][SN_id] = Reptile4_StructN_i;
-	VERTind[REP_id][4][SN_id] = Reptile5_StructN_i;
-	VERTind[REP_id][5][SN_id] = Reptile6_StructN_i;
-	VERTind[REP_id][6][SN_id] = Reptile7_StructN_i;
-	VERTind[REP_id][7][SN_id] = Reptile8_StructN_i;
-	VERTind[REP_id][8][SN_id] = Reptile9_StructN_i;
-	VERTind[REP_id][9][SN_id] = Reptile10_StructN_i;
-	VERTind[REP_id][0][RN_id] = Reptile1_ResN_i;
-	VERTind[REP_id][1][RN_id] = Reptile2_ResN_i;
-	VERTind[REP_id][2][RN_id] = Reptile3_ResN_i;
-	VERTind[REP_id][3][RN_id] = Reptile4_ResN_i;
-	VERTind[REP_id][4][RN_id] = Reptile5_ResN_i;
-	VERTind[REP_id][5][RN_id] = Reptile6_ResN_i;
-	VERTind[REP_id][6][RN_id] = Reptile7_ResN_i;
-	VERTind[REP_id][7][RN_id] = Reptile8_ResN_i;
-	VERTind[REP_id][8][RN_id] = Reptile9_ResN_i;
-	VERTind[REP_id][9][RN_id] = Reptile10_ResN_i;
-	VERTind[REP_id][0][DEN_id] = Reptile1_Nums_i;
-	VERTind[REP_id][1][DEN_id] = Reptile2_Nums_i;
-	VERTind[REP_id][2][DEN_id] = Reptile3_Nums_i;
-	VERTind[REP_id][3][DEN_id] = Reptile4_Nums_i;
-	VERTind[REP_id][4][DEN_id] = Reptile5_Nums_i;
-	VERTind[REP_id][5][DEN_id] = Reptile6_Nums_i;
-	VERTind[REP_id][6][DEN_id] = Reptile7_Nums_i;
-	VERTind[REP_id][7][DEN_id] = Reptile8_Nums_i;
-	VERTind[REP_id][8][DEN_id] = Reptile9_Nums_i;
-	VERTind[REP_id][9][DEN_id] = Reptile10_Nums_i;
+	bm->VERTind[REP_id][0][SN_id] = Reptile1_StructN_i;
+	bm->VERTind[REP_id][1][SN_id] = Reptile2_StructN_i;
+	bm->VERTind[REP_id][2][SN_id] = Reptile3_StructN_i;
+	bm->VERTind[REP_id][3][SN_id] = Reptile4_StructN_i;
+	bm->VERTind[REP_id][4][SN_id] = Reptile5_StructN_i;
+	bm->VERTind[REP_id][5][SN_id] = Reptile6_StructN_i;
+	bm->VERTind[REP_id][6][SN_id] = Reptile7_StructN_i;
+	bm->VERTind[REP_id][7][SN_id] = Reptile8_StructN_i;
+	bm->VERTind[REP_id][8][SN_id] = Reptile9_StructN_i;
+	bm->VERTind[REP_id][9][SN_id] = Reptile10_StructN_i;
+	bm->VERTind[REP_id][0][RN_id] = Reptile1_ResN_i;
+	bm->VERTind[REP_id][1][RN_id] = Reptile2_ResN_i;
+	bm->VERTind[REP_id][2][RN_id] = Reptile3_ResN_i;
+	bm->VERTind[REP_id][3][RN_id] = Reptile4_ResN_i;
+	bm->VERTind[REP_id][4][RN_id] = Reptile5_ResN_i;
+	bm->VERTind[REP_id][5][RN_id] = Reptile6_ResN_i;
+	bm->VERTind[REP_id][6][RN_id] = Reptile7_ResN_i;
+	bm->VERTind[REP_id][7][RN_id] = Reptile8_ResN_i;
+	bm->VERTind[REP_id][8][RN_id] = Reptile9_ResN_i;
+	bm->VERTind[REP_id][9][RN_id] = Reptile10_ResN_i;
+	bm->VERTind[REP_id][0][DEN_id] = Reptile1_Nums_i;
+	bm->VERTind[REP_id][1][DEN_id] = Reptile2_Nums_i;
+	bm->VERTind[REP_id][2][DEN_id] = Reptile3_Nums_i;
+	bm->VERTind[REP_id][3][DEN_id] = Reptile4_Nums_i;
+	bm->VERTind[REP_id][4][DEN_id] = Reptile5_Nums_i;
+	bm->VERTind[REP_id][5][DEN_id] = Reptile6_Nums_i;
+	bm->VERTind[REP_id][6][DEN_id] = Reptile7_Nums_i;
+	bm->VERTind[REP_id][7][DEN_id] = Reptile8_Nums_i;
+	bm->VERTind[REP_id][8][DEN_id] = Reptile9_Nums_i;
+	bm->VERTind[REP_id][9][DEN_id] = Reptile10_Nums_i;
 	
-	VERTind[WDG_id][0][SN_id] = Dugong1_StructN_i;
-	VERTind[WDG_id][1][SN_id] = Dugong2_StructN_i;
-	VERTind[WDG_id][2][SN_id] = Dugong3_StructN_i;
-	VERTind[WDG_id][3][SN_id] = Dugong4_StructN_i;
-	VERTind[WDG_id][4][SN_id] = Dugong5_StructN_i;
-	VERTind[WDG_id][5][SN_id] = Dugong6_StructN_i;
-	VERTind[WDG_id][6][SN_id] = Dugong7_StructN_i;
-	VERTind[WDG_id][7][SN_id] = Dugong8_StructN_i;
-	VERTind[WDG_id][8][SN_id] = Dugong9_StructN_i;
-	VERTind[WDG_id][9][SN_id] = Dugong10_StructN_i;
-	VERTind[WDG_id][0][RN_id] = Dugong1_ResN_i;
-	VERTind[WDG_id][1][RN_id] = Dugong2_ResN_i;
-	VERTind[WDG_id][2][RN_id] = Dugong3_ResN_i;
-	VERTind[WDG_id][3][RN_id] = Dugong4_ResN_i;
-	VERTind[WDG_id][4][RN_id] = Dugong5_ResN_i;
-	VERTind[WDG_id][5][RN_id] = Dugong6_ResN_i;
-	VERTind[WDG_id][6][RN_id] = Dugong7_ResN_i;
-	VERTind[WDG_id][7][RN_id] = Dugong8_ResN_i;
-	VERTind[WDG_id][8][RN_id] = Dugong9_ResN_i;
-	VERTind[WDG_id][9][RN_id] = Dugong10_ResN_i;
-	VERTind[WDG_id][0][DEN_id] = Dugong1_Nums_i;
-	VERTind[WDG_id][1][DEN_id] = Dugong2_Nums_i;
-	VERTind[WDG_id][2][DEN_id] = Dugong3_Nums_i;
-	VERTind[WDG_id][3][DEN_id] = Dugong4_Nums_i;
-	VERTind[WDG_id][4][DEN_id] = Dugong5_Nums_i;
-	VERTind[WDG_id][5][DEN_id] = Dugong6_Nums_i;
-	VERTind[WDG_id][6][DEN_id] = Dugong7_Nums_i;
-	VERTind[WDG_id][7][DEN_id] = Dugong8_Nums_i;
-	VERTind[WDG_id][8][DEN_id] = Dugong9_Nums_i;
-	VERTind[WDG_id][9][DEN_id] = Dugong10_Nums_i;
+	bm->VERTind[WDG_id][0][SN_id] = Dugong1_StructN_i;
+	bm->VERTind[WDG_id][1][SN_id] = Dugong2_StructN_i;
+	bm->VERTind[WDG_id][2][SN_id] = Dugong3_StructN_i;
+	bm->VERTind[WDG_id][3][SN_id] = Dugong4_StructN_i;
+	bm->VERTind[WDG_id][4][SN_id] = Dugong5_StructN_i;
+	bm->VERTind[WDG_id][5][SN_id] = Dugong6_StructN_i;
+	bm->VERTind[WDG_id][6][SN_id] = Dugong7_StructN_i;
+	bm->VERTind[WDG_id][7][SN_id] = Dugong8_StructN_i;
+	bm->VERTind[WDG_id][8][SN_id] = Dugong9_StructN_i;
+	bm->VERTind[WDG_id][9][SN_id] = Dugong10_StructN_i;
+	bm->VERTind[WDG_id][0][RN_id] = Dugong1_ResN_i;
+	bm->VERTind[WDG_id][1][RN_id] = Dugong2_ResN_i;
+	bm->VERTind[WDG_id][2][RN_id] = Dugong3_ResN_i;
+	bm->VERTind[WDG_id][3][RN_id] = Dugong4_ResN_i;
+	bm->VERTind[WDG_id][4][RN_id] = Dugong5_ResN_i;
+	bm->VERTind[WDG_id][5][RN_id] = Dugong6_ResN_i;
+	bm->VERTind[WDG_id][6][RN_id] = Dugong7_ResN_i;
+	bm->VERTind[WDG_id][7][RN_id] = Dugong8_ResN_i;
+	bm->VERTind[WDG_id][8][RN_id] = Dugong9_ResN_i;
+	bm->VERTind[WDG_id][9][RN_id] = Dugong10_ResN_i;
+	bm->VERTind[WDG_id][0][DEN_id] = Dugong1_Nums_i;
+	bm->VERTind[WDG_id][1][DEN_id] = Dugong2_Nums_i;
+	bm->VERTind[WDG_id][2][DEN_id] = Dugong3_Nums_i;
+	bm->VERTind[WDG_id][3][DEN_id] = Dugong4_Nums_i;
+	bm->VERTind[WDG_id][4][DEN_id] = Dugong5_Nums_i;
+	bm->VERTind[WDG_id][5][DEN_id] = Dugong6_Nums_i;
+	bm->VERTind[WDG_id][6][DEN_id] = Dugong7_Nums_i;
+	bm->VERTind[WDG_id][7][DEN_id] = Dugong8_Nums_i;
+	bm->VERTind[WDG_id][8][DEN_id] = Dugong9_Nums_i;
+	bm->VERTind[WDG_id][9][DEN_id] = Dugong10_Nums_i;
 	
-	VERTind[WHB_id][0][SN_id] = Whale_Baleen1_StructN_i;
-	VERTind[WHB_id][1][SN_id] = Whale_Baleen2_StructN_i;
-	VERTind[WHB_id][2][SN_id] = Whale_Baleen3_StructN_i;
-	VERTind[WHB_id][3][SN_id] = Whale_Baleen4_StructN_i;
-	VERTind[WHB_id][4][SN_id] = Whale_Baleen5_StructN_i;
-	VERTind[WHB_id][5][SN_id] = Whale_Baleen6_StructN_i;
-	VERTind[WHB_id][6][SN_id] = Whale_Baleen7_StructN_i;
-	VERTind[WHB_id][7][SN_id] = Whale_Baleen8_StructN_i;
-	VERTind[WHB_id][8][SN_id] = Whale_Baleen9_StructN_i;
-	VERTind[WHB_id][9][SN_id] = Whale_Baleen10_StructN_i;
-	VERTind[WHB_id][0][RN_id] = Whale_Baleen1_ResN_i;
-	VERTind[WHB_id][1][RN_id] = Whale_Baleen2_ResN_i;
-	VERTind[WHB_id][2][RN_id] = Whale_Baleen3_ResN_i;
-	VERTind[WHB_id][3][RN_id] = Whale_Baleen4_ResN_i;
-	VERTind[WHB_id][4][RN_id] = Whale_Baleen5_ResN_i;
-	VERTind[WHB_id][5][RN_id] = Whale_Baleen6_ResN_i;
-	VERTind[WHB_id][6][RN_id] = Whale_Baleen7_ResN_i;
-	VERTind[WHB_id][7][RN_id] = Whale_Baleen8_ResN_i;
-	VERTind[WHB_id][8][RN_id] = Whale_Baleen9_ResN_i;
-	VERTind[WHB_id][9][RN_id] = Whale_Baleen10_ResN_i;
-	VERTind[WHB_id][0][DEN_id] = Whale_Baleen1_Nums_i;
-	VERTind[WHB_id][1][DEN_id] = Whale_Baleen2_Nums_i;
-	VERTind[WHB_id][2][DEN_id] = Whale_Baleen3_Nums_i;
-	VERTind[WHB_id][3][DEN_id] = Whale_Baleen4_Nums_i;
-	VERTind[WHB_id][4][DEN_id] = Whale_Baleen5_Nums_i;
-	VERTind[WHB_id][5][DEN_id] = Whale_Baleen6_Nums_i;
-	VERTind[WHB_id][6][DEN_id] = Whale_Baleen7_Nums_i;
-	VERTind[WHB_id][7][DEN_id] = Whale_Baleen8_Nums_i;
-	VERTind[WHB_id][8][DEN_id] = Whale_Baleen9_Nums_i;
-	VERTind[WHB_id][9][DEN_id] = Whale_Baleen10_Nums_i;
+	bm->VERTind[WHB_id][0][SN_id] = Whale_Baleen1_StructN_i;
+	bm->VERTind[WHB_id][1][SN_id] = Whale_Baleen2_StructN_i;
+	bm->VERTind[WHB_id][2][SN_id] = Whale_Baleen3_StructN_i;
+	bm->VERTind[WHB_id][3][SN_id] = Whale_Baleen4_StructN_i;
+	bm->VERTind[WHB_id][4][SN_id] = Whale_Baleen5_StructN_i;
+	bm->VERTind[WHB_id][5][SN_id] = Whale_Baleen6_StructN_i;
+	bm->VERTind[WHB_id][6][SN_id] = Whale_Baleen7_StructN_i;
+	bm->VERTind[WHB_id][7][SN_id] = Whale_Baleen8_StructN_i;
+	bm->VERTind[WHB_id][8][SN_id] = Whale_Baleen9_StructN_i;
+	bm->VERTind[WHB_id][9][SN_id] = Whale_Baleen10_StructN_i;
+	bm->VERTind[WHB_id][0][RN_id] = Whale_Baleen1_ResN_i;
+	bm->VERTind[WHB_id][1][RN_id] = Whale_Baleen2_ResN_i;
+	bm->VERTind[WHB_id][2][RN_id] = Whale_Baleen3_ResN_i;
+	bm->VERTind[WHB_id][3][RN_id] = Whale_Baleen4_ResN_i;
+	bm->VERTind[WHB_id][4][RN_id] = Whale_Baleen5_ResN_i;
+	bm->VERTind[WHB_id][5][RN_id] = Whale_Baleen6_ResN_i;
+	bm->VERTind[WHB_id][6][RN_id] = Whale_Baleen7_ResN_i;
+	bm->VERTind[WHB_id][7][RN_id] = Whale_Baleen8_ResN_i;
+	bm->VERTind[WHB_id][8][RN_id] = Whale_Baleen9_ResN_i;
+	bm->VERTind[WHB_id][9][RN_id] = Whale_Baleen10_ResN_i;
+	bm->VERTind[WHB_id][0][DEN_id] = Whale_Baleen1_Nums_i;
+	bm->VERTind[WHB_id][1][DEN_id] = Whale_Baleen2_Nums_i;
+	bm->VERTind[WHB_id][2][DEN_id] = Whale_Baleen3_Nums_i;
+	bm->VERTind[WHB_id][3][DEN_id] = Whale_Baleen4_Nums_i;
+	bm->VERTind[WHB_id][4][DEN_id] = Whale_Baleen5_Nums_i;
+	bm->VERTind[WHB_id][5][DEN_id] = Whale_Baleen6_Nums_i;
+	bm->VERTind[WHB_id][6][DEN_id] = Whale_Baleen7_Nums_i;
+	bm->VERTind[WHB_id][7][DEN_id] = Whale_Baleen8_Nums_i;
+	bm->VERTind[WHB_id][8][DEN_id] = Whale_Baleen9_Nums_i;
+	bm->VERTind[WHB_id][9][DEN_id] = Whale_Baleen10_Nums_i;
 	
-	VERTind[WHT_id][0][SN_id] = Whale_Tooth1_StructN_i;
-	VERTind[WHT_id][1][SN_id] = Whale_Tooth2_StructN_i;
-	VERTind[WHT_id][2][SN_id] = Whale_Tooth3_StructN_i;
-	VERTind[WHT_id][3][SN_id] = Whale_Tooth4_StructN_i;
-	VERTind[WHT_id][4][SN_id] = Whale_Tooth5_StructN_i;
-	VERTind[WHT_id][5][SN_id] = Whale_Tooth6_StructN_i;
-	VERTind[WHT_id][6][SN_id] = Whale_Tooth7_StructN_i;
-	VERTind[WHT_id][7][SN_id] = Whale_Tooth8_StructN_i;
-	VERTind[WHT_id][8][SN_id] = Whale_Tooth9_StructN_i;
-	VERTind[WHT_id][9][SN_id] = Whale_Tooth10_StructN_i;
-	VERTind[WHT_id][0][RN_id] = Whale_Tooth1_ResN_i;
-	VERTind[WHT_id][1][RN_id] = Whale_Tooth2_ResN_i;
-	VERTind[WHT_id][2][RN_id] = Whale_Tooth3_ResN_i;
-	VERTind[WHT_id][3][RN_id] = Whale_Tooth4_ResN_i;
-	VERTind[WHT_id][4][RN_id] = Whale_Tooth5_ResN_i;
-	VERTind[WHT_id][5][RN_id] = Whale_Tooth6_ResN_i;
-	VERTind[WHT_id][6][RN_id] = Whale_Tooth7_ResN_i;
-	VERTind[WHT_id][7][RN_id] = Whale_Tooth8_ResN_i;
-	VERTind[WHT_id][8][RN_id] = Whale_Tooth9_ResN_i;
-	VERTind[WHT_id][9][RN_id] = Whale_Tooth10_ResN_i;
-	VERTind[WHT_id][0][DEN_id] = Whale_Tooth1_Nums_i;
-	VERTind[WHT_id][1][DEN_id] = Whale_Tooth2_Nums_i;
-	VERTind[WHT_id][2][DEN_id] = Whale_Tooth3_Nums_i;
-	VERTind[WHT_id][3][DEN_id] = Whale_Tooth4_Nums_i;
-	VERTind[WHT_id][4][DEN_id] = Whale_Tooth5_Nums_i;
-	VERTind[WHT_id][5][DEN_id] = Whale_Tooth6_Nums_i;
-	VERTind[WHT_id][6][DEN_id] = Whale_Tooth7_Nums_i;
-	VERTind[WHT_id][7][DEN_id] = Whale_Tooth8_Nums_i;
-	VERTind[WHT_id][8][DEN_id] = Whale_Tooth9_Nums_i;
-	VERTind[WHT_id][9][DEN_id] = Whale_Tooth10_Nums_i;
+	bm->VERTind[WHT_id][0][SN_id] = Whale_Tooth1_StructN_i;
+	bm->VERTind[WHT_id][1][SN_id] = Whale_Tooth2_StructN_i;
+	bm->VERTind[WHT_id][2][SN_id] = Whale_Tooth3_StructN_i;
+	bm->VERTind[WHT_id][3][SN_id] = Whale_Tooth4_StructN_i;
+	bm->VERTind[WHT_id][4][SN_id] = Whale_Tooth5_StructN_i;
+	bm->VERTind[WHT_id][5][SN_id] = Whale_Tooth6_StructN_i;
+	bm->VERTind[WHT_id][6][SN_id] = Whale_Tooth7_StructN_i;
+	bm->VERTind[WHT_id][7][SN_id] = Whale_Tooth8_StructN_i;
+	bm->VERTind[WHT_id][8][SN_id] = Whale_Tooth9_StructN_i;
+	bm->VERTind[WHT_id][9][SN_id] = Whale_Tooth10_StructN_i;
+	bm->VERTind[WHT_id][0][RN_id] = Whale_Tooth1_ResN_i;
+	bm->VERTind[WHT_id][1][RN_id] = Whale_Tooth2_ResN_i;
+	bm->VERTind[WHT_id][2][RN_id] = Whale_Tooth3_ResN_i;
+	bm->VERTind[WHT_id][3][RN_id] = Whale_Tooth4_ResN_i;
+	bm->VERTind[WHT_id][4][RN_id] = Whale_Tooth5_ResN_i;
+	bm->VERTind[WHT_id][5][RN_id] = Whale_Tooth6_ResN_i;
+	bm->VERTind[WHT_id][6][RN_id] = Whale_Tooth7_ResN_i;
+	bm->VERTind[WHT_id][7][RN_id] = Whale_Tooth8_ResN_i;
+	bm->VERTind[WHT_id][8][RN_id] = Whale_Tooth9_ResN_i;
+	bm->VERTind[WHT_id][9][RN_id] = Whale_Tooth10_ResN_i;
+	bm->VERTind[WHT_id][0][DEN_id] = Whale_Tooth1_Nums_i;
+	bm->VERTind[WHT_id][1][DEN_id] = Whale_Tooth2_Nums_i;
+	bm->VERTind[WHT_id][2][DEN_id] = Whale_Tooth3_Nums_i;
+	bm->VERTind[WHT_id][3][DEN_id] = Whale_Tooth4_Nums_i;
+	bm->VERTind[WHT_id][4][DEN_id] = Whale_Tooth5_Nums_i;
+	bm->VERTind[WHT_id][5][DEN_id] = Whale_Tooth6_Nums_i;
+	bm->VERTind[WHT_id][6][DEN_id] = Whale_Tooth7_Nums_i;
+	bm->VERTind[WHT_id][7][DEN_id] = Whale_Tooth8_Nums_i;
+	bm->VERTind[WHT_id][8][DEN_id] = Whale_Tooth9_Nums_i;
+	bm->VERTind[WHT_id][9][DEN_id] = Whale_Tooth10_Nums_i;
 	
-	VERTind[WHS_id][0][SN_id] = Whale_Small1_StructN_i;
-	VERTind[WHS_id][1][SN_id] = Whale_Small2_StructN_i;
-	VERTind[WHS_id][2][SN_id] = Whale_Small3_StructN_i;
-	VERTind[WHS_id][3][SN_id] = Whale_Small4_StructN_i;
-	VERTind[WHS_id][4][SN_id] = Whale_Small5_StructN_i;
-	VERTind[WHS_id][5][SN_id] = Whale_Small6_StructN_i;
-	VERTind[WHS_id][6][SN_id] = Whale_Small7_StructN_i;
-	VERTind[WHS_id][7][SN_id] = Whale_Small8_StructN_i;
-	VERTind[WHS_id][8][SN_id] = Whale_Small9_StructN_i;
-	VERTind[WHS_id][9][SN_id] = Whale_Small10_StructN_i;
-	VERTind[WHS_id][0][RN_id] = Whale_Small1_ResN_i;
-	VERTind[WHS_id][1][RN_id] = Whale_Small2_ResN_i;
-	VERTind[WHS_id][2][RN_id] = Whale_Small3_ResN_i;
-	VERTind[WHS_id][3][RN_id] = Whale_Small4_ResN_i;
-	VERTind[WHS_id][4][RN_id] = Whale_Small5_ResN_i;
-	VERTind[WHS_id][5][RN_id] = Whale_Small6_ResN_i;
-	VERTind[WHS_id][6][RN_id] = Whale_Small7_ResN_i;
-	VERTind[WHS_id][7][RN_id] = Whale_Small8_ResN_i;
-	VERTind[WHS_id][8][RN_id] = Whale_Small9_ResN_i;
-	VERTind[WHS_id][9][RN_id] = Whale_Small10_ResN_i;
-	VERTind[WHS_id][0][DEN_id] = Whale_Small1_Nums_i;
-	VERTind[WHS_id][1][DEN_id] = Whale_Small2_Nums_i;
-	VERTind[WHS_id][2][DEN_id] = Whale_Small3_Nums_i;
-	VERTind[WHS_id][3][DEN_id] = Whale_Small4_Nums_i;
-	VERTind[WHS_id][4][DEN_id] = Whale_Small5_Nums_i;
-	VERTind[WHS_id][5][DEN_id] = Whale_Small6_Nums_i;
-	VERTind[WHS_id][6][DEN_id] = Whale_Small7_Nums_i;
-	VERTind[WHS_id][7][DEN_id] = Whale_Small8_Nums_i;
-	VERTind[WHS_id][8][DEN_id] = Whale_Small9_Nums_i;
-	VERTind[WHS_id][9][DEN_id] = Whale_Small10_Nums_i;
+	bm->VERTind[WHS_id][0][SN_id] = Whale_Small1_StructN_i;
+	bm->VERTind[WHS_id][1][SN_id] = Whale_Small2_StructN_i;
+	bm->VERTind[WHS_id][2][SN_id] = Whale_Small3_StructN_i;
+	bm->VERTind[WHS_id][3][SN_id] = Whale_Small4_StructN_i;
+	bm->VERTind[WHS_id][4][SN_id] = Whale_Small5_StructN_i;
+	bm->VERTind[WHS_id][5][SN_id] = Whale_Small6_StructN_i;
+	bm->VERTind[WHS_id][6][SN_id] = Whale_Small7_StructN_i;
+	bm->VERTind[WHS_id][7][SN_id] = Whale_Small8_StructN_i;
+	bm->VERTind[WHS_id][8][SN_id] = Whale_Small9_StructN_i;
+	bm->VERTind[WHS_id][9][SN_id] = Whale_Small10_StructN_i;
+	bm->VERTind[WHS_id][0][RN_id] = Whale_Small1_ResN_i;
+	bm->VERTind[WHS_id][1][RN_id] = Whale_Small2_ResN_i;
+	bm->VERTind[WHS_id][2][RN_id] = Whale_Small3_ResN_i;
+	bm->VERTind[WHS_id][3][RN_id] = Whale_Small4_ResN_i;
+	bm->VERTind[WHS_id][4][RN_id] = Whale_Small5_ResN_i;
+	bm->VERTind[WHS_id][5][RN_id] = Whale_Small6_ResN_i;
+	bm->VERTind[WHS_id][6][RN_id] = Whale_Small7_ResN_i;
+	bm->VERTind[WHS_id][7][RN_id] = Whale_Small8_ResN_i;
+	bm->VERTind[WHS_id][8][RN_id] = Whale_Small9_ResN_i;
+	bm->VERTind[WHS_id][9][RN_id] = Whale_Small10_ResN_i;
+	bm->VERTind[WHS_id][0][DEN_id] = Whale_Small1_Nums_i;
+	bm->VERTind[WHS_id][1][DEN_id] = Whale_Small2_Nums_i;
+	bm->VERTind[WHS_id][2][DEN_id] = Whale_Small3_Nums_i;
+	bm->VERTind[WHS_id][3][DEN_id] = Whale_Small4_Nums_i;
+	bm->VERTind[WHS_id][4][DEN_id] = Whale_Small5_Nums_i;
+	bm->VERTind[WHS_id][5][DEN_id] = Whale_Small6_Nums_i;
+	bm->VERTind[WHS_id][6][DEN_id] = Whale_Small7_Nums_i;
+	bm->VERTind[WHS_id][7][DEN_id] = Whale_Small8_Nums_i;
+	bm->VERTind[WHS_id][8][DEN_id] = Whale_Small9_Nums_i;
+	bm->VERTind[WHS_id][9][DEN_id] = Whale_Small10_Nums_i;
 
 	/* Get indices to use in movement allocation routines */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
@@ -5174,10 +5322,10 @@ void getVertIndex(MSEBoxModel *bm)
 		/* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
 		bounds on structural weight) so can determine which grey groups can fit through
 		their gapes. */
-		spMinMax[sp][0] = VERTind[sp][0][SN_id];
-		spMinMax[sp][1] = VERTind[sp][nage][SN_id];
-		spMinMax[sp][2] = VERTind[sp][nmat][SN_id];
-		spMinMax[sp][3] = VERTind[sp][ncohorts-1][SN_id];
+		spMinMax[sp][0] = bm->VERTind[sp][0][SN_id];
+		spMinMax[sp][1] = bm->VERTind[sp][nage][SN_id];
+		spMinMax[sp][2] = bm->VERTind[sp][nmat][SN_id];
+		spMinMax[sp][3] = bm->VERTind[sp][ncohorts-1][SN_id];
 	}	
 	
 	return;
@@ -5193,58 +5341,58 @@ to speed up movement subroutines
 		printf("Get invertebrate ids\n");
 
 	/* Get tracer indices for invertebrate prey characteristics  */
-	PREYid[PL_id] = Diatom_N_i;
-	PREYid[PS_id] = PicoPhytopl_N_i;
-	PREYid[DF_id] = DinoFlag_N_i;
+	bm->PREYid[PL_id] = Diatom_N_i;
+	bm->PREYid[PS_id] = PicoPhytopl_N_i;
+	bm->PREYid[DF_id] = DinoFlag_N_i;
 
-	PREYid[ZG_id] = Gelat_Zoo_N_i;
+	bm->PREYid[ZG_id] = Gelat_Zoo_N_i;
 	MOVEid[ZGmove_id] = Gelat_Zoo_N_i;
 
-	PREYid[ZL_id] = Carniv_Zoo_N_i;
+	bm->PREYid[ZL_id] = Carniv_Zoo_N_i;
 	MOVEid[ZLmove_id] = Carniv_Zoo_N_i;
 	
-	PREYid[ZM_id] = Zoo_N_i;
+	bm->PREYid[ZM_id] = Zoo_N_i;
 	MOVEid[ZMmove_id] = Zoo_N_i;
 	
-	PREYid[ZS_id] = MicroZoo_N_i;
+	bm->PREYid[ZS_id] = MicroZoo_N_i;
 	MOVEid[ZSmove_id] = MicroZoo_N_i;
 	
-	PREYid[jCEP_id] = Cephalopod_N1_i;
+	bm->PREYid[jCEP_id] = Cephalopod_N1_i;
 	MOVEid[jCEPmove_id] = Cephalopod_N1_i;
 	
-	PREYid[aCEP_id] = Cephalopod_N2_i;
+	bm->PREYid[aCEP_id] = Cephalopod_N2_i;
 	MOVEid[aCEPmove_id] = Cephalopod_N2_i;
 	
-	PREYid[jPWN_id] = Prawn_N1_i;
+	bm->PREYid[jPWN_id] = Prawn_N1_i;
 	MOVEid[jPWNmove_id] = Prawn_N1_i;
 	
-	PREYid[aPWN_id] = Prawn_N2_i;
+	bm->PREYid[aPWN_id] = Prawn_N2_i;
 	MOVEid[aPWNmove_id] = Prawn_N2_i;
 	
-	PREYid[PB_id] = Pelag_Bact_N_i;
-	PREYid[BB_id] = Sed_Bact_N_i;	
+	bm->PREYid[PB_id] = Pelag_Bact_N_i;
+	bm->PREYid[BB_id] = Sed_Bact_N_i;	
 	
-	PREYid[BO_id] = Meiobenth_N_i;
-	PREYid[BD_id] = Deposit_Feeder_N_i;
-	PREYid[BC_id] = Benthic_Carniv_N_i;
-	PREYid[MB_id] = MicroPB_N_i;
-	PREYid[DL_id] = Lab_Det_N_i;
-	PREYid[DR_id] = Ref_Det_N_i;
-	PREYid[DC_id] = Carrion_N_i;
+	bm->PREYid[BO_id] = Meiobenth_N_i;
+	bm->PREYid[BD_id] = Deposit_Feeder_N_i;
+	bm->PREYid[BC_id] = Benthic_Carniv_N_i;
+	bm->PREYid[MB_id] = MicroPB_N_i;
+	bm->PREYid[DL_id] = Lab_Det_N_i;
+	bm->PREYid[DR_id] = Ref_Det_N_i;
+	bm->PREYid[DC_id] = Carrion_N_i;
 	
-	epiPREYid[epiBFS_id] = PREYid[BFS_id] = Filter_Shallow_N_i;
-	epiPREYid[epiBFD_id] = PREYid[BFD_id] = Filter_Deep_N_i;
-	epiPREYid[epiBFF_id] = PREYid[BFF_id] = Filter_Other_N_i;
+	epiPREYid[epiBFS_id] = bm->PREYid[BFS_id] = Filter_Shallow_N_i;
+	epiPREYid[epiBFD_id] = bm->PREYid[BFD_id] = Filter_Deep_N_i;
+	epiPREYid[epiBFF_id] = bm->PREYid[BFF_id] = Filter_Other_N_i;
 	
-	epiPREYid[epiBML_id] = PREYid[BML_id] = Megazoobenthos_N_i;
+	epiPREYid[epiBML_id] = bm->PREYid[BML_id] = Megazoobenthos_N_i;
 	MOVEid[BMLmove_id] = Megazoobenthos_N_i;
 	
-	epiPREYid[epiBMS_id] = PREYid[BMS_id] = Macrobenth_Shallow_N_i;
-	epiPREYid[epiBMD_id] = PREYid[BMD_id] = Macrobenth_Deep_N_i;
+	epiPREYid[epiBMS_id] = bm->PREYid[BMS_id] = Macrobenth_Shallow_N_i;
+	epiPREYid[epiBMD_id] = bm->PREYid[BMD_id] = Macrobenth_Deep_N_i;
 	
-	epiPREYid[epiSG_id] = PREYid[SG_id] = Seagrass_N_i;
-	epiPREYid[epiMA_id] = PREYid[MA_id] = Macroalgae_N_i;
-	epiPREYid[epiBG_id] = PREYid[BG_id] = Benthic_grazer_N_i;
+	epiPREYid[epiSG_id] = bm->PREYid[SG_id] = Seagrass_N_i;
+	epiPREYid[epiMA_id] = bm->PREYid[MA_id] = Macroalgae_N_i;
+	epiPREYid[epiBG_id] = bm->PREYid[BG_id] = Benthic_grazer_N_i;
 
 	/* Cover defining characteristics */
 	COVERid[BFScover_id] = Filter_Shallow_Cover_i;
@@ -5274,7 +5422,7 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp){
 					for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 						if(!checkdone){
 							for(pij=SN_id; pij<DEN_id+1; pij++){
-								if(id == VERTind[sp][chrt][pij]){
+								if(id == bm->VERTind[sp][chrt][pij]){
 									guild = sp;
 									checkdone++;
 									break;
@@ -5286,7 +5434,7 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp){
 			}
 			if(!checkdone){
 				for(sp=0; sp<K_num_prey; sp++){
-					if(id == PREYid[sp]){				
+					if(id == bm->PREYid[sp]){
 						pij = 2*nvertsp + sp;
 						guild = bm->SPnid2guild[pij];
 						checkdone++;
@@ -5365,14 +5513,15 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp){
 /* Total system state ******************************************************************/
 void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 {
-	int ij, k, n, sp, age_mat, spmig, flag_sp, sp_stock_type, stock_id, diff,
-		sn, rn, den, pid, nid, mid, sid, relk, maxij, give_warn, alert_msg;
+	int ij, k, n, sp, age_mat, spmig, flag_sp, sp_stock_type, stock_id, diff, nreg, ns,
+		sn, rn, den, pid, nid, mid, sid, relk, maxij, give_warn, alert_msg, fished_chrt;
 	int ncells = bm->nbox;
 	//int totnum = bm->K_num_vert_sp + K_num_prey;	// Before added in NH3
 	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
 	int nvertsp = bm->K_num_vert_sp;
 	int ncohorts = bm->K_num_cohorts;
-	double sp_abund, diffs, sumstock;
+	int nstock = bm->K_num_stocks_per_sp;
+	double sp_abund, diffs, sumstock, regtot;
 	
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
@@ -5383,11 +5532,23 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	/* Initialise local arrays */
 	for(sp=0; sp<totnum; sp++){
 		bm->totbiom[sp] = 0.0;
+		tot_SSB[sp] = 0.0;
 		bm->totinitpop[sp] = 0.0;
+
+		for(nreg=0; nreg<bm->K_num_reg; nreg++)
+			bm->initreg_prop[sp][nreg] = 0.0;
+
+		if(sp<bm->K_num_vert_sp){
+			for(stock_id=0; stock_id<nstock; stock_id++)
+				tot_yoy[sp][stock_id] = 0.0;
+		}
 	}
 
 	/* Initialise VERTinfo array */
 	for(sp=0; sp<nvertsp; sp++){
+		for(ij=0; ij<2; ij++){
+			bm->calcNstart[sp][ij] = 0;
+		}
 		for(n=0; n<ncohorts; n++){  
 			for(ij=0; ij<3; ij++){
 				initVERTinfo[sp][n][ij] = 0.0;
@@ -5396,322 +5557,362 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		totden[sp][0] = 0;
 
 		/* Initialise stock sums */
-		for(ij=0; ij<bm->K_num_stocks_per_sp; ij++){
-			stock_struct_prop[sp][0][ij] = 0.0;
+		for(n=0; n<ncohorts; n++){ 
+			for(ij=0; ij<bm->K_num_stocks_per_sp; ij++){
+				bm->stock_struct_prop[sp][n][ij] = 0.0;
+			}
 		}
-
 	}
 
 	/* Determine total biomass for each group */
 	for(ij=0; ij<ncells; ij++){
+		nreg = bm->regID[ij];
 		if(bm->boxes[ij].type != BOUNDARY){
 			diff = bm->wcnz - bm->boxes[ij].nz;
 			for(k=0; k<bm->boxes[ij].nz; k++){
 				relk = k + diff;
 				for(n=0; n<ncohorts; n++){  
 					for(sp=0; sp<bm->K_num_vert_sp; sp++){  /* Vertebrates */
+						fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
+						if(fished_chrt < (bm->K_num_cohorts/2))
+							fished_chrt = (bm->K_num_cohorts/2);
 						flag_sp = (int)(bm->SP_prms[sp][flag_id]);
 
-						sn = VERTind[sp][n][SN_id];
-						rn = VERTind[sp][n][RN_id];
-						den = VERTind[sp][n][DEN_id];
-						bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])
-							* bm->boxes[ij].tr[k][den];
+						sn = bm->VERTind[sp][n][SN_id];
+						rn = bm->VERTind[sp][n][RN_id];
+						den = bm->VERTind[sp][n][DEN_id];
+						bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
+						tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den]);
+						bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 
 						totden[sp][n] += bm->boxes[ij].tr[k][den];
-
-						/* Get size spectra info */
-						if(flag_sp && (n == (ncohorts - 1))){
-							if((bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) < bm->smallsize){
-								bm->smallID = sp;
-								bm->smallsize = bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn];
-							}
-							if((bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) > bm->largesize){
-								bm->largeID = sp;
-								bm->largesize = bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn];
-							}
+						if(n == fished_chrt){
+							bm->calcNstart[sp][hist_id] += bm->boxes[ij].tr[k][den];
 						}
 
 						/**/
-						if((bm->debug > debug_stock) && sp == bm->which_check){
+						if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
 							fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n", 
 								bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
 						}
 						/**/
 
-						if(!n){
-							/* Get initial young-of-the-year stock sizes - so can check
-							for artifical reseeding */
+						/* Get initial young-of-the-year stock sizes - so can check
+						for artifical reseeding */
 
-							sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
-							switch(sp_stock_type){
-							case horiz_only:
-								stock_id = bm->stock_struct[ij][sp] - 1;
-								break;
-							case vert_only:
-								stock_id = bm->v_stock_struct[relk][sp] - 1;
-								break;
-							case mixed_stock:
-								stock_id = (bm->stock_struct[ij][sp] - 1) + 
-									(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
-								break;
-							default:
-								quit("No such stock structure case (%d) defined. Recode\n");
-								break;
-							}
-
-							stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
-
-							/**/
-							if((bm->debug == debug_stock) && ((sp == bm->which_check) || (sp == bm->move_check))){
-								fprintf(llogfp,"sp: %s, adding: %e, stock-%d: %e, totden: %e\n", 
-									bm->spNAME[sp], bm->boxes[ij].tr[k][den], stock_id, stock_struct_prop[sp][n][stock_id], totden[sp][n]);
-							}
-							/**/
+						sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+						switch(sp_stock_type){
+						case horiz_only:
+							stock_id = bm->stock_struct[ij][sp] - 1;
+							break;
+						case vert_only:
+							stock_id = bm->v_stock_struct[relk][sp] - 1;
+							break;
+						case mixed_stock:
+							stock_id = (bm->stock_struct[ij][sp] - 1) + 
+								(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+							break;
+						default:
+							quit("No such stock structure case (%d) defined. Recode\n");
+							break;
 						}
+
+						bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
+
+						if(bm->debug && ((bm->debug == debug_stock) && ((sp == bm->which_check) || (sp == bm->move_check)))){
+							fprintf(llogfp,"sp: %s, adding: %e, stock-%d: %e, totden: %e\n", 
+								bm->spNAME[sp], bm->boxes[ij].tr[k][den], stock_id, bm->stock_struct_prop[sp][n][stock_id], totden[sp][n]);
+						}
+						
+						/* Starting YOY */
+						if(!n)
+							tot_yoy[sp][stock_id] += (boxVERTpopratio[ij][k][sp][0][0] * (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den]);
 					}
 				}
 				for(n=0; n<aCEP_id; n++){			   /* Pelagic Invertebrates */
-					pid = PREYid[n];
+					pid = bm->PREYid[n];
 					sid = 2*nvertsp + n;
 					nid = bm->SPnid2guild[sid];
 					bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
-				pid = PREYid[PS_id];
+				pid = bm->PREYid[PS_id];
 				bm->totbiom[PSguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+				bm->initreg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				
-				pid = PREYid[DF_id];
+				pid = bm->PREYid[DF_id];
 				bm->totbiom[DFguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+				bm->initreg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				
-				pid = PREYid[PB_id];
+				pid = bm->PREYid[PB_id];
 				bm->totbiom[PBguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+				bm->initreg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
 				/* Store cephalopod from each age groups of cephalopods as a single entry */
 				flag_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
 				if(flag_sp){
-					pid = PREYid[jCEP_id];
+					pid = bm->PREYid[jCEP_id];
 					bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->initreg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
 				
 				flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
 				if(flag_sp){
-					pid = PREYid[aCEP_id];
+					pid = bm->PREYid[aCEP_id];
 					bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->initreg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
 
 				/* Store prawn from each age groups of cephalopods as a single entry */
 				flag_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
 				if(flag_sp){
-					pid = PREYid[jPWN_id];
+					pid = bm->PREYid[jPWN_id];
 					bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->initreg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
 
 				flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
 				if(flag_sp){	
-					pid = PREYid[aPWN_id];
+					pid = bm->PREYid[aPWN_id];
 					bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->initreg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
 
-				pid = PREYid[DC_id];			/* Discards from fisheries */
+				pid = bm->PREYid[DC_id];			/* Discards from fisheries */
 				bm->totbiom[DCguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+				bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
 				pid = NH3_i;			/* Water column DIN - use hardwired references as above and
 									beyond dynamic numbers used for prey elsewhere in the code */
 				nid = bm->DIN_id;
 				bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+				bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
 				pid = NO3_i;
 				nid = bm->DIN_id;
 				bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+				bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 			}
 			for(k=0; k<bm->boxes[ij].sm.nz; k++){
 				for(n=BO_id; n<BG_id; n++){			/* Benthic Invertebrates */
-					pid = PREYid[n];
+					pid = bm->PREYid[n];
 					sid = 2*nvertsp + n;
 					nid = bm->SPnid2guild[sid];
 					bm->totbiom[nid] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+					bm->initreg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 				}
-				pid = PREYid[BB_id];
+				pid = bm->PREYid[BB_id];
 				bm->totbiom[BBguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;			
+				bm->initreg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;			
 
-				pid = PREYid[DL_id];			/* Sediment labile detritus */
+				pid = bm->PREYid[DL_id];			/* Sediment labile detritus */
 				bm->totbiom[DLguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+				bm->initreg_prop[DLguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
-				pid = PREYid[DR_id];			/* Sediment refractory detritus */
+				pid = bm->PREYid[DR_id];			/* Sediment refractory detritus */
 				bm->totbiom[DRguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+				bm->initreg_prop[DRguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
-				pid = PREYid[DC_id];			/* Sediment carrion */
+				pid = bm->PREYid[DC_id];			/* Sediment carrion */
 				bm->totbiom[DCguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+				bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 			}
 			for(n=BG_id; n<DL_id; n++){				/* Epibenthos */
-				pid = PREYid[n];				
+				pid = bm->PREYid[n];				
 				sid = 2*nvertsp + n;
 				nid = bm->SPnid2guild[sid];
 				bm->totbiom[nid] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+				bm->initreg_prop[nid][nreg] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 			}
 		}
 	}
 
 	/* Determine average initial conditions for fish size */
-	for(n=0; n<ncohorts; n++){  
-		for(sp=0; sp<nvertsp; sp++){ 
-			/* Initialise min and max per species */
-			sizeMinMax[sp][min_SN_id] = MAXDOUBLE; // Minimum SN
-			sizeMinMax[sp][max_SN_id] = 0;		 // Maximum SN
-			sizeMinMax[sp][min_RN_id] = MAXDOUBLE; // Minimum RN
-			sizeMinMax[sp][max_RN_id] = 0;		 // Maximum RN
+	for(sp=0; sp<nvertsp; sp++){ 
+		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+		fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
+		if(fished_chrt < (bm->K_num_cohorts/2))
+			fished_chrt = (bm->K_num_cohorts/2);
+					
+		/* For those that haven't migrated in yet */
+		/* Include any migration into the model after the model starts */
+		age_mat = (int)(bm->SP_prms[sp][age_mat_id]); 
 
-			/* Initialise abundance */
-			sp_abund = 0;
+		if( n < age_mat )
+			mid = 0;
+		else 
+			mid = 1;
 
-			sn = VERTind[sp][n][SN_id];
-			rn = VERTind[sp][n][RN_id];
-			den = VERTind[sp][n][DEN_id];
+		if(flag_sp){
+			for(n=0; n<ncohorts; n++){  
+				sn = bm->VERTind[sp][n][SN_id];
+				rn = bm->VERTind[sp][n][RN_id];
+				den = bm->VERTind[sp][n][DEN_id];
 
-			for(ij=0; ij<ncells; ij++){
-				if(bm->boxes[ij].type != BOUNDARY){
-					for(k=0; k<bm->boxes[ij].nz; k++){
-						sp_abund += bm->boxes[ij].tr[k][den];
+				//fprintf(llogfp, "Doing %s-%d \n", bm->spNAME[sp], n);
 
-						if(bm->boxes[ij].tr[k][den] > bm->min_pool){
-							/* Check minimum SN */
-							if(bm->boxes[ij].tr[k][sn] < sizeMinMax[sp][min_SN_id])
-								sizeMinMax[sp][min_SN_id] = bm->boxes[ij].tr[k][sn];
-							/* Check maximum SN */
-							if(bm->boxes[ij].tr[k][sn] > sizeMinMax[sp][max_SN_id])
-								sizeMinMax[sp][max_SN_id] = bm->boxes[ij].tr[k][sn];
-							/* Check minimum RN */
-							if(bm->boxes[ij].tr[k][rn] < sizeMinMax[sp][min_RN_id])
-								sizeMinMax[sp][min_RN_id] = bm->boxes[ij].tr[k][rn];
-							/* Check maximum RN */
-							if(bm->boxes[ij].tr[k][rn] > sizeMinMax[sp][max_RN_id])
-								sizeMinMax[sp][max_RN_id] = bm->boxes[ij].tr[k][rn];
-						}
-						/**/
-						if((bm->debug > debug_stock) && sp == bm->which_check){
-							fprintf(llogfp,"SN-%d: %e RN-%d %e DEN-%d %e\n", 
-								n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], n, bm->boxes[ij].tr[k][den]);
-						}
-						/**/
-					}
-				}
-			}
+				/* Initialise min and max */
+				sizeMinMax[min_SN_id] = MAXDOUBLE; // Minimum SN
+				sizeMinMax[max_SN_id] = 0;		 // Maximum SN
+				sizeMinMax[min_RN_id] = MAXDOUBLE; // Minimum RN
+				sizeMinMax[max_RN_id] = 0;		 // Maximum RN
 
-			/* For those that haven't migrated in yet */
-			/* Include any migration into the model after the model starts */
-			age_mat = (int)(bm->SP_prms[sp][age_mat_id]); 
+				/* Initialise abundance */
+				sp_abund = 0;
 
-			if( n < age_mat )
-				mid = 0;
-			else 
-				mid = 1;
-			
-			spmig = sp;
-			for(k=0; k<3; k++){
-				bm->totbiom[sp] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
-				sp_abund += Migration[sp][k][n][DEN_id];
+				for(ij=0; ij<ncells; ij++){
+					if(bm->boxes[ij].type != BOUNDARY){
+						for(k=0; k<bm->boxes[ij].nz; k++){
+							sp_abund += bm->boxes[ij].tr[k][den];
 
-				if(Migration[spmig][k][n][DEN_id] > bm->min_pool){
-
-					if((bm->debug > debug_stock) && sp == bm->which_check){
-						fprintf(llogfp,"mig %d, MigSN-%d: %e (min: %e, max: %e) MigRN-%d %e MigDEN-%d %e\n", 
-							k, n, Migration[spmig][k][n][SN_id], sizeMinMax[sp][min_SN_id], sizeMinMax[sp][max_SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id]);
-					}
-
-					/* Check minimum SN */
-					if(Migration[spmig][k][n][SN_id]  < sizeMinMax[sp][min_SN_id])
-						sizeMinMax[sp][min_SN_id] = Migration[spmig][k][n][SN_id];
-					/* Check maximum SN */
-					if(Migration[spmig][k][n][SN_id] > sizeMinMax[sp][max_SN_id])
-						sizeMinMax[sp][max_SN_id] = Migration[spmig][k][n][SN_id];
-					/* Check minimum RN */
-					if(Migration[spmig][k][n][RN_id] < sizeMinMax[sp][min_RN_id])
-						sizeMinMax[sp][min_RN_id] = Migration[spmig][k][n][RN_id];
-					/* Check maximum RN */
-					if(Migration[spmig][k][n][RN_id] > sizeMinMax[sp][max_RN_id])
-						sizeMinMax[sp][max_RN_id] = Migration[spmig][k][n][RN_id];
-
-					/* Get size spectra info */
-					if(flag_sp && (n == (ncohorts - 1))){
-						if((Migration[spmig][k][n][SN_id]+Migration[spmig][k][n][RN_id]) < bm->smallsize){
-							bm->smallID = sp;
-							bm->smallsize = Migration[spmig][k][n][SN_id]+Migration[spmig][k][n][RN_id];
-						}
-						if((Migration[spmig][k][n][SN_id]+Migration[spmig][k][n][RN_id]) > bm->largesize){
-							bm->largeID = sp;
-							bm->largesize = Migration[spmig][k][n][SN_id]+Migration[spmig][k][n][RN_id];
+							if(bm->boxes[ij].tr[k][den] > bm->min_dens){
+								/* Check minimum SN */
+								if(bm->boxes[ij].tr[k][sn] < sizeMinMax[min_SN_id])
+									sizeMinMax[min_SN_id] = bm->boxes[ij].tr[k][sn];
+								/* Check maximum SN */
+								if(bm->boxes[ij].tr[k][sn] > sizeMinMax[max_SN_id])
+									sizeMinMax[max_SN_id] = bm->boxes[ij].tr[k][sn];
+								/* Check minimum RN */
+								if(bm->boxes[ij].tr[k][rn] < sizeMinMax[min_RN_id])
+									sizeMinMax[min_RN_id] = bm->boxes[ij].tr[k][rn];
+								/* Check maximum RN */
+								if(bm->boxes[ij].tr[k][rn] > sizeMinMax[max_RN_id])
+									sizeMinMax[max_RN_id] = bm->boxes[ij].tr[k][rn];
+							}
+							/**
+							if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
+								fprintf(llogfp,"SN-%d: %e RN-%d %e DEN-%d %e\n", 
+									n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], n, bm->boxes[ij].tr[k][den]);
+							}
+							**/
 						}
 					}
+				}
+				
+				spmig = sp;
+				for(k=0; k<3; k++){
+					bm->totbiom[sp] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
+					sp_abund += Migration[sp][k][n][DEN_id];
 
+					if(n == fished_chrt){
+						bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
+					}
+
+					if(Migration[spmig][k][n][DEN_id] > bm->min_dens){
+
+						if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
+							fprintf(llogfp,"mig %d, MigSN-%d: %e (min: %e, max: %e) MigRN-%d %e MigDEN-%d %e\n", 
+								k, n, Migration[spmig][k][n][SN_id], sizeMinMax[min_SN_id], sizeMinMax[max_SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id]);
+						}
+
+						/* Check minimum SN */
+						if(Migration[spmig][k][n][SN_id]  < sizeMinMax[min_SN_id])
+							sizeMinMax[min_SN_id] = Migration[spmig][k][n][SN_id];
+						/* Check maximum SN */
+						if(Migration[spmig][k][n][SN_id] > sizeMinMax[max_SN_id])
+							sizeMinMax[max_SN_id] = Migration[spmig][k][n][SN_id];
+						/* Check minimum RN */
+						if(Migration[spmig][k][n][RN_id] < sizeMinMax[min_RN_id])
+							sizeMinMax[min_RN_id] = Migration[spmig][k][n][RN_id];
+						/* Check maximum RN */
+						if(Migration[spmig][k][n][RN_id] > sizeMinMax[max_RN_id])
+							sizeMinMax[max_RN_id] = Migration[spmig][k][n][RN_id];
+					}
+
+					/**
+					if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
+						fprintf(llogfp,"mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e\n", 
+							k, n, Migration[spmig][k][n][SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id]);
+					}
+					**/
 
 				}
-
-				/**/
-				if((bm->debug > debug_stock) && sp == bm->which_check){
-					fprintf(llogfp,"mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e\n", 
-						k, n, Migration[spmig][k][n][SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id]);
+				
+				/* Check here to see if numbers are very small */
+				if(flag_sp && sizeMinMax[min_SN_id] < buffer_rounding){
+					warn("inital size of %s-SN is VERY small: %e;\n", bm->spNAME[sp], sizeMinMax[min_SN_id], n);
+					fprintf(llogfp,"inital size of %s-SN is VERY small: %e (cohort (%d)\n", bm->spNAME[sp], sizeMinMax[min_SN_id], n);
 				}
-				/**/
+				if(flag_sp && sizeMinMax[min_RN_id] < buffer_rounding ){
+					warn("inital size of %s-RN is VERY small: %e;\n", bm->spNAME[sp], sizeMinMax[min_RN_id], n);
+					fprintf(llogfp,"inital size of %s-RN is VERY small: %e (cohort (%d)\n", bm->spNAME[sp], sizeMinMax[min_RN_id], n);
+				}
 
-			}
-			
-			/* Check to see if any entries recorded */
-			flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+				/* Use 10000 to arbitrate the check here as numbers involved
+				   are huge when dealing with MAXDOUBLE */
+				if(flag_sp && sizeMinMax[min_SN_id] > MAXDOUBLE / 3.0){
+					warn("inital size of %s-SN is VERY large: %e (cohort %d)\n", bm->spNAME[sp], sizeMinMax[min_SN_id], n);
+					fprintf(llogfp,"inital size of %s-SN is VERY large: %e (cohort (%d)\n", bm->spNAME[sp], sizeMinMax[min_SN_id], n);
+				}
+				if(flag_sp && sizeMinMax[min_RN_id] > MAXDOUBLE / 3.0 ){
+					warn("inital size of %s-RN is VERY large: %e (cohort (%d)\n", bm->spNAME[sp], sizeMinMax[min_RN_id], n);
+					fprintf(llogfp,"inital size of %s-RN is VERY large: %e (cohort (%d)\n", bm->spNAME[sp], sizeMinMax[min_RN_id], n);
+				}
 
-			/* Check here to see if numbers are very small */
-			if(flag_sp && sizeMinMax[sp][min_SN_id] < buffer_rounding){
-				warn("inital size of %s-SN is VERY small: %e;\n", bm->spNAME[sp], sizeMinMax[sp][min_SN_id]);
-				fprintf(llogfp,"inital size of %s-SN is VERY small: %e;\n", bm->spNAME[sp], sizeMinMax[sp][min_SN_id]);
-			}
-			if(flag_sp && sizeMinMax[sp][min_RN_id] < buffer_rounding ){
-				warn("inital size of %s-RN is VERY small: %e;\n", bm->spNAME[sp], sizeMinMax[sp][min_RN_id]);
-				fprintf(llogfp,"inital size of %s-RN is VERY small: %e;\n", bm->spNAME[sp], sizeMinMax[sp][min_RN_id]);
-			}
+				/* Store final results - including average size for each cohort of species */
+				initVERTinfo[sp][n][DEN_id] = sp_abund;
+				initVERTinfo[sp][n][SN_id] = (sizeMinMax[min_SN_id] + sizeMinMax[max_SN_id]) / 2.0;
+				initVERTinfo[sp][n][RN_id] = (sizeMinMax[min_RN_id] + sizeMinMax[max_RN_id]) / 2.0;
 
-			/* Use 10000 to arbitrate the check here as numbers involved
-			   are huge when dealing with MAXDOUBLE */
-			if(flag_sp && sizeMinMax[sp][min_SN_id] > MAXDOUBLE / 3){
-				warn("inital size of %s-SN is VERY large: %e;\n", bm->spNAME[sp], sizeMinMax[sp][min_SN_id]);
-				fprintf(llogfp,"inital size of %s-SN is VERY large: %e;\n", bm->spNAME[sp], sizeMinMax[sp][min_SN_id]);
-			}
-			if(flag_sp && sizeMinMax[sp][min_RN_id] > MAXDOUBLE / 3 ){
-				warn("inital size of %s-RN is VERY large: %e;\n", bm->spNAME[sp], sizeMinMax[sp][min_RN_id]);
-				fprintf(llogfp,"inital size of %s-RN is VERY large: %e;\n", bm->spNAME[sp], sizeMinMax[sp][min_RN_id]);
-			}
+				/* Store population sizes */
+				if(fishtest){
+					VERTabund_check[sp][n] = totden[sp][n];
+				}
 
-			/* Check size spectra parameters make sense */
-			if(bm->smallID < 0)
-				quit("No suitable small vertebrate found for size spectra (smallID: %d)\n", bm->smallID);
-			if(bm->largeID < 0)
-				quit("No suitable large vertebrate found for size spectra (largeID: %d)\n", bm->largeID);
-			if(!bm->smallsize)
-				quit("Smallest vertebrate (%s) has zero size\n", bm->spNAME[bm->smallID]);
-			if(!bm->largesize)
-				quit("Largest vertebrate (%s) has zero size\n", bm->spNAME[bm->largeID]);
+				/* Get size spectra info - in kg */
+				if(flag_sp && (n == (ncohorts - 1))){
+					if((initVERTinfo[sp][n][SN_id]+initVERTinfo[sp][n][RN_id]) < bm->smallsize){
+						bm->smallID = sp;
+						bm->smallsize = (initVERTinfo[sp][n][SN_id]+initVERTinfo[sp][n][RN_id]);
+					}
+					if((initVERTinfo[sp][n][SN_id]+initVERTinfo[sp][n][RN_id]) > bm->largesize){
+						bm->largeID = sp;
+						bm->largesize = initVERTinfo[sp][n][SN_id]+initVERTinfo[sp][n][RN_id];
+					}
+				}
 
-			/* Store final results - including average size for each species */
-			initVERTinfo[sp][n][DEN_id] = sp_abund;
-			initVERTinfo[sp][n][SN_id] = (sizeMinMax[sp][min_SN_id] + sizeMinMax[sp][max_SN_id]) / 2;
-			initVERTinfo[sp][n][RN_id] = (sizeMinMax[sp][min_RN_id] + sizeMinMax[sp][max_RN_id]) / 2;
-
-			/* Store population sizes */
-			if(fishtest){
-				VERTabund_check[sp][n] = totden[sp][n];
-			}
-
-			/* Also normalise stock structure for recruitment reseeding check below */
-			if(!n){
+				/* Also normalise stock structure for recruitment reseeding check below */
 				maxij = (int)(bm->SP_prms[sp][numstock_id]);		
 				for(ij=0; ij<maxij; ij++){
-					stock_struct_prop[sp][n][ij] = stock_struct_prop[sp][n][ij] / (totden[sp][n] + small);
+					bm->stock_struct_prop[sp][n][ij] = bm->stock_struct_prop[sp][n][ij] / (totden[sp][n] + small);
 				}
 			}
 		}
 	}
 
+	/* Check size spectra parameters make sense */
+	if(bm->smallID < 0)
+		quit("No suitable small vertebrate found for size spectra (smallID: %d)\n", bm->smallID);
+	if(bm->largeID < 0)
+		quit("No suitable large vertebrate found for size spectra (largeID: %d)\n", bm->largeID);
+	if(!bm->smallsize)
+		quit("Smallest vertebrate (%s) has zero size\n", bm->spNAME[bm->smallID]);
+	if(!bm->largesize)
+		quit("Largest vertebrate (%s) has zero size\n", bm->spNAME[bm->largeID]);
+
+	for(sp=0; sp<nvertsp; sp++){
+		bm->calcNstart[sp][expect_id] = bm->calcNstart[sp][hist_id];
+
+		if(verbose)
+			fprintf(llogfp,"%s has startN = %e\n", bm->spNAME[sp], bm->calcNstart[sp][hist_id]);
+
+		/* If going to skip biology while debugging fisheries */
+		if(bm->flag_skip_biol){
+			bm->SP_prms[sp][calcupdate_date_id] = 0;
+			bm->calcFnum[sp][hist_id] = 0.2 * bm->calcNstart[sp][hist_id];
+			bm->calcFnum[sp][expect_id] = bm->calcFnum[sp][hist_id];
+			bm->calcMnum[sp][hist_id] = 0.2 * bm->calcNstart[sp][hist_id];
+			bm->calcMnum[sp][expect_id] = bm->calcMnum[sp][hist_id];
+		}
+	}
+
 	/* Output name of smallest and largest vertebrates */
-	printf("%s is smallest vertebrate (at %e kg)\n", bm->spNAME[bm->smallID], bm->smallsize * 5.7 * 20 / 1000000);
-	printf("%s is largest vertebrate (at %e kg)\n", bm->spNAME[bm->largeID], bm->largesize * 5.7 * 20 / 1000000);
+	fprintf(llogfp,"%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n", 
+		bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg, initVERTinfo[bm->smallID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->smallID][bm->K_num_cohorts-1][RN_id]);
+	printf("%s is smallest vertebrate (at %e kg)\n", bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg);
+	fprintf(llogfp,"%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n", 
+		bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg, initVERTinfo[bm->largeID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->largeID][bm->K_num_cohorts-1][RN_id]);
+	printf("%s is largest vertebrate (at %e kg)\n", bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg);
 
 	for(mid=0; mid<bm->K_num_invmig; mid++){
 		/* Include any invertebrate migration into the model after the model starts */
@@ -5760,13 +5961,28 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	
 	for(sp=0; sp<totnum; sp++){
 		bm->totinitpop[sp] = bm->totbiom[sp];
+		if(sp < bm->K_num_tot_sp)
+			bm->estinitpop[sp] = bm->totbiom[sp];
 		if(sp<DLguild_id)
 			flag_sp = (int)(bm->SP_prms[sp][flag_id]);
 		else
 			flag_sp = 1;
 		if((sp < DLsedguild_id|| sp > jPWNguild_id) && flag_sp){
 			fprintf(llogfp, "Time: %e, species %s virgin biomass is %f t\n",
-				bm->dayt, bm->spNAME[sp], bm->totinitpop[sp] * 5.7 * 20 / 1000000000);			
+				bm->dayt, bm->spNAME[sp], bm->totinitpop[sp] * bm->X_CN * mg_2_tonne);
+		}
+
+		/** Regional contributions **/
+		/* As no migrators considered for the regional proportions - as yet - then
+		   sum here as regtot may not equal totbiom (which includes migrators)
+		*/
+		regtot = 0;
+		for(nreg=0; nreg<bm->K_num_reg; nreg++){
+			regtot += bm->initreg_prop[sp][nreg];
+		}
+		/* Make reg_prop trully proportions */
+		for(nreg=0; nreg<bm->K_num_reg; nreg++){
+			bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small);
 		}
 	}	
 
@@ -5806,13 +6022,13 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			sumstock = 0;
 			maxij = (int)(bm->SP_prms[sp][numstock_id]);		
 			for(ij=0; ij<maxij; ij++){
-				diffs = fabs(init_stock_struct_prop[sp][0][ij] - stock_struct_prop[sp][0][ij]);
+				diffs = fabs(init_stock_struct_prop[sp][0][ij] - bm->stock_struct_prop[sp][0][ij]);
 				if(diffs > buffer_rounding){
 					give_warn = 1;
 					warn("initBiology: %s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n",
-						bm->spNAME[sp], ij, maxij, init_stock_struct_prop[sp][0][ij], stock_struct_prop[sp][0][ij]);
+						bm->spNAME[sp], ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
 				}
-				sumstock += stock_struct_prop[sp][0][ij];
+				sumstock += bm->stock_struct_prop[sp][0][ij];
 			}
 
 			if(sumstock < small){
@@ -5827,11 +6043,11 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			}
 
 			if(give_warn){
-				warn("initBiology: Renormalising %s recruit_hdistrib as entered values would cause artifical resseding of stocks\n", bm->spNAME[sp]);
+				warn("initBiology: Renormalising %s recruit_hdistrib as entered values would cause artifical reseeding of stocks\n", bm->spNAME[sp]);
 				for(ij=0; ij<bm->nbox; ij++){ 
 					if(bm->boxes[ij].type != BOUNDARY){
 						stock_id = bm->stock_struct[ij][sp] - 1;
-						bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] * stock_struct_prop[sp][0][stock_id] / (init_stock_struct_prop[sp][0][stock_id] + small);
+						bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] * bm->stock_struct_prop[sp][0][stock_id] / (init_stock_struct_prop[sp][0][stock_id] + small);
 					}
 				}
 			}
@@ -5839,6 +6055,38 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			if(alert_msg){
 				warn("initBiology: %s has migrants outside model domain at model start so can't perform artifical reseeding preventative check.\n", bm->spNAME[sp]);
 				warn("initBiology: This is probably not an issue, but if you are having troubles with %s check recruit_hdistrib.\n", bm->spNAME[sp]);
+			}
+
+			/** Recaste recruit_hdistrib so that can assume that internal sum of proportions for boxes
+			   covered by the stock sums to 1
+			**/
+			maxij = (int)(bm->SP_prms[sp][numstock_id]);		
+			for(ns=0; ns<maxij; ns++){
+				sumstock = 0;
+				/* Get current total across internal boxes */
+				for(ij=0; ij<bm->nbox; ij++){ 
+					if(bm->boxes[ij].type != BOUNDARY){
+						stock_id = bm->stock_struct[ij][sp] - 1;
+						if(stock_id == ns){
+							sumstock += bm->recruit_hdistrib[ij][sp];
+						}
+					}
+				}
+
+				/* Rescale if necessary - only deal with < 1 case as can't 
+				   sum > 1 as overall sum = 1 checked on read-in
+				*/
+				diffs = fabs(sumstock - 1);
+				if(diffs > buffer_rounding){
+					for(ij=0; ij<bm->nbox; ij++){ 
+						if(bm->boxes[ij].type != BOUNDARY){
+							stock_id = bm->stock_struct[ij][sp] - 1;
+							if(stock_id == ns){
+								bm->recruit_hdistrib[ij][sp] = (1.0 / (sumstock + small)) * bm->recruit_hdistrib[ij][sp];
+							}
+						}
+					}
+				}	
 			}
 		}
 	}
@@ -5853,7 +6101,7 @@ void InitialiseArrays(MSEBoxModel *bm)
 
 	int ncells = bm->nbox;
 	int ntotspecies = bm->K_num_tot_sp;
-	int nf = tot_target_id;
+	int nf = bm->K_num_fisheries;
 	int sp, i, b, nummigsp, k, m;
 
 	if( verbose > 0)
@@ -5900,6 +6148,7 @@ void InitialiseArrays(MSEBoxModel *bm)
 			KDENR[sp][b] = 0;
 			pSTOCK[sp][b][juv_id] = 1.0;
 			pSTOCK[sp][b][adult_id] = 1.0;
+			recSTOCK[sp][b] = 1.0;
 		}
 		for(b=0; b<3; b++){
 			MIGrecruit[sp][b] = 0;
@@ -5943,8 +6192,23 @@ void InitialiseArrays(MSEBoxModel *bm)
 		for(b=0; b<bm->K_num_tot_sp; b++){
 			DIET_check[sp][b] = 0;
 		}
+		for(b=0; b<bm->K_num_reg; b++){
+			bm->reg_prop[sp][b] = 1.0 / bm->K_num_reg;
+			bm->initreg_prop[sp][b] = 1.0 / bm->K_num_reg;
+		}
+		if(((sp < BFSguild_id) || (sp > BMSguild_id)) && (sp != MAguild_id) && (sp != SGguild_id))
+			bm->SP_prms[sp][isepiben_id] = 0;
+		else
+			bm->SP_prms[sp][isepiben_id] = 1;
 
 	}
+	for(b=0; b<bm->K_num_reg; b++){  // As originally created as K_num_tot_sp+1
+		bm->reg_prop[sp][b] = 0;
+		bm->initreg_prop[sp][b] = 0;
+	}
+
+	for(b=0; b<bm->nbox; b++)
+		bm->regID[b] = 0;
 
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		TotVERT[sp] = 0;
@@ -5993,7 +6257,7 @@ void InitialiseArrays(MSEBoxModel *bm)
 		}
 		for(i=0; i<4; i++){
 			spMinMax[sp][i] = 0;
-			sizeMinMax[sp][i] = 0.0;
+			sizeMinMax[i] = 0.0;
 		}
 		for(i=0; i<ncells; i++){
 			starve_vert[sp][i] = 0;
@@ -6009,7 +6273,7 @@ void InitialiseArrays(MSEBoxModel *bm)
 			totden[sp][i] = 0;
 			leftden[sp][i] = 0;
 			for(b=0; b<3; b++){
-				VERTind[sp][i][b] = 0;
+				bm->VERTind[sp][i][b] = 0;
 				shiftVERT[sp][i][b] = 0;
 	
 			}
@@ -6042,10 +6306,6 @@ void InitialiseArrays(MSEBoxModel *bm)
 				tempINVpopratio[sp][i][k] = 0;
 			}
 		}
-	}
-
-	for(i=0; i<K_num_prey; i++){
-		PREYid[i] = 0;
 	}
 
 	for(i=0; i<K_num_epi_prey; i++){
@@ -6094,7 +6354,7 @@ void InitialiseArrays(MSEBoxModel *bm)
 		}
 	}
 	for(b=0; b<K_num_sed_type; b++)
-		BED_scale[b] = 1.0;
+		BED_scale[b] = 1.0;	
 	
 	return;
 }
@@ -6223,7 +6483,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(C_WDGi);
 
 	if( verbose > 1 )
-		printf("pPREY for verts \n");
+		printf("Freeing pPREY for verts \n");
 
 	d_free1d(pPREY1FPL1i);
 	d_free1d(pPREY2FPL1i);
@@ -7915,6 +8175,45 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(pSTOCK_WHSi);
 
 	if( verbose > 1 )
+		printf("Freeing recSTOCK\n");
+
+	d_free1d(recSTOCK_FPSi);
+	d_free1d(recSTOCK_FPLi);
+	d_free1d(recSTOCK_FPOi);
+	d_free1d(recSTOCK_FVDi);
+	d_free1d(recSTOCK_FVVi);
+	d_free1d(recSTOCK_FVSi);
+	d_free1d(recSTOCK_FVTi);
+	d_free1d(recSTOCK_FVOi);
+	d_free1d(recSTOCK_FVBi);
+	d_free1d(recSTOCK_FMMi);
+	d_free1d(recSTOCK_FMNi);
+	d_free1d(recSTOCK_FBPi);
+	d_free1d(recSTOCK_FDDi);
+	d_free1d(recSTOCK_FDSi);
+	d_free1d(recSTOCK_FDBi);
+	d_free1d(recSTOCK_FDCi);
+	d_free1d(recSTOCK_FDOi);
+	d_free1d(recSTOCK_FDFi);
+	d_free1d(recSTOCK_FDEi);
+	d_free1d(recSTOCK_FDMi);
+	d_free1d(recSTOCK_FDPi);
+	d_free1d(recSTOCK_SHDi);
+	d_free1d(recSTOCK_SHCi);
+	d_free1d(recSTOCK_SHPi);
+	d_free1d(recSTOCK_SHBi);
+	d_free1d(recSTOCK_SHRi);
+	d_free1d(recSTOCK_SSKi);
+	d_free1d(recSTOCK_SBi);
+	d_free1d(recSTOCK_SPi);
+	d_free1d(recSTOCK_REPi);
+	d_free1d(recSTOCK_PINi);
+	d_free1d(recSTOCK_WDGi);
+	d_free1d(recSTOCK_WHBi);
+	d_free1d(recSTOCK_WHTi);
+	d_free1d(recSTOCK_WHSi);
+
+	if( verbose > 1 )
 		printf("Freeing stock_struct\n");
 
 	d_free1d(FPS_stock_structi);
@@ -8117,6 +8416,9 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(SOFTchange_periodi);
 	d_free1d(SOFTchange_multi);
 
+	if(bm->K_num_stocks_per_sp > 1)
+		d_free1d(regIDi);
+
 	return;
 }
 
@@ -8234,6 +8536,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	if(bm->K_num_invmig != K_num_inv_move)
 		quit("readModelBioParameter: Code optimised assuming %d as size of K_num_invmig. Be attentive for unanticipated consequences of your choice\n", K_num_inv_move);
 
+	readin_popratio = (int) readValue(bm->ecotest, 1, infile, no_checking, "readin_popratio");
 	flagresp = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagresp");
 	bm->flagavgmig = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagavgmig");
 	flagkdrop = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagkdrop");
@@ -8248,8 +8551,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagtrackpops = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtrackpops");
 	bm->flagseason = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagseason");
 	bm->flaglight = (int) readValue(bm->ecotest, 1, infile, binary_check, "flaglight");
-	bm->flaglightopt = (int) readValue(bm->ecotest, 1, infile, binary_check, "flaglightopt");
-	bm->flagmodeltemp = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagmodeltemp");
+	bm->flaglightopt = (int) readValue(bm->ecotest, 1, infile, integer_check, "flaglightopt");
+	bm->flagmodeltemp = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagmodeltemp");
 	bm->flagq10 = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagq10");
 	bm->O2case = (int) readValue(bm->ecotest, 1, infile, integer_check, "O2case");
 	bm->flagnut = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagnut");
@@ -9003,7 +9306,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 
 	/* Array check */
 	if(bm->K_num_migout > 3)
-		quit("Code assumes maximum number of migrations is 3 per age group\n");
+		quit("Code assumes maximum number of migrations is 3 per age group - as all thats read in from biol.prm file\n");
 	
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		
@@ -9232,7 +9535,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 
 /* Redfield */
 	X_ON = readValue(bm->ecotest, 1, infile, no_checking, "X_ON");
-	X_CN = readValue(bm->ecotest, 1, infile, no_checking, "X_CN");
+	bm->X_CN = readValue(bm->ecotest, 1, infile, no_checking, "X_CN");
 	X_CHLN = readValue(bm->ecotest, 1, infile, no_checking, "X_CHLN");
 	X_SiN = readValue(bm->ecotest, 1, infile, no_checking, "X_SiN");
 	X_FeN = readValue(bm->ecotest, 1, infile, no_checking, "X_FeN");
@@ -11067,7 +11370,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, integer_check, WHB_stock_struct, &WHB_stock_structi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, integer_check, WHT_stock_struct, &WHT_stock_structi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, integer_check, WHS_stock_struct, &WHS_stock_structi, &numbox, bm->nbox);
-	
+
 	/* Vertical stock structure */
 	readkeyprm_darray_checked(infile, integer_check, FPL_vert_stock_struct, &FPL_vert_stock_structi, &numlayer, bm->wcnz);
 	readkeyprm_darray_checked(infile, integer_check, FPS_vert_stock_struct, &FPS_vert_stock_structi, &numlayer, bm->wcnz);
@@ -11316,6 +11619,9 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, pPREYPWN1, &pPREYPWN1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREYPWN2, &pPREYPWN2i, &counter, bm->K_num_tot_sp);
 	
+	bm->p_BFDsplit = (int) readValue(bm->ecotest, 1, infile, no_checking, "p_BFDsplit");
+	bm->p_BMDsplit = (int) readValue(bm->ecotest, 1, infile, no_checking, "p_BMDsplit");
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFVD, &p_ZGFVDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFVD, &p_ZLFVDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFVD, &p_ZMFVDi, &cohort, bm->K_num_cohorts);
@@ -13765,6 +14071,46 @@ eat out all food */
 	bm->SP_prms[CEPguild_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_CEP");
 	bm->SP_prms[PWNguild_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_PWN");
 
+	/* Stock specific scalars for feeding relationships */
+	counter = bm->K_num_stocks_per_sp;
+	verifcounter = -2;
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FPL, &recSTOCK_FPLi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FPS, &recSTOCK_FPSi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FPO, &recSTOCK_FPOi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FVD, &recSTOCK_FVDi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FVV, &recSTOCK_FVVi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FVS, &recSTOCK_FVSi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FVT, &recSTOCK_FVTi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FVO, &recSTOCK_FVOi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FVB, &recSTOCK_FVBi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FMM, &recSTOCK_FMMi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FMN, &recSTOCK_FMNi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FBP, &recSTOCK_FBPi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FDD, &recSTOCK_FDDi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FDS, &recSTOCK_FDSi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FDB, &recSTOCK_FDBi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FDC, &recSTOCK_FDCi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FDO, &recSTOCK_FDOi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FDE, &recSTOCK_FDEi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FDF, &recSTOCK_FDFi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FDP, &recSTOCK_FDPi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_FDM, &recSTOCK_FDMi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_SHD, &recSTOCK_SHDi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_SHC, &recSTOCK_SHCi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_SHP, &recSTOCK_SHPi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_SHB, &recSTOCK_SHBi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_SHR, &recSTOCK_SHRi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_SSK, &recSTOCK_SSKi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_SB, &recSTOCK_SBi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_SP, &recSTOCK_SPi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_REP, &recSTOCK_REPi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_PIN, &recSTOCK_PINi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_WDG, &recSTOCK_WDGi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_WHB, &recSTOCK_WHBi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_WHT, &recSTOCK_WHTi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, recSTOCK_WHS, &recSTOCK_WHSi, &counter, verifcounter);
+
+	/* Pulse dynamics for recruitment - e.g. recovery pulses */
 	bm->SP_prms[FPS_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FPS");  
 	bm->SP_prms[FPL_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FPL");  
 	bm->SP_prms[FPO_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FPO");  
@@ -14031,6 +14377,10 @@ eat out all food */
 	bm->SP_prms[WHT_id][max_spawn_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHT_max_spawn_temp");
 	bm->SP_prms[WHS_id][max_spawn_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHS_max_spawn_temp");
 
+	if(bm->K_num_stocks_per_sp > 1){
+		readkeyprm_darray_checked(infile, integer_check, regids, &regIDi, &numbox, bm->nbox);
+	}
+
 	printf("* done \n");
 
 	fclose(infile);
@@ -14096,7 +14446,6 @@ void freeEcology(MSEBoxModel *bm)
 	d_free2d(VERTfoodDead);
 	d_free2d(VERTgrazeLive);
 	d_free3d(VERTgrow);
-	i_free3d(VERTind);
 	d_free3d(VERTinfo);
 	d_free1d(adults_spawning);
 	i_free1d(Age_Now);
@@ -14107,6 +14456,7 @@ void freeEcology(MSEBoxModel *bm)
 	d_free2d(boxden);
 	d_free5d(boxVERTpopratio);
 	i_free1d(COVERid);
+	i_free1d(cover2guild);
 	d_free4d(currentden);
 	i_free2d(DIET_check);
 	d_free4d(distribVERT);
@@ -14143,10 +14493,10 @@ void freeEcology(MSEBoxModel *bm)
 	d_free3d(num_recruits);
 	d_free3d(num_recruits_old);
 	d_free2d(preyamt);
-	i_free1d(PREYid);
 	d_free1d(PREYinfo);
 	d_free3d(prop_mig);
 	d_free3d(pSTOCK);
+	d_free2d(recSTOCK);
 	d_free1d(ratioA);
 	i_free1d(readytospawn);
 	i_free2d(recover_help);
@@ -14159,7 +14509,7 @@ void freeEcology(MSEBoxModel *bm)
 	d_free2d(Schange);
 	d_free3d(shiftVERT);
 	i_free1d(shiftVERTON);
-	d_free2d(sizeMinMax);
+	d_free1d(sizeMinMax);
 	d_free1d(sp_amt);
 	i_free1d(Spawn_Now);
 	i_free2d(spMinMax);
@@ -14169,23 +14519,5428 @@ void freeEcology(MSEBoxModel *bm)
 	i_free1d(StartDay);
 	i_free1d(StartDayOld);
 	i_free2d(starve_vert);
-	d_free3d(stock_struct_prop);
 	d_free2d(stock_prop);
 	d_free2d(sumSTOCK);
 	d_free2d(Tchange);
 	d_free2d(tempdistrib);
 	d_free3d(tempINVpopratio);
-	d_free4d(tempVERTpopratio);
 	d_free1d(totboxden);
 	d_free2d(totden);
 	d_free1d(tot_new_mat);
 	d_free2d(totprop_mig);
 	d_free2d(totrecruit);
 	d_free1d(totroc);
+	d_free1d(tot_SSB);
+	d_free2d(tot_yoy);
 	d_free1d(TotVERT);
 	d_free3d(Vchange);
 	i_free1d(Wrap);
 	i_free1d(WrapOld);
+
+	return;
+}
+
+/****************************************************************************************************
+Routine to readin the pre-existing age distributions from the biol.prm file. This can't be
+done in the initial read as the number of stocks per group isn't finalised at that point.
+*/
+void Read_PopRatio(MSEBoxModel *bm, char *filename, FILE *llogfp)
+{
+	FILE	*infile;
+	double stock_id;
+	int counter, verifcounter;
+
+	if ((infile = fopen(filename, "rt")) == NULL){ 
+	  quit("Cannot open biological input file %s \n", filename);
+	}
+
+	/* Read in pre-existing age structures */
+	printf("Loading pre-existing age-structures\n");
+	stock_id = bm->SP_prms[FPL_id][numstock_id];
+	counter = (int)(bm->SP_prms[FPL_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FPL1popratioStock1, &FPL1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPL2popratioStock1, &FPL2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPL3popratioStock1, &FPL3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPL4popratioStock1, &FPL4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPL5popratioStock1, &FPL5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPL6popratioStock1, &FPL6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPL7popratioStock1, &FPL7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPL8popratioStock1, &FPL8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPL9popratioStock1, &FPL9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPL10popratioStock1, &FPL10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FPL1popratioStock2, &FPL1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL2popratioStock2, &FPL2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL3popratioStock2, &FPL3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL4popratioStock2, &FPL4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL5popratioStock2, &FPL5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL6popratioStock2, &FPL6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL7popratioStock2, &FPL7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL8popratioStock2, &FPL8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL9popratioStock2, &FPL9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL10popratioStock2, &FPL10popratioStock2i, &counter, verifcounter);
+	}
+
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FPL1popratioStock3, &FPL1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL2popratioStock3, &FPL2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL3popratioStock3, &FPL3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL4popratioStock3, &FPL4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL5popratioStock3, &FPL5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL6popratioStock3, &FPL6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL7popratioStock3, &FPL7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL8popratioStock3, &FPL8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL9popratioStock3, &FPL9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL10popratioStock3, &FPL10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FPL1popratioStock4, &FPL1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL2popratioStock4, &FPL2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL3popratioStock4, &FPL3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL4popratioStock4, &FPL4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL5popratioStock4, &FPL5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL6popratioStock4, &FPL6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL7popratioStock4, &FPL7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL8popratioStock4, &FPL8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL9popratioStock4, &FPL9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPL10popratioStock4, &FPL10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FPS_id][numstock_id];
+	counter = (int)(bm->SP_prms[FPS_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FPS1popratioStock1, &FPS1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPS2popratioStock1, &FPS2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPS3popratioStock1, &FPS3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPS4popratioStock1, &FPS4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPS5popratioStock1, &FPS5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPS6popratioStock1, &FPS6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPS7popratioStock1, &FPS7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPS8popratioStock1, &FPS8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPS9popratioStock1, &FPS9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPS10popratioStock1, &FPS10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FPS1popratioStock2, &FPS1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS2popratioStock2, &FPS2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS3popratioStock2, &FPS3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS4popratioStock2, &FPS4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS5popratioStock2, &FPS5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS6popratioStock2, &FPS6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS7popratioStock2, &FPS7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS8popratioStock2, &FPS8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS9popratioStock2, &FPS9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS10popratioStock2, &FPS10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FPS1popratioStock3, &FPS1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS2popratioStock3, &FPS2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS3popratioStock3, &FPS3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS4popratioStock3, &FPS4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS5popratioStock3, &FPS5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS6popratioStock3, &FPS6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS7popratioStock3, &FPS7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS8popratioStock3, &FPS8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS9popratioStock3, &FPS9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS10popratioStock3, &FPS10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FPS1popratioStock4, &FPS1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS2popratioStock4, &FPS2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS3popratioStock4, &FPS3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS4popratioStock4, &FPS4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS5popratioStock4, &FPS5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS6popratioStock4, &FPS6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS7popratioStock4, &FPS7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS8popratioStock4, &FPS8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS9popratioStock4, &FPS9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPS10popratioStock4, &FPS10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FPO_id][numstock_id];
+	counter = (int)(bm->SP_prms[FPO_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FPO1popratioStock1, &FPO1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPO2popratioStock1, &FPO2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPO3popratioStock1, &FPO3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPO4popratioStock1, &FPO4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPO5popratioStock1, &FPO5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPO6popratioStock1, &FPO6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPO7popratioStock1, &FPO7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPO8popratioStock1, &FPO8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPO9popratioStock1, &FPO9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FPO10popratioStock1, &FPO10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FPO1popratioStock2, &FPO1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO2popratioStock2, &FPO2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO3popratioStock2, &FPO3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO4popratioStock2, &FPO4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO5popratioStock2, &FPO5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO6popratioStock2, &FPO6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO7popratioStock2, &FPO7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO8popratioStock2, &FPO8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO9popratioStock2, &FPO9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO10popratioStock2, &FPO10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FPO1popratioStock3, &FPO1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO2popratioStock3, &FPO2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO3popratioStock3, &FPO3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO4popratioStock3, &FPO4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO5popratioStock3, &FPO5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO6popratioStock3, &FPO6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO7popratioStock3, &FPO7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO8popratioStock3, &FPO8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO9popratioStock3, &FPO9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO10popratioStock3, &FPO10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FPO1popratioStock4, &FPO1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO2popratioStock4, &FPO2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO3popratioStock4, &FPO3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO4popratioStock4, &FPO4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO5popratioStock4, &FPO5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO6popratioStock4, &FPO6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO7popratioStock4, &FPO7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO8popratioStock4, &FPO8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO9popratioStock4, &FPO9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FPO10popratioStock4, &FPO10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FVD_id][numstock_id];
+	counter = (int)(bm->SP_prms[FVD_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FVD1popratioStock1, &FVD1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVD2popratioStock1, &FVD2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVD3popratioStock1, &FVD3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVD4popratioStock1, &FVD4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVD5popratioStock1, &FVD5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVD6popratioStock1, &FVD6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVD7popratioStock1, &FVD7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVD8popratioStock1, &FVD8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVD9popratioStock1, &FVD9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVD10popratioStock1, &FVD10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FVD1popratioStock2, &FVD1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD2popratioStock2, &FVD2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD3popratioStock2, &FVD3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD4popratioStock2, &FVD4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD5popratioStock2, &FVD5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD6popratioStock2, &FVD6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD7popratioStock2, &FVD7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD8popratioStock2, &FVD8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD9popratioStock2, &FVD9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD10popratioStock2, &FVD10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FVD1popratioStock3, &FVD1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD2popratioStock3, &FVD2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD3popratioStock3, &FVD3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD4popratioStock3, &FVD4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD5popratioStock3, &FVD5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD6popratioStock3, &FVD6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD7popratioStock3, &FVD7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD8popratioStock3, &FVD8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD9popratioStock3, &FVD9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD10popratioStock3, &FVD10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FVD1popratioStock4, &FVD1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD2popratioStock4, &FVD2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD3popratioStock4, &FVD3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD4popratioStock4, &FVD4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD5popratioStock4, &FVD5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD6popratioStock4, &FVD6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD7popratioStock4, &FVD7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD8popratioStock4, &FVD8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD9popratioStock4, &FVD9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVD10popratioStock4, &FVD10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FVV_id][numstock_id];
+	counter = (int)(bm->SP_prms[FVV_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FVV1popratioStock1, &FVV1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVV2popratioStock1, &FVV2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVV3popratioStock1, &FVV3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVV4popratioStock1, &FVV4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVV5popratioStock1, &FVV5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVV6popratioStock1, &FVV6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVV7popratioStock1, &FVV7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVV8popratioStock1, &FVV8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVV9popratioStock1, &FVV9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVV10popratioStock1, &FVV10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FVV1popratioStock2, &FVV1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV2popratioStock2, &FVV2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV3popratioStock2, &FVV3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV4popratioStock2, &FVV4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV5popratioStock2, &FVV5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV6popratioStock2, &FVV6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV7popratioStock2, &FVV7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV8popratioStock2, &FVV8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV9popratioStock2, &FVV9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV10popratioStock2, &FVV10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FVV1popratioStock3, &FVV1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV2popratioStock3, &FVV2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV3popratioStock3, &FVV3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV4popratioStock3, &FVV4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV5popratioStock3, &FVV5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV6popratioStock3, &FVV6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV7popratioStock3, &FVV7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV8popratioStock3, &FVV8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV9popratioStock3, &FVV9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV10popratioStock3, &FVV10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FVV1popratioStock4, &FVV1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV2popratioStock4, &FVV2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV3popratioStock4, &FVV3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV4popratioStock4, &FVV4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV5popratioStock4, &FVV5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV6popratioStock4, &FVV6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV7popratioStock4, &FVV7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV8popratioStock4, &FVV8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV9popratioStock4, &FVV9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVV10popratioStock4, &FVV10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FVS_id][numstock_id];
+	counter = (int)(bm->SP_prms[FVS_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FVS1popratioStock1, &FVS1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVS2popratioStock1, &FVS2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVS3popratioStock1, &FVS3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVS4popratioStock1, &FVS4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVS5popratioStock1, &FVS5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVS6popratioStock1, &FVS6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVS7popratioStock1, &FVS7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVS8popratioStock1, &FVS8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVS9popratioStock1, &FVS9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVS10popratioStock1, &FVS10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FVS1popratioStock2, &FVS1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS2popratioStock2, &FVS2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS3popratioStock2, &FVS3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS4popratioStock2, &FVS4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS5popratioStock2, &FVS5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS6popratioStock2, &FVS6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS7popratioStock2, &FVS7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS8popratioStock2, &FVS8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS9popratioStock2, &FVS9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS10popratioStock2, &FVS10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FVS1popratioStock3, &FVS1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS2popratioStock3, &FVS2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS3popratioStock3, &FVS3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS4popratioStock3, &FVS4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS5popratioStock3, &FVS5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS6popratioStock3, &FVS6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS7popratioStock3, &FVS7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS8popratioStock3, &FVS8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS9popratioStock3, &FVS9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS10popratioStock3, &FVS10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FVS1popratioStock4, &FVS1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS2popratioStock4, &FVS2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS3popratioStock4, &FVS3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS4popratioStock4, &FVS4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS5popratioStock4, &FVS5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS6popratioStock4, &FVS6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS7popratioStock4, &FVS7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS8popratioStock4, &FVS8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS9popratioStock4, &FVS9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVS10popratioStock4, &FVS10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FVT_id][numstock_id];
+	counter = (int)(bm->SP_prms[FVT_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FVT1popratioStock1, &FVT1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVT2popratioStock1, &FVT2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVT3popratioStock1, &FVT3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVT4popratioStock1, &FVT4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVT5popratioStock1, &FVT5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVT6popratioStock1, &FVT6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVT7popratioStock1, &FVT7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVT8popratioStock1, &FVT8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVT9popratioStock1, &FVT9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVT10popratioStock1, &FVT10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FVT1popratioStock2, &FVT1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT2popratioStock2, &FVT2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT3popratioStock2, &FVT3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT4popratioStock2, &FVT4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT5popratioStock2, &FVT5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT6popratioStock2, &FVT6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT7popratioStock2, &FVT7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT8popratioStock2, &FVT8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT9popratioStock2, &FVT9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT10popratioStock2, &FVT10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FVT1popratioStock3, &FVT1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT2popratioStock3, &FVT2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT3popratioStock3, &FVT3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT4popratioStock3, &FVT4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT5popratioStock3, &FVT5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT6popratioStock3, &FVT6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT7popratioStock3, &FVT7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT8popratioStock3, &FVT8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT9popratioStock3, &FVT9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT10popratioStock3, &FVT10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FVT1popratioStock4, &FVT1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT2popratioStock4, &FVT2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT3popratioStock4, &FVT3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT4popratioStock4, &FVT4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT5popratioStock4, &FVT5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT6popratioStock4, &FVT6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT7popratioStock4, &FVT7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT8popratioStock4, &FVT8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT9popratioStock4, &FVT9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVT10popratioStock4, &FVT10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FVB_id][numstock_id];
+	counter = (int)(bm->SP_prms[FVB_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FVB1popratioStock1, &FVB1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVB2popratioStock1, &FVB2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVB3popratioStock1, &FVB3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVB4popratioStock1, &FVB4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVB5popratioStock1, &FVB5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVB6popratioStock1, &FVB6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVB7popratioStock1, &FVB7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVB8popratioStock1, &FVB8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVB9popratioStock1, &FVB9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVB10popratioStock1, &FVB10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FVB1popratioStock2, &FVB1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB2popratioStock2, &FVB2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB3popratioStock2, &FVB3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB4popratioStock2, &FVB4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB5popratioStock2, &FVB5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB6popratioStock2, &FVB6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB7popratioStock2, &FVB7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB8popratioStock2, &FVB8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB9popratioStock2, &FVB9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB10popratioStock2, &FVB10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FVB1popratioStock3, &FVB1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB2popratioStock3, &FVB2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB3popratioStock3, &FVB3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB4popratioStock3, &FVB4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB5popratioStock3, &FVB5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB6popratioStock3, &FVB6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB7popratioStock3, &FVB7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB8popratioStock3, &FVB8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB9popratioStock3, &FVB9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB10popratioStock3, &FVB10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FVB1popratioStock4, &FVB1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB2popratioStock4, &FVB2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB3popratioStock4, &FVB3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB4popratioStock4, &FVB4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB5popratioStock4, &FVB5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB6popratioStock4, &FVB6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB7popratioStock4, &FVB7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB8popratioStock4, &FVB8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB9popratioStock4, &FVB9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVB10popratioStock4, &FVB10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FVO_id][numstock_id];
+	counter = (int)(bm->SP_prms[FVO_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FVO1popratioStock1, &FVO1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVO2popratioStock1, &FVO2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVO3popratioStock1, &FVO3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVO4popratioStock1, &FVO4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVO5popratioStock1, &FVO5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVO6popratioStock1, &FVO6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVO7popratioStock1, &FVO7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVO8popratioStock1, &FVO8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVO9popratioStock1, &FVO9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FVO10popratioStock1, &FVO10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FVO1popratioStock2, &FVO1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO2popratioStock2, &FVO2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO3popratioStock2, &FVO3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO4popratioStock2, &FVO4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO5popratioStock2, &FVO5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO6popratioStock2, &FVO6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO7popratioStock2, &FVO7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO8popratioStock2, &FVO8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO9popratioStock2, &FVO9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO10popratioStock2, &FVO10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FVO1popratioStock3, &FVO1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO2popratioStock3, &FVO2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO3popratioStock3, &FVO3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO4popratioStock3, &FVO4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO5popratioStock3, &FVO5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO6popratioStock3, &FVO6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO7popratioStock3, &FVO7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO8popratioStock3, &FVO8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO9popratioStock3, &FVO9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO10popratioStock3, &FVO10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FVO1popratioStock4, &FVO1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO2popratioStock4, &FVO2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO3popratioStock4, &FVO3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO4popratioStock4, &FVO4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO5popratioStock4, &FVO5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO6popratioStock4, &FVO6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO7popratioStock4, &FVO7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO8popratioStock4, &FVO8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO9popratioStock4, &FVO9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FVO10popratioStock4, &FVO10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FMM_id][numstock_id];
+	counter = (int)(bm->SP_prms[FMM_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FMM1popratioStock1, &FMM1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMM2popratioStock1, &FMM2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMM3popratioStock1, &FMM3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMM4popratioStock1, &FMM4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMM5popratioStock1, &FMM5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMM6popratioStock1, &FMM6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMM7popratioStock1, &FMM7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMM8popratioStock1, &FMM8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMM9popratioStock1, &FMM9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMM10popratioStock1, &FMM10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FMM1popratioStock2, &FMM1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM2popratioStock2, &FMM2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM3popratioStock2, &FMM3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM4popratioStock2, &FMM4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM5popratioStock2, &FMM5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM6popratioStock2, &FMM6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM7popratioStock2, &FMM7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM8popratioStock2, &FMM8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM9popratioStock2, &FMM9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM10popratioStock2, &FMM10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FMM1popratioStock3, &FMM1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM2popratioStock3, &FMM2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM3popratioStock3, &FMM3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM4popratioStock3, &FMM4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM5popratioStock3, &FMM5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM6popratioStock3, &FMM6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM7popratioStock3, &FMM7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM8popratioStock3, &FMM8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM9popratioStock3, &FMM9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM10popratioStock3, &FMM10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FMM1popratioStock4, &FMM1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM2popratioStock4, &FMM2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM3popratioStock4, &FMM3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM4popratioStock4, &FMM4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM5popratioStock4, &FMM5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM6popratioStock4, &FMM6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM7popratioStock4, &FMM7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM8popratioStock4, &FMM8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM9popratioStock4, &FMM9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMM10popratioStock4, &FMM10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FMN_id][numstock_id];
+	counter = (int)(bm->SP_prms[FMN_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FMN1popratioStock1, &FMN1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMN2popratioStock1, &FMN2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMN3popratioStock1, &FMN3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMN4popratioStock1, &FMN4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMN5popratioStock1, &FMN5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMN6popratioStock1, &FMN6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMN7popratioStock1, &FMN7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMN8popratioStock1, &FMN8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMN9popratioStock1, &FMN9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FMN10popratioStock1, &FMN10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FMN1popratioStock2, &FMN1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN2popratioStock2, &FMN2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN3popratioStock2, &FMN3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN4popratioStock2, &FMN4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN5popratioStock2, &FMN5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN6popratioStock2, &FMN6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN7popratioStock2, &FMN7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN8popratioStock2, &FMN8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN9popratioStock2, &FMN9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN10popratioStock2, &FMN10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FMN1popratioStock3, &FMN1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN2popratioStock3, &FMN2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN3popratioStock3, &FMN3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN4popratioStock3, &FMN4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN5popratioStock3, &FMN5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN6popratioStock3, &FMN6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN7popratioStock3, &FMN7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN8popratioStock3, &FMN8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN9popratioStock3, &FMN9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN10popratioStock3, &FMN10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FMN1popratioStock4, &FMN1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN2popratioStock4, &FMN2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN3popratioStock4, &FMN3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN4popratioStock4, &FMN4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN5popratioStock4, &FMN5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN6popratioStock4, &FMN6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN7popratioStock4, &FMN7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN8popratioStock4, &FMN8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN9popratioStock4, &FMN9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FMN10popratioStock4, &FMN10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FBP_id][numstock_id];
+	counter = (int)(bm->SP_prms[FBP_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FBP1popratioStock1, &FBP1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FBP2popratioStock1, &FBP2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FBP3popratioStock1, &FBP3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FBP4popratioStock1, &FBP4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FBP5popratioStock1, &FBP5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FBP6popratioStock1, &FBP6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FBP7popratioStock1, &FBP7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FBP8popratioStock1, &FBP8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FBP9popratioStock1, &FBP9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FBP10popratioStock1, &FBP10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FBP1popratioStock2, &FBP1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP2popratioStock2, &FBP2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP3popratioStock2, &FBP3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP4popratioStock2, &FBP4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP5popratioStock2, &FBP5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP6popratioStock2, &FBP6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP7popratioStock2, &FBP7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP8popratioStock2, &FBP8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP9popratioStock2, &FBP9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP10popratioStock2, &FBP10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FBP1popratioStock3, &FBP1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP2popratioStock3, &FBP2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP3popratioStock3, &FBP3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP4popratioStock3, &FBP4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP5popratioStock3, &FBP5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP6popratioStock3, &FBP6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP7popratioStock3, &FBP7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP8popratioStock3, &FBP8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP9popratioStock3, &FBP9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP10popratioStock3, &FBP10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FBP1popratioStock4, &FBP1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP2popratioStock4, &FBP2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP3popratioStock4, &FBP3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP4popratioStock4, &FBP4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP5popratioStock4, &FBP5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP6popratioStock4, &FBP6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP7popratioStock4, &FBP7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP8popratioStock4, &FBP8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP9popratioStock4, &FBP9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FBP10popratioStock4, &FBP10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FDD_id][numstock_id];
+	counter = (int)(bm->SP_prms[FDD_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FDD1popratioStock1, &FDD1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDD2popratioStock1, &FDD2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDD3popratioStock1, &FDD3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDD4popratioStock1, &FDD4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDD5popratioStock1, &FDD5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDD6popratioStock1, &FDD6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDD7popratioStock1, &FDD7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDD8popratioStock1, &FDD8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDD9popratioStock1, &FDD9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDD10popratioStock1, &FDD10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FDD1popratioStock2, &FDD1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD2popratioStock2, &FDD2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD3popratioStock2, &FDD3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD4popratioStock2, &FDD4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD5popratioStock2, &FDD5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD6popratioStock2, &FDD6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD7popratioStock2, &FDD7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD8popratioStock2, &FDD8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD9popratioStock2, &FDD9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD10popratioStock2, &FDD10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FDD1popratioStock3, &FDD1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD2popratioStock3, &FDD2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD3popratioStock3, &FDD3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD4popratioStock3, &FDD4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD5popratioStock3, &FDD5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD6popratioStock3, &FDD6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD7popratioStock3, &FDD7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD8popratioStock3, &FDD8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD9popratioStock3, &FDD9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD10popratioStock3, &FDD10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FDD1popratioStock4, &FDD1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD2popratioStock4, &FDD2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD3popratioStock4, &FDD3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD4popratioStock4, &FDD4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD5popratioStock4, &FDD5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD6popratioStock4, &FDD6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD7popratioStock4, &FDD7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD8popratioStock4, &FDD8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD9popratioStock4, &FDD9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDD10popratioStock4, &FDD10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FDS_id][numstock_id];
+	counter = (int)(bm->SP_prms[FDS_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FDS1popratioStock1, &FDS1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDS2popratioStock1, &FDS2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDS3popratioStock1, &FDS3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDS4popratioStock1, &FDS4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDS5popratioStock1, &FDS5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDS6popratioStock1, &FDS6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDS7popratioStock1, &FDS7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDS8popratioStock1, &FDS8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDS9popratioStock1, &FDS9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDS10popratioStock1, &FDS10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FDS1popratioStock2, &FDS1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS2popratioStock2, &FDS2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS3popratioStock2, &FDS3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS4popratioStock2, &FDS4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS5popratioStock2, &FDS5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS6popratioStock2, &FDS6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS7popratioStock2, &FDS7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS8popratioStock2, &FDS8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS9popratioStock2, &FDS9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS10popratioStock2, &FDS10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FDS1popratioStock3, &FDS1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS2popratioStock3, &FDS2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS3popratioStock3, &FDS3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS4popratioStock3, &FDS4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS5popratioStock3, &FDS5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS6popratioStock3, &FDS6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS7popratioStock3, &FDS7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS8popratioStock3, &FDS8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS9popratioStock3, &FDS9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS10popratioStock3, &FDS10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FDS1popratioStock4, &FDS1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS2popratioStock4, &FDS2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS3popratioStock4, &FDS3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS4popratioStock4, &FDS4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS5popratioStock4, &FDS5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS6popratioStock4, &FDS6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS7popratioStock4, &FDS7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS8popratioStock4, &FDS8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS9popratioStock4, &FDS9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDS10popratioStock4, &FDS10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FDB_id][numstock_id];
+	counter = (int)(bm->SP_prms[FDB_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FDB1popratioStock1, &FDB1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDB2popratioStock1, &FDB2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDB3popratioStock1, &FDB3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDB4popratioStock1, &FDB4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDB5popratioStock1, &FDB5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDB6popratioStock1, &FDB6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDB7popratioStock1, &FDB7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDB8popratioStock1, &FDB8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDB9popratioStock1, &FDB9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDB10popratioStock1, &FDB10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FDB1popratioStock2, &FDB1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB2popratioStock2, &FDB2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB3popratioStock2, &FDB3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB4popratioStock2, &FDB4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB5popratioStock2, &FDB5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB6popratioStock2, &FDB6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB7popratioStock2, &FDB7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB8popratioStock2, &FDB8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB9popratioStock2, &FDB9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB10popratioStock2, &FDB10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FDB1popratioStock3, &FDB1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB2popratioStock3, &FDB2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB3popratioStock3, &FDB3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB4popratioStock3, &FDB4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB5popratioStock3, &FDB5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB6popratioStock3, &FDB6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB7popratioStock3, &FDB7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB8popratioStock3, &FDB8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB9popratioStock3, &FDB9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB10popratioStock3, &FDB10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FDB1popratioStock4, &FDB1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB2popratioStock4, &FDB2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB3popratioStock4, &FDB3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB4popratioStock4, &FDB4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB5popratioStock4, &FDB5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB6popratioStock4, &FDB6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB7popratioStock4, &FDB7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB8popratioStock4, &FDB8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB9popratioStock4, &FDB9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDB10popratioStock4, &FDB10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FDC_id][numstock_id];
+	counter = (int)(bm->SP_prms[FDC_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FDC1popratioStock1, &FDC1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDC2popratioStock1, &FDC2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDC3popratioStock1, &FDC3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDC4popratioStock1, &FDC4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDC5popratioStock1, &FDC5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDC6popratioStock1, &FDC6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDC7popratioStock1, &FDC7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDC8popratioStock1, &FDC8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDC9popratioStock1, &FDC9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDC10popratioStock1, &FDC10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FDC1popratioStock2, &FDC1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC2popratioStock2, &FDC2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC3popratioStock2, &FDC3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC4popratioStock2, &FDC4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC5popratioStock2, &FDC5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC6popratioStock2, &FDC6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC7popratioStock2, &FDC7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC8popratioStock2, &FDC8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC9popratioStock2, &FDC9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC10popratioStock2, &FDC10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FDC1popratioStock3, &FDC1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC2popratioStock3, &FDC2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC3popratioStock3, &FDC3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC4popratioStock3, &FDC4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC5popratioStock3, &FDC5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC6popratioStock3, &FDC6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC7popratioStock3, &FDC7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC8popratioStock3, &FDC8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC9popratioStock3, &FDC9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC10popratioStock3, &FDC10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FDC1popratioStock4, &FDC1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC2popratioStock4, &FDC2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC3popratioStock4, &FDC3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC4popratioStock4, &FDC4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC5popratioStock4, &FDC5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC6popratioStock4, &FDC6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC7popratioStock4, &FDC7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC8popratioStock4, &FDC8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC9popratioStock4, &FDC9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDC10popratioStock4, &FDC10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FDO_id][numstock_id];
+	counter = (int)(bm->SP_prms[FDO_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FDO1popratioStock1, &FDO1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDO2popratioStock1, &FDO2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDO3popratioStock1, &FDO3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDO4popratioStock1, &FDO4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDO5popratioStock1, &FDO5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDO6popratioStock1, &FDO6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDO7popratioStock1, &FDO7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDO8popratioStock1, &FDO8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDO9popratioStock1, &FDO9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDO10popratioStock1, &FDO10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FDO1popratioStock2, &FDO1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO2popratioStock2, &FDO2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO3popratioStock2, &FDO3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO4popratioStock2, &FDO4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO5popratioStock2, &FDO5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO6popratioStock2, &FDO6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO7popratioStock2, &FDO7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO8popratioStock2, &FDO8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO9popratioStock2, &FDO9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO10popratioStock2, &FDO10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FDO1popratioStock3, &FDO1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO2popratioStock3, &FDO2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO3popratioStock3, &FDO3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO4popratioStock3, &FDO4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO5popratioStock3, &FDO5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO6popratioStock3, &FDO6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO7popratioStock3, &FDO7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO8popratioStock3, &FDO8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO9popratioStock3, &FDO9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO10popratioStock3, &FDO10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FDO1popratioStock4, &FDO1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO2popratioStock4, &FDO2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO3popratioStock4, &FDO3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO4popratioStock4, &FDO4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO5popratioStock4, &FDO5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO6popratioStock4, &FDO6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO7popratioStock4, &FDO7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO8popratioStock4, &FDO8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO9popratioStock4, &FDO9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDO10popratioStock4, &FDO10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FDE_id][numstock_id];
+	counter = (int)(bm->SP_prms[FDE_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FDE1popratioStock1, &FDE1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDE2popratioStock1, &FDE2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDE3popratioStock1, &FDE3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDE4popratioStock1, &FDE4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDE5popratioStock1, &FDE5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDE6popratioStock1, &FDE6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDE7popratioStock1, &FDE7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDE8popratioStock1, &FDE8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDE9popratioStock1, &FDE9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDE10popratioStock1, &FDE10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FDE1popratioStock2, &FDE1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE2popratioStock2, &FDE2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE3popratioStock2, &FDE3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE4popratioStock2, &FDE4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE5popratioStock2, &FDE5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE6popratioStock2, &FDE6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE7popratioStock2, &FDE7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE8popratioStock2, &FDE8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE9popratioStock2, &FDE9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE10popratioStock2, &FDE10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FDE1popratioStock3, &FDE1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE2popratioStock3, &FDE2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE3popratioStock3, &FDE3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE4popratioStock3, &FDE4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE5popratioStock3, &FDE5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE6popratioStock3, &FDE6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE7popratioStock3, &FDE7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE8popratioStock3, &FDE8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE9popratioStock3, &FDE9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE10popratioStock3, &FDE10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FDE1popratioStock4, &FDE1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE2popratioStock4, &FDE2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE3popratioStock4, &FDE3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE4popratioStock4, &FDE4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE5popratioStock4, &FDE5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE6popratioStock4, &FDE6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE7popratioStock4, &FDE7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE8popratioStock4, &FDE8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE9popratioStock4, &FDE9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDE10popratioStock4, &FDE10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FDF_id][numstock_id];
+	counter = (int)(bm->SP_prms[FDF_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FDF1popratioStock1, &FDF1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDF2popratioStock1, &FDF2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDF3popratioStock1, &FDF3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDF4popratioStock1, &FDF4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDF5popratioStock1, &FDF5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDF6popratioStock1, &FDF6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDF7popratioStock1, &FDF7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDF8popratioStock1, &FDF8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDF9popratioStock1, &FDF9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDF10popratioStock1, &FDF10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FDF1popratioStock2, &FDF1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF2popratioStock2, &FDF2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF3popratioStock2, &FDF3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF4popratioStock2, &FDF4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF5popratioStock2, &FDF5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF6popratioStock2, &FDF6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF7popratioStock2, &FDF7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF8popratioStock2, &FDF8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF9popratioStock2, &FDF9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF10popratioStock2, &FDF10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FDF1popratioStock3, &FDF1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF2popratioStock3, &FDF2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF3popratioStock3, &FDF3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF4popratioStock3, &FDF4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF5popratioStock3, &FDF5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF6popratioStock3, &FDF6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF7popratioStock3, &FDF7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF8popratioStock3, &FDF8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF9popratioStock3, &FDF9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF10popratioStock3, &FDF10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FDF1popratioStock4, &FDF1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF2popratioStock4, &FDF2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF3popratioStock4, &FDF3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF4popratioStock4, &FDF4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF5popratioStock4, &FDF5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF6popratioStock4, &FDF6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF7popratioStock4, &FDF7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF8popratioStock4, &FDF8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF9popratioStock4, &FDF9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDF10popratioStock4, &FDF10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FDP_id][numstock_id];
+	counter = (int)(bm->SP_prms[FDP_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FDP1popratioStock1, &FDP1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDP2popratioStock1, &FDP2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDP3popratioStock1, &FDP3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDP4popratioStock1, &FDP4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDP5popratioStock1, &FDP5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDP6popratioStock1, &FDP6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDP7popratioStock1, &FDP7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDP8popratioStock1, &FDP8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDP9popratioStock1, &FDP9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDP10popratioStock1, &FDP10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FDP1popratioStock2, &FDP1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP2popratioStock2, &FDP2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP3popratioStock2, &FDP3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP4popratioStock2, &FDP4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP5popratioStock2, &FDP5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP6popratioStock2, &FDP6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP7popratioStock2, &FDP7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP8popratioStock2, &FDP8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP9popratioStock2, &FDP9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP10popratioStock2, &FDP10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FDP1popratioStock3, &FDP1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP2popratioStock3, &FDP2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP3popratioStock3, &FDP3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP4popratioStock3, &FDP4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP5popratioStock3, &FDP5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP6popratioStock3, &FDP6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP7popratioStock3, &FDP7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP8popratioStock3, &FDP8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP9popratioStock3, &FDP9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP10popratioStock3, &FDP10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FDP1popratioStock4, &FDP1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP2popratioStock4, &FDP2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP3popratioStock4, &FDP3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP4popratioStock4, &FDP4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP5popratioStock4, &FDP5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP6popratioStock4, &FDP6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP7popratioStock4, &FDP7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP8popratioStock4, &FDP8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP9popratioStock4, &FDP9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDP10popratioStock4, &FDP10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[FDM_id][numstock_id];
+	counter = (int)(bm->SP_prms[FDM_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, FDM1popratioStock1, &FDM1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDM2popratioStock1, &FDM2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDM3popratioStock1, &FDM3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDM4popratioStock1, &FDM4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDM5popratioStock1, &FDM5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDM6popratioStock1, &FDM6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDM7popratioStock1, &FDM7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDM8popratioStock1, &FDM8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDM9popratioStock1, &FDM9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, FDM10popratioStock1, &FDM10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, FDM1popratioStock2, &FDM1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM2popratioStock2, &FDM2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM3popratioStock2, &FDM3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM4popratioStock2, &FDM4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM5popratioStock2, &FDM5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM6popratioStock2, &FDM6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM7popratioStock2, &FDM7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM8popratioStock2, &FDM8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM9popratioStock2, &FDM9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM10popratioStock2, &FDM10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, FDM1popratioStock3, &FDM1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM2popratioStock3, &FDM2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM3popratioStock3, &FDM3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM4popratioStock3, &FDM4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM5popratioStock3, &FDM5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM6popratioStock3, &FDM6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM7popratioStock3, &FDM7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM8popratioStock3, &FDM8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM9popratioStock3, &FDM9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM10popratioStock3, &FDM10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, FDM1popratioStock4, &FDM1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM2popratioStock4, &FDM2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM3popratioStock4, &FDM3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM4popratioStock4, &FDM4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM5popratioStock4, &FDM5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM6popratioStock4, &FDM6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM7popratioStock4, &FDM7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM8popratioStock4, &FDM8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM9popratioStock4, &FDM9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, FDM10popratioStock4, &FDM10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[SHD_id][numstock_id];
+	counter = (int)(bm->SP_prms[SHD_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, SHD1popratioStock1, &SHD1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHD2popratioStock1, &SHD2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHD3popratioStock1, &SHD3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHD4popratioStock1, &SHD4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHD5popratioStock1, &SHD5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHD6popratioStock1, &SHD6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHD7popratioStock1, &SHD7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHD8popratioStock1, &SHD8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHD9popratioStock1, &SHD9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHD10popratioStock1, &SHD10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, SHD1popratioStock2, &SHD1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD2popratioStock2, &SHD2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD3popratioStock2, &SHD3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD4popratioStock2, &SHD4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD5popratioStock2, &SHD5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD6popratioStock2, &SHD6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD7popratioStock2, &SHD7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD8popratioStock2, &SHD8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD9popratioStock2, &SHD9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD10popratioStock2, &SHD10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, SHD1popratioStock3, &SHD1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD2popratioStock3, &SHD2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD3popratioStock3, &SHD3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD4popratioStock3, &SHD4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD5popratioStock3, &SHD5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD6popratioStock3, &SHD6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD7popratioStock3, &SHD7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD8popratioStock3, &SHD8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD9popratioStock3, &SHD9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD10popratioStock3, &SHD10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, SHD1popratioStock4, &SHD1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD2popratioStock4, &SHD2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD3popratioStock4, &SHD3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD4popratioStock4, &SHD4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD5popratioStock4, &SHD5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD6popratioStock4, &SHD6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD7popratioStock4, &SHD7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD8popratioStock4, &SHD8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD9popratioStock4, &SHD9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHD10popratioStock4, &SHD10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[SHB_id][numstock_id];
+	counter = (int)(bm->SP_prms[SHB_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, SHB1popratioStock1, &SHB1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHB2popratioStock1, &SHB2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHB3popratioStock1, &SHB3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHB4popratioStock1, &SHB4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHB5popratioStock1, &SHB5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHB6popratioStock1, &SHB6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHB7popratioStock1, &SHB7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHB8popratioStock1, &SHB8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHB9popratioStock1, &SHB9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHB10popratioStock1, &SHB10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, SHB1popratioStock2, &SHB1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB2popratioStock2, &SHB2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB3popratioStock2, &SHB3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB4popratioStock2, &SHB4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB5popratioStock2, &SHB5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB6popratioStock2, &SHB6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB7popratioStock2, &SHB7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB8popratioStock2, &SHB8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB9popratioStock2, &SHB9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB10popratioStock2, &SHB10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, SHB1popratioStock3, &SHB1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB2popratioStock3, &SHB2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB3popratioStock3, &SHB3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB4popratioStock3, &SHB4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB5popratioStock3, &SHB5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB6popratioStock3, &SHB6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB7popratioStock3, &SHB7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB8popratioStock3, &SHB8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB9popratioStock3, &SHB9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB10popratioStock3, &SHB10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, SHB1popratioStock4, &SHB1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB2popratioStock4, &SHB2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB3popratioStock4, &SHB3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB4popratioStock4, &SHB4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB5popratioStock4, &SHB5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB6popratioStock4, &SHB6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB7popratioStock4, &SHB7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB8popratioStock4, &SHB8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB9popratioStock4, &SHB9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHB10popratioStock4, &SHB10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[SHC_id][numstock_id];
+	counter = (int)(bm->SP_prms[SHC_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, SHC1popratioStock1, &SHC1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHC2popratioStock1, &SHC2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHC3popratioStock1, &SHC3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHC4popratioStock1, &SHC4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHC5popratioStock1, &SHC5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHC6popratioStock1, &SHC6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHC7popratioStock1, &SHC7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHC8popratioStock1, &SHC8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHC9popratioStock1, &SHC9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHC10popratioStock1, &SHC10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, SHC1popratioStock2, &SHC1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC2popratioStock2, &SHC2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC3popratioStock2, &SHC3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC4popratioStock2, &SHC4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC5popratioStock2, &SHC5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC6popratioStock2, &SHC6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC7popratioStock2, &SHC7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC8popratioStock2, &SHC8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC9popratioStock2, &SHC9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC10popratioStock2, &SHC10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, SHC1popratioStock3, &SHC1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC2popratioStock3, &SHC2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC3popratioStock3, &SHC3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC4popratioStock3, &SHC4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC5popratioStock3, &SHC5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC6popratioStock3, &SHC6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC7popratioStock3, &SHC7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC8popratioStock3, &SHC8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC9popratioStock3, &SHC9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC10popratioStock3, &SHC10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, SHC1popratioStock4, &SHC1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC2popratioStock4, &SHC2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC3popratioStock4, &SHC3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC4popratioStock4, &SHC4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC5popratioStock4, &SHC5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC6popratioStock4, &SHC6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC7popratioStock4, &SHC7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC8popratioStock4, &SHC8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC9popratioStock4, &SHC9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHC10popratioStock4, &SHC10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[SHP_id][numstock_id];
+	counter = (int)(bm->SP_prms[SHP_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, SHP1popratioStock1, &SHP1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHP2popratioStock1, &SHP2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHP3popratioStock1, &SHP3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHP4popratioStock1, &SHP4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHP5popratioStock1, &SHP5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHP6popratioStock1, &SHP6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHP7popratioStock1, &SHP7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHP8popratioStock1, &SHP8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHP9popratioStock1, &SHP9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHP10popratioStock1, &SHP10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, SHP1popratioStock2, &SHP1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP2popratioStock2, &SHP2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP3popratioStock2, &SHP3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP4popratioStock2, &SHP4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP5popratioStock2, &SHP5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP6popratioStock2, &SHP6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP7popratioStock2, &SHP7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP8popratioStock2, &SHP8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP9popratioStock2, &SHP9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP10popratioStock2, &SHP10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, SHP1popratioStock3, &SHP1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP2popratioStock3, &SHP2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP3popratioStock3, &SHP3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP4popratioStock3, &SHP4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP5popratioStock3, &SHP5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP6popratioStock3, &SHP6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP7popratioStock3, &SHP7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP8popratioStock3, &SHP8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP9popratioStock3, &SHP9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP10popratioStock3, &SHP10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, SHP1popratioStock4, &SHP1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP2popratioStock4, &SHP2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP3popratioStock4, &SHP3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP4popratioStock4, &SHP4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP5popratioStock4, &SHP5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP6popratioStock4, &SHP6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP7popratioStock4, &SHP7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP8popratioStock4, &SHP8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP9popratioStock4, &SHP9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHP10popratioStock4, &SHP10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[SHR_id][numstock_id];
+	counter = (int)(bm->SP_prms[SHR_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, SHR1popratioStock1, &SHR1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHR2popratioStock1, &SHR2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHR3popratioStock1, &SHR3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHR4popratioStock1, &SHR4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHR5popratioStock1, &SHR5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHR6popratioStock1, &SHR6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHR7popratioStock1, &SHR7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHR8popratioStock1, &SHR8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHR9popratioStock1, &SHR9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SHR10popratioStock1, &SHR10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, SHR1popratioStock2, &SHR1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR2popratioStock2, &SHR2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR3popratioStock2, &SHR3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR4popratioStock2, &SHR4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR5popratioStock2, &SHR5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR6popratioStock2, &SHR6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR7popratioStock2, &SHR7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR8popratioStock2, &SHR8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR9popratioStock2, &SHR9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR10popratioStock2, &SHR10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, SHR1popratioStock3, &SHR1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR2popratioStock3, &SHR2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR3popratioStock3, &SHR3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR4popratioStock3, &SHR4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR5popratioStock3, &SHR5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR6popratioStock3, &SHR6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR7popratioStock3, &SHR7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR8popratioStock3, &SHR8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR9popratioStock3, &SHR9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR10popratioStock3, &SHR10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, SHR1popratioStock4, &SHR1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR2popratioStock4, &SHR2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR3popratioStock4, &SHR3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR4popratioStock4, &SHR4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR5popratioStock4, &SHR5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR6popratioStock4, &SHR6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR7popratioStock4, &SHR7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR8popratioStock4, &SHR8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR9popratioStock4, &SHR9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SHR10popratioStock4, &SHR10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[SSK_id][numstock_id];
+	counter = (int)(bm->SP_prms[SSK_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, SSK1popratioStock1, &SSK1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SSK2popratioStock1, &SSK2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SSK3popratioStock1, &SSK3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SSK4popratioStock1, &SSK4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SSK5popratioStock1, &SSK5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SSK6popratioStock1, &SSK6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SSK7popratioStock1, &SSK7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SSK8popratioStock1, &SSK8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SSK9popratioStock1, &SSK9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SSK10popratioStock1, &SSK10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, SSK1popratioStock2, &SSK1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK2popratioStock2, &SSK2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK3popratioStock2, &SSK3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK4popratioStock2, &SSK4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK5popratioStock2, &SSK5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK6popratioStock2, &SSK6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK7popratioStock2, &SSK7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK8popratioStock2, &SSK8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK9popratioStock2, &SSK9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK10popratioStock2, &SSK10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, SSK1popratioStock3, &SSK1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK2popratioStock3, &SSK2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK3popratioStock3, &SSK3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK4popratioStock3, &SSK4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK5popratioStock3, &SSK5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK6popratioStock3, &SSK6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK7popratioStock3, &SSK7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK8popratioStock3, &SSK8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK9popratioStock3, &SSK9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK10popratioStock3, &SSK10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, SSK1popratioStock4, &SSK1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK2popratioStock4, &SSK2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK3popratioStock4, &SSK3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK4popratioStock4, &SSK4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK5popratioStock4, &SSK5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK6popratioStock4, &SSK6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK7popratioStock4, &SSK7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK8popratioStock4, &SSK8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK9popratioStock4, &SSK9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SSK10popratioStock4, &SSK10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[SB_id][numstock_id];
+	counter = (int)(bm->SP_prms[SB_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, SB1popratioStock1, &SB1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SB2popratioStock1, &SB2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SB3popratioStock1, &SB3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SB4popratioStock1, &SB4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SB5popratioStock1, &SB5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SB6popratioStock1, &SB6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SB7popratioStock1, &SB7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SB8popratioStock1, &SB8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SB9popratioStock1, &SB9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SB10popratioStock1, &SB10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, SB1popratioStock2, &SB1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB2popratioStock2, &SB2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB3popratioStock2, &SB3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB4popratioStock2, &SB4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB5popratioStock2, &SB5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB6popratioStock2, &SB6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB7popratioStock2, &SB7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB8popratioStock2, &SB8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB9popratioStock2, &SB9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB10popratioStock2, &SB10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, SB1popratioStock3, &SB1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB2popratioStock3, &SB2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB3popratioStock3, &SB3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB4popratioStock3, &SB4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB5popratioStock3, &SB5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB6popratioStock3, &SB6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB7popratioStock3, &SB7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB8popratioStock3, &SB8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB9popratioStock3, &SB9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB10popratioStock3, &SB10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, SB1popratioStock4, &SB1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB2popratioStock4, &SB2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB3popratioStock4, &SB3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB4popratioStock4, &SB4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB5popratioStock4, &SB5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB6popratioStock4, &SB6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB7popratioStock4, &SB7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB8popratioStock4, &SB8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB9popratioStock4, &SB9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SB10popratioStock4, &SB10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[SP_id][numstock_id];
+	counter = (int)(bm->SP_prms[SP_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, SP1popratioStock1, &SP1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SP2popratioStock1, &SP2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SP3popratioStock1, &SP3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SP4popratioStock1, &SP4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SP5popratioStock1, &SP5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SP6popratioStock1, &SP6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SP7popratioStock1, &SP7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SP8popratioStock1, &SP8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SP9popratioStock1, &SP9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, SP10popratioStock1, &SP10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, SP1popratioStock2, &SP1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP2popratioStock2, &SP2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP3popratioStock2, &SP3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP4popratioStock2, &SP4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP5popratioStock2, &SP5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP6popratioStock2, &SP6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP7popratioStock2, &SP7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP8popratioStock2, &SP8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP9popratioStock2, &SP9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP10popratioStock2, &SP10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, SP1popratioStock3, &SP1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP2popratioStock3, &SP2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP3popratioStock3, &SP3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP4popratioStock3, &SP4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP5popratioStock3, &SP5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP6popratioStock3, &SP6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP7popratioStock3, &SP7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP8popratioStock3, &SP8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP9popratioStock3, &SP9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP10popratioStock3, &SP10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, SP1popratioStock4, &SP1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP2popratioStock4, &SP2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP3popratioStock4, &SP3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP4popratioStock4, &SP4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP5popratioStock4, &SP5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP6popratioStock4, &SP6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP7popratioStock4, &SP7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP8popratioStock4, &SP8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP9popratioStock4, &SP9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, SP10popratioStock4, &SP10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[REP_id][numstock_id];
+	counter = (int)(bm->SP_prms[REP_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, REP1popratioStock1, &REP1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, REP2popratioStock1, &REP2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, REP3popratioStock1, &REP3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, REP4popratioStock1, &REP4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, REP5popratioStock1, &REP5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, REP6popratioStock1, &REP6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, REP7popratioStock1, &REP7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, REP8popratioStock1, &REP8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, REP9popratioStock1, &REP9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, REP10popratioStock1, &REP10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, REP1popratioStock2, &REP1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP2popratioStock2, &REP2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP3popratioStock2, &REP3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP4popratioStock2, &REP4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP5popratioStock2, &REP5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP6popratioStock2, &REP6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP7popratioStock2, &REP7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP8popratioStock2, &REP8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP9popratioStock2, &REP9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP10popratioStock2, &REP10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, REP1popratioStock3, &REP1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP2popratioStock3, &REP2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP3popratioStock3, &REP3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP4popratioStock3, &REP4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP5popratioStock3, &REP5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP6popratioStock3, &REP6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP7popratioStock3, &REP7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP8popratioStock3, &REP8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP9popratioStock3, &REP9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP10popratioStock3, &REP10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, REP1popratioStock4, &REP1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP2popratioStock4, &REP2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP3popratioStock4, &REP3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP4popratioStock4, &REP4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP5popratioStock4, &REP5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP6popratioStock4, &REP6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP7popratioStock4, &REP7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP8popratioStock4, &REP8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP9popratioStock4, &REP9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, REP10popratioStock4, &REP10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[PIN_id][numstock_id];
+	counter = (int)(bm->SP_prms[PIN_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, PIN1popratioStock1, &PIN1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, PIN2popratioStock1, &PIN2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, PIN3popratioStock1, &PIN3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, PIN4popratioStock1, &PIN4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, PIN5popratioStock1, &PIN5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, PIN6popratioStock1, &PIN6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, PIN7popratioStock1, &PIN7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, PIN8popratioStock1, &PIN8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, PIN9popratioStock1, &PIN9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, PIN10popratioStock1, &PIN10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, PIN1popratioStock2, &PIN1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN2popratioStock2, &PIN2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN3popratioStock2, &PIN3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN4popratioStock2, &PIN4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN5popratioStock2, &PIN5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN6popratioStock2, &PIN6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN7popratioStock2, &PIN7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN8popratioStock2, &PIN8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN9popratioStock2, &PIN9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN10popratioStock2, &PIN10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, PIN1popratioStock3, &PIN1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN2popratioStock3, &PIN2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN3popratioStock3, &PIN3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN4popratioStock3, &PIN4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN5popratioStock3, &PIN5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN6popratioStock3, &PIN6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN7popratioStock3, &PIN7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN8popratioStock3, &PIN8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN9popratioStock3, &PIN9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN10popratioStock3, &PIN10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, PIN1popratioStock4, &PIN1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN2popratioStock4, &PIN2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN3popratioStock4, &PIN3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN4popratioStock4, &PIN4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN5popratioStock4, &PIN5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN6popratioStock4, &PIN6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN7popratioStock4, &PIN7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN8popratioStock4, &PIN8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN9popratioStock4, &PIN9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, PIN10popratioStock4, &PIN10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[WDG_id][numstock_id];
+	counter = (int)(bm->SP_prms[WDG_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, WDG1popratioStock1, &WDG1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WDG2popratioStock1, &WDG2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WDG3popratioStock1, &WDG3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WDG4popratioStock1, &WDG4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WDG5popratioStock1, &WDG5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WDG6popratioStock1, &WDG6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WDG7popratioStock1, &WDG7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WDG8popratioStock1, &WDG8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WDG9popratioStock1, &WDG9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WDG10popratioStock1, &WDG10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, WDG1popratioStock2, &WDG1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG2popratioStock2, &WDG2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG3popratioStock2, &WDG3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG4popratioStock2, &WDG4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG5popratioStock2, &WDG5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG6popratioStock2, &WDG6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG7popratioStock2, &WDG7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG8popratioStock2, &WDG8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG9popratioStock2, &WDG9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG10popratioStock2, &WDG10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, WDG1popratioStock3, &WDG1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG2popratioStock3, &WDG2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG3popratioStock3, &WDG3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG4popratioStock3, &WDG4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG5popratioStock3, &WDG5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG6popratioStock3, &WDG6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG7popratioStock3, &WDG7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG8popratioStock3, &WDG8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG9popratioStock3, &WDG9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG10popratioStock3, &WDG10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, WDG1popratioStock4, &WDG1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG2popratioStock4, &WDG2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG3popratioStock4, &WDG3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG4popratioStock4, &WDG4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG5popratioStock4, &WDG5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG6popratioStock4, &WDG6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG7popratioStock4, &WDG7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG8popratioStock4, &WDG8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG9popratioStock4, &WDG9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WDG10popratioStock4, &WDG10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[WHS_id][numstock_id];
+	counter = (int)(bm->SP_prms[WHS_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, WHS1popratioStock1, &WHS1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHS2popratioStock1, &WHS2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHS3popratioStock1, &WHS3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHS4popratioStock1, &WHS4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHS5popratioStock1, &WHS5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHS6popratioStock1, &WHS6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHS7popratioStock1, &WHS7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHS8popratioStock1, &WHS8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHS9popratioStock1, &WHS9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHS10popratioStock1, &WHS10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, WHS1popratioStock2, &WHS1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS2popratioStock2, &WHS2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS3popratioStock2, &WHS3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS4popratioStock2, &WHS4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS5popratioStock2, &WHS5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS6popratioStock2, &WHS6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS7popratioStock2, &WHS7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS8popratioStock2, &WHS8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS9popratioStock2, &WHS9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS10popratioStock2, &WHS10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, WHS1popratioStock3, &WHS1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS2popratioStock3, &WHS2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS3popratioStock3, &WHS3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS4popratioStock3, &WHS4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS5popratioStock3, &WHS5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS6popratioStock3, &WHS6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS7popratioStock3, &WHS7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS8popratioStock3, &WHS8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS9popratioStock3, &WHS9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS10popratioStock3, &WHS10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, WHS1popratioStock4, &WHS1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS2popratioStock4, &WHS2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS3popratioStock4, &WHS3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS4popratioStock4, &WHS4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS5popratioStock4, &WHS5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS6popratioStock4, &WHS6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS7popratioStock4, &WHS7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS8popratioStock4, &WHS8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS9popratioStock4, &WHS9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHS10popratioStock4, &WHS10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[WHB_id][numstock_id];
+	counter = (int)(bm->SP_prms[WHB_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, WHB1popratioStock1, &WHB1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHB2popratioStock1, &WHB2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHB3popratioStock1, &WHB3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHB4popratioStock1, &WHB4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHB5popratioStock1, &WHB5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHB6popratioStock1, &WHB6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHB7popratioStock1, &WHB7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHB8popratioStock1, &WHB8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHB9popratioStock1, &WHB9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHB10popratioStock1, &WHB10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, WHB1popratioStock2, &WHB1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB2popratioStock2, &WHB2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB3popratioStock2, &WHB3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB4popratioStock2, &WHB4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB5popratioStock2, &WHB5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB6popratioStock2, &WHB6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB7popratioStock2, &WHB7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB8popratioStock2, &WHB8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB9popratioStock2, &WHB9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB10popratioStock2, &WHB10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, WHB1popratioStock3, &WHB1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB2popratioStock3, &WHB2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB3popratioStock3, &WHB3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB4popratioStock3, &WHB4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB5popratioStock3, &WHB5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB6popratioStock3, &WHB6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB7popratioStock3, &WHB7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB8popratioStock3, &WHB8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB9popratioStock3, &WHB9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB10popratioStock3, &WHB10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, WHB1popratioStock4, &WHB1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB2popratioStock4, &WHB2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB3popratioStock4, &WHB3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB4popratioStock4, &WHB4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB5popratioStock4, &WHB5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB6popratioStock4, &WHB6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB7popratioStock4, &WHB7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB8popratioStock4, &WHB8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB9popratioStock4, &WHB9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHB10popratioStock4, &WHB10popratioStock4i, &counter, verifcounter);
+	}
+
+	stock_id = bm->SP_prms[WHT_id][numstock_id];
+	counter = (int)(bm->SP_prms[WHT_id][AgeClassSize_id]);
+	verifcounter = counter;
+	readkeyprm_darray_checked(infile, proportion_check, WHT1popratioStock1, &WHT1popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHT2popratioStock1, &WHT2popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHT3popratioStock1, &WHT3popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHT4popratioStock1, &WHT4popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHT5popratioStock1, &WHT5popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHT6popratioStock1, &WHT6popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHT7popratioStock1, &WHT7popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHT8popratioStock1, &WHT8popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHT9popratioStock1, &WHT9popratioStock1i, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, proportion_check, WHT10popratioStock1, &WHT10popratioStock1i, &counter, verifcounter);
+
+	if(stock_id > 1){
+		readkeyprm_darray_checked(infile, proportion_check, WHT1popratioStock2, &WHT1popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT2popratioStock2, &WHT2popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT3popratioStock2, &WHT3popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT4popratioStock2, &WHT4popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT5popratioStock2, &WHT5popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT6popratioStock2, &WHT6popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT7popratioStock2, &WHT7popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT8popratioStock2, &WHT8popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT9popratioStock2, &WHT9popratioStock2i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT10popratioStock2, &WHT10popratioStock2i, &counter, verifcounter);
+	}
+	if(stock_id > 2){
+		readkeyprm_darray_checked(infile, proportion_check, WHT1popratioStock3, &WHT1popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT2popratioStock3, &WHT2popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT3popratioStock3, &WHT3popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT4popratioStock3, &WHT4popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT5popratioStock3, &WHT5popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT6popratioStock3, &WHT6popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT7popratioStock3, &WHT7popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT8popratioStock3, &WHT8popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT9popratioStock3, &WHT9popratioStock3i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT10popratioStock3, &WHT10popratioStock3i, &counter, verifcounter);
+	}
+	if(stock_id > 3){
+		readkeyprm_darray_checked(infile, proportion_check, WHT1popratioStock4, &WHT1popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT2popratioStock4, &WHT2popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT3popratioStock4, &WHT3popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT4popratioStock4, &WHT4popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT5popratioStock4, &WHT5popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT6popratioStock4, &WHT6popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT7popratioStock4, &WHT7popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT8popratioStock4, &WHT8popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT9popratioStock4, &WHT9popratioStock4i, &counter, verifcounter);
+		readkeyprm_darray_checked(infile, proportion_check, WHT10popratioStock4, &WHT10popratioStock4i, &counter, verifcounter);
+	}	
+
+	fclose(infile);
+	return;
+}
+
+/****************************************************************************************************
+Routine to Load per-existing population age structures within each age class for each
+veretbrate species and stock
+*/
+void Load_PopRatio(MSEBoxModel *bm, FILE *llogfp)
+{
+	int i;
+	double stock_id;
+
+	stock_id = bm->SP_prms[FPL_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FPL_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FPL_id][0][i] = FPL1popratioStock1i[i];
+		readinpopratio[0][FPL_id][1][i] = FPL2popratioStock1i[i];
+		readinpopratio[0][FPL_id][2][i] = FPL3popratioStock1i[i];
+		readinpopratio[0][FPL_id][3][i] = FPL4popratioStock1i[i];
+		readinpopratio[0][FPL_id][4][i] = FPL5popratioStock1i[i];
+		readinpopratio[0][FPL_id][5][i] = FPL6popratioStock1i[i];
+		readinpopratio[0][FPL_id][6][i] = FPL7popratioStock1i[i];
+		readinpopratio[0][FPL_id][7][i] = FPL8popratioStock1i[i];
+		readinpopratio[0][FPL_id][8][i] = FPL9popratioStock1i[i];
+		readinpopratio[0][FPL_id][9][i] = FPL10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FPL_id][0][i] = FPL1popratioStock2i[i];
+			readinpopratio[1][FPL_id][1][i] = FPL2popratioStock2i[i];
+			readinpopratio[1][FPL_id][2][i] = FPL3popratioStock2i[i];
+			readinpopratio[1][FPL_id][3][i] = FPL4popratioStock2i[i];
+			readinpopratio[1][FPL_id][4][i] = FPL5popratioStock2i[i];
+			readinpopratio[1][FPL_id][5][i] = FPL6popratioStock2i[i];
+			readinpopratio[1][FPL_id][6][i] = FPL7popratioStock2i[i];
+			readinpopratio[1][FPL_id][7][i] = FPL8popratioStock2i[i];
+			readinpopratio[1][FPL_id][8][i] = FPL9popratioStock2i[i];
+			readinpopratio[1][FPL_id][9][i] = FPL10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FPL_id][0][i] = FPL1popratioStock3i[i];
+			readinpopratio[2][FPL_id][1][i] = FPL2popratioStock3i[i];
+			readinpopratio[2][FPL_id][2][i] = FPL3popratioStock3i[i];
+			readinpopratio[2][FPL_id][3][i] = FPL4popratioStock3i[i];
+			readinpopratio[2][FPL_id][4][i] = FPL5popratioStock3i[i];
+			readinpopratio[2][FPL_id][5][i] = FPL6popratioStock3i[i];
+			readinpopratio[2][FPL_id][6][i] = FPL7popratioStock3i[i];
+			readinpopratio[2][FPL_id][7][i] = FPL8popratioStock3i[i];
+			readinpopratio[2][FPL_id][8][i] = FPL9popratioStock3i[i];
+			readinpopratio[2][FPL_id][9][i] = FPL10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FPL_id][0][i] = FPL1popratioStock4i[i];
+			readinpopratio[3][FPL_id][1][i] = FPL2popratioStock4i[i];
+			readinpopratio[3][FPL_id][2][i] = FPL3popratioStock4i[i];
+			readinpopratio[3][FPL_id][3][i] = FPL4popratioStock4i[i];
+			readinpopratio[3][FPL_id][4][i] = FPL5popratioStock4i[i];
+			readinpopratio[3][FPL_id][5][i] = FPL6popratioStock4i[i];
+			readinpopratio[3][FPL_id][6][i] = FPL7popratioStock4i[i];
+			readinpopratio[3][FPL_id][7][i] = FPL8popratioStock4i[i];
+			readinpopratio[3][FPL_id][8][i] = FPL9popratioStock4i[i];
+			readinpopratio[3][FPL_id][9][i] = FPL10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FPS_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FPS_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FPS_id][0][i] = FPS1popratioStock1i[i];
+		readinpopratio[0][FPS_id][1][i] = FPS2popratioStock1i[i];
+		readinpopratio[0][FPS_id][2][i] = FPS3popratioStock1i[i];
+		readinpopratio[0][FPS_id][3][i] = FPS4popratioStock1i[i];
+		readinpopratio[0][FPS_id][4][i] = FPS5popratioStock1i[i];
+		readinpopratio[0][FPS_id][5][i] = FPS6popratioStock1i[i];
+		readinpopratio[0][FPS_id][6][i] = FPS7popratioStock1i[i];
+		readinpopratio[0][FPS_id][7][i] = FPS8popratioStock1i[i];
+		readinpopratio[0][FPS_id][8][i] = FPS9popratioStock1i[i];
+		readinpopratio[0][FPS_id][9][i] = FPS10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FPS_id][0][i] = FPS1popratioStock2i[i];
+			readinpopratio[1][FPS_id][1][i] = FPS2popratioStock2i[i];
+			readinpopratio[1][FPS_id][2][i] = FPS3popratioStock2i[i];
+			readinpopratio[1][FPS_id][3][i] = FPS4popratioStock2i[i];
+			readinpopratio[1][FPS_id][4][i] = FPS5popratioStock2i[i];
+			readinpopratio[1][FPS_id][5][i] = FPS6popratioStock2i[i];
+			readinpopratio[1][FPS_id][6][i] = FPS7popratioStock2i[i];
+			readinpopratio[1][FPS_id][7][i] = FPS8popratioStock2i[i];
+			readinpopratio[1][FPS_id][8][i] = FPS9popratioStock2i[i];
+			readinpopratio[1][FPS_id][9][i] = FPS10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FPS_id][0][i] = FPS1popratioStock3i[i];
+			readinpopratio[2][FPS_id][1][i] = FPS2popratioStock3i[i];
+			readinpopratio[2][FPS_id][2][i] = FPS3popratioStock3i[i];
+			readinpopratio[2][FPS_id][3][i] = FPS4popratioStock3i[i];
+			readinpopratio[2][FPS_id][4][i] = FPS5popratioStock3i[i];
+			readinpopratio[2][FPS_id][5][i] = FPS6popratioStock3i[i];
+			readinpopratio[2][FPS_id][6][i] = FPS7popratioStock3i[i];
+			readinpopratio[2][FPS_id][7][i] = FPS8popratioStock3i[i];
+			readinpopratio[2][FPS_id][8][i] = FPS9popratioStock3i[i];
+			readinpopratio[2][FPS_id][9][i] = FPS10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FPS_id][0][i] = FPS1popratioStock4i[i];
+			readinpopratio[3][FPS_id][1][i] = FPS2popratioStock4i[i];
+			readinpopratio[3][FPS_id][2][i] = FPS3popratioStock4i[i];
+			readinpopratio[3][FPS_id][3][i] = FPS4popratioStock4i[i];
+			readinpopratio[3][FPS_id][4][i] = FPS5popratioStock4i[i];
+			readinpopratio[3][FPS_id][5][i] = FPS6popratioStock4i[i];
+			readinpopratio[3][FPS_id][6][i] = FPS7popratioStock4i[i];
+			readinpopratio[3][FPS_id][7][i] = FPS8popratioStock4i[i];
+			readinpopratio[3][FPS_id][8][i] = FPS9popratioStock4i[i];
+			readinpopratio[3][FPS_id][9][i] = FPS10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FPO_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FPO_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FPO_id][0][i] = FPO1popratioStock1i[i];
+		readinpopratio[0][FPO_id][1][i] = FPO2popratioStock1i[i];
+		readinpopratio[0][FPO_id][2][i] = FPO3popratioStock1i[i];
+		readinpopratio[0][FPO_id][3][i] = FPO4popratioStock1i[i];
+		readinpopratio[0][FPO_id][4][i] = FPO5popratioStock1i[i];
+		readinpopratio[0][FPO_id][5][i] = FPO6popratioStock1i[i];
+		readinpopratio[0][FPO_id][6][i] = FPO7popratioStock1i[i];
+		readinpopratio[0][FPO_id][7][i] = FPO8popratioStock1i[i];
+		readinpopratio[0][FPO_id][8][i] = FPO9popratioStock1i[i];
+		readinpopratio[0][FPO_id][9][i] = FPO10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FPO_id][0][i] = FPO1popratioStock2i[i];
+			readinpopratio[1][FPO_id][1][i] = FPO2popratioStock2i[i];
+			readinpopratio[1][FPO_id][2][i] = FPO3popratioStock2i[i];
+			readinpopratio[1][FPO_id][3][i] = FPO4popratioStock2i[i];
+			readinpopratio[1][FPO_id][4][i] = FPO5popratioStock2i[i];
+			readinpopratio[1][FPO_id][5][i] = FPO6popratioStock2i[i];
+			readinpopratio[1][FPO_id][6][i] = FPO7popratioStock2i[i];
+			readinpopratio[1][FPO_id][7][i] = FPO8popratioStock2i[i];
+			readinpopratio[1][FPO_id][8][i] = FPO9popratioStock2i[i];
+			readinpopratio[1][FPO_id][9][i] = FPO10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FPO_id][0][i] = FPO1popratioStock3i[i];
+			readinpopratio[2][FPO_id][1][i] = FPO2popratioStock3i[i];
+			readinpopratio[2][FPO_id][2][i] = FPO3popratioStock3i[i];
+			readinpopratio[2][FPO_id][3][i] = FPO4popratioStock3i[i];
+			readinpopratio[2][FPO_id][4][i] = FPO5popratioStock3i[i];
+			readinpopratio[2][FPO_id][5][i] = FPO6popratioStock3i[i];
+			readinpopratio[2][FPO_id][6][i] = FPO7popratioStock3i[i];
+			readinpopratio[2][FPO_id][7][i] = FPO8popratioStock3i[i];
+			readinpopratio[2][FPO_id][8][i] = FPO9popratioStock3i[i];
+			readinpopratio[2][FPO_id][9][i] = FPO10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FPO_id][0][i] = FPO1popratioStock4i[i];
+			readinpopratio[3][FPO_id][1][i] = FPO2popratioStock4i[i];
+			readinpopratio[3][FPO_id][2][i] = FPO3popratioStock4i[i];
+			readinpopratio[3][FPO_id][3][i] = FPO4popratioStock4i[i];
+			readinpopratio[3][FPO_id][4][i] = FPO5popratioStock4i[i];
+			readinpopratio[3][FPO_id][5][i] = FPO6popratioStock4i[i];
+			readinpopratio[3][FPO_id][6][i] = FPO7popratioStock4i[i];
+			readinpopratio[3][FPO_id][7][i] = FPO8popratioStock4i[i];
+			readinpopratio[3][FPO_id][8][i] = FPO9popratioStock4i[i];
+			readinpopratio[3][FPO_id][9][i] = FPO10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FVS_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FVS_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FVS_id][0][i] = FVS1popratioStock1i[i];
+		readinpopratio[0][FVS_id][1][i] = FVS2popratioStock1i[i];
+		readinpopratio[0][FVS_id][2][i] = FVS3popratioStock1i[i];
+		readinpopratio[0][FVS_id][3][i] = FVS4popratioStock1i[i];
+		readinpopratio[0][FVS_id][4][i] = FVS5popratioStock1i[i];
+		readinpopratio[0][FVS_id][5][i] = FVS6popratioStock1i[i];
+		readinpopratio[0][FVS_id][6][i] = FVS7popratioStock1i[i];
+		readinpopratio[0][FVS_id][7][i] = FVS8popratioStock1i[i];
+		readinpopratio[0][FVS_id][8][i] = FVS9popratioStock1i[i];
+		readinpopratio[0][FVS_id][9][i] = FVS10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FVS_id][0][i] = FVS1popratioStock2i[i];
+			readinpopratio[1][FVS_id][1][i] = FVS2popratioStock2i[i];
+			readinpopratio[1][FVS_id][2][i] = FVS3popratioStock2i[i];
+			readinpopratio[1][FVS_id][3][i] = FVS4popratioStock2i[i];
+			readinpopratio[1][FVS_id][4][i] = FVS5popratioStock2i[i];
+			readinpopratio[1][FVS_id][5][i] = FVS6popratioStock2i[i];
+			readinpopratio[1][FVS_id][6][i] = FVS7popratioStock2i[i];
+			readinpopratio[1][FVS_id][7][i] = FVS8popratioStock2i[i];
+			readinpopratio[1][FVS_id][8][i] = FVS9popratioStock2i[i];
+			readinpopratio[1][FVS_id][9][i] = FVS10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FVS_id][0][i] = FVS1popratioStock3i[i];
+			readinpopratio[2][FVS_id][1][i] = FVS2popratioStock3i[i];
+			readinpopratio[2][FVS_id][2][i] = FVS3popratioStock3i[i];
+			readinpopratio[2][FVS_id][3][i] = FVS4popratioStock3i[i];
+			readinpopratio[2][FVS_id][4][i] = FVS5popratioStock3i[i];
+			readinpopratio[2][FVS_id][5][i] = FVS6popratioStock3i[i];
+			readinpopratio[2][FVS_id][6][i] = FVS7popratioStock3i[i];
+			readinpopratio[2][FVS_id][7][i] = FVS8popratioStock3i[i];
+			readinpopratio[2][FVS_id][8][i] = FVS9popratioStock3i[i];
+			readinpopratio[2][FVS_id][9][i] = FVS10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FVS_id][0][i] = FVS1popratioStock4i[i];
+			readinpopratio[3][FVS_id][1][i] = FVS2popratioStock4i[i];
+			readinpopratio[3][FVS_id][2][i] = FVS3popratioStock4i[i];
+			readinpopratio[3][FVS_id][3][i] = FVS4popratioStock4i[i];
+			readinpopratio[3][FVS_id][4][i] = FVS5popratioStock4i[i];
+			readinpopratio[3][FVS_id][5][i] = FVS6popratioStock4i[i];
+			readinpopratio[3][FVS_id][6][i] = FVS7popratioStock4i[i];
+			readinpopratio[3][FVS_id][7][i] = FVS8popratioStock4i[i];
+			readinpopratio[3][FVS_id][8][i] = FVS9popratioStock4i[i];
+			readinpopratio[3][FVS_id][9][i] = FVS10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FVD_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FVD_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FVD_id][0][i] = FVD1popratioStock1i[i];
+		readinpopratio[0][FVD_id][1][i] = FVD2popratioStock1i[i];
+		readinpopratio[0][FVD_id][2][i] = FVD3popratioStock1i[i];
+		readinpopratio[0][FVD_id][3][i] = FVD4popratioStock1i[i];
+		readinpopratio[0][FVD_id][4][i] = FVD5popratioStock1i[i];
+		readinpopratio[0][FVD_id][5][i] = FVD6popratioStock1i[i];
+		readinpopratio[0][FVD_id][6][i] = FVD7popratioStock1i[i];
+		readinpopratio[0][FVD_id][7][i] = FVD8popratioStock1i[i];
+		readinpopratio[0][FVD_id][8][i] = FVD9popratioStock1i[i];
+		readinpopratio[0][FVD_id][9][i] = FVD10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FVD_id][0][i] = FVD1popratioStock2i[i];
+			readinpopratio[1][FVD_id][1][i] = FVD2popratioStock2i[i];
+			readinpopratio[1][FVD_id][2][i] = FVD3popratioStock2i[i];
+			readinpopratio[1][FVD_id][3][i] = FVD4popratioStock2i[i];
+			readinpopratio[1][FVD_id][4][i] = FVD5popratioStock2i[i];
+			readinpopratio[1][FVD_id][5][i] = FVD6popratioStock2i[i];
+			readinpopratio[1][FVD_id][6][i] = FVD7popratioStock2i[i];
+			readinpopratio[1][FVD_id][7][i] = FVD8popratioStock2i[i];
+			readinpopratio[1][FVD_id][8][i] = FVD9popratioStock2i[i];
+			readinpopratio[1][FVD_id][9][i] = FVD10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FVD_id][0][i] = FVD1popratioStock3i[i];
+			readinpopratio[2][FVD_id][1][i] = FVD2popratioStock3i[i];
+			readinpopratio[2][FVD_id][2][i] = FVD3popratioStock3i[i];
+			readinpopratio[2][FVD_id][3][i] = FVD4popratioStock3i[i];
+			readinpopratio[2][FVD_id][4][i] = FVD5popratioStock3i[i];
+			readinpopratio[2][FVD_id][5][i] = FVD6popratioStock3i[i];
+			readinpopratio[2][FVD_id][6][i] = FVD7popratioStock3i[i];
+			readinpopratio[2][FVD_id][7][i] = FVD8popratioStock3i[i];
+			readinpopratio[2][FVD_id][8][i] = FVD9popratioStock3i[i];
+			readinpopratio[2][FVD_id][9][i] = FVD10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FVD_id][0][i] = FVD1popratioStock4i[i];
+			readinpopratio[3][FVD_id][1][i] = FVD2popratioStock4i[i];
+			readinpopratio[3][FVD_id][2][i] = FVD3popratioStock4i[i];
+			readinpopratio[3][FVD_id][3][i] = FVD4popratioStock4i[i];
+			readinpopratio[3][FVD_id][4][i] = FVD5popratioStock4i[i];
+			readinpopratio[3][FVD_id][5][i] = FVD6popratioStock4i[i];
+			readinpopratio[3][FVD_id][6][i] = FVD7popratioStock4i[i];
+			readinpopratio[3][FVD_id][7][i] = FVD8popratioStock4i[i];
+			readinpopratio[3][FVD_id][8][i] = FVD9popratioStock4i[i];
+			readinpopratio[3][FVD_id][9][i] = FVD10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FVV_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FVV_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FVV_id][0][i] = FVV1popratioStock1i[i];
+		readinpopratio[0][FVV_id][1][i] = FVV2popratioStock1i[i];
+		readinpopratio[0][FVV_id][2][i] = FVV3popratioStock1i[i];
+		readinpopratio[0][FVV_id][3][i] = FVV4popratioStock1i[i];
+		readinpopratio[0][FVV_id][4][i] = FVV5popratioStock1i[i];
+		readinpopratio[0][FVV_id][5][i] = FVV6popratioStock1i[i];
+		readinpopratio[0][FVV_id][6][i] = FVV7popratioStock1i[i];
+		readinpopratio[0][FVV_id][7][i] = FVV8popratioStock1i[i];
+		readinpopratio[0][FVV_id][8][i] = FVV9popratioStock1i[i];
+		readinpopratio[0][FVV_id][9][i] = FVV10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FVV_id][0][i] = FVV1popratioStock2i[i];
+			readinpopratio[1][FVV_id][1][i] = FVV2popratioStock2i[i];
+			readinpopratio[1][FVV_id][2][i] = FVV3popratioStock2i[i];
+			readinpopratio[1][FVV_id][3][i] = FVV4popratioStock2i[i];
+			readinpopratio[1][FVV_id][4][i] = FVV5popratioStock2i[i];
+			readinpopratio[1][FVV_id][5][i] = FVV6popratioStock2i[i];
+			readinpopratio[1][FVV_id][6][i] = FVV7popratioStock2i[i];
+			readinpopratio[1][FVV_id][7][i] = FVV8popratioStock2i[i];
+			readinpopratio[1][FVV_id][8][i] = FVV9popratioStock2i[i];
+			readinpopratio[1][FVV_id][9][i] = FVV10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FVV_id][0][i] = FVV1popratioStock3i[i];
+			readinpopratio[2][FVV_id][1][i] = FVV2popratioStock3i[i];
+			readinpopratio[2][FVV_id][2][i] = FVV3popratioStock3i[i];
+			readinpopratio[2][FVV_id][3][i] = FVV4popratioStock3i[i];
+			readinpopratio[2][FVV_id][4][i] = FVV5popratioStock3i[i];
+			readinpopratio[2][FVV_id][5][i] = FVV6popratioStock3i[i];
+			readinpopratio[2][FVV_id][6][i] = FVV7popratioStock3i[i];
+			readinpopratio[2][FVV_id][7][i] = FVV8popratioStock3i[i];
+			readinpopratio[2][FVV_id][8][i] = FVV9popratioStock3i[i];
+			readinpopratio[2][FVV_id][9][i] = FVV10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FVV_id][0][i] = FVV1popratioStock4i[i];
+			readinpopratio[3][FVV_id][1][i] = FVV2popratioStock4i[i];
+			readinpopratio[3][FVV_id][2][i] = FVV3popratioStock4i[i];
+			readinpopratio[3][FVV_id][3][i] = FVV4popratioStock4i[i];
+			readinpopratio[3][FVV_id][4][i] = FVV5popratioStock4i[i];
+			readinpopratio[3][FVV_id][5][i] = FVV6popratioStock4i[i];
+			readinpopratio[3][FVV_id][6][i] = FVV7popratioStock4i[i];
+			readinpopratio[3][FVV_id][7][i] = FVV8popratioStock4i[i];
+			readinpopratio[3][FVV_id][8][i] = FVV9popratioStock4i[i];
+			readinpopratio[3][FVV_id][9][i] = FVV10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FVT_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FVT_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FVT_id][0][i] = FVT1popratioStock1i[i];
+		readinpopratio[0][FVT_id][1][i] = FVT2popratioStock1i[i];
+		readinpopratio[0][FVT_id][2][i] = FVT3popratioStock1i[i];
+		readinpopratio[0][FVT_id][3][i] = FVT4popratioStock1i[i];
+		readinpopratio[0][FVT_id][4][i] = FVT5popratioStock1i[i];
+		readinpopratio[0][FVT_id][5][i] = FVT6popratioStock1i[i];
+		readinpopratio[0][FVT_id][6][i] = FVT7popratioStock1i[i];
+		readinpopratio[0][FVT_id][7][i] = FVT8popratioStock1i[i];
+		readinpopratio[0][FVT_id][8][i] = FVT9popratioStock1i[i];
+		readinpopratio[0][FVT_id][9][i] = FVT10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FVT_id][0][i] = FVT1popratioStock2i[i];
+			readinpopratio[1][FVT_id][1][i] = FVT2popratioStock2i[i];
+			readinpopratio[1][FVT_id][2][i] = FVT3popratioStock2i[i];
+			readinpopratio[1][FVT_id][3][i] = FVT4popratioStock2i[i];
+			readinpopratio[1][FVT_id][4][i] = FVT5popratioStock2i[i];
+			readinpopratio[1][FVT_id][5][i] = FVT6popratioStock2i[i];
+			readinpopratio[1][FVT_id][6][i] = FVT7popratioStock2i[i];
+			readinpopratio[1][FVT_id][7][i] = FVT8popratioStock2i[i];
+			readinpopratio[1][FVT_id][8][i] = FVT9popratioStock2i[i];
+			readinpopratio[1][FVT_id][9][i] = FVT10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FVT_id][0][i] = FVT1popratioStock3i[i];
+			readinpopratio[2][FVT_id][1][i] = FVT2popratioStock3i[i];
+			readinpopratio[2][FVT_id][2][i] = FVT3popratioStock3i[i];
+			readinpopratio[2][FVT_id][3][i] = FVT4popratioStock3i[i];
+			readinpopratio[2][FVT_id][4][i] = FVT5popratioStock3i[i];
+			readinpopratio[2][FVT_id][5][i] = FVT6popratioStock3i[i];
+			readinpopratio[2][FVT_id][6][i] = FVT7popratioStock3i[i];
+			readinpopratio[2][FVT_id][7][i] = FVT8popratioStock3i[i];
+			readinpopratio[2][FVT_id][8][i] = FVT9popratioStock3i[i];
+			readinpopratio[2][FVT_id][9][i] = FVT10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FVT_id][0][i] = FVT1popratioStock4i[i];
+			readinpopratio[3][FVT_id][1][i] = FVT2popratioStock4i[i];
+			readinpopratio[3][FVT_id][2][i] = FVT3popratioStock4i[i];
+			readinpopratio[3][FVT_id][3][i] = FVT4popratioStock4i[i];
+			readinpopratio[3][FVT_id][4][i] = FVT5popratioStock4i[i];
+			readinpopratio[3][FVT_id][5][i] = FVT6popratioStock4i[i];
+			readinpopratio[3][FVT_id][6][i] = FVT7popratioStock4i[i];
+			readinpopratio[3][FVT_id][7][i] = FVT8popratioStock4i[i];
+			readinpopratio[3][FVT_id][8][i] = FVT9popratioStock4i[i];
+			readinpopratio[3][FVT_id][9][i] = FVT10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FVO_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FVO_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FVO_id][0][i] = FVO1popratioStock1i[i];
+		readinpopratio[0][FVO_id][1][i] = FVO2popratioStock1i[i];
+		readinpopratio[0][FVO_id][2][i] = FVO3popratioStock1i[i];
+		readinpopratio[0][FVO_id][3][i] = FVO4popratioStock1i[i];
+		readinpopratio[0][FVO_id][4][i] = FVO5popratioStock1i[i];
+		readinpopratio[0][FVO_id][5][i] = FVO6popratioStock1i[i];
+		readinpopratio[0][FVO_id][6][i] = FVO7popratioStock1i[i];
+		readinpopratio[0][FVO_id][7][i] = FVO8popratioStock1i[i];
+		readinpopratio[0][FVO_id][8][i] = FVO9popratioStock1i[i];
+		readinpopratio[0][FVO_id][9][i] = FVO10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FVO_id][0][i] = FVO1popratioStock2i[i];
+			readinpopratio[1][FVO_id][1][i] = FVO2popratioStock2i[i];
+			readinpopratio[1][FVO_id][2][i] = FVO3popratioStock2i[i];
+			readinpopratio[1][FVO_id][3][i] = FVO4popratioStock2i[i];
+			readinpopratio[1][FVO_id][4][i] = FVO5popratioStock2i[i];
+			readinpopratio[1][FVO_id][5][i] = FVO6popratioStock2i[i];
+			readinpopratio[1][FVO_id][6][i] = FVO7popratioStock2i[i];
+			readinpopratio[1][FVO_id][7][i] = FVO8popratioStock2i[i];
+			readinpopratio[1][FVO_id][8][i] = FVO9popratioStock2i[i];
+			readinpopratio[1][FVO_id][9][i] = FVO10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FVO_id][0][i] = FVO1popratioStock3i[i];
+			readinpopratio[2][FVO_id][1][i] = FVO2popratioStock3i[i];
+			readinpopratio[2][FVO_id][2][i] = FVO3popratioStock3i[i];
+			readinpopratio[2][FVO_id][3][i] = FVO4popratioStock3i[i];
+			readinpopratio[2][FVO_id][4][i] = FVO5popratioStock3i[i];
+			readinpopratio[2][FVO_id][5][i] = FVO6popratioStock3i[i];
+			readinpopratio[2][FVO_id][6][i] = FVO7popratioStock3i[i];
+			readinpopratio[2][FVO_id][7][i] = FVO8popratioStock3i[i];
+			readinpopratio[2][FVO_id][8][i] = FVO9popratioStock3i[i];
+			readinpopratio[2][FVO_id][9][i] = FVO10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FVO_id][0][i] = FVO1popratioStock4i[i];
+			readinpopratio[3][FVO_id][1][i] = FVO2popratioStock4i[i];
+			readinpopratio[3][FVO_id][2][i] = FVO3popratioStock4i[i];
+			readinpopratio[3][FVO_id][3][i] = FVO4popratioStock4i[i];
+			readinpopratio[3][FVO_id][4][i] = FVO5popratioStock4i[i];
+			readinpopratio[3][FVO_id][5][i] = FVO6popratioStock4i[i];
+			readinpopratio[3][FVO_id][6][i] = FVO7popratioStock4i[i];
+			readinpopratio[3][FVO_id][7][i] = FVO8popratioStock4i[i];
+			readinpopratio[3][FVO_id][8][i] = FVO9popratioStock4i[i];
+			readinpopratio[3][FVO_id][9][i] = FVO10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FVB_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FVB_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FVB_id][0][i] = FVB1popratioStock1i[i];
+		readinpopratio[0][FVB_id][1][i] = FVB2popratioStock1i[i];
+		readinpopratio[0][FVB_id][2][i] = FVB3popratioStock1i[i];
+		readinpopratio[0][FVB_id][3][i] = FVB4popratioStock1i[i];
+		readinpopratio[0][FVB_id][4][i] = FVB5popratioStock1i[i];
+		readinpopratio[0][FVB_id][5][i] = FVB6popratioStock1i[i];
+		readinpopratio[0][FVB_id][6][i] = FVB7popratioStock1i[i];
+		readinpopratio[0][FVB_id][7][i] = FVB8popratioStock1i[i];
+		readinpopratio[0][FVB_id][8][i] = FVB9popratioStock1i[i];
+		readinpopratio[0][FVB_id][9][i] = FVB10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FVB_id][0][i] = FVB1popratioStock2i[i];
+			readinpopratio[1][FVB_id][1][i] = FVB2popratioStock2i[i];
+			readinpopratio[1][FVB_id][2][i] = FVB3popratioStock2i[i];
+			readinpopratio[1][FVB_id][3][i] = FVB4popratioStock2i[i];
+			readinpopratio[1][FVB_id][4][i] = FVB5popratioStock2i[i];
+			readinpopratio[1][FVB_id][5][i] = FVB6popratioStock2i[i];
+			readinpopratio[1][FVB_id][6][i] = FVB7popratioStock2i[i];
+			readinpopratio[1][FVB_id][7][i] = FVB8popratioStock2i[i];
+			readinpopratio[1][FVB_id][8][i] = FVB9popratioStock2i[i];
+			readinpopratio[1][FVB_id][9][i] = FVB10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FVB_id][0][i] = FVB1popratioStock3i[i];
+			readinpopratio[2][FVB_id][1][i] = FVB2popratioStock3i[i];
+			readinpopratio[2][FVB_id][2][i] = FVB3popratioStock3i[i];
+			readinpopratio[2][FVB_id][3][i] = FVB4popratioStock3i[i];
+			readinpopratio[2][FVB_id][4][i] = FVB5popratioStock3i[i];
+			readinpopratio[2][FVB_id][5][i] = FVB6popratioStock3i[i];
+			readinpopratio[2][FVB_id][6][i] = FVB7popratioStock3i[i];
+			readinpopratio[2][FVB_id][7][i] = FVB8popratioStock3i[i];
+			readinpopratio[2][FVB_id][8][i] = FVB9popratioStock3i[i];
+			readinpopratio[2][FVB_id][9][i] = FVB10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FVB_id][0][i] = FVB1popratioStock4i[i];
+			readinpopratio[3][FVB_id][1][i] = FVB2popratioStock4i[i];
+			readinpopratio[3][FVB_id][2][i] = FVB3popratioStock4i[i];
+			readinpopratio[3][FVB_id][3][i] = FVB4popratioStock4i[i];
+			readinpopratio[3][FVB_id][4][i] = FVB5popratioStock4i[i];
+			readinpopratio[3][FVB_id][5][i] = FVB6popratioStock4i[i];
+			readinpopratio[3][FVB_id][6][i] = FVB7popratioStock4i[i];
+			readinpopratio[3][FVB_id][7][i] = FVB8popratioStock4i[i];
+			readinpopratio[3][FVB_id][8][i] = FVB9popratioStock4i[i];
+			readinpopratio[3][FVB_id][9][i] = FVB10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FMM_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FMM_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FMM_id][0][i] = FMM1popratioStock1i[i];
+		readinpopratio[0][FMM_id][1][i] = FMM2popratioStock1i[i];
+		readinpopratio[0][FMM_id][2][i] = FMM3popratioStock1i[i];
+		readinpopratio[0][FMM_id][3][i] = FMM4popratioStock1i[i];
+		readinpopratio[0][FMM_id][4][i] = FMM5popratioStock1i[i];
+		readinpopratio[0][FMM_id][5][i] = FMM6popratioStock1i[i];
+		readinpopratio[0][FMM_id][6][i] = FMM7popratioStock1i[i];
+		readinpopratio[0][FMM_id][7][i] = FMM8popratioStock1i[i];
+		readinpopratio[0][FMM_id][8][i] = FMM9popratioStock1i[i];
+		readinpopratio[0][FMM_id][9][i] = FMM10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FMM_id][0][i] = FMM1popratioStock2i[i];
+			readinpopratio[1][FMM_id][1][i] = FMM2popratioStock2i[i];
+			readinpopratio[1][FMM_id][2][i] = FMM3popratioStock2i[i];
+			readinpopratio[1][FMM_id][3][i] = FMM4popratioStock2i[i];
+			readinpopratio[1][FMM_id][4][i] = FMM5popratioStock2i[i];
+			readinpopratio[1][FMM_id][5][i] = FMM6popratioStock2i[i];
+			readinpopratio[1][FMM_id][6][i] = FMM7popratioStock2i[i];
+			readinpopratio[1][FMM_id][7][i] = FMM8popratioStock2i[i];
+			readinpopratio[1][FMM_id][8][i] = FMM9popratioStock2i[i];
+			readinpopratio[1][FMM_id][9][i] = FMM10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FMM_id][0][i] = FMM1popratioStock3i[i];
+			readinpopratio[2][FMM_id][1][i] = FMM2popratioStock3i[i];
+			readinpopratio[2][FMM_id][2][i] = FMM3popratioStock3i[i];
+			readinpopratio[2][FMM_id][3][i] = FMM4popratioStock3i[i];
+			readinpopratio[2][FMM_id][4][i] = FMM5popratioStock3i[i];
+			readinpopratio[2][FMM_id][5][i] = FMM6popratioStock3i[i];
+			readinpopratio[2][FMM_id][6][i] = FMM7popratioStock3i[i];
+			readinpopratio[2][FMM_id][7][i] = FMM8popratioStock3i[i];
+			readinpopratio[2][FMM_id][8][i] = FMM9popratioStock3i[i];
+			readinpopratio[2][FMM_id][9][i] = FMM10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FMM_id][0][i] = FMM1popratioStock4i[i];
+			readinpopratio[3][FMM_id][1][i] = FMM2popratioStock4i[i];
+			readinpopratio[3][FMM_id][2][i] = FMM3popratioStock4i[i];
+			readinpopratio[3][FMM_id][3][i] = FMM4popratioStock4i[i];
+			readinpopratio[3][FMM_id][4][i] = FMM5popratioStock4i[i];
+			readinpopratio[3][FMM_id][5][i] = FMM6popratioStock4i[i];
+			readinpopratio[3][FMM_id][6][i] = FMM7popratioStock4i[i];
+			readinpopratio[3][FMM_id][7][i] = FMM8popratioStock4i[i];
+			readinpopratio[3][FMM_id][8][i] = FMM9popratioStock4i[i];
+			readinpopratio[3][FMM_id][9][i] = FMM10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FMN_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FMN_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FMN_id][0][i] = FMN1popratioStock1i[i];
+		readinpopratio[0][FMN_id][1][i] = FMN2popratioStock1i[i];
+		readinpopratio[0][FMN_id][2][i] = FMN3popratioStock1i[i];
+		readinpopratio[0][FMN_id][3][i] = FMN4popratioStock1i[i];
+		readinpopratio[0][FMN_id][4][i] = FMN5popratioStock1i[i];
+		readinpopratio[0][FMN_id][5][i] = FMN6popratioStock1i[i];
+		readinpopratio[0][FMN_id][6][i] = FMN7popratioStock1i[i];
+		readinpopratio[0][FMN_id][7][i] = FMN8popratioStock1i[i];
+		readinpopratio[0][FMN_id][8][i] = FMN9popratioStock1i[i];
+		readinpopratio[0][FMN_id][9][i] = FMN10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FMN_id][0][i] = FMN1popratioStock2i[i];
+			readinpopratio[1][FMN_id][1][i] = FMN2popratioStock2i[i];
+			readinpopratio[1][FMN_id][2][i] = FMN3popratioStock2i[i];
+			readinpopratio[1][FMN_id][3][i] = FMN4popratioStock2i[i];
+			readinpopratio[1][FMN_id][4][i] = FMN5popratioStock2i[i];
+			readinpopratio[1][FMN_id][5][i] = FMN6popratioStock2i[i];
+			readinpopratio[1][FMN_id][6][i] = FMN7popratioStock2i[i];
+			readinpopratio[1][FMN_id][7][i] = FMN8popratioStock2i[i];
+			readinpopratio[1][FMN_id][8][i] = FMN9popratioStock2i[i];
+			readinpopratio[1][FMN_id][9][i] = FMN10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FMN_id][0][i] = FMN1popratioStock3i[i];
+			readinpopratio[2][FMN_id][1][i] = FMN2popratioStock3i[i];
+			readinpopratio[2][FMN_id][2][i] = FMN3popratioStock3i[i];
+			readinpopratio[2][FMN_id][3][i] = FMN4popratioStock3i[i];
+			readinpopratio[2][FMN_id][4][i] = FMN5popratioStock3i[i];
+			readinpopratio[2][FMN_id][5][i] = FMN6popratioStock3i[i];
+			readinpopratio[2][FMN_id][6][i] = FMN7popratioStock3i[i];
+			readinpopratio[2][FMN_id][7][i] = FMN8popratioStock3i[i];
+			readinpopratio[2][FMN_id][8][i] = FMN9popratioStock3i[i];
+			readinpopratio[2][FMN_id][9][i] = FMN10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FMN_id][0][i] = FMN1popratioStock4i[i];
+			readinpopratio[3][FMN_id][1][i] = FMN2popratioStock4i[i];
+			readinpopratio[3][FMN_id][2][i] = FMN3popratioStock4i[i];
+			readinpopratio[3][FMN_id][3][i] = FMN4popratioStock4i[i];
+			readinpopratio[3][FMN_id][4][i] = FMN5popratioStock4i[i];
+			readinpopratio[3][FMN_id][5][i] = FMN6popratioStock4i[i];
+			readinpopratio[3][FMN_id][6][i] = FMN7popratioStock4i[i];
+			readinpopratio[3][FMN_id][7][i] = FMN8popratioStock4i[i];
+			readinpopratio[3][FMN_id][8][i] = FMN9popratioStock4i[i];
+			readinpopratio[3][FMN_id][9][i] = FMN10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FBP_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FBP_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FBP_id][0][i] = FBP1popratioStock1i[i];
+		readinpopratio[0][FBP_id][1][i] = FBP2popratioStock1i[i];
+		readinpopratio[0][FBP_id][2][i] = FBP3popratioStock1i[i];
+		readinpopratio[0][FBP_id][3][i] = FBP4popratioStock1i[i];
+		readinpopratio[0][FBP_id][4][i] = FBP5popratioStock1i[i];
+		readinpopratio[0][FBP_id][5][i] = FBP6popratioStock1i[i];
+		readinpopratio[0][FBP_id][6][i] = FBP7popratioStock1i[i];
+		readinpopratio[0][FBP_id][7][i] = FBP8popratioStock1i[i];
+		readinpopratio[0][FBP_id][8][i] = FBP9popratioStock1i[i];
+		readinpopratio[0][FBP_id][9][i] = FBP10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FBP_id][0][i] = FBP1popratioStock2i[i];
+			readinpopratio[1][FBP_id][1][i] = FBP2popratioStock2i[i];
+			readinpopratio[1][FBP_id][2][i] = FBP3popratioStock2i[i];
+			readinpopratio[1][FBP_id][3][i] = FBP4popratioStock2i[i];
+			readinpopratio[1][FBP_id][4][i] = FBP5popratioStock2i[i];
+			readinpopratio[1][FBP_id][5][i] = FBP6popratioStock2i[i];
+			readinpopratio[1][FBP_id][6][i] = FBP7popratioStock2i[i];
+			readinpopratio[1][FBP_id][7][i] = FBP8popratioStock2i[i];
+			readinpopratio[1][FBP_id][8][i] = FBP9popratioStock2i[i];
+			readinpopratio[1][FBP_id][9][i] = FBP10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FBP_id][0][i] = FBP1popratioStock3i[i];
+			readinpopratio[2][FBP_id][1][i] = FBP2popratioStock3i[i];
+			readinpopratio[2][FBP_id][2][i] = FBP3popratioStock3i[i];
+			readinpopratio[2][FBP_id][3][i] = FBP4popratioStock3i[i];
+			readinpopratio[2][FBP_id][4][i] = FBP5popratioStock3i[i];
+			readinpopratio[2][FBP_id][5][i] = FBP6popratioStock3i[i];
+			readinpopratio[2][FBP_id][6][i] = FBP7popratioStock3i[i];
+			readinpopratio[2][FBP_id][7][i] = FBP8popratioStock3i[i];
+			readinpopratio[2][FBP_id][8][i] = FBP9popratioStock3i[i];
+			readinpopratio[2][FBP_id][9][i] = FBP10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FBP_id][0][i] = FBP1popratioStock4i[i];
+			readinpopratio[3][FBP_id][1][i] = FBP2popratioStock4i[i];
+			readinpopratio[3][FBP_id][2][i] = FBP3popratioStock4i[i];
+			readinpopratio[3][FBP_id][3][i] = FBP4popratioStock4i[i];
+			readinpopratio[3][FBP_id][4][i] = FBP5popratioStock4i[i];
+			readinpopratio[3][FBP_id][5][i] = FBP6popratioStock4i[i];
+			readinpopratio[3][FBP_id][6][i] = FBP7popratioStock4i[i];
+			readinpopratio[3][FBP_id][7][i] = FBP8popratioStock4i[i];
+			readinpopratio[3][FBP_id][8][i] = FBP9popratioStock4i[i];
+			readinpopratio[3][FBP_id][9][i] = FBP10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FDD_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FDD_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FDD_id][0][i] = FDD1popratioStock1i[i];
+		readinpopratio[0][FDD_id][1][i] = FDD2popratioStock1i[i];
+		readinpopratio[0][FDD_id][2][i] = FDD3popratioStock1i[i];
+		readinpopratio[0][FDD_id][3][i] = FDD4popratioStock1i[i];
+		readinpopratio[0][FDD_id][4][i] = FDD5popratioStock1i[i];
+		readinpopratio[0][FDD_id][5][i] = FDD6popratioStock1i[i];
+		readinpopratio[0][FDD_id][6][i] = FDD7popratioStock1i[i];
+		readinpopratio[0][FDD_id][7][i] = FDD8popratioStock1i[i];
+		readinpopratio[0][FDD_id][8][i] = FDD9popratioStock1i[i];
+		readinpopratio[0][FDD_id][9][i] = FDD10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FDD_id][0][i] = FDD1popratioStock2i[i];
+			readinpopratio[1][FDD_id][1][i] = FDD2popratioStock2i[i];
+			readinpopratio[1][FDD_id][2][i] = FDD3popratioStock2i[i];
+			readinpopratio[1][FDD_id][3][i] = FDD4popratioStock2i[i];
+			readinpopratio[1][FDD_id][4][i] = FDD5popratioStock2i[i];
+			readinpopratio[1][FDD_id][5][i] = FDD6popratioStock2i[i];
+			readinpopratio[1][FDD_id][6][i] = FDD7popratioStock2i[i];
+			readinpopratio[1][FDD_id][7][i] = FDD8popratioStock2i[i];
+			readinpopratio[1][FDD_id][8][i] = FDD9popratioStock2i[i];
+			readinpopratio[1][FDD_id][9][i] = FDD10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FDD_id][0][i] = FDD1popratioStock3i[i];
+			readinpopratio[2][FDD_id][1][i] = FDD2popratioStock3i[i];
+			readinpopratio[2][FDD_id][2][i] = FDD3popratioStock3i[i];
+			readinpopratio[2][FDD_id][3][i] = FDD4popratioStock3i[i];
+			readinpopratio[2][FDD_id][4][i] = FDD5popratioStock3i[i];
+			readinpopratio[2][FDD_id][5][i] = FDD6popratioStock3i[i];
+			readinpopratio[2][FDD_id][6][i] = FDD7popratioStock3i[i];
+			readinpopratio[2][FDD_id][7][i] = FDD8popratioStock3i[i];
+			readinpopratio[2][FDD_id][8][i] = FDD9popratioStock3i[i];
+			readinpopratio[2][FDD_id][9][i] = FDD10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FDD_id][0][i] = FDD1popratioStock4i[i];
+			readinpopratio[3][FDD_id][1][i] = FDD2popratioStock4i[i];
+			readinpopratio[3][FDD_id][2][i] = FDD3popratioStock4i[i];
+			readinpopratio[3][FDD_id][3][i] = FDD4popratioStock4i[i];
+			readinpopratio[3][FDD_id][4][i] = FDD5popratioStock4i[i];
+			readinpopratio[3][FDD_id][5][i] = FDD6popratioStock4i[i];
+			readinpopratio[3][FDD_id][6][i] = FDD7popratioStock4i[i];
+			readinpopratio[3][FDD_id][7][i] = FDD8popratioStock4i[i];
+			readinpopratio[3][FDD_id][8][i] = FDD9popratioStock4i[i];
+			readinpopratio[3][FDD_id][9][i] = FDD10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FDS_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FDS_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FDS_id][0][i] = FDS1popratioStock1i[i];
+		readinpopratio[0][FDS_id][1][i] = FDS2popratioStock1i[i];
+		readinpopratio[0][FDS_id][2][i] = FDS3popratioStock1i[i];
+		readinpopratio[0][FDS_id][3][i] = FDS4popratioStock1i[i];
+		readinpopratio[0][FDS_id][4][i] = FDS5popratioStock1i[i];
+		readinpopratio[0][FDS_id][5][i] = FDS6popratioStock1i[i];
+		readinpopratio[0][FDS_id][6][i] = FDS7popratioStock1i[i];
+		readinpopratio[0][FDS_id][7][i] = FDS8popratioStock1i[i];
+		readinpopratio[0][FDS_id][8][i] = FDS9popratioStock1i[i];
+		readinpopratio[0][FDS_id][9][i] = FDS10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FDS_id][0][i] = FDS1popratioStock2i[i];
+			readinpopratio[1][FDS_id][1][i] = FDS2popratioStock2i[i];
+			readinpopratio[1][FDS_id][2][i] = FDS3popratioStock2i[i];
+			readinpopratio[1][FDS_id][3][i] = FDS4popratioStock2i[i];
+			readinpopratio[1][FDS_id][4][i] = FDS5popratioStock2i[i];
+			readinpopratio[1][FDS_id][5][i] = FDS6popratioStock2i[i];
+			readinpopratio[1][FDS_id][6][i] = FDS7popratioStock2i[i];
+			readinpopratio[1][FDS_id][7][i] = FDS8popratioStock2i[i];
+			readinpopratio[1][FDS_id][8][i] = FDS9popratioStock2i[i];
+			readinpopratio[1][FDS_id][9][i] = FDS10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FDS_id][0][i] = FDS1popratioStock3i[i];
+			readinpopratio[2][FDS_id][1][i] = FDS2popratioStock3i[i];
+			readinpopratio[2][FDS_id][2][i] = FDS3popratioStock3i[i];
+			readinpopratio[2][FDS_id][3][i] = FDS4popratioStock3i[i];
+			readinpopratio[2][FDS_id][4][i] = FDS5popratioStock3i[i];
+			readinpopratio[2][FDS_id][5][i] = FDS6popratioStock3i[i];
+			readinpopratio[2][FDS_id][6][i] = FDS7popratioStock3i[i];
+			readinpopratio[2][FDS_id][7][i] = FDS8popratioStock3i[i];
+			readinpopratio[2][FDS_id][8][i] = FDS9popratioStock3i[i];
+			readinpopratio[2][FDS_id][9][i] = FDS10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FDS_id][0][i] = FDS1popratioStock4i[i];
+			readinpopratio[3][FDS_id][1][i] = FDS2popratioStock4i[i];
+			readinpopratio[3][FDS_id][2][i] = FDS3popratioStock4i[i];
+			readinpopratio[3][FDS_id][3][i] = FDS4popratioStock4i[i];
+			readinpopratio[3][FDS_id][4][i] = FDS5popratioStock4i[i];
+			readinpopratio[3][FDS_id][5][i] = FDS6popratioStock4i[i];
+			readinpopratio[3][FDS_id][6][i] = FDS7popratioStock4i[i];
+			readinpopratio[3][FDS_id][7][i] = FDS8popratioStock4i[i];
+			readinpopratio[3][FDS_id][8][i] = FDS9popratioStock4i[i];
+			readinpopratio[3][FDS_id][9][i] = FDS10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FDB_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FDB_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FDB_id][0][i] = FDB1popratioStock1i[i];
+		readinpopratio[0][FDB_id][1][i] = FDB2popratioStock1i[i];
+		readinpopratio[0][FDB_id][2][i] = FDB3popratioStock1i[i];
+		readinpopratio[0][FDB_id][3][i] = FDB4popratioStock1i[i];
+		readinpopratio[0][FDB_id][4][i] = FDB5popratioStock1i[i];
+		readinpopratio[0][FDB_id][5][i] = FDB6popratioStock1i[i];
+		readinpopratio[0][FDB_id][6][i] = FDB7popratioStock1i[i];
+		readinpopratio[0][FDB_id][7][i] = FDB8popratioStock1i[i];
+		readinpopratio[0][FDB_id][8][i] = FDB9popratioStock1i[i];
+		readinpopratio[0][FDB_id][9][i] = FDB10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FDB_id][0][i] = FDB1popratioStock2i[i];
+			readinpopratio[1][FDB_id][1][i] = FDB2popratioStock2i[i];
+			readinpopratio[1][FDB_id][2][i] = FDB3popratioStock2i[i];
+			readinpopratio[1][FDB_id][3][i] = FDB4popratioStock2i[i];
+			readinpopratio[1][FDB_id][4][i] = FDB5popratioStock2i[i];
+			readinpopratio[1][FDB_id][5][i] = FDB6popratioStock2i[i];
+			readinpopratio[1][FDB_id][6][i] = FDB7popratioStock2i[i];
+			readinpopratio[1][FDB_id][7][i] = FDB8popratioStock2i[i];
+			readinpopratio[1][FDB_id][8][i] = FDB9popratioStock2i[i];
+			readinpopratio[1][FDB_id][9][i] = FDB10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FDB_id][0][i] = FDB1popratioStock3i[i];
+			readinpopratio[2][FDB_id][1][i] = FDB2popratioStock3i[i];
+			readinpopratio[2][FDB_id][2][i] = FDB3popratioStock3i[i];
+			readinpopratio[2][FDB_id][3][i] = FDB4popratioStock3i[i];
+			readinpopratio[2][FDB_id][4][i] = FDB5popratioStock3i[i];
+			readinpopratio[2][FDB_id][5][i] = FDB6popratioStock3i[i];
+			readinpopratio[2][FDB_id][6][i] = FDB7popratioStock3i[i];
+			readinpopratio[2][FDB_id][7][i] = FDB8popratioStock3i[i];
+			readinpopratio[2][FDB_id][8][i] = FDB9popratioStock3i[i];
+			readinpopratio[2][FDB_id][9][i] = FDB10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FDB_id][0][i] = FDB1popratioStock4i[i];
+			readinpopratio[3][FDB_id][1][i] = FDB2popratioStock4i[i];
+			readinpopratio[3][FDB_id][2][i] = FDB3popratioStock4i[i];
+			readinpopratio[3][FDB_id][3][i] = FDB4popratioStock4i[i];
+			readinpopratio[3][FDB_id][4][i] = FDB5popratioStock4i[i];
+			readinpopratio[3][FDB_id][5][i] = FDB6popratioStock4i[i];
+			readinpopratio[3][FDB_id][6][i] = FDB7popratioStock4i[i];
+			readinpopratio[3][FDB_id][7][i] = FDB8popratioStock4i[i];
+			readinpopratio[3][FDB_id][8][i] = FDB9popratioStock4i[i];
+			readinpopratio[3][FDB_id][9][i] = FDB10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FDC_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FDC_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FDC_id][0][i] = FDC1popratioStock1i[i];
+		readinpopratio[0][FDC_id][1][i] = FDC2popratioStock1i[i];
+		readinpopratio[0][FDC_id][2][i] = FDC3popratioStock1i[i];
+		readinpopratio[0][FDC_id][3][i] = FDC4popratioStock1i[i];
+		readinpopratio[0][FDC_id][4][i] = FDC5popratioStock1i[i];
+		readinpopratio[0][FDC_id][5][i] = FDC6popratioStock1i[i];
+		readinpopratio[0][FDC_id][6][i] = FDC7popratioStock1i[i];
+		readinpopratio[0][FDC_id][7][i] = FDC8popratioStock1i[i];
+		readinpopratio[0][FDC_id][8][i] = FDC9popratioStock1i[i];
+		readinpopratio[0][FDC_id][9][i] = FDC10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FDC_id][0][i] = FDC1popratioStock2i[i];
+			readinpopratio[1][FDC_id][1][i] = FDC2popratioStock2i[i];
+			readinpopratio[1][FDC_id][2][i] = FDC3popratioStock2i[i];
+			readinpopratio[1][FDC_id][3][i] = FDC4popratioStock2i[i];
+			readinpopratio[1][FDC_id][4][i] = FDC5popratioStock2i[i];
+			readinpopratio[1][FDC_id][5][i] = FDC6popratioStock2i[i];
+			readinpopratio[1][FDC_id][6][i] = FDC7popratioStock2i[i];
+			readinpopratio[1][FDC_id][7][i] = FDC8popratioStock2i[i];
+			readinpopratio[1][FDC_id][8][i] = FDC9popratioStock2i[i];
+			readinpopratio[1][FDC_id][9][i] = FDC10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FDC_id][0][i] = FDC1popratioStock3i[i];
+			readinpopratio[2][FDC_id][1][i] = FDC2popratioStock3i[i];
+			readinpopratio[2][FDC_id][2][i] = FDC3popratioStock3i[i];
+			readinpopratio[2][FDC_id][3][i] = FDC4popratioStock3i[i];
+			readinpopratio[2][FDC_id][4][i] = FDC5popratioStock3i[i];
+			readinpopratio[2][FDC_id][5][i] = FDC6popratioStock3i[i];
+			readinpopratio[2][FDC_id][6][i] = FDC7popratioStock3i[i];
+			readinpopratio[2][FDC_id][7][i] = FDC8popratioStock3i[i];
+			readinpopratio[2][FDC_id][8][i] = FDC9popratioStock3i[i];
+			readinpopratio[2][FDC_id][9][i] = FDC10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FDC_id][0][i] = FDC1popratioStock4i[i];
+			readinpopratio[3][FDC_id][1][i] = FDC2popratioStock4i[i];
+			readinpopratio[3][FDC_id][2][i] = FDC3popratioStock4i[i];
+			readinpopratio[3][FDC_id][3][i] = FDC4popratioStock4i[i];
+			readinpopratio[3][FDC_id][4][i] = FDC5popratioStock4i[i];
+			readinpopratio[3][FDC_id][5][i] = FDC6popratioStock4i[i];
+			readinpopratio[3][FDC_id][6][i] = FDC7popratioStock4i[i];
+			readinpopratio[3][FDC_id][7][i] = FDC8popratioStock4i[i];
+			readinpopratio[3][FDC_id][8][i] = FDC9popratioStock4i[i];
+			readinpopratio[3][FDC_id][9][i] = FDC10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FDO_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FDO_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FDO_id][0][i] = FDO1popratioStock1i[i];
+		readinpopratio[0][FDO_id][1][i] = FDO2popratioStock1i[i];
+		readinpopratio[0][FDO_id][2][i] = FDO3popratioStock1i[i];
+		readinpopratio[0][FDO_id][3][i] = FDO4popratioStock1i[i];
+		readinpopratio[0][FDO_id][4][i] = FDO5popratioStock1i[i];
+		readinpopratio[0][FDO_id][5][i] = FDO6popratioStock1i[i];
+		readinpopratio[0][FDO_id][6][i] = FDO7popratioStock1i[i];
+		readinpopratio[0][FDO_id][7][i] = FDO8popratioStock1i[i];
+		readinpopratio[0][FDO_id][8][i] = FDO9popratioStock1i[i];
+		readinpopratio[0][FDO_id][9][i] = FDO10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FDO_id][0][i] = FDO1popratioStock2i[i];
+			readinpopratio[1][FDO_id][1][i] = FDO2popratioStock2i[i];
+			readinpopratio[1][FDO_id][2][i] = FDO3popratioStock2i[i];
+			readinpopratio[1][FDO_id][3][i] = FDO4popratioStock2i[i];
+			readinpopratio[1][FDO_id][4][i] = FDO5popratioStock2i[i];
+			readinpopratio[1][FDO_id][5][i] = FDO6popratioStock2i[i];
+			readinpopratio[1][FDO_id][6][i] = FDO7popratioStock2i[i];
+			readinpopratio[1][FDO_id][7][i] = FDO8popratioStock2i[i];
+			readinpopratio[1][FDO_id][8][i] = FDO9popratioStock2i[i];
+			readinpopratio[1][FDO_id][9][i] = FDO10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FDO_id][0][i] = FDO1popratioStock3i[i];
+			readinpopratio[2][FDO_id][1][i] = FDO2popratioStock3i[i];
+			readinpopratio[2][FDO_id][2][i] = FDO3popratioStock3i[i];
+			readinpopratio[2][FDO_id][3][i] = FDO4popratioStock3i[i];
+			readinpopratio[2][FDO_id][4][i] = FDO5popratioStock3i[i];
+			readinpopratio[2][FDO_id][5][i] = FDO6popratioStock3i[i];
+			readinpopratio[2][FDO_id][6][i] = FDO7popratioStock3i[i];
+			readinpopratio[2][FDO_id][7][i] = FDO8popratioStock3i[i];
+			readinpopratio[2][FDO_id][8][i] = FDO9popratioStock3i[i];
+			readinpopratio[2][FDO_id][9][i] = FDO10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FDO_id][0][i] = FDO1popratioStock4i[i];
+			readinpopratio[3][FDO_id][1][i] = FDO2popratioStock4i[i];
+			readinpopratio[3][FDO_id][2][i] = FDO3popratioStock4i[i];
+			readinpopratio[3][FDO_id][3][i] = FDO4popratioStock4i[i];
+			readinpopratio[3][FDO_id][4][i] = FDO5popratioStock4i[i];
+			readinpopratio[3][FDO_id][5][i] = FDO6popratioStock4i[i];
+			readinpopratio[3][FDO_id][6][i] = FDO7popratioStock4i[i];
+			readinpopratio[3][FDO_id][7][i] = FDO8popratioStock4i[i];
+			readinpopratio[3][FDO_id][8][i] = FDO9popratioStock4i[i];
+			readinpopratio[3][FDO_id][9][i] = FDO10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FDE_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FDE_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FDE_id][0][i] = FDE1popratioStock1i[i];
+		readinpopratio[0][FDE_id][1][i] = FDE2popratioStock1i[i];
+		readinpopratio[0][FDE_id][2][i] = FDE3popratioStock1i[i];
+		readinpopratio[0][FDE_id][3][i] = FDE4popratioStock1i[i];
+		readinpopratio[0][FDE_id][4][i] = FDE5popratioStock1i[i];
+		readinpopratio[0][FDE_id][5][i] = FDE6popratioStock1i[i];
+		readinpopratio[0][FDE_id][6][i] = FDE7popratioStock1i[i];
+		readinpopratio[0][FDE_id][7][i] = FDE8popratioStock1i[i];
+		readinpopratio[0][FDE_id][8][i] = FDE9popratioStock1i[i];
+		readinpopratio[0][FDE_id][9][i] = FDE10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FDE_id][0][i] = FDE1popratioStock2i[i];
+			readinpopratio[1][FDE_id][1][i] = FDE2popratioStock2i[i];
+			readinpopratio[1][FDE_id][2][i] = FDE3popratioStock2i[i];
+			readinpopratio[1][FDE_id][3][i] = FDE4popratioStock2i[i];
+			readinpopratio[1][FDE_id][4][i] = FDE5popratioStock2i[i];
+			readinpopratio[1][FDE_id][5][i] = FDE6popratioStock2i[i];
+			readinpopratio[1][FDE_id][6][i] = FDE7popratioStock2i[i];
+			readinpopratio[1][FDE_id][7][i] = FDE8popratioStock2i[i];
+			readinpopratio[1][FDE_id][8][i] = FDE9popratioStock2i[i];
+			readinpopratio[1][FDE_id][9][i] = FDE10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FDE_id][0][i] = FDE1popratioStock3i[i];
+			readinpopratio[2][FDE_id][1][i] = FDE2popratioStock3i[i];
+			readinpopratio[2][FDE_id][2][i] = FDE3popratioStock3i[i];
+			readinpopratio[2][FDE_id][3][i] = FDE4popratioStock3i[i];
+			readinpopratio[2][FDE_id][4][i] = FDE5popratioStock3i[i];
+			readinpopratio[2][FDE_id][5][i] = FDE6popratioStock3i[i];
+			readinpopratio[2][FDE_id][6][i] = FDE7popratioStock3i[i];
+			readinpopratio[2][FDE_id][7][i] = FDE8popratioStock3i[i];
+			readinpopratio[2][FDE_id][8][i] = FDE9popratioStock3i[i];
+			readinpopratio[2][FDE_id][9][i] = FDE10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FDE_id][0][i] = FDE1popratioStock4i[i];
+			readinpopratio[3][FDE_id][1][i] = FDE2popratioStock4i[i];
+			readinpopratio[3][FDE_id][2][i] = FDE3popratioStock4i[i];
+			readinpopratio[3][FDE_id][3][i] = FDE4popratioStock4i[i];
+			readinpopratio[3][FDE_id][4][i] = FDE5popratioStock4i[i];
+			readinpopratio[3][FDE_id][5][i] = FDE6popratioStock4i[i];
+			readinpopratio[3][FDE_id][6][i] = FDE7popratioStock4i[i];
+			readinpopratio[3][FDE_id][7][i] = FDE8popratioStock4i[i];
+			readinpopratio[3][FDE_id][8][i] = FDE9popratioStock4i[i];
+			readinpopratio[3][FDE_id][9][i] = FDE10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FDF_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FDF_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FDF_id][0][i] = FDF1popratioStock1i[i];
+		readinpopratio[0][FDF_id][1][i] = FDF2popratioStock1i[i];
+		readinpopratio[0][FDF_id][2][i] = FDF3popratioStock1i[i];
+		readinpopratio[0][FDF_id][3][i] = FDF4popratioStock1i[i];
+		readinpopratio[0][FDF_id][4][i] = FDF5popratioStock1i[i];
+		readinpopratio[0][FDF_id][5][i] = FDF6popratioStock1i[i];
+		readinpopratio[0][FDF_id][6][i] = FDF7popratioStock1i[i];
+		readinpopratio[0][FDF_id][7][i] = FDF8popratioStock1i[i];
+		readinpopratio[0][FDF_id][8][i] = FDF9popratioStock1i[i];
+		readinpopratio[0][FDF_id][9][i] = FDF10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FDF_id][0][i] = FDF1popratioStock2i[i];
+			readinpopratio[1][FDF_id][1][i] = FDF2popratioStock2i[i];
+			readinpopratio[1][FDF_id][2][i] = FDF3popratioStock2i[i];
+			readinpopratio[1][FDF_id][3][i] = FDF4popratioStock2i[i];
+			readinpopratio[1][FDF_id][4][i] = FDF5popratioStock2i[i];
+			readinpopratio[1][FDF_id][5][i] = FDF6popratioStock2i[i];
+			readinpopratio[1][FDF_id][6][i] = FDF7popratioStock2i[i];
+			readinpopratio[1][FDF_id][7][i] = FDF8popratioStock2i[i];
+			readinpopratio[1][FDF_id][8][i] = FDF9popratioStock2i[i];
+			readinpopratio[1][FDF_id][9][i] = FDF10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FDF_id][0][i] = FDF1popratioStock3i[i];
+			readinpopratio[2][FDF_id][1][i] = FDF2popratioStock3i[i];
+			readinpopratio[2][FDF_id][2][i] = FDF3popratioStock3i[i];
+			readinpopratio[2][FDF_id][3][i] = FDF4popratioStock3i[i];
+			readinpopratio[2][FDF_id][4][i] = FDF5popratioStock3i[i];
+			readinpopratio[2][FDF_id][5][i] = FDF6popratioStock3i[i];
+			readinpopratio[2][FDF_id][6][i] = FDF7popratioStock3i[i];
+			readinpopratio[2][FDF_id][7][i] = FDF8popratioStock3i[i];
+			readinpopratio[2][FDF_id][8][i] = FDF9popratioStock3i[i];
+			readinpopratio[2][FDF_id][9][i] = FDF10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FDF_id][0][i] = FDF1popratioStock4i[i];
+			readinpopratio[3][FDF_id][1][i] = FDF2popratioStock4i[i];
+			readinpopratio[3][FDF_id][2][i] = FDF3popratioStock4i[i];
+			readinpopratio[3][FDF_id][3][i] = FDF4popratioStock4i[i];
+			readinpopratio[3][FDF_id][4][i] = FDF5popratioStock4i[i];
+			readinpopratio[3][FDF_id][5][i] = FDF6popratioStock4i[i];
+			readinpopratio[3][FDF_id][6][i] = FDF7popratioStock4i[i];
+			readinpopratio[3][FDF_id][7][i] = FDF8popratioStock4i[i];
+			readinpopratio[3][FDF_id][8][i] = FDF9popratioStock4i[i];
+			readinpopratio[3][FDF_id][9][i] = FDF10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FDP_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FDP_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FDP_id][0][i] = FDP1popratioStock1i[i];
+		readinpopratio[0][FDP_id][1][i] = FDP2popratioStock1i[i];
+		readinpopratio[0][FDP_id][2][i] = FDP3popratioStock1i[i];
+		readinpopratio[0][FDP_id][3][i] = FDP4popratioStock1i[i];
+		readinpopratio[0][FDP_id][4][i] = FDP5popratioStock1i[i];
+		readinpopratio[0][FDP_id][5][i] = FDP6popratioStock1i[i];
+		readinpopratio[0][FDP_id][6][i] = FDP7popratioStock1i[i];
+		readinpopratio[0][FDP_id][7][i] = FDP8popratioStock1i[i];
+		readinpopratio[0][FDP_id][8][i] = FDP9popratioStock1i[i];
+		readinpopratio[0][FDP_id][9][i] = FDP10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FDP_id][0][i] = FDP1popratioStock2i[i];
+			readinpopratio[1][FDP_id][1][i] = FDP2popratioStock2i[i];
+			readinpopratio[1][FDP_id][2][i] = FDP3popratioStock2i[i];
+			readinpopratio[1][FDP_id][3][i] = FDP4popratioStock2i[i];
+			readinpopratio[1][FDP_id][4][i] = FDP5popratioStock2i[i];
+			readinpopratio[1][FDP_id][5][i] = FDP6popratioStock2i[i];
+			readinpopratio[1][FDP_id][6][i] = FDP7popratioStock2i[i];
+			readinpopratio[1][FDP_id][7][i] = FDP8popratioStock2i[i];
+			readinpopratio[1][FDP_id][8][i] = FDP9popratioStock2i[i];
+			readinpopratio[1][FDP_id][9][i] = FDP10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FDP_id][0][i] = FDP1popratioStock3i[i];
+			readinpopratio[2][FDP_id][1][i] = FDP2popratioStock3i[i];
+			readinpopratio[2][FDP_id][2][i] = FDP3popratioStock3i[i];
+			readinpopratio[2][FDP_id][3][i] = FDP4popratioStock3i[i];
+			readinpopratio[2][FDP_id][4][i] = FDP5popratioStock3i[i];
+			readinpopratio[2][FDP_id][5][i] = FDP6popratioStock3i[i];
+			readinpopratio[2][FDP_id][6][i] = FDP7popratioStock3i[i];
+			readinpopratio[2][FDP_id][7][i] = FDP8popratioStock3i[i];
+			readinpopratio[2][FDP_id][8][i] = FDP9popratioStock3i[i];
+			readinpopratio[2][FDP_id][9][i] = FDP10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FDP_id][0][i] = FDP1popratioStock4i[i];
+			readinpopratio[3][FDP_id][1][i] = FDP2popratioStock4i[i];
+			readinpopratio[3][FDP_id][2][i] = FDP3popratioStock4i[i];
+			readinpopratio[3][FDP_id][3][i] = FDP4popratioStock4i[i];
+			readinpopratio[3][FDP_id][4][i] = FDP5popratioStock4i[i];
+			readinpopratio[3][FDP_id][5][i] = FDP6popratioStock4i[i];
+			readinpopratio[3][FDP_id][6][i] = FDP7popratioStock4i[i];
+			readinpopratio[3][FDP_id][7][i] = FDP8popratioStock4i[i];
+			readinpopratio[3][FDP_id][8][i] = FDP9popratioStock4i[i];
+			readinpopratio[3][FDP_id][9][i] = FDP10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[FDM_id][numstock_id];
+	for(i=0; i<bm->SP_prms[FDM_id][AgeClassSize_id]; i++){
+		readinpopratio[0][FDM_id][0][i] = FDM1popratioStock1i[i];
+		readinpopratio[0][FDM_id][1][i] = FDM2popratioStock1i[i];
+		readinpopratio[0][FDM_id][2][i] = FDM3popratioStock1i[i];
+		readinpopratio[0][FDM_id][3][i] = FDM4popratioStock1i[i];
+		readinpopratio[0][FDM_id][4][i] = FDM5popratioStock1i[i];
+		readinpopratio[0][FDM_id][5][i] = FDM6popratioStock1i[i];
+		readinpopratio[0][FDM_id][6][i] = FDM7popratioStock1i[i];
+		readinpopratio[0][FDM_id][7][i] = FDM8popratioStock1i[i];
+		readinpopratio[0][FDM_id][8][i] = FDM9popratioStock1i[i];
+		readinpopratio[0][FDM_id][9][i] = FDM10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][FDM_id][0][i] = FDM1popratioStock2i[i];
+			readinpopratio[1][FDM_id][1][i] = FDM2popratioStock2i[i];
+			readinpopratio[1][FDM_id][2][i] = FDM3popratioStock2i[i];
+			readinpopratio[1][FDM_id][3][i] = FDM4popratioStock2i[i];
+			readinpopratio[1][FDM_id][4][i] = FDM5popratioStock2i[i];
+			readinpopratio[1][FDM_id][5][i] = FDM6popratioStock2i[i];
+			readinpopratio[1][FDM_id][6][i] = FDM7popratioStock2i[i];
+			readinpopratio[1][FDM_id][7][i] = FDM8popratioStock2i[i];
+			readinpopratio[1][FDM_id][8][i] = FDM9popratioStock2i[i];
+			readinpopratio[1][FDM_id][9][i] = FDM10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][FDM_id][0][i] = FDM1popratioStock3i[i];
+			readinpopratio[2][FDM_id][1][i] = FDM2popratioStock3i[i];
+			readinpopratio[2][FDM_id][2][i] = FDM3popratioStock3i[i];
+			readinpopratio[2][FDM_id][3][i] = FDM4popratioStock3i[i];
+			readinpopratio[2][FDM_id][4][i] = FDM5popratioStock3i[i];
+			readinpopratio[2][FDM_id][5][i] = FDM6popratioStock3i[i];
+			readinpopratio[2][FDM_id][6][i] = FDM7popratioStock3i[i];
+			readinpopratio[2][FDM_id][7][i] = FDM8popratioStock3i[i];
+			readinpopratio[2][FDM_id][8][i] = FDM9popratioStock3i[i];
+			readinpopratio[2][FDM_id][9][i] = FDM10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][FDM_id][0][i] = FDM1popratioStock4i[i];
+			readinpopratio[3][FDM_id][1][i] = FDM2popratioStock4i[i];
+			readinpopratio[3][FDM_id][2][i] = FDM3popratioStock4i[i];
+			readinpopratio[3][FDM_id][3][i] = FDM4popratioStock4i[i];
+			readinpopratio[3][FDM_id][4][i] = FDM5popratioStock4i[i];
+			readinpopratio[3][FDM_id][5][i] = FDM6popratioStock4i[i];
+			readinpopratio[3][FDM_id][6][i] = FDM7popratioStock4i[i];
+			readinpopratio[3][FDM_id][7][i] = FDM8popratioStock4i[i];
+			readinpopratio[3][FDM_id][8][i] = FDM9popratioStock4i[i];
+			readinpopratio[3][FDM_id][9][i] = FDM10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[SHD_id][numstock_id];
+	for(i=0; i<bm->SP_prms[SHD_id][AgeClassSize_id]; i++){
+		readinpopratio[0][SHD_id][0][i] = SHD1popratioStock1i[i];
+		readinpopratio[0][SHD_id][1][i] = SHD2popratioStock1i[i];
+		readinpopratio[0][SHD_id][2][i] = SHD3popratioStock1i[i];
+		readinpopratio[0][SHD_id][3][i] = SHD4popratioStock1i[i];
+		readinpopratio[0][SHD_id][4][i] = SHD5popratioStock1i[i];
+		readinpopratio[0][SHD_id][5][i] = SHD6popratioStock1i[i];
+		readinpopratio[0][SHD_id][6][i] = SHD7popratioStock1i[i];
+		readinpopratio[0][SHD_id][7][i] = SHD8popratioStock1i[i];
+		readinpopratio[0][SHD_id][8][i] = SHD9popratioStock1i[i];
+		readinpopratio[0][SHD_id][9][i] = SHD10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][SHD_id][0][i] = SHD1popratioStock2i[i];
+			readinpopratio[1][SHD_id][1][i] = SHD2popratioStock2i[i];
+			readinpopratio[1][SHD_id][2][i] = SHD3popratioStock2i[i];
+			readinpopratio[1][SHD_id][3][i] = SHD4popratioStock2i[i];
+			readinpopratio[1][SHD_id][4][i] = SHD5popratioStock2i[i];
+			readinpopratio[1][SHD_id][5][i] = SHD6popratioStock2i[i];
+			readinpopratio[1][SHD_id][6][i] = SHD7popratioStock2i[i];
+			readinpopratio[1][SHD_id][7][i] = SHD8popratioStock2i[i];
+			readinpopratio[1][SHD_id][8][i] = SHD9popratioStock2i[i];
+			readinpopratio[1][SHD_id][9][i] = SHD10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][SHD_id][0][i] = SHD1popratioStock3i[i];
+			readinpopratio[2][SHD_id][1][i] = SHD2popratioStock3i[i];
+			readinpopratio[2][SHD_id][2][i] = SHD3popratioStock3i[i];
+			readinpopratio[2][SHD_id][3][i] = SHD4popratioStock3i[i];
+			readinpopratio[2][SHD_id][4][i] = SHD5popratioStock3i[i];
+			readinpopratio[2][SHD_id][5][i] = SHD6popratioStock3i[i];
+			readinpopratio[2][SHD_id][6][i] = SHD7popratioStock3i[i];
+			readinpopratio[2][SHD_id][7][i] = SHD8popratioStock3i[i];
+			readinpopratio[2][SHD_id][8][i] = SHD9popratioStock3i[i];
+			readinpopratio[2][SHD_id][9][i] = SHD10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][SHD_id][0][i] = SHD1popratioStock4i[i];
+			readinpopratio[3][SHD_id][1][i] = SHD2popratioStock4i[i];
+			readinpopratio[3][SHD_id][2][i] = SHD3popratioStock4i[i];
+			readinpopratio[3][SHD_id][3][i] = SHD4popratioStock4i[i];
+			readinpopratio[3][SHD_id][4][i] = SHD5popratioStock4i[i];
+			readinpopratio[3][SHD_id][5][i] = SHD6popratioStock4i[i];
+			readinpopratio[3][SHD_id][6][i] = SHD7popratioStock4i[i];
+			readinpopratio[3][SHD_id][7][i] = SHD8popratioStock4i[i];
+			readinpopratio[3][SHD_id][8][i] = SHD9popratioStock4i[i];
+			readinpopratio[3][SHD_id][9][i] = SHD10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[SHB_id][numstock_id];
+	for(i=0; i<bm->SP_prms[SHB_id][AgeClassSize_id]; i++){
+		readinpopratio[0][SHB_id][0][i] = SHB1popratioStock1i[i];
+		readinpopratio[0][SHB_id][1][i] = SHB2popratioStock1i[i];
+		readinpopratio[0][SHB_id][2][i] = SHB3popratioStock1i[i];
+		readinpopratio[0][SHB_id][3][i] = SHB4popratioStock1i[i];
+		readinpopratio[0][SHB_id][4][i] = SHB5popratioStock1i[i];
+		readinpopratio[0][SHB_id][5][i] = SHB6popratioStock1i[i];
+		readinpopratio[0][SHB_id][6][i] = SHB7popratioStock1i[i];
+		readinpopratio[0][SHB_id][7][i] = SHB8popratioStock1i[i];
+		readinpopratio[0][SHB_id][8][i] = SHB9popratioStock1i[i];
+		readinpopratio[0][SHB_id][9][i] = SHB10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][SHB_id][0][i] = SHB1popratioStock2i[i];
+			readinpopratio[1][SHB_id][1][i] = SHB2popratioStock2i[i];
+			readinpopratio[1][SHB_id][2][i] = SHB3popratioStock2i[i];
+			readinpopratio[1][SHB_id][3][i] = SHB4popratioStock2i[i];
+			readinpopratio[1][SHB_id][4][i] = SHB5popratioStock2i[i];
+			readinpopratio[1][SHB_id][5][i] = SHB6popratioStock2i[i];
+			readinpopratio[1][SHB_id][6][i] = SHB7popratioStock2i[i];
+			readinpopratio[1][SHB_id][7][i] = SHB8popratioStock2i[i];
+			readinpopratio[1][SHB_id][8][i] = SHB9popratioStock2i[i];
+			readinpopratio[1][SHB_id][9][i] = SHB10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][SHB_id][0][i] = SHB1popratioStock3i[i];
+			readinpopratio[2][SHB_id][1][i] = SHB2popratioStock3i[i];
+			readinpopratio[2][SHB_id][2][i] = SHB3popratioStock3i[i];
+			readinpopratio[2][SHB_id][3][i] = SHB4popratioStock3i[i];
+			readinpopratio[2][SHB_id][4][i] = SHB5popratioStock3i[i];
+			readinpopratio[2][SHB_id][5][i] = SHB6popratioStock3i[i];
+			readinpopratio[2][SHB_id][6][i] = SHB7popratioStock3i[i];
+			readinpopratio[2][SHB_id][7][i] = SHB8popratioStock3i[i];
+			readinpopratio[2][SHB_id][8][i] = SHB9popratioStock3i[i];
+			readinpopratio[2][SHB_id][9][i] = SHB10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][SHB_id][0][i] = SHB1popratioStock4i[i];
+			readinpopratio[3][SHB_id][1][i] = SHB2popratioStock4i[i];
+			readinpopratio[3][SHB_id][2][i] = SHB3popratioStock4i[i];
+			readinpopratio[3][SHB_id][3][i] = SHB4popratioStock4i[i];
+			readinpopratio[3][SHB_id][4][i] = SHB5popratioStock4i[i];
+			readinpopratio[3][SHB_id][5][i] = SHB6popratioStock4i[i];
+			readinpopratio[3][SHB_id][6][i] = SHB7popratioStock4i[i];
+			readinpopratio[3][SHB_id][7][i] = SHB8popratioStock4i[i];
+			readinpopratio[3][SHB_id][8][i] = SHB9popratioStock4i[i];
+			readinpopratio[3][SHB_id][9][i] = SHB10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[SHC_id][numstock_id];
+	for(i=0; i<bm->SP_prms[SHC_id][AgeClassSize_id]; i++){
+		readinpopratio[0][SHC_id][0][i] = SHC1popratioStock1i[i];
+		readinpopratio[0][SHC_id][1][i] = SHC2popratioStock1i[i];
+		readinpopratio[0][SHC_id][2][i] = SHC3popratioStock1i[i];
+		readinpopratio[0][SHC_id][3][i] = SHC4popratioStock1i[i];
+		readinpopratio[0][SHC_id][4][i] = SHC5popratioStock1i[i];
+		readinpopratio[0][SHC_id][5][i] = SHC6popratioStock1i[i];
+		readinpopratio[0][SHC_id][6][i] = SHC7popratioStock1i[i];
+		readinpopratio[0][SHC_id][7][i] = SHC8popratioStock1i[i];
+		readinpopratio[0][SHC_id][8][i] = SHC9popratioStock1i[i];
+		readinpopratio[0][SHC_id][9][i] = SHC10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][SHC_id][0][i] = SHC1popratioStock2i[i];
+			readinpopratio[1][SHC_id][1][i] = SHC2popratioStock2i[i];
+			readinpopratio[1][SHC_id][2][i] = SHC3popratioStock2i[i];
+			readinpopratio[1][SHC_id][3][i] = SHC4popratioStock2i[i];
+			readinpopratio[1][SHC_id][4][i] = SHC5popratioStock2i[i];
+			readinpopratio[1][SHC_id][5][i] = SHC6popratioStock2i[i];
+			readinpopratio[1][SHC_id][6][i] = SHC7popratioStock2i[i];
+			readinpopratio[1][SHC_id][7][i] = SHC8popratioStock2i[i];
+			readinpopratio[1][SHC_id][8][i] = SHC9popratioStock2i[i];
+			readinpopratio[1][SHC_id][9][i] = SHC10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][SHC_id][0][i] = SHC1popratioStock3i[i];
+			readinpopratio[2][SHC_id][1][i] = SHC2popratioStock3i[i];
+			readinpopratio[2][SHC_id][2][i] = SHC3popratioStock3i[i];
+			readinpopratio[2][SHC_id][3][i] = SHC4popratioStock3i[i];
+			readinpopratio[2][SHC_id][4][i] = SHC5popratioStock3i[i];
+			readinpopratio[2][SHC_id][5][i] = SHC6popratioStock3i[i];
+			readinpopratio[2][SHC_id][6][i] = SHC7popratioStock3i[i];
+			readinpopratio[2][SHC_id][7][i] = SHC8popratioStock3i[i];
+			readinpopratio[2][SHC_id][8][i] = SHC9popratioStock3i[i];
+			readinpopratio[2][SHC_id][9][i] = SHC10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][SHC_id][0][i] = SHC1popratioStock4i[i];
+			readinpopratio[3][SHC_id][1][i] = SHC2popratioStock4i[i];
+			readinpopratio[3][SHC_id][2][i] = SHC3popratioStock4i[i];
+			readinpopratio[3][SHC_id][3][i] = SHC4popratioStock4i[i];
+			readinpopratio[3][SHC_id][4][i] = SHC5popratioStock4i[i];
+			readinpopratio[3][SHC_id][5][i] = SHC6popratioStock4i[i];
+			readinpopratio[3][SHC_id][6][i] = SHC7popratioStock4i[i];
+			readinpopratio[3][SHC_id][7][i] = SHC8popratioStock4i[i];
+			readinpopratio[3][SHC_id][8][i] = SHC9popratioStock4i[i];
+			readinpopratio[3][SHC_id][9][i] = SHC10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[SHP_id][numstock_id];
+	for(i=0; i<bm->SP_prms[SHP_id][AgeClassSize_id]; i++){
+		readinpopratio[0][SHP_id][0][i] = SHP1popratioStock1i[i];
+		readinpopratio[0][SHP_id][1][i] = SHP2popratioStock1i[i];
+		readinpopratio[0][SHP_id][2][i] = SHP3popratioStock1i[i];
+		readinpopratio[0][SHP_id][3][i] = SHP4popratioStock1i[i];
+		readinpopratio[0][SHP_id][4][i] = SHP5popratioStock1i[i];
+		readinpopratio[0][SHP_id][5][i] = SHP6popratioStock1i[i];
+		readinpopratio[0][SHP_id][6][i] = SHP7popratioStock1i[i];
+		readinpopratio[0][SHP_id][7][i] = SHP8popratioStock1i[i];
+		readinpopratio[0][SHP_id][8][i] = SHP9popratioStock1i[i];
+		readinpopratio[0][SHP_id][9][i] = SHP10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][SHP_id][0][i] = SHP1popratioStock2i[i];
+			readinpopratio[1][SHP_id][1][i] = SHP2popratioStock2i[i];
+			readinpopratio[1][SHP_id][2][i] = SHP3popratioStock2i[i];
+			readinpopratio[1][SHP_id][3][i] = SHP4popratioStock2i[i];
+			readinpopratio[1][SHP_id][4][i] = SHP5popratioStock2i[i];
+			readinpopratio[1][SHP_id][5][i] = SHP6popratioStock2i[i];
+			readinpopratio[1][SHP_id][6][i] = SHP7popratioStock2i[i];
+			readinpopratio[1][SHP_id][7][i] = SHP8popratioStock2i[i];
+			readinpopratio[1][SHP_id][8][i] = SHP9popratioStock2i[i];
+			readinpopratio[1][SHP_id][9][i] = SHP10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][SHP_id][0][i] = SHP1popratioStock3i[i];
+			readinpopratio[2][SHP_id][1][i] = SHP2popratioStock3i[i];
+			readinpopratio[2][SHP_id][2][i] = SHP3popratioStock3i[i];
+			readinpopratio[2][SHP_id][3][i] = SHP4popratioStock3i[i];
+			readinpopratio[2][SHP_id][4][i] = SHP5popratioStock3i[i];
+			readinpopratio[2][SHP_id][5][i] = SHP6popratioStock3i[i];
+			readinpopratio[2][SHP_id][6][i] = SHP7popratioStock3i[i];
+			readinpopratio[2][SHP_id][7][i] = SHP8popratioStock3i[i];
+			readinpopratio[2][SHP_id][8][i] = SHP9popratioStock3i[i];
+			readinpopratio[2][SHP_id][9][i] = SHP10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][SHP_id][0][i] = SHP1popratioStock4i[i];
+			readinpopratio[3][SHP_id][1][i] = SHP2popratioStock4i[i];
+			readinpopratio[3][SHP_id][2][i] = SHP3popratioStock4i[i];
+			readinpopratio[3][SHP_id][3][i] = SHP4popratioStock4i[i];
+			readinpopratio[3][SHP_id][4][i] = SHP5popratioStock4i[i];
+			readinpopratio[3][SHP_id][5][i] = SHP6popratioStock4i[i];
+			readinpopratio[3][SHP_id][6][i] = SHP7popratioStock4i[i];
+			readinpopratio[3][SHP_id][7][i] = SHP8popratioStock4i[i];
+			readinpopratio[3][SHP_id][8][i] = SHP9popratioStock4i[i];
+			readinpopratio[3][SHP_id][9][i] = SHP10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[SHR_id][numstock_id];
+	for(i=0; i<bm->SP_prms[SHR_id][AgeClassSize_id]; i++){
+		readinpopratio[0][SHR_id][0][i] = SHR1popratioStock1i[i];
+		readinpopratio[0][SHR_id][1][i] = SHR2popratioStock1i[i];
+		readinpopratio[0][SHR_id][2][i] = SHR3popratioStock1i[i];
+		readinpopratio[0][SHR_id][3][i] = SHR4popratioStock1i[i];
+		readinpopratio[0][SHR_id][4][i] = SHR5popratioStock1i[i];
+		readinpopratio[0][SHR_id][5][i] = SHR6popratioStock1i[i];
+		readinpopratio[0][SHR_id][6][i] = SHR7popratioStock1i[i];
+		readinpopratio[0][SHR_id][7][i] = SHR8popratioStock1i[i];
+		readinpopratio[0][SHR_id][8][i] = SHR9popratioStock1i[i];
+		readinpopratio[0][SHR_id][9][i] = SHR10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][SHR_id][0][i] = SHR1popratioStock2i[i];
+			readinpopratio[1][SHR_id][1][i] = SHR2popratioStock2i[i];
+			readinpopratio[1][SHR_id][2][i] = SHR3popratioStock2i[i];
+			readinpopratio[1][SHR_id][3][i] = SHR4popratioStock2i[i];
+			readinpopratio[1][SHR_id][4][i] = SHR5popratioStock2i[i];
+			readinpopratio[1][SHR_id][5][i] = SHR6popratioStock2i[i];
+			readinpopratio[1][SHR_id][6][i] = SHR7popratioStock2i[i];
+			readinpopratio[1][SHR_id][7][i] = SHR8popratioStock2i[i];
+			readinpopratio[1][SHR_id][8][i] = SHR9popratioStock2i[i];
+			readinpopratio[1][SHR_id][9][i] = SHR10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][SHR_id][0][i] = SHR1popratioStock3i[i];
+			readinpopratio[2][SHR_id][1][i] = SHR2popratioStock3i[i];
+			readinpopratio[2][SHR_id][2][i] = SHR3popratioStock3i[i];
+			readinpopratio[2][SHR_id][3][i] = SHR4popratioStock3i[i];
+			readinpopratio[2][SHR_id][4][i] = SHR5popratioStock3i[i];
+			readinpopratio[2][SHR_id][5][i] = SHR6popratioStock3i[i];
+			readinpopratio[2][SHR_id][6][i] = SHR7popratioStock3i[i];
+			readinpopratio[2][SHR_id][7][i] = SHR8popratioStock3i[i];
+			readinpopratio[2][SHR_id][8][i] = SHR9popratioStock3i[i];
+			readinpopratio[2][SHR_id][9][i] = SHR10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][SHR_id][0][i] = SHR1popratioStock4i[i];
+			readinpopratio[3][SHR_id][1][i] = SHR2popratioStock4i[i];
+			readinpopratio[3][SHR_id][2][i] = SHR3popratioStock4i[i];
+			readinpopratio[3][SHR_id][3][i] = SHR4popratioStock4i[i];
+			readinpopratio[3][SHR_id][4][i] = SHR5popratioStock4i[i];
+			readinpopratio[3][SHR_id][5][i] = SHR6popratioStock4i[i];
+			readinpopratio[3][SHR_id][6][i] = SHR7popratioStock4i[i];
+			readinpopratio[3][SHR_id][7][i] = SHR8popratioStock4i[i];
+			readinpopratio[3][SHR_id][8][i] = SHR9popratioStock4i[i];
+			readinpopratio[3][SHR_id][9][i] = SHR10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[SSK_id][numstock_id];
+	for(i=0; i<bm->SP_prms[SSK_id][AgeClassSize_id]; i++){
+		readinpopratio[0][SSK_id][0][i] = SSK1popratioStock1i[i];
+		readinpopratio[0][SSK_id][1][i] = SSK2popratioStock1i[i];
+		readinpopratio[0][SSK_id][2][i] = SSK3popratioStock1i[i];
+		readinpopratio[0][SSK_id][3][i] = SSK4popratioStock1i[i];
+		readinpopratio[0][SSK_id][4][i] = SSK5popratioStock1i[i];
+		readinpopratio[0][SSK_id][5][i] = SSK6popratioStock1i[i];
+		readinpopratio[0][SSK_id][6][i] = SSK7popratioStock1i[i];
+		readinpopratio[0][SSK_id][7][i] = SSK8popratioStock1i[i];
+		readinpopratio[0][SSK_id][8][i] = SSK9popratioStock1i[i];
+		readinpopratio[0][SSK_id][9][i] = SSK10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][SSK_id][0][i] = SSK1popratioStock2i[i];
+			readinpopratio[1][SSK_id][1][i] = SSK2popratioStock2i[i];
+			readinpopratio[1][SSK_id][2][i] = SSK3popratioStock2i[i];
+			readinpopratio[1][SSK_id][3][i] = SSK4popratioStock2i[i];
+			readinpopratio[1][SSK_id][4][i] = SSK5popratioStock2i[i];
+			readinpopratio[1][SSK_id][5][i] = SSK6popratioStock2i[i];
+			readinpopratio[1][SSK_id][6][i] = SSK7popratioStock2i[i];
+			readinpopratio[1][SSK_id][7][i] = SSK8popratioStock2i[i];
+			readinpopratio[1][SSK_id][8][i] = SSK9popratioStock2i[i];
+			readinpopratio[1][SSK_id][9][i] = SSK10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][SSK_id][0][i] = SSK1popratioStock3i[i];
+			readinpopratio[2][SSK_id][1][i] = SSK2popratioStock3i[i];
+			readinpopratio[2][SSK_id][2][i] = SSK3popratioStock3i[i];
+			readinpopratio[2][SSK_id][3][i] = SSK4popratioStock3i[i];
+			readinpopratio[2][SSK_id][4][i] = SSK5popratioStock3i[i];
+			readinpopratio[2][SSK_id][5][i] = SSK6popratioStock3i[i];
+			readinpopratio[2][SSK_id][6][i] = SSK7popratioStock3i[i];
+			readinpopratio[2][SSK_id][7][i] = SSK8popratioStock3i[i];
+			readinpopratio[2][SSK_id][8][i] = SSK9popratioStock3i[i];
+			readinpopratio[2][SSK_id][9][i] = SSK10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][SSK_id][0][i] = SSK1popratioStock4i[i];
+			readinpopratio[3][SSK_id][1][i] = SSK2popratioStock4i[i];
+			readinpopratio[3][SSK_id][2][i] = SSK3popratioStock4i[i];
+			readinpopratio[3][SSK_id][3][i] = SSK4popratioStock4i[i];
+			readinpopratio[3][SSK_id][4][i] = SSK5popratioStock4i[i];
+			readinpopratio[3][SSK_id][5][i] = SSK6popratioStock4i[i];
+			readinpopratio[3][SSK_id][6][i] = SSK7popratioStock4i[i];
+			readinpopratio[3][SSK_id][7][i] = SSK8popratioStock4i[i];
+			readinpopratio[3][SSK_id][8][i] = SSK9popratioStock4i[i];
+			readinpopratio[3][SSK_id][9][i] = SSK10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[SB_id][numstock_id];
+	for(i=0; i<bm->SP_prms[SB_id][AgeClassSize_id]; i++){
+		readinpopratio[0][SB_id][0][i] = SB1popratioStock1i[i];
+		readinpopratio[0][SB_id][1][i] = SB2popratioStock1i[i];
+		readinpopratio[0][SB_id][2][i] = SB3popratioStock1i[i];
+		readinpopratio[0][SB_id][3][i] = SB4popratioStock1i[i];
+		readinpopratio[0][SB_id][4][i] = SB5popratioStock1i[i];
+		readinpopratio[0][SB_id][5][i] = SB6popratioStock1i[i];
+		readinpopratio[0][SB_id][6][i] = SB7popratioStock1i[i];
+		readinpopratio[0][SB_id][7][i] = SB8popratioStock1i[i];
+		readinpopratio[0][SB_id][8][i] = SB9popratioStock1i[i];
+		readinpopratio[0][SB_id][9][i] = SB10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][SB_id][0][i] = SB1popratioStock2i[i];
+			readinpopratio[1][SB_id][1][i] = SB2popratioStock2i[i];
+			readinpopratio[1][SB_id][2][i] = SB3popratioStock2i[i];
+			readinpopratio[1][SB_id][3][i] = SB4popratioStock2i[i];
+			readinpopratio[1][SB_id][4][i] = SB5popratioStock2i[i];
+			readinpopratio[1][SB_id][5][i] = SB6popratioStock2i[i];
+			readinpopratio[1][SB_id][6][i] = SB7popratioStock2i[i];
+			readinpopratio[1][SB_id][7][i] = SB8popratioStock2i[i];
+			readinpopratio[1][SB_id][8][i] = SB9popratioStock2i[i];
+			readinpopratio[1][SB_id][9][i] = SB10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][SB_id][0][i] = SB1popratioStock3i[i];
+			readinpopratio[2][SB_id][1][i] = SB2popratioStock3i[i];
+			readinpopratio[2][SB_id][2][i] = SB3popratioStock3i[i];
+			readinpopratio[2][SB_id][3][i] = SB4popratioStock3i[i];
+			readinpopratio[2][SB_id][4][i] = SB5popratioStock3i[i];
+			readinpopratio[2][SB_id][5][i] = SB6popratioStock3i[i];
+			readinpopratio[2][SB_id][6][i] = SB7popratioStock3i[i];
+			readinpopratio[2][SB_id][7][i] = SB8popratioStock3i[i];
+			readinpopratio[2][SB_id][8][i] = SB9popratioStock3i[i];
+			readinpopratio[2][SB_id][9][i] = SB10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][SB_id][0][i] = SB1popratioStock4i[i];
+			readinpopratio[3][SB_id][1][i] = SB2popratioStock4i[i];
+			readinpopratio[3][SB_id][2][i] = SB3popratioStock4i[i];
+			readinpopratio[3][SB_id][3][i] = SB4popratioStock4i[i];
+			readinpopratio[3][SB_id][4][i] = SB5popratioStock4i[i];
+			readinpopratio[3][SB_id][5][i] = SB6popratioStock4i[i];
+			readinpopratio[3][SB_id][6][i] = SB7popratioStock4i[i];
+			readinpopratio[3][SB_id][7][i] = SB8popratioStock4i[i];
+			readinpopratio[3][SB_id][8][i] = SB9popratioStock4i[i];
+			readinpopratio[3][SB_id][9][i] = SB10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[SP_id][numstock_id];
+	for(i=0; i<bm->SP_prms[SP_id][AgeClassSize_id]; i++){
+		readinpopratio[0][SP_id][0][i] = SP1popratioStock1i[i];
+		readinpopratio[0][SP_id][1][i] = SP2popratioStock1i[i];
+		readinpopratio[0][SP_id][2][i] = SP3popratioStock1i[i];
+		readinpopratio[0][SP_id][3][i] = SP4popratioStock1i[i];
+		readinpopratio[0][SP_id][4][i] = SP5popratioStock1i[i];
+		readinpopratio[0][SP_id][5][i] = SP6popratioStock1i[i];
+		readinpopratio[0][SP_id][6][i] = SP7popratioStock1i[i];
+		readinpopratio[0][SP_id][7][i] = SP8popratioStock1i[i];
+		readinpopratio[0][SP_id][8][i] = SP9popratioStock1i[i];
+		readinpopratio[0][SP_id][9][i] = SP10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][SP_id][0][i] = SP1popratioStock2i[i];
+			readinpopratio[1][SP_id][1][i] = SP2popratioStock2i[i];
+			readinpopratio[1][SP_id][2][i] = SP3popratioStock2i[i];
+			readinpopratio[1][SP_id][3][i] = SP4popratioStock2i[i];
+			readinpopratio[1][SP_id][4][i] = SP5popratioStock2i[i];
+			readinpopratio[1][SP_id][5][i] = SP6popratioStock2i[i];
+			readinpopratio[1][SP_id][6][i] = SP7popratioStock2i[i];
+			readinpopratio[1][SP_id][7][i] = SP8popratioStock2i[i];
+			readinpopratio[1][SP_id][8][i] = SP9popratioStock2i[i];
+			readinpopratio[1][SP_id][9][i] = SP10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][SP_id][0][i] = SP1popratioStock3i[i];
+			readinpopratio[2][SP_id][1][i] = SP2popratioStock3i[i];
+			readinpopratio[2][SP_id][2][i] = SP3popratioStock3i[i];
+			readinpopratio[2][SP_id][3][i] = SP4popratioStock3i[i];
+			readinpopratio[2][SP_id][4][i] = SP5popratioStock3i[i];
+			readinpopratio[2][SP_id][5][i] = SP6popratioStock3i[i];
+			readinpopratio[2][SP_id][6][i] = SP7popratioStock3i[i];
+			readinpopratio[2][SP_id][7][i] = SP8popratioStock3i[i];
+			readinpopratio[2][SP_id][8][i] = SP9popratioStock3i[i];
+			readinpopratio[2][SP_id][9][i] = SP10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][SP_id][0][i] = SP1popratioStock4i[i];
+			readinpopratio[3][SP_id][1][i] = SP2popratioStock4i[i];
+			readinpopratio[3][SP_id][2][i] = SP3popratioStock4i[i];
+			readinpopratio[3][SP_id][3][i] = SP4popratioStock4i[i];
+			readinpopratio[3][SP_id][4][i] = SP5popratioStock4i[i];
+			readinpopratio[3][SP_id][5][i] = SP6popratioStock4i[i];
+			readinpopratio[3][SP_id][6][i] = SP7popratioStock4i[i];
+			readinpopratio[3][SP_id][7][i] = SP8popratioStock4i[i];
+			readinpopratio[3][SP_id][8][i] = SP9popratioStock4i[i];
+			readinpopratio[3][SP_id][9][i] = SP10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[REP_id][numstock_id];
+	for(i=0; i<bm->SP_prms[REP_id][AgeClassSize_id]; i++){
+		readinpopratio[0][REP_id][0][i] = REP1popratioStock1i[i];
+		readinpopratio[0][REP_id][1][i] = REP2popratioStock1i[i];
+		readinpopratio[0][REP_id][2][i] = REP3popratioStock1i[i];
+		readinpopratio[0][REP_id][3][i] = REP4popratioStock1i[i];
+		readinpopratio[0][REP_id][4][i] = REP5popratioStock1i[i];
+		readinpopratio[0][REP_id][5][i] = REP6popratioStock1i[i];
+		readinpopratio[0][REP_id][6][i] = REP7popratioStock1i[i];
+		readinpopratio[0][REP_id][7][i] = REP8popratioStock1i[i];
+		readinpopratio[0][REP_id][8][i] = REP9popratioStock1i[i];
+		readinpopratio[0][REP_id][9][i] = REP10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][REP_id][0][i] = REP1popratioStock2i[i];
+			readinpopratio[1][REP_id][1][i] = REP2popratioStock2i[i];
+			readinpopratio[1][REP_id][2][i] = REP3popratioStock2i[i];
+			readinpopratio[1][REP_id][3][i] = REP4popratioStock2i[i];
+			readinpopratio[1][REP_id][4][i] = REP5popratioStock2i[i];
+			readinpopratio[1][REP_id][5][i] = REP6popratioStock2i[i];
+			readinpopratio[1][REP_id][6][i] = REP7popratioStock2i[i];
+			readinpopratio[1][REP_id][7][i] = REP8popratioStock2i[i];
+			readinpopratio[1][REP_id][8][i] = REP9popratioStock2i[i];
+			readinpopratio[1][REP_id][9][i] = REP10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][REP_id][0][i] = REP1popratioStock3i[i];
+			readinpopratio[2][REP_id][1][i] = REP2popratioStock3i[i];
+			readinpopratio[2][REP_id][2][i] = REP3popratioStock3i[i];
+			readinpopratio[2][REP_id][3][i] = REP4popratioStock3i[i];
+			readinpopratio[2][REP_id][4][i] = REP5popratioStock3i[i];
+			readinpopratio[2][REP_id][5][i] = REP6popratioStock3i[i];
+			readinpopratio[2][REP_id][6][i] = REP7popratioStock3i[i];
+			readinpopratio[2][REP_id][7][i] = REP8popratioStock3i[i];
+			readinpopratio[2][REP_id][8][i] = REP9popratioStock3i[i];
+			readinpopratio[2][REP_id][9][i] = REP10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][REP_id][0][i] = REP1popratioStock4i[i];
+			readinpopratio[3][REP_id][1][i] = REP2popratioStock4i[i];
+			readinpopratio[3][REP_id][2][i] = REP3popratioStock4i[i];
+			readinpopratio[3][REP_id][3][i] = REP4popratioStock4i[i];
+			readinpopratio[3][REP_id][4][i] = REP5popratioStock4i[i];
+			readinpopratio[3][REP_id][5][i] = REP6popratioStock4i[i];
+			readinpopratio[3][REP_id][6][i] = REP7popratioStock4i[i];
+			readinpopratio[3][REP_id][7][i] = REP8popratioStock4i[i];
+			readinpopratio[3][REP_id][8][i] = REP9popratioStock4i[i];
+			readinpopratio[3][REP_id][9][i] = REP10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[WDG_id][numstock_id];
+	for(i=0; i<bm->SP_prms[WDG_id][AgeClassSize_id]; i++){
+		readinpopratio[0][WDG_id][0][i] = WDG1popratioStock1i[i];
+		readinpopratio[0][WDG_id][1][i] = WDG2popratioStock1i[i];
+		readinpopratio[0][WDG_id][2][i] = WDG3popratioStock1i[i];
+		readinpopratio[0][WDG_id][3][i] = WDG4popratioStock1i[i];
+		readinpopratio[0][WDG_id][4][i] = WDG5popratioStock1i[i];
+		readinpopratio[0][WDG_id][5][i] = WDG6popratioStock1i[i];
+		readinpopratio[0][WDG_id][6][i] = WDG7popratioStock1i[i];
+		readinpopratio[0][WDG_id][7][i] = WDG8popratioStock1i[i];
+		readinpopratio[0][WDG_id][8][i] = WDG9popratioStock1i[i];
+		readinpopratio[0][WDG_id][9][i] = WDG10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][WDG_id][0][i] = WDG1popratioStock2i[i];
+			readinpopratio[1][WDG_id][1][i] = WDG2popratioStock2i[i];
+			readinpopratio[1][WDG_id][2][i] = WDG3popratioStock2i[i];
+			readinpopratio[1][WDG_id][3][i] = WDG4popratioStock2i[i];
+			readinpopratio[1][WDG_id][4][i] = WDG5popratioStock2i[i];
+			readinpopratio[1][WDG_id][5][i] = WDG6popratioStock2i[i];
+			readinpopratio[1][WDG_id][6][i] = WDG7popratioStock2i[i];
+			readinpopratio[1][WDG_id][7][i] = WDG8popratioStock2i[i];
+			readinpopratio[1][WDG_id][8][i] = WDG9popratioStock2i[i];
+			readinpopratio[1][WDG_id][9][i] = WDG10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][WDG_id][0][i] = WDG1popratioStock3i[i];
+			readinpopratio[2][WDG_id][1][i] = WDG2popratioStock3i[i];
+			readinpopratio[2][WDG_id][2][i] = WDG3popratioStock3i[i];
+			readinpopratio[2][WDG_id][3][i] = WDG4popratioStock3i[i];
+			readinpopratio[2][WDG_id][4][i] = WDG5popratioStock3i[i];
+			readinpopratio[2][WDG_id][5][i] = WDG6popratioStock3i[i];
+			readinpopratio[2][WDG_id][6][i] = WDG7popratioStock3i[i];
+			readinpopratio[2][WDG_id][7][i] = WDG8popratioStock3i[i];
+			readinpopratio[2][WDG_id][8][i] = WDG9popratioStock3i[i];
+			readinpopratio[2][WDG_id][9][i] = WDG10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][WDG_id][0][i] = WDG1popratioStock4i[i];
+			readinpopratio[3][WDG_id][1][i] = WDG2popratioStock4i[i];
+			readinpopratio[3][WDG_id][2][i] = WDG3popratioStock4i[i];
+			readinpopratio[3][WDG_id][3][i] = WDG4popratioStock4i[i];
+			readinpopratio[3][WDG_id][4][i] = WDG5popratioStock4i[i];
+			readinpopratio[3][WDG_id][5][i] = WDG6popratioStock4i[i];
+			readinpopratio[3][WDG_id][6][i] = WDG7popratioStock4i[i];
+			readinpopratio[3][WDG_id][7][i] = WDG8popratioStock4i[i];
+			readinpopratio[3][WDG_id][8][i] = WDG9popratioStock4i[i];
+			readinpopratio[3][WDG_id][9][i] = WDG10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[PIN_id][numstock_id];
+	for(i=0; i<bm->SP_prms[PIN_id][AgeClassSize_id]; i++){
+		readinpopratio[0][PIN_id][0][i] = PIN1popratioStock1i[i];
+		readinpopratio[0][PIN_id][1][i] = PIN2popratioStock1i[i];
+		readinpopratio[0][PIN_id][2][i] = PIN3popratioStock1i[i];
+		readinpopratio[0][PIN_id][3][i] = PIN4popratioStock1i[i];
+		readinpopratio[0][PIN_id][4][i] = PIN5popratioStock1i[i];
+		readinpopratio[0][PIN_id][5][i] = PIN6popratioStock1i[i];
+		readinpopratio[0][PIN_id][6][i] = PIN7popratioStock1i[i];
+		readinpopratio[0][PIN_id][7][i] = PIN8popratioStock1i[i];
+		readinpopratio[0][PIN_id][8][i] = PIN9popratioStock1i[i];
+		readinpopratio[0][PIN_id][9][i] = PIN10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][PIN_id][0][i] = PIN1popratioStock2i[i];
+			readinpopratio[1][PIN_id][1][i] = PIN2popratioStock2i[i];
+			readinpopratio[1][PIN_id][2][i] = PIN3popratioStock2i[i];
+			readinpopratio[1][PIN_id][3][i] = PIN4popratioStock2i[i];
+			readinpopratio[1][PIN_id][4][i] = PIN5popratioStock2i[i];
+			readinpopratio[1][PIN_id][5][i] = PIN6popratioStock2i[i];
+			readinpopratio[1][PIN_id][6][i] = PIN7popratioStock2i[i];
+			readinpopratio[1][PIN_id][7][i] = PIN8popratioStock2i[i];
+			readinpopratio[1][PIN_id][8][i] = PIN9popratioStock2i[i];
+			readinpopratio[1][PIN_id][9][i] = PIN10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][PIN_id][0][i] = PIN1popratioStock3i[i];
+			readinpopratio[2][PIN_id][1][i] = PIN2popratioStock3i[i];
+			readinpopratio[2][PIN_id][2][i] = PIN3popratioStock3i[i];
+			readinpopratio[2][PIN_id][3][i] = PIN4popratioStock3i[i];
+			readinpopratio[2][PIN_id][4][i] = PIN5popratioStock3i[i];
+			readinpopratio[2][PIN_id][5][i] = PIN6popratioStock3i[i];
+			readinpopratio[2][PIN_id][6][i] = PIN7popratioStock3i[i];
+			readinpopratio[2][PIN_id][7][i] = PIN8popratioStock3i[i];
+			readinpopratio[2][PIN_id][8][i] = PIN9popratioStock3i[i];
+			readinpopratio[2][PIN_id][9][i] = PIN10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][PIN_id][0][i] = PIN1popratioStock4i[i];
+			readinpopratio[3][PIN_id][1][i] = PIN2popratioStock4i[i];
+			readinpopratio[3][PIN_id][2][i] = PIN3popratioStock4i[i];
+			readinpopratio[3][PIN_id][3][i] = PIN4popratioStock4i[i];
+			readinpopratio[3][PIN_id][4][i] = PIN5popratioStock4i[i];
+			readinpopratio[3][PIN_id][5][i] = PIN6popratioStock4i[i];
+			readinpopratio[3][PIN_id][6][i] = PIN7popratioStock4i[i];
+			readinpopratio[3][PIN_id][7][i] = PIN8popratioStock4i[i];
+			readinpopratio[3][PIN_id][8][i] = PIN9popratioStock4i[i];
+			readinpopratio[3][PIN_id][9][i] = PIN10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[WHB_id][numstock_id];
+	for(i=0; i<bm->SP_prms[WHB_id][AgeClassSize_id]; i++){
+		readinpopratio[0][WHB_id][0][i] = WHB1popratioStock1i[i];
+		readinpopratio[0][WHB_id][1][i] = WHB2popratioStock1i[i];
+		readinpopratio[0][WHB_id][2][i] = WHB3popratioStock1i[i];
+		readinpopratio[0][WHB_id][3][i] = WHB4popratioStock1i[i];
+		readinpopratio[0][WHB_id][4][i] = WHB5popratioStock1i[i];
+		readinpopratio[0][WHB_id][5][i] = WHB6popratioStock1i[i];
+		readinpopratio[0][WHB_id][6][i] = WHB7popratioStock1i[i];
+		readinpopratio[0][WHB_id][7][i] = WHB8popratioStock1i[i];
+		readinpopratio[0][WHB_id][8][i] = WHB9popratioStock1i[i];
+		readinpopratio[0][WHB_id][9][i] = WHB10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][WHB_id][0][i] = WHB1popratioStock2i[i];
+			readinpopratio[1][WHB_id][1][i] = WHB2popratioStock2i[i];
+			readinpopratio[1][WHB_id][2][i] = WHB3popratioStock2i[i];
+			readinpopratio[1][WHB_id][3][i] = WHB4popratioStock2i[i];
+			readinpopratio[1][WHB_id][4][i] = WHB5popratioStock2i[i];
+			readinpopratio[1][WHB_id][5][i] = WHB6popratioStock2i[i];
+			readinpopratio[1][WHB_id][6][i] = WHB7popratioStock2i[i];
+			readinpopratio[1][WHB_id][7][i] = WHB8popratioStock2i[i];
+			readinpopratio[1][WHB_id][8][i] = WHB9popratioStock2i[i];
+			readinpopratio[1][WHB_id][9][i] = WHB10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][WHB_id][0][i] = WHB1popratioStock3i[i];
+			readinpopratio[2][WHB_id][1][i] = WHB2popratioStock3i[i];
+			readinpopratio[2][WHB_id][2][i] = WHB3popratioStock3i[i];
+			readinpopratio[2][WHB_id][3][i] = WHB4popratioStock3i[i];
+			readinpopratio[2][WHB_id][4][i] = WHB5popratioStock3i[i];
+			readinpopratio[2][WHB_id][5][i] = WHB6popratioStock3i[i];
+			readinpopratio[2][WHB_id][6][i] = WHB7popratioStock3i[i];
+			readinpopratio[2][WHB_id][7][i] = WHB8popratioStock3i[i];
+			readinpopratio[2][WHB_id][8][i] = WHB9popratioStock3i[i];
+			readinpopratio[2][WHB_id][9][i] = WHB10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][WHB_id][0][i] = WHB1popratioStock4i[i];
+			readinpopratio[3][WHB_id][1][i] = WHB2popratioStock4i[i];
+			readinpopratio[3][WHB_id][2][i] = WHB3popratioStock4i[i];
+			readinpopratio[3][WHB_id][3][i] = WHB4popratioStock4i[i];
+			readinpopratio[3][WHB_id][4][i] = WHB5popratioStock4i[i];
+			readinpopratio[3][WHB_id][5][i] = WHB6popratioStock4i[i];
+			readinpopratio[3][WHB_id][6][i] = WHB7popratioStock4i[i];
+			readinpopratio[3][WHB_id][7][i] = WHB8popratioStock4i[i];
+			readinpopratio[3][WHB_id][8][i] = WHB9popratioStock4i[i];
+			readinpopratio[3][WHB_id][9][i] = WHB10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[WHS_id][numstock_id];
+	for(i=0; i<bm->SP_prms[WHS_id][AgeClassSize_id]; i++){
+		readinpopratio[0][WHS_id][0][i] = WHS1popratioStock1i[i];
+		readinpopratio[0][WHS_id][1][i] = WHS2popratioStock1i[i];
+		readinpopratio[0][WHS_id][2][i] = WHS3popratioStock1i[i];
+		readinpopratio[0][WHS_id][3][i] = WHS4popratioStock1i[i];
+		readinpopratio[0][WHS_id][4][i] = WHS5popratioStock1i[i];
+		readinpopratio[0][WHS_id][5][i] = WHS6popratioStock1i[i];
+		readinpopratio[0][WHS_id][6][i] = WHS7popratioStock1i[i];
+		readinpopratio[0][WHS_id][7][i] = WHS8popratioStock1i[i];
+		readinpopratio[0][WHS_id][8][i] = WHS9popratioStock1i[i];
+		readinpopratio[0][WHS_id][9][i] = WHS10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][WHS_id][0][i] = WHS1popratioStock2i[i];
+			readinpopratio[1][WHS_id][1][i] = WHS2popratioStock2i[i];
+			readinpopratio[1][WHS_id][2][i] = WHS3popratioStock2i[i];
+			readinpopratio[1][WHS_id][3][i] = WHS4popratioStock2i[i];
+			readinpopratio[1][WHS_id][4][i] = WHS5popratioStock2i[i];
+			readinpopratio[1][WHS_id][5][i] = WHS6popratioStock2i[i];
+			readinpopratio[1][WHS_id][6][i] = WHS7popratioStock2i[i];
+			readinpopratio[1][WHS_id][7][i] = WHS8popratioStock2i[i];
+			readinpopratio[1][WHS_id][8][i] = WHS9popratioStock2i[i];
+			readinpopratio[1][WHS_id][9][i] = WHS10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][WHS_id][0][i] = WHS1popratioStock3i[i];
+			readinpopratio[2][WHS_id][1][i] = WHS2popratioStock3i[i];
+			readinpopratio[2][WHS_id][2][i] = WHS3popratioStock3i[i];
+			readinpopratio[2][WHS_id][3][i] = WHS4popratioStock3i[i];
+			readinpopratio[2][WHS_id][4][i] = WHS5popratioStock3i[i];
+			readinpopratio[2][WHS_id][5][i] = WHS6popratioStock3i[i];
+			readinpopratio[2][WHS_id][6][i] = WHS7popratioStock3i[i];
+			readinpopratio[2][WHS_id][7][i] = WHS8popratioStock3i[i];
+			readinpopratio[2][WHS_id][8][i] = WHS9popratioStock3i[i];
+			readinpopratio[2][WHS_id][9][i] = WHS10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][WHS_id][0][i] = WHS1popratioStock4i[i];
+			readinpopratio[3][WHS_id][1][i] = WHS2popratioStock4i[i];
+			readinpopratio[3][WHS_id][2][i] = WHS3popratioStock4i[i];
+			readinpopratio[3][WHS_id][3][i] = WHS4popratioStock4i[i];
+			readinpopratio[3][WHS_id][4][i] = WHS5popratioStock4i[i];
+			readinpopratio[3][WHS_id][5][i] = WHS6popratioStock4i[i];
+			readinpopratio[3][WHS_id][6][i] = WHS7popratioStock4i[i];
+			readinpopratio[3][WHS_id][7][i] = WHS8popratioStock4i[i];
+			readinpopratio[3][WHS_id][8][i] = WHS9popratioStock4i[i];
+			readinpopratio[3][WHS_id][9][i] = WHS10popratioStock4i[i];
+		}
+	}
+
+	stock_id = bm->SP_prms[WHT_id][numstock_id];
+	for(i=0; i<bm->SP_prms[WHT_id][AgeClassSize_id]; i++){
+		readinpopratio[0][WHT_id][0][i] = WHT1popratioStock1i[i];
+		readinpopratio[0][WHT_id][1][i] = WHT2popratioStock1i[i];
+		readinpopratio[0][WHT_id][2][i] = WHT3popratioStock1i[i];
+		readinpopratio[0][WHT_id][3][i] = WHT4popratioStock1i[i];
+		readinpopratio[0][WHT_id][4][i] = WHT5popratioStock1i[i];
+		readinpopratio[0][WHT_id][5][i] = WHT6popratioStock1i[i];
+		readinpopratio[0][WHT_id][6][i] = WHT7popratioStock1i[i];
+		readinpopratio[0][WHT_id][7][i] = WHT8popratioStock1i[i];
+		readinpopratio[0][WHT_id][8][i] = WHT9popratioStock1i[i];
+		readinpopratio[0][WHT_id][9][i] = WHT10popratioStock1i[i];
+
+		if(stock_id > 1){
+			readinpopratio[1][WHT_id][0][i] = WHT1popratioStock2i[i];
+			readinpopratio[1][WHT_id][1][i] = WHT2popratioStock2i[i];
+			readinpopratio[1][WHT_id][2][i] = WHT3popratioStock2i[i];
+			readinpopratio[1][WHT_id][3][i] = WHT4popratioStock2i[i];
+			readinpopratio[1][WHT_id][4][i] = WHT5popratioStock2i[i];
+			readinpopratio[1][WHT_id][5][i] = WHT6popratioStock2i[i];
+			readinpopratio[1][WHT_id][6][i] = WHT7popratioStock2i[i];
+			readinpopratio[1][WHT_id][7][i] = WHT8popratioStock2i[i];
+			readinpopratio[1][WHT_id][8][i] = WHT9popratioStock2i[i];
+			readinpopratio[1][WHT_id][9][i] = WHT10popratioStock2i[i];
+		}
+
+		if(stock_id > 2){
+			readinpopratio[2][WHT_id][0][i] = WHT1popratioStock3i[i];
+			readinpopratio[2][WHT_id][1][i] = WHT2popratioStock3i[i];
+			readinpopratio[2][WHT_id][2][i] = WHT3popratioStock3i[i];
+			readinpopratio[2][WHT_id][3][i] = WHT4popratioStock3i[i];
+			readinpopratio[2][WHT_id][4][i] = WHT5popratioStock3i[i];
+			readinpopratio[2][WHT_id][5][i] = WHT6popratioStock3i[i];
+			readinpopratio[2][WHT_id][6][i] = WHT7popratioStock3i[i];
+			readinpopratio[2][WHT_id][7][i] = WHT8popratioStock3i[i];
+			readinpopratio[2][WHT_id][8][i] = WHT9popratioStock3i[i];
+			readinpopratio[2][WHT_id][9][i] = WHT10popratioStock3i[i];
+		}
+
+		if(stock_id > 3){
+			readinpopratio[3][WHT_id][0][i] = WHT1popratioStock4i[i];
+			readinpopratio[3][WHT_id][1][i] = WHT2popratioStock4i[i];
+			readinpopratio[3][WHT_id][2][i] = WHT3popratioStock4i[i];
+			readinpopratio[3][WHT_id][3][i] = WHT4popratioStock4i[i];
+			readinpopratio[3][WHT_id][4][i] = WHT5popratioStock4i[i];
+			readinpopratio[3][WHT_id][5][i] = WHT6popratioStock4i[i];
+			readinpopratio[3][WHT_id][6][i] = WHT7popratioStock4i[i];
+			readinpopratio[3][WHT_id][7][i] = WHT8popratioStock4i[i];
+			readinpopratio[3][WHT_id][8][i] = WHT9popratioStock4i[i];
+			readinpopratio[3][WHT_id][9][i] = WHT10popratioStock4i[i];
+		}
+	}
+	return;
+}
+
+/******************************************************************************
+Routines to free pre-existing age distribution arrays
+*/
+void free_ReadinPopratio(MSEBoxModel *bm, FILE *llogfp)
+{
+	double stock_id;
+
+	if(verbose)
+		printf("Freeing readinpopratio array\n");
+	
+	d_free4d(readinpopratio);
+
+	if(verbose)
+		printf("Freeing popratioStock arrays\n");
+
+	stock_id = bm->SP_prms[FPL_id][numstock_id];
+	d_free1d(FPL1popratioStock1i);
+	d_free1d(FPL2popratioStock1i);
+	d_free1d(FPL3popratioStock1i);
+	d_free1d(FPL4popratioStock1i);
+	d_free1d(FPL5popratioStock1i);
+	d_free1d(FPL6popratioStock1i);
+	d_free1d(FPL7popratioStock1i);
+	d_free1d(FPL8popratioStock1i);
+	d_free1d(FPL9popratioStock1i);
+	d_free1d(FPL10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FPL1popratioStock2i);
+		d_free1d(FPL2popratioStock2i);
+		d_free1d(FPL3popratioStock2i);
+		d_free1d(FPL4popratioStock2i);
+		d_free1d(FPL5popratioStock2i);
+		d_free1d(FPL6popratioStock2i);
+		d_free1d(FPL7popratioStock2i);
+		d_free1d(FPL8popratioStock2i);
+		d_free1d(FPL9popratioStock2i);
+		d_free1d(FPL10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FPL1popratioStock3i);
+		d_free1d(FPL2popratioStock3i);
+		d_free1d(FPL3popratioStock3i);
+		d_free1d(FPL4popratioStock3i);
+		d_free1d(FPL5popratioStock3i);
+		d_free1d(FPL6popratioStock3i);
+		d_free1d(FPL7popratioStock3i);
+		d_free1d(FPL8popratioStock3i);
+		d_free1d(FPL9popratioStock3i);
+		d_free1d(FPL10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FPL1popratioStock4i);
+		d_free1d(FPL2popratioStock4i);
+		d_free1d(FPL3popratioStock4i);
+		d_free1d(FPL4popratioStock4i);
+		d_free1d(FPL5popratioStock4i);
+		d_free1d(FPL6popratioStock4i);
+		d_free1d(FPL7popratioStock4i);
+		d_free1d(FPL8popratioStock4i);
+		d_free1d(FPL9popratioStock4i);
+		d_free1d(FPL10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FPS_id][numstock_id];
+	d_free1d(FPS1popratioStock1i);
+	d_free1d(FPS2popratioStock1i);
+	d_free1d(FPS3popratioStock1i);
+	d_free1d(FPS4popratioStock1i);
+	d_free1d(FPS5popratioStock1i);
+	d_free1d(FPS6popratioStock1i);
+	d_free1d(FPS7popratioStock1i);
+	d_free1d(FPS8popratioStock1i);
+	d_free1d(FPS9popratioStock1i);
+	d_free1d(FPS10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FPS1popratioStock2i);
+		d_free1d(FPS2popratioStock2i);
+		d_free1d(FPS3popratioStock2i);
+		d_free1d(FPS4popratioStock2i);
+		d_free1d(FPS5popratioStock2i);
+		d_free1d(FPS6popratioStock2i);
+		d_free1d(FPS7popratioStock2i);
+		d_free1d(FPS8popratioStock2i);
+		d_free1d(FPS9popratioStock2i);
+		d_free1d(FPS10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FPS1popratioStock3i);
+		d_free1d(FPS2popratioStock3i);
+		d_free1d(FPS3popratioStock3i);
+		d_free1d(FPS4popratioStock3i);
+		d_free1d(FPS5popratioStock3i);
+		d_free1d(FPS6popratioStock3i);
+		d_free1d(FPS7popratioStock3i);
+		d_free1d(FPS8popratioStock3i);
+		d_free1d(FPS9popratioStock3i);
+		d_free1d(FPS10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FPS1popratioStock4i);
+		d_free1d(FPS2popratioStock4i);
+		d_free1d(FPS3popratioStock4i);
+		d_free1d(FPS4popratioStock4i);
+		d_free1d(FPS5popratioStock4i);
+		d_free1d(FPS6popratioStock4i);
+		d_free1d(FPS7popratioStock4i);
+		d_free1d(FPS8popratioStock4i);
+		d_free1d(FPS9popratioStock4i);
+		d_free1d(FPS10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FPO_id][numstock_id];
+	d_free1d(FPO1popratioStock1i);
+	d_free1d(FPO2popratioStock1i);
+	d_free1d(FPO3popratioStock1i);
+	d_free1d(FPO4popratioStock1i);
+	d_free1d(FPO5popratioStock1i);
+	d_free1d(FPO6popratioStock1i);
+	d_free1d(FPO7popratioStock1i);
+	d_free1d(FPO8popratioStock1i);
+	d_free1d(FPO9popratioStock1i);
+	d_free1d(FPO10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FPO1popratioStock2i);
+		d_free1d(FPO2popratioStock2i);
+		d_free1d(FPO3popratioStock2i);
+		d_free1d(FPO4popratioStock2i);
+		d_free1d(FPO5popratioStock2i);
+		d_free1d(FPO6popratioStock2i);
+		d_free1d(FPO7popratioStock2i);
+		d_free1d(FPO8popratioStock2i);
+		d_free1d(FPO9popratioStock2i);
+		d_free1d(FPO10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FPO1popratioStock3i);
+		d_free1d(FPO2popratioStock3i);
+		d_free1d(FPO3popratioStock3i);
+		d_free1d(FPO4popratioStock3i);
+		d_free1d(FPO5popratioStock3i);
+		d_free1d(FPO6popratioStock3i);
+		d_free1d(FPO7popratioStock3i);
+		d_free1d(FPO8popratioStock3i);
+		d_free1d(FPO9popratioStock3i);
+		d_free1d(FPO10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FPO1popratioStock4i);
+		d_free1d(FPO2popratioStock4i);
+		d_free1d(FPO3popratioStock4i);
+		d_free1d(FPO4popratioStock4i);
+		d_free1d(FPO5popratioStock4i);
+		d_free1d(FPO6popratioStock4i);
+		d_free1d(FPO7popratioStock4i);
+		d_free1d(FPO8popratioStock4i);
+		d_free1d(FPO9popratioStock4i);
+		d_free1d(FPO10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FVD_id][numstock_id];
+	d_free1d(FVD1popratioStock1i);
+	d_free1d(FVD2popratioStock1i);
+	d_free1d(FVD3popratioStock1i);
+	d_free1d(FVD4popratioStock1i);
+	d_free1d(FVD5popratioStock1i);
+	d_free1d(FVD6popratioStock1i);
+	d_free1d(FVD7popratioStock1i);
+	d_free1d(FVD8popratioStock1i);
+	d_free1d(FVD9popratioStock1i);
+	d_free1d(FVD10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FVD1popratioStock2i);
+		d_free1d(FVD2popratioStock2i);
+		d_free1d(FVD3popratioStock2i);
+		d_free1d(FVD4popratioStock2i);
+		d_free1d(FVD5popratioStock2i);
+		d_free1d(FVD6popratioStock2i);
+		d_free1d(FVD7popratioStock2i);
+		d_free1d(FVD8popratioStock2i);
+		d_free1d(FVD9popratioStock2i);
+		d_free1d(FVD10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FVD1popratioStock3i);
+		d_free1d(FVD2popratioStock3i);
+		d_free1d(FVD3popratioStock3i);
+		d_free1d(FVD4popratioStock3i);
+		d_free1d(FVD5popratioStock3i);
+		d_free1d(FVD6popratioStock3i);
+		d_free1d(FVD7popratioStock3i);
+		d_free1d(FVD8popratioStock3i);
+		d_free1d(FVD9popratioStock3i);
+		d_free1d(FVD10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FVD1popratioStock4i);
+		d_free1d(FVD2popratioStock4i);
+		d_free1d(FVD3popratioStock4i);
+		d_free1d(FVD4popratioStock4i);
+		d_free1d(FVD5popratioStock4i);
+		d_free1d(FVD6popratioStock4i);
+		d_free1d(FVD7popratioStock4i);
+		d_free1d(FVD8popratioStock4i);
+		d_free1d(FVD9popratioStock4i);
+		d_free1d(FVD10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FVV_id][numstock_id];
+	d_free1d(FVV1popratioStock1i);
+	d_free1d(FVV2popratioStock1i);
+	d_free1d(FVV3popratioStock1i);
+	d_free1d(FVV4popratioStock1i);
+	d_free1d(FVV5popratioStock1i);
+	d_free1d(FVV6popratioStock1i);
+	d_free1d(FVV7popratioStock1i);
+	d_free1d(FVV8popratioStock1i);
+	d_free1d(FVV9popratioStock1i);
+	d_free1d(FVV10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FVV1popratioStock2i);
+		d_free1d(FVV2popratioStock2i);
+		d_free1d(FVV3popratioStock2i);
+		d_free1d(FVV4popratioStock2i);
+		d_free1d(FVV5popratioStock2i);
+		d_free1d(FVV6popratioStock2i);
+		d_free1d(FVV7popratioStock2i);
+		d_free1d(FVV8popratioStock2i);
+		d_free1d(FVV9popratioStock2i);
+		d_free1d(FVV10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FVV1popratioStock3i);
+		d_free1d(FVV2popratioStock3i);
+		d_free1d(FVV3popratioStock3i);
+		d_free1d(FVV4popratioStock3i);
+		d_free1d(FVV5popratioStock3i);
+		d_free1d(FVV6popratioStock3i);
+		d_free1d(FVV7popratioStock3i);
+		d_free1d(FVV8popratioStock3i);
+		d_free1d(FVV9popratioStock3i);
+		d_free1d(FVV10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FVV1popratioStock4i);
+		d_free1d(FVV2popratioStock4i);
+		d_free1d(FVV3popratioStock4i);
+		d_free1d(FVV4popratioStock4i);
+		d_free1d(FVV5popratioStock4i);
+		d_free1d(FVV6popratioStock4i);
+		d_free1d(FVV7popratioStock4i);
+		d_free1d(FVV8popratioStock4i);
+		d_free1d(FVV9popratioStock4i);
+		d_free1d(FVV10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FVS_id][numstock_id];
+	d_free1d(FVS1popratioStock1i);
+	d_free1d(FVS2popratioStock1i);
+	d_free1d(FVS3popratioStock1i);
+	d_free1d(FVS4popratioStock1i);
+	d_free1d(FVS5popratioStock1i);
+	d_free1d(FVS6popratioStock1i);
+	d_free1d(FVS7popratioStock1i);
+	d_free1d(FVS8popratioStock1i);
+	d_free1d(FVS9popratioStock1i);
+	d_free1d(FVS10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FVS1popratioStock2i);
+		d_free1d(FVS2popratioStock2i);
+		d_free1d(FVS3popratioStock2i);
+		d_free1d(FVS4popratioStock2i);
+		d_free1d(FVS5popratioStock2i);
+		d_free1d(FVS6popratioStock2i);
+		d_free1d(FVS7popratioStock2i);
+		d_free1d(FVS8popratioStock2i);
+		d_free1d(FVS9popratioStock2i);
+		d_free1d(FVS10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FVS1popratioStock3i);
+		d_free1d(FVS2popratioStock3i);
+		d_free1d(FVS3popratioStock3i);
+		d_free1d(FVS4popratioStock3i);
+		d_free1d(FVS5popratioStock3i);
+		d_free1d(FVS6popratioStock3i);
+		d_free1d(FVS7popratioStock3i);
+		d_free1d(FVS8popratioStock3i);
+		d_free1d(FVS9popratioStock3i);
+		d_free1d(FVS10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FVS1popratioStock4i);
+		d_free1d(FVS2popratioStock4i);
+		d_free1d(FVS3popratioStock4i);
+		d_free1d(FVS4popratioStock4i);
+		d_free1d(FVS5popratioStock4i);
+		d_free1d(FVS6popratioStock4i);
+		d_free1d(FVS7popratioStock4i);
+		d_free1d(FVS8popratioStock4i);
+		d_free1d(FVS9popratioStock4i);
+		d_free1d(FVS10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FVT_id][numstock_id];
+	d_free1d(FVT1popratioStock1i);
+	d_free1d(FVT2popratioStock1i);
+	d_free1d(FVT3popratioStock1i);
+	d_free1d(FVT4popratioStock1i);
+	d_free1d(FVT5popratioStock1i);
+	d_free1d(FVT6popratioStock1i);
+	d_free1d(FVT7popratioStock1i);
+	d_free1d(FVT8popratioStock1i);
+	d_free1d(FVT9popratioStock1i);
+	d_free1d(FVT10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FVT1popratioStock2i);
+		d_free1d(FVT2popratioStock2i);
+		d_free1d(FVT3popratioStock2i);
+		d_free1d(FVT4popratioStock2i);
+		d_free1d(FVT5popratioStock2i);
+		d_free1d(FVT6popratioStock2i);
+		d_free1d(FVT7popratioStock2i);
+		d_free1d(FVT8popratioStock2i);
+		d_free1d(FVT9popratioStock2i);
+		d_free1d(FVT10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FVT1popratioStock3i);
+		d_free1d(FVT2popratioStock3i);
+		d_free1d(FVT3popratioStock3i);
+		d_free1d(FVT4popratioStock3i);
+		d_free1d(FVT5popratioStock3i);
+		d_free1d(FVT6popratioStock3i);
+		d_free1d(FVT7popratioStock3i);
+		d_free1d(FVT8popratioStock3i);
+		d_free1d(FVT9popratioStock3i);
+		d_free1d(FVT10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FVT1popratioStock4i);
+		d_free1d(FVT2popratioStock4i);
+		d_free1d(FVT3popratioStock4i);
+		d_free1d(FVT4popratioStock4i);
+		d_free1d(FVT5popratioStock4i);
+		d_free1d(FVT6popratioStock4i);
+		d_free1d(FVT7popratioStock4i);
+		d_free1d(FVT8popratioStock4i);
+		d_free1d(FVT9popratioStock4i);
+		d_free1d(FVT10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FVB_id][numstock_id];
+	d_free1d(FVB1popratioStock1i);
+	d_free1d(FVB2popratioStock1i);
+	d_free1d(FVB3popratioStock1i);
+	d_free1d(FVB4popratioStock1i);
+	d_free1d(FVB5popratioStock1i);
+	d_free1d(FVB6popratioStock1i);
+	d_free1d(FVB7popratioStock1i);
+	d_free1d(FVB8popratioStock1i);
+	d_free1d(FVB9popratioStock1i);
+	d_free1d(FVB10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FVB1popratioStock2i);
+		d_free1d(FVB2popratioStock2i);
+		d_free1d(FVB3popratioStock2i);
+		d_free1d(FVB4popratioStock2i);
+		d_free1d(FVB5popratioStock2i);
+		d_free1d(FVB6popratioStock2i);
+		d_free1d(FVB7popratioStock2i);
+		d_free1d(FVB8popratioStock2i);
+		d_free1d(FVB9popratioStock2i);
+		d_free1d(FVB10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FVB1popratioStock3i);
+		d_free1d(FVB2popratioStock3i);
+		d_free1d(FVB3popratioStock3i);
+		d_free1d(FVB4popratioStock3i);
+		d_free1d(FVB5popratioStock3i);
+		d_free1d(FVB6popratioStock3i);
+		d_free1d(FVB7popratioStock3i);
+		d_free1d(FVB8popratioStock3i);
+		d_free1d(FVB9popratioStock3i);
+		d_free1d(FVB10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FVB1popratioStock4i);
+		d_free1d(FVB2popratioStock4i);
+		d_free1d(FVB3popratioStock4i);
+		d_free1d(FVB4popratioStock4i);
+		d_free1d(FVB5popratioStock4i);
+		d_free1d(FVB6popratioStock4i);
+		d_free1d(FVB7popratioStock4i);
+		d_free1d(FVB8popratioStock4i);
+		d_free1d(FVB9popratioStock4i);
+		d_free1d(FVB10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FVO_id][numstock_id];
+	d_free1d(FVO1popratioStock1i);
+	d_free1d(FVO2popratioStock1i);
+	d_free1d(FVO3popratioStock1i);
+	d_free1d(FVO4popratioStock1i);
+	d_free1d(FVO5popratioStock1i);
+	d_free1d(FVO6popratioStock1i);
+	d_free1d(FVO7popratioStock1i);
+	d_free1d(FVO8popratioStock1i);
+	d_free1d(FVO9popratioStock1i);
+	d_free1d(FVO10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FVO1popratioStock2i);
+		d_free1d(FVO2popratioStock2i);
+		d_free1d(FVO3popratioStock2i);
+		d_free1d(FVO4popratioStock2i);
+		d_free1d(FVO5popratioStock2i);
+		d_free1d(FVO6popratioStock2i);
+		d_free1d(FVO7popratioStock2i);
+		d_free1d(FVO8popratioStock2i);
+		d_free1d(FVO9popratioStock2i);
+		d_free1d(FVO10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FVO1popratioStock3i);
+		d_free1d(FVO2popratioStock3i);
+		d_free1d(FVO3popratioStock3i);
+		d_free1d(FVO4popratioStock3i);
+		d_free1d(FVO5popratioStock3i);
+		d_free1d(FVO6popratioStock3i);
+		d_free1d(FVO7popratioStock3i);
+		d_free1d(FVO8popratioStock3i);
+		d_free1d(FVO9popratioStock3i);
+		d_free1d(FVO10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FVO1popratioStock4i);
+		d_free1d(FVO2popratioStock4i);
+		d_free1d(FVO3popratioStock4i);
+		d_free1d(FVO4popratioStock4i);
+		d_free1d(FVO5popratioStock4i);
+		d_free1d(FVO6popratioStock4i);
+		d_free1d(FVO7popratioStock4i);
+		d_free1d(FVO8popratioStock4i);
+		d_free1d(FVO9popratioStock4i);
+		d_free1d(FVO10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FMM_id][numstock_id];
+	d_free1d(FMM1popratioStock1i);
+	d_free1d(FMM2popratioStock1i);
+	d_free1d(FMM3popratioStock1i);
+	d_free1d(FMM4popratioStock1i);
+	d_free1d(FMM5popratioStock1i);
+	d_free1d(FMM6popratioStock1i);
+	d_free1d(FMM7popratioStock1i);
+	d_free1d(FMM8popratioStock1i);
+	d_free1d(FMM9popratioStock1i);
+	d_free1d(FMM10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FMM1popratioStock2i);
+		d_free1d(FMM2popratioStock2i);
+		d_free1d(FMM3popratioStock2i);
+		d_free1d(FMM4popratioStock2i);
+		d_free1d(FMM5popratioStock2i);
+		d_free1d(FMM6popratioStock2i);
+		d_free1d(FMM7popratioStock2i);
+		d_free1d(FMM8popratioStock2i);
+		d_free1d(FMM9popratioStock2i);
+		d_free1d(FMM10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FMM1popratioStock3i);
+		d_free1d(FMM2popratioStock3i);
+		d_free1d(FMM3popratioStock3i);
+		d_free1d(FMM4popratioStock3i);
+		d_free1d(FMM5popratioStock3i);
+		d_free1d(FMM6popratioStock3i);
+		d_free1d(FMM7popratioStock3i);
+		d_free1d(FMM8popratioStock3i);
+		d_free1d(FMM9popratioStock3i);
+		d_free1d(FMM10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FMM1popratioStock4i);
+		d_free1d(FMM2popratioStock4i);
+		d_free1d(FMM3popratioStock4i);
+		d_free1d(FMM4popratioStock4i);
+		d_free1d(FMM5popratioStock4i);
+		d_free1d(FMM6popratioStock4i);
+		d_free1d(FMM7popratioStock4i);
+		d_free1d(FMM8popratioStock4i);
+		d_free1d(FMM9popratioStock4i);
+		d_free1d(FMM10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FMN_id][numstock_id];
+	d_free1d(FMN1popratioStock1i);
+	d_free1d(FMN2popratioStock1i);
+	d_free1d(FMN3popratioStock1i);
+	d_free1d(FMN4popratioStock1i);
+	d_free1d(FMN5popratioStock1i);
+	d_free1d(FMN6popratioStock1i);
+	d_free1d(FMN7popratioStock1i);
+	d_free1d(FMN8popratioStock1i);
+	d_free1d(FMN9popratioStock1i);
+	d_free1d(FMN10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FMN1popratioStock2i);
+		d_free1d(FMN2popratioStock2i);
+		d_free1d(FMN3popratioStock2i);
+		d_free1d(FMN4popratioStock2i);
+		d_free1d(FMN5popratioStock2i);
+		d_free1d(FMN6popratioStock2i);
+		d_free1d(FMN7popratioStock2i);
+		d_free1d(FMN8popratioStock2i);
+		d_free1d(FMN9popratioStock2i);
+		d_free1d(FMN10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FMN1popratioStock3i);
+		d_free1d(FMN2popratioStock3i);
+		d_free1d(FMN3popratioStock3i);
+		d_free1d(FMN4popratioStock3i);
+		d_free1d(FMN5popratioStock3i);
+		d_free1d(FMN6popratioStock3i);
+		d_free1d(FMN7popratioStock3i);
+		d_free1d(FMN8popratioStock3i);
+		d_free1d(FMN9popratioStock3i);
+		d_free1d(FMN10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FMN1popratioStock4i);
+		d_free1d(FMN2popratioStock4i);
+		d_free1d(FMN3popratioStock4i);
+		d_free1d(FMN4popratioStock4i);
+		d_free1d(FMN5popratioStock4i);
+		d_free1d(FMN6popratioStock4i);
+		d_free1d(FMN7popratioStock4i);
+		d_free1d(FMN8popratioStock4i);
+		d_free1d(FMN9popratioStock4i);
+		d_free1d(FMN10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FBP_id][numstock_id];
+	d_free1d(FBP1popratioStock1i);
+	d_free1d(FBP2popratioStock1i);
+	d_free1d(FBP3popratioStock1i);
+	d_free1d(FBP4popratioStock1i);
+	d_free1d(FBP5popratioStock1i);
+	d_free1d(FBP6popratioStock1i);
+	d_free1d(FBP7popratioStock1i);
+	d_free1d(FBP8popratioStock1i);
+	d_free1d(FBP9popratioStock1i);
+	d_free1d(FBP10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FBP1popratioStock2i);
+		d_free1d(FBP2popratioStock2i);
+		d_free1d(FBP3popratioStock2i);
+		d_free1d(FBP4popratioStock2i);
+		d_free1d(FBP5popratioStock2i);
+		d_free1d(FBP6popratioStock2i);
+		d_free1d(FBP7popratioStock2i);
+		d_free1d(FBP8popratioStock2i);
+		d_free1d(FBP9popratioStock2i);
+		d_free1d(FBP10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FBP1popratioStock3i);
+		d_free1d(FBP2popratioStock3i);
+		d_free1d(FBP3popratioStock3i);
+		d_free1d(FBP4popratioStock3i);
+		d_free1d(FBP5popratioStock3i);
+		d_free1d(FBP6popratioStock3i);
+		d_free1d(FBP7popratioStock3i);
+		d_free1d(FBP8popratioStock3i);
+		d_free1d(FBP9popratioStock3i);
+		d_free1d(FBP10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FBP1popratioStock4i);
+		d_free1d(FBP2popratioStock4i);
+		d_free1d(FBP3popratioStock4i);
+		d_free1d(FBP4popratioStock4i);
+		d_free1d(FBP5popratioStock4i);
+		d_free1d(FBP6popratioStock4i);
+		d_free1d(FBP7popratioStock4i);
+		d_free1d(FBP8popratioStock4i);
+		d_free1d(FBP9popratioStock4i);
+		d_free1d(FBP10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FDD_id][numstock_id];
+	d_free1d(FDD1popratioStock1i);
+	d_free1d(FDD2popratioStock1i);
+	d_free1d(FDD3popratioStock1i);
+	d_free1d(FDD4popratioStock1i);
+	d_free1d(FDD5popratioStock1i);
+	d_free1d(FDD6popratioStock1i);
+	d_free1d(FDD7popratioStock1i);
+	d_free1d(FDD8popratioStock1i);
+	d_free1d(FDD9popratioStock1i);
+	d_free1d(FDD10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FDD1popratioStock2i);
+		d_free1d(FDD2popratioStock2i);
+		d_free1d(FDD3popratioStock2i);
+		d_free1d(FDD4popratioStock2i);
+		d_free1d(FDD5popratioStock2i);
+		d_free1d(FDD6popratioStock2i);
+		d_free1d(FDD7popratioStock2i);
+		d_free1d(FDD8popratioStock2i);
+		d_free1d(FDD9popratioStock2i);
+		d_free1d(FDD10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FDD1popratioStock3i);
+		d_free1d(FDD2popratioStock3i);
+		d_free1d(FDD3popratioStock3i);
+		d_free1d(FDD4popratioStock3i);
+		d_free1d(FDD5popratioStock3i);
+		d_free1d(FDD6popratioStock3i);
+		d_free1d(FDD7popratioStock3i);
+		d_free1d(FDD8popratioStock3i);
+		d_free1d(FDD9popratioStock3i);
+		d_free1d(FDD10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FDD1popratioStock4i);
+		d_free1d(FDD2popratioStock4i);
+		d_free1d(FDD3popratioStock4i);
+		d_free1d(FDD4popratioStock4i);
+		d_free1d(FDD5popratioStock4i);
+		d_free1d(FDD6popratioStock4i);
+		d_free1d(FDD7popratioStock4i);
+		d_free1d(FDD8popratioStock4i);
+		d_free1d(FDD9popratioStock4i);
+		d_free1d(FDD10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FDS_id][numstock_id];
+	d_free1d(FDS1popratioStock1i);
+	d_free1d(FDS2popratioStock1i);
+	d_free1d(FDS3popratioStock1i);
+	d_free1d(FDS4popratioStock1i);
+	d_free1d(FDS5popratioStock1i);
+	d_free1d(FDS6popratioStock1i);
+	d_free1d(FDS7popratioStock1i);
+	d_free1d(FDS8popratioStock1i);
+	d_free1d(FDS9popratioStock1i);
+	d_free1d(FDS10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FDS1popratioStock2i);
+		d_free1d(FDS2popratioStock2i);
+		d_free1d(FDS3popratioStock2i);
+		d_free1d(FDS4popratioStock2i);
+		d_free1d(FDS5popratioStock2i);
+		d_free1d(FDS6popratioStock2i);
+		d_free1d(FDS7popratioStock2i);
+		d_free1d(FDS8popratioStock2i);
+		d_free1d(FDS9popratioStock2i);
+		d_free1d(FDS10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FDS1popratioStock3i);
+		d_free1d(FDS2popratioStock3i);
+		d_free1d(FDS3popratioStock3i);
+		d_free1d(FDS4popratioStock3i);
+		d_free1d(FDS5popratioStock3i);
+		d_free1d(FDS6popratioStock3i);
+		d_free1d(FDS7popratioStock3i);
+		d_free1d(FDS8popratioStock3i);
+		d_free1d(FDS9popratioStock3i);
+		d_free1d(FDS10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FDS1popratioStock4i);
+		d_free1d(FDS2popratioStock4i);
+		d_free1d(FDS3popratioStock4i);
+		d_free1d(FDS4popratioStock4i);
+		d_free1d(FDS5popratioStock4i);
+		d_free1d(FDS6popratioStock4i);
+		d_free1d(FDS7popratioStock4i);
+		d_free1d(FDS8popratioStock4i);
+		d_free1d(FDS9popratioStock4i);
+		d_free1d(FDS10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FDB_id][numstock_id];
+	d_free1d(FDB1popratioStock1i);
+	d_free1d(FDB2popratioStock1i);
+	d_free1d(FDB3popratioStock1i);
+	d_free1d(FDB4popratioStock1i);
+	d_free1d(FDB5popratioStock1i);
+	d_free1d(FDB6popratioStock1i);
+	d_free1d(FDB7popratioStock1i);
+	d_free1d(FDB8popratioStock1i);
+	d_free1d(FDB9popratioStock1i);
+	d_free1d(FDB10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FDB1popratioStock2i);
+		d_free1d(FDB2popratioStock2i);
+		d_free1d(FDB3popratioStock2i);
+		d_free1d(FDB4popratioStock2i);
+		d_free1d(FDB5popratioStock2i);
+		d_free1d(FDB6popratioStock2i);
+		d_free1d(FDB7popratioStock2i);
+		d_free1d(FDB8popratioStock2i);
+		d_free1d(FDB9popratioStock2i);
+		d_free1d(FDB10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FDB1popratioStock3i);
+		d_free1d(FDB2popratioStock3i);
+		d_free1d(FDB3popratioStock3i);
+		d_free1d(FDB4popratioStock3i);
+		d_free1d(FDB5popratioStock3i);
+		d_free1d(FDB6popratioStock3i);
+		d_free1d(FDB7popratioStock3i);
+		d_free1d(FDB8popratioStock3i);
+		d_free1d(FDB9popratioStock3i);
+		d_free1d(FDB10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FDB1popratioStock4i);
+		d_free1d(FDB2popratioStock4i);
+		d_free1d(FDB3popratioStock4i);
+		d_free1d(FDB4popratioStock4i);
+		d_free1d(FDB5popratioStock4i);
+		d_free1d(FDB6popratioStock4i);
+		d_free1d(FDB7popratioStock4i);
+		d_free1d(FDB8popratioStock4i);
+		d_free1d(FDB9popratioStock4i);
+		d_free1d(FDB10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FDC_id][numstock_id];
+	d_free1d(FDC1popratioStock1i);
+	d_free1d(FDC2popratioStock1i);
+	d_free1d(FDC3popratioStock1i);
+	d_free1d(FDC4popratioStock1i);
+	d_free1d(FDC5popratioStock1i);
+	d_free1d(FDC6popratioStock1i);
+	d_free1d(FDC7popratioStock1i);
+	d_free1d(FDC8popratioStock1i);
+	d_free1d(FDC9popratioStock1i);
+	d_free1d(FDC10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FDC1popratioStock2i);
+		d_free1d(FDC2popratioStock2i);
+		d_free1d(FDC3popratioStock2i);
+		d_free1d(FDC4popratioStock2i);
+		d_free1d(FDC5popratioStock2i);
+		d_free1d(FDC6popratioStock2i);
+		d_free1d(FDC7popratioStock2i);
+		d_free1d(FDC8popratioStock2i);
+		d_free1d(FDC9popratioStock2i);
+		d_free1d(FDC10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FDC1popratioStock3i);
+		d_free1d(FDC2popratioStock3i);
+		d_free1d(FDC3popratioStock3i);
+		d_free1d(FDC4popratioStock3i);
+		d_free1d(FDC5popratioStock3i);
+		d_free1d(FDC6popratioStock3i);
+		d_free1d(FDC7popratioStock3i);
+		d_free1d(FDC8popratioStock3i);
+		d_free1d(FDC9popratioStock3i);
+		d_free1d(FDC10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FDC1popratioStock4i);
+		d_free1d(FDC2popratioStock4i);
+		d_free1d(FDC3popratioStock4i);
+		d_free1d(FDC4popratioStock4i);
+		d_free1d(FDC5popratioStock4i);
+		d_free1d(FDC6popratioStock4i);
+		d_free1d(FDC7popratioStock4i);
+		d_free1d(FDC8popratioStock4i);
+		d_free1d(FDC9popratioStock4i);
+		d_free1d(FDC10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FDO_id][numstock_id];
+	d_free1d(FDO1popratioStock1i);
+	d_free1d(FDO2popratioStock1i);
+	d_free1d(FDO3popratioStock1i);
+	d_free1d(FDO4popratioStock1i);
+	d_free1d(FDO5popratioStock1i);
+	d_free1d(FDO6popratioStock1i);
+	d_free1d(FDO7popratioStock1i);
+	d_free1d(FDO8popratioStock1i);
+	d_free1d(FDO9popratioStock1i);
+	d_free1d(FDO10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FDO1popratioStock2i);
+		d_free1d(FDO2popratioStock2i);
+		d_free1d(FDO3popratioStock2i);
+		d_free1d(FDO4popratioStock2i);
+		d_free1d(FDO5popratioStock2i);
+		d_free1d(FDO6popratioStock2i);
+		d_free1d(FDO7popratioStock2i);
+		d_free1d(FDO8popratioStock2i);
+		d_free1d(FDO9popratioStock2i);
+		d_free1d(FDO10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FDO1popratioStock3i);
+		d_free1d(FDO2popratioStock3i);
+		d_free1d(FDO3popratioStock3i);
+		d_free1d(FDO4popratioStock3i);
+		d_free1d(FDO5popratioStock3i);
+		d_free1d(FDO6popratioStock3i);
+		d_free1d(FDO7popratioStock3i);
+		d_free1d(FDO8popratioStock3i);
+		d_free1d(FDO9popratioStock3i);
+		d_free1d(FDO10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FDO1popratioStock4i);
+		d_free1d(FDO2popratioStock4i);
+		d_free1d(FDO3popratioStock4i);
+		d_free1d(FDO4popratioStock4i);
+		d_free1d(FDO5popratioStock4i);
+		d_free1d(FDO6popratioStock4i);
+		d_free1d(FDO7popratioStock4i);
+		d_free1d(FDO8popratioStock4i);
+		d_free1d(FDO9popratioStock4i);
+		d_free1d(FDO10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FDE_id][numstock_id];
+	d_free1d(FDE1popratioStock1i);
+	d_free1d(FDE2popratioStock1i);
+	d_free1d(FDE3popratioStock1i);
+	d_free1d(FDE4popratioStock1i);
+	d_free1d(FDE5popratioStock1i);
+	d_free1d(FDE6popratioStock1i);
+	d_free1d(FDE7popratioStock1i);
+	d_free1d(FDE8popratioStock1i);
+	d_free1d(FDE9popratioStock1i);
+	d_free1d(FDE10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FDE1popratioStock2i);
+		d_free1d(FDE2popratioStock2i);
+		d_free1d(FDE3popratioStock2i);
+		d_free1d(FDE4popratioStock2i);
+		d_free1d(FDE5popratioStock2i);
+		d_free1d(FDE6popratioStock2i);
+		d_free1d(FDE7popratioStock2i);
+		d_free1d(FDE8popratioStock2i);
+		d_free1d(FDE9popratioStock2i);
+		d_free1d(FDE10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FDE1popratioStock3i);
+		d_free1d(FDE2popratioStock3i);
+		d_free1d(FDE3popratioStock3i);
+		d_free1d(FDE4popratioStock3i);
+		d_free1d(FDE5popratioStock3i);
+		d_free1d(FDE6popratioStock3i);
+		d_free1d(FDE7popratioStock3i);
+		d_free1d(FDE8popratioStock3i);
+		d_free1d(FDE9popratioStock3i);
+		d_free1d(FDE10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FDE1popratioStock4i);
+		d_free1d(FDE2popratioStock4i);
+		d_free1d(FDE3popratioStock4i);
+		d_free1d(FDE4popratioStock4i);
+		d_free1d(FDE5popratioStock4i);
+		d_free1d(FDE6popratioStock4i);
+		d_free1d(FDE7popratioStock4i);
+		d_free1d(FDE8popratioStock4i);
+		d_free1d(FDE9popratioStock4i);
+		d_free1d(FDE10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FDF_id][numstock_id];
+	d_free1d(FDF1popratioStock1i);
+	d_free1d(FDF2popratioStock1i);
+	d_free1d(FDF3popratioStock1i);
+	d_free1d(FDF4popratioStock1i);
+	d_free1d(FDF5popratioStock1i);
+	d_free1d(FDF6popratioStock1i);
+	d_free1d(FDF7popratioStock1i);
+	d_free1d(FDF8popratioStock1i);
+	d_free1d(FDF9popratioStock1i);
+	d_free1d(FDF10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FDF1popratioStock2i);
+		d_free1d(FDF2popratioStock2i);
+		d_free1d(FDF3popratioStock2i);
+		d_free1d(FDF4popratioStock2i);
+		d_free1d(FDF5popratioStock2i);
+		d_free1d(FDF6popratioStock2i);
+		d_free1d(FDF7popratioStock2i);
+		d_free1d(FDF8popratioStock2i);
+		d_free1d(FDF9popratioStock2i);
+		d_free1d(FDF10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FDF1popratioStock3i);
+		d_free1d(FDF2popratioStock3i);
+		d_free1d(FDF3popratioStock3i);
+		d_free1d(FDF4popratioStock3i);
+		d_free1d(FDF5popratioStock3i);
+		d_free1d(FDF6popratioStock3i);
+		d_free1d(FDF7popratioStock3i);
+		d_free1d(FDF8popratioStock3i);
+		d_free1d(FDF9popratioStock3i);
+		d_free1d(FDF10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FDF1popratioStock4i);
+		d_free1d(FDF2popratioStock4i);
+		d_free1d(FDF3popratioStock4i);
+		d_free1d(FDF4popratioStock4i);
+		d_free1d(FDF5popratioStock4i);
+		d_free1d(FDF6popratioStock4i);
+		d_free1d(FDF7popratioStock4i);
+		d_free1d(FDF8popratioStock4i);
+		d_free1d(FDF9popratioStock4i);
+		d_free1d(FDF10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FDP_id][numstock_id];
+	d_free1d(FDP1popratioStock1i);
+	d_free1d(FDP2popratioStock1i);
+	d_free1d(FDP3popratioStock1i);
+	d_free1d(FDP4popratioStock1i);
+	d_free1d(FDP5popratioStock1i);
+	d_free1d(FDP6popratioStock1i);
+	d_free1d(FDP7popratioStock1i);
+	d_free1d(FDP8popratioStock1i);
+	d_free1d(FDP9popratioStock1i);
+	d_free1d(FDP10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FDP1popratioStock2i);
+		d_free1d(FDP2popratioStock2i);
+		d_free1d(FDP3popratioStock2i);
+		d_free1d(FDP4popratioStock2i);
+		d_free1d(FDP5popratioStock2i);
+		d_free1d(FDP6popratioStock2i);
+		d_free1d(FDP7popratioStock2i);
+		d_free1d(FDP8popratioStock2i);
+		d_free1d(FDP9popratioStock2i);
+		d_free1d(FDP10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FDP1popratioStock3i);
+		d_free1d(FDP2popratioStock3i);
+		d_free1d(FDP3popratioStock3i);
+		d_free1d(FDP4popratioStock3i);
+		d_free1d(FDP5popratioStock3i);
+		d_free1d(FDP6popratioStock3i);
+		d_free1d(FDP7popratioStock3i);
+		d_free1d(FDP8popratioStock3i);
+		d_free1d(FDP9popratioStock3i);
+		d_free1d(FDP10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FDP1popratioStock4i);
+		d_free1d(FDP2popratioStock4i);
+		d_free1d(FDP3popratioStock4i);
+		d_free1d(FDP4popratioStock4i);
+		d_free1d(FDP5popratioStock4i);
+		d_free1d(FDP6popratioStock4i);
+		d_free1d(FDP7popratioStock4i);
+		d_free1d(FDP8popratioStock4i);
+		d_free1d(FDP9popratioStock4i);
+		d_free1d(FDP10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[FDM_id][numstock_id];
+	d_free1d(FDM1popratioStock1i);
+	d_free1d(FDM2popratioStock1i);
+	d_free1d(FDM3popratioStock1i);
+	d_free1d(FDM4popratioStock1i);
+	d_free1d(FDM5popratioStock1i);
+	d_free1d(FDM6popratioStock1i);
+	d_free1d(FDM7popratioStock1i);
+	d_free1d(FDM8popratioStock1i);
+	d_free1d(FDM9popratioStock1i);
+	d_free1d(FDM10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(FDM1popratioStock2i);
+		d_free1d(FDM2popratioStock2i);
+		d_free1d(FDM3popratioStock2i);
+		d_free1d(FDM4popratioStock2i);
+		d_free1d(FDM5popratioStock2i);
+		d_free1d(FDM6popratioStock2i);
+		d_free1d(FDM7popratioStock2i);
+		d_free1d(FDM8popratioStock2i);
+		d_free1d(FDM9popratioStock2i);
+		d_free1d(FDM10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(FDM1popratioStock3i);
+		d_free1d(FDM2popratioStock3i);
+		d_free1d(FDM3popratioStock3i);
+		d_free1d(FDM4popratioStock3i);
+		d_free1d(FDM5popratioStock3i);
+		d_free1d(FDM6popratioStock3i);
+		d_free1d(FDM7popratioStock3i);
+		d_free1d(FDM8popratioStock3i);
+		d_free1d(FDM9popratioStock3i);
+		d_free1d(FDM10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(FDM1popratioStock4i);
+		d_free1d(FDM2popratioStock4i);
+		d_free1d(FDM3popratioStock4i);
+		d_free1d(FDM4popratioStock4i);
+		d_free1d(FDM5popratioStock4i);
+		d_free1d(FDM6popratioStock4i);
+		d_free1d(FDM7popratioStock4i);
+		d_free1d(FDM8popratioStock4i);
+		d_free1d(FDM9popratioStock4i);
+		d_free1d(FDM10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[SHD_id][numstock_id];
+	d_free1d(SHD1popratioStock1i);
+	d_free1d(SHD2popratioStock1i);
+	d_free1d(SHD3popratioStock1i);
+	d_free1d(SHD4popratioStock1i);
+	d_free1d(SHD5popratioStock1i);
+	d_free1d(SHD6popratioStock1i);
+	d_free1d(SHD7popratioStock1i);
+	d_free1d(SHD8popratioStock1i);
+	d_free1d(SHD9popratioStock1i);
+	d_free1d(SHD10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(SHD1popratioStock2i);
+		d_free1d(SHD2popratioStock2i);
+		d_free1d(SHD3popratioStock2i);
+		d_free1d(SHD4popratioStock2i);
+		d_free1d(SHD5popratioStock2i);
+		d_free1d(SHD6popratioStock2i);
+		d_free1d(SHD7popratioStock2i);
+		d_free1d(SHD8popratioStock2i);
+		d_free1d(SHD9popratioStock2i);
+		d_free1d(SHD10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(SHD1popratioStock3i);
+		d_free1d(SHD2popratioStock3i);
+		d_free1d(SHD3popratioStock3i);
+		d_free1d(SHD4popratioStock3i);
+		d_free1d(SHD5popratioStock3i);
+		d_free1d(SHD6popratioStock3i);
+		d_free1d(SHD7popratioStock3i);
+		d_free1d(SHD8popratioStock3i);
+		d_free1d(SHD9popratioStock3i);
+		d_free1d(SHD10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(SHD1popratioStock4i);
+		d_free1d(SHD2popratioStock4i);
+		d_free1d(SHD3popratioStock4i);
+		d_free1d(SHD4popratioStock4i);
+		d_free1d(SHD5popratioStock4i);
+		d_free1d(SHD6popratioStock4i);
+		d_free1d(SHD7popratioStock4i);
+		d_free1d(SHD8popratioStock4i);
+		d_free1d(SHD9popratioStock4i);
+		d_free1d(SHD10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[SHB_id][numstock_id];
+	d_free1d(SHB1popratioStock1i);
+	d_free1d(SHB2popratioStock1i);
+	d_free1d(SHB3popratioStock1i);
+	d_free1d(SHB4popratioStock1i);
+	d_free1d(SHB5popratioStock1i);
+	d_free1d(SHB6popratioStock1i);
+	d_free1d(SHB7popratioStock1i);
+	d_free1d(SHB8popratioStock1i);
+	d_free1d(SHB9popratioStock1i);
+	d_free1d(SHB10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(SHB1popratioStock2i);
+		d_free1d(SHB2popratioStock2i);
+		d_free1d(SHB3popratioStock2i);
+		d_free1d(SHB4popratioStock2i);
+		d_free1d(SHB5popratioStock2i);
+		d_free1d(SHB6popratioStock2i);
+		d_free1d(SHB7popratioStock2i);
+		d_free1d(SHB8popratioStock2i);
+		d_free1d(SHB9popratioStock2i);
+		d_free1d(SHB10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(SHB1popratioStock3i);
+		d_free1d(SHB2popratioStock3i);
+		d_free1d(SHB3popratioStock3i);
+		d_free1d(SHB4popratioStock3i);
+		d_free1d(SHB5popratioStock3i);
+		d_free1d(SHB6popratioStock3i);
+		d_free1d(SHB7popratioStock3i);
+		d_free1d(SHB8popratioStock3i);
+		d_free1d(SHB9popratioStock3i);
+		d_free1d(SHB10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(SHB1popratioStock4i);
+		d_free1d(SHB2popratioStock4i);
+		d_free1d(SHB3popratioStock4i);
+		d_free1d(SHB4popratioStock4i);
+		d_free1d(SHB5popratioStock4i);
+		d_free1d(SHB6popratioStock4i);
+		d_free1d(SHB7popratioStock4i);
+		d_free1d(SHB8popratioStock4i);
+		d_free1d(SHB9popratioStock4i);
+		d_free1d(SHB10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[SHC_id][numstock_id];
+	d_free1d(SHC1popratioStock1i);
+	d_free1d(SHC2popratioStock1i);
+	d_free1d(SHC3popratioStock1i);
+	d_free1d(SHC4popratioStock1i);
+	d_free1d(SHC5popratioStock1i);
+	d_free1d(SHC6popratioStock1i);
+	d_free1d(SHC7popratioStock1i);
+	d_free1d(SHC8popratioStock1i);
+	d_free1d(SHC9popratioStock1i);
+	d_free1d(SHC10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(SHC1popratioStock2i);
+		d_free1d(SHC2popratioStock2i);
+		d_free1d(SHC3popratioStock2i);
+		d_free1d(SHC4popratioStock2i);
+		d_free1d(SHC5popratioStock2i);
+		d_free1d(SHC6popratioStock2i);
+		d_free1d(SHC7popratioStock2i);
+		d_free1d(SHC8popratioStock2i);
+		d_free1d(SHC9popratioStock2i);
+		d_free1d(SHC10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(SHC1popratioStock3i);
+		d_free1d(SHC2popratioStock3i);
+		d_free1d(SHC3popratioStock3i);
+		d_free1d(SHC4popratioStock3i);
+		d_free1d(SHC5popratioStock3i);
+		d_free1d(SHC6popratioStock3i);
+		d_free1d(SHC7popratioStock3i);
+		d_free1d(SHC8popratioStock3i);
+		d_free1d(SHC9popratioStock3i);
+		d_free1d(SHC10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(SHC1popratioStock4i);
+		d_free1d(SHC2popratioStock4i);
+		d_free1d(SHC3popratioStock4i);
+		d_free1d(SHC4popratioStock4i);
+		d_free1d(SHC5popratioStock4i);
+		d_free1d(SHC6popratioStock4i);
+		d_free1d(SHC7popratioStock4i);
+		d_free1d(SHC8popratioStock4i);
+		d_free1d(SHC9popratioStock4i);
+		d_free1d(SHC10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[SHP_id][numstock_id];
+	d_free1d(SHP1popratioStock1i);
+	d_free1d(SHP2popratioStock1i);
+	d_free1d(SHP3popratioStock1i);
+	d_free1d(SHP4popratioStock1i);
+	d_free1d(SHP5popratioStock1i);
+	d_free1d(SHP6popratioStock1i);
+	d_free1d(SHP7popratioStock1i);
+	d_free1d(SHP8popratioStock1i);
+	d_free1d(SHP9popratioStock1i);
+	d_free1d(SHP10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(SHP1popratioStock2i);
+		d_free1d(SHP2popratioStock2i);
+		d_free1d(SHP3popratioStock2i);
+		d_free1d(SHP4popratioStock2i);
+		d_free1d(SHP5popratioStock2i);
+		d_free1d(SHP6popratioStock2i);
+		d_free1d(SHP7popratioStock2i);
+		d_free1d(SHP8popratioStock2i);
+		d_free1d(SHP9popratioStock2i);
+		d_free1d(SHP10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(SHP1popratioStock3i);
+		d_free1d(SHP2popratioStock3i);
+		d_free1d(SHP3popratioStock3i);
+		d_free1d(SHP4popratioStock3i);
+		d_free1d(SHP5popratioStock3i);
+		d_free1d(SHP6popratioStock3i);
+		d_free1d(SHP7popratioStock3i);
+		d_free1d(SHP8popratioStock3i);
+		d_free1d(SHP9popratioStock3i);
+		d_free1d(SHP10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(SHP1popratioStock4i);
+		d_free1d(SHP2popratioStock4i);
+		d_free1d(SHP3popratioStock4i);
+		d_free1d(SHP4popratioStock4i);
+		d_free1d(SHP5popratioStock4i);
+		d_free1d(SHP6popratioStock4i);
+		d_free1d(SHP7popratioStock4i);
+		d_free1d(SHP8popratioStock4i);
+		d_free1d(SHP9popratioStock4i);
+		d_free1d(SHP10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[SHR_id][numstock_id];
+	d_free1d(SHR1popratioStock1i);
+	d_free1d(SHR2popratioStock1i);
+	d_free1d(SHR3popratioStock1i);
+	d_free1d(SHR4popratioStock1i);
+	d_free1d(SHR5popratioStock1i);
+	d_free1d(SHR6popratioStock1i);
+	d_free1d(SHR7popratioStock1i);
+	d_free1d(SHR8popratioStock1i);
+	d_free1d(SHR9popratioStock1i);
+	d_free1d(SHR10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(SHR1popratioStock2i);
+		d_free1d(SHR2popratioStock2i);
+		d_free1d(SHR3popratioStock2i);
+		d_free1d(SHR4popratioStock2i);
+		d_free1d(SHR5popratioStock2i);
+		d_free1d(SHR6popratioStock2i);
+		d_free1d(SHR7popratioStock2i);
+		d_free1d(SHR8popratioStock2i);
+		d_free1d(SHR9popratioStock2i);
+		d_free1d(SHR10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(SHR1popratioStock3i);
+		d_free1d(SHR2popratioStock3i);
+		d_free1d(SHR3popratioStock3i);
+		d_free1d(SHR4popratioStock3i);
+		d_free1d(SHR5popratioStock3i);
+		d_free1d(SHR6popratioStock3i);
+		d_free1d(SHR7popratioStock3i);
+		d_free1d(SHR8popratioStock3i);
+		d_free1d(SHR9popratioStock3i);
+		d_free1d(SHR10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(SHR1popratioStock4i);
+		d_free1d(SHR2popratioStock4i);
+		d_free1d(SHR3popratioStock4i);
+		d_free1d(SHR4popratioStock4i);
+		d_free1d(SHR5popratioStock4i);
+		d_free1d(SHR6popratioStock4i);
+		d_free1d(SHR7popratioStock4i);
+		d_free1d(SHR8popratioStock4i);
+		d_free1d(SHR9popratioStock4i);
+		d_free1d(SHR10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[SSK_id][numstock_id];
+	d_free1d(SSK1popratioStock1i);
+	d_free1d(SSK2popratioStock1i);
+	d_free1d(SSK3popratioStock1i);
+	d_free1d(SSK4popratioStock1i);
+	d_free1d(SSK5popratioStock1i);
+	d_free1d(SSK6popratioStock1i);
+	d_free1d(SSK7popratioStock1i);
+	d_free1d(SSK8popratioStock1i);
+	d_free1d(SSK9popratioStock1i);
+	d_free1d(SSK10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(SSK1popratioStock2i);
+		d_free1d(SSK2popratioStock2i);
+		d_free1d(SSK3popratioStock2i);
+		d_free1d(SSK4popratioStock2i);
+		d_free1d(SSK5popratioStock2i);
+		d_free1d(SSK6popratioStock2i);
+		d_free1d(SSK7popratioStock2i);
+		d_free1d(SSK8popratioStock2i);
+		d_free1d(SSK9popratioStock2i);
+		d_free1d(SSK10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(SSK1popratioStock3i);
+		d_free1d(SSK2popratioStock3i);
+		d_free1d(SSK3popratioStock3i);
+		d_free1d(SSK4popratioStock3i);
+		d_free1d(SSK5popratioStock3i);
+		d_free1d(SSK6popratioStock3i);
+		d_free1d(SSK7popratioStock3i);
+		d_free1d(SSK8popratioStock3i);
+		d_free1d(SSK9popratioStock3i);
+		d_free1d(SSK10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(SSK1popratioStock4i);
+		d_free1d(SSK2popratioStock4i);
+		d_free1d(SSK3popratioStock4i);
+		d_free1d(SSK4popratioStock4i);
+		d_free1d(SSK5popratioStock4i);
+		d_free1d(SSK6popratioStock4i);
+		d_free1d(SSK7popratioStock4i);
+		d_free1d(SSK8popratioStock4i);
+		d_free1d(SSK9popratioStock4i);
+		d_free1d(SSK10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[SB_id][numstock_id];
+	d_free1d(SB1popratioStock1i);
+	d_free1d(SB2popratioStock1i);
+	d_free1d(SB3popratioStock1i);
+	d_free1d(SB4popratioStock1i);
+	d_free1d(SB5popratioStock1i);
+	d_free1d(SB6popratioStock1i);
+	d_free1d(SB7popratioStock1i);
+	d_free1d(SB8popratioStock1i);
+	d_free1d(SB9popratioStock1i);
+	d_free1d(SB10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(SB1popratioStock2i);
+		d_free1d(SB2popratioStock2i);
+		d_free1d(SB3popratioStock2i);
+		d_free1d(SB4popratioStock2i);
+		d_free1d(SB5popratioStock2i);
+		d_free1d(SB6popratioStock2i);
+		d_free1d(SB7popratioStock2i);
+		d_free1d(SB8popratioStock2i);
+		d_free1d(SB9popratioStock2i);
+		d_free1d(SB10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(SB1popratioStock3i);
+		d_free1d(SB2popratioStock3i);
+		d_free1d(SB3popratioStock3i);
+		d_free1d(SB4popratioStock3i);
+		d_free1d(SB5popratioStock3i);
+		d_free1d(SB6popratioStock3i);
+		d_free1d(SB7popratioStock3i);
+		d_free1d(SB8popratioStock3i);
+		d_free1d(SB9popratioStock3i);
+		d_free1d(SB10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(SB1popratioStock4i);
+		d_free1d(SB2popratioStock4i);
+		d_free1d(SB3popratioStock4i);
+		d_free1d(SB4popratioStock4i);
+		d_free1d(SB5popratioStock4i);
+		d_free1d(SB6popratioStock4i);
+		d_free1d(SB7popratioStock4i);
+		d_free1d(SB8popratioStock4i);
+		d_free1d(SB9popratioStock4i);
+		d_free1d(SB10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[SP_id][numstock_id];
+	d_free1d(SP1popratioStock1i);
+	d_free1d(SP2popratioStock1i);
+	d_free1d(SP3popratioStock1i);
+	d_free1d(SP4popratioStock1i);
+	d_free1d(SP5popratioStock1i);
+	d_free1d(SP6popratioStock1i);
+	d_free1d(SP7popratioStock1i);
+	d_free1d(SP8popratioStock1i);
+	d_free1d(SP9popratioStock1i);
+	d_free1d(SP10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(SP1popratioStock2i);
+		d_free1d(SP2popratioStock2i);
+		d_free1d(SP3popratioStock2i);
+		d_free1d(SP4popratioStock2i);
+		d_free1d(SP5popratioStock2i);
+		d_free1d(SP6popratioStock2i);
+		d_free1d(SP7popratioStock2i);
+		d_free1d(SP8popratioStock2i);
+		d_free1d(SP9popratioStock2i);
+		d_free1d(SP10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(SP1popratioStock3i);
+		d_free1d(SP2popratioStock3i);
+		d_free1d(SP3popratioStock3i);
+		d_free1d(SP4popratioStock3i);
+		d_free1d(SP5popratioStock3i);
+		d_free1d(SP6popratioStock3i);
+		d_free1d(SP7popratioStock3i);
+		d_free1d(SP8popratioStock3i);
+		d_free1d(SP9popratioStock3i);
+		d_free1d(SP10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(SP1popratioStock4i);
+		d_free1d(SP2popratioStock4i);
+		d_free1d(SP3popratioStock4i);
+		d_free1d(SP4popratioStock4i);
+		d_free1d(SP5popratioStock4i);
+		d_free1d(SP6popratioStock4i);
+		d_free1d(SP7popratioStock4i);
+		d_free1d(SP8popratioStock4i);
+		d_free1d(SP9popratioStock4i);
+		d_free1d(SP10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[REP_id][numstock_id];
+	d_free1d(REP1popratioStock1i);
+	d_free1d(REP2popratioStock1i);
+	d_free1d(REP3popratioStock1i);
+	d_free1d(REP4popratioStock1i);
+	d_free1d(REP5popratioStock1i);
+	d_free1d(REP6popratioStock1i);
+	d_free1d(REP7popratioStock1i);
+	d_free1d(REP8popratioStock1i);
+	d_free1d(REP9popratioStock1i);
+	d_free1d(REP10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(REP1popratioStock2i);
+		d_free1d(REP2popratioStock2i);
+		d_free1d(REP3popratioStock2i);
+		d_free1d(REP4popratioStock2i);
+		d_free1d(REP5popratioStock2i);
+		d_free1d(REP6popratioStock2i);
+		d_free1d(REP7popratioStock2i);
+		d_free1d(REP8popratioStock2i);
+		d_free1d(REP9popratioStock2i);
+		d_free1d(REP10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(REP1popratioStock3i);
+		d_free1d(REP2popratioStock3i);
+		d_free1d(REP3popratioStock3i);
+		d_free1d(REP4popratioStock3i);
+		d_free1d(REP5popratioStock3i);
+		d_free1d(REP6popratioStock3i);
+		d_free1d(REP7popratioStock3i);
+		d_free1d(REP8popratioStock3i);
+		d_free1d(REP9popratioStock3i);
+		d_free1d(REP10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(REP1popratioStock4i);
+		d_free1d(REP2popratioStock4i);
+		d_free1d(REP3popratioStock4i);
+		d_free1d(REP4popratioStock4i);
+		d_free1d(REP5popratioStock4i);
+		d_free1d(REP6popratioStock4i);
+		d_free1d(REP7popratioStock4i);
+		d_free1d(REP8popratioStock4i);
+		d_free1d(REP9popratioStock4i);
+		d_free1d(REP10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[PIN_id][numstock_id];
+	d_free1d(PIN1popratioStock1i);
+	d_free1d(PIN2popratioStock1i);
+	d_free1d(PIN3popratioStock1i);
+	d_free1d(PIN4popratioStock1i);
+	d_free1d(PIN5popratioStock1i);
+	d_free1d(PIN6popratioStock1i);
+	d_free1d(PIN7popratioStock1i);
+	d_free1d(PIN8popratioStock1i);
+	d_free1d(PIN9popratioStock1i);
+	d_free1d(PIN10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(PIN1popratioStock2i);
+		d_free1d(PIN2popratioStock2i);
+		d_free1d(PIN3popratioStock2i);
+		d_free1d(PIN4popratioStock2i);
+		d_free1d(PIN5popratioStock2i);
+		d_free1d(PIN6popratioStock2i);
+		d_free1d(PIN7popratioStock2i);
+		d_free1d(PIN8popratioStock2i);
+		d_free1d(PIN9popratioStock2i);
+		d_free1d(PIN10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(PIN1popratioStock3i);
+		d_free1d(PIN2popratioStock3i);
+		d_free1d(PIN3popratioStock3i);
+		d_free1d(PIN4popratioStock3i);
+		d_free1d(PIN5popratioStock3i);
+		d_free1d(PIN6popratioStock3i);
+		d_free1d(PIN7popratioStock3i);
+		d_free1d(PIN8popratioStock3i);
+		d_free1d(PIN9popratioStock3i);
+		d_free1d(PIN10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(PIN1popratioStock4i);
+		d_free1d(PIN2popratioStock4i);
+		d_free1d(PIN3popratioStock4i);
+		d_free1d(PIN4popratioStock4i);
+		d_free1d(PIN5popratioStock4i);
+		d_free1d(PIN6popratioStock4i);
+		d_free1d(PIN7popratioStock4i);
+		d_free1d(PIN8popratioStock4i);
+		d_free1d(PIN9popratioStock4i);
+		d_free1d(PIN10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[WDG_id][numstock_id];
+	d_free1d(WDG1popratioStock1i);
+	d_free1d(WDG2popratioStock1i);
+	d_free1d(WDG3popratioStock1i);
+	d_free1d(WDG4popratioStock1i);
+	d_free1d(WDG5popratioStock1i);
+	d_free1d(WDG6popratioStock1i);
+	d_free1d(WDG7popratioStock1i);
+	d_free1d(WDG8popratioStock1i);
+	d_free1d(WDG9popratioStock1i);
+	d_free1d(WDG10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(WDG1popratioStock2i);
+		d_free1d(WDG2popratioStock2i);
+		d_free1d(WDG3popratioStock2i);
+		d_free1d(WDG4popratioStock2i);
+		d_free1d(WDG5popratioStock2i);
+		d_free1d(WDG6popratioStock2i);
+		d_free1d(WDG7popratioStock2i);
+		d_free1d(WDG8popratioStock2i);
+		d_free1d(WDG9popratioStock2i);
+		d_free1d(WDG10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(WDG1popratioStock3i);
+		d_free1d(WDG2popratioStock3i);
+		d_free1d(WDG3popratioStock3i);
+		d_free1d(WDG4popratioStock3i);
+		d_free1d(WDG5popratioStock3i);
+		d_free1d(WDG6popratioStock3i);
+		d_free1d(WDG7popratioStock3i);
+		d_free1d(WDG8popratioStock3i);
+		d_free1d(WDG9popratioStock3i);
+		d_free1d(WDG10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(WDG1popratioStock4i);
+		d_free1d(WDG2popratioStock4i);
+		d_free1d(WDG3popratioStock4i);
+		d_free1d(WDG4popratioStock4i);
+		d_free1d(WDG5popratioStock4i);
+		d_free1d(WDG6popratioStock4i);
+		d_free1d(WDG7popratioStock4i);
+		d_free1d(WDG8popratioStock4i);
+		d_free1d(WDG9popratioStock4i);
+		d_free1d(WDG10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[WHS_id][numstock_id];
+	d_free1d(WHS1popratioStock1i);
+	d_free1d(WHS2popratioStock1i);
+	d_free1d(WHS3popratioStock1i);
+	d_free1d(WHS4popratioStock1i);
+	d_free1d(WHS5popratioStock1i);
+	d_free1d(WHS6popratioStock1i);
+	d_free1d(WHS7popratioStock1i);
+	d_free1d(WHS8popratioStock1i);
+	d_free1d(WHS9popratioStock1i);
+	d_free1d(WHS10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(WHS1popratioStock2i);
+		d_free1d(WHS2popratioStock2i);
+		d_free1d(WHS3popratioStock2i);
+		d_free1d(WHS4popratioStock2i);
+		d_free1d(WHS5popratioStock2i);
+		d_free1d(WHS6popratioStock2i);
+		d_free1d(WHS7popratioStock2i);
+		d_free1d(WHS8popratioStock2i);
+		d_free1d(WHS9popratioStock2i);
+		d_free1d(WHS10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(WHS1popratioStock3i);
+		d_free1d(WHS2popratioStock3i);
+		d_free1d(WHS3popratioStock3i);
+		d_free1d(WHS4popratioStock3i);
+		d_free1d(WHS5popratioStock3i);
+		d_free1d(WHS6popratioStock3i);
+		d_free1d(WHS7popratioStock3i);
+		d_free1d(WHS8popratioStock3i);
+		d_free1d(WHS9popratioStock3i);
+		d_free1d(WHS10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(WHS1popratioStock4i);
+		d_free1d(WHS2popratioStock4i);
+		d_free1d(WHS3popratioStock4i);
+		d_free1d(WHS4popratioStock4i);
+		d_free1d(WHS5popratioStock4i);
+		d_free1d(WHS6popratioStock4i);
+		d_free1d(WHS7popratioStock4i);
+		d_free1d(WHS8popratioStock4i);
+		d_free1d(WHS9popratioStock4i);
+		d_free1d(WHS10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[WHB_id][numstock_id];
+	d_free1d(WHB1popratioStock1i);
+	d_free1d(WHB2popratioStock1i);
+	d_free1d(WHB3popratioStock1i);
+	d_free1d(WHB4popratioStock1i);
+	d_free1d(WHB5popratioStock1i);
+	d_free1d(WHB6popratioStock1i);
+	d_free1d(WHB7popratioStock1i);
+	d_free1d(WHB8popratioStock1i);
+	d_free1d(WHB9popratioStock1i);
+	d_free1d(WHB10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(WHB1popratioStock2i);
+		d_free1d(WHB2popratioStock2i);
+		d_free1d(WHB3popratioStock2i);
+		d_free1d(WHB4popratioStock2i);
+		d_free1d(WHB5popratioStock2i);
+		d_free1d(WHB6popratioStock2i);
+		d_free1d(WHB7popratioStock2i);
+		d_free1d(WHB8popratioStock2i);
+		d_free1d(WHB9popratioStock2i);
+		d_free1d(WHB10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(WHB1popratioStock3i);
+		d_free1d(WHB2popratioStock3i);
+		d_free1d(WHB3popratioStock3i);
+		d_free1d(WHB4popratioStock3i);
+		d_free1d(WHB5popratioStock3i);
+		d_free1d(WHB6popratioStock3i);
+		d_free1d(WHB7popratioStock3i);
+		d_free1d(WHB8popratioStock3i);
+		d_free1d(WHB9popratioStock3i);
+		d_free1d(WHB10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(WHB1popratioStock4i);
+		d_free1d(WHB2popratioStock4i);
+		d_free1d(WHB3popratioStock4i);
+		d_free1d(WHB4popratioStock4i);
+		d_free1d(WHB5popratioStock4i);
+		d_free1d(WHB6popratioStock4i);
+		d_free1d(WHB7popratioStock4i);
+		d_free1d(WHB8popratioStock4i);
+		d_free1d(WHB9popratioStock4i);
+		d_free1d(WHB10popratioStock4i);
+	}
+
+	stock_id = bm->SP_prms[WHT_id][numstock_id];
+	d_free1d(WHT1popratioStock1i);
+	d_free1d(WHT2popratioStock1i);
+	d_free1d(WHT3popratioStock1i);
+	d_free1d(WHT4popratioStock1i);
+	d_free1d(WHT5popratioStock1i);
+	d_free1d(WHT6popratioStock1i);
+	d_free1d(WHT7popratioStock1i);
+	d_free1d(WHT8popratioStock1i);
+	d_free1d(WHT9popratioStock1i);
+	d_free1d(WHT10popratioStock1i);
+
+	if(stock_id > 1){
+		d_free1d(WHT1popratioStock2i);
+		d_free1d(WHT2popratioStock2i);
+		d_free1d(WHT3popratioStock2i);
+		d_free1d(WHT4popratioStock2i);
+		d_free1d(WHT5popratioStock2i);
+		d_free1d(WHT6popratioStock2i);
+		d_free1d(WHT7popratioStock2i);
+		d_free1d(WHT8popratioStock2i);
+		d_free1d(WHT9popratioStock2i);
+		d_free1d(WHT10popratioStock2i);
+	}
+	if(stock_id > 2){
+		d_free1d(WHT1popratioStock3i);
+		d_free1d(WHT2popratioStock3i);
+		d_free1d(WHT3popratioStock3i);
+		d_free1d(WHT4popratioStock3i);
+		d_free1d(WHT5popratioStock3i);
+		d_free1d(WHT6popratioStock3i);
+		d_free1d(WHT7popratioStock3i);
+		d_free1d(WHT8popratioStock3i);
+		d_free1d(WHT9popratioStock3i);
+		d_free1d(WHT10popratioStock3i);
+	}
+	if(stock_id > 3){
+		d_free1d(WHT1popratioStock4i);
+		d_free1d(WHT2popratioStock4i);
+		d_free1d(WHT3popratioStock4i);
+		d_free1d(WHT4popratioStock4i);
+		d_free1d(WHT5popratioStock4i);
+		d_free1d(WHT6popratioStock4i);
+		d_free1d(WHT7popratioStock4i);
+		d_free1d(WHT8popratioStock4i);
+		d_free1d(WHT9popratioStock4i);
+		d_free1d(WHT10popratioStock4i);
+	}	
 
 	return;
 }

@@ -9,7 +9,7 @@
  
     Revisions: 	
 
-**************************************************************************
+**************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -52,7 +52,7 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 				for(k=0; k<bm->boxes[ij].nz; k++){
 					for(n=0; n<bm->K_num_cohorts; n++){		
 						for(sp=0; sp<bm->K_num_vert_sp; sp++){
-							den = VERTind[sp][n][DEN_id];
+							den = bm->VERTind[sp][n][DEN_id];
 							totden[sp][n] += bm->boxes[ij].tr[k][den];
 						}
 					}
@@ -66,13 +66,12 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 				for(k=0; k<bm->boxes[ij].nz; k++){
 					for(n=0; n<bm->K_num_cohorts; n++){
 						for(sp=0; sp<bm->K_num_vert_sp; sp++){
-							den = VERTind[sp][n][DEN_id];
+							den = bm->VERTind[sp][n][DEN_id];
 							if(ij <= bm->current_box) {
 								totden[sp][n] += valtr[ij][k][den];
 
 								/**/
-								if((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart)){
-								//if(bm->debug && sp == bm->which_check && ( (bm->dayt == 1) || (bm->dayt == 5) || (bm->dayt == 10) || (bm->dayt == 30) || (bm->dayt == 100) || (bm->dayt == 250))){
+								if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
 									fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n", 
 										bm->spNAME[sp], ij, k, valtr[ij][k][den], totden[sp][n]);
 								}
@@ -82,8 +81,7 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 								totden[sp][n] += bm->boxes[ij].tr[k][den];
 
 								/**/
-								if((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart)){
-								//if(bm->debug && sp == bm->which_check && ( (bm->dayt == 1) || (bm->dayt == 5) || (bm->dayt == 10) || (bm->dayt == 30) || (bm->dayt == 100) || (bm->dayt == 250))){
+								if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
 									fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n", 
 										bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
 								}
@@ -155,108 +153,113 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 
 
 	/* Set up biomasses to check against */
-	for(n=0; n<ncohorts; n++){  
-		for(sp=0; sp<nvertsp; sp++){ 
-			/* Initialise min and max per species */
-			sizeMinMax[sp][min_SN_id] = MAXDOUBLE; // Minimum SN
-			sizeMinMax[sp][max_SN_id] = 0;		 // Maximum SN
-			sizeMinMax[sp][min_RN_id] = MAXDOUBLE; // Minimum RN
-			sizeMinMax[sp][max_RN_id] = 0;		 // Maximum RN
+	for(sp=0; sp<nvertsp; sp++){
+		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+		if(flag_sp){
 
-			/* Initalise abundance */
-			flag_sp = (int)(bm->SP_prms[sp][flag_id]);
-			sp_abund = 0;
+			for(n=0; n<ncohorts; n++){  
+				sn = bm->VERTind[sp][n][SN_id];
+				rn = bm->VERTind[sp][n][RN_id];
+				den = bm->VERTind[sp][n][DEN_id];
 
-			sn = VERTind[sp][n][SN_id];
-			rn = VERTind[sp][n][RN_id];
-			den = VERTind[sp][n][DEN_id];
+				/* Initialise min and max per species */
+				sizeMinMax[min_SN_id] = MAXDOUBLE; // Minimum SN
+				sizeMinMax[max_SN_id] = 0;		 // Maximum SN
+				sizeMinMax[min_RN_id] = MAXDOUBLE; // Minimum RN
+				sizeMinMax[max_RN_id] = 0;		 // Maximum RN
 
-			for(ij=0; ij<ncells; ij++){
-				if(bm->boxes[ij].type != BOUNDARY){
-					for(k=0; k<bm->boxes[ij].nz; k++){
-						sp_abund += bm->boxes[ij].tr[k][den];
+				/* Initalise abundance */
+				sp_abund = 0;
 
-						if(((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt > bm->checkstart)){
-							fprintf(llogfp,"Time: %e, %s-%d box%d-%d added abund: %e\n", 
-								bm->dayt, bm->spNAME[sp], n, ij, k, bm->boxes[ij].tr[k][den]);
-						}
-
-						if(bm->boxes[ij].tr[k][den] > bm->min_pool){
-							/* Check minimum SN */
-							if(bm->boxes[ij].tr[k][sn] < sizeMinMax[sp][min_SN_id])
-								sizeMinMax[sp][min_SN_id] = bm->boxes[ij].tr[k][sn];
-							/* Check maximum SN */
-							if(bm->boxes[ij].tr[k][sn] > sizeMinMax[sp][max_SN_id])
-								sizeMinMax[sp][max_SN_id] = bm->boxes[ij].tr[k][sn];
-							/* Check minimum RN */
-							if(bm->boxes[ij].tr[k][rn] < sizeMinMax[sp][min_RN_id])
-								sizeMinMax[sp][min_RN_id] = bm->boxes[ij].tr[k][rn];
-							/* Check maximum RN */
-							if(bm->boxes[ij].tr[k][rn] > sizeMinMax[sp][max_RN_id])
-								sizeMinMax[sp][max_RN_id] = bm->boxes[ij].tr[k][rn];
-						}
-					}
-				}
-			}
-
-			/* Add in migrating individuals to abundance estimate */
-			spmig = sp;
-			for(ij=0; ij<3; ij++){
-				sp_abund += Migration[spmig][ij][n][DEN_id];
-
-				if(((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt > bm->checkstart)){
-					fprintf(llogfp,"Time: %e, %s-%d mig-%d added abund: %e\n", 
-						bm->dayt, bm->spNAME[sp], n, ij, Migration[spmig][ij][n][DEN_id]);
-				}
-
-				
-				if(Migration[spmig][ij][n][DEN_id] > bm->min_pool){
-					/* Check minimum SN */
-					if(Migration[spmig][ij][n][SN_id]  < sizeMinMax[sp][min_SN_id])
-						sizeMinMax[sp][min_SN_id] = Migration[spmig][ij][n][SN_id];
-					/* Check maximum SN */
-					if(Migration[spmig][ij][n][SN_id] > sizeMinMax[sp][max_SN_id])
-						sizeMinMax[sp][max_SN_id] = Migration[spmig][ij][n][SN_id];
-					/* Check minimum RN */
-					if(Migration[spmig][ij][n][RN_id] < sizeMinMax[sp][min_RN_id])
-						sizeMinMax[sp][min_RN_id] = Migration[spmig][ij][n][RN_id];
-					/* Check maximum RN */
-					if(Migration[spmig][ij][n][RN_id] > sizeMinMax[sp][max_RN_id])
-						sizeMinMax[sp][max_RN_id] = Migration[spmig][ij][n][RN_id];
-				}
-			}
-
-			/* If no individuals left check size again with relaxed density constraints */
-			if(flag_sp && ((sp_abund < bm->min_pool) || (sizeMinMax[sp][min_SN_id] > (MAXDOUBLE / 4.0)))){
 				for(ij=0; ij<ncells; ij++){
 					if(bm->boxes[ij].type != BOUNDARY){
 						for(k=0; k<bm->boxes[ij].nz; k++){
 							sp_abund += bm->boxes[ij].tr[k][den];
 
-							/* Check minimum SN */
-							if(bm->boxes[ij].tr[k][sn] < sizeMinMax[sp][min_SN_id])
-								sizeMinMax[sp][min_SN_id] = bm->boxes[ij].tr[k][sn];
-							/* Check maximum SN */
-							if(bm->boxes[ij].tr[k][sn] > sizeMinMax[sp][max_SN_id])
-								sizeMinMax[sp][max_SN_id] = bm->boxes[ij].tr[k][sn];
-							/* Check minimum RN */
-							if(bm->boxes[ij].tr[k][rn] < sizeMinMax[sp][min_RN_id])
-								sizeMinMax[sp][min_RN_id] = bm->boxes[ij].tr[k][rn];
-							/* Check maximum RN */
-							if(bm->boxes[ij].tr[k][rn] > sizeMinMax[sp][max_RN_id])
-								sizeMinMax[sp][max_RN_id] = bm->boxes[ij].tr[k][rn];
+							/*
+							if(bm->debug && (((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt > bm->checkstart))){
+								fprintf(llogfp,"Time: %e, %s-%d box%d-%d added abund: %e\n", 
+									bm->dayt, bm->spNAME[sp], n, ij, k, bm->boxes[ij].tr[k][den]);
+							}
+							*/
+							if(bm->boxes[ij].tr[k][den] > bm->min_pool){
+								/* Check minimum SN */
+								if(bm->boxes[ij].tr[k][sn] < sizeMinMax[min_SN_id])
+									sizeMinMax[min_SN_id] = bm->boxes[ij].tr[k][sn];
+								/* Check maximum SN */
+								if(bm->boxes[ij].tr[k][sn] > sizeMinMax[max_SN_id])
+									sizeMinMax[max_SN_id] = bm->boxes[ij].tr[k][sn];
+								/* Check minimum RN */
+								if(bm->boxes[ij].tr[k][rn] < sizeMinMax[min_RN_id])
+									sizeMinMax[min_RN_id] = bm->boxes[ij].tr[k][rn];
+								/* Check maximum RN */
+								if(bm->boxes[ij].tr[k][rn] > sizeMinMax[max_RN_id])
+									sizeMinMax[max_RN_id] = bm->boxes[ij].tr[k][rn];
+							}
 						}
 					}
 				}
-			}
 
-			/* Determine average size for each species */
-			VERTinfo[sp][n][SN_id] = (sizeMinMax[sp][min_SN_id] + sizeMinMax[sp][max_SN_id]) / 2;
-			VERTinfo[sp][n][RN_id] = (sizeMinMax[sp][min_RN_id] + sizeMinMax[sp][max_RN_id]) / 2;
-			if(!bm->SP_prms[sp][flag_id])
-				VERTinfo[sp][n][DEN_id] = initVERTinfo[sp][n][DEN_id] + small;
-			else
-				VERTinfo[sp][n][DEN_id] = sp_abund;
+				/* Add in migrating individuals to abundance estimate */
+				spmig = sp;
+				for(ij=0; ij<3; ij++){
+					sp_abund += Migration[spmig][ij][n][DEN_id];
+
+					/*
+					if(bm->debug && (((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt > bm->checkstart))){
+						fprintf(llogfp,"Time: %e, %s-%d mig-%d added abund: %e\n", 
+							bm->dayt, bm->spNAME[sp], n, ij, Migration[spmig][ij][n][DEN_id]);
+					}
+					*/
+					
+					if(Migration[spmig][ij][n][DEN_id] > bm->min_pool){
+						/* Check minimum SN */
+						if(Migration[spmig][ij][n][SN_id]  < sizeMinMax[min_SN_id])
+							sizeMinMax[min_SN_id] = Migration[spmig][ij][n][SN_id];
+						/* Check maximum SN */
+						if(Migration[spmig][ij][n][SN_id] > sizeMinMax[max_SN_id])
+							sizeMinMax[max_SN_id] = Migration[spmig][ij][n][SN_id];
+						/* Check minimum RN */
+						if(Migration[spmig][ij][n][RN_id] < sizeMinMax[min_RN_id])
+							sizeMinMax[min_RN_id] = Migration[spmig][ij][n][RN_id];
+						/* Check maximum RN */
+						if(Migration[spmig][ij][n][RN_id] > sizeMinMax[max_RN_id])
+							sizeMinMax[max_RN_id] = Migration[spmig][ij][n][RN_id];
+					}
+				}
+
+				/* If no individuals left check size again with relaxed density constraints */
+				if(flag_sp && ((sp_abund < bm->min_pool) || (sizeMinMax[min_SN_id] > (MAXDOUBLE / 4.0)))){
+					for(ij=0; ij<ncells; ij++){
+						if(bm->boxes[ij].type != BOUNDARY){
+							for(k=0; k<bm->boxes[ij].nz; k++){
+								sp_abund += bm->boxes[ij].tr[k][den];
+
+								/* Check minimum SN */
+								if(bm->boxes[ij].tr[k][sn] < sizeMinMax[min_SN_id])
+									sizeMinMax[min_SN_id] = bm->boxes[ij].tr[k][sn];
+								/* Check maximum SN */
+								if(bm->boxes[ij].tr[k][sn] > sizeMinMax[max_SN_id])
+									sizeMinMax[max_SN_id] = bm->boxes[ij].tr[k][sn];
+								/* Check minimum RN */
+								if(bm->boxes[ij].tr[k][rn] < sizeMinMax[min_RN_id])
+									sizeMinMax[min_RN_id] = bm->boxes[ij].tr[k][rn];
+								/* Check maximum RN */
+								if(bm->boxes[ij].tr[k][rn] > sizeMinMax[max_RN_id])
+									sizeMinMax[max_RN_id] = bm->boxes[ij].tr[k][rn];
+							}
+						}
+					}
+				}
+
+				/* Determine average size for each species */
+				VERTinfo[sp][n][SN_id] = (sizeMinMax[min_SN_id] + sizeMinMax[max_SN_id]) / 2.0;
+				VERTinfo[sp][n][RN_id] = (sizeMinMax[min_RN_id] + sizeMinMax[max_RN_id]) / 2.0;
+				if(!bm->SP_prms[sp][flag_id])
+					VERTinfo[sp][n][DEN_id] = initVERTinfo[sp][n][DEN_id] + small;
+				else
+					VERTinfo[sp][n][DEN_id] = sp_abund;
+			}
 		}
 	}
 
@@ -318,8 +321,8 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 							sum_prop = 0;
 							fprintf(llogfp,"%s-%d stock: %d", bm->spNAME[sp], n, i);
 							for(k=0; k<sp_AgeClassSize; k++){
-								sum_prop += tempVERTpopratio[i][sp][n][k];
-								fprintf(llogfp," nc-%d: %e", k, tempVERTpopratio[i][sp][n][k]);
+								sum_prop += bm->tempVERTpopratio[i][sp][n][k];
+								fprintf(llogfp," nc-%d: %e", k, bm->tempVERTpopratio[i][sp][n][k]);
 							}
 							fprintf(llogfp," sumprop: %e\n", sum_prop);
 						}

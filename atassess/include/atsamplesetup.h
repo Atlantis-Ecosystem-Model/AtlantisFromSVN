@@ -213,12 +213,14 @@ int    **divindx = 0;
 double *BootResu = 0;
 double **CData = 0;
 double *CTData = 0;
+double **CPUEtrend = 0;
 double **F = 0;
 double **IData = 0;
 double *ITData = 0;
 double **IDatahat = 0;
 double **NEst = 0;
 double ***NResult = 0;
+double **num_nyr = 0;
 double **P = 0;
 double **PP = 0;
 double **Resu = 0;
@@ -228,6 +230,9 @@ double *X = 0;
 double *XX = 0;
 double *Y = 0;
 double *YY = 0;
+double ****zoneVERTpopratio = 0;
 
 int *nbsSort = 0;
 
+/* Extra calculation arrays */
+int *checkedz = 0;

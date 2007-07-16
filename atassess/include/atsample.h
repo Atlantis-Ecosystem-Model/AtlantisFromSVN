@@ -53,10 +53,14 @@
 #define beta 0.5
 #define gamma 2.0
 
+#define est1_id 0
+#define est2_id 1
 /*********************************************************************
 Global variables
 *********************************************************************/
 extern int verbose;
+
+extern double ***initVERTinfo;
 
 /********************************************************************************
 Tracer indices - these come from atnamelist.h in ateco.lib
@@ -2675,9 +2679,11 @@ extern int
 	ZL_Catch_FC28_i,
 	FPL_Catch_FC3_i,
 	FPL_Catch_FC9_i,
+	FPL_Catch_FC17_i,
 	FPL_Catch_FC27_i,
 	FPS_Catch_FC3_i,
 	FPS_Catch_FC9_i,
+	FPS_Catch_FC17_i,
 	FPS_Catch_FC27_i,
 	FPO_Catch_FC3_i,
 	FPO_Catch_FC9_i,
@@ -2694,6 +2700,7 @@ extern int
 	FDD_Catch_FC14_i,
 	FDD_Catch_FC17_i,
 	FDD_Catch_FC19_i,
+	FDD_Catch_FC29_i,
 	FDD_Catch_FC31_i,
 	FDS_Catch_FC1_i,
 	FDS_Catch_FC5_i,
@@ -2724,6 +2731,7 @@ extern int
 	FDE_Catch_FC9_i,
 	FDE_Catch_FC14_i,
 	FDE_Catch_FC15_i,
+	FDE_Catch_FC17_i,
 	FDE_Catch_FC27_i,
 	FDE_Catch_FC29_i,
 	FDE_Catch_FC30_i,
@@ -2731,6 +2739,7 @@ extern int
 	FDF_Catch_FC5_i,
 	FDF_Catch_FC14_i,
 	FDF_Catch_FC19_i,
+	FDF_Catch_FC30_i,
 	FDP_Catch_FC1_i,
 	FDP_Catch_FC6_i,
 	FDP_Catch_FC10_i,
@@ -2762,6 +2771,7 @@ extern int
 	FMN_Catch_FC30_i,
 	FBP_Catch_FC3_i,
 	FBP_Catch_FC9_i,
+	FBP_Catch_FC17_i,
 	FBP_Catch_FC27_i,
 	FVO_Catch_FC6_i,
 	FVO_Catch_FC7_i,
@@ -2804,6 +2814,8 @@ extern int
 	SP_Catch_FC9_i,
 	SP_Catch_FC27_i,
 	SHB_Catch_FC6_i,
+	SHB_Catch_FC15_i,
+	SHB_Catch_FC17_i,
 	SHB_Catch_FC21_i,
 	SHD_Catch_FC6_i,
 	SHD_Catch_FC7_i,
@@ -2811,6 +2823,7 @@ extern int
 	SHD_Catch_FC21_i,
 	SHC_Catch_FC6_i,
 	SHC_Catch_FC21_i,
+	SHC_Catch_FC30_i,
 	SHP_Catch_FC5_i,
 	SHP_Catch_FC7_i,
 	SHP_Catch_FC19_i,
@@ -3041,6 +3054,7 @@ extern int
 	FDD_Discards_FC17_i,
 	FDD_Discards_FC19_i,
 	FDD_Discards_FC26_i,
+	FDD_Discards_FC29_i,
 	FDD_Discards_FC30_i,
 	FDD_Discards_FC31_i,
 	FDS_Discards_FC1_i,
@@ -3086,20 +3100,24 @@ extern int
 	FDC_Discards_FC11_i,
 	FDC_Discards_FC13_i,
 	FDC_Discards_FC14_i,
+	FDC_Discards_FC15_i,
 	FDC_Discards_FC16_i,
 	FDC_Discards_FC19_i,
 	FDC_Discards_FC26_i,
 	FDC_Discards_FC27_i,
+	FDC_Discards_FC29_i,
 	FDC_Discards_FC32_i,
 	FDO_Discards_FC5_i,
 	FDO_Discards_FC14_i,
 	FDO_Discards_FC16_i,
 	FDO_Discards_FC26_i,
+	FDO_Discards_FC29_i,
 	FDE_Discards_FC1_i,
 	FDE_Discards_FC3_i,
 	FDE_Discards_FC9_i,
 	FDE_Discards_FC14_i,
 	FDE_Discards_FC15_i,
+	FDE_Discards_FC17_i,
 	FDE_Discards_FC18_i,
 	FDE_Discards_FC25_i,
 	FDE_Discards_FC26_i,
@@ -3294,6 +3312,7 @@ extern int
 	SHB_Discards_FC14_i,
 	SHB_Discards_FC15_i,
 	SHB_Discards_FC16_i,
+	SHB_Discards_FC17_i,
 	SHB_Discards_FC18_i,
 	SHB_Discards_FC19_i,
 	SHB_Discards_FC20_i,
@@ -3326,6 +3345,7 @@ extern int
 	SHC_Discards_FC19_i,
 	SHC_Discards_FC21_i,
 	SHC_Discards_FC27_i,
+	SHC_Discards_FC30_i,
 	SHP_Discards_FC3_i,
 	SHP_Discards_FC5_i,
 	SHP_Discards_FC6_i,
@@ -3782,12 +3802,14 @@ extern int    **divindx;
 extern double *BootResu;
 extern double **CData;
 extern double *CTData;
+extern double **CPUEtrend;
 extern double **F;
 extern double **IData;
 extern double *ITData;
 extern double **IDatahat;
 extern double **NEst;
 extern double ***NResult;
+extern double **num_nyr;
 extern double **P;
 extern double **PP;
 extern double **Resu;
@@ -3797,8 +3819,12 @@ extern double *X;
 extern double *XX;
 extern double *Y;
 extern double *YY;
+extern double ****zoneVERTpopratio;
 
 extern int *nbsSort;
+
+/* Extra calculation arrays */
+extern int *checkedz;
 
 /* Global parameters */
 double SSmin;
@@ -3849,9 +3875,6 @@ void	InitDataArray(MSEBoxModel *bm);
 void    InvertebrateSampling(MSEBoxModel *bm, FILE *ofp);
 void    PopulateArrays(MSEBoxModel *bm, FILE *ofp);
 void    SampleStuff(MSEBoxModel *bm, FILE *ofp);
-
-/* Error routines */
-double  Add_Error(int er_case, double true_val, double a, double v);
 
 /* Sample handDemersal_DC routines */
 double  GetLength(double w, int i);
@@ -4009,21 +4032,22 @@ FILE * initTLSFile(MSEBoxModel *bm);
 
 /* Numerical matrix solution and minimisation routines */
 double  amotry(double **p, double *y, double *psum, int ndim, int funkflag, int ihi, int *nfunk,
-			 double fac, int nchrt, int YrMax, double prm_sp, FILE *ofp);
-void    Amoeba(int assessing, double dayt, char* speciesname, double **p, double *y, int ndim, 
+			 double fac, int nchrt, int YrMax, double prm_sp, int sp, FILE *ofp);
+void    Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, double *y, int ndim, 
 			double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp, 
 			int *nfunk, int *ilow, FILE *ofp);
 void    AmoebaL(double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, 
-			 int YrMax, double prm_sp, int *nfunk, int *ilow, FILE *ofp);
+			 int YrMax, double prm_sp, int sp, int *nfunk, int *ilow, FILE *ofp);
 void    Lubacksub(double **a, int n, int *indx, double b[]);
 void    Ludecomp(double **a, int n, int *indx, double *d);
 
 /* Assessment routines */
-double funk(int funkflag, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp);
+double funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp);
 
 void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp,
 						   double top_pcnt, double bot_pcnt, FILE *ofp);
 void Classical_Assessment(MSEBoxModel *bm, FILE *ofp);
+void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp);
 void Integrated_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp,
 						   double top_pcnt, double bot_pcnt, FILE *ofp);
 void MSVPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, 
@@ -4040,10 +4064,12 @@ void SolveBack(int Yr, int age, int ndim, double M_sp);
 void SolvePlus(int Yr, int nchrt, int ndim, double M_sp);
 
 /* Production model routines */
-void ProdCalc(int ndim, int nchrt, int YrMax, double prm_sp, FILE *ofp);
+void ProdCalc(int ndim, int sp, int nchrt, int YrMax, double prm_sp, FILE *ofp);
+void ProdFunkVal(int ndim, int sp, int nchrt, int YrMax, double *SS);
 
 /* Linear regression routines */
-void LinearRegression(int funkflag, double *X, int ndim, double **P, double *Y, int YrMax, FILE *ofp);
+void LinearRegression(int funkflag, int sp, double *X, int ndim, double **P, double *Y, int YrMax, int ESTQ, FILE *ofp);
+void RegressionCPUEFunkVal(int ndim, int nid, int YrMax, double *X, double *SS);
 void RegressionFunkVal(int ndim, int YrMax, double *X, double *SS);
 
 /* Percentile calculation */
@@ -4055,4 +4081,3 @@ void WriteAssessOut(MSEBoxModel *bm, int ij);
 void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij);
 
 FILE * initAssessFile(MSEBoxModel *bm);
-

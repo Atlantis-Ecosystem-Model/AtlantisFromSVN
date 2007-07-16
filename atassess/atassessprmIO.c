@@ -75,7 +75,7 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
     /* Print a heading on stdout if verbose enough */
     if( verbose > 1 ) {
 	printf("# Assessment parameters\n");
-	keyprm_verbose = verbose;
+	keyprm_verbose = max(0,verbose - 2);
     }
 
     /* This is where the parameters are read. */
@@ -224,11 +224,10 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	double *nsi = d_alloc1d(bm->nsbox);
 	double *llprms = d_alloc1d(bm->K_num_vert_sp);
 	double *ffprms = d_alloc1d(bm->K_num_fisheries);
-	double *aaprms = d_alloc1d(bm->K_num_fishedpsp);
 	double *ddprms = d_alloc1d(bm->nfzones);
 	double *assessprms = d_alloc1d(bm->K_num_fished_sp);
 
-	//double *zsi, *nsi, *llprms, *ffprms, *aaprms, *ddprms, *assessprms;
+	//double *zsi, *nsi, *llprms, *ffprms, *ffprms, *ddprms, *assessprms;
 	
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
@@ -239,7 +238,7 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 
     /* This is where the parameters are read. */
 	
-	/* Ecosystem and fisheries definitions
+	/* Ecosystem and fisheries definitions */
 	/* Number of fishing zones */
     if( verbose )
 		printf("Read in system definitions\n");
@@ -438,13 +437,13 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 		qprm[indx][b] = ffprms[b];
 	}
 	indx++;
-	//d_free1d(ffprms);
+	
 	readkeyprm_darray_checked(fp,no_checking,q_sigma,&ffprms,&counter,bm->K_num_fisheries);
 	for(b=0; b<bm->K_num_fisheries; b++){
 		qprm[indx][b] = ffprms[b];
 	}
 	indx++;
-	//d_free1d(ffprms);
+	
 	readkeyprm_darray_checked(fp,integer_check,selcurve,&ffprms,&counter,bm->K_num_fisheries);
 	for(b=0; b<bm->K_num_fisheries; b++){
 		qprm[indx][b] = ffprms[b];
@@ -453,215 +452,215 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	if( verbose )
 		printf("Read in vertebrate fisheries availability parameters\n");
 	indx = FPL_id;
-	counter = bm->K_num_fishedpsp;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FPL,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	counter = bm->K_num_fisheries;
+	readkeyprm_darray_checked(fp,proportion_check,avail_FPL,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = FPO_id;
-	counter = bm->K_num_fishedpsp;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FPO,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	counter = bm->K_num_fisheries;
+	readkeyprm_darray_checked(fp,proportion_check,avail_FPO,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = FPS_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FPS,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FPS,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);		
+			
 	indx = FVD_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FVD,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FVD,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = FVV_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FVV,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FVV,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FVS_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FVS,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FVS,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FVT_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FVT,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FVT,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FVO_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FVO,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FVO,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FVB_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FVB,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FVB,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FBP_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FBP,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FBP,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FMM_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FMM,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FMM,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);		
+			
 	indx = FMN_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FMN,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FMN,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FDD_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FDD,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FDD,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FDS_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FDS,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FDS,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FDB_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FDB,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FDB,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FDC_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FDC,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FDC,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FDO_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FDO,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FDO,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FDE_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FDE,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FDE,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FDF_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FDF,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FDF,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FDM_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FDM,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FDM,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = FDP_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_FDP,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_FDP,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = SHB_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_SHB,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_SHB,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = SHD_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_SHD,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_SHD,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
     indx = SHC_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_SHC,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_SHC,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = SHP_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_SHP,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_SHP,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = SHR_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_SHR,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_SHR,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = SSK_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_SSK,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_SSK,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = SB_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_SB,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_SB,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = SP_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_SP,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_SP,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = REP_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_REP,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_REP,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = PIN_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_PIN,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_PIN,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = WDG_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_WDG,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_WDG,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = WHB_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_WHB,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_WHB,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = WHS_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_WHS,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_WHS,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
-	//d_free1d(aaprms);
+	
 	indx = WHT_id;
-	readkeyprm_darray_checked(fp,proportion_check,avail_WHT,&aaprms,&counter,bm->K_num_fishedpsp);
-	for(b=0; b<bm->K_num_fishedpsp; b++){
-		aprm[indx][b] = aaprms[b];
+	readkeyprm_darray_checked(fp,proportion_check,avail_WHT,&ffprms,&counter,bm->K_num_fisheries);
+	for(b=0; b<bm->K_num_fisheries; b++){
+		aprm[indx][b] = ffprms[b];
 	}
 	
 	if( verbose )
@@ -706,7 +705,11 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	
 	/* Assessment parameters */
 	readkeyprm_d(fp,"Assess_Tol", &bm->Assess_Tol);
+	readkeyprm_d(fp,"Assess_Btol", &bm->Assess_Btol);
 	readkeyprm_i(fp,"Assess_Max_Int", &bm->Assess_Max_Int);
+
+	/* Length of assessment model run out */
+	readkeyprm_i(fp,"AssessNyr",&bm->assessnyr);
 
 	counter = bm->K_num_fished_sp;
 	readkeyprm_darray_checked(fp,integer_check,assessflag,&assessprms,&counter,bm->K_num_fished_sp);
@@ -753,7 +756,6 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	d_free1d(nsi);
 	d_free1d(llprms);
 	d_free1d(ffprms);
-	d_free1d(aaprms);
 	d_free1d(ddprms);
 	d_free1d(assessprms);
 	

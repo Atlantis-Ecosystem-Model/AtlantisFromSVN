@@ -10,7 +10,7 @@
 
 			  16/8/2005 Put in default case for all switch statements
 
-************************************************************************************
+************************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -51,7 +51,7 @@ void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 /* Calculate time of day, time of year and temperature sensitive parameters of models */
 	thisday = ht/86400.0;
 		
-	if (thisday >= (lastday + 1)) {
+	if (thisday >= (lastday + 1.0)) {
        lastday = thisday;
 	   TimeOYr(bm, thisday);
 
@@ -64,7 +64,6 @@ void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 
 	}
 
-	
 	newflagday = TimeODay(dt, lastday, thisday);
 
 	/* Reset MSEBoxModel values */
@@ -101,7 +100,7 @@ void TimeOYr(MSEBoxModel *bm, double thisday)
 	if( thisday/365.0 < 1.0 )
 		PointInYear = (int)(floor(thisday + 0.5));
 	else
-		PointInYear = (int)(floor((thisday/365 - floor(thisday/365.0))*365.0 + 0.5));
+		PointInYear = (int)(floor((thisday/365.0 - floor(thisday/365.0))*365.0 + 0.5));
 
 	/* Work out day of the week */
 	DayofWeek++;
@@ -111,20 +110,58 @@ void TimeOYr(MSEBoxModel *bm, double thisday)
 	} else
 		NewWeek = 0;
 
-	/* Work out the month of the year */
-	ThisMonth = (int)(floor(PointInYear/30));
+	/* Work out the month of the year 0 - 11 (NOT 1 - 12) */
+	ThisMonth = (int)(floor(PointInYear/30.0));
+	if(ThisMonth > 11)
+		ThisMonth = 11;
+
 	DayInMonth = PointInYear - 30 * ThisMonth;
 
 	if(DayInMonth > 30)
 		DayInMonth = 30;
 
-	if(bm->MofY < ThisMonth)
+	if((!DayInMonth) || (bm->MofY < ThisMonth))
 		NewMonth = 1;
 
-	if(bm->MofY > 0)
-		bm->lastMofY = bm->MofY - 1;
-	else
-		bm->lastMofY = 12;
+	if(NewMonth){
+		if(bm->dayt < 1)
+			bm->lastMofY = 11;
+		else
+			bm->lastMofY = bm->MofY;
+
+	/* Work out BiMonth (i.e. which bimonthly period of the year currently in) */
+		if(bm->dayt < 1)
+			bm->LastBiM = 5;
+		else
+			bm->LastBiM = bm->BiM;
+	}
+
+	switch(ThisMonth){
+	case 0:
+	case 1:
+		bm->BiM = 0;
+		break;
+	case 2:
+	case 3:
+		bm->BiM = 1;
+		break;
+	case 4:
+	case 5:
+		bm->BiM = 2;
+		break;
+	case 6:
+	case 7:
+		bm->BiM = 3;
+		break;
+	case 8:
+	case 9:
+		bm->BiM = 4;
+		break;
+	case 10:
+	case 11:
+		bm->BiM = 5;
+		break;
+	}
 
 	/* Work out the quarter of the year etc */
 	if(PointInYear <= 90) {
@@ -157,7 +194,7 @@ void TimeOYr(MSEBoxModel *bm, double thisday)
 	bm->DofQ = DayInQuarter;
 	bm->QofY = QuarterOfYear;
 	bm->NextQofY = NextQuarterOfYear;
-	bm->newmonth = 1;
+	bm->newmonth = NewMonth;
 	bm->DofW = DayofWeek;
 	bm->newweek = NewWeek;
 
@@ -181,7 +218,7 @@ int TimeODay(double modeldt, double startday, double nowday)
 
 	if( modeldt == 86400.0)
 		dayswitch = 0;
-	else if(modeldt == (86400.0 / 2))
+	else if(modeldt == (86400.0 / 2.0))
 		dayswitch = 1;
 	else
 		quit("No TimeODay code implemented for this timestep as yet, try daily, or 12hourly or fix TimeODay\n");

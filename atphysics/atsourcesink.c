@@ -313,11 +313,11 @@ void sourcesink_init(MSEBoxModel *bm)
     /* Read short wave radiation input */
 	read_bm_ts_rewind(bm,"Solar_radiation",&bm->swr,bm->hd.t_units,"swr","W m-2",&bm->swr_id,&bm->swr_rewindid,warn);
 
-	/* Read recruitment environmental forcing timeseries */
-	readRecruitTimeSeries(bm,"Recruitment_time_series",&bm->tsRecruit,bm->t_units,warn);
+	/* Read recruitment forcing timeseries */
+	readRecruitTimeSeries(bm,"Recruitment_time_series",&bm->tsRecruit,bm->hd.t_units,warn);
 	
 	/* Read recruitment environmental forcing timeseries */
-	readEnviroForcing(bm,"Recruitment_enviro_forcing",&bm->env_force,bm->t_units,warn);
+	readEnviroForcing(bm,"Recruitment_enviro_forcing",&bm->env_force,bm->hd.t_units,warn);
 
     /* Store initial short wave radiation values */
     if( bm->swr ) {
@@ -401,7 +401,7 @@ void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
     /* Check that variable has requested units */
     if( id && varname && varunit && strcasecmp((*ts)->varunit[*id],varunit) != 0 )
 	quit("read_cell_ts: %s units must be %s\n",varname,varunit);
-    
+
     /* Convert time units if necessary */
     if( strcmp(t_units,(*ts)->t_units) != 0 )
 	tsNewTimeUnits(*ts,t_units);

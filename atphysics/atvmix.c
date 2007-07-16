@@ -49,12 +49,12 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval)
     double *c = d_alloc1d(bm->wcnz);
 	double *mrate = d_alloc1d(bm->wcnz); /* Temporary storage of rates */
 	double cvol, wvol, lvol, seasonal_scale;
-	double nowtime = bm->t / 86400;
+	double nowtime = bm->t / 86400.0;
 
 	if( verbose )
 		fprintf(stderr,"Entering vertical_mixing\n");
 
-	seasonal_scale = max(1.0, bm->mix_season_kz*sin(2*3.1415926*(nowtime-31)/365));
+	seasonal_scale = max(1.0, bm->mix_season_kz*sin(2.0*3.1415926*(nowtime-31.0)/365.0));
 
 	/* Initialise vertical flux tracker */
 	for(b=0; b<bm->nbox; b++) {
@@ -125,10 +125,10 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval)
 				bp->vflux[k-1] += cvol;
 				bp->vflux[k] -= cvol;
 
-				/**
+#if 0
 				printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
 					bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
-				/**/
+#endif
 			} else {	
 				/* Check amount to exchange is not more than in the cells */
 				if(lvol < cvol)
@@ -148,18 +148,18 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval)
 				bp->vflux[k] += cvol;
 				bp->vflux[k-1] -= cvol;
 
-				/**
+#if 0
 				if(!strcmp(bm->tinfo[n].name, "NH3"))
 					printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
 						bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
-				/**/
+#endif
 			}
 
-			/**
+#if 0
 			//if(strcmp(bm->tinfo[n].name, "Ref_Det_N") == 0)
 				printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, mrate: %e, \n",
 					bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, mrate[k]);
-			/**/
+#endif
 
 		}
 

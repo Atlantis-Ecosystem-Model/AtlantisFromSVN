@@ -17,7 +17,7 @@
 				  wise than it could be - may need reconsidering if move away
 				  from aggregate high technology level fleet model.
 
-**************************************************************************
+**************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -75,15 +75,18 @@ Routine to determine current overall biomasses per group
 */
 void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp)
 {
-	int ij, k, n, sp, nid, sn, rn, den, pid, 
+	int ij, k, n, sp, nid, sn, rn, den, pid, nreg,
 		spmig, flag_sp, spmigin, sid, flagstockout;
 	int ncells = bm->nbox;
 	int ncohorts = bm->K_num_cohorts;
 	int nvertsp = bm->K_num_vert_sp;
 	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
-	double coverindx;
+	double coverindx, regtot;
 
 	flagstockout = 0;
+
+	if(verbose > 0)
+		printf("Doing TotalAbundance\n");
 
 	if(call_type < -1)
 		bm->coming_to_end = 1;
@@ -102,6 +105,10 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp)
 		for(sp=0; sp<totnum; sp++){
 			bm->totbiom[sp] = 0.0;
 			bm->totfishpop[sp] = 0.0;
+			tot_SSB[sp] = 0.0;
+
+			for(nreg=0; nreg<bm->K_num_reg; nreg++)
+				bm->reg_prop[sp][nreg] = 0.0;
 		}
 
 		/* Add in migrators if they exist */
@@ -114,6 +121,8 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp)
 					for(ij=0; ij<3; ij++){
 						if(spmigin){
 							bm->totbiom[sp] += (Migration[sp][ij][n][SN_id] + Migration[sp][ij][n][RN_id]) * Migration[sp][ij][n][DEN_id];
+
+							/* No regional contributions considered */
 						}
 					}
 				}		
@@ -156,6 +165,8 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp)
 
 				for(k=0; k<3; k++){
 					bm->totbiom[sp] += Migration[spmig][k][n][DEN_id];
+
+					/* No regional contributions - considered */
 				}
 			}
 		}
@@ -168,98 +179,119 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp)
 		bm->ecolindx[FPFVratio_id] = 0;
 		bm->ecolindx[DivCount_id] = 0;
 		bm->ecolindx[InfEpi_id] = 0;
-		bm->ecolindx[BSSslope_id] = 0;
 		bm->ecolindx[coverindx_id] = 0;
 		coverindx = 0;
 		
 		for(ij=0; ij<ncells; ij++){
+			nreg = bm->regID[ij];
 			if((!call_type && bm->boxes[ij].type != BOUNDARY) || (call_type && ij == bm->current_box)){
 				for(k=0; k<bm->boxes[ij].nz; k++){
-					for(n=0; n<ncohorts; n++){  
-						for(sp=0; sp<nvertsp; sp++){  /* Vertebrates */
-							sn = VERTind[sp][n][SN_id];
-							rn = VERTind[sp][n][RN_id];
-							den = VERTind[sp][n][DEN_id];
+					for(sp=0; sp<nvertsp; sp++){  /* Vertebrates */
+						if(bm->SP_prms[sp][flag_id]){
+							for(n=0; n<ncohorts; n++){  
+								sn = bm->VERTind[sp][n][SN_id];
+								rn = bm->VERTind[sp][n][RN_id];
+								den = bm->VERTind[sp][n][DEN_id];
 
-							bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
+								bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
+								tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den]);
+								bm->reg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
+							}
 						}
 					}
 					for(n=0; n<aCEP_id; n++){	   /* Pelagic Invertebrates */
-						pid = PREYid[n];
+						pid = bm->PREYid[n];
 						sid = 2*nvertsp + n;
 						nid = bm->SPnid2guild[sid];
 						bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						bm->reg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					}
-					pid = PREYid[PS_id];
+					pid = bm->PREYid[PS_id];
 					bm->totbiom[PSguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->reg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					
-					pid = PREYid[DF_id];
+					pid = bm->PREYid[DF_id];
 					bm->totbiom[DFguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->reg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
-					pid = PREYid[PB_id];
+					pid = bm->PREYid[PB_id];
 					bm->totbiom[PBguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->reg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
 					flag_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
 					if(flag_sp){
-						pid = PREYid[jCEP_id];
+						pid = bm->PREYid[jCEP_id];
 						bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						bm->reg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					}
 
 					flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
 					if(flag_sp){
-						pid = PREYid[aCEP_id];
+						pid = bm->PREYid[aCEP_id];
 						bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						bm->reg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					}
 
 					flag_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
 					if(flag_sp){
-						pid = PREYid[jPWN_id];
+						pid = bm->PREYid[jPWN_id];
 						bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						bm->reg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					}
 
 					flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
 					if(flag_sp){
-						pid = PREYid[aPWN_id];
+						pid = bm->PREYid[aPWN_id];
 						bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						bm->reg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					}
 
-					pid = PREYid[DC_id];			/* Discards from fisheries */	
+					pid = bm->PREYid[DC_id];			/* Discards from fisheries */	
 					bm->totbiom[DCguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->reg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 			
 					pid = NH3_i;			/* Water column DIN - use hardwired references as above and
 										beyond dynamic numbers used for prey elsewhere in the code */
 					nid = bm->DIN_id;
 					bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->reg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
 					pid = NO3_i;
 					nid = bm->DIN_id;
 					bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->reg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
 				}
 				for(k=0; k<bm->boxes[ij].sm.nz; k++){
 					for(n=BO_id; n<BG_id; n++){			/* Benthic Invertebrates */
-						pid = PREYid[n];
+						pid = bm->PREYid[n];
 						sid = 2*nvertsp + n;
 						nid = bm->SPnid2guild[sid];
 						bm->totbiom[nid] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+						bm->reg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 					}
-					pid = PREYid[BB_id];
-					bm->totbiom[BBguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;			
+					pid = bm->PREYid[BB_id];
+					bm->totbiom[BBguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+					bm->reg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 					
-					pid = PREYid[DL_id];			/* Sediment labile detritus */
+					pid = bm->PREYid[DL_id];			/* Sediment labile detritus */
 					bm->totbiom[DLguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+					bm->reg_prop[DLguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
-					pid = PREYid[DR_id];			/* Sediment refractory detritus */
+					pid = bm->PREYid[DR_id];			/* Sediment refractory detritus */
 					bm->totbiom[DRguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+					bm->reg_prop[DRguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
-					pid = PREYid[DC_id];			/* Discards from fisheries */	
+					pid = bm->PREYid[DC_id];			/* Discards from fisheries */	
 					bm->totbiom[DCguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+					bm->reg_prop[DCguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 				}
 				for(n=BG_id; n<DL_id; n++){			/* Epibenthos */
-					pid = PREYid[n];				
+					pid = bm->PREYid[n];				
 					sid = 2*nvertsp + n;
 					nid = bm->SPnid2guild[sid];
 					bm->totbiom[nid] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+					bm->reg_prop[nid][nreg] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 				}
 			
 				if(call_type){
@@ -272,20 +304,49 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp)
 				bm->ecolindx[DivCount_id] += bm->diagnost[ij][DivCount_i] / (bm->nbox - bm->nboundary);
 				bm->ecolindx[InfEpi_id] += bm->diagnost[ij][InfEpi_ratio_i] / (bm->nbox - bm->nboundary);
 				for(k=0; k<MBcover_id+1; k++){
+					sid = cover2guild[k];
 					pid = COVERid[k];
-					coverindx += bm->boxes[ij].epi[pid];
+					flag_sp = (int)(bm->SP_prms[sid][flag_id]);
+					if(flag_sp)
+						coverindx += bm->boxes[ij].epi[pid];
 				}
 				bm->ecolindx[coverindx_id] += coverindx / (bm->nbox - bm->nboundary);
+
+				/*
+				fprintf(llogfp,"PelDem_ratio_i: %d, PiscPlank_ratio_i: %d, DivCount_i: %d, InfEpi_ratio_i: %d\n",
+					PelDem_ratio_i, PiscPlank_ratio_i, DivCount_i, InfEpi_ratio_i);
+				fprintf(llogfp,"Time: %e, ij: %d, PD: %e, FPFV: %e, Div: %e, IE: %e, cover: %e, denom: %d (box: %d, boundary: %d)\n",
+					bm->dayt, ij, bm->diagnost[ij][PelDem_ratio_i], bm->diagnost[ij][PiscPlank_ratio_i], bm->diagnost[ij][DivCount_i], bm->diagnost[ij][InfEpi_ratio_i], bm->ecolindx[coverindx_id], (bm->nbox - bm->nboundary), bm->nbox, bm->nboundary);
+				*/
 			}
 		}
-		bm->ecolindx[BSSslope_id] = (bm->totfishpop[bm->smallID] - bm->totfishpop[bm->largeID]) / (log(bm->smallsize) - log(bm->largesize) + small);
 
 		/* Only update the other arrays if a global call not a local debugging call */
 		if(!call_type){
+			bm->ecolindx[BSSslope_id] = 0;
+		
 			/* Current total population size */
 			for(sp=0; sp<totnum; sp++){
 				bm->totfishpop[sp] = bm->totbiom[sp];
+
+				/** Regional contributions **/
+				/* As no migrators considered for the regional proportions - as yet - then
+				   sum here as regtot may not equal totbiom (which includes migrators)
+				*/
+				regtot = 0;
+				for(nreg=0; nreg<bm->K_num_reg; nreg++){
+					regtot += bm->reg_prop[sp][nreg];
+				}
+				/* Make reg_prop trully proportions */
+				for(nreg=0; nreg<bm->K_num_reg; nreg++){
+					bm->reg_prop[sp][nreg] = bm->reg_prop[sp][nreg] / (regtot + small);
+				}
 			}
+			/* Find BSS - numerator and denominator to be all in kg in calculation */
+			bm->ecolindx[BSSslope_id] = ((bm->totfishpop[bm->smallID] - bm->totfishpop[bm->largeID]) * bm->X_CN * mg_2_tonne) / (log(bm->smallsize) - log(bm->largesize) + small);
+
+			//fprintf(llogfp,"BSSslope: %e, fishpop[small-%s]: %e, fishpop[large-%s]: %e, log(smallsize): %e, smallsize: %e, log(largesize): %e, largesize: %e\n",
+			//	bm->econindx[BSSslope_id], bm->spNAME[bm->smallID], bm->totfishpop[bm->smallID], bm->spNAME[bm->largeID], bm->totfishpop[bm->largeID], log(bm->smallsize), bm->smallsize, log(bm->largesize), bm->largesize);
 
 			/* If not an annual call then do all other necessary checks */
 			if(!flagstockout){
@@ -301,7 +362,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp)
 					fprintf(llogfp,"\n");
 				}
 
-				if(bm->t > bm->tsumoutnext || bm->t > bm->tstop - 86400){
+				if(bm->t > bm->tsumoutnext || bm->t > bm->tstop - 86400.0){
 					/* Every tsumout days of the run give stock state summary */
 					flagstockout = 1;
 					bm->tsumoutnext = bm->t + bm->tsumout;
@@ -329,14 +390,14 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp)
 						/* Final biomass results */
 						if(!bm->totinitpop[sp]){
 							fprintf(llogfp,"Time: %e, species %s is at %f of virgin biomass (now %f t vs virgin %f t)\n",
-								bm->dayt, bm->spNAME[sp], 1.0, bm->totfishpop[sp] * 5.7 * 20 / 1000000000, bm->totinitpop[sp] * 5.7 * 20 / 1000000000);
+								bm->dayt, bm->spNAME[sp], 1.0, bm->totfishpop[sp] * bm->X_CN * mg_2_tonne, bm->totinitpop[sp] * bm->X_CN * mg_2_tonne);
 						} else {
 							fprintf(llogfp,"Time: %e, species %s is at %f of virgin biomass (now %f t vs virgin %f t)\n",
-								bm->dayt, bm->spNAME[sp], bm->totfishpop[sp] / bm->totinitpop[sp], bm->totfishpop[sp] * 5.7 * 20 / 1000000000, bm->totinitpop[sp] * 5.7 * 20 / 1000000000);
+								bm->dayt, bm->spNAME[sp], bm->totfishpop[sp] / bm->totinitpop[sp], bm->totfishpop[sp] * bm->X_CN * mg_2_tonne, bm->totinitpop[sp] * bm->X_CN * mg_2_tonne);
 						}
 					} else {
 						fprintf(llogfp,"Time: %e, box%d-%d, species %s is %f\n",
-							bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], bm->totbiom[sp] * 5.7 * 20 / 1000000000);
+							bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], bm->totbiom[sp] * bm->X_CN * mg_2_tonne);
 					}
 				}
 			}		
@@ -374,18 +435,53 @@ void Write_VirginBiom(MSEBoxModel *bm)
 */
 {
     static FILE *vbiomfp = NULL;
+    static FILE *vbiomRfp = NULL;
+    static FILE *SSBfp = NULL;
+    static FILE *yoyfp = NULL;
 	
 	if( verbose )
 		fprintf(stderr,"Writing relative biomass output (instead of puting it in a logfile)\n");    
 	
-	/* Initialise file if necessary */
+	/** Initialise files if necessary **/
+	/* Overall file */
 	if( !vbiomfp )
 		vbiomfp = initVBiomFile(bm);
 
-	/* Write output */
+	/* Regional files */
+	if( bm->K_num_stocks_per_sp > 1){
+		if( !vbiomRfp )
+			vbiomRfp = initVBiomFileReg(bm);
+	}
+
+	/* Spawning stock biomass for vertebrates */
+	if( !SSBfp )
+		SSBfp = initSSBFile(bm);
+
+	/* Recruits for vertebrate stocks */
+	if( !yoyfp )
+		yoyfp = initYOYFile(bm);
+
+	/** Write output **/
+	/* Overall file */
 	writeVBioms(vbiomfp,bm);	
+
+	/* Regional files */
+	if( bm->K_num_stocks_per_sp > 1){
+		writeVBiomsReg(vbiomRfp,bm);	
+	}
+
+	/* Spawning stock biomass for vertebrates */
+	writeSSB(SSBfp,bm);
+
+	/* Recruits for vertebrate stocks */
+	writeYOY(yoyfp,bm);
+
 	return;
 }
+
+/************************************************************************************
+Routines for overall biomass files 
+*/
 
 FILE * initVBiomFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
@@ -396,7 +492,7 @@ FILE * initVBiomFile(MSEBoxModel *bm)
 	int sp, flag_sp;
 	
 	/** Create filename **/
-	sprintf(fname,"%sBiom.txt",bm->startfname);
+	sprintf(fname,"%sBiomIndx.txt",bm->startfname);
 	printf("Creating %s\n",fname);
 
     /** Create file **/
@@ -458,7 +554,7 @@ void writeVBioms(FILE *fid, MSEBoxModel *bm)
 			flag_sp = 1;
 
 		if((sp < DLsedguild_id || sp > jPWNguild_id) && flag_sp){
-			fprintf(fid," %f", bm->totfishpop[sp] * 5.7 * 20 / 1000000000);
+			fprintf(fid," %f", bm->totfishpop[sp] * bm->X_CN * mg_2_tonne);
 		}
 	}
 
@@ -485,5 +581,238 @@ void writeVBioms(FILE *fid, MSEBoxModel *bm)
 
 	fprintf(fid,"\n");
 
+	return;
+}
+
+/************************************************************************************
+Routines for regional biomass files 
+*/
+
+FILE * initVBiomFileReg(MSEBoxModel *bm)
+/* Routine to initialise information file */
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
+	int sp, flag_sp;
+	
+	/** Create filename **/
+	sprintf(fname,"%sBiomReg.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+	quit("initBiolVBiomFile: Can't open %s\n",fname);
+    
+    /** Column definitions **/
+    fprintf(fid,"Time Reg ");
+	
+	/* Absolute values */
+	for(sp=0; sp<totnum; sp++){
+		if(sp<DLguild_id)
+			flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+		else
+			flag_sp = 1;
+		if((sp < DLsedguild_id || sp > jPWNguild_id) && flag_sp){
+			fprintf(fid, " %s", bm->spNAME[sp]);
+		}
+	}
+
+	/* Relative values */
+	for(sp=0; sp<totnum; sp++){
+		if(sp<DLguild_id)
+			flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+		else
+			flag_sp = 1;
+		if((sp < DLsedguild_id || sp > jPWNguild_id) && flag_sp){
+			fprintf(fid, " Rel%s", bm->spNAME[sp]);
+		}
+	}
+
+	/* Write ecological indicators */
+	for(sp=0; sp<K_num_ecol_indx; sp++){
+		fprintf(fid," %s", bm->ecolindxNAME[sp]);
+	}
+
+	fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+void writeVBiomsReg(FILE *fid, MSEBoxModel *bm)
+{
+    int sp, flag_sp, nreg;
+	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
+
+	if( verbose > 1)
+		fprintf(stderr,"Write regional biomass information\n");    
+
+	for(nreg=0; nreg<bm->K_num_reg; nreg++){
+		
+		/* Write time */
+		fprintf(fid,"%e", bm->dayt);
+
+		/* Write region */
+		fprintf(fid," %d", nreg);
+
+		/* Write absolute values */
+		for(sp=0; sp<totnum; sp++){
+			if(sp<DLguild_id)
+				flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+			else
+				flag_sp = 1;
+
+			if((sp < DLsedguild_id || sp > jPWNguild_id) && flag_sp){
+				fprintf(fid," %f", bm->totfishpop[sp] * bm->reg_prop[sp][nreg] * bm->X_CN * mg_2_tonne);
+			}
+		}
+
+		/* Write relative values */
+		for(sp=0; sp<totnum; sp++){
+			if(sp<DLguild_id)
+				flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+			else
+				flag_sp = 1;
+
+			if((sp < DLsedguild_id || sp > jPWNguild_id) && flag_sp){
+				if(!bm->totinitpop[sp] || !bm->initreg_prop[sp][nreg]){
+					fprintf(fid," %f", 1.0);
+				} else {
+					fprintf(fid," %f", bm->totfishpop[sp] * bm->reg_prop[sp][nreg] / (bm->totinitpop[sp] * bm->initreg_prop[sp][nreg]));
+				}
+			}
+		}
+
+		/* Leave space to write ecological indicators */
+		for(sp=0; sp<K_num_ecol_indx; sp++){
+			fprintf(fid," ");
+		}
+
+		fprintf(fid,"\n");
+	}
+	return;
+}
+
+/************************************************************************************
+Routines for recruits per year files 
+*/
+FILE * initYOYFile(MSEBoxModel *bm)
+/* Routine to initialise information file */
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int totnum = bm->K_num_vert_sp;
+	int sp, flag_sp, nstock, stock;
+	
+	/** Create filename **/
+	sprintf(fname,"%sYOY.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+	quit("initYOYFile: Can't open %s\n",fname);
+    
+    /** Column definitions **/
+    fprintf(fid,"Time ");
+	
+	/* Active group names */
+	for(sp=0; sp<totnum; sp++){
+		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+		if(flag_sp){
+			nstock = (int)(bm->SP_prms[sp][numstock_id]);
+			for(stock=0; stock<nstock; stock++){
+				/* Write stock */
+				fprintf(fid, " %s-%d", bm->spNAME[sp], stock);
+			}
+		}
+	}
+	fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+void writeYOY(FILE *fid, MSEBoxModel *bm)
+{
+    int sp, flag_sp, stock, nstock;
+	int totnum = bm->K_num_vert_sp;
+
+	if( verbose > 1)
+		fprintf(stderr,"Write YOY information\n");    
+
+	/* Write time */
+	fprintf(fid,"%e", bm->dayt);
+
+	for(sp=0; sp<totnum; sp++){
+		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+		if(flag_sp){
+			nstock = (int)(bm->SP_prms[sp][numstock_id]);
+			for(stock=0; stock<nstock; stock++){
+				/* Write YOY values */
+				fprintf(fid," %f", tot_yoy[sp][stock] * bm->X_CN * mg_2_tonne);
+			}
+		}
+	}
+	fprintf(fid,"\n");
+	
+	return;
+}
+
+/************************************************************************************
+Routines for spawning stock files 
+*/
+FILE * initSSBFile(MSEBoxModel *bm)
+/* Routine to initialise information file */
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int totnum = bm->K_num_vert_sp;
+	int sp, flag_sp;
+	
+	/** Create filename **/
+	sprintf(fname,"%sSSB.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+	quit("initSSBFile: Can't open %s\n",fname);
+    
+    /** Column definitions **/
+    fprintf(fid,"Time ");
+	
+	/* Active group names */
+	for(sp=0; sp<totnum; sp++){
+		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+		if(flag_sp){
+			fprintf(fid, " %s", bm->spNAME[sp]);
+		}
+	}
+	fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+void writeSSB(FILE *fid, MSEBoxModel *bm)
+{
+    int sp, flag_sp;
+	int totnum = bm->K_num_vert_sp;
+
+	if( verbose > 1)
+		fprintf(stderr,"Write YOY information\n");    
+
+	/* Write time */
+	fprintf(fid,"%e", bm->dayt);
+
+	for(sp=0; sp<totnum; sp++){
+		/* Write SSB values */
+		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+		if(flag_sp){
+			fprintf(fid," %f", tot_SSB[sp] * bm->X_CN * mg_2_tonne);
+		}
+	}
+	fprintf(fid,"\n");
+	
 	return;
 }
