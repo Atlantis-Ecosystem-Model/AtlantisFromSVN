@@ -33,11 +33,8 @@ void quit(char *format, ...)
 {
     va_list args;
 
-    fflush( stdout );
-    fflush( stderr );
     va_start(args,format);
     vfprintf(stderr,format,args);
     va_end(args);
-    //exit(1);
-    abort();
+    exit(1);
 }

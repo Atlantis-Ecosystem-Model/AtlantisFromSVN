@@ -35,6 +35,9 @@
 
 					16/8/2005 Put in default case for all switch statements
 
+					5/9/2006 Reset parameters so all fisheries can access all fished groups.
+					Output still restricted however.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -49,7 +52,7 @@ void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
 	int b, k, j, sp, charindx, jj, matage, nt;
 	double step1, newnums, scalarsum;
 	
-	nt = (int)(bm->dt/86400);
+	nt = (int)(bm->dt/86400.0);
 
 	if( verbose )
 		fprintf(stderr,"Calculating true attribute values\n");
@@ -92,7 +95,8 @@ void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
 	/* Now that the the number of babies has been recorded reset the data flag 
 	Actually dropped the reset so that got results more typical of real data,
 	i.e. data not lagged.
-	firstdata = 0;
+	firstdata = 0; 
+	*/
 		
 	/* Initialise arrays */
 	for(b=0; b<bm->nfzones; b++){
@@ -381,7 +385,7 @@ mammal groups (mammals and birds) */
 					nsubages = (int)(ceil(bm->SP_prms[sp][AgeClassSize_id] + 0.5));
 					for(naa=0; naa<nsubages; naa++){
 						/* Assume animal uniformly distributed in age class - may not be right! */
-						cage = (int)(floor((chrt + drandom(0, 1)) * bm->SP_prms[sp][AgeClassSize_id] + 0.5));
+						cage = (int)(floor((chrt + drandom(0.0, 1.0)) * bm->SP_prms[sp][AgeClassSize_id] + 0.5));
 						ninsubage = nraw/nsubages;
 						LengthAgeKey(z,indx,cmaxsize,lngth,cage,cmaxage,ninsubage);
 					}
@@ -502,7 +506,7 @@ as the collected records */
 	if(bm->annual_sample == numsteps){
 		for(b=0; b<bm->nbox; b++){
 			for(i=0; i<bm->K_num_impacted_sp; i++){
-				for(nf=0; nf<bm->K_num_fishedpsp; nf++){
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
 					for(k=0; k<3; k++)
 						fishery[k][nf][i][b] = 0.0;
 				}
@@ -515,20 +519,12 @@ as the collected records */
 			if( bm->boxes[b].type != BOUNDARY ) {
 				for(k=0; k<bm->K_num_fished_sp; k++){
 					sp_id = bm->SPid[k];
-					for(nf=0; nf<bm->K_num_fishedpsp; nf++){
-						/* Determine id */
-						fishery_id = bm->Fisheries_Indices[sp_id][nf];
-						if(fishery_id == No_such_fishery_id){
-							/* Nothing to do here as no more fisheries on this
-							group so skip to the next group */
-							break;
-						} else {
-							/* Assign values */
-							for(ij=0; ij<bm->boxes[b].nz; ij++)
-								fishery[fcatch_id][nf][sp_id][b] += bm->CumCatch[k][nf][b][ij];
-							fishery[feffort_id][nf][sp_id][b] += bm->CumEffort[fishery_id][b];
-							fishery[fdiscards_id][nf][sp_id][b] += bm->CumDiscards[sp_id][nf][b];
-						}
+					for(nf=0; nf<bm->K_num_fisheries; nf++){
+						/* Assign values */
+						for(ij=0; ij<bm->boxes[b].nz; ij++)
+							fishery[fcatch_id][nf][sp_id][b] += bm->CumCatch[k][nf][b][ij];
+						fishery[feffort_id][nf][sp_id][b] += bm->CumEffort[nf][b];
+						fishery[fdiscards_id][nf][sp_id][b] += bm->CumDiscards[sp_id][nf][b];
 					}
 				}
 
@@ -605,18 +601,10 @@ as the collected records */
 						continue;
 
 					/* Collect data for discard groups */
-					for(nf=0; nf<bm->K_num_fishedpsp; nf++){
-						/* Determine correct id */
-						fishery_id = bm->Fisheries_Indices[k][nf];
-						if(fishery_id == No_such_fishery_id){
-							/* Run out of valid fisheries for this group so skip
-							to the next group */
-							break;
-						} else {		
-							/* Asign values */
-							fishery[feffort_id][nf][k][b] += bm->CumEffort[fishery_id][b];
-							fishery[fdiscards_id][nf][k][b] += bm->CumDiscards[k][nf][b];
-						}
+					for(nf=0; nf<bm->K_num_fisheries; nf++){
+						/* Asign values */
+						fishery[feffort_id][nf][k][b] += bm->CumEffort[nf][b];
+						fishery[fdiscards_id][nf][k][b] += bm->CumDiscards[k][nf][b];
 					}
 				}
 			}
@@ -630,30 +618,18 @@ as the collected records */
 				/* Invertebrates - replace with invstockinfo */
 				for(k=0; k<bm->K_num_invfished; k++){
 					sp_id = CEPguild_id + k;
-					for(nf=0; nf<bm->K_num_fishedpsp; nf++){
-						fishery_id = bm->Fisheries_Indices[sp_id][nf];
-						if(fishery_id == No_such_fishery_id){
-							/* No more valid fisheries for this group so skip to the next group */
-							break;
-						} else {
-							invstockinfo[fcatch_id][k][z] += fishery[fcatch_id][nf][sp_id][b];
-							invstockinfo[feffort_id][k][z] += fishery[feffort_id][nf][sp_id][b];
-							invstockinfo[fdiscards_id][k][z] += fishery[fdiscards_id][nf][sp_id][b];
-						}
+					for(nf=0; nf<bm->K_num_fisheries; nf++){
+						invstockinfo[fcatch_id][k][z] += fishery[fcatch_id][nf][sp_id][b];
+						invstockinfo[feffort_id][k][z] += fishery[feffort_id][nf][sp_id][b];
+						invstockinfo[fdiscards_id][k][z] += fishery[fdiscards_id][nf][sp_id][b];
 					}
 				}
 				/* Vertebrates */
 				for(k=0; k<bm->K_num_vert_sp; k++){
-					for(nf=0; nf<bm->K_num_fishedpsp; nf++){
-						fishery_id = bm->Fisheries_Indices[k][nf];
-						if(fishery_id == No_such_fishery_id){
-							/* No more valid fisheries for this group so skip to the next group */
-							break;
-						} else {
-							stockinfo[stotcatch_id][k][z] += fishery[fcatch_id][nf][k][b];
-							stockinfo[stoteffort_id][k][z] += fishery[feffort_id][nf][k][b];
-							stockinfo[sdiscards_id][k][z] += fishery[fdiscards_id][nf][k][b];
-						}
+					for(nf=0; nf<bm->K_num_fisheries; nf++){
+						stockinfo[stotcatch_id][k][z] += fishery[fcatch_id][nf][k][b];
+						stockinfo[stoteffort_id][k][z] += fishery[feffort_id][nf][k][b];
+						stockinfo[sdiscards_id][k][z] += fishery[fdiscards_id][nf][k][b];
 					}
 				}
 			}
@@ -826,7 +802,7 @@ void FishAttributes(MSEBoxModel *bm)
 					nsubages = (int)(ceil(bm->SP_prms[sp][AgeClassSize_id] + 0.5));
 					for(naa=0; naa<nsubages; naa++){
 						/* Assume animal uniformly distributed in age class - may not be right! */
-						cage = (int)(floor((chrt + drandom(0, 1)) * bm->SP_prms[sp][AgeClassSize_id] + 0.5));
+						cage = (int)(floor((chrt + drandom(0.0, 1.0)) * bm->SP_prms[sp][AgeClassSize_id] + 0.5));
 						ninsubage = nraw/nsubages;
 						LengthAgeKey(z,indx,cmaxsize,lngth,cage,cmaxage,ninsubage);
 					}
@@ -864,7 +840,7 @@ void FishAttributes(MSEBoxModel *bm)
 					totnums[totstocknums_id][sp][z] = 0.0;
 
 					/* Stock biomass */
-					stockinfo[sbiomass_id][sp][z] = biom[sp][z] / 2;
+					stockinfo[sbiomass_id][sp][z] = biom[sp][z] / 2.0;
 						
 					for(i=0; i<bm->K_num_size; i++){
 						/* Catchability */
@@ -953,7 +929,7 @@ void FishAttributes(MSEBoxModel *bm)
 					eaten = stockinfo[seat_id][sp][z] * raw1;
 					if((eaten > 0.0) && (eaten < min))
 						min = eaten;
-					raw = 1 - pop_fraction[0][sp][z];
+					raw = 1.0 - pop_fraction[0][sp][z];
 					eaten = stockinfo[seat_id][sp][z] * raw;
 					if((eaten > 0.0) && (eaten < min))
 						min = eaten;

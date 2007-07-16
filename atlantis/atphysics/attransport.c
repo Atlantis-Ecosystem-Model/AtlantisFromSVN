@@ -55,8 +55,8 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc)
     long d;
     int n;
 	double k_transcale, k_transcale_final, exchange_amt, e;
-    /* static FPTYPE **dvol; /* Volume of water added to each cell */
-    /* static FPTYPE ***dtr; /* Mass of each tracer added to each cell */
+    /* static FPTYPE **dvol; Volume of water added to each cell */
+    /* static FPTYPE ***dtr; Mass of each tracer added to each cell */
     double tleft = bm->dt;
     static FILE *expfp = NULL;
 
@@ -211,9 +211,11 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc)
 
 		    e = k_transcale_final*dt*exchange_amt/bm->hd.dt;
 
-			/*if(b == 10 || bb == 10)
+#if 0
+			if(b == 10 || bb == 10)
 			printf("transport: exchange %f from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n",
 				e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);	
+#endif
 
 		    /* Add water to destination cell and subtract from source cell */
 		    dvol[bb][kk] += e;
@@ -227,12 +229,12 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc)
 					dtr[b][startk][n] -= e*newwc[b][startk][n];
 				}
 			
-			/**
+#if 0
 			//if((bb == 9 || b == 9) && (!strcmp(bm->tinfo[n].name, "Diatom_N")))
 			if(!strcmp(bm->tinfo[n].name, "NH3"))
 				printf("exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
 					e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
-			/**/
+#endif
 			
 		    }
 
@@ -297,11 +299,11 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc)
 						warn("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
 					}
 
-					/**
+#if 0
 					if(!strcmp(bm->tinfo[n].name, "NH3"))
 						printf("transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
 							bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
-					/**/
+#endif
 				} else
 					newwat = newwc[b][k][n]; 
 

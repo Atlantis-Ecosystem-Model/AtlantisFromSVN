@@ -128,5 +128,5 @@ double calc_css(MSEBoxModel *bm, SedModel *sm, int k)
  */
 double calc_er(MSEBoxModel *bm, SedModel *sm, int k)
 {
-    return(0.002*sm->css[k]/1000);
+    return(0.002*sm->css[k]/1000.0);
 }

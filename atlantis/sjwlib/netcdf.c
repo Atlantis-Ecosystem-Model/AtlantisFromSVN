@@ -23,6 +23,7 @@
 #include <string.h>
 #include <math.h>
 #include <netcdf.h>
+#include <unistd.h>
 #include "sjwlib.h"
 
 /** Locate a netCDF dimension name and return the dimension id.
@@ -173,6 +174,9 @@ int ncvarsize(int fid, int vid)
     case NC_DOUBLE:
 	size=sizeof(double);
 	break;
+
+    case NC_NAT:
+	abort();
     }
 
     return((int)size);
@@ -222,6 +226,9 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
     case NC_DOUBLE:
         nc_get_vara_double(fid,vid,(size_t*)start, (size_t*)count,(double*)buf);
 	break;
+
+    case NC_NAT:
+	abort();
     }
 }
 

@@ -1,14 +1,14 @@
 /*********************************************************************
 
     File:           atlantisboxmodel.h
-    
+
     Created:        Tue Sep 21 12:31:01 EST 2004
-    
+
     Author:         Beth Fulton
                     CSIRO Marine Research
-    
+
     Purpose:        Include file for general purpose Box Model
-    
+
     Revisions:      8/8/2004 mseboxm.h created from seboxm.h
 
 					9/8/2004 All _ids moved here as defined constants
@@ -46,7 +46,7 @@
 
 					8/4/2005 Added Invert_Activities() to handle mortality, growth,
 	 			        assimilation and waste equations in a general way
-					
+
 					9/4/2005 Added 	bm->INVERT_PREYeatenGlobal, bm->NutsProdGlobal,
 						bm->NutsLostGlobal, bm->DetritusProdGlobal, bm->DetritusLostGlobal,
 						bm->NutsProd, bm->NutsLost, bm->DetritusProd, bm->DetritusLost,
@@ -57,7 +57,7 @@
 
 					10/4/2005 Added Primary_Production() to handle all primary production.
 						Also added one_nut_lim to allow differentiation of those primary
-						producers using one nutrient for limitation and those using 
+						producers using one nutrient for limitation and those using
 						multiple nutrients
 
 					24/4/2005 Added constrain_wc
@@ -67,8 +67,7 @@
 						for obvious parameter errors
 
 					19/7/2005 Added BDcat_id and MAcat_id and increased Not_fished_id from
-						44 to 45 so BD now explicitly included in fished list. Also added
-						ECONOMICprms array.
+						44 to 45 so BD now explicitly included in fished list.
 
 					16/8/2005 Added stock_struct array, read-in type id numbers (no_checking,
 						binary_check, proportion_check, probability_check, integer_check). Also
@@ -123,8 +122,16 @@
 #define MAXINT (2147483647)
 #endif
 
+int _isnan( double );
+
 #define small 0.0000000000000001
 #define buffer_rounding 0.000001
+#define mg_2_tonne 0.00000002    /* mg C converted to wet weight in tonnes == 20 / 1000000000 */
+#define mg_2_kg 0.00002 		 /* mg C converted to wet weight in kg == 20 / 1000000 */
+#define mg_2_g 0.02 			 /* mg C converted to wet weight in kg == 20 / 1000 */
+#define t_2_mg 50000000.0		 /* mg C converted to wet weight in tonnes == 1000000000 / 20 */
+#define kg_2_mg 50000.0			 /* mg C converted to wet weight in kg == 1000000 / 20 */
+#define g_2_mg 50.0				 /* mg C converted to wet weight in kg == 1000 / 20 */
 
 #define wcModel 1
 #define sedModel 2
@@ -142,14 +149,14 @@
 
 /*********************************************************************
 
-  DEFINITION OF ID NUMBERS*/
+  DEFINITION OF ID NUMBERS
 
-/* This sets the id numbers use to refer to the vertebrates,
+ * This sets the id numbers use to refer to the vertebrates,
  * invertebrate prey, migrating invertebrates and harvested
  * invertebrates
- */
+ * 
 
-/* For vertebrate arrays
+ * For vertebrate arrays
 	group	guild id	catch id   pred id (juv/ad)   char id
 	FPL			0			0	       21/22            -
 	FPO			1       	1          23/24	        -
@@ -183,7 +190,7 @@
 	PIN			29          27         79/80			2
 	REP         30          30         81/82            3
 	WHB			31          28         83/84			4
-	WHS			32          45         85/86			5        
+	WHS			32          45         85/86			5
 	WHT			33          46         87/88			6
 	WDG         34          29         89/90            7
 
@@ -259,11 +266,11 @@
 #define SBcat_id 27
 #define SPcat_id 28
 #define PINcat_id 29
-#define WDGcat_id 30
-#define REPcat_id 31
-#define WHBcat_id 32
-#define WHScat_id 33
-#define WHTcat_id 34
+#define REPcat_id 30
+#define WHBcat_id 31
+#define WHScat_id 32
+#define WHTcat_id 33
+#define WDGcat_id 34
 
 #define FPLeatj_id 21
 #define FPOeatj_id 23
@@ -344,7 +351,7 @@
 #define WHBchar_id 4
 #define WHSchar_id 5
 #define WHTchar_id 6
-#define WDGchar_id 7 
+#define WDGchar_id 7
 
 #define K_num_extra_tac 4
 
@@ -353,7 +360,7 @@
 #define SN_id 0
 #define RN_id 1
 #define DEN_id 2
-	
+
 /** For invertebrate arrays
 	group  prey id  migrate id  guild id  cover id  catch id  pred id  eat id  inv id  spawn id
 	CEP		 5/22    	 4/5		35/65	   -		28		7         4       7         0
@@ -368,7 +375,7 @@
 	PB		 24			 -			56		   -		-       -         6       9         -
 	BB		 25			 -			57		   -		-       -         7       10        -
 	BO		 7			 -			58		   -		-       -         8       11        -
-	BD		 8 			 -			45		   -		-       9         9       12        -  
+	BD		 8 			 -			45		   -		-       9         9       12        -
 	BC		 9			 -			49		   -		-       14        10      13        -
 	BG		 11			 -			39		   -		30		13	      14      17        -
 	BFS		 12			 -			36		   0		31      11        11      14        -
@@ -387,7 +394,7 @@
 	DC       21          -          61         -		-       95        -       25        -
 	DCsed    -           -          64         -        -       96        -       28        -
 */
-	
+
 #define PL_id 0
 #define ZG_id 1
 #define ZL_id 2
@@ -606,9 +613,9 @@ find and replace everywhere
 #define BFFcat_id 37
 #define BFDcat_id 38
 #define BGcat_id 39
-#define BMScat_id 40
-#define BMDcat_id 41
-#define BMLcat_id 42
+#define BMDcat_id 40
+#define BMLcat_id 41
+#define BMScat_id 42
 #define PWNcat_id 43
 #define ZLcat_id 44
 #define BDcat_id 45
@@ -621,7 +628,7 @@ find and replace everywhere
 #define CEPspawn_id 0
 #define PWNspawn_id 1
 
-#define Not_fished_id 45
+#define Not_fished_id 51
 #define K_num_inv_aging 2
 #define K_num_inv_move 9
 #define K_num_det 6
@@ -651,12 +658,12 @@ find and replace everywhere
 
 #define tempscale_id 0
 #define saltscale_id 1
-	
+
 #define light_orig 0
 #define light_bott 1
 #define light_top 2
 #define light_mid 3
-	
+
 /* min and max ids for gape check */
 #define min_SN_id 0
 #define max_SN_id 1
@@ -666,6 +673,7 @@ find and replace everywhere
 /* Invertebrate aging id numbers */
 #define juv_id 0
 #define adult_id 1
+#define K_num_invageclass 2
 
 /* Vertebrate cohort aging switches */
 #define called_from_spawn 0
@@ -675,7 +683,7 @@ find and replace everywhere
 #define startday_id 0
 #define endday_id 1
 #define ageday_id 2
-#define recdays_id 3	
+#define recdays_id 3
 #define wrapon_id 4
 
 #define K_num_agecheck_id 5
@@ -698,7 +706,7 @@ find and replace everywhere
 /* Movement ids */
 #define no_ddepend_id 0
 #define step_ddepend_id 1
-#define decay_ddepend_id 2		
+#define decay_ddepend_id 2
 
 /* Nutrient limitation ids */
 #define leibig_id 0
@@ -759,9 +767,9 @@ find and replace everywhere
 #define invert_reprod_prm 8
 
 /******************************************************************************************
-Flux checking and global carry over of nutrient fluxes 
+Flux checking and global carry over of nutrient fluxes
 
-Chemical ids for global carry over of detritus, nutrients and consumption 
+Chemical ids for global carry over of detritus, nutrients and consumption
 between the first and subsquent iterations of the adaptive time_step
 (i.e. ids for global arrays passing prey eaten, NH release etc from itcount == 1
 to later itcounts)
@@ -811,18 +819,27 @@ to later itcounts)
 
 /* Debuging settings */
 #define debug_fishing 1
-#define debug_age 2
-#define debug_spawn 3
-#define debug_migrate 4
-#define debug_move 5
-#define debug_stock 6
-#define debug_biom 7
-#define debug_eat 8
-#define debug_general 9
+#define debug_discard 2
+#define debug_histfishing 3
+#define debug_assess 4
+#define debug_mpa 5
+#define debug_effort 6
+#define debug_econeffort 7
+#define debug_econ 8
+#define debug_quota 9
+#define debug_age 10
+#define debug_recruit 11
+#define debug_spawn 12
+#define debug_migrate 13
+#define debug_move 14
+#define debug_stock 15
+#define debug_biom 16
+#define debug_eat 17
+#define debug_general 18
 
 /***************************************************************************************************
  For Fisheries
-	fishery							id	
+	fishery							id
 	midwater trawl on CEP			0
 	jig on CEP						1
 	midwater trawl FPS/FPL			2
@@ -898,12 +915,14 @@ to later itcounts)
 
 #define No_such_fishery_id 33
 
-/* id numbers for fisheries effecting each group and note that trawl or dtrawl 
+#define primary_fishery_id 0
+
+/* id numbers for fisheries effecting each group and note that trawl or dtrawl
 = demersal trawl, midwc = midwater trawl, dseine = danish seine anf ptrawl = prawn trawl
 To see which fishery each of these is matched with see bm->Fisheries_Indices in setDemPelFCID()
-*/
 
-#define primary_fishery_id 0
+Currently only kept for output map - will veentually be removed
+*/
 
 #define BCrec_id 0
 #define BCtrawl_id 1
@@ -1134,7 +1153,7 @@ To see which fishery each of these is matched with see bm->Fisheries_Indices in 
 
 #define FPLmidwc_id 0
 #define FPLpseine_id 1
-#define FPLtrawl_id 2 
+#define FPLtrawl_id 2
 #define FPLrec_id 3
 #define FPLtrawl2_id 4
 #define FPLdseine_id 5
@@ -1196,12 +1215,13 @@ To see which fishery each of these is matched with see bm->Fisheries_Indices in 
 #define FDDdline_id 3
 #define FDDnet2_id 4
 #define FDDtrap_id 5
-#define FDDrec_id 6
-#define FDDtrawl2_id 7
-#define FDDtrap2_id 8
-#define FDDtrawl3_id 9
-#define FDDptrawl_id 10
-#define FDDdline2_id 11
+#define FDDtrap2_id 6
+#define FDDrec_id 7
+#define FDDtrawl2_id 8
+#define FDDtrap3_id 9
+#define FDDtrawl3_id 10
+#define FDDptrawl_id 11
+#define FDDdline2_id 12
 
 #define FDStrawl_id 0
 #define FDSdseine_id 1
@@ -1240,8 +1260,9 @@ To see which fishery each of these is matched with see bm->Fisheries_Indices in 
 #define FDBmidwc2_id 12
 #define FDBtrawl5_id 13
 #define FDBmidwc3_id 14
-#define FDBdline2_id 15
-#define FDBmow_id 16
+#define FDBmidwc4_id 15
+#define FDBdline2_id 16
+#define FDBmow_id 17
 
 #define FDCtrawl_id 0
 #define FDCnet_id 1
@@ -1255,12 +1276,15 @@ To see which fishery each of these is matched with see bm->Fisheries_Indices in 
 #define FDCptrawl_id 9
 #define FDCtrap2_id 10
 #define FDCmow_id 11
+#define FDCtrap3_id 12
+#define FDCtrawl5_id 13
 
 #define FDOtrawl_id 0
 #define FDOtrawl2_id 1
 #define FDOrec_id 2
 #define FDOnet_id 3
 #define FDOptrawl_id 4
+#define FDOtrap_id 5
 
 #define FDEtrap_id 0
 #define FDEline_id 1
@@ -1270,28 +1294,29 @@ To see which fishery each of these is matched with see bm->Fisheries_Indices in 
 #define FDEseine_id 5
 #define FDEtrawl2_id 6
 #define FDEtrawl3_id 7
-#define FDErec_id 8
-#define FDEptrawl_id 9
-#define FDEdseine_id 10
-#define FDEmidwc2_id 11
+#define FDEmidwc2_id 8
+#define FDErec_id 9
+#define FDEptrawl_id 10
+#define FDEdseine_id 11
 #define FDEmidwc3_id 12
-#define FDEmow_id 13
+#define FDEmidwc4_id 13
+#define FDEmow_id 14
 
 #define FDFnet_id 0
 #define FDFtrawl_id 1
 #define FDFline_id 2
 #define FDFtrawl3_id 3
-#define FDFrec_id 4
-#define FDFdredge_id 5
-#define FDFtrawl2_id 6
-#define FDFptrawl_id 7
-#define FDFnet2_id 8
-#define FDFtrap_id 9
-#define FDFtrap2_id 10
-#define FDFtrawl4_id 11
-#define FDFline2_id 12
-#define FDFtrap3_id 13
-#define FDFline3_id 14
+#define FDFline3_id 4
+#define FDFrec_id 5
+#define FDFdredge_id 6
+#define FDFtrawl2_id 7
+#define FDFptrawl_id 8
+#define FDFnet2_id 9
+#define FDFtrap_id 10
+#define FDFtrap2_id 11
+#define FDFtrawl4_id 12
+#define FDFline2_id 13
+#define FDFtrap3_id 14
 #define FDFmow_id 15
 
 #define FDMtrawl_id 0
@@ -1408,14 +1433,14 @@ To see which fishery each of these is matched with see bm->Fisheries_Indices in 
 
 #define SHBnet_id 0
 #define SHBdline_id 1
-#define SHBrec_id 2
-#define SHBtrawl_id 3
+#define SHBtrawl_id 2
+#define SHBrec_id 3
 #define SHBdseine_id 4
 #define SHBtrawl2_id 5
 #define SHBptrawl_id 6
 #define SHBtrawl3_id 7
 #define SHBmidwc_id 8
-#define SHBnet2_id 8
+#define SHBnet2_id 9
 #define SHBtrawl4_id 10
 #define SHBtrawl5_id 11
 #define SHBdline2_id 12
@@ -1424,6 +1449,7 @@ To see which fishery each of these is matched with see bm->Fisheries_Indices in 
 #define SHBdline3_id 15
 #define SHBdline4_id 16
 #define SHBtrap3_id 17
+#define SHBmidwc2_id 18
 
 #define SHDnet_id 0
 #define SHDdline_id 1
@@ -1445,12 +1471,13 @@ To see which fishery each of these is matched with see bm->Fisheries_Indices in 
 
 #define SHCnet_id 0
 #define SHCdline_id 1
-#define SHCrec_id 2
-#define SHCtrawl_id 3
-#define SHCtrawl2_id 4
-#define SHCtrawl3_id 5
-#define SHCtrawl4_id 6
-#define SHCtrawl5_id 7
+#define SHCdline3_id 2
+#define SHCrec_id 3
+#define SHCtrawl_id 4
+#define SHCtrawl2_id 5
+#define SHCtrawl3_id 6
+#define SHCtrawl4_id 7
+#define SHCtrawl5_id 8
 #define SHCnet2_id 9
 #define SHCdline2_id 10
 
@@ -1588,7 +1615,7 @@ To see which fishery each of these is matched with see bm->Fisheries_Indices in 
 #define WHSpseine2_id 5
 
 /************************************************************************************************
-Parameter IDS for parameter arrays 
+Parameter IDS for parameter arrays
 **/
 
 /******* Fisheries parameters *******/
@@ -1598,7 +1625,8 @@ Parameter IDS for parameter arrays
 #define discardkey_id 1
 
 /* id number of fisheries targeting the group, any other fisheries are bycatch only */
-#define tot_target_id 23   
+#define tot_target_id 23
+#define max_num_fc_id 24
 #define failed_id 999
 
 /* id numbers for FishingResults array from Fishing_And_Bycatch() routine */
@@ -1631,17 +1659,26 @@ Parameter IDS for parameter arrays
 #define imposecatchstart_id 20
 #define imposecatchend_id 21
 #define saleprice_id 22
-#define catch_allowed 23				/* Catch quota held */
-#define catch_retained 24				/* Catch quota used (difference between this and
-										   quota held will be dumped) */
-#define flagquota_id 25
-#define marketwgt_id 26					/* Market weighting for amount of fish feed to each market */
-#define co_sp_catch_id 27			    /* ID of companion in companion TAC */
-#define flagF_id 28					    /* flag indicating whether fishing mortalities being used instead of effort model */
-#define mFC_id 29
-#define mFC_num_changes_id 30
+#define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */
+#define flagquota_id 24
+#define marketwgt_id 25					/* Market weighting for amount of fish feed to each market */
+#define co_sp_catch_id 26			    /* ID of companion in companion TAC */
+#define flagF_id 27					    /* flag indicating whether fishing mortalities being used instead of effort model */
+#define mFC_id 28
+#define mFC_num_changes_id 29
+#define flagFchange_id 30
+#define desired_chrt_id 31
+#define origprice_id 32
+#define co_sp_catch2_id 33			    /* ID of companion in companion TAC */
+#define incidmort_id 34
+#define TAC_num_changes_id 35
+#define mFC_start_age_id 36
+#define FC_reportscale_id 37
+#define TACvsMPA_id 38					/* Whether to reduce q to reflect effects of seasonal spawning season closures */
+#define prop_spawn_close_id 39
+#define trip_lim_id 40
 
-#define tot_sp_specif_fishing_prms 31
+#define tot_sp_specif_fishing_prms 41
 
 /* id numbers for fisheries parameters */
 #define fisheriesactive_id 0
@@ -1684,28 +1721,46 @@ Parameter IDS for parameter arrays
 #define swept_area_id 37
 #define mEff_offset_id 38
 #define mEff_thresh_id 39
-#define mEff_targetsp1_id 40
-#define mEff_targetsp2_id 41
-#define mEff_targetsp3_id 42
-#define mEff_testfish_id 43
-#define flagdropEFF_id 44
-#define fisheriesflagactive_id 45
-#define sel_bilsm1_id 46
-#define sel_bilsm2_id 47
-#define sel_bisigma_id 48
-#define flagdempelfishery_id 49
-#define nvessel_id 50
-#define flagconflict_id 51
-#define nsubfleets_id 52
-#define nlicence_id 53
-#define relconflict_id 54
-#define conflict_contrib_id 55
+#define mEff_testfish_id 40
+#define flagdropEFF_id 41
+#define fisheriesflagactive_id 42
+#define sel_bilsm1_id 43
+#define sel_bilsm2_id 44
+#define sel_bisigma_id 45
+#define flagdempelfishery_id 46
+#define nvessel_id 47
+#define flagconflict_id 48
+#define nsubfleets_id 49
+#define nlicence_id 50
+#define relconflict_id 51
+#define conflict_contrib_id 52
+#define maxsaleprice_id 53
+#define EffortLevel_id 54
+#define CPUE_effort_scale_id 55
+#define CPUE_effort_thresh_id 56
+#define flagcap_id 57
+#define flagchangeCAP_id 58
+#define CAP_num_changes_id 59
+#define cap_id 60
+#define ntargets_id 61
+#define reset_id 62
+#define closenotice_id 63
+#define maxFCdepth_id 64
+#define flagexplore_id 65
+#define flagrecfish_id 66
+#define flagMultiSpEffort_id 67
+#define landallTAC_sp_id 68
+#define buybackdate_id 69
 
-#define tot_fisheries_prms 56
+#define tot_fisheries_prms 70
 
 /* Quota storage ids */
 #define old_id 0
 #define now_id 1
+
+/* Net returns ids */
+#define immed_id 0
+#define fut_id 1
 
 /* Time series catch and discard ids */
 #define tscocatch_id 0
@@ -1738,12 +1793,14 @@ Parameter IDS for parameter arrays
 
 #define K_num_port_prm 11
 
-/* Market parameter id numbers */
+/* Market and fuel parameter id numbers */
+#define fuel_intercept_id 0
 #define market_intercept_id 0
 #define trend_coefft_id 1
 #define auto_coefft_id 2
 
 #define K_num_market_prm 3
+#define K_num_fuel_prm 3
 
 /* changing conditions parameters */
 #define start_id 0
@@ -1776,12 +1833,21 @@ Parameter IDS for parameter arrays
 #define fixed_escape 1
 #define size_escape 2
 
-/* Discarding type4 ids */
+/* Discarding type ids */
 #define fixed_discard 0
 #define fixedage_discard 1
 #define size_discard 2
 #define impose_discard 3
 #define depend_discard 4
+
+/* Imposed catch types */
+#define no_impose 0
+#define global_impose 1
+#define spatial_impose 2
+#define stock_impose 3
+#define adjacent_impose 4
+
+#define K_num_impose_classes 5
 
 /* Fleet dynamics (effort) model type */
 #define const_effort 0
@@ -1794,8 +1860,8 @@ Parameter IDS for parameter arrays
 #define alt_cpue_effort 7
 #define alt_cpue_scale_effort 8
 #define readts_effort 9
-#define econ_model_effort 10
-#define rec_econ_model 11
+#define rec_econ_model 10
+#define econ_model_effort 11
 
 /* Spatial management type ids */
 #define no_mpa 0
@@ -1807,6 +1873,8 @@ Parameter IDS for parameter arrays
 #define cycle_stock_mpa 6
 #define cycle_pet_mpa 7
 #define cycle_stock_pet_mpa 8
+#define mix_fix_rolling_mpa 9
+#define mix_f_r_spawn_mpa 10
 
 /* Management tiers */
 #define tier_orig 0
@@ -1824,78 +1892,96 @@ Parameter IDS for parameter arrays
 /* Subfleet types */
 #define dayTrip 0
 #define threedayTrip 1
-#define weekTrip 2
+#define weekTrip 2 
 #define longTrip 3
 
 /* Subfleet (average vessel) characteristics and economic parameters (after nboat) */
 #define crew_size_id 0
 #define capital_cost_id 1
-#define max_trip_length_id 2
-#define avg_trip_length_id 3
-#define var_cost_id 4
-#define boat_type_id 5
-#define boat_size_id 6
-#define avg_age_id 7
-#define target1_id 8
-#define target2_id 9
-#define target3_id 10
-#define home_port_id 11
-#define nboat_id 12
-#define flag_econind_id 13
-#define cpue_ind_id 14
-#define yield_ind_id 15				/* total catch (equivalent of Rich's RS_C) */
-#define size_ind_id 16
-#define comp_ind_id 17
-#define zone_ind_id 18
-#define gear_ind_id 19
-#define mgmt_cost_ind_id 20
-#define res_cost_ind_id 21
-#define discards_id 22
-#define gvp_ind_id 23
-#define rev_land_ind_id 24
-#define revenue_ind_id 25
-#define cost_ind_id 26				// equivalent of Rich's trip Cost
-#define boat_cash_ind_id 27			// equivalent of Rich's MP
-#define invest_return_ind_id 28
-#define cap_util_ind_id 29
-#define leased_Q_val_ind_id 30
-#define sale_Q_val_ind_id 31
-#define Q_trade_ind_id 32			// equivalent of Rich's totalPurchasedQuota
-#define cost_ton_ind_id 33
-#define flag_indtype_id 34
-#define Expectedeffort_id 35		// equivalent of Rich's RS_E (note Rich's q dealt with elsewhere in fisheries params)
-#define marg_rent_id 36				// equivalent of Rich's MR	
-#define totPlanEffort_id 37			// equivalent of Rich's totalPlannedEffort
-#define totPlanCatch_id 38			// equivalent of Rich's totalPlannedCatch
-#define AnnualCatch_id	39			// equiavlent of Rich's annualC
-#define CurrentCatch_id 40			// equivalent of Rich's currentC
-#define EffortPerTrip_id 41			// equivalent of Rich's EffortPerTrip
-#define effortDiscount_id 42		// equivalent of Rich's effortDiscount
-#define CurrentEffort_id 43			// equivalent of Rich's currentEffort
-#define AnnualEffort_id 44			// equivalent of Rich's annualEffort
-#define AnnualUtility_id 45			// equivalent of Rich's annualUtility
-#define ExpectCPUE_id	46			/* Expected CPUE based on historical take for that month 
+#define max_trip_length_id 2	   // used as if equivalent of Rich's EffortPerTrip
+#define var_cost_id 3
+#define boat_size_id 4
+#define home_port_id 5
+#define nboat_id 6
+#define flag_econind_id 7
+#define cpue_ind_id 8
+#define yield_ind_id 9				/* total catch (equivalent of Rich's RS_C) */
+#define size_ind_id 10
+#define comp_ind_id 11
+#define zone_ind_id 12
+#define gear_ind_id 13
+#define mgmt_cost_ind_id 14
+#define res_cost_ind_id 15
+#define discards_ind_id 16
+#define gvp_ind_id 17
+#define rev_land_ind_id 18
+#define revenue_ind_id 19
+#define cost_ind_id 20				// equivalent of Rich's trip Cost
+#define boat_cash_ind_id 21			// equivalent of Rich's MP
+#define invest_return_ind_id 22
+#define cap_util_ind_id 23
+#define leased_Q_val_ind_id 24
+#define sale_Q_val_ind_id 25
+#define Q_trade_ind_id 26			// equivalent of Rich's totalPurchasedQuota
+#define cost_ton_ind_id 27
+#define flag_indtype_id 28
+#define Expectedeffort_id 29		// equivalent of Rich's RS_E (note Rich's q dealt with elsewhere in fisheries params)
+#define marg_rent_id 30				// equivalent of Rich's MR
+#define totPlanEffort_id 31			// equivalent of Rich's totalPlannedEffort
+#define totPlanCatch_id 32			// equivalent of Rich's totalPlannedCatch
+#define AnnualCatch_id	33			// equiavlent of Rich's annualC
+#define CurrentCatch_id 34			// equivalent of Rich's currentC
+#define ShotLength_id 35			
+#define effortDiscount_id 36		// equivalent of Rich's effortDiscount
+#define CurrentEffort_id 37			// equivalent of Rich's currentEffort
+#define AnnualEffort_id 38			// equivalent of Rich's annualEffort
+#define AnnualUtility_id 39			// equivalent of Rich's annualUtility
+#define ExpectCPUE_id	40			/* Expected CPUE based on historical take for that month
 								   (for use in calculating the quota) */
-#define totcatch_saleprice_id 47	/* Sum of total price obtained for the groups landed by the subfleet */
-#define totQuota_id 48				/* Total catch of all groups allowed (allocation + leased quota) */
-#define ExpectedCatch_id 49			// equivalent of Rich's RS_C (??)
-#define within_id 50				/* Flag indicating whether catch of a quota species is within 5% of fully taken */
-#define spare2sell_id 51			/* Flag indicating whethre catch of quota species is <20% of quota so spare to sell */
-#define OpUtility_id 52			    /* Operators share of the utility (crew share taken from total) */
-#define crewshare_id 53			    /* Percentage of the profits that belong to the crew */
-#define OldQuota_id 54				/* Last years total quota (owned and leased) */
-#define flexweight_id 55			/* Weighting of history when interpolating between accumulated history
+#define totcatch_saleprice_id 41	/* Sum of total price obtained for the groups landed by the subfleet */
+#define totQuota_id 42				/* Total catch of all groups allowed (allocation + leased quota) */
+#define ExpectedCatch_id 43			// equivalent of Rich's RS_C (??)
+#define OpUtility_id 44			    /* Operators share of the utility (crew share taken from total) */
+#define crewshare_id 45			    /* Percentage of the profits that belong to the crew */
+#define OldQuota_id 46				/* Last years total quota (owned and leased) */
+#define flexweight_id 47			/* Weighting of history when interpolating between accumulated history
 									   and most recent CPUE map */
-#define resale_id 56				/* Resale value of that boat type */
-#define switch_cost_id 57			/* Cost of refitting this type of boat to work in another fleet */
-#define varcost_id 58
-						
-#define sub_fleet_params 59
+#define resale_id 48				/* Resale value of that boat type */
+#define switch_cost_id 49			/* Cost of refitting this type of boat to work in another fleet */
+#define fuel_cost_id 50
+#define gear_cost_id 51
+#define unload_cost_id 52
+#define fixed_cost_id 53
+#define buyout_id 54
+#define newboat_id 55
+#define switchboat_id 56
+#define newboat_cost_id 57			/* Cost of buying new boat */
+#define lostboat_id 58
+#define down_time_id 59
+#define tot_cash_id 60
+#define tied_up_id 61
+#define mth_tiedup_id 62
+#define tol_debt_id 63
+#define last_pi_id 64				/* Previous years expected profitability */
+#define months_crippled_id 65		/* Number of months under crippling debt */
+#define cripples_lost_id 66			/* Number of extra cripples lost within the year */
+#define FCwgtscale_id 67
+#define flexweight_orig_id 68		/* So can restore flexweights once historical effort forcing period is over */
+#define choicebuffer_id 69			/* So can buffer effort reductions if catch exceeds expectations */
+#define lasttot_cash_id 70
+#define propbuyback_id 71
+#define fleet_thresh_id 72
+#define nboat_orig_id 73
+#define betarev_id 74
+#define minprob_id 75
+#define supp_cost_id 76				/* Cost of flexibly using geae type of choice */
 
-#define K_ecolharvest_indicators 10
-#define K_econ_indicators 12
+#define K_sub_fleet_params 77
+#define K_sub_fleet_reporting 63	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
 
-/* For ecological/harvets vs economic index matchup 
+#define K_ecolharvest_indicators 9
+
+/* For ecological/harvets vs economic index matchup
 which econ indicator being calculated is given in the
 which_econind entry and then the parameter values to
 use come from the cell entry, which uses the index list
@@ -1917,6 +2003,8 @@ discards_id
 #define ethresh_ind 3
 #define eindtype_ind 4
 
+#define K_num_entry_indabc 5
+
 #define igvp_id 0
 #define irevland_id 1
 #define irevenue_id 2
@@ -1928,6 +2016,8 @@ discards_id
 #define isaleQ_id 8
 #define iQtrade_id 9
 #define icostton_id 10
+
+#define K_econ_indicators 11
 
 /* Econmodel types */
 #define simple_func 0
@@ -1959,8 +2049,13 @@ discards_id
 #define permilease_id 12
 #define permolease_id 13
 #define templease_id 14
+#define within_id 15				/* Flag indicating whether catch of a quota species is within 5% of fully taken */
+#define spare2sell_id 16			/* Flag indicating whethre catch of quota species is <20% of quota so spare to sell */
+#define oldcatch_id 17
+#define oldquota_id 18
+#define cummonthcatch_id 19
 
-#define K_num_sp_econ_prms 15
+#define K_num_sp_econ_prms 20
 
 /* Black book ids */
 #define expect_id 0
@@ -1969,6 +2064,9 @@ discards_id
 
 #define today_effort 12   // Entered at end of array after the monthly entries
 #define calc_effort 13    // Entered at end of array after the monthly and current entries so can do calculations
+#define new_today_effort 14   // Entered at end of array after the monthly entries so can update immediate effort allocation
+
+#define K_num_effort_entries 15
 
 /******* Ecological parameter IDs *******/
 
@@ -2068,35 +2166,41 @@ discards_id
 #define isbird_id 93
 #define isfish_id 94
 #define isshark_id 95
-#define flagplankfish_id 96
-#define numstock_id 97
-#define stockstruct_type_id 98
-#define hstockstruct_id 99
-#define vstockstruct_id 100
-#define basket_size_id 101
-#define envforce_id 102
-#define feed_while_spawn_id 103
-#define spawn_period_id 104
-#define jmL_id 105
-#define jmQ_id 106
-#define jmL_T15_id 107
-#define jmQ_T15_id 108
-#define tsrecruit_id 109
-#define need_recupdate_id 110
-#define need_matupdate_id 111
-#define RecStrength_id 112
+#define isepiben_id 96
+#define flagplankfish_id 97
+#define numstock_id 98
+#define stockstruct_type_id 99
+#define hstockstruct_id 100
+#define vstockstruct_id 101
+#define basket_size_id 102
+#define envforce_id 103
+#define feed_while_spawn_id 104
+#define spawn_period_id 105
+#define jmL_id 106
+#define jmQ_id 107
+#define jmL_T15_id 108
+#define jmQ_T15_id 109
+#define tsrecruit_id 110
+#define need_recupdate_id 111
+#define need_matupdate_id 112
 #define firstrecday_id 113
 #define flagrecpeak_id 114
 #define flagimpose_id 115
 #define basketSP_id 116
 #define tier_id 117
-#define coTAC_id 118
-#define co_sp_id 119
-#define coType_id 120
-#define isbiogenhab_id 121
+#define coType_id 118
+#define isbiogenhab_id 119
+#define Age50pcntV_id 120
+#define Age95pcntV_id 121
+#define regionalSP_id 122
+#define co_sp_id 123
+#define co_sp2_id 124
+#define calcupdate_date_id 125
+#define spawn_now_id 126
+#define TACorig_id 127
 
-#define tot_prms 122
-	
+#define tot_prms 128
+
 /******* Management model indices *******/
 
 /* TAC handling indices */
@@ -2122,6 +2226,9 @@ discards_id
 #define basketTAC_mgmt 3
 #define regionalTAC_mgmt 4
 #define coTAC_mgmt 5
+#define coBTAC_mgmt 6
+#define RbasketTAC_mgmt 7
+#define coBRTAC_mgmt 8
 
 /******* Sampling model indices *******/
 
@@ -2140,8 +2247,8 @@ discards_id
 #define est_top_stock_id 7
 #define est_bot_stock_id 8
 #define est_SS_id 9
-#define est_BFM_id 10
-#define est_FrefA_id 11
+#define est_FrefA_id 10
+#define est_FrefC_id 11
 #define est_Fcurr_id 12
 #define est_M_id 13
 #define est_Ccurr_id 14
@@ -2149,8 +2256,11 @@ discards_id
 #define est_numyr_id 16
 #define est_CPUEnow_id 17
 #define est_CPUEstart_id 18
+#define est_balpha_id 19
+#define est_bbeta_id 20
+#define est_trend_id 21
 
-#define K_num_assess_prms 19
+#define K_num_assess_prms 22
 
 /* Assessment estimates */
 #define est_r_id 0
@@ -2171,7 +2281,8 @@ discards_id
 #define MSVPA_model 3
 #define CAB_model 4
 #define CAB_mimic 5
-#define linear_regress 6
+#define qlinear_regress 6
+#define CPUE_linear_regress 7
 
 /* Error types */
 #define uniform_err 0
@@ -2182,7 +2293,7 @@ discards_id
 #define samplestock_id 0
 #define samplecatch_id 1
 #define samplediscard_id 2
-	
+
 /* Assessment selectivity curve types */
 #define const_q 0
 #define logistic_q 1
@@ -2225,7 +2336,7 @@ discards_id
 #define fcatch_id 0
 #define feffort_id 1
 #define fdiscards_id 2
-	
+
 /* Size characteristics */
 #define sizeweight_id 0
 #define sizestocknums_id 1
@@ -2296,8 +2407,9 @@ Performance Measure Ids
 #define mgmtstability_id 0
 #define mgmtaccess_id 1
 #define mgmtcost_id 2
+#define frstindx_id 3
 
-#define K_num_manage_indx 3
+#define K_num_manage_indx 4
 
 #define avg_sze_id 0
 #define tot_land_id 1
@@ -2343,12 +2455,12 @@ DEFINITION OF BOX MODEL
 *********************************************************************
 Fisheries time series structure
 *********************************************************************/
-typedef struct 
+typedef struct
 {
     double     x;            /* Location x coordinate */
     double     y;            /* Location y coordinate */
     int		   b;            /* Box time series centred in */
-	TimeSeries ts;           /* Time series of data for fisheries data in this box */    
+	TimeSeries ts;           /* Time series of data for fisheries data in this box */
 } FisheryTimeSeries;
 
 /*********************************************************************
@@ -2361,7 +2473,7 @@ typedef struct
 
     /* These values are read and written by readBMEpiInfo() and
     * writeBMEpiInfo()
-    */  
+    */
     char   name[BMSLEN];     /* name of epi netCDF variable */
     char   units[BMSLEN];    /* Units */
     char   long_name[BMSLEN]; /* Descriptive name */
@@ -2381,7 +2493,7 @@ typedef struct
 
     /* These values are read and written by readBMEpiInfo() and
     * writeBMEpiInfo()
-    */  
+    */
     char   name[BMSLEN];     /* name of epi netCDF variable */
     char   units[BMSLEN];    /* Units */
     char   long_name[BMSLEN]; /* Descriptive name */
@@ -2392,7 +2504,7 @@ typedef struct
 } FstatInfo;
 
 /*********************************************************************
-The epibenthos information structure 
+The epibenthos information structure
 *********************************************************************/
 typedef struct
 {
@@ -2400,7 +2512,7 @@ typedef struct
 
     /* These values are read and written by readBMEpiInfo() and
     * writeBMEpiInfo()
-    */  
+    */
     char   name[BMSLEN];     /* name of epi netCDF variable */
     char   units[BMSLEN];    /* Units */
     char   long_name[BMSLEN]; /* Descriptive name */
@@ -2488,14 +2600,14 @@ typedef struct
 			    */
     double   *cellz;	   /* Layer centre z-coords, referenced
 			    * as for gridz above
-			    */  
+			    */
     double   *filltime;    /* Time layer became full */
     double   *css;         /* Critical shear stress */
     double   *er;          /* Erosion rate constant (ms-1) */
     FPTYPE   *porosity;    /* Porosity (fraction by volume which is water) */
     double   *dissol_kz;   /* diffusion cfft for dissolved things */
     double   *partic_kz;   /* diffusion cfft for particulate things */
-    FPTYPE   **tr;         /* tracer values */ 
+    FPTYPE   **tr;         /* tracer values */
 	FPTYPE   *fisheries;   /* Fisheries statistics */
 } SedModel;
 
@@ -2525,7 +2637,7 @@ typedef struct
      */
     char      label[BMSLEN]; /* box label */
     dpoint    inside;	    /* a point inside the box */
-    int       nconn;	    /* number of connections (number of 
+    int       nconn;	    /* number of connections (number of
 							   entries in iface and ibox below) */
     int      *iface;  	/* array of open face indices */
     int      *ibox;    	/* array of neighbour box indices
@@ -2558,15 +2670,15 @@ typedef struct
 						 SedModel structure above for details */
     FPTYPE   *epi;      /* Epibenthos variables - these
 		                 are a special compartment in each
-					     box where the sediment surface biology 
+					     box where the sediment surface biology
 						 happens! */
     FPTYPE   *diagnost; /* Diagnostic outputs - this where growth
 						 and mortality values are stored */
     FPTYPE   *fishstat; /* Fisheries statistics - this is where
 						 the fisheries catch, effort and observer
 						 data is stored */
-	FPTYPE ***vert_vdistrib; /* distribution of vertebrates per box 
-							- so can condition time series of catch */  
+	FPTYPE ***vert_vdistrib; /* distribution of vertebrates per box
+							- so can condition time series of catch */
 
     double erosion_rate;    /* Erosion rate (m s-1) */
     double swr;             /* Short-wave radiation input */
@@ -2615,7 +2727,7 @@ typedef struct
 /*********************************************************************
 The hydrodynamic model data input structure
 *********************************************************************/
-typedef struct 
+typedef struct
 {
     /* Input file management */
     char **fname;          /* List of file names */
@@ -2672,12 +2784,12 @@ typedef struct
 /*********************************************************************
 The temperature and salinity data input structure
 *********************************************************************/
-typedef struct 
+typedef struct
 {
     /* Input file management */
     char tempfname[BMSLEN]; /* Temperature file name */
     char saltfname[BMSLEN]; /* Temperature file name */
-    
+
     /* Time variables */
     double tt;			    /* Temperature time */
     char tt_units[BMSLEN];  /* Temperature time units */
@@ -2695,7 +2807,7 @@ typedef struct
     FPTYPE  ***tempbuf;    /* Buffer for cell exchange data */
     double *stbuf;         /* Buffer for salinity time values */
     FPTYPE  ***saltbuf;    /* Buffer for cell exchange b indices */
-    
+
     /* Info used for accessing temperature buffers */
     long        tnbuf;      /* Number of time steps in buffers */
     long        tbufstart;  /* First time step in buffers */
@@ -2723,7 +2835,7 @@ typedef struct
     int         salt_vid;   /* salinity variable id */
     long        tnstep;     /* Number of time steps in temperature file */
     long        snstep;     /* Number of time steps in salinity file */
-    
+
     /* Pointers to input data for 1 time step - these
      * will be set to point to data for one time step
      * contained in the input buffers above
@@ -2736,7 +2848,7 @@ typedef struct
 /*********************************************************************
 The Box Model structure
 *********************************************************************/
-typedef struct 
+typedef struct
 {
     /* Description of this model */
     char        title[BMSLEN];
@@ -2749,7 +2861,7 @@ typedef struct
 	*/
 	int		flagecon_on;			 /* flag indicating economics in use */
 	int		flag_fisheries_on;		 /* flag indicating fisheries active */
-		
+
     /* I/O file info for this model */
     char	ncIfname[BMSLEN];        /* tracer input file name */
     int        	ncIfdump;            /* tracer input file dump */
@@ -2779,7 +2891,7 @@ typedef struct
     char    forceIfname[BMSLEN];     /* forcing file */
 	char    econprmIfname[BMSLEN];   /* economics model parameter file */
 
-	char    startfname[BMSLEN];		 /* output base name - readin from command line and 
+	char    startfname[BMSLEN];		 /* output base name - readin from command line and
 									    stored here so can create otehr files with this
 										as start/basis */
 
@@ -2789,7 +2901,7 @@ typedef struct
     int         nface;	    /* number of open faces */
     int         wcnz;	    /* number of layers in water column */
     int         sednz;	    /* max number of layers in sediment */
-	int         first_box;  /* index of first box (starting from zero and ascending) that is a 
+	int         first_box;  /* index of first box (starting from zero and ascending) that is a
 							   non-boundary box */
 	int			top_layer;  /* top layer of first box */
 	int         last_box;   /* index of last box that is a non-boundary box */
@@ -2809,6 +2921,11 @@ typedef struct
     double      dt;         /* time step */
 
     /* Physical  parameters */
+	int		  max_nconn;  /* Maximum number of connections for any one box in the model domain */
+	double    *hc;        /* Concentrations to diffuse */
+	double    *hk;        /* Diffusion coefficients */
+	double    *hx;        /* X-coordinates of boxes diffusing */
+
     double a_wc;            /* Water column diffusion scheme */
     double a_sed;           /* Sediment diffusion scheme */
     double wc_kz;           /* Water column mixing cfft PILOT MODEL */
@@ -2818,9 +2935,9 @@ typedef struct
 	/* Vertical mixing rate due to upwelling */
 	double mix_injection;   /* Upwelling injection (mixing) rate; */
 	double mix_season_kz;   /* Winter increase in mixing rate (due to mixed-layer breakdown) */
-	double mix_deep_depth;  /* Depth counted as deep ocean, boxes deeper than this will get*/
+	double mix_deep_depth;  /* Depth counted as deep ocean, boxes deeper than this will get */
 							/* deep ocean mixing */
-	int    mix_deep;		/* Flag indicating whether deep ocean mixing turned on */ 
+	int    mix_deep;		/* Flag indicating whether deep ocean mixing turned on */
     /* Bio-irrigation rates */
     double bi_dissol_kz;    /* Dissolved diffusion cfft */
     double bi_exchange;     /* Exchange rate */
@@ -2847,6 +2964,8 @@ typedef struct
 	int	   bioturbation;
 	/* Resuspension switch */
 	int    resuspension;
+	/* Horizontal diffusion switch */
+	int    horiz_diffusion;
 	/* Vertical diffusion switch */
 	int    vert_diffusion;
 	/* Forced vertical mixing switch */
@@ -2871,13 +2990,15 @@ typedef struct
 	double width;
 	/* Base temperature of the model */
 	double baseline_temp;
+	/* Amplitude of temperature variation in the model */
+	double temp_amplitude;
 
 	/* Eddy arrays */
 	double **eddy_seasonal;
 
 	int	   supplied_stress;  /* Flag showing whether stress values must be read from
 							   time series file or supplied in initial conditions netcdf file */
-	
+
 	/* Run Time variables */
     double  tstart;           /* model start time */
     double  t;                /* current model time */
@@ -2890,7 +3011,7 @@ typedef struct
     long    nt;               /* Number of time steps taken so far */
 	int	    flagreusefile;    /* flag indicating whether want to reuse existing output
 							     file (i.e. whether want to append on the end of it */
-	int		coming_to_end;	  /* Counter to keep track of whether ending the program so need 
+	int		coming_to_end;	  /* Counter to keep track of whether ending the program so need
 							     print out in case of chaining */
 
 	/* Model Time variables */
@@ -2908,12 +3029,17 @@ typedef struct
 	int     QofY;		    /* quarter in the year (0-3) */
 	int     NextQofY;		/* next quarter in the year (0-3) */
 	int     DofQ;		    /* day of the quarter */
+	int		BiM;			/* bimonthly period of the year */
+	int		LastBiM;		/* previous bimonthly period of the year */
 	int     flagday;        /* flag identifying whether day or night: 0 = night, 1 = day */
 	int		thisyear;		/* year in model time */
 
 	/* Model debugging aids and diagnostic flags */
+	int		flag_skip_biol;	/* Flag indicating biology to be skipped while decoding fisheries fast */
 	int		debug;			/* Flag enabling lots of debugging output code */
+	int		debug_it;		/* Flag checking for adaptive timestep bottlenecks */
 	int		fishmove;		/* Flag turning fish movement on/off */
+	int		which_fleet;	/* Flag indicating which fleet to track fluxes for */
 	int		which_check;	/* Flag indicating which group to track fluxes for */
 	int	    move_check;		/* Flag indicating whether checking movement calculations */
 	int		checkNH;		/* Flag indicating want diagnostic output for NH */
@@ -2923,7 +3049,7 @@ typedef struct
 	int		checkbiom;		/* Flag indicating whether want diagnostic biomass output */
 	double	checkstart;		/* Start writing output as of this day */
 	double	***DebugInfo;	/* Array to store debug variable term values */
-	double **DebugFluxInfo; /* Array to store debug flux values */ 
+	double **DebugFluxInfo; /* Array to store debug flux values */
 
 	/* Tracer info and data storage */
     int         ntracer;    /* number of tracers */
@@ -2943,17 +3069,17 @@ typedef struct
     int         nepi;       /* number of epibenthos variables */
     EpiInfo    *einfo;      /* array of epibenthos variable info */
     FPTYPE    **epi;        /* epibenthos values */
-    
+
     /* Diagnostic info and data storage */
     int         ndiag;      /* number of diagnostic variables */
     DiagInfo    *dinfo;     /* array of diagnostic variable info */
     FPTYPE    **diagnost;   /* diagnostic values */
-    
+
     /* Fisheries statistics info and data storage */
     int         nfstat;     /* number of fisheries statistics variables */
     FstatInfo   *finfo;     /* array of fisheries statistics variable info */
     FPTYPE    **fishstat;   /* fisheries statistics and data values */
-    
+
     /* Physical data storage */
     FPTYPE    **nom_dz;     /* Nominal cell thicknesses */
     FPTYPE    **dz;         /* Time varying cell thicknesses */
@@ -2963,7 +3089,7 @@ typedef struct
 	FPTYPE    **hdpool;     /* Hydrodynamicc exchanges (transports) sinks */
 	FPTYPE    **efluxes;	/* Hydrodynamic exchanges (transports) net horizontal exchange */
 	FPTYPE    **vfluxes;	/* Hydrodynamic exchanges (transports) net vertical exchange */
-	
+
     /* Point source/sink list and constants*/
     int    npss;            /* Number of point source/sinks */
     PointSourceSink *pss;   /* List of point source/sinks */
@@ -2979,7 +3105,7 @@ typedef struct
 	int    change2;         /* Switch to turn second gradual nutrient change on */
 
     int    *psschange;  	/* array of flags indicating whether pss can be scaled */
-    
+
 	/* Precipitation and evaporation */
     TimeSeries *precip;
     int precip_id;
@@ -3019,8 +3145,8 @@ typedef struct
 	/* Model restrictions */
 	double	min_pool;	   /* Minimum size of a pool before it was ignored as negligible */
 	double	min_dens;
-	double	max_depth;     /* The seward depth boundary of the model layers */	
-	
+	double	max_depth;     /* The seward depth boundary of the model layers */
+
 	/* Model Space variables - so can reference arrays correctly and easily */
 	int current_box;       /* Location tracking - current box */
 	int current_layer;     /* Location tracking - current layer in current box */
@@ -3043,7 +3169,9 @@ typedef struct
 	int	K_num_invert;      /* Total number of invertebrate groups in the model */
 	int K_num_invcohorts;  /* Total number of invertebrate cohorts for age structured
 						      invertebrates like cephalopods and prawns */
-	
+
+	int K_num_reg;          /* Number of biomass reporting regions */
+
 	int DIN_id;				/* ID of entry in totbiom and totfishpop arrays for DIN
 							- for overall total "stock size" output record keeping purposes */
 
@@ -3077,21 +3205,30 @@ typedef struct
 							   across entire domain */
 	int flagagestruct;		/* Flag indicating whether to track age-class distribution
 							   within age phase */
-	int flagtempdepend;		/* Flag indicating whether ecological activities 
+	int flagtempdepend;		/* Flag indicating whether ecological activities
 							   (e.g. movement and spawning) temperature dependent */
-	int flagsenesce;		/* Flag indicating whether oldest individuals senesce */ 
+	int flagsenesce;		/* Flag indicating whether oldest individuals senesce */
 	int flagtsforcerecruit; /* Flag indicating whether there is time series forcing
 							   of recruitment */
 	int flagfishrates;		/* Flag indicating whether absolute or relative fish
 							   clearance and growth rates entered */
 	int flagavgmig;		    /* Flag indicating whether to average size for migrants
 							   or simply pass individuals */
-	
+
+	double X_CN;			/* C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
+
+	int p_BFDsplit;			/* Flag indicating whether to use lumped ontogentic diet connections or large pSPeat
+							   array when BFD is the prey */
+	int p_BMDsplit;			/* Flag indicating whether to use lumped ontogentic diet connections or large pSPeat
+							   array when BMD is the prey */
+
 	double **SP_prms;		/* Array of species specific parameters */
-	
+
+	double ***stock_struct_prop;  /* Array of proportional stock structure (here so fisheries code can
+								     access for use in setting regional TACs */
 	double **pFLEET;		/* Array of catch (as diet item) availability */
 	double **pSPeat;		/* Array of diet item availability */
-	double ***pSPageeat;	/* Array of age specific diet availability  
+	double ***pSPageeat;	/* Array of age specific diet availability
 							   (for finer scale ontogentic shifts in prey availability) */
 	double ****pSPFCeat;	/* Array of availability of catch as prey */
 	double ****pSPVERTeat;	/* Array of diet availabilty to vertebrates */
@@ -3099,7 +3236,7 @@ typedef struct
 	double **INVERT_PREYeatenGlobal; /* Array of consumed invertebrates carried through
 										adaptive time-steps for those groups that only
 										act on it_count == 1 (from variable speed splitting) */
-	double **VERT_PREYeaten;  /* Array of consumed vertebrates in latest time-step */	
+	double **VERT_PREYeaten;  /* Array of consumed vertebrates in latest time-step */
 	double **NutsProd;			 /* Array of nutrients produced in current time-step */
 	double **NutsLost;			 /* Array of nutrients lost in current time-step */
 	double ***NutsProdGlobal;	 /* Array of nutrients produced only in it_count == 1
@@ -3113,6 +3250,8 @@ typedef struct
 	double ***DetritusLostGlobal; /* Array of detritus lost only in it_count == 1
 								  that need to carry through adaptive time-steps */
 
+	double ****tempVERTpopratio; /* Ratio of age classes within age phases (store it here so
+								    can use it in assessment library) */
 	double ****agingVERT;		/* Storage for newly aged vertebrates */
 	double **agingMIG;			/* Storage for newly aged vertebrates in migration array */
 	double **C_spVERT;			/* Clearance rates for vertebrates */
@@ -3121,10 +3260,18 @@ typedef struct
 	double **recruit_hdistrib;	/* Spatial distribution for vertebrate recruits */
 	double ***mS;				/* Additional seasonal mortality rates for vertebrates */
 	double ***refuge_status;	/* Refuge status of habitat for vertebrates */
-	
-	double *totbiom;		    /* Total biomass for each group */
-	double **coveramt;		    /* Proportional cover by each substrate type per box */ 
 
+	double **coveramt;		    /* Proportional cover by each substrate type per box */
+	double *totbiom;		    /* Total biomass for each group */
+	
+	double **reg_prop;		    /* Biomass split between reporting regions for reporting of biomass output */
+	double **initreg_prop;	    /* Inital split of biomasses between reporting regions for biomass output */
+
+	int *PREYid;				/* ID for prey groups - used for calculating overall biomasses */
+	int *SPtoGUILD;				/* Mapping from species ID to guild ID */
+	int *GUILDtoSP;				/* Mapping from guild ID to species ID */
+	int *regID;				    /* ID for each box indicating which biomass reporting region it is in */
+	int ***VERTind;             /* Variable index IDs for use in short cut access to values in datastructure */
 	int ***HABITATlike;			/* Habitat preferences */
 	int *SPnid2guild;			/* ID mapping of vertebrate forage ids to guild ids */
 	int *SPmove2guild;			/* ID mapping of invertebrate movement ids to guild ids */
@@ -3158,7 +3305,7 @@ typedef struct
 
 	double **Port_info;		/* Port information */
 	double **Port_distance;	/* Distance from each point to each box */
-	
+
 	/** Fisheries and management model information **/
 	double KDEP_fishery;  	/* Depth fishery gear penetrates into sediment */
 	double Speed_boat;		/* Speed of fishing boats */
@@ -3170,7 +3317,7 @@ typedef struct
 	int	K_num_fished_sp;    /* Maximum number of groups directly impacted by fisheries */
 	int	K_num_fishedtac_sp; /* Maximum number of groups under a TAC in the model */
 	int K_max_num_zoning;   /* Maximum number of fisheries zonings in the model */
-	int K_num_basket;       /* Maximum number of groups in a basket or companion quota in the model */ 
+	int K_num_basket;       /* Maximum number of groups in a basket or companion quota in the model */
 
 	int need_pops;			/* Flag indicating populations need tracking for fisheries purposes */
 	int min_fstatid;		/* Minimum fisheries statistics fstat ID - for use in refreshing pools
@@ -3179,66 +3326,87 @@ typedef struct
 							   for cumulative records */
 
 	int conflict_id;		/* ID number of gear conflict indicator in data structure */
-	
+
 	int flagfinfish;		/* Flag inficating fish fin-fish */
 	int flagincidmort;		/* Flag indicating incidental mortality on */
 	int flagendangered;		/* Flag indicating whether using management based on PET groups */
 	int flagmpa;			/* Flag indicating form of spatial management used */
+	int flagrollingmpa;     /* Flag indicating whether have rolling spatial management or not */
 	int flaginfringe;		/* Flag indicating whether there are management infringements */
 	int flagdisplace;		/* Flag indicating whether effort displaced */
 	int flagbuffereffort;	/* Flag indicating whether to buffer effort changes */
 	int flagchangeeffort;	/* Flag indicating whether using "effort change" scenarios */
 	int flagchangediscard;	/* Flag indicating whether using "discard change" scenarios */
 	int flagchangesel;		/* Flag indicating whether using "selectivity change" scenarios */
+	int flagchangeF;		/* Flag indicating whether using "forced fishing mortality change" scenarios */
 	int flagchangeq;		/* Flag indicating whether using "catchability change" scenarios */
 	int flagchangep;		/* Flag indicating whether using "availability change" scenarios */
+	int flagchangecap;	    /* Flag indicating whether using "effort cap change" scenarios */
 	int flagchangeswept;	/* Flag indicating whether using "swept area change" scenarios */
 	int flagnewport;		/* Flag indicating whether new ports come on line */
 	int flagchangepop;		/* Flag indicating whether using "human poopulation change" scenarios */
-	int flagreinitpop;		/* Flag indicating whether use alternative (non zero) 
+	int forcedTACchange;    /* FLag indicating whether using "forced TAC changes" scenarios */
+	int flagreinitpop;		/* Flag indicating whether use alternative (non zero)
 							   date for specifiying virgin biomasses */
 	int flagimposeglobal;   /* Flag indicating whether single global or individually spatially explicit
 							   historical catch time series are in use */
+	int flaghighgrading;    /* Flag indicating whether high grading */
+	int flagmarketdiscard;  /* Flag indicating whether have market-based discarding */
+	int flagdyn_coupdate;	/* Flag indicating whether to use static or dynamic catch rations in companion
+							   TAC calculations */
+	int dynanyway;			/* Flag indicating whether want dynamic effort allocation and pseudo assessment or
+							   pseudo movement to go with the pseudo assessment */
+	int flagTACincludeDiscard; /* Flag indicating whether TACs include discards in the account keeping */
+	int flagForceRec;		/* Flag indicating whether using forced recreational fishing or economically driven version */
+	int flagTradeTACvsMPA;  /* Flag indicating whether trade spatial closures for reduction in TAC */
 
-	double reinit_pop_day;	/* day to use for date of virgin biomass re-initialisation */ 
+	double reinit_pop_day;	/* day to use for date of virgin biomass re-initialisation */
 
 	double recruitRange;	 /* max relative magnitude (strength) of large age classes for vertebrates
 								with occasional strong recruitment pulses */
 	double recruitRangeFlat; /* max relative magnitude (strength) of large age classes for vertebrates
 								without occasional strong recruitment pulses */
-	
+
 	FPTYPE ****vvdistrib;   /* Vertical distributions of vertebrates (so can condition
 							   time series of catch) */
 
-    int    ntsCatch;        /* Number of catch time series (should match one per box at most, 
+    int    ntsCatch;        /* Number of catch time series (should match one per box at most,
 							   but keep this int as check) */
 	int    tsCatchtype;		/* Whether to use interpolated or last valid entries from time-series */
 	int	   *tscatchid;		/* Array matching boxmodel species ids to catch time series entry ids */
     FisheryTimeSeries *tsCatch;    /* List of catch time series (one per box) */
-    
-    int    ntsDiscard;        /* Number of discard time series (should match one per box at most, 
+
+    int    ntsDiscard;        /* Number of discard time series (should match one per box at most,
 							   but keep this int as check) */
 	int    tsDiscardtype;	  /* Whether to use interpolated or last valid entries from time-series */
 	int	   *tsdiscardid;	  /* Array matching boxmodel species ids to discard time series entry ids */
     FisheryTimeSeries *tsDiscard; /* List of discard time series (one per box) */
 
-	int    ntsEffort;       /* Number of effort time series (must match one per box, 
+	int    ntsEffort;         /* Number of effort time series (must match one per box,
 							   but keep this int as check) */
-	int    tsEfforttype;	/* Whether to use interpolated or last valid entries from time-series */
-	int	   *tseffortid;		/* Array matching boxmodel species ids to effort time series entry ids */
-    FisheryTimeSeries *tsEffort;   /* List of effort time series (one per box) */
+	int    tsEfforttype;	  /* Whether to use interpolated or last valid entries from time-series */
+	int	   *tseffortid;		  /* Array matching boxmodel species ids to effort time series entry ids */
+    FisheryTimeSeries *tsEffort;  /* List of effort time series (one per box) */
+
+    int    ntsMPA;            /* Number of MPA time series (should match one per box at most,
+							     but keep this int as check) */
+	int    tsMPAtype;		  /* Whether to use interpolated or last valid entries from time-series */
+	int	   *tsMPAid;		  /* Array matching boxmodel fisheries ids to catch time series entry ids */
+    FisheryTimeSeries *tsMPA; /* List of MPA time series (one per box) */
 
 	double **FISHERYprms;	  /* Array of fisheries specific parameters */
 	double ***SP_FISHERYprms; /* Array of species specific fisheries parameters */
 	int **Fisheries_Indices;  /* ID mapping of fisheries ids to species specific fisheries ids */
 	int	**FisheriesID;		  /* ID mapping of species specific fisheries ids to fisheries ids */
-	int	*SPid;				  /* ID mapping of species ids to fisheries species ids */ 
+	int	*SPid;				  /* ID mapping of species ids to fisheries species ids */
 	int *SPtoCATid;			  /* ID mapping of fisheries species ids to species ids */
 	int **sp_basket;		  /* ID of species in basket */
+	int **FISHERYtarget;      /* Fishery targeting (flag indicating whether group is targeted by fishery) */
+	int ***SUBFISHERYtarget;  /* Targeting per subfishery - used in the effort model to weight interest in fishing */
 
-	int **pSPcheck;			  /* Array of flags to indicate whether cohort is depleted and 
+	int **pSPcheck;			  /* Array of flags to indicate whether cohort is depleted and
 							     CatchTS_agedistrib squeeze required */
-	
+
 	double **FCcocatch;	      /* Ratio of discards of species x to catch of species y - used to
 								determine discarding if use depend_discard */
 	double **FishingResults;  /* Immediate (this time-step, this box) catch results for
@@ -3253,7 +3421,7 @@ typedef struct
 							     catch statistics for storage and model output */
 	double ****CumCatch;	  /* Cumulative fine scale catch statistics */
 	double ****MPAlist;		  /* List of potential zoning (spatial management) */
-	double **MPA;			  /* Active zoning (spatial management) */ 
+	double **MPA;			  /* Active zoning (spatial management) */
 	double ***Discards;		  /* Current time-step fine scale discard statistics */
 	double ***CumDiscards;	  /* Cumulative fine scale discard statistics */
 	double ***CatchTS_agedistrib;       /* Proportion of time series catch due to each age group */
@@ -3266,52 +3434,72 @@ typedef struct
 	double ***MPAendangeredlist;        /* List of potential zoning (spatial management) based on
 								           PET species needs */
 	double ***RegionalData;   /* Regional management information */
+	
+	double explore_thresh_effort;       /* Threshold proportion of effort (e.g 0.1) beyond which will
+										   expend exploratory fishing in adjacent cells, if fleet
+										   dynamics model uses exploratory fishing */
 	double **CumEffort;		  /* Cumulative effort statistics */
+	double **OldCumEffort;	  /* Previous year's cumulative effort statistics */
+	double *TotOldCumEffort;  /* Total of pervious year's cumulative effort statistics for each fishery */
 	double **Effort;		  /* Current time-step effort statistics */
 	double **OldEffort;		  /* Previous effort statistics */
 	double **RecCatch;		  /* Recreational catch statistics */
 	double **targetspbiom;	  /* Biomass map to condition fisheries effort allocation
 								 and targeting of trips */
 	double ***TACamt;		  /* Array of total allowable catch levels */
+	double ****BiTACamt;	  /* Array of bimonthly total allowable catch levels */
 	double **TAC_trigger;	  /* Array of switches showing if TAC-based closures have been triggered */
 	double **TempCPUE;		  /* CPUE for use in conditioning fisheries effort allocation
 							     and targeting of trips */
 	double **TotCumCatch;	  /* Total cumulative catch over the entire region (or stock) */
+	double **TotCumBiCatch;	  /* Total cumulative bimonthly catch over the entire region (or stock) */
+	double **TripCatch;       /* Total catch taken in this trip - mainly for economically driven effort model */
 	double *totcatch;		  /* Total catch per species in local box - for output storage */
-	double *totCPUE;		  /* Total previous CPUE (to normalise distribution used for 
+	double *totCPUE;		  /* Total previous CPUE (to normalise distribution used for
 							     conditioning fisheries effort allocation and targeting of trips */
 	double *totdiscards;	  /* Total discards per species in local box - for output storage */
 	double *totinitpop;		  /* Array of overall (per species) virgin biomasses */
 	double *totfishpop;		  /* Current per species biomasses */
 	double *totOldEffort;	  /* Array of previous effort levels (for use when
-								 buffering effort changes) */ 
+								 buffering effort changes) */
 	double *totNewEffort;	  /* Array of near future effort levels (for use
 								 when buffering effort changes) */
 
 	double ***POPchange;	  /* Array storing human population change information */
 
-	int ***TAC_over;		  /* Record of groups, stocks and fisheries that have had TAC exceeded */ 
+	int ***TAC_over;		  /* Record of groups, stocks and fisheries that have had TAC exceeded */
 	int **FC_HABITATlike;	  /* Fisheries habitat preferences (accessibility) */
 	int **Port_Fishery;		  /* Array of ports used by each fishery */
-	
+
 	char **fisheryNAME;		  /* Array of fisheries names (as strings so meaningful codes
 							     output in error and log messages) */
 
 	double **phased_out;	  /* Array indicating whether TAC for the group being phased out */
-	double	targ_ref;		  /* Target reference point for assessments and TAC setting */
-	double	lim_ref;		  /* Limit reference point for assessments and TAC setting */	
+	double	targ_refA;		  /* Target reference point A (e.g. B48) for tiered harvest rules */
+	double	targ_refB;		  /* Target reference point B (e.g. B40) for tiered harvest rules */
+	double	targ_refC;		  /* Target reference point C (e.g. B60) for tiered harvest rules */
+	double	targ_refD;		  /* Target reference point D (e.g. B50) for tiered harvest rules */
+	double	lim_ref;		  /* Limit reference point for assessments and TAC setting */
 	double  TAC_multiyr;	  /* Length of CPUE trend before act on TAC resetting */
+	double  TACbound;		  /* Maxmimum proportional increase in TAC above initial level at start of run */
 	double  prop_incTAC;	  /* Proportional increase in TAC when its rising */
 	double  prop_decTAC;	  /* Proportional decrease in TAC when its dropping */
 	double  critCPUE;		  /* Critical drop in CPUE before drop TAC */
 	double  RBCalpha;		  /* Controlling coefficient in tier 4 harvest rule */
 	double  TAC_crit_change;  /* Proportional change before worth making TAC shift */
 
+	double  highgrade_thresh; /* High grading catch composition threshold (if age class typically
+							     makes up less than this proportion of the catch then discard it
+								 if high grading) */
+	double  salethresh;		  /* If a group has a saleprice less than this proportion of the
+							     maximum sale price then it will be discarded under market-driven
+	                             discarding */
+
 	/** Assessment model parameters **/
-	
-	double ****SizeCatch;		   /* Sampled catch */	 
+
+	double ****SizeCatch;		   /* Sampled catch */
 	double ****SizeDiscard;		   /* Sampled discards */
-	
+
 	int			annual_sample;	   /* flag indicating whether an annual sample is being taken */
 	int			flagecosysassess;  /* flag indicating whether ecosystem indicators calculated */
 	int			flagobsdata;	   /* flag indicating whether observer data calculated */
@@ -3331,25 +3519,30 @@ typedef struct
 	double      teatassess;        /* next time diet sampling should occur */
     int         nsbox;      	   /* number of sampling locations */
 	int         nfzones;    	   /* number of fishing zones */
-	int         *nsboxes;   	   /* Identity of the sampling locations */	
+	int         *nsboxes;   	   /* Identity of the sampling locations */
 	int         K_num_tot_assess;  /* Total number of groups in the assessment model */
 	int         K_num_live; 	   /* Total number of living groups in the model */
 	int			K_num_detritus;    /* Total number of detritus groups in the model */
 	int			K_num_eweinvert;   /* Total number of invertebrate groups in the ecopath submodel */
 	int			K_num_charis;      /* Total number of charismatic groups in the model */
-	int         K_num_fishedpsp;   /* Total number of fleets per group */
 	int			K_num_prod;		   /* Number of invertebrates record production for */
 	int			K_num_eat;		   /* Number of invertebrates record comsumption for */
 	int			K_num_invfished;   /* Number of fished invertebrate groups */
 	int			K_num_size;		   /* Number of vertebrate size bins */
 	int			K_num_sampleage;   /* Number of age classes sampled */
-	int			K_num_pelbin;	   /* Number of pelagic bins in biomass size spectra */ 
+	int			K_num_pelbin;	   /* Number of pelagic bins in biomass size spectra */
 	int			K_num_sedbin;	   /* Number of sediment bins in biomass size spectra */
 	int         K_num_abcbin;      /* Number of bins in the ABC curve calculation */
 	int         K_num_trophbin;    /* Number of bins in trophic spectrum */
 	int			maxage;     	   /* Maximum recorded age of any vertebrate in the model */
 	int         maxTL;      	   /* Maximum number of trophic levels for Lindeman network analysis */
 	double      cdz;        	   /* Critical depth defining inshore-offshore break */
+
+	double      **calcFnum;		   /* Array for storing pseudo fishing mortality estimates */
+	double      **calcMnum;		   /* Array for storing pseudo natural mortality estimates */
+	double      **calcNstart;	   /* Array for storing pseudo recruit estimates */
+	double      *estBo;            /* Array for virgn biomass estimates for pseudo assessment */
+	int		    pseudo_assess;     /* Flag indicating whether using pseudo assessments */
 
 	/* Globals to do with calculating system wide indicator values */
 	double	  globalHabstep1;      /* For habitat index */
@@ -3375,19 +3568,35 @@ typedef struct
 
 	char **NAssessNAME;		       /* name of estimated assessment parameters and variables */
 
-	double    Assess_Tol;          /* Fractional convergence tolerance of minimisation 
+	double    Assess_Tol;          /* Fractional convergence tolerance of minimisation
 									routine (Amoeba) for assessments */
+	double    Assess_Btol;         /* Fractional convergence of BrefA calculations */
 	int		  Assess_Max_Int;      /* Maxiumum number of iterations of Amoeba */
+	int		  assessnyr;		   /* Number of years to run out assessment "long term" stability runs */
 
 	char	cabspot[BMSLEN];	   /* pathname for cab.exe for use in integrated assessment */
 	char	cabIfname[BMSLEN];	   /* name of cab input file for use in integrated assessment */
 	char	cabOfname[BMSLEN];	   /* name of cab output file (contains integrated assessment
 									    results to read back into Atlantis) */
 	/** Economic model parameters **/
+	int		MultiPlanEffort;	   /* Economic model in use - Fulton = 1, Holland = 0 */
+	int		econweekly;			   /* Whether finest economically driven effort allocation is weekly or otherwise */
+	int		quota_trading;		   /* Whether quota trading in effect in the economic model */
 	int	    K_num_markets;         /* Number of markets in the model */
-	int     flagnewboat;		   /* Flag indicating whethre new boats are allowed to enter a fishery
+	int		hist_only;	  		   /* Flag indicating whether historic spatial effort used or whether dynamically updated */
+	double  hist_only_timeout;	   /* Day of run when the hist_only flag times out (so can have forced and dynamic periods) */
+	int		stochastic_effort;	   /* Flag indicating whether stochastic or deterministic effort models used */
+	int		fish_withoutQ;	  	   /* Flag indicating whether can fish without quota */
+	int		flagsupp_allowed;	   /* Whether flexible shortterm gear switching/supplementing is allowed */
+	int     flagnewboat;		   /* Flag indicating whether new boats are allowed to enter a fishery
 								      (not always the case in reality as may only have vessel exit strategy
 									  so can contain effort) */
+	int     flagslowsell;          /* Whether want boats to slowly leave fishery if close-run thing or whether want
+								      to sell up as soon as trigger tripped
+									*/
+	int     flagallmonths;         /* Whether adjust effort mon-by-month or through the year simultaneously,
+								      as new knowledge comes in */
+	int		flagswitch;			   /* Flag indicating whether can switch gear at will or not */
 	int		sp_by_sp;			   /* Flag indicating whether trading model treats
 									  species independently or as a single unit */
 	int		flagLease;			   /* Flag indicating which lease price model to use */
@@ -3396,15 +3605,20 @@ typedef struct
 	double	interest_rate;		   /* Interest rate to use in economic calculations */
 	int		yr_horizon;			   /* Number years into the future fishers think during economic calculations */
 
-	double **ECONOMICprms;		   /* Basic economic indicators */
+	double  shorecost;             /* Costs of being ashore - if accumulated cash < than this then will not go to see
+								      unless tot_marg_rent > 0 */
+	double  prop_leave;			   /* Maximum proportion of the fleet that can leave in any non-buyout month */
+	double  prop_switch;		   /* Maximum proportion of the fleet that can switch gears in any month */
+	double  prop_supp;			   /* Maximum proportion of the fleet that can flexibility supplement gears in any month */
+	double  prop_boatbound;        /* Lower bound on proportion of the starting fishery which remains over simulated period */
 	double ***SUBFLEET_ECONprms;   /* Paramters per subfleet / vessel type */
 	double ***ECON_INDprms;		   /* Paramters for calculation of economic indicators
 								      based on ecological and harvest indicators using
 									  functional responses defined by Gerry Geen and
 									  Tom Kompas */
-	double ****QuotaAlloc;		   /* Quota allocation for each subfleet of each fished group 
-									  (equivalent of Rich's Qallocation and purchasedQuota) 
-									  with entry 0 = owned, 1 = leased amounts, 
+	double ****QuotaAlloc;		   /* Quota allocation for each subfleet of each fished group
+									  (equivalent of Rich's Qallocation and purchasedQuota)
+									  with entry 0 = owned, 1 = leased amounts,
 									  2 = target classification (whether target/byproduct/unwanted)
 									  3 = unit cost to catch (per kg), 4 = marginal profit value
 									  5 = current catch, 6 = marginal rent, 7 = utility, */
@@ -3417,13 +3631,23 @@ typedef struct
 	double ****MonthAlloc;		   /* Monthly allocations of fishing effort and expected catch */
 	double ****BoxAlloc;		   /* Array used in effort allocation calculations */
 	double ****SpatialCPUE;		   /* Spatial CPUE map */
-	double **MARKETprms;		   /* Market specific parameters - usually to do with fish prices */
-	double **MARKETmonth;		   /* Month specific market parameters - to capture seasonality
+	double ***MARKETprms;		   /* Market specific parameters - usually to do with fish prices */
+	double ***MARKETmonth;		   /* Month specific market parameters - to capture seasonality
 									  in prices due to demand cycles */
+	double *FUELprms;		       /* Fuel specific parameters - usually to do with fish prices */
+	double *FUELmonth;			   /* Month specific fuel parameters - to capture seasonality in fuel prices */
+	int **Trades;				   /* Record of number of trades per month */ 
 
+	double *****ECONexprice;	   /* Region specific prices */
+	
 	int	   GDP_id;				   /* GDP entry id */
+	int	   FuelCost_id;			   /* Fuel cost entry id */
     FisheryTimeSeries *tsGDP;      /* GDP time series (one for entire model) */
 
+	double recon_buffer;		   /* Size of minimum reconciliation of quota for ITQ */
+	double effort_reduction;       /* Proportion of boats that don't fish each month once debt is crippling */
+	double cripple_nboat;		   /* Proportion of boats that leave the fishery once debt is crippling */
+	int cripple_period;			   /* Number of months before debt considered crippling */ 
 								   /* Coefficients for Newell et al lease price model */
 	double price_Coefft;
 	double price_CoefftSq;
@@ -3435,26 +3659,35 @@ typedef struct
 	double bind_Coefft;
 	double tac_trend_Coefft;
 	double const_Coefft;
-	double GDP_Coefft;	
-	
-	double decom_return_coefft;	    /* Coefficients for vessel exiting model - from Thebaud et al 2006 */
+	double GDP_Coefft;
+
+	double decom_return_coefft;	   /* Coefficients for vessel exiting model - from Thebaud et al 2006 */
 	double resale_coeff;
 	double decom_crew_coefft;
 
-	double switch_return_coefft;	/* Coefficients for vessel fleet switching - from Guyader 2002,
-									   with modifications inspired by Thebaud et al 2006 formulations */
-	double switch_coefft;			
+	double switch_return_coefft;   /* Coefficients for vessel fleet switching - from Guyader 2002,
+								      with modifications inspired by Thebaud et al 2006 formulations */
+	double switch_coefft;
 
-	double min_size_buffer;			/* Minimum bound (on boat size - as a proportion of boat_size_id value)
-									   of boats allowed in a subfleet */
-	double max_size_buffer;			/* Maximum bound (on boat size - as a proportion of boat_size_id value)
-									   of boats allowed in a subfleet */     
+	double min_size_buffer;		   /* Minimum bound (on boat size - as a proportion of boat_size_id value)
+								      of boats allowed in a subfleet */
+	double max_size_buffer;		   /* Maximum bound (on boat size - as a proportion of boat_size_id value)
+								      of boats allowed in a subfleet */
 
-	double perm_coefft;				/* Coefficients for cost of permanent leasing quota vs temporary lease */
-	double buy_coefft;				/* Coefficients for cost of buying quota vs temporary lease */
+	double new_return_coefft;	   /* Coefficients for buying a new vessel - inspired by Guyader 2002,
+								      and Thebaud et al 2006 formulations */
+	double new_coefft;
 
-	double targetscale;				/* Scalar on CPUE distribution so weight for targeting */
+	double perm_coefft;			   /* Coefficients for cost of permanent leasing quota vs temporary lease */
+	double buy_coefft;			   /* Coefficients for cost of buying quota vs temporary lease */
 
+	double targetscale;			   /* Scalar on CPUE distribution so weight for targeting */
+	double prop_within;			   /* Proportion of quota filled when start seeking more */
+	double prop_spareend;		   /* Proportion of quota filled when no longer willing to trade quota */
+
+	int    ntsResid;               /* Number of time series, but as only one its really effectively a flag to say
+	                                  whether this time series is in use or not */
+	int    tsResidtype;			   /* Whether to use interpolated or last valid entries from time-series */
 	int	   *tseconid;	  		   /* Array matching species ids to time series of residuals entry ids */
     FisheryTimeSeries *tsResid;    /* Time series of residuals for the fish price model */
 
@@ -3474,6 +3707,7 @@ typedef struct
 	char **harvestindxNAME;		   /* name of fisheries performance measures */
 	char **manageindxNAME;		   /* name of management performance measures */
 	char **econindxNAME;		   /* name of socioeconomic performance measures */
+	char **SUBFLEETeconindxNAME;   /* subfleet specific socioeconomic parameters and performance measures */
 	char **portindxNAME;		   /* name of port-based socioeconomic performance measures */
 
 	double tepcoefft;			   /* Coefficient for TEP impacts on social acceptance index */
@@ -3516,7 +3750,7 @@ int		createBMSummaryDataFile(char *name, MSEBoxModel *bm);
 int	    readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, int *size, int verifsize);
 void    alloc_names(MSEBoxModel *bm);
 void    readBMEpiData(int fid, int dump, MSEBoxModel *bm);
-void    readBMEpiInfo(int fid, MSEBoxModel *bm); 
+void    readBMEpiInfo(int fid, MSEBoxModel *bm);
 void	readBMphysData(int fid, int dump, MSEBoxModel *bm);
 void	readBMphysInfo(int fid, MSEBoxModel *bm);
 void	readBMTracerData(int fid, int dump, MSEBoxModel *bm);
@@ -3524,7 +3758,7 @@ void	readBMTracerInfo(int fid, MSEBoxModel *bm);
 void	readBMDiagInfo(int fid, MSEBoxModel *bm);
 void	readBMFisheriesInfo(int fid, MSEBoxModel *bm);
 void    read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname, char *varunit, int *id, void (*err)(char *format, ...) );
-void    read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname, 
+void    read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname,
 				char *varunit, int *id, int *rid, void (*err)(char *format, ...));
 void	readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
 void	readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
@@ -3606,85 +3840,97 @@ void    Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 void    TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp);
 
 /* Biological prototypes */
+double Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp);
+
 void    Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp);
 void    Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double *availfish, double ***SP);
 void	Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id,
-						  double PB_DL, double PB_DR, double BB_DL, double BB_DR, 
-						  double sDLscale, double sDRscale, double sDCscale, 
-						  double BO, double BD, double BC, double MBsed, 
-						  double DLsed, double DRsed, double DCsed, double *totSP, 
-						  double *spPREYinfo, double *spGRAZEinfo, double ***spSPinfo, 
+						  double PB_DL, double PB_DR, double BB_DL, double BB_DR,
+						  double sDLscale, double sDRscale, double sDCscale,
+						  double BO, double BD, double BC, double MBsed,
+						  double DLsed, double DRsed, double DCsed, double *totSP,
+						  double *spPREYinfo, double *spGRAZEinfo, double ***spSPinfo,
 						  double **spSPgrazeLive, double ***spSPgrow, double **spSPdead);
-void    Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, 
-			double *sp_CLEAR, double C_sp, double mum_sp, double KL_sp, double KU_sp, 
-			double vl_sp, double ht_sp, double E1_sp, double E2_sp, double EDL_sp, 
+void    Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp,
+			double *sp_CLEAR, double C_sp, double mum_sp, double KL_sp, double KU_sp,
+			double vl_sp, double ht_sp, double E1_sp, double E2_sp, double EDL_sp,
 			double EDR_sp, double KDEP_sp, int sp_feed_while_spawn, int sp_spawn_now,
 			double chrt_mat, double *spPREYinfo, double *spGRAZEinfo,  double *GrazeLive);
-void	Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, double E_SP, 
-					   double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, 
+void	Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, double E_SP,
+					   double EDL_SP, double EDR_SP, double bact_DL, double bact_DR,
 					   double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
-					   double mL_other, double SPgrazeLive, double FDM_SP, 
-					   double FDG_SP, double FDGDL_SP, double FDGDR_SP, double FDL_SP, 
-					   double DL, double DR, double DLsed, double DRsed, double *spPREYinfo, 
-					   double *spGRAZEinfo, double *SPgrazing, double *SPgrowth, 
-					   double *SPreleaseNH, double *SPprodnDL, double *SPprodnDR, 
+					   double mL_other, double SPgrazeLive, double FDM_SP,
+					   double FDG_SP, double FDGDL_SP, double FDGDR_SP, double FDL_SP,
+					   double DL, double DR, double DLsed, double DRsed, double *spPREYinfo,
+					   double *spGRAZEinfo, double *SPgrazing, double *SPgrowth,
+					   double *SPreleaseNH, double *SPprodnDL, double *SPprodnDR,
 					   double *SPmortality, double KDEP_sp);
-void	ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, 
+void	ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,
 				   int clayer, double midpoint, int flagmodel, FILE *llogfp);
 void    Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SC, double availfish,
 							  double grazedfish, double ***SP, FILE *llogfp);
 void	Prey_Avail(int guild, double BO, double BD, double BC, double MBsed, double DLsed, double DRsed,
 				double DCsed, double KDEP_sp, double sDLscale, double sDRscale, double sDCscale,
 				double *spPREYinfo, double *avail_BB);
-void	Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, 
-						int macro_producer, double sp, double DIN, double NH, double NO, 
-						double Si, double FE, double KN_sp, double KS_sp, double KF_sp, 
+void	Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case,
+						int macro_producer, double sp, double DIN, double NH, double NO,
+						double Si, double FE, double KN_sp, double KS_sp, double KF_sp,
 						double IRR, double KI_sp, double OPT_IRR_sp, double mum_sp, double E_sp,
-						double KLYS_sp, double mL_other, double SPmax, double area_hab, 
-						double *sp_growth, double *sp_uptakeNH, double *sp_uptakeNO, 
-						double *sp_uptakeSi, double *sp_uptakeFe, double *sp_lysis, 
+						double KLYS_sp, double mL_other, double SPmax, double area_hab,
+						double *sp_growth, double *sp_uptakeNH, double *sp_uptakeNO,
+						double *sp_uptakeSi, double *sp_uptakeFe, double *sp_lysis,
 						double *sp_mortality, double *sp_maxPhagotrophy, double *hn_sp);
-void    TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, 
+void    TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,
 			int clayer, double midpoint, int flagmodel, double *ansH2Otemp, FILE *llogfp);
 void	TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp);
 void	Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp);
 void	Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp);
-void    Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double SC, double RC, 
-						   double NUMS, int predcase, int chrt, double E1_sp, 
+void    Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double SC, double RC,
+						   double NUMS, int predcase, int chrt, double E1_sp,
 						   double E2_sp, double E3_sp, double E4_sp, double KDEP_sp,
 						   double PB_scale, double BB_scale, double bact_DL, double bact_DR,
 						   double sedbact_DL, double sedbact_DR,
-						   double *spPREYinfo, double *spGRAZEinfo, double ***spSPinfo, 
-						   double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, 
+						   double *spPREYinfo, double *spGRAZEinfo, double ***spSPinfo,
+						   double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp,
 						   double *Mort, double *ReleaseNH, double *ProdnDL, double *ProdnDR);
 
 /* Error checking */
 void	Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall);
-void    MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *epiNETFLUX, int callerid, 
+void    MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *epiNETFLUX, int callerid,
 				  int *fluxid, int *fluxpool, int ncohorts);
-void	PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLUX, 
-			   double *epiNETFLUX, int qnancheck_id, double wcFlux, double wcFlux1, 
-			   double wcFlux2, double wcFlux3, double wcFlux4, double smFlux, double epiFlux, 
+void	PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLUX,
+			   double *epiNETFLUX, int qnancheck_id, double wcFlux, double wcFlux1,
+			   double wcFlux2, double wcFlux3, double wcFlux4, double smFlux, double epiFlux,
 			   double TotFlux, double FishingFlux, FILE *llogfp);
 
 /* Time related prototypes */
 void    TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp);
 void    TimeOYr(MSEBoxModel *bm, double thisday);
 
+/* Dummy routine to use when biology turned off so can quickly test fisheries */
+void	Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp);
+
 /* Fisheries related prototypes */
 void    Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
+void    Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp);
 void	Assess_resources(MSEBoxModel *bm, FILE *llogfp);
 void    FisheryActive(MSEBoxModel *bm, FILE *llogfp);
-void    Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS, 
+void    Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS,
 		 double **FishingRes, double *numsdead, double *waste, int maxdeep, int totaldeep, int nz);
 void    Init_Fisheries_Arrays(MSEBoxModel *bm, int ij);
-void	Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl);
+void	Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp);
 void	Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp);
 void	refresh_FC(MSEBoxModel *bm);
 void	Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp);
 void	setSPid(MSEBoxModel *bm);
 void	Total_effort(MSEBoxModel *bm, FILE *llogfp);
 void    Update_Habitat_Overlap(MSEBoxModel *bm, int b);
+
+/* Sampling error routines */
+double  Add_Error(int er_case, double true_val, double a, double v);
+
+/* Assessment model routines */
+void    Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp);
 
 /* Economics related prototypes */
 void    Annual_Economics(MSEBoxModel *bm, FILE *llogfp);
@@ -3696,7 +3942,17 @@ void	Port_Growth(MSEBoxModel *bm, FILE *llogfp);
 FILE * initLogFile(MSEBoxModel *bm);
 
 /* Halt file creation */
-void initHaltFile(MSEBoxModel *bm);
+void	initHaltFile(MSEBoxModel *bm);
+
+/* Output text file call routines */
+void	Output_Econ_Indx(MSEBoxModel *bm);
+void    Output_Econ_Meas(MSEBoxModel *bm);
+void	Output_EffortSchedule(MSEBoxModel *bm);
+void    Output_Port_Meas(MSEBoxModel *bm);
+void	Output_RealisedSchedule(MSEBoxModel *bm);
+void	Output_Trades(MSEBoxModel *bm);
+void	Report_Annual_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp);
+void	Textfile_Dump(MSEBoxModel *bm, FILE *llogfp);
 
 /* Memory allocation routines */
 double  *****d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5);
@@ -3713,4 +3969,3 @@ void    freeEcology(MSEBoxModel *bm);
 void    freeEconomic(MSEBoxModel *bm);
 void    freeFishery(MSEBoxModel *bm);
 void    modelshutdown(MSEBoxModel *bm);
-

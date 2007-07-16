@@ -78,8 +78,8 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 				case ZGinv_id:  /* Zooplankton */
 					eatnetwk[j+1][z] = sampleeat[sp-2][z];
 					prodnetwk[j+1][z] = sampleprod[sp][z];
-					u = drandom(1, 3);
-					ge = u / 10;
+					u = drandom(1.0, 3.0);
+					ge = u / 10.0;
 					pcalc = ge * eatnetwk[j+1][z];
 					if( pcalc < prodnetwk[j+1][z])
 						prodnetwk[j+1][z] = pcalc;
@@ -100,8 +100,8 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 				case BMDpred_id: /* Cephalopods, prawns and benthos */
 					eatnetwk[j+1][z] = sampleeat[sp-2][z];
 					prodnetwk[j+1][z] = sampleprod[sp][z];
-					u = drandom(1, 3);
-					ge = u / 10;
+					u = drandom(1.0, 3.0);
+					ge = u / 10.0;
 					pcalc = ge * eatnetwk[j+1][z];
 					if( pcalc < prodnetwk[j+1][z])
 						prodnetwk[j+1][z] = pcalc;
@@ -186,9 +186,9 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 				case WHTeata_id:
 				case WDGeatj_id:
 				case WDGeata_id:  /* Vertebrates */
-					if(j/2 - floor(j/2) > 0){
-						aprop = 1 - pop_fraction[0][sp][z];
-						afprop = 1 - pop_fraction[1][sp][z];
+					if(j/2.0 - floor(j/2.0) > 0){
+						aprop = 1.0 - pop_fraction[0][sp][z];
+						afprop = 1.0 - pop_fraction[1][sp][z];
 					}
 					else {
 						aprop = pop_fraction[0][sp][z];
@@ -196,8 +196,8 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 					}
 					eatnetwk[j+1][z] = stockinfo[seat_id][sp][z] * aprop;
 					prodnetwk[j+1][z] = stockinfo[sprod_id][sp][z] * aprop;
-					u = drandom(1, 3);
-					ge = u / 10;
+					u = drandom(1.0, 3.0);
+					ge = u / 10.0;
 					pcalc = ge * eatnetwk[j+1][z];
 					if( pcalc < prodnetwk[j+1][z])
 						prodnetwk[j+1][z] = pcalc;

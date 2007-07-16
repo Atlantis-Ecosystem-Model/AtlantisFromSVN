@@ -21,59 +21,25 @@
 /***********************************************************************************
 Modelling variables for control of processes within the model 
 */
-extern double ****MargRent, ****pi, ***linearPI, **tot_marg_rent,
-	*QuotaRent, *ax, *bx, *portweight, *net_return;
+extern double ****pi, ****friendship_netwk, ***linearPI, ***prop_tow_time, 
+	**tot_marg_rent, **totland,	*ax, *bx, *cx, *portweight, ***net_return, 
+	*maxTargetCatch, *all_pi, *max_demand, *any2spare, *old_effort, *new_effort, 
+	*orig_pi, *raw_pi, *tradeable_quota;
 
-extern int **boats_free, *best_subfleet;
+extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
 
 /* External parameters */
 
-extern double cell_vol, H2Otemp, sec_in_tsz, tot_model_area, X_CN;
+extern double cell_vol, H2Otemp, sec_in_tsz, tot_model_area, X_CN, k_avgcatch, k_varcatch;
 
-extern int it_count, waterboundary;
+extern int it_count, waterboundary, flagcatch;
 
+extern double ***SELchange, ****Qchange, ***Pchange, ***SWEPTchange, ****DISCRDchange;
+
+double k_initEffortThresh;
 /*************************************************************************************
 Model  Parameters 
 */
-/* Initialisation arrays - for paramater readins then they are freed */
-extern double 	*GVP_ecoeffti, *RevLand_ecoeffti, *Revenue_ecoeffti, *Cost_ecoeffti,
-	*Cash_ecoeffti, *Invest_ecoeffti, *CapUtil_ecoeffti, *LeaseQ_ecoeffti,
-	*SaleQ_ecoeffti, *TradeQ_ecoeffti, *CostTon_ecoeffti,
-	*GVP_escalei, *RevLand_escalei, *Revenue_escalei, *Cost_escalei,
-	*Cash_escalei, *Invest_escalei, *CapUtil_escalei, *LeaseQ_escalei,
-	*SaleQ_escalei, *TradeQ_escalei, *CostTon_escalei, 
-	*GVP_escaleBi, *RevLand_escaleBi, *Revenue_escaleBi, *Cost_escaleBi,
-	*Cash_escaleBi, *Invest_escaleBi, *CapUtil_escaleBi, *LeaseQ_escaleBi,
-	*SaleQ_escaleBi, *TradeQ_escaleBi, *CostTon_escaleBi,
-	*GVP_ethreshi, *RevLand_ethreshi, *Revenue_ethreshi, *Cost_ethreshi,
-	*Cash_ethreshi, *Invest_ethreshi, *CapUtil_ethreshi, *LeaseQ_ethreshi,
-	*SaleQ_ethreshi, *TradeQ_ethreshi, *CostTon_ethreshi,	
-	*GVP_eindtypei, *RevLand_eindtypei, *Revenue_eindtypei, *Cost_eindtypei,
-	*Cash_eindtypei, *Invest_eindtypei, *CapUtil_eindtypei, *LeaseQ_eindtypei,
-	*SaleQ_eindtypei, *TradeQ_eindtypei, *CostTon_eindtypei,
-	*midwcCEP_flageconindi, *jigCEP_flageconindi, *midwcFP_flageconindi,
-	*dredgeBFS_flageconindi, *netFD_flageconindi, *netSH_flageconindi,
-	*plineFVO_flageconindi, *pseineFVO_flageconindi, *pseineFP_flageconindi,
-	*trapBMS_flageconindi, *trapFD_flageconindi, *dtrawlBMS_flageconindi,
-	*dtrawlCEP_flageconindi, *dtrawlFD_flageconindi, *dtrawlFDB_flageconindi,
-	*dtrawlFDO_flageconindi, *midwcFD_flageconindi, *dseineFDB_flageconindi,
-	*dlineFD_flageconindi, *dlineFVS_flageconindi, *dlineSH_flageconindi,
-	*diveBG_flageconindi, *pseineFVS_flageconindi, *cullPIN_flageconindi,
-	*recfish_flageconindi, *ptrawlPWN_flageconindi, *dtrawlFBP_flageconindi,
-	*midwcZL_flageconindi, *trapFDE_flageconindi, *dlineFDE_flageconindi,
-	*netFDE_flageconindi, *midwcPWN_flageconindi, *mowMA_flageconindi,
-	*midwcCEP_flagtypeindi, *jigCEP_flagtypeindi, *midwcFP_flagtypeindi,
-	*dredgeBFS_flagtypeindi, *netFD_flagtypeindi, *netSH_flagtypeindi,
-	*plineFVO_flagtypeindi, *pseineFVO_flagtypeindi, *pseineFP_flagtypeindi,
-	*trapBMS_flagtypeindi, *trapFD_flagtypeindi, *dtrawlBMS_flagtypeindi,
-	*dtrawlCEP_flagtypeindi, *dtrawlFD_flagtypeindi, *dtrawlFDB_flagtypeindi,
-	*dtrawlFDO_flagtypeindi, *midwcFD_flagtypeindi, *dseineFDB_flagtypeindi,
-	*dlineFD_flagtypeindi, *dlineFVS_flagtypeindi, *dlineSH_flagtypeindi,
-	*diveBG_flagtypeindi, *pseineFVS_flagtypeindi, *cullPIN_flagtypeindi,
-	*recfish_flagtypeindi, *ptrawlPWN_flagtypeindi, *dtrawlFBP_flagtypeindi,
-	*midwcZL_flagtypeindi, *trapFDE_flagtypeindi, *dlineFDE_flagtypeindi,
-	*netFDE_flagtypeindi, *midwcPWN_flagtypeindi, *mowMA_flagtypeindi;
-
 /**************************************************************************
   Function prototypes 
 */
@@ -95,34 +61,40 @@ void	Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp);
 void	Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp);
 void	Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp);
 void	Economic_Response(MSEBoxModel *bm, FILE *llogfp);
+void	Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp);
+void    Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp);
 void	Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp);
 void	Quota_trade(MSEBoxModel *bm, FILE *llogfp);
 void	Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp);
 void	Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp);
 void	trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, double demand,
-			  double supply, int buyerMonth, int sellerMonth, double max_month_effort, FILE *llogfp);
+			  double supply, int buyerMonth, int sellerMonth, double max_month_effort, double *remain_demand, 
+			  double *remain_supply, FILE *llogfp);
 void	Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp);
 
 /* Economic indicator calculation routines */
-double	EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id);
+double  EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id);
 
 void	Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
 void	Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
 void	Profit_Dependent_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
 void	Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
-void	Output_Econ_Indx(MSEBoxModel *bm);
-void    Output_Econ_Meas(MSEBoxModel *bm);
-void    Output_Port_Meas(MSEBoxModel *bm);
 void	Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp);
 void	Update_Port_Indx(MSEBoxModel *bm, FILE *llogfp);
 void	writeEconInd(FILE *fid, MSEBoxModel *bm);
 void    writeEconMeas(FILE *fid, MSEBoxModel *bm);
+void	writeEffortScehdule(FILE *fid, MSEBoxModel *bm);
 void    writePortMeas(FILE *fid, MSEBoxModel *bm);
+void	writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm);
+void	writeTrades(FILE *fid, MSEBoxModel *bm);
 
 /* Output files */
 FILE * initEconIndFile(MSEBoxModel *bm);
 FILE * initEconMeasFile(MSEBoxModel *bm);
+FILE * initEffortScheduleFile(MSEBoxModel *bm);
 FILE * initPortMeasFile(MSEBoxModel *bm);
+FILE * initRealEffortScheduleFile(MSEBoxModel *bm);
+FILE * initTradesFile(MSEBoxModel *bm);
 
 /* Numerical routines */
-void	quicksort_dir(double *x, double *bx, int n, int ascendflag);
+void	quicksort_dir(double *x, double *bbx, double *ccx, int n, int ascendflag);

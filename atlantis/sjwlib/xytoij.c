@@ -409,7 +409,7 @@ int xytofij(tree *partition, double x, double y, double *ival, double *jval)
 
       u = (iszero(A)) ? -C/B : (-B - sqrt(B*B -4*A*C))/(2*A);
       v_denom = a*u + c;
-      v = (iszero(v_denom)) ? v = (y - h)/g : (x - b*u - d)/v_denom;
+      v = (iszero(v_denom)) ? (y - h)/g : (x - b*u - d)/v_denom;
 
       *ival = i + u;
       *jval = j + v;

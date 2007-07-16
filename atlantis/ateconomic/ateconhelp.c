@@ -26,17 +26,17 @@
 Sorting algorithm to sort quota holders based on profitability - from numerical recipes for C
 
   x is the array to sort 
-  bx is the array to simultaneously rearrage based on the sort
+  bx and cx are the arrays to simultaneously rearrage based on the sort
   n is the dimension 
   ascendflag is a binary flag defining kind of sort to perform (ascending or descending)
   
 */
-void quicksort_dir(double *x, double *bx, int n, int ascendflag)
+void quicksort_dir(double *x, double *bbx, double *ccx, int n, int ascendflag)
 /* Modified from quicksort in numerical recipes so its base 0 (not 1 like in the book)
 and replaced l=1 with simple referral to zero without
 */
 {
-	double a, b, temp;
+	double a, b, c, temp;
 	int i, j, k;
 	int ir = n-1;
 	int jstack = 0;
@@ -49,7 +49,7 @@ and replaced l=1 with simple referral to zero without
 	/* Ascending sort - taken from page 333 of Numerical Recipes in C 
 	   Sorts an array x[0....n-1] into ascending numerical order
 	   using the Quicksort algorithm, while making the corresponding
-	   rearrangement of the array bx[0....n-1].
+	   rearrangement of the arrays bbx[0....n-1] and ccx[0....n-1].
 	   n is input
 	   x is replaced on output by its sorted rearrangement
 	*/
@@ -57,14 +57,17 @@ and replaced l=1 with simple referral to zero without
 		if(ir-l < I_LIM){
 			for(j=l+1; j<=ir; j++){
 				a = x[j];
-				b = bx[j];
+				b = bbx[j];
+				c = ccx[j];
 				for(i=j-1; i>=l; i--){
 					if(x[i] <= a) break;
 					x[i+1] = x[i];
-					bx[i+1] = bx[i];
+					bbx[i+1] = bbx[i];
+					ccx[i+1] = ccx[i];
 				}
 				x[i+1] = a;
-				bx[i+1] = b;
+				bbx[i+1] = b;
+				ccx[i+1] = c;
 			}
 			if(!jstack){
 				break;
@@ -78,38 +81,46 @@ and replaced l=1 with simple referral to zero without
 			*/
 			k = (l+ir) >> 1;
 			SWAP(x[k],x[l+1]);
-			SWAP(bx[k],bx[l+1]);
+			SWAP(bbx[k],bbx[l+1]);
+			SWAP(ccx[k],ccx[l+1]);
 			if(x[l] > x[ir]){
 				SWAP(x[l],x[ir]);
-				SWAP(bx[l],bx[ir]);
+				SWAP(bbx[l],bbx[ir]);
+				SWAP(ccx[l],ccx[ir]);
 			}
 			if(x[l+1] > x[ir]){
 				SWAP(x[l+1],x[ir]);
-				SWAP(bx[l+1],bx[ir]);
+				SWAP(bbx[l+1],bbx[ir]);
+				SWAP(ccx[l+1],ccx[ir]);
 			}
 			if(x[l] > x[l+1]){
 				SWAP(x[l],x[l+1]);
-				SWAP(bx[l],bx[l+1]);
+				SWAP(bbx[l],bbx[l+1]);
+				SWAP(ccx[l],ccx[l+1]);
 			}
 
 			/* Initialise pointers for partitioning */
 			i = l+1;
 			j = ir;
 			a = x[l+1];					/* Partitioning element */
-			b = bx[l+1];
+			b = bbx[l+1];
+			c = ccx[l+1];
 			for(;;){
 				/* Beginning of innermost loop */
 				do i++; while (x[i] < a);	/* Scan up for element > a */	
 				do j--; while (x[j] > a);	/* Scan down for element < a */
 				if(j < i) break;			/* Pointers crossed. Partitioning complete. */
 				SWAP(x[i],x[j]);			/* Exchange elements */
-				SWAP(bx[i],bx[j]);			
+				SWAP(bbx[i],bbx[j]);			
+				SWAP(ccx[i],ccx[j]);			
 				/* End of innermost loop */
 			}
 			x[l+1] = x[j];					/* Insert partitioning element */
-			bx[l+1] = bx[j];
+			bbx[l+1] = bbx[j];
+			ccx[l+1] = ccx[j];
 			x[j] = a; 
-			bx[j] = b;
+			bbx[j] = b;
+			ccx[j] = c;
 			jstack += 2;
 
 			/* Push pointers to larger subarray on stack, process smaller subarray immediately */
@@ -132,7 +143,8 @@ and replaced l=1 with simple referral to zero without
 		ir = n - 1;
 		for(i=0; i<nmid; i++){
 			SWAP(x[i],x[ir-i]);
-			SWAP(bx[i],bx[ir-i]);
+			SWAP(bbx[i],bbx[ir-i]);
+			SWAP(ccx[i],ccx[ir-i]);
 		}
 	}
 	

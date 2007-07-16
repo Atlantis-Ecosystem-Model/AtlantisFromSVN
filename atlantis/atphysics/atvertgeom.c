@@ -143,7 +143,7 @@ void layer_coords(MSEBoxModel *bm)
 	bp->gridz[0] = bp->botz;
 	for(k=0; k<bp->nz; k++) {
 	    bp->gridz[k+1] = bp->gridz[k] + bp->dz[k];
-		bp->cellz[k] = (bp->gridz[k] + bp->gridz[k+1])/2;
+		bp->cellz[k] = (bp->gridz[k] + bp->gridz[k+1])/2.0;
 	}
 
 	/* Sediment values */
@@ -162,7 +162,7 @@ void sed_layer_coords(SedModel *sm)
     sm->gridz[sm->topk] = 0.0;
     for(k=sm->topk; k<sm->nz; k++) {
 	sm->gridz[k+1] = sm->gridz[k] - sm->dz[k];
-	sm->cellz[k] = (sm->gridz[k] + sm->gridz[k+1])/2;
+	sm->cellz[k] = (sm->gridz[k] + sm->gridz[k+1])/2.0;
     }
 }
 

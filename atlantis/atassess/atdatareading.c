@@ -2295,11 +2295,11 @@ values are read in and averaged or totalled ignoring depth structure.
 			if(bm->flagobsdata){
 				for(k=0; k<bm->K_num_vert_sp; k++){
 					for(ij=0; ij<bm->K_num_cohorts; ij++){
-						for(nf=0; nf<bm->K_num_fishedpsp; nf++){
+						for(nf=0; nf<bm->K_num_fisheries; nf++){
 							/* Cumulative catch size data  */
-								biolVERTinfo[bcatchnums_id][k][ij][b] += bm->SizeCatch[k][ij][nf][b];
+							biolVERTinfo[bcatchnums_id][k][ij][b] += bm->SizeCatch[k][ij][nf][b];
 							/* Cumulative discards size data */
-								biolVERTinfo[bdiscards_id][k][ij][b] += bm->SizeDiscard[k][ij][nf][b];
+							biolVERTinfo[bdiscards_id][k][ij][b] += bm->SizeDiscard[k][ij][nf][b];
 						}
 					}
 				}

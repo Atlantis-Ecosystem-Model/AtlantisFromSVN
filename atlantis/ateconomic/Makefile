@@ -1,7 +1,8 @@
 include ../Makefile.inc
 
 OBJECTS = ateconhelp.o ateconindicator.o ateconomic.o ateconomicsetup.o \
-	ateconresponse.o ateconts.o atquota.o ateconeffort.o
+	ateconresponse.o ateconts.o atquota.o ateconeffort.o \
+	ateconio.o
 
 SOURCES = $(OBJECTS:.o=.c)
 

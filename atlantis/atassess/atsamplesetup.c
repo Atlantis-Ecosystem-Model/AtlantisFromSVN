@@ -41,7 +41,7 @@
 void initAssess(MSEBoxModel *bm, FILE *llogfp)
 {
 
-	int i, b, nk, nyr, max_nbs;
+	int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage;
 
 	if( verbose )
 		fprintf(stderr,"Initialise assessment model\n");
@@ -55,9 +55,6 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 	/* Set up group name vectors (for error message clarity) */
 	spNetName = (char **)c_alloc2d(15, bm->K_num_tot_assess);
 	spInvName = (char **)c_alloc2d(15, bm->K_num_invert+bm->K_num_detritus);
-
-	/* Number of fisheries per species */
-	bm->K_num_fishedpsp = tot_target_id;
 
 	printf("Create global assessment box arrays\n");
     bm->nsboxes = (int *)i_alloc1d(bm->nsbox);
@@ -122,7 +119,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 	for(i=0; i<bm->K_num_tot_assess; i++)
 		CON[i] = (int)(CONii[i]);
 
-	/**** Memory allocation *******************************************************
+	/**** Memory allocation *******************************************************/
 	/* NOTES on arrays - particularly sampling arrays and what each vetcor is storing
 
 	1. Groups follow id number given in setConstantID() 
@@ -201,7 +198,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 	/* Fisheries data */
 	agelengthkey = (double ****)d_alloc4d(bm->nfzones,bm->K_num_vert_sp,bm->maxage,bm->K_num_size);
 	agebins = (double ****)d_alloc4d(bm->K_num_size,bm->maxage,bm->nfzones,bm->K_num_vert_sp);
-	fishery = (double ****)d_alloc4d(bm->nbox,bm->K_num_impacted_sp,bm->K_num_fishedpsp,3);
+	fishery = (double ****)d_alloc4d(bm->nbox,bm->K_num_impacted_sp,bm->K_num_fisheries,3);
 	samplenums = (double **)d_alloc2d(3,bm->K_num_sampleage);
 	sizebins = (double *****)d_alloc5d(2,bm->K_num_size,bm->nfzones,bm->K_num_vert_sp,5);
 	
@@ -216,16 +213,25 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 	trueTL = (double **)d_alloc2d(bm->K_num_tot_assess,6);
 
 	/* Temporary data processing arrays */
+	maxageclass = 0;
+	for(nsp=0; nsp<bm->K_num_vert_sp; nsp++){
+		if(bm->SP_prms[nsp][AgeClassSize_id] > maxageclass)
+			maxageclass = (int)(bm->SP_prms[nsp][AgeClassSize_id]);
+	}
+	numageclass = maxageclass * bm->K_num_cohorts;
+
 	altavailfood = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
 	availfood = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
 	biom = (double **)d_alloc2d(bm->nfzones,bm->K_num_vert_sp);
 	globalnums = (double ***)d_alloc3d(2,2,bm->K_num_live-10);
 	nsq = (int ***)i_alloc3d(bm->K_num_size,bm->nfzones,bm->K_num_vert_sp);
 	nums = (double **)d_alloc2d(2,bm->K_num_live-10);
+	num_nyr = (double **)d_alloc2d(2,numageclass);
 	oldbaby = (double **)d_alloc2d(bm->nfzones,bm->K_num_charis);
 	totn = (double *)d_alloc1d(3);	
 	totnums = (double ***)d_alloc3d(bm->nfzones,bm->K_num_vert_sp,4);
 	totsamplebiom = (double **)d_alloc2d(bm->nfzones+1,3);
+	checkedz = (int *)i_alloc1d(bm->nfzones);
 	
 	/* Network calculation arrays */
 	biomnetwk = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
@@ -281,7 +287,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->tassessstart > bm->tstop)
 		nyr = 1;
 	else
-		nyr = (int)((bm->tstop - bm->tassessstart)/(86400 * 365) + 1);
+		nyr = (int)((bm->tstop - bm->tassessstart)/(86400.0 * 365.0) + 1.0);
+
+	CPUEtrend = (double **)d_alloc2d(nyr,bm->K_num_fished_sp);
 
 	nk = bm->K_num_cohorts * nyr + 1;
 	BootResu = (double *)d_alloc1d(nk);
@@ -300,6 +308,12 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 	P = (double **)d_alloc2d(nk,nk);
 	X = (double *)d_alloc1d(nk);
 	Y = (double *)d_alloc1d(nk);
+
+	nkk = (int)(floor(bm->tstop / 365.0));
+	if(nkk < 1)
+		nkk = 1;
+	XX = (double *)d_alloc1d(nkk);
+	YY = (double *)d_alloc1d(nkk);
 	
 	max_nbs = 0;
 	for(i=0; i<bm->K_num_fished_sp; i++){
@@ -313,6 +327,15 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 	ResultToSort = (double *)d_alloc1d(nk);
 	ResultSorted = (double *)d_alloc1d(nk);
 	nbsSort = (int *)i_alloc1d(nk);
+
+		/* Determine maximum vertebrate ageclass size */
+	maxspage = 0;
+	for(i=0; i<bm->K_num_vert_sp; i++){
+		spage = (int) (bm->SP_prms[i][AgeClassSize_id]);
+		if(spage > maxspage)
+			maxspage = spage;
+	}
+	zoneVERTpopratio = (double ****)d_alloc4d(bm->nfzones,maxspage,bm->K_num_cohorts,bm->K_num_fished_sp);
 
 	/* Set up global indexs and constants */
 	setConstantSampleID(bm);
@@ -337,7 +360,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 	datain = 0;
 	firstdata = 1;
 
-	numsteps = (int)(floor(364/bm->tassessinc + 0.5) - 1);
+	numsteps = (int)(floor(364.0/bm->tassessinc + 0.5) - 1.0);
 	
 	return;
 
@@ -358,8 +381,8 @@ void setAssessNameID(MSEBoxModel *bm)
 	sprintf(bm->NAssessNAME[est_top_stock_id], "%s", "Top_Stock");
 	sprintf(bm->NAssessNAME[est_bot_stock_id], "%s", "Bott_Stock");
 	sprintf(bm->NAssessNAME[est_SS_id], "%s", "Sum_Sq");
-	sprintf(bm->NAssessNAME[est_BFM_id], "%s", "B_FM");
-	sprintf(bm->NAssessNAME[est_FrefA_id], "%s", "Fref");
+	sprintf(bm->NAssessNAME[est_FrefA_id], "%s", "FrefA");
+	sprintf(bm->NAssessNAME[est_FrefC_id], "%s", "FrefC");
 	sprintf(bm->NAssessNAME[est_Fcurr_id], "%s", "Fcurr");
 	sprintf(bm->NAssessNAME[est_M_id], "%s", "M_est");
 	sprintf(bm->NAssessNAME[est_Ccurr_id], "%s", "AvgCurrentCatch");

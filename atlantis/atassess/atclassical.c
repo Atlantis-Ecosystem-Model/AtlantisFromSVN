@@ -41,7 +41,7 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp)
 /* This routine calls the appropriate classical assessment method
 (if there is one) for each fished species */
 {
-	int sp, assess_flag_sp, assess_bootstrap_sp, indx;
+	int sp, assess_flag_sp, assess_bootstrap_sp, indx, flag_sp;
 	double mort_sp, pmodel_sp, top_pcnt, bot_pcnt;
 
 	for(indx=0; indx<bm->K_num_fished_sp; indx++){
@@ -50,6 +50,12 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp)
 		SSmin = MAXDOUBLE;
 
 		sp = bm->SPid[indx];
+		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+
+		/* Only bother if group in model */
+		if(!flag_sp)
+			continue;
+
 		assess_flag_sp = (int)(bm->SP_prms[sp][assess_flag_id]);
 		assess_bootstrap_sp = (int)(bm->SP_prms[sp][assess_bootstrap_id]);
 		mort_sp = bm->SP_prms[sp][assess_nat_mort_id];
@@ -86,6 +92,7 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp)
 			break;
 		}
 
+		Estimate_Other_AssessPrm(bm, sp, indx, ofp);
 	}
 
 	return;
@@ -105,12 +112,13 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 	
 	int i, j, nbs, icnt, ipnt, Yr, age, nfunk, Ilow, Ndim, low_p, high_p, med_p, 
 		indxm, indxt, indxb;
-	double yr_effort;
+	double yr_effort, r_est, K_est, B_est, q_est, MSY_med, BMSY, FMSY, Effort_MSY,
+		Fmax, Effort_max;
 	/* Sums of squares */
 	double SS = MAXDOUBLE;
 	double GRD = 1.2;
 	/* Current year since assessment started */
-	int YrMax = (int)((bm->dt - bm->tassessstart)/(86400 * 365)); 
+	int YrMax = (int)((bm->dt - bm->tassessstart)/(86400.0 * 365.0)); 
 
 	/* Number of dimensions in data arrays to be solved */
 	if((int)(prm_sp)){
@@ -146,7 +154,7 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 		back to correct magnitudes when used in ProdCalc()
 		*/
 		for(i=est_r_id; i<est_B0_id+1; i++){
-		  X[i] = 20;
+		  X[i] = 20.0;
 		}
  
 		/** Fit the model using Amoeba **/
@@ -163,10 +171,10 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 			for(j=0; j<Ndim; j++){
 				X[j] = P[i][j];
 			}
-			Y[i] = funk(funkflag, bm->K_num_cohorts, Ndim, YrMax, prm_sp, X, ofp);
+			Y[i] = funk(funkflag, sp, bm->K_num_cohorts, Ndim, YrMax, prm_sp, X, ofp);
 		}
  
-		Amoeba(1, bm->dayt, bm->spNAME[sp], P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, 
+		Amoeba(1, sp, bm->dayt, bm->spNAME[sp], P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, 
 			funkflag, bm->K_num_cohorts, YrMax, prm_sp, &nfunk, &Ilow, ofp);
 
 		
@@ -174,7 +182,7 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 			for(j=0; j<Ndim; j++){
 				X[j] = P[Ilow][j];
 			}
-			SS = funk(funkflag, bm->K_num_cohorts, Ndim, YrMax, prm_sp, X, ofp);
+			SS = funk(funkflag, sp, bm->K_num_cohorts, Ndim, YrMax, prm_sp, X, ofp);
 		} else
 			SS = MAXDOUBLE;	
 
@@ -209,7 +217,7 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 		for(Yr=0; Yr<YrMax+1; Yr++){
 			ITData[Yr] = 0;
 			yr_effort = bm->EffortRecord[Yr][sp][survey_id];
-			ipnt = (int)(icnt*drandom(0, 1) + 1);
+			ipnt = (int)(icnt*drandom(0.0, 1.0) + 1.0);
 			for(age=0; age<bm->K_num_cohorts; age++){
 				ITData[Yr] += (bm->CatchRecord[Yr][sp][age][survey_id] / yr_effort)
 					* exp(BootResu[ipnt]);
@@ -220,9 +228,9 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 
 	/* Determine median, and percentile results for decision support */
 	/* First determine which entry in each list is low, median and high percentile */
-	low_p = (int)(nbs - (bot_pcnt / 100) * nbs);
+	low_p = (int)(nbs - (bot_pcnt / 100.0) * nbs);
 	med_p = (int)(0.5 * nbs);
-	high_p = (int)(nbs - (top_pcnt / 100) * nbs);
+	high_p = (int)(nbs - (top_pcnt / 100.0) * nbs);
 	
 	if(bootstrap > 0){
 		/* Bootstraps to chose between */
@@ -285,18 +293,33 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 		}
 		/* Total biomass */
 		if(NResult[YrMax][est_B_id][0] < MAXDOUBLE){
-			bm->NAssess[sp][est_med_recruit_id] = NResult[YrMax][est_B_id][0];
-			bm->NAssess[sp][est_top_recruit_id] = NResult[YrMax][est_B_id][0];
-			bm->NAssess[sp][est_bot_recruit_id] = NResult[YrMax][est_B_id][0];
+			bm->NAssess[sp][est_med_stock_id] = NResult[YrMax][est_B_id][0];
+			bm->NAssess[sp][est_top_stock_id] = NResult[YrMax][est_B_id][0];
+			bm->NAssess[sp][est_bot_stock_id] = NResult[YrMax][est_B_id][0];
 		}
 	}
 	
 	bm->NAssess[sp][est_SS_id] = SSmin; 
+
+	/* Assessment indices of interest */
+	r_est = bm->NAssess[sp][est_med_recruit_id];
+	K_est = bm->NAssess[sp][est_med_prm2_id];
+	B_est = bm->NAssess[sp][est_med_stock_id];
+	q_est = 1; // FIX - put in actual q estimate here
+	MSY_med = r_est * K_est * 0.25;
+	BMSY = K_est * 0.5;
+	FMSY = r_est * 0.5;
+	Effort_MSY = r_est / (2.0 * q_est + small);
+	Fmax = r_est;
+	Effort_max = r_est / (q_est + small);
+
+	/* FIX - Repeat for bot and top estimates */
+
 	return;
 }
 
 /** Supporting routines required to calculate stock estimates during VPA model fitting **/
-void ProdCalc(int ndim, int nchrt, int YrMax, double prm_sp, FILE *ofp)
+void ProdCalc(int ndim, int sp, int nchrt, int YrMax, double prm_sp, FILE *ofp)
 /* Calculate all aspects of production model, estimate biomass and cpue so can calculate SS */
 {
 	int Yr, model_state, p_dynamic, q_dynamic;
@@ -333,23 +356,23 @@ void ProdCalc(int ndim, int nchrt, int YrMax, double prm_sp, FILE *ofp)
 	}
 
 	/* Assumes latest estimates of r, K, B0 are stored in NEst[YrMax][i] */
-	r = NEst[YrMax][est_r_id] / 100;
-	K = NEst[YrMax][est_K_id] * 1000;
-	B0 = NEst[YrMax][est_B0_id] * 1000;
+	r = NEst[YrMax][est_r_id] / 100.0;
+	K = NEst[YrMax][est_K_id] * 1000.0;
+	B0 = NEst[YrMax][est_B0_id] * 1000.0;
 
 	if(p_dynamic){
 		/* Allow for assymetric production, but constrain so that p>0 always */
 		step1 = max(0.1, NEst[YrMax][est_p_id]);
-		p = step1 / 1000000;
+		p = step1 / 1000000.0;
 	} else
-		p = 1 / 1000000;
+		p = 1.0 / 1000000.0;
 
 	/* Calculate estimates of biomass */
 	NEst[0][est_B_id] = B0;
 	for(Yr=1; Yr<YrMax+1; Yr++){
 		step1 = NEst[Yr-1][est_B_id] / K;
 		step2 = pow(step1,p);
-		Biom_estimate = NEst[Yr-1][est_B_id] + NEst[Yr-1][est_B_id] * (r / p) * (1 - step2)
+		Biom_estimate = NEst[Yr-1][est_B_id] + NEst[Yr-1][est_B_id] * (r / p) * (1.0 - step2)
 			- CTData[Yr];
 		/* Put in constraint to prevent negative biomasses */
 		NEst[Yr][est_B_id] = max(1.0, Biom_estimate);  
@@ -367,7 +390,7 @@ void ProdCalc(int ndim, int nchrt, int YrMax, double prm_sp, FILE *ofp)
 		XX[0] = 1.0;  
 		XX[1] = 1.0;
 
-		LinearRegression(5,XX,ndim,PP,YY,YrMax,ofp);
+		LinearRegression(qlinear_regress,sp,XX,ndim,PP,YY,YrMax,1,ofp);
 
 		/* Get results of regression - need to take exponent as linear
 		regression dealt with logged ratios */
@@ -399,15 +422,15 @@ void ProdCalc(int ndim, int nchrt, int YrMax, double prm_sp, FILE *ofp)
 	}
 
 	/* Calculate MSY */
-	step1 = (p + 1);
-	step2 = ((p + 1) / p);
+	step1 = (p + 1.0);
+	step2 = ((p + 1.0) / p);
 	step3 = pow(step1,step2);
 	NEst[YrMax][est_msy_id] = (r * K) / (step3);
 	
 	return;
 }
 
-void ProdFunkVal(int ndim, int nchrt, int YrMax, double *SS)
+void ProdFunkVal(int ndim, int sp, int nchrt, int YrMax, double *SS)
 /* This routine calculates minisattion criteria for Schaefer Production model fit.
 Not using sum of squares, bur using log likelihood - as suggested in Chapter 10
 of Modelling and Quantitative Methods in Fisheries by Malcolm Haddon */
@@ -460,7 +483,7 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 	/* Number of dimensions in data arrays to be solved */
 	int Ndim = bm->K_num_cohorts;
 	/* Current year since assessment started */
-	int YrMax = (int)((bm->dt - bm->tassessstart)/(86400 * 365)); 
+	int YrMax = (int)((bm->dt - bm->tassessstart)/(86400.0 * 365.0)); 
 
 	/* Data is loaded in the sampling routines FisheriesRecords() and FishEstimates() */
 	/* Set up base data for the optimisation 
@@ -496,10 +519,10 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 			for(j=0; j<Ndim; j++){
 				X[j] = P[i][j];
 			}
-			Y[i] = funk(funkflag, bm->K_num_cohorts, Ndim, YrMax, prm_sp, X, ofp);
+			Y[i] = funk(funkflag, sp, bm->K_num_cohorts, Ndim, YrMax, prm_sp, X, ofp);
 		}
  
-		Amoeba(1, bm->dayt, bm->spNAME[sp], P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, 
+		Amoeba(1, sp, bm->dayt, bm->spNAME[sp], P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, 
 			funkflag, bm->K_num_cohorts, YrMax, prm_sp, &nfunk, &Ilow, ofp);
 
 		
@@ -507,7 +530,7 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 			for(j=0; j<Ndim; j++){
 				X[j] = P[Ilow][j];
 			}
-			SS = funk(funkflag, bm->K_num_cohorts, Ndim, YrMax, prm_sp, X, ofp);
+			SS = funk(funkflag, sp, bm->K_num_cohorts, Ndim, YrMax, prm_sp, X, ofp);
 		} else
 			SS = MAXDOUBLE;	
 
@@ -540,7 +563,7 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 		for(Yr=0; Yr<YrMax+1; Yr++){
 			yr_effort = bm->EffortRecord[Yr][sp][survey_id];
 			for(age=0; age<bm->K_num_cohorts; age++){
-				ipnt = (int)(icnt*drandom(0, 1) + 1);
+				ipnt = (int)(icnt*drandom(0.0, 1.0) + 1.0);
 				IData[Yr][age] = (bm->CatchRecord[Yr][sp][age][survey_id] / yr_effort)
 					* exp(BootResu[ipnt]);
 			}
@@ -550,9 +573,9 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 
 	/* Determine median, and percentile results for decision support */
 	/* First determine which entry in each list is low, median and high percentile */
-	low_p = (int)(nbs - (bot_pcnt / 100) * nbs);
+	low_p = (int)(nbs - (bot_pcnt / 100.0) * nbs);
 	med_p = (int)(0.5 * nbs);
-	high_p = (int)(nbs - (top_pcnt / 100) * nbs);
+	high_p = (int)(nbs - (top_pcnt / 100.0) * nbs);
 	pchrt = bm->K_num_cohorts-1;
 	
 	if(bootstrap > 0){
@@ -704,10 +727,10 @@ void SolveBack(int Yr, int age, int ndim, double M_sp)
 	Fmax = 3;
 	CTarg = CData[Yr-1][age-1];
 	for(II=0; II<ndim; II++){
-		FF = (Fmin + Fmax) / 2;
+		FF = (Fmin + Fmax) / 2.0;
 		ZZ = M_sp + FF;
 		Nback = NEst[Yr][age] * exp(ZZ);
-		CProj = (FF / ZZ) * Nback * (1 - exp(-ZZ));
+		CProj = (FF / ZZ) * Nback * (1.0 - exp(-ZZ));
 		if(fabs(CProj - CTarg) < 0.001){
 			F[Yr-1][age-1] = FF;
 			NEst[Yr-1][age-1] = Nback;
@@ -748,7 +771,7 @@ void VPAFunkVal(int ndim, int nchrt, int YrMax, double *SS)
 				Error = log(IData[Yr][age]) - log(NEst[Yr][age] * Qval);
 				Resu[Yr][age] = Error;
 				IDatahat[Yr][age] = NEst[Yr][age] * Qval;
-				*SS += Error * Error;
+				(*SS) += Error * Error;
 			}
 		}
 	}
@@ -814,8 +837,8 @@ void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, doub
 
 		/** Get biomass estimate **/
 		med_biom += stockinfo[sbiomass_id][sp][z];
-		bot_biom += (bot_pcnt / 100) * stockinfo[sbiomass_id][sp][z];
-		top_biom += (top_pcnt / 100) * stockinfo[sbiomass_id][sp][z];
+		bot_biom += (bot_pcnt / 100.0) * stockinfo[sbiomass_id][sp][z];
+		top_biom += (top_pcnt / 100.0) * stockinfo[sbiomass_id][sp][z];
 
 		/** Get recruitment estimate **/
 		/* Get Biomass of young-of-year */
@@ -824,8 +847,8 @@ void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, doub
 			biom_yoy += individVERTinfo[ibiomass_id][i][sp][z] * agelengthkey[i][0][sp][z];
 		}
 		med_recruit += biom_yoy;
-		bot_recruit += (bot_pcnt / 100) * biom_yoy;
-		top_recruit += (top_pcnt / 100) * biom_yoy;
+		bot_recruit += (bot_pcnt / 100.0) * biom_yoy;
+		top_recruit += (top_pcnt / 100.0) * biom_yoy;
 	}
 
 	/** Save recruitmemt **/
@@ -842,6 +865,7 @@ void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, doub
 	bm->NAssess[sp][est_med_prm2_id] = 0.0;
 	bm->NAssess[sp][est_top_prm2_id] = 0.0;
 	bm->NAssess[sp][est_bot_prm2_id] = 0.0;
+	bm->NAssess[sp][est_SS_id] = 0.0;
 
 	/** Save biomasses **/
 	/* Median */
@@ -856,8 +880,378 @@ void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, doub
 	return;
 }
 
+/********************** Estimating other assessment parameters *****************
+BFM
+FrefA
+Fcurr
+M
+Ccurr
+Cslope
+numyr
+CPUEnow
+CPUEstart  
+*/
+void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
+{
+	double tempF, calcM, calcF, calcZ, spawn_biom1, spawn_biom2, tempF2, BrefC, sp_SN,
+		weight, V, M, num_rec1, num_rec2, calcB1, calcB2, minend_N, maxend_N, clear,
+		Fcurr, BrefA, reldiff, ratiodiff, diff, currentcatch, currenteffort, this_N,
+		this_CPUE, current_slope, E1_sp, start_N, end_N, catch_N, popratio, totDead_N,
+		calcE, calcB, calcC, step1, step2, sp_RN, tbiom1, tbiom2;
+	int chrt, z, ai, na, nc, nyr, not_done, nf, ij, ny, reset_yes, do_debug,
+		nc_remain, yrs_included, minnc, min_remain, maxnc, max_remain, thisai,
+		oldest_age, youngest_age, testai, all_done, pred, counter;
+	double Balpha = bm->NAssess[sp][est_balpha_id];
+	double Bbeta = bm->NAssess[sp][est_bbeta_id];
+	double KWSR_sp = bm->SP_prms[sp][KWSR_id];
+	double KWRR_sp = bm->SP_prms[sp][KWRR_id];
+	double mL = bm->SP_prms[sp][mL_id];
+	double mQ = bm->SP_prms[sp][mQ_id];
+	double KSPA_sp = bm->SP_prms[sp][KSPA_id];
+	double FSP_sp = bm->SP_prms[sp][FSP_id];
+	int va50 = (int)(bm->SP_prms[sp][Age50pcntV_id]);
+	int va95 = (int)(bm->SP_prms[sp][Age95pcntV_id]);
+	int nageclass = (int)(bm->K_num_cohorts * bm->SP_prms[sp][AgeClassSize_id]);
+	int nagemat = (int)(bm->SP_prms[sp][age_mat_id]);
+	int sp_AgeClassSize = (int)(bm->SP_prms[sp][AgeClassSize_id]);
+	int assess_flag_sp = (int)(bm->SP_prms[sp][assess_flag_id]);
+
+	if(bm->debug && (bm->debug == debug_assess))
+		do_debug = 1;
+	else
+		do_debug = 0;
+
+	nagemat *= sp_AgeClassSize;
+
+	/** Natural mortality (M) and current fishing mortality (Fcurr) estimation **/
+
+	/* start_N = numbers in first cohort available to the fishery (use age given by va95) */
+	nc = (int)(floor(va95 / bm->SP_prms[sp][AgeClassSize_id]));
+	nc_remain = va95 % sp_AgeClassSize;
+	yrs_included = nageclass - va95;
+	start_N = 0;
+	end_N = 0;
+	catch_N = 0;
+	minend_N = MAXDOUBLE;
+	minnc = 0;
+	min_remain = 0;
+	maxend_N = 0;
+	maxnc = 0;
+	max_remain = 0;
+	for(z=0; z<bm->nfzones; z++){
+		popratio = zoneVERTpopratio[sp][nc][nc_remain][z];
+		start_N += individVERTinfo[istocknums_id][nc][sp][z] * stockinfo[sstocknums_id][sp][z] * popratio;
+		nc = bm->K_num_cohorts - 1;
+		nc_remain = sp_AgeClassSize - 1;
+		popratio = zoneVERTpopratio[sp][nc][nc_remain][z];
+		end_N += individVERTinfo[istocknums_id][nc][sp][z] * stockinfo[sstocknums_id][sp][z] * popratio;
+
+		for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
+			for(ai=0; ai<sp_AgeClassSize; ai++){
+				thisai = chrt * sp_AgeClassSize + ai;
+				popratio = zoneVERTpopratio[sp][chrt][ai][z];
+				if(thisai >= va95){
+					catch_N += individVERTinfo[icatchnums_id][chrt][sp][z] * stockinfo[scatchnums_id][sp][z] * popratio;
+				}
+				this_N = individVERTinfo[icatchnums_id][chrt][sp][z] * stockinfo[scatchnums_id][sp][z] * popratio;
+
+				if(this_N < minend_N){
+					minnc = chrt;
+					min_remain = ai;
+					minend_N = this_N;
+				}
+
+				if(this_N > maxend_N){
+					maxnc = chrt;
+					max_remain = ai;
+					maxend_N = this_N;
+				}
+			}
+		}
+	}
+	if(start_N - end_N > 0){
+		/* Easy case */
+		totDead_N = start_N - end_N;
+		calcZ = (1.0 / yrs_included) * (log(start_N / (start_N - catch_N - totDead_N + small)));;
+		calcM = (1.0 / yrs_included) * (log(start_N / (start_N - totDead_N + small)));
+		calcF = calcZ - calcM;
+	} else {
+		/* More complex case - redo with smallest and largest ageclasses */
+		oldest_age = maxnc * sp_AgeClassSize + max_remain;
+		youngest_age = minnc * sp_AgeClassSize + min_remain;
+
+		if(oldest_age > youngest_age){
+			if(oldest_age >= va95)
+				testai = va95;
+			else if(oldest_age >= va50)
+				testai = va50;
+			else
+				testai = 0;
+
+			start_N = 0;
+			end_N = 0;
+			for(z=0; z<bm->nfzones; z++){
+				popratio = zoneVERTpopratio[sp][maxnc][max_remain][z];
+				start_N += individVERTinfo[istocknums_id][maxnc][sp][z] * stockinfo[sstocknums_id][sp][z] * popratio;
+				popratio = zoneVERTpopratio[sp][minnc][min_remain][z];
+				end_N += individVERTinfo[istocknums_id][minnc][sp][z] * stockinfo[sstocknums_id][sp][z] * popratio;
+				catch_N = 0;
+				all_done = 0;
+				for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
+					if(all_done)  // Stop if already done oldest ageclass 
+						break;
+					for(ai=0; ai<sp_AgeClassSize; ai++){
+						all_done = 0;
+						thisai = chrt * sp_AgeClassSize + ai;
+						if(thisai > oldest_age){ // Stop if already done oldest ageclass 
+							all_done = 1;
+							break;
+						}
+						popratio = zoneVERTpopratio[sp][chrt][ai][z];
+						if(thisai >= testai){
+							catch_N += individVERTinfo[icatchnums_id][chrt][sp][z] * stockinfo[scatchnums_id][sp][z] * popratio;
+						}
+						this_N = individVERTinfo[icatchnums_id][chrt][sp][z] * stockinfo[scatchnums_id][sp][z] * popratio;
+					}
+				}
+			}
+			yrs_included = oldest_age - youngest_age;
+			totDead_N = start_N - end_N;
+			calcZ = (1.0 / yrs_included) * (log(start_N / (start_N - catch_N - totDead_N + small)));;
+			calcM = (1.0 / yrs_included) * (log(start_N / (start_N - totDead_N + small)));
+			calcF = calcZ - calcM;
+		} else {
+			/* All else fails use perfect knowledge */
+			fprintf(ofp,"Time: %e, had to cheat for %s M estimation\n",	bm->dayt, bm->spNAME[sp]);
+			/* Do natural and fishing mortality estimate based on the first year adults */
+			calcE = 0;
+			calcC = 0;
+			calcB = 0;
+			nc = nagemat;
+			nc_remain = 0;
+			for(z=0; z<bm->nfzones; z++){
+				popratio = zoneVERTpopratio[sp][nc][nagemat][z];
+				calcB += individVERTinfo[istocknums_id][nc][sp][z] * stockinfo[sstocknums_id][sp][z] * popratio;
+				calcC += individVERTinfo[icatchnums_id][nc][sp][z] * stockinfo[scatchnums_id][sp][z] * popratio;
+				step1 = (mL + mQ * calcB) * calcB;
+				step2 = calcB * calcB / (step1 + small);
+				calcE += (mL + mQ * step2) * step2;	/* Other mortality */
+				for(pred=0; pred<bm->K_num_vert_sp; pred++){
+					/* Predation mortality */
+					E1_sp = bm->SP_prms[pred][E1_id];
+					step1 = bm->pSPVERTeat[pred][sp][adult_id][adult_id] * stockinfo[scatchnums_id][sp][z] * popratio;
+					clear = bm->C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->mum_spVERT[sp][nagemat]);
+					calcE += clear * step1;
+				}
+			}
+			start_N = calcC + calcB + calcE;
+			calcF = log(start_N / (start_N - calcC + small));;
+			calcM = log(start_N / (start_N - calcE + small));
+		}
+	}
+	bm->NAssess[nid][est_M_id] = calcM;
+	bm->NAssess[nid][est_Fcurr_id] = calcF;
+	Fcurr = calcF;
+	M = calcM;
+
+	/** Fishing mortality parameters **/
+	/* Calculate virgin biomass estimate */
+	tempF = calcM;
+	for(na=0; na<nageclass; na++){
+		nc = (int)(floor(na / bm->SP_prms[sp][AgeClassSize_id]));
+		num_nyr[na][est1_id] = initVERTinfo[sp][nc][DEN_id] / bm->SP_prms[sp][AgeClassSize_id];
+	}
+	for(nyr=0; nyr<bm->assessnyr; nyr++){
+		spawn_biom1 = 0;
+		for(na=nageclass-1; na>0; na--){
+			V = 1.0 / (1.0 + exp(-log(19) * ((na - va50) / (va95 - va50 + small))));
+			num_nyr[na][est1_id] = num_nyr[na-1][est1_id] * exp(-M);				// Unfished case
+			nc = (int)(floor(na / bm->SP_prms[sp][AgeClassSize_id]));
+			weight = initVERTinfo[sp][nc][SN_id] + initVERTinfo[sp][nc][RN_id];
+			if(na > nagemat - 1){
+				spawn_biom1 += num_nyr[na][est1_id] * weight;
+			}
+		}
+		num_rec1 = (0.5 * spawn_biom1 * Balpha / (Bbeta + 0.5 * spawn_biom1)) / (KWRR_sp + KWSR_sp); 
+		num_nyr[0][est1_id] = num_rec1;
+	}
+	calcB1 = 0;
+	for(na=0; na<nageclass; na++){
+		nc = (int)(floor(na / bm->SP_prms[sp][AgeClassSize_id]));
+		weight = initVERTinfo[sp][nc][SN_id] + initVERTinfo[sp][nc][RN_id];
+		calcB1 += num_nyr[na][est1_id] * weight;
+	}
+	/* Convert to tonnes */
+	bm->estinitpop[sp] = calcB1 * bm->X_CN * mg_2_tonne;
+	
+	/* Calculate FrefA and FrefC */
+	not_done = 1;
+	tempF = Fcurr;
+	tempF2 = Fcurr;
+	BrefA = bm->targ_refA * bm->estinitpop[nid];
+	BrefC = bm->targ_refC * bm->estinitpop[nid];
+	while(not_done){
+		/* Run model forward to see what biomass is reached with current F and M values and then scale F until
+		   end up with desired Fref points */
+		for(na=0; na<nageclass; na++){
+			nc = (int)(floor(na / bm->SP_prms[sp][AgeClassSize_id]));
+			num_nyr[na][est1_id] = initVERTinfo[sp][nc][DEN_id] / bm->SP_prms[sp][AgeClassSize_id];
+			num_nyr[na][est2_id] = initVERTinfo[sp][nc][DEN_id] / bm->SP_prms[sp][AgeClassSize_id];
+		}
+		for(nyr=0; nyr<bm->assessnyr; nyr++){
+			spawn_biom1 = 0;
+			spawn_biom2 = 0;
+			for(na=nageclass-1; na>0; na--){
+				V = 1.0 / (1.0 + exp(-log(19) * ((na - va50) / (va95 - va50 + small))));
+				num_nyr[na][est1_id] = num_nyr[na-1][est1_id] * exp(-M - V * tempF);
+				num_nyr[na][est2_id] = num_nyr[na-1][est2_id] * exp(-M - V * tempF2);
+				nc = (int)(floor(na / bm->SP_prms[sp][AgeClassSize_id]));
+				sp_SN = initVERTinfo[sp][nc][SN_id];
+				sp_RN = initVERTinfo[sp][nc][RN_id];
+				weight = sp_SN + sp_RN;
+
+				if(na > nagemat - 1){
+					spawn_biom1 += num_nyr[na][est1_id] * bm->FSPB[sp][nc] * Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
+					spawn_biom2 += num_nyr[na][est2_id] * bm->FSPB[sp][nc] * Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
+				}
+				tbiom1 += num_nyr[na][est1_id] * weight;
+				tbiom2 += num_nyr[na][est2_id] * weight;
+			}
+			num_rec1 = (0.5 * spawn_biom1 * Balpha / (Bbeta + 0.5 * tbiom1)) / (KWRR_sp + KWSR_sp); 
+			num_rec2 = (0.5 * spawn_biom2 * Balpha / (Bbeta + 0.5 * tbiom2)) / (KWRR_sp + KWSR_sp); 
+			num_nyr[0][est1_id] = num_rec1;
+			num_nyr[0][est2_id] = num_rec2;
+		}
+		calcB1 = 0;
+		calcB2 = 0;
+		for(na=0; na<nageclass; na++){
+			nc = (int)(floor(na / bm->SP_prms[sp][AgeClassSize_id]));
+			weight = initVERTinfo[sp][nc][SN_id] + initVERTinfo[sp][nc][RN_id];
+			calcB1 += num_nyr[na][est1_id] * weight;
+			calcB2 += num_nyr[na][est2_id] * weight;
+		}
+		calcB1 *= bm->X_CN * mg_2_tonne;	// Convert to tonnes
+		calcB2 *= bm->X_CN * mg_2_tonne;	// Convert to tonnes
+		/* Check against desired reference level - BrefA */
+		reldiff = fabs(calcB1 - BrefA) / (BrefA + small);
+		ratiodiff = calcB1 / (BrefA + small);
+		if(reldiff > bm->Assess_Btol){
+			not_done = 1;
+			if(!tempF && (ratiodiff > 1.0)){
+				tempF = M;
+				if(do_debug){
+					fprintf(ofp,"Time: %e %s reset tempF = M (%e)\n", bm->dayt, bm->spNAME[sp], M);
+				}
+			} else {
+				diff = 1.0 - log(1.0 / ratiodiff);
+				tempF *= diff;
+			}
+		} else {
+			not_done = 0;
+			diff = 1;
+		}
+
+		if(do_debug){
+			fprintf(ofp,"Time: %e %s calcB1: %e, BrefA: %e, reldiff: %e, ratiodiff: %e, diff: %e, nageclass: %d\n", 
+				bm->dayt, bm->spNAME[sp], calcB1, BrefA, reldiff, ratiodiff, diff, nageclass);
+		}
+
+		/* Check against desired reference level - BrefC */
+		reldiff = fabs(calcB2 - BrefC) / (BrefC + small);
+		ratiodiff = calcB2 / (BrefC + small);
+		if(reldiff > bm->Assess_Btol){
+			not_done = 1;
+			if(!tempF2 && (ratiodiff > 1.0)){
+				tempF2 = M;
+				if(do_debug){
+					fprintf(ofp,"Time: %e %s reset tempF2 = M (%e)\n", bm->dayt, bm->spNAME[sp], M);
+				}
+			} else {
+				diff = 1.0 - log(1.0 / ratiodiff);
+				tempF2 *= diff;
+			}
+		} else {
+			not_done = 0;
+			diff = 1;
+		}
+
+		if(do_debug){
+			fprintf(ofp,"Time: %e %s calcB2: %e, BrefC: %e, reldiff: %e, ratiodiff: %e, diff: %e, nageclass: %d\n", 
+				bm->dayt, bm->spNAME[sp], calcB2, BrefC, reldiff, ratiodiff, diff, nageclass);
+		}
+
+		if(_isnan(tempF))
+			quit("Time: %e, %s was assessed as needing INF F - clearly wrong!\n", bm->dayt, bm->spNAME[sp]);
+
+		counter++;
+
+		if(counter > 3)
+			not_done = 0;
+	}
+	bm->NAssess[nid][est_FrefA_id] = tempF;
+	bm->NAssess[nid][est_FrefC_id] = tempF2;
+
+	/** Estimate CPUE slope parameters **/
+	currentcatch = 0;
+	currenteffort = 0;
+
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		currentcatch += bm->TotCumCatch[sp][nf];
+		for(ij=0; ij<bm->nbox; ij++){
+			currenteffort += bm->CumEffort[nf][ij];
+		}
+	}
+	this_CPUE = currentcatch / (currenteffort + small);
+	bm->NAssess[nid][est_Ccurr_id] = currentcatch;
+
+	if(bm->thisyear){
+		/* Check slope */
+		current_slope = bm->NAssess[nid][est_Cslope_id];
+
+		reset_yes = 0;
+		if((current_slope > 0) && (this_CPUE < bm->NAssess[nid][est_CPUEstart_id]))
+			reset_yes = 1;
+		if((current_slope < 0) && (this_CPUE > bm->NAssess[nid][est_CPUEstart_id]))
+			reset_yes = 1;
+	} else {
+		reset_yes = 1;
+	}
+
+	if(reset_yes){
+		bm->NAssess[nid][est_CPUEstart_id] = this_CPUE;
+		bm->NAssess[nid][est_CPUEnow_id] = this_CPUE;
+		bm->NAssess[nid][est_Cslope_id] = 0;
+		bm->NAssess[nid][est_numyr_id] = 1;
+		CPUEtrend[nid][0] = this_CPUE;
+	} else {
+		bm->NAssess[nid][est_CPUEnow_id] = this_CPUE;
+		ny = (int)(bm->NAssess[nid][est_numyr_id]);
+		CPUEtrend[nid][ny] = this_CPUE;
+		bm->NAssess[nid][est_numyr_id]++;
+
+		/* Estimate slope of CPUE trend - FIX enable linear regression (check how to initialise it)
+		for(i=0; i<bm->NAssess[nid][est_numyr_id]; i++){
+			XX[0] = CPUEtrend[nid][i];  
+			XX[1] = i;
+		}
+		for(i=bm->NAssess[nid][est_numyr_id]; i<floor(bm->tstop / 365.0); i++){
+			XX[0] = 0;  
+			XX[1] = 1;
+		}	
+		LinearRegression(CPUE_linear_regress, sp, XX, 2, PP, YY, bm->NAssess[nid][est_numyr_id], 0, llogfp);
+
+		As interim calculation method use rise over run
+		*/
+		bm->NAssess[nid][est_Cslope_id] = (bm->NAssess[nid][est_CPUEnow_id] - bm->NAssess[nid][est_CPUEstart_id]) / bm->NAssess[nid][est_numyr_id];
+
+	}
+
+
+	return;
+}
+
 /********************** Model fitting function (funk) **************************/
-double funk(int funkflag, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp)
+double funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp)
 {
 	int age, i;
 	double SS = 0;
@@ -871,8 +1265,8 @@ double funk(int funkflag, int nchrt, int ndim, int YrMax, double prm_sp, double 
 			NEst[YrMax][i] = exp(X[i]);
 		}
 
-		ProdCalc(ndim,nchrt,YrMax,prm_sp,ofp);
-		ProdFunkVal(ndim,nchrt,YrMax,&SS);
+		ProdCalc(ndim,sp,nchrt,YrMax,prm_sp,ofp);
+		ProdFunkVal(ndim,sp,nchrt,YrMax,&SS);
 
 		if(SS < SSmin)
 			SSmin = SS;
@@ -898,9 +1292,16 @@ double funk(int funkflag, int nchrt, int ndim, int YrMax, double prm_sp, double 
 	case CAB_model: /* Integrated assessment functions */
 	case CAB_mimic: /* Integrated assessment mimic */
 		break;
-	case linear_regress: /* Linear regression */
+	case qlinear_regress: /* Linear regression */
 
 		RegressionFunkVal(ndim,YrMax,X,&SS);
+
+		ans = SS;
+
+		break;
+	case CPUE_linear_regress: /* Linear regression */
+
+		RegressionCPUEFunkVal(ndim,sp,YrMax,X,&SS);
 
 		ans = SS;
 
@@ -916,7 +1317,7 @@ double funk(int funkflag, int nchrt, int ndim, int YrMax, double prm_sp, double 
 /*********************************************************************************************/
 /* Linear regression - least squares fitting of line y = b + ax */
 
-void LinearRegression(int funkflag, double *X, int ndim, double **P, double *Y, int YrMax, FILE *ofp)
+void LinearRegression(int funkflag, int sp, double *X, int ndim, double **P, double *Y, int YrMax, int ESTQ, FILE *ofp)
 /* This routine fits a linear regression model of the form Y = A1 + A2*X by doing
 least squares minimisation using amoeba */
 {
@@ -937,17 +1338,17 @@ least squares minimisation using amoeba */
 		for(j=0; j<ndim; j++){
 			X[j] = P[i][j];
 		}
-		Y[i] = funk(funkflag, ndim, ndim, YrMax, 1.0, X, ofp);
+		Y[i] = funk(funkflag, sp, ndim, ndim, YrMax, 1.0, X, ofp);
 	}
 
-	AmoebaL(P, Y, ndim, 0.001, 1000, funkflag, ndim, YrMax, 1.0, &nfunk, &Ilow, ofp);
+	AmoebaL(P, Y, ndim, 0.001, 1000, funkflag, ndim, YrMax, 1.0, sp, &nfunk, &Ilow, ofp);
 
 	if(nfunk <= 1000){
 		for(j=0; j<ndim; j++){
 			X[j] = P[Ilow][j];
 		}
-		SS = funk(funkflag, ndim, ndim, YrMax, 1.0, X, ofp);
-	} else {
+		SS = funk(funkflag, sp, ndim, ndim, YrMax, 1.0, X, ofp);
+	} else if(ESTQ){
 		SS = MAXDOUBLE;	
 
 		for(j=0; j<ndim; j++){
@@ -971,8 +1372,9 @@ least squares minimisation using amoeba */
 
 }
 
+
 void RegressionFunkVal(int ndim, int YrMax, double *X, double *SS)
-/* Routine calculating sums of squares for linear regression line  y = a + bx*/
+/* Routine calculating sums of squares for linear regression line  y = a + bx */
 {
 	int Yr;
 	double a, b, y, Error;
@@ -983,6 +1385,26 @@ void RegressionFunkVal(int ndim, int YrMax, double *X, double *SS)
 	for(Yr=0; Yr<YrMax+1; Yr++){
 		y = a + b * Yr;
 		Error = NEst[Yr][est_q_id] - y;
+		(*SS) += Error * Error; 
+	}
+	
+
+	return;
+
+}
+
+void RegressionCPUEFunkVal(int ndim, int nid, int YrMax, double *X, double *SS)
+/* Routine calculating sums of squares for linear regression line  y = a + bx */
+{
+	int Yr;
+	double a, b, y, Error;
+
+	a = X[0];
+	b = X[1];
+
+	for(Yr=0; Yr<YrMax+1; Yr++){
+		y = a + b * Yr;
+		Error = CPUEtrend[nid][Yr] - y;
 		*SS += Error * Error; 
 	}
 	
@@ -1019,3 +1441,348 @@ void CalcPercentile(double *EstToSort, double *SortedResults, int *SortRank, int
 
 	return;
 }
+
+/**********************************************************************************************
+Pseudo assessent for use when not using full assessment survey code, but still want harvest
+rules in dynamic effort model
+*/
+void Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp)
+{
+	int na, nc, nyr, not_done, nf, ij, ny, reset_yes, nreset1, nreset2, do_debug,
+		va50, va95, nageclass, nagemat, nid, counter, tier, update_date, sp_AgeClassSize;
+	double tempF, spawn_biom2, weight, V, M, num_rec2, calcZ, calcF, spawn_biom1, num_rec1, 
+		calcB2, Fcurr, BrefA, reldiff, ratiodiff, diff, natDead_N, sp_SN, sp_RN, calcB1,
+		currentcatch, currenteffort, this_CPUE, current_slope, start_N, calcM, tbiom1,
+		catch_N, Balpha, Bbeta, KWSR_sp, KWRR_sp, temp, mort_scale, KSPA_sp, FSP_sp,
+		tempF2, BrefC, tbiom2, prevF, prevF2, prevR, prevR2, avgF;
+
+	if(bm->debug && (bm->debug == debug_assess))
+		do_debug = 1;
+	else
+		do_debug = 0;
+
+	nid = sp;
+
+	printf("Assessing %s\n", bm->spNAME[sp]);
+
+	/* Parameters */
+	tier = (int)(bm->SP_prms[nid][tier_id]);
+	Balpha = bm->SP_prms[sp][BHalpha_id];
+	Bbeta = bm->SP_prms[sp][BHbeta_id];
+	KWSR_sp = bm->SP_prms[sp][KWSR_id];
+	KWRR_sp = bm->SP_prms[sp][KWRR_id];
+	KSPA_sp = bm->SP_prms[sp][KSPA_id];
+	FSP_sp = bm->SP_prms[sp][FSP_id];
+	va50 = (int)(bm->SP_prms[sp][Age50pcntV_id]);
+	va95 = (int)(bm->SP_prms[sp][Age95pcntV_id]);
+	nageclass = (int)(bm->K_num_cohorts * bm->SP_prms[sp][AgeClassSize_id]);
+	nagemat = (int)(bm->SP_prms[sp][age_mat_id]);
+	sp_AgeClassSize = (int)(bm->SP_prms[sp][AgeClassSize_id]);
+	update_date = (int)(bm->SP_prms[sp][calcupdate_date_id]);
+
+	nagemat *= sp_AgeClassSize;
+	
+	/* Biomass - in wet weight */
+	bm->NAssess[sp][est_med_stock_id] = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
+	bm->estinitpop[nid] = bm->estBo[sp];
+
+	if(bm->debug == debug_assess)
+		fprintf(ofp,"Time: %e %s stock: %e Bo: %e\n", bm->dayt, bm->spNAME[sp], bm->NAssess[sp][est_med_stock_id], bm->estinitpop[nid]);
+
+	/* Mortality estimates */
+	if(update_date > 182){
+		/* If restarted records within last 6 months use previous
+		   year's records as more complete */
+		start_N = bm->calcNstart[sp][hist_id];
+		catch_N = bm->calcFnum[sp][hist_id];
+		natDead_N = bm->calcMnum[sp][hist_id];
+		mort_scale = 1.0;
+	} else {
+		/* If restart records early each year then current records should be sufficent */
+		start_N = bm->calcNstart[sp][expect_id];
+		catch_N = bm->calcFnum[sp][expect_id];
+		natDead_N = bm->calcMnum[sp][expect_id];
+		mort_scale = 365.0 / (365.0 - update_date);
+	}
+
+	/** Sanity checks **/
+	if(start_N < 0)
+		start_N = 1;
+	if(catch_N < 0)
+		catch_N = 0;
+	if(natDead_N < 0)
+		natDead_N = 0;
+
+	if(catch_N > start_N){ 
+		/* Sanity check so can not record catching more than started with 
+		- do pro-rated correction and down scaling */
+		temp = catch_N;
+		catch_N = start_N * temp / (temp + natDead_N);
+		natDead_N = start_N - catch_N;
+	}
+
+	/* This should get used rarely - if not rethink this as basically capping M at about 0.8 */
+	if(start_N < natDead_N){
+		start_N = 1.25 * natDead_N;
+		fprintf(ofp, "Time: %e had to reset start_N to 1.2 * natDead_N (so now %e)\n", bm->dayt, start_N);
+	}
+
+	calcZ = (log(start_N / (start_N - catch_N - natDead_N + small)));
+	calcM = (log(start_N / (start_N - natDead_N + small)));
+	calcF = calcZ - calcM;
+
+	/* Adjust for any partial year of data effects */
+	calcZ *= mort_scale;
+	calcM *= mort_scale;
+	calcF *= mort_scale;
+
+	if(do_debug){
+		fprintf(ofp,"Time: %e %s calcM: %e calcZ: %e, calcF: %e, start_N: %e, catch_N: %e, natDead_N: %e (mort_scale: %e)\n", 
+			bm->dayt, bm->spNAME[sp], calcM, calcZ, calcF, start_N, catch_N, natDead_N, mort_scale);	
+	}
+
+	bm->NAssess[nid][est_M_id] = calcM;
+	bm->NAssess[nid][est_Fcurr_id] = calcF;
+	Fcurr = calcF;
+	M = calcM;
+
+	/* Sanity check on M */
+	if(M < 0.001){
+		M *= 100.0;
+		if(M > 0.3)
+			M *= 0.5;
+		fprintf(ofp,"Time: %e rescaled %s M est to %e\n", bm->dayt, bm->spNAME[sp], M);
+	} else if(M < 0.01){
+		M *= 10.0;
+		if(M > 0.3)
+			M *= 0.5;
+		fprintf(ofp,"Time: %e rescaled %s M est to %e\n", bm->dayt, bm->spNAME[sp], M);
+	}
+
+
+	/** Fishing mortality parameters **/
+	/* Calculate FrefA and FrefC */
+	if(tier == 1){
+		not_done = 1;
+		tempF = Fcurr + small;
+		tempF2 = Fcurr + small;
+		prevF = tempF;
+		prevF2 = tempF2;
+		prevR = MAXDOUBLE;
+		prevR2 = MAXDOUBLE;
+		BrefA = bm->targ_refA * bm->estinitpop[nid];
+		BrefC = bm->targ_refC * bm->estinitpop[nid];
+		counter = 0;
+		nreset1 = 0;
+		nreset2 = 0;
+
+		while(not_done){
+			/* Run model forward to see what biomass is reached with current F and M values */
+			for(na=0; na<nageclass; na++){
+				nc = (int)(floor(na / bm->SP_prms[sp][AgeClassSize_id]));
+				num_nyr[na][est1_id] = initVERTinfo[sp][nc][DEN_id] / bm->SP_prms[sp][AgeClassSize_id];
+				num_nyr[na][est2_id] = initVERTinfo[sp][nc][DEN_id] / bm->SP_prms[sp][AgeClassSize_id];
+
+				if(do_debug){
+					fprintf(ofp,"Time: %e %s-%d (nc: %d, nageclass: %e) initDEN: %e\n", 
+						bm->dayt, bm->spNAME[sp], na, nc, bm->SP_prms[sp][AgeClassSize_id], num_nyr[na][est2_id]);
+				}
+
+			}
+			for(nyr=0; nyr<bm->assessnyr; nyr++){
+				spawn_biom1 = 0;
+				spawn_biom2 = 0;
+				tbiom1 = 0;
+				tbiom2 = 0;
+				for(na=nageclass-1; na>0; na--){
+					V = 1.0 / (1.0 + exp(-log(19) * ((na - va50) / (va95 - va50 + small))));
+					num_nyr[na][est1_id] = num_nyr[na-1][est2_id] * exp(-M - V * tempF);	// Fished case
+					num_nyr[na][est2_id] = num_nyr[na-1][est2_id] * exp(-M - V * tempF2);	// Fished case
+					nc = (int)(floor(na / bm->SP_prms[sp][AgeClassSize_id]));
+					sp_SN = initVERTinfo[sp][nc][SN_id];
+					sp_RN = initVERTinfo[sp][nc][RN_id];
+					weight = sp_SN + sp_RN;
+
+					if(na > nagemat - 1){
+						spawn_biom1 += num_nyr[na][est1_id] * bm->FSPB[sp][nc] * Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
+						spawn_biom2 += num_nyr[na][est2_id] * bm->FSPB[sp][nc] * Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
+					}
+					tbiom1 += num_nyr[na][est1_id] * weight;
+					tbiom2 += num_nyr[na][est2_id] * weight;
+
+					if(do_debug){
+						fprintf(ofp,"Time: %e %s-%d it: %d, nyr: %d, nend: %e, nstart: %e, mortexp: %e, wgt: %e, spbiom2: %e tbiom2 : %e, (V: %e, M: %e, tempF2: %e, nagemat: %d)\n", 
+							bm->dayt, bm->spNAME[sp], na, counter, nyr, num_nyr[na][est2_id], num_nyr[na-1][est2_id], exp(-M - V * tempF), weight, spawn_biom2, tbiom2, V, M, tempF2, nagemat);
+					}
+
+				}
+				num_rec1 = (0.5 * spawn_biom1 * Balpha / (Bbeta + 0.5 * tbiom1)) / (KWRR_sp + KWSR_sp); 
+				num_rec2 = (0.5 * spawn_biom2 * Balpha / (Bbeta + 0.5 * tbiom2)) / (KWRR_sp + KWSR_sp); 
+				num_nyr[0][est1_id] = num_rec1;
+				num_nyr[0][est2_id] = num_rec2;
+				if(do_debug){
+					fprintf(ofp,"Time: %e %s-%d nyr: %d, numrec2: %e (Balpha: %e, Bbeta: %e, recwgt: %e)\n", 
+						bm->dayt, bm->spNAME[sp], na, nyr, num_rec2, Balpha, Bbeta, (KWRR_sp + KWSR_sp));
+				}
+			}
+			calcB1 = 0;
+			calcB2 = 0;
+			for(na=0; na<nageclass; na++){
+				nc = (int)(floor(na / bm->SP_prms[sp][AgeClassSize_id]));
+				weight = initVERTinfo[sp][nc][SN_id] + initVERTinfo[sp][nc][RN_id];
+				calcB1 += num_nyr[na][est1_id] * weight;
+				calcB2 += num_nyr[na][est2_id] * weight;
+				if(do_debug){
+					fprintf(ofp,"Time: %e %s-%d wgt: %e, calcB1: %e calcB2: %e)\n", 
+						bm->dayt, bm->spNAME[sp], na, weight, calcB1, calcB2);
+				}
+			}
+			calcB1 *= bm->X_CN * mg_2_tonne;	// Convert to tonnes
+			calcB2 *= bm->X_CN * mg_2_tonne;	// Convert to tonnes
+			
+			/* Check against desired reference level - BrefA */
+			reldiff = fabs(calcB1 - BrefA) / (BrefA + small);
+			ratiodiff = calcB1 / (BrefA + small);
+			if(reldiff > bm->Assess_Btol){
+				not_done = 1;
+				if((tempF < buffer_rounding) && (ratiodiff > 1.0)){
+					nreset1++;
+					prevF = tempF;
+					prevR = ratiodiff;
+					tempF = M / nreset1;
+					diff = -1;
+					if(do_debug){
+						fprintf(ofp,"Time: %e %s reset tempF ~ M (%e)\n", bm->dayt, bm->spNAME[sp], tempF);
+					}
+				} else {
+					diff = max(small,1.0 - log(1 / ratiodiff));
+					if((diff == small) && (prevR > 1.0) && (ratiodiff < 1.0)){
+						avgF = (prevF / prevR + tempF / (ratiodiff + small)) / 2.0;
+						prevF = tempF;
+						prevR = ratiodiff;
+						tempF = avgF;
+					} else {
+						prevF = tempF;
+						prevR = ratiodiff;
+						tempF *= diff;
+					}
+				}
+			} else {
+				not_done = 0;
+				diff = 1;
+			}
+
+			if(do_debug){
+				fprintf(ofp,"Time: %e %s it %d, calcB1: %e, BrefA: %e, reldiff: %e, ratiodiff: %e, diff: %e, nageclass: %d, tempF: %e\n", 
+					bm->dayt, bm->spNAME[sp], counter, calcB1, BrefA, reldiff, ratiodiff, diff, nageclass, tempF);
+			}
+
+			if(_isnan(tempF))
+				quit("Time: %e, %s was assessed as needing INF F - clearly wrong!\n", bm->dayt, bm->spNAME[sp]);
+
+			/* Check against desired reference level - BrefC */
+			reldiff = fabs(calcB2 - BrefC) / (BrefC + small);
+			ratiodiff = calcB2 / (BrefC + small);
+			if(reldiff > bm->Assess_Btol){
+				not_done = 1;
+				if((tempF2 < buffer_rounding) && (ratiodiff > 1.0)){
+					nreset2++;
+					prevF2 = tempF2;
+					prevR2 = ratiodiff;
+					tempF2 = M / nreset2;
+					diff = -1;
+					if(do_debug){
+						fprintf(ofp,"Time: %e %s reset tempF2 ~ M (%e)\n", bm->dayt, bm->spNAME[sp], tempF2);
+					}
+				} else {
+					diff = max(small,1.0 - log(1.0 / ratiodiff));
+					if((diff == small) && (prevR2 > 1.0) && (ratiodiff < 1.0)){
+						avgF = (prevF2 / prevR2 + tempF2 / (ratiodiff + small)) / 2.0;
+						prevF2 = tempF2;
+						prevR2 = ratiodiff;
+						tempF2 = avgF;
+					} else {
+						prevF2 = tempF2;
+						prevR2 = ratiodiff;
+						tempF2 *= diff;
+					}
+				}
+			} else {
+				not_done = 0;
+				diff = 1;
+			}
+
+			if(do_debug){
+				fprintf(ofp,"Time: %e %s it %d calcB2: %e, BrefC: %e, reldiff: %e, ratiodiff: %e, diff: %e, nageclass: %d, tempF2: %e\n", 
+					bm->dayt, bm->spNAME[sp], counter, calcB2, BrefC, reldiff, ratiodiff, diff, nageclass, tempF2);
+			}
+
+			if(_isnan(tempF2))
+				quit("Time: %e, %s was assessed as needing INF F2 - clearly wrong!\n", bm->dayt, bm->spNAME[sp]);
+			
+			counter++;
+
+			if(counter > 10)
+				not_done = 0;
+		}
+		bm->NAssess[nid][est_FrefA_id] = tempF;
+		bm->NAssess[nid][est_FrefC_id] = tempF2;
+	} else {
+		bm->NAssess[nid][est_FrefA_id] = Fcurr * 0.8;
+		bm->NAssess[nid][est_FrefC_id] = Fcurr * 0.5;
+	}
+
+	if(bm->debug == debug_assess)
+		fprintf(ofp,"Time: %e %s est_refA: %e\n", bm->dayt, bm->spNAME[sp], bm->NAssess[nid][est_FrefA_id]);
+
+	/** Estimate CPUE slope parameters **/
+	currentcatch = 0;
+	currenteffort = 0;
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		currentcatch += bm->TotCumCatch[sp][nf];
+		for(ij=0; ij<bm->nbox; ij++){
+			currenteffort += bm->CumEffort[nf][ij];
+		}
+	}
+	this_CPUE = currentcatch / (currenteffort + small);
+	bm->NAssess[nid][est_Ccurr_id] = currentcatch;
+
+	if(bm->thisyear){
+		/* Check slope */
+		current_slope = bm->NAssess[nid][est_Cslope_id];
+
+		reset_yes = 0;
+		if((current_slope > 0) && (this_CPUE < bm->NAssess[nid][est_CPUEstart_id]))
+			reset_yes = 1;
+		if((current_slope < 0) && (this_CPUE > bm->NAssess[nid][est_CPUEstart_id]))
+			reset_yes = 1;
+	} else {
+		reset_yes = 1;
+	}
+
+	if(reset_yes){
+		bm->NAssess[nid][est_CPUEstart_id] = this_CPUE;
+		bm->NAssess[nid][est_CPUEnow_id] = this_CPUE;
+		bm->NAssess[nid][est_Cslope_id] = 0;
+		bm->NAssess[nid][est_numyr_id] = 1;
+		CPUEtrend[nid][0] = this_CPUE;
+	} else {
+		bm->NAssess[nid][est_CPUEnow_id] = this_CPUE;
+		ny = (int)(bm->NAssess[nid][est_numyr_id]);
+		CPUEtrend[nid][ny] = this_CPUE;
+		bm->NAssess[nid][est_numyr_id]++;
+
+		/* Estimate slope of CPUE trend */
+		bm->NAssess[nid][est_Cslope_id] = (bm->NAssess[nid][est_CPUEnow_id] - bm->NAssess[nid][est_CPUEstart_id]) / bm->NAssess[nid][est_numyr_id];
+
+	}
+
+	if(do_debug){
+		fprintf(ofp,"Time: %e %s est_CPUEstart: %e, est_CPUEnow: %e, est_Cslope: %e, est_numyr: %e\n", 
+			bm->dayt, bm->spNAME[sp], bm->NAssess[nid][est_CPUEstart_id], bm->NAssess[nid][est_CPUEnow_id], bm->NAssess[nid][est_Cslope_id], bm->NAssess[nid][est_numyr_id]);
+	}
+
+	return;
+}
+
+

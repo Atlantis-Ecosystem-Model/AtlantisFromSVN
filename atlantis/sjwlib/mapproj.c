@@ -349,7 +349,7 @@ char *projname= PROJECTION_NAME(nargs, args);
 	      got_ellip_data = 1;
 	      break;
 	   }
-	   *e++;
+	   e++;
         }
 	if (!got_ellip_data)
 	   quit("Ellipsoid '%s' is unknown.\n", ename);

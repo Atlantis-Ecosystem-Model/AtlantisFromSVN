@@ -168,8 +168,8 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 		 */
 		if( strcmp(bm->tinfo[n].name,"Oxygen") == 0 ){ /* Oxygen case */
 			for(k=tk; k<sm->nz && rate[k]>0; k++) {
-				/* Calculate new concentrations of oxygen in sediment and water
-				/* comumn as per method outlined by Parslow rather than the one
+				/* Calculate new concentrations of oxygen in sediment and water */
+				/* comumn as per method outlined by Parslow rather than the one */
 				/* Walker had implemented for all dissolved groups */
 				/* Volume of pore water */
 				double oxvol = sm->oxdepth*bp->area;
@@ -181,7 +181,7 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 				zero as you must divide by it*/
 				double pvol = sm->porosity[k]*(oxvol/sm->volume[k]) + small;
 				/* Constants in exponential formula */
-				double ek = rate[k]*(1/wvol + 1/pvol);
+				double ek = rate[k]*(1.0/wvol + 1.0/pvol);
 				double ce = (newwc[0][n]*wvol + newsed[k][n]*pvol)/(wvol+pvol);
 				/* New water column concentration */
 				double cw = ce + decay_exact(newwc[0][n]-ce,ek,bm->dt);
@@ -212,7 +212,7 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 				/* Volume of pore water */
 				double pvol = sm->porosity[k]*sm->volume[k] + small;
 				/* Constants in exponential formula */
-				double ek = rate[k]*(1/wvol + 1/pvol);
+				double ek = rate[k]*(1.0/wvol + 1.0/pvol);
 				double ce = (newwc[0][n]*wvol + newsed[k][n]*pvol)/(wvol+pvol);
 				/* New water column concentration */
 				double cw = ce + decay_exact(newwc[0][n]-ce,ek,bm->dt);
@@ -223,10 +223,10 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 				newwc[0][n] = cw;
 				newsed[k][n] = cs;
 	
-				/**
+				/*
 				if((bm->current_box == 14 || bm->current_box == 15) && !strcmp(bm->tinfo[n].name, "NH3"))
 					printf("new bioirrig2 %s, newwc[0]: %e\n", bm->tinfo[n].name, newwc[0][n]);
-				/**/
+				*/
 
 			}
 		}
@@ -318,10 +318,10 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **
 	
 	newwc[0][n] += (bconc*bvol-newwc[0][n]*irate*bm->dt)/bp->volume[0];
 
-	/**
+#if 0
 	if((bm->current_box == 14 || bm->current_box == 15) && !strcmp(bm->tinfo[n].name, "NH3"))
 		printf("new bioirrig3 %s, newwc[0]: %e\n", bm->tinfo[n].name, newwc[0][n]);
-	/**/
+#endif
     }
     
     d_free1d(rate);

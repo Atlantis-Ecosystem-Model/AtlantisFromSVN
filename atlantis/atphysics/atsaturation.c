@@ -39,7 +39,7 @@
 
 void  Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 {
-	int b, n, k;
+	int b, n, k, do_break;
 	double   DIN, NH, NO; 
 
 	if( verbose )
@@ -65,56 +65,78 @@ void  Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 						if(newsed[b][k][n] > 8000.0)
 							newsed[b][k][n] = 8000.0;
 					}
+					break;
 				}
 			}
 
 			/* Check Nutrients in the watercolumn */
 			for(k=0; k<bp->nz; k++){
 				DIN  = 0.0;
-				for(n=0; n<bm->ntracer; n++) {
+				do_break = 0;
+				for(n=0; n<bm->ntracer && do_break<2; n++) {
 					/* Find ammonium and nitrate */
-					if( strcmp(bm->tinfo[n].name,"NH3") == 0 ) 
+					if( strcmp(bm->tinfo[n].name,"NH3") == 0 ){
 						NH = newwc[b][k][n];
-					else if( strcmp(bm->tinfo[n].name,"NO3") == 0 )
+						do_break++;
+					} else if( strcmp(bm->tinfo[n].name,"NO3") == 0 ){
 						NO = newwc[b][k][n];
+						do_break++;
 					}
 				}
 				DIN = NH + NO;
 
 				if(DIN > 12500.0){
-				for(n=0; n<bm->ntracer; n++) {
-					/* Correct ammonium and nitrate */
-					if( strcmp(bm->tinfo[n].name,"NH3") == 0 ) 
-						 newwc[b][k][n] = 12500.0 * NH / DIN;
-					else if( strcmp(bm->tinfo[n].name,"NO3") == 0 )
-						newwc[b][k][n] = 12500.0 * NO / DIN;
+//					printf("day: %e, box: %d-%d start DIN: %e (NH: %e NO: %e)", bm->dayt, b, k, DIN, NH, NO);
+					do_break = 0;
+					for(n=0; n<bm->ntracer && do_break<2; n++) {
+						/* Correct ammonium and nitrate */
+						if( strcmp(bm->tinfo[n].name,"NH3") == 0 ){
+							 newwc[b][k][n] = 12500.0 * NH / DIN;
+							 NH = newwc[b][k][n];
+							do_break++;
+						} else if( strcmp(bm->tinfo[n].name,"NO3") == 0 ){
+							newwc[b][k][n] = 12500.0 * NO / DIN;
+							NO = newwc[b][k][n];
+							do_break++;
+						}
 					}
+					DIN = NH + NO;
+//					printf(" end DIN: %e (NH: %e NO: %e)\n", DIN, NH, NO);
 				}
 			}
 
 			/* Check Nutrients in the sediments */
 			for(k=0; k<sm->nz; k++){
 				DIN  = 0.0;
-				for(n=0; n<bm->ntracer; n++) {
+				do_break = 0;
+				for(n=0; n<bm->ntracer && do_break<2; n++) {
 					/* Find ammonium and nitrate */
-					if( strcmp(bm->tinfo[n].name,"NH3") == 0 ) 
+					if( strcmp(bm->tinfo[n].name,"NH3") == 0 ){ 
 						NH = newsed[b][k][n];
-					else if( strcmp(bm->tinfo[n].name,"NO3") == 0 )
+						do_break++;
+					} else if( strcmp(bm->tinfo[n].name,"NO3") == 0 ){
 						NO = newsed[b][k][n];
+						do_break++;
+					}
 				}
 				DIN = NH + NO;
 
 				if(DIN > 12500.0){
-				for(n=0; n<bm->ntracer; n++) {
-					/* Correct ammonium and nitrate */
-					if( strcmp(bm->tinfo[n].name,"NH3") == 0 ) 
-						 newsed[b][k][n] = 12500.0 * NH / DIN;
-					else if( strcmp(bm->tinfo[n].name,"NO3") == 0 )
-						newsed[b][k][n] = 12500.0 * NO / DIN;
+				do_break = 0;
+					for(n=0; n<bm->ntracer && do_break<2; n++) {
+						/* Correct ammonium and nitrate */
+						if( strcmp(bm->tinfo[n].name,"NH3") == 0 ){
+							 newsed[b][k][n] = 12500.0 * NH / DIN;
+							do_break++;
+						} else if( strcmp(bm->tinfo[n].name,"NO3") == 0 ){
+							newsed[b][k][n] = 12500.0 * NO / DIN;
+							do_break++;
+						}
+					}
 				}
 			}
 		}
-    }
+	}
 
 	return;
 }

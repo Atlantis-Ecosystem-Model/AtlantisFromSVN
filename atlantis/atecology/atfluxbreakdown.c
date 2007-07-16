@@ -6,7 +6,7 @@
    Purpose:	C file for handling diagnostic printouts 
    Revisions: 8/9/2004 Created flux printout routines
 
-************************************************************************************
+************************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -1137,6 +1137,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 		fprintf(llogfp,"Nitrate N flux: %e\n", NETFLUX[NO3_i]);
 		fprintf(llogfp,"Labile detritus N flux: %e\n", NETFLUX[Lab_Det_N_i]);
 		fprintf(llogfp,"Refractory detritus N flux: %e\n", NETFLUX[Ref_Det_N_i]);
+		fprintf(llogfp,"Carrion N flux: %e\n", NETFLUX[Carrion_N_i]);
 		fprintf(llogfp,"DON flux: %e\n", NETFLUX[DON_i]);
 		
 		fprintf(llogfp,"Cephalopod juv flux: %e\n", NETFLUX[Cephalopod_N1_i]);
@@ -1359,6 +1360,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 		fprintf(llogfp,"Nitrate N sedflux: %e, NO*spor: %e\n", NETFLUX[NO3_i], NETFLUX[NO3_i]*sporosity);
 		fprintf(llogfp,"Labile detritus N sedflux: %e\n", NETFLUX[Lab_Det_N_i]);
 		fprintf(llogfp,"Refractory detritus N sedflux: %e\n", NETFLUX[Ref_Det_N_i]);
+		fprintf(llogfp,"Carrion N sedflux: %e\n", NETFLUX[Carrion_N_i]);
 		fprintf(llogfp,"DON sedflux: %e, DON*spor: %e\n", NETFLUX[DON_i], NETFLUX[DON_i]*sporosity);
 		fprintf(llogfp,"sporosity: %e\n", sporosity);
 		fprintf(llogfp,"Denitrification flux: %e\n", NETFLUX[Denitrification_i]);
@@ -1397,6 +1399,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 		fprintf(llogfp,"Nitrate N flux: %e\n", NETFLUX[NO3_i]);
 		fprintf(llogfp,"Labile detritus N flux: %e\n", NETFLUX[Lab_Det_N_i]);
 		fprintf(llogfp,"Refractory detritus N flux: %e\n", NETFLUX[Ref_Det_N_i]);
+		fprintf(llogfp,"Carrion N flux: %e\n", NETFLUX[Carrion_N_i]);
 		fprintf(llogfp,"DON flux: %e\n", NETFLUX[DON_i]);
 
 		fprintf(llogfp,"Diatom N sedflux: %e\n", sedNETFLUX[Diatom_N_i]);
@@ -1415,6 +1418,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 		fprintf(llogfp,"Nitrate N sedflux: %e\n", sedNETFLUX[NO3_i]);
 		fprintf(llogfp,"Labile detritus N sedflux: %e\n", sedNETFLUX[Lab_Det_N_i]);
 		fprintf(llogfp,"Refractory detritus N sedflux: %e\n", sedNETFLUX[Ref_Det_N_i]);
+		fprintf(llogfp,"Carrion N sedflux: %e\n", sedNETFLUX[Carrion_N_i]);
 		fprintf(llogfp,"DON sedflux: %e\n", sedNETFLUX[DON_i]);
 
 		fprintf(llogfp,"Seagrass N epiflux: %e\n", epiNETFLUX[Seagrass_N_i]);

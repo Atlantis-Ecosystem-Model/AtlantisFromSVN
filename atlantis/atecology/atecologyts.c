@@ -32,8 +32,8 @@ void readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_
 {
     FILE *fp;
 	char buf[BMSLEN];
-    
-    /* Open the file */
+
+	/* Open the file */
     if( (fp=fopen(bm->forceIfname,"r")) == NULL )
         quit("readRecruitTimeSeries: Can't open %s\n",bm->forceIfname);
 
@@ -93,7 +93,7 @@ void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 	/* Check data time units */
     if( strcmp(t_units,(*ts)->t_units) != 0 )
 	tsNewTimeUnits(*ts,t_units);
-
+	
     /* Close the file */
     fclose(fp);
 }

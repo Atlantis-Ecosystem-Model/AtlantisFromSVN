@@ -48,6 +48,7 @@ void setManageIndxNameID(MSEBoxModel *bm)
 	sprintf(bm->manageindxNAME[mgmtstability_id], "%s", "mgmtStability");
 	sprintf(bm->manageindxNAME[mgmtaccess_id], "%s", "mgmtAccess");
 	sprintf(bm->manageindxNAME[mgmtcost_id], "%s", "mgmtCost");
+	sprintf(bm->manageindxNAME[frstindx_id], "%s", "1stindx");
 
 	return;
 }
@@ -58,9 +59,9 @@ Routine to update harvest performance measures
 
 void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
-	int b, sp, nf, k, is_cute, is_shark, is_hab, n, ij;
+	int b, sp, nf, k, is_cute, is_shark, is_hab, ij;
 	double tot_sp_catch, totconflict, catch_ratio, sp_catch, max_ratio;
-	double dtscale = 86000 / bm->dt;
+	double dtscale = 86400.0 / bm->dt;
 
 	if(verbose > 0)
 		printf("Updating harvest performance measures\n");
@@ -73,7 +74,7 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 		bm->harvestindx[nf][habkill_id] = 0;
 
 		/* Average size of catch */
-		bm->harvestindx[nf][avg_sze_id] /= bm->harvestindx[nf][tot_num_caught_id];
+		bm->harvestindx[nf][avg_sze_id] /= (bm->harvestindx[nf][tot_num_caught_id] + small);
 
 		/* Total effort */
 		bm->harvestindx[nf][tot_dayfishing_id] = 0;
@@ -82,8 +83,8 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 		}
 
 		/* Gear and discarding changes */
-		bm->harvestindx[nf][gearchange_id] /= (365 * dtscale);
-		bm->harvestindx[nf][discardchange_id] /= (365 * dtscale);
+		bm->harvestindx[nf][gearchange_id] /= (365.0 * dtscale);
+		bm->harvestindx[nf][discardchange_id] /= (365.0 * dtscale);
 
 	}
 
@@ -105,30 +106,27 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 		else
 			is_hab = 0;
 
-		for(n=0; n<tot_target_id; n++){
-			nf = bm->Fisheries_Indices[k][n];
-			if(nf < No_such_fishery_id){
-				tot_sp_catch = 0;
-				for(b=0; b<bm->nbox; b++){
-					/* Total discards */
-					bm->harvestindx[nf][tot_trash_id] += bm->CumDiscards[k][n][b];
-					for(ij=0; ij<bm->wcnz; ij++){
-						/* Total landings */
-						bm->harvestindx[nf][tot_land_id] += bm->CumCatch[k][n][b][ij];
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			tot_sp_catch = 0;
+			for(b=0; b<bm->nbox; b++){
+				/* Total discards */
+				bm->harvestindx[nf][tot_trash_id] += bm->CumDiscards[k][nf][b] * bm->X_CN * mg_2_tonne;
+				for(ij=0; ij<bm->boxes[b].nz; ij++){
+					/* Total landings */
+					bm->harvestindx[nf][tot_land_id] += bm->CumCatch[k][nf][b][ij] * bm->X_CN * mg_2_tonne;
 
-						/* Social acceptance contribution */
-						if(is_cute){
-							bm->harvestindx[nf][tepkill_id] += bm->tepcoefft * bm->CumCatch[k][n][b][ij];
-							bm->harvestindx[nf][tepkill_id] += bm->tepcoefft * bm->CumDiscards[k][n][b];
-						}
-						if(is_shark){
-							bm->harvestindx[nf][tepkill_id] += bm->sharkcoefft * bm->CumCatch[k][n][b][ij];
-							bm->harvestindx[nf][tepkill_id] += bm->sharkcoefft * bm->CumDiscards[k][n][b];
-						}
-						if(is_hab){
-							bm->harvestindx[nf][habkill_id] += bm->CumCatch[k][n][b][ij];
-							bm->harvestindx[nf][habkill_id] += bm->CumDiscards[k][n][b];
-						}
+					/* Social acceptance contribution */
+					if(is_cute){
+						bm->harvestindx[nf][tepkill_id] += bm->tepcoefft * bm->CumCatch[k][nf][b][ij] * bm->X_CN * mg_2_tonne;
+						bm->harvestindx[nf][tepkill_id] += bm->tepcoefft * bm->CumDiscards[k][nf][b] * bm->X_CN * mg_2_tonne;
+					}
+					if(is_shark){
+						bm->harvestindx[nf][tepkill_id] += bm->sharkcoefft * bm->CumCatch[k][nf][b][ij] * bm->X_CN * mg_2_tonne;
+						bm->harvestindx[nf][tepkill_id] += bm->sharkcoefft * bm->CumDiscards[k][nf][b] * bm->X_CN * mg_2_tonne;
+					}
+					if(is_hab){
+						bm->harvestindx[nf][habkill_id] += bm->CumCatch[k][nf][b][ij] * bm->X_CN * mg_2_tonne;
+						bm->harvestindx[nf][habkill_id] += bm->CumDiscards[k][nf][b] * bm->X_CN * mg_2_tonne;
 					}
 				}
 			}
@@ -153,22 +151,19 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 		else
 			is_hab = 0;
 
-		for(n=0; n<tot_target_id; n++){
-			nf = bm->Fisheries_Indices[k][n];
-			if(nf < No_such_fishery_id){
-				for(b=0; b<bm->nbox; b++){
-					/* Total discards */
-					bm->harvestindx[nf][tot_trash_id] += bm->CumDiscards[k][n][b];
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			for(b=0; b<bm->nbox; b++){
+				/* Total discards */
+				bm->harvestindx[nf][tot_trash_id] += bm->CumDiscards[k][nf][b] * bm->X_CN * mg_2_tonne;
 
-					/* Social acceptance contribution */
-					if(is_cute)
-						bm->harvestindx[nf][tepkill_id] += bm->tepcoefft * bm->CumDiscards[k][n][b];
-					if(is_shark)
-						bm->harvestindx[nf][tepkill_id] += bm->sharkcoefft * bm->CumDiscards[k][n][b];
-					if(is_hab)
-						bm->harvestindx[nf][habkill_id] += bm->CumDiscards[k][n][b];
+				/* Social acceptance contribution */
+				if(is_cute)
+					bm->harvestindx[nf][tepkill_id] += bm->tepcoefft * bm->CumDiscards[k][nf][b] * bm->X_CN * mg_2_tonne;
+				if(is_shark)
+					bm->harvestindx[nf][tepkill_id] += bm->sharkcoefft * bm->CumDiscards[k][nf][b] * bm->X_CN * mg_2_tonne;
+				if(is_hab)
+					bm->harvestindx[nf][habkill_id] += bm->CumDiscards[k][nf][b] * bm->X_CN * mg_2_tonne;
 
-				}
 			}
 		}
 	}
@@ -184,7 +179,7 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 		bm->harvestindx[nf][overallcpue_id] = bm->harvestindx[nf][tot_land_id] / (bm->harvestindx[nf][tot_dayfishing_id] + small);
 
 		/* Final social acceptance */
-		bm->harvestindx[nf][sociallike_id] = 1 / (bm->harvestindx[nf][tepkill_id] + bm->habcoefft * bm->harvestindx[nf][habkill_id] + small);
+		bm->harvestindx[nf][sociallike_id] = 1.0 / (bm->harvestindx[nf][tepkill_id] + bm->habcoefft * bm->harvestindx[nf][habkill_id] + small);
 
 		/* Gear conflict */
 		bm->harvestindx[nf][realconflict_id] = bm->FISHERYprms[nf][relconflict_id] * totconflict;
@@ -195,11 +190,10 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 		bm->manageindx[nf][mgmtcost_id] = 0;
 		max_ratio = 0;
 		for(k=0; k<bm->K_num_fished_sp; k++){
-			n = bm->FisheriesID[k][nf];
 			sp_catch = 0;
 			for(b=0; b<bm->nbox; b++){
-				for(ij=0; ij<bm->wcnz; ij++){
-					sp_catch += bm->CumCatch[k][n][b][ij];
+				for(ij=0; ij<bm->boxes[b].nz; ij++){
+					sp_catch += bm->CumCatch[k][nf][b][ij] * bm->X_CN * mg_2_tonne;
 				}
 			}
 			catch_ratio = sp_catch / (bm->harvestindx[nf][tot_land_id] + small);
@@ -207,7 +201,7 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 				max_ratio = catch_ratio;
 
 			/* Calculate management costs */
-			if((bm->TotCumCatch[sp][nf] > 0) && (bm->SP_FISHERYprms[k][nf][TAC_id] < 1000000000.0))
+			if((bm->TotCumCatch[sp][nf] > 0) && (bm->SP_FISHERYprms[k][nf][TAC_id] < 1000000000000.0))
 				bm->manageindx[nf][mgmtcost_id]++;
 		}
 		bm->harvestindx[nf][sp_comp_id] = max_ratio;
@@ -223,7 +217,7 @@ Routine to update management performance measures
 
 void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
-	int fishery_id, flagseasonal, ij;
+	int fishery_id, flagseasonal, ij, first_indx;
 	double season_impact, TAC_impact, MPA_impact, TEP_impact,
 		newindx, oldindx, mpa_enforce;
 
@@ -231,10 +225,9 @@ void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp)
 		/* Access - running average of largest change in TAC for the fishery,
 		   adjusted for large changes in gear and impacts of spatial management   
 		*/
-		oldindx = bm->manageindx[fishery_id][mgmtaccess_id];
 		flagseasonal = (int)(bm->FISHERYprms[fishery_id][flagseasonal_id]);
 		if(flagseasonal)
-			season_impact = fabs(SEASONAL[fishery_id][0] - SEASONAL[fishery_id][1]) / 365;
+			season_impact = fabs(SEASONAL[fishery_id][0] - SEASONAL[fishery_id][1]) / 365.0;
 		else
 			season_impact = 1.0;
 		TAC_impact = bm->TAC_trigger[fishery_id][triggered_scalar_id];
@@ -247,7 +240,16 @@ void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp)
 		}
 		TEP_impact = effort_scale[fishery_id][endangered_tac_id];
 		newindx = season_impact * TAC_impact * MPA_impact * TEP_impact;
-		bm->manageindx[fishery_id][mgmtaccess_id] = (oldindx + newindx) / 2;
+		
+		first_indx = (int)(bm->manageindx[fishery_id][frstindx_id]);
+		if(!first_indx)
+			oldindx = bm->manageindx[fishery_id][mgmtaccess_id];
+		else {
+			oldindx = newindx;
+		    bm->manageindx[fishery_id][frstindx_id] = 0;
+		}
+			
+		bm->manageindx[fishery_id][mgmtaccess_id] = (oldindx + newindx) / 2.0;
 
 		/* Finalise management costs */
 		bm->manageindx[fishery_id][mgmtcost_id] += mpa_enforce * bm->enforce_coefft;
@@ -317,12 +319,10 @@ void writePMeasure(FILE *fid, MSEBoxModel *bm)
 	if( verbose > 1)
 		fprintf(stderr,"Write total biomass information\n");    
 
-	/* Write time */
-	fprintf(fid,"%e", bm->dayt);
-
 	/* Write catch values */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		fprintf(fid," %s", bm->fisheryNAME[nf]);
+		/* Write time */
+		fprintf(fid,"%e %s", bm->dayt, bm->fisheryNAME[nf]);
 
 		/* Harvest performance measures (don't want to list harvest_indx update checker)*/
 		for(sp=0; sp<K_num_harvest_indx-1; sp++){
@@ -334,8 +334,8 @@ void writePMeasure(FILE *fid, MSEBoxModel *bm)
 			fprintf(fid," %e", bm->manageindx[nf][sp]);
 		}
 
+		fprintf(fid,"\n");
 	}
-	fprintf(fid,"\n");
 
 	return;
 }

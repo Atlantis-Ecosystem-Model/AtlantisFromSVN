@@ -91,7 +91,7 @@ void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE 
 	by cell thickness. This is because the diffusion coefficient is in m2 s-1
 	thus to get it to m must multiply by s m-1. 
 	*/
-		thick[k] = sm->partic_kz[k] * bm->dt * 86400 / sm->dz[k];
+		thick[k] = sm->partic_kz[k] * bm->dt * 86400.0 / sm->dz[k];
 	}
 
 	/* Loop over tracers */
@@ -136,7 +136,7 @@ void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **news
 	/* Calculate the amount to 'expel' (move to surface) */
 	for(k=tk+1; k<sm->nz; k++) {
 		thick[k] = bm->bt_expulsion * sm->biodens * sm->turbenh
-			* bioprofile(bm,sm->gridz[k],sm->biodepth) * bm->dt * 86400;
+			* bioprofile(bm,sm->gridz[k],sm->biodepth) * bm->dt * 86400.0;
 	/* Note that as expulsion coefficient has units m s-1 then must multiply
 	by the timestep (converted from days to seconds) to get the flux as a
 	thickness not a rate.*/
@@ -182,7 +182,7 @@ void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **new
 	/* Calculate the amount to 'exchange' (move to depth from surface and vice versa) */
 	for(k=tk+1; k<sm->nz; k++) {
 		thick[k] = bm->bt_exchange * sm->biodens * sm->turbenh
-			* bioprofile(bm,sm->gridz[k],sm->biodepth) * bm->dt * 86400;
+			* bioprofile(bm,sm->gridz[k],sm->biodepth) * bm->dt * 86400.0;
 	/* Note that as exchange coefficient has units m s-1 then must multiply
 	by the timestep (converted from days to seconds) to get the flux as a
 	thickness not a rate.*/

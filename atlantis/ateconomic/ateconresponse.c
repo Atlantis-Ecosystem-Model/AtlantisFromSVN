@@ -7,6 +7,14 @@
    Revisions: 27/9/2005 Created the file (to split it away from file
 				where calculate indicators)
 
+  			8/9/2006 Made the currency of the economic model kg - meant
+			    conversion from mg necessary when allocating catch
+
+			20/2/2007 Added MultiPlanEffort check so that do NOT do quota allocation
+			    if using Dan Holland economic model (as not quota based). Likewise
+				not updating of vessel numbers under that model.
+
+			12/4/2007 Corrected decomissioning calculation (was back to front)
 
 ******************************************************************************************/
 
@@ -52,18 +60,27 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 	double POP_active_scale, pop_num, end_date, POPmultA, POPmultB, POPstart, 
 		POPperiod, POP_scale;
 
+	if(verbose > 1)
+		printf("Doing port activity\n");
+
 	/* Initialise ports */
 	for(porti=0; porti<bm->K_num_ports; porti++){
 		portweight[porti] = 0;
 	}
 		
 	/* Find fishing activity scalar */
-	portweight[porti] = 0;
 	for(nf=0; nf<bm->K_num_fisheries; nf++){	
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+			/* If no boats in the subfleet currently skip ahead */
+			if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
+				continue;
+			}
+
 			/* Find main home port of the subfleet and weight heavily for that */
 			home_port = (int)(bm->SUBFLEET_ECONprms[nf][ns][home_port_id]);
-			portweight[home_port] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+			if(home_port < bm->K_num_ports){
+				portweight[home_port] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+			}
 		}
 	}
 		
@@ -78,8 +95,14 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 		/* If fishery uses the port then add this to the activity scalar */
 		for(nf=0; nf<bm->K_num_fisheries; nf++){	
 			if(bm->Port_Fishery[nf][porti])
-				portweight[porti]++;
+				portweight[porti] += 1;
 		}
+
+		/* Give a nominal value to a non-value so that not dividing by zero as this can blow up to 
+		ridiculous levels in the new / old term below
+		*/
+		if(!portweight[porti])
+			portweight[porti] = 0.9;
 
 		/* Update activity index */
 		bm->Port_info[porti][old_act_id] = bm->Port_info[porti][new_act_id];
@@ -121,7 +144,6 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 			POP_scale = 1.0;
 
 		bm->Port_info[porti][popactive_id] = pop_num * POP_scale * POP_active_scale;
-
 	}
 
 	return;
@@ -132,139 +154,482 @@ Update number of vessels per fleet (across subfleets) - also update market weigh
 */
 void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 {
+	double max_marg_rent, overal_tot_marg_rent, tot_net_return1, avg_net_return1,
+		final_net_return1, resale1, crew_size, final_VNR1, p_decom, switch_cost, p_md,
+		p_switch, rndnum, totportweight, totmarketwgt, marketwgt, rndnum2, step2,
+		new_cost, p_new, overshot, months_of_debt, bank_vault, prop_buyback, final_VNR,
+		tot_net_return0, avg_net_return0, final_net_return0, final_VNR0, resale0,
+		supp_cost, rent_ratio, max_rent_ratio, p_supp, boats_switching, maxp_flexgear,
+		p_flexgear;
 	int ns, nf, sp, month, nyr, num_moving, fishery_id, subf_id, this_fishery,
-		this_subfleet, best_sub, new_boats, porti, home_port, nfid;
-	double max_marg_rent, overal_tot_marg_rent, tot_net_return, avg_net_return,
-		final_net_return, resale, crew_size, final_VNR, p_decom, switch_cost,
-		p_switch, rndnum, totportweight, totmarketwgt, marketwgt, rndnum2;
+		this_subfleet, new_boats, porti, home_port, spp_id, old_boats, nbuyout,
+		do_rescale, i, num_new, tot_new, debt_lost, do_debug_base, do_debug;
+	int maxmonth = 12;	
+
+	if((bm->debug == debug_econeffort) || (bm->debug == debug_econ)){
+		do_debug_base = 1;
+	} else 
+		do_debug_base = 0;
+
+	if(verbose > 1)
+		printf("Doing vessel investment, disinvestment and fleet switching\n");
+
+	
+	/* If using Dan Holland model skip ahead as fleet size doesn't change in absolute
+	   size through time in that model
+	*/
+	if(!bm->MultiPlanEffort)
+		return;
 
 	/* Initialise */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){	
-		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-			boats_free[nf][ns] = 0;
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
+			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+				boats_free[nf][ns] = 0;
+				if(!bm->TofY){
+					bm->SUBFLEET_ECONprms[nf][ns][newboat_id] = 0;
+					bm->SUBFLEET_ECONprms[nf][ns][switchboat_id] = 0;
+					bm->SUBFLEET_ECONprms[nf][ns][lasttot_cash_id] = bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id];
+					bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id] = 0;
+					bm->SUBFLEET_ECONprms[nf][ns][lostboat_id] = 0;
+
+					/* Bound on number of boats leaving the fishery in one year independent of forced buyouts */
+					bm->SUBFLEET_ECONprms[nf][ns][fleet_thresh_id] = bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * (bm->prop_leave * 12.0);
+				}
+			}
 		}
 	}
 
-	/** Boats leaving or entering the fishery */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){	
-		bm->FISHERYprms[nf][nvessel_id] = 0;
-		max_marg_rent = 0;
-		overal_tot_marg_rent = 0;
-		best_subfleet[nf] = -1;
-		tot_net_return = 0;
+	/** Update rents **/
+	Marginal_Profit_Calc(bm, llogfp);
 
-		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+	/** Boats leaving or entering the fishery - based on models by Thebaud et al 2006 and Guyader 2002 */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
+			if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+				do_debug = 1;
+			} else
+				do_debug = 0;
+
+			bm->FISHERYprms[nf][nvessel_id] = 0;
+			max_marg_rent = 0;
+			overal_tot_marg_rent = 0;
+			best_subfleet[nf] = -1;
+			tot_net_return0 = 0;
+			tot_net_return1 = 0;
 
 			/** Check for boats leaving fishery **/
-
-			/* First find current net returns over a year to the fishery - assume
-			   carries into future at this rate.
-			*/
-			tot_marg_rent[nf][ns] = 0;
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				for(month=0; month<12; month++){
-					tot_marg_rent[nf][ns] += MargRent[nf][ns][sp][month];
+			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+				/* If no boats in the subfleet currently skip ahead */
+				if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
+					continue;
 				}
+				/* First find current net returns over a year to the fishery - assume
+				   carries into future at this rate.
+				*/
+				tot_marg_rent[nf][ns] = 0;
+				for(sp=0; sp<bm->K_num_fished_sp; sp++){
+					/* If can't catch the group skip ahead */
+					if(!bm->SP_FISHERYprms[sp][nf][q_id])
+						continue;
+					for(month=0; month<12; month++){
+						tot_marg_rent[nf][ns] += bm->MargRent[nf][ns][sp][month];
+
+						if(do_debug){
+							fprintf(llogfp,"Time: %e, %s-%d tot_marg_rent: %e, MargRent[%s][%d]: %e\n",
+								bm->dayt, bm->fisheryNAME[nf], ns, tot_marg_rent[nf][ns], bm->spNAME[sp], month, bm->MargRent[nf][ns][sp][month]);
+						}
+					}
+				}
+
+				/* Find the net returns for use in relative probabilties below */
+				net_return[nf][ns][immed_id] = 0;
+				net_return[nf][ns][fut_id] = 0;
+				for(nyr=0; nyr<bm->yr_horizon; nyr++){
+					net_return[nf][ns][fut_id] += ((tot_marg_rent[nf][ns] / (pow((1.0 + bm->interest_rate),nyr) + small)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small));
+					net_return[nf][ns][immed_id] += ((tot_marg_rent[nf][ns] / (pow((1.0 + bm->interest_rate),0) + small)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small));
+				}
+				tot_net_return1 += net_return[nf][ns][fut_id];
+				tot_net_return0 += net_return[nf][ns][immed_id];
+
+				/* Check for most profitable subfleet as new boats (if any) will enter here */
+				if(tot_marg_rent[nf][ns] > max_marg_rent)
+					best_subfleet[nf] = ns;
 			}
 
-			/* Find the net returns for use in relative probabilties below */
-			net_return[ns] = 0;
-			for(nyr=0; nyr<bm->yr_horizon; nyr++){
-				net_return[ns] += ((tot_marg_rent[nf][ns] / (pow((1 + bm->interest_rate),nyr) + small)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small));
-			}
-			tot_net_return += net_return[ns];
+			avg_net_return1 = tot_net_return1 / (bm->FISHERYprms[nf][nsubfleets_id] + small);
+			avg_net_return0 = tot_net_return0 / (bm->FISHERYprms[nf][nsubfleets_id] + small);
+			prop_buyback = 0;
 
-			/* Check for most profitable subfleet as new boats (if any) will enter here */
-			if(tot_marg_rent[nf][ns] > max_marg_rent)
-				best_subfleet[nf] = ns;
-		}
+			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+				/* If no boats in the subfleet currently skip ahead */
+				if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
+					continue;
+				}
+				
+				/** Find relative probabilities of decomissioning and switching of fleets **/
+				final_net_return1 = net_return[nf][ns][fut_id] / (avg_net_return1 + small);
+				resale1 = log((bm->SUBFLEET_ECONprms[nf][ns][resale_id] / (pow((1.0 + bm->interest_rate),bm->yr_horizon) + small)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small));
+				final_net_return0 = net_return[nf][ns][immed_id] / (avg_net_return0 + small);
+				resale0 = log((bm->SUBFLEET_ECONprms[nf][ns][resale_id] / (pow((1.0 + bm->interest_rate),0) + small)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small));
+				crew_size = log(bm->SUBFLEET_ECONprms[nf][ns][crew_size_id]);
 
-		avg_net_return = tot_net_return / (bm->FISHERYprms[nf][nsubfleets_id] + small);
+				/* Decomissioning probabilty */
+				final_VNR1 = bm->decom_return_coefft * final_net_return1 + bm->resale_coeff * resale1 - bm->decom_crew_coefft * crew_size; // sell later
+				final_VNR0 = bm->decom_return_coefft * final_net_return0 + bm->resale_coeff * resale0 - bm->decom_crew_coefft * crew_size; // sell now
+				final_VNR = final_VNR0 - final_VNR1;
+				p_decom = 1.0 / (1.0 + exp(-final_VNR));
 
-		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+				fprintf(llogfp,"Time: %e, %s-%d p_decom: %e, finalVNR: %e, final_VNR1: %e, finNetReturn1: %e resale1: %e, final_VNR0: %e, finNetReturn0: %e resale0: %e, tot_marg_rent: %e\n",
+					bm->dayt, bm->fisheryNAME[nf], ns, p_decom, final_VNR, final_VNR1, final_net_return1, resale1, final_VNR0, final_net_return0, resale0, tot_marg_rent[nf][ns]);
+				
+				/* Switching probability */
+				switch_cost = bm->SUBFLEET_ECONprms[nf][ns][switch_cost_id];
+				final_VNR = bm->switch_return_coefft * final_net_return1 - bm->switch_coefft * switch_cost - bm->decom_crew_coefft * crew_size;
+				p_switch = 1.0 / (1.0 + exp(-final_VNR));
 
-			/* If no boats in the subfleet currently skip ahead */
-			if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
-				continue;
-			}
-			
-			/** Find relative probabilities of decomissioning and switching of fleets **/
-			final_net_return = net_return[ns] / (avg_net_return + small);
-			resale = log((bm->SUBFLEET_ECONprms[nf][ns][resale_id] / (pow((1 + bm->interest_rate),nyr) + small)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small));
-			crew_size = log(bm->SUBFLEET_ECONprms[nf][ns][crew_size_id]);
+				fprintf(llogfp,"Time: %e, p_switch: %e, finalVNR: %e\n", bm->dayt, p_switch, final_VNR);				
 
-			/* Decomissioning probabilty */
-			final_VNR = bm->decom_return_coefft * final_net_return + bm->resale_coeff * resale - bm->decom_crew_coefft * crew_size;
-			p_decom = 1 / (1 + exp(final_VNR));
+				/* Supplementing probability - where those that can used mixed gears */
+				p_flexgear = 0;
+				if(bm->flagsupp_allowed){
+					supp_cost = bm->SUBFLEET_ECONprms[nf][ns][supp_cost_id];
+					for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
+						for(subf_id=0; subf_id<bm->FISHERYprms[fishery_id][nsubfleets_id]; subf_id++){
+							/* If value of being in current fleet is less than if you try a different gear
+							   then do that instead
+							*/
+							if(tot_marg_rent[nf][ns] < (tot_marg_rent[fishery_id][subf_id] - supp_cost)){
+								/* Only allowed to swap with other dynamic fisheries */
+								if(bm->FISHERYprms[fishery_id][flageffortmodel_id] > rec_econ_model){
+									rent_ratio = tot_marg_rent[fishery_id][subf_id] / (tot_marg_rent[nf][ns] - supp_cost + small);
+									if(rent_ratio > max_rent_ratio){
+										max_rent_ratio = rent_ratio;
+									}
 
-			/* Switching probability */
-			switch_cost = bm->SUBFLEET_ECONprms[nf][ns][switch_cost_id];
-			final_VNR = bm->switch_return_coefft * final_net_return - bm->switch_coefft * switch_cost - bm->decom_crew_coefft * crew_size;
-			p_switch = 1 / (1 + exp(-final_VNR));
+									/* Case when opt for any more profitable than the current one */
+									if(rent_ratio > 1.0)
+										p_flexgear += (1.0 - 1.0 / (rent_ratio + small));
+								} else {
+									fprintf(llogfp, "Time: %e, %s-%d eyeing off %s-%d\n", bm->dayt, bm->fisheryNAME[nf], ns, bm->fisheryNAME[fishery_id], subf_id);
+								}
+							}
+						}
+					}
+					/* Case when all opt for the most profitable */
+					p_supp = 1.0 - 1.0 / (max_rent_ratio + small);
+				} else 
+					p_supp = 0.0;
 
-			/* Simply switching fleets */
-			rndnum = drandom(0, 1);
-			if(rndnum < p_switch){
-				rndnum2 = drandom(0, 1) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
-				num_moving = (int)(min(1, floor(rndnum2)));
-				boats_free[nf][ns] += num_moving;
-			} else if(rndnum < p_decom){
-			/* Actual decomissioning - nothing to do actually as will be lost below 
-			   as num_moving not being reset
-			*/
-			} else {
-			/* None leaving the fishery */
+				/* Check that general redistribution hasn't exceeded current subfleet size */
+				maxp_flexgear = p_flexgear;
+				if(p_flexgear > 1.0)
+					p_flexgear = 1.0;
+
+				if(bm->flagsupp_allowed < 2)
+					p_flexgear = 0.0;
+
 				num_moving = 0;
+				rndnum = drandom(0.0, 1.0);
+				
+				/* Supplementing gear */
+				if((rndnum < p_flexgear) || (rndnum < p_supp)){
+					rndnum2 = drandom(0.0, bm->prop_supp) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+					num_moving = (int)(min(1.0, floor(rndnum2)));
+					boats_free[nf][ns] += num_moving;
+
+					fprintf(llogfp,"Time: %e %d boats supplementing from %s-%d (num_moving; %d, boats_free: %d)\n",
+						bm->dayt, num_moving, bm->fisheryNAME[nf], ns, num_moving, boats_free[nf][ns]);
+
+				} else if(rndnum < p_switch){
+				/* Simply switching fleets */
+					rndnum2 = drandom(0.0, bm->prop_switch) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+					num_moving = (int)(min(1.0, floor(rndnum2)));
+					boats_free[nf][ns] += num_moving;
+
+					fprintf(llogfp,"Time: %e %d boats switching from %s-%d (num_moving; %d, boats_free: %d)\n",
+						bm->dayt, num_moving, bm->fisheryNAME[nf], ns, num_moving, boats_free[nf][ns]);
+
+				} else if(rndnum < p_decom){
+				/* Actual decomissioning - nothing to do actually as will be lost below 
+				   as boats_free not being reset
+				*/
+					rndnum2 = drandom(0.0, bm->prop_leave) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+					
+					/* If don't just want one ticking over every time trigger tripped, do second
+					   check vs month of year
+					*/
+					p_md = 0;
+					if(bm->flagslowsell && (rndnum2 < 1.0)){
+						p_md = (int)(floor(rndnum2 * 12.0));
+						if(p_md < bm->MofY)
+							num_moving = 1;
+						else 
+							num_moving = 0;
+					} else {
+					/* If trigger tripped at least one has to go */
+						step2 = floor(rndnum2);
+						num_moving = (int)(max(1.0, step2));
+					}
+
+					fprintf(llogfp,"Time: %e %d boats decomissioned in %s-%d (rnd2: %e, p_md: %e, MofY: %d)\n", 
+						bm->dayt, num_moving, bm->fisheryNAME[nf], ns, rndnum2, p_md, bm->MofY);
+
+				} else {
+				/* None leaving the fishery */
+					num_moving = 0;
+				}
+				old_boats = (int)(bm->SUBFLEET_ECONprms[nf][ns][nboat_id]);
+				
+				/* Find those leaving due to crippling debt */
+				months_of_debt = bm->SUBFLEET_ECONprms[nf][ns][months_crippled_id];
+				debt_lost = 0;
+				if(months_of_debt > bm->cripple_period){
+					/* Lose current debt cripples and any lost to earlier "bad runs" in the year */
+					debt_lost = (int)(ceil(bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * bm->cripple_nboat * (1 + bm->SUBFLEET_ECONprms[nf][ns][cripples_lost_id])));
+					num_moving += debt_lost;
+
+					fprintf(llogfp,"Time: %e %d boats leaving %s-%d due to crippling debt (num_moving = %d, months_of_debt: %e) cripples_lost: %e\n", 
+						bm->dayt, debt_lost, bm->fisheryNAME[nf], ns, num_moving, months_of_debt, bm->SUBFLEET_ECONprms[nf][ns][cripples_lost_id]);
+					
+					bm->SUBFLEET_ECONprms[nf][ns][cripples_lost_id] = 0;
+				}
+
+				/* Find those who have run out of cash flow - except in first year of run 
+				   (to avoid initialisation issues) 
+				*/
+				bank_vault = bm->SUBFLEET_ECONprms[nf][ns][lasttot_cash_id];
+				if(!debt_lost && (bank_vault < bm->shorecost) && (bm->dayt > 364.0)){
+					rndnum2 = drandom(0.0, 1.0) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+					debt_lost = (int)(min(1.0, floor(rndnum2)));
+					num_moving += debt_lost;
+
+					fprintf(llogfp,"Time: %e %d boats leaving %s-%d as bank vault dry (num_moving = %d)\n", bm->dayt, debt_lost, bm->fisheryNAME[nf], ns, num_moving);
+				
+				}
+
+				/* Check could actually lose that many boats */
+				if(bm->SUBFLEET_ECONprms[nf][ns][lostboat_id] > bm->SUBFLEET_ECONprms[nf][ns][fleet_thresh_id])
+					num_moving = 0;
+				if(bm->SUBFLEET_ECONprms[nf][ns][nboat_id] < num_moving){
+					num_moving = old_boats;
+				}
+				if((bm->SUBFLEET_ECONprms[nf][ns][nboat_id] - num_moving) < ceil(bm->SUBFLEET_ECONprms[nf][ns][nboat_orig_id] * bm->prop_boatbound)){
+					num_moving = (int)(bm->SUBFLEET_ECONprms[nf][ns][nboat_id] - ceil(bm->SUBFLEET_ECONprms[nf][ns][nboat_orig_id] * bm->prop_boatbound));
+				}
+				if(num_moving < 0)
+					num_moving  = 0;
+				
+				/* Directed (forced) buyback */
+				nbuyout = 0;
+				if((bm->dayt > (bm->FISHERYprms[nf][buybackdate_id] + 7.0)) && (bm->FISHERYprms[nf][buybackdate_id] > (bm->dayt - 365.0))){
+					nbuyout = (int)(ceil(bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * bm->SUBFLEET_ECONprms[nf][ns][propbuyback_id]));
+					if(num_moving < nbuyout)
+						num_moving = nbuyout;
+					prop_buyback += bm->SUBFLEET_ECONprms[nf][ns][propbuyback_id];
+
+					fprintf(llogfp,"Time: %e %d boats leaving %s-%d in buyout (num_moving = %d)\n", bm->dayt, nbuyout, bm->fisheryNAME[nf], ns, num_moving);				
+				}
+				
+				/* Check allowed to lose boats at all */
+				if(bm->hist_only)
+					num_moving = 0;
+				
+				/* Total up the boats */
+				bm->SUBFLEET_ECONprms[nf][ns][nboat_id] -= num_moving;
+				bm->FISHERYprms[nf][nvessel_id] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+				bm->SUBFLEET_ECONprms[nf][ns][lostboat_id] += num_moving;
+
+				if(num_moving)
+					fprintf(llogfp,"Time: %e %d boats leaving %s-%d\n", bm->dayt, num_moving, bm->fisheryNAME[nf], ns);
+
+				/* New boat probability */
+				new_cost = bm->SUBFLEET_ECONprms[nf][ns][newboat_cost_id];
+				final_VNR = bm->new_return_coefft * final_net_return1 - bm->new_coefft * new_cost;
+				p_new = 1.0 / (1.0 + exp(-final_VNR));
+				rndnum = drandom(0.0, 1.0);
+				if(rndnum < p_new){
+					rndnum2 = drandom(0.0, 1.0) * (bm->FISHERYprms[nf][nlicence_id] - bm->FISHERYprms[nf][nvessel_id]);
+					num_new = (int)(min(1.0, floor(rndnum2)));
+					boats_new[nf][ns] += num_new;
+				}
+				if(boats_new[nf][ns] < 0)
+					boats_new[nf][ns] = 0;
+
+				if(boats_new[nf][ns])
+					fprintf(llogfp,"Time: %e %d new boats joining %s-%d\n", bm->dayt, boats_new[nf][ns], bm->fisheryNAME[nf], ns);				
 			}
-			bm->SUBFLEET_ECONprms[nf][ns][nboat_id] -= num_moving;
 
-			if(bm->SUBFLEET_ECONprms[nf][ns][nboat_id] < 0)
-				bm->SUBFLEET_ECONprms[nf][ns][nboat_id] = 0;
-
-			/* Total up the boats */
-			bm->FISHERYprms[nf][nvessel_id] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
-
+			/* Update licences as result of forced buybacks */
+			if(bm->FISHERYprms[nf][nsubfleets_id] && (bm->dayt > (bm->FISHERYprms[nf][buybackdate_id] + 7.0)) && (bm->FISHERYprms[nf][buybackdate_id] > (bm->dayt - 365.0))){
+				prop_buyback /= bm->FISHERYprms[nf][nsubfleets_id];
+				bm->FISHERYprms[nf][nlicence_id] *= (1.0 - prop_buyback);
+			}
 		}
 	}
 
 	/* Move boats switching fisheries */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-			if(!boats_free[nf][ns]){
-				/* If none to swap skip it */ 
-				continue;
-			}
-			
-			/* First find best compatible subfleet in another fishery (based on vessel size) */
-			max_marg_rent = 0;
-			for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
-				for(subf_id=0; subf_id<bm->FISHERYprms[fishery_id][nsubfleets_id]; subf_id++){
+		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
+			if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+				do_debug = 1;
+			} else
+				do_debug = 0;
 
-					if((bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] > bm->min_size_buffer * bm->SUBFLEET_ECONprms[fishery_id][subf_id][boat_size_id]) && (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] < bm->max_size_buffer * bm->SUBFLEET_ECONprms[fishery_id][subf_id][boat_size_id])){
-						if(tot_marg_rent[fishery_id][subf_id] > max_marg_rent){
-							max_marg_rent = tot_marg_rent[fishery_id][subf_id];
-							this_fishery = fishery_id;
-							this_subfleet = subf_id;
+			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+				if(!boats_free[nf][ns]){
+					/* If none to swap skip it */ 
+					continue;
+				}
+
+				/* If having flexible gear use distribute over more profitable methods */
+				if(bm->flagsupp_allowed > 1){
+					/* Find best compatible subfleets in another fishery (based on vessel size) */
+					for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
+						for(subf_id=0; subf_id<bm->FISHERYprms[fishery_id][nsubfleets_id]; subf_id++){
+							if((bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] > bm->min_size_buffer * bm->SUBFLEET_ECONprms[fishery_id][subf_id][boat_size_id]) && (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] < bm->max_size_buffer * bm->SUBFLEET_ECONprms[fishery_id][subf_id][boat_size_id])){
+								/* Only allowed to swap with other dynamic fisheries */
+								if(bm->FISHERYprms[fishery_id][flageffortmodel_id] > rec_econ_model){
+									rent_ratio = tot_marg_rent[fishery_id][subf_id] / (tot_marg_rent[nf][ns] - supp_cost + small);
+									if(rent_ratio > 1.0){
+										p_flexgear = ((1.0 - 1.0 / (rent_ratio + small)) / (maxp_flexgear + small));
+										boats_switching = floor(p_flexgear * boats_free[nf][ns] + 0.5);  // 0.5 so rounding to nearest
+										bm->SUBFLEET_ECONprms[fishery_id][subf_id][nboat_id] += boats_switching;
+										bm->FISHERYprms[fishery_id][nvessel_id] += boats_switching;
+										bm->SUBFLEET_ECONprms[fishery_id][subf_id][switchboat_id] += boats_switching;
+									}
+								}
+							}
 						}
 					}
 
+					/* If not enough better offers than stay where they are for now */
+					fprintf(llogfp,"Time: %e, %s-%d had %d boats wishing to switch, but only %e found a location so stay where they are\n",
+						bm->dayt, bm->fisheryNAME[nf], ns, boats_free[nf][ns], boats_switching);
+					boats_free[nf][ns] -= (int)(boats_switching);
+					if(boats_free[nf][ns] < 0)
+						boats_free[nf][ns] = 0;
+					bm->SUBFLEET_ECONprms[nf][ns][nboat_id] += boats_free[nf][ns];
+				} else {
+					this_fishery = -1;
+					this_subfleet = -1;
+					
+					/* First find best compatible subfleet in another fishery (based on vessel size) */
+					max_marg_rent = 0;
+					for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
+						for(subf_id=0; subf_id<bm->FISHERYprms[fishery_id][nsubfleets_id]; subf_id++){
+
+							if((bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] > bm->min_size_buffer * bm->SUBFLEET_ECONprms[fishery_id][subf_id][boat_size_id]) && (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] < bm->max_size_buffer * bm->SUBFLEET_ECONprms[fishery_id][subf_id][boat_size_id])){
+								if(tot_marg_rent[fishery_id][subf_id] > max_marg_rent){
+									max_marg_rent = tot_marg_rent[fishery_id][subf_id];
+									this_fishery = fishery_id;
+									this_subfleet = subf_id;
+								}
+							}
+
+						}
+					}
+			
+					
+					/* Otherwise switch boats to best alternative compatible fleet */
+					if((this_fishery > -1) || (this_subfleet > -1)){
+						bm->SUBFLEET_ECONprms[this_fishery][this_subfleet][nboat_id] += boats_free[nf][ns];
+						bm->FISHERYprms[this_fishery][nvessel_id] += boats_free[nf][ns];
+						bm->SUBFLEET_ECONprms[this_fishery][this_subfleet][switchboat_id] += boats_free[nf][ns];
+
+						if(do_debug || boats_free[nf][ns]){
+							fprintf(llogfp, "Time: %e, %s-%d nboat: %e switchboat: %d\n",
+								bm->dayt, bm->fisheryNAME[this_fishery], this_subfleet, bm->SUBFLEET_ECONprms[this_fishery][this_subfleet][nboat_id], boats_free[nf][ns]);
+						}
+
+					} else if(boats_free[nf][ns] > 0){
+						/* If no better offer stay where they are for now */
+						fprintf(llogfp,"Time: %e, %s-%d had %d boats wishing to switch, but no where for them to go (size: %e, marg_rent: %e)\n",
+							bm->dayt, bm->fisheryNAME[nf], ns, boats_free[nf][ns], bm->SUBFLEET_ECONprms[nf][ns][boat_size_id], max_marg_rent);
+						bm->SUBFLEET_ECONprms[nf][ns][nboat_id] += boats_free[nf][ns];
+					}
 				}
 			}
-
-			/* Switch boats to best alternative compatible fleet */
-			bm->SUBFLEET_ECONprms[this_fishery][this_subfleet][nboat_id] += boats_free[nf][ns];
-			bm->FISHERYprms[this_fishery][nvessel_id] += boats_free[nf][ns];
 		}
 	}
 
 	/* Check for new boats - if new boats are allowed to enter */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		if(bm->FISHERYprms[nf][nvessel_id] < bm->FISHERYprms[nf][nlicence_id]){
+		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
+			
+			if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+				do_debug = 1;
+			} else
+				do_debug = 0;
+
 			if(bm->flagnewboat){
-				best_sub = best_subfleet[nf];
-				new_boats = (int)(bm->FISHERYprms[nf][nlicence_id] - bm->FISHERYprms[nf][nvessel_id]);
-				bm->FISHERYprms[nf][nvessel_id] = bm->FISHERYprms[nf][nlicence_id];
-				bm->SUBFLEET_ECONprms[nf][best_sub][nboat_id] += new_boats;
+				if(bm->FISHERYprms[nf][nvessel_id] < bm->FISHERYprms[nf][nlicence_id]){
+					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+						tot_new += boats_new[nf][ns];
+					}
+					if((tot_new + bm->FISHERYprms[nf][nvessel_id]) > bm->FISHERYprms[nf][nlicence_id]){
+						overshot = (tot_new + bm->FISHERYprms[nf][nvessel_id]) - bm->FISHERYprms[nf][nlicence_id];
+					}
+					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+						boats_new[nf][ns] -= (int)(ceil(overshot * boats_new[nf][ns] / (tot_new + small)));
+						new_boats = boats_new[nf][ns];
+						bm->FISHERYprms[nf][nvessel_id] += new_boats;
+						bm->SUBFLEET_ECONprms[nf][ns][nboat_id] += new_boats;
+						bm->SUBFLEET_ECONprms[nf][ns][newboat_id] += new_boats;
+
+						if(do_debug || new_boats){
+							fprintf(llogfp, "Time: %e, %s-%d nboat: %e newboat: %d\n",
+								bm->dayt, bm->fisheryNAME[nf], ns, bm->SUBFLEET_ECONprms[nf][ns][nboat_id], new_boats);
+						}
+					}
+				}
+			}
+		}
+
+	/** In preparation for the next year, update effort BlackBook to reflect new number
+	    of vessels - any new entrants are gifted the existing BlackBook distribution
+		and don't have to learn it for themselves. Thus can use simple rescaling.
+	
+		Use > 10 test on month as faster than == 11 test.
+	**/
+		if(bm->MofY > 10){
+			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+				new_boats = (int)(bm->SUBFLEET_ECONprms[nf][ns][nboat_id]);
+				old_boats = (int)(bm->SUBFLEET_ECONprms[nf][ns][nboat_id] - (bm->SUBFLEET_ECONprms[nf][ns][newboat_id] 
+					+ bm->SUBFLEET_ECONprms[nf][ns][switchboat_id])	+ bm->SUBFLEET_ECONprms[nf][ns][lostboat_id]);
+				this_subfleet = ns;
+				do_rescale = 1;
+				if(!old_boats){
+					if(new_boats > 0){
+						/* If new subfleet opening up default to distribution of 1st subfleet in the list,
+						if that doesn't exist fail (for now at least) */
+						this_subfleet = 0;
+						if(!ns)
+							quit("New subfleet opening up but no distribution to call upon and no means of getting one so fail\n");
+					} else {
+						/* No rescaling necessary of new and old boat numbers are both less than 1 */
+					}
+					do_rescale = 0;
+				} 
+				if((new_boats < 1) && (old_boats > 0)){
+					/* So don't lose knowledge if fishery dwindles temporarily keep record as if 1 boat left, 
+					   otherwise if set all records to zero would lose it for good into the future given use
+					   rescaling.
+					*/
+					new_boats = 1;
+				}
+				if(new_boats == old_boats)
+					do_rescale = 0;
+
+				/* Do the rescaling - if necessary */
+				if(do_rescale){
+					for(month=0; month<maxmonth; month++){
+						for(i=0; i<bm->nbox; i++){
+							/* Rescale to maximum humanly possible */
+							bm->SpatialBlackBook[nf][ns][month][i][hist_id] *= (new_boats / (old_boats + small));
+						}
+					}
+				}
 			}
 		}
 
@@ -277,10 +642,17 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 		/* Find new weighting */
 		totportweight = 0;
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+			/* If no boats in the subfleet currently skip ahead */
+			if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
+				continue;
+			}
+
 			/* Find main home port of the subfleet and weight heavily for that */
 			home_port = (int)(bm->SUBFLEET_ECONprms[nf][ns][home_port_id]);
-			portweight[home_port] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
-			totportweight += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+			if(home_port < bm->K_num_ports){
+				portweight[home_port] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+				totportweight += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+			}
 		}
 
 		/* Check of fishery uses the port and that the port is active */
@@ -292,16 +664,32 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 		}
 
 		/* Normalise and allocate weighting from ports to markets */
+		if(bm->K_num_markets > 2){
+			quit("Code assumes only two markets\n");
+		}
 		totmarketwgt = 0;
 		for(porti=0; porti<bm->K_num_ports; porti++){
-			marketwgt = bm->Port_info[porti][prime_market_id];
+			/* Find weight for market 0 as just assume weight for other market = 1 - value for market 0 */
+			if(bm->Port_info[porti][prime_market_id])
+				marketwgt = 0;
+			else
+				marketwgt = 1;
 			totmarketwgt += marketwgt * (portweight[porti] / (totportweight + small));
+
+			if(do_debug){
+				fprintf(llogfp,"Time: %e, %s porti: %d, totmarketwgt: %e, marketwgt: %e, portweight: %e, totportweight: %e\n",
+					bm->dayt, bm->fisheryNAME[nf], porti, totmarketwgt, marketwgt, portweight[porti], totportweight);
+			}
 		}
 
 		for(sp=0; sp<bm->K_num_fished_sp; sp++){
-			nfid = bm->FisheriesID[sp][nf];
-			if(nfid != No_such_fishery_id)
-				bm->SP_FISHERYprms[sp][nfid][marketwgt_id] = totmarketwgt;
+			spp_id = bm->SPid[sp];
+			bm->SP_FISHERYprms[spp_id][nf][marketwgt_id] = totmarketwgt;
+
+			if(do_debug){
+				fprintf(llogfp,"Time: %e, %s by %s marketwgt: %e\n",
+					bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][marketwgt_id]);
+			}
 		}
 	}
 	return;
@@ -315,28 +703,90 @@ Annual
 void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 {
 
-	int sp, sp_max_num_fishery, nfid, nf, ns;
-	double last_totQuota, last_owned_prop;
+	int sp, nf, ns, spp_id, flagrecfish, mth;
+	double last_totQuota, last_owned_prop, owned_quota, totTACnew, totTACold;
 
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){ 
-		sp_max_num_fishery = bm->Fisheries_Indices[sp][tot_target_id];
-		for(nfid=0; nfid<sp_max_num_fishery; nfid++){
-			nf = bm->Fisheries_Indices[sp][nfid];
-			last_totQuota = bm->TACamt[sp][nfid][old_id];
-			for(ns=0; ns<bm->K_num_subfleet; ns++){
-				/* Find old proportion */
-				last_owned_prop = bm->QuotaAlloc[nf][ns][sp][owned_id] / (last_totQuota + small);
+	if(verbose > 1)
+		printf("Doing annual quota allocation\n");
 
-				/* Set new allocations - assume that permanent leases scale up and down 
-				   with owned quota (for now don't worry about fixed tonage leases, instead
-				   assume they lease 2% of the sellers quota etc, which is itself a 
-				   percentage of the total TAC rather than fixed tonages.
+	/* If no quotas to trade then skip ahead - Dan Holland model assumed NOT to be quota trading */
+	if(!bm->MultiPlanEffort)
+		return;
+
+	/* Initialise indices */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+			bm->SUBFLEET_ECONprms[nf][ns][OldQuota_id] = 0;
+		}
+	}
+
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		spp_id = bm->SPid[sp];
+
+		/* Find spare quota traded for each species */
+		if(!bm->stochastic_effort){
+			tradeable_quota[sp] = 0;
+			owned_quota = 0;
+			totTACnew = 0;
+			totTACold = 0;
+			for(nf=0; nf<bm->K_num_fisheries; nf++){
+				for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+					tradeable_quota[sp] += bm->QuotaAlloc[nf][ns][sp][templease_id] + bm->QuotaAlloc[nf][ns][sp][leased_id];
+					owned_quota += bm->QuotaAlloc[nf][ns][sp][owned_id];
+					totTACnew += bm->TACamt[sp][nf][now_id];
+					totTACold += bm->TACamt[sp][nf][old_id];
+				}
+			}
+			if(totTACnew < totTACold){
+				if((owned_quota + tradeable_quota[sp]) > totTACnew){
+					tradeable_quota[sp] = totTACnew - (owned_quota + tradeable_quota[sp]);
+					if(tradeable_quota[sp] < 0)
+						tradeable_quota[sp] = 0;
+				}
+			}
+			if(bm->dayt < 1)
+				tradeable_quota[sp] = MAXDOUBLE;
+		}
+
+		/* Now do quota allocation */
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
+			if(!flagrecfish){
+				/* Don't include recfishing in quota allocation for now (as often not quota-ed)
+				FIX - may have to change this if recfishing becomes quota allocated group 
 				*/
-				bm->QuotaAlloc[nf][ns][sp][owned_id] = last_owned_prop * bm->TACamt[sp][nfid][now_id];
+				last_totQuota = bm->TACamt[sp][nf][old_id];
+				bm->QuotaAlloc[nf][ns][sp][oldcatch_id] = 0;
+				for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+					/* Store Old quota */
+					bm->QuotaAlloc[nf][ns][sp][oldquota_id] = bm->QuotaAlloc[nf][ns][sp][owned_id];
+					bm->SUBFLEET_ECONprms[nf][ns][OldQuota_id] += bm->QuotaAlloc[nf][ns][sp][owned_id];
 
-				/* Reset temporary leases */
-				bm->QuotaAlloc[nf][ns][sp][templease_id] = 0;			// Temporarily leased out
-				bm->QuotaAlloc[nf][ns][sp][leased_id] = 0;				// Temporarily leased in
+					/* Find old proportion */
+					last_owned_prop = bm->QuotaAlloc[nf][ns][sp][owned_id] / (last_totQuota + small);
+
+					/* Set new allocations - assume that permanent leases scale up and down 
+					   with owned quota (for now don't worry about fixed tonage leases, instead
+					   assume they lease 2% of the sellers quota etc, which is itself a 
+					   percentage of the total TAC rather than fixed tonages.
+					*/
+					bm->QuotaAlloc[nf][ns][sp][owned_id] = last_owned_prop * bm->TACamt[sp][nf][now_id];
+
+					if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+						fprintf(llogfp,"Time: %e, %s-%d QuotaAlloc[%s][owned]: %e, last_owned_prop: %e, TACamt: %e, last_totQuota: %e, oldTACamt: %e\n",
+							bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], bm->QuotaAlloc[nf][ns][sp][owned_id], last_owned_prop, bm->TACamt[sp][nf][now_id], last_totQuota, bm->TACamt[sp][nf][old_id]);
+					}
+
+					/* Reset temporary leases */
+					bm->QuotaAlloc[nf][ns][sp][templease_id] = 0;			// Temporarily leased out
+					bm->QuotaAlloc[nf][ns][sp][leased_id] = 0;				// Temporarily leased in
+
+					/* Find last year's total catch and reset it */
+					for(mth=0; mth<12; mth++){
+						bm->QuotaAlloc[nf][ns][sp][oldcatch_id] += bm->BlackBook[nf][ns][sp][mth][current_id];
+						bm->BlackBook[nf][ns][sp][mth][current_id] = 0;
+					}
+				}
 			}
 		}
 	}
@@ -352,60 +802,158 @@ Distribute realised catch amongst subfleets
 */
 void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 { 
-	int nf, ns, sp, fishery_id, b, ij, targetsp1, targetsp2, targetsp3;
-	double cpueval, totcatch, thiscatch, oldcpue, newcpue, target_scale;
+	int nf, ns, sp, b, ij, nid, do_debug, do_debug_base;
+	double cpueval, totcatch, thiscatch, oldcpue, newcpue, target_scale, sp_catchkg,
+		cumCatch, prop_olease, prop_tlease, ownQuota, leaseQuota, sp_avail,
+		propstop, spareend, tottotcatch, totdiscard, totthisspcatch, thisspcatch,
+		oldspcatch;
 
+	if((bm->debug == debug_econeffort) || (bm->debug == debug_econ) || (bm->debug == debug_quota)){
+		do_debug_base = 1;
+	} else
+		do_debug_base = 0;
+
+	if(verbose > 1)
+		printf("Allocating catch to subfleets\n");
+				
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-			bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] = 0;
-			/* Allocate catch from fleet amongst subfleets */
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				target_scale = 1.0;
-				targetsp1 = (int)(bm->FISHERYprms[nf][mEff_targetsp1_id]);
-				targetsp3 = (int)(bm->FISHERYprms[nf][mEff_targetsp2_id]);
-				targetsp2 = (int)(bm->FISHERYprms[nf][mEff_targetsp3_id]);
-				if((sp == targetsp1) && (sp == targetsp2) && (sp == targetsp3))
-					target_scale = bm->targetscale;
+		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
 
-				fishery_id = bm->FisheriesID[FPL_id][midwcCEP_id];
-				if(fishery_id != No_such_fishery_id){
+			if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+				do_debug = 1;
+			} else
+				do_debug = 0;
+
+			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+				/* If no boats in the subfleet currently skip ahead */
+				if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
+					continue;
+				}
+
+				tottotcatch = 0;
+				totdiscard = 0;
+				/* Allocate catch from fleet amongst subfleets */
+				for(sp=0; sp<bm->K_num_fished_sp; sp++){
+					/* If can't catch the group skip ahead */
+					if(!bm->SP_FISHERYprms[sp][nf][q_id])
+						continue;
+					nid = bm->SPid[sp];
+					target_scale = 1.0;
+					if(bm->FISHERYtarget[nf][sp])
+						target_scale = bm->targetscale;
+
 					for(b=0; b<bm->nbox; b++){
 						totcatch = 0;
-						for(ij=0; ij<bm->wcnz; ij++){
-							thiscatch = target_scale * bm->Catch[b][sp][fishery_id][ij] * bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id];
-							totcatch += thiscatch; 
-							bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] += thiscatch;
-							bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id];
+						totthisspcatch = 0;
+						totdiscard += bm->Discards[b][nid][nf];
+						if(bm->Effort_hdistrib[b][nf][today_effort]){
+							for(ij=0; ij<bm->boxes[b].nz; ij++){
+								if(bm->Catch[b][sp][nf][ij]){
+									oldspcatch = totthisspcatch;
+
+									/* Convert from mg N to kg wet weight */
+									sp_catchkg = bm->Catch[b][sp][nf][ij] * bm->X_CN * mg_2_kg * bm->dt;
+
+									/* Get relative contribution due to this subfleet (the SpatialBlackBook current
+									   entry here is the normalised value so that over the sum of the boxes and
+									   subfleets get total value without double counting).
+									*/
+									thisspcatch = sp_catchkg * bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id];
+									thiscatch = target_scale * thisspcatch;
+									totthisspcatch += thisspcatch;
+									totcatch += thiscatch; 
+									tottotcatch += thisspcatch;
+
+									/*
+									if(do_debug){
+											fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, totthisspcatch: %e (%e), thisspcatch: %e, sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
+											bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, b, ij, totthisspcatch, oldspcatch, thisspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->spNAME[nid], bm->Catch[b][sp][nf][ij], bm->X_CN, mg_2_kg, target_scale, tottotcatch);
+									}
+									*/
+								}
+							}
+							bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] += totthisspcatch;
+							bm->QuotaAlloc[nf][ns][sp][boatcatch_id] += totthisspcatch;
+							bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += totthisspcatch;
+							bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] += totthisspcatch;
+							bm->BlackBook[nf][ns][sp][bm->MofY][current_id] += totthisspcatch;
+							oldcpue = bm->SpatialCPUE[nf][ns][bm->MofY][b];
+							newcpue = totcatch / (bm->Effort_hdistrib[b][nf][today_effort] + small);
+							bm->SpatialCPUE[nf][ns][bm->MofY][b] = bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] * (newcpue - oldcpue) + oldcpue;
 						}
-						oldcpue = bm->SpatialCPUE[nf][ns][bm->MofY][b];
-						newcpue = totcatch / (bm->Effort_hdistrib[ij][nf][today_effort] + small);
-						bm->SpatialCPUE[nf][ns][bm->MofY][b] = (newcpue + oldcpue) / 2;
 					}
-				}
-			}
 
-			/* If a new month update values */
-			if(bm->newmonth){
-				/* Update cumulative realised effort expenditure */
-				bm->SUBFLEET_ECONprms[nf][ns][AnnualEffort_id] += bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id];
+					/* Check catch vs holdings */
+					cumCatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
+					prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
+					prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
+					ownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id];;
+					leaseQuota = bm->QuotaAlloc[nf][ns][sp][leased_id];
+					sp_avail = ownQuota + leaseQuota - cumCatch;
+					
+					/* Check whether demand still exists for this - with the
+					   threshold of "if we're this close we'd better get extra quota"
+					   shifting higher as the year progresses so don't buy extra late
+					   in year that then don't use , so left with a surplus */
+					propstop = bm->prop_within + (1.0 - bm->prop_within) * (bm->MofY / 12.0);
+					if(sp_avail < (1.0 - propstop) * (ownQuota + leaseQuota)){
+						bm->QuotaAlloc[nf][ns][sp][within_id] = 1;
+						bm->SUBFLEET_ECONprms[nf][ns][within_id] = 1;
+					} else
+						bm->QuotaAlloc[nf][ns][sp][within_id] = 0;
+
+					/* Check whether this still has surplus to shift - with the
+					   threshold of "beyond this point hold onto quota" shifting
+					   higher as the year progresses so not left with huge surplus
+					*/
+					spareend = bm->prop_spareend + (1.0 -  bm->prop_spareend) * (bm->MofY / 12.0);  
+					if(sp_avail < spareend * (ownQuota + leaseQuota))
+						bm->QuotaAlloc[nf][ns][sp][spare2sell_id] = 1;
+					else
+						bm->QuotaAlloc[nf][ns][sp][spare2sell_id] = 0;
+				}
+				bm->SUBFLEET_ECONprms[nf][ns][discards_ind_id] += totdiscard * (bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] / (tottotcatch + small)); 
+
+				/* If a new month update values */
+				if(bm->newmonth){
+					/* Update cumulative realised effort expenditure */
+					bm->SUBFLEET_ECONprms[nf][ns][AnnualEffort_id] += bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id];
     
-				/* Update expected effort */
-				if(bm->EffortSchedule[nf][ns][bm->lastMofY][expect_id] > 0){
-					bm->EffortSchedule[nf][ns][bm->lastMofY][hist_id] = bm->EffortSchedule[nf][ns][bm->lastMofY][hist_id] 
-						* bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id] + bm->EffortSchedule[nf][ns][bm->lastMofY][expect_id];
-				}
+					/* Update expected effort */
+					if(bm->EffortSchedule[nf][ns][bm->lastMofY][expect_id] > 0){
+						bm->EffortSchedule[nf][ns][bm->lastMofY][hist_id] = (bm->EffortSchedule[nf][ns][bm->lastMofY][hist_id] 
+							* bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id] + bm->EffortSchedule[nf][ns][bm->lastMofY][expect_id]) / (1 + bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id]);
 
-				/* Update expected catch and CPUE */
-				cpueval = 0;
-				if(bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] > 0){
-					for(sp=0; sp<bm->K_num_fished_sp; sp++){
-						bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id] = bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id] 
-							* bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id] + bm->QuotaAlloc[nf][ns][sp][boatcatch_id];			
-						cpueval += bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id] / bm->EffortSchedule[nf][ns][bm->lastMofY][hist_id];
+					}
+
+					/* Update expected catch and CPUE */
+					cpueval = 0;
+					if(bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] > 0){
+						for(sp=0; sp<bm->K_num_fished_sp; sp++){
+							/* If can't catch the group skip ahead */
+							if(!bm->SP_FISHERYprms[sp][nf][q_id])
+								continue;
+
+							/*
+							if(((bm->debug == debug_econ) || (bm->debug == debug_effort) || (bm->debug == debug_econeffort)) && (bm->dayt > bm->checkstart)){
+								fprintf(llogfp,"Time: %e, %s-%d %s BlackBookExpect: %e effDis: %e, BoatCatch: %e\n",
+									bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id], bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id], bm->QuotaAlloc[nf][ns][sp][boatcatch_id]);
+							}
+							*/
+							bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id] = bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id] * (bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] - bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id]) + bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id];
+							cpueval += bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id] / bm->EffortSchedule[nf][ns][bm->lastMofY][hist_id];
+						}
+					}
+
+					bm->SUBFLEET_ECONprms[nf][ns][ExpectCPUE_id] = cpueval;
+
+					/* Initialise bimonthly accumulated catch if a new bimonthly period */
+					if(bm->LastBiM != bm->BiM){
+						for(sp=0; sp<bm->K_num_fished_sp; sp++){
+							bm->TotCumBiCatch[sp][nf] = 0;
+						}
 					}
 				}
-
-				bm->SUBFLEET_ECONprms[nf][ns][ExpectCPUE_id] = cpueval;
 			}
 		}
 	}
@@ -417,28 +965,49 @@ Routine calculating how much of each group each fleet may catch
 */
 void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf, ns, sp, nfid, sp_max_num_fishery;
+	int nf, ns, sp, spp_id;
 	double totallowedcatch, prop_olease, prop_tlease;
 
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		sp_max_num_fishery = (int)(bm->Fisheries_Indices[sp][tot_target_id]);
-		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			totallowedcatch = 0;
-			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-				/* Total per group */
-				prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
-				prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
-				bm->QuotaAlloc[nf][ns][sp][totalallowed_id] = (1 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id]
-					+ bm->QuotaAlloc[nf][ns][sp][leased_id];
+	if(verbose > 1)
+		printf("Calculating allowed catches\n");
 
-				/* Allocating to fleet */
-				for(nfid=0; nfid<sp_max_num_fishery; nfid++){
-					if(nf == bm->Fisheries_Indices[sp][nfid]){
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		spp_id = bm->SPid[sp];
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
+				/* If can't catch the group skip ahead */
+				if(!bm->SP_FISHERYprms[sp][nf][q_id])
+					continue;
+				totallowedcatch = 0;
+				if(bm->fish_withoutQ){
+					totallowedcatch = 1000000000000.0;
+				} else {
+					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+						/* If no boats in the subfleet currently skip ahead */
+						if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
+							continue;
+						}
+
+						/* Total per group */
+						prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
+						prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
+						bm->QuotaAlloc[nf][ns][sp][totalallowed_id] = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id]
+							+ bm->QuotaAlloc[nf][ns][sp][leased_id];
+
+						/* Allocating to fleet */
 						totallowedcatch += bm->QuotaAlloc[nf][ns][sp][totalallowed_id];
 					}
+
+					/* Converting into mg N - as this is what catches are stored in */
+					totallowedcatch *= (kg_2_mg / bm->X_CN);
+
+					/* Accounting for catch already taken */
+					totallowedcatch -= bm->TotCumCatch[sp][nf];					
 				}
+				bm->SP_FISHERYprms[spp_id][nf][catch_allowed] = totallowedcatch;
+				if(bm->SP_FISHERYprms[spp_id][nf][catch_allowed] > bm->SP_FISHERYprms[spp_id][nf][trip_lim_id])
+					bm->SP_FISHERYprms[spp_id][nf][catch_allowed] = bm->SP_FISHERYprms[spp_id][nf][trip_lim_id];
 			}
-			bm->SP_FISHERYprms[sp][nfid][catch_allowed] = totallowedcatch;
 		}
 	}
 

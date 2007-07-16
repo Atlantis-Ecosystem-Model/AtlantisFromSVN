@@ -132,7 +132,7 @@ void get_temp(MSEBoxModel *bm)
     bm->tsinput.degC = bm->tsinput.tempbuf[offset];
 
     /* Store hydrodynamic time value */
-    bm->tsinput.tt = bm->tsinput.ttbuf[offset] + bm->tsinput.tdt/2;
+    bm->tsinput.tt = bm->tsinput.ttbuf[offset] + bm->tsinput.tdt/2.0;
 	
     /* Reset time left for this hydrodynamic step */
     bm->tsinput.ttleft = bm->tsinput.tdt;
@@ -202,7 +202,7 @@ void get_salt(MSEBoxModel *bm)
     bm->tsinput.ppt = bm->tsinput.saltbuf[offset];
 
     /* Store hydrodynamic time value */
-    bm->tsinput.st = bm->tsinput.stbuf[offset] + bm->tsinput.sdt/2;
+    bm->tsinput.st = bm->tsinput.stbuf[offset] + bm->tsinput.sdt/2.0;
 	
     /* Reset time left for this hydrodynamic step */
     bm->tsinput.stleft = bm->tsinput.sdt;

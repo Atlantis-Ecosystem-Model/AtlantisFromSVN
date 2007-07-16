@@ -79,6 +79,7 @@ void vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newval)
 					bm->dayt, b, k, bm->tinfo[n].name, newval[b][k][n], c[k], bp->kz[k]);
 			}
 		}
+		*/
 
 		/* If mixing with deep ocean allow replenishment lowest water column box */
 		if(bm->mix_deep && (bm->mix_deep_depth > bm->boxes[b].botz)){

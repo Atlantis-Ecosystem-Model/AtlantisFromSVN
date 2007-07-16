@@ -135,13 +135,16 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 	    if( verbose > 1)
 			fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box\n",i,bm->boxes[i].label);
 	}
-	if( bm->boxes[i].botz == 0.0 )
+	if( bm->boxes[i].botz == 0.0 ){
 		bm->boxes[i].type = BOUNDARY;
 		bm->nboundary++;
 		if( verbose > 1)
 			fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box as it has 0.0 depth\n",i,bm->boxes[i].label);
     }
-    
+	}
+
+    printf("%d of %d boxes are boundary boxes\n", bm->nboundary, bm->nbox);
+
     /* Set up faces */
     fseek(fp, 0L, SEEK_SET);
     for(i=0; i<bm->nface; i++) {
