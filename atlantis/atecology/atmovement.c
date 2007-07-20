@@ -1046,12 +1046,12 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							/* Get new allocation per stock */
 							init_stock_struct_prop[sp][n][stock_id] += newden[sp][n][k][ij];
 
-#if 0
+							/**
 							if(do_debug && (sp == bm->which_check) && ((ij == bm->checkbox) || (bm->checkbox > bm->nbox))){
 								fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, boxden-%d: %e, totboxden-%d: %e, vertdistrib: %e, HowFar: %e, distribVERT[%d][%d]: %e, distribVERT[%d][%d]: %e\n",
 									bm->dayt, ij, k, sp_ddepend_move, n, newden[sp][n][k][ij], n, boxden[ij][n], n, totboxden[n], vertdistrib, bm->HowFar, qrt+1, stage, distribVERT[ij][qrt+1][stage][sp], qrt, stage, distribVERT[ij][qrt][stage][sp]);
 							}
-#endif
+							**/
 						}
 					}
 				}
@@ -1110,6 +1110,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			/* For those species bearing live young update the recruit location
 			matrix to match adult distribution (for use in Vertebrate_Reproduction())*/
+			totad = 1.0;
 			if((bearlive || bm->flagtempdepend || (localised_recruit == 1)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0) ){
 				totad = 0.0;
 				for(ij=0; ij<bm->nbox; ij++){
@@ -1154,7 +1155,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				if(bm->boxes[ij].type != BOUNDARY){
 
 					/* Normalise localised recruitment if necessary */
-					if((bearlive || bm->flagtempdepend || (localised_recruit == 1)) && (!bm->flagtempdepend && totad != 1.0) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0)){
+					if((bearlive || bm->flagtempdepend || (localised_recruit == 1)) && (!bm->flagtempdepend && (totad != 1.0)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0)){
 						/* If not temperature dependent (when want to see effect of temperature potentially
 						hitting recruits differentially), normalise result - with regard to total population.
 						Shouldn't need to renormalise for stocks as already working off stock normalised basis 
@@ -1837,7 +1838,7 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		}
 	}
 
-#if 0
+	/**
 	for(ij=0; ij<bm->nbox; ij++){
 		for(n=bm->K_num_vert_sp; n<bm->K_num_impacted_sp; n++){
 			cid = bm->SPtoCATid[n];
@@ -1846,6 +1847,6 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				bm->dayt, bm->spNAME[n], ij, bm->targetspbiom[cid][ij], bm->totbiom[n], bm->targetspbiom[cid][ij] / (bm->totbiom[n] + small)); 
 		}
 	}
-#endif
+	**/
 	return;
 }

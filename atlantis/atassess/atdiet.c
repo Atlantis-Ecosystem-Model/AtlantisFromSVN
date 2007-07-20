@@ -494,7 +494,7 @@ is a diet entry for adults and another for juveniles
 
 	/* Consumer diets */
 	for(j=0; j<bm->K_num_tot_assess; j++){
-		prey = SPpreyid[j];
+		prey = SPmappreyid[j];
 		if(j >= FPLeatj_id && j < DLpred_id){
 			ix = (j - FPLeatj_id) / 2;
 			if(ix - floor(ix) < 0.4 ){ 

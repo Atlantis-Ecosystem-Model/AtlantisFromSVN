@@ -235,6 +235,7 @@ A 2 indicates no preference, 1 = day and 0 = night.
 */
 {
 	int nsp, flag_sp_day, do_anyway;
+	do_anyway = 0;
 	
 	if(verbose > 1)
 		printf("Activity patterns determined\n");
@@ -503,20 +504,21 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		else
 			surf_stress = (double) pBox->stress;
 
-		/* Note pBox->stress are the surface stresses from the hydrodunamic model */
-		/* and the division by 1000 just gets them into the correct */
-		/* units (i.e. its a unit conversion constant) - based on the */
-		/* same conversion made in the transport model. */
-		/* surf_stress = pBox->stress * pBox->sm.er[ij]; */
-		/* Use this if want to use erosion rate as a measure*/
-		/* of stress on the sediment and want absolute consistency*/
-		/* with the transport library. If want to use actual */
-		/* hydrodynamic stresses (from hydrodynamic model) then use*/
-		/* line above instead. (i.e. surf_stress = (double) pBox->stress / 1000) */
+		/* Note pBox->stress are the surface stresses from the hydrodunamic model
+		   and the division by 1000 just gets them into the correct
+		   units (i.e. its a unit conversion constant) - based on the 
+		   same conversion made in the transport model. */
+		/*   surf_stress = pBox->stress * pBox->sm.er[ij]; */
+		   
+		/*  Use this if want to use erosion rate as a measure
+		   of stress on the sediment and want absolute consistency
+		   with the transport library. If want to use actual 
+		   hydrodynamic stresses (from hydrodynamic model) then use
+		   line above instead. (i.e. surf_stress = (double) pBox->stress / 1000) */
 
 		/* Give index of amount of suspended sediment in the water column */
-		/* If no resuspension inmodel then this means no nitrifcation potential*/
-		/* in the watercolumn sogive a default valueof 1.0 inthat case */
+		/* If no resuspension inmodel then this means no nitrifcation potential
+		   in the watercolumn sogive a default valueof 1.0 inthat case */
 		if(!bm->resuspension)
 			Susp_Sed = 1.0;
 		else
@@ -683,7 +685,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 
 	for (ij=diagstartvar; ij<numvar-numfstatvar; ij++) { 
 		/* All diagnostic fluxes and flux pools are set to zero */
-		if((DiagFluxflag[ij] == 1) || (bm->flagday && (!DiagFluxflag[ij]) && (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
+		if((DiagFluxflag[ij-diagstartvar] == 1) || (bm->flagday && (!DiagFluxflag[ij-diagstartvar]) && (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
 			local_Pool[ij] = 0.0;
 		else
 			local_Pool[ij] = Pool[ij];
@@ -697,14 +699,14 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 		Netflux[ij] = 0.0;
 	}
 
-#if 0
+	/**
 	if(bm->current_box == bm->checkbox){
 		for (ij=0; ij<numdynvar; ij++) {	
 			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f\n", 
 				bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, ij, local_Pool[ij]);
 		}
 	}
-#endif
+	**/
 
 	it_count = 0;
 
@@ -752,14 +754,14 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 				ind_unstable_var = ij;
 		   }
 
-#if 0
+			/**
 			if ( ( Tolflag[ij] == 2 ) && (local_Pool[ij] > 0.01) ){
 				del= fabs(Netflux[ij]/local_Pool[ij]);
 				if( del > RelTol )
 					warn("The UNstable vari. %d is %s, its LocalPool=%g, Netflux =%g on day: %e in box: %d\n",
 							ij, Varname[ij].name, local_Pool[ij], Netflux[ij], bm->dayt, bm->current_box); 
 			}
-#endif
+			**/			
 
 		} /* End of for (ij...) */
 
@@ -821,12 +823,12 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			if( Tolflag[ij] < 2 )
 				local_Pool[ij] = local_Pool[ij] + Netflux[ij]*dtsz;
 			
-#if 0
+			/**
 			if(ij == NH3_i || (strcmp(Varname[ij].name, "NH3  in wc") == 0) || (strcmp(Varname[ij].name, "NH3 in wc") == 0)){
 				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e\n", 
 					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, local_Pool[ij]);
 			}
-#endif
+			**/
 
 			/* If pool is less than minimum value then set it to the minimum value */
 			if( local_Pool[ij] < bm->min_pool ){
@@ -845,12 +847,12 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 					local_Pool[ij] = bm->min_pool;
 			}
 
-#if 0
+			/**
 			if(bm->current_box == bm->checkbox){
 				fprintf(llogfp, "day %e, box %d-%d %s: %.16f (it_count %d)\n", 
 					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, local_Pool[ij], it_count);
 			}
-#endif
+			**/
 		}
 
 		/** Diagnostic integration **/
@@ -885,12 +887,12 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			quit("One iteration done. Current time_left is %e\n", time_left);
 		}
 
-#if 0
+		/**
 		if( (bm->dayt == 1) || (bm->dayt == 5) || (bm->dayt == 10) || (bm->dayt == 30) || (bm->dayt == 100) || (bm->dayt == 250)){
 			fprintf(llogfp,"Var: %s, pool: %g, flux: %g, time_left: %e, max_del: %e, box: %d, day: %e\n",
 				Varname[ind_unstable_var].name, local_Pool[ind_unstable_var], Netflux[ind_unstable_var], time_left, max_del, bm->current_box, bm->dayt);
 		}
-#endif
+		**/
 
 	} /* End of while loop */
 

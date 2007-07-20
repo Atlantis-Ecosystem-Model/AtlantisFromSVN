@@ -1238,13 +1238,13 @@ avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level f
 		for(j=BDpred_id; j<bm->K_num_eweinvert; j++){
 			/* Look up sampling id that matches diet id */
 			sp = SPpreyid[j];
-			biom += samplebiom[j][z] * tl[a][j];
-			biomST += samplebiom[j][z] * tl[a+3][j];
-			totbiom += samplebiom[j][z];
+			biom += samplebiom[sp][z] * tl[a][j];
+			biomST += samplebiom[sp][z] * tl[a+3][j];
+			totbiom += samplebiom[sp][z];
 
 			/* Overall case */
-			biomA += samplebiom[j][z] * tl[2][j];
-			biomAST += samplebiom[j][z] * tl[5][j];
+			biomA += samplebiom[sp][z] * tl[2][j];
+			biomAST += samplebiom[sp][z] * tl[5][j];
 		}
 		for(j=DLpred_id; j<DLpred_id+bm->K_num_detritus-1; j++){
 			/* Look up sampling id that matches diet id */

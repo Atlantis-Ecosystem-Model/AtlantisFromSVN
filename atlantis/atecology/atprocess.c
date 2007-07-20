@@ -278,12 +278,12 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			/* determine biomass available */
 			EATINGinfo[i] = spPREYinfo[i] * prey_avail * prey_active;
 
-			/**/
+			/**
 			if(_isnan(EATINGinfo[i])){
 				fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %e, spPREYinfo: %e, prey_avail: %e, prey_active: %e\n",
 					bm->spNAME[sp_id], cohort, bm->spNAME[nid], EATINGinfo[i], spPREYinfo[i], prey_avail, prey_active);
 			}
-			/**/
+			**/
 
 			if(i < ZSinv_id){ 
 				plant_prey += EATINGinfo[i];
@@ -306,10 +306,12 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			living_prey += EATINGinfo[i];
 			living_prey_sq += EATINGinfo[i] * EATINGinfo[i];
 
+			/**
 			if(_isnan(EATINGinfo[i])){
 				fprintf(llogfp, "pred: %s, chrt: %d, prey: verts, EATINGinfo: %e, spPREYinfo: %e\n",
 					bm->spNAME[sp_id], cohort, EATINGinfo[i], spPREYinfo[i]);
 			}
+			**/
 
 		}
 	}
@@ -442,7 +444,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 	}
 
-	/**/
+	/**
 	if(_isnan(graze_live)){
 		for(i=0; i<nprey_id; i++){
 			fprintf(llogfp,"box: %d, pred %s eats %e %s, wcLayerThick: %e, smLayerThick: %e, EATINGinfo: %e, CLEAR: %e\n", 
@@ -450,7 +452,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		}
 	}
 
-	/**/
+	**/
 
 	/**
 	if(bm->newmonth){
@@ -522,7 +524,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 	*SPgrowth = E_SP * SPgrazeLive + EDR_SP * (spGRAZEinfo[DRinv_id] + spGRAZEinfo[DRsedinv_id])
 		+ EDL_SP * (spGRAZEinfo[DLinv_id] + spGRAZEinfo[DLsedinv_id]);
 
-#if 0
+	/**
 	if(sp_id == PWNguild_id || sp_id == jPWNguild_id){
 		fprintf(llogfp,"Time: %e, box%d-layer%d %smort: %e, mL: %e, mQ: %e, SP: %e\n", 
 			bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp_id], SPmort, mL_SP, mQ_SP, SP);
@@ -531,7 +533,8 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 		fprintf(llogfp,"grazeDL: %e, EDR_SP: %e, grazeDR: %e, wcLayerThick: %e, smLayerThick: %e\n",
 			spGRAZEinfo[DLinv_id] + spGRAZEinfo[DLsedinv_id], EDR_SP, spGRAZEinfo[DRinv_id] + spGRAZEinfo[DRsedinv_id], wcLayerThick, smLayerThick);
 	}
-#endif
+	
+	**/
 	
 	/**
 	Ammonia and detritus production by grazers.
@@ -562,14 +565,14 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 		*SPgrowth *= smLayerThick;
 	
 
-#if 0
+	/**
 	if(sp_id == PWNguild_id || sp_id == jPWNguild_id){
 		fprintf(llogfp,"%sreleaseNH: %e, mortNH: %e grazeLive: %e, grazeDL: %e, grazeDR: %e\n",
 			bm->spNAME[sp_id], *SPreleaseNH, SPmortNH, SPgrazeLive, spGRAZEinfo[DLinv_id] + spGRAZEinfo[DLsedinv_id], spGRAZEinfo[DRinv_id] + spGRAZEinfo[DRsedinv_id]);
 		fprintf(llogfp,"%sprodDL: %e, %sprodDR: %e, SPprodDET: %e, FDL: %e\n", 
 			bm->spNAME[sp_id], *SPprodnDL, bm->spNAME[sp_id], *SPprodnDR, SPprodnDET, FDL_SP);
 	}
-#endif
+	**/	
 
 	return;
 }

@@ -4069,678 +4069,1113 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		}
 
 		/* Changing conditions parameters */
+		/* Changing discard practices */
 		for(b=0; b<DISCRD_max_num_changes; b++){
+			for(sp=0; sp<nimpactsp; sp++){
+				DISCRDchange[sp][i][b][start_id] = 0;
+				DISCRDchange[sp][i][b][thresh_mult_id] = 0;
+				DISCRDchange[sp][i][b][retain_mult_id] = 0;
+				DISCRDchange[sp][i][b][discard_mult_id] = 0;
+			}
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFSguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[BFScat_id][i][b][start_id] = DISCRDchange_start_BFSi[b];
 			DISCRDchange[BFScat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BFSi[b];
 			DISCRDchange[BFScat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BFSi[b];
 			DISCRDchange[BFScat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BFSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFDguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[BFDcat_id][i][b][start_id] = DISCRDchange_start_BFDi[b];
 			DISCRDchange[BFDcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BFDi[b];
 			DISCRDchange[BFDcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BFDi[b];
 			DISCRDchange[BFDcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BFDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BGguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[BGcat_id][i][b][start_id] = DISCRDchange_start_BGi[b];
 			DISCRDchange[BGcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BGi[b];
 			DISCRDchange[BGcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BGi[b];
 			DISCRDchange[BGcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMSguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[BMScat_id][i][b][start_id] = DISCRDchange_start_BMSi[b];
 			DISCRDchange[BMScat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BMSi[b];
 			DISCRDchange[BMScat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BMSi[b];
 			DISCRDchange[BMScat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BMSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMDguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[BMDcat_id][i][b][start_id] = DISCRDchange_start_BMDi[b];
 			DISCRDchange[BMDcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BMDi[b];
 			DISCRDchange[BMDcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BMDi[b];
-			DISCRDchange[BMDcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BMDi[b];				
+			DISCRDchange[BMDcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BMDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[CEPguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[CEPcat_id][i][b][start_id] = DISCRDchange_start_CEPi[b];
 			DISCRDchange[CEPcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_CEPi[b];
 			DISCRDchange[CEPcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_CEPi[b];
-			DISCRDchange[CEPcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_CEPi[b];				
+			DISCRDchange[CEPcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_CEPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BCguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[BCcat_id][i][b][start_id] = DISCRDchange_start_BCi[b];
 			DISCRDchange[BCcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BCi[b];
 			DISCRDchange[BCcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BCi[b];
-			DISCRDchange[BCcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BCi[b];				
+			DISCRDchange[BCcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BDguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[BDcat_id][i][b][start_id] = DISCRDchange_start_BDi[b];
 			DISCRDchange[BDcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BDi[b];
 			DISCRDchange[BDcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BDi[b];
-			DISCRDchange[BDcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BDi[b];				
+			DISCRDchange[BDcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[ZGguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[ZGcat_id][i][b][start_id] = DISCRDchange_start_ZGi[b];
 			DISCRDchange[ZGcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_ZGi[b];
 			DISCRDchange[ZGcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_ZGi[b];
-			DISCRDchange[ZGcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_ZGi[b];				
+			DISCRDchange[ZGcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_ZGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[MAguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[MAcat_id][i][b][start_id] = DISCRDchange_start_MAi[b];
 			DISCRDchange[MAcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_MAi[b];
 			DISCRDchange[MAcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_MAi[b];
-			DISCRDchange[MAcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_MAi[b];				
+			DISCRDchange[MAcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_MAi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SGguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[SGcat_id][i][b][start_id] = DISCRDchange_start_SGi[b];
 			DISCRDchange[SGcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_SGi[b];
 			DISCRDchange[SGcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_SGi[b];
-			DISCRDchange[SGcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_SGi[b];				
+			DISCRDchange[SGcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_SGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[MBguild_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[MBcat_id][i][b][start_id] = DISCRDchange_start_MBi[b];
 			DISCRDchange[MBcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_MBi[b];
 			DISCRDchange[MBcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_MBi[b];
-			DISCRDchange[MBcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_MBi[b];				
+			DISCRDchange[MBcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_MBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFFguild_id][i][Q_num_changes_id]; b++){
+			DISCRDchange[BFFcat_id][i][b][start_id] = DISCRDchange_start_BFFi[b];
+			DISCRDchange[BFFcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BFFi[b];
+			DISCRDchange[BFFcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BFFi[b];
+			DISCRDchange[BFFcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BFFi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[PWNguild_id][i][Q_num_changes_id]; b++){
+			DISCRDchange[PWNcat_id][i][b][start_id] = DISCRDchange_start_PWNi[b];
+			DISCRDchange[PWNcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_PWNi[b];
+			DISCRDchange[PWNcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_PWNi[b];
+			DISCRDchange[PWNcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_PWNi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMLguild_id][i][Q_num_changes_id]; b++){
+			DISCRDchange[BMLcat_id][i][b][start_id] = DISCRDchange_start_BMLi[b];
+			DISCRDchange[BMLcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BMLi[b];
+			DISCRDchange[BMLcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BMLi[b];
+			DISCRDchange[BMLcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BMLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[ZLguild_id][i][Q_num_changes_id]; b++){
+			DISCRDchange[ZLcat_id][i][b][start_id] = DISCRDchange_start_ZLi[b];
+			DISCRDchange[ZLcat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_ZLi[b];
+			DISCRDchange[ZLcat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_ZLi[b];
+			DISCRDchange[ZLcat_id][i][b][discard_mult_id] = DISCRDchange_discardmult_ZLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPL_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FPL_id][i][b][start_id] = DISCRDchange_start_FPLi[b];
 			DISCRDchange[FPL_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FPLi[b];
 			DISCRDchange[FPL_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FPLi[b];
-			DISCRDchange[FPL_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FPLi[b];				
+			DISCRDchange[FPL_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FPLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPS_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FPS_id][i][b][start_id] = DISCRDchange_start_FPSi[b];
 			DISCRDchange[FPS_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FPSi[b];
 			DISCRDchange[FPS_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FPSi[b];
 			DISCRDchange[FPS_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FPSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPO_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FPO_id][i][b][start_id] = DISCRDchange_start_FPOi[b];
 			DISCRDchange[FPO_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FPOi[b];
 			DISCRDchange[FPO_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FPOi[b];
-			DISCRDchange[FPO_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FPOi[b];				
+			DISCRDchange[FPO_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FPOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVD_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FVD_id][i][b][start_id] = DISCRDchange_start_FVDi[b];
 			DISCRDchange[FVD_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FVDi[b];
 			DISCRDchange[FVD_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FVDi[b];
 			DISCRDchange[FVD_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FVDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVV_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FVV_id][i][b][start_id] = DISCRDchange_start_FVVi[b];
 			DISCRDchange[FVV_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FVVi[b];
 			DISCRDchange[FVV_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FVVi[b];
 			DISCRDchange[FVV_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FVVi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVS_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FVS_id][i][b][start_id] = DISCRDchange_start_FVSi[b];
 			DISCRDchange[FVS_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FVSi[b];
 			DISCRDchange[FVS_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FVSi[b];
 			DISCRDchange[FVS_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FVSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVT_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FVT_id][i][b][start_id] = DISCRDchange_start_FVTi[b];
 			DISCRDchange[FVT_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FVTi[b];
 			DISCRDchange[FVT_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FVTi[b];
 			DISCRDchange[FVT_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FVTi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FMM_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FMM_id][i][b][start_id] = DISCRDchange_start_FMMi[b];
 			DISCRDchange[FMM_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FMMi[b];
 			DISCRDchange[FMM_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FMMi[b];
 			DISCRDchange[FMM_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FMMi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FMN_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FMN_id][i][b][start_id] = DISCRDchange_start_FMNi[b];
 			DISCRDchange[FMN_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FMNi[b];
 			DISCRDchange[FMN_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FMNi[b];
 			DISCRDchange[FMN_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FMNi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDD_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FDD_id][i][b][start_id] = DISCRDchange_start_FDDi[b];
 			DISCRDchange[FDD_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FDDi[b];
 			DISCRDchange[FDD_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FDDi[b];
 			DISCRDchange[FDD_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FDDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDS_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FDS_id][i][b][start_id] = DISCRDchange_start_FDSi[b];
 			DISCRDchange[FDS_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FDSi[b];
 			DISCRDchange[FDS_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FDSi[b];
 			DISCRDchange[FDS_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FDSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDB_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FDB_id][i][b][start_id] = DISCRDchange_start_FDBi[b];
 			DISCRDchange[FDB_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FDBi[b];
 			DISCRDchange[FDB_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FDBi[b];
 			DISCRDchange[FDB_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FDBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHB_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[SHB_id][i][b][start_id] = DISCRDchange_start_SHBi[b];
 			DISCRDchange[SHB_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_SHBi[b];
 			DISCRDchange[SHB_id][i][b][retain_mult_id] = DISCRDchange_retainmult_SHBi[b];
 			DISCRDchange[SHB_id][i][b][discard_mult_id] = DISCRDchange_discardmult_SHBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDC_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FDC_id][i][b][start_id] = DISCRDchange_start_FDCi[b];
 			DISCRDchange[FDC_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FDCi[b];
 			DISCRDchange[FDC_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FDCi[b];
 			DISCRDchange[FDC_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FDCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDO_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FDO_id][i][b][start_id] = DISCRDchange_start_FDOi[b];
 			DISCRDchange[FDO_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FDOi[b];
 			DISCRDchange[FDO_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FDOi[b];
 			DISCRDchange[FDO_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FDOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVO_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FVO_id][i][b][start_id] = DISCRDchange_start_FVOi[b];
 			DISCRDchange[FVO_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FVOi[b];
 			DISCRDchange[FVO_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FVOi[b];
 			DISCRDchange[FVO_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FVOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHD_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[SHD_id][i][b][start_id] = DISCRDchange_start_SHDi[b];
 			DISCRDchange[SHD_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_SHDi[b];
 			DISCRDchange[SHD_id][i][b][retain_mult_id] = DISCRDchange_retainmult_SHDi[b];
 			DISCRDchange[SHD_id][i][b][discard_mult_id] = DISCRDchange_discardmult_SHDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHC_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[SHC_id][i][b][start_id] = DISCRDchange_start_SHCi[b];
 			DISCRDchange[SHC_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_SHCi[b];
 			DISCRDchange[SHC_id][i][b][retain_mult_id] = DISCRDchange_retainmult_SHCi[b];
 			DISCRDchange[SHC_id][i][b][discard_mult_id] = DISCRDchange_discardmult_SHCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHP_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[SHP_id][i][b][start_id] = DISCRDchange_start_SHPi[b];
 			DISCRDchange[SHP_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_SHPi[b];
 			DISCRDchange[SHP_id][i][b][retain_mult_id] = DISCRDchange_retainmult_SHPi[b];
 			DISCRDchange[SHP_id][i][b][discard_mult_id] = DISCRDchange_discardmult_SHPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SB_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[SB_id][i][b][start_id] = DISCRDchange_start_SBi[b];
 			DISCRDchange[SB_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_SBi[b];
 			DISCRDchange[SB_id][i][b][retain_mult_id] = DISCRDchange_retainmult_SBi[b];
 			DISCRDchange[SB_id][i][b][discard_mult_id] = DISCRDchange_discardmult_SBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[PIN_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[PIN_id][i][b][start_id] = DISCRDchange_start_PINi[b];
 			DISCRDchange[PIN_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_PINi[b];
 			DISCRDchange[PIN_id][i][b][retain_mult_id] = DISCRDchange_retainmult_PINi[b];
 			DISCRDchange[PIN_id][i][b][discard_mult_id] = DISCRDchange_discardmult_PINi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHB_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[WHB_id][i][b][start_id] = DISCRDchange_start_WHBi[b];
 			DISCRDchange[WHB_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_WHBi[b];
 			DISCRDchange[WHB_id][i][b][retain_mult_id] = DISCRDchange_retainmult_WHBi[b];
 			DISCRDchange[WHB_id][i][b][discard_mult_id] = DISCRDchange_discardmult_WHBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHT_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[WHT_id][i][b][start_id] = DISCRDchange_start_WHTi[b];
 			DISCRDchange[WHT_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_WHTi[b];
 			DISCRDchange[WHT_id][i][b][retain_mult_id] = DISCRDchange_retainmult_WHTi[b];
 			DISCRDchange[WHT_id][i][b][discard_mult_id] = DISCRDchange_discardmult_WHTi[b];
-			DISCRDchange[BFFguild_id][i][b][start_id] = DISCRDchange_start_BFFi[b];
-			DISCRDchange[BFFguild_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BFFi[b];
-			DISCRDchange[BFFguild_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BFFi[b];
-			DISCRDchange[BFFguild_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BFFi[b];
-			DISCRDchange[PWNguild_id][i][b][start_id] = DISCRDchange_start_PWNi[b];
-			DISCRDchange[PWNguild_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_PWNi[b];
-			DISCRDchange[PWNguild_id][i][b][retain_mult_id] = DISCRDchange_retainmult_PWNi[b];
-			DISCRDchange[PWNguild_id][i][b][discard_mult_id] = DISCRDchange_discardmult_PWNi[b];
-			DISCRDchange[BMLguild_id][i][b][start_id] = DISCRDchange_start_BMLi[b];
-			DISCRDchange[BMLguild_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BMLi[b];
-			DISCRDchange[BMLguild_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BMLi[b];
-			DISCRDchange[BMLguild_id][i][b][discard_mult_id] = DISCRDchange_discardmult_BMLi[b];
-			DISCRDchange[ZLguild_id][i][b][start_id] = DISCRDchange_start_ZLi[b];
-			DISCRDchange[ZLguild_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_ZLi[b];
-			DISCRDchange[ZLguild_id][i][b][retain_mult_id] = DISCRDchange_retainmult_ZLi[b];
-			DISCRDchange[ZLguild_id][i][b][discard_mult_id] = DISCRDchange_discardmult_ZLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FBP_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FBP_id][i][b][start_id] = DISCRDchange_start_FBPi[b];
 			DISCRDchange[FBP_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FBPi[b];
 			DISCRDchange[FBP_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FBPi[b];
 			DISCRDchange[FBP_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FBPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDE_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FDE_id][i][b][start_id] = DISCRDchange_start_FDEi[b];
 			DISCRDchange[FDE_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FDEi[b];
 			DISCRDchange[FDE_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FDEi[b];
 			DISCRDchange[FDE_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FDEi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDF_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FDF_id][i][b][start_id] = DISCRDchange_start_FDFi[b];
 			DISCRDchange[FDF_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FDFi[b];
 			DISCRDchange[FDF_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FDFi[b];
 			DISCRDchange[FDF_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FDFi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVB_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FVB_id][i][b][start_id] = DISCRDchange_start_FVBi[b];
 			DISCRDchange[FVB_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FVBi[b];
 			DISCRDchange[FVB_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FVBi[b];
 			DISCRDchange[FVB_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FVBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHR_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[SHR_id][i][b][start_id] = DISCRDchange_start_SHRi[b];
 			DISCRDchange[SHR_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_SHRi[b];
 			DISCRDchange[SHR_id][i][b][retain_mult_id] = DISCRDchange_retainmult_SHRi[b];
 			DISCRDchange[SHR_id][i][b][discard_mult_id] = DISCRDchange_discardmult_SHRi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SSK_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[SSK_id][i][b][start_id] = DISCRDchange_start_SSKi[b];
 			DISCRDchange[SSK_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_SSKi[b];
 			DISCRDchange[SSK_id][i][b][retain_mult_id] = DISCRDchange_retainmult_SSKi[b];
 			DISCRDchange[SSK_id][i][b][discard_mult_id] = DISCRDchange_discardmult_SSKi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SP_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[SP_id][i][b][start_id] = DISCRDchange_start_SPi[b];
 			DISCRDchange[SP_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_SPi[b];
 			DISCRDchange[SP_id][i][b][retain_mult_id] = DISCRDchange_retainmult_SPi[b];
 			DISCRDchange[SP_id][i][b][discard_mult_id] = DISCRDchange_discardmult_SPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[REP_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[REP_id][i][b][start_id] = DISCRDchange_start_REPi[b];
 			DISCRDchange[REP_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_REPi[b];
 			DISCRDchange[REP_id][i][b][retain_mult_id] = DISCRDchange_retainmult_REPi[b];
 			DISCRDchange[REP_id][i][b][discard_mult_id] = DISCRDchange_discardmult_REPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WDG_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[WDG_id][i][b][start_id] = DISCRDchange_start_WDGi[b];
 			DISCRDchange[WDG_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_WDGi[b];
 			DISCRDchange[WDG_id][i][b][retain_mult_id] = DISCRDchange_retainmult_WDGi[b];
 			DISCRDchange[WDG_id][i][b][discard_mult_id] = DISCRDchange_discardmult_WDGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDP_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FDP_id][i][b][start_id] = DISCRDchange_start_FDPi[b];
 			DISCRDchange[FDP_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FDPi[b];
 			DISCRDchange[FDP_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FDPi[b];
 			DISCRDchange[FDP_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FDPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDM_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[FDM_id][i][b][start_id] = DISCRDchange_start_FDMi[b];
 			DISCRDchange[FDM_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_FDMi[b];
 			DISCRDchange[FDM_id][i][b][retain_mult_id] = DISCRDchange_retainmult_FDMi[b];
 			DISCRDchange[FDM_id][i][b][discard_mult_id] = DISCRDchange_discardmult_FDMi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHS_id][i][Q_num_changes_id]; b++){
 			DISCRDchange[WHS_id][i][b][start_id] = DISCRDchange_start_WHSi[b];
 			DISCRDchange[WHS_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_WHSi[b];
 			DISCRDchange[WHS_id][i][b][retain_mult_id] = DISCRDchange_retainmult_WHSi[b];
 			DISCRDchange[WHS_id][i][b][discard_mult_id] = DISCRDchange_discardmult_WHSi[b];
 		}
+
+		/* Changing catchability conditions parameters */
 		for(b=0; b<Q_max_num_changes; b++){
+			for(sp=0; sp<nimpactsp; sp++){
+				Qchange[sp][i][b][start_id] = 0;
+				Qchange[sp][i][b][period_id] = 0;
+				Qchange[sp][i][b][mult_id] = 0;
+			}
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFSguild_id][i][Q_num_changes_id]; b++){
 			Qchange[BFScat_id][i][b][start_id] = Qchange_start_BFSi[b];
 			Qchange[BFScat_id][i][b][period_id] = Qchange_period_BFSi[b];
 			Qchange[BFScat_id][i][b][mult_id] = Qchange_mult_BFSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFDguild_id][i][Q_num_changes_id]; b++){
 			Qchange[BFDcat_id][i][b][start_id] = Qchange_start_BFDi[b];
 			Qchange[BFDcat_id][i][b][period_id] = Qchange_period_BFDi[b];
 			Qchange[BFDcat_id][i][b][mult_id] = Qchange_mult_BFDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BGguild_id][i][Q_num_changes_id]; b++){
 			Qchange[BGcat_id][i][b][start_id] = Qchange_start_BGi[b];
 			Qchange[BGcat_id][i][b][period_id] = Qchange_period_BGi[b];
 			Qchange[BGcat_id][i][b][mult_id] = Qchange_mult_BGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMSguild_id][i][Q_num_changes_id]; b++){
 			Qchange[BMScat_id][i][b][start_id] = Qchange_start_BMSi[b];
 			Qchange[BMScat_id][i][b][period_id] = Qchange_period_BMSi[b];
 			Qchange[BMScat_id][i][b][mult_id] = Qchange_mult_BMSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMDguild_id][i][Q_num_changes_id]; b++){
 			Qchange[BMDcat_id][i][b][start_id] = Qchange_start_BMDi[b];
 			Qchange[BMDcat_id][i][b][period_id] = Qchange_period_BMDi[b];
 			Qchange[BMDcat_id][i][b][mult_id] = Qchange_mult_BMDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[CEPguild_id][i][Q_num_changes_id]; b++){
 			Qchange[CEPcat_id][i][b][start_id] = Qchange_start_CEPi[b];
 			Qchange[CEPcat_id][i][b][period_id] = Qchange_period_CEPi[b];
 			Qchange[CEPcat_id][i][b][mult_id] = Qchange_mult_CEPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BCguild_id][i][Q_num_changes_id]; b++){
 			Qchange[BCcat_id][i][b][start_id] = Qchange_start_BCi[b];
 			Qchange[BCcat_id][i][b][period_id] = Qchange_period_BCi[b];
 			Qchange[BCcat_id][i][b][mult_id] = Qchange_mult_BCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BDguild_id][i][Q_num_changes_id]; b++){
 			Qchange[BDcat_id][i][b][start_id] = Qchange_start_BDi[b];
 			Qchange[BDcat_id][i][b][period_id] = Qchange_period_BDi[b];
 			Qchange[BDcat_id][i][b][mult_id] = Qchange_mult_BDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[ZGguild_id][i][Q_num_changes_id]; b++){
 			Qchange[ZGcat_id][i][b][start_id] = Qchange_start_ZGi[b];
 			Qchange[ZGcat_id][i][b][period_id] = Qchange_period_ZGi[b];
 			Qchange[ZGcat_id][i][b][mult_id] = Qchange_mult_ZGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[MAguild_id][i][Q_num_changes_id]; b++){
 			Qchange[MAcat_id][i][b][start_id] = Qchange_start_MAi[b];
 			Qchange[MAcat_id][i][b][period_id] = Qchange_period_MAi[b];
 			Qchange[MAcat_id][i][b][mult_id] = Qchange_mult_MAi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SGguild_id][i][Q_num_changes_id]; b++){
 			Qchange[SGcat_id][i][b][start_id] = Qchange_start_SGi[b];
 			Qchange[SGcat_id][i][b][period_id] = Qchange_period_SGi[b];
 			Qchange[SGcat_id][i][b][mult_id] = Qchange_mult_SGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[MBguild_id][i][Q_num_changes_id]; b++){
 			Qchange[MBcat_id][i][b][start_id] = Qchange_start_MBi[b];
 			Qchange[MBcat_id][i][b][period_id] = Qchange_period_MBi[b];
 			Qchange[MBcat_id][i][b][mult_id] = Qchange_mult_MBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFFguild_id][i][Q_num_changes_id]; b++){
+			Qchange[BFFcat_id][i][b][start_id] = Qchange_start_BFFi[b];
+			Qchange[BFFcat_id][i][b][period_id] = Qchange_period_BFFi[b];
+			Qchange[BFFcat_id][i][b][mult_id] = Qchange_mult_BFFi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[PWNguild_id][i][Q_num_changes_id]; b++){
+			Qchange[PWNcat_id][i][b][start_id] = Qchange_start_PWNi[b];
+			Qchange[PWNcat_id][i][b][period_id] = Qchange_period_PWNi[b];
+			Qchange[PWNcat_id][i][b][mult_id] = Qchange_mult_PWNi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMLguild_id][i][Q_num_changes_id]; b++){
+			Qchange[BMLcat_id][i][b][start_id] = Qchange_start_BMLi[b];
+			Qchange[BMLcat_id][i][b][period_id] = Qchange_period_BMLi[b];
+			Qchange[BMLcat_id][i][b][mult_id] = Qchange_mult_BMLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[ZLguild_id][i][Q_num_changes_id]; b++){
+			Qchange[ZLcat_id][i][b][start_id] = Qchange_start_ZLi[b];
+			Qchange[ZLcat_id][i][b][period_id] = Qchange_period_ZLi[b];
+			Qchange[ZLcat_id][i][b][mult_id] = Qchange_mult_ZLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPL_id][i][Q_num_changes_id]; b++){
 			Qchange[FPL_id][i][b][start_id] = Qchange_start_FPLi[b];
 			Qchange[FPL_id][i][b][period_id] = Qchange_period_FPLi[b];
 			Qchange[FPL_id][i][b][mult_id] = Qchange_mult_FPLi[b];
-			Qchange[FPO_id][i][b][start_id] = Qchange_start_FPOi[b];
-			Qchange[FPO_id][i][b][period_id] = Qchange_period_FPOi[b];
-			Qchange[FPO_id][i][b][mult_id] = Qchange_mult_FPOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPS_id][i][Q_num_changes_id]; b++){
 			Qchange[FPS_id][i][b][start_id] = Qchange_start_FPSi[b];
 			Qchange[FPS_id][i][b][period_id] = Qchange_period_FPSi[b];
 			Qchange[FPS_id][i][b][mult_id] = Qchange_mult_FPSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPO_id][i][Q_num_changes_id]; b++){
+			Qchange[FPO_id][i][b][start_id] = Qchange_start_FPOi[b];
+			Qchange[FPO_id][i][b][period_id] = Qchange_period_FPOi[b];
+			Qchange[FPO_id][i][b][mult_id] = Qchange_mult_FPOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVD_id][i][Q_num_changes_id]; b++){
 			Qchange[FVD_id][i][b][start_id] = Qchange_start_FVDi[b];
 			Qchange[FVD_id][i][b][period_id] = Qchange_period_FVDi[b];
 			Qchange[FVD_id][i][b][mult_id] = Qchange_mult_FVDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVV_id][i][Q_num_changes_id]; b++){
 			Qchange[FVV_id][i][b][start_id] = Qchange_start_FVVi[b];
 			Qchange[FVV_id][i][b][period_id] = Qchange_period_FVVi[b];
 			Qchange[FVV_id][i][b][mult_id] = Qchange_mult_FVVi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVS_id][i][Q_num_changes_id]; b++){
 			Qchange[FVS_id][i][b][start_id] = Qchange_start_FVSi[b];
 			Qchange[FVS_id][i][b][period_id] = Qchange_period_FVSi[b];
 			Qchange[FVS_id][i][b][mult_id] = Qchange_mult_FVSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVT_id][i][Q_num_changes_id]; b++){
 			Qchange[FVT_id][i][b][start_id] = Qchange_start_FVTi[b];
 			Qchange[FVT_id][i][b][period_id] = Qchange_period_FVTi[b];
 			Qchange[FVT_id][i][b][mult_id] = Qchange_mult_FVTi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FMM_id][i][Q_num_changes_id]; b++){
 			Qchange[FMM_id][i][b][start_id] = Qchange_start_FMMi[b];
 			Qchange[FMM_id][i][b][period_id] = Qchange_period_FMMi[b];
 			Qchange[FMM_id][i][b][mult_id] = Qchange_mult_FMMi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FMN_id][i][Q_num_changes_id]; b++){
 			Qchange[FMN_id][i][b][start_id] = Qchange_start_FMNi[b];
 			Qchange[FMN_id][i][b][period_id] = Qchange_period_FMNi[b];
 			Qchange[FMN_id][i][b][mult_id] = Qchange_mult_FMNi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDD_id][i][Q_num_changes_id]; b++){
 			Qchange[FDD_id][i][b][start_id] = Qchange_start_FDDi[b];
 			Qchange[FDD_id][i][b][period_id] = Qchange_period_FDDi[b];
 			Qchange[FDD_id][i][b][mult_id] = Qchange_mult_FDDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDS_id][i][Q_num_changes_id]; b++){
 			Qchange[FDS_id][i][b][start_id] = Qchange_start_FDSi[b];
 			Qchange[FDS_id][i][b][period_id] = Qchange_period_FDSi[b];
 			Qchange[FDS_id][i][b][mult_id] = Qchange_mult_FDSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDB_id][i][Q_num_changes_id]; b++){
 			Qchange[FDB_id][i][b][start_id] = Qchange_start_FDBi[b];
 			Qchange[FDB_id][i][b][period_id] = Qchange_period_FDBi[b];
 			Qchange[FDB_id][i][b][mult_id] = Qchange_mult_FDBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHB_id][i][Q_num_changes_id]; b++){
 			Qchange[SHB_id][i][b][start_id] = Qchange_start_SHBi[b];
 			Qchange[SHB_id][i][b][period_id] = Qchange_period_SHBi[b];
 			Qchange[SHB_id][i][b][mult_id] = Qchange_mult_SHBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDC_id][i][Q_num_changes_id]; b++){
 			Qchange[FDC_id][i][b][start_id] = Qchange_start_FDCi[b];
 			Qchange[FDC_id][i][b][period_id] = Qchange_period_FDCi[b];
 			Qchange[FDC_id][i][b][mult_id] = Qchange_mult_FDCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDO_id][i][Q_num_changes_id]; b++){
 			Qchange[FDO_id][i][b][start_id] = Qchange_start_FDOi[b];
 			Qchange[FDO_id][i][b][period_id] = Qchange_period_FDOi[b];
 			Qchange[FDO_id][i][b][mult_id] = Qchange_mult_FDOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVO_id][i][Q_num_changes_id]; b++){
 			Qchange[FVO_id][i][b][start_id] = Qchange_start_FVOi[b];
 			Qchange[FVO_id][i][b][period_id] = Qchange_period_FVOi[b];
 			Qchange[FVO_id][i][b][mult_id] = Qchange_mult_FVOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHD_id][i][Q_num_changes_id]; b++){
 			Qchange[SHD_id][i][b][start_id] = Qchange_start_SHDi[b];
 			Qchange[SHD_id][i][b][period_id] = Qchange_period_SHDi[b];
 			Qchange[SHD_id][i][b][mult_id] = Qchange_mult_SHDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHC_id][i][Q_num_changes_id]; b++){
 			Qchange[SHC_id][i][b][start_id] = Qchange_start_SHCi[b];
 			Qchange[SHC_id][i][b][period_id] = Qchange_period_SHCi[b];
 			Qchange[SHC_id][i][b][mult_id] = Qchange_mult_SHCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHP_id][i][Q_num_changes_id]; b++){
 			Qchange[SHP_id][i][b][start_id] = Qchange_start_SHPi[b];
 			Qchange[SHP_id][i][b][period_id] = Qchange_period_SHPi[b];
 			Qchange[SHP_id][i][b][mult_id] = Qchange_mult_SHPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SB_id][i][Q_num_changes_id]; b++){
 			Qchange[SB_id][i][b][start_id] = Qchange_start_SBi[b];
 			Qchange[SB_id][i][b][period_id] = Qchange_period_SBi[b];
 			Qchange[SB_id][i][b][mult_id] = Qchange_mult_SBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[PIN_id][i][Q_num_changes_id]; b++){
 			Qchange[PIN_id][i][b][start_id] = Qchange_start_PINi[b];
 			Qchange[PIN_id][i][b][period_id] = Qchange_period_PINi[b];
 			Qchange[PIN_id][i][b][mult_id] = Qchange_mult_PINi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHB_id][i][Q_num_changes_id]; b++){
 			Qchange[WHB_id][i][b][start_id] = Qchange_start_WHBi[b];
 			Qchange[WHB_id][i][b][period_id] = Qchange_period_WHBi[b];
 			Qchange[WHB_id][i][b][mult_id] = Qchange_mult_WHBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHT_id][i][Q_num_changes_id]; b++){
 			Qchange[WHT_id][i][b][start_id] = Qchange_start_WHTi[b];
 			Qchange[WHT_id][i][b][period_id] = Qchange_period_WHTi[b];
 			Qchange[WHT_id][i][b][mult_id] = Qchange_mult_WHTi[b];
-			Qchange[BFFguild_id][i][b][start_id] = Qchange_start_BFFi[b];
-			Qchange[BFFguild_id][i][b][period_id] = Qchange_period_BFFi[b];
-			Qchange[BFFguild_id][i][b][mult_id] = Qchange_mult_BFFi[b];
-			Qchange[PWNguild_id][i][b][start_id] = Qchange_start_PWNi[b];
-			Qchange[PWNguild_id][i][b][period_id] = Qchange_period_PWNi[b];
-			Qchange[PWNguild_id][i][b][mult_id] = Qchange_mult_PWNi[b];
-			Qchange[BMLguild_id][i][b][start_id] = Qchange_start_BMLi[b];
-			Qchange[BMLguild_id][i][b][period_id] = Qchange_period_BMLi[b];
-			Qchange[BMLguild_id][i][b][mult_id] = Qchange_mult_BMLi[b];
-			Qchange[ZLguild_id][i][b][start_id] = Qchange_start_ZLi[b];
-			Qchange[ZLguild_id][i][b][period_id] = Qchange_period_ZLi[b];
-			Qchange[ZLguild_id][i][b][mult_id] = Qchange_mult_ZLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FBP_id][i][Q_num_changes_id]; b++){
 			Qchange[FBP_id][i][b][start_id] = Qchange_start_FBPi[b];
 			Qchange[FBP_id][i][b][period_id] = Qchange_period_FBPi[b];
 			Qchange[FBP_id][i][b][mult_id] = Qchange_mult_FBPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDE_id][i][Q_num_changes_id]; b++){
 			Qchange[FDE_id][i][b][start_id] = Qchange_start_FDEi[b];
 			Qchange[FDE_id][i][b][period_id] = Qchange_period_FDEi[b];
 			Qchange[FDE_id][i][b][mult_id] = Qchange_mult_FDEi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDF_id][i][Q_num_changes_id]; b++){
 			Qchange[FDF_id][i][b][start_id] = Qchange_start_FDFi[b];
 			Qchange[FDF_id][i][b][period_id] = Qchange_period_FDFi[b];
 			Qchange[FDF_id][i][b][mult_id] = Qchange_mult_FDFi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVB_id][i][Q_num_changes_id]; b++){
 			Qchange[FVB_id][i][b][start_id] = Qchange_start_FVBi[b];
 			Qchange[FVB_id][i][b][period_id] = Qchange_period_FVBi[b];
 			Qchange[FVB_id][i][b][mult_id] = Qchange_mult_FVBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHR_id][i][Q_num_changes_id]; b++){
 			Qchange[SHR_id][i][b][start_id] = Qchange_start_SHRi[b];
 			Qchange[SHR_id][i][b][period_id] = Qchange_period_SHRi[b];
 			Qchange[SHR_id][i][b][mult_id] = Qchange_mult_SHRi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SSK_id][i][Q_num_changes_id]; b++){
 			Qchange[SSK_id][i][b][start_id] = Qchange_start_SSKi[b];
 			Qchange[SSK_id][i][b][period_id] = Qchange_period_SSKi[b];
 			Qchange[SSK_id][i][b][mult_id] = Qchange_mult_SSKi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SP_id][i][Q_num_changes_id]; b++){
 			Qchange[SP_id][i][b][start_id] = Qchange_start_SPi[b];
 			Qchange[SP_id][i][b][period_id] = Qchange_period_SPi[b];
 			Qchange[SP_id][i][b][mult_id] = Qchange_mult_SPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[REP_id][i][Q_num_changes_id]; b++){
 			Qchange[REP_id][i][b][start_id] = Qchange_start_REPi[b];
 			Qchange[REP_id][i][b][period_id] = Qchange_period_REPi[b];
 			Qchange[REP_id][i][b][mult_id] = Qchange_mult_REPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WDG_id][i][Q_num_changes_id]; b++){
 			Qchange[WDG_id][i][b][start_id] = Qchange_start_WDGi[b];
 			Qchange[WDG_id][i][b][period_id] = Qchange_period_WDGi[b];
 			Qchange[WDG_id][i][b][mult_id] = Qchange_mult_WDGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDP_id][i][Q_num_changes_id]; b++){
 			Qchange[FDP_id][i][b][start_id] = Qchange_start_FDPi[b];
 			Qchange[FDP_id][i][b][period_id] = Qchange_period_FDPi[b];
 			Qchange[FDP_id][i][b][mult_id] = Qchange_mult_FDPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDM_id][i][Q_num_changes_id]; b++){
 			Qchange[FDM_id][i][b][start_id] = Qchange_start_FDMi[b];
 			Qchange[FDM_id][i][b][period_id] = Qchange_period_FDMi[b];
 			Qchange[FDM_id][i][b][mult_id] = Qchange_mult_FDMi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHS_id][i][Q_num_changes_id]; b++){
 			Qchange[WHS_id][i][b][start_id] = Qchange_start_WHSi[b];
 			Qchange[WHS_id][i][b][period_id] = Qchange_period_WHSi[b];
-			Qchange[WHS_id][i][b][mult_id] = Qchange_mult_WHSi[b];		
+			Qchange[WHS_id][i][b][mult_id] = Qchange_mult_WHSi[b];
 		}
+		
+		/* Changing fishing pressure conditions parameters */
 		for(b=0; b<mFC_max_num_changes; b++){
+			for(sp=0; sp<nimpactsp; sp++){
+				mFCchange[sp][i][b][start_id] = 0;
+				mFCchange[sp][i][b][period_id] = 0;
+				mFCchange[sp][i][b][mult_id] = 0;
+			}
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFSguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[BFScat_id][i][b][start_id] = mFCchange_start_BFSi[b];
 			mFCchange[BFScat_id][i][b][period_id] = mFCchange_period_BFSi[b];
 			mFCchange[BFScat_id][i][b][mult_id] = mFCchange_mult_BFSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFDguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[BFDcat_id][i][b][start_id] = mFCchange_start_BFDi[b];
 			mFCchange[BFDcat_id][i][b][period_id] = mFCchange_period_BFDi[b];
 			mFCchange[BFDcat_id][i][b][mult_id] = mFCchange_mult_BFDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BGguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[BGcat_id][i][b][start_id] = mFCchange_start_BGi[b];
 			mFCchange[BGcat_id][i][b][period_id] = mFCchange_period_BGi[b];
 			mFCchange[BGcat_id][i][b][mult_id] = mFCchange_mult_BGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMSguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[BMScat_id][i][b][start_id] = mFCchange_start_BMSi[b];
 			mFCchange[BMScat_id][i][b][period_id] = mFCchange_period_BMSi[b];
 			mFCchange[BMScat_id][i][b][mult_id] = mFCchange_mult_BMSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMDguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[BMDcat_id][i][b][start_id] = mFCchange_start_BMDi[b];
 			mFCchange[BMDcat_id][i][b][period_id] = mFCchange_period_BMDi[b];
 			mFCchange[BMDcat_id][i][b][mult_id] = mFCchange_mult_BMDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[CEPguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[CEPcat_id][i][b][start_id] = mFCchange_start_CEPi[b];
 			mFCchange[CEPcat_id][i][b][period_id] = mFCchange_period_CEPi[b];
 			mFCchange[CEPcat_id][i][b][mult_id] = mFCchange_mult_CEPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BCguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[BCcat_id][i][b][start_id] = mFCchange_start_BCi[b];
 			mFCchange[BCcat_id][i][b][period_id] = mFCchange_period_BCi[b];
 			mFCchange[BCcat_id][i][b][mult_id] = mFCchange_mult_BCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BDguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[BDcat_id][i][b][start_id] = mFCchange_start_BDi[b];
 			mFCchange[BDcat_id][i][b][period_id] = mFCchange_period_BDi[b];
 			mFCchange[BDcat_id][i][b][mult_id] = mFCchange_mult_BDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[ZGguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[ZGcat_id][i][b][start_id] = mFCchange_start_ZGi[b];
 			mFCchange[ZGcat_id][i][b][period_id] = mFCchange_period_ZGi[b];
 			mFCchange[ZGcat_id][i][b][mult_id] = mFCchange_mult_ZGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[MAguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[MAcat_id][i][b][start_id] = mFCchange_start_MAi[b];
 			mFCchange[MAcat_id][i][b][period_id] = mFCchange_period_MAi[b];
 			mFCchange[MAcat_id][i][b][mult_id] = mFCchange_mult_MAi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SGguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[SGcat_id][i][b][start_id] = mFCchange_start_SGi[b];
 			mFCchange[SGcat_id][i][b][period_id] = mFCchange_period_SGi[b];
 			mFCchange[SGcat_id][i][b][mult_id] = mFCchange_mult_SGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[MBguild_id][i][mFC_num_changes_id]; b++){
 			mFCchange[MBcat_id][i][b][start_id] = mFCchange_start_MBi[b];
 			mFCchange[MBcat_id][i][b][period_id] = mFCchange_period_MBi[b];
 			mFCchange[MBcat_id][i][b][mult_id] = mFCchange_mult_MBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFFguild_id][i][mFC_num_changes_id]; b++){
+			mFCchange[BFFcat_id][i][b][start_id] = mFCchange_start_BFFi[b];
+			mFCchange[BFFcat_id][i][b][period_id] = mFCchange_period_BFFi[b];
+			mFCchange[BFFcat_id][i][b][mult_id] = mFCchange_mult_BFFi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[PWNguild_id][i][mFC_num_changes_id]; b++){
+			mFCchange[PWNcat_id][i][b][start_id] = mFCchange_start_PWNi[b];
+			mFCchange[PWNcat_id][i][b][period_id] = mFCchange_period_PWNi[b];
+			mFCchange[PWNcat_id][i][b][mult_id] = mFCchange_mult_PWNi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMLguild_id][i][mFC_num_changes_id]; b++){
+			mFCchange[BMLcat_id][i][b][start_id] = mFCchange_start_BMLi[b];
+			mFCchange[BMLcat_id][i][b][period_id] = mFCchange_period_BMLi[b];
+			mFCchange[BMLcat_id][i][b][mult_id] = mFCchange_mult_BMLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[ZLguild_id][i][mFC_num_changes_id]; b++){
+			mFCchange[ZLcat_id][i][b][start_id] = mFCchange_start_ZLi[b];
+			mFCchange[ZLcat_id][i][b][period_id] = mFCchange_period_ZLi[b];
+			mFCchange[ZLcat_id][i][b][mult_id] = mFCchange_mult_ZLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPL_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FPL_id][i][b][start_id] = mFCchange_start_FPLi[b];
 			mFCchange[FPL_id][i][b][period_id] = mFCchange_period_FPLi[b];
 			mFCchange[FPL_id][i][b][mult_id] = mFCchange_mult_FPLi[b];
-			mFCchange[FPO_id][i][b][start_id] = mFCchange_start_FPOi[b];
-			mFCchange[FPO_id][i][b][period_id] = mFCchange_period_FPOi[b];
-			mFCchange[FPO_id][i][b][mult_id] = mFCchange_mult_FPOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPS_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FPS_id][i][b][start_id] = mFCchange_start_FPSi[b];
 			mFCchange[FPS_id][i][b][period_id] = mFCchange_period_FPSi[b];
 			mFCchange[FPS_id][i][b][mult_id] = mFCchange_mult_FPSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPO_id][i][mFC_num_changes_id]; b++){
+			mFCchange[FPO_id][i][b][start_id] = mFCchange_start_FPOi[b];
+			mFCchange[FPO_id][i][b][period_id] = mFCchange_period_FPOi[b];
+			mFCchange[FPO_id][i][b][mult_id] = mFCchange_mult_FPOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVD_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FVD_id][i][b][start_id] = mFCchange_start_FVDi[b];
 			mFCchange[FVD_id][i][b][period_id] = mFCchange_period_FVDi[b];
 			mFCchange[FVD_id][i][b][mult_id] = mFCchange_mult_FVDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVV_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FVV_id][i][b][start_id] = mFCchange_start_FVVi[b];
 			mFCchange[FVV_id][i][b][period_id] = mFCchange_period_FVVi[b];
 			mFCchange[FVV_id][i][b][mult_id] = mFCchange_mult_FVVi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVS_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FVS_id][i][b][start_id] = mFCchange_start_FVSi[b];
 			mFCchange[FVS_id][i][b][period_id] = mFCchange_period_FVSi[b];
 			mFCchange[FVS_id][i][b][mult_id] = mFCchange_mult_FVSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVT_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FVT_id][i][b][start_id] = mFCchange_start_FVTi[b];
 			mFCchange[FVT_id][i][b][period_id] = mFCchange_period_FVTi[b];
 			mFCchange[FVT_id][i][b][mult_id] = mFCchange_mult_FVTi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FMM_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FMM_id][i][b][start_id] = mFCchange_start_FMMi[b];
 			mFCchange[FMM_id][i][b][period_id] = mFCchange_period_FMMi[b];
 			mFCchange[FMM_id][i][b][mult_id] = mFCchange_mult_FMMi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FMN_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FMN_id][i][b][start_id] = mFCchange_start_FMNi[b];
 			mFCchange[FMN_id][i][b][period_id] = mFCchange_period_FMNi[b];
 			mFCchange[FMN_id][i][b][mult_id] = mFCchange_mult_FMNi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDD_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FDD_id][i][b][start_id] = mFCchange_start_FDDi[b];
 			mFCchange[FDD_id][i][b][period_id] = mFCchange_period_FDDi[b];
 			mFCchange[FDD_id][i][b][mult_id] = mFCchange_mult_FDDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDS_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FDS_id][i][b][start_id] = mFCchange_start_FDSi[b];
 			mFCchange[FDS_id][i][b][period_id] = mFCchange_period_FDSi[b];
 			mFCchange[FDS_id][i][b][mult_id] = mFCchange_mult_FDSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDB_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FDB_id][i][b][start_id] = mFCchange_start_FDBi[b];
 			mFCchange[FDB_id][i][b][period_id] = mFCchange_period_FDBi[b];
 			mFCchange[FDB_id][i][b][mult_id] = mFCchange_mult_FDBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHB_id][i][mFC_num_changes_id]; b++){
 			mFCchange[SHB_id][i][b][start_id] = mFCchange_start_SHBi[b];
 			mFCchange[SHB_id][i][b][period_id] = mFCchange_period_SHBi[b];
 			mFCchange[SHB_id][i][b][mult_id] = mFCchange_mult_SHBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDC_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FDC_id][i][b][start_id] = mFCchange_start_FDCi[b];
 			mFCchange[FDC_id][i][b][period_id] = mFCchange_period_FDCi[b];
 			mFCchange[FDC_id][i][b][mult_id] = mFCchange_mult_FDCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDO_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FDO_id][i][b][start_id] = mFCchange_start_FDOi[b];
 			mFCchange[FDO_id][i][b][period_id] = mFCchange_period_FDOi[b];
 			mFCchange[FDO_id][i][b][mult_id] = mFCchange_mult_FDOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVO_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FVO_id][i][b][start_id] = mFCchange_start_FVOi[b];
 			mFCchange[FVO_id][i][b][period_id] = mFCchange_period_FVOi[b];
 			mFCchange[FVO_id][i][b][mult_id] = mFCchange_mult_FVOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHD_id][i][mFC_num_changes_id]; b++){
 			mFCchange[SHD_id][i][b][start_id] = mFCchange_start_SHDi[b];
 			mFCchange[SHD_id][i][b][period_id] = mFCchange_period_SHDi[b];
 			mFCchange[SHD_id][i][b][mult_id] = mFCchange_mult_SHDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHC_id][i][mFC_num_changes_id]; b++){
 			mFCchange[SHC_id][i][b][start_id] = mFCchange_start_SHCi[b];
 			mFCchange[SHC_id][i][b][period_id] = mFCchange_period_SHCi[b];
 			mFCchange[SHC_id][i][b][mult_id] = mFCchange_mult_SHCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHP_id][i][mFC_num_changes_id]; b++){
 			mFCchange[SHP_id][i][b][start_id] = mFCchange_start_SHPi[b];
 			mFCchange[SHP_id][i][b][period_id] = mFCchange_period_SHPi[b];
 			mFCchange[SHP_id][i][b][mult_id] = mFCchange_mult_SHPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SB_id][i][mFC_num_changes_id]; b++){
 			mFCchange[SB_id][i][b][start_id] = mFCchange_start_SBi[b];
 			mFCchange[SB_id][i][b][period_id] = mFCchange_period_SBi[b];
 			mFCchange[SB_id][i][b][mult_id] = mFCchange_mult_SBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[PIN_id][i][mFC_num_changes_id]; b++){
 			mFCchange[PIN_id][i][b][start_id] = mFCchange_start_PINi[b];
 			mFCchange[PIN_id][i][b][period_id] = mFCchange_period_PINi[b];
 			mFCchange[PIN_id][i][b][mult_id] = mFCchange_mult_PINi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHB_id][i][mFC_num_changes_id]; b++){
 			mFCchange[WHB_id][i][b][start_id] = mFCchange_start_WHBi[b];
 			mFCchange[WHB_id][i][b][period_id] = mFCchange_period_WHBi[b];
 			mFCchange[WHB_id][i][b][mult_id] = mFCchange_mult_WHBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHT_id][i][mFC_num_changes_id]; b++){
 			mFCchange[WHT_id][i][b][start_id] = mFCchange_start_WHTi[b];
 			mFCchange[WHT_id][i][b][period_id] = mFCchange_period_WHTi[b];
 			mFCchange[WHT_id][i][b][mult_id] = mFCchange_mult_WHTi[b];
-			mFCchange[BFFguild_id][i][b][start_id] = mFCchange_start_BFFi[b];
-			mFCchange[BFFguild_id][i][b][period_id] = mFCchange_period_BFFi[b];
-			mFCchange[BFFguild_id][i][b][mult_id] = mFCchange_mult_BFFi[b];
-			mFCchange[PWNguild_id][i][b][start_id] = mFCchange_start_PWNi[b];
-			mFCchange[PWNguild_id][i][b][period_id] = mFCchange_period_PWNi[b];
-			mFCchange[PWNguild_id][i][b][mult_id] = mFCchange_mult_PWNi[b];
-			mFCchange[BMLguild_id][i][b][start_id] = mFCchange_start_BMLi[b];
-			mFCchange[BMLguild_id][i][b][period_id] = mFCchange_period_BMLi[b];
-			mFCchange[BMLguild_id][i][b][mult_id] = mFCchange_mult_BMLi[b];
-			mFCchange[ZLguild_id][i][b][start_id] = mFCchange_start_ZLi[b];
-			mFCchange[ZLguild_id][i][b][period_id] = mFCchange_period_ZLi[b];
-			mFCchange[ZLguild_id][i][b][mult_id] = mFCchange_mult_ZLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FBP_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FBP_id][i][b][start_id] = mFCchange_start_FBPi[b];
 			mFCchange[FBP_id][i][b][period_id] = mFCchange_period_FBPi[b];
 			mFCchange[FBP_id][i][b][mult_id] = mFCchange_mult_FBPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDE_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FDE_id][i][b][start_id] = mFCchange_start_FDEi[b];
 			mFCchange[FDE_id][i][b][period_id] = mFCchange_period_FDEi[b];
 			mFCchange[FDE_id][i][b][mult_id] = mFCchange_mult_FDEi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDF_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FDF_id][i][b][start_id] = mFCchange_start_FDFi[b];
 			mFCchange[FDF_id][i][b][period_id] = mFCchange_period_FDFi[b];
 			mFCchange[FDF_id][i][b][mult_id] = mFCchange_mult_FDFi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVB_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FVB_id][i][b][start_id] = mFCchange_start_FVBi[b];
 			mFCchange[FVB_id][i][b][period_id] = mFCchange_period_FVBi[b];
 			mFCchange[FVB_id][i][b][mult_id] = mFCchange_mult_FVBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHR_id][i][mFC_num_changes_id]; b++){
 			mFCchange[SHR_id][i][b][start_id] = mFCchange_start_SHRi[b];
 			mFCchange[SHR_id][i][b][period_id] = mFCchange_period_SHRi[b];
 			mFCchange[SHR_id][i][b][mult_id] = mFCchange_mult_SHRi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SSK_id][i][mFC_num_changes_id]; b++){
 			mFCchange[SSK_id][i][b][start_id] = mFCchange_start_SSKi[b];
 			mFCchange[SSK_id][i][b][period_id] = mFCchange_period_SSKi[b];
 			mFCchange[SSK_id][i][b][mult_id] = mFCchange_mult_SSKi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SP_id][i][mFC_num_changes_id]; b++){
 			mFCchange[SP_id][i][b][start_id] = mFCchange_start_SPi[b];
 			mFCchange[SP_id][i][b][period_id] = mFCchange_period_SPi[b];
 			mFCchange[SP_id][i][b][mult_id] = mFCchange_mult_SPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[REP_id][i][mFC_num_changes_id]; b++){
 			mFCchange[REP_id][i][b][start_id] = mFCchange_start_REPi[b];
 			mFCchange[REP_id][i][b][period_id] = mFCchange_period_REPi[b];
 			mFCchange[REP_id][i][b][mult_id] = mFCchange_mult_REPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WDG_id][i][mFC_num_changes_id]; b++){
 			mFCchange[WDG_id][i][b][start_id] = mFCchange_start_WDGi[b];
 			mFCchange[WDG_id][i][b][period_id] = mFCchange_period_WDGi[b];
 			mFCchange[WDG_id][i][b][mult_id] = mFCchange_mult_WDGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDP_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FDP_id][i][b][start_id] = mFCchange_start_FDPi[b];
 			mFCchange[FDP_id][i][b][period_id] = mFCchange_period_FDPi[b];
 			mFCchange[FDP_id][i][b][mult_id] = mFCchange_mult_FDPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDM_id][i][mFC_num_changes_id]; b++){
 			mFCchange[FDM_id][i][b][start_id] = mFCchange_start_FDMi[b];
 			mFCchange[FDM_id][i][b][period_id] = mFCchange_period_FDMi[b];
 			mFCchange[FDM_id][i][b][mult_id] = mFCchange_mult_FDMi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHS_id][i][mFC_num_changes_id]; b++){
 			mFCchange[WHS_id][i][b][start_id] = mFCchange_start_WHSi[b];
 			mFCchange[WHS_id][i][b][period_id] = mFCchange_period_WHSi[b];
 			mFCchange[WHS_id][i][b][mult_id] = mFCchange_mult_WHSi[b];
-			
 		}
+
+		/* Changing TAC conditions parameters */
 		for(b=0; b<TAC_max_num_changes; b++){
+			for(sp=0; sp<nimpactsp; sp++){
+				TACchange[sp][i][b][start_id] = 0;
+				TACchange[sp][i][b][period_id] = 0;
+				TACchange[sp][i][b][mult_id] = 0;
+			}
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFSguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[BFScat_id][i][b][start_id] = TACchange_start_BFSi[b];
 			TACchange[BFScat_id][i][b][period_id] = TACchange_period_BFSi[b];
 			TACchange[BFScat_id][i][b][mult_id] = TACchange_mult_BFSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFDguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[BFDcat_id][i][b][start_id] = TACchange_start_BFDi[b];
 			TACchange[BFDcat_id][i][b][period_id] = TACchange_period_BFDi[b];
 			TACchange[BFDcat_id][i][b][mult_id] = TACchange_mult_BFDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BGguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[BGcat_id][i][b][start_id] = TACchange_start_BGi[b];
 			TACchange[BGcat_id][i][b][period_id] = TACchange_period_BGi[b];
 			TACchange[BGcat_id][i][b][mult_id] = TACchange_mult_BGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMSguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[BMScat_id][i][b][start_id] = TACchange_start_BMSi[b];
 			TACchange[BMScat_id][i][b][period_id] = TACchange_period_BMSi[b];
 			TACchange[BMScat_id][i][b][mult_id] = TACchange_mult_BMSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMDguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[BMDcat_id][i][b][start_id] = TACchange_start_BMDi[b];
 			TACchange[BMDcat_id][i][b][period_id] = TACchange_period_BMDi[b];
 			TACchange[BMDcat_id][i][b][mult_id] = TACchange_mult_BMDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[CEPguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[CEPcat_id][i][b][start_id] = TACchange_start_CEPi[b];
 			TACchange[CEPcat_id][i][b][period_id] = TACchange_period_CEPi[b];
 			TACchange[CEPcat_id][i][b][mult_id] = TACchange_mult_CEPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BCguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[BCcat_id][i][b][start_id] = TACchange_start_BCi[b];
 			TACchange[BCcat_id][i][b][period_id] = TACchange_period_BCi[b];
 			TACchange[BCcat_id][i][b][mult_id] = TACchange_mult_BCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BDguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[BDcat_id][i][b][start_id] = TACchange_start_BDi[b];
 			TACchange[BDcat_id][i][b][period_id] = TACchange_period_BDi[b];
 			TACchange[BDcat_id][i][b][mult_id] = TACchange_mult_BDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[ZGguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[ZGcat_id][i][b][start_id] = TACchange_start_ZGi[b];
 			TACchange[ZGcat_id][i][b][period_id] = TACchange_period_ZGi[b];
 			TACchange[ZGcat_id][i][b][mult_id] = TACchange_mult_ZGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[MAguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[MAcat_id][i][b][start_id] = TACchange_start_MAi[b];
 			TACchange[MAcat_id][i][b][period_id] = TACchange_period_MAi[b];
 			TACchange[MAcat_id][i][b][mult_id] = TACchange_mult_MAi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SGguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[SGcat_id][i][b][start_id] = TACchange_start_SGi[b];
 			TACchange[SGcat_id][i][b][period_id] = TACchange_period_SGi[b];
 			TACchange[SGcat_id][i][b][mult_id] = TACchange_mult_SGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[MBguild_id][i][TAC_num_changes_id]; b++){
 			TACchange[MBcat_id][i][b][start_id] = TACchange_start_MBi[b];
 			TACchange[MBcat_id][i][b][period_id] = TACchange_period_MBi[b];
 			TACchange[MBcat_id][i][b][mult_id] = TACchange_mult_MBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BFFguild_id][i][TAC_num_changes_id]; b++){
+			TACchange[BFFcat_id][i][b][start_id] = TACchange_start_BFFi[b];
+			TACchange[BFFcat_id][i][b][period_id] = TACchange_period_BFFi[b];
+			TACchange[BFFcat_id][i][b][mult_id] = TACchange_mult_BFFi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[PWNguild_id][i][TAC_num_changes_id]; b++){
+			TACchange[PWNcat_id][i][b][start_id] = TACchange_start_PWNi[b];
+			TACchange[PWNcat_id][i][b][period_id] = TACchange_period_PWNi[b];
+			TACchange[PWNcat_id][i][b][mult_id] = TACchange_mult_PWNi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[BMLguild_id][i][TAC_num_changes_id]; b++){
+			TACchange[BMLcat_id][i][b][start_id] = TACchange_start_BMLi[b];
+			TACchange[BMLcat_id][i][b][period_id] = TACchange_period_BMLi[b];
+			TACchange[BMLcat_id][i][b][mult_id] = TACchange_mult_BMLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[ZLguild_id][i][TAC_num_changes_id]; b++){
+			TACchange[ZLcat_id][i][b][start_id] = TACchange_start_ZLi[b];
+			TACchange[ZLcat_id][i][b][period_id] = TACchange_period_ZLi[b];
+			TACchange[ZLcat_id][i][b][mult_id] = TACchange_mult_ZLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPL_id][i][TAC_num_changes_id]; b++){
 			TACchange[FPL_id][i][b][start_id] = TACchange_start_FPLi[b];
 			TACchange[FPL_id][i][b][period_id] = TACchange_period_FPLi[b];
 			TACchange[FPL_id][i][b][mult_id] = TACchange_mult_FPLi[b];
-			TACchange[FPO_id][i][b][start_id] = TACchange_start_FPOi[b];
-			TACchange[FPO_id][i][b][period_id] = TACchange_period_FPOi[b];
-			TACchange[FPO_id][i][b][mult_id] = TACchange_mult_FPOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPS_id][i][TAC_num_changes_id]; b++){
 			TACchange[FPS_id][i][b][start_id] = TACchange_start_FPSi[b];
 			TACchange[FPS_id][i][b][period_id] = TACchange_period_FPSi[b];
 			TACchange[FPS_id][i][b][mult_id] = TACchange_mult_FPSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FPO_id][i][TAC_num_changes_id]; b++){
+			TACchange[FPO_id][i][b][start_id] = TACchange_start_FPOi[b];
+			TACchange[FPO_id][i][b][period_id] = TACchange_period_FPOi[b];
+			TACchange[FPO_id][i][b][mult_id] = TACchange_mult_FPOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVD_id][i][TAC_num_changes_id]; b++){
 			TACchange[FVD_id][i][b][start_id] = TACchange_start_FVDi[b];
 			TACchange[FVD_id][i][b][period_id] = TACchange_period_FVDi[b];
 			TACchange[FVD_id][i][b][mult_id] = TACchange_mult_FVDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVV_id][i][TAC_num_changes_id]; b++){
 			TACchange[FVV_id][i][b][start_id] = TACchange_start_FVVi[b];
 			TACchange[FVV_id][i][b][period_id] = TACchange_period_FVVi[b];
 			TACchange[FVV_id][i][b][mult_id] = TACchange_mult_FVVi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVS_id][i][TAC_num_changes_id]; b++){
 			TACchange[FVS_id][i][b][start_id] = TACchange_start_FVSi[b];
 			TACchange[FVS_id][i][b][period_id] = TACchange_period_FVSi[b];
 			TACchange[FVS_id][i][b][mult_id] = TACchange_mult_FVSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVT_id][i][TAC_num_changes_id]; b++){
 			TACchange[FVT_id][i][b][start_id] = TACchange_start_FVTi[b];
 			TACchange[FVT_id][i][b][period_id] = TACchange_period_FVTi[b];
 			TACchange[FVT_id][i][b][mult_id] = TACchange_mult_FVTi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FMM_id][i][TAC_num_changes_id]; b++){
 			TACchange[FMM_id][i][b][start_id] = TACchange_start_FMMi[b];
 			TACchange[FMM_id][i][b][period_id] = TACchange_period_FMMi[b];
 			TACchange[FMM_id][i][b][mult_id] = TACchange_mult_FMMi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FMN_id][i][TAC_num_changes_id]; b++){
 			TACchange[FMN_id][i][b][start_id] = TACchange_start_FMNi[b];
 			TACchange[FMN_id][i][b][period_id] = TACchange_period_FMNi[b];
 			TACchange[FMN_id][i][b][mult_id] = TACchange_mult_FMNi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDD_id][i][TAC_num_changes_id]; b++){
 			TACchange[FDD_id][i][b][start_id] = TACchange_start_FDDi[b];
 			TACchange[FDD_id][i][b][period_id] = TACchange_period_FDDi[b];
 			TACchange[FDD_id][i][b][mult_id] = TACchange_mult_FDDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDS_id][i][TAC_num_changes_id]; b++){
 			TACchange[FDS_id][i][b][start_id] = TACchange_start_FDSi[b];
 			TACchange[FDS_id][i][b][period_id] = TACchange_period_FDSi[b];
 			TACchange[FDS_id][i][b][mult_id] = TACchange_mult_FDSi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDB_id][i][TAC_num_changes_id]; b++){
 			TACchange[FDB_id][i][b][start_id] = TACchange_start_FDBi[b];
 			TACchange[FDB_id][i][b][period_id] = TACchange_period_FDBi[b];
 			TACchange[FDB_id][i][b][mult_id] = TACchange_mult_FDBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHB_id][i][TAC_num_changes_id]; b++){
 			TACchange[SHB_id][i][b][start_id] = TACchange_start_SHBi[b];
 			TACchange[SHB_id][i][b][period_id] = TACchange_period_SHBi[b];
 			TACchange[SHB_id][i][b][mult_id] = TACchange_mult_SHBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDC_id][i][TAC_num_changes_id]; b++){
 			TACchange[FDC_id][i][b][start_id] = TACchange_start_FDCi[b];
 			TACchange[FDC_id][i][b][period_id] = TACchange_period_FDCi[b];
 			TACchange[FDC_id][i][b][mult_id] = TACchange_mult_FDCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDO_id][i][TAC_num_changes_id]; b++){
 			TACchange[FDO_id][i][b][start_id] = TACchange_start_FDOi[b];
 			TACchange[FDO_id][i][b][period_id] = TACchange_period_FDOi[b];
 			TACchange[FDO_id][i][b][mult_id] = TACchange_mult_FDOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVO_id][i][TAC_num_changes_id]; b++){
 			TACchange[FVO_id][i][b][start_id] = TACchange_start_FVOi[b];
 			TACchange[FVO_id][i][b][period_id] = TACchange_period_FVOi[b];
 			TACchange[FVO_id][i][b][mult_id] = TACchange_mult_FVOi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHD_id][i][TAC_num_changes_id]; b++){
 			TACchange[SHD_id][i][b][start_id] = TACchange_start_SHDi[b];
 			TACchange[SHD_id][i][b][period_id] = TACchange_period_SHDi[b];
 			TACchange[SHD_id][i][b][mult_id] = TACchange_mult_SHDi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHC_id][i][TAC_num_changes_id]; b++){
 			TACchange[SHC_id][i][b][start_id] = TACchange_start_SHCi[b];
 			TACchange[SHC_id][i][b][period_id] = TACchange_period_SHCi[b];
 			TACchange[SHC_id][i][b][mult_id] = TACchange_mult_SHCi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHP_id][i][TAC_num_changes_id]; b++){
 			TACchange[SHP_id][i][b][start_id] = TACchange_start_SHPi[b];
 			TACchange[SHP_id][i][b][period_id] = TACchange_period_SHPi[b];
 			TACchange[SHP_id][i][b][mult_id] = TACchange_mult_SHPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SB_id][i][TAC_num_changes_id]; b++){
 			TACchange[SB_id][i][b][start_id] = TACchange_start_SBi[b];
 			TACchange[SB_id][i][b][period_id] = TACchange_period_SBi[b];
 			TACchange[SB_id][i][b][mult_id] = TACchange_mult_SBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[PIN_id][i][TAC_num_changes_id]; b++){
 			TACchange[PIN_id][i][b][start_id] = TACchange_start_PINi[b];
 			TACchange[PIN_id][i][b][period_id] = TACchange_period_PINi[b];
 			TACchange[PIN_id][i][b][mult_id] = TACchange_mult_PINi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHB_id][i][TAC_num_changes_id]; b++){
 			TACchange[WHB_id][i][b][start_id] = TACchange_start_WHBi[b];
 			TACchange[WHB_id][i][b][period_id] = TACchange_period_WHBi[b];
 			TACchange[WHB_id][i][b][mult_id] = TACchange_mult_WHBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHT_id][i][TAC_num_changes_id]; b++){
 			TACchange[WHT_id][i][b][start_id] = TACchange_start_WHTi[b];
 			TACchange[WHT_id][i][b][period_id] = TACchange_period_WHTi[b];
 			TACchange[WHT_id][i][b][mult_id] = TACchange_mult_WHTi[b];
-			TACchange[BFFguild_id][i][b][start_id] = TACchange_start_BFFi[b];
-			TACchange[BFFguild_id][i][b][period_id] = TACchange_period_BFFi[b];
-			TACchange[BFFguild_id][i][b][mult_id] = TACchange_mult_BFFi[b];
-			TACchange[PWNguild_id][i][b][start_id] = TACchange_start_PWNi[b];
-			TACchange[PWNguild_id][i][b][period_id] = TACchange_period_PWNi[b];
-			TACchange[PWNguild_id][i][b][mult_id] = TACchange_mult_PWNi[b];
-			TACchange[BMLguild_id][i][b][start_id] = TACchange_start_BMLi[b];
-			TACchange[BMLguild_id][i][b][period_id] = TACchange_period_BMLi[b];
-			TACchange[BMLguild_id][i][b][mult_id] = TACchange_mult_BMLi[b];
-			TACchange[ZLguild_id][i][b][start_id] = TACchange_start_ZLi[b];
-			TACchange[ZLguild_id][i][b][period_id] = TACchange_period_ZLi[b];
-			TACchange[ZLguild_id][i][b][mult_id] = TACchange_mult_ZLi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FBP_id][i][TAC_num_changes_id]; b++){
 			TACchange[FBP_id][i][b][start_id] = TACchange_start_FBPi[b];
 			TACchange[FBP_id][i][b][period_id] = TACchange_period_FBPi[b];
 			TACchange[FBP_id][i][b][mult_id] = TACchange_mult_FBPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDE_id][i][TAC_num_changes_id]; b++){
 			TACchange[FDE_id][i][b][start_id] = TACchange_start_FDEi[b];
 			TACchange[FDE_id][i][b][period_id] = TACchange_period_FDEi[b];
 			TACchange[FDE_id][i][b][mult_id] = TACchange_mult_FDEi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDF_id][i][TAC_num_changes_id]; b++){
 			TACchange[FDF_id][i][b][start_id] = TACchange_start_FDFi[b];
 			TACchange[FDF_id][i][b][period_id] = TACchange_period_FDFi[b];
 			TACchange[FDF_id][i][b][mult_id] = TACchange_mult_FDFi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FVB_id][i][TAC_num_changes_id]; b++){
 			TACchange[FVB_id][i][b][start_id] = TACchange_start_FVBi[b];
 			TACchange[FVB_id][i][b][period_id] = TACchange_period_FVBi[b];
 			TACchange[FVB_id][i][b][mult_id] = TACchange_mult_FVBi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SHR_id][i][TAC_num_changes_id]; b++){
 			TACchange[SHR_id][i][b][start_id] = TACchange_start_SHRi[b];
 			TACchange[SHR_id][i][b][period_id] = TACchange_period_SHRi[b];
 			TACchange[SHR_id][i][b][mult_id] = TACchange_mult_SHRi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SSK_id][i][TAC_num_changes_id]; b++){
 			TACchange[SSK_id][i][b][start_id] = TACchange_start_SSKi[b];
 			TACchange[SSK_id][i][b][period_id] = TACchange_period_SSKi[b];
 			TACchange[SSK_id][i][b][mult_id] = TACchange_mult_SSKi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[SP_id][i][TAC_num_changes_id]; b++){
 			TACchange[SP_id][i][b][start_id] = TACchange_start_SPi[b];
 			TACchange[SP_id][i][b][period_id] = TACchange_period_SPi[b];
 			TACchange[SP_id][i][b][mult_id] = TACchange_mult_SPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[REP_id][i][TAC_num_changes_id]; b++){
 			TACchange[REP_id][i][b][start_id] = TACchange_start_REPi[b];
 			TACchange[REP_id][i][b][period_id] = TACchange_period_REPi[b];
 			TACchange[REP_id][i][b][mult_id] = TACchange_mult_REPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WDG_id][i][TAC_num_changes_id]; b++){
 			TACchange[WDG_id][i][b][start_id] = TACchange_start_WDGi[b];
 			TACchange[WDG_id][i][b][period_id] = TACchange_period_WDGi[b];
 			TACchange[WDG_id][i][b][mult_id] = TACchange_mult_WDGi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDP_id][i][TAC_num_changes_id]; b++){
 			TACchange[FDP_id][i][b][start_id] = TACchange_start_FDPi[b];
 			TACchange[FDP_id][i][b][period_id] = TACchange_period_FDPi[b];
 			TACchange[FDP_id][i][b][mult_id] = TACchange_mult_FDPi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[FDM_id][i][TAC_num_changes_id]; b++){
 			TACchange[FDM_id][i][b][start_id] = TACchange_start_FDMi[b];
 			TACchange[FDM_id][i][b][period_id] = TACchange_period_FDMi[b];
 			TACchange[FDM_id][i][b][mult_id] = TACchange_mult_FDMi[b];
+		}
+		for(b=0; b<bm->SP_FISHERYprms[WHS_id][i][TAC_num_changes_id]; b++){
 			TACchange[WHS_id][i][b][start_id] = TACchange_start_WHSi[b];
 			TACchange[WHS_id][i][b][period_id] = TACchange_period_WHSi[b];
-			TACchange[WHS_id][i][b][mult_id] = TACchange_mult_WHSi[b];		
-		}
+			TACchange[WHS_id][i][b][mult_id] = TACchange_mult_WHSi[b];
+		}		
 	}
 	
 	for(i=0; i<SEL_max_num_changes; i++){
@@ -12228,6 +12663,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	printf("Fisheries parameter file loading\n");
 	printf("0                                 100\n");
 	printf("*");
+	fflush(stdout);
 
 	/* General harvest related flags */
 	bm->flagincidmort = (int) readFCValue(bm->ecotest, infile, binary_check, "flagincidmort");
@@ -12414,6 +12850,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, binary_check, flaghabitat_SG, &flaghabitat_SGi, &nfisheries, bm->K_num_fisheries);
 	
 	printf("**");
+	fflush(stdout);
 
 	/* This sets the flag for each group and fishery to show whether it is benthic or pelagic.
 	0 = pelagic, 1 = demersal */
@@ -12803,6 +13240,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, flagimposecatch_SG, &flagimposecatch_SGi, &nfisheries, bm->K_num_fisheries);
 
 	printf("**");
+	fflush(stdout);
 
 	/* Flag indicating whether to use time series at some point */
 	readkeyprm_darray_checked(infile, integer_check, flagF_FPS, &flagF_FPSi, &nfisheries, bm->K_num_fisheries);
@@ -13388,6 +13826,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, binary_check, flagchangeDISCRD_SG, &flagchangeDISCRD_SGi, &nfisheries, bm->K_num_fisheries);
 	
 	printf("**");	
+	fflush(stdout);
 	
 /** Fisheries parameters **/
 	/* Reduction in effectiveness of gear due to mismatch in watercolumn of
@@ -13906,6 +14345,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, sel_WHS, &sel_WHSi, &nfisheries, bm->K_num_fisheries);
 	
 	printf("**");
+	fflush(stdout);
 
 	/* Constant selectivity per cohort or stage for each group */
 	if(knife_curve)
@@ -14128,6 +14568,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[mowMA_id][sel_normsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMAsel_normsigma");
 	
 	printf("**");
+	fflush(stdout);
 
 	bm->FISHERYprms[midwcCEP_id][sel_normlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEPsel_normlsm");
 	bm->FISHERYprms[jigCEP_id][sel_normlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEPsel_normlsm");
@@ -14232,6 +14673,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[mowMA_id][sel_lognormlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMAsel_lognormlsm");
 	
 	printf("**");
+	fflush(stdout);
 
 	bm->FISHERYprms[midwcCEP_id][sel_gammasigma_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEPsel_gammasigma");
 	bm->FISHERYprms[jigCEP_id][sel_gammasigma_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEPsel_gammasigma");
@@ -14818,6 +15260,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_SG, &FFCDR_SGi, &nfisheries, bm->K_num_fisheries);
 	
 	printf("**");
+	fflush(stdout);
 
 	/* Constant discard rate per cohort per group */
 	readkeyprm_darray_checked(infile, integer_check, FC_caseFPL, &FC_caseFPLi, &nfisheries, bm->K_num_fisheries);
@@ -15323,6 +15766,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[mowMA_id][mEff_thresh_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_mEff_thresh");
 	
 	printf("**");
+	fflush(stdout);
 
 	/* Fuel cost penalty */
 	bm->FISHERYprms[midwcCEP_id][mFCscale_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_mFCscale");
@@ -16046,6 +16490,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_MA, &BiTAC_MAi, &counter, verifcounter);
 	
 	printf("**");
+	fflush(stdout);
 
 	bm->FISHERYprms[midwcCEP_id][landallTAC_sp_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_landallTAC_sp");
 	bm->FISHERYprms[jigCEP_id][landallTAC_sp_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_landallTAC_sp");
@@ -16850,6 +17295,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, FC_high_thresh_WHS, &FC_high_thresh_WHSi, &nfisheries, bm->K_num_fisheries);
 	
 	printf("**");
+	fflush(stdout);
 
 	bm->reinit_pop_day = readFCValue(bm->ecotest, infile, no_checking, "reinit_pop_day");
 
@@ -17081,6 +17527,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, binary_check, flagpulsejigCEP, &flagpulsejigCEPi, &counter, verifcounter);
 
 	printf("**");
+	fflush(stdout);
 
 	counter = (int) readFCValue(bm->ecotest, infile, no_checking, "dredgeBFS_num_changes");
 	verifcounter = counter;
@@ -17376,6 +17823,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_pseineFVO, &CAPchange_mult_pseineFVOi, &counter, verifcounter);
 
 	printf("*");
+	fflush(stdout);
 
 	counter = (int) readFCValue(bm->ecotest, infile, no_checking, "pseineFP_cap_changes");
 	verifcounter = counter;
@@ -17704,6 +18152,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_trapBMS, &SELchange_addsigma_trapBMSi, &counter, verifcounter);
 
 	printf("**");
+	fflush(stdout);
 
 	counter = (int) readFCValue(bm->ecotest, infile, no_checking, "trapFD_sel_changes");
 	verifcounter = counter;
@@ -17950,6 +18399,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_pseineFVO, &Pchange_mult_pseineFVOi, &counter, verifcounter);
 
 	printf("*");
+	fflush(stdout);
 
 	counter = (int) readFCValue(bm->ecotest, infile, no_checking, "pseineFP_p_changes");
 	verifcounter = counter;
@@ -18335,6 +18785,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_mowMA, &SWEPTchange_mult_mowMAi, &counter, verifcounter);	
 
 	printf("**");
+	fflush(stdout);
 
 	/* Discarding changes */
 	counter = bm->K_num_fisheries;
@@ -19061,6 +19512,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	DISCRD_changes = max_num_changes;
 	
 	printf("**");
+	fflush(stdout);
 
 	/* Catchabillity changes */
 	counter = bm->K_num_fisheries;
@@ -19732,6 +20184,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	Q_changes = max_num_changes;
 	
 	printf("**");
+	fflush(stdout);
 	
 	/* Fishing mortality changes - for use with forced F option */
 	counter = bm->K_num_fisheries;
@@ -20403,6 +20856,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	mFC_changes = max_num_changes;
 
 	printf("**");
+	fflush(stdout);
 	
 	/* TAC changes */
 	counter = bm->K_num_fisheries;
@@ -21074,6 +21528,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	TAC_changes = max_num_changes;
 
 	printf("**");
+	fflush(stdout);
 	
 	/* Performance Measure coefficients */
 	bm->enforce_coefft = readFCValue(bm->ecotest, infile, no_checking, "enforce_coefft");
@@ -21629,4 +22084,3 @@ void freeFishery(MSEBoxModel *bm)
 	
 	return;
 }
-

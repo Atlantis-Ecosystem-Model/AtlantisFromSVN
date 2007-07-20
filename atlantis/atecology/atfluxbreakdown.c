@@ -1628,10 +1628,10 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 		break;
 	}
 
-	/* Close the log file if failed balance check or failed qnan check */
+	/* Close the log file if failed balance check or failed qnan check - movedn to atlantismain.c as other things to do first.
 	if(qnancheck_id != noqnanverbose){
 		fclose(llogfp);
 	}
-
+	*/
 	return;
 }
