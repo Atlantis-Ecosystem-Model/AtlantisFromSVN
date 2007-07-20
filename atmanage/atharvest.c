@@ -214,6 +214,9 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 	/* Determine local biomass for vertebrates (invertebrates assume SC entry = Biomass */
 	if(guildcase < bm->K_num_vert_sp){
 		Wgt = SC + RC;
+		if(Wgt < small)
+			Wgt = small;     /* To avoid divide by zero problems - Biom will
+							    still be zero as NUMS will be zero in this instance too	*/
 		Dens = NUMS / (cell_vol + small);
 		Biom = Wgt * Dens;
 	} else {
@@ -813,12 +816,13 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				/* Fluxes to fishing */
 				SPtoFC = FCpressure * Biom;
 
-				/*
+				/**
 				if(do_debug){
-					fprintf(llogfp,"time: %e, sp: %d, chrt: %d, nf: %d, box: %d, Biom: %e, SPtoFC: %e\n", 
-						bm->dayt, sp, chrt, nf, bm->current_box, Biom, SPtoFC);
+					fprintf(llogfp,"Time: %e, sp: %d, chrt: %d, nf: %d, box: %d, Biom: %e, FCpressure: %e, SPtoFC: %e\n", 
+						bm->dayt, sp, chrt, nf, bm->current_box, Biom, FCpressure, SPtoFC);
 				}
-				*/
+				**/
+
 			} else if(flagimposecatch) {
 				/* Assumes one time series per box - FIX generalise so checks for time series to use
 				so don't have to have dummy fields in unfished boxes */
@@ -940,8 +944,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 				/* To avoid handing around a pointer set SPtoFC = loadFC here */
 				SPtoFC = loadFC;
-				histcatch = loadFC;
-			
+				histcatch = loadFC;			
 			} else if(flagF){
 
 				q = 1.0;
@@ -1151,12 +1154,12 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 							}
 							SPtoFC += bm->FCcocatch[spcat][i] * distrib_scale * active_scale * age_scale_catch * vert_scale * tsEvaled / (cell_vol + small);
 
-							/*
+							/**
 							if(do_debug_dis){
 								fprintf(llogfp,"Time: %e %s SPtoFC %e (FCcocatch-%s %e, distrib_scale: %e, active_scale: %e, age_scale_catch: %e, vert_scale: %e, tsEvaled: %e\n",
 									bm->dayt, bm->spNAME[guildcase], SPtoFC, bm->spNAME[i], bm->FCcocatch[spcat][i], distrib_scale, active_scale, age_scale_catch, vert_scale, tsEvaled / (cell_vol + small));
 							}
-							*/
+							**/
 
 						}
 					}
@@ -1528,12 +1531,12 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 			(*waste) += FCtoDR;
 
-			/*
+			/**
 			if(do_debug_dis){
 				fprintf(llogfp,"Time: %e, %d-%d %s-%d (sp%d-cat%d) %s loatDetFC final: %e (FCtoDR: %e, SPtoFC: %e, prop_dis_dead: %e)\n",
 					bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, sp, spcat, bm->fisheryNAME[nf], loadDetFC, FCtoDR, SPtoFC, prop_dis_dead);
 			}
-			*/
+			**/
 
 			/* Total landed catch */
 			fishing = SPtoFC - FCtoDR - survivors;

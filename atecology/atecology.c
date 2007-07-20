@@ -6984,6 +6984,11 @@ Diagnostic variables and ecological indicators
 		TotalAbundance(bm, bm->dt, 1, llogfp);
 
 /* test flux balance */
+	wcFlux = 0;
+	wcFlux1 = 0;
+	wcFlux2 = 0;
+	wcFlux3 = 0;
+	wcFishing = 0;
 	if (bm->ecotest > 1) {
 	   wcFlux1 = NETFLUX[Diatom_N_i] + NETFLUX[PicoPhytopl_N_i] + NETFLUX[MicroPB_N_i]
 		+ NETFLUX[DinoFlag_N_i]	+ NETFLUX[MicroZoo_N_i] + NETFLUX[Pelag_Bact_N_i] 
@@ -10066,7 +10071,6 @@ producer bycatch is deposited in refractory detritus as little available biomass
 			bm->DetritusProd[sed_id][DRdet_id], BFFtransDR, BFStransDR, BFDtransDR, smLayerThick);
 	}
 */
-
 /**
 Oxygen in water column
 */

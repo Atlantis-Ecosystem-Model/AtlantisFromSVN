@@ -446,6 +446,8 @@ int main(int argc, char *argv[])
 	/* Close the log file */
     fclose(logfp);
 
+	logfp = 0;
+
 	/* Shutdown model */
 	modelshutdown(&bm);
 
@@ -571,12 +573,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		strcat(bm->params,s);
 		if( do_assess ) {
 			char sa[BMSLEN];
-			sprintf(s," -a %s",bm->assessprmIfname);
+			sprintf(sa," -a %s",bm->assessprmIfname);
 			strcat(bm->params,sa);
 		}
 		if( do_economics ) {
 			char sa[BMSLEN];
-			sprintf(s," -e %s",bm->econprmIfname);
+			sprintf(sa," -e %s",bm->econprmIfname);
 			strcat(bm->params,sa);
 		}
 	}
@@ -738,7 +740,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	printf("About to initialise\n");
     printf("Initialised\n");
 	*/
-    
+
 	/* Set output start time */
     bm->tout = bm->toutstart;
 	bm->tfishout = bm->toutstart;

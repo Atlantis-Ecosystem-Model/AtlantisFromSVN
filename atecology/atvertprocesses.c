@@ -390,36 +390,36 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 					if(SP[prey][preychrt][SN_id] >= bm->SP_prms[guildcase][KLP_id]*SN){
 						if(SP[prey][preychrt][SN_id] <= bm->SP_prms[guildcase][KUP_id]*SN){
 							
-							/**/
+							/**
 							if(_isnan(*availfish)){
 								fprintf(llogfp,"if this didn't feed from elsewhere what gives?!\n");
 							}
-							/**/
+							**/
 
 							step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage] * bm->refuge_status[prey][boxin][preyage];
 							if(step1 > 1.0)
 								step1 = 1.0;
 
-							/**/
+							/**
 							if(_isnan(step1)){
 								fprintf(llogfp, "pred: %s, availfish: %e, chrtstage: %d, prey: %s, preychrt: %d, step1: %e, p_SP: %e, pSTOCK[%s][%d][%d]: %e, refuge_status: %e, KLP: %e, KUP: %e\n", 
 									bm->spNAME[guildcase], *availfish, chrtstage, bm->spNAME[prey], preychrt, step1, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], bm->spNAME[prey], preystock, preyage, pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], bm->SP_prms[guildcase][KLP_id], bm->SP_prms[guildcase][KUP_id]);
 								fprintf(llogfp,"preySN: %e, predSN: %e, KLPpredSC: %e, KUPpredSN: %e\n",
 									SP[prey][preychrt][SN_id], SN, bm->SP_prms[guildcase][KLP_id]*SN, bm->SP_prms[guildcase][KUP_id]*SN);
 							}
-							/**/
+							**/
 
 							eatthis =  step1 * ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (cell_vol + small));
 							(*availfish) += eatthis;
 
-							/**/
+							/**
 							if((_isnan(*availfish))){
 								fprintf(llogfp,"pred: %s, availfish: %e, chrtstage: %d, prey: %s, preychrt: %d, cell_vol: %e, preySN: %e, preyRN: %e, preyDEN: %e, preyBiom: %e\n",
 									bm->spNAME[guildcase], *availfish, chrtstage, bm->spNAME[prey], preychrt, cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (cell_vol + small)));
 								fprintf(llogfp,"(%s-%d vs %s-%d) bm->pSPVERTeat[%d][%d][%d][%d]: %e, eatthis: %e\n",
 									bm->spNAME[guildcase], chrt, bm->spNAME[prey], preychrt, guildcase, prey, chrtstage, preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], eatthis);	
 							}
-							/**/
+							**/
 						}
 					}	
 				}		
@@ -492,13 +492,13 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 						bm->VERT_PREYeaten[prey][preychrt] += grazedfish * ratio 
 							* cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]);
 
-#if 0
+						/**
 						if(bm->VERT_PREYeaten[prey][preychrt] > (0.01 * cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]))){
 							fprintf(llogfp, "t: %e, b: %d, l: %d, pred: %s, chrt: %d, preychrt: %d, eats: %e of %seaten[%d]: %e, pSPVERTeat: %e, pSTOCK: %e, refuge_status: %e, grazedfish: %e, ratio: %e, cell_vol: %e, SN: %e, RN: %e, DEN: %e\n", 
 								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrt, preychrt, grazedfish * ratio * cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]), bm->spNAME[prey], preychrt,
 								bm->VERT_PREYeaten[prey][preychrt], bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], grazedfish, ratio, cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id]);
 						}
-#endif
+						**/
 						if(bm->VERT_PREYeaten[prey][preychrt] > 0){
 							DIET_check[guildcase][prey] = 1;
 						}
@@ -1038,14 +1038,14 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 		+ eatlabdet * (1.0 - E3_sp) * FDGDL_sp + eatrefdet * (1.0 - E4_sp) * FDGDR_sp 
 		+ Mort_biomass * FDM_sp) * (1.0 - FDL_sp) + sp_Wastes;
 
-	/**/
+	/**
 	if(_isnan(*ReleaseNH)){
 		fprintf(llogfp, "%s, Growth: %e, GrazeLive: %e, FRCsp: %e, Tot_sp: %e, Mort: %e (%e), ReleaseNH: %e, ProdnDL: %e, ProdnDR: %e\n",
 			bm->spNAME[guildcase], *Growth, *GrazeLive, *FRCsp, *Tot_sp, *Mort, Mort_biomass, *ReleaseNH, *ProdnDL, *ProdnDR);
 		fprintf(llogfp, "%s Density: %e, sp_Growth: %e, E1_sp: %e, sp_GrazeLive: %e, E2_sp: %e, sp_GrazePlant: %e, E3_sp: %e, eatlabdet: %e, E4_sp: %e, eatrefdet: %e, Resp: %e\n",
 			bm->spNAME[guildcase], Density, sp_Growth, E1_sp, sp_GrazeLive, E2_sp, sp_GrazePlant, E3_sp, eatlabdet, E4_sp, eatrefdet, Resp);
 	}
-	/**/
+	**/
 
 	return;
 }

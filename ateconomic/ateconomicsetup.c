@@ -17892,6 +17892,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	printf("Economics parameter file loading\n");
 	printf("0                                 100\n");
 	printf("*");
+	fflush(stdout);
 
 	/* General economic fleet dynamics flags */
 	bm->MultiPlanEffort = (int) readEconValue(bm->ecotest, infile, binary_check, "MultiPlanEffort");
@@ -18056,6 +18057,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	bm->FISHERYprms[mowMA_id][flagMultiSpEffort_id] = readEconValue(bm->ecotest, infile, binary_check, "mowMA_flagMultiSpEffort");
 
 	printf("**");
+	fflush(stdout);
 
 	/** Subfleet characteristics **/
 	/* Number of boats per subfleet */
@@ -18129,6 +18131,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, mowMA_boat_size, &mowMA_boat_sizei, &nsubfleet, bm->K_num_subfleet);
 
 	printf("**");
+	fflush(stdout);
 
 	/* Crew size */
 	readkeyprm_darray_checked(infile, no_checking, midwcCEP_crewsize, &midwcCEP_crewsizei, &nsubfleet, bm->K_num_subfleet);
@@ -18201,6 +18204,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, mowMA_home_port, &mowMA_home_porti, &nsubfleet, bm->K_num_subfleet);
 
 	printf("*");
+	fflush(stdout);
 
 	/* Subfleet effort parameters */
 	readkeyprm_darray_checked(infile, no_checking, midwcCEP_FCwgtscale, &midwcCEP_FCwgtscalei, &nsubfleet, bm->K_num_subfleet);
@@ -18408,6 +18412,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, mowMA_EffortDiscount, &mowMA_EffortDiscounti, &nsubfleet, bm->K_num_subfleet);
 
 	printf("**");
+	fflush(stdout);
 
 	/* Subfleet costs */
 	bm->shorecost = readEconValue(bm->ecotest, infile, integer_check, "shore_costs");
@@ -18730,6 +18735,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, mowMA_unloadcost, &mowMA_unloadcosti, &nsubfleet, bm->K_num_subfleet);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, midwcCEP_fixedcost, &midwcCEP_fixedcosti, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, no_checking, jigCEP_fixedcost, &jigCEP_fixedcosti, &nsubfleet, bm->K_num_subfleet);
@@ -18834,6 +18840,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, mowMA_crewshare, &mowMA_crewsharei, &nsubfleet, bm->K_num_subfleet);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, midwcCEP_flexweight, &midwcCEP_flexweighti, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, no_checking, jigCEP_flexweight, &jigCEP_flexweighti, &nsubfleet, bm->K_num_subfleet);
@@ -18938,6 +18945,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, mowMA_buyout, &mowMA_buyouti, &nsubfleet, bm->K_num_subfleet);
 
 	printf("**");
+	fflush(stdout);
 
 	/* Quota reconciliation */
 	bm->recon_buffer = readEconValue(bm->ecotest, infile, no_checking, "recon_buffer");
@@ -19047,6 +19055,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	bm->prop_spareend = readEconValue(bm->ecotest, infile, no_checking, "prop_spareend");
 
 	printf("**");
+	fflush(stdout);
 
 	/* Basic economic indicators */
 	readkeyprm_darray_checked(infile, binary_check, midwcCEP_flageconind, &midwcCEP_flageconindi, &nsubfleet, bm->K_num_subfleet);
@@ -19084,6 +19093,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, binary_check, mowMA_flageconind, &mowMA_flageconindi, &nsubfleet, bm->K_num_subfleet);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, binary_check, midwcCEP_flagtypeind, &midwcCEP_flagtypeindi, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, binary_check, jigCEP_flagtypeind, &jigCEP_flagtypeindi, &nsubfleet, bm->K_num_subfleet);
@@ -19132,6 +19142,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, integer_check, CostTon_eindtype, &CostTon_eindtypei, &necolhav, K_ecolharvest_indicators);	
 
 	printf("**");
+	fflush(stdout);
 	
 	readkeyprm_darray_checked(infile, no_checking, GVP_ecoefft, &GVP_ecoeffti, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, RevLand_ecoefft, &RevLand_ecoeffti, &necolhav, K_ecolharvest_indicators);
@@ -19182,6 +19193,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, CostTon_ethresh, &CostTon_ethreshi, &necolhav, K_ecolharvest_indicators);	
 
 	printf("**");
+	fflush(stdout);
 
 	/* Initial Quota Allocation */
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaFPL_sub1, &OwnQuotaFPL_sub1i, &nfisheries, bm->K_num_fisheries);
@@ -19239,6 +19251,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaFVO_sub5, &OwnQuotaFVO_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("**");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, OwnQuotaFMM_sub1, &OwnQuotaFMM_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaFMM_sub2, &OwnQuotaFMM_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -19307,6 +19320,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaFDP_sub5, &OwnQuotaFDP_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("**");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, OwnQuotaFDO_sub1, &OwnQuotaFDO_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaFDO_sub2, &OwnQuotaFDO_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -19369,6 +19383,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaPIN_sub5, &OwnQuotaPIN_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("**");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, OwnQuotaREP_sub1, &OwnQuotaREP_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaREP_sub2, &OwnQuotaREP_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -19419,6 +19434,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaBFF_sub5, &OwnQuotaBFF_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("**");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, OwnQuotaBFS_sub1, &OwnQuotaBFS_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaBFS_sub2, &OwnQuotaBFS_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -19457,6 +19473,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaBML_sub5, &OwnQuotaBML_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaZL_sub1, &OwnQuotaZL_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaZL_sub2, &OwnQuotaZL_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -19477,6 +19494,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaMA_sub5, &OwnQuotaMA_sub5i, &nfisheries, bm->K_num_fisheries);
 
     printf("**");
+	fflush(stdout);
 
 	/* Fish sale prices */
 	readkeyprm_darray_checked(infile, no_checking, FPSsaleprice, &FPSsalepricei, &nfisheries, bm->K_num_fisheries);
@@ -19538,6 +19556,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		printf("Holland economics parameter file loading\n");
 		printf("0                                 100\n");
 		printf("*");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, midwcCEP_betarev, &midwcCEP_betarevi, &nsubfleet, bm->K_num_subfleet);
 		readkeyprm_darray_checked(infile, no_checking, jigCEP_betarev, &jigCEP_betarevi, &nsubfleet, bm->K_num_subfleet);
@@ -19574,6 +19593,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, mowMA_betarev, &mowMA_betarevi, &nsubfleet, bm->K_num_subfleet);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, midwcCEP_minprob, &midwcCEP_minprobi, &nsubfleet, bm->K_num_subfleet);
 		readkeyprm_darray_checked(infile, no_checking, jigCEP_minprob, &jigCEP_minprobi, &nsubfleet, bm->K_num_subfleet);
@@ -19610,6 +19630,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, mowMA_minprob, &mowMA_minprobi, &nsubfleet, bm->K_num_subfleet);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcCEP_sub1, &TowTimemidwcCEP_sub1i, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcCEP_sub2, &TowTimemidwcCEP_sub2i, &ncells, bm->nbox);
@@ -19654,6 +19675,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, TowTimeplineFVO_sub5, &TowTimeplineFVO_sub5i, &ncells, bm->nbox);
 
 		printf("*");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVO_sub1, &TowTimepseineFVO_sub1i, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVO_sub2, &TowTimepseineFVO_sub2i, &ncells, bm->nbox);
@@ -19680,6 +19702,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, TowTimetrapBMS_sub5, &TowTimetrapBMS_sub5i, &ncells, bm->nbox);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlBMS_sub1, &TowTimedtrawlBMS_sub1i, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlBMS_sub2, &TowTimedtrawlBMS_sub2i, &ncells, bm->nbox);
@@ -19706,6 +19729,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDB_sub5, &TowTimedtrawlFDB_sub5i, &ncells, bm->nbox);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDO_sub1, &TowTimedtrawlFDO_sub1i, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDO_sub2, &TowTimedtrawlFDO_sub2i, &ncells, bm->nbox);
@@ -19732,6 +19756,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFD_sub5, &TowTimedlineFD_sub5i, &ncells, bm->nbox);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFVS_sub1, &TowTimedlineFVS_sub1i, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFVS_sub2, &TowTimedlineFVS_sub2i, &ncells, bm->nbox);
@@ -19758,6 +19783,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVS_sub5, &TowTimepseineFVS_sub5i, &ncells, bm->nbox);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, TowTimecullPIN_sub1, &TowTimecullPIN_sub1i, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, TowTimecullPIN_sub2, &TowTimecullPIN_sub2i, &ncells, bm->nbox);
@@ -19784,6 +19810,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFBP_sub5, &TowTimedtrawlFBP_sub5i, &ncells, bm->nbox);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcZL_sub1, &TowTimemidwcZL_sub1i, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcZL_sub2, &TowTimemidwcZL_sub2i, &ncells, bm->nbox);
@@ -19810,6 +19837,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, TowTimenetFDE_sub5, &TowTimenetFDE_sub5i, &ncells, bm->nbox);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcPWN_sub1, &TowTimemidwcPWN_sub1i, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcPWN_sub2, &TowTimemidwcPWN_sub2i, &ncells, bm->nbox);
@@ -19848,6 +19876,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVS_sub5, &ECONexpriceFVS_sub5i, &nfisheries, bm->K_num_fisheries);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVD_sub1, &ECONexpriceFVD_sub1i, &nfisheries, bm->K_num_fisheries);
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVD_sub2, &ECONexpriceFVD_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -19886,6 +19915,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMM_sub5, &ECONexpriceFMM_sub5i, &nfisheries, bm->K_num_fisheries);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMN_sub1, &ECONexpriceFMN_sub1i, &nfisheries, bm->K_num_fisheries);
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMN_sub2, &ECONexpriceFMN_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -19924,6 +19954,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDC_sub5, &ECONexpriceFDC_sub5i, &nfisheries, bm->K_num_fisheries);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDE_sub1, &ECONexpriceFDE_sub1i, &nfisheries, bm->K_num_fisheries);
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDE_sub2, &ECONexpriceFDE_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -19962,6 +19993,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHB_sub5, &ECONexpriceSHB_sub5i, &nfisheries, bm->K_num_fisheries);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHD_sub1, &ECONexpriceSHD_sub1i, &nfisheries, bm->K_num_fisheries);
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHD_sub2, &ECONexpriceSHD_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -20000,6 +20032,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSB_sub5, &ECONexpriceSB_sub5i, &nfisheries, bm->K_num_fisheries);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSP_sub1, &ECONexpriceSP_sub1i, &nfisheries, bm->K_num_fisheries);
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSP_sub2, &ECONexpriceSP_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -20038,6 +20071,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHS_sub5, &ECONexpriceWHS_sub5i, &nfisheries, bm->K_num_fisheries);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHT_sub1, &ECONexpriceWHT_sub1i, &nfisheries, bm->K_num_fisheries);
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHT_sub2, &ECONexpriceWHT_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -20076,6 +20110,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFF_sub5, &ECONexpriceBFF_sub5i, &nfisheries, bm->K_num_fisheries);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBG_sub1, &ECONexpriceBG_sub1i, &nfisheries, bm->K_num_fisheries);
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBG_sub2, &ECONexpriceBG_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -20114,6 +20149,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceMA_sub5, &ECONexpriceMA_sub5i, &nfisheries, bm->K_num_fisheries);
 
 		printf("**");
+		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBD_sub1, &ECONexpriceBD_sub1i, &nfisheries, bm->K_num_fisheries);
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBD_sub2, &ECONexpriceBD_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -20347,6 +20383,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchFPO_sub5, &DecCatchFPO_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchFVS_sub1, &JanCatchFVS_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFVS_sub2, &JanCatchFVS_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -20637,6 +20674,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchFVB_sub5, &DecCatchFVB_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchFVT_sub1, &JanCatchFVT_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFVT_sub2, &JanCatchFVT_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -20855,6 +20893,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchFMM_sub5, &DecCatchFMM_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchFMN_sub1, &JanCatchFMN_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFMN_sub2, &JanCatchFMN_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -21073,6 +21112,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchFDD_sub5, &DecCatchFDD_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchFDS_sub1, &JanCatchFDS_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFDS_sub2, &JanCatchFDS_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -21291,6 +21331,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchFDC_sub5, &DecCatchFDC_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchFDE_sub1, &JanCatchFDE_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFDE_sub2, &JanCatchFDE_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -21509,6 +21550,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchFDM_sub5, &DecCatchFDM_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("**");
+	fflush(stdout);
 	
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFDP_sub1, &JanCatchFDP_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFDP_sub2, &JanCatchFDP_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -21727,6 +21769,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchSHB_sub5, &DecCatchSHB_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchSHD_sub1, &JanCatchSHD_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchSHD_sub2, &JanCatchSHD_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -21945,6 +21988,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchSHR_sub5, &DecCatchSHR_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchSSK_sub1, &JanCatchSSK_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchSSK_sub2, &JanCatchSSK_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -22163,6 +22207,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchSB_sub5, &DecCatchSB_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 	
     readkeyprm_darray_checked(infile, no_checking, JanCatchSP_sub1, &JanCatchSP_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchSP_sub2, &JanCatchSP_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -22381,6 +22426,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchPIN_sub5, &DecCatchPIN_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchWDG_sub1, &JanCatchWDG_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchWDG_sub2, &JanCatchWDG_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -22599,6 +22645,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchWHS_sub5, &DecCatchWHS_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("**");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchWHT_sub1, &JanCatchWHT_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchWHT_sub2, &JanCatchWHT_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -22817,6 +22864,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchPWN_sub5, &DecCatchPWN_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchBFS_sub1, &JanCatchBFS_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchBFS_sub2, &JanCatchBFS_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -23035,6 +23083,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchBFF_sub5, &DecCatchBFF_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchBG_sub1, &JanCatchBG_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchBG_sub2, &JanCatchBG_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -23253,6 +23302,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchBMD_sub5, &DecCatchBMD_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("*");
+	fflush(stdout);
 
     readkeyprm_darray_checked(infile, no_checking, JanCatchBML_sub1, &JanCatchBML_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchBML_sub2, &JanCatchBML_sub2i, &nfisheries, bm->K_num_fisheries);
@@ -23543,6 +23593,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecCatchBD_sub5, &DecCatchBD_sub5i, &nfisheries, bm->K_num_fisheries);
 
 	printf("**");
+	fflush(stdout);
 
 	/* Spatial black books - effort per box per month per subfleet per fishery */
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcCEPEffort_sub1, &JanmidwcCEPEffort_sub1i, &ncells, bm->nbox);
@@ -23690,6 +23741,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecjigCEPEffort_sub5, &DecjigCEPEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcFPEffort_sub1, &JanmidwcFPEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcFPEffort_sub2, &JanmidwcFPEffort_sub2i, &ncells, bm->nbox);
@@ -23836,6 +23888,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdredgeBFSEffort_sub5, &DecdredgeBFSEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JannetFDEffort_sub1, &JannetFDEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JannetFDEffort_sub2, &JannetFDEffort_sub2i, &ncells, bm->nbox);
@@ -23982,6 +24035,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecnetSHEffort_sub5, &DecnetSHEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 	
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOEffort_sub1, &JanplineFVOEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOEffort_sub2, &JanplineFVOEffort_sub2i, &ncells, bm->nbox);
@@ -24128,6 +24182,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecpseineFVOEffort_sub5, &DecpseineFVOEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JanpseineFPEffort_sub1, &JanpseineFPEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanpseineFPEffort_sub2, &JanpseineFPEffort_sub2i, &ncells, bm->nbox);
@@ -24346,6 +24401,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DectrapFDEffort_sub5, &DectrapFDEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlBMSEffort_sub1, &JandtrawlBMSEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlBMSEffort_sub2, &JandtrawlBMSEffort_sub2i, &ncells, bm->nbox);
@@ -24492,6 +24548,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdtrawlCEPEffort_sub5, &DecdtrawlCEPEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlFDEffort_sub1, &JandtrawlFDEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlFDEffort_sub2, &JandtrawlFDEffort_sub2i, &ncells, bm->nbox);
@@ -24638,6 +24695,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdtrawlFDBEffort_sub5, &DecdtrawlFDBEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlFDOEffort_sub1, &JandtrawlFDOEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlFDOEffort_sub2, &JandtrawlFDOEffort_sub2i, &ncells, bm->nbox);
@@ -24784,6 +24842,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDEffort_sub5, &DecmidwcFDEffort_sub5i, &ncells, bm->nbox);
 	
 	printf("*");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandseineFDBEffort_sub1, &JandseineFDBEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandseineFDBEffort_sub2, &JandseineFDBEffort_sub2i, &ncells, bm->nbox);
@@ -24930,6 +24989,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdlineFDEffort_sub5, &DecdlineFDEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 	
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSEffort_sub1, &JandlineFVSEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSEffort_sub2, &JandlineFVSEffort_sub2i, &ncells, bm->nbox);
@@ -25076,6 +25136,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdlineSHEffort_sub5, &DecdlineSHEffort_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandiveBGEffort_sub1, &JandiveBGEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandiveBGEffort_sub2, &JandiveBGEffort_sub2i, &ncells, bm->nbox);
@@ -25222,6 +25283,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecpseineFVSEffort_sub5, &DecpseineFVSEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JancullPINEffort_sub1, &JancullPINEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JancullPINEffort_sub2, &JancullPINEffort_sub2i, &ncells, bm->nbox);
@@ -25368,6 +25430,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecrecfishEffort_sub5, &DecrecfishEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JanptrawlPWNEffort_sub1, &JanptrawlPWNEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanptrawlPWNEffort_sub2, &JanptrawlPWNEffort_sub2i, &ncells, bm->nbox);
@@ -25514,6 +25577,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdtrawlFBPEffort_sub5, &DecdtrawlFBPEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcZLEffort_sub1, &JanmidwcZLEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcZLEffort_sub2, &JanmidwcZLEffort_sub2i, &ncells, bm->nbox);
@@ -25660,6 +25724,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DectrapFDEEffort_sub5, &DectrapFDEEffort_sub5i, &ncells, bm->nbox);
 
 	printf("*");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandlineFDEEffort_sub1, &JandlineFDEEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFDEEffort_sub2, &JandlineFDEEffort_sub2i, &ncells, bm->nbox);
@@ -25806,6 +25871,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecnetFDEEffort_sub5, &DecnetFDEEffort_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 	
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNEffort_sub1, &JanmidwcPWNEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNEffort_sub2, &JanmidwcPWNEffort_sub2i, &ncells, bm->nbox);
@@ -26103,6 +26169,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecjigCEPCPUE_sub5, &DecjigCEPCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcFPCPUE_sub1, &JanmidwcFPCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcFPCPUE_sub2, &JanmidwcFPCPUE_sub2i, &ncells, bm->nbox);
@@ -26249,6 +26316,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdredgeBFSCPUE_sub5, &DecdredgeBFSCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JannetFDCPUE_sub1, &JannetFDCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JannetFDCPUE_sub2, &JannetFDCPUE_sub2i, &ncells, bm->nbox);
@@ -26395,6 +26463,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecnetSHCPUE_sub5, &DecnetSHCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 	
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOCPUE_sub1, &JanplineFVOCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOCPUE_sub2, &JanplineFVOCPUE_sub2i, &ncells, bm->nbox);
@@ -26541,6 +26610,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecpseineFVOCPUE_sub5, &DecpseineFVOCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JanpseineFPCPUE_sub1, &JanpseineFPCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanpseineFPCPUE_sub2, &JanpseineFPCPUE_sub2i, &ncells, bm->nbox);
@@ -26759,6 +26829,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DectrapBMSCPUE_sub5, &DectrapBMSCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlBMSCPUE_sub1, &JandtrawlBMSCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlBMSCPUE_sub2, &JandtrawlBMSCPUE_sub2i, &ncells, bm->nbox);
@@ -26905,6 +26976,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdtrawlCEPCPUE_sub5, &DecdtrawlCEPCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlFDCPUE_sub1, &JandtrawlFDCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlFDCPUE_sub2, &JandtrawlFDCPUE_sub2i, &ncells, bm->nbox);
@@ -27051,6 +27123,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdtrawlFDBCPUE_sub5, &DecdtrawlFDBCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlFDOCPUE_sub1, &JandtrawlFDOCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandtrawlFDOCPUE_sub2, &JandtrawlFDOCPUE_sub2i, &ncells, bm->nbox);
@@ -27197,6 +27270,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDCPUE_sub5, &DecmidwcFDCPUE_sub5i, &ncells, bm->nbox);
 	
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandseineFDBCPUE_sub1, &JandseineFDBCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandseineFDBCPUE_sub2, &JandseineFDBCPUE_sub2i, &ncells, bm->nbox);
@@ -27343,6 +27417,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdlineFDCPUE_sub5, &DecdlineFDCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("***");
+	fflush(stdout);
 	
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSCPUE_sub1, &JandlineFVSCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSCPUE_sub2, &JandlineFVSCPUE_sub2i, &ncells, bm->nbox);
@@ -27489,6 +27564,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdlineSHCPUE_sub5, &DecdlineSHCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("***");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandiveBGCPUE_sub1, &JandiveBGCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandiveBGCPUE_sub2, &JandiveBGCPUE_sub2i, &ncells, bm->nbox);
@@ -27635,6 +27711,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecpseineFVSCPUE_sub5, &DecpseineFVSCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JancullPINCPUE_sub1, &JancullPINCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JancullPINCPUE_sub2, &JancullPINCPUE_sub2i, &ncells, bm->nbox);
@@ -27781,6 +27858,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecrecfishCPUE_sub5, &DecrecfishCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JanptrawlPWNCPUE_sub1, &JanptrawlPWNCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanptrawlPWNCPUE_sub2, &JanptrawlPWNCPUE_sub2i, &ncells, bm->nbox);
@@ -27927,6 +28005,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecdtrawlFBPCPUE_sub5, &DecdtrawlFBPCPUE_sub5i, &ncells, bm->nbox);
 
 	printf("***");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcZLCPUE_sub1, &JanmidwcZLCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcZLCPUE_sub2, &JanmidwcZLCPUE_sub2i, &ncells, bm->nbox);
@@ -28073,6 +28152,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DectrapFDECPUE_sub5, &DectrapFDECPUE_sub5i, &ncells, bm->nbox);
 
 	printf("***");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, no_checking, JandlineFDECPUE_sub1, &JandlineFDECPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFDECPUE_sub2, &JandlineFDECPUE_sub2i, &ncells, bm->nbox);
@@ -28219,6 +28299,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecnetFDECPUE_sub5, &DecnetFDECPUE_sub5i, &ncells, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 	
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNCPUE_sub1, &JanmidwcPWNCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNCPUE_sub2, &JanmidwcPWNCPUE_sub2i, &ncells, bm->nbox);
