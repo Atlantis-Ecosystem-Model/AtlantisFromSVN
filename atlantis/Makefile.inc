@@ -1,4 +1,4 @@
-BASEDIR = /cluster1/beth/atlantis
+BASEDIR = /cluster1/roger/atlantis
 
 INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantismain/include \
