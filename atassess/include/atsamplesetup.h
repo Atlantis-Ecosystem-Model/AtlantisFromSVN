@@ -15,6 +15,7 @@
 /* Index arrays */
 int    *SPfishedid = 0;
 int    *SPAguildid = 0;
+int	   *SPmappreyid = 0;
 int	   *SPpreyid = 0;
 
 char   **spNetName, **spInvName;

@@ -124,7 +124,7 @@ typedef struct Datafile Datafile;
  */
 #define CHK_TYPE(a,t) ((a)->type == (t))
 #define CHK_TYPE_RANGE(a, t, i) (((a)->type == (t)) && ((i) >= 0) && ((i) < (a)->n))
-#define ATT_TEXT(a) ((char*)(CHK_TYPE(a, AT_TEXT) ? (a)->value: 0L))
+#define ATT_TEXT(a) ((char*)(CHK_TYPE(a, AT_TEXT) ? (a)->value: 0))
 #define ATT_BYTE(a,i) (CHK_TYPE_RANGE(a,AT_BYTE,i) ? ((char*)((a)->value))[(i)] : 0)
 #define ATT_FLOAT(a,i) (CHK_TYPE_RANGE(a,AT_FLOAT,i) ? ((float*)((a)->value))[(i)] : 0.0)
 #define ATT_DOUBLE(a,i) (CHK_TYPE_RANGE(a,AT_DOUBLE,i) ? ((double*)((a)->value))[(i)] : 0.0)

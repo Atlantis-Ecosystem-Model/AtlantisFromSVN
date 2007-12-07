@@ -3605,6 +3605,7 @@ extern int
 extern int    *SPfishedid;
 extern int    *SPAguildid;
 extern int	  *SPpreyid;
+extern int	  *SPmappreyid;
 
 extern char   **spNetName, **spInvName;
 
