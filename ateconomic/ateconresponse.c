@@ -389,7 +389,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 					debt_lost = (int)(ceil(bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * bm->cripple_nboat * (1 + bm->SUBFLEET_ECONprms[nf][ns][cripples_lost_id])));
 					num_moving += debt_lost;
 
-					fprintf(llogfp,"Time: %e %d boats leaving %s-%d due to crippling debt (num_moving = %d, months_of_debt: %e) cripples_lost: %e\n", 
+					fprintf(llogfp,"Time: %e %d boats leaving %s-%d due to crippling debt (num_moving = %d, months_of_debt: %e, cripples_lost: %e)\n", 
 						bm->dayt, debt_lost, bm->fisheryNAME[nf], ns, num_moving, months_of_debt, bm->SUBFLEET_ECONprms[nf][ns][cripples_lost_id]);
 					
 					bm->SUBFLEET_ECONprms[nf][ns][cripples_lost_id] = 0;
@@ -709,8 +709,8 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 	if(verbose > 1)
 		printf("Doing annual quota allocation\n");
 
-	/* If no quotas to trade then skip ahead - Dan Holland model assumed NOT to be quota trading */
-	if(!bm->MultiPlanEffort)
+	/* If no quotas to trade then skip ahead - Dan Holland US council model assumed NOT to be quota trading */
+	if(!bm->MultiPlanEffort && bm->Council_needed)
 		return;
 
 	/* Initialise indices */
@@ -802,7 +802,7 @@ Distribute realised catch amongst subfleets
 */
 void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 { 
-	int nf, ns, sp, b, ij, nid, do_debug, do_debug_base;
+	int nf, ns, sp, b, ij, nid, do_debug, do_debug_base, nreg;
 	double cpueval, totcatch, thiscatch, oldcpue, newcpue, target_scale, sp_catchkg,
 		cumCatch, prop_olease, prop_tlease, ownQuota, leaseQuota, sp_avail,
 		propstop, spareend, tottotcatch, totdiscard, totthisspcatch, thisspcatch,
@@ -848,6 +848,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 						totdiscard += bm->Discards[b][nid][nf];
 						if(bm->Effort_hdistrib[b][nf][today_effort]){
 							for(ij=0; ij<bm->boxes[b].nz; ij++){
+								nreg = bm->regID[ij];
 								if(bm->Catch[b][sp][nf][ij]){
 									oldspcatch = totthisspcatch;
 
@@ -863,7 +864,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 									totthisspcatch += thisspcatch;
 									totcatch += thiscatch; 
 									tottotcatch += thisspcatch;
-
+									RegCatch[nf][ns][nreg][sp] += thisspcatch;
 									/*
 									if(do_debug){
 											fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, totthisspcatch: %e (%e), thisspcatch: %e, sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",

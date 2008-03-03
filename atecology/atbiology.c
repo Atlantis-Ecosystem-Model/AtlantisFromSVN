@@ -339,8 +339,8 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		bm->current_layer = ij;
 		cell_depth = cell_depth - pBox->dz[ij];
 		wcLayerThick = pBox->dz[ij];
-		//cell_vol = pBox->volume[ij];
-		cell_vol = pBox->area * pBox->dz[ij];
+		//bm->cell_vol = pBox->volume[ij];
+		bm->cell_vol = pBox->area * pBox->dz[ij];
 
 		if(!wcLayerThick){
 			fprintf(llogfp,"WARNING box %d layer %d has water depth of %e\n",
@@ -376,10 +376,10 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		smLayerThick = - pBox->sm.dz[0];
 
 		/* Give index of amount of suspended sediment in the water column */
-		if(oceanic_only || !bm->resuspension || cell_vol/pBox->area > 25)
+		if(oceanic_only || !bm->resuspension || bm->cell_vol/pBox->area > 25)
 			Susp_Sed = 1.0;
 		else
-			Susp_Sed = pBox->stress * pBox->area / cell_vol;
+			Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
 
 		/* Run Adaptive Difference Method */
 	    AdapDiffMethod(bm, FlagModel, totnumvar, diagstatvar, dt, Ylocal, DYlocal, maxdeep, totaldeep, 
@@ -477,8 +477,8 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		/** Get data at the bottom cell in water column **/
 		ij = 0;
 		bm->current_layer = ij;
-		//cell_vol = pBox->volume[ij];
-		cell_vol = pBox->area * pBox->dz[ij];
+		//bm->cell_vol = pBox->volume[ij];
+		bm->cell_vol = pBox->area * pBox->dz[ij];
 
 		if(verbose > 1)
 			printf("processing epibenthic layer %d\n", ij);
@@ -522,7 +522,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		if(!bm->resuspension)
 			Susp_Sed = 1.0;
 		else
-			Susp_Sed = pBox->stress * pBox->area / cell_vol;
+			Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
 
 		/** Set benthos stimulation of bacteria - compound of current
 		bioturbation levels and sediment porosity effect, the
@@ -699,14 +699,14 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 		Netflux[ij] = 0.0;
 	}
 
-	/**
-	if(bm->current_box == bm->checkbox){
-		for (ij=0; ij<numdynvar; ij++) {	
-			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f\n", 
-				bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, ij, local_Pool[ij]);
+	/**/
+	for (ij=0; ij<numdynvar; ij++) {	
+		if(!(_finite(local_Pool[ij])) || !(_finite(Pool[ij]))){
+			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f (%.16f)\n", 
+				bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, ij, local_Pool[ij], Pool[ij]);
 		}
 	}
-	**/
+	/**/
 
 	it_count = 0;
 
@@ -714,7 +714,14 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	while (time_left > 0) 
 	{
 		it_count = it_count + 1;
-		
+	
+		for (ij=0; ij<numdynvar; ij++) {	
+			if(!(_finite(local_Pool[ij]))){
+				fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f\n", 
+					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, ij, local_Pool[ij]);
+			}
+		}
+
 		/* Run model here */
 		switch(FlagModel){
 		case wcModel:
@@ -847,12 +854,12 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 					local_Pool[ij] = bm->min_pool;
 			}
 
-			/**
-			if(bm->current_box == bm->checkbox){
-				fprintf(llogfp, "day %e, box %d-%d %s: %.16f (it_count %d)\n", 
-					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, local_Pool[ij], it_count);
+			/**/
+			if(!(_finite(Netflux[ij])) || !(_finite(local_Pool[ij]))){
+				quit("day %e, box %d-%d %s: local_pool: %.16f, netflux: %.16f, (it_count %d)\n", 
+					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, local_Pool[ij], Netflux[ij], it_count);
 			}
-			**/
+			/**/
 		}
 
 		/** Diagnostic integration **/

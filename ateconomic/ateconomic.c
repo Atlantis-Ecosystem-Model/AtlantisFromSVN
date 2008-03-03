@@ -26,7 +26,7 @@ Boxmodel annual economic routines
 */
 void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf;
+	int nf, ns, sp, regid;
 
 	if(verbose > 1)
 		printf("Doing annual economics\n");
@@ -56,6 +56,15 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 		bm->econindx[nf][LeaseVal_id] = 0;
 		bm->econindx[nf][InvestReturn_id] = 0;
 		bm->econindx[nf][GrossVal_id] = 0;
+
+		/* Initialise regional cumulative catch */
+		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				for(regid=0; regid<bm->K_num_reg; regid++){
+					RegCatch[nf][ns][regid][sp] = 0;
+				}
+			}
+		}
 	}
 		
 

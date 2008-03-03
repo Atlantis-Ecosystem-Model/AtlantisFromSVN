@@ -1,11 +1,11 @@
 /************************************************************************************
-    File:		ateconomicsetup.c 
+    File:		ateconomicsetup.c
 	Created:	27/10/2004
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
 	Purpose:	C file for running the setup of economic models in Atlantis.
- 
-    Note: 
- 
+
+    Note:
+
     Revisions:  3/10/2005 Added contents of parameter readin routines
 				initEconomic(), FreeEconParamArrays(), readModelEconParameter()
 				and readEconValue()
@@ -23,7 +23,7 @@
 #include <attime.h>
 #include "ateconomic.h"
 #include "ateconomicsetup.h"
-  
+
 /**********************************************************************
 Initialisation.
 
@@ -35,19 +35,19 @@ the run. It carries out the following steps.
 2. It allocates space for economic indicator vectors used in the economic models.
 */
 
-void initEconomic(MSEBoxModel *bm, FILE *llogfp) 
-/* This routine is to initialise biological global data, 
+void initEconomic(MSEBoxModel *bm, FILE *llogfp)
+/* This routine is to initialise biological global data,
  * and is called by main() in transport module.
- */ 
+ */
 {
 	char   economicsfile[120];
 	double this_catch, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC;
 	double divnumhr = 1.0 / 24.0;
 	int i, b, nf, ns, porti, home_port, mth, sp, spp_id, quitcheck;
-	int maxmonth = 12;	
+	int maxmonth = 12;
 	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
-	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series	
-	
+	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
+
 	printf("Initialise economics\n");
 
 	if(!bm->flagecon_on){
@@ -108,21 +108,24 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	pi = (double ****)d_alloc4d(bm->K_num_fished_sp, maxmonth, bm->K_num_subfleet, bm->K_num_fisheries);
 	portweight = (double *)d_alloc1d(bm->K_num_ports);
 	prop_tow_time = (double ***)d_alloc3d(bm->nbox, bm->K_num_subfleet, bm->K_num_fisheries);
+	quota_left = (double **)d_alloc2d(bm->K_num_reg, bm->K_num_fished_sp);
 	bm->QuotaAlloc = (double ****)d_alloc4d(K_num_sp_econ_prms, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries);
 	raw_pi = (double *)d_alloc1d(bm->K_num_fished_sp);
 	redo_effort = (int *)i_alloc1d(12);
+	RegCatch = (double ****)d_alloc4d(bm->K_num_fished_sp, bm->K_num_reg, bm->K_num_subfleet, bm->K_num_fisheries);
 	bm->SpatialBlackBook = (double *****)d_alloc5d(3, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries);
 	bm->SpatialCPUE = (double ****)d_alloc4d(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries);
 	bm->SUBFISHERYtarget = (int ***)i_alloc3d(bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries);
 	bm->SUBFLEET_ECONprms = (double ***)d_alloc3d(K_sub_fleet_params, bm->K_num_subfleet, bm->K_num_fisheries);
-	tempTarget = (int *)i_alloc1d(bm->K_num_fished_sp);	
+	tempTarget = (int *)i_alloc1d(bm->K_num_fished_sp);
 	bm->Trades = (int **)i_alloc2d(bm->K_num_fished_sp, 12);
-	tradeable_quota = (double *)d_alloc1d(bm->K_num_fished_sp);	
+	tradeable_quota = (double *)d_alloc1d(bm->K_num_fished_sp);
+	tot_cumcatch = (double **)d_alloc2d(bm->K_num_reg, bm->K_num_fished_sp);
 	totland = (double **)d_alloc2d(bm->K_num_reg, bm->K_num_fished_sp);
 	tot_marg_rent = (double **)d_alloc2d(bm->K_num_subfleet, bm->K_num_fisheries);
 
 	/* Set indices of all tracers and variables */
-	InitialiseEconArrays(bm);	  
+	InitialiseEconArrays(bm);
 
 	/* Populate arrays ***********************************************************/
 	printf("Populate economic arrays\n");
@@ -717,6 +720,40 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->SUBFLEET_ECONprms[midwcPWN_id][i][fixed_cost_id] = midwcPWN_fixedcosti[i];
 		bm->SUBFLEET_ECONprms[mowMA_id][i][fixed_cost_id] = mowMA_fixedcosti[i];
 
+		bm->SUBFLEET_ECONprms[midwcCEP_id][i][mgmt_cost_id] = midwcCEP_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[jigCEP_id][i][mgmt_cost_id] = jigCEP_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[midwcFP_id][i][mgmt_cost_id] = midwcFP_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dredgeBFS_id][i][mgmt_cost_id] = dredgeBFS_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[netFD_id][i][mgmt_cost_id] = netFD_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[netSH_id][i][mgmt_cost_id] = netSH_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[plineFVO_id][i][mgmt_cost_id] = plineFVO_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[pseineFVO_id][i][mgmt_cost_id] = pseineFVO_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[pseineFP_id][i][mgmt_cost_id] = pseineFP_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[trapBMS_id][i][mgmt_cost_id] = trapBMS_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[trapFD_id][i][mgmt_cost_id] = trapFD_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dtrawlBMS_id][i][mgmt_cost_id] = dtrawlBMS_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dtrawlCEP_id][i][mgmt_cost_id] = dtrawlCEP_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dtrawlFD_id][i][mgmt_cost_id] = dtrawlFD_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dtrawlFDB_id][i][mgmt_cost_id] = dtrawlFDB_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dtrawlFDO_id][i][mgmt_cost_id] = dtrawlFDO_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[midwcFD_id][i][mgmt_cost_id] = midwcFD_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dseineFDB_id][i][mgmt_cost_id] = dseineFDB_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dlineFD_id][i][mgmt_cost_id] = dlineFD_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dlineFVS_id][i][mgmt_cost_id] = dlineFVS_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dlineSH_id][i][mgmt_cost_id] = dlineSH_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[diveBG_id][i][mgmt_cost_id] = diveBG_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[pseineFVS_id][i][mgmt_cost_id] = pseineFVS_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[cullPIN_id][i][mgmt_cost_id] = cullPIN_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[recfish_id][i][mgmt_cost_id] = recfish_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[ptrawlPWN_id][i][mgmt_cost_id] = ptrawlPWN_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dtrawlFBP_id][i][mgmt_cost_id] = dtrawlFBP_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[midwcZL_id][i][mgmt_cost_id] = midwcZL_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[trapFDE_id][i][mgmt_cost_id] = trapFDE_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[dlineFDE_id][i][mgmt_cost_id] = dlineFDE_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[netFDE_id][i][mgmt_cost_id] = netFDE_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[midwcPWN_id][i][mgmt_cost_id] = midwcPWN_mgmtcosti[i];
+		bm->SUBFLEET_ECONprms[mowMA_id][i][mgmt_cost_id] = mowMA_mgmtcosti[i];
+
 		/* Convert shot length from hours to days */
 		bm->SUBFLEET_ECONprms[midwcCEP_id][i][ShotLength_id] = midwcCEP_ShotLengthi[i] * divnumhr;
 		bm->SUBFLEET_ECONprms[jigCEP_id][i][ShotLength_id] = jigCEP_ShotLengthi[i] * divnumhr;
@@ -1046,6 +1083,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[FPS_id][nf][saleprice_id] = FPSsalepricei[nf];
 		bm->SP_FISHERYprms[FPO_id][nf][saleprice_id] = FPOsalepricei[nf];
 		bm->SP_FISHERYprms[FVD_id][nf][saleprice_id] = FVDsalepricei[nf];
+		bm->SP_FISHERYprms[FVV_id][nf][saleprice_id] = FVVsalepricei[nf];
 		bm->SP_FISHERYprms[FVS_id][nf][saleprice_id] = FVSsalepricei[nf];
 		bm->SP_FISHERYprms[FVB_id][nf][saleprice_id] = FVBsalepricei[nf];
 		bm->SP_FISHERYprms[FVT_id][nf][saleprice_id] = FVTsalepricei[nf];
@@ -1093,6 +1131,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[FPS_id][nf][origprice_id] = FPSsalepricei[nf];
 		bm->SP_FISHERYprms[FPO_id][nf][origprice_id] = FPOsalepricei[nf];
 		bm->SP_FISHERYprms[FVD_id][nf][origprice_id] = FVDsalepricei[nf];
+		bm->SP_FISHERYprms[FVV_id][nf][origprice_id] = FVVsalepricei[nf];
 		bm->SP_FISHERYprms[FVS_id][nf][origprice_id] = FVSsalepricei[nf];
 		bm->SP_FISHERYprms[FVB_id][nf][origprice_id] = FVBsalepricei[nf];
 		bm->SP_FISHERYprms[FVT_id][nf][origprice_id] = FVTsalepricei[nf];
@@ -1148,7 +1187,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->ECON_INDprms[ileaseQ_id][i][ecoefft_ind] = LeaseQ_ecoeffti[i];
 		bm->ECON_INDprms[isaleQ_id][i][ecoefft_ind] = SaleQ_ecoeffti[i];
 		bm->ECON_INDprms[iQtrade_id][i][ecoefft_ind] = TradeQ_ecoeffti[i];
-		bm->ECON_INDprms[icostton_id][i][ecoefft_ind] = CostTon_ecoeffti[i];	
+		bm->ECON_INDprms[icostton_id][i][ecoefft_ind] = CostTon_ecoeffti[i];
 
 		bm->ECON_INDprms[igvp_id][i][escale_ind] = GVP_escalei[i];
 		bm->ECON_INDprms[irevland_id][i][escale_ind] = RevLand_escalei[i];
@@ -1160,7 +1199,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->ECON_INDprms[ileaseQ_id][i][escale_ind] = LeaseQ_escalei[i];
 		bm->ECON_INDprms[isaleQ_id][i][escale_ind] = SaleQ_escalei[i];
 		bm->ECON_INDprms[iQtrade_id][i][escale_ind] = TradeQ_escalei[i];
-		bm->ECON_INDprms[icostton_id][i][escale_ind] = CostTon_escalei[i];	
+		bm->ECON_INDprms[icostton_id][i][escale_ind] = CostTon_escalei[i];
 
 		bm->ECON_INDprms[igvp_id][i][escaleB_ind] = GVP_escaleBi[i];
 		bm->ECON_INDprms[irevland_id][i][escaleB_ind] = RevLand_escaleBi[i];
@@ -1172,7 +1211,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->ECON_INDprms[ileaseQ_id][i][escaleB_ind] = LeaseQ_escaleBi[i];
 		bm->ECON_INDprms[isaleQ_id][i][escaleB_ind] = SaleQ_escaleBi[i];
 		bm->ECON_INDprms[iQtrade_id][i][escaleB_ind] = TradeQ_escaleBi[i];
-		bm->ECON_INDprms[icostton_id][i][escaleB_ind] = CostTon_escaleBi[i];	
+		bm->ECON_INDprms[icostton_id][i][escaleB_ind] = CostTon_escaleBi[i];
 
 		bm->ECON_INDprms[igvp_id][i][ethresh_ind] = GVP_ethreshi[i];
 		bm->ECON_INDprms[irevland_id][i][ethresh_ind] = RevLand_ethreshi[i];
@@ -1184,7 +1223,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->ECON_INDprms[ileaseQ_id][i][ethresh_ind] = LeaseQ_ethreshi[i];
 		bm->ECON_INDprms[isaleQ_id][i][ethresh_ind] = SaleQ_ethreshi[i];
 		bm->ECON_INDprms[iQtrade_id][i][ethresh_ind] = TradeQ_ethreshi[i];
-		bm->ECON_INDprms[icostton_id][i][ethresh_ind] = CostTon_ethreshi[i];	
+		bm->ECON_INDprms[icostton_id][i][ethresh_ind] = CostTon_ethreshi[i];
 
 		bm->ECON_INDprms[igvp_id][i][eindtype_ind] = GVP_eindtypei[i];
 		bm->ECON_INDprms[irevland_id][i][eindtype_ind] = RevLand_eindtypei[i];
@@ -1196,11 +1235,11 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->ECON_INDprms[ileaseQ_id][i][eindtype_ind] = LeaseQ_eindtypei[i];
 		bm->ECON_INDprms[isaleQ_id][i][eindtype_ind] = SaleQ_eindtypei[i];
 		bm->ECON_INDprms[iQtrade_id][i][eindtype_ind] = TradeQ_eindtypei[i];
-		bm->ECON_INDprms[icostton_id][i][eindtype_ind] = CostTon_eindtypei[i];	
+		bm->ECON_INDprms[icostton_id][i][eindtype_ind] = CostTon_eindtypei[i];
 	}
 
 	for(i=0; i<bm->K_num_fisheries; i++){
-		/* Quota owned initially by each subfleet */ 
+		/* Quota owned initially by each subfleet */
 		bm->QuotaAlloc[i][0][FPLcat_id][owned_id] = OwnQuotaFPL_sub1i[i];
 		bm->QuotaAlloc[i][1][FPLcat_id][owned_id] = OwnQuotaFPL_sub2i[i];
 		bm->QuotaAlloc[i][2][FPLcat_id][owned_id] = OwnQuotaFPL_sub3i[i];
@@ -1491,7 +1530,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Convert quotas to kg from tonnes and update catch_allowed for the first time step */
 		if(bm->FISHERYprms[i][flageffortmodel_id] > rec_econ_model){
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){				
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				bm->SP_FISHERYprms[sp][i][catch_allowed] = 0;
 				for(b=0; b<bm->K_num_subfleet; b++){
 					bm->QuotaAlloc[i][b][sp][owned_id] *= 1000.0;
@@ -1505,8 +1544,82 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				bm->SP_FISHERYprms[sp][i][catch_allowed] = MAXDOUBLE;
 			}
 		}
-				
-		/* Black books */	
+
+		/* Black books */
+
+		bm->BlackBook[i][0][SHPcat_id][0][hist_id] = JanCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][0][hist_id] = JanCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][0][hist_id] = JanCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][0][hist_id] = JanCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][0][hist_id] = JanCatchSHP_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][1][hist_id] = FebCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][1][hist_id] = FebCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][1][hist_id] = FebCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][1][hist_id] = FebCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][1][hist_id] = FebCatchSHP_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][2][hist_id] = MarCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][2][hist_id] = MarCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][2][hist_id] = MarCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][2][hist_id] = MarCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][2][hist_id] = MarCatchSHP_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][3][hist_id] = AprCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][3][hist_id] = AprCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][3][hist_id] = AprCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][3][hist_id] = AprCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][3][hist_id] = AprCatchSHP_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][4][hist_id] = MayCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][4][hist_id] = MayCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][4][hist_id] = MayCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][4][hist_id] = MayCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][4][hist_id] = MayCatchSHP_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][5][hist_id] = JunCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][5][hist_id] = JunCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][5][hist_id] = JunCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][5][hist_id] = JunCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][5][hist_id] = JunCatchSHP_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][6][hist_id] = JulCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][6][hist_id] = JulCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][6][hist_id] = JulCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][6][hist_id] = JulCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][6][hist_id] = JulCatchSHP_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][7][hist_id] = AugCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][7][hist_id] = AugCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][7][hist_id] = AugCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][7][hist_id] = AugCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][7][hist_id] = AugCatchSHP_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][8][hist_id] = SepCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][8][hist_id] = SepCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][8][hist_id] = SepCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][8][hist_id] = SepCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][8][hist_id] = SepCatchSHP_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][9][hist_id] = OctCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][9][hist_id] = OctCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][9][hist_id] = OctCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][9][hist_id] = OctCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][9][hist_id] = OctCatchSHP_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][10][hist_id] = NovCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][10][hist_id] = NovCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][10][hist_id] = NovCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][10][hist_id] = NovCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][10][hist_id] = NovCatchSHP_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][11][hist_id] = DecCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][11][hist_id] = DecCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][11][hist_id] = DecCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][11][hist_id] = DecCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][11][hist_id] = DecCatchSHP_sub5i[i];
+
+
 		bm->BlackBook[i][0][FPLcat_id][0][hist_id] = JanCatchFPL_sub1i[i];
 		bm->BlackBook[i][1][FPLcat_id][0][hist_id] = JanCatchFPL_sub2i[i];
 		bm->BlackBook[i][2][FPLcat_id][0][hist_id] = JanCatchFPL_sub3i[i];
@@ -4890,7 +5003,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][2][MAcat_id][11][hist_id] = DecCatchMA_sub3i[i];
 		bm->BlackBook[i][3][MAcat_id][11][hist_id] = DecCatchMA_sub4i[i];
 		bm->BlackBook[i][4][MAcat_id][11][hist_id] = DecCatchMA_sub5i[i];
-		
+
 		for(ns=0; ns<bm->K_num_subfleet; ns++){
 			this_catch = 0;
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
@@ -4899,6 +5012,10 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				spp_id = bm->SPid[sp];
 				for(mth=0; mth<12; mth++){
 					/* Set initial BlackBook values for the starting year */
+					if(flaglbs){
+						/* Convert from pounds if necessary */
+						bm->BlackBook[i][ns][sp][mth][hist_id] /= 2.2;
+					}
 					bm->BlackBook[i][ns][sp][mth][expect_id] = bm->BlackBook[i][ns][sp][mth][hist_id];
 					bm->BlackBook[i][ns][sp][mth][current_id] = bm->BlackBook[i][ns][sp][mth][hist_id];
 				}
@@ -4908,7 +5025,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				bm->QuotaAlloc[i][ns][sp][cummonthcatch_id] = bm->BlackBook[i][ns][sp][0][hist_id];
 				this_catch += bm->QuotaAlloc[i][ns][sp][boatcatch_id];
 			}
-			/* Give catch a starting values so can calculate a CPUE index for 
+			/* Give catch a starting values so can calculate a CPUE index for
 			   initial effort allocation
 			*/
 			bm->SUBFLEET_ECONprms[i][ns][CurrentCatch_id] = this_catch;
@@ -4916,7 +5033,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	for(i=0; i<bm->nbox; i++){
-		/* SpatialBlack books */	
+		/* SpatialBlack books */
 		bm->SpatialBlackBook[midwcCEP_id][0][0][i][hist_id] = JanmidwcCEPEffort_sub1i[i];
 		bm->SpatialBlackBook[midwcCEP_id][1][0][i][hist_id] = JanmidwcCEPEffort_sub2i[i];
 		bm->SpatialBlackBook[midwcCEP_id][2][0][i][hist_id] = JanmidwcCEPEffort_sub3i[i];
@@ -9526,7 +9643,18 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->SpatialCPUE[mowMA_id][3][11][i] = DecmowMACPUE_sub4i[i];
 		bm->SpatialCPUE[mowMA_id][4][11][i] = DecmowMACPUE_sub5i[i];
 
+		/* Convert from pounds if necessary */
+		if(flaglbs){
+			for(nf=0; nf<bm->K_num_fisheries; nf++){
+				for(ns=0; ns<bm->K_num_subfleet; ns++){
+					for(mth=0; mth<12; mth++){
+						bm->SpatialCPUE[b][ns][mth][i] /= 2.2;
+					}
+				}
+			}
+		}
 	}
+
 
 	/* Deal with parameters specific to the Dan Holland economic model */
 	if(!bm->MultiPlanEffort){
@@ -9542,555 +9670,165 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		warn("Regions for management identical over all species in model in Holland economic effort allocation model - location of regions set in biol.prm\n");
 		warn("No change in vessel numbers through time in Holland economic effort allocation model\n");
 
-		bm->SUBFLEET_ECONprms[midwcCEP_id][i][betarev_id] = midwcCEP_betarevi[i];
-		bm->SUBFLEET_ECONprms[jigCEP_id][i][betarev_id] = jigCEP_betarevi[i];
-		bm->SUBFLEET_ECONprms[midwcFP_id][i][betarev_id] = midwcFP_betarevi[i];
-		bm->SUBFLEET_ECONprms[dredgeBFS_id][i][betarev_id] = dredgeBFS_betarevi[i];
-		bm->SUBFLEET_ECONprms[netFD_id][i][betarev_id] = netFD_betarevi[i];
-		bm->SUBFLEET_ECONprms[netSH_id][i][betarev_id] = netSH_betarevi[i];
-		bm->SUBFLEET_ECONprms[plineFVO_id][i][betarev_id] = plineFVO_betarevi[i];
-		bm->SUBFLEET_ECONprms[pseineFVO_id][i][betarev_id] = pseineFVO_betarevi[i];
-		bm->SUBFLEET_ECONprms[pseineFP_id][i][betarev_id] = pseineFP_betarevi[i];
-		bm->SUBFLEET_ECONprms[trapBMS_id][i][betarev_id] = trapBMS_betarevi[i];
-		bm->SUBFLEET_ECONprms[trapFD_id][i][betarev_id] = trapFD_betarevi[i];
-		bm->SUBFLEET_ECONprms[dtrawlBMS_id][i][betarev_id] = dtrawlBMS_betarevi[i];
-		bm->SUBFLEET_ECONprms[dtrawlCEP_id][i][betarev_id] = dtrawlCEP_betarevi[i];
-		bm->SUBFLEET_ECONprms[dtrawlFD_id][i][betarev_id] = dtrawlFD_betarevi[i];
-		bm->SUBFLEET_ECONprms[dtrawlFDB_id][i][betarev_id] = dtrawlFDB_betarevi[i];
-		bm->SUBFLEET_ECONprms[dtrawlFDO_id][i][betarev_id] = dtrawlFDO_betarevi[i];
-		bm->SUBFLEET_ECONprms[midwcFD_id][i][betarev_id] = midwcFD_betarevi[i];
-		bm->SUBFLEET_ECONprms[dseineFDB_id][i][betarev_id] = dseineFDB_betarevi[i];
-		bm->SUBFLEET_ECONprms[dlineFD_id][i][betarev_id] = dlineFD_betarevi[i];
-		bm->SUBFLEET_ECONprms[dlineFVS_id][i][betarev_id] = dlineFVS_betarevi[i];
-		bm->SUBFLEET_ECONprms[dlineSH_id][i][betarev_id] = dlineSH_betarevi[i];
-		bm->SUBFLEET_ECONprms[diveBG_id][i][betarev_id] = diveBG_betarevi[i];
-		bm->SUBFLEET_ECONprms[pseineFVS_id][i][betarev_id] = pseineFVS_betarevi[i];
-		bm->SUBFLEET_ECONprms[cullPIN_id][i][betarev_id] = cullPIN_betarevi[i];
-		bm->SUBFLEET_ECONprms[recfish_id][i][betarev_id] = recfish_betarevi[i];
-		bm->SUBFLEET_ECONprms[ptrawlPWN_id][i][betarev_id] = ptrawlPWN_betarevi[i];
-		bm->SUBFLEET_ECONprms[dtrawlFBP_id][i][betarev_id] = dtrawlFBP_betarevi[i];
-		bm->SUBFLEET_ECONprms[midwcZL_id][i][betarev_id] = midwcZL_betarevi[i];
-		bm->SUBFLEET_ECONprms[trapFDE_id][i][betarev_id] = trapFDE_betarevi[i];
-		bm->SUBFLEET_ECONprms[dlineFDE_id][i][betarev_id] = dlineFDE_betarevi[i];
-		bm->SUBFLEET_ECONprms[netFDE_id][i][betarev_id] = netFDE_betarevi[i];
-		bm->SUBFLEET_ECONprms[midwcPWN_id][i][betarev_id] = midwcPWN_betarevi[i];
-		bm->SUBFLEET_ECONprms[mowMA_id][i][betarev_id] = mowMA_betarevi[i];
+		for(i=0; i<bm->K_num_subfleet; i++){
+			bm->SUBFLEET_ECONprms[midwcCEP_id][i][betarev_id] = midwcCEP_betarevi[i];
+			bm->SUBFLEET_ECONprms[jigCEP_id][i][betarev_id] = jigCEP_betarevi[i];
+			bm->SUBFLEET_ECONprms[midwcFP_id][i][betarev_id] = midwcFP_betarevi[i];
+			bm->SUBFLEET_ECONprms[dredgeBFS_id][i][betarev_id] = dredgeBFS_betarevi[i];
+			bm->SUBFLEET_ECONprms[netFD_id][i][betarev_id] = netFD_betarevi[i];
+			bm->SUBFLEET_ECONprms[netSH_id][i][betarev_id] = netSH_betarevi[i];
+			bm->SUBFLEET_ECONprms[plineFVO_id][i][betarev_id] = plineFVO_betarevi[i];
+			bm->SUBFLEET_ECONprms[pseineFVO_id][i][betarev_id] = pseineFVO_betarevi[i];
+			bm->SUBFLEET_ECONprms[pseineFP_id][i][betarev_id] = pseineFP_betarevi[i];
+			bm->SUBFLEET_ECONprms[trapBMS_id][i][betarev_id] = trapBMS_betarevi[i];
+			bm->SUBFLEET_ECONprms[trapFD_id][i][betarev_id] = trapFD_betarevi[i];
+			bm->SUBFLEET_ECONprms[dtrawlBMS_id][i][betarev_id] = dtrawlBMS_betarevi[i];
+			bm->SUBFLEET_ECONprms[dtrawlCEP_id][i][betarev_id] = dtrawlCEP_betarevi[i];
+			bm->SUBFLEET_ECONprms[dtrawlFD_id][i][betarev_id] = dtrawlFD_betarevi[i];
+			bm->SUBFLEET_ECONprms[dtrawlFDB_id][i][betarev_id] = dtrawlFDB_betarevi[i];
+			bm->SUBFLEET_ECONprms[dtrawlFDO_id][i][betarev_id] = dtrawlFDO_betarevi[i];
+			bm->SUBFLEET_ECONprms[midwcFD_id][i][betarev_id] = midwcFD_betarevi[i];
+			bm->SUBFLEET_ECONprms[dseineFDB_id][i][betarev_id] = dseineFDB_betarevi[i];
+			bm->SUBFLEET_ECONprms[dlineFD_id][i][betarev_id] = dlineFD_betarevi[i];
+			bm->SUBFLEET_ECONprms[dlineFVS_id][i][betarev_id] = dlineFVS_betarevi[i];
+			bm->SUBFLEET_ECONprms[dlineSH_id][i][betarev_id] = dlineSH_betarevi[i];
+			bm->SUBFLEET_ECONprms[diveBG_id][i][betarev_id] = diveBG_betarevi[i];
+			bm->SUBFLEET_ECONprms[pseineFVS_id][i][betarev_id] = pseineFVS_betarevi[i];
+			bm->SUBFLEET_ECONprms[cullPIN_id][i][betarev_id] = cullPIN_betarevi[i];
+			bm->SUBFLEET_ECONprms[recfish_id][i][betarev_id] = recfish_betarevi[i];
+			bm->SUBFLEET_ECONprms[ptrawlPWN_id][i][betarev_id] = ptrawlPWN_betarevi[i];
+			bm->SUBFLEET_ECONprms[dtrawlFBP_id][i][betarev_id] = dtrawlFBP_betarevi[i];
+			bm->SUBFLEET_ECONprms[midwcZL_id][i][betarev_id] = midwcZL_betarevi[i];
+			bm->SUBFLEET_ECONprms[trapFDE_id][i][betarev_id] = trapFDE_betarevi[i];
+			bm->SUBFLEET_ECONprms[dlineFDE_id][i][betarev_id] = dlineFDE_betarevi[i];
+			bm->SUBFLEET_ECONprms[netFDE_id][i][betarev_id] = netFDE_betarevi[i];
+			bm->SUBFLEET_ECONprms[midwcPWN_id][i][betarev_id] = midwcPWN_betarevi[i];
+			bm->SUBFLEET_ECONprms[mowMA_id][i][betarev_id] = mowMA_betarevi[i];
 
-		bm->SUBFLEET_ECONprms[midwcCEP_id][i][minprob_id] = midwcCEP_minprobi[i];
-		bm->SUBFLEET_ECONprms[jigCEP_id][i][minprob_id] = jigCEP_minprobi[i];
-		bm->SUBFLEET_ECONprms[midwcFP_id][i][minprob_id] = midwcFP_minprobi[i];
-		bm->SUBFLEET_ECONprms[dredgeBFS_id][i][minprob_id] = dredgeBFS_minprobi[i];
-		bm->SUBFLEET_ECONprms[netFD_id][i][minprob_id] = netFD_minprobi[i];
-		bm->SUBFLEET_ECONprms[netSH_id][i][minprob_id] = netSH_minprobi[i];
-		bm->SUBFLEET_ECONprms[plineFVO_id][i][minprob_id] = plineFVO_minprobi[i];
-		bm->SUBFLEET_ECONprms[pseineFVO_id][i][minprob_id] = pseineFVO_minprobi[i];
-		bm->SUBFLEET_ECONprms[pseineFP_id][i][minprob_id] = pseineFP_minprobi[i];
-		bm->SUBFLEET_ECONprms[trapBMS_id][i][minprob_id] = trapBMS_minprobi[i];
-		bm->SUBFLEET_ECONprms[trapFD_id][i][minprob_id] = trapFD_minprobi[i];
-		bm->SUBFLEET_ECONprms[dtrawlBMS_id][i][minprob_id] = dtrawlBMS_minprobi[i];
-		bm->SUBFLEET_ECONprms[dtrawlCEP_id][i][minprob_id] = dtrawlCEP_minprobi[i];
-		bm->SUBFLEET_ECONprms[dtrawlFD_id][i][minprob_id] = dtrawlFD_minprobi[i];
-		bm->SUBFLEET_ECONprms[dtrawlFDB_id][i][minprob_id] = dtrawlFDB_minprobi[i];
-		bm->SUBFLEET_ECONprms[dtrawlFDO_id][i][minprob_id] = dtrawlFDO_minprobi[i];
-		bm->SUBFLEET_ECONprms[midwcFD_id][i][minprob_id] = midwcFD_minprobi[i];
-		bm->SUBFLEET_ECONprms[dseineFDB_id][i][minprob_id] = dseineFDB_minprobi[i];
-		bm->SUBFLEET_ECONprms[dlineFD_id][i][minprob_id] = dlineFD_minprobi[i];
-		bm->SUBFLEET_ECONprms[dlineFVS_id][i][minprob_id] = dlineFVS_minprobi[i];
-		bm->SUBFLEET_ECONprms[dlineSH_id][i][minprob_id] = dlineSH_minprobi[i];
-		bm->SUBFLEET_ECONprms[diveBG_id][i][minprob_id] = diveBG_minprobi[i];
-		bm->SUBFLEET_ECONprms[pseineFVS_id][i][minprob_id] = pseineFVS_minprobi[i];
-		bm->SUBFLEET_ECONprms[cullPIN_id][i][minprob_id] = cullPIN_minprobi[i];
-		bm->SUBFLEET_ECONprms[recfish_id][i][minprob_id] = recfish_minprobi[i];
-		bm->SUBFLEET_ECONprms[ptrawlPWN_id][i][minprob_id] = ptrawlPWN_minprobi[i];
-		bm->SUBFLEET_ECONprms[dtrawlFBP_id][i][minprob_id] = dtrawlFBP_minprobi[i];
-		bm->SUBFLEET_ECONprms[midwcZL_id][i][minprob_id] = midwcZL_minprobi[i];
-		bm->SUBFLEET_ECONprms[trapFDE_id][i][minprob_id] = trapFDE_minprobi[i];
-		bm->SUBFLEET_ECONprms[dlineFDE_id][i][minprob_id] = dlineFDE_minprobi[i];
-		bm->SUBFLEET_ECONprms[netFDE_id][i][minprob_id] = netFDE_minprobi[i];
-		bm->SUBFLEET_ECONprms[midwcPWN_id][i][minprob_id] = midwcPWN_minprobi[i];
-		bm->SUBFLEET_ECONprms[mowMA_id][i][minprob_id] = mowMA_minprobi[i];
+			bm->SUBFLEET_ECONprms[midwcCEP_id][i][minprob_id] = midwcCEP_minprobi[i];
+			bm->SUBFLEET_ECONprms[jigCEP_id][i][minprob_id] = jigCEP_minprobi[i];
+			bm->SUBFLEET_ECONprms[midwcFP_id][i][minprob_id] = midwcFP_minprobi[i];
+			bm->SUBFLEET_ECONprms[dredgeBFS_id][i][minprob_id] = dredgeBFS_minprobi[i];
+			bm->SUBFLEET_ECONprms[netFD_id][i][minprob_id] = netFD_minprobi[i];
+			bm->SUBFLEET_ECONprms[netSH_id][i][minprob_id] = netSH_minprobi[i];
+			bm->SUBFLEET_ECONprms[plineFVO_id][i][minprob_id] = plineFVO_minprobi[i];
+			bm->SUBFLEET_ECONprms[pseineFVO_id][i][minprob_id] = pseineFVO_minprobi[i];
+			bm->SUBFLEET_ECONprms[pseineFP_id][i][minprob_id] = pseineFP_minprobi[i];
+			bm->SUBFLEET_ECONprms[trapBMS_id][i][minprob_id] = trapBMS_minprobi[i];
+			bm->SUBFLEET_ECONprms[trapFD_id][i][minprob_id] = trapFD_minprobi[i];
+			bm->SUBFLEET_ECONprms[dtrawlBMS_id][i][minprob_id] = dtrawlBMS_minprobi[i];
+			bm->SUBFLEET_ECONprms[dtrawlCEP_id][i][minprob_id] = dtrawlCEP_minprobi[i];
+			bm->SUBFLEET_ECONprms[dtrawlFD_id][i][minprob_id] = dtrawlFD_minprobi[i];
+			bm->SUBFLEET_ECONprms[dtrawlFDB_id][i][minprob_id] = dtrawlFDB_minprobi[i];
+			bm->SUBFLEET_ECONprms[dtrawlFDO_id][i][minprob_id] = dtrawlFDO_minprobi[i];
+			bm->SUBFLEET_ECONprms[midwcFD_id][i][minprob_id] = midwcFD_minprobi[i];
+			bm->SUBFLEET_ECONprms[dseineFDB_id][i][minprob_id] = dseineFDB_minprobi[i];
+			bm->SUBFLEET_ECONprms[dlineFD_id][i][minprob_id] = dlineFD_minprobi[i];
+			bm->SUBFLEET_ECONprms[dlineFVS_id][i][minprob_id] = dlineFVS_minprobi[i];
+			bm->SUBFLEET_ECONprms[dlineSH_id][i][minprob_id] = dlineSH_minprobi[i];
+			bm->SUBFLEET_ECONprms[diveBG_id][i][minprob_id] = diveBG_minprobi[i];
+			bm->SUBFLEET_ECONprms[pseineFVS_id][i][minprob_id] = pseineFVS_minprobi[i];
+			bm->SUBFLEET_ECONprms[cullPIN_id][i][minprob_id] = cullPIN_minprobi[i];
+			bm->SUBFLEET_ECONprms[recfish_id][i][minprob_id] = recfish_minprobi[i];
+			bm->SUBFLEET_ECONprms[ptrawlPWN_id][i][minprob_id] = ptrawlPWN_minprobi[i];
+			bm->SUBFLEET_ECONprms[dtrawlFBP_id][i][minprob_id] = dtrawlFBP_minprobi[i];
+			bm->SUBFLEET_ECONprms[midwcZL_id][i][minprob_id] = midwcZL_minprobi[i];
+			bm->SUBFLEET_ECONprms[trapFDE_id][i][minprob_id] = trapFDE_minprobi[i];
+			bm->SUBFLEET_ECONprms[dlineFDE_id][i][minprob_id] = dlineFDE_minprobi[i];
+			bm->SUBFLEET_ECONprms[netFDE_id][i][minprob_id] = netFDE_minprobi[i];
+			bm->SUBFLEET_ECONprms[midwcPWN_id][i][minprob_id] = midwcPWN_minprobi[i];
+			bm->SUBFLEET_ECONprms[mowMA_id][i][minprob_id] = mowMA_minprobi[i];
+		}
 
 		for(i=0; i<bm->nbox; i++){
-
 			/* Area specific tow times (actually representing differential steam times as different distances from port */
-			prop_tow_time[midwcCEP_id][0][i] = TowTimemidwcCEP_sub1i[i];
-			prop_tow_time[midwcCEP_id][1][i] = TowTimemidwcCEP_sub2i[i];
-			prop_tow_time[midwcCEP_id][2][i] = TowTimemidwcCEP_sub3i[i];
-			prop_tow_time[midwcCEP_id][3][i] = TowTimemidwcCEP_sub4i[i];
-			prop_tow_time[midwcCEP_id][4][i] = TowTimemidwcCEP_sub5i[i];
-
-			prop_tow_time[jigCEP_id][0][i] = TowTimejigCEP_sub1i[i];
-			prop_tow_time[jigCEP_id][1][i] = TowTimejigCEP_sub2i[i];
-			prop_tow_time[jigCEP_id][2][i] = TowTimejigCEP_sub3i[i];
-			prop_tow_time[jigCEP_id][3][i] = TowTimejigCEP_sub4i[i];
-			prop_tow_time[jigCEP_id][4][i] = TowTimejigCEP_sub5i[i];
-
-			prop_tow_time[midwcFP_id][0][i] = TowTimemidwcFP_sub1i[i];
-			prop_tow_time[midwcFP_id][1][i] = TowTimemidwcFP_sub2i[i];
-			prop_tow_time[midwcFP_id][2][i] = TowTimemidwcFP_sub3i[i];
-			prop_tow_time[midwcFP_id][3][i] = TowTimemidwcFP_sub4i[i];
-			prop_tow_time[midwcFP_id][4][i] = TowTimemidwcFP_sub5i[i];
-
-			prop_tow_time[dredgeBFS_id][0][i] = TowTimedredgeBFS_sub1i[i];
-			prop_tow_time[dredgeBFS_id][1][i] = TowTimedredgeBFS_sub2i[i];
-			prop_tow_time[dredgeBFS_id][2][i] = TowTimedredgeBFS_sub3i[i];
-			prop_tow_time[dredgeBFS_id][3][i] = TowTimedredgeBFS_sub4i[i];
-			prop_tow_time[dredgeBFS_id][4][i] = TowTimedredgeBFS_sub5i[i];
-
-			prop_tow_time[netFD_id][0][i] = TowTimenetFD_sub1i[i];
-			prop_tow_time[netFD_id][1][i] = TowTimenetFD_sub2i[i];
-			prop_tow_time[netFD_id][2][i] = TowTimenetFD_sub3i[i];
-			prop_tow_time[netFD_id][3][i] = TowTimenetFD_sub4i[i];
-			prop_tow_time[netFD_id][4][i] = TowTimenetFD_sub5i[i];
-
-			prop_tow_time[netSH_id][0][i] = TowTimenetSH_sub1i[i];
-			prop_tow_time[netSH_id][1][i] = TowTimenetSH_sub2i[i];
-			prop_tow_time[netSH_id][2][i] = TowTimenetSH_sub3i[i];
-			prop_tow_time[netSH_id][3][i] = TowTimenetSH_sub4i[i];
-			prop_tow_time[netSH_id][4][i] = TowTimenetSH_sub5i[i];
-
-			prop_tow_time[plineFVO_id][0][i] = TowTimeplineFVO_sub1i[i];
-			prop_tow_time[plineFVO_id][1][i] = TowTimeplineFVO_sub2i[i];
-			prop_tow_time[plineFVO_id][2][i] = TowTimeplineFVO_sub3i[i];
-			prop_tow_time[plineFVO_id][3][i] = TowTimeplineFVO_sub4i[i];
-			prop_tow_time[plineFVO_id][4][i] = TowTimeplineFVO_sub5i[i];
-
-			prop_tow_time[pseineFVO_id][0][i] = TowTimepseineFVO_sub1i[i];
-			prop_tow_time[pseineFVO_id][1][i] = TowTimepseineFVO_sub2i[i];
-			prop_tow_time[pseineFVO_id][2][i] = TowTimepseineFVO_sub3i[i];
-			prop_tow_time[pseineFVO_id][3][i] = TowTimepseineFVO_sub4i[i];
-			prop_tow_time[pseineFVO_id][4][i] = TowTimepseineFVO_sub5i[i];
-
-			prop_tow_time[pseineFP_id][0][i] = TowTimepseineFP_sub1i[i];
-			prop_tow_time[pseineFP_id][1][i] = TowTimepseineFP_sub2i[i];
-			prop_tow_time[pseineFP_id][2][i] = TowTimepseineFP_sub3i[i];
-			prop_tow_time[pseineFP_id][3][i] = TowTimepseineFP_sub4i[i];
-			prop_tow_time[pseineFP_id][4][i] = TowTimepseineFP_sub5i[i];
-
-			prop_tow_time[trapBMS_id][0][i] = TowTimetrapBMS_sub1i[i];
-			prop_tow_time[trapBMS_id][1][i] = TowTimetrapBMS_sub2i[i];
-			prop_tow_time[trapBMS_id][2][i] = TowTimetrapBMS_sub3i[i];
-			prop_tow_time[trapBMS_id][3][i] = TowTimetrapBMS_sub4i[i];
-			prop_tow_time[trapBMS_id][4][i] = TowTimetrapBMS_sub5i[i];
-
-			prop_tow_time[trapFD_id][0][i] = TowTimetrapFD_sub1i[i];
-			prop_tow_time[trapFD_id][1][i] = TowTimetrapFD_sub2i[i];
-			prop_tow_time[trapFD_id][2][i] = TowTimetrapFD_sub3i[i];
-			prop_tow_time[trapFD_id][3][i] = TowTimetrapFD_sub4i[i];
-			prop_tow_time[trapFD_id][4][i] = TowTimetrapFD_sub5i[i];
-
-			prop_tow_time[dtrawlBMS_id][0][i] = TowTimedtrawlBMS_sub1i[i];
-			prop_tow_time[dtrawlBMS_id][1][i] = TowTimedtrawlBMS_sub2i[i];
-			prop_tow_time[dtrawlBMS_id][2][i] = TowTimedtrawlBMS_sub3i[i];
-			prop_tow_time[dtrawlBMS_id][3][i] = TowTimedtrawlBMS_sub4i[i];
-			prop_tow_time[dtrawlBMS_id][4][i] = TowTimedtrawlBMS_sub5i[i];
-
-			prop_tow_time[dtrawlCEP_id][0][i] = TowTimedtrawlCEP_sub1i[i];
-			prop_tow_time[dtrawlCEP_id][1][i] = TowTimedtrawlCEP_sub2i[i];
-			prop_tow_time[dtrawlCEP_id][2][i] = TowTimedtrawlCEP_sub3i[i];
-			prop_tow_time[dtrawlCEP_id][3][i] = TowTimedtrawlCEP_sub4i[i];
-			prop_tow_time[dtrawlCEP_id][4][i] = TowTimedtrawlCEP_sub5i[i];
-
-			prop_tow_time[dtrawlFD_id][0][i] = TowTimedtrawlFD_sub1i[i];
-			prop_tow_time[dtrawlFD_id][1][i] = TowTimedtrawlFD_sub2i[i];
-			prop_tow_time[dtrawlFD_id][2][i] = TowTimedtrawlFD_sub3i[i];
-			prop_tow_time[dtrawlFD_id][3][i] = TowTimedtrawlFD_sub4i[i];
-			prop_tow_time[dtrawlFD_id][4][i] = TowTimedtrawlFD_sub5i[i];
-
-			prop_tow_time[dtrawlFDB_id][0][i] = TowTimedtrawlFDB_sub1i[i];
-			prop_tow_time[dtrawlFDB_id][1][i] = TowTimedtrawlFDB_sub2i[i];
-			prop_tow_time[dtrawlFDB_id][2][i] = TowTimedtrawlFDB_sub3i[i];
-			prop_tow_time[dtrawlFDB_id][3][i] = TowTimedtrawlFDB_sub4i[i];
-			prop_tow_time[dtrawlFDB_id][4][i] = TowTimedtrawlFDB_sub5i[i];
-
-			prop_tow_time[dtrawlFDO_id][0][i] = TowTimedtrawlFDO_sub1i[i];
-			prop_tow_time[dtrawlFDO_id][1][i] = TowTimedtrawlFDO_sub2i[i];
-			prop_tow_time[dtrawlFDO_id][2][i] = TowTimedtrawlFDO_sub3i[i];
-			prop_tow_time[dtrawlFDO_id][3][i] = TowTimedtrawlFDO_sub4i[i];
-			prop_tow_time[dtrawlFDO_id][4][i] = TowTimedtrawlFDO_sub5i[i];
-
-			prop_tow_time[midwcFD_id][0][i] = TowTimemidwcFD_sub1i[i];
-			prop_tow_time[midwcFD_id][1][i] = TowTimemidwcFD_sub2i[i];
-			prop_tow_time[midwcFD_id][2][i] = TowTimemidwcFD_sub3i[i];
-			prop_tow_time[midwcFD_id][3][i] = TowTimemidwcFD_sub4i[i];
-			prop_tow_time[midwcFD_id][4][i] = TowTimemidwcFD_sub5i[i];
-
-			prop_tow_time[dseineFDB_id][0][i] = TowTimedseineFDB_sub1i[i];
-			prop_tow_time[dseineFDB_id][1][i] = TowTimedseineFDB_sub2i[i];
-			prop_tow_time[dseineFDB_id][2][i] = TowTimedseineFDB_sub3i[i];
-			prop_tow_time[dseineFDB_id][3][i] = TowTimedseineFDB_sub4i[i];
-			prop_tow_time[dseineFDB_id][4][i] = TowTimedseineFDB_sub5i[i];
-
-			prop_tow_time[dlineFD_id][0][i] = TowTimedlineFD_sub1i[i];
-			prop_tow_time[dlineFD_id][1][i] = TowTimedlineFD_sub2i[i];
-			prop_tow_time[dlineFD_id][2][i] = TowTimedlineFD_sub3i[i];
-			prop_tow_time[dlineFD_id][3][i] = TowTimedlineFD_sub4i[i];
-			prop_tow_time[dlineFD_id][4][i] = TowTimedlineFD_sub5i[i];
-
-			prop_tow_time[dlineFVS_id][0][i] = TowTimedlineFVS_sub1i[i];
-			prop_tow_time[dlineFVS_id][1][i] = TowTimedlineFVS_sub2i[i];
-			prop_tow_time[dlineFVS_id][2][i] = TowTimedlineFVS_sub3i[i];
-			prop_tow_time[dlineFVS_id][3][i] = TowTimedlineFVS_sub4i[i];
-			prop_tow_time[dlineFVS_id][4][i] = TowTimedlineFVS_sub5i[i];
-
-			prop_tow_time[dlineSH_id][0][i] = TowTimedlineSH_sub1i[i];
-			prop_tow_time[dlineSH_id][1][i] = TowTimedlineSH_sub2i[i];
-			prop_tow_time[dlineSH_id][2][i] = TowTimedlineSH_sub3i[i];
-			prop_tow_time[dlineSH_id][3][i] = TowTimedlineSH_sub4i[i];
-			prop_tow_time[dlineSH_id][4][i] = TowTimedlineSH_sub5i[i];
-
-			prop_tow_time[diveBG_id][0][i] = TowTimediveBG_sub1i[i];
-			prop_tow_time[diveBG_id][1][i] = TowTimediveBG_sub2i[i];
-			prop_tow_time[diveBG_id][2][i] = TowTimediveBG_sub3i[i];
-			prop_tow_time[diveBG_id][3][i] = TowTimediveBG_sub4i[i];
-			prop_tow_time[diveBG_id][4][i] = TowTimediveBG_sub5i[i];
-
-			prop_tow_time[cullPIN_id][0][i] = TowTimecullPIN_sub1i[i];
-			prop_tow_time[cullPIN_id][1][i] = TowTimecullPIN_sub2i[i];
-			prop_tow_time[cullPIN_id][2][i] = TowTimecullPIN_sub3i[i];
-			prop_tow_time[cullPIN_id][3][i] = TowTimecullPIN_sub4i[i];
-			prop_tow_time[cullPIN_id][4][i] = TowTimecullPIN_sub5i[i];
-
-			prop_tow_time[recfish_id][0][i] = TowTimerecfish_sub1i[i];
-			prop_tow_time[recfish_id][1][i] = TowTimerecfish_sub2i[i];
-			prop_tow_time[recfish_id][2][i] = TowTimerecfish_sub3i[i];
-			prop_tow_time[recfish_id][3][i] = TowTimerecfish_sub4i[i];
-			prop_tow_time[recfish_id][4][i] = TowTimerecfish_sub5i[i];
-
-			prop_tow_time[ptrawlPWN_id][0][i] = TowTimeptrawlPWN_sub1i[i];
-			prop_tow_time[ptrawlPWN_id][1][i] = TowTimeptrawlPWN_sub2i[i];
-			prop_tow_time[ptrawlPWN_id][2][i] = TowTimeptrawlPWN_sub3i[i];
-			prop_tow_time[ptrawlPWN_id][3][i] = TowTimeptrawlPWN_sub4i[i];
-			prop_tow_time[ptrawlPWN_id][4][i] = TowTimeptrawlPWN_sub5i[i];
-
-			prop_tow_time[midwcPWN_id][0][i] = TowTimemidwcPWN_sub1i[i];
-			prop_tow_time[midwcPWN_id][1][i] = TowTimemidwcPWN_sub2i[i];
-			prop_tow_time[midwcPWN_id][2][i] = TowTimemidwcPWN_sub3i[i];
-			prop_tow_time[midwcPWN_id][3][i] = TowTimemidwcPWN_sub4i[i];
-			prop_tow_time[midwcPWN_id][4][i] = TowTimemidwcPWN_sub5i[i];
-
-			prop_tow_time[dtrawlFBP_id][0][i] = TowTimedtrawlFBP_sub1i[i];
-			prop_tow_time[dtrawlFBP_id][1][i] = TowTimedtrawlFBP_sub2i[i];
-			prop_tow_time[dtrawlFBP_id][2][i] = TowTimedtrawlFBP_sub3i[i];
-			prop_tow_time[dtrawlFBP_id][3][i] = TowTimedtrawlFBP_sub4i[i];
-			prop_tow_time[dtrawlFBP_id][4][i] = TowTimedtrawlFBP_sub5i[i];
-
-			prop_tow_time[midwcZL_id][0][i] = TowTimemidwcZL_sub1i[i];
-			prop_tow_time[midwcZL_id][1][i] = TowTimemidwcZL_sub2i[i];
-			prop_tow_time[midwcZL_id][2][i] = TowTimemidwcZL_sub3i[i];
-			prop_tow_time[midwcZL_id][3][i] = TowTimemidwcZL_sub4i[i];
-			prop_tow_time[midwcZL_id][4][i] = TowTimemidwcZL_sub5i[i];
-
-			prop_tow_time[trapFDE_id][0][i] = TowTimetrapFDE_sub1i[i];
-			prop_tow_time[trapFDE_id][1][i] = TowTimetrapFDE_sub2i[i];
-			prop_tow_time[trapFDE_id][2][i] = TowTimetrapFDE_sub3i[i];
-			prop_tow_time[trapFDE_id][3][i] = TowTimetrapFDE_sub4i[i];
-			prop_tow_time[trapFDE_id][4][i] = TowTimetrapFDE_sub5i[i];
-
-			prop_tow_time[dlineFDE_id][0][i] = TowTimedlineFDE_sub1i[i];
-			prop_tow_time[dlineFDE_id][1][i] = TowTimedlineFDE_sub2i[i];
-			prop_tow_time[dlineFDE_id][2][i] = TowTimedlineFDE_sub3i[i];
-			prop_tow_time[dlineFDE_id][3][i] = TowTimedlineFDE_sub4i[i];
-			prop_tow_time[dlineFDE_id][4][i] = TowTimedlineFDE_sub5i[i];
-
-			prop_tow_time[netFDE_id][0][i] = TowTimenetFDE_sub1i[i];
-			prop_tow_time[netFDE_id][1][i] = TowTimenetFDE_sub2i[i];
-			prop_tow_time[netFDE_id][2][i] = TowTimenetFDE_sub3i[i];
-			prop_tow_time[netFDE_id][3][i] = TowTimenetFDE_sub4i[i];
-			prop_tow_time[netFDE_id][4][i] = TowTimenetFDE_sub5i[i];
-
-			prop_tow_time[mowMA_id][0][i] = TowTimemowMA_sub1i[i];
-			prop_tow_time[mowMA_id][1][i] = TowTimemowMA_sub2i[i];
-			prop_tow_time[mowMA_id][2][i] = TowTimemowMA_sub3i[i];
-			prop_tow_time[mowMA_id][3][i] = TowTimemowMA_sub4i[i];
-			prop_tow_time[mowMA_id][4][i] = TowTimemowMA_sub5i[i];
+			prop_tow_time[midwcCEP_id][0][i] = TowTimemidwcCEPi[i];
+			prop_tow_time[jigCEP_id][0][i] = TowTimejigCEPi[i];
+			prop_tow_time[midwcFP_id][0][i] = TowTimemidwcFPi[i];
+			prop_tow_time[dredgeBFS_id][0][i] = TowTimedredgeBFSi[i];
+			prop_tow_time[netFD_id][0][i] = TowTimenetFDi[i];
+			prop_tow_time[netSH_id][0][i] = TowTimenetSHi[i];
+			prop_tow_time[plineFVO_id][0][i] = TowTimeplineFVOi[i];
+			prop_tow_time[pseineFVO_id][0][i] = TowTimepseineFVOi[i];
+			prop_tow_time[pseineFP_id][0][i] = TowTimepseineFPi[i];
+			prop_tow_time[trapBMS_id][0][i] = TowTimetrapBMSi[i];
+			prop_tow_time[trapFD_id][0][i] = TowTimetrapFDi[i];
+			prop_tow_time[dtrawlBMS_id][0][i] = TowTimedtrawlBMSi[i];
+			prop_tow_time[dtrawlCEP_id][0][i] = TowTimedtrawlCEPi[i];
+			prop_tow_time[dtrawlFD_id][0][i] = TowTimedtrawlFDi[i];
+			prop_tow_time[dtrawlFDB_id][0][i] = TowTimedtrawlFDBi[i];
+			prop_tow_time[dtrawlFDO_id][0][i] = TowTimedtrawlFDOi[i];
+			prop_tow_time[midwcFD_id][0][i] = TowTimemidwcFDi[i];
+			prop_tow_time[dseineFDB_id][0][i] = TowTimedseineFDBi[i];
+			prop_tow_time[dlineFD_id][0][i] = TowTimedlineFDi[i];
+			prop_tow_time[dlineFVS_id][0][i] = TowTimedlineFVSi[i];
+			prop_tow_time[dlineSH_id][0][i] = TowTimedlineSHi[i];
+			prop_tow_time[diveBG_id][0][i] = TowTimediveBGi[i];
+			prop_tow_time[cullPIN_id][0][i] = TowTimecullPINi[i];
+			prop_tow_time[recfish_id][0][i] = TowTimerecfishi[i];
+			prop_tow_time[ptrawlPWN_id][0][i] = TowTimeptrawlPWNi[i];
+			prop_tow_time[midwcPWN_id][0][i] = TowTimemidwcPWNi[i];
+			prop_tow_time[dtrawlFBP_id][0][i] = TowTimedtrawlFBPi[i];
+			prop_tow_time[midwcZL_id][0][i] = TowTimemidwcZLi[i];
+			prop_tow_time[trapFDE_id][0][i] = TowTimetrapFDEi[i];
+			prop_tow_time[dlineFDE_id][0][i] = TowTimedlineFDEi[i];
+			prop_tow_time[netFDE_id][0][i] = TowTimenetFDEi[i];
+			prop_tow_time[mowMA_id][0][i] = TowTimemowMAi[i];
 
 			/* Load area specific prices */
-			bm->ECONexprice[i][0][FPLcat_id][i][hist_id] = ECONexpriceFPL_sub1i[i];
-			bm->ECONexprice[i][1][FPLcat_id][i][hist_id] = ECONexpriceFPL_sub2i[i];
-			bm->ECONexprice[i][2][FPLcat_id][i][hist_id] = ECONexpriceFPL_sub3i[i];
-			bm->ECONexprice[i][3][FPLcat_id][i][hist_id] = ECONexpriceFPL_sub4i[i];
-			bm->ECONexprice[i][4][FPLcat_id][i][hist_id] = ECONexpriceFPL_sub5i[i];
-
-			bm->ECONexprice[i][0][FPScat_id][i][hist_id] = ECONexpriceFPS_sub1i[i];
-			bm->ECONexprice[i][1][FPScat_id][i][hist_id] = ECONexpriceFPS_sub2i[i];
-			bm->ECONexprice[i][2][FPScat_id][i][hist_id] = ECONexpriceFPS_sub3i[i];
-			bm->ECONexprice[i][3][FPScat_id][i][hist_id] = ECONexpriceFPS_sub4i[i];
-			bm->ECONexprice[i][4][FPScat_id][i][hist_id] = ECONexpriceFPS_sub5i[i];
-
-			bm->ECONexprice[i][0][FPOcat_id][i][hist_id] = ECONexpriceFPO_sub1i[i];
-			bm->ECONexprice[i][1][FPOcat_id][i][hist_id] = ECONexpriceFPO_sub2i[i];
-			bm->ECONexprice[i][2][FPOcat_id][i][hist_id] = ECONexpriceFPO_sub3i[i];
-			bm->ECONexprice[i][3][FPOcat_id][i][hist_id] = ECONexpriceFPO_sub4i[i];
-			bm->ECONexprice[i][4][FPOcat_id][i][hist_id] = ECONexpriceFPO_sub5i[i];
-
-			bm->ECONexprice[i][0][FVDcat_id][i][hist_id] = ECONexpriceFVD_sub1i[i];
-			bm->ECONexprice[i][1][FVDcat_id][i][hist_id] = ECONexpriceFVD_sub2i[i];
-			bm->ECONexprice[i][2][FVDcat_id][i][hist_id] = ECONexpriceFVD_sub3i[i];
-			bm->ECONexprice[i][3][FVDcat_id][i][hist_id] = ECONexpriceFVD_sub4i[i];
-			bm->ECONexprice[i][4][FVDcat_id][i][hist_id] = ECONexpriceFVD_sub5i[i];
-
-			bm->ECONexprice[i][0][FVVcat_id][i][hist_id] = ECONexpriceFVV_sub1i[i];
-			bm->ECONexprice[i][1][FVVcat_id][i][hist_id] = ECONexpriceFVV_sub2i[i];
-			bm->ECONexprice[i][2][FVVcat_id][i][hist_id] = ECONexpriceFVV_sub3i[i];
-			bm->ECONexprice[i][3][FVVcat_id][i][hist_id] = ECONexpriceFVV_sub4i[i];
-			bm->ECONexprice[i][4][FVVcat_id][i][hist_id] = ECONexpriceFVV_sub5i[i];
-
-			bm->ECONexprice[i][0][FVScat_id][i][hist_id] = ECONexpriceFVS_sub1i[i];
-			bm->ECONexprice[i][1][FVScat_id][i][hist_id] = ECONexpriceFVS_sub2i[i];
-			bm->ECONexprice[i][2][FVScat_id][i][hist_id] = ECONexpriceFVS_sub3i[i];
-			bm->ECONexprice[i][3][FVScat_id][i][hist_id] = ECONexpriceFVS_sub4i[i];
-			bm->ECONexprice[i][4][FVScat_id][i][hist_id] = ECONexpriceFVS_sub5i[i];
-
-			bm->ECONexprice[i][0][FVBcat_id][i][hist_id] = ECONexpriceFVB_sub1i[i];
-			bm->ECONexprice[i][1][FVBcat_id][i][hist_id] = ECONexpriceFVB_sub2i[i];
-			bm->ECONexprice[i][2][FVBcat_id][i][hist_id] = ECONexpriceFVB_sub3i[i];
-			bm->ECONexprice[i][3][FVBcat_id][i][hist_id] = ECONexpriceFVB_sub4i[i];
-			bm->ECONexprice[i][4][FVBcat_id][i][hist_id] = ECONexpriceFVB_sub5i[i];
-
-			bm->ECONexprice[i][0][FVTcat_id][i][hist_id] = ECONexpriceFVT_sub1i[i];
-			bm->ECONexprice[i][1][FVTcat_id][i][hist_id] = ECONexpriceFVT_sub2i[i];
-			bm->ECONexprice[i][2][FVTcat_id][i][hist_id] = ECONexpriceFVT_sub3i[i];
-			bm->ECONexprice[i][3][FVTcat_id][i][hist_id] = ECONexpriceFVT_sub4i[i];
-			bm->ECONexprice[i][4][FVTcat_id][i][hist_id] = ECONexpriceFVT_sub5i[i];
-
-			bm->ECONexprice[i][0][FVOcat_id][i][hist_id] = ECONexpriceFVO_sub1i[i];
-			bm->ECONexprice[i][1][FVOcat_id][i][hist_id] = ECONexpriceFVO_sub2i[i];
-			bm->ECONexprice[i][2][FVOcat_id][i][hist_id] = ECONexpriceFVO_sub3i[i];
-			bm->ECONexprice[i][3][FVOcat_id][i][hist_id] = ECONexpriceFVO_sub4i[i];
-			bm->ECONexprice[i][4][FVOcat_id][i][hist_id] = ECONexpriceFVO_sub5i[i];
-
-			bm->ECONexprice[i][0][FBPcat_id][i][hist_id] = ECONexpriceFBP_sub1i[i];
-			bm->ECONexprice[i][1][FBPcat_id][i][hist_id] = ECONexpriceFBP_sub2i[i];
-			bm->ECONexprice[i][2][FBPcat_id][i][hist_id] = ECONexpriceFBP_sub3i[i];
-			bm->ECONexprice[i][3][FBPcat_id][i][hist_id] = ECONexpriceFBP_sub4i[i];
-			bm->ECONexprice[i][4][FBPcat_id][i][hist_id] = ECONexpriceFBP_sub5i[i];
-
-			bm->ECONexprice[i][0][FMMcat_id][i][hist_id] = ECONexpriceFMM_sub1i[i];
-			bm->ECONexprice[i][1][FMMcat_id][i][hist_id] = ECONexpriceFMM_sub2i[i];
-			bm->ECONexprice[i][2][FMMcat_id][i][hist_id] = ECONexpriceFMM_sub3i[i];
-			bm->ECONexprice[i][3][FMMcat_id][i][hist_id] = ECONexpriceFMM_sub4i[i];
-			bm->ECONexprice[i][4][FMMcat_id][i][hist_id] = ECONexpriceFMM_sub5i[i];
-
-			bm->ECONexprice[i][0][FMNcat_id][i][hist_id] = ECONexpriceFMN_sub1i[i];
-			bm->ECONexprice[i][1][FMNcat_id][i][hist_id] = ECONexpriceFMN_sub2i[i];
-			bm->ECONexprice[i][2][FMNcat_id][i][hist_id] = ECONexpriceFMN_sub3i[i];
-			bm->ECONexprice[i][3][FMNcat_id][i][hist_id] = ECONexpriceFMN_sub4i[i];
-			bm->ECONexprice[i][4][FMNcat_id][i][hist_id] = ECONexpriceFMN_sub5i[i];
-
-			bm->ECONexprice[i][0][FBPcat_id][i][hist_id] = ECONexpriceFBP_sub1i[i];
-			bm->ECONexprice[i][1][FBPcat_id][i][hist_id] = ECONexpriceFBP_sub2i[i];
-			bm->ECONexprice[i][2][FBPcat_id][i][hist_id] = ECONexpriceFBP_sub3i[i];
-			bm->ECONexprice[i][3][FBPcat_id][i][hist_id] = ECONexpriceFBP_sub4i[i];
-			bm->ECONexprice[i][4][FBPcat_id][i][hist_id] = ECONexpriceFBP_sub5i[i];
-
-			bm->ECONexprice[i][0][FDDcat_id][i][hist_id] = ECONexpriceFDD_sub1i[i];
-			bm->ECONexprice[i][1][FDDcat_id][i][hist_id] = ECONexpriceFDD_sub2i[i];
-			bm->ECONexprice[i][2][FDDcat_id][i][hist_id] = ECONexpriceFDD_sub3i[i];
-			bm->ECONexprice[i][3][FDDcat_id][i][hist_id] = ECONexpriceFDD_sub4i[i];
-			bm->ECONexprice[i][4][FDDcat_id][i][hist_id] = ECONexpriceFDD_sub5i[i];
-
-			bm->ECONexprice[i][0][FDEcat_id][i][hist_id] = ECONexpriceFDE_sub1i[i];
-			bm->ECONexprice[i][1][FDEcat_id][i][hist_id] = ECONexpriceFDE_sub2i[i];
-			bm->ECONexprice[i][2][FDEcat_id][i][hist_id] = ECONexpriceFDE_sub3i[i];
-			bm->ECONexprice[i][3][FDEcat_id][i][hist_id] = ECONexpriceFDE_sub4i[i];
-			bm->ECONexprice[i][4][FDEcat_id][i][hist_id] = ECONexpriceFDE_sub5i[i];
-
-			bm->ECONexprice[i][0][FDScat_id][i][hist_id] = ECONexpriceFDS_sub1i[i];
-			bm->ECONexprice[i][1][FDScat_id][i][hist_id] = ECONexpriceFDS_sub2i[i];
-			bm->ECONexprice[i][2][FDScat_id][i][hist_id] = ECONexpriceFDS_sub3i[i];
-			bm->ECONexprice[i][3][FDScat_id][i][hist_id] = ECONexpriceFDS_sub4i[i];
-			bm->ECONexprice[i][4][FDScat_id][i][hist_id] = ECONexpriceFDS_sub5i[i];
-
-			bm->ECONexprice[i][0][FDBcat_id][i][hist_id] = ECONexpriceFDB_sub1i[i];
-			bm->ECONexprice[i][1][FDBcat_id][i][hist_id] = ECONexpriceFDB_sub2i[i];
-			bm->ECONexprice[i][2][FDBcat_id][i][hist_id] = ECONexpriceFDB_sub3i[i];
-			bm->ECONexprice[i][3][FDBcat_id][i][hist_id] = ECONexpriceFDB_sub4i[i];
-			bm->ECONexprice[i][4][FDBcat_id][i][hist_id] = ECONexpriceFDB_sub5i[i];
-
-			bm->ECONexprice[i][0][FDCcat_id][i][hist_id] = ECONexpriceFDC_sub1i[i];
-			bm->ECONexprice[i][1][FDCcat_id][i][hist_id] = ECONexpriceFDC_sub2i[i];
-			bm->ECONexprice[i][2][FDCcat_id][i][hist_id] = ECONexpriceFDC_sub3i[i];
-			bm->ECONexprice[i][3][FDCcat_id][i][hist_id] = ECONexpriceFDC_sub4i[i];
-			bm->ECONexprice[i][4][FDCcat_id][i][hist_id] = ECONexpriceFDC_sub5i[i];
-
-			bm->ECONexprice[i][0][FDFcat_id][i][hist_id] = ECONexpriceFDF_sub1i[i];
-			bm->ECONexprice[i][1][FDFcat_id][i][hist_id] = ECONexpriceFDF_sub2i[i];
-			bm->ECONexprice[i][2][FDFcat_id][i][hist_id] = ECONexpriceFDF_sub3i[i];
-			bm->ECONexprice[i][3][FDFcat_id][i][hist_id] = ECONexpriceFDF_sub4i[i];
-			bm->ECONexprice[i][4][FDFcat_id][i][hist_id] = ECONexpriceFDF_sub5i[i];
-
-			bm->ECONexprice[i][0][FDMcat_id][i][hist_id] = ECONexpriceFDM_sub1i[i];
-			bm->ECONexprice[i][1][FDMcat_id][i][hist_id] = ECONexpriceFDM_sub2i[i];
-			bm->ECONexprice[i][2][FDMcat_id][i][hist_id] = ECONexpriceFDM_sub3i[i];
-			bm->ECONexprice[i][3][FDMcat_id][i][hist_id] = ECONexpriceFDM_sub4i[i];
-			bm->ECONexprice[i][4][FDMcat_id][i][hist_id] = ECONexpriceFDM_sub5i[i];
-
-			bm->ECONexprice[i][0][FDPcat_id][i][hist_id] = ECONexpriceFDP_sub1i[i];
-			bm->ECONexprice[i][1][FDPcat_id][i][hist_id] = ECONexpriceFDP_sub2i[i];
-			bm->ECONexprice[i][2][FDPcat_id][i][hist_id] = ECONexpriceFDP_sub3i[i];
-			bm->ECONexprice[i][3][FDPcat_id][i][hist_id] = ECONexpriceFDP_sub4i[i];
-			bm->ECONexprice[i][4][FDPcat_id][i][hist_id] = ECONexpriceFDP_sub5i[i];
-
-			bm->ECONexprice[i][0][FDOcat_id][i][hist_id] = ECONexpriceFDO_sub1i[i];
-			bm->ECONexprice[i][1][FDOcat_id][i][hist_id] = ECONexpriceFDO_sub2i[i];
-			bm->ECONexprice[i][2][FDOcat_id][i][hist_id] = ECONexpriceFDO_sub3i[i];
-			bm->ECONexprice[i][3][FDOcat_id][i][hist_id] = ECONexpriceFDO_sub4i[i];
-			bm->ECONexprice[i][4][FDOcat_id][i][hist_id] = ECONexpriceFDO_sub5i[i];
-
-			bm->ECONexprice[i][0][SHBcat_id][i][hist_id] = ECONexpriceSHB_sub1i[i];
-			bm->ECONexprice[i][1][SHBcat_id][i][hist_id] = ECONexpriceSHB_sub2i[i];
-			bm->ECONexprice[i][2][SHBcat_id][i][hist_id] = ECONexpriceSHB_sub3i[i];
-			bm->ECONexprice[i][3][SHBcat_id][i][hist_id] = ECONexpriceSHB_sub4i[i];
-			bm->ECONexprice[i][4][SHBcat_id][i][hist_id] = ECONexpriceSHB_sub5i[i];
-
-			bm->ECONexprice[i][0][SHDcat_id][i][hist_id] = ECONexpriceSHD_sub1i[i];
-			bm->ECONexprice[i][1][SHDcat_id][i][hist_id] = ECONexpriceSHD_sub2i[i];
-			bm->ECONexprice[i][2][SHDcat_id][i][hist_id] = ECONexpriceSHD_sub3i[i];
-			bm->ECONexprice[i][3][SHDcat_id][i][hist_id] = ECONexpriceSHD_sub4i[i];
-			bm->ECONexprice[i][4][SHDcat_id][i][hist_id] = ECONexpriceSHD_sub5i[i];
-
-			bm->ECONexprice[i][0][SHCcat_id][i][hist_id] = ECONexpriceSHC_sub1i[i];
-			bm->ECONexprice[i][1][SHCcat_id][i][hist_id] = ECONexpriceSHC_sub2i[i];
-			bm->ECONexprice[i][2][SHCcat_id][i][hist_id] = ECONexpriceSHC_sub3i[i];
-			bm->ECONexprice[i][3][SHCcat_id][i][hist_id] = ECONexpriceSHC_sub4i[i];
-			bm->ECONexprice[i][4][SHCcat_id][i][hist_id] = ECONexpriceSHC_sub5i[i];
-
-			bm->ECONexprice[i][0][SHRcat_id][i][hist_id] = ECONexpriceSHR_sub1i[i];
-			bm->ECONexprice[i][1][SHRcat_id][i][hist_id] = ECONexpriceSHR_sub2i[i];
-			bm->ECONexprice[i][2][SHRcat_id][i][hist_id] = ECONexpriceSHR_sub3i[i];
-			bm->ECONexprice[i][3][SHRcat_id][i][hist_id] = ECONexpriceSHR_sub4i[i];
-			bm->ECONexprice[i][4][SHRcat_id][i][hist_id] = ECONexpriceSHR_sub5i[i];
-
-			bm->ECONexprice[i][0][SSKcat_id][i][hist_id] = ECONexpriceSSK_sub1i[i];
-			bm->ECONexprice[i][1][SSKcat_id][i][hist_id] = ECONexpriceSSK_sub2i[i];
-			bm->ECONexprice[i][2][SSKcat_id][i][hist_id] = ECONexpriceSSK_sub3i[i];
-			bm->ECONexprice[i][3][SSKcat_id][i][hist_id] = ECONexpriceSSK_sub4i[i];
-			bm->ECONexprice[i][4][SSKcat_id][i][hist_id] = ECONexpriceSSK_sub5i[i];
-
-			bm->ECONexprice[i][0][SBcat_id][i][hist_id] = ECONexpriceSB_sub1i[i];
-			bm->ECONexprice[i][1][SBcat_id][i][hist_id] = ECONexpriceSB_sub2i[i];
-			bm->ECONexprice[i][2][SBcat_id][i][hist_id] = ECONexpriceSB_sub3i[i];
-			bm->ECONexprice[i][3][SBcat_id][i][hist_id] = ECONexpriceSB_sub4i[i];
-			bm->ECONexprice[i][4][SBcat_id][i][hist_id] = ECONexpriceSB_sub5i[i];
-
-			bm->ECONexprice[i][0][SPcat_id][i][hist_id] = ECONexpriceSP_sub1i[i];
-			bm->ECONexprice[i][1][SPcat_id][i][hist_id] = ECONexpriceSP_sub2i[i];
-			bm->ECONexprice[i][2][SPcat_id][i][hist_id] = ECONexpriceSP_sub3i[i];
-			bm->ECONexprice[i][3][SPcat_id][i][hist_id] = ECONexpriceSP_sub4i[i];
-			bm->ECONexprice[i][4][SPcat_id][i][hist_id] = ECONexpriceSP_sub5i[i];
-
-			bm->ECONexprice[i][0][REPcat_id][i][hist_id] = ECONexpriceREP_sub1i[i];
-			bm->ECONexprice[i][1][REPcat_id][i][hist_id] = ECONexpriceREP_sub2i[i];
-			bm->ECONexprice[i][2][REPcat_id][i][hist_id] = ECONexpriceREP_sub3i[i];
-			bm->ECONexprice[i][3][REPcat_id][i][hist_id] = ECONexpriceREP_sub4i[i];
-			bm->ECONexprice[i][4][REPcat_id][i][hist_id] = ECONexpriceREP_sub5i[i];
-
-			bm->ECONexprice[i][0][PINcat_id][i][hist_id] = ECONexpricePIN_sub1i[i];
-			bm->ECONexprice[i][1][PINcat_id][i][hist_id] = ECONexpricePIN_sub2i[i];
-			bm->ECONexprice[i][2][PINcat_id][i][hist_id] = ECONexpricePIN_sub3i[i];
-			bm->ECONexprice[i][3][PINcat_id][i][hist_id] = ECONexpricePIN_sub4i[i];
-			bm->ECONexprice[i][4][PINcat_id][i][hist_id] = ECONexpricePIN_sub5i[i];
-
-			bm->ECONexprice[i][0][WDGcat_id][i][hist_id] = ECONexpriceWDG_sub1i[i];
-			bm->ECONexprice[i][1][WDGcat_id][i][hist_id] = ECONexpriceWDG_sub2i[i];
-			bm->ECONexprice[i][2][WDGcat_id][i][hist_id] = ECONexpriceWDG_sub3i[i];
-			bm->ECONexprice[i][3][WDGcat_id][i][hist_id] = ECONexpriceWDG_sub4i[i];
-			bm->ECONexprice[i][4][WDGcat_id][i][hist_id] = ECONexpriceWDG_sub5i[i];
-
-			bm->ECONexprice[i][0][WHScat_id][i][hist_id] = ECONexpriceWHS_sub1i[i];
-			bm->ECONexprice[i][1][WHScat_id][i][hist_id] = ECONexpriceWHS_sub2i[i];
-			bm->ECONexprice[i][2][WHScat_id][i][hist_id] = ECONexpriceWHS_sub3i[i];
-			bm->ECONexprice[i][3][WHScat_id][i][hist_id] = ECONexpriceWHS_sub4i[i];
-			bm->ECONexprice[i][4][WHScat_id][i][hist_id] = ECONexpriceWHS_sub5i[i];
-
-			bm->ECONexprice[i][0][WHBcat_id][i][hist_id] = ECONexpriceWHB_sub1i[i];
-			bm->ECONexprice[i][1][WHBcat_id][i][hist_id] = ECONexpriceWHB_sub2i[i];
-			bm->ECONexprice[i][2][WHBcat_id][i][hist_id] = ECONexpriceWHB_sub3i[i];
-			bm->ECONexprice[i][3][WHBcat_id][i][hist_id] = ECONexpriceWHB_sub4i[i];
-			bm->ECONexprice[i][4][WHBcat_id][i][hist_id] = ECONexpriceWHB_sub5i[i];
-
-			bm->ECONexprice[i][0][WHTcat_id][i][hist_id] = ECONexpriceWHT_sub1i[i];
-			bm->ECONexprice[i][1][WHTcat_id][i][hist_id] = ECONexpriceWHT_sub2i[i];
-			bm->ECONexprice[i][2][WHTcat_id][i][hist_id] = ECONexpriceWHT_sub3i[i];
-			bm->ECONexprice[i][3][WHTcat_id][i][hist_id] = ECONexpriceWHT_sub4i[i];
-			bm->ECONexprice[i][4][WHTcat_id][i][hist_id] = ECONexpriceWHT_sub5i[i];
-
-			bm->ECONexprice[i][0][CEPcat_id][i][hist_id] = ECONexpriceCEP_sub1i[i];
-			bm->ECONexprice[i][1][CEPcat_id][i][hist_id] = ECONexpriceCEP_sub2i[i];
-			bm->ECONexprice[i][2][CEPcat_id][i][hist_id] = ECONexpriceCEP_sub3i[i];
-			bm->ECONexprice[i][3][CEPcat_id][i][hist_id] = ECONexpriceCEP_sub4i[i];
-			bm->ECONexprice[i][4][CEPcat_id][i][hist_id] = ECONexpriceCEP_sub5i[i];
-
-			bm->ECONexprice[i][0][PWNcat_id][i][hist_id] = ECONexpricePWN_sub1i[i];
-			bm->ECONexprice[i][1][PWNcat_id][i][hist_id] = ECONexpricePWN_sub2i[i];
-			bm->ECONexprice[i][2][PWNcat_id][i][hist_id] = ECONexpricePWN_sub3i[i];
-			bm->ECONexprice[i][3][PWNcat_id][i][hist_id] = ECONexpricePWN_sub4i[i];
-			bm->ECONexprice[i][4][PWNcat_id][i][hist_id] = ECONexpricePWN_sub5i[i];
-
-			bm->ECONexprice[i][0][BFScat_id][i][hist_id] = ECONexpriceBFS_sub1i[i];
-			bm->ECONexprice[i][1][BFScat_id][i][hist_id] = ECONexpriceBFS_sub2i[i];
-			bm->ECONexprice[i][2][BFScat_id][i][hist_id] = ECONexpriceBFS_sub3i[i];
-			bm->ECONexprice[i][3][BFScat_id][i][hist_id] = ECONexpriceBFS_sub4i[i];
-			bm->ECONexprice[i][4][BFScat_id][i][hist_id] = ECONexpriceBFS_sub5i[i];
-
-			bm->ECONexprice[i][0][BFFcat_id][i][hist_id] = ECONexpriceBFF_sub1i[i];
-			bm->ECONexprice[i][1][BFFcat_id][i][hist_id] = ECONexpriceBFF_sub2i[i];
-			bm->ECONexprice[i][2][BFFcat_id][i][hist_id] = ECONexpriceBFF_sub3i[i];
-			bm->ECONexprice[i][3][BFFcat_id][i][hist_id] = ECONexpriceBFF_sub4i[i];
-			bm->ECONexprice[i][4][BFFcat_id][i][hist_id] = ECONexpriceBFF_sub5i[i];
-
-			bm->ECONexprice[i][0][BFDcat_id][i][hist_id] = ECONexpriceBFD_sub1i[i];
-			bm->ECONexprice[i][1][BFDcat_id][i][hist_id] = ECONexpriceBFD_sub2i[i];
-			bm->ECONexprice[i][2][BFDcat_id][i][hist_id] = ECONexpriceBFD_sub3i[i];
-			bm->ECONexprice[i][3][BFDcat_id][i][hist_id] = ECONexpriceBFD_sub4i[i];
-			bm->ECONexprice[i][4][BFDcat_id][i][hist_id] = ECONexpriceBFD_sub5i[i];
-
-			bm->ECONexprice[i][0][BGcat_id][i][hist_id] = ECONexpriceBG_sub1i[i];
-			bm->ECONexprice[i][1][BGcat_id][i][hist_id] = ECONexpriceBG_sub2i[i];
-			bm->ECONexprice[i][2][BGcat_id][i][hist_id] = ECONexpriceBG_sub3i[i];
-			bm->ECONexprice[i][3][BGcat_id][i][hist_id] = ECONexpriceBG_sub4i[i];
-			bm->ECONexprice[i][4][BGcat_id][i][hist_id] = ECONexpriceBG_sub5i[i];
-
-			bm->ECONexprice[i][0][BMLcat_id][i][hist_id] = ECONexpriceBML_sub1i[i];
-			bm->ECONexprice[i][1][BMLcat_id][i][hist_id] = ECONexpriceBML_sub2i[i];
-			bm->ECONexprice[i][2][BMLcat_id][i][hist_id] = ECONexpriceBML_sub3i[i];
-			bm->ECONexprice[i][3][BMLcat_id][i][hist_id] = ECONexpriceBML_sub4i[i];
-			bm->ECONexprice[i][4][BMLcat_id][i][hist_id] = ECONexpriceBML_sub5i[i];
-
-			bm->ECONexprice[i][0][BMScat_id][i][hist_id] = ECONexpriceBMS_sub1i[i];
-			bm->ECONexprice[i][1][BMScat_id][i][hist_id] = ECONexpriceBMS_sub2i[i];
-			bm->ECONexprice[i][2][BMScat_id][i][hist_id] = ECONexpriceBMS_sub3i[i];
-			bm->ECONexprice[i][3][BMScat_id][i][hist_id] = ECONexpriceBMS_sub4i[i];
-			bm->ECONexprice[i][4][BMScat_id][i][hist_id] = ECONexpriceBMS_sub5i[i];
-
-			bm->ECONexprice[i][0][BMDcat_id][i][hist_id] = ECONexpriceBMD_sub1i[i];
-			bm->ECONexprice[i][1][BMDcat_id][i][hist_id] = ECONexpriceBMD_sub2i[i];
-			bm->ECONexprice[i][2][BMDcat_id][i][hist_id] = ECONexpriceBMD_sub3i[i];
-			bm->ECONexprice[i][3][BMDcat_id][i][hist_id] = ECONexpriceBMD_sub4i[i];
-			bm->ECONexprice[i][4][BMDcat_id][i][hist_id] = ECONexpriceBMD_sub5i[i];
-
-			bm->ECONexprice[i][0][ZLcat_id][i][hist_id] = ECONexpriceZL_sub1i[i];
-			bm->ECONexprice[i][1][ZLcat_id][i][hist_id] = ECONexpriceZL_sub2i[i];
-			bm->ECONexprice[i][2][ZLcat_id][i][hist_id] = ECONexpriceZL_sub3i[i];
-			bm->ECONexprice[i][3][ZLcat_id][i][hist_id] = ECONexpriceZL_sub4i[i];
-			bm->ECONexprice[i][4][ZLcat_id][i][hist_id] = ECONexpriceZL_sub5i[i];
-
-			bm->ECONexprice[i][0][BDcat_id][i][hist_id] = ECONexpriceBD_sub1i[i];
-			bm->ECONexprice[i][1][BDcat_id][i][hist_id] = ECONexpriceBD_sub2i[i];
-			bm->ECONexprice[i][2][BDcat_id][i][hist_id] = ECONexpriceBD_sub3i[i];
-			bm->ECONexprice[i][3][BDcat_id][i][hist_id] = ECONexpriceBD_sub4i[i];
-			bm->ECONexprice[i][4][BDcat_id][i][hist_id] = ECONexpriceBD_sub5i[i];
-
-			bm->ECONexprice[i][0][MAcat_id][i][hist_id] = ECONexpriceMA_sub1i[i];
-			bm->ECONexprice[i][1][MAcat_id][i][hist_id] = ECONexpriceMA_sub2i[i];
-			bm->ECONexprice[i][2][MAcat_id][i][hist_id] = ECONexpriceMA_sub3i[i];
-			bm->ECONexprice[i][3][MAcat_id][i][hist_id] = ECONexpriceMA_sub4i[i];
-			bm->ECONexprice[i][4][MAcat_id][i][hist_id] = ECONexpriceMA_sub5i[i];
+			bm->ECONexprice[midwcCEP_id][0][FPLcat_id][i][hist_id] = ECONexpriceFPLi[i];
+			bm->ECONexprice[midwcCEP_id][0][FPScat_id][i][hist_id] = ECONexpriceFPSi[i];
+			bm->ECONexprice[midwcCEP_id][0][FPOcat_id][i][hist_id] = ECONexpriceFPOi[i];
+			bm->ECONexprice[midwcCEP_id][0][FVDcat_id][i][hist_id] = ECONexpriceFVDi[i];
+			bm->ECONexprice[midwcCEP_id][0][FVVcat_id][i][hist_id] = ECONexpriceFVVi[i];
+			bm->ECONexprice[midwcCEP_id][0][FVScat_id][i][hist_id] = ECONexpriceFVSi[i];
+			bm->ECONexprice[midwcCEP_id][0][FVBcat_id][i][hist_id] = ECONexpriceFVBi[i];
+			bm->ECONexprice[midwcCEP_id][0][FVTcat_id][i][hist_id] = ECONexpriceFVTi[i];
+			bm->ECONexprice[midwcCEP_id][0][FVOcat_id][i][hist_id] = ECONexpriceFVOi[i];
+			bm->ECONexprice[midwcCEP_id][0][FBPcat_id][i][hist_id] = ECONexpriceFBPi[i];
+			bm->ECONexprice[midwcCEP_id][0][FMMcat_id][i][hist_id] = ECONexpriceFMMi[i];
+			bm->ECONexprice[midwcCEP_id][0][FMNcat_id][i][hist_id] = ECONexpriceFMNi[i];
+			bm->ECONexprice[midwcCEP_id][0][FBPcat_id][i][hist_id] = ECONexpriceFBPi[i];
+			bm->ECONexprice[midwcCEP_id][0][FDDcat_id][i][hist_id] = ECONexpriceFDDi[i];
+			bm->ECONexprice[midwcCEP_id][0][FDEcat_id][i][hist_id] = ECONexpriceFDEi[i];
+			bm->ECONexprice[midwcCEP_id][0][FDScat_id][i][hist_id] = ECONexpriceFDSi[i];
+			bm->ECONexprice[midwcCEP_id][0][FDBcat_id][i][hist_id] = ECONexpriceFDBi[i];
+			bm->ECONexprice[midwcCEP_id][0][FDCcat_id][i][hist_id] = ECONexpriceFDCi[i];
+			bm->ECONexprice[midwcCEP_id][0][FDFcat_id][i][hist_id] = ECONexpriceFDFi[i];
+			bm->ECONexprice[midwcCEP_id][0][FDMcat_id][i][hist_id] = ECONexpriceFDMi[i];
+			bm->ECONexprice[midwcCEP_id][0][FDPcat_id][i][hist_id] = ECONexpriceFDPi[i];
+			bm->ECONexprice[midwcCEP_id][0][FDOcat_id][i][hist_id] = ECONexpriceFDOi[i];
+			bm->ECONexprice[midwcCEP_id][0][SHBcat_id][i][hist_id] = ECONexpriceSHBi[i];
+			bm->ECONexprice[midwcCEP_id][0][SHDcat_id][i][hist_id] = ECONexpriceSHDi[i];
+			bm->ECONexprice[midwcCEP_id][0][SHCcat_id][i][hist_id] = ECONexpriceSHCi[i];
+			bm->ECONexprice[midwcCEP_id][0][SHRcat_id][i][hist_id] = ECONexpriceSHRi[i];
+			bm->ECONexprice[midwcCEP_id][0][SSKcat_id][i][hist_id] = ECONexpriceSSKi[i];
+			bm->ECONexprice[midwcCEP_id][0][SBcat_id][i][hist_id] = ECONexpriceSBi[i];
+			bm->ECONexprice[midwcCEP_id][0][SPcat_id][i][hist_id] = ECONexpriceSPi[i];
+			bm->ECONexprice[midwcCEP_id][0][REPcat_id][i][hist_id] = ECONexpriceREPi[i];
+			bm->ECONexprice[midwcCEP_id][0][PINcat_id][i][hist_id] = ECONexpricePINi[i];
+			bm->ECONexprice[midwcCEP_id][0][WDGcat_id][i][hist_id] = ECONexpriceWDGi[i];
+			bm->ECONexprice[midwcCEP_id][0][WHScat_id][i][hist_id] = ECONexpriceWHSi[i];
+			bm->ECONexprice[midwcCEP_id][0][WHBcat_id][i][hist_id] = ECONexpriceWHBi[i];
+			bm->ECONexprice[midwcCEP_id][0][WHTcat_id][i][hist_id] = ECONexpriceWHTi[i];
+			bm->ECONexprice[midwcCEP_id][0][CEPcat_id][i][hist_id] = ECONexpriceCEPi[i];
+			bm->ECONexprice[midwcCEP_id][0][PWNcat_id][i][hist_id] = ECONexpricePWNi[i];
+			bm->ECONexprice[midwcCEP_id][0][BFScat_id][i][hist_id] = ECONexpriceBFSi[i];
+			bm->ECONexprice[midwcCEP_id][0][BFFcat_id][i][hist_id] = ECONexpriceBFFi[i];
+			bm->ECONexprice[midwcCEP_id][0][BFDcat_id][i][hist_id] = ECONexpriceBFDi[i];
+			bm->ECONexprice[midwcCEP_id][0][BGcat_id][i][hist_id] = ECONexpriceBGi[i];
+			bm->ECONexprice[midwcCEP_id][0][BMLcat_id][i][hist_id] = ECONexpriceBMLi[i];
+			bm->ECONexprice[midwcCEP_id][0][BMScat_id][i][hist_id] = ECONexpriceBMSi[i];
+			bm->ECONexprice[midwcCEP_id][0][BMDcat_id][i][hist_id] = ECONexpriceBMDi[i];
+			bm->ECONexprice[midwcCEP_id][0][ZLcat_id][i][hist_id] = ECONexpriceZLi[i];
+			bm->ECONexprice[midwcCEP_id][0][BDcat_id][i][hist_id] = ECONexpriceBDi[i];
+			bm->ECONexprice[midwcCEP_id][0][MAcat_id][i][hist_id] = ECONexpriceMAi[i];
 
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				for(ns=0; ns<bm->K_num_subfleet; ns++){
+					prop_tow_time[nf][ns][i] = prop_tow_time[nf][0][i];
 					for(spp_id=0; spp_id<bm->K_num_fished_sp; spp_id++){
+						bm->ECONexprice[nf][ns][spp_id][i][hist_id] = bm->ECONexprice[midwcCEP_id][0][spp_id][i][hist_id];
 						bm->ECONexprice[nf][ns][spp_id][i][expect_id] = bm->ECONexprice[nf][ns][spp_id][i][hist_id];
 					}
 				}
@@ -10146,7 +9884,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 			for(i=0; i<bm->nbox; i++){
 				this_effort += bm->SpatialBlackBook[nf][ns][0][i][hist_id] * (7.0 / 30.0);
 			}
-			/* Give catch a starting values to effort so can calculate a CPUE index for 
+			/* Give catch a starting values to effort so can calculate a CPUE index for
 			   initial effort allocation - using average per week in first month of
 			   historical data.
 			*/
@@ -10173,7 +9911,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	/* Market parameters */
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		/* Market one */
-		bm->MARKETprms[0][sp][market_intercept_id] = market_intercept1i[sp]; 
+		bm->MARKETprms[0][sp][market_intercept_id] = market_intercept1i[sp];
 		bm->MARKETprms[0][sp][trend_coefft_id] = trend_coefft1i[sp];
 		bm->MARKETprms[0][sp][auto_coefft_id] = auto_coefft1i[sp];
 
@@ -10189,9 +9927,9 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->MARKETmonth[0][sp][9] = Oct_marketcoefft1i[sp];
 		bm->MARKETmonth[0][sp][10] = Nov_marketcoefft1i[sp];
 		bm->MARKETmonth[0][sp][11] = Dec_marketcoefft1i[sp];
-		
+
 		/* Market two */
-		bm->MARKETprms[1][sp][market_intercept_id] = market_intercept2i[sp]; 
+		bm->MARKETprms[1][sp][market_intercept_id] = market_intercept2i[sp];
 		bm->MARKETprms[1][sp][trend_coefft_id] = trend_coefft2i[sp];
 		bm->MARKETprms[1][sp][auto_coefft_id] = auto_coefft2i[sp];
 
@@ -10224,7 +9962,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Initialise subfleet marginal rent and profit */
-	InitialiseSubfleets(bm, llogfp);	  
+	InitialiseSubfleets(bm, llogfp);
 
 	/* Free memory for those parameter arrays no longer needed (as allocated
 	to species/time/cohort specific entries of larger arrays */
@@ -10234,15 +9972,15 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	/* Read economic time series */
 	readEconTimeSeries(bm->forceIfname, "Econ", bm->t_units, &bm->tsGDP);
 
-	if(bm->flagecon_on){ 
-		/* This test just so can have the FisheryTimeSeries definition here 
+	if(bm->flagecon_on){
+		/* This test just so can have the FisheryTimeSeries definition here
 		   (to get this far flagecon_on must be > 0 anyway */
 		FisheryTimeSeries *this_ts = &bm->tsGDP[key_id];
 
 		/* Assign economic property ids (currently only GDP and fuel costs) */
 		bm->GDP_id = -1;
 		bm->FuelCost_id = -1;
-		for(b=0; b<this_ts->ts.nv; b++){	
+		for(b=0; b<this_ts->ts.nv; b++){
 			if(strcmp("GDP",this_ts->ts.varname[b]) == 0){
 				bm->GDP_id = b;
 			} else if(strcmp("FuelCost",this_ts->ts.varname[b]) == 0){
@@ -10260,7 +9998,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		portweight[porti] = 0;
 	}
 
-	for(nf=0; nf<bm->K_num_fisheries; nf++){	
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 			/* If no boats in the subfleet currently skip ahead */
 			if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
@@ -10321,7 +10059,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 void setEconIndxNameID(MSEBoxModel *bm)
 /* This sets up names of economics performance indices */
 {
-	/* Overall performance measures */ 
+	/* Overall performance measures */
 	sprintf(bm->econindxNAME[fleetnum_id], "%s", "FleetSize");
 	sprintf(bm->econindxNAME[fleet_switch_id], "%s", "GearSwitching");
 	sprintf(bm->econindxNAME[avgboatsze_id], "%s", "AvgBoatSize");
@@ -10435,9 +10173,9 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 						  starting value of previous catch - for calculating quota prices etc */
 						bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += bm->BlackBook[nf][ns][sp][month][hist_id];
 
-						/* Initial marginal profit - boatcatch is from first historic catches 
+						/* Initial marginal profit - boatcatch is from first historic catches
 						(read in from param file) averaged over the year. Soon updated by actual
-						catches or end of historical catches so little impact on projection 
+						catches or end of historical catches so little impact on projection
 						dynamics. FIX - is this true or need to read in season catch for all? */
 						bm->MargProfit[nf][ns][sp][month] = bm->SP_FISHERYprms[spp_id][nf][saleprice_id]
 							- bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] / (bm->QuotaAlloc[nf][ns][sp][boatcatch_id] + small);
@@ -10464,8 +10202,8 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 					rent_scale = 1.0;
 					if(bm->FISHERYprms[nf][nvessel_id] == 1.0)
 						rent_scale = 0.9;
-						
-					for(month=0; month<12; month++){	
+
+					for(month=0; month<12; month++){
 						bm->MargRent[nf][ns][sp][month] = bm->MargProfit[nf][ns][sp][month] - rent_scale * bm->MargProfit[nf][ns][sp][month] / (bm->FISHERYprms[nf][nvessel_id] + small);
 					}
 				}
@@ -10482,7 +10220,7 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 /* Initialise parameter arrays */
 {
 	int nf, ns, i, j, sp, b;
-	int maxmonth = 12;	
+	int maxmonth = 12;
 	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
 
 	if(verbose)
@@ -10511,13 +10249,16 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 					}
 				}
 				for(i=0; i<K_num_sp_econ_prms; i++){
-					bm->QuotaAlloc[nf][ns][sp][i] = 0; 
+					bm->QuotaAlloc[nf][ns][sp][i] = 0;
 				}
 				for(i=0; i<bm->nbox; i++){
 					prop_tow_time[nf][ns][i] = 1.0;
 					for(j=0; j<3; j++){
 						bm->ECONexprice[nf][ns][sp][i][j] = 0;
 					}
+				}
+				for(i=0; i<bm->K_num_reg; i++){
+					RegCatch[nf][ns][i][sp] = 0;
 				}
 			}
 			for(i=0; i<maxmonth; i++){
@@ -10559,9 +10300,11 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 		}
 		for(i=0; i<bm->K_num_reg; i++){
 			totland[sp][i] = 0;
-		}			
+			tot_cumcatch[sp][i] = 0;
+			quota_left[sp][i] = 0;
+		}
 	}
-		
+
 	for(i=0; i<bm->K_num_ports; i++){
 		portweight[i] = 0;
 	}
@@ -10601,7 +10344,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(LeaseQ_ecoeffti);
 	d_free1d(SaleQ_ecoeffti);
 	d_free1d(TradeQ_ecoeffti);
-	d_free1d(CostTon_ecoeffti);	
+	d_free1d(CostTon_ecoeffti);
 
 	d_free1d(GVP_escalei);
 	d_free1d(RevLand_escalei);
@@ -10613,7 +10356,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(LeaseQ_escalei);
 	d_free1d(SaleQ_escalei);
 	d_free1d(TradeQ_escalei);
-	d_free1d(CostTon_escalei);	
+	d_free1d(CostTon_escalei);
 
 	d_free1d(GVP_escaleBi);
 	d_free1d(RevLand_escaleBi);
@@ -10625,7 +10368,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(LeaseQ_escaleBi);
 	d_free1d(SaleQ_escaleBi);
 	d_free1d(TradeQ_escaleBi);
-	d_free1d(CostTon_escaleBi);	
+	d_free1d(CostTon_escaleBi);
 
 	d_free1d(GVP_ethreshi);
 	d_free1d(RevLand_ethreshi);
@@ -10637,7 +10380,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(LeaseQ_ethreshi);
 	d_free1d(SaleQ_ethreshi);
 	d_free1d(TradeQ_ethreshi);
-	d_free1d(CostTon_ethreshi);	
+	d_free1d(CostTon_ethreshi);
 
 	d_free1d(GVP_eindtypei);
 	d_free1d(RevLand_eindtypei);
@@ -10649,7 +10392,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(LeaseQ_eindtypei);
 	d_free1d(SaleQ_eindtypei);
 	d_free1d(TradeQ_eindtypei);
-	d_free1d(CostTon_eindtypei);	
+	d_free1d(CostTon_eindtypei);
 
 	if(verbose > 1)
 		printf("Free vessel characteristics read-in parameter vectors\n");
@@ -10857,6 +10600,40 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(netFDE_capitalcosti);
 	d_free1d(midwcPWN_capitalcosti);
 	d_free1d(mowMA_capitalcosti);
+
+	d_free1d(midwcCEP_mgmtcosti);
+	d_free1d(jigCEP_mgmtcosti);
+	d_free1d(midwcFP_mgmtcosti);
+	d_free1d(dredgeBFS_mgmtcosti);
+	d_free1d(netFD_mgmtcosti);
+	d_free1d(netSH_mgmtcosti);
+	d_free1d(plineFVO_mgmtcosti);
+	d_free1d(pseineFVO_mgmtcosti);
+	d_free1d(pseineFP_mgmtcosti);
+	d_free1d(trapBMS_mgmtcosti);
+	d_free1d(trapFD_mgmtcosti);
+	d_free1d(dtrawlBMS_mgmtcosti);
+	d_free1d(dtrawlCEP_mgmtcosti);
+	d_free1d(dtrawlFD_mgmtcosti);
+	d_free1d(dtrawlFDB_mgmtcosti);
+	d_free1d(dtrawlFDO_mgmtcosti);
+	d_free1d(midwcFD_mgmtcosti);
+	d_free1d(dseineFDB_mgmtcosti);
+	d_free1d(dlineFD_mgmtcosti);
+	d_free1d(dlineFVS_mgmtcosti);
+	d_free1d(dlineSH_mgmtcosti);
+	d_free1d(diveBG_mgmtcosti);
+	d_free1d(pseineFVS_mgmtcosti);
+	d_free1d(cullPIN_mgmtcosti);
+	d_free1d(recfish_mgmtcosti);
+	d_free1d(ptrawlPWN_mgmtcosti);
+	d_free1d(dtrawlFBP_mgmtcosti);
+	d_free1d(midwcZL_mgmtcosti);
+	d_free1d(trapFDE_mgmtcosti);
+	d_free1d(dlineFDE_mgmtcosti);
+	d_free1d(netFDE_mgmtcosti);
+	d_free1d(midwcPWN_mgmtcosti);
+	d_free1d(mowMA_mgmtcosti);
 
 	d_free1d(midwcCEP_fixedcosti);
 	d_free1d(jigCEP_fixedcosti);
@@ -11919,7 +11696,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	if(verbose > 1)
 		printf("Freeing temporal black books\n");
-	
+
 	d_free1d(JanCatchFPL_sub1i);
 	d_free1d(JanCatchFPL_sub2i);
 	d_free1d(JanCatchFPL_sub3i);
@@ -15306,7 +15083,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	if(verbose > 1)
 		printf("Freeing spatial black books\n");
-	
+
 	d_free1d(JanmidwcCEPEffort_sub1i);
 	d_free1d(JanmidwcCEPEffort_sub2i);
 	d_free1d(JanmidwcCEPEffort_sub3i);
@@ -17686,8 +17463,8 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	if(verbose > 1)
 		printf("Freeing market arrays\n");
 
-	d_free1d(market_intercept1i); 
-	d_free1d(market_intercept2i); 
+	d_free1d(market_intercept1i);
+	d_free1d(market_intercept2i);
 	d_free1d(trend_coefft2i);
 	d_free1d(trend_coefft1i);
 	d_free1d(auto_coefft1i);
@@ -17786,6 +17563,89 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 		d_free1d(netFDE_minprobi);
 		d_free1d(midwcPWN_minprobi);
 		d_free1d(mowMA_minprobi);
+
+		d_free1d(TowTimemidwcCEPi);
+		d_free1d(TowTimejigCEPi);
+		d_free1d(TowTimemidwcFPi);
+		d_free1d(TowTimedredgeBFSi);
+		d_free1d(TowTimenetFDi);
+		d_free1d(TowTimenetSHi);
+		d_free1d(TowTimeplineFVOi);
+		d_free1d(TowTimepseineFVOi);
+		d_free1d(TowTimepseineFPi);
+		d_free1d(TowTimetrapBMSi);
+		d_free1d(TowTimetrapFDi);
+		d_free1d(TowTimedtrawlBMSi);
+		d_free1d(TowTimedtrawlCEPi);
+		d_free1d(TowTimedtrawlFDi);
+		d_free1d(TowTimedtrawlFDBi);
+		d_free1d(TowTimedtrawlFDOi);
+		d_free1d(TowTimemidwcFDi);
+		d_free1d(TowTimedseineFDBi);
+		d_free1d(TowTimedlineFDi);
+		d_free1d(TowTimedlineFVSi);
+		d_free1d(TowTimedlineSHi);
+		d_free1d(TowTimediveBGi);
+		d_free1d(TowTimepseineFVSi);
+		d_free1d(TowTimecullPINi);
+		d_free1d(TowTimerecfishi);
+		d_free1d(TowTimeptrawlPWNi);
+		d_free1d(TowTimedtrawlFBPi);
+		d_free1d(TowTimemidwcZLi);
+		d_free1d(TowTimetrapFDEi);
+		d_free1d(TowTimedlineFDEi);
+		d_free1d(TowTimenetFDEi);
+		d_free1d(TowTimemidwcPWNi);
+		d_free1d(TowTimemowMAi);
+
+		d_free1d(ECONexpriceFPSi);
+		d_free1d(ECONexpriceFPLi);
+		d_free1d(ECONexpriceFPOi);
+		d_free1d(ECONexpriceFVSi);
+		d_free1d(ECONexpriceFVDi);
+		d_free1d(ECONexpriceFVVi);
+		d_free1d(ECONexpriceFVTi);
+		d_free1d(ECONexpriceFMMi);
+		d_free1d(ECONexpriceFMNi);
+		d_free1d(ECONexpriceFDSi);
+		d_free1d(ECONexpriceFDDi);
+		d_free1d(ECONexpriceFDBi);
+		d_free1d(ECONexpriceSHBi);
+		d_free1d(ECONexpriceFDCi);
+		d_free1d(ECONexpriceFDOi);
+		d_free1d(ECONexpriceFDPi);
+		d_free1d(ECONexpriceFDMi);
+		d_free1d(ECONexpriceFVOi);
+		d_free1d(ECONexpriceSHDi);
+		d_free1d(ECONexpriceSHCi);
+		d_free1d(ECONexpriceSHPi);
+		d_free1d(ECONexpriceSBi);
+		d_free1d(ECONexpricePINi);
+		d_free1d(ECONexpriceWHBi);
+		d_free1d(ECONexpriceWHTi);
+		d_free1d(ECONexpriceWHSi);
+		d_free1d(ECONexpriceBFSi);
+		d_free1d(ECONexpriceBFDi);
+		d_free1d(ECONexpriceBGi);
+		d_free1d(ECONexpriceBMSi);
+		d_free1d(ECONexpriceBMDi);
+		d_free1d(ECONexpriceBDi);
+		d_free1d(ECONexpriceMAi);
+		d_free1d(ECONexpriceZLi);
+		d_free1d(ECONexpricePWNi);
+		d_free1d(ECONexpriceBMLi);
+		d_free1d(ECONexpriceBFFi);
+		d_free1d(ECONexpriceFVBi);
+		d_free1d(ECONexpriceFDEi);
+		d_free1d(ECONexpriceFDFi);
+		d_free1d(ECONexpriceFBPi);
+		d_free1d(ECONexpriceSPi);
+		d_free1d(ECONexpriceSHRi);
+		d_free1d(ECONexpriceSSKi);
+		d_free1d(ECONexpriceWDGi);
+		d_free1d(ECONexpriceREPi);
+
+
 	}
 
 	return;
@@ -17795,9 +17655,9 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valueName)
 /*  This routine reads parameters value of social and economic models and
-    modelling process according to its name, by searching from the begining of the file. 
- 
-    Inputs: FILE  *infile:  handle of input file,  
+    modelling process according to its name, by searching from the begining of the file.
+
+    Inputs: FILE  *infile:  handle of input file,
 	 	    char  *valueName: parameter name.
     Output: returned value of the parameter, or 0.0 if it's not found.
  */
@@ -17809,9 +17669,9 @@ double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valu
 
    /* Loop for all lines */
     fseek(infile, 0L, 0);
-    while (fgets(buf, buflen, infile) != NULL) { 
+    while (fgets(buf, buflen, infile) != NULL) {
 	   ch = buf[0];
-	   if ( (ch != '#') && (ch != ' ') && 
+	   if ( (ch != '#') && (ch != ' ') &&
 		(ch != '\n')&& (ch != '\t') )
 	   {  /* it's a parameter line */
 
@@ -17822,10 +17682,10 @@ double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valu
 			if (localecotest > 2)
 				printf("Economics parameter: %s = %s\n", varstr, valuestr);
  			value = (double) atof(valuestr);
-			
+
 			if ((value < 0.0) && (entry_type > no_checking) )
 				quit("Error: Parameter %s with an invalid value: %e\n",varstr, value);
-			
+
 			switch(entry_type){
 			case no_checking:
 			/* No check necessary */
@@ -17851,19 +17711,19 @@ double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valu
 				quit("Error: entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (entry type 3 only makes sense for arrays as it is a sum check, no use for single values)\n", entry_type, valueName);
 				break;
 			}
-			
+
 	        return value;
-	      }	  
+	      }
 	   }
-    } 
-    quit("Error: Cannot find harvest or management parameter %s.\n", valueName); 
+    }
+    quit("Error: Cannot find harvest or management parameter %s.\n", valueName);
     return 0.0;
 }
 
 int readModelEconParameter(MSEBoxModel *bm, char *filename)
 /*  This routine reads all parameters of the economics models
  *
- *  Input:  char *filename: pointer to constant filename 
+ *  Input:  char *filename: pointer to constant filename
  *
  */
 {
@@ -17881,7 +17741,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	int  counter;
 
 	if ((infile = fopen(filename, "rt")) == NULL)
-	{ 
+	{
 	  fprintf(stderr, "Cannot open economics input file. \n");
 	  return FALSE;
 	}
@@ -18416,7 +18276,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	/* Subfleet costs */
 	bm->shorecost = readEconValue(bm->ecotest, infile, integer_check, "shore_costs");
-	
+
 	readkeyprm_darray_checked(infile, no_checking, midwcCEP_varcost, &midwcCEP_varcosti, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, no_checking, jigCEP_varcost, &jigCEP_varcosti, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, no_checking, midwcFP_varcost, &midwcFP_varcosti, &nsubfleet, bm->K_num_subfleet);
@@ -18591,7 +18451,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	bm->effort_reduction = readEconValue(bm->ecotest, infile, proportion_check, "effort_reduction");
 	bm->cripple_nboat = readEconValue(bm->ecotest, infile, proportion_check, "cripple_nboat");
 	bm->cripple_period = (int) readEconValue(bm->ecotest, infile, integer_check, "cripple_period");
-	
+
 	readkeyprm_darray_checked(infile, no_checking, midwcCEP_TolDebt, &midwcCEP_TolDebti, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, no_checking, jigCEP_TolDebt, &jigCEP_TolDebti, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, no_checking, midwcFP_TolDebt, &midwcFP_TolDebti, &nsubfleet, bm->K_num_subfleet);
@@ -18839,6 +18699,42 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, midwcPWN_crewshare, &midwcPWN_crewsharei, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, no_checking, mowMA_crewshare, &mowMA_crewsharei, &nsubfleet, bm->K_num_subfleet);
 
+	/* When using US system, this is the proportion of the revenue taken as management costs. Calculated dynamically if use
+	   Fulton economic code */
+	readkeyprm_darray_checked(infile, no_checking, midwcCEP_mgmtcost, &midwcCEP_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, jigCEP_mgmtcost, &jigCEP_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, midwcFP_mgmtcost, &midwcFP_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dredgeBFS_mgmtcost, &dredgeBFS_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, netFD_mgmtcost, &netFD_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, netSH_mgmtcost, &netSH_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, plineFVO_mgmtcost, &plineFVO_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, pseineFVO_mgmtcost, &pseineFVO_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, pseineFP_mgmtcost, &pseineFP_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, trapBMS_mgmtcost, &trapBMS_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, trapFD_mgmtcost, &trapFD_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dtrawlBMS_mgmtcost, &dtrawlBMS_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dtrawlCEP_mgmtcost, &dtrawlCEP_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dtrawlFD_mgmtcost, &dtrawlFD_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dtrawlFDB_mgmtcost, &dtrawlFDB_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dtrawlFDO_mgmtcost, &dtrawlFDO_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, midwcFD_mgmtcost, &midwcFD_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dseineFDB_mgmtcost, &dseineFDB_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dlineFD_mgmtcost, &dlineFD_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dlineFVS_mgmtcost, &dlineFVS_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dlineSH_mgmtcost, &dlineSH_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, diveBG_mgmtcost, &diveBG_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, pseineFVS_mgmtcost, &pseineFVS_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, cullPIN_mgmtcost, &cullPIN_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, recfish_mgmtcost, &recfish_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, ptrawlPWN_mgmtcost, &ptrawlPWN_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dtrawlFBP_mgmtcost, &dtrawlFBP_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, midwcZL_mgmtcost, &midwcZL_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, trapFDE_mgmtcost, &trapFDE_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, dlineFDE_mgmtcost, &dlineFDE_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, netFDE_mgmtcost, &netFDE_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, midwcPWN_mgmtcost, &midwcPWN_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+	readkeyprm_darray_checked(infile, no_checking, mowMA_mgmtcost, &mowMA_mgmtcosti, &nsubfleet, bm->K_num_subfleet);
+
 	printf("**");
 	fflush(stdout);
 
@@ -18962,7 +18858,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	bm->tac_trend_Coefft = readEconValue(bm->ecotest, infile, no_checking, "tac_trend_Coefft");
 	bm->const_Coefft = readEconValue(bm->ecotest, infile, no_checking, "const_Coefft");
 	bm->GDP_Coefft = readEconValue(bm->ecotest, infile, no_checking, "GDP_Coefft");
-	
+
 	/* Fleet switching and decomission parameters - from Thebaud et al 2006 and Guyader 2002 */
 	bm->decom_return_coefft = readEconValue(bm->ecotest, infile, no_checking, "decom_return_coefft");
 	bm->resale_coeff = readEconValue(bm->ecotest, infile, no_checking, "resale_coeff");
@@ -18973,7 +18869,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	bm->min_size_buffer = readEconValue(bm->ecotest, infile, no_checking, "min_size_buffer");
 	bm->new_return_coefft = readEconValue(bm->ecotest, infile, no_checking, "new_return_coefft");
 	bm->new_coefft = readEconValue(bm->ecotest, infile, no_checking, "new_coefft");
-	
+
 	/* Buyback parameters */
 	bm->FISHERYprms[midwcCEP_id][buybackdate_id] = readEconValue(bm->ecotest, infile, integer_check, "midwcCEP_buybackdate");
 	bm->FISHERYprms[jigCEP_id][buybackdate_id] = readEconValue(bm->ecotest, infile, integer_check, "jigCEP_buybackdate");
@@ -19139,11 +19035,11 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, integer_check, LeaseQ_eindtype, &LeaseQ_eindtypei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, integer_check, SaleQ_eindtype, &SaleQ_eindtypei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, integer_check, TradeQ_eindtype, &TradeQ_eindtypei, &necolhav, K_ecolharvest_indicators);
-	readkeyprm_darray_checked(infile, integer_check, CostTon_eindtype, &CostTon_eindtypei, &necolhav, K_ecolharvest_indicators);	
+	readkeyprm_darray_checked(infile, integer_check, CostTon_eindtype, &CostTon_eindtypei, &necolhav, K_ecolharvest_indicators);
 
 	printf("**");
 	fflush(stdout);
-	
+
 	readkeyprm_darray_checked(infile, no_checking, GVP_ecoefft, &GVP_ecoeffti, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, RevLand_ecoefft, &RevLand_ecoeffti, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, Revenue_ecoefft, &Revenue_ecoeffti, &necolhav, K_ecolharvest_indicators);
@@ -19154,7 +19050,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, LeaseQ_ecoefft, &LeaseQ_ecoeffti, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, SaleQ_ecoefft, &SaleQ_ecoeffti, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, TradeQ_ecoefft, &TradeQ_ecoeffti, &necolhav, K_ecolharvest_indicators);
-	readkeyprm_darray_checked(infile, no_checking, CostTon_ecoefft, &CostTon_ecoeffti, &necolhav, K_ecolharvest_indicators);	
+	readkeyprm_darray_checked(infile, no_checking, CostTon_ecoefft, &CostTon_ecoeffti, &necolhav, K_ecolharvest_indicators);
 
 	readkeyprm_darray_checked(infile, no_checking, GVP_escale, &GVP_escalei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, RevLand_escale, &RevLand_escalei, &necolhav, K_ecolharvest_indicators);
@@ -19166,7 +19062,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, LeaseQ_escale, &LeaseQ_escalei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, SaleQ_escale, &SaleQ_escalei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, TradeQ_escale, &TradeQ_escalei, &necolhav, K_ecolharvest_indicators);
-	readkeyprm_darray_checked(infile, no_checking, CostTon_escale, &CostTon_escalei, &necolhav, K_ecolharvest_indicators);	
+	readkeyprm_darray_checked(infile, no_checking, CostTon_escale, &CostTon_escalei, &necolhav, K_ecolharvest_indicators);
 
 	readkeyprm_darray_checked(infile, no_checking, GVP_escaleB, &GVP_escaleBi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, RevLand_escaleB, &RevLand_escaleBi, &necolhav, K_ecolharvest_indicators);
@@ -19178,7 +19074,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, LeaseQ_escaleB, &LeaseQ_escaleBi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, SaleQ_escaleB, &SaleQ_escaleBi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, TradeQ_escaleB, &TradeQ_escaleBi, &necolhav, K_ecolharvest_indicators);
-	readkeyprm_darray_checked(infile, no_checking, CostTon_escaleB, &CostTon_escaleBi, &necolhav, K_ecolharvest_indicators);	
+	readkeyprm_darray_checked(infile, no_checking, CostTon_escaleB, &CostTon_escaleBi, &necolhav, K_ecolharvest_indicators);
 
 	readkeyprm_darray_checked(infile, no_checking, GVP_ethresh, &GVP_ethreshi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, RevLand_ethresh, &RevLand_ethreshi, &necolhav, K_ecolharvest_indicators);
@@ -19190,7 +19086,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, LeaseQ_ethresh, &LeaseQ_ethreshi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, SaleQ_ethresh, &SaleQ_ethreshi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, TradeQ_ethresh, &TradeQ_ethreshi, &necolhav, K_ecolharvest_indicators);
-	readkeyprm_darray_checked(infile, no_checking, CostTon_ethresh, &CostTon_ethreshi, &necolhav, K_ecolharvest_indicators);	
+	readkeyprm_darray_checked(infile, no_checking, CostTon_ethresh, &CostTon_ethreshi, &necolhav, K_ecolharvest_indicators);
 
 	printf("**");
 	fflush(stdout);
@@ -19558,6 +19454,9 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		printf("*");
 		fflush(stdout);
 
+		bm->ITQ_think_ahead = (int) readEconValue(bm->ecotest, infile, integer_check, "ITQ_think_ahead");
+		bm->high_price = readEconValue(bm->ecotest, infile, no_checking, "high_price");
+
 		readkeyprm_darray_checked(infile, no_checking, midwcCEP_betarev, &midwcCEP_betarevi, &nsubfleet, bm->K_num_subfleet);
 		readkeyprm_darray_checked(infile, no_checking, jigCEP_betarev, &jigCEP_betarevi, &nsubfleet, bm->K_num_subfleet);
 		readkeyprm_darray_checked(infile, no_checking, midwcFP_betarev, &midwcFP_betarevi, &nsubfleet, bm->K_num_subfleet);
@@ -19592,7 +19491,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, midwcPWN_betarev, &midwcPWN_betarevi, &nsubfleet, bm->K_num_subfleet);
 		readkeyprm_darray_checked(infile, no_checking, mowMA_betarev, &mowMA_betarevi, &nsubfleet, bm->K_num_subfleet);
 
-		printf("**");
+		printf("****");
 		fflush(stdout);
 
 		readkeyprm_darray_checked(infile, no_checking, midwcCEP_minprob, &midwcCEP_minprobi, &nsubfleet, bm->K_num_subfleet);
@@ -19629,541 +19528,131 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, midwcPWN_minprob, &midwcPWN_minprobi, &nsubfleet, bm->K_num_subfleet);
 		readkeyprm_darray_checked(infile, no_checking, mowMA_minprob, &mowMA_minprobi, &nsubfleet, bm->K_num_subfleet);
 
-		printf("**");
+		printf("********");
 		fflush(stdout);
 
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcCEP_sub1, &TowTimemidwcCEP_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcCEP_sub2, &TowTimemidwcCEP_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcCEP_sub3, &TowTimemidwcCEP_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcCEP_sub4, &TowTimemidwcCEP_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcCEP_sub5, &TowTimemidwcCEP_sub5i, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcCEP, &TowTimemidwcCEPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimejigCEP, &TowTimejigCEPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFP, &TowTimemidwcFPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedredgeBFS, &TowTimedredgeBFSi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimenetFD, &TowTimenetFDi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimenetSH, &TowTimenetSHi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimeplineFVO, &TowTimeplineFVOi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVO, &TowTimepseineFVOi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFP, &TowTimepseineFPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFD, &TowTimetrapFDi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimetrapBMS, &TowTimetrapBMSi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlBMS, &TowTimedtrawlBMSi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlCEP, &TowTimedtrawlCEPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFD, &TowTimedtrawlFDi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDB, &TowTimedtrawlFDBi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDO, &TowTimedtrawlFDOi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFD, &TowTimemidwcFDi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedseineFDB, &TowTimedseineFDBi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFD, &TowTimedlineFDi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFVS, &TowTimedlineFVSi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedlineSH, &TowTimedlineSHi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimediveBG, &TowTimediveBGi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVS, &TowTimepseineFVSi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimecullPIN, &TowTimecullPINi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimerecfish, &TowTimerecfishi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimeptrawlPWN, &TowTimeptrawlPWNi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFBP, &TowTimedtrawlFBPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcZL, &TowTimemidwcZLi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFDE, &TowTimetrapFDEi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFDE, &TowTimedlineFDEi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimenetFDE, &TowTimenetFDEi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcPWN, &TowTimemidwcPWNi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, TowTimemowMA, &TowTimemowMAi, &ncells, bm->nbox);
 
-		readkeyprm_darray_checked(infile, no_checking, TowTimejigCEP_sub1, &TowTimejigCEP_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimejigCEP_sub2, &TowTimejigCEP_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimejigCEP_sub3, &TowTimejigCEP_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimejigCEP_sub4, &TowTimejigCEP_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimejigCEP_sub5, &TowTimejigCEP_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFP_sub1, &TowTimemidwcFP_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFP_sub2, &TowTimemidwcFP_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFP_sub3, &TowTimemidwcFP_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFP_sub4, &TowTimemidwcFP_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFP_sub5, &TowTimemidwcFP_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimedredgeBFS_sub1, &TowTimedredgeBFS_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedredgeBFS_sub2, &TowTimedredgeBFS_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedredgeBFS_sub3, &TowTimedredgeBFS_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedredgeBFS_sub4, &TowTimedredgeBFS_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedredgeBFS_sub5, &TowTimedredgeBFS_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFD_sub1, &TowTimenetFD_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFD_sub2, &TowTimenetFD_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFD_sub3, &TowTimenetFD_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFD_sub4, &TowTimenetFD_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFD_sub5, &TowTimenetFD_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetSH_sub1, &TowTimenetSH_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetSH_sub2, &TowTimenetSH_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetSH_sub3, &TowTimenetSH_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetSH_sub4, &TowTimenetSH_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetSH_sub5, &TowTimenetSH_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimeplineFVO_sub1, &TowTimeplineFVO_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimeplineFVO_sub2, &TowTimeplineFVO_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimeplineFVO_sub3, &TowTimeplineFVO_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimeplineFVO_sub4, &TowTimeplineFVO_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimeplineFVO_sub5, &TowTimeplineFVO_sub5i, &ncells, bm->nbox);
-
-		printf("*");
+		printf("******");
 		fflush(stdout);
 
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVO_sub1, &TowTimepseineFVO_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVO_sub2, &TowTimepseineFVO_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVO_sub3, &TowTimepseineFVO_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVO_sub4, &TowTimepseineFVO_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVO_sub5, &TowTimepseineFVO_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFP_sub1, &TowTimepseineFP_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFP_sub2, &TowTimepseineFP_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFP_sub3, &TowTimepseineFP_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFP_sub4, &TowTimepseineFP_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFP_sub5, &TowTimepseineFP_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFD_sub1, &TowTimetrapFD_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFD_sub2, &TowTimetrapFD_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFD_sub3, &TowTimetrapFD_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFD_sub4, &TowTimetrapFD_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFD_sub5, &TowTimetrapFD_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapBMS_sub1, &TowTimetrapBMS_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapBMS_sub2, &TowTimetrapBMS_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapBMS_sub3, &TowTimetrapBMS_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapBMS_sub4, &TowTimetrapBMS_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapBMS_sub5, &TowTimetrapBMS_sub5i, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPL, &ECONexpriceFPLi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPS, &ECONexpriceFPSi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPO, &ECONexpriceFPOi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVS, &ECONexpriceFVSi, &ncells, bm->nbox);
 
 		printf("**");
 		fflush(stdout);
 
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlBMS_sub1, &TowTimedtrawlBMS_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlBMS_sub2, &TowTimedtrawlBMS_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlBMS_sub3, &TowTimedtrawlBMS_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlBMS_sub4, &TowTimedtrawlBMS_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlBMS_sub5, &TowTimedtrawlBMS_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlCEP_sub1, &TowTimedtrawlCEP_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlCEP_sub2, &TowTimedtrawlCEP_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlCEP_sub3, &TowTimedtrawlCEP_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlCEP_sub4, &TowTimedtrawlCEP_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlCEP_sub5, &TowTimedtrawlCEP_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFD_sub1, &TowTimedtrawlFD_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFD_sub2, &TowTimedtrawlFD_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFD_sub3, &TowTimedtrawlFD_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFD_sub4, &TowTimedtrawlFD_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFD_sub5, &TowTimedtrawlFD_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDB_sub1, &TowTimedtrawlFDB_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDB_sub2, &TowTimedtrawlFDB_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDB_sub3, &TowTimedtrawlFDB_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDB_sub4, &TowTimedtrawlFDB_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDB_sub5, &TowTimedtrawlFDB_sub5i, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVD, &ECONexpriceFVDi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVV, &ECONexpriceFVVi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVB, &ECONexpriceFVBi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVT, &ECONexpriceFVTi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVO, &ECONexpriceFVOi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMM, &ECONexpriceFMMi, &ncells, bm->nbox);
 
 		printf("**");
 		fflush(stdout);
 
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDO_sub1, &TowTimedtrawlFDO_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDO_sub2, &TowTimedtrawlFDO_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDO_sub3, &TowTimedtrawlFDO_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDO_sub4, &TowTimedtrawlFDO_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDO_sub5, &TowTimedtrawlFDO_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFD_sub1, &TowTimemidwcFD_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFD_sub2, &TowTimemidwcFD_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFD_sub3, &TowTimemidwcFD_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFD_sub4, &TowTimemidwcFD_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFD_sub5, &TowTimemidwcFD_sub5i, &ncells, bm->nbox);
-		
-		readkeyprm_darray_checked(infile, no_checking, TowTimedseineFDB_sub1, &TowTimedseineFDB_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedseineFDB_sub2, &TowTimedseineFDB_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedseineFDB_sub3, &TowTimedseineFDB_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedseineFDB_sub4, &TowTimedseineFDB_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedseineFDB_sub5, &TowTimedseineFDB_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFD_sub1, &TowTimedlineFD_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFD_sub2, &TowTimedlineFD_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFD_sub3, &TowTimedlineFD_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFD_sub4, &TowTimedlineFD_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFD_sub5, &TowTimedlineFD_sub5i, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMN, &ECONexpriceFMNi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFBP, &ECONexpriceFBPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDD, &ECONexpriceFDDi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDS, &ECONexpriceFDSi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDB, &ECONexpriceFDBi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDC, &ECONexpriceFDCi, &ncells, bm->nbox);
 
 		printf("**");
 		fflush(stdout);
 
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFVS_sub1, &TowTimedlineFVS_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFVS_sub2, &TowTimedlineFVS_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFVS_sub3, &TowTimedlineFVS_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFVS_sub4, &TowTimedlineFVS_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFVS_sub5, &TowTimedlineFVS_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineSH_sub1, &TowTimedlineSH_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineSH_sub2, &TowTimedlineSH_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineSH_sub3, &TowTimedlineSH_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineSH_sub4, &TowTimedlineSH_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineSH_sub5, &TowTimedlineSH_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimediveBG_sub1, &TowTimediveBG_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimediveBG_sub2, &TowTimediveBG_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimediveBG_sub3, &TowTimediveBG_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimediveBG_sub4, &TowTimediveBG_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimediveBG_sub5, &TowTimediveBG_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVS_sub1, &TowTimepseineFVS_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVS_sub2, &TowTimepseineFVS_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVS_sub3, &TowTimepseineFVS_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVS_sub4, &TowTimepseineFVS_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVS_sub5, &TowTimepseineFVS_sub5i, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDE, &ECONexpriceFDEi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDF, &ECONexpriceFDFi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDM, &ECONexpriceFDMi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDP, &ECONexpriceFDPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDO, &ECONexpriceFDOi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHB, &ECONexpriceSHBi, &ncells, bm->nbox);
 
 		printf("**");
 		fflush(stdout);
 
-		readkeyprm_darray_checked(infile, no_checking, TowTimecullPIN_sub1, &TowTimecullPIN_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimecullPIN_sub2, &TowTimecullPIN_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimecullPIN_sub3, &TowTimecullPIN_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimecullPIN_sub4, &TowTimecullPIN_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimecullPIN_sub5, &TowTimecullPIN_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimerecfish_sub1, &TowTimerecfish_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimerecfish_sub2, &TowTimerecfish_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimerecfish_sub3, &TowTimerecfish_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimerecfish_sub4, &TowTimerecfish_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimerecfish_sub5, &TowTimerecfish_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimeptrawlPWN_sub1, &TowTimeptrawlPWN_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimeptrawlPWN_sub2, &TowTimeptrawlPWN_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimeptrawlPWN_sub3, &TowTimeptrawlPWN_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimeptrawlPWN_sub4, &TowTimeptrawlPWN_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimeptrawlPWN_sub5, &TowTimeptrawlPWN_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFBP_sub1, &TowTimedtrawlFBP_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFBP_sub2, &TowTimedtrawlFBP_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFBP_sub3, &TowTimedtrawlFBP_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFBP_sub4, &TowTimedtrawlFBP_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFBP_sub5, &TowTimedtrawlFBP_sub5i, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHD, &ECONexpriceSHDi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHC, &ECONexpriceSHCi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHR, &ECONexpriceSHRi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSSK, &ECONexpriceSSKi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHP, &ECONexpriceSHPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSB, &ECONexpriceSBi, &ncells, bm->nbox);
 
 		printf("**");
 		fflush(stdout);
 
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcZL_sub1, &TowTimemidwcZL_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcZL_sub2, &TowTimemidwcZL_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcZL_sub3, &TowTimemidwcZL_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcZL_sub4, &TowTimemidwcZL_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcZL_sub5, &TowTimemidwcZL_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFDE_sub1, &TowTimetrapFDE_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFDE_sub2, &TowTimetrapFDE_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFDE_sub3, &TowTimetrapFDE_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFDE_sub4, &TowTimetrapFDE_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFDE_sub5, &TowTimetrapFDE_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFDE_sub1, &TowTimedlineFDE_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFDE_sub2, &TowTimedlineFDE_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFDE_sub3, &TowTimedlineFDE_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFDE_sub4, &TowTimedlineFDE_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFDE_sub5, &TowTimedlineFDE_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFDE_sub1, &TowTimenetFDE_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFDE_sub2, &TowTimenetFDE_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFDE_sub3, &TowTimenetFDE_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFDE_sub4, &TowTimenetFDE_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFDE_sub5, &TowTimenetFDE_sub5i, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSP, &ECONexpriceSPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceREP, &ECONexpriceREPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpricePIN, &ECONexpricePINi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWDG, &ECONexpriceWDGi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHB, &ECONexpriceWHBi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHS, &ECONexpriceWHSi, &ncells, bm->nbox);
 
 		printf("**");
 		fflush(stdout);
 
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcPWN_sub1, &TowTimemidwcPWN_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcPWN_sub2, &TowTimemidwcPWN_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcPWN_sub3, &TowTimemidwcPWN_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcPWN_sub4, &TowTimemidwcPWN_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcPWN_sub5, &TowTimemidwcPWN_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimemowMA_sub1, &TowTimemowMA_sub1i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemowMA_sub2, &TowTimemowMA_sub2i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemowMA_sub3, &TowTimemowMA_sub3i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemowMA_sub4, &TowTimemowMA_sub4i, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemowMA_sub5, &TowTimemowMA_sub5i, &ncells, bm->nbox);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPL_sub1, &ECONexpriceFPL_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPL_sub2, &ECONexpriceFPL_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPL_sub3, &ECONexpriceFPL_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPL_sub4, &ECONexpriceFPL_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPL_sub5, &ECONexpriceFPL_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPS_sub1, &ECONexpriceFPS_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPS_sub2, &ECONexpriceFPS_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPS_sub3, &ECONexpriceFPS_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPS_sub4, &ECONexpriceFPS_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPS_sub5, &ECONexpriceFPS_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPO_sub1, &ECONexpriceFPO_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPO_sub2, &ECONexpriceFPO_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPO_sub3, &ECONexpriceFPO_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPO_sub4, &ECONexpriceFPO_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPO_sub5, &ECONexpriceFPO_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVS_sub1, &ECONexpriceFVS_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVS_sub2, &ECONexpriceFVS_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVS_sub3, &ECONexpriceFVS_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVS_sub4, &ECONexpriceFVS_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVS_sub5, &ECONexpriceFVS_sub5i, &nfisheries, bm->K_num_fisheries);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHT, &ECONexpriceWHTi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceCEP, &ECONexpriceCEPi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpricePWN, &ECONexpricePWNi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFS, &ECONexpriceBFSi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFD, &ECONexpriceBFDi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFF, &ECONexpriceBFFi, &ncells, bm->nbox);
 
 		printf("**");
 		fflush(stdout);
 
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVD_sub1, &ECONexpriceFVD_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVD_sub2, &ECONexpriceFVD_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVD_sub3, &ECONexpriceFVD_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVD_sub4, &ECONexpriceFVD_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVD_sub5, &ECONexpriceFVD_sub5i, &nfisheries, bm->K_num_fisheries);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBG, &ECONexpriceBGi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMS, &ECONexpriceBMSi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMD, &ECONexpriceBMDi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBML, &ECONexpriceBMLi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceZL, &ECONexpriceZLi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceMA, &ECONexpriceMAi, &ncells, bm->nbox);
+		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBD, &ECONexpriceBDi, &ncells, bm->nbox);
 
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVV_sub1, &ECONexpriceFVV_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVV_sub2, &ECONexpriceFVV_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVV_sub3, &ECONexpriceFVV_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVV_sub4, &ECONexpriceFVV_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVV_sub5, &ECONexpriceFVV_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVB_sub1, &ECONexpriceFVB_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVB_sub2, &ECONexpriceFVB_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVB_sub3, &ECONexpriceFVB_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVB_sub4, &ECONexpriceFVB_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVB_sub5, &ECONexpriceFVB_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVT_sub1, &ECONexpriceFVT_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVT_sub2, &ECONexpriceFVT_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVT_sub3, &ECONexpriceFVT_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVT_sub4, &ECONexpriceFVT_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVT_sub5, &ECONexpriceFVT_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVO_sub1, &ECONexpriceFVO_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVO_sub2, &ECONexpriceFVO_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVO_sub3, &ECONexpriceFVO_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVO_sub4, &ECONexpriceFVO_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVO_sub5, &ECONexpriceFVO_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMM_sub1, &ECONexpriceFMM_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMM_sub2, &ECONexpriceFMM_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMM_sub3, &ECONexpriceFMM_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMM_sub4, &ECONexpriceFMM_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMM_sub5, &ECONexpriceFMM_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMN_sub1, &ECONexpriceFMN_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMN_sub2, &ECONexpriceFMN_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMN_sub3, &ECONexpriceFMN_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMN_sub4, &ECONexpriceFMN_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMN_sub5, &ECONexpriceFMN_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFBP_sub1, &ECONexpriceFBP_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFBP_sub2, &ECONexpriceFBP_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFBP_sub3, &ECONexpriceFBP_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFBP_sub4, &ECONexpriceFBP_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFBP_sub5, &ECONexpriceFBP_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDD_sub1, &ECONexpriceFDD_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDD_sub2, &ECONexpriceFDD_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDD_sub3, &ECONexpriceFDD_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDD_sub4, &ECONexpriceFDD_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDD_sub5, &ECONexpriceFDD_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDS_sub1, &ECONexpriceFDS_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDS_sub2, &ECONexpriceFDS_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDS_sub3, &ECONexpriceFDS_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDS_sub4, &ECONexpriceFDS_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDS_sub5, &ECONexpriceFDS_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDB_sub1, &ECONexpriceFDB_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDB_sub2, &ECONexpriceFDB_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDB_sub3, &ECONexpriceFDB_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDB_sub4, &ECONexpriceFDB_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDB_sub5, &ECONexpriceFDB_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDC_sub1, &ECONexpriceFDC_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDC_sub2, &ECONexpriceFDC_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDC_sub3, &ECONexpriceFDC_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDC_sub4, &ECONexpriceFDC_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDC_sub5, &ECONexpriceFDC_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDE_sub1, &ECONexpriceFDE_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDE_sub2, &ECONexpriceFDE_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDE_sub3, &ECONexpriceFDE_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDE_sub4, &ECONexpriceFDE_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDE_sub5, &ECONexpriceFDE_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDF_sub1, &ECONexpriceFDF_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDF_sub2, &ECONexpriceFDF_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDF_sub3, &ECONexpriceFDF_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDF_sub4, &ECONexpriceFDF_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDF_sub5, &ECONexpriceFDF_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDM_sub1, &ECONexpriceFDM_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDM_sub2, &ECONexpriceFDM_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDM_sub3, &ECONexpriceFDM_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDM_sub4, &ECONexpriceFDM_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDM_sub5, &ECONexpriceFDM_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDP_sub1, &ECONexpriceFDP_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDP_sub2, &ECONexpriceFDP_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDP_sub3, &ECONexpriceFDP_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDP_sub4, &ECONexpriceFDP_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDP_sub5, &ECONexpriceFDP_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDO_sub1, &ECONexpriceFDO_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDO_sub2, &ECONexpriceFDO_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDO_sub3, &ECONexpriceFDO_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDO_sub4, &ECONexpriceFDO_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDO_sub5, &ECONexpriceFDO_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHB_sub1, &ECONexpriceSHB_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHB_sub2, &ECONexpriceSHB_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHB_sub3, &ECONexpriceSHB_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHB_sub4, &ECONexpriceSHB_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHB_sub5, &ECONexpriceSHB_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHD_sub1, &ECONexpriceSHD_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHD_sub2, &ECONexpriceSHD_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHD_sub3, &ECONexpriceSHD_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHD_sub4, &ECONexpriceSHD_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHD_sub5, &ECONexpriceSHD_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHC_sub1, &ECONexpriceSHC_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHC_sub2, &ECONexpriceSHC_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHC_sub3, &ECONexpriceSHC_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHC_sub4, &ECONexpriceSHC_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHC_sub5, &ECONexpriceSHC_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHR_sub1, &ECONexpriceSHR_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHR_sub2, &ECONexpriceSHR_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHR_sub3, &ECONexpriceSHR_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHR_sub4, &ECONexpriceSHR_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHR_sub5, &ECONexpriceSHR_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSSK_sub1, &ECONexpriceSSK_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSSK_sub2, &ECONexpriceSSK_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSSK_sub3, &ECONexpriceSSK_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSSK_sub4, &ECONexpriceSSK_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSSK_sub5, &ECONexpriceSSK_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHP_sub1, &ECONexpriceSHP_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHP_sub2, &ECONexpriceSHP_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHP_sub3, &ECONexpriceSHP_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHP_sub4, &ECONexpriceSHP_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHP_sub5, &ECONexpriceSHP_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSB_sub1, &ECONexpriceSB_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSB_sub2, &ECONexpriceSB_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSB_sub3, &ECONexpriceSB_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSB_sub4, &ECONexpriceSB_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSB_sub5, &ECONexpriceSB_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSP_sub1, &ECONexpriceSP_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSP_sub2, &ECONexpriceSP_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSP_sub3, &ECONexpriceSP_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSP_sub4, &ECONexpriceSP_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSP_sub5, &ECONexpriceSP_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceREP_sub1, &ECONexpriceREP_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceREP_sub2, &ECONexpriceREP_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceREP_sub3, &ECONexpriceREP_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceREP_sub4, &ECONexpriceREP_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceREP_sub5, &ECONexpriceREP_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePIN_sub1, &ECONexpricePIN_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePIN_sub2, &ECONexpricePIN_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePIN_sub3, &ECONexpricePIN_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePIN_sub4, &ECONexpricePIN_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePIN_sub5, &ECONexpricePIN_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWDG_sub1, &ECONexpriceWDG_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWDG_sub2, &ECONexpriceWDG_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWDG_sub3, &ECONexpriceWDG_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWDG_sub4, &ECONexpriceWDG_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWDG_sub5, &ECONexpriceWDG_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHB_sub1, &ECONexpriceWHB_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHB_sub2, &ECONexpriceWHB_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHB_sub3, &ECONexpriceWHB_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHB_sub4, &ECONexpriceWHB_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHB_sub5, &ECONexpriceWHB_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHS_sub1, &ECONexpriceWHS_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHS_sub2, &ECONexpriceWHS_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHS_sub3, &ECONexpriceWHS_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHS_sub4, &ECONexpriceWHS_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHS_sub5, &ECONexpriceWHS_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHT_sub1, &ECONexpriceWHT_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHT_sub2, &ECONexpriceWHT_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHT_sub3, &ECONexpriceWHT_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHT_sub4, &ECONexpriceWHT_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHT_sub5, &ECONexpriceWHT_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceCEP_sub1, &ECONexpriceCEP_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceCEP_sub2, &ECONexpriceCEP_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceCEP_sub3, &ECONexpriceCEP_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceCEP_sub4, &ECONexpriceCEP_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceCEP_sub5, &ECONexpriceCEP_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePWN_sub1, &ECONexpricePWN_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePWN_sub2, &ECONexpricePWN_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePWN_sub3, &ECONexpricePWN_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePWN_sub4, &ECONexpricePWN_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePWN_sub5, &ECONexpricePWN_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFS_sub1, &ECONexpriceBFS_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFS_sub2, &ECONexpriceBFS_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFS_sub3, &ECONexpriceBFS_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFS_sub4, &ECONexpriceBFS_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFS_sub5, &ECONexpriceBFS_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFD_sub1, &ECONexpriceBFD_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFD_sub2, &ECONexpriceBFD_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFD_sub3, &ECONexpriceBFD_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFD_sub4, &ECONexpriceBFD_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFD_sub5, &ECONexpriceBFD_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFF_sub1, &ECONexpriceBFF_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFF_sub2, &ECONexpriceBFF_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFF_sub3, &ECONexpriceBFF_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFF_sub4, &ECONexpriceBFF_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFF_sub5, &ECONexpriceBFF_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBG_sub1, &ECONexpriceBG_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBG_sub2, &ECONexpriceBG_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBG_sub3, &ECONexpriceBG_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBG_sub4, &ECONexpriceBG_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBG_sub5, &ECONexpriceBG_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMS_sub1, &ECONexpriceBMS_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMS_sub2, &ECONexpriceBMS_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMS_sub3, &ECONexpriceBMS_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMS_sub4, &ECONexpriceBMS_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMS_sub5, &ECONexpriceBMS_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMD_sub1, &ECONexpriceBMD_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMD_sub2, &ECONexpriceBMD_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMD_sub3, &ECONexpriceBMD_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMD_sub4, &ECONexpriceBMD_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMD_sub5, &ECONexpriceBMD_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBML_sub1, &ECONexpriceBML_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBML_sub2, &ECONexpriceBML_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBML_sub3, &ECONexpriceBML_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBML_sub4, &ECONexpriceBML_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBML_sub5, &ECONexpriceBML_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceZL_sub1, &ECONexpriceZL_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceZL_sub2, &ECONexpriceZL_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceZL_sub3, &ECONexpriceZL_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceZL_sub4, &ECONexpriceZL_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceZL_sub5, &ECONexpriceZL_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceMA_sub1, &ECONexpriceMA_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceMA_sub2, &ECONexpriceMA_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceMA_sub3, &ECONexpriceMA_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceMA_sub4, &ECONexpriceMA_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceMA_sub5, &ECONexpriceMA_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBD_sub1, &ECONexpriceBD_sub1i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBD_sub2, &ECONexpriceBD_sub2i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBD_sub3, &ECONexpriceBD_sub3i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBD_sub4, &ECONexpriceBD_sub4i, &nfisheries, bm->K_num_fisheries);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBD_sub5, &ECONexpriceBD_sub5i, &nfisheries, bm->K_num_fisheries);
-
-		printf("* done \n");
+		printf("*** done \n");
 	}
 
 	/** Read in black books **/
 	printf("Loading fisheries black books (this can take a while)\n");
 	printf("Loading Catch diaries and effort black books\n");
 	printf("0                                 100\n");
+
+	flaglbs = (int) readEconValue(bm->ecotest, infile, binary_check, "flaglbs");
 
 	/* Temporal black books - catch per month per species for each fleet and subfleet */
     readkeyprm_darray_checked(infile, no_checking, JanCatchFPL_sub1, &JanCatchFPL_sub1i, &nfisheries, bm->K_num_fisheries);
@@ -21551,7 +21040,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("**");
 	fflush(stdout);
-	
+
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFDP_sub1, &JanCatchFDP_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFDP_sub2, &JanCatchFDP_sub2i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFDP_sub3, &JanCatchFDP_sub3i, &nfisheries, bm->K_num_fisheries);
@@ -22208,7 +21697,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("*");
 	fflush(stdout);
-	
+
     readkeyprm_darray_checked(infile, no_checking, JanCatchSP_sub1, &JanCatchSP_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchSP_sub2, &JanCatchSP_sub2i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchSP_sub3, &JanCatchSP_sub3i, &nfisheries, bm->K_num_fisheries);
@@ -24036,7 +23525,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("*");
 	fflush(stdout);
-	
+
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOEffort_sub1, &JanplineFVOEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOEffort_sub2, &JanplineFVOEffort_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOEffort_sub3, &JanplineFVOEffort_sub3i, &ncells, bm->nbox);
@@ -24840,7 +24329,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDEffort_sub3, &DecmidwcFDEffort_sub3i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDEffort_sub4, &DecmidwcFDEffort_sub4i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDEffort_sub5, &DecmidwcFDEffort_sub5i, &ncells, bm->nbox);
-	
+
 	printf("*");
 	fflush(stdout);
 
@@ -24990,7 +24479,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("*");
 	fflush(stdout);
-	
+
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSEffort_sub1, &JandlineFVSEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSEffort_sub2, &JandlineFVSEffort_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSEffort_sub3, &JandlineFVSEffort_sub3i, &ncells, bm->nbox);
@@ -25872,7 +25361,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("**");
 	fflush(stdout);
-	
+
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNEffort_sub1, &JanmidwcPWNEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNEffort_sub2, &JanmidwcPWNEffort_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNEffort_sub3, &JanmidwcPWNEffort_sub3i, &ncells, bm->nbox);
@@ -26464,7 +25953,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("**");
 	fflush(stdout);
-	
+
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOCPUE_sub1, &JanplineFVOCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOCPUE_sub2, &JanplineFVOCPUE_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOCPUE_sub3, &JanplineFVOCPUE_sub3i, &ncells, bm->nbox);
@@ -27268,7 +26757,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDCPUE_sub3, &DecmidwcFDCPUE_sub3i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDCPUE_sub4, &DecmidwcFDCPUE_sub4i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDCPUE_sub5, &DecmidwcFDCPUE_sub5i, &ncells, bm->nbox);
-	
+
 	printf("**");
 	fflush(stdout);
 
@@ -27418,7 +26907,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("***");
 	fflush(stdout);
-	
+
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSCPUE_sub1, &JandlineFVSCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSCPUE_sub2, &JandlineFVSCPUE_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSCPUE_sub3, &JandlineFVSCPUE_sub3i, &ncells, bm->nbox);
@@ -28300,7 +27789,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("**");
 	fflush(stdout);
-	
+
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNCPUE_sub1, &JanmidwcPWNCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNCPUE_sub2, &JanmidwcPWNCPUE_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNCPUE_sub3, &JanmidwcPWNCPUE_sub3i, &ncells, bm->nbox);
@@ -28452,7 +27941,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 }
 
 /****************************************************************************************************
-Free economic arrays 
+Free economic arrays
 */
 void freeEconomic(MSEBoxModel *bm)
 {
@@ -28467,7 +27956,7 @@ void freeEconomic(MSEBoxModel *bm)
 	d_free1d(any2spare);
 	d_free1d(ax);
 	i_free1d(best_subfleet);
-	i_free2d(boats_free); 
+	i_free2d(boats_free);
 	d_free1d(bx);
 	d_free1d(cx);
 	d_free1d(maxTargetCatch);
@@ -28484,6 +27973,6 @@ void freeEconomic(MSEBoxModel *bm)
 	i_free1d(tempTarget);
 	d_free1d(tradeable_quota);
 	d_free2d(tot_marg_rent);
-	
+
 	return;
 }

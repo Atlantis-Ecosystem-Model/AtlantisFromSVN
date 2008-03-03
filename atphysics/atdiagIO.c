@@ -33,7 +33,7 @@
 #include "atlantisboxmodel.h"
 
 
-/*********************************************************************
+/*******************************************************************//**
 Routine to read the model diagnostics from a netCDF file.
 This routine assumes that the file has the following
 format (roughly written in CDL).
@@ -111,9 +111,9 @@ readBMDiagInfo(int fid, MSEBoxModel *bm)
     idlist = i_alloc1d(nvars);
     n = ncvarfind(fid,2,dims,"bmtype","diagnostic",idlist);
     if( n < 1 )
-	warn("readBMDiagInfo: No diagnostics\n");
+		warn("readBMDiagInfo: No diagnostics\n");
     if( verbose > 1 )
-	fprintf(stderr,"readBMDiagInfo: %ld diagnostics\n",n);
+		fprintf(stderr,"readBMDiagInfo: %ld diagnostics\n",n);
     
     /* Allocate space for diagnostic info */
     if( (bm->dinfo=(DiagInfo *)malloc(n*sizeof(DiagInfo))) == NULL )
@@ -191,14 +191,14 @@ readBMDiagInfo(int fid, MSEBoxModel *bm)
     i_free1d(idlist);
 }
 
-/**** Free any memory allocated during a readBMDiagInfo call.
+/**//** Free any memory allocated during a readBMDiagInfo call.
  ****/
 void freeBMDiagInfo(MSEBoxModel *bm)
 {
 	free(bm->dinfo);
 }
 
-/***************************************************************************************
+/*************************************************************************************//**
 Routine to write diagnostic info to general data file
 ***************************************************************************************/
 void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype)
@@ -245,7 +245,7 @@ void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype)
 
 }
 
-/*********************************************************************
+/*******************************************************************//**
 Routine to write the diagnostics to a netCDF file. This routine
 assumes that the dinfo in the MSEBoxModel is valid and
 corresponds with the netCDF file. Minimal checking for consistency

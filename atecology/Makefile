@@ -12,6 +12,8 @@ all: libatecology.a
 libatecology.a: $(OBJECTS)
 	ar cr libatecology.a $(OBJECTS)
 	ranlib libatecology.a
+	#get rid of the .o files
+	#rm -f *.o
 
 clean:
 	rm -f *.o *.a

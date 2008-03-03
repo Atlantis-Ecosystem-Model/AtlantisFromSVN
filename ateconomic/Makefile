@@ -11,6 +11,8 @@ all: libateconomic.a
 libateconomic.a: $(OBJECTS)
 	ar cr libateconomic.a $(OBJECTS)
 	ranlib libateconomic.a
+	#get rid of the .o files
+	#rm -f *.o
 
 clean:
 	rm -f *.o *.a

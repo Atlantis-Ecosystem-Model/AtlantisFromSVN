@@ -63,8 +63,8 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	if(verbose)
 		fprintf(llogfp,"Checking for temperature corrections in box: %d, (day: %e) with temp %e\n",
 			bm->current_box, bm->dayt, current_temp);
-	*/
 
+	*/
 	/* Temperature influence on recruitment */
 	bm->temp_influence = Tcorr;
 

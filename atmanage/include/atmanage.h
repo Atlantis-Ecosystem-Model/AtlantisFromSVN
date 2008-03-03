@@ -41,15 +41,15 @@ Modelling variables for control of processes within the model
 
 extern int **catchind, *flagdropeffort, *SP_of_Concerni, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-extern double ***FFCDR, ***p_fishi, **k_cover, **Effort_vdistrib, ****TACchange,
+extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange, 
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***SWEPTchange, ***selectivity, ***Effort_hdistrib,
 	**mEff, **FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale, ***CAPchange,
-	**CatchSum, **gear_conflict, *oldFishEndDay, *scale_effort, *prev_mult;
+	**CatchSum, **gear_conflict, *oldFishEndDay, *scale_effort, *prev_mult,**origEffort_vdistrib, **FC_case;
 
 /* External parameters */
 
-extern double cell_vol, H2Otemp, sec_in_tsz, tot_model_area;
+extern double H2Otemp, sec_in_tsz, tot_model_area;
 
 extern int it_count, waterboundary;
 
@@ -3619,7 +3619,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
           double prop_pop_fish, FILE *llogfp);
 double Endangered_check(MSEBoxModel *bm, int fishery_id, double EFF_scale1, int *end_trigger_tripped, FILE *llogfp);
 double ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
-double Season_check(MSEBoxModel *bm, int fishery_id, FILE *llogfp);
+double Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp);
 double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp);
 
 /* Management routines */

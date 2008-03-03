@@ -15,12 +15,12 @@ Modelling variables for control of processes within the model
 
 extern int **catchind, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-extern double ***FFCDR, ***p_fishi, **k_cover, **Effort_vdistrib, **CatchSum, ****TACchange,
+extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, ****TACchange,
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***MPAchange, ***SWEPTchange, **FC_hdistrib, 
-	***selectivity, ***Effort_hdistrib,***CAPchange;
+	***selectivity, ***Effort_hdistrib,***CAPchange,**origEffort_vdistrib;
 
-extern double cell_vol, H2Otemp, sec_in_tsz, tot_model_area;
+extern double H2Otemp, sec_in_tsz, tot_model_area;
 
 /*************************************************************************************
 Model  Parameters 

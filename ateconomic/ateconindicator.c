@@ -254,8 +254,8 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 		+ month_coefft + auto_coefft * resid) * fuel_cost_scalar / 100.0;	/* Converting cents to $ */
 	capital_cost = bm->SUBFLEET_ECONprms[nf][ns][capital_cost_id];
 	gear_cost = bm->SUBFLEET_ECONprms[nf][ns][gear_cost_id];
-	fixed_cost = bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id];	
-	var_cost = (capital_cost + fuel_cost + gear_cost) * bm->EffortSchedule[nf][ns][bm->MofY][expect_id];
+	fixed_cost = bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id] + (capital_cost * 30.0);	
+	var_cost = (fuel_cost + gear_cost) * bm->EffortSchedule[nf][ns][bm->MofY][expect_id];
 	unload_cost = bm->SUBFLEET_ECONprms[nf][ns][unload_cost_id] * catch_in_hold;	
 	bm->SUBFLEET_ECONprms[nf][ns][var_cost_id] = var_cost;
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = fixed_cost + var_cost + unload_cost;
@@ -406,16 +406,25 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	}
 
 
-	/* Management costs - function of gear restrictions, number of TACs and boxes with MPAs 
-	   (as all must be enforced or regulated)
-	*/
-	bm->SUBFLEET_ECONprms[nf][ns][mgmt_cost_ind_id] = gear_change + numTAC + numMPA;
+	/* Gross value */
+	bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id] = gvp;
+	
+	/* Management costs */
+	if(bm->MultiPlanEffort){
+		/* Australian version - function of gear restrictions, number of TACs and boxes with MPAs 
+	   (as all must be enforced or regulated) 
+		
+		FIX - incorporate the model from xls sheet
+		*/
+		bm->SUBFLEET_ECONprms[nf][ns][mgmt_cost_ind_id] = gear_change + numTAC + numMPA;
+	} else {
+		/* Dan Holland version - its the cost recovery costs only */
+		bm->SUBFLEET_ECONprms[nf][ns][mgmt_cost_ind_id] = gvp * (1 - bm->SUBFLEET_ECONprms[nf][ns][mgmt_cost_id]);
+	}
 
 	/* Research costs - number of TACs * (1 / tier used) - FIX - anything else needed? */
 	bm->SUBFLEET_ECONprms[nf][ns][res_cost_ind_id] = reswork;
 
-	/* Gross value */
-	bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id] = gvp;
 	
 	/* Revenue per day */
 	lease_cost = bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id];
@@ -500,8 +509,8 @@ void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	fuel_cost = (fuel_intercept + trend_coefft * bm->thisyear + month_coefft + auto_coefft * resid) * fuel_cost_scalar;
 	capital_cost = bm->SUBFLEET_ECONprms[nf][ns][capital_cost_id];
 	gear_cost = bm->SUBFLEET_ECONprms[nf][ns][gear_cost_id];
-	fixed_cost = bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id];	
-	var_cost = (capital_cost + fuel_cost + gear_cost) * bm->EffortSchedule[nf][ns][bm->MofY][expect_id];
+	fixed_cost = bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id] + (capital_cost * 30.0);	
+	var_cost = (fuel_cost + gear_cost) * bm->EffortSchedule[nf][ns][bm->MofY][expect_id];
 	unload_cost = bm->SUBFLEET_ECONprms[nf][ns][unload_cost_id] * catch_in_hold;	
 	bm->SUBFLEET_ECONprms[nf][ns][var_cost_id] = var_cost;
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = fixed_cost + var_cost + unload_cost;

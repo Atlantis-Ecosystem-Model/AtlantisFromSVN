@@ -33,7 +33,9 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 {
 	int nfleets = bm->K_num_fisheries;
 	int ncells = bm->nbox;
-	int fishery_id, flagfcmpa, thisday, b, ij, nyr, nyears, loading_done;
+	int nfished = bm->K_num_fished_sp;
+	int fishery_id, flagfcmpa, thisday, b, ij, nyr, nyears, loading_done, sp, 
+		flagmanage, flagtriptrigger;
 
 	nyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
 
@@ -42,6 +44,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	MPAendangered = (double **)d_alloc2d(nfleets, ncells);
 	bm->MPAlist = (double ****)d_alloc4d(nfleets, ncells, 365, nyears); 
 	bm->MPAendangeredlist = (double ***)d_alloc3d(nfleets, ncells, 365);
+	bm->MPAoverfishedlist = (double **)d_alloc2d(nfished, ncells);
 	MPAKeyMap = (int *)i_alloc1d(ncells);
 
 	/* Initialise arrays */
@@ -57,8 +60,11 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 				}
 			}
 		}
+		for(sp=0; sp<nfished; sp++){
+			bm->MPAoverfishedlist[b][sp] = 1.0;
+		}
 	}
-
+	
 	/* Load simple species specific MPA info */
 	readkeyprm_darray_checked(infile, proportion_check, MPAmidwcCEP, &MPAmidwcCEPi, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MPAmidwcFP, &MPAmidwcFPi, &ncells, bm->nbox);
@@ -127,6 +133,54 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, MPAendangerednetFDE, &MPAendangerednetFDEi, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MPAendangeredmidwcPWN, &MPAendangeredmidwcPWNi, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MPAendangeredmowMA, &MPAendangeredmowMAi, &ncells, bm->nbox);
+
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFPS, &MPAoverfishedFPSi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFPL, &MPAoverfishedFPLi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFPO, &MPAoverfishedFPOi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFVD, &MPAoverfishedFVDi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFVV, &MPAoverfishedFVVi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFVS, &MPAoverfishedFVSi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFVT, &MPAoverfishedFVTi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFVO, &MPAoverfishedFVOi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFVB, &MPAoverfishedFVBi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFMM, &MPAoverfishedFMMi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFMN, &MPAoverfishedFMNi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFBP, &MPAoverfishedFBPi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFDS, &MPAoverfishedFDSi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFDD, &MPAoverfishedFDDi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFDB, &MPAoverfishedFDBi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFDC, &MPAoverfishedFDCi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFDO, &MPAoverfishedFDOi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFDE, &MPAoverfishedFDEi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFDF, &MPAoverfishedFDFi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFDM, &MPAoverfishedFDMi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedFDP, &MPAoverfishedFDPi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedSHD, &MPAoverfishedSHDi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedSHB, &MPAoverfishedSHBi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedSHC, &MPAoverfishedSHCi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedSHP, &MPAoverfishedSHPi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedSHR, &MPAoverfishedSHRi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedSSK, &MPAoverfishedSSKi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedSB, &MPAoverfishedSBi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedSP, &MPAoverfishedSPi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedREP, &MPAoverfishedREPi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedWDG, &MPAoverfishedWDGi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedPIN, &MPAoverfishedPINi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedWHB, &MPAoverfishedWHBi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedWHS, &MPAoverfishedWHSi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedWHT, &MPAoverfishedWHTi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedZL, &MPAoverfishedZLi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedBFS, &MPAoverfishedBFSi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedBFD, &MPAoverfishedBFDi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedBFF, &MPAoverfishedBFFi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedBG, &MPAoverfishedBGi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedBMS, &MPAoverfishedBMSi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedBMD, &MPAoverfishedBMDi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedBML, &MPAoverfishedBMLi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedCEP, &MPAoverfishedCEPi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedPWN, &MPAoverfishedPWNi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedBD, &MPAoverfishedBDi, &ncells, bm->nbox);
+	readkeyprm_darray_checked(infile, proportion_check, MPAoverfishedMA, &MPAoverfishedMAi, &ncells, bm->nbox);
 
 	/* Populate default MPA matrices */
 	for(b=0; b<bm->nbox; b++){
@@ -200,6 +254,57 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 		MPAendangered[b][netFDE_id] = MPAendangerednetFDEi[b];
 		MPAendangered[b][midwcPWN_id] = MPAendangeredmidwcPWNi[b];
 		MPAendangered[b][mowMA_id] = MPAendangeredmowMAi[b];
+
+		/* Zoning for each box per fishery when	trip limit trigger to protect
+		   overfished groups is set off */
+		bm->MPAoverfishedlist[b][FPScat_id] = MPAoverfishedFPSi[b];	
+		bm->MPAoverfishedlist[b][FPLcat_id] = MPAoverfishedFPLi[b];	
+		bm->MPAoverfishedlist[b][FPOcat_id] = MPAoverfishedFPOi[b];	
+		bm->MPAoverfishedlist[b][FVDcat_id] = MPAoverfishedFVDi[b];	
+		bm->MPAoverfishedlist[b][FVVcat_id] = MPAoverfishedFVVi[b];	
+		bm->MPAoverfishedlist[b][FVScat_id] = MPAoverfishedFVSi[b];	
+		bm->MPAoverfishedlist[b][FVBcat_id] = MPAoverfishedFVBi[b];	
+		bm->MPAoverfishedlist[b][FVTcat_id] = MPAoverfishedFVTi[b];	
+		bm->MPAoverfishedlist[b][FVOcat_id] = MPAoverfishedFVOi[b];	
+		bm->MPAoverfishedlist[b][FMMcat_id] = MPAoverfishedFMMi[b];	
+		bm->MPAoverfishedlist[b][FMNcat_id] = MPAoverfishedFMNi[b];	
+		bm->MPAoverfishedlist[b][FBPcat_id] = MPAoverfishedFBPi[b];	
+		bm->MPAoverfishedlist[b][FDDcat_id] = MPAoverfishedFDDi[b];	
+		bm->MPAoverfishedlist[b][FDScat_id] = MPAoverfishedFDSi[b];	
+		bm->MPAoverfishedlist[b][FDBcat_id] = MPAoverfishedFDBi[b];	
+		bm->MPAoverfishedlist[b][FDCcat_id] = MPAoverfishedFDCi[b];	
+		bm->MPAoverfishedlist[b][FDOcat_id] = MPAoverfishedFDOi[b];	
+		bm->MPAoverfishedlist[b][FDEcat_id] = MPAoverfishedFDEi[b];	
+		bm->MPAoverfishedlist[b][FDFcat_id] = MPAoverfishedFDFi[b];	
+		bm->MPAoverfishedlist[b][FDMcat_id] = MPAoverfishedFDMi[b];	
+		bm->MPAoverfishedlist[b][FDPcat_id] = MPAoverfishedFDPi[b];	
+		bm->MPAoverfishedlist[b][SHBcat_id] = MPAoverfishedSHBi[b];	
+		bm->MPAoverfishedlist[b][SHDcat_id] = MPAoverfishedSHDi[b];	
+		bm->MPAoverfishedlist[b][SHCcat_id] = MPAoverfishedSHCi[b];	
+		bm->MPAoverfishedlist[b][SHPcat_id] = MPAoverfishedSHPi[b];
+		bm->MPAoverfishedlist[b][SHRcat_id] = MPAoverfishedSHRi[b];	
+		bm->MPAoverfishedlist[b][SSKcat_id] = MPAoverfishedSSKi[b];	
+		bm->MPAoverfishedlist[b][SBcat_id] = MPAoverfishedSBi[b];	
+		bm->MPAoverfishedlist[b][SPcat_id] = MPAoverfishedSPi[b];	
+		bm->MPAoverfishedlist[b][REPcat_id] = MPAoverfishedREPi[b];	
+		bm->MPAoverfishedlist[b][WDGcat_id] = MPAoverfishedWDGi[b];	
+		bm->MPAoverfishedlist[b][PINcat_id] = MPAoverfishedPINi[b];	
+		bm->MPAoverfishedlist[b][WHBcat_id] = MPAoverfishedWHBi[b];	
+		bm->MPAoverfishedlist[b][WHTcat_id] = MPAoverfishedWHTi[b];	
+		bm->MPAoverfishedlist[b][WHScat_id] = MPAoverfishedWHSi[b];	
+		bm->MPAoverfishedlist[b][CEPcat_id] = MPAoverfishedCEPi[b];	
+		bm->MPAoverfishedlist[b][BFScat_id] = MPAoverfishedBFSi[b];	
+		bm->MPAoverfishedlist[b][BFDcat_id] = MPAoverfishedBFDi[b];	
+		bm->MPAoverfishedlist[b][BGcat_id] = MPAoverfishedBGi[b];	
+		bm->MPAoverfishedlist[b][BMScat_id] = MPAoverfishedBMSi[b];	
+		bm->MPAoverfishedlist[b][BMDcat_id] = MPAoverfishedBMDi[b];	
+		bm->MPAoverfishedlist[b][BDcat_id] = MPAoverfishedBDi[b];	
+		bm->MPAoverfishedlist[b][MAcat_id] = MPAoverfishedMAi[b];	
+		bm->MPAoverfishedlist[b][BFFcat_id] = MPAoverfishedBFFi[b];	
+		bm->MPAoverfishedlist[b][PWNcat_id] = MPAoverfishedPWNi[b];	
+		bm->MPAoverfishedlist[b][BMLcat_id] = MPAoverfishedBMLi[b];	
+		bm->MPAoverfishedlist[b][ZLcat_id] = MPAoverfishedZLi[b];	
+		
 	}
 	
 	/* Find out if there are rolling MPAs */
@@ -216,6 +321,8 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 				   (using fixed MPA locations set at default set of MPAs) */
 		case stock_pet_mpa: /* Spatial management responds to the size of the target species for this
 	 			   fishery and the charismatic species populations (using default MPA locations) */
+		case depth_stock_mpa: /* US-like depth closures triggered when TAC exceeded */
+		case council_stock_mpa: /* US-like closures (but based on biom distrib of groups) triggered when TAC exceeded */
 			/* Nothing to do so go on */
 			break;
 		case cycle_mpa:	/* Rotational or rolling spatial management - read in from MPAts file */
@@ -241,6 +348,9 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	loading_done = 0;
 	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
 		flagfcmpa = (int)(bm->FISHERYprms[fishery_id][flagmpa_id]);
+		flagmanage = (int)(bm->FISHERYprms[fishery_id][flagmanage_id]);
+		if(flagmanage == cumTACclosure_mgmt)
+			flagtriptrigger = 1;
 					
 		/* Set up MPA list */
 		switch(flagfcmpa)
@@ -253,6 +363,10 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 				   (using fixed MPA locations set at default set of MPAs) */
 		case stock_pet_mpa: /* Spatial management responds to the size of the target species for this
 	 			   fishery and the charismatic species populations (using default MPA locations) */
+		case depth_stock_mpa: /* US-like depth closures triggered when TAC exceeded (so use general MPAs
+			       through bulk of year until management action tripped and use another list) */
+		case council_stock_mpa: /* US-like closures (but based on biom distrib of groups) triggered when TAC exceeded 
+			(so use general MPAs through bulk of year until management action tripped and use another list) */
 			for(nyr=0; nyr<nyears; nyr++){
 				for(thisday=0; thisday<365; thisday++){
 					for(ij=0; ij<bm->nbox; ij++){
@@ -301,7 +415,8 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 				bm->MPAendangeredlist[thisday][ij][fishery_id] = MPAendangered[ij][fishery_id];
 			}
 		}
-	}				
+
+	}	
 
 	/* Free read-in MPA arrays that are no longer needed */
 	d_free1d(MPAmidwcCEPi);
@@ -371,6 +486,54 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	d_free1d(MPAendangerednetFDEi);
 	d_free1d(MPAendangeredmidwcPWNi);
 	d_free1d(MPAendangeredmowMAi);
+
+	d_free1d(MPAoverfishedFPSi);	
+	d_free1d(MPAoverfishedFPLi);	
+	d_free1d(MPAoverfishedFPOi);	
+	d_free1d(MPAoverfishedFVDi);	
+	d_free1d(MPAoverfishedFVVi);	
+	d_free1d(MPAoverfishedFVSi);	
+	d_free1d(MPAoverfishedFVBi);	
+	d_free1d(MPAoverfishedFVTi);	
+	d_free1d(MPAoverfishedFVOi);	
+	d_free1d(MPAoverfishedFMMi);	
+	d_free1d(MPAoverfishedFMNi);	
+	d_free1d(MPAoverfishedFBPi);	
+	d_free1d(MPAoverfishedFDDi);	
+	d_free1d(MPAoverfishedFDSi);	
+	d_free1d(MPAoverfishedFDBi);	
+	d_free1d(MPAoverfishedFDCi);	
+	d_free1d(MPAoverfishedFDOi);	
+	d_free1d(MPAoverfishedFDEi);	
+	d_free1d(MPAoverfishedFDFi);	
+	d_free1d(MPAoverfishedFDMi);	
+	d_free1d(MPAoverfishedFDPi);	
+	d_free1d(MPAoverfishedSHBi);	
+	d_free1d(MPAoverfishedSHDi);	
+	d_free1d(MPAoverfishedSHCi);	
+	d_free1d(MPAoverfishedSHPi);
+	d_free1d(MPAoverfishedSHRi);	
+	d_free1d(MPAoverfishedSSKi);	
+	d_free1d(MPAoverfishedSBi);	
+	d_free1d(MPAoverfishedSPi);	
+	d_free1d(MPAoverfishedREPi);	
+	d_free1d(MPAoverfishedWDGi);	
+	d_free1d(MPAoverfishedPINi);	
+	d_free1d(MPAoverfishedWHBi);	
+	d_free1d(MPAoverfishedWHTi);	
+	d_free1d(MPAoverfishedWHSi);	
+	d_free1d(MPAoverfishedCEPi);	
+	d_free1d(MPAoverfishedBFSi);	
+	d_free1d(MPAoverfishedBFDi);	
+	d_free1d(MPAoverfishedBGi);	
+	d_free1d(MPAoverfishedBMSi);	
+	d_free1d(MPAoverfishedBMDi);	
+	d_free1d(MPAoverfishedBDi);	
+	d_free1d(MPAoverfishedMAi);	
+	d_free1d(MPAoverfishedBFFi);	
+	d_free1d(MPAoverfishedPWNi);	
+	d_free1d(MPAoverfishedBMLi);	
+	d_free1d(MPAoverfishedZLi);	
 
 	d_free2d(MPAendangered);
 	

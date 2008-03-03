@@ -1,16 +1,16 @@
 
 /************************************************************************************
-    File:		atbiolsetup.c 
+    File:		atbiolsetup.c
 	Created:	21/9/2004
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
 				Based on work by Ouyang and Fulton for Port Phillip Bay
 	Purpose:	C file for running the setup of ecological models
 				in south east.
- 
-    Note: 
+
+    Note:
  	1. Some names of variables or subroutines are self-explaining.
  	2. In the names or comments, WC means Water Column, Sm Sediment.
- 
+
     Revisions: 8/8/2004 Created msebiolsetup.c from the sebiolsetup.c file
 
 			   15/8/2004 Cut-back to only contain parameters and arrays relevant
@@ -31,15 +31,15 @@
  				   FSG -> SHB  (Gummy_Shark -> Shark_B)
 
 				22/9/2004 Replaced numbers in switch statements with id
-					guild numbers. Also added age parameter calls for 
+					guild numbers. Also added age parameter calls for
 					aging and reproduction of invertebrates
 
 				30/9/2004 Added read-in of extra trophic link parameters for exiting
 				    groups so they match the generic diet matrix (see comments
-					in atprocess.c) 
+					in atprocess.c)
 
 				15/10/2004 Added BML and BFF.
-			   
+
 			    19/10/2004 Added Prawns
 
 			    24/10/2004 Added soft sediments
@@ -48,10 +48,10 @@
 				    removed juvenileCEP as now handled explicitly via cephalopod
 					aging and migration
 
-				14/11/2004 Put all feeding preferences into arrays rather than 
+				14/11/2004 Put all feeding preferences into arrays rather than
 				    individual parameters
 
-				15/11/2004 Put in flagseperate so CEP and PWN can be individual 
+				15/11/2004 Put in flagseperate so CEP and PWN can be individual
 				    groups without size structure
 
 				6/12/2004 Mapped KMIGa to Migration so same call can always be used
@@ -63,9 +63,9 @@
 					sediments.
 
 				2/2/2005 Added Microphytobenthos as cover type and took out limit on number
-					of groups that can migrate out. 
+					of groups that can migrate out.
 
-				28/3/2005 Added bm->do_availflag, BioFlag[] and ActiveFlag[] so that 
+				28/3/2005 Added bm->do_availflag, BioFlag[] and ActiveFlag[] so that
 					can check if only want active groups advected (so rounding errors
 					don't add up to non-negligible flows in backwaters).
 
@@ -81,7 +81,7 @@
 					obvious parameter errors
 
 				16/8/2005 Replaced numbers in readValue() and readkeyprm_darray_checked()
-					calls with read-in type id numbers (no_checking, binary_check, 
+					calls with read-in type id numbers (no_checking, binary_check,
 					proportion_check, probability_check, integer_check). Also put
 					in default case for all switch statements
 
@@ -149,7 +149,7 @@ Toothed whales                  WHT special
 Dugongs                         WDG special
 Prawns                          PWN mg N m-3
 Cephalopods                     CEP mg N m-3
-Gelatinous zooplankton			ZG	mg N m-3  
+Gelatinous zooplankton			ZG	mg N m-3
 Large carnivorous zooplankton	ZL	mg N m-3
 Mesozooplankton					ZM	mg N m-3
 Small zooplankton				ZS	mg N m-3
@@ -193,23 +193,23 @@ Light							IRR	W m-2
 #include "atbiology.h"
 #include "atbiolsetup.h"
 #include "atnamelist.h"
-  
+
 
 /**********************************************************************
-Global data 
+Global data
 */
 
 double  *local_Pool, *Netflux;
 
-int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */ 
+int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
 int		*Tolflag;	/* Flag vector for tolerance checking variables, 1=yes, 0=no*/
 int		*Bioflag;   /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
 int		*Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
-int		*DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */ 
+int		*DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
 int		*DiagTolflag;	/* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
 int		*DiagBioflag;   /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
 int		*DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
- 
+
 /**********************************************************************
 Initialisation.
 
@@ -233,10 +233,10 @@ subsequent model integration (see below).
 4. It allocates space for local vectors used in model integration.
 */
 
-void initBiology(MSEBoxModel *bm, FILE *llogfp) 
-/* This routine is to initialise biological global data, 
+void initBiology(MSEBoxModel *bm, FILE *llogfp)
+/* This routine is to initialise biological global data,
  * and is called by main() in transport module.
- */ 
+ */
 {
 	size_t sizevar;  /* size of space needed for variables in a cell */
 	char   biologyfile[120];
@@ -250,10 +250,10 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		ninvmig, pred, prey, chrtstage, preyage, ninvcohort, nprey, update_popratio,
 		spmig, spmigrate, age_mat, ij, totalNumberDiagVars, sp_stock_type, diff,
 		totalNumberDynVars, check_for_ts, checkspot, done_it, done_itA;
-	double sum, mstock, totsum;	
-	
+	double sum, mstock, totsum;
+
 	sec_in_tsz = bm->dt;
-	
+
 	/* Get and test number of tracers */
 	idum = -1;
 	first_year = 1;
@@ -337,13 +337,15 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		BEDchange_max_num = SOFTchange_max_num;
 
 	/* Find number of biomass reporting regions */
-	bm->K_num_reg = 1;
-	if(bm->K_num_stocks_per_sp > 1){
-		for(b=0; b<bm->nbox; b++){
-			if(regIDi[b] >= bm->K_num_reg){
-				bm->K_num_reg = (int)(regIDi[b]) + 1;
+	if((bm->K_num_reg <= 1) && ((bm->K_num_stocks_per_sp > 1) || bm->manage_reg)){
+		if(bm->manage_reg){
+			for(b=0; b<bm->nbox; b++){
+				if(regIDi[b] >= bm->K_num_reg){
+					bm->K_num_reg = (int)(regIDi[b]) + 1;
+				}
 			}
-		}
+		} else
+			bm->K_num_reg = bm->K_num_stocks_per_sp;
 	}
 
 	/* Setup memory for arrays ***********************************************************/
@@ -369,11 +371,11 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	VERTgrow = (double ***)d_alloc3d(2, ncohorts, nvertsp);
 	bm->VERTind = (int ***)i_alloc3d(3, ncohorts, nvertsp);
 	VERTinfo = (double ***)d_alloc3d(3, ncohorts, nvertsp);
-	
+
 	/* Set up arrays for migration out of model domain; total system state;
 	other vertebrate state info, processes, and reproduction parameters.
 	*/
-	
+
 	/* Arrays - listed in alphabetical order for ease of access */
 	adults_spawning = (double *)d_alloc1d(nstock);
 	Age_Now = (int *)i_alloc1d(nvertsp);
@@ -381,22 +383,20 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	AGE_stock_struct_prop = (double ***)d_alloc3d(nstock, ncohorts, nvertsp);
 	bm->agingVERT = (double ****)d_alloc4d(3, nstock, ncohorts, nvertsp);
 	bm->agingMIG = (double **)d_alloc2d(ncohorts, nvertsp);
-		
+
 	BEDchange = (double ***)d_alloc3d(3, BEDchange_max_num, K_num_sed_type);
 	BED_scale = (double *)d_alloc1d(K_num_sed_type);
 	boxden = (double **)d_alloc2d(ncohorts, ncells);
 	boxVERTpopratio = (double *****)d_alloc5d(maxspage,ncohorts,nvertsp, nlayer, ncells);
-		
+
 	COVERid = (int *)i_alloc1d(K_num_cover_sp);
 	cover2guild = (int *)i_alloc1d(K_num_cover_sp);
 	currentden = (double ****)d_alloc4d(ncells, nlayer, ncohorts, nvertsp);
 
 	DIET_check = (int **)i_alloc2d(ntotsp, ntotsp);
-	distribVERT = (double ****)d_alloc4d(nvertsp, 2, 4, ncells);
 	distribVERT_VERTICAL = (double ****)d_alloc4d(nvertsp, 2, bm->wcnz, 2);
-	distribINVERT = (double ***)d_alloc3d(ninvmig, 4, ncells);
 	distribINVERT_VERTICAL = (double ***)d_alloc3d(ninvmig, bm->wcnz, 2);
-	
+
 	EndDay = (int *)i_alloc1d(nvertsp);
 	EndDayOld = (int *)i_alloc1d(nvertsp);
 	EATINGinfo = (double *)d_alloc1d(nprey);
@@ -406,7 +406,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	FEEDinfo = (double *)d_alloc1d(nprey);
 
 	GRAZEinfo = (double *)d_alloc1d(nprey);
-	
+
 	IndSpawn = (double *)d_alloc1d(ncohorts);
 	init_stock_struct_prop = (double ***)d_alloc3d(nstock, ncohorts, nvertsp);
 	initDATES = (int **)i_alloc2d(K_num_agecheck_id, bm->K_num_vert_sp);
@@ -418,9 +418,10 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	KDENR = (double **)d_alloc2d(bm->K_num_stocks_per_sp, nvertsp);
 	KMIGa_i = (double ***)d_alloc3d(3,ncohorts,nvertsp);
-	
+
+	bm->lastreg_prop = (double **)d_alloc2d(bm->K_num_reg, ntotsp+1);
 	leftden = (double **)d_alloc2d(ncohorts,nvertsp);
-	
+
 	MigIOBox = (double ****)d_alloc4d(nummigsp, 2, 3, ncells);
 	MigrateIO = (double ****)d_alloc4d(num_mig_param, 3, 2, nummigsp);
 	MigrateAway =(int ***)i_alloc3d(nummigsp, 2, 3);
@@ -429,12 +430,12 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	MIGRATEid = (int *)i_alloc1d(nummigsp);
 	Migration = (double ****)d_alloc4d(3, ncohorts, 3, nummigsp);
 	MIGrecruit = (double **)d_alloc2d(3, nvertsp);
-	
+
 	newden = (double ****)d_alloc4d(ncells, nlayer, ncohorts, nvertsp);
 	nSTOCK = (int **)i_alloc2d(maxspage, nstock);
 	num_recruits = (double ***)d_alloc3d(nvertsp, bm->wcnz, bm->nbox);
 	num_recruits_old = (double ***)d_alloc3d(nvertsp, bm->wcnz, bm->nbox);
-	
+
 	preyamt = (double **)d_alloc2d(ncells, i);
 	PREYinfo = (double *)d_alloc1d(nprey);
 	prop_mig = (double ***)d_alloc3d(3,ncohorts,nvertsp);
@@ -452,7 +453,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	bm->regID = (int *)i_alloc1d(bm->nbox);
 	bm->reg_prop = (double **)d_alloc2d(bm->K_num_reg, ntotsp+1);
 	roc = (double **)d_alloc2d(ncohorts, ncells);
-	
+
 	Schange = (double **)d_alloc2d(3, Schange_max_num);
 	shiftVERT = (double ***)d_alloc3d(3, ncohorts, nvertsp);
 	shiftVERTON = (int *)i_alloc1d(nvertsp);
@@ -491,10 +492,10 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	WrapOld = (int *)i_alloc1d(nvertsp);
 
 	/* Set indices of all tracers and variables */
-	InitialiseArrays(bm);	
+	InitialiseArrays(bm);
 
-	setTracerIndex(bm,llogfp);    
-	setEpibenIndex(bm,llogfp);  
+	setTracerIndex(bm,llogfp);
+	setEpibenIndex(bm,llogfp);
 	setDiagnosticIndex(bm, llogfp);
 	setFisheriesStatIndex(bm, llogfp);
 	getVertIndex(bm);
@@ -506,7 +507,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	if( verbose > 1)
 		printf("Checking settings\n");
-	
+
 	/* Check to see if feeding and movement schemes match assumptions, if don't
 	send out a warning */
 	if((k_migslow != 0.0) && (k_migslow != 1.0)){
@@ -519,7 +520,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			warn("initBiology: Density- and food-based movement assumes Holling II feeding, but a different pred_case has been selected for %s\n", bm->spNAME[b]);
 		}
 	}
-	
+
 	/* Populate arrays ***********************************************************/
 
 	/* Set biomass reporting region IDs */
@@ -530,45 +531,45 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Set temperature change parameters */
-	for(b=0; b<Tchange_max_num; b++){ 
+	for(b=0; b<Tchange_max_num; b++){
 		Tchange[b][start_id] = Tchange_starti[b];
 		Tchange[b][period_id] = Tchange_periodi[b];
 		Tchange[b][mult_id] = Tchange_multi[b];
 	}
 
 	/* Set salinity change parameters */
-	for(b=0; b<Schange_max_num; b++){ 
+	for(b=0; b<Schange_max_num; b++){
 		Schange[b][start_id] = Schange_starti[b];
 		Schange[b][period_id] = Schange_periodi[b];
 		Schange[b][mult_id] = Schange_multi[b];
 	}
 
 	/* Set up vertical differentials in effect of changing temperature and salinity */
-	for(b=0; b<Tchange_max_num; b++){ 
+	for(b=0; b<Tchange_max_num; b++){
 		for(k=0; k<bm->wcnz; k++){
 			checkspot = b*bm->wcnz + k;
 			Vchange[b][k][tempscale_id] = vertTchange_multi[checkspot];
 		}
 	}
-	for(b=Tchange_max_num; b<Vchange_max_num; b++){ 
+	for(b=Tchange_max_num; b<Vchange_max_num; b++){
 		for(k=0; k<bm->wcnz; k++){
 			Vchange[b][k][tempscale_id] = 1.0;
 		}
 	}
-	for(b=0; b<Schange_max_num; b++){ 
+	for(b=0; b<Schange_max_num; b++){
 		for(k=0; k<bm->wcnz; k++){
 			checkspot = b*bm->wcnz + k;
 			Vchange[b][k][saltscale_id] = vertSchange_multi[checkspot];
 		}
 	}
-	for(b=Schange_max_num; b<Vchange_max_num; b++){ 
+	for(b=Schange_max_num; b<Vchange_max_num; b++){
 		for(k=0; k<bm->wcnz; k++){
 			Vchange[b][k][saltscale_id] = 1.0;
 		}
 	}
 
 	/* Set up habitat degradation parameters */
-	for(b=0; b<BEDchange_max_num; b++){ 
+	for(b=0; b<BEDchange_max_num; b++){
 		BEDchange[reef_id][b][start_id] = REEFchange_starti[b];
 		BEDchange[reef_id][b][period_id] = REEFchange_periodi[b];
 		BEDchange[reef_id][b][mult_id] = REEFchange_multi[b];
@@ -599,43 +600,43 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->pSPVERTeat[FPS_id][prey][0][1] = pPREY2FPS1i[prey];
 		bm->pSPVERTeat[FPS_id][prey][1][0] = pPREY1FPS2i[prey];
 		bm->pSPVERTeat[FPS_id][prey][1][1] = pPREY2FPS2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for large planktivorous fish */
 		bm->pSPVERTeat[FPL_id][prey][0][0] = pPREY1FPL1i[prey];
 		bm->pSPVERTeat[FPL_id][prey][0][1] = pPREY2FPL1i[prey];
 		bm->pSPVERTeat[FPL_id][prey][1][0] = pPREY1FPL2i[prey];
 		bm->pSPVERTeat[FPL_id][prey][1][1] = pPREY2FPL2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for other planktivorous fish */
 		bm->pSPVERTeat[FPO_id][prey][0][0] = pPREY1FPO1i[prey];
 		bm->pSPVERTeat[FPO_id][prey][0][1] = pPREY2FPO1i[prey];
 		bm->pSPVERTeat[FPO_id][prey][1][0] = pPREY1FPO2i[prey];
 		bm->pSPVERTeat[FPO_id][prey][1][1] = pPREY2FPO2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for deep piscivorous fish */
 		bm->pSPVERTeat[FVD_id][prey][0][0] = pPREY1FVD1i[prey];
 		bm->pSPVERTeat[FVD_id][prey][0][1] = pPREY2FVD1i[prey];
 		bm->pSPVERTeat[FVD_id][prey][1][0] = pPREY1FVD2i[prey];
 		bm->pSPVERTeat[FVD_id][prey][1][1] = pPREY2FVD2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for vulnerable piscivorous fish */
 		bm->pSPVERTeat[FVV_id][prey][0][0] = pPREY1FVV1i[prey];
 		bm->pSPVERTeat[FVV_id][prey][0][1] = pPREY2FVV1i[prey];
 		bm->pSPVERTeat[FVV_id][prey][1][0] = pPREY1FVV2i[prey];
 		bm->pSPVERTeat[FVV_id][prey][1][1] = pPREY2FVV2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for shallow piscivorous fish */
 		bm->pSPVERTeat[FVS_id][prey][0][0] = pPREY1FVS1i[prey];
 		bm->pSPVERTeat[FVS_id][prey][0][1] = pPREY2FVS1i[prey];
 		bm->pSPVERTeat[FVS_id][prey][1][0] = pPREY1FVS2i[prey];
 		bm->pSPVERTeat[FVS_id][prey][1][1] = pPREY2FVS2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for large piscivorous fish (e.g. tuna) */
 		bm->pSPVERTeat[FVT_id][prey][0][0] = pPREY1FVT1i[prey];
 		bm->pSPVERTeat[FVT_id][prey][0][1] = pPREY2FVT1i[prey];
 		bm->pSPVERTeat[FVT_id][prey][1][0] = pPREY1FVT2i[prey];
 		bm->pSPVERTeat[FVT_id][prey][1][1] = pPREY2FVT2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for other tuna */
 		bm->pSPVERTeat[FVO_id][prey][0][0] = pPREY1FVO1i[prey];
 		bm->pSPVERTeat[FVO_id][prey][0][1] = pPREY2FVO1i[prey];
@@ -653,149 +654,149 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->pSPVERTeat[FMM_id][prey][0][1] = pPREY2FMM1i[prey];
 		bm->pSPVERTeat[FMM_id][prey][1][0] = pPREY1FMM2i[prey];
 		bm->pSPVERTeat[FMM_id][prey][1][1] = pPREY2FMM2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for non-migratory mesopelagics */
 		bm->pSPVERTeat[FMN_id][prey][0][0] = pPREY1FMN1i[prey];
 		bm->pSPVERTeat[FMN_id][prey][0][1] = pPREY2FMN1i[prey];
 		bm->pSPVERTeat[FMN_id][prey][1][0] = pPREY1FMN2i[prey];
 		bm->pSPVERTeat[FMN_id][prey][1][1] = pPREY2FMN2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for benthopelagics */
 		bm->pSPVERTeat[FBP_id][prey][0][0] = pPREY1FBP1i[prey];
 		bm->pSPVERTeat[FBP_id][prey][0][1] = pPREY2FBP1i[prey];
 		bm->pSPVERTeat[FBP_id][prey][1][0] = pPREY1FBP2i[prey];
 		bm->pSPVERTeat[FBP_id][prey][1][1] = pPREY2FBP2i[prey];
-	
+
 		/* vertebrate prey feeding preference array for deep demersal fish */
 		bm->pSPVERTeat[FDD_id][prey][0][0] = pPREY1FDD1i[prey];
 		bm->pSPVERTeat[FDD_id][prey][0][1] = pPREY2FDD1i[prey];
 		bm->pSPVERTeat[FDD_id][prey][1][0] = pPREY1FDD2i[prey];
 		bm->pSPVERTeat[FDD_id][prey][1][1] = pPREY2FDD2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for shallow demersal fish */
 		bm->pSPVERTeat[FDS_id][prey][0][0] = pPREY1FDS1i[prey];
 		bm->pSPVERTeat[FDS_id][prey][0][1] = pPREY2FDS1i[prey];
 		bm->pSPVERTeat[FDS_id][prey][1][0] = pPREY1FDS2i[prey];
 		bm->pSPVERTeat[FDS_id][prey][1][1] = pPREY2FDS2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for other shallow demersal
 		fish (e.g. flathead) */
 		bm->pSPVERTeat[FDB_id][prey][0][0] = pPREY1FDB1i[prey];
 		bm->pSPVERTeat[FDB_id][prey][0][1] = pPREY2FDB1i[prey];
 		bm->pSPVERTeat[FDB_id][prey][1][0] = pPREY1FDB2i[prey];
 		bm->pSPVERTeat[FDB_id][prey][1][1] = pPREY2FDB2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for other deep demersal
 		fish (e.g. ling) */
 		bm->pSPVERTeat[FDC_id][prey][0][0] = pPREY1FDC1i[prey];
 		bm->pSPVERTeat[FDC_id][prey][0][1] = pPREY2FDC1i[prey];
 		bm->pSPVERTeat[FDC_id][prey][1][0] = pPREY1FDC2i[prey];
 		bm->pSPVERTeat[FDC_id][prey][1][1] = pPREY2FDC2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for long-lived deep demersal
 		fish (e.g. orange roughy) */
 		bm->pSPVERTeat[FDO_id][prey][0][0] = pPREY1FDO1i[prey];
 		bm->pSPVERTeat[FDO_id][prey][0][1] = pPREY2FDO1i[prey];
 		bm->pSPVERTeat[FDO_id][prey][1][0] = pPREY1FDO2i[prey];
 		bm->pSPVERTeat[FDO_id][prey][1][1] = pPREY2FDO2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for herbivorous/estuarine demersal fish */
 		bm->pSPVERTeat[FDE_id][prey][0][0] = pPREY1FDE1i[prey];
 		bm->pSPVERTeat[FDE_id][prey][0][1] = pPREY2FDE1i[prey];
 		bm->pSPVERTeat[FDE_id][prey][1][0] = pPREY1FDE2i[prey];
 		bm->pSPVERTeat[FDE_id][prey][1][1] = pPREY2FDE2i[prey];
-				
+
 		/* vertebrate prey feeding preference array for flat deep demersal fish */
 		bm->pSPVERTeat[FDF_id][prey][0][0] = pPREY1FDF1i[prey];
 		bm->pSPVERTeat[FDF_id][prey][0][1] = pPREY2FDF1i[prey];
 		bm->pSPVERTeat[FDF_id][prey][1][0] = pPREY1FDF2i[prey];
 		bm->pSPVERTeat[FDF_id][prey][1][1] = pPREY2FDF2i[prey];
-				
+
 		/* vertebrate prey feeding preference array for protected demersal fish */
 		bm->pSPVERTeat[FDP_id][prey][0][0] = pPREY1FDP1i[prey];
 		bm->pSPVERTeat[FDP_id][prey][0][1] = pPREY2FDP1i[prey];
 		bm->pSPVERTeat[FDP_id][prey][1][0] = pPREY1FDP2i[prey];
 		bm->pSPVERTeat[FDP_id][prey][1][1] = pPREY2FDP2i[prey];
-				
+
 		/* vertebrate prey feeding preference array for miscellaneous demersal fish */
 		bm->pSPVERTeat[FDM_id][prey][0][0] = pPREY1FDM1i[prey];
 		bm->pSPVERTeat[FDM_id][prey][0][1] = pPREY2FDM1i[prey];
 		bm->pSPVERTeat[FDM_id][prey][1][0] = pPREY1FDM2i[prey];
 		bm->pSPVERTeat[FDM_id][prey][1][1] = pPREY2FDM2i[prey];
-				
+
 		/* vertebrate prey feeding preference array for demersal sharks */
 		bm->pSPVERTeat[SHD_id][prey][0][0] = pPREY1SHD1i[prey];
 		bm->pSPVERTeat[SHD_id][prey][0][1] = pPREY2SHD1i[prey];
 		bm->pSPVERTeat[SHD_id][prey][1][0] = pPREY1SHD2i[prey];
 		bm->pSPVERTeat[SHD_id][prey][1][1] = pPREY2SHD2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for dogfish */
 		bm->pSPVERTeat[SHC_id][prey][0][0] = pPREY1SHC1i[prey];
 		bm->pSPVERTeat[SHC_id][prey][0][1] = pPREY2SHC1i[prey];
 		bm->pSPVERTeat[SHC_id][prey][1][0] = pPREY1SHC2i[prey];
 		bm->pSPVERTeat[SHC_id][prey][1][1] = pPREY2SHC2i[prey];
-		
-		/* vertebrate prey feeding preference array for other demersal sharks 
+
+		/* vertebrate prey feeding preference array for other demersal sharks
 		(e.g. gummy shark) */
 		bm->pSPVERTeat[SHB_id][prey][0][0] = pPREY1SHB1i[prey];
 		bm->pSPVERTeat[SHB_id][prey][0][1] = pPREY2SHB1i[prey];
 		bm->pSPVERTeat[SHB_id][prey][1][0] = pPREY1SHB2i[prey];
 		bm->pSPVERTeat[SHB_id][prey][1][1] = pPREY2SHB2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for pelagic sharks */
 		bm->pSPVERTeat[SHP_id][prey][0][0] = pPREY1SHP1i[prey];
 		bm->pSPVERTeat[SHP_id][prey][0][1] = pPREY2SHP1i[prey];
 		bm->pSPVERTeat[SHP_id][prey][1][0] = pPREY1SHP2i[prey];
 		bm->pSPVERTeat[SHP_id][prey][1][1] = pPREY2SHP2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for reef sharks */
 		bm->pSPVERTeat[SHR_id][prey][0][0] = pPREY1SHR1i[prey];
 		bm->pSPVERTeat[SHR_id][prey][0][1] = pPREY2SHR1i[prey];
 		bm->pSPVERTeat[SHR_id][prey][1][0] = pPREY1SHR2i[prey];
 		bm->pSPVERTeat[SHR_id][prey][1][1] = pPREY2SHR2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for skates and rays */
 		bm->pSPVERTeat[SSK_id][prey][0][0] = pPREY1SSK1i[prey];
 		bm->pSPVERTeat[SSK_id][prey][0][1] = pPREY2SSK1i[prey];
 		bm->pSPVERTeat[SSK_id][prey][1][0] = pPREY1SSK2i[prey];
 		bm->pSPVERTeat[SSK_id][prey][1][1] = pPREY2SSK2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for seabirds */
 		bm->pSPVERTeat[SB_id][prey][0][0] = pPREY1SB1i[prey];
 		bm->pSPVERTeat[SB_id][prey][0][1] = pPREY2SB1i[prey];
 		bm->pSPVERTeat[SB_id][prey][1][0] = pPREY1SB2i[prey];
 		bm->pSPVERTeat[SB_id][prey][1][1] = pPREY2SB2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for penguins */
 		bm->pSPVERTeat[SP_id][prey][0][0] = pPREY1SP1i[prey];
 		bm->pSPVERTeat[SP_id][prey][0][1] = pPREY2SP1i[prey];
 		bm->pSPVERTeat[SP_id][prey][1][0] = pPREY1SP2i[prey];
 		bm->pSPVERTeat[SP_id][prey][1][1] = pPREY2SP2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for reptiles */
 		bm->pSPVERTeat[REP_id][prey][0][0] = pPREY1REP1i[prey];
 		bm->pSPVERTeat[REP_id][prey][0][1] = pPREY2REP1i[prey];
 		bm->pSPVERTeat[REP_id][prey][1][0] = pPREY1REP2i[prey];
 		bm->pSPVERTeat[REP_id][prey][1][1] = pPREY2REP2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for pinnipeds */
 		bm->pSPVERTeat[PIN_id][prey][0][0] = pPREY1PIN1i[prey];
 		bm->pSPVERTeat[PIN_id][prey][0][1] = pPREY2PIN1i[prey];
 		bm->pSPVERTeat[PIN_id][prey][1][0] = pPREY1PIN2i[prey];
 		bm->pSPVERTeat[PIN_id][prey][1][1] = pPREY2PIN2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for dugongs */
 		bm->pSPVERTeat[WDG_id][prey][0][0] = pPREY1WDG1i[prey];
 		bm->pSPVERTeat[WDG_id][prey][0][1] = pPREY2WDG1i[prey];
 		bm->pSPVERTeat[WDG_id][prey][1][0] = pPREY1WDG2i[prey];
 		bm->pSPVERTeat[WDG_id][prey][1][1] = pPREY2WDG2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for baleen whales */
 		bm->pSPVERTeat[WHB_id][prey][0][0] = pPREY1WHB1i[prey];
 		bm->pSPVERTeat[WHB_id][prey][0][1] = pPREY2WHB1i[prey];
 		bm->pSPVERTeat[WHB_id][prey][1][0] = pPREY1WHB2i[prey];
 		bm->pSPVERTeat[WHB_id][prey][1][1] = pPREY2WHB2i[prey];
-		
+
 		/* vertebrate prey feeding preference array for small toothed whales */
 		bm->pSPVERTeat[WHS_id][prey][0][0] = pPREY1WHS1i[prey];
 		bm->pSPVERTeat[WHS_id][prey][0][1] = pPREY2WHS1i[prey];
@@ -876,7 +877,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
-	
+
 	/* Enter diet parameters for fish catch */
 	for(pred=0; pred<bm->K_num_vert_sp; pred++){
 		for(prey=0; prey<bm->K_num_vert_sp; prey++){
@@ -887,7 +888,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
-	
+
 	for(prey=0; prey<bm->K_num_vert_sp; prey++){
 		for(chrtstage=0; chrtstage<2; chrtstage++){
 			for(preyage=0; preyage<2; preyage++){
@@ -909,8 +910,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	bm->pFLEET[PIN_id][netSH_id] = p_netPIN;
 	bm->pFLEET[PIN_id][dtrawlFD_id] = p_trawlPIN;
 	bm->pFLEET[PIN_id][dtrawlFDB_id] = p_trawlPIN;
-	bm->pFLEET[PIN_id][midwcFP_id] = p_mtrawlPIN; 
-	bm->pFLEET[PIN_id][midwcFD_id] = p_mtrawlPIN; 
+	bm->pFLEET[PIN_id][midwcFP_id] = p_mtrawlPIN;
+	bm->pFLEET[PIN_id][midwcFD_id] = p_mtrawlPIN;
 
 	bm->pFLEET[WHT_id][dlineFD_id] = p_lineWHT;
 	bm->pFLEET[WHT_id][dlineFVS_id] = p_lineWHT;
@@ -1011,7 +1012,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->pSPageeat[FMM_id][b][BGageAGE_PREY_id] = p_BGFMMi[b];
 		bm->pSPageeat[FMM_id][b][BMageAGE_PREY_id] = p_BMFMMi[b];
 		bm->pSPageeat[FMM_id][b][BMLageAGE_PREY_id] = p_BMLFMMi[b];
-		
+
 		bm->pSPageeat[FDD_id][b][ZGageAGE_PREY_id] = p_ZGFDDi[b];
 		bm->pSPageeat[FDD_id][b][ZLageAGE_PREY_id] = p_ZLFDDi[b];
 		bm->pSPageeat[FDD_id][b][ZMageAGE_PREY_id] = p_ZMFDDi[b];
@@ -1145,7 +1146,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->pSPageeat[SHR_id][b][BMLageAGE_PREY_id] = p_BMLSHRi[b];
 
 	}
-	
+
 	for(b=0; b<ncohorts; b++){
 		/* Vertebrate consumption parameters */
 		bm->C_spVERT[FPL_id][b] = C_FPLi[b];
@@ -1260,7 +1261,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	for(b=0; b<4; b++){
-		/* Implicit seabird and marine mammal induced mortality per quarter 
+		/* Implicit seabird and marine mammal induced mortality per quarter
 		(converted to per second from per day in actual mortality routine) */
 		bm->mS[FPS_id][b][0] = mS_SBFPSi[b];
 		bm->mS[FPL_id][b][0] = mS_SBFPLi[b];
@@ -1272,8 +1273,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->mS[FDS_id][b][0] = mS_SBFDSi[b];
 		bm->mS[FDE_id][b][0] = mS_SBFDEi[b];
 		bm->mS[FDB_id][b][0] = mS_SBFDBi[b];
-	
-		/* Implicit large fish induced mortality per quarter 
+
+		/* Implicit large fish induced mortality per quarter
 		(converted to per second from per day in actual mortality routine)*/
 		bm->mS[FPS_id][b][1] = mS_FDFPSi[b];
 		bm->mS[FPL_id][b][1] = mS_FDFPLi[b];
@@ -1294,8 +1295,10 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->mS[FDF_id][b][1] = mS_FDFDFi[b];
 		bm->mS[FDC_id][b][1] = mS_FDFDCi[b];
 		bm->mS[FDO_id][b][1] = mS_FDFDOi[b];
-		bm->mS[SHB_id][b][1] = mS_FDSHBi[b];		
+		bm->mS[SHB_id][b][1] = mS_FDSHBi[b];
 	}
+
+	printf("1st bm->SP_prms: %e\n", bm->SP_prms[0][hstockstruct_id]);
 
 	for(b=0; b<bm->nbox; b++) {
 		/* Populate recruitment spatial distribution array */
@@ -1336,354 +1339,354 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->recruit_hdistrib[b][WHS_id] = WHS_recruit_hdistribi[b];
 
 		/* Migration matrices for large planktivorous fish */
-		distribVERT[b][0][1][FPL_id] = FFPL_S1i[b];
-		distribVERT[b][1][1][FPL_id] = FFPL_S2i[b];
-		distribVERT[b][2][1][FPL_id] = FFPL_S3i[b];
-		distribVERT[b][3][1][FPL_id] = FFPL_S4i[b];
-		distribVERT[b][0][0][FPL_id] = FFPL_S1juvi[b];
-		distribVERT[b][1][0][FPL_id] = FFPL_S2juvi[b];
-		distribVERT[b][2][0][FPL_id] = FFPL_S3juvi[b];
-		distribVERT[b][3][0][FPL_id] = FFPL_S4juvi[b];
+		bm->distribVERT[b][0][1][FPL_id] = FFPL_S1i[b];
+		bm->distribVERT[b][1][1][FPL_id] = FFPL_S2i[b];
+		bm->distribVERT[b][2][1][FPL_id] = FFPL_S3i[b];
+		bm->distribVERT[b][3][1][FPL_id] = FFPL_S4i[b];
+		bm->distribVERT[b][0][0][FPL_id] = FFPL_S1juvi[b];
+		bm->distribVERT[b][1][0][FPL_id] = FFPL_S2juvi[b];
+		bm->distribVERT[b][2][0][FPL_id] = FFPL_S3juvi[b];
+		bm->distribVERT[b][3][0][FPL_id] = FFPL_S4juvi[b];
 		/* Migration matrices for small planktivorous fish */
-		distribVERT[b][0][1][FPS_id] = FFPS_S1i[b];
-		distribVERT[b][1][1][FPS_id] = FFPS_S2i[b];
-		distribVERT[b][2][1][FPS_id] = FFPS_S3i[b];
-		distribVERT[b][3][1][FPS_id] = FFPS_S4i[b];
-		distribVERT[b][0][0][FPS_id] = FFPS_S1juvi[b];
-		distribVERT[b][1][0][FPS_id] = FFPS_S2juvi[b];
-		distribVERT[b][2][0][FPS_id] = FFPS_S3juvi[b];
-		distribVERT[b][3][0][FPS_id] = FFPS_S4juvi[b];
+		bm->distribVERT[b][0][1][FPS_id] = FFPS_S1i[b];
+		bm->distribVERT[b][1][1][FPS_id] = FFPS_S2i[b];
+		bm->distribVERT[b][2][1][FPS_id] = FFPS_S3i[b];
+		bm->distribVERT[b][3][1][FPS_id] = FFPS_S4i[b];
+		bm->distribVERT[b][0][0][FPS_id] = FFPS_S1juvi[b];
+		bm->distribVERT[b][1][0][FPS_id] = FFPS_S2juvi[b];
+		bm->distribVERT[b][2][0][FPS_id] = FFPS_S3juvi[b];
+		bm->distribVERT[b][3][0][FPS_id] = FFPS_S4juvi[b];
 		/* Migration matrices for other planktivorous fish */
-		distribVERT[b][0][1][FPO_id] = FFPO_S1i[b];
-		distribVERT[b][1][1][FPO_id] = FFPO_S2i[b];
-		distribVERT[b][2][1][FPO_id] = FFPO_S3i[b];
-		distribVERT[b][3][1][FPO_id] = FFPO_S4i[b];
-		distribVERT[b][0][0][FPO_id] = FFPO_S1juvi[b];
-		distribVERT[b][1][0][FPO_id] = FFPO_S2juvi[b];
-		distribVERT[b][2][0][FPO_id] = FFPO_S3juvi[b];
-		distribVERT[b][3][0][FPO_id] = FFPO_S4juvi[b];
+		bm->distribVERT[b][0][1][FPO_id] = FFPO_S1i[b];
+		bm->distribVERT[b][1][1][FPO_id] = FFPO_S2i[b];
+		bm->distribVERT[b][2][1][FPO_id] = FFPO_S3i[b];
+		bm->distribVERT[b][3][1][FPO_id] = FFPO_S4i[b];
+		bm->distribVERT[b][0][0][FPO_id] = FFPO_S1juvi[b];
+		bm->distribVERT[b][1][0][FPO_id] = FFPO_S2juvi[b];
+		bm->distribVERT[b][2][0][FPO_id] = FFPO_S3juvi[b];
+		bm->distribVERT[b][3][0][FPO_id] = FFPO_S4juvi[b];
 		/* Migration matrices for deep piscivorous fish */
-		distribVERT[b][0][1][FVD_id] = FFVD_S1i[b];
-		distribVERT[b][1][1][FVD_id] = FFVD_S2i[b];
-		distribVERT[b][2][1][FVD_id] = FFVD_S3i[b];
-		distribVERT[b][3][1][FVD_id] = FFVD_S4i[b];
-		distribVERT[b][0][0][FVD_id] = FFVD_S1juvi[b];
-		distribVERT[b][1][0][FVD_id] = FFVD_S2juvi[b];
-		distribVERT[b][2][0][FVD_id] = FFVD_S3juvi[b];
-		distribVERT[b][3][0][FVD_id] = FFVD_S4juvi[b];
+		bm->distribVERT[b][0][1][FVD_id] = FFVD_S1i[b];
+		bm->distribVERT[b][1][1][FVD_id] = FFVD_S2i[b];
+		bm->distribVERT[b][2][1][FVD_id] = FFVD_S3i[b];
+		bm->distribVERT[b][3][1][FVD_id] = FFVD_S4i[b];
+		bm->distribVERT[b][0][0][FVD_id] = FFVD_S1juvi[b];
+		bm->distribVERT[b][1][0][FVD_id] = FFVD_S2juvi[b];
+		bm->distribVERT[b][2][0][FVD_id] = FFVD_S3juvi[b];
+		bm->distribVERT[b][3][0][FVD_id] = FFVD_S4juvi[b];
 		/* Migration matrices for vulnerable piscivorous fish */
-		distribVERT[b][0][1][FVV_id] = FFVV_S1i[b];
-		distribVERT[b][1][1][FVV_id] = FFVV_S2i[b];
-		distribVERT[b][2][1][FVV_id] = FFVV_S3i[b];
-		distribVERT[b][3][1][FVV_id] = FFVV_S4i[b];
-		distribVERT[b][0][0][FVV_id] = FFVV_S1juvi[b];
-		distribVERT[b][1][0][FVV_id] = FFVV_S2juvi[b];
-		distribVERT[b][2][0][FVV_id] = FFVV_S3juvi[b];
-		distribVERT[b][3][0][FVV_id] = FFVV_S4juvi[b];
+		bm->distribVERT[b][0][1][FVV_id] = FFVV_S1i[b];
+		bm->distribVERT[b][1][1][FVV_id] = FFVV_S2i[b];
+		bm->distribVERT[b][2][1][FVV_id] = FFVV_S3i[b];
+		bm->distribVERT[b][3][1][FVV_id] = FFVV_S4i[b];
+		bm->distribVERT[b][0][0][FVV_id] = FFVV_S1juvi[b];
+		bm->distribVERT[b][1][0][FVV_id] = FFVV_S2juvi[b];
+		bm->distribVERT[b][2][0][FVV_id] = FFVV_S3juvi[b];
+		bm->distribVERT[b][3][0][FVV_id] = FFVV_S4juvi[b];
 		/* Migration matrices for shallow piscivorous fish */
-		distribVERT[b][0][1][FVS_id] = FFVS_S1i[b];
-		distribVERT[b][1][1][FVS_id] = FFVS_S2i[b];
-		distribVERT[b][2][1][FVS_id] = FFVS_S3i[b];
-		distribVERT[b][3][1][FVS_id] = FFVS_S4i[b];
-		distribVERT[b][0][0][FVS_id] = FFVS_S1juvi[b];
-		distribVERT[b][1][0][FVS_id] = FFVS_S2juvi[b];
-		distribVERT[b][2][0][FVS_id] = FFVS_S3juvi[b];
-		distribVERT[b][3][0][FVS_id] = FFVS_S4juvi[b];
+		bm->distribVERT[b][0][1][FVS_id] = FFVS_S1i[b];
+		bm->distribVERT[b][1][1][FVS_id] = FFVS_S2i[b];
+		bm->distribVERT[b][2][1][FVS_id] = FFVS_S3i[b];
+		bm->distribVERT[b][3][1][FVS_id] = FFVS_S4i[b];
+		bm->distribVERT[b][0][0][FVS_id] = FFVS_S1juvi[b];
+		bm->distribVERT[b][1][0][FVS_id] = FFVS_S2juvi[b];
+		bm->distribVERT[b][2][0][FVS_id] = FFVS_S3juvi[b];
+		bm->distribVERT[b][3][0][FVS_id] = FFVS_S4juvi[b];
 		/* Migration matrices for large piscivorous fish */
-		distribVERT[b][0][1][FVT_id] = FFVT_S1i[b];
-		distribVERT[b][1][1][FVT_id] = FFVT_S2i[b];
-		distribVERT[b][2][1][FVT_id] = FFVT_S3i[b];
-		distribVERT[b][3][1][FVT_id] = FFVT_S4i[b];
-		distribVERT[b][0][0][FVT_id] = FFVT_S1juvi[b];
-		distribVERT[b][1][0][FVT_id] = FFVT_S2juvi[b];
-		distribVERT[b][2][0][FVT_id] = FFVT_S3juvi[b];
-		distribVERT[b][3][0][FVT_id] = FFVT_S4juvi[b];
+		bm->distribVERT[b][0][1][FVT_id] = FFVT_S1i[b];
+		bm->distribVERT[b][1][1][FVT_id] = FFVT_S2i[b];
+		bm->distribVERT[b][2][1][FVT_id] = FFVT_S3i[b];
+		bm->distribVERT[b][3][1][FVT_id] = FFVT_S4i[b];
+		bm->distribVERT[b][0][0][FVT_id] = FFVT_S1juvi[b];
+		bm->distribVERT[b][1][0][FVT_id] = FFVT_S2juvi[b];
+		bm->distribVERT[b][2][0][FVT_id] = FFVT_S3juvi[b];
+		bm->distribVERT[b][3][0][FVT_id] = FFVT_S4juvi[b];
 		/* Migration matrices for other tuna */
-		distribVERT[b][0][1][FVO_id] = FFVO_S1i[b];
-		distribVERT[b][1][1][FVO_id] = FFVO_S2i[b];
-		distribVERT[b][2][1][FVO_id] = FFVO_S3i[b];
-		distribVERT[b][3][1][FVO_id] = FFVO_S4i[b];
-		distribVERT[b][0][0][FVO_id] = FFVO_S1juvi[b];
-		distribVERT[b][1][0][FVO_id] = FFVO_S2juvi[b];
-		distribVERT[b][2][0][FVO_id] = FFVO_S3juvi[b];
-		distribVERT[b][3][0][FVO_id] = FFVO_S4juvi[b];
+		bm->distribVERT[b][0][1][FVO_id] = FFVO_S1i[b];
+		bm->distribVERT[b][1][1][FVO_id] = FFVO_S2i[b];
+		bm->distribVERT[b][2][1][FVO_id] = FFVO_S3i[b];
+		bm->distribVERT[b][3][1][FVO_id] = FFVO_S4i[b];
+		bm->distribVERT[b][0][0][FVO_id] = FFVO_S1juvi[b];
+		bm->distribVERT[b][1][0][FVO_id] = FFVO_S2juvi[b];
+		bm->distribVERT[b][2][0][FVO_id] = FFVO_S3juvi[b];
+		bm->distribVERT[b][3][0][FVO_id] = FFVO_S4juvi[b];
 		/* Migration matrices for other piscivorous fish */
-		distribVERT[b][0][1][FVB_id] = FFVB_S1i[b];
-		distribVERT[b][1][1][FVB_id] = FFVB_S2i[b];
-		distribVERT[b][2][1][FVB_id] = FFVB_S3i[b];
-		distribVERT[b][3][1][FVB_id] = FFVB_S4i[b];
-		distribVERT[b][0][0][FVB_id] = FFVB_S1juvi[b];
-		distribVERT[b][1][0][FVB_id] = FFVB_S2juvi[b];
-		distribVERT[b][2][0][FVB_id] = FFVB_S3juvi[b];
-		distribVERT[b][3][0][FVB_id] = FFVB_S4juvi[b];
+		bm->distribVERT[b][0][1][FVB_id] = FFVB_S1i[b];
+		bm->distribVERT[b][1][1][FVB_id] = FFVB_S2i[b];
+		bm->distribVERT[b][2][1][FVB_id] = FFVB_S3i[b];
+		bm->distribVERT[b][3][1][FVB_id] = FFVB_S4i[b];
+		bm->distribVERT[b][0][0][FVB_id] = FFVB_S1juvi[b];
+		bm->distribVERT[b][1][0][FVB_id] = FFVB_S2juvi[b];
+		bm->distribVERT[b][2][0][FVB_id] = FFVB_S3juvi[b];
+		bm->distribVERT[b][3][0][FVB_id] = FFVB_S4juvi[b];
 		/* Migration matrices for migratory mesopelagic fish */
-		distribVERT[b][0][1][FMM_id] = FFMM_S1i[b];
-		distribVERT[b][1][1][FMM_id] = FFMM_S2i[b];
-		distribVERT[b][2][1][FMM_id] = FFMM_S3i[b];
-		distribVERT[b][3][1][FMM_id] = FFMM_S4i[b];
-		distribVERT[b][0][0][FMM_id] = FFMM_S1juvi[b];
-		distribVERT[b][1][0][FMM_id] = FFMM_S2juvi[b];
-		distribVERT[b][2][0][FMM_id] = FFMM_S3juvi[b];
-		distribVERT[b][3][0][FMM_id] = FFMM_S4juvi[b];
+		bm->distribVERT[b][0][1][FMM_id] = FFMM_S1i[b];
+		bm->distribVERT[b][1][1][FMM_id] = FFMM_S2i[b];
+		bm->distribVERT[b][2][1][FMM_id] = FFMM_S3i[b];
+		bm->distribVERT[b][3][1][FMM_id] = FFMM_S4i[b];
+		bm->distribVERT[b][0][0][FMM_id] = FFMM_S1juvi[b];
+		bm->distribVERT[b][1][0][FMM_id] = FFMM_S2juvi[b];
+		bm->distribVERT[b][2][0][FMM_id] = FFMM_S3juvi[b];
+		bm->distribVERT[b][3][0][FMM_id] = FFMM_S4juvi[b];
 		/* Migration matrices for non-migratory mesopelagic fish */
-		distribVERT[b][0][1][FMN_id] = FFMN_S1i[b];
-		distribVERT[b][1][1][FMN_id] = FFMN_S2i[b];
-		distribVERT[b][2][1][FMN_id] = FFMN_S3i[b];
-		distribVERT[b][3][1][FMN_id] = FFMN_S4i[b];
-		distribVERT[b][0][0][FMN_id] = FFMN_S1juvi[b];
-		distribVERT[b][1][0][FMN_id] = FFMN_S2juvi[b];
-		distribVERT[b][2][0][FMN_id] = FFMN_S3juvi[b];
-		distribVERT[b][3][0][FMN_id] = FFMN_S4juvi[b];
+		bm->distribVERT[b][0][1][FMN_id] = FFMN_S1i[b];
+		bm->distribVERT[b][1][1][FMN_id] = FFMN_S2i[b];
+		bm->distribVERT[b][2][1][FMN_id] = FFMN_S3i[b];
+		bm->distribVERT[b][3][1][FMN_id] = FFMN_S4i[b];
+		bm->distribVERT[b][0][0][FMN_id] = FFMN_S1juvi[b];
+		bm->distribVERT[b][1][0][FMN_id] = FFMN_S2juvi[b];
+		bm->distribVERT[b][2][0][FMN_id] = FFMN_S3juvi[b];
+		bm->distribVERT[b][3][0][FMN_id] = FFMN_S4juvi[b];
 		/* Migration matrices for benthopelagic fish */
-		distribVERT[b][0][1][FBP_id] = FFBP_S1i[b];
-		distribVERT[b][1][1][FBP_id] = FFBP_S2i[b];
-		distribVERT[b][2][1][FBP_id] = FFBP_S3i[b];
-		distribVERT[b][3][1][FBP_id] = FFBP_S4i[b];
-		distribVERT[b][0][0][FBP_id] = FFBP_S1juvi[b];
-		distribVERT[b][1][0][FBP_id] = FFBP_S2juvi[b];
-		distribVERT[b][2][0][FBP_id] = FFBP_S3juvi[b];
-		distribVERT[b][3][0][FBP_id] = FFBP_S4juvi[b];
+		bm->distribVERT[b][0][1][FBP_id] = FFBP_S1i[b];
+		bm->distribVERT[b][1][1][FBP_id] = FFBP_S2i[b];
+		bm->distribVERT[b][2][1][FBP_id] = FFBP_S3i[b];
+		bm->distribVERT[b][3][1][FBP_id] = FFBP_S4i[b];
+		bm->distribVERT[b][0][0][FBP_id] = FFBP_S1juvi[b];
+		bm->distribVERT[b][1][0][FBP_id] = FFBP_S2juvi[b];
+		bm->distribVERT[b][2][0][FBP_id] = FFBP_S3juvi[b];
+		bm->distribVERT[b][3][0][FBP_id] = FFBP_S4juvi[b];
 		/* Migration matrices for deep demersal fish */
-		distribVERT[b][0][1][FDD_id] = FFDD_S1i[b];
-		distribVERT[b][1][1][FDD_id] = FFDD_S2i[b];
-		distribVERT[b][2][1][FDD_id] = FFDD_S3i[b];
-		distribVERT[b][3][1][FDD_id] = FFDD_S4i[b];
-		distribVERT[b][0][0][FDD_id] = FFDD_S1juvi[b];
-		distribVERT[b][1][0][FDD_id] = FFDD_S2juvi[b];
-		distribVERT[b][2][0][FDD_id] = FFDD_S3juvi[b];
-		distribVERT[b][3][0][FDD_id] = FFDD_S4juvi[b];
+		bm->distribVERT[b][0][1][FDD_id] = FFDD_S1i[b];
+		bm->distribVERT[b][1][1][FDD_id] = FFDD_S2i[b];
+		bm->distribVERT[b][2][1][FDD_id] = FFDD_S3i[b];
+		bm->distribVERT[b][3][1][FDD_id] = FFDD_S4i[b];
+		bm->distribVERT[b][0][0][FDD_id] = FFDD_S1juvi[b];
+		bm->distribVERT[b][1][0][FDD_id] = FFDD_S2juvi[b];
+		bm->distribVERT[b][2][0][FDD_id] = FFDD_S3juvi[b];
+		bm->distribVERT[b][3][0][FDD_id] = FFDD_S4juvi[b];
 		/* Migration matrices for shallow demersal fish */
-		distribVERT[b][0][1][FDS_id] = FFDS_S1i[b];
-		distribVERT[b][1][1][FDS_id] = FFDS_S2i[b];
-		distribVERT[b][2][1][FDS_id] = FFDS_S3i[b];
-		distribVERT[b][3][1][FDS_id] = FFDS_S4i[b];
-		distribVERT[b][0][0][FDS_id] = FFDS_S1juvi[b];
-		distribVERT[b][1][0][FDS_id] = FFDS_S2juvi[b];
-		distribVERT[b][2][0][FDS_id] = FFDS_S3juvi[b];
-		distribVERT[b][3][0][FDS_id] = FFDS_S4juvi[b];
+		bm->distribVERT[b][0][1][FDS_id] = FFDS_S1i[b];
+		bm->distribVERT[b][1][1][FDS_id] = FFDS_S2i[b];
+		bm->distribVERT[b][2][1][FDS_id] = FFDS_S3i[b];
+		bm->distribVERT[b][3][1][FDS_id] = FFDS_S4i[b];
+		bm->distribVERT[b][0][0][FDS_id] = FFDS_S1juvi[b];
+		bm->distribVERT[b][1][0][FDS_id] = FFDS_S2juvi[b];
+		bm->distribVERT[b][2][0][FDS_id] = FFDS_S3juvi[b];
+		bm->distribVERT[b][3][0][FDS_id] = FFDS_S4juvi[b];
 		/* Migration matrices for other shallow demersal fish (e.g. flathead) */
-		distribVERT[b][0][1][FDB_id] = FFDB_S1i[b];
-		distribVERT[b][1][1][FDB_id] = FFDB_S2i[b];
-		distribVERT[b][2][1][FDB_id] = FFDB_S3i[b];
-		distribVERT[b][3][1][FDB_id] = FFDB_S4i[b];
-		distribVERT[b][0][0][FDB_id] = FFDB_S1juvi[b];
-		distribVERT[b][1][0][FDB_id] = FFDB_S2juvi[b];
-		distribVERT[b][2][0][FDB_id] = FFDB_S3juvi[b];
-		distribVERT[b][3][0][FDB_id] = FFDB_S4juvi[b];
+		bm->distribVERT[b][0][1][FDB_id] = FFDB_S1i[b];
+		bm->distribVERT[b][1][1][FDB_id] = FFDB_S2i[b];
+		bm->distribVERT[b][2][1][FDB_id] = FFDB_S3i[b];
+		bm->distribVERT[b][3][1][FDB_id] = FFDB_S4i[b];
+		bm->distribVERT[b][0][0][FDB_id] = FFDB_S1juvi[b];
+		bm->distribVERT[b][1][0][FDB_id] = FFDB_S2juvi[b];
+		bm->distribVERT[b][2][0][FDB_id] = FFDB_S3juvi[b];
+		bm->distribVERT[b][3][0][FDB_id] = FFDB_S4juvi[b];
 		/* Migration matrices for ther deep demersal fish
 		(e.g. Australian ling) */
-		distribVERT[b][0][1][FDC_id] = FFDC_S1i[b];
-		distribVERT[b][1][1][FDC_id] = FFDC_S2i[b];
-		distribVERT[b][2][1][FDC_id] = FFDC_S3i[b];
-		distribVERT[b][3][1][FDC_id] = FFDC_S4i[b];
-		distribVERT[b][0][0][FDC_id] = FFDC_S1juvi[b];
-		distribVERT[b][1][0][FDC_id] = FFDC_S2juvi[b];
-		distribVERT[b][2][0][FDC_id] = FFDC_S3juvi[b];
-		distribVERT[b][3][0][FDC_id] = FFDC_S4juvi[b];
+		bm->distribVERT[b][0][1][FDC_id] = FFDC_S1i[b];
+		bm->distribVERT[b][1][1][FDC_id] = FFDC_S2i[b];
+		bm->distribVERT[b][2][1][FDC_id] = FFDC_S3i[b];
+		bm->distribVERT[b][3][1][FDC_id] = FFDC_S4i[b];
+		bm->distribVERT[b][0][0][FDC_id] = FFDC_S1juvi[b];
+		bm->distribVERT[b][1][0][FDC_id] = FFDC_S2juvi[b];
+		bm->distribVERT[b][2][0][FDC_id] = FFDC_S3juvi[b];
+		bm->distribVERT[b][3][0][FDC_id] = FFDC_S4juvi[b];
 		/* Migration matrices for long-lived deep demersal fish
 		(e.g orange roughy) */
-		distribVERT[b][0][1][FDO_id] = FFDO_S1i[b];
-		distribVERT[b][1][1][FDO_id] = FFDO_S2i[b];
-		distribVERT[b][2][1][FDO_id] = FFDO_S3i[b];
-		distribVERT[b][3][1][FDO_id] = FFDO_S4i[b];
-		distribVERT[b][0][0][FDO_id] = FFDO_S1juvi[b];
-		distribVERT[b][1][0][FDO_id] = FFDO_S2juvi[b];
-		distribVERT[b][2][0][FDO_id] = FFDO_S3juvi[b];
-		distribVERT[b][3][0][FDO_id] = FFDO_S4juvi[b];
+		bm->distribVERT[b][0][1][FDO_id] = FFDO_S1i[b];
+		bm->distribVERT[b][1][1][FDO_id] = FFDO_S2i[b];
+		bm->distribVERT[b][2][1][FDO_id] = FFDO_S3i[b];
+		bm->distribVERT[b][3][1][FDO_id] = FFDO_S4i[b];
+		bm->distribVERT[b][0][0][FDO_id] = FFDO_S1juvi[b];
+		bm->distribVERT[b][1][0][FDO_id] = FFDO_S2juvi[b];
+		bm->distribVERT[b][2][0][FDO_id] = FFDO_S3juvi[b];
+		bm->distribVERT[b][3][0][FDO_id] = FFDO_S4juvi[b];
 		/* Migration matrices for herbivorous/estuarine demersal fish */
-		distribVERT[b][0][1][FDE_id] = FFDE_S1i[b];
-		distribVERT[b][1][1][FDE_id] = FFDE_S2i[b];
-		distribVERT[b][2][1][FDE_id] = FFDE_S3i[b];
-		distribVERT[b][3][1][FDE_id] = FFDE_S4i[b];
-		distribVERT[b][0][0][FDE_id] = FFDE_S1juvi[b];
-		distribVERT[b][1][0][FDE_id] = FFDE_S2juvi[b];
-		distribVERT[b][2][0][FDE_id] = FFDE_S3juvi[b];
-		distribVERT[b][3][0][FDE_id] = FFDE_S4juvi[b];
+		bm->distribVERT[b][0][1][FDE_id] = FFDE_S1i[b];
+		bm->distribVERT[b][1][1][FDE_id] = FFDE_S2i[b];
+		bm->distribVERT[b][2][1][FDE_id] = FFDE_S3i[b];
+		bm->distribVERT[b][3][1][FDE_id] = FFDE_S4i[b];
+		bm->distribVERT[b][0][0][FDE_id] = FFDE_S1juvi[b];
+		bm->distribVERT[b][1][0][FDE_id] = FFDE_S2juvi[b];
+		bm->distribVERT[b][2][0][FDE_id] = FFDE_S3juvi[b];
+		bm->distribVERT[b][3][0][FDE_id] = FFDE_S4juvi[b];
 		/* Migration matrices for flat deep demersal fish */
-		distribVERT[b][0][1][FDF_id] = FFDF_S1i[b];
-		distribVERT[b][1][1][FDF_id] = FFDF_S2i[b];
-		distribVERT[b][2][1][FDF_id] = FFDF_S3i[b];
-		distribVERT[b][3][1][FDF_id] = FFDF_S4i[b];
-		distribVERT[b][0][0][FDF_id] = FFDF_S1juvi[b];
-		distribVERT[b][1][0][FDF_id] = FFDF_S2juvi[b];
-		distribVERT[b][2][0][FDF_id] = FFDF_S3juvi[b];
-		distribVERT[b][3][0][FDF_id] = FFDF_S4juvi[b];
+		bm->distribVERT[b][0][1][FDF_id] = FFDF_S1i[b];
+		bm->distribVERT[b][1][1][FDF_id] = FFDF_S2i[b];
+		bm->distribVERT[b][2][1][FDF_id] = FFDF_S3i[b];
+		bm->distribVERT[b][3][1][FDF_id] = FFDF_S4i[b];
+		bm->distribVERT[b][0][0][FDF_id] = FFDF_S1juvi[b];
+		bm->distribVERT[b][1][0][FDF_id] = FFDF_S2juvi[b];
+		bm->distribVERT[b][2][0][FDF_id] = FFDF_S3juvi[b];
+		bm->distribVERT[b][3][0][FDF_id] = FFDF_S4juvi[b];
 		/* Migration matrices for protected demersal fish */
-		distribVERT[b][0][1][FDP_id] = FFDP_S1i[b];
-		distribVERT[b][1][1][FDP_id] = FFDP_S2i[b];
-		distribVERT[b][2][1][FDP_id] = FFDP_S3i[b];
-		distribVERT[b][3][1][FDP_id] = FFDP_S4i[b];
-		distribVERT[b][0][0][FDP_id] = FFDP_S1juvi[b];
-		distribVERT[b][1][0][FDP_id] = FFDP_S2juvi[b];
-		distribVERT[b][2][0][FDP_id] = FFDP_S3juvi[b];
-		distribVERT[b][3][0][FDP_id] = FFDP_S4juvi[b];
+		bm->distribVERT[b][0][1][FDP_id] = FFDP_S1i[b];
+		bm->distribVERT[b][1][1][FDP_id] = FFDP_S2i[b];
+		bm->distribVERT[b][2][1][FDP_id] = FFDP_S3i[b];
+		bm->distribVERT[b][3][1][FDP_id] = FFDP_S4i[b];
+		bm->distribVERT[b][0][0][FDP_id] = FFDP_S1juvi[b];
+		bm->distribVERT[b][1][0][FDP_id] = FFDP_S2juvi[b];
+		bm->distribVERT[b][2][0][FDP_id] = FFDP_S3juvi[b];
+		bm->distribVERT[b][3][0][FDP_id] = FFDP_S4juvi[b];
 		/* Migration matrices for miscellaneous demersal fish */
-		distribVERT[b][0][1][FDM_id] = FFDM_S1i[b];
-		distribVERT[b][1][1][FDM_id] = FFDM_S2i[b];
-		distribVERT[b][2][1][FDM_id] = FFDM_S3i[b];
-		distribVERT[b][3][1][FDM_id] = FFDM_S4i[b];
-		distribVERT[b][0][0][FDM_id] = FFDM_S1juvi[b];
-		distribVERT[b][1][0][FDM_id] = FFDM_S2juvi[b];
-		distribVERT[b][2][0][FDM_id] = FFDM_S3juvi[b];
-		distribVERT[b][3][0][FDM_id] = FFDM_S4juvi[b];
+		bm->distribVERT[b][0][1][FDM_id] = FFDM_S1i[b];
+		bm->distribVERT[b][1][1][FDM_id] = FFDM_S2i[b];
+		bm->distribVERT[b][2][1][FDM_id] = FFDM_S3i[b];
+		bm->distribVERT[b][3][1][FDM_id] = FFDM_S4i[b];
+		bm->distribVERT[b][0][0][FDM_id] = FFDM_S1juvi[b];
+		bm->distribVERT[b][1][0][FDM_id] = FFDM_S2juvi[b];
+		bm->distribVERT[b][2][0][FDM_id] = FFDM_S3juvi[b];
+		bm->distribVERT[b][3][0][FDM_id] = FFDM_S4juvi[b];
 		/* Migration matrices for demersal sharks */
-		distribVERT[b][0][1][SHD_id] = FSHD_S1i[b];
-		distribVERT[b][1][1][SHD_id] = FSHD_S2i[b];
-		distribVERT[b][2][1][SHD_id] = FSHD_S3i[b];
-		distribVERT[b][3][1][SHD_id] = FSHD_S4i[b];
-		distribVERT[b][0][0][SHD_id] = FSHD_S1juvi[b];
-		distribVERT[b][1][0][SHD_id] = FSHD_S2juvi[b];
-		distribVERT[b][2][0][SHD_id] = FSHD_S3juvi[b];
-		distribVERT[b][3][0][SHD_id] = FSHD_S4juvi[b];
+		bm->distribVERT[b][0][1][SHD_id] = FSHD_S1i[b];
+		bm->distribVERT[b][1][1][SHD_id] = FSHD_S2i[b];
+		bm->distribVERT[b][2][1][SHD_id] = FSHD_S3i[b];
+		bm->distribVERT[b][3][1][SHD_id] = FSHD_S4i[b];
+		bm->distribVERT[b][0][0][SHD_id] = FSHD_S1juvi[b];
+		bm->distribVERT[b][1][0][SHD_id] = FSHD_S2juvi[b];
+		bm->distribVERT[b][2][0][SHD_id] = FSHD_S3juvi[b];
+		bm->distribVERT[b][3][0][SHD_id] = FSHD_S4juvi[b];
 		/* Migration matrices for dogfish */
-		distribVERT[b][0][1][SHC_id] = FSHC_S1i[b];
-		distribVERT[b][1][1][SHC_id] = FSHC_S2i[b];
-		distribVERT[b][2][1][SHC_id] = FSHC_S3i[b];
-		distribVERT[b][3][1][SHC_id] = FSHC_S4i[b];
-		distribVERT[b][0][0][SHC_id] = FSHC_S1juvi[b];
-		distribVERT[b][1][0][SHC_id] = FSHC_S2juvi[b];
-		distribVERT[b][2][0][SHC_id] = FSHC_S3juvi[b];
-		distribVERT[b][3][0][SHC_id] = FSHC_S4juvi[b];
+		bm->distribVERT[b][0][1][SHC_id] = FSHC_S1i[b];
+		bm->distribVERT[b][1][1][SHC_id] = FSHC_S2i[b];
+		bm->distribVERT[b][2][1][SHC_id] = FSHC_S3i[b];
+		bm->distribVERT[b][3][1][SHC_id] = FSHC_S4i[b];
+		bm->distribVERT[b][0][0][SHC_id] = FSHC_S1juvi[b];
+		bm->distribVERT[b][1][0][SHC_id] = FSHC_S2juvi[b];
+		bm->distribVERT[b][2][0][SHC_id] = FSHC_S3juvi[b];
+		bm->distribVERT[b][3][0][SHC_id] = FSHC_S4juvi[b];
 		/* Migration matrices for other demersal sharks (e.g. gummy shark) */
-		distribVERT[b][0][1][SHB_id] = FSHB_S1i[b];
-		distribVERT[b][1][1][SHB_id] = FSHB_S2i[b];
-		distribVERT[b][2][1][SHB_id] = FSHB_S3i[b];
-		distribVERT[b][3][1][SHB_id] = FSHB_S4i[b];
-		distribVERT[b][0][0][SHB_id] = FSHB_S1juvi[b];
-		distribVERT[b][1][0][SHB_id] = FSHB_S2juvi[b];
-		distribVERT[b][2][0][SHB_id] = FSHB_S3juvi[b];
-		distribVERT[b][3][0][SHB_id] = FSHB_S4juvi[b];
+		bm->distribVERT[b][0][1][SHB_id] = FSHB_S1i[b];
+		bm->distribVERT[b][1][1][SHB_id] = FSHB_S2i[b];
+		bm->distribVERT[b][2][1][SHB_id] = FSHB_S3i[b];
+		bm->distribVERT[b][3][1][SHB_id] = FSHB_S4i[b];
+		bm->distribVERT[b][0][0][SHB_id] = FSHB_S1juvi[b];
+		bm->distribVERT[b][1][0][SHB_id] = FSHB_S2juvi[b];
+		bm->distribVERT[b][2][0][SHB_id] = FSHB_S3juvi[b];
+		bm->distribVERT[b][3][0][SHB_id] = FSHB_S4juvi[b];
 		/* Migration matrices for pelagic sharks */
-		distribVERT[b][0][1][SHP_id] = FSHP_S1i[b];
-		distribVERT[b][1][1][SHP_id] = FSHP_S2i[b];
-		distribVERT[b][2][1][SHP_id] = FSHP_S3i[b];
-		distribVERT[b][3][1][SHP_id] = FSHP_S4i[b];
-		distribVERT[b][0][0][SHP_id] = FSHP_S1juvi[b];
-		distribVERT[b][1][0][SHP_id] = FSHP_S2juvi[b];
-		distribVERT[b][2][0][SHP_id] = FSHP_S3juvi[b];
-		distribVERT[b][3][0][SHP_id] = FSHP_S4juvi[b];
+		bm->distribVERT[b][0][1][SHP_id] = FSHP_S1i[b];
+		bm->distribVERT[b][1][1][SHP_id] = FSHP_S2i[b];
+		bm->distribVERT[b][2][1][SHP_id] = FSHP_S3i[b];
+		bm->distribVERT[b][3][1][SHP_id] = FSHP_S4i[b];
+		bm->distribVERT[b][0][0][SHP_id] = FSHP_S1juvi[b];
+		bm->distribVERT[b][1][0][SHP_id] = FSHP_S2juvi[b];
+		bm->distribVERT[b][2][0][SHP_id] = FSHP_S3juvi[b];
+		bm->distribVERT[b][3][0][SHP_id] = FSHP_S4juvi[b];
 		/* Migration matrices for reef sharks */
-		distribVERT[b][0][1][SHR_id] = FSHR_S1i[b];
-		distribVERT[b][1][1][SHR_id] = FSHR_S2i[b];
-		distribVERT[b][2][1][SHR_id] = FSHR_S3i[b];
-		distribVERT[b][3][1][SHR_id] = FSHR_S4i[b];
-		distribVERT[b][0][0][SHR_id] = FSHR_S1juvi[b];
-		distribVERT[b][1][0][SHR_id] = FSHR_S2juvi[b];
-		distribVERT[b][2][0][SHR_id] = FSHR_S3juvi[b];
-		distribVERT[b][3][0][SHR_id] = FSHR_S4juvi[b];
+		bm->distribVERT[b][0][1][SHR_id] = FSHR_S1i[b];
+		bm->distribVERT[b][1][1][SHR_id] = FSHR_S2i[b];
+		bm->distribVERT[b][2][1][SHR_id] = FSHR_S3i[b];
+		bm->distribVERT[b][3][1][SHR_id] = FSHR_S4i[b];
+		bm->distribVERT[b][0][0][SHR_id] = FSHR_S1juvi[b];
+		bm->distribVERT[b][1][0][SHR_id] = FSHR_S2juvi[b];
+		bm->distribVERT[b][2][0][SHR_id] = FSHR_S3juvi[b];
+		bm->distribVERT[b][3][0][SHR_id] = FSHR_S4juvi[b];
 		/* Migration matrices for pelagic skates and rays*/
-		distribVERT[b][0][1][SSK_id] = FSSK_S1i[b];
-		distribVERT[b][1][1][SSK_id] = FSSK_S2i[b];
-		distribVERT[b][2][1][SSK_id] = FSSK_S3i[b];
-		distribVERT[b][3][1][SSK_id] = FSSK_S4i[b];
-		distribVERT[b][0][0][SSK_id] = FSSK_S1juvi[b];
-		distribVERT[b][1][0][SSK_id] = FSSK_S2juvi[b];
-		distribVERT[b][2][0][SSK_id] = FSSK_S3juvi[b];
-		distribVERT[b][3][0][SSK_id] = FSSK_S4juvi[b];
+		bm->distribVERT[b][0][1][SSK_id] = FSSK_S1i[b];
+		bm->distribVERT[b][1][1][SSK_id] = FSSK_S2i[b];
+		bm->distribVERT[b][2][1][SSK_id] = FSSK_S3i[b];
+		bm->distribVERT[b][3][1][SSK_id] = FSSK_S4i[b];
+		bm->distribVERT[b][0][0][SSK_id] = FSSK_S1juvi[b];
+		bm->distribVERT[b][1][0][SSK_id] = FSSK_S2juvi[b];
+		bm->distribVERT[b][2][0][SSK_id] = FSSK_S3juvi[b];
+		bm->distribVERT[b][3][0][SSK_id] = FSSK_S4juvi[b];
 		/* Migration matrices for seabirds */
-		distribVERT[b][0][1][SB_id] = FSB_S1i[b];
-		distribVERT[b][1][1][SB_id] = FSB_S2i[b];
-		distribVERT[b][2][1][SB_id] = FSB_S3i[b];
-		distribVERT[b][3][1][SB_id] = FSB_S4i[b];
-		distribVERT[b][0][0][SB_id] = FSB_S1juvi[b];
-		distribVERT[b][1][0][SB_id] = FSB_S2juvi[b];
-		distribVERT[b][2][0][SB_id] = FSB_S3juvi[b];
-		distribVERT[b][3][0][SB_id] = FSB_S4juvi[b];
+		bm->distribVERT[b][0][1][SB_id] = FSB_S1i[b];
+		bm->distribVERT[b][1][1][SB_id] = FSB_S2i[b];
+		bm->distribVERT[b][2][1][SB_id] = FSB_S3i[b];
+		bm->distribVERT[b][3][1][SB_id] = FSB_S4i[b];
+		bm->distribVERT[b][0][0][SB_id] = FSB_S1juvi[b];
+		bm->distribVERT[b][1][0][SB_id] = FSB_S2juvi[b];
+		bm->distribVERT[b][2][0][SB_id] = FSB_S3juvi[b];
+		bm->distribVERT[b][3][0][SB_id] = FSB_S4juvi[b];
 		/* Migration matrices for penguins */
-		distribVERT[b][0][1][SP_id] = FSP_S1i[b];
-		distribVERT[b][1][1][SP_id] = FSP_S2i[b];
-		distribVERT[b][2][1][SP_id] = FSP_S3i[b];
-		distribVERT[b][3][1][SP_id] = FSP_S4i[b];
-		distribVERT[b][0][0][SP_id] = FSP_S1juvi[b];
-		distribVERT[b][1][0][SP_id] = FSP_S2juvi[b];
-		distribVERT[b][2][0][SP_id] = FSP_S3juvi[b];
-		distribVERT[b][3][0][SP_id] = FSP_S4juvi[b];
+		bm->distribVERT[b][0][1][SP_id] = FSP_S1i[b];
+		bm->distribVERT[b][1][1][SP_id] = FSP_S2i[b];
+		bm->distribVERT[b][2][1][SP_id] = FSP_S3i[b];
+		bm->distribVERT[b][3][1][SP_id] = FSP_S4i[b];
+		bm->distribVERT[b][0][0][SP_id] = FSP_S1juvi[b];
+		bm->distribVERT[b][1][0][SP_id] = FSP_S2juvi[b];
+		bm->distribVERT[b][2][0][SP_id] = FSP_S3juvi[b];
+		bm->distribVERT[b][3][0][SP_id] = FSP_S4juvi[b];
 		/* Migration matrices for reptiles */
-		distribVERT[b][0][1][REP_id] = FREP_S1i[b];
-		distribVERT[b][1][1][REP_id] = FREP_S2i[b];
-		distribVERT[b][2][1][REP_id] = FREP_S3i[b];
-		distribVERT[b][3][1][REP_id] = FREP_S4i[b];
-		distribVERT[b][0][0][REP_id] = FREP_S1juvi[b];
-		distribVERT[b][1][0][REP_id] = FREP_S2juvi[b];
-		distribVERT[b][2][0][REP_id] = FREP_S3juvi[b];
-		distribVERT[b][3][0][REP_id] = FREP_S4juvi[b];
+		bm->distribVERT[b][0][1][REP_id] = FREP_S1i[b];
+		bm->distribVERT[b][1][1][REP_id] = FREP_S2i[b];
+		bm->distribVERT[b][2][1][REP_id] = FREP_S3i[b];
+		bm->distribVERT[b][3][1][REP_id] = FREP_S4i[b];
+		bm->distribVERT[b][0][0][REP_id] = FREP_S1juvi[b];
+		bm->distribVERT[b][1][0][REP_id] = FREP_S2juvi[b];
+		bm->distribVERT[b][2][0][REP_id] = FREP_S3juvi[b];
+		bm->distribVERT[b][3][0][REP_id] = FREP_S4juvi[b];
 		/* Migration matrices for pinnipeds */
-		distribVERT[b][0][1][PIN_id] = FPIN_S1i[b];
-		distribVERT[b][1][1][PIN_id] = FPIN_S2i[b];
-		distribVERT[b][2][1][PIN_id] = FPIN_S3i[b];
-		distribVERT[b][3][1][PIN_id] = FPIN_S4i[b];
-		distribVERT[b][0][0][PIN_id] = FPIN_S1juvi[b];
-		distribVERT[b][1][0][PIN_id] = FPIN_S2juvi[b];
-		distribVERT[b][2][0][PIN_id] = FPIN_S3juvi[b];
-		distribVERT[b][3][0][PIN_id] = FPIN_S4juvi[b];
+		bm->distribVERT[b][0][1][PIN_id] = FPIN_S1i[b];
+		bm->distribVERT[b][1][1][PIN_id] = FPIN_S2i[b];
+		bm->distribVERT[b][2][1][PIN_id] = FPIN_S3i[b];
+		bm->distribVERT[b][3][1][PIN_id] = FPIN_S4i[b];
+		bm->distribVERT[b][0][0][PIN_id] = FPIN_S1juvi[b];
+		bm->distribVERT[b][1][0][PIN_id] = FPIN_S2juvi[b];
+		bm->distribVERT[b][2][0][PIN_id] = FPIN_S3juvi[b];
+		bm->distribVERT[b][3][0][PIN_id] = FPIN_S4juvi[b];
 		/* Migration matrices for dugongs */
-		distribVERT[b][0][1][WDG_id] = FWDG_S1i[b];
-		distribVERT[b][1][1][WDG_id] = FWDG_S2i[b];
-		distribVERT[b][2][1][WDG_id] = FWDG_S3i[b];
-		distribVERT[b][3][1][WDG_id] = FWDG_S4i[b];
-		distribVERT[b][0][0][WDG_id] = FWDG_S1juvi[b];
-		distribVERT[b][1][0][WDG_id] = FWDG_S2juvi[b];
-		distribVERT[b][2][0][WDG_id] = FWDG_S3juvi[b];
-		distribVERT[b][3][0][WDG_id] = FWDG_S4juvi[b];
+		bm->distribVERT[b][0][1][WDG_id] = FWDG_S1i[b];
+		bm->distribVERT[b][1][1][WDG_id] = FWDG_S2i[b];
+		bm->distribVERT[b][2][1][WDG_id] = FWDG_S3i[b];
+		bm->distribVERT[b][3][1][WDG_id] = FWDG_S4i[b];
+		bm->distribVERT[b][0][0][WDG_id] = FWDG_S1juvi[b];
+		bm->distribVERT[b][1][0][WDG_id] = FWDG_S2juvi[b];
+		bm->distribVERT[b][2][0][WDG_id] = FWDG_S3juvi[b];
+		bm->distribVERT[b][3][0][WDG_id] = FWDG_S4juvi[b];
 		/* Migration matrices for baleen whales */
-		distribVERT[b][0][1][WHB_id] = FWHB_S1i[b];
-		distribVERT[b][1][1][WHB_id] = FWHB_S2i[b];
-		distribVERT[b][2][1][WHB_id] = FWHB_S3i[b];
-		distribVERT[b][3][1][WHB_id] = FWHB_S4i[b];
-		distribVERT[b][0][0][WHB_id] = FWHB_S1juvi[b];
-		distribVERT[b][1][0][WHB_id] = FWHB_S2juvi[b];
-		distribVERT[b][2][0][WHB_id] = FWHB_S3juvi[b];
-		distribVERT[b][3][0][WHB_id] = FWHB_S4juvi[b];
+		bm->distribVERT[b][0][1][WHB_id] = FWHB_S1i[b];
+		bm->distribVERT[b][1][1][WHB_id] = FWHB_S2i[b];
+		bm->distribVERT[b][2][1][WHB_id] = FWHB_S3i[b];
+		bm->distribVERT[b][3][1][WHB_id] = FWHB_S4i[b];
+		bm->distribVERT[b][0][0][WHB_id] = FWHB_S1juvi[b];
+		bm->distribVERT[b][1][0][WHB_id] = FWHB_S2juvi[b];
+		bm->distribVERT[b][2][0][WHB_id] = FWHB_S3juvi[b];
+		bm->distribVERT[b][3][0][WHB_id] = FWHB_S4juvi[b];
 		/* Migration matrices for toothed whales */
-		distribVERT[b][0][1][WHT_id] = FWHT_S1i[b];
-		distribVERT[b][1][1][WHT_id] = FWHT_S2i[b];
-		distribVERT[b][2][1][WHT_id] = FWHT_S3i[b];
-		distribVERT[b][3][1][WHT_id] = FWHT_S4i[b];
-		distribVERT[b][0][0][WHT_id] = FWHT_S1juvi[b];
-		distribVERT[b][1][0][WHT_id] = FWHT_S2juvi[b];
-		distribVERT[b][2][0][WHT_id] = FWHT_S3juvi[b];
-		distribVERT[b][3][0][WHT_id] = FWHT_S4juvi[b];
+		bm->distribVERT[b][0][1][WHT_id] = FWHT_S1i[b];
+		bm->distribVERT[b][1][1][WHT_id] = FWHT_S2i[b];
+		bm->distribVERT[b][2][1][WHT_id] = FWHT_S3i[b];
+		bm->distribVERT[b][3][1][WHT_id] = FWHT_S4i[b];
+		bm->distribVERT[b][0][0][WHT_id] = FWHT_S1juvi[b];
+		bm->distribVERT[b][1][0][WHT_id] = FWHT_S2juvi[b];
+		bm->distribVERT[b][2][0][WHT_id] = FWHT_S3juvi[b];
+		bm->distribVERT[b][3][0][WHT_id] = FWHT_S4juvi[b];
 		/* Migration matrices for small toothed whales */
-		distribVERT[b][0][1][WHS_id] = FWHS_S1i[b];
-		distribVERT[b][1][1][WHS_id] = FWHS_S2i[b];
-		distribVERT[b][2][1][WHS_id] = FWHS_S3i[b];
-		distribVERT[b][3][1][WHS_id] = FWHS_S4i[b];
-		distribVERT[b][0][0][WHS_id] = FWHS_S1juvi[b];
-		distribVERT[b][1][0][WHS_id] = FWHS_S2juvi[b];
-		distribVERT[b][2][0][WHS_id] = FWHS_S3juvi[b];
-		distribVERT[b][3][0][WHS_id] = FWHS_S4juvi[b];
+		bm->distribVERT[b][0][1][WHS_id] = FWHS_S1i[b];
+		bm->distribVERT[b][1][1][WHS_id] = FWHS_S2i[b];
+		bm->distribVERT[b][2][1][WHS_id] = FWHS_S3i[b];
+		bm->distribVERT[b][3][1][WHS_id] = FWHS_S4i[b];
+		bm->distribVERT[b][0][0][WHS_id] = FWHS_S1juvi[b];
+		bm->distribVERT[b][1][0][WHS_id] = FWHS_S2juvi[b];
+		bm->distribVERT[b][2][0][WHS_id] = FWHS_S3juvi[b];
+		bm->distribVERT[b][3][0][WHS_id] = FWHS_S4juvi[b];
 
 		/* Migration matrices for cephalopods */
-		distribINVERT[b][0][aCEPmove_id] = FCEP_S1i[b];
-		distribINVERT[b][1][aCEPmove_id] = FCEP_S2i[b];
-		distribINVERT[b][2][aCEPmove_id] = FCEP_S3i[b];
-		distribINVERT[b][3][aCEPmove_id] = FCEP_S4i[b];
-		distribINVERT[b][0][jCEPmove_id] = FCEP_S1juvi[b];
-		distribINVERT[b][1][jCEPmove_id] = FCEP_S2juvi[b];
-		distribINVERT[b][2][jCEPmove_id] = FCEP_S3juvi[b];
-		distribINVERT[b][3][jCEPmove_id] = FCEP_S4juvi[b];
+		bm->distribINVERT[b][0][aCEPmove_id] = FCEP_S1i[b];
+		bm->distribINVERT[b][1][aCEPmove_id] = FCEP_S2i[b];
+		bm->distribINVERT[b][2][aCEPmove_id] = FCEP_S3i[b];
+		bm->distribINVERT[b][3][aCEPmove_id] = FCEP_S4i[b];
+		bm->distribINVERT[b][0][jCEPmove_id] = FCEP_S1juvi[b];
+		bm->distribINVERT[b][1][jCEPmove_id] = FCEP_S2juvi[b];
+		bm->distribINVERT[b][2][jCEPmove_id] = FCEP_S3juvi[b];
+		bm->distribINVERT[b][3][jCEPmove_id] = FCEP_S4juvi[b];
 
 		/* Migration matrices for prawns */
-		distribINVERT[b][0][aPWNmove_id] = FPWN_S1i[b];
-		distribINVERT[b][1][aPWNmove_id] = FPWN_S2i[b];
-		distribINVERT[b][2][aPWNmove_id] = FPWN_S3i[b];
-		distribINVERT[b][3][aPWNmove_id] = FPWN_S4i[b];
-		distribINVERT[b][0][jPWNmove_id] = FPWN_S1juvi[b];
-		distribINVERT[b][1][jPWNmove_id] = FPWN_S2juvi[b];
-		distribINVERT[b][2][jPWNmove_id] = FPWN_S3juvi[b];
-		distribINVERT[b][3][jPWNmove_id] = FPWN_S4juvi[b];
+		bm->distribINVERT[b][0][aPWNmove_id] = FPWN_S1i[b];
+		bm->distribINVERT[b][1][aPWNmove_id] = FPWN_S2i[b];
+		bm->distribINVERT[b][2][aPWNmove_id] = FPWN_S3i[b];
+		bm->distribINVERT[b][3][aPWNmove_id] = FPWN_S4i[b];
+		bm->distribINVERT[b][0][jPWNmove_id] = FPWN_S1juvi[b];
+		bm->distribINVERT[b][1][jPWNmove_id] = FPWN_S2juvi[b];
+		bm->distribINVERT[b][2][jPWNmove_id] = FPWN_S3juvi[b];
+		bm->distribINVERT[b][3][jPWNmove_id] = FPWN_S4juvi[b];
 
 		/* Migration matrices for megazoobenthos */
-		distribINVERT[b][0][BMLmove_id] = FBML_S1i[b];
-		distribINVERT[b][1][BMLmove_id] = FBML_S2i[b];
-		distribINVERT[b][2][BMLmove_id] = FBML_S3i[b];
-		distribINVERT[b][3][BMLmove_id] = FBML_S4i[b];
+		bm->distribINVERT[b][0][BMLmove_id] = FBML_S1i[b];
+		bm->distribINVERT[b][1][BMLmove_id] = FBML_S2i[b];
+		bm->distribINVERT[b][2][BMLmove_id] = FBML_S3i[b];
+		bm->distribINVERT[b][3][BMLmove_id] = FBML_S4i[b];
 
 		/* Migration matrices for large zooplankton */
-		distribINVERT[b][0][ZLmove_id] = FZL_S1i[b];
-		distribINVERT[b][1][ZLmove_id] = FZL_S2i[b];
-		distribINVERT[b][2][ZLmove_id] = FZL_S3i[b];
-		distribINVERT[b][3][ZLmove_id] = FZL_S4i[b];
+		bm->distribINVERT[b][0][ZLmove_id] = FZL_S1i[b];
+		bm->distribINVERT[b][1][ZLmove_id] = FZL_S2i[b];
+		bm->distribINVERT[b][2][ZLmove_id] = FZL_S3i[b];
+		bm->distribINVERT[b][3][ZLmove_id] = FZL_S4i[b];
 
 		/* Migration contribution arrays for those groups that migrate
 		out of the model domain */
@@ -1734,9 +1737,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigIOBox[b][0][0][WHT_id] = MigIOBox_WHTjuvi[b];
 		MigIOBox[b][1][0][WHT_id] = MigIOBox_WHTjuv2i[b];
 		MigIOBox[b][0][0][WHS_id] = MigIOBox_WHSjuvi[b];
-		MigIOBox[b][1][1][CEPmigrate_id] = MigIOBox_CEPjuvi[b];
-		MigIOBox[b][1][1][PWNmigrate_id] = MigIOBox_PWNjuvi[b];
-		
+		MigIOBox[b][0][0][CEPmigrate_id] = MigIOBox_CEPjuvi[b];
+		MigIOBox[b][0][0][PWNmigrate_id] = MigIOBox_PWNjuvi[b];
+
 		MigIOBox[b][0][1][FPL_id] = MigIOBox_FPLadi[b];
 		MigIOBox[b][0][1][FPS_id] = MigIOBox_FPSadi[b];
 		MigIOBox[b][0][1][FPO_id] = MigIOBox_FPOadi[b];
@@ -1781,8 +1784,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigIOBox[b][0][1][WHT_id] = MigIOBox_WHTadi[b];
 		MigIOBox[b][1][1][WHT_id] = MigIOBox_WHTad2i[b];
 		MigIOBox[b][0][1][WHS_id] = MigIOBox_WHSadi[b];
-		MigIOBox[b][1][1][CEPmigrate_id] = MigIOBox_CEPadi[b];
-		MigIOBox[b][1][1][PWNmigrate_id] = MigIOBox_PWNadi[b];
+		MigIOBox[b][0][1][CEPmigrate_id] = MigIOBox_CEPadi[b];
+		MigIOBox[b][0][1][PWNmigrate_id] = MigIOBox_PWNadi[b];
 
 		if(bm->debug && ((bm->debug == debug_age) || (bm->debug == debug_migrate))){
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
@@ -1832,8 +1835,6 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->stock_struct[b][WHS_id] = (int)(WHS_stock_structi[b]);
 	}
 
-
-
 	for(b=0; b<bm->wcnz; b++){
 		/* Populate vertical stock structure distribution array */
 		bm->v_stock_struct[b][FPL_id] = (int)(FPL_vert_stock_structi[b]);
@@ -1882,6 +1883,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 				sum = bm->stock_struct[b][sp];
 			}
 		}
+
 		/* Set number of stocks to a minimum of 1 */
 		if(sum < 1)
 			sum = 1;
@@ -1897,7 +1899,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		/* Set number of stocks to a minimum of 1 */
 		if(sum < 1)
 			sum = 1;
-		
+
 		/* Set total number of stocks */
 		bm->SP_prms[sp][numstock_id] = bm->SP_prms[sp][hstockstruct_id] * bm->SP_prms[sp][vstockstruct_id];
 
@@ -1905,7 +1907,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_prms[sp][vstockstruct_id] > 1){
 			if(bm->SP_prms[sp][hstockstruct_id] > 1)
 				bm->SP_prms[sp][stockstruct_type_id] = mixed_stock;
-			else 
+			else
 				bm->SP_prms[sp][stockstruct_type_id] = vert_only;
 		} else
 			bm->SP_prms[sp][stockstruct_type_id] = horiz_only;
@@ -1916,7 +1918,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_prms[sp][hstockstruct_id] = 1.0;
 		bm->SP_prms[sp][vstockstruct_id] = 1.0;
 	}
-		
+
 	/* Constant recruitment per stock and availability per stock */
 	sp = FPL_id;
 	mstock = bm->SP_prms[sp][numstock_id];
@@ -2345,7 +2347,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Rest of migration parameters */
-	b = (int)(bm->SP_prms[ZLguild_id][num_migrate_id]); 
+	b = (int)(bm->SP_prms[ZLguild_id][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[ZLmigrate_id][0][i][Time_id] = ZL_Migrate_Timei[i];
 		MigrateIO[ZLmigrate_id][0][i][Return_id] = ZL_Migrate_Returni[i];
@@ -2354,7 +2356,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigrateIO[ZLmigrate_id][0][i][FSMG_id] = ZL_FSMGi[i];
 	}
 
-	b = (int)(bm->SP_prms[BMLguild_id][num_migrate_id]); 
+	b = (int)(bm->SP_prms[BMLguild_id][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[BMLmigrate_id][0][i][Time_id] = BML_Migrate_Timei[i];
 		MigrateIO[BMLmigrate_id][0][i][Return_id] = BML_Migrate_Returni[i];
@@ -2364,7 +2366,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FPL_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FPL_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FPL_Migrate_Returni[i];
@@ -2382,7 +2384,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FPS_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FPS_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FPS_Migrate_Returni[i];
@@ -2397,9 +2399,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigrateIO[sp][juv_id][i][FSMG_id] = jFPS_FSMGi[i];
 		MigrateIO[sp][juv_id][i][returnstock_id] = jFPS_ReturnStocki[i];
 	}
-	
+
 	sp = FPO_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FPO_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FPO_Migrate_Returni[i];
@@ -2416,7 +2418,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FVD_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FVD_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FVD_Migrate_Returni[i];
@@ -2433,7 +2435,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FVV_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FVV_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FVV_Migrate_Returni[i];
@@ -2450,7 +2452,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FVS_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FVS_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FVS_Migrate_Returni[i];
@@ -2467,7 +2469,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FVB_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FVB_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FVB_Migrate_Returni[i];
@@ -2483,13 +2485,13 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigrateIO[sp][juv_id][i][returnstock_id] = jFVB_ReturnStocki[i];
 
 		if(bm->debug && ((bm->debug == debug_migrate) && (sp ==bm->which_check))){
-				fprintf(llogfp, "%s-juv T%d, %s-ad T: %d\n", 
+				fprintf(llogfp, "%s-juv T%d, %s-ad T: %d\n",
 					bm->spNAME[sp], (int)(MigrateIO[sp][juv_id][i][Time_id]), bm->spNAME[sp], (int)(MigrateIO[sp][adult_id][i][Time_id]));
 		}
 	}
 
 	sp = FVT_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FVT_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FVT_Migrate_Returni[i];
@@ -2505,7 +2507,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FVO_id;
-	b = (int)(bm->SP_prms[FVO_id][num_migrate_id]); 
+	b = (int)(bm->SP_prms[FVO_id][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[FVO_id][adult_id][i][Time_id] = FVO_Migrate_Timei[i];
 		MigrateIO[FVO_id][adult_id][i][Return_id] = FVO_Migrate_Returni[i];
@@ -2522,7 +2524,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FMM_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FMM_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FMM_Migrate_Returni[i];
@@ -2539,7 +2541,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FMN_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FMN_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FMN_Migrate_Returni[i];
@@ -2556,7 +2558,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FBP_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FBP_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FBP_Migrate_Returni[i];
@@ -2573,7 +2575,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FDD_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FDD_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FDD_Migrate_Returni[i];
@@ -2590,7 +2592,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FDS_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FDS_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FDS_Migrate_Returni[i];
@@ -2607,7 +2609,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FDB_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FDB_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FDB_Migrate_Returni[i];
@@ -2624,7 +2626,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FDC_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FDC_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FDC_Migrate_Returni[i];
@@ -2641,7 +2643,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FDO_id;
-	b = (int)(bm->SP_prms[FDO_id][num_migrate_id]); 
+	b = (int)(bm->SP_prms[FDO_id][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[FDO_id][adult_id][i][Time_id] = FDO_Migrate_Timei[i];
 		MigrateIO[FDO_id][adult_id][i][Return_id] = FDO_Migrate_Returni[i];
@@ -2658,7 +2660,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FDE_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FDE_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FDE_Migrate_Returni[i];
@@ -2675,7 +2677,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FDF_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FDF_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FDF_Migrate_Returni[i];
@@ -2692,7 +2694,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FDP_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FDP_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FDP_Migrate_Returni[i];
@@ -2709,7 +2711,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = FDM_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = FDM_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = FDM_Migrate_Returni[i];
@@ -2726,7 +2728,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = SHD_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = SHD_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = SHD_Migrate_Returni[i];
@@ -2743,7 +2745,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = SHC_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = SHC_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = SHC_Migrate_Returni[i];
@@ -2760,7 +2762,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = SHP_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = SHP_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = SHP_Migrate_Returni[i];
@@ -2777,7 +2779,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = SHB_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = SHB_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = SHB_Migrate_Returni[i];
@@ -2794,7 +2796,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = SHR_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = SHR_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = SHR_Migrate_Returni[i];
@@ -2811,7 +2813,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = SSK_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = SSK_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = SSK_Migrate_Returni[i];
@@ -2828,7 +2830,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = SB_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = SB_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = SB_Migrate_Returni[i];
@@ -2845,7 +2847,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = SP_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = SP_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = SP_Migrate_Returni[i];
@@ -2862,7 +2864,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = REP_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = REP_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = REP_Migrate_Returni[i];
@@ -2879,7 +2881,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = PIN_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = PIN_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = PIN_Migrate_Returni[i];
@@ -2896,7 +2898,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = WDG_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = WDG_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = WDG_Migrate_Returni[i];
@@ -2913,7 +2915,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = WHB_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = WHB_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = WHB_Migrate_Returni[i];
@@ -2930,7 +2932,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	sp = WHT_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = WHT_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = WHT_Migrate_Returni[i];
@@ -2945,9 +2947,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigrateIO[sp][juv_id][i][FSMG_id] = jWHT_FSMGi[i];
 		MigrateIO[sp][juv_id][i][returnstock_id] = jWHT_ReturnStocki[i];
 	}
-	
+
 	sp = WHS_id;
-	b = (int)(bm->SP_prms[sp][num_migrate_id]); 
+	b = (int)(bm->SP_prms[sp][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[sp][adult_id][i][Time_id] = WHS_Migrate_Timei[i];
 		MigrateIO[sp][adult_id][i][Return_id] = WHS_Migrate_Returni[i];
@@ -2962,8 +2964,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigrateIO[sp][juv_id][i][FSMG_id] = jWHS_FSMGi[i];
 		MigrateIO[sp][juv_id][i][returnstock_id] = jWHS_ReturnStocki[i];
 	}
-	
-	b = (int)(bm->SP_prms[CEPguild_id][num_migrate_id]); 
+
+	b = (int)(bm->SP_prms[CEPguild_id][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[CEPmigrate_id][adult_id][i][Time_id] = CEP_Migrate_Timei[i];
 		MigrateIO[CEPmigrate_id][adult_id][i][Return_id] = CEP_Migrate_Returni[i];
@@ -2977,7 +2979,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		MigrateIO[CEPmigrate_id][juv_id][i][FSMG_id] = jCEP_FSMGi[i];
 	}
 
-	b = (int)(bm->SP_prms[PWNguild_id][num_migrate_id]); 
+	b = (int)(bm->SP_prms[PWNguild_id][num_migrate_id]);
 	for(i=0; i<b; i++){
 		MigrateIO[PWNmigrate_id][adult_id][i][Time_id] = PWN_Migrate_Timei[i];
 		MigrateIO[PWNmigrate_id][adult_id][i][Return_id] = PWN_Migrate_Returni[i];
@@ -3112,15 +3114,15 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		distribVERT_VERTICAL[1][b][0][REP_id] = VERTday_REP1i[b];
 		distribVERT_VERTICAL[1][b][1][REP_id] = VERTday_REP2i[b];
 		distribVERT_VERTICAL[0][b][0][REP_id] = VERTnight_REP1i[b];
-		distribVERT_VERTICAL[0][b][1][REP_id] = VERTnight_REP2i[b];		
+		distribVERT_VERTICAL[0][b][1][REP_id] = VERTnight_REP2i[b];
 		distribVERT_VERTICAL[1][b][0][PIN_id] = VERTday_PIN1i[b];
 		distribVERT_VERTICAL[1][b][1][PIN_id] = VERTday_PIN2i[b];
 		distribVERT_VERTICAL[0][b][0][PIN_id] = VERTnight_PIN1i[b];
-		distribVERT_VERTICAL[0][b][1][PIN_id] = VERTnight_PIN2i[b];		
+		distribVERT_VERTICAL[0][b][1][PIN_id] = VERTnight_PIN2i[b];
 		distribVERT_VERTICAL[1][b][0][WDG_id] = VERTday_WDG1i[b];
 		distribVERT_VERTICAL[1][b][1][WDG_id] = VERTday_WDG2i[b];
 		distribVERT_VERTICAL[0][b][0][WDG_id] = VERTnight_WDG1i[b];
-		distribVERT_VERTICAL[0][b][1][WDG_id] = VERTnight_WDG2i[b];		
+		distribVERT_VERTICAL[0][b][1][WDG_id] = VERTnight_WDG2i[b];
 		distribVERT_VERTICAL[1][b][0][WHB_id] = VERTday_WHB1i[b];
 		distribVERT_VERTICAL[1][b][1][WHB_id] = VERTday_WHB2i[b];
 		distribVERT_VERTICAL[0][b][0][WHB_id] = VERTnight_WHB1i[b];
@@ -3188,8 +3190,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		recruit_vdistrib[b][WHB_id] = WHB_recruit_vdistribi[b];
 		recruit_vdistrib[b][WHT_id] = WHT_recruit_vdistribi[b];
 		recruit_vdistrib[b][WHS_id] = WHS_recruit_vdistribi[b];
-	} 
-	
+	}
+
 	/* Habitat parameters */
 	for(i=0; i<bm->K_num_cover_types; i++){
 
@@ -3228,7 +3230,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->HABITATlike[WHB_id][0][i] = (int)(juv_habitat_WHBi[i]);
 		bm->HABITATlike[WHT_id][0][i] = (int)(juv_habitat_WHTi[i]);
 		bm->HABITATlike[WHS_id][0][i] = (int)(juv_habitat_WHSi[i]);
-			
+
 		bm->HABITATlike[FPS_id][1][i] = (int)(ad_habitat_FPSi[i]);
 		bm->HABITATlike[FPL_id][1][i] = (int)(ad_habitat_FPLi[i]);
 		bm->HABITATlike[FPO_id][1][i] = (int)(ad_habitat_FPOi[i]);
@@ -3262,12 +3264,12 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->HABITATlike[PIN_id][1][i] = (int)(ad_habitat_PINi[i]);
 		bm->HABITATlike[WDG_id][1][i] = (int)(ad_habitat_WDGi[i]);
 		bm->HABITATlike[WHB_id][1][i] = (int)(ad_habitat_WHBi[i]);
-		bm->HABITATlike[WHT_id][1][i] = (int)(ad_habitat_WHTi[i]);		
-		bm->HABITATlike[WHS_id][1][i] = (int)(ad_habitat_WHSi[i]);		
+		bm->HABITATlike[WHT_id][1][i] = (int)(ad_habitat_WHTi[i]);
+		bm->HABITATlike[WHS_id][1][i] = (int)(ad_habitat_WHSi[i]);
 
 		bm->HABITATlike[CEPguild_id][0][i] = (int)(juv_habitat_CEPi[i]);
 		bm->HABITATlike[CEPguild_id][1][i] = (int)(ad_habitat_CEPi[i]);
-	
+
 		bm->HABITATlike[PWNguild_id][0][i] = (int)(juv_habitat_PWNi[i]);
 		bm->HABITATlike[PWNguild_id][1][i] = (int)(ad_habitat_PWNi[i]);
 
@@ -3293,10 +3295,10 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	assumed to be identical regardless of age or group splits */
 	for(i=0; i<tot_prms; i++){
 		/* Skip flags */
-		if((i == flag_id) || (i == num_migrate_id) || (i == flagactive_id)) continue;  
+		if((i == flag_id) || (i == num_migrate_id) || (i == flagactive_id)) continue;
 
 		/* Skip mortality parameters as read in directly seperately */
-		if((i == mQ_T15_id) || (i == mL_T15_id)) continue;  
+		if((i == mQ_T15_id) || (i == mL_T15_id)) continue;
 
 		bm->SP_prms[jCEPguild_id][i] = bm->SP_prms[CEPguild_id][i];
 		bm->SP_prms[jPWNguild_id][i] = bm->SP_prms[PWNguild_id][i];
@@ -3339,7 +3341,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		KMIGa_i[WHB_id][b][SN_id] = KMIGa_WHBsni[b];
 		KMIGa_i[WHT_id][b][SN_id] = KMIGa_WHTsni[b];
 		KMIGa_i[WHS_id][b][SN_id] = KMIGa_WHSsni[b];
-		
+
 		KMIGa_i[FPL_id][b][RN_id] = KMIGa_FPLrni[b];
 		KMIGa_i[FPS_id][b][RN_id] = KMIGa_FPSrni[b];
 		KMIGa_i[FPO_id][b][RN_id] = KMIGa_FPOrni[b];
@@ -3374,7 +3376,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		KMIGa_i[WHB_id][b][RN_id] = KMIGa_WHBrni[b];
 		KMIGa_i[WHT_id][b][RN_id] = KMIGa_WHTrni[b];
 		KMIGa_i[WHS_id][b][RN_id] = KMIGa_WHSrni[b];
-		
+
 		KMIGa_i[FPL_id][b][DEN_id] = KMIGa_FPLi[b];
 		KMIGa_i[FPS_id][b][DEN_id] = KMIGa_FPSi[b];
 		KMIGa_i[FPO_id][b][DEN_id] = KMIGa_FPOi[b];
@@ -3409,7 +3411,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		KMIGa_i[WHB_id][b][DEN_id] = KMIGa_WHBi[b];
 		KMIGa_i[WHT_id][b][DEN_id] = KMIGa_WHTi[b];
 		KMIGa_i[WHS_id][b][DEN_id] = KMIGa_WHSi[b];
-		
+
 	}
 
 	/* Set up Migration matrices for those starting outside model domain */
@@ -3425,7 +3427,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 			if( b < age_mat )
 				pid = 0;
-			else 
+			else
 				pid = 1;
 
 			if(bm->debug && (bm->which_check == sp)){
@@ -3451,7 +3453,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 					Migration[spmig][i][b][RN_id] = KMIGa_i[sp][b][RN_id];
 					Migration[spmig][i][b][DEN_id] = KMIGa_i[sp][b][DEN_id] / done_itA;
 
-					if(KMIGa_i[sp][b][DEN_id] > 0) 
+					if(KMIGa_i[sp][b][DEN_id] > 0)
 						warn("%s-%d added %e to Migration array %d (ok if migrants are supposed to be outside model at run start)\n",
 							bm->spNAME[sp], b, KMIGa_i[sp][b][DEN_id] / done_itA, i);
 
@@ -3491,7 +3493,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		case aCEPmove_id:
 			spmig = CEPmigrate_id;
 			k = 1;
-			break; 
+			break;
 		case jPWNmove_id: /* Prawns */
 			spmig = PWNmigrate_id;
 			break;
@@ -3531,11 +3533,16 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		}
 
 		if(nstock > 4){
-			quit("Can not load age distributions if have > 4 stocks (nstocks = %d here). Reset or recode Load_PopRatio\n", nstock); 
+			quit("Can not load age distributions if have > 4 stocks (nstocks = %d here). Reset or recode Load_PopRatio\n", nstock);
 		}
 
 		Read_PopRatio(bm, biologyfile, llogfp);
-		Load_PopRatio(bm,llogfp);				
+
+
+
+		Load_PopRatio(bm,llogfp);
+
+
 	}
 
 	/* Do the actual initial allocations. If no popratios readin then simply assign numbers
@@ -3557,7 +3564,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 						bm->tempVERTpopratio[ij][sp][b][i] = min(1.0, 1.0 / bm->SP_prms[sp][AgeClassSize_id]);
 					}
 				}
-				
+
 				/* Make sure the props sum to one */
 				update_popratio = 0;
 				totsum = 0;
@@ -3589,7 +3596,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		/* Loading pre-existing distributions */
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
 			for(ij=0; ij<bm->nbox; ij++){
-				for(k=0; k<bm->boxes[ij].nz; k++){					
+				for(k=0; k<bm->boxes[ij].nz; k++){
 					sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
 					diff = bm->wcnz - bm->boxes[ij].nz;
 					relk = k + diff;
@@ -3601,7 +3608,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 						stock_id = bm->v_stock_struct[relk][sp] - 1;
 						break;
 					case mixed_stock:
-						stock_id = (bm->stock_struct[ij][sp] - 1) + 
+						stock_id = (bm->stock_struct[ij][sp] - 1) +
 							(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
 						break;
 					default:
@@ -3616,7 +3623,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 					}
 				}
 			}
-		
+
 			/* Initialise stock summaries of age distributions */
 			for(stock_id=0; stock_id<bm->SP_prms[sp][numstock_id]; stock_id++){
 				for(b=0; b<bm->K_num_cohorts; b++){
@@ -3641,7 +3648,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	/* Allocate values from general vertical distributions to the recruit distibutions 
+	/* Allocate values from general vertical distributions to the recruit distibutions
 	for the vertebrates and initiate the number of larvae in the water for those groups
 	who spawn in one calendar year and settle in the next */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
@@ -3671,7 +3678,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->coveramt[REEFcover_id][b] = bm->boxes[b].reef;
 		bm->coveramt[FLATcover_id][b] = bm->boxes[b].flat;
 		bm->coveramt[SOFTcover_id][b] = bm->boxes[b].soft;
-		bm->coveramt[CANYONcover_id][b] = bm->boxes[b].canyon;	
+		bm->coveramt[CANYONcover_id][b] = bm->boxes[b].canyon;
 	}
 
 	/* Identify recruitment environmental forcing time series ids for each vertebrate group */
@@ -3793,7 +3800,7 @@ void setEcolIndxNameID(MSEBoxModel *bm)
 	sprintf(bm->ecolindxNAME[DivCount_id], "%s", "DivCount");
 	sprintf(bm->ecolindxNAME[BSSslope_id], "%s", "BSSslope");
 	sprintf(bm->ecolindxNAME[coverindx_id], "%s", "HabitCover");
-	
+
 	return;
 }
 
@@ -3804,7 +3811,7 @@ void setBiologyIDMatches(MSEBoxModel *bm)
 	0 = pelagic
 	1 = demersal
  */
-	int counter = 0;	
+	int counter = 0;
 
 	/* Set up conversion of COVER_id to guild ids */
 	cover2guild[BFScover_id] = BFSguild_id;
@@ -3975,10 +3982,10 @@ void setBiologyIDMatches(MSEBoxModel *bm)
 	spPREYid[DLsedinv_id] = DLsedguild_id;
 	spPREYid[DRsedinv_id] = DRsedguild_id;
 	spPREYid[DCsedinv_id] = DCsedguild_id;
-	spPREYid[MBwcinv_id] = MBguild_id; 
+	spPREYid[MBwcinv_id] = MBguild_id;
 	/* MB in the water column are treated as identical to PL */
-	
-	/* Set up conversion guilds to pids for age specific feeding 
+
+	/* Set up conversion guilds to pids for age specific feeding
 	in Eat() */
 	for(counter=0; counter<nprey_id; counter++)
 		spAGE_PREYid[counter] = Not_age_specific_id;
@@ -3995,7 +4002,7 @@ void setBiologyIDMatches(MSEBoxModel *bm)
 	spAGE_PREYid[BMSinv_id] = BMageAGE_PREY_id;
 	spAGE_PREYid[BMDinv_id] = BMageAGE_PREY_id;
 	spAGE_PREYid[BMLinv_id] = BMLageAGE_PREY_id;
-	
+
 	/* Migration (out of model domain) ids */
 	MIGRATEid[FPL_id] = FPL_id;
 	MIGRATEid[FPS_id] = FPS_id;
@@ -4042,17 +4049,17 @@ void setBiologyIDMatches(MSEBoxModel *bm)
 }
 
 /* Index determination routines **********************************************************
-The routine setTracerIndex(MSEBoxModel *bm) is called by initBiology. 
+The routine setTracerIndex(MSEBoxModel *bm) is called by initBiology.
 
 It searches through a namelist of biological tracers, and finds their index
 in the MSEBoxModel tracer array.
 **/
 
 void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
-/* This routine set indices of cell tracers/variables 
- * according to the order of their names in input 
+/* This routine set indices of cell tracers/variables
+ * according to the order of their names in input
  * file inmodextra.nc. The structure trnamelist is defined
- * in biology.h 
+ * in biology.h
  */
 {
     int ij, id;
@@ -4079,7 +4086,7 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		if(verbose > 1)
 			fprintf(llogfp, "Found %s\n", Varname[id].name);
-		
+
 		Fluxflag[id] = trnamelist[ij].Flux;
 		Tolflag[id]  = trnamelist[ij].Tol;
 		Bioflag[id] = trnamelist[ij].Bio;
@@ -4096,12 +4103,12 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 
 void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 /* This routine set indices of epibenthic variables
- * according to the order of their names in input 
- * file in.nc. The structure epinamelist is defined in biology.h 
+ * according to the order of their names in input
+ * file in.nc. The structure epinamelist is defined in biology.h
  */
 {
     int ij, id;
-    
+
 	if( verbose > 0 )
 		printf("Set epibenthic ids\n");
 
@@ -4127,12 +4134,12 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 
 void setDiagnosticIndex(MSEBoxModel* bm, FILE *llogfp)
 /* This routine set indices of diagnostic variables
- * according to the order of their names in file needout.nc. 
- * The structure diagnamelist is defined in biology.h 
+ * according to the order of their names in file needout.nc.
+ * The structure diagnamelist is defined in biology.h
  */
 {
     int ij, id;
-    
+
 	if( verbose > 0 )
 		printf("Set diagnostic ids\n");
 
@@ -4164,10 +4171,10 @@ void setDiagnosticIndex(MSEBoxModel* bm, FILE *llogfp)
 }
 
 void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
-/* This routine set indices of cell tracers/variables 
- * according to the order of their names in input 
+/* This routine set indices of cell tracers/variables
+ * according to the order of their names in input
  * file neededout.nc. The structure fstatnamelist is defined
- * in biology.h 
+ * in biology.h
  */
 {
     int ij, id, minid, maxid;
@@ -4190,7 +4197,7 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		if(verbose > 1)
 			fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
-		
+
 		DiagFluxflag[id+numdiagvar] = fstatnamelist[ij].Flux;
 		DiagTolflag[id+numdiagvar]  = fstatnamelist[ij].Tol;
 		DiagBioflag[id+numdiagvar] = fstatnamelist[ij].Bio;
@@ -4202,7 +4209,7 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
     }
 
 	/* Assign minimum and maximum fstat IDs - for use in resetting pools when doing cumulative fisheries
-	   statistics recording 
+	   statistics recording
 	*/
 	bm->min_fstatid = minid;
 	bm->max_fstatid = maxid;
@@ -4258,7 +4265,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FPL_id][7][DEN_id] = Planktiv_L_Fish8_Nums_i;
 	bm->VERTind[FPL_id][8][DEN_id] = Planktiv_L_Fish9_Nums_i;
 	bm->VERTind[FPL_id][9][DEN_id] = Planktiv_L_Fish10_Nums_i;
-	
+
 	bm->VERTind[FPS_id][0][SN_id] = Planktiv_S_Fish1_StructN_i;
 	bm->VERTind[FPS_id][1][SN_id] = Planktiv_S_Fish2_StructN_i;
 	bm->VERTind[FPS_id][2][SN_id] = Planktiv_S_Fish3_StructN_i;
@@ -4289,7 +4296,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FPS_id][7][DEN_id] = Planktiv_S_Fish8_Nums_i;
 	bm->VERTind[FPS_id][8][DEN_id] = Planktiv_S_Fish9_Nums_i;
 	bm->VERTind[FPS_id][9][DEN_id] = Planktiv_S_Fish10_Nums_i;
-	
+
 	bm->VERTind[FPO_id][0][SN_id] = Planktiv_O_Fish1_StructN_i;
 	bm->VERTind[FPO_id][1][SN_id] = Planktiv_O_Fish2_StructN_i;
 	bm->VERTind[FPO_id][2][SN_id] = Planktiv_O_Fish3_StructN_i;
@@ -4320,7 +4327,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FPO_id][7][DEN_id] = Planktiv_O_Fish8_Nums_i;
 	bm->VERTind[FPO_id][8][DEN_id] = Planktiv_O_Fish9_Nums_i;
 	bm->VERTind[FPO_id][9][DEN_id] = Planktiv_O_Fish10_Nums_i;
-	
+
 	bm->VERTind[FVD_id][0][SN_id] = Pisciv_D_Fish1_StructN_i;
 	bm->VERTind[FVD_id][1][SN_id] = Pisciv_D_Fish2_StructN_i;
 	bm->VERTind[FVD_id][2][SN_id] = Pisciv_D_Fish3_StructN_i;
@@ -4413,7 +4420,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FVS_id][7][DEN_id] = Pisciv_S_Fish8_Nums_i;
 	bm->VERTind[FVS_id][8][DEN_id] = Pisciv_S_Fish9_Nums_i;
 	bm->VERTind[FVS_id][9][DEN_id] = Pisciv_S_Fish10_Nums_i;
-	
+
 	bm->VERTind[FVT_id][0][SN_id] = Pisciv_T_Fish1_StructN_i;
 	bm->VERTind[FVT_id][1][SN_id] = Pisciv_T_Fish2_StructN_i;
 	bm->VERTind[FVT_id][2][SN_id] = Pisciv_T_Fish3_StructN_i;
@@ -4475,7 +4482,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FVO_id][7][DEN_id] = Pisciv_O_Fish8_Nums_i;
 	bm->VERTind[FVO_id][8][DEN_id] = Pisciv_O_Fish9_Nums_i;
 	bm->VERTind[FVO_id][9][DEN_id] = Pisciv_O_Fish10_Nums_i;
-			
+
 	bm->VERTind[FVB_id][0][SN_id] = Pisciv_B_Fish1_StructN_i;
 	bm->VERTind[FVB_id][1][SN_id] = Pisciv_B_Fish2_StructN_i;
 	bm->VERTind[FVB_id][2][SN_id] = Pisciv_B_Fish3_StructN_i;
@@ -4599,7 +4606,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FBP_id][7][DEN_id] = Benthopel_Fish8_Nums_i;
 	bm->VERTind[FBP_id][8][DEN_id] = Benthopel_Fish9_Nums_i;
 	bm->VERTind[FBP_id][9][DEN_id] = Benthopel_Fish10_Nums_i;
-		
+
 	bm->VERTind[FDD_id][0][SN_id] = Demersal_D_Fish1_StructN_i;
 	bm->VERTind[FDD_id][1][SN_id] = Demersal_D_Fish2_StructN_i;
 	bm->VERTind[FDD_id][2][SN_id] = Demersal_D_Fish3_StructN_i;
@@ -4630,7 +4637,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FDD_id][7][DEN_id] = Demersal_D_Fish8_Nums_i;
 	bm->VERTind[FDD_id][8][DEN_id] = Demersal_D_Fish9_Nums_i;
 	bm->VERTind[FDD_id][9][DEN_id] = Demersal_D_Fish10_Nums_i;
-		
+
 	bm->VERTind[FDS_id][0][SN_id] = Demersal_S_Fish1_StructN_i;
 	bm->VERTind[FDS_id][1][SN_id] = Demersal_S_Fish2_StructN_i;
 	bm->VERTind[FDS_id][2][SN_id] = Demersal_S_Fish3_StructN_i;
@@ -4661,7 +4668,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FDS_id][7][DEN_id] = Demersal_S_Fish8_Nums_i;
 	bm->VERTind[FDS_id][8][DEN_id] = Demersal_S_Fish9_Nums_i;
 	bm->VERTind[FDS_id][9][DEN_id] = Demersal_S_Fish10_Nums_i;
-		
+
 	bm->VERTind[FDB_id][0][SN_id] = Demersal_B_Fish1_StructN_i;
 	bm->VERTind[FDB_id][1][SN_id] = Demersal_B_Fish2_StructN_i;
 	bm->VERTind[FDB_id][2][SN_id] = Demersal_B_Fish3_StructN_i;
@@ -4692,7 +4699,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FDB_id][7][DEN_id] = Demersal_B_Fish8_Nums_i;
 	bm->VERTind[FDB_id][8][DEN_id] = Demersal_B_Fish9_Nums_i;
 	bm->VERTind[FDB_id][9][DEN_id] = Demersal_B_Fish10_Nums_i;
-		
+
 	bm->VERTind[FDC_id][0][SN_id] = Demersal_DC_Fish1_StructN_i;
 	bm->VERTind[FDC_id][1][SN_id] = Demersal_DC_Fish2_StructN_i;
 	bm->VERTind[FDC_id][2][SN_id] = Demersal_DC_Fish3_StructN_i;
@@ -4754,7 +4761,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FDO_id][7][DEN_id] = Demersal_O_Fish8_Nums_i;
 	bm->VERTind[FDO_id][8][DEN_id] = Demersal_O_Fish9_Nums_i;
 	bm->VERTind[FDO_id][9][DEN_id] = Demersal_O_Fish10_Nums_i;
-		
+
 	bm->VERTind[FDE_id][0][SN_id] = Demersal_E_Fish1_StructN_i;
 	bm->VERTind[FDE_id][1][SN_id] = Demersal_E_Fish2_StructN_i;
 	bm->VERTind[FDE_id][2][SN_id] = Demersal_E_Fish3_StructN_i;
@@ -4785,7 +4792,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FDE_id][7][DEN_id] = Demersal_E_Fish8_Nums_i;
 	bm->VERTind[FDE_id][8][DEN_id] = Demersal_E_Fish9_Nums_i;
 	bm->VERTind[FDE_id][9][DEN_id] = Demersal_E_Fish10_Nums_i;
-		
+
 	bm->VERTind[FDF_id][0][SN_id] = Demersal_F_Fish1_StructN_i;
 	bm->VERTind[FDF_id][1][SN_id] = Demersal_F_Fish2_StructN_i;
 	bm->VERTind[FDF_id][2][SN_id] = Demersal_F_Fish3_StructN_i;
@@ -4816,7 +4823,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FDF_id][7][DEN_id] = Demersal_F_Fish8_Nums_i;
 	bm->VERTind[FDF_id][8][DEN_id] = Demersal_F_Fish9_Nums_i;
 	bm->VERTind[FDF_id][9][DEN_id] = Demersal_F_Fish10_Nums_i;
-		
+
 	bm->VERTind[FDM_id][0][SN_id] = Demersal_M_Fish1_StructN_i;
 	bm->VERTind[FDM_id][1][SN_id] = Demersal_M_Fish2_StructN_i;
 	bm->VERTind[FDM_id][2][SN_id] = Demersal_M_Fish3_StructN_i;
@@ -4847,7 +4854,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FDM_id][7][DEN_id] = Demersal_M_Fish8_Nums_i;
 	bm->VERTind[FDM_id][8][DEN_id] = Demersal_M_Fish9_Nums_i;
 	bm->VERTind[FDM_id][9][DEN_id] = Demersal_M_Fish10_Nums_i;
-	
+
 	bm->VERTind[FDP_id][0][SN_id] = Demersal_P_Fish1_StructN_i;
 	bm->VERTind[FDP_id][1][SN_id] = Demersal_P_Fish2_StructN_i;
 	bm->VERTind[FDP_id][2][SN_id] = Demersal_P_Fish3_StructN_i;
@@ -4878,7 +4885,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[FDP_id][7][DEN_id] = Demersal_P_Fish8_Nums_i;
 	bm->VERTind[FDP_id][8][DEN_id] = Demersal_P_Fish9_Nums_i;
 	bm->VERTind[FDP_id][9][DEN_id] = Demersal_P_Fish10_Nums_i;
-	
+
 	bm->VERTind[SHD_id][0][SN_id] = Shark_D1_StructN_i;
 	bm->VERTind[SHD_id][1][SN_id] = Shark_D2_StructN_i;
 	bm->VERTind[SHD_id][2][SN_id] = Shark_D3_StructN_i;
@@ -4909,7 +4916,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[SHD_id][7][DEN_id] = Shark_D8_Nums_i;
 	bm->VERTind[SHD_id][8][DEN_id] = Shark_D9_Nums_i;
 	bm->VERTind[SHD_id][9][DEN_id] = Shark_D10_Nums_i;
-		
+
 	bm->VERTind[SHC_id][0][SN_id] = Shark_C1_StructN_i;
 	bm->VERTind[SHC_id][1][SN_id] = Shark_C2_StructN_i;
 	bm->VERTind[SHC_id][2][SN_id] = Shark_C3_StructN_i;
@@ -4940,7 +4947,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[SHC_id][7][DEN_id] = Shark_C8_Nums_i;
 	bm->VERTind[SHC_id][8][DEN_id] = Shark_C9_Nums_i;
 	bm->VERTind[SHC_id][9][DEN_id] = Shark_C10_Nums_i;
-		
+
 	bm->VERTind[SHB_id][0][SN_id] = Shark_B1_StructN_i;
 	bm->VERTind[SHB_id][1][SN_id] = Shark_B2_StructN_i;
 	bm->VERTind[SHB_id][2][SN_id] = Shark_B3_StructN_i;
@@ -5002,7 +5009,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[SHP_id][7][DEN_id] = Shark_P8_Nums_i;
 	bm->VERTind[SHP_id][8][DEN_id] = Shark_P9_Nums_i;
 	bm->VERTind[SHP_id][9][DEN_id] = Shark_P10_Nums_i;
-		
+
 	bm->VERTind[SHR_id][0][SN_id] = Shark_R1_StructN_i;
 	bm->VERTind[SHR_id][1][SN_id] = Shark_R2_StructN_i;
 	bm->VERTind[SHR_id][2][SN_id] = Shark_R3_StructN_i;
@@ -5095,7 +5102,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[SB_id][7][DEN_id] = Seabird8_Nums_i;
 	bm->VERTind[SB_id][8][DEN_id] = Seabird9_Nums_i;
 	bm->VERTind[SB_id][9][DEN_id] = Seabird10_Nums_i;
-		
+
 	bm->VERTind[SP_id][0][SN_id] = Penguin1_StructN_i;
 	bm->VERTind[SP_id][1][SN_id] = Penguin2_StructN_i;
 	bm->VERTind[SP_id][2][SN_id] = Penguin3_StructN_i;
@@ -5126,7 +5133,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[SP_id][7][DEN_id] = Penguin8_Nums_i;
 	bm->VERTind[SP_id][8][DEN_id] = Penguin9_Nums_i;
 	bm->VERTind[SP_id][9][DEN_id] = Penguin10_Nums_i;
-			
+
 	bm->VERTind[PIN_id][0][SN_id] = Pinniped1_StructN_i;
 	bm->VERTind[PIN_id][1][SN_id] = Pinniped2_StructN_i;
 	bm->VERTind[PIN_id][2][SN_id] = Pinniped3_StructN_i;
@@ -5157,7 +5164,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[PIN_id][7][DEN_id] = Pinniped8_Nums_i;
 	bm->VERTind[PIN_id][8][DEN_id] = Pinniped9_Nums_i;
 	bm->VERTind[PIN_id][9][DEN_id] = Pinniped10_Nums_i;
-	
+
 	bm->VERTind[REP_id][0][SN_id] = Reptile1_StructN_i;
 	bm->VERTind[REP_id][1][SN_id] = Reptile2_StructN_i;
 	bm->VERTind[REP_id][2][SN_id] = Reptile3_StructN_i;
@@ -5188,7 +5195,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[REP_id][7][DEN_id] = Reptile8_Nums_i;
 	bm->VERTind[REP_id][8][DEN_id] = Reptile9_Nums_i;
 	bm->VERTind[REP_id][9][DEN_id] = Reptile10_Nums_i;
-	
+
 	bm->VERTind[WDG_id][0][SN_id] = Dugong1_StructN_i;
 	bm->VERTind[WDG_id][1][SN_id] = Dugong2_StructN_i;
 	bm->VERTind[WDG_id][2][SN_id] = Dugong3_StructN_i;
@@ -5219,7 +5226,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[WDG_id][7][DEN_id] = Dugong8_Nums_i;
 	bm->VERTind[WDG_id][8][DEN_id] = Dugong9_Nums_i;
 	bm->VERTind[WDG_id][9][DEN_id] = Dugong10_Nums_i;
-	
+
 	bm->VERTind[WHB_id][0][SN_id] = Whale_Baleen1_StructN_i;
 	bm->VERTind[WHB_id][1][SN_id] = Whale_Baleen2_StructN_i;
 	bm->VERTind[WHB_id][2][SN_id] = Whale_Baleen3_StructN_i;
@@ -5250,7 +5257,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[WHB_id][7][DEN_id] = Whale_Baleen8_Nums_i;
 	bm->VERTind[WHB_id][8][DEN_id] = Whale_Baleen9_Nums_i;
 	bm->VERTind[WHB_id][9][DEN_id] = Whale_Baleen10_Nums_i;
-	
+
 	bm->VERTind[WHT_id][0][SN_id] = Whale_Tooth1_StructN_i;
 	bm->VERTind[WHT_id][1][SN_id] = Whale_Tooth2_StructN_i;
 	bm->VERTind[WHT_id][2][SN_id] = Whale_Tooth3_StructN_i;
@@ -5281,7 +5288,7 @@ void getVertIndex(MSEBoxModel *bm)
 	bm->VERTind[WHT_id][7][DEN_id] = Whale_Tooth8_Nums_i;
 	bm->VERTind[WHT_id][8][DEN_id] = Whale_Tooth9_Nums_i;
 	bm->VERTind[WHT_id][9][DEN_id] = Whale_Tooth10_Nums_i;
-	
+
 	bm->VERTind[WHS_id][0][SN_id] = Whale_Small1_StructN_i;
 	bm->VERTind[WHS_id][1][SN_id] = Whale_Small2_StructN_i;
 	bm->VERTind[WHS_id][2][SN_id] = Whale_Small3_StructN_i;
@@ -5318,7 +5325,7 @@ void getVertIndex(MSEBoxModel *bm)
 		/* Remember the indices for smallest and largest sizes of the current fish eaters */
 
 		nage = (int)(bm->SP_prms[sp][age_mat_id] - 1);
-		nmat = (int)(bm->SP_prms[sp][age_mat_id]); 
+		nmat = (int)(bm->SP_prms[sp][age_mat_id]);
 		/* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
 		bounds on structural weight) so can determine which grey groups can fit through
 		their gapes. */
@@ -5326,17 +5333,17 @@ void getVertIndex(MSEBoxModel *bm)
 		spMinMax[sp][1] = bm->VERTind[sp][nage][SN_id];
 		spMinMax[sp][2] = bm->VERTind[sp][nmat][SN_id];
 		spMinMax[sp][3] = bm->VERTind[sp][ncohorts-1][SN_id];
-	}	
-	
+	}
+
 	return;
 }
-	
+
 
 void getInvertIndex(MSEBoxModel *bm)
-/* This sets up arrays of fish prey and invertebrate migration and cover info 
+/* This sets up arrays of fish prey and invertebrate migration and cover info
 to speed up movement subroutines
  */
-{	
+{
 	if( verbose > 0 )
 		printf("Get invertebrate ids\n");
 
@@ -5350,28 +5357,28 @@ to speed up movement subroutines
 
 	bm->PREYid[ZL_id] = Carniv_Zoo_N_i;
 	MOVEid[ZLmove_id] = Carniv_Zoo_N_i;
-	
+
 	bm->PREYid[ZM_id] = Zoo_N_i;
 	MOVEid[ZMmove_id] = Zoo_N_i;
-	
+
 	bm->PREYid[ZS_id] = MicroZoo_N_i;
 	MOVEid[ZSmove_id] = MicroZoo_N_i;
-	
+
 	bm->PREYid[jCEP_id] = Cephalopod_N1_i;
 	MOVEid[jCEPmove_id] = Cephalopod_N1_i;
-	
+
 	bm->PREYid[aCEP_id] = Cephalopod_N2_i;
 	MOVEid[aCEPmove_id] = Cephalopod_N2_i;
-	
+
 	bm->PREYid[jPWN_id] = Prawn_N1_i;
 	MOVEid[jPWNmove_id] = Prawn_N1_i;
-	
+
 	bm->PREYid[aPWN_id] = Prawn_N2_i;
 	MOVEid[aPWNmove_id] = Prawn_N2_i;
-	
+
 	bm->PREYid[PB_id] = Pelag_Bact_N_i;
-	bm->PREYid[BB_id] = Sed_Bact_N_i;	
-	
+	bm->PREYid[BB_id] = Sed_Bact_N_i;
+
 	bm->PREYid[BO_id] = Meiobenth_N_i;
 	bm->PREYid[BD_id] = Deposit_Feeder_N_i;
 	bm->PREYid[BC_id] = Benthic_Carniv_N_i;
@@ -5379,17 +5386,17 @@ to speed up movement subroutines
 	bm->PREYid[DL_id] = Lab_Det_N_i;
 	bm->PREYid[DR_id] = Ref_Det_N_i;
 	bm->PREYid[DC_id] = Carrion_N_i;
-	
+
 	epiPREYid[epiBFS_id] = bm->PREYid[BFS_id] = Filter_Shallow_N_i;
 	epiPREYid[epiBFD_id] = bm->PREYid[BFD_id] = Filter_Deep_N_i;
 	epiPREYid[epiBFF_id] = bm->PREYid[BFF_id] = Filter_Other_N_i;
-	
+
 	epiPREYid[epiBML_id] = bm->PREYid[BML_id] = Megazoobenthos_N_i;
 	MOVEid[BMLmove_id] = Megazoobenthos_N_i;
-	
+
 	epiPREYid[epiBMS_id] = bm->PREYid[BMS_id] = Macrobenth_Shallow_N_i;
 	epiPREYid[epiBMD_id] = bm->PREYid[BMD_id] = Macrobenth_Deep_N_i;
-	
+
 	epiPREYid[epiSG_id] = bm->PREYid[SG_id] = Seagrass_N_i;
 	epiPREYid[epiMA_id] = bm->PREYid[MA_id] = Macroalgae_N_i;
 	epiPREYid[epiBG_id] = bm->PREYid[BG_id] = Benthic_grazer_N_i;
@@ -5487,7 +5494,7 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp){
 		if(Bioflag[id+2*numwcvar]){
 			/* Find out which groupis being checked */
 			for(sp=0; sp<K_num_epi_prey; sp++){
-				if(id == epiPREYid[sp]){				
+				if(id == epiPREYid[sp]){
 					guild = epiSPnid2guild[sp];
 					break;
 				}
@@ -5504,7 +5511,7 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp){
 
 			if(verbose > 1)
 				fprintf(llogfp, "Doing %s -> %s has Activeflag %d (%d)\n", epinamelist[ij].name, bm->spNAME[guild], Activeflag[id+2*numwcvar], id);
-			
+
 		}
 	}
 	return;
@@ -5522,7 +5529,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	int ncohorts = bm->K_num_cohorts;
 	int nstock = bm->K_num_stocks_per_sp;
 	double sp_abund, diffs, sumstock, regtot;
-	
+
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
 	bm->largeID = -1;
@@ -5535,8 +5542,10 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		tot_SSB[sp] = 0.0;
 		bm->totinitpop[sp] = 0.0;
 
-		for(nreg=0; nreg<bm->K_num_reg; nreg++)
+		for(nreg=0; nreg<bm->K_num_reg; nreg++){
 			bm->initreg_prop[sp][nreg] = 0.0;
+			bm->lastreg_prop[sp][nreg] = 0.0;
+		}
 
 		if(sp<bm->K_num_vert_sp){
 			for(stock_id=0; stock_id<nstock; stock_id++)
@@ -5549,7 +5558,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		for(ij=0; ij<2; ij++){
 			bm->calcNstart[sp][ij] = 0;
 		}
-		for(n=0; n<ncohorts; n++){  
+		for(n=0; n<ncohorts; n++){
 			for(ij=0; ij<3; ij++){
 				initVERTinfo[sp][n][ij] = 0.0;
 			}
@@ -5557,7 +5566,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		totden[sp][0] = 0;
 
 		/* Initialise stock sums */
-		for(n=0; n<ncohorts; n++){ 
+		for(n=0; n<ncohorts; n++){
 			for(ij=0; ij<bm->K_num_stocks_per_sp; ij++){
 				bm->stock_struct_prop[sp][n][ij] = 0.0;
 			}
@@ -5571,7 +5580,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			diff = bm->wcnz - bm->boxes[ij].nz;
 			for(k=0; k<bm->boxes[ij].nz; k++){
 				relk = k + diff;
-				for(n=0; n<ncohorts; n++){  
+				for(n=0; n<ncohorts; n++){
 					for(sp=0; sp<bm->K_num_vert_sp; sp++){  /* Vertebrates */
 						fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
 						if(fished_chrt < (bm->K_num_cohorts/2))
@@ -5592,7 +5601,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
 						/**/
 						if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-							fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n", 
+							fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
 								bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
 						}
 						/**/
@@ -5609,7 +5618,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 							stock_id = bm->v_stock_struct[relk][sp] - 1;
 							break;
 						case mixed_stock:
-							stock_id = (bm->stock_struct[ij][sp] - 1) + 
+							stock_id = (bm->stock_struct[ij][sp] - 1) +
 								(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
 							break;
 						default:
@@ -5620,10 +5629,10 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 						bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
 
 						if(bm->debug && ((bm->debug == debug_stock) && ((sp == bm->which_check) || (sp == bm->move_check)))){
-							fprintf(llogfp,"sp: %s, adding: %e, stock-%d: %e, totden: %e\n", 
+							fprintf(llogfp,"sp: %s, adding: %e, stock-%d: %e, totden: %e\n",
 								bm->spNAME[sp], bm->boxes[ij].tr[k][den], stock_id, bm->stock_struct_prop[sp][n][stock_id], totden[sp][n]);
 						}
-						
+
 						/* Starting YOY */
 						if(!n)
 							tot_yoy[sp][stock_id] += (boxVERTpopratio[ij][k][sp][0][0] * (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den]);
@@ -5639,11 +5648,11 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				pid = bm->PREYid[PS_id];
 				bm->totbiom[PSguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				bm->initreg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-				
+
 				pid = bm->PREYid[DF_id];
 				bm->totbiom[DFguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				bm->initreg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-				
+
 				pid = bm->PREYid[PB_id];
 				bm->totbiom[PBguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				bm->initreg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
@@ -5655,7 +5664,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					bm->initreg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
-				
+
 				flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
 				if(flag_sp){
 					pid = bm->PREYid[aCEP_id];
@@ -5672,7 +5681,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				}
 
 				flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
-				if(flag_sp){	
+				if(flag_sp){
 					pid = bm->PREYid[aPWN_id];
 					bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					bm->initreg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
@@ -5702,8 +5711,8 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					bm->initreg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 				}
 				pid = bm->PREYid[BB_id];
-				bm->totbiom[BBguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;			
-				bm->initreg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;			
+				bm->totbiom[BBguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+				bm->initreg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
 				pid = bm->PREYid[DL_id];			/* Sediment labile detritus */
 				bm->totbiom[DLguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
@@ -5718,7 +5727,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 			}
 			for(n=BG_id; n<DL_id; n++){				/* Epibenthos */
-				pid = bm->PREYid[n];				
+				pid = bm->PREYid[n];
 				sid = 2*nvertsp + n;
 				nid = bm->SPnid2guild[sid];
 				bm->totbiom[nid] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
@@ -5728,23 +5737,23 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Determine average initial conditions for fish size */
-	for(sp=0; sp<nvertsp; sp++){ 
+	for(sp=0; sp<nvertsp; sp++){
 		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
 		fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
 		if(fished_chrt < (bm->K_num_cohorts/2))
 			fished_chrt = (bm->K_num_cohorts/2);
-					
+
 		/* For those that haven't migrated in yet */
 		/* Include any migration into the model after the model starts */
-		age_mat = (int)(bm->SP_prms[sp][age_mat_id]); 
+		age_mat = (int)(bm->SP_prms[sp][age_mat_id]);
 
 		if( n < age_mat )
 			mid = 0;
-		else 
+		else
 			mid = 1;
 
 		if(flag_sp){
-			for(n=0; n<ncohorts; n++){  
+			for(n=0; n<ncohorts; n++){
 				sn = bm->VERTind[sp][n][SN_id];
 				rn = bm->VERTind[sp][n][RN_id];
 				den = bm->VERTind[sp][n][DEN_id];
@@ -5781,14 +5790,14 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 							}
 							/**
 							if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-								fprintf(llogfp,"SN-%d: %e RN-%d %e DEN-%d %e\n", 
+								fprintf(llogfp,"SN-%d: %e RN-%d %e DEN-%d %e\n",
 									n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], n, bm->boxes[ij].tr[k][den]);
 							}
 							**/
 						}
 					}
 				}
-				
+
 				spmig = sp;
 				for(k=0; k<3; k++){
 					bm->totbiom[sp] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
@@ -5801,7 +5810,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					if(Migration[spmig][k][n][DEN_id] > bm->min_dens){
 
 						if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-							fprintf(llogfp,"mig %d, MigSN-%d: %e (min: %e, max: %e) MigRN-%d %e MigDEN-%d %e\n", 
+							fprintf(llogfp,"mig %d, MigSN-%d: %e (min: %e, max: %e) MigRN-%d %e MigDEN-%d %e\n",
 								k, n, Migration[spmig][k][n][SN_id], sizeMinMax[min_SN_id], sizeMinMax[max_SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id]);
 						}
 
@@ -5821,13 +5830,13 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
 					/**
 					if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-						fprintf(llogfp,"mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e\n", 
+						fprintf(llogfp,"mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e\n",
 							k, n, Migration[spmig][k][n][SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id]);
 					}
 					**/
 
 				}
-				
+
 				/* Check here to see if numbers are very small */
 				if(flag_sp && sizeMinMax[min_SN_id] < buffer_rounding){
 					warn("inital size of %s-SN is VERY small: %e;\n", bm->spNAME[sp], sizeMinMax[min_SN_id], n);
@@ -5872,7 +5881,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				}
 
 				/* Also normalise stock structure for recruitment reseeding check below */
-				maxij = (int)(bm->SP_prms[sp][numstock_id]);		
+				maxij = (int)(bm->SP_prms[sp][numstock_id]);
 				for(ij=0; ij<maxij; ij++){
 					bm->stock_struct_prop[sp][n][ij] = bm->stock_struct_prop[sp][n][ij] / (totden[sp][n] + small);
 				}
@@ -5907,10 +5916,10 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Output name of smallest and largest vertebrates */
-	fprintf(llogfp,"%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n", 
+	fprintf(llogfp,"%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n",
 		bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg, initVERTinfo[bm->smallID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->smallID][bm->K_num_cohorts-1][RN_id]);
 	printf("%s is smallest vertebrate (at %e kg)\n", bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg);
-	fprintf(llogfp,"%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n", 
+	fprintf(llogfp,"%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n",
 		bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg, initVERTinfo[bm->largeID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->largeID][bm->K_num_cohorts-1][RN_id]);
 	printf("%s is largest vertebrate (at %e kg)\n", bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg);
 
@@ -5933,7 +5942,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		case aCEPmove_id:
 			spmig = CEPmigrate_id;
 			n = 1;
-			break; 
+			break;
 		case jPWNmove_id: /* Prawns */
 			spmig = PWNmigrate_id;
 			break;
@@ -5958,7 +5967,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	tot_model_area = 0.0;
 	for(ij=0; ij<ncells; ij++)
 		tot_model_area += bm->boxes[ij].area;
-	
+
 	for(sp=0; sp<totnum; sp++){
 		bm->totinitpop[sp] = bm->totbiom[sp];
 		if(sp < bm->K_num_tot_sp)
@@ -5984,11 +5993,18 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		for(nreg=0; nreg<bm->K_num_reg; nreg++){
 			bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small);
 		}
-	}	
+		if(bm->manage_reg){
+			if(bm->lastreg_prop[sp][nreg] < 1000000000000.0){		// So can have regions where no TAC used
+				for(nreg=0; nreg<bm->K_num_reg; nreg++){
+					bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small);
+				}
+			}
+		}
+	}
 
 	/* Check for artifical stock reseeding in horizontal recruitment distributions */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		
+
 		/* Initialise the sum */
 		for(ij=0; ij<bm->K_num_stocks_per_sp; ij++){
 			init_stock_struct_prop[sp][0][ij] = 0.0;
@@ -5998,7 +6014,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
 		switch(sp_stock_type){
 		case horiz_only:
-			for(ij=0; ij<bm->nbox; ij++){ 
+			for(ij=0; ij<bm->nbox; ij++){
 				if(bm->boxes[ij].type != BOUNDARY){
 					stock_id = bm->stock_struct[ij][sp] - 1;
 					init_stock_struct_prop[sp][0][stock_id] += bm->recruit_hdistrib[ij][sp];
@@ -6020,7 +6036,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			give_warn = 0;
 			alert_msg = 0;
 			sumstock = 0;
-			maxij = (int)(bm->SP_prms[sp][numstock_id]);		
+			maxij = (int)(bm->SP_prms[sp][numstock_id]);
 			for(ij=0; ij<maxij; ij++){
 				diffs = fabs(init_stock_struct_prop[sp][0][ij] - bm->stock_struct_prop[sp][0][ij]);
 				if(diffs > buffer_rounding){
@@ -6044,7 +6060,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
 			if(give_warn){
 				warn("initBiology: Renormalising %s recruit_hdistrib as entered values would cause artifical reseeding of stocks\n", bm->spNAME[sp]);
-				for(ij=0; ij<bm->nbox; ij++){ 
+				for(ij=0; ij<bm->nbox; ij++){
 					if(bm->boxes[ij].type != BOUNDARY){
 						stock_id = bm->stock_struct[ij][sp] - 1;
 						bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] * bm->stock_struct_prop[sp][0][stock_id] / (init_stock_struct_prop[sp][0][stock_id] + small);
@@ -6060,11 +6076,11 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			/** Recaste recruit_hdistrib so that can assume that internal sum of proportions for boxes
 			   covered by the stock sums to 1
 			**/
-			maxij = (int)(bm->SP_prms[sp][numstock_id]);		
+			maxij = (int)(bm->SP_prms[sp][numstock_id]);
 			for(ns=0; ns<maxij; ns++){
 				sumstock = 0;
 				/* Get current total across internal boxes */
-				for(ij=0; ij<bm->nbox; ij++){ 
+				for(ij=0; ij<bm->nbox; ij++){
 					if(bm->boxes[ij].type != BOUNDARY){
 						stock_id = bm->stock_struct[ij][sp] - 1;
 						if(stock_id == ns){
@@ -6073,12 +6089,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					}
 				}
 
-				/* Rescale if necessary - only deal with < 1 case as can't 
+				/* Rescale if necessary - only deal with < 1 case as can't
 				   sum > 1 as overall sum = 1 checked on read-in
 				*/
 				diffs = fabs(sumstock - 1);
 				if(diffs > buffer_rounding){
-					for(ij=0; ij<bm->nbox; ij++){ 
+					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
 							stock_id = bm->stock_struct[ij][sp] - 1;
 							if(stock_id == ns){
@@ -6086,7 +6102,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 							}
 						}
 					}
-				}	
+				}
 			}
 		}
 	}
@@ -6163,7 +6179,7 @@ void InitialiseArrays(MSEBoxModel *bm)
 			}
 		}
 	}
-		
+
 
 	for(b=0; b<ncells; b++){
 		for(k=0; k<3; k++){
@@ -6205,6 +6221,7 @@ void InitialiseArrays(MSEBoxModel *bm)
 	for(b=0; b<bm->K_num_reg; b++){  // As originally created as K_num_tot_sp+1
 		bm->reg_prop[sp][b] = 0;
 		bm->initreg_prop[sp][b] = 0;
+		bm->lastreg_prop[sp][b] = 0;
 	}
 
 	for(b=0; b<bm->nbox; b++)
@@ -6249,11 +6266,6 @@ void InitialiseArrays(MSEBoxModel *bm)
 					distribVERT_VERTICAL[b][k][i][sp] = 0;
 				}
 			}
-			for(b=0; b<4; b++){
-				for(k=0; k<bm->nbox; k++){
-					distribVERT[k][b][i][sp] = 0;
-				}
-			}
 		}
 		for(i=0; i<4; i++){
 			spMinMax[sp][i] = 0;
@@ -6265,7 +6277,7 @@ void InitialiseArrays(MSEBoxModel *bm)
 				num_recruits[i][b][sp] = 0;
 				num_recruits_old[i][b][sp] = 0;
 			}
-		}	
+		}
 		for(i=0; i<bm->wcnz; i++)
 			recruit_vdistrib[i][sp] = 0;
 
@@ -6275,7 +6287,7 @@ void InitialiseArrays(MSEBoxModel *bm)
 			for(b=0; b<3; b++){
 				bm->VERTind[sp][i][b] = 0;
 				shiftVERT[sp][i][b] = 0;
-	
+
 			}
 			for(b=0; b<bm->wcnz; b++){
 				for(k=0; k<ncells; k++){
@@ -6291,11 +6303,6 @@ void InitialiseArrays(MSEBoxModel *bm)
 		for(i=0; i<bm->wcnz; i++){
 			for(b=0; b<2; b++){
 				distribINVERT_VERTICAL[b][i][sp] = 0;
-			}
-		}
-		for(b=0; b<4; b++){
-			for(i=0; i<ncells; i++){
-				distribINVERT[i][b][sp] = 0;
 			}
 		}
 	}
@@ -6332,7 +6339,7 @@ void InitialiseArrays(MSEBoxModel *bm)
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
 				for(b=0; b<bm->K_num_cohorts; b++){
 					for(i=0; i<maxspage; i++){
-						boxVERTpopratio[k][m][sp][b][i] = 0.0;					
+						boxVERTpopratio[k][m][sp][b][i] = 0.0;
 					}
 				}
 			}
@@ -6354,8 +6361,8 @@ void InitialiseArrays(MSEBoxModel *bm)
 		}
 	}
 	for(b=0; b<K_num_sed_type; b++)
-		BED_scale[b] = 1.0;	
-	
+		BED_scale[b] = 1.0;
+
 	return;
 }
 
@@ -6406,7 +6413,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	if( verbose > 1 )
 		printf("Freeing mum\n");
-	
+
 	d_free1d(mum_FPSi);
 	d_free1d(mum_FPLi);
 	d_free1d(mum_FPOi);
@@ -6445,7 +6452,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	if( verbose > 1 )
 		printf("Freeing C\n");
-	
+
 	d_free1d(C_FPSi);
 	d_free1d(C_FPLi);
 	d_free1d(C_FPOi);
@@ -6489,10 +6496,10 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(pPREY2FPL1i);
 	d_free1d(pPREY1FPL2i);
 	d_free1d(pPREY2FPL2i);
-	d_free1d(pPREY1FPS1i); 
-	d_free1d(pPREY2FPS1i); 
-	d_free1d(pPREY1FPS2i); 
-	d_free1d(pPREY2FPS2i); 
+	d_free1d(pPREY1FPS1i);
+	d_free1d(pPREY2FPS1i);
+	d_free1d(pPREY1FPS2i);
+	d_free1d(pPREY2FPS2i);
 	d_free1d(pPREY1FPO1i);
 	d_free1d(pPREY2FPO1i);
 	d_free1d(pPREY1FPO2i);
@@ -6505,21 +6512,21 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(pPREY2FVV1i);
 	d_free1d(pPREY1FVV2i);
 	d_free1d(pPREY2FVV2i);
-	d_free1d(pPREY1FVS1i); 
-	d_free1d(pPREY2FVS1i); 
-	d_free1d(pPREY1FVS2i); 
-	d_free1d(pPREY2FVS2i); 
-	d_free1d(pPREY1FVT1i); 
-	d_free1d(pPREY2FVT1i); 
-	d_free1d(pPREY1FVT2i); 
-	d_free1d(pPREY2FVT2i); 
-	d_free1d(pPREY1FVO1i); 
-	d_free1d(pPREY2FVO1i); 
-	d_free1d(pPREY1FVO2i); 
+	d_free1d(pPREY1FVS1i);
+	d_free1d(pPREY2FVS1i);
+	d_free1d(pPREY1FVS2i);
+	d_free1d(pPREY2FVS2i);
+	d_free1d(pPREY1FVT1i);
+	d_free1d(pPREY2FVT1i);
+	d_free1d(pPREY1FVT2i);
+	d_free1d(pPREY2FVT2i);
+	d_free1d(pPREY1FVO1i);
+	d_free1d(pPREY2FVO1i);
+	d_free1d(pPREY1FVO2i);
 	d_free1d(pPREY2FVO2i);
-	d_free1d(pPREY1FVB1i); 
-	d_free1d(pPREY2FVB1i); 
-	d_free1d(pPREY1FVB2i); 
+	d_free1d(pPREY1FVB1i);
+	d_free1d(pPREY2FVB1i);
+	d_free1d(pPREY1FVB2i);
 	d_free1d(pPREY2FVB2i);
 	d_free1d(pPREY1FMM1i);
 	d_free1d(pPREY2FMM1i);
@@ -6540,91 +6547,91 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(pPREY1FDS1i);
 	d_free1d(pPREY2FDS1i);
 	d_free1d(pPREY1FDS2i);
-	d_free1d(pPREY2FDS2i);	
-	d_free1d(pPREY1FDB1i); 
-	d_free1d(pPREY2FDB1i); 
-	d_free1d(pPREY1FDB2i); 
+	d_free1d(pPREY2FDS2i);
+	d_free1d(pPREY1FDB1i);
+	d_free1d(pPREY2FDB1i);
+	d_free1d(pPREY1FDB2i);
 	d_free1d(pPREY2FDB2i);
-	d_free1d(pPREY1FDC1i); 
-	d_free1d(pPREY2FDC1i); 
-	d_free1d(pPREY1FDC2i); 
+	d_free1d(pPREY1FDC1i);
+	d_free1d(pPREY2FDC1i);
+	d_free1d(pPREY1FDC2i);
 	d_free1d(pPREY2FDC2i);
-	d_free1d(pPREY1FDO1i); 
-	d_free1d(pPREY2FDO1i); 
-	d_free1d(pPREY1FDO2i); 
+	d_free1d(pPREY1FDO1i);
+	d_free1d(pPREY2FDO1i);
+	d_free1d(pPREY1FDO2i);
 	d_free1d(pPREY2FDO2i);
-	d_free1d(pPREY1FDE1i); 
-	d_free1d(pPREY2FDE1i); 
-	d_free1d(pPREY1FDE2i); 
+	d_free1d(pPREY1FDE1i);
+	d_free1d(pPREY2FDE1i);
+	d_free1d(pPREY1FDE2i);
 	d_free1d(pPREY2FDE2i);
-	d_free1d(pPREY1FDF1i); 
-	d_free1d(pPREY2FDF1i); 
-	d_free1d(pPREY1FDF2i); 
+	d_free1d(pPREY1FDF1i);
+	d_free1d(pPREY2FDF1i);
+	d_free1d(pPREY1FDF2i);
 	d_free1d(pPREY2FDF2i);
-	d_free1d(pPREY1FDP1i); 
-	d_free1d(pPREY2FDP1i); 
-	d_free1d(pPREY1FDP2i); 
+	d_free1d(pPREY1FDP1i);
+	d_free1d(pPREY2FDP1i);
+	d_free1d(pPREY1FDP2i);
 	d_free1d(pPREY2FDP2i);
-	d_free1d(pPREY1FDM1i); 
-	d_free1d(pPREY2FDM1i); 
-	d_free1d(pPREY1FDM2i); 
+	d_free1d(pPREY1FDM1i);
+	d_free1d(pPREY2FDM1i);
+	d_free1d(pPREY1FDM2i);
 	d_free1d(pPREY2FDM2i);
-	d_free1d(pPREY1SHD1i); 
-	d_free1d(pPREY2SHD1i); 
-	d_free1d(pPREY1SHD2i); 
+	d_free1d(pPREY1SHD1i);
+	d_free1d(pPREY2SHD1i);
+	d_free1d(pPREY1SHD2i);
 	d_free1d(pPREY2SHD2i);
-	d_free1d(pPREY1SHC1i); 
-	d_free1d(pPREY2SHC1i); 
-	d_free1d(pPREY1SHC2i); 
+	d_free1d(pPREY1SHC1i);
+	d_free1d(pPREY2SHC1i);
+	d_free1d(pPREY1SHC2i);
 	d_free1d(pPREY2SHC2i);
-	d_free1d(pPREY1SHP1i); 
-	d_free1d(pPREY2SHP1i); 
-	d_free1d(pPREY1SHP2i); 
+	d_free1d(pPREY1SHP1i);
+	d_free1d(pPREY2SHP1i);
+	d_free1d(pPREY1SHP2i);
 	d_free1d(pPREY2SHP2i);
-	d_free1d(pPREY1SHB1i); 
-	d_free1d(pPREY2SHB1i); 
-	d_free1d(pPREY1SHB2i); 
+	d_free1d(pPREY1SHB1i);
+	d_free1d(pPREY2SHB1i);
+	d_free1d(pPREY1SHB2i);
 	d_free1d(pPREY2SHB2i);
-	d_free1d(pPREY1SHR1i); 
-	d_free1d(pPREY2SHR1i); 
-	d_free1d(pPREY1SHR2i); 
+	d_free1d(pPREY1SHR1i);
+	d_free1d(pPREY2SHR1i);
+	d_free1d(pPREY1SHR2i);
 	d_free1d(pPREY2SHR2i);
-	d_free1d(pPREY1SSK1i); 
-	d_free1d(pPREY2SSK1i); 
-	d_free1d(pPREY1SSK2i); 
+	d_free1d(pPREY1SSK1i);
+	d_free1d(pPREY2SSK1i);
+	d_free1d(pPREY1SSK2i);
 	d_free1d(pPREY2SSK2i);
-	d_free1d(pPREY1SB1i); 
-	d_free1d(pPREY2SB1i); 
-	d_free1d(pPREY1SB2i); 
+	d_free1d(pPREY1SB1i);
+	d_free1d(pPREY2SB1i);
+	d_free1d(pPREY1SB2i);
 	d_free1d(pPREY2SB2i);
-	d_free1d(pPREY1SP1i); 
-	d_free1d(pPREY2SP1i); 
-	d_free1d(pPREY1SP2i); 
+	d_free1d(pPREY1SP1i);
+	d_free1d(pPREY2SP1i);
+	d_free1d(pPREY1SP2i);
 	d_free1d(pPREY2SP2i);
-	d_free1d(pPREY1PIN1i); 
-	d_free1d(pPREY2PIN1i); 
-	d_free1d(pPREY1PIN2i); 
+	d_free1d(pPREY1PIN1i);
+	d_free1d(pPREY2PIN1i);
+	d_free1d(pPREY1PIN2i);
 	d_free1d(pPREY2PIN2i);
-	d_free1d(pPREY1REP1i); 
-	d_free1d(pPREY2REP1i); 
-	d_free1d(pPREY1REP2i); 
+	d_free1d(pPREY1REP1i);
+	d_free1d(pPREY2REP1i);
+	d_free1d(pPREY1REP2i);
 	d_free1d(pPREY2REP2i);
-	d_free1d(pPREY1WHB1i); 
-	d_free1d(pPREY2WHB1i); 
-	d_free1d(pPREY1WHB2i); 
-	d_free1d(pPREY2WHB2i); 
-	d_free1d(pPREY1WHT1i); 
-	d_free1d(pPREY2WHT1i); 
-	d_free1d(pPREY1WHT2i); 
-	d_free1d(pPREY2WHT2i); 
-	d_free1d(pPREY1WHS1i); 
-	d_free1d(pPREY2WHS1i); 
-	d_free1d(pPREY1WHS2i); 
-	d_free1d(pPREY2WHS2i); 
-	d_free1d(pPREY1WDG1i); 
-	d_free1d(pPREY2WDG1i); 
-	d_free1d(pPREY1WDG2i); 
-	d_free1d(pPREY2WDG2i); 
+	d_free1d(pPREY1WHB1i);
+	d_free1d(pPREY2WHB1i);
+	d_free1d(pPREY1WHB2i);
+	d_free1d(pPREY2WHB2i);
+	d_free1d(pPREY1WHT1i);
+	d_free1d(pPREY2WHT1i);
+	d_free1d(pPREY1WHT2i);
+	d_free1d(pPREY2WHT2i);
+	d_free1d(pPREY1WHS1i);
+	d_free1d(pPREY2WHS1i);
+	d_free1d(pPREY1WHS2i);
+	d_free1d(pPREY2WHS2i);
+	d_free1d(pPREY1WDG1i);
+	d_free1d(pPREY2WDG1i);
+	d_free1d(pPREY1WDG2i);
+	d_free1d(pPREY2WDG2i);
 
 	if( verbose > 1 )
 		printf("Freeing pFC\n");
@@ -6632,28 +6639,28 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(pFCPINi);
 	d_free1d(pFCWHTi);
 	d_free1d(pFCWHSi);
-	 
+
 	if( verbose > 1 )
 		printf("Freeing pPREY for inverts\n");
 
-	d_free1d(pPREYZGi); 
-	d_free1d(pPREYZLi); 
-	d_free1d(pPREYZMi); 
-	d_free1d(pPREYZSi); 
-	d_free1d(pPREYBDi); 
-	d_free1d(pPREYBOi); 
-	d_free1d(pPREYBCi); 
-	d_free1d(pPREYBFSi); 
-	d_free1d(pPREYBFFi); 
-	d_free1d(pPREYBFDi); 
-	d_free1d(pPREYBGi); 
+	d_free1d(pPREYZGi);
+	d_free1d(pPREYZLi);
+	d_free1d(pPREYZMi);
+	d_free1d(pPREYZSi);
+	d_free1d(pPREYBDi);
+	d_free1d(pPREYBOi);
+	d_free1d(pPREYBCi);
+	d_free1d(pPREYBFSi);
+	d_free1d(pPREYBFFi);
+	d_free1d(pPREYBFDi);
+	d_free1d(pPREYBGi);
 	d_free1d(pPREYCEP1i);
 	d_free1d(pPREYCEP2i);
 	d_free1d(pPREYPWN1i);
 	d_free1d(pPREYPWN2i);
-	d_free1d(pPREYBMSi); 
-	d_free1d(pPREYBMLi); 
-	d_free1d(pPREYBMDi); 
+	d_free1d(pPREYBMSi);
+	d_free1d(pPREYBMLi);
+	d_free1d(pPREYBMDi);
 
 	if( verbose > 1 )
 		printf("Freeing mS_SB\n");
@@ -6671,7 +6678,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFVDi);
 	d_free1d(p_BMFVDi);
 	d_free1d(p_BMLFVDi);
-	
+
 	d_free1d(p_ZGFVSi);
 	d_free1d(p_ZLFVSi);
 	d_free1d(p_ZMFVSi);
@@ -6682,7 +6689,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFVSi);
 	d_free1d(p_BMFVSi);
 	d_free1d(p_BMLFVSi);
-	
+
 	d_free1d(p_ZGFVVi);
 	d_free1d(p_ZLFVVi);
 	d_free1d(p_ZMFVVi);
@@ -6704,7 +6711,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFVBi);
 	d_free1d(p_BMFVBi);
 	d_free1d(p_BMLFVBi);
-	
+
 	d_free1d(p_ZGFVTi);
 	d_free1d(p_ZLFVTi);
 	d_free1d(p_ZMFVTi);
@@ -6715,7 +6722,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFVTi);
 	d_free1d(p_BMFVTi);
 	d_free1d(p_BMLFVTi);
-	
+
 	d_free1d(p_ZGFVOi);
 	d_free1d(p_ZLFVOi);
 	d_free1d(p_ZMFVOi);
@@ -6726,7 +6733,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFVOi);
 	d_free1d(p_BMFVOi);
 	d_free1d(p_BMLFVOi);
-	
+
 	d_free1d(p_ZGFMMi);
 	d_free1d(p_ZLFMMi);
 	d_free1d(p_ZMFMMi);
@@ -6737,7 +6744,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFMMi);
 	d_free1d(p_BMFMMi);
 	d_free1d(p_BMLFMMi);
-	
+
 	d_free1d(p_ZGFDDi);
 	d_free1d(p_ZLFDDi);
 	d_free1d(p_ZMFDDi);
@@ -6748,7 +6755,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFDDi);
 	d_free1d(p_BMFDDi);
 	d_free1d(p_BMLFDDi);
-	
+
 	d_free1d(p_ZGFDSi);
 	d_free1d(p_ZLFDSi);
 	d_free1d(p_ZMFDSi);
@@ -6759,7 +6766,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFDSi);
 	d_free1d(p_BMFDSi);
 	d_free1d(p_BMLFDSi);
-	
+
 	d_free1d(p_ZGFDCi);
 	d_free1d(p_ZLFDCi);
 	d_free1d(p_ZMFDCi);
@@ -6770,7 +6777,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFDCi);
 	d_free1d(p_BMFDCi);
 	d_free1d(p_BMLFDCi);
-	
+
 	d_free1d(p_ZGFDBi);
 	d_free1d(p_ZLFDBi);
 	d_free1d(p_ZMFDBi);
@@ -6781,7 +6788,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFDBi);
 	d_free1d(p_BMFDBi);
 	d_free1d(p_BMLFDBi);
-	
+
 	d_free1d(p_ZGFDOi);
 	d_free1d(p_ZLFDOi);
 	d_free1d(p_ZMFDOi);
@@ -6792,7 +6799,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFDOi);
 	d_free1d(p_BMFDOi);
 	d_free1d(p_BMLFDOi);
-	
+
 	d_free1d(p_ZGFDEi);
 	d_free1d(p_ZLFDEi);
 	d_free1d(p_ZMFDEi);
@@ -6803,7 +6810,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFDEi);
 	d_free1d(p_BMFDEi);
 	d_free1d(p_BMLFDEi);
-	
+
 	d_free1d(p_ZGFDFi);
 	d_free1d(p_ZLFDFi);
 	d_free1d(p_ZMFDFi);
@@ -6814,7 +6821,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGFDFi);
 	d_free1d(p_BMFDFi);
 	d_free1d(p_BMLFDFi);
-	
+
 	d_free1d(p_ZGSHBi);
 	d_free1d(p_ZLSHBi);
 	d_free1d(p_ZMSHBi);
@@ -6825,7 +6832,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGSHBi);
 	d_free1d(p_BMSHBi);
 	d_free1d(p_BMLSHBi);
-	
+
 	d_free1d(p_ZGSHDi);
 	d_free1d(p_ZLSHDi);
 	d_free1d(p_ZMSHDi);
@@ -6836,7 +6843,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGSHDi);
 	d_free1d(p_BMSHDi);
 	d_free1d(p_BMLSHDi);
-	
+
 	d_free1d(p_ZGSHCi);
 	d_free1d(p_ZLSHCi);
 	d_free1d(p_ZMSHCi);
@@ -6858,7 +6865,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGSHPi);
 	d_free1d(p_BMSHPi);
 	d_free1d(p_BMLSHPi);
-	
+
 	d_free1d(p_ZGSHRi);
 	d_free1d(p_ZLSHRi);
 	d_free1d(p_ZMSHRi);
@@ -6869,7 +6876,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_BGSHRi);
 	d_free1d(p_BMSHRi);
 	d_free1d(p_BMLSHRi);
-	
+
 	d_free1d(mS_SBFPSi);
 	d_free1d(mS_SBFPLi);
 	d_free1d(mS_SBFPOi);
@@ -6880,7 +6887,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(mS_SBFDSi);
 	d_free1d(mS_SBFDEi);
 	d_free1d(mS_SBFDBi);
-	
+
 	if( verbose > 1 )
 		printf("Freeing mS_FD\n");
 
@@ -7286,7 +7293,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(VERTday_WHT2i);
 	d_free1d(VERTday_WHS1i);
 	d_free1d(VERTday_WHS2i);
-	
+
 	if( verbose > 1 )
 		printf("Freeing VERTnight\n");
 
@@ -7906,7 +7913,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(WHB_ReturnStocki);
 	d_free1d(WHT_ReturnStocki);
 	d_free1d(WHS_ReturnStocki);
-	
+
 
 	if( verbose > 1 )
 		printf("Freeing KMIG arrays\n");
@@ -7995,7 +8002,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(KMIGa_SSKsni);
 	d_free1d(KMIGa_SBi);
 	d_free1d(KMIGa_SBrni);
-	d_free1d(KMIGa_SBsni); 
+	d_free1d(KMIGa_SBsni);
 	d_free1d(KMIGa_SPi);
 	d_free1d(KMIGa_SPrni);
 	d_free1d(KMIGa_SPsni);
@@ -8010,14 +8017,14 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(KMIGa_WDGsni);
 	d_free1d(KMIGa_WHBi);
 	d_free1d(KMIGa_WHBrni);
-	d_free1d(KMIGa_WHBsni); 
+	d_free1d(KMIGa_WHBsni);
 	d_free1d(KMIGa_WHTi);
 	d_free1d(KMIGa_WHTrni);
 	d_free1d(KMIGa_WHTsni);
 	d_free1d(KMIGa_WHSi);
 	d_free1d(KMIGa_WHSrni);
 	d_free1d(KMIGa_WHSsni);
-	
+
 	if( verbose > 1 )
 		printf("Freeing recruit_vdistrib\n");
 
@@ -8291,90 +8298,90 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	if( verbose > 1 )
 		printf("Freeing habitat for inverts\n");
 
-	d_free1d(habitat_BFSi); 
+	d_free1d(habitat_BFSi);
 	d_free1d(habitat_BFFi);
-	d_free1d(habitat_BFDi); 
-	d_free1d(habitat_BGi); 
-	d_free1d(habitat_BMSi); 
-	d_free1d(habitat_BMLi); 
-	d_free1d(habitat_BMDi); 
-	d_free1d(habitat_ZGi); 
-	d_free1d(habitat_ZLi); 
-	d_free1d(habitat_BCi); 
-	d_free1d(habitat_BDi); 
-	d_free1d(habitat_MAi); 
-	d_free1d(habitat_SGi); 
+	d_free1d(habitat_BFDi);
+	d_free1d(habitat_BGi);
+	d_free1d(habitat_BMSi);
+	d_free1d(habitat_BMLi);
+	d_free1d(habitat_BMDi);
+	d_free1d(habitat_ZGi);
+	d_free1d(habitat_ZLi);
+	d_free1d(habitat_BCi);
+	d_free1d(habitat_BDi);
+	d_free1d(habitat_MAi);
+	d_free1d(habitat_SGi);
 
 	if( verbose > 1 )
 		printf("Freeing juv_habitat\n");
 
-	d_free1d(juv_habitat_CEPi); 
-	d_free1d(juv_habitat_PWNi); 
-	d_free1d(juv_habitat_FPSi); 
-	d_free1d(juv_habitat_FPLi); 
-	d_free1d(juv_habitat_FPOi); 
-	d_free1d(juv_habitat_FVSi); 
-	d_free1d(juv_habitat_FVDi);  
+	d_free1d(juv_habitat_CEPi);
+	d_free1d(juv_habitat_PWNi);
+	d_free1d(juv_habitat_FPSi);
+	d_free1d(juv_habitat_FPLi);
+	d_free1d(juv_habitat_FPOi);
+	d_free1d(juv_habitat_FVSi);
+	d_free1d(juv_habitat_FVDi);
 	d_free1d(juv_habitat_FVVi);
-	d_free1d(juv_habitat_FVTi); 
+	d_free1d(juv_habitat_FVTi);
 	d_free1d(juv_habitat_FVOi);
 	d_free1d(juv_habitat_FVBi);
-	d_free1d(juv_habitat_FMMi); 
-	d_free1d(juv_habitat_FMNi); 
-	d_free1d(juv_habitat_FBPi); 
-	d_free1d(juv_habitat_FDSi); 
-	d_free1d(juv_habitat_FDDi); 
-	d_free1d(juv_habitat_FDBi); 
-	d_free1d(juv_habitat_FDCi); 
-	d_free1d(juv_habitat_FDOi); 
-	d_free1d(juv_habitat_FDFi); 
-	d_free1d(juv_habitat_FDEi);  
-	d_free1d(juv_habitat_FDPi);  
-	d_free1d(juv_habitat_FDMi);  
-	d_free1d(juv_habitat_SHDi);   
+	d_free1d(juv_habitat_FMMi);
+	d_free1d(juv_habitat_FMNi);
+	d_free1d(juv_habitat_FBPi);
+	d_free1d(juv_habitat_FDSi);
+	d_free1d(juv_habitat_FDDi);
+	d_free1d(juv_habitat_FDBi);
+	d_free1d(juv_habitat_FDCi);
+	d_free1d(juv_habitat_FDOi);
+	d_free1d(juv_habitat_FDFi);
+	d_free1d(juv_habitat_FDEi);
+	d_free1d(juv_habitat_FDPi);
+	d_free1d(juv_habitat_FDMi);
+	d_free1d(juv_habitat_SHDi);
 	d_free1d(juv_habitat_SHCi);
-	d_free1d(juv_habitat_SHPi); 
-	d_free1d(juv_habitat_SHBi); 
-	d_free1d(juv_habitat_SHRi); 
-	d_free1d(juv_habitat_SSKi); 
-	d_free1d(juv_habitat_SBi); 
-	d_free1d(juv_habitat_SPi); 
-	d_free1d(juv_habitat_REPi); 
-	d_free1d(juv_habitat_PINi); 
-	d_free1d(juv_habitat_WDGi); 
-	d_free1d(juv_habitat_WHBi); 
+	d_free1d(juv_habitat_SHPi);
+	d_free1d(juv_habitat_SHBi);
+	d_free1d(juv_habitat_SHRi);
+	d_free1d(juv_habitat_SSKi);
+	d_free1d(juv_habitat_SBi);
+	d_free1d(juv_habitat_SPi);
+	d_free1d(juv_habitat_REPi);
+	d_free1d(juv_habitat_PINi);
+	d_free1d(juv_habitat_WDGi);
+	d_free1d(juv_habitat_WHBi);
 	d_free1d(juv_habitat_WHTi);
 	d_free1d(juv_habitat_WHSi);
 
 	if( verbose > 1 )
 		printf("Freeing ad_habitat\n");
 
-	d_free1d(ad_habitat_CEPi); 
-	d_free1d(ad_habitat_PWNi); 
-	d_free1d(ad_habitat_FPSi); 
-	d_free1d(ad_habitat_FPLi); 
-	d_free1d(ad_habitat_FPOi); 
-	d_free1d(ad_habitat_FVSi); 
-	d_free1d(ad_habitat_FVDi);  
+	d_free1d(ad_habitat_CEPi);
+	d_free1d(ad_habitat_PWNi);
+	d_free1d(ad_habitat_FPSi);
+	d_free1d(ad_habitat_FPLi);
+	d_free1d(ad_habitat_FPOi);
+	d_free1d(ad_habitat_FVSi);
+	d_free1d(ad_habitat_FVDi);
 	d_free1d(ad_habitat_FVVi);
-	d_free1d(ad_habitat_FVTi); 
-	d_free1d(ad_habitat_FMMi); 
-	d_free1d(ad_habitat_FMNi); 
-	d_free1d(ad_habitat_FDSi); 
-	d_free1d(ad_habitat_FDDi); 
-	d_free1d(ad_habitat_FDBi); 
-	d_free1d(ad_habitat_SHBi); 
-	d_free1d(ad_habitat_FDCi); 
-	d_free1d(ad_habitat_FDOi); 
-	d_free1d(ad_habitat_FVOi); 
-	d_free1d(ad_habitat_SHDi); 
-	d_free1d(ad_habitat_SHCi); 
-	d_free1d(ad_habitat_SHPi); 
-	d_free1d(ad_habitat_SBi); 
-	d_free1d(ad_habitat_PINi); 
-	d_free1d(ad_habitat_WHBi); 
-	d_free1d(ad_habitat_WHTi); 
-	d_free1d(ad_habitat_WHSi); 
+	d_free1d(ad_habitat_FVTi);
+	d_free1d(ad_habitat_FMMi);
+	d_free1d(ad_habitat_FMNi);
+	d_free1d(ad_habitat_FDSi);
+	d_free1d(ad_habitat_FDDi);
+	d_free1d(ad_habitat_FDBi);
+	d_free1d(ad_habitat_SHBi);
+	d_free1d(ad_habitat_FDCi);
+	d_free1d(ad_habitat_FDOi);
+	d_free1d(ad_habitat_FVOi);
+	d_free1d(ad_habitat_SHDi);
+	d_free1d(ad_habitat_SHCi);
+	d_free1d(ad_habitat_SHPi);
+	d_free1d(ad_habitat_SBi);
+	d_free1d(ad_habitat_PINi);
+	d_free1d(ad_habitat_WHBi);
+	d_free1d(ad_habitat_WHTi);
+	d_free1d(ad_habitat_WHSi);
 	d_free1d(ad_habitat_FVBi);
 	d_free1d(ad_habitat_FDEi);
 	d_free1d(ad_habitat_FDFi);
@@ -8426,13 +8433,13 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 double  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, char *valueName)
 /*  This routine reads a parameter value of ecological models and
-    modelling process according to its name, by searching from 
-    the begining of the file. 
- 
-    Inputs: FILE  *infile:  handle of input file,  
+    modelling process according to its name, by searching from
+    the begining of the file.
+
+    Inputs: FILE  *infile:  handle of input file,
  	    char  *valueName: parameter name.
     Output: returned value of the parameter, or 0.0 if it's not found.
- 
+
     11/8/1995, KYO
     29/4/1996, KYO, Updated
     9/10/96,   KYO, Updated
@@ -8445,9 +8452,9 @@ double  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, c
 
    /* Loop for all lines */
     fseek(infile, 0L, 0);
-    while (fgets(buf, buflen, infile) != NULL) { 
+    while (fgets(buf, buflen, infile) != NULL) {
 	   ch = buf[0];
-	   if ( (ch != '#') && (ch != ' ') && 
+	   if ( (ch != '#') && (ch != ' ') &&
 		(ch != '\n')&& (ch != '\t') )
 	   {  /* it's a parameter line */
 
@@ -8458,7 +8465,7 @@ double  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, c
             if (localecotest > 2)
 				printf("Ecosystem parameter: %s = %s\n", varstr, valuestr);
  			value = (double) atof(valuestr);
-			if (value < 0.0 && non_reg) 
+			if (value < 0.0 && non_reg)
 				quit("Error: Parameter %s with an invalid value: %e\n", varstr, value);
 			switch(entry_type){
 			case no_checking:
@@ -8486,17 +8493,17 @@ double  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, c
 				break;
 			}
 	        return value;
-	      }	  
+	      }
 	   }
-    } 
-    quit("Error: Cannot find ecological parameter %s.\n", valueName); 
+    }
+    quit("Error: Cannot find ecological parameter %s.\n", valueName);
     return 0.0;
 }
 
 int readModelBioParameter(MSEBoxModel *bm, char *filename)
 /*  This routine reads all parameters of the ecological models
  *
- *  Input:  char *filename: pointer to constant filename 
+ *  Input:  char *filename: pointer to constant filename
  *
  */
 {
@@ -8514,7 +8521,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	double nset, base, diff;
 
 	if ((infile = fopen(filename, "rt")) == NULL)
-	{ 
+	{
 	  fprintf(stderr, "Cannot open biological input file. \n");
 	  return FALSE;
 	}
@@ -8526,15 +8533,11 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	printf("Biological parameter file loading\n");
 	printf("0                                 100\n");
 	printf("**");
-	
+	fflush(stdout);
+
 	bm->ecotest = (int) readValue(bm->ecotest, 1, infile, no_checking, "ecotest");
 	bm->do_availflag = (int) readValue(bm->ecotest, 1, infile, binary_check, "availflag");
 	bm->flagrandom	=(int) readValue(bm->ecotest, 1, infile, binary_check, "flagrandom");
-	bm->K_num_invmig = (int) readValue(bm->ecotest, 1, infile, no_checking, "K_num_invmig");
-	if(bm->K_num_invmig > K_num_inv_move)
-		quit("readModelBioParameter: Code currently assumes %d as maximum size of K_num_invmig. Reset or recode\n", K_num_inv_move);
-	if(bm->K_num_invmig != K_num_inv_move)
-		quit("readModelBioParameter: Code optimised assuming %d as size of K_num_invmig. Be attentive for unanticipated consequences of your choice\n", K_num_inv_move);
 
 	readin_popratio = (int) readValue(bm->ecotest, 1, infile, no_checking, "readin_popratio");
 	flagresp = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagresp");
@@ -8545,7 +8548,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	flagBDlim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBDlim");
 	flagBGlim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBGlim");
 	flagBFlim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBFlim");
-	
+
 	/* Those determining which temperature, light, oxygen and nutrient limitation
 	formulations are used */
 	bm->flagtrackpops = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtrackpops");
@@ -8596,11 +8599,11 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[FDS_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDS");
 	bm->SP_prms[FDB_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDB");
 	bm->SP_prms[FDC_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDC");
-	bm->SP_prms[FDO_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDO");	
-	bm->SP_prms[FDE_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDE");	
-	bm->SP_prms[FDF_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDF");	
-	bm->SP_prms[FDP_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDP");	
-	bm->SP_prms[FDM_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDM");	
+	bm->SP_prms[FDO_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDO");
+	bm->SP_prms[FDE_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDE");
+	bm->SP_prms[FDF_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDF");
+	bm->SP_prms[FDP_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDP");
+	bm->SP_prms[FDM_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagFDM");
 	bm->SP_prms[SHD_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagSHD");
 	bm->SP_prms[SHC_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagSHC");
 	bm->SP_prms[SHP_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagSHP");
@@ -8633,7 +8636,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[jPWNguild_id][flag_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagjPWN");
 
 	printf("**");
-	
+	fflush(stdout);
+
 	/* Location of groups */
 	bm->SP_prms[PLguild_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemPL");
 	bm->SP_prms[PSguild_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemPS");
@@ -8660,11 +8664,11 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[FDS_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDS");
 	bm->SP_prms[FDB_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDB");
 	bm->SP_prms[FDC_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDC");
-	bm->SP_prms[FDO_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDO");	
-	bm->SP_prms[FDE_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDE");	
-	bm->SP_prms[FDF_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDF");	
-	bm->SP_prms[FDP_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDP");	
-	bm->SP_prms[FDM_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDM");	
+	bm->SP_prms[FDO_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDO");
+	bm->SP_prms[FDE_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDE");
+	bm->SP_prms[FDF_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDF");
+	bm->SP_prms[FDP_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDP");
+	bm->SP_prms[FDM_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemFDM");
 	bm->SP_prms[SHD_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemSHD");
 	bm->SP_prms[SHC_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemSHC");
 	bm->SP_prms[SHP_id][flagdem_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagdemSHP");
@@ -8713,11 +8717,11 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[FDS_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDS");
 	bm->SP_prms[FDB_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDB");
 	bm->SP_prms[FDC_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDC");
-	bm->SP_prms[FDO_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDO");	
-	bm->SP_prms[FDE_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDE");	
-	bm->SP_prms[FDF_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDF");	
-	bm->SP_prms[FDP_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDP");	
-	bm->SP_prms[FDM_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDM");	
+	bm->SP_prms[FDO_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDO");
+	bm->SP_prms[FDE_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDE");
+	bm->SP_prms[FDF_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDF");
+	bm->SP_prms[FDP_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDP");
+	bm->SP_prms[FDM_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishFDM");
 	bm->SP_prms[SHD_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishSHD");
 	bm->SP_prms[SHC_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishSHC");
 	bm->SP_prms[SHP_id][flagplankfish_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagplankfishSHP");
@@ -8750,11 +8754,11 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[FDS_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDS");
 	bm->SP_prms[FDB_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDB");
 	bm->SP_prms[FDC_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDC");
-	bm->SP_prms[FDO_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDO");	
-	bm->SP_prms[FDE_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDE");	
-	bm->SP_prms[FDF_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDF");	
-	bm->SP_prms[FDP_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDP");	
-	bm->SP_prms[FDM_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDM");	
+	bm->SP_prms[FDO_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDO");
+	bm->SP_prms[FDE_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDE");
+	bm->SP_prms[FDF_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDF");
+	bm->SP_prms[FDP_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDP");
+	bm->SP_prms[FDM_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdFDM");
 	bm->SP_prms[SHD_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdSHD");
 	bm->SP_prms[SHC_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdSHC");
 	bm->SP_prms[SHP_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdSHP");
@@ -8769,7 +8773,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[WHB_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdWHB");
 	bm->SP_prms[WHT_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdWHT");
 	bm->SP_prms[WHS_id][isbird_id] = readValue(bm->ecotest, 1, infile, binary_check, "isbirdWHS");
-	
+
 	/* Identify shark groups */
 	bm->SP_prms[FPS_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFPS");
 	bm->SP_prms[FPL_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFPL");
@@ -8787,11 +8791,11 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[FDS_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDS");
 	bm->SP_prms[FDB_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDB");
 	bm->SP_prms[FDC_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDC");
-	bm->SP_prms[FDO_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDO");	
-	bm->SP_prms[FDE_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDE");	
-	bm->SP_prms[FDF_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDF");	
-	bm->SP_prms[FDP_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDP");	
-	bm->SP_prms[FDM_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDM");	
+	bm->SP_prms[FDO_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDO");
+	bm->SP_prms[FDE_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDE");
+	bm->SP_prms[FDF_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDF");
+	bm->SP_prms[FDP_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDP");
+	bm->SP_prms[FDM_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkFDM");
 	bm->SP_prms[SHD_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkSHD");
 	bm->SP_prms[SHC_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkSHC");
 	bm->SP_prms[SHP_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkSHP");
@@ -8806,7 +8810,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[WHB_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkWHB");
 	bm->SP_prms[WHT_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkWHT");
 	bm->SP_prms[WHS_id][isshark_id] = readValue(bm->ecotest, 1, infile, binary_check, "issharkWHS");
-	
+
 	/* Identify mammal groups */
 	bm->SP_prms[FPS_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFPS");
 	bm->SP_prms[FPL_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFPL");
@@ -8824,11 +8828,11 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[FDS_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDS");
 	bm->SP_prms[FDB_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDB");
 	bm->SP_prms[FDC_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDC");
-	bm->SP_prms[FDO_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDO");	
-	bm->SP_prms[FDE_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDE");	
-	bm->SP_prms[FDF_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDF");	
-	bm->SP_prms[FDP_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDP");	
-	bm->SP_prms[FDM_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDM");	
+	bm->SP_prms[FDO_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDO");
+	bm->SP_prms[FDE_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDE");
+	bm->SP_prms[FDF_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDF");
+	bm->SP_prms[FDP_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDP");
+	bm->SP_prms[FDM_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalFDM");
 	bm->SP_prms[SHD_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalSHD");
 	bm->SP_prms[SHC_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalSHC");
 	bm->SP_prms[SHP_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalSHP");
@@ -8843,7 +8847,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[WHB_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalWHB");
 	bm->SP_prms[WHT_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalWHT");
 	bm->SP_prms[WHS_id][ismammal_id] = readValue(bm->ecotest, 1, infile, binary_check, "ismammalWHS");
-	
+
 	/* Check for fish based on ismammal, isbird and isshark - assume if not one of these then isfish */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		if((bm->SP_prms[sp][ismammal_id] < 1) && (bm->SP_prms[sp][isshark_id] < 1) && (bm->SP_prms[sp][isbird_id] < 1))
@@ -8859,7 +8863,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[MAguild_id][isbiogenhab_id] = 1;
 	bm->SP_prms[SGguild_id][isbiogenhab_id] = 1;
 	bm->SP_prms[MBguild_id][isbiogenhab_id] = 1;
-	
+
 	/* Spawning related */
 	flagtrecruitdistrib = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtrecruitdistrib");
 
@@ -8975,7 +8979,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[WHB_id][flaglocalrecruit_id] = readValue(bm->ecotest, 1, infile, integer_check, "flaglocalrecruitWHB");
 	bm->SP_prms[WHT_id][flaglocalrecruit_id] = readValue(bm->ecotest, 1, infile, integer_check, "flaglocalrecruitWHT");
 	bm->SP_prms[WHS_id][flaglocalrecruit_id] = readValue(bm->ecotest, 1, infile, integer_check, "flaglocalrecruitWHS");
-	
+
 	bm->SP_prms[FPS_id][flagbearlive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagbearliveFPS");
 	bm->SP_prms[FPL_id][flagbearlive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagbearliveFPL");
 	bm->SP_prms[FPO_id][flagbearlive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagbearliveFPO");
@@ -9011,7 +9015,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[WHB_id][flagbearlive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagbearliveWHB");
 	bm->SP_prms[WHT_id][flagbearlive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagbearliveWHT");
 	bm->SP_prms[WHS_id][flagbearlive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagbearliveWHS");
-	
+
 	bm->SP_prms[FPS_id][flagmother_id] = readValue(bm->ecotest, 0, infile, integer_check, "flagmotherFPS");
 	bm->SP_prms[FPL_id][flagmother_id] = readValue(bm->ecotest, 0, infile, integer_check, "flagmotherFPL");
 	bm->SP_prms[FPO_id][flagmother_id] = readValue(bm->ecotest, 0, infile, integer_check, "flagmotherFPO");
@@ -9047,7 +9051,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[WHB_id][flagmother_id] = readValue(bm->ecotest, 0, infile, integer_check, "flagmotherWHB");
 	bm->SP_prms[WHT_id][flagmother_id] = readValue(bm->ecotest, 0, infile, integer_check, "flagmotherWHT");
 	bm->SP_prms[WHS_id][flagmother_id] = readValue(bm->ecotest, 0, infile, integer_check, "flagmotherWHS");
-	
+
 	bm->SP_prms[FPS_id][feed_while_spawn_id] = readValue(bm->ecotest, 1, infile, binary_check, "feed_while_spawnFPS");
 	bm->SP_prms[FPL_id][feed_while_spawn_id] = readValue(bm->ecotest, 1, infile, binary_check, "feed_while_spawnFPL");
 	bm->SP_prms[FPO_id][feed_while_spawn_id] = readValue(bm->ecotest, 1, infile, binary_check, "feed_while_spawnFPO");
@@ -9122,7 +9126,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[WHB_id][flagq10eff_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagq10effWHB");
 	bm->SP_prms[WHT_id][flagq10eff_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagq10effWHT");
 	bm->SP_prms[WHS_id][flagq10eff_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagq10effWHS");
-	
+
 	bm->SP_prms[FPS_id][flagtempsensitive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagtempsensitiveFPS");
 	bm->SP_prms[FPL_id][flagtempsensitive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagtempsensitiveFPL");
 	bm->SP_prms[FPO_id][flagtempsensitive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagtempsensitiveFPO");
@@ -9158,7 +9162,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[WHB_id][flagtempsensitive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagtempsensitiveWHB");
 	bm->SP_prms[WHT_id][flagtempsensitive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagtempsensitiveWHT");
 	bm->SP_prms[WHS_id][flagtempsensitive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagtempsensitiveWHS");
-	
+
 	bm->SP_prms[CEPguild_id][flagtempsensitive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagtempsensitiveCEP");
 	bm->SP_prms[PWNguild_id][flagtempsensitive_id] = readValue(bm->ecotest, 1, infile, binary_check, "flagtempsensitivePWN");
 
@@ -9198,9 +9202,9 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[PIN_id][habitat_dependent_id] = (int) readValue(bm->ecotest, 1, infile, binary_check, "PIN_habdepend");
 	bm->SP_prms[WDG_id][habitat_dependent_id] = (int) readValue(bm->ecotest, 1, infile, binary_check, "WDG_habdepend");
 	bm->SP_prms[WHB_id][habitat_dependent_id] = (int) readValue(bm->ecotest, 1, infile, binary_check, "WHB_habdepend");
-	bm->SP_prms[WHT_id][habitat_dependent_id] = (int) readValue(bm->ecotest, 1, infile, binary_check, "WHT_habdepend");		
-	bm->SP_prms[WHS_id][habitat_dependent_id] = (int) readValue(bm->ecotest, 1, infile, binary_check, "WHS_habdepend");		
-	
+	bm->SP_prms[WHT_id][habitat_dependent_id] = (int) readValue(bm->ecotest, 1, infile, binary_check, "WHT_habdepend");
+	bm->SP_prms[WHS_id][habitat_dependent_id] = (int) readValue(bm->ecotest, 1, infile, binary_check, "WHS_habdepend");
+
 	bm->flagtempdepend = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagtempdepend");
 	bm->SP_prms[FPS_id][ddepend_move_id] = readValue(bm->ecotest, 1, infile, integer_check, "FPS_ddepend_move");
 	bm->SP_prms[FPL_id][ddepend_move_id] = readValue(bm->ecotest, 1, infile, integer_check, "FPL_ddepend_move");
@@ -9241,75 +9245,75 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[PWNguild_id][ddepend_move_id] = readValue(bm->ecotest, 1, infile, integer_check, "PWN_ddepend_move");
 	bm->SP_prms[BMLguild_id][ddepend_move_id] = readValue(bm->ecotest, 1, infile, integer_check, "BML_ddepend_move");
 	bm->SP_prms[ZLguild_id][ddepend_move_id] = readValue(bm->ecotest, 1, infile, integer_check, "ZL_ddepend_move");
-	
-	/* Flags for migration out of model domain */
-	bm->SP_prms[ZLguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagZLMigrate"); 
-	bm->SP_prms[BMLguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagBMLMigrate"); 
-	bm->SP_prms[jCEPguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagjCEPMigrate"); 
-	bm->SP_prms[CEPguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagCEPMigrate"); 
-	bm->SP_prms[PWNguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagjPWNMigrate"); 
-	bm->SP_prms[jPWNguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagPWNMigrate"); 
 
-	bm->SP_prms[FPL_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFPLMigrate"); 	
-	bm->SP_prms[FPS_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFPSMigrate"); 	
-	bm->SP_prms[FPO_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFPOMigrate"); 	
-	bm->SP_prms[FVD_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVDMigrate"); 	
-	bm->SP_prms[FVV_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVVMigrate"); 	
-	bm->SP_prms[FVS_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVSMigrate"); 	
-	bm->SP_prms[FVB_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVBMigrate"); 	
-	bm->SP_prms[FVT_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVTMigrate"); 	
-	bm->SP_prms[FVO_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVOMigrate"); 
-	bm->SP_prms[FMM_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFMMMigrate"); 	
-	bm->SP_prms[FMN_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFMNMigrate"); 	
-	bm->SP_prms[FBP_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFBPMigrate"); 	
-	bm->SP_prms[FDD_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDDMigrate"); 	
-	bm->SP_prms[FDS_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDSMigrate"); 	
-	bm->SP_prms[FDB_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDBMigrate"); 	
-	bm->SP_prms[FDC_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDCMigrate"); 	
-	bm->SP_prms[FDO_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDOMigrate"); 	
-	bm->SP_prms[FDE_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDEMigrate"); 	
-	bm->SP_prms[FDF_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDFMigrate"); 	
-	bm->SP_prms[FDM_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDMMigrate"); 	
-	bm->SP_prms[FDP_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDPMigrate"); 	
-	bm->SP_prms[SHD_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSHDMigrate"); 	
-	bm->SP_prms[SHC_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSHCMigrate"); 	
-	bm->SP_prms[SHP_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSHPMigrate"); 	
-	bm->SP_prms[SHB_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSHBMigrate"); 	
-	bm->SP_prms[SHR_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSHRMigrate"); 	
-	bm->SP_prms[SSK_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSSKMigrate"); 	
-	bm->SP_prms[SB_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSBMigrate"); 
-	bm->SP_prms[SP_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSPMigrate"); 	
-	bm->SP_prms[REP_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagREPMigrate"); 	
-	bm->SP_prms[PIN_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagPINMigrate"); 	
-	bm->SP_prms[WDG_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagWDGMigrate"); 	
-	bm->SP_prms[WHB_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagWHBMigrate"); 
-	bm->SP_prms[WHT_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagWHTMigrate"); 
-	bm->SP_prms[WHS_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagWHSMigrate"); 
-	
+	/* Flags for migration out of model domain */
+	bm->SP_prms[ZLguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagZLMigrate");
+	bm->SP_prms[BMLguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagBMLMigrate");
+	bm->SP_prms[jCEPguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagjCEPMigrate");
+	bm->SP_prms[CEPguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagCEPMigrate");
+	bm->SP_prms[PWNguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagjPWNMigrate");
+	bm->SP_prms[jPWNguild_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagPWNMigrate");
+
+	bm->SP_prms[FPL_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFPLMigrate");
+	bm->SP_prms[FPS_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFPSMigrate");
+	bm->SP_prms[FPO_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFPOMigrate");
+	bm->SP_prms[FVD_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVDMigrate");
+	bm->SP_prms[FVV_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVVMigrate");
+	bm->SP_prms[FVS_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVSMigrate");
+	bm->SP_prms[FVB_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVBMigrate");
+	bm->SP_prms[FVT_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVTMigrate");
+	bm->SP_prms[FVO_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFVOMigrate");
+	bm->SP_prms[FMM_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFMMMigrate");
+	bm->SP_prms[FMN_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFMNMigrate");
+	bm->SP_prms[FBP_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFBPMigrate");
+	bm->SP_prms[FDD_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDDMigrate");
+	bm->SP_prms[FDS_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDSMigrate");
+	bm->SP_prms[FDB_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDBMigrate");
+	bm->SP_prms[FDC_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDCMigrate");
+	bm->SP_prms[FDO_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDOMigrate");
+	bm->SP_prms[FDE_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDEMigrate");
+	bm->SP_prms[FDF_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDFMigrate");
+	bm->SP_prms[FDM_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDMMigrate");
+	bm->SP_prms[FDP_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagFDPMigrate");
+	bm->SP_prms[SHD_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSHDMigrate");
+	bm->SP_prms[SHC_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSHCMigrate");
+	bm->SP_prms[SHP_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSHPMigrate");
+	bm->SP_prms[SHB_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSHBMigrate");
+	bm->SP_prms[SHR_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSHRMigrate");
+	bm->SP_prms[SSK_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSSKMigrate");
+	bm->SP_prms[SB_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSBMigrate");
+	bm->SP_prms[SP_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagSPMigrate");
+	bm->SP_prms[REP_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagREPMigrate");
+	bm->SP_prms[PIN_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagPINMigrate");
+	bm->SP_prms[WDG_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagWDGMigrate");
+	bm->SP_prms[WHB_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagWHBMigrate");
+	bm->SP_prms[WHT_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagWHTMigrate");
+	bm->SP_prms[WHS_id][num_migrate_id] = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagWHSMigrate");
+
 	bm->K_num_migout = K_max_num_mig;
     if(bm->SP_prms[ZLguild_id][num_migrate_id] > bm->K_num_migout)
-		bm->K_num_migout = (int)(bm->SP_prms[ZLguild_id][num_migrate_id]); 
+		bm->K_num_migout = (int)(bm->SP_prms[ZLguild_id][num_migrate_id]);
 	if(bm->SP_prms[BMLguild_id][num_migrate_id] > bm->K_num_migout)
-		bm->K_num_migout = (int)(bm->SP_prms[BMLguild_id][num_migrate_id]); 
+		bm->K_num_migout = (int)(bm->SP_prms[BMLguild_id][num_migrate_id]);
 	if(bm->SP_prms[jCEPguild_id][num_migrate_id] > bm->K_num_migout)
-		bm->K_num_migout = (int)(bm->SP_prms[jCEPguild_id][num_migrate_id]); 
+		bm->K_num_migout = (int)(bm->SP_prms[jCEPguild_id][num_migrate_id]);
 	if(bm->SP_prms[CEPguild_id][num_migrate_id] > bm->K_num_migout)
-		bm->K_num_migout = (int)(bm->SP_prms[CEPguild_id][num_migrate_id]); 
+		bm->K_num_migout = (int)(bm->SP_prms[CEPguild_id][num_migrate_id]);
 	if(bm->SP_prms[jPWNguild_id][num_migrate_id] > bm->K_num_migout)
-		bm->K_num_migout = (int)(bm->SP_prms[jPWNguild_id][num_migrate_id]); 
+		bm->K_num_migout = (int)(bm->SP_prms[jPWNguild_id][num_migrate_id]);
 	if(bm->SP_prms[PWNguild_id][num_migrate_id] > bm->K_num_migout)
-		bm->K_num_migout = (int)(bm->SP_prms[PWNguild_id][num_migrate_id]); 
+		bm->K_num_migout = (int)(bm->SP_prms[PWNguild_id][num_migrate_id]);
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		if(bm->SP_prms[sp][num_migrate_id] > bm->K_num_migout)
-			bm->K_num_migout = (int)(bm->SP_prms[sp][num_migrate_id]); 
+			bm->K_num_migout = (int)(bm->SP_prms[sp][num_migrate_id]);
 	}
 
 	/* Array check */
 	if(bm->K_num_migout > 3)
 		quit("Code assumes maximum number of migrations is 3 per age group - as all thats read in from biol.prm file\n");
-	
+
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		
+
 		switch(sp){
 		case FPL_id:
 		case FPS_id:
@@ -9427,15 +9431,16 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[WHT_id][predcase_id] = readValue(bm->ecotest, 1, infile, integer_check, "predcase_WHT");
 	bm->SP_prms[WHS_id][predcase_id] = readValue(bm->ecotest, 1, infile, integer_check, "predcase_WHS");
 
-	bm->SP_prms[PIN_id][catcheater_id] = readValue(bm->ecotest, 1, infile, integer_check, "PIN_catcheater"); 
-	bm->SP_prms[WHT_id][catcheater_id] = readValue(bm->ecotest, 1, infile, integer_check, "WHT_catcheater"); 
-	bm->SP_prms[WHS_id][catcheater_id] = readValue(bm->ecotest, 1, infile, integer_check, "WHS_catcheater"); 
+	bm->SP_prms[PIN_id][catcheater_id] = readValue(bm->ecotest, 1, infile, integer_check, "PIN_catcheater");
+	bm->SP_prms[WHT_id][catcheater_id] = readValue(bm->ecotest, 1, infile, integer_check, "WHT_catcheater");
+	bm->SP_prms[WHS_id][catcheater_id] = readValue(bm->ecotest, 1, infile, integer_check, "WHS_catcheater");
 
 	/* Period of activity for consumer groups */
 	bm->SP_prms[ZGguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagZGday");
 	bm->SP_prms[ZLguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagZLday");
 	bm->SP_prms[ZMguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagZMday");
 	bm->SP_prms[ZSguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagZSday");
+
 	bm->SP_prms[FPS_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFPSday");
 	bm->SP_prms[FPL_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFPLday");
 	bm->SP_prms[FPO_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFPOday");
@@ -9443,8 +9448,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[FVD_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFVDday");
 	bm->SP_prms[FVV_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFVVday");
 	bm->SP_prms[FVT_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFVTday");
-	bm->SP_prms[FVO_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFVOday");	
-	bm->SP_prms[FVB_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFVBday");	
+	bm->SP_prms[FVO_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFVOday");
+	bm->SP_prms[FVB_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFVBday");
 	bm->SP_prms[FMM_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFMMday");
 	bm->SP_prms[FMN_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFMNday");
 	bm->SP_prms[FBP_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagFBPday");
@@ -9471,12 +9476,16 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[WHB_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagWHBday");
 	bm->SP_prms[WHT_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagWHTday");
 	bm->SP_prms[WHS_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagWHSday");
+	bm->SP_prms[PBguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagPBday");
+	bm->SP_prms[BBguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagBBday");
 	bm->SP_prms[BOguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagBOday");
 	bm->SP_prms[BDguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagBDday");
 	bm->SP_prms[BCguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagBCday");
+
 	bm->SP_prms[BFSguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagBFSday");
 	bm->SP_prms[BFFguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagBFFday");
 	bm->SP_prms[BFDguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagBFDday");
+
 	bm->SP_prms[BGguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagBGday");
 	bm->SP_prms[BMSguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagBMSday");
 	bm->SP_prms[BMLguild_id][flagactive_id] = readValue(bm->ecotest, 1, infile, integer_check, "flagBMLday");
@@ -9487,6 +9496,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->SP_prms[jPWNguild_id][flagactive_id] =readValue(bm->ecotest, 1, infile, integer_check, "flagjPWNday");
 
 	printf("**");
+	fflush(stdout);
 
 	/** Biophysical constants ****************************************************************************************/
 
@@ -9501,7 +9511,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	KTUR_BG = readValue(bm->ecotest, 1, infile, no_checking, "KTUR_BG");
 	K_TUR_DEP = readValue(bm->ecotest, 1, infile, no_checking, "K_TUR_DEP");
 	K_MAX_TUR = readValue(bm->ecotest, 1, infile, no_checking, "K_MAX_TUR");
-	
+
 /* Bioirrigation */
 	K_IRR = readValue(bm->ecotest, 1, infile, no_checking, "K_IRR")/numsec;
 	KIRR_BC = readValue(bm->ecotest, 1, infile, no_checking, "KIRR_BC");
@@ -9529,7 +9539,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 
 	K_nit_T15 = readValue(bm->ecotest, 1, infile, no_checking, "K_nit_T15")/numsec;
 	K_conc = readValue(bm->ecotest, 1, infile, no_checking, "K_conc");
-	
+
 /* Adsorption */
 	p_NH_anad = readValue(bm->ecotest, 1, infile, no_checking, "p_NH_anad");
 
@@ -9565,7 +9575,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, Tchange_start, &Tchange_starti, &counter, Tchange_max_num);
 	readkeyprm_darray_checked(infile, no_checking, Tchange_period, &Tchange_periodi, &counter, Tchange_max_num);
 	readkeyprm_darray_checked(infile, no_checking, Tchange_mult, &Tchange_multi, &counter, Tchange_max_num);
-	
+
 /* Salinity effects */
 	Schange_max_num = (int) readValue(bm->ecotest, 1, infile, no_checking, "Schange_max_num");
 	counter = Schange_max_num;
@@ -9584,7 +9594,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	nset = counter / 1.0;
 	diff = fabs(base - nset);
 	if(diff > 0){
-		quit("Incomplete set of entries for vertTchange_mult (says there are %f entries instead of %e = %d * %d (Vchange_num * wcnz)\n", 
+		quit("Incomplete set of entries for vertTchange_mult (says there are %f entries instead of %e = %d * %d (Vchange_num * wcnz)\n",
 			nset, base, Vchange_max_num, bm->wcnz);
 	}
 
@@ -9593,7 +9603,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	base = floor(nset);
 	diff = fabs(base - nset);
 	if(diff > 0){
-		quit("Incomplete set of entries for vertSchange_mult (says there are %f entries instead of %d = %d * %d (Vchange_num * wcnz)\n", 
+		quit("Incomplete set of entries for vertSchange_mult (says there are %f entries instead of %d = %d * %d (Vchange_num * wcnz)\n",
 			nset, Vchange_max_num * bm->wcnz, Vchange_max_num, bm->wcnz);
 	}
 
@@ -9610,11 +9620,11 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	mum_PS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_PS_T15")/numsec;
 	mum_DF_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_DF_T15")/numsec;
 	mum_MA_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_MA_T15")/numsec;
-	mum_SG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_SG_T15")/numsec;	
+	mum_SG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_SG_T15")/numsec;
 	mum_MB_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_MB_T15")/numsec;
 
 	MB_wc = readValue(bm->ecotest, 1, infile, no_checking, "MB_wc");
-	
+
 /* Primary producer light requirements */
 	KI_PL_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_PL_T15");
 	KI_PS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_PS_T15");
@@ -9622,7 +9632,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	KI_MA_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_MA_T15");
 	KI_SG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_SG_T15");
 	KI_MB_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_MB_T15");
-	
+
 	bm->eddy_scale = readValue(bm->ecotest, 1, infile, no_checking, "eddy_scale");
 /* Primary producer nutrient requirements */
 	KN_PL = readValue(bm->ecotest, 1, infile, no_checking, "KN_PL");
@@ -9631,7 +9641,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	KN_MA = readValue(bm->ecotest, 1, infile, no_checking, "KN_MA");
 	KN_SG = readValue(bm->ecotest, 1, infile, no_checking, "KN_SG");
 	KN_MB = readValue(bm->ecotest, 1, infile, no_checking, "KN_MB");
-	
+
 	KS_PL = readValue(bm->ecotest, 1, infile, no_checking, "KS_PL");
 	KS_PS = readValue(bm->ecotest, 1, infile, no_checking, "KS_PS");
 	KS_DF = readValue(bm->ecotest, 1, infile, no_checking, "KS_DF");
@@ -9643,23 +9653,24 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	KF_MB = readValue(bm->ecotest, 1, infile, no_checking, "KF_MB");
 
 	printf("**");
+	fflush(stdout);
 
 /* Bacterial nutrient requirements */
 	KN_BB = readValue(bm->ecotest, 1, infile, no_checking, "KN_BB");
-	
+
 /* Bacterial population parameters (how much bacterial biomass detritus can support) */
 	XPB_DL = readValue(bm->ecotest, 1, infile, no_checking, "XPB_DL");
 	XBB_DL = readValue(bm->ecotest, 1, infile, no_checking, "XBB_DL");
-	
+
 	XPB_DR = readValue(bm->ecotest, 1, infile, no_checking, "XPB_DR");
 	XBB_DR = readValue(bm->ecotest, 1, infile, no_checking, "XBB_DR");
-	
+
 	k_PB = readValue(bm->ecotest, 1, infile, no_checking, "k_PB");
 	k_BB = readValue(bm->ecotest, 1, infile, no_checking, "k_BB");
 
 	BBthresh = readValue(bm->ecotest, 1, infile, no_checking, "BBthresh");
 	BBdamp = readValue(bm->ecotest, 1, infile, no_checking, "BBdamp");
-	
+
 	/** Habitat **********************************************************************************************/
 
 /* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
@@ -9674,7 +9685,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	BFSmax = readValue(bm->ecotest, 1, infile, no_checking, "BFSmax");
 	BFFmax = readValue(bm->ecotest, 1, infile, no_checking, "BFFmax");
 	BFDmax = readValue(bm->ecotest, 1, infile, no_checking, "BFDmax");
-	
+
 	BFS_low = readValue(bm->ecotest, 1, infile, no_checking, "BFS_low");
 	BFS_sat = readValue(bm->ecotest, 1, infile, no_checking, "BFS_sat");
 	BFSthresh = readValue(bm->ecotest, 1, infile, no_checking, "BFSthresh");
@@ -9742,6 +9753,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, binary_check, juv_habitat_WHS, &juv_habitat_WHSi, &counter, bm->K_num_cover_types);
 
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, binary_check, ad_habitat_CEP, &ad_habitat_CEPi, &counter, bm->K_num_cover_types);
 	readkeyprm_darray_checked(infile, binary_check, ad_habitat_PWN, &ad_habitat_PWNi, &counter, bm->K_num_cover_types);
@@ -9816,7 +9828,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[WHB_id][Kcov_juv_id] = readValue(bm->ecotest, 1, infile, no_checking, "Kcov_juv_WHB");
 	bm->SP_prms[WHT_id][Kcov_juv_id] = readValue(bm->ecotest, 1, infile, no_checking, "Kcov_juv_WHT");
 	bm->SP_prms[WHS_id][Kcov_juv_id] = readValue(bm->ecotest, 1, infile, no_checking, "Kcov_juv_WHS");
-	
+
 	bm->SP_prms[FPL_id][Bcov_juv_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_juv_FPL");
 	bm->SP_prms[FPS_id][Bcov_juv_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_juv_FPS");
 	bm->SP_prms[FPO_id][Bcov_juv_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_juv_FPO");
@@ -9852,7 +9864,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[WHB_id][Bcov_juv_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_juv_WHB");
 	bm->SP_prms[WHT_id][Bcov_juv_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_juv_WHT");
 	bm->SP_prms[WHS_id][Bcov_juv_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_juv_WHS");
-	
+
 	bm->SP_prms[FPL_id][Kcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Kcov_ad_FPL");
 	bm->SP_prms[FPS_id][Kcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Kcov_ad_FPS");
 	bm->SP_prms[FPO_id][Kcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Kcov_ad_FPO");
@@ -9888,7 +9900,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[WHB_id][Kcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Kcov_ad_WHB");
 	bm->SP_prms[WHT_id][Kcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Kcov_ad_WHT");
 	bm->SP_prms[WHS_id][Kcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Kcov_ad_WHS");
-	
+
 	bm->SP_prms[FPL_id][Bcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_ad_FPL");
 	bm->SP_prms[FPS_id][Bcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_ad_FPS");
 	bm->SP_prms[FPO_id][Bcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_ad_FPO");
@@ -9924,7 +9936,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[WHB_id][Bcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_ad_WHB");
 	bm->SP_prms[WHT_id][Bcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_ad_WHT");
 	bm->SP_prms[WHS_id][Bcov_ad_id] = readValue(bm->ecotest, 1, infile, no_checking, "Bcov_ad_WHS");
-	
+
 /* Benthic depth stratification markers. Multipled by -1 as depths must be
 	negative and program reads in positives */
 	Bmindepth = -1.0 * readValue(bm->ecotest, 1, infile, no_checking, "Bmindepth");
@@ -9934,7 +9946,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	REEFchange_max_num = (int) readValue(bm->ecotest, 1, infile, no_checking, "REEFchange_max_num");
 	FLATchange_max_num = (int) readValue(bm->ecotest, 1, infile, no_checking, "FLATchange_max_num");
 	SOFTchange_max_num = (int) readValue(bm->ecotest, 1, infile, no_checking, "SOFTchange_max_num");
-	
+
 	counter = REEFchange_max_num;
 	readkeyprm_darray_checked(infile, no_checking, REEFchange_start, &REEFchange_starti, &counter, REEFchange_max_num);
 	readkeyprm_darray_checked(infile, no_checking, REEFchange_period, &REEFchange_periodi, &counter, REEFchange_max_num);
@@ -9949,7 +9961,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, SOFTchange_start, &SOFTchange_starti, &counter, SOFTchange_max_num);
 	readkeyprm_darray_checked(infile, no_checking, SOFTchange_period, &SOFTchange_periodi, &counter, SOFTchange_max_num);
 	readkeyprm_darray_checked(infile, no_checking, SOFTchange_mult, &SOFTchange_multi, &counter, SOFTchange_max_num);
-	
+
 	readkeyprm_darray_checked(infile, binary_check, Box_degraded, &Box_degradedi, &numbox, bm->nbox);
 
 	/** Movement **********************************************************************************************/
@@ -10265,6 +10277,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, probability_check, FPWN_S4juv, &FPWN_S4juvi, &numbox, bm->nbox);
 
 	printf("**");
+	fflush(stdout);
 
 /* Swim speed and optimal diel depth info - remember water column layers
 	start with layer zero next to the sediment and increment up to max \
@@ -10417,7 +10430,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, probability_check, VERTnight_SB, &VERTnight_SBi, &numlayer, bm->wcnz);
 	readkeyprm_darray_checked(infile, probability_check, VERTday_SP, &VERTday_SPi, &numlayer, bm->wcnz);
 	readkeyprm_darray_checked(infile, probability_check, VERTnight_SP, &VERTnight_SPi, &numlayer, bm->wcnz);
-	
+
 	bm->SP_prms[FPS_id][Speed_id] = readValue(bm->ecotest, 1, infile, no_checking, "Speed_FPS")/numsechr;
 	bm->SP_prms[FPL_id][Speed_id] = readValue(bm->ecotest, 1, infile, no_checking, "Speed_FPL")/numsechr;
 	bm->SP_prms[FPO_id][Speed_id] = readValue(bm->ecotest, 1, infile, no_checking, "Speed_FPO")/numsechr;
@@ -10431,7 +10444,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[FMN_id][Speed_id] = readValue(bm->ecotest, 1, infile, no_checking, "Speed_FMN")/numsechr;
 	bm->SP_prms[FBP_id][Speed_id] = readValue(bm->ecotest, 1, infile, no_checking, "Speed_FBP")/numsechr;
 	bm->SP_prms[FDD_id][Speed_id] = readValue(bm->ecotest, 1, infile, no_checking, "Speed_FDD")/numsechr;
-	bm->SP_prms[FDS_id][Speed_id] = readValue(bm->ecotest, 1, infile, no_checking, "Speed_FDS")/numsechr;	
+	bm->SP_prms[FDS_id][Speed_id] = readValue(bm->ecotest, 1, infile, no_checking, "Speed_FDS")/numsechr;
 	bm->SP_prms[FDB_id][Speed_id] = readValue(bm->ecotest, 1, infile, no_checking, "Speed_FDB")/numsechr;
 	bm->SP_prms[FDC_id][Speed_id] = readValue(bm->ecotest, 1, infile, no_checking, "Speed_FDC")/numsechr;
 	bm->SP_prms[FDO_id][Speed_id] = readValue(bm->ecotest, 1, infile, no_checking, "Speed_FDO")/numsechr;
@@ -10490,7 +10503,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[WHB_id][min_move_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHB_min_move_temp");
 	bm->SP_prms[WHT_id][min_move_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHT_min_move_temp");
 	bm->SP_prms[WHS_id][min_move_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHS_min_move_temp");
-	
+
 	bm->SP_prms[FPS_id][max_move_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "FPS_max_move_temp");
 	bm->SP_prms[FPL_id][max_move_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "FPL_max_move_temp");
 	bm->SP_prms[FPO_id][max_move_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "FPO_max_move_temp");
@@ -10526,9 +10539,9 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[WHB_id][max_move_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHB_max_move_temp");
 	bm->SP_prms[WHT_id][max_move_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHT_max_move_temp");
 	bm->SP_prms[WHS_id][max_move_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHS_max_move_temp");
-	
-/* Migration dates out of model domain */	
-	counter = (int)(bm->SP_prms[ZLguild_id][num_migrate_id]); 
+
+/* Migration dates out of model domain */
+	counter = (int)(bm->SP_prms[ZLguild_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, ZL_Migrate_Time, &ZL_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, ZL_Migrate_Return, &ZL_Migrate_Returni, &counter, verifcounter);
@@ -10542,7 +10555,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	}
 
 	counter = (int)(bm->SP_prms[BMLguild_id][num_migrate_id]);
-	verifcounter = counter; 
+	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, BML_Migrate_Time, &BML_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, BML_Migrate_Return, &BML_Migrate_Returni, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, BML_Migrate_Period, &BML_Migrate_Periodi, &counter, verifcounter);
@@ -10553,8 +10566,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 		if(BML_Migrate_Time[sp] > BML_Migrate_Return[sp])
 			warn("readModelBioParameter: You have BML leaving one year and returning the next. Note those beginning outside model domain not accounted for yet - need to add code for this.\n");
 	}
-	
-	counter = (int)(bm->SP_prms[FPL_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FPL_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFPL_Migrate_Time, &jFPL_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFPL_Migrate_Return, &jFPL_Migrate_Returni, &counter, verifcounter);
@@ -10569,7 +10582,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FPL_FSMG, &FPL_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FPL_ReturnStock, &FPL_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[FPS_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[FPS_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFPS_Migrate_Time, &jFPS_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFPS_Migrate_Return, &jFPS_Migrate_Returni, &counter, verifcounter);
@@ -10583,8 +10596,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FPS_FSM, &FPS_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FPS_FSMG, &FPS_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FPS_ReturnStock, &FPS_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[FPO_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FPO_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFPO_Migrate_Time, &jFPO_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFPO_Migrate_Return, &jFPO_Migrate_Returni, &counter, verifcounter);
@@ -10599,7 +10612,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FPO_FSMG, &FPO_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FPO_ReturnStock, &FPO_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[FVD_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[FVD_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFVD_Migrate_Time, &jFVD_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFVD_Migrate_Return, &jFVD_Migrate_Returni, &counter, verifcounter);
@@ -10613,8 +10626,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FVD_FSM, &FVD_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FVD_FSMG, &FVD_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FVD_ReturnStock, &FVD_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[FVV_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FVV_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFVV_Migrate_Time, &jFVV_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFVV_Migrate_Return, &jFVV_Migrate_Returni, &counter, verifcounter);
@@ -10628,8 +10641,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FVV_FSM, &FVV_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FVV_FSMG, &FVV_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FVV_ReturnStock, &FVV_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[FVS_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FVS_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFVS_Migrate_Time, &jFVS_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFVS_Migrate_Return, &jFVS_Migrate_Returni, &counter, verifcounter);
@@ -10644,7 +10657,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FVS_FSMG, &FVS_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FVS_ReturnStock, &FVS_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[FVB_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[FVB_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFVB_Migrate_Time, &jFVB_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFVB_Migrate_Return, &jFVB_Migrate_Returni, &counter, verifcounter);
@@ -10658,8 +10671,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FVB_FSM, &FVB_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FVB_FSMG, &FVB_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FVB_ReturnStock, &FVB_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[FVT_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FVT_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFVT_Migrate_Time, &jFVT_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFVT_Migrate_Return, &jFVT_Migrate_Returni, &counter, verifcounter);
@@ -10673,8 +10686,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FVT_FSM, &FVT_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FVT_FSMG, &FVT_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FVT_ReturnStock, &FVT_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[FVO_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FVO_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFVO_Migrate_Time, &jFVO_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFVO_Migrate_Return, &jFVO_Migrate_Returni, &counter, verifcounter);
@@ -10688,8 +10701,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FVO_FSM, &FVO_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FVO_FSMG, &FVO_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FVO_ReturnStock, &FVO_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[FMM_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FMM_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFMM_Migrate_Time, &jFMM_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFMM_Migrate_Return, &jFMM_Migrate_Returni, &counter, verifcounter);
@@ -10704,7 +10717,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FMM_FSMG, &FMM_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FMM_ReturnStock, &FMM_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[FMN_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[FMN_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFMN_Migrate_Time, &jFMN_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFMN_Migrate_Return, &jFMN_Migrate_Returni, &counter, verifcounter);
@@ -10718,8 +10731,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FMN_FSM, &FMN_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FMN_FSMG, &FMN_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FMN_ReturnStock, &FMN_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[FBP_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FBP_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFBP_Migrate_Time, &jFBP_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFBP_Migrate_Return, &jFBP_Migrate_Returni, &counter, verifcounter);
@@ -10734,7 +10747,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FBP_FSMG, &FBP_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FBP_ReturnStock, &FBP_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[FDD_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[FDD_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFDD_Migrate_Time, &jFDD_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFDD_Migrate_Return, &jFDD_Migrate_Returni, &counter, verifcounter);
@@ -10748,8 +10761,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FDD_FSM, &FDD_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDD_FSMG, &FDD_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDD_ReturnStock, &FDD_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[FDS_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FDS_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFDS_Migrate_Time, &jFDS_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFDS_Migrate_Return, &jFDS_Migrate_Returni, &counter, verifcounter);
@@ -10763,8 +10776,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FDS_FSM, &FDS_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDS_FSMG, &FDS_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDS_ReturnStock, &FDS_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[FDB_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FDB_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFDB_Migrate_Time, &jFDB_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFDB_Migrate_Return, &jFDB_Migrate_Returni, &counter, verifcounter);
@@ -10778,8 +10791,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FDB_FSM, &FDB_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDB_FSMG, &FDB_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDB_ReturnStock, &FDB_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[FDC_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FDC_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFDC_Migrate_Time, &jFDC_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFDC_Migrate_Return, &jFDC_Migrate_Returni, &counter, verifcounter);
@@ -10794,7 +10807,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FDC_FSMG, &FDC_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDC_ReturnStock, &FDC_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[FDO_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[FDO_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFDO_Migrate_Time, &jFDO_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFDO_Migrate_Return, &jFDO_Migrate_Returni, &counter, verifcounter);
@@ -10808,8 +10821,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FDO_FSM, &FDO_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDO_FSMG, &FDO_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDO_ReturnStock, &FDO_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[FDE_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[FDE_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFDE_Migrate_Time, &jFDE_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFDE_Migrate_Return, &jFDE_Migrate_Returni, &counter, verifcounter);
@@ -10824,7 +10837,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FDE_FSMG, &FDE_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDE_ReturnStock, &FDE_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[FDF_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[FDF_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFDF_Migrate_Time, &jFDF_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFDF_Migrate_Return, &jFDF_Migrate_Returni, &counter, verifcounter);
@@ -10839,7 +10852,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FDF_FSMG, &FDF_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDF_ReturnStock, &FDF_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[FDP_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[FDP_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFDP_Migrate_Time, &jFDP_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFDP_Migrate_Return, &jFDP_Migrate_Returni, &counter, verifcounter);
@@ -10854,7 +10867,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FDP_FSMG, &FDP_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDP_ReturnStock, &FDP_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[FDM_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[FDM_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jFDM_Migrate_Time, &jFDM_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jFDM_Migrate_Return, &jFDM_Migrate_Returni, &counter, verifcounter);
@@ -10869,7 +10882,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, FDM_FSMG, &FDM_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, FDM_ReturnStock, &FDM_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[SHD_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[SHD_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jSHD_Migrate_Time, &jSHD_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jSHD_Migrate_Return, &jSHD_Migrate_Returni, &counter, verifcounter);
@@ -10884,7 +10897,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, SHD_FSMG, &SHD_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SHD_ReturnStock, &SHD_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[SHC_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[SHC_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jSHC_Migrate_Time, &jSHC_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jSHC_Migrate_Return, &jSHC_Migrate_Returni, &counter, verifcounter);
@@ -10899,7 +10912,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, SHC_FSMG, &SHC_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SHC_ReturnStock, &SHC_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[SHP_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[SHP_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jSHP_Migrate_Time, &jSHP_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jSHP_Migrate_Return, &jSHP_Migrate_Returni, &counter, verifcounter);
@@ -10913,8 +10926,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, SHP_FSM, &SHP_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SHP_FSMG, &SHP_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SHP_ReturnStock, &SHP_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[SHB_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[SHB_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jSHB_Migrate_Time, &jSHB_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jSHB_Migrate_Return, &jSHB_Migrate_Returni, &counter, verifcounter);
@@ -10929,7 +10942,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, SHB_FSMG, &SHB_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SHB_ReturnStock, &SHB_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[SHR_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[SHR_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jSHR_Migrate_Time, &jSHR_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jSHR_Migrate_Return, &jSHR_Migrate_Returni, &counter, verifcounter);
@@ -10943,8 +10956,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, SHR_FSM, &SHR_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SHR_FSMG, &SHR_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SHR_ReturnStock, &SHR_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[SSK_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[SSK_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jSSK_Migrate_Time, &jSSK_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jSSK_Migrate_Return, &jSSK_Migrate_Returni, &counter, verifcounter);
@@ -10959,7 +10972,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, SSK_FSMG, &SSK_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SSK_ReturnStock, &SSK_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[SB_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[SB_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jSB_Migrate_Time, &jSB_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jSB_Migrate_Return, &jSB_Migrate_Returni, &counter, verifcounter);
@@ -10973,8 +10986,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, SB_FSM, &SB_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SB_FSMG, &SB_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SB_ReturnStock, &SB_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[SP_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[SP_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jSP_Migrate_Time, &jSP_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jSP_Migrate_Return, &jSP_Migrate_Returni, &counter, verifcounter);
@@ -10989,7 +11002,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, SP_FSMG, &SP_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SP_ReturnStock, &SP_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[REP_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[REP_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jREP_Migrate_Time, &jREP_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jREP_Migrate_Return, &jREP_Migrate_Returni, &counter, verifcounter);
@@ -11003,8 +11016,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, REP_FSM, &REP_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, REP_FSMG, &REP_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, REP_ReturnStock, &REP_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[PIN_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[PIN_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jPIN_Migrate_Time, &jPIN_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jPIN_Migrate_Return, &jPIN_Migrate_Returni, &counter, verifcounter);
@@ -11019,7 +11032,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, PIN_FSMG, &PIN_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, PIN_ReturnStock, &PIN_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[WDG_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[WDG_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jWDG_Migrate_Time, &jWDG_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jWDG_Migrate_Return, &jWDG_Migrate_Returni, &counter, verifcounter);
@@ -11033,8 +11046,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, WDG_FSM, &WDG_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, WDG_FSMG, &WDG_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, WDG_ReturnStock, &WDG_ReturnStocki, &counter, verifcounter);
-	
-	counter = (int)(bm->SP_prms[WHB_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[WHB_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jWHB_Migrate_Time, &jWHB_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jWHB_Migrate_Return, &jWHB_Migrate_Returni, &counter, verifcounter);
@@ -11049,7 +11062,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, WHB_FSMG, &WHB_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, WHB_ReturnStock, &WHB_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[WHT_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[WHT_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jWHT_Migrate_Time, &jWHT_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jWHT_Migrate_Return, &jWHT_Migrate_Returni, &counter, verifcounter);
@@ -11063,8 +11076,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, WHT_FSM, &WHT_FSMi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, WHT_FSMG, &WHT_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, WHT_ReturnStock, &WHT_ReturnStocki, &counter, verifcounter);
-		
-	counter = (int)(bm->SP_prms[WHS_id][num_migrate_id]); 
+
+	counter = (int)(bm->SP_prms[WHS_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jWHS_Migrate_Time, &jWHS_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jWHS_Migrate_Return, &jWHS_Migrate_Returni, &counter, verifcounter);
@@ -11079,7 +11092,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, WHS_FSMG, &WHS_FSMGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, WHS_ReturnStock, &WHS_ReturnStocki, &counter, verifcounter);
 
-	counter = (int)(bm->SP_prms[CEPguild_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[CEPguild_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jCEP_Migrate_Time, &jCEP_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jCEP_Migrate_Return, &jCEP_Migrate_Returni, &counter, verifcounter);
@@ -11099,7 +11112,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 			warn("readModelBioParameter: You have CEP leaving one year and returning the next. Note those beginning outside model domain not accounted for yet - need to add code for this.\n");
 	}
 
-	counter = (int)(bm->SP_prms[PWNguild_id][num_migrate_id]); 
+	counter = (int)(bm->SP_prms[PWNguild_id][num_migrate_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, jPWN_Migrate_Time, &jPWN_Migrate_Timei, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, jPWN_Migrate_Return, &jPWN_Migrate_Returni, &counter, verifcounter);
@@ -11118,14 +11131,15 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 		if(PWN_Migrate_Time[sp] > PWN_Migrate_Return[sp])
 			warn("readModelBioParameter: You have PWN leaving one year and returning the next. Note those beginning outside model domain not accounted for yet - need to add code for this.\n");
 	}
-	
+
 	k_migslow = readValue(bm->ecotest, 1, infile, no_checking, "k_migslow");
-	
+
 	printf("**");
+	fflush(stdout);
 
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_ZL, &MigIOBox_ZLi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_BML, &MigIOBox_BMLi, &numbox, bm->nbox);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_FPLjuv, &MigIOBox_FPLjuvi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_FPSjuv, &MigIOBox_FPSjuvi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_FPOjuv, &MigIOBox_FPOjuvi, &numbox, bm->nbox);
@@ -11172,7 +11186,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_WHSjuv, &MigIOBox_WHSjuvi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_CEPjuv, &MigIOBox_CEPjuvi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_PWNjuv, &MigIOBox_PWNjuvi, &numbox, bm->nbox);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_FPLad, &MigIOBox_FPLadi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_FPSad, &MigIOBox_FPSadi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_FPOad, &MigIOBox_FPOadi, &numbox, bm->nbox);
@@ -11219,7 +11233,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_WHSad, &MigIOBox_WHSadi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_CEPad, &MigIOBox_CEPadi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, MigIOBox_PWNad, &MigIOBox_PWNadi, &numbox, bm->nbox);
-	
+
 	/* Numbers of migrating groups beginning outside model domain */
 	counter = K_num_inv_move;
 	readkeyprm_darray_checked(infile, no_checking, KMIGa_INVERT, &KMIGa_INVERTi, &counter, K_num_inv_move);
@@ -11295,7 +11309,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, KMIGa_WHBrn, &KMIGa_WHBrni, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, no_checking, KMIGa_WHTrn, &KMIGa_WHTrni, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, no_checking, KMIGa_WHSrn, &KMIGa_WHSrni, &cohort, bm->K_num_cohorts);
-	
+
 	/* Structural weight of migrating groups beginning outside model domain */
 	readkeyprm_darray_checked(infile, no_checking, KMIGa_FPLsn, &KMIGa_FPLsni, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, no_checking, KMIGa_FPSsn, &KMIGa_FPSsni, &cohort, bm->K_num_cohorts);
@@ -11332,8 +11346,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, KMIGa_WHBsn, &KMIGa_WHBsni, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, no_checking, KMIGa_WHTsn, &KMIGa_WHTsni, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, no_checking, KMIGa_WHSsn, &KMIGa_WHSsni, &cohort, bm->K_num_cohorts);
-	
-	/* Horizontal stock structure - integer per per indicating which stock unit is in 
+
+	/* Horizontal stock structure - integer per per indicating which stock unit is in
 	(starting from 1 and increasing to a maximum of n = bm->K_num_stocks_per_sp) */
 	readkeyprm_darray_checked(infile, integer_check, FPL_stock_struct, &FPL_stock_structi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, integer_check, FPS_stock_struct, &FPS_stock_structi, &numbox, bm->nbox);
@@ -11408,88 +11422,88 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, integer_check, WHT_vert_stock_struct, &WHT_vert_stock_structi, &numlayer, bm->wcnz);
 	readkeyprm_darray_checked(infile, integer_check, WHS_vert_stock_struct, &WHS_vert_stock_structi, &numlayer, bm->wcnz);
 
-	/** Feeding and growth **********************************************************************************************/ 
-	
+	/** Feeding and growth **********************************************************************************************/
+
 	/* Fish body form and aging details */
 	X_RS = readValue(bm->ecotest, 1, infile, no_checking, "X_RS");
 	Kthresh1 = readValue(bm->ecotest, 1, infile, no_checking, "Kthresh1");
 	Kthresh2 = readValue(bm->ecotest, 1, infile, no_checking, "Kthresh1");
 	KHTD = readValue(bm->ecotest, 1, infile, no_checking, "KHTD");
 	KHTI = readValue(bm->ecotest, 1, infile, no_checking, "KHTI");
-	
+
 /* Food preferences and availabilty */
 	counter = bm->K_num_tot_sp;
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FPS1, &pPREY1FPS1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FPS1, &pPREY2FPS1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FPS2, &pPREY1FPS2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FPS2, &pPREY2FPS2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FPL1, &pPREY1FPL1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FPL1, &pPREY2FPL1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FPL2, &pPREY1FPL2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FPL2, &pPREY2FPL2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FPO1, &pPREY1FPO1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FPO1, &pPREY2FPO1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FPO2, &pPREY1FPO2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FPO2, &pPREY2FPO2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVD1, &pPREY1FVD1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVD1, &pPREY2FVD1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVD2, &pPREY1FVD2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVD2, &pPREY2FVD2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVV1, &pPREY1FVV1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVV1, &pPREY2FVV1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVV2, &pPREY1FVV2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVV2, &pPREY2FVV2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVS1, &pPREY1FVS1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVS1, &pPREY2FVS1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVS2, &pPREY1FVS2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVS2, &pPREY2FVS2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVT1, &pPREY1FVT1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVT1, &pPREY2FVT1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVT2, &pPREY1FVT2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVT2, &pPREY2FVT2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVO1, &pPREY1FVO1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVO1, &pPREY2FVO1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVO2, &pPREY1FVO2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVO2, &pPREY2FVO2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVB1, &pPREY1FVB1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVB1, &pPREY2FVB1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FVB2, &pPREY1FVB2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FVB2, &pPREY2FVB2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FMM1, &pPREY1FMM1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FMM1, &pPREY2FMM1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FMM2, &pPREY1FMM2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FMM2, &pPREY2FMM2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FMN1, &pPREY1FMN1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FMN1, &pPREY2FMN1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FMN2, &pPREY1FMN2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FMN2, &pPREY2FMN2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FBP1, &pPREY1FBP1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FBP1, &pPREY2FBP1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FBP2, &pPREY1FBP2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FBP2, &pPREY2FBP2i, &counter, bm->K_num_tot_sp);
-		
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FDD1, &pPREY1FDD1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FDD1, &pPREY2FDD1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FDD2, &pPREY1FDD2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FDD2, &pPREY2FDD2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FDS1, &pPREY1FDS1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FDS1, &pPREY2FDS1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FDS2, &pPREY1FDS2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FDS2, &pPREY2FDS2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FDB1, &pPREY1FDB1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FDB1, &pPREY2FDB1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FDB2, &pPREY1FDB2i, &counter, bm->K_num_tot_sp);
@@ -11499,7 +11513,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FDC1, &pPREY2FDC1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FDC2, &pPREY1FDC2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FDC2, &pPREY2FDC2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FDO1, &pPREY1FDO1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FDO1, &pPREY2FDO1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1FDO2, &pPREY1FDO2i, &counter, bm->K_num_tot_sp);
@@ -11526,67 +11540,68 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2FDM2, &pPREY2FDM2i, &counter, bm->K_num_tot_sp);
 
 	printf("**");
-	
+	fflush(stdout);
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SHD1, &pPREY1SHD1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SHD1, &pPREY2SHD1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SHD2, &pPREY1SHD2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SHD2, &pPREY2SHD2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SHC1, &pPREY1SHC1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SHC1, &pPREY2SHC1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SHC2, &pPREY1SHC2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SHC2, &pPREY2SHC2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SHP1, &pPREY1SHP1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SHP1, &pPREY2SHP1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SHP2, &pPREY1SHP2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SHP2, &pPREY2SHP2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SHB1, &pPREY1SHB1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SHB1, &pPREY2SHB1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SHB2, &pPREY1SHB2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SHB2, &pPREY2SHB2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SHR1, &pPREY1SHR1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SHR1, &pPREY2SHR1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SHR2, &pPREY1SHR2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SHR2, &pPREY2SHR2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SSK1, &pPREY1SSK1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SSK1, &pPREY2SSK1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SSK2, &pPREY1SSK2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SSK2, &pPREY2SSK2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SB1, &pPREY1SB1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SB1, &pPREY2SB1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SB2, &pPREY1SB2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SB2, &pPREY2SB2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SP1, &pPREY1SP1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SP1, &pPREY2SP1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1SP2, &pPREY1SP2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2SP2, &pPREY2SP2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1REP1, &pPREY1REP1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2REP1, &pPREY2REP1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1REP2, &pPREY1REP2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2REP2, &pPREY2REP2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1PIN1, &pPREY1PIN1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2PIN1, &pPREY2PIN1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1PIN2, &pPREY1PIN2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2PIN2, &pPREY2PIN2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1WHB1, &pPREY1WHB1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2WHB1, &pPREY2WHB1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1WHB2, &pPREY1WHB2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2WHB2, &pPREY2WHB2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1WHT1, &pPREY1WHT1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2WHT1, &pPREY2WHT1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1WHT2, &pPREY1WHT2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2WHT2, &pPREY2WHT2i, &counter, bm->K_num_tot_sp);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1WHS1, &pPREY1WHS1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2WHS1, &pPREY2WHS1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1WHS2, &pPREY1WHS2i, &counter, bm->K_num_tot_sp);
@@ -11596,9 +11611,10 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2WDG1, &pPREY2WDG1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY1WDG2, &pPREY1WDG2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREY2WDG2, &pPREY2WDG2i, &counter, bm->K_num_tot_sp);
-	
+
 	printf("**");
-	
+	fflush(stdout);
+
 	readkeyprm_darray_checked(infile, proportion_check, pPREYZG, &pPREYZGi, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREYZL, &pPREYZLi, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREYZM, &pPREYZMi, &counter, bm->K_num_tot_sp);
@@ -11618,7 +11634,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, pPREYCEP2, &pPREYCEP2i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREYPWN1, &pPREYPWN1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREYPWN2, &pPREYPWN2i, &counter, bm->K_num_tot_sp);
-	
+
 	bm->p_BFDsplit = (int) readValue(bm->ecotest, 1, infile, no_checking, "p_BFDsplit");
 	bm->p_BMDsplit = (int) readValue(bm->ecotest, 1, infile, no_checking, "p_BMDsplit");
 
@@ -11632,7 +11648,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFVD, &p_BGFVDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFVD, &p_BMFVDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFVD, &p_BMLFVDi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFVV, &p_ZGFVVi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFVV, &p_ZLFVVi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFVV, &p_ZMFVVi, &cohort, bm->K_num_cohorts);
@@ -11643,7 +11659,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFVV, &p_BGFVVi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFVV, &p_BMFVVi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFVV, &p_BMLFVVi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFVS, &p_ZGFVSi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFVS, &p_ZLFVSi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFVS, &p_ZMFVSi, &cohort, bm->K_num_cohorts);
@@ -11654,7 +11670,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFVS, &p_BGFVSi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFVS, &p_BMFVSi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFVS, &p_BMLFVSi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFVB, &p_ZGFVBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFVB, &p_ZLFVBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFVB, &p_ZMFVBi, &cohort, bm->K_num_cohorts);
@@ -11665,7 +11681,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFVB, &p_BGFVBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFVB, &p_BMFVBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFVB, &p_BMLFVBi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFVT, &p_ZGFVTi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFVT, &p_ZLFVTi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFVT, &p_ZMFVTi, &cohort, bm->K_num_cohorts);
@@ -11676,7 +11692,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFVT, &p_BGFVTi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFVT, &p_BMFVTi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFVT, &p_BMLFVTi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFVO, &p_ZGFVOi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFVO, &p_ZLFVOi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFVO, &p_ZMFVOi, &cohort, bm->K_num_cohorts);
@@ -11687,7 +11703,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFVO, &p_BGFVOi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFVO, &p_BMFVOi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFVO, &p_BMLFVOi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFMM, &p_ZGFMMi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFMM, &p_ZLFMMi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFMM, &p_ZMFMMi, &cohort, bm->K_num_cohorts);
@@ -11698,7 +11714,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFMM, &p_BGFMMi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFMM, &p_BMFMMi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFMM, &p_BMLFMMi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFDD, &p_ZGFDDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFDD, &p_ZLFDDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFDD, &p_ZMFDDi, &cohort, bm->K_num_cohorts);
@@ -11709,7 +11725,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFDD, &p_BGFDDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFDD, &p_BMFDDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFDD, &p_BMLFDDi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFDS, &p_ZGFDSi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFDS, &p_ZLFDSi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFDS, &p_ZMFDSi, &cohort, bm->K_num_cohorts);
@@ -11720,7 +11736,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFDS, &p_BGFDSi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFDS, &p_BMFDSi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFDS, &p_BMLFDSi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFDB, &p_ZGFDBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFDB, &p_ZLFDBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFDB, &p_ZMFDBi, &cohort, bm->K_num_cohorts);
@@ -11731,7 +11747,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFDB, &p_BGFDBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFDB, &p_BMFDBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFDB, &p_BMLFDBi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFDC, &p_ZGFDCi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFDC, &p_ZLFDCi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFDC, &p_ZMFDCi, &cohort, bm->K_num_cohorts);
@@ -11742,7 +11758,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFDC, &p_BGFDCi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFDC, &p_BMFDCi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFDC, &p_BMLFDCi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFDO, &p_ZGFDOi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFDO, &p_ZLFDOi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFDO, &p_ZMFDOi, &cohort, bm->K_num_cohorts);
@@ -11753,7 +11769,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFDO, &p_BGFDOi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFDO, &p_BMFDOi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFDO, &p_BMLFDOi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFDE, &p_ZGFDEi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFDE, &p_ZLFDEi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFDE, &p_ZMFDEi, &cohort, bm->K_num_cohorts);
@@ -11764,7 +11780,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFDE, &p_BGFDEi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFDE, &p_BMFDEi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFDE, &p_BMLFDEi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGFDF, &p_ZGFDFi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLFDF, &p_ZLFDFi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMFDF, &p_ZMFDFi, &cohort, bm->K_num_cohorts);
@@ -11775,7 +11791,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGFDF, &p_BGFDFi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMFDF, &p_BMFDFi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLFDF, &p_BMLFDFi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGSHD, &p_ZGSHDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLSHD, &p_ZLSHDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMSHD, &p_ZMSHDi, &cohort, bm->K_num_cohorts);
@@ -11786,7 +11802,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGSHD, &p_BGSHDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMSHD, &p_BMSHDi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLSHD, &p_BMLSHDi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGSHC, &p_ZGSHCi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLSHC, &p_ZLSHCi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMSHC, &p_ZMSHCi, &cohort, bm->K_num_cohorts);
@@ -11797,7 +11813,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGSHC, &p_BGSHCi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMSHC, &p_BMSHCi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLSHC, &p_BMLSHCi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGSHB, &p_ZGSHBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLSHB, &p_ZLSHBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMSHB, &p_ZMSHBi, &cohort, bm->K_num_cohorts);
@@ -11808,7 +11824,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGSHB, &p_BGSHBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMSHB, &p_BMSHBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLSHB, &p_BMLSHBi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGSHP, &p_ZGSHPi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLSHP, &p_ZLSHPi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMSHP, &p_ZMSHPi, &cohort, bm->K_num_cohorts);
@@ -11819,7 +11835,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, p_BGSHP, &p_BGSHPi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMSHP, &p_BMSHPi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_BMLSHP, &p_BMLSHPi, &cohort, bm->K_num_cohorts);
-	
+
 	readkeyprm_darray_checked(infile, proportion_check, p_ZGSHR, &p_ZGSHRi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZLSHR, &p_ZLSHRi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, p_ZMSHR, &p_ZMSHRi, &cohort, bm->K_num_cohorts);
@@ -11905,21 +11921,22 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, pSTOCK_jWHB, &pSTOCK_jWHBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, pSTOCK_jWHT, &pSTOCK_jWHTi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, pSTOCK_jWHS, &pSTOCK_jWHSi, &counter, verifcounter);
-	
+
 	printf("**");
-	
-	p_linePIN = readValue(bm->ecotest, 1, infile, proportion_check, "p_linePIN"); 
-	p_netPIN = readValue(bm->ecotest, 1, infile, proportion_check, "p_netPIN"); 
-	p_trawlPIN = readValue(bm->ecotest, 1, infile, proportion_check, "p_trawlPIN"); 
-	p_mtrawlPIN = readValue(bm->ecotest, 1, infile, proportion_check, "p_mtrawlPIN"); 
-	
-	p_lineWHT = readValue(bm->ecotest, 1, infile, proportion_check, "p_lineWHT"); 
-	p_lineWHS = readValue(bm->ecotest, 1, infile, proportion_check, "p_lineWHS"); 
+	fflush(stdout);
+
+	p_linePIN = readValue(bm->ecotest, 1, infile, proportion_check, "p_linePIN");
+	p_netPIN = readValue(bm->ecotest, 1, infile, proportion_check, "p_netPIN");
+	p_trawlPIN = readValue(bm->ecotest, 1, infile, proportion_check, "p_trawlPIN");
+	p_mtrawlPIN = readValue(bm->ecotest, 1, infile, proportion_check, "p_mtrawlPIN");
+
+	p_lineWHT = readValue(bm->ecotest, 1, infile, proportion_check, "p_lineWHT");
+	p_lineWHS = readValue(bm->ecotest, 1, infile, proportion_check, "p_lineWHS");
 
 	readkeyprm_darray_checked(infile, proportion_check, pFCPIN, &pFCPINi, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pFCWHT, &pFCWHTi, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pFCWHS, &pFCWHSi, &counter, bm->K_num_tot_sp);
-		
+
 /* Availability of bacteria being cleaned from ingested detritus is done on
 	a general medium rather than group based level */
 	p_BBfish = readValue(bm->ecotest, 1, infile, proportion_check, "p_BBfish");
@@ -11934,8 +11951,9 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 			bm->SP_prms[sp][PBscale_id] = p_PBwc;
 		bm->SP_prms[sp][BBscale_id] = p_BBfish;
 	}
-	
+
 	printf("**");
+	fflush(stdout);
 
 /* Gape size for vertebrates, to determine available prey fish groups */
 	KLP_fish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_fish");
@@ -11951,6 +11969,10 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	KLP_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_ZG");
 
 	bm->SP_prms[ZGguild_id][KLP_id] = KLP_ZG;
+	bm->SP_prms[PWNguild_id][KLP_id] = KLP_BMS;
+	bm->SP_prms[BMDguild_id][KLP_id] = KLP_BMS;
+	bm->SP_prms[BMLguild_id][KLP_id] = KLP_BMS;
+	bm->SP_prms[BMSguild_id][KLP_id] = KLP_BMS;
 	bm->SP_prms[CEPguild_id][KLP_id] = KLP_CEP;
 
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
@@ -11960,7 +11982,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 			bm->SP_prms[sp][KLP_id] = KLP_shark;
 		else if(bm->SP_prms[sp][isbird_id] > 0)
 			bm->SP_prms[sp][KLP_id] = KLP_bird;
-		else 
+		else
 			bm->SP_prms[sp][KLP_id] = KLP_mammal;
 	}
 	bm->SP_prms[FVT_id][KLP_id] = KLP_tuna;
@@ -11971,7 +11993,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[WHB_id][KLP_id] = KLP_baleen;
 	bm->SP_prms[WHT_id][KLP_id] = KLP_whale;
 	bm->SP_prms[WHS_id][KLP_id] = KLP_whale;
-	
+
 	KUP_fish = readValue(bm->ecotest, 1, infile, no_checking, "KUP_fish");
 	KUP_deepfish = readValue(bm->ecotest, 1, infile, no_checking, "KUP_deepfish");
 	KUP_otherfish = readValue(bm->ecotest, 1, infile, no_checking, "KUP_otherfish");
@@ -11985,8 +12007,12 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	KUP_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KUP_ZG");
 
 	bm->SP_prms[ZGguild_id][KUP_id] = KUP_ZG;
+	bm->SP_prms[PWNguild_id][KUP_id] = KUP_BMS;
+	bm->SP_prms[BMDguild_id][KUP_id] = KUP_BMS;
+	bm->SP_prms[BMLguild_id][KUP_id] = KUP_BMS;
+	bm->SP_prms[BMSguild_id][KUP_id] = KUP_BMS;
 	bm->SP_prms[CEPguild_id][KUP_id] = KUP_CEP;
-	
+
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		if(bm->SP_prms[sp][isfish_id] > 0)
 			bm->SP_prms[sp][KUP_id] = KUP_fish;
@@ -11994,10 +12020,10 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 			bm->SP_prms[sp][KUP_id] = KUP_shark;
 		else if(bm->SP_prms[sp][isbird_id] > 0)
 			bm->SP_prms[sp][KUP_id] = KUP_bird;
-		else 
+		else
 			bm->SP_prms[sp][KUP_id] = KUP_mammal;
 	}
-	
+
 	bm->SP_prms[FMM_id][KUP_id] = KUP_mesopelag;
 	bm->SP_prms[FMN_id][KUP_id] = KUP_mesopelag;
 	bm->SP_prms[FDD_id][KUP_id] = KUP_otherfish;
@@ -12012,7 +12038,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->BML_sn = readValue(bm->ecotest, 1, infile, no_checking, "BML_sn");
 	bm->BMS_sn = readValue(bm->ecotest, 1, infile, no_checking, "BMS_sn");
 	bm->BMD_sn = readValue(bm->ecotest, 1, infile, no_checking, "BMD_sn");
-	bm->PWN_sn = readValue(bm->ecotest, 1, infile, no_checking, "BMD_sn");
+	bm->PWN_sn = readValue(bm->ecotest, 1, infile, no_checking, "PWN_sn");
+	bm->jPWN_sn = readValue(bm->ecotest, 1, infile, no_checking, "jPWN_sn");
 
 /* Detritus handling parameters (transfer rates to sediment by filter feeders,
 and reference levels for omnivores supplementing on detritus) */
@@ -12041,7 +12068,7 @@ and reference levels for omnivores supplementing on detritus) */
 	C_jCEP_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_jCEP_T15")/numsec;
 	C_PWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_PWN_T15")/numsec;
 	C_jPWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_jPWN_T15")/numsec;
-		
+
 	bm->flagfishrates = (int) readValue(bm->ecotest, 1, infile, no_checking, "flagfishrates");
 
 	readkeyprm_darray_checked(infile, no_checking, C_FPL, &C_FPLi, &cohort, bm->K_num_cohorts);
@@ -12101,7 +12128,7 @@ and reference levels for omnivores supplementing on detritus) */
 	mum_jCEP_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_jCEP_T15")/numsec;
 	mum_PWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_PWN_T15")/numsec;
 	mum_jPWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_jPWN_T15")/numsec;
-	
+
 	readkeyprm_darray_checked(infile, no_checking, mum_FPS, &mum_FPSi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, no_checking, mum_FPL, &mum_FPLi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, no_checking, mum_FPO, &mum_FPOi, &cohort, bm->K_num_cohorts);
@@ -12137,8 +12164,8 @@ and reference levels for omnivores supplementing on detritus) */
 	readkeyprm_darray_checked(infile, no_checking, mum_WHB, &mum_WHBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, no_checking, mum_WHT, &mum_WHTi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, no_checking, mum_WHS, &mum_WHSi, &cohort, bm->K_num_cohorts);
-	
-/* Seed bank/population refuge based on consumer intake, 
+
+/* Seed bank/population refuge based on consumer intake,
 if available food below this feeding slows/stops so can't
 eat out all food */
 	KL_DF = readValue(bm->ecotest, 1, infile, no_checking, "KL_DF");
@@ -12158,9 +12185,9 @@ eat out all food */
 	KL_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KL_BMD");
 	KL_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KL_CEP");
 	KL_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KL_PWN");
-	bm->SP_prms[FPS_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FPS");  
-	bm->SP_prms[FPL_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FPL");  
-	bm->SP_prms[FPO_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FPO");  
+	bm->SP_prms[FPS_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FPS");
+	bm->SP_prms[FPL_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FPL");
+	bm->SP_prms[FPO_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FPO");
 	bm->SP_prms[FVS_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FVS");
 	bm->SP_prms[FVD_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FVD");
 	bm->SP_prms[FVV_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FVV");
@@ -12185,15 +12212,15 @@ eat out all food */
 	bm->SP_prms[SHB_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_SHB");
 	bm->SP_prms[SHR_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_SHR");
 	bm->SP_prms[SSK_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_SSK");
-	bm->SP_prms[SB_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_SB");  
-	bm->SP_prms[SP_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_SP");  
+	bm->SP_prms[SB_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_SB");
+	bm->SP_prms[SP_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_SP");
 	bm->SP_prms[REP_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_REP");
 	bm->SP_prms[PIN_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_PIN");
 	bm->SP_prms[WDG_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_WDG");
 	bm->SP_prms[WHB_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_WHB");
 	bm->SP_prms[WHT_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_WHT");
 	bm->SP_prms[WHS_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_WHS");
-	
+
 /* Saturation levels for consumer food intake */
 	KU_DF = readValue(bm->ecotest, 1, infile, no_checking, "KU_DF");
 	KU_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZG");
@@ -12212,9 +12239,9 @@ eat out all food */
 	KU_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KU_BMD");
 	KU_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KU_CEP");
 	KU_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KU_PWN");
-	bm->SP_prms[FPS_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FPS");  
-	bm->SP_prms[FPL_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FPL");  
-	bm->SP_prms[FPO_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FPO");  
+	bm->SP_prms[FPS_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FPS");
+	bm->SP_prms[FPL_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FPL");
+	bm->SP_prms[FPO_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FPO");
 	bm->SP_prms[FVS_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FVS");
 	bm->SP_prms[FVD_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FVD");
 	bm->SP_prms[FVV_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FVV");
@@ -12239,8 +12266,8 @@ eat out all food */
 	bm->SP_prms[SHB_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_SHB");
 	bm->SP_prms[SHR_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_SHR");
 	bm->SP_prms[SSK_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_SSK");
-	bm->SP_prms[SB_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_SB");  
-	bm->SP_prms[SP_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_SP");  
+	bm->SP_prms[SB_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_SB");
+	bm->SP_prms[SP_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_SP");
 	bm->SP_prms[REP_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_REP");
 	bm->SP_prms[PIN_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_PIN");
 	bm->SP_prms[WDG_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_WDG");
@@ -12249,6 +12276,7 @@ eat out all food */
 	bm->SP_prms[WHS_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_WHS");
 
 	printf("**");
+	fflush(stdout);
 
 /* Search volume */
 	vl_DF = readValue(bm->ecotest, 1, infile, no_checking, "vl_DF")/numsec;
@@ -12270,22 +12298,22 @@ eat out all food */
 	vl_PWN = readValue(bm->ecotest, 1, infile, no_checking, "vl_PWN")/numsec;
 
 	/* Corrected to seconds in Determine_Feeding_Prms() */
-	bm->SP_prms[FPS_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FPS_T15");  
-	bm->SP_prms[FPL_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FPL_T15");  
-	bm->SP_prms[FPO_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FPO_T15");  
+	bm->SP_prms[FPS_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FPS_T15");
+	bm->SP_prms[FPL_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FPL_T15");
+	bm->SP_prms[FPO_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FPO_T15");
 	bm->SP_prms[FVS_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FVS_T15");
 	bm->SP_prms[FVD_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FVD_T15");
 	bm->SP_prms[FVV_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FVV_T15");
-	bm->SP_prms[FVT_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FVT_T15");  
+	bm->SP_prms[FVT_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FVT_T15");
 	bm->SP_prms[FVO_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FVO_T15");
 	bm->SP_prms[FVB_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FVB_T15");
 	bm->SP_prms[FMM_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FMM_T15");
-	bm->SP_prms[FMN_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FMN_T15");  
-	bm->SP_prms[FBP_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FBP_T15");  
+	bm->SP_prms[FMN_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FMN_T15");
+	bm->SP_prms[FBP_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FBP_T15");
 	bm->SP_prms[FDS_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FDS_T15");
 	bm->SP_prms[FDD_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FDD_T15");
 	bm->SP_prms[FDB_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FDB_T15");
-	bm->SP_prms[FDC_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FDC_T15");  
+	bm->SP_prms[FDC_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FDC_T15");
 	bm->SP_prms[FDO_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FDO_T15");
 	bm->SP_prms[FDE_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FDE_T15");
 	bm->SP_prms[FDF_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_FDF_T15");
@@ -12297,38 +12325,38 @@ eat out all food */
 	bm->SP_prms[SHB_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_SHB_T15");
 	bm->SP_prms[SHR_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_SHR_T15");
 	bm->SP_prms[SSK_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_SSK_T15");
-	bm->SP_prms[SB_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_SB_T15");  
-	bm->SP_prms[SP_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_SP_T15");  
+	bm->SP_prms[SB_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_SB_T15");
+	bm->SP_prms[SP_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_SP_T15");
 	bm->SP_prms[REP_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_REP_T15");
 	bm->SP_prms[PIN_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_PIN_T15");
 	bm->SP_prms[WDG_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_WDG_T15");
 	bm->SP_prms[WHB_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_WHB_T15");
-	bm->SP_prms[WHT_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_WHT_T15");  
-	bm->SP_prms[WHS_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_WHS_T15");  
-	
-	bm->SP_prms[FPS_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FPS");  
-	bm->SP_prms[FPL_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FPL");  
-	bm->SP_prms[FPO_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FPO");  
+	bm->SP_prms[WHT_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_WHT_T15");
+	bm->SP_prms[WHS_id][vla_T15_id] = readValue(bm->ecotest, 1, infile, no_checking, "vla_WHS_T15");
+
+	bm->SP_prms[FPS_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FPS");
+	bm->SP_prms[FPL_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FPL");
+	bm->SP_prms[FPO_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FPO");
 	bm->SP_prms[FVS_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FVS");
 	bm->SP_prms[FVD_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FVD");
 	bm->SP_prms[FVV_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FVV");
-	bm->SP_prms[FVT_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FVT");  
+	bm->SP_prms[FVT_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FVT");
 	bm->SP_prms[FVO_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FVO");
 	bm->SP_prms[FVB_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FVB");
 	bm->SP_prms[FMM_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FMM");
-	bm->SP_prms[FMN_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FMN");  
-	bm->SP_prms[FBP_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FBP");  
+	bm->SP_prms[FMN_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FMN");
+	bm->SP_prms[FBP_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FBP");
 	bm->SP_prms[FDS_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FDS");
 	bm->SP_prms[FDD_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FDD");
 	bm->SP_prms[FDB_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FDB");
-	bm->SP_prms[FDC_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FDC");  
+	bm->SP_prms[FDC_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FDC");
 	bm->SP_prms[FDO_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FDO");
 	bm->SP_prms[FDE_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FDE");
 	bm->SP_prms[FDF_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FDF");
 	bm->SP_prms[FDP_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FDP");
 	bm->SP_prms[FDM_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_FDM");
-	bm->SP_prms[SB_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_SB");  
-	bm->SP_prms[SP_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_SP");  
+	bm->SP_prms[SB_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_SB");
+	bm->SP_prms[SP_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_SP");
 	bm->SP_prms[SHD_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_SHD");
 	bm->SP_prms[SHC_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_SHC");
 	bm->SP_prms[SHP_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_SHP");
@@ -12339,9 +12367,9 @@ eat out all food */
 	bm->SP_prms[PIN_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_PIN");
 	bm->SP_prms[WDG_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_WDG");
 	bm->SP_prms[WHB_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_WHB");
-	bm->SP_prms[WHT_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_WHT");  
-	bm->SP_prms[WHS_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_WHS");  
-	
+	bm->SP_prms[WHT_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_WHT");
+	bm->SP_prms[WHS_id][vlb_id] = readValue(bm->ecotest, 1, infile, no_checking, "vlb_WHS");
+
 /* Handling time */
 	ht_DF = readValue(bm->ecotest, 1, infile, no_checking, "ht_DF")*numsec;
 	ht_ZG = readValue(bm->ecotest, 1, infile, no_checking, "ht_ZG")*numsec;
@@ -12357,14 +12385,14 @@ eat out all food */
 	ht_BMS = readValue(bm->ecotest, 1, infile, no_checking, "ht_BMS")*numsec;
 	ht_BML = readValue(bm->ecotest, 1, infile, no_checking, "ht_BML")*numsec;
 	ht_BMD = readValue(bm->ecotest, 1, infile, no_checking, "ht_BMD")*numsec;
-	ht_BO = readValue(bm->ecotest, 1, infile, no_checking, "ht_BO")*numsec;	
+	ht_BO = readValue(bm->ecotest, 1, infile, no_checking, "ht_BO")*numsec;
 	ht_CEP = readValue(bm->ecotest, 1, infile, no_checking, "ht_CEP")*numsec;
 	ht_PWN = readValue(bm->ecotest, 1, infile, no_checking, "ht_PWN")*numsec;
-	
+
 	/* Corrected to seconds in Determine_Feeding_Prms() */
-	bm->SP_prms[FPS_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_FPS");  
-	bm->SP_prms[FPL_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_FPL");  
-	bm->SP_prms[FPO_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_FPO");  
+	bm->SP_prms[FPS_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_FPS");
+	bm->SP_prms[FPL_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_FPL");
+	bm->SP_prms[FPO_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_FPO");
 	bm->SP_prms[FVS_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_FVS");
 	bm->SP_prms[FVD_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_FVD");
 	bm->SP_prms[FVV_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_FVV");
@@ -12389,8 +12417,8 @@ eat out all food */
 	bm->SP_prms[SHB_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_SHB");
 	bm->SP_prms[SHR_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_SHR");
 	bm->SP_prms[SSK_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_SSK");
-	bm->SP_prms[SB_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_SB");  
-	bm->SP_prms[SP_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_SP");  
+	bm->SP_prms[SB_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_SB");
+	bm->SP_prms[SP_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_SP");
 	bm->SP_prms[REP_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_REP");
 	bm->SP_prms[PIN_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_PIN");
 	bm->SP_prms[WDG_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_WDG");
@@ -12398,9 +12426,9 @@ eat out all food */
 	bm->SP_prms[WHT_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_WHT");
 	bm->SP_prms[WHS_id][hta_id] = readValue(bm->ecotest, 1, infile, no_checking, "hta_WHS");
 
-	bm->SP_prms[FPS_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_FPS");  
-	bm->SP_prms[FPL_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_FPL");  
-	bm->SP_prms[FPO_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_FPO");  
+	bm->SP_prms[FPS_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_FPS");
+	bm->SP_prms[FPL_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_FPL");
+	bm->SP_prms[FPO_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_FPO");
 	bm->SP_prms[FVS_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_FVS");
 	bm->SP_prms[FVD_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_FVD");
 	bm->SP_prms[FVV_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_FVV");
@@ -12425,8 +12453,8 @@ eat out all food */
 	bm->SP_prms[SHB_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_SHB");
 	bm->SP_prms[SHR_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_SHR");
 	bm->SP_prms[SSK_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_SSK");
-	bm->SP_prms[SB_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_SB");  
-	bm->SP_prms[SP_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_SP");  
+	bm->SP_prms[SB_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_SB");
+	bm->SP_prms[SP_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_SP");
 	bm->SP_prms[REP_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_REP");
 	bm->SP_prms[PIN_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_PIN");
 	bm->SP_prms[WDG_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_WDG");
@@ -12435,9 +12463,9 @@ eat out all food */
 	bm->SP_prms[WHS_id][htb_id] = readValue(bm->ecotest, 1, infile, no_checking, "htb_WHS");
 
 /* Fish preference for rebuilding reserves over structure */
-	bm->SP_prms[FPS_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_FPS");  
-	bm->SP_prms[FPL_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_FPL");  
-	bm->SP_prms[FPO_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_FPO");  
+	bm->SP_prms[FPS_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_FPS");
+	bm->SP_prms[FPL_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_FPL");
+	bm->SP_prms[FPO_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_FPO");
 	bm->SP_prms[FVS_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_FVS");
 	bm->SP_prms[FVD_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_FVD");
 	bm->SP_prms[FVV_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_FVV");
@@ -12462,8 +12490,8 @@ eat out all food */
 	bm->SP_prms[SHB_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_SHB");
 	bm->SP_prms[SHR_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_SHR");
 	bm->SP_prms[SSK_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_SSK");
-	bm->SP_prms[SB_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_SB");  
-	bm->SP_prms[SP_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_SP");  
+	bm->SP_prms[SB_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_SB");
+	bm->SP_prms[SP_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_SP");
 	bm->SP_prms[REP_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_REP");
 	bm->SP_prms[PIN_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_PIN");
 	bm->SP_prms[WDG_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_WDG");
@@ -12472,6 +12500,7 @@ eat out all food */
 	bm->SP_prms[WHS_id][pR_id] = readValue(bm->ecotest, 1, infile, no_checking, "pR_WHS");
 
 	printf("**");
+	fflush(stdout);
 
 /* Length - weight parameters */
 	bm->SP_prms[FPS_id][li_a_id] = readValue(bm->ecotest, 1, infile, no_checking, "li_a_FPS");
@@ -12509,7 +12538,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][li_a_id] = readValue(bm->ecotest, 1, infile, no_checking, "li_a_WHB");
 	bm->SP_prms[WHT_id][li_a_id] = readValue(bm->ecotest, 1, infile, no_checking, "li_a_WHT");
 	bm->SP_prms[WHS_id][li_a_id] = readValue(bm->ecotest, 1, infile, no_checking, "li_a_WHS");
-	
+
 	bm->SP_prms[FPS_id][li_b_id] = readValue(bm->ecotest, 1, infile, no_checking, "li_b_FPS");
 	bm->SP_prms[FPL_id][li_b_id] = readValue(bm->ecotest, 1, infile, no_checking, "li_b_FPL");
 	bm->SP_prms[FPO_id][li_b_id] = readValue(bm->ecotest, 1, infile, no_checking, "li_b_FPO");
@@ -12545,7 +12574,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][li_b_id] = readValue(bm->ecotest, 1, infile, no_checking, "li_b_WHB");
 	bm->SP_prms[WHT_id][li_b_id] = readValue(bm->ecotest, 1, infile, no_checking, "li_b_WHT");
 	bm->SP_prms[WHS_id][li_b_id] = readValue(bm->ecotest, 1, infile, no_checking, "li_b_WHS");
-	
+
 /* Depth consumers can dig into, are found down to in the sediment */
 	KDEP_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BFS");
 	KDEP_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BFF");
@@ -12576,11 +12605,11 @@ eat out all food */
 			bm->SP_prms[sp][KDEP_id] = bm->SP_prms[SHD_id][KDEP_id];
 		else if(bm->SP_prms[sp][isbird_id] > 0)
 			bm->SP_prms[sp][KDEP_id] = bm->SP_prms[SB_id][KDEP_id];
-		else 
+		else
 			bm->SP_prms[sp][KDEP_id] = bm->SP_prms[PIN_id][KDEP_id];
 	}
 
-	
+
 /* Assimilation efficiency of invertebrate consumers on live food */
 	E_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "E_ZG");
 	E_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "E_ZL");
@@ -12599,7 +12628,7 @@ eat out all food */
 	E_BO = readValue(bm->ecotest, 1, infile, proportion_check, "E_BO");
 	E_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "E_CEP");
 	E_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "E_PWN");
-	
+
 /* Assimilation efficiency of invertebrate consumers on labile detritus */
 	EDL_BB = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BB");
 	EDL_BD = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BD");
@@ -12620,7 +12649,7 @@ eat out all food */
 	EDL_PB = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_PB");
 	EDL_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_CEP");
 	EDL_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_PWN");
-	
+
 /* Assimilation efficiency of invertebrate consumers on refractory detritus */
 	EDR_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZS");
 	EDR_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZM");
@@ -12640,7 +12669,7 @@ eat out all food */
 	EDR_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BMD");
 	EDR_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BMS");
 	EDR_BG = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BG");
-	
+
 /* Assimilation efficiencies of vertebrate consumers */
 	bm->SP_prms[FPL_id][E1_id] = readValue(bm->ecotest, 1, infile, proportion_check, "E_FPL");
 	bm->SP_prms[FPS_id][E1_id] = readValue(bm->ecotest, 1, infile, proportion_check, "E_FPS");
@@ -12785,7 +12814,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][E4_id] = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_WHB");
 	bm->SP_prms[WHT_id][E4_id] = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_WHT");
 	bm->SP_prms[WHS_id][E4_id] = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_WHS");
-	
+
 	/* In case need temperature dependent efficiencies store original values */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		bm->SP_prms[sp][E1orig_id] = bm->SP_prms[sp][E1_id];
@@ -12795,9 +12824,9 @@ eat out all food */
 	}
 
 /* Fish respiration */
-	bm->SP_prms[FPS_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_FPS");  
-	bm->SP_prms[FPL_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_FPL");  
-	bm->SP_prms[FPO_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_FPO");  
+	bm->SP_prms[FPS_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_FPS");
+	bm->SP_prms[FPL_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_FPL");
+	bm->SP_prms[FPO_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_FPO");
 	bm->SP_prms[FVS_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_FVS");
 	bm->SP_prms[FVD_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_FVD");
 	bm->SP_prms[FVV_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_FVV");
@@ -12822,18 +12851,18 @@ eat out all food */
 	bm->SP_prms[SHB_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_SHB");
 	bm->SP_prms[SHR_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_SHR");
 	bm->SP_prms[SSK_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_SSK");
-	bm->SP_prms[SB_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_SB");  
-	bm->SP_prms[SP_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_SP");  
+	bm->SP_prms[SB_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_SB");
+	bm->SP_prms[SP_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_SP");
 	bm->SP_prms[REP_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_REP");
 	bm->SP_prms[PIN_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_PIN");
 	bm->SP_prms[WDG_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_WDG");
 	bm->SP_prms[WHB_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_WHB");
 	bm->SP_prms[WHT_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_WHT");
 	bm->SP_prms[WHS_id][KA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KA_WHS");
-	
-	bm->SP_prms[FPS_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_FPS");  
-	bm->SP_prms[FPL_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_FPL");  
-	bm->SP_prms[FPO_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_FPO");  
+
+	bm->SP_prms[FPS_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_FPS");
+	bm->SP_prms[FPL_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_FPL");
+	bm->SP_prms[FPO_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_FPO");
 	bm->SP_prms[FVS_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_FVS");
 	bm->SP_prms[FVD_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_FVD");
 	bm->SP_prms[FVV_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_FVV");
@@ -12858,20 +12887,21 @@ eat out all food */
 	bm->SP_prms[SHB_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_SHB");
 	bm->SP_prms[SHR_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_SHR");
 	bm->SP_prms[SSK_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_SSK");
-	bm->SP_prms[SB_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_SB");  
-	bm->SP_prms[SP_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_SP");  
+	bm->SP_prms[SB_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_SB");
+	bm->SP_prms[SP_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_SP");
 	bm->SP_prms[REP_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_REP");
 	bm->SP_prms[PIN_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_PIN");
 	bm->SP_prms[WDG_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_WDG");
 	bm->SP_prms[WHB_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_WHB");
 	bm->SP_prms[WHT_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_WHT");
 	bm->SP_prms[WHS_id][KB_id] = readValue(bm->ecotest, 1, infile, no_checking, "KB_WHS");
-	
-	printf("**");
 
-	KST_fish = readValue(bm->ecotest, 1, infile, no_checking, "KST_fish");  
+	printf("**");
+	fflush(stdout);
+
+	KST_fish = readValue(bm->ecotest, 1, infile, no_checking, "KST_fish");
 	KST_shark = readValue(bm->ecotest, 1, infile, no_checking, "KST_shark");
-	KST_bird = readValue(bm->ecotest, 1, infile, no_checking, "KST_bird");  
+	KST_bird = readValue(bm->ecotest, 1, infile, no_checking, "KST_bird");
 	KST_mammal = readValue(bm->ecotest, 1, infile, no_checking, "KST_mammal");
 
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
@@ -12881,15 +12911,15 @@ eat out all food */
 			bm->SP_prms[sp][KST_id] = KST_shark;
 		else if(bm->SP_prms[sp][isbird_id] > 0)
 			bm->SP_prms[sp][KST_id] = KST_bird;
-		else 
+		else
 			bm->SP_prms[sp][KST_id] = KST_mammal;
 	}
-	
-	Ktmp_fish = readValue(bm->ecotest, 1, infile, no_checking, "Ktmp_fish"); 	
+
+	Ktmp_fish = readValue(bm->ecotest, 1, infile, no_checking, "Ktmp_fish");
 	Ktmp_shark = readValue(bm->ecotest, 1, infile, no_checking, "Ktmp_shark");
-	Ktmp_bird = readValue(bm->ecotest, 1, infile, no_checking, "Ktmp_bird");  
+	Ktmp_bird = readValue(bm->ecotest, 1, infile, no_checking, "Ktmp_bird");
 	Ktmp_mammal = readValue(bm->ecotest, 1, infile, no_checking, "Ktmp_mammal");
-	
+
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		if(bm->SP_prms[sp][isfish_id] > 0)
 			bm->SP_prms[sp][Ktmp_id] = Ktmp_fish;
@@ -12897,18 +12927,18 @@ eat out all food */
 			bm->SP_prms[sp][Ktmp_id] = Ktmp_shark;
 		else if(bm->SP_prms[sp][isbird_id] > 0)
 			bm->SP_prms[sp][Ktmp_id] = Ktmp_bird;
-		else 
+		else
 			bm->SP_prms[sp][Ktmp_id] = Ktmp_mammal;
 	}
 
-	/** Mortality **********************************************************************************************/ 
-	
+	/** Mortality **********************************************************************************************/
+
 /* Lysis rate of microalgaes */
 	KLYS_PL = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_PL")/numsec;
 	KLYS_PS = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_PS")/numsec;
 	KLYS_MB = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_MB")/numsec;
 	KLYS_DF = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_DF")/numsec;
-	
+
 /* Linear mortality */
 	bm->SP_prms[PLguild_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_PL_T15")/numsec;
 	bm->SP_prms[PSguild_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_PS_T15")/numsec;
@@ -12932,14 +12962,14 @@ eat out all food */
 	bm->SP_prms[BOguild_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_BO_T15")/numsec;
 	bm->SP_prms[PBguild_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_PB_T15")/numsec;
 	bm->SP_prms[BBguild_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_BB_T15")/numsec;
-	
+
 	bm->SP_prms[CEPguild_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_CEP_T15")/numsec;
 	bm->SP_prms[jCEPguild_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_jCEP_T15")/numsec;
 	bm->SP_prms[jCEPguild_id][jmL_T15_id] = bm->SP_prms[jCEPguild_id][mL_T15_id];
 	bm->SP_prms[PWNguild_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_PWN_T15")/numsec;
 	bm->SP_prms[jPWNguild_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_jPWN_T15")/numsec;
 	bm->SP_prms[jPWNguild_id][jmL_T15_id] = bm->SP_prms[jPWNguild_id][mL_T15_id];
-	
+
 	bm->SP_prms[FPS_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_FPS_T15")/numsec;
 	bm->SP_prms[FPL_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_FPL_T15")/numsec;
 	bm->SP_prms[FPO_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_FPO_T15")/numsec;
@@ -12975,7 +13005,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_WHB_T15")/numsec;
 	bm->SP_prms[WHT_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_WHT_T15")/numsec;
 	bm->SP_prms[WHS_id][mL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mL_WHS_T15")/numsec;
-	
+
 	bm->SP_prms[FPS_id][jmL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmL_FPS_T15")/numsec;
 	bm->SP_prms[FPL_id][jmL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmL_FPL_T15")/numsec;
 	bm->SP_prms[FPO_id][jmL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmL_FPO_T15")/numsec;
@@ -13011,7 +13041,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][jmL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmL_WHB_T15")/numsec;
 	bm->SP_prms[WHT_id][jmL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmL_WHT_T15")/numsec;
 	bm->SP_prms[WHS_id][jmL_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmL_WHS_T15")/numsec;
-		
+
 /* Quadratic mortality */
 	bm->SP_prms[ZGguild_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_ZG_T15")/numsec;
 	bm->SP_prms[ZLguild_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_ZL_T15")/numsec;
@@ -13027,14 +13057,14 @@ eat out all food */
 	bm->SP_prms[BMLguild_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_BML_T15")/numsec;
 	bm->SP_prms[BMDguild_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_BMD_T15")/numsec;
 	bm->SP_prms[BGguild_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_BG_T15")/numsec;
-	
+
 	bm->SP_prms[CEPguild_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_CEP_T15")/numsec;
 	bm->SP_prms[jCEPguild_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_jCEP_T15")/numsec;
 	bm->SP_prms[jCEPguild_id][jmQ_T15_id] = bm->SP_prms[jCEPguild_id][mQ_T15_id];
 	bm->SP_prms[PWNguild_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_PWN_T15")/numsec;
 	bm->SP_prms[jPWNguild_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_jPWN_T15")/numsec;
 	bm->SP_prms[jPWNguild_id][jmQ_T15_id] = bm->SP_prms[jPWNguild_id][mQ_T15_id];
-	
+
 	bm->SP_prms[FPS_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_FPS_T15")/numsec;
 	bm->SP_prms[FPL_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_FPL_T15")/numsec;
 	bm->SP_prms[FPO_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_FPO_T15")/numsec;
@@ -13070,7 +13100,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_WHB_T15")/numsec;
 	bm->SP_prms[WHT_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_WHT_T15")/numsec;
 	bm->SP_prms[WHS_id][mQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "mQ_WHS_T15")/numsec;
-	
+
 	bm->SP_prms[FPS_id][jmQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmQ_FPS_T15")/numsec;
 	bm->SP_prms[FPL_id][jmQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmQ_FPL_T15")/numsec;
 	bm->SP_prms[FPO_id][jmQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmQ_FPO_T15")/numsec;
@@ -13106,7 +13136,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][jmQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmQ_WHB_T15")/numsec;
 	bm->SP_prms[WHT_id][jmQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmQ_WHT_T15")/numsec;
 	bm->SP_prms[WHS_id][jmQ_T15_id] = readValue(bm->ecotest, 1, infile, proportion_check, "jmQ_WHS_T15")/numsec;
-	
+
 /* Extra macrophyte mortality (based on physical environment)*/
 	mS_MA_T15 = readValue(bm->ecotest, 1, infile, proportion_check, "mS_MA_T15")/numsec;
 	mS_SG_T15 = readValue(bm->ecotest, 1, infile, proportion_check, "mS_SG_T15")/numsec;
@@ -13114,7 +13144,7 @@ eat out all food */
 /* Starvation mortality for fish (based on condition) */
 	mStarve = readValue(bm->ecotest, 1, infile, proportion_check, "mStarve")/numsec;
 	Kthreshm = readValue(bm->ecotest, 1, infile, proportion_check, "Kthreshm");
-		
+
 /* Oxygen mortality (based on depth and the oxygen horizon) */
 	mD_BB = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BB")/numsec;
 	mD_BO = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BO")/numsec;
@@ -13141,7 +13171,7 @@ eat out all food */
 	mO_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BFS")/numsec;
 	mO_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BFF")/numsec;
 	mO_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BFD")/numsec;
-	
+
 	KO2_PB = readValue(bm->ecotest, 1, infile, no_checking, "KO2_PB");
 	KO2_BO = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BO");
 	KO2_BD = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BD");
@@ -13161,11 +13191,12 @@ eat out all food */
 	KO2LIM_BML = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BML");
 	KO2LIM_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BMD");
 	KO2LIM_BG = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BG");
-	KO2LIM_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFS");	
+	KO2LIM_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFS");
 	KO2LIM_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFF");
 	KO2LIM_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFD");
 
 	printf("**");
+	fflush(stdout);
 
 /* Static demersal fish induced mortality on fish */
 	readkeyprm_darray_checked(infile, no_checking, mS_FDFPL, &mS_FDFPLi, &quarters, 4);
@@ -13188,7 +13219,7 @@ eat out all food */
 	readkeyprm_darray_checked(infile, no_checking, mS_FDFDE, &mS_FDFDEi, &quarters, 4);
 	readkeyprm_darray_checked(infile, no_checking, mS_FDFDF, &mS_FDFDFi, &quarters, 4);
 	readkeyprm_darray_checked(infile, no_checking, mS_FDSHB, &mS_FDSHBi, &quarters, 4);
-	
+
 /* Static seabird and mammal induced mortality on fish */
 	readkeyprm_darray_checked(infile, no_checking, mS_SBFPS, &mS_SBFPSi, &quarters, 4);
 	readkeyprm_darray_checked(infile, no_checking, mS_SBFPL, &mS_SBFPLi, &quarters, 4);
@@ -13200,9 +13231,9 @@ eat out all food */
 	readkeyprm_darray_checked(infile, no_checking, mS_SBFDS, &mS_SBFDSi, &quarters, 4);
 	readkeyprm_darray_checked(infile, no_checking, mS_SBFDE, &mS_SBFDEi, &quarters, 4);
 	readkeyprm_darray_checked(infile, no_checking, mS_SBFDB, &mS_SBFDBi, &quarters, 4);
-	
-	/** Waste related **********************************************************************************************/ 
-	
+
+	/** Waste related **********************************************************************************************/
+
 /* Seabird sloppy feeding */
 	bm->SP_prms[FPS_id][FSBDR_id] = readValue(bm->ecotest, 1, infile, no_checking, "FSBDR_FPS");
 	bm->SP_prms[FPL_id][FSBDR_id] = readValue(bm->ecotest, 1, infile, no_checking, "FSBDR_FPL");
@@ -13213,10 +13244,10 @@ eat out all food */
 	bm->SP_prms[FDS_id][FSBDR_id] = readValue(bm->ecotest, 1, infile, no_checking, "FSBDR_FDS");
 	bm->SP_prms[FDB_id][FSBDR_id] = readValue(bm->ecotest, 1, infile, no_checking, "FSBDR_FDB");
 	bm->SP_prms[FDE_id][FSBDR_id] = readValue(bm->ecotest, 1, infile, no_checking, "FSBDR_FDE");
-	
+
 /* Demersal fish sloppy feeding */
 	FFDDR = readValue(bm->ecotest, 1, infile, no_checking, "FFDDR");
-	
+
 /* Fraction of non-assimilate lost to detritus */
 	FDG_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_ZG");
 	FDG_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_ZL");
@@ -13269,7 +13300,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][FDG_id] = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_WHB");
 	bm->SP_prms[WHT_id][FDG_id] = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_WHT");
 	bm->SP_prms[WHS_id][FDG_id] = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_WHS");
-		
+
 /* Fraction of non-assimilate from labile detrital food lost to detritus */
 	FDGDL_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_ZS");
 	FDGDL_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_ZM");
@@ -13289,7 +13320,7 @@ eat out all food */
 	FDGDL_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_BMD");
 	FDGDL_FDS = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_FDS");
 	bm->SP_prms[FDS_id][FDGDL_id] = FDGDL_FDS;
-	
+
 /* Fraction of non-assimilate from refractory detrital food lost to detritus */
 	FDGDR_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_ZS");
 	FDGDR_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_ZM");
@@ -13307,7 +13338,7 @@ eat out all food */
 	FDGDR_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BMS");
 	FDGDR_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BMD");
 	FDGDR_BG = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BG");
-	
+
 /* Fraction of mortality products lost to detritus */
 	FDM_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_ZG");
 	FDM_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_ZL");
@@ -13362,7 +13393,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][FDMort_id] = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_WHB");
 	bm->SP_prms[WHT_id][FDMort_id] = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_WHT");
 	bm->SP_prms[WHS_id][FDMort_id] = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_WHS");
-	
+
 /* Split up of losses to detritus between labile and refractory detritus */
 	FDL_fish = readValue(bm->ecotest, 1, infile, proportion_check, "FDL_fish");
 	FDL_benth = readValue(bm->ecotest, 1, infile, proportion_check, "FDL_benth");
@@ -13372,14 +13403,14 @@ eat out all food */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		if((bm->SP_prms[sp][isfish_id] > 0) || (bm->SP_prms[sp][isshark_id] > 0))
 			bm->SP_prms[sp][FDL_id] = FDL_fish;
-		else 
+		else
 			bm->SP_prms[sp][FDL_id] = FDL_top;
 	}
 
 /* Fraction of bacterial losses sent to detritus */
 	FPB_DR = readValue(bm->ecotest, 1, infile, proportion_check, "FPB_DR");
 	FBB_DR = readValue(bm->ecotest, 1, infile, proportion_check, "FBB_DR");
-	
+
 /* Fraction of bacterial losses sent to DON */
 	FPB_DON = readValue(bm->ecotest, 1, infile, proportion_check, "FPB_DON");
 	FBB_DON = readValue(bm->ecotest, 1, infile, proportion_check, "FBB_DON");
@@ -13387,8 +13418,8 @@ eat out all food */
 /* Fraction of infaunal NH involved in denitrification */
 	Fben_den = readValue(bm->ecotest, 1, infile, proportion_check, "Fben_den");
 
-	/** Vertebrate aging and reproduction ********************************************************************/ 
-	
+	/** Vertebrate aging and reproduction ********************************************************************/
+
 /* Age class size */
 	bm->SP_prms[FPL_id][AgeClassSize_id] = readValue(bm->ecotest, 1, infile, no_checking, "FPL_AgeClassSize");
 	bm->SP_prms[FPS_id][AgeClassSize_id] = readValue(bm->ecotest, 1, infile, no_checking, "FPS_AgeClassSize");
@@ -13427,6 +13458,7 @@ eat out all food */
 	bm->SP_prms[WHS_id][AgeClassSize_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHS_AgeClassSize");
 
 	printf("**");
+	fflush(stdout);
 
 /* Age class of maturity */
 	bm->SP_prms[FPL_id][age_mat_id] = readValue(bm->ecotest, 1, infile, integer_check, "FPL_age_mat");
@@ -13600,46 +13632,46 @@ eat out all food */
 	bm->SP_prms[WHS_id][Recruit_Time_id] = readValue(bm->ecotest, 1, infile, integer_check, "WHS_Recruit_Time");
 
 /* Recruitment window */
-	bm->SP_prms[FPL_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FPL"); 
-	bm->SP_prms[FPS_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FPS"); 
-	bm->SP_prms[FPO_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FPO"); 
-	bm->SP_prms[FVD_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVD"); 
-	bm->SP_prms[FVV_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVV"); 
-	bm->SP_prms[FVS_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVS"); 
-	bm->SP_prms[FVT_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVT"); 
-	bm->SP_prms[FVO_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVO"); 
-	bm->SP_prms[FVB_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVB"); 
-	bm->SP_prms[FMM_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FMM"); 
-	bm->SP_prms[FMN_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FMN"); 
-	bm->SP_prms[FBP_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FBP"); 
-	bm->SP_prms[FDD_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDD"); 
-	bm->SP_prms[FDS_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDS"); 
-	bm->SP_prms[FDB_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDB"); 
-	bm->SP_prms[FDC_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDC"); 
-	bm->SP_prms[FDO_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDO"); 
-	bm->SP_prms[FDE_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDE"); 
-	bm->SP_prms[FDF_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDF"); 
-	bm->SP_prms[FDP_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDP"); 
-	bm->SP_prms[FDM_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDM"); 
-	bm->SP_prms[SHD_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SHD"); 
-	bm->SP_prms[SHC_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SHC"); 
-	bm->SP_prms[SHP_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SHP"); 
-	bm->SP_prms[SHB_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SHB"); 
-	bm->SP_prms[SHR_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SHR"); 
-	bm->SP_prms[SSK_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SSK"); 
-	bm->SP_prms[SB_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SB"); 
-	bm->SP_prms[SP_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SP"); 
-	bm->SP_prms[REP_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_REP"); 
-	bm->SP_prms[PIN_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_PIN"); 
-	bm->SP_prms[WDG_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_WDG"); 
-	bm->SP_prms[WHB_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_WHB"); 
-	bm->SP_prms[WHT_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_WHT"); 
-	bm->SP_prms[WHS_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_WHS"); 
+	bm->SP_prms[FPL_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FPL");
+	bm->SP_prms[FPS_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FPS");
+	bm->SP_prms[FPO_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FPO");
+	bm->SP_prms[FVD_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVD");
+	bm->SP_prms[FVV_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVV");
+	bm->SP_prms[FVS_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVS");
+	bm->SP_prms[FVT_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVT");
+	bm->SP_prms[FVO_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVO");
+	bm->SP_prms[FVB_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FVB");
+	bm->SP_prms[FMM_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FMM");
+	bm->SP_prms[FMN_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FMN");
+	bm->SP_prms[FBP_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FBP");
+	bm->SP_prms[FDD_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDD");
+	bm->SP_prms[FDS_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDS");
+	bm->SP_prms[FDB_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDB");
+	bm->SP_prms[FDC_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDC");
+	bm->SP_prms[FDO_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDO");
+	bm->SP_prms[FDE_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDE");
+	bm->SP_prms[FDF_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDF");
+	bm->SP_prms[FDP_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDP");
+	bm->SP_prms[FDM_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_FDM");
+	bm->SP_prms[SHD_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SHD");
+	bm->SP_prms[SHC_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SHC");
+	bm->SP_prms[SHP_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SHP");
+	bm->SP_prms[SHB_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SHB");
+	bm->SP_prms[SHR_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SHR");
+	bm->SP_prms[SSK_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SSK");
+	bm->SP_prms[SB_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SB");
+	bm->SP_prms[SP_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_SP");
+	bm->SP_prms[REP_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_REP");
+	bm->SP_prms[PIN_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_PIN");
+	bm->SP_prms[WDG_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_WDG");
+	bm->SP_prms[WHB_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_WHB");
+	bm->SP_prms[WHT_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_WHT");
+	bm->SP_prms[WHS_id][Recruit_Period_id] = readValue(bm->ecotest, 1, infile, integer_check, "Recruit_Period_WHS");
 
 /* Spawn production */
-	bm->SP_prms[FPS_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_FPS");  
-	bm->SP_prms[FPL_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_FPL");  
-	bm->SP_prms[FPO_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_FPO");  
+	bm->SP_prms[FPS_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_FPS");
+	bm->SP_prms[FPL_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_FPL");
+	bm->SP_prms[FPO_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_FPO");
 	bm->SP_prms[FVS_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_FVS");
 	bm->SP_prms[FVD_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_FVD");
 	bm->SP_prms[FVV_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_FVV");
@@ -13664,15 +13696,15 @@ eat out all food */
 	bm->SP_prms[SHB_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_SHB");
 	bm->SP_prms[SHR_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_SHR");
 	bm->SP_prms[SSK_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_SSK");
-	bm->SP_prms[SB_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_SB");  
-	bm->SP_prms[SP_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_SP");  
+	bm->SP_prms[SB_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_SB");
+	bm->SP_prms[SP_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_SP");
 	bm->SP_prms[REP_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_REP");
 	bm->SP_prms[PIN_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_PIN");
 	bm->SP_prms[WDG_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_WDG");
 	bm->SP_prms[WHB_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_WHB");
 	bm->SP_prms[WHT_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_WHT");
 	bm->SP_prms[WHS_id][KSPA_id] = readValue(bm->ecotest, 1, infile, no_checking, "KSPA_WHS");
-	
+
 	bm->SP_prms[FPL_id][FSP_id] = readValue(bm->ecotest, 1, infile, no_checking, "FSP_FPL");
 	bm->SP_prms[FPS_id][FSP_id] = readValue(bm->ecotest, 1, infile, no_checking, "FSP_FPS");
 	bm->SP_prms[FPO_id][FSP_id] = readValue(bm->ecotest, 1, infile, no_checking, "FSP_FPO");
@@ -13708,7 +13740,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][FSP_id] = readValue(bm->ecotest, 1, infile, no_checking, "FSP_WHB");
 	bm->SP_prms[WHT_id][FSP_id] = readValue(bm->ecotest, 1, infile, no_checking, "FSP_WHT");
 	bm->SP_prms[WHS_id][FSP_id] = readValue(bm->ecotest, 1, infile, no_checking, "FSP_WHS");
-	
+
 /* Proportion of the population (per age) spawning */
 	readkeyprm_darray_checked(infile, proportion_check, FSPB_FPL, &FSPB_FPLi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, FSPB_FPS, &FSPB_FPSi, &cohort, bm->K_num_cohorts);
@@ -13745,7 +13777,7 @@ eat out all food */
 	readkeyprm_darray_checked(infile, proportion_check, FSPB_WHB, &FSPB_WHBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, FSPB_WHT, &FSPB_WHTi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, FSPB_WHS, &FSPB_WHSi, &cohort, bm->K_num_cohorts);
-	
+
 /* Recruit location spatial distibutions */
 	readkeyprm_darray_checked(infile, proportion_check, FPL_recruit_hdistrib, &FPL_recruit_hdistribi, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, proportion_check, FPS_recruit_hdistrib, &FPS_recruit_hdistribi, &numbox, bm->nbox);
@@ -13827,7 +13859,7 @@ eat out all food */
 	bm->recruitRange = readValue(bm->ecotest, 1, infile, no_checking, "recruitRange");
 	bm->recruitRangeFlat = readValue(bm->ecotest, 1, infile, no_checking, "recruitRangeFlat");
 
-/* Density of new recruits */	
+/* Density of new recruits */
 	counter = bm->K_num_stocks_per_sp;
 	verifcounter = -2;
 	readkeyprm_darray_checked(infile, no_checking, KDENR_FPL, &KDENR_FPLi, &counter, verifcounter);
@@ -13868,13 +13900,14 @@ eat out all food */
 
 	bm->SP_prms[CEPguild_id][KDENR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDENR_CEP");
 	bm->SP_prms[PWNguild_id][KDENR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDENR_PWN");
-	
+
 	printf("**");
+	fflush(stdout);
 
 /* Primary production dependent recruitment */
-	bm->SP_prms[FPS_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_FPS");  
-	bm->SP_prms[FPL_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_FPL");  
-	bm->SP_prms[FPO_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_FPO");  
+	bm->SP_prms[FPS_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_FPS");
+	bm->SP_prms[FPL_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_FPL");
+	bm->SP_prms[FPO_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_FPO");
 	bm->SP_prms[FVS_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_FVS");
 	bm->SP_prms[FVD_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_FVD");
 	bm->SP_prms[FVV_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_FVV");
@@ -13899,20 +13932,20 @@ eat out all food */
 	bm->SP_prms[SHB_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_SHB");
 	bm->SP_prms[SHR_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_SHR");
 	bm->SP_prms[SSK_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_SSK");
-	bm->SP_prms[SB_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_SB");  
-	bm->SP_prms[SP_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_SP");  
+	bm->SP_prms[SB_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_SB");
+	bm->SP_prms[SP_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_SP");
 	bm->SP_prms[REP_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_REP");
 	bm->SP_prms[PIN_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_PIN");
 	bm->SP_prms[WDG_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_WDG");
 	bm->SP_prms[WHB_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_WHB");
 	bm->SP_prms[WHT_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_WHT");
 	bm->SP_prms[WHS_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_WHS");
-	
+
 	bm->SP_prms[CEPguild_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_CEP");
 	bm->SP_prms[PWNguild_id][PP_id] = readValue(bm->ecotest, 1, infile, no_checking, "PP_PWN");
 
 	ref_chl = readValue(bm->ecotest, 1, infile, no_checking, "ref_chl");
-	
+
 /* Ricker recruitment */
 	bm->SP_prms[FPL_id][Ralpha_id] = readValue(bm->ecotest, 1, infile, no_checking, "Ralpha_FPL");
 	bm->SP_prms[FPS_id][Ralpha_id] = readValue(bm->ecotest, 1, infile, no_checking, "Ralpha_FPS");
@@ -13952,7 +13985,7 @@ eat out all food */
 
 	bm->SP_prms[CEPguild_id][Ralpha_id] = readValue(bm->ecotest, 1, infile, no_checking, "Ralpha_CEP");
 	bm->SP_prms[PWNguild_id][Ralpha_id] = readValue(bm->ecotest, 1, infile, no_checking, "Ralpha_PWN");
-	
+
 	bm->SP_prms[FPL_id][Rbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "Rbeta_FPL");
 	bm->SP_prms[FPS_id][Rbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "Rbeta_FPS");
 	bm->SP_prms[FPO_id][Rbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "Rbeta_FPO");
@@ -14031,7 +14064,7 @@ eat out all food */
 
 	bm->SP_prms[CEPguild_id][BHalpha_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHalpha_CEP");
 	bm->SP_prms[PWNguild_id][BHalpha_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHalpha_PWN");
-	
+
 	bm->SP_prms[FPL_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_FPL");
 	bm->SP_prms[FPS_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_FPS");
 	bm->SP_prms[FPO_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_FPO");
@@ -14067,7 +14100,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_WHB");
 	bm->SP_prms[WHT_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_WHT");
 	bm->SP_prms[WHS_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_WHS");
-	
+
 	bm->SP_prms[CEPguild_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_CEP");
 	bm->SP_prms[PWNguild_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_PWN");
 
@@ -14111,9 +14144,9 @@ eat out all food */
 	readkeyprm_darray_checked(infile, no_checking, recSTOCK_WHS, &recSTOCK_WHSi, &counter, verifcounter);
 
 	/* Pulse dynamics for recruitment - e.g. recovery pulses */
-	bm->SP_prms[FPS_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FPS");  
-	bm->SP_prms[FPL_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FPL");  
-	bm->SP_prms[FPO_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FPO");  
+	bm->SP_prms[FPS_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FPS");
+	bm->SP_prms[FPL_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FPL");
+	bm->SP_prms[FPO_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FPO");
 	bm->SP_prms[FVS_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FVS");
 	bm->SP_prms[FVD_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FVD");
 	bm->SP_prms[FVV_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_FVV");
@@ -14138,29 +14171,31 @@ eat out all food */
 	bm->SP_prms[SHB_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_SHB");
 	bm->SP_prms[SHR_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_SHR");
 	bm->SP_prms[SSK_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_SSK");
-	bm->SP_prms[SB_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_SB");  
-	bm->SP_prms[SP_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_SP");  
+	bm->SP_prms[SB_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_SB");
+	bm->SP_prms[SP_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_SP");
 	bm->SP_prms[REP_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_REP");
 	bm->SP_prms[PIN_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_PIN");
 	bm->SP_prms[WDG_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_WDG");
 	bm->SP_prms[WHB_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_WHB");
 	bm->SP_prms[WHT_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_WHT");
 	bm->SP_prms[WHS_id][recover_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "recover_mult_WHS");
-	
+
 	recover_trigger = readValue(bm->ecotest, 1, infile, no_checking, "recover_trigger");
 	recover_span = readValue(bm->ecotest, 1, infile, no_checking, "recover_span");
 	recover_subseq = readValue(bm->ecotest, 1, infile, no_checking, "recover_subseq");
 
 	printf("**");
+	fflush(stdout);
 
 /* Prescribed recovery start time */
-	bm->SP_prms[FPS_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FPS");  
-	bm->SP_prms[FPL_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FPL");  
-	bm->SP_prms[FPO_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FPO");  
+	bm->SP_prms[FPS_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FPS");
+	bm->SP_prms[FPL_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FPL");
+	bm->SP_prms[FPO_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FPO");
 	bm->SP_prms[FVS_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FVS");
 	bm->SP_prms[FVD_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FVD");
 	bm->SP_prms[FVV_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FVV");
 	bm->SP_prms[FVT_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FVT");
+	bm->SP_prms[FVO_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FVO");
 	bm->SP_prms[FVB_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FVB");
 	bm->SP_prms[FMM_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FMM");
 	bm->SP_prms[FMN_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_FMN");
@@ -14188,7 +14223,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_WHB");
 	bm->SP_prms[WHT_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_WHT");
 	bm->SP_prms[WHS_id][recover_start_id] = readValue(bm->ecotest, 1, infile, integer_check, "recover_start_WHS");
-	
+
 /* Log-normal random recruitment */
 	lognorm_mu = readValue(bm->ecotest, 1, infile, no_checking, "lognorm_mu");
 	lognorm_sigma = readValue(bm->ecotest, 1, infile, no_checking, "lognorm_sigma");
@@ -14230,11 +14265,11 @@ eat out all food */
 
 	bm->SP_prms[CEPguild_id][log_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "CEP_log_mult");
 	bm->SP_prms[PWNguild_id][log_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "PWN_log_mult");
-	
+
 /* Size of recruits */
-	bm->SP_prms[FPS_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_FPS");  
-	bm->SP_prms[FPL_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_FPL");  
-	bm->SP_prms[FPO_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_FPO");  
+	bm->SP_prms[FPS_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_FPS");
+	bm->SP_prms[FPL_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_FPL");
+	bm->SP_prms[FPO_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_FPO");
 	bm->SP_prms[FVS_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_FVS");
 	bm->SP_prms[FVD_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_FVD");
 	bm->SP_prms[FVV_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_FVV");
@@ -14259,18 +14294,18 @@ eat out all food */
 	bm->SP_prms[SHB_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_SHB");
 	bm->SP_prms[SHR_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_SHR");
 	bm->SP_prms[SSK_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_SSK");
-	bm->SP_prms[SB_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_SB");  
-	bm->SP_prms[SP_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_SP");  
-	bm->SP_prms[REP_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_REP"); 
-	bm->SP_prms[PIN_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_PIN"); 
+	bm->SP_prms[SB_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_SB");
+	bm->SP_prms[SP_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_SP");
+	bm->SP_prms[REP_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_REP");
+	bm->SP_prms[PIN_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_PIN");
 	bm->SP_prms[WDG_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_WDG");
 	bm->SP_prms[WHB_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_WHB");
 	bm->SP_prms[WHT_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_WHT");
 	bm->SP_prms[WHS_id][KWSR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWSR_WHS");
-	
-	bm->SP_prms[FPS_id][KWRR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWRR_FPS");  
-	bm->SP_prms[FPL_id][KWRR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWRR_FPL");  
-	bm->SP_prms[FPO_id][KWRR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWRR_FPO");  
+
+	bm->SP_prms[FPS_id][KWRR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWRR_FPS");
+	bm->SP_prms[FPL_id][KWRR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWRR_FPL");
+	bm->SP_prms[FPO_id][KWRR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWRR_FPO");
 	bm->SP_prms[FVS_id][KWRR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWRR_FVS");
 	bm->SP_prms[FVD_id][KWRR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWRR_FVD");
 	bm->SP_prms[FVV_id][KWRR_id] = readValue(bm->ecotest, 1, infile, no_checking, "KWRR_FVV");
@@ -14340,7 +14375,7 @@ eat out all food */
 	bm->SP_prms[WHB_id][min_spawn_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHB_min_spawn_temp");
 	bm->SP_prms[WHT_id][min_spawn_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHT_min_spawn_temp");
 	bm->SP_prms[WHS_id][min_spawn_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "WHS_min_spawn_temp");
-	
+
 	bm->SP_prms[FPS_id][max_spawn_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "FPS_max_spawn_temp");
 	bm->SP_prms[FPL_id][max_spawn_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "FPL_max_spawn_temp");
 	bm->SP_prms[FPO_id][max_spawn_temp_id] = readValue(bm->ecotest, 1, infile, no_checking, "FPO_max_spawn_temp");
@@ -14388,7 +14423,7 @@ eat out all food */
 }
 
 /***********************************************************************************************************
- Checking for cryptic biomass hiding in the boundary boxes 
+ Checking for cryptic biomass hiding in the boundary boxes
  */
 void boundary_check(MSEBoxModel *bm, FILE *llogfp)
 {
@@ -14459,9 +14494,7 @@ void freeEcology(MSEBoxModel *bm)
 	i_free1d(cover2guild);
 	d_free4d(currentden);
 	i_free2d(DIET_check);
-	d_free4d(distribVERT);
 	d_free4d(distribVERT_VERTICAL);
-	d_free3d(distribINVERT);
 	d_free3d(distribINVERT_VERTICAL);
 	i_free1d(EndDay);
 	i_free1d(EndDayOld);
@@ -14505,7 +14538,7 @@ void freeEcology(MSEBoxModel *bm)
 	i_free1d(RecruitPeriod);
 	i_free1d(RecruitPeriodOld);
 	d_free3d(recVERTpopratio);
-	d_free2d(roc);	
+	d_free2d(roc);
 	d_free2d(Schange);
 	d_free3d(shiftVERT);
 	i_free1d(shiftVERTON);
@@ -14550,7 +14583,7 @@ void Read_PopRatio(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	double stock_id;
 	int counter, verifcounter;
 
-	if ((infile = fopen(filename, "rt")) == NULL){ 
+	if ((infile = fopen(filename, "rt")) == NULL){
 	  quit("Cannot open biological input file %s \n", filename);
 	}
 
@@ -16340,7 +16373,7 @@ void Read_PopRatio(MSEBoxModel *bm, char *filename, FILE *llogfp)
 		readkeyprm_darray_checked(infile, proportion_check, WHT8popratioStock4, &WHT8popratioStock4i, &counter, verifcounter);
 		readkeyprm_darray_checked(infile, proportion_check, WHT9popratioStock4, &WHT9popratioStock4i, &counter, verifcounter);
 		readkeyprm_darray_checked(infile, proportion_check, WHT10popratioStock4, &WHT10popratioStock4i, &counter, verifcounter);
-	}	
+	}
 
 	fclose(infile);
 	return;
@@ -18221,7 +18254,7 @@ void free_ReadinPopratio(MSEBoxModel *bm, FILE *llogfp)
 
 	if(verbose)
 		printf("Freeing readinpopratio array\n");
-	
+
 	d_free4d(readinpopratio);
 
 	if(verbose)
@@ -19940,7 +19973,7 @@ void free_ReadinPopratio(MSEBoxModel *bm, FILE *llogfp)
 		d_free1d(WHT8popratioStock4i);
 		d_free1d(WHT9popratioStock4i);
 		d_free1d(WHT10popratioStock4i);
-	}	
+	}
 
 	return;
 }

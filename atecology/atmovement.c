@@ -166,7 +166,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		localised_recruit, sn, rn, den, pid, diffdeep, totaldeep, mig_done,
 		spmigrate, spmig, bearlive, stage, sp_stock_type, flagimposecatch,
 		chrtstage, prey, flag_sp, flagdem, stock_id, spupdatemig, b, i, do_debug,
-		recalc_needed, decdis, do_debug2;
+		recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now;
 	double ldayt = bm->t / 86400.0;
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
@@ -626,6 +626,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		bearlive = (int)(bm->SP_prms[sp][flagbearlive_id]);
 		flagmother = (int)(bm->SP_prms[sp][flagmother_id]);
 
+		sp_feed_while_spawn = (int)(bm->SP_prms[sp][feed_while_spawn_id]); 
+		sp_spawn_now = (int)(bm->SP_prms[sp][spawn_now_id]);
+
 		flagdem = (int)(bm->SP_prms[sp][flagdem_id]);
 	
 		spmig = sp;
@@ -767,32 +770,37 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 								if(sp_ddepend_move == sticky_ddepend){
 									/* If using 'sticky' density dependent movement determine what proportion has to move
-									then move them */
-									for(n=0; n<ncohorts; n++){
-										/* Use average sized individual for comparison purposes */
-										if( (flagmother > 0) && (n < age_mat) ){
-											if((roc[ij][age_mat] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])){
-												boxden[ij][n] += currentden[sp][n][k][ij];
-												totboxden[n] += currentden[sp][n][k][ij];									
-											}
-										} else {
-											if((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])){
-												boxden[ij][n] += currentden[sp][n][k][ij];
-												totboxden[n] += currentden[sp][n][k][ij];
-											}
+									then move them. Use average sized individual for comparison purposes */
+									if( (flagmother > 0) && (n < age_mat) ){
+										if((roc[ij][age_mat] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])){
+											boxden[ij][n] += currentden[sp][n][k][ij];
+											totboxden[n] += currentden[sp][n][k][ij];									
+										}
+									} else {
+										if((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])){
+											boxden[ij][n] += currentden[sp][n][k][ij];
+											totboxden[n] += currentden[sp][n][k][ij];
 										}
 									}
 								} else if(sp_ddepend_move == sedentary_move){
 									/* Sedentary apart from vertical movement determine current distribution */
 									if(!bm->t){  /* At startup read it in from fixed spatial distributions */
 										if( n < age_mat )
-											boxden[ij][n] = distribVERT[ij][0][0][sp];					
+											boxden[ij][n] = bm->distribVERT[ij][0][0][sp];					
 										else 
-											boxden[ij][n] = distribVERT[ij][0][1][sp];
+											boxden[ij][n] = bm->distribVERT[ij][0][1][sp];
 									} else {
 										boxden[ij][n] += currentden[sp][n][k][ij];
 									}
 								}
+							}
+							if((!sp_feed_while_spawn && sp_spawn_now) && (sp_ddepend_move == switch_ddepend)){
+								/* If using the case where using forage distribution when not spawning and perscribed 
+								spawning distribution in the spawning distribution, then if in spawning season set
+								roc contribution to 1.0 (set roc = 1.0 + small as the equation is roc / (totroc + small))
+								*/
+								roc[ij][n] = 1.0 + small;
+								totroc[n] = 1.0;
 							}
 						}
 					}
@@ -839,7 +847,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							sumnzj2 = 0.0;
 							sumnza2 = 0.0;
 							for(k=0; k<bm->boxes[ij].nz; k++){
-								layerk = k + diffdeep - 1;
+								layerk = k + diffdeep;
 								sumnzj1 += distribVERT_VERTICAL[day_part][layerk][juv_id][sp];
 								sumnza1 += distribVERT_VERTICAL[day_part][layerk][adult_id][sp];
 								sumnzj2 += distribVERT_VERTICAL[day_part][k][juv_id][sp];
@@ -857,7 +865,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 								if(!flagdem){
 									/* If pelagic */
-									k = bm->boxes[ij].nz-1;
+									k = bm->boxes[ij].nz - 1;
 									tempdistrib[k][juv_id] = 1;
 								} else {
 									/* If demersal */
@@ -866,7 +874,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								}
 							} else {	
 								for(k=0; k<bm->boxes[ij].nz; k++){
-									layerk = k + diffdeep - 1 ;
+									layerk = k + diffdeep;
 									tempdistrib[k][0] = distribVERT_VERTICAL[day_part][layerk][juv_id][sp] / sumnzj1;
 								}
 							}
@@ -881,7 +889,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 								if(!flagdem){
 									/* If pelagic */
-									k = bm->boxes[ij].nz-1;
+									k = bm->boxes[ij].nz - 1;
 									tempdistrib[k][adult_id] = 1;
 								} else {
 									/* If demersal */
@@ -890,7 +898,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								}
 							} else {
 								for(k=0; k<bm->boxes[ij].nz; k++){
-									layerk = k + diffdeep - 1;
+									layerk = k + diffdeep;
 									tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][layerk][adult_id][sp] / sumnza1;
 								}
 							}
@@ -941,7 +949,8 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							bm->boxes[ij].vert_vdistrib[sp][stage][k] = tempdistrib[k][stage];
 
 							switch(sp_ddepend_move){
-							case weight_ddepend:		
+							case weight_ddepend:
+							case switch_ddepend:
 							/* If using weighted density dependent movement (weights slow movement but still drift
 							as if ideal free distributed then determine ideal distribution */
 							/* FIX -- may want to have depth based on roc too not just always at optimal,
@@ -950,21 +959,36 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									vertdistrib = tempdistrib[k][juv_id];
 
 									/* Find other migration pressure */
-									if(qrt < 3)
-										spawnmove = bm->HowFar * (distribVERT[ij][qrt+1][0][sp] - distribVERT[ij][qrt][0][sp]) 
-											+ distribVERT[ij][qrt][0][sp];
-									else
-										spawnmove = bm->HowFar *(distribVERT[ij][0][0][sp] - distribVERT[ij][qrt][0][sp])
-											+ distribVERT[ij][qrt][0][sp];
+									if(sp_ddepend_move != switch_ddepend){
+										if(qrt < 3)
+											spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][0][sp] - bm->distribVERT[ij][qrt][0][sp]) 
+												+ bm->distribVERT[ij][qrt][0][sp];
+										else
+											spawnmove = bm->HowFar *(bm->distribVERT[ij][0][0][sp] - bm->distribVERT[ij][qrt][0][sp])
+												+ bm->distribVERT[ij][qrt][0][sp];
+									} else {
+										/* If case where use perscribed spawning movement in spawning season and juvenile
+										then assume always use forage dependent movement alone, so set spawn_move = 1.0 so
+										that it makes no contribution.
+										*/
+										spawnmove = 1.0;
+									}
 								} else {
 									vertdistrib = tempdistrib[k][adult_id];
 									
-									if(qrt < 3)
-										spawnmove = bm->HowFar * (distribVERT[ij][qrt+1][1][sp] - distribVERT[ij][qrt][1][sp]) 
-											+ distribVERT[ij][qrt][1][sp];
-									else
-										spawnmove = bm->HowFar *(distribVERT[ij][0][1][sp] - distribVERT[ij][qrt][1][sp])
-											+ distribVERT[ij][qrt][1][sp];								
+									if((!sp_feed_while_spawn && sp_spawn_now) || (sp_ddepend_move != switch_ddepend)){
+										if(qrt < 3)
+											spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][1][sp] - bm->distribVERT[ij][qrt][1][sp]) 
+												+ bm->distribVERT[ij][qrt][1][sp];
+										else
+											spawnmove = bm->HowFar *(bm->distribVERT[ij][0][1][sp] - bm->distribVERT[ij][qrt][1][sp])
+												+ bm->distribVERT[ij][qrt][1][sp];								
+									} else if(!sp_feed_while_spawn && !sp_spawn_now) {
+										/* Not spawning and using case where use forage only in non-spawning period,
+										so using forage dependent distribution only, so set spawnmove = 1,0
+										*/
+										spawnmove = 1.0;
+									}
 								}
 
 								/* Find feeding migration pressure.
@@ -985,19 +1009,19 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									vertdistrib = tempdistrib[k][0];
 									/* Find other migration pressure */
 									if(qrt < 3)
-										spawnmove = bm->HowFar * (distribVERT[ij][qrt+1][0][sp] - distribVERT[ij][qrt][0][sp]) 
-											+ distribVERT[ij][qrt][0][sp];
+										spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][0][sp] - bm->distribVERT[ij][qrt][0][sp]) 
+											+ bm->distribVERT[ij][qrt][0][sp];
 									else
-										spawnmove = bm->HowFar *(distribVERT[ij][0][0][sp] - distribVERT[ij][qrt][0][sp])
-											+ distribVERT[ij][qrt][0][sp];						
+										spawnmove = bm->HowFar *(bm->distribVERT[ij][0][0][sp] - bm->distribVERT[ij][qrt][0][sp])
+											+ bm->distribVERT[ij][qrt][0][sp];						
 								} else {
 									vertdistrib = tempdistrib[k][1];
 									if(qrt < 3)
-										spawnmove = bm->HowFar * (distribVERT[ij][qrt+1][1][sp] - distribVERT[ij][qrt][1][sp]) 
-											+ distribVERT[ij][qrt][1][sp];
+										spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][1][sp] - bm->distribVERT[ij][qrt][1][sp]) 
+											+ bm->distribVERT[ij][qrt][1][sp];
 									else
-										spawnmove = bm->HowFar *(distribVERT[ij][0][1][sp] - distribVERT[ij][qrt][1][sp])
-											+ distribVERT[ij][qrt][1][sp];
+										spawnmove = bm->HowFar *(bm->distribVERT[ij][0][1][sp] - bm->distribVERT[ij][qrt][1][sp])
+											+ bm->distribVERT[ij][qrt][1][sp];
 								}
 
 								/* For animals (e.g. dolphins) where stay with mother
@@ -1033,11 +1057,11 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								vertdistrib = tempdistrib[k][stage];	
 								
 								if(qrt < 3)
-									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (distribVERT[ij][qrt+1][stage][sp] - distribVERT[ij][qrt][stage][sp])
-										+ distribVERT[ij][qrt][stage][sp]);
+									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distribVERT[ij][qrt+1][stage][sp] - bm->distribVERT[ij][qrt][stage][sp])
+										+ bm->distribVERT[ij][qrt][stage][sp]);
 								else
-									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar *(distribVERT[ij][0][stage][sp] - distribVERT[ij][qrt][stage][sp])
-										+ distribVERT[ij][qrt][stage][sp]);
+									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar *(bm->distribVERT[ij][0][stage][sp] - bm->distribVERT[ij][qrt][stage][sp])
+										+ bm->distribVERT[ij][qrt][stage][sp]);
 								break;
 							}
 
@@ -1048,8 +1072,8 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 							/**
 							if(do_debug && (sp == bm->which_check) && ((ij == bm->checkbox) || (bm->checkbox > bm->nbox))){
-								fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, boxden-%d: %e, totboxden-%d: %e, vertdistrib: %e, HowFar: %e, distribVERT[%d][%d]: %e, distribVERT[%d][%d]: %e\n",
-									bm->dayt, ij, k, sp_ddepend_move, n, newden[sp][n][k][ij], n, boxden[ij][n], n, totboxden[n], vertdistrib, bm->HowFar, qrt+1, stage, distribVERT[ij][qrt+1][stage][sp], qrt, stage, distribVERT[ij][qrt][stage][sp]);
+								fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, boxden-%d: %e, totboxden-%d: %e, vertdistrib: %e, HowFar: %e, bm->distribVERT[%d][%d]: %e, bm->distribVERT[%d][%d]: %e\n",
+									bm->dayt, ij, k, sp_ddepend_move, n, newden[sp][n][k][ij], n, boxden[ij][n], n, totboxden[n], vertdistrib, bm->HowFar, qrt+1, stage, bm->distribVERT[ij][qrt+1][stage][sp], qrt, stage, bm->distribVERT[ij][qrt][stage][sp]);
 							}
 							**/
 						}
@@ -1111,7 +1135,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			/* For those species bearing live young update the recruit location
 			matrix to match adult distribution (for use in Vertebrate_Reproduction())*/
 			totad = 1.0;
-			if((bearlive || bm->flagtempdepend || (localised_recruit == 1)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0) ){
+			if((bearlive || bm->flagtempdepend || (localised_recruit == at_parent_location)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0) ){
 				totad = 0.0;
 				for(ij=0; ij<bm->nbox; ij++){
 					bm->recruit_hdistrib[ij][sp] = 0.0;
@@ -1155,7 +1179,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				if(bm->boxes[ij].type != BOUNDARY){
 
 					/* Normalise localised recruitment if necessary */
-					if((bearlive || bm->flagtempdepend || (localised_recruit == 1)) && (!bm->flagtempdepend && (totad != 1.0)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0)){
+					if((bearlive || bm->flagtempdepend || (localised_recruit == at_parent_location)) && (!bm->flagtempdepend && (totad != 1.0)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0)){
 						/* If not temperature dependent (when want to see effect of temperature potentially
 						hitting recruits differentially), normalise result - with regard to total population.
 						Shouldn't need to renormalise for stocks as already working off stock normalised basis 
@@ -1589,16 +1613,16 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					if(bm->boxes[ij].type != BOUNDARY){
 						/* Prescribed movement */
 						if(qrt < 3)
-							newden[n][0][0][ij] = bm->HowFar * (distribINVERT[ij][qrt+1][n] - distribINVERT[ij][qrt][n]) 
-								+ distribINVERT[ij][qrt][n];
+							newden[n][0][0][ij] = bm->HowFar * (bm->distribINVERT[ij][qrt+1][n] - bm->distribINVERT[ij][qrt][n]) 
+								+ bm->distribINVERT[ij][qrt][n];
 						else
-							newden[n][0][0][ij] = bm->HowFar *(distribINVERT[ij][0][n] - distribINVERT[ij][qrt][n])
-								+ distribINVERT[ij][qrt][n];
+							newden[n][0][0][ij] = bm->HowFar *(bm->distribINVERT[ij][0][n] - bm->distribINVERT[ij][qrt][n])
+								+ bm->distribINVERT[ij][qrt][n];
 
 						/*
 						if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
-							fprintf(llogfp,"%s-newden[%d][%d]: %e, HowFar: %e, distribINVERT[%d][%d]: %e, distribINVERT[%d][%d]: %e\n",
-								bm->spNAME[sp], n, ij, newden[n][0][0][ij], bm->HowFar, ij, qrt+1, distribINVERT[ij][qrt+1][n], ij, qrt, distribINVERT[ij][qrt][n]); 
+							fprintf(llogfp,"%s-newden[%d][%d]: %e, HowFar: %e, bm->distribINVERT[%d][%d]: %e, bm->distribINVERT[%d][%d]: %e\n",
+								bm->spNAME[sp], n, ij, newden[n][0][0][ij], bm->HowFar, ij, qrt+1, bm->distribINVERT[ij][qrt+1][n], ij, qrt, bm->distribINVERT[ij][qrt][n]); 
 						}
 						*/
 
@@ -1701,7 +1725,7 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								sumnz1 = 0.0;
 								sumnz2 = 0.0;
 								for(k=0; k<bm->boxes[ij].nz; k++){
-									layerk = k + diffdeep - 1;
+									layerk = k + diffdeep;
 									sumnz1 += distribINVERT_VERTICAL[day_part][layerk][n];
 									sumnz2 += distribINVERT_VERTICAL[day_part][k][n];
 								}
@@ -1716,7 +1740,7 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									tempdistrib[k][0] = 1;
 								} else {
 									for(k=0; k<bm->boxes[ij].nz; k++){
-										layerk = k + diffdeep - 1;
+										layerk = k + diffdeep;
 										tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][layerk][n] / sumnz1;
 									}
 								}
