@@ -1,12 +1,12 @@
 BASEDIR = /home/gor171/atlantis_original/atlantis
 
 INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
-	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisutil/include -I$(BASEDIR)/atlantismain/include \
+	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
 	-I$(BASEDIR)/atmanage/include -I$(BASEDIR)/atphysics/include \
 	-I$(BASEDIR)/sjwlib/include -I$(BASEDIR)/netcdf-3.6.1/include -I. -I$(BASEDIR)/atlantismain
 
 LIBDIRS = -L$(BASEDIR)/atassess -L$(BASEDIR)/atecology \
-	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantisutil -L$(BASEDIR)/atlantismain \
+	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantisUtil -L$(BASEDIR)/atlantismain \
 	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics \
 	-L$(BASEDIR)/sjwlib -I. -L$(BASEDIR)/unix -L$(BASEDIR)/netcdf-3.6.1/lib
 
