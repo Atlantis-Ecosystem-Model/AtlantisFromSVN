@@ -1,14 +1,14 @@
-BASEDIR = /cluster1/roger/atlantis
+BASEDIR = /home/gor171/atlantis_original/atlantis
 
 INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
-	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantismain/include \
+	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisutil/include -I$(BASEDIR)/atlantismain/include \
 	-I$(BASEDIR)/atmanage/include -I$(BASEDIR)/atphysics/include \
-	-I$(BASEDIR)/sjwlib/include -I. -I$(BASEDIR)/atlantismain
+	-I$(BASEDIR)/sjwlib/include -I$(BASEDIR)/netcdf-3.6.1/include -I. -I$(BASEDIR)/atlantismain
 
 LIBDIRS = -L$(BASEDIR)/atassess -L$(BASEDIR)/atecology \
-	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantismain \
+	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantisutil -L$(BASEDIR)/atlantismain \
 	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics \
-	-L$(BASEDIR)/sjwlib -I. -L$(BASEDIR)/unix -L$(BASEDIR)/netcdf/lib
+	-L$(BASEDIR)/sjwlib -I. -L$(BASEDIR)/unix -L$(BASEDIR)/netcdf-3.6.1/lib
 
 LIBS =
 #LIBS += 
