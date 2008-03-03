@@ -1,0 +1,52 @@
+/* Global variables */
+extern int verbose;
+extern int fishtest;
+extern int killed;
+extern int do_biology;
+extern int do_physics;
+extern int do_assess;
+extern int do_manage;
+extern int do_economics;
+
+
+
+
+static FILE *logfp = NULL;
+static FILE *haltfp = NULL;
+
+/* Storage for new values at each time step */
+FPTYPE ***newwctr; /* new water column tracer */
+FPTYPE ***newsedtr; /* new sediment tracer */
+
+void    Usage(void);
+void    setkill(void);
+
+void    setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
+
+/* Prototypes for routines used in this file */
+
+void    set_up_vvdistrib(MSEBoxModel *bm);
+int checkArray(double **p, int sized, int entry_type, char *key);
+
+/** Array function2 **/
+void Init4DArrayDouble(double ****array, int dim1, int dim2, int dim3, int dim4, double value);
+void Init3DArrayDouble(double ***array, int dim1, int dim2, int dim3,  double value);
+void Init2DArrayDouble(double **array, int dim1, int dim2,  double value);
+void Init5DArrayDouble(double ****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value);
+
+double *AllocInit1DArrayDouble(int dim1, double value);
+double **AllocInit2DArrayDouble(int dim1, int dim2, double value);
+double ***AllocInit3DArrayDouble(int dim1, int dim2, int dim3, double value);
+double ****AllocInit4DArrayDouble(int dim1, int dim2, int dim3, int dim4, double value);
+double *****AllocInit5DArrayDouble(int dim1, int dim2, int dim3, int dim4, int dim5, double value);
+
+void Init4DArrayInt(int ****array, int dim1, int dim2, int dim3, int dim4, int value);
+void Init3DArrayInt(int ***array, int dim1, int dim2, int dim3,  int value);
+void Init2DArrayInt(int **array, int dim1, int dim2,  int value);
+void Init5DArrayInt(int ****array, int dim1, int dim2, int dim3, int dim4, int dim5, int value);
+
+int *AllocInit1DArrayInt(int dim1, int value);
+int **AllocInit2DArrayInt(int dim1, int dim2, int value);
+int ***AllocInit3DArrayInt(int dim1, int dim2, int dim3, int value);
+int ****AllocInit4DArrayInt(int dim1, int dim2, int dim3, int dim4, int value);
+int *****AllocInit5DArrayInt(int dim1, int dim2, int dim3, int dim4, int dim5, int value);
