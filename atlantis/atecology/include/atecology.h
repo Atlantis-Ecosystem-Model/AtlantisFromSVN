@@ -69,7 +69,7 @@ extern int **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age_Now, **VERT
 	*EndDay, *EndDayOld, *Wrap, *WrapOld, *readytospawn, *RecruitPeriod, *spPREYid,
 	*spAGE_PREYid, *sp_amt, **DIET_check;
 
-extern double Susp_Sed, FPSlarvae, FVSlarvae, FDSlarvae, cell_vol, cell_depth, 
+extern double Susp_Sed, FPSlarvae, FVSlarvae, FDSlarvae, cell_depth, 
 	DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs, 
 	H2Otemp, Bact_stim, current_depth, sec_in_tsz, area_reef, area_flat, 
 	area_canyon, area_box, area_soft, eddy_strength, yoy_cep, yoy_pwn;
@@ -105,7 +105,7 @@ extern double  mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_DF_T15, C_DF_
 	E_BML, EDL_BML, mO_BML, mD_BML,	mO_PB, mO_BO, mO_BD, mO_BB, mO_BFS, mO_BG, mO_BMS, 
 	mO_BC, mO_BMD, mO_BFD, mD_BO, mD_BD, mD_BC, mD_BB, mD_BFS, mD_BG, mD_BMS, mD_BMD, mD_BFD,
 	mFC_max_CEP, mFC_max_BFS, mFC_max_BG, mFC_max_BMS, 
-	mFC_a_CEP, mFC_a_BFS, mFC_a_BG, mFC_a_BMS, q_BFS, 
+	mFC_a_CEP, mFC_a_BFS, mFC_a_BG, mFC_a_BMS, q_BFS, KLP_BMS, KUP_BMS,
 	adjust_feed_CEP, KLP_CEP, KUP_CEP, mum_CEP_T15,	BFF_low, BFF_sat, BFFthresh,
 	FDG_ZM, FDM_ZM, FDG_ZS, FDM_ZS, FDGDR_ZS, FDGDR_ZM, FDG_ZL, FDGDR_ZL,
 	FDG_BFS, FDGDL_BFS, FDG_BO, FDGDL_BO, FDGDR_BO, FDL_benth, KLP_ZG, KUP_ZG, 

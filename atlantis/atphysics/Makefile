@@ -15,6 +15,8 @@ all: libatphysics.a
 libatphysics.a: $(OBJECTS)
 	ar cr libatphysics.a $(OBJECTS)
 	ranlib libatphysics.a
+	#get rid of the .o files
+	#rm -f *.o
 
 clean:
 	rm -f *.o *.a

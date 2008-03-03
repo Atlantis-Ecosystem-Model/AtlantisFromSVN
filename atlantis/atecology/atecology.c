@@ -1476,6 +1476,13 @@ Construct PREYinfo vector (for use in Eat()
 	PREYinfo[PWNinv_id] = PWN;
 	PREYinfo[DCinv_id] = DC;
 
+	for(guild=0; guild<availfish_id; guild++){
+		if(!(_finite(PREYinfo[guild]))){
+			fprintf(llogfp,"%e box%d-%d %s is %e in PREYinfo\n", 
+				bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[spPREYid[guild]], PREYinfo[guild]);
+		}
+	}
+
 /***
 Determine detritus availability scaling
 ***/
@@ -1499,10 +1506,11 @@ EpibenthicBox().
 **/
 		/* Cephalopods */
 		guild = CEPguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		flagjuv_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-		if(flagjuv_sp && (jCEP > bm->min_pool)){
+		if(flagjuv_sp && ((jCEP > bm->min_pool) || flagimposecatch)){
 			/* Juvenile cephalopods */
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, jCEP, 0.0, 1.0, bm->FishingResults,
 				&dummy, &jCEPtoDC, maxdeep, totaldeep, nz);
@@ -1511,12 +1519,12 @@ EpibenthicBox().
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 					
 				jCEPdead += bm->FishingResults[nf][Catch_result_id];
 				jCEPdead += bm->FishingResults[nf][Discards_result_id];				
@@ -1526,7 +1534,7 @@ EpibenthicBox().
 		} else {
 			jCEPdead = 0.0;
 		}
-		if(flag_sp && (CEP > bm->min_pool)){
+		if(flag_sp && ((CEP > bm->min_pool) || flagimposecatch)){
 			/* Adult cephalopods */
 			Fishing_And_Bycatch(bm, llogfp, guild, 1, aCEP, 0.0, 1.0, bm->FishingResults,
 				&dummy, &aCEPtoDC, maxdeep, totaldeep, nz);
@@ -1535,12 +1543,12 @@ EpibenthicBox().
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				aCEPdead += bm->FishingResults[nf][Catch_result_id];
 				aCEPdead += bm->FishingResults[nf][Discards_result_id];				
@@ -1554,10 +1562,11 @@ EpibenthicBox().
 		/* Prawns - put in WaterColumnBox() not EpibenthicBox() to allow for
 		oceanic fishing of royal red prawns and other deep water shrimp */
 		guild = PWNguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		flagjuv_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-		if(flagjuv_sp && (jPWN > bm->min_pool)){
+		if(flagjuv_sp && ((jPWN > bm->min_pool) || flagimposecatch)){
 			/* Juvenile prawns */
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, jPWN, 0.0, 1.0, bm->FishingResults,
 				&dummy, &jPWNtoDC, maxdeep, totaldeep, nz);
@@ -1566,12 +1575,12 @@ EpibenthicBox().
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				jPWNdead += bm->FishingResults[nf][Catch_result_id];
 				jPWNdead += bm->FishingResults[nf][Discards_result_id];				
@@ -1581,7 +1590,7 @@ EpibenthicBox().
 		} else {
 			jPWNdead = 0.0;
 		}	
-		if(flag_sp && (PWN > bm->min_pool)){
+		if(flag_sp && ((PWN > bm->min_pool) || flagimposecatch)){
 			/* Adult prawns */
 			Fishing_And_Bycatch(bm, llogfp, guild, 1, aPWN, 0.0, 1.0, bm->FishingResults,
 				&dummy, &aPWNtoDC, maxdeep, totaldeep, nz);
@@ -1590,12 +1599,12 @@ EpibenthicBox().
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				aPWNdead += bm->FishingResults[nf][Catch_result_id];
 				aPWNdead += bm->FishingResults[nf][Discards_result_id];				
@@ -1609,8 +1618,9 @@ EpibenthicBox().
 		
 		/* Gelatinous zooplankton */
 		guild = ZGguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (ZG > bm->min_pool)){
+		if(flag_sp && ((ZG > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, ZG, 0.0, 1.0, bm->FishingResults,
 				&dummy, &ZGtoDL, maxdeep, totaldeep, nz);
 			
@@ -1618,12 +1628,12 @@ EpibenthicBox().
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				ZGdead += bm->FishingResults[nf][Catch_result_id];
 				ZGdead += bm->FishingResults[nf][Discards_result_id];				
@@ -1639,9 +1649,10 @@ EpibenthicBox().
 
 		/* Large zooplankton */
 		guild = ZLguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (ZL > bm->min_pool)){
+		if(flag_sp && ((ZL > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, ZL, 0.0, 1.0, bm->FishingResults,
 				&dummy, &ZLtoDL, maxdeep, totaldeep, nz);
 			
@@ -1649,12 +1660,12 @@ EpibenthicBox().
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				ZLdead += bm->FishingResults[nf][Catch_result_id];
 				ZLdead += bm->FishingResults[nf][Discards_result_id];				
@@ -1687,13 +1698,13 @@ Vertebrate fisheries and bycatch
 							if(nf != recfish_id){
 								guildcat = bm->SPtoCATid[guild];
 
-								bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+								bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 								bm->FCcaughttemp[guild][nf][cohort] += bm->FishingResults[nf][CatchAtAge_result_id];
 							} else {
-								bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+								bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 							}
 						
-							bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+							bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 							bm->FCdiscard[guild][cohort] += bm->FishingResults[nf][DiscardsAtAge_result_id];
 
 							VERTdead[guild][cohort] = Vmortality;
@@ -2549,8 +2560,8 @@ where m_PB is total specific mortality rate (i.e due to natural, oxygen and graz
 			potential_PB = mum_PB * (PB_DL * (1.0 - pow(PB_DL/(XPB_DL * DL),3.0)) 
 				+ PB_DR * (1.0 - pow(PB_DR/(XPB_DR * DR),3.0)));
 		PBgrowth = max(0.0, potential_PB);
-		PBuptakeDL = PBgrowth * PB_DL / (PB * EDL_PB);
-		PBuptakeDR = PBgrowth * PB_DR / (PB * EDR_PB);
+		PBuptakeDL = PBgrowth * PB_DL / (PB * EDL_PB + small);
+		PBuptakeDR = PBgrowth * PB_DR / (PB * EDR_PB + small);
 		PBmortality = (mL_sp + (1.0 - hO_PB) * mO_PB) * PB;
 		PBprodnDR = (PBuptakeDL * (1.0 - EDL_PB) + PBmortality * FDM_PB) * FPB_DR;
 		PBprodnDON = (PBuptakeDL * (1.0 - EDL_PB) + PBuptakeDR * (1.0 - EDR_PB) 
@@ -2558,7 +2569,7 @@ where m_PB is total specific mortality rate (i.e due to natural, oxygen and graz
 		PBreleaseNH = (PBuptakeDL * (1.0 - EDL_PB)) * (1.0 - FPB_DR - FPB_DON * (1.0 - FPB_DR))
 			+ PBuptakeDR * (1.0 - EDR_PB) * (1.0 - FPB_DON * (1.0 - FPB_DR))
 			+ PBmortality * (1.0 - FDM_PB * FPB_DR - FDM_PB * FPB_DON * (1.0 - FPB_DR));
-		PBnitrif = K_nit * NH * Susp_Sed / K_conc;	
+		PBnitrif = K_nit * NH * Susp_Sed / (K_conc + small);	
 
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][wc_id][DiagnostNH_id] = PBreleaseNH - PBnitrif;
@@ -2885,6 +2896,11 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 				for(kij=0; kij<ncohorts; kij++){
 					bm->DebugFluxInfo[guild][gain_id] = VERTgrow[guild][kij][SN_id] + VERTgrow[guild][kij][RN_id];
 					bm->DebugFluxInfo[guild][loss_id] = VERTdead[guild][kij] + bm->VERT_PREYeaten[guild][kij];
+
+					if(!(_finite(VERTgrow[guild][kij][RN_id])) || !(_finite(VERTgrow[guild][kij][SN_id])) || !(_finite(VERTdead[guild][kij])) || !(_finite(bm->VERT_PREYeaten[guild][kij]))){
+						quit("day: %e box-%d-%d %s-%d has growSN: %e, growRN: %e dead: %e, eaten: %e\n",
+							bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guild], kij, VERTgrow[guild][kij][SN_id], VERTgrow[guild][kij][RN_id], VERTdead[guild][kij], bm->VERT_PREYeaten[guild][kij]);
+					}
 				}
 			}
 
@@ -7001,8 +7017,8 @@ Diagnostic variables and ecological indicators
 
 		   for(guild=0; guild<bm->K_num_vert_sp; guild++){
 				for(kij=0; kij<ncohorts; kij++){
-					wcFlux2 += (VERTgrow[guild][kij][SN_id] + VERTgrow[guild][kij][RN_id])*VERTinfo[guild][kij][DEN_id] / cell_vol
-				   + (VERTdead[guild][kij] + bm->VERT_PREYeaten[guild][kij])*(VERTinfo[guild][kij][SN_id] + VERTinfo[guild][kij][RN_id]) / cell_vol;
+					wcFlux2 += (VERTgrow[guild][kij][SN_id] + VERTgrow[guild][kij][RN_id])*VERTinfo[guild][kij][DEN_id] / bm->cell_vol
+				   + (VERTdead[guild][kij] + bm->VERT_PREYeaten[guild][kij])*(VERTinfo[guild][kij][SN_id] + VERTinfo[guild][kij][RN_id]) / bm->cell_vol;
 				}
 		   }
 
@@ -7022,9 +7038,9 @@ Diagnostic variables and ecological indicators
 				guildcat = bm->SPtoCATid[guild];
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
 					if(nf != recfish_id){
-						wcFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (cell_vol + small);
+						wcFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (bm->cell_vol + small);
 					} else {
-						wcFishing += bm->RecCatch[bm->current_box][guild] / (cell_vol + small);
+						wcFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol + small);
 					}
 				}
 			}
@@ -7092,7 +7108,7 @@ Diagnostic variables and ecological indicators
 	   }
 	}
 
-   if( (_isnan( NETFLUX[NH3_i] ))){
+   if(!(_finite( NETFLUX[NH3_i] ))){
 		/* Check diagnostic terms */
    		Call_Diagnostics(bm,wc_id,llogfp,1);
 
@@ -7256,6 +7272,14 @@ Construct PREYinfo vector (for use in Eat()
 	PREYinfo[DLsedinv_id] = DL;
 	PREYinfo[DCsedinv_id] = DC;
 	PREYinfo[DRsedinv_id] = DR;
+
+	for(guild=0; guild<availfish_id; guild++){
+		if(!(_finite(PREYinfo[guild]))){
+			fprintf(llogfp,"%e box%d-%d %s is %e in PREYinfo\n", 
+				bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[spPREYid[guild]], PREYinfo[guild]);
+		}
+	}
+
 
 /***
 Note: no detritus availability scaling as all detritvores here are specialised for it,
@@ -8034,7 +8058,7 @@ Diagnostic variables and ecological indicators
 	}
 
 
-   if( (_isnan( NETFLUX[NH3_i] ))){
+   if(!(_finite( NETFLUX[NH3_i] ))){
 		/* Check diagnostic terms */
    		Call_Diagnostics(bm,sed_id,llogfp,1);
 
@@ -8155,7 +8179,7 @@ void EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, 
   int		spawnchrt, sp_feed_while_spawn, sp_spawn_now, seperate_sp, spawnguild;
 
   int      guild, guildcat, kij, i, now_change, past_change, flag_sp, active_sp, predcase_sp, 
-		sp, nf, flagjuv_sp, fished_chrt;
+		sp, nf, flagjuv_sp, fished_chrt, flagimposecatch;
 
   int      max_flux_id = -1;
   int      flux_model_id = -1;
@@ -8344,6 +8368,14 @@ Construct PREYinfo vector (for use in Eat()
 	p_BFFcover = epiPool[Filter_Other_Cover_i];
 	p_BFDcover = epiPool[Filter_Deep_Cover_i];
 
+	for(guild=0; guild<availfish_id; guild++){
+		if(!(_finite(PREYinfo[guild]))){
+			fprintf(llogfp,"%e box%d-%d %s is %e in PREYinfo\n", 
+				bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[spPREYid[guild]], PREYinfo[guild]);
+		}
+	}
+
+
 
 /********************** FISHERIES PROCESSES ********************************/
 /***
@@ -8358,10 +8390,11 @@ Pelagic invertebrate fisheries and bycatch
 **/
 		/* Shallow benthic filter feeders */
 		guild = BFSguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 
-		if(flag_sp && (BFS > bm->min_pool)){
+		if(flag_sp && ((BFS > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, BFS, 0.0, 1.0, bm->FishingResults, 
 				&dummy, &BFStoDL, maxdeep, totaldeep, nz);
 
@@ -8369,13 +8402,13 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += (bm->FishingResults[nf][Catch_result_id] * cell_vol);
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += (bm->FishingResults[nf][Catch_result_id] * bm->cell_vol);
 				} else {
-					bm->RecCatch[bm->current_box][guild] += (bm->FishingResults[nf][Catch_result_id] * cell_vol);
+					bm->RecCatch[bm->current_box][guild] += (bm->FishingResults[nf][Catch_result_id] * bm->cell_vol);
 				}
 
 			
-				bm->Discards[bm->current_box][guild][nf] += (bm->FishingResults[nf][Discards_result_id] * cell_vol);
+				bm->Discards[bm->current_box][guild][nf] += (bm->FishingResults[nf][Discards_result_id] * bm->cell_vol);
 				
 				BFSdead += bm->FishingResults[nf][Catch_result_id];
 				BFSdead += bm->FishingResults[nf][Discards_result_id];				
@@ -8391,9 +8424,10 @@ Pelagic invertebrate fisheries and bycatch
 
 		/* Other benthic filter feeders */
 		guild = BFFguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (BFF > bm->min_pool)){
+		if(flag_sp && ((BFF > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, BFF, 0.0, 1.0, bm->FishingResults, 
 				&dummy, &BFFtoDL, maxdeep, totaldeep, nz);
 
@@ -8401,12 +8435,12 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				BFFdead += bm->FishingResults[nf][Catch_result_id];
 				BFFdead += bm->FishingResults[nf][Discards_result_id];				
@@ -8422,9 +8456,10 @@ Pelagic invertebrate fisheries and bycatch
 
 		/* Deep benthic filter feeders */
 		guild = BFDguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (BFD > bm->min_pool)){
+		if(flag_sp && ((BFD > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, BFD, 0.0, 1.0, 
 				bm->FishingResults, &dummy, &BFDtoDL, maxdeep, totaldeep, nz);
 
@@ -8432,12 +8467,12 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				BFDdead += bm->FishingResults[nf][Catch_result_id];
 				BFDdead += bm->FishingResults[nf][Discards_result_id];				
@@ -8453,9 +8488,10 @@ Pelagic invertebrate fisheries and bycatch
 
 		/* Benthic grazers */
 		guild = BGguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (BG > bm->min_pool)){
+		if(flag_sp && ((BG > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, BG, 0.0, 1.0, 
 				bm->FishingResults, &dummy, &BGtoDL, maxdeep, totaldeep, nz);
 
@@ -8463,12 +8499,12 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				BGdead += bm->FishingResults[nf][Catch_result_id];
 				BGdead += bm->FishingResults[nf][Discards_result_id];				
@@ -8483,9 +8519,10 @@ Pelagic invertebrate fisheries and bycatch
 		
 		/* Megazoobenthos */
 		guild = BMLguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (BML > bm->min_pool)){
+		if(flag_sp && ((BML > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, BML, 0.0, 1.0, 
 				bm->FishingResults,	&dummy, &BMLtoDL, maxdeep, totaldeep, nz);
 			
@@ -8493,12 +8530,12 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				BMLdead += bm->FishingResults[nf][Catch_result_id];
 				BMLdead += bm->FishingResults[nf][Discards_result_id];				
@@ -8513,9 +8550,10 @@ Pelagic invertebrate fisheries and bycatch
 		
 		/* Shallow macrozoobenthos */
 		guild = BMSguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (BMS > bm->min_pool)){
+		if(flag_sp && ((BMS > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, BMS, 0.0, 1.0, 
 				bm->FishingResults,	&dummy, &BMStoDL, maxdeep, totaldeep, nz);
 
@@ -8523,12 +8561,12 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				BMSdead += bm->FishingResults[nf][Catch_result_id];
 				BMSdead += bm->FishingResults[nf][Discards_result_id];				
@@ -8543,9 +8581,10 @@ Pelagic invertebrate fisheries and bycatch
 		
 		/* Deep macrozoobenthos */
 		guild = BMDguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (BMD > bm->min_pool)){
+		if(flag_sp && ((BMD > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, BMD, 0.0, 1.0, bm->FishingResults, 
 				&dummy, &BMDtoDL, maxdeep, totaldeep, nz);
 
@@ -8553,12 +8592,12 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				BMDdead += bm->FishingResults[nf][Catch_result_id];
 				BMDdead += bm->FishingResults[nf][Discards_result_id];				
@@ -8573,9 +8612,10 @@ Pelagic invertebrate fisheries and bycatch
 		
 		/* Microphytobenthos */
 		guild = MBguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (MB > bm->min_pool)){
+		if(flag_sp && ((MB > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, MB, 0.0, 1.0, 
 				bm->FishingResults, &dummy, &MBtoDL, maxdeep, totaldeep, nz);
 
@@ -8583,12 +8623,12 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				MBdead += bm->FishingResults[nf][Catch_result_id];
 				MBdead += bm->FishingResults[nf][Discards_result_id];				
@@ -8602,9 +8642,10 @@ Pelagic invertebrate fisheries and bycatch
 
 		/* Carnivorous infauna */
 		guild = BCguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (BC > bm->min_pool)){
+		if(flag_sp && ((BC > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, BC, 0.0, 1.0, 
 				bm->FishingResults, &dummy, &BCtoDL, maxdeep, totaldeep, nz);
 
@@ -8612,12 +8653,12 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				BCdead += bm->FishingResults[nf][Catch_result_id];
 				BCdead += bm->FishingResults[nf][Discards_result_id];				
@@ -8631,9 +8672,10 @@ Pelagic invertebrate fisheries and bycatch
 
 		/* Deposit feeders */
 		guild = BDguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (BD > bm->min_pool)){
+		if(flag_sp && ((BD > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, BD, 0.0, 1.0, 
 				bm->FishingResults, &dummy, &BDtoDL, maxdeep, totaldeep, nz);
 
@@ -8641,12 +8683,12 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				BDdead += bm->FishingResults[nf][Catch_result_id];
 				BDdead += bm->FishingResults[nf][Discards_result_id];				
@@ -8660,9 +8702,10 @@ Pelagic invertebrate fisheries and bycatch
 
 		/* Macroalgae */
 		guild = MAguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (MA > bm->min_pool)){
+		if(flag_sp && ((MA > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, MA, 0.0, 1.0, 
 				bm->FishingResults, &dummy, &MAtoDL, maxdeep, totaldeep, nz);
 
@@ -8670,12 +8713,12 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				MAdead += bm->FishingResults[nf][Catch_result_id];
 				MAdead += bm->FishingResults[nf][Discards_result_id];				
@@ -8691,9 +8734,10 @@ Pelagic invertebrate fisheries and bycatch
 
 		/* Seagrass */
 		guild = SGguild_id;
+		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && (SG > bm->min_pool)){
+		if(flag_sp && ((SG > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, SG, 0.0, 1.0, 
 				bm->FishingResults, &dummy, &SGtoDL, maxdeep, totaldeep, nz);
 			
@@ -8701,12 +8745,12 @@ Pelagic invertebrate fisheries and bycatch
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
 					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * cell_vol;
+					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
 			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * cell_vol;
+				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 				
 				SGdead += bm->FishingResults[nf][Catch_result_id];
 				SGdead += bm->FishingResults[nf][Discards_result_id];				
@@ -10249,6 +10293,12 @@ Vertebrate fluxes
 			for(kij=0; kij<ncohorts; kij++){
 				bm->DebugFluxInfo[guild][gain_id] = VERTgrow[guild][kij][SN_id] + VERTgrow[guild][kij][RN_id];
 				bm->DebugFluxInfo[guild][loss_id] = VERTdead[guild][kij] + bm->VERT_PREYeaten[guild][kij];
+
+				if(!(_finite(VERTgrow[guild][kij][RN_id])) || !(_finite(VERTgrow[guild][kij][SN_id])) || !(_finite(VERTdead[guild][kij])) || !(_finite(bm->VERT_PREYeaten[guild][kij]))){
+					quit("day: %e box-%d-%d %s-%d has growSN: %e, growRN: %e dead: %e, eaten: %e\n",
+						bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guild], kij, VERTgrow[guild][kij][SN_id], VERTgrow[guild][kij][RN_id], VERTdead[guild][kij], bm->VERT_PREYeaten[guild][kij]);
+				}
+
 			}
 		}
 
@@ -13271,8 +13321,8 @@ Diagnostic variables and ecological indicators
 			wcFlux2 = 0.0;
 			for(guild=0; guild<bm->K_num_vert_sp; guild++){
 				for(kij=0; kij<ncohorts; kij++){
-					wcFlux2 += (VERTgrow[guild][kij][SN_id] + VERTgrow[guild][kij][RN_id])*VERTinfo[guild][kij][DEN_id] / cell_vol
-				   + (VERTdead[guild][kij] + bm->VERT_PREYeaten[guild][kij])*(VERTinfo[guild][kij][SN_id] + VERTinfo[guild][kij][RN_id]) / cell_vol;
+					wcFlux2 += (VERTgrow[guild][kij][SN_id] + VERTgrow[guild][kij][RN_id])*VERTinfo[guild][kij][DEN_id] / bm->cell_vol
+				   + (VERTdead[guild][kij] + bm->VERT_PREYeaten[guild][kij])*(VERTinfo[guild][kij][SN_id] + VERTinfo[guild][kij][RN_id]) / bm->cell_vol;
 				}
 			}
 
@@ -13300,9 +13350,9 @@ Diagnostic variables and ecological indicators
 				guildcat = bm->SPtoCATid[guild];
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
 					if(nf != recfish_id){
-						epiFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (cell_vol + small);
+						epiFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (bm->cell_vol + small);
 					} else {
-						epiFishing += bm->RecCatch[bm->current_box][guild] / (cell_vol + small);
+						epiFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol + small);
 					}
 				}
 			}
@@ -13383,7 +13433,7 @@ Diagnostic variables and ecological indicators
 				bm->current_box, bm->current_layer, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux);
 	}
 
-	if( (_isnan( NETFLUX[NH3_i] )) || (_isnan( smNETFLUX[NH3_i] )) || (_isnan( smNETFLUX[Sed_Bact_N_i] ))){
+	if(!(_finite( NETFLUX[NH3_i] )) || !(_finite( smNETFLUX[NH3_i] )) || !(_finite( smNETFLUX[Sed_Bact_N_i] ))){
 		/* Check diagnostic terms */
    		Call_Diagnostics(bm,epi_id,llogfp,1);
 

@@ -11,6 +11,8 @@ all: libatmanage.a
 libatmanage.a: $(OBJECTS)
 	ar cr libatmanage.a $(OBJECTS)
 	ranlib libatmanage.a
+	#get rid of the .o files
+	#rm -f *.o
 
 clean:
 	rm -f *.o *.a

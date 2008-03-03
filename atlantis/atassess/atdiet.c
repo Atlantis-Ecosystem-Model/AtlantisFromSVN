@@ -1,4 +1,6 @@
-/*********************************************************************
+/*******************************************************************//**
+\file
+\brief Routines to calculate diet matrices
 
     File:           atdiet.c
     
@@ -46,8 +48,10 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
+/**
+  * This routine calculates the diet matrices 
+  */
 void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
-/* This routine calculates the diet matrices */
 {
 	int bb, b, pred, j;
 	double d, sumin, sumoff, sumtot;
@@ -138,12 +142,12 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
 	return;
 
 }
-
+/** 
+  *	This sets up matrices of available food 
+  * availfood = probabiltity of encounter based on prey biomass in the ecosystem
+  * altavailfood = probability of encountering rare prey is increased
+  */
 void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp)
-/* This sets up matrices of available food 
-availfood = probabiltity of encounter based on prey biomass in the ecosystem
-altavailfood = probability of encountering rare prey is increased
-*/
 {
 	int pred, j, chrt, i, k, kk, prey, ix, sp;
 	int herbiv = 0;
@@ -353,9 +357,10 @@ altavailfood = probability of encountering rare prey is increased
 	return;
 
 }
-
+/**
+  * Generating a sample from a multinomial 
+  */
 void Multinomial(int n, double *p, int **count, int m, int pred)
-/* generating a sample from a multinomial */
 {
 
 	int i, bin;
@@ -384,15 +389,19 @@ void Multinomial(int n, double *p, int **count, int m, int pred)
 
 	return;
 }
-
-void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet, 
-							double **totdiet)
-/* Routine to calculate trophic levels for the various groups 
-calculated as TLi = 1+sum_over_j(DCij .* TLj)
-Note TLplant = 1, TLdetrit = 1
-
-Assumes coefftmat[pred][prey] and diet[pred][prey]
-*/
+/**
+  * Routine to calculate trophic levels for the various groups 
+  * calculated as TLi = 1+sum_over_j(DCij .* TLj)
+  * Note TLplant = 1, TLdetrit = 1
+  *
+  * Assumes coefftmat[pred][prey] and diet[pred][prey]
+  */
+void CalculateTrophicLevels(
+								MSEBoxModel *bm, 
+								double **tl, 
+								double **indiet, 
+								double **offdiet, 
+								double **totdiet)
 {
 	int i, j;
 	double ans;
@@ -478,12 +487,13 @@ Assumes coefftmat[pred][prey] and diet[pred][prey]
 
 /*************************** Model Set-up Routines ****************************/
 
+/**
+  *	This routine constructs the preference matrix used to calculate
+  * the diet matrices (order of prey inverts_pred_id, juvenile and adult of each
+  * vertebrate group and then the detritus groups. Note: for vertebrates there
+  * is a diet entry for adults and another for juveniles
+  */
 void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp)
-/* This routine constructs the preference matrix used to calculate
-the diet matrices (order of prey inverts_pred_id, juvenile and adult of each
-vertebrate group and then the detritus groups. Note: for vertebrates there
-is a diet entry for adults and another for juveniles
-*/
 {
     int i, j, prey, stage, ix;
 
@@ -496,6 +506,7 @@ is a diet entry for adults and another for juveniles
 	for(j=0; j<bm->K_num_tot_assess; j++){
 		prey = SPmappreyid[j];
 		if(j >= FPLeatj_id && j < DLpred_id){
+
 			ix = (j - FPLeatj_id) / 2;
 			if(ix - floor(ix) < 0.4 ){ 
 				/* So odd numbers idenitifed as difference = 0.5

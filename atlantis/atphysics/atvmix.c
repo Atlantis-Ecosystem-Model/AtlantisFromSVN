@@ -125,10 +125,10 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval)
 				bp->vflux[k-1] += cvol;
 				bp->vflux[k] -= cvol;
 
-#if 0
+				/**
 				printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
 					bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
-#endif
+				**/
 			} else {	
 				/* Check amount to exchange is not more than in the cells */
 				if(lvol < cvol)
@@ -148,18 +148,18 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval)
 				bp->vflux[k] += cvol;
 				bp->vflux[k-1] -= cvol;
 
-#if 0
+				/**
 				if(!strcmp(bm->tinfo[n].name, "NH3"))
 					printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
 						bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
-#endif
+				**/
 			}
 
-#if 0
+			/**
 			//if(strcmp(bm->tinfo[n].name, "Ref_Det_N") == 0)
 				printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, mrate: %e, \n",
 					bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, mrate[k]);
-#endif
+			**/
 
 		}
 

@@ -95,7 +95,7 @@ void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
 	/* Now that the the number of babies has been recorded reset the data flag 
 	Actually dropped the reset so that got results more typical of real data,
 	i.e. data not lagged.
-	firstdata = 0; 
+	firstdata = 0;
 	*/
 		
 	/* Initialise arrays */

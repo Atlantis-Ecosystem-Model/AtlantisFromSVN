@@ -1048,12 +1048,15 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 /********* Daily Effort Allocation ********************************************************/
 void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 {
-	int end_run, nf, ij, ns, any_quota, sp, all_done, porti, flagfishhere, days_left,
-		do_debug_base, do_debug, regid, spid, sppid, k, n, sn, rn, den, pid, trip_length;
+	int end_run, nf, ij, ns, any_quota, sp, all_done, porti, flagfishhere, days_left, 
+		do_debug_base, do_debug, regid, spid, sppid, k, n, sn, rn, den, pid, trip_length,
+		do_biTAC, mth;
 	double max_month_effort, cumcatch, toteffort, CPUEbased, FCweight, Costscale,
 		tempEffort, FCpressure, prop_olease, prop_tlease, down_time, this_effort,
 		permisible_left, old_realised, totCPUE, spbiom, q, maxland, tolerable_debt,
-		use_minprob, minprob, maxprob, totallowedcatch, totscore;
+		use_minprob, minprob, maxprob, totallowedcatch, totscore, localcell_vol,
+		regTAC_scale, totTAC, catchleft, totcatch, regcatch_nf, regcatch,
+		max_quota_left;
 
 	if((bm->debug == debug_econeffort) || (bm->debug == debug_effort)){
 		do_debug_base = 1;
@@ -1334,12 +1337,34 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 		}
 	} else {
 	/** Dan Holland effort model - originally developed for the northern california current **/
+		/* First up find cumulative catch per species in participating fisheries */
+		for(regid=0; regid<bm->K_num_reg; regid++){
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				regTAC_scale = bm->RegionalData[sp][regid][reg_tac_id];
+				tot_cumcatch[sp][regid] = 0;
+				totTAC = 0;
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+						tot_cumcatch[sp][regid] += RegCatch[nf][ns][regid][sp];
+					}
+					/* Get total current TAC - convert from tonnes wet weight to mg N as you go */
+					totTAC += (regTAC_scale * bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
+				}
+				quota_left[sp][regid] = totTAC - tot_cumcatch[sp][regid];
+			}
+		}
+		
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
 				if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
 					do_debug = 1;
 				} else
 					do_debug = 0;
+
+				if(bm->FISHERYprms[nf][flagmanage_id] == cumTACclosure_mgmt)
+					do_biTAC = 1;		/* US-like cumulative trip limits (Dan Holland version) */
+				else
+					do_biTAC = 0;		/* Use Dan holland version of ITQ */
 
 				for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 					/* If no boats in the subfleet currently skip ahead */
@@ -1380,7 +1405,25 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							}
 							
 						}
-					
+
+					/* In case where using ITQ look at whether exhausted quota or not. If exhausted 
+					   set quota prices to an (aribtrary) high_price to prevent or deter fleets from
+					   sending effort to locations where a lot of that species has been traditionally caught. 
+
+						At present as Dan assumes quota allocated where needed then cover regional component
+						of total quota holding in the quota allocation step not here.
+    				*/
+						if(!do_biTAC) {
+							for(sp=0; sp<bm->K_num_fished_sp; sp++){
+								cumcatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
+								prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
+								prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
+								if(cumcatch > ((1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id])){
+									bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = bm->high_price;
+								}
+							}
+						}
+
 					/* Determine prices for each functional group and fleet/subfleet. These are
 					   set to zero if the cumulative trip limit has been reached for that 
 					   combination of fleet/subfleet and functional group.
@@ -1393,8 +1436,12 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							if(bm->boxes[ij].type != BOUNDARY){
 								regid = bm->regID[ij];
 								for(sp=0; sp<bm->K_num_fished_sp; sp++){
-									if((bm->TotCumBiCatch[sp][nf] * bm->RegionalData[sp][regid][reg_catch_id]) > ((bm->BiTACamt[bm->BiM][sp][nf][now_id] * bm->RegionalData[sp][regid][reg_tac_id] * kg_2_mg) / bm->X_CN)){
+									if(do_biTAC && ((bm->TotCumBiCatch[sp][nf] * bm->RegionalData[sp][regid][reg_catch_id]) > (bm->BiTAC_sp[bm->BiM][regid][sp][now_id] * kg_2_mg / bm->X_CN))){
+										/* When using cumulative trip limits set expected price to zero to discourage further targetting */
 										bm->ECONexprice[nf][ns][sp][ij][expect_id] = 0.0;
+									} else {
+										/* When using ITQ get net price as expected price - quota price for each species */
+										bm->ECONexprice[nf][ns][sp][ij][expect_id] -= bm->QuotaAlloc[nf][ns][sp][quotaprice_id];
 									}
 						/* Determine catch expectations as:
 
@@ -1433,8 +1480,8 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 											/* Water column and sediment groups */
 											spbiom = 0;
 											for(k=0; k<bm->boxes[ij].nz; k++){
-												cell_vol = bm->boxes[ij].area * bm->boxes[ij].dz[k];
-												spbiom += bm->boxes[ij].tr[k][pid] * cell_vol;
+												localcell_vol = bm->boxes[ij].area * bm->boxes[ij].dz[k];
+												spbiom += bm->boxes[ij].tr[k][pid] * localcell_vol;
 											}
 										} else {
 											/* Epibenthos */
@@ -1442,22 +1489,44 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 										}
 									}
 									q = bm->SP_FISHERYprms[sp][nf][q_id];
+									/* Get expected catches - store in SpatialBlackBook as 
+									   it will become the basis of the effort distribution 
+									*/
 									bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] = spbiom * q * prop_tow_time[nf][ns][ij];
 									totland[sp][regid] += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id];
 								}
 							}
 						}
 						
-						/* Expected landings can not exceed the difference between cumulative landings
-						and the bimonthly trip limit.
-						*/
+						/* Get the maximum catch possible for the trip */
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
 								regid = bm->regID[ij];
 								for(sp=0; sp<bm->K_num_fished_sp; sp++){
-									maxland = ((bm->BiTACamt[bm->BiM][sp][nf][now_id] * bm->RegionalData[sp][regid][reg_tac_id] * kg_2_mg) / bm->X_CN) - (bm->TotCumBiCatch[sp][nf] * bm->RegionalData[sp][regid][reg_catch_id]);
-									if(totland[sp][regid] > maxland)
-										bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] = (bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] / (totland[sp][regid] + small)) * maxland;
+									if(do_biTAC && (totland[sp][regid] > maxland)){
+										/* If using cumulative trip limits, expected landings can not exceed the difference 
+										   between cumulative landings and the bimonthly trip limit.
+										*/
+										catchleft = (bm->BiTAC_sp[bm->BiM][regid][sp][now_id] * kg_2_mg / bm->X_CN) - (bm->TotCumBiCatch[sp][nf] * bm->RegionalData[sp][regid][reg_catch_id]);
+										maxland = (totland[sp][regid],catchleft);
+									} else {
+										/* If using quotas the expected landings can't exceed the quota remaining */
+										if(bm->ITQ_think_ahead){
+											/* With forethought spread the remaining quota through the year in proportion to
+											   the catch per month
+											*/
+											catchleft = 0;
+											for(mth=bm->MofY; mth<12; mth++){
+												catchleft += bm->BlackBook[nf][ns][sp][mth][expect_id];
+											}
+											maxland = min(totland[sp][regid],(quota_left[sp][regid] * bm->BlackBook[nf][ns][sp][bm->MofY][expect_id] / (catchleft + small)));
+										} else {
+											/* In the case with no forethought then the only check on catch is quota left */
+											maxland = min(totland[sp][regid],quota_left[sp][regid]);
+										}
+									}
+									bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] = (bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] / (totland[sp][regid] + small)) * maxland;
+
     
 						/* Calculate expected revenue for all areas and subfleets by multiplying 
 						   the expected catch by prices and summing over groups. 
@@ -1470,8 +1539,11 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 									tot_marg_rent[nf][ns] += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] * bm->ECONexprice[nf][ns][sp][ij][expect_id];
 								}
 						/* Create net expected revenue for each choice by subtracting costs from total expected revenue
+						   Note that: Observer costs are included in fixed costs of trip and mgmt_cost_id is the % of
+						   revenue taken as recovered costs of management. 
 						*/
-								tot_marg_rent[nf][ns] -= bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id];
+								tot_marg_rent[nf][ns] *= (1 - bm->SUBFLEET_ECONprms[nf][ns][mgmt_cost_id]); 
+								tot_marg_rent[nf][ns] -= bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id]; 
 
 						/* Determine for each potential fishing choice whether the expected 
 						   profits are high enough to justify the trip. Effort reset to zero for that
@@ -1564,22 +1636,47 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 
 						/* Store realised final overall effort */
 								bm->EffortSchedule[nf][ns][bm->MofY][current_id] += FCpressure;
-
 							}
 						}
 						
-						/* Consolidate allowed catch per fleet so can't land fish above bimonthly
-						   trip limit - will discard any over catch
-						*/
-						for(sp=0; sp<bm->K_num_fished_sp; sp++){
-							sppid = bm->SPid[sp];
-							for(regid=0; regid<bm->K_num_reg; regid++){
-								totallowedcatch = ((bm->BiTACamt[bm->BiM][sp][nf][now_id] * bm->RegionalData[sp][regid][reg_tac_id] * kg_2_mg) / bm->X_CN) - (bm->TotCumBiCatch[sp][nf] * bm->RegionalData[sp][regid][reg_catch_id]);
-								bm->SP_FISHERYprms[sppid][nf][catch_allowed] = totallowedcatch;
+						/* Consolidate allowed catch per fleet so can't land fish above limits */
+						
+						if(do_biTAC){
+						/* Consolidation such that don't exceed	bimonthly trip limit - will discard any over catch */
+							for(sp=0; sp<bm->K_num_fished_sp; sp++){
+								sppid = bm->SPid[sp];
+								for(regid=0; regid<bm->K_num_reg; regid++){
+									totallowedcatch = (bm->BiTAC_sp[bm->BiM][regid][sp][now_id] * kg_2_mg / bm->X_CN) - (bm->TotCumBiCatch[sp][nf] * bm->RegionalData[sp][regid][reg_catch_id]);
+									bm->SP_FISHERYprms[sppid][nf][catch_allowed] = totallowedcatch;
 
-								/* Check for individual trip limits */
-								if(bm->SP_FISHERYprms[sppid][nf][catch_allowed] > bm->SP_FISHERYprms[sppid][nf][trip_lim_id])
-									bm->SP_FISHERYprms[sppid][nf][catch_allowed] = bm->SP_FISHERYprms[sppid][nf][trip_lim_id];
+									/* Check for individual trip limits */
+									if(bm->SP_FISHERYprms[sppid][nf][catch_allowed] > bm->SP_FISHERYprms[sppid][nf][trip_lim_id])
+										bm->SP_FISHERYprms[sppid][nf][catch_allowed] = bm->SP_FISHERYprms[sppid][nf][trip_lim_id];
+								}
+							}
+						} else {
+						/* Consolidate vs held quota */
+							for(sp=0; sp<bm->K_num_fished_sp; sp++){
+								totcatch = 0;
+								for(regid=0; regid<bm->K_num_reg; regid++){
+									totcatch += tot_cumcatch[sp][regid];
+								}
+								for(regid=0; regid<bm->K_num_reg; regid++){
+									for(nf=0; nf<bm->K_num_fisheries; nf++){
+										/* Proportion of catch taken by the fleet */
+										regcatch_nf = 0;
+										for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+											regcatch_nf += RegCatch[nf][ns][regid][sp];
+										}
+										regcatch = regcatch_nf / (totcatch + small);
+
+										/* Distribute quota according to "relative need", based on proportion of catch they've taken */
+										max_quota_left = regcatch * quota_left[sp][regid];
+										
+										/* Make sure the fishery can't take in more than its share of the remaining quota */
+										bm->SP_FISHERYprms[sppid][nf][catch_allowed] = max_quota_left;
+									}
+								}
 							}
 						}
 					}

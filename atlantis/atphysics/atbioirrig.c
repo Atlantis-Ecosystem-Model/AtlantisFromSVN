@@ -168,9 +168,9 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 		 */
 		if( strcmp(bm->tinfo[n].name,"Oxygen") == 0 ){ /* Oxygen case */
 			for(k=tk; k<sm->nz && rate[k]>0; k++) {
-				/* Calculate new concentrations of oxygen in sediment and water */
-				/* comumn as per method outlined by Parslow rather than the one */
-				/* Walker had implemented for all dissolved groups */
+				/* Calculate new concentrations of oxygen in sediment and water
+				column as per method outlined by Parslow rather than the one
+				Walker had implemented for all dissolved groups */
 				/* Volume of pore water */
 				double oxvol = sm->oxdepth*bp->area;
 				/* Uses same form as before but adjusts volume being considered
@@ -223,10 +223,10 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 				newwc[0][n] = cw;
 				newsed[k][n] = cs;
 	
-				/*
+				/**
 				if((bm->current_box == 14 || bm->current_box == 15) && !strcmp(bm->tinfo[n].name, "NH3"))
 					printf("new bioirrig2 %s, newwc[0]: %e\n", bm->tinfo[n].name, newwc[0][n]);
-				*/
+				**/
 
 			}
 		}
@@ -318,10 +318,10 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **
 	
 	newwc[0][n] += (bconc*bvol-newwc[0][n]*irate*bm->dt)/bp->volume[0];
 
-#if 0
+	/**
 	if((bm->current_box == 14 || bm->current_box == 15) && !strcmp(bm->tinfo[n].name, "NH3"))
 		printf("new bioirrig3 %s, newwc[0]: %e\n", bm->tinfo[n].name, newwc[0][n]);
-#endif
+	**/
     }
     
     d_free1d(rate);

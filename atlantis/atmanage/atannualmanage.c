@@ -60,13 +60,13 @@ void Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 			if(bm->FCtsCarryOver[b][tscocatch_id][sp] > 0){
 				did_printout = 1;
 				fprintf(llogfp,"Time: %e, box %d %s had %e t undercatch",
-					bm->dayt, b, bm->spNAME[sp], bm->FCtsCarryOver[b][tscocatch_id][sp] * cell_vol * bm->dt * bm->X_CN * mg_2_tonne);
+					bm->dayt, b, bm->spNAME[sp], bm->FCtsCarryOver[b][tscocatch_id][sp] * bm->cell_vol * bm->X_CN * mg_2_tonne);
 			}
 			if(bm->FCtsCarryOver[b][tscodiscard_id][sp] > 0){
 				if(did_printout)
-					fprintf(llogfp," and %e t underdiscard", bm->FCtsCarryOver[b][tscodiscard_id][sp] * cell_vol * bm->dt * bm->X_CN * mg_2_tonne);
+					fprintf(llogfp," and %e t underdiscard", bm->FCtsCarryOver[b][tscodiscard_id][sp] * bm->cell_vol *  bm->X_CN * mg_2_tonne);
 				else
-					fprintf(llogfp,"Time: %e, box %d %s had %e t underdiscard", bm->dayt, b, bm->spNAME[sp], bm->FCtsCarryOver[b][tscodiscard_id][sp] * cell_vol * bm->dt * bm->X_CN * mg_2_tonne);
+					fprintf(llogfp,"Time: %e, box %d %s had %e t underdiscard", bm->dayt, b, bm->spNAME[sp], bm->FCtsCarryOver[b][tscodiscard_id][sp] * bm->cell_vol * bm->dt * bm->X_CN * mg_2_tonne);
 				did_printout = 1;
 			}
 			if(did_printout){
@@ -78,7 +78,7 @@ void Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		/* Report and reset global totals */
 		if((bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] > 0) || (bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] > 0)){
 			fprintf(llogfp,"Time: %e, %s had %e t undercatch and %e t underdiscard\n", 
-				bm->dayt, bm->spNAME[sp], bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] * bm->dt * bm->X_CN * mg_2_tonne, bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] * bm->dt * bm->X_CN * mg_2_tonne);
+				bm->dayt, bm->spNAME[sp], bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] * bm->X_CN * mg_2_tonne, bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] * bm->dt * bm->X_CN * mg_2_tonne);
 		}
 		bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] = 0;
 		bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] = 0;
@@ -200,11 +200,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		RBC_scale = 1.0;
 		TACorig = bm->SP_prms[nid][TACorig_id];
 		tier = (int)(bm->SP_prms[nid][tier_id]);
-		BrefA = bm->targ_refA * bm->estinitpop[nid];
-		BrefB = bm->targ_refB * bm->estinitpop[nid];
-		BrefC = bm->targ_refC * bm->estinitpop[nid];
-		BrefD = bm->targ_refD * bm->estinitpop[nid];
-		Blim = bm->lim_ref * bm->estinitpop[nid];
+		BrefA = bm->SP_prms[nid][BrefA_id] * bm->estinitpop[nid];
+		BrefB = bm->SP_prms[nid][BrefB_id] * bm->estinitpop[nid];
+		BrefC = bm->SP_prms[nid][BrefC_id] * bm->estinitpop[nid];
+		BrefD = bm->SP_prms[nid][BrefD_id] * bm->estinitpop[nid];		
+		Blim = bm->SP_prms[nid][Blim_id] * bm->estinitpop[nid];		
 		Bcurr = bm->NAssess[nid][est_med_stock_id];
 		FrefA = bm->NAssess[nid][est_FrefA_id];
 		FrefC = bm->NAssess[nid][est_FrefC_id];
@@ -513,13 +513,16 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	/* Set for Dan Holland-like Bimonthly trip limits */
 	if(!bm->MultiPlanEffort){
 		for(sp=0; sp<bm->K_num_fished_sp; sp++){
+			nid = bm->SPid[sp];
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				for(bim=0; bim<6; bim++){
 					/* Store last values */
 					bm->BiTACamt[bim][sp][nf][old_id] = bm->BiTACamt[bim][sp][nf][now_id];
 
-					/* Update with new values */
-					bm->BiTACamt[bim][sp][nf][now_id] = bm->TACamt[sp][nf][now_id] * bm->BiTACamt[bim][sp][nf][old_id] / (bm->TACamt[sp][nf][old_id] + small);
+					/* Update with new values - use fixed read-in distribution as old could be reset to zero by dynamic management,
+					   but need reset every year here.
+					*/
+					bm->BiTACamt[bim][sp][nf][now_id] = bm->BiTAC_sp[bim][totalreg_id][nid][old_id] * bm->TACamt[sp][nf][now_id];
 				}
 			}
 		}
@@ -598,13 +601,17 @@ Any management associated with perfect knowledge case is calculated and implemen
 */
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
-	int fishery_id, flagmanage, trigger_tripped, sp, nid, nf, nstock, nreg,
+	int fishery_id, flagmanage, trigger_tripped, sp, nid, nf, nstock, nreg, ij, diff, k, relk,
 		end_trigger_tripped, flagTACchange, flagseasonal, flagSEASONchange, fishstartday, snid,
 		fishendday, season_length, new_length, high_trigger_tripped, high_end_trigger_tripped,
-		chrt, TAC_num_changes, i, past_change, now_change;
+		chrt, TAC_num_changes, i, past_change, now_change, n, fished_chrt, flag_sp,	sn, rn, den,
+		pid, sid, pseudo_survey_trip;
 	double FC_restrict, FC_period, FC_period2, EFF_scale, FC_thresh, startpop, fishnowpop,
 		step1, TACorig, TAC_scale, SEASON_scale, tempendday, newfishendday, FC_high_thresh,
-		end_date, TACmultA, TACmultB, TACstart, TACperiod;
+		end_date, TACmultA, TACmultB, TACstart, TACperiod, regtot;
+
+	int nvertsp = bm->K_num_vert_sp;
+	int ncohorts = bm->K_num_cohorts;
 	
 	if(verbose)
 		printf("Annual fisheries management\n");
@@ -709,6 +716,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		FC_period2 = bm->FISHERYprms[fishery_id][FC_period2_id];
 		EFF_scale = 1.0;
 		high_end_trigger_tripped = 1;
+		pseudo_survey_trip = 0;
 		if(bm->flagendangered){
 			end_trigger_tripped = 0;
 			for(sp=0; sp<bm->K_num_impacted_sp; sp++){
@@ -721,7 +729,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 						fishnowpop = bm->totfishpop[snid];
 						
 						/* Using original simple adaptive management with perfect knowledge model */
-						if(!bm->do_assessing){
+						if(((sp < bm->K_num_fished_sp) && (bm->SP_prms[sp][assess_flag_id] < 0)) || (sp > (bm->K_num_fished_sp - 1))){
 							if(fishnowpop < FC_thresh * startpop){
 								end_trigger_tripped = 1;
 								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels (%.2f)\n",
@@ -735,6 +743,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is larger than upper reference level (%.2f)\n",
 										bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 							}
+							pseudo_survey_trip = 1;
 						} else {
 							/* Use assessment model output */
 							if(bm->TAC_trigger[fishery_id][triggered_scalar_id] < 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
@@ -762,7 +771,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 				if( bm->TAC_trigger[fishery_id][endangered_day_id] == 0.0)
 					bm->TAC_trigger[fishery_id][endangered_day_id] = bm->dayt;
 
-				if(!bm->do_assessing){
+				if(pseudo_survey_trip){
 				/* Using original simple adaptive management with perfect knowledge model */
 					if( bm->dayt < (bm->TAC_trigger[fishery_id][endangered_day_id] + FC_period))
 						step1 = (bm->dayt - bm->TAC_trigger[fishery_id][endangered_day_id]) / FC_period;
@@ -785,8 +794,9 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		
 		/*if(bm->dayt > 1090 && (fishery_id == 14 || fishery_id == 13 || fishery_id == 17))
 			fprintf(llogfp, "time: %e, effort_scale[%d][0]: %f, effort_scale[%d][1]: %f, trigger_tripped: %d, end_trigger_tripped: %d\n",
-				bm->dayt, fishery_id, effort_scale[fishery_id][target_tac_id], fishery_id, effort_scale[fishery_id][endangered_tac_id], trigger_tripped, end_trigger_tripped);*/
-			
+				bm->dayt, fishery_id, effort_scale[fishery_id][target_tac_id], fishery_id, effort_scale[fishery_id][endangered_tac_id], trigger_tripped, end_trigger_tripped);
+
+		*/
 		/* If using scenario painting (i.e. not using assessments) then set new TACs if need be */
 		flagTACchange = (int)(bm->FISHERYprms[fishery_id][TACchange_id]);
 		if(!bm->do_assessing && (((flagmanage > stock_adapt_mgmt) && (flagTACchange == 1)) || (flagTACchange == 2))){
@@ -802,7 +812,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		/* Apply TAC adjustment to give the new TAC */
 			for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){ 
 				/* Update annual reporting and storage of old quotas */
-				bm->TACamt[sp][nf][old_id] = bm->TACamt[sp][nf][now_id];
+				bm->TACamt[sp][fishery_id][old_id] = bm->TACamt[sp][fishery_id][now_id];
 
 				/* Get forced species specific TAC scaling */
 				if(flagTACchange == 2){
@@ -854,18 +864,139 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){ 
 			if(!bm->flagecon_on || bm->MultiPlanEffort){
 				nid = bm->SPid[sp];
-				nstock = (int)(bm->SP_prms[nid][numstock_id]);
-				for(nreg=0; nreg<nstock; nreg++){
-					/* Get regional scaling */
-					for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
-						bm->RegionalData[nid][nreg][reg_tac_id] += bm->stock_struct_prop[nid][chrt][nreg] / bm->K_num_cohorts;
+
+				if(bm->manage_reg){
+					/* As not using stocks figure out relative biomass in each area so can put in relative proportion of TAC */
+					nstock = bm->K_num_reg;
+
+					for(nreg=0; nreg<bm->K_num_reg; nreg++){
+						bm->lastreg_prop[sp][nreg] = bm->RegionalData[nid][nreg][reg_tac_id]; 
+						bm->initreg_prop[sp][nreg] = 0.0;
+					}
+
+					for(ij=0; ij<bm->nbox; ij++){
+						nreg = bm->regID[ij];
+						if(bm->boxes[ij].type != BOUNDARY){
+							diff = bm->wcnz - bm->boxes[ij].nz;
+							for(k=0; k<bm->boxes[ij].nz; k++){
+								relk = k + diff;
+								for(n=0; n<ncohorts; n++){  
+									for(sp=0; sp<bm->K_num_vert_sp; sp++){  /* Vertebrates */
+										fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
+										if(fished_chrt < (bm->K_num_cohorts/2))
+											fished_chrt = (bm->K_num_cohorts/2);
+										flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+
+										sn = bm->VERTind[sp][n][SN_id];
+										rn = bm->VERTind[sp][n][RN_id];
+										den = bm->VERTind[sp][n][DEN_id];
+										bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
+									}
+								}
+								for(n=0; n<aCEP_id; n++){			   /* Pelagic Invertebrates */
+									pid = bm->PREYid[n];
+									sid = 2*nvertsp + n;
+									nid = bm->SPnid2guild[sid];
+									bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+								}
+								pid = bm->PREYid[PS_id];
+								bm->initreg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+								
+								pid = bm->PREYid[DF_id];
+								bm->initreg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+								
+								pid = bm->PREYid[PB_id];
+								bm->initreg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+								/* Store cephalopod from each age groups of cephalopods as a single entry */
+								flag_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
+								if(flag_sp){
+									pid = bm->PREYid[jCEP_id];
+									bm->initreg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+								}
+								
+								flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
+								if(flag_sp){
+									pid = bm->PREYid[aCEP_id];
+									bm->initreg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+								}
+
+								/* Store prawn from each age groups of cephalopods as a single entry */
+								flag_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
+								if(flag_sp){
+									pid = bm->PREYid[jPWN_id];
+									bm->initreg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+								}
+
+								flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
+								if(flag_sp){	
+									pid = bm->PREYid[aPWN_id];
+									bm->initreg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+								}
+
+								pid = bm->PREYid[DC_id];			/* Discards from fisheries */
+								bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+								pid = NH3_i;			/* Water column DIN - use hardwired references as above and
+													beyond dynamic numbers used for prey elsewhere in the code */
+								nid = bm->DIN_id;
+								bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+								pid = NO3_i;
+								nid = bm->DIN_id;
+								bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+							}
+							for(k=0; k<bm->boxes[ij].sm.nz; k++){
+								for(n=BO_id; n<BG_id; n++){			/* Benthic Invertebrates */
+									pid = bm->PREYid[n];
+									sid = 2*nvertsp + n;
+									nid = bm->SPnid2guild[sid];
+									bm->initreg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+								}
+								pid = bm->PREYid[BB_id];
+								bm->initreg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;			
+
+								pid = bm->PREYid[DL_id];			/* Sediment labile detritus */
+								bm->initreg_prop[DLguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+
+								pid = bm->PREYid[DR_id];			/* Sediment refractory detritus */
+								bm->initreg_prop[DRguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+
+								pid = bm->PREYid[DC_id];			/* Sediment carrion */
+								bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+							}
+							for(n=BG_id; n<DL_id; n++){				/* Epibenthos */
+								pid = bm->PREYid[n];				
+								sid = 2*nvertsp + n;
+								nid = bm->SPnid2guild[sid];
+								bm->initreg_prop[nid][nreg] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+							}
+						}
+					}
+
+					regtot = 0;
+					for(nreg=0; nreg<bm->K_num_reg; nreg++){
+						regtot += bm->initreg_prop[sp][nreg];
+					}
+					/* Make reg_prop trully proportions */
+					for(nreg=0; nreg<bm->K_num_reg; nreg++){
+						if(bm->lastreg_prop[sp][nreg] < 1000000000000.0){		// So can have regions where no TAC used
+							bm->RegionalData[nid][nreg][reg_tac_id] = bm->initreg_prop[sp][nreg] / (regtot + small);
+						}
+					}
+
+				} else {
+					nstock = (int)(bm->SP_prms[sp][numstock_id]);
+					for(nreg=0; nreg<nstock; nreg++){
+						/* Get regional scaling */
+						for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
+							bm->RegionalData[nid][nreg][reg_tac_id] += bm->stock_struct_prop[nid][chrt][nreg] / bm->K_num_cohorts;
+						}
 					}
 				}
 			} else {
-				/* FIX - Dan Holland's model currently assumes fixed distribution through time.
-				   Change this in assessment code (if doing regional assessments) rather
-				   than here if this needs to change.
-				 */
+				/* Dan Holland's model currently assumes US system, which this caricatures */
+				Visit_Council(bm, llogfp);
 			}
 		}
 		

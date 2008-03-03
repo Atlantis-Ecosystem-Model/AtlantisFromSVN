@@ -79,12 +79,12 @@ extern int **spMinMax, **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age
 	*readytospawn, *RecruitPeriod, *RecruitPeriodOld, *spPREYid, *MOVEid, *spAGE_PREYid,
 	*epiSPnid2guild, *cover2guild;
 
-extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****distribVERT, 
+extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, 
 	****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, ****currentden, ****newden,
 	***VERTgrow, ***init_stock_struct_prop, ***AGE_stock_struct_prop,
 	***recVERTpopratio, ***tempINVpopratio, ***VERTinfo, ***shiftVERT, ***distribINVERT_VERTICAL,
 	***initVERTinfo, ***prop_mig, ***INVpopratio, ***num_recruits, ***num_recruits_old, ***KMIGa_i,
-	***distribINVERT, ***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc, **spSTOCKprop, 
+	***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc, **spSTOCKprop, 
 	**VERTfoodAnim, **VERTfoodPlant, *sizeMinMax, **VERTgrazeLive, **VERTdead, **stock_prop, **recSTOCK,
 	**leftden, **totden, **preyamt, **boxden, **recruit_vdistrib, **tempdistrib, **VERTfoodDead, 
 	**totrecruit, **VERTembryo, **VERTembryoOld, **KDENR, **VERTabund_check, **Schange, **tot_yoy,
@@ -99,7 +99,7 @@ extern double  *Ylocal, /*Pointer to initial variables of the mixed cells */
  Modelling variables for control of processes within the model 
 */
 
-double Susp_Sed, cell_vol, tot_model_area, yoy_cep, yoy_pwn,
+double Susp_Sed, tot_model_area, yoy_cep, yoy_pwn,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
 	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,  
 	H2Otemp, Bact_stim,	current_depth, sec_in_tsz, area_reef, area_flat, 
@@ -167,7 +167,7 @@ double mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_MB_T15, mL_MB_T15, KF
 	EDR_BFS, FDGDR_BFS, EDR_BFF, EDR_BFD, EDR_BML, EDR_BMS, EDR_BMD, EDR_BG,
 	FDGDR_BFF, FDGDR_BFD, FDGDR_BML, FDGDR_BMS, FDGDR_BMD, FDGDR_BG,
 	k_PB, k_BB, EDL_PB, EDR_PB, EDL_BB, EDR_BB, EDL_BC, EDR_BC, FDGDL_BC, FDGDR_BC,
-	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, BBdamp, BBthresh,
+	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, BBdamp, BBthresh, KLP_BMS, KUP_BMS,
 	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, FDG_CEP, FDM_CEP, 
 	KDEP_CEP, vl_CEP, ht_CEP, E_CEP, mum_CEP_T15, C_CEP_T15, mum_jCEP_T15, C_jCEP_T15, 
 	k_pattern, k_patches, Bmaxdepth, Bmindepth, k_roc_food,

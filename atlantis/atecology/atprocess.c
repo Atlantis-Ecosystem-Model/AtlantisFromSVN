@@ -278,12 +278,12 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			/* determine biomass available */
 			EATINGinfo[i] = spPREYinfo[i] * prey_avail * prey_active;
 
-			/**
+			/**/
 			if(_isnan(EATINGinfo[i])){
 				fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %e, spPREYinfo: %e, prey_avail: %e, prey_active: %e\n",
 					bm->spNAME[sp_id], cohort, bm->spNAME[nid], EATINGinfo[i], spPREYinfo[i], prey_avail, prey_active);
 			}
-			**/
+			/**/
 
 			if(i < ZSinv_id){ 
 				plant_prey += EATINGinfo[i];
@@ -383,6 +383,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		break;
 	case eat_ecosim:  /* Not used at present */
 		quit("At this point case 3 (ecosim-based) feeding is not implemented reset the case and try again");
+		/* QBij=aijVij/(1+hjSiaijVij) where aij is the rate of effective search by predator j for
+		type i prey, hj is the predator handling time parameter, and Vij is the instantaneous density
+		of prey type i vulnerable to predator j. 
+
+		At each simulation time step the program updates an estimate of the ratio of predator
+		search time to total time (this ratio is given by Psj=1/(1+hjSiaijVij)  in the Holling 
+		formulation), using this update to provide an improved estimate of the Vij.
+
+		*/
 		break;
 	case eat_minmax:
 
@@ -409,6 +418,12 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			spGRAZEinfo[i] = EATINGinfo[i] * CLEAR / tot_prey;
 
 		*sp_CLEAR = CLEAR;
+		break;
+	case eat_ratio_dependent:
+		quit("Ask Beth to finish coding this\n");
+		/*
+		Put in ratio dependent + all functional responses from Kinzey paper - interference, pre-emption, Hassell-Varley, Ecosim
+		*/
 		break;
 	default:
 		quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
@@ -444,15 +459,20 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 	}
 
-	/**
-	if(_isnan(graze_live)){
-		for(i=0; i<nprey_id; i++){
+	/**/
+	if(!(_finite(graze_live))){
+		for(i=0; i<availfish_id; i++){
 			fprintf(llogfp,"box: %d, pred %s eats %e %s, wcLayerThick: %e, smLayerThick: %e, EATINGinfo: %e, CLEAR: %e\n", 
 				bm->current_box, bm->spNAME[sp_id], spGRAZEinfo[i], bm->spNAME[spPREYid[i]], wcLayerThick, smLayerThick, EATINGinfo[i], CLEAR);
 		}
+		fprintf(llogfp,"box: %d, pred %s eats %e preyfish, wcLayerThick: %e, smLayerThick: %e, EATINGinfo: %e, CLEAR: %e\n", 
+				bm->current_box, bm->spNAME[sp_id], spGRAZEinfo[i], wcLayerThick, smLayerThick, EATINGinfo[i], CLEAR);
+		fprintf(llogfp,"box: %d, pred %s eats %e preycatch, wcLayerThick: %e, smLayerThick: %e, EATINGinfo: %e, CLEAR: %e\n", 
+				bm->current_box, bm->spNAME[sp_id], spGRAZEinfo[i], wcLayerThick, smLayerThick, EATINGinfo[i], CLEAR);
+
 	}
 
-	**/
+	/**/
 
 	/**
 	if(bm->newmonth){

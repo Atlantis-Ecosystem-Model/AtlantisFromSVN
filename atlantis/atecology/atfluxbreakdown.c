@@ -124,264 +124,264 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 		}
 		
 		for(kij=0; kij<ncohorts; kij++){
-			if(fabs((VERTgrow[FPS_id][kij][SN_id] + VERTgrow[FPS_id][kij][RN_id])*VERTinfo[FPS_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FPS_id][kij][SN_id] + VERTgrow[FPS_id][kij][RN_id])*VERTinfo[FPS_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FPS_id;
-				maxflux = (VERTgrow[FPS_id][kij][SN_id] + VERTgrow[FPS_id][kij][RN_id])*VERTinfo[FPS_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FPS_id][kij][SN_id] + VERTgrow[FPS_id][kij][RN_id])*VERTinfo[FPS_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FPS_id][kij] + bm->VERT_PREYeaten[FPS_id][kij])*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FPS_id][kij] + bm->VERT_PREYeaten[FPS_id][kij])*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FPS_id;
-				maxflux = (VERTdead[FPS_id][kij] + bm->VERT_PREYeaten[FPS_id][kij])*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FPS_id][kij] + bm->VERT_PREYeaten[FPS_id][kij])*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
 			if(fabs((VERTgrow[FPL_id][kij][SN_id] + VERTgrow[FPL_id][kij][RN_id])*VERTinfo[FPL_id][kij][DEN_id]) > maxflux){
 				ans = -FPL_id;
-				maxflux = (VERTgrow[FPL_id][kij][SN_id] + VERTgrow[FPL_id][kij][RN_id])*VERTinfo[FPL_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FPL_id][kij][SN_id] + VERTgrow[FPL_id][kij][RN_id])*VERTinfo[FPL_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FPL_id][kij] + bm->VERT_PREYeaten[FPL_id][kij])*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FPL_id][kij] + bm->VERT_PREYeaten[FPL_id][kij])*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FPL_id;
-				maxflux = (VERTdead[FPL_id][kij] + bm->VERT_PREYeaten[FPL_id][kij])*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FPL_id][kij] + bm->VERT_PREYeaten[FPL_id][kij])*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
 			if(fabs((VERTgrow[FPO_id][kij][SN_id] + VERTgrow[FPO_id][kij][RN_id])*VERTinfo[FPO_id][kij][DEN_id]) > maxflux){
 				ans = -FPO_id;
-				maxflux = (VERTgrow[FPO_id][kij][SN_id] + VERTgrow[FPO_id][kij][RN_id])*VERTinfo[FPO_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FPO_id][kij][SN_id] + VERTgrow[FPO_id][kij][RN_id])*VERTinfo[FPO_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FPO_id][kij] + bm->VERT_PREYeaten[FPO_id][kij])*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FPO_id][kij] + bm->VERT_PREYeaten[FPO_id][kij])*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FPO_id;
-				maxflux = (VERTdead[FPO_id][kij] + bm->VERT_PREYeaten[FPO_id][kij])*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FPO_id][kij] + bm->VERT_PREYeaten[FPO_id][kij])*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FVS_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FVS_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVS_id;
-				maxflux = (VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FVS_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FVS_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
 			if(fabs((VERTdead[FVS_id][kij] + bm->VERT_PREYeaten[FVS_id][kij])*(VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id])) > maxflux) {
 				ans = -FVS_id;
-				maxflux = (VERTdead[FVS_id][kij] + bm->VERT_PREYeaten[FVS_id][kij])*(VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVS_id][kij] + bm->VERT_PREYeaten[FVS_id][kij])*(VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FVD_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FVD_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVD_id;
-				maxflux = (VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FVD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FVD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij])*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij])*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FVD_id;
-				maxflux = (VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij])*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij])*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FVV_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FVV_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVV_id;
-				maxflux = (VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FVV_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FVV_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij])*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij])*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FVV_id;
-				maxflux = (VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij])*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij])*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FVT_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FVT_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVT_id;
-				maxflux = (VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FVT_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FVT_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij])*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij])*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FVT_id;
-				maxflux = (VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij])*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij])*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FVO_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FVO_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVO_id;
-				maxflux = (VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FVO_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FVO_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij])*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij])*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FVO_id;
-				maxflux = (VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij])*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij])*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FVB_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FVB_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVB_id;
-				maxflux = (VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FVB_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FVB_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij])*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij])*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FVB_id;
-				maxflux = (VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij])*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij])*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FMM_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FMM_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FMM_id;
-				maxflux = (VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FMM_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FMM_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij])*(VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij])*(VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FMM_id;
-				maxflux = (VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij])*(VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij])*(VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FMN_id][kij][SN_id] + VERTgrow[FMN_id][kij][RN_id])*VERTinfo[FMN_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FMN_id][kij][SN_id] + VERTgrow[FMN_id][kij][RN_id])*VERTinfo[FMN_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FMN_id;
-				maxflux = (VERTgrow[FMN_id][kij][SN_id] + VERTgrow[FMN_id][kij][RN_id])*VERTinfo[FMN_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FMN_id][kij][SN_id] + VERTgrow[FMN_id][kij][RN_id])*VERTinfo[FMN_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FMN_id][kij] + bm->VERT_PREYeaten[FMN_id][kij])*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FMN_id][kij] + bm->VERT_PREYeaten[FMN_id][kij])*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FMN_id;
-				maxflux = (VERTdead[FMN_id][kij] + bm->VERT_PREYeaten[FMN_id][kij])*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FMN_id][kij] + bm->VERT_PREYeaten[FMN_id][kij])*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FBP_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FBP_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FBP_id;
-				maxflux = (VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FBP_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FBP_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij])*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij])*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FBP_id;
-				maxflux = (VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij])*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij])*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[SHP_id][kij][SN_id] + VERTgrow[SHP_id][kij][RN_id])*VERTinfo[SHP_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[SHP_id][kij][SN_id] + VERTgrow[SHP_id][kij][RN_id])*VERTinfo[SHP_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -SHP_id;
-				maxflux = (VERTgrow[SHP_id][kij][SN_id] + VERTgrow[SHP_id][kij][RN_id])*VERTinfo[SHP_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[SHP_id][kij][SN_id] + VERTgrow[SHP_id][kij][RN_id])*VERTinfo[SHP_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[SHP_id][kij] + bm->VERT_PREYeaten[SHP_id][kij])*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[SHP_id][kij] + bm->VERT_PREYeaten[SHP_id][kij])*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SHP_id;
-				maxflux = (VERTdead[SHP_id][kij] + bm->VERT_PREYeaten[SHP_id][kij])*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[SHP_id][kij] + bm->VERT_PREYeaten[SHP_id][kij])*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[SB_id][kij][SN_id] + VERTgrow[SB_id][kij][RN_id])*VERTinfo[SB_id][kij][DEN_id]  / cell_vol) > maxflux){
+			if(fabs((VERTgrow[SB_id][kij][SN_id] + VERTgrow[SB_id][kij][RN_id])*VERTinfo[SB_id][kij][DEN_id]  / bm->cell_vol) > maxflux){
 				ans = -SB_id;
-				maxflux = (VERTgrow[SB_id][kij][SN_id] + VERTgrow[SB_id][kij][RN_id])*VERTinfo[SB_id][kij][DEN_id]  / cell_vol;
+				maxflux = (VERTgrow[SB_id][kij][SN_id] + VERTgrow[SB_id][kij][RN_id])*VERTinfo[SB_id][kij][DEN_id]  / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[SB_id][kij] + bm->VERT_PREYeaten[SB_id][kij])*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[SB_id][kij] + bm->VERT_PREYeaten[SB_id][kij])*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SB_id;
-				maxflux = (VERTdead[SB_id][kij] + bm->VERT_PREYeaten[SB_id][kij])*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[SB_id][kij] + bm->VERT_PREYeaten[SB_id][kij])*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[SP_id][kij][SN_id] + VERTgrow[SP_id][kij][RN_id])*VERTinfo[SP_id][kij][DEN_id]  / cell_vol) > maxflux){
+			if(fabs((VERTgrow[SP_id][kij][SN_id] + VERTgrow[SP_id][kij][RN_id])*VERTinfo[SP_id][kij][DEN_id]  / bm->cell_vol) > maxflux){
 				ans = -SP_id;
-				maxflux = (VERTgrow[SP_id][kij][SN_id] + VERTgrow[SP_id][kij][RN_id])*VERTinfo[SP_id][kij][DEN_id]  / cell_vol;
+				maxflux = (VERTgrow[SP_id][kij][SN_id] + VERTgrow[SP_id][kij][RN_id])*VERTinfo[SP_id][kij][DEN_id]  / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[SP_id][kij] + bm->VERT_PREYeaten[SP_id][kij])*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[SP_id][kij] + bm->VERT_PREYeaten[SP_id][kij])*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SP_id;
-				maxflux = (VERTdead[SP_id][kij] + bm->VERT_PREYeaten[SP_id][kij])*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[SP_id][kij] + bm->VERT_PREYeaten[SP_id][kij])*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[PIN_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[PIN_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -PIN_id;
-				maxflux = (VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[PIN_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[PIN_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -PIN_id;
-				maxflux = (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[WHB_id][kij][SN_id] + VERTgrow[WHB_id][kij][RN_id])*VERTinfo[WHB_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[WHB_id][kij][SN_id] + VERTgrow[WHB_id][kij][RN_id])*VERTinfo[WHB_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -WHB_id;
-				maxflux = (VERTgrow[WHB_id][kij][SN_id] + VERTgrow[WHB_id][kij][RN_id])*VERTinfo[WHB_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[WHB_id][kij][SN_id] + VERTgrow[WHB_id][kij][RN_id])*VERTinfo[WHB_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[WHB_id][kij] + bm->VERT_PREYeaten[WHB_id][kij])*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[WHB_id][kij] + bm->VERT_PREYeaten[WHB_id][kij])*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -WHB_id;
-				maxflux = (VERTdead[WHB_id][kij] + bm->VERT_PREYeaten[WHB_id][kij])*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[WHB_id][kij] + bm->VERT_PREYeaten[WHB_id][kij])*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[WHT_id][kij][SN_id] + VERTgrow[WHT_id][kij][RN_id])*VERTinfo[WHT_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[WHT_id][kij][SN_id] + VERTgrow[WHT_id][kij][RN_id])*VERTinfo[WHT_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -WHT_id;
-				maxflux = (VERTgrow[WHT_id][kij][SN_id] + VERTgrow[WHT_id][kij][RN_id])*VERTinfo[WHT_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[WHT_id][kij][SN_id] + VERTgrow[WHT_id][kij][RN_id])*VERTinfo[WHT_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[WHT_id][kij] + bm->VERT_PREYeaten[WHT_id][kij])*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[WHT_id][kij] + bm->VERT_PREYeaten[WHT_id][kij])*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -WHT_id;
-				maxflux = (VERTdead[WHT_id][kij] + bm->VERT_PREYeaten[WHT_id][kij])*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[WHT_id][kij] + bm->VERT_PREYeaten[WHT_id][kij])*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[WHS_id][kij][SN_id] + VERTgrow[WHS_id][kij][RN_id])*VERTinfo[WHS_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[WHS_id][kij][SN_id] + VERTgrow[WHS_id][kij][RN_id])*VERTinfo[WHS_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -WHS_id;
-				maxflux = (VERTgrow[WHS_id][kij][SN_id] + VERTgrow[WHS_id][kij][RN_id])*VERTinfo[WHS_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[WHS_id][kij][SN_id] + VERTgrow[WHS_id][kij][RN_id])*VERTinfo[WHS_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[WHS_id][kij] + bm->VERT_PREYeaten[WHS_id][kij])*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[WHS_id][kij] + bm->VERT_PREYeaten[WHS_id][kij])*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -WHS_id;
-				maxflux = (VERTdead[WHS_id][kij] + bm->VERT_PREYeaten[WHS_id][kij])*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[WHS_id][kij] + bm->VERT_PREYeaten[WHS_id][kij])*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs(bm->VERT_PREYeaten[FDD_id][kij]*(VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[FDD_id][kij]*(VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDD_id;
-				maxflux = bm->VERT_PREYeaten[FDD_id][kij]*(VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[FDD_id][kij]*(VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[FDS_id][kij]*(VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[FDS_id][kij]*(VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDS_id;
-				maxflux = bm->VERT_PREYeaten[FDS_id][kij]*(VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[FDS_id][kij]*(VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[FDB_id][kij]*(VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[FDB_id][kij]*(VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDB_id;
-				maxflux = bm->VERT_PREYeaten[FDB_id][kij]*(VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[FDB_id][kij]*(VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[FDC_id][kij]*(VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[FDC_id][kij]*(VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDC_id;
-				maxflux = bm->VERT_PREYeaten[FDC_id][kij]*(VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[FDC_id][kij]*(VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[FDO_id][kij]*(VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[FDO_id][kij]*(VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDO_id;
-				maxflux = bm->VERT_PREYeaten[FDO_id][kij]*(VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[FDO_id][kij]*(VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[FDE_id][kij]*(VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[FDE_id][kij]*(VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDE_id;
-				maxflux = bm->VERT_PREYeaten[FDE_id][kij]*(VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[FDE_id][kij]*(VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[FDF_id][kij]*(VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[FDF_id][kij]*(VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDF_id;
-				maxflux = bm->VERT_PREYeaten[FDF_id][kij]*(VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[FDF_id][kij]*(VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[SHB_id][kij]*(VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[SHB_id][kij]*(VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SHB_id;
-				maxflux = bm->VERT_PREYeaten[SHB_id][kij]*(VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id])  / cell_vol;
+				maxflux = bm->VERT_PREYeaten[SHB_id][kij]*(VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id])  / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[SHD_id][kij]*(VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[SHD_id][kij]*(VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SHD_id;
-				maxflux = bm->VERT_PREYeaten[SHD_id][kij]*(VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[SHD_id][kij]*(VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[SHC_id][kij]*(VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[SHC_id][kij]*(VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SHC_id;
-				maxflux = bm->VERT_PREYeaten[SHC_id][kij]*(VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[SHC_id][kij]*(VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[SHR_id][kij]*(VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[SHR_id][kij]*(VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SHR_id;
-				maxflux = bm->VERT_PREYeaten[SHR_id][kij]*(VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[SHR_id][kij]*(VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[SSK_id][kij]*(VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[SSK_id][kij]*(VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SSK_id;
-				maxflux = bm->VERT_PREYeaten[SSK_id][kij]*(VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[SSK_id][kij]*(VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[REP_id][kij]*(VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[REP_id][kij]*(VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -REP_id;
-				maxflux = bm->VERT_PREYeaten[REP_id][kij]*(VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[REP_id][kij]*(VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[WDG_id][kij]*(VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[WDG_id][kij]*(VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -WDG_id;
-				maxflux = bm->VERT_PREYeaten[WDG_id][kij]*(VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[WDG_id][kij]*(VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
 		}
@@ -586,304 +586,304 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 		}
 		
 		for(kij=0; kij<ncohorts; kij++){
-			if(fabs((VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FVD_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FVD_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVD_id;
-				maxflux = (VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij]) * (VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij]) * (VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FVD_id;
-				maxflux = (VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij]) * (VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij]) * (VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FVV_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FVV_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVV_id;
-				maxflux = (VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij]) * (VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij]) * (VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FVV_id;
-				maxflux = (VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij]) * (VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij]) * (VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FVS_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FVS_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVS_id;
-				maxflux = (VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FVS_id][kij] + bm->VERT_PREYeaten[FVS_id][kij]) * (VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FVS_id][kij] + bm->VERT_PREYeaten[FVS_id][kij]) * (VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FVS_id;
-				maxflux = (VERTdead[FVS_id][kij] + bm->VERT_PREYeaten[FVS_id][kij]) * (VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVS_id][kij] + bm->VERT_PREYeaten[FVS_id][kij]) * (VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FVT_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FVT_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVT_id;
-				maxflux = (VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij]) * (VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij]) * (VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FVT_id;
-				maxflux = (VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij]) * (VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij]) * (VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FVO_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FVO_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVO_id;
-				maxflux = (VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij]) * (VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij]) * (VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FVO_id;
-				maxflux = (VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij]) * (VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij]) * (VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FVB_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FVB_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FVB_id;
-				maxflux = (VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij]) * (VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij]) * (VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FVB_id;
-				maxflux = (VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij]) * (VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij]) * (VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FMM_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FMM_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FMM_id;
-				maxflux = (VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij]) * (VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij]) * (VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FMM_id;
-				maxflux = (VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij]) * (VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij]) * (VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FBP_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FBP_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FBP_id;
-				maxflux = (VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij]) * (VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij]) * (VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FBP_id;
-				maxflux = (VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij]) * (VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij]) * (VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FDD_id][kij][SN_id] + VERTgrow[FDD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FDD_id][kij][SN_id] + VERTgrow[FDD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FDD_id;
-				maxflux = (VERTgrow[FDD_id][kij][SN_id] + VERTgrow[FDD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FDD_id][kij][SN_id] + VERTgrow[FDD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FDD_id][kij] + bm->VERT_PREYeaten[FDD_id][kij]) * (VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FDD_id][kij] + bm->VERT_PREYeaten[FDD_id][kij]) * (VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDD_id;
-				maxflux = (VERTdead[FDD_id][kij] + bm->VERT_PREYeaten[FDD_id][kij]) * (VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FDD_id][kij] + bm->VERT_PREYeaten[FDD_id][kij]) * (VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FDS_id][kij][SN_id] + VERTgrow[FDS_id][kij][RN_id])*VERTinfo[FDS_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FDS_id][kij][SN_id] + VERTgrow[FDS_id][kij][RN_id])*VERTinfo[FDS_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FDS_id;
-				maxflux = (VERTgrow[FDS_id][kij][SN_id] + VERTgrow[FDS_id][kij][RN_id])*VERTinfo[FDS_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FDS_id][kij][SN_id] + VERTgrow[FDS_id][kij][RN_id])*VERTinfo[FDS_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FDS_id][kij] + bm->VERT_PREYeaten[FDS_id][kij]) * (VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FDS_id][kij] + bm->VERT_PREYeaten[FDS_id][kij]) * (VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDS_id;
-				maxflux = (VERTdead[FDS_id][kij] + bm->VERT_PREYeaten[FDS_id][kij]) * (VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FDS_id][kij] + bm->VERT_PREYeaten[FDS_id][kij]) * (VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FDB_id][kij][SN_id] + VERTgrow[FDB_id][kij][RN_id])*VERTinfo[FDB_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FDB_id][kij][SN_id] + VERTgrow[FDB_id][kij][RN_id])*VERTinfo[FDB_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FDB_id;
-				maxflux = (VERTgrow[FDB_id][kij][SN_id] + VERTgrow[FDB_id][kij][RN_id])*VERTinfo[FDB_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FDB_id][kij][SN_id] + VERTgrow[FDB_id][kij][RN_id])*VERTinfo[FDB_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FDB_id][kij] + bm->VERT_PREYeaten[FDB_id][kij]) * (VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FDB_id][kij] + bm->VERT_PREYeaten[FDB_id][kij]) * (VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDB_id;
-				maxflux = (VERTdead[FDB_id][kij] + bm->VERT_PREYeaten[FDB_id][kij]) * (VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FDB_id][kij] + bm->VERT_PREYeaten[FDB_id][kij]) * (VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FDC_id][kij][SN_id] + VERTgrow[FDC_id][kij][RN_id])*VERTinfo[FDC_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FDC_id][kij][SN_id] + VERTgrow[FDC_id][kij][RN_id])*VERTinfo[FDC_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FDC_id;
-				maxflux = (VERTgrow[FDC_id][kij][SN_id] + VERTgrow[FDC_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FDC_id][kij][SN_id] + VERTgrow[FDC_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FDC_id][kij] + bm->VERT_PREYeaten[FDC_id][kij]) * (VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FDC_id][kij] + bm->VERT_PREYeaten[FDC_id][kij]) * (VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDC_id;
-				maxflux = (VERTdead[FDC_id][kij] + bm->VERT_PREYeaten[FDC_id][kij]) * (VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FDC_id][kij] + bm->VERT_PREYeaten[FDC_id][kij]) * (VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FDO_id][kij][SN_id] + VERTgrow[FDO_id][kij][RN_id])*VERTinfo[FDO_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FDO_id][kij][SN_id] + VERTgrow[FDO_id][kij][RN_id])*VERTinfo[FDO_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FDO_id;
-				maxflux = (VERTgrow[FDO_id][kij][SN_id] + VERTgrow[FDO_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FDO_id][kij][SN_id] + VERTgrow[FDO_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FDO_id][kij] + bm->VERT_PREYeaten[FDO_id][kij]) * (VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FDO_id][kij] + bm->VERT_PREYeaten[FDO_id][kij]) * (VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDO_id;
-				maxflux = (VERTdead[FDO_id][kij] + bm->VERT_PREYeaten[FDO_id][kij]) * (VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FDO_id][kij] + bm->VERT_PREYeaten[FDO_id][kij]) * (VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FDE_id][kij][SN_id] + VERTgrow[FDE_id][kij][RN_id])*VERTinfo[FDE_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FDE_id][kij][SN_id] + VERTgrow[FDE_id][kij][RN_id])*VERTinfo[FDE_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FDE_id;
-				maxflux = (VERTgrow[FDE_id][kij][SN_id] + VERTgrow[FDE_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FDE_id][kij][SN_id] + VERTgrow[FDE_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FDE_id][kij] + bm->VERT_PREYeaten[FDE_id][kij]) * (VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FDE_id][kij] + bm->VERT_PREYeaten[FDE_id][kij]) * (VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDE_id;
-				maxflux = (VERTdead[FDE_id][kij] + bm->VERT_PREYeaten[FDE_id][kij]) * (VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FDE_id][kij] + bm->VERT_PREYeaten[FDE_id][kij]) * (VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FDF_id][kij][SN_id] + VERTgrow[FDF_id][kij][RN_id])*VERTinfo[FDF_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FDF_id][kij][SN_id] + VERTgrow[FDF_id][kij][RN_id])*VERTinfo[FDF_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FDF_id;
-				maxflux = (VERTgrow[FDF_id][kij][SN_id] + VERTgrow[FDF_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FDF_id][kij][SN_id] + VERTgrow[FDF_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FDF_id][kij] + bm->VERT_PREYeaten[FDF_id][kij]) * (VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FDF_id][kij] + bm->VERT_PREYeaten[FDF_id][kij]) * (VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDF_id;
-				maxflux = (VERTdead[FDF_id][kij] + bm->VERT_PREYeaten[FDF_id][kij]) * (VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FDF_id][kij] + bm->VERT_PREYeaten[FDF_id][kij]) * (VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FDP_id][kij][SN_id] + VERTgrow[FDP_id][kij][RN_id])*VERTinfo[FDP_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FDP_id][kij][SN_id] + VERTgrow[FDP_id][kij][RN_id])*VERTinfo[FDP_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FDP_id;
-				maxflux = (VERTgrow[FDP_id][kij][SN_id] + VERTgrow[FDP_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FDP_id][kij][SN_id] + VERTgrow[FDP_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FDP_id][kij] + bm->VERT_PREYeaten[FDP_id][kij]) * (VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FDP_id][kij] + bm->VERT_PREYeaten[FDP_id][kij]) * (VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDP_id;
-				maxflux = (VERTdead[FDP_id][kij] + bm->VERT_PREYeaten[FDP_id][kij]) * (VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FDP_id][kij] + bm->VERT_PREYeaten[FDP_id][kij]) * (VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[FDM_id][kij][SN_id] + VERTgrow[FDM_id][kij][RN_id])*VERTinfo[FDM_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[FDM_id][kij][SN_id] + VERTgrow[FDM_id][kij][RN_id])*VERTinfo[FDM_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -FDM_id;
-				maxflux = (VERTgrow[FDM_id][kij][SN_id] + VERTgrow[FDM_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[FDM_id][kij][SN_id] + VERTgrow[FDM_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[FDM_id][kij] + bm->VERT_PREYeaten[FDM_id][kij]) * (VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[FDM_id][kij] + bm->VERT_PREYeaten[FDM_id][kij]) * (VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FDM_id;
-				maxflux = (VERTdead[FDM_id][kij] + bm->VERT_PREYeaten[FDM_id][kij]) * (VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[FDM_id][kij] + bm->VERT_PREYeaten[FDM_id][kij]) * (VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[SHB_id][kij][SN_id] + VERTgrow[SHB_id][kij][RN_id])*VERTinfo[SHB_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[SHB_id][kij][SN_id] + VERTgrow[SHB_id][kij][RN_id])*VERTinfo[SHB_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -SHB_id;
-				maxflux = (VERTgrow[SHB_id][kij][SN_id] + VERTgrow[SHB_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[SHB_id][kij][SN_id] + VERTgrow[SHB_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[SHB_id][kij] + bm->VERT_PREYeaten[SHB_id][kij]) * (VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[SHB_id][kij] + bm->VERT_PREYeaten[SHB_id][kij]) * (VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SHB_id;
-				maxflux = (VERTdead[SHB_id][kij] + bm->VERT_PREYeaten[SHB_id][kij]) * (VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[SHB_id][kij] + bm->VERT_PREYeaten[SHB_id][kij]) * (VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[SHD_id][kij][SN_id] + VERTgrow[SHD_id][kij][RN_id])*VERTinfo[SHD_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[SHD_id][kij][SN_id] + VERTgrow[SHD_id][kij][RN_id])*VERTinfo[SHD_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -SHD_id;
-				maxflux = (VERTgrow[SHD_id][kij][SN_id] + VERTgrow[SHD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[SHD_id][kij][SN_id] + VERTgrow[SHD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[SHD_id][kij] + bm->VERT_PREYeaten[SHD_id][kij]) * (VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[SHD_id][kij] + bm->VERT_PREYeaten[SHD_id][kij]) * (VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SHD_id;
-				maxflux = (VERTdead[SHD_id][kij] + bm->VERT_PREYeaten[SHD_id][kij]) * (VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[SHD_id][kij] + bm->VERT_PREYeaten[SHD_id][kij]) * (VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[SHC_id][kij][SN_id] + VERTgrow[SHC_id][kij][RN_id])*VERTinfo[SHC_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[SHC_id][kij][SN_id] + VERTgrow[SHC_id][kij][RN_id])*VERTinfo[SHC_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -SHC_id;
-				maxflux = (VERTgrow[SHC_id][kij][SN_id] + VERTgrow[SHC_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[SHC_id][kij][SN_id] + VERTgrow[SHC_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[SHC_id][kij] + bm->VERT_PREYeaten[SHC_id][kij]) * (VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[SHC_id][kij] + bm->VERT_PREYeaten[SHC_id][kij]) * (VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SHC_id;
-				maxflux = (VERTdead[SHC_id][kij] + bm->VERT_PREYeaten[SHC_id][kij]) * (VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[SHC_id][kij] + bm->VERT_PREYeaten[SHC_id][kij]) * (VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[SHR_id][kij][SN_id] + VERTgrow[SHR_id][kij][RN_id])*VERTinfo[SHR_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[SHR_id][kij][SN_id] + VERTgrow[SHR_id][kij][RN_id])*VERTinfo[SHR_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -SHR_id;
-				maxflux = (VERTgrow[SHR_id][kij][SN_id] + VERTgrow[SHR_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[SHR_id][kij][SN_id] + VERTgrow[SHR_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[SHR_id][kij] + bm->VERT_PREYeaten[SHR_id][kij]) * (VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[SHR_id][kij] + bm->VERT_PREYeaten[SHR_id][kij]) * (VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SHR_id;
-				maxflux = (VERTdead[SHR_id][kij] + bm->VERT_PREYeaten[SHR_id][kij]) * (VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[SHR_id][kij] + bm->VERT_PREYeaten[SHR_id][kij]) * (VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[SSK_id][kij][SN_id] + VERTgrow[SSK_id][kij][RN_id])*VERTinfo[SSK_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[SSK_id][kij][SN_id] + VERTgrow[SSK_id][kij][RN_id])*VERTinfo[SSK_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -SSK_id;
-				maxflux = (VERTgrow[SSK_id][kij][SN_id] + VERTgrow[SSK_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[SSK_id][kij][SN_id] + VERTgrow[SSK_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[SSK_id][kij] + bm->VERT_PREYeaten[SSK_id][kij]) * (VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[SSK_id][kij] + bm->VERT_PREYeaten[SSK_id][kij]) * (VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SSK_id;
-				maxflux = (VERTdead[SSK_id][kij] + bm->VERT_PREYeaten[SSK_id][kij]) * (VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[SSK_id][kij] + bm->VERT_PREYeaten[SSK_id][kij]) * (VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[REP_id][kij][SN_id] + VERTgrow[REP_id][kij][RN_id])*VERTinfo[REP_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[REP_id][kij][SN_id] + VERTgrow[REP_id][kij][RN_id])*VERTinfo[REP_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -REP_id;
-				maxflux = (VERTgrow[REP_id][kij][SN_id] + VERTgrow[REP_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[REP_id][kij][SN_id] + VERTgrow[REP_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[REP_id][kij] + bm->VERT_PREYeaten[REP_id][kij]) * (VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[REP_id][kij] + bm->VERT_PREYeaten[REP_id][kij]) * (VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -REP_id;
-				maxflux = (VERTdead[REP_id][kij] + bm->VERT_PREYeaten[REP_id][kij]) * (VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[REP_id][kij] + bm->VERT_PREYeaten[REP_id][kij]) * (VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[PIN_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[PIN_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -PIN_id;
-				maxflux = (VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij]) * (VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij]) * (VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -PIN_id;
-				maxflux = (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij]) * (VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij]) * (VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs((VERTgrow[WDG_id][kij][SN_id] + VERTgrow[WDG_id][kij][RN_id])*VERTinfo[WDG_id][kij][DEN_id] / cell_vol) > maxflux){
+			if(fabs((VERTgrow[WDG_id][kij][SN_id] + VERTgrow[WDG_id][kij][RN_id])*VERTinfo[WDG_id][kij][DEN_id] / bm->cell_vol) > maxflux){
 				ans = -WDG_id;
-				maxflux = (VERTgrow[WDG_id][kij][SN_id] + VERTgrow[WDG_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol;
+				maxflux = (VERTgrow[WDG_id][kij][SN_id] + VERTgrow[WDG_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol;
 				fluxnum = 4;
 			}
-			if(fabs((VERTdead[WDG_id][kij] + bm->VERT_PREYeaten[WDG_id][kij]) * (VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs((VERTdead[WDG_id][kij] + bm->VERT_PREYeaten[WDG_id][kij]) * (VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -WDG_id;
-				maxflux = (VERTdead[WDG_id][kij] + bm->VERT_PREYeaten[WDG_id][kij]) * (VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / cell_vol;
+				maxflux = (VERTdead[WDG_id][kij] + bm->VERT_PREYeaten[WDG_id][kij]) * (VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 5;
 			}
-			if(fabs(bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FPS_id;
-				maxflux = bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[FPL_id][kij]*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[FPL_id][kij]*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FPL_id;
-				maxflux = bm->VERT_PREYeaten[FPL_id][kij]*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[FPL_id][kij]*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[FPO_id][kij]*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[FPO_id][kij]*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FPO_id;
-				maxflux = bm->VERT_PREYeaten[FPO_id][kij]*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[FPO_id][kij]*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[FMN_id][kij]*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[FMN_id][kij]*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -FMN_id;
-				maxflux = bm->VERT_PREYeaten[FMN_id][kij]*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id])  / cell_vol;
+				maxflux = bm->VERT_PREYeaten[FMN_id][kij]*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id])  / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[SHP_id][kij]*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[SHP_id][kij]*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SHP_id;
-				maxflux = bm->VERT_PREYeaten[SHP_id][kij]*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[SHP_id][kij]*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[SB_id][kij]*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[SB_id][kij]*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SB_id;
-				maxflux = bm->VERT_PREYeaten[SB_id][kij]*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[SB_id][kij]*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[SP_id][kij]*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[SP_id][kij]*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -SP_id;
-				maxflux = bm->VERT_PREYeaten[SP_id][kij]*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[SP_id][kij]*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[WHB_id][kij]*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[WHB_id][kij]*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -WHB_id;
-				maxflux = bm->VERT_PREYeaten[WHB_id][kij]*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[WHB_id][kij]*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[WHT_id][kij]*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[WHT_id][kij]*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -WHT_id;
-				maxflux = bm->VERT_PREYeaten[WHT_id][kij]*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[WHT_id][kij]*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
-			if(fabs(bm->VERT_PREYeaten[WHS_id][kij]*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / cell_vol) > maxflux) {
+			if(fabs(bm->VERT_PREYeaten[WHS_id][kij]*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / bm->cell_vol) > maxflux) {
 				ans = -WHS_id;
-				maxflux = bm->VERT_PREYeaten[WHS_id][kij]*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / cell_vol;
+				maxflux = bm->VERT_PREYeaten[WHS_id][kij]*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / bm->cell_vol;
 				fluxnum = 6;
 			}
 		}
@@ -1149,184 +1149,184 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 		fprintf(llogfp,"Mesozooplankton N flux: %e\n", NETFLUX[Zoo_N_i]);
 		for(kij=0; kij<bm->K_num_cohorts; kij++){
 			fprintf(llogfp,"Small planktivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FPS_id][kij][SN_id] + VERTgrow[FPS_id][kij][RN_id])*VERTinfo[FPS_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FPS_id][kij][SN_id] + VERTgrow[FPS_id][kij][RN_id])*VERTinfo[FPS_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Large planktivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FPL_id][kij][SN_id] + VERTgrow[FPL_id][kij][RN_id])*VERTinfo[FPL_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FPL_id][kij][SN_id] + VERTgrow[FPL_id][kij][RN_id])*VERTinfo[FPL_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other planktivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FPO_id][kij][SN_id] + VERTgrow[FPO_id][kij][RN_id])*VERTinfo[FPO_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FPO_id][kij][SN_id] + VERTgrow[FPO_id][kij][RN_id])*VERTinfo[FPO_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Shallow piscivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FVS_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FVS_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Deep piscivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FVD_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FVD_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Vulnerable piscivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FVV_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FVV_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Large piscivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FVT_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FVT_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other piscivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FVB_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FVB_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other tuna growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FVO_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FVO_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Benthopelagic fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FBP_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FBP_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Migratory mesopelagics growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FMM_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FMM_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Non-migratory mesopelagics growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FMN_id][kij][SN_id] + VERTgrow[FMN_id][kij][RN_id])*VERTinfo[FMN_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FMN_id][kij][SN_id] + VERTgrow[FMN_id][kij][RN_id])*VERTinfo[FMN_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Deep demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDD_id][kij][SN_id] + VERTgrow[FDD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDD_id][kij][SN_id] + VERTgrow[FDD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Shallow demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDS_id][kij][SN_id] + VERTgrow[FDS_id][kij][RN_id])*VERTinfo[FDS_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDS_id][kij][SN_id] + VERTgrow[FDS_id][kij][RN_id])*VERTinfo[FDS_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other shallow demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDB_id][kij][SN_id] + VERTgrow[FDB_id][kij][RN_id])*VERTinfo[FDB_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDB_id][kij][SN_id] + VERTgrow[FDB_id][kij][RN_id])*VERTinfo[FDB_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other deep demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDC_id][kij][SN_id] + VERTgrow[FDC_id][kij][RN_id])*VERTinfo[FDC_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDC_id][kij][SN_id] + VERTgrow[FDC_id][kij][RN_id])*VERTinfo[FDC_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Longlived deep demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDO_id][kij][SN_id] + VERTgrow[FDO_id][kij][RN_id])*VERTinfo[FDO_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDO_id][kij][SN_id] + VERTgrow[FDO_id][kij][RN_id])*VERTinfo[FDO_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Herbivorous/estuarine demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDE_id][kij][SN_id] + VERTgrow[FDE_id][kij][RN_id])*VERTinfo[FDE_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDE_id][kij][SN_id] + VERTgrow[FDE_id][kij][RN_id])*VERTinfo[FDE_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Flat deep demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDF_id][kij][SN_id] + VERTgrow[FDF_id][kij][RN_id])*VERTinfo[FDF_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDF_id][kij][SN_id] + VERTgrow[FDF_id][kij][RN_id])*VERTinfo[FDF_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Protected demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDP_id][kij][SN_id] + VERTgrow[FDP_id][kij][RN_id])*VERTinfo[FDP_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDP_id][kij][SN_id] + VERTgrow[FDP_id][kij][RN_id])*VERTinfo[FDP_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Miscellaneous demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDM_id][kij][SN_id] + VERTgrow[FDM_id][kij][RN_id])*VERTinfo[FDM_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDM_id][kij][SN_id] + VERTgrow[FDM_id][kij][RN_id])*VERTinfo[FDM_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other demersal shark growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SHB_id][kij][SN_id] + VERTgrow[SHB_id][kij][RN_id])*VERTinfo[SHB_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SHB_id][kij][SN_id] + VERTgrow[SHB_id][kij][RN_id])*VERTinfo[SHB_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Demersal shark growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SHD_id][kij][SN_id] + VERTgrow[SHD_id][kij][RN_id])*VERTinfo[SHD_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SHD_id][kij][SN_id] + VERTgrow[SHD_id][kij][RN_id])*VERTinfo[SHD_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Dogfish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SHC_id][kij][SN_id] + VERTgrow[SHC_id][kij][RN_id])*VERTinfo[SHC_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SHC_id][kij][SN_id] + VERTgrow[SHC_id][kij][RN_id])*VERTinfo[SHC_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Pelagic shark growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SHP_id][kij][SN_id] + VERTgrow[SHP_id][kij][RN_id])*VERTinfo[SHP_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SHP_id][kij][SN_id] + VERTgrow[SHP_id][kij][RN_id])*VERTinfo[SHP_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Reef shark growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SHR_id][kij][SN_id] + VERTgrow[SHR_id][kij][RN_id])*VERTinfo[SHR_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SHR_id][kij][SN_id] + VERTgrow[SHR_id][kij][RN_id])*VERTinfo[SHR_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Skates and rays growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SSK_id][kij][SN_id] + VERTgrow[SSK_id][kij][RN_id])*VERTinfo[SSK_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SSK_id][kij][SN_id] + VERTgrow[SSK_id][kij][RN_id])*VERTinfo[SSK_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Seabird growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SB_id][kij][SN_id] + VERTgrow[SB_id][kij][RN_id])*VERTinfo[SB_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SB_id][kij][SN_id] + VERTgrow[SB_id][kij][RN_id])*VERTinfo[SB_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Penguin growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SP_id][kij][SN_id] + VERTgrow[SP_id][kij][RN_id])*VERTinfo[SP_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SP_id][kij][SN_id] + VERTgrow[SP_id][kij][RN_id])*VERTinfo[SP_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Pinniped growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[PIN_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[PIN_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Dugong growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[WDG_id][kij][SN_id] + VERTgrow[WDG_id][kij][RN_id])*VERTinfo[WDG_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[WDG_id][kij][SN_id] + VERTgrow[WDG_id][kij][RN_id])*VERTinfo[WDG_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Reptile growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[REP_id][kij][SN_id] + VERTgrow[REP_id][kij][RN_id])*VERTinfo[REP_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[REP_id][kij][SN_id] + VERTgrow[REP_id][kij][RN_id])*VERTinfo[REP_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Baleen whale growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[WHB_id][kij][SN_id] + VERTgrow[WHB_id][kij][RN_id])*VERTinfo[WHB_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[WHB_id][kij][SN_id] + VERTgrow[WHB_id][kij][RN_id])*VERTinfo[WHB_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Toothed whale growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[WHT_id][kij][SN_id] + VERTgrow[WHT_id][kij][RN_id])*VERTinfo[WHT_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[WHT_id][kij][SN_id] + VERTgrow[WHT_id][kij][RN_id])*VERTinfo[WHT_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Small toothed whale growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[WHS_id][kij][SN_id] + VERTgrow[WHS_id][kij][RN_id])*VERTinfo[WHS_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[WHS_id][kij][SN_id] + VERTgrow[WHS_id][kij][RN_id])*VERTinfo[WHS_id][kij][DEN_id] / bm->cell_vol);
 			
 			fprintf(llogfp,"Small planktivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FPS_id][kij] + bm->VERT_PREYeaten[FPS_id][kij])*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FPS_id][kij] + bm->VERT_PREYeaten[FPS_id][kij])*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Large planktivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FPL_id][kij] + bm->VERT_PREYeaten[FPL_id][kij])*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FPL_id][kij]*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FPL_id][kij] + bm->VERT_PREYeaten[FPL_id][kij])*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FPL_id][kij]*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other planktivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FPO_id][kij] + bm->VERT_PREYeaten[FPO_id][kij])*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FPO_id][kij]*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FPO_id][kij] + bm->VERT_PREYeaten[FPO_id][kij])*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FPO_id][kij]*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Shallow piscivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVS_id][kij] + bm->VERT_PREYeaten[FVS_id][kij])*(VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVS_id][kij]*(VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVS_id][kij] + bm->VERT_PREYeaten[FVS_id][kij])*(VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVS_id][kij]*(VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Deep piscivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij])*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVD_id][kij]*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij])*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVD_id][kij]*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Vulnerable piscivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij])*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVV_id][kij]*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij])*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVV_id][kij]*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Large piscivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij])*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVT_id][kij]*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij])*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVT_id][kij]*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other piscivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij])*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVB_id][kij]*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij])*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVB_id][kij]*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other tuna mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij])*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVO_id][kij]*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij])*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVO_id][kij]*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Migratory mesopelagics mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij])*(VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij])*(VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Non-migratory mesopelagics mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FMN_id][kij] + bm->VERT_PREYeaten[FMN_id][kij])*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FMN_id][kij]*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FMN_id][kij] + bm->VERT_PREYeaten[FMN_id][kij])*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FMN_id][kij]*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Benthopelagic fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij])*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FBP_id][kij]*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij])*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FBP_id][kij]*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Deep demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDD_id][kij] + bm->VERT_PREYeaten[FDD_id][kij])* (VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDD_id][kij]*(VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDD_id][kij] + bm->VERT_PREYeaten[FDD_id][kij])* (VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDD_id][kij]*(VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Shallow demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDS_id][kij] + bm->VERT_PREYeaten[FDS_id][kij])* (VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDS_id][kij]*(VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDS_id][kij] + bm->VERT_PREYeaten[FDS_id][kij])* (VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDS_id][kij]*(VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other shallow demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDB_id][kij] + bm->VERT_PREYeaten[FDB_id][kij])* (VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDB_id][kij]*(VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDB_id][kij] + bm->VERT_PREYeaten[FDB_id][kij])* (VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDB_id][kij]*(VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other deep demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDC_id][kij] + bm->VERT_PREYeaten[FDC_id][kij])* (VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDC_id][kij]*(VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDC_id][kij] + bm->VERT_PREYeaten[FDC_id][kij])* (VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDC_id][kij]*(VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Longlived deep demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDO_id][kij] + bm->VERT_PREYeaten[FDO_id][kij])* (VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDO_id][kij]*(VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDO_id][kij] + bm->VERT_PREYeaten[FDO_id][kij])* (VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDO_id][kij]*(VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Herbivorous/estuarine demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDE_id][kij] + bm->VERT_PREYeaten[FDE_id][kij])* (VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDE_id][kij]*(VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDE_id][kij] + bm->VERT_PREYeaten[FDE_id][kij])* (VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDE_id][kij]*(VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Flat deep demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDF_id][kij] + bm->VERT_PREYeaten[FDF_id][kij])* (VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDF_id][kij]*(VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDF_id][kij] + bm->VERT_PREYeaten[FDF_id][kij])* (VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDF_id][kij]*(VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Protected demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDP_id][kij] + bm->VERT_PREYeaten[FDP_id][kij])* (VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDP_id][kij]*(VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDP_id][kij] + bm->VERT_PREYeaten[FDP_id][kij])* (VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDP_id][kij]*(VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Miscellaneous demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDM_id][kij] + bm->VERT_PREYeaten[FDM_id][kij])* (VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDM_id][kij]*(VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDM_id][kij] + bm->VERT_PREYeaten[FDM_id][kij])* (VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDM_id][kij]*(VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other demersal shark mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SHB_id][kij] + bm->VERT_PREYeaten[SHB_id][kij])* (VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SHB_id][kij]*(VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SHB_id][kij] + bm->VERT_PREYeaten[SHB_id][kij])* (VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SHB_id][kij]*(VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Demersal shark mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SHD_id][kij] + bm->VERT_PREYeaten[SHD_id][kij])* (VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SHD_id][kij]*(VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SHD_id][kij] + bm->VERT_PREYeaten[SHD_id][kij])* (VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SHD_id][kij]*(VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Dogfish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SHC_id][kij] + bm->VERT_PREYeaten[SHC_id][kij])* (VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SHC_id][kij]*(VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SHC_id][kij] + bm->VERT_PREYeaten[SHC_id][kij])* (VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SHC_id][kij]*(VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Pelagic shark mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SHP_id][kij] + bm->VERT_PREYeaten[SHP_id][kij])*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SHP_id][kij]*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SHP_id][kij] + bm->VERT_PREYeaten[SHP_id][kij])*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SHP_id][kij]*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Reef shark mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SHR_id][kij] + bm->VERT_PREYeaten[SHR_id][kij])* (VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SHR_id][kij]*(VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SHR_id][kij] + bm->VERT_PREYeaten[SHR_id][kij])* (VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SHR_id][kij]*(VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Skates and rays mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SSK_id][kij] + bm->VERT_PREYeaten[SSK_id][kij])* (VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SSK_id][kij]*(VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SSK_id][kij] + bm->VERT_PREYeaten[SSK_id][kij])* (VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SSK_id][kij]*(VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Pinniped mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])* (VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[PIN_id][kij]*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])* (VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[PIN_id][kij]*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Dugong mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[WDG_id][kij] + bm->VERT_PREYeaten[WDG_id][kij])* (VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[WDG_id][kij]*(VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[WDG_id][kij] + bm->VERT_PREYeaten[WDG_id][kij])* (VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[WDG_id][kij]*(VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Reptile mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[REP_id][kij] + bm->VERT_PREYeaten[REP_id][kij])* (VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[REP_id][kij]*(VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / cell_vol);				
+				kij, (VERTdead[REP_id][kij] + bm->VERT_PREYeaten[REP_id][kij])* (VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[REP_id][kij]*(VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / bm->cell_vol);				
 			fprintf(llogfp,"Seabird mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SB_id][kij] + bm->VERT_PREYeaten[SB_id][kij])*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SB_id][kij]*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SB_id][kij] + bm->VERT_PREYeaten[SB_id][kij])*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SB_id][kij]*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Penguin mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SP_id][kij] + bm->VERT_PREYeaten[SP_id][kij])*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SP_id][kij]*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SP_id][kij] + bm->VERT_PREYeaten[SP_id][kij])*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SP_id][kij]*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Pinniped mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[PIN_id][kij]*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[PIN_id][kij]*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Baleen whale mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[WHB_id][kij] + bm->VERT_PREYeaten[WHB_id][kij])*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[WHB_id][kij]*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[WHB_id][kij] + bm->VERT_PREYeaten[WHB_id][kij])*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[WHB_id][kij]*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Toothed whale mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[WHT_id][kij] + bm->VERT_PREYeaten[WHT_id][kij])*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[WHT_id][kij]*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[WHT_id][kij] + bm->VERT_PREYeaten[WHT_id][kij])*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[WHT_id][kij]*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Small toothed whale mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[WHS_id][kij] + bm->VERT_PREYeaten[WHS_id][kij])*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[WHS_id][kij]*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[WHS_id][kij] + bm->VERT_PREYeaten[WHS_id][kij])*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[WHS_id][kij]*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / bm->cell_vol);
 		}
 		if(qnancheck_id == qnancheck){
 			fprintf(llogfp,"Got an QNAN result box: %d, layer: %d, on day: %e, wcFlux: %e (wcFlux1: %e, wcFlux2: %e, wcFlux3: %e, wcFishing: %e)\n", 
@@ -1433,184 +1433,184 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 
 		for(kij=0; kij<bm->K_num_cohorts; kij++){
 			fprintf(llogfp,"Small planktivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FPS_id][kij][SN_id] + VERTgrow[FPS_id][kij][RN_id])*VERTinfo[FPS_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FPS_id][kij][SN_id] + VERTgrow[FPS_id][kij][RN_id])*VERTinfo[FPS_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Large planktivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FPL_id][kij][SN_id] + VERTgrow[FPL_id][kij][RN_id])*VERTinfo[FPL_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FPL_id][kij][SN_id] + VERTgrow[FPL_id][kij][RN_id])*VERTinfo[FPL_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other planktivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FPO_id][kij][SN_id] + VERTgrow[FPO_id][kij][RN_id])*VERTinfo[FPO_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FPO_id][kij][SN_id] + VERTgrow[FPO_id][kij][RN_id])*VERTinfo[FPO_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Shallow piscivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FVS_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVS_id][kij][SN_id] + VERTgrow[FVS_id][kij][RN_id])*VERTinfo[FVS_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Deep piscivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FVD_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVD_id][kij][SN_id] + VERTgrow[FVD_id][kij][RN_id])*VERTinfo[FVD_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Vulnerable piscivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FVV_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVV_id][kij][SN_id] + VERTgrow[FVV_id][kij][RN_id])*VERTinfo[FVV_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Large piscivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FVT_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVT_id][kij][SN_id] + VERTgrow[FVT_id][kij][RN_id])*VERTinfo[FVT_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other piscivorous fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FVB_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVB_id][kij][SN_id] + VERTgrow[FVB_id][kij][RN_id])*VERTinfo[FVB_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other tuna growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FVO_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FVO_id][kij][SN_id] + VERTgrow[FVO_id][kij][RN_id])*VERTinfo[FVO_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Benthopelagic fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FBP_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FBP_id][kij][SN_id] + VERTgrow[FBP_id][kij][RN_id])*VERTinfo[FBP_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Migratory mesopelagics growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FMM_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FMM_id][kij][SN_id] + VERTgrow[FMM_id][kij][RN_id])*VERTinfo[FMM_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Non-migratory mesopelagics growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FMN_id][kij][SN_id] + VERTgrow[FMN_id][kij][RN_id])*VERTinfo[FMN_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FMN_id][kij][SN_id] + VERTgrow[FMN_id][kij][RN_id])*VERTinfo[FMN_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Deep demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDD_id][kij][SN_id] + VERTgrow[FDD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDD_id][kij][SN_id] + VERTgrow[FDD_id][kij][RN_id])*VERTinfo[FDD_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Shallow demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDS_id][kij][SN_id] + VERTgrow[FDS_id][kij][RN_id])*VERTinfo[FDS_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDS_id][kij][SN_id] + VERTgrow[FDS_id][kij][RN_id])*VERTinfo[FDS_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other shallow demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDB_id][kij][SN_id] + VERTgrow[FDB_id][kij][RN_id])*VERTinfo[FDB_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDB_id][kij][SN_id] + VERTgrow[FDB_id][kij][RN_id])*VERTinfo[FDB_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other deep demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDC_id][kij][SN_id] + VERTgrow[FDC_id][kij][RN_id])*VERTinfo[FDC_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDC_id][kij][SN_id] + VERTgrow[FDC_id][kij][RN_id])*VERTinfo[FDC_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Longlived deep demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDO_id][kij][SN_id] + VERTgrow[FDO_id][kij][RN_id])*VERTinfo[FDO_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDO_id][kij][SN_id] + VERTgrow[FDO_id][kij][RN_id])*VERTinfo[FDO_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Herbivorous/estuarine demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDE_id][kij][SN_id] + VERTgrow[FDE_id][kij][RN_id])*VERTinfo[FDE_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDE_id][kij][SN_id] + VERTgrow[FDE_id][kij][RN_id])*VERTinfo[FDE_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Flat deep demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDF_id][kij][SN_id] + VERTgrow[FDF_id][kij][RN_id])*VERTinfo[FDF_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDF_id][kij][SN_id] + VERTgrow[FDF_id][kij][RN_id])*VERTinfo[FDF_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Protected demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDP_id][kij][SN_id] + VERTgrow[FDP_id][kij][RN_id])*VERTinfo[FDP_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDP_id][kij][SN_id] + VERTgrow[FDP_id][kij][RN_id])*VERTinfo[FDP_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Miscellaneous demersal fish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[FDM_id][kij][SN_id] + VERTgrow[FDM_id][kij][RN_id])*VERTinfo[FDM_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[FDM_id][kij][SN_id] + VERTgrow[FDM_id][kij][RN_id])*VERTinfo[FDM_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Other demersal shark growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SHB_id][kij][SN_id] + VERTgrow[SHB_id][kij][RN_id])*VERTinfo[SHB_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SHB_id][kij][SN_id] + VERTgrow[SHB_id][kij][RN_id])*VERTinfo[SHB_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Demersal shark growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SHD_id][kij][SN_id] + VERTgrow[SHD_id][kij][RN_id])*VERTinfo[SHD_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SHD_id][kij][SN_id] + VERTgrow[SHD_id][kij][RN_id])*VERTinfo[SHD_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Dogfish growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SHC_id][kij][SN_id] + VERTgrow[SHC_id][kij][RN_id])*VERTinfo[SHC_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SHC_id][kij][SN_id] + VERTgrow[SHC_id][kij][RN_id])*VERTinfo[SHC_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Pelagic shark growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SHP_id][kij][SN_id] + VERTgrow[SHP_id][kij][RN_id])*VERTinfo[SHP_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SHP_id][kij][SN_id] + VERTgrow[SHP_id][kij][RN_id])*VERTinfo[SHP_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Reef shark growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SHR_id][kij][SN_id] + VERTgrow[SHR_id][kij][RN_id])*VERTinfo[SHR_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SHR_id][kij][SN_id] + VERTgrow[SHR_id][kij][RN_id])*VERTinfo[SHR_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Skates and rays growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SSK_id][kij][SN_id] + VERTgrow[SSK_id][kij][RN_id])*VERTinfo[SSK_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SSK_id][kij][SN_id] + VERTgrow[SSK_id][kij][RN_id])*VERTinfo[SSK_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Seabird growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SB_id][kij][SN_id] + VERTgrow[SB_id][kij][RN_id])*VERTinfo[SB_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SB_id][kij][SN_id] + VERTgrow[SB_id][kij][RN_id])*VERTinfo[SB_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Penguin growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[SP_id][kij][SN_id] + VERTgrow[SP_id][kij][RN_id])*VERTinfo[SP_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[SP_id][kij][SN_id] + VERTgrow[SP_id][kij][RN_id])*VERTinfo[SP_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Pinniped growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[PIN_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[PIN_id][kij][SN_id] + VERTgrow[PIN_id][kij][RN_id])*VERTinfo[PIN_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Dugong growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[WDG_id][kij][SN_id] + VERTgrow[WDG_id][kij][RN_id])*VERTinfo[WDG_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[WDG_id][kij][SN_id] + VERTgrow[WDG_id][kij][RN_id])*VERTinfo[WDG_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Reptile growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[REP_id][kij][SN_id] + VERTgrow[REP_id][kij][RN_id])*VERTinfo[REP_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[REP_id][kij][SN_id] + VERTgrow[REP_id][kij][RN_id])*VERTinfo[REP_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Baleen whale growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[WHB_id][kij][SN_id] + VERTgrow[WHB_id][kij][RN_id])*VERTinfo[WHB_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[WHB_id][kij][SN_id] + VERTgrow[WHB_id][kij][RN_id])*VERTinfo[WHB_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Toothed whale growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[WHT_id][kij][SN_id] + VERTgrow[WHT_id][kij][RN_id])*VERTinfo[WHT_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[WHT_id][kij][SN_id] + VERTgrow[WHT_id][kij][RN_id])*VERTinfo[WHT_id][kij][DEN_id] / bm->cell_vol);
 			fprintf(llogfp,"Small toothed whale growth flux for cohort %d : %e\n", 
-				kij, (VERTgrow[WHS_id][kij][SN_id] + VERTgrow[WHS_id][kij][RN_id])*VERTinfo[WHS_id][kij][DEN_id] / cell_vol);
+				kij, (VERTgrow[WHS_id][kij][SN_id] + VERTgrow[WHS_id][kij][RN_id])*VERTinfo[WHS_id][kij][DEN_id] / bm->cell_vol);
 			
 			fprintf(llogfp,"Small planktivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FPS_id][kij] + bm->VERT_PREYeaten[FPS_id][kij])*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FPS_id][kij] + bm->VERT_PREYeaten[FPS_id][kij])*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Large planktivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FPL_id][kij] + bm->VERT_PREYeaten[FPL_id][kij])*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FPL_id][kij]*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FPL_id][kij] + bm->VERT_PREYeaten[FPL_id][kij])*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FPL_id][kij]*(VERTinfo[FPL_id][kij][SN_id] + VERTinfo[FPL_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other planktivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FPO_id][kij] + bm->VERT_PREYeaten[FPO_id][kij])*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FPO_id][kij]*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FPO_id][kij] + bm->VERT_PREYeaten[FPO_id][kij])*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FPO_id][kij]*(VERTinfo[FPO_id][kij][SN_id] + VERTinfo[FPO_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Shallow piscivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVS_id][kij] + bm->VERT_PREYeaten[FVS_id][kij])*(VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVS_id][kij]*(VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVS_id][kij] + bm->VERT_PREYeaten[FVS_id][kij])*(VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVS_id][kij]*(VERTinfo[FVS_id][kij][SN_id] + VERTinfo[FVS_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Deep piscivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij])*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVD_id][kij]*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVD_id][kij] + bm->VERT_PREYeaten[FVD_id][kij])*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVD_id][kij]*(VERTinfo[FVD_id][kij][SN_id] + VERTinfo[FVD_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Vulnerable piscivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij])*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVV_id][kij]*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVV_id][kij] + bm->VERT_PREYeaten[FVV_id][kij])*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVV_id][kij]*(VERTinfo[FVV_id][kij][SN_id] + VERTinfo[FVV_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Large piscivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij])*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVT_id][kij]*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVT_id][kij] + bm->VERT_PREYeaten[FVT_id][kij])*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVT_id][kij]*(VERTinfo[FVT_id][kij][SN_id] + VERTinfo[FVT_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other piscivorous fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij])*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVB_id][kij]*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVB_id][kij] + bm->VERT_PREYeaten[FVB_id][kij])*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVB_id][kij]*(VERTinfo[FVB_id][kij][SN_id] + VERTinfo[FVB_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other tuna mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij])*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FVO_id][kij]*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FVO_id][kij] + bm->VERT_PREYeaten[FVO_id][kij])*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FVO_id][kij]*(VERTinfo[FVO_id][kij][SN_id] + VERTinfo[FVO_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Migratory mesopelagics mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij])*(VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FMM_id][kij] + bm->VERT_PREYeaten[FMM_id][kij])*(VERTinfo[FMM_id][kij][SN_id] + VERTinfo[FMM_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FPS_id][kij]*(VERTinfo[FPS_id][kij][SN_id] + VERTinfo[FPS_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Non-migratory mesopelagics mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FMN_id][kij] + bm->VERT_PREYeaten[FMN_id][kij])*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FMN_id][kij]*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FMN_id][kij] + bm->VERT_PREYeaten[FMN_id][kij])*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FMN_id][kij]*(VERTinfo[FMN_id][kij][SN_id] + VERTinfo[FMN_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Benthopelagic fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij])*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FBP_id][kij]*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FBP_id][kij] + bm->VERT_PREYeaten[FBP_id][kij])*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FBP_id][kij]*(VERTinfo[FBP_id][kij][SN_id] + VERTinfo[FBP_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Deep demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDD_id][kij] + bm->VERT_PREYeaten[FDD_id][kij])* (VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDD_id][kij]*(VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDD_id][kij] + bm->VERT_PREYeaten[FDD_id][kij])* (VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDD_id][kij]*(VERTinfo[FDD_id][kij][SN_id] + VERTinfo[FDD_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Shallow demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDS_id][kij] + bm->VERT_PREYeaten[FDS_id][kij])* (VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDS_id][kij]*(VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDS_id][kij] + bm->VERT_PREYeaten[FDS_id][kij])* (VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDS_id][kij]*(VERTinfo[FDS_id][kij][SN_id] + VERTinfo[FDS_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other shallow demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDB_id][kij] + bm->VERT_PREYeaten[FDB_id][kij])* (VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDB_id][kij]*(VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDB_id][kij] + bm->VERT_PREYeaten[FDB_id][kij])* (VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDB_id][kij]*(VERTinfo[FDB_id][kij][SN_id] + VERTinfo[FDB_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other deep demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDC_id][kij] + bm->VERT_PREYeaten[FDC_id][kij])* (VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDC_id][kij]*(VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDC_id][kij] + bm->VERT_PREYeaten[FDC_id][kij])* (VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDC_id][kij]*(VERTinfo[FDC_id][kij][SN_id] + VERTinfo[FDC_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Longlived deep demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDO_id][kij] + bm->VERT_PREYeaten[FDO_id][kij])* (VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDO_id][kij]*(VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDO_id][kij] + bm->VERT_PREYeaten[FDO_id][kij])* (VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDO_id][kij]*(VERTinfo[FDO_id][kij][SN_id] + VERTinfo[FDO_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Herbivorous/estuarine demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDE_id][kij] + bm->VERT_PREYeaten[FDE_id][kij])* (VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDE_id][kij]*(VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDE_id][kij] + bm->VERT_PREYeaten[FDE_id][kij])* (VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDE_id][kij]*(VERTinfo[FDE_id][kij][SN_id] + VERTinfo[FDE_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Flat deep demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDF_id][kij] + bm->VERT_PREYeaten[FDF_id][kij])* (VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDF_id][kij]*(VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDF_id][kij] + bm->VERT_PREYeaten[FDF_id][kij])* (VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDF_id][kij]*(VERTinfo[FDF_id][kij][SN_id] + VERTinfo[FDF_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Protected demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDP_id][kij] + bm->VERT_PREYeaten[FDP_id][kij])* (VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDP_id][kij]*(VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDP_id][kij] + bm->VERT_PREYeaten[FDP_id][kij])* (VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDP_id][kij]*(VERTinfo[FDP_id][kij][SN_id] + VERTinfo[FDP_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Miscellaneous demersal fish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[FDM_id][kij] + bm->VERT_PREYeaten[FDM_id][kij])* (VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[FDM_id][kij]*(VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[FDM_id][kij] + bm->VERT_PREYeaten[FDM_id][kij])* (VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[FDM_id][kij]*(VERTinfo[FDM_id][kij][SN_id] + VERTinfo[FDM_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Other demersal shark mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SHB_id][kij] + bm->VERT_PREYeaten[SHB_id][kij])* (VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SHB_id][kij]*(VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SHB_id][kij] + bm->VERT_PREYeaten[SHB_id][kij])* (VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SHB_id][kij]*(VERTinfo[SHB_id][kij][SN_id] + VERTinfo[SHB_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Demersal shark mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SHD_id][kij] + bm->VERT_PREYeaten[SHD_id][kij])* (VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SHD_id][kij]*(VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SHD_id][kij] + bm->VERT_PREYeaten[SHD_id][kij])* (VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SHD_id][kij]*(VERTinfo[SHD_id][kij][SN_id] + VERTinfo[SHD_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Dogfish mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SHC_id][kij] + bm->VERT_PREYeaten[SHC_id][kij])* (VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SHC_id][kij]*(VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SHC_id][kij] + bm->VERT_PREYeaten[SHC_id][kij])* (VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SHC_id][kij]*(VERTinfo[SHC_id][kij][SN_id] + VERTinfo[SHC_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Pelagic shark mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SHP_id][kij] + bm->VERT_PREYeaten[SHP_id][kij])*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SHP_id][kij]*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SHP_id][kij] + bm->VERT_PREYeaten[SHP_id][kij])*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SHP_id][kij]*(VERTinfo[SHP_id][kij][SN_id] + VERTinfo[SHP_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Reef shark mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SHR_id][kij] + bm->VERT_PREYeaten[SHR_id][kij])* (VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SHR_id][kij]*(VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SHR_id][kij] + bm->VERT_PREYeaten[SHR_id][kij])* (VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SHR_id][kij]*(VERTinfo[SHR_id][kij][SN_id] + VERTinfo[SHR_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Skates and rays mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SSK_id][kij] + bm->VERT_PREYeaten[SSK_id][kij])* (VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SSK_id][kij]*(VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SSK_id][kij] + bm->VERT_PREYeaten[SSK_id][kij])* (VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SSK_id][kij]*(VERTinfo[SSK_id][kij][SN_id] + VERTinfo[SSK_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Pinniped mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])* (VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[PIN_id][kij]*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])* (VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[PIN_id][kij]*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Dugong mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[WDG_id][kij] + bm->VERT_PREYeaten[WDG_id][kij])* (VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[WDG_id][kij]*(VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[WDG_id][kij] + bm->VERT_PREYeaten[WDG_id][kij])* (VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[WDG_id][kij]*(VERTinfo[WDG_id][kij][SN_id] + VERTinfo[WDG_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Reptile mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[REP_id][kij] + bm->VERT_PREYeaten[REP_id][kij])* (VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[REP_id][kij]*(VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / cell_vol);				
+				kij, (VERTdead[REP_id][kij] + bm->VERT_PREYeaten[REP_id][kij])* (VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[REP_id][kij]*(VERTinfo[REP_id][kij][SN_id] + VERTinfo[REP_id][kij][RN_id]) / bm->cell_vol);				
 			fprintf(llogfp,"Seabird mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SB_id][kij] + bm->VERT_PREYeaten[SB_id][kij])*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SB_id][kij]*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SB_id][kij] + bm->VERT_PREYeaten[SB_id][kij])*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SB_id][kij]*(VERTinfo[SB_id][kij][SN_id] + VERTinfo[SB_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Penguin mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[SP_id][kij] + bm->VERT_PREYeaten[SP_id][kij])*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[SP_id][kij]*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[SP_id][kij] + bm->VERT_PREYeaten[SP_id][kij])*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[SP_id][kij]*(VERTinfo[SP_id][kij][SN_id] + VERTinfo[SP_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Pinniped mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[PIN_id][kij]*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[PIN_id][kij] + bm->VERT_PREYeaten[PIN_id][kij])*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[PIN_id][kij]*(VERTinfo[PIN_id][kij][SN_id] + VERTinfo[PIN_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Baleen whale mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[WHB_id][kij] + bm->VERT_PREYeaten[WHB_id][kij])*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[WHB_id][kij]*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[WHB_id][kij] + bm->VERT_PREYeaten[WHB_id][kij])*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[WHB_id][kij]*(VERTinfo[WHB_id][kij][SN_id] + VERTinfo[WHB_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Toothed whale mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[WHT_id][kij] + bm->VERT_PREYeaten[WHT_id][kij])*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[WHT_id][kij]*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[WHT_id][kij] + bm->VERT_PREYeaten[WHT_id][kij])*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[WHT_id][kij]*(VERTinfo[WHT_id][kij][SN_id] + VERTinfo[WHT_id][kij][RN_id]) / bm->cell_vol);
 			fprintf(llogfp,"Small toothed whale mortality flux for cohort %d : %e (eaten: %e)\n", 
-				kij, (VERTdead[WHS_id][kij] + bm->VERT_PREYeaten[WHS_id][kij])*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / cell_vol,
-				bm->VERT_PREYeaten[WHS_id][kij]*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / cell_vol);
+				kij, (VERTdead[WHS_id][kij] + bm->VERT_PREYeaten[WHS_id][kij])*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / bm->cell_vol,
+				bm->VERT_PREYeaten[WHS_id][kij]*(VERTinfo[WHS_id][kij][SN_id] + VERTinfo[WHS_id][kij][RN_id]) / bm->cell_vol);
 		}
 
 		if(qnancheck_id == qnancheck){
@@ -1628,10 +1628,11 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 		break;
 	}
 
-	/* Close the log file if failed balance check or failed qnan check - movedn to atlantismain.c as other things to do first.
+	/* Close the log file if failed balance check or failed qnan check - moved to atlantismain.c as other things to do first.
 	if(qnancheck_id != noqnanverbose){
 		fclose(llogfp);
 	}
 	*/
+
 	return;
 }

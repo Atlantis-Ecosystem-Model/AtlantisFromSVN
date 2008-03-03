@@ -21,18 +21,18 @@
 /***********************************************************************************
 Modelling variables for control of processes within the model 
 */
-extern double ****pi, ****friendship_netwk, ***linearPI, ***prop_tow_time, 
-	**tot_marg_rent, **totland,	*ax, *bx, *cx, *portweight, ***net_return, 
-	*maxTargetCatch, *all_pi, *max_demand, *any2spare, *old_effort, *new_effort, 
-	*orig_pi, *raw_pi, *tradeable_quota;
+extern double ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_tow_time, 
+	**tot_marg_rent, **totland,	**tot_cumcatch, **quota_left, ***net_return, 
+	*ax, *bx, *cx, *portweight, *maxTargetCatch, *all_pi, *max_demand, *any2spare, 
+	*old_effort, *new_effort, *orig_pi, *raw_pi, *tradeable_quota;
 
 extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
 
 /* External parameters */
 
-extern double cell_vol, H2Otemp, sec_in_tsz, tot_model_area, X_CN, k_avgcatch, k_varcatch;
+extern double H2Otemp, sec_in_tsz, tot_model_area, X_CN, k_avgcatch, k_varcatch;
 
-extern int it_count, waterboundary, flagcatch;
+extern int it_count, waterboundary, flagcatch, flaglbs;
 
 extern double ***SELchange, ****Qchange, ***Pchange, ***SWEPTchange, ****DISCRDchange;
 

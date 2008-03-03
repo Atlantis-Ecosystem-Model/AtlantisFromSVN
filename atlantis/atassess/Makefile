@@ -11,6 +11,8 @@ all: libatassess.a
 libatassess.a: $(OBJECTS)
 	ar cr libatassess.a $(OBJECTS)
 	ranlib libatassess.a
+	#get rid of the .o files
+	#rm -f *.o
 
 clean:
 	rm -f *.o *.a

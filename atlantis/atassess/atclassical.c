@@ -136,7 +136,7 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 		yr_effort = bm->EffortRecord[Yr][sp][commerical_id];
 		for(age=0; age<bm->K_num_cohorts; age++){
 			CTData[Yr] += bm->CatchRecord[Yr][sp][age][commerical_id];
-			ITData[Yr] += bm->CatchRecord[Yr][sp][age][commerical_id] / yr_effort;
+			ITData[Yr] += bm->CatchRecord[Yr][sp][age][commerical_id] / (yr_effort + small);
 		}
 	}
 
@@ -219,7 +219,7 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 			yr_effort = bm->EffortRecord[Yr][sp][survey_id];
 			ipnt = (int)(icnt*drandom(0.0, 1.0) + 1.0);
 			for(age=0; age<bm->K_num_cohorts; age++){
-				ITData[Yr] += (bm->CatchRecord[Yr][sp][age][survey_id] / yr_effort)
+				ITData[Yr] += (bm->CatchRecord[Yr][sp][age][survey_id] / (yr_effort + small))
 					* exp(BootResu[ipnt]);
 			}	
 		}
@@ -370,7 +370,7 @@ void ProdCalc(int ndim, int sp, int nchrt, int YrMax, double prm_sp, FILE *ofp)
 	/* Calculate estimates of biomass */
 	NEst[0][est_B_id] = B0;
 	for(Yr=1; Yr<YrMax+1; Yr++){
-		step1 = NEst[Yr-1][est_B_id] / K;
+		step1 = NEst[Yr-1][est_B_id] / (K + small);
 		step2 = pow(step1,p);
 		Biom_estimate = NEst[Yr-1][est_B_id] + NEst[Yr-1][est_B_id] * (r / p) * (1.0 - step2)
 			- CTData[Yr];
@@ -380,7 +380,7 @@ void ProdCalc(int ndim, int sp, int nchrt, int YrMax, double prm_sp, FILE *ofp)
 
 	/* Calculate estimates of q */
 	for(Yr=0; Yr<YrMax+1; Yr++){
-		NEst[Yr][est_q_id] = log(CTData[Yr] / NEst[Yr][est_B_id]);
+		NEst[Yr][est_q_id] = log(CTData[Yr] / (NEst[Yr][est_B_id] + small));
 	}
 
 	if(q_dynamic){
@@ -423,9 +423,9 @@ void ProdCalc(int ndim, int sp, int nchrt, int YrMax, double prm_sp, FILE *ofp)
 
 	/* Calculate MSY */
 	step1 = (p + 1.0);
-	step2 = ((p + 1.0) / p);
+	step2 = ((p + 1.0) / (p + small));
 	step3 = pow(step1,step2);
-	NEst[YrMax][est_msy_id] = (r * K) / (step3);
+	NEst[YrMax][est_msy_id] = (r * K) / (step3 = small);
 	
 	return;
 }
@@ -450,12 +450,12 @@ of Modelling and Quantitative Methods in Fisheries by Malcolm Haddon */
 		Lval += SSQval;
 	}
 
-	SSavg = sqrt(Lval / Nval); 
+	SSavg = sqrt(Lval / (Nval + small)); 
 	*SS = -(Nval / 2.0) * (log(2.0 * 3.1415926) + 2.0 * log(SSavg) + 1.0);
 
 	/* Calculate residuals - as no age structure carried, store results in entry zero (0) */
 	for(Yr=0; Yr<YrMax+1; Yr++){
-		Error = ITData[Yr] / NEst[Yr][est_I_id];
+		Error = ITData[Yr] / (NEst[Yr][est_I_id] + small);
 		Resu[Yr][0] = Error;
 	}
 
@@ -493,7 +493,7 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 		yr_effort = bm->EffortRecord[Yr][sp][commerical_id];
 		for(age=0; age<bm->K_num_cohorts; age++){
 			CData[Yr][age] = bm->CatchRecord[Yr][sp][age][commerical_id];
-			IData[Yr][age] = bm->CatchRecord[Yr][sp][age][commerical_id] / yr_effort;
+			IData[Yr][age] = bm->CatchRecord[Yr][sp][age][commerical_id] / (yr_effort + small);
 		}
 	}
 
@@ -564,7 +564,7 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 			yr_effort = bm->EffortRecord[Yr][sp][survey_id];
 			for(age=0; age<bm->K_num_cohorts; age++){
 				ipnt = (int)(icnt*drandom(0.0, 1.0) + 1.0);
-				IData[Yr][age] = (bm->CatchRecord[Yr][sp][age][survey_id] / yr_effort)
+				IData[Yr][age] = (bm->CatchRecord[Yr][sp][age][survey_id] / (yr_effort + small))
 					* exp(BootResu[ipnt]);
 			}
 		}
@@ -759,10 +759,10 @@ void VPAFunkVal(int ndim, int nchrt, int YrMax, double *SS)
 		for(Yr=0; Yr<YrMax+1; Yr++){
 			if(IData[Yr][age] > 0){
 				Nval++;
-				Qval += log(IData[Yr][age] / NEst[Yr][age]);
+				Qval += log(IData[Yr][age] / (NEst[Yr][age] + small));
 			}
 		}
-		Qval = exp(Qval / Nval);
+		Qval = exp(Qval / (Nval + small));
   
 		/* Estimate contribution to SS */
 		for(Yr=0; Yr<YrMax+1; Yr++){
