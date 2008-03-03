@@ -5,8 +5,9 @@ all:
 	$(MAKE) -C atmanage
 	$(MAKE) -C atphysics
 	$(MAKE) -C sjwlib
+	$(MAKE) -C atlantisutil
 	$(MAKE) -C atlantismain
-
+	$(MAKE) -C atlantisTestSuite
 clean:
 	$(MAKE) -C atassess clean
 	$(MAKE) -C atecology clean
@@ -14,4 +15,6 @@ clean:
 	$(MAKE) -C atmanage clean
 	$(MAKE) -C atphysics clean
 	$(MAKE) -C sjwlib clean
+	$(MAKE) -C atlantisutil clean
 	$(MAKE) -C atlantismain clean
+	$(MAKE) -C atlantisTestSuite clean
