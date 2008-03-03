@@ -16,6 +16,7 @@ all: atlantisTestSuite
 
 atlantisTestSuite: $(OBJECTS) $(DEPLIBS)
 	$(CC) $(LDFLAGS) -o atlantisTestSuite $(OBJECTS) $(LIBS)
+	mkdir -p debug
 	mv atlantisTestSuite debug
 	# get rid of the .o files.
 	#rm -f *.o
