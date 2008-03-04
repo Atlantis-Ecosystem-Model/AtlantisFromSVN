@@ -1,0 +1,5 @@
+@echo on
+setx ATLANTIS_INCLUDE C:\Atlantis\test_original\atlantis\atassess\include;C:\Atlantis\test_original\atlantis\atecology\include;C:\Atlantis\test_original\atlantis\ateconomic\include;C:\Atlantis\test_original\atlantis\atlantismain\include;C:\Atlantis\test_original\atlantis\atlantisUtil\include;C:\Atlantis\test_original\atlantis\atmanage\include;C:\Atlantis\sjwlib\include;C:\Atlantis\netcdf\include;C:\Atlantis\test_original\atlantis\atlantisUtil\treLib;C:\Atlantis\test_original\atlantis\atlantisTestSuite\Cunit; -m
+setx ATLANTIS_LIB C:\Atlantis\test_original\atlantis\atlib\atassess\Debug;C:\Atlantis\test_original\atlantis\atlib\atecology\Debug;C:\Atlantis\test_original\atlantis\atlib\ateconomic\Debug;C:\Atlantis\test_original\atlantis\atlib\atlantisUtil\Debug;C:\Atlantis\test_original\atlantis\atlib\atmanage\Debug;C:\Atlantis\test_original\atlantis\atlib\atphysics\Debug;C:\Atlantis\sjwlib\sjwlib\Debug;C:\Atlantis\netcdf\lib;C:\Atlantis\test_original\atlantis\atlantisUtil\treLib;C:\Atlantis\test_original\atlantis\atlib\atlantisTestSuite\Debug;C:\Atlantis\test_original\atlantis\atlantisTestSuite\Cunit -m
+
+@echo off
