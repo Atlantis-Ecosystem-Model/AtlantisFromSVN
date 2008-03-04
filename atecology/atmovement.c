@@ -1418,7 +1418,7 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 {
 	int ij, k, n, day_part, pid, layerk, diffdeep, totaldeep, sp, flagsp, migij,
 		sp_ddepend_move, sp_geo_move, spmigrate, cohort, spmig, do_debug, flag_sp,
-		sid, nid, cid;
+		sid, nid, cid, spcat;
 	double amt, spSpeed, sumnz1, sumnz2, current_temp, min_temp_sp, max_temp_sp,
 		min_spawntemp_sp, max_spawntemp_sp, migperiod, FSM_sp, FSMG_sp, migtime,
 		oldden, migbiom, migbiom_basic, FSMG_grow, origamt, totamt;
@@ -1476,32 +1476,39 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		case ZMmove_id: /* Mesozooplankton */
 		case ZSmove_id: /* Microzooplankton */
 			sp_geo_move = 0;
+			spcat = bm->K_num_impacted_sp;
 			break;
 		case ZLmove_id: /* Large zooplankton (e.g. krill) */
 			sp_geo_move = 1;
 			spmig = ZLmigrate_id;
+			spcat = bm->SPtoCATid[sp];
 			break;
 		case jCEPmove_id: /* Cephalopods (e.g. squid) */
 			sp_geo_move = 1;
 			spmig = CEPmigrate_id;
+			spcat = bm->SPtoCATid[sp];
 			break;
 		case aCEPmove_id:
 			sp_geo_move = 1;
 			spmig = CEPmigrate_id;
+			spcat = bm->SPtoCATid[sp];
 			cohort = 1;
 			break; 
 		case jPWNmove_id: /* Prawns */
 			sp_geo_move = 1;
 			spmig = PWNmigrate_id;
+			spcat = bm->SPtoCATid[sp];
 			break;
 		case aPWNmove_id:
 			sp_geo_move = 1;
 			spmig = PWNmigrate_id;
+			spcat = bm->SPtoCATid[sp];
 			cohort = 1;
 			break;
 		case BMLmove_id: /* Megazoobenthos */
 			sp_geo_move = 1;
 			spmig = BMLmigrate_id;
+			spcat = bm->SPtoCATid[sp];
 			break;
 		default:
 			quit("No such migratory invertebrate species defined - how did it get here in the invertebrate migration routine?\n");
@@ -1760,8 +1767,8 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						for(k=0; k<bm->boxes[ij].nz; k++){
 							/* Update stored vertdistrib value - so can condition catch timeseries if need be */
-							if(sp < bm->K_num_impacted_sp)
-								bm->boxes[ij].vert_vdistrib[sp][cohort][k] = tempdistrib[k][0];
+							if(spcat < bm->K_num_impacted_sp)
+								bm->boxes[ij].vert_vdistrib[spcat][cohort][k] = tempdistrib[k][0];
 
 							/* Redistribute accordingly */
 							bm->boxes[ij].tr[k][pid] = amt * tempdistrib[k][0] / (bm->boxes[ij].dz[k] * bm->boxes[ij].area + small);

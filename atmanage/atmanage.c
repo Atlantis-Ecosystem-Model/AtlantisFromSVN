@@ -487,7 +487,7 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 {
 	int sp, nstock, max_sp, taccount, sp_basket_mem, regtaccount, nreg, co_basket_sp, flagTACparticipate,
 		sp_no_adapt_mgmt, sp_stock_adapt_mgmt, sp_reg, sp_TAC_mgmt, sp_coTAC_mgmt, nf, cumTripLim_mgmt,
-		sp_basketTAC_mgmt, sp_regionalTAC_mgmt, nid, flag_commonpool_TAC;
+		sp_basketTAC_mgmt, sp_regionalTAC_mgmt, nid, flag_commonpool_TAC, in_quota;
 	double TAC, basketCatch, regTAC_scale, regC_scale, baseEFF_scale1, baskEFF_scale1, regEFF_scale1, CumCatch;
 	double EFF_scale1 = 1.0;
 
@@ -551,9 +551,11 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 			/* TAC per fleet imposed */
 			taccount = 0;
 			for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
+				in_quota = bm->inQuota[fishery_id][sp];
+
 				/* Convert from kg wet weight to mg N */
 				TAC = (bm->TACamt[sp][fishery_id][now_id] * kg_2_mg) / bm->X_CN;
-				if(bm->TotCumCatch[sp][fishery_id] > TAC){
+				if(in_quota && (bm->TotCumCatch[sp][fishery_id] > TAC)){
 					bm->TAC_over[sp][fishery_id][0] = 1;
 					fprintf(llogfp,"time: %e, Cumulative catch of %s (%e) is over TAC (%e) for fishery %s\n", bm->dayt, bm->spNAME[sp], bm->TotCumCatch[sp][fishery_id], TAC, bm->fisheryNAME[fishery_id]);
 					taccount++;
@@ -636,13 +638,14 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 			for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
 				nid = bm->SPid[sp];
 				sp_reg = (int)(bm->SP_prms[nid][regionalSP_id]);
+				in_quota = bm->inQuota[fishery_id][sp];				
 				
 				if(bm->manage_reg)
 					nstock = bm->K_num_reg;
 				else
 					nstock = (int)(bm->SP_prms[sp][numstock_id]);
 
-				if(!sp_reg && (nstock < 1))		/* Only include those groups under regional TACs with seperate stocks */
+				if(!in_quota || (!sp_reg && (nstock < 1)))		/* Only include those groups under regional TACs with seperate stocks */
 					continue;
 
 				for(nreg=0; nreg<nstock; nreg++){
@@ -1456,7 +1459,7 @@ void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FC
 	return;
 }
 
-/****************************************************************************************//**
+/******************************************************************************************
 Distance from each port to centre of each box in the model domain.
 */
 void Distance_to_Port(MSEBoxModel *bm)
@@ -1468,7 +1471,7 @@ void Distance_to_Port(MSEBoxModel *bm)
 		for(b=0; b<bm->nbox; b++){
 			xdiff = fabs(bm->Port_info[i][portx_id] - bm->boxes[b].inside.x);
 			ydiff = fabs(bm->Port_info[i][porty_id] - bm->boxes[b].inside.y);
-			step1 = (xdiff * xdiff) + (ydiff * ydiff);
+			step1 = xdiff * xdiff + ydiff * ydiff;
 			bm->Port_distance[i][b] = sqrt(step1);
 		}
 	}

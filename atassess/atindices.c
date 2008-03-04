@@ -595,7 +595,7 @@ sedbin[3] = Macrophytes
 
 void CalcABC(MSEBoxModel *bm, int z)
 /* This calculates the ABC curves 
-Note: omitting benthic primary producers and bacteria 
+Note: omitting benthic primary producers and bacteria (so K_num_live = K_num_vert_sp + MAinv_id)
 assumes:
 nums[id][trait] where id is from setConstantID() in datareading.c
 and
@@ -606,11 +606,11 @@ nums[rank][1] = biomass;
 {
 	int j, chrt, rank;
 	// Total number of vertebrate groups + all invertebrate groups of interest in each case
-	int counter = bm->K_num_vert_sp + MAinv_id - 2; 
-	int counterB = bm->K_num_vert_sp + MAinv_id - 9;
+	int counter = bm->K_num_macrofauna - bm->K_num_bacteria; 
+	int counterB = bm->K_num_macrofauna - bm->K_num_microfauna;
 
 	/* Intialise arrays for local use */
-	for(j=0; j<bm->K_num_live-10; j++){
+	for(j=0; j<bm->K_num_macrofauna-bm->K_num_bacteria; j++){
 		for(chrt=0; chrt<2; chrt++)
 			nums[chrt][j] = 0;
 	}
@@ -621,8 +621,8 @@ nums[rank][1] = biomass;
 		nums[bm->K_num_vert_sp+j][1] = samplebiom[j][z];
 	}
 	for(j=BOinv_id; j<MAinv_id; j++){
-		nums[bm->K_num_vert_sp+j-2][0] = samplebiom[j][z] / (avginvsze[j] + TINY);
-		nums[bm->K_num_vert_sp+j-2][1] = samplebiom[j][z];
+		nums[bm->K_num_vert_sp+j-bm->K_num_bacteria][0] = samplebiom[j][z] / (avginvsze[j] + TINY);
+		nums[bm->K_num_vert_sp+j-bm->K_num_bacteria][1] = samplebiom[j][z];
 	}
 	for(j=0; j<bm->K_num_vert_sp; j++){
 		nums[j][0] = stockinfo[sstocknums_id][j][z] / (zonearea[z] + TINY);
@@ -670,11 +670,14 @@ nums[rank][1] = biomass;
 		nums[j][0] = 0.0;
 		nums[j][1] = 0.0;
 	}
-	nums[bm->K_num_vert_sp][0] = samplebiom[CEPinv_id][z] / (avginvsze[CEPinv_id] + TINY);
-	nums[bm->K_num_vert_sp][1] = samplebiom[CEPinv_id][z];
+	nums[CEPguild_id][0] = samplebiom[CEPinv_id][z] / (avginvsze[CEPinv_id] + TINY);
+	nums[CEPguild_id][1] = samplebiom[CEPinv_id][z];
+	nums[CEPguild_id+1][0] = samplebiom[PWNinv_id][z] / (avginvsze[PWNinv_id] + TINY);
+	nums[CEPguild_id+1][1] = samplebiom[PWNinv_id][z];
+
 	for(j=BDinv_id; j<MAinv_id; j++){
-		nums[bm->K_num_vert_sp+j-9][0] = samplebiom[j][z] / (avginvsze[j] + TINY);
-		nums[bm->K_num_vert_sp+j-9][1] = samplebiom[j][z];
+		nums[bm->K_num_vert_sp+j-bm->K_num_microfauna][0] = samplebiom[j][z] / (avginvsze[j] + TINY);
+		nums[bm->K_num_vert_sp+j-bm->K_num_microfauna][1] = samplebiom[j][z];
 	}
 	for(j=0; j<bm->K_num_vert_sp; j++){
 		nums[j][0] = stockinfo[sstocknums_id][j][z] / (zonearea[z] + TINY);
@@ -1604,7 +1607,7 @@ void InitGlobalsAndArrays(MSEBoxModel *bm)
 	for(j=0; j<bm->K_num_pelbin; j++)
 		for(i=0; i<2; i++)
 			pelbin[j][i][bm->nfzones] = 0;
-	for(j=0; j<bm->K_num_live-10; j++)
+	for(j=0; j<bm->K_num_macrofauna-bm->K_num_bacteria; j++)
 		for(i=0; i<2; i++)
 			for(k=0; k<2; k++)
 				globalnums[j][i][k] = 0;

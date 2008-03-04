@@ -668,7 +668,7 @@ mammal groups (mammals and birds) */
 			
 			/* Total mammal stock numbers */
 			for(j=0; j<bm->K_num_vert_sp; j++){
-				if(bm->SP_prms[sp][ismammal_id] > 0){
+				if(bm->SP_prms[j][ismammal_id] > 0){
 					for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 						raw = biolVERTinfo[bstocknums_id][j][chrt][b];
 						sample = Add_Error(flagcount, raw, k_avgcount, k_varcount);

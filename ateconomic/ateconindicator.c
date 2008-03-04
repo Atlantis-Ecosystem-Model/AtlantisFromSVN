@@ -224,7 +224,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	double totMPA, numMPA, gear_change, numTAC, tier, reswork, fuel_cost_scalar,
 		fuel_cost, capital_cost, gear_cost, fixed_cost, var_cost, revenue, gvp,
 		current_catch, cost, trade_extent,numexchange, prop_olease, prop_tlease,
-		lease_cost, quota_avail, invest, big_expenditure, fuel_intercept,
+		lease_cost, quota_avail, invest, big_expenditure, fuel_intercept, in_quota,
 		trend_coefft, month_coefft, auto_coefft, resid, unload_cost, catch_in_hold; 
 
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
@@ -365,7 +365,8 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			tier = tier4;
 		else
 			tier = bm->SP_prms[nid][tier_id];
-		if(bm->TACamt[sp][nf][now_id] < 1000000000000.0){
+		in_quota = bm->inQuota[nf][sp];
+		if(in_quota){
 			numTAC++;
 			reswork += 1.0 / (tier + small);
 		}

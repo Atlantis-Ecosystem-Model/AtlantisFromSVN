@@ -1,6 +1,5 @@
-/*******************************************************************//**
-\file
-\brief  Include file for assessment code arrays for Box Model
+/*********************************************************************
+
     File:           atsamplesetup.h
     
     Created:        18/5/2006

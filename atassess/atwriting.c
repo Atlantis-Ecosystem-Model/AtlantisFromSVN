@@ -1201,11 +1201,11 @@ void writeAbcs(FILE *fid, MSEBoxModel *bm, int ij)
 			/* Write Abundance Info */
 			fprintf(fid,"%.8g ",endnums[j][0][z]);
 
-		for(j=0; j<bm->K_num_abcbin-9; j++)
+		for(j=0; j<bm->K_num_abcbin-bm->K_num_microfauna; j++)
 			/* Write Biomass Info */
 			fprintf(fid,"%.8g ",endnumsbig[j][1][z]);
 
-		for(j=0; j<bm->K_num_abcbin-9; j++)
+		for(j=0; j<bm->K_num_abcbin-bm->K_num_microfauna; j++)
 			/* Write Abundance Info */
 			fprintf(fid,"%.8g ",endnumsbig[j][0][z]);
 
@@ -2111,6 +2111,88 @@ void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij)
 		/* New line */
 		fprintf(fid,"\n");
 	}
+
+	return;
+}
+
+/**************************************************************************************
+Write out random numbers
+*/
+
+void WriteRandom(MSEBoxModel *bm, int numyr, int numsamples)
+/* This writes out all of the random numbers generated for use in the sampling and assesment model
+*/
+{
+    static FILE *randoutfp = NULL;
+
+	if( verbose )
+		fprintf(stderr,"Writing random number log file\n");    
+	
+	/* Initialise files if necessary */
+    if( !randoutfp )
+		randoutfp = initRandFile(bm);
+    
+	/* Write files */
+	writeRandNum(randoutfp,bm,numyr,numsamples);
+
+	return;
+}
+
+
+FILE * initRandFile(MSEBoxModel *bm)
+/* Routine to initialise information file */
+{
+    FILE *fid;
+    char *fname = "rand_num_log.txt";
+
+    /* Create file */
+    if( (fid=fopen(fname,"w")) == NULL )
+	quit("initRandFile: Can't open %s\n",fname);
+    
+    /* Column definitions */
+    fprintf(fid,"#Random numbers used in run of Atlantis");
+			
+    /* Return file pointer */
+    return(fid);
+}
+
+void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples)
+{
+    int b, i, sp;
+
+	if( verbose > 1)
+		fprintf(stderr,"Write rand number log file\n");    
+
+	fprintf(fid,"# Frequency of sampling scalars (multiply tassessinc by these to get frequency of sampling)\n");
+	for(b=0; b<numsamples; b++){
+		fprintf(fid,"%e ", bm->tassPatchy[b][tass_id]);
+	}
+	fprintf(fid,"\n");
+	fprintf(fid,"# Frequency of sampling scalars (multiply teatassessinc by these to get frequency of diet sampling)\n");
+	for(b=0; b<numsamples; b++){
+		fprintf(fid,"%e ", bm->tassPatchy[b][tasseat_id]);
+	}
+	fprintf(fid,"\n");
+	for(i=0; i<bm->K_num_fished_sp; i++){
+		sp = bm->SPid[i];
+		fprintf(fid,"# Assessment errors for %s\n", bm->spNAME[sp]);
+		fprintf(fid,"# %s Numbers errors\n", bm->spNAME[sp]);
+		for(b=0; b<numsamples; b++){
+			fprintf(fid,"%e ", bm->rand[i][startN_id][b]);
+		}
+		fprintf(fid,"\n");
+		fprintf(fid,"# %s F errors\n", bm->spNAME[sp]);
+		for(b=0; b<numsamples; b++){
+			fprintf(fid,"%e ", bm->rand[i][calcF_id][b]);
+		}
+		fprintf(fid,"\n");
+		fprintf(fid,"# %s M errors\n", bm->spNAME[sp]);
+		for(b=0; b<numsamples; b++){
+			fprintf(fid,"%e ", bm->rand[i][calcM_id][b]);
+		}
+		fprintf(fid,"\n");
+	}
+
 
 	return;
 }

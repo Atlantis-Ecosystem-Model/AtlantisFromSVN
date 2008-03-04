@@ -3600,7 +3600,6 @@ extern int
 	Tot_Effort_Recfish_i;
 
 /********************************************************************/
-//TODO: Why are these not stored in the box model? 
 
 /* Index arrays */
 extern int    *SPfishedid;
@@ -3857,7 +3856,7 @@ double k_varsalt, k_varphys, k_varnuts, k_varprocs, k_varphytl, k_varphyts,
 
 double TINY, minpool;
 
-int    firstdata, numsteps, datain;
+int    firstdata, numsteps, datain, nextij, nexteatij;
 
 /*********************************************************************
 Prototypes
@@ -3866,8 +3865,8 @@ Prototypes
 /* Setup routines */
 void    readAssessParams1st(char *name, MSEBoxModel *bm);
 void    readAssessParams2nd(char *name, MSEBoxModel *bm);
+void	readRandParams(char *name, MSEBoxModel *bm, int numsamples, int numyr);
 void    setConstantSampleID(MSEBoxModel *bm);
-void	allocateArrays(MSEBoxModel *bm);
 
 /* SampDemersal_DC routines */
 void    CharismaticEstimates(MSEBoxModel *bm,  FILE *ofp);
@@ -4032,6 +4031,7 @@ FILE * initStNumsFile(MSEBoxModel *bm);
 FILE * initStSzFile(MSEBoxModel *bm);
 FILE * initTFile(MSEBoxModel *bm);
 FILE * initTLSFile(MSEBoxModel *bm);
+FILE * initRandFile(MSEBoxModel *bm);
 
 /* Numerical matrix solution and minimisation routines */
 double  amotry(double **p, double *y, double *psum, int ndim, int funkflag, int ihi, int *nfunk,
@@ -4082,5 +4082,9 @@ void CalcPercentile(double *EstToSort, double *SortedResults, int *SortRank, int
 /* Writing out assessment result routines and files */
 void WriteAssessOut(MSEBoxModel *bm, int ij);
 void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij);
+
+/* Writing out random numbers */
+void WriteRandom(MSEBoxModel *bm, int numyr, int numsamples);
+void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples);
 
 FILE * initAssessFile(MSEBoxModel *bm);

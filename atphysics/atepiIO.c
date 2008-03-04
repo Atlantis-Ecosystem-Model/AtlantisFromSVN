@@ -43,7 +43,7 @@
 #include "atlantisboxmodel.h"
 
 
-/*******************************************************************//**
+/*********************************************************************
 Routine to read the model epis from a netCDF file.
 This routine assumes that the file has the following
 format (roughly written in CDL).
@@ -112,7 +112,7 @@ readBMEpiInfo(int fid, MSEBoxModel *bm)
     ncopts = NC_VERBOSE | NC_FATAL;
 
 	if( verbose > 1 )
-		fprintf(stderr,"Entering readBMEpiInfo\n");
+	fprintf(stderr,"Entering readBMEpiInfo\n");
     
     /* Inquire about this file */
     ncinquire(fid,&ndims,&nvars,&ngatts,&recdim);
@@ -138,12 +138,11 @@ readBMEpiInfo(int fid, MSEBoxModel *bm)
     dims[0] = t_id;
     dims[1] = b_id;
     idlist = i_alloc1d(nvars);
-
     n = ncvarfind(fid,2,dims,"bmtype","epibenthos",idlist);
     if( n < 1 )
-		warn("readBMEpiInfo: No epibenthos variables\n");
+	warn("readBMEpiInfo: No epibenthos variables\n");
     if( verbose > 1 )
-		fprintf(stderr,"readBMEpiInfo: %ld epibenthos variables\n",n);
+	fprintf(stderr,"readBMEpiInfo: %ld epibenthos variables\n",n);
     
     /* Allocate space for epi info */
     if( (bm->einfo=(EpiInfo *)malloc(n*sizeof(EpiInfo))) == NULL )
@@ -165,20 +164,14 @@ readBMEpiInfo(int fid, MSEBoxModel *bm)
 		/* Epi name */
 		ncvarinq(fid,idlist[i],bm->einfo[i].name,&dt,&nd,d,&na);
 		/* Epi attributes */
-
-		/* Units */
 		ncattget(fid,idlist[i],"units",bm->einfo[i].units);
-
-		/* Long name */
 		ncattget(fid,idlist[i],"long_name",bm->einfo[i].long_name);
 
-		/* Data type */
 		ncattinq(fid,ncvarid(fid,bm->einfo[i].name),"dtype",&dt,&len);
 		if( nctypelen(dt) != sizeof(bm->einfo[i].dtype) )
 			quit("readBMEpiInfo: dtype attribute wrong type (%s)\n",bm->einfo[i].name);
 		ncattget(fid,idlist[i],"dtype",&bm->einfo[i].dtype);
 
-		/* Sum type */
 		ncattinq(fid,ncvarid(fid,bm->einfo[i].name),"sumtype",&dt,&len);
 		if( nctypelen(dt) != sizeof(bm->einfo[i].sumtype) )
 			quit("readBMEpiInfo: sumtype attribute wrong type (%s)\n",bm->einfo[i].name);
@@ -188,9 +181,9 @@ readBMEpiInfo(int fid, MSEBoxModel *bm)
 
 		if( verbose > 1 )
 			fprintf(stderr,"readBMEpiInfo: %s info read\n",bm->einfo[i].name);
-		/*	fprintf(stderr,"with units: %s\n",bm->einfo[i].units);
+	/*		fprintf(stderr,"with units: %s\n",bm->einfo[i].units);
 			fprintf(stderr,"and long name: %s\n",bm->einfo[i].long_name);
-		*/
+	*/
     }
 
     /* Store number of epis */
@@ -209,7 +202,7 @@ void freeBMEpiInfo(MSEBoxModel *bm)
 	free(bm->einfo);
 }
 
-/*************************************************************************************//**
+/***************************************************************************************
 Routine to write epibenthic info to general data file
 ***************************************************************************************/
 void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype)
@@ -257,7 +250,7 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype)
 }
 
 
-/*******************************************************************//**
+/*********************************************************************
 Routine to read the epi data from a netCDF file. This routine
 assumes that the epi information in the MSEBoxModel is valid and
 corresponds with the netCDF file. Minimal checking for consistency
@@ -302,12 +295,12 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm)
     for(i=0; i<bm->nepi; i++) {
         int b;
         
-		/* Read data */
+	/* Read data */
         ncvarread(fid,bm->einfo[i].name,sizeof(FPTYPE),start,count,(void *)val);
 
-		/* Move data to model storage */
-		for(b=0; b<bm->nbox; b++)
-			bm->epi[b][i] = val[b];
+	/* Move data to model storage */
+	for(b=0; b<bm->nbox; b++)
+	    bm->epi[b][i] = val[b];
     }
     
     /* Free temporary storage */
@@ -324,7 +317,7 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm)
 }
 
 
-/*******************************************************************//**
+/*********************************************************************
 Routine to write the epi data to a netCDF file. This routine
 assumes that the epi information in the MSEBoxModel is valid and
 corresponds with the netCDF file. Minimal checking for consistency

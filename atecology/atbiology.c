@@ -208,7 +208,7 @@ void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE
 	ParameterQ10(bm,pBox,bm->dayt,1,0,pBox->nz-1,midpoint,wc_id,llogfp);
 
 /* Calculate  light intensity on surfaces or bottoms of water column cells */
-	LightProcess(bm, pBox);
+	LightProcess(bm, pBox, llogfp);
 
 /* Calculate oxygen depth */
 	O2DepthProcess(bm, pBox);
