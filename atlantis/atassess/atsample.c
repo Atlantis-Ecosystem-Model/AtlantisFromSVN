@@ -1,6 +1,4 @@
-/********************************************************************//**
-\file
-\brief Routines to for sampling and assessment model calls
+/**********************************************************************
 
     File:           atsample.c
     
@@ -65,7 +63,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 
 	/**** Ecosystem Indicators ****/
 	/* Do sampling */
-	if(bm->dt == bm->tassess){
+	if(bm->dayt == bm->tassess){
 		InitDataArray(bm);
 		InitArray(bm);
 		PopulateArrays(bm,llogfp);
@@ -74,25 +72,28 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	if(bm->flagecosysassess){
+
 		/* Do diet sampling if appropriate */			
-		if((bm->dt == bm->teatassess) && datain){
+		if((bm->dayt == bm->teatassess) && datain){
 			YearOfStomach(bm,llogfp);
 
 			/* Calculate diet based indices */
 			DietIndices(bm);
+
 		}
 							
 		/* Calculate Indices and write output */
-		if(bm->dt == bm->tassess){
+		if(bm->dayt == bm->tassess){
 			/* Calculate Other Indices */
 			Indices(bm,llogfp);
 
 			/* Write output files */
 			WriteIndexOut(bm,nt);
+
 		}
 		
 		/* Do true diet sampling if appropriate */			
-		if((bm->dt == bm->teatassess) && datain){
+		if((bm->dayt == bm->teatassess) && datain){
 			RealStomachs(bm,llogfp);
 
 			/* Calculate real OI */
@@ -101,25 +102,28 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 			/* Write diet output files */
 			WriteTrueDietOut(bm,nt);
 			
-			bm->teatassess += bm->teatassessinc;
+			bm->teatassess += bm->teatassessinc  * bm->tassPatchy[nexteatij][tasseat_id];
+			nexteatij++;
+
 		}
 		
 		/* Calculate Attributes and Write output */
-		if(bm->dt == bm->tassess){
+		if(bm->dayt == bm->tassess){
 			/* True Values recorded */
 			AtrributeValues(bm,llogfp);
 		}
 	}
 
 	/**** Other forms of assessment ****/
-	if(bm->dt == bm->tassess && bm->annual_sample == numsteps){
+	if(bm->dayt == bm->tassess && bm->annual_sample == numsteps){
 		Classical_Assessment(bm,llogfp);
 		WriteAssessOut(bm,nt);	
 	}
 
 	/* Update sample counter and next assessment data */
-	if(bm->dt == bm->tassess){
-		bm->tassess += bm->tassessinc;
+	if(bm->dayt == bm->tassess){
+		bm->tassess += bm->tassessinc * bm->tassPatchy[nextij][tass_id];
+		nextij++;
 		bm->annual_sample++;
 	}
 

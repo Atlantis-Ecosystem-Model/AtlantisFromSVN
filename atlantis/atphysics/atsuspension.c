@@ -33,7 +33,7 @@
 #include <sjwlib.h>
 #include "atlantisboxmodel.h"
 
-void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
+void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp)
 {
     int b;
 
@@ -148,5 +148,5 @@ void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
     }
 
     /* Re-calculate layer coordinates */
-    layer_coords(bm);
+    layer_coords(bm,llogfp);
 }

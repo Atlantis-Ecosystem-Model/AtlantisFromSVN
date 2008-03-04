@@ -47,7 +47,7 @@ double ***FFCDR = 0, ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****
 	***EFFORTchange = 0, ***Pchange = 0, ***SWEPTchange = 0, ***selectivity = 0, ***Effort_hdistrib = 0,
 	**mEff = 0, **FC_hdistrib = 0, **MPAendangered = 0, **SEASONAL = 0, **effort_scale = 0, ***CAPchange = 0,
 	**CatchSum = 0, **gear_conflict = 0, *oldFishEndDay = 0, *scale_effort = 0, *prev_mult = 0,
-	**origEffort_vdistrib = 0, **FC_case;
+	**origEffort_vdistrib = 0;
 
 /*******************************************************************
 Defining keys to arrays for preference and fish distribution parameters. 
@@ -3049,7 +3049,6 @@ char *mEff_midwcCEP = "mEff_midwcCEP",
 	*gear_conflict_netFDE = "gear_conflict_netFDE",
 	*gear_conflict_midwcPWN = "gear_conflict_midwcPWN",
 	*gear_conflict_mowMA = "gear_conflict_mowMA",
-
 	*flagF_CEP = "flagF_CEP", 
 	*flagF_FPS = "flagF_FPS", 
 	*flagF_FPL = "flagF_FPL", 
@@ -3101,7 +3100,6 @@ char *mEff_midwcCEP = "mEff_midwcCEP",
 	*flagF_MA = "flagF_MA",
 	*flagF_ZL = "flagF_ZL",
 	*flagF_MB = "flagF_MB",
-
 	*BC_mFC_changes = "BC_mFC_changes",
 	*BD_mFC_changes = "BD_mFC_changes",
 	*BFS_mFC_changes = "BFS_mFC_changes",
@@ -3153,7 +3151,6 @@ char *mEff_midwcCEP = "mEff_midwcCEP",
 	*FDP_mFC_changes = "FDP_mFC_changes",
 	*FDM_mFC_changes = "FDM_mFC_changes",
 	*WHS_mFC_changes = "WHS_mFC_changes",
-
 	*mFCchange_start_BFS = "mFCchange_start_BFS",
 	*mFCchange_start_BFD = "mFCchange_start_BFD",
 	*mFCchange_start_BG = "mFCchange_start_BG",
@@ -3205,7 +3202,6 @@ char *mEff_midwcCEP = "mEff_midwcCEP",
 	*mFCchange_start_FDM = "mFCchange_start_FDM",
 	*mFCchange_start_FDP = "mFCchange_start_FDP",
 	*mFCchange_start_WHS = "mFCchange_start_WHS",
-
 	*mFCchange_period_BFS = "mFCchange_period_BFS",
 	*mFCchange_period_BFD = "mFCchange_period_BFD",
 	*mFCchange_period_BG = "mFCchange_period_BG",
@@ -3257,7 +3253,6 @@ char *mEff_midwcCEP = "mEff_midwcCEP",
 	*mFCchange_period_FDP = "mFCchange_period_FDP",
 	*mFCchange_period_FDM = "mFCchange_period_FDM",
 	*mFCchange_period_WHS = "mFCchange_period_WHS",
-
 	*mFCchange_mult_BFS = "mFCchange_mult_BFS",
 	*mFCchange_mult_BFD = "mFCchange_mult_BFD",
 	*mFCchange_mult_BG = "mFCchange_mult_BG",
@@ -4711,7 +4706,6 @@ double  *mEff_midwcCEPi = 0, *mEff_jigCEPi = 0, *mEff_midwcFPi = 0, *mEff_dredge
 	*imposecatchstart_BMDi = 0, *imposecatchstart_ZGi = 0, *imposecatchstart_SGi = 0,
 	*imposecatchstart_BCi = 0, *imposecatchstart_BDi = 0, *imposecatchstart_MAi = 0,
 	*imposecatchstart_ZLi = 0, *imposecatchstart_MBi = 0, *imposecatchstart_BFFi = 0,
-	//TODO: Create imposeCatchEnd array.
 	*imposecatchend_WHSi = 0, *imposecatchend_CEPi = 0, *imposecatchend_FPSi = 0,
 	*imposecatchend_FPLi = 0, *imposecatchend_FPOi = 0, *imposecatchend_FVSi = 0,
 	*imposecatchend_FVDi = 0, *imposecatchend_FVVi = 0, *imposecatchend_FVTi = 0, 
@@ -4742,7 +4736,6 @@ double  *mEff_midwcCEPi = 0, *mEff_jigCEPi = 0, *mEff_midwcFPi = 0, *mEff_dredge
 	*FCcocatchBFDi = 0, *FCcocatchBMSi = 0, *FCcocatchBMDi = 0, *FCcocatchBMLi = 0,
 	*FCcocatchZGi = 0, *FCcocatchBDi = 0, *FCcocatchMAi = 0, *FCcocatchZLi = 0,
 	*FCcocatchMBi = 0, *FCcocatchSGi = 0, *FCcocatchBCi = 0,
-	//TODO: Create one array, indexed by the values in the index array.
 	*gear_conflict_midwcCEPi = 0, *gear_conflict_jigCEPi = 0, *gear_conflict_midwcFPi = 0,
 	*gear_conflict_netFDi = 0, *gear_conflict_RECi = 0, *gear_conflict_netSHi = 0,
 	*gear_conflict_plineFVOi = 0, *gear_conflict_pseineFVOi = 0, *gear_conflict_trapBMSi = 0,

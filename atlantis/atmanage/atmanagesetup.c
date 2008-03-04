@@ -1,18 +1,15 @@
-/**********************************************************************************//**
-\file
-\brief C file for running the setup of mangement modelsin south east.
-
-    File:		atmanagesetup.c
+/************************************************************************************
+    File:		atmanagesetup.c 
 	Created:	8/8/2004
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
 				Based on work by Ouyang and Fulton for Port Phillip Bay
-	Purpose:	C file for running the setup of mangement models
+	Purpose:	C file for running the setup of ecological models
 				in south east.
-
-    Note:
+ 
+    Note: 
  	1. Some names of variables or subroutines are self-explaining.
  	2. In the names or comments, WC means Water Column, Sm Sediment.
-
+ 
     Revisions: 10/8/2004 Created from the msebiolsetup.c file
 
 			   17/8/2004 Moved all the management and effort arrays and parameters here
@@ -45,7 +42,7 @@
 
 			   19/1/2005 Added Microphytobenthos (MB)
 
-			   8/6/2005 Added mowMA and moved target list from setDemPelFCID() to
+			   8/6/2005 Added mowMA and moved target list from setDemPelFCID() to 
 				   readFCModelParameter(). Also added readFCTargetValue() to read
 				   in strings of target species ids and added the 3 groups FDM, FDP, WHS.
 
@@ -56,10 +53,10 @@
 				   binary_check, proportion_check, probability_check, integer_check). Also put
 				   in default case for all switch statements
 
-			   24/8/2005 Added basket quotas and started adding multiple stock structure and
+			   24/8/2005 Added basket quotas and started adding multiple stock structure and 
 			       RegionalData so can have regional management, such as regional TACs. Also
 				   modified how MPAs read in so can have unlimioted number of rotational
-				   and changing MPAs. Readin via Setup_MPA_Lists()
+				   and changing MPAs. Readin via Setup_MPA_Lists() 
 
 			   1/9/2005 Finished adding multiple stock structure (horizontal and vertical)
 
@@ -71,61 +68,6 @@
 				5/9/2006 Removed limitation on fisheries per group, so did away
 				  with references to bm->FisheriesID and Fisheries_Indices. Kept
 				  as legacy code for now, but will ultimately be done away with.
-
-			  14/02/2008 Bec Gorton
-				Added bm->SP_prms[BMDguild_id][b] = co_sp_BMDi[i];
-
-				Also added code to load the temporary Effort_vdistrib data into
-				origEffort_vdistrib for the midwcPWn and mowMA fishery.
-
-				origEffort_vdistrib[b][midwcPWN_id] = Effort_vdistribmidwcPWNi[b];
-				origEffort_vdistrib[b][mowMA_id] = Effort_vdistribmowMAi[b];
-
-				Changed
-
-				bm->BiTAC_sp[bim][0][WHB_id][old_id] = BiTAC_Reg1_WHBi[bim];
-				bm->BiTAC_sp[bim][0][WHT_id][old_id] = BiTAC_Reg1_WHTi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_WHSi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_CEPi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_PWNi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_BFSi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_BFFi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_BFDi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_BGi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_BMSi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_BMDi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_BMLi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_ZLi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_BDi[bim];
-				bm->BiTAC_sp[bim][0][WHS_id][old_id] = BiTAC_Reg1_MAi[bim];
-
-				to:
-
-
-				bm->BiTAC_sp[bim][0][CEPcat_id][old_id] = BiTAC_Reg1_CEPi[bim];
-				bm->BiTAC_sp[bim][0][PWNcat_id][old_id] = BiTAC_Reg1_PWNi[bim];
-				bm->BiTAC_sp[bim][0][BFScat_id][old_id] = BiTAC_Reg1_BFSi[bim];
-				bm->BiTAC_sp[bim][0][BFFcat_id][old_id] = BiTAC_Reg1_BFFi[bim];
-				bm->BiTAC_sp[bim][0][BFDcat_id][old_id] = BiTAC_Reg1_BFDi[bim];
-				bm->BiTAC_sp[bim][0][BGcat_id][old_id] = BiTAC_Reg1_BGi[bim];
-				bm->BiTAC_sp[bim][0][BMScat_id][old_id] = BiTAC_Reg1_BMSi[bim];
-				bm->BiTAC_sp[bim][0][BMDcat_id][old_id] = BiTAC_Reg1_BMDi[bim];
-				bm->BiTAC_sp[bim][0][BMLcat_id][old_id] = BiTAC_Reg1_BMLi[bim];
-				bm->BiTAC_sp[bim][0][ZLcat_id][old_id] = BiTAC_Reg1_ZLi[bim];
-				bm->BiTAC_sp[bim][0][BDcat_id][old_id] = BiTAC_Reg1_BDi[bim];
-				bm->BiTAC_sp[bim][0][MAcat_id][old_id] = BiTAC_Reg1_MAi[bim];
-
-
-				Replaced line 3473:
-
-				bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_MA[i];
-
-				with
-				bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_MAi[i];
-
-				Moved the code that sets the bm->POPChange arrays to after the 
-				bm->Port_info POP_num_changes_id variables are set. This bug was 
-				causing no data to be loaded into the bm->POPChange arrays.
 
 ************************************************************************************
 
@@ -176,7 +118,7 @@ Toothed whales                  WHT special
 Dugongs                         WDG special
 Prawns                          PWN mg N m-3
 Cephalopods                     CEP mg N m-3
-Gelatinous zooplankton			ZG	mg N m-3
+Gelatinous zooplankton			ZG	mg N m-3  
 Large carnivorous zooplankton	ZL	mg N m-3
 Mesozooplankton					ZM	mg N m-3
 Small zooplankton				ZS	mg N m-3
@@ -220,23 +162,23 @@ Light							IRR	W m-2
 #include <atlog.h>
 #include "atmanage.h"
 #include "atmanagesetup.h"
+  
+/**********************************************************************
+Initialisation.
 
-/********************************************************************//**
- * Initialisation.
- *
- * This routine is to initialise management global data,
+The routine initManage() is called once at the beginning of
+the run. It carries out the following steps.
+
+1. Read harvest and management parameter files
+
+2. It allocates space for management, catch and effort vectors used in the
+harvest and management models.
+*/
+
+void initManage(MSEBoxModel *bm, FILE *llogfp) 
+/* This routine is to initialise biological global data, 
  * and is called by main() in transport module.
- *
- * The routine initManage() is called once at the beginning of
- * the run. It carries out the following steps.
- *
- * 1. Read harvest and management parameter files
- *
- * 2. It allocates space for management, catch and effort vectors used in the
- * harvest and management models.
- *
- */
-void initManage(MSEBoxModel *bm, FILE *llogfp)
+ */ 
 {
 	char   fisheriesfile[120];
 	int *impose_classes;	// local array used in setting of flagimposeglobal
@@ -246,20 +188,20 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		nummigsp, sp, b, i, flagrecruit_sp, flagimposediscard, need_discard, nf,
 		nbasket, count_it, ij, age50, age95, chrt, sn, rn, sel_curve, age_mat,
 		stage, spid, flag_sp, flagspeffortmodel, nimp, maximp, bim, maxdeep,
-		totaldeep, diffdeep, layerk, k;
+		totaldeep, diffdeep, layerk, k, in_quota;
 	int nlayer = bm->wcnz;
-	int ncells = bm->nbox;
+	int ncells = bm->nbox;	
 	int nfleets = bm->K_num_fisheries;
 	int nfishedsp = bm->K_num_fished_sp;
 	int nfishedtacsp = bm->K_num_fishedtac_sp;
 	int nimpactsp = bm->K_num_impacted_sp;
 	int ncohorts = bm->K_num_cohorts;
 	int nports = bm->K_num_ports;
-
+	
 	sec_in_tsz = bm->dt;
 	first_data_done = 0;
 	bm->flagimposeglobal = 0;
-
+	
 	printf("Initialise fisheries\n");
 
 	if(!bm->flag_fisheries_on){
@@ -268,6 +210,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SPtoGUILD = (int *)i_alloc1d(K_num_prey);
 		bm->GUILDtoSP = (int *)i_alloc1d(bm->K_num_tot_sp);
 		bm->reg_season = (int *)i_alloc1d(bm->K_num_reg);
+		bm->inQuota = (int **)i_alloc2d(bm->K_num_impacted_sp, nfleets);
 		setSPid(bm);
 		/* Create basket quota management arrays */
 		nbasket = 1;
@@ -368,201 +311,201 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 			if( Effort_mult_midwcCEPi[i] < 0 )
 				quit("Effort_mult_midwcCEP must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_midwcCEPi[i] == 0 )
-				quit("EffortChange_period_midwcCEP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_midwcCEP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[jigCEP_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_jigCEPi[i] < 0 )
 				quit("Effort_mult_jigCEP must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_jigCEPi[i] == 0 )
-				quit("EffortChange_period_jigCEP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_jigCEP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[midwcFP_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_midwcFPi[i] < 0 )
 				quit("Effort_mult_midwcFP must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_midwcFPi[i] == 0 )
-				quit("EffortChange_period_midwcFP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_midwcFP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[dredgeBFS_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_dredgeBFSi[i] < 0 )
 				quit("Effort_mult_dredgeBFS must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dredgeBFSi[i] == 0 )
-				quit("EffortChange_period_dredgeBFS must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dredgeBFS must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[netFD_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_netFDi[i] < 0 )
 				quit("Effort_mult_netFD must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_netFDi[i] == 0 )
-				quit("EffortChange_period_netFD must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_netFD must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[netSH_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_netSHi[i] < 0 )
 				quit("Effort_mult_netSH must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_netSHi[i] == 0 )
-				quit("EffortChange_period_netSH must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_netSH must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[plineFVO_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_plineFVOi[i] < 0 )
 				quit("Effort_mult_plineFVO must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_plineFVOi[i] == 0 )
-				quit("EffortChange_period_plineFVO must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_plineFVO must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[pseineFVO_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_pseineFVOi[i] < 0 )
 				quit("Effort_mult_pseineFVO must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_pseineFVOi[i] == 0 )
-				quit("EffortChange_period must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[pseineFP_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_pseineFPi[i] < 0 )
 				quit("Effort_mult_pseineFP must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_pseineFPi[i] == 0 )
-				quit("EffortChange_period_pseineFP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_pseineFP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[trapBMS_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_trapBMSi[i] < 0 )
 				quit("Effort_mult_trapBMS must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_trapBMSi[i] == 0 )
-				quit("EffortChange_period_trapBMS must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_trapBMS must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[trapFD_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_trapFDi[i] < 0 )
 				quit("Effort_mult_trapFD must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_trapFDi[i] == 0 )
-				quit("EffortChange_period_trapFD must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_trapFD must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[dtrawlBMS_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_dtrawlBMSi[i] < 0 )
 				quit("Effort_mult_dtrawlBMS must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dtrawlBMSi[i] == 0 )
-				quit("EffortChange_period_dtrawlBMS must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dtrawlBMS must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[dtrawlCEP_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_dtrawlCEPi[i] < 0 )
 				quit("Effort_mult_dtrawlCEP must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dtrawlCEPi[i] == 0 )
-				quit("EffortChange_period_dtrawlCEP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dtrawlCEP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
-		for(i=0; i<bm->FISHERYprms[dtrawlFD_id][EFF_num_changes_id]; i++){
+		for(i=0; i<bm->FISHERYprms[dtrawlFD_id][EFF_num_changes_id]; i++){		
 			if( Effort_mult_dtrawlFDi[i] < 0 )
 				quit("Effort_mult_dtrawlFD must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dtrawlFDi[i] == 0 )
-				quit("EffortChange_period_dtrawlFD must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dtrawlFD must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
-		for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][EFF_num_changes_id]; i++){
+		for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][EFF_num_changes_id]; i++){		
 			if( Effort_mult_dtrawlFDBi[i] < 0 )
 				quit("Effort_mult_dtrawlFDB must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dtrawlFDBi[i] == 0 )
-				quit("EffortChange_period_dtrawlFDB must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dtrawlFDB must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[dtrawlFDO_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_dtrawlFDOi[i] < 0 )
 				quit("Effort_mult_dtrawlFDO must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dtrawlFDOi[i] == 0 )
-				quit("EffortChange_period_dtrawlFDO must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dtrawlFDO must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[midwcFD_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_midwcFDi[i] < 0 )
 				quit("Effort_mult_midwcFD must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_midwcFDi[i] == 0 )
-				quit("EffortChange_period_midwcFD must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_midwcFD must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[dseineFDB_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_dseineFDBi[i] < 0 )
 				quit("Effort_mult_dseineFDB must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dseineFDBi[i] == 0 )
-				quit("EffortChange_period_dseineFDB must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dseineFDB must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[dlineFD_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_dlineFDi[i] < 0 )
 				quit("Effort_mult_dlineFD must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dlineFDi[i] == 0 )
-				quit("EffortChange_period_dlineFD must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dlineFD must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[dlineFVS_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_dlineFVSi[i] < 0 )
 				quit("Effort_mult_dlineFVS must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dlineFVSi[i] == 0 )
-				quit("EffortChange_period_dlineFVS must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dlineFVS must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[dlineSH_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_dlineSHi[i] < 0 )
 				quit("Effort_mult_dlineSH must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dlineSHi[i] == 0 )
-				quit("EffortChange_period_dlineSH must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dlineSH must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[diveBG_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_diveBGi[i] < 0 )
 				quit("Effort_mult_diveBG must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_diveBGi[i] == 0 )
-				quit("EffortChange_period_diveBG must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_diveBG must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[pseineFVS_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_pseineFVSi[i] < 0 )
 				quit("Effort_mult_pseineFVS must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_pseineFVSi[i] == 0 )
-				quit("EffortChange_period_pseineFVS must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_pseineFVS must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[cullPIN_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_cullPINi[i] < 0 )
 				quit("Effort_mult_cullPIN must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_cullPINi[i] == 0 )
-				quit("EffortChange_period_cullPIN must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_cullPIN must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[recfish_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_RECi[i] < 0 )
 				quit("Effort_mult_REC must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_RECi[i] == 0 )
-				quit("EffortChange_period_REC must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_REC must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[ptrawlPWN_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_ptrawlPWNi[i] < 0 )
 				quit("Effort_mult_ptrawlPWN must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_ptrawlPWNi[i] == 0 )
-				quit("EffortChange_period_ptrawlPWN must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_ptrawlPWN must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[dtrawlFBP_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_dtrawlFBPi[i] < 0 )
 				quit("Effort_mult_dtrawlFBP must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dtrawlFBPi[i] == 0 )
-				quit("EffortChange_period_dtrawlFBP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dtrawlFBP must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[midwcZL_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_midwcZLi[i] < 0 )
 				quit("Effort_mult_midwcZL must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_midwcZLi[i] == 0 )
-				quit("EffortChange_period_midwcZL must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_midwcZL must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[trapFDE_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_trapFDEi[i] < 0 )
 				quit("Effort_mult_trapFDE must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_trapFDEi[i] == 0 )
-				quit("EffortChange_period_trapFDE must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_trapFDE must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[dlineFDE_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_dlineFDEi[i] < 0 )
 				quit("Effort_mult_dlineFDE must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_dlineFDEi[i] == 0 )
-				quit("EffortChange_period_dlineFDE must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_dlineFDE must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[netFDE_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_netFDEi[i] < 0 )
 				quit("Effort_mult_netFDE must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_netFDEi[i] == 0 )
-				quit("EffortChange_period_netFDE must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_netFDE must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[midwcPWN_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_midwcPWNi[i] < 0 )
 				quit("Effort_mult_midwcPWN must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_midwcPWNi[i] == 0 )
-				quit("EffortChange_period_midwcPWN must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_midwcPWN must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
 		for(i=0; i<bm->FISHERYprms[mowMA_id][EFF_num_changes_id]; i++){
 			if( Effort_mult_mowMAi[i] < 0 )
 				quit("Effort_mult_mowMA must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n");
 			if( EffortChange_period_mowMAi[i] == 0 )
-				quit("EffortChange_period_mowMA must be >0, if not using it set it to 1, if want decrease make it a fraction\n");
+				quit("EffortChange_period_mowMA must be >0, if not using it set it to 1, if want decrease make it a fraction\n");	
 		}
-
+	
 	}
 
 	SEL_max_num_changes = 1;
@@ -578,7 +521,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		for(i=0; i<bm->K_num_fisheries; i++){
 			if( bm->FISHERYprms[i][P_num_changes_id] > P_max_num_changes )
 				P_max_num_changes = (int)(bm->FISHERYprms[i][P_num_changes_id] + 1);
-		}
+		}	
 	}
 
 	CAP_max_num_changes = 1;
@@ -586,7 +529,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		for(i=0; i<bm->K_num_fisheries; i++){
 			if( bm->FISHERYprms[i][CAP_num_changes_id] > CAP_max_num_changes )
 				CAP_max_num_changes = (int)(bm->FISHERYprms[i][CAP_num_changes_id] + 1);
-		}
+		}	
 	}
 
 	SWEPT_max_num_changes = 1;
@@ -594,15 +537,14 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		for(i=0; i<bm->K_num_fisheries; i++){
 			if( bm->FISHERYprms[i][SWEPT_num_changes_id] > SWEPT_max_num_changes )
 				SWEPT_max_num_changes = (int)(bm->FISHERYprms[i][SWEPT_num_changes_id] + 1);
-		}
+		}	
 	}
 
 	Q_max_num_changes = 1;
 	if(bm->flagchangeq){
 		Q_max_num_changes = Q_changes + 1;
 	}
-        printf("bm->flagchangeq = %d\n", bm->flagchangeq);
-	printf("Q_max_num_changes = %d\n", Q_max_num_changes);
+
 	DISCRD_max_num_changes = 1;
 	if(bm->flagchangediscard){
 		DISCRD_max_num_changes = DISCRD_changes + 1;
@@ -615,7 +557,6 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 
 	mFC_max_num_changes = mFC_changes + 1;
 	TAC_max_num_changes = TAC_changes + 1;
-	printf("TAC_max_num_changes = %d\n", TAC_max_num_changes);
 
 	/* If size based selectivity curves used in fisheries impacting squid warn that
 	stage based constant selectivity will be used for cephalopods and prawns */
@@ -646,57 +587,58 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 	i = 2*bm->K_num_vert_sp + K_num_prey;
 	nummigsp = 2*bm->K_num_migout+1;
 	sp = 2*bm->K_num_migout+1;
-
+	
 	/* Arrays - listed in alphabetical order for ease of access */
 	BoxKeyMap = (int **)i_alloc2d(2, ncells);
 
-	CAPchange = (double ***)d_alloc3d(4, CAP_max_num_changes, nfleets);
+	CAPchange = (double ***)d_alloc3d(4, CAP_max_num_changes, nfleets);	
 	catchind = (int **)i_alloc2d(nfleets, nfishedsp);
 	CatchSum = (double **)d_alloc2d(3, nimpactsp);
 	checkedbox = (int *)i_alloc1d(bm->nbox);
-
-	DISCRDchange = (double ****)d_alloc4d(4, DISCRD_max_num_changes, nfleets, nimpactsp);
-
+	
+	DISCRDchange = (double ****)d_alloc4d(4, DISCRD_max_num_changes, nfleets, nimpactsp);	 
+	
 	effort_scale = (double **)d_alloc2d(4, nfleets);
 	Effort_vdistrib = (double ***)d_alloc3d(nfleets, bm->wcnz, bm->nbox);
-	EFFORTchange = (double ***)d_alloc3d(4, Effort_max_num_changes, nfleets);
-
+	EFFORTchange = (double ***)d_alloc3d(4, Effort_max_num_changes, nfleets);	 
+	
 	flagdropeffort = (int *)i_alloc1d(nfleets);
 	FC_hdistrib = (double **)d_alloc2d(nfleets, ncells);
-	FFCDR = (double ***)d_alloc3d(ncohorts, nfleets, nimpactsp);
+	FFCDR = (double ***)d_alloc3d(ncohorts, nfleets, nimpactsp);	 
 
 	gear_conflict = (double **)d_alloc2d(nfleets, nfleets);
 
 	impose_classes = (int *)i_alloc1d(K_num_impose_classes);
+	bm->inQuota = (int **)i_alloc2d(bm->K_num_impacted_sp, nfleets);
 
 	k_cover = (double **)d_alloc2d(ncells, nfleets);
-
-	mEff = (double **)d_alloc2d(4, nfleets);
-	mFCchange = (double ****)d_alloc4d(3, mFC_max_num_changes, nfleets, nimpactsp);
-
+	
+	mEff = (double **)d_alloc2d(4, nfleets); 
+	mFCchange = (double ****)d_alloc4d(3, mFC_max_num_changes, nfleets, nimpactsp);	 
+	
 	oldFishEndDay = (double *)d_alloc1d(nfleets);
 	origEffort_vdistrib = (double **)d_alloc2d(nfleets, bm->wcnz);
-
-	p_fishi = (double ***)d_alloc3d(nfleets, 2, nimpactsp);
-	p_fish_origi = (double ****)d_alloc4d(nfleets, 2, nimpactsp, ncells);
+	
+	p_fishi = (double ***)d_alloc3d(nfleets, 2, nimpactsp);	
+	p_fish_origi = (double ****)d_alloc4d(nfleets, 2, nimpactsp, ncells);	
 	bm->phased_out = (double **)d_alloc2d(bm->K_num_fisheries, bm->K_num_fishedtac_sp);
-	Pchange = (double ***)d_alloc3d(4, P_max_num_changes, nfleets);
+	Pchange = (double ***)d_alloc3d(4, P_max_num_changes, nfleets);	
 	bm->POPchange = (double ***)d_alloc3d(3, POP_max_num_changes, nports);
 	prev_mult = (double *)d_alloc1d(nfleets);
-
-	Qchange = (double ****)d_alloc4d(3, Q_max_num_changes, nfleets, nimpactsp);
-
+	
+	Qchange = (double ****)d_alloc4d(3, Q_max_num_changes, nfleets, nimpactsp);	 
+	
 	bm->reg_season = (int *)i_alloc1d(bm->K_num_reg);
 
 	scale_effort = (double *)d_alloc1d(nfleets);
 	SEASONAL = (double **)d_alloc2d(2, nfleets);
-	SELchange = (double ***)d_alloc3d(4, SEL_max_num_changes, nfleets);
+	SELchange = (double ***)d_alloc3d(4, SEL_max_num_changes, nfleets);	 
 	selectivity = (double ***)d_alloc3d(2, nfleets, nimpactsp);
 	SP_of_Concerni = (int *)i_alloc1d(nimpactsp);
-	SWEPTchange = (double ***)d_alloc3d(4, SWEPT_max_num_changes, nfleets);
+	SWEPTchange = (double ***)d_alloc3d(4, SWEPT_max_num_changes, nfleets);	
 
-	TACchange = (double ****)d_alloc4d(3, TAC_max_num_changes, nfleets, nimpactsp);
-
+	TACchange = (double ****)d_alloc4d(3, TAC_max_num_changes, nfleets, nimpactsp);	 
+	
 	/* Create basket quota management arrays */
 	bm->sp_basket = (int **)i_alloc2d(nbasket,nimpactsp);
 	bm->BiTACamt = (double ****)d_alloc4d(6, 2, nfleets, nfishedtacsp);
@@ -706,9 +648,9 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 	bm->TripCatch = (double **)d_alloc2d(nfleets, bm->K_num_fishedtac_sp);
 	bm->TotCumCatch = (double **)d_alloc2d(nfleets, bm->K_num_fishedtac_sp);
 	bm->TotCumBiCatch = (double **)d_alloc2d(nfleets, bm->K_num_fishedtac_sp);
-
+	
 	/* Set indices of all tracers and variables */
-	InitialiseFCArrays(bm);
+	InitialiseFCArrays(bm);	  
 	getCatchIndex(bm);
 	setFisheriesIDMatches(bm, llogfp);
 
@@ -790,7 +732,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		k_cover[diveBG_id][b] = k_coverdiveBGi[b];
 		k_cover[pseineFVS_id][b] = k_coverpseineFVSi[b];
 		k_cover[cullPIN_id][b] = k_covercullPINi[b];
-		k_cover[recfish_id][b] = k_coverRECi[b];
+		k_cover[recfish_id][b] = k_coverRECi[b];		
 		k_cover[ptrawlPWN_id][b] = k_coverptrawlPWNi[b];
 		k_cover[dtrawlFBP_id][b] = k_coverdtrawlFBPi[b];
 		k_cover[midwcZL_id][b] = k_covermidwcZLi[b];
@@ -799,7 +741,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		k_cover[netFDE_id][b] = k_covernetFDEi[b];
 		k_cover[midwcPWN_id][b] = k_covermidwcPWNi[b];
 		k_cover[mowMA_id][b] = k_covermowMAi[b];
-
+	
 		/* Prescribed effort matrices */
 		bm->Effort_hdistrib[b][midwcCEP_id][0] = Effort_hdistribmidwcCEP1i[b];
 		bm->Effort_hdistrib[b][jigCEP_id][0] = Effort_hdistribjigCEP1i[b];
@@ -834,7 +776,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->Effort_hdistrib[b][netFDE_id][0] = Effort_hdistribnetFDE1i[b];
 		bm->Effort_hdistrib[b][midwcPWN_id][0] = Effort_hdistribmidwcPWN1i[b];
 		bm->Effort_hdistrib[b][mowMA_id][0] = Effort_hdistribmowMA1i[b];
-
+		
 		bm->Effort_hdistrib[b][midwcCEP_id][1] = Effort_hdistribmidwcCEP2i[b];
 		bm->Effort_hdistrib[b][jigCEP_id][1] = Effort_hdistribjigCEP2i[b];
 		bm->Effort_hdistrib[b][midwcFP_id][1] = Effort_hdistribmidwcFP2i[b];
@@ -868,7 +810,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->Effort_hdistrib[b][netFDE_id][1] = Effort_hdistribnetFDE2i[b];
 		bm->Effort_hdistrib[b][midwcPWN_id][1] = Effort_hdistribmidwcPWN2i[b];
 		bm->Effort_hdistrib[b][mowMA_id][1] = Effort_hdistribmowMA2i[b];
-
+		
 		bm->Effort_hdistrib[b][midwcCEP_id][2] = Effort_hdistribmidwcCEP3i[b];
 		bm->Effort_hdistrib[b][jigCEP_id][2] = Effort_hdistribjigCEP3i[b];
 		bm->Effort_hdistrib[b][midwcFP_id][2] = Effort_hdistribmidwcFP3i[b];
@@ -902,7 +844,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->Effort_hdistrib[b][netFDE_id][2] = Effort_hdistribnetFDE3i[b];
 		bm->Effort_hdistrib[b][midwcPWN_id][2] = Effort_hdistribmidwcPWN3i[b];
 		bm->Effort_hdistrib[b][mowMA_id][2] = Effort_hdistribmowMA3i[b];
-
+		
 		bm->Effort_hdistrib[b][midwcCEP_id][3] = Effort_hdistribmidwcCEP4i[b];
 		bm->Effort_hdistrib[b][jigCEP_id][3] = Effort_hdistribjigCEP4i[b];
 		bm->Effort_hdistrib[b][midwcFP_id][3] = Effort_hdistribmidwcFP4i[b];
@@ -936,7 +878,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->Effort_hdistrib[b][netFDE_id][3] = Effort_hdistribnetFDE4i[b];
 		bm->Effort_hdistrib[b][midwcPWN_id][3] = Effort_hdistribmidwcPWN4i[b];
 		bm->Effort_hdistrib[b][mowMA_id][3] = Effort_hdistribmowMA4i[b];
-
+		
 	}
 
 	for(b=0; b<bm->wcnz; b++) {
@@ -969,10 +911,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		origEffort_vdistrib[b][ptrawlPWN_id] = Effort_vdistribptrawlPWNi[b];
 		origEffort_vdistrib[b][dtrawlFBP_id] = Effort_vdistribdtrawlFBPi[b];
 		origEffort_vdistrib[b][midwcZL_id] = Effort_vdistribmidwcZLi[b];
+		origEffort_vdistrib[b][midwcPWN_id] = Effort_vdistribmidwcPWNi[b];
 		origEffort_vdistrib[b][trapFDE_id] = Effort_vdistribtrapFDEi[b];
 		origEffort_vdistrib[b][dlineFDE_id] = Effort_vdistribdlineFDEi[b];
 		origEffort_vdistrib[b][netFDE_id] = Effort_vdistribnetFDEi[b];
-		origEffort_vdistrib[b][midwcPWN_id] = Effort_vdistribmidwcPWNi[b];
 		origEffort_vdistrib[b][mowMA_id] = Effort_vdistribmowMAi[b];
 	}
 	maxdeep = bm->wcnz;
@@ -1009,18 +951,18 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 							layerk = b + diffdeep;
 							vertdistrib = origEffort_vdistrib[layerk][nf] / sumnz1;
 						}
-					} else
+					} else 
 						vertdistrib = origEffort_vdistrib[b][nf];
 				} else
 					vertdistrib = 0;
 				Effort_vdistrib[ij][b][nf] = vertdistrib;
 			}
 		}
-	}
+	} 
 	d_free2d(origEffort_vdistrib);
-
+	
 	/* Habitat parameters */
-	for(i=0; i<bm->K_num_cover_types; i++){
+	for(i=0; i<bm->K_num_cover_types; i++){	
 		bm->FC_HABITATlike[midwcCEP_id][i] = (int)(habitat_midwcCEPi[i]);
 		bm->FC_HABITATlike[jigCEP_id][i] = (int)(habitat_jigCEPi[i]);
 		bm->FC_HABITATlike[midwcFP_id][i] = (int)(habitat_midwcFPi[i]);
@@ -1054,12 +996,12 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->FC_HABITATlike[netFDE_id][i] = (int)(habitat_netFDEi[i]);
 		bm->FC_HABITATlike[midwcPWN_id][i] = (int)(habitat_midwcPWNi[i]);
 		bm->FC_HABITATlike[mowMA_id][i] = (int)(habitat_mowMAi[i]);
-
+		
 	}
 
 	/* Set up initial BiTAC and regional scalars based on BiTACReg1 and BiTACReg2 */
-
-	/* Read in BiTACs for use later */
+	
+	/* Read in BiTACs for use later - reads in Reg1 and Reg2, but if only 1 region active uses Reg1 only */
 	for(bim=0; bim<6; bim++){
 		bm->BiTAC_sp[bim][0][FPL_id][old_id] = BiTAC_Reg1_FPLi[bim];
 		bm->BiTAC_sp[bim][0][FPS_id][old_id] = BiTAC_Reg1_FPSi[bim];
@@ -1165,7 +1107,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 			bm->BiTAC_sp[bim][1][sp][now_id] = bm->BiTAC_sp[bim][1][sp][old_id];
 			bm->BiTAC_sp[bim][totalreg_id][sp][old_id] = bm->BiTAC_sp[bim][0][sp][old_id] + bm->BiTAC_sp[bim][1][sp][old_id];
 			bm->BiTAC_sp[bim][totalreg_id][sp][now_id] = bm->BiTAC_sp[bim][0][sp][now_id] + bm->BiTAC_sp[bim][1][sp][now_id];
-
+			
 			/* Regional splits - assumes only two regions and assumes using cumTAC management (US-like system) */
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(bm->FISHERYprms[nf][flagmanage_id] == cumTACclosure_mgmt){
@@ -1177,17 +1119,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	guild = MAguild_id;
-
-	for(i=0; i<nfleets; i++){
-		printf("bm->SP_FISHERYprms[guild][%d][TAC_id] = %f\n", i, bm->SP_FISHERYprms[guild][i][TAC_id]);
-		printf("TAC_MAi[%d] = %f\n", i, TAC_MAi[i]);
-	}
-
 	/* Group specific fisheries parameters (fishery specific parameters are
 	read in directly in readModelFCParameter()*/
-	//TODO: Move all of this code into a function indexed by guild.
-	// Be careful to check each guild as some of the code is slightly different.
 	for(i=0; i<nfleets; i++){
 		if(bm->FISHERYprms[i][flagmanage_id] == coBRTACtrans_mgmt)
 			quit("Code maybe incomplete, contact the idiot who wrote this and ask if the <companion, regional and basket TACs where basket groups can transition to individual TAC> option is complete yet\n");
@@ -1218,14 +1151,13 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][k_waste_id] = k_waste_FPSi[i];
 		bm->SP_FISHERYprms[guild][i][p_escape_id] = p_escape_FPSi[i];
 		bm->SP_FISHERYprms[guild][i][TAC_num_changes_id] = FPS_TAC_changesi[i];
-
 		if(bm->SP_FISHERYprms[b][i][p_escape_id] > 1)
 			warn("initBiology: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[b][i][p_escape_id], bm->spNAME[guild]);
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FPSi[i];
 		bm->TACamt[FPScat_id][i][now_id] = TAC_FPSi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FPScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FPScat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FPScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FPScat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FPSi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1236,9 +1168,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][trip_lim_id] = TripLimit_FPSi[i];
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
-
 		selectivity[guild][i][0] = sel_FPSjuvi[i];
-		selectivity[guild][i][1] = sel_FPSadi[i];
+		selectivity[guild][i][1] = sel_FPSadi[i];		
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FPSi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FPSi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FPSi[i];
@@ -1278,8 +1209,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FPLi[i];
 		bm->TACamt[FPLcat_id][i][now_id] = TAC_FPLi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FPLcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FPLcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FPLcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FPLcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FPLi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1291,7 +1222,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FPLjuvi[i];
-		selectivity[guild][i][1] = sel_FPLadi[i];
+		selectivity[guild][i][1] = sel_FPLadi[i];		
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FPLi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FPLi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FPLi[i];
@@ -1331,8 +1262,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FPOi[i];
 		bm->TACamt[FPOcat_id][i][now_id] = TAC_FPOi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FPOcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FPOcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FPOcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FPOcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FPOi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1344,7 +1275,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FPOjuvi[i];
-		selectivity[guild][i][1] = sel_FPOadi[i];
+		selectivity[guild][i][1] = sel_FPOadi[i];		
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FPOi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FPOi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FPOi[i];
@@ -1384,8 +1315,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FVDi[i];
 		bm->TACamt[FVDcat_id][i][now_id] = TAC_FVDi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FVDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVDcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FVDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVDcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FVDi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1397,7 +1328,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FVDjuvi[i];
-		selectivity[guild][i][1] = sel_FVDadi[i];
+		selectivity[guild][i][1] = sel_FVDadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FVDi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FVDi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FVDi[i];
@@ -1437,8 +1368,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FVVi[i];
 		bm->TACamt[FVVcat_id][i][now_id] = TAC_FVVi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FVVcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVVcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FVVcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVVcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FVVi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1450,7 +1381,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FVVjuvi[i];
-		selectivity[guild][i][1] = sel_FVVadi[i];
+		selectivity[guild][i][1] = sel_FVVadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FVVi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FVVi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FVVi[i];
@@ -1490,8 +1421,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FVSi[i];
 		bm->TACamt[FVScat_id][i][now_id] = TAC_FVSi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FVScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVScat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FVScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVScat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FVSi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1503,7 +1434,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FVSjuvi[i];
-		selectivity[guild][i][1] = sel_FVSadi[i];
+		selectivity[guild][i][1] = sel_FVSadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FVSi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FVSi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FVSi[i];
@@ -1537,14 +1468,14 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][incidmort_id] = incidmort_FVBi[i];
 		bm->SP_FISHERYprms[guild][i][k_waste_id] = k_waste_FVBi[i];
 		bm->SP_FISHERYprms[guild][i][p_escape_id] = p_escape_FVBi[i];
-		bm->SP_FISHERYprms[guild][i][TAC_num_changes_id] = FVB_TAC_changesi[i];
+		bm->SP_FISHERYprms[guild][i][TAC_num_changes_id] = FVB_TAC_changesi[i];	
 		if(bm->SP_FISHERYprms[b][i][p_escape_id] > 1)
 			warn("initBiology: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[b][i][p_escape_id], bm->spNAME[guild]);
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FVBi[i];
 		bm->TACamt[FVBcat_id][i][now_id] = TAC_FVBi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FVBcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVBcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FVBcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVBcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FVBi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1556,7 +1487,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FVBjuvi[i];
-		selectivity[guild][i][1] = sel_FVBadi[i];
+		selectivity[guild][i][1] = sel_FVBadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FVBi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FVBi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FVBi[i];
@@ -1596,8 +1527,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FVTi[i];
 		bm->TACamt[FVTcat_id][i][now_id] = TAC_FVTi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FVTcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVTcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FVTcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVTcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FVTi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1609,7 +1540,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FVTjuvi[i];
-		selectivity[guild][i][1] = sel_FVTadi[i];
+		selectivity[guild][i][1] = sel_FVTadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FVTi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FVTi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FVTi[i];
@@ -1649,8 +1580,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FVOi[i];
 		bm->TACamt[FVOcat_id][i][now_id] = TAC_FVOi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FVOcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVOcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FVOcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FVOcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FVOi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1662,11 +1593,11 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FVOjuvi[i];
-		selectivity[guild][i][1] = sel_FVOadi[i];
+		selectivity[guild][i][1] = sel_FVOadi[i];				
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FVOi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FVOi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FVOi[i];
-		bm->SP_FISHERYprms[guild][i][FC_reportscale_id] = reportscale_FVOi[i];
+		bm->SP_FISHERYprms[guild][i][FC_reportscale_id] = reportscale_FVOi[i];	
 		bm->SP_FISHERYprms[guild][i][co_sp_catch_id] = co_sp_catch_FVOi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch2_id] = co_sp_catch2_FVOi[i];
 		bm->SP_FISHERYprms[guild][i][prop_spawn_close_id] = prop_spawn_close_FVOi[i];
@@ -1702,8 +1633,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FMMi[i];
 		bm->TACamt[FMMcat_id][i][now_id] = TAC_FMMi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FMMcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FMMcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FMMcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FMMcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FMMi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1715,7 +1646,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FMMjuvi[i];
-		selectivity[guild][i][1] = sel_FMMadi[i];
+		selectivity[guild][i][1] = sel_FMMadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FMMi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FMMi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FMMi[i];
@@ -1755,8 +1686,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FMNi[i];
 		bm->TACamt[FMNcat_id][i][now_id] = TAC_FMNi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FMNcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FMNcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FMNcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FMNcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FMNi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1768,7 +1699,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FMNjuvi[i];
-		selectivity[guild][i][1] = sel_FMNadi[i];
+		selectivity[guild][i][1] = sel_FMNadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FMNi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FMNi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FMNi[i];
@@ -1808,8 +1739,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FBPi[i];
 		bm->TACamt[FBPcat_id][i][now_id] = TAC_FBPi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FBPcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FBPcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FBPcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FBPcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FBPi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1821,7 +1752,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FBPjuvi[i];
-		selectivity[guild][i][1] = sel_FBPadi[i];
+		selectivity[guild][i][1] = sel_FBPadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FBPi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FBPi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FBPi[i];
@@ -1861,8 +1792,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FDDi[i];
 		bm->TACamt[FDDcat_id][i][now_id] = TAC_FDDi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FDDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDDcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FDDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDDcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FDDi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1874,7 +1805,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FDDjuvi[i];
-		selectivity[guild][i][1] = sel_FDDadi[i];
+		selectivity[guild][i][1] = sel_FDDadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FDDi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FDDi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FDDi[i];
@@ -1914,8 +1845,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FDSi[i];
 		bm->TACamt[FDScat_id][i][now_id] = TAC_FDSi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FDScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDScat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FDScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDScat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FDSi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1927,7 +1858,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FDSjuvi[i];
-		selectivity[guild][i][1] = sel_FDSadi[i];
+		selectivity[guild][i][1] = sel_FDSadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FDSi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FDSi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FDSi[i];
@@ -1967,8 +1898,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FDBi[i];
 		bm->TACamt[FDBcat_id][i][now_id] = TAC_FDBi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FDBcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDBcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FDBcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDBcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FDBi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -1980,7 +1911,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FDBjuvi[i];
-		selectivity[guild][i][1] = sel_FDBadi[i];
+		selectivity[guild][i][1] = sel_FDBadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FDBi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FDBi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FDBi[i];
@@ -2020,8 +1951,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FDCi[i];
 		bm->TACamt[FDCcat_id][i][now_id] = TAC_FDCi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FDCcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDCcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FDCcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDCcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FDCi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2033,7 +1964,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FDCjuvi[i];
-		selectivity[guild][i][1] = sel_FDCadi[i];
+		selectivity[guild][i][1] = sel_FDCadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FDCi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FDCi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FDCi[i];
@@ -2073,8 +2004,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FDOi[i];
 		bm->TACamt[FDOcat_id][i][now_id] = TAC_FDOi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FDOcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDOcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FDOcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDOcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FDOi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2086,7 +2017,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FDOjuvi[i];
-		selectivity[guild][i][1] = sel_FDOadi[i];
+		selectivity[guild][i][1] = sel_FDOadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FDOi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FDOi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FDOi[i];
@@ -2126,8 +2057,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FDEi[i];
 		bm->TACamt[FDEcat_id][i][now_id] = TAC_FDEi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FDEcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDEcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FDEcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDEcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FDEi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2139,7 +2070,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FDEjuvi[i];
-		selectivity[guild][i][1] = sel_FDEadi[i];
+		selectivity[guild][i][1] = sel_FDEadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FDEi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FDEi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FDEi[i];
@@ -2179,8 +2110,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FDFi[i];
 		bm->TACamt[FDFcat_id][i][now_id] = TAC_FDFi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FDFcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDFcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FDFcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDFcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FDFi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2192,7 +2123,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FDFjuvi[i];
-		selectivity[guild][i][1] = sel_FDFadi[i];
+		selectivity[guild][i][1] = sel_FDFadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FDFi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FDFi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FDFi[i];
@@ -2232,8 +2163,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FDMi[i];
 		bm->TACamt[FDMcat_id][i][now_id] = TAC_FDMi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FDMcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDMcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FDMcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDMcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FDMi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2245,7 +2176,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FDMjuvi[i];
-		selectivity[guild][i][1] = sel_FDMadi[i];
+		selectivity[guild][i][1] = sel_FDMadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FDMi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FDMi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FDMi[i];
@@ -2285,8 +2216,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_FDPi[i];
 		bm->TACamt[FDPcat_id][i][now_id] = TAC_FDPi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][FDPcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDPcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][FDPcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[FDPcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FDPi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2298,7 +2229,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_FDPjuvi[i];
-		selectivity[guild][i][1] = sel_FDPadi[i];
+		selectivity[guild][i][1] = sel_FDPadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_FDPi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_FDPi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_FDPi[i];
@@ -2338,8 +2269,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_SHBi[i];
 		bm->TACamt[SHBcat_id][i][now_id] = TAC_SHBi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][SHBcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SHBcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][SHBcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SHBcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_SHBi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2351,7 +2282,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_SHBjuvi[i];
-		selectivity[guild][i][1] = sel_SHBadi[i];
+		selectivity[guild][i][1] = sel_SHBadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_SHBi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_SHBi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_SHBi[i];
@@ -2391,8 +2322,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_SHDi[i];
 		bm->TACamt[SHDcat_id][i][now_id] = TAC_SHDi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][SHDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SHDcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][SHDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SHDcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_SHDi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2404,7 +2335,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_SHDjuvi[i];
-		selectivity[guild][i][1] = sel_SHDadi[i];
+		selectivity[guild][i][1] = sel_SHDadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_SHDi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_SHDi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_SHDi[i];
@@ -2444,8 +2375,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_SHCi[i];
 		bm->TACamt[SHCcat_id][i][now_id] = TAC_SHCi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][SHCcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SHCcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][SHCcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SHCcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_SHCi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2457,14 +2388,14 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_SHCjuvi[i];
-		selectivity[guild][i][1] = sel_SHCadi[i];
+		selectivity[guild][i][1] = sel_SHCadi[i];				
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_SHCi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_SHCi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_SHCi[i];
 		bm->SP_FISHERYprms[guild][i][FC_reportscale_id] = reportscale_SHCi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch_id] = co_sp_catch_SHCi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch2_id] = co_sp_catch2_SHCi[i];
-		bm->SP_FISHERYprms[guild][i][prop_spawn_close_id] = prop_spawn_close_SHCi[i];
+		bm->SP_FISHERYprms[guild][i][prop_spawn_close_id] = prop_spawn_close_SHCi[i];	
 
 		guild = SHP_id;
 		bm->SP_FISHERYprms[guild][i][sel_id] = sel_SHPi[i];
@@ -2498,7 +2429,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->TACamt[SHPcat_id][i][now_id] = TAC_SHPi[i];
 		for(bim=0; bim<6; bim++)
 			bm->BiTACamt[bim][SHPcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SHPcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_SHPi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2510,10 +2441,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_SHPjuvi[i];
-		selectivity[guild][i][1] = sel_SHPadi[i];
+		selectivity[guild][i][1] = sel_SHPadi[i];				
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_SHPi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_SHPi[i];
-		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_SHPi[i];
+		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_SHPi[i];	
 		bm->SP_FISHERYprms[guild][i][FC_reportscale_id] = reportscale_SHPi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch_id] = co_sp_catch_SHPi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch2_id] = co_sp_catch2_SHPi[i];
@@ -2550,8 +2481,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_SHRi[i];
 		bm->TACamt[SHRcat_id][i][now_id] = TAC_SHRi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][SHRcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SHRcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][SHRcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SHRcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_SHRi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2563,10 +2494,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_SHRjuvi[i];
-		selectivity[guild][i][1] = sel_SHRadi[i];
+		selectivity[guild][i][1] = sel_SHRadi[i];				
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_SHRi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_SHRi[i];
-		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_SHRi[i];
+		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_SHRi[i];	
 		bm->SP_FISHERYprms[guild][i][FC_reportscale_id] = reportscale_SHRi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch_id] = co_sp_catch_SHRi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch2_id] = co_sp_catch2_SHRi[i];
@@ -2603,8 +2534,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_SSKi[i];
 		bm->TACamt[SSKcat_id][i][now_id] = TAC_SSKi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][SSKcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SSKcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][SSKcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SSKcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_SSKi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2616,7 +2547,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_SSKjuvi[i];
-		selectivity[guild][i][1] = sel_SSKadi[i];
+		selectivity[guild][i][1] = sel_SSKadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_SSKi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_SSKi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_SSKi[i];
@@ -2656,8 +2587,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_SBi[i];
 		bm->TACamt[SBcat_id][i][now_id] = TAC_SBi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][SBcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SBcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][SBcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SBcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_SBi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2669,10 +2600,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_SBjuvi[i];
-		selectivity[guild][i][1] = sel_SBadi[i];
+		selectivity[guild][i][1] = sel_SBadi[i];				
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_SBi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_SBi[i];
-		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_SBi[i];
+		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_SBi[i];	
 		bm->SP_FISHERYprms[guild][i][FC_reportscale_id] = reportscale_SBi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch_id] = co_sp_catch_SBi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch2_id] = co_sp_catch2_SBi[i];
@@ -2709,8 +2640,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_SPi[i];
 		bm->TACamt[SPcat_id][i][now_id] = TAC_SPi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][SPcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SPcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][SPcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[SPcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_SPi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2722,7 +2653,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_SPjuvi[i];
-		selectivity[guild][i][1] = sel_SPadi[i];
+		selectivity[guild][i][1] = sel_SPadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_SPi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_SPi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_SPi[i];
@@ -2762,8 +2693,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_REPi[i];
 		bm->TACamt[REPcat_id][i][now_id] = TAC_REPi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][REPcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[REPcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][REPcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[REPcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_REPi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2775,7 +2706,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_REPjuvi[i];
-		selectivity[guild][i][1] = sel_REPadi[i];
+		selectivity[guild][i][1] = sel_REPadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_REPi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_REPi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_REPi[i];
@@ -2815,8 +2746,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_WDGi[i];
 		bm->TACamt[WDGcat_id][i][now_id] = TAC_WDGi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][WDGcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[WDGcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][WDGcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[WDGcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_WDGi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2828,7 +2759,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_WDGjuvi[i];
-		selectivity[guild][i][1] = sel_WDGadi[i];
+		selectivity[guild][i][1] = sel_WDGadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_WDGi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_WDGi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_WDGi[i];
@@ -2868,8 +2799,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_PINi[i];
 		bm->TACamt[PINcat_id][i][now_id] = TAC_PINi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][PINcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[PINcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][PINcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[PINcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_PINi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2881,7 +2812,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_PINjuvi[i];
-		selectivity[guild][i][1] = sel_PINadi[i];
+		selectivity[guild][i][1] = sel_PINadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_PINi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_PINi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_PINi[i];
@@ -2921,8 +2852,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_WHBi[i];
 		bm->TACamt[WHBcat_id][i][now_id] = TAC_WHBi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][WHBcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[WHBcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][WHBcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[WHBcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_WHBi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2934,7 +2865,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_WHBjuvi[i];
-		selectivity[guild][i][1] = sel_WHBadi[i];
+		selectivity[guild][i][1] = sel_WHBadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_WHBi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_WHBi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_WHBi[i];
@@ -2974,8 +2905,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_WHTi[i];
 		bm->TACamt[WHTcat_id][i][now_id] = TAC_WHTi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][WHTcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[WHTcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][WHTcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[WHTcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_WHTi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -2987,7 +2918,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_WHTjuvi[i];
-		selectivity[guild][i][1] = sel_WHTadi[i];
+		selectivity[guild][i][1] = sel_WHTadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_WHTi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_WHTi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_WHTi[i];
@@ -3027,8 +2958,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_WHSi[i];
 		bm->TACamt[WHScat_id][i][now_id] = TAC_WHSi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][WHScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[WHScat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][WHScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[WHScat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_WHSi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -3040,10 +2971,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_WHSjuvi[i];
-		selectivity[guild][i][1] = sel_WHSadi[i];
+		selectivity[guild][i][1] = sel_WHSadi[i];				
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_WHSi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_WHSi[i];
-		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_WHSi[i];
+		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_WHSi[i];	
 		bm->SP_FISHERYprms[guild][i][FC_reportscale_id] = reportscale_WHSi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch_id] = co_sp_catch_WHSi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch2_id] = co_sp_catch2_WHSi[i];
@@ -3076,8 +3007,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_CEPi[i];
 		bm->TACamt[CEPcat_id][i][now_id] = TAC_CEPi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][CEPcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][CEPcat_id][old_id] * bm->TACamt[CEPcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][CEPcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][CEPcat_id][old_id] * bm->TACamt[CEPcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_CEPi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -3089,7 +3020,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_CEPjuvi[i];
-		selectivity[guild][i][1] = sel_CEPadi[i];
+		selectivity[guild][i][1] = sel_CEPadi[i];					
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_CEPi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_CEPi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_CEPi[i];
@@ -3122,13 +3053,13 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_num_changes_id] = BFS_TAC_changesi[i];
 		if(bm->SP_FISHERYprms[b][i][p_escape_id] > 1)
 			warn("initBiology: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[b][i][p_escape_id], bm->spNAME[guild]);
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_BFSi[nreg]);
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_BFSi[i];
-		bm->TACamt[BFScat_id][i][now_id] = TAC_BFSi[i];
+		bm->TACamt[BFScat_id][i][now_id] = TAC_BFSi[i];					
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][BFScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BFScat_id][old_id] * bm->TACamt[BFScat_id][i][now_id];
+			bm->BiTACamt[bim][BFScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BFScat_id][old_id] * bm->TACamt[BFScat_id][i][now_id];	
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
@@ -3172,10 +3103,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_BFDi[i];
 		bm->TACamt[BFDcat_id][i][now_id] = TAC_BFDi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][BFDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BFDcat_id][old_id] * bm->TACamt[BFDcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][BFDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BFDcat_id][old_id] * bm->TACamt[BFDcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
-			bm->sp_basket[guild][nreg] = (int)(basketTAC_BFDi[nreg]);
+			bm->sp_basket[guild][nreg] = (int)(basketTAC_BFDi[nreg]);		
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
@@ -3217,12 +3148,12 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[b][i][p_escape_id] > 1)
 			warn("initBiology: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[b][i][p_escape_id], bm->spNAME[guild]);
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_BGi[i];
-		bm->TACamt[BGcat_id][i][now_id] = TAC_BGi[i];
+		bm->TACamt[BGcat_id][i][now_id] = TAC_BGi[i];			
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][BGcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BGcat_id][old_id] * bm->TACamt[BGcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][BGcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BGcat_id][old_id] * bm->TACamt[BGcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
-			bm->sp_basket[guild][nreg] = (int)(basketTAC_BGi[nreg]);
+			bm->sp_basket[guild][nreg] = (int)(basketTAC_BGi[nreg]);		
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
@@ -3266,10 +3197,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_BMSi[i];
 		bm->TACamt[BMScat_id][i][now_id] = TAC_BMSi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][BMScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BMScat_id][old_id] * bm->TACamt[BMScat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][BMScat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BMScat_id][old_id] * bm->TACamt[BMScat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
-			bm->sp_basket[guild][nreg] = (int)(basketTAC_BMSi[nreg]);
+			bm->sp_basket[guild][nreg] = (int)(basketTAC_BMSi[nreg]);		
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
@@ -3313,10 +3244,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_BMDi[i];
 		bm->TACamt[BMDcat_id][i][now_id] = TAC_BMDi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][BMDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BMDcat_id][old_id] * bm->TACamt[BMDcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][BMDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BMDcat_id][old_id] * bm->TACamt[BMDcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
-			bm->sp_basket[guild][nreg] = (int)(basketTAC_BMDi[nreg]);
+			bm->sp_basket[guild][nreg] = (int)(basketTAC_BMDi[nreg]);		
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
@@ -3357,7 +3288,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_num_changes_id] = ZG_TAC_changesi[i];
 		if(bm->SP_FISHERYprms[b][i][p_escape_id] > 1)
 			warn("initBiology: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[b][i][p_escape_id], bm->spNAME[guild]);
-		bm->SP_FISHERYprms[guild][i][TAC_id] = MAXDOUBLE;
+		bm->SP_FISHERYprms[guild][i][TAC_id] = MAXDOUBLE;				
 		bm->TACamt[ZGcat_id][i][now_id] = 1000000000000.0;
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
@@ -3366,7 +3297,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = 1000000000000.0;
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_ZGi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_ZGi[i];
-		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_ZGi[i];
+		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_ZGi[i];	
 		bm->SP_FISHERYprms[guild][i][FC_reportscale_id] = reportscale_ZGi[i];
 		bm->SP_FISHERYprms[guild][i][incidmort_id] = bm->invert_incidmort;
 
@@ -3393,8 +3324,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_num_changes_id] = BC_TAC_changesi[i];
 		if(bm->SP_FISHERYprms[b][i][p_escape_id] > 1)
 			warn("initBiology: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[b][i][p_escape_id], bm->spNAME[guild]);
-		bm->SP_FISHERYprms[guild][i][TAC_id] = MAXDOUBLE;
-		bm->TACamt[BCcat_id][i][now_id] = 1000000000000.0;
+		bm->SP_FISHERYprms[guild][i][TAC_id] = MAXDOUBLE;				
+		bm->TACamt[BCcat_id][i][now_id] = 1000000000000.0;		
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
@@ -3432,10 +3363,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_BDi[i];
 		bm->TACamt[BDcat_id][i][now_id] = TAC_BDi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][BDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BDcat_id][old_id] * bm->TACamt[BDcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][BDcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BDcat_id][old_id] * bm->TACamt[BDcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
-			bm->sp_basket[guild][nreg] = (int)(basketTAC_BDi[nreg]);
+			bm->sp_basket[guild][nreg] = (int)(basketTAC_BDi[nreg]);		
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
@@ -3479,19 +3410,16 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_MAi[i];
 		bm->TACamt[MAcat_id][i][now_id] = TAC_MAi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][MAcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][MAcat_id][old_id] * bm->TACamt[MAcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][MAcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][MAcat_id][old_id] * bm->TACamt[MAcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
-			bm->sp_basket[guild][nreg] = (int)(basketTAC_MAi[nreg]);
+			bm->sp_basket[guild][nreg] = (int)(basketTAC_MAi[nreg]);		
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
-		
 		if(bm->FISHERYprms[i][flagmanage_id] < 2)
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = 1000000000000.0;
-		
-		bm->SP_FISHERYprms[guild][i][trip_lim_id] = TripLimit_MAi[i];
-		
+				bm->SP_FISHERYprms[guild][i][trip_lim_id] = TripLimit_MAi[i];
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_MAi[i];
@@ -3526,8 +3454,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_num_changes_id] = SG_TAC_changesi[i];
 		if(bm->SP_FISHERYprms[b][i][p_escape_id] > 1)
 			warn("initBiology: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[b][i][p_escape_id], bm->spNAME[guild]);
-		bm->SP_FISHERYprms[guild][i][TAC_id] = MAXDOUBLE;
-		bm->TACamt[SGcat_id][i][now_id] = 1000000000000.0;
+		bm->SP_FISHERYprms[guild][i][TAC_id] = MAXDOUBLE;				
+		bm->TACamt[SGcat_id][i][now_id] = 1000000000000.0;		
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
@@ -3565,10 +3493,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_BFFi[i];
 		bm->TACamt[BFFcat_id][i][now_id] = TAC_BFFi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][BFFcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BFFcat_id][old_id] * bm->TACamt[BFFcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][BFFcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BFFcat_id][old_id] * bm->TACamt[BFFcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
-			bm->sp_basket[guild][nreg] = (int)(basketTAC_BFFi[nreg]);
+			bm->sp_basket[guild][nreg] = (int)(basketTAC_BFFi[nreg]);		
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
@@ -3613,8 +3541,8 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_PWNi[i];
 		bm->TACamt[PWNcat_id][i][now_id] = TAC_PWNi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][PWNcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][PWNcat_id][old_id] * bm->TACamt[PWNcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][PWNcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][PWNcat_id][old_id] * bm->TACamt[PWNcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_PWNi[nreg]);
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
@@ -3626,14 +3554,14 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
 		selectivity[guild][i][0] = sel_PWNjuvi[i];
-		selectivity[guild][i][1] = sel_PWNadi[i];
+		selectivity[guild][i][1] = sel_PWNadi[i];		
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_PWNi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_PWNi[i];
-		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_PWNi[i];
+		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_PWNi[i];	
 		bm->SP_FISHERYprms[guild][i][FC_reportscale_id] = reportscale_PWNi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch_id] = co_sp_catch_PWNi[i];
 		bm->SP_FISHERYprms[guild][i][co_sp_catch2_id] = co_sp_catch2_PWNi[i];
-		bm->SP_FISHERYprms[guild][i][incidmort_id] = bm->invert_incidmort;
+		bm->SP_FISHERYprms[guild][i][incidmort_id] = bm->invert_incidmort;		
 		bm->SP_FISHERYprms[guild][i][prop_spawn_close_id] = prop_spawn_close_PWNi[i];
 
 		guild = BMLguild_id;
@@ -3662,10 +3590,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_BMLi[i];
 		bm->TACamt[BMLcat_id][i][now_id] = TAC_BMLi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][BMLcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BMLcat_id][old_id] * bm->TACamt[BMLcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][BMLcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][BMLcat_id][old_id] * bm->TACamt[BMLcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
-			bm->sp_basket[guild][nreg] = (int)(basketTAC_BMLi[nreg]);
+			bm->sp_basket[guild][nreg] = (int)(basketTAC_BMLi[nreg]);		
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
@@ -3709,10 +3637,10 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_id] = TAC_ZLi[i];
 		bm->TACamt[ZLcat_id][i][now_id] = TAC_ZLi[i];
 		for(bim=0; bim<6; bim++)
-			bm->BiTACamt[bim][ZLcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][ZLcat_id][old_id] * bm->TACamt[ZLcat_id][i][now_id];
-		nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+			bm->BiTACamt[bim][ZLcat_id][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][ZLcat_id][old_id] * bm->TACamt[ZLcat_id][i][now_id];	
+		nstock = (int)(bm->SP_prms[guild][basket_size_id]); 
 		for(nreg=0; nreg<nstock; nreg++)
-			bm->sp_basket[guild][nreg] = (int)(basketTAC_ZLi[nreg]);
+			bm->sp_basket[guild][nreg] = (int)(basketTAC_ZLi[nreg]);		
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
@@ -3729,7 +3657,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][co_sp_catch2_id] = co_sp_catch2_ZLi[i];
 		bm->SP_FISHERYprms[guild][i][incidmort_id] = bm->invert_incidmort;
 		bm->SP_FISHERYprms[guild][i][prop_spawn_close_id] = prop_spawn_close_ZLi[i];
-
+		
 		guild = MBguild_id;
 		bm->SP_FISHERYprms[guild][i][sel_id] = sel_MBi[i];
 		bm->SP_FISHERYprms[guild][i][flagQchange_id] = flagQchange_MBi[i];
@@ -3753,25 +3681,19 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][TAC_num_changes_id] = MB_TAC_changesi[i];
 		if(bm->SP_FISHERYprms[b][i][p_escape_id] > 1)
 			warn("initBiology: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[b][i][p_escape_id], bm->spNAME[guild]);
-		bm->SP_FISHERYprms[guild][i][TAC_id] = MAXDOUBLE;
+		bm->SP_FISHERYprms[guild][i][TAC_id] = MAXDOUBLE;						
 		bm->TACamt[MBcat_id][i][now_id] = 1000000000000.0;
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
-		
 		if(bm->FISHERYprms[i][flagmanage_id] < 2)
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = 1000000000000.0;
-
-		printf("bm->FISHERYprms[%d][flagmanage_id = %f\n",i,  bm->FISHERYprms[i][flagmanage_id]);
-		printf("bm->SP_FISHERYprms[guild][%d][catch_allowed] = %f\n", i, bm->SP_FISHERYprms[guild][i][catch_allowed]);
-		
 		bm->SP_FISHERYprms[guild][i][flagimposecatch_id] = flagimposecatch_MBi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchstart_id] = imposecatchstart_MBi[i];
 		bm->SP_FISHERYprms[guild][i][imposecatchend_id] = imposecatchend_MBi[i];
 		bm->SP_FISHERYprms[guild][i][FC_reportscale_id] = reportscale_MBi[i];
 		bm->SP_FISHERYprms[guild][i][incidmort_id] = bm->invert_incidmort;
-
-		//TODO: Can also move these calculations into the function.
+		
 		/* Convert TACs from tonnes to kg */
 		for(guild=0; guild<bm->K_num_impacted_sp; guild++){
 			spid = bm->SPid[guild];
@@ -3781,23 +3703,26 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 				bm->SP_FISHERYprms[spid][i][TAC_id] *= 1000.0;
 				bm->TACamt[guild][i][now_id] *= 1000.0;
 				for(bim=0; bim<6; bim++){
-					bm->BiTACamt[bim][spid][i][now_id] *= 1000.0;
+					bm->BiTACamt[bim][spid][i][now_id] *= 1000.0;	
 				}
 			}
 
 			/* Convert catch_allowed from tonnes to mg */
-			if(bm->SP_FISHERYprms[sp][i][catch_allowed] < 1000000000000.0)
-				bm->SP_FISHERYprms[sp][i][catch_allowed] *= (t_2_mg / bm->X_CN);
+			if(bm->SP_FISHERYprms[guild][i][catch_allowed] < 1000000000000.0){
+				bm->SP_FISHERYprms[guild][i][catch_allowed] *= (t_2_mg / bm->X_CN);
+				/* Identify fisheries participating in quotas (catch allowed set to TAC so use catch allowed here) */
+				bm->inQuota[i][guild] = 1;
+			}
 
 			/* Find out what setting of flagimpose global should be */
 			for(nimp=0; nimp <K_num_impose_classes; nimp++){
 				if(bm->SP_FISHERYprms[guild][i][flagimposecatch_id] > 0)
 					impose_classes[nimp] += 1;
-			}
+			}		
 		}
-
+		
 		/* Gear conflict array */
-		//TODO: Move into function parameters = the id and the gear_conflict array.
+		gear_conflict[midwcCEP_id][i] = gear_conflict_midwcCEPi[i];
 		gear_conflict[jigCEP_id][i] = gear_conflict_jigCEPi[i];
 		gear_conflict[midwcFP_id][i] = gear_conflict_midwcFPi[i];
 		gear_conflict[dredgeBFS_id][i] = gear_conflict_dredgeBFSi[i];
@@ -3830,7 +3755,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		gear_conflict[netFDE_id][i] = gear_conflict_netFDEi[i];
 		gear_conflict[midwcPWN_id][i] = gear_conflict_midwcPWNi[i];
 		gear_conflict[mowMA_id][i] = gear_conflict_mowMAi[i];
-
+		
 		if(!i)
 			bm->FISHERYprms[i][flagconflict_id] = 0;
 		for(fishery_id=0; fishery_id<nfleets; fishery_id++){
@@ -3866,12 +3791,16 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		for(sp=0; sp<bm->K_num_fished_sp; sp++){
 			spid = bm->SPid[sp];
 			flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+
 			if(flag_sp){
 				totTAC = 0;
 				fprintf(llogfp,"Time: %e %s", bm->dayt, bm->spNAME[spid]);
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
-					totTAC += bm->TACamt[sp][nf][now_id];
-					fprintf(llogfp," %s=%e", bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id]);
+					in_quota = bm->inQuota[nf][sp];
+					if(in_quota){
+						totTAC += bm->TACamt[sp][nf][now_id];
+						fprintf(llogfp," %s=%e", bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id]);
+					}
 				}
 				if(totTAC < 0)
 					totTAC = 0;
@@ -3926,7 +3855,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_prms[BFDguild_id][b] = co_sp_BFDi[i];
 		bm->SP_prms[BGguild_id][b] = co_sp_BGi[i];
 		bm->SP_prms[BMSguild_id][b] = co_sp_BMSi[i];
-		bm->SP_prms[BMDguild_id][b] = co_sp_BMDi[i];
+		bm->SP_prms[BMDguild_id][b] = co_sp_BMDi[i]; 
 		bm->SP_prms[BMLguild_id][b] = co_sp_BMLi[i];
 		bm->SP_prms[CEPguild_id][b] = co_sp_CEPi[i];
 		bm->SP_prms[PWNguild_id][b] = co_sp_PWNi[i];
@@ -3940,14 +3869,14 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		for(b=0; b<nfleets; b++){
 			bm->TACamt[sp][b][old_id] = bm->TACamt[sp][b][now_id];
 			for(bim=0; bim<6; bim++){
-				bm->BiTACamt[bim][sp][b][old_id] = bm->BiTACamt[bim][sp][b][now_id];
+				bm->BiTACamt[bim][sp][b][old_id] = bm->BiTACamt[bim][sp][b][now_id];	
 			}
 		}
 	}
 
 
-	/* Set flag to say whether any catch imposed on the group and check
-	   whether discarding settings make sense if imposing catch */
+	/* Set flag to say whether any catch imposed on the group and check 
+	   whether discarding settings make sense if imposing catch */ 
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		for(i=0;i<bm->K_num_fisheries; i++){
 			/* Check if catch imposed */
@@ -4009,7 +3938,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 			bm->SP_prms[sp][BrefB_id] = bm->forage_refB;
 			bm->SP_prms[sp][BrefC_id] = bm->forage_refC;
 			bm->SP_prms[sp][BrefD_id] = bm->forage_refD;
-			bm->SP_prms[sp][Blim_id] = bm->forage_lim_ref;
+			bm->SP_prms[sp][Blim_id] = bm->forage_lim_ref;			
 		}
 	}
 
@@ -4059,7 +3988,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 			bm->CatchTS_agedistrib[i][WHB_id][b] = CatchTS_agedistribWHBi[b];
 			bm->CatchTS_agedistrib[i][WHS_id][b] = CatchTS_agedistribWHSi[b];
 			bm->CatchTS_agedistrib[i][WHT_id][b] = CatchTS_agedistribWHTi[b];
-
+				
 			bm->DiscardTS_agedistrib[i][FPS_id][b] = DiscardTS_agedistribFPSi[b];
 			bm->DiscardTS_agedistrib[i][FPL_id][b] = DiscardTS_agedistribFPLi[b];
 			bm->DiscardTS_agedistrib[i][FPO_id][b] = DiscardTS_agedistribFPOi[b];
@@ -4123,53 +4052,53 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Load regional TAC distributions */
 	for(i=0; i<bm->K_num_reg; i++){
-		bm->RegionalData[FPScat_id][i][reg_catch_id] = RegTAC_FPSi[i];
-		bm->RegionalData[FPLcat_id][i][reg_catch_id] = RegTAC_FPLi[i];
-		bm->RegionalData[FPOcat_id][i][reg_catch_id] = RegTAC_FPOi[i];
-		bm->RegionalData[FVDcat_id][i][reg_catch_id] = RegTAC_FVDi[i];
-		bm->RegionalData[FVVcat_id][i][reg_catch_id] = RegTAC_FVVi[i];
-		bm->RegionalData[FVScat_id][i][reg_catch_id] = RegTAC_FVSi[i];
-		bm->RegionalData[FVBcat_id][i][reg_catch_id] = RegTAC_FVBi[i];
-		bm->RegionalData[FVTcat_id][i][reg_catch_id] = RegTAC_FVTi[i];
-		bm->RegionalData[FVOcat_id][i][reg_catch_id] = RegTAC_FVOi[i];
-		bm->RegionalData[FMMcat_id][i][reg_catch_id] = RegTAC_FMMi[i];
-		bm->RegionalData[FMNcat_id][i][reg_catch_id] = RegTAC_FMNi[i];
-		bm->RegionalData[FBPcat_id][i][reg_catch_id] = RegTAC_FBPi[i];
-		bm->RegionalData[FDDcat_id][i][reg_catch_id] = RegTAC_FDDi[i];
-		bm->RegionalData[FDScat_id][i][reg_catch_id] = RegTAC_FDSi[i];
-		bm->RegionalData[FDBcat_id][i][reg_catch_id] = RegTAC_FDBi[i];
-		bm->RegionalData[FDCcat_id][i][reg_catch_id] = RegTAC_FDCi[i];
-		bm->RegionalData[FDOcat_id][i][reg_catch_id] = RegTAC_FDOi[i];
-		bm->RegionalData[FDEcat_id][i][reg_catch_id] = RegTAC_FDEi[i];
-		bm->RegionalData[FDFcat_id][i][reg_catch_id] = RegTAC_FDFi[i];
-		bm->RegionalData[FDMcat_id][i][reg_catch_id] = RegTAC_FDMi[i];
-		bm->RegionalData[FDPcat_id][i][reg_catch_id] = RegTAC_FDPi[i];
-		bm->RegionalData[SHBcat_id][i][reg_catch_id] = RegTAC_SHBi[i];
-		bm->RegionalData[SHDcat_id][i][reg_catch_id] = RegTAC_SHDi[i];
-		bm->RegionalData[SHCcat_id][i][reg_catch_id] = RegTAC_SHCi[i];
+		bm->RegionalData[FPScat_id][i][reg_catch_id] = RegTAC_FPSi[i];	
+		bm->RegionalData[FPLcat_id][i][reg_catch_id] = RegTAC_FPLi[i];	
+		bm->RegionalData[FPOcat_id][i][reg_catch_id] = RegTAC_FPOi[i];	
+		bm->RegionalData[FVDcat_id][i][reg_catch_id] = RegTAC_FVDi[i];	
+		bm->RegionalData[FVVcat_id][i][reg_catch_id] = RegTAC_FVVi[i];	
+		bm->RegionalData[FVScat_id][i][reg_catch_id] = RegTAC_FVSi[i];	
+		bm->RegionalData[FVBcat_id][i][reg_catch_id] = RegTAC_FVBi[i];	
+		bm->RegionalData[FVTcat_id][i][reg_catch_id] = RegTAC_FVTi[i];	
+		bm->RegionalData[FVOcat_id][i][reg_catch_id] = RegTAC_FVOi[i];	
+		bm->RegionalData[FMMcat_id][i][reg_catch_id] = RegTAC_FMMi[i];	
+		bm->RegionalData[FMNcat_id][i][reg_catch_id] = RegTAC_FMNi[i];	
+		bm->RegionalData[FBPcat_id][i][reg_catch_id] = RegTAC_FBPi[i];	
+		bm->RegionalData[FDDcat_id][i][reg_catch_id] = RegTAC_FDDi[i];	
+		bm->RegionalData[FDScat_id][i][reg_catch_id] = RegTAC_FDSi[i];	
+		bm->RegionalData[FDBcat_id][i][reg_catch_id] = RegTAC_FDBi[i];	
+		bm->RegionalData[FDCcat_id][i][reg_catch_id] = RegTAC_FDCi[i];	
+		bm->RegionalData[FDOcat_id][i][reg_catch_id] = RegTAC_FDOi[i];	
+		bm->RegionalData[FDEcat_id][i][reg_catch_id] = RegTAC_FDEi[i];	
+		bm->RegionalData[FDFcat_id][i][reg_catch_id] = RegTAC_FDFi[i];	
+		bm->RegionalData[FDMcat_id][i][reg_catch_id] = RegTAC_FDMi[i];	
+		bm->RegionalData[FDPcat_id][i][reg_catch_id] = RegTAC_FDPi[i];	
+		bm->RegionalData[SHBcat_id][i][reg_catch_id] = RegTAC_SHBi[i];	
+		bm->RegionalData[SHDcat_id][i][reg_catch_id] = RegTAC_SHDi[i];	
+		bm->RegionalData[SHCcat_id][i][reg_catch_id] = RegTAC_SHCi[i];	
 		bm->RegionalData[SHPcat_id][i][reg_catch_id] = RegTAC_SHPi[i];
-		bm->RegionalData[SHRcat_id][i][reg_catch_id] = RegTAC_SHRi[i];
-		bm->RegionalData[SSKcat_id][i][reg_catch_id] = RegTAC_SSKi[i];
-		bm->RegionalData[SBcat_id][i][reg_catch_id] = RegTAC_SBi[i];
-		bm->RegionalData[SPcat_id][i][reg_catch_id] = RegTAC_SPi[i];
-		bm->RegionalData[REPcat_id][i][reg_catch_id] = RegTAC_REPi[i];
-		bm->RegionalData[WDGcat_id][i][reg_catch_id] = RegTAC_WDGi[i];
-		bm->RegionalData[PINcat_id][i][reg_catch_id] = RegTAC_PINi[i];
-		bm->RegionalData[WHBcat_id][i][reg_catch_id] = RegTAC_WHBi[i];
-		bm->RegionalData[WHTcat_id][i][reg_catch_id] = RegTAC_WHTi[i];
-		bm->RegionalData[WHScat_id][i][reg_catch_id] = RegTAC_WHSi[i];
-		bm->RegionalData[CEPcat_id][i][reg_catch_id] = RegTAC_CEPi[i];
-		bm->RegionalData[BFScat_id][i][reg_catch_id] = RegTAC_BFSi[i];
-		bm->RegionalData[BFDcat_id][i][reg_catch_id] = RegTAC_BFDi[i];
-		bm->RegionalData[BGcat_id][i][reg_catch_id] = RegTAC_BGi[i];
-		bm->RegionalData[BMScat_id][i][reg_catch_id] = RegTAC_BMSi[i];
-		bm->RegionalData[BMDcat_id][i][reg_catch_id] = RegTAC_BMDi[i];
-		bm->RegionalData[BDcat_id][i][reg_catch_id] = RegTAC_BDi[i];
-		bm->RegionalData[MAcat_id][i][reg_catch_id] = RegTAC_MAi[i];
-		bm->RegionalData[BFFcat_id][i][reg_catch_id] = RegTAC_BFFi[i];
-		bm->RegionalData[PWNcat_id][i][reg_catch_id] = RegTAC_PWNi[i];
-		bm->RegionalData[BMLcat_id][i][reg_catch_id] = RegTAC_BMLi[i];
-		bm->RegionalData[ZLcat_id][i][reg_catch_id] = RegTAC_ZLi[i];
+		bm->RegionalData[SHRcat_id][i][reg_catch_id] = RegTAC_SHRi[i];	
+		bm->RegionalData[SSKcat_id][i][reg_catch_id] = RegTAC_SSKi[i];	
+		bm->RegionalData[SBcat_id][i][reg_catch_id] = RegTAC_SBi[i];	
+		bm->RegionalData[SPcat_id][i][reg_catch_id] = RegTAC_SPi[i];	
+		bm->RegionalData[REPcat_id][i][reg_catch_id] = RegTAC_REPi[i];	
+		bm->RegionalData[WDGcat_id][i][reg_catch_id] = RegTAC_WDGi[i];	
+		bm->RegionalData[PINcat_id][i][reg_catch_id] = RegTAC_PINi[i];	
+		bm->RegionalData[WHBcat_id][i][reg_catch_id] = RegTAC_WHBi[i];	
+		bm->RegionalData[WHTcat_id][i][reg_catch_id] = RegTAC_WHTi[i];	
+		bm->RegionalData[WHScat_id][i][reg_catch_id] = RegTAC_WHSi[i];	
+		bm->RegionalData[CEPcat_id][i][reg_catch_id] = RegTAC_CEPi[i];	
+		bm->RegionalData[BFScat_id][i][reg_catch_id] = RegTAC_BFSi[i];	
+		bm->RegionalData[BFDcat_id][i][reg_catch_id] = RegTAC_BFDi[i];	
+		bm->RegionalData[BGcat_id][i][reg_catch_id] = RegTAC_BGi[i];	
+		bm->RegionalData[BMScat_id][i][reg_catch_id] = RegTAC_BMSi[i];	
+		bm->RegionalData[BMDcat_id][i][reg_catch_id] = RegTAC_BMDi[i];	
+		bm->RegionalData[BDcat_id][i][reg_catch_id] = RegTAC_BDi[i];	
+		bm->RegionalData[MAcat_id][i][reg_catch_id] = RegTAC_MAi[i];	
+		bm->RegionalData[BFFcat_id][i][reg_catch_id] = RegTAC_BFFi[i];	
+		bm->RegionalData[PWNcat_id][i][reg_catch_id] = RegTAC_PWNi[i];	
+		bm->RegionalData[BMLcat_id][i][reg_catch_id] = RegTAC_BMLi[i];	
+		bm->RegionalData[ZLcat_id][i][reg_catch_id] = RegTAC_ZLi[i];	
 	}
 
 	for(i=0; i<nfleets; i++){
@@ -4178,52 +4107,52 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 				FFCDR[FPS_id][i][b] = FFCDR_FPSchrtBi[b];
 			else
 				FFCDR[FPS_id][i][b] = FFCDR_FPSchrti[b];
-
+			
 			if(FC_caseFPLi[i])
 				FFCDR[FPL_id][i][b] = FFCDR_FPLchrtBi[b];
 			else
 				FFCDR[FPL_id][i][b] = FFCDR_FPLchrti[b];
-
+			
 			if(FC_caseFPOi[i])
 				FFCDR[FPO_id][i][b] = FFCDR_FPOchrtBi[b];
 			else
 				FFCDR[FPO_id][i][b] = FFCDR_FPOchrti[b];
-
+			
 			if(FC_caseFVDi[i])
 				FFCDR[FVD_id][i][b] = FFCDR_FVDchrtBi[b];
 			else
 				FFCDR[FVD_id][i][b] = FFCDR_FVDchrti[b];
-
+			
 			if(FC_caseFVVi[i])
 				FFCDR[FVV_id][i][b] = FFCDR_FVVchrtBi[b];
 			else
 				FFCDR[FVV_id][i][b] = FFCDR_FVVchrti[b];
-
+			
 			if(FC_caseFVSi[i])
 				FFCDR[FVS_id][i][b] = FFCDR_FVSchrtBi[b];
 			else
 				FFCDR[FVS_id][i][b] = FFCDR_FVSchrti[b];
-
+			
 			if(FC_caseFVTi[i])
 				FFCDR[FVT_id][i][b] = FFCDR_FVTchrtBi[b];
 			else
 				FFCDR[FVT_id][i][b] = FFCDR_FVTchrti[b];
-
+			
 			if(FC_caseFVOi[i])
 				FFCDR[FVO_id][i][b] = FFCDR_FVOchrtBi[b];
 			else
 				FFCDR[FVO_id][i][b] = FFCDR_FVOchrti[b];
-
+			
 			if(FC_caseFVBi[i])
 				FFCDR[FVB_id][i][b] = FFCDR_FVBchrtBi[b];
 			else
 				FFCDR[FVB_id][i][b] = FFCDR_FVBchrti[b];
-
+			
 			if(FC_caseFMMi[i])
 				FFCDR[FMM_id][i][b] = FFCDR_FMMchrtBi[b];
 			else
 				FFCDR[FMM_id][i][b] = FFCDR_FMMchrti[b];
-
+			
 			if(FC_caseFMNi[i])
 				FFCDR[FMN_id][i][b] = FFCDR_FMNchrtBi[b];
 			else
@@ -4233,117 +4162,117 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 				FFCDR[FBP_id][i][b] = FFCDR_FBPchrtBi[b];
 			else
 				FFCDR[FBP_id][i][b] = FFCDR_FBPchrti[b];
-
+			
 			if(FC_caseFDSi[i])
 				FFCDR[FDS_id][i][b] = FFCDR_FDSchrtBi[b];
 			else
 				FFCDR[FDS_id][i][b] = FFCDR_FDSchrti[b];
-
+			
 			if(FC_caseFDDi[i])
 				FFCDR[FDD_id][i][b] = FFCDR_FDDchrtBi[b];
 			else
 				FFCDR[FDD_id][i][b] = FFCDR_FDDchrti[b];
-
+			
 			if(FC_caseFDBi[i])
 				FFCDR[FDB_id][i][b] = FFCDR_FDBchrtBi[b];
 			else
 				FFCDR[FDB_id][i][b] = FFCDR_FDBchrti[b];
-
+			
 			if(FC_caseFDCi[i])
 				FFCDR[FDC_id][i][b] = FFCDR_FDCchrtBi[b];
 			else
 				FFCDR[FDC_id][i][b] = FFCDR_FDCchrti[b];
-
+			
 			if(FC_caseFDOi[i])
 				FFCDR[FDO_id][i][b] = FFCDR_FDOchrtBi[b];
 			else
 				FFCDR[FDO_id][i][b] = FFCDR_FDOchrti[b];
-
+			
 			if(FC_caseFDEi[i])
 				FFCDR[FDE_id][i][b] = FFCDR_FDEchrtBi[b];
 			else
 				FFCDR[FDE_id][i][b] = FFCDR_FDEchrti[b];
-
+			
 			if(FC_caseFDFi[i])
 				FFCDR[FDF_id][i][b] = FFCDR_FDFchrtBi[b];
 			else
 				FFCDR[FDF_id][i][b] = FFCDR_FDFchrti[b];
-
+			
 			if(FC_caseFDMi[i])
 				FFCDR[FDM_id][i][b] = FFCDR_FDMchrtBi[b];
 			else
 				FFCDR[FDM_id][i][b] = FFCDR_FDMchrti[b];
-
+			
 			if(FC_caseFDPi[i])
 				FFCDR[FDP_id][i][b] = FFCDR_FDPchrtBi[b];
 			else
 				FFCDR[FDP_id][i][b] = FFCDR_FDPchrti[b];
-
+			
 			if(FC_caseSHBi[i])
 				FFCDR[SHB_id][i][b] = FFCDR_SHBchrtBi[b];
 			else
 				FFCDR[SHB_id][i][b] = FFCDR_SHBchrti[b];
-
+			
 			if(FC_caseSHDi[i])
 				FFCDR[SHD_id][i][b] = FFCDR_SHDchrtBi[b];
 			else
 				FFCDR[SHD_id][i][b] = FFCDR_SHDchrti[b];
-
+			
 			if(FC_caseSHCi[i])
 				FFCDR[SHC_id][i][b] = FFCDR_SHCchrtBi[b];
 			else
 				FFCDR[SHC_id][i][b] = FFCDR_SHCchrti[b];
-
+			
 			if(FC_caseSHPi[i])
 				FFCDR[SHP_id][i][b] = FFCDR_SHPchrtBi[b];
 			else
 				FFCDR[SHP_id][i][b] = FFCDR_SHPchrti[b];
-
+			
 			if(FC_caseSHRi[i])
 				FFCDR[SHR_id][i][b] = FFCDR_SHRchrtBi[b];
 			else
 				FFCDR[SHR_id][i][b] = FFCDR_SHRchrti[b];
-
+			
 			if(FC_caseSSKi[i])
 				FFCDR[SSK_id][i][b] = FFCDR_SSKchrtBi[b];
 			else
 				FFCDR[SSK_id][i][b] = FFCDR_SSKchrti[b];
-
+			
 			if(FC_caseSBi[i])
 				FFCDR[SB_id][i][b] = FFCDR_SBchrtBi[b];
 			else
 				FFCDR[SB_id][i][b] = FFCDR_SBchrti[b];
-
+			
 			if(FC_caseSPi[i])
 				FFCDR[SP_id][i][b] = FFCDR_SPchrtBi[b];
 			else
 				FFCDR[SP_id][i][b] = FFCDR_SPchrti[b];
-
+			
 			if(FC_casePINi[i])
 				FFCDR[PIN_id][i][b] = FFCDR_PINchrtBi[b];
 			else
 				FFCDR[PIN_id][i][b] = FFCDR_PINchrti[b];
-
+			
 			if(FC_caseREPi[i])
 				FFCDR[REP_id][i][b] = FFCDR_REPchrtBi[b];
 			else
 				FFCDR[REP_id][i][b] = FFCDR_REPchrti[b];
-
+			
 			if(FC_caseWDGi[i])
 				FFCDR[WDG_id][i][b] = FFCDR_WDGchrtBi[b];
 			else
 				FFCDR[WDG_id][i][b] = FFCDR_WDGchrti[b];
-
+			
 			if(FC_caseWHBi[i])
 				FFCDR[WHB_id][i][b] = FFCDR_WHBchrtBi[b];
 			else
 				FFCDR[WHB_id][i][b] = FFCDR_WHBchrti[b];
-
+			
 			if(FC_caseWHSi[i])
 				FFCDR[WHS_id][i][b] = FFCDR_WHSchrtBi[b];
 			else
 				FFCDR[WHS_id][i][b] = FFCDR_WHSchrti[b];
-
+			
 			if(FC_caseWHTi[i])
 				FFCDR[WHT_id][i][b] = FFCDR_WHTchrtBi[b];
 			else
@@ -4946,7 +4875,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 			Qchange[WHS_id][i][b][period_id] = Qchange_period_WHSi[b];
 			Qchange[WHS_id][i][b][mult_id] = Qchange_mult_WHSi[b];
 		}
-
+		
 		/* Changing fishing pressure conditions parameters */
 		for(b=0; b<mFC_max_num_changes; b++){
 			for(sp=0; sp<nimpactsp; sp++){
@@ -5473,212 +5402,212 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 			TACchange[WHS_id][i][b][start_id] = TACchange_start_WHSi[b];
 			TACchange[WHS_id][i][b][period_id] = TACchange_period_WHSi[b];
 			TACchange[WHS_id][i][b][mult_id] = TACchange_mult_WHSi[b];
-		}
+		}		
 	}
-
+	
 	for(i=0; i<SEL_max_num_changes; i++){
 		for(b=0; b<bm->K_num_fisheries; b++){
 			SELchange[b][i][start_id] = 0;
 			SELchange[b][i][selcurvechange_id] = 0;
 			SELchange[b][i][addlsm_id] = 0;
-			SELchange[b][i][addsigma_id] = 0;
-
+			SELchange[b][i][addsigma_id] = 0;		
+		
 		}
 	}
 
-	for(i=0; i<bm->FISHERYprms[midwcCEP_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcCEP_id][SEL_num_changes_id]; i++){		
 		SELchange[midwcCEP_id][i][start_id] = SELchange_start_midwcCEPi[i];
 		SELchange[midwcCEP_id][i][selcurvechange_id] = SELchange_curve_midwcCEPi[i];
 		SELchange[midwcCEP_id][i][addlsm_id] = SELchange_addlsm_midwcCEPi[i];
-		SELchange[midwcCEP_id][i][addsigma_id] = SELchange_addsigma_midwcCEPi[i];
+		SELchange[midwcCEP_id][i][addsigma_id] = SELchange_addsigma_midwcCEPi[i];		
 	}
-	for(i=0; i<bm->FISHERYprms[jigCEP_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[jigCEP_id][SEL_num_changes_id]; i++){		
 		SELchange[jigCEP_id][i][start_id] = SELchange_start_jigCEPi[i];
 		SELchange[jigCEP_id][i][selcurvechange_id] = SELchange_curve_jigCEPi[i];
 		SELchange[jigCEP_id][i][addlsm_id] = SELchange_addlsm_jigCEPi[i];
-		SELchange[jigCEP_id][i][addsigma_id] = SELchange_addsigma_jigCEPi[i];
+		SELchange[jigCEP_id][i][addsigma_id] = SELchange_addsigma_jigCEPi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[midwcFP_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcFP_id][SEL_num_changes_id]; i++){		
 		SELchange[midwcFP_id][i][start_id] = SELchange_start_midwcFPi[i];
 		SELchange[midwcFP_id][i][selcurvechange_id] = SELchange_curve_midwcFPi[i];
 		SELchange[midwcFP_id][i][addlsm_id] = SELchange_addlsm_midwcFPi[i];
 		SELchange[midwcFP_id][i][addsigma_id] = SELchange_addsigma_midwcFPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dredgeBFS_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dredgeBFS_id][SEL_num_changes_id]; i++){		
 		SELchange[dredgeBFS_id][i][start_id] = SELchange_start_dredgeBFSi[i];
 		SELchange[dredgeBFS_id][i][selcurvechange_id] = SELchange_curve_dredgeBFSi[i];
 		SELchange[dredgeBFS_id][i][addlsm_id] = SELchange_addlsm_dredgeBFSi[i];
 		SELchange[dredgeBFS_id][i][addsigma_id] = SELchange_addsigma_dredgeBFSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFD_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFD_id][SEL_num_changes_id]; i++){		
 		SELchange[netFD_id][i][start_id] = SELchange_start_netFDi[i];
 		SELchange[netFD_id][i][selcurvechange_id] = SELchange_curve_netFDi[i];
 		SELchange[netFD_id][i][addlsm_id] = SELchange_addlsm_netFDi[i];
 		SELchange[netFD_id][i][addsigma_id] = SELchange_addsigma_netFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netSH_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netSH_id][SEL_num_changes_id]; i++){		
 		SELchange[netSH_id][i][start_id] = SELchange_start_netSHi[i];
 		SELchange[netSH_id][i][selcurvechange_id] = SELchange_curve_netSHi[i];
 		SELchange[netSH_id][i][addlsm_id] = SELchange_addlsm_netSHi[i];
 		SELchange[netSH_id][i][addsigma_id] = SELchange_addsigma_netSHi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFD_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFD_id][SEL_num_changes_id]; i++){		
 		SELchange[plineFVO_id][i][start_id] = SELchange_start_plineFVOi[i];
 		SELchange[plineFVO_id][i][selcurvechange_id] = SELchange_curve_plineFVOi[i];
 		SELchange[plineFVO_id][i][addlsm_id] = SELchange_addlsm_plineFVOi[i];
 		SELchange[plineFVO_id][i][addsigma_id] = SELchange_addsigma_plineFVOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFVO_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFVO_id][SEL_num_changes_id]; i++){		
 		SELchange[pseineFVO_id][i][start_id] = SELchange_start_pseineFVOi[i];
 		SELchange[pseineFVO_id][i][selcurvechange_id] = SELchange_curve_pseineFVOi[i];
 		SELchange[pseineFVO_id][i][addlsm_id] = SELchange_addlsm_pseineFVOi[i];
 		SELchange[pseineFVO_id][i][addsigma_id] = SELchange_addsigma_pseineFVOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFP_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFP_id][SEL_num_changes_id]; i++){		
 		SELchange[pseineFP_id][i][start_id] = SELchange_start_pseineFPi[i];
 		SELchange[pseineFP_id][i][selcurvechange_id] = SELchange_curve_pseineFPi[i];
 		SELchange[pseineFP_id][i][addlsm_id] = SELchange_addlsm_pseineFPi[i];
-		SELchange[pseineFP_id][i][addsigma_id] = SELchange_addsigma_pseineFPi[i];
+		SELchange[pseineFP_id][i][addsigma_id] = SELchange_addsigma_pseineFPi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[trapBMS_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapBMS_id][SEL_num_changes_id]; i++){		
 		SELchange[trapBMS_id][i][start_id] = SELchange_start_trapBMSi[i];
 		SELchange[trapBMS_id][i][selcurvechange_id] = SELchange_curve_trapBMSi[i];
 		SELchange[trapBMS_id][i][addlsm_id] = SELchange_addlsm_trapBMSi[i];
 		SELchange[trapBMS_id][i][addsigma_id] = SELchange_addsigma_trapBMSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapFD_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapFD_id][SEL_num_changes_id]; i++){		
 		SELchange[trapFD_id][i][start_id] = SELchange_start_trapFDi[i];
 		SELchange[trapFD_id][i][selcurvechange_id] = SELchange_curve_trapFDi[i];
 		SELchange[trapFD_id][i][addlsm_id] = SELchange_addlsm_trapFDi[i];
-		SELchange[trapFD_id][i][addsigma_id] = SELchange_addsigma_trapFDi[i];
+		SELchange[trapFD_id][i][addsigma_id] = SELchange_addsigma_trapFDi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlBMS_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlBMS_id][SEL_num_changes_id]; i++){		
 		SELchange[dtrawlBMS_id][i][start_id] = SELchange_start_dtrawlBMSi[i];
 		SELchange[dtrawlBMS_id][i][selcurvechange_id] = SELchange_curve_dtrawlBMSi[i];
 		SELchange[dtrawlBMS_id][i][addlsm_id] = SELchange_addlsm_dtrawlBMSi[i];
 		SELchange[dtrawlBMS_id][i][addsigma_id] = SELchange_addsigma_dtrawlBMSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlCEP_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlCEP_id][SEL_num_changes_id]; i++){		
 		SELchange[dtrawlCEP_id][i][start_id] = SELchange_start_dtrawlCEPi[i];
 		SELchange[dtrawlCEP_id][i][selcurvechange_id] = SELchange_curve_dtrawlCEPi[i];
 		SELchange[dtrawlCEP_id][i][addlsm_id] = SELchange_addlsm_dtrawlCEPi[i];
-		SELchange[dtrawlCEP_id][i][addsigma_id] = SELchange_addsigma_dtrawlCEPi[i];
+		SELchange[dtrawlCEP_id][i][addsigma_id] = SELchange_addsigma_dtrawlCEPi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFD_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFD_id][SEL_num_changes_id]; i++){		
 		SELchange[dtrawlFD_id][i][start_id] = SELchange_start_dtrawlFDi[i];
 		SELchange[dtrawlFD_id][i][selcurvechange_id] = SELchange_curve_dtrawlFDi[i];
 		SELchange[dtrawlFD_id][i][addlsm_id] = SELchange_addlsm_dtrawlFDi[i];
-		SELchange[dtrawlFD_id][i][addsigma_id] = SELchange_addsigma_dtrawlFDi[i];
+		SELchange[dtrawlFD_id][i][addsigma_id] = SELchange_addsigma_dtrawlFDi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][SEL_num_changes_id]; i++){		
 		SELchange[dtrawlFDB_id][i][start_id] = SELchange_start_dtrawlFDBi[i];
 		SELchange[dtrawlFDB_id][i][selcurvechange_id] = SELchange_curve_dtrawlFDBi[i];
 		SELchange[dtrawlFDB_id][i][addlsm_id] = SELchange_addlsm_dtrawlFDBi[i];
-		SELchange[dtrawlFDB_id][i][addsigma_id] = SELchange_addsigma_dtrawlFDBi[i];
+		SELchange[dtrawlFDB_id][i][addsigma_id] = SELchange_addsigma_dtrawlFDBi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFDO_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFDO_id][SEL_num_changes_id]; i++){		
 		SELchange[dtrawlFDO_id][i][start_id] = SELchange_start_dtrawlFDOi[i];
 		SELchange[dtrawlFDO_id][i][selcurvechange_id] = SELchange_curve_dtrawlFDOi[i];
 		SELchange[dtrawlFDO_id][i][addlsm_id] = SELchange_addlsm_dtrawlFDOi[i];
 		SELchange[dtrawlFDO_id][i][addsigma_id] = SELchange_addsigma_dtrawlFDOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcFD_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcFD_id][SEL_num_changes_id]; i++){		
 		SELchange[midwcFD_id][i][start_id] = SELchange_start_midwcFDi[i];
 		SELchange[midwcFD_id][i][selcurvechange_id] = SELchange_curve_midwcFDi[i];
 		SELchange[midwcFD_id][i][addlsm_id] = SELchange_addlsm_midwcFDi[i];
 		SELchange[midwcFD_id][i][addsigma_id] = SELchange_addsigma_midwcFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dseineFDB_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dseineFDB_id][SEL_num_changes_id]; i++){		
 		SELchange[dseineFDB_id][i][start_id] = SELchange_start_dseineFDBi[i];
 		SELchange[dseineFDB_id][i][selcurvechange_id] = SELchange_curve_dseineFDBi[i];
 		SELchange[dseineFDB_id][i][addlsm_id] = SELchange_addlsm_dseineFDBi[i];
 		SELchange[dseineFDB_id][i][addsigma_id] = SELchange_addsigma_dseineFDBi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFD_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFD_id][SEL_num_changes_id]; i++){		
 		SELchange[dlineFD_id][i][start_id] = SELchange_start_dlineFDi[i];
 		SELchange[dlineFD_id][i][selcurvechange_id] = SELchange_curve_dlineFDi[i];
 		SELchange[dlineFD_id][i][addlsm_id] = SELchange_addlsm_dlineFDi[i];
-		SELchange[dlineFD_id][i][addsigma_id] = SELchange_addsigma_dlineFDi[i];
+		SELchange[dlineFD_id][i][addsigma_id] = SELchange_addsigma_dlineFDi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFVS_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFVS_id][SEL_num_changes_id]; i++){		
 		SELchange[dlineFVS_id][i][start_id] = SELchange_start_dlineFVSi[i];
 		SELchange[dlineFVS_id][i][selcurvechange_id] = SELchange_curve_dlineFVSi[i];
 		SELchange[dlineFVS_id][i][addlsm_id] = SELchange_addlsm_dlineFVSi[i];
-		SELchange[dlineFVS_id][i][addsigma_id] = SELchange_addsigma_dlineFVSi[i];
+		SELchange[dlineFVS_id][i][addsigma_id] = SELchange_addsigma_dlineFVSi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dlineSH_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineSH_id][SEL_num_changes_id]; i++){		
 		SELchange[dlineSH_id][i][start_id] = SELchange_start_dlineSHi[i];
 		SELchange[dlineSH_id][i][selcurvechange_id] = SELchange_curve_dlineSHi[i];
 		SELchange[dlineSH_id][i][addlsm_id] = SELchange_addlsm_dlineSHi[i];
-		SELchange[dlineSH_id][i][addsigma_id] = SELchange_addsigma_dlineSHi[i];
+		SELchange[dlineSH_id][i][addsigma_id] = SELchange_addsigma_dlineSHi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[diveBG_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[diveBG_id][SEL_num_changes_id]; i++){		
 		SELchange[diveBG_id][i][start_id] = SELchange_start_diveBGi[i];
 		SELchange[diveBG_id][i][selcurvechange_id] = SELchange_curve_diveBGi[i];
 		SELchange[diveBG_id][i][addlsm_id] = SELchange_addlsm_diveBGi[i];
-		SELchange[diveBG_id][i][addsigma_id] = SELchange_addsigma_diveBGi[i];
+		SELchange[diveBG_id][i][addsigma_id] = SELchange_addsigma_diveBGi[i];		
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFVS_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFVS_id][SEL_num_changes_id]; i++){		
 		SELchange[pseineFVS_id][i][start_id] = SELchange_start_pseineFVSi[i];
 		SELchange[pseineFVS_id][i][selcurvechange_id] = SELchange_curve_pseineFVSi[i];
 		SELchange[pseineFVS_id][i][addlsm_id] = SELchange_addlsm_pseineFVSi[i];
 		SELchange[pseineFVS_id][i][addsigma_id] = SELchange_addsigma_pseineFVSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[cullPIN_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[cullPIN_id][SEL_num_changes_id]; i++){		
 		SELchange[cullPIN_id][i][start_id] = SELchange_start_cullPINi[i];
 		SELchange[cullPIN_id][i][selcurvechange_id] = SELchange_curve_cullPINi[i];
 		SELchange[cullPIN_id][i][addlsm_id] = SELchange_addlsm_cullPINi[i];
 		SELchange[cullPIN_id][i][addsigma_id] = SELchange_addsigma_cullPINi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[recfish_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[recfish_id][SEL_num_changes_id]; i++){		
 		SELchange[recfish_id][i][start_id] = SELchange_start_RECi[i];
 		SELchange[recfish_id][i][selcurvechange_id] = SELchange_curve_RECi[i];
 		SELchange[recfish_id][i][addlsm_id] = SELchange_addlsm_RECi[i];
 		SELchange[recfish_id][i][addsigma_id] = SELchange_addsigma_RECi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[ptrawlPWN_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[ptrawlPWN_id][SEL_num_changes_id]; i++){		
 		SELchange[ptrawlPWN_id][i][start_id] = SELchange_start_ptrawlPWNi[i];
 		SELchange[ptrawlPWN_id][i][selcurvechange_id] = SELchange_curve_ptrawlPWNi[i];
 		SELchange[ptrawlPWN_id][i][addlsm_id] = SELchange_addlsm_ptrawlPWNi[i];
 		SELchange[ptrawlPWN_id][i][addsigma_id] = SELchange_addsigma_ptrawlPWNi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFBP_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFBP_id][SEL_num_changes_id]; i++){		
 		SELchange[dtrawlFBP_id][i][start_id] = SELchange_start_dtrawlFBPi[i];
 		SELchange[dtrawlFBP_id][i][selcurvechange_id] = SELchange_curve_dtrawlFBPi[i];
 		SELchange[dtrawlFBP_id][i][addlsm_id] = SELchange_addlsm_dtrawlFBPi[i];
 		SELchange[dtrawlFBP_id][i][addsigma_id] = SELchange_addsigma_dtrawlFBPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcZL_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcZL_id][SEL_num_changes_id]; i++){		
 		SELchange[midwcZL_id][i][start_id] = SELchange_start_midwcZLi[i];
 		SELchange[midwcZL_id][i][selcurvechange_id] = SELchange_curve_midwcZLi[i];
 		SELchange[midwcZL_id][i][addlsm_id] = SELchange_addlsm_midwcZLi[i];
 		SELchange[midwcZL_id][i][addsigma_id] = SELchange_addsigma_midwcZLi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapFDE_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapFDE_id][SEL_num_changes_id]; i++){		
 		SELchange[trapFDE_id][i][start_id] = SELchange_start_trapFDEi[i];
 		SELchange[trapFDE_id][i][selcurvechange_id] = SELchange_curve_trapFDEi[i];
 		SELchange[trapFDE_id][i][addlsm_id] = SELchange_addlsm_trapFDEi[i];
 		SELchange[trapFDE_id][i][addsigma_id] = SELchange_addsigma_trapFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFDE_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFDE_id][SEL_num_changes_id]; i++){		
 		SELchange[dlineFDE_id][i][start_id] = SELchange_start_dlineFDEi[i];
 		SELchange[dlineFDE_id][i][selcurvechange_id] = SELchange_curve_dlineFDEi[i];
 		SELchange[dlineFDE_id][i][addlsm_id] = SELchange_addlsm_dlineFDEi[i];
 		SELchange[dlineFDE_id][i][addsigma_id] = SELchange_addsigma_dlineFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFDE_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFDE_id][SEL_num_changes_id]; i++){		
 		SELchange[netFDE_id][i][start_id] = SELchange_start_netFDEi[i];
 		SELchange[netFDE_id][i][selcurvechange_id] = SELchange_curve_netFDEi[i];
 		SELchange[netFDE_id][i][addlsm_id] = SELchange_addlsm_netFDEi[i];
 		SELchange[netFDE_id][i][addsigma_id] = SELchange_addsigma_netFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcPWN_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcPWN_id][SEL_num_changes_id]; i++){		
 		SELchange[midwcPWN_id][i][start_id] = SELchange_start_midwcPWNi[i];
 		SELchange[midwcPWN_id][i][selcurvechange_id] = SELchange_curve_midwcPWNi[i];
 		SELchange[midwcPWN_id][i][addlsm_id] = SELchange_addlsm_midwcPWNi[i];
 		SELchange[midwcPWN_id][i][addsigma_id] = SELchange_addsigma_midwcPWNi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[mowMA_id][SEL_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[mowMA_id][SEL_num_changes_id]; i++){		
 		SELchange[mowMA_id][i][start_id] = SELchange_start_mowMAi[i];
 		SELchange[mowMA_id][i][selcurvechange_id] = SELchange_curve_mowMAi[i];
 		SELchange[mowMA_id][i][addlsm_id] = SELchange_addlsm_mowMAi[i];
@@ -5689,345 +5618,345 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		for(b=0; b<bm->K_num_fisheries; b++){
 			Pchange[b][i][start_id] = 0;
 			Pchange[b][i][period_id] = 1;
-			Pchange[b][i][mult_id] = 1;
+			Pchange[b][i][mult_id] = 1;	
 		}
 	}
 
-	for(i=0; i<bm->FISHERYprms[midwcCEP_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcCEP_id][P_num_changes_id]; i++){		
 		Pchange[midwcCEP_id][i][start_id] = Pchange_start_midwcCEPi[i];
 		Pchange[midwcCEP_id][i][period_id] = Pchange_period_midwcCEPi[i];
 		Pchange[midwcCEP_id][i][mult_id] = Pchange_mult_midwcCEPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[jigCEP_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[jigCEP_id][P_num_changes_id]; i++){		
 		Pchange[jigCEP_id][i][start_id] = Pchange_start_jigCEPi[i];
 		Pchange[jigCEP_id][i][period_id] = Pchange_period_jigCEPi[i];
 		Pchange[jigCEP_id][i][mult_id] = Pchange_mult_jigCEPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcFP_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcFP_id][P_num_changes_id]; i++){		
 		Pchange[midwcFP_id][i][start_id] = Pchange_start_midwcFPi[i];
 		Pchange[midwcFP_id][i][period_id] = Pchange_period_midwcFPi[i];
 		Pchange[midwcFP_id][i][mult_id] = Pchange_mult_midwcFPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dredgeBFS_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dredgeBFS_id][P_num_changes_id]; i++){		
 		Pchange[dredgeBFS_id][i][start_id] = Pchange_start_dredgeBFSi[i];
 		Pchange[dredgeBFS_id][i][period_id] = Pchange_period_dredgeBFSi[i];
 		Pchange[dredgeBFS_id][i][mult_id] = Pchange_mult_dredgeBFSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFD_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFD_id][P_num_changes_id]; i++){		
 		Pchange[netFD_id][i][start_id] = Pchange_start_netFDi[i];
 		Pchange[netFD_id][i][period_id] = Pchange_period_netFDi[i];
 		Pchange[netFD_id][i][mult_id] = Pchange_mult_netFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netSH_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netSH_id][P_num_changes_id]; i++){		
 		Pchange[netSH_id][i][start_id] = Pchange_start_netSHi[i];
 		Pchange[netSH_id][i][period_id] = Pchange_period_netSHi[i];
 		Pchange[netSH_id][i][mult_id] = Pchange_mult_netSHi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFD_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFD_id][P_num_changes_id]; i++){		
 		Pchange[plineFVO_id][i][start_id] = Pchange_start_plineFVOi[i];
 		Pchange[plineFVO_id][i][period_id] = Pchange_period_plineFVOi[i];
 		Pchange[plineFVO_id][i][mult_id] = Pchange_mult_plineFVOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFVO_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFVO_id][P_num_changes_id]; i++){		
 		Pchange[pseineFVO_id][i][start_id] = Pchange_start_pseineFVOi[i];
 		Pchange[pseineFVO_id][i][period_id] = Pchange_period_pseineFVOi[i];
 		Pchange[pseineFVO_id][i][mult_id] = Pchange_mult_pseineFVOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFP_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFP_id][P_num_changes_id]; i++){		
 		Pchange[pseineFP_id][i][start_id] = Pchange_start_pseineFPi[i];
 		Pchange[pseineFP_id][i][period_id] = Pchange_period_pseineFPi[i];
 		Pchange[pseineFP_id][i][mult_id] = Pchange_mult_pseineFPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapBMS_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapBMS_id][P_num_changes_id]; i++){		
 		Pchange[trapBMS_id][i][start_id] = Pchange_start_trapBMSi[i];
 		Pchange[trapBMS_id][i][period_id] = Pchange_period_trapBMSi[i];
 		Pchange[trapBMS_id][i][mult_id] = Pchange_mult_trapBMSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapFD_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapFD_id][P_num_changes_id]; i++){		
 		Pchange[trapFD_id][i][start_id] = Pchange_start_trapFDi[i];
 		Pchange[trapFD_id][i][period_id] = Pchange_period_trapFDi[i];
 		Pchange[trapFD_id][i][mult_id] = Pchange_mult_trapFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlBMS_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlBMS_id][P_num_changes_id]; i++){		
 		Pchange[dtrawlBMS_id][i][start_id] = Pchange_start_dtrawlBMSi[i];
 		Pchange[dtrawlBMS_id][i][period_id] = Pchange_period_dtrawlBMSi[i];
 		Pchange[dtrawlBMS_id][i][mult_id] = Pchange_mult_dtrawlBMSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlCEP_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlCEP_id][P_num_changes_id]; i++){		
 		Pchange[dtrawlCEP_id][i][start_id] = Pchange_start_dtrawlCEPi[i];
 		Pchange[dtrawlCEP_id][i][period_id] = Pchange_period_dtrawlCEPi[i];
 		Pchange[dtrawlCEP_id][i][mult_id] = Pchange_mult_dtrawlCEPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFD_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFD_id][P_num_changes_id]; i++){		
 		Pchange[dtrawlFD_id][i][start_id] = Pchange_start_dtrawlFDi[i];
 		Pchange[dtrawlFD_id][i][period_id] = Pchange_period_dtrawlFDi[i];
 		Pchange[dtrawlFD_id][i][mult_id] = Pchange_mult_dtrawlFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][P_num_changes_id]; i++){		
 		Pchange[dtrawlFDB_id][i][start_id] = Pchange_start_dtrawlFDBi[i];
 		Pchange[dtrawlFDB_id][i][period_id] = Pchange_period_dtrawlFDBi[i];
 		Pchange[dtrawlFDB_id][i][mult_id] = Pchange_mult_dtrawlFDBi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFDO_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFDO_id][P_num_changes_id]; i++){		
 		Pchange[dtrawlFDO_id][i][start_id] = Pchange_start_dtrawlFDOi[i];
 		Pchange[dtrawlFDO_id][i][period_id] = Pchange_period_dtrawlFDOi[i];
 		Pchange[dtrawlFDO_id][i][mult_id] = Pchange_mult_dtrawlFDOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcFD_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcFD_id][P_num_changes_id]; i++){		
 		Pchange[midwcFD_id][i][start_id] = Pchange_start_midwcFDi[i];
 		Pchange[midwcFD_id][i][period_id] = Pchange_period_midwcFDi[i];
 		Pchange[midwcFD_id][i][mult_id] = Pchange_mult_midwcFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dseineFDB_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dseineFDB_id][P_num_changes_id]; i++){		
 		Pchange[dseineFDB_id][i][start_id] = Pchange_start_dseineFDBi[i];
 		Pchange[dseineFDB_id][i][period_id] = Pchange_period_dseineFDBi[i];
 		Pchange[dseineFDB_id][i][mult_id] = Pchange_mult_dseineFDBi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFD_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFD_id][P_num_changes_id]; i++){		
 		Pchange[dlineFD_id][i][start_id] = Pchange_start_dlineFDi[i];
 		Pchange[dlineFD_id][i][period_id] = Pchange_period_dlineFDi[i];
 		Pchange[dlineFD_id][i][mult_id] = Pchange_mult_dlineFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFVS_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFVS_id][P_num_changes_id]; i++){		
 		Pchange[dlineFVS_id][i][start_id] = Pchange_start_dlineFVSi[i];
 		Pchange[dlineFVS_id][i][period_id] = Pchange_period_dlineFVSi[i];
 		Pchange[dlineFVS_id][i][mult_id] = Pchange_mult_dlineFVSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineSH_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineSH_id][P_num_changes_id]; i++){		
 		Pchange[dlineSH_id][i][start_id] = Pchange_start_dlineSHi[i];
 		Pchange[dlineSH_id][i][period_id] = Pchange_period_dlineSHi[i];
 		Pchange[dlineSH_id][i][mult_id] = Pchange_mult_dlineSHi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[diveBG_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[diveBG_id][P_num_changes_id]; i++){		
 		Pchange[diveBG_id][i][start_id] = Pchange_start_diveBGi[i];
 		Pchange[diveBG_id][i][period_id] = Pchange_period_diveBGi[i];
 		Pchange[diveBG_id][i][mult_id] = Pchange_mult_diveBGi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFVS_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFVS_id][P_num_changes_id]; i++){		
 		Pchange[pseineFVS_id][i][start_id] = Pchange_start_pseineFVSi[i];
 		Pchange[pseineFVS_id][i][period_id] = Pchange_period_pseineFVSi[i];
 		Pchange[pseineFVS_id][i][mult_id] = Pchange_mult_pseineFVSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[cullPIN_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[cullPIN_id][P_num_changes_id]; i++){		
 		Pchange[cullPIN_id][i][start_id] = Pchange_start_cullPINi[i];
 		Pchange[cullPIN_id][i][period_id] = Pchange_period_cullPINi[i];
 		Pchange[cullPIN_id][i][mult_id] = Pchange_mult_cullPINi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[recfish_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[recfish_id][P_num_changes_id]; i++){		
 		Pchange[recfish_id][i][start_id] = Pchange_start_RECi[i];
 		Pchange[recfish_id][i][period_id] = Pchange_period_RECi[i];
 		Pchange[recfish_id][i][mult_id] = Pchange_mult_RECi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[ptrawlPWN_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[ptrawlPWN_id][P_num_changes_id]; i++){		
 		Pchange[ptrawlPWN_id][i][start_id] = Pchange_start_ptrawlPWNi[i];
 		Pchange[ptrawlPWN_id][i][period_id] = Pchange_period_ptrawlPWNi[i];
 		Pchange[ptrawlPWN_id][i][mult_id] = Pchange_mult_ptrawlPWNi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFBP_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFBP_id][P_num_changes_id]; i++){		
 		Pchange[dtrawlFBP_id][i][start_id] = Pchange_start_dtrawlFBPi[i];
 		Pchange[dtrawlFBP_id][i][period_id] = Pchange_period_dtrawlFBPi[i];
 		Pchange[dtrawlFBP_id][i][mult_id] = Pchange_mult_dtrawlFBPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcZL_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcZL_id][P_num_changes_id]; i++){		
 		Pchange[midwcZL_id][i][start_id] = Pchange_start_midwcZLi[i];
 		Pchange[midwcZL_id][i][period_id] = Pchange_period_midwcZLi[i];
 		Pchange[midwcZL_id][i][mult_id] = Pchange_mult_midwcZLi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapFDE_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapFDE_id][P_num_changes_id]; i++){		
 		Pchange[trapFDE_id][i][start_id] = Pchange_start_trapFDEi[i];
 		Pchange[trapFDE_id][i][period_id] = Pchange_period_trapFDEi[i];
 		Pchange[trapFDE_id][i][mult_id] = Pchange_mult_trapFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFDE_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFDE_id][P_num_changes_id]; i++){		
 		Pchange[dlineFDE_id][i][start_id] = Pchange_start_dlineFDEi[i];
 		Pchange[dlineFDE_id][i][period_id] = Pchange_period_dlineFDEi[i];
 		Pchange[dlineFDE_id][i][mult_id] = Pchange_mult_dlineFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFDE_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFDE_id][P_num_changes_id]; i++){		
 		Pchange[netFDE_id][i][start_id] = Pchange_start_netFDEi[i];
 		Pchange[netFDE_id][i][period_id] = Pchange_period_netFDEi[i];
 		Pchange[netFDE_id][i][mult_id] = Pchange_mult_netFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcPWN_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcPWN_id][P_num_changes_id]; i++){		
 		Pchange[midwcPWN_id][i][start_id] = Pchange_start_midwcPWNi[i];
 		Pchange[midwcPWN_id][i][period_id] = Pchange_period_midwcPWNi[i];
 		Pchange[midwcPWN_id][i][mult_id] = Pchange_mult_midwcPWNi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[mowMA_id][P_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[mowMA_id][P_num_changes_id]; i++){		
 		Pchange[mowMA_id][i][start_id] = Pchange_start_mowMAi[i];
 		Pchange[mowMA_id][i][period_id] = Pchange_period_mowMAi[i];
 		Pchange[mowMA_id][i][mult_id] = Pchange_mult_mowMAi[i];
 	}
-
+	
 	for(i=0; i<CAP_max_num_changes; i++){
 		for(b=0; b<bm->K_num_fisheries; b++){
 			CAPchange[b][i][start_id] = 0;
 			CAPchange[b][i][period_id] = 1;
-			CAPchange[b][i][mult_id] = 1;
+			CAPchange[b][i][mult_id] = 1;	
 		}
 	}
 
-	for(i=0; i<bm->FISHERYprms[midwcCEP_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcCEP_id][CAP_num_changes_id]; i++){		
 		CAPchange[midwcCEP_id][i][start_id] = CAPchange_start_midwcCEPi[i];
 		CAPchange[midwcCEP_id][i][period_id] = CAPchange_period_midwcCEPi[i];
 		CAPchange[midwcCEP_id][i][mult_id] = CAPchange_mult_midwcCEPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[jigCEP_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[jigCEP_id][CAP_num_changes_id]; i++){		
 		CAPchange[jigCEP_id][i][start_id] = CAPchange_start_jigCEPi[i];
 		CAPchange[jigCEP_id][i][period_id] = CAPchange_period_jigCEPi[i];
 		CAPchange[jigCEP_id][i][mult_id] = CAPchange_mult_jigCEPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcFP_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcFP_id][CAP_num_changes_id]; i++){		
 		CAPchange[midwcFP_id][i][start_id] = CAPchange_start_midwcFPi[i];
 		CAPchange[midwcFP_id][i][period_id] = CAPchange_period_midwcFPi[i];
 		CAPchange[midwcFP_id][i][mult_id] = CAPchange_mult_midwcFPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dredgeBFS_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dredgeBFS_id][CAP_num_changes_id]; i++){		
 		CAPchange[dredgeBFS_id][i][start_id] = CAPchange_start_dredgeBFSi[i];
 		CAPchange[dredgeBFS_id][i][period_id] = CAPchange_period_dredgeBFSi[i];
 		CAPchange[dredgeBFS_id][i][mult_id] = CAPchange_mult_dredgeBFSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFD_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFD_id][CAP_num_changes_id]; i++){		
 		CAPchange[netFD_id][i][start_id] = CAPchange_start_netFDi[i];
 		CAPchange[netFD_id][i][period_id] = CAPchange_period_netFDi[i];
 		CAPchange[netFD_id][i][mult_id] = CAPchange_mult_netFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netSH_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netSH_id][CAP_num_changes_id]; i++){		
 		CAPchange[netSH_id][i][start_id] = CAPchange_start_netSHi[i];
 		CAPchange[netSH_id][i][period_id] = CAPchange_period_netSHi[i];
 		CAPchange[netSH_id][i][mult_id] = CAPchange_mult_netSHi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFD_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFD_id][CAP_num_changes_id]; i++){		
 		CAPchange[plineFVO_id][i][start_id] = CAPchange_start_plineFVOi[i];
 		CAPchange[plineFVO_id][i][period_id] = CAPchange_period_plineFVOi[i];
 		CAPchange[plineFVO_id][i][mult_id] = CAPchange_mult_plineFVOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFVO_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFVO_id][CAP_num_changes_id]; i++){		
 		CAPchange[pseineFVO_id][i][start_id] = CAPchange_start_pseineFVOi[i];
 		CAPchange[pseineFVO_id][i][period_id] = CAPchange_period_pseineFVOi[i];
 		CAPchange[pseineFVO_id][i][mult_id] = CAPchange_mult_pseineFVOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFP_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFP_id][CAP_num_changes_id]; i++){		
 		CAPchange[pseineFP_id][i][start_id] = CAPchange_start_pseineFPi[i];
 		CAPchange[pseineFP_id][i][period_id] = CAPchange_period_pseineFPi[i];
 		CAPchange[pseineFP_id][i][mult_id] = CAPchange_mult_pseineFPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapBMS_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapBMS_id][CAP_num_changes_id]; i++){		
 		CAPchange[trapBMS_id][i][start_id] = CAPchange_start_trapBMSi[i];
 		CAPchange[trapBMS_id][i][period_id] = CAPchange_period_trapBMSi[i];
 		CAPchange[trapBMS_id][i][mult_id] = CAPchange_mult_trapBMSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapFD_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapFD_id][CAP_num_changes_id]; i++){		
 		CAPchange[trapFD_id][i][start_id] = CAPchange_start_trapFDi[i];
 		CAPchange[trapFD_id][i][period_id] = CAPchange_period_trapFDi[i];
 		CAPchange[trapFD_id][i][mult_id] = CAPchange_mult_trapFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlBMS_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlBMS_id][CAP_num_changes_id]; i++){		
 		CAPchange[dtrawlBMS_id][i][start_id] = CAPchange_start_dtrawlBMSi[i];
 		CAPchange[dtrawlBMS_id][i][period_id] = CAPchange_period_dtrawlBMSi[i];
 		CAPchange[dtrawlBMS_id][i][mult_id] = CAPchange_mult_dtrawlBMSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlCEP_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlCEP_id][CAP_num_changes_id]; i++){		
 		CAPchange[dtrawlCEP_id][i][start_id] = CAPchange_start_dtrawlCEPi[i];
 		CAPchange[dtrawlCEP_id][i][period_id] = CAPchange_period_dtrawlCEPi[i];
 		CAPchange[dtrawlCEP_id][i][mult_id] = CAPchange_mult_dtrawlCEPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFD_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFD_id][CAP_num_changes_id]; i++){		
 		CAPchange[dtrawlFD_id][i][start_id] = CAPchange_start_dtrawlFDi[i];
 		CAPchange[dtrawlFD_id][i][period_id] = CAPchange_period_dtrawlFDi[i];
 		CAPchange[dtrawlFD_id][i][mult_id] = CAPchange_mult_dtrawlFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][CAP_num_changes_id]; i++){		
 		CAPchange[dtrawlFDB_id][i][start_id] = CAPchange_start_dtrawlFDBi[i];
 		CAPchange[dtrawlFDB_id][i][period_id] = CAPchange_period_dtrawlFDBi[i];
 		CAPchange[dtrawlFDB_id][i][mult_id] = CAPchange_mult_dtrawlFDBi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFDO_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFDO_id][CAP_num_changes_id]; i++){		
 		CAPchange[dtrawlFDO_id][i][start_id] = CAPchange_start_dtrawlFDOi[i];
 		CAPchange[dtrawlFDO_id][i][period_id] = CAPchange_period_dtrawlFDOi[i];
 		CAPchange[dtrawlFDO_id][i][mult_id] = CAPchange_mult_dtrawlFDOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcFD_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcFD_id][CAP_num_changes_id]; i++){		
 		CAPchange[midwcFD_id][i][start_id] = CAPchange_start_midwcFDi[i];
 		CAPchange[midwcFD_id][i][period_id] = CAPchange_period_midwcFDi[i];
 		CAPchange[midwcFD_id][i][mult_id] = CAPchange_mult_midwcFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dseineFDB_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dseineFDB_id][CAP_num_changes_id]; i++){		
 		CAPchange[dseineFDB_id][i][start_id] = CAPchange_start_dseineFDBi[i];
 		CAPchange[dseineFDB_id][i][period_id] = CAPchange_period_dseineFDBi[i];
 		CAPchange[dseineFDB_id][i][mult_id] = CAPchange_mult_dseineFDBi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFD_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFD_id][CAP_num_changes_id]; i++){		
 		CAPchange[dlineFD_id][i][start_id] = CAPchange_start_dlineFDi[i];
 		CAPchange[dlineFD_id][i][period_id] = CAPchange_period_dlineFDi[i];
 		CAPchange[dlineFD_id][i][mult_id] = CAPchange_mult_dlineFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFVS_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFVS_id][CAP_num_changes_id]; i++){		
 		CAPchange[dlineFVS_id][i][start_id] = CAPchange_start_dlineFVSi[i];
 		CAPchange[dlineFVS_id][i][period_id] = CAPchange_period_dlineFVSi[i];
 		CAPchange[dlineFVS_id][i][mult_id] = CAPchange_mult_dlineFVSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineSH_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineSH_id][CAP_num_changes_id]; i++){		
 		CAPchange[dlineSH_id][i][start_id] = CAPchange_start_dlineSHi[i];
 		CAPchange[dlineSH_id][i][period_id] = CAPchange_period_dlineSHi[i];
 		CAPchange[dlineSH_id][i][mult_id] = CAPchange_mult_dlineSHi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[diveBG_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[diveBG_id][CAP_num_changes_id]; i++){		
 		CAPchange[diveBG_id][i][start_id] = CAPchange_start_diveBGi[i];
 		CAPchange[diveBG_id][i][period_id] = CAPchange_period_diveBGi[i];
 		CAPchange[diveBG_id][i][mult_id] = CAPchange_mult_diveBGi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFVS_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFVS_id][CAP_num_changes_id]; i++){		
 		CAPchange[pseineFVS_id][i][start_id] = CAPchange_start_pseineFVSi[i];
 		CAPchange[pseineFVS_id][i][period_id] = CAPchange_period_pseineFVSi[i];
 		CAPchange[pseineFVS_id][i][mult_id] = CAPchange_mult_pseineFVSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[cullPIN_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[cullPIN_id][CAP_num_changes_id]; i++){		
 		CAPchange[cullPIN_id][i][start_id] = CAPchange_start_cullPINi[i];
 		CAPchange[cullPIN_id][i][period_id] = CAPchange_period_cullPINi[i];
 		CAPchange[cullPIN_id][i][mult_id] = CAPchange_mult_cullPINi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[recfish_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[recfish_id][CAP_num_changes_id]; i++){		
 		CAPchange[recfish_id][i][start_id] = CAPchange_start_RECi[i];
 		CAPchange[recfish_id][i][period_id] = CAPchange_period_RECi[i];
 		CAPchange[recfish_id][i][mult_id] = CAPchange_mult_RECi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[ptrawlPWN_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[ptrawlPWN_id][CAP_num_changes_id]; i++){		
 		CAPchange[ptrawlPWN_id][i][start_id] = CAPchange_start_ptrawlPWNi[i];
 		CAPchange[ptrawlPWN_id][i][period_id] = CAPchange_period_ptrawlPWNi[i];
 		CAPchange[ptrawlPWN_id][i][mult_id] = CAPchange_mult_ptrawlPWNi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFBP_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFBP_id][CAP_num_changes_id]; i++){		
 		CAPchange[dtrawlFBP_id][i][start_id] = CAPchange_start_dtrawlFBPi[i];
 		CAPchange[dtrawlFBP_id][i][period_id] = CAPchange_period_dtrawlFBPi[i];
 		CAPchange[dtrawlFBP_id][i][mult_id] = CAPchange_mult_dtrawlFBPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcZL_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcZL_id][CAP_num_changes_id]; i++){		
 		CAPchange[midwcZL_id][i][start_id] = CAPchange_start_midwcZLi[i];
 		CAPchange[midwcZL_id][i][period_id] = CAPchange_period_midwcZLi[i];
 		CAPchange[midwcZL_id][i][mult_id] = CAPchange_mult_midwcZLi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapFDE_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapFDE_id][CAP_num_changes_id]; i++){		
 		CAPchange[trapFDE_id][i][start_id] = CAPchange_start_trapFDEi[i];
 		CAPchange[trapFDE_id][i][period_id] = CAPchange_period_trapFDEi[i];
 		CAPchange[trapFDE_id][i][mult_id] = CAPchange_mult_trapFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFDE_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFDE_id][CAP_num_changes_id]; i++){		
 		CAPchange[dlineFDE_id][i][start_id] = CAPchange_start_dlineFDEi[i];
 		CAPchange[dlineFDE_id][i][period_id] = CAPchange_period_dlineFDEi[i];
 		CAPchange[dlineFDE_id][i][mult_id] = CAPchange_mult_dlineFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFDE_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFDE_id][CAP_num_changes_id]; i++){		
 		CAPchange[netFDE_id][i][start_id] = CAPchange_start_netFDEi[i];
 		CAPchange[netFDE_id][i][period_id] = CAPchange_period_netFDEi[i];
 		CAPchange[netFDE_id][i][mult_id] = CAPchange_mult_netFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcPWN_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcPWN_id][CAP_num_changes_id]; i++){		
 		CAPchange[midwcPWN_id][i][start_id] = CAPchange_start_midwcPWNi[i];
 		CAPchange[midwcPWN_id][i][period_id] = CAPchange_period_midwcPWNi[i];
 		CAPchange[midwcPWN_id][i][mult_id] = CAPchange_mult_midwcPWNi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[mowMA_id][CAP_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[mowMA_id][CAP_num_changes_id]; i++){		
 		CAPchange[mowMA_id][i][start_id] = CAPchange_start_mowMAi[i];
 		CAPchange[mowMA_id][i][period_id] = CAPchange_period_mowMAi[i];
 		CAPchange[mowMA_id][i][mult_id] = CAPchange_mult_mowMAi[i];
@@ -6037,379 +5966,379 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		for(b=0; b<bm->K_num_fisheries; b++){
 			SWEPTchange[b][i][start_id] = 0;
 			SWEPTchange[b][i][period_id] = 1;
-			SWEPTchange[b][i][mult_id] = 1;
+			SWEPTchange[b][i][mult_id] = 1;	
 		}
 	}
 
-	for(i=0; i<bm->FISHERYprms[midwcCEP_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcCEP_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[midwcCEP_id][i][start_id] = SWEPTchange_start_midwcCEPi[i];
 		SWEPTchange[midwcCEP_id][i][period_id] = SWEPTchange_period_midwcCEPi[i];
 		SWEPTchange[midwcCEP_id][i][mult_id] = SWEPTchange_mult_midwcCEPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[jigCEP_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[jigCEP_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[jigCEP_id][i][start_id] = SWEPTchange_start_jigCEPi[i];
 		SWEPTchange[jigCEP_id][i][period_id] = SWEPTchange_period_jigCEPi[i];
 		SWEPTchange[jigCEP_id][i][mult_id] = SWEPTchange_mult_jigCEPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcFP_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcFP_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[midwcFP_id][i][start_id] = SWEPTchange_start_midwcFPi[i];
 		SWEPTchange[midwcFP_id][i][period_id] = SWEPTchange_period_midwcFPi[i];
 		SWEPTchange[midwcFP_id][i][mult_id] = SWEPTchange_mult_midwcFPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dredgeBFS_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dredgeBFS_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dredgeBFS_id][i][start_id] = SWEPTchange_start_dredgeBFSi[i];
 		SWEPTchange[dredgeBFS_id][i][period_id] = SWEPTchange_period_dredgeBFSi[i];
 		SWEPTchange[dredgeBFS_id][i][mult_id] = SWEPTchange_mult_dredgeBFSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFD_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFD_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[netFD_id][i][start_id] = SWEPTchange_start_netFDi[i];
 		SWEPTchange[netFD_id][i][period_id] = SWEPTchange_period_netFDi[i];
 		SWEPTchange[netFD_id][i][mult_id] = SWEPTchange_mult_netFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netSH_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netSH_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[netSH_id][i][start_id] = SWEPTchange_start_netSHi[i];
 		SWEPTchange[netSH_id][i][period_id] = SWEPTchange_period_netSHi[i];
 		SWEPTchange[netSH_id][i][mult_id] = SWEPTchange_mult_netSHi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFD_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFD_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[plineFVO_id][i][start_id] = SWEPTchange_start_plineFVOi[i];
 		SWEPTchange[plineFVO_id][i][period_id] = SWEPTchange_period_plineFVOi[i];
 		SWEPTchange[plineFVO_id][i][mult_id] = SWEPTchange_mult_plineFVOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFVO_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFVO_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[pseineFVO_id][i][start_id] = SWEPTchange_start_pseineFVOi[i];
 		SWEPTchange[pseineFVO_id][i][period_id] = SWEPTchange_period_pseineFVOi[i];
 		SWEPTchange[pseineFVO_id][i][mult_id] = SWEPTchange_mult_pseineFVOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFP_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFP_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[pseineFP_id][i][start_id] = SWEPTchange_start_pseineFPi[i];
 		SWEPTchange[pseineFP_id][i][period_id] = SWEPTchange_period_pseineFPi[i];
 		SWEPTchange[pseineFP_id][i][mult_id] = SWEPTchange_mult_pseineFPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapBMS_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapBMS_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[trapBMS_id][i][start_id] = SWEPTchange_start_trapBMSi[i];
 		SWEPTchange[trapBMS_id][i][period_id] = SWEPTchange_period_trapBMSi[i];
 		SWEPTchange[trapBMS_id][i][mult_id] = SWEPTchange_mult_trapBMSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapFD_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapFD_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[trapFD_id][i][start_id] = SWEPTchange_start_trapFDi[i];
 		SWEPTchange[trapFD_id][i][period_id] = SWEPTchange_period_trapFDi[i];
 		SWEPTchange[trapFD_id][i][mult_id] = SWEPTchange_mult_trapFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlBMS_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlBMS_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dtrawlBMS_id][i][start_id] = SWEPTchange_start_dtrawlBMSi[i];
 		SWEPTchange[dtrawlBMS_id][i][period_id] = SWEPTchange_period_dtrawlBMSi[i];
 		SWEPTchange[dtrawlBMS_id][i][mult_id] = SWEPTchange_mult_dtrawlBMSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlCEP_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlCEP_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dtrawlCEP_id][i][start_id] = SWEPTchange_start_dtrawlCEPi[i];
 		SWEPTchange[dtrawlCEP_id][i][period_id] = SWEPTchange_period_dtrawlCEPi[i];
 		SWEPTchange[dtrawlCEP_id][i][mult_id] = SWEPTchange_mult_dtrawlCEPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFD_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFD_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dtrawlFD_id][i][start_id] = SWEPTchange_start_dtrawlFDi[i];
 		SWEPTchange[dtrawlFD_id][i][period_id] = SWEPTchange_period_dtrawlFDi[i];
 		SWEPTchange[dtrawlFD_id][i][mult_id] = SWEPTchange_mult_dtrawlFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dtrawlFDB_id][i][start_id] = SWEPTchange_start_dtrawlFDBi[i];
 		SWEPTchange[dtrawlFDB_id][i][period_id] = SWEPTchange_period_dtrawlFDBi[i];
 		SWEPTchange[dtrawlFDB_id][i][mult_id] = SWEPTchange_mult_dtrawlFDBi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFDO_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFDO_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dtrawlFDO_id][i][start_id] = SWEPTchange_start_dtrawlFDOi[i];
 		SWEPTchange[dtrawlFDO_id][i][period_id] = SWEPTchange_period_dtrawlFDOi[i];
 		SWEPTchange[dtrawlFDO_id][i][mult_id] = SWEPTchange_mult_dtrawlFDOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcFD_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcFD_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[midwcFD_id][i][start_id] = SWEPTchange_start_midwcFDi[i];
 		SWEPTchange[midwcFD_id][i][period_id] = SWEPTchange_period_midwcFDi[i];
 		SWEPTchange[midwcFD_id][i][mult_id] = SWEPTchange_mult_midwcFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dseineFDB_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dseineFDB_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dseineFDB_id][i][start_id] = SWEPTchange_start_dseineFDBi[i];
 		SWEPTchange[dseineFDB_id][i][period_id] = SWEPTchange_period_dseineFDBi[i];
 		SWEPTchange[dseineFDB_id][i][mult_id] = SWEPTchange_mult_dseineFDBi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFD_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFD_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dlineFD_id][i][start_id] = SWEPTchange_start_dlineFDi[i];
 		SWEPTchange[dlineFD_id][i][period_id] = SWEPTchange_period_dlineFDi[i];
 		SWEPTchange[dlineFD_id][i][mult_id] = SWEPTchange_mult_dlineFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFVS_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFVS_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dlineFVS_id][i][start_id] = SWEPTchange_start_dlineFVSi[i];
 		SWEPTchange[dlineFVS_id][i][period_id] = SWEPTchange_period_dlineFVSi[i];
 		SWEPTchange[dlineFVS_id][i][mult_id] = SWEPTchange_mult_dlineFVSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineSH_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineSH_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dlineSH_id][i][start_id] = SWEPTchange_start_dlineSHi[i];
 		SWEPTchange[dlineSH_id][i][period_id] = SWEPTchange_period_dlineSHi[i];
 		SWEPTchange[dlineSH_id][i][mult_id] = SWEPTchange_mult_dlineSHi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[diveBG_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[diveBG_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[diveBG_id][i][start_id] = SWEPTchange_start_diveBGi[i];
 		SWEPTchange[diveBG_id][i][period_id] = SWEPTchange_period_diveBGi[i];
 		SWEPTchange[diveBG_id][i][mult_id] = SWEPTchange_mult_diveBGi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFVS_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFVS_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[pseineFVS_id][i][start_id] = SWEPTchange_start_pseineFVSi[i];
 		SWEPTchange[pseineFVS_id][i][period_id] = SWEPTchange_period_pseineFVSi[i];
 		SWEPTchange[pseineFVS_id][i][mult_id] = SWEPTchange_mult_pseineFVSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[cullPIN_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[cullPIN_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[cullPIN_id][i][start_id] = SWEPTchange_start_cullPINi[i];
 		SWEPTchange[cullPIN_id][i][period_id] = SWEPTchange_period_cullPINi[i];
 		SWEPTchange[cullPIN_id][i][mult_id] = SWEPTchange_mult_cullPINi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[recfish_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[recfish_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[recfish_id][i][start_id] = SWEPTchange_start_RECi[i];
 		SWEPTchange[recfish_id][i][period_id] = SWEPTchange_period_RECi[i];
 		SWEPTchange[recfish_id][i][mult_id] = SWEPTchange_mult_RECi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[ptrawlPWN_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[ptrawlPWN_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[ptrawlPWN_id][i][start_id] = SWEPTchange_start_ptrawlPWNi[i];
 		SWEPTchange[ptrawlPWN_id][i][period_id] = SWEPTchange_period_ptrawlPWNi[i];
 		SWEPTchange[ptrawlPWN_id][i][mult_id] = SWEPTchange_mult_ptrawlPWNi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFBP_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFBP_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dtrawlFBP_id][i][start_id] = SWEPTchange_start_dtrawlFBPi[i];
 		SWEPTchange[dtrawlFBP_id][i][period_id] = SWEPTchange_period_dtrawlFBPi[i];
 		SWEPTchange[dtrawlFBP_id][i][mult_id] = SWEPTchange_mult_dtrawlFBPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcZL_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcZL_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[midwcZL_id][i][start_id] = SWEPTchange_start_midwcZLi[i];
 		SWEPTchange[midwcZL_id][i][period_id] = SWEPTchange_period_midwcZLi[i];
 		SWEPTchange[midwcZL_id][i][mult_id] = SWEPTchange_mult_midwcZLi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapFDE_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapFDE_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[trapFDE_id][i][start_id] = SWEPTchange_start_trapFDEi[i];
 		SWEPTchange[trapFDE_id][i][period_id] = SWEPTchange_period_trapFDEi[i];
 		SWEPTchange[trapFDE_id][i][mult_id] = SWEPTchange_mult_trapFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFDE_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFDE_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[dlineFDE_id][i][start_id] = SWEPTchange_start_dlineFDEi[i];
 		SWEPTchange[dlineFDE_id][i][period_id] = SWEPTchange_period_dlineFDEi[i];
 		SWEPTchange[dlineFDE_id][i][mult_id] = SWEPTchange_mult_dlineFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFDE_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFDE_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[netFDE_id][i][start_id] = SWEPTchange_start_netFDEi[i];
 		SWEPTchange[netFDE_id][i][period_id] = SWEPTchange_period_netFDEi[i];
 		SWEPTchange[netFDE_id][i][mult_id] = SWEPTchange_mult_netFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcPWN_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcPWN_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[midwcPWN_id][i][start_id] = SWEPTchange_start_midwcPWNi[i];
 		SWEPTchange[midwcPWN_id][i][period_id] = SWEPTchange_period_midwcPWNi[i];
 		SWEPTchange[midwcPWN_id][i][mult_id] = SWEPTchange_mult_midwcPWNi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[mowMA_id][SWEPT_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[mowMA_id][SWEPT_num_changes_id]; i++){		
 		SWEPTchange[mowMA_id][i][start_id] = SWEPTchange_start_mowMAi[i];
 		SWEPTchange[mowMA_id][i][period_id] = SWEPTchange_period_mowMAi[i];
 		SWEPTchange[mowMA_id][i][mult_id] = SWEPTchange_mult_mowMAi[i];
 	}
-
+	
 	for(i=0; i<Effort_max_num_changes; i++){
 		for(b=0; b<bm->K_num_fisheries; b++){
 			EFFORTchange[b][i][start_id] = 0;
 			EFFORTchange[b][i][period_id] = 1;
 			EFFORTchange[b][i][mult_id] = 1;
-			EFFORTchange[b][i][pulse_id] = 1;
-
+			EFFORTchange[b][i][pulse_id] = 1;		
+		
 		}
 	}
 
-	for(i=0; i<bm->FISHERYprms[midwcCEP_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcCEP_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[midwcCEP_id][i][start_id] = EffortChange_start_midwcCEPi[i];
 		EFFORTchange[midwcCEP_id][i][period_id] = EffortChange_period_midwcCEPi[i];
 		EFFORTchange[midwcCEP_id][i][mult_id] = Effort_mult_midwcCEPi[i];
-		EFFORTchange[midwcCEP_id][i][pulse_id] = flagpulsemidwcCEPi[i];
+		EFFORTchange[midwcCEP_id][i][pulse_id] = flagpulsemidwcCEPi[i];		
 	}
-	for(i=0; i<bm->FISHERYprms[jigCEP_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[jigCEP_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[jigCEP_id][i][start_id] = EffortChange_start_jigCEPi[i];
 		EFFORTchange[jigCEP_id][i][period_id] = EffortChange_period_jigCEPi[i];
 		EFFORTchange[jigCEP_id][i][mult_id] = Effort_mult_jigCEPi[i];
-		EFFORTchange[jigCEP_id][i][pulse_id] = flagpulsejigCEPi[i];
+		EFFORTchange[jigCEP_id][i][pulse_id] = flagpulsejigCEPi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[midwcFP_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcFP_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[midwcFP_id][i][start_id] = EffortChange_start_midwcFPi[i];
 		EFFORTchange[midwcFP_id][i][period_id] = EffortChange_period_midwcFPi[i];
 		EFFORTchange[midwcFP_id][i][mult_id] = Effort_mult_midwcFPi[i];
 		EFFORTchange[midwcFP_id][i][pulse_id] = flagpulsemidwcFPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dredgeBFS_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dredgeBFS_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dredgeBFS_id][i][start_id] = EffortChange_start_dredgeBFSi[i];
 		EFFORTchange[dredgeBFS_id][i][period_id] = EffortChange_period_dredgeBFSi[i];
 		EFFORTchange[dredgeBFS_id][i][mult_id] = Effort_mult_dredgeBFSi[i];
 		EFFORTchange[dredgeBFS_id][i][pulse_id] = flagpulsedredgeBFSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFD_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFD_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[netFD_id][i][start_id] = EffortChange_start_netFDi[i];
 		EFFORTchange[netFD_id][i][period_id] = EffortChange_period_netFDi[i];
 		EFFORTchange[netFD_id][i][mult_id] = Effort_mult_netFDi[i];
 		EFFORTchange[netFD_id][i][pulse_id] = flagpulsenetFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netSH_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netSH_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[netSH_id][i][start_id] = EffortChange_start_netSHi[i];
 		EFFORTchange[netSH_id][i][period_id] = EffortChange_period_netSHi[i];
 		EFFORTchange[netSH_id][i][mult_id] = Effort_mult_netSHi[i];
 		EFFORTchange[netSH_id][i][pulse_id] = flagpulsenetSHi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFD_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFD_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[plineFVO_id][i][start_id] = EffortChange_start_plineFVOi[i];
 		EFFORTchange[plineFVO_id][i][period_id] = EffortChange_period_plineFVOi[i];
 		EFFORTchange[plineFVO_id][i][mult_id] = Effort_mult_plineFVOi[i];
 		EFFORTchange[plineFVO_id][i][pulse_id] = flagpulseplineFVOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFVO_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFVO_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[pseineFVO_id][i][start_id] = EffortChange_start_pseineFVOi[i];
 		EFFORTchange[pseineFVO_id][i][period_id] = EffortChange_period_pseineFVOi[i];
 		EFFORTchange[pseineFVO_id][i][mult_id] = Effort_mult_pseineFVOi[i];
 		EFFORTchange[pseineFVO_id][i][pulse_id] = flagpulsepseineFVOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFP_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFP_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[pseineFP_id][i][start_id] = EffortChange_start_pseineFPi[i];
 		EFFORTchange[pseineFP_id][i][period_id] = EffortChange_period_pseineFPi[i];
 		EFFORTchange[pseineFP_id][i][mult_id] = Effort_mult_pseineFPi[i];
-		EFFORTchange[pseineFP_id][i][pulse_id] = flagpulsepseineFPi[i];
+		EFFORTchange[pseineFP_id][i][pulse_id] = flagpulsepseineFPi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[trapBMS_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapBMS_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[trapBMS_id][i][start_id] = EffortChange_start_trapBMSi[i];
 		EFFORTchange[trapBMS_id][i][period_id] = EffortChange_period_trapBMSi[i];
 		EFFORTchange[trapBMS_id][i][mult_id] = Effort_mult_trapBMSi[i];
 		EFFORTchange[trapBMS_id][i][pulse_id] = flagpulsetrapBMSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapFD_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapFD_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[trapFD_id][i][start_id] = EffortChange_start_trapFDi[i];
 		EFFORTchange[trapFD_id][i][period_id] = EffortChange_period_trapFDi[i];
 		EFFORTchange[trapFD_id][i][mult_id] = Effort_mult_trapFDi[i];
-		EFFORTchange[trapFD_id][i][pulse_id] = flagpulsetrapFDi[i];
+		EFFORTchange[trapFD_id][i][pulse_id] = flagpulsetrapFDi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlBMS_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlBMS_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dtrawlBMS_id][i][start_id] = EffortChange_start_dtrawlBMSi[i];
 		EFFORTchange[dtrawlBMS_id][i][period_id] = EffortChange_period_dtrawlBMSi[i];
 		EFFORTchange[dtrawlBMS_id][i][mult_id] = Effort_mult_dtrawlBMSi[i];
 		EFFORTchange[dtrawlBMS_id][i][pulse_id] = flagpulsedtrawlBMSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlCEP_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlCEP_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dtrawlCEP_id][i][start_id] = EffortChange_start_dtrawlCEPi[i];
 		EFFORTchange[dtrawlCEP_id][i][period_id] = EffortChange_period_dtrawlCEPi[i];
 		EFFORTchange[dtrawlCEP_id][i][mult_id] = Effort_mult_dtrawlCEPi[i];
-		EFFORTchange[dtrawlCEP_id][i][pulse_id] = flagpulsedtrawlCEPi[i];
+		EFFORTchange[dtrawlCEP_id][i][pulse_id] = flagpulsedtrawlCEPi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFD_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFD_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dtrawlFD_id][i][start_id] = EffortChange_start_dtrawlFDi[i];
 		EFFORTchange[dtrawlFD_id][i][period_id] = EffortChange_period_dtrawlFDi[i];
 		EFFORTchange[dtrawlFD_id][i][mult_id] = Effort_mult_dtrawlFDi[i];
-		EFFORTchange[dtrawlFD_id][i][pulse_id] = flagpulsedtrawlFDi[i];
+		EFFORTchange[dtrawlFD_id][i][pulse_id] = flagpulsedtrawlFDi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFDB_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dtrawlFDB_id][i][start_id] = EffortChange_start_dtrawlFDBi[i];
 		EFFORTchange[dtrawlFDB_id][i][period_id] = EffortChange_period_dtrawlFDBi[i];
 		EFFORTchange[dtrawlFDB_id][i][mult_id] = Effort_mult_dtrawlFDBi[i];
-		EFFORTchange[dtrawlFDB_id][i][pulse_id] = flagpulsedtrawlFDBi[i];
+		EFFORTchange[dtrawlFDB_id][i][pulse_id] = flagpulsedtrawlFDBi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFDO_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFDO_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dtrawlFDO_id][i][start_id] = EffortChange_start_dtrawlFDOi[i];
 		EFFORTchange[dtrawlFDO_id][i][period_id] = EffortChange_period_dtrawlFDOi[i];
 		EFFORTchange[dtrawlFDO_id][i][mult_id] = Effort_mult_dtrawlFDOi[i];
 		EFFORTchange[dtrawlFDO_id][i][pulse_id] = flagpulsedtrawlFDOi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcFD_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcFD_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[midwcFD_id][i][start_id] = EffortChange_start_midwcFDi[i];
 		EFFORTchange[midwcFD_id][i][period_id] = EffortChange_period_midwcFDi[i];
 		EFFORTchange[midwcFD_id][i][mult_id] = Effort_mult_midwcFDi[i];
 		EFFORTchange[midwcFD_id][i][pulse_id] = flagpulsemidwcFDi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dseineFDB_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dseineFDB_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dseineFDB_id][i][start_id] = EffortChange_start_dseineFDBi[i];
 		EFFORTchange[dseineFDB_id][i][period_id] = EffortChange_period_dseineFDBi[i];
 		EFFORTchange[dseineFDB_id][i][mult_id] = Effort_mult_dseineFDBi[i];
 		EFFORTchange[dseineFDB_id][i][pulse_id] = flagpulsedseineFDBi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFD_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFD_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dlineFD_id][i][start_id] = EffortChange_start_dlineFDi[i];
 		EFFORTchange[dlineFD_id][i][period_id] = EffortChange_period_dlineFDi[i];
 		EFFORTchange[dlineFD_id][i][mult_id] = Effort_mult_dlineFDi[i];
-		EFFORTchange[dlineFD_id][i][pulse_id] = flagpulsedlineFDi[i];
+		EFFORTchange[dlineFD_id][i][pulse_id] = flagpulsedlineFDi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFVS_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFVS_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dlineFVS_id][i][start_id] = EffortChange_start_dlineFVSi[i];
 		EFFORTchange[dlineFVS_id][i][period_id] = EffortChange_period_dlineFVSi[i];
 		EFFORTchange[dlineFVS_id][i][mult_id] = Effort_mult_dlineFVSi[i];
-		EFFORTchange[dlineFVS_id][i][pulse_id] = flagpulsedlineFVSi[i];
+		EFFORTchange[dlineFVS_id][i][pulse_id] = flagpulsedlineFVSi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[dlineSH_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineSH_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dlineSH_id][i][start_id] = EffortChange_start_dlineSHi[i];
 		EFFORTchange[dlineSH_id][i][period_id] = EffortChange_period_dlineSHi[i];
 		EFFORTchange[dlineSH_id][i][mult_id] = Effort_mult_dlineSHi[i];
-		EFFORTchange[dlineSH_id][i][pulse_id] = flagpulsedlineSHi[i];
+		EFFORTchange[dlineSH_id][i][pulse_id] = flagpulsedlineSHi[i];	
 	}
-	for(i=0; i<bm->FISHERYprms[diveBG_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[diveBG_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[diveBG_id][i][start_id] = EffortChange_start_diveBGi[i];
 		EFFORTchange[diveBG_id][i][period_id] = EffortChange_period_diveBGi[i];
 		EFFORTchange[diveBG_id][i][mult_id] = Effort_mult_diveBGi[i];
-		EFFORTchange[diveBG_id][i][pulse_id] = flagpulsediveBGi[i];
+		EFFORTchange[diveBG_id][i][pulse_id] = flagpulsediveBGi[i];		
 	}
-	for(i=0; i<bm->FISHERYprms[pseineFVS_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[pseineFVS_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[pseineFVS_id][i][start_id] = EffortChange_start_pseineFVSi[i];
 		EFFORTchange[pseineFVS_id][i][period_id] = EffortChange_period_pseineFVSi[i];
 		EFFORTchange[pseineFVS_id][i][mult_id] = Effort_mult_pseineFVSi[i];
 		EFFORTchange[pseineFVS_id][i][pulse_id] = flagpulsepseineFVSi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[cullPIN_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[cullPIN_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[cullPIN_id][i][start_id] = EffortChange_start_cullPINi[i];
 		EFFORTchange[cullPIN_id][i][period_id] = EffortChange_period_cullPINi[i];
 		EFFORTchange[cullPIN_id][i][mult_id] = Effort_mult_cullPINi[i];
 		EFFORTchange[cullPIN_id][i][pulse_id] = flagpulsecullPINi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[recfish_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[recfish_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[recfish_id][i][start_id] = EffortChange_start_RECi[i];
 		EFFORTchange[recfish_id][i][period_id] = EffortChange_period_RECi[i];
 		EFFORTchange[recfish_id][i][mult_id] = Effort_mult_RECi[i];
 		EFFORTchange[recfish_id][i][pulse_id] = flagpulseRECi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[ptrawlPWN_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[ptrawlPWN_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[ptrawlPWN_id][i][start_id] = EffortChange_start_ptrawlPWNi[i];
 		EFFORTchange[ptrawlPWN_id][i][period_id] = EffortChange_period_ptrawlPWNi[i];
 		EFFORTchange[ptrawlPWN_id][i][mult_id] = Effort_mult_ptrawlPWNi[i];
 		EFFORTchange[ptrawlPWN_id][i][pulse_id] = flagpulseptrawlPWNi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dtrawlFBP_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dtrawlFBP_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dtrawlFBP_id][i][start_id] = EffortChange_start_dtrawlFBPi[i];
 		EFFORTchange[dtrawlFBP_id][i][period_id] = EffortChange_period_dtrawlFBPi[i];
 		EFFORTchange[dtrawlFBP_id][i][mult_id] = Effort_mult_dtrawlFBPi[i];
 		EFFORTchange[dtrawlFBP_id][i][pulse_id] = flagpulsedtrawlFBPi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcZL_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcZL_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[midwcZL_id][i][start_id] = EffortChange_start_midwcZLi[i];
 		EFFORTchange[midwcZL_id][i][period_id] = EffortChange_period_midwcZLi[i];
 		EFFORTchange[midwcZL_id][i][mult_id] = Effort_mult_midwcZLi[i];
 		EFFORTchange[midwcZL_id][i][pulse_id] = flagpulsemidwcZLi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[trapFDE_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[trapFDE_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[trapFDE_id][i][start_id] = EffortChange_start_trapFDEi[i];
 		EFFORTchange[trapFDE_id][i][period_id] = EffortChange_period_trapFDEi[i];
 		EFFORTchange[trapFDE_id][i][mult_id] = Effort_mult_trapFDEi[i];
 		EFFORTchange[trapFDE_id][i][pulse_id] = flagpulsetrapFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[dlineFDE_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[dlineFDE_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[dlineFDE_id][i][start_id] = EffortChange_start_dlineFDEi[i];
 		EFFORTchange[dlineFDE_id][i][period_id] = EffortChange_period_dlineFDEi[i];
 		EFFORTchange[dlineFDE_id][i][mult_id] = Effort_mult_dlineFDEi[i];
 		EFFORTchange[dlineFDE_id][i][pulse_id] = flagpulsedlineFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[netFDE_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[netFDE_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[netFDE_id][i][start_id] = EffortChange_start_netFDEi[i];
 		EFFORTchange[netFDE_id][i][period_id] = EffortChange_period_netFDEi[i];
 		EFFORTchange[netFDE_id][i][mult_id] = Effort_mult_netFDEi[i];
 		EFFORTchange[netFDE_id][i][pulse_id] = flagpulsenetFDEi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[midwcPWN_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[midwcPWN_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[midwcPWN_id][i][start_id] = EffortChange_start_midwcPWNi[i];
 		EFFORTchange[midwcPWN_id][i][period_id] = EffortChange_period_midwcPWNi[i];
 		EFFORTchange[midwcPWN_id][i][mult_id] = Effort_mult_midwcPWNi[i];
 		EFFORTchange[midwcPWN_id][i][pulse_id] = flagpulsemidwcPWNi[i];
 	}
-	for(i=0; i<bm->FISHERYprms[mowMA_id][EFF_num_changes_id]; i++){
+	for(i=0; i<bm->FISHERYprms[mowMA_id][EFF_num_changes_id]; i++){		
 		EFFORTchange[mowMA_id][i][start_id] = EffortChange_start_mowMAi[i];
 		EFFORTchange[mowMA_id][i][period_id] = EffortChange_period_mowMAi[i];
 		EFFORTchange[mowMA_id][i][mult_id] = Effort_mult_mowMAi[i];
@@ -6417,7 +6346,99 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 
-	
+	for(i=0; i<POP_max_num_changes; i++){
+		for(b=0; b<bm->K_num_ports; b++){
+			bm->POPchange[b][i][start_id] = 0;
+			bm->POPchange[b][i][period_id] = 1;
+			bm->POPchange[b][i][mult_id] = 1;		
+		}
+	}
+
+	for(i=0; i<(int)(bm->Port_info[0][POP_num_changes_id]); i++){		
+		bm->POPchange[0][i][start_id] = PortPopChange_start_Port1i[i];
+		bm->POPchange[0][i][period_id] = PortPopChange_period_Port1i[i];
+		bm->POPchange[0][i][mult_id] = PortPopChange_mult_Port1i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[1][POP_num_changes_id]); i++){		
+		bm->POPchange[1][i][start_id] = PortPopChange_start_Port2i[i];
+		bm->POPchange[1][i][period_id] = PortPopChange_period_Port2i[i];
+		bm->POPchange[1][i][mult_id] = PortPopChange_mult_Port2i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[2][POP_num_changes_id]); i++){		
+		bm->POPchange[2][i][start_id] = PortPopChange_start_Port3i[i];
+		bm->POPchange[2][i][period_id] = PortPopChange_period_Port3i[i];
+		bm->POPchange[2][i][mult_id] = PortPopChange_mult_Port3i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[3][POP_num_changes_id]); i++){		
+		bm->POPchange[3][i][start_id] = PortPopChange_start_Port4i[i];
+		bm->POPchange[3][i][period_id] = PortPopChange_period_Port4i[i];
+		bm->POPchange[3][i][mult_id] = PortPopChange_mult_Port4i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[4][POP_num_changes_id]); i++){		
+		bm->POPchange[4][i][start_id] = PortPopChange_start_Port5i[i];
+		bm->POPchange[4][i][period_id] = PortPopChange_period_Port5i[i];
+		bm->POPchange[4][i][mult_id] = PortPopChange_mult_Port5i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[5][POP_num_changes_id]); i++){		
+		bm->POPchange[5][i][start_id] = PortPopChange_start_Port6i[i];
+		bm->POPchange[5][i][period_id] = PortPopChange_period_Port6i[i];
+		bm->POPchange[5][i][mult_id] = PortPopChange_mult_Port6i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[6][POP_num_changes_id]); i++){		
+		bm->POPchange[6][i][start_id] = PortPopChange_start_Port7i[i];
+		bm->POPchange[6][i][period_id] = PortPopChange_period_Port7i[i];
+		bm->POPchange[6][i][mult_id] = PortPopChange_mult_Port7i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[7][POP_num_changes_id]); i++){		
+		bm->POPchange[7][i][start_id] = PortPopChange_start_Port8i[i];
+		bm->POPchange[7][i][period_id] = PortPopChange_period_Port8i[i];
+		bm->POPchange[7][i][mult_id] = PortPopChange_mult_Port8i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[8][POP_num_changes_id]); i++){		
+		bm->POPchange[8][i][start_id] = PortPopChange_start_Port9i[i];
+		bm->POPchange[8][i][period_id] = PortPopChange_period_Port9i[i];
+		bm->POPchange[8][i][mult_id] = PortPopChange_mult_Port9i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[9][POP_num_changes_id]); i++){		
+		bm->POPchange[9][i][start_id] = PortPopChange_start_Port10i[i];
+		bm->POPchange[9][i][period_id] = PortPopChange_period_Port10i[i];
+		bm->POPchange[9][i][mult_id] = PortPopChange_mult_Port10i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[10][POP_num_changes_id]); i++){		
+		bm->POPchange[10][i][start_id] = PortPopChange_start_Port11i[i];
+		bm->POPchange[10][i][period_id] = PortPopChange_period_Port11i[i];
+		bm->POPchange[10][i][mult_id] = PortPopChange_mult_Port11i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[11][POP_num_changes_id]); i++){		
+		bm->POPchange[11][i][start_id] = PortPopChange_start_Port12i[i];
+		bm->POPchange[11][i][period_id] = PortPopChange_period_Port12i[i];
+		bm->POPchange[11][i][mult_id] = PortPopChange_mult_Port12i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[12][POP_num_changes_id]); i++){		
+		bm->POPchange[12][i][start_id] = PortPopChange_start_Port13i[i];
+		bm->POPchange[12][i][period_id] = PortPopChange_period_Port13i[i];
+		bm->POPchange[12][i][mult_id] = PortPopChange_mult_Port13i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[13][POP_num_changes_id]); i++){		
+		bm->POPchange[13][i][start_id] = PortPopChange_start_Port14i[i];
+		bm->POPchange[13][i][period_id] = PortPopChange_period_Port14i[i];
+		bm->POPchange[13][i][mult_id] = PortPopChange_mult_Port14i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[14][POP_num_changes_id]); i++){		
+		bm->POPchange[14][i][start_id] = PortPopChange_start_Port15i[i];
+		bm->POPchange[14][i][period_id] = PortPopChange_period_Port15i[i];
+		bm->POPchange[14][i][mult_id] = PortPopChange_mult_Port15i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[15][POP_num_changes_id]); i++){		
+		bm->POPchange[15][i][start_id] = PortPopChange_start_Port16i[i];
+		bm->POPchange[15][i][period_id] = PortPopChange_period_Port16i[i];
+		bm->POPchange[15][i][mult_id] = PortPopChange_mult_Port16i[i];
+	}
+	for(i=0; i<(int)(bm->Port_info[16][POP_num_changes_id]); i++){		
+		bm->POPchange[16][i][start_id] = PortPopChange_start_Port17i[i];
+		bm->POPchange[16][i][period_id] = PortPopChange_period_Port17i[i];
+		bm->POPchange[16][i][mult_id] = PortPopChange_mult_Port17i[i];
+	}
 
 	/* Constant selectivity parameters */
 	for(i=0; i<nfleets; i++){
@@ -6493,109 +6514,12 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->Port_Fishery[mowMA_id][i] = (int)(ports_mowMAi[i]);
 	}
 
-	for(i=0; i<POP_max_num_changes; i++){
-		for(b=0; b<bm->K_num_ports; b++){
-			bm->POPchange[b][i][start_id] = 0;
-			bm->POPchange[b][i][period_id] = 1;
-			bm->POPchange[b][i][mult_id] = 1;
-		}
-	}
-
-	printf("bm->Port_info[0][POP_num_changes_id] = %d\n",  bm->Port_info[0][POP_num_changes_id]);
-	for(i=0; i<(int)(bm->Port_info[0][POP_num_changes_id]); i++){
-		bm->POPchange[0][i][start_id] = PortPopChange_start_Port1i[i];
-		bm->POPchange[0][i][period_id] = PortPopChange_period_Port1i[i];
-		bm->POPchange[0][i][mult_id] = PortPopChange_mult_Port1i[i];
-		printf("bm->POPchange[0][i][start_id] = %f\n", bm->POPchange[0][i][start_id]);
-
-	}
-	for(i=0; i<(int)(bm->Port_info[1][POP_num_changes_id]); i++){
-		bm->POPchange[1][i][start_id] = PortPopChange_start_Port2i[i];
-		bm->POPchange[1][i][period_id] = PortPopChange_period_Port2i[i];
-		bm->POPchange[1][i][mult_id] = PortPopChange_mult_Port2i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[2][POP_num_changes_id]); i++){
-		bm->POPchange[2][i][start_id] = PortPopChange_start_Port3i[i];
-		bm->POPchange[2][i][period_id] = PortPopChange_period_Port3i[i];
-		bm->POPchange[2][i][mult_id] = PortPopChange_mult_Port3i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[3][POP_num_changes_id]); i++){
-		bm->POPchange[3][i][start_id] = PortPopChange_start_Port4i[i];
-		bm->POPchange[3][i][period_id] = PortPopChange_period_Port4i[i];
-		bm->POPchange[3][i][mult_id] = PortPopChange_mult_Port4i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[4][POP_num_changes_id]); i++){
-		bm->POPchange[4][i][start_id] = PortPopChange_start_Port5i[i];
-		bm->POPchange[4][i][period_id] = PortPopChange_period_Port5i[i];
-		bm->POPchange[4][i][mult_id] = PortPopChange_mult_Port5i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[5][POP_num_changes_id]); i++){
-		bm->POPchange[5][i][start_id] = PortPopChange_start_Port6i[i];
-		bm->POPchange[5][i][period_id] = PortPopChange_period_Port6i[i];
-		bm->POPchange[5][i][mult_id] = PortPopChange_mult_Port6i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[6][POP_num_changes_id]); i++){
-		bm->POPchange[6][i][start_id] = PortPopChange_start_Port7i[i];
-		bm->POPchange[6][i][period_id] = PortPopChange_period_Port7i[i];
-		bm->POPchange[6][i][mult_id] = PortPopChange_mult_Port7i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[7][POP_num_changes_id]); i++){
-		bm->POPchange[7][i][start_id] = PortPopChange_start_Port8i[i];
-		bm->POPchange[7][i][period_id] = PortPopChange_period_Port8i[i];
-		bm->POPchange[7][i][mult_id] = PortPopChange_mult_Port8i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[8][POP_num_changes_id]); i++){
-		bm->POPchange[8][i][start_id] = PortPopChange_start_Port9i[i];
-		bm->POPchange[8][i][period_id] = PortPopChange_period_Port9i[i];
-		bm->POPchange[8][i][mult_id] = PortPopChange_mult_Port9i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[9][POP_num_changes_id]); i++){
-		bm->POPchange[9][i][start_id] = PortPopChange_start_Port10i[i];
-		bm->POPchange[9][i][period_id] = PortPopChange_period_Port10i[i];
-		bm->POPchange[9][i][mult_id] = PortPopChange_mult_Port10i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[10][POP_num_changes_id]); i++){
-		bm->POPchange[10][i][start_id] = PortPopChange_start_Port11i[i];
-		bm->POPchange[10][i][period_id] = PortPopChange_period_Port11i[i];
-		bm->POPchange[10][i][mult_id] = PortPopChange_mult_Port11i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[11][POP_num_changes_id]); i++){
-		bm->POPchange[11][i][start_id] = PortPopChange_start_Port12i[i];
-		bm->POPchange[11][i][period_id] = PortPopChange_period_Port12i[i];
-		bm->POPchange[11][i][mult_id] = PortPopChange_mult_Port12i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[12][POP_num_changes_id]); i++){
-		bm->POPchange[12][i][start_id] = PortPopChange_start_Port13i[i];
-		bm->POPchange[12][i][period_id] = PortPopChange_period_Port13i[i];
-		bm->POPchange[12][i][mult_id] = PortPopChange_mult_Port13i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[13][POP_num_changes_id]); i++){
-		bm->POPchange[13][i][start_id] = PortPopChange_start_Port14i[i];
-		bm->POPchange[13][i][period_id] = PortPopChange_period_Port14i[i];
-		bm->POPchange[13][i][mult_id] = PortPopChange_mult_Port14i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[14][POP_num_changes_id]); i++){
-		bm->POPchange[14][i][start_id] = PortPopChange_start_Port15i[i];
-		bm->POPchange[14][i][period_id] = PortPopChange_period_Port15i[i];
-		bm->POPchange[14][i][mult_id] = PortPopChange_mult_Port15i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[15][POP_num_changes_id]); i++){
-		bm->POPchange[15][i][start_id] = PortPopChange_start_Port16i[i];
-		bm->POPchange[15][i][period_id] = PortPopChange_period_Port16i[i];
-		bm->POPchange[15][i][mult_id] = PortPopChange_mult_Port16i[i];
-	}
-	for(i=0; i<(int)(bm->Port_info[16][POP_num_changes_id]); i++){
-		bm->POPchange[16][i][start_id] = PortPopChange_start_Port17i[i];
-		bm->POPchange[16][i][period_id] = PortPopChange_period_Port17i[i];
-		bm->POPchange[16][i][mult_id] = PortPopChange_mult_Port17i[i];
-	}
-
 	/* Initialise fishery seasons */
 	for(sp=0; sp<bm->K_num_fisheries; sp++){
 		SEASONAL[sp][0] = (int)(bm->FISHERYprms[sp][seasonopen_id]);
 		SEASONAL[sp][1] = (int)(bm->FISHERYprms[sp][seasonclose_id]);
 	}
-
+	
 	for(b=0; b<bm->nbox; b++) {
 		/* Determine overlap with fisheries */
 		Basic_Habitat_Overlap(bm, b, llogfp);
@@ -6626,7 +6550,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 
 		if(bm->ntsCatch){
 			FisheryTimeSeries *this_ts = &bm->tsCatch[0];
-
+			
 			/* Assign species ids */
 			for(sp=0; sp<bm->K_num_fished_sp; sp++) {
 				bm->tscatchid[sp] = -1;
@@ -6636,7 +6560,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 						fprintf(llogfp,"checking %s vs %s (sp = %d b = %d)\n",
 							bm->spNAME[nid], this_ts->ts.varname[b], sp, b);
 					}
-
+					
 					if(strcmp(bm->spNAME[nid],this_ts->ts.varname[b]) == 0){
 						bm->tscatchid[sp] = b;
 						if(bm->debug == debug_fishing){
@@ -6682,7 +6606,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 
 		if(bm->ntsDiscard){
 			FisheryTimeSeries *this_ts = &bm->tsDiscard[0];
-
+			
 			/* Assign species ids */
 			for(sp=0; sp<bm->K_num_fished_sp; sp++) {
 				bm->tsdiscardid[sp] = -1;
@@ -6700,7 +6624,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 				/* If a global entry then one entry for all */
 				for(b=0; b<bm->nbox; b++){
 					BoxKeyMap[b][discardkey_id] = 0;
-				}
+				}	
 			} else {
 				/* If explicit then have explicit IDs */
 				for(b=0; b<bm->nbox; b++){
@@ -6722,7 +6646,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 
 		if(bm->ntsEffort){
 			FisheryTimeSeries *this_ts = &bm->tsCatch[0];
-
+		
 			for(sp=0; sp<bm->K_num_fisheries; sp++) {
 				bm->tseffortid[sp] = -1;
 				for(b=0; b<this_ts->ts.nv; b++){
@@ -6741,7 +6665,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 	readFisheriesTimeSeries(bm->forceIfname, "Residuals", bm->t_units, &bm->tsResid, &bm->ntsResid, &bm->tsResidtype);
 	if(bm->ntsResid){
 		FisheryTimeSeries *this_ts = &bm->tsResid[0];
-
+	
 		for(sp=0; sp<bm->K_num_fished_sp; sp++) {
 			bm->tseconid[sp] = -1;
 			nid = bm->SPid[sp];
@@ -6847,14 +6771,14 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 	/* Calculate age of 50% and 95% capture defaults */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		li_a = bm->SP_prms[sp][li_a_id];
-		li_b = 1.0 / (bm->SP_prms[sp][li_b_id] + small);
+		li_b = 1.0 / (bm->SP_prms[sp][li_b_id] + small);	
 		age50 = bm->K_num_cohorts-1;
 		age95 = bm->K_num_cohorts-1;
 		age_mat = (int)(bm->SP_prms[sp][age_mat_id]);
 		for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 			if(chrt < age_mat)
 				stage = 0;
-			else
+			else 
 				stage = 1;
 
 			sn = bm->VERTind[sp][chrt][SN_id];
@@ -6945,7 +6869,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 				if((sel > 0.95) && (chrt < age95)){
 					bm->SP_prms[sp][Age95pcntV_id] = chrt;
 					age95 = chrt;
-				}
+				}				 
 			}
 		}
 		if(verbose){
@@ -6960,7 +6884,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
 		bm->FISHERYprms[fishery_id][flagrecfish_id] = 0;
 
-		/* Determine effort model type */
+		/* Determine effort model type */					
 		flagspeffortmodel = (int)(bm->FISHERYprms[fishery_id][flageffortmodel_id]);
 
 		if(flagspeffortmodel == rec_effort){
@@ -6968,14 +6892,14 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 			bm->FISHERYprms[fishery_id][flagrecfish_id] = 1;
 		} else if(flagspeffortmodel == rec_econ_model){
 			bm->FISHERYprms[fishery_id][flagrecfish_id] = 1;
-		}
+		} 
 	}
 
 	/* Free memory for those parameter arrays no longer needed (as allocated
 	to species/time/cohort specific entries of larger arrays */
 	printf("Free unneeded memory\n");
 	FreeFCParamArrays(bm);
-
+	
 	/* Free local array */
 	i_free1d(impose_classes);
 
@@ -7023,7 +6947,7 @@ void setfisheryNameID(MSEBoxModel *bm)
 	return;
 }
 
-void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
+void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp) 
 /* This populates some of the parameter and index identification arrays */
 {
 	/* Pair up fisheries ids and group-fishery ids in bm->Fisheries_Indices array */
@@ -7464,7 +7388,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->Fisheries_Indices[SHP_id][SHPtrawl2_id] = dtrawlBMS_id;
 	bm->Fisheries_Indices[SHP_id][SHPmidwc_id] = midwcFP_id;
 	bm->Fisheries_Indices[SHP_id][tot_target_id] = 6;
-	bm->Fisheries_Indices[SHP_id][max_num_fc_id] = 11;
+	bm->Fisheries_Indices[SHP_id][max_num_fc_id] = 11;	
 
 	bm->Fisheries_Indices[SHR_id][SHRtrawl_id] = dtrawlFD_id;
 	bm->Fisheries_Indices[SHR_id][SHRtrawl3_id] = dtrawlFDO_id;
@@ -7818,8 +7742,8 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->Fisheries_Indices[MBcat_id][MBtrap_id] = trapFDE_id;
 	bm->Fisheries_Indices[MBcat_id][tot_target_id] = 1;
 	bm->Fisheries_Indices[MBcat_id][max_num_fc_id] = 8;
-
-	/* Identify matchup of complete fisheries list with fisheries targeting each
+	
+	/* Identify matchup of complete fisheries list with fisheries targeting each 
 	group - used in parameter readin and then freed */
 	bm->FisheriesID[FPL_id][midwcCEP_id] = FPLmidwc2_id;
 	bm->FisheriesID[FPL_id][jigCEP_id] = FPLjig_id;
@@ -7834,7 +7758,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FPL_id][dtrawlFBP_id] = FPLtrawl_id;
 	bm->FisheriesID[FPL_id][midwcPWN_id] = FPLmidwc3_id;
 	bm->FisheriesID[FPL_id][recfish_id] = FPLrec_id;
-
+	
 	bm->FisheriesID[FPS_id][midwcCEP_id] = FPSmidwc2_id;
 	bm->FisheriesID[FPS_id][jigCEP_id] = FPSjig_id;
 	bm->FisheriesID[FPS_id][midwcFP_id] = FPSmidwc_id;
@@ -7847,7 +7771,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FPS_id][dtrawlFBP_id] = FPStrawl_id;
 	bm->FisheriesID[FPS_id][midwcPWN_id] = FPSmidwc3_id;
 	bm->FisheriesID[FPS_id][recfish_id] = FPSrec_id;
-
+	
 	bm->FisheriesID[FPO_id][midwcCEP_id] = FPOmidwc2_id;
 	bm->FisheriesID[FPO_id][jigCEP_id] = FPOjig_id;
 	bm->FisheriesID[FPO_id][midwcFP_id] = FPOmidwc_id;
@@ -7865,7 +7789,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FPO_id][dlineFDE_id] = FPOdline_id;
 	bm->FisheriesID[FPO_id][netFDE_id] = FPOnet_id;
 	bm->FisheriesID[FPO_id][recfish_id] = FPOrec_id;
-
+	
 	bm->FisheriesID[FVD_id][netFD_id] = FVDnet_id;
 	bm->FisheriesID[FVD_id][dtrawlCEP_id] = FVDtrawl2_id;
 	bm->FisheriesID[FVD_id][dtrawlFD_id] = FVDtrawl_id;
@@ -7905,7 +7829,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FVS_id][dlineFDE_id] = FVSdline2_id;
 	bm->FisheriesID[FVS_id][netFDE_id] = FVSnet_id;
 	bm->FisheriesID[FVS_id][recfish_id] = FVSrec_id;
-
+	
 	bm->FisheriesID[FVT_id][midwcFP_id] = FVTmidwc_id;
 	bm->FisheriesID[FVT_id][netFD_id] = FVTnet_id;
 	bm->FisheriesID[FVT_id][plineFVO_id] = FVTpline_id;
@@ -7929,7 +7853,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FVO_id][trapFDE_id] = FVOtrap_id;
 	bm->FisheriesID[FVO_id][netFDE_id] = FVOnet3_id;
 	bm->FisheriesID[FVO_id][recfish_id] = FVOrec_id;
-
+	
 	bm->FisheriesID[FVB_id][midwcCEP_id] = FVBmidwc2_id;
 	bm->FisheriesID[FVB_id][jigCEP_id] = FVBjig_id;
 	bm->FisheriesID[FVB_id][midwcFP_id] = FVBmidwc_id;
@@ -7951,7 +7875,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FVB_id][trapFDE_id] = FVBtrap_id;
 	bm->FisheriesID[FVB_id][netFDE_id] = FVBnet_id;
 	bm->FisheriesID[FVB_id][recfish_id] = FVBrec_id;
-
+	
 	bm->FisheriesID[FMM_id][midwcCEP_id] = FMMmidwc2_id;
 	bm->FisheriesID[FMM_id][midwcFP_id] = FMMmidwc3_id;
 	bm->FisheriesID[FMM_id][pseineFP_id] = FMMseine_id;
@@ -7964,7 +7888,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FMM_id][ptrawlPWN_id] = FMMptrawl_id;
 	bm->FisheriesID[FMM_id][trapFDE_id] = FMMtrap_id;
 	bm->FisheriesID[FMM_id][recfish_id] = FMMrec_id;
-
+	
 	bm->FisheriesID[FMN_id][midwcCEP_id] = FMNmidwc2_id;
 	bm->FisheriesID[FMN_id][trapBMS_id] = FMNtrap2_id;
 	bm->FisheriesID[FMN_id][trapFD_id] = FMNtrap_id;
@@ -7977,7 +7901,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FMN_id][trapFDE_id] = FMNtrap3_id;
 	bm->FisheriesID[FMN_id][dlineFDE_id] = FMNline_id;
 	bm->FisheriesID[FMN_id][recfish_id] = FMNrec_id;
-
+	
 	bm->FisheriesID[FBP_id][midwcCEP_id] = FBPmidwc2_id;
 	bm->FisheriesID[FBP_id][midwcFP_id] = FBPmidwc_id;
 	bm->FisheriesID[FBP_id][netFD_id] = FBPnet_id;
@@ -7990,7 +7914,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FBP_id][ptrawlPWN_id] = FBPptrawl_id;
 	bm->FisheriesID[FBP_id][dtrawlFBP_id] = FBPtrawl_id;
 	bm->FisheriesID[FBP_id][recfish_id] = FBPrec_id;
-
+	
 	bm->FisheriesID[FDD_id][netFD_id] = FDDnet_id;
 	bm->FisheriesID[FDD_id][trapBMS_id] = FDDtrap3_id;
 	bm->FisheriesID[FDD_id][trapFD_id] = FDDtrap_id;
@@ -8004,7 +7928,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FDD_id][netFDE_id] = FDDnet2_id;
 	bm->FisheriesID[FDD_id][trapFDE_id] = FDDtrap2_id;
 	bm->FisheriesID[FDD_id][recfish_id] = FDDrec_id;
-
+	
 	bm->FisheriesID[FDS_id][midwcCEP_id] = FDSmidwc_id;
 	bm->FisheriesID[FDS_id][netFD_id] = FDSnet_id;
 	bm->FisheriesID[FDS_id][netSH_id] = FDSnet3_id;
@@ -8026,7 +7950,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FDS_id][netFDE_id] = FDSnet2_id;
 	bm->FisheriesID[FDS_id][mowMA_id] = FDSmow_id;
 	bm->FisheriesID[FDS_id][recfish_id] = FDSrec_id;
-
+	
 	bm->FisheriesID[FDE_id][midwcCEP_id] = FDEmidwc4_id;
 	bm->FisheriesID[FDE_id][midwcFP_id] = FDEmidwc_id;
 	bm->FisheriesID[FDE_id][pseineFP_id] = FDEseine_id;
@@ -8042,7 +7966,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FDE_id][netFDE_id] = FDEnet_id;
 	bm->FisheriesID[FDE_id][mowMA_id] = FDEmow_id;
 	bm->FisheriesID[FDE_id][recfish_id] = FDErec_id;
-
+	
 	bm->FisheriesID[FDF_id][dredgeBFS_id] = FDFdredge_id;
 	bm->FisheriesID[FDF_id][netFD_id] = FDFnet_id;
 	bm->FisheriesID[FDF_id][netSH_id] = FDFnet2_id;
@@ -8059,7 +7983,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FDF_id][dlineFDE_id] = FDFline3_id;
 	bm->FisheriesID[FDF_id][mowMA_id] = FDFmow_id;
 	bm->FisheriesID[FDF_id][recfish_id] = FDFrec_id;
-
+	
 	bm->FisheriesID[FDM_id][trapBMS_id] = FDMtrap_id;
 	bm->FisheriesID[FDM_id][dtrawlFD_id] = FDMtrawl_id;
 	bm->FisheriesID[FDM_id][dtrawlFDO_id] = FDMtrawl2_id;
@@ -8070,7 +7994,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FDM_id][dlineFDE_id] = FDMdline_id;
 	bm->FisheriesID[FDM_id][netFDE_id] = FDMnet_id;
 	bm->FisheriesID[FDM_id][recfish_id] = FDMrec_id;
-
+		
 	bm->FisheriesID[FDP_id][midwcCEP_id] = FDPmidwc_id;
 	bm->FisheriesID[FDP_id][netSH_id] = FDPnet_id;
 	bm->FisheriesID[FDP_id][trapBMS_id] = FDPtrap_id;
@@ -8085,7 +8009,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FDP_id][trapFDE_id] = FDPtrap3_id;
 	bm->FisheriesID[FDP_id][dlineFDE_id] = FDPline2_id;
 	bm->FisheriesID[FDP_id][recfish_id] = FDPrec_id;
-
+	
 	bm->FisheriesID[FDB_id][midwcCEP_id] = FDBmidwc3_id;
 	bm->FisheriesID[FDB_id][midwcFP_id] = FDBmidwc_id;
 	bm->FisheriesID[FDB_id][dtrawlCEP_id] = FDBtrawl3_id;
@@ -8104,7 +8028,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FDB_id][netFDE_id] = FDBnet_id;
 	bm->FisheriesID[FDB_id][mowMA_id] = FDBmow_id;
 	bm->FisheriesID[FDB_id][recfish_id] = FDBrec_id;
-
+	
 	bm->FisheriesID[FDC_id][dredgeBFS_id] = FDCdredge_id;
 	bm->FisheriesID[FDC_id][netFD_id] = FDCnet_id;
 	bm->FisheriesID[FDC_id][trapBMS_id] = FDCtrap2_id;
@@ -8119,14 +8043,14 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[FDC_id][trapFDE_id] = FDCtrap3_id;
 	bm->FisheriesID[FDC_id][mowMA_id] = FDCmow_id;
 	bm->FisheriesID[FDC_id][recfish_id] = FDCrec_id;
-
+	
 	bm->FisheriesID[FDO_id][netFD_id] = FDOnet_id;
 	bm->FisheriesID[FDO_id][dtrawlFD_id] = FDOtrawl2_id;
 	bm->FisheriesID[FDO_id][dtrawlFDO_id] = FDOtrawl_id;
 	bm->FisheriesID[FDO_id][ptrawlPWN_id] = FDOptrawl_id;
 	bm->FisheriesID[FDO_id][trapFDE_id] = FDOtrap_id;
 	bm->FisheriesID[FDO_id][recfish_id] = FDOrec_id;
-
+	
 	bm->FisheriesID[SHB_id][midwcFP_id] = SHBmidwc_id;
 	bm->FisheriesID[SHB_id][netFD_id] = SHBnet2_id;
 	bm->FisheriesID[SHB_id][netSH_id] = SHBnet_id;
@@ -8146,7 +8070,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[SHB_id][trapFDE_id] = SHBtrap3_id;
 	bm->FisheriesID[SHB_id][dlineFDE_id] = SHBdline4_id;
 	bm->FisheriesID[SHB_id][recfish_id] = SHBrec_id;
-
+	
 	bm->FisheriesID[SHD_id][netFD_id] = SHDnet2_id;
 	bm->FisheriesID[SHD_id][netSH_id] = SHDnet_id;
 	bm->FisheriesID[SHD_id][plineFVO_id] = SHDpline_id;
@@ -8163,7 +8087,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[SHD_id][trapFDE_id] = SHDtrap_id;
 	bm->FisheriesID[SHD_id][dlineFDE_id] = SHDdline4_id;
 	bm->FisheriesID[SHD_id][recfish_id] = SHDrec_id;
-
+	
 	bm->FisheriesID[SHC_id][netFD_id] = SHCnet2_id;
 	bm->FisheriesID[SHC_id][netSH_id] = SHCnet_id;
 	bm->FisheriesID[SHC_id][dtrawlBMS_id] = SHCtrawl3_id;
@@ -8175,7 +8099,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[SHC_id][dtrawlFBP_id] = SHCtrawl5_id;
 	bm->FisheriesID[SHC_id][dlineFDE_id] = SHCdline3_id;
 	bm->FisheriesID[SHC_id][recfish_id] = SHCrec_id;
-
+	
 	bm->FisheriesID[SHP_id][midwcFP_id] = SHPmidwc_id;
 	bm->FisheriesID[SHP_id][netFD_id] = SHPnet2_id;
 	bm->FisheriesID[SHP_id][netSH_id] = SHPnet_id;
@@ -8187,7 +8111,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[SHP_id][ptrawlPWN_id] = SHPptrawl_id;
 	bm->FisheriesID[SHP_id][dtrawlFBP_id] = SHPtrawl_id;
 	bm->FisheriesID[SHP_id][recfish_id] = SHPrec_id;
-
+	
 	bm->FisheriesID[SSK_id][netFD_id] = SSKnet_id;
 	bm->FisheriesID[SSK_id][netSH_id] = SSKnet2_id;
 	bm->FisheriesID[SSK_id][trapBMS_id] = SSKtrap_id;
@@ -8206,7 +8130,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[SSK_id][trapFDE_id] = SSKtrap3_id;
 	bm->FisheriesID[SSK_id][dlineFDE_id] = SSKdline3_id;
 	bm->FisheriesID[SSK_id][recfish_id] = SSKrec_id;
-
+	
 	bm->FisheriesID[SHR_id][midwcCEP_id] = SHRmidwc_id;
 	bm->FisheriesID[SHR_id][netSH_id] = SHRnet_id;
 	bm->FisheriesID[SHR_id][dtrawlFD_id] = SHRtrawl_id;
@@ -8221,7 +8145,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[SHR_id][netFDE_id] = SHRnet2_id;
 	bm->FisheriesID[SHR_id][mowMA_id] = SHRmow_id;
 	bm->FisheriesID[SHR_id][recfish_id] = SHRrec_id;
-
+	
 	bm->FisheriesID[SB_id][midwcFP_id] = SBmidwc_id;
 	bm->FisheriesID[SB_id][netFD_id] = SBnet_id;
 	bm->FisheriesID[SB_id][plineFVO_id] = SBline_id;
@@ -8253,7 +8177,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[SP_id][trapFDE_id] = SPtrap_id;
 	bm->FisheriesID[SP_id][netFDE_id] = SPnet3_id;
 	bm->FisheriesID[SP_id][recfish_id] = SPrec_id;
-
+	
 	bm->FisheriesID[REP_id][netFD_id] = REPnet_id;
 	bm->FisheriesID[REP_id][netSH_id] = REPnet2_id;
 	bm->FisheriesID[REP_id][dtrawlFD_id] = REPtrawl2_id;
@@ -8265,7 +8189,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[REP_id][dlineFDE_id] = REPline_id;
 	bm->FisheriesID[REP_id][trapFDE_id] = REPtrap_id;
 	bm->FisheriesID[REP_id][recfish_id] = REPrec_id;
-
+	
 	bm->FisheriesID[PIN_id][midwcFP_id] = PINmidwc_id;
 	bm->FisheriesID[PIN_id][netFD_id] = PINnet_id;
 	bm->FisheriesID[PIN_id][dtrawlCEP_id] = PINtrawl2_id;
@@ -8275,13 +8199,13 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[PIN_id][ptrawlPWN_id] = PINptrawl_id;
 	bm->FisheriesID[PIN_id][dtrawlFBP_id] = PINtrawl4_id;
 	bm->FisheriesID[PIN_id][recfish_id] = PINrec_id;
-
+	
 	bm->FisheriesID[WDG_id][netFD_id] = WDGnet2_id;
 	bm->FisheriesID[WDG_id][netSH_id] = WDGnet_id;
 	bm->FisheriesID[WDG_id][trapBMS_id] = WDGtrap_id;
 	bm->FisheriesID[WDG_id][ptrawlPWN_id] = WDGptrawl_id;
 	bm->FisheriesID[WDG_id][recfish_id] = WDGrec_id;
-
+	
 	bm->FisheriesID[WHB_id][netFD_id] = WHBnet2_id;
 	bm->FisheriesID[WHB_id][netSH_id] = WHBnet_id;
 	bm->FisheriesID[WHB_id][plineFVO_id] = WHBline_id;
@@ -8292,7 +8216,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[WHB_id][dtrawlFBP_id] = WHBtrawl2_id;
 	bm->FisheriesID[WHB_id][trapFDE_id] = WHBtrap2_id;
 	bm->FisheriesID[WHB_id][recfish_id] = WHBrec_id;
-
+	
 	bm->FisheriesID[WHT_id][netFD_id] = WHTnet2_id;
 	bm->FisheriesID[WHT_id][netSH_id] = WHTnet_id;
 	bm->FisheriesID[WHT_id][pseineFVO_id] = WHTpseine2_id;
@@ -8301,7 +8225,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[WHT_id][trapFDE_id] = WHTtrap_id;
 	bm->FisheriesID[WHT_id][ptrawlPWN_id] = WHTptrawl_id;
 	bm->FisheriesID[WHT_id][recfish_id] = WHTrec_id;
-
+	
 	bm->FisheriesID[WHS_id][netFD_id] = WHSnet_id;
 	bm->FisheriesID[WHS_id][netSH_id] = WHSnet2_id;
 	bm->FisheriesID[WHS_id][pseineFVO_id] = WHSpseine_id;
@@ -8328,7 +8252,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[CEPguild_id][midwcPWN_id] = CEPmidwc3_id;
 	bm->FisheriesID[CEPguild_id][trapFDE_id] = CEPtrap2_id;
 	bm->FisheriesID[CEPguild_id][recfish_id] = CEPrec_id;
-
+	
 	bm->FisheriesID[PWNguild_id][midwcCEP_id] = PWNmidwc2_id;
 	bm->FisheriesID[PWNguild_id][midwcFP_id] = PWNmidwc3_id;
 	bm->FisheriesID[PWNguild_id][dredgeBFS_id] = PWNdredge_id;
@@ -8343,7 +8267,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[PWNguild_id][trapFDE_id] = PWNtrap2_id;
 	bm->FisheriesID[PWNguild_id][mowMA_id] = PWNmow_id;
 	bm->FisheriesID[PWNguild_id][recfish_id] = PWNrec_id;
-
+	
 	bm->FisheriesID[BFSguild_id][dredgeBFS_id] = BFSdredge_id;
 	bm->FisheriesID[BFSguild_id][dtrawlBMS_id] = BFStrawl3_id;
 	bm->FisheriesID[BFSguild_id][dtrawlCEP_id] = BFStrawl4_id;
@@ -8354,7 +8278,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[BFSguild_id][dtrawlFBP_id] = BFStrawl2_id;
 	bm->FisheriesID[BFSguild_id][trapFDE_id] = BFStrap_id;
 	bm->FisheriesID[BFSguild_id][recfish_id] = BFSrec_id;
-
+	
 	bm->FisheriesID[BFFguild_id][dredgeBFS_id] = BFFdredge_id;
 	bm->FisheriesID[BFFguild_id][dtrawlBMS_id] = BFFtrawl3_id;
 	bm->FisheriesID[BFFguild_id][dtrawlCEP_id] = BFFtrawl4_id;
@@ -8367,7 +8291,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[BFFguild_id][trapFDE_id] = BFFtrap_id;
 	bm->FisheriesID[BFFguild_id][mowMA_id] = BFFmow_id;
 	bm->FisheriesID[BFFguild_id][recfish_id] = BFFrec_id;
-
+	
 	bm->FisheriesID[BFDguild_id][dredgeBFS_id] = BFDdredge_id;
 	bm->FisheriesID[BFDguild_id][dtrawlBMS_id] = BFDtrawl3_id;
 	bm->FisheriesID[BFDguild_id][dtrawlCEP_id] = BFDtrawl4_id;
@@ -8378,7 +8302,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[BFDguild_id][dtrawlFBP_id] = BFDtrawl5_id;
 	bm->FisheriesID[BFDguild_id][trapFDE_id] = BFDtrap_id;
 	bm->FisheriesID[BFDguild_id][recfish_id] = BFDrec_id;
-
+	
 	bm->FisheriesID[BGguild_id][dredgeBFS_id] = BGdredge_id;
 	bm->FisheriesID[BGguild_id][trapBMS_id] = BGtrap_id;
 	bm->FisheriesID[BGguild_id][dtrawlBMS_id] = BGtrawl_id;
@@ -8390,7 +8314,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[BGguild_id][ptrawlPWN_id] = BGptrawl_id;
 	bm->FisheriesID[BGguild_id][trapFDE_id] = BGtrap2_id;
 	bm->FisheriesID[BGguild_id][recfish_id] = BGrec_id;
-
+	
 	bm->FisheriesID[BMSguild_id][dredgeBFS_id] = BMSdredge_id;
 	bm->FisheriesID[BMSguild_id][trapBMS_id] = BMStrap_id;
 	bm->FisheriesID[BMSguild_id][trapFD_id] = BMStrap3_id;
@@ -8404,7 +8328,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[BMSguild_id][dtrawlFBP_id] = BMStrawl5_id;
 	bm->FisheriesID[BMSguild_id][trapFDE_id] = BMStrap2_id;
 	bm->FisheriesID[BMSguild_id][recfish_id] = BMSrec_id;
-
+	
 	bm->FisheriesID[BMLguild_id][dredgeBFS_id] = BMLdredge_id;
 	bm->FisheriesID[BMLguild_id][trapBMS_id] = BMLtrap_id;
 	bm->FisheriesID[BMLguild_id][trapFD_id] = BMLtrap2_id;
@@ -8418,7 +8342,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[BMLguild_id][trapFDE_id] = BMLtrap3_id;
 	bm->FisheriesID[BMLguild_id][mowMA_id] = BMLmow_id;
 	bm->FisheriesID[BMLguild_id][recfish_id] = BMLrec_id;
-
+	
 	bm->FisheriesID[BMDguild_id][dredgeBFS_id] = BMDdredge_id;
 	bm->FisheriesID[BMDguild_id][trapBMS_id] = BMDtrap_id;
 	bm->FisheriesID[BMDguild_id][trapFD_id] = BMDtrap2_id;
@@ -8430,7 +8354,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[BMDguild_id][ptrawlPWN_id] = BMDptrawl_id;
 	bm->FisheriesID[BMDguild_id][trapFDE_id] = BMDtrap3_id;
 	bm->FisheriesID[BMDguild_id][recfish_id] = BMDrec_id;
-
+	
 	bm->FisheriesID[BCguild_id][dtrawlBMS_id] = BCtrawl4_id;
 	bm->FisheriesID[BCguild_id][dtrawlFD_id] = BCtrawl2_id;
 	bm->FisheriesID[BCguild_id][dtrawlFDB_id] = BCtrawl_id;
@@ -8439,7 +8363,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[BCguild_id][dtrawlFBP_id] = BCtrawl5_id;
 	bm->FisheriesID[BCguild_id][trapFDE_id] = BCtrap_id;
 	bm->FisheriesID[BCguild_id][recfish_id] = BCrec_id;
-
+	
 	bm->FisheriesID[MAguild_id][dredgeBFS_id] = MAdredge_id;
 	bm->FisheriesID[MAguild_id][dtrawlBMS_id] = MAtrawl2_id;
 	bm->FisheriesID[MAguild_id][dtrawlFD_id] = MAtrawl3_id;
@@ -8459,7 +8383,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[SGguild_id][dtrawlFBP_id] = SGtrawl3_id;
 	bm->FisheriesID[SGguild_id][trapFDE_id] = SGtrap_id;
 	bm->FisheriesID[SGguild_id][recfish_id] = SGrec_id;
-
+	
 	bm->FisheriesID[BDguild_id][dredgeBFS_id] = BDdredge_id;
 	bm->FisheriesID[BDguild_id][trapBMS_id] = BDtrap_id;
 	bm->FisheriesID[BDguild_id][dtrawlBMS_id] = BDtrawl4_id;
@@ -8473,7 +8397,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[BDguild_id][trapFDE_id] = BDtrap2_id;
 	bm->FisheriesID[BDguild_id][mowMA_id] = BDmow_id;
 	bm->FisheriesID[BDguild_id][recfish_id] = BDrec_id;
-
+	
 	bm->FisheriesID[ZGguild_id][midwcCEP_id] = ZGmidwc_id;
 	bm->FisheriesID[ZGguild_id][jigCEP_id] = ZGjig_id;
 	bm->FisheriesID[ZGguild_id][pseineFP_id] = ZGseine_id;
@@ -8502,7 +8426,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[ZLguild_id][trapFDE_id] = ZLtrap_id;
 	bm->FisheriesID[ZLguild_id][mowMA_id] = ZLmow_id;
 	bm->FisheriesID[ZLguild_id][recfish_id] = ZLrec_id;
-
+	
 	bm->FisheriesID[MBguild_id][dtrawlBMS_id] = MBtrawl4_id;
 	bm->FisheriesID[MBguild_id][dtrawlFD_id] = MBtrawl2_id;
 	bm->FisheriesID[MBguild_id][dtrawlFDB_id] = MBtrawl_id;
@@ -8511,7 +8435,7 @@ void setFisheriesIDMatches(MSEBoxModel *bm, FILE *llogfp)
 	bm->FisheriesID[MBguild_id][dtrawlFBP_id] = MBtrawl5_id;
 	bm->FisheriesID[MBguild_id][trapFDE_id] = MBtrap_id;
 	bm->FisheriesID[MBguild_id][recfish_id] = MBrec_id;
-
+	
 	return;
 
 }
@@ -8692,14 +8616,14 @@ void setSPid(MSEBoxModel *bm)
 
 
 /* Index determination routines **********************************************************
-The routine setCatchIndex(MSEBoxModel *pbm) is called by initManage.
+The routine setCatchIndex(MSEBoxModel *pbm) is called by initManage. 
 **/
 
 void getCatchIndex(MSEBoxModel *bm)
 /* This sets up arrays of fish info and fish prey indices
  * to speed up fish movement and averaging process
  */
-{
+{	
 
 	/* Get tracer indices for commerical fisheries */
 	catchind[BDcat_id][BDdredge_id] = BD_Catch_FC4_i;
@@ -8932,7 +8856,7 @@ void getCatchIndex(MSEBoxModel *bm)
 	catchind[WHBcat_id][WHBrec_id] = Tot_WHB_RecCatch_i;
 	catchind[WHTcat_id][WHTrec_id] = Tot_WHT_RecCatch_i;
 	catchind[WHScat_id][WHSrec_id] = Tot_WHS_RecCatch_i;
-
+	
 	return;
 
 }
@@ -8944,7 +8868,7 @@ void InitialiseFCArrays(MSEBoxModel *bm)
 	int ncells = bm->nbox;
 	int nf = bm->K_num_fisheries;
 	int sp, i, b, k, bim;
-
+	
 	for(sp=0; sp<bm->K_num_fisheries; sp++){
 		prev_mult[sp] = 1;
 		scale_effort[sp] = 0;
@@ -8959,7 +8883,7 @@ void InitialiseFCArrays(MSEBoxModel *bm)
 			effort_scale[sp][i+2] = 0;
 		}
 		for(i=0; i<4; i++){
-			mEff[sp][i] = 0;
+			mEff[sp][i] = 0; 
 		}
 		for(k=0; k<4; k++){
 			for(i=0; i<SEL_max_num_changes; i++){
@@ -8984,12 +8908,12 @@ void InitialiseFCArrays(MSEBoxModel *bm)
 		}
 		for(i=0; i<bm->wcnz; i++){
 			for(b=0; b<bm->nbox; b++){
-				Effort_vdistrib[b][i][sp] = 0;
+				Effort_vdistrib[b][i][sp] = 0;		
 			}
-			origEffort_vdistrib[i][sp] = 0;
+			origEffort_vdistrib[i][sp] = 0;	
 		}
 	}
-
+	
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		for(i=0; i<6; i++){
 			for(b=0; b<totalreg_id+1; b++){
@@ -8998,6 +8922,7 @@ void InitialiseFCArrays(MSEBoxModel *bm)
 			}
 		}
 		for(i=0; i<nf; i++){
+			bm->inQuota[i][sp] = 0;
 			for(b=0; b<DISCRD_max_num_changes; b++){
 				for(k=0; k<4; k++){
 					DISCRDchange[sp][i][b][k] = 0;
@@ -9017,15 +8942,15 @@ void InitialiseFCArrays(MSEBoxModel *bm)
 				selectivity[sp][i][b] = 0;
 			}
 			for(b=0; b<bm->K_num_cohorts; b++){
-				FFCDR[sp][i][b] = 0;
+				FFCDR[sp][i][b] = 0;	 
 			}
 			for(b=0; b<ncells; b++){
 				for(k=0; k<2; k++){
-					p_fish_origi[b][sp][k][i] = 0;
+					p_fish_origi[b][sp][k][i] = 0;	
 				}
 			}
 			for(k=0; k<2; k++){
-				p_fishi[sp][k][i] = 0;
+				p_fishi[sp][k][i] = 0;	
 			}
 		}
 		for(i=0; i<bm->K_num_basket; i++){
@@ -9060,7 +8985,7 @@ void InitialiseFCArrays(MSEBoxModel *bm)
 		for(b=0; b<bm->K_num_fisheries; b++){
 			bm->phased_out[sp][b] = 1;
 		}
-
+	
 	}
 
 	return;
@@ -9148,24 +9073,24 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	if(verbose > 1)
 		printf("Freeing Effort_hdistrib arrays\n");
-
+	
 	d_free1d(Effort_hdistribmidwcCEP1i);
 	d_free1d(Effort_hdistribjigCEP1i);
 	d_free1d(Effort_hdistribmidwcFP1i);
 	d_free1d(Effort_hdistribdredgeBFS1i);
 	d_free1d(Effort_hdistribnetFD1i);
 	d_free1d(Effort_hdistribnetSH1i);
-	d_free1d(Effort_hdistribplineFVO1i);
+	d_free1d(Effort_hdistribplineFVO1i);	
 	d_free1d(Effort_hdistribpseineFVO1i);
-	d_free1d(Effort_hdistribpseineFP1i);
-	d_free1d(Effort_hdistribtrapBMS1i);
-	d_free1d(Effort_hdistribtrapFD1i);
-	d_free1d(Effort_hdistribdtrawlBMS1i);
-	d_free1d(Effort_hdistribdtrawlCEP1i);
-	d_free1d(Effort_hdistribdtrawlFD1i);
-	d_free1d(Effort_hdistribdtrawlFDB1i);
-	d_free1d(Effort_hdistribdtrawlFDO1i);
-	d_free1d(Effort_hdistribmidwcFD1i);
+	d_free1d(Effort_hdistribpseineFP1i);	
+	d_free1d(Effort_hdistribtrapBMS1i);	
+	d_free1d(Effort_hdistribtrapFD1i);	
+	d_free1d(Effort_hdistribdtrawlBMS1i);	
+	d_free1d(Effort_hdistribdtrawlCEP1i);	
+	d_free1d(Effort_hdistribdtrawlFD1i);	
+	d_free1d(Effort_hdistribdtrawlFDB1i);	
+	d_free1d(Effort_hdistribdtrawlFDO1i);	
+	d_free1d(Effort_hdistribmidwcFD1i);	
 	d_free1d(Effort_hdistribdseineFDB1i);
 	d_free1d(Effort_hdistribdlineFD1i);
 	d_free1d(Effort_hdistribdlineFVS1i);
@@ -9188,17 +9113,17 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Effort_hdistribdredgeBFS2i);
 	d_free1d(Effort_hdistribnetFD2i);
 	d_free1d(Effort_hdistribnetSH2i);
-	d_free1d(Effort_hdistribplineFVO2i);
+	d_free1d(Effort_hdistribplineFVO2i);	
 	d_free1d(Effort_hdistribpseineFVO2i);
-	d_free1d(Effort_hdistribpseineFP2i);
-	d_free1d(Effort_hdistribtrapBMS2i);
-	d_free1d(Effort_hdistribtrapFD2i);
-	d_free1d(Effort_hdistribdtrawlBMS2i);
-	d_free1d(Effort_hdistribdtrawlCEP2i);
-	d_free1d(Effort_hdistribdtrawlFD2i);
-	d_free1d(Effort_hdistribdtrawlFDB2i);
-	d_free1d(Effort_hdistribdtrawlFDO2i);
-	d_free1d(Effort_hdistribmidwcFD2i);
+	d_free1d(Effort_hdistribpseineFP2i);	
+	d_free1d(Effort_hdistribtrapBMS2i);	
+	d_free1d(Effort_hdistribtrapFD2i);	
+	d_free1d(Effort_hdistribdtrawlBMS2i);	
+	d_free1d(Effort_hdistribdtrawlCEP2i);	
+	d_free1d(Effort_hdistribdtrawlFD2i);	
+	d_free1d(Effort_hdistribdtrawlFDB2i);	
+	d_free1d(Effort_hdistribdtrawlFDO2i);	
+	d_free1d(Effort_hdistribmidwcFD2i);	
 	d_free1d(Effort_hdistribdseineFDB2i);
 	d_free1d(Effort_hdistribdlineFD2i);
 	d_free1d(Effort_hdistribdlineFVS2i);
@@ -9221,17 +9146,17 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Effort_hdistribdredgeBFS3i);
 	d_free1d(Effort_hdistribnetFD3i);
 	d_free1d(Effort_hdistribnetSH3i);
-	d_free1d(Effort_hdistribplineFVO3i);
+	d_free1d(Effort_hdistribplineFVO3i);	
 	d_free1d(Effort_hdistribpseineFVO3i);
-	d_free1d(Effort_hdistribpseineFP3i);
-	d_free1d(Effort_hdistribtrapBMS3i);
-	d_free1d(Effort_hdistribtrapFD3i);
-	d_free1d(Effort_hdistribdtrawlBMS3i);
-	d_free1d(Effort_hdistribdtrawlCEP3i);
-	d_free1d(Effort_hdistribdtrawlFD3i);
-	d_free1d(Effort_hdistribdtrawlFDB3i);
-	d_free1d(Effort_hdistribdtrawlFDO3i);
-	d_free1d(Effort_hdistribmidwcFD3i);
+	d_free1d(Effort_hdistribpseineFP3i);	
+	d_free1d(Effort_hdistribtrapBMS3i);	
+	d_free1d(Effort_hdistribtrapFD3i);	
+	d_free1d(Effort_hdistribdtrawlBMS3i);	
+	d_free1d(Effort_hdistribdtrawlCEP3i);	
+	d_free1d(Effort_hdistribdtrawlFD3i);	
+	d_free1d(Effort_hdistribdtrawlFDB3i);	
+	d_free1d(Effort_hdistribdtrawlFDO3i);	
+	d_free1d(Effort_hdistribmidwcFD3i);	
 	d_free1d(Effort_hdistribdseineFDB3i);
 	d_free1d(Effort_hdistribdlineFD3i);
 	d_free1d(Effort_hdistribdlineFVS3i);
@@ -9254,17 +9179,17 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Effort_hdistribdredgeBFS4i);
 	d_free1d(Effort_hdistribnetFD4i);
 	d_free1d(Effort_hdistribnetSH4i);
-	d_free1d(Effort_hdistribplineFVO4i);
+	d_free1d(Effort_hdistribplineFVO4i);	
 	d_free1d(Effort_hdistribpseineFVO4i);
-	d_free1d(Effort_hdistribpseineFP4i);
-	d_free1d(Effort_hdistribtrapBMS4i);
-	d_free1d(Effort_hdistribtrapFD4i);
-	d_free1d(Effort_hdistribdtrawlBMS4i);
-	d_free1d(Effort_hdistribdtrawlCEP4i);
-	d_free1d(Effort_hdistribdtrawlFD4i);
-	d_free1d(Effort_hdistribdtrawlFDB4i);
-	d_free1d(Effort_hdistribdtrawlFDO4i);
-	d_free1d(Effort_hdistribmidwcFD4i);
+	d_free1d(Effort_hdistribpseineFP4i);	
+	d_free1d(Effort_hdistribtrapBMS4i);	
+	d_free1d(Effort_hdistribtrapFD4i);	
+	d_free1d(Effort_hdistribdtrawlBMS4i);	
+	d_free1d(Effort_hdistribdtrawlCEP4i);	
+	d_free1d(Effort_hdistribdtrawlFD4i);	
+	d_free1d(Effort_hdistribdtrawlFDB4i);	
+	d_free1d(Effort_hdistribdtrawlFDO4i);	
+	d_free1d(Effort_hdistribmidwcFD4i);	
 	d_free1d(Effort_hdistribdseineFDB4i);
 	d_free1d(Effort_hdistribdlineFD4i);
 	d_free1d(Effort_hdistribdlineFVS4i);
@@ -9284,23 +9209,23 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	if(verbose > 1)
 		printf("Freeing Effort_vdistrib arrays\n");
-
+	
 	d_free1d(Effort_vdistribmidwcCEPi);
 	d_free1d(Effort_vdistribjigCEPi);
 	d_free1d(Effort_vdistribmidwcFPi);
 	d_free1d(Effort_vdistribdredgeBFSi);
 	d_free1d(Effort_vdistribnetFDi);
 	d_free1d(Effort_vdistribnetSHi);
-	d_free1d(Effort_vdistribplineFVOi);
-	d_free1d(Effort_vdistribpseineFVOi);
-	d_free1d(Effort_vdistribpseineFPi);
-	d_free1d(Effort_vdistribtrapBMSi);
-	d_free1d(Effort_vdistribtrapFDi);
-	d_free1d(Effort_vdistribdtrawlBMSi);
-	d_free1d(Effort_vdistribdtrawlCEPi);
-	d_free1d(Effort_vdistribdtrawlFDi);
-	d_free1d(Effort_vdistribdtrawlFDOi);
-	d_free1d(Effort_vdistribmidwcFDi);
+	d_free1d(Effort_vdistribplineFVOi);	
+	d_free1d(Effort_vdistribpseineFVOi);	
+	d_free1d(Effort_vdistribpseineFPi);	
+	d_free1d(Effort_vdistribtrapBMSi);	
+	d_free1d(Effort_vdistribtrapFDi);	
+	d_free1d(Effort_vdistribdtrawlBMSi);	
+	d_free1d(Effort_vdistribdtrawlCEPi);	
+	d_free1d(Effort_vdistribdtrawlFDi);	
+	d_free1d(Effort_vdistribdtrawlFDOi);	
+	d_free1d(Effort_vdistribmidwcFDi);	
 	d_free1d(Effort_vdistribdseineFDBi);
 	d_free1d(Effort_vdistribdlineFDi);
 	d_free1d(Effort_vdistribdlineFVSi);
@@ -9340,7 +9265,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(sel_FVBadi);
 	d_free1d(sel_FVBjuvi);
 	d_free1d(sel_FVTadi);
-	d_free1d(sel_FVTjuvi);
+	d_free1d(sel_FVTjuvi);	
 	d_free1d(sel_FVOadi);
 	d_free1d(sel_FVOjuvi);
 	d_free1d(sel_FMMadi);
@@ -9356,7 +9281,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(sel_FDBadi);
 	d_free1d(sel_FDBjuvi);
 	d_free1d(sel_FDCadi);
-	d_free1d(sel_FDCjuvi);
+	d_free1d(sel_FDCjuvi);	
 	d_free1d(sel_FDEadi);
 	d_free1d(sel_FDEjuvi);
 	d_free1d(sel_FDFadi);
@@ -9393,7 +9318,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(sel_WHTjuvi);
 	d_free1d(sel_WHSadi);
 	d_free1d(sel_WHSjuvi);
-
+	
 	if(verbose > 1)
 		printf("Freeing q arrays\n");
 
@@ -9486,45 +9411,45 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	if(verbose > 1)
 		printf("Freeing flaghabitat arrays\n");
-
-	d_free1d(flaghabitat_FPSi);
-	d_free1d(flaghabitat_FPLi);
-	d_free1d(flaghabitat_FPOi);
-	d_free1d(flaghabitat_FVSi);
-	d_free1d(flaghabitat_FVDi);
-	d_free1d(flaghabitat_FVVi);
-	d_free1d(flaghabitat_FVTi);
-	d_free1d(flaghabitat_FMMi);
-	d_free1d(flaghabitat_FMNi);
-	d_free1d(flaghabitat_FDSi);
-	d_free1d(flaghabitat_FDDi);
-	d_free1d(flaghabitat_FDBi);
-	d_free1d(flaghabitat_FDCi);
-	d_free1d(flaghabitat_FDOi);
-	d_free1d(flaghabitat_FDPi);
-	d_free1d(flaghabitat_FDMi);
-	d_free1d(flaghabitat_FVOi);
-	d_free1d(flaghabitat_SHDi);
-	d_free1d(flaghabitat_SHBi);
-	d_free1d(flaghabitat_SHPi);
-	d_free1d(flaghabitat_SBi);
-	d_free1d(flaghabitat_PINi);
-	d_free1d(flaghabitat_WHBi);
-	d_free1d(flaghabitat_WHTi);
-	d_free1d(flaghabitat_WHSi);
-	d_free1d(flaghabitat_CEPi);
-	d_free1d(flaghabitat_BFSi);
-	d_free1d(flaghabitat_BFDi);
-	d_free1d(flaghabitat_BGi);
-	d_free1d(flaghabitat_BMSi);
-	d_free1d(flaghabitat_BMDi);
-	d_free1d(flaghabitat_ZGi);
-	d_free1d(flaghabitat_BCi);
-	d_free1d(flaghabitat_BDi);
-	d_free1d(flaghabitat_MAi);
+	
+	d_free1d(flaghabitat_FPSi); 
+	d_free1d(flaghabitat_FPLi); 
+	d_free1d(flaghabitat_FPOi); 
+	d_free1d(flaghabitat_FVSi); 
+	d_free1d(flaghabitat_FVDi); 
+	d_free1d(flaghabitat_FVVi); 
+	d_free1d(flaghabitat_FVTi); 
+	d_free1d(flaghabitat_FMMi); 
+	d_free1d(flaghabitat_FMNi); 
+	d_free1d(flaghabitat_FDSi); 
+	d_free1d(flaghabitat_FDDi); 
+	d_free1d(flaghabitat_FDBi); 
+	d_free1d(flaghabitat_FDCi); 
+	d_free1d(flaghabitat_FDOi); 
+	d_free1d(flaghabitat_FDPi); 
+	d_free1d(flaghabitat_FDMi); 
+	d_free1d(flaghabitat_FVOi); 
+	d_free1d(flaghabitat_SHDi); 
+	d_free1d(flaghabitat_SHBi); 
+	d_free1d(flaghabitat_SHPi); 
+	d_free1d(flaghabitat_SBi); 
+	d_free1d(flaghabitat_PINi); 
+	d_free1d(flaghabitat_WHBi); 
+	d_free1d(flaghabitat_WHTi); 
+	d_free1d(flaghabitat_WHSi); 
+	d_free1d(flaghabitat_CEPi); 
+	d_free1d(flaghabitat_BFSi); 
+	d_free1d(flaghabitat_BFDi); 
+	d_free1d(flaghabitat_BGi); 
+	d_free1d(flaghabitat_BMSi); 
+	d_free1d(flaghabitat_BMDi); 
+	d_free1d(flaghabitat_ZGi); 
+	d_free1d(flaghabitat_BCi); 
+	d_free1d(flaghabitat_BDi); 
+	d_free1d(flaghabitat_MAi); 
 	d_free1d(flaghabitat_SGi);
 	d_free1d(flaghabitat_ZLi);
-	d_free1d(flaghabitat_MBi);
+	d_free1d(flaghabitat_MBi); 
 	d_free1d(flaghabitat_PWNi);
 	d_free1d(flaghabitat_BMLi);
 	d_free1d(flaghabitat_BFFi);
@@ -9574,7 +9499,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(EffortChange_start_netFDEi);
 	d_free1d(EffortChange_start_midwcPWNi);
 	d_free1d(EffortChange_start_mowMAi);
-
+	
 	d_free1d(EffortChange_period_midwcCEPi);
 	d_free1d(EffortChange_period_jigCEPi);
 	d_free1d(EffortChange_period_midwcFPi);
@@ -9611,7 +9536,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	if(verbose > 1)
 		printf("Freeing Effort_mult arrays\n");
-
+	
 	d_free1d(Effort_mult_midwcCEPi);
 	d_free1d(Effort_mult_jigCEPi);
 	d_free1d(Effort_mult_midwcFPi);
@@ -9645,7 +9570,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Effort_mult_netFDEi);
 	d_free1d(Effort_mult_midwcPWNi);
 	d_free1d(Effort_mult_mowMAi);
-
+		
 	if(verbose > 1)
 		printf("Freeing SELchange arrays\n");
 
@@ -9673,7 +9598,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(SELchange_start_diveBGi);
 	d_free1d(SELchange_start_pseineFVSi);
 	d_free1d(SELchange_start_cullPINi);
-	d_free1d(SELchange_start_RECi);
+	d_free1d(SELchange_start_RECi);	
 	d_free1d(SELchange_start_ptrawlPWNi);
 	d_free1d(SELchange_start_dtrawlFBPi);
 	d_free1d(SELchange_start_midwcZLi);
@@ -9682,7 +9607,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(SELchange_start_netFDEi);
 	d_free1d(SELchange_start_midwcPWNi);
 	d_free1d(SELchange_start_mowMAi);
-
+	
 	d_free1d(SELchange_curve_midwcCEPi);
 	d_free1d(SELchange_curve_jigCEPi);
 	d_free1d(SELchange_curve_midwcFPi);
@@ -9716,7 +9641,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(SELchange_curve_netFDEi);
 	d_free1d(SELchange_curve_midwcPWNi);
 	d_free1d(SELchange_curve_mowMAi);
-
+	
 	d_free1d(SELchange_addlsm_midwcCEPi);
 	d_free1d(SELchange_addlsm_jigCEPi);
 	d_free1d(SELchange_addlsm_midwcFPi);
@@ -9750,7 +9675,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(SELchange_addlsm_netFDEi);
 	d_free1d(SELchange_addlsm_midwcPWNi);
 	d_free1d(SELchange_addlsm_mowMAi);
-
+	
 	d_free1d(SELchange_addsigma_midwcCEPi);
 	d_free1d(SELchange_addsigma_jigCEPi);
 	d_free1d(SELchange_addsigma_midwcFPi);
@@ -9784,7 +9709,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(SELchange_addsigma_netFDEi);
 	d_free1d(SELchange_addsigma_midwcPWNi);
 	d_free1d(SELchange_addsigma_mowMAi);
-
+	
 	if(verbose > 1)
 		printf("Freeing Pchange arrays\n");
 
@@ -9821,7 +9746,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Pchange_start_netFDEi);
 	d_free1d(Pchange_start_midwcPWNi);
 	d_free1d(Pchange_start_mowMAi);
-
+	
 	d_free1d(Pchange_period_midwcCEPi);
 	d_free1d(Pchange_period_jigCEPi);
 	d_free1d(Pchange_period_midwcFPi);
@@ -9855,7 +9780,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Pchange_period_netFDEi);
 	d_free1d(Pchange_period_midwcPWNi);
 	d_free1d(Pchange_period_mowMAi);
-
+	
 	d_free1d(Pchange_mult_midwcCEPi);
 	d_free1d(Pchange_mult_jigCEPi);
 	d_free1d(Pchange_mult_midwcFPi);
@@ -9889,7 +9814,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Pchange_mult_netFDEi);
 	d_free1d(Pchange_mult_midwcPWNi);
 	d_free1d(Pchange_mult_mowMAi);
-
+	
 	if(verbose > 1)
 		printf("Freeing CAPchange arrays\n");
 
@@ -9926,7 +9851,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(CAPchange_start_netFDEi);
 	d_free1d(CAPchange_start_midwcPWNi);
 	d_free1d(CAPchange_start_mowMAi);
-
+	
 	d_free1d(CAPchange_period_midwcCEPi);
 	d_free1d(CAPchange_period_jigCEPi);
 	d_free1d(CAPchange_period_midwcFPi);
@@ -9960,7 +9885,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(CAPchange_period_netFDEi);
 	d_free1d(CAPchange_period_midwcPWNi);
 	d_free1d(CAPchange_period_mowMAi);
-
+	
 	d_free1d(CAPchange_mult_midwcCEPi);
 	d_free1d(CAPchange_mult_jigCEPi);
 	d_free1d(CAPchange_mult_midwcFPi);
@@ -9994,7 +9919,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(CAPchange_mult_netFDEi);
 	d_free1d(CAPchange_mult_midwcPWNi);
 	d_free1d(CAPchange_mult_mowMAi);
-
+	
 	if(verbose > 1)
 		printf("Freeing SWEPTchange arrays\n");
 
@@ -10031,7 +9956,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(SWEPTchange_start_netFDEi);
 	d_free1d(SWEPTchange_start_midwcPWNi);
 	d_free1d(SWEPTchange_start_mowMAi);
-
+	
 	d_free1d(SWEPTchange_period_midwcCEPi);
 	d_free1d(SWEPTchange_period_jigCEPi);
 	d_free1d(SWEPTchange_period_midwcFPi);
@@ -10065,7 +9990,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(SWEPTchange_period_netFDEi);
 	d_free1d(SWEPTchange_period_midwcPWNi);
 	d_free1d(SWEPTchange_period_mowMAi);
-
+	
 	d_free1d(SWEPTchange_mult_midwcCEPi);
 	d_free1d(SWEPTchange_mult_jigCEPi);
 	d_free1d(SWEPTchange_mult_midwcFPi);
@@ -10099,7 +10024,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(SWEPTchange_mult_netFDEi);
 	d_free1d(SWEPTchange_mult_midwcPWNi);
 	d_free1d(SWEPTchange_mult_mowMAi);
-
+	
 	if(verbose > 1)
 		printf("Freeing discard_changes arrays\n");
 
@@ -10154,7 +10079,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(FDP_discard_changesi);
 	d_free1d(FDM_discard_changesi);
 	d_free1d(WHS_discard_changesi);
-
+	
 	if(verbose > 1)
 		printf("Freeing DISCRDchange arrays\n");
 
@@ -10209,7 +10134,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(DISCRDchange_start_FDPi);
 	d_free1d(DISCRDchange_start_FDMi);
 	d_free1d(DISCRDchange_start_WHSi);
-
+		
 	d_free1d(DISCRDchange_threshmult_BFSi);
 	d_free1d(DISCRDchange_threshmult_BFDi);
 	d_free1d(DISCRDchange_threshmult_BGi);
@@ -10261,7 +10186,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(DISCRDchange_threshmult_FDPi);
 	d_free1d(DISCRDchange_threshmult_FDMi);
 	d_free1d(DISCRDchange_threshmult_WHSi);
-
+			
 	d_free1d(DISCRDchange_retainmult_BFSi);
 	d_free1d(DISCRDchange_retainmult_BFDi);
 	d_free1d(DISCRDchange_retainmult_BGi);
@@ -10313,7 +10238,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(DISCRDchange_retainmult_FDPi);
 	d_free1d(DISCRDchange_retainmult_FDMi);
 	d_free1d(DISCRDchange_retainmult_WHSi);
-
+	
 	d_free1d(DISCRDchange_discardmult_BFSi);
 	d_free1d(DISCRDchange_discardmult_BFDi);
 	d_free1d(DISCRDchange_discardmult_BGi);
@@ -10365,7 +10290,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(DISCRDchange_discardmult_FDPi);
 	d_free1d(DISCRDchange_discardmult_FDMi);
 	d_free1d(DISCRDchange_discardmult_WHSi);
-
+		
 	if(verbose > 1)
 		printf("Freeing q_changes arrays\n");
 
@@ -10420,7 +10345,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(FDM_q_changesi);
 	d_free1d(FDP_q_changesi);
 	d_free1d(WHS_q_changesi);
-
+	
 	if(verbose > 1)
 		printf("Freeing Qchange arrays\n");
 
@@ -10475,7 +10400,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Qchange_start_WHSi);
 	d_free1d(Qchange_start_FDPi);
 	d_free1d(Qchange_start_FDMi);
-
+		
 	d_free1d(Qchange_period_BFSi);
 	d_free1d(Qchange_period_BFDi);
 	d_free1d(Qchange_period_BGi);
@@ -10527,7 +10452,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Qchange_period_FDPi);
 	d_free1d(Qchange_period_FDMi);
 	d_free1d(Qchange_period_WHSi);
-
+	
 	d_free1d(Qchange_mult_BFSi);
 	d_free1d(Qchange_mult_BFDi);
 	d_free1d(Qchange_mult_BGi);
@@ -10579,7 +10504,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Qchange_mult_FDMi);
 	d_free1d(Qchange_mult_FDPi);
 	d_free1d(Qchange_mult_WHSi);
-
+	
 	if(verbose > 1)
 		printf("Freeing fisheries habitat arrays\n");
 
@@ -10616,7 +10541,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(habitat_netFDEi);
 	d_free1d(habitat_midwcPWNi);
 	d_free1d(habitat_mowMAi);
-
+	
 	if(verbose > 1)
 		printf("Freeing fisheries target arrays\n");
 
@@ -10653,7 +10578,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(target_netFDEi);
 	d_free1d(target_midwcPWNi);
 	d_free1d(target_mowMAi);
-
+	
 	if(verbose > 1)
 		printf("Freeing gear conflict arrays\n");
 
@@ -10740,95 +10665,95 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	if(verbose > 1)
 		printf("Freeing PortPopChange arrays\n");
 
-	d_free1d(PortPopChange_start_Port1i);
-	d_free1d(PortPopChange_start_Port2i);
+	d_free1d(PortPopChange_start_Port1i); 
+	d_free1d(PortPopChange_start_Port2i); 
 	d_free1d(PortPopChange_start_Port3i);
-	d_free1d(PortPopChange_start_Port4i);
-	d_free1d(PortPopChange_start_Port5i);
+	d_free1d(PortPopChange_start_Port4i); 
+	d_free1d(PortPopChange_start_Port5i); 
 	d_free1d(PortPopChange_start_Port6i);
-	d_free1d(PortPopChange_start_Port7i);
-	d_free1d(PortPopChange_start_Port8i);
+	d_free1d(PortPopChange_start_Port7i); 
+	d_free1d(PortPopChange_start_Port8i); 
 	d_free1d(PortPopChange_start_Port9i);
-	d_free1d(PortPopChange_start_Port10i);
-	d_free1d(PortPopChange_start_Port11i);
+	d_free1d(PortPopChange_start_Port10i); 
+	d_free1d(PortPopChange_start_Port11i); 
 	d_free1d(PortPopChange_start_Port12i);
-	d_free1d(PortPopChange_start_Port13i);
-	d_free1d(PortPopChange_start_Port14i);
+	d_free1d(PortPopChange_start_Port13i); 
+	d_free1d(PortPopChange_start_Port14i); 
 	d_free1d(PortPopChange_start_Port15i);
 	d_free1d(PortPopChange_start_Port16i);
 	d_free1d(PortPopChange_start_Port17i);
-	d_free1d(PortPopChange_period_Port1i);
-	d_free1d(PortPopChange_period_Port2i);
+	d_free1d(PortPopChange_period_Port1i); 
+	d_free1d(PortPopChange_period_Port2i); 
 	d_free1d(PortPopChange_period_Port3i);
-	d_free1d(PortPopChange_period_Port4i);
-	d_free1d(PortPopChange_period_Port5i);
+	d_free1d(PortPopChange_period_Port4i); 
+	d_free1d(PortPopChange_period_Port5i); 
 	d_free1d(PortPopChange_period_Port6i);
-	d_free1d(PortPopChange_period_Port7i);
-	d_free1d(PortPopChange_period_Port8i);
+	d_free1d(PortPopChange_period_Port7i); 
+	d_free1d(PortPopChange_period_Port8i); 
 	d_free1d(PortPopChange_period_Port9i);
-	d_free1d(PortPopChange_period_Port10i);
-	d_free1d(PortPopChange_period_Port11i);
+	d_free1d(PortPopChange_period_Port10i); 
+	d_free1d(PortPopChange_period_Port11i); 
 	d_free1d(PortPopChange_period_Port12i);
-	d_free1d(PortPopChange_period_Port13i);
-	d_free1d(PortPopChange_period_Port14i);
+	d_free1d(PortPopChange_period_Port13i); 
+	d_free1d(PortPopChange_period_Port14i); 
 	d_free1d(PortPopChange_period_Port15i);
 	d_free1d(PortPopChange_period_Port16i);
 	d_free1d(PortPopChange_period_Port17i);
-	d_free1d(PortPopChange_mult_Port1i);
-	d_free1d(PortPopChange_mult_Port2i);
+	d_free1d(PortPopChange_mult_Port1i); 
+	d_free1d(PortPopChange_mult_Port2i); 
 	d_free1d(PortPopChange_mult_Port3i);
-	d_free1d(PortPopChange_mult_Port4i);
-	d_free1d(PortPopChange_mult_Port5i);
+	d_free1d(PortPopChange_mult_Port4i); 
+	d_free1d(PortPopChange_mult_Port5i); 
 	d_free1d(PortPopChange_mult_Port6i);
-	d_free1d(PortPopChange_mult_Port7i);
-	d_free1d(PortPopChange_mult_Port8i);
+	d_free1d(PortPopChange_mult_Port7i); 
+	d_free1d(PortPopChange_mult_Port8i); 
 	d_free1d(PortPopChange_mult_Port9i);
-	d_free1d(PortPopChange_mult_Port10i);
-	d_free1d(PortPopChange_mult_Port11i);
+	d_free1d(PortPopChange_mult_Port10i); 
+	d_free1d(PortPopChange_mult_Port11i); 
 	d_free1d(PortPopChange_mult_Port12i);
-	d_free1d(PortPopChange_mult_Port13i);
-	d_free1d(PortPopChange_mult_Port14i);
-	d_free1d(PortPopChange_mult_Port15i);
-	d_free1d(PortPopChange_mult_Port16i);
+	d_free1d(PortPopChange_mult_Port13i); 
+	d_free1d(PortPopChange_mult_Port14i); 
+	d_free1d(PortPopChange_mult_Port15i); 
+	d_free1d(PortPopChange_mult_Port16i); 
 	d_free1d(PortPopChange_mult_Port17i);
 
 	if(verbose > 1)
 		printf("Freeing flgadiscard arrays\n");
 
-	d_free1d(flagdiscard_FPSi);
-	d_free1d(flagdiscard_FPLi);
-	d_free1d(flagdiscard_FPOi);
-	d_free1d(flagdiscard_FVSi);
-	d_free1d(flagdiscard_FVDi);
-	d_free1d(flagdiscard_FVVi);
-	d_free1d(flagdiscard_FVTi);
-	d_free1d(flagdiscard_FMMi);
-	d_free1d(flagdiscard_FMNi);
-	d_free1d(flagdiscard_FDSi);
-	d_free1d(flagdiscard_FDDi);
-	d_free1d(flagdiscard_FDBi);
-	d_free1d(flagdiscard_SHBi);
-	d_free1d(flagdiscard_FDCi);
-	d_free1d(flagdiscard_FDOi);
-	d_free1d(flagdiscard_FVOi);
-	d_free1d(flagdiscard_SHDi);
-	d_free1d(flagdiscard_SHCi);
-	d_free1d(flagdiscard_SHPi);
-	d_free1d(flagdiscard_SBi);
-	d_free1d(flagdiscard_PINi);
-	d_free1d(flagdiscard_WHBi);
-	d_free1d(flagdiscard_WHTi);
-	d_free1d(flagdiscard_CEPi);
-	d_free1d(flagdiscard_BFSi);
-	d_free1d(flagdiscard_BFDi);
-	d_free1d(flagdiscard_BGi);
-	d_free1d(flagdiscard_BMSi);
-	d_free1d(flagdiscard_BMDi);
-	d_free1d(flagdiscard_ZGi);
-	d_free1d(flagdiscard_BCi);
-	d_free1d(flagdiscard_BDi);
-	d_free1d(flagdiscard_MBi);
-	d_free1d(flagdiscard_MAi);
+	d_free1d(flagdiscard_FPSi); 
+	d_free1d(flagdiscard_FPLi); 
+	d_free1d(flagdiscard_FPOi); 
+	d_free1d(flagdiscard_FVSi); 
+	d_free1d(flagdiscard_FVDi); 
+	d_free1d(flagdiscard_FVVi); 
+	d_free1d(flagdiscard_FVTi); 
+	d_free1d(flagdiscard_FMMi); 
+	d_free1d(flagdiscard_FMNi); 
+	d_free1d(flagdiscard_FDSi); 
+	d_free1d(flagdiscard_FDDi); 
+	d_free1d(flagdiscard_FDBi); 
+	d_free1d(flagdiscard_SHBi); 
+	d_free1d(flagdiscard_FDCi); 
+	d_free1d(flagdiscard_FDOi); 
+	d_free1d(flagdiscard_FVOi); 
+	d_free1d(flagdiscard_SHDi); 
+	d_free1d(flagdiscard_SHCi); 
+	d_free1d(flagdiscard_SHPi); 
+	d_free1d(flagdiscard_SBi); 
+	d_free1d(flagdiscard_PINi); 
+	d_free1d(flagdiscard_WHBi); 
+	d_free1d(flagdiscard_WHTi); 
+	d_free1d(flagdiscard_CEPi); 
+	d_free1d(flagdiscard_BFSi); 
+	d_free1d(flagdiscard_BFDi); 
+	d_free1d(flagdiscard_BGi); 
+	d_free1d(flagdiscard_BMSi); 
+	d_free1d(flagdiscard_BMDi); 
+	d_free1d(flagdiscard_ZGi); 
+	d_free1d(flagdiscard_BCi); 
+	d_free1d(flagdiscard_BDi); 
+	d_free1d(flagdiscard_MBi); 
+	d_free1d(flagdiscard_MAi); 
 	d_free1d(flagdiscard_SGi);
 	d_free1d(flagdiscard_ZLi);
 	d_free1d(flagdiscard_PWNi);
@@ -10843,47 +10768,47 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(flagdiscard_SSKi);
 	d_free1d(flagdiscard_WDGi);
 	d_free1d(flagdiscard_REPi);
-	d_free1d(flagdiscard_FDPi);
-	d_free1d(flagdiscard_FDMi);
-	d_free1d(flagdiscard_WHSi);
+	d_free1d(flagdiscard_FDPi); 
+	d_free1d(flagdiscard_FDMi); 
+	d_free1d(flagdiscard_WHSi); 
 
 	if(verbose > 1)
 		printf("Freeing flagescapement arrays\n");
-
-	d_free1d(flagescapement_FPSi);
-	d_free1d(flagescapement_FPLi);
+	
+	d_free1d(flagescapement_FPSi); 
+	d_free1d(flagescapement_FPLi);  
 	d_free1d(flagescapement_FPOi);
-	d_free1d(flagescapement_FVSi);
-	d_free1d(flagescapement_FVDi);
-	d_free1d(flagescapement_FVVi);
-	d_free1d(flagescapement_FVTi);
-	d_free1d(flagescapement_FMMi);
-	d_free1d(flagescapement_FMNi);
-	d_free1d(flagescapement_FDSi);
-	d_free1d(flagescapement_FDDi);
-	d_free1d(flagescapement_FDBi);
-	d_free1d(flagescapement_SHBi);
-	d_free1d(flagescapement_FDCi);
-	d_free1d(flagescapement_FDOi);
-	d_free1d(flagescapement_FVOi);
-	d_free1d(flagescapement_SHDi);
+	d_free1d(flagescapement_FVSi); 
+	d_free1d(flagescapement_FVDi); 
+	d_free1d(flagescapement_FVVi); 
+	d_free1d(flagescapement_FVTi); 
+	d_free1d(flagescapement_FMMi); 
+	d_free1d(flagescapement_FMNi); 
+	d_free1d(flagescapement_FDSi); 
+	d_free1d(flagescapement_FDDi); 
+	d_free1d(flagescapement_FDBi); 
+	d_free1d(flagescapement_SHBi); 
+	d_free1d(flagescapement_FDCi); 
+	d_free1d(flagescapement_FDOi); 
+	d_free1d(flagescapement_FVOi); 
+	d_free1d(flagescapement_SHDi);  
 	d_free1d(flagescapement_SHCi);
-	d_free1d(flagescapement_SHPi);
-	d_free1d(flagescapement_SBi);
-	d_free1d(flagescapement_PINi);
-	d_free1d(flagescapement_WHBi);
-	d_free1d(flagescapement_WHTi);
-	d_free1d(flagescapement_CEPi);
-	d_free1d(flagescapement_BFSi);
-	d_free1d(flagescapement_BFDi);
-	d_free1d(flagescapement_BGi);
-	d_free1d(flagescapement_BMSi);
-	d_free1d(flagescapement_BMDi);
-	d_free1d(flagescapement_ZGi);
-	d_free1d(flagescapement_BCi);
-	d_free1d(flagescapement_BDi);
-	d_free1d(flagescapement_MBi);
-	d_free1d(flagescapement_MAi);
+	d_free1d(flagescapement_SHPi); 
+	d_free1d(flagescapement_SBi); 
+	d_free1d(flagescapement_PINi); 
+	d_free1d(flagescapement_WHBi); 
+	d_free1d(flagescapement_WHTi); 
+	d_free1d(flagescapement_CEPi); 
+	d_free1d(flagescapement_BFSi); 
+	d_free1d(flagescapement_BFDi); 
+	d_free1d(flagescapement_BGi); 
+	d_free1d(flagescapement_BMSi); 
+	d_free1d(flagescapement_BMDi); 
+	d_free1d(flagescapement_ZGi); 
+	d_free1d(flagescapement_BCi); 
+	d_free1d(flagescapement_BDi); 
+	d_free1d(flagescapement_MBi); 
+	d_free1d(flagescapement_MAi); 
 	d_free1d(flagescapement_SGi);
 	d_free1d(flagescapement_ZLi);
 	d_free1d(flagescapement_PWNi);
@@ -10898,47 +10823,47 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(flagescapement_SSKi);
 	d_free1d(flagescapement_WDGi);
 	d_free1d(flagescapement_REPi);
-	d_free1d(flagescapement_FDPi);
-	d_free1d(flagescapement_FDMi);
-	d_free1d(flagescapement_WHSi);
-
+	d_free1d(flagescapement_FDPi); 
+	d_free1d(flagescapement_FDMi); 
+	d_free1d(flagescapement_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing flagQchange arrays\n");
 
-	d_free1d(flagQchange_FPSi);
-	d_free1d(flagQchange_FPLi);
-	d_free1d(flagQchange_FPOi);
-	d_free1d(flagQchange_FVSi);
-	d_free1d(flagQchange_FVDi);
-	d_free1d(flagQchange_FVVi);
-	d_free1d(flagQchange_FVTi);
-	d_free1d(flagQchange_FMMi);
-	d_free1d(flagQchange_FMNi);
-	d_free1d(flagQchange_FDSi);
-	d_free1d(flagQchange_FDDi);
-	d_free1d(flagQchange_FDBi);
-	d_free1d(flagQchange_SHBi);
-	d_free1d(flagQchange_FDCi);
-	d_free1d(flagQchange_FDOi);
-	d_free1d(flagQchange_FVOi);
-	d_free1d(flagQchange_SHDi);
-	d_free1d(flagQchange_SHCi);
-	d_free1d(flagQchange_SHPi);
-	d_free1d(flagQchange_SBi);
-	d_free1d(flagQchange_PINi);
-	d_free1d(flagQchange_WHBi);
-	d_free1d(flagQchange_WHTi);
-	d_free1d(flagQchange_CEPi);
-	d_free1d(flagQchange_BFSi);
-	d_free1d(flagQchange_BFDi);
-	d_free1d(flagQchange_BGi);
-	d_free1d(flagQchange_BMSi);
-	d_free1d(flagQchange_BMDi);
-	d_free1d(flagQchange_ZGi);
-	d_free1d(flagQchange_BCi);
-	d_free1d(flagQchange_BDi);
-	d_free1d(flagQchange_MBi);
-	d_free1d(flagQchange_MAi);
+	d_free1d(flagQchange_FPSi); 
+	d_free1d(flagQchange_FPLi); 
+	d_free1d(flagQchange_FPOi); 
+	d_free1d(flagQchange_FVSi); 
+	d_free1d(flagQchange_FVDi); 
+	d_free1d(flagQchange_FVVi); 
+	d_free1d(flagQchange_FVTi); 
+	d_free1d(flagQchange_FMMi); 
+	d_free1d(flagQchange_FMNi); 
+	d_free1d(flagQchange_FDSi); 
+	d_free1d(flagQchange_FDDi); 
+	d_free1d(flagQchange_FDBi); 
+	d_free1d(flagQchange_SHBi); 
+	d_free1d(flagQchange_FDCi); 
+	d_free1d(flagQchange_FDOi); 
+	d_free1d(flagQchange_FVOi); 
+	d_free1d(flagQchange_SHDi); 
+	d_free1d(flagQchange_SHCi); 
+	d_free1d(flagQchange_SHPi); 
+	d_free1d(flagQchange_SBi); 
+	d_free1d(flagQchange_PINi); 
+	d_free1d(flagQchange_WHBi); 
+	d_free1d(flagQchange_WHTi); 
+	d_free1d(flagQchange_CEPi); 
+	d_free1d(flagQchange_BFSi); 
+	d_free1d(flagQchange_BFDi); 
+	d_free1d(flagQchange_BGi); 
+	d_free1d(flagQchange_BMSi); 
+	d_free1d(flagQchange_BMDi); 
+	d_free1d(flagQchange_ZGi); 
+	d_free1d(flagQchange_BCi); 
+	d_free1d(flagQchange_BDi); 
+	d_free1d(flagQchange_MBi); 
+	d_free1d(flagQchange_MAi); 
 	d_free1d(flagQchange_SGi);
 	d_free1d(flagQchange_ZLi);
 	d_free1d(flagQchange_PWNi);
@@ -10953,47 +10878,47 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(flagQchange_SSKi);
 	d_free1d(flagQchange_WDGi);
 	d_free1d(flagQchange_REPi);
-	d_free1d(flagQchange_FDPi);
-	d_free1d(flagQchange_FDMi);
-	d_free1d(flagQchange_WHSi);
-
+	d_free1d(flagQchange_FDPi); 
+	d_free1d(flagQchange_FDMi); 
+	d_free1d(flagQchange_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing flagFchange arrays\n");
 
-	d_free1d(flagFchange_FPSi);
-	d_free1d(flagFchange_FPLi);
-	d_free1d(flagFchange_FPOi);
-	d_free1d(flagFchange_FVSi);
-	d_free1d(flagFchange_FVDi);
-	d_free1d(flagFchange_FVVi);
-	d_free1d(flagFchange_FVTi);
-	d_free1d(flagFchange_FMMi);
-	d_free1d(flagFchange_FMNi);
-	d_free1d(flagFchange_FDSi);
-	d_free1d(flagFchange_FDDi);
-	d_free1d(flagFchange_FDBi);
-	d_free1d(flagFchange_SHBi);
-	d_free1d(flagFchange_FDCi);
-	d_free1d(flagFchange_FDOi);
-	d_free1d(flagFchange_FVOi);
-	d_free1d(flagFchange_SHDi);
-	d_free1d(flagFchange_SHCi);
-	d_free1d(flagFchange_SHPi);
-	d_free1d(flagFchange_SBi);
-	d_free1d(flagFchange_PINi);
-	d_free1d(flagFchange_WHBi);
-	d_free1d(flagFchange_WHTi);
-	d_free1d(flagFchange_CEPi);
-	d_free1d(flagFchange_BFSi);
-	d_free1d(flagFchange_BFDi);
-	d_free1d(flagFchange_BGi);
-	d_free1d(flagFchange_BMSi);
-	d_free1d(flagFchange_BMDi);
-	d_free1d(flagFchange_ZGi);
-	d_free1d(flagFchange_BCi);
-	d_free1d(flagFchange_BDi);
-	d_free1d(flagFchange_MBi);
-	d_free1d(flagFchange_MAi);
+	d_free1d(flagFchange_FPSi); 
+	d_free1d(flagFchange_FPLi); 
+	d_free1d(flagFchange_FPOi); 
+	d_free1d(flagFchange_FVSi); 
+	d_free1d(flagFchange_FVDi); 
+	d_free1d(flagFchange_FVVi); 
+	d_free1d(flagFchange_FVTi); 
+	d_free1d(flagFchange_FMMi); 
+	d_free1d(flagFchange_FMNi); 
+	d_free1d(flagFchange_FDSi); 
+	d_free1d(flagFchange_FDDi); 
+	d_free1d(flagFchange_FDBi); 
+	d_free1d(flagFchange_SHBi); 
+	d_free1d(flagFchange_FDCi); 
+	d_free1d(flagFchange_FDOi); 
+	d_free1d(flagFchange_FVOi); 
+	d_free1d(flagFchange_SHDi); 
+	d_free1d(flagFchange_SHCi); 
+	d_free1d(flagFchange_SHPi); 
+	d_free1d(flagFchange_SBi); 
+	d_free1d(flagFchange_PINi); 
+	d_free1d(flagFchange_WHBi); 
+	d_free1d(flagFchange_WHTi); 
+	d_free1d(flagFchange_CEPi); 
+	d_free1d(flagFchange_BFSi); 
+	d_free1d(flagFchange_BFDi); 
+	d_free1d(flagFchange_BGi); 
+	d_free1d(flagFchange_BMSi); 
+	d_free1d(flagFchange_BMDi); 
+	d_free1d(flagFchange_ZGi); 
+	d_free1d(flagFchange_BCi); 
+	d_free1d(flagFchange_BDi); 
+	d_free1d(flagFchange_MBi); 
+	d_free1d(flagFchange_MAi); 
 	d_free1d(flagFchange_SGi);
 	d_free1d(flagFchange_ZLi);
 	d_free1d(flagFchange_PWNi);
@@ -11008,48 +10933,48 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(flagFchange_SSKi);
 	d_free1d(flagFchange_WDGi);
 	d_free1d(flagFchange_REPi);
-	d_free1d(flagFchange_FDPi);
-	d_free1d(flagFchange_FDMi);
-	d_free1d(flagFchange_WHSi);
-
+	d_free1d(flagFchange_FDPi); 
+	d_free1d(flagFchange_FDMi); 
+	d_free1d(flagFchange_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing flagchangeDISCRD arrays\n");
 
-	d_free1d(flagchangeDISCRD_FPSi);
-	d_free1d(flagchangeDISCRD_FPLi);
-	d_free1d(flagchangeDISCRD_FPOi);
-	d_free1d(flagchangeDISCRD_FVSi);
-	d_free1d(flagchangeDISCRD_FVDi);
+	d_free1d(flagchangeDISCRD_FPSi); 
+	d_free1d(flagchangeDISCRD_FPLi); 
+	d_free1d(flagchangeDISCRD_FPOi); 
+	d_free1d(flagchangeDISCRD_FVSi); 
+	d_free1d(flagchangeDISCRD_FVDi);  
 	d_free1d(flagchangeDISCRD_FVVi);
-	d_free1d(flagchangeDISCRD_FVTi);
-	d_free1d(flagchangeDISCRD_FMMi);
-	d_free1d(flagchangeDISCRD_FMNi);
-	d_free1d(flagchangeDISCRD_FDSi);
-	d_free1d(flagchangeDISCRD_FDDi);
-	d_free1d(flagchangeDISCRD_FDBi);
-	d_free1d(flagchangeDISCRD_SHBi);
-	d_free1d(flagchangeDISCRD_FDCi);
-	d_free1d(flagchangeDISCRD_FDOi);
-	d_free1d(flagchangeDISCRD_FVOi);
-	d_free1d(flagchangeDISCRD_SHDi);
-	d_free1d(flagchangeDISCRD_SHCi);
-	d_free1d(flagchangeDISCRD_SHPi);
-	d_free1d(flagchangeDISCRD_SBi);
-	d_free1d(flagchangeDISCRD_PINi);
-	d_free1d(flagchangeDISCRD_WHBi);
-	d_free1d(flagchangeDISCRD_WHTi);
-	d_free1d(flagchangeDISCRD_CEPi);
-	d_free1d(flagchangeDISCRD_BFSi);
-	d_free1d(flagchangeDISCRD_BFDi);
-	d_free1d(flagchangeDISCRD_BGi);
-	d_free1d(flagchangeDISCRD_BMSi);
-	d_free1d(flagchangeDISCRD_BMDi);
-	d_free1d(flagchangeDISCRD_ZGi);
-	d_free1d(flagchangeDISCRD_BCi);
-	d_free1d(flagchangeDISCRD_BDi);
-	d_free1d(flagchangeDISCRD_MBi);
-	d_free1d(flagchangeDISCRD_MAi);
-	d_free1d(flagchangeDISCRD_SGi);
+	d_free1d(flagchangeDISCRD_FVTi); 
+	d_free1d(flagchangeDISCRD_FMMi); 
+	d_free1d(flagchangeDISCRD_FMNi); 
+	d_free1d(flagchangeDISCRD_FDSi); 
+	d_free1d(flagchangeDISCRD_FDDi); 
+	d_free1d(flagchangeDISCRD_FDBi); 
+	d_free1d(flagchangeDISCRD_SHBi); 
+	d_free1d(flagchangeDISCRD_FDCi); 
+	d_free1d(flagchangeDISCRD_FDOi); 
+	d_free1d(flagchangeDISCRD_FVOi); 
+	d_free1d(flagchangeDISCRD_SHDi); 
+	d_free1d(flagchangeDISCRD_SHCi); 
+	d_free1d(flagchangeDISCRD_SHPi); 
+	d_free1d(flagchangeDISCRD_SBi); 
+	d_free1d(flagchangeDISCRD_PINi); 
+	d_free1d(flagchangeDISCRD_WHBi); 
+	d_free1d(flagchangeDISCRD_WHTi); 
+	d_free1d(flagchangeDISCRD_CEPi); 
+	d_free1d(flagchangeDISCRD_BFSi); 
+	d_free1d(flagchangeDISCRD_BFDi); 
+	d_free1d(flagchangeDISCRD_BGi); 
+	d_free1d(flagchangeDISCRD_BMSi); 
+	d_free1d(flagchangeDISCRD_BMDi); 
+	d_free1d(flagchangeDISCRD_ZGi); 
+	d_free1d(flagchangeDISCRD_BCi); 
+	d_free1d(flagchangeDISCRD_BDi); 
+	d_free1d(flagchangeDISCRD_MBi); 
+	d_free1d(flagchangeDISCRD_MAi); 
+	d_free1d(flagchangeDISCRD_SGi); 
 	d_free1d(flagchangeDISCRD_ZLi);
 	d_free1d(flagchangeDISCRD_PWNi);
 	d_free1d(flagchangeDISCRD_BMLi);
@@ -11063,48 +10988,48 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(flagchangeDISCRD_SSKi);
 	d_free1d(flagchangeDISCRD_WDGi);
 	d_free1d(flagchangeDISCRD_REPi);
-	d_free1d(flagchangeDISCRD_WHSi);
-	d_free1d(flagchangeDISCRD_FDPi);
-	d_free1d(flagchangeDISCRD_FDMi);
-
+	d_free1d(flagchangeDISCRD_WHSi); 
+	d_free1d(flagchangeDISCRD_FDPi); 
+	d_free1d(flagchangeDISCRD_FDMi); 
+	
 	if(verbose > 1)
 		printf("Freeing sel arrays\n");
 
-	d_free1d(sel_FPSi);
-	d_free1d(sel_FPLi);
-	d_free1d(sel_FPOi);
-	d_free1d(sel_FVSi);
-	d_free1d(sel_FVDi);
+	d_free1d(sel_FPSi); 
+	d_free1d(sel_FPLi); 
+	d_free1d(sel_FPOi); 
+	d_free1d(sel_FVSi); 
+	d_free1d(sel_FVDi);  
 	d_free1d(sel_FVVi);
-	d_free1d(sel_FVTi);
-	d_free1d(sel_FMMi);
-	d_free1d(sel_FMNi);
-	d_free1d(sel_FDSi);
-	d_free1d(sel_FDDi);
-	d_free1d(sel_FDBi);
-	d_free1d(sel_SHBi);
-	d_free1d(sel_FDCi);
-	d_free1d(sel_FDOi);
-	d_free1d(sel_FVOi);
-	d_free1d(sel_SHDi);
-	d_free1d(sel_SHCi);
-	d_free1d(sel_SHPi);
-	d_free1d(sel_SBi);
-	d_free1d(sel_PINi);
-	d_free1d(sel_WHBi);
-	d_free1d(sel_WHTi);
-	d_free1d(sel_CEPi);
-	d_free1d(sel_BFSi);
-	d_free1d(sel_BFDi);
-	d_free1d(sel_BGi);
-	d_free1d(sel_BMSi);
-	d_free1d(sel_BMDi);
-	d_free1d(sel_ZGi);
-	d_free1d(sel_BCi);
-	d_free1d(sel_BDi);
-	d_free1d(sel_MBi);
-	d_free1d(sel_MAi);
-	d_free1d(sel_SGi);
+	d_free1d(sel_FVTi); 
+	d_free1d(sel_FMMi); 
+	d_free1d(sel_FMNi); 
+	d_free1d(sel_FDSi); 
+	d_free1d(sel_FDDi); 
+	d_free1d(sel_FDBi); 
+	d_free1d(sel_SHBi); 
+	d_free1d(sel_FDCi); 
+	d_free1d(sel_FDOi); 
+	d_free1d(sel_FVOi); 
+	d_free1d(sel_SHDi); 
+	d_free1d(sel_SHCi); 
+	d_free1d(sel_SHPi); 
+	d_free1d(sel_SBi); 
+	d_free1d(sel_PINi); 
+	d_free1d(sel_WHBi); 
+	d_free1d(sel_WHTi); 
+	d_free1d(sel_CEPi); 
+	d_free1d(sel_BFSi); 
+	d_free1d(sel_BFDi); 
+	d_free1d(sel_BGi); 
+	d_free1d(sel_BMSi); 
+	d_free1d(sel_BMDi); 
+	d_free1d(sel_ZGi); 
+	d_free1d(sel_BCi); 
+	d_free1d(sel_BDi); 
+	d_free1d(sel_MBi); 
+	d_free1d(sel_MAi); 
+	d_free1d(sel_SGi); 
 	d_free1d(sel_ZLi);
 	d_free1d(sel_PWNi);
 	d_free1d(sel_BMLi);
@@ -11118,48 +11043,48 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(sel_SSKi);
 	d_free1d(sel_WDGi);
 	d_free1d(sel_REPi);
-	d_free1d(sel_FDPi);
-	d_free1d(sel_FDMi);
-	d_free1d(sel_WHSi);
-
+	d_free1d(sel_FDPi); 
+	d_free1d(sel_FDMi); 
+	d_free1d(sel_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing p_escape arrays\n");
 
-	d_free1d(p_escape_FPSi);
-	d_free1d(p_escape_FPLi);
-	d_free1d(p_escape_FPOi);
-	d_free1d(p_escape_FVSi);
-	d_free1d(p_escape_FVDi);
-	d_free1d(p_escape_FVVi);
-	d_free1d(p_escape_FVTi);
-	d_free1d(p_escape_FMMi);
-	d_free1d(p_escape_FMNi);
-	d_free1d(p_escape_FDSi);
-	d_free1d(p_escape_FDDi);
-	d_free1d(p_escape_FDBi);
-	d_free1d(p_escape_SHBi);
-	d_free1d(p_escape_FDCi);
-	d_free1d(p_escape_FDOi);
-	d_free1d(p_escape_FVOi);
-	d_free1d(p_escape_SHDi);
-	d_free1d(p_escape_SHCi);
-	d_free1d(p_escape_SHPi);
-	d_free1d(p_escape_SBi);
-	d_free1d(p_escape_PINi);
-	d_free1d(p_escape_WHBi);
-	d_free1d(p_escape_WHTi);
-	d_free1d(p_escape_CEPi);
-	d_free1d(p_escape_BFSi);
-	d_free1d(p_escape_BFDi);
-	d_free1d(p_escape_BGi);
-	d_free1d(p_escape_BMSi);
-	d_free1d(p_escape_BMDi);
-	d_free1d(p_escape_ZGi);
-	d_free1d(p_escape_BCi);
-	d_free1d(p_escape_BDi);
-	d_free1d(p_escape_MBi);
-	d_free1d(p_escape_MAi);
-	d_free1d(p_escape_SGi);
+	d_free1d(p_escape_FPSi); 
+	d_free1d(p_escape_FPLi); 
+	d_free1d(p_escape_FPOi); 
+	d_free1d(p_escape_FVSi); 
+	d_free1d(p_escape_FVDi); 
+	d_free1d(p_escape_FVVi); 
+	d_free1d(p_escape_FVTi); 
+	d_free1d(p_escape_FMMi); 
+	d_free1d(p_escape_FMNi); 
+	d_free1d(p_escape_FDSi); 
+	d_free1d(p_escape_FDDi); 
+	d_free1d(p_escape_FDBi); 
+	d_free1d(p_escape_SHBi); 
+	d_free1d(p_escape_FDCi); 
+	d_free1d(p_escape_FDOi); 
+	d_free1d(p_escape_FVOi); 
+	d_free1d(p_escape_SHDi); 
+	d_free1d(p_escape_SHCi); 
+	d_free1d(p_escape_SHPi); 
+	d_free1d(p_escape_SBi); 
+	d_free1d(p_escape_PINi); 
+	d_free1d(p_escape_WHBi); 
+	d_free1d(p_escape_WHTi); 
+	d_free1d(p_escape_CEPi); 
+	d_free1d(p_escape_BFSi); 
+	d_free1d(p_escape_BFDi); 
+	d_free1d(p_escape_BGi); 
+	d_free1d(p_escape_BMSi); 
+	d_free1d(p_escape_BMDi); 
+	d_free1d(p_escape_ZGi); 
+	d_free1d(p_escape_BCi); 
+	d_free1d(p_escape_BDi); 
+	d_free1d(p_escape_MBi); 
+	d_free1d(p_escape_MAi); 
+	d_free1d(p_escape_SGi); 
 	d_free1d(p_escape_ZLi);
 	d_free1d(p_escape_PWNi);
 	d_free1d(p_escape_BMLi);
@@ -11173,48 +11098,48 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(p_escape_SSKi);
 	d_free1d(p_escape_WDGi);
 	d_free1d(p_escape_REPi);
-	d_free1d(p_escape_FDPi);
-	d_free1d(p_escape_FDMi);
-	d_free1d(p_escape_WHSi);
+	d_free1d(p_escape_FDPi); 
+	d_free1d(p_escape_FDMi); 
+	d_free1d(p_escape_WHSi); 
 
 	if(verbose > 1)
 		printf("Freeing Ka_escape arrays\n");
-
-	d_free1d(Ka_escape_FPSi);
-	d_free1d(Ka_escape_FPLi);
-	d_free1d(Ka_escape_FPOi);
-	d_free1d(Ka_escape_FVSi);
-	d_free1d(Ka_escape_FVDi);
-	d_free1d(Ka_escape_FVVi);
-	d_free1d(Ka_escape_FVTi);
-	d_free1d(Ka_escape_FMMi);
-	d_free1d(Ka_escape_FMNi);
-	d_free1d(Ka_escape_FDSi);
-	d_free1d(Ka_escape_FDDi);
-	d_free1d(Ka_escape_FDBi);
-	d_free1d(Ka_escape_SHBi);
-	d_free1d(Ka_escape_FDCi);
-	d_free1d(Ka_escape_FDOi);
-	d_free1d(Ka_escape_FVOi);
-	d_free1d(Ka_escape_SHDi);
-	d_free1d(Ka_escape_SHCi);
-	d_free1d(Ka_escape_SHPi);
-	d_free1d(Ka_escape_SBi);
-	d_free1d(Ka_escape_PINi);
-	d_free1d(Ka_escape_WHBi);
-	d_free1d(Ka_escape_WHTi);
-	d_free1d(Ka_escape_CEPi);
-	d_free1d(Ka_escape_BFSi);
-	d_free1d(Ka_escape_BFDi);
-	d_free1d(Ka_escape_BGi);
-	d_free1d(Ka_escape_BMSi);
-	d_free1d(Ka_escape_BMDi);
-	d_free1d(Ka_escape_ZGi);
-	d_free1d(Ka_escape_BCi);
-	d_free1d(Ka_escape_BDi);
-	d_free1d(Ka_escape_MBi);
-	d_free1d(Ka_escape_MAi);
-	d_free1d(Ka_escape_SGi);
+	
+	d_free1d(Ka_escape_FPSi); 
+	d_free1d(Ka_escape_FPLi); 
+	d_free1d(Ka_escape_FPOi); 
+	d_free1d(Ka_escape_FVSi); 
+	d_free1d(Ka_escape_FVDi); 
+	d_free1d(Ka_escape_FVVi); 
+	d_free1d(Ka_escape_FVTi); 
+	d_free1d(Ka_escape_FMMi); 
+	d_free1d(Ka_escape_FMNi); 
+	d_free1d(Ka_escape_FDSi); 
+	d_free1d(Ka_escape_FDDi); 
+	d_free1d(Ka_escape_FDBi); 
+	d_free1d(Ka_escape_SHBi); 
+	d_free1d(Ka_escape_FDCi); 
+	d_free1d(Ka_escape_FDOi); 
+	d_free1d(Ka_escape_FVOi); 
+	d_free1d(Ka_escape_SHDi); 
+	d_free1d(Ka_escape_SHCi); 
+	d_free1d(Ka_escape_SHPi); 
+	d_free1d(Ka_escape_SBi); 
+	d_free1d(Ka_escape_PINi); 
+	d_free1d(Ka_escape_WHBi); 
+	d_free1d(Ka_escape_WHTi); 
+	d_free1d(Ka_escape_CEPi); 
+	d_free1d(Ka_escape_BFSi); 
+	d_free1d(Ka_escape_BFDi); 
+	d_free1d(Ka_escape_BGi); 
+	d_free1d(Ka_escape_BMSi); 
+	d_free1d(Ka_escape_BMDi); 
+	d_free1d(Ka_escape_ZGi); 
+	d_free1d(Ka_escape_BCi); 
+	d_free1d(Ka_escape_BDi); 
+	d_free1d(Ka_escape_MBi); 
+	d_free1d(Ka_escape_MAi); 
+	d_free1d(Ka_escape_SGi); 
 	d_free1d(Ka_escape_ZLi);
 	d_free1d(Ka_escape_PWNi);
 	d_free1d(Ka_escape_BMLi);
@@ -11228,48 +11153,48 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Ka_escape_SSKi);
 	d_free1d(Ka_escape_WDGi);
 	d_free1d(Ka_escape_REPi);
-	d_free1d(Ka_escape_FDPi);
-	d_free1d(Ka_escape_FDMi);
-	d_free1d(Ka_escape_WHSi);
+	d_free1d(Ka_escape_FDPi); 
+	d_free1d(Ka_escape_FDMi); 
+	d_free1d(Ka_escape_WHSi); 
 
 	if(verbose > 1)
 		printf("Freeing Kb_escape arrays\n");
-
-	d_free1d(Kb_escape_FPSi);
-	d_free1d(Kb_escape_FPLi);
-	d_free1d(Kb_escape_FPOi);
-	d_free1d(Kb_escape_FVSi);
-	d_free1d(Kb_escape_FVDi);
-	d_free1d(Kb_escape_FVVi);
-	d_free1d(Kb_escape_FVTi);
-	d_free1d(Kb_escape_FMMi);
-	d_free1d(Kb_escape_FMNi);
-	d_free1d(Kb_escape_FDSi);
-	d_free1d(Kb_escape_FDDi);
-	d_free1d(Kb_escape_FDBi);
-	d_free1d(Kb_escape_SHBi);
-	d_free1d(Kb_escape_FDCi);
-	d_free1d(Kb_escape_FDOi);
-	d_free1d(Kb_escape_FVOi);
-	d_free1d(Kb_escape_SHDi);
-	d_free1d(Kb_escape_SHCi);
-	d_free1d(Kb_escape_SHPi);
-	d_free1d(Kb_escape_SBi);
-	d_free1d(Kb_escape_PINi);
-	d_free1d(Kb_escape_WHBi);
-	d_free1d(Kb_escape_WHTi);
-	d_free1d(Kb_escape_CEPi);
-	d_free1d(Kb_escape_BFSi);
-	d_free1d(Kb_escape_BFDi);
-	d_free1d(Kb_escape_BGi);
-	d_free1d(Kb_escape_BMSi);
-	d_free1d(Kb_escape_BMDi);
-	d_free1d(Kb_escape_ZGi);
-	d_free1d(Kb_escape_BCi);
-	d_free1d(Kb_escape_BDi);
-	d_free1d(Kb_escape_MBi);
-	d_free1d(Kb_escape_MAi);
-	d_free1d(Kb_escape_SGi);
+	
+	d_free1d(Kb_escape_FPSi); 
+	d_free1d(Kb_escape_FPLi); 
+	d_free1d(Kb_escape_FPOi); 
+	d_free1d(Kb_escape_FVSi); 
+	d_free1d(Kb_escape_FVDi); 
+	d_free1d(Kb_escape_FVVi); 
+	d_free1d(Kb_escape_FVTi); 
+	d_free1d(Kb_escape_FMMi); 
+	d_free1d(Kb_escape_FMNi); 
+	d_free1d(Kb_escape_FDSi); 
+	d_free1d(Kb_escape_FDDi); 
+	d_free1d(Kb_escape_FDBi); 
+	d_free1d(Kb_escape_SHBi); 
+	d_free1d(Kb_escape_FDCi); 
+	d_free1d(Kb_escape_FDOi); 
+	d_free1d(Kb_escape_FVOi); 
+	d_free1d(Kb_escape_SHDi); 
+	d_free1d(Kb_escape_SHCi); 
+	d_free1d(Kb_escape_SHPi); 
+	d_free1d(Kb_escape_SBi); 
+	d_free1d(Kb_escape_PINi); 
+	d_free1d(Kb_escape_WHBi); 
+	d_free1d(Kb_escape_WHTi); 
+	d_free1d(Kb_escape_CEPi); 
+	d_free1d(Kb_escape_BFSi); 
+	d_free1d(Kb_escape_BFDi); 
+	d_free1d(Kb_escape_BGi); 
+	d_free1d(Kb_escape_BMSi); 
+	d_free1d(Kb_escape_BMDi); 
+	d_free1d(Kb_escape_ZGi); 
+	d_free1d(Kb_escape_BCi); 
+	d_free1d(Kb_escape_BDi); 
+	d_free1d(Kb_escape_MBi); 
+	d_free1d(Kb_escape_MAi); 
+	d_free1d(Kb_escape_SGi); 
 	d_free1d(Kb_escape_ZLi);
 	d_free1d(Kb_escape_PWNi);
 	d_free1d(Kb_escape_BMLi);
@@ -11283,39 +11208,39 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(Kb_escape_SSKi);
 	d_free1d(Kb_escape_WDGi);
 	d_free1d(Kb_escape_REPi);
-	d_free1d(Kb_escape_FDPi);
-	d_free1d(Kb_escape_FDMi);
-	d_free1d(Kb_escape_WHSi);
-
+	d_free1d(Kb_escape_FDPi); 
+	d_free1d(Kb_escape_FDMi); 
+	d_free1d(Kb_escape_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing TripLimit arrays\n");
 
-	d_free1d(TripLimit_FPSi);
-	d_free1d(TripLimit_FPLi);
-	d_free1d(TripLimit_FPOi);
-	d_free1d(TripLimit_FVSi);
-	d_free1d(TripLimit_FVDi);
-	d_free1d(TripLimit_FVVi);
-	d_free1d(TripLimit_FVTi);
-	d_free1d(TripLimit_FMMi);
-	d_free1d(TripLimit_FMNi);
-	d_free1d(TripLimit_FDSi);
-	d_free1d(TripLimit_FDDi);
-	d_free1d(TripLimit_FDBi);
-	d_free1d(TripLimit_SHBi);
-	d_free1d(TripLimit_FDCi);
-	d_free1d(TripLimit_FDOi);
-	d_free1d(TripLimit_FVOi);
-	d_free1d(TripLimit_SHDi);
-	d_free1d(TripLimit_SHCi);
-	d_free1d(TripLimit_SHPi);
-	d_free1d(TripLimit_PINi);
-	d_free1d(TripLimit_CEPi);
-	d_free1d(TripLimit_BFSi);
-	d_free1d(TripLimit_BFDi);
-	d_free1d(TripLimit_BGi);
-	d_free1d(TripLimit_BMSi);
-	d_free1d(TripLimit_BMDi);
+	d_free1d(TripLimit_FPSi); 
+	d_free1d(TripLimit_FPLi); 
+	d_free1d(TripLimit_FPOi); 
+	d_free1d(TripLimit_FVSi); 
+	d_free1d(TripLimit_FVDi); 
+	d_free1d(TripLimit_FVVi); 
+	d_free1d(TripLimit_FVTi); 
+	d_free1d(TripLimit_FMMi); 
+	d_free1d(TripLimit_FMNi); 
+	d_free1d(TripLimit_FDSi); 
+	d_free1d(TripLimit_FDDi); 
+	d_free1d(TripLimit_FDBi); 
+	d_free1d(TripLimit_SHBi); 
+	d_free1d(TripLimit_FDCi); 
+	d_free1d(TripLimit_FDOi); 
+	d_free1d(TripLimit_FVOi); 
+	d_free1d(TripLimit_SHDi); 
+	d_free1d(TripLimit_SHCi); 
+	d_free1d(TripLimit_SHPi); 
+	d_free1d(TripLimit_PINi); 
+	d_free1d(TripLimit_CEPi); 
+	d_free1d(TripLimit_BFSi); 
+	d_free1d(TripLimit_BFDi); 
+	d_free1d(TripLimit_BGi); 
+	d_free1d(TripLimit_BMSi); 
+	d_free1d(TripLimit_BMDi); 
 	d_free1d(TripLimit_ZLi);
 	d_free1d(TripLimit_MAi);
 	d_free1d(TripLimit_BDi);
@@ -11327,46 +11252,46 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(TripLimit_FDFi);
 	d_free1d(TripLimit_FBPi);
 	d_free1d(TripLimit_SHRi);
-	d_free1d(TripLimit_SSKi);
-	d_free1d(TripLimit_SBi);
-	d_free1d(TripLimit_SPi);
-	d_free1d(TripLimit_REPi);
-	d_free1d(TripLimit_WDGi);
-	d_free1d(TripLimit_WHBi);
+	d_free1d(TripLimit_SSKi); 
+	d_free1d(TripLimit_SBi); 
+	d_free1d(TripLimit_SPi); 
+	d_free1d(TripLimit_REPi); 
+	d_free1d(TripLimit_WDGi); 
+	d_free1d(TripLimit_WHBi); 
 	d_free1d(TripLimit_WHTi);
-	d_free1d(TripLimit_FDPi);
-	d_free1d(TripLimit_FDMi);
-	d_free1d(TripLimit_WHSi);
-
+	d_free1d(TripLimit_FDPi); 
+	d_free1d(TripLimit_FDMi); 
+	d_free1d(TripLimit_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing TAC arrays\n");
 
-	d_free1d(TAC_FPSi);
-	d_free1d(TAC_FPLi);
-	d_free1d(TAC_FPOi);
-	d_free1d(TAC_FVSi);
-	d_free1d(TAC_FVDi);
-	d_free1d(TAC_FVVi);
-	d_free1d(TAC_FVTi);
-	d_free1d(TAC_FMMi);
-	d_free1d(TAC_FMNi);
-	d_free1d(TAC_FDSi);
-	d_free1d(TAC_FDDi);
-	d_free1d(TAC_FDBi);
-	d_free1d(TAC_SHBi);
-	d_free1d(TAC_FDCi);
-	d_free1d(TAC_FDOi);
-	d_free1d(TAC_FVOi);
-	d_free1d(TAC_SHDi);
-	d_free1d(TAC_SHCi);
-	d_free1d(TAC_SHPi);
-	d_free1d(TAC_PINi);
-	d_free1d(TAC_CEPi);
-	d_free1d(TAC_BFSi);
-	d_free1d(TAC_BFDi);
-	d_free1d(TAC_BGi);
-	d_free1d(TAC_BMSi);
-	d_free1d(TAC_BMDi);
+	d_free1d(TAC_FPSi); 
+	d_free1d(TAC_FPLi); 
+	d_free1d(TAC_FPOi); 
+	d_free1d(TAC_FVSi); 
+	d_free1d(TAC_FVDi); 
+	d_free1d(TAC_FVVi); 
+	d_free1d(TAC_FVTi); 
+	d_free1d(TAC_FMMi); 
+	d_free1d(TAC_FMNi); 
+	d_free1d(TAC_FDSi); 
+	d_free1d(TAC_FDDi); 
+	d_free1d(TAC_FDBi); 
+	d_free1d(TAC_SHBi); 
+	d_free1d(TAC_FDCi); 
+	d_free1d(TAC_FDOi); 
+	d_free1d(TAC_FVOi); 
+	d_free1d(TAC_SHDi); 
+	d_free1d(TAC_SHCi); 
+	d_free1d(TAC_SHPi); 
+	d_free1d(TAC_PINi); 
+	d_free1d(TAC_CEPi); 
+	d_free1d(TAC_BFSi); 
+	d_free1d(TAC_BFDi); 
+	d_free1d(TAC_BGi); 
+	d_free1d(TAC_BMSi); 
+	d_free1d(TAC_BMDi); 
 	d_free1d(TAC_ZLi);
 	d_free1d(TAC_MAi);
 	d_free1d(TAC_BDi);
@@ -11378,46 +11303,46 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(TAC_FDFi);
 	d_free1d(TAC_FBPi);
 	d_free1d(TAC_SHRi);
-	d_free1d(TAC_SSKi);
-	d_free1d(TAC_SBi);
-	d_free1d(TAC_SPi);
-	d_free1d(TAC_REPi);
-	d_free1d(TAC_WDGi);
-	d_free1d(TAC_WHBi);
+	d_free1d(TAC_SSKi); 
+	d_free1d(TAC_SBi); 
+	d_free1d(TAC_SPi); 
+	d_free1d(TAC_REPi); 
+	d_free1d(TAC_WDGi); 
+	d_free1d(TAC_WHBi); 
 	d_free1d(TAC_WHTi);
-	d_free1d(TAC_FDPi);
-	d_free1d(TAC_FDMi);
-	d_free1d(TAC_WHSi);
-
+	d_free1d(TAC_FDPi); 
+	d_free1d(TAC_FDMi); 
+	d_free1d(TAC_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing prop_spawn_close arrays\n");
 
-	d_free1d(prop_spawn_close_FPSi);
-	d_free1d(prop_spawn_close_FPLi);
-	d_free1d(prop_spawn_close_FPOi);
-	d_free1d(prop_spawn_close_FVSi);
-	d_free1d(prop_spawn_close_FVDi);
-	d_free1d(prop_spawn_close_FVVi);
-	d_free1d(prop_spawn_close_FVTi);
-	d_free1d(prop_spawn_close_FMMi);
-	d_free1d(prop_spawn_close_FMNi);
-	d_free1d(prop_spawn_close_FDSi);
-	d_free1d(prop_spawn_close_FDDi);
-	d_free1d(prop_spawn_close_FDBi);
-	d_free1d(prop_spawn_close_SHBi);
-	d_free1d(prop_spawn_close_FDCi);
-	d_free1d(prop_spawn_close_FDOi);
-	d_free1d(prop_spawn_close_FVOi);
-	d_free1d(prop_spawn_close_SHDi);
-	d_free1d(prop_spawn_close_SHCi);
-	d_free1d(prop_spawn_close_SHPi);
-	d_free1d(prop_spawn_close_PINi);
-	d_free1d(prop_spawn_close_CEPi);
-	d_free1d(prop_spawn_close_BFSi);
-	d_free1d(prop_spawn_close_BFDi);
-	d_free1d(prop_spawn_close_BGi);
-	d_free1d(prop_spawn_close_BMSi);
-	d_free1d(prop_spawn_close_BMDi);
+	d_free1d(prop_spawn_close_FPSi); 
+	d_free1d(prop_spawn_close_FPLi); 
+	d_free1d(prop_spawn_close_FPOi); 
+	d_free1d(prop_spawn_close_FVSi); 
+	d_free1d(prop_spawn_close_FVDi); 
+	d_free1d(prop_spawn_close_FVVi); 
+	d_free1d(prop_spawn_close_FVTi); 
+	d_free1d(prop_spawn_close_FMMi); 
+	d_free1d(prop_spawn_close_FMNi); 
+	d_free1d(prop_spawn_close_FDSi); 
+	d_free1d(prop_spawn_close_FDDi); 
+	d_free1d(prop_spawn_close_FDBi); 
+	d_free1d(prop_spawn_close_SHBi); 
+	d_free1d(prop_spawn_close_FDCi); 
+	d_free1d(prop_spawn_close_FDOi); 
+	d_free1d(prop_spawn_close_FVOi); 
+	d_free1d(prop_spawn_close_SHDi); 
+	d_free1d(prop_spawn_close_SHCi); 
+	d_free1d(prop_spawn_close_SHPi); 
+	d_free1d(prop_spawn_close_PINi); 
+	d_free1d(prop_spawn_close_CEPi); 
+	d_free1d(prop_spawn_close_BFSi); 
+	d_free1d(prop_spawn_close_BFDi); 
+	d_free1d(prop_spawn_close_BGi); 
+	d_free1d(prop_spawn_close_BMSi); 
+	d_free1d(prop_spawn_close_BMDi); 
 	d_free1d(prop_spawn_close_ZLi);
 	d_free1d(prop_spawn_close_MAi);
 	d_free1d(prop_spawn_close_BDi);
@@ -11429,55 +11354,55 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(prop_spawn_close_FDFi);
 	d_free1d(prop_spawn_close_FBPi);
 	d_free1d(prop_spawn_close_SHRi);
-	d_free1d(prop_spawn_close_SSKi);
-	d_free1d(prop_spawn_close_SBi);
-	d_free1d(prop_spawn_close_SPi);
-	d_free1d(prop_spawn_close_REPi);
-	d_free1d(prop_spawn_close_WDGi);
-	d_free1d(prop_spawn_close_WHBi);
+	d_free1d(prop_spawn_close_SSKi); 
+	d_free1d(prop_spawn_close_SBi); 
+	d_free1d(prop_spawn_close_SPi); 
+	d_free1d(prop_spawn_close_REPi); 
+	d_free1d(prop_spawn_close_WDGi); 
+	d_free1d(prop_spawn_close_WHBi); 
 	d_free1d(prop_spawn_close_WHTi);
-	d_free1d(prop_spawn_close_FDPi);
-	d_free1d(prop_spawn_close_FDMi);
-	d_free1d(prop_spawn_close_WHSi);
-
+	d_free1d(prop_spawn_close_FDPi); 
+	d_free1d(prop_spawn_close_FDMi); 
+	d_free1d(prop_spawn_close_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing FC_thresh arrays\n");
 
-	d_free1d(FC_thresh_FPSi);
-	d_free1d(FC_thresh_FPLi);
-	d_free1d(FC_thresh_FPOi);
-	d_free1d(FC_thresh_FVSi);
-	d_free1d(FC_thresh_FVDi);
-	d_free1d(FC_thresh_FVVi);
-	d_free1d(FC_thresh_FVTi);
-	d_free1d(FC_thresh_FMMi);
-	d_free1d(FC_thresh_FMNi);
-	d_free1d(FC_thresh_FDSi);
-	d_free1d(FC_thresh_FDDi);
-	d_free1d(FC_thresh_FDBi);
-	d_free1d(FC_thresh_SHBi);
-	d_free1d(FC_thresh_FDCi);
-	d_free1d(FC_thresh_FDOi);
-	d_free1d(FC_thresh_FVOi);
-	d_free1d(FC_thresh_SHDi);
-	d_free1d(FC_thresh_SHCi);
-	d_free1d(FC_thresh_SHPi);
-	d_free1d(FC_thresh_SBi);
-	d_free1d(FC_thresh_PINi);
-	d_free1d(FC_thresh_WHBi);
-	d_free1d(FC_thresh_WHTi);
-	d_free1d(FC_thresh_CEPi);
-	d_free1d(FC_thresh_BFSi);
-	d_free1d(FC_thresh_BFDi);
-	d_free1d(FC_thresh_BGi);
-	d_free1d(FC_thresh_BMSi);
-	d_free1d(FC_thresh_BMDi);
-	d_free1d(FC_thresh_ZGi);
-	d_free1d(FC_thresh_BCi);
-	d_free1d(FC_thresh_BDi);
-	d_free1d(FC_thresh_MBi);
-	d_free1d(FC_thresh_MAi);
-	d_free1d(FC_thresh_SGi);
+	d_free1d(FC_thresh_FPSi); 
+	d_free1d(FC_thresh_FPLi); 
+	d_free1d(FC_thresh_FPOi); 
+	d_free1d(FC_thresh_FVSi); 
+	d_free1d(FC_thresh_FVDi); 
+	d_free1d(FC_thresh_FVVi); 
+	d_free1d(FC_thresh_FVTi); 
+	d_free1d(FC_thresh_FMMi); 
+	d_free1d(FC_thresh_FMNi); 
+	d_free1d(FC_thresh_FDSi); 
+	d_free1d(FC_thresh_FDDi); 
+	d_free1d(FC_thresh_FDBi); 
+	d_free1d(FC_thresh_SHBi); 
+	d_free1d(FC_thresh_FDCi); 
+	d_free1d(FC_thresh_FDOi); 
+	d_free1d(FC_thresh_FVOi); 
+	d_free1d(FC_thresh_SHDi); 
+	d_free1d(FC_thresh_SHCi); 
+	d_free1d(FC_thresh_SHPi); 
+	d_free1d(FC_thresh_SBi); 
+	d_free1d(FC_thresh_PINi); 
+	d_free1d(FC_thresh_WHBi); 
+	d_free1d(FC_thresh_WHTi); 
+	d_free1d(FC_thresh_CEPi); 
+	d_free1d(FC_thresh_BFSi); 
+	d_free1d(FC_thresh_BFDi); 
+	d_free1d(FC_thresh_BGi); 
+	d_free1d(FC_thresh_BMSi); 
+	d_free1d(FC_thresh_BMDi); 
+	d_free1d(FC_thresh_ZGi); 
+	d_free1d(FC_thresh_BCi); 
+	d_free1d(FC_thresh_BDi); 
+	d_free1d(FC_thresh_MBi); 
+	d_free1d(FC_thresh_MAi); 
+	d_free1d(FC_thresh_SGi); 
 	d_free1d(FC_thresh_ZLi);
 	d_free1d(FC_thresh_PWNi);
 	d_free1d(FC_thresh_BMLi);
@@ -11490,49 +11415,49 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(FC_thresh_SHRi);
 	d_free1d(FC_thresh_SSKi);
 	d_free1d(FC_thresh_WDGi);
-	d_free1d(FC_thresh_REPi);
-	d_free1d(FC_thresh_FDPi);
-	d_free1d(FC_thresh_FDMi);
-	d_free1d(FC_thresh_WHSi);
+	d_free1d(FC_thresh_REPi);	
+	d_free1d(FC_thresh_FDPi); 
+	d_free1d(FC_thresh_FDMi); 
+	d_free1d(FC_thresh_WHSi); 
 
 	if(verbose > 1)
 		printf("Freeing FC_high_thresh arrays\n");
-
-	d_free1d(FC_high_thresh_FPSi);
-	d_free1d(FC_high_thresh_FPLi);
-	d_free1d(FC_high_thresh_FPOi);
-	d_free1d(FC_high_thresh_FVSi);
-	d_free1d(FC_high_thresh_FVDi);
-	d_free1d(FC_high_thresh_FVVi);
-	d_free1d(FC_high_thresh_FVTi);
-	d_free1d(FC_high_thresh_FMMi);
-	d_free1d(FC_high_thresh_FMNi);
-	d_free1d(FC_high_thresh_FDSi);
-	d_free1d(FC_high_thresh_FDDi);
-	d_free1d(FC_high_thresh_FDBi);
-	d_free1d(FC_high_thresh_SHBi);
-	d_free1d(FC_high_thresh_FDCi);
-	d_free1d(FC_high_thresh_FDOi);
-	d_free1d(FC_high_thresh_FVOi);
-	d_free1d(FC_high_thresh_SHDi);
-	d_free1d(FC_high_thresh_SHCi);
-	d_free1d(FC_high_thresh_SHPi);
-	d_free1d(FC_high_thresh_SBi);
-	d_free1d(FC_high_thresh_PINi);
-	d_free1d(FC_high_thresh_WHBi);
-	d_free1d(FC_high_thresh_WHTi);
-	d_free1d(FC_high_thresh_CEPi);
-	d_free1d(FC_high_thresh_BFSi);
-	d_free1d(FC_high_thresh_BFDi);
-	d_free1d(FC_high_thresh_BGi);
-	d_free1d(FC_high_thresh_BMSi);
-	d_free1d(FC_high_thresh_BMDi);
-	d_free1d(FC_high_thresh_ZGi);
-	d_free1d(FC_high_thresh_BCi);
-	d_free1d(FC_high_thresh_BDi);
-	d_free1d(FC_high_thresh_MBi);
-	d_free1d(FC_high_thresh_MAi);
-	d_free1d(FC_high_thresh_SGi);
+	
+	d_free1d(FC_high_thresh_FPSi); 
+	d_free1d(FC_high_thresh_FPLi); 
+	d_free1d(FC_high_thresh_FPOi); 
+	d_free1d(FC_high_thresh_FVSi); 
+	d_free1d(FC_high_thresh_FVDi); 
+	d_free1d(FC_high_thresh_FVVi); 
+	d_free1d(FC_high_thresh_FVTi); 
+	d_free1d(FC_high_thresh_FMMi); 
+	d_free1d(FC_high_thresh_FMNi); 
+	d_free1d(FC_high_thresh_FDSi); 
+	d_free1d(FC_high_thresh_FDDi); 
+	d_free1d(FC_high_thresh_FDBi); 
+	d_free1d(FC_high_thresh_SHBi); 
+	d_free1d(FC_high_thresh_FDCi); 
+	d_free1d(FC_high_thresh_FDOi); 
+	d_free1d(FC_high_thresh_FVOi); 
+	d_free1d(FC_high_thresh_SHDi); 
+	d_free1d(FC_high_thresh_SHCi); 
+	d_free1d(FC_high_thresh_SHPi); 
+	d_free1d(FC_high_thresh_SBi); 
+	d_free1d(FC_high_thresh_PINi); 
+	d_free1d(FC_high_thresh_WHBi); 
+	d_free1d(FC_high_thresh_WHTi); 
+	d_free1d(FC_high_thresh_CEPi); 
+	d_free1d(FC_high_thresh_BFSi); 
+	d_free1d(FC_high_thresh_BFDi); 
+	d_free1d(FC_high_thresh_BGi); 
+	d_free1d(FC_high_thresh_BMSi); 
+	d_free1d(FC_high_thresh_BMDi); 
+	d_free1d(FC_high_thresh_ZGi); 
+	d_free1d(FC_high_thresh_BCi); 
+	d_free1d(FC_high_thresh_BDi); 
+	d_free1d(FC_high_thresh_MBi); 
+	d_free1d(FC_high_thresh_MAi); 
+	d_free1d(FC_high_thresh_SGi); 	
 	d_free1d(FC_high_thresh_ZLi);
 	d_free1d(FC_high_thresh_PWNi);
 	d_free1d(FC_high_thresh_BMLi);
@@ -11546,155 +11471,155 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(FC_high_thresh_SSKi);
 	d_free1d(FC_high_thresh_WDGi);
 	d_free1d(FC_high_thresh_REPi);
-	d_free1d(FC_high_thresh_FDPi);
-	d_free1d(FC_high_thresh_FDMi);
-	d_free1d(FC_high_thresh_WHSi);
-
+	d_free1d(FC_high_thresh_FDPi); 
+	d_free1d(FC_high_thresh_FDMi); 
+	d_free1d(FC_high_thresh_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing FFCDR arrays\n");
 
-	d_free1d(FC_caseFPSi);
-	d_free1d(FC_caseFPLi);
+	d_free1d(FC_caseFPSi); 
+	d_free1d(FC_caseFPLi);  
 	d_free1d(FC_caseFPOi);
-	d_free1d(FC_caseFVSi);
-	d_free1d(FC_caseFVDi);
-	d_free1d(FC_caseFVVi);
-	d_free1d(FC_caseFVTi);
-	d_free1d(FC_caseFVBi);
-	d_free1d(FC_caseFVOi);
-	d_free1d(FC_caseFMMi);
-	d_free1d(FC_caseFMNi);
-	d_free1d(FC_caseFBPi);
-	d_free1d(FC_caseFDSi);
-	d_free1d(FC_caseFDDi);
-	d_free1d(FC_caseFDBi);
-	d_free1d(FC_caseFDCi);
-	d_free1d(FC_caseFDOi);
-	d_free1d(FC_caseFDEi);
-	d_free1d(FC_caseFDFi);
-	d_free1d(FC_caseFDPi);
-	d_free1d(FC_caseFDMi);
-	d_free1d(FC_caseSHDi);
-	d_free1d(FC_caseSHCi);
-	d_free1d(FC_caseSHBi);
-	d_free1d(FC_caseSHPi);
-	d_free1d(FC_caseSHRi);
-	d_free1d(FC_caseSSKi);
-	d_free1d(FC_caseSBi);
-	d_free1d(FC_caseSPi);
-	d_free1d(FC_caseREPi);
-	d_free1d(FC_casePINi);
-	d_free1d(FC_caseWHBi);
-	d_free1d(FC_caseWHTi);
-	d_free1d(FC_caseWHSi);
+	d_free1d(FC_caseFVSi); 
+	d_free1d(FC_caseFVDi); 
+	d_free1d(FC_caseFVVi); 
+	d_free1d(FC_caseFVTi); 
+	d_free1d(FC_caseFVBi); 
+	d_free1d(FC_caseFVOi); 
+	d_free1d(FC_caseFMMi); 
+	d_free1d(FC_caseFMNi); 
+	d_free1d(FC_caseFBPi); 
+	d_free1d(FC_caseFDSi); 
+	d_free1d(FC_caseFDDi); 
+	d_free1d(FC_caseFDBi); 
+	d_free1d(FC_caseFDCi); 
+	d_free1d(FC_caseFDOi); 
+	d_free1d(FC_caseFDEi); 
+	d_free1d(FC_caseFDFi); 
+	d_free1d(FC_caseFDPi); 
+	d_free1d(FC_caseFDMi); 
+	d_free1d(FC_caseSHDi); 
+	d_free1d(FC_caseSHCi); 
+	d_free1d(FC_caseSHBi); 
+	d_free1d(FC_caseSHPi); 
+	d_free1d(FC_caseSHRi); 
+	d_free1d(FC_caseSSKi); 
+	d_free1d(FC_caseSBi); 
+	d_free1d(FC_caseSPi); 
+	d_free1d(FC_caseREPi); 
+	d_free1d(FC_casePINi); 
+	d_free1d(FC_caseWHBi); 
+	d_free1d(FC_caseWHTi); 
+	d_free1d(FC_caseWHSi); 
 
-	d_free1d(FFCDR_CEPchrti);
+	d_free1d(FFCDR_CEPchrti); 
 	d_free1d(FFCDR_PWNchrti);
-	d_free1d(FFCDR_FPSchrti);
-	d_free1d(FFCDR_FPLchrti);
+	d_free1d(FFCDR_FPSchrti); 
+	d_free1d(FFCDR_FPLchrti);  
 	d_free1d(FFCDR_FPOchrti);
-	d_free1d(FFCDR_FVSchrti);
-	d_free1d(FFCDR_FVDchrti);
-	d_free1d(FFCDR_FVVchrti);
-	d_free1d(FFCDR_FVTchrti);
-	d_free1d(FFCDR_FVBchrti);
-	d_free1d(FFCDR_FVOchrti);
-	d_free1d(FFCDR_FMMchrti);
-	d_free1d(FFCDR_FMNchrti);
-	d_free1d(FFCDR_FBPchrti);
-	d_free1d(FFCDR_FDSchrti);
-	d_free1d(FFCDR_FDDchrti);
-	d_free1d(FFCDR_FDBchrti);
-	d_free1d(FFCDR_FDCchrti);
-	d_free1d(FFCDR_FDOchrti);
-	d_free1d(FFCDR_FDEchrti);
-	d_free1d(FFCDR_FDFchrti);
-	d_free1d(FFCDR_FDPchrti);
-	d_free1d(FFCDR_FDMchrti);
-	d_free1d(FFCDR_SHDchrti);
-	d_free1d(FFCDR_SHCchrti);
-	d_free1d(FFCDR_SHBchrti);
-	d_free1d(FFCDR_SHPchrti);
-	d_free1d(FFCDR_SHRchrti);
-	d_free1d(FFCDR_SSKchrti);
-	d_free1d(FFCDR_SBchrti);
-	d_free1d(FFCDR_SPchrti);
-	d_free1d(FFCDR_REPchrti);
-	d_free1d(FFCDR_PINchrti);
-	d_free1d(FFCDR_WHBchrti);
-	d_free1d(FFCDR_WHTchrti);
-	d_free1d(FFCDR_WHSchrti);
-
-	d_free1d(FFCDR_FPSchrtBi);
-	d_free1d(FFCDR_FPLchrtBi);
+	d_free1d(FFCDR_FVSchrti); 
+	d_free1d(FFCDR_FVDchrti); 
+	d_free1d(FFCDR_FVVchrti); 
+	d_free1d(FFCDR_FVTchrti); 
+	d_free1d(FFCDR_FVBchrti); 
+	d_free1d(FFCDR_FVOchrti); 
+	d_free1d(FFCDR_FMMchrti); 
+	d_free1d(FFCDR_FMNchrti); 
+	d_free1d(FFCDR_FBPchrti); 
+	d_free1d(FFCDR_FDSchrti); 
+	d_free1d(FFCDR_FDDchrti); 
+	d_free1d(FFCDR_FDBchrti); 
+	d_free1d(FFCDR_FDCchrti); 
+	d_free1d(FFCDR_FDOchrti); 
+	d_free1d(FFCDR_FDEchrti); 
+	d_free1d(FFCDR_FDFchrti); 
+	d_free1d(FFCDR_FDPchrti); 
+	d_free1d(FFCDR_FDMchrti); 
+	d_free1d(FFCDR_SHDchrti); 
+	d_free1d(FFCDR_SHCchrti); 
+	d_free1d(FFCDR_SHBchrti); 
+	d_free1d(FFCDR_SHPchrti); 
+	d_free1d(FFCDR_SHRchrti); 
+	d_free1d(FFCDR_SSKchrti); 
+	d_free1d(FFCDR_SBchrti); 
+	d_free1d(FFCDR_SPchrti); 
+	d_free1d(FFCDR_REPchrti); 
+	d_free1d(FFCDR_PINchrti); 
+	d_free1d(FFCDR_WHBchrti); 
+	d_free1d(FFCDR_WHTchrti); 
+	d_free1d(FFCDR_WHSchrti); 
+	
+	d_free1d(FFCDR_FPSchrtBi); 
+	d_free1d(FFCDR_FPLchrtBi);  
 	d_free1d(FFCDR_FPOchrtBi);
-	d_free1d(FFCDR_FVSchrtBi);
-	d_free1d(FFCDR_FVDchrtBi);
-	d_free1d(FFCDR_FVVchrtBi);
-	d_free1d(FFCDR_FVTchrtBi);
-	d_free1d(FFCDR_FVBchrtBi);
-	d_free1d(FFCDR_FVOchrtBi);
-	d_free1d(FFCDR_FMMchrtBi);
-	d_free1d(FFCDR_FMNchrtBi);
-	d_free1d(FFCDR_FBPchrtBi);
-	d_free1d(FFCDR_FDSchrtBi);
-	d_free1d(FFCDR_FDDchrtBi);
-	d_free1d(FFCDR_FDBchrtBi);
-	d_free1d(FFCDR_FDCchrtBi);
-	d_free1d(FFCDR_FDOchrtBi);
-	d_free1d(FFCDR_FDEchrtBi);
-	d_free1d(FFCDR_FDFchrtBi);
-	d_free1d(FFCDR_FDPchrtBi);
-	d_free1d(FFCDR_FDMchrtBi);
-	d_free1d(FFCDR_SHDchrtBi);
-	d_free1d(FFCDR_SHCchrtBi);
-	d_free1d(FFCDR_SHBchrtBi);
-	d_free1d(FFCDR_SHPchrtBi);
-	d_free1d(FFCDR_SHRchrtBi);
-	d_free1d(FFCDR_SSKchrtBi);
-	d_free1d(FFCDR_SBchrtBi);
-	d_free1d(FFCDR_SPchrtBi);
-	d_free1d(FFCDR_REPchrtBi);
-	d_free1d(FFCDR_PINchrtBi);
-	d_free1d(FFCDR_WHBchrtBi);
-	d_free1d(FFCDR_WHTchrtBi);
-	d_free1d(FFCDR_WHSchrtBi);
+	d_free1d(FFCDR_FVSchrtBi); 
+	d_free1d(FFCDR_FVDchrtBi); 
+	d_free1d(FFCDR_FVVchrtBi); 
+	d_free1d(FFCDR_FVTchrtBi); 
+	d_free1d(FFCDR_FVBchrtBi); 
+	d_free1d(FFCDR_FVOchrtBi); 
+	d_free1d(FFCDR_FMMchrtBi); 
+	d_free1d(FFCDR_FMNchrtBi); 
+	d_free1d(FFCDR_FBPchrtBi); 
+	d_free1d(FFCDR_FDSchrtBi); 
+	d_free1d(FFCDR_FDDchrtBi); 
+	d_free1d(FFCDR_FDBchrtBi); 
+	d_free1d(FFCDR_FDCchrtBi); 
+	d_free1d(FFCDR_FDOchrtBi); 
+	d_free1d(FFCDR_FDEchrtBi); 
+	d_free1d(FFCDR_FDFchrtBi); 
+	d_free1d(FFCDR_FDPchrtBi); 
+	d_free1d(FFCDR_FDMchrtBi); 
+	d_free1d(FFCDR_SHDchrtBi); 
+	d_free1d(FFCDR_SHCchrtBi); 
+	d_free1d(FFCDR_SHBchrtBi); 
+	d_free1d(FFCDR_SHPchrtBi); 
+	d_free1d(FFCDR_SHRchrtBi); 
+	d_free1d(FFCDR_SSKchrtBi); 
+	d_free1d(FFCDR_SBchrtBi); 
+	d_free1d(FFCDR_SPchrtBi); 
+	d_free1d(FFCDR_REPchrtBi); 
+	d_free1d(FFCDR_PINchrtBi); 
+	d_free1d(FFCDR_WHBchrtBi); 
+	d_free1d(FFCDR_WHTchrtBi); 
+	d_free1d(FFCDR_WHSchrtBi); 
 
-	d_free1d(FFCDR_FPSi);
-	d_free1d(FFCDR_FPLi);
-	d_free1d(FFCDR_FPOi);
-	d_free1d(FFCDR_FVSi);
-	d_free1d(FFCDR_FVDi);
-	d_free1d(FFCDR_FVVi);
-	d_free1d(FFCDR_FVTi);
-	d_free1d(FFCDR_FMMi);
-	d_free1d(FFCDR_FMNi);
-	d_free1d(FFCDR_FDSi);
-	d_free1d(FFCDR_FDDi);
-	d_free1d(FFCDR_FDBi);
-	d_free1d(FFCDR_SHBi);
-	d_free1d(FFCDR_FDCi);
-	d_free1d(FFCDR_FDOi);
-	d_free1d(FFCDR_FVOi);
-	d_free1d(FFCDR_SHDi);
-	d_free1d(FFCDR_SHCi);
-	d_free1d(FFCDR_SHPi);
-	d_free1d(FFCDR_SBi);
-	d_free1d(FFCDR_PINi);
-	d_free1d(FFCDR_WHBi);
-	d_free1d(FFCDR_WHTi);
-	d_free1d(FFCDR_CEPi);
-	d_free1d(FFCDR_BFSi);
-	d_free1d(FFCDR_BFDi);
-	d_free1d(FFCDR_BGi);
-	d_free1d(FFCDR_BMSi);
-	d_free1d(FFCDR_BMDi);
-	d_free1d(FFCDR_ZGi);
-	d_free1d(FFCDR_BCi);
-	d_free1d(FFCDR_BDi);
-	d_free1d(FFCDR_MBi);
-	d_free1d(FFCDR_MAi);
-	d_free1d(FFCDR_SGi);
+	d_free1d(FFCDR_FPSi); 
+	d_free1d(FFCDR_FPLi); 
+	d_free1d(FFCDR_FPOi); 
+	d_free1d(FFCDR_FVSi); 
+	d_free1d(FFCDR_FVDi); 
+	d_free1d(FFCDR_FVVi); 
+	d_free1d(FFCDR_FVTi); 
+	d_free1d(FFCDR_FMMi); 
+	d_free1d(FFCDR_FMNi); 
+	d_free1d(FFCDR_FDSi); 
+	d_free1d(FFCDR_FDDi); 
+	d_free1d(FFCDR_FDBi); 
+	d_free1d(FFCDR_SHBi); 
+	d_free1d(FFCDR_FDCi); 
+	d_free1d(FFCDR_FDOi); 
+	d_free1d(FFCDR_FVOi); 
+	d_free1d(FFCDR_SHDi); 
+	d_free1d(FFCDR_SHCi); 
+	d_free1d(FFCDR_SHPi); 
+	d_free1d(FFCDR_SBi); 
+	d_free1d(FFCDR_PINi); 
+	d_free1d(FFCDR_WHBi); 
+	d_free1d(FFCDR_WHTi); 
+	d_free1d(FFCDR_CEPi); 
+	d_free1d(FFCDR_BFSi); 
+	d_free1d(FFCDR_BFDi); 
+	d_free1d(FFCDR_BGi); 
+	d_free1d(FFCDR_BMSi); 
+	d_free1d(FFCDR_BMDi); 
+	d_free1d(FFCDR_ZGi); 
+	d_free1d(FFCDR_BCi); 
+	d_free1d(FFCDR_BDi); 
+	d_free1d(FFCDR_MBi); 
+	d_free1d(FFCDR_MAi); 
+	d_free1d(FFCDR_SGi);  
 	d_free1d(FFCDR_ZLi);
 	d_free1d(FFCDR_PWNi);
 	d_free1d(FFCDR_BMLi);
@@ -11708,35 +11633,35 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(FFCDR_SSKi);
 	d_free1d(FFCDR_WDGi);
 	d_free1d(FFCDR_REPi);
-	d_free1d(FFCDR_FDMi);
-	d_free1d(FFCDR_FDPi);
-	d_free1d(FFCDR_WHSi);
-
+	d_free1d(FFCDR_FDMi); 
+	d_free1d(FFCDR_FDPi); 
+	d_free1d(FFCDR_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing FCthreshli arrays\n");
 
-	d_free1d(FCthreshli_FPSi);
-	d_free1d(FCthreshli_FPLi);
-	d_free1d(FCthreshli_FPOi);
-	d_free1d(FCthreshli_FVSi);
-	d_free1d(FCthreshli_FVDi);
-	d_free1d(FCthreshli_FVVi);
-	d_free1d(FCthreshli_FVTi);
-	d_free1d(FCthreshli_FMMi);
-	d_free1d(FCthreshli_FMNi);
-	d_free1d(FCthreshli_FDSi);
-	d_free1d(FCthreshli_FDDi);
-	d_free1d(FCthreshli_FDBi);
-	d_free1d(FCthreshli_SHBi);
-	d_free1d(FCthreshli_FDCi);
-	d_free1d(FCthreshli_FDOi);
-	d_free1d(FCthreshli_FVOi);
-	d_free1d(FCthreshli_SHDi);
+	d_free1d(FCthreshli_FPSi); 
+	d_free1d(FCthreshli_FPLi); 
+	d_free1d(FCthreshli_FPOi); 
+	d_free1d(FCthreshli_FVSi); 
+	d_free1d(FCthreshli_FVDi); 
+	d_free1d(FCthreshli_FVVi); 
+	d_free1d(FCthreshli_FVTi); 
+	d_free1d(FCthreshli_FMMi); 
+	d_free1d(FCthreshli_FMNi); 
+	d_free1d(FCthreshli_FDSi); 
+	d_free1d(FCthreshli_FDDi); 
+	d_free1d(FCthreshli_FDBi); 
+	d_free1d(FCthreshli_SHBi); 
+	d_free1d(FCthreshli_FDCi); 
+	d_free1d(FCthreshli_FDOi); 
+	d_free1d(FCthreshli_FVOi); 
+	d_free1d(FCthreshli_SHDi);  
 	d_free1d(FCthreshli_SHCi);
-	d_free1d(FCthreshli_SHPi);
-	d_free1d(FCthreshli_SBi);
-	d_free1d(FCthreshli_PINi);
-	d_free1d(FCthreshli_WHBi);
+	d_free1d(FCthreshli_SHPi); 
+	d_free1d(FCthreshli_SBi); 
+	d_free1d(FCthreshli_PINi); 
+	d_free1d(FCthreshli_WHBi);  
 	d_free1d(FCthreshli_WHTi);
 	d_free1d(FCthreshli_FVBi);
 	d_free1d(FCthreshli_FDEi);
@@ -11746,37 +11671,37 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(FCthreshli_SHRi);
 	d_free1d(FCthreshli_SSKi);
 	d_free1d(FCthreshli_WDGi);
-	d_free1d(FCthreshli_REPi);
-	d_free1d(FCthreshli_FDMi);
-	d_free1d(FCthreshli_FDPi);
-	d_free1d(FCthreshli_WHSi);
-
+	d_free1d(FCthreshli_REPi);  
+	d_free1d(FCthreshli_FDMi); 
+	d_free1d(FCthreshli_FDPi); 
+	d_free1d(FCthreshli_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing k_retain arrays\n");
 
-	d_free1d(k_retain_FPSi);
-	d_free1d(k_retain_FPLi);
-	d_free1d(k_retain_FPOi);
-	d_free1d(k_retain_FVSi);
-	d_free1d(k_retain_FVDi);
+	d_free1d(k_retain_FPSi); 
+	d_free1d(k_retain_FPLi); 
+	d_free1d(k_retain_FPOi); 
+	d_free1d(k_retain_FVSi); 
+	d_free1d(k_retain_FVDi);  
 	d_free1d(k_retain_FVVi);
-	d_free1d(k_retain_FVTi);
-	d_free1d(k_retain_FMMi);
-	d_free1d(k_retain_FMNi);
-	d_free1d(k_retain_FDSi);
-	d_free1d(k_retain_FDDi);
-	d_free1d(k_retain_FDBi);
-	d_free1d(k_retain_SHBi);
-	d_free1d(k_retain_FDCi);
-	d_free1d(k_retain_FDOi);
-	d_free1d(k_retain_FVOi);
-	d_free1d(k_retain_SHDi);
+	d_free1d(k_retain_FVTi); 
+	d_free1d(k_retain_FMMi); 
+	d_free1d(k_retain_FMNi); 
+	d_free1d(k_retain_FDSi); 
+	d_free1d(k_retain_FDDi); 
+	d_free1d(k_retain_FDBi); 
+	d_free1d(k_retain_SHBi); 
+	d_free1d(k_retain_FDCi); 
+	d_free1d(k_retain_FDOi); 
+	d_free1d(k_retain_FVOi); 
+	d_free1d(k_retain_SHDi);  
 	d_free1d(k_retain_SHCi);
-	d_free1d(k_retain_SHPi);
-	d_free1d(k_retain_SBi);
-	d_free1d(k_retain_PINi);
-	d_free1d(k_retain_WHBi);
-	d_free1d(k_retain_WHTi);
+	d_free1d(k_retain_SHPi); 
+	d_free1d(k_retain_SBi); 
+	d_free1d(k_retain_PINi); 
+	d_free1d(k_retain_WHBi); 
+	d_free1d(k_retain_WHTi); 
 	d_free1d(k_retain_FVBi);
 	d_free1d(k_retain_FDEi);
 	d_free1d(k_retain_FDFi);
@@ -11786,36 +11711,36 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(k_retain_SSKi);
 	d_free1d(k_retain_WDGi);
 	d_free1d(k_retain_REPi);
-	d_free1d(k_retain_FDPi);
-	d_free1d(k_retain_FDMi);
-	d_free1d(k_retain_WHSi);
-
+	d_free1d(k_retain_FDPi); 
+	d_free1d(k_retain_FDMi); 
+	d_free1d(k_retain_WHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing incidmort arrays\n");
 
-	d_free1d(incidmort_FPSi);
-	d_free1d(incidmort_FPLi);
-	d_free1d(incidmort_FPOi);
-	d_free1d(incidmort_FVSi);
-	d_free1d(incidmort_FVDi);
+	d_free1d(incidmort_FPSi); 
+	d_free1d(incidmort_FPLi); 
+	d_free1d(incidmort_FPOi); 
+	d_free1d(incidmort_FVSi); 
+	d_free1d(incidmort_FVDi);  
 	d_free1d(incidmort_FVVi);
-	d_free1d(incidmort_FVTi);
-	d_free1d(incidmort_FMMi);
-	d_free1d(incidmort_FMNi);
-	d_free1d(incidmort_FDSi);
-	d_free1d(incidmort_FDDi);
-	d_free1d(incidmort_FDBi);
-	d_free1d(incidmort_SHBi);
-	d_free1d(incidmort_FDCi);
-	d_free1d(incidmort_FDOi);
-	d_free1d(incidmort_FVOi);
-	d_free1d(incidmort_SHDi);
+	d_free1d(incidmort_FVTi); 
+	d_free1d(incidmort_FMMi); 
+	d_free1d(incidmort_FMNi); 
+	d_free1d(incidmort_FDSi); 
+	d_free1d(incidmort_FDDi); 
+	d_free1d(incidmort_FDBi); 
+	d_free1d(incidmort_SHBi); 
+	d_free1d(incidmort_FDCi); 
+	d_free1d(incidmort_FDOi); 
+	d_free1d(incidmort_FVOi); 
+	d_free1d(incidmort_SHDi);  
 	d_free1d(incidmort_SHCi);
-	d_free1d(incidmort_SHPi);
-	d_free1d(incidmort_SBi);
-	d_free1d(incidmort_PINi);
-	d_free1d(incidmort_WHBi);
-	d_free1d(incidmort_WHTi);
+	d_free1d(incidmort_SHPi); 
+	d_free1d(incidmort_SBi); 
+	d_free1d(incidmort_PINi); 
+	d_free1d(incidmort_WHBi); 
+	d_free1d(incidmort_WHTi); 
 	d_free1d(incidmort_FVBi);
 	d_free1d(incidmort_FDEi);
 	d_free1d(incidmort_FDFi);
@@ -11825,35 +11750,35 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(incidmort_SSKi);
 	d_free1d(incidmort_WDGi);
 	d_free1d(incidmort_REPi);
-	d_free1d(incidmort_FDPi);
-	d_free1d(incidmort_FDMi);
-	d_free1d(incidmort_WHSi);
+	d_free1d(incidmort_FDPi); 
+	d_free1d(incidmort_FDMi); 
+	d_free1d(incidmort_WHSi); 
 
 	if(verbose > 1)
 		printf("Freeing k_waste arrays\n");
 
-	d_free1d(k_waste_FPSi);
-	d_free1d(k_waste_FPLi);
-	d_free1d(k_waste_FPOi);
-	d_free1d(k_waste_FVSi);
-	d_free1d(k_waste_FVDi);
-	d_free1d(k_waste_FVVi);
-	d_free1d(k_waste_FVTi);
-	d_free1d(k_waste_FMMi);
-	d_free1d(k_waste_FMNi);
-	d_free1d(k_waste_FDSi);
-	d_free1d(k_waste_FDDi);
-	d_free1d(k_waste_FDBi);
-	d_free1d(k_waste_SHBi);
-	d_free1d(k_waste_FDCi);
-	d_free1d(k_waste_FDOi);
-	d_free1d(k_waste_FVOi);
-	d_free1d(k_waste_SHDi);
-	d_free1d(k_waste_SHCi);
-	d_free1d(k_waste_SHPi);
-	d_free1d(k_waste_SBi);
-	d_free1d(k_waste_PINi);
-	d_free1d(k_waste_WHBi);
+	d_free1d(k_waste_FPSi); 
+	d_free1d(k_waste_FPLi); 
+	d_free1d(k_waste_FPOi); 
+	d_free1d(k_waste_FVSi); 
+	d_free1d(k_waste_FVDi); 
+	d_free1d(k_waste_FVVi); 
+	d_free1d(k_waste_FVTi); 
+	d_free1d(k_waste_FMMi); 
+	d_free1d(k_waste_FMNi); 
+	d_free1d(k_waste_FDSi); 
+	d_free1d(k_waste_FDDi); 
+	d_free1d(k_waste_FDBi); 
+	d_free1d(k_waste_SHBi); 
+	d_free1d(k_waste_FDCi); 
+	d_free1d(k_waste_FDOi); 
+	d_free1d(k_waste_FVOi); 
+	d_free1d(k_waste_SHDi); 
+	d_free1d(k_waste_SHCi); 
+	d_free1d(k_waste_SHPi); 
+	d_free1d(k_waste_SBi); 
+	d_free1d(k_waste_PINi); 
+	d_free1d(k_waste_WHBi); 
 	d_free1d(k_waste_WHTi);
 	d_free1d(k_waste_FVBi);
 	d_free1d(k_waste_FDEi);
@@ -11864,35 +11789,35 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(k_waste_SSKi);
 	d_free1d(k_waste_WDGi);
 	d_free1d(k_waste_REPi);
-	d_free1d(k_waste_FDPi);
-	d_free1d(k_waste_FDMi);
-	d_free1d(k_waste_WHSi);
+	d_free1d(k_waste_FDPi); 
+	d_free1d(k_waste_FDMi); 
+	d_free1d(k_waste_WHSi); 
 
 	if(verbose > 1)
 		printf("Freeing basket_TAC arrays\n");
-
-	d_free1d(basketTAC_FPSi);
-	d_free1d(basketTAC_FPLi);
-	d_free1d(basketTAC_FPOi);
-	d_free1d(basketTAC_FVSi);
-	d_free1d(basketTAC_FVDi);
-	d_free1d(basketTAC_FVVi);
-	d_free1d(basketTAC_FVTi);
-	d_free1d(basketTAC_FMMi);
-	d_free1d(basketTAC_FMNi);
-	d_free1d(basketTAC_FDSi);
-	d_free1d(basketTAC_FDDi);
-	d_free1d(basketTAC_FDBi);
-	d_free1d(basketTAC_SHBi);
-	d_free1d(basketTAC_FDCi);
-	d_free1d(basketTAC_FDOi);
-	d_free1d(basketTAC_FVOi);
-	d_free1d(basketTAC_SHDi);
-	d_free1d(basketTAC_SHCi);
-	d_free1d(basketTAC_SHPi);
-	d_free1d(basketTAC_SBi);
-	d_free1d(basketTAC_PINi);
-	d_free1d(basketTAC_WHBi);
+	
+	d_free1d(basketTAC_FPSi); 
+	d_free1d(basketTAC_FPLi); 
+	d_free1d(basketTAC_FPOi); 
+	d_free1d(basketTAC_FVSi); 
+	d_free1d(basketTAC_FVDi); 
+	d_free1d(basketTAC_FVVi); 
+	d_free1d(basketTAC_FVTi); 
+	d_free1d(basketTAC_FMMi); 
+	d_free1d(basketTAC_FMNi); 
+	d_free1d(basketTAC_FDSi); 
+	d_free1d(basketTAC_FDDi); 
+	d_free1d(basketTAC_FDBi); 
+	d_free1d(basketTAC_SHBi); 
+	d_free1d(basketTAC_FDCi); 
+	d_free1d(basketTAC_FDOi); 
+	d_free1d(basketTAC_FVOi); 
+	d_free1d(basketTAC_SHDi); 
+	d_free1d(basketTAC_SHCi); 
+	d_free1d(basketTAC_SHPi); 
+	d_free1d(basketTAC_SBi); 
+	d_free1d(basketTAC_PINi); 
+	d_free1d(basketTAC_WHBi); 
 	d_free1d(basketTAC_WHTi);
 	d_free1d(basketTAC_FVBi);
 	d_free1d(basketTAC_FDEi);
@@ -11903,9 +11828,9 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(basketTAC_SSKi);
 	d_free1d(basketTAC_WDGi);
 	d_free1d(basketTAC_REPi);
-	d_free1d(basketTAC_FDPi);
-	d_free1d(basketTAC_FDMi);
-	d_free1d(basketTAC_WHSi);
+	d_free1d(basketTAC_FDPi); 
+	d_free1d(basketTAC_FDMi); 
+	d_free1d(basketTAC_WHSi); 
 
 	if(verbose > 1)
 		printf("Freeing cach time series related arrays\n");
@@ -11960,236 +11885,236 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(reportscale_WDGi);
 	d_free1d(reportscale_REPi);
 
-	d_free1d(CatchTS_agedistribCEPi);
+	d_free1d(CatchTS_agedistribCEPi); 
 	d_free1d(CatchTS_agedistribPWNi);
-	d_free1d(CatchTS_agedistribFPSi);
-	d_free1d(CatchTS_agedistribFPLi);
+	d_free1d(CatchTS_agedistribFPSi); 
+	d_free1d(CatchTS_agedistribFPLi);  
 	d_free1d(CatchTS_agedistribFPOi);
-	d_free1d(CatchTS_agedistribFVSi);
-	d_free1d(CatchTS_agedistribFVDi);
-	d_free1d(CatchTS_agedistribFVVi);
-	d_free1d(CatchTS_agedistribFVTi);
-	d_free1d(CatchTS_agedistribFVBi);
-	d_free1d(CatchTS_agedistribFVOi);
-	d_free1d(CatchTS_agedistribFMMi);
-	d_free1d(CatchTS_agedistribFMNi);
-	d_free1d(CatchTS_agedistribFBPi);
-	d_free1d(CatchTS_agedistribFDSi);
-	d_free1d(CatchTS_agedistribFDDi);
-	d_free1d(CatchTS_agedistribFDBi);
-	d_free1d(CatchTS_agedistribFDCi);
-	d_free1d(CatchTS_agedistribFDOi);
-	d_free1d(CatchTS_agedistribFDEi);
-	d_free1d(CatchTS_agedistribFDFi);
-	d_free1d(CatchTS_agedistribFDPi);
-	d_free1d(CatchTS_agedistribFDMi);
-	d_free1d(CatchTS_agedistribSHDi);
-	d_free1d(CatchTS_agedistribSHCi);
-	d_free1d(CatchTS_agedistribSHBi);
-	d_free1d(CatchTS_agedistribSHPi);
-	d_free1d(CatchTS_agedistribSHRi);
-	d_free1d(CatchTS_agedistribSSKi);
-	d_free1d(CatchTS_agedistribSBi);
-	d_free1d(CatchTS_agedistribSPi);
-	d_free1d(CatchTS_agedistribREPi);
-	d_free1d(CatchTS_agedistribPINi);
-	d_free1d(CatchTS_agedistribWHBi);
-	d_free1d(CatchTS_agedistribWHTi);
-	d_free1d(CatchTS_agedistribWHSi);
-
+	d_free1d(CatchTS_agedistribFVSi); 
+	d_free1d(CatchTS_agedistribFVDi); 
+	d_free1d(CatchTS_agedistribFVVi); 
+	d_free1d(CatchTS_agedistribFVTi); 
+	d_free1d(CatchTS_agedistribFVBi); 
+	d_free1d(CatchTS_agedistribFVOi); 
+	d_free1d(CatchTS_agedistribFMMi); 
+	d_free1d(CatchTS_agedistribFMNi); 
+	d_free1d(CatchTS_agedistribFBPi); 
+	d_free1d(CatchTS_agedistribFDSi); 
+	d_free1d(CatchTS_agedistribFDDi); 
+	d_free1d(CatchTS_agedistribFDBi); 
+	d_free1d(CatchTS_agedistribFDCi); 
+	d_free1d(CatchTS_agedistribFDOi); 
+	d_free1d(CatchTS_agedistribFDEi); 
+	d_free1d(CatchTS_agedistribFDFi); 
+	d_free1d(CatchTS_agedistribFDPi); 
+	d_free1d(CatchTS_agedistribFDMi); 
+	d_free1d(CatchTS_agedistribSHDi); 
+	d_free1d(CatchTS_agedistribSHCi); 
+	d_free1d(CatchTS_agedistribSHBi); 
+	d_free1d(CatchTS_agedistribSHPi); 
+	d_free1d(CatchTS_agedistribSHRi); 
+	d_free1d(CatchTS_agedistribSSKi); 
+	d_free1d(CatchTS_agedistribSBi); 
+	d_free1d(CatchTS_agedistribSPi); 
+	d_free1d(CatchTS_agedistribREPi); 
+	d_free1d(CatchTS_agedistribPINi); 
+	d_free1d(CatchTS_agedistribWHBi); 
+	d_free1d(CatchTS_agedistribWHTi); 
+	d_free1d(CatchTS_agedistribWHSi); 
+	
 	d_free1d(flagimposecatch_CEPi);
 	d_free1d(flagimposecatch_FPSi);
-	d_free1d(flagimposecatch_FPLi);
-	d_free1d(flagimposecatch_FPOi);
-	d_free1d(flagimposecatch_FVSi);
-	d_free1d(flagimposecatch_FVDi);
-	d_free1d(flagimposecatch_FVVi);
-	d_free1d(flagimposecatch_FVTi);
-	d_free1d(flagimposecatch_FMMi);
-	d_free1d(flagimposecatch_FMNi);
-	d_free1d(flagimposecatch_FDSi);
-	d_free1d(flagimposecatch_FDDi);
-	d_free1d(flagimposecatch_FDBi);
-	d_free1d(flagimposecatch_SHBi);
-	d_free1d(flagimposecatch_FDCi);
-	d_free1d(flagimposecatch_FDOi);
-	d_free1d(flagimposecatch_FVOi);
-	d_free1d(flagimposecatch_SHDi);
-	d_free1d(flagimposecatch_SHCi);
-	d_free1d(flagimposecatch_SHPi);
-	d_free1d(flagimposecatch_SBi);
-	d_free1d(flagimposecatch_PINi);
-	d_free1d(flagimposecatch_WHBi);
-	d_free1d(flagimposecatch_WHTi);
-	d_free1d(flagimposecatch_PWNi);
-	d_free1d(flagimposecatch_FBPi);
-	d_free1d(flagimposecatch_FDEi);
-	d_free1d(flagimposecatch_FDFi);
-	d_free1d(flagimposecatch_FVBi);
-	d_free1d(flagimposecatch_SHRi);
-	d_free1d(flagimposecatch_SSKi);
-	d_free1d(flagimposecatch_SPi);
-	d_free1d(flagimposecatch_REPi);
-	d_free1d(flagimposecatch_WDGi);
-	d_free1d(flagimposecatch_FDPi);
-	d_free1d(flagimposecatch_FDMi);
+	d_free1d(flagimposecatch_FPLi);  
+	d_free1d(flagimposecatch_FPOi);  
+	d_free1d(flagimposecatch_FVSi);  
+	d_free1d(flagimposecatch_FVDi); 
+	d_free1d(flagimposecatch_FVVi);  
+	d_free1d(flagimposecatch_FVTi); 
+	d_free1d(flagimposecatch_FMMi);  
+	d_free1d(flagimposecatch_FMNi);  
+	d_free1d(flagimposecatch_FDSi); 
+	d_free1d(flagimposecatch_FDDi);  
+	d_free1d(flagimposecatch_FDBi); 
+	d_free1d(flagimposecatch_SHBi); 
+	d_free1d(flagimposecatch_FDCi); 
+	d_free1d(flagimposecatch_FDOi); 
+	d_free1d(flagimposecatch_FVOi); 
+	d_free1d(flagimposecatch_SHDi);  
+	d_free1d(flagimposecatch_SHCi); 
+	d_free1d(flagimposecatch_SHPi); 
+	d_free1d(flagimposecatch_SBi); 
+	d_free1d(flagimposecatch_PINi); 
+	d_free1d(flagimposecatch_WHBi); 
+	d_free1d(flagimposecatch_WHTi);   
+	d_free1d(flagimposecatch_PWNi); 
+	d_free1d(flagimposecatch_FBPi); 
+	d_free1d(flagimposecatch_FDEi); 
+	d_free1d(flagimposecatch_FDFi); 
+	d_free1d(flagimposecatch_FVBi); 
+	d_free1d(flagimposecatch_SHRi);   
+	d_free1d(flagimposecatch_SSKi); 
+	d_free1d(flagimposecatch_SPi); 
+	d_free1d(flagimposecatch_REPi); 
+	d_free1d(flagimposecatch_WDGi); 
+	d_free1d(flagimposecatch_FDPi); 
+	d_free1d(flagimposecatch_FDMi); 
 	d_free1d(flagimposecatch_BFSi);
 	d_free1d(flagimposecatch_BFDi);
-	d_free1d(flagimposecatch_BFFi);
-	d_free1d(flagimposecatch_BGi);
+	d_free1d(flagimposecatch_BFFi); 
+	d_free1d(flagimposecatch_BGi);  
 	d_free1d(flagimposecatch_BMSi);
-	d_free1d(flagimposecatch_BMLi);
-	d_free1d(flagimposecatch_BMDi);
-	d_free1d(flagimposecatch_ZGi);
-	d_free1d(flagimposecatch_SGi);
-	d_free1d(flagimposecatch_BCi);
-	d_free1d(flagimposecatch_BDi);
-	d_free1d(flagimposecatch_MAi);
-	d_free1d(flagimposecatch_ZLi);
-	d_free1d(flagimposecatch_MBi);
+	d_free1d(flagimposecatch_BMLi); 
+	d_free1d(flagimposecatch_BMDi); 
+	d_free1d(flagimposecatch_ZGi); 
+	d_free1d(flagimposecatch_SGi); 
+	d_free1d(flagimposecatch_BCi); 
+	d_free1d(flagimposecatch_BDi); 
+	d_free1d(flagimposecatch_MAi); 
+	d_free1d(flagimposecatch_ZLi); 
+	d_free1d(flagimposecatch_MBi); 
 
 	d_free1d(imposecatchstart_CEPi);
 	d_free1d(imposecatchstart_FPSi);
-	d_free1d(imposecatchstart_FPLi);
-	d_free1d(imposecatchstart_FPOi);
-	d_free1d(imposecatchstart_FVSi);
-	d_free1d(imposecatchstart_FVDi);
-	d_free1d(imposecatchstart_FVVi);
-	d_free1d(imposecatchstart_FVTi);
-	d_free1d(imposecatchstart_FMMi);
-	d_free1d(imposecatchstart_FMNi);
-	d_free1d(imposecatchstart_FDSi);
-	d_free1d(imposecatchstart_FDDi);
-	d_free1d(imposecatchstart_FDBi);
-	d_free1d(imposecatchstart_SHBi);
-	d_free1d(imposecatchstart_FDCi);
-	d_free1d(imposecatchstart_FDOi);
-	d_free1d(imposecatchstart_FVOi);
-	d_free1d(imposecatchstart_SHDi);
-	d_free1d(imposecatchstart_SHCi);
-	d_free1d(imposecatchstart_SHPi);
-	d_free1d(imposecatchstart_SBi);
-	d_free1d(imposecatchstart_PINi);
-	d_free1d(imposecatchstart_WHBi);
-	d_free1d(imposecatchstart_WHTi);
-	d_free1d(imposecatchstart_PWNi);
-	d_free1d(imposecatchstart_FBPi);
-	d_free1d(imposecatchstart_FDEi);
-	d_free1d(imposecatchstart_FDFi);
-	d_free1d(imposecatchstart_FVBi);
-	d_free1d(imposecatchstart_SHRi);
-	d_free1d(imposecatchstart_SSKi);
-	d_free1d(imposecatchstart_SPi);
-	d_free1d(imposecatchstart_REPi);
-	d_free1d(imposecatchstart_WDGi);
-	d_free1d(imposecatchstart_FDPi);
-	d_free1d(imposecatchstart_FDMi);
+	d_free1d(imposecatchstart_FPLi);  
+	d_free1d(imposecatchstart_FPOi);  
+	d_free1d(imposecatchstart_FVSi);  
+	d_free1d(imposecatchstart_FVDi); 
+	d_free1d(imposecatchstart_FVVi);  
+	d_free1d(imposecatchstart_FVTi); 
+	d_free1d(imposecatchstart_FMMi);  
+	d_free1d(imposecatchstart_FMNi);  
+	d_free1d(imposecatchstart_FDSi); 
+	d_free1d(imposecatchstart_FDDi);  
+	d_free1d(imposecatchstart_FDBi); 
+	d_free1d(imposecatchstart_SHBi); 
+	d_free1d(imposecatchstart_FDCi); 
+	d_free1d(imposecatchstart_FDOi); 
+	d_free1d(imposecatchstart_FVOi); 
+	d_free1d(imposecatchstart_SHDi);  
+	d_free1d(imposecatchstart_SHCi); 
+	d_free1d(imposecatchstart_SHPi); 
+	d_free1d(imposecatchstart_SBi); 
+	d_free1d(imposecatchstart_PINi); 
+	d_free1d(imposecatchstart_WHBi); 
+	d_free1d(imposecatchstart_WHTi);   
+	d_free1d(imposecatchstart_PWNi); 
+	d_free1d(imposecatchstart_FBPi); 
+	d_free1d(imposecatchstart_FDEi); 
+	d_free1d(imposecatchstart_FDFi); 
+	d_free1d(imposecatchstart_FVBi); 
+	d_free1d(imposecatchstart_SHRi);   
+	d_free1d(imposecatchstart_SSKi); 
+	d_free1d(imposecatchstart_SPi); 
+	d_free1d(imposecatchstart_REPi); 
+	d_free1d(imposecatchstart_WDGi); 
+	d_free1d(imposecatchstart_FDPi); 
+	d_free1d(imposecatchstart_FDMi); 
 	d_free1d(imposecatchstart_BFSi);
 	d_free1d(imposecatchstart_BFDi);
-	d_free1d(imposecatchstart_BFFi);
-	d_free1d(imposecatchstart_BGi);
+	d_free1d(imposecatchstart_BFFi); 
+	d_free1d(imposecatchstart_BGi);  
 	d_free1d(imposecatchstart_BMSi);
-	d_free1d(imposecatchstart_BMLi);
-	d_free1d(imposecatchstart_BMDi);
-	d_free1d(imposecatchstart_ZGi);
-	d_free1d(imposecatchstart_SGi);
-	d_free1d(imposecatchstart_BCi);
-	d_free1d(imposecatchstart_BDi);
-	d_free1d(imposecatchstart_MAi);
-	d_free1d(imposecatchstart_ZLi);
-	d_free1d(imposecatchstart_MBi);
+	d_free1d(imposecatchstart_BMLi); 
+	d_free1d(imposecatchstart_BMDi); 
+	d_free1d(imposecatchstart_ZGi); 
+	d_free1d(imposecatchstart_SGi); 
+	d_free1d(imposecatchstart_BCi); 
+	d_free1d(imposecatchstart_BDi); 
+	d_free1d(imposecatchstart_MAi); 
+	d_free1d(imposecatchstart_ZLi); 
+	d_free1d(imposecatchstart_MBi); 
 
 	d_free1d(imposecatchend_CEPi);
 	d_free1d(imposecatchend_FPSi);
-	d_free1d(imposecatchend_FPLi);
-	d_free1d(imposecatchend_FPOi);
-	d_free1d(imposecatchend_FVSi);
-	d_free1d(imposecatchend_FVDi);
-	d_free1d(imposecatchend_FVVi);
-	d_free1d(imposecatchend_FVTi);
-	d_free1d(imposecatchend_FMMi);
-	d_free1d(imposecatchend_FMNi);
-	d_free1d(imposecatchend_FDSi);
-	d_free1d(imposecatchend_FDDi);
-	d_free1d(imposecatchend_FDBi);
-	d_free1d(imposecatchend_SHBi);
-	d_free1d(imposecatchend_FDCi);
-	d_free1d(imposecatchend_FDOi);
-	d_free1d(imposecatchend_FVOi);
-	d_free1d(imposecatchend_SHDi);
-	d_free1d(imposecatchend_SHCi);
-	d_free1d(imposecatchend_SHPi);
-	d_free1d(imposecatchend_SBi);
-	d_free1d(imposecatchend_PINi);
-	d_free1d(imposecatchend_WHBi);
-	d_free1d(imposecatchend_WHTi);
-	d_free1d(imposecatchend_PWNi);
-	d_free1d(imposecatchend_FBPi);
-	d_free1d(imposecatchend_FDEi);
-	d_free1d(imposecatchend_FDFi);
-	d_free1d(imposecatchend_FVBi);
-	d_free1d(imposecatchend_SHRi);
-	d_free1d(imposecatchend_SSKi);
-	d_free1d(imposecatchend_SPi);
-	d_free1d(imposecatchend_REPi);
-	d_free1d(imposecatchend_WDGi);
-	d_free1d(imposecatchend_FDPi);
-	d_free1d(imposecatchend_FDMi);
+	d_free1d(imposecatchend_FPLi);  
+	d_free1d(imposecatchend_FPOi);  
+	d_free1d(imposecatchend_FVSi);  
+	d_free1d(imposecatchend_FVDi); 
+	d_free1d(imposecatchend_FVVi);  
+	d_free1d(imposecatchend_FVTi); 
+	d_free1d(imposecatchend_FMMi);  
+	d_free1d(imposecatchend_FMNi);  
+	d_free1d(imposecatchend_FDSi); 
+	d_free1d(imposecatchend_FDDi);  
+	d_free1d(imposecatchend_FDBi); 
+	d_free1d(imposecatchend_SHBi); 
+	d_free1d(imposecatchend_FDCi); 
+	d_free1d(imposecatchend_FDOi); 
+	d_free1d(imposecatchend_FVOi); 
+	d_free1d(imposecatchend_SHDi);  
+	d_free1d(imposecatchend_SHCi); 
+	d_free1d(imposecatchend_SHPi); 
+	d_free1d(imposecatchend_SBi); 
+	d_free1d(imposecatchend_PINi); 
+	d_free1d(imposecatchend_WHBi); 
+	d_free1d(imposecatchend_WHTi);   
+	d_free1d(imposecatchend_PWNi); 
+	d_free1d(imposecatchend_FBPi); 
+	d_free1d(imposecatchend_FDEi); 
+	d_free1d(imposecatchend_FDFi); 
+	d_free1d(imposecatchend_FVBi); 
+	d_free1d(imposecatchend_SHRi);   
+	d_free1d(imposecatchend_SSKi); 
+	d_free1d(imposecatchend_SPi); 
+	d_free1d(imposecatchend_REPi); 
+	d_free1d(imposecatchend_WDGi); 
+	d_free1d(imposecatchend_FDPi); 
+	d_free1d(imposecatchend_FDMi); 
 	d_free1d(imposecatchend_BFSi);
 	d_free1d(imposecatchend_BFDi);
-	d_free1d(imposecatchend_BFFi);
-	d_free1d(imposecatchend_BGi);
+	d_free1d(imposecatchend_BFFi); 
+	d_free1d(imposecatchend_BGi);  
 	d_free1d(imposecatchend_BMSi);
-	d_free1d(imposecatchend_BMLi);
-	d_free1d(imposecatchend_BMDi);
-	d_free1d(imposecatchend_ZGi);
-	d_free1d(imposecatchend_SGi);
-	d_free1d(imposecatchend_BCi);
-	d_free1d(imposecatchend_BDi);
-	d_free1d(imposecatchend_MAi);
-	d_free1d(imposecatchend_ZLi);
-	d_free1d(imposecatchend_MBi);
+	d_free1d(imposecatchend_BMLi); 
+	d_free1d(imposecatchend_BMDi); 
+	d_free1d(imposecatchend_ZGi); 
+	d_free1d(imposecatchend_SGi); 
+	d_free1d(imposecatchend_BCi); 
+	d_free1d(imposecatchend_BDi); 
+	d_free1d(imposecatchend_MAi); 
+	d_free1d(imposecatchend_ZLi); 
+	d_free1d(imposecatchend_MBi); 
 
-	d_free1d(DiscardTS_agedistribCEPi);
+	d_free1d(DiscardTS_agedistribCEPi); 
 	d_free1d(DiscardTS_agedistribPWNi);
-	d_free1d(DiscardTS_agedistribFPSi);
-	d_free1d(DiscardTS_agedistribFPLi);
+	d_free1d(DiscardTS_agedistribFPSi); 
+	d_free1d(DiscardTS_agedistribFPLi);  
 	d_free1d(DiscardTS_agedistribFPOi);
-	d_free1d(DiscardTS_agedistribFVSi);
-	d_free1d(DiscardTS_agedistribFVDi);
-	d_free1d(DiscardTS_agedistribFVVi);
-	d_free1d(DiscardTS_agedistribFVTi);
-	d_free1d(DiscardTS_agedistribFVBi);
-	d_free1d(DiscardTS_agedistribFVOi);
-	d_free1d(DiscardTS_agedistribFMMi);
-	d_free1d(DiscardTS_agedistribFMNi);
-	d_free1d(DiscardTS_agedistribFBPi);
-	d_free1d(DiscardTS_agedistribFDSi);
-	d_free1d(DiscardTS_agedistribFDDi);
-	d_free1d(DiscardTS_agedistribFDBi);
-	d_free1d(DiscardTS_agedistribFDCi);
-	d_free1d(DiscardTS_agedistribFDOi);
-	d_free1d(DiscardTS_agedistribFDEi);
-	d_free1d(DiscardTS_agedistribFDFi);
-	d_free1d(DiscardTS_agedistribFDPi);
-	d_free1d(DiscardTS_agedistribFDMi);
-	d_free1d(DiscardTS_agedistribSHDi);
-	d_free1d(DiscardTS_agedistribSHCi);
-	d_free1d(DiscardTS_agedistribSHBi);
-	d_free1d(DiscardTS_agedistribSHPi);
-	d_free1d(DiscardTS_agedistribSHRi);
-	d_free1d(DiscardTS_agedistribSSKi);
-	d_free1d(DiscardTS_agedistribSBi);
-	d_free1d(DiscardTS_agedistribSPi);
-	d_free1d(DiscardTS_agedistribREPi);
-	d_free1d(DiscardTS_agedistribPINi);
-	d_free1d(DiscardTS_agedistribWHBi);
-	d_free1d(DiscardTS_agedistribWHTi);
-	d_free1d(DiscardTS_agedistribWHSi);
-
+	d_free1d(DiscardTS_agedistribFVSi); 
+	d_free1d(DiscardTS_agedistribFVDi); 
+	d_free1d(DiscardTS_agedistribFVVi); 
+	d_free1d(DiscardTS_agedistribFVTi); 
+	d_free1d(DiscardTS_agedistribFVBi); 
+	d_free1d(DiscardTS_agedistribFVOi); 
+	d_free1d(DiscardTS_agedistribFMMi); 
+	d_free1d(DiscardTS_agedistribFMNi); 
+	d_free1d(DiscardTS_agedistribFBPi); 
+	d_free1d(DiscardTS_agedistribFDSi); 
+	d_free1d(DiscardTS_agedistribFDDi); 
+	d_free1d(DiscardTS_agedistribFDBi); 
+	d_free1d(DiscardTS_agedistribFDCi); 
+	d_free1d(DiscardTS_agedistribFDOi); 
+	d_free1d(DiscardTS_agedistribFDEi); 
+	d_free1d(DiscardTS_agedistribFDFi); 
+	d_free1d(DiscardTS_agedistribFDPi); 
+	d_free1d(DiscardTS_agedistribFDMi); 
+	d_free1d(DiscardTS_agedistribSHDi); 
+	d_free1d(DiscardTS_agedistribSHCi); 
+	d_free1d(DiscardTS_agedistribSHBi); 
+	d_free1d(DiscardTS_agedistribSHPi); 
+	d_free1d(DiscardTS_agedistribSHRi); 
+	d_free1d(DiscardTS_agedistribSSKi); 
+	d_free1d(DiscardTS_agedistribSBi); 
+	d_free1d(DiscardTS_agedistribSPi); 
+	d_free1d(DiscardTS_agedistribREPi); 
+	d_free1d(DiscardTS_agedistribPINi); 
+	d_free1d(DiscardTS_agedistribWHBi); 
+	d_free1d(DiscardTS_agedistribWHTi); 
+	d_free1d(DiscardTS_agedistribWHSi); 
+	
 	if(verbose > 1)
 		printf("Freeing SP_of_Concern arrays\n");
-
+	
 	d_free1d(SP_of_Concernini);
 
 	if(verbose > 1)
@@ -12301,7 +12226,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(FDM_mFC_changesi);
 	d_free1d(FDP_mFC_changesi);
 	d_free1d(WHS_mFC_changesi);
-
+	
 	if(verbose > 1)
 		printf("Freeing mFCchange arrays\n");
 
@@ -12356,7 +12281,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(mFCchange_start_WHSi);
 	d_free1d(mFCchange_start_FDPi);
 	d_free1d(mFCchange_start_FDMi);
-
+		
 	d_free1d(mFCchange_period_BFSi);
 	d_free1d(mFCchange_period_BFDi);
 	d_free1d(mFCchange_period_BGi);
@@ -12408,7 +12333,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(mFCchange_period_FDPi);
 	d_free1d(mFCchange_period_FDMi);
 	d_free1d(mFCchange_period_WHSi);
-
+	
 	d_free1d(mFCchange_mult_BFSi);
 	d_free1d(mFCchange_mult_BFDi);
 	d_free1d(mFCchange_mult_BGi);
@@ -12554,54 +12479,54 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	d_free1d(flagF_CEPi);
 	d_free1d(flagF_FPSi);
-	d_free1d(flagF_FPLi);
-	d_free1d(flagF_FPOi);
-	d_free1d(flagF_FVSi);
-	d_free1d(flagF_FVDi);
-	d_free1d(flagF_FVVi);
-	d_free1d(flagF_FVTi);
-	d_free1d(flagF_FMMi);
-	d_free1d(flagF_FMNi);
-	d_free1d(flagF_FDSi);
-	d_free1d(flagF_FDDi);
-	d_free1d(flagF_FDBi);
-	d_free1d(flagF_SHBi);
-	d_free1d(flagF_FDCi);
-	d_free1d(flagF_FDOi);
-	d_free1d(flagF_FVOi);
-	d_free1d(flagF_SHDi);
-	d_free1d(flagF_SHCi);
-	d_free1d(flagF_SHPi);
-	d_free1d(flagF_SBi);
-	d_free1d(flagF_PINi);
-	d_free1d(flagF_WHBi);
-	d_free1d(flagF_WHTi);
-	d_free1d(flagF_PWNi);
-	d_free1d(flagF_FBPi);
-	d_free1d(flagF_FDEi);
-	d_free1d(flagF_FDFi);
-	d_free1d(flagF_FVBi);
-	d_free1d(flagF_SHRi);
-	d_free1d(flagF_SSKi);
-	d_free1d(flagF_SPi);
-	d_free1d(flagF_REPi);
-	d_free1d(flagF_WDGi);
-	d_free1d(flagF_FDPi);
-	d_free1d(flagF_FDMi);
+	d_free1d(flagF_FPLi);  
+	d_free1d(flagF_FPOi);  
+	d_free1d(flagF_FVSi);  
+	d_free1d(flagF_FVDi); 
+	d_free1d(flagF_FVVi);  
+	d_free1d(flagF_FVTi); 
+	d_free1d(flagF_FMMi);  
+	d_free1d(flagF_FMNi);  
+	d_free1d(flagF_FDSi); 
+	d_free1d(flagF_FDDi);  
+	d_free1d(flagF_FDBi); 
+	d_free1d(flagF_SHBi); 
+	d_free1d(flagF_FDCi); 
+	d_free1d(flagF_FDOi); 
+	d_free1d(flagF_FVOi); 
+	d_free1d(flagF_SHDi);  
+	d_free1d(flagF_SHCi); 
+	d_free1d(flagF_SHPi); 
+	d_free1d(flagF_SBi); 
+	d_free1d(flagF_PINi); 
+	d_free1d(flagF_WHBi); 
+	d_free1d(flagF_WHTi);   
+	d_free1d(flagF_PWNi); 
+	d_free1d(flagF_FBPi); 
+	d_free1d(flagF_FDEi); 
+	d_free1d(flagF_FDFi); 
+	d_free1d(flagF_FVBi); 
+	d_free1d(flagF_SHRi);   
+	d_free1d(flagF_SSKi); 
+	d_free1d(flagF_SPi); 
+	d_free1d(flagF_REPi); 
+	d_free1d(flagF_WDGi); 
+	d_free1d(flagF_FDPi); 
+	d_free1d(flagF_FDMi); 
 	d_free1d(flagF_BFSi);
 	d_free1d(flagF_BFDi);
-	d_free1d(flagF_BFFi);
-	d_free1d(flagF_BGi);
+	d_free1d(flagF_BFFi); 
+	d_free1d(flagF_BGi);  
 	d_free1d(flagF_BMSi);
-	d_free1d(flagF_BMLi);
-	d_free1d(flagF_BMDi);
-	d_free1d(flagF_ZGi);
-	d_free1d(flagF_SGi);
-	d_free1d(flagF_BCi);
-	d_free1d(flagF_BDi);
-	d_free1d(flagF_MAi);
-	d_free1d(flagF_ZLi);
-	d_free1d(flagF_MBi);
+	d_free1d(flagF_BMLi); 
+	d_free1d(flagF_BMDi); 
+	d_free1d(flagF_ZGi); 
+	d_free1d(flagF_SGi); 
+	d_free1d(flagF_BCi); 
+	d_free1d(flagF_BDi); 
+	d_free1d(flagF_MAi); 
+	d_free1d(flagF_ZLi); 
+	d_free1d(flagF_MBi); 
 
 	if(verbose > 1)
 		printf("Freeing TAC_changes arrays\n");
@@ -12657,7 +12582,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(FDM_TAC_changesi);
 	d_free1d(FDP_TAC_changesi);
 	d_free1d(WHS_TAC_changesi);
-
+	
 	if(verbose > 1)
 		printf("Freeing TACchange arrays\n");
 
@@ -12712,7 +12637,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(TACchange_start_WHSi);
 	d_free1d(TACchange_start_FDPi);
 	d_free1d(TACchange_start_FDMi);
-
+		
 	d_free1d(TACchange_period_BFSi);
 	d_free1d(TACchange_period_BFDi);
 	d_free1d(TACchange_period_BGi);
@@ -12764,7 +12689,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(TACchange_period_FDPi);
 	d_free1d(TACchange_period_FDMi);
 	d_free1d(TACchange_period_WHSi);
-
+	
 	d_free1d(TACchange_mult_BFSi);
 	d_free1d(TACchange_mult_BFDi);
 	d_free1d(TACchange_mult_BGi);
@@ -12819,7 +12744,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	d_free1d(RegSeasoni);
 	d_free1d(whichrefi);
-
+	
 	return;
 }
 
@@ -12827,10 +12752,10 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 double  readFCValue(int localecotest, FILE *infile, int entry_type, char *valueName)
 /*  This routine reads a parameter value of harvest and management models and
-    modelling process according to its name, by searching from
-    the begining of the file.
-
-    Inputs: FILE  *infile:  handle of input file,
+    modelling process according to its name, by searching from 
+    the begining of the file. 
+ 
+    Inputs: FILE  *infile:  handle of input file,  
 	 	    char  *valueName: parameter name.
     Output: returned value of the parameter, or 0.0 if it's not found.
  */
@@ -12842,9 +12767,9 @@ double  readFCValue(int localecotest, FILE *infile, int entry_type, char *valueN
 
    /* Loop for all lines */
     fseek(infile, 0L, 0);
-    while (fgets(buf, buflen, infile) != NULL) {
+    while (fgets(buf, buflen, infile) != NULL) { 
 	   ch = buf[0];
-	   if ( (ch != '#') && (ch != ' ') &&
+	   if ( (ch != '#') && (ch != ' ') && 
 		(ch != '\n')&& (ch != '\t') )
 	   {  /* it's a parameter line */
 
@@ -12855,7 +12780,7 @@ double  readFCValue(int localecotest, FILE *infile, int entry_type, char *valueN
 			if (localecotest > 2)
 				printf("Fisheries parameter: %s = %s\n", varstr, valuestr);
  			value = (double) atof(valuestr);
-			if (value < 0.0)
+			if (value < 0.0) 
 				quit("Error: Parameter %s with an invalid value: %e\n",varstr, value);
 			switch(entry_type){
 			case no_checking:
@@ -12882,20 +12807,20 @@ double  readFCValue(int localecotest, FILE *infile, int entry_type, char *valueN
 				quit("Error: entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (entry type 3 only makes sense for arrays as it is a sum check, no use for single values)\n", entry_type, valueName);
 				break;
 			}
-
+			
 	        return value;
-	      }
+	      }	  
 	   }
-    }
-    quit("Error: Cannot find harvest or management parameter %s.\n", valueName);
+    } 
+    quit("Error: Cannot find harvest or management parameter %s.\n", valueName); 
     return 0.0;
 }
 
 int readFCTargetValue(MSEBoxModel *bm, int localecotest, FILE *infile, char *valueName)
 /*  This routine reads a parameter string value (target species code) according
-	 to parameter's name, by searching from the begining of the file.
-
-    Inputs: FILE  *infile:  handle of input file,
+	 to parameter's name, by searching from the begining of the file. 
+ 
+    Inputs: FILE  *infile:  handle of input file,  
 	 	    char  *valueName: parameter name.
     Output: returned id of the target species or failed_id if not found
  */
@@ -12909,9 +12834,9 @@ int readFCTargetValue(MSEBoxModel *bm, int localecotest, FILE *infile, char *val
 
    /* Loop for all lines */
     fseek(infile, 0L, 0);
-    while (fgets(buf, buflen, infile) != NULL) {
+    while (fgets(buf, buflen, infile) != NULL) { 
 	   ch = buf[0];
-	   if ( (ch != '#') && (ch != ' ') &&
+	   if ( (ch != '#') && (ch != ' ') && 
 		(ch != '\n')&& (ch != '\t') )
 	   {  /* it's a parameter line */
 
@@ -12921,11 +12846,11 @@ int readFCTargetValue(MSEBoxModel *bm, int localecotest, FILE *infile, char *val
 			valuestr = strtok( NULL, seps);
 			if (localecotest > 2)
 				printf("Fisheries parameter: %s = %s\n", varstr, valuestr);
-
+			
 			matched = 0;
 			for(idnum=0; idnum<totsp; idnum++){
 				if(!strcmp(valuestr,bm->spNAME[idnum])){
-					value = bm->SPtoCATid[idnum];
+					value = bm->SPtoCATid[idnum];	
 					matched = 1;
 					break;
 				}
@@ -12938,15 +12863,15 @@ int readFCTargetValue(MSEBoxModel *bm, int localecotest, FILE *infile, char *val
 				return Not_fished_id;
 		}
 	  }
-    }
-    quit("Error: Cannot find matching target group info for\n", valueName);
+    } 
+    quit("Error: Cannot find matching target group info for\n", valueName); 
     return failed_id;
 }
 
 int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 /*  This routine reads all parameters of the fisheries models
  *
- *  Input:  char *filename: pointer to constant filename
+ *  Input:  char *filename: pointer to constant filename 
  *
  */
 {
@@ -12968,7 +12893,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	int  nreg = bm->K_num_reg;
 
 	if ((infile = fopen(filename, "rt")) == NULL)
-	{
+	{ 
 	  fprintf(stderr, "Cannot open fisheries input file. \n");
 	  return FALSE;
 	}
@@ -12985,7 +12910,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->flagincidmort = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagincidmort"));
 	bm->flaghighgrading = (int)(readFCValue(bm->ecotest, infile, binary_check, "flaghighgrading"));
 	bm->flagmarketdiscard = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagmarketdiscard"));
-
+	
 	/* General management related flags */
 	bm->flagendangered = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagendangered"));
 	bm->flagmpa = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagmpa"));
@@ -13001,13 +12926,12 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->flagchangesel = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagchangesel"));
 	bm->flagchangeF = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagchangeF"));
 	bm->flagchangeq = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagchangeq"));
-	printf("bm->flagchangeq = %d\n", bm->flagchangeq);
 	bm->flagchangep = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagchangep"));
 	bm->flagchangecap = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagchangecap"));
 	bm->flagchangeswept = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagchangeswept"));
 	bm->flagnewport = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagnewport"));
 	bm->flagchangepop = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagchangepop"));
-
+	
 /** Fisheries flags **/
 	/* Period of activity for fisheries */
 	bm->FISHERYprms[midwcCEP_id][fisheriesflagactive_id] = readFCValue(bm->ecotest, infile, integer_check, "flagmidwcCEPday");
@@ -13043,7 +12967,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][fisheriesflagactive_id] = readFCValue(bm->ecotest, infile, integer_check, "flagnetFDEday");
 	bm->FISHERYprms[midwcPWN_id][fisheriesflagactive_id] = readFCValue(bm->ecotest, infile, integer_check, "flagmidwcPWNday");
 	bm->FISHERYprms[mowMA_id][fisheriesflagactive_id] = readFCValue(bm->ecotest, infile, integer_check, "flagmowMAday");
-
+	
 	/* Groups specific fishing related flags */
 	bm->SP_prms[FPL_id][flagfish_id] = readFCValue(bm->ecotest, infile, binary_check, "flagfishFPL");
 	bm->SP_prms[FPS_id][flagfish_id] = readFCValue(bm->ecotest, infile, binary_check, "flagfishFPS");
@@ -13091,7 +13015,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->SP_prms[BMLguild_id][flagfish_id] = readFCValue(bm->ecotest, infile, binary_check, "flagfishBML");
 	bm->SP_prms[CEPguild_id][flagfish_id] = readFCValue(bm->ecotest, infile, binary_check, "flagfishCEP");
 	bm->SP_prms[PWNguild_id][flagfish_id] = readFCValue(bm->ecotest, infile, binary_check, "flagfishPWN");
-
+	
 	/* Set flagfinfish and check it matches the flagfish settings above */
 	bm->flagfinfish = (int)(readFCValue(bm->ecotest, infile, binary_check, "flagfinfish"));
 
@@ -13106,7 +13030,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 
 	if (do_fish_prm != bm->flagfinfish)
 		quit("flagfinfish and flagfish mismatch. If fishing any vertebrates (flagfish set to 1 above) then set flagfinfish = 1 otherwise set = 0\n");
-
+	
 	for(i=bm->K_num_vert_sp; i<bm->K_num_tot_sp; i++){
 		if(bm->SP_prms[i][flagfish_id]){
 			bm->flag_fisheries_on = 1;
@@ -13165,7 +13089,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, binary_check, flaghabitat_MB, &flaghabitat_MBi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, binary_check, flaghabitat_MA, &flaghabitat_MAi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, binary_check, flaghabitat_SG, &flaghabitat_SGi, &nfisheries, bm->K_num_fisheries);
-
+	
 	printf("**");
 	fflush(stdout);
 
@@ -13204,7 +13128,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flagdempelfishery_id] = readFCValue(bm->ecotest, infile, binary_check, "netFDE_flagdempelfishery");
 	bm->FISHERYprms[midwcPWN_id][flagdempelfishery_id] = readFCValue(bm->ecotest, infile, binary_check, "midwcPWN_flagdempelfishery");
 	bm->FISHERYprms[mowMA_id][flagdempelfishery_id] = readFCValue(bm->ecotest, infile, binary_check, "mowMA_flagdempelfishery");
-
+	
 	bm->dynanyway = (int)(readFCValue(bm->ecotest, infile, integer_check, "dynanyway"));
 	bm->FISHERYprms[midwcCEP_id][flageffortmodel_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_effortmodel");
 	bm->FISHERYprms[jigCEP_id][flageffortmodel_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_effortmodel");
@@ -13239,7 +13163,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flageffortmodel_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_effortmodel");
 	bm->FISHERYprms[midwcPWN_id][flageffortmodel_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_effortmodel");
 	bm->FISHERYprms[mowMA_id][flageffortmodel_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_effortmodel");
-
+	
 	bm->FISHERYprms[midwcCEP_id][flagexplore_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_explore");
 	bm->FISHERYprms[jigCEP_id][flagexplore_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_explore");
 	bm->FISHERYprms[midwcFP_id][flagexplore_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcFP_explore");
@@ -13273,7 +13197,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flagexplore_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_explore");
 	bm->FISHERYprms[midwcPWN_id][flagexplore_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_explore");
 	bm->FISHERYprms[mowMA_id][flagexplore_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_explore");
-
+	
 	bm->FISHERYprms[midwcCEP_id][flagdropEFF_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_effortdrop");
 	bm->FISHERYprms[jigCEP_id][flagdropEFF_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_effortdrop");
 	bm->FISHERYprms[midwcFP_id][flagdropEFF_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcFP_effortdrop");
@@ -13307,7 +13231,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flagdropEFF_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_effortdrop");
 	bm->FISHERYprms[midwcPWN_id][flagdropEFF_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_effortdrop");
 	bm->FISHERYprms[mowMA_id][flagdropEFF_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_effortdrop");
-
+	
 	bm->FISHERYprms[midwcCEP_id][selcurve_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_selcurve");
 	bm->FISHERYprms[jigCEP_id][selcurve_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_selcurve");
 	bm->FISHERYprms[midwcFP_id][selcurve_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcFP_selcurve");
@@ -13401,7 +13325,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, flagdiscard_MB, &flagdiscard_MBi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, flagdiscard_MA, &flagdiscard_MAi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, flagdiscard_SG, &flagdiscard_SGi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, integer_check, flagescapement_FPS, &flagescapement_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, flagescapement_FPL, &flagescapement_FPLi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, flagescapement_FPO, &flagescapement_FPOi, &nfisheries, bm->K_num_fisheries);
@@ -13502,7 +13426,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->SP_prms[BMLguild_id][access_thru_wc_id] = readFCValue(bm->ecotest, infile, integer_check, "flag_access_thru_wc_BML");
 	bm->SP_prms[CEPguild_id][access_thru_wc_id] = readFCValue(bm->ecotest, infile, integer_check, "flag_access_thru_wc_CEP");
 	bm->SP_prms[PWNguild_id][access_thru_wc_id] = readFCValue(bm->ecotest, infile, integer_check, "flag_access_thru_wc_PWN");
-
+	
 	/* Flag indicating whether to use time series at some point */
 	readkeyprm_darray_checked(infile, integer_check, flagimposecatch_FPS, &flagimposecatch_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, flagimposecatch_FPL, &flagimposecatch_FPLi, &nfisheries, bm->K_num_fisheries);
@@ -13650,7 +13574,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flagmanage_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_flagmanage");
 	bm->FISHERYprms[midwcPWN_id][flagmanage_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_flagmanage");
 	bm->FISHERYprms[mowMA_id][flagmanage_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_flagmanage");
-
+	
 	/* Whether fishery particpating in common pool TAC */
 	bm->FISHERYprms[midwcCEP_id][flagTACpartipcate_id] = readFCValue(bm->ecotest, infile, integer_check, "flagTACparticipate_midwcCEP");
 	bm->FISHERYprms[jigCEP_id][flagTACpartipcate_id] = readFCValue(bm->ecotest, infile, integer_check, "flagTACparticipate_jigCEP");
@@ -13719,7 +13643,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flagcap_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_flagcap");
 	bm->FISHERYprms[midwcPWN_id][flagcap_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_flagcap");
 	bm->FISHERYprms[mowMA_id][flagcap_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_flagcap");
-
+	
 	bm->FISHERYprms[midwcCEP_id][flagseasonal_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_flagseasonal");
 	bm->FISHERYprms[jigCEP_id][flagseasonal_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_flagseasonal");
 	bm->FISHERYprms[midwcFP_id][flagseasonal_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcFP_flagseasonal");
@@ -13753,7 +13677,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flagseasonal_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_flagseasonal");
 	bm->FISHERYprms[midwcPWN_id][flagseasonal_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_flagseasonal");
 	bm->FISHERYprms[mowMA_id][flagseasonal_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_flagseasonal");
-
+	
 	bm->FISHERYprms[midwcCEP_id][flagmpa_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_flagmpa");
 	bm->FISHERYprms[jigCEP_id][flagmpa_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_flagmpa");
 	bm->FISHERYprms[midwcFP_id][flagmpa_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcFP_flagmpa");
@@ -13822,7 +13746,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flagchangeSEL_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_changeSEL");
 	bm->FISHERYprms[midwcPWN_id][flagchangeSEL_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_changeSEL");
 	bm->FISHERYprms[mowMA_id][flagchangeSEL_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_changeSEL");
-
+	
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		if(bm->FISHERYprms[nf][flagchangeSEL_id] && !bm->flagchangesel){
 			warn("As flagchangeSEL > 0 for a fishery then setting general flagchangesel = 1\n");
@@ -13863,7 +13787,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flagchangeP_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_changeP");
 	bm->FISHERYprms[midwcPWN_id][flagchangeP_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_changeP");
 	bm->FISHERYprms[mowMA_id][flagchangeP_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_changeP");
-
+	
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		if(bm->FISHERYprms[nf][flagchangeP_id] && !bm->flagchangep){
 			warn("As flagchangeP > 0 for a fishery then setting general flagchangep = 1\n");
@@ -13904,7 +13828,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flagchangeSWEPT_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_changeSWEPT");
 	bm->FISHERYprms[midwcPWN_id][flagchangeSWEPT_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_changeSWEPT");
 	bm->FISHERYprms[mowMA_id][flagchangeSWEPT_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_changeSWEPT");
-
+	
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		if(bm->FISHERYprms[nf][flagchangeSWEPT_id] && !bm->flagchangeswept){
 			warn("As flagchangeSWEPT > 0 for a fishery then setting general flagchangeswept = 1\n");
@@ -13945,7 +13869,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flagchangeEFF_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_changeEFF");
 	bm->FISHERYprms[midwcPWN_id][flagchangeEFF_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_changeEFF");
 	bm->FISHERYprms[mowMA_id][flagchangeEFF_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_changeEFF");
-
+	
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		if(bm->FISHERYprms[nf][flagchangeEFF_id] && !bm->flagchangeeffort){
 			warn("As flagchangeEFF > 0 for a fishery then setting general flagchangeeffort = 1\n");
@@ -13986,7 +13910,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][flagchangeseason_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_changeseason");
 	bm->FISHERYprms[midwcPWN_id][flagchangeseason_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_changeseason");
 	bm->FISHERYprms[mowMA_id][flagchangeseason_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_changeseason");
-
+	
 	bm->FISHERYprms[midwcCEP_id][TACchange_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_TACchange");
 	bm->FISHERYprms[jigCEP_id][TACchange_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_TACchange");
 	bm->FISHERYprms[midwcFP_id][TACchange_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcFP_TACchange");
@@ -14020,7 +13944,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][TACchange_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_TACchange");
 	bm->FISHERYprms[midwcPWN_id][TACchange_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_TACchange");
 	bm->FISHERYprms[mowMA_id][TACchange_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_TACchange");
-
+	
 	readkeyprm_darray_checked(infile, binary_check, flagQchange_FPS, &flagQchange_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, binary_check, flagQchange_FPL, &flagQchange_FPLi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, binary_check, flagQchange_FPO, &flagQchange_FPOi, &nfisheries, bm->K_num_fisheries);
@@ -14124,7 +14048,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, binary_check, flagFchange_MB, &flagFchange_MBi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, binary_check, flagFchange_MA, &flagFchange_MAi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, binary_check, flagFchange_SG, &flagFchange_SGi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, binary_check, flagchangeDISCRD_FPS, &flagchangeDISCRD_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, binary_check, flagchangeDISCRD_FPL, &flagchangeDISCRD_FPLi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, binary_check, flagchangeDISCRD_FPO, &flagchangeDISCRD_FPOi, &nfisheries, bm->K_num_fisheries);
@@ -14176,14 +14100,14 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, binary_check, flagchangeDISCRD_MB, &flagchangeDISCRD_MBi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, binary_check, flagchangeDISCRD_MA, &flagchangeDISCRD_MAi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, binary_check, flagchangeDISCRD_SG, &flagchangeDISCRD_SGi, &nfisheries, bm->K_num_fisheries);
-
-	printf("**");
+	
+	printf("**");	
 	fflush(stdout);
-
-/** Fisheries parameters **/
+	
+	/** Fisheries parameters **/
 	/* Reduction in effectiveness of gear due to mismatch in watercolumn of
 	gear and vertebrates */
-
+	
 	k_mismatch = readFCValue(bm->ecotest, infile, no_checking, "k_mismatch");
 
 	/* Targeting - identify target species for each fishery */
@@ -14221,7 +14145,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, binary_check, target_netFDE, &target_netFDEi, &counter, bm->K_num_fished_sp);
 	readkeyprm_darray_checked(infile, binary_check, target_midwcPWN, &target_midwcPWNi, &counter, bm->K_num_fished_sp);
 	readkeyprm_darray_checked(infile, binary_check, target_mowMA, &target_mowMAi, &counter, bm->K_num_fished_sp);
-
+	
 	/* Vessel characteristics */
 	bm->Speed_boat = readFCValue(bm->ecotest, infile, no_checking, "Speed_boat")/numsechr;
 	bm->Speed_recboat = readFCValue(bm->ecotest, infile, no_checking, "Speed_recboat")/numsechr;
@@ -14297,7 +14221,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][maxFCdepth_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_maxdepth");
 	bm->FISHERYprms[midwcPWN_id][maxFCdepth_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_maxdepth");
 	bm->FISHERYprms[mowMA_id][maxFCdepth_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_maxdepth");
-
+	
 	/* Start date of catch time series per species */
 	readkeyprm_darray_checked(infile, integer_check, imposecatchstart_FPS, &imposecatchstart_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, imposecatchstart_FPL, &imposecatchstart_FPLi, &nfisheries, bm->K_num_fisheries);
@@ -14350,7 +14274,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, imposecatchstart_FDP, &imposecatchstart_FDPi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, imposecatchstart_FDM, &imposecatchstart_FDMi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, imposecatchstart_WHS, &imposecatchstart_WHSi, &nfisheries, bm->K_num_fisheries);
-
+	
 	/* End point of catch time series per species */
 	readkeyprm_darray_checked(infile, integer_check, imposecatchend_FPS, &imposecatchend_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, imposecatchend_FPL, &imposecatchend_FPLi, &nfisheries, bm->K_num_fisheries);
@@ -14403,7 +14327,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, imposecatchend_FDP, &imposecatchend_FDPi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, imposecatchend_FDM, &imposecatchend_FDMi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, imposecatchend_WHS, &imposecatchend_WHSi, &nfisheries, bm->K_num_fisheries);
-
+	
 	/* Scalar to account for misreporting in official catches */
 	readkeyprm_darray_checked(infile, no_checking, reportscale_FPS, &reportscale_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, reportscale_FPL, &reportscale_FPLi, &nfisheries, bm->K_num_fisheries);
@@ -14588,7 +14512,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, WHT_mFC_startage, &WHT_mFC_startagei, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, CEP_mFC_startage, &CEP_mFC_startagei, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, PWN_mFC_startage, &PWN_mFC_startagei, &nfisheries, bm->K_num_fisheries);
-
+	
 	/* Catchability. Note that BO uneffected as Jennings paper shows no trawl effects on
 	small infauna. Also not /numsec as is a proportion not a mortality rate */
 	readkeyprm_darray_checked(infile, proportion_check, q_FPS, &q_FPSi, &nfisheries, bm->K_num_fisheries);
@@ -14642,7 +14566,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, q_FDP, &q_FDPi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, q_FDM, &q_FDMi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, q_WHS, &q_WHSi, &nfisheries, bm->K_num_fisheries);
-
+	
 	/* Selectivity parameters */
 	readkeyprm_darray_checked(infile, proportion_check, sel_FPS, &sel_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, sel_FPL, &sel_FPLi, &nfisheries, bm->K_num_fisheries);
@@ -14695,7 +14619,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, sel_FDP, &sel_FDPi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, sel_FDM, &sel_FDMi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, sel_WHS, &sel_WHSi, &nfisheries, bm->K_num_fisheries);
-
+	
 	printf("**");
 	fflush(stdout);
 
@@ -14707,115 +14631,115 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 
 	readkeyprm_darray_checked(infile, proportion_check, sel_CEPad, &sel_CEPadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_CEPjuv, &sel_CEPjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_PWNad, &sel_PWNadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_PWNjuv, &sel_PWNjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FPLad, &sel_FPLadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FPLjuv, &sel_FPLjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FPSad, &sel_FPSadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FPSjuv, &sel_FPSjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FPOad, &sel_FPOadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FPOjuv, &sel_FPOjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FVDad, &sel_FVDadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FVDjuv, &sel_FVDjuvi, &nfisheries, bm->K_num_fisheries);
-
+		
 	readkeyprm_darray_checked(infile, proportion_check, sel_FVVad, &sel_FVVadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FVVjuv, &sel_FVVjuvi, &nfisheries, bm->K_num_fisheries);
-
+		
 	readkeyprm_darray_checked(infile, proportion_check, sel_FVSad, &sel_FVSadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FVSjuv, &sel_FVSjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FVBad, &sel_FVBadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FVBjuv, &sel_FVBjuvi, &nfisheries, bm->K_num_fisheries);
-
+		
 	readkeyprm_darray_checked(infile, proportion_check, sel_FVTad, &sel_FVTadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FVTjuv, &sel_FVTjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FVOad, &sel_FVOadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FVOjuv, &sel_FVOjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FMMad, &sel_FMMadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FMMjuv, &sel_FMMjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FMNad, &sel_FMNadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FMNjuv, &sel_FMNjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FBPad, &sel_FBPadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FBPjuv, &sel_FBPjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FDDad, &sel_FDDadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FDDjuv, &sel_FDDjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FDSad, &sel_FDSadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FDSjuv, &sel_FDSjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FDBad, &sel_FDBadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FDBjuv, &sel_FDBjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FDCad, &sel_FDCadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FDCjuv, &sel_FDCjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FDOad, &sel_FDOadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FDOjuv, &sel_FDOjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FDEad, &sel_FDEadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FDEjuv, &sel_FDEjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FDFad, &sel_FDFadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FDFjuv, &sel_FDFjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FDMad, &sel_FDMadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FDMjuv, &sel_FDMjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_FDPad, &sel_FDPadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_FDPjuv, &sel_FDPjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_SHBad, &sel_SHBadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_SHBjuv, &sel_SHBjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_SHDad, &sel_SHDadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_SHDjuv, &sel_SHDjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_SHCad, &sel_SHCadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_SHCjuv, &sel_SHCjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_SHPad, &sel_SHPadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_SHPjuv, &sel_SHPjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_SHRad, &sel_SHRadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_SHRjuv, &sel_SHRjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_SSKad, &sel_SSKadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_SSKjuv, &sel_SSKjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_SBad, &sel_SBadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_SBjuv, &sel_SBjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_SPad, &sel_SPadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_SPjuv, &sel_SPjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_REPad, &sel_REPadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_REPjuv, &sel_REPjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_PINad, &sel_PINadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_PINjuv, &sel_PINjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_WDGad, &sel_WDGadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_WDGjuv, &sel_WDGjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_WHBad, &sel_WHBadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_WHBjuv, &sel_WHBjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_WHTad, &sel_WHTadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_WHTjuv, &sel_WHTjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, sel_WHSad, &sel_WHSadi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, checktype, sel_WHSjuv, &sel_WHSjuvi, &nfisheries, bm->K_num_fisheries);
-
+	
 	/* Selectivity curve parameters */
 	bm->FISHERYprms[midwcCEP_id][sel_b_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEPsel_b");
 	bm->FISHERYprms[jigCEP_id][sel_b_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEPsel_b");
@@ -14850,7 +14774,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][sel_b_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDEsel_b");
 	bm->FISHERYprms[midwcPWN_id][sel_b_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWNsel_b");
 	bm->FISHERYprms[mowMA_id][sel_b_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMAsel_b");
-
+	
 	bm->FISHERYprms[midwcCEP_id][sel_lsm_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEPsel_lsm");
 	bm->FISHERYprms[jigCEP_id][sel_lsm_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEPsel_lsm");
 	bm->FISHERYprms[midwcFP_id][sel_lsm_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcFPsel_lsm");
@@ -14884,7 +14808,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][sel_lsm_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDEsel_lsm");
 	bm->FISHERYprms[midwcPWN_id][sel_lsm_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWNsel_lsm");
 	bm->FISHERYprms[mowMA_id][sel_lsm_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMAsel_lsm");
-
+	
 	bm->FISHERYprms[midwcCEP_id][sel_normsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEPsel_normsigma");
 	bm->FISHERYprms[jigCEP_id][sel_normsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEPsel_normsigma");
 	bm->FISHERYprms[midwcFP_id][sel_normsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcFPsel_normsigma");
@@ -14918,7 +14842,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][sel_normsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDEsel_normsigma");
 	bm->FISHERYprms[midwcPWN_id][sel_normsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWNsel_normsigma");
 	bm->FISHERYprms[mowMA_id][sel_normsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMAsel_normsigma");
-
+	
 	printf("**");
 	fflush(stdout);
 
@@ -14955,7 +14879,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][sel_normlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDEsel_normlsm");
 	bm->FISHERYprms[midwcPWN_id][sel_normlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWNsel_normlsm");
 	bm->FISHERYprms[mowMA_id][sel_normlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMAsel_normlsm");
-
+	
 	bm->FISHERYprms[midwcCEP_id][sel_lognormsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEPsel_lognormsigma");
 	bm->FISHERYprms[jigCEP_id][sel_lognormsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEPsel_lognormsigma");
 	bm->FISHERYprms[midwcFP_id][sel_lognormsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcFPsel_lognormsigma");
@@ -14989,7 +14913,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][sel_lognormsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDEsel_lognormsigma");
 	bm->FISHERYprms[midwcPWN_id][sel_lognormsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWNsel_lognormsigma");
 	bm->FISHERYprms[mowMA_id][sel_lognormsigma_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMAsel_lognormsigma");
-
+	
 	bm->FISHERYprms[midwcCEP_id][sel_lognormlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEPsel_lognormlsm");
 	bm->FISHERYprms[jigCEP_id][sel_lognormlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEPsel_lognormlsm");
 	bm->FISHERYprms[midwcFP_id][sel_lognormlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcFPsel_lognormlsm");
@@ -15023,7 +14947,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][sel_lognormlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDEsel_lognormlsm");
 	bm->FISHERYprms[midwcPWN_id][sel_lognormlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWNsel_lognormlsm");
 	bm->FISHERYprms[mowMA_id][sel_lognormlsm_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMAsel_lognormlsm");
-
+	
 	printf("**");
 	fflush(stdout);
 
@@ -15060,7 +14984,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][sel_gammasigma_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDEsel_gammasigma");
 	bm->FISHERYprms[midwcPWN_id][sel_gammasigma_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWNsel_gammasigma");
 	bm->FISHERYprms[mowMA_id][sel_gammasigma_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMAsel_gammasigma");
-
+	
 	bm->FISHERYprms[midwcCEP_id][sel_gammalsm_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEPsel_gammalsm");
 	bm->FISHERYprms[jigCEP_id][sel_gammalsm_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEPsel_gammalsm");
 	bm->FISHERYprms[midwcFP_id][sel_gammalsm_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcFPsel_gammalsm");
@@ -15128,7 +15052,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][sel_bisigma_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDEsel_bisigma");
 	bm->FISHERYprms[midwcPWN_id][sel_bisigma_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWNsel_bisigma");
 	bm->FISHERYprms[mowMA_id][sel_bisigma_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMAsel_bisigma");
-
+	
 	bm->FISHERYprms[midwcCEP_id][sel_bilsm1_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEPsel_bilsm1");
 	bm->FISHERYprms[jigCEP_id][sel_bilsm1_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEPsel_bilsm1");
 	bm->FISHERYprms[midwcFP_id][sel_bilsm1_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcFPsel_bilsm1");
@@ -15231,7 +15155,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][swept_area_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_sweptarea");
 	bm->FISHERYprms[midwcPWN_id][swept_area_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_sweptarea");
 	bm->FISHERYprms[mowMA_id][swept_area_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_sweptarea");
-
+	
 	/* Escapement parameters */
 	readkeyprm_darray_checked(infile, proportion_check, p_escape_FPS, &p_escape_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, p_escape_FPL, &p_escape_FPLi, &nfisheries, bm->K_num_fisheries);
@@ -15284,7 +15208,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, p_escape_MB, &p_escape_MBi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, p_escape_MA, &p_escape_MAi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, p_escape_SG, &p_escape_SGi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, Ka_escape_FPS, &Ka_escape_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, Ka_escape_FPL, &Ka_escape_FPLi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, Ka_escape_FPO, &Ka_escape_FPOi, &nfisheries, bm->K_num_fisheries);
@@ -15336,7 +15260,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, Ka_escape_MB, &Ka_escape_MBi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, Ka_escape_MA, &Ka_escape_MAi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, Ka_escape_SG, &Ka_escape_SGi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, Kb_escape_FPS, &Kb_escape_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, Kb_escape_FPL, &Kb_escape_FPLi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, Kb_escape_FPO, &Kb_escape_FPOi, &nfisheries, bm->K_num_fisheries);
@@ -15388,11 +15312,11 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, Kb_escape_MB, &Kb_escape_MBi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, Kb_escape_MA, &Kb_escape_MAi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, Kb_escape_SG, &Kb_escape_SGi, &nfisheries, bm->K_num_fisheries);
-
+	
 	/* Discarding parameters */
 	bm->prop_within = readFCValue(bm->ecotest, infile, no_checking, "prop_within");
 	bm->salethresh = readFCValue(bm->ecotest, infile, no_checking, "salethresh");
-
+	
 	/* Initialising max prices per fishery */
 	bm->FISHERYprms[midwcCEP_id][maxsaleprice_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_maxsaleprice");
 	bm->FISHERYprms[jigCEP_id][maxsaleprice_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEP_maxsaleprice");
@@ -15427,7 +15351,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][maxsaleprice_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_maxsaleprice");
 	bm->FISHERYprms[midwcPWN_id][maxsaleprice_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_maxsaleprice");
 	bm->FISHERYprms[mowMA_id][maxsaleprice_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_maxsaleprice");
-
+	
 	/* Discard by age distribution to condition time series of discard */
 	readkeyprm_darray_checked(infile, proportion_check, DiscardTS_agedistribFPS, &DiscardTS_agedistribFPSi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, DiscardTS_agedistribFPL, &DiscardTS_agedistribFPLi, &cohort, bm->K_num_cohorts);
@@ -15467,7 +15391,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, DiscardTS_agedistribCEP, &DiscardTS_agedistribCEPi, &ninvageclass, K_num_invageclass);
 	readkeyprm_darray_checked(infile, proportion_check, DiscardTS_agedistribPWN, &DiscardTS_agedistribPWNi, &ninvageclass, K_num_invageclass);
 
-	/* Co-catch IDS - if use flagdiscard == depend_discard then this identifies
+	/* Co-catch IDS - if use flagdiscard == depend_discard then this identifies 
 	  which catches the discards of each species are dependent upon */
 	readkeyprm_darray_checked(infile, no_checking, FCcocatchFPL, &FCcocatchFPLi, &nspecies, bm->K_num_impacted_sp);
 	readkeyprm_darray_checked(infile, no_checking, FCcocatchFPO, &FCcocatchFPOi, &nspecies, bm->K_num_impacted_sp);
@@ -15610,7 +15534,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_MB, &FFCDR_MBi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_MA, &FFCDR_MAi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_SG, &FFCDR_SGi, &nfisheries, bm->K_num_fisheries);
-
+	
 	printf("**");
 	fflush(stdout);
 
@@ -15650,7 +15574,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, FC_caseFDM, &FC_caseFDMi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, FC_caseFDP, &FC_caseFDPi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, integer_check, FC_caseWHS, &FC_caseWHSi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_FPLchrt, &FFCDR_FPLchrti, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_FPSchrt, &FFCDR_FPSchrti, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_FPOchrt, &FFCDR_FPOchrti, &cohort, bm->K_num_cohorts);
@@ -15686,10 +15610,10 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_FDMchrt, &FFCDR_FDMchrti, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_FDPchrt, &FFCDR_FDPchrti, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_WHSchrt, &FFCDR_WHSchrti, &cohort, bm->K_num_cohorts);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_CEPchrt, &FFCDR_CEPchrti, &ninvageclass, K_num_invageclass);
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_PWNchrt, &FFCDR_PWNchrti, &ninvageclass, K_num_invageclass);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_FPLchrtB, &FFCDR_FPLchrtBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_FPSchrtB, &FFCDR_FPSchrtBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_FPOchrtB, &FFCDR_FPOchrtBi, &cohort, bm->K_num_cohorts);
@@ -15725,7 +15649,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_FDMchrtB, &FFCDR_FDMchrtBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_FDPchrtB, &FFCDR_FDPchrtBi, &cohort, bm->K_num_cohorts);
 	readkeyprm_darray_checked(infile, proportion_check, FFCDR_WHSchrtB, &FFCDR_WHSchrtBi, &cohort, bm->K_num_cohorts);
-
+	
 	/* Size based discarding */
 	readkeyprm_darray_checked(infile, no_checking, FCthreshli_FPS, &FCthreshli_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FCthreshli_FPL, &FCthreshli_FPLi, &nfisheries, bm->K_num_fisheries);
@@ -15762,7 +15686,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, FCthreshli_WHB, &FCthreshli_WHBi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FCthreshli_WHS, &FCthreshli_WHSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FCthreshli_WHT, &FCthreshli_WHTi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, no_checking, k_retain_FPS, &k_retain_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, k_retain_FPL, &k_retain_FPLi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, k_retain_FPO, &k_retain_FPOi, &nfisheries, bm->K_num_fisheries);
@@ -15798,7 +15722,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, k_retain_WHB, &k_retain_WHBi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, k_retain_WHS, &k_retain_WHSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, k_retain_WHT, &k_retain_WHTi, &nfisheries, bm->K_num_fisheries);
-
+	
 	bm->invert_incidmort = readFCValue(bm->ecotest, infile, no_checking, "invert_incidmort");
 	readkeyprm_darray_checked(infile, no_checking, incidmort_FPS, &incidmort_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, incidmort_FPL, &incidmort_FPLi, &nfisheries, bm->K_num_fisheries);
@@ -15908,7 +15832,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, gear_conflict_netFDE, &gear_conflict_netFDEi, &counter, nfisheries);
 	readkeyprm_darray_checked(infile, proportion_check, gear_conflict_midwcPWN, &gear_conflict_midwcPWNi, &counter, nfisheries);
 	readkeyprm_darray_checked(infile, proportion_check, gear_conflict_mowMA, &gear_conflict_mowMAi, &counter, nfisheries);
-
+	
 /* Efort model parameters */
 	/* Prescribed quarterly effort vectors */
 	readkeyprm_darray_checked(infile, no_checking, mEff_midwcCEP, &mEff_midwcCEPi, &quarters, 4);
@@ -15945,7 +15869,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, mEff_midwcPWN, &mEff_midwcPWNi, &quarters, 4);
 	readkeyprm_darray_checked(infile, no_checking, mEff_mowMA, &mEff_mowMAi, &quarters, 4);
 
-	/* Simple effort model */
+	/* Simple effort model */	
 	bm->FISHERYprms[midwcCEP_id][mEff_max_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_mEff_max");
 	bm->FISHERYprms[jigCEP_id][mEff_max_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEP_mEff_max");
 	bm->FISHERYprms[midwcFP_id][mEff_max_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcFP_mEff_max");
@@ -15979,7 +15903,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][mEff_max_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_mEff_max");
 	bm->FISHERYprms[midwcPWN_id][mEff_max_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_mEff_max");
 	bm->FISHERYprms[mowMA_id][mEff_max_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_mEff_max");
-
+	
 	bm->FISHERYprms[midwcCEP_id][mEff_a_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_mEff_a");
 	bm->FISHERYprms[jigCEP_id][mEff_a_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEP_mEff_a");
 	bm->FISHERYprms[midwcFP_id][mEff_a_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcFP_mEff_a");
@@ -16013,7 +15937,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][mEff_a_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_mEff_a");
 	bm->FISHERYprms[midwcPWN_id][mEff_a_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_mEff_a");
 	bm->FISHERYprms[mowMA_id][mEff_a_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_mEff_a");
-
+	
 	bm->FISHERYprms[midwcCEP_id][mEff_offset_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_mEff_offset");
 	bm->FISHERYprms[jigCEP_id][mEff_offset_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEP_mEff_offset");
 	bm->FISHERYprms[midwcFP_id][mEff_offset_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcFP_mEff_offset");
@@ -16047,7 +15971,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][mEff_offset_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_mEff_offset");
 	bm->FISHERYprms[midwcPWN_id][mEff_offset_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_mEff_offset");
 	bm->FISHERYprms[mowMA_id][mEff_offset_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_mEff_offset");
-
+	
 	/* Exploratory fishing effort */
 	bm->FISHERYprms[midwcCEP_id][mEff_testfish_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_mEff_testfish");
 	bm->FISHERYprms[jigCEP_id][mEff_testfish_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEP_mEff_testfish");
@@ -16082,7 +16006,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][mEff_testfish_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_mEff_testfish");
 	bm->FISHERYprms[midwcPWN_id][mEff_testfish_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_mEff_testfish");
 	bm->FISHERYprms[mowMA_id][mEff_testfish_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_mEff_testfish");
-
+	
 	/* Effort displacement */
 	bm->FISHERYprms[midwcCEP_id][mEff_thresh_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_mEff_thresh");
 	bm->FISHERYprms[jigCEP_id][mEff_thresh_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEP_mEff_thresh");
@@ -16117,7 +16041,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][mEff_thresh_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_mEff_thresh");
 	bm->FISHERYprms[midwcPWN_id][mEff_thresh_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_mEff_thresh");
 	bm->FISHERYprms[mowMA_id][mEff_thresh_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_mEff_thresh");
-
+	
 	printf("**");
 	fflush(stdout);
 
@@ -16155,7 +16079,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][mFCscale_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_mFCscale");
 	bm->FISHERYprms[midwcPWN_id][mFCscale_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_mFCscale");
 	bm->FISHERYprms[mowMA_id][mFCscale_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_mFCscale");
-
+	
 	/* Starting effort levels to go with effort spatial vectors */
 	bm->FISHERYprms[midwcCEP_id][EffortLevel_id] =  readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_Effort");
 	bm->FISHERYprms[jigCEP_id][EffortLevel_id] =  readFCValue(bm->ecotest, infile, no_checking, "jigCEP_Effort");
@@ -16216,7 +16140,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, probability_check, Effort_hdistribnetFD2, &Effort_hdistribnetFD2i, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, probability_check, Effort_hdistribnetFD3, &Effort_hdistribnetFD3i, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, probability_check, Effort_hdistribnetFD4, &Effort_hdistribnetFD4i, &numbox, bm->nbox);
-
+	
 	readkeyprm_darray_checked(infile, probability_check, Effort_hdistribnetSH1, &Effort_hdistribnetSH1i, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, probability_check, Effort_hdistribnetSH2, &Effort_hdistribnetSH2i, &numbox, bm->nbox);
 	readkeyprm_darray_checked(infile, probability_check, Effort_hdistribnetSH3, &Effort_hdistribnetSH3i, &numbox, bm->nbox);
@@ -16505,7 +16429,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][cap_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_cap") * numsec;;
 	bm->FISHERYprms[midwcPWN_id][cap_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_cap") * numsec;;
 	bm->FISHERYprms[mowMA_id][cap_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_cap") * numsec;;
-
+	
 /** Port information **/
 	/* Fishery ports */
 	counter = bm->K_num_ports;
@@ -16542,14 +16466,14 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, binary_check, ports_netFDE, &ports_netFDEi, &counter, bm->K_num_ports);
 	readkeyprm_darray_checked(infile, binary_check, ports_midwcPWN, &ports_midwcPWNi, &counter, bm->K_num_ports);
 	readkeyprm_darray_checked(infile, binary_check, ports_mowMA, &ports_mowMAi, &counter, bm->K_num_ports);
-
+	
 	readkeyprm_darray_checked(infile, no_checking, ports_x, &ports_xi, &counter, bm->K_num_ports);
 	readkeyprm_darray_checked(infile, no_checking, ports_y, &ports_yi, &counter, bm->K_num_ports);
 	readkeyprm_darray_checked(infile, no_checking, ports_start, &ports_starti, &counter, bm->K_num_ports);
 	readkeyprm_darray_checked(infile, no_checking, ports_end, &ports_endi, &counter, bm->K_num_ports);
 	readkeyprm_darray_checked(infile, no_checking, ports_pop, &ports_popi, &counter, bm->K_num_ports);
 	readkeyprm_darray_checked(infile, no_checking, ports_markets, &ports_marketsi, &counter, bm->K_num_ports);
-
+	
 	k_proprecfish = readFCValue(bm->ecotest, infile, no_checking, "k_proprecfish");
 
 	for(nf=0; nf<bm->K_num_ports; nf++){
@@ -16572,7 +16496,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->forage_lim_ref = readFCValue(bm->ecotest, infile, proportion_check, "forage_lim_ref");
 	counter = bm->K_num_fished_sp;
 	readkeyprm_darray_checked(infile, binary_check, whichref, &whichrefi, &counter, bm->K_num_fished_sp);
-
+	
 	bm->TAC_multiyr = readFCValue(bm->ecotest, infile, no_checking, "TAC_multiyr");
 	bm->critCPUE = readFCValue(bm->ecotest, infile, no_checking, "critCPUE");
 	bm->TACbound = readFCValue(bm->ecotest, infile, no_checking, "TACbound");
@@ -16600,11 +16524,11 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->SP_prms[FDS_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDS");
 	bm->SP_prms[FDB_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDB");
 	bm->SP_prms[FDC_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDC");
-	bm->SP_prms[FDO_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDO");
-	bm->SP_prms[FDE_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDE");
-	bm->SP_prms[FDF_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDF");
-	bm->SP_prms[FDP_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDP");
-	bm->SP_prms[FDM_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDM");
+	bm->SP_prms[FDO_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDO");	
+	bm->SP_prms[FDE_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDE");	
+	bm->SP_prms[FDF_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDF");	
+	bm->SP_prms[FDP_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDP");	
+	bm->SP_prms[FDM_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierFDM");	
 	bm->SP_prms[SHD_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierSHD");
 	bm->SP_prms[SHC_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierSHC");
 	bm->SP_prms[SHP_id][tier_id] = readFCValue(bm->ecotest, infile, integer_check, "tierSHP");
@@ -16668,7 +16592,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][seasonopen_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_seasonopen");
 	bm->FISHERYprms[midwcPWN_id][seasonopen_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_seasonopen");
 	bm->FISHERYprms[mowMA_id][seasonopen_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_seasonopen");
-
+	
 	bm->FISHERYprms[midwcCEP_id][seasonclose_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_seasonclose");
 	bm->FISHERYprms[jigCEP_id][seasonclose_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEP_seasonclose");
 	bm->FISHERYprms[midwcFP_id][seasonclose_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcFP_seasonclose");
@@ -16702,7 +16626,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][seasonclose_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_seasonclose");
 	bm->FISHERYprms[midwcPWN_id][seasonclose_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_seasonclose");
 	bm->FISHERYprms[mowMA_id][seasonclose_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_seasonclose");
-
+	
 	/* Trip limit parameters */
 	readkeyprm_darray_checked(infile, no_checking, TripLimit_FPS, &TripLimit_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, TripLimit_FPL, &TripLimit_FPLi, &nfisheries, bm->K_num_fisheries);
@@ -16800,10 +16724,10 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, TAC_PWN, &TAC_PWNi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, TAC_BD, &TAC_BDi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, TAC_MA, &TAC_MAi, &nfisheries, bm->K_num_fisheries);
-
+	
 	counter = 6;
 	verifcounter = counter;
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg1_FPS, &BiTAC_Reg1_FPSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg1_FPL, &BiTAC_Reg1_FPLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg1_FPO, &BiTAC_Reg1_FPOi, &counter, verifcounter);
@@ -16851,7 +16775,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg1_PWN, &BiTAC_Reg1_PWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg1_BD, &BiTAC_Reg1_BDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg1_MA, &BiTAC_Reg1_MAi, &counter, verifcounter);
-
+	
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg2_FPS, &BiTAC_Reg2_FPSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg2_FPL, &BiTAC_Reg2_FPLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg2_FPO, &BiTAC_Reg2_FPOi, &counter, verifcounter);
@@ -16899,7 +16823,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg2_PWN, &BiTAC_Reg2_PWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg2_BD, &BiTAC_Reg2_BDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg2_MA, &BiTAC_Reg2_MAi, &counter, verifcounter);
-
+	
 	printf("**");
 	fflush(stdout);
 
@@ -16936,7 +16860,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][landallTAC_sp_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_landallTAC_sp");
 	bm->FISHERYprms[midwcPWN_id][landallTAC_sp_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_landallTAC_sp");
 	bm->FISHERYprms[mowMA_id][landallTAC_sp_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_landallTAC_sp");
-
+	
 	bm->FISHERYprms[midwcCEP_id][max_num_sp_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_max_num_sp");
 	bm->FISHERYprms[jigCEP_id][max_num_sp_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_max_num_sp");
 	bm->FISHERYprms[midwcFP_id][max_num_sp_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcFP_max_num_sp");
@@ -16970,7 +16894,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][max_num_sp_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_max_num_sp");
 	bm->FISHERYprms[midwcPWN_id][max_num_sp_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_max_num_sp");
 	bm->FISHERYprms[mowMA_id][max_num_sp_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_max_num_sp");
-
+	
 	/* Flag to indicate whether a regional quota member */
 	bm->SP_prms[FPL_id][regionalSP_id] = readFCValue(bm->ecotest, infile, binary_check, "regionalSPFPL");
 	bm->SP_prms[FPS_id][regionalSP_id] = readFCValue(bm->ecotest, infile, binary_check, "regionalSPFPS");
@@ -17067,7 +16991,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, RegTAC_PWN, &RegTAC_PWNi, &nreg, bm->K_num_reg);
 	readkeyprm_darray_checked(infile, no_checking, RegTAC_BD, &RegTAC_BDi, &nreg, bm->K_num_reg);
 	readkeyprm_darray_checked(infile, no_checking, RegTAC_MA, &RegTAC_MAi, &nreg, bm->K_num_reg);
-
+	
 	/* Flag to indicate whether a basket quota member */
 	bm->SP_prms[FPL_id][basketSP_id] = readFCValue(bm->ecotest, infile, binary_check, "basketSPFPL");
 	bm->SP_prms[FPS_id][basketSP_id] = readFCValue(bm->ecotest, infile, binary_check, "basketSPFPS");
@@ -17361,7 +17285,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, co_sp_PWN, &co_sp_PWNi, &verifcounter, max_co_sp);
 	readkeyprm_darray_checked(infile, integer_check, co_sp_BD, &co_sp_BDi, &verifcounter, max_co_sp);
 	readkeyprm_darray_checked(infile, integer_check, co_sp_MA, &co_sp_MAi, &verifcounter, max_co_sp);
-
+	
 	bm->SP_prms[FPL_id][coType_id] = readFCValue(bm->ecotest, infile, integer_check, "coType_FPL");
 	bm->SP_prms[FPS_id][coType_id] = readFCValue(bm->ecotest, infile, integer_check, "coType_FPS");
 	bm->SP_prms[FPO_id][coType_id] = readFCValue(bm->ecotest, infile, integer_check, "coType_FPO");
@@ -17408,7 +17332,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->SP_prms[PWNguild_id][coType_id] = readFCValue(bm->ecotest, infile, integer_check, "coType_PWN");
 	bm->SP_prms[BDguild_id][coType_id] = readFCValue(bm->ecotest, infile, integer_check, "coType_BD");
 	bm->SP_prms[MAguild_id][coType_id] = readFCValue(bm->ecotest, infile, integer_check, "coType_MA");
-
+	
 	/* Ratio of companion species within each fisheries */
 	readkeyprm_darray_checked(infile, no_checking, co_sp_catch_FPS, &co_sp_catch_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, co_sp_catch_FPL, &co_sp_catch_FPLi, &nfisheries, bm->K_num_fisheries);
@@ -17566,7 +17490,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	/* Identification of species of concern */
 	counter = bm->K_num_impacted_sp;
 	readkeyprm_darray_checked(infile, binary_check, SP_Concern, &SP_of_Concernini, &counter, bm->K_num_impacted_sp);
-
+	
 	/* Spatial management */
 	bm->FISHERYprms[midwcCEP_id][infringe_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_infringe");
 	bm->FISHERYprms[jigCEP_id][infringe_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEP_infringe");
@@ -17601,7 +17525,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][infringe_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_infringe");
 	bm->FISHERYprms[midwcPWN_id][infringe_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_infringe");
 	bm->FISHERYprms[mowMA_id][infringe_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_infringe");
-
+	
 	/* Rule based stock management */
 	readkeyprm_darray_checked(infile, no_checking, FC_thresh_FPS, &FC_thresh_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FC_thresh_FPL, &FC_thresh_FPLi, &nfisheries, bm->K_num_fisheries);
@@ -17654,7 +17578,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, FC_thresh_MB, &FC_thresh_MBi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FC_thresh_MA, &FC_thresh_MAi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FC_thresh_SG, &FC_thresh_SGi, &nfisheries, bm->K_num_fisheries);
-
+	
 	readkeyprm_darray_checked(infile, no_checking, FC_high_thresh_FPS, &FC_high_thresh_FPSi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FC_high_thresh_FPL, &FC_high_thresh_FPLi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FC_high_thresh_FPO, &FC_high_thresh_FPOi, &nfisheries, bm->K_num_fisheries);
@@ -17706,7 +17630,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, FC_high_thresh_FDM, &FC_high_thresh_FDMi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FC_high_thresh_FDP, &FC_high_thresh_FDPi, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FC_high_thresh_WHS, &FC_high_thresh_WHSi, &nfisheries, bm->K_num_fisheries);
-
+	
 	printf("**");
 	fflush(stdout);
 
@@ -17745,7 +17669,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][FC_restrict_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_FC_restrict");
 	bm->FISHERYprms[midwcPWN_id][FC_restrict_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_FC_restrict");
 	bm->FISHERYprms[mowMA_id][FC_restrict_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_FC_restrict");
-
+	
 	bm->FISHERYprms[midwcCEP_id][FC_period_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_FC_period");
 	bm->FISHERYprms[jigCEP_id][FC_period_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_FC_period");
 	bm->FISHERYprms[midwcFP_id][FC_period_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcFP_FC_period");
@@ -17779,7 +17703,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][FC_period_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_FC_period");
 	bm->FISHERYprms[midwcPWN_id][FC_period_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_FC_period");
 	bm->FISHERYprms[mowMA_id][FC_period_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_FC_period");
-
+	
 	bm->FISHERYprms[midwcCEP_id][FC_period2_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_FC_period2");
 	bm->FISHERYprms[jigCEP_id][FC_period2_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_FC_period2");
 	bm->FISHERYprms[midwcFP_id][FC_period2_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcFP_FC_period2");
@@ -17813,7 +17737,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][FC_period2_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_FC_period2");
 	bm->FISHERYprms[midwcPWN_id][FC_period2_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_FC_period2");
 	bm->FISHERYprms[mowMA_id][FC_period2_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_FC_period2");
-
+	
 	bm->FISHERYprms[midwcCEP_id][FC_restrict_endangered_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_FC_restrict_endangered");
 	bm->FISHERYprms[jigCEP_id][FC_restrict_endangered_id] = readFCValue(bm->ecotest, infile, no_checking, "jigCEP_FC_restrict_endangered");
 	bm->FISHERYprms[midwcFP_id][FC_restrict_endangered_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcFP_FC_restrict_endangered");
@@ -17847,7 +17771,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][FC_restrict_endangered_id] = readFCValue(bm->ecotest, infile, no_checking, "netFDE_FC_restrict_endangered");
 	bm->FISHERYprms[midwcPWN_id][FC_restrict_endangered_id] = readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_FC_restrict_endangered");
 	bm->FISHERYprms[mowMA_id][FC_restrict_endangered_id] = readFCValue(bm->ecotest, infile, no_checking, "mowMA_FC_restrict_endangered");
-
+	
 	bm->FISHERYprms[midwcCEP_id][FC_endanger_period_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_FC_endanger_period");
 	bm->FISHERYprms[jigCEP_id][FC_endanger_period_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_FC_endanger_period");
 	bm->FISHERYprms[midwcFP_id][FC_endanger_period_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcFP_FC_endanger_period");
@@ -17881,9 +17805,9 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][FC_endanger_period_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_FC_endanger_period");
 	bm->FISHERYprms[midwcPWN_id][FC_endanger_period_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_FC_endanger_period");
 	bm->FISHERYprms[mowMA_id][FC_endanger_period_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_FC_endanger_period");
-
+	
 /** Scenario definition **/
-	/* Changes in fishing pressure */
+	/* Changes in fishing pressure */ 
 	bm->FISHERYprms[midwcCEP_id][EFF_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_num_changes");
 	bm->FISHERYprms[midwcFP_id][EFF_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcFP_num_changes");
 	bm->FISHERYprms[jigCEP_id][EFF_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_num_changes");
@@ -17917,21 +17841,21 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][EFF_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_num_changes");
 	bm->FISHERYprms[midwcPWN_id][EFF_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_num_changes");
 	bm->FISHERYprms[mowMA_id][EFF_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_num_changes");
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_midwcCEP, &EffortChange_start_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_midwcCEP, &EffortChange_period_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_midwcCEP, &Effort_mult_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsemidwcCEP, &flagpulsemidwcCEPi, &counter, verifcounter);
-
+		
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcFP_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_midwcFP, &EffortChange_start_midwcFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_midwcFP, &EffortChange_period_midwcFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_midwcFP, &Effort_mult_midwcFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsemidwcFP, &flagpulsemidwcFPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "jigCEP_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_jigCEP, &EffortChange_start_jigCEPi, &counter, verifcounter);
@@ -17948,63 +17872,63 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_dredgeBFS, &EffortChange_period_dredgeBFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_dredgeBFS, &Effort_mult_dredgeBFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsedredgeBFS, &flagpulsedredgeBFSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netFD_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_netFD, &EffortChange_start_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_netFD, &EffortChange_period_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_netFD, &Effort_mult_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsenetFD, &flagpulsenetFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netSH_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_netSH, &EffortChange_start_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_netSH, &EffortChange_period_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_netSH, &Effort_mult_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsenetSH, &flagpulsenetSHi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "plineFVO_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_plineFVO, &EffortChange_start_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_plineFVO, &EffortChange_period_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_plineFVO, &Effort_mult_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulseplineFVO, &flagpulseplineFVOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFVO_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_pseineFVO, &EffortChange_start_pseineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_pseineFVO, &EffortChange_period_pseineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_pseineFVO, &Effort_mult_pseineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsepseineFVO, &flagpulsepseineFVOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFP_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_pseineFP, &EffortChange_start_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_pseineFP, &EffortChange_period_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_pseineFP, &Effort_mult_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsepseineFP, &flagpulsepseineFPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapBMS_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_trapBMS, &EffortChange_start_trapBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_trapBMS, &EffortChange_period_trapBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_trapBMS, &Effort_mult_trapBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsetrapBMS, &flagpulsetrapBMSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapFD_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_trapFD, &EffortChange_start_trapFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_trapFD, &EffortChange_period_trapFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_trapFD, &Effort_mult_trapFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsetrapFD, &flagpulsetrapFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlBMS_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_dtrawlBMS, &EffortChange_start_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_dtrawlBMS, &EffortChange_period_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_dtrawlBMS, &Effort_mult_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsedtrawlBMS, &flagpulsedtrawlBMSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlCEP_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_dtrawlCEP, &EffortChange_start_dtrawlCEPi, &counter, verifcounter);
@@ -18018,140 +17942,140 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_dtrawlFD, &EffortChange_period_dtrawlFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_dtrawlFD, &Effort_mult_dtrawlFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsedtrawlFD, &flagpulsedtrawlFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFDB_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_dtrawlFDB, &EffortChange_start_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_dtrawlFDB, &EffortChange_period_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_dtrawlFDB, &Effort_mult_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsedtrawlFDB, &flagpulsedtrawlFDBi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcFD_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_midwcFD, &EffortChange_start_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_midwcFD, &EffortChange_period_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_midwcFD, &Effort_mult_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsemidwcFD, &flagpulsemidwcFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dseineFDB_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_dseineFDB, &EffortChange_start_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_dseineFDB, &EffortChange_period_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_dseineFDB, &Effort_mult_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsedseineFDB, &flagpulsedseineFDBi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFD_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_dlineFD, &EffortChange_start_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_dlineFD, &EffortChange_period_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_dlineFD, &Effort_mult_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsedlineFD, &flagpulsedlineFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFDO_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_dtrawlFDO, &EffortChange_start_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_dtrawlFDO, &EffortChange_period_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_dtrawlFDO, &Effort_mult_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsedtrawlFDO, &flagpulsedtrawlFDOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFVS_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_dlineFVS, &EffortChange_start_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_dlineFVS, &EffortChange_period_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_dlineFVS, &Effort_mult_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsedlineFVS, &flagpulsedlineFVSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineSH_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_dlineSH, &EffortChange_start_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_dlineSH, &EffortChange_period_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_dlineSH, &Effort_mult_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsedlineSH, &flagpulsedlineSHi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "diveBG_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_diveBG, &EffortChange_start_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_diveBG, &EffortChange_period_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_diveBG, &Effort_mult_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsediveBG, &flagpulsediveBGi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFVS_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_pseineFVS, &EffortChange_start_pseineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_pseineFVS, &EffortChange_period_pseineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_pseineFVS, &Effort_mult_pseineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsepseineFVS, &flagpulsepseineFVSi, &counter, verifcounter);
-
+		
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "cullPIN_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_cullPIN, &EffortChange_start_cullPINi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_cullPIN, &EffortChange_period_cullPINi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_cullPIN, &Effort_mult_cullPINi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsecullPIN, &flagpulsecullPINi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "REC_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_REC, &EffortChange_start_RECi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_REC, &EffortChange_period_RECi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_REC, &Effort_mult_RECi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulseREC, &flagpulseRECi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "ptrawlPWN_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_ptrawlPWN, &EffortChange_start_ptrawlPWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_ptrawlPWN, &EffortChange_period_ptrawlPWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_ptrawlPWN, &Effort_mult_ptrawlPWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulseptrawlPWN, &flagpulseptrawlPWNi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFBP_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_dtrawlFBP, &EffortChange_start_dtrawlFBPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_dtrawlFBP, &EffortChange_period_dtrawlFBPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_dtrawlFBP, &Effort_mult_dtrawlFBPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsedtrawlFBP, &flagpulsedtrawlFBPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcZL_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_midwcZL, &EffortChange_start_midwcZLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_midwcZL, &EffortChange_period_midwcZLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_midwcZL, &Effort_mult_midwcZLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsemidwcZL, &flagpulsemidwcZLi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapFDE_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_trapFDE, &EffortChange_start_trapFDEi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_trapFDE, &EffortChange_period_trapFDEi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_trapFDE, &Effort_mult_trapFDEi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsetrapFDE, &flagpulsetrapFDEi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFDE_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_dlineFDE, &EffortChange_start_dlineFDEi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_dlineFDE, &EffortChange_period_dlineFDEi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_dlineFDE, &Effort_mult_dlineFDEi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsedlineFDE, &flagpulsedlineFDEi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netFDE_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_netFDE, &EffortChange_start_netFDEi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_netFDE, &EffortChange_period_netFDEi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_netFDE, &Effort_mult_netFDEi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsenetFDE, &flagpulsenetFDEi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_midwcPWN, &EffortChange_start_midwcPWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_midwcPWN, &EffortChange_period_midwcPWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_midwcPWN, &Effort_mult_midwcPWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsemidwcPWN, &flagpulsemidwcPWNi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "mowMA_num_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_start_mowMA, &EffortChange_start_mowMAi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, EffortChange_period_mowMA, &EffortChange_period_mowMAi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Effort_mult_mowMA, &Effort_mult_mowMAi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, binary_check, flagpulsemowMA, &flagpulsemowMAi, &counter, verifcounter);
-
+	
 	/* Fishing effort cap changes */
 	bm->FISHERYprms[midwcCEP_id][CAP_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_cap_changes");
 	bm->FISHERYprms[jigCEP_id][CAP_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "jigCEP_cap_changes");
@@ -18186,49 +18110,49 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][CAP_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_cap_changes");
 	bm->FISHERYprms[midwcPWN_id][CAP_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_cap_changes");
 	bm->FISHERYprms[mowMA_id][CAP_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_cap_changes");
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_midwcCEP, &CAPchange_start_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_midwcCEP, &CAPchange_period_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_midwcCEP, &CAPchange_mult_midwcCEPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "jigCEP_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_jigCEP, &CAPchange_start_jigCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_jigCEP, &CAPchange_period_jigCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_jigCEP, &CAPchange_mult_jigCEPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcFP_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_midwcFP, &CAPchange_start_midwcFPi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_midwcFP, &CAPchange_period_midwcFPi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_midwcFP, &CAPchange_mult_midwcFPi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_midwcFP, &CAPchange_period_midwcFPi, &counter, verifcounter);	
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_midwcFP, &CAPchange_mult_midwcFPi, &counter, verifcounter);	
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dredgeBFS_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dredgeBFS, &CAPchange_start_dredgeBFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dredgeBFS, &CAPchange_period_dredgeBFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dredgeBFS, &CAPchange_mult_dredgeBFSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netFD_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_netFD, &CAPchange_start_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_netFD, &CAPchange_period_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_netFD, &CAPchange_mult_netFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netSH_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_netSH, &CAPchange_start_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_netSH, &CAPchange_period_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_netSH, &CAPchange_mult_netSHi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "plineFVO_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_plineFVO, &CAPchange_start_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_plineFVO, &CAPchange_period_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_plineFVO, &CAPchange_mult_plineFVOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFVO_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_pseineFVO, &CAPchange_start_pseineFVOi, &counter, verifcounter);
@@ -18243,85 +18167,85 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_pseineFP, &CAPchange_start_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_pseineFP, &CAPchange_period_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_pseineFP, &CAPchange_mult_pseineFPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapBMS_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_trapBMS, &CAPchange_start_trapBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_trapBMS, &CAPchange_period_trapBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_trapBMS, &CAPchange_mult_trapBMSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapFD_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_trapFD, &CAPchange_start_trapFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_trapFD, &CAPchange_period_trapFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_trapFD, &CAPchange_mult_trapFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlBMS_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dtrawlBMS, &CAPchange_start_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dtrawlBMS, &CAPchange_period_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dtrawlBMS, &CAPchange_mult_dtrawlBMSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlCEP_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dtrawlCEP, &CAPchange_start_dtrawlCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dtrawlCEP, &CAPchange_period_dtrawlCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dtrawlCEP, &CAPchange_mult_dtrawlCEPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFD_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dtrawlFD, &CAPchange_start_dtrawlFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dtrawlFD, &CAPchange_period_dtrawlFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dtrawlFD, &CAPchange_mult_dtrawlFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFDB_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dtrawlFDB, &CAPchange_start_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dtrawlFDB, &CAPchange_period_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dtrawlFDB, &CAPchange_mult_dtrawlFDBi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcFD_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_midwcFD, &CAPchange_start_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_midwcFD, &CAPchange_period_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_midwcFD, &CAPchange_mult_midwcFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dseineFDB_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dseineFDB, &CAPchange_start_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dseineFDB, &CAPchange_period_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dseineFDB, &CAPchange_mult_dseineFDBi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFD_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dlineFD, &CAPchange_start_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dlineFD, &CAPchange_period_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dlineFD, &CAPchange_mult_dlineFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFDO_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dtrawlFDO, &CAPchange_start_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dtrawlFDO, &CAPchange_period_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dtrawlFDO, &CAPchange_mult_dtrawlFDOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFVS_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dlineFVS, &CAPchange_start_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dlineFVS, &CAPchange_period_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dlineFVS, &CAPchange_mult_dlineFVSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineSH_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dlineSH, &CAPchange_start_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dlineSH, &CAPchange_period_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dlineSH, &CAPchange_mult_dlineSHi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "diveBG_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_diveBG, &CAPchange_start_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_diveBG, &CAPchange_period_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_diveBG, &CAPchange_mult_diveBGi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFVS_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_pseineFVS, &CAPchange_start_pseineFVSi, &counter, verifcounter);
@@ -18331,69 +18255,69 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "cullPIN_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_cullPIN, &CAPchange_start_cullPINi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_cullPIN, &CAPchange_period_cullPINi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_cullPIN, &CAPchange_period_cullPINi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_cullPIN, &CAPchange_mult_cullPINi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "REC_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_REC, &CAPchange_start_RECi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_REC, &CAPchange_period_RECi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_REC, &CAPchange_period_RECi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_REC, &CAPchange_mult_RECi, &counter, verifcounter);
 
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "ptrawlPWN_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_ptrawlPWN, &CAPchange_start_ptrawlPWNi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_ptrawlPWN, &CAPchange_period_ptrawlPWNi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_ptrawlPWN, &CAPchange_period_ptrawlPWNi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_ptrawlPWN, &CAPchange_mult_ptrawlPWNi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFBP_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dtrawlFBP, &CAPchange_start_dtrawlFBPi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dtrawlFBP, &CAPchange_period_dtrawlFBPi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dtrawlFBP, &CAPchange_period_dtrawlFBPi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dtrawlFBP, &CAPchange_mult_dtrawlFBPi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcZL_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_midwcZL, &CAPchange_start_midwcZLi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_midwcZL, &CAPchange_period_midwcZLi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_midwcZL, &CAPchange_period_midwcZLi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_midwcZL, &CAPchange_mult_midwcZLi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapFDE_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_trapFDE, &CAPchange_start_trapFDEi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_trapFDE, &CAPchange_period_trapFDEi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_trapFDE, &CAPchange_period_trapFDEi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_trapFDE, &CAPchange_mult_trapFDEi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFDE_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_dlineFDE, &CAPchange_start_dlineFDEi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dlineFDE, &CAPchange_period_dlineFDEi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_dlineFDE, &CAPchange_period_dlineFDEi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_dlineFDE, &CAPchange_mult_dlineFDEi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netFDE_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_netFDE, &CAPchange_start_netFDEi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_netFDE, &CAPchange_period_netFDEi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_netFDE, &CAPchange_period_netFDEi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_netFDE, &CAPchange_mult_netFDEi, &counter, verifcounter);
 
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_midwcPWN, &CAPchange_start_midwcPWNi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_midwcPWN, &CAPchange_period_midwcPWNi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_midwcPWN, &CAPchange_mult_midwcPWNi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_midwcPWN, &CAPchange_period_midwcPWNi, &counter, verifcounter);	
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_midwcPWN, &CAPchange_mult_midwcPWNi, &counter, verifcounter);	
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "mowMA_cap_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, CAPchange_start_mowMA, &CAPchange_start_mowMAi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_mowMA, &CAPchange_period_mowMAi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_mowMA, &CAPchange_mult_mowMAi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_period_mowMA, &CAPchange_period_mowMAi, &counter, verifcounter);	
+	readkeyprm_darray_checked(infile, no_checking, CAPchange_mult_mowMA, &CAPchange_mult_mowMAi, &counter, verifcounter);	
 
 	/* Fishing coverage changes */
 	/* Changes in human population size for each port */
 	counter = bm->K_num_ports;
 	readkeyprm_darray_checked(infile, no_checking, ports_popchange, &ports_popchangei, &counter, bm->K_num_ports);
 	readkeyprm_darray_checked(infile, integer_check, ports_popnumchange, &ports_popnumchangei, &counter, bm->K_num_ports);
-
+	
 	max_num_changes = 1;
 	counter = bm->K_num_ports;
 	for(i=0; i<counter; i++){
@@ -18493,21 +18417,21 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][SEL_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_sel_changes");
 	bm->FISHERYprms[midwcPWN_id][SEL_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_sel_changes");
 	bm->FISHERYprms[mowMA_id][SEL_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_sel_changes");
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_midwcCEP, &SELchange_start_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_midwcCEP, &SELchange_curve_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_midwcCEP, &SELchange_addlsm_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_midwcCEP, &SELchange_addsigma_midwcCEPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcFP_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_midwcFP, &SELchange_start_midwcFPi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_midwcFP, &SELchange_curve_midwcFPi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_midwcFP, &SELchange_curve_midwcFPi, &counter, verifcounter);	
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_midwcFP, &SELchange_addlsm_midwcFPi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_midwcFP, &SELchange_addsigma_midwcFPi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_midwcFP, &SELchange_addsigma_midwcFPi, &counter, verifcounter);	
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "jigCEP_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_jigCEP, &SELchange_start_jigCEPi, &counter, verifcounter);
@@ -18521,42 +18445,42 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_dredgeBFS, &SELchange_curve_dredgeBFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_dredgeBFS, &SELchange_addlsm_dredgeBFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_dredgeBFS, &SELchange_addsigma_dredgeBFSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netFD_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_netFD, &SELchange_start_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_netFD, &SELchange_curve_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_netFD, &SELchange_addlsm_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_netFD, &SELchange_addsigma_netFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netSH_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_netSH, &SELchange_start_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_netSH, &SELchange_curve_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_netSH, &SELchange_addlsm_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_netSH, &SELchange_addsigma_netSHi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "plineFVO_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_plineFVO, &SELchange_start_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_plineFVO, &SELchange_curve_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_plineFVO, &SELchange_addlsm_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_plineFVO, &SELchange_addsigma_plineFVOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFVO_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_pseineFVO, &SELchange_start_pseineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_pseineFVO, &SELchange_curve_pseineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_pseineFVO, &SELchange_addlsm_pseineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_pseineFVO, &SELchange_addsigma_pseineFVOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFP_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_pseineFP, &SELchange_start_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_pseineFP, &SELchange_curve_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_pseineFP, &SELchange_addlsm_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_pseineFP, &SELchange_addsigma_pseineFPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapBMS_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_trapBMS, &SELchange_start_trapBMSi, &counter, verifcounter);
@@ -18573,91 +18497,91 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_trapFD, &SELchange_curve_trapFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_trapFD, &SELchange_addlsm_trapFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_trapFD, &SELchange_addsigma_trapFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlBMS_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_dtrawlBMS, &SELchange_start_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_dtrawlBMS, &SELchange_curve_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_dtrawlBMS, &SELchange_addlsm_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_dtrawlBMS, &SELchange_addsigma_dtrawlBMSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlCEP_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_dtrawlCEP, &SELchange_start_dtrawlCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_dtrawlCEP, &SELchange_curve_dtrawlCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_dtrawlCEP, &SELchange_addlsm_dtrawlCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_dtrawlCEP, &SELchange_addsigma_dtrawlCEPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFD_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_dtrawlFD, &SELchange_start_dtrawlFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_dtrawlFD, &SELchange_curve_dtrawlFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_dtrawlFD, &SELchange_addlsm_dtrawlFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_dtrawlFD, &SELchange_addsigma_dtrawlFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFDB_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_dtrawlFDB, &SELchange_start_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_dtrawlFDB, &SELchange_curve_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_dtrawlFDB, &SELchange_addlsm_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_dtrawlFDB, &SELchange_addsigma_dtrawlFDBi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcFD_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_midwcFD, &SELchange_start_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_midwcFD, &SELchange_curve_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_midwcFD, &SELchange_addlsm_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_midwcFD, &SELchange_addsigma_midwcFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dseineFDB_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_dseineFDB, &SELchange_start_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_dseineFDB, &SELchange_curve_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_dseineFDB, &SELchange_addlsm_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_dseineFDB, &SELchange_addsigma_dseineFDBi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFD_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_dlineFD, &SELchange_start_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_dlineFD, &SELchange_curve_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_dlineFD, &SELchange_addlsm_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_dlineFD, &SELchange_addsigma_dlineFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFDO_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_dtrawlFDO, &SELchange_start_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_dtrawlFDO, &SELchange_curve_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_dtrawlFDO, &SELchange_addlsm_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_dtrawlFDO, &SELchange_addsigma_dtrawlFDOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFVS_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_dlineFVS, &SELchange_start_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_dlineFVS, &SELchange_curve_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_dlineFVS, &SELchange_addlsm_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_dlineFVS, &SELchange_addsigma_dlineFVSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineSH_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_dlineSH, &SELchange_start_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_dlineSH, &SELchange_curve_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_dlineSH, &SELchange_addlsm_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_dlineSH, &SELchange_addsigma_dlineSHi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "diveBG_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_diveBG, &SELchange_start_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_diveBG, &SELchange_curve_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_diveBG, &SELchange_addlsm_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_diveBG, &SELchange_addsigma_diveBGi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFVS_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_pseineFVS, &SELchange_start_pseineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_pseineFVS, &SELchange_curve_pseineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_pseineFVS, &SELchange_addlsm_pseineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_pseineFVS, &SELchange_addsigma_pseineFVSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "cullPIN_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_cullPIN, &SELchange_start_cullPINi, &counter, verifcounter);
@@ -18717,16 +18641,16 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_midwcPWN, &SELchange_start_midwcPWNi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_midwcPWN, &SELchange_curve_midwcPWNi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_midwcPWN, &SELchange_curve_midwcPWNi, &counter, verifcounter);	
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_midwcPWN, &SELchange_addlsm_midwcPWNi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_midwcPWN, &SELchange_addsigma_midwcPWNi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_midwcPWN, &SELchange_addsigma_midwcPWNi, &counter, verifcounter);	
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "mowMA_sel_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SELchange_start_mowMA, &SELchange_start_mowMAi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_mowMA, &SELchange_curve_mowMAi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SELchange_curve_mowMA, &SELchange_curve_mowMAi, &counter, verifcounter);	
 	readkeyprm_darray_checked(infile, no_checking, SELchange_addlsm_mowMA, &SELchange_addlsm_mowMAi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_mowMA, &SELchange_addsigma_mowMAi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SELchange_addsigma_mowMA, &SELchange_addsigma_mowMAi, &counter, verifcounter);	
 
 	/* Fishing coverage changes */
 	bm->FISHERYprms[midwcCEP_id][P_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_p_changes");
@@ -18762,49 +18686,49 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][P_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_p_changes");
 	bm->FISHERYprms[midwcPWN_id][P_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_p_changes");
 	bm->FISHERYprms[mowMA_id][P_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_p_changes");
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_midwcCEP, &Pchange_start_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_midwcCEP, &Pchange_period_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_midwcCEP, &Pchange_mult_midwcCEPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "jigCEP_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_jigCEP, &Pchange_start_jigCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_jigCEP, &Pchange_period_jigCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_jigCEP, &Pchange_mult_jigCEPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcFP_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_midwcFP, &Pchange_start_midwcFPi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_period_midwcFP, &Pchange_period_midwcFPi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_midwcFP, &Pchange_mult_midwcFPi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, Pchange_period_midwcFP, &Pchange_period_midwcFPi, &counter, verifcounter);	
+	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_midwcFP, &Pchange_mult_midwcFPi, &counter, verifcounter);	
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dredgeBFS_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dredgeBFS, &Pchange_start_dredgeBFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dredgeBFS, &Pchange_period_dredgeBFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dredgeBFS, &Pchange_mult_dredgeBFSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netFD_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_netFD, &Pchange_start_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_netFD, &Pchange_period_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_netFD, &Pchange_mult_netFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netSH_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_netSH, &Pchange_start_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_netSH, &Pchange_period_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_netSH, &Pchange_mult_netSHi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "plineFVO_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_plineFVO, &Pchange_start_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_plineFVO, &Pchange_period_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_plineFVO, &Pchange_mult_plineFVOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFVO_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_pseineFVO, &Pchange_start_pseineFVOi, &counter, verifcounter);
@@ -18819,85 +18743,85 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_pseineFP, &Pchange_start_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_pseineFP, &Pchange_period_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_pseineFP, &Pchange_mult_pseineFPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapBMS_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_trapBMS, &Pchange_start_trapBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_trapBMS, &Pchange_period_trapBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_trapBMS, &Pchange_mult_trapBMSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapFD_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_trapFD, &Pchange_start_trapFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_trapFD, &Pchange_period_trapFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_trapFD, &Pchange_mult_trapFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlBMS_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dtrawlBMS, &Pchange_start_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dtrawlBMS, &Pchange_period_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dtrawlBMS, &Pchange_mult_dtrawlBMSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlCEP_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dtrawlCEP, &Pchange_start_dtrawlCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dtrawlCEP, &Pchange_period_dtrawlCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dtrawlCEP, &Pchange_mult_dtrawlCEPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFD_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dtrawlFD, &Pchange_start_dtrawlFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dtrawlFD, &Pchange_period_dtrawlFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dtrawlFD, &Pchange_mult_dtrawlFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFDB_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dtrawlFDB, &Pchange_start_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dtrawlFDB, &Pchange_period_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dtrawlFDB, &Pchange_mult_dtrawlFDBi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcFD_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_midwcFD, &Pchange_start_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_midwcFD, &Pchange_period_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_midwcFD, &Pchange_mult_midwcFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dseineFDB_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dseineFDB, &Pchange_start_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dseineFDB, &Pchange_period_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dseineFDB, &Pchange_mult_dseineFDBi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFD_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dlineFD, &Pchange_start_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dlineFD, &Pchange_period_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dlineFD, &Pchange_mult_dlineFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFDO_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dtrawlFDO, &Pchange_start_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dtrawlFDO, &Pchange_period_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dtrawlFDO, &Pchange_mult_dtrawlFDOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFVS_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dlineFVS, &Pchange_start_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dlineFVS, &Pchange_period_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dlineFVS, &Pchange_mult_dlineFVSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineSH_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dlineSH, &Pchange_start_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dlineSH, &Pchange_period_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dlineSH, &Pchange_mult_dlineSHi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "diveBG_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_diveBG, &Pchange_start_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_period_diveBG, &Pchange_period_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_diveBG, &Pchange_mult_diveBGi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFVS_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_pseineFVS, &Pchange_start_pseineFVSi, &counter, verifcounter);
@@ -18907,62 +18831,62 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "cullPIN_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_cullPIN, &Pchange_start_cullPINi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_period_cullPIN, &Pchange_period_cullPINi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, Pchange_period_cullPIN, &Pchange_period_cullPINi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_cullPIN, &Pchange_mult_cullPINi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "REC_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_REC, &Pchange_start_RECi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_period_REC, &Pchange_period_RECi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, Pchange_period_REC, &Pchange_period_RECi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_REC, &Pchange_mult_RECi, &counter, verifcounter);
 
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "ptrawlPWN_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_ptrawlPWN, &Pchange_start_ptrawlPWNi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_period_ptrawlPWN, &Pchange_period_ptrawlPWNi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, Pchange_period_ptrawlPWN, &Pchange_period_ptrawlPWNi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_ptrawlPWN, &Pchange_mult_ptrawlPWNi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFBP_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dtrawlFBP, &Pchange_start_dtrawlFBPi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dtrawlFBP, &Pchange_period_dtrawlFBPi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dtrawlFBP, &Pchange_period_dtrawlFBPi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dtrawlFBP, &Pchange_mult_dtrawlFBPi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcZL_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_midwcZL, &Pchange_start_midwcZLi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_period_midwcZL, &Pchange_period_midwcZLi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, Pchange_period_midwcZL, &Pchange_period_midwcZLi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_midwcZL, &Pchange_mult_midwcZLi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapFDE_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_trapFDE, &Pchange_start_trapFDEi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_period_trapFDE, &Pchange_period_trapFDEi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, Pchange_period_trapFDE, &Pchange_period_trapFDEi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_trapFDE, &Pchange_mult_trapFDEi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFDE_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_dlineFDE, &Pchange_start_dlineFDEi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dlineFDE, &Pchange_period_dlineFDEi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, Pchange_period_dlineFDE, &Pchange_period_dlineFDEi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_dlineFDE, &Pchange_mult_dlineFDEi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netFDE_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_netFDE, &Pchange_start_netFDEi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_period_netFDE, &Pchange_period_netFDEi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, Pchange_period_netFDE, &Pchange_period_netFDEi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_netFDE, &Pchange_mult_netFDEi, &counter, verifcounter);
 
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_midwcPWN, &Pchange_start_midwcPWNi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_period_midwcPWN, &Pchange_period_midwcPWNi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_midwcPWN, &Pchange_mult_midwcPWNi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, Pchange_period_midwcPWN, &Pchange_period_midwcPWNi, &counter, verifcounter);	
+	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_midwcPWN, &Pchange_mult_midwcPWNi, &counter, verifcounter);	
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "mowMA_p_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, Pchange_start_mowMA, &Pchange_start_mowMAi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_period_mowMA, &Pchange_period_mowMAi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_mowMA, &Pchange_mult_mowMAi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, Pchange_period_mowMA, &Pchange_period_mowMAi, &counter, verifcounter);	
+	readkeyprm_darray_checked(infile, no_checking, Pchange_mult_mowMA, &Pchange_mult_mowMAi, &counter, verifcounter);	
 
 	/* Fishing coverage changes */
 	bm->FISHERYprms[midwcCEP_id][SWEPT_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcCEP_swept_changes");
@@ -18998,49 +18922,49 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->FISHERYprms[netFDE_id][SWEPT_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "netFDE_swept_changes");
 	bm->FISHERYprms[midwcPWN_id][SWEPT_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "midwcPWN_swept_changes");
 	bm->FISHERYprms[mowMA_id][SWEPT_num_changes_id] = readFCValue(bm->ecotest, infile, integer_check, "mowMA_swept_changes");
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcCEP_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_midwcCEP, &SWEPTchange_start_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_midwcCEP, &SWEPTchange_period_midwcCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_midwcCEP, &SWEPTchange_mult_midwcCEPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "jigCEP_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_jigCEP, &SWEPTchange_start_jigCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_jigCEP, &SWEPTchange_period_jigCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_jigCEP, &SWEPTchange_mult_jigCEPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcFP_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_midwcFP, &SWEPTchange_start_midwcFPi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_midwcFP, &SWEPTchange_period_midwcFPi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_midwcFP, &SWEPTchange_mult_midwcFPi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_midwcFP, &SWEPTchange_period_midwcFPi, &counter, verifcounter);	
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_midwcFP, &SWEPTchange_mult_midwcFPi, &counter, verifcounter);	
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dredgeBFS_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dredgeBFS, &SWEPTchange_start_dredgeBFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dredgeBFS, &SWEPTchange_period_dredgeBFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dredgeBFS, &SWEPTchange_mult_dredgeBFSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netFD_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_netFD, &SWEPTchange_start_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_netFD, &SWEPTchange_period_netFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_netFD, &SWEPTchange_mult_netFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netSH_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_netSH, &SWEPTchange_start_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_netSH, &SWEPTchange_period_netSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_netSH, &SWEPTchange_mult_netSHi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "plineFVO_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_plineFVO, &SWEPTchange_start_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_plineFVO, &SWEPTchange_period_plineFVOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_plineFVO, &SWEPTchange_mult_plineFVOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFVO_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_pseineFVO, &SWEPTchange_start_pseineFVOi, &counter, verifcounter);
@@ -19052,85 +18976,85 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_pseineFP, &SWEPTchange_start_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_pseineFP, &SWEPTchange_period_pseineFPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_pseineFP, &SWEPTchange_mult_pseineFPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapBMS_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_trapBMS, &SWEPTchange_start_trapBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_trapBMS, &SWEPTchange_period_trapBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_trapBMS, &SWEPTchange_mult_trapBMSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapFD_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_trapFD, &SWEPTchange_start_trapFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_trapFD, &SWEPTchange_period_trapFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_trapFD, &SWEPTchange_mult_trapFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlBMS_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dtrawlBMS, &SWEPTchange_start_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dtrawlBMS, &SWEPTchange_period_dtrawlBMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dtrawlBMS, &SWEPTchange_mult_dtrawlBMSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlCEP_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dtrawlCEP, &SWEPTchange_start_dtrawlCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dtrawlCEP, &SWEPTchange_period_dtrawlCEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dtrawlCEP, &SWEPTchange_mult_dtrawlCEPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFD_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dtrawlFD, &SWEPTchange_start_dtrawlFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dtrawlFD, &SWEPTchange_period_dtrawlFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dtrawlFD, &SWEPTchange_mult_dtrawlFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFDB_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dtrawlFDB, &SWEPTchange_start_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dtrawlFDB, &SWEPTchange_period_dtrawlFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dtrawlFDB, &SWEPTchange_mult_dtrawlFDBi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcFD_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_midwcFD, &SWEPTchange_start_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_midwcFD, &SWEPTchange_period_midwcFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_midwcFD, &SWEPTchange_mult_midwcFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dseineFDB_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dseineFDB, &SWEPTchange_start_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dseineFDB, &SWEPTchange_period_dseineFDBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dseineFDB, &SWEPTchange_mult_dseineFDBi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFD_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dlineFD, &SWEPTchange_start_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dlineFD, &SWEPTchange_period_dlineFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dlineFD, &SWEPTchange_mult_dlineFDi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFDO_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dtrawlFDO, &SWEPTchange_start_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dtrawlFDO, &SWEPTchange_period_dtrawlFDOi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dtrawlFDO, &SWEPTchange_mult_dtrawlFDOi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFVS_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dlineFVS, &SWEPTchange_start_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dlineFVS, &SWEPTchange_period_dlineFVSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dlineFVS, &SWEPTchange_mult_dlineFVSi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineSH_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dlineSH, &SWEPTchange_start_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dlineSH, &SWEPTchange_period_dlineSHi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dlineSH, &SWEPTchange_mult_dlineSHi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "diveBG_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_diveBG, &SWEPTchange_start_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_diveBG, &SWEPTchange_period_diveBGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_diveBG, &SWEPTchange_mult_diveBGi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "pseineFVS_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_pseineFVS, &SWEPTchange_start_pseineFVSi, &counter, verifcounter);
@@ -19140,94 +19064,67 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "cullPIN_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_cullPIN, &SWEPTchange_start_cullPINi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_cullPIN, &SWEPTchange_period_cullPINi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_cullPIN, &SWEPTchange_period_cullPINi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_cullPIN, &SWEPTchange_mult_cullPINi, &counter, verifcounter);
-
+			
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "REC_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_REC, &SWEPTchange_start_RECi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_REC, &SWEPTchange_period_RECi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_REC, &SWEPTchange_period_RECi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_REC, &SWEPTchange_mult_RECi, &counter, verifcounter);
 
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "ptrawlPWN_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_ptrawlPWN, &SWEPTchange_start_ptrawlPWNi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_ptrawlPWN, &SWEPTchange_period_ptrawlPWNi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_ptrawlPWN, &SWEPTchange_period_ptrawlPWNi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_ptrawlPWN, &SWEPTchange_mult_ptrawlPWNi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dtrawlFBP_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dtrawlFBP, &SWEPTchange_start_dtrawlFBPi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dtrawlFBP, &SWEPTchange_period_dtrawlFBPi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dtrawlFBP, &SWEPTchange_period_dtrawlFBPi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dtrawlFBP, &SWEPTchange_mult_dtrawlFBPi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcZL_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_midwcZL, &SWEPTchange_start_midwcZLi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_midwcZL, &SWEPTchange_period_midwcZLi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_midwcZL, &SWEPTchange_period_midwcZLi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_midwcZL, &SWEPTchange_mult_midwcZLi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "trapFDE_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_trapFDE, &SWEPTchange_start_trapFDEi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_trapFDE, &SWEPTchange_period_trapFDEi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_trapFDE, &SWEPTchange_period_trapFDEi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_trapFDE, &SWEPTchange_mult_trapFDEi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "dlineFDE_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_dlineFDE, &SWEPTchange_start_dlineFDEi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dlineFDE, &SWEPTchange_period_dlineFDEi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_dlineFDE, &SWEPTchange_period_dlineFDEi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_dlineFDE, &SWEPTchange_mult_dlineFDEi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "netFDE_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_netFDE, &SWEPTchange_start_netFDEi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_netFDE, &SWEPTchange_period_netFDEi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_netFDE, &SWEPTchange_period_netFDEi, &counter, verifcounter);		
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_netFDE, &SWEPTchange_mult_netFDEi, &counter, verifcounter);
-
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "midwcPWN_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_midwcPWN, &SWEPTchange_start_midwcPWNi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_midwcPWN, &SWEPTchange_period_midwcPWNi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_midwcPWN, &SWEPTchange_mult_midwcPWNi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_midwcPWN, &SWEPTchange_period_midwcPWNi, &counter, verifcounter);	
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_midwcPWN, &SWEPTchange_mult_midwcPWNi, &counter, verifcounter);	
+	
 	counter = (int)(readFCValue(bm->ecotest, infile, no_checking, "mowMA_swept_changes"));
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_start_mowMA, &SWEPTchange_start_mowMAi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_mowMA, &SWEPTchange_period_mowMAi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_mowMA, &SWEPTchange_mult_mowMAi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_period_mowMA, &SWEPTchange_period_mowMAi, &counter, verifcounter);	
+	readkeyprm_darray_checked(infile, no_checking, SWEPTchange_mult_mowMA, &SWEPTchange_mult_mowMAi, &counter, verifcounter);	
 
 	printf("**");
 	fflush(stdout);
 
 	/* Discarding changes */
-	//TODO: Move all of these into a function or loop that is called for each biological parameter.
-	/* Will have the following code:
-
-		Char *discard_changes_str = bm->spNAME[index] + "_discard_changes";
-		Char *discard_change_start_str = "DISCRDchange_start_" + bm->spNAME[index];
-		Char *discard_change_thresh_str = "DISCRDchange_threshmult_" + bm->spNAME[index];
-		Char *discard_change_retain_str = "DISCRDchange_retainmult_" + bm->spNAME[index];
-		Char *discard_change_discard_str = "DISCRDchange_discardmult_" + bm->spNAME[index];
-
-		counter = bm->K_num_fisheries
-
-		readkeyprm_darray_checked(infile, no_checking, str, &Discard_changesi[FDS_id], &counter, bm->K_num_fisheries);
-
-		counter = 1;
-		for(i=0; i<bm->K_num_fisheries; i++){
-			if( Discard_changesi[FPS_id][i] > max_num_changes )
-				max_num_changes = (int)(Discard_changesi[FPS_id][i]);
-			if( FPS_discard_changesi[i] > counter )
-				counter = (int)(Discard_changesi[FPS_id][i]);
-		}
-		verifcounter = counter;
-		readkeyprm_darray_checked(infile, integer_check, discard_change_start_str, &DISCRDchange_starti[FDS_id], &counter, verifcounter);
-		readkeyprm_darray_checked(infile, no_checking, discard_change_thresh_str, &DISCRDchange_threshmulti[FDS_id], &counter, verifcounter);
-		readkeyprm_darray_checked(infile, no_checking, discard_change_retain_str, &DISCRDchange_retainmulti[FDS_id], &counter, verifcounter);
-		readkeyprm_darray_checked(infile, no_checking, discard_change_discard_str, &DISCRDchange_discardmulti[FDS_id], &counter, verifcounter);
-
-	*/
 	counter = bm->K_num_fisheries;
 	readkeyprm_darray_checked(infile, no_checking, FPL_discard_changes, &FPL_discard_changesi, &counter, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FPS_discard_changes, &FPS_discard_changesi, &counter, bm->K_num_fisheries);
@@ -19280,7 +19177,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, MB_discard_changes, &MB_discard_changesi, &counter, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, MA_discard_changes, &MA_discard_changesi, &counter, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, SG_discard_changes, &SG_discard_changesi, &counter, bm->K_num_fisheries);
-
+	
 	max_num_changes = 1;
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
@@ -19398,7 +19295,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_FVB, &DISCRDchange_threshmult_FVBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_FVB, &DISCRDchange_retainmult_FVBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_FVB, &DISCRDchange_discardmult_FVBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( FMM_discard_changesi[i] > max_num_changes )
@@ -19463,7 +19360,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_FDD, &DISCRDchange_threshmult_FDDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_FDD, &DISCRDchange_retainmult_FDDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_FDD, &DISCRDchange_discardmult_FDDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( FDB_discard_changesi[i] > max_num_changes )
@@ -19645,7 +19542,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_SB, &DISCRDchange_threshmult_SBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_SB, &DISCRDchange_retainmult_SBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_SB, &DISCRDchange_discardmult_SBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( SP_discard_changesi[i] > max_num_changes )
@@ -19658,7 +19555,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_SP, &DISCRDchange_threshmult_SPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_SP, &DISCRDchange_retainmult_SPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_SP, &DISCRDchange_discardmult_SPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( REP_discard_changesi[i] > max_num_changes )
@@ -19671,7 +19568,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_REP, &DISCRDchange_threshmult_REPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_REP, &DISCRDchange_retainmult_REPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_REP, &DISCRDchange_discardmult_REPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WDG_discard_changesi[i] > max_num_changes )
@@ -19684,7 +19581,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_WDG, &DISCRDchange_threshmult_WDGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_WDG, &DISCRDchange_retainmult_WDGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_WDG, &DISCRDchange_discardmult_WDGi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( PIN_discard_changesi[i] > max_num_changes )
@@ -19697,7 +19594,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_PIN, &DISCRDchange_threshmult_PINi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_PIN, &DISCRDchange_retainmult_PINi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_PIN, &DISCRDchange_discardmult_PINi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHB_discard_changesi[i] > max_num_changes )
@@ -19709,8 +19606,8 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, DISCRDchange_start_WHB, &DISCRDchange_start_WHBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_WHB, &DISCRDchange_threshmult_WHBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_WHB, &DISCRDchange_retainmult_WHBi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_WHB, &DISCRDchange_discardmult_WHBi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_WHB, &DISCRDchange_discardmult_WHBi, &counter, verifcounter);	
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHS_discard_changesi[i] > max_num_changes )
@@ -19723,7 +19620,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_WHS, &DISCRDchange_threshmult_WHSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_WHS, &DISCRDchange_retainmult_WHSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_WHS, &DISCRDchange_discardmult_WHSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHT_discard_changesi[i] > max_num_changes )
@@ -19735,8 +19632,8 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, DISCRDchange_start_WHT, &DISCRDchange_start_WHTi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_WHT, &DISCRDchange_threshmult_WHTi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_WHT, &DISCRDchange_retainmult_WHTi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_WHT, &DISCRDchange_discardmult_WHTi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_WHT, &DISCRDchange_discardmult_WHTi, &counter, verifcounter);	
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( ZL_discard_changesi[i] > max_num_changes )
@@ -19749,7 +19646,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_ZL, &DISCRDchange_threshmult_ZLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_ZL, &DISCRDchange_retainmult_ZLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_ZL, &DISCRDchange_discardmult_ZLi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( ZG_discard_changesi[i] > max_num_changes )
@@ -19762,7 +19659,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_ZG, &DISCRDchange_threshmult_ZGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_ZG, &DISCRDchange_retainmult_ZGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_ZG, &DISCRDchange_discardmult_ZGi, &counter, verifcounter);
-
+	
 	for(i=0; i<counter; i++){
 		fprintf(llogfp,"ZG-%d %e\n", i, DISCRDchange_start_ZGi[i]);
 	}
@@ -19779,7 +19676,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_BFF, &DISCRDchange_threshmult_BFFi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_BFF, &DISCRDchange_retainmult_BFFi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_BFF, &DISCRDchange_discardmult_BFFi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BFS_discard_changesi[i] > max_num_changes )
@@ -19792,7 +19689,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_BFS, &DISCRDchange_threshmult_BFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_BFS, &DISCRDchange_retainmult_BFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_BFS, &DISCRDchange_discardmult_BFSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BFD_discard_changesi[i] > max_num_changes )
@@ -19805,7 +19702,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_BFD, &DISCRDchange_threshmult_BFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_BFD, &DISCRDchange_retainmult_BFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_BFD, &DISCRDchange_discardmult_BFDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BMS_discard_changesi[i] > max_num_changes )
@@ -19818,7 +19715,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_BMS, &DISCRDchange_threshmult_BMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_BMS, &DISCRDchange_retainmult_BMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_BMS, &DISCRDchange_discardmult_BMSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BML_discard_changesi[i] > max_num_changes )
@@ -19831,7 +19728,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_BML, &DISCRDchange_threshmult_BMLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_BML, &DISCRDchange_retainmult_BMLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_BML, &DISCRDchange_discardmult_BMLi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BMD_discard_changesi[i] > max_num_changes )
@@ -19844,7 +19741,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_BMD, &DISCRDchange_threshmult_BMDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_BMD, &DISCRDchange_retainmult_BMDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_BMD, &DISCRDchange_discardmult_BMDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BG_discard_changesi[i] > max_num_changes )
@@ -19857,7 +19754,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_BG, &DISCRDchange_threshmult_BGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_BG, &DISCRDchange_retainmult_BGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_BG, &DISCRDchange_discardmult_BGi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( CEP_discard_changesi[i] > max_num_changes )
@@ -19870,7 +19767,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_CEP, &DISCRDchange_threshmult_CEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_CEP, &DISCRDchange_retainmult_CEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_CEP, &DISCRDchange_discardmult_CEPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( PWN_discard_changesi[i] > max_num_changes )
@@ -19883,7 +19780,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_PWN, &DISCRDchange_threshmult_PWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_PWN, &DISCRDchange_retainmult_PWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_PWN, &DISCRDchange_discardmult_PWNi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BC_discard_changesi[i] > max_num_changes )
@@ -19896,7 +19793,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_BC, &DISCRDchange_threshmult_BCi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_BC, &DISCRDchange_retainmult_BCi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_BC, &DISCRDchange_discardmult_BCi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BD_discard_changesi[i] > max_num_changes )
@@ -19909,7 +19806,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_BD, &DISCRDchange_threshmult_BDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_BD, &DISCRDchange_retainmult_BDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_BD, &DISCRDchange_discardmult_BDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( MB_discard_changesi[i] > max_num_changes )
@@ -19922,7 +19819,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_threshmult_MB, &DISCRDchange_threshmult_MBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_retainmult_MB, &DISCRDchange_retainmult_MBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_MB, &DISCRDchange_discardmult_MBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( MA_discard_changesi[i] > max_num_changes )
@@ -19950,39 +19847,11 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, DISCRDchange_discardmult_SG, &DISCRDchange_discardmult_SGi, &counter, verifcounter);
 
 	DISCRD_changes = max_num_changes;
-
+	
 	printf("**");
 	fflush(stdout);
 
 	/* Catchabillity changes */
-	//TODO: Change to a loop.
-	// Change  the q_changes arrays to be a single 1D array.
-	/* Code will have the following funtionality:
-
-		max_num_changes = 1;
-		char *str;
-		for(index = 0; index < bm->num_species(?) ; index++)
-		{
-			str = bm->spNAME[index] + "q_changes";
-			readkeyprm_darray_checked(infile, no_checking, str, &q_changesi[index], &counter, bm->K_num_fisheries);s
-
-
-			counter = 1;
-			for(i=0; i<bm->K_num_fisheries; i++){
-				if( FPS_q_changesi[i] > max_num_changes )
-					max_num_changes = (int)(FPS_q_changesi[i]);
-				if( FPS_q_changesi[i] > counter )
-					counter = (int)(FPS_q_changesi[i]);
-			}
-			verifcounter = counter;
-			readkeyprm_darray_checked(infile, integer_check, Qchange_start_FPS, &Qchange_start_FPSi, &counter, verifcounter);
-			readkeyprm_darray_checked(infile, no_checking, Qchange_period_FPS, &Qchange_period_FPSi, &counter, verifcounter);
-			readkeyprm_darray_checked(infile, no_checking, Qchange_mult_FPS, &Qchange_mult_FPSi, &counter, verifcounter);
-
-
-		}
-
-	*/
 	counter = bm->K_num_fisheries;
 	readkeyprm_darray_checked(infile, no_checking, FPL_q_changes, &FPL_q_changesi, &counter, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, FPS_q_changes, &FPS_q_changesi, &counter, bm->K_num_fisheries);
@@ -20035,7 +19904,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, MB_q_changes, &MB_q_changesi, &counter, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, MA_q_changes, &MA_q_changesi, &counter, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, SG_q_changes, &SG_q_changesi, &counter, bm->K_num_fisheries);
-
+		
 	max_num_changes = 1;
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
@@ -20144,7 +20013,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_FVB, &Qchange_start_FVBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_FVB, &Qchange_period_FVBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_FVB, &Qchange_mult_FVBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( FMM_q_changesi[i] > max_num_changes )
@@ -20204,7 +20073,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_FDD, &Qchange_start_FDDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_FDD, &Qchange_period_FDDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_FDD, &Qchange_mult_FDDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( FDB_q_changesi[i] > max_num_changes )
@@ -20372,7 +20241,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_SB, &Qchange_start_SBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_SB, &Qchange_period_SBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_SB, &Qchange_mult_SBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( SP_q_changesi[i] > max_num_changes )
@@ -20384,7 +20253,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_SP, &Qchange_start_SPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_SP, &Qchange_period_SPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_SP, &Qchange_mult_SPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( REP_q_changesi[i] > max_num_changes )
@@ -20396,7 +20265,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_REP, &Qchange_start_REPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_REP, &Qchange_period_REPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_REP, &Qchange_mult_REPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WDG_q_changesi[i] > max_num_changes )
@@ -20408,7 +20277,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_WDG, &Qchange_start_WDGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_WDG, &Qchange_period_WDGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_WDG, &Qchange_mult_WDGi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( PIN_q_changesi[i] > max_num_changes )
@@ -20420,7 +20289,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_PIN, &Qchange_start_PINi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_PIN, &Qchange_period_PINi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_PIN, &Qchange_mult_PINi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHB_q_changesi[i] > max_num_changes )
@@ -20431,8 +20300,8 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_WHB, &Qchange_start_WHBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_WHB, &Qchange_period_WHBi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_WHB, &Qchange_mult_WHBi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_WHB, &Qchange_mult_WHBi, &counter, verifcounter);	
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHS_q_changesi[i] > max_num_changes )
@@ -20444,7 +20313,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_WHS, &Qchange_start_WHSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_WHS, &Qchange_period_WHSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_WHS, &Qchange_mult_WHSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHT_q_changesi[i] > max_num_changes )
@@ -20455,8 +20324,8 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_WHT, &Qchange_start_WHTi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_WHT, &Qchange_period_WHTi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_WHT, &Qchange_mult_WHTi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_WHT, &Qchange_mult_WHTi, &counter, verifcounter);	
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( ZL_q_changesi[i] > max_num_changes )
@@ -20468,7 +20337,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_ZL, &Qchange_start_ZLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_ZL, &Qchange_period_ZLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_ZL, &Qchange_mult_ZLi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( ZG_q_changesi[i] > max_num_changes )
@@ -20480,7 +20349,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_ZG, &Qchange_start_ZGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_ZG, &Qchange_period_ZGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_ZG, &Qchange_mult_ZGi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BFF_q_changesi[i] > max_num_changes )
@@ -20492,7 +20361,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_BFF, &Qchange_start_BFFi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_BFF, &Qchange_period_BFFi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_BFF, &Qchange_mult_BFFi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BFS_q_changesi[i] > max_num_changes )
@@ -20504,7 +20373,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_BFS, &Qchange_start_BFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_BFS, &Qchange_period_BFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_BFS, &Qchange_mult_BFSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BFD_q_changesi[i] > max_num_changes )
@@ -20516,7 +20385,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_BFD, &Qchange_start_BFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_BFD, &Qchange_period_BFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_BFD, &Qchange_mult_BFDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BMS_q_changesi[i] > max_num_changes )
@@ -20528,7 +20397,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_BMS, &Qchange_start_BMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_BMS, &Qchange_period_BMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_BMS, &Qchange_mult_BMSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BML_q_changesi[i] > max_num_changes )
@@ -20540,7 +20409,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_BML, &Qchange_start_BMLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_BML, &Qchange_period_BMLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_BML, &Qchange_mult_BMLi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BMD_q_changesi[i] > max_num_changes )
@@ -20552,7 +20421,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_BMD, &Qchange_start_BMDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_BMD, &Qchange_period_BMDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_BMD, &Qchange_mult_BMDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BG_q_changesi[i] > max_num_changes )
@@ -20564,7 +20433,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_BG, &Qchange_start_BGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_BG, &Qchange_period_BGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_BG, &Qchange_mult_BGi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( CEP_q_changesi[i] > max_num_changes )
@@ -20576,7 +20445,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_CEP, &Qchange_start_CEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_CEP, &Qchange_period_CEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_CEP, &Qchange_mult_CEPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( PWN_q_changesi[i] > max_num_changes )
@@ -20588,7 +20457,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_PWN, &Qchange_start_PWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_PWN, &Qchange_period_PWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_PWN, &Qchange_mult_PWNi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BC_q_changesi[i] > max_num_changes )
@@ -20600,7 +20469,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_BC, &Qchange_start_BCi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_BC, &Qchange_period_BCi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_BC, &Qchange_mult_BCi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BD_q_changesi[i] > max_num_changes )
@@ -20612,7 +20481,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_BD, &Qchange_start_BDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_BD, &Qchange_period_BDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_BD, &Qchange_mult_BDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( MB_q_changesi[i] > max_num_changes )
@@ -20624,7 +20493,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_MB, &Qchange_start_MBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_MB, &Qchange_period_MBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_MB, &Qchange_mult_MBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( MA_q_changesi[i] > max_num_changes )
@@ -20636,7 +20505,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_MA, &Qchange_start_MAi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_MA, &Qchange_period_MAi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_MA, &Qchange_mult_MAi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( SG_q_changesi[i] > max_num_changes )
@@ -20646,14 +20515,14 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	}
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_SG, &Qchange_start_SGi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, Qchange_period_SG, &Qchange_period_SGi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, Qchange_period_SG, &Qchange_period_SGi, &counter, verifcounter);	
 	readkeyprm_darray_checked(infile, no_checking, Qchange_mult_SG, &Qchange_mult_SGi, &counter, verifcounter);
 
 	Q_changes = max_num_changes;
-
+	
 	printf("**");
 	fflush(stdout);
-
+	
 	/* Fishing mortality changes - for use with forced F option */
 	counter = bm->K_num_fisheries;
 	readkeyprm_darray_checked(infile, no_checking, FPL_mFC_changes, &FPL_mFC_changesi, &counter, bm->K_num_fisheries);
@@ -20707,7 +20576,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, MB_mFC_changes, &MB_mFC_changesi, &counter, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, MA_mFC_changes, &MA_mFC_changesi, &counter, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, SG_mFC_changes, &SG_mFC_changesi, &counter, bm->K_num_fisheries);
-
+		
 	max_num_changes = 1;
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
@@ -20816,7 +20685,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_FVB, &mFCchange_start_FVBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_FVB, &mFCchange_period_FVBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_FVB, &mFCchange_mult_FVBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( FMM_mFC_changesi[i] > max_num_changes )
@@ -20876,7 +20745,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_FDD, &mFCchange_start_FDDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_FDD, &mFCchange_period_FDDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_FDD, &mFCchange_mult_FDDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( FDB_mFC_changesi[i] > max_num_changes )
@@ -21044,7 +20913,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_SB, &mFCchange_start_SBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_SB, &mFCchange_period_SBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_SB, &mFCchange_mult_SBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( SP_mFC_changesi[i] > max_num_changes )
@@ -21056,7 +20925,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_SP, &mFCchange_start_SPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_SP, &mFCchange_period_SPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_SP, &mFCchange_mult_SPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( REP_mFC_changesi[i] > max_num_changes )
@@ -21068,7 +20937,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_REP, &mFCchange_start_REPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_REP, &mFCchange_period_REPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_REP, &mFCchange_mult_REPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WDG_mFC_changesi[i] > max_num_changes )
@@ -21080,7 +20949,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_WDG, &mFCchange_start_WDGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_WDG, &mFCchange_period_WDGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_WDG, &mFCchange_mult_WDGi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( PIN_mFC_changesi[i] > max_num_changes )
@@ -21092,7 +20961,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_PIN, &mFCchange_start_PINi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_PIN, &mFCchange_period_PINi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_PIN, &mFCchange_mult_PINi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHB_mFC_changesi[i] > max_num_changes )
@@ -21103,8 +20972,8 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_WHB, &mFCchange_start_WHBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_WHB, &mFCchange_period_WHBi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_WHB, &mFCchange_mult_WHBi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_WHB, &mFCchange_mult_WHBi, &counter, verifcounter);	
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHS_mFC_changesi[i] > max_num_changes )
@@ -21116,7 +20985,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_WHS, &mFCchange_start_WHSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_WHS, &mFCchange_period_WHSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_WHS, &mFCchange_mult_WHSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHT_mFC_changesi[i] > max_num_changes )
@@ -21127,8 +20996,8 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_WHT, &mFCchange_start_WHTi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_WHT, &mFCchange_period_WHTi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_WHT, &mFCchange_mult_WHTi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_WHT, &mFCchange_mult_WHTi, &counter, verifcounter);	
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( ZL_mFC_changesi[i] > max_num_changes )
@@ -21140,7 +21009,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_ZL, &mFCchange_start_ZLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_ZL, &mFCchange_period_ZLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_ZL, &mFCchange_mult_ZLi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( ZG_mFC_changesi[i] > max_num_changes )
@@ -21152,7 +21021,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_ZG, &mFCchange_start_ZGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_ZG, &mFCchange_period_ZGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_ZG, &mFCchange_mult_ZGi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BFF_mFC_changesi[i] > max_num_changes )
@@ -21164,7 +21033,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_BFF, &mFCchange_start_BFFi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_BFF, &mFCchange_period_BFFi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_BFF, &mFCchange_mult_BFFi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BFS_mFC_changesi[i] > max_num_changes )
@@ -21176,7 +21045,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_BFS, &mFCchange_start_BFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_BFS, &mFCchange_period_BFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_BFS, &mFCchange_mult_BFSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BFD_mFC_changesi[i] > max_num_changes )
@@ -21188,7 +21057,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_BFD, &mFCchange_start_BFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_BFD, &mFCchange_period_BFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_BFD, &mFCchange_mult_BFDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BMS_mFC_changesi[i] > max_num_changes )
@@ -21200,7 +21069,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_BMS, &mFCchange_start_BMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_BMS, &mFCchange_period_BMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_BMS, &mFCchange_mult_BMSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BML_mFC_changesi[i] > max_num_changes )
@@ -21212,7 +21081,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_BML, &mFCchange_start_BMLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_BML, &mFCchange_period_BMLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_BML, &mFCchange_mult_BMLi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BMD_mFC_changesi[i] > max_num_changes )
@@ -21224,7 +21093,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_BMD, &mFCchange_start_BMDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_BMD, &mFCchange_period_BMDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_BMD, &mFCchange_mult_BMDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BG_mFC_changesi[i] > max_num_changes )
@@ -21236,7 +21105,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_BG, &mFCchange_start_BGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_BG, &mFCchange_period_BGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_BG, &mFCchange_mult_BGi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( CEP_mFC_changesi[i] > max_num_changes )
@@ -21248,7 +21117,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_CEP, &mFCchange_start_CEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_CEP, &mFCchange_period_CEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_CEP, &mFCchange_mult_CEPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( PWN_mFC_changesi[i] > max_num_changes )
@@ -21260,7 +21129,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_PWN, &mFCchange_start_PWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_PWN, &mFCchange_period_PWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_PWN, &mFCchange_mult_PWNi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BC_mFC_changesi[i] > max_num_changes )
@@ -21272,7 +21141,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_BC, &mFCchange_start_BCi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_BC, &mFCchange_period_BCi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_BC, &mFCchange_mult_BCi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BD_mFC_changesi[i] > max_num_changes )
@@ -21284,7 +21153,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_BD, &mFCchange_start_BDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_BD, &mFCchange_period_BDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_BD, &mFCchange_mult_BDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( MB_mFC_changesi[i] > max_num_changes )
@@ -21296,7 +21165,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_MB, &mFCchange_start_MBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_MB, &mFCchange_period_MBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_MB, &mFCchange_mult_MBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( MA_mFC_changesi[i] > max_num_changes )
@@ -21308,7 +21177,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_MA, &mFCchange_start_MAi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_MA, &mFCchange_period_MAi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_MA, &mFCchange_mult_MAi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( SG_mFC_changesi[i] > max_num_changes )
@@ -21318,14 +21187,14 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	}
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, integer_check, mFCchange_start_SG, &mFCchange_start_SGi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_SG, &mFCchange_period_SGi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, mFCchange_period_SG, &mFCchange_period_SGi, &counter, verifcounter);	
 	readkeyprm_darray_checked(infile, no_checking, mFCchange_mult_SG, &mFCchange_mult_SGi, &counter, verifcounter);
 
 	mFC_changes = max_num_changes;
 
 	printf("**");
 	fflush(stdout);
-
+	
 	/* TAC changes */
 	counter = bm->K_num_fisheries;
 	readkeyprm_darray_checked(infile, no_checking, FPL_TAC_changes, &FPL_TAC_changesi, &counter, bm->K_num_fisheries);
@@ -21379,7 +21248,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, no_checking, MB_TAC_changes, &MB_TAC_changesi, &counter, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, MA_TAC_changes, &MA_TAC_changesi, &counter, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, SG_TAC_changes, &SG_TAC_changesi, &counter, bm->K_num_fisheries);
-
+		
 	max_num_changes = 1;
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
@@ -21488,7 +21357,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_FVB, &TACchange_start_FVBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_FVB, &TACchange_period_FVBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_FVB, &TACchange_mult_FVBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( FMM_TAC_changesi[i] > max_num_changes )
@@ -21548,7 +21417,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_FDD, &TACchange_start_FDDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_FDD, &TACchange_period_FDDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_FDD, &TACchange_mult_FDDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( FDB_TAC_changesi[i] > max_num_changes )
@@ -21716,7 +21585,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_SB, &TACchange_start_SBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_SB, &TACchange_period_SBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_SB, &TACchange_mult_SBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( SP_TAC_changesi[i] > max_num_changes )
@@ -21728,7 +21597,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_SP, &TACchange_start_SPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_SP, &TACchange_period_SPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_SP, &TACchange_mult_SPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( REP_TAC_changesi[i] > max_num_changes )
@@ -21740,7 +21609,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_REP, &TACchange_start_REPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_REP, &TACchange_period_REPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_REP, &TACchange_mult_REPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WDG_TAC_changesi[i] > max_num_changes )
@@ -21752,7 +21621,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_WDG, &TACchange_start_WDGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_WDG, &TACchange_period_WDGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_WDG, &TACchange_mult_WDGi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( PIN_TAC_changesi[i] > max_num_changes )
@@ -21764,7 +21633,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_PIN, &TACchange_start_PINi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_PIN, &TACchange_period_PINi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_PIN, &TACchange_mult_PINi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHB_TAC_changesi[i] > max_num_changes )
@@ -21775,8 +21644,8 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_WHB, &TACchange_start_WHBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_WHB, &TACchange_period_WHBi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_WHB, &TACchange_mult_WHBi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_WHB, &TACchange_mult_WHBi, &counter, verifcounter);	
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHS_TAC_changesi[i] > max_num_changes )
@@ -21788,7 +21657,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_WHS, &TACchange_start_WHSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_WHS, &TACchange_period_WHSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_WHS, &TACchange_mult_WHSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( WHT_TAC_changesi[i] > max_num_changes )
@@ -21799,8 +21668,8 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_WHT, &TACchange_start_WHTi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_WHT, &TACchange_period_WHTi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_WHT, &TACchange_mult_WHTi, &counter, verifcounter);
-
+	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_WHT, &TACchange_mult_WHTi, &counter, verifcounter);	
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( ZL_TAC_changesi[i] > max_num_changes )
@@ -21812,7 +21681,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_ZL, &TACchange_start_ZLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_ZL, &TACchange_period_ZLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_ZL, &TACchange_mult_ZLi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( ZG_TAC_changesi[i] > max_num_changes )
@@ -21824,7 +21693,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_ZG, &TACchange_start_ZGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_ZG, &TACchange_period_ZGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_ZG, &TACchange_mult_ZGi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BFF_TAC_changesi[i] > max_num_changes )
@@ -21836,7 +21705,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_BFF, &TACchange_start_BFFi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_BFF, &TACchange_period_BFFi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_BFF, &TACchange_mult_BFFi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BFS_TAC_changesi[i] > max_num_changes )
@@ -21848,7 +21717,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_BFS, &TACchange_start_BFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_BFS, &TACchange_period_BFSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_BFS, &TACchange_mult_BFSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BFD_TAC_changesi[i] > max_num_changes )
@@ -21860,7 +21729,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_BFD, &TACchange_start_BFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_BFD, &TACchange_period_BFDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_BFD, &TACchange_mult_BFDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BMS_TAC_changesi[i] > max_num_changes )
@@ -21872,7 +21741,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_BMS, &TACchange_start_BMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_BMS, &TACchange_period_BMSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_BMS, &TACchange_mult_BMSi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BML_TAC_changesi[i] > max_num_changes )
@@ -21884,7 +21753,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_BML, &TACchange_start_BMLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_BML, &TACchange_period_BMLi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_BML, &TACchange_mult_BMLi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BMD_TAC_changesi[i] > max_num_changes )
@@ -21896,7 +21765,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_BMD, &TACchange_start_BMDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_BMD, &TACchange_period_BMDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_BMD, &TACchange_mult_BMDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BG_TAC_changesi[i] > max_num_changes )
@@ -21908,7 +21777,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_BG, &TACchange_start_BGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_BG, &TACchange_period_BGi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_BG, &TACchange_mult_BGi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( CEP_TAC_changesi[i] > max_num_changes )
@@ -21920,7 +21789,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_CEP, &TACchange_start_CEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_CEP, &TACchange_period_CEPi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_CEP, &TACchange_mult_CEPi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( PWN_TAC_changesi[i] > max_num_changes )
@@ -21932,7 +21801,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_PWN, &TACchange_start_PWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_PWN, &TACchange_period_PWNi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_PWN, &TACchange_mult_PWNi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BC_TAC_changesi[i] > max_num_changes )
@@ -21944,7 +21813,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_BC, &TACchange_start_BCi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_BC, &TACchange_period_BCi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_BC, &TACchange_mult_BCi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( BD_TAC_changesi[i] > max_num_changes )
@@ -21956,7 +21825,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_BD, &TACchange_start_BDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_BD, &TACchange_period_BDi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_BD, &TACchange_mult_BDi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( MB_TAC_changesi[i] > max_num_changes )
@@ -21968,7 +21837,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_MB, &TACchange_start_MBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_MB, &TACchange_period_MBi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_MB, &TACchange_mult_MBi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( MA_TAC_changesi[i] > max_num_changes )
@@ -21980,7 +21849,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_MA, &TACchange_start_MAi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_period_MA, &TACchange_period_MAi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_MA, &TACchange_mult_MAi, &counter, verifcounter);
-
+	
 	counter = 1;
 	for(i=0; i<bm->K_num_fisheries; i++){
 		if( SG_TAC_changesi[i] > max_num_changes )
@@ -21990,14 +21859,14 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	}
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, integer_check, TACchange_start_SG, &TACchange_start_SGi, &counter, verifcounter);
-	readkeyprm_darray_checked(infile, no_checking, TACchange_period_SG, &TACchange_period_SGi, &counter, verifcounter);
+	readkeyprm_darray_checked(infile, no_checking, TACchange_period_SG, &TACchange_period_SGi, &counter, verifcounter);	
 	readkeyprm_darray_checked(infile, no_checking, TACchange_mult_SG, &TACchange_mult_SGi, &counter, verifcounter);
 
 	TAC_changes = max_num_changes;
 
 	printf("**");
 	fflush(stdout);
-
+	
 	/* Performance Measure coefficients */
 	bm->enforce_coefft = readFCValue(bm->ecotest, infile, no_checking, "enforce_coefft");
 	bm->habcoefft = readFCValue(bm->ecotest, infile, no_checking, "habcoefft");
@@ -22010,7 +21879,7 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 		change2oneQ = 0;
 		change2oneF = 0;
 		change2oneD = 0;
-
+		
 		/* Don't do the loop unless check is necessary */
 		if(bm->flagchangep && bm->flagchangeF && bm->flagchangediscard)
 			break;
@@ -22023,49 +21892,49 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 				change2oneQ = 1;
 			}
 			if(flagQchange_FPOi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FVDi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FVSi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FVBi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FVTi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FVOi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FMMi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FMNi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FBPi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FDDi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FDSi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FDBi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FDCi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FDOi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FDEi[nf]){
-				change2oneQ = 1;
+				change2oneQ = 1;		
 			}
 			if(flagQchange_FDFi[nf]){
 				change2oneQ = 1;
@@ -22167,7 +22036,6 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 				change2oneQ = 1;
 			}
 
-                        printf("change2oneQ = %d\n", change2oneQ);
 			if(change2oneQ){
 				warn("As flagQchange > 0 for %s then setting general flagchangeq = 1\n", bm->fisheryNAME[nf]);
 				bm->flagchangeq = 1;
@@ -22182,52 +22050,52 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 			}
 			if(flagFchange_FPLi[nf]){
 				change2oneF = 1;
-				break;
+				break;		
 			}
 			if(flagFchange_FPOi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FVDi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FVSi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FVBi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FVTi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FVOi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FMMi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FMNi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FBPi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FDDi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FDSi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FDBi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FDCi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FDOi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FDEi[nf]){
-				change2oneF = 1;
+				change2oneF = 1;		
 			}
 			if(flagFchange_FDFi[nf]){
 				change2oneF = 1;
@@ -22336,60 +22204,60 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 			}
 
 		}
-
-	    /* Check discard changes */
+		
+	    /* Check discard changes */ 
 		if(!bm->flagchangediscard){
 			if(flagchangeDISCRD_FPSi[nf]){
 				change2oneD = 1;
 			}
 			if(flagchangeDISCRD_FPLi[nf]){
 				change2oneD = 1;
-				break;
+				break;		
 			}
 			if(flagchangeDISCRD_FPOi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FVDi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FVSi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FVBi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FVTi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FVOi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FMMi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FMNi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FBPi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FDDi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FDSi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FDBi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FDCi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FDOi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FDEi[nf]){
-				change2oneD = 1;
+				change2oneD = 1;		
 			}
 			if(flagchangeDISCRD_FDFi[nf]){
 				change2oneD = 1;
@@ -22498,10 +22366,10 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 			}
 		}
 	}
-
+	
 	/* Read-in and populate MPA changes matrix, including changes in zoning for each box per fishery */
 	printf("Loading MPA lists\n");
-	Setup_MPA_Lists(bm, infile, llogfp);
+	Setup_MPA_Lists(bm, infile, llogfp);	
 
 	fclose(infile);
 	return TRUE;
@@ -22530,27 +22398,27 @@ void freeFishery(MSEBoxModel *bm)
 	d_free3d(EFFORTchange);
 	i_free1d(flagdropeffort);
 	d_free2d(FC_hdistrib);
-	d_free3d(FFCDR);
+	d_free3d(FFCDR);	 
 	d_free2d(gear_conflict);
 	d_free2d(k_cover);
-	d_free2d(mEff);
+	d_free2d(mEff); 
 	d_free1d(oldFishEndDay);
-	d_free3d(p_fishi);
-	d_free4d(p_fish_origi);
-	d_free3d(Pchange);
+	d_free3d(p_fishi);	
+	d_free4d(p_fish_origi);	
+	d_free3d(Pchange);	
 	d_free1d(prev_mult);
 	d_free4d(Qchange);
 	d_free1d(scale_effort);
 	d_free2d(SEASONAL);
-	d_free3d(SELchange);
+	d_free3d(SELchange);	 
 	d_free3d(selectivity);
 	i_free1d(SP_of_Concerni);
-	d_free3d(SWEPTchange);
+	d_free3d(SWEPTchange);	
 	d_free4d(TACchange);
 	i_free1d(checkedbox);
 	i_free1d(bm->SPtoGUILD);
 	i_free1d(bm->GUILDtoSP);
 	i_free1d(bm->reg_season);
-
+	
 	return;
 }

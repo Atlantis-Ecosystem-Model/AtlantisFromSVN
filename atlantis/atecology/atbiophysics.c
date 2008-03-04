@@ -95,6 +95,7 @@ Light							IRR	W m-2
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <assert.h>
 #include <math.h>
 #include <malloc.h>
 #include <sjwlib.h>
@@ -120,16 +121,16 @@ Iav = (Itop - Ibot) / (Kd * dz)
 NB. The light intensity for sediment layers below the top sediment layer
 should be zero.
 *****/
-void LightProcess(MSEBoxModel *bm, Box *pBox)
+void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 /*  This subroutine calculates light intensity on surfaces of all
  *  cells and on the bottom of the bottom cell in water column
  */
 {
-	double  DepthBotm,  /* Depth from water surface to the current cell bottom */ 
-			DepthTop;   /* Depth from water surface to the current cell top */
+	double  DepthBotm;  /* Depth from water surface to the current cell bottom */ 
 	int     ij;
 	double	*Y1;		/*Pointer to initial variables of a WC cell */ 
 	double	Kd = 0;		/* Light Attenuation */
+	double  Io = 0;		/* Defult light depth - not used yet so set to zero */
 	double  dz;			/* depth of a cell */
 	double  lighttop, lightbot, lightsurf, midwater_dz;
 	double  MB, PL, PS, DON, DL, DR, DF;
@@ -149,16 +150,18 @@ void LightProcess(MSEBoxModel *bm, Box *pBox)
  */
 	if (bm->flagseason == 1) 
 	   lighttop = pBox->swr;
-/*	else 
-	   lighttop = Io;	
-*/
+	else {
+		/* Default light level - FIX put this in if required by some one */
+		quit("No non-seasonal light options available as yet. Eitehr make the model seasonal (flagseason = 1 in biol.prm) or code in Io\n");
+		lighttop = Io;	
+	}
+
 	if(!bm->flagday)
 		lighttop = 0.00000001;
 
 	lightsurf = lighttop;
 
 /* Calculate thickness and light intensity on surfaces of water column cells */
-	DepthTop = 0;
 	/* Loop for all water column cells */
 	for (ij=numwclayer-1; ij>-1; ij--)  	{
 	    Y1 = (double*) pBox->tr[ij];
@@ -181,7 +184,7 @@ coastal k_w and open ocean k_w */
 	    Y1[PercentDenitri_i] = Kd;
 
 		DepthBotm = - pBox->gridz[ij];
-	    dz = DepthBotm - DepthTop;
+	    dz = pBox->dz[ij];
 
 		if(ij == numwclayer-1)
 			midwater_dz = DepthBotm / 2.0;
@@ -207,8 +210,6 @@ conditions - adaptation calculated here.
 			Y1[Light_Adaptn_DF_i] += KIOP_shift * KI_DF_aint;
 		}
 
-	    
-	    DepthTop = DepthBotm;
 	    lightbot = lighttop*exp(-Kd*dz);
 
 		/* The neglible value is used at night and in very deep water */
@@ -221,6 +222,7 @@ conditions - adaptation calculated here.
 			}
 			else
 			   Y1[Light_i] = max(small,lighttop);
+
 			break;
 		case light_bott:
 			Y1[Light_i] = max(small,lightbot);
@@ -233,7 +235,7 @@ conditions - adaptation calculated here.
 			break;
 		}
 
-		lighttop = lightbot;
+		lighttop = lightbot;		
 	}
 
 /* Save light intensity on surface of the first sediment cell. */
@@ -270,6 +272,9 @@ conditions - adaptation calculated here.
 	default:
 		quit("No such flaglightopt setting\n");
 		break;
+
+		assert((_finite(Y1[Light_i])));				
+
 	}
 
 

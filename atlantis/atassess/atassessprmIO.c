@@ -1,6 +1,4 @@
-/*******************************************************************//**
-\file
-\brief Routine to read sampling model parameters.
+/*********************************************************************
 
     File:           atassessprmIO.c
     
@@ -69,15 +67,15 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
 
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
-		quit("readAssessModelParams: Can't open %s\n",name);
+	quit("readAssessModelParams: Can't open %s\n",name);
     
     if( verbose )
-		fprintf(stderr,"readAssessModelParams: reading from %s\n",name);
+	fprintf(stderr,"readAssessModelParams: reading from %s\n",name);
     
     /* Print a heading on stdout if verbose enough */
     if( verbose > 1 ) {
-		printf("# Assessment parameters\n");
-		keyprm_verbose = max(0,verbose - 2);
+	printf("# Assessment parameters\n");
+	keyprm_verbose = max(0,verbose - 2);
     }
 
     /* This is where the parameters are read. */
@@ -94,6 +92,16 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
     readkeyprm_d(fp,"tassessinc",&bm->tassessinc);
 	/* Year of the stomach record increment */
     readkeyprm_d(fp,"teatassessinc",&bm->teatassessinc);
+	/* Whether using patchy sampling */
+    readkeyprm_i(fp,"flaggen",&bm->flagpatchy);
+	/* Whether generating or loading sampling frequency */
+    readkeyprm_i(fp,"flagpatchy",&bm->flagpatchy);
+	/* Minimum patchy sampling record increment */
+    readkeyprm_d(fp,"minfreq",&bm->teatassessinc);
+	/* Maximum patchy sampling record increment */
+    readkeyprm_d(fp,"maxfreq",&bm->teatassessinc);
+	/* Whether doing ecosystem assessments or not */
+    readkeyprm_i(fp,"flagecosysassess",&bm->flagecosysassess);
     /* Number of fishing zones */
 	readkeyprm_i(fp,"nfzones",&bm->nfzones);
 	/* Number of sampling boxes */
@@ -134,6 +142,11 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"K_num_sedbin",&bm->K_num_sedbin);
 	readkeyprm_i(fp,"K_num_abcbin",&bm->K_num_abcbin);
 	readkeyprm_i(fp,"K_num_trophbin",&bm->K_num_trophbin);
+
+	if(bm->K_num_abcbin < bm->K_num_macrofauna){
+		warn("Number of abc bins < number of groups to be binned - reseting K_num_abcbin = K_num_macrofauna = %d\n", bm->K_num_macrofauna);
+		bm->K_num_abcbin = bm->K_num_macrofauna;
+	}
 
 	/* Max number of TLs considered for Lindeman network calculations */
 	readkeyprm_i(fp,"maxTL",&bm->maxTL); 
@@ -229,9 +242,7 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	double *ddprms = d_alloc1d(bm->nfzones);
 	double *assessprms = d_alloc1d(bm->K_num_fished_sp);
 
-	//double *zsi, *nsi, *llprms, *ffprms, *ffprms, *ddprms, *assessprms;
-	
-    /* Open the file */
+	/* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
 	quit("readMSEBoxModelParams: Can't open %s\n",name);
     
@@ -248,6 +259,8 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	counter = bm->nbox;
 	readkeyprm_darray_checked(fp,0,zs,&zsi,&counter,bm->nbox);
 	for(b=0; b<bm->nbox; b++){
+		if(!zsi[b])
+			quit("readAssess: The sampling (monitoring) Zones must be numbered beginning with 1 not 0, please re-number the zones array in the assess (sampling) prm file\n");
 		bm->boxes[b].zone = (int)(zsi[b]);
 	}
 	counter = bm->nsbox;
@@ -261,8 +274,7 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	for(b=0; b<bm->nfzones; b++){
 		InOffshorei[b] = (int)(ddprms[b]);
 	}
-	//d_free1d(ddprms);
-
+	
 	if( verbose )
 		printf("Read in flags\n");
     
@@ -399,8 +411,7 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	for(b=0; b<bm->K_num_vert_sp; b++){
 		samplesize[b] = (int)(llprms[b]);
 	}
-	//d_free1d(llprms);
-
+	
 	if( verbose )
 		printf("Read in vertebrate length-weight relationship parameteres\n");
     
@@ -408,19 +419,16 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	for(b=0; b<bm->K_num_vert_sp; b++){
 		lwprm[0][b] = llprms[b];
 	}
-	//d_free1d(llprms);
-
+	
 	readkeyprm_darray_checked(fp,no_checking,li_b,&llprms,&counter,bm->K_num_vert_sp);
 	for(b=0; b<bm->K_num_vert_sp; b++){
 		lwprm[1][b] = llprms[b];
 	}
-	//d_free1d(llprms);
-
+	
 	readkeyprm_darray_checked(fp,no_checking,li_bin,&llprms,&counter,bm->K_num_vert_sp);
 	for(b=0; b<bm->K_num_vert_sp; b++){
 		lwprm[2][b] = llprms[b];
 	}
-	//d_free1d(llprms);
 	
 	readkeyprm_darray_checked(fp,no_checking,li_start,&llprms,&counter,bm->K_num_vert_sp);
 	for(b=0; b<bm->K_num_vert_sp; b++){
@@ -678,17 +686,17 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	for(b=0; b<bm->nfzones; b++){
 		detrit_import[0][b] = ddprms[b];
 	}
-	//d_free1d(ddprms);
+
 	readkeyprm_darray_checked(fp,no_checking,input_DRwc,&ddprms,&counter,bm->nfzones);
 	for(b=0; b<bm->nfzones; b++){
 		detrit_import[1][b] = ddprms[b];
 	}
-	//d_free1d(ddprms);
+
 	readkeyprm_darray_checked(fp,no_checking,input_DLsed,&ddprms,&counter,bm->nfzones);
 	for(b=0; b<bm->nfzones; b++){
 		detrit_import[2][b] = ddprms[b];
 	}
-	//d_free1d(ddprms);
+	
 	readkeyprm_darray_checked(fp,no_checking,input_DRsed,&ddprms,&counter,bm->nfzones);
 	for(b=0; b<bm->nfzones; b++){
 		detrit_import[3][b] = ddprms[b];
@@ -718,32 +726,38 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	for(b=0; b<bm->K_num_fished_sp; b++){
 		indx = bm->SPid[b];
 		bm->SP_prms[indx][assess_flag_id] = assessprms[b];
+
+		if(assessprms[b] && (b >= bm->K_num_vert_sp)){
+			/* So far only doing estimates for vertebrate species */
+			bm->SP_prms[indx][assess_flag_id] = 0;
+			warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", bm->spNAME[b]);
+		}
 	}
-	//d_free1d(assessprms);
+	
 	readkeyprm_darray_checked(fp,no_checking,assessbootstrap,&assessprms,&counter,bm->K_num_fished_sp);
 	for(b=0; b<bm->K_num_fished_sp; b++){
 		indx = bm->SPid[b];
 		bm->SP_prms[indx][assess_bootstrap_id] = assessprms[b];
 	}
-	//d_free1d(assessprms);
+	
 	readkeyprm_darray_checked(fp,no_checking,assessnatmort,&assessprms,&counter,bm->K_num_fished_sp);
 	for(b=0; b<bm->K_num_fished_sp; b++){
 		indx = bm->SPid[b];
 		bm->SP_prms[indx][assess_nat_mort_id] = assessprms[b];
 	}
-	//d_free1d(assessprms);
+	
 	readkeyprm_darray_checked(fp,integer_check,flagprodmodel,&assessprms,&counter,bm->K_num_fished_sp);
 	for(b=0; b<bm->K_num_fished_sp; b++){
 		indx = bm->SPid[b];
 		bm->SP_prms[indx][flag_prod_model_id] = assessprms[b];
 	}
-	//d_free1d(assessprms);
+	
 	readkeyprm_darray_checked(fp,no_checking,toppcnt,&assessprms,&counter,bm->K_num_fished_sp);
 	for(b=0; b<bm->K_num_fished_sp; b++){
 		indx = bm->SPid[b];
 		bm->SP_prms[indx][top_pcnt_id] = assessprms[b];
 	}
-	//d_free1d(assessprms);
+	
 	readkeyprm_darray_checked(fp,no_checking,botpcnt,&assessprms,&counter,bm->K_num_fished_sp);
 	for(b=0; b<bm->K_num_fished_sp; b++){
 		indx = bm->SPid[b];
@@ -763,6 +777,1050 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	
 	if( verbose )
 		printf("Parameter readin complete\n");
+
+	/* Close the file */
+    fclose(fp);
+    
+	return;
+
+}
+
+
+void readRandParams(char *name, MSEBoxModel *bm, int numsamples, int numyr)
+{
+    FILE *fp;
+	int b, indx, counter;
+	char   *randN_FPL = "randN_FPL";
+	char   *randN_FPO = "randN_FPO";
+	char   *randN_FPS = "randN_FPS";
+	char   *randN_FVD = "randN_FVD";
+	char   *randN_FVV = "randN_FVV";
+	char   *randN_FVS = "randN_FVS";
+	char   *randN_FVT = "randN_FVT";
+	char   *randN_FVO = "randN_FVO";
+	char   *randN_FVB = "randN_FVB";
+	char   *randN_FBP = "randN_FBP";
+	char   *randN_FMM = "randN_FMM";
+	char   *randN_FMN = "randN_FMN";
+	char   *randN_FDD = "randN_FDD";
+	char   *randN_FDS = "randN_FDS";
+	char   *randN_FDB = "randN_FDB";
+	char   *randN_FDC = "randN_FDC";
+	char   *randN_FDO = "randN_FDO";
+	char   *randN_FDE = "randN_FDE";
+	char   *randN_FDF = "randN_FDF";
+	char   *randN_FDM = "randN_FDM";
+	char   *randN_FDP = "randN_FDP";
+	char   *randN_SHB = "randN_SHB";
+	char   *randN_SHD = "randN_SHD";
+	char   *randN_SHC = "randN_SHC";
+	char   *randN_SHP = "randN_SHP";
+	char   *randN_SHR = "randN_SHR";
+	char   *randN_SSK = "randN_SSK";
+	char   *randN_SB = "randN_SB";
+	char   *randN_SP = "randN_SP";
+	char   *randN_REP = "randN_REP";
+	char   *randN_PIN = "randN_PIN";
+	char   *randN_WDG = "randN_WDG";
+	char   *randN_WHB = "randN_WHB";
+	char   *randN_WHS = "randN_WHS";
+	char   *randN_WHT = "randN_WHT";
+	char   *randN_CEP = "randN_CEP";
+	char   *randN_BFS = "randN_BFS";
+	char   *randN_BFF = "randN_BFF";
+	char   *randN_BFD = "randN_BFD";
+	char   *randN_BG = "randN_BG";
+	char   *randN_BMD = "randN_BMD";
+	char   *randN_BML = "randN_BML";
+	char   *randN_BMS = "randN_BMS";
+	char   *randN_PWN = "randN_PWN";
+	char   *randN_ZL = "randN_ZL";
+	char   *randN_BD = "randN_BD";
+	char   *randN_MA = "randN_MA";
+	char   *randF_FPL = "randF_FPL";
+	char   *randF_FPO = "randF_FPO";
+	char   *randF_FPS = "randF_FPS";
+	char   *randF_FVD = "randF_FVD";
+	char   *randF_FVV = "randF_FVV";
+	char   *randF_FVS = "randF_FVS";
+	char   *randF_FVT = "randF_FVT";
+	char   *randF_FVO = "randF_FVO";
+	char   *randF_FVB = "randF_FVB";
+	char   *randF_FBP = "randF_FBP";
+	char   *randF_FMM = "randF_FMM";
+	char   *randF_FMN = "randF_FMN";
+	char   *randF_FDD = "randF_FDD";
+	char   *randF_FDS = "randF_FDS";
+	char   *randF_FDB = "randF_FDB";
+	char   *randF_FDC = "randF_FDC";
+	char   *randF_FDO = "randF_FDO";
+	char   *randF_FDE = "randF_FDE";
+	char   *randF_FDF = "randF_FDF";
+	char   *randF_FDM = "randF_FDM";
+	char   *randF_FDP = "randF_FDP";
+	char   *randF_SHB = "randF_SHB";
+	char   *randF_SHD = "randF_SHD";
+	char   *randF_SHC = "randF_SHC";
+	char   *randF_SHP = "randF_SHP";
+	char   *randF_SHR = "randF_SHR";
+	char   *randF_SSK = "randF_SSK";
+	char   *randF_SB = "randF_SB";
+	char   *randF_SP = "randF_SP";
+	char   *randF_REP = "randF_REP";
+	char   *randF_PIN = "randF_PIN";
+	char   *randF_WDG = "randF_WDG";
+	char   *randF_WHB = "randF_WHB";
+	char   *randF_WHS = "randF_WHS";
+	char   *randF_WHT = "randF_WHT";
+	char   *randF_CEP = "randF_CEP";
+	char   *randF_BFS = "randF_BFS";
+	char   *randF_BFF = "randF_BFF";
+	char   *randF_BFD = "randF_BFD";
+	char   *randF_BG = "randF_BG";
+	char   *randF_BMD = "randF_BMD";
+	char   *randF_BML = "randF_BML";
+	char   *randF_BMS = "randF_BMS";
+	char   *randF_PWN = "randF_PWN";
+	char   *randF_ZL = "randF_ZL";
+	char   *randF_BD = "randF_BD";
+	char   *randF_MA = "randF_MA";
+	char   *randM_FPL = "randM_FPL";
+	char   *randM_FPO = "randM_FPO";
+	char   *randM_FPS = "randM_FPS";
+	char   *randM_FVD = "randM_FVD";
+	char   *randM_FVV = "randM_FVV";
+	char   *randM_FVS = "randM_FVS";
+	char   *randM_FVT = "randM_FVT";
+	char   *randM_FVO = "randM_FVO";
+	char   *randM_FVB = "randM_FVB";
+	char   *randM_FBP = "randM_FBP";
+	char   *randM_FMM = "randM_FMM";
+	char   *randM_FMN = "randM_FMN";
+	char   *randM_FDD = "randM_FDD";
+	char   *randM_FDS = "randM_FDS";
+	char   *randM_FDB = "randM_FDB";
+	char   *randM_FDC = "randM_FDC";
+	char   *randM_FDO = "randM_FDO";
+	char   *randM_FDE = "randM_FDE";
+	char   *randM_FDF = "randM_FDF";
+	char   *randM_FDM = "randM_FDM";
+	char   *randM_FDP = "randM_FDP";
+	char   *randM_SHB = "randM_SHB";
+	char   *randM_SHD = "randM_SHD";
+	char   *randM_SHC = "randM_SHC";
+	char   *randM_SHP = "randM_SHP";
+	char   *randM_SHR = "randM_SHR";
+	char   *randM_SSK = "randM_SSK";
+	char   *randM_SB = "randM_SB";
+	char   *randM_SP = "randM_SP";
+	char   *randM_REP = "randM_REP";
+	char   *randM_PIN = "randM_PIN";
+	char   *randM_WDG = "randM_WDG";
+	char   *randM_WHB = "randM_WHB";
+	char   *randM_WHS = "randM_WHS";
+	char   *randM_WHT = "randM_WHT";
+	char   *randM_CEP = "randM_CEP";
+	char   *randM_BFS = "randM_BFS";
+	char   *randM_BFF = "randM_BFF";
+	char   *randM_BFD = "randM_BFD";
+	char   *randM_BG = "randM_BG";
+	char   *randM_BMD = "randM_BMD";
+	char   *randM_BML = "randM_BML";
+	char   *randM_BMS = "randM_BMS";
+	char   *randM_PWN = "randM_PWN";
+	char   *randM_ZL = "randM_ZL";
+	char   *randM_BD = "randM_BD";
+	char   *randM_MA = "randM_MA";
+	char   *patchy_sample_freq = "patchy_sample_freq";
+	char   *patchy_diet_freq = "patchy_diet_freq";
+	
+	/* Create local vectors */
+	double *sprandi = d_alloc1d(numyr);
+	double *patchrandi = d_alloc1d(numsamples);
+
+    /* Open the file */
+    if( (fp=fopen(name,"r")) == NULL )
+	quit("readMSEBoxModelParams: Can't open %s\n",name);
+    
+	if( verbose )
+		printf("Read in rest of parameters\n");
+
+    /* This is where the parameters are read. */
+	
+	/* Random numbers for N assessment */
+    if( verbose )
+		printf("Read in random numbers for assessments and patchy sampling\n");
+    
+	indx = FPL_id;
+	counter = numyr;
+	readkeyprm_darray_checked(fp,no_checking,randN_FPL,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = FPO_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FPO,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = FPS_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FPS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+			
+	indx = FVD_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FVD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = FVV_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FVV,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FVS_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FVS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FVT_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FVT,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FVO_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FVO,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FVB_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FVB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FBP_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FBP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FMM_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FMM,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+			
+	indx = FMN_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FMN,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FDD_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FDD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FDS_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FDS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FDB_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FDB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FDC_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FDC,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FDO_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FDO,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FDE_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FDE,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FDF_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FDF,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FDM_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FDM,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = FDP_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_FDP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = SHB_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_SHB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = SHD_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_SHD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+    indx = SHC_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_SHC,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = SHP_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_SHP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = SHR_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_SHR,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = SSK_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_SSK,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = SB_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_SB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = SP_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_SP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = REP_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_REP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = PIN_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_PIN,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = WDG_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_WDG,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = WHB_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_WHB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = WHS_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_WHS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = WHT_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_WHT,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+
+	indx = CEPcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_CEP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+
+	indx = BFScat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_BFS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = BFFcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_BFF,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = BFDcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_BFD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = BGcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_BG,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = BMDcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_BMD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = BMLcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_BML,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = BMScat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_BMS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = PWNcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_PWN,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = ZLcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_ZL,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = BDcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_BD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+	
+	indx = MAcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randN_MA,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][startN_id][b] = sprandi[b];
+	}
+
+	/* Random numbers for F assessment */
+	indx = FPL_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FPL,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = FPO_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FPO,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = FPS_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FPS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+			
+	indx = FVD_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FVD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = FVV_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FVV,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FVS_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FVS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FVT_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FVT,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FVO_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FVO,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FVB_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FVB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FBP_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FBP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FMM_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FMM,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+			
+	indx = FMN_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FMN,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FDD_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FDD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FDS_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FDS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FDB_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FDB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FDC_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FDC,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FDO_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FDO,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FDE_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FDE,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FDF_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FDF,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FDM_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FDM,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = FDP_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_FDP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = SHB_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_SHB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = SHD_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_SHD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+    indx = SHC_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_SHC,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = SHP_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_SHP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = SHR_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_SHR,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = SSK_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_SSK,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = SB_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_SB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = SP_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_SP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = REP_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_REP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = PIN_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_PIN,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = WDG_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_WDG,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = WHB_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_WHB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = WHS_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_WHS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = WHT_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_WHT,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+
+	indx = CEPcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_CEP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+
+	indx = BFScat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_BFS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = BFFcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_BFF,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = BFDcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_BFD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = BGcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_BG,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = BMDcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_BMD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = BMLcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_BML,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = BMScat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_BMS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = PWNcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_PWN,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = ZLcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_ZL,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = BDcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_BD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+	
+	indx = MAcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randF_MA,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcF_id][b] = sprandi[b];
+	}
+
+	/* Random numbers for M assessment */
+	indx = FPL_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FPL,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = FPO_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FPO,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = FPS_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FPS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+			
+	indx = FVD_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FVD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = FVV_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FVV,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FVS_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FVS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FVT_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FVT,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FVO_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FVO,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FVB_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FVB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FBP_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FBP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FMM_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FMM,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+			
+	indx = FMN_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FMN,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FDD_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FDD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FDS_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FDS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FDB_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FDB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FDC_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FDC,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FDO_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FDO,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FDE_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FDE,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FDF_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FDF,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FDM_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FDM,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = FDP_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_FDP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = SHB_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_SHB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = SHD_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_SHD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+    indx = SHC_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_SHC,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = SHP_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_SHP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = SHR_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_SHR,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = SSK_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_SSK,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = SB_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_SB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = SP_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_SP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = REP_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_REP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = PIN_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_PIN,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = WDG_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_WDG,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = WHB_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_WHB,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = WHS_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_WHS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = WHT_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_WHT,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+
+	indx = CEPcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_CEP,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+
+	indx = BFScat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_BFS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = BFFcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_BFF,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = BFDcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_BFD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = BGcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_BG,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = BMDcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_BMD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = BMLcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_BML,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = BMScat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_BMS,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = PWNcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_PWN,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = ZLcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_ZL,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = BDcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_BD,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+	
+	indx = MAcat_id;
+	readkeyprm_darray_checked(fp,no_checking,randM_MA,&sprandi,&counter,numyr);
+	for(b=0; b<numyr; b++){
+		bm->rand[indx][calcM_id][b] = sprandi[b];
+	}
+
+	/* Load patchy sampling frequency */
+	counter = numsamples;
+	readkeyprm_darray_checked(fp,no_checking,patchy_sample_freq,&patchrandi,&counter,numsamples);
+	for(b=0; b<numsamples; b++){
+		bm->tassPatchy[b][tass_id] = patchrandi[b];
+	}
+
+	readkeyprm_darray_checked(fp,no_checking,patchy_diet_freq,&patchrandi,&counter,numsamples);
+	for(b=0; b<numsamples; b++){
+		bm->tassPatchy[b][tasseat_id] = patchrandi[b];
+	}
+
+	if( verbose )
+		printf("Free readin vectors\n");
+
+	/* Free local vectors */
+	d_free1d(sprandi);
+	d_free1d(patchrandi);
+	
+	if( verbose )
+		printf("Random parameter readin complete\n");
 
 	/* Close the file */
     fclose(fp);

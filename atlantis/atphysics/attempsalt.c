@@ -50,7 +50,7 @@ void tempsalt_init(MSEBoxModel *bm)
 
     /* Open the file containing the list of hydro input files */
     if( (fp=fopen(bm->forceIfname,"r")) == NULL )
-		quit("tempsalt_init: Can't open %s\n",bm->forceIfname);
+	quit("tempsalt_init: Can't open %s\n",bm->forceIfname);
     
     /* Set error routine to quit if parameters not found */
     set_keyprm_errfn(quit);
@@ -271,7 +271,6 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 		ncdiminq(bm->tsinput.tempfid,bm->tsinput.tb_did,NULL,&n);
 		if( n != bm->nbox )
 			quit("open_tempsalt: Number of boxes (%ld) in %s doesn't match geometry (%d)\n",n,namet,bm->nbox);
-		
 		ncdiminq(bm->tsinput.tempfid,bm->tsinput.tz_did,NULL,&n);
 		if( n != bm->wcnz+bm->sednz )
 			quit("open_tempsalt: Number of layers (%ld) in %s doesn't match geometry (%d)\n",n,namet,bm->wcnz);
@@ -279,8 +278,7 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 		/* Check that time units and steps match this model */
 		bm->tsinput.tt_vid = ncvarid(bm->tsinput.tempfid,"t");
 		if( bm->tsinput.tt_vid < 0 )
-			quit("open_tempsalt: no t variable in %s\n",namet);
-
+		quit("open_tempsalt: no t variable in %s\n",namet);
 		memset(bm->tsinput.tt_units,0,BMSLEN);
 		ncattget(bm->tsinput.tempfid,bm->tsinput.tt_vid,"units",bm->tsinput.tt_units);
 		sscanf(bm->tsinput.tt_units,"%s",hdu);
@@ -291,7 +289,6 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 		ncattinq(bm->tsinput.tempfid,bm->tsinput.tt_vid,"dt",&daty,&len);
 		if( nctypelen(daty) != sizeof(bm->tsinput.tdt) )
 			quit("open_tempsalt: temperature dt attribute wrong type\n");
-
 		ncattget(bm->tsinput.tempfid,bm->tsinput.tt_vid,"dt",&bm->tsinput.tdt);
 		if( bm->tsinput.tdt <= 0.0 )
 		quit("open_tempsalt: temperature dt attribute must have positive value\n");
@@ -379,7 +376,7 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 		/* Check that time units and steps match this model */
 		bm->tsinput.st_vid = ncvarid(bm->tsinput.saltfid,"t");
 		if( bm->tsinput.st_vid < 0 )
-			quit("open_tempsalt: no t variable in %s\n",names);
+		quit("open_tempsalt: no t variable in %s\n",names);
 		memset(bm->tsinput.st_units,0,BMSLEN);
 		ncattget(bm->tsinput.saltfid,bm->tsinput.st_vid,"units",bm->tsinput.st_units);
 		sscanf(bm->tsinput.st_units,"%s",hdu);
@@ -390,10 +387,9 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 		ncattinq(bm->tsinput.saltfid,bm->tsinput.st_vid,"dt",&daty,&len);
 		if( nctypelen(daty) != sizeof(bm->tsinput.sdt) )
 			quit("open_tempsalt: salinity dt attribute wrong type\n");
-
 		ncattget(bm->tsinput.saltfid,bm->tsinput.st_vid,"dt",&bm->tsinput.sdt);
 		if( bm->tsinput.sdt <= 0.0 )
-			quit("open_tempsalt: salinity dt attribute must have positive value\n");
+		quit("open_tempsalt: salinity dt attribute must have positive value\n");
     
 		/* Find out how many time steps are in the file */
 		ncdiminq(bm->tsinput.saltfid,bm->tsinput.st_did,NULL,&bm->tsinput.snstep);
@@ -401,7 +397,7 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 		/* Get other variable ids */
 		bm->tsinput.salt_vid = ncvarid(bm->tsinput.saltfid,"salinity");
 		if( bm->tsinput.salt_vid < 0 )
-			quit("open_tempsalt: no salinity variable in %s\n",names);
+		quit("open_tempsalt: no salinity variable in %s\n",names);
     
 		/* Check variable types and dimensions */
 		ncvarinq(bm->tsinput.saltfid,bm->tsinput.salt_vid,NULL,&daty,&ndims,dims,&natts);

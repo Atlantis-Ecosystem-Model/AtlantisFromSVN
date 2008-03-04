@@ -38,22 +38,22 @@
 #include "atlantisboxmodel.h"
 
 /* Local prototypes */
-void check_wc_dz(MSEBoxModel *bm);
-void check_sed_dz(MSEBoxModel *bm);
+void check_wc_dz(MSEBoxModel *bm, FILE *llogfp);
+void check_sed_dz(MSEBoxModel *bm, FILE *llogfp);
 void insert_sed_layer(SedModel *sm, int k);
 void delete_sed_layer(SedModel *sm, int k);
 void copy_sed_layer(SedModel *sm, int src_k, int dst_k);
 void clear_sed_layer(SedModel *sm, int k);
 
 
-void vertgeom(MSEBoxModel *bm)
+void vertgeom(MSEBoxModel *bm, FILE *llogfp)
 {
     /* Check water column dz values and reset if necessary */
-    check_wc_dz(bm);
+    check_wc_dz(bm, llogfp);
     /* Check sediment dz values and re-grid if necessary */
-    check_sed_dz(bm);
+    check_sed_dz(bm, llogfp);
     /* Adjust layer coordinates to reflect changes in cell thicknesses */
-    layer_coords(bm);
+    layer_coords(bm, llogfp);
     /* Re-calculate cell volumes */
     volume_from_dz(bm);
 }
@@ -129,25 +129,25 @@ void volume_from_dz(MSEBoxModel *bm)
 }
 
 /* Routine to calculate layer coordinates */
-void layer_coords(MSEBoxModel *bm)
+void layer_coords(MSEBoxModel *bm, FILE *llogfp)
 {
     int b;
     int k;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
-	Box *bp = &bm->boxes[b];
-	SedModel *sm = &bm->boxes[b].sm;
+		Box *bp = &bm->boxes[b];
+		SedModel *sm = &bm->boxes[b].sm;
 
-	/* Water column values */
-	bp->gridz[0] = bp->botz;
-	for(k=0; k<bp->nz; k++) {
-	    bp->gridz[k+1] = bp->gridz[k] + bp->dz[k];
-		bp->cellz[k] = (bp->gridz[k] + bp->gridz[k+1])/2.0;
-	}
+		/* Water column values */
+		bp->gridz[0] = bp->botz;
+		for(k=0; k<bp->nz; k++) {
+			bp->gridz[k+1] = bp->gridz[k] + bp->dz[k];
+			bp->cellz[k] = (bp->gridz[k] + bp->gridz[k+1])/2.0;
+		}
 
-	/* Sediment values */
-	sed_layer_coords(sm);
+		/* Sediment values */
+		sed_layer_coords(sm);
     }
 }
 
@@ -169,29 +169,28 @@ void sed_layer_coords(SedModel *sm)
 /* Routine to check water column dz values and reset
  * to nominal values if outside tolerance
  */
-void check_wc_dz(MSEBoxModel *bm)
+void check_wc_dz(MSEBoxModel *bm, FILE *llogfp)
 {
     int b;
     int k;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
-	Box *bp = &bm->boxes[b];
-	for(k=0; k<bp->nz; k++) {
-	    if( bp->dz[k] > bm->nom_dz[b][k]*(1.0+bm->wc_dz_tol) ||
-	        bp->dz[k] < bm->nom_dz[b][k]*(1.0-bm->wc_dz_tol) ) {
-		if( verbose > 1 )
-		    fprintf(stderr,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);
-		bp->dz[k] = bm->nom_dz[b][k];
-	    }
-	}
+		Box *bp = &bm->boxes[b];
+		for(k=0; k<bp->nz; k++) {
+			if( bp->dz[k] > bm->nom_dz[b][k]*(1.0+bm->wc_dz_tol) || bp->dz[k] < bm->nom_dz[b][k]*(1.0-bm->wc_dz_tol) ) {
+				if( verbose > 1 )
+					fprintf(stderr,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);			
+				bp->dz[k] = bm->nom_dz[b][k];
+			}
+		}
     }
 }
 
 /* Routine to check sediment dz values.
  * Sediment layers will be re-distributed if necessary
  */
-void check_sed_dz(MSEBoxModel *bm)
+void check_sed_dz(MSEBoxModel *bm, FILE *llogfp)
 {
     int b;
     int k;

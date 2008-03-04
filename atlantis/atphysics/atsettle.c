@@ -37,7 +37,7 @@
 void    advect_up(Box *bp, double dist, int n, FPTYPE **newwc);
 double  advect_down(Box *bp, double dist, int n, FPTYPE **newwc);
 
-void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
+void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp)
 {
     int b;
     int n;
@@ -127,7 +127,7 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 	    deposit(bm,&bm->boxes[b],masstosed[b],newwc[b],newsed[b]);
     
     /* Re-calculate layer coordinates */
-    layer_coords(bm);
+    layer_coords(bm, llogfp);
 }
 
 /* Routine to calculate upward motion of a buoyant tracer

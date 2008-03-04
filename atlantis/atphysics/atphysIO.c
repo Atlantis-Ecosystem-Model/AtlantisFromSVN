@@ -43,7 +43,7 @@
 #include "atlantisboxmodel.h"
 
 
-/*******************************************************************//**
+/*********************************************************************
 Routine to read the physical information from a netCDF file.
 This routine assumes that the file has the following
 format (roughly written in CDL).
@@ -54,52 +54,27 @@ format (roughly written in CDL).
   b = N;            // Number of boxes
   z = N;	    // Number of layers (water column + sediment)
 
-  // z values corresponds to vertical positions as follows:<br>
-  // z = 0             Bottom water layer<br>
-  // z = wcnz-1        Surface water column layer<br>
-  // z = wcnz          Uppermost sediment layer<br>
-  // z = wcnz+sednz-1  Deepest sediment layer<br>
+  // z values correspont to vertical positions as follows:
+  // z = 0             Bottom water layer
+  // z = wcnz-1        Surface water column layer
+  // z = wcnz          Uppermost sediment layer
+  // z = wcnz+sednz-1  Deepest sediment layer
 
   variables:
 
-  // Time value for each record <br>
-  double t(t);<br>
-    // Units for time value - usually seconds since some epoch<br>
-    // Order is year month day hour minute sec timezone<br>
-    // For example:<br>
-    t:units = "seconds since 1994-11-24 16:09:00 +10";<br>
+  // Time value for each record
+  double t(t);
+    // Units for time value - usually seconds since some epoch
+    // Order is year month day hour minute sec timezone
+    // For example:
+    t:units = "seconds since 1994-11-24 16:09:00 +10";
 
   // The netCDF file has global attributes as follows
-  :title = "Description of this data set";<br>
-  :geometry = "Name of geometry file";<br>
-  :parameters = "Name of parameter file";<br>
-  :wcnz = N;     // Number of water column layers<br>
+  :title = "Description of this data set";
+  :geometry = "Name of geometry file";
+  :parameters = "Name of parameter file";
+  :wcnz = N;     // Number of water column layers
   :sednz = N;    // Number of sediment layers
-
-
-  This function sets the following box model data:
-	bm->wcnz
-	bm->sednz
-	bm->t_units
-	
-
-	Memory is allocated for the following arrays for each box.
-
-		bm->boxes[n].gridz
-		bm->boxes[n].cellz
-		bm->boxes[n].kz
-		
-		bm->boxes[n].sm.gridz
-		bm->boxes[n].sm.cellz
-		bm->boxes[n].sm.filltime
-		bm->boxes[n].sm.css
-		bm->boxes[n].sm.er
-		bm->boxes[n].sm.dissol_kz 
-		bm->boxes[n].sm.partic_kz 
-
-	The following is also set for each box:
-
-		bm->boxes[n].sm.nz = bm->sednz;
 
 *********************************************************************/
 void readBMphysInfo(int fid, MSEBoxModel *bm)
@@ -116,7 +91,7 @@ void readBMphysInfo(int fid, MSEBoxModel *bm)
     int len;
 
     if( verbose > 1 )
-		fprintf(stderr,"Entering readBMphysInfo\n");
+	fprintf(stderr,"Entering readBMphysInfo\n");
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE | NC_FATAL;
@@ -141,25 +116,18 @@ void readBMphysInfo(int fid, MSEBoxModel *bm)
         quit("readBMphysInfo: no z dimension\n");
     
     /* Get max numbers of layers from attributes */
-	/* Check the wcnz attribute is the correct type and length */
     ncattinq(fid,NC_GLOBAL,"wcnz",&ty,&len);
-	if( nctypelen(ty) != sizeof(bm->wcnz) || len != 1 )
-		quit("readBMphysInfo: wcnz attribute has wrong type\n");
-
-	/* Check the sednz attribute is the correct type and length */
+    if( nctypelen(ty) != sizeof(bm->wcnz) || len != 1 )
+	quit("readBMphysInfo: wcnz attribute has wrong type\n");
     ncattinq(fid,NC_GLOBAL,"sednz",&ty,&len);
     if( nctypelen(ty) != sizeof(bm->sednz) || len != 1 )
-		quit("readBMphysInfo: sednz attribute has wrong type\n");
-
-	/* Get the attribute values */
+	quit("readBMphysInfo: sednz attribute has wrong type\n");
     ncattget(fid,NC_GLOBAL,"wcnz",&bm->wcnz);
     ncattget(fid,NC_GLOBAL,"sednz",&bm->sednz);
-
     if( bm->wcnz < 1 )
-		quit("readBMphysInfo: Must be at least 1 water column layer\n");
-
+	quit("readBMphysInfo: Must be at least 1 water column layer\n");
     if( bm->sednz < 0 )
-		quit("readBMphysInfo: Must be at least 0 sediment layer\n");
+	quit("readBMphysInfo: Must be at least 0 sediment layer\n");
 
     if( verbose > 1 )
 		printf("readBMphysInfo: %d water column layers, %d sediment layers\n", bm->wcnz, bm->sednz);
@@ -168,7 +136,6 @@ void readBMphysInfo(int fid, MSEBoxModel *bm)
     ncdiminq(fid,b_id,NULL,&n);
     if( n != bm->nbox )
         quit("readBMphysInfo: Number of boxes (%ld) doesn't match geometry (%d)\n",n,bm->nbox);
-
     ncdiminq(fid,z_id,NULL,&n);
     if( n != bm->wcnz+bm->sednz )
         quit("readBMphysInfo: Size of z dimension (%ld) doesn't match geometry (%d+%d)\n",n,bm->wcnz,bm->sednz);
@@ -178,17 +145,17 @@ void readBMphysInfo(int fid, MSEBoxModel *bm)
 
     /* Allocate memory for vertical arrays */
     for(n=0; n<bm->nbox; n++) {
-		bm->boxes[n].gridz = d_alloc1d(bm->wcnz+1);
-		bm->boxes[n].cellz = d_alloc1d(bm->wcnz);
-		bm->boxes[n].kz = d_alloc1d(bm->wcnz+1);
-		bm->boxes[n].sm.nz = bm->sednz;
-		bm->boxes[n].sm.gridz = d_alloc1d(bm->sednz+1);
-		bm->boxes[n].sm.cellz = d_alloc1d(bm->sednz);
-		bm->boxes[n].sm.filltime = d_alloc1d(bm->sednz);
-		bm->boxes[n].sm.css = d_alloc1d(bm->sednz);
-		bm->boxes[n].sm.er = d_alloc1d(bm->sednz);
-		bm->boxes[n].sm.dissol_kz = d_alloc1d(bm->sednz+1);
-		bm->boxes[n].sm.partic_kz = d_alloc1d(bm->sednz+1);
+	bm->boxes[n].gridz = d_alloc1d(bm->wcnz+1);
+	bm->boxes[n].cellz = d_alloc1d(bm->wcnz);
+	bm->boxes[n].kz = d_alloc1d(bm->wcnz+1);
+	bm->boxes[n].sm.nz = bm->sednz;
+	bm->boxes[n].sm.gridz = d_alloc1d(bm->sednz+1);
+	bm->boxes[n].sm.cellz = d_alloc1d(bm->sednz);
+	bm->boxes[n].sm.filltime = d_alloc1d(bm->sednz);
+	bm->boxes[n].sm.css = d_alloc1d(bm->sednz);
+	bm->boxes[n].sm.er = d_alloc1d(bm->sednz);
+	bm->boxes[n].sm.dissol_kz = d_alloc1d(bm->sednz+1);
+	bm->boxes[n].sm.partic_kz = d_alloc1d(bm->sednz+1);
 
     }
 }
@@ -223,7 +190,7 @@ void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype)
     int dim[3];
 
     if( verbose > 1 )
-		fprintf(stderr,"Entering writeBMphysInfo\n");
+	fprintf(stderr,"Entering writeBMphysInfo\n");
 
     /* set netCDF data type */
     switch( sizeof(FPTYPE) ) {
@@ -385,7 +352,7 @@ void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype)
 }
 
 
-/*******************************************************************//**
+/*********************************************************************
 Routine to read the physical data from a netCDF file.
 This routine assumes that the file has the following
 format (roughly written in CDL).
@@ -396,7 +363,7 @@ format (roughly written in CDL).
   b = N;            // Number of boxes
   z = N;	    // Number of layers (water column + sediment)
 
-  // z values correspond to vertical positions as follows:
+  // z values correspont to vertical positions as follows:
   // z = 0             Bottom water layer
   // z = wcnz-1        Surface water column layer
   // z = wcnz          Uppermost sediment layer
@@ -455,11 +422,8 @@ format (roughly written in CDL).
   :wcnz = N;     // Number of water column layers
   :sednz = N;    // Number of sediment layers
 
-  @param fid file ID
-  @param dump input file dump - file start index.
-  @bm reference to box model
 *********************************************************************/
-void readBMphysData(int fid, int dump, MSEBoxModel *bm)
+void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp)
 {
     long start[3];
     long count[3];
@@ -471,18 +435,18 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm)
     FPTYPE *fptmp;
 
     if( verbose > 1 )
-		fprintf(stderr,"Entering readBMphysData\n");
+	fprintf(stderr,"Entering readBMphysData\n");
 
     /* Allocate temporary arrays */
     switch( sizeof(FPTYPE) ) {
-		case sizeof(float):
-			fptmp = (FPTYPE *)f_alloc1d(bm->nbox);
-			break;
-		case sizeof(double):
-			fptmp = (FPTYPE *)d_alloc1d(bm->nbox);
-			break;
-		default:
-			quit("readBMphysData: Unknown size for FPTYPE\n");
+	case sizeof(float):
+	    fptmp = (FPTYPE *)f_alloc1d(bm->nbox);
+	    break;
+	case sizeof(double):
+	    fptmp = (FPTYPE *)d_alloc1d(bm->nbox);
+	    break;
+	default:
+	    quit("readBMphysData: Unknown size for FPTYPE\n");
     }
     topk = s_alloc1d(bm->nbox);
 	numnz = s_alloc1d(bm->nbox);
@@ -518,75 +482,51 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm)
 		ncvarread(fid,"dz",sizeof(FPTYPE),start,count,(void *)bm->dz[0]);
     else
 		ncvarread(fid,"nominal_dz",sizeof(FPTYPE),&start[1],&count[1],(void *)bm->dz[0]);
-
-	/* Index of the first non-empty sediment layer */
     ncvarread(fid,"topk",sizeof(short),start,count,(void *)topk);
     for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].sm.topk = topk[b];
-
-	/* Number of water column layers*/
     ncvarread(fid,"numlayers",sizeof(short),start,count,(void *)numnz);
     for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].numlayers = numnz[b];
-
-	/* Read in the sediment variables. */
-
-	/* Max depth for biological activity */
     ncvarread(fid,"sedbiodepth",sizeof(FPTYPE),start,count,(void *)fptmp);
     for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].sm.biodepth = fptmp[b];
 	
-	/* Max depth for detritus (changes with time) */
 	ncvarread(fid,"seddetdepth",sizeof(FPTYPE),start,count,(void *)fptmp);
     for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].sm.detdepth = fptmp[b];
-
-	/* Oxygen horizon (changes with time) */
     ncvarread(fid,"sedoxdepth",sizeof(FPTYPE),start,count,(void *)fptmp);
     for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].sm.oxdepth = fptmp[b];
     
-	/* Measure of biological activity (animals per square metre?)*/
 	ncvarread(fid,"sedbiodens",sizeof(FPTYPE),start,count,(void *)fptmp);
 	for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].sm.biodens = fptmp[b];
 	
-	/* Scalar of biological activity enhancement due to the actions of infaunal species. */
 	ncvarread(fid,"sedirrigenh",sizeof(FPTYPE),start,count,(void *)fptmp);  
 	for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].sm.irrigenh = fptmp[b];
-
-	/* Scalar of biological activity enhancement due to the actions of infaunal species.  */
 	ncvarread(fid,"sedturbenh",sizeof(FPTYPE),start,count,(void *)fptmp);  
 	for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].sm.turbenh = fptmp[b];
 
-	/* Erosion rate (m s-1) */
 	ncvarread(fid,"erosion_rate",sizeof(FPTYPE),start,count,(void *)fptmp);
 	for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].erosion_rate = fptmp[b];
 
-	/* Percent rocky bottom */
 	ncvarread(fid,"reef",sizeof(FPTYPE),start,count,(void *)fptmp);
 	for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].reef = fptmp[b];
-
-	/* Percent flat sediment */
 	ncvarread(fid,"flat",sizeof(FPTYPE),start,count,(void *)fptmp);
 	for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].flat = fptmp[b];
-
-	/* Percent soft sediment */
 	ncvarread(fid,"soft",sizeof(FPTYPE),start,count,(void *)fptmp);
 	for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].soft = fptmp[b];
-
-	/* Percent area made up of canyons */
 	ncvarread(fid,"canyon",sizeof(FPTYPE),start,count,(void *)fptmp);
 	for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].canyon = fptmp[b];
 
-	/* Strenght of eddy in the box */
 	ncvarread(fid,"eddy",sizeof(FPTYPE),start,count,(void *)fptmp);
 	for(b=0; b<bm->nbox; b++)
 		bm->boxes[b].eddy = fptmp[b];
@@ -623,18 +563,18 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm)
     volume_from_dz(bm);
 
     /* Calculate gridz and cellz coordinates */
-    layer_coords(bm);
+    layer_coords(bm,llogfp);
 
     /* Free temporary arrays */
     switch( sizeof(FPTYPE) ) {
-		case sizeof(float):
-			f_free1d((float *)fptmp);
-			break;
-		case sizeof(double):
-			d_free1d((double *)fptmp);
-			break;
-		default:
-			quit("readBMphysData: Unknown size for FPTYPE\n");
+	case sizeof(float):
+	    f_free1d((float *)fptmp);
+	    break;
+	case sizeof(double):
+	    d_free1d((double *)fptmp);
+	    break;
+	default:
+	    quit("readBMphysData: Unknown size for FPTYPE\n");
     }
     s_free1d(topk);
 	s_free1d(numnz);
@@ -783,51 +723,47 @@ void writeBMphysData(int fid, int dump, MSEBoxModel *bm, int dtype)
 	if(!dtype){ 
 		/* The following are only written for the general data set */
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].sm.biodepth;
+		fptmp[b] = bm->boxes[b].sm.biodepth;
 		ncvarput(fid,ncvarid(fid,"sedbiodepth"),start,count,fptmp);
 		
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].sm.detdepth;
+		fptmp[b] = bm->boxes[b].sm.detdepth;
 		ncvarput(fid,ncvarid(fid,"seddetdepth"),start,count,fptmp);
 
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].sm.oxdepth;
+		fptmp[b] = bm->boxes[b].sm.oxdepth;
 		ncvarput(fid,ncvarid(fid,"sedoxdepth"),start,count,fptmp);
     
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].sm.biodens;
+		fptmp[b] = bm->boxes[b].sm.biodens;
 		ncvarput(fid,ncvarid(fid,"sedbiodens"),start,count,fptmp); 
 		
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].sm.irrigenh;
+		fptmp[b] = bm->boxes[b].sm.irrigenh;
 		ncvarput(fid,ncvarid(fid,"sedirrigenh"),start,count,fptmp);
-
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].sm.turbenh;
+		fptmp[b] = bm->boxes[b].sm.turbenh;
 		ncvarput(fid,ncvarid(fid,"sedturbenh"),start,count,fptmp);
 		
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].erosion_rate;
+		fptmp[b] = bm->boxes[b].erosion_rate;
 		ncvarput(fid,ncvarid(fid,"erosion_rate"),start,count,fptmp);
 
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].reef;
+		fptmp[b] = bm->boxes[b].reef;
 		ncvarput(fid,ncvarid(fid,"reef"),start,count,fptmp); 
-
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].flat;
+		fptmp[b] = bm->boxes[b].flat;
 		ncvarput(fid,ncvarid(fid,"flat"),start,count,fptmp); 
-
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].soft;
+		fptmp[b] = bm->boxes[b].soft;
 		ncvarput(fid,ncvarid(fid,"soft"),start,count,fptmp); 
-
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].canyon;
+		fptmp[b] = bm->boxes[b].canyon;
 		ncvarput(fid,ncvarid(fid,"canyon"),start,count,fptmp); 
 
 		for(b=0; b<bm->nbox; b++)
-			fptmp[b] = bm->boxes[b].eddy;
+		fptmp[b] = bm->boxes[b].eddy;
 		ncvarput(fid,ncvarid(fid,"eddy"),start,count,fptmp); 
 		
 	}

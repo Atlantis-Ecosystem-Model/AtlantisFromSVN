@@ -1,11 +1,11 @@
 /************************************************************************************
-    File:		ateconomicsetup.c
+    File:		ateconomicsetup.c 
 	Created:	27/10/2004
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
 	Purpose:	C file for running the setup of economic models in Atlantis.
-
-    Note:
-
+ 
+    Note: 
+ 
     Revisions:  3/10/2005 Added contents of parameter readin routines
 				initEconomic(), FreeEconParamArrays(), readModelEconParameter()
 				and readEconValue()
@@ -23,7 +23,7 @@
 #include <attime.h>
 #include "ateconomic.h"
 #include "ateconomicsetup.h"
-
+  
 /**********************************************************************
 Initialisation.
 
@@ -35,19 +35,19 @@ the run. It carries out the following steps.
 2. It allocates space for economic indicator vectors used in the economic models.
 */
 
-void initEconomic(MSEBoxModel *bm, FILE *llogfp)
-/* This routine is to initialise biological global data,
+void initEconomic(MSEBoxModel *bm, FILE *llogfp) 
+/* This routine is to initialise biological global data, 
  * and is called by main() in transport module.
- */
+ */ 
 {
 	char   economicsfile[120];
 	double this_catch, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC;
 	double divnumhr = 1.0 / 24.0;
-	int i, b, nf, ns, porti, home_port, mth, sp, spp_id, quitcheck;
-	int maxmonth = 12;
+	int i, b, nf, ns, porti, home_port, mth, sp, spp_id, quitcheck, in_quota;
+	int maxmonth = 12;	
 	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
-	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
-
+	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series	
+	
 	printf("Initialise economics\n");
 
 	if(!bm->flagecon_on){
@@ -117,15 +117,15 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	bm->SpatialCPUE = (double ****)d_alloc4d(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries);
 	bm->SUBFISHERYtarget = (int ***)i_alloc3d(bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries);
 	bm->SUBFLEET_ECONprms = (double ***)d_alloc3d(K_sub_fleet_params, bm->K_num_subfleet, bm->K_num_fisheries);
-	tempTarget = (int *)i_alloc1d(bm->K_num_fished_sp);
+	tempTarget = (int *)i_alloc1d(bm->K_num_fished_sp);	
 	bm->Trades = (int **)i_alloc2d(bm->K_num_fished_sp, 12);
-	tradeable_quota = (double *)d_alloc1d(bm->K_num_fished_sp);
+	tradeable_quota = (double *)d_alloc1d(bm->K_num_fished_sp);	
 	tot_cumcatch = (double **)d_alloc2d(bm->K_num_reg, bm->K_num_fished_sp);
 	totland = (double **)d_alloc2d(bm->K_num_reg, bm->K_num_fished_sp);
 	tot_marg_rent = (double **)d_alloc2d(bm->K_num_subfleet, bm->K_num_fisheries);
 
 	/* Set indices of all tracers and variables */
-	InitialiseEconArrays(bm);
+	InitialiseEconArrays(bm);	  
 
 	/* Populate arrays ***********************************************************/
 	printf("Populate economic arrays\n");
@@ -1187,7 +1187,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->ECON_INDprms[ileaseQ_id][i][ecoefft_ind] = LeaseQ_ecoeffti[i];
 		bm->ECON_INDprms[isaleQ_id][i][ecoefft_ind] = SaleQ_ecoeffti[i];
 		bm->ECON_INDprms[iQtrade_id][i][ecoefft_ind] = TradeQ_ecoeffti[i];
-		bm->ECON_INDprms[icostton_id][i][ecoefft_ind] = CostTon_ecoeffti[i];
+		bm->ECON_INDprms[icostton_id][i][ecoefft_ind] = CostTon_ecoeffti[i];	
 
 		bm->ECON_INDprms[igvp_id][i][escale_ind] = GVP_escalei[i];
 		bm->ECON_INDprms[irevland_id][i][escale_ind] = RevLand_escalei[i];
@@ -1199,7 +1199,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->ECON_INDprms[ileaseQ_id][i][escale_ind] = LeaseQ_escalei[i];
 		bm->ECON_INDprms[isaleQ_id][i][escale_ind] = SaleQ_escalei[i];
 		bm->ECON_INDprms[iQtrade_id][i][escale_ind] = TradeQ_escalei[i];
-		bm->ECON_INDprms[icostton_id][i][escale_ind] = CostTon_escalei[i];
+		bm->ECON_INDprms[icostton_id][i][escale_ind] = CostTon_escalei[i];	
 
 		bm->ECON_INDprms[igvp_id][i][escaleB_ind] = GVP_escaleBi[i];
 		bm->ECON_INDprms[irevland_id][i][escaleB_ind] = RevLand_escaleBi[i];
@@ -1211,7 +1211,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->ECON_INDprms[ileaseQ_id][i][escaleB_ind] = LeaseQ_escaleBi[i];
 		bm->ECON_INDprms[isaleQ_id][i][escaleB_ind] = SaleQ_escaleBi[i];
 		bm->ECON_INDprms[iQtrade_id][i][escaleB_ind] = TradeQ_escaleBi[i];
-		bm->ECON_INDprms[icostton_id][i][escaleB_ind] = CostTon_escaleBi[i];
+		bm->ECON_INDprms[icostton_id][i][escaleB_ind] = CostTon_escaleBi[i];	
 
 		bm->ECON_INDprms[igvp_id][i][ethresh_ind] = GVP_ethreshi[i];
 		bm->ECON_INDprms[irevland_id][i][ethresh_ind] = RevLand_ethreshi[i];
@@ -1223,7 +1223,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->ECON_INDprms[ileaseQ_id][i][ethresh_ind] = LeaseQ_ethreshi[i];
 		bm->ECON_INDprms[isaleQ_id][i][ethresh_ind] = SaleQ_ethreshi[i];
 		bm->ECON_INDprms[iQtrade_id][i][ethresh_ind] = TradeQ_ethreshi[i];
-		bm->ECON_INDprms[icostton_id][i][ethresh_ind] = CostTon_ethreshi[i];
+		bm->ECON_INDprms[icostton_id][i][ethresh_ind] = CostTon_ethreshi[i];	
 
 		bm->ECON_INDprms[igvp_id][i][eindtype_ind] = GVP_eindtypei[i];
 		bm->ECON_INDprms[irevland_id][i][eindtype_ind] = RevLand_eindtypei[i];
@@ -1235,11 +1235,11 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->ECON_INDprms[ileaseQ_id][i][eindtype_ind] = LeaseQ_eindtypei[i];
 		bm->ECON_INDprms[isaleQ_id][i][eindtype_ind] = SaleQ_eindtypei[i];
 		bm->ECON_INDprms[iQtrade_id][i][eindtype_ind] = TradeQ_eindtypei[i];
-		bm->ECON_INDprms[icostton_id][i][eindtype_ind] = CostTon_eindtypei[i];
+		bm->ECON_INDprms[icostton_id][i][eindtype_ind] = CostTon_eindtypei[i];	
 	}
 
 	for(i=0; i<bm->K_num_fisheries; i++){
-		/* Quota owned initially by each subfleet */
+		/* Quota owned initially by each subfleet */ 
 		bm->QuotaAlloc[i][0][FPLcat_id][owned_id] = OwnQuotaFPL_sub1i[i];
 		bm->QuotaAlloc[i][1][FPLcat_id][owned_id] = OwnQuotaFPL_sub2i[i];
 		bm->QuotaAlloc[i][2][FPLcat_id][owned_id] = OwnQuotaFPL_sub3i[i];
@@ -1530,96 +1530,27 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Convert quotas to kg from tonnes and update catch_allowed for the first time step */
 		if(bm->FISHERYprms[i][flageffortmodel_id] > rec_econ_model){
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){				
 				bm->SP_FISHERYprms[sp][i][catch_allowed] = 0;
 				for(b=0; b<bm->K_num_subfleet; b++){
+					if(bm->QuotaAlloc[i][b][sp][owned_id] < 1000000000000.0)
+						bm->inQuota[i][sp] = 1;
+
 					bm->QuotaAlloc[i][b][sp][owned_id] *= 1000.0;
 					bm->QuotaAlloc[i][b][sp][oldquota_id] = bm->QuotaAlloc[i][b][sp][owned_id];
 					bm->SP_FISHERYprms[sp][i][catch_allowed] += (bm->QuotaAlloc[i][b][sp][owned_id] * (kg_2_mg / bm->X_CN));
 				}
 				if(bm->SP_FISHERYprms[sp][i][catch_allowed] > bm->SP_FISHERYprms[sp][i][trip_lim_id])
 					bm->SP_FISHERYprms[sp][i][catch_allowed] = bm->SP_FISHERYprms[sp][i][trip_lim_id];
+				bm->TACamt[sp][i][now_id] = bm->SP_FISHERYprms[sp][i][catch_allowed];
 			}
 			for(sp=bm->K_num_fished_sp; sp<bm->K_num_impacted_sp; sp++){
 				bm->SP_FISHERYprms[sp][i][catch_allowed] = MAXDOUBLE;
+				bm->TACamt[sp][i][now_id] = bm->SP_FISHERYprms[sp][i][catch_allowed];
 			}
 		}
-
-		/* Black books */
-
-		bm->BlackBook[i][0][SHPcat_id][0][hist_id] = JanCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][0][hist_id] = JanCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][0][hist_id] = JanCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][0][hist_id] = JanCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][0][hist_id] = JanCatchSHP_sub5i[i];
-
-		bm->BlackBook[i][0][SHPcat_id][1][hist_id] = FebCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][1][hist_id] = FebCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][1][hist_id] = FebCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][1][hist_id] = FebCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][1][hist_id] = FebCatchSHP_sub5i[i];
-
-		bm->BlackBook[i][0][SHPcat_id][2][hist_id] = MarCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][2][hist_id] = MarCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][2][hist_id] = MarCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][2][hist_id] = MarCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][2][hist_id] = MarCatchSHP_sub5i[i];
-
-		bm->BlackBook[i][0][SHPcat_id][3][hist_id] = AprCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][3][hist_id] = AprCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][3][hist_id] = AprCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][3][hist_id] = AprCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][3][hist_id] = AprCatchSHP_sub5i[i];
-
-		bm->BlackBook[i][0][SHPcat_id][4][hist_id] = MayCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][4][hist_id] = MayCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][4][hist_id] = MayCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][4][hist_id] = MayCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][4][hist_id] = MayCatchSHP_sub5i[i];
-
-		bm->BlackBook[i][0][SHPcat_id][5][hist_id] = JunCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][5][hist_id] = JunCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][5][hist_id] = JunCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][5][hist_id] = JunCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][5][hist_id] = JunCatchSHP_sub5i[i];
-
-		bm->BlackBook[i][0][SHPcat_id][6][hist_id] = JulCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][6][hist_id] = JulCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][6][hist_id] = JulCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][6][hist_id] = JulCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][6][hist_id] = JulCatchSHP_sub5i[i];
-
-		bm->BlackBook[i][0][SHPcat_id][7][hist_id] = AugCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][7][hist_id] = AugCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][7][hist_id] = AugCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][7][hist_id] = AugCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][7][hist_id] = AugCatchSHP_sub5i[i];
-
-		bm->BlackBook[i][0][SHPcat_id][8][hist_id] = SepCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][8][hist_id] = SepCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][8][hist_id] = SepCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][8][hist_id] = SepCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][8][hist_id] = SepCatchSHP_sub5i[i];
-
-		bm->BlackBook[i][0][SHPcat_id][9][hist_id] = OctCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][9][hist_id] = OctCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][9][hist_id] = OctCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][9][hist_id] = OctCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][9][hist_id] = OctCatchSHP_sub5i[i];
-
-		bm->BlackBook[i][0][SHPcat_id][10][hist_id] = NovCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][10][hist_id] = NovCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][10][hist_id] = NovCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][10][hist_id] = NovCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][10][hist_id] = NovCatchSHP_sub5i[i];
-
-		bm->BlackBook[i][0][SHPcat_id][11][hist_id] = DecCatchSHP_sub1i[i];
-		bm->BlackBook[i][1][SHPcat_id][11][hist_id] = DecCatchSHP_sub2i[i];
-		bm->BlackBook[i][2][SHPcat_id][11][hist_id] = DecCatchSHP_sub3i[i];
-		bm->BlackBook[i][3][SHPcat_id][11][hist_id] = DecCatchSHP_sub4i[i];
-		bm->BlackBook[i][4][SHPcat_id][11][hist_id] = DecCatchSHP_sub5i[i];
-
-
+				
+		/* Black books */	
 		bm->BlackBook[i][0][FPLcat_id][0][hist_id] = JanCatchFPL_sub1i[i];
 		bm->BlackBook[i][1][FPLcat_id][0][hist_id] = JanCatchFPL_sub2i[i];
 		bm->BlackBook[i][2][FPLcat_id][0][hist_id] = JanCatchFPL_sub3i[i];
@@ -1763,6 +1694,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][2][SHDcat_id][0][hist_id] = JanCatchSHD_sub3i[i];
 		bm->BlackBook[i][3][SHDcat_id][0][hist_id] = JanCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][0][hist_id] = JanCatchSHD_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][0][hist_id] = JanCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][0][hist_id] = JanCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][0][hist_id] = JanCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][0][hist_id] = JanCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][0][hist_id] = JanCatchSHP_sub5i[i];
 
 		bm->BlackBook[i][0][SHCcat_id][0][hist_id] = JanCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][0][hist_id] = JanCatchSHC_sub2i[i];
@@ -2046,6 +1983,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][3][SHDcat_id][1][hist_id] = FebCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][1][hist_id] = FebCatchSHD_sub5i[i];
 
+		bm->BlackBook[i][0][SHPcat_id][1][hist_id] = FebCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][1][hist_id] = FebCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][1][hist_id] = FebCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][1][hist_id] = FebCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][1][hist_id] = FebCatchSHP_sub5i[i];
+
 		bm->BlackBook[i][0][SHCcat_id][1][hist_id] = FebCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][1][hist_id] = FebCatchSHC_sub2i[i];
 		bm->BlackBook[i][2][SHCcat_id][1][hist_id] = FebCatchSHC_sub3i[i];
@@ -2327,6 +2270,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][2][SHDcat_id][2][hist_id] = MarCatchSHD_sub3i[i];
 		bm->BlackBook[i][3][SHDcat_id][2][hist_id] = MarCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][2][hist_id] = MarCatchSHD_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][2][hist_id] = MarCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][2][hist_id] = MarCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][2][hist_id] = MarCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][2][hist_id] = MarCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][2][hist_id] = MarCatchSHP_sub5i[i];
 
 		bm->BlackBook[i][0][SHCcat_id][2][hist_id] = MarCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][2][hist_id] = MarCatchSHC_sub2i[i];
@@ -2610,6 +2559,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][3][SHDcat_id][3][hist_id] = AprCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][3][hist_id] = AprCatchSHD_sub5i[i];
 
+		bm->BlackBook[i][0][SHPcat_id][3][hist_id] = AprCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][3][hist_id] = AprCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][3][hist_id] = AprCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][3][hist_id] = AprCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][3][hist_id] = AprCatchSHP_sub5i[i];
+
 		bm->BlackBook[i][0][SHCcat_id][3][hist_id] = AprCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][3][hist_id] = AprCatchSHC_sub2i[i];
 		bm->BlackBook[i][2][SHCcat_id][3][hist_id] = AprCatchSHC_sub3i[i];
@@ -2891,6 +2846,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][2][SHDcat_id][4][hist_id] = MayCatchSHD_sub3i[i];
 		bm->BlackBook[i][3][SHDcat_id][4][hist_id] = MayCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][4][hist_id] = MayCatchSHD_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][4][hist_id] = MayCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][4][hist_id] = MayCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][4][hist_id] = MayCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][4][hist_id] = MayCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][4][hist_id] = MayCatchSHP_sub5i[i];
 
 		bm->BlackBook[i][0][SHCcat_id][4][hist_id] = MayCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][4][hist_id] = MayCatchSHC_sub2i[i];
@@ -3174,6 +3135,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][3][SHDcat_id][5][hist_id] = JunCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][5][hist_id] = JunCatchSHD_sub5i[i];
 
+		bm->BlackBook[i][0][SHPcat_id][5][hist_id] = JunCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][5][hist_id] = JunCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][5][hist_id] = JunCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][5][hist_id] = JunCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][5][hist_id] = JunCatchSHP_sub5i[i];
+
 		bm->BlackBook[i][0][SHCcat_id][5][hist_id] = JunCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][5][hist_id] = JunCatchSHC_sub2i[i];
 		bm->BlackBook[i][2][SHCcat_id][5][hist_id] = JunCatchSHC_sub3i[i];
@@ -3455,6 +3422,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][2][SHDcat_id][6][hist_id] = JulCatchSHD_sub3i[i];
 		bm->BlackBook[i][3][SHDcat_id][6][hist_id] = JulCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][6][hist_id] = JulCatchSHD_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][6][hist_id] = JulCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][6][hist_id] = JulCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][6][hist_id] = JulCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][6][hist_id] = JulCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][6][hist_id] = JulCatchSHP_sub5i[i];
 
 		bm->BlackBook[i][0][SHCcat_id][6][hist_id] = JulCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][6][hist_id] = JulCatchSHC_sub2i[i];
@@ -3738,6 +3711,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][3][SHDcat_id][7][hist_id] = AugCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][7][hist_id] = AugCatchSHD_sub5i[i];
 
+		bm->BlackBook[i][0][SHPcat_id][7][hist_id] = AugCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][7][hist_id] = AugCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][7][hist_id] = AugCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][7][hist_id] = AugCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][7][hist_id] = AugCatchSHP_sub5i[i];
+
 		bm->BlackBook[i][0][SHCcat_id][7][hist_id] = AugCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][7][hist_id] = AugCatchSHC_sub2i[i];
 		bm->BlackBook[i][2][SHCcat_id][7][hist_id] = AugCatchSHC_sub3i[i];
@@ -4019,6 +3998,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][2][SHDcat_id][8][hist_id] = SepCatchSHD_sub3i[i];
 		bm->BlackBook[i][3][SHDcat_id][8][hist_id] = SepCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][8][hist_id] = SepCatchSHD_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][8][hist_id] = SepCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][8][hist_id] = SepCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][8][hist_id] = SepCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][8][hist_id] = SepCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][8][hist_id] = SepCatchSHP_sub5i[i];
 
 		bm->BlackBook[i][0][SHCcat_id][8][hist_id] = SepCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][8][hist_id] = SepCatchSHC_sub2i[i];
@@ -4302,6 +4287,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][3][SHDcat_id][9][hist_id] = OctCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][9][hist_id] = OctCatchSHD_sub5i[i];
 
+		bm->BlackBook[i][0][SHPcat_id][9][hist_id] = OctCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][9][hist_id] = OctCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][9][hist_id] = OctCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][9][hist_id] = OctCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][9][hist_id] = OctCatchSHP_sub5i[i];
+
 		bm->BlackBook[i][0][SHCcat_id][9][hist_id] = OctCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][9][hist_id] = OctCatchSHC_sub2i[i];
 		bm->BlackBook[i][2][SHCcat_id][9][hist_id] = OctCatchSHC_sub3i[i];
@@ -4583,6 +4574,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][2][SHDcat_id][10][hist_id] = NovCatchSHD_sub3i[i];
 		bm->BlackBook[i][3][SHDcat_id][10][hist_id] = NovCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][10][hist_id] = NovCatchSHD_sub5i[i];
+
+		bm->BlackBook[i][0][SHPcat_id][10][hist_id] = NovCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][10][hist_id] = NovCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][10][hist_id] = NovCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][10][hist_id] = NovCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][10][hist_id] = NovCatchSHP_sub5i[i];
 
 		bm->BlackBook[i][0][SHCcat_id][10][hist_id] = NovCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][10][hist_id] = NovCatchSHC_sub2i[i];
@@ -4866,6 +4863,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][3][SHDcat_id][11][hist_id] = DecCatchSHD_sub4i[i];
 		bm->BlackBook[i][4][SHDcat_id][11][hist_id] = DecCatchSHD_sub5i[i];
 
+		bm->BlackBook[i][0][SHPcat_id][11][hist_id] = DecCatchSHP_sub1i[i];
+		bm->BlackBook[i][1][SHPcat_id][11][hist_id] = DecCatchSHP_sub2i[i];
+		bm->BlackBook[i][2][SHPcat_id][11][hist_id] = DecCatchSHP_sub3i[i];
+		bm->BlackBook[i][3][SHPcat_id][11][hist_id] = DecCatchSHP_sub4i[i];
+		bm->BlackBook[i][4][SHPcat_id][11][hist_id] = DecCatchSHP_sub5i[i];
+
 		bm->BlackBook[i][0][SHCcat_id][11][hist_id] = DecCatchSHC_sub1i[i];
 		bm->BlackBook[i][1][SHCcat_id][11][hist_id] = DecCatchSHC_sub2i[i];
 		bm->BlackBook[i][2][SHCcat_id][11][hist_id] = DecCatchSHC_sub3i[i];
@@ -5003,7 +5006,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->BlackBook[i][2][MAcat_id][11][hist_id] = DecCatchMA_sub3i[i];
 		bm->BlackBook[i][3][MAcat_id][11][hist_id] = DecCatchMA_sub4i[i];
 		bm->BlackBook[i][4][MAcat_id][11][hist_id] = DecCatchMA_sub5i[i];
-
+		
 		for(ns=0; ns<bm->K_num_subfleet; ns++){
 			this_catch = 0;
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
@@ -5025,7 +5028,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				bm->QuotaAlloc[i][ns][sp][cummonthcatch_id] = bm->BlackBook[i][ns][sp][0][hist_id];
 				this_catch += bm->QuotaAlloc[i][ns][sp][boatcatch_id];
 			}
-			/* Give catch a starting values so can calculate a CPUE index for
+			/* Give catch a starting values so can calculate a CPUE index for 
 			   initial effort allocation
 			*/
 			bm->SUBFLEET_ECONprms[i][ns][CurrentCatch_id] = this_catch;
@@ -5033,7 +5036,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	for(i=0; i<bm->nbox; i++){
-		/* SpatialBlack books */
+		/* SpatialBlack books */	
 		bm->SpatialBlackBook[midwcCEP_id][0][0][i][hist_id] = JanmidwcCEPEffort_sub1i[i];
 		bm->SpatialBlackBook[midwcCEP_id][1][0][i][hist_id] = JanmidwcCEPEffort_sub2i[i];
 		bm->SpatialBlackBook[midwcCEP_id][2][0][i][hist_id] = JanmidwcCEPEffort_sub3i[i];
@@ -9823,7 +9826,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 			bm->ECONexprice[midwcCEP_id][0][ZLcat_id][i][hist_id] = ECONexpriceZLi[i];
 			bm->ECONexprice[midwcCEP_id][0][BDcat_id][i][hist_id] = ECONexpriceBDi[i];
 			bm->ECONexprice[midwcCEP_id][0][MAcat_id][i][hist_id] = ECONexpriceMAi[i];
-
+			
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				for(ns=0; ns<bm->K_num_subfleet; ns++){
 					prop_tow_time[nf][ns][i] = prop_tow_time[nf][0][i];
@@ -9884,7 +9887,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 			for(i=0; i<bm->nbox; i++){
 				this_effort += bm->SpatialBlackBook[nf][ns][0][i][hist_id] * (7.0 / 30.0);
 			}
-			/* Give catch a starting values to effort so can calculate a CPUE index for
+			/* Give catch a starting values to effort so can calculate a CPUE index for 
 			   initial effort allocation - using average per week in first month of
 			   historical data.
 			*/
@@ -9911,7 +9914,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	/* Market parameters */
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		/* Market one */
-		bm->MARKETprms[0][sp][market_intercept_id] = market_intercept1i[sp];
+		bm->MARKETprms[0][sp][market_intercept_id] = market_intercept1i[sp]; 
 		bm->MARKETprms[0][sp][trend_coefft_id] = trend_coefft1i[sp];
 		bm->MARKETprms[0][sp][auto_coefft_id] = auto_coefft1i[sp];
 
@@ -9927,9 +9930,9 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		bm->MARKETmonth[0][sp][9] = Oct_marketcoefft1i[sp];
 		bm->MARKETmonth[0][sp][10] = Nov_marketcoefft1i[sp];
 		bm->MARKETmonth[0][sp][11] = Dec_marketcoefft1i[sp];
-
+		
 		/* Market two */
-		bm->MARKETprms[1][sp][market_intercept_id] = market_intercept2i[sp];
+		bm->MARKETprms[1][sp][market_intercept_id] = market_intercept2i[sp]; 
 		bm->MARKETprms[1][sp][trend_coefft_id] = trend_coefft2i[sp];
 		bm->MARKETprms[1][sp][auto_coefft_id] = auto_coefft2i[sp];
 
@@ -9962,7 +9965,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Initialise subfleet marginal rent and profit */
-	InitialiseSubfleets(bm, llogfp);
+	InitialiseSubfleets(bm, llogfp);	  
 
 	/* Free memory for those parameter arrays no longer needed (as allocated
 	to species/time/cohort specific entries of larger arrays */
@@ -9972,15 +9975,15 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	/* Read economic time series */
 	readEconTimeSeries(bm->forceIfname, "Econ", bm->t_units, &bm->tsGDP);
 
-	if(bm->flagecon_on){
-		/* This test just so can have the FisheryTimeSeries definition here
+	if(bm->flagecon_on){ 
+		/* This test just so can have the FisheryTimeSeries definition here 
 		   (to get this far flagecon_on must be > 0 anyway */
 		FisheryTimeSeries *this_ts = &bm->tsGDP[key_id];
 
 		/* Assign economic property ids (currently only GDP and fuel costs) */
 		bm->GDP_id = -1;
 		bm->FuelCost_id = -1;
-		for(b=0; b<this_ts->ts.nv; b++){
+		for(b=0; b<this_ts->ts.nv; b++){	
 			if(strcmp("GDP",this_ts->ts.varname[b]) == 0){
 				bm->GDP_id = b;
 			} else if(strcmp("FuelCost",this_ts->ts.varname[b]) == 0){
@@ -9998,7 +10001,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		portweight[porti] = 0;
 	}
 
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
+	for(nf=0; nf<bm->K_num_fisheries; nf++){	
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 			/* If no boats in the subfleet currently skip ahead */
 			if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
@@ -10029,7 +10032,8 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		tot_quota_owned = 0;
 		tot_TAC = 0;
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			if(bm->FISHERYprms[nf][flagrecfish_id] < 1){
+			in_quota = bm->inQuota[nf][sp];
+			if(in_quota && (bm->FISHERYprms[nf][flagrecfish_id] < 1)){
 				/* Don't count recfishing in this as only want commercial quota */
 				tot_TAC += bm->TACamt[sp][nf][now_id];
 				for(i=0; i<bm->FISHERYprms[nf][nsubfleets_id]; i++){
@@ -10044,6 +10048,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
 				bm->TACamt[sp][nf][now_id] = 1000000000.0;
+				bm->inQuota[nf][sp] = 0;
 				for(i=0; i<bm->FISHERYprms[nf][nsubfleets_id]; i++){
 					bm->QuotaAlloc[nf][i][sp][owned_id] = 1000000000.0;
 				}
@@ -10059,7 +10064,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 void setEconIndxNameID(MSEBoxModel *bm)
 /* This sets up names of economics performance indices */
 {
-	/* Overall performance measures */
+	/* Overall performance measures */ 
 	sprintf(bm->econindxNAME[fleetnum_id], "%s", "FleetSize");
 	sprintf(bm->econindxNAME[fleet_switch_id], "%s", "GearSwitching");
 	sprintf(bm->econindxNAME[avgboatsze_id], "%s", "AvgBoatSize");
@@ -10173,9 +10178,9 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 						  starting value of previous catch - for calculating quota prices etc */
 						bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += bm->BlackBook[nf][ns][sp][month][hist_id];
 
-						/* Initial marginal profit - boatcatch is from first historic catches
+						/* Initial marginal profit - boatcatch is from first historic catches 
 						(read in from param file) averaged over the year. Soon updated by actual
-						catches or end of historical catches so little impact on projection
+						catches or end of historical catches so little impact on projection 
 						dynamics. FIX - is this true or need to read in season catch for all? */
 						bm->MargProfit[nf][ns][sp][month] = bm->SP_FISHERYprms[spp_id][nf][saleprice_id]
 							- bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] / (bm->QuotaAlloc[nf][ns][sp][boatcatch_id] + small);
@@ -10202,8 +10207,8 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 					rent_scale = 1.0;
 					if(bm->FISHERYprms[nf][nvessel_id] == 1.0)
 						rent_scale = 0.9;
-
-					for(month=0; month<12; month++){
+						
+					for(month=0; month<12; month++){	
 						bm->MargRent[nf][ns][sp][month] = bm->MargProfit[nf][ns][sp][month] - rent_scale * bm->MargProfit[nf][ns][sp][month] / (bm->FISHERYprms[nf][nvessel_id] + small);
 					}
 				}
@@ -10220,7 +10225,7 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 /* Initialise parameter arrays */
 {
 	int nf, ns, i, j, sp, b;
-	int maxmonth = 12;
+	int maxmonth = 12;	
 	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
 
 	if(verbose)
@@ -10249,7 +10254,7 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 					}
 				}
 				for(i=0; i<K_num_sp_econ_prms; i++){
-					bm->QuotaAlloc[nf][ns][sp][i] = 0;
+					bm->QuotaAlloc[nf][ns][sp][i] = 0; 
 				}
 				for(i=0; i<bm->nbox; i++){
 					prop_tow_time[nf][ns][i] = 1.0;
@@ -10259,7 +10264,7 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 				}
 				for(i=0; i<bm->K_num_reg; i++){
 					RegCatch[nf][ns][i][sp] = 0;
-				}
+				}                                                        
 			}
 			for(i=0; i<maxmonth; i++){
 				for(j=0; j<3; j++){
@@ -10302,9 +10307,9 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 			totland[sp][i] = 0;
 			tot_cumcatch[sp][i] = 0;
 			quota_left[sp][i] = 0;
-		}
+		}			
 	}
-
+		
 	for(i=0; i<bm->K_num_ports; i++){
 		portweight[i] = 0;
 	}
@@ -10344,7 +10349,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(LeaseQ_ecoeffti);
 	d_free1d(SaleQ_ecoeffti);
 	d_free1d(TradeQ_ecoeffti);
-	d_free1d(CostTon_ecoeffti);
+	d_free1d(CostTon_ecoeffti);	
 
 	d_free1d(GVP_escalei);
 	d_free1d(RevLand_escalei);
@@ -10356,7 +10361,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(LeaseQ_escalei);
 	d_free1d(SaleQ_escalei);
 	d_free1d(TradeQ_escalei);
-	d_free1d(CostTon_escalei);
+	d_free1d(CostTon_escalei);	
 
 	d_free1d(GVP_escaleBi);
 	d_free1d(RevLand_escaleBi);
@@ -10368,7 +10373,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(LeaseQ_escaleBi);
 	d_free1d(SaleQ_escaleBi);
 	d_free1d(TradeQ_escaleBi);
-	d_free1d(CostTon_escaleBi);
+	d_free1d(CostTon_escaleBi);	
 
 	d_free1d(GVP_ethreshi);
 	d_free1d(RevLand_ethreshi);
@@ -10380,7 +10385,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(LeaseQ_ethreshi);
 	d_free1d(SaleQ_ethreshi);
 	d_free1d(TradeQ_ethreshi);
-	d_free1d(CostTon_ethreshi);
+	d_free1d(CostTon_ethreshi);	
 
 	d_free1d(GVP_eindtypei);
 	d_free1d(RevLand_eindtypei);
@@ -10392,7 +10397,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	d_free1d(LeaseQ_eindtypei);
 	d_free1d(SaleQ_eindtypei);
 	d_free1d(TradeQ_eindtypei);
-	d_free1d(CostTon_eindtypei);
+	d_free1d(CostTon_eindtypei);	
 
 	if(verbose > 1)
 		printf("Free vessel characteristics read-in parameter vectors\n");
@@ -11696,7 +11701,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	if(verbose > 1)
 		printf("Freeing temporal black books\n");
-
+	
 	d_free1d(JanCatchFPL_sub1i);
 	d_free1d(JanCatchFPL_sub2i);
 	d_free1d(JanCatchFPL_sub3i);
@@ -15083,7 +15088,7 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 	if(verbose > 1)
 		printf("Freeing spatial black books\n");
-
+	
 	d_free1d(JanmidwcCEPEffort_sub1i);
 	d_free1d(JanmidwcCEPEffort_sub2i);
 	d_free1d(JanmidwcCEPEffort_sub3i);
@@ -17463,8 +17468,8 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 	if(verbose > 1)
 		printf("Freeing market arrays\n");
 
-	d_free1d(market_intercept1i);
-	d_free1d(market_intercept2i);
+	d_free1d(market_intercept1i); 
+	d_free1d(market_intercept2i); 
 	d_free1d(trend_coefft2i);
 	d_free1d(trend_coefft1i);
 	d_free1d(auto_coefft1i);
@@ -17655,9 +17660,9 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
 
 double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valueName)
 /*  This routine reads parameters value of social and economic models and
-    modelling process according to its name, by searching from the begining of the file.
-
-    Inputs: FILE  *infile:  handle of input file,
+    modelling process according to its name, by searching from the begining of the file. 
+ 
+    Inputs: FILE  *infile:  handle of input file,  
 	 	    char  *valueName: parameter name.
     Output: returned value of the parameter, or 0.0 if it's not found.
  */
@@ -17669,9 +17674,9 @@ double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valu
 
    /* Loop for all lines */
     fseek(infile, 0L, 0);
-    while (fgets(buf, buflen, infile) != NULL) {
+    while (fgets(buf, buflen, infile) != NULL) { 
 	   ch = buf[0];
-	   if ( (ch != '#') && (ch != ' ') &&
+	   if ( (ch != '#') && (ch != ' ') && 
 		(ch != '\n')&& (ch != '\t') )
 	   {  /* it's a parameter line */
 
@@ -17682,10 +17687,10 @@ double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valu
 			if (localecotest > 2)
 				printf("Economics parameter: %s = %s\n", varstr, valuestr);
  			value = (double) atof(valuestr);
-
+			
 			if ((value < 0.0) && (entry_type > no_checking) )
 				quit("Error: Parameter %s with an invalid value: %e\n",varstr, value);
-
+			
 			switch(entry_type){
 			case no_checking:
 			/* No check necessary */
@@ -17711,19 +17716,19 @@ double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valu
 				quit("Error: entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (entry type 3 only makes sense for arrays as it is a sum check, no use for single values)\n", entry_type, valueName);
 				break;
 			}
-
+			
 	        return value;
-	      }
+	      }	  
 	   }
-    }
-    quit("Error: Cannot find harvest or management parameter %s.\n", valueName);
+    } 
+    quit("Error: Cannot find harvest or management parameter %s.\n", valueName); 
     return 0.0;
 }
 
 int readModelEconParameter(MSEBoxModel *bm, char *filename)
 /*  This routine reads all parameters of the economics models
  *
- *  Input:  char *filename: pointer to constant filename
+ *  Input:  char *filename: pointer to constant filename 
  *
  */
 {
@@ -17741,7 +17746,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	int  counter;
 
 	if ((infile = fopen(filename, "rt")) == NULL)
-	{
+	{ 
 	  fprintf(stderr, "Cannot open economics input file. \n");
 	  return FALSE;
 	}
@@ -18276,7 +18281,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	/* Subfleet costs */
 	bm->shorecost = readEconValue(bm->ecotest, infile, integer_check, "shore_costs");
-
+	
 	readkeyprm_darray_checked(infile, no_checking, midwcCEP_varcost, &midwcCEP_varcosti, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, no_checking, jigCEP_varcost, &jigCEP_varcosti, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, no_checking, midwcFP_varcost, &midwcFP_varcosti, &nsubfleet, bm->K_num_subfleet);
@@ -18451,7 +18456,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	bm->effort_reduction = readEconValue(bm->ecotest, infile, proportion_check, "effort_reduction");
 	bm->cripple_nboat = readEconValue(bm->ecotest, infile, proportion_check, "cripple_nboat");
 	bm->cripple_period = (int) readEconValue(bm->ecotest, infile, integer_check, "cripple_period");
-
+	
 	readkeyprm_darray_checked(infile, no_checking, midwcCEP_TolDebt, &midwcCEP_TolDebti, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, no_checking, jigCEP_TolDebt, &jigCEP_TolDebti, &nsubfleet, bm->K_num_subfleet);
 	readkeyprm_darray_checked(infile, no_checking, midwcFP_TolDebt, &midwcFP_TolDebti, &nsubfleet, bm->K_num_subfleet);
@@ -18858,7 +18863,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	bm->tac_trend_Coefft = readEconValue(bm->ecotest, infile, no_checking, "tac_trend_Coefft");
 	bm->const_Coefft = readEconValue(bm->ecotest, infile, no_checking, "const_Coefft");
 	bm->GDP_Coefft = readEconValue(bm->ecotest, infile, no_checking, "GDP_Coefft");
-
+	
 	/* Fleet switching and decomission parameters - from Thebaud et al 2006 and Guyader 2002 */
 	bm->decom_return_coefft = readEconValue(bm->ecotest, infile, no_checking, "decom_return_coefft");
 	bm->resale_coeff = readEconValue(bm->ecotest, infile, no_checking, "resale_coeff");
@@ -18869,7 +18874,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	bm->min_size_buffer = readEconValue(bm->ecotest, infile, no_checking, "min_size_buffer");
 	bm->new_return_coefft = readEconValue(bm->ecotest, infile, no_checking, "new_return_coefft");
 	bm->new_coefft = readEconValue(bm->ecotest, infile, no_checking, "new_coefft");
-
+	
 	/* Buyback parameters */
 	bm->FISHERYprms[midwcCEP_id][buybackdate_id] = readEconValue(bm->ecotest, infile, integer_check, "midwcCEP_buybackdate");
 	bm->FISHERYprms[jigCEP_id][buybackdate_id] = readEconValue(bm->ecotest, infile, integer_check, "jigCEP_buybackdate");
@@ -19035,11 +19040,11 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, integer_check, LeaseQ_eindtype, &LeaseQ_eindtypei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, integer_check, SaleQ_eindtype, &SaleQ_eindtypei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, integer_check, TradeQ_eindtype, &TradeQ_eindtypei, &necolhav, K_ecolharvest_indicators);
-	readkeyprm_darray_checked(infile, integer_check, CostTon_eindtype, &CostTon_eindtypei, &necolhav, K_ecolharvest_indicators);
+	readkeyprm_darray_checked(infile, integer_check, CostTon_eindtype, &CostTon_eindtypei, &necolhav, K_ecolharvest_indicators);	
 
 	printf("**");
 	fflush(stdout);
-
+	
 	readkeyprm_darray_checked(infile, no_checking, GVP_ecoefft, &GVP_ecoeffti, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, RevLand_ecoefft, &RevLand_ecoeffti, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, Revenue_ecoefft, &Revenue_ecoeffti, &necolhav, K_ecolharvest_indicators);
@@ -19050,7 +19055,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, LeaseQ_ecoefft, &LeaseQ_ecoeffti, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, SaleQ_ecoefft, &SaleQ_ecoeffti, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, TradeQ_ecoefft, &TradeQ_ecoeffti, &necolhav, K_ecolharvest_indicators);
-	readkeyprm_darray_checked(infile, no_checking, CostTon_ecoefft, &CostTon_ecoeffti, &necolhav, K_ecolharvest_indicators);
+	readkeyprm_darray_checked(infile, no_checking, CostTon_ecoefft, &CostTon_ecoeffti, &necolhav, K_ecolharvest_indicators);	
 
 	readkeyprm_darray_checked(infile, no_checking, GVP_escale, &GVP_escalei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, RevLand_escale, &RevLand_escalei, &necolhav, K_ecolharvest_indicators);
@@ -19062,7 +19067,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, LeaseQ_escale, &LeaseQ_escalei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, SaleQ_escale, &SaleQ_escalei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, TradeQ_escale, &TradeQ_escalei, &necolhav, K_ecolharvest_indicators);
-	readkeyprm_darray_checked(infile, no_checking, CostTon_escale, &CostTon_escalei, &necolhav, K_ecolharvest_indicators);
+	readkeyprm_darray_checked(infile, no_checking, CostTon_escale, &CostTon_escalei, &necolhav, K_ecolharvest_indicators);	
 
 	readkeyprm_darray_checked(infile, no_checking, GVP_escaleB, &GVP_escaleBi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, RevLand_escaleB, &RevLand_escaleBi, &necolhav, K_ecolharvest_indicators);
@@ -19074,7 +19079,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, LeaseQ_escaleB, &LeaseQ_escaleBi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, SaleQ_escaleB, &SaleQ_escaleBi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, TradeQ_escaleB, &TradeQ_escaleBi, &necolhav, K_ecolharvest_indicators);
-	readkeyprm_darray_checked(infile, no_checking, CostTon_escaleB, &CostTon_escaleBi, &necolhav, K_ecolharvest_indicators);
+	readkeyprm_darray_checked(infile, no_checking, CostTon_escaleB, &CostTon_escaleBi, &necolhav, K_ecolharvest_indicators);	
 
 	readkeyprm_darray_checked(infile, no_checking, GVP_ethresh, &GVP_ethreshi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, RevLand_ethresh, &RevLand_ethreshi, &necolhav, K_ecolharvest_indicators);
@@ -19086,7 +19091,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, LeaseQ_ethresh, &LeaseQ_ethreshi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, SaleQ_ethresh, &SaleQ_ethreshi, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, no_checking, TradeQ_ethresh, &TradeQ_ethreshi, &necolhav, K_ecolharvest_indicators);
-	readkeyprm_darray_checked(infile, no_checking, CostTon_ethresh, &CostTon_ethreshi, &necolhav, K_ecolharvest_indicators);
+	readkeyprm_darray_checked(infile, no_checking, CostTon_ethresh, &CostTon_ethreshi, &necolhav, K_ecolharvest_indicators);	
 
 	printf("**");
 	fflush(stdout);
@@ -19564,7 +19569,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, TowTimenetFDE, &TowTimenetFDEi, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcPWN, &TowTimemidwcPWNi, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, TowTimemowMA, &TowTimemowMAi, &ncells, bm->nbox);
-
+		
 		printf("******");
 		fflush(stdout);
 
@@ -19612,7 +19617,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSSK, &ECONexpriceSSKi, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHP, &ECONexpriceSHPi, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSB, &ECONexpriceSBi, &ncells, bm->nbox);
-
+		
 		printf("**");
 		fflush(stdout);
 
@@ -21040,7 +21045,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("**");
 	fflush(stdout);
-
+	
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFDP_sub1, &JanCatchFDP_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFDP_sub2, &JanCatchFDP_sub2i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFDP_sub3, &JanCatchFDP_sub3i, &nfisheries, bm->K_num_fisheries);
@@ -21697,7 +21702,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("*");
 	fflush(stdout);
-
+	
     readkeyprm_darray_checked(infile, no_checking, JanCatchSP_sub1, &JanCatchSP_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchSP_sub2, &JanCatchSP_sub2i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchSP_sub3, &JanCatchSP_sub3i, &nfisheries, bm->K_num_fisheries);
@@ -23525,7 +23530,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("*");
 	fflush(stdout);
-
+	
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOEffort_sub1, &JanplineFVOEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOEffort_sub2, &JanplineFVOEffort_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOEffort_sub3, &JanplineFVOEffort_sub3i, &ncells, bm->nbox);
@@ -24329,7 +24334,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDEffort_sub3, &DecmidwcFDEffort_sub3i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDEffort_sub4, &DecmidwcFDEffort_sub4i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDEffort_sub5, &DecmidwcFDEffort_sub5i, &ncells, bm->nbox);
-
+	
 	printf("*");
 	fflush(stdout);
 
@@ -24479,7 +24484,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("*");
 	fflush(stdout);
-
+	
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSEffort_sub1, &JandlineFVSEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSEffort_sub2, &JandlineFVSEffort_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSEffort_sub3, &JandlineFVSEffort_sub3i, &ncells, bm->nbox);
@@ -25361,7 +25366,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("**");
 	fflush(stdout);
-
+	
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNEffort_sub1, &JanmidwcPWNEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNEffort_sub2, &JanmidwcPWNEffort_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNEffort_sub3, &JanmidwcPWNEffort_sub3i, &ncells, bm->nbox);
@@ -25953,7 +25958,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("**");
 	fflush(stdout);
-
+	
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOCPUE_sub1, &JanplineFVOCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOCPUE_sub2, &JanplineFVOCPUE_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanplineFVOCPUE_sub3, &JanplineFVOCPUE_sub3i, &ncells, bm->nbox);
@@ -26757,7 +26762,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDCPUE_sub3, &DecmidwcFDCPUE_sub3i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDCPUE_sub4, &DecmidwcFDCPUE_sub4i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, DecmidwcFDCPUE_sub5, &DecmidwcFDCPUE_sub5i, &ncells, bm->nbox);
-
+	
 	printf("**");
 	fflush(stdout);
 
@@ -26907,7 +26912,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("***");
 	fflush(stdout);
-
+	
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSCPUE_sub1, &JandlineFVSCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSCPUE_sub2, &JandlineFVSCPUE_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JandlineFVSCPUE_sub3, &JandlineFVSCPUE_sub3i, &ncells, bm->nbox);
@@ -27789,7 +27794,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 	printf("**");
 	fflush(stdout);
-
+	
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNCPUE_sub1, &JanmidwcPWNCPUE_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNCPUE_sub2, &JanmidwcPWNCPUE_sub2i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcPWNCPUE_sub3, &JanmidwcPWNCPUE_sub3i, &ncells, bm->nbox);
@@ -27941,7 +27946,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 }
 
 /****************************************************************************************************
-Free economic arrays
+Free economic arrays 
 */
 void freeEconomic(MSEBoxModel *bm)
 {
@@ -27956,7 +27961,7 @@ void freeEconomic(MSEBoxModel *bm)
 	d_free1d(any2spare);
 	d_free1d(ax);
 	i_free1d(best_subfleet);
-	i_free2d(boats_free);
+	i_free2d(boats_free); 
 	d_free1d(bx);
 	d_free1d(cx);
 	d_free1d(maxTargetCatch);
@@ -27973,6 +27978,6 @@ void freeEconomic(MSEBoxModel *bm)
 	i_free1d(tempTarget);
 	d_free1d(tradeable_quota);
 	d_free2d(tot_marg_rent);
-
+	
 	return;
 }

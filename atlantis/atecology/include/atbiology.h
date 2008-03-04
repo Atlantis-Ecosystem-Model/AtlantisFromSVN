@@ -3846,7 +3846,7 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp);
 void  EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
 		int nz, int diagstartvar, double dtsz, FILE *llogfp);
 void  Irrig_and_Turb(double *Irrig, double *Turb);
-void  LightProcess(MSEBoxModel *bm, Box *pBox);
+void  LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void  O2DepthProcess( MSEBoxModel *bm, Box *pBox );
 void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
 		int nz, int diagstartvar, double dtsz, FILE *llogfp);

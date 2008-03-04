@@ -218,7 +218,7 @@ Get overall quota prices
 */
 void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 { 
-	int nf, ns, sp, mth, spp_id;
+	int nf, ns, sp, mth, spp_id, in_quota;
 	double totLeasePrice, current_GDP, price_coefft, price_coefftsq, cost_coefft, 
 		prev_fill_coefft, prev_fill_coefftsq, part_fill_coefft,	part_fill_coefftsq, 
 		bind_coefft, tac_trend_coefft, const_coefft, past_cum_catch, this_cum_catch,
@@ -276,6 +276,13 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 				}
 				totLeasePrice = 0;				
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
+					in_quota = bm->inQuota[nf][sp];
+
+					if(!in_quota){
+						/* If not a participant in quota pool for this species don't include it in the calculations */
+						continue;
+					}
+
 					spp_id = bm->SPid[sp];
 					past_cum_catch = 0;
 					this_cum_catch = 0;

@@ -38,7 +38,7 @@
 #include <netcdf.h>
 #include "atlantisboxmodel.h"
 
-void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm)
+void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
 /* name           name of input netCDF file
    dump;          dump number in netCDF file
 */
@@ -113,7 +113,7 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm)
     }
 
     /* Read data */
-    readBMphysData(fid,bm->ncIfdump,bm);
+    readBMphysData(fid,bm->ncIfdump,bm, llogfp);
     readBMTracerData(fid,bm->ncIfdump,bm);
     readBMEpiData(fid,bm->ncIfdump,bm);
 

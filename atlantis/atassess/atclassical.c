@@ -92,7 +92,8 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp)
 			break;
 		}
 
-		Estimate_Other_AssessPrm(bm, sp, indx, ofp);
+		if(assess_flag_sp)
+			Estimate_Other_AssessPrm(bm, sp, indx, ofp);
 	}
 
 	return;
@@ -1493,15 +1494,15 @@ void Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp)
 	if(update_date > 182){
 		/* If restarted records within last 6 months use previous
 		   year's records as more complete */
-		start_N = bm->calcNstart[sp][hist_id];
-		catch_N = bm->calcFnum[sp][hist_id];
-		natDead_N = bm->calcMnum[sp][hist_id];
+		start_N = bm->calcNstart[sp][hist_id] * bm->rand[sp][startN_id][bm->thisyear];
+		catch_N = bm->calcFnum[sp][hist_id] * bm->rand[sp][calcF_id][bm->thisyear];
+		natDead_N = bm->calcMnum[sp][hist_id] * bm->rand[sp][calcM_id][bm->thisyear];
 		mort_scale = 1.0;
 	} else {
 		/* If restart records early each year then current records should be sufficent */
-		start_N = bm->calcNstart[sp][expect_id];
-		catch_N = bm->calcFnum[sp][expect_id];
-		natDead_N = bm->calcMnum[sp][expect_id];
+		start_N = bm->calcNstart[sp][expect_id] * bm->rand[sp][startN_id][bm->thisyear];
+		catch_N = bm->calcFnum[sp][expect_id] * bm->rand[sp][calcF_id][bm->thisyear];
+		natDead_N = bm->calcMnum[sp][expect_id]  * bm->rand[sp][calcM_id][bm->thisyear];
 		mort_scale = 365.0 / (365.0 - update_date);
 	}
 

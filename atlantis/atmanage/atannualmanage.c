@@ -136,7 +136,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 {
 	int sp, nid, sp_basket_mem, tier, nf, spid, flag_sp, flagrecfish,
 		co_sp, co_sp2, co_TYPE, dont_scale, dont_scale2, do_assess, assess_flag_sp,
-		cue_spatial_closure, bim;
+		cue_spatial_closure, bim, in_quota;
 	double RBC_scale, BrefA, BrefB, BrefC, BrefD, Bcurr, FrefA, Fcurr, M, Ccurr, 
 		Cslope, Num_yr, CPUE_now, CPUE_start, CPUE_ratio, FTARG, RBC, Blim, FrefC,
 		totTAC, TACorig, TAC_prop, TAC_scale, RBC_alloc, olddiff, newdiff,
@@ -311,7 +311,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		totTAC = 0;
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
-			if(!flagrecfish){
+			in_quota = bm->inQuota[nf][sp];
+			if(!flagrecfish && in_quota){
 				/* Don't include recfishing in quota allocation for now (as often not quota-ed)
 				FIX - may have to change this if recfishing becomes quota allocated group 
 				*/
@@ -363,7 +364,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		RBC_alloc = 0;
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
-			if(!flagrecfish){
+			in_quota = bm->inQuota[nf][sp];
+			if(!flagrecfish && in_quota){
 				/* Don't include recfishing in quota allocation for now (as often not quota-ed)
 				FIX - may have to change this if recfishing becomes quota allocated group 
 				*/
@@ -392,7 +394,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			*/
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
-				if(!flagrecfish){
+				in_quota = bm->inQuota[nf][sp];
+				if(!flagrecfish && in_quota){
 					/* Don't include recfishing in quota allocation for now (as often not quota-ed)
 					FIX - may have to change this if recfishing becomes quota allocated group 
 					*/
@@ -568,7 +571,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				fprintf(llogfp,"Time: %e %s", bm->dayt, bm->spNAME[spid]);
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
 					flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
-					if(!flagrecfish){
+					in_quota = bm->inQuota[nf][sp];
+					if(!flagrecfish && in_quota){
 						/* Don't include recfishing in quota allocation for now (as often not quota-ed)
 						FIX - may have to change this if recfishing becomes quota allocated group 
 						*/
@@ -605,7 +609,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		end_trigger_tripped, flagTACchange, flagseasonal, flagSEASONchange, fishstartday, snid,
 		fishendday, season_length, new_length, high_trigger_tripped, high_end_trigger_tripped,
 		chrt, TAC_num_changes, i, past_change, now_change, n, fished_chrt, flag_sp,	sn, rn, den,
-		pid, sid, pseudo_survey_trip;
+		pid, sid, pseudo_survey_trip, in_quota;
 	double FC_restrict, FC_period, FC_period2, EFF_scale, FC_thresh, startpop, fishnowpop,
 		step1, TACorig, TAC_scale, SEASON_scale, tempendday, newfishendday, FC_high_thresh,
 		end_date, TACmultA, TACmultB, TACstart, TACperiod, regtot;
@@ -665,9 +669,14 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 							high_trigger_tripped = 0;
 						}
 					}
-					//if(bm->dayt > 1090 && (sp == FDS_id || sp == FDD_id || sp == FDB_id || sp == FSL_id))
-					//fprintf(llogfp, "time: %e, species: %d, trigger_tripped: %d, startpop: %f, fishnowpop: %f, FC_thresh: %e\n",
-					//	bm->dayt, nid, trigger_tripped, startpop, fishnowpop, FC_thresh);
+				
+					/*
+					if((sp == ZLcat_id) && (fishery_id == midwcZL_id)){
+						fprintf(llogfp, "time: %e, species: %s, trigger_tripped: %d, startpop: %f, fishnowpop: %f, FC_thresh: %e\n",
+							bm->dayt, bm->spNAME[nid], trigger_tripped, startpop, fishnowpop, FC_thresh);
+					}
+					*/
+									
 				}
 			}
 
@@ -693,8 +702,12 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 				/* Use assessment model output */
 					EFF_scale = bm->TAC_trigger[fishery_id][triggered_scalar_id];
 
-				//fprintf(llogfp,"bm->TAC_trigger[%d][target_day_i]: %e, step1: %e, FC_restrict: %e, EFF_scale: %e\n",
-				//	fishery_id, bm->TAC_trigger[fishery_id][target_day_id], step1, FC_restrict, EFF_scale);
+				/*
+				if(fishery_id == midwcZL_id){
+					fprintf(llogfp,"%e %s bm->TAC_trigger[target_day_i]: %e (trigger_tripped: %d), step1: %e, FC_restrict: %e, EFF_scale: %e\n",
+						bm->dayt, bm->fisheryNAME[fishery_id], bm->TAC_trigger[fishery_id][target_day_id], trigger_tripped, step1, FC_restrict, EFF_scale);
+				}
+				*/
 			} else {
 				bm->TAC_trigger[fishery_id][target_day_id] = 0.0;
 				EFF_scale = 1.0;
@@ -812,6 +825,11 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		/* Apply TAC adjustment to give the new TAC */
 			for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){ 
 				/* Update annual reporting and storage of old quotas */
+				in_quota = bm->inQuota[nf][sp];
+				if(!in_quota){
+					/* If not participating in the quota pool skip on */
+					continue;
+				}
 				bm->TACamt[sp][fishery_id][old_id] = bm->TACamt[sp][fishery_id][now_id];
 
 				/* Get forced species specific TAC scaling */

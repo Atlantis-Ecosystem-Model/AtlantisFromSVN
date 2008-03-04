@@ -64,6 +64,7 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 			switch(j)
 				{
 				case PLinv_id:  
+				case DFinv_id:  
 				case PSinv_id:  
 				case MBpred_id:  /* Phytoplankton and Microphytobenthos */
 					eatnetwk[j+1][z] = 0;
@@ -182,6 +183,8 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 				case REPeata_id:
 				case WHBeatj_id:
 				case WHBeata_id:
+				case WHSeatj_id:
+				case WHSeata_id:
 				case WHTeatj_id:
 				case WHTeata_id:
 				case WDGeatj_id:
@@ -215,6 +218,10 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 					exportnetwk[j+1][z] = 0;
 					importnetwk[j+1][z] = detrit_import[sp-DLinv_id][z];
 					respnetwk[j+1][z] = 0;
+					break;
+				case DCpred_id:
+				case DCsedpred_id:
+					/* Nothing to do as carrion spread across the other detritus groups */
 					break;
 				default:
 					quit("No such species network id defined (%d) - how did it get here?\n", j);

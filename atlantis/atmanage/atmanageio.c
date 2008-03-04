@@ -334,7 +334,7 @@ void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 
 void writeAnnTAC(FILE *fid, MSEBoxModel *bm)
 {
-    int sp, flag_sp, spid, nf, flagrecfish;
+    int sp, flag_sp, spid, nf, flagrecfish, in_quota;
 	double totTAC;
 
 	if( verbose > 1)
@@ -351,7 +351,8 @@ void writeAnnTAC(FILE *fid, MSEBoxModel *bm)
 			totTAC = 0;
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
-				if(!flagrecfish){
+				in_quota = bm->inQuota[nf][sp];
+				if(!flagrecfish && in_quota){
 					/* Don't include recfishing in quota allocation for now (as often not quota-ed)
 					FIX - may have to change this if recfishing becomes quota allocated group 
 					*/
