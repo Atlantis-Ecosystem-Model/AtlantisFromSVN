@@ -110,9 +110,9 @@ readBMFisheriesInfo(int fid, MSEBoxModel *bm)
     idlist = i_alloc1d(nvars);
     n = ncvarfind(fid,2,dims,"bmtype","statistics",idlist);
     if( n < 1 )
-	warn("readBMFisheriesInfo: No fisheries statistics\n");
+		warn("readBMFisheriesInfo: No fisheries statistics\n");
     if( verbose > 1 )
-	fprintf(stderr,"readBMFisheriesInfo: %ld fisheries statistics\n",n);
+		fprintf(stderr,"readBMFisheriesInfo: %ld fisheries statistics\n",n);
     
     /* Allocate space for statistics info */
     if( (bm->finfo=(FstatInfo *)malloc(n*sizeof(FstatInfo))) == NULL )

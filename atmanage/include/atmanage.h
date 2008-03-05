@@ -7,7 +7,7 @@
  *
  *    16/8/2004 Cut back to include only those integers and doubles actually
  *                 used in msemanage.c
- *         
+ *
  *              21/9/2004 Renamed FSL, FSO, FSF, FST and FSG to generic names so apply to
  *       other models/generic case.
  *       FSL -> FDC  (Ling -> Demersal_DC_Fish)
@@ -36,16 +36,17 @@
 #include <atlantisboxmodel.h>
 
 /***********************************************************************************
-Modelling variables for control of processes within the model 
+Modelling variables for control of processes within the model
 */
 
 extern int **catchind, *flagdropeffort, *SP_of_Concerni, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange, 
+extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***SWEPTchange, ***selectivity, ***Effort_hdistrib,
 	**mEff, **FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale, ***CAPchange,
-	**CatchSum, **gear_conflict, *oldFishEndDay, *scale_effort, *prev_mult,**origEffort_vdistrib;
+	**CatchSum, **gear_conflict, *oldFishEndDay, *scale_effort, *prev_mult,**origEffort_vdistrib, **FC_case;
+
 
 /* External parameters */
 
@@ -134,8 +135,8 @@ extern int
 	MicroPB_Cover_i,
 	Macroalgae_Cover_i,
 	Oxygen_i,
-	Si_i, 
-	Det_Si_i, 
+	Si_i,
+	Det_Si_i,
 	Light_i,
 	Temp_i,
 	DiatomProd_i,
@@ -378,7 +379,7 @@ extern int
 	Demersal_F_Fish7_StructN_i,
 	Demersal_F_Fish8_StructN_i,
 	Demersal_F_Fish9_StructN_i,
-	Demersal_F_Fish10_StructN_i, 
+	Demersal_F_Fish10_StructN_i,
 	Demersal_M_Fish1_StructN_i,
 	Demersal_M_Fish2_StructN_i,
 	Demersal_M_Fish3_StructN_i,
@@ -479,7 +480,7 @@ extern int
 	Penguin8_StructN_i,
 	Penguin9_StructN_i,
 	Penguin10_StructN_i,
-	Reptile1_StructN_i, 
+	Reptile1_StructN_i,
 	Reptile2_StructN_i,
 	Reptile3_StructN_i,
 	Reptile4_StructN_i,
@@ -489,7 +490,7 @@ extern int
 	Reptile8_StructN_i,
 	Reptile9_StructN_i,
 	Reptile10_StructN_i,
-	Pinniped1_StructN_i, 
+	Pinniped1_StructN_i,
 	Pinniped2_StructN_i,
 	Pinniped3_StructN_i,
 	Pinniped4_StructN_i,
@@ -499,7 +500,7 @@ extern int
 	Pinniped8_StructN_i,
 	Pinniped9_StructN_i,
 	Pinniped10_StructN_i,
-	Dugong1_StructN_i, 
+	Dugong1_StructN_i,
 	Dugong2_StructN_i,
 	Dugong3_StructN_i,
 	Dugong4_StructN_i,
@@ -509,7 +510,7 @@ extern int
 	Dugong8_StructN_i,
 	Dugong9_StructN_i,
 	Dugong10_StructN_i,
-	Whale_Tooth1_StructN_i, 
+	Whale_Tooth1_StructN_i,
 	Whale_Tooth2_StructN_i,
 	Whale_Tooth3_StructN_i,
 	Whale_Tooth4_StructN_i,
@@ -519,7 +520,7 @@ extern int
 	Whale_Tooth8_StructN_i,
 	Whale_Tooth9_StructN_i,
 	Whale_Tooth10_StructN_i,
-	Whale_Baleen1_StructN_i, 
+	Whale_Baleen1_StructN_i,
 	Whale_Baleen2_StructN_i,
 	Whale_Baleen3_StructN_i,
 	Whale_Baleen4_StructN_i,
@@ -529,7 +530,7 @@ extern int
 	Whale_Baleen8_StructN_i,
 	Whale_Baleen9_StructN_i,
 	Whale_Baleen10_StructN_i,
-	Whale_Small1_StructN_i, 
+	Whale_Small1_StructN_i,
 	Whale_Small2_StructN_i,
 	Whale_Small3_StructN_i,
 	Whale_Small4_StructN_i,
@@ -829,7 +830,7 @@ extern int
 	Penguin8_ResN_i,
 	Penguin9_ResN_i,
 	Penguin10_ResN_i,
-	Reptile1_ResN_i, 
+	Reptile1_ResN_i,
 	Reptile2_ResN_i,
 	Reptile3_ResN_i,
 	Reptile4_ResN_i,
@@ -839,7 +840,7 @@ extern int
 	Reptile8_ResN_i,
 	Reptile9_ResN_i,
 	Reptile10_ResN_i,
-	Pinniped1_ResN_i, 
+	Pinniped1_ResN_i,
 	Pinniped2_ResN_i,
 	Pinniped3_ResN_i,
 	Pinniped4_ResN_i,
@@ -849,7 +850,7 @@ extern int
 	Pinniped8_ResN_i,
 	Pinniped9_ResN_i,
 	Pinniped10_ResN_i,
-	Dugong1_ResN_i, 
+	Dugong1_ResN_i,
 	Dugong2_ResN_i,
 	Dugong3_ResN_i,
 	Dugong4_ResN_i,
@@ -859,7 +860,7 @@ extern int
 	Dugong8_ResN_i,
 	Dugong9_ResN_i,
 	Dugong10_ResN_i,
-	Whale_Tooth1_ResN_i, 
+	Whale_Tooth1_ResN_i,
 	Whale_Tooth2_ResN_i,
 	Whale_Tooth3_ResN_i,
 	Whale_Tooth4_ResN_i,
@@ -869,7 +870,7 @@ extern int
 	Whale_Tooth8_ResN_i,
 	Whale_Tooth9_ResN_i,
 	Whale_Tooth10_ResN_i,
-	Whale_Baleen1_ResN_i, 
+	Whale_Baleen1_ResN_i,
 	Whale_Baleen2_ResN_i,
 	Whale_Baleen3_ResN_i,
 	Whale_Baleen4_ResN_i,
@@ -879,7 +880,7 @@ extern int
 	Whale_Baleen8_ResN_i,
 	Whale_Baleen9_ResN_i,
 	Whale_Baleen10_ResN_i,
-	Whale_Small1_ResN_i, 
+	Whale_Small1_ResN_i,
 	Whale_Small2_ResN_i,
 	Whale_Small3_ResN_i,
 	Whale_Small4_ResN_i,
@@ -1179,7 +1180,7 @@ extern int
 	Penguin8_Nums_i,
 	Penguin9_Nums_i,
 	Penguin10_Nums_i,
-	Reptile1_Nums_i, 
+	Reptile1_Nums_i,
 	Reptile2_Nums_i,
 	Reptile3_Nums_i,
 	Reptile4_Nums_i,
@@ -1189,7 +1190,7 @@ extern int
 	Reptile8_Nums_i,
 	Reptile9_Nums_i,
 	Reptile10_Nums_i,
-	Pinniped1_Nums_i, 
+	Pinniped1_Nums_i,
 	Pinniped2_Nums_i,
 	Pinniped3_Nums_i,
 	Pinniped4_Nums_i,
@@ -1199,7 +1200,7 @@ extern int
 	Pinniped8_Nums_i,
 	Pinniped9_Nums_i,
 	Pinniped10_Nums_i,
-	Dugong1_Nums_i, 
+	Dugong1_Nums_i,
 	Dugong2_Nums_i,
 	Dugong3_Nums_i,
 	Dugong4_Nums_i,
@@ -1209,7 +1210,7 @@ extern int
 	Dugong8_Nums_i,
 	Dugong9_Nums_i,
 	Dugong10_Nums_i,
-	Whale_Tooth1_Nums_i, 
+	Whale_Tooth1_Nums_i,
 	Whale_Tooth2_Nums_i,
 	Whale_Tooth3_Nums_i,
 	Whale_Tooth4_Nums_i,
@@ -1219,7 +1220,7 @@ extern int
 	Whale_Tooth8_Nums_i,
 	Whale_Tooth9_Nums_i,
 	Whale_Tooth10_Nums_i,
-	Whale_Baleen1_Nums_i, 
+	Whale_Baleen1_Nums_i,
 	Whale_Baleen2_Nums_i,
 	Whale_Baleen3_Nums_i,
 	Whale_Baleen4_Nums_i,
@@ -1229,7 +1230,7 @@ extern int
 	Whale_Baleen8_Nums_i,
 	Whale_Baleen9_Nums_i,
 	Whale_Baleen10_Nums_i,
-	Whale_Small1_Nums_i, 
+	Whale_Small1_Nums_i,
 	Whale_Small2_Nums_i,
 	Whale_Small3_Nums_i,
 	Whale_Small4_Nums_i,
@@ -1529,7 +1530,7 @@ extern int
 	Penguin8_Eat_i,
 	Penguin9_Eat_i,
 	Penguin10_Eat_i,
-	Reptile1_Eat_i, 
+	Reptile1_Eat_i,
 	Reptile2_Eat_i,
 	Reptile3_Eat_i,
 	Reptile4_Eat_i,
@@ -1539,7 +1540,7 @@ extern int
 	Reptile8_Eat_i,
 	Reptile9_Eat_i,
 	Reptile10_Eat_i,
-	Pinniped1_Eat_i, 
+	Pinniped1_Eat_i,
 	Pinniped2_Eat_i,
 	Pinniped3_Eat_i,
 	Pinniped4_Eat_i,
@@ -1549,7 +1550,7 @@ extern int
 	Pinniped8_Eat_i,
 	Pinniped9_Eat_i,
 	Pinniped10_Eat_i,
-	Dugong1_Eat_i, 
+	Dugong1_Eat_i,
 	Dugong2_Eat_i,
 	Dugong3_Eat_i,
 	Dugong4_Eat_i,
@@ -1559,7 +1560,7 @@ extern int
 	Dugong8_Eat_i,
 	Dugong9_Eat_i,
 	Dugong10_Eat_i,
-	Whale_Tooth1_Eat_i, 
+	Whale_Tooth1_Eat_i,
 	Whale_Tooth2_Eat_i,
 	Whale_Tooth3_Eat_i,
 	Whale_Tooth4_Eat_i,
@@ -1569,7 +1570,7 @@ extern int
 	Whale_Tooth8_Eat_i,
 	Whale_Tooth9_Eat_i,
 	Whale_Tooth10_Eat_i,
-	Whale_Baleen1_Eat_i, 
+	Whale_Baleen1_Eat_i,
 	Whale_Baleen2_Eat_i,
 	Whale_Baleen3_Eat_i,
 	Whale_Baleen4_Eat_i,
@@ -1579,7 +1580,7 @@ extern int
 	Whale_Baleen8_Eat_i,
 	Whale_Baleen9_Eat_i,
 	Whale_Baleen10_Eat_i,
-	Whale_Small1_Eat_i, 
+	Whale_Small1_Eat_i,
 	Whale_Small2_Eat_i,
 	Whale_Small3_Eat_i,
 	Whale_Small4_Eat_i,
@@ -1879,7 +1880,7 @@ extern int
 	Penguin8_Growth_i,
 	Penguin9_Growth_i,
 	Penguin10_Growth_i,
-	Reptile1_Growth_i, 
+	Reptile1_Growth_i,
 	Reptile2_Growth_i,
 	Reptile3_Growth_i,
 	Reptile4_Growth_i,
@@ -1889,7 +1890,7 @@ extern int
 	Reptile8_Growth_i,
 	Reptile9_Growth_i,
 	Reptile10_Growth_i,
-	Pinniped1_Growth_i, 
+	Pinniped1_Growth_i,
 	Pinniped2_Growth_i,
 	Pinniped3_Growth_i,
 	Pinniped4_Growth_i,
@@ -1899,7 +1900,7 @@ extern int
 	Pinniped8_Growth_i,
 	Pinniped9_Growth_i,
 	Pinniped10_Growth_i,
-	Dugong1_Growth_i, 
+	Dugong1_Growth_i,
 	Dugong2_Growth_i,
 	Dugong3_Growth_i,
 	Dugong4_Growth_i,
@@ -1909,7 +1910,7 @@ extern int
 	Dugong8_Growth_i,
 	Dugong9_Growth_i,
 	Dugong10_Growth_i,
-	Whale_Tooth1_Growth_i, 
+	Whale_Tooth1_Growth_i,
 	Whale_Tooth2_Growth_i,
 	Whale_Tooth3_Growth_i,
 	Whale_Tooth4_Growth_i,
@@ -1919,7 +1920,7 @@ extern int
 	Whale_Tooth8_Growth_i,
 	Whale_Tooth9_Growth_i,
 	Whale_Tooth10_Growth_i,
-	Whale_Baleen1_Growth_i, 
+	Whale_Baleen1_Growth_i,
 	Whale_Baleen2_Growth_i,
 	Whale_Baleen3_Growth_i,
 	Whale_Baleen4_Growth_i,
@@ -1929,7 +1930,7 @@ extern int
 	Whale_Baleen8_Growth_i,
 	Whale_Baleen9_Growth_i,
 	Whale_Baleen10_Growth_i,
-	Whale_Small1_Growth_i, 
+	Whale_Small1_Growth_i,
 	Whale_Small2_Growth_i,
 	Whale_Small3_Growth_i,
 	Whale_Small4_Growth_i,
@@ -1944,7 +1945,7 @@ extern int
 	Light_Adaptn_MB_i,
 	Light_Adaptn_DF_i,
 	Chl_a_i,
-	Recyc_N_i, 
+	Recyc_N_i,
 	Don_Prod_i,
 	Planktiv_S_Fish1_Catch_i,
 	Planktiv_S_Fish2_Catch_i,
@@ -2236,7 +2237,7 @@ extern int
 	Penguin8_Catch_i,
 	Penguin9_Catch_i,
 	Penguin10_Catch_i,
-	Reptile1_Catch_i, 
+	Reptile1_Catch_i,
 	Reptile2_Catch_i,
 	Reptile3_Catch_i,
 	Reptile4_Catch_i,
@@ -2246,7 +2247,7 @@ extern int
 	Reptile8_Catch_i,
 	Reptile9_Catch_i,
 	Reptile10_Catch_i,
-	Pinniped1_Catch_i, 
+	Pinniped1_Catch_i,
 	Pinniped2_Catch_i,
 	Pinniped3_Catch_i,
 	Pinniped4_Catch_i,
@@ -2256,7 +2257,7 @@ extern int
 	Pinniped8_Catch_i,
 	Pinniped9_Catch_i,
 	Pinniped10_Catch_i,
-	Dugong1_Catch_i, 
+	Dugong1_Catch_i,
 	Dugong2_Catch_i,
 	Dugong3_Catch_i,
 	Dugong4_Catch_i,
@@ -2266,7 +2267,7 @@ extern int
 	Dugong8_Catch_i,
 	Dugong9_Catch_i,
 	Dugong10_Catch_i,
-	Whale_Tooth1_Catch_i, 
+	Whale_Tooth1_Catch_i,
 	Whale_Tooth2_Catch_i,
 	Whale_Tooth3_Catch_i,
 	Whale_Tooth4_Catch_i,
@@ -2276,7 +2277,7 @@ extern int
 	Whale_Tooth8_Catch_i,
 	Whale_Tooth9_Catch_i,
 	Whale_Tooth10_Catch_i,
-	Whale_Baleen1_Catch_i, 
+	Whale_Baleen1_Catch_i,
 	Whale_Baleen2_Catch_i,
 	Whale_Baleen3_Catch_i,
 	Whale_Baleen4_Catch_i,
@@ -2286,7 +2287,7 @@ extern int
 	Whale_Baleen8_Catch_i,
 	Whale_Baleen9_Catch_i,
 	Whale_Baleen10_Catch_i,
-	Whale_Small1_Catch_i, 
+	Whale_Small1_Catch_i,
 	Whale_Small2_Catch_i,
 	Whale_Small3_Catch_i,
 	Whale_Small4_Catch_i,
@@ -2586,7 +2587,7 @@ extern int
 	Penguin8_Discards_i,
 	Penguin9_Discards_i,
 	Penguin10_Discards_i,
-	Reptile1_Discards_i, 
+	Reptile1_Discards_i,
 	Reptile2_Discards_i,
 	Reptile3_Discards_i,
 	Reptile4_Discards_i,
@@ -2596,7 +2597,7 @@ extern int
 	Reptile8_Discards_i,
 	Reptile9_Discards_i,
 	Reptile10_Discards_i,
-	Pinniped1_Discards_i, 
+	Pinniped1_Discards_i,
 	Pinniped2_Discards_i,
 	Pinniped3_Discards_i,
 	Pinniped4_Discards_i,
@@ -2606,7 +2607,7 @@ extern int
 	Pinniped8_Discards_i,
 	Pinniped9_Discards_i,
 	Pinniped10_Discards_i,
-	Dugong1_Discards_i, 
+	Dugong1_Discards_i,
 	Dugong2_Discards_i,
 	Dugong3_Discards_i,
 	Dugong4_Discards_i,
@@ -2616,7 +2617,7 @@ extern int
 	Dugong8_Discards_i,
 	Dugong9_Discards_i,
 	Dugong10_Discards_i,
-	Whale_Tooth1_Discards_i, 
+	Whale_Tooth1_Discards_i,
 	Whale_Tooth2_Discards_i,
 	Whale_Tooth3_Discards_i,
 	Whale_Tooth4_Discards_i,
@@ -2626,7 +2627,7 @@ extern int
 	Whale_Tooth8_Discards_i,
 	Whale_Tooth9_Discards_i,
 	Whale_Tooth10_Discards_i,
-	Whale_Baleen1_Discards_i, 
+	Whale_Baleen1_Discards_i,
 	Whale_Baleen2_Discards_i,
 	Whale_Baleen3_Discards_i,
 	Whale_Baleen4_Discards_i,
@@ -2636,7 +2637,7 @@ extern int
 	Whale_Baleen8_Discards_i,
 	Whale_Baleen9_Discards_i,
 	Whale_Baleen10_Discards_i,
-	Whale_Small1_Discards_i, 
+	Whale_Small1_Discards_i,
 	Whale_Small2_Discards_i,
 	Whale_Small3_Discards_i,
 	Whale_Small4_Discards_i,
@@ -3591,7 +3592,7 @@ extern int
 	Tot_Effort_Recfish_i;
 
 /*************************************************************************************
-Model  Parameters 
+Model  Parameters
 */
 
 double k_mismatch, k_pattern, k_patches, k_proprecfish;
@@ -3604,7 +3605,7 @@ int DISCRD_changes, Q_changes, POP_changes, tsCatchwarned, tsDiscardwarned, firs
 	mFC_max_num_changes, mFC_changes, CAP_max_num_changes, max_co_sp, TAC_changes, TAC_max_num_changes;
 
 /**************************************************************************
-  Function prototypes 
+  Function prototypes
 */
 
 /* Harvesting routines */
@@ -3615,7 +3616,7 @@ void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FC
        double *FCpressure, double *FCdisplaced, int *new_fish_loc, FILE *llogfp);
 void UpdatePortPopulation(MSEBoxModel *bm, FILE *llogfp);
 
-double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel, 
+double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel,
           double prop_pop_fish, FILE *llogfp);
 double Endangered_check(MSEBoxModel *bm, int fishery_id, double EFF_scale1, int *end_trigger_tripped, FILE *llogfp);
 double ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);

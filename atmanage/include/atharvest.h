@@ -10,7 +10,7 @@
  */
 
 /***********************************************************************************
-Modelling variables for control of processes within the model 
+Modelling variables for control of processes within the model
 */
 
 extern int **catchind, **BoxKeyMap, *MPAKeyMap, *checkedbox;
@@ -20,13 +20,14 @@ extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, *
 	***EFFORTchange, ***Pchange, ***MPAchange, ***SWEPTchange, **FC_hdistrib, **effort_scale,
 	***selectivity, ***Effort_hdistrib,***CAPchange,**origEffort_vdistrib;
 
+
 extern double H2Otemp, sec_in_tsz, tot_model_area;
 
 /*************************************************************************************
-Model  Parameters 
+Model  Parameters
 */
 /* From biological library */
-extern double k_wetdry, X_CN;  
+extern double k_wetdry, X_CN;
 
 /* From atmanage.h */
 extern int tsCatchwarned, tsDiscardwarned, first_data_done;

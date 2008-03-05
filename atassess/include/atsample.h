@@ -3600,6 +3600,7 @@ extern int
 	Tot_Effort_Recfish_i;
 
 /********************************************************************/
+//TODO: Why are these not stored in the box model? 
 
 /* Index arrays */
 extern int    *SPfishedid;
@@ -3867,6 +3868,7 @@ void    readAssessParams1st(char *name, MSEBoxModel *bm);
 void    readAssessParams2nd(char *name, MSEBoxModel *bm);
 void	readRandParams(char *name, MSEBoxModel *bm, int numsamples, int numyr);
 void    setConstantSampleID(MSEBoxModel *bm);
+void	allocateArrays(MSEBoxModel *bm);
 
 /* SampDemersal_DC routines */
 void    CharismaticEstimates(MSEBoxModel *bm,  FILE *ofp);

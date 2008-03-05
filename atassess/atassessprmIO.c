@@ -1,4 +1,6 @@
-/*********************************************************************
+/*******************************************************************//**
+\file
+\brief Routine to read sampling model parameters.
 
     File:           atassessprmIO.c
     
@@ -67,15 +69,15 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
 
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
-	quit("readAssessModelParams: Can't open %s\n",name);
+		quit("readAssessModelParams: Can't open %s\n",name);
     
     if( verbose )
-	fprintf(stderr,"readAssessModelParams: reading from %s\n",name);
+		fprintf(stderr,"readAssessModelParams: reading from %s\n",name);
     
     /* Print a heading on stdout if verbose enough */
     if( verbose > 1 ) {
-	printf("# Assessment parameters\n");
-	keyprm_verbose = max(0,verbose - 2);
+		printf("# Assessment parameters\n");
+		keyprm_verbose = max(0,verbose - 2);
     }
 
     /* This is where the parameters are read. */
