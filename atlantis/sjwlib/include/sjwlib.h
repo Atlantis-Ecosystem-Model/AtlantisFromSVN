@@ -1,14 +1,14 @@
 /*********************************************************************
 
     File:           sjwlib.h
-    
+
     Created:        Mon May 24 14:49:22 EST 1993
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Include file for general purpose library
-    
+
     Revisions:      18/06/97 JRW
 		    Added dumfile.h
 
@@ -29,6 +29,7 @@
 #define isnan _isnan
 #endif
 
+
 /* Useful defines */
 #if !defined(PI)
 #define PI (3.14159265358979323846)
@@ -39,11 +40,11 @@
 #endif
 
 #if !defined(max)
-#define max(x,y) ((x)>(y) ? (x) : (y) ) 
+#define max(x,y) ((x)>(y) ? (x) : (y) )
 #endif
 
 #if !defined(min)
-#define min(x,y) ((x)<(y) ? (x) : (y) ) 
+#define min(x,y) ((x)<(y) ? (x) : (y) )
 #endif
 
 /* Maximum length of an input line */
@@ -67,7 +68,7 @@
 /* Prototypes */
 void	quit(char *format, ...);
 void	warn(char *format, ...);
-void	dspline(double *x, double *y, long n, int derivspec, 
+void	dspline(double *x, double *y, long n, int derivspec,
 		double start_deriv, double end_deriv, double *ydd);
 void	dsplint(double *xa, double *ya, double *ydd, long n, double x,
 		double *y);
@@ -116,7 +117,7 @@ double water_vapourp(double t);
 double ppbfetch(int useuv, double dir, double u, double v, double x, double y);
 double inv_robbins(double x1, double y1, double z1, double x2, double y2, double z2,
               double a, double ecs);
-double inv_sodanos(double x1, double y1, double x2, double y2, 
+double inv_sodanos(double x1, double y1, double x2, double y2,
               double a, double ecs);
 double inv_sodanos_angles(double x1, double y1, double x2, double y2,
                  double a, double e2, double *raz);
