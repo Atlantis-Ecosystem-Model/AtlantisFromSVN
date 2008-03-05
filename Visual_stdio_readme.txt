@@ -1,6 +1,16 @@
 Building Atlantis using visual studio.net 2003
 
-1. Edit the environment_variables.bat file.
+1. Make sure that setx.exe is installed.
+
+	Simly type setx in a command windows - if it spits an error then go to the following url:
+	http://www.microsoft.com/downloads/details.aspx?FamilyID=DC2D3339-8F36-4FBA-A406-2A2A2AD7208C&displaylang=en
+	
+	and install the package to somewhere sensible like C:\Program Files\Support Tools.
+	
+	Once setx has been installed you will need to add the C:\Program Files\Support Tools folder to the path environment variable. Note after you do this you
+	will need to close your command window and open it again. Check that setx is now recognised by typing setx. It should provide you with usage information now.
+	
+2. Edit the environment_variables.bat file.
 
 	This bat file needs to be run to set your environment variables to include a path to all the .h file and .lib files.
 	This means you only have to add one path to the visual studio c++ folders for the include and library files.
@@ -44,17 +54,6 @@ Building Atlantis using visual studio.net 2003
 		once upon startup - so if you change then you need to restart for the changes to take effect
 	)
 		
-2. Create folders for each of the libraries in atlantis.
-
-	Go to the atlantis directory where you have installed the source code. Create a folder called atlib and then within this folder create the following folders:
-		atlantis
-		atassess
-		atecology
-		atecomonic
-		atphyics
-		atmanage
-		atlantisUtil
-		atlantisTestSuite
 	
 	
 2. Create a new Blank Solution called atlantis. 
@@ -86,7 +85,7 @@ Building Atlantis using visual studio.net 2003
 	with one solution that contains all your atlantis projects.
 	
 	When you create a project for each of the libraries the project name should be the name of the library. For example for the atassess library 
-	the project name should be atassess and the location should be atlantis\atlib\atassess. 
+	the project name should be atassess and the location should be atlantis\atlib 
 	
 	The project type should be "Visual C++ Projects\Win32" and Win32 Console Project. 
 	One the next screen click the "Application Settings" link and select "static library" and ensure the precompiled header tick box is not ticked.
@@ -109,9 +108,13 @@ Building Atlantis using visual studio.net 2003
 	
 	Copy and paste the following into the Additional Options box:
 	
-	netcdfs.lib sjwlib.lib tre.lib atlantisUtil.lib atphysics.lib atecology.lib atassess.lib atmanage.lib 
-	ateconomic.lib /nologo /subsystem:console /incremental:yes /pdb:"Debug/atlantismain.pdb" /debug /machine:I386 
+	netcdfs.lib sjwlib.lib atlantisUtil.lib atphysics.lib atecology.lib atassess.lib atmanage.lib 
+	ateconomic.lib libcunit.lib /nologo /subsystem:console /incremental:yes /pdb:"Debug/atlantismain.pdb" /debug /machine:I386 
 	/nodefaultlib:"libcmt.lib" /out:"Debug/atlantismain.exe" /pdbtype:sept 
+	
+6. Set the project dependancies.
+
+	atlantismain and atlantisTestSuite depends on all other projects.
 	
 	
 6. Right - right click on the solution and select build all.

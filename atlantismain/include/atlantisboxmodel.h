@@ -3811,55 +3811,7 @@ typedef struct
 	double ****SizeCatch;		   /**< Sampled catch */
 	double ****SizeDiscard;		   /**< Sampled discards */
 
-	int			annual_sample;	   /**< flag indicating whether an annual sample is being taken */
-	int			flagecosysassess;  /**< flag indicating whether ecosystem indicators calculated */
-	int			flagobsdata;	   /**< flag indicating whether observer data calculated */
-
-	double      totarea;           /**< Total area sampled */
-	double      inshorearea;       /**< Relative area modelled that is inshore */
-	double      offshorearea;      /**< Relative area modelled that is offshore */
-	/*@}*/
-
-    /**@name
-	 * Assessment run parameters
-	 */
-	/*@{*/
-	//TODO: Move into seperate data structure.
-	int			samplediet;		   /**< flag indicating whether sampled diet matrices are output */
-	int			ageout;			   /**< flag indicating whether sample age info is output */
-
-	double      tassessstart;      /**< time assessments should start */
-	double      tassessinc;        /**< increment between assessments */
-    double		teatassessinc;	   /**< increment between "years of the stomach" */
-	double		tassess;		   /**< next time the sample colection and assessment code should run */
-	double      teatassess;        /**< next time diet sampling should occur */
-    int         nsbox;      	   /**< number of sampling locations */
-	int         nfzones;    	   /**< number of fishing zones */
-	int         *nsboxes;   	   /**< Identity of the sampling locations */
-	int         K_num_tot_assess;  /**< Total number of groups in the assessment model */
-	int         K_num_live; 	   /**< Total number of living groups in the model */
-	int			K_num_detritus;    /**< Total number of detritus groups in the model */
-	int			K_num_eweinvert;   /**< Total number of invertebrate groups in the ecopath submodel */
-	int			K_num_charis;      /**< Total number of charismatic groups in the model */
-	int			K_num_prod;		   /**< Number of invertebrates record production for */
-	int			K_num_eat;		   /**< Number of invertebrates record comsumption for */
-	int			K_num_invfished;   /**< Number of fished invertebrate groups */
-	int			K_num_size;		   /**< Number of vertebrate size bins */
-	int			K_num_sampleage;   /**< Number of age classes sampled */
-	int			K_num_pelbin;	   /**< Number of pelagic bins in biomass size spectra */
-	int			K_num_sedbin;	   /**< Number of sediment bins in biomass size spectra */
-	int         K_num_abcbin;      /**< Number of bins in the ABC curve calculation */
-	int         K_num_trophbin;    /**< Number of bins in trophic spectrum */
-	int			maxage;     	   /**< Maximum recorded age of any vertebrate in the model */
-	int         maxTL;      	   /**< Maximum number of trophic levels for Lindeman network analysis */
-	double      cdz;        	   /**< Critical depth defining inshore-offshore break */
-
-	double      **calcFnum;		   /**< Array for storing pseudo fishing mortality estimates */
-	double      **calcMnum;		   /**< Array for storing pseudo natural mortality estimates */
-	double      **calcNstart;	   /**< Array for storing pseudo recruit estimates */
-	double      *estBo;            /**< Array for virgn biomass estimates for pseudo assessment */
-	int		    pseudo_assess;     /**< Flag indicating whether using pseudo assessments */
-	/*@}*/
+	
 
 	/**@name
 	 * Globals to do with calculating system wide indicator values
