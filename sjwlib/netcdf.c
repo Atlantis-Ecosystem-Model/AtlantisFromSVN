@@ -24,7 +24,6 @@
 #include <string.h>
 #include <math.h>
 #include <netcdf.h>
-#include <unistd.h>
 #include "sjwlib.h"
 
 /** Locate a netCDF dimension name and return the dimension id.
