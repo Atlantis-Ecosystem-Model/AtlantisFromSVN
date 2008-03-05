@@ -1,6 +1,8 @@
-/*********************************************************************
+/******************************************************************//**
+\file atgeomIO.c
+ \brief Input and output routines for general box model geometry types
 
-    File:           atgeomIO.c
+	File:           atgeomIO.c
     
     Created:        Mon Oct 10 11:16:07 EST 1994
     
@@ -26,7 +28,8 @@
 					to
 
 					void routine_name(int blah, double blahblah)
-*********************************************************************/
+
+*/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,25 +37,25 @@
 #include <sjwlib.h>
 #include "atlantisboxmodel.h"
 
-/*********************************************************************
+/*******************************************************************//**
 This routine reads a box model geometry
 from an ascii file. It does not return if an error is encountered.
 Input file format for this part is shown below, where N is an integer
 and X and Y are floating point numbers.
 
-    # Number of boxes in horizontal plane
-    nbox        N
+    # Number of boxes in horizontal plane <br>
+    nbox        N<br>
 
-    # Number of faces in horizontal plane
-    nface       N
+    # Number of faces in horizontal plane<br>
+    nface       N<br>
 
-    # Box Model polyline (should be closed)
-    bnd_vert    X    Y
-    bnd_vert    X    Y
-    bnd_vert    X    Y
-       .
-       .
-       .
+    # Box Model polyline (should be closed)<br>
+    bnd_vert    X    Y<br>
+    bnd_vert    X    Y<br>
+    bnd_vert    X    Y<br>
+       .<br>
+       .<br>
+       .<br>
 
 The boxes and faces are read using readBoxGeom() and
 readFaceGeom() below. This routine assumes that the
@@ -60,9 +63,9 @@ boxes and faces are each in order in the input file
 (ie, data for box0 comes before data for box1 etc). This
 minimises the number of times which the file has to be rewound
 and re-read.
-
-    Arguments:     name   input file name
-		   bm      box model pointer
+    
+	@param name   input file name
+	@param bm     box model pointer
 *********************************************************************/
 void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 {
@@ -73,7 +76,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 
     /* open the file */
     if( (fp=fopen(name,"r")) == NULL )
-	quit("readMSEBoxModelGeom: Can't open %s\n",name);
+		quit("readMSEBoxModelGeom: Can't open %s\n",name);
 
     if( verbose > 1)
 		fprintf(stderr,"readMSEBoxModelGeom: reading from file %s\n",name);
@@ -84,10 +87,11 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     /* Read number of boxes and faces */
     skipToKeyEnd(fp,"nbox");
     if( fscanf(fp,"%d",&bm->nbox) != 1 || bm->nbox < 1 || bm->nbox > 10000 )
-	quit("readMSEBoxModelGeom: Can't read nbox\n");
+		quit("readMSEBoxModelGeom: Can't read nbox\n");
+
     skipToKeyEnd(fp,"nface");
     if( fscanf(fp,"%d",&bm->nface) != 1 || bm->nface < 0 || bm->nface > 20000 )
-	quit("readMSEBoxModelGeom: Can't read nface\n");
+		quit("readMSEBoxModelGeom: Can't read nface\n");
 	
     /* allocate space for boundary polyline */
     bm->bnd = createpolyline();
@@ -95,52 +99,57 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     /* read boundary polyline */
     skipToKeyStart(fp,"bnd_vert");
     while( fscanf(fp,"bnd_vert %lf %lf ",&p.x,&p.y) == 2 )
-	addtoend(bm->bnd, p);
+		addtoend(bm->bnd, p);
+
     if( bm->bnd->np < 3 )
-	quit("readMSEBoxModelGeom: Only %d points in model boundary!\n",bm->bnd->np);
+		quit("readMSEBoxModelGeom: Only %d points in model boundary!\n",bm->bnd->np);
 
     if( verbose > 1)
 		fprintf(stderr,"Model boundary has %ld points\n",bm->bnd->np);
 
 	/* Read and store maximum water column depth */
     skipToKeyEnd(fp,"maxwcbotz");
-    if( fscanf(fp,"%lf",&bm->maxwcbotz) != 1 || bm->maxwcbotz > 0.0 )
+    if(fscanf(fp,"%lf",&bm->maxwcbotz) != 1 || bm->maxwcbotz > 0.0 )
 		quit("readBoxGeom: Can't read maxwcbotz\n");
     
     /* allocate box and face arrays */
     bm->boxes = (Box *)malloc(bm->nbox*sizeof(Box));
+
     if( bm->boxes==NULL )
-	quit("readMSEBoxModelGeom: No memory for box array\n");
+		quit("readMSEBoxModelGeom: No memory for box array\n");
+
     if( bm->nface > 0 ) {
-	bm->faces = (Face *)malloc(bm->nface*sizeof(Face));
-	if( bm->faces==NULL )
-	    quit("readMSEBoxModelGeom: No memory for face array\n");
+		bm->faces = (Face *)malloc(bm->nface*sizeof(Face));
+		if( bm->faces==NULL )
+			quit("readMSEBoxModelGeom: No memory for face array\n");
     }
-    else
-	bm->faces = NULL;
+    else{
+		bm->faces = NULL;
+	}
 
     /* Set up boxes - note external numbering starts from 0 */
 	bm->nboundary = 0;
     for(i=0; i<bm->nbox; i++) {
-	bm->boxes[i].n = i;
-	readBoxGeom(fp,&bm->boxes[i]);
-	/* Decide on box type by checking whether point inside
-	 * box is also inside the model boundary
-	 */
-	if( pointinpoly(bm->boxes[i].inside, *bm->bnd) )
-	    bm->boxes[i].type = INTERNAL;
-	else {
-	    bm->boxes[i].type = BOUNDARY;
-		bm->nboundary++;
-	    if( verbose > 1)
-			fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box\n",i,bm->boxes[i].label);
-	}
-	if( bm->boxes[i].botz == 0.0 ){
-		bm->boxes[i].type = BOUNDARY;
-		bm->nboundary++;
-		if( verbose > 1)
-			fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box as it has 0.0 depth\n",i,bm->boxes[i].label);
-    }
+		bm->boxes[i].n = i;
+		readBoxGeom(fp,&bm->boxes[i]);
+		/* Decide on box type by checking whether point inside
+		* box is also inside the model boundary
+		*/
+		if( pointinpoly(bm->boxes[i].inside, *bm->bnd) ) {
+			bm->boxes[i].type = INTERNAL;
+		}
+		else {
+			bm->boxes[i].type = BOUNDARY;
+			bm->nboundary++;
+			if( verbose > 1)
+				fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box\n",i,bm->boxes[i].label);
+		}
+		if( bm->boxes[i].botz == 0.0 ){
+			bm->boxes[i].type = BOUNDARY;
+			bm->nboundary++;
+			if( verbose > 1)
+				fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box as it has 0.0 depth\n",i,bm->boxes[i].label);
+		}
 	}
 
     printf("%d of %d boxes are boundary boxes\n", bm->nboundary, bm->nbox);
@@ -148,8 +157,8 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     /* Set up faces */
     fseek(fp, 0L, SEEK_SET);
     for(i=0; i<bm->nface; i++) {
-	bm->faces[i].n = i;
-	readFaceGeom(fp,&bm->faces[i]);
+		bm->faces[i].n = i;
+		readFaceGeom(fp,&bm->faces[i]);
     }
 
     /* Close the file */
@@ -175,20 +184,20 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 	xdist = maxwest - maxeast;
 	ydist = maxnorth - maxsouth;
 	bm->width = sqrt(xdist * xdist + ydist * ydist);
-
 }
 
 
 
-/**** Free the memory associated with the geometry.
+/**//** 
+Free the memory associated with the geometry.
  ****/
 void freeMSEBoxModelGeom(MSEBoxModel *bm)
 {
-int i=0;
+	int i=0;
 
-/**** Free the faces and the boundary polylines of each box, and
- **** the box and face memory.
- ****/
+	/**** Free the faces and the boundary polylines of each box, and
+	**** the box and face memory.
+	****/
 	for(i=0; i<bm->nbox; ++i) {
 	   clearpolyline(bm->boxes[i].bnd);
 	   free(bm->boxes[i].bnd);
@@ -199,14 +208,14 @@ int i=0;
 	free(bm->faces);
 	free(bm->boxes);
 
-/**** Free the bounary polyline memory.
- ****/
+	/**** Free the bounary polyline memory.
+	****/
 	clearpolyline(bm->bnd);
 	free(bm->bnd);
 }
 
 
-/*********************************************************************
+/*******************************************************************//**
 This routine writes a box model geometry to an ascii file.
 Output file format for this part is as shown in the comments
 for readMSEBoxModelGeom above.
@@ -225,11 +234,11 @@ void writeMSEBoxModelGeom(FILE *fp, MSEBoxModel *bm)
 
     /* Sanity checks */
     if( bm == NULL )
-	quit("writeMSEBoxModelGeom: NULL MSEBoxModel pointer\n");
+		quit("writeMSEBoxModelGeom: NULL MSEBoxModel pointer\n");
     if( bm->nbox < 1 )
-	quit("writeMSEBoxModelGeom: nbox < 1\n");
+		quit("writeMSEBoxModelGeom: nbox < 1\n");
     if( bm->nface < 0 )
-	quit("writeMSEBoxModelGeom: nface < 0\n");
+		quit("writeMSEBoxModelGeom: nface < 0\n");
 
     fprintf(fp,"# Box Model Geometry\n");
 
@@ -237,31 +246,36 @@ void writeMSEBoxModelGeom(FILE *fp, MSEBoxModel *bm)
     writecomments = 1;
 
     if( writecomments )
-	fprintf(fp,"# Number of boxes in horizontal plane\n");
+		fprintf(fp,"# Number of boxes in horizontal plane\n");
+
     fprintf(fp,"nbox  %d\n",bm->nbox);
 
     if( writecomments )
-	fprintf(fp,"# Number of faces in horizontal plane\n");
+		fprintf(fp,"# Number of faces in horizontal plane\n");
+
     fprintf(fp,"nface  %d\n",bm->nface);
 
     if( writecomments )
-	fprintf(fp,"# Box Model boundary\n");
+		fprintf(fp,"# Box Model boundary\n");
+
     fprintf(fp,"# %ld points\n",bm->bnd->np);
+
     for(ptr=bm->bnd->start; ptr != NULL; ptr = ptr->next )
-	fprintf(fp,"bnd_vert %.10g %.10g\n",ptr->p.x,ptr->p.y);
+		fprintf(fp,"bnd_vert %.10g %.10g\n",ptr->p.x,ptr->p.y);
+
     fprintf(fp,"\n");
 
     /* Write geometry for each box */
     for(i=0; i<bm->nbox; i++)
-	writeBoxGeom(fp,&bm->boxes[i]);
+		writeBoxGeom(fp,&bm->boxes[i]);
     
     /* Write geometry for each face */
     for(i=0; i<bm->nface; i++)
-	writeFaceGeom(fp,&bm->faces[i]);
+		writeFaceGeom(fp,&bm->faces[i]);
 }
 
 
-/*********************************************************************
+/*******************************************************************//**
 This routine reads a box geometry from an ascii file.
 It assumes that the box already contains valid values for
 n. It also assumes that the file is positioned at or before
@@ -299,12 +313,12 @@ boxnn.botz      Z
 boxnn.area      A
 
 # Boundary of this box (should always be last)
-boxnn.vert	X    Y
-boxnn.vert	X    Y
-boxnn.vert	X    Y
-    .
-    .
-    .
+boxnn.vert	X    Y<br>
+boxnn.vert	X    Y<br>
+boxnn.vert	X    Y<br>
+    .<br>
+    .<br>
+    .<br>
 
 
     Arguments:     fp    input file pointer
@@ -318,9 +332,9 @@ void readBoxGeom(FILE *fp, Box *b)
 
     /* Sanity checks */
     if( b == NULL )
-	quit("readBoxGeom: NULL box pointer!\n");
+		quit("readBoxGeom: NULL box pointer!\n");
     if( b->n < 0 )
-	quit("readBoxGeom: Box number < 0!\n");
+		quit("readBoxGeom: Box number < 0!\n");
 
     if( verbose > 1)
 		fprintf(stderr,"readBoxGeom: reading box %d\n",b->n);
@@ -329,78 +343,82 @@ void readBoxGeom(FILE *fp, Box *b)
     sprintf(key,"box%d.label",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%s",b->label) != 1 )
-	quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s\n",key);
     
     /* Read station location */
     sprintf(key,"box%d.inside",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf %lf",&b->inside.x,&b->inside.y) != 2 )
-	quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s\n",key);
 
     /* Read number of connections */
     sprintf(key,"box%d.nconn",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%d",&b->nconn) != 1 || b->nconn < 0 )
-	quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s\n",key);
 
     /* Allocate memory for face and neighbour box lists */
     b->iface = (int *)malloc(b->nconn*sizeof(int));
     b->ibox = (int *)malloc(b->nconn*sizeof(int));
     if( b->iface==NULL || b->ibox==NULL )
-	quit("readBoxGeom: Can't allocate memory for iface or ibox\n");
+		quit("readBoxGeom: Can't allocate memory for iface or ibox\n");
 
     /* Read the face index list */
     sprintf(key,"box%d.iface",b->n);
     skipToKeyEnd(fp,key);
     for(i=0; i<b->nconn; i++)
-	if( fscanf(fp,"%d",&b->iface[i]) != 1 )
-	    quit("readBoxGeom: Can't read %s\n",key);
+		if( fscanf(fp,"%d",&b->iface[i]) != 1 )
+			quit("readBoxGeom: Can't read %s\n",key);
 
     /* Read the box index list */
     sprintf(key,"box%d.ibox",b->n);
     skipToKeyEnd(fp,key);
     for(i=0; i<b->nconn; i++)
-	if( fscanf(fp,"%d",&b->ibox[i]) != 1 )
-	    quit("readBoxGeom: Can't read %s\n",key);
+		if( fscanf(fp,"%d",&b->ibox[i]) != 1 )
+			quit("readBoxGeom: Can't read %s\n",key);
 
     /* Read the bottom z-coord for this box */
     sprintf(key,"box%d.botz",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->botz) != 1 || b->botz > 0.0 )
-	quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s\n",key);
 
 	/* Read box area */
     sprintf(key,"box%d.area",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->area) != 1 || b->area <= 0.0 )
-	quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s\n",key);
 
     /* Read box vertical mixing constant */
     sprintf(key,"box%d.vertmix",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->vertmix) != 1 || b->vertmix < 0.0 )
-	quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s\n",key);
 
     /* Read box specific horizontal mixing constant */
     sprintf(key,"box%d.horizmix",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->horizmix) != 1 || b->horizmix < 0.0 )
-	quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s\n",key);
 
     /* Read box boundary, assumes polyline has not already
      * been allocated
      */
     b->bnd = createpolyline();
-    sprintf(key,"box%d.vert",b->n);
+    
+	sprintf(key,"box%d.vert",b->n);
     skipToKeyStart(fp,key);
+
     sprintf(key,"box%d.vert %%lf %%lf ",b->n);
-    while( fscanf(fp,key,&p.x,&p.y) == 2 )
-	addtoend(b->bnd, p);
+    
+	while( fscanf(fp,key,&p.x,&p.y) == 2 )
+		addtoend(b->bnd, p);
+
     if( b->bnd->np < 3 )
-	quit("readBoxGeom: less than 3 points in boundary!\n");
+		quit("readBoxGeom: less than 3 points in boundary!\n");
 }
 
-/*********************************************************************
+/*******************************************************************//**
 This routine writes a box geometry to an ascii file.
 Output file format for data for 1 box is as shown in the comments
 for readBoxGeom() above. 
@@ -472,7 +490,7 @@ void writeBoxGeom(FILE *fp, Box *b)
 }
 
 
-/*********************************************************************
+/*******************************************************************//**
 This routine reads a face geometry from an ascii file.
 It assumes that the face already contains valid values for
 n. It also assumes that the file is positioned at or before
@@ -509,9 +527,9 @@ void readFaceGeom(FILE *fp, Face *f)
 
     /* Sanity checks */
     if( f == NULL )
-	quit("readFaceGeom: NULL face pointer!\n");
+		quit("readFaceGeom: NULL face pointer!\n");
     if( f->n < 0 )
-	quit("readFaceGeom: Face number < 0!\n");
+		quit("readFaceGeom: Face number < 0!\n");
 
     if( verbose > 1)
 		fprintf(stderr,"readFaceGeom: reading face %d\n",f->n);
@@ -520,33 +538,34 @@ void readFaceGeom(FILE *fp, Face *f)
     sprintf(key,"face%d.p1",f->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf %lf",&f->p1.x,&f->p1.y) != 2 )
-	quit("readFaceGeom: Can't read %s\n",key);
+		quit("readFaceGeom: Can't read %s\n",key);
+
     sprintf(key,"face%d.p2",f->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf %lf",&f->p2.x,&f->p2.y) != 2 )
-	quit("readFaceGeom: Can't read %s\n",key);
+		quit("readFaceGeom: Can't read %s\n",key);
 
     /* Read face length */
     sprintf(key,"face%d.length",f->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&f->len) != 1 || f->len <= 0.0 )
-	quit("readFaceGeom: Can't read %s\n",key);
+		quit("readFaceGeom: Can't read %s\n",key);
 
     /* Read face orientation */
     sprintf(key,"face%d.cs",f->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf %lf",&f->cos,&f->sin) != 2 )
-	quit("readFaceGeom: Can't read %s\n",key);
+		quit("readFaceGeom: Can't read %s\n",key);
 
     /* Read indices of boxes to left and right */
     sprintf(key,"face%d.lr",f->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%d %d",&f->ibl,&f->ibr) != 2 || f->ibl < 0 || f->ibr < 0 )
-	quit("readFaceGeom: Can't read %s\n",key);
+		quit("readFaceGeom: Can't read %s\n",key);
 }
 
 
-/*********************************************************************
+/*******************************************************************//**
 This routine writes a face geometry to an ascii file.
 File format for data for 1 face is as shown above in the
 readFaceGeom() comments.

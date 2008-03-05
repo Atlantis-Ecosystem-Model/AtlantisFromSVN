@@ -1,18 +1,19 @@
-/*********************************************************************
-
+/*******************************************************************//**
+\file
+\brief Physical routines for general box model
     File:           atphysics.c
-    
+
     Created:        Fri Nov 25 13:42:58 EST 1994
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Physical routines for general box model
-    
+
     Arguments:      See each routine below
 
     Revisions:      8/8/2004 EA Fulton
-					Ported across the code from the southeast (sephys) model 
+					Ported across the code from the southeast (sephys) model
 
 					17/11/2004 EA Fulton
 					Converted original routine definitions from
@@ -20,7 +21,7 @@
 					routine_name(blah,blahblah)
 					int blah;
 					double blahblah;
-					
+
 					to
 
 					void routine_name(int blah, double blahblah)
@@ -59,7 +60,7 @@ void    vertical_mixing(MSEBoxModel *bm, FPTYPE ***newwctr);
 /* Pointers to functions for various processes */
 extern double (*decay)(double c, double k, double dt);
 
-/*********************************************************************
+/*******************************************************************..**
 Physics initialisation routine. This routine should be called
 once, after the box model structure has been set up.
 *********************************************************************/
@@ -78,11 +79,11 @@ void initPhysics(MSEBoxModel *bm)
 	char *eddy_S2 = "eddy_S2";
 	char *eddy_S3 = "eddy_S3";
 	char *eddy_S4 = "eddy_S4";
-	
+
 	/* Create local vectors */
 	double *bnd_type = d_alloc1d(bm->nbox);
 	double *eddy_S = d_alloc1d(bm->nbox);
-	
+
     /* Check that routine is only called once */
     if( called )
 		quit("initPhysics: routine called multiple times\n");
@@ -94,6 +95,7 @@ void initPhysics(MSEBoxModel *bm)
 		if(bm->boxes[b].nconn > bm->max_nconn)
 			bm->max_nconn = bm->boxes[b].nconn;
 	}
+
 	bm->hc = d_alloc1d(bm->max_nconn);
 	bm->hx = d_alloc1d(bm->max_nconn);
 	bm->hk = d_alloc1d(bm->max_nconn);
@@ -101,7 +103,7 @@ void initPhysics(MSEBoxModel *bm)
     /* Open parameter file */
     if( (pfp=fopen(bm->physprmIfname,"r")) == NULL )
 		quit("initPhysics: can't open parameter file %s\n",bm->physprmIfname);
-    
+
     /* Set decay routine */
     decay = decay_exact;
 
@@ -113,152 +115,160 @@ void initPhysics(MSEBoxModel *bm)
     readkeyprm_d(pfp,"wc_kz",&bm->wc_kz);
     for(b=0; b<bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
+		// Set the coefficent for each box layer.
 		for(k=1; k<bp->nz; k++)
 			bp->kz[k] = bm->wc_kz;
-		for(k=0; k<bm->max_nconn; k++)
+
+		for(k=0; k<bm->max_nconn; k++) // TODO: Why is this in here? Shouldn't be here - will be run every loop.
 			bm->hk[k] = bm->wc_kz;
 	}
 
-    /* Read dz tolerance - wate column dz values will be
+    /* Read dz tolerance - water column dz values will be
      * reset to nominal values whenever they go outside
      * the range nominal_dz*(1 +- tol)
      */
 	readkeyprm_d(pfp,"wc_dz_tol",&bm->wc_dz_tol);
-    
+
     /* Read sediment related parameters if necessary */
 	if( bm->sednz > 0 ) {
 	/* Read maximum and minimum sediment layer thickness */
 		readkeyprm_d(pfp,"maxseddz",&bm->maxseddz);
 		readkeyprm_d(pfp,"minseddz",&bm->minseddz);
+
 		for(b=0; b<bm->nbox; b++) {
 			bm->boxes[b].sm.maxdz = bm->maxseddz;
 			bm->boxes[b].sm.mindz = bm->minseddz;
 		}
 		readkeyprm_d(pfp,"max_erosion",&bm->max_erosion);
 
-	/* Read bio-irrigation rates */
+		/* Read bio-irrigation rates */
 		readkeyprm_d(pfp,"bi_dissol_kz",&bm->bi_dissol_kz);
 		readkeyprm_d(pfp,"bi_exchange",&bm->bi_exchange);
 		readkeyprm_d(pfp,"bi_injection",&bm->bi_injection);
 
-	/* Read bio-turbation rates */
+		/* Read bio-turbation rates */
 		readkeyprm_d(pfp,"bt_partic_kz",&bm->bt_partic_kz);
 		readkeyprm_d(pfp,"bt_exchange",&bm->bt_exchange);
 		readkeyprm_d(pfp,"bt_expulsion",&bm->bt_expulsion);
 
-	/* Read functional form of depth dependence of
-	 * bio-irrigation and bio-turbation processes
-	 */
+		/* Read functional form of depth dependence of
+		 * bio-irrigation and bio-turbation processes
+		 */
 		readkeyprm_s(pfp,"biosedprofile",buf);
 		bm->biosedprofile = tolower(buf[0]);
+		//TODO: Put in error checking here.
 
-	/* Read functional form of depth dependence of
-	 * oxygen distribution
-	 */
+		/* Read functional form of depth dependence of
+		 * oxygen distribution
+		 */
 		readkeyprm_s(pfp,"biooxprofile",buf);
 		bm->biooxprofile = tolower(buf[0]);
+		//TODO: Put in error checking here.
 
-	/* Read coefficient used to set baseline temperature for the model
-	 */
+		/* Read coefficient used to set baseline temperature for the model
+		 */
 		readkeyprm_d(pfp,"baseline_temp",&bm->baseline_temp);
 
-	/* Read coefficient used to set amplitude of temperature variation for the model
-	 */
+		/* Read coefficient used to set amplitude of temperature variation for the model
+		 */
 		readkeyprm_d(pfp,"temp_ampltiude",&bm->temp_amplitude);
 
-	/* Read switch indicating whether or not to constrain water depth
-	 */
+		/* Read switch indicating whether or not to constrain water depth
+		 * to a min value of 1m.
+		 */
+		//TODO: Add error checking for flag value. Should use the same function for all
+		// switch inputs
 		readkeyprm_i(pfp,"constrain_wc",&bm->constrain_wc);
 
-	/* Read vertical upwelling mixing rate */
+		/* Read vertical upwelling mixing rate */
 		readkeyprm_d(pfp,"mix_injection",&bm->mix_injection);
 
-	/* Read seasonal vertical upwelling mixing coefficient */
+		/* Read seasonal vertical upwelling mixing coefficient */
 		readkeyprm_d(pfp,"mix_season_kz",&bm->mix_season_kz);
 
-	/* Read switch indicating whether or not deep ocean mixing occurs
-	 */
+		/* Read switch indicating whether or not deep ocean mixing occurs
+		 */
 		readkeyprm_i(pfp,"mix_deep",&bm->mix_deep);
 
-	/* Read depth for deep ocean mixing */
+		/* Read depth for deep ocean mixing */
 		readkeyprm_d(pfp,"mix_deep_depth",&bm->mix_deep_depth);
 
-	/* Read switch indicating whether or not to use point sources
-	 */
+		/* Read switch indicating whether or not to use point sources
+		 */
 		readkeyprm_i(pfp,"injection",&bm->injection);
 
-	/* Read switch indicating whether or not to use atmospheric exchange model
-	 */
+		/* Read switch indicating whether or not to use atmospheric exchange model
+		 */
 		readkeyprm_i(pfp,"atmospherics",&bm->atmospherics);
 
-	/* Read switch indicating whether or not to use settling model
-	 */
+		/* Read switch indicating whether or not to use settling model
+		 */
 		readkeyprm_i(pfp,"settling",&bm->settling);
 
-	/* Read switch indicating whether or not to use bioturbation model
-	 * or not	 */
+		/* Read switch indicating whether or not to use bioturbation model
+		 * or not	 */
 		readkeyprm_i(pfp,"bioirrigation",&bm->bioirrigation);
 
-	/* Read switch indicating whether or not to use bioturbation model
-	 */
+		/* Read switch indicating whether or not to use bioturbation model
+		 */
 		readkeyprm_i(pfp,"bioturbation",&bm->bioturbation);
 
-	/* Read switch indicating whether or not to use horizontal diffusion model
-	 */
+		/* Read switch indicating whether or not to use horizontal diffusion model
+		 */
 		readkeyprm_i(pfp,"horiz_diffusion",&bm->horiz_diffusion);
 
-	/* Read switch indicating whether or not to use vertical diffusion model
-	 */
+		/* Read switch indicating whether or not to use vertical diffusion model
+		*/
 		readkeyprm_i(pfp,"vert_diffusion",&bm->vert_diffusion);
 
-	/* Read switch indicating whether or not to use forced vertical mixing model
-	 */
+		/* Read switch indicating whether or not to use forced vertical mixing model
+		 */
 		readkeyprm_i(pfp,"vert_mix",&bm->vert_mix);
 
-	/* Read switch indicating whether or not to use transport model
-	 */
+		/* Read switch indicating whether or not to use transport model
+		 */
 		readkeyprm_i(pfp,"advect_diffusion",&bm->advect_diffusion);
 
-	/* Read switch indicating whether or not to use resuspension model 
-	 */
+		/* Read switch indicating whether or not to use resuspension model
+		 */
 		readkeyprm_i(pfp,"resuspension",&bm->resuspension);
 
-	/* Read switch indicating whether or not to use decay model in water column
-	 */
+		/* Read switch indicating whether or not to use decay model in water column
+		 */
 		readkeyprm_i(pfp,"decay_wc",&bm->decay_wc);
 
-	/* Read switch indicating whether or not to use decay model in sediments
-	 */
+		/* Read switch indicating whether or not to use decay model in sediments
+		 */
 		readkeyprm_i(pfp,"decay_sed",&bm->decay_sed);
 
-	/* Read scalar for decay in sediments
-	 */
+		/* Read scalar for decay in sediments
+		 */
 		readkeyprm_d(pfp,"decay_sed_scale",&bm->decay_sed_scale);
 
-	/* Read switch indicating whether or not to scale exchanges
-	 */
+		/* Read switch indicating whether or not to scale exchanges
+		 */
 		readkeyprm_i(pfp,"scale_transport",&bm->scale_transport);
 
-	/* Read coefficient used in constant scaling of exchanges
-	 */
+		/* Read coefficient used in constant scaling of exchanges
+		 */
 		readkeyprm_d(pfp,"prcnt_exchange",&bm->prcnt_exchange);
 
-	/* Read coefficient used in area corrected scaling of exchanges
-	 */
+		/* Read coefficient used in area corrected scaling of exchanges
+		 */
 		readkeyprm_d(pfp,"ka_exchange",&bm->ka_exchange);
 
-	/* Read switch indicating whether or not flows (exchanges) can cascade down slopes
-	 */
+		/* Read switch indicating whether or not flows (exchanges) can cascade down slopes
+		*/
 		readkeyprm_i(pfp,"cascade_flows",&bm->cascade_flows);
 
-	/* Read in switches identifying boundaries as standard, absorptive or reflective */
+		/* Read in switches identifying boundaries as standard, absorptive or reflective */
 		counter = bm->nbox;
 		readkeyprm_darray(pfp,reflect,&bnd_type,&counter);
 		for(b=0; b<bm->nbox; b++){
 			bm->boxes[b].edge_type = (int)(bnd_type[b]);
 		}
 
-	/* Get seasonal eddy info */
+		/* Get seasonal eddy info */
 		bm->eddy_seasonal = (double **)d_alloc2d(4,bm->nbox);
 		readkeyprm_darray(pfp,eddy_S1,&eddy_S,&counter);
 		for(b=0; b<bm->nbox; b++){
@@ -277,30 +287,30 @@ void initPhysics(MSEBoxModel *bm)
 			bm->eddy_seasonal[b][3] = eddy_S[b];
 		}
 
-	/* Read coefficient used in scaling of vertical exchanges by eddies
-	 */
+		/* Read coefficient used in scaling of vertical exchanges by eddies
+		*/
 		readkeyprm_d(pfp,"eddy_mixscale",&bm->eddy_mixscale);
 
-	/* Read switch indicating whether or not use gradual nutrient change
-	 * or not and what the associated size and period is
-	 */
+		/* Read switch indicating whether or not use gradual nutrient change
+		* or not and what the associated size and period is
+		 */
 		readkeyprm_i(pfp,"nutrientchange",&bm->nutrientchange);
 		readkeyprm_i(pfp,"pulsechange",&bm->pulsechange);
-		
-	/* Read switch indicating which point sources can be scaled */
-	/* First allocate memory for the list fo flags */
+
+		/* Read switch indicating which point sources can be scaled */
+		/* First allocate memory for the list fo flags */
 		bm->psschange = (int *)malloc(bm->npss*sizeof(int));
 		if( bm->psschange==NULL)
-		quit("initPhysics: Can't allocate memory for psschange\n");
+			quit("initPhysics: Can't allocate memory for psschange\n");
 
-	/* Read the psschange list */
+		/* Read the psschange list (pss - point source/sink) */
 		sprintf(key,"psschange");
 	    skipToKeyEnd(pfp,key);
 		for(k=0; k<bm->npss; k++)
-		if( fscanf(pfp,"%d",&bm->psschange[k]) != 1 )
-	    quit("initPhysics: Can't read %s\n",key);
+			if( fscanf(pfp,"%d",&bm->psschange[k]) != 1 )
+				quit("initPhysics: Can't read %s\n",key);
 
-    /* Read the rest of the nutrient change parameters */
+		/* Read the rest of the nutrient change parameters */
 		readkeyprm_d(pfp,"pss_mult",&bm->nut_mult);
 		if(bm->nut_mult < 0)
 			quit("pss_mult must be >0, if not using it set it to 1.0\n");
@@ -312,7 +322,7 @@ void initPhysics(MSEBoxModel *bm)
 		readkeyprm_i(pfp,"pss_start",&bm->pss_start);
 
 		readkeyprm_i(pfp,"nutrientchange2",&bm->change2);
-		
+
 		readkeyprm_d(pfp,"pss_mult2",&bm->nut_mult2);
 		if(bm->nut_mult2 < 0)
 			quit("pss_mult2 must be >0, if not using it set it to 1.0\n");
@@ -328,8 +338,11 @@ void initPhysics(MSEBoxModel *bm)
 	 * porosity and critical shear stress.
 	 */
 		for(b=0; b<bm->nbox; b++) {
-			k = bm->boxes[b].sm.topk; 
-			if(bm->boxes[b].sm.porosity[k] > 0.0) 
+			// Get the index of the top layer
+			k = bm->boxes[b].sm.topk;
+
+			//TODO: Fix strange code.
+			if(bm->boxes[b].sm.porosity[k] > 0.0)
 				k = 0;
 			else
 				sedprops(bm);
@@ -337,6 +350,9 @@ void initPhysics(MSEBoxModel *bm)
 	}
 
 	/* For nutrients set initial bottom values so can have remixing */
+
+	//TODO: Re-write so that you find the index of the tracer first and
+	// then loop through each box.
 	for(b=0; b<bm->nbox; b++){
 		for(i=0; i<bm->ntracer; i++){
 
@@ -362,7 +378,7 @@ void initPhysics(MSEBoxModel *bm)
     fclose(pfp);
 }
 
-/*********************************************************************
+/*******************************************************************//**
 Routine to implement physical processes for 1 timestep
 *********************************************************************/
 void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp)
@@ -378,7 +394,7 @@ void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogf
 	/* Decay in water column and sediments */
 	if (bm->decay_wc == 1 || bm->decay_sed == 1)
 		decayBM(bm,newwctr,newsedtr);
-	
+
 	/* Resuspension, sediments.
      * This should be done before settling so that coarse
      * particles which are resuspended immediately fall
@@ -387,24 +403,24 @@ void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogf
      */
 	if (bm->resuspension == 1)
 		resuspendBM(bm,newwctr,newsedtr,llogfp);
-	
+
     /* Settling, water column. This routine
      * calls the deposit() routine to
      * add material to the sediments.
      */
 	if (bm->settling == 1)
 		settleBMwc(bm,newwctr,newsedtr,llogfp);
-	
+
     /* FIX - Compaction, sediments */
 
     /* Bioirrigation */
 	if (bm->bioirrigation == 1)
 		bioirrig(bm,newwctr,newsedtr);
-	
+
 	/* Bioturbation - only do it if switched on */
 	if (bm->bioturbation == 1)
 		bioturb(bm,newwctr,newsedtr);
-	
+
     /* FIX - There may be other non-biological processes,
      * such as pressure gradient driven flows, which cause
      * diffusion and exchange - see Ian Websters summary
@@ -431,7 +447,7 @@ void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogf
 	/* Vertical mixing. This is forced mixing to compensate for
 	 * the lack of vertical mixing and exchange in some sets
 	 * of calculated exchanges in multilayed model geometries.
-	 * Allows for upwelling even when only explicitly 
+	 * Allows for upwelling even when only explicitly
 	 * have horizontal transport information */
 	if (bm->vert_mix == 1)
 		vertical_mixing(bm,newwctr);
@@ -466,7 +482,7 @@ void check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg)
 {
     int b, k, n;
 
-    /* 
+    /*
     fprintf(stderr,"check_neg start: %s\n",msg);
      */
     for( b=0; b<bm->nbox; b++) {
@@ -487,7 +503,7 @@ void check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg)
     }
 }
 
-/***********************************************************************
+/*********************************************************************//**
 Routine to determine current strength of seasonally changing eddies
 */
 void Eddy_Strength_Update(MSEBoxModel *bm)

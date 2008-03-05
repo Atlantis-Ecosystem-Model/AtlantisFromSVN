@@ -1,4 +1,6 @@
-/*********************************************************************
+/*******************************************************************//**
+\file
+\brief Routines which deal with box model tracer sources and sinks.
 
     File:           atsourcesink.c
     
@@ -71,106 +73,111 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 
 	/* Loop over point source/sinks */
     for(s=0; s<bm->npss; s++) {
-	PointSourceSink *pss = &bm->pss[s];
-	int b = pss->e1;
-	int k = pss->e3;
-	Box *bp = &bm->boxes[b];
-	double vol = bp->volume[k];
+		PointSourceSink *pss = &bm->pss[s];
+		int b = pss->e1;
+		int k = pss->e3;
+		Box *bp = &bm->boxes[b];
+		double vol = bp->volume[k];
 
-	if( bp->type == BOUNDARY )
-	    continue;
+		if( bp->type == BOUNDARY )
+			continue;
 
-	if( pss->watertsid >= 0 ) {
-	    /* Water is associated with this source/sink. */
-	    double wvol = bm->dt*tsEvalR(&pss->ts,pss->watertsid,bm->hd.t,pss->rewindid);
+		if( pss->watertsid >= 0 ) {
+			/* Water is associated with this source/sink. */
+			double wvol = bm->dt*tsEvalR(&pss->ts,pss->watertsid,bm->hd.t,pss->rewindid);
 
-	    /* FIX - How to adjust volumes if not in surface layer */
-	    if( k != bp->nz-1 )
-		quit("ERROR: The box model does not yet handle point source/sinks\n"
-		 "containing water correctly unless they are located in the\n"
-		 "surface layer. %s is located in box %d layer k=%d\n",pss->name,b,k);
+			/* FIX - How to adjust volumes if not in surface layer */
+			if( k != bp->nz-1 )
+				quit("ERROR: The box model does not yet handle point source/sinks\n"
+				"containing water correctly unless they are located in the\n"
+				"surface layer. %s is located in box %d layer k=%d\n",pss->name,b,k);
 
-	    if( wvol > 0.0 ) {
-		int n;
-		/* Water flowing in - loop over each variable
-		 * in the point source/sink time series to add
-		 * mass of tracer.
-		 */
-		for(i=0; i<pss->ts.nv; i++) {
-		    /* Get model tracer index */
-		    int n = pss->vid[i];
-		    /* Add mass if it is a valid index */
-		    if( n >= 0 && bm->tinfo[n].inwc && n != bm->waterid ) {
-			double mass = wvol*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
-			totinp[n] += mass;
-			newwattr[b][k][n] += mass/vol;
-		    }
-		}
-		/* Now loop over all model tracers to correct concentrations
-		 * due to change in volume
-		 */
-		for(n=0; n<bm->ntracer; n++)
-		    if( bm->tinfo[n].inwc && n != bm->waterid )
-			newwattr[b][k][n] *= vol/(vol+wvol);
-	    }
-	    /* Adjust box volumes and dz. Note that if water is flowing
-	     * out (a sink), then this is all that needs to be done, as
-	     * tracer concentrations in the box do not change.
-	     */
-	    bp->volume[k] += wvol;
-	    bp->dz[k] = bp->volume[k]/bp->area;
-		
-	    /* Add water volume to total inputs */
-	    if( bm->waterid >= 0 )
-		totinp[bm->waterid] += wvol;
-	}
-	else {
-	    /* No water associated with this source/sink */
-	    /* Loop over each variable in the point source/sink time series */
-	    for(i=0; i<pss->ts.nv; i++) {
-		/* Get model tracer index */
-		int n = pss->vid[i];
-		/* Add source/sink if it is a valid index */
-		if( n >= 0 && bm->tinfo[n].inwc && n != bm->waterid ) {
-		    double mass = bm->dt*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
+			if( wvol > 0.0 ) {
+				int n;	//TODO: Change variable name...
 
-			if( bm->nutrientchange && bm->psschange[s] && (bm->t >= (bm->pss_start*86400.0)) ){
-				/* Must correct nutrient change period into seconds as that's what bm works in */
-				end_date = (bm->pss_period + bm->pss_start)*86400.0;
-				if((strcasecmp(pss->ts.varname[i],"Si") == 0) || (bm->nut_mult == 1.0) )
-					nut_scale = 1.0;
-				else if( end_date < bm->t ){
-					if( bm->pulsechange )
-						nut_scale = 1.0;
-					else if( bm->change2 ){
-						if( (bm->pss_start2*86400.0 + bm->pss_period2*86400.0) > bm->t ){
-							if( bm->nut_mult2 > bm->nut_mult)
-								nut_scale = bm->nut_mult + (bm->nut_mult2 - bm->nut_mult)*((bm->t - (bm->pss_start2*86400.0))/(bm->pss_period2*86400.0));
-							else
-								nut_scale = bm->nut_mult - (bm->nut_mult - bm->nut_mult2)*((bm->t - (bm->pss_start2*86400.0))/(bm->pss_period2*86400.0));
-						} else
-							nut_scale = bm->nut_mult2;
-					} else 
-						nut_scale = bm->nut_mult;
-				} else
-					nut_scale = bm->nut_mult*((bm->t - (bm->pss_start*86400.0))/(bm->pss_period*86400.0));
-
-				mass = mass * nut_scale;
-
+				/* Water flowing in - loop over each variable
+				* in the point source/sink time series to add
+				* mass of tracer.
+				*/
+				for(i=0; i<pss->ts.nv; i++) {
+					/* Get model tracer index */
+					int n = pss->vid[i];
+					/* Add mass if it is a valid index */
+					if( n >= 0 && bm->tinfo[n].inwc && n != bm->waterid ) {
+						double mass = wvol*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
+						totinp[n] += mass;
+						newwattr[b][k][n] += mass/vol;
+					}
+				}
+				/* Now loop over all model tracers to correct concentrations
+				* due to change in volume
+				*/
+				for(n=0; n<bm->ntracer; n++)
+					if( bm->tinfo[n].inwc && n != bm->waterid )
+						newwattr[b][k][n] *= vol/(vol+wvol);
 			}
+			/* Adjust box volumes and dz. Note that if water is flowing
+			* out (a sink), then this is all that needs to be done, as
+			* tracer concentrations in the box do not change.
+			*/
+			bp->volume[k] += wvol;
+			bp->dz[k] = bp->volume[k]/bp->area;
 			
-		    totinp[n] += mass;
-
-//			printf("starting conc %e (%s) in box %d ",newwattr[b][k][n], bm->tinfo[n].name, b);
-
-		    newwattr[b][k][n] += mass/vol;
-
-//			printf("adding %e -> new conc %e\n", mass, newwattr[b][k][n]);
-
+			/* Add water volume to total inputs */
+			if( bm->waterid >= 0 )
+				totinp[bm->waterid] += wvol;
 		}
-        }
-	}
-    }
+		else {
+			/* No water associated with this source/sink */
+			/* Loop over each variable in the point source/sink time series */
+			for(i=0; i<pss->ts.nv; i++) {
+				/* Get model tracer index */
+				int n = pss->vid[i];
+				/* Add source/sink if it is a valid index */
+				if( n >= 0 && bm->tinfo[n].inwc && n != bm->waterid ) {
+					double mass = bm->dt*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
+
+					if( bm->nutrientchange && bm->psschange[s] && (bm->t >= (bm->pss_start*86400.0)) ){
+						/* Must correct nutrient change period into seconds as that's what bm works in */
+						end_date = (bm->pss_period + bm->pss_start)*86400.0;
+						if((strcasecmp(pss->ts.varname[i],"Si") == 0) || (bm->nut_mult == 1.0) ) {
+							nut_scale = 1.0;
+						}
+						else if( end_date < bm->t ){
+							if( bm->pulsechange ) {
+								nut_scale = 1.0;
+							}
+							else if( bm->change2 ){
+								if( (bm->pss_start2*86400.0 + bm->pss_period2*86400.0) > bm->t ){
+									if( bm->nut_mult2 > bm->nut_mult)
+										nut_scale = bm->nut_mult + (bm->nut_mult2 - bm->nut_mult)*((bm->t - (bm->pss_start2*86400.0))/(bm->pss_period2*86400.0));
+									else
+										nut_scale = bm->nut_mult - (bm->nut_mult - bm->nut_mult2)*((bm->t - (bm->pss_start2*86400.0))/(bm->pss_period2*86400.0));
+								} else {
+									nut_scale = bm->nut_mult2;
+								}
+							} else 
+								nut_scale = bm->nut_mult;
+						} else {
+							nut_scale = bm->nut_mult*((bm->t - (bm->pss_start*86400.0))/(bm->pss_period*86400.0));
+						}
+
+						mass = mass * nut_scale;
+
+					} //if
+					
+					totinp[n] += mass;
+
+		//			printf("starting conc %e (%s) in box %d ",newwattr[b][k][n], bm->tinfo[n].name, b);
+
+					newwattr[b][k][n] += mass/vol;
+
+		//			printf("adding %e -> new conc %e\n", mass, newwattr[b][k][n]);
+
+				} //if
+			} //for
+		}
+    } //for
 
     /* NOTE - the following inputs evaluate time series at the
      * single point designated as inside each box. Some sort of
@@ -180,12 +187,12 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
     /* Precipitation */
     vol = fw_area_input(bm,bm->precip,bm->precip_id,1.0/(1000.0*86400.0),newwattr);
     if( bm->waterid >= 0 )
-	totinp[bm->waterid] += vol;
+		totinp[bm->waterid] += vol;
 
     /* Evaporation - note negative scale factor */
     vol = fw_area_input(bm,bm->evap,bm->evap_id,-1.0/(1000.0*86400.0),newwattr);
     if( bm->waterid >= 0 )
-	totinp[bm->waterid] += vol;
+		totinp[bm->waterid] += vol;
 
     /* Area tracer inputs in to surface water column layer.
      * It is assumed that no water is associated with these
@@ -193,56 +200,59 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
      * area per unit time).
      */
     if( bm->tr_areainp ) {
-	int *tsid = i_alloc1d(bm->ntracer);
-	int b;
-	int n;
+		int *tsid = i_alloc1d(bm->ntracer);
+		int b;
+		int n;
 
-	/* Make list of tracers in input time series */
-	for(n=0; n<bm->ntracer; n++) {
-	    if( bm->tinfo[n].inwc && n != bm->waterid )
-		tsid[n] = tsIndex(bm->tr_areainp,bm->tinfo[n].name);
-	    else
-		tsid[n] = -1;
-	}
-	
-	/* Loop over each box */
-	for(b=0; b<bm->nbox; b++) {
-	    int k = bm->boxes[b].nz-1;
-	    double vol = bm->boxes[b].volume[k];
-	    double x = bm->boxes[b].inside.x;
-	    double y = bm->boxes[b].inside.y;
-	    double a = bm->boxes[b].area;
-
-	    /* Skip boundary boxes */
-	    if( bm->boxes[b].type == BOUNDARY )
-		continue;
-
-	    /* Loop over each tracer */
-	    for(n=0; n<bm->ntracer; n++)
-		if( tsid[n] >= 0 ) {
-		    double mass = a*bm->dt*tsEvalXY(bm->tr_areainp,tsid[n],bm->hd.t,x,y);
-		    totinp[n] += mass;
-		    newwattr[b][k][n] += mass/vol;
+		/* Make list of tracers in input time series */
+		for(n=0; n<bm->ntracer; n++) {
+			if( bm->tinfo[n].inwc && n != bm->waterid )
+				tsid[n] = tsIndex(bm->tr_areainp,bm->tinfo[n].name);
+			else
+				tsid[n] = -1;
 		}
-	}
+		
+		/* Loop over each box */
+		for(b=0; b<bm->nbox; b++) {
+			int k = bm->boxes[b].nz-1;
+			double vol = bm->boxes[b].volume[k];
+			double x = bm->boxes[b].inside.x;
+			double y = bm->boxes[b].inside.y;
+			double a = bm->boxes[b].area;
 
-	/* Free tracer id list */
-	i_free1d(tsid);
+			/* Skip boundary boxes */
+			if( bm->boxes[b].type == BOUNDARY )
+				continue;
+
+			/* Loop over each tracer */
+			for(n=0; n<bm->ntracer; n++)
+			{
+				if( tsid[n] >= 0 ) {
+					double mass = a*bm->dt*tsEvalXY(bm->tr_areainp,tsid[n],bm->hd.t,x,y);
+					totinp[n] += mass;
+					newwattr[b][k][n] += mass/vol;
+				}
+			}
+		}
+
+		/* Free tracer id list */
+		i_free1d(tsid);
     }
 
     /* Solar radiation input */
     if( bm->swr ) {
-	/* Store value in each box */
-	int b;
-	if(!bm->swr_rewindid){
-		for(b=0; b<bm->nbox; b++){
-			bm->boxes[b].swr = tsEvalXY(bm->swr,bm->swr_id,bm->hd.t,bm->boxes[b].inside.x,bm->boxes[b].inside.y);
+		/* Store value in each box */
+		int b;
+		if(!bm->swr_rewindid){
+			for(b=0; b<bm->nbox; b++){
+				bm->boxes[b].swr = tsEvalXY(bm->swr,bm->swr_id,bm->hd.t,bm->boxes[b].inside.x,bm->boxes[b].inside.y);
+			}
+		} 
+		else {
+			for(b=0; b<bm->nbox; b++){
+				bm->boxes[b].swr = tsEvalR(bm->swr,bm->swr_id,bm->hd.t,bm->swr_rewindid);
+			}
 		}
-	} else {
-		for(b=0; b<bm->nbox; b++){
-			bm->boxes[b].swr = tsEvalR(bm->swr,bm->swr_id,bm->hd.t,bm->swr_rewindid);
-		}
-	}
 	}
 
     /* Re-calculate layer coordinates */
@@ -252,54 +262,72 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
     writeInputs(inpfp,bm,totinp);
 }
 
-/* Area inputs of fresh water - precipitation and evaporation */
+/** Area inputs of fresh water - precipitation and evaporation 
+	
+	@param FPTYPE ***newwattr       new water column tracer values
+
+*/
 double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, FPTYPE ***newwattr)
-/* FPTYPE ***newwattr       new water column tracer values */
 {
     int b;
     double total = 0;
 
     /* Check that parameters are sensible */
     if( !bm || !ts )
-	return(0.0);
+		return(0.0);
 
     for(b=0; b<bm->nbox; b++) {
-	Box *bp = &bm->boxes[b];
-	int k = bp->nz-1;
-	double x = bp->inside.x;
-	double y = bp->inside.y;
-	double vol = bp->volume[k];
-	double wvol = bp->area*bm->dt*tsEvalXY(ts,id,bm->hd.t,x,y)*scale;
-	int n;
+		Box *bp = &bm->boxes[b];
+		int k = bp->nz-1;
+		double x = bp->inside.x;
+		double y = bp->inside.y;
+		double vol = bp->volume[k];
+		double wvol = bp->area*bm->dt*tsEvalXY(ts,id,bm->hd.t,x,y)*scale;
+		int n;
 
-	/* Skip boundary boxes */
-	if( bm->boxes[b].type == BOUNDARY )
-	    continue;
+		/* Skip boundary boxes */
+		if( bm->boxes[b].type == BOUNDARY )
+			continue;
 
-	/* Check for complete drying of top layer */
-	if( wvol <= -vol )
-	    quit("fw_area_input: Top layer would dry due to %s in box %d\n",ts->varname[id],b);
-	for(n=0; n<bm->ntracer; n++)
-	    if( bm->tinfo[n].inwc && n != bm->waterid )
-		newwattr[b][k][n] *= vol/(vol+wvol);
+		/* Check for complete drying of top layer */
+		if( wvol <= -vol )
+			quit("fw_area_input: Top layer would dry due to %s in box %d\n",ts->varname[id],b);
 
-	bp->volume[k] += wvol;
-	bp->dz[k] = bp->volume[k] / bp->area;
-	total += wvol;
+		for(n=0; n<bm->ntracer; n++)
+		{
+			if( bm->tinfo[n].inwc && n != bm->waterid )
+				newwattr[b][k][n] *= vol/(vol+wvol);
+		}
 
-    }
+		bp->volume[k] += wvol;
+		bp->dz[k] = bp->volume[k] / bp->area;
+		total += wvol;
+
+    } //for
 
     return(total);
 }
 
-/*********************************************************************
+/*******************************************************************//**
 Initialisation routines for sources/sinks
 *********************************************************************/
 void sourcesink_init(MSEBoxModel *bm)
 {
-    /* Read point source/sinks */
+    
+	/* Set the gloabl variable */
     setIndexBM(bm);
-	readPointSourceSink(bm->forceIfname,bm->hd.t_units,&bm->pss,&bm->npss,NULL,ext_xyztoijk,ext_trIndex);
+
+	/* Read point source/sinks */
+	readPointSourceSink
+		(
+			bm->forceIfname,	// input force file reference
+			bm->hd.t_units,		// Time units to be unsed to time series
+			&bm->pss,			// array of PointSourceSink structures
+			&bm->npss,			// Returned number of point sources/sinks
+			NULL,				// model data
+			ext_xyztoijk,		// Pointer to function that convers (x,y,z) to (i,j,k)
+			ext_trIndex			// Pointer to function which finds model index of tracer name.
+		);
 
     /* Read precipitation time series, hydrodynamic time units */
     read_bm_ts(bm,"Precipitation",&bm->precip,bm->hd.t_units,"precipitation","mm day-1",&bm->precip_id, warn);
@@ -322,15 +350,32 @@ void sourcesink_init(MSEBoxModel *bm)
     /* Store initial short wave radiation values */
     if( bm->swr ) {
 		int b;
-		for(b=0; b<bm->nbox; b++)
-			bm->boxes[b].swr = tsEvalXY(bm->swr,bm->swr_id,bm->hd.t,bm->boxes[b].inside.x,bm->boxes[b].inside.y);
+		for(b=0; b<bm->nbox; b++){
+			bm->boxes[b].swr = tsEvalXY
+							(
+								bm->swr,
+								bm->swr_id,
+								bm->hd.t,
+								bm->boxes[b].inside.x,
+								bm->boxes[b].inside.y
+							);
+		}
     }    
 }
 
-/* Routine to read a time series, check that
+/** Routine to read a time series, check that
  * it has a particular variable with particular
  * units, and convert time units to model
  * units if necessary
+ *
+ *	@param bm Pointer to box model
+ *	@param key Pointer to name of series to read
+ *	@param ts Pointer to array of TimeSeries structures to populate - not yet allocated.
+ *	@param t_units Pointer to time units used by the hydrological model
+ *	@param varname variable of interest
+ *	@param varunits Units of the variable
+ *	@param id - No idea what this is for - used as a flag, if not null then variable and units are checked.
+ *	@param err Pointer to the error function to be called if there is an error.
  */
 void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname, 
 				char *varunit, int *id, void (*err)(char *format, ...))
@@ -340,39 +385,62 @@ void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char
 
     /* Open parameter file */
     if( (fp=fopen(bm->forceIfname,"r")) == NULL )
-	quit("read_bm_ts: Can't open %s\n",bm->forceIfname);
+		quit("read_bm_ts: Can't open %s\n",bm->forceIfname);
 
     /* Find time series name in parameter file */
     set_keyprm_errfn(err);
     if( !readkeyprm_s(fp,key,buf) )
-	return;
+		return;
     
     /* Allocate space for time series */
     if( *ts == NULL && (*ts=(TimeSeries *)malloc(sizeof(TimeSeries))) == NULL )
-	quit("read_bm_ts: Can't allocate memory for %s time series\n",key);
+		quit("read_bm_ts: Can't allocate memory for %s time series\n",key);
 
     /* Read the time series */
     tsRead(buf,*ts);
 
     /* Check that requested variable is present */
     if( id && varname && (*id = tsIndex(*ts,varname)) < 0 )
-	quit("read_bm_ts: Can't find %s variable in %s\n",varname,(*ts)->name);
+		quit("read_bm_ts: Can't find %s variable in %s\n",varname,(*ts)->name);
 
     /* Check that variable has requested units */
     if( id && varname && varunit && strcasecmp((*ts)->varunit[*id],varunit) != 0 )
-	quit("read_cell_ts: %s units must be %s\n",varname,varunit);
+		quit("read_cell_ts: %s units must be %s\n",varname,varunit);
     
     /* Convert time units if necessary */
     if( strcmp(t_units,(*ts)->t_units) != 0 )
-	tsNewTimeUnits(*ts,t_units);
+		tsNewTimeUnits(*ts,t_units);
 
     /* Close parameter file */
     fclose(fp);
 }
 
-/* Routine to read a time series with associated rewind value */
-void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname, 
-				char *varunit, int *id, int *rid, void (*err)(char *format, ...))
+/** Routine to read a time series with associated rewind value 
+ *
+ *
+ *	@param bm Pointer to box model
+ *	@param key Pointer to name of series to read
+ *	@param ts Pointer to array of TimeSeries structures to populate - not yet allocated.
+ *	@param t_units Pointer to time units used by the hydrological model
+ *	@param varname variable of interest
+ *	@param varunits Units of the variable
+ *	@param id - No idea what this is for - used as a flag, if not null then variable and units are checked.
+ *  @param rid - Pointer to the rewind id value
+ *	@param err Pointer to the error function to be called if there is an error.
+ *
+ */
+void read_bm_ts_rewind
+(
+	MSEBoxModel *bm, 
+	char *key, 
+	TimeSeries **ts, 
+	char *t_units, 
+	char *varname, 
+	char *varunit, 
+	int *id, 
+	int *rid, 
+	void (*err)(char *format, ...)
+)
 {
     char buf[BMSLEN];
     char keyid[BMSLEN];
@@ -380,31 +448,31 @@ void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 
     /* Open parameter file */
     if( (fp=fopen(bm->forceIfname,"r")) == NULL )
-	quit("read_bm_ts: Can't open %s\n",bm->forceIfname);
+		quit("read_bm_ts: Can't open %s\n",bm->forceIfname);
 
     /* Find time series name in parameter file */
     set_keyprm_errfn(err);
     if( !readkeyprm_s(fp,key,buf) )
-	return;
+		return;
     
     /* Allocate space for time series */
     if( *ts == NULL && (*ts=(TimeSeries *)malloc(sizeof(TimeSeries))) == NULL )
-	quit("read_bm_ts: Can't allocate memory for %s time series\n",key);
+		quit("read_bm_ts: Can't allocate memory for %s time series\n",key);
 
     /* Read the time series */
     tsRead(buf,*ts);
 
     /* Check that requested variable is present */
     if( id && varname && (*id = tsIndex(*ts,varname)) < 0 )
-	quit("read_bm_ts: Can't find %s variable in %s\n",varname,(*ts)->name);
+		quit("read_bm_ts: Can't find %s variable in %s\n",varname,(*ts)->name);
 
     /* Check that variable has requested units */
     if( id && varname && varunit && strcasecmp((*ts)->varunit[*id],varunit) != 0 )
-	quit("read_cell_ts: %s units must be %s\n",varname,varunit);
+		quit("read_cell_ts: %s units must be %s\n",varname,varunit);
 
     /* Convert time units if necessary */
     if( strcmp(t_units,(*ts)->t_units) != 0 )
-	tsNewTimeUnits(*ts,t_units);
+		tsNewTimeUnits(*ts,t_units);
 
 	/* Read the rewind_id */
 	sprintf(keyid,"%s_rewind",key);
@@ -423,7 +491,7 @@ FILE * initInputsFile(MSEBoxModel *bm)
 
     /* Create file */
     if( (fp=fopen(fname,"w")) == NULL )
-	quit("initInputsFile: Can't open %s\n",fname);
+		quit("initInputsFile: Can't open %s\n",fname);
     
     /* File title */
     fprintf(fp,"# Total tracer inputs\n#\n");
@@ -437,11 +505,11 @@ FILE * initInputsFile(MSEBoxModel *bm)
 
     /* Header for variables */
     for(n=0; n<bm->ntracer; n++) {
-	int c = n+2;
-	fprintf(fp,"## COLUMN%d.name %s\n",c,bm->tinfo[n].name);
-	fprintf(fp,"## COLUMN%d.long_name %s\n",c,bm->tinfo[n].long_name);
-	fprintf(fp,"## COLUMN%d.units %s per timestep\n",c, ((n==bm->waterid) ? "volume" : "mass"));
-	fprintf(fp,"## COLUMN%d.missing_value -99999\n##\n",c);
+		int c = n+2;
+		fprintf(fp,"## COLUMN%d.name %s\n",c,bm->tinfo[n].name);
+		fprintf(fp,"## COLUMN%d.long_name %s\n",c,bm->tinfo[n].long_name);
+		fprintf(fp,"## COLUMN%d.units %s per timestep\n",c, ((n==bm->waterid) ? "volume" : "mass"));
+		fprintf(fp,"## COLUMN%d.missing_value -99999\n##\n",c);
     }
 
     /* Return file pointer */
@@ -457,7 +525,7 @@ void writeInputs(FILE *fp, MSEBoxModel *bm, double *inp)
 
     /* Write values */
     for(n=0; n<bm->ntracer; n++)
-	fprintf(fp," %.8g",inp[n]);
+		fprintf(fp," %.8g",inp[n]);
 
     /* New line */
     fprintf(fp,"\n");
