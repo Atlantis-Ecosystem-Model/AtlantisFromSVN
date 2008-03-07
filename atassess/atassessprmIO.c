@@ -95,13 +95,13 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
 	/* Year of the stomach record increment */
     readkeyprm_d(fp,"teatassessinc",&bm->teatassessinc);
 	/* Whether using patchy sampling */
-    readkeyprm_i(fp,"flaggen",&bm->flagpatchy);
+    readkeyprm_i(fp,"flaggen",&bm->flaggen);
 	/* Whether generating or loading sampling frequency */
     readkeyprm_i(fp,"flagpatchy",&bm->flagpatchy);
 	/* Minimum patchy sampling record increment */
-    readkeyprm_d(fp,"minfreq",&bm->teatassessinc);
+    readkeyprm_d(fp,"minfreq",&bm->minfreq);
 	/* Maximum patchy sampling record increment */
-    readkeyprm_d(fp,"maxfreq",&bm->teatassessinc);
+    readkeyprm_d(fp,"maxfreq",&bm->maxfreq);
 	/* Whether doing ecosystem assessments or not */
     readkeyprm_i(fp,"flagecosysassess",&bm->flagecosysassess);
     /* Number of fishing zones */
