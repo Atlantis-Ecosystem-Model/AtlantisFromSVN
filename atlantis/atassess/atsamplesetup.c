@@ -168,6 +168,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 	fledgling, juvenile and adult not actually sized
 	*/
 
+	printf("at the start of allocating assess memory\n");
 	/* Constants */
 	samplearea = (double *)d_alloc1d(bm->nsbox);
 	totalarea = (double *)d_alloc1d(bm->nsbox);
@@ -289,6 +290,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 
 	max_lngth = (double **)d_alloc2d(3,bm->nfzones+1);
 
+	printf("at the end of allocating assess memory\n");
+
 	/* Stock assessment arrays */
 	if(bm->tassessstart > bm->tstop)
 		nyr = 1;
@@ -371,12 +374,12 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 	/** Set up random arrays - strating by defining actual arrays **/
 	numyears = (int)(ceil(bm->tstop / 364));
 	numsamples = (int)(ceil(bm->tstop / bm->minfreq));
-
+	printf("sizeof(double( = %d\n", sizeof(double));
 	bm->rand = (double ***)d_alloc3d(numyears,nrand_id,bm->K_num_fished_sp);
 	bm->tassPatchy = (double **)d_alloc2d(2, numsamples);
 
-	if(bm->flagrandom){
-		if(bm->flaggen){
+	if(bm->flagrandom == 1){
+		if(bm->flaggen == 1){
 			/* Generate and record random numbers */
 			for(b=0; b<numsamples; b++){
 				bm->tassPatchy[b][tass_id] = bm->tassessinc / drandom(bm->minfreq, bm->maxfreq);
@@ -389,7 +392,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 					bm->rand[i][calcM_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
 				}
 			}
-			WriteRandom(bm, numsamples, numyears);
+			WriteRandom(bm, numyears, numsamples);
 		} else {
 			/* Read in random numbers */
 			  readRandParams(bm->assessprmIfname,bm, numsamples, numyears);
