@@ -292,6 +292,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 
 				/* Supplementing probability - where those that can used mixed gears */
 				p_flexgear = 0;
+				max_rent_ratio = 0;
 				if(bm->flagsupp_allowed){
 					supp_cost = bm->SUBFLEET_ECONprms[nf][ns][supp_cost_id];
 					for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
@@ -562,6 +563,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 			} else
 				do_debug = 0;
 
+			tot_new = 0;
 			if(bm->flagnewboat){
 				if(bm->FISHERYprms[nf][nvessel_id] < bm->FISHERYprms[nf][nlicence_id]){
 					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
