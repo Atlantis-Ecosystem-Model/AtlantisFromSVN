@@ -185,6 +185,7 @@ void Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, d
 
 	*nfunk = 0;
 
+	sum = 0;
 	for(j=0; j<ndim; j++){
 		for(i=0; i<mpts; i++){
 			sum+= p[i][j];
