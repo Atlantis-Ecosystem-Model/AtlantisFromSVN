@@ -437,6 +437,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 				bx[ns] = 0;
 			}
 
+			idp = 0;
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){ /* Only commerical fisheries trade quota */
 					/* Identify quota mix and rank subfleets/fisheries */
