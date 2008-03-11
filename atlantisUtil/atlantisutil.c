@@ -48,6 +48,10 @@ int do_assess = 0;
 int do_manage = 0;
 int do_economics = 0;
 
+FILE *logfp;
+FILE *haltfp;
+
+
 /*************************************************************************************
 Basic model initialisation
 */
@@ -60,6 +64,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	char cabname[] = "cab.exe";
 	char *pdest;
 
+
+	logfp = NULL;
+	haltfp = NULL;
     /* Clear the box model - this assumes that it doesn't
      * already contain valid data. If so, allocated memory should
      * be freed first by whoever is calling this routine.

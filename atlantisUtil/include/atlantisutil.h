@@ -11,8 +11,8 @@ extern int do_economics;
 
 
 
-static FILE *logfp = NULL;
-static FILE *haltfp = NULL;
+extern FILE *logfp;
+extern FILE *haltfp;
 
 /* Storage for new values at each time step */
 FPTYPE ***newwctr; /* new water column tracer */
