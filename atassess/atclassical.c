@@ -1091,6 +1091,8 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 	tempF2 = Fcurr;
 	BrefA = bm->targ_refA * bm->estinitpop[nid];
 	BrefC = bm->targ_refC * bm->estinitpop[nid];
+
+	counter = 0;
 	while(not_done){
 		/* Run model forward to see what biomass is reached with current F and M values and then scale F until
 		   end up with desired Fref points */
@@ -1102,6 +1104,8 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 		for(nyr=0; nyr<bm->assessnyr; nyr++){
 			spawn_biom1 = 0;
 			spawn_biom2 = 0;
+			tbiom1 = 0;
+			tbiom2 = 0;
 			for(na=nageclass-1; na>0; na--){
 				V = 1.0 / (1.0 + exp(-log(19) * ((na - va50) / (va95 - va50 + small))));
 				num_nyr[na][est1_id] = num_nyr[na-1][est1_id] * exp(-M - V * tempF);

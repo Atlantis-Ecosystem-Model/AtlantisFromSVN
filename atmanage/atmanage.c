@@ -1902,6 +1902,8 @@ void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 						} 												
 
 						regC_scale_cosp2 = bm->RegionalData[sp][nreg][reg_catch_id];
+						TAC_cosp1 = 0;
+						TAC_cosp2 = 2;
 						for(nf=0; nf<bm->K_num_fisheries; nf++){
 							flagTACparticipate = (int)(bm->FISHERYprms[nf][flagTACpartipcate_id]);
 							if(flagTACparticipate){

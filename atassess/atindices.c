@@ -467,21 +467,20 @@ sedbin[3] = Macrophytes
 				numbin = lwprm[2][sp] / 50.0;
 				staybig = 1;
 			}
-			
+
 			if(numbin > 1)
 				prop_bin = 1.0 / numbin;
 			else {
 				prop_bin = 1.0;
 			}
 			nbin = (int)(numbin);
-						
-			if(nextbin > pelbinbird-1)
-				nextbin = pelbinbird - 1;
-			
+									
 			/* If all within either the 10cm or 50cm bins without overlapping the transition */
 			if(staysmall || staybig){
 				for(sizeclass=0; sizeclass<bm->K_num_size; sizeclass++);{
 					nextbin = (int)(4 + startbin + sizeclass * numbin);  // 4 is the number of plankton bins
+					if(nextbin > pelbinbird-1)
+						nextbin = pelbinbird - 1;
 					for(k=0; k<nbin; k++){
 						bincount = nextbin + k;
 						if(bincount > pelbinbird - 1)
