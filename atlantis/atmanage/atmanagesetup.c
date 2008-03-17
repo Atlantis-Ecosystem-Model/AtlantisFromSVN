@@ -124,6 +124,15 @@
 				bm->Port_info POP_num_changes_id variables are set. This bug was
 				causing no data to be loaded into the bm->POPChange arrays.
 
+			17-03-2008 Bec Gorton
+				Changed the check to set the flagconflict_id bm->FISHERYprms 
+				if(gear_conflict[fishery_id][i])
+					bm->FISHERYprms[i][flagconflict_id] = 1;
+				instead of 
+				if(gear_conflict[i][fishery_id])
+					bm->FISHERYprms[i][flagconflict_id] = 1;
+
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -1324,8 +1333,12 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
+
+		printf("bm->FISHERYprms[i][flagmanage_id] = %f\n", bm->FISHERYprms[i][flagmanage_id]);
 		if(bm->FISHERYprms[i][flagmanage_id] < 2)
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = 1000000000000.0;
+
+		printf("bm->SP_FISHERYprms[guild][i][catch_allowed] = %f\n", bm->SP_FISHERYprms[guild][i][catch_allowed]);
 		bm->SP_FISHERYprms[guild][i][trip_lim_id] = TripLimit_FPOi[i];
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
@@ -3814,7 +3827,7 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(!i)
 			bm->FISHERYprms[i][flagconflict_id] = 0;
 		for(fishery_id=0; fishery_id<nfleets; fishery_id++){
-			if(gear_conflict[i][fishery_id])
+			if(gear_conflict[fishery_id][i])
 				bm->FISHERYprms[i][flagconflict_id] = 1;
 		}
 	}
@@ -6409,6 +6422,83 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
+
+	/* Constant selectivity parameters */
+	for(i=0; i<nfleets; i++){
+		for(b=0; b<2; b++){
+			selectivity[BCguild_id][i][b] = sel_BCi[i];
+			selectivity[BDguild_id][i][b] = sel_BDi[i];
+			selectivity[BFSguild_id][i][b] = sel_BFSi[i];
+			selectivity[BFFguild_id][i][b] = sel_BFFi[i];
+			selectivity[BFDguild_id][i][b] = sel_BFDi[i];
+			selectivity[BGguild_id][i][b] = sel_BGi[i];
+			selectivity[BMSguild_id][i][b] = sel_BMSi[i];
+			selectivity[BMLguild_id][i][b] = sel_BMLi[i];
+			selectivity[BMDguild_id][i][b] = sel_BMDi[i];
+			selectivity[MAguild_id][i][b] = sel_MAi[i];
+			selectivity[SGguild_id][i][b] = sel_SGi[i];
+			selectivity[ZGguild_id][i][b] = sel_ZGi[i];
+			selectivity[ZLguild_id][i][b] = sel_ZLi[i];
+			selectivity[MBguild_id][i][b] = sel_MBi[i];
+		}
+
+		/* Reset checks */
+		bm->FISHERYprms[i][reset_id] = 1;
+	}
+
+
+	/* Populate port arrays */
+	for(i=0; i<bm->K_num_ports; i++){
+		bm->Port_info[i][portx_id] = ports_xi[i];
+		bm->Port_info[i][porty_id] = ports_yi[i];
+		bm->Port_info[i][port_start_id] = ports_starti[i];
+		bm->Port_info[i][port_end_id] = ports_endi[i];
+		bm->Port_info[i][population_id] = ports_popi[i];
+		bm->Port_info[i][popchange_id] = ports_popchangei[i];
+		bm->Port_info[i][POP_num_changes_id] = ports_popnumchangei[i];
+		bm->Port_info[i][prime_market_id] = ports_marketsi[i];
+
+		/* Sanity check on port activation */
+		if(bm->Port_info[i][port_start_id] > 0)
+			warn("Port %d will not start to day %e - OK if delayed start intended\n", i, bm->Port_info[i][port_start_id]);
+
+		bm->Port_Fishery[midwcCEP_id][i] = (int)(ports_midwcCEPi[i]);
+		bm->Port_Fishery[jigCEP_id][i] = (int)(ports_jigCEPi[i]);
+		bm->Port_Fishery[midwcFP_id][i] = (int)(ports_midwcFPi[i]);
+		bm->Port_Fishery[dredgeBFS_id][i] = (int)(ports_dredgeBFSi[i]);
+		bm->Port_Fishery[netFD_id][i] = (int)(ports_netFDi[i]);
+		bm->Port_Fishery[netSH_id][i] = (int)(ports_netSHi[i]);
+		bm->Port_Fishery[plineFVO_id][i] = (int)(ports_plineFVOi[i]);
+		bm->Port_Fishery[pseineFVO_id][i] = (int)(ports_pseineFVOi[i]);
+		bm->Port_Fishery[pseineFP_id][i] = (int)(ports_pseineFPi[i]);
+		bm->Port_Fishery[trapBMS_id][i] = (int)(ports_trapBMSi[i]);
+		bm->Port_Fishery[trapFD_id][i] = (int)(ports_trapFDi[i]);
+		bm->Port_Fishery[dtrawlBMS_id][i] = (int)(ports_dtrawlBMSi[i]);
+		bm->Port_Fishery[dtrawlCEP_id][i] = (int)(ports_dtrawlCEPi[i]);
+		bm->Port_Fishery[dtrawlFD_id][i] = (int)(ports_dtrawlFDi[i]);
+		bm->Port_Fishery[dtrawlFDO_id][i] = (int)(ports_dtrawlFDOi[i]);
+		bm->Port_Fishery[dtrawlFDB_id][i] = (int)(ports_dtrawlFDBi[i]);
+		bm->Port_Fishery[midwcFD_id][i] = (int)(ports_midwcFDi[i]);
+		bm->Port_Fishery[dseineFDB_id][i] = (int)(ports_dseineFDBi[i]);
+		bm->Port_Fishery[dlineFD_id][i] = (int)(ports_dlineFDi[i]);
+		bm->Port_Fishery[dlineFVS_id][i] = (int)(ports_dlineFVSi[i]);
+		bm->Port_Fishery[dlineSH_id][i] = (int)(ports_dlineSHi[i]);
+		bm->Port_Fishery[diveBG_id][i] = (int)(ports_diveBGi[i]);
+		bm->Port_Fishery[pseineFVS_id][i] = (int)(ports_pseineFVSi[i]);
+		bm->Port_Fishery[cullPIN_id][i] = (int)(ports_cullPINi[i]);
+		bm->Port_Fishery[recfish_id][i] = (int)(ports_RECi[i]);
+		bm->Port_Fishery[ptrawlPWN_id][i] = (int)(ports_ptrawlPWNi[i]);
+		bm->Port_Fishery[dtrawlFBP_id][i] = (int)(ports_dtrawlFBPi[i]);
+		bm->Port_Fishery[midwcZL_id][i] = (int)(ports_midwcZLi[i]);
+		bm->Port_Fishery[trapFDE_id][i] = (int)(ports_trapFDEi[i]);
+		bm->Port_Fishery[dlineFDE_id][i] = (int)(ports_dlineFDEi[i]);
+		bm->Port_Fishery[netFDE_id][i] = (int)(ports_netFDEi[i]);
+		bm->Port_Fishery[midwcPWN_id][i] = (int)(ports_midwcPWNi[i]);
+		bm->Port_Fishery[mowMA_id][i] = (int)(ports_mowMAi[i]);
+	}
+
+
+	
 	for(i=0; i<(int)(bm->Port_info[0][POP_num_changes_id]); i++){
 		bm->POPchange[0][i][start_id] = PortPopChange_start_Port1i[i];
 		bm->POPchange[0][i][period_id] = PortPopChange_period_Port1i[i];
@@ -6493,80 +6583,6 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->POPchange[16][i][start_id] = PortPopChange_start_Port17i[i];
 		bm->POPchange[16][i][period_id] = PortPopChange_period_Port17i[i];
 		bm->POPchange[16][i][mult_id] = PortPopChange_mult_Port17i[i];
-	}
-
-	/* Constant selectivity parameters */
-	for(i=0; i<nfleets; i++){
-		for(b=0; b<2; b++){
-			selectivity[BCguild_id][i][b] = sel_BCi[i];
-			selectivity[BDguild_id][i][b] = sel_BDi[i];
-			selectivity[BFSguild_id][i][b] = sel_BFSi[i];
-			selectivity[BFFguild_id][i][b] = sel_BFFi[i];
-			selectivity[BFDguild_id][i][b] = sel_BFDi[i];
-			selectivity[BGguild_id][i][b] = sel_BGi[i];
-			selectivity[BMSguild_id][i][b] = sel_BMSi[i];
-			selectivity[BMLguild_id][i][b] = sel_BMLi[i];
-			selectivity[BMDguild_id][i][b] = sel_BMDi[i];
-			selectivity[MAguild_id][i][b] = sel_MAi[i];
-			selectivity[SGguild_id][i][b] = sel_SGi[i];
-			selectivity[ZGguild_id][i][b] = sel_ZGi[i];
-			selectivity[ZLguild_id][i][b] = sel_ZLi[i];
-			selectivity[MBguild_id][i][b] = sel_MBi[i];
-		}
-
-		/* Reset checks */
-		bm->FISHERYprms[i][reset_id] = 1;
-	}
-
-
-	/* Populate port arrays */
-	for(i=0; i<bm->K_num_ports; i++){
-		bm->Port_info[i][portx_id] = ports_xi[i];
-		bm->Port_info[i][porty_id] = ports_yi[i];
-		bm->Port_info[i][port_start_id] = ports_starti[i];
-		bm->Port_info[i][port_end_id] = ports_endi[i];
-		bm->Port_info[i][population_id] = ports_popi[i];
-		bm->Port_info[i][popchange_id] = ports_popchangei[i];
-		bm->Port_info[i][POP_num_changes_id] = ports_popnumchangei[i];
-		bm->Port_info[i][prime_market_id] = ports_marketsi[i];
-
-		/* Sanity check on port activation */
-		if(bm->Port_info[i][port_start_id] > 0)
-			warn("Port %d will not start to day %e - OK if delayed start intended\n", i, bm->Port_info[i][port_start_id]);
-
-		bm->Port_Fishery[midwcCEP_id][i] = (int)(ports_midwcCEPi[i]);
-		bm->Port_Fishery[jigCEP_id][i] = (int)(ports_jigCEPi[i]);
-		bm->Port_Fishery[midwcFP_id][i] = (int)(ports_midwcFPi[i]);
-		bm->Port_Fishery[dredgeBFS_id][i] = (int)(ports_dredgeBFSi[i]);
-		bm->Port_Fishery[netFD_id][i] = (int)(ports_netFDi[i]);
-		bm->Port_Fishery[netSH_id][i] = (int)(ports_netSHi[i]);
-		bm->Port_Fishery[plineFVO_id][i] = (int)(ports_plineFVOi[i]);
-		bm->Port_Fishery[pseineFVO_id][i] = (int)(ports_pseineFVOi[i]);
-		bm->Port_Fishery[pseineFP_id][i] = (int)(ports_pseineFPi[i]);
-		bm->Port_Fishery[trapBMS_id][i] = (int)(ports_trapBMSi[i]);
-		bm->Port_Fishery[trapFD_id][i] = (int)(ports_trapFDi[i]);
-		bm->Port_Fishery[dtrawlBMS_id][i] = (int)(ports_dtrawlBMSi[i]);
-		bm->Port_Fishery[dtrawlCEP_id][i] = (int)(ports_dtrawlCEPi[i]);
-		bm->Port_Fishery[dtrawlFD_id][i] = (int)(ports_dtrawlFDi[i]);
-		bm->Port_Fishery[dtrawlFDO_id][i] = (int)(ports_dtrawlFDOi[i]);
-		bm->Port_Fishery[dtrawlFDB_id][i] = (int)(ports_dtrawlFDBi[i]);
-		bm->Port_Fishery[midwcFD_id][i] = (int)(ports_midwcFDi[i]);
-		bm->Port_Fishery[dseineFDB_id][i] = (int)(ports_dseineFDBi[i]);
-		bm->Port_Fishery[dlineFD_id][i] = (int)(ports_dlineFDi[i]);
-		bm->Port_Fishery[dlineFVS_id][i] = (int)(ports_dlineFVSi[i]);
-		bm->Port_Fishery[dlineSH_id][i] = (int)(ports_dlineSHi[i]);
-		bm->Port_Fishery[diveBG_id][i] = (int)(ports_diveBGi[i]);
-		bm->Port_Fishery[pseineFVS_id][i] = (int)(ports_pseineFVSi[i]);
-		bm->Port_Fishery[cullPIN_id][i] = (int)(ports_cullPINi[i]);
-		bm->Port_Fishery[recfish_id][i] = (int)(ports_RECi[i]);
-		bm->Port_Fishery[ptrawlPWN_id][i] = (int)(ports_ptrawlPWNi[i]);
-		bm->Port_Fishery[dtrawlFBP_id][i] = (int)(ports_dtrawlFBPi[i]);
-		bm->Port_Fishery[midwcZL_id][i] = (int)(ports_midwcZLi[i]);
-		bm->Port_Fishery[trapFDE_id][i] = (int)(ports_trapFDEi[i]);
-		bm->Port_Fishery[dlineFDE_id][i] = (int)(ports_dlineFDEi[i]);
-		bm->Port_Fishery[netFDE_id][i] = (int)(ports_netFDEi[i]);
-		bm->Port_Fishery[midwcPWN_id][i] = (int)(ports_midwcPWNi[i]);
-		bm->Port_Fishery[mowMA_id][i] = (int)(ports_mowMAi[i]);
 	}
 
 	/* Initialise fishery seasons */
