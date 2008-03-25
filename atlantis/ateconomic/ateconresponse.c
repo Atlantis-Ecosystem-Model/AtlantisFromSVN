@@ -60,6 +60,8 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 	double POP_active_scale, pop_num, end_date, POPmultA, POPmultB, POPstart, 
 		POPperiod, POP_scale;
 
+	flagfishhere = 0;
+
 	if(verbose > 1)
 		printf("Doing port activity\n");
 
