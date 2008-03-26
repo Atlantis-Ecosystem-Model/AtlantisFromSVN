@@ -91,6 +91,8 @@
 
 /* Type of floating point values for tracers, epi variables */
 #define FPTYPE  double
+#define TRUE		1
+#define FALSE		0
 
 /* Useful macros */
 #if !defined(min)
