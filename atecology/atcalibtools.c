@@ -96,6 +96,8 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 
 	/* Output results */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
+		totold = 0;	// Not sure if this is the correct place for these to get set.
+		totnew = 0;
 		for(n=0; n<bm->K_num_cohorts; n++){ 
 			totold += VERTabund_check[sp][n];
 			totnew += totden[sp][n];
