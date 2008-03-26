@@ -128,6 +128,12 @@ int main(int argc, char *argv[])
 	//next_logrenew = 3.0;
 	//rit = 0;
 
+	if(logfp == NULL)
+	{
+		quit("logfp is null\n");
+
+	}
+
 #if 0
     /* Set signal to allow clean up on SIGTERM */
     signal(SIGTERM,setkill);
