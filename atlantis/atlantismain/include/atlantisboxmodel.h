@@ -1702,8 +1702,10 @@ Parameter IDS for parameter arrays
 #define TACvsMPA_id 38					/* Whether to reduce q to reflect effects of seasonal spawning season closures */
 #define prop_spawn_close_id 39
 #define trip_lim_id 40
+#define phase_out_id 41					/* Day of run when TAC should be phased out completely */
+#define phase_start_id 42				/* Day of run when TAC phase out begins */
 
-#define tot_sp_specif_fishing_prms 41
+#define tot_sp_specif_fishing_prms 43
 
 /* id numbers for fisheries parameters */
 #define fisheriesactive_id 0
