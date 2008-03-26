@@ -38,7 +38,7 @@ void checkAssessData(MSEBoxModel *bm)
 		// Write out misc bm data.
 		if ((fp = fopen(fileName, "w")) == NULL)
 		{
-			fprintf(stderr, "Cannot open %s params output. \n", fileName);
+			CU_FAIL( "Cannot open checkAssessData params output. \n");
 			return;
 		}
 
@@ -51,6 +51,6 @@ void checkAssessData(MSEBoxModel *bm)
 		// Check that this file is the same as the orginal file.
 		fclose(fp);
 
-		CU_ASSERT(fileCompare(&fileName, &originalFileName) == 0);
+		CU_ASSERT(fileCompare(fileName, originalFileName) == 0);
 	}
 }

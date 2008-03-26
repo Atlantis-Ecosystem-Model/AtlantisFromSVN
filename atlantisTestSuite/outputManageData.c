@@ -40,7 +40,7 @@ void checkManageData(MSEBoxModel *bm)
 		// Write out misc bm data.
 		if ((fp = fopen(fileName, "w")) == NULL)
 		{
-			fprintf(stderr, "Cannot open MiscBMFileName params output. \n");
+			CU_FAIL( "Cannot open MiscBMFileName params output. \n");
 			return;
 		}
 	
@@ -218,6 +218,6 @@ void checkManageData(MSEBoxModel *bm)
 		// Check that this file is the same as the orginal file.
 		fclose(fp);
 
-		CU_ASSERT(fileCompare(&fileName, &originalFileName) == 0);
+		CU_ASSERT(fileCompare(fileName, originalFileName) == 0);
 	}
 }

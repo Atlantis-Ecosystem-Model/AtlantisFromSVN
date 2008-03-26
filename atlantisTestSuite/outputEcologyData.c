@@ -15,6 +15,7 @@
 #include "Cunit/Basic.h"
 #include "atlantisTest.h"
 
+
 void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 {
 	int b, i;
@@ -56,11 +57,10 @@ void checkEcologyData(MSEBoxModel *bm){
 	int i, j,k;
 	int ij;
 	FILE *fp;
-int param;
+	int param;
 	int species;
 	int boxNumber;int prey;	int pred;
 	int paramID;
-	int execTime;
 	char fileName[] = "speciesParams.txt";
 	char originalFileName[] = "C:\\atlantisOutputFiles\\speciesParams.txt";
 
@@ -104,8 +104,8 @@ int param;
 	{
 		if ((fp = fopen(fileName, "w")) == NULL)
 		{
-		fprintf(stderr, "Cannot open species params output. \n");
-		return;
+			CU_FAIL("Cannot open species params output. \n");
+			return;
 		}
 
 		//write out the parameters bm->SP_prms values.
@@ -121,7 +121,7 @@ int param;
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&fileName, &originalFileName) == 0);
+	CU_ASSERT(fileCompare(fileName, originalFileName) == 0);
 
 	// Write out the bm->distribVERT values.
 
@@ -129,8 +129,8 @@ int param;
 	{
 		if ((fp = fopen(vertFileName, "w")) == NULL)
 		{
-		fprintf(stderr, "Cannot open vert distribution params output. \n");
-		return;
+			CU_FAIL( "Cannot open vert distribution params output. \n");
+			return;
 		}
 
 		for(species = 0; species < bm->K_num_vert_sp; species++)
@@ -151,7 +151,7 @@ int param;
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&vertFileName, &originalVertFileName) == 0);
+	CU_ASSERT(fileCompare(vertFileName, originalVertFileName) == 0);
 
 	if(recreateFiles)
 	{
@@ -159,8 +159,8 @@ int param;
 		// Write out the diet avalibility data.
 		if ((fp = fopen(dietAvalFileName, "w")) == NULL)
 		{
-		fprintf(stderr, "Cannot open diet avail params output. \n");
-		return;
+			CU_FAIL( "Cannot open diet avail params output. \n");
+			return;
 		}
 
 		//write out the parameters bm->SP_prms values.
@@ -188,7 +188,7 @@ int param;
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&dietAvalFileName, &orignDietAvalFileName) == 0);
+	CU_ASSERT(fileCompare(dietAvalFileName, orignDietAvalFileName) == 0);
 
 	if(recreateFiles)
 	{
@@ -196,8 +196,8 @@ int param;
 
 		if ((fp = fopen(migrationFileName, "w")) == NULL)
 		{
-		fprintf(stderr, "Cannot open migration params output. \n");
-		return;
+			CU_FAIL( "Cannot open migration params output. \n");
+			return;
 		}
 
 		for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
@@ -210,15 +210,15 @@ int param;
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&migrationFileName, &originalMigrationFileName) == 0);
+	CU_ASSERT(fileCompare(migrationFileName, originalMigrationFileName) == 0);
 
 	if(recreateFiles)
 	{
 
 		if ((fp = fopen(distribVERT_VERTICALFileName, "w")) == NULL)
 		{
-		fprintf(stderr, "Cannot open distribVERT_VERTICALFileName params output. \n");
-		return ;
+			CU_FAIL( "Cannot open distribVERT_VERTICALFileName params output. \n");
+			return ;
 		}
 
 		for(species = 0; species < bm->K_num_tot_sp; species++)
@@ -244,7 +244,7 @@ int param;
 		fclose(fp);
 	}
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&distribVERT_VERTICALFileName, &originalDistribVERT_VERTICALFileName) == 0);
+	CU_ASSERT(fileCompare(distribVERT_VERTICALFileName, originalDistribVERT_VERTICALFileName) == 0);
 
 
 	if(recreateFiles)
@@ -252,8 +252,8 @@ int param;
 		// Write out misc bm data.
 		if ((fp = fopen(MiscBMFileName, "w")) == NULL)
 		{
-		fprintf(stderr, "Cannot open MiscBMFileName params output. \n");
-		return -1;
+			CU_FAIL("Cannot open MiscBMFileName params output. \n");
+			return;
 		}
 
 		for(species = 0; species < bm->K_num_tot_sp; species++)
@@ -640,14 +640,14 @@ int param;
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&MiscBMFileName, &originalMiscBMFileName) == 0);
+	CU_ASSERT(fileCompare(MiscBMFileName, originalMiscBMFileName) == 0);
 
 	if(recreateFiles)
 	{
 		if ((fp = fopen(biolFileName, "w")) == NULL)
 		{
-		fprintf(stderr, "Cannot open biolFileName params output. \n");
-		return -1;
+			CU_FAIL("Cannot open biolFileName params output. \n");
+			return;
 		}
 
 		fprintf(fp, "%s %d\n", "ecotest", bm->ecotest);
@@ -690,5 +690,5 @@ int param;
 		fclose(fp);
 	}
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&biolFileName, &originalBiolFileName) == 0);
+	CU_ASSERT(fileCompare(biolFileName, originalBiolFileName) == 0);
 }
