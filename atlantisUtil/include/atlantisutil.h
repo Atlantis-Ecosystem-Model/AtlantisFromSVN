@@ -26,3 +26,11 @@ void    setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
 /* Prototypes for routines used in this file */
 
 void    set_up_vvdistrib(MSEBoxModel *bm);
+
+void output1DArrayInt(FILE *fp, int *array, int dim1, char *name);
+void output1DArray(FILE *fp, double *array, int dim1, char *name);
+void output2DArray(FILE *fp, double **array, int dim1, int dim2, char *name);
+void output2DArrayInt(FILE *fp, int **array, int dim1, int dim2, char *name);
+void output3DArray(FILE *fp, double ***array, int dim1, int dim2, int dim3, char *name);
+void output3DArrayInt(FILE *fp, int ***array, int dim1, int dim2, int dim3, char *name);
+void output4DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int dim4, char *name);
