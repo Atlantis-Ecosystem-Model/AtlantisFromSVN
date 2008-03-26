@@ -5,7 +5,7 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include <atecology.h>
+#include <atlantisboxmodel.h>
 #include <crtdbg.h>
 
 void output1DArray(FILE *fp, double *array, int dim1, char *name)
