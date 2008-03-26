@@ -8,11 +8,12 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include "atbiology.h"
-
+#include "regex.h"
+#include "hash.h"
+#include "regExUtil.h"
 #include "atlantisutil.h"
 #include "Cunit/Basic.h"
 #include "atlantisTest.h"
-
 
 void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 {
@@ -20,34 +21,34 @@ void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 	int param;
 
 	printf("speciesIndex = %d\n",speciesIndex);
+
 	for(param = 0; param < num_mig_param; param++)
 	{
-		b = (int)(bm->SP_prms[speciesIndex][num_migrate_id]); 
-
+		b = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
 		for(i=0; i<b; i++)
 		{
-			fprintf(fp, "%d %s %d %d %d %f\n", 
-					speciesIndex, 
-					bm->spNAME[speciesIndex], 
-					param, 
-					b,
-					adult_id, 
-					MigrateIO[speciesIndex][adult_id][i][param]);
+			fprintf(fp, "%d %s %d %d %d %f\n",
+				speciesIndex,
+				bm->spNAME[speciesIndex],
+				param,
+				b,
+				adult_id,
+				MigrateIO[speciesIndex][adult_id][i][param]);
 
-			fprintf(fp, "%d %s %d %d %d %f\n", 
-					speciesIndex, 
-					bm->spNAME[speciesIndex], 
-					param, 
-					b,
-					juv_id, 
-					MigrateIO[speciesIndex][juv_id][i][param]);
+
+			fprintf(fp, "%d %s %d %d %d %f\n",
+			speciesIndex,
+			bm->spNAME[speciesIndex],
+			param,
+			b,
+			juv_id,
+			MigrateIO[speciesIndex][juv_id][i][param]);
 		}
 	}
 }
 
+void checkEcologyData(MSEBoxModel *bm){
 
-void checkEcologyData(MSEBoxModel *bm)
-{
 	int recreateFiles = TRUE;
 	int b;
 	int speciesIndex;
@@ -55,45 +56,56 @@ void checkEcologyData(MSEBoxModel *bm)
 	int i, j,k;
 	int ij;
 	FILE *fp;
-	int param;
+int param;
 	int species;
-	int boxNumber;
-	int prey;
-	int pred;
+	int boxNumber;int prey;	int pred;
 	int paramID;
 	int execTime;
 	char fileName[] = "speciesParams.txt";
-	char originalFileName[] = "/home/gor171/atlantis_orig/atlantisTestSuite/debug/speciesParams.txt";
+	char originalFileName[] = "C:\\atlantisOutputFiles\\speciesParams.txt";
 
 	char vertFileName[] = "distribVertParams.txt";
-	char originalVertFileName[] = "/home/gor171/atlantis_orig/atlantisTestSuite/debug/distribVertParams.txt";
+	char originalVertFileName[] = "C:\\atlantisOutputFiles\\distribVertParams.txt";
 
 	char dietAvalFileName[] = "dietAvalParams.txt";
-	char orignDietAvalFileName[] = "/home/gor171/atlantis_orig/atlantisTestSuite/debug/dietAvalParams.txt";
+	char orignDietAvalFileName[] = "C:\\atlantisOutputFiles\\dietAvalParams.txt";
 
 	char migrationFileName[] = "migrationParams.txt";
-	char originalMigrationFileName[] = "/home/gor171/atlantis_orig/atlantisTestSuite/debug/migrationParams.txt";
+	char originalMigrationFileName[] = "C:\\atlantisOutputFiles\\migrationParams.txt";
 
 	char distribVERT_VERTICALFileName[] = "distribVERT_VERTICAL.txt";
-	char originalDistribVERT_VERTICALFileName[] = "/home/gor171/atlantis_orig/atlantisTestSuite/debug/distribVERT_VERTICAL.txt";
+	char originalDistribVERT_VERTICALFileName[] = "C:\\atlantisOutputFiles\\distribVERT_VERTICAL.txt";
 
 	char biolFileName[] = "biolParams.txt";
-	char originalBiolFileName[] = "/home/gor171/atlantis_orig/atlantisTestSuite/debug/biolParams.txt";
+	char originalBiolFileName[] = "C:\\atlantisOutputFiles\\biolParams.txt";
 
 	char MiscBMFileName[] = "MiscBMParams.txt";
-	char originalMiscBMFileName[] = "/home/gor171/atlantis_orig/atlantisTestSuite/debug/MiscBMParams.txt";
+	char originalMiscBMFileName[] = "C:\\atlantisOutputFiles\\MiscBMParams.txt";
 
-	printf("*********************************************************************\n");
-	execTime = clock()/CLOCKS_PER_SEC;
+	int nlayer = bm->wcnz;
+	int ncells = bm->nbox;
+	int ntotsp = bm->K_num_tot_sp;
+	int nvertsp = bm->K_num_vert_sp;
+	int ncohorts = bm->K_num_cohorts;
+	int nstock = bm->K_num_stocks_per_sp;
+	int ninvmig, ninvcohort, nummigsp, nprey;
+	int totalNumberVars,  totalNumberDiagVars,  totalNumberDynVars;
 
-	printf("execTime = %d\n", execTime);
-	
+	totalNumberVars = 2*numwcvar+numepivar+numdiagvar+numfstatvar;
+	totalNumberDynVars = 2*numwcvar+numepivar;
+	totalNumberDiagVars = numdiagvar+numfstatvar;
+
+	ninvmig = bm->K_num_invmig;
+	ninvcohort = bm->K_num_invcohorts;
+	nummigsp = bm->K_num_vert_sp + K_num_migrating_inverts;
+	nprey = nprey_id;   // Number of Invertebrate prey + detritus and availfish
+
 	if(recreateFiles)
 	{
 		if ((fp = fopen(fileName, "w")) == NULL)
-		{ 
+		{
 		fprintf(stderr, "Cannot open species params output. \n");
-		return -1;
+		return;
 		}
 
 		//write out the parameters bm->SP_prms values.
@@ -116,9 +128,9 @@ void checkEcologyData(MSEBoxModel *bm)
 	if(recreateFiles)
 	{
 		if ((fp = fopen(vertFileName, "w")) == NULL)
-		{ 
+		{
 		fprintf(stderr, "Cannot open vert distribution params output. \n");
-		return -1;
+		return;
 		}
 
 		for(species = 0; species < bm->K_num_vert_sp; species++)
@@ -131,8 +143,8 @@ void checkEcologyData(MSEBoxModel *bm)
 					{
 						fprintf(fp, "%d %s %d %d %d %f\n", species, bm->spNAME[species], boxNumber, i, j,  bm->distribVERT[boxNumber][j][i][species]);
 					}
-				}	
-			}	
+				}
+			}
 		}
 
 		fclose(fp);
@@ -146,13 +158,12 @@ void checkEcologyData(MSEBoxModel *bm)
 
 		// Write out the diet avalibility data.
 		if ((fp = fopen(dietAvalFileName, "w")) == NULL)
-		{ 
+		{
 		fprintf(stderr, "Cannot open diet avail params output. \n");
-		return -1;
+		return;
 		}
 
 		//write out the parameters bm->SP_prms values.
-
 		for(species = 0; species < bm->K_num_tot_sp; species++)
 		{
 			for(i = 0; i < 2; i++)
@@ -161,16 +172,16 @@ void checkEcologyData(MSEBoxModel *bm)
 				{
 					for(prey=0; prey<bm->K_num_tot_sp; prey++)
 					{
-						fprintf(fp, "%d %s %d %d %d %f\n", 
-							species, 
-							bm->spNAME[species], 
-							i, 
+						fprintf(fp, "%d %s %d %d %d %f\n",
+							species,
+							bm->spNAME[species],
+							i,
 							j,
-							prey, 
+							prey,
 							bm->pSPVERTeat[species][prey][i][j]);
 					}
-				}	
-			}	
+				}
+			}
 		}
 
 		fclose(fp);
@@ -184,9 +195,9 @@ void checkEcologyData(MSEBoxModel *bm)
 		// Write out the migration data.
 
 		if ((fp = fopen(migrationFileName, "w")) == NULL)
-		{ 
+		{
 		fprintf(stderr, "Cannot open migration params output. \n");
-		return -1;
+		return;
 		}
 
 		for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
@@ -200,14 +211,14 @@ void checkEcologyData(MSEBoxModel *bm)
 
 	// Check that this file is the same as the orginal file.
 	CU_ASSERT(fileCompare(&migrationFileName, &originalMigrationFileName) == 0);
-	
+
 	if(recreateFiles)
 	{
 
 		if ((fp = fopen(distribVERT_VERTICALFileName, "w")) == NULL)
-		{ 
+		{
 		fprintf(stderr, "Cannot open distribVERT_VERTICALFileName params output. \n");
-		return -1;
+		return ;
 		}
 
 		for(species = 0; species < bm->K_num_tot_sp; species++)
@@ -216,20 +227,20 @@ void checkEcologyData(MSEBoxModel *bm)
 			{
 				for(j = 0; j < 2; j++)
 				{
-					for(b=0; b<bm->wcnz; b++) 
+					for(b=0; b<bm->wcnz; b++)
 					{
-						fprintf(fp, "%d %s %d %d %d %f\n", 
-							species, 
-							bm->spNAME[species], 
-							i, 
+						fprintf(fp, "%d %s %d %d %d %f\n",
+							species,
+							bm->spNAME[species],
+							i,
 							j,
-							b, 
+							b,
 							distribVERT_VERTICAL[i][b][j][speciesIndex]);
 					}
 				}
 			}
 		}
-		
+
 		fclose(fp);
 	}
 	// Check that this file is the same as the orginal file.
@@ -240,55 +251,56 @@ void checkEcologyData(MSEBoxModel *bm)
 	{
 		// Write out misc bm data.
 		if ((fp = fopen(MiscBMFileName, "w")) == NULL)
-		{ 
+		{
 		fprintf(stderr, "Cannot open MiscBMFileName params output. \n");
 		return -1;
 		}
 
 		for(species = 0; species < bm->K_num_tot_sp; species++)
 		{
-			for(b=0; b<bm->wcnz; b++) 
+			for(b=0; b<bm->wcnz; b++)
 			{
-				fprintf(fp, "bm->recruit_hdistrib %d %s %d %f\n", 
-					species, 
-					bm->spNAME[species], 
-					b, 
+				fprintf(fp, "bm->recruit_hdistrib %d %s %d %f\n",
+					species,
+					bm->spNAME[species],
+					b,
 					bm->recruit_hdistrib[b][speciesIndex]);
 			}
 		}
 
 		for(species = 0; species < bm->K_num_tot_sp; species++)
+
 		{
-			for(b=0; b<bm->nbox; b++) 
+			for(b=0; b<bm->nbox; b++)
 			{
-				fprintf(fp, "bm->stock_struct %d %s %d %f\n", 
-					species, 
-					bm->spNAME[species], 
-					b, 
+				fprintf(fp, "bm->stock_struct %d %s %d %f\n",
+					species,
+					bm->spNAME[species],
+					b,
 					bm->stock_struct[b][speciesIndex]);
 			}
 		}
 
 		for(species = 0; species < bm->K_num_tot_sp; species++)
 		{
-			for(b=0; b<bm->wcnz; b++)  
+			for(b=0; b<bm->wcnz; b++)
 			{
-				fprintf(fp, "bm->v_stock_struct %d %s %d %f\n", 
-					species, 
-					bm->spNAME[species], 
-					b, 
+				fprintf(fp, "bm->v_stock_struct %d %s %d %f\n",
+					species,
+					bm->spNAME[species],
+					b,
 					bm->v_stock_struct[b][speciesIndex]);
 			}
 		}
 
 		for(species = 0; species < bm->K_num_tot_sp; species++)
 		{
-			for(b=0; b<bm->wcnz; b++)  
+			for(b=0; b<bm->wcnz; b++)
 			{
-				fprintf(fp, "bm->v_stock_struct %d %s %d %f\n", 
-					species, 
-					bm->spNAME[species], 
-					b, 
+				fprintf(fp, "bm->v_stock_struct %d %s %d %f\n",
+					species,
+					bm->spNAME[species],
+					b,
 					bm->v_stock_struct[b][speciesIndex]);
 			}
 		}
@@ -297,11 +309,11 @@ void checkEcologyData(MSEBoxModel *bm)
 		{
 			for(i = 0; i < 4; i++)
 			{
-				for(b=0; b<bm->wcnz; b++)  
+				for(b=0; b<bm->wcnz; b++)
 				{
-					fprintf(fp, "bm->distribINVERT %d %d %d %f\n", 
-						species,  
-						b, 
+					fprintf(fp, "bm->distribINVERT %d %d %d %f\n",
+						species,
+						b,
 						i,
 						bm->distribINVERT[b][i][species]);
 				}
@@ -312,39 +324,38 @@ void checkEcologyData(MSEBoxModel *bm)
 		{
 			for(prey = 0; prey < Not_age_specific_id; prey++)
 			{
-				for(b=0; b<bm->K_num_cohorts; b++)  
+				for(b=0; b<bm->K_num_cohorts; b++)
 				{
-					fprintf(fp, "bm->pSPageeat %d %s %d %d %f\n", 
-						species,  
-						bm->spNAME[species], 
-						b, 
+					fprintf(fp, "bm->pSPageeat %d %s %d %d %f\n",
+						species,
+						bm->spNAME[species],
+						b,
 						prey,
 						bm->pSPageeat[species][b][prey]);
 				}
 			}
-
 		}
 
 		for(species = 0; species < bm->K_num_vert_sp; species++)
 		{
-			for(b=0; b<bm->K_num_cohorts; b++) 
+			for(b=0; b<bm->K_num_cohorts; b++)
 			{
-				fprintf(fp, "bm->C_spVERT %d %s %d %f\n", 
-						species,  
-						bm->spNAME[species], 
-						b, 
+				fprintf(fp, "bm->C_spVERT %d %s %d %f\n",
+						species,
+						bm->spNAME[species],
+						b,
 						bm->C_spVERT[species][b]);
 			}
 		}
 
 		for(species = 0; species < bm->K_num_vert_sp; species++)
 		{
-			for(b=0; b<bm->K_num_cohorts; b++) 
+			for(b=0; b<bm->K_num_cohorts; b++)
 			{
-				fprintf(fp, "bm->mum_spVERT %d %s %d %f\n", 
-						species,  
-						bm->spNAME[species], 
-						b, 
+				fprintf(fp, "bm->mum_spVERT %d %s %d %f\n",
+						species,
+						bm->spNAME[species],
+						b,
 						bm->mum_spVERT[species][b]);
 
 			}
@@ -352,27 +363,27 @@ void checkEcologyData(MSEBoxModel *bm)
 
 		for(species = 0; species < bm->K_num_vert_sp; species++)
 		{
-			for(b=0; b<bm->K_num_cohorts; b++) 
+			for(b=0; b<bm->K_num_cohorts; b++)
 			{
-				fprintf(fp, "bm->FSPB %d %s %d %f\n", 
-						species,  
-						bm->spNAME[species], 
-						b, 
+				fprintf(fp, "bm->FSPB %d %s %d %f\n",
+						species,
+						bm->spNAME[species],
+						b,
 						bm->FSPB[species][b]);
 			}
 		}
 
 		for(species = 0; species < bm->K_num_vert_sp; species++)
 		{
-			for(b=0; b<4; b++) 
+			for(b=0; b<4; b++)
 			{
 				for(i = 0; i < 2; i++)
 				{
 
-					fprintf(fp, "bm->mS %d %s %d %d %f\n", 
-						species,  
-						bm->spNAME[species], 
-						b, 
+					fprintf(fp, "bm->mS %d %s %d %d %f\n",
+						species,
+						bm->spNAME[species],
+						b,
 						i,
 						bm->mS[species][b][i]);
 				}
@@ -383,11 +394,11 @@ void checkEcologyData(MSEBoxModel *bm)
 				for(i=0; i<2; i++){
 					for(species=0; species<bm->K_num_migout; species++){
 
-						fprintf(fp, "MigIOBox %d %s %d %d %d %f\n", 
-							species,  
-							bm->spNAME[species], 
+						fprintf(fp, "MigIOBox %d %s %d %d %d %f\n",
+							species,
+							bm->spNAME[species],
 							i,
-							k, 
+							k,
 							b,
 							MigIOBox[b][k][i][species]);
 					}
@@ -399,24 +410,24 @@ void checkEcologyData(MSEBoxModel *bm)
 
 		for(species = 0; species < bm->K_num_vert_sp; species++)
 		{
-			for(b=0; b<bm->wcnz; b++) 
+			for(b=0; b<bm->wcnz; b++)
 			{
-				fprintf(fp, "recruit_vdistrib %d %s %d %f\n", 
-					species, 
-					bm->spNAME[species], 
-					b, 
+				fprintf(fp, "recruit_vdistrib %d %s %d %f\n",
+					species,
+					bm->spNAME[species],
+					b,
 					recruit_vdistrib[b][species]);
 			}
 		}
 		for(species = 0; species < bm->K_num_invmig; species++)
 		{
-			for(b=0; b<bm->wcnz; b++) 
+			for(b=0; b<bm->wcnz; b++)
 			{
 				for(i = 0; i < 2; i++)
 				{
-					fprintf(fp, "distribINVERT_VERTICAL %d %d %d %f\n", 
-						species, 
-						b, 
+					fprintf(fp, "distribINVERT_VERTICAL %d %d %d %f\n",
+						species,
+						b,
 						i,
 						distribINVERT_VERTICAL[i][b][species]);
 				}
@@ -425,14 +436,14 @@ void checkEcologyData(MSEBoxModel *bm)
 
 		for(species = 0; species < bm->K_num_vert_sp; species++)
 		{
-			for(b=0; b<bm->K_num_cohorts; b++) 
+			for(b=0; b<bm->K_num_cohorts; b++)
 			{
 				for(paramID = 0; paramID <= DEN_id; paramID++)
 				{
-					fprintf(fp, "KMIGa_i %d %s %d %d %f\n", 
-						species, 
-						bm->spNAME[species], 
-						b, 
+					fprintf(fp, "KMIGa_i %d %s %d %d %f\n",
+						species,
+						bm->spNAME[species],
+						b,
 						paramID,
 						KMIGa_i[species][b][paramID]);
 				}
@@ -441,17 +452,17 @@ void checkEcologyData(MSEBoxModel *bm)
 
 
 		// readinpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
-	
+
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
 			for(b=0; b<bm->K_num_cohorts; b++){
 				for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
 					/* Population age distributions */
 					for(ij=0; ij<bm->nbox; ij++){
 						for(k=0; k<bm->wcnz; k++){
-							fprintf(fp, "boxVERTpopratio %d %s %d %d %d %d %f\n", 
-							sp, 
-							bm->spNAME[sp], 
-							b, 
+							fprintf(fp, "boxVERTpopratio %d %s %d %d %d %d %f\n",
+							sp,
+							bm->spNAME[sp],
+							b,
 							ij,
 							k,
 							i,
@@ -465,12 +476,12 @@ void checkEcologyData(MSEBoxModel *bm)
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
 			for(b=0; b<bm->K_num_cohorts; b++){
 				for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
-				
+
 					for(ij=0; ij<bm->SP_prms[sp][numstock_id]; ij++){
-						fprintf(fp, "bm->tempVERTpopratio[ij][sp][b][i] %d %s %d %d %d %f\n", 
-							sp, 
-							bm->spNAME[sp], 
-							b, 
+						fprintf(fp, "bm->tempVERTpopratio[ij][sp][b][i] %d %s %d %d %d %f\n",
+							sp,
+							bm->spNAME[sp],
+							b,
 							ij,
 							i,
 							bm->tempVERTpopratio[ij][sp][b][i] );
@@ -480,27 +491,27 @@ void checkEcologyData(MSEBoxModel *bm)
 		}
 		for(sp=0; sp<bm->K_num_vert_sp; sp++)
 		{
-			
-			for(b=0; b<bm->SP_prms[sp][numstock_id]; b++) 
+
+			for(b=0; b<bm->SP_prms[sp][numstock_id]; b++)
 			{
-				fprintf(fp, "KDENR %d %s %d %f\n", 
-						sp, 
-						bm->spNAME[sp], 
-						b, 
+				fprintf(fp, "KDENR %d %s %d %f\n",
+						sp,
+						bm->spNAME[sp],
+						b,
 						KDENR[sp][b] );
 			}
 		}
 
 		for(sp=0; sp<bm->K_num_vert_sp; sp++)
 		{
-			for(b=0; b<bm->SP_prms[sp][numstock_id]; b++) 
+			for(b=0; b<bm->SP_prms[sp][numstock_id]; b++)
 			{
 				for(i = 0; i < 2; i++)
 				{
-					fprintf(fp, "pSTOCK %d %s %d %d %f\n", 
-							sp, 
-							bm->spNAME[sp], 
-							b, 
+					fprintf(fp, "pSTOCK %d %s %d %d %f\n",
+							sp,
+							bm->spNAME[sp],
+							b,
 							i,
 							pSTOCK[sp][b][i] );
 				}
@@ -509,12 +520,12 @@ void checkEcologyData(MSEBoxModel *bm)
 
 		for(sp=0; sp<bm->K_num_vert_sp; sp++)
 		{
-			for(b=0; b<bm->SP_prms[sp][numstock_id]; b++) 
+			for(b=0; b<bm->SP_prms[sp][numstock_id]; b++)
 			{
-				fprintf(fp, "recSTOCK %d %s %d %f\n", 
-							sp, 
-							bm->spNAME[sp], 
-							b, 
+				fprintf(fp, "recSTOCK %d %s %d %f\n",
+							sp,
+							bm->spNAME[sp],
+							b,
 							recSTOCK[sp][b] );
 			}
 		}
@@ -523,27 +534,118 @@ void checkEcologyData(MSEBoxModel *bm)
 		for(sp=0; sp<bm->K_num_tot_sp; sp++){
 			for(pred=0; pred<2; pred++){
 				for(b=0; b<bm->K_num_cover_types; b++){
-					fprintf(fp, "bm->HABITATlike %d %s %d %d %d\n", 
-								sp, 
-								bm->spNAME[sp], 
-								b, 
+					fprintf(fp, "bm->HABITATlike %d %s %d %d %d\n",
+								sp,
+								bm->spNAME[sp],
+								b,
 								pred,
 								bm->HABITATlike[sp][pred][b] );
 				}
 			}
 		}
 
+		//spMinMax = AllocInit2DArrayInt(4, nvertsp, 0.0);
+		output2DArrayInt( fp, spMinMax, 4, nvertsp, "spMinMax");
+
+		//recover_help = AllocInit2DArrayInt(2,nvertsp, 0.0);
+		output2DArrayInt( fp, recover_help, 2,nvertsp, "recover_help");
+
+		//COVERid = (int *)i_alloc1d(K_num_cover_sp);
+		output1DArrayInt( fp, COVERid, K_num_cover_sp, "COVERid");
+
+
+		//MIGRATEid = AllocInit1DArrayInt(nummigsp, 0.0);
+		output1DArrayInt( fp, MIGRATEid, nummigsp, "MIGRATEid");
+
+		//Fluxflag = (int *)i_alloc1d(totalNumberDynVars);
+		output1DArrayInt( fp, Fluxflag, totalNumberDynVars, "Fluxflag");
+
+		//Tolflag = (int *)i_alloc1d(totalNumberDynVars);
+		output1DArrayInt( fp, Tolflag, totalNumberDynVars, "Tolflag");
+
+		//Bioflag = (int *)i_alloc1d(totalNumberDynVars);
+		output1DArrayInt( fp, Bioflag, totalNumberDynVars, "Bioflag");
+
+		//Activeflag = (int *)i_alloc1d(totalNumberDynVars);
+		output1DArrayInt( fp, Activeflag, totalNumberDynVars, "Activeflag");
+
+		//DiagFluxflag = (int *)i_alloc1d(totalNumberDiagVars);
+		output1DArrayInt( fp, DiagFluxflag, totalNumberDynVars, "DiagFluxflag");
+
+		//DiagTolflag = (int *)i_alloc1d(totalNumberDiagVars);
+		output1DArrayInt( fp, DiagTolflag, totalNumberDynVars, "DiagTolflag");
+
+		//DiagBioflag = (int *)i_alloc1d(totalNumberDiagVars);
+		output1DArrayInt( fp, DiagBioflag, totalNumberDynVars, "DiagBioflag");
+
+		//DiagActiveflag = (int *)i_alloc1d(totalNumberDiagVars);
+		output1DArrayInt( fp, DiagActiveflag, totalNumberDynVars, "DiagActiveflag");
+
+		//BEDchange = (double ***)d_alloc3d(3, BEDchange_max_num, K_num_sed_type);
+		output3DArray( fp, BEDchange, 3, BEDchange_max_num, K_num_sed_type, "BEDchange");
+
+		//cover2guild = (int *)i_alloc1d(K_num_cover_sp);
+		output1DArrayInt( fp, cover2guild, K_num_cover_sp, "cover2guild");
+
+		//epiPREYid = AllocInit1DArrayInt(K_num_epi_prey, 0.0);
+		output1DArrayInt( fp, epiPREYid, K_num_epi_prey, "epiPREYid");
+		
+		//epiSPnid2guild = epiSPnid2guild = (int *)i_alloc1d(K_num_epi_prey);
+		output1DArrayInt( fp, epiSPnid2guild, K_num_epi_prey, "epiSPnid2guild");
+
+		//init_stock_struct_prop = AllocInit3DArrayDouble(nstock, ncohorts, nvertsp, 0.0);
+		output3DArray( fp, init_stock_struct_prop, nstock, ncohorts, nvertsp, "init_stock_struct_prop");
+
+		//initVERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
+		output3DArray( fp, initVERTinfo, 3, ncohorts, nvertsp, "initVERTinfo");
+
+		//INVpopratio = (double ***)d_alloc3d(2,ninvcohort,K_num_inv_aging);
+		output3DArray( fp, INVpopratio, 2,ninvcohort,K_num_inv_aging, "INVpopratio");
+
+		//MOVEid = AllocInit1DArrayInt(K_num_inv_move, 0.0);
+		output1DArrayInt( fp, MOVEid, K_num_inv_move, "MOVEid");
+
+		//Migration = AllocInit4DArrayDouble(3, ncohorts, 3, nummigsp, 0.0);
+		output4DArray( fp, Migration, 3, ncohorts, 3, nummigsp, "Migration");
+
+		//Schange = (double **)d_alloc2d(3, Schange_max_num);
+		output2DArray( fp, Schange, 3, Schange_max_num, "Schange");
+
+		//sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
+		output1DArray( fp, sizeMinMax, 4, "sizeMinMax");
+
+		//spAGE_PREYid = (int *)i_alloc1d(nprey);
+		output1DArrayInt( fp, spAGE_PREYid, nprey, "spAGE_PREYid");
+
+		//spPREYid = (int *)i_alloc1d(nprey);
+		output1DArrayInt( fp, spPREYid, nprey, "spPREYid");
+
+		//Tchange = (double **)d_alloc2d(3, Tchange_max_num);
+		output2DArray( fp, Tchange, 3, Tchange_max_num, "Tchange");
+
+		//totden = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
+		output2DArray( fp, totden, ncohorts, nvertsp, "totden");
+
+		//tot_SSB = (double *)d_alloc1d(ntotsp+1);
+		output1DArray( fp, tot_SSB, ntotsp+1, "tot_SSB");
+
+		//tot_yoy = (double **)d_alloc2d(nstock, nvertsp);
+		output2DArray( fp, tot_yoy, nstock, nvertsp, "tot_yoy");
+
+		//Vchange = (double ***)d_alloc3d(2, bm->wcnz, Vchange_max_num);
+		output3DArray( fp, Vchange, 2, bm->wcnz, Vchange_max_num, "Vchange");
 
 		fclose(fp);
+
 	}
-	
+
 	// Check that this file is the same as the orginal file.
 	CU_ASSERT(fileCompare(&MiscBMFileName, &originalMiscBMFileName) == 0);
 
 	if(recreateFiles)
 	{
 		if ((fp = fopen(biolFileName, "w")) == NULL)
-		{ 
+		{
 		fprintf(stderr, "Cannot open biolFileName params output. \n");
 		return -1;
 		}
@@ -589,4 +691,4 @@ void checkEcologyData(MSEBoxModel *bm)
 	}
 	// Check that this file is the same as the orginal file.
 	CU_ASSERT(fileCompare(&biolFileName, &originalBiolFileName) == 0);
-	}
+}
