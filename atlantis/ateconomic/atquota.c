@@ -417,6 +417,8 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 	if(verbose > 1)
 		printf("Trading quota\n");
 
+	nsort = 0;
+
 	/** Trading **/
 	nsort = 0;
 	
