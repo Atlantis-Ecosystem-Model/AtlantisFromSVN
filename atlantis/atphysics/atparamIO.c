@@ -2,12 +2,12 @@
 \file
 \brief  Routine to read Box Model parameters
     File:           atparamIO.c
-    
+
     Created:        Mon Nov 21 13:58:12 EST 1994
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routine to read Box Model parameters. These parameters
 					may change from run to run, but are usually constant for any given
 					run. The parameters are assumed to be in an ascii file,
@@ -23,12 +23,12 @@
 					bm    - Pointer to box model.
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 EA Fulton
 						Ported across the code from the southeast (sephys) model
 
 					21/8/2004 EA Fulton
-						Added essential biological and fisheries parameters to 
+						Added essential biological and fisheries parameters to
 						end of read-in in readRunParams()
 
 					17/11/2004 EA Fulton
@@ -37,12 +37,12 @@
 					routine_name(blah,blahblah)
 					int blah;
 					double blahblah;
-					
+
 					to
 
 					void routine_name(int blah, double blahblah)
 
-  
+
   					29/3/2004 Added bm->DIN_id so can track "stock size" of DIN,
 						set this dynamically to K_num_tot_sp rather than defined
 						constant as always want tit to be the highest/last entry
@@ -64,19 +64,17 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	char *init_scalars = "init_scalar";
 	double *init_scalari;
 
-	printf("%s\n", getcwd(NULL, 0));
-
 	printf("Opening run time parameters file %s\n", name);
 	/* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
 		quit("readMSEBoxModelParams: Can't open %s\n",name);
-    
+
     /* Read verbose flag */
     readkeyprm_i(fp,"verbose",&verbose);
 
 	if( verbose )
 		fprintf(stderr,"readMSEBoxModelParams: reading from %s\n",name);
-    
+
     /* Print a heading on stdout if verbose enough */
     if( verbose > 1 ) {
 		printf("# Run parameters\n");
@@ -102,7 +100,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 
     /* Read diagnostic and debug flags */
 	readkeyprm_i(fp,"checkbox",&bm->checkbox);
-	time_sec_param(fp,"checkstart",&bm->checkstart);	
+	time_sec_param(fp,"checkstart",&bm->checkstart);
 
 	/* Correct checkstart from seconds to days */
 	bm->checkstart /= 86400.0;
@@ -150,8 +148,8 @@ void readRunParams(char *name, MSEBoxModel *bm)
     /* Output time increment */
     time_sec_param(fp,"toutinc",&bm->toutinc);
 	/* Output of fisheries data time increment */
-    time_sec_param(fp,"toutfinc",&bm->toutfinc);	
-    
+    time_sec_param(fp,"toutfinc",&bm->toutfinc);
+
 	/* Output of stock state summary  increment */
     time_sec_param(fp,"tsumout",&bm->tsumout);
 
@@ -161,7 +159,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 
 	/* Check to see if want to reuse output files, no = 0, yes = 1, replace = 2 */
 	readkeyprm_i(fp,"flagreusefile",&bm->flagreusefile);
-    
+
 	/* Essential biological parameters */
 	readkeyprm_i(fp,"K_num_tot_sp",&bm->K_num_tot_sp);
 	readkeyprm_i(fp,"K_num_vert_sp",&bm->K_num_vert_sp);
@@ -238,7 +236,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	} else {
 		bm->spSTRNAME = 0;
 	}
-	
+
 	/* Free local vectors */
 	d_free1d(init_scalari);
 
@@ -247,9 +245,9 @@ void readRunParams(char *name, MSEBoxModel *bm)
 
 	return;
 }
-/** 
- *	This populates the longname string array for vertebrates so can 
- *  find appropriate values when scaling initial conditions - only used in emergencies 
+/**
+ *	This populates the longname string array for vertebrates so can
+ *  find appropriate values when scaling initial conditions - only used in emergencies
  */
 void alloc_names(MSEBoxModel *bm)
 {
