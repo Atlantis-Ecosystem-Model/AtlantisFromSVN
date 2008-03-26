@@ -140,7 +140,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	double RBC_scale, BrefA, BrefB, BrefC, BrefD, Bcurr, FrefA, Fcurr, M, Ccurr,
 		Cslope, Num_yr, CPUE_now, CPUE_start, CPUE_ratio, FTARG, RBC, Blim, FrefC,
 		totTAC, TACorig, TAC_prop, TAC_scale, RBC_alloc, olddiff, newdiff,
-		FC_ratio, FC2_ratio, spA_TAC, spB_TAC, spC_TAC, expect_spB, expect_spC;
+		FC_ratio, FC2_ratio, spA_TAC, spB_TAC, spC_TAC, expect_spB, expect_spC,
+		end_date, start_date, period;
 
 	if(verbose)
 		printf("Making management decisions\n");
@@ -339,7 +340,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			} else {
 				/* Not changing by much and spatial closures already in place then they should continue */
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
-					if(bm->SP_FISHERYprms[sp][nf][TACvsMPA_id])
+					if(bm->SP_FISHERYprms[nid][nf][TACvsMPA_id])
 						cue_spatial_closure = 1;
 				}
 			}
@@ -357,6 +358,23 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		}
 
 	/* FIX - add multi-year quotas */
+
+	/* FIX - dynamic phase out rules needed */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		/* If phase out date elapsed turn off ability to have TAC for the group */	
+		if(bm->SP_FISHERYprms[nid][nf][phase_out_id] > bm->dayt){
+			bm->phased_out[nid][nf] = 0.0;
+		} else if(bm->SP_FISHERYprms[nid][nf][phase_start_id] > bm->dayt){
+			end_date = bm->SP_FISHERYprms[nid][nf][phase_out_id];
+			start_date = bm->SP_FISHERYprms[nid][nf][phase_start_id];
+			period = end_date - start_date;
+			TAC_scale = 1.0 - (bm->dayt - start_date) / period;
+			bm->phased_out[nid][nf] = TAC_scale;
+		} else {
+			/* Do nothing so keep as 1.0 */
+			bm->phased_out[nid][nf] = 1.0;
+		}
+	}
 
 	/* Set total quota changes - checking for "phased out" fisheries.
 	   Then allocate across the fisheries.
@@ -414,11 +432,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		/* If trading seasonal spatial closure of group for reduced TAC put in marker now */
 		if(cue_spatial_closure){
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				bm->SP_FISHERYprms[sp][nf][TACvsMPA_id] = 1;
+				bm->SP_FISHERYprms[nid][nf][TACvsMPA_id] = 1;
 			}
 		} else {
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				bm->SP_FISHERYprms[sp][nf][TACvsMPA_id] = 0;
+				bm->SP_FISHERYprms[nid][nf][TACvsMPA_id] = 0;
 			}
 		}
 	}
@@ -609,7 +627,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		end_trigger_tripped, flagTACchange, flagseasonal, flagSEASONchange, fishstartday, snid,
 		fishendday, season_length, new_length, high_trigger_tripped, high_end_trigger_tripped,
 		chrt, TAC_num_changes, i, past_change, now_change, n, fished_chrt, flag_sp,	sn, rn, den,
-		pid, sid, pseudo_survey_trip, in_quota;
+		pid, sid, pseudo_survey_trip, in_quota, spp_id;
 
 	double FC_restrict, FC_period, FC_period2, EFF_scale, FC_thresh, startpop, fishnowpop,
 		step1, TACorig, TAC_scale, SEASON_scale, tempendday, newfishendday, FC_high_thresh,
@@ -825,6 +843,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Apply TAC adjustment to give the new TAC */
 			for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
+				spp_id = bm->SPid[sp];
+
 				/* Update annual reporting and storage of old quotas */
 
 				in_quota = bm->inQuota[nf][sp];

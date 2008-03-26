@@ -3823,15 +3823,14 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		gear_conflict[netFDE_id][i] = gear_conflict_netFDEi[i];
 		gear_conflict[midwcPWN_id][i] = gear_conflict_midwcPWNi[i];
 		gear_conflict[mowMA_id][i] = gear_conflict_mowMAi[i];
+	}
 
-		if(!i)
-			bm->FISHERYprms[i][flagconflict_id] = 0;
+	for(i=0; i<nfleets; i++){
 		for(fishery_id=0; fishery_id<nfleets; fishery_id++){
 			if(gear_conflict[fishery_id][i])
 				bm->FISHERYprms[i][flagconflict_id] = 1;
 		}
 	}
-
 	/* Find final flagimposeglobal setting - most common result across all groups */
 	maximp = 0;
 	for(nimp=0; nimp<K_num_impose_classes; nimp++){

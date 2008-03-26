@@ -59,7 +59,7 @@ Routine to update harvest performance measures
 
 void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
-	int b, sp, nf, k, is_cute, is_shark, is_hab, ij;
+	int b, sp, nf, k, is_cute, is_shark, is_hab, ij, nid;
 	double tot_sp_catch, totconflict, catch_ratio, sp_catch, max_ratio;
 	double dtscale = 86400.0 / bm->dt;
 
@@ -201,7 +201,8 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 				max_ratio = catch_ratio;
 
 			/* Calculate management costs */
-			if((bm->TotCumCatch[sp][nf] > 0) && (bm->SP_FISHERYprms[k][nf][TAC_id] < 1000000000000.0))
+			nid = bm->SPid[sp];
+			if((bm->TotCumCatch[sp][nf] > 0) && (bm->SP_FISHERYprms[nid][nf][TAC_id] < 1000000000000.0))
 				bm->manageindx[nf][mgmtcost_id]++;
 		}
 		bm->harvestindx[nf][sp_comp_id] = max_ratio;

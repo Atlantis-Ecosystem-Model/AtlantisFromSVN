@@ -1531,22 +1531,23 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		/* Convert quotas to kg from tonnes and update catch_allowed for the first time step */
 		if(bm->FISHERYprms[i][flageffortmodel_id] > rec_econ_model){
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){				
-				bm->SP_FISHERYprms[sp][i][catch_allowed] = 0;
+				spp_id = bm->SPid[sp];
+				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = 0;
 				for(b=0; b<bm->K_num_subfleet; b++){
 					if(bm->QuotaAlloc[i][b][sp][owned_id] < 1000000000000.0)
 						bm->inQuota[i][sp] = 1;
 
 					bm->QuotaAlloc[i][b][sp][owned_id] *= 1000.0;
 					bm->QuotaAlloc[i][b][sp][oldquota_id] = bm->QuotaAlloc[i][b][sp][owned_id];
-					bm->SP_FISHERYprms[sp][i][catch_allowed] += (bm->QuotaAlloc[i][b][sp][owned_id] * (kg_2_mg / bm->X_CN));
+					bm->SP_FISHERYprms[spp_id][i][catch_allowed] += (bm->QuotaAlloc[i][b][sp][owned_id] * (kg_2_mg / bm->X_CN));
 				}
-				if(bm->SP_FISHERYprms[sp][i][catch_allowed] > bm->SP_FISHERYprms[sp][i][trip_lim_id])
-					bm->SP_FISHERYprms[sp][i][catch_allowed] = bm->SP_FISHERYprms[sp][i][trip_lim_id];
+				if(bm->SP_FISHERYprms[spp_id][i][catch_allowed] > bm->SP_FISHERYprms[sp][i][trip_lim_id])
+					bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->SP_FISHERYprms[sp][i][trip_lim_id];
 				bm->TACamt[sp][i][now_id] = bm->SP_FISHERYprms[sp][i][catch_allowed];
 			}
 			for(sp=bm->K_num_fished_sp; sp<bm->K_num_impacted_sp; sp++){
-				bm->SP_FISHERYprms[sp][i][catch_allowed] = MAXDOUBLE;
-				bm->TACamt[sp][i][now_id] = bm->SP_FISHERYprms[sp][i][catch_allowed];
+				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = MAXDOUBLE;
+				bm->TACamt[sp][i][now_id] = bm->SP_FISHERYprms[spp_id][i][catch_allowed];
 			}
 		}
 				
@@ -10170,10 +10171,10 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 					tot_cash = 0;
 					for(sp=0; sp<bm->K_num_fished_sp; sp++){
 						/* If can't catch the group skip ahead */
-						if(!bm->SP_FISHERYprms[sp][nf][q_id])
-							continue;
 						spp_id = bm->SPid[sp];
-
+						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
+							continue;
+						
 						/* Put in average historical value (summed over all months) as
 						  starting value of previous catch - for calculating quota prices etc */
 						bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += bm->BlackBook[nf][ns][sp][month][hist_id];
@@ -10197,7 +10198,8 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 			for(ns=0; ns<bm->K_num_subfleet; ns++){
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
 					/* If can't catch the group skip ahead */
-					if(!bm->SP_FISHERYprms[sp][nf][q_id])
+					spp_id = bm->SPid[sp];
+					if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 						continue;
 					/* Initial marginal rent */
 					for(month=0; month<12; month++){

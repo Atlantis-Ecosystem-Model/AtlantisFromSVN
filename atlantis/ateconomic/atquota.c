@@ -62,7 +62,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 				ts_id = bm->tseconid[sp];
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
 					/* If can't catch the group skip ahead */
-					if(!bm->SP_FISHERYprms[sp][nf][q_id])
+					if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 						continue;
 					if(!nmarket)
 						market_wgt = bm->SP_FISHERYprms[spp_id][nf][marketwgt_id];
@@ -143,10 +143,10 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 			}
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				/* If can't catch the group skip ahead */
-				if(!bm->SP_FISHERYprms[sp][nf][q_id])
-					continue;
 				spp_id = bm->SPid[sp];
-
+				if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
+					continue;
+				
 				/* Initialise rent per species */
 				bm->MargRent[nf][ns][sp][bm->MofY] = 0.0;
 				/** Marginal profit - use bm->SUBFLEET_ECONprms[nf][ns][CurrentCumCatch_id] here instead
@@ -193,7 +193,8 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 			}
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				/* If can't catch the group skip ahead */
-				if(!bm->SP_FISHERYprms[sp][nf][q_id])
+				spp_id = bm->SPid[sp];
+				if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 					continue;
 				bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] = bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] - bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id];
 				bm->MargRent[nf][ns][sp][bm->MofY] = bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id];
@@ -417,12 +418,13 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 		printf("Trading quota\n");
 
 	/** Trading **/
+	nsort = 0;
+	
 	/* If single species match-up rather than packages then do buying and selling */
-	// FIX STEP THROUGH RICH'S DOCUMENT AND SEE WHAT IN CODE MATCHES WHAT IN TEXT **/
+	/* FIX STEP THROUGH RICH'S DOCUMENT AND SEE WHAT IN CODE MATCHES WHAT IN TEXT */
 	if(bm->sp_by_sp){
 		for(sp=0; sp<bm->K_num_fished_sp; sp++){
 			spp_id = bm->SPid[sp];
-			nsort = 0;
 			quota_sp = 0;
 			aggDemand = 0;
 			aggSupply = 0;
