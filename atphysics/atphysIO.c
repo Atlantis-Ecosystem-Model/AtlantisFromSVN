@@ -239,13 +239,13 @@ void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype)
 
     /* Define time variable */
     i = ncvardef(fid,"t",NC_DOUBLE,1,dim);
-    ncattput(fid,i,"units",NC_CHAR,strlen(bm->t_units)+1,bm->t_units);
+    ncattput(fid,i,"units",NC_CHAR,(int)strlen(bm->t_units)+1,bm->t_units);
     
     /* Define the volume variable */
     i = ncvardef(fid,"volume",dt,3,dim);
-    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-    ncattput(fid,i,"units",NC_CHAR,strlen("m3")+1,"m3");
-    ncattput(fid,i,"long_name",NC_CHAR,strlen("Volume")+1,"Volume");
+    ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,(int)strlen("m3")+1,"m3");
+    ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Volume")+1,"Volume");
 	
 	if(!dtype){
 		/* The following are only required in the general data set not the
@@ -253,57 +253,57 @@ void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype)
 		
 		/* Define the hydrodynamics source variable */
 		i = ncvardef(fid,"hdsource",dt,3,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Hydrodynamic sources")+1,"Hydrodynamic sources");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Hydrodynamic sources")+1,"Hydrodynamic sources");
 		
 		/* Define the hydrodynamics sink - only included in general data set */
 		i = ncvardef(fid,"hdsink",dt,3,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Hydrodynamic sinks")+1,"Hydrodynamic sinks");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Hydrodynamic sinks")+1,"Hydrodynamic sinks");
 
 		/* Define the exchange horizontal flux variable */
 		i = ncvardef(fid,"eflux",dt,3,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Hydrodynamic net exchanges")+1,"Hydrodynamic net exchanges");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Hydrodynamic net exchanges")+1,"Hydrodynamic net exchanges");
 
 		/* Define the vertical exchange flux variable */
 		i = ncvardef(fid,"vflux",dt,3,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Hydrodynamic net vertical exchanges")+1,"Hydrodynamic net vertical exchanges");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Hydrodynamic net vertical exchanges")+1,"Hydrodynamic net vertical exchanges");
 
 		/* Define the porosity variable - only included in general data set */
 		i = ncvardef(fid,"porosity",dt,3,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Porosity")+1,"Porosity");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Porosity")+1,"Porosity");
 	}
 
     /* Define the thickness variables */
     /* Note that nominal_dz is not time dependent */
     i = ncvardef(fid,"nominal_dz",dt,2,&dim[1]);
-    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-    ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
-    ncattput(fid,i,"long_name",NC_CHAR,strlen("Thickness")+1,"Thickness");
+    ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,(int)strlen("m")+1,"m");
+    ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Thickness")+1,"Thickness");
     i = ncvardef(fid,"dz",dt,3,dim);
-    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-    ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
-    ncattput(fid,i,"long_name",NC_CHAR,strlen("Thickness")+1,"Thickness");
+    ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,(int)strlen("m")+1,"m");
+    ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Thickness")+1,"Thickness");
 
     /* Define the sediment top index variable */
     i = ncvardef(fid,"topk",NC_SHORT,2,dim);
-    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-    ncattput(fid,i,"units",NC_CHAR,strlen("")+1,"");
-    ncattput(fid,i,"long_name",NC_CHAR,strlen("Sediment top index")+1,"Sediment top index");
+    ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,(int)strlen("")+1,"");
+    ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Sediment top index")+1,"Sediment top index");
 
 	/* Define the sediment top index variable */
     i = ncvardef(fid,"numlayers",NC_SHORT,2,dim);
-    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-    ncattput(fid,i,"units",NC_CHAR,strlen("")+1,"");
-    ncattput(fid,i,"long_name",NC_CHAR,strlen("Number of layers")+1,"Number of layers");
+    ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,(int)strlen("")+1,"");
+    ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Number of layers")+1,"Number of layers");
 
 	if(!dtype){ 
 		/* The following are only required in the general data set not the
@@ -311,75 +311,75 @@ void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype)
 
 		/* Define the sediment biological depth variable */
 		i = ncvardef(fid,"sedbiodepth",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Depth of biological activity")+1,"Depth of biological activity");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("m")+1,"m");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Depth of biological activity")+1,"Depth of biological activity");
 
 		/* Define the detrital depth variable */
 		i = ncvardef(fid,"seddetdepth",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Max depth of detritus")+1,"Max depth of detritus");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("m")+1,"m");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Max depth of detritus")+1,"Max depth of detritus");
 
 		/* Define the oxygen horizon depth variable */
 		i = ncvardef(fid,"sedoxdepth",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Depth of oxygen horizon")+1,"Depth of oxygen horizon");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("m")+1,"m");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Depth of oxygen horizon")+1,"Depth of oxygen horizon");
 
 		/* Define the sediment biological activity variable */
 		i = ncvardef(fid,"sedbiodens",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("Animals m-2")+1,"Animals m-2");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Biological activity")+1,"Biological activity");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("Animals m-2")+1,"Animals m-2");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Biological activity")+1,"Biological activity");
 
 		/* Define the sediment biological activity (bioirrigation) enhancement variable */
 		i = ncvardef(fid,"sedirrigenh",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Bioirrigation enhancement")+1,"Bioirrigation enhancement");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Bioirrigation enhancement")+1,"Bioirrigation enhancement");
 
 		/* Define the sediment biological activity (bioturbation) enhancement variable */
 		i = ncvardef(fid,"sedturbenh",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Bioturbation enhancement")+1,"Bioturbation enhancement");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Bioturbation enhancement")+1,"Bioturbation enhancement");
 
 		/* Define the erosion rate variable */
 		i = ncvardef(fid,"erosion_rate",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("m s-1")+1,"m s-1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Erosion rate")+1,"Erosion rate");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("m s-1")+1,"m s-1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Erosion rate")+1,"Erosion rate");
 
 		/* Define the percent bottom cover due to reefs variable */
 		i = ncvardef(fid,"reef",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Percent reef cover")+1,"Percent reef cover");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Percent reef cover")+1,"Percent reef cover");
 
 		/* Define the percent bottom cover due to flat ground variable */
 		i = ncvardef(fid,"flat",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Percent flat cover")+1,"Percent flat cover");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Percent flat cover")+1,"Percent flat cover");
 
 		/* Define the percent bottom cover due to soft ground variable */
 		i = ncvardef(fid,"soft",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Percent soft cover")+1,"Percent soft cover");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Percent soft cover")+1,"Percent soft cover");
 
 		/* Define the percent canyon area variable */
 		i = ncvardef(fid,"canyon",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Percent canyon")+1,"Percent canyon");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Percent canyon")+1,"Percent canyon");
 
 		/* Define the eddy strength variable */
 		i = ncvardef(fid,"eddy",dt,2,dim);
-		ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-		ncattput(fid,i,"units",NC_CHAR,strlen("1")+1,"1");
-		ncattput(fid,i,"long_name",NC_CHAR,strlen("Eddy strength")+1,"Eddy strength");
+		ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+		ncattput(fid,i,"units",NC_CHAR,(int)strlen("1")+1,"1");
+		ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Eddy strength")+1,"Eddy strength");
 
 	}
 }
