@@ -14,6 +14,8 @@
 #include "atlantisutil.h"
 #include "atlantisTest.h"
 
+#include "Cunit/Basic.h"
+
 /**
 	bm->SUBFLEET_ECONprms
 	bm->SP_FISHERYprms
@@ -50,7 +52,7 @@ void checkEconomicData(MSEBoxModel *bm)
 		// Write out misc bm data.
 		if ((fp = fopen(fileName, "w")) == NULL)
 		{ 
-			fprintf(stderr, "Cannot open MiscBMFileName params output. \n");
+			CU_FAIL( "Cannot open MiscBMFileName params output. \n");
 			return;
 		}
 
@@ -394,6 +396,9 @@ void checkEconomicData(MSEBoxModel *bm)
 			}
 		}
 		fclose(fp);
+
+		// Check that this file is the same as the orginal file.
+		CU_ASSERT(fileCompare(fileName, originalFileName) == 0);
 
 	}
 }
