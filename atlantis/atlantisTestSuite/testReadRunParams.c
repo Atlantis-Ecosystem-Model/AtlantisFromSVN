@@ -7,6 +7,8 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include "atbiology.h"
+#include "hash.h"
+#include "regEx.h"
 
 #include "atlantisutil.h"
 #include "Cunit/Basic.h"
@@ -127,18 +129,27 @@ int testSetupBoxModel(void)
 
 	int argc = 20;
 	
-	int execTime;
-	
 	if(recreateFiles)
 	{
 		setupMSEBoxModel(argc, argv, bm);
+		
+		if(logfp == NULL)
+		{
+			printf("log is null");
+		}
 	}
 
+
+
 	checkEcologyData(bm);
+
 	checkEconomicData(bm);
+
 	checkManageData(bm);
+
+	checkAssessData(bm);
+	checkBMData(bm);
+
 	return 0;
+
 }
-
-
-

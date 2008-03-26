@@ -8,6 +8,8 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include "ateconomic.h"
+#include "hash.h"
+#include "regEx.h"
 
 #include "atlantisutil.h"
 #include "atlantisTest.h"
@@ -41,7 +43,7 @@ void checkEconomicData(MSEBoxModel *bm)
 	int index, param;
 
 	char fileName[] = "economicParams.txt";
-	char originalFileName[] = "C:\\Atlantis\\atlantis_original\\atlantis\\atlib\\atlantisTestSuite\\Debug\\economicParams.txt";
+	char originalFileName[] = "C:\\atlantisOutputFiles\\economicParams.txt";
 
 	if(recreateFiles)
 	{
