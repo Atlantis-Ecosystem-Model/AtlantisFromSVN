@@ -70,9 +70,9 @@ int createBMDataFile(char *name, MSEBoxModel *bm, int dtype)
     ncdimdef(fid,"z",bm->wcnz+bm->sednz);
 
     /* Global attributes */
-    ncattput(fid,NC_GLOBAL,"title",NC_CHAR,strlen(bm->title)+1,bm->title);
-    ncattput(fid,NC_GLOBAL,"geometry",NC_CHAR,strlen(bm->geomIfname)+1,bm->geomIfname);
-    ncattput(fid,NC_GLOBAL,"parameters",NC_CHAR,strlen(bm->params)+1,bm->params);
+    ncattput(fid,NC_GLOBAL,"title",NC_CHAR,(int)strlen(bm->title)+1,bm->title);
+    ncattput(fid,NC_GLOBAL,"geometry",NC_CHAR,(int)strlen(bm->geomIfname)+1,bm->geomIfname);
+    ncattput(fid,NC_GLOBAL,"parameters",NC_CHAR,(int)strlen(bm->params)+1,bm->params);
     ncattput(fid,NC_GLOBAL,"wcnz",NC_LONG,1,&bm->wcnz);
     ncattput(fid,NC_GLOBAL,"sednz",NC_LONG,1,&bm->sednz);
 
@@ -459,9 +459,9 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype)
 			vid = ncvardef(fid,bm->tinfo[i].name,dt,3,dim);
 
 			/* Set the attributes */
-			ncattput(fid,vid,"bmtype",NC_CHAR,strlen("tracer")+1,"tracer");
-			ncattput(fid,vid,"units",NC_CHAR,strlen(bm->tinfo[i].units)+1,bm->tinfo[i].units);
-			ncattput(fid,vid,"long_name",NC_CHAR,strlen(bm->tinfo[i].long_name)+1,bm->tinfo[i].long_name);
+			ncattput(fid,vid,"bmtype",NC_CHAR,(int)strlen("tracer")+1,"tracer");
+			ncattput(fid,vid,"units",NC_CHAR,(int)strlen(bm->tinfo[i].units)+1,bm->tinfo[i].units);
+			ncattput(fid,vid,"long_name",NC_CHAR,(int)strlen(bm->tinfo[i].long_name)+1,bm->tinfo[i].long_name);
 			ncattput(fid,vid,"dtype",NC_LONG,1,&bm->tinfo[i].dtype);
 			ncattput(fid,vid,"sumtype",NC_LONG,1,&bm->tinfo[i].sumtype);
 			ncattput(fid,vid,"inwc",NC_LONG,1,&bm->tinfo[i].inwc);

@@ -228,9 +228,9 @@ void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype)
 			vid = ncvardef(fid,bm->dinfo[i].name,dt,2,dim);
 
 			/* Set the attributes */
-			ncattput(fid,vid,"bmtype",NC_CHAR,strlen("diagnostic")+1,"diagnostic");
-			ncattput(fid,vid,"units",NC_CHAR,strlen(bm->dinfo[i].units)+1,bm->dinfo[i].units);
-			ncattput(fid,vid,"long_name",NC_CHAR,strlen(bm->dinfo[i].long_name)+1,bm->dinfo[i].long_name);
+			ncattput(fid,vid,"bmtype",NC_CHAR,(int)strlen("diagnostic")+1,"diagnostic");
+			ncattput(fid,vid,"units",NC_CHAR,(int)strlen(bm->dinfo[i].units)+1,bm->dinfo[i].units);
+			ncattput(fid,vid,"long_name",NC_CHAR,(int)strlen(bm->dinfo[i].long_name)+1,bm->dinfo[i].long_name);
 			ncattput(fid,vid,"dtype",NC_LONG,1,&bm->dinfo[i].dtype);
 			ncattput(fid,vid,"sumtype",NC_LONG,1,&bm->dinfo[i].sumtype);
 			

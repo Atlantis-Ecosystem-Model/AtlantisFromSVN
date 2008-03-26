@@ -239,9 +239,9 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype)
 			vid = ncvardef(fid,bm->einfo[i].name,dt,2,dim);
 
 			/* Set the attributes */
-			ncattput(fid,vid,"bmtype",NC_CHAR,strlen("epibenthos")+1,"epibenthos");
-			ncattput(fid,vid,"units",NC_CHAR,strlen(bm->einfo[i].units)+1,bm->einfo[i].units);
-			ncattput(fid,vid,"long_name",NC_CHAR,strlen(bm->einfo[i].long_name)+1,bm->einfo[i].long_name);
+			ncattput(fid,vid,"bmtype",NC_CHAR,(int)strlen("epibenthos")+1,"epibenthos");
+			ncattput(fid,vid,"units",NC_CHAR,(int)strlen(bm->einfo[i].units)+1,bm->einfo[i].units);
+			ncattput(fid,vid,"long_name",NC_CHAR,(int)strlen(bm->einfo[i].long_name)+1,bm->einfo[i].long_name);
 			ncattput(fid,vid,"dtype",NC_LONG,1,&bm->einfo[i].dtype);
 			ncattput(fid,vid,"sumtype",NC_LONG,1,&bm->einfo[i].sumtype);
 			

@@ -50,9 +50,9 @@ int createBMSummaryDataFile(char *name, MSEBoxModel *bm)
     ncdimdef(fid,"z",bm->wcnz+bm->sednz);
 
     /* Global attributes */
-    ncattput(fid,NC_GLOBAL,"title",NC_CHAR,strlen(bm->title)+1,bm->title);
-    ncattput(fid,NC_GLOBAL,"geometry",NC_CHAR,strlen(bm->geomIfname)+1,bm->geomIfname);
-    ncattput(fid,NC_GLOBAL,"parameters",NC_CHAR,strlen(bm->params)+1,bm->params);
+    ncattput(fid,NC_GLOBAL,"title",NC_CHAR,(int)strlen(bm->title)+1,bm->title);
+    ncattput(fid,NC_GLOBAL,"geometry",NC_CHAR,(int)strlen(bm->geomIfname)+1,bm->geomIfname);
+    ncattput(fid,NC_GLOBAL,"parameters",NC_CHAR,(int)strlen(bm->params)+1,bm->params);
     ncattput(fid,NC_GLOBAL,"wcnz",NC_LONG,1,&bm->wcnz);
     ncattput(fid,NC_GLOBAL,"sednz",NC_LONG,1,&bm->sednz);
 
@@ -89,30 +89,30 @@ void writeBMSummaryInfo(int fid, MSEBoxModel *bm)
 
     /* Define time variable */
     i = ncvardef(fid,"t",NC_DOUBLE,1,dim);
-    ncattput(fid,i,"units",NC_CHAR,strlen(bm->t_units)+1,bm->t_units);
+    ncattput(fid,i,"units",NC_CHAR,(int)strlen(bm->t_units)+1,bm->t_units);
 
 	/* Define the volume variable */
     i = ncvardef(fid,"volume",dt,3,dim);
-    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-    ncattput(fid,i,"units",NC_CHAR,strlen("m3")+1,"m3");
-    ncattput(fid,i,"long_name",NC_CHAR,strlen("Volume")+1,"Volume");
+    ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,(int)strlen("m3")+1,"m3");
+    ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Volume")+1,"Volume");
 	
     /* Define the thickness variables */
     /* Note that nominal_dz is not time dependent */
     i = ncvardef(fid,"nominal_dz",dt,2,&dim[1]);
-    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-    ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
-    ncattput(fid,i,"long_name",NC_CHAR,strlen("Thickness")+1,"Thickness");
+    ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,(int)strlen("m")+1,"m");
+    ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Thickness")+1,"Thickness");
     i = ncvardef(fid,"dz",dt,3,dim);
-    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-    ncattput(fid,i,"units",NC_CHAR,strlen("m")+1,"m");
-    ncattput(fid,i,"long_name",NC_CHAR,strlen("Thickness")+1,"Thickness");
+    ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,(int)strlen("m")+1,"m");
+    ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Thickness")+1,"Thickness");
 
     /* Define the sediment top index variable */
     i = ncvardef(fid,"topk",NC_SHORT,2,dim);
-    ncattput(fid,i,"bmtype",NC_CHAR,strlen("phys")+1,"phys");
-    ncattput(fid,i,"units",NC_CHAR,strlen("")+1,"");
-    ncattput(fid,i,"long_name",NC_CHAR,strlen("Sediment top index")+1,"Sediment top index");
+    ncattput(fid,i,"bmtype",NC_CHAR,(int)strlen("phys")+1,"phys");
+    ncattput(fid,i,"units",NC_CHAR,(int)strlen("")+1,"");
+    ncattput(fid,i,"long_name",NC_CHAR,(int)strlen("Sediment top index")+1,"Sediment top index");
    
     /* Loop over the tracers */
     for(i=0; i<bm->ntracer; i++) {
@@ -126,15 +126,15 @@ void writeBMSummaryInfo(int fid, MSEBoxModel *bm)
 
 			/* Set the attributes - even tracers entered as epibenthos here so
 			olive knows how to present it*/
-			ncattput(fid,vid,"bmtype",NC_CHAR,strlen("epibenthos")+1,"epibenthos");
+			ncattput(fid,vid,"bmtype",NC_CHAR,(int)strlen("epibenthos")+1,"epibenthos");
 			
 			if( strcmp(bm->tinfo[i].name, "Chl_a") == 0){
-				ncattput(fid,vid,"units",NC_CHAR,strlen("mg m-2")+1,"mg m-2");
+				ncattput(fid,vid,"units",NC_CHAR,(int)strlen("mg m-2")+1,"mg m-2");
 			} else {
-				ncattput(fid,vid,"units",NC_CHAR,strlen("t km-2")+1,"t km-2");
+				ncattput(fid,vid,"units",NC_CHAR,(int)strlen("t km-2")+1,"t km-2");
 			}
 			
-			ncattput(fid,vid,"long_name",NC_CHAR,strlen(bm->tinfo[i].long_name)+1,bm->tinfo[i].long_name);
+			ncattput(fid,vid,"long_name",NC_CHAR,(int)strlen(bm->tinfo[i].long_name)+1,bm->tinfo[i].long_name);
 			ncattput(fid,vid,"dtype",NC_LONG,1,&bm->tinfo[i].dtype);
 			ncattput(fid,vid,"sumtype",NC_LONG,1,&bm->tinfo[i].sumtype);
 			
@@ -154,9 +154,9 @@ void writeBMSummaryInfo(int fid, MSEBoxModel *bm)
 			vid = ncvardef(fid,bm->einfo[i].name,dt,2,dim);
 
 			/* Set the attributes */
-			ncattput(fid,vid,"bmtype",NC_CHAR,strlen("epibenthos")+1,"epibenthos");
-			ncattput(fid,vid,"units",NC_CHAR,strlen("t km-2")+1,"t km-2");
-			ncattput(fid,vid,"long_name",NC_CHAR,strlen(bm->einfo[i].long_name)+1,bm->einfo[i].long_name);
+			ncattput(fid,vid,"bmtype",NC_CHAR,(int)strlen("epibenthos")+1,"epibenthos");
+			ncattput(fid,vid,"units",NC_CHAR,(int)strlen("t km-2")+1,"t km-2");
+			ncattput(fid,vid,"long_name",NC_CHAR,(int)strlen(bm->einfo[i].long_name)+1,bm->einfo[i].long_name);
 			ncattput(fid,vid,"dtype",NC_LONG,1,&bm->einfo[i].dtype);
 			ncattput(fid,vid,"sumtype",NC_LONG,1,&bm->einfo[i].sumtype);
 			

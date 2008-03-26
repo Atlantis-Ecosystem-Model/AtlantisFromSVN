@@ -226,9 +226,9 @@ void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype)
 			vid = ncvardef(fid,bm->finfo[i].name,dt,2,dim);
 
 			/* Set the attributes */
-			ncattput(fid,vid,"bmtype",NC_CHAR,strlen("statistics")+1,"statistics");
-			ncattput(fid,vid,"units",NC_CHAR,strlen(bm->finfo[i].units)+1,bm->finfo[i].units);
-			ncattput(fid,vid,"long_name",NC_CHAR,strlen(bm->finfo[i].long_name)+1,bm->finfo[i].long_name);
+			ncattput(fid,vid,"bmtype",NC_CHAR,(int)strlen("statistics")+1,"statistics");
+			ncattput(fid,vid,"units",NC_CHAR,(int)strlen(bm->finfo[i].units)+1,bm->finfo[i].units);
+			ncattput(fid,vid,"long_name",NC_CHAR,(int)strlen(bm->finfo[i].long_name)+1,bm->finfo[i].long_name);
 			ncattput(fid,vid,"dtype",NC_LONG,1,&bm->finfo[i].dtype);
 			ncattput(fid,vid,"sumtype",NC_LONG,1,&bm->finfo[i].sumtype);
 			
