@@ -567,6 +567,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 				do_debug = 0;
 
 			tot_new = 0;
+			overshot = 0;
 			if(bm->flagnewboat){
 				if(bm->FISHERYprms[nf][nvessel_id] < bm->FISHERYprms[nf][nlicence_id]){
 					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
