@@ -497,6 +497,7 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 	sp_coTAC_mgmt = 0;
 	sp_basketTAC_mgmt = 0;
 	sp_regionalTAC_mgmt = 0;
+	cumTripLim_mgmt = 0;
 	if(!flagmanage){
 		sp_no_adapt_mgmt = 1;
 	} else if(flagmanage == stock_adapt_mgmt){
