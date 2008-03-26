@@ -1334,11 +1334,11 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0)
 			bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
 
-		printf("bm->FISHERYprms[i][flagmanage_id] = %f\n", bm->FISHERYprms[i][flagmanage_id]);
+		
 		if(bm->FISHERYprms[i][flagmanage_id] < 2)
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = 1000000000000.0;
 
-		printf("bm->SP_FISHERYprms[guild][i][catch_allowed] = %f\n", bm->SP_FISHERYprms[guild][i][catch_allowed]);
+		
 		bm->SP_FISHERYprms[guild][i][trip_lim_id] = TripLimit_FPOi[i];
 		if(bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
 			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
@@ -3824,13 +3824,18 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		gear_conflict[midwcPWN_id][i] = gear_conflict_midwcPWNi[i];
 		gear_conflict[mowMA_id][i] = gear_conflict_mowMAi[i];
 	}
-
-	for(i=0; i<nfleets; i++){
-		for(fishery_id=0; fishery_id<nfleets; fishery_id++){
-			if(gear_conflict[fishery_id][i])
+	for(i = 0; i < nfleets; i++)
+	{
+		for(fishery_id=0; fishery_id<nfleets; fishery_id++)
+		{
+			if(gear_conflict[i][fishery_id])
+			{
 				bm->FISHERYprms[i][flagconflict_id] = 1;
+				
+			}
 		}
 	}
+
 	/* Find final flagimposeglobal setting - most common result across all groups */
 	maximp = 0;
 	for(nimp=0; nimp<K_num_impose_classes; nimp++){

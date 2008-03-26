@@ -28,8 +28,6 @@
  */
 
 #define	UINT		unsigned int
-#define TRUE		1
-#define FALSE		0
 #define BOOL  UINT
 
 #include <sjwlib.h>
@@ -39,7 +37,7 @@
 Modelling variables for control of processes within the model
 */
 
-extern int **catchind, *flagdropeffort, *SP_of_Concerni, **BoxKeyMap, *MPAKeyMap, *checkedbox;
+extern int **catchind, *flagdropeffort, *SP_of_Concerni, **BoxKeyMap, *MPAKeyMap, *checkedbox, need_discard;
 
 extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
