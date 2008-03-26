@@ -1,0 +1,358 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <signal.h>
+#include <math.h>
+#include <string.h>
+#include <sjwlib.h>
+#include <netcdf.h>
+#include <atecology.h>
+#include <crtdbg.h>
+
+void output1DArray(FILE *fp, double *array, int dim1, char *name)
+{
+	int param;
+	
+	for(param = 0; param < dim1; param++)
+	{
+		fprintf(fp, "%s %d %f\n", 
+			name, 
+			param,
+			array[param]);
+	}
+}
+
+void output1DArrayInt(FILE *fp, int *array, int dim1, char *name)
+{
+	int param;
+	
+	for(param = 0; param < dim1; param++)
+	{
+		fprintf(fp, "%s %d %d\n", 
+			name, 
+			param,
+			array[param]);
+	}
+}
+
+void output2DArray(FILE *fp, double **array, int dim1, int dim2, char *name)
+{
+	int i, param;
+
+	printf("output2DArray %s, dim1 = %d. dim2 = %d\n", name, dim1, dim2);
+	for(i=0; i<dim2; i++){
+		for(param = 0; param < dim1; param++)
+		{
+			fprintf(fp, "%s %d %d %f\n", 
+				name, 
+				i,
+				param,
+				array[i][param]);
+		}
+	}
+}
+
+void output2DArrayInt(FILE *fp, int **array, int dim1, int dim2, char *name)
+{
+	int i, param;
+
+	for(i=0; i<dim2; i++){
+		for(param = 0; param < dim1; param++)
+		{
+			fprintf(fp, "%s %d %d %d\n", 
+				name, 
+				i,
+				param,
+				array[i][param]);
+		}
+	}
+}
+
+//bm->TACamt = (double ***)d_alloc3d(2, nfleets, nfishedtacsp);
+void output3DArray(FILE *fp, double ***array, int dim1, int dim2, int dim3, char *name)
+{
+	int index, param, i;
+
+	for(index = 0; index < dim3; index++){
+		for(i=0; i<dim2; i++){
+			for(param = 0; param < dim1; param++)
+			{
+				fprintf(fp, "%s %d %d %d %f\n", 
+					name, 
+					index,
+					i,
+					param,
+					array[index][i][param]);
+			}
+		}
+	}
+}
+
+void output3DArrayInt(FILE *fp, int ***array, int dim1, int dim2, int dim3, char *name)
+{
+	int index, param, i;
+
+	for(index = 0; index < dim3; index++){
+		for(i=0; i<dim2; i++){
+			for(param = 0; param < dim1; param++)
+			{
+				fprintf(fp, "%s %d %d %d %d\n", 
+					name, 
+					index,
+					i,
+					param,
+					array[index][i][param]);
+			}
+		}
+	}
+}
+
+void output4DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int dim4, char *name)
+{
+	int index, param, i, j;
+
+	for(j = 0; j < dim4; j++)
+	{
+		for(index = 0; index < dim3; index++){
+			for(i=0; i<dim2; i++){
+				for(param = 0; param < dim1; param++)
+				{
+					fprintf(fp, "%s %d %d %d %d %f\n", 
+						name, 
+						j,
+						index,
+						i,
+						param,
+						array[j][index][i][param]);
+				}
+			}
+		}
+	}
+}
+
+void Init5DArrayDouble(double *****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value)
+{
+	int i, j, k, l, m;
+
+	for(i = 0; i < dim1; i++){
+		for(j = 0; j < dim2; j++){
+			for(k = 0; k < dim3; k++){
+				for(l = 0; l < dim4; l++){
+					for(m= 0; m < dim5; m++){
+						array[i][j][k][l][m] = value;
+					}
+				}
+			}	
+		}
+	}
+}
+
+void Init4DArrayDouble(double ****array, int dim1, int dim2, int dim3, int dim4, double value)
+{
+	int i, j, k, l;
+
+	for(i = 0; i < dim1; i++){
+		for(j = 0; j < dim2; j++){
+			for(k = 0; k < dim3; k++){
+				for(l = 0; l < dim4; l++){
+					array[i][j][k][l] = value;
+				}
+			}	
+		}
+	}
+}
+
+void Init3DArrayDouble(double ***array, int dim1, int dim2, int dim3,  double value)
+{
+	int i,j, k;
+
+	for(i = 0; i < dim1; i++){
+		for(j = 0; j < dim2; j++){
+			for(k = 0; k < dim3; k++){
+				array[i][j][k] = value;
+			}	
+		}
+	}
+}
+
+void Init2DArrayDouble(double **array, int dim1, int dim2,  double value)
+{
+	int i, j;
+
+	for(i = 0; i < dim1; i++){
+		for(j = 0; j < dim2; j++){
+			array[i][j]= value;		
+		}
+	}
+}
+
+void Init1DArrayDouble(double *array, int dim1, double value)
+{
+	int i;
+
+	for(i = 0; i < dim1; i++){
+		array[i]= value;		
+	}
+}
+
+double ***AllocInit3DArrayDouble(int dim1, int dim2, int dim3, double value)
+{
+	double ***array;
+
+	array = (double ***)d_alloc3d(dim1, dim2, dim3);
+	Init3DArrayDouble(array, dim3, dim2, dim1, value);
+
+	return array;
+}
+
+double **AllocInit2DArrayDouble(int dim1, int dim2,  double value)
+{
+	double **array;
+
+	array = (double **)d_alloc2d(dim1, dim2);
+	Init2DArrayDouble(array, dim2, dim1, value);
+
+	return array;
+}
+
+double ****AllocInit4DArrayDouble(int dim1, int dim2, int dim3, int dim4, double value)
+{
+	double ****array;
+
+	array = (double ****)d_alloc4d(dim1, dim2, dim3, dim4);
+	Init4DArrayDouble(array, dim4, dim3, dim2, dim1, value);
+
+	return array;
+}
+double *****AllocInit5DArrayDouble(int dim1, int dim2, int dim3, int dim4, int dim5, double value)
+{
+	double *****array;
+	_ASSERTE( _CrtCheckMemory( ) );
+	array = (double *****)d_alloc5d(dim1, dim2, dim3, dim4, dim5);
+	_ASSERTE( _CrtCheckMemory( ) );
+	Init5DArrayDouble(array, dim5, dim4, dim3, dim2, dim1, value);
+	_ASSERTE( _CrtCheckMemory( ) );
+	return array;
+}
+double *AllocInit1DArrayDouble(int dim1, double value)
+{
+	double *array;
+
+	array = (double *)d_alloc1d(dim1);
+	Init1DArrayDouble(array, dim1, value);
+
+	return array;
+}
+
+
+void Init5DArrayInt(int *****array, int dim1, int dim2, int dim3, int dim4, int dim5, int value)
+{
+	int i, j, k, l, m;
+
+	for(i = 0; i < dim1; i++){
+		for(j = 0; j < dim2; j++){
+			for(k = 0; k < dim3; k++){
+				for(l = 0; l < dim4; l++){
+					for(m= 0; m < dim4; m++){
+						array[i][j][k][l][m] = value;
+					}
+				}
+			}	
+		}
+	}
+}
+
+void Init4DArrayInt(int ****array, int dim1, int dim2, int dim3, int dim4, int value)
+{
+	int i, j, k, l;
+
+	for(i = 0; i < dim1; i++){
+		for(j = 0; j < dim2; j++){
+			for(k = 0; k < dim3; k++){
+				for(l = 0; l < dim4; l++){
+					array[i][j][k][l] = value;
+				}
+			}	
+		}
+	}
+}
+
+void Init3DArrayInt(int ***array, int dim1, int dim2, int dim3,  int value)
+{
+	int i, j, k;
+
+	for(i = 0; i < dim1; i++){
+		for(j = 0; j < dim2; j++){
+			for(k = 0; k < dim3; k++){
+				array[i][j][k]= value;
+			}	
+		}
+	}
+}
+
+void Init2DArrayInt(int **array, int dim1, int dim2,  int value)
+{
+	int i, j;
+
+	for(i = 0; i < dim1; i++){
+		for(j = 0; j < dim2; j++){
+			array[i][j]= value;		
+		}
+	}
+}
+
+void Init1DArrayInt(int *array, int dim1, int value)
+{
+	int i;
+
+	for(i = 0; i < dim1; i++){
+		array[i]= value;		
+	}
+}
+
+int ***AllocInit3DArrayInt(int dim1, int dim2, int dim3, int value)
+{
+	int ***array;
+
+	array = (int ***)d_alloc3d(dim1, dim2, dim3);
+	Init3DArrayInt(array, dim3, dim2, dim1, value);
+
+	return array;
+}
+
+int **AllocInit2DArrayInt(int dim1, int dim2,  int value)
+{
+	int **array;
+
+	array = (int **)d_alloc2d(dim1, dim2);
+	Init2DArrayInt(array, dim2, dim1, value);
+
+	return array;
+}
+
+int ****AllocInit4DArrayInt(int dim1, int dim2, int dim3, int dim4, int value)
+{
+	int ****array;
+
+	array = (int ****)d_alloc4d(dim1, dim2, dim3, dim4);
+	Init4DArrayInt(array, dim4, dim3, dim2, dim1, value);
+
+	return array;
+}
+int *****AllocInit5DArrayInt(int dim1, int dim2, int dim3, int dim4, int dim5, int value)
+{
+	int *****array;
+
+	array = (int *****)d_alloc5d(dim1, dim2, dim3, dim4, dim5);
+	Init5DArrayInt(array, dim5, dim4, dim3, dim2, dim1, value);
+
+	return array;
+}
+int *AllocInit1DArrayInt(int dim1, int value)
+{
+	int *array;
+
+	array = (int *)d_alloc1d(dim1);
+	Init1DArrayInt(array, dim1, value);
+
+	return array;
+}
