@@ -84,7 +84,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				bm->SUBFLEET_ECONprms[nf][ns][within_id] = 0;
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
 					/* If can't catch the group skip ahead */
-					if(!bm->SP_FISHERYprms[sp][nf][q_id])
+					spp_id = bm->SPid[sp];
+					if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 						continue;
 					bm->SUBFLEET_ECONprms[nf][ns][AnnualCatch_id] = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
 					bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] = 0;	// Reset annual total catch
@@ -152,7 +153,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					/* Nothing to do here so clear the decks and continue with the next subfleet */
 					for(sp=0; sp<bm->K_num_fished_sp; sp++){
 						/* If can't catch the group skip ahead */
-						if(!bm->SP_FISHERYprms[sp][nf][q_id])
+						spp_id = bm->SPid[sp];
+						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 							continue;
 						for(month=0; month<12; month++){
 							pi[nf][ns][month][sp] = 0;
@@ -178,9 +180,9 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					ExpEffort = bm->EffortSchedule[nf][ns][month][hist_id];
 					for(sp=0; sp<bm->K_num_fished_sp; sp++){
 						/* If can't catch the group skip ahead */
-						if(!bm->SP_FISHERYprms[sp][nf][q_id])
-							continue;
 						spp_id = bm->SPid[sp];
+						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
+							continue;
 						ExpCatch = bm->BlackBook[nf][ns][sp][month][expect_id];
 						if(ExpEffort < small)
 							ans = 0;
@@ -221,7 +223,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				if(totexpect_return > 0){
 					for(sp=0; sp<bm->K_num_fished_sp; sp++){
 						/* If can't catch the group skip ahead */
-						if(!bm->SP_FISHERYprms[sp][nf][q_id])
+						spp_id = bm->SPid[sp];
+						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 							continue;
 						thiscatch = 0;
 						all_pi[sp] = 0;
@@ -253,7 +256,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				ntarg = 1;
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
 					/* If can't catch the group skip ahead */
-					if(!bm->SP_FISHERYprms[sp][nf][q_id])
+					spp_id = bm->SPid[sp];
+					if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 						continue;
 					/* Find species providing highest expected catches */
 					nt=0;
@@ -327,7 +331,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						continue;
 
 					/* If can't catch the group skip ahead */
-					if(!bm->SP_FISHERYprms[sp][nf][q_id])
+					spp_id = bm->SPid[sp];
+					if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 						continue;
 
 					fprintf(llogfp,"%s ", bm->spNAME[sp]);
@@ -359,7 +364,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							continue;
 
 						/* If can't catch the group skip ahead */
-						if(!bm->SP_FISHERYprms[sp][nf][q_id])
+						spp_id = bm->SPid[sp];
+						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 							continue;
 						
 						/* Find pi_bound for use later on */
@@ -517,7 +523,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							continue;
 
 						/* If can't catch the group skip ahead */
-						if(!bm->SP_FISHERYprms[sp][nf][q_id])
+						spp_id = bm->SPid[sp];
+						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 							continue;
 
 						/* Make sure this is making sense */
@@ -580,7 +587,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 										continue;
 							
 									/* If can't catch the group skip ahead */
-									if(!bm->SP_FISHERYprms[sp][nf][q_id])
+									spp_id = bm->SPid[sp];
+									if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 										continue;
 
 									/* Weight based on contribution to total pi */
@@ -628,7 +636,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 								continue;
 					
 							/* If can't catch the group skip ahead */
-							if(!bm->SP_FISHERYprms[sp][nf][q_id])
+							spp_id = bm->SPid[sp];
+							if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 								continue;
 
 							/* Weight based on contribution to total pi */
@@ -670,7 +679,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							continue;
 				
 						/* If can't catch the group skip ahead */
-						if(!bm->SP_FISHERYprms[sp][nf][q_id])
+						spp_id = bm->SPid[sp];
+						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 							continue;
 
 						cumcatch = 0;
@@ -782,7 +792,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							continue;
 				
 						/* If can't catch the group skip ahead */
-						if(!bm->SP_FISHERYprms[sp][nf][q_id])
+						spp_id = bm->SPid[sp];
+						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 							continue;
 						
 						expectedCatch += bm->EffortSchedule[nf][ns][month][expect_id] * bm->BlackBook[nf][ns][sp][month][expect_id]
@@ -814,7 +825,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf, ns, month, sp, ij, last_sp, nt, do_debug_base, do_debug, boats_tied_up,
-		boats_semi_active;
+		boats_semi_active, spp_id;
 	double max_eff_ratio, max_month_effort, cumcatch, tolerable_debt, ntarg,
 		expectedcatch, eff_ratio, effort_adjust, down_time, choice_buffer,
 		effort_correction, check_time, step1;
@@ -874,7 +885,8 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							continue;
 
 						/* If can't catch the group skip ahead */
-						if(!bm->SP_FISHERYprms[sp][nf][q_id])
+						spp_id = bm->SPid[sp];
+						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 							continue;
 						
 						/** First to see where expected catch and rent is sitting **/
@@ -1050,7 +1062,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 {
 	int end_run, nf, ij, ns, any_quota, sp, all_done, porti, flagfishhere, days_left, 
 		do_debug_base, do_debug, regid, spid, sppid, k, n, sn, rn, den, pid, trip_length,
-		do_biTAC, mth;
+		do_biTAC, mth, spp_id;
 	double max_month_effort, cumcatch, toteffort, CPUEbased, FCweight, Costscale,
 		tempEffort, FCpressure, prop_olease, prop_tlease, down_time, this_effort,
 		permisible_left, old_realised, totCPUE, spbiom, q, maxland, tolerable_debt,
@@ -1115,7 +1127,8 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 					if(!bm->fish_withoutQ){
 						for(sp=0; sp<bm->K_num_fished_sp; sp++){
 							/* If can't catch the group skip ahead */
-							if(!bm->SP_FISHERYprms[sp][nf][q_id])
+							spp_id = bm->SPid[sp];
+							if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 								continue;
 							cumcatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
 							prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
@@ -1488,7 +1501,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 											spbiom = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 										}
 									}
-									q = bm->SP_FISHERYprms[sp][nf][q_id];
+									q = bm->SP_FISHERYprms[spid][nf][q_id];
 									/* Get expected catches - store in SpatialBlackBook as 
 									   it will become the basis of the effort distribution 
 									*/

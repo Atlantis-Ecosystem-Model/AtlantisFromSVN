@@ -232,7 +232,8 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 				tot_marg_rent[nf][ns] = 0;
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
 					/* If can't catch the group skip ahead */
-					if(!bm->SP_FISHERYprms[sp][nf][q_id])
+					spp_id = bm->SPid[sp];
+					if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 						continue;
 					for(month=0; month<12; month++){
 						tot_marg_rent[nf][ns] += bm->MargRent[nf][ns][sp][month];
@@ -806,7 +807,7 @@ Distribute realised catch amongst subfleets
 */
 void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 { 
-	int nf, ns, sp, b, ij, nid, do_debug, do_debug_base, nreg;
+	int nf, ns, sp, b, ij, nid, do_debug, do_debug_base, nreg, spp_id;
 	double cpueval, totcatch, thiscatch, oldcpue, newcpue, target_scale, sp_catchkg,
 		cumCatch, prop_olease, prop_tlease, ownQuota, leaseQuota, sp_avail,
 		propstop, spareend, tottotcatch, totdiscard, totthisspcatch, thisspcatch,
@@ -839,7 +840,8 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 				/* Allocate catch from fleet amongst subfleets */
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
 					/* If can't catch the group skip ahead */
-					if(!bm->SP_FISHERYprms[sp][nf][q_id])
+					spp_id = bm->SPid[sp];
+					if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 						continue;
 					nid = bm->SPid[sp];
 					target_scale = 1.0;
@@ -936,7 +938,8 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 					if(bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] > 0){
 						for(sp=0; sp<bm->K_num_fished_sp; sp++){
 							/* If can't catch the group skip ahead */
-							if(!bm->SP_FISHERYprms[sp][nf][q_id])
+							spp_id = bm->SPid[sp];
+							if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 								continue;
 
 							/*
@@ -981,7 +984,8 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
 				/* If can't catch the group skip ahead */
-				if(!bm->SP_FISHERYprms[sp][nf][q_id])
+				spp_id = bm->SPid[sp];
+				if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 					continue;
 				totallowedcatch = 0;
 				if(bm->fish_withoutQ){
