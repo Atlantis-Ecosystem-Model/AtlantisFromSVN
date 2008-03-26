@@ -26,8 +26,8 @@ int strcasecmp(const char *s1, const char *s2) {
 
 	int i,n1,n2;
 	
-	n1 = strlen(s1);
-	n2 = strlen(s2);
+	n1 = (int)strlen(s1);
+	n2 = (int)strlen(s2);
 
 	if (n1 != n2) return(-1);
 
@@ -49,7 +49,7 @@ int strncasecmp(const char *s1, const char *s2, int n) {
 	int i;
 
 
-	if (n > min(strlen(s1),strlen(s2)) ) return(-1);
+	if (n > (int) min(strlen(s1),strlen(s2)) ) return(-1);
 	
 	for (i=0;i<=(n-1);i++) {
 		if (tolower(s1[i]) == tolower(s2[i])) {

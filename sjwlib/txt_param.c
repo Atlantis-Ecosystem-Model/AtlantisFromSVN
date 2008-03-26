@@ -132,7 +132,7 @@ dparam(FILE *fp, char *label, double *p, double min, double max)
 		return(-1);
 	}
 	
-	ll = strlen(label);
+	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
 		temppos = ftell(fp);
@@ -195,7 +195,7 @@ fparam(FILE *fp, char *label, float *p, double min, double max)
 		return(-1);
 	}
 	
-	ll = strlen(label);
+	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
 		temppos = ftell(fp);
@@ -258,7 +258,7 @@ lparam(FILE *fp, char *label, long int *p, long int min, long int max)
 		return(-1);
 	}
 	
-	ll = strlen(label);
+	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
 		temppos = ftell(fp);
@@ -321,7 +321,7 @@ iparam(FILE *fp, char *label, int *p, int min, int max)
 		return(-1);
 	}
 	
-	ll = strlen(label);
+	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
 		temppos = ftell(fp);
@@ -383,7 +383,7 @@ sparam(FILE *fp, char *label, short int *p, int min, int max)
 		return(-1);
 	}
 	
-	ll = strlen(label);
+	ll =(int) strlen(label);
 	/* loop to read each line */
 	for(;;) {
 		temppos = ftell(fp);

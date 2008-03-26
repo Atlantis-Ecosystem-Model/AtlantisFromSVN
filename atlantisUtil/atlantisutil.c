@@ -57,12 +57,14 @@ Basic model initialisation
 */
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 {
-    int fid, fid2, fid3, fid4, fid5, b, ij, k, totname, totnz;
+    int fid, fid2, fid3, fid4, fid5, b, ij, k,  totnz;
     long n;
     char *progname = argv[0];
 	char endname[] = ".nc";
 	char cabname[] = "cab.exe";
 	char *pdest;
+	char tempStr[100];
+	int totname;
 
 
 	logfp = NULL;
@@ -144,7 +146,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	/* Get core part of output netcdf filenames */
 	pdest = strstr( bm->ncOfname, endname );
-    totname = pdest - bm->ncOfname;
+    totname = (int)strlen(bm->ncOfname) - (int)strlen(pdest);
+
+	// Create a string that stores the filename without the .nc part.
+	strcpy(tempStr, bm->ncOfname);
+	pdest = strstr( tempStr, endname );
+	*pdest = '\0';
+
+
 	strncpy(bm->ncOSumfname,bm->ncOfname,totname);
 	sprintf(bm->startfname,"%s",bm->ncOSumfname);
 	sprintf(bm->ncOSumfname,"%sTOT.nc",bm->ncOSumfname);
