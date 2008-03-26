@@ -48,8 +48,6 @@
  */
 
 #define	UINT		unsigned int
-#define TRUE		1
-#define FALSE		0
 #define	BOOL		UINT
 
 #include <sjwlib.h>
@@ -94,6 +92,16 @@ extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL,
 
 extern double  *Ylocal, /*Pointer to initial variables of the mixed cells */ 
 	*DYlocal;/*Pointer to end variables of the mixed cells */ 
+
+extern int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
+extern int     *Tolflag; /* Flag vector for tolerance checking variables, 1=yes, 0=no*/
+extern int     *Bioflag; /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
+extern int     *Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
+extern int     *DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
+extern int     *DiagTolflag; /* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
+extern int     *DiagBioflag; /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
+extern int     *DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
+
 
 /************************************************************************
  Modelling variables for control of processes within the model 

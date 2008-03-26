@@ -39,8 +39,6 @@
  */
 
 #define	UINT		unsigned int
-#define TRUE		1
-#define FALSE		0
 #define	BOOL		UINT
 
 /**************************************************************************************
@@ -71,6 +69,16 @@ double	*****boxVERTpopratio = 0, ****distribVERT_VERTICAL = 0, ****currentden = 
 double  *Ylocal = 0, /*Pointer to initial variables of the mixed cells */ 
 	*DYlocal = 0;/*Pointer to end variables of the mixed cells */ 
  
+
+int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
+int		*Tolflag;	/* Flag vector for tolerance checking variables, 1=yes, 0=no*/
+int		*Bioflag;   /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
+int		*Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
+int		*DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
+int		*DiagTolflag;	/* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
+int		*DiagBioflag;   /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
+int		*DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
+
 
 /**************************************************************************************
 Defining pointers to arrays for preference and fish distribution 
