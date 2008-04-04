@@ -636,7 +636,7 @@ void Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 						eatthis = step1 * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) / (bm->cell_vol + small);
 						ratio = eatthis / (availcatch + small);
 						for(fleet=0; fleet<bm->K_num_fisheries; fleet++){
-							ratioA[fleet] = bm->FCcaughttemp[prey][fleet][preychrt] * bm->pFLEET[guildcase][fleet] / step1;
+							ratioA[fleet] = bm->FCcaughttemp[prey][fleet][preychrt] * bm->pFLEET[guildcase][fleet] / (step1 + small);
 							bm->FCcaughttemp[prey][fleet][preychrt] -= grazedcatch * ratio * ratioA[fleet]
 								* bm->cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]);
 							if(bm->FCcaughttemp[prey][fleet][preychrt] < 0.0)
