@@ -160,26 +160,25 @@ Light							IRR	W m-2
 #include "atlog.h"
 #include "atecology.h"
 
-/******WATER COLUMN MODULE**************************************************************
+/******WATER COLUMN MODULE************************************************************//**
 This module describes the local rate of change of tracers due to biogeochemical processes
 in the water column. 
-*/
+This routine is the ecological model for water column cell only.
+ 
+Inputs:
+ 	*Pool: pointer to a vector of initial variable values,
+ 
+Outputs:
+    *NETFLUX: pointer to a vector of derivative values of variables,
+ 	  *Yf: pointer to a vector of flux values
 
+	All model parameters are global variables of this subroutine.
+
+******************************************************************************************/
 void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
 					int nz, int diagstartvar, double dtsz, FILE *llogfp)
 {
-/*  This routine is the ecological model for water column cell only.
- *  
- *  Inputs:
- *	*Pool: pointer to a vector of initial variable values,
- *
- *  Outputs:
- *   *NETFLUX: pointer to a vector of derivative values of variables,
- *	  *Yf: pointer to a vector of flux values
- *
- *  All model parameters are global variables of this subroutine.
- */
-  
+
 /** Define local variables and data **/
 
   /* Define biomass names */
@@ -1938,6 +1937,7 @@ the sediment
 	/** Dinoflagellates **/
 	guild = DFguild_id;
 	flag_sp = (int)(bm->SP_prms[guild][flag_id]);
+
 	predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 	if(flag_sp){
 		/* Photosynthetic growth - as per the other phototrophs, though there is
@@ -2020,6 +2020,7 @@ the sediment
 		DFlysis = 0.0;
 		DFgrazeTot = 0.0;
 		chl_DF = 0.0;
+		DFphagotroph = 0.0;
 	}
 
 /**
@@ -7126,28 +7127,28 @@ Diagnostic variables and ecological indicators
 }
 
 
-/*****SEDIMENT MODULE.*************************************************************************
+/*****SEDIMENT MODULE.******************************************************************//**
 
-This module calculates rate of change of tracers due to biogeochemical
+\brief This module calculates rate of change of tracers due to biogeochemical
 processes in sediments.
-**/
 
+This routine is the ecological model for sediment cells only.
+
+Inputs:
+	*Pool: pointer to a vector of initial variable values,
+
+Outputs:
+	*NETFLUX: pointer to a vector of derivative values of variables,
+	*Yf: pointer to a vector of flux values
+
+	All model parameters are global data to this subroutine.
+
+****************************************************************************************/
 void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
 				  int nz, int diagstartvar, double dtsz, FILE *llogfp)
 {
-/*  This routine is the ecological model for sediment cells only.
- *  
- *  Inputs:
- *	*Pool: pointer to a vector of initial variable values,
- *
- *  Outputs:
- *   *NETFLUX: pointer to a vector of derivative values of variables,
- *	  *Yf: pointer to a vector of flux values
- *
- *  All model parameters are global data to this subroutine.
- */
 
-/** Define local variables and data **/
+	/** Define local variables and data **/
 
   /* Define biomass names */
   double   MB, PL, PS, DF, DL, DR, DC, DON, NH, NO, O2, IRR, Si, DSi, BB, BO, BD, BC, Fe;
@@ -7190,6 +7191,11 @@ void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, i
 
   double   inv_mat_pcnt = 0.0;	// As want all to spawn as included in growth for invertebrate pools
 
+  // Added by bec to stop run time errors.
+  DCprodnDL = 0;
+  DCbreak = 0;
+  DCprodnDR = 0;
+
    /* Set pointers to diagnostic and fisheries statistics */
   DiagPool     = &Pool[diagstartvar];
   DiagNETFLUX  = &NETFLUX[diagstartvar];
@@ -7201,7 +7207,6 @@ void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, i
 		DiagPool[DiagNFlux_i] = 0;
   }
 
-  	
   /* Initalise consumption, catch, detritus and nutrient flow arrays */
   for(guild=0; guild<nprey_id; guild++){
 		PREYinfo[guild] = 0;
