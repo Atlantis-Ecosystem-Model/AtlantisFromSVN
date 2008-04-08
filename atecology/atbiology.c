@@ -1,19 +1,19 @@
 /****************************************************************************
-    File:		atbiology.c 
+    File:		atbiology.c
 	Created:	21/9/2004
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
 				Based on work by Ouyang and Fulton for Port Phillip Bay
 	Purpose:	C file for running the ecological models in south east.
- 
-				The main routine calls a subroutine biology(...) 
-				with a pointer pBox to a C structure Box, which is 
-				defined in boxm.h. All tracer data are saved in 
+
+				The main routine calls a subroutine biology(...)
+				with a pointer pBox to a C structure Box, which is
+				defined in boxm.h. All tracer data are saved in
 				the structure Box.
- 
-    Note: 
+
+    Note:
  	1. Some names of variables or subroutines are self-explaining.
  	2. In the names or comments, WC means Water Column, Sm Sediment.
- 
+
     Revisions: 	8/8/2004 Created msebiol.c file from sebiol.c
 
 				14/8/2004 Moved annual events from biology() to Annual_biology()
@@ -34,7 +34,7 @@
 					guild numbers.
 
 				15/10/2004 Added BML and BFF.
-			   
+
 			    19/10/2004 Added Prawns
 
 			    24/10/2004 Added soft sediments
@@ -53,7 +53,7 @@
 				   the variable is one that may be switched off and so should be set
 				   to 0.0 non min_pool) and Activeflag[ij] (flag indicating
 				   whether the variable is active or not) so that can better handle
-				   groups that aen't active, so that avoid rounding errors in 
+				   groups that aen't active, so that avoid rounding errors in
 				   backwaters where the 1e-8 min_pools can accumulate through
 				   advection to be a problem.
 
@@ -70,7 +70,7 @@
 
 				5/10/2005 Moved Annual_biology() to atannualbiology.c and
 				   	LightProcess(), O2DepthProcess() and TemperatureAtDepth()
-					to atbiophysics.c				   
+					to atbiophysics.c
 
 **************************************************************************
 
@@ -121,7 +121,7 @@ Toothed whales                  WHT special
 Dugongs                         WDG special
 Prawns                          PWN mg N m-3
 Cephalopods                     CEP mg N m-3
-Gelatinous zooplankton			ZG	mg N m-3  
+Gelatinous zooplankton			ZG	mg N m-3
 Large carnivorous zooplankton	ZL	mg N m-3
 Mesozooplankton					ZM	mg N m-3
 Small zooplankton				ZS	mg N m-3
@@ -163,38 +163,38 @@ Light							IRR	W m-2
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
-  
+
 /**********************************************************************
-Global data 
+Global data
 */
 
 extern double  *local_Pool, *Netflux;
 
-extern int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */ 
+extern int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
 extern int     *Tolflag; /* Flag vector for tolerance checking variables, 1=yes, 0=no*/
 extern int     *Bioflag; /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
 extern int     *Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
-extern int     *DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */ 
+extern int     *DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
 extern int     *DiagTolflag; /* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
 extern int     *DiagBioflag; /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
 extern int     *DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
 
-/*************************************************************************************
-*/
-void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE *llogfp)
-/*
- *	This routine is the main procedure in the ecological module.
- *	It is called by main() in the transport module.
- * 
- *	Inputs :
- *	Box	*pBox :  pointer to a Box structure
- *	double	t     :  current time  (seconds)
- *	double  dt    :  time range
- *
- *	Outputs :
- *	double	**Yp  :  vector of pointers to tracers at time t+dt  
- *	double	**Yf  :  vector of pointer to fluxes 
+/***********************************************************************************//**
+
+\brief This routine is the main procedure in the ecological module.
+
+It is called by main() in the transport module.
+
+Inputs :
+	Box	*pBox :  pointer to a Box structure
+	double	t     :  current time  (seconds)
+	double  dt    :  time range
+
+Outputs :
+	double	**Yp  :  vector of pointers to tracers at time t+dt
+	double	**Yf  :  vector of pointer to fluxes
  */
+void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE *llogfp)
 {
 	double  midpoint = pBox->inside.y;
 
@@ -224,19 +224,19 @@ void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE
 	return;
 }
 
-/******************************************************************
+/****************************************************************//**
 BioActive
-**/
+\brief This subroutine determines which consumer groups and fisheries are active,
+light limitation prevents the primary producers from being active at night.
+A 2 indicates no preference, 1 = day and 0 = night.
 
+**/
 void BioActive(MSEBoxModel *bm, FILE *llogfp)
-/*  This subroutine determines which consumer groups and fisheries are active,
-light limitation prevents the primary producers from being active at night. 
-A 2 indicates no preference, 1 = day and 0 = night. 
-*/
+
 {
 	int nsp, flag_sp_day, do_anyway;
 	do_anyway = 0;
-	
+
 	if(verbose > 1)
 		printf("Activity patterns determined\n");
 
@@ -262,7 +262,7 @@ A 2 indicates no preference, 1 = day and 0 = night.
 void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogfp)
 {
 	int     ij, FlagModel, k, oceanic_only, totnumvar, diagstatvar, stopij;
-	double	*Y1,	 /*Pointer to initial variables of a WC cell */ 
+	double	*Y1,	 /*Pointer to initial variables of a WC cell */
 			*Y2,	 /*Pointer to initial variables of a Sm cell */
 			*Y3,	 /*Pointer to initial variables of epibenthos */
 			*Y4,	 /*Pointer to initial variables of diagnostics */
@@ -272,7 +272,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 	int maxdeep = bm->wcnz;
 	int totaldeep = pBox->nz;
 	int  numwclayer = pBox->nz;	/* Number of cells in WC */
-	int  numsmlayer = pBox->sm.nz; 	/* Number of cells in Sm */	
+	int  numsmlayer = pBox->sm.nz; 	/* Number of cells in Sm */
 	double  dzz, numsec = 86400.0;
 
 //	int den, cohort;
@@ -285,7 +285,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 	current_depth = pBox->botz;
 
 /** Set extra bioirrigation enhancement to one */
-	BioirrigEnh = 1.0; 
+	BioirrigEnh = 1.0;
 
 /** Set extra bioturbation enhancement to one */
 	BioturbEnh = 1.0;
@@ -303,7 +303,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 	area_box = bm->boxes[bm->current_box].area;
 
 	eddy_strength = bm->boxes[bm->current_box].eddy;
-	
+
 /** Initialise catch, discard and bycatch arrays for the box **/
 	Init_Fisheries_Arrays(bm, bm->current_box);
 
@@ -355,7 +355,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 
 		Init_Fisheries_Layer_Arrays(bm, bm->current_box, bm->current_layer, llogfp);
 
-		/* Get initial values of water column variables 
+		/* Get initial values of water column variables
 		  from cell ij in the current box pointed by pBox */
 		Y1 = (double*) pBox->tr[ij];
 		Y4 = (double*) pBox->diagnost;
@@ -368,7 +368,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 			Ylocal[numwcvar+k] = Y4[k];	 /* diagnostic variables */
 		for (k=0; k<numfstatvar; k++)    /* fisheries variables */
 			Ylocal[numwcvar+numdiagvar+k] = Y5[k];
-		
+
 		totnumvar = numwcvar+numdiagvar+numfstatvar;
 		diagstatvar = numwcvar;
 
@@ -382,7 +382,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 			Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
 
 		/* Run Adaptive Difference Method */
-	    AdapDiffMethod(bm, FlagModel, totnumvar, diagstatvar, dt, Ylocal, DYlocal, maxdeep, totaldeep, 
+	    AdapDiffMethod(bm, FlagModel, totnumvar, diagstatvar, dt, Ylocal, DYlocal, maxdeep, totaldeep,
 		   numwclayer, llogfp);
 
 	    /* Spawning */
@@ -393,26 +393,26 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		reset pointers Y1 to Yp pointing to returned value space (rest straight update
 	    stored values) */
 		Y1 = (double*) Yp[ij];
-	
+
 		for (k=0; k<numwcvar; k++)
 			Y1[k] = DYlocal[k];	         /* To WC */
 		for (k=0; k<numdiagvar; k++)
 			Y4[k] = DYlocal[numwcvar+k]; /* To diagnostics */
 		for (k=0; k<numfstatvar; k++)
-			Y5[k] = DYlocal[numwcvar+numdiagvar+k]; /* To fisheries statistics */	
+			Y5[k] = DYlocal[numwcvar+numdiagvar+k]; /* To fisheries statistics */
 	}
 
 	/** Now process sediment layers not in contact with water. **/
 	if(!oceanic_only){
 		FlagModel=2;
 
-		/* Get depth of sediment surface and then 
+		/* Get depth of sediment surface and then
 		if need be determine depth specific biological parameters */
 		cell_depth = cell_depth - pBox->dz[0];
 		if(numwclayer > 1){
 			ParameterQ10(bm,pBox,bm->dayt,numwclayer,current_depth,bm->current_layer,midpoint,sed_id,llogfp);
 		}
-		   
+
 		/* From the second top cell to the last cell */
 		for(ij=pBox->sm.topk+1; ij<numsmlayer; ij++)
 		{
@@ -431,7 +431,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 				Ylocal[numwcvar+k] = Y4[k];	 /* diagnostic variables */
 			for (k=0; k<numfstatvar; k++)    /* fisheries variables */
 				Ylocal[numwcvar+numdiagvar+k] = Y5[k];
-			
+
 			totnumvar = numwcvar+numdiagvar+numfstatvar;
 			diagstatvar = numwcvar;
 
@@ -447,13 +447,13 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 			ratioC = sedC / 193.75;
 			if(flagbactstim)
 				Bact_stim = bm->boxes[bm->current_box].sm.turbenh * ratioC;
-			else 
+			else
 				Bact_stim = 1.0;   	   // Originally introduced while model being balanced
 
 			current_layer_sed = ij;
 
 			/* Run Adaptive Difference Method */
-			AdapDiffMethod(bm, FlagModel, numwcvar, diagstatvar, dt, Ylocal, DYlocal, maxdeep, 
+			AdapDiffMethod(bm, FlagModel, numwcvar, diagstatvar, dt, Ylocal, DYlocal, maxdeep,
 				totaldeep, numwclayer, llogfp);
 
 			/* Transfer all values in DYlocal to the appropriate variables and
@@ -483,7 +483,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		if(verbose > 1)
 			printf("processing epibenthic layer %d\n", ij);
 
-		/* Get depth of sediment surface and then 
+		/* Get depth of sediment surface and then
 		if need be determine depth specific biological parameters */
 		cell_depth = cell_depth - pBox->dz[ij];
 		if(numwclayer > 1){
@@ -506,13 +506,13 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 
 		/* Note pBox->stress are the surface stresses from the hydrodunamic model
 		   and the division by 1000 just gets them into the correct
-		   units (i.e. its a unit conversion constant) - based on the 
+		   units (i.e. its a unit conversion constant) - based on the
 		   same conversion made in the transport model. */
 		/*   surf_stress = pBox->stress * pBox->sm.er[ij]; */
-		   
+
 		/*  Use this if want to use erosion rate as a measure
 		   of stress on the sediment and want absolute consistency
-		   with the transport library. If want to use actual 
+		   with the transport library. If want to use actual
 		   hydrodynamic stresses (from hydrodynamic model) then use
 		   line above instead. (i.e. surf_stress = (double) pBox->stress / 1000) */
 
@@ -533,14 +533,14 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		ratioC = sedC / 193.75;
 		if(flagbactstim)
 			Bact_stim = bm->boxes[bm->current_box].sm.turbenh * ratioC;
-		else 
+		else
 			Bact_stim = 1.0;  	// Originally introduced while model being balanced
 
 		/* Get tracer sediment values */
 		Y2 = (double*) pBox->sm.tr[ij];
-		
+
 		/** Get data of epibenthos variables in the current box **/
-		Y3 = (double*) pBox->epi; 
+		Y3 = (double*) pBox->epi;
 
 		/** Get diagnostic and fisheries values **/
 		Y4 = (double*) pBox->diagnost;
@@ -557,10 +557,10 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 			Ylocal[2*numwcvar+numepivar+k] = Y4[k];		/* diagnostic variables */
 		for (k=0; k<numfstatvar; k++)					/* fisheries variables */
 			Ylocal[2*numwcvar+numepivar+numdiagvar+k] = Y5[k];
-		
+
 		totnumvar = 2*numwcvar+numepivar+numdiagvar+numfstatvar;
 		diagstatvar = 2*numwcvar+numepivar;
-	
+
 		/** Get NO3 & NH3 values from atmosphare on the surface cell **/
 		dzz = pBox->dz[0];
 		if (dzz != 0.0) {
@@ -597,21 +597,21 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		Invertebrate_Reproduction(bm, DYlocal, 0, maxdeep, totaldeep, numwclayer, llogfp);
 
 		/* Transfer all values in DYlocal to the appropriate variables and
-		reset pointers Y1 and Y2 to Yp pointing to returned value space 
+		reset pointers Y1 and Y2 to Yp pointing to returned value space
 		(rest straight update stored values) */
 		Y1 = (double*) Yp[0];
 		Y2 = (double*) Yp[numwclayer];
-		
-		for (ij=0; ij<numwcvar; ij++) {	
+
+		for (ij=0; ij<numwcvar; ij++) {
 			Y1[ij] = DYlocal[ij];	       /* To bottom cell in WC */
 			Y2[ij] = DYlocal[numwcvar+ij]; /* To top cell in sediment*/
 		}
 		for (ij=0; ij<numepivar; ij++)	   /* To epibenthic variables*/
-			Y3[ij] = DYlocal[2*numwcvar+ij];	
+			Y3[ij] = DYlocal[2*numwcvar+ij];
 		for (k=0; k<numdiagvar; k++)
 			Y4[k] = DYlocal[2*numwcvar+numepivar+k];   /* To diagnostics */
 		for (k=0; k<numfstatvar; k++)
-			Y5[k] = DYlocal[2*numwcvar+numepivar+numdiagvar+k]; /* To fisheries statistics */		
+			Y5[k] = DYlocal[2*numwcvar+numepivar+numdiagvar+k]; /* To fisheries statistics */
 	}
 
 	/* Calculate bioirrigation and bioturbation enhancements */
@@ -627,35 +627,34 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 
 	return;
 }
- 
 
-/* ***********************************************************************
-   The time-step size controlling routine. This routine calls models of 
-   water-column, sediment or epibenthos and then determines a time step 
-   size to retain model stability.
-*/
 
+/**********************************************************************//**
+	\brief The time-step size controlling routine. This routine calls models of
+   	water-column, sediment or epibenthos and then determines a time step
+   	size to retain model stability.
+
+   	This routine numerically integrates the dynamic model over 1 time step.
+	An adaptive one-step difference method is used.
+
+	Inputs:
+		FlagModel:	Flag of three ecological models,
+		numvar:	Number of variables in a model,
+		tsz:		Time step size,
+  		Pool:		Vector of entry variable values,
+		maxdeep:   Maximum number of water column layers in the model
+		totaldeep: Maximum number of water column layers in this box
+
+ 	Outputs:
+ 		NewPool:	Vector of exit variable values,
+		Yf:		Vector of biological "flux" data, not used now.
+
+
+	Note that local_Pool and Netflux are global data vectors in this file.
+ */
 void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartvar, double tsz,
 		 double *Pool, double *NewPool, int maxdeep, int totaldeep, int nz, FILE *llogfp)
 
-/*  This routine numerically integrates the dynamic model over 1 time step.
- *  An adaptive one-step difference method is used. 
- *
- *  Inputs:
- *   FlagModel:	Flag of three ecological models,
- *   numvar:	Number of variables in a model,
- *   tsz:		Time step size,
- *   Pool:		Vector of entry variable values,
- *	 maxdeep:   Maximum number of water column layers in the model
- *   totaldeep: Maximum number of water column layers in this box
- *
- *  Outputs:
- *   NewPool:	Vector of exit variable values,
- *   Yf:		Vector of biological "flux" data, not used now.
- *
- *
- *  Note that local_Pool and Netflux are global data vectors in this file.
- */
 {
 	int     ind_unstable_var =0,  pre_index=0, ij, kij;
 	double  dtsz, max_del, del, time_left, old_time_left;
@@ -671,11 +670,11 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	time_left=dtsz;
 	old_time_left = time_left;
 
-/* Assign initial values to local vectors local_Pool and Netflux 
+/* Assign initial values to local vectors local_Pool and Netflux
  */
-	for (ij=0; ij<diagstartvar; ij++) {  
+	for (ij=0; ij<diagstartvar; ij++) {
 		/* Set fluxes and flux pools to zero */
-	    if ( Fluxflag[ij] == 1) 
+	    if ( Fluxflag[ij] == 1)
 	        local_Pool[ij] = 0.0;
 	    else
 			local_Pool[ij] = Pool[ij];
@@ -683,7 +682,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 
 	}
 
-	for (ij=diagstartvar; ij<numvar-numfstatvar; ij++) { 
+	for (ij=diagstartvar; ij<numvar-numfstatvar; ij++) {
 		/* All diagnostic fluxes and flux pools are set to zero */
 		if((DiagFluxflag[ij-diagstartvar] == 1) || (bm->flagday && (!DiagFluxflag[ij-diagstartvar]) && (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
 			local_Pool[ij] = 0.0;
@@ -700,9 +699,9 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	}
 
 	/**/
-	for (ij=0; ij<numdynvar; ij++) {	
+	for (ij=0; ij<numdynvar; ij++) {
 		if(!(_finite(local_Pool[ij])) || !(_finite(Pool[ij]))){
-			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f (%.16f)\n", 
+			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f (%.16f)\n",
 				bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, ij, local_Pool[ij], Pool[ij]);
 		}
 	}
@@ -711,13 +710,13 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	it_count = 0;
 
 	/* Loop for testing model results */
-	while (time_left > 0) 
+	while (time_left > 0)
 	{
 		it_count = it_count + 1;
-	
-		for (ij=0; ij<numdynvar; ij++) {	
+
+		for (ij=0; ij<numdynvar; ij++) {
 			if(!(_finite(local_Pool[ij]))){
-				fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f\n", 
+				fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f\n",
 					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, ij, local_Pool[ij]);
 			}
 		}
@@ -749,7 +748,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			/* List fluxs and pools of every variable */
 			if( bm->ecotest == 5 )
 				printf("ij: %d, Netflux for %s is %e and local pool is %e\n", ij, Varname[ij].name, Netflux[ij],
-					local_Pool[ij]); 
+					local_Pool[ij]);
 
 			/* Find the most unstable variable and its maximum change rate */
 
@@ -766,35 +765,35 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 				del= fabs(Netflux[ij]/local_Pool[ij]);
 				if( del > RelTol )
 					warn("The UNstable vari. %d is %s, its LocalPool=%g, Netflux =%g on day: %e in box: %d\n",
-							ij, Varname[ij].name, local_Pool[ij], Netflux[ij], bm->dayt, bm->current_box); 
+							ij, Varname[ij].name, local_Pool[ij], Netflux[ij], bm->dayt, bm->current_box);
 			}
-			**/			
+			**/
 
 		} /* End of for (ij...) */
 
 		/* Set a new time step size */
 		dtsz = RelTol/max_del;
 
-	
+
 		/* Check if the new step size (unit: second) is too small, or not. */
           /* minimum time step reduced */
 		if (dtsz< 0.1) {
 		   fprintf(llogfp,"Time step size %e (seconds) is too small.\n", dtsz);
 		   fprintf(llogfp,"The UNstable vari. %d is %s, its LocalPool=%g, Netflux =%g on day: %e in box: %d layer %d\n",
 			 ind_unstable_var, Varname[ind_unstable_var].name,
-			 local_Pool[ind_unstable_var], Netflux[ind_unstable_var], bm->dayt, bm->current_box, bm->current_layer); 
+			 local_Pool[ind_unstable_var], Netflux[ind_unstable_var], bm->dayt, bm->current_box, bm->current_layer);
 		   Textfile_Dump(bm, llogfp);
-		   quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n", 
+		   quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
 			   dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
 		}
-		
+
 		/* deduct the time left (if <0.1 second remaining include it also) */
 		old_time_left = time_left;
 		time_left = time_left - dtsz;
 		if( time_left < 0.1) {
-			dtsz = old_time_left;	
+			dtsz = old_time_left;
 			time_left = 0.0;
-		}	
+		}
 
 		if(verbose > 1)
 			fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
@@ -822,17 +821,17 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			}
 
 			/* Do once per day first */
-			if(it_count == 1){ 
+			if(it_count == 1){
 				if( Tolflag[ij] >= 2 )
 					local_Pool[ij] = local_Pool[ij] + Netflux[ij]*tsz;
 			}
 			/* Do sensitive ones that are used to determine adaptive times step */
 			if( Tolflag[ij] < 2 )
 				local_Pool[ij] = local_Pool[ij] + Netflux[ij]*dtsz;
-			
+
 			/**
 			if(ij == NH3_i || (strcmp(Varname[ij].name, "NH3  in wc") == 0) || (strcmp(Varname[ij].name, "NH3 in wc") == 0)){
-				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e\n", 
+				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e\n",
 					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, local_Pool[ij]);
 			}
 			**/
@@ -844,7 +843,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 					if(( Tolflag[ij] > 0 ) && ( Tolflag[ij] < 3 ))
 						local_Pool[ij] = bm->min_pool;   // Most pools just bounded below by minpool
 					else if( Tolflag[ij] == 3 )
-						local_Pool[ij] = bm->min_pool / 100000000.0; 
+						local_Pool[ij] = bm->min_pool / 100000000.0;
 						/* Vertebrate densities and carrion (discards) should be able to reach zero, but due to divide by
 						zero issues elsewhere in the code pull them up a wee bit short of zero */
 				}
@@ -856,7 +855,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 
 			/**/
 			if(!(_finite(Netflux[ij])) || !(_finite(local_Pool[ij]))){
-				quit("day %e, box %d-%d %s: local_pool: %.16f, netflux: %.16f, (it_count %d)\n", 
+				quit("day %e, box %d-%d %s: local_pool: %.16f, netflux: %.16f, (it_count %d)\n",
 					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, local_Pool[ij], Netflux[ij], it_count);
 			}
 			/**/
@@ -877,13 +876,13 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			}
 
 			/* Do once per day first */
-			if(it_count == 1){ 
+			if(it_count == 1){
 				if( DiagTolflag[kij] >= 2 )
 					local_Pool[ij] = local_Pool[ij] + Netflux[ij]*tsz;
 			}
 			/* Do finer scale ones */
 			if( DiagTolflag[kij] < 2 )
-				local_Pool[ij] = local_Pool[ij] + Netflux[ij]*dtsz;			
+				local_Pool[ij] = local_Pool[ij] + Netflux[ij]*dtsz;
 		}
 
 		/* setup dtsz for next iteration */
@@ -907,8 +906,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 		fprintf(llogfp,"Time: %e, box:%d-%d it_count: %d\n", bm->dayt, bm->current_box, bm->current_layer, it_count);
 
 	/* Set exit values  */
-	for (ij=0; ij<numvar; ij++)  
+	for (ij=0; ij<numvar; ij++)
 		NewPool[ij] = local_Pool[ij];
 
-    return; 
+    return;
 }
