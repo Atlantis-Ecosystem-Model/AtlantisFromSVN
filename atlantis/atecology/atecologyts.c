@@ -1,19 +1,19 @@
 /*************************************************************************************
 
     File:           pointsourcesink.c
-    
+
     Created:        Sat Dec 30 12:02:20 EST 1995
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines dealing with point sources/sinks
 		    for use by numerical models
-    
+
     Arguments:      See routines below
 
     Returns:        See below
-    
+
     Revisions:      28/9/2005 Created using pointsourcesink.c
 
 ****************************************************************************************/
@@ -25,9 +25,16 @@
 #include <sjwlib.h>
 #include "atmanage.h"
 
-/**************************************************************************************
- Reads a list of time series of recruitment forcing from an ascii file.
-*/
+/************************************************************************************//**
+ *Reads a list of time series of recruitment forcing from an ascii file.
+ *
+ *	@param bm Pointer to box model
+ *	@param key Pointer to name of series to read
+ *	@param ts Pointer to array of TimeSeries structures to populate - not yet allocated.
+ *	@param t_units Pointer to time units used by the hydrological model
+ *	@param err Pointer to the error function to be called if there is an error.
+ */
+
 void readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...))
 {
     FILE *fp;
@@ -45,7 +52,7 @@ void readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_
 
     if( verbose )
 		fprintf(stderr,"readRecruitTimeSeries: reading from %s\n",key);
-      
+
    /* Allocate space for time series */
     if( *ts == NULL && (*ts=(TimeSeries *)malloc(sizeof(TimeSeries))) == NULL )
 		quit("readRecruitTimeSeries: Can't allocate memory for %s time series\n",key);
@@ -70,7 +77,7 @@ void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 {
     FILE *fp;
     char buf[BMSLEN];
-     
+
     /* Open the file */
 	 if( (fp=fopen(bm->forceIfname,"r")) == NULL )
 		quit("readEnviroForcing: Can't open %s\n",bm->forceIfname);
@@ -82,7 +89,7 @@ void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 
     if( verbose )
 	fprintf(stderr,"EnviroForcing: reading from %s\n",key);
-      
+
    /* Allocate space for time series */
     if( *ts == NULL && (*ts=(TimeSeries *)malloc(sizeof(TimeSeries))) == NULL )
 	quit("readEnviroForcing: Can't allocate memory for %s time series\n",key);
@@ -93,7 +100,7 @@ void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 	/* Check data time units */
     if( strcmp(t_units,(*ts)->t_units) != 0 )
 	tsNewTimeUnits(*ts,t_units);
-	
+
     /* Close the file */
     fclose(fp);
 }
