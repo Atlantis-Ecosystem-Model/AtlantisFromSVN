@@ -78,7 +78,7 @@ extern int **spMinMax, **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age
 	*readytospawn, *RecruitPeriod, *RecruitPeriodOld, *spPREYid, *MOVEid, *spAGE_PREYid,
 	*epiSPnid2guild, *cover2guild;
 
-extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL,
+extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio,
 	****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, ****currentden, ****newden,
 	***VERTgrow, ***init_stock_struct_prop, ***AGE_stock_struct_prop,
 	***recVERTpopratio, ***tempINVpopratio, ***VERTinfo, ***shiftVERT, ***distribINVERT_VERTICAL,
