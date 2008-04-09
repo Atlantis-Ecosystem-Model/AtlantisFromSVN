@@ -30,7 +30,7 @@
  *				skates and rays, reptiles and dugongs) and their diagnostic variables
  *
  *              15/10/2004 Added BML and BFF.parameters
- *			   
+ *
  *			    19/10/2004 Added Prawn parameters
  *
  *			    24/10/2004 Added soft sediments
@@ -42,7 +42,7 @@
  *				9/4/2005 Added parameters needed for new generalised form of invertebrate
  *				   equations (using Invert_Activities())
  *
- *				13/7/2005 Added readkeyprm_darray_checked() and extended readValue() 
+ *				13/7/2005 Added readkeyprm_darray_checked() and extended readValue()
  *					so that knows what data is expected so that can check on readin
  *					for obvious parameter errors
  */
@@ -55,7 +55,7 @@
 
 
 /**************************************************************************************
-Local Modelling variables 
+Local Modelling variables
 */
 typedef struct
 {
@@ -64,10 +64,11 @@ typedef struct
 
 Name    *Varname;
 Name    *DiagVarname;
+char **paramStrings;
 
 double   predayt;
 double   sporosity;
-double   surf_stress;   /* stress on bottom */  
+double   surf_stress;   /* stress on bottom */
 double   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
 
 extern int **spMinMax, **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age_Now,
@@ -77,21 +78,21 @@ extern int **spMinMax, **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age
 	*readytospawn, *RecruitPeriod, *RecruitPeriodOld, *spPREYid, *MOVEid, *spAGE_PREYid,
 	*epiSPnid2guild, *cover2guild;
 
-extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, 
+extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL,
 	****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, ****currentden, ****newden,
 	***VERTgrow, ***init_stock_struct_prop, ***AGE_stock_struct_prop,
 	***recVERTpopratio, ***tempINVpopratio, ***VERTinfo, ***shiftVERT, ***distribINVERT_VERTICAL,
 	***initVERTinfo, ***prop_mig, ***INVpopratio, ***num_recruits, ***num_recruits_old, ***KMIGa_i,
-	***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc, **spSTOCKprop, 
+	***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc, **spSTOCKprop,
 	**VERTfoodAnim, **VERTfoodPlant, *sizeMinMax, **VERTgrazeLive, **VERTdead, **stock_prop, **recSTOCK,
-	**leftden, **totden, **preyamt, **boxden, **recruit_vdistrib, **tempdistrib, **VERTfoodDead, 
+	**leftden, **totden, **preyamt, **boxden, **recruit_vdistrib, **tempdistrib, **VERTfoodDead,
 	**totrecruit, **VERTembryo, **VERTembryoOld, **KDENR, **VERTabund_check, **Schange, **tot_yoy,
 	**MIGrecruit, **totprop_mig, *adults_spawning, *tot_SSB,
-	*recover_help_set, *BED_scale, *totroc, *totboxden, *ratioA, *IndSpawn, 
+	*recover_help_set, *BED_scale, *totroc, *totboxden, *ratioA, *IndSpawn,
 	*PREYinfo, *GRAZEinfo, *EATINGinfo, *FEEDinfo, *TotVERT, *sp_amt, *tot_new_mat;
 
-extern double  *Ylocal, /*Pointer to initial variables of the mixed cells */ 
-	*DYlocal;/*Pointer to end variables of the mixed cells */ 
+extern double  *Ylocal, /*Pointer to initial variables of the mixed cells */
+	*DYlocal;/*Pointer to end variables of the mixed cells */
 
 extern int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
 extern int     *Tolflag; /* Flag vector for tolerance checking variables, 1=yes, 0=no*/
@@ -104,13 +105,13 @@ extern int     *DiagActiveflag; /* Diagnostics - Flag vector for active status (
 
 
 /************************************************************************
- Modelling variables for control of processes within the model 
+ Modelling variables for control of processes within the model
 */
 
 double Susp_Sed, tot_model_area, yoy_cep, yoy_pwn,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
-	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,  
-	H2Otemp, Bact_stim,	current_depth, sec_in_tsz, area_reef, area_flat, 
+	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,
+	H2Otemp, Bact_stim,	current_depth, sec_in_tsz, area_reef, area_flat,
 	area_canyon, area_box, area_soft;
 
 int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum, maxspage;
@@ -121,7 +122,7 @@ int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num;
 Model  Parameters
 */
 
-double mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_MB_T15, mL_MB_T15, KF_PL, KF_PS, 
+double mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_MB_T15, mL_MB_T15, KF_PL, KF_PS,
 	KS_PL, MAmax, SGmax, BDmax, BOmax, BGmax, KI_MB_T15, KN_MB, KS_MB, KLYS_MB, KS_PS, KF_MB,
 	KI_PL_T15, KI_PS_T15, KI_MA_T15, KI_SG_T15, KN_PL, KN_PS, KN_MA, KN_SG, KN_BB, KF_DF, KLYS_DF,
 	KLYS_PL, KLYS_PS, KO2_PB, KDL_PB, KDR_PB, KO2_BO, KO2LIM_BO, KO2_BMS, KO2LIM_BMS, KI_DF_T15,
@@ -141,16 +142,16 @@ double mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_MB_T15, mL_MB_T15, KF
 	FDG_BC, FDM_BMS, FDG_BMS, FDM_BFS, FDM_ZL, FDM_PB, FDM_BO, FDM_BD, FDGDL_ZM, FDM_BFF,
 	FDM_BMD, FDG_BMD, FDGDL_BMD, FDG_BFD, FDGDL_BFD, FDM_BFD, FDGDL_ZG, FDG_BML,
 	FDM_BC, FDM_BB, FDM_BG, FDG_BG, FDGDL_BG, FDG_ZG, FDGDR_ZG, FDM_ZG, FDGDL_BML, FDM_BML,
-	BD_sat, BDthresh, BD_low, BFS_low, BFS_sat, BFSthresh, BFD_low, BFD_sat, BFDthresh, 
-	C_BG_T15, C_BMS_T15, C_BMD_T15, C_BFS_T15, C_BFD_T15, C_BML_T15, 
+	BD_sat, BDthresh, BD_low, BFS_low, BFS_sat, BFSthresh, BFD_low, BFD_sat, BFDthresh,
+	C_BG_T15, C_BMS_T15, C_BMD_T15, C_BFS_T15, C_BFD_T15, C_BML_T15,
 	C_ZM_T15, C_ZS_T15, C_ZL_T15, C_BO_T15, C_BD_T15, C_BC_T15, C_ZG_T15, KL_DF, KU_DF,
 	KL_ZS, KL_ZM, KL_ZL, KL_BO, KL_BD, KL_BC, KL_BFS, KL_BG, KL_BMS, KL_ZG, KL_BMD, KL_BFD, KL_BML,
 	KU_ZS, KU_ZM, KU_ZL, KU_BO, KU_BD, KU_BC, KU_BFS, KU_BG, KU_BMS, KU_ZG, KU_BMD, KU_BFD, KU_BML,
 	vl_ZS, vl_ZM, vl_ZL, vl_BO, vl_BD, vl_BC, vl_BFS, vl_BG, vl_BMS, vl_ZG, vl_BMD, vl_BFD, vl_BML,
 	ht_ZS, ht_ZM, ht_ZL, ht_BO, ht_BD, ht_BC, ht_BFS, ht_BG, ht_BMS, ht_ZG, ht_BMD, ht_BFD, ht_BML,
 	mL_PL_T15, mL_PS_T15, mL_MA_T15, mL_BO_T15, mL_ZG_T15, mL_BML_T15, ht_DF, vl_DF,
-	mL_SG_T15, mL_ZM_T15, mL_ZS_T15, mL_ZL_T15, mL_PB_T15, mL_BFD_T15, 
-	mL_BD_T15, mL_BB_T15, mL_BFS_T15, mL_BG_T15, mL_BMS_T15, mL_BC_T15, mL_BMD_T15, 
+	mL_SG_T15, mL_ZM_T15, mL_ZS_T15, mL_ZL_T15, mL_PB_T15, mL_BFD_T15,
+	mL_BD_T15, mL_BB_T15, mL_BFS_T15, mL_BG_T15, mL_BMS_T15, mL_BC_T15, mL_BMD_T15,
 	mQ_ZM_T15, mQ_ZS_T15, mQ_BFS_T15, mQ_ZL_T15, mQ_BC_T15, mQ_BMS_T15, mQ_ZG_T15, mQ_BML_T15,
 	mQ_BMD_T15,  mQ_BD_T15, mQ_BFD_T15, mS_MA_T15, mS_SG_T15, mQ_BO_T15,
 	mO_PB, mO_BO, mO_BD, mO_BB, mO_BFS, mO_BG, mO_BMS, mO_BC, mO_BMD, mO_BFD, mO_BML,
@@ -160,30 +161,30 @@ double mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_MB_T15, mL_MB_T15, KF
 	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI, KLP_otherfish, KLP_whale,
 	KLP_fish, KLP_shark, KLP_bird, KLP_mammal, KLP_baleen, KLP_deepfish, KUP_mesopelag,
 	KUP_fish, KUP_shark, KUP_bird, KUP_mammal, KUP_baleen, KUP_deepfish, KUP_whale, KUP_otherfish,
-	mStarve, Kthreshm, mL_CEP_T15, mQ_CEP_T15, FDL_top, FDL_fish, mL_jCEP_T15, mQ_jCEP_T15, 
+	mStarve, Kthreshm, mL_CEP_T15, mQ_CEP_T15, FDL_top, FDL_fish, mL_jCEP_T15, mQ_jCEP_T15,
 	KDEP_Pelfish, KDEP_Demfish, KDEP_fishery, BFF_low, BFF_sat, BFFthresh,
-	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15, 
-	FFDDR, FDR_DL, FDON_D, FDGDL_FDS, FDR_DC, 
-	KST_fish, KST_shark, KST_bird, KST_mammal, 
-	Ktmp_fish, Ktmp_shark, Ktmp_bird, Ktmp_mammal, 
+	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
+	FFDDR, FDR_DL, FDON_D, FDGDL_FDS, FDR_DC,
+	KST_fish, KST_shark, KST_bird, KST_mammal,
+	Ktmp_fish, Ktmp_shark, Ktmp_bird, Ktmp_mammal,
 	R_0_T15, R_D_T15, Dmax, X_RS, X_ON, X_CN, X_CHLN, X_SiN, X_FeN,
-	k_w_depth, k_w_cdepth, k_w_deep, k_w_shallow, k_PN, k_DON, k_DL, k_IS, K_TUR_DEP, 
-	K_addepth, K_conc, K_nit_T15, k_wetdry,	KI_avail, KIOP_min, KIOP_shift, 
+	k_w_depth, k_w_cdepth, k_w_deep, k_w_shallow, k_PN, k_DON, k_DL, k_IS, K_TUR_DEP,
+	K_addepth, K_conc, K_nit_T15, k_wetdry,	KI_avail, KIOP_min, KIOP_shift,
 	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR, k_trans,
 	Q10, RelTol, rec_sigma, rec_m, Flux_tol, k_migslow,
-	XPB_DL, XPB_DR, XBB_DL, XBB_DR, 
+	XPB_DL, XPB_DR, XBB_DL, XBB_DR,
 	EDR_BFS, FDGDR_BFS, EDR_BFF, EDR_BFD, EDR_BML, EDR_BMS, EDR_BMD, EDR_BG,
 	FDGDR_BFF, FDGDR_BFD, FDGDR_BML, FDGDR_BMS, FDGDR_BMD, FDGDR_BG,
 	k_PB, k_BB, EDL_PB, EDR_PB, EDL_BB, EDR_BB, EDL_BC, EDR_BC, FDGDL_BC, FDGDR_BC,
 	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, BBdamp, BBthresh, KLP_BMS, KUP_BMS,
-	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, FDG_CEP, FDM_CEP, 
-	KDEP_CEP, vl_CEP, ht_CEP, E_CEP, mum_CEP_T15, C_CEP_T15, mum_jCEP_T15, C_jCEP_T15, 
+	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, FDG_CEP, FDM_CEP,
+	KDEP_CEP, vl_CEP, ht_CEP, E_CEP, mum_CEP_T15, C_CEP_T15, mum_jCEP_T15, C_jCEP_T15,
 	k_pattern, k_patches, Bmaxdepth, Bmindepth, k_roc_food,
-	q_FC_CEP, q_FC_BMD, q_FC_BFD, k_refDL, k_refDR, k_refsDL, 
+	q_FC_CEP, q_FC_BMD, q_FC_BFD, k_refDL, k_refDR, k_refsDL,
 	hO_BFF, KO2_BFF, KO2LIM_BFF, mD_BFF, KDEP_BFF, KDEP_PWN, hO_BFF, KO2_BFF, KO2LIM_BFF,
 	mD_BFF, KDEP_BFF, BFF_CLEAR, C_BFF_T15, mum_BFF_T15, KL_BFF, KU_BFF, vl_BFF,
 	ht_BFF, E_BFF, EDL_BFF, mum_PWN_T15, mum_BFF_T15, C_BFF_T15, C_PWN_T15, C_jPWN_T15,
-	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KDEP_PWN, KL_PWN, KU_PWN, vl_PWN, 
+	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KDEP_PWN, KL_PWN, KU_PWN, vl_PWN,
 	ht_PWN, E_PWN, FDM_PWN, FDG_PWN, mL_jPWN_T15, mum_jPWN_T15, mQ_jPWN_T15, mQ_BG_T15;
 
 /* Parameters after Q10 adjustments */
@@ -195,12 +196,12 @@ double  mum_PL, mum_PS, mum_MA, mum_SG, mum_PB, KI_PL, KI_PS, KI_MA, KI_SG, mum_
 	mO_BFF, C_jCEP, mum_jCEP, C_jPWN, mum_jPWN, KI_MB, mum_MB, mL_MB;
 
 /* Flags and switches */
-int	flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim, 
-	flagBOlim, flagBDlim, flagBGlim, flagBFlim, 
+int	flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim,
+	flagBOlim, flagBDlim, flagBGlim, flagBFlim,
 	flagchangepop, REEFchange_max_num, FLATchange_max_num,
 	SOFTchange_max_num, gen_nut_case, readin_popratio;
 
-/* defining pointers to arrays for preference and fish distribution 
+/* defining pointers to arrays for preference and fish distribution
 - the names given are the same as the parameter
 names in the parameter file but with an i on the end.*/
 
@@ -287,8 +288,8 @@ extern int
 	MicroPB_Cover_i,
 	Macroalgae_Cover_i,
 	Oxygen_i,
-	Si_i, 
-	Det_Si_i, 
+	Si_i,
+	Det_Si_i,
 	Light_i,
 	Temp_i,
 	DiatomProd_i,
@@ -531,7 +532,7 @@ extern int
 	Demersal_F_Fish7_StructN_i,
 	Demersal_F_Fish8_StructN_i,
 	Demersal_F_Fish9_StructN_i,
-	Demersal_F_Fish10_StructN_i,	
+	Demersal_F_Fish10_StructN_i,
 	Demersal_M_Fish1_StructN_i,
 	Demersal_M_Fish2_StructN_i,
 	Demersal_M_Fish3_StructN_i,
@@ -632,7 +633,7 @@ extern int
 	Penguin8_StructN_i,
 	Penguin9_StructN_i,
 	Penguin10_StructN_i,
-	Reptile1_StructN_i, 
+	Reptile1_StructN_i,
 	Reptile2_StructN_i,
 	Reptile3_StructN_i,
 	Reptile4_StructN_i,
@@ -642,7 +643,7 @@ extern int
 	Reptile8_StructN_i,
 	Reptile9_StructN_i,
 	Reptile10_StructN_i,
-	Pinniped1_StructN_i, 
+	Pinniped1_StructN_i,
 	Pinniped2_StructN_i,
 	Pinniped3_StructN_i,
 	Pinniped4_StructN_i,
@@ -652,7 +653,7 @@ extern int
 	Pinniped8_StructN_i,
 	Pinniped9_StructN_i,
 	Pinniped10_StructN_i,
-	Dugong1_StructN_i, 
+	Dugong1_StructN_i,
 	Dugong2_StructN_i,
 	Dugong3_StructN_i,
 	Dugong4_StructN_i,
@@ -662,7 +663,7 @@ extern int
 	Dugong8_StructN_i,
 	Dugong9_StructN_i,
 	Dugong10_StructN_i,
-	Whale_Tooth1_StructN_i, 
+	Whale_Tooth1_StructN_i,
 	Whale_Tooth2_StructN_i,
 	Whale_Tooth3_StructN_i,
 	Whale_Tooth4_StructN_i,
@@ -672,7 +673,7 @@ extern int
 	Whale_Tooth8_StructN_i,
 	Whale_Tooth9_StructN_i,
 	Whale_Tooth10_StructN_i,
-	Whale_Baleen1_StructN_i, 
+	Whale_Baleen1_StructN_i,
 	Whale_Baleen2_StructN_i,
 	Whale_Baleen3_StructN_i,
 	Whale_Baleen4_StructN_i,
@@ -682,7 +683,7 @@ extern int
 	Whale_Baleen8_StructN_i,
 	Whale_Baleen9_StructN_i,
 	Whale_Baleen10_StructN_i,
-	Whale_Small1_StructN_i, 
+	Whale_Small1_StructN_i,
 	Whale_Small2_StructN_i,
 	Whale_Small3_StructN_i,
 	Whale_Small4_StructN_i,
@@ -982,7 +983,7 @@ extern int
 	Penguin8_ResN_i,
 	Penguin9_ResN_i,
 	Penguin10_ResN_i,
-	Reptile1_ResN_i, 
+	Reptile1_ResN_i,
 	Reptile2_ResN_i,
 	Reptile3_ResN_i,
 	Reptile4_ResN_i,
@@ -992,7 +993,7 @@ extern int
 	Reptile8_ResN_i,
 	Reptile9_ResN_i,
 	Reptile10_ResN_i,
-	Pinniped1_ResN_i, 
+	Pinniped1_ResN_i,
 	Pinniped2_ResN_i,
 	Pinniped3_ResN_i,
 	Pinniped4_ResN_i,
@@ -1002,7 +1003,7 @@ extern int
 	Pinniped8_ResN_i,
 	Pinniped9_ResN_i,
 	Pinniped10_ResN_i,
-	Dugong1_ResN_i, 
+	Dugong1_ResN_i,
 	Dugong2_ResN_i,
 	Dugong3_ResN_i,
 	Dugong4_ResN_i,
@@ -1012,7 +1013,7 @@ extern int
 	Dugong8_ResN_i,
 	Dugong9_ResN_i,
 	Dugong10_ResN_i,
-	Whale_Tooth1_ResN_i, 
+	Whale_Tooth1_ResN_i,
 	Whale_Tooth2_ResN_i,
 	Whale_Tooth3_ResN_i,
 	Whale_Tooth4_ResN_i,
@@ -1022,7 +1023,7 @@ extern int
 	Whale_Tooth8_ResN_i,
 	Whale_Tooth9_ResN_i,
 	Whale_Tooth10_ResN_i,
-	Whale_Baleen1_ResN_i, 
+	Whale_Baleen1_ResN_i,
 	Whale_Baleen2_ResN_i,
 	Whale_Baleen3_ResN_i,
 	Whale_Baleen4_ResN_i,
@@ -1032,7 +1033,7 @@ extern int
 	Whale_Baleen8_ResN_i,
 	Whale_Baleen9_ResN_i,
 	Whale_Baleen10_ResN_i,
-	Whale_Small1_ResN_i, 
+	Whale_Small1_ResN_i,
 	Whale_Small2_ResN_i,
 	Whale_Small3_ResN_i,
 	Whale_Small4_ResN_i,
@@ -1332,7 +1333,7 @@ extern int
 	Penguin8_Nums_i,
 	Penguin9_Nums_i,
 	Penguin10_Nums_i,
-	Reptile1_Nums_i, 
+	Reptile1_Nums_i,
 	Reptile2_Nums_i,
 	Reptile3_Nums_i,
 	Reptile4_Nums_i,
@@ -1342,7 +1343,7 @@ extern int
 	Reptile8_Nums_i,
 	Reptile9_Nums_i,
 	Reptile10_Nums_i,
-	Pinniped1_Nums_i, 
+	Pinniped1_Nums_i,
 	Pinniped2_Nums_i,
 	Pinniped3_Nums_i,
 	Pinniped4_Nums_i,
@@ -1352,7 +1353,7 @@ extern int
 	Pinniped8_Nums_i,
 	Pinniped9_Nums_i,
 	Pinniped10_Nums_i,
-	Dugong1_Nums_i, 
+	Dugong1_Nums_i,
 	Dugong2_Nums_i,
 	Dugong3_Nums_i,
 	Dugong4_Nums_i,
@@ -1362,7 +1363,7 @@ extern int
 	Dugong8_Nums_i,
 	Dugong9_Nums_i,
 	Dugong10_Nums_i,
-	Whale_Tooth1_Nums_i, 
+	Whale_Tooth1_Nums_i,
 	Whale_Tooth2_Nums_i,
 	Whale_Tooth3_Nums_i,
 	Whale_Tooth4_Nums_i,
@@ -1372,7 +1373,7 @@ extern int
 	Whale_Tooth8_Nums_i,
 	Whale_Tooth9_Nums_i,
 	Whale_Tooth10_Nums_i,
-	Whale_Baleen1_Nums_i, 
+	Whale_Baleen1_Nums_i,
 	Whale_Baleen2_Nums_i,
 	Whale_Baleen3_Nums_i,
 	Whale_Baleen4_Nums_i,
@@ -1382,7 +1383,7 @@ extern int
 	Whale_Baleen8_Nums_i,
 	Whale_Baleen9_Nums_i,
 	Whale_Baleen10_Nums_i,
-	Whale_Small1_Nums_i, 
+	Whale_Small1_Nums_i,
 	Whale_Small2_Nums_i,
 	Whale_Small3_Nums_i,
 	Whale_Small4_Nums_i,
@@ -1682,7 +1683,7 @@ extern int
 	Penguin8_Eat_i,
 	Penguin9_Eat_i,
 	Penguin10_Eat_i,
-	Reptile1_Eat_i, 
+	Reptile1_Eat_i,
 	Reptile2_Eat_i,
 	Reptile3_Eat_i,
 	Reptile4_Eat_i,
@@ -1692,7 +1693,7 @@ extern int
 	Reptile8_Eat_i,
 	Reptile9_Eat_i,
 	Reptile10_Eat_i,
-	Pinniped1_Eat_i, 
+	Pinniped1_Eat_i,
 	Pinniped2_Eat_i,
 	Pinniped3_Eat_i,
 	Pinniped4_Eat_i,
@@ -1702,7 +1703,7 @@ extern int
 	Pinniped8_Eat_i,
 	Pinniped9_Eat_i,
 	Pinniped10_Eat_i,
-	Dugong1_Eat_i, 
+	Dugong1_Eat_i,
 	Dugong2_Eat_i,
 	Dugong3_Eat_i,
 	Dugong4_Eat_i,
@@ -1712,7 +1713,7 @@ extern int
 	Dugong8_Eat_i,
 	Dugong9_Eat_i,
 	Dugong10_Eat_i,
-	Whale_Tooth1_Eat_i, 
+	Whale_Tooth1_Eat_i,
 	Whale_Tooth2_Eat_i,
 	Whale_Tooth3_Eat_i,
 	Whale_Tooth4_Eat_i,
@@ -1722,7 +1723,7 @@ extern int
 	Whale_Tooth8_Eat_i,
 	Whale_Tooth9_Eat_i,
 	Whale_Tooth10_Eat_i,
-	Whale_Baleen1_Eat_i, 
+	Whale_Baleen1_Eat_i,
 	Whale_Baleen2_Eat_i,
 	Whale_Baleen3_Eat_i,
 	Whale_Baleen4_Eat_i,
@@ -1732,7 +1733,7 @@ extern int
 	Whale_Baleen8_Eat_i,
 	Whale_Baleen9_Eat_i,
 	Whale_Baleen10_Eat_i,
-	Whale_Small1_Eat_i, 
+	Whale_Small1_Eat_i,
 	Whale_Small2_Eat_i,
 	Whale_Small3_Eat_i,
 	Whale_Small4_Eat_i,
@@ -2032,7 +2033,7 @@ extern int
 	Penguin8_Growth_i,
 	Penguin9_Growth_i,
 	Penguin10_Growth_i,
-	Reptile1_Growth_i, 
+	Reptile1_Growth_i,
 	Reptile2_Growth_i,
 	Reptile3_Growth_i,
 	Reptile4_Growth_i,
@@ -2042,7 +2043,7 @@ extern int
 	Reptile8_Growth_i,
 	Reptile9_Growth_i,
 	Reptile10_Growth_i,
-	Pinniped1_Growth_i, 
+	Pinniped1_Growth_i,
 	Pinniped2_Growth_i,
 	Pinniped3_Growth_i,
 	Pinniped4_Growth_i,
@@ -2052,7 +2053,7 @@ extern int
 	Pinniped8_Growth_i,
 	Pinniped9_Growth_i,
 	Pinniped10_Growth_i,
-	Dugong1_Growth_i, 
+	Dugong1_Growth_i,
 	Dugong2_Growth_i,
 	Dugong3_Growth_i,
 	Dugong4_Growth_i,
@@ -2062,7 +2063,7 @@ extern int
 	Dugong8_Growth_i,
 	Dugong9_Growth_i,
 	Dugong10_Growth_i,
-	Whale_Tooth1_Growth_i, 
+	Whale_Tooth1_Growth_i,
 	Whale_Tooth2_Growth_i,
 	Whale_Tooth3_Growth_i,
 	Whale_Tooth4_Growth_i,
@@ -2072,7 +2073,7 @@ extern int
 	Whale_Tooth8_Growth_i,
 	Whale_Tooth9_Growth_i,
 	Whale_Tooth10_Growth_i,
-	Whale_Baleen1_Growth_i, 
+	Whale_Baleen1_Growth_i,
 	Whale_Baleen2_Growth_i,
 	Whale_Baleen3_Growth_i,
 	Whale_Baleen4_Growth_i,
@@ -2082,7 +2083,7 @@ extern int
 	Whale_Baleen8_Growth_i,
 	Whale_Baleen9_Growth_i,
 	Whale_Baleen10_Growth_i,
-	Whale_Small1_Growth_i, 
+	Whale_Small1_Growth_i,
 	Whale_Small2_Growth_i,
 	Whale_Small3_Growth_i,
 	Whale_Small4_Growth_i,
@@ -2097,7 +2098,7 @@ extern int
 	Light_Adaptn_MB_i,
 	Light_Adaptn_DF_i,
 	Chl_a_i,
-	Recyc_N_i, 
+	Recyc_N_i,
 	Don_Prod_i,
 	Planktiv_S_Fish1_Catch_i,
 	Planktiv_S_Fish2_Catch_i,
@@ -2389,7 +2390,7 @@ extern int
 	Penguin8_Catch_i,
 	Penguin9_Catch_i,
 	Penguin10_Catch_i,
-	Reptile1_Catch_i, 
+	Reptile1_Catch_i,
 	Reptile2_Catch_i,
 	Reptile3_Catch_i,
 	Reptile4_Catch_i,
@@ -2399,7 +2400,7 @@ extern int
 	Reptile8_Catch_i,
 	Reptile9_Catch_i,
 	Reptile10_Catch_i,
-	Pinniped1_Catch_i, 
+	Pinniped1_Catch_i,
 	Pinniped2_Catch_i,
 	Pinniped3_Catch_i,
 	Pinniped4_Catch_i,
@@ -2409,7 +2410,7 @@ extern int
 	Pinniped8_Catch_i,
 	Pinniped9_Catch_i,
 	Pinniped10_Catch_i,
-	Dugong1_Catch_i, 
+	Dugong1_Catch_i,
 	Dugong2_Catch_i,
 	Dugong3_Catch_i,
 	Dugong4_Catch_i,
@@ -2419,7 +2420,7 @@ extern int
 	Dugong8_Catch_i,
 	Dugong9_Catch_i,
 	Dugong10_Catch_i,
-	Whale_Tooth1_Catch_i, 
+	Whale_Tooth1_Catch_i,
 	Whale_Tooth2_Catch_i,
 	Whale_Tooth3_Catch_i,
 	Whale_Tooth4_Catch_i,
@@ -2429,7 +2430,7 @@ extern int
 	Whale_Tooth8_Catch_i,
 	Whale_Tooth9_Catch_i,
 	Whale_Tooth10_Catch_i,
-	Whale_Baleen1_Catch_i, 
+	Whale_Baleen1_Catch_i,
 	Whale_Baleen2_Catch_i,
 	Whale_Baleen3_Catch_i,
 	Whale_Baleen4_Catch_i,
@@ -2439,7 +2440,7 @@ extern int
 	Whale_Baleen8_Catch_i,
 	Whale_Baleen9_Catch_i,
 	Whale_Baleen10_Catch_i,
-	Whale_Small1_Catch_i, 
+	Whale_Small1_Catch_i,
 	Whale_Small2_Catch_i,
 	Whale_Small3_Catch_i,
 	Whale_Small4_Catch_i,
@@ -2739,7 +2740,7 @@ extern int
 	Penguin8_Discards_i,
 	Penguin9_Discards_i,
 	Penguin10_Discards_i,
-	Reptile1_Discards_i, 
+	Reptile1_Discards_i,
 	Reptile2_Discards_i,
 	Reptile3_Discards_i,
 	Reptile4_Discards_i,
@@ -2749,7 +2750,7 @@ extern int
 	Reptile8_Discards_i,
 	Reptile9_Discards_i,
 	Reptile10_Discards_i,
-	Pinniped1_Discards_i, 
+	Pinniped1_Discards_i,
 	Pinniped2_Discards_i,
 	Pinniped3_Discards_i,
 	Pinniped4_Discards_i,
@@ -2759,7 +2760,7 @@ extern int
 	Pinniped8_Discards_i,
 	Pinniped9_Discards_i,
 	Pinniped10_Discards_i,
-	Dugong1_Discards_i, 
+	Dugong1_Discards_i,
 	Dugong2_Discards_i,
 	Dugong3_Discards_i,
 	Dugong4_Discards_i,
@@ -2769,7 +2770,7 @@ extern int
 	Dugong8_Discards_i,
 	Dugong9_Discards_i,
 	Dugong10_Discards_i,
-	Whale_Tooth1_Discards_i, 
+	Whale_Tooth1_Discards_i,
 	Whale_Tooth2_Discards_i,
 	Whale_Tooth3_Discards_i,
 	Whale_Tooth4_Discards_i,
@@ -2779,7 +2780,7 @@ extern int
 	Whale_Tooth8_Discards_i,
 	Whale_Tooth9_Discards_i,
 	Whale_Tooth10_Discards_i,
-	Whale_Baleen1_Discards_i, 
+	Whale_Baleen1_Discards_i,
 	Whale_Baleen2_Discards_i,
 	Whale_Baleen3_Discards_i,
 	Whale_Baleen4_Discards_i,
@@ -2789,7 +2790,7 @@ extern int
 	Whale_Baleen8_Discards_i,
 	Whale_Baleen9_Discards_i,
 	Whale_Baleen10_Discards_i,
-	Whale_Small1_Discards_i, 
+	Whale_Small1_Discards_i,
 	Whale_Small2_Discards_i,
 	Whale_Small3_Discards_i,
 	Whale_Small4_Discards_i,
@@ -3820,7 +3821,7 @@ extern int
 	Whale_Small_SpwnSze_i;
 
 /**************************************************************************
-  Function prototypes 
+  Function prototypes
 */
 
 /* For setup */
@@ -3851,14 +3852,14 @@ void  BioActive(MSEBoxModel *bm, FILE *llogfp);
 void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogfp);
 void  Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp);
 void  Check_Gape(MSEBoxModel *bm, FILE *llogfp);
-void  EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
+void  EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep,
 		int nz, int diagstartvar, double dtsz, FILE *llogfp);
 void  Irrig_and_Turb(double *Irrig, double *Turb);
 void  LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void  O2DepthProcess( MSEBoxModel *bm, Box *pBox );
-void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
+void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep,
 		int nz, int diagstartvar, double dtsz, FILE *llogfp);
-void  WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
+void  WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep,
 		int nz, int diagstartvar, double dtsz, FILE *llogfp);
 
 /* Vertebrate prototypes */
@@ -3873,10 +3874,10 @@ void  Partition_wgt(int sp, double pR_SP, double SN, double RN, double *FRC_sp, 
 void  Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
 void  Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
 void  Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
-void  Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info, 
+void  Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info,
 							   double cdepth, FILE *llogfp);
 void  Vertebrate_Reproduction(MSEBoxModel *bm, double *Pool, int wclayer, int maxdeep, int totaldeep, int nz, FILE *llogfp);
-void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, 
+void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens,
 					double Wgt, double *mort, double *waste, FILE *llogfp);
 
 /* Record output prototypes */
