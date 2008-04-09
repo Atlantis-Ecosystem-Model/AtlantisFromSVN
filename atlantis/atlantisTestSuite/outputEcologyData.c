@@ -705,6 +705,18 @@ void checkEcologyData(MSEBoxModel *bm){
 		//bm->pSPFCeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
 		output4DArray( fp, bm->pSPFCeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPFCeat");
 
+		//readytospawn = AllocInit1DArrayInt(nvertsp, 0.0);
+		output1DArrayInt( fp, readytospawn, nvertsp, "readytospawn");
+
+		//bm->totinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp+1, 0.0);  // The +1 is for DIN
+		output1DArray( fp, bm->totinitpop, bm->K_num_tot_sp+1, "bm->totinitpop");
+
+		//VERTabund_check = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
+		output2DArray( fp, VERTabund_check, ncohorts, nvertsp, "VERTabund_check");
+
+		printf("bm->smallID = %d\n",bm->smallID);
+		printf("bm->smallsize = %f\n", bm->smallsize);
+
 		fclose(fp);
 
 	}
