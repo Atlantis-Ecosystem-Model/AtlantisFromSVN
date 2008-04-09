@@ -1,4 +1,4 @@
-/*
+/**
  *  CUnit - A Unit testing framework library for C.
  *  Copyright (C) 2004,2005,2006  Jerry St.Clair
  *
@@ -58,4 +58,5 @@ CU_EXPORT void            CU_basic_show_failures(CU_pFailureRecord pFailure);
 }
 #endif
 #endif  /*  CUNIT_BASIC_H_SEEN  */
+
 /** @} */

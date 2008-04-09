@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -14,7 +15,6 @@
 
 void checkManageData(MSEBoxModel *bm)
 {
-
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
 	int nfleets = bm->K_num_fisheries;
@@ -40,10 +40,10 @@ void checkManageData(MSEBoxModel *bm)
 		// Write out misc bm data.
 		if ((fp = fopen(fileName, "w")) == NULL)
 		{
-			CU_FAIL( "Cannot open MiscBMFileName params output. \n");
+			fprintf(stderr, "Cannot open MiscBMFileName params output. \n");
 			return;
 		}
-	
+
 		//Pchange = (double ***)d_alloc3d(4, P_max_num_changes, nfleets);
 		for(index = 0; index < bm->K_num_fisheries; index++){
 			for(i=0; i<P_max_num_changes; i++){
@@ -57,13 +57,13 @@ void checkManageData(MSEBoxModel *bm)
 				}
 			}
 		}
-		
+
 		/* Set up arrays for fisheries processes and parameters. */
 		if(bm->K_num_reg > bm->K_num_stocks_per_sp)
 			nreg = bm->K_num_reg;
 		else
 			nreg = bm->K_num_stocks_per_sp;
-	
+
 
 		//flagdropeffort = AllocInit1DArrayInt(nfleets, 0);
 		output1DArrayInt(fp, flagdropeffort,  nfleets, "flagdropeffort");
@@ -103,7 +103,7 @@ void checkManageData(MSEBoxModel *bm)
 
 		//scale_effort = AllocInit1DArrayDouble(nfleets, 0.0);
 		output1DArray(fp, scale_effort, nfleets, "scale_effort");
-		
+
 		//prev_mult = AllocInit1DArrayDouble(nfleets, 1.0);
 		output1DArray(fp, prev_mult, nfleets, "prev_mult");
 
@@ -203,12 +203,12 @@ void checkManageData(MSEBoxModel *bm)
 		//bm->MPA = (double **)d_alloc2d(nfleets, ncells);
 		output2DArray(fp, bm->MPA, nfleets, ncells, "bm->MPA");
 
-		//bm->MPAlist = (double ****)d_alloc4d(nfleets, ncells, 365, nyears); 
+		//bm->MPAlist = (double ****)d_alloc4d(nfleets, ncells, 365, nyears);
 		output4DArray(fp, bm->MPAlist ,nfleets, ncells, 365, nyears,  "bm->MPAlist");
 
 		//bm->MPAendangeredlist = (double ***)d_alloc3d(nfleets, ncells, 365);
 		output3DArray(fp, bm->MPAendangeredlist, nfleets, ncells, 365, "bm->MPAendangeredlist");
-		
+
 		//bm->MPAoverfishedlist = (double **)d_alloc2d(nfished, ncells);
 		output2DArray(fp, bm->MPAoverfishedlist, nfished, ncells, "bm->MPAoverfishedlist");
 
@@ -218,6 +218,7 @@ void checkManageData(MSEBoxModel *bm)
 		// Check that this file is the same as the orginal file.
 		fclose(fp);
 
-		CU_ASSERT(fileCompare(fileName, originalFileName) == 0);
+		CU_ASSERT(fileCompare(&fileName, &originalFileName) == 0);
 	}
+
 }
