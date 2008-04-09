@@ -170,15 +170,6 @@ Global data
 
 extern double  *local_Pool, *Netflux;
 
-extern int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
-extern int     *Tolflag; /* Flag vector for tolerance checking variables, 1=yes, 0=no*/
-extern int     *Bioflag; /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
-extern int     *Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
-extern int     *DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
-extern int     *DiagTolflag; /* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
-extern int     *DiagBioflag; /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
-extern int     *DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
-
 /***********************************************************************************//**
 
 \brief This routine is the main procedure in the ecological module.
