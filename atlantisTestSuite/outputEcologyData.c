@@ -769,6 +769,143 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %d\n",  "flagsenesce",bm->flagsenesce);
 		fprintf(fp, "%s %d\n",  "flagtsforcerecruit",bm->flagtsforcerecruit);
 
+		fprintf(fp, "%s %d\n", "flagtrecruitdistrib", flagtrecruitdistrib);
+		fprintf(fp, "%s %d\n", "bm->flaghabdepend", bm->flaghabdepend);
+		fprintf(fp, "%s %d\n", "bm->flagtempdepend", bm->flagtempdepend);
+
+		fprintf(fp, "%s %d\n", "bm->K_num_migout" , bm->K_num_migout);
+
+
+		fprintf(fp, "%s %f\n", "Enviro_turb", Enviro_turb);
+		fprintf(fp, "%s %f\n", "K_TUR", K_TUR); 
+		fprintf(fp, "%s %f\n", "KTUR_BC", KTUR_BC);
+		fprintf(fp, "%s %f\n", "KTUR_BD", KTUR_BD); 
+		fprintf(fp, "%s %f\n", "KTUR_BMS", KTUR_BMS ); 
+		fprintf(fp, "%s %f\n", "KTUR_BML", KTUR_BML); 
+		fprintf(fp, "%s %f\n", "KTUR_BMD", KTUR_BMD);
+		fprintf(fp, "%s %f\n", "KTUR_BG", KTUR_BG);
+		fprintf(fp, "%s %f\n", "K_TUR_DEP", K_TUR_DEP); 
+		fprintf(fp, "%s %f\n", "K_MAX_TUR", K_MAX_TUR);
+
+
+		fprintf(fp, "%s %f\n", "K_IRR", K_IRR);
+		fprintf(fp, "%s %f\n", "KIRR_BC", KIRR_BC); 
+		fprintf(fp, "%s %f\n", "KIRR_BD", KIRR_BD); 
+		fprintf(fp, "%s %f\n", "KIRR_BO", KIRR_BO ); 
+		fprintf(fp, "%s %f\n", "K_MAX_IRR", K_MAX_IRR); 
+		fprintf(fp, "%s %f\n", "K_MIN_IRR", K_MIN_IRR);
+
+
+		fprintf(fp, "%s %f\n", "r_DC_T15", r_DC_T15); 
+		fprintf(fp, "%s %f\n", "r_DL_T15", r_DL_T15); 
+		fprintf(fp, "%s %f\n", "r_DR_T15", r_DR_T15); 
+		fprintf(fp, "%s %f\n", "r_DON_T15", r_DON_T15); 
+		fprintf(fp, "%s %f\n", "r_DSi_T15", r_DSi_T15);
+
+		fprintf(fp, "%s %f\n", "FDR_DC", FDR_DC);
+		fprintf(fp, "%s %f\n", "FDR_DL", FDR_DL);
+		fprintf(fp, "%s %f\n", "FDON_D", FDON_D);
+
+		/* Nitrification and denitrification */
+		fprintf(fp, "%s %f\n", "R_0_T15", R_0_T15);
+		fprintf(fp, "%s %f\n", "R_D_T15", R_D_T15);
+
+		fprintf(fp, "%s %f\n", "Dmax", Dmax);
+
+		fprintf(fp, "%s %f\n", "K_nit_T15", K_nit_T15);
+		fprintf(fp, "%s %f\n", "K_conc", K_conc);
+
+		/* Adsorption */
+		fprintf(fp, "%s %f\n", "p_NH_anad", p_NH_anad);
+
+		/* Redfield */
+		fprintf(fp, "%s %f\n", "X_ON", X_ON);
+		fprintf(fp, "%s %f\n", "bm->X_CN", bm->X_CN);
+		fprintf(fp, "%s %f\n", "X_CHLN", X_CHLN);
+		fprintf(fp, "%s %f\n", "X_SiN", X_SiN);
+		fprintf(fp, "%s %f\n", "X_FeN", X_FeN);
+
+		fprintf(fp, "%s %f\n", "k_wetdry", k_wetdry);
+
+		/* Light penetration through the water column. Note that the coastal-ocean split
+		depth is multipled by -1 as depths must be negative and program reads in positives */
+		fprintf(fp, "%s %f\n", "k_w_cdepth", k_w_cdepth);
+		fprintf(fp, "%s %f\n", "k_w_depth", k_w_depth);
+		fprintf(fp, "%s %f\n", "k_w_deep", k_w_deep);
+		fprintf(fp, "%s %f\n", "k_w_shallow", k_w_shallow);
+		fprintf(fp, "%s %f\n", "k_PN", k_PN);
+		fprintf(fp, "%s %f\n", "k_DON", k_DON);
+		fprintf(fp, "%s %f\n", "k_DL", k_DL);
+		fprintf(fp, "%s %f\n", "k_IS", k_IS);
+		fprintf(fp, "%s %f\n", "KIOP_min", KIOP_min);
+		fprintf(fp, "%s %f\n", "KIOP_shift", KIOP_shift);
+		fprintf(fp, "%s %f\n", "KI_avail", KI_avail);
+		fprintf(fp, "%s %f\n", "K_addepth", K_addepth);
+
+		/* Temperature effects */
+		fprintf(fp, "%s %f\n", "Q10", Q10);
+
+		fprintf(fp, "%s %d\n", "Tchange_max_num ", Tchange_max_num );
+		fprintf(fp, "%s %d\n", "Schange_max_num ", Schange_max_num );
+		
+		fprintf(fp, "%s %f\n", "RelTol", RelTol);
+		fprintf(fp, "%s %f\n", "Flux_tol", Flux_tol);
+		fprintf(fp, "%s %f\n", "bm->min_pool", bm->min_pool);
+		fprintf(fp, "%s %f\n", "bm->min_dens", bm->min_dens);
+
+		fprintf(fp, "%s %f\n", "mum_PL_T15", mum_PL_T15);
+		fprintf(fp, "%s %f\n", "mum_PS_T15", mum_PS_T15);
+		fprintf(fp, "%s %f\n", "mum_DF_T15", mum_DF_T15);
+		fprintf(fp, "%s %f\n", "mum_MA_T15", mum_MA_T15);
+		fprintf(fp, "%s %f\n", "mum_SG_T15", mum_SG_T15);
+		fprintf(fp, "%s %f\n", "mum_MB_T15", mum_MB_T15);
+
+		fprintf(fp, "%s %f\n", "MB_wc", MB_wc);
+
+		fprintf(fp, "%s %f\n", "KI_PL_T15", KI_PL_T15);
+		fprintf(fp, "%s %f\n", "KI_PS_T15", KI_PS_T15);
+		fprintf(fp, "%s %f\n", "KI_DF_T15", KI_DF_T15);
+		fprintf(fp, "%s %f\n", "KI_MA_T15", KI_MA_T15);
+		fprintf(fp, "%s %f\n", "KI_SG_T15", KI_SG_T15);
+		fprintf(fp, "%s %f\n", "KI_MB_T15", KI_MB_T15);
+
+
+		fprintf(fp, "%s %f\n", "bm->eddy_scale", bm->eddy_scale);
+		
+		/* Primary producer nutrient requirements */
+		fprintf(fp, "%s %f\n", "KN_PL", KN_PL);
+		fprintf(fp, "%s %f\n", "KN_PS", KN_PS);
+		fprintf(fp, "%s %f\n", "KN_DF", KN_DF);
+		fprintf(fp, "%s %f\n", "KN_MA", KN_MA);
+		fprintf(fp, "%s %f\n", "KN_SG", KN_SG);
+		fprintf(fp, "%s %f\n", "KN_MB", KN_MB);
+		
+	
+		fprintf(fp, "%s %f\n", "KS_PL", KS_PL);
+		fprintf(fp, "%s %f\n", "KS_PS", KS_PS);
+		fprintf(fp, "%s %f\n", "KS_DF", KS_DF);
+		fprintf(fp, "%s %f\n", "KS_MB", KS_MB);
+
+		pintf(fp, "%s %f\n", "KF_PL", KF_PL);
+		fprintf(fp, "%s %f\n", "KF_PS", KF_PS);
+		fprintf(fp, "%s %f\n", "KF_DF", KF_DF);
+		fprintf(fp, "%s %f\n", "KF_MB", KF_MB);
+	
+		fprintf(fp, "%s %f\n", "KN_BB", KN_BB);
+		
+	/* Bacterial population parameters (how much bacterial biomass detritus can support) */
+		fprintf(fp, "%s %f\n", "XPB_DL", XPB_DL);
+		fprintf(fp, "%s %f\n", "XBB_DL", XBB_DL);
+
+		fprintf(fp, "%s %f\n", "XPB_DR", XPB_DR);
+		fprintf(fp, "%s %f\n", "XBB_DR", XBB_DR);
+
+		fprintf(fp, "%s %f\n", "k_PB", k_PB);
+		fprintf(fp, "%s %f\n", "k_BB", k_BB);
+
+		fprintf(fp, "%s %f\n", "BBthresh", BBthresh);
+		fprintf(fp, "%s %f\n", "BBdamp", BBdamp);
+
 		fclose(fp);
 	}
 	// Check that this file is the same as the orginal file.
