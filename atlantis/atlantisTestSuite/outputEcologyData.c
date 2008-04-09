@@ -645,7 +645,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		output1DArrayInt( fp, DiagActiveflag, totalNumberDynVars, "DiagActiveflag");
 
 		//Activeflag = (int *)i_alloc1d(totalNumberDynVars);
-		output1DArray( fp, Activeflag, totalNumberDynVars, "Activeflag");
+		output1DArrayInt( fp, Activeflag, totalNumberDynVars, "Activeflag");
 
 		//BEDchange = (double ***)d_alloc3d(3, BEDchange_max_num, K_num_sed_type);
 		output3DArray( fp, BEDchange, 3, BEDchange_max_num, K_num_sed_type, "BEDchange");
@@ -700,6 +700,10 @@ void checkEcologyData(MSEBoxModel *bm){
 
 		//Vchange = (double ***)d_alloc3d(2, bm->wcnz, Vchange_max_num);
 		output3DArray( fp, Vchange, 2, bm->wcnz, Vchange_max_num, "Vchange");
+
+
+		//bm->pSPFCeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
+		output4DArray( fp, bm->pSPFCeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPFCeat");
 
 		fclose(fp);
 
