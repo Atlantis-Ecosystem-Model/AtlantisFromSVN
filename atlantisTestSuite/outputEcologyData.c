@@ -886,7 +886,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %f\n", "KS_DF", KS_DF);
 		fprintf(fp, "%s %f\n", "KS_MB", KS_MB);
 
-		pintf(fp, "%s %f\n", "KF_PL", KF_PL);
+		fprintf(fp, "%s %f\n", "KF_PL", KF_PL);
 		fprintf(fp, "%s %f\n", "KF_PS", KF_PS);
 		fprintf(fp, "%s %f\n", "KF_DF", KF_DF);
 		fprintf(fp, "%s %f\n", "KF_MB", KF_MB);
@@ -905,6 +905,268 @@ void checkEcologyData(MSEBoxModel *bm){
 
 		fprintf(fp, "%s %f\n", "BBthresh", BBthresh);
 		fprintf(fp, "%s %f\n", "BBdamp", BBdamp);
+
+		fprintf(fp, "%s %f\n", "MAmax", MAmax);
+		fprintf(fp, "%s %f\n", "SGmax", SGmax);
+		fprintf(fp, "%s %f\n", "MBmax", MBmax);
+
+		fprintf(fp, "%s %f\n", "BGmax", BGmax);
+		fprintf(fp, "%s %f\n", "BDmax", BDmax);
+		fprintf(fp, "%s %f\n", "BOmax", BOmax);
+
+		fprintf(fp, "%s %f\n", "BFSmax", BFSmax);
+		fprintf(fp, "%s %f\n", "BFFmax", BFFmax);
+		fprintf(fp, "%s %f\n", "BFDmax", BFDmax);
+
+		fprintf(fp, "%s %f\n", "BFS_low", BFS_low);
+		fprintf(fp, "%s %f\n", "BFS_sat", BFS_sat);
+		fprintf(fp, "%s %f\n", "BFSthresh", BFSthresh);
+
+		fprintf(fp, "%s %f\n", "BFD_low", BFD_low);
+		fprintf(fp, "%s %f\n", "BFD_sat", BFD_sat);
+		fprintf(fp, "%s %f\n", "BFDthresh", BFDthresh);
+
+		fprintf(fp, "%s %f\n", "BFF_low", BFF_low);
+		fprintf(fp, "%s %f\n", "BFF_sat", BFF_sat);
+		fprintf(fp, "%s %f\n", "BFFthresh", BFFthresh);
+
+
+		fprintf(fp, "%s %f\n", "Bmindepth", Bmindepth);
+		fprintf(fp, "%s %f\n", "Bmaxdepth", Bmaxdepth);
+
+		fprintf(fp, "%s %f\n", "REEFchange_max_num", REEFchange_max_num);
+		fprintf(fp, "%s %f\n", "FLATchange_max_num", FLATchange_max_num);
+		fprintf(fp, "%s %f\n", "SOFTchange_max_num", SOFTchange_max_num);
+
+		fprintf(fp, "%s %f\n", "roc_wgt", roc_wgt);
+		fprintf(fp, "%s %f\n", "k_roc_food", k_roc_food);
+
+		fprintf(fp, "%s %f\n", "k_migslow", k_migslow);
+
+		fprintf(fp, "%s %f\n", "X_RS", X_RS);
+		fprintf(fp, "%s %f\n", "Kthresh1", Kthresh1);
+		fprintf(fp, "%s %f\n", "Kthresh2", Kthresh2);
+		fprintf(fp, "%s %f\n", "KHTD", KHTD);
+		fprintf(fp, "%s %f\n", "KHTI", KHTI);
+
+		fprintf(fp, "%s %d\n", "bm->p_BFDsplit", bm->p_BFDsplit);
+		fprintf(fp, "%s %d\n", "bm->p_BMDsplit", bm->p_BMDsplit);
+
+	
+		fprintf(fp, "%s %f\n", "p_linePIN", p_linePIN);
+		fprintf(fp, "%s %f\n", "p_netPIN", p_netPIN);
+		fprintf(fp, "%s %f\n", "p_trawlPIN", p_trawlPIN);
+		fprintf(fp, "%s %f\n", "p_mtrawlPIN", p_mtrawlPIN);
+
+		fprintf(fp, "%s %f\n", "p_lineWHT", p_lineWHT);
+		fprintf(fp, "%s %f\n", "p_lineWHS", p_lineWHS);
+
+
+		fprintf(fp, "%s %f\n", "p_BBfish", p_BBfish);
+		fprintf(fp, "%s %f\n", "p_BBben", p_BBben);
+		fprintf(fp, "%s %f\n", "p_PBwc", p_PBwc);
+		fprintf(fp, "%s %f\n", "p_PBben", p_PBben);
+
+
+		fprintf(fp, "%s %f\n", "KLP_fish", KLP_fish);
+		fprintf(fp, "%s %f\n", "KLP_deepfish", KLP_deepfish);
+		fprintf(fp, "%s %f\n", "KLP_otherfish", KLP_otherfish);
+		fprintf(fp, "%s %f\n", "KLP_tuna", KLP_tuna);
+		fprintf(fp, "%s %f\n", "KLP_shark", KLP_shark);
+		fprintf(fp, "%s %f\n", "KLP_bird", KLP_bird);
+		fprintf(fp, "%s %f\n", "KLP_baleen", KLP_baleen);
+		fprintf(fp, "%s %f\n", "KLP_whale", KLP_whale);
+		fprintf(fp, "%s %f\n", "KLP_mammal", KLP_mammal);
+		fprintf(fp, "%s %f\n", "KLP_CEP", KLP_CEP);
+		fprintf(fp, "%s %f\n", "KLP_ZG", KLP_ZG);
+
+		fprintf(fp, "%s %f\n", "KUP_fish", KUP_fish);
+		fprintf(fp, "%s %f\n", "KUP_deepfish", KUP_deepfish);
+		fprintf(fp, "%s %f\n", "KUP_otherfish", KUP_otherfish);
+		fprintf(fp, "%s %f\n", "KUP_shark", KUP_shark);
+		fprintf(fp, "%s %f\n", "KUP_bird", KUP_bird);
+		fprintf(fp, "%s %f\n", "KUP_baleen", KUP_baleen);
+		fprintf(fp, "%s %f\n", "KUP_whale", KUP_whale);
+		fprintf(fp, "%s %f\n", "KUP_mammal", KUP_mammal);
+		fprintf(fp, "%s %f\n", "KUP_CEP", KUP_CEP);
+		fprintf(fp, "%s %f\n", "KUP_ZG", KUP_ZG);
+
+		fprintf(fp, "%s %f\n", "bm->CEP_sn", bm->CEP_sn);
+		fprintf(fp, "%s %f\n", "bm->jCEP_sn", bm->jCEP_sn);
+		fprintf(fp, "%s %f\n", "bm->ZG_sn", bm->ZG_sn);
+		fprintf(fp, "%s %f\n", "bm->BML_sn", bm->BML_sn);
+		fprintf(fp, "%s %f\n", "bm->BMS_sn", bm->BMS_sn);
+		fprintf(fp, "%s %f\n", "bm->BMD_sn", bm->BMD_sn);
+		fprintf(fp, "%s %f\n", "bm->PWN_sn", bm->PWN_sn);
+		fprintf(fp, "%s %f\n", "bm->jPWN_sn", bm->jPWN_sn);
+
+
+		fprintf(fp, "%s %f\n", "k_trans", k_trans);
+		fprintf(fp, "%s %f\n", "k_refDL", k_refDL);
+		fprintf(fp, "%s %f\n", "k_refDR", k_refDR);
+		fprintf(fp, "%s %f\n", "k_refsDL", k_refsDL);
+
+
+		fprintf(fp, "%s %f\n", "C_DF_T15", C_DF_T15);
+		fprintf(fp, "%s %f\n", "C_ZG_T15", C_ZG_T15);
+		fprintf(fp, "%s %f\n", "C_ZL_T15", C_ZL_T15);
+		fprintf(fp, "%s %f\n", "C_ZM_T15", C_ZM_T15);
+		fprintf(fp, "%s %f\n", "C_ZS_T15", C_ZS_T15);
+		fprintf(fp, "%s %f\n", "C_BFS_T15", C_BFS_T15);
+		fprintf(fp, "%s %f\n", "C_BFD_T15", C_BFD_T15);
+		fprintf(fp, "%s %f\n", "C_BFF_T15", C_BFF_T15);
+		fprintf(fp, "%s %f\n", "C_BD_T15", C_BD_T15);
+		fprintf(fp, "%s %f\n", "C_BC_T15", C_BC_T15);
+		fprintf(fp, "%s %f\n", "C_BG_T15", C_BG_T15);
+		fprintf(fp, "%s %f\n", "C_BMS_T15", C_BMS_T15);
+		fprintf(fp, "%s %f\n", "C_BML_T15", C_BML_T15);
+		fprintf(fp, "%s %f\n", "C_BMD_T15", C_BMD_T15);
+		fprintf(fp, "%s %f\n", "C_BO_T15", C_BO_T15);
+		fprintf(fp, "%s %f\n", "C_CEP_T15", C_CEP_T15);
+		fprintf(fp, "%s %f\n", "C_jCEP_T15", C_jCEP_T15);
+		fprintf(fp, "%s %f\n", "C_PWN_T15", C_PWN_T15);
+		fprintf(fp, "%s %f\n", "C_jPWN_T15", C_jPWN_T15);
+
+		fprintf(fp, "%s %f\n", "mum_DF_T15", mum_DF_T15);
+		fprintf(fp, "%s %f\n", "mum_ZG_T15", mum_ZG_T15);
+		fprintf(fp, "%s %f\n", "mum_ZL_T15", mum_ZL_T15);
+		fprintf(fp, "%s %f\n", "mum_ZM_T15", mum_ZM_T15);
+		fprintf(fp, "%s %f\n", "mum_ZS_T15", mum_ZS_T15);
+		fprintf(fp, "%s %f\n", "mum_BFS_T15", mum_BFS_T15);
+		fprintf(fp, "%s %f\n", "mum_BFD_T15", mum_BFD_T15);
+		fprintf(fp, "%s %f\n", "mum_BFF_T15", mum_BFF_T15);
+		fprintf(fp, "%s %f\n", "mum_BD_T15", mum_BD_T15);
+		fprintf(fp, "%s %f\n", "mum_BC_T15", mum_BC_T15);
+		fprintf(fp, "%s %f\n", "mum_BG_T15", mum_BG_T15);
+		fprintf(fp, "%s %f\n", "mum_BMS_T15", mum_BMS_T15);
+		fprintf(fp, "%s %f\n", "mum_BML_T15", mum_BML_T15);
+		fprintf(fp, "%s %f\n", "mum_BMD_T15", mum_BMD_T15);
+		fprintf(fp, "%s %f\n", "mum_BO_T15", mum_BO_T15);
+		fprintf(fp, "%s %f\n", "mum_CEP_T15", mum_CEP_T15);
+		fprintf(fp, "%s %f\n", "mum_jCEP_T15", mum_jCEP_T15);
+		fprintf(fp, "%s %f\n", "mum_PWN_T15", mum_PWN_T15);
+		fprintf(fp, "%s %f\n", "mum_jPWN_T15", mum_jPWN_T15);
+/*
+		fprintf(fp, "%s %f\n", "KL_DF_T15", KL_DF_T15);
+		fprintf(fp, "%s %f\n", "KL_ZG_T15", KL_ZG_T15);
+		fprintf(fp, "%s %f\n", "KL_ZL_T15", KL_ZL_T15);
+		fprintf(fp, "%s %f\n", "KL_ZM_T15", KL_ZM_T15);
+		fprintf(fp, "%s %f\n", "KL_ZS_T15", KL_ZS_T15);
+		fprintf(fp, "%s %f\n", "KL_BFS_T15", KL_BFS_T15);
+		fprintf(fp, "%s %f\n", "KL_BFD_T15", KL_BFD_T15);
+		fprintf(fp, "%s %f\n", "KL_BFF_T15", KL_BFF_T15);
+		fprintf(fp, "%s %f\n", "KL_BD_T15", KL_BD_T15);
+		fprintf(fp, "%s %f\n", "KL_BC_T15", KL_BC_T15);
+		fprintf(fp, "%s %f\n", "KL_BG_T15", KL_BG_T15);
+		fprintf(fp, "%s %f\n", "KL_BMS_T15", KL_BMS_T15);
+		fprintf(fp, "%s %f\n", "KL_BML_T15", KL_BML_T15);
+		fprintf(fp, "%s %f\n", "KL_BMD_T15", KL_BMD_T15);
+		fprintf(fp, "%s %f\n", "KL_BO_T15", KL_BO_T15);
+		fprintf(fp, "%s %f\n", "KL_CEP_T15", KL_CEP_T15);
+		fprintf(fp, "%s %f\n", "KL_jCEP_T15", KL_jCEP_T15);
+		fprintf(fp, "%s %f\n", "KL_PWN_T15", KL_PWN_T15);
+		fprintf(fp, "%s %f\n", "KL_jPWN_T15", KL_jPWN_T15);
+
+		fprintf(fp, "%s %f\n", "KU_DF_T15", KU_DF_T15);
+		fprintf(fp, "%s %f\n", "KU_ZG_T15", KU_ZG_T15);
+		fprintf(fp, "%s %f\n", "KU_ZL_T15", KU_ZL_T15);
+		fprintf(fp, "%s %f\n", "KU_ZM_T15", KU_ZM_T15);
+		fprintf(fp, "%s %f\n", "KU_ZS_T15", KU_ZS_T15);
+		fprintf(fp, "%s %f\n", "KU_BFS_T15", KU_BFS_T15);
+		fprintf(fp, "%s %f\n", "KU_BFD_T15", KU_BFD_T15);
+		fprintf(fp, "%s %f\n", "KU_BFF_T15", KU_BFF_T15);
+		fprintf(fp, "%s %f\n", "KU_BD_T15", KU_BD_T15);
+		fprintf(fp, "%s %f\n", "KU_BC_T15", KU_BC_T15);
+		fprintf(fp, "%s %f\n", "KU_BG_T15", KU_BG_T15);
+		fprintf(fp, "%s %f\n", "KU_BMS_T15", KU_BMS_T15);
+		fprintf(fp, "%s %f\n", "KU_BML_T15", KU_BML_T15);
+		fprintf(fp, "%s %f\n", "KU_BMD_T15", KU_BMD_T15);
+		fprintf(fp, "%s %f\n", "KU_BO_T15", KU_BO_T15);
+		fprintf(fp, "%s %f\n", "KU_CEP_T15", KU_CEP_T15);
+		fprintf(fp, "%s %f\n", "KU_jCEP_T15", KU_jCEP_T15);
+		fprintf(fp, "%s %f\n", "KU_PWN_T15", KU_PWN_T15);
+		fprintf(fp, "%s %f\n", "KU_jPWN_T15", KU_jPWN_T15);
+
+		fprintf(fp, "%s %f\n", "vl_DF", vl_DF);
+		fprintf(fp, "%s %f\n", "vl_ZG", vl_ZG);
+		fprintf(fp, "%s %f\n", "vl_ZL", vl_ZL);
+		fprintf(fp, "%s %f\n", "vl_ZM", vl_ZM);
+		fprintf(fp, "%s %f\n", "vl_ZS", vl_ZS);
+		fprintf(fp, "%s %f\n", "vl_BFS", vl_BFS);
+		fprintf(fp, "%s %f\n", "vl_BFD", vl_BFD);
+		fprintf(fp, "%s %f\n", "vl_BFF", vl_BFF);
+		fprintf(fp, "%s %f\n", "vl_BD", vl_BD);
+		fprintf(fp, "%s %f\n", "vl_BC", vl_BC);
+		fprintf(fp, "%s %f\n", "vl_BG", vl_BG);
+		fprintf(fp, "%s %f\n", "vl_BMS", vl_BMS);
+		fprintf(fp, "%s %f\n", "vl_BML", vl_BML);
+		fprintf(fp, "%s %f\n", "vl_BMD", vl_BMD);
+		fprintf(fp, "%s %f\n", "vl_BO", vl_BO);
+		fprintf(fp, "%s %f\n", "vl_CEP", vl_CEP);
+		fprintf(fp, "%s %f\n", "vl_jCEP", vl_jCEP);
+		fprintf(fp, "%s %f\n", "vl_PWN", vl_PWN);
+		fprintf(fp, "%s %f\n", "vl_jPWN", vl_jPWN);
+
+		fprintf(fp, "%s %f\n", "ht_DF", ht_DF);
+		fprintf(fp, "%s %f\n", "ht_ZG", ht_ZG);
+		fprintf(fp, "%s %f\n", "ht_ZL", ht_ZL);
+		fprintf(fp, "%s %f\n", "ht_ZM", ht_ZM);
+		fprintf(fp, "%s %f\n", "ht_ZS", ht_ZS);
+		fprintf(fp, "%s %f\n", "ht_BFS", ht_BFS);
+		fprintf(fp, "%s %f\n", "ht_BFD", ht_BFD);
+		fprintf(fp, "%s %f\n", "ht_BFF", ht_BFF);
+		fprintf(fp, "%s %f\n", "ht_BD", ht_BD);
+		fprintf(fp, "%s %f\n", "ht_BC", ht_BC);
+		fprintf(fp, "%s %f\n", "ht_BG", ht_BG);
+		fprintf(fp, "%s %f\n", "ht_BMS", ht_BMS);
+		fprintf(fp, "%s %f\n", "ht_BML", ht_BML);
+		fprintf(fp, "%s %f\n", "ht_BMD", ht_BMD);
+		fprintf(fp, "%s %f\n", "ht_BO", ht_BO);
+		fprintf(fp, "%s %f\n", "ht_CEP", ht_CEP);
+		fprintf(fp, "%s %f\n", "ht_jCEP", ht_jCEP);
+		fprintf(fp, "%s %f\n", "ht_PWN", ht_PWN);
+		fprintf(fp, "%s %f\n", "ht_jPWN", ht_jPWN);
+
+
+		fprintf(fp, "%s %f\n", "KDEP_BFS", KDEP_BFS);
+		fprintf(fp, "%s %f\n", "KDEP_BFF", KDEP_BFF);
+		fprintf(fp, "%s %f\n", "KDEP_BFD", KDEP_BFD);
+		fprintf(fp, "%s %f\n", "KDEP_BD", KDEP_BD);
+		fprintf(fp, "%s %f\n", "KDEP_BC", KDEP_BC);
+
+		fprintf(fp, "%s %f\n", "KDEP_BG", KDEP_BG);
+		fprintf(fp, "%s %f\n", "KDEP_BMS", KDEP_BMS);
+		fprintf(fp, "%s %f\n", "KDEP_BML", KDEP_BML);
+		fprintf(fp, "%s %f\n", "KDEP_BMD", KDEP_BMD);
+		fprintf(fp, "%s %f\n", "KDEP_BO", KDEP_BO);
+		fprintf(fp, "%s %f\n", "KDEP_CEP", KDEP_CEP);
+		fprintf(fp, "%s %f\n", "KDEP_PWN", KDEP_PWN);
+		fprintf(fp, "%s %f\n", "KDEP_Demfish", KDEP_Demfish);
+		fprintf(fp, "%s %f\n", "KDEP_Pelfish", KDEP_Pelfish);
+
+		fprintf(fp, "%s %f\n", "E_DF", E_DF);
+		fprintf(fp, "%s %f\n", "E_ZG", E_ZG);
+		fprintf(fp, "%s %f\n", "E_ZL", E_ZL);
+		fprintf(fp, "%s %f\n", "E_ZM", E_ZM);
+		fprintf(fp, "%s %f\n", "E_ZS", E_ZS);
+		fprintf(fp, "%s %f\n", "E_BFS", E_BFS);
+		fprintf(fp, "%s %f\n", "E_BFD", E_BFD);
+		fprintf(fp, "%s %f\n", "E_BFF", E_BFF);
+		fprintf(fp, "%s %f\n", "E_BD", E_BD);
+		fprintf(fp, "%s %f\n", "E_BC", E_BC);
+		fprintf(fp, "%s %f\n", "E_BG", E_BG);
+		fprintf(fp, "%s %f\n", "E_BMS", E_BMS);
+		fprintf(fp, "%s %f\n", "E_BML", E_BML);
+		fprintf(fp, "%s %f\n", "E_BMD", E_BMD);
+		fprintf(fp, "%s %f\n", "E_BO", E_BO);
+		fprintf(fp, "%s %f\n", "E_CEP", E_CEP);
+		fprintf(fp, "%s %f\n", "E_jCEP", E_jCEP);
+		fprintf(fp, "%s %f\n", "E_PWN", E_PWN);
+		fprintf(fp, "%s %f\n", "E_jPWN", E_jPWN);
+
+		*/
+
+
 
 		fclose(fp);
 	}
