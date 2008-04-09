@@ -15,7 +15,6 @@
 #include "Cunit/Basic.h"
 #include "atlantisTest.h"
 
-
 void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 {
 	int b, i;
@@ -48,6 +47,66 @@ void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 	}
 }
 
+/*
+	//int    n;                   /**< tracer number */
+	///**@name
+	// * These values are read and written by readBMEpiInfo() and
+ //    * writeBMEpiInfo()
+ //    */
+	///*@{*/
+ //   char   name[BMSLEN];     /**< Name of tracer netCDF variable */
+ //   char   units[BMSLEN];    /**< Units for tracer */
+ //   char   long_name[BMSLEN]; /**< Descriptive name for tracer */
+	//int  dtype;				 /**< flag to indicate whether fisheries or general data type */
+	//int  sumtype;		     /**< flag to indicate whether summary data type */
+ //   int  inwc;	             /**< flag => exists in water, in water column */
+ //   int  insed;	             /**< flag => exists in sediments, in sediment layer */
+ //   double decay;	     /**< Decay rate */
+ //   int  dissol;	     /**< flag => dissolved */
+ //   int  partic;	     /**< flag => particulate */
+	//int  flagid;		 /**< flag indicating whether sensitive group is active */
+	///*@}*/
+
+ //   /**@name
+	// * The following values are only applicable to particulate
+ //    * tracers (those which have the partic flag set)
+ //    */
+	///*@{*/
+ //   int  passive;		 /**< flag indicating whether group is active or passive with
+	//						regard to advection and movement with currents
+	//						(1=passively advected, 2=actively move without advection) */
+	//double svel;	     /**< Settling velocity */
+ //   double xvel;	     /**< Extra "settling" velocity due to migration or
+	//						nutrient limitation (from ERSEM formulations) */
+ //   double psize;            /**< Particle size */
+ //   double b_dens;           /**< Particle bulk density */
+ //   double i_conc;           /**< Initial deposit concentration */
+ //   double f_conc;           /**< Compacted deposit concentration */
+
+void printTracer(MSEBoxModel *bm, FILE *fp, int index)
+{
+	fprintf(fp, "bm->tinfo[%d].n = %d\n", index, bm->tinfo[index].n);
+	fprintf(fp, "bm->tinfo[%d].name = %s\n", index, bm->tinfo[index].name);
+	fprintf(fp, "bm->tinfo[%d].units = %s\n", index, bm->tinfo[index].units);
+	fprintf(fp, "bm->tinfo[%d].long_name = %s\n", index, bm->tinfo[index].long_name);
+	fprintf(fp, "bm->tinfo[%d].dtype = %d\n", index, bm->tinfo[index].dtype);
+	fprintf(fp, "bm->tinfo[%d].sumtype = %d\n", index, bm->tinfo[index].sumtype);
+	fprintf(fp, "bm->tinfo[%d].inwc = %d\n", index, bm->tinfo[index].inwc);
+	fprintf(fp, "bm->tinfo[%d].insed = %d\n", index, bm->tinfo[index].insed);
+	fprintf(fp, "bm->tinfo[%d].decay = %f\n", index, bm->tinfo[index].decay);
+	fprintf(fp, "bm->tinfo[%d].dissol = %d\n", index, bm->tinfo[index].dissol);
+	fprintf(fp, "bm->tinfo[%d].partic = %d\n", index, bm->tinfo[index].partic);
+	fprintf(fp, "bm->tinfo[%d].flagid = %d\n", index, bm->tinfo[index].flagid);
+	fprintf(fp, "bm->tinfo[%d].passive = %d\n", index, bm->tinfo[index].passive);
+
+	fprintf(fp, "bm->tinfo[%d].svel = %f\n", index, bm->tinfo[index].svel);
+	fprintf(fp, "bm->tinfo[%d].xvel = %f\n", index, bm->tinfo[index].xvel);
+	fprintf(fp, "bm->tinfo[%d].psize = %f\n", index, bm->tinfo[index].psize);
+	fprintf(fp, "bm->tinfo[%d].b_dens = %f\n", index, bm->tinfo[index].b_dens);
+	fprintf(fp, "bm->tinfo[%d].i_conc = %f\n", index, bm->tinfo[index].i_conc);
+	fprintf(fp, "bm->tinfo[%d].f_conc = %f\n", index, bm->tinfo[index].f_conc);
+}
+
 void checkEcologyData(MSEBoxModel *bm){
 
 	int recreateFiles = TRUE;
@@ -61,6 +120,7 @@ void checkEcologyData(MSEBoxModel *bm){
 	int species;
 	int boxNumber;int prey;	int pred;
 	int paramID;
+	int execTime;
 	char fileName[] = "speciesParams.txt";
 	char originalFileName[] = "C:\\atlantisOutputFiles\\speciesParams.txt";
 
@@ -81,6 +141,9 @@ void checkEcologyData(MSEBoxModel *bm){
 
 	char MiscBMFileName[] = "MiscBMParams.txt";
 	char originalMiscBMFileName[] = "C:\\atlantisOutputFiles\\MiscBMParams.txt";
+
+	char TracerFileName[] = "TracerParams.txt";
+	char originalTracerFileName[] = "C:\\atlantisOutputFiles\\TracerParams.txt";
 
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
@@ -104,8 +167,8 @@ void checkEcologyData(MSEBoxModel *bm){
 	{
 		if ((fp = fopen(fileName, "w")) == NULL)
 		{
-			CU_FAIL("Cannot open species params output. \n");
-			return;
+		fprintf(stderr, "Cannot open species params output. \n");
+		return;
 		}
 
 		//write out the parameters bm->SP_prms values.
@@ -121,7 +184,7 @@ void checkEcologyData(MSEBoxModel *bm){
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(fileName, originalFileName) == 0);
+	CU_ASSERT(fileCompare(&fileName, &originalFileName) == 0);
 
 	// Write out the bm->distribVERT values.
 
@@ -129,8 +192,8 @@ void checkEcologyData(MSEBoxModel *bm){
 	{
 		if ((fp = fopen(vertFileName, "w")) == NULL)
 		{
-			CU_FAIL( "Cannot open vert distribution params output. \n");
-			return;
+		fprintf(stderr, "Cannot open vert distribution params output. \n");
+		return;
 		}
 
 		for(species = 0; species < bm->K_num_vert_sp; species++)
@@ -151,7 +214,7 @@ void checkEcologyData(MSEBoxModel *bm){
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(vertFileName, originalVertFileName) == 0);
+	CU_ASSERT(fileCompare(&vertFileName, &originalVertFileName) == 0);
 
 	if(recreateFiles)
 	{
@@ -159,8 +222,8 @@ void checkEcologyData(MSEBoxModel *bm){
 		// Write out the diet avalibility data.
 		if ((fp = fopen(dietAvalFileName, "w")) == NULL)
 		{
-			CU_FAIL( "Cannot open diet avail params output. \n");
-			return;
+		fprintf(stderr, "Cannot open diet avail params output. \n");
+		return;
 		}
 
 		//write out the parameters bm->SP_prms values.
@@ -188,7 +251,7 @@ void checkEcologyData(MSEBoxModel *bm){
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(dietAvalFileName, orignDietAvalFileName) == 0);
+	CU_ASSERT(fileCompare(&dietAvalFileName, &orignDietAvalFileName) == 0);
 
 	if(recreateFiles)
 	{
@@ -196,8 +259,8 @@ void checkEcologyData(MSEBoxModel *bm){
 
 		if ((fp = fopen(migrationFileName, "w")) == NULL)
 		{
-			CU_FAIL( "Cannot open migration params output. \n");
-			return;
+		fprintf(stderr, "Cannot open migration params output. \n");
+		return;
 		}
 
 		for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
@@ -210,15 +273,15 @@ void checkEcologyData(MSEBoxModel *bm){
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(migrationFileName, originalMigrationFileName) == 0);
+	CU_ASSERT(fileCompare(&migrationFileName, &originalMigrationFileName) == 0);
 
 	if(recreateFiles)
 	{
 
 		if ((fp = fopen(distribVERT_VERTICALFileName, "w")) == NULL)
 		{
-			CU_FAIL( "Cannot open distribVERT_VERTICALFileName params output. \n");
-			return ;
+		fprintf(stderr, "Cannot open distribVERT_VERTICALFileName params output. \n");
+		return ;
 		}
 
 		for(species = 0; species < bm->K_num_tot_sp; species++)
@@ -244,7 +307,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		fclose(fp);
 	}
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(distribVERT_VERTICALFileName, originalDistribVERT_VERTICALFileName) == 0);
+	CU_ASSERT(fileCompare(&distribVERT_VERTICALFileName, &originalDistribVERT_VERTICALFileName) == 0);
 
 
 	if(recreateFiles)
@@ -252,8 +315,8 @@ void checkEcologyData(MSEBoxModel *bm){
 		// Write out misc bm data.
 		if ((fp = fopen(MiscBMFileName, "w")) == NULL)
 		{
-			CU_FAIL("Cannot open MiscBMFileName params output. \n");
-			return;
+		fprintf(stderr, "Cannot open MiscBMFileName params output. \n");
+		return -1;
 		}
 
 		for(species = 0; species < bm->K_num_tot_sp; species++)
@@ -581,6 +644,9 @@ void checkEcologyData(MSEBoxModel *bm){
 		//DiagActiveflag = (int *)i_alloc1d(totalNumberDiagVars);
 		output1DArrayInt( fp, DiagActiveflag, totalNumberDynVars, "DiagActiveflag");
 
+		//Activeflag = (int *)i_alloc1d(totalNumberDynVars);
+		output1DArray( fp, Activeflag, totalNumberDynVars, "Activeflag");
+
 		//BEDchange = (double ***)d_alloc3d(3, BEDchange_max_num, K_num_sed_type);
 		output3DArray( fp, BEDchange, 3, BEDchange_max_num, K_num_sed_type, "BEDchange");
 
@@ -640,14 +706,14 @@ void checkEcologyData(MSEBoxModel *bm){
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(MiscBMFileName, originalMiscBMFileName) == 0);
+	CU_ASSERT(fileCompare(&MiscBMFileName, &originalMiscBMFileName) == 0);
 
 	if(recreateFiles)
 	{
 		if ((fp = fopen(biolFileName, "w")) == NULL)
 		{
-			CU_FAIL("Cannot open biolFileName params output. \n");
-			return;
+		fprintf(stderr, "Cannot open biolFileName params output. \n");
+		return -1;
 		}
 
 		fprintf(fp, "%s %d\n", "ecotest", bm->ecotest);
@@ -690,5 +756,22 @@ void checkEcologyData(MSEBoxModel *bm){
 		fclose(fp);
 	}
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(biolFileName, originalBiolFileName) == 0);
+	CU_ASSERT(fileCompare(&biolFileName, &originalBiolFileName) == 0);
+
+	// Output the tracer data.
+
+	if ((fp = fopen(TracerFileName, "w")) == NULL)
+	{
+		fprintf(stderr, "Cannot open %s params output. \n", TracerFileName);
+		return -1;
+	}
+
+	//bm->tinfo = bm->ntracer * TracerInfo
+	for(i = 0; i < bm->ntracer; i++)
+	{
+		printTracer(bm, fp, i);
+	}
+	fclose(fp);
+	// Check that this file is the same as the orginal file.
+	CU_ASSERT(fileCompare(&TracerFileName, &originalTracerFileName) == 0);
 }

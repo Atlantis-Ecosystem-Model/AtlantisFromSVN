@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -10,7 +9,7 @@
 #include "ateconomic.h"
 #include "hash.h"
 #include "regEx.h"
-
+#include "regExUtil.h"
 #include "atlantisutil.h"
 #include "atlantisTest.h"
 
@@ -51,20 +50,20 @@ void checkEconomicData(MSEBoxModel *bm)
 	{
 		// Write out misc bm data.
 		if ((fp = fopen(fileName, "w")) == NULL)
-		{ 
+		{
 			CU_FAIL( "Cannot open MiscBMFileName params output. \n");
 			return;
 		}
 
 		//bm->SUBFLEET_ECONprms = (double ***)d_alloc3d(K_sub_fleet_params, bm->K_num_subfleet, bm->K_num_fisheries);
-		
+
 		for(index = 0; index < bm->K_num_fisheries; index++)
 		{
 			for(i=0; i<bm->K_num_subfleet; i++)
 			{
 				for(param = 0; param < K_sub_fleet_params; param++)
 				{
-					fprintf(fp, "bm->SUBFLEET_ECONprms %d %s %d %d %f\n", 
+					fprintf(fp, "bm->SUBFLEET_ECONprms %d %s %d %d %f\n",
 						index,
 						bm->fisheryNAME[index],
 						i,
@@ -83,7 +82,7 @@ void checkEconomicData(MSEBoxModel *bm)
 			{
 				for(j = 0; j < tot_sp_specif_fishing_prms; j++)
 				{
-					fprintf(fp, "bm->SP_FISHERYprms %d %s %d %s %d %f\n", 
+					fprintf(fp, "bm->SP_FISHERYprms %d %s %d %s %d %f\n",
 						index,
 						bm->spNAME[index],
 						i,
@@ -102,7 +101,7 @@ void checkEconomicData(MSEBoxModel *bm)
 			{
 				for(j = 0; j < K_num_entry_indabc; j++)
 				{
-					fprintf(fp, "bm->ECON_INDprms %d %d %d %f\n", 
+					fprintf(fp, "bm->ECON_INDprms %d %d %d %f\n",
 						index,
 						i,
 						j,
@@ -121,7 +120,7 @@ void checkEconomicData(MSEBoxModel *bm)
 				{
 					for(k = 0; k < K_num_sp_econ_prms; k++)
 					{
-						fprintf(fp, "bm->QuotaAlloc %d %s %d %d %d %f\n", 
+						fprintf(fp, "bm->QuotaAlloc %d %s %d %d %d %f\n",
 							index,
 							bm->fisheryNAME[index],
 							i,
@@ -146,7 +145,7 @@ void checkEconomicData(MSEBoxModel *bm)
 					{
 						for(l = 0; l < 3; l++)
 						{
-							fprintf(fp, "bm->BlackBook %d %s %d %d %d %d %f\n", 
+							fprintf(fp, "bm->BlackBook %d %s %d %d %d %d %f\n",
 								index,
 								bm->fisheryNAME[index],
 								i,
@@ -173,7 +172,7 @@ void checkEconomicData(MSEBoxModel *bm)
 					{
 						for(l = 0; l < 3; l++)
 						{
-							fprintf(fp, "bm->SpatialBlackBook %d %s %d %d %d %f\n", 
+							fprintf(fp, "bm->SpatialBlackBook %d %s %d %d %d %f\n",
 								index,
 								bm->fisheryNAME[index],
 								i,
@@ -197,7 +196,7 @@ void checkEconomicData(MSEBoxModel *bm)
 				{
 					for(k = 0; k < bm->nbox; k++)
 					{
-						fprintf(fp, "bm->SpatialCPUE %d %s %d %d %d %f\n", 
+						fprintf(fp, "bm->SpatialCPUE %d %s %d %d %d %f\n",
 							index,
 							bm->fisheryNAME[index],
 							i,
@@ -215,7 +214,7 @@ void checkEconomicData(MSEBoxModel *bm)
 			{
 				for(j = 0; j < bm->nbox; j++)
 				{
-					fprintf(fp, "prop_tow_time %d %s %d %d %f\n", 
+					fprintf(fp, "prop_tow_time %d %s %d %d %f\n",
 						index,
 						bm->fisheryNAME[index],
 						i,
@@ -236,7 +235,7 @@ void checkEconomicData(MSEBoxModel *bm)
 					{
 						for(l = 0; l < 3; l++)
 						{
-							fprintf(fp, "bm->ECONexprice%d %s %d %d %d %f\n", 
+							fprintf(fp, "bm->ECONexprice%d %s %d %d %d %f\n",
 								index,
 								bm->fisheryNAME[index],
 								i,
@@ -258,7 +257,7 @@ void checkEconomicData(MSEBoxModel *bm)
 				{
 					for(k = 0; k < 3; k++)
 					{
-						fprintf(fp, "bm->BoxAlloc %d %s %d %d %d %f\n", 
+						fprintf(fp, "bm->BoxAlloc %d %s %d %d %d %f\n",
 							index,
 							bm->fisheryNAME[index],
 							i,
@@ -279,7 +278,7 @@ void checkEconomicData(MSEBoxModel *bm)
 				{
 					for(k = 0; k < 4; k++)
 					{
-						fprintf(fp, "bm->EffortSchedule %d %s %d %d %d %f\n", 
+						fprintf(fp, "bm->EffortSchedule %d %s %d %d %d %f\n",
 							index,
 							bm->fisheryNAME[index],
 							i,
@@ -298,12 +297,12 @@ void checkEconomicData(MSEBoxModel *bm)
 			{
 				for(param = 0; param < K_num_market_prm; param++)
 				{
-					fprintf(fp, "bm->MARKETprms %d %d %d %f\n", 
+					fprintf(fp, "bm->MARKETprms %d %d %d %f\n",
 						index,
 						i,
 						param,
 						bm->MARKETprms[index][i][param]);
-					
+
 				}
 			}
 		}
@@ -315,12 +314,12 @@ void checkEconomicData(MSEBoxModel *bm)
 			{
 				for(param = 0; param < 12; param++)
 				{
-					fprintf(fp, "bm->MARKETmonth %d %d %d %f\n", 
+					fprintf(fp, "bm->MARKETmonth %d %d %d %f\n",
 						index,
 						i,
 						param,
 						bm->MARKETmonth[index][i][param]);
-					
+
 				}
 			}
 		}
@@ -328,10 +327,10 @@ void checkEconomicData(MSEBoxModel *bm)
 		//bm->FUELmonth = (double *)d_alloc1d(12);
 		for(param = 0; param < 12; param++)
 		{
-			fprintf(fp, "bm->FUELmonth %d %f\n", 
+			fprintf(fp, "bm->FUELmonth %d %f\n",
 				param,
 				bm->FUELmonth[param]);
-			
+
 		}
 
 		//bm->MargProfit = (double ****)d_alloc4d(12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries);
@@ -343,7 +342,7 @@ void checkEconomicData(MSEBoxModel *bm)
 				{
 					for(k = 0; k < 12; k++)
 					{
-						fprintf(fp, "bm->MargProfit %d %s %d %d %d %f\n", 
+						fprintf(fp, "bm->MargProfit %d %s %d %d %d %f\n",
 							index,
 							bm->fisheryNAME[index],
 							i,
@@ -364,7 +363,7 @@ void checkEconomicData(MSEBoxModel *bm)
 				{
 					for(k = 0; k < 12; k++)
 					{
-						fprintf(fp, "bm->MargRent %d %s %d %d %d %f\n", 
+						fprintf(fp, "bm->MargRent %d %s %d %d %d %f\n",
 							index,
 							bm->fisheryNAME[index],
 							i,
@@ -378,10 +377,10 @@ void checkEconomicData(MSEBoxModel *bm)
 		//portweight = (double *)d_alloc1d(bm->K_num_ports);
 		for(param = 0; param < bm->K_num_ports; param++)
 		{
-			fprintf(fp, "portweight %d %f\n", 
+			fprintf(fp, "portweight %d %f\n",
 				param,
 				portweight[param]);
-			
+
 		}
 
 		//bm->Port_info = (double **)d_alloc2d(K_num_port_prm, bm->K_num_ports);
@@ -389,7 +388,7 @@ void checkEconomicData(MSEBoxModel *bm)
 		{
 			for(i = 0; i < K_num_port_prm; i++)
 			{
-				fprintf(fp, "bm->MargRent %d %d %f\n", 
+				fprintf(fp, "bm->MargRent %d %d %f\n",
 					index,
 					i,
 					bm->Port_info[index][i]);

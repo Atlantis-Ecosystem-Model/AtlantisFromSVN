@@ -1,3 +1,4 @@
+
 int init_suite1(void);
 int clean_suite1(void);
 int testSetupBoxModel(void);

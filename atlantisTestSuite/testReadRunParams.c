@@ -9,7 +9,7 @@
 #include "atbiology.h"
 #include "hash.h"
 #include "regEx.h"
-
+#include "regExUtil.h"
 #include "atlantisutil.h"
 #include "Cunit/Basic.h"
 #include "atlantisTest.h"
@@ -38,7 +38,7 @@ int clean_suite1(void)
    return 0;
 }
 
-int fileCompare(char *file1, char*file2) 
+int fileCompare(char *file1, char*file2)
 {
 	FILE *fp1, *fp2;
 	char ch1, ch2, same;
@@ -83,7 +83,7 @@ int fileCompare(char *file1, char*file2)
 		}
 		l++;
 	}
-	if(same) 
+	if(same)
 		printf("Files are the same.\n");
 
 	if(fclose( fp1 ) == EOF) {
@@ -115,24 +115,24 @@ int testSetupBoxModel(void)
 {
 	int recreateFiles = TRUE;
 	char *argv[] = {
-		"atlantis", 
-		"-i", "inams71_2000.nc","0", 
+		"atlantis",
+		"-i", "inams71_2000.nc","0",
 		"-o", "ams71_DynoutputBest.nc",
-		"-r", "ams71_run_2000_best.prm", 
-		"-f", "ams71_force_dyn.prm", 
-		"-p", "ams71_physics.prm", 
-		"-b", "ams71_biol_dynND.prm", 
-		"-h", "ams71_harvest_bestpractice_fishing.prm", 
-		"-a", "ams71_assess.prm", 
+		"-r", "ams71_run_2000_best.prm",
+		"-f", "ams71_force_dyn.prm",
+		"-p", "ams71_physics.prm",
+		"-b", "ams71_biol_dynND.prm",
+		"-h", "ams71_harvest_bestpractice_fishing.prm",
+		"-a", "ams71_assess.prm",
 		"-e", "ams71_economics.prm"
 	};
 
 	int argc = 20;
-	
+
 	if(recreateFiles)
 	{
 		setupMSEBoxModel(argc, argv, bm);
-		
+
 		if(logfp == NULL)
 		{
 			printf("log is null");
@@ -151,5 +151,4 @@ int testSetupBoxModel(void)
 	checkBMData(bm);
 
 	return 0;
-
 }
