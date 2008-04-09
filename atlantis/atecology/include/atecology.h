@@ -62,12 +62,12 @@ extern double ***VERTinfo, ***shiftVERT, ***BEDchange, ***tempINVpopratio,
 	***num_recruits, ***num_recruits_old, **recruit_vdistrib, **Tchange, **KDENR, 
 	**VERTgrazeLive, **VERTdead, **VERTembryo, **VERTembryoOld, **totrecruit, **recSTOCK,
 	*ratioA, *recover_help_set, *recover_help_set, *PREYinfo, *GRAZEinfo,
-	*EATINGinfo, *FEEDinfo,*TotVERT, *IndSpawn, *BED_scale, *Box_degradedi;
+	*EATINGinfo, *FEEDinfo,*TotVERT, *IndSpawn, *BED_scale, *Box_degradedi, *sp_amt, **VERTabund_check;
 
-extern int **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age_Now, **VERTabund_check,
+extern int **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age_Now,
 	*shiftVERTON, *Spawn_Now, *Age_Now, *StartDay, *StartDayOld, *RecruitPeriodOld,
 	*EndDay, *EndDayOld, *Wrap, *WrapOld, *readytospawn, *RecruitPeriod, *spPREYid,
-	*spAGE_PREYid, *sp_amt, **DIET_check;
+	*spAGE_PREYid,  **DIET_check;
 
 extern double Susp_Sed, FPSlarvae, FVSlarvae, FDSlarvae, cell_depth, 
 	DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs, 
