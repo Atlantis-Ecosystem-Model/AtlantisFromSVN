@@ -6,16 +6,16 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
-#include <crtdbg.h>
+
 
 void output1DArray(FILE *fp, double *array, int dim1, char *name)
 {
 	int param;
-	
+
 	for(param = 0; param < dim1; param++)
 	{
-		fprintf(fp, "%s %d %f\n", 
-			name, 
+		fprintf(fp, "%s %d %e\n",
+			name,
 			param,
 			array[param]);
 	}
@@ -24,11 +24,11 @@ void output1DArray(FILE *fp, double *array, int dim1, char *name)
 void output1DArrayInt(FILE *fp, int *array, int dim1, char *name)
 {
 	int param;
-	
+
 	for(param = 0; param < dim1; param++)
 	{
-		fprintf(fp, "%s %d %d\n", 
-			name, 
+		fprintf(fp, "%s %d %d\n",
+			name,
 			param,
 			array[param]);
 	}
@@ -42,8 +42,8 @@ void output2DArray(FILE *fp, double **array, int dim1, int dim2, char *name)
 	for(i=0; i<dim2; i++){
 		for(param = 0; param < dim1; param++)
 		{
-			fprintf(fp, "%s %d %d %f\n", 
-				name, 
+			fprintf(fp, "%s %d %d %e\n",
+				name,
 				i,
 				param,
 				array[i][param]);
@@ -58,8 +58,8 @@ void output2DArrayInt(FILE *fp, int **array, int dim1, int dim2, char *name)
 	for(i=0; i<dim2; i++){
 		for(param = 0; param < dim1; param++)
 		{
-			fprintf(fp, "%s %d %d %d\n", 
-				name, 
+			fprintf(fp, "%s %d %d %d\n",
+				name,
 				i,
 				param,
 				array[i][param]);
@@ -76,8 +76,8 @@ void output3DArray(FILE *fp, double ***array, int dim1, int dim2, int dim3, char
 		for(i=0; i<dim2; i++){
 			for(param = 0; param < dim1; param++)
 			{
-				fprintf(fp, "%s %d %d %d %f\n", 
-					name, 
+				fprintf(fp, "%s %d %d %d %e\n",
+					name,
 					index,
 					i,
 					param,
@@ -95,8 +95,8 @@ void output3DArrayInt(FILE *fp, int ***array, int dim1, int dim2, int dim3, char
 		for(i=0; i<dim2; i++){
 			for(param = 0; param < dim1; param++)
 			{
-				fprintf(fp, "%s %d %d %d %d\n", 
-					name, 
+				fprintf(fp, "%s %d %d %d %d\n",
+					name,
 					index,
 					i,
 					param,
@@ -116,8 +116,8 @@ void output4DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int
 			for(i=0; i<dim2; i++){
 				for(param = 0; param < dim1; param++)
 				{
-					fprintf(fp, "%s %d %d %d %d %f\n", 
-						name, 
+					fprintf(fp, "%s %d %d %d %d %e\n",
+						name,
 						j,
 						index,
 						i,
@@ -126,6 +126,33 @@ void output4DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int
 				}
 			}
 		}
+	}
+}
+
+void output5DArray(FILE *fp, double *****array, int dim1, int dim2, int dim3, int dim4, int dim5, char *name)
+{
+	int index, param, i, j, h;
+
+	for(h = 0; h < dim5; h++)
+	{
+	for(j = 0; j < dim4; j++)
+	{
+		for(index = 0; index < dim3; index++){
+			for(i=0; i<dim2; i++){
+				for(param = 0; param < dim1; param++)
+				{
+					fprintf(fp, "%s %d %d %d %d %d %e\n",
+						name,
+						h,
+						j,
+						index,
+						i,
+						param,
+						array[h][j][index][i][param]);
+				}
+			}
+		}
+	}
 	}
 }
 
@@ -141,7 +168,7 @@ void Init5DArrayDouble(double *****array, int dim1, int dim2, int dim3, int dim4
 						array[i][j][k][l][m] = value;
 					}
 				}
-			}	
+			}
 		}
 	}
 }
@@ -156,7 +183,7 @@ void Init4DArrayDouble(double ****array, int dim1, int dim2, int dim3, int dim4,
 				for(l = 0; l < dim4; l++){
 					array[i][j][k][l] = value;
 				}
-			}	
+			}
 		}
 	}
 }
@@ -169,7 +196,7 @@ void Init3DArrayDouble(double ***array, int dim1, int dim2, int dim3,  double va
 		for(j = 0; j < dim2; j++){
 			for(k = 0; k < dim3; k++){
 				array[i][j][k] = value;
-			}	
+			}
 		}
 	}
 }
@@ -180,7 +207,7 @@ void Init2DArrayDouble(double **array, int dim1, int dim2,  double value)
 
 	for(i = 0; i < dim1; i++){
 		for(j = 0; j < dim2; j++){
-			array[i][j]= value;		
+			array[i][j]= value;
 		}
 	}
 }
@@ -190,7 +217,7 @@ void Init1DArrayDouble(double *array, int dim1, double value)
 	int i;
 
 	for(i = 0; i < dim1; i++){
-		array[i]= value;		
+		array[i]= value;
 	}
 }
 
@@ -226,11 +253,8 @@ double ****AllocInit4DArrayDouble(int dim1, int dim2, int dim3, int dim4, double
 double *****AllocInit5DArrayDouble(int dim1, int dim2, int dim3, int dim4, int dim5, double value)
 {
 	double *****array;
-	_ASSERTE( _CrtCheckMemory( ) );
 	array = (double *****)d_alloc5d(dim1, dim2, dim3, dim4, dim5);
-	_ASSERTE( _CrtCheckMemory( ) );
 	Init5DArrayDouble(array, dim5, dim4, dim3, dim2, dim1, value);
-	_ASSERTE( _CrtCheckMemory( ) );
 	return array;
 }
 double *AllocInit1DArrayDouble(int dim1, double value)
@@ -256,7 +280,7 @@ void Init5DArrayInt(int *****array, int dim1, int dim2, int dim3, int dim4, int 
 						array[i][j][k][l][m] = value;
 					}
 				}
-			}	
+			}
 		}
 	}
 }
@@ -271,7 +295,7 @@ void Init4DArrayInt(int ****array, int dim1, int dim2, int dim3, int dim4, int v
 				for(l = 0; l < dim4; l++){
 					array[i][j][k][l] = value;
 				}
-			}	
+			}
 		}
 	}
 }
@@ -284,7 +308,7 @@ void Init3DArrayInt(int ***array, int dim1, int dim2, int dim3,  int value)
 		for(j = 0; j < dim2; j++){
 			for(k = 0; k < dim3; k++){
 				array[i][j][k]= value;
-			}	
+			}
 		}
 	}
 }
@@ -295,7 +319,7 @@ void Init2DArrayInt(int **array, int dim1, int dim2,  int value)
 
 	for(i = 0; i < dim1; i++){
 		for(j = 0; j < dim2; j++){
-			array[i][j]= value;		
+			array[i][j]= value;
 		}
 	}
 }
@@ -305,7 +329,7 @@ void Init1DArrayInt(int *array, int dim1, int value)
 	int i;
 
 	for(i = 0; i < dim1; i++){
-		array[i]= value;		
+		array[i]= value;
 	}
 }
 

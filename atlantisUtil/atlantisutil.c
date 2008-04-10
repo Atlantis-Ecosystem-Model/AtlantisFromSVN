@@ -37,9 +37,7 @@
 #include "atlantisboxmodel.h"
 #include <atlantisutil.h>
 
-
-
-int verbose = 0;
+int verbose = 2;
 int fishtest = 0;
 int killed = 0;
 int do_biology = 0;
@@ -50,7 +48,6 @@ int do_economics = 0;
 
 FILE *logfp;
 FILE *haltfp;
-
 
 /*************************************************************************************
 Basic model initialisation
@@ -449,19 +446,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     if( do_physics ){
 		initPhysics(bm);
 
-		dvol = (double **)d_alloc2d(bm->wcnz,bm->nbox);
-	    dtr = (double ***)d_alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
-
 		/* Set transport arrays for tracer and volume changes to zero */
-
-		for(b=0; b<bm->nbox; b++){
-			for(k=0; k<bm->wcnz; k++){
-				dvol[b][k] = 0.0;
-				for(ij=0; ij<bm->ntracer; ij++){
-					dtr[b][k][ij] = 0.0;
-				}
-			}
-		}
+		dvol = AllocInit2DArrayDouble(bm->wcnz,bm->nbox, 0.0);
+	    dtr = AllocInit3DArrayDouble(bm->ntracer,bm->wcnz,bm->nbox, 0.0);
 	}
 
 	/* Read the bottom stress data, hydrodynamic time units, from timeseries unless supplied
@@ -521,12 +508,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		}
 
 		if( do_assess ){
-		/* Initialise assessment model */
+			/* Initialise assessment model */
 			initAssess(bm, logfp);
 		}
 
 		if( do_economics ){
-		/* Initialise economics model */
+			/* Initialise economics model */
 			initEconomic(bm, logfp);
 		}
 	}
