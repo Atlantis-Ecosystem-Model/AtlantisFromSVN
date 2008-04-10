@@ -89,8 +89,14 @@
 //TODO: dtype - chnage to enum.
 //TODO: Split box model into more structs - one struct per data type.
 
+#define TRUE		1
+#define FALSE		0
+#define INT_NAN -123456
+#define DOUBLE_NAN -123456.00
+
 /* Type of floating point values for tracers, epi variables */
 #define FPTYPE  double
+#define NAN		-123456
 #define TRUE		1
 #define FALSE		0
 
@@ -3433,6 +3439,7 @@ typedef struct
 							   array when BMD is the prey */
 
 	double **SP_prms;		/* Array of species specific parameters */
+	int	num_active_funcGroups;
 
 	double ***stock_struct_prop;  /**< Array of proportional stock structure (here so fisheries code can
 								     access for use in setting regional TACs */
@@ -3496,6 +3503,8 @@ typedef struct
 
 	char **spNAME;			    /**< Array of species names (as strings so meaningful codes
 								   output in error and log messages) */
+
+
 	/*@}*/
 
 	/**@name
@@ -3634,6 +3643,7 @@ typedef struct
 
 	double **FISHERYprms;	  /**< Array of fisheries specific parameters */
 	double ***SP_FISHERYprms; /**< Array of species specific fisheries parameters */
+	//char **SP_FISHERYprmsName;	  /**< Array of species specific fisheries parameters names*/
 	int **Fisheries_Indices;  /**< ID mapping of fisheries ids to species specific fisheries ids */
 	int	**FisheriesID;		  /**< ID mapping of species specific fisheries ids to fisheries ids */
 	int	*SPid;				  /**< ID mapping of species ids to fisheries species ids */
@@ -3721,6 +3731,7 @@ typedef struct
 
 	char **fisheryNAME;		  /**< Array of fisheries names (as strings so meaningful codes
 							     output in error and log messages) */
+	char **fisheryParamNAME;/**< Array of fisheries parameter names */
 
 
 	double **phased_out;	  /* Array indicating whether TAC for the group being phased out */
@@ -3815,7 +3826,7 @@ typedef struct
 	double ****SizeCatch;		   /**< Sampled catch */
 	double ****SizeDiscard;		   /**< Sampled discards */
 
-	
+
 
 	/**@name
 	 * Globals to do with calculating system wide indicator values
@@ -4089,6 +4100,7 @@ void    setAssessNameID(MSEBoxModel *bm);
 void    setEcolIndxNameID(MSEBoxModel *bm);
 void    setEconIndxNameID(MSEBoxModel *bm);
 void	setfisheryNameID(MSEBoxModel *bm);
+void	setfisheryParamNameID(MSEBoxModel *bm);
 void    setHarvestIndxNameID(MSEBoxModel *bm);
 void    setManageIndxNameID(MSEBoxModel *bm);
 void    setPortIndxNameID(MSEBoxModel *bm);
