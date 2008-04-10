@@ -172,13 +172,8 @@ void checkEcologyData(MSEBoxModel *bm){
 		}
 
 		//write out the parameters bm->SP_prms values.
-		for(param = 0; param < tot_prms; param++)
-		{
-			for(species = 0; species < bm->K_num_tot_sp; species++)
-			{
-				fprintf(fp, "%d %d %s %f\n", param, species, bm->spNAME[species], bm->SP_prms[species][param]);
-			}
-		}
+		output2DArray( fp, bm->SP_prms, tot_prms, bm->K_num_tot_sp, "bm->SP_prms");
+
 
 		fclose(fp);
 	}
