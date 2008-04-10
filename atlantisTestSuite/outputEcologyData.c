@@ -191,19 +191,8 @@ void checkEcologyData(MSEBoxModel *bm){
 		return;
 		}
 
-		for(species = 0; species < bm->K_num_vert_sp; species++)
-		{
-			for(boxNumber = 0; boxNumber < bm->nbox; boxNumber++)
-			{
-				for(i = 0; i < 2; i++)
-				{
-					for(j = 0; j < 4; j++)
-					{
-						fprintf(fp, "%d %s %d %d %d %f\n", species, bm->spNAME[species], boxNumber, i, j,  bm->distribVERT[boxNumber][j][i][species]);
-					}
-				}
-			}
-		}
+		//bm->distribVERT = AllocInit4DArrayDouble(bm->K_num_vert_sp, 2, 4, bm->nbox, 0.0);
+		output4DArray( fp, bm->distribVERT, bm->K_num_vert_sp, 2, 4, bm->nbox, "bm->distribVERT");
 
 		fclose(fp);
 	}
@@ -222,25 +211,9 @@ void checkEcologyData(MSEBoxModel *bm){
 		}
 
 		//write out the parameters bm->SP_prms values.
-		for(species = 0; species < bm->K_num_tot_sp; species++)
-		{
-			for(i = 0; i < 2; i++)
-			{
-				for(j = 0; j < 2; j++)
-				{
-					for(prey=0; prey<bm->K_num_tot_sp; prey++)
-					{
-						fprintf(fp, "%d %s %d %d %d %f\n",
-							species,
-							bm->spNAME[species],
-							i,
-							j,
-							prey,
-							bm->pSPVERTeat[species][prey][i][j]);
-					}
-				}
-			}
-		}
+
+		//bm->pSPVERTeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
+		output4DArray( fp, bm->pSPVERTeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPVERTeat");
 
 		fclose(fp);
 	}
@@ -279,25 +252,9 @@ void checkEcologyData(MSEBoxModel *bm){
 		return ;
 		}
 
-		for(species = 0; species < bm->K_num_tot_sp; species++)
-		{
-			for(i = 0; i < 2; i++)
-			{
-				for(j = 0; j < 2; j++)
-				{
-					for(b=0; b<bm->wcnz; b++)
-					{
-						fprintf(fp, "%d %s %d %d %d %f\n",
-							species,
-							bm->spNAME[species],
-							i,
-							j,
-							b,
-							distribVERT_VERTICAL[i][b][j][speciesIndex]);
-					}
-				}
-			}
-		}
+		//distribVERT_VERTICAL = AllocInit4DArrayDouble(nvertsp, 2, bm->wcnz, 2, 0.0);
+		output4DArray( fp, distribVERT_VERTICAL,nvertsp, 2, bm->wcnz, 2, "distribVERT_VERTICAL");
+
 
 		fclose(fp);
 	}
@@ -314,293 +271,64 @@ void checkEcologyData(MSEBoxModel *bm){
 		return -1;
 		}
 
-		for(species = 0; species < bm->K_num_tot_sp; species++)
-		{
-			for(b=0; b<bm->wcnz; b++)
-			{
-				fprintf(fp, "bm->recruit_hdistrib %d %s %d %f\n",
-					species,
-					bm->spNAME[species],
-					b,
-					bm->recruit_hdistrib[b][speciesIndex]);
-			}
-		}
+		//bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp,bm->nbox,0.0);
+		output2DArray( fp, bm->recruit_hdistrib,bm->K_num_vert_sp,bm->nbox, "bm->recruit_hdistrib");
 
-		for(species = 0; species < bm->K_num_tot_sp; species++)
+		//bm->stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->nbox, 0.0);
+		output2DArrayInt( fp, bm->stock_struct,bm->K_num_vert_sp,bm->nbox, "bm->stock_struct");
 
-		{
-			for(b=0; b<bm->nbox; b++)
-			{
-				fprintf(fp, "bm->stock_struct %d %s %d %f\n",
-					species,
-					bm->spNAME[species],
-					b,
-					bm->stock_struct[b][speciesIndex]);
-			}
-		}
+		//bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->wcnz, 0.0);
+		output2DArrayInt( fp, bm->v_stock_struct,bm->K_num_vert_sp,bm->wcnz, "bm->v_stock_struct");
 
-		for(species = 0; species < bm->K_num_tot_sp; species++)
-		{
-			for(b=0; b<bm->wcnz; b++)
-			{
-				fprintf(fp, "bm->v_stock_struct %d %s %d %f\n",
-					species,
-					bm->spNAME[species],
-					b,
-					bm->v_stock_struct[b][speciesIndex]);
-			}
-		}
+		//	bm->distribINVERT = AllocInit3DArrayDouble(bm->K_num_invmig, 4, bm->nbox, 0.0);
+		output3DArray( fp, bm->distribINVERT, bm->K_num_invmig, 4, bm->nbox, "bm->distribINVERT");
 
-		for(species = 0; species < bm->K_num_tot_sp; species++)
-		{
-			for(b=0; b<bm->wcnz; b++)
-			{
-				fprintf(fp, "bm->v_stock_struct %d %s %d %f\n",
-					species,
-					bm->spNAME[species],
-					b,
-					bm->v_stock_struct[b][speciesIndex]);
-			}
-		}
+		//bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+		output3DArray( fp, bm->pSPageeat, Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->pSPageeat");
 
-		for(species = 0; species <= BMLmove_id; species++)
-		{
-			for(i = 0; i < 4; i++)
-			{
-				for(b=0; b<bm->wcnz; b++)
-				{
-					fprintf(fp, "bm->distribINVERT %d %d %d %f\n",
-						species,
-						b,
-						i,
-						bm->distribINVERT[b][i][species]);
-				}
-			}
-		}
+		//bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp,0.0);
+		output2DArray( fp, bm->C_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->C_spVERT");
 
-		for(species = 0; species < bm->K_num_vert_sp; species++)
-		{
-			for(prey = 0; prey < Not_age_specific_id; prey++)
-			{
-				for(b=0; b<bm->K_num_cohorts; b++)
-				{
-					fprintf(fp, "bm->pSPageeat %d %s %d %d %f\n",
-						species,
-						bm->spNAME[species],
-						b,
-						prey,
-						bm->pSPageeat[species][b][prey]);
-				}
-			}
-		}
+		//bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+		output2DArray( fp, bm->mum_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->mum_spVERT");
 
-		for(species = 0; species < bm->K_num_vert_sp; species++)
-		{
-			for(b=0; b<bm->K_num_cohorts; b++)
-			{
-				fprintf(fp, "bm->C_spVERT %d %s %d %f\n",
-						species,
-						bm->spNAME[species],
-						b,
-						bm->C_spVERT[species][b]);
-			}
-		}
+		//bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+		output2DArray( fp, bm->FSPB,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->FSPB");
 
-		for(species = 0; species < bm->K_num_vert_sp; species++)
-		{
-			for(b=0; b<bm->K_num_cohorts; b++)
-			{
-				fprintf(fp, "bm->mum_spVERT %d %s %d %f\n",
-						species,
-						bm->spNAME[species],
-						b,
-						bm->mum_spVERT[species][b]);
+		//bm->mS = AllocInit3DArrayDouble(2,4,bm->K_num_vert_sp, 0.0);
+		output3DArray( fp, bm->mS, 2,4,bm->K_num_vert_sp, "bm->mS");
 
-			}
-		}
+		//Init4DArrayDouble(MigIOBox, ncells, 3, 2, bm->K_num_migout, 0.0);
+		output4DArray( fp, MigIOBox, ncells, 3, 2, bm->K_num_migout, "MigIOBox");
 
-		for(species = 0; species < bm->K_num_vert_sp; species++)
-		{
-			for(b=0; b<bm->K_num_cohorts; b++)
-			{
-				fprintf(fp, "bm->FSPB %d %s %d %f\n",
-						species,
-						bm->spNAME[species],
-						b,
-						bm->FSPB[species][b]);
-			}
-		}
+		//recruit_vdistrib = AllocInit2DArrayDouble(nvertsp, bm->wcnz, 0.0);
+		output2DArray( fp, recruit_vdistrib, nvertsp, bm->wcnz, "recruit_vdistrib");
 
-		for(species = 0; species < bm->K_num_vert_sp; species++)
-		{
-			for(b=0; b<4; b++)
-			{
-				for(i = 0; i < 2; i++)
-				{
+		//distribINVERT_VERTICAL = AllocInit3DArrayDouble(ninvmig, bm->wcnz, 2, 0.0);
+		output3DArray( fp, distribINVERT_VERTICAL, ninvmig, bm->wcnz, 2, "distribINVERT_VERTICAL");
 
-					fprintf(fp, "bm->mS %d %s %d %d %f\n",
-						species,
-						bm->spNAME[species],
-						b,
-						i,
-						bm->mS[species][b][i]);
-				}
-			}
-		}
-		for(b=0; b<bm->nbox; b++){
-			for(k=0; k<3; k++){
-				for(i=0; i<2; i++){
-					for(species=0; species<bm->K_num_migout; species++){
-
-						fprintf(fp, "MigIOBox %d %s %d %d %d %f\n",
-							species,
-							bm->spNAME[species],
-							i,
-							k,
-							b,
-							MigIOBox[b][k][i][species]);
-					}
-				}
-			}
-		}
-
-		//(double ****)d_alloc4d(num_mig_param, 3, 2, nummigsp);
-
-		for(species = 0; species < bm->K_num_vert_sp; species++)
-		{
-			for(b=0; b<bm->wcnz; b++)
-			{
-				fprintf(fp, "recruit_vdistrib %d %s %d %f\n",
-					species,
-					bm->spNAME[species],
-					b,
-					recruit_vdistrib[b][species]);
-			}
-		}
-		for(species = 0; species < bm->K_num_invmig; species++)
-		{
-			for(b=0; b<bm->wcnz; b++)
-			{
-				for(i = 0; i < 2; i++)
-				{
-					fprintf(fp, "distribINVERT_VERTICAL %d %d %d %f\n",
-						species,
-						b,
-						i,
-						distribINVERT_VERTICAL[i][b][species]);
-				}
-			}
-		}
-
-		for(species = 0; species < bm->K_num_vert_sp; species++)
-		{
-			for(b=0; b<bm->K_num_cohorts; b++)
-			{
-				for(paramID = 0; paramID <= DEN_id; paramID++)
-				{
-					fprintf(fp, "KMIGa_i %d %s %d %d %f\n",
-						species,
-						bm->spNAME[species],
-						b,
-						paramID,
-						KMIGa_i[species][b][paramID]);
-				}
-			}
-		}
-
+		//KMIGa_i = AllocInit3DArrayDouble(3,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+		output3DArray( fp, KMIGa_i,3,bm->K_num_cohorts,bm->K_num_vert_sp, "KMIGa_i");
 
 		// readinpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
 
-		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			for(b=0; b<bm->K_num_cohorts; b++){
-				for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
-					/* Population age distributions */
-					for(ij=0; ij<bm->nbox; ij++){
-						for(k=0; k<bm->wcnz; k++){
-							fprintf(fp, "boxVERTpopratio %d %s %d %d %d %d %f\n",
-							sp,
-							bm->spNAME[sp],
-							b,
-							ij,
-							k,
-							i,
-							boxVERTpopratio[ij][k][sp][b][i] );
+		//boxVERTpopratio = AllocInit5DArrayDouble(maxspage,ncohorts,nvertsp, nlayer, ncells, 0.0);
+		output5DArray( fp, boxVERTpopratio,maxspage,ncohorts,nvertsp, nlayer, ncells, "boxVERTpopratio");
 
-						}
-					}
-				}
-			}
-		}
-		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			for(b=0; b<bm->K_num_cohorts; b++){
-				for(i=0; i<bm->SP_prms[sp][AgeClassSize_id]; i++){
+		//bm->tempVERTpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
+		output4DArray( fp, bm->tempVERTpopratio,maxspage,ncohorts,nvertsp,nstock, "bm->tempVERTpopratio");
 
-					for(ij=0; ij<bm->SP_prms[sp][numstock_id]; ij++){
-						fprintf(fp, "bm->tempVERTpopratio[ij][sp][b][i] %d %s %d %d %d %f\n",
-							sp,
-							bm->spNAME[sp],
-							b,
-							ij,
-							i,
-							bm->tempVERTpopratio[ij][sp][b][i] );
-					}
-				}
-			}
-		}
-		for(sp=0; sp<bm->K_num_vert_sp; sp++)
-		{
+		//KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 0.0);
+		output2DArray( fp, KDENR,bm->K_num_stocks_per_sp, nvertsp, "KDENR");
 
-			for(b=0; b<bm->SP_prms[sp][numstock_id]; b++)
-			{
-				fprintf(fp, "KDENR %d %s %d %f\n",
-						sp,
-						bm->spNAME[sp],
-						b,
-						KDENR[sp][b] );
-			}
-		}
+		//pSTOCK = AllocInit3DArrayDouble(2, bm->K_num_stocks_per_sp, nvertsp, 1.0);
+		output3DArray( fp, pSTOCK,2, bm->K_num_stocks_per_sp, nvertsp, "pSTOCK");
 
-		for(sp=0; sp<bm->K_num_vert_sp; sp++)
-		{
-			for(b=0; b<bm->SP_prms[sp][numstock_id]; b++)
-			{
-				for(i = 0; i < 2; i++)
-				{
-					fprintf(fp, "pSTOCK %d %s %d %d %f\n",
-							sp,
-							bm->spNAME[sp],
-							b,
-							i,
-							pSTOCK[sp][b][i] );
-				}
-			}
-		}
+		//recSTOCK  = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 0.0);
+		output2DArray( fp, recSTOCK, bm->K_num_stocks_per_sp, nvertsp, "recSTOCK");
 
-		for(sp=0; sp<bm->K_num_vert_sp; sp++)
-		{
-			for(b=0; b<bm->SP_prms[sp][numstock_id]; b++)
-			{
-				fprintf(fp, "recSTOCK %d %s %d %f\n",
-							sp,
-							bm->spNAME[sp],
-							b,
-							recSTOCK[sp][b] );
-			}
-		}
-
-
-		for(sp=0; sp<bm->K_num_tot_sp; sp++){
-			for(pred=0; pred<2; pred++){
-				for(b=0; b<bm->K_num_cover_types; b++){
-					fprintf(fp, "bm->HABITATlike %d %s %d %d %d\n",
-								sp,
-								bm->spNAME[sp],
-								b,
-								pred,
-								bm->HABITATlike[sp][pred][b] );
-				}
-			}
-		}
+		//bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types,2,bm->K_num_tot_sp, 0.0);
+		output3DArray( fp, bm->HABITATlike, bm->K_num_cover_types,2,bm->K_num_tot_sp, "bm->HABITATlike");
 
 		//spMinMax = AllocInit2DArrayInt(4, nvertsp, 0.0);
 		output2DArrayInt( fp, spMinMax, 4, nvertsp, "spMinMax");
@@ -650,7 +378,7 @@ void checkEcologyData(MSEBoxModel *bm){
 
 		//epiPREYid = AllocInit1DArrayInt(K_num_epi_prey, 0.0);
 		output1DArrayInt( fp, epiPREYid, K_num_epi_prey, "epiPREYid");
-		
+
 		//epiSPnid2guild = epiSPnid2guild = (int *)i_alloc1d(K_num_epi_prey);
 		output1DArrayInt( fp, epiSPnid2guild, K_num_epi_prey, "epiSPnid2guild");
 
@@ -772,29 +500,29 @@ void checkEcologyData(MSEBoxModel *bm){
 
 
 		fprintf(fp, "%s %f\n", "Enviro_turb", Enviro_turb);
-		fprintf(fp, "%s %f\n", "K_TUR", K_TUR); 
+		fprintf(fp, "%s %f\n", "K_TUR", K_TUR);
 		fprintf(fp, "%s %f\n", "KTUR_BC", KTUR_BC);
-		fprintf(fp, "%s %f\n", "KTUR_BD", KTUR_BD); 
-		fprintf(fp, "%s %f\n", "KTUR_BMS", KTUR_BMS ); 
-		fprintf(fp, "%s %f\n", "KTUR_BML", KTUR_BML); 
+		fprintf(fp, "%s %f\n", "KTUR_BD", KTUR_BD);
+		fprintf(fp, "%s %f\n", "KTUR_BMS", KTUR_BMS );
+		fprintf(fp, "%s %f\n", "KTUR_BML", KTUR_BML);
 		fprintf(fp, "%s %f\n", "KTUR_BMD", KTUR_BMD);
 		fprintf(fp, "%s %f\n", "KTUR_BG", KTUR_BG);
-		fprintf(fp, "%s %f\n", "K_TUR_DEP", K_TUR_DEP); 
+		fprintf(fp, "%s %f\n", "K_TUR_DEP", K_TUR_DEP);
 		fprintf(fp, "%s %f\n", "K_MAX_TUR", K_MAX_TUR);
 
 
 		fprintf(fp, "%s %f\n", "K_IRR", K_IRR);
-		fprintf(fp, "%s %f\n", "KIRR_BC", KIRR_BC); 
-		fprintf(fp, "%s %f\n", "KIRR_BD", KIRR_BD); 
-		fprintf(fp, "%s %f\n", "KIRR_BO", KIRR_BO ); 
-		fprintf(fp, "%s %f\n", "K_MAX_IRR", K_MAX_IRR); 
+		fprintf(fp, "%s %f\n", "KIRR_BC", KIRR_BC);
+		fprintf(fp, "%s %f\n", "KIRR_BD", KIRR_BD);
+		fprintf(fp, "%s %f\n", "KIRR_BO", KIRR_BO );
+		fprintf(fp, "%s %f\n", "K_MAX_IRR", K_MAX_IRR);
 		fprintf(fp, "%s %f\n", "K_MIN_IRR", K_MIN_IRR);
 
 
-		fprintf(fp, "%s %f\n", "r_DC_T15", r_DC_T15); 
-		fprintf(fp, "%s %f\n", "r_DL_T15", r_DL_T15); 
-		fprintf(fp, "%s %f\n", "r_DR_T15", r_DR_T15); 
-		fprintf(fp, "%s %f\n", "r_DON_T15", r_DON_T15); 
+		fprintf(fp, "%s %f\n", "r_DC_T15", r_DC_T15);
+		fprintf(fp, "%s %f\n", "r_DL_T15", r_DL_T15);
+		fprintf(fp, "%s %f\n", "r_DR_T15", r_DR_T15);
+		fprintf(fp, "%s %f\n", "r_DON_T15", r_DON_T15);
 		fprintf(fp, "%s %f\n", "r_DSi_T15", r_DSi_T15);
 
 		fprintf(fp, "%s %f\n", "FDR_DC", FDR_DC);
@@ -842,7 +570,7 @@ void checkEcologyData(MSEBoxModel *bm){
 
 		fprintf(fp, "%s %d\n", "Tchange_max_num ", Tchange_max_num );
 		fprintf(fp, "%s %d\n", "Schange_max_num ", Schange_max_num );
-		
+
 		fprintf(fp, "%s %f\n", "RelTol", RelTol);
 		fprintf(fp, "%s %f\n", "Flux_tol", Flux_tol);
 		fprintf(fp, "%s %f\n", "bm->min_pool", bm->min_pool);
@@ -866,7 +594,7 @@ void checkEcologyData(MSEBoxModel *bm){
 
 
 		fprintf(fp, "%s %f\n", "bm->eddy_scale", bm->eddy_scale);
-		
+
 		/* Primary producer nutrient requirements */
 		fprintf(fp, "%s %f\n", "KN_PL", KN_PL);
 		fprintf(fp, "%s %f\n", "KN_PS", KN_PS);
@@ -874,8 +602,8 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %f\n", "KN_MA", KN_MA);
 		fprintf(fp, "%s %f\n", "KN_SG", KN_SG);
 		fprintf(fp, "%s %f\n", "KN_MB", KN_MB);
-		
-	
+
+
 		fprintf(fp, "%s %f\n", "KS_PL", KS_PL);
 		fprintf(fp, "%s %f\n", "KS_PS", KS_PS);
 		fprintf(fp, "%s %f\n", "KS_DF", KS_DF);
@@ -885,9 +613,9 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %f\n", "KF_PS", KF_PS);
 		fprintf(fp, "%s %f\n", "KF_DF", KF_DF);
 		fprintf(fp, "%s %f\n", "KF_MB", KF_MB);
-	
+
 		fprintf(fp, "%s %f\n", "KN_BB", KN_BB);
-		
+
 	/* Bacterial population parameters (how much bacterial biomass detritus can support) */
 		fprintf(fp, "%s %f\n", "XPB_DL", XPB_DL);
 		fprintf(fp, "%s %f\n", "XBB_DL", XBB_DL);
@@ -947,7 +675,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %d\n", "bm->p_BFDsplit", bm->p_BFDsplit);
 		fprintf(fp, "%s %d\n", "bm->p_BMDsplit", bm->p_BMDsplit);
 
-	
+
 		fprintf(fp, "%s %f\n", "p_linePIN", p_linePIN);
 		fprintf(fp, "%s %f\n", "p_netPIN", p_netPIN);
 		fprintf(fp, "%s %f\n", "p_trawlPIN", p_trawlPIN);
