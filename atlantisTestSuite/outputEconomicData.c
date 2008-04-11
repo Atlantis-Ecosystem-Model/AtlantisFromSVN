@@ -56,344 +56,63 @@ void checkEconomicData(MSEBoxModel *bm)
 		}
 
 		//bm->SUBFLEET_ECONprms = (double ***)d_alloc3d(K_sub_fleet_params, bm->K_num_subfleet, bm->K_num_fisheries);
-
-		for(index = 0; index < bm->K_num_fisheries; index++)
-		{
-			for(i=0; i<bm->K_num_subfleet; i++)
-			{
-				for(param = 0; param < K_sub_fleet_params; param++)
-				{
-					fprintf(fp, "bm->SUBFLEET_ECONprms %d %s %d %d %f\n",
-						index,
-						bm->fisheryNAME[index],
-						i,
-						param,
-						bm->SUBFLEET_ECONprms[index][i][param]);
-					//bm->SUBFLEET_ECONprms[midwcCEP_id][i][flag_econind_id]);
-				}
-			}
-		}
+		output3DArray( fp, bm->SUBFLEET_ECONprms, K_sub_fleet_params, bm->K_num_subfleet, bm->K_num_fisheries, "bm->SUBFLEET_ECONprms");
 
 		//bm->SP_FISHERYprms = (double ***)d_alloc3d(tot_sp_specif_fishing_prms,bm->K_num_fisheries,bm->K_num_tot_sp);
-
-		for(index = 0; index < bm->K_num_tot_sp; index++)
-		{
-			for(i = 0; i < bm->K_num_fisheries; i++)
-			{
-				for(j = 0; j < tot_sp_specif_fishing_prms; j++)
-				{
-					fprintf(fp, "bm->SP_FISHERYprms %d %s %d %s %d %f\n",
-						index,
-						bm->spNAME[index],
-						i,
-						bm->fisheryNAME[i],
-						j,
-						bm->SP_FISHERYprms[index][i][j]);
-				}
-			}
-		}
+		output3DArray( fp, bm->SP_FISHERYprms, tot_sp_specif_fishing_prms,bm->K_num_fisheries,bm->K_num_tot_sp, "bm->SP_FISHERYprms");
 
 		//bm->ECON_INDprms = (double ***)d_alloc3d(K_num_entry_indabc, K_ecolharvest_indicators, K_econ_indicators);
-
-		for(index = 0; index < K_econ_indicators; index++)
-		{
-			for(i = 0; i < K_ecolharvest_indicators; i++)
-			{
-				for(j = 0; j < K_num_entry_indabc; j++)
-				{
-					fprintf(fp, "bm->ECON_INDprms %d %d %d %f\n",
-						index,
-						i,
-						j,
-						bm->ECON_INDprms[index][i][j]);
-				}
-			}
-		}
+		output3DArray( fp, bm->ECON_INDprms, K_num_entry_indabc, K_ecolharvest_indicators, K_econ_indicators, "bm->ECON_INDprms");
 
 		//bm->QuotaAlloc = (double ****)d_alloc4d(K_num_sp_econ_prms, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries);
-
-		for(index = 0; index < bm->K_num_fisheries; index++)
-		{
-			for(i = 0; i < bm->K_num_subfleet; i++)
-			{
-				for(j = 0; j < bm->K_num_fished_sp; j++)
-				{
-					for(k = 0; k < K_num_sp_econ_prms; k++)
-					{
-						fprintf(fp, "bm->QuotaAlloc %d %s %d %d %d %f\n",
-							index,
-							bm->fisheryNAME[index],
-							i,
-							j,
-							k,
-							bm->QuotaAlloc[index][i][j][k]);
-					}
-				}
-			}
-		}
+		output4DArray( fp, bm->QuotaAlloc, K_num_sp_econ_prms, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, "bm->QuotaAlloc");
 
 		/*bm->BlackBook = (double *****)d_alloc5d
 		(3, 12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries);
 		*/
-		for(index = 0; index < bm->K_num_fisheries; index++)
-		{
-			for(i = 0; i < bm->K_num_subfleet; i++)
-			{
-				for(j = 0; j < bm->K_num_fished_sp; j++)
-				{
-					for(k = 0; k < 12; k++)
-					{
-						for(l = 0; l < 3; l++)
-						{
-							fprintf(fp, "bm->BlackBook %d %s %d %d %d %d %f\n",
-								index,
-								bm->fisheryNAME[index],
-								i,
-								j,
-								k,
-								l,
-								bm->BlackBook[index][i][j][k][l]);
-						}
-					}
-				}
-			}
-		}
+		output5DArray( fp, bm->BlackBook,3, 12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, "bm->BlackBook");
 
 		//bm->SpatialBlackBook = (double *****)d_alloc5d
 		//	(3, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries);
-
-		for(index = 0; index < bm->K_num_fisheries; index++)
-		{
-			for(i = 0; i < bm->K_num_subfleet; i++)
-			{
-				for(j = 0; j < 12; j++)
-				{
-					for(k = 0; k < bm->nbox; k++)
-					{
-						for(l = 0; l < 3; l++)
-						{
-							fprintf(fp, "bm->SpatialBlackBook %d %s %d %d %d %f\n",
-								index,
-								bm->fisheryNAME[index],
-								i,
-								j,
-								k,
-								l,
-								bm->SpatialBlackBook[index][i][j][k][l]);
-						}
-					}
-				}
-			}
-		}
+		output5DArray( fp, bm->SpatialBlackBook ,3, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, "bm->SpatialBlackBook");
 
 		//bm->SpatialCPUE = (double ****)d_alloc4d
 		//	(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries);
-		for(index = 0; index < bm->K_num_fisheries; index++)
-		{
-			for(i = 0; i < bm->K_num_subfleet; i++)
-			{
-				for(j = 0; j < 12; j++)
-				{
-					for(k = 0; k < bm->nbox; k++)
-					{
-						fprintf(fp, "bm->SpatialCPUE %d %s %d %d %d %f\n",
-							index,
-							bm->fisheryNAME[index],
-							i,
-							j,
-							k,
-							bm->SpatialCPUE[index][i][j][k]);
-					}
-				}
-			}
-		}
+		output4DArray( fp, bm->SpatialCPUE, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, "bm->SpatialCPUE");
+
 		//prop_tow_time = (double ***)d_alloc3d(bm->nbox, bm->K_num_subfleet, bm->K_num_fisheries);
-		for(index = 0; index < bm->K_num_fisheries; index++)
-		{
-			for(i = 0; i <  bm->K_num_subfleet; i++)
-			{
-				for(j = 0; j < bm->nbox; j++)
-				{
-					fprintf(fp, "prop_tow_time %d %s %d %d %f\n",
-						index,
-						bm->fisheryNAME[index],
-						i,
-						j,
-						prop_tow_time[index][i][j]);
-				}
-			}
-		}
+		output3DArray( fp, prop_tow_time, bm->nbox, bm->K_num_subfleet, bm->K_num_fisheries, "prop_tow_time");
 
 		//bm->ECONexprice = (double *****)d_alloc5d(3, bm->nbox, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries);
-		for(index = 0; index < bm->K_num_fisheries; index++)
-		{
-			for(i = 0; i < bm->K_num_subfleet; i++)
-			{
-				for(j = 0; j < bm->K_num_fished_sp; j++)
-				{
-					for(k = 0; k < bm->nbox; k++)
-					{
-						for(l = 0; l < 3; l++)
-						{
-							fprintf(fp, "bm->ECONexprice%d %s %d %d %d %f\n",
-								index,
-								bm->fisheryNAME[index],
-								i,
-								j,
-								k,
-								l,
-								bm->ECONexprice[index][i][j][k][l]);
-						}
-					}
-				}
-			}
-		}
+		output5DArray( fp, bm->ECONexprice, 3, bm->nbox, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, "bm->ECONexprice");
+
 		//bm->BoxAlloc = (double ****)d_alloc4d(3, 12, bm->K_num_subfleet, bm->K_num_fisheries);
-		for(index = 0; index < bm->K_num_fisheries; index++)
-		{
-			for(i = 0; i < bm->K_num_subfleet; i++)
-			{
-				for(j = 0; j < 12; j++)
-				{
-					for(k = 0; k < 3; k++)
-					{
-						fprintf(fp, "bm->BoxAlloc %d %s %d %d %d %f\n",
-							index,
-							bm->fisheryNAME[index],
-							i,
-							j,
-							k,
-							bm->BoxAlloc[index][i][j][k]);
-					}
-				}
-			}
-		}
+		output4DArray( fp, bm->BoxAlloc, 3, 12, bm->K_num_subfleet, bm->K_num_fisheries, "bm->BoxAlloce");
 
 		//bm->EffortSchedule = (double ****)d_alloc4d(4, 12, bm->K_num_subfleet, bm->K_num_fisheries);
-		for(index = 0; index < bm->K_num_fisheries; index++)
-		{
-			for(i = 0; i < bm->K_num_subfleet; i++)
-			{
-				for(j = 0; j < 12; j++)
-				{
-					for(k = 0; k < 4; k++)
-					{
-						fprintf(fp, "bm->EffortSchedule %d %s %d %d %d %f\n",
-							index,
-							bm->fisheryNAME[index],
-							i,
-							j,
-							k,
-							bm->EffortSchedule[index][i][j][k]);
-					}
-				}
-			}
-		}
+		output4DArray( fp, bm->EffortSchedule, 4, 12, bm->K_num_subfleet, bm->K_num_fisheries, "bm->EffortSchedule");
 
 		//bm->MARKETprms = (double ***)d_alloc3d(K_num_market_prm,bm->K_num_fished_sp,bm->K_num_markets);
-		for(index = 0; index < bm->K_num_markets; index++)
-		{
-			for(i=0; i<bm->K_num_fished_sp; i++)
-			{
-				for(param = 0; param < K_num_market_prm; param++)
-				{
-					fprintf(fp, "bm->MARKETprms %d %d %d %f\n",
-						index,
-						i,
-						param,
-						bm->MARKETprms[index][i][param]);
-
-				}
-			}
-		}
+		output3DArray( fp, bm->MARKETprms, K_num_market_prm,bm->K_num_fished_sp,bm->K_num_markets, "bm->MARKETprms");
 
 		//bm->MARKETmonth = (double ***)d_alloc3d(12,bm->K_num_fished_sp,bm->K_num_markets);
-		for(index = 0; index < bm->K_num_markets; index++)
-		{
-			for(i=0; i<bm->K_num_fished_sp; i++)
-			{
-				for(param = 0; param < 12; param++)
-				{
-					fprintf(fp, "bm->MARKETmonth %d %d %d %f\n",
-						index,
-						i,
-						param,
-						bm->MARKETmonth[index][i][param]);
-
-				}
-			}
-		}
+		output3DArray( fp, bm->MARKETmonth, 12,bm->K_num_fished_sp,bm->K_num_markets, "bm->MARKETmonth");
 
 		//bm->FUELmonth = (double *)d_alloc1d(12);
-		for(param = 0; param < 12; param++)
-		{
-			fprintf(fp, "bm->FUELmonth %d %f\n",
-				param,
-				bm->FUELmonth[param]);
-
-		}
+		output1DArray( fp, bm->FUELmonth, 12, "bm->FUELmonth");
 
 		//bm->MargProfit = (double ****)d_alloc4d(12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries);
-		for(index = 0; index < bm->K_num_fisheries; index++)
-		{
-			for(i = 0; i < bm->K_num_subfleet; i++)
-			{
-				for(j = 0; j < bm->K_num_fished_sp; j++)
-				{
-					for(k = 0; k < 12; k++)
-					{
-						fprintf(fp, "bm->MargProfit %d %s %d %d %d %f\n",
-							index,
-							bm->fisheryNAME[index],
-							i,
-							j,
-							k,
-							bm->MargProfit[index][i][j][k]);
-					}
-				}
-			}
-		}
+		output4DArray( fp, bm->MargProfit, 12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, "bm->MargProfit");
 
 		//bm->MargRent = (double ****)d_alloc4d(12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries);
-		for(index = 0; index < bm->K_num_fisheries; index++)
-		{
-			for(i = 0; i < bm->K_num_subfleet; i++)
-			{
-				for(j = 0; j < bm->K_num_fished_sp; j++)
-				{
-					for(k = 0; k < 12; k++)
-					{
-						fprintf(fp, "bm->MargRent %d %s %d %d %d %f\n",
-							index,
-							bm->fisheryNAME[index],
-							i,
-							j,
-							k,
-							bm->MargRent[index][i][j][k]);
-					}
-				}
-			}
-		}
-		//portweight = (double *)d_alloc1d(bm->K_num_ports);
-		for(param = 0; param < bm->K_num_ports; param++)
-		{
-			fprintf(fp, "portweight %d %f\n",
-				param,
-				portweight[param]);
+		output4DArray( fp, bm->MargRent, 12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, "bm->MargRent");
 
-		}
+		//portweight = (double *)d_alloc1d(bm->K_num_ports);
+		output1DArray( fp, portweight, bm->K_num_ports, "portweight");	
 
 		//bm->Port_info = (double **)d_alloc2d(K_num_port_prm, bm->K_num_ports);
-		for(index = 0; index < bm->K_num_ports; index++)
-		{
-			for(i = 0; i < K_num_port_prm; i++)
-			{
-				fprintf(fp, "bm->MargRent %d %d %f\n",
-					index,
-					i,
-					bm->Port_info[index][i]);
-			}
-		}
+		output2DArray( fp, bm->Port_info, K_num_port_prm, bm->K_num_ports, "bm->Port_info");
+
 		fclose(fp);
 
 		// Check that this file is the same as the orginal file.

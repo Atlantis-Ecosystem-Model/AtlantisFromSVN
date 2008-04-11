@@ -27,7 +27,7 @@ void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 		b = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
 		for(i=0; i<b; i++)
 		{
-			fprintf(fp, "%d %s %d %d %d %f\n",
+			fprintf(fp, "%d %s %d %d %d %e\n",
 				speciesIndex,
 				bm->spNAME[speciesIndex],
 				param,
@@ -36,7 +36,7 @@ void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 				MigrateIO[speciesIndex][adult_id][i][param]);
 
 
-			fprintf(fp, "%d %s %d %d %d %f\n",
+			fprintf(fp, "%d %s %d %d %d %e\n",
 			speciesIndex,
 			bm->spNAME[speciesIndex],
 			param,

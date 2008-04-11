@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -8,8 +9,9 @@
 #include <netcdf.h>
 #include "atbiology.h"
 #include "hash.h"
-#include "regEx.h"
+#include "regex.h"
 #include "regExUtil.h"
+
 #include "atlantisutil.h"
 #include "Cunit/Basic.h"
 #include "atlantisTest.h"
@@ -121,13 +123,14 @@ int testSetupBoxModel(void)
 		"-r", "ams71_run_2000_best.prm",
 		"-f", "ams71_force_dyn.prm",
 		"-p", "ams71_physics.prm",
-		"-b", "ams71_biol_dynND.prm",
+		"-b", "con_ams71_biol_dynND.prm",
 		"-h", "ams71_harvest_bestpractice_fishing.prm",
 		"-a", "ams71_assess.prm",
 		"-e", "ams71_economics.prm"
 	};
 
 	int argc = 20;
+	double execTime;
 
 	if(recreateFiles)
 	{
@@ -139,6 +142,8 @@ int testSetupBoxModel(void)
 		}
 	}
 
+	execTime = clock()/ (double)CLOCKS_PER_SEC;
+	printf("execTime  = %f\n", execTime );
 
 
 	checkEcologyData(bm);
@@ -148,7 +153,9 @@ int testSetupBoxModel(void)
 	checkManageData(bm);
 
 	checkAssessData(bm);
+
 	checkBMData(bm);
 
 	return 0;
+
 }
