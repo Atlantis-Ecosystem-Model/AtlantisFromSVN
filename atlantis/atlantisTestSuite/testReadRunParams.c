@@ -135,23 +135,15 @@ int testSetupBoxModel(void)
 	if(recreateFiles)
 	{
 		setupMSEBoxModel(argc, argv, bm);
-
-		if(logfp == NULL)
-		{
-			printf("log is null");
-		}
 	}
 
+	// Check that the data loaded into the arrays was correct.
 	execTime = clock()/ (double)CLOCKS_PER_SEC;
 	printf("execTime  = %f\n", execTime );
 
-
 	checkEcologyData(bm);
-
 	checkEconomicData(bm);
-
 	checkManageData(bm);
-
 	checkAssessData(bm);
 
 	checkBMData(bm);

@@ -8,8 +8,9 @@
 #include <netcdf.h>
 #include "ateconomic.h"
 #include "hash.h"
-#include "regEx.h"
+#include "regex.h"
 #include "regExUtil.h"
+
 #include "atlantisutil.h"
 #include "atlantisTest.h"
 
