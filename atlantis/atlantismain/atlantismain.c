@@ -96,6 +96,10 @@
 #include <netcdf.h>
 #include <atecology.h>
 #include "atlantisboxmodel.h"
+#include "regex.h"
+#include "hash.h"
+#include "regExUtil.h"
+
 #include "atlantisutil.h"
 
 
@@ -112,6 +116,7 @@ int main(int argc, char *argv[])
     double **yf;
 	//double next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
+
 
 	/** Set up heap check **
 	/* Get the current state of the flag and store it in a temporary variable *
@@ -175,252 +180,251 @@ int main(int argc, char *argv[])
     /* Loop for each time step */
     while( !killed && (bm.t<bm.tstop) && !halt) {
 
-	if(verbose > 1)
-		printf("Call checking time\n");
+		if(verbose > 1)
+			printf("Call checking time\n");
 
-	/* Check the time */
-	TimeCheck(&bm, bm.t, bm.dt, logfp);
+		/* Check the time */
+		TimeCheck(&bm, bm.t, bm.dt, logfp);
 
-	/* Print current time */
-	printf("t = %.10g, hd.t = %.10g, TofY: %d\n",bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
+		/* Print current time */
+		printf("t = %.10g, hd.t = %.10g, TofY: %d\n",bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
 
-	dtscale = bm.dt/86400.0; /* So that always output in daytime (so light has non-zero entry value) */
+		dtscale = bm.dt/86400.0; /* So that always output in daytime (so light has non-zero entry value) */
 
-	if( bm.t + dtscale*bm.dt/2.0 > bm.tout ) {
-		if(verbose > 0)
-			printf("writing general output\n");
+		if( bm.t + dtscale*bm.dt/2.0 > bm.tout ) {
+			if(verbose > 0)
+				printf("writing general output\n");
 
-		/* Write general data */
-		writeBMphysData(bm.ncOfid,bm.ncOfdump,&bm,0);
-	    writeBMTracerData(bm.ncOfid,bm.ncOfdump,&bm,0);
-	    writeBMEpiData(bm.ncOfid,bm.ncOfdump,&bm,0);
-	    ncsync(bm.ncOfid);
-	    bm.ncOfdump++;
+			/* Write general data */
+			writeBMphysData(bm.ncOfid,bm.ncOfdump,&bm,0);
+			writeBMTracerData(bm.ncOfid,bm.ncOfdump,&bm,0);
+			writeBMEpiData(bm.ncOfid,bm.ncOfdump,&bm,0);
+			ncsync(bm.ncOfid);
+			bm.ncOfdump++;
 
-		/* Write summary data */
-		writeBMSummaryData(bm.ncOsumfid,bm.ncOsumdump,&bm);
-	    writeBMSummaryEpiData(bm.ncOsumfid,bm.ncOsumdump,&bm);
-	    ncsync(bm.ncOsumfid);
-	    bm.ncOsumdump++;
+			/* Write summary data */
+			writeBMSummaryData(bm.ncOsumfid,bm.ncOsumdump,&bm);
+			writeBMSummaryEpiData(bm.ncOsumfid,bm.ncOsumdump,&bm);
+			ncsync(bm.ncOsumfid);
+			bm.ncOsumdump++;
 
-		/* Write production/consumption data */
-		writeBMphysData(bm.ncOpcfid,bm.ncOpcdump,&bm,2);
-	    writeBMDiagData(bm.ncOpcfid,bm.ncOpcdump,&bm,2);
-	    ncsync(bm.ncOpcfid);
-	    bm.ncOpcdump++;
+			/* Write production/consumption data */
+			writeBMphysData(bm.ncOpcfid,bm.ncOpcdump,&bm,2);
+			writeBMDiagData(bm.ncOpcfid,bm.ncOpcdump,&bm,2);
+			ncsync(bm.ncOpcfid);
+			bm.ncOpcdump++;
 
-		/* Increment output time */
-	    while( bm.tout < bm.t + bm.dt/2.0 )
-		bm.tout += bm.toutinc;
-	}
+			/* Increment output time */
+			while( bm.tout < bm.t + bm.dt/2.0 )
+			bm.tout += bm.toutinc;
+		}
 
-	/* Write fisheries output if necessary */
-	if( bm.fishout && (bm.t + bm.dt/2.0 > bm.tfishout) ) {
-		if(verbose > 0)
-			printf("writing fisheries output\n");
+		/* Write fisheries output if necessary */
+		if( bm.fishout && (bm.t + bm.dt/2.0 > bm.tfishout) ) {
+			if(verbose > 0)
+				printf("writing fisheries output\n");
 
-		/* Write totals */
-		writeBMphysData(bm.ncOfishfid,bm.ncOfishdump,&bm,1);
-	    writeBMFisheriesData(bm.ncOfishfid,bm.ncOfishdump,&bm,1);
-	    ncsync(bm.ncOfishfid);
-		bm.ncOfishdump++;
+			/* Write totals */
+			writeBMphysData(bm.ncOfishfid,bm.ncOfishdump,&bm,1);
+			writeBMFisheriesData(bm.ncOfishfid,bm.ncOfishdump,&bm,1);
+			ncsync(bm.ncOfishfid);
+			bm.ncOfishdump++;
 
-		/* Write details */
-		writeBMphysData(bm.ncOdetfishfid,bm.ncOdetfishdump,&bm,3);
-	    writeBMFisheriesData(bm.ncOdetfishfid,bm.ncOdetfishdump,&bm,3);
-	    ncsync(bm.ncOdetfishfid);
-	    bm.ncOdetfishdump++;
-		refresh_FC(&bm);
+			/* Write details */
+			writeBMphysData(bm.ncOdetfishfid,bm.ncOdetfishdump,&bm,3);
+			writeBMFisheriesData(bm.ncOdetfishfid,bm.ncOdetfishdump,&bm,3);
+			ncsync(bm.ncOdetfishfid);
+			bm.ncOdetfishdump++;
+			refresh_FC(&bm);
 
-		/* Increment output time */
-	    while( bm.tfishout < bm.t + bm.dt/2.0 )
-		bm.tfishout += bm.toutfinc;
-	}
+			/* Increment output time */
+			while( bm.tfishout < bm.t + bm.dt/2.0 )
+			bm.tfishout += bm.toutfinc;
+		}
 
-	/* Copy MSEBoxModel values to new values - I can use memcpy
-	* here as the arrays are allocated with my routines which
-	* guarantee contiguous memory
-	*/
-	memcpy(newwctr[0][0],bm.wctr[0][0],
-			sizeof(FPTYPE)*bm.nbox*bm.wcnz*bm.ntracer);
-	memcpy(newsedtr[0][0],bm.sedtr[0][0],
-			sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
-
-	if(verbose > 1)
-		printf("Call doing assessment \n");
-
-	/* Do assessments if required */
-	if( do_assess )
-		Assess_resources(&bm, logfp);
-
-	/* Annual fisheries management decisions (TACS and seasonal closure dates)
-	- has to occur after migrations as that's when total biomasses calculated
-	when using perfect knowledge managers */
-	if(verbose > 1)
-		printf("Annual management and economics \n");
-
-	if( bm.TofY == 0 && bm.flagday){
+		/* Copy MSEBoxModel values to new values - I can use memcpy
+		* here as the arrays are allocated with my routines which
+		* guarantee contiguous memory
+		*/
+		memcpy(newwctr[0][0],bm.wctr[0][0],
+				sizeof(FPTYPE)*bm.nbox*bm.wcnz*bm.ntracer);
+		memcpy(newsedtr[0][0],bm.sedtr[0][0],
+				sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
 
 		if(verbose > 1)
-			printf("Call annual fisheries, management and economics related things (if appropriate)\n");
+			printf("Call doing assessment \n");
 
-		if(bm.flag_fisheries_on){
-			Annual_Fisheries_Mgmt(&bm, logfp);
-			if(bm.flagecon_on)
-				Annual_Economics(&bm, logfp);
-			Annual_Fisheries_Reset(&bm, logfp);
-		}
-	}
+		/* Do assessments if required */
+		if( do_assess )
+			Assess_resources(&bm, logfp);
 
-	/* Calculate total effort */
-	if(verbose > 1)
-		printf("Call effort allocation and economics (if appropriate)\n");
+		/* Annual fisheries management decisions (TACS and seasonal closure dates)
+		- has to occur after migrations as that's when total biomasses calculated
+		when using perfect knowledge managers */
+		if(verbose > 1)
+			printf("Annual management and economics \n");
 
-	if( do_manage && bm.flag_fisheries_on ){
-		/* Reset bimonthly effort if need be */
-		if(bm.Council_needed)
-			Visit_Council(&bm, logfp);
-
-		if( bm.flagecon_on )
-			Economics(&bm, logfp);
-		Total_effort(&bm, logfp);
-
-		/* To increase speed in debugging use this to provide fisheries with catches
-		   while skipping biology.
-		*/
-		if(!do_biology){
-			Catch_Skip_Biology(&bm, logfp);
-		}
-	}
-
-	if( do_biology ) {
-	/* Annual biological events such as spawning and migration dates set */
 		if( bm.TofY == 0 && bm.flagday){
 
 			if(verbose > 1)
-				printf("Call annual biological activities");
+				printf("Call annual fisheries, management and economics related things (if appropriate)\n");
 
-			Annual_biology(&bm, bm.t, bm.dt, logfp);
-		}
-
-		if(verbose > 1)
-			printf("Call migration of vertebrates\n");
-
-	/* Do any maturity updating */
-		Update_Invert_Cohorts(&bm, logfp);
-		Update_Aged_Cohorts(&bm, logfp);
-
-	/* Calculate total vertebrates for the area and perform migrations */
-		if(bm.fishmove)
-			Total_Verts_And_Migration(&bm, bm.dt, logfp);
-
-		if(fishtest){
-			TestFishTotal(&bm, newwctr, use_bm, "After vertebrate movement", logfp);
-		}
-
-		TotalAbundance(&bm, bm.dt, 0, logfp);
-
-		if(verbose > 1)
-			printf("Call migration of invertebrates\n");
-
-	/* Perform invertebrate migrations */
-		Invert_Migration(&bm, bm.dt, logfp);
-
-		if(verbose > 1)
-			printf("Call ecology\n");
-
-	/* Do biological processes - step through biology for each box */
- 		for(b=0; b<bm.nbox; b++) {
-			int k;
-			int n;
-			int wcnz = bm.boxes[b].nz;
-
-			if( bm.boxes[b].type != BOUNDARY ) {
-				biology(&bm, &bm.boxes[b], bm.t, bm.dt, yp, logfp);
-				for(k=0; k<wcnz; k++){
-					for(n=0; n<bm.ntracer; n++){
-						newwctr[b][k][n] = yp[k][n];
-					}
-				}
-				for(k=0; k<bm.boxes[b].sm.nz; k++){
-					for(n=0; n<bm.ntracer; n++){
-						newsedtr[b][k][n] = yp[wcnz+k][n];
-					}
-				}
-
-				/* Check fish abundance */
-				if(fishtest && bm.checkbox){
-					sprintf(keystrname,"After box %d", b);
-					TestFishTotal(&bm, newwctr, use_tr, keystrname, logfp);
-
-				}
+			if(bm.flag_fisheries_on){
+				Annual_Fisheries_Mgmt(&bm, logfp);
+				if(bm.flagecon_on)
+					Annual_Economics(&bm, logfp);
+				Annual_Fisheries_Reset(&bm, logfp);
 			}
 		}
 
-		Starve_Notice(&bm, logfp);
-	}
+		/* Calculate total effort */
+		if(verbose > 1)
+			printf("Call effort allocation and economics (if appropriate)\n");
 
-	/*
-	check_vals(&bm,newwctr,bm.wcnz,"water, after biology\n");
-	check_vals(&bm,newsedtr,bm.sednz,"sediment, after biology\n");
-	*/
+		if( do_manage && bm.flag_fisheries_on ){
+			/* Reset bimonthly effort if need be */
+			if(bm.Council_needed)
+				Visit_Council(&bm, logfp);
 
-	if(verbose > 1)
-		printf("Call physics\n");
+			if( bm.flagecon_on )
+				Economics(&bm, logfp);
+			Total_effort(&bm, logfp);
 
-	/* Step physics */
-	if( do_physics )
-	    physics(&bm,newwctr,newsedtr, logfp);
+			/* To increase speed in debugging use this to provide fisheries with catches
+			while skipping biology.
+			*/
+			if(!do_biology){
+				Catch_Skip_Biology(&bm, logfp);
+			}
+		}
 
-	/*
-	check_vals(&bm,newwctr,bm.wcnz,"water, after physics\n");
-	check_vals(&bm,newsedtr,bm.sednz,"sediment, after physics\n");
-	*/
+		if( do_biology ) {
+		/* Annual biological events such as spawning and migration dates set */
+			if( bm.TofY == 0 && bm.flagday){
 
-	if(verbose > 1)
-		printf("Call dealing with boundaries\n");
+				if(verbose > 1)
+					printf("Call annual biological activities");
 
-	/* Boundary stuff */
-	boundaries(&bm,newwctr,newsedtr,logfp);
+				Annual_biology(&bm, bm.t, bm.dt, logfp);
+			}
 
-	/* Copy new values to MSEBoxModel */
-	memcpy(bm.wctr[0][0],newwctr[0][0],
-			sizeof(FPTYPE)*bm.nbox*bm.wcnz*bm.ntracer);
-	memcpy(bm.sedtr[0][0],newsedtr[0][0],
-			sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
+			if(verbose > 1)
+				printf("Call migration of vertebrates\n");
 
-	/* Perform any necessary vertical geometry adjustments */
-	vertgeom(&bm,logfp);
+		/* Do any maturity updating */
+			Update_Invert_Cohorts(&bm, logfp);
+			Update_Aged_Cohorts(&bm, logfp);
 
-	/* Calculate updated sediment properties */
-	sedprops(&bm);
+		/* Calculate total vertebrates for the area and perform migrations */
+			if(bm.fishmove)
+				Total_Verts_And_Migration(&bm, bm.dt, logfp);
 
-	/* Update time and step number */
-	bm.t += bm.dt;
-	bm.nt++;
+			if(fishtest){
+				TestFishTotal(&bm, newwctr, use_bm, "After vertebrate movement", logfp);
+			}
 
-	/* Check to see if can continue run or need to come to premature stop.
-	To do this check to see if can open dummy halt file in current directory */
-    if( (haltfp=fopen("delete_to_halt_run","r")) == NULL ){
-		printf("warning: Can't open delete_to_halt_run file so ending the run\n");
-		halt = 1;
-	} else
-		fclose(haltfp);
+			TotalAbundance(&bm, bm.dt, 0, logfp);
 
-	/* Uncomment this when doing big debug dumps.
-	   Check to see if need to restart log file for large debug dumps
-	if((bm.debug == debug_biom) && (bm.which_check == not_tracking_flux) && (bm.dayt > next_logrenew)){
-		// Close the log file
-		fclose(logfp);
-		// Reinitialise the log file
-		logfp = NULL;
-		logfp = initLogFile(&bm);
-		fprintf(logfp,"Reinit log file %d\n", rit);
-		next_logrenew += 3.0;
-		rit++;
-	}
-	*/
+			if(verbose > 1)
+				printf("Call migration of invertebrates\n");
 
+		/* Perform invertebrate migrations */
+			Invert_Migration(&bm, bm.dt, logfp);
+
+			if(verbose > 1)
+				printf("Call ecology\n");
+
+		/* Do biological processes - step through biology for each box */
+ 			for(b=0; b<bm.nbox; b++) {
+				int k;
+				int n;
+				int wcnz = bm.boxes[b].nz;
+
+				if( bm.boxes[b].type != BOUNDARY ) {
+					biology(&bm, &bm.boxes[b], bm.t, bm.dt, yp, logfp);
+					for(k=0; k<wcnz; k++){
+						for(n=0; n<bm.ntracer; n++){
+							newwctr[b][k][n] = yp[k][n];
+						}
+					}
+					for(k=0; k<bm.boxes[b].sm.nz; k++){
+						for(n=0; n<bm.ntracer; n++){
+							newsedtr[b][k][n] = yp[wcnz+k][n];
+						}
+					}
+
+					/* Check fish abundance */
+					if(fishtest && bm.checkbox){
+						sprintf(keystrname,"After box %d", b);
+						TestFishTotal(&bm, newwctr, use_tr, keystrname, logfp);
+
+					}
+				}
+			}
+
+			Starve_Notice(&bm, logfp);
+		}
+
+		/*
+		check_vals(&bm,newwctr,bm.wcnz,"water, after biology\n");
+		check_vals(&bm,newsedtr,bm.sednz,"sediment, after biology\n");
+		*/
+
+		if(verbose > 1)
+			printf("Call physics\n");
+
+		/* Step physics */
+		if( do_physics )
+			physics(&bm,newwctr,newsedtr, logfp);
+
+		/*
+		check_vals(&bm,newwctr,bm.wcnz,"water, after physics\n");
+		check_vals(&bm,newsedtr,bm.sednz,"sediment, after physics\n");
+		*/
+
+		if(verbose > 1)
+			printf("Call dealing with boundaries\n");
+
+		/* Boundary stuff */
+		boundaries(&bm,newwctr,newsedtr,logfp);
+
+		/* Copy new values to MSEBoxModel */
+		memcpy(bm.wctr[0][0],newwctr[0][0],
+				sizeof(FPTYPE)*bm.nbox*bm.wcnz*bm.ntracer);
+		memcpy(bm.sedtr[0][0],newsedtr[0][0],
+				sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
+
+		/* Perform any necessary vertical geometry adjustments */
+		vertgeom(&bm,logfp);
+
+		/* Calculate updated sediment properties */
+		sedprops(&bm);
+
+		/* Update time and step number */
+		bm.t += bm.dt;
+		bm.nt++;
+
+		/* Check to see if can continue run or need to come to premature stop.
+		To do this check to see if can open dummy halt file in current directory */
+		if( (haltfp=fopen("delete_to_halt_run","r")) == NULL ){
+			printf("warning: Can't open delete_to_halt_run file so ending the run\n");
+			halt = 1;
+		} else
+			fclose(haltfp);
+
+		/* Uncomment this when doing big debug dumps.
+		Check to see if need to restart log file for large debug dumps
+		if((bm.debug == debug_biom) && (bm.which_check == not_tracking_flux) && (bm.dayt > next_logrenew)){
+			// Close the log file
+			fclose(logfp);
+			// Reinitialise the log file
+			logfp = NULL;
+			logfp = initLogFile(&bm);
+			fprintf(logfp,"Reinit log file %d\n", rit);
+			next_logrenew += 3.0;
+			rit++;
+		}
+		*/
     }
 
     /* Write final output dump and close the ouput files */
