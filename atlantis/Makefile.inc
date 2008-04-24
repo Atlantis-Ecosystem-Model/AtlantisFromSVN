@@ -1,4 +1,4 @@
-BASEDIR = C:\Atlantis\test_original\atlantis
+BASEDIR = $(PWD)
 
 INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \

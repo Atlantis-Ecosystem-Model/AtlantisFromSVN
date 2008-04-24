@@ -19,7 +19,6 @@ all: atlantisTestSuite
 
 atlantisTestSuite: $(OBJECTS) $(DEPLIBS)
 	$(CC) $(LDFLAGS) -o atlantisTestSuite $(OBJECTS) $(LIBS)
-	mv atlantisTestSuite debug
 
 clean:
 	rm -f *.o *.a
