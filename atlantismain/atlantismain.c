@@ -89,7 +89,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
-#include <crtdbg.h>
 #include <math.h>
 #include <string.h>
 #include <sjwlib.h>
