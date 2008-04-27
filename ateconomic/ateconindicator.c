@@ -30,7 +30,7 @@ Boxmodel economic indicators and statistics calculator
 */
 void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf, ns, flageconind;
+	int nf = 0, ns = 0, flageconind = 0;
 
 	if(verbose > 1)
 		printf("Calculating economic indicators\n");
@@ -98,8 +98,8 @@ Multiplicative and additive options given
 */
 void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
-	int flageconindtype, ne, eind, neh, nehind;
-	double ind_val;
+	int flageconindtype = 0, ne = 0, eind = 0, neh = 0, nehind = 0;
+	double ind_val = 0;
 
 	flageconindtype = (int)bm->SUBFLEET_ECONprms[nf][ns][flag_indtype_id];
 
@@ -177,8 +177,8 @@ ECON_INDprms arrays
 */
 double EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id)
 {
-	double ans, val, e_b, e_m;
-	int ind_type;
+	double ans = 0, val = 0, e_b = 0, e_m = 0;
+	int ind_type = 0;
 	
 	/* Initialise the ivalue of the term to be returned */
 	ans = 1.0;
@@ -220,12 +220,12 @@ Returns relative (normalised) indicators
 */
 void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
-	int flagfcmpa, ij, flagchangeON, Num_changes, i, nid, tierid, sp, spp_id, do_debug;
-	double totMPA, numMPA, gear_change, numTAC, tier, reswork, fuel_cost_scalar,
-		fuel_cost, capital_cost, gear_cost, fixed_cost, var_cost, revenue, gvp,
-		current_catch, cost, trade_extent,numexchange, prop_olease, prop_tlease,
-		lease_cost, quota_avail, invest, big_expenditure, fuel_intercept, in_quota,
-		trend_coefft, month_coefft, auto_coefft, resid, unload_cost, catch_in_hold; 
+	int flagfcmpa = 0, ij = 0, flagchangeON = 0, Num_changes = 0, i = 0, nid = 0, tierid = 0, sp = 0, spp_id = 0, do_debug = 0;
+	double totMPA = 0, numMPA = 0, gear_change = 0, numTAC = 0, tier = 0, reswork = 0, fuel_cost_scalar = 0,
+		fuel_cost = 0, capital_cost = 0, gear_cost = 0, fixed_cost = 0, var_cost = 0, revenue = 0, gvp = 0,
+		current_catch = 0, cost = 0, trade_extent = 0,numexchange = 0, prop_olease = 0, prop_tlease = 0,
+		lease_cost = 0, quota_avail = 0, invest = 0, big_expenditure = 0, fuel_intercept = 0, in_quota = 0,
+		trend_coefft = 0, month_coefft = 0, auto_coefft = 0, resid = 0, unload_cost = 0, catch_in_hold = 0; 
 
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
 	double totcatch = bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id];
@@ -392,8 +392,8 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			}
 		}
 
-		fprintf(llogfp,"Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n",
-			bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
+		//fprintf(llogfp,"Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n",
+		//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
 
 		/* Magnitude of trading extent */
 		prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
@@ -484,11 +484,11 @@ Indicator calculations based on expected values rather than on going values (as 
 */
 void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
-	int sp;
+	int sp = 0;
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
-	double cost, fuel_cost_scalar, fuel_cost, capital_cost, gear_cost, fixed_cost, var_cost,
-		fuel_intercept, trend_coefft, month_coefft, auto_coefft, resid, catch_in_hold,
-		unload_cost;
+	double cost = 0, fuel_cost_scalar = 0, fuel_cost = 0, capital_cost = 0, gear_cost = 0, fixed_cost = 0, var_cost = 0,
+		fuel_intercept = 0, trend_coefft = 0, month_coefft = 0, auto_coefft = 0, resid = 0, catch_in_hold = 0,
+		unload_cost = 0;
 	double CPUE = bm->SUBFLEET_ECONprms[nf][ns][ExpectCPUE_id];
 	double TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
 	double saleprice = bm->SUBFLEET_ECONprms[nf][ns][totcatch_saleprice_id];
@@ -558,8 +558,8 @@ Economic performance measures - update and output
 */
 void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf, ns, sp, ij, flagrecfish;
-	double numexchange, totcatch, prop_olease, prop_tlease, toteffort;
+	int nf = 0, ns = 0, sp = 0, ij = 0, flagrecfish = 0;
+	double numexchange = 0, totcatch = 0, prop_olease = 0, prop_tlease = 0, toteffort = 0;
 
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		/* Initialise for the first year */

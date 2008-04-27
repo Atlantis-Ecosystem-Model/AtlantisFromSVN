@@ -882,8 +882,7 @@ double *p_ZGFVDi = 0, *p_ZLFVDi = 0, *p_ZMFVDi = 0, *p_BCFVDi = 0, *p_BDFVDi = 0
 	*WHT7popratioStock3i = 0, *WHT8popratioStock3i = 0, *WHT9popratioStock3i = 0, *WHT10popratioStock3i = 0, 
 	*WHT1popratioStock4i = 0, *WHT2popratioStock4i = 0, *WHT3popratioStock4i = 0,
 	*WHT4popratioStock4i = 0, *WHT5popratioStock4i = 0, *WHT6popratioStock4i = 0,
-	*WHT7popratioStock4i = 0, *WHT8popratioStock4i = 0, *WHT9popratioStock4i = 0, *WHT10popratioStock4i = 0;
-			 
+	*WHT7popratioStock4i = 0, *WHT8popratioStock4i = 0, *WHT9popratioStock4i = 0, *WHT10popratioStock4i = 0;			 
 /*******************************************************************
 Defining keys to arrays for preference and fish distribution parameters. 
 These are exactly the same as the names used in the parameter file.

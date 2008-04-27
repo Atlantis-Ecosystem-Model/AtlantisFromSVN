@@ -41,7 +41,7 @@ For CPUE as index of biomass - use catch and effort from catch output files
 For annual sampling size structure as index of true size structure - use size structure output files
 */
 {
-	int z;
+	int z = 0;
 
 	if( verbose )
 		fprintf(stderr,"Calculating indices\n");
@@ -102,8 +102,8 @@ void CalcDiscards(MSEBoxModel *bm, int z)
 /* This calculates the discards
 */
 {
-	int j, sp;
-	double discards, catches;
+	int j = 0, sp = 0;
+	double discards = 0, catches = 0;
 
 	discards = 0.0;
 	catches = 0.0;
@@ -143,8 +143,8 @@ is taken as N (also summed across the entire bay)
 Also using average weight of each cephalopod = 1kg (1000g)
 */
 {
-	int j;
-	double Fr, Rmaxcep, Totbiomcep, Ncep, Nmin, PBR, PBRcatcep, step1;
+	int j = 0;
+	double Fr = 0, Rmaxcep = 0, Totbiomcep = 0, Ncep = 0, Nmin = 0, PBR = 0, PBRcatcep = 0, step1 = 0;
 
 	Fr = 0.5;
 	Rmaxcep = Rmax[CEPguild_id];
@@ -198,8 +198,8 @@ but based on the actual max size captured. Third method is simply weighted avera
 size of the animals caught.
 */
 {
-	double totcatch, maxlngth, wgt, lmax, maxwgt, maxlngth1, maxlngth2, prop;
-	int i, j, sp;
+	double totcatch = 0, maxlngth = 0, wgt = 0, lmax = 0, maxwgt = 0, maxlngth1 = 0, maxlngth2 = 0, prop = 0;
+	int i = 0, j = 0, sp = 0;
 
 	/* Method 1 */
 	totcatch = 0;
@@ -283,8 +283,8 @@ also calculates average condition (reserve:total weight ratio)
 for each vertebrate group
 */
 {
-	int j, k, indx;
-	double step1, step2, wgt, lngth, coefft, stepA;
+	int j = 0, k = 0, indx = 0;
+	double step1 = 0, step2 = 0, wgt = 0, lngth = 0, coefft = 0, stepA = 0;
 
 	for(indx=0; indx<bm->K_num_vert_sp; indx++){
 		/* Note: Using year classes so use agemat * age classsize */
@@ -380,9 +380,11 @@ sedbin[2] = Macrofauna and Megazoobenthos
 sedbin[3] = Macrophytes
 */
 {
-	int j, k, bin, sizeclass, nextbin, bincount, startbin, sp, nbin, nbinbig, nbinleft,
-		staysmall, staybig, sizeclasstransit, nextbinB, startbinbig;
-	double wgt, prop_bin, binbita, numbin, numbinB, prop_binB, biK_num_sizeleft,	binsze;
+	int j = 0, k = 0, bin = 0, sizeclass = 0, nextbin = 0, bincount = 0, startbin = 0,
+		sp = 0, nbin = 0, nbinbig = 0, nbinleft = 0, staysmall = 0, staybig = 0,
+		sizeclasstransit = 0, nextbinB = 0, startbinbig = 0;
+	double wgt = 0, prop_bin = 0, binbita = 0, numbin = 0, numbinB = 0, prop_binB = 0, 
+		biK_num_sizeleft = 0, binsze = 0;
 	int pelbinbird = bm->K_num_pelbin-4;
 	int pelbinbig = bm->K_num_pelbin-11;
 
@@ -603,7 +605,7 @@ nums[rank][0] = numbers;
 nums[rank][1] = biomass;
 */
 {
-	int j, chrt, rank;
+	int j = 0, chrt = 0, rank = 0;
 	// Total number of vertebrate groups + all invertebrate groups of interest in each case
 	int counter = bm->K_num_macrofauna - bm->K_num_bacteria; 
 	int counterB = bm->K_num_macrofauna - bm->K_num_microfauna;
@@ -790,8 +792,8 @@ Using total epifauna as index 2
 Note: omitting bacteria and microphytobenthos from infauna
 */
 {
-	int j;
-	double step1, step2;
+	int j = 0;
+	double step1 = 0, step2 = 0;
 
 	step1 = 0.0;
 	step2 = 0.0;
@@ -824,8 +826,8 @@ fledge[x][zone] = proportion reaching maturity
 fledge[2x][zone] = proportion reaching weaning
 */
 {
-	int j, k, chrt, sp, matage, jj, charindx;
-	double step1, step2, step3, newnums, scalarsum;
+	int j = 0, k = 0, chrt = 0, sp = 0, matage = 0, jj = 0, charindx = 0;
+	double step1 = 0, step2 = 0, step3 = 0, newnums = 0, scalarsum = 0;
 
 	charindx = 0;
 	for(j=0; j<bm->K_num_charis; j++){
@@ -932,8 +934,8 @@ P:D = pelagic fish : demersal fish
 2nd PS:ZP = piscivorous fish : planktivorous fish (counting demersal fish as piscivorous fish)
 */
 {
-	int sp;
-	double step1, step2;
+	int sp = 0;
+	double step1 = 0, step2 = 0;
 	
 	step1 = 0.0;
 	step2 = 0.0;
@@ -1045,8 +1047,8 @@ void CalcNppb(MSEBoxModel *bm, int z)
 Net primary production / totbiomass (omitting detritus)
 */
 {
-	int j;
-	double step1, step2, stepinv, stepvert;
+	int j = 0;
+	double step1 = 0, step2 = 0, stepinv = 0, stepvert = 0;
 
 	step1 = 0.0;
 	step2 = 0.0;
@@ -1092,8 +1094,8 @@ void CalcCV(MSEBoxModel *bm, int z)
 	Omitting detritus (i.e. live groups only)
 */
 {
-	int j;
-	double mean, step1, step2, sigma, cv;
+	int j = 0;
+	double mean = 0, step1 = 0, step2 = 0, sigma = 0, cv = 0;
 
 	cvt[z] = 0.0;
 	for(j=0; j<bm->K_num_invert+bm->K_num_vert_sp; j++){
@@ -1122,9 +1124,9 @@ avgtl[6][z] = mean trophic level of vertebrates
 avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level for each group
 */
 {
-	int z, j, bb, b, a, sp, indx;
-	double catches, sample, d, biom, totcatch, totbiom,	catchesST, biomST, 
-		totcatchA, totcatchAST, biomA, biomAST;
+	int z = 0, j = 0, bb = 0, b = 0, a = 0, sp = 0, indx = 0;
+	double catches = 0, sample = 0, d = 0, biom = 0, totcatch = 0, totbiom = 0,	catchesST = 0, biomST = 0, 
+		totcatchA = 0, totcatchAST = 0, biomA = 0, biomAST = 0;
 
 	if(bm->dt == bm->tassessstart){
 		for(z=0; z<bm->K_num_tot_assess; z++){
@@ -1277,8 +1279,8 @@ void CalcTrophicSpectra(MSEBoxModel *bm, double **tl)
 2, 2.5, 3, 3.5 etc)
 */
 {
-	int z, j, bb, b, a, sp, indx, tlindx;
-	double sample, d;
+	int z = 0, j = 0, bb = 0, b = 0, a = 0, sp = 0, indx = 0, tlindx = 0;
+	double sample = 0, d = 0;
 
 	for(z=0; z<bm->nfzones+1; z++)
 		for(bb=0; bb<bm->K_num_trophbin; bb++)
@@ -1381,8 +1383,8 @@ For functional diversity double count non-planktivorous
 fish and sharks as diet changes with age
 */
 {
-	int z, j, bb, b, chrt, rank, nagemat_sp;
-	double sample;
+	int z = 0, j = 0, bb = 0, b = 0, chrt = 0, rank = 0, nagemat_sp = 0;
+	double sample = 0;
 
 	for(z=0; z<bm->nfzones; z++){
 		for(j=0; j<2; j++)
@@ -1464,8 +1466,8 @@ void CalcOI(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet, dou
 /* This calculates Ominivory Index for each group
 */
 {
-	int j, k;
-	double step1, step2;
+	int j = 0, k = 0;
+	double step1 = 0, step2 = 0;
 
 	/* Calculate OI and avgOI */
 	for(j=0; j<bm->K_num_tot_assess; j++){	
@@ -1502,8 +1504,8 @@ where Eij = proportion of diet of pred j made up of prey i
 Qj = total consumption by pred j
 */
 {
-	int j, zz;
-	double tot, step3, step4, step5, sigma,	d, oij, sysom, sysdenom, min;
+	int j = 0, zz = 0;
+	double tot = 0, step3 = 0, step4 = 0, step5 = 0, sigma = 0,	d = 0, oij = 0, sysom = 0, sysdenom = 0, min = 0;
 
 	if(z == bm->nfzones){
 		/* Determine overall minimum consumption */
@@ -1556,7 +1558,7 @@ Qj = total consumption by pred j
 
 void InitGlobalsAndArrays(MSEBoxModel *bm)
 {
-	int i, j, k;
+	int i = 0, j = 0, k = 0;
 
 	bm->globalHabstep1 = 0;
 	bm->globalHabstep2 = 0;

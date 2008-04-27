@@ -40,7 +40,7 @@ void  Starve_Notice(MSEBoxModel *bm, FILE *llogfp){
  *   FILE:      log file
  *
  */
-	int ij, k, starve_now;
+	int ij = 0, k = 0, starve_now = 0;
 
 	if(!bm->flagstarve)
 		return;
@@ -75,15 +75,13 @@ Routine to determine current overall biomasses per group
 */
 void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp)
 {
-	int ij, k, n, sp, nid, sn, rn, den, pid, nreg,
-		spmig, flag_sp, spmigin, sid, flagstockout;
+	int ij = 0, k = 0, n = 0, sp = 0, nid = 0, sn = 0, rn = 0, den = 0, pid = 0, nreg = 0,
+		spmig = 0, flag_sp = 0, spmigin = 0, sid = 0, flagstockout = 0;
 	int ncells = bm->nbox;
 	int ncohorts = bm->K_num_cohorts;
 	int nvertsp = bm->K_num_vert_sp;
 	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
-	double coverindx, regtot;
-
-	flagstockout = 0;
+	double coverindx = 0, regtot = 0;
 
 	if(verbose > 0)
 		printf("Doing TotalAbundance\n");
@@ -537,7 +535,7 @@ FILE * initVBiomFile(MSEBoxModel *bm)
 
 void writeVBioms(FILE *fid, MSEBoxModel *bm)
 {
-    int sp, flag_sp;
+    int sp = 0, flag_sp = 0;
 	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
 
 	if( verbose > 1)
@@ -642,7 +640,7 @@ FILE * initVBiomFileReg(MSEBoxModel *bm)
 
 void writeVBiomsReg(FILE *fid, MSEBoxModel *bm)
 {
-    int sp, flag_sp, nreg;
+    int sp = 0, flag_sp = 0, nreg = 0;
 	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
 
 	if( verbose > 1)
@@ -735,7 +733,7 @@ FILE * initYOYFile(MSEBoxModel *bm)
 
 void writeYOY(FILE *fid, MSEBoxModel *bm)
 {
-    int sp, flag_sp, stock, nstock;
+    int sp = 0, flag_sp = 0, stock = 0, nstock = 0;
 	int totnum = bm->K_num_vert_sp;
 
 	if( verbose > 1)
@@ -796,7 +794,7 @@ FILE * initSSBFile(MSEBoxModel *bm)
 
 void writeSSB(FILE *fid, MSEBoxModel *bm)
 {
-    int sp, flag_sp;
+    int sp = 0, flag_sp = 0;
 	int totnum = bm->K_num_vert_sp;
 
 	if( verbose > 1)

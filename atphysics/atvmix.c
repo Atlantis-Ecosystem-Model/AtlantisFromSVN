@@ -41,14 +41,14 @@
  to simulate enhanced mixing due to upwelling */
 void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval)
 {
-    int b;
-    int k;
-    int n;
-	double eddy_scale;
+    int b = 0;
+    int k = 0;
+    int n = 0;
+	double eddy_scale = 0;
     double dt = bm->dt;
     double *c = d_alloc1d(bm->wcnz);
 	double *mrate = d_alloc1d(bm->wcnz); /* Temporary storage of rates */
-	double cvol, wvol, lvol, seasonal_scale;
+	double cvol = 0, wvol = 0, lvol = 0, seasonal_scale = 0;
 	double nowtime = bm->t / 86400.0;
 
 	if( verbose )

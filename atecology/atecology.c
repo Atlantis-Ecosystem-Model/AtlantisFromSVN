@@ -182,63 +182,65 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
 /** Define local variables and data **/
 
   /* Define biomass names */
-  double   MB, PL, PS, DF, ZG, ZL, ZM, ZS, PB, DC, DL, DR, DON, NH, NO, O2, IRR, Si, DSi, 
-	  jCEP, aCEP, CEP, jPWN, aPWN, PWN, Fe;
+  double   MB = 0, PL = 0, PS = 0, DF = 0, ZG = 0, ZL = 0, ZM = 0, ZS = 0, PB = 0, DC = 0, DL = 0, 
+	  DR = 0, DON = 0, NH = 0, NO = 0, O2 = 0, IRR = 0, Si = 0, DSi = 0, jCEP = 0, aCEP = 0, CEP = 0,
+	  jPWN = 0, aPWN = 0, PWN = 0, Fe;
 
   /* Define nutrient and primary producer names */
-  double   DIN, PLgrowth, PSgrowth, PLlysis, PSlysis, PLuptakeNH, PLuptakeNO, PSuptakeNH, 
-	  PSuptakeNO, MBlysis, MBgrowth, PLuptakeSi, OPT_IRR_PL, OPT_IRR_PS, chl_PL, chl_PS, 
-	  chl_MB, OPT_IRR_MB, MBuptakeNH, MBuptakeNO, MBuptakeSi, PSuptakeSi, mum_MB_wc,
-	  OPT_IRR_DF, PLuptakeFe, PSuptakeFe, MBuptakeFe, DFuptakeFe, IRR_DF, DFgrowth,
-	  DFuptakeNH, DFuptakeNO, DFuptakeSi, DFlysis, DFmaxPhagotrophy, hN_DF, DF_CLEAR,
-	  DFmaxGraze, DFphagotroph, DFscale, DFgrazeTot, chl_DF;  
+  double   DIN = 0, PLgrowth = 0, PSgrowth = 0, PLlysis = 0, PSlysis = 0, PLuptakeNH = 0,
+	  PLuptakeNO = 0, PSuptakeNH = 0, PSuptakeNO = 0, MBlysis = 0, MBgrowth = 0, PLuptakeSi = 0,
+	  OPT_IRR_PL = 0, OPT_IRR_PS = 0, chl_PL = 0, chl_PS = 0, chl_MB = 0, OPT_IRR_MB = 0,
+	  MBuptakeNH = 0, MBuptakeNO = 0, MBuptakeSi = 0, PSuptakeSi = 0, mum_MB_wc = 0,
+	  OPT_IRR_DF = 0, PLuptakeFe = 0, PSuptakeFe = 0, MBuptakeFe = 0, DFuptakeFe = 0, IRR_DF = 0, DFgrowth = 0,
+	  DFuptakeNH = 0, DFuptakeNO = 0, DFuptakeSi = 0, DFlysis = 0, DFmaxPhagotrophy = 0, hN_DF = 0, DF_CLEAR = 0,
+	  DFmaxGraze = 0, DFphagotroph = 0, DFscale = 0, DFgrazeTot = 0, chl_DF = 0;  
 
   /* Define zooplankton names */
-  double   ZSgrowth, ZSgrazeLive, ZSgrazeTot, ZMgrazeTot, ZS_CLEAR, ZM_CLEAR, ZMgrazeLive, 
-	  ZMgrowth, ZMmortality, ZSmortality, ZMreleaseNH, ZMprodnDL, ZMprodnDR,
-	  ZSreleaseNH, ZSprodnDL, ZL_CLEAR, ZLgrazeTot, ZGgrazeTot, ZSprodnDR,
-	  ZLgrazeLive, ZLgrowth, ZLmortality, ZLreleaseNH, ZLprodnDL, ZLtoDL, ZLprodnDR,
-	  ZLdead, ZGdead, ZG_CLEAR, ZGgrazeLive, ZGgrazeFISH,
-	  ZGgrowth, ZGmortality, ZGreleaseNH, ZGprodnDL, ZGtoDL, ZGprodnDR;
+  double   ZSgrowth = 0, ZSgrazeLive = 0, ZSgrazeTot = 0, ZMgrazeTot = 0, ZS_CLEAR = 0, ZM_CLEAR = 0, ZMgrazeLive = 0, 
+	  ZMgrowth = 0, ZMmortality = 0, ZSmortality = 0, ZMreleaseNH = 0, ZMprodnDL = 0, ZMprodnDR = 0,
+	  ZSreleaseNH = 0, ZSprodnDL = 0, ZL_CLEAR = 0, ZLgrazeTot = 0, ZGgrazeTot = 0, ZSprodnDR = 0,
+	  ZLgrazeLive = 0, ZLgrowth = 0, ZLmortality = 0, ZLreleaseNH = 0, ZLprodnDL = 0, ZLtoDL = 0, ZLprodnDR = 0,
+	  ZLdead = 0, ZGdead = 0, ZG_CLEAR = 0, ZGgrazeLive = 0, ZGgrazeFISH = 0,
+	  ZGgrowth = 0, ZGmortality = 0, ZGreleaseNH = 0, ZGprodnDL = 0, ZGtoDL = 0, ZGprodnDR = 0;
 
   /* Define cephalopod names */
-  double   jCEPgrazeTot, aCEPgrazeTot, CEPgrazeTot, CEP_CLEAR, jCEPprodnDL,
-	  jCEPgrazeLive, jCEPgrowth, jCEPmortality, aCEPgrazeLive, aCEPgrowth, aCEPmortality, 
-	  jCEPgrazeFISH, aCEPdead, aCEPgrazeFISH, jCEPdead, jCEPtoDC, aCEPtoDC,
-	  jCEPgraze_eaten, aCEPgraze_eaten, jCEPreleaseNH, jCEPprodnDR,aCEPreleaseNH,
-	  aCEPprodnDL, aCEPprodnDR, CEP_mat_pcnt;
+  double   jCEPgrazeTot = 0, aCEPgrazeTot = 0, CEPgrazeTot = 0, CEP_CLEAR = 0, jCEPprodnDL = 0,
+	  jCEPgrazeLive = 0, jCEPgrowth = 0, jCEPmortality = 0, aCEPgrazeLive = 0, aCEPgrowth = 0, aCEPmortality = 0, 
+	  jCEPgrazeFISH = 0, aCEPdead = 0, aCEPgrazeFISH = 0, jCEPdead = 0, jCEPtoDC = 0, aCEPtoDC = 0,
+	  jCEPgraze_eaten = 0, aCEPgraze_eaten = 0, jCEPreleaseNH = 0, jCEPprodnDR = 0,aCEPreleaseNH = 0,
+	  aCEPprodnDL = 0, aCEPprodnDR = 0, CEP_mat_pcnt = 0;
 
   /* Define prawn names */
-  double   jPWNtoDC, jPWNdead, aPWNtoDC, aPWNdead, jPWNgrazeLive, aPWNgrazeLive, 
-	  aPWNgrazeFISH, jPWNgrowth, jPWNmortality, aPWNgrowth, aPWNmortality, jPWNgraze_eaten,
-	  jPWNgrazeFISH, aPWNgraze_eaten, jPWNgrazeTot, aPWNgrazeTot, PWNgrazeTot, PWN_CLEAR,
-	  jPWNreleaseNH, jPWNprodnDL, jPWNprodnDR, aPWNreleaseNH, aPWNprodnDL, aPWNprodnDR, 
-	  PWN_mat_pcnt;
+  double   jPWNtoDC = 0, jPWNdead = 0, aPWNtoDC = 0, aPWNdead = 0, jPWNgrazeLive = 0, aPWNgrazeLive = 0, 
+	  aPWNgrazeFISH = 0, jPWNgrowth = 0, jPWNmortality = 0, aPWNgrowth = 0, aPWNmortality = 0, jPWNgraze_eaten = 0,
+	  jPWNgrazeFISH = 0, aPWNgraze_eaten = 0, jPWNgrazeTot = 0, aPWNgrazeTot = 0, PWNgrazeTot = 0, PWN_CLEAR = 0,
+	  jPWNreleaseNH = 0, jPWNprodnDL = 0, jPWNprodnDR = 0, aPWNreleaseNH = 0, aPWNprodnDL = 0, aPWNprodnDR = 0, 
+	  PWN_mat_pcnt = 0;
   
   /* Define fish activity names */
-  double   avail_fishfood, Vmortality, ProdDCchrt;
+  double   avail_fishfood = 0, Vmortality = 0, ProdDCchrt = 0;
 	  
   /* Define detritus names */
-  double   DLbreak, DLremin, DLsolDON, DLprodnDR, DRremin, DRsolDON, DONremin,
-	  DCbreak, DCprodnDR, DCprodnDL, DLscale, DRscale, DCscale;
+  double   DLbreak = 0, DLremin = 0, DLsolDON = 0, DLprodnDR = 0, DRremin = 0, DRsolDON = 0, DONremin = 0,
+	  DCbreak = 0, DCprodnDR = 0, DCprodnDL = 0, DLscale = 0, DRscale = 0, DCscale = 0;
 
   /* Define pelagic bacteria names */
-  double   hO_PB, PBgrowth, PBmortality, PBuptakeDL, PBuptakeDR, PBprodnDON,
-	  PBreleaseNH, PBprodnDR, PBnitrif, PB_DL, PB_DR, potential_PB;
+  double   hO_PB = 0, PBgrowth = 0, PBmortality = 0, PBuptakeDL = 0, PBuptakeDR = 0, PBprodnDON = 0,
+	  PBreleaseNH = 0, PBprodnDR = 0, PBnitrif = 0, PB_DL = 0, PB_DR = 0, potential_PB = 0;
 
   /* Define ecolofical indicators */
-  double   PDratio, FVFPratio, DivHere, PDdenom, PDnum, FVFPnum, FVFPdenom;
+  double   PDratio = 0, FVFPratio = 0, DivHere = 0, PDdenom = 0, PDnum = 0, FVFPnum = 0, FVFPdenom = 0;
 
-  /* Define pool, flux and flag names */
-  double   *DiagPool, *DiagNETFLUX, *FstatPool, *FstatNETFLUX;
-  double   wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFishing;
+  /* Define pool = 0, flux and flag names */
+  double   *DiagPool = 0, *DiagNETFLUX = 0, *FstatPool = 0, *FstatNETFLUX = 0;
+  double   wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFishing = 0;
 
   /* Define spawning timing signals */
-  int		spawnchrt, sp_feed_while_spawn, sp_spawn_now, seperate_sp, spawnguild;
+  int		spawnchrt = 0, sp_feed_while_spawn = 0, sp_spawn_now = 0, seperate_sp = 0, spawnguild = 0;
 
-  int      guild, guildcat, cohort, kij, k, predcase_sp, active_sp, flag_sp,
-	  flagjuv_sp, nf, sp, present_here, spdem, spplank, spfish, fished_chrt,
-	  flagimposecatch;
+  int      guild = 0, guildcat = 0, cohort = 0, kij = 0, k = 0, predcase_sp = 0, active_sp = 0, flag_sp = 0,
+	  flagjuv_sp = 0, nf = 0, sp = 0, present_here = 0, spdem = 0, spplank = 0, spfish = 0, fished_chrt = 0,
+	  flagimposecatch = 0;
 
   int      max_flux_id = -1;
   int      flux_model_id = -1;
@@ -247,7 +249,7 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
   int	   ncohorts = bm->K_num_cohorts;
   int	   nvertsp = bm->K_num_vert_sp;
 
-  double   mL_sp, dummy;
+  double   mL_sp = 0, dummy = 0;
 
   double   inv_mat_pcnt = 0.0;	// As want all to spawn as included in growth for invertebrate pools
   
@@ -1699,6 +1701,8 @@ Vertebrate fisheries and bycatch
 
 								bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 								bm->FCcaughttemp[guild][nf][cohort] += bm->FishingResults[nf][CatchAtAge_result_id];
+								bm->SizeCatch[guild][cohort][nf][bm->current_box] += bm->FishingResults[nf][CatchAtAge_result_id];
+								bm->SizeDiscard[guild][cohort][nf][bm->current_box] += bm->FishingResults[nf][DiscardsAtAge_result_id];
 							} else {
 								bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 							}
@@ -7151,38 +7155,40 @@ void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, i
 	/** Define local variables and data **/
 
   /* Define biomass names */
-  double   MB, PL, PS, DF, DL, DR, DC, DON, NH, NO, O2, IRR, Si, DSi, BB, BO, BD, BC, Fe;
+  double   MB = 0, PL = 0, PS = 0, DF = 0, DL = 0, DR = 0, DC = 0, DON = 0, NH = 0, NO = 0, O2 = 0,
+	  IRR = 0, Si = 0, DSi = 0, BB = 0, BO = 0, BD = 0, BC = 0, Fe = 0;
   
   /* Define nutrient and primary producer names */
-  double   DIN, PLmortality, PSmortality, chl_PL, chl_PS, MBgrowth, OPT_IRR_MB, chl_MB, 
-	  MBmortality, MBuptakeNH, MBuptakeNO, MBuptakeSi, MBlysis, DFmortality, chl_DF, MBuptakeFe;
+  double   DIN = 0, PLmortality = 0, PSmortality = 0, chl_PL = 0, chl_PS = 0, MBgrowth = 0, OPT_IRR_MB = 0, chl_MB = 0, 
+	  MBmortality = 0, MBuptakeNH = 0, MBuptakeNO = 0, MBuptakeSi = 0, MBlysis = 0, DFmortality = 0, chl_DF = 0, 
+	  MBuptakeFe = 0;
   
   /* Define infauna names */
-  double   hO_BO,  BO_CLEAR, BOgrazeTot, BOgrazeLive, BOgrowth, BOmortality, 
-	  BOreleaseNH, BOprodnDL, BOprodnDR, hO_BD, BD_CLEAR, BDgrazeLive, BDgrowth, 
-	  BDmortality, BDreleaseNH, BDprodnDL, BDprodnDR, hO_BC, BDgrazeTot,
-	  BCgrazeLive, BCgrowth, BC_CLEAR, BCmortality, BCprodnDL, BCprodnDR, 
-	  BCreleaseNH, BDpopn, BOpopn, BDgrazeDC, BCgrazeTot, BCgrazeDC;
+  double   hO_BO = 0,  BO_CLEAR = 0, BOgrazeTot = 0, BOgrazeLive = 0, BOgrowth = 0, BOmortality = 0, 
+	  BOreleaseNH = 0, BOprodnDL = 0, BOprodnDR = 0, hO_BD = 0, BD_CLEAR = 0, BDgrazeLive = 0, BDgrowth = 0, 
+	  BDmortality = 0, BDreleaseNH = 0, BDprodnDL = 0, BDprodnDR = 0, hO_BC = 0, BDgrazeTot = 0,
+	  BCgrazeLive = 0, BCgrowth = 0, BC_CLEAR = 0, BCmortality = 0, BCprodnDL = 0, BCprodnDR = 0, 
+	  BCreleaseNH = 0, BDpopn = 0, BOpopn = 0, BDgrazeDC = 0, BCgrazeTot = 0, BCgrazeDC = 0;
   
   /* Define benthic bacteria names */
-  double   avail_BB, hO_BB, BBgrowth, BBuptakeDL, BBuptakeDR, BBmortality, BBreleaseNH,
-	  BBprodnDR, BB_DL, BB_DR, Adsorp_NH, potential_BB, BBprodnDON;
+  double   avail_BB = 0, hO_BB = 0, BBgrowth = 0, BBuptakeDL = 0, BBuptakeDR = 0, BBmortality = 0, BBreleaseNH = 0,
+	  BBprodnDR = 0, BB_DL = 0, BB_DR = 0, Adsorp_NH = 0, potential_BB = 0, BBprodnDON = 0;
   
   /* Define detritus names */
-  double   DLbreak, DLremin, DLsolDON, DLprodnDR,
-	  DRremin, DONremin, DCbreak, DCprodnDR, DCprodnDL;
+  double   DLbreak = 0, DLremin = 0, DLsolDON = 0, DLprodnDR = 0, DRremin = 0, DONremin = 0, DCbreak = 0, 
+	  DCprodnDR = 0, DCprodnDL = 0;
   
   /* Define nitrification-denitrification names */
-  double   Remin, ReminNet, Nitrification, Nitrific_eff,  Denitrific_eff,  
-	  Denitrification, DRsolDON; 
+  double   Remin = 0, ReminNet = 0, Nitrification = 0, Nitrific_eff = 0,  Denitrific_eff = 0,  
+	  Denitrification = 0, DRsolDON = 0; 
   
-  /* Define pool, flux and flag names */
-  double   *DiagPool, *DiagNETFLUX;
-  double   smFlux;
+  /* Define pool = 0, flux and flag names */
+  double   *DiagPool = 0, *DiagNETFLUX = 0;
+  double   smFlux = 0;
 
-  double   dummy, flux_correct, mL_sp, DivHere;
+  double   dummy = 0, flux_correct = 0, mL_sp = 0, DivHere = 0;
 
-  int guild, flag_sp, active_sp, predcase_sp, sp, kij;
+  int guild = 0, flag_sp = 0, active_sp = 0, predcase_sp = 0, sp = 0, kij = 0;
 
   int      max_flux_id = -1;
   int      flux_model_id = -1;
@@ -8112,79 +8118,84 @@ void EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, 
 /** local variables and data **/
 
   /* Define biomass names */
-  double   MB, PL, PS, SG, MA, ZS, DL, DR, NH, NO, IRR, BB, BD, BC, BG, BMS, BMD, O2, ZM, ZL, ZG,
-	  PB, CEP, jCEP, aCEP, DC, BML, DIN, NHs, NOs, DLsed, DRsed, DCsed, BFS, BFD, DINs, BFF,
-	  jPWN, aPWN, PWN, BO, MBsed, PLsed, PSsed, DF, DFsed, Fe;
+  double   MB = 0, PL = 0, PS = 0, SG = 0, MA = 0, ZS = 0, DL = 0, DR = 0, NH = 0, NO = 0, IRR = 0, 
+	  BB = 0, BD = 0, BC = 0, BG = 0, BMS = 0, BMD = 0, O2 = 0, ZM = 0, ZL = 0, ZG = 0,
+	  PB = 0, CEP = 0, jCEP = 0, aCEP = 0, DC = 0, BML = 0, DIN = 0, NHs = 0, NOs = 0, DLsed = 0, 
+	  DRsed = 0, DCsed = 0, BFS = 0, BFD = 0, DINs = 0, BFF = 0, jPWN = 0, aPWN = 0, PWN = 0, BO = 0, 
+	  MBsed = 0, PLsed = 0, PSsed = 0, DF = 0, DFsed = 0, Fe = 0;
 
   /* Define nutrient and primary producer names */
-  double   SGgrowth, SGuptakeNH, SGuptakeNO, MAmortality, SGmortality, 
-	  p_MAcover, p_SGcover, MAtoDL, MAdead, SGtoDL, SGdead, MBtoDL, MBdead, 
-	  MAgrowth, MAuptakeNH, MAuptakeNO, p_MBcover, avail_PS, avail_PL, avail_DF;
+  double   SGgrowth = 0, SGuptakeNH = 0, SGuptakeNO = 0, MAmortality = 0, SGmortality = 0, 
+	  p_MAcover = 0, p_SGcover = 0, MAtoDL = 0, MAdead = 0, SGtoDL = 0, SGdead = 0, MBtoDL = 0, MBdead = 0, 
+	  MAgrowth = 0, MAuptakeNH = 0, MAuptakeNO = 0, p_MBcover = 0, avail_PS = 0, avail_PL = 0, avail_DF = 0;
 
   /* Define Filter feeder names */
-  double   Crwd_Effect, BFStoDL, BFSdead, BFSgrazeTot, BFSgrazeLive, BFStransDR, NumBFS, 
-	   BFSgrowth, BFSmortality, x_BFS, BFSreleaseNH, BFSprodnDL, hO_BFS, BFSprodnDR, 
-	   BFDgrazeLive, BFDtransDR, BFD_CLEAR, BFDgrazeTot, NumBFD, BFDgrowth, BFDmortality, 
-	   x_BFD, BFDreleaseNH, BFDprodnDL, BFS_CLEAR, hO_BFD, BFDtoDL, BFDdead, BFDprodnDR, 
-	   p_BFScover, p_BFDcover, p_BFFcover, BFFtoDL, BFFdead, NumBFF, x_BFF,
-	   BFFgrazeLive, BFFtransDR, BFFgrazeTot, BFFgrowth, BFFmortality, BFFreleaseNH, 
-	   BFFprodnDL, BFFprodnDR, BFSpopn, BFFpopn, BFDpopn;
+  double   Crwd_Effect = 0, BFStoDL = 0, BFSdead = 0, BFSgrazeTot = 0, BFSgrazeLive = 0, BFStransDR = 0, NumBFS = 0, 
+	   BFSgrowth = 0, BFSmortality = 0, x_BFS = 0, BFSreleaseNH = 0, BFSprodnDL = 0, hO_BFS = 0, BFSprodnDR = 0, 
+	   BFDgrazeLive = 0, BFDtransDR = 0, BFD_CLEAR = 0, BFDgrazeTot = 0, NumBFD = 0, BFDgrowth = 0, BFDmortality = 0, 
+	   x_BFD = 0, BFDreleaseNH = 0, BFDprodnDL = 0, BFS_CLEAR = 0, hO_BFD = 0, BFDtoDL = 0, BFDdead = 0, BFDprodnDR = 0, 
+	   p_BFScover = 0, p_BFDcover = 0, p_BFFcover = 0, BFFtoDL = 0, BFFdead = 0, NumBFF = 0, x_BFF = 0,
+	   BFFgrazeLive = 0, BFFtransDR = 0, BFFgrazeTot = 0, BFFgrowth = 0, BFFmortality = 0, BFFreleaseNH = 0, 
+	   BFFprodnDL = 0, BFFprodnDR = 0, BFSpopn = 0, BFFpopn = 0, BFDpopn = 0;
   
   /* Define macro- and mega-zoobenthos names */
-  double   BMDtoDL, BMDdead, hO_BMS, hO_BMD, BMSgrazeLive, BMSgrowth, BMSgrazeTot,
-	   BMSmortality, BMSreleaseNH, BMSprodnDL, BMSprodnDR, BMStoDL, BMDgrazeFISH,
-	   BMLmortality, BMLgrazeTot, BMSdead, BMLgrazeLive, BMLgrowth, 
-	   hO_BML, BMLreleaseNH, BMLprodnDL, BMLprodnDR, BMLtoDL, BMLdead, 
-	   BMDgrazeLive, BMDgrowth, BMDmortality, BMDgrazeTot,
-	   BMDreleaseNH, BMDprodnDL, BMDprodnDR, BMDgrazeDCsed,
-	   BMD_CLEAR, BMS_CLEAR, BML_CLEAR, BMLgrazeFISH, BMSgrazeFISH;
+  double   BMDtoDL = 0, BMDdead = 0, hO_BMS = 0, hO_BMD = 0, BMSgrazeLive = 0, BMSgrowth = 0, BMSgrazeTot = 0,
+	   BMSmortality = 0, BMSreleaseNH = 0, BMSprodnDL = 0, BMSprodnDR = 0, BMStoDL = 0, BMDgrazeFISH = 0,
+	   BMLmortality = 0, BMLgrazeTot = 0, BMSdead = 0, BMLgrazeLive = 0, BMLgrowth = 0, 
+	   hO_BML = 0, BMLreleaseNH = 0, BMLprodnDL = 0, BMLprodnDR = 0, BMLtoDL = 0, BMLdead = 0, 
+	   BMDgrazeLive = 0, BMDgrowth = 0, BMDmortality = 0, BMDgrazeTot = 0,
+	   BMDreleaseNH = 0, BMDprodnDL = 0, BMDprodnDR = 0, BMDgrazeDCsed = 0,
+	   BMD_CLEAR = 0, BMS_CLEAR = 0, BML_CLEAR = 0, BMLgrazeFISH = 0, BMSgrazeFISH = 0;
 
   /* Define prawn names */
-  double   PWN_CLEAR, jPWNgrazeLive, aPWNgrazeLive, jPWNgrowth, jPWNmortality, PWNgrazeTot,
-	  jPWNreleaseNH, jPWNprodnDL, jPWNprodnDR, aPWNgrowth, aPWNmortality, aPWNreleaseNH, 
-	  aPWNprodnDR, aPWNprodnDL, jPWNgraze_eaten, aPWNgraze_eaten, jPWNgrazeTot, aPWNgrazeTot,
-	  PWN_mat_pcnt, jPWNgrazeFISH, aPWNgrazeFISH;
+  double   PWN_CLEAR = 0, jPWNgrazeLive = 0, aPWNgrazeLive = 0, jPWNgrowth = 0, jPWNmortality = 0, PWNgrazeTot = 0,
+	  jPWNreleaseNH = 0, jPWNprodnDL = 0, jPWNprodnDR = 0, aPWNgrowth = 0, aPWNmortality = 0, aPWNreleaseNH = 0, 
+	  aPWNprodnDR = 0, aPWNprodnDL = 0, jPWNgraze_eaten = 0, aPWNgraze_eaten = 0, jPWNgrazeTot = 0, aPWNgrazeTot = 0,
+	  PWN_mat_pcnt = 0, jPWNgrazeFISH = 0, aPWNgrazeFISH = 0;
 
   /* Define cephalopod names */
-  double   jCEPgrazeTot, aCEPgrazeTot, CEPgrazeTot, CEP_CLEAR, jCEPprodnDL,
-	  jCEPgrazeLive, jCEPgrowth, jCEPmortality, aCEPgrazeLive, aCEPgrowth, aCEPmortality, 
-	  jCEPgrazeFISH, aCEPgrazeFISH, jCEPgraze_eaten, aCEPgraze_eaten, jCEPreleaseNH, 
-	  jCEPprodnDR, aCEPreleaseNH, aCEPprodnDL, aCEPprodnDR, CEP_mat_pcnt;
+  double   jCEPgrazeTot = 0, aCEPgrazeTot = 0, CEPgrazeTot = 0, CEP_CLEAR = 0, jCEPprodnDL = 0,
+	  jCEPgrazeLive = 0, jCEPgrowth = 0, jCEPmortality = 0, aCEPgrazeLive = 0, aCEPgrowth = 0, aCEPmortality = 0, 
+	  jCEPgrazeFISH = 0, aCEPgrazeFISH = 0, jCEPgraze_eaten = 0, aCEPgraze_eaten = 0, jCEPreleaseNH = 0, 
+	  jCEPprodnDR = 0, aCEPreleaseNH = 0, aCEPprodnDL = 0, aCEPprodnDR = 0, CEP_mat_pcnt = 0;
 
   /* Define herbivorous grazer names */
-  double   BG_CLEAR, hO_BG, BGgrazeLive, BGgrowth, BGmortality, BGreleaseNH, BGprodnDL, 
-	  BGprodnDR, BGtoDL, BGdead, BGgrazeTot, BGpopn, BGgrazePSsed, BGgrazePLsed, BGgrazeDFsed;
+  double   BG_CLEAR = 0, hO_BG = 0, BGgrazeLive = 0, BGgrowth = 0, BGmortality = 0, BGreleaseNH = 0, BGprodnDL = 0, 
+	  BGprodnDR = 0, BGtoDL = 0, BGdead = 0, BGgrazeTot = 0, BGpopn = 0, BGgrazePSsed = 0, 
+	  BGgrazePLsed = 0, BGgrazeDFsed = 0;
   
   /* Define infauna names */
-  double   BCtoDL, BCdead, BDtoDL, BDdead;
+  double   BCtoDL = 0, BCdead = 0, BDtoDL = 0, BDdead = 0;
 
   /* Define fish and eating activity names */
-  double   avail_fishfood;
+  double   avail_fishfood = 0;
 
   /* Define bacteria names */
-  double   PB_DL, PB_DR, BB_DL, BB_DR, hO_BB, avail_BB;
+  double   PB_DL = 0, PB_DR = 0, BB_DL = 0, BB_DR = 0, hO_BB = 0, avail_BB = 0;
   
   /* Define detritus names */
-  double   DLscale, DRscale, sDLscale, sDRscale, sDCscale;
+  double   DLscale = 0, DRscale = 0, sDLscale = 0, sDRscale = 0, sDCscale = 0;
   
   /* Define habitat modification names */
-  double   end_date, BEDmultA, BEDmultB, BEDstart, BEDperiod, dummy, depth_scalar, area_hab,
-	  sp_likeREEF, sp_likeFLAT, sp_likeSOFT;
+  double   end_date = 0, BEDmultA = 0, BEDmultB = 0, BEDstart = 0, BEDperiod = 0, dummy = 0,
+	  depth_scalar = 0, area_hab = 0, sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeSOFT = 0;
 
   /* Define ecological indicators */
-  double   DivHere, InfEpiRatio;
+  double   DivHere = 0, InfEpiRatio = 0;
 
-  /* Define pool, flux and flag names */
-  double   *smPool, *epiPool, *smNETFLUX, *epiNETFLUX, *DiagPool, *DiagNETFLUX, 
-	  *FstatPool, *FstatNETFLUX;
-  double   wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFlux4, 
-	  smFlux, smFlux1, smFlux2, epiFlux, epiFlux1, epiFlux2, epiFishing, TotFlux;
+  /* Define pool = 0, flux and flag names */
+  double   *smPool = 0, *epiPool = 0, *smNETFLUX = 0, *epiNETFLUX = 0, *DiagPool = 0, *DiagNETFLUX = 0, 
+	  *FstatPool = 0, *FstatNETFLUX = 0;
+  double   wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFlux4 = 0, 
+	  smFlux = 0, smFlux1 = 0, smFlux2 = 0, epiFlux = 0, epiFlux1 = 0,
+	  epiFlux2 = 0, epiFishing = 0, TotFlux = 0;
 
   /* Define spawning timing signals */
-  int		spawnchrt, sp_feed_while_spawn, sp_spawn_now, seperate_sp, spawnguild;
+  int		spawnchrt = 0, sp_feed_while_spawn = 0, sp_spawn_now = 0, seperate_sp = 0, spawnguild = 0;
 
-  int      guild, guildcat, kij, i, now_change, past_change, flag_sp, active_sp, predcase_sp, 
-		sp, nf, flagjuv_sp, fished_chrt, flagimposecatch;
+  int      guild = 0, guildcat = 0, kij = 0, i = 0, now_change = 0, past_change = 0,
+	  flag_sp = 0, active_sp = 0, predcase_sp = 0, sp = 0, nf = 0, flagjuv_sp = 0,
+	  fished_chrt = 0, flagimposecatch = 0;
 
   int      max_flux_id = -1;
   int      flux_model_id = -1;

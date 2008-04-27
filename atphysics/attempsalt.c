@@ -32,7 +32,7 @@ void    close_tempsalt(MSEBoxModel *bm, int index);
 void tempsalt_init(MSEBoxModel *bm)
 {
     FILE *fp;
-	int i;
+	int i = 0;
 	bm->tempid = -1;
 	bm->saltid = -1;
 
@@ -84,9 +84,9 @@ void tempsalt_init(MSEBoxModel *bm)
  */
 void get_temp(MSEBoxModel *bm)
 {
-    long offset;
+    long offset = 0;
     long tstepnum = bm->tsinput.tnextrec;
-	int i, j;
+	int i = 0, j = 0;
 	int totnz = bm->wcnz + bm->sednz;
 
     
@@ -155,9 +155,9 @@ void get_temp(MSEBoxModel *bm)
  */
 void get_salt(MSEBoxModel *bm)
 {
-    long offset;
+    long offset = 0;
     long sstepnum = bm->tsinput.snextrec;
-	int i, j;
+	int i = 0, j = 0;
 	int totnz = bm->wcnz + bm->sednz;
     
     ncopts = NC_VERBOSE | NC_FATAL;
@@ -227,17 +227,17 @@ void get_salt(MSEBoxModel *bm)
 
 void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 {
-    int ndims;
-    int nvars;
-    int natts;
-    int recdim;
-    int len;
-    long n;
+    int ndims = 0;
+    int nvars = 0;
+    int natts = 0;
+    int recdim = 0;
+    int len = 0;
+    long n = 0;
     nc_type daty;
     int dims[MAX_NC_DIMS];
     char hdu[BMSLEN];
     char bmu[BMSLEN];
-    long bytes;
+    long bytes = 0;
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE;
@@ -493,8 +493,8 @@ void close_tempsalt(MSEBoxModel *bm, int index)
 /*********************************************************************/
 void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwc)
 {
-    int b;
-    int k;
+    int b = 0;
+    int k = 0;
     double tleft = bm->dt;
 
 	if( verbose )
@@ -536,8 +536,8 @@ void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwc)
 /*********************************************************************/
 void salinityBM(MSEBoxModel *bm, FPTYPE ***newwc)
 {
-    int b;
-    int k;
+    int b = 0;
+    int k = 0;
     double tleft = bm->dt;
 
 	if( verbose )

@@ -38,9 +38,9 @@
  */
 void boundaries(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp)
 {
-    int b;
-    int k;
-    int n;
+    int b = 0;
+    int k = 0;
+    int n = 0;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {

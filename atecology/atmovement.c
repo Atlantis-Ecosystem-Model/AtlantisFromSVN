@@ -161,12 +161,13 @@ This routine calculates any movements by vertebrates (horizontal or vertical)
 
 void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 {
-	int ij, k, n, qrt, sp, nage, nid, flagmother, layerk, diff, relk, spt, flagsp,
-		spjmin, spjmax, spamin, spamax, age_mat, sp_ddepend_move, day_part,
-		localised_recruit, sn, rn, den, pid, diffdeep, totaldeep, mig_done,
-		spmigrate, spmig, bearlive, stage, sp_stock_type, flagimposecatch,
-		chrtstage, prey, flag_sp, flagdem, stock_id, spupdatemig, b, i, do_debug,
-		recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now;
+	int ij = 0, k = 0, n = 0, qrt = 0, sp = 0, nage = 0, nid = 0, flagmother = 0, layerk = 0, 
+		diff = 0, relk = 0, spt = 0, flagsp = 0, spjmin = 0, spjmax = 0, spamin = 0, spamax = 0,
+		age_mat = 0, sp_ddepend_move = 0, day_part = 0, localised_recruit = 0, sn = 0, rn = 0,
+		den = 0, pid = 0, diffdeep = 0, totaldeep = 0, mig_done = 0, spmigrate = 0, spmig = 0,
+		bearlive = 0, stage = 0, sp_stock_type = 0, flagimposecatch = 0, chrtstage = 0, prey = 0,
+		flag_sp = 0, flagdem = 0, stock_id = 0, spupdatemig = 0, b = 0, i = 0, do_debug = 0,
+		recalc_needed = 0, decdis = 0, do_debug2 = 0, sp_feed_while_spawn = 0, sp_spawn_now = 0;
 	double ldayt = bm->t / 86400.0;
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
@@ -175,11 +176,12 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	//int totnum = bm->K_num_vert_sp + K_num_prey;	// Before added in NH3
 	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
 	int maxij = bm->K_num_stocks_per_sp;
-	double clear, E1_sp, E2_sp, E3_sp, spSpeed, vertdistrib, KDEP_sp, mignum, mignum_actual,
-		spawnmove, totmig, totad, step1, midpoint, sumnzj1, sumnza1, sumnzj2, sumnza2,
-		FSMG_grow, migtime, oldden, cdepth,	totdenom, min_temp_sp, max_temp_sp, maxstock,
-		min_spawntemp_sp, max_spawntemp_sp, current_temp, temp_effect, flagprey,
-		finalmig, avgsn, avgrn, sumdiff, dynsn, dynrn;
+	double clear = 0, E1_sp = 0, E2_sp = 0, E3_sp = 0, spSpeed = 0, vertdistrib = 0, KDEP_sp = 0, 
+		mignum = 0, mignum_actual = 0, spawnmove = 0, totmig = 0, totad = 0, step1 = 0, midpoint = 0,
+		sumnzj1 = 0, sumnza1 = 0, sumnzj2 = 0, sumnza2 = 0, FSMG_grow = 0, migtime = 0, oldden = 0,
+		cdepth = 0,	totdenom = 0, min_temp_sp = 0, max_temp_sp = 0, maxstock = 0,
+		min_spawntemp_sp = 0, max_spawntemp_sp = 0, current_temp = 0, temp_effect = 0, flagprey = 0,
+		finalmig = 0, avgsn = 0, avgrn = 0, sumdiff = 0, dynsn = 0, dynrn = 0;
 	
 	if(bm->debug && (((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom))) && (bm->dayt > bm->checkstart)))
 		do_debug = 1;
@@ -1416,12 +1418,12 @@ Incudes vertical migration for pelagic groups and broader geographic movements
 */ 
 void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 {
-	int ij, k, n, day_part, pid, layerk, diffdeep, totaldeep, sp, flagsp, migij,
-		sp_ddepend_move, sp_geo_move, spmigrate, cohort, spmig, do_debug, flag_sp,
-		sid, nid, cid, spcat;
-	double amt, spSpeed, sumnz1, sumnz2, current_temp, min_temp_sp, max_temp_sp,
-		min_spawntemp_sp, max_spawntemp_sp, migperiod, FSM_sp, FSMG_sp, migtime,
-		oldden, migbiom, migbiom_basic, FSMG_grow, origamt, totamt;
+	int ij = 0, k = 0, n = 0, day_part = 0, pid = 0, layerk = 0, diffdeep = 0, totaldeep = 0, 
+		sp = 0, flagsp = 0, migij = 0, sp_ddepend_move = 0, sp_geo_move = 0, spmigrate = 0,
+		cohort = 0, spmig = 0, do_debug = 0, flag_sp = 0, sid = 0, nid = 0, cid = 0, spcat = 0;
+	double amt = 0, spSpeed = 0, sumnz1 = 0, sumnz2 = 0, current_temp = 0, min_temp_sp = 0, max_temp_sp = 0,
+		min_spawntemp_sp = 0, max_spawntemp_sp = 0, migperiod = 0, FSM_sp = 0, FSMG_sp = 0, migtime = 0,
+		oldden = 0, migbiom = 0, migbiom_basic = 0, FSMG_grow = 0, origamt = 0, totamt = 0;
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
 	int qrt = bm->QofY;

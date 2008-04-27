@@ -64,8 +64,8 @@ int ext_trIndex(void *dummy, char *name)
 
 int ext_xyztoijk(void *dummy, double x, double y, double z, int *i, int *j, int *k)
 {
-    int b;
-    int kk;
+    int b = 0;
+    int kk = 0;
 
     if( !this_bm )
 		quit("ext_xyztoijk: NULL box model pointer\n");
@@ -91,8 +91,8 @@ Routine to find tracer index
 *********************************************************************/
 int trIndex(TracerInfo *tinfo, int n, char *name)
 {
-    int i;
-    int index;
+    int i = 0;
+    int index = 0;
 
     index = -1;
     for(i=0; i<n && index<0; i++) {
@@ -112,8 +112,8 @@ Routine to find epi variable index
 *********************************************************************/
 int epiIndex(EpiInfo *einfo, int n, char *name)
 {
-    int i;
-    int index;
+    int i = 0;
+    int index = 0;
 
     index = -1;
     for(i=0; i<n && index<0; i++) {
@@ -132,8 +132,8 @@ Routine to find diagnostic variable index
 *********************************************************************/
 int diagIndex(DiagInfo *dinfo, int n, char *name)
 {
-    int i;
-    int index;
+    int i = 0;
+    int index = 0;
 
     index = -1;
     for(i=0; i<n && index<0; i++) {
@@ -152,8 +152,8 @@ Routine to find diagnostic variable index
 *********************************************************************/
 int fstatIndex(FstatInfo *finfo, int n, char *name)
 {
-    int i;
-    int index;
+    int i = 0;
+    int index = 0;
 
     index = -1;
     for(i=0; i<n && index<0; i++) {
@@ -170,8 +170,8 @@ Routine to find box index from point location
 *********************************************************************/
 int xytobox(double x, double y, MSEBoxModel *bm)
 {
-    int i;
-    int index;
+    int i = 0;
+    int index = 0;
     dpoint p;
 
     p.x = x;
@@ -193,7 +193,7 @@ and box number.
 *********************************************************************/
 int wczbtok(double z, Box *bp)
 {
-    int k;
+    int k = 0;
     int index = -1;
 
     /* Truncate values below bottom or above top - this
@@ -242,8 +242,8 @@ and box number.
 *********************************************************************/
 int sedzbtok(double z, Box *bp)
 {
-    int k;
-    int index;
+    int k = 0;
+    int index = 0;
 
     index = -1;
     for(k=bp->sm.topk; (k<bp->sm.nz) && (index<0); k++) {

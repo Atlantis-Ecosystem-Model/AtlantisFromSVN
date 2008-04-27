@@ -29,9 +29,9 @@ Currently two markets used - FIX will have to redo weighting prm storage if > ma
 */
 void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp, nmarket, ts_id, nf, spp_id, do_debug;
-	double market_wgt, market_intercept, trend_coefft, month_coefft,
-		auto_coefft, resid;
+	int sp = 0, nmarket = 0, ts_id = 0, nf = 0, spp_id = 0, do_debug = 0;
+	double market_wgt = 0, market_intercept = 0, trend_coefft = 0, month_coefft = 0,
+		auto_coefft = 0, resid = 0;
 
 	if(verbose > 1)
 		printf("Calculating fish prices\n");
@@ -83,10 +83,10 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 					bm->SP_FISHERYprms[spp_id][nf][saleprice_id] += market_wgt * (market_intercept + trend_coefft * bm->thisyear
 						+ month_coefft + auto_coefft * resid);
 
-					//if(do_debug && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+					if(do_debug && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
 						fprintf(llogfp,"Time: %e %s by %s price: %e, market_wgt: %e, market_intercept: %e, trend_coefft: %e, thisyear: %d, month_coefft: %e, auto_coefft: %e, resid: %e (intercept: %e, origprice: %e)\n",
 							bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id], market_wgt, market_intercept, trend_coefft, bm->thisyear, month_coefft, auto_coefft, resid, bm->MARKETprms[nmarket][sp][market_intercept_id], bm->SP_FISHERYprms[spp_id][nf][origprice_id]);
-					//}				
+					}				
 				}
 			}
 		}
@@ -114,8 +114,8 @@ Calculate relative profit margin associated with each species
 */
 void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp, nf, ns, spp_id, do_debug;
-	double TAC, TACdenom, temp_correct;
+	int sp = 0, nf = 0, ns = 0, spp_id = 0, do_debug = 0;
+	double TAC = 0, TACdenom = 0, temp_correct = 0;
 
 	if((bm->debug == debug_econeffort) || (bm->debug == debug_econ) || (bm->debug == debug_quota)){
 		do_debug = 1;
@@ -219,20 +219,22 @@ Get overall quota prices
 */
 void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 { 
-	int nf, ns, sp, mth, spp_id, in_quota;
-	double totLeasePrice, current_GDP, price_coefft, price_coefftsq, cost_coefft, 
-		prev_fill_coefft, prev_fill_coefftsq, part_fill_coefft,	part_fill_coefftsq, 
-		bind_coefft, tac_trend_coefft, const_coefft, past_cum_catch, this_cum_catch,
-		price, cost, last_catch, last_quota, this_quota, cumCatch, last_totQuota,
-		this_totQuota, gdp_coefft, prop_olease, prop_tlease;
+	int nf = 0, ns = 0, sp = 0, mth = 0, spp_id = 0, in_quota = 0;
+	double totLeasePrice = 0, current_GDP = 0, price_coefft = 0, price_coefftsq = 0, cost_coefft = 0, 
+		prev_fill_coefft = 0, prev_fill_coefftsq = 0, part_fill_coefft = 0,	part_fill_coefftsq = 0, 
+		bind_coefft = 0, tac_trend_coefft = 0, const_coefft = 0, past_cum_catch = 0, this_cum_catch = 0,
+		price = 0, cost = 0, last_catch = 0, last_quota = 0, this_quota = 0, cumCatch = 0, last_totQuota = 0,
+		this_totQuota = 0, gdp_coefft = 0, prop_olease = 0, prop_tlease = 0;
 
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
+	FisheryTimeSeries *this_GDP = &bm->tsGDP[key_id];
 
 	if(verbose > 1)
 		printf("Calculating quota prices\n");
 
 	/* Rich Little's lease price proxy */
-	if(bm->flagLease){
+	switch(bm->flagLease){
+	case RichModel:
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 				/* If no boats in the subfleet currently skip ahead */
@@ -241,15 +243,22 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 				}
 				totLeasePrice = 0;
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
-					bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = max(0.0,bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] * (1.0 + 1.0 / (bm->interest_rate + small)));
+					in_quota = bm->inQuota[nf][sp];
+					
+					if(!in_quota){
+						/* If not a participant in quota pool for this species don't include it in the calculations */
+						bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = 0;
+					} else
+						bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = max(0.0,bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] * (1.0 + 1.0 / (bm->interest_rate + small)));
+
 					totLeasePrice += bm->QuotaAlloc[nf][ns][sp][quotaprice_id];
 				}
 				bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id] = totLeasePrice;
 			}
 		}
-	} else {
+		break;
+	case NZmodel:
 	/* Lease price calculation from Newell et al 2005 - NZ quota market paper */
-		FisheryTimeSeries *this_GDP = &bm->tsGDP[key_id];
 		current_GDP = tsEval(&this_GDP->ts, bm->GDP_id, bm->t);
 		if(!current_GDP)
 			current_GDP = small;
@@ -278,9 +287,10 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 				totLeasePrice = 0;				
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
 					in_quota = bm->inQuota[nf][sp];
-
+					
 					if(!in_quota){
 						/* If not a participant in quota pool for this species don't include it in the calculations */
+						bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = 0;
 						continue;
 					}
 
@@ -334,6 +344,24 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 				bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id] = totLeasePrice;
 			}
 		}
+		break;
+	case NoPrice:
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+				/* If no boats in the subfleet currently skip ahead */
+				if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
+					continue;
+				}
+				for(sp=0; sp<bm->K_num_fished_sp; sp++){
+					bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = 0;
+				}
+				bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id] = 0;
+			}
+		}
+		break;
+	default:
+		quit("No default (%d) flagLease defined, please reset to an appropriate option\n");
+		break;
 	}
 
 	return;
@@ -344,8 +372,8 @@ Get total value for use in revenue calculations
 */
 void Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf, ns, sp, spp_id;
-	double catchval;
+	int nf = 0, ns = 0, sp = 0, spp_id = 0;
+	double catchval = 0;
 
 	if(verbose > 1)
 		printf("Calculating value of the catch\n");
@@ -381,27 +409,27 @@ Boxmodel quota trading model - based on Rich Little's quota model
 */
 void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf, ns, checkmonth, sp, month, quota_sp, b, s, step1, buyernf, buyerns,
-		buyermonth, sellernf, sellerns, sellermonth, m,	within_min, any_spare, itc,
-		idd, nsort, idp, still_trading, any_target, found_any, spp_id, do_debug,
-		do_debug_base;
+	int nf = 0, ns = 0, checkmonth = 0, sp = 0, month = 0, quota_sp = 0, b = 0, s = 0, step1 = 0, buyernf = 0, buyerns = 0,
+		buyermonth = 0, sellernf = 0, sellerns = 0, sellermonth = 0, m = 0,	within_min = 0, any_spare = 0, itc = 0,
+		idd = 0, nsort = 0, idp = 0, still_trading = 0, any_target = 0, found_any = 0, spp_id = 0, do_debug = 0,
+		do_debug_base = 0;
 	int tnf = bm->K_num_fisheries;
 	int maxmonth = 12;	
 	int nm = maxmonth - bm->MofY;
 	int ascendflag = 0;
 	int zero_based = 1;
 	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
-	double scheduledEffort, TripLength, TripCost, cumCatch, expectedCatch,
-		ownQuota, leaseQuota, priceQuota, fishprice, expectedCPUE,
-		aggDemand, aggSupply, demand, supply, ExpCatch, ExpEffort, 
-		expectedIncreasedCatch, expectedDecreaseCatch, remainderQ, sp_wgt,
-		totPlannedEffort, totPlannedCatch, effThresh, max_month_effort, 
-		prop_olease, prop_tlease, friend_weight, tot_match, this_max_demand,
-		BUYEReffortschedule, BUYERexpectedCPUE, BUYERexpectedCatch,
-		BUYERcumCatch, BUYERownQuota, BUYERleaseQuota, sp_needed,
-		SELLEReffortschedule, SELLERexpectedCPUE, SELLERexpectedCatch,
-		SELLERcumCatch, SELLERownQuota, SELLERleaseQuota, sp_avail, 
-		spareend, remain_demand, remain_supply, down_time;
+	double scheduledEffort = 0, TripLength = 0, TripCost = 0, cumCatch = 0, expectedCatch = 0,
+		ownQuota = 0, leaseQuota = 0, priceQuota = 0, fishprice = 0, expectedCPUE = 0,
+		aggDemand = 0, aggSupply = 0, demand = 0, supply = 0, ExpCatch = 0, ExpEffort = 0, 
+		expectedIncreasedCatch = 0, expectedDecreaseCatch = 0, remainderQ = 0, sp_wgt = 0,
+		totPlannedEffort = 0, totPlannedCatch = 0, effThresh = 0, max_month_effort = 0, 
+		prop_olease = 0, prop_tlease = 0, friend_weight = 0, tot_match = 0, this_max_demand = 0,
+		BUYEReffortschedule = 0, BUYERexpectedCPUE = 0, BUYERexpectedCatch = 0,
+		BUYERcumCatch = 0, BUYERownQuota = 0, BUYERleaseQuota = 0, sp_needed = 0,
+		SELLEReffortschedule = 0, SELLERexpectedCPUE = 0, SELLERexpectedCatch = 0,
+		SELLERcumCatch = 0, SELLERownQuota = 0, SELLERleaseQuota = 0, sp_avail = 0, 
+		spareend = 0, remain_demand = 0, remain_supply = 0, down_time = 0;
 
 	/* If not allowing for quota trading then skip ahead as nothing to do */
 	if(!bm->quota_trading)
@@ -1043,12 +1071,12 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 		   double demand, double supply, int buyermonth, int sellermonth, double max_month_effort, 
 		   double *rdemand, double *rsupply, FILE *llogfp)
 {
-	double scheduledEffort, expectCPUE_b, expectCPUE_s, prop_olease, prop_tlease,
-		ownQuota, final_VNR, final_VNRA, p_buy, p_perm, rndnum, old_perm, new_perm,
-		old_temp, new_temp, remain_demand, remain_supply, seller_scheduledEffort,
-		orig_supply, orig_demand;
+	double scheduledEffort = 0, expectCPUE_b = 0, expectCPUE_s = 0, prop_olease = 0, prop_tlease = 0,
+		ownQuota = 0, final_VNR = 0, final_VNRA = 0, p_buy = 0, p_perm = 0, rndnum = 0, old_perm = 0, new_perm = 0,
+		old_temp = 0, new_temp = 0, remain_demand = 0, remain_supply = 0, seller_scheduledEffort = 0,
+		orig_supply = 0, orig_demand = 0;
 	double keep_trading = 1000000000.0;		// IN HERE AS CLUDGE UNTIL SORT OUT QUOTA PRICES BETTER OTHERWISE ALL JUST SELL QUOTA
-	int nosupply, do_debug;
+	int nosupply = 0, do_debug = 0;
 
 	if((bm->debug == debug_quota) && ((bm->which_fleet == buyernf) || (bm->which_fleet == sellernf) || (bm->which_fleet == No_such_fishery_id))){
 		do_debug = 1;

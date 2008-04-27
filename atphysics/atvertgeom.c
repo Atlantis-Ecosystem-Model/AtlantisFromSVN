@@ -61,8 +61,8 @@ void vertgeom(MSEBoxModel *bm, FILE *llogfp)
 /* Routine to calculate layer thicknesses from layer volumes */
 void dz_from_volume(MSEBoxModel *bm)
 {
-    int b;
-    int k;
+    int b = 0;
+    int k = 0;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -86,7 +86,7 @@ void dz_from_volume(MSEBoxModel *bm)
  */
 void nz_from_nomdz(MSEBoxModel *bm)
 {
-    int b;
+    int b = 0;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -109,8 +109,8 @@ void nz_from_nomdz(MSEBoxModel *bm)
 /* Routine to calculate layer volumes from layer thicknesses */
 void volume_from_dz(MSEBoxModel *bm)
 {
-    int b;
-    int k;
+    int b = 0;
+    int k = 0;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -131,8 +131,8 @@ void volume_from_dz(MSEBoxModel *bm)
 /* Routine to calculate layer coordinates */
 void layer_coords(MSEBoxModel *bm, FILE *llogfp)
 {
-    int b;
-    int k;
+    int b = 0;
+    int k = 0;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -153,7 +153,7 @@ void layer_coords(MSEBoxModel *bm, FILE *llogfp)
 
 void sed_layer_coords(SedModel *sm)
 {
-    int k;
+    int k = 0;
 
     for(k=0; k<sm->topk; k++) {
 	sm->gridz[k] = 0.0;
@@ -171,8 +171,8 @@ void sed_layer_coords(SedModel *sm)
  */
 void check_wc_dz(MSEBoxModel *bm, FILE *llogfp)
 {
-    int b;
-    int k;
+    int b = 0;
+    int k = 0;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -192,8 +192,8 @@ void check_wc_dz(MSEBoxModel *bm, FILE *llogfp)
  */
 void check_sed_dz(MSEBoxModel *bm, FILE *llogfp)
 {
-    int b;
-    int k;
+    int b = 0;
+    int k = 0;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -254,7 +254,7 @@ void transfer_sed(SedModel *sm, int src_k, int dst_k, double a)
    dst_k          index of destination layer 
    a              thickness of material to transfer */
 {
-    int n;
+    int n = 0;
     double ddz = sm->dz[dst_k];
 
     if( src_k < sm->topk || src_k >= sm->nz )
@@ -302,7 +302,7 @@ void insert_sed_layer(SedModel *sm, int k)
 /* SedModel *sm   pointer to sediment model
    k              index  of layer to be created */
 {
-    int kk;
+    int kk = 0;
 
     if( k < sm->topk || k >= sm->nz )
 	quit("insert_sed_layer: invalid layer number (%d)\n",k);
@@ -330,7 +330,7 @@ void delete_sed_layer(SedModel *sm, int k)
 /* SedModel *sm    pointer to sediment model
    k               index  of layer to be deleted */
 {
-    int kk;
+    int kk = 0;
 
     if( k <= sm->topk || k >= sm->nz )
 	quit("delete_sed_layer: invalid layer number (%d)\n",k);
@@ -353,7 +353,7 @@ void delete_sed_layer(SedModel *sm, int k)
  */
 void copy_sed_layer(SedModel *sm, int src_k, int dst_k)
 {
-    int n;
+    int n = 0;
 
     if( src_k < 0 || src_k >= sm->nz ||
 	dst_k < 0 || dst_k >= sm->nz )
@@ -377,7 +377,7 @@ void copy_sed_layer(SedModel *sm, int src_k, int dst_k)
 /* This routine clears the contents of one sediment layer */
 void clear_sed_layer(SedModel *sm, int k)
 {
-    int n;
+    int n = 0;
 
     if( k < 0 || k >= sm->nz )
 	quit("clear_sed_layer: Invalid index (%d)\n",k);

@@ -46,9 +46,9 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 				   int clayer, double midpoint, int flagmodel, FILE *llogfp)
 /* Computing temperature sensitive parameters based on time */
 {
-	int sp, sp_q10eff;
+	int sp = 0, sp_q10eff = 0;
 	double where = cell_depth;
-    double  current_temp, Tcorr, current_corr;
+    double  current_temp = 0, Tcorr = 0, current_corr = 0;
 
 	current_temp = 15.0;
 	TemperatureAtDepth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, &current_temp, llogfp);

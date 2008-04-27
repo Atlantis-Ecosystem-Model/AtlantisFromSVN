@@ -52,7 +52,7 @@ void InitArray(MSEBoxModel *bm)
 /* This initialises the sampling arrays */
 {
 
-	int b, k, j, i;
+	int b = 0, k = 0, j = 0, i = 0;
 
 	if( verbose )
 		fprintf(stderr,"Initialise sampling arrays\n");
@@ -121,8 +121,8 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 /* Fisheries independent sampling of invertebrates and physical characteristics
 */
 {
-	int bb, b, i, j, z, chrt, flag;
-	double raw, sample, k_avg, k_var, min, correct_size;
+	int bb = 0, b = 0, i = 0, j = 0, z = 0, chrt = 0, flag = 0;
+	double raw = 0, sample = 0, k_avg = 0, k_var = 0, min = 0, correct_size = 0;
 
 	/* Intialise CV arrays */
 	for(z=0; z<bm->nfzones; z++){
@@ -409,7 +409,9 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 				sampleeat[i][z] += sample * samplearea[bb];
 			}
 			
-			/* Samples of vertebrates for CVt purposes */
+			/* Samples of vertebrates for CVt purposes - for the purposes of sampling biomass
+			   treat all vertebrates as having the same CV distribution as for fin-fish 
+			 */
 			flag = flagfishbiom;
 			k_avg = k_avgfish;
 			k_var = k_varfish;
@@ -486,8 +488,9 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp)
 mammal groups (mammals and birds) */
 {
 
-	int chrt, b, z, i, j, k, bb, nsample, samplen1, samplen2, sp, ltc, cage, fishery_id;
-	double wgt, lngth, raw, sample, sampleN, sampleW, rawn, sum, vol;
+	int chrt = 0, b = 0, z = 0, i = 0, j = 0, k = 0, bb = 0, nsample = 0, samplen1 = 0, 
+		samplen2 = 0, sp = 0, ltc = 0, cage = 0, fishery_id = 0;
+	double wgt = 0, lngth = 0, raw = 0, sample = 0, sampleN = 0, sampleW = 0, rawn = 0, sum = 0, vol = 0;
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -876,9 +879,9 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp)
 /* Sums over the sample timestep so you have total fisheries catch (etc) for the period
 as the collected records */
 {
-	int b, i, k, z, samplen1, samplen2, chrt, j, bb, nsample, sp,
-		fishery_id, sp_id, done_already, nf, ltc, ij;
-	double raw, sample, rawwgt, wgt, lngth;
+	int b = 0, i = 0, k = 0, z = 0, samplen1 = 0, samplen2 = 0, chrt = 0, j = 0, bb = 0, nsample = 0, sp = 0,
+		fishery_id = 0, sp_id = 0, done_already = 0, nf = 0, ltc = 0, ij = 0;
+	double raw = 0, sample = 0, rawwgt = 0, wgt = 0, lngth = 0;
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -1219,10 +1222,10 @@ as the collected records */
 void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 /* Fisheries independent sampling and also estimates of biomass etc based on catch */
 {
-	int chrt, z, b, bb, i ,j, k, samplen1, samplen2, nsample, sp, diffdz, nzk, relk,
-		ltc, cage, matage, fishery_id, sp_AgeClassSize, sp_stock_type, stock_id, ai;
-	double rawn, sample, rawwgt, q, lngth, avail, bioms, wgt, rawlngth, vol,
-		raw, sum, step1, eaten, min, raw1, raw2, contrib1, contrib2;
+	int chrt = 0, z = 0, b = 0, bb = 0, i  = 0,j = 0, k = 0, samplen1 = 0, samplen2 = 0, nsample = 0, sp = 0, diffdz = 0, nzk = 0, relk = 0,
+		ltc = 0, cage = 0, matage = 0, fishery_id = 0, sp_AgeClassSize = 0, sp_stock_type = 0, stock_id = 0, ai = 0;
+	double rawn = 0, sample = 0, rawwgt = 0, q = 0, lngth = 0, avail = 0, bioms = 0, wgt = 0, rawlngth = 0, vol = 0,
+		raw = 0, sum = 0, step1 = 0, eaten = 0, min = 0, raw1 = 0, raw2 = 0, contrib1 = 0, contrib2 = 0;
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -1559,11 +1562,9 @@ Also returns the size class the animal was sorted into so that condition factors
 for that animal in the entries for that size class
 */
 {
-	int chk, k;
-	double val, q;
+	int chk = 0, k = 0;
+	double val = 0, q = 0;
 	
-	k = 0;
-	chk = 0;
 	while((chk == 0) && (k < ci)){
 		val = lwprm[3][i] + lwprm[2][i] * (k+1);
 		if(l <= val){
@@ -1608,16 +1609,14 @@ for that animal in the entries for that size class
 void LengthAgeKey(int z, int i, int ni, double l, int c, int cmax, double n)
 /* Age sampled fish and create age length key */
 {
-	int chk, k, samplec;
-	double val, sample;
+	int chk = 0, k = 0, samplec = 0;
+	double val = 0, sample = 0;
 
 	sample = Add_Error(flagage, c, k_avgage, k_varage);
 	samplec = (int)(sample);
 	if( samplec > cmax)
 		samplec = cmax;
 	
-	k = 0;
-	chk = 0;
 	while((chk == 0) && (k < ni)){
 		val = lwprm[3][i] + lwprm[2][i] * (k+1);
 		if(l <= val){
@@ -1669,7 +1668,7 @@ double Add_Error(int er_case, double true_val, double a, double v)
 
 double GetLength(double w, int i)
 {
-	double ans, wgt, w_on_a, lt, bpow;
+	double ans = 0, wgt = 0, w_on_a = 0, lt = 0, bpow = 0;
 
 	wgt = w * 5.7 * mg_2_g;  
 	w_on_a = wgt / lwprm[0][i];
@@ -1683,7 +1682,7 @@ double GetLength(double w, int i)
 
 double GetWeight(double l, int i)
 {
-	double ans, wgt, bpow;
+	double ans = 0, wgt = 0, bpow = 0;
 	
 	bpow = lwprm[1][i];
 	wgt = lwprm[0][i] * pow(l,bpow);
@@ -1696,7 +1695,7 @@ double Selectivity(double li, int i, double av, int err)
 {
 
 	int q_curve;
-	double ans, q_lsm, q_sigma, step1, step2, step3, raw, sample, bpow, apow;
+	double ans = 0, q_lsm = 0, q_sigma = 0, step1 = 0, step2 = 0, step3 = 0, raw = 0, sample = 0, bpow = 0, apow = 0;
 
 	q_curve = (int)(qprm[2][i]);
 	q_lsm = qprm[0][i];

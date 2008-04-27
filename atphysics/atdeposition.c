@@ -43,11 +43,11 @@
 
 void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newsed)
 {
-    int n;
-    double depvol;
-    double solidvol;
-    double depdz;
-    double newpor;
+    int n = 0;
+    double depvol = 0;
+    double solidvol = 0;
+    double depdz = 0;
+    double newpor = 0;
     SedModel *sm = &bp->sm;
 
     /* Loop over each tracer to calculate total volume,

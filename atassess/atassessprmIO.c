@@ -167,7 +167,7 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
 void readAssessParams2nd(char *name, MSEBoxModel *bm)
 {
     FILE *fp;
-	int b, indx, counter;
+	int b = 0, indx = 0, counter = 0;
 	char   *InOffshore = "InOffshore";
 	char   *zs = "zones";
 	char   *ns = "sites";
@@ -791,7 +791,7 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 void readRandParams(char *name, MSEBoxModel *bm, int numsamples, int numyr)
 {
     FILE *fp;
-	int b, indx, counter;
+	int b = 0, indx = 0, counter = 0;
 	char   *randN_FPL = "randN_FPL";
 	char   *randN_FPO = "randN_FPO";
 	char   *randN_FPS = "randN_FPS";

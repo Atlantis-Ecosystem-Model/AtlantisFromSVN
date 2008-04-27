@@ -49,8 +49,8 @@
 void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
 /* This routine calculates the diet matrices */
 {
-	int bb, b, pred, j;
-	double d, sumin, sumoff, sumtot;
+	int bb = 0, b = 0, pred = 0, j = 0;
+	double d = 0, sumin = 0, sumoff = 0, sumtot = 0;
 	int K_num_stomaches_small = (int)(ceil(K_num_stomaches/100.0));
 	
 	if( verbose )
@@ -145,9 +145,9 @@ availfood = probabiltity of encounter based on prey biomass in the ecosystem
 altavailfood = probability of encountering rare prey is increased
 */
 {
-	int pred, j, chrt, i, k, kk, prey, ix, sp;
+	int pred = 0, j = 0, chrt = 0, i = 0, k = 0, kk = 0, prey = 0, ix = 0, sp = 0;
 	int herbiv = 0;
-	double sum, contrib, KLP_sp, KUP_sp;
+	double sum = 0, contrib = 0, KLP_sp = 0, KUP_sp;
 
 	double thisarea = bm->boxes[b].area;
 	
@@ -358,8 +358,8 @@ void Multinomial(int n, double *p, int **count, int m, int pred)
 /* generating a sample from a multinomial */
 {
 
-	int i, bin;
-	double u, lower, upper;
+	int i = 0, bin = 0;
+	double u = 0, lower = 0, upper = 0;
 
 	/* Generate n uniform variates in the interval [0,1] */
 	for(i=0; i<n; i++) {
@@ -394,8 +394,8 @@ Note TLplant = 1, TLdetrit = 1
 Assumes coefftmat[pred][prey] and diet[pred][prey]
 */
 {
-	int i, j;
-	double ans;
+	int i = 0, j = 0;
+	double ans = 0;
 
 	if( verbose )
 		fprintf(stderr,"Calculating trophic levels\n");
@@ -485,7 +485,7 @@ vertebrate group and then the detritus groups. Note: for vertebrates there
 is a diet entry for adults and another for juveniles
 */
 {
-    int i, j, prey, stage, ix;
+    int i = 0, j = 0, prey = 0, stage = 0, ix = 0;
 
 	/* Initialise */
 	for(i=0; i<bm->K_num_tot_assess; i++)

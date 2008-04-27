@@ -82,7 +82,7 @@ FILE * initAnnCatchFile(MSEBoxModel *bm)
 {
     FILE *fid;
     char fname[BMSLEN];
-	int sp, flag_sp, spid;
+	int sp = 0, flag_sp = 0, spid = 0;
 	
 	/** Create filename **/
 	sprintf(fname,"%sCatch.txt",bm->startfname);
@@ -242,7 +242,7 @@ File writing routines
 */
 void writeAnnCatch(FILE *fid, FILE *fid2, MSEBoxModel *bm, FILE *llogfp)
 {
-    int sp, flag_sp, spid;
+    int sp = 0, flag_sp = 0, spid = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write total catch information\n");    
@@ -284,8 +284,8 @@ void writeAnnCatch(FILE *fid, FILE *fid2, MSEBoxModel *bm, FILE *llogfp)
 
 void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 {
-    int sp, flag_sp, spid, fishery_id;
-	double catch_2_print;
+    int sp = 0, flag_sp = 0, spid = 0, fishery_id = 0;
+	double catch_2_print = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write catch per fishery information\n");    
@@ -310,8 +310,8 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 
 void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 {
-    int nf, b;
-	double toteffort;
+    int nf = 0, b = 0;
+	double toteffort = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write total effort information\n");    
@@ -334,8 +334,8 @@ void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 
 void writeAnnTAC(FILE *fid, MSEBoxModel *bm)
 {
-    int sp, flag_sp, spid, nf, flagrecfish, in_quota;
-	double totTAC;
+    int sp = 0, flag_sp = 0, spid = 0, nf = 0, flagrecfish = 0, in_quota = 0;
+	double totTAC = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write tac information\n");    

@@ -67,10 +67,10 @@ once, after the box model structure has been set up.
 void initPhysics(MSEBoxModel *bm)
 {
     char key[BMSLEN];
-    int b;
-    int k;
-	int i;
-	int counter;
+    int b = 0;
+    int k = 0;
+	int i = 0;
+	int counter = 0;
     static int called = 0;
     FILE *pfp;
     char buf[BMSLEN];
@@ -480,7 +480,7 @@ void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogf
 
 void check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg)
 {
-    int b, k, n;
+    int b = 0, k = 0, n = 0;
 
     /*
     fprintf(stderr,"check_neg start: %s\n",msg);
@@ -508,7 +508,7 @@ Routine to determine current strength of seasonally changing eddies
 */
 void Eddy_Strength_Update(MSEBoxModel *bm)
 {
-	int b;
+	int b = 0;
 	int qrt = bm->QofY;
 
 	for(b=0; b<bm->nbox; b++) {

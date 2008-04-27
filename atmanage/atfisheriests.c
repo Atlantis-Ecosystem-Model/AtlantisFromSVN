@@ -71,7 +71,7 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
     int nnts = 0;
 	int typts = 0;
     FisheryTimeSeries *fts = NULL;
-    int i;
+    int i = 0;
     
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
@@ -141,7 +141,7 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
 /* Free Fishery TS */
 void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts)
 {
-	int i;
+	int i = 0;
 
     for(i=0; i<nnts; i++) {
 		fts[i].x = 0;
@@ -164,10 +164,10 @@ under original distribution (to reflect changing size preferences).
 ******************************************************************************************/
 void Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp)
 {
-	int ij, ncum, do_debug;
+	int ij = 0, ncum = 0, do_debug = 0;
 	int fishery_id = 0;
 	int flagimposecatch = (int)(bm->SP_prms[sp][flagimpose_id]);
-	double cumtot, sumtotc, sumtotd;
+	double cumtot = 0, sumtotc = 0, sumtotd = 0;
 
 	if((bm->which_check == sp) && (bm->debug == debug_fishing)){
 		do_debug = 1;

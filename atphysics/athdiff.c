@@ -25,12 +25,12 @@
 /* Vertical mixing in the water column */
 void hdiffBMwc(MSEBoxModel *bm, FPTYPE ***newval)
 {
-    int b;
-	int nb;
-	int bb;
-    int k;
-    int n;
-	int nnconn;
+    int b = 0;
+	int nb = 0;
+	int bb = 0;
+    int k = 0;
+    int n = 0;
+	int nnconn = 0;
     double dt = bm->dt;
 
 	if( verbose )

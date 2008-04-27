@@ -41,8 +41,8 @@ double calc_er(MSEBoxModel *bm, SedModel *sm, int k);
 
 void sedprops(MSEBoxModel *bm)
 {
-    int b;
-    int k;
+    int b = 0;
+    int k = 0;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -76,7 +76,7 @@ void sedprops(MSEBoxModel *bm)
 
 double calc_por(MSEBoxModel *bm, SedModel *sm, int k)
 {
-    int n;
+    int n = 0;
     double solidvol = 0.0;
 
     /* Loop over each tracer */

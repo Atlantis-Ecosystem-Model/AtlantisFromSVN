@@ -59,21 +59,21 @@ Basic model initialisation
 */
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 {
-    int fid, fid2, fid3, fid4, fid5, b, ij, k,  totnz;
-    long n;
+    int fid = 0, fid2 = 0, fid3 = 0, fid4 = 0, fid5 = 0, b = 0, ij = 0, k = 0, totname = 0, totnz = 0;
+    long n = 0;
     char *progname = argv[0];
 	char endname[] = ".nc";
 	char cabname[] = "cab.exe";
 	char *pdest;
-	double execTime;
-	double diffTime;
-	double startTime, endTime;
+	double execTime = 0;
+	double diffTime = 0;
+	double startTime = 0, endTime = 0;
 	char tempStr[100];
-	int totname;
-
+	int totname = 0;
 
 	logfp = NULL;
 	haltfp = NULL;
+
     /* Clear the box model - this assumes that it doesn't
      * already contain valid data. If so, allocated memory should
      * be freed first by whoever is calling this routine.
@@ -525,7 +525,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	}
 
 	/* Initialise remaining BoxModel arrays */
-	AllocateArrayMemory(bm);
+	AllocateArrayMemory(bm, logfp);
 
 	/* Initialise year (set -1 here so update to 0 by first Annual_Fisheries_Mgmt) */
 	bm->thisyear = -1;
@@ -793,7 +793,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 /* Routine to initialise vert_vdistrib box properties ****************************************************/
 void set_up_vvdistrib(MSEBoxModel *bm)
 {
-	int b, k, sp, ij;
+	int b = 0, k = 0, sp = 0, ij = 0;
 
 	/* Initialise vert_vdistrib */
     for(b=0; b<bm->nbox; b++) {
@@ -841,11 +841,10 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 	return;
 }
 
-
-
-void AllocateArrayMemory(MSEBoxModel *bm)
+/* Routine to initialise box model arrays ****************************************************************/
+void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 {
-	int  sp, pred, prey, i, b, k, nyr, nid, ij, totout, totfluxout, nreg;
+	int  sp = 0, pred = 0, prey = 0, i = 0, b = 0, k = 0, nyr = 0, nid = 0, ij = 0, totout = 0, totfluxout = 0, nreg = 0;
 
 	/* First those for the biological parts of the model structure */
 	bm->SP_prms = AllocInit2DArrayDouble(tot_prms,bm->K_num_tot_sp, 0.0);
@@ -1277,8 +1276,8 @@ entry_type indicates what parameter assertion checks have to be made
 */
 int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, int *size, int verifsize)
 {
-	int i, sized;
-	double sum, base, diff;
+	int i = 0, sized = 0;
+	double sum = 0, base = 0, diff = 0;
 	int ans = 1;
 
 	ans = readkeyprm_darray(fp, key, p, size);

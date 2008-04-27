@@ -104,16 +104,16 @@ format (roughly written in CDL).
 *********************************************************************/
 void readBMphysInfo(int fid, MSEBoxModel *bm)
 {
-    int ndims;      /* Number of dimensions */
-    int nvars;      /* Number of variables */
-    int ngatts;     /* Number of global attributes */
-    int recdim;     /* ID of unlimited dimension */
-    int t_id;       /* Dimension ids */
-    int b_id;
-    int z_id;
-    long n;
+    int ndims = 0;      /* Number of dimensions */
+    int nvars = 0;      /* Number of variables */
+    int ngatts = 0;     /* Number of global attributes */
+    int recdim = 0;     /* ID of unlimited dimension */
+    int t_id = 0;       /* Dimension ids */
+    int b_id = 0;
+    int z_id = 0;
+    long n = 0;
     nc_type ty;
-    int len;
+    int len = 0;
 
     if( verbose > 1 )
 		fprintf(stderr,"Entering readBMphysInfo\n");
@@ -198,7 +198,7 @@ void readBMphysInfo(int fid, MSEBoxModel *bm)
  ****/
 void freeBMphysInfo(MSEBoxModel *bm)
 {
-int n=0;
+	int n=0;
 
     /* Deallocate memory for vertical arrays */
     for(n=0; n<bm->nbox; n++) {
@@ -218,7 +218,7 @@ int n=0;
 
 void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype)
 {
-    int i;
+    int i = 0;
     nc_type dt;
     int dim[3];
 
@@ -463,9 +463,9 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp)
 {
     long start[3];
     long count[3];
-    int b;
-	long n;
-    int id;
+    int b = 0;
+	long n = 0;
+    int id = 0;
     short *topk;
 	short *numnz;
     FPTYPE *fptmp;
@@ -654,7 +654,7 @@ void writeBMphysData(int fid, int dump, MSEBoxModel *bm, int dtype)
 	FPTYPE **valvflux;
 	FPTYPE **valdz;
 	FPTYPE **valvol;
-    int b, k, kdiff;
+    int b = 0, k = 0, kdiff = 0;
 
     if( verbose > 0)
 		fprintf(stderr,"Entering writeBMphysData\n");

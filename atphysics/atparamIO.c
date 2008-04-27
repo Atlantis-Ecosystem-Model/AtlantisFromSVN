@@ -59,7 +59,7 @@
 
 void readRunParams(char *name, MSEBoxModel *bm)
 {
-	int counter, sp;
+	int counter = 0, sp = 0;
     FILE *fp;
 	char *init_scalars = "init_scalar";
 	double *init_scalari;

@@ -108,8 +108,8 @@ Main run routine
 int main(int argc, char *argv[])
 {
     MSEBoxModel bm;
-	double dtscale;
-    int b, halt;
+	double dtscale = 0;
+    int b = 0, halt = 0;
 	//int rit;
     double **yp;
     double **yf;

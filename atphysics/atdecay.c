@@ -38,9 +38,9 @@ double (*decay)(double c, double k, double dt);
 
 void decayBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 {
-    int b;
-    int k;
-    int n;
+    int b = 0;
+    int k = 0;
+    int n = 0;
 	int allowsed = bm->decay_sed;
     int allowwc = bm->decay_wc;
 	double dt = bm->dt;

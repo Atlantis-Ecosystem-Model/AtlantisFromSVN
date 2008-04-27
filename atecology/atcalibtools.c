@@ -34,8 +34,8 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
  *  Outputs:
  *   totden:	tot numbers for each vertebrate group in each cohort
  */
-	int ij, k, n, sp, den;
-	double diff, buffsize, totold, totnew;
+	int ij = 0, k = 0, n = 0, sp = 0, den;
+	double diff = 0, buffsize = 0, totold = 0, totnew = 0;
 
 	/* Initialise the totden matrix */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){ 
@@ -95,6 +95,8 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 	}
 
 	/* Output results */
+	totold = 0;
+	totnew = 0;
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		totold = 0;	// Not sure if this is the correct place for these to get set.
 		totnew = 0;
@@ -133,13 +135,14 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 	char keyless[BMSLEN];
 	char keymore[BMSLEN];
 	char key[BMSLEN];
-	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, spmig, flag_sp,
-		maxstock_id, i, recdate, spmigrate, age_mat, pid; 
+	int ij = 0, k = 0, n = 0, sn = 0, rn = 0, den = 0, sp = 0, prey = 0, preyage = 0, chrtstage = 0, 
+		preychrt = 0, spmig = 0, flag_sp = 0, maxstock_id = 0, i = 0, recdate = 0, spmigrate = 0,
+		age_mat = 0, pid = 0; 
 	int ncells = bm->nbox;
 	int ncohorts = bm->K_num_cohorts;
 	int nvertsp = bm->K_num_vert_sp;
 	int ntotsp = bm->K_num_tot_sp;
-	double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize;
+	double sp_abund = 0, sum_prop = 0, totrec = 0, totrecold = 0, sp_AgeClassSize = 0;
 
 	if(!bm->flaggape && !bm->flagchecksize && !bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
 		return;

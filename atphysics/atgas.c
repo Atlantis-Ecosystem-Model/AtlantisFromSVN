@@ -82,7 +82,7 @@ struct
 
 void gasExchange(MSEBoxModel *bm, FPTYPE ***newwc)
 {
-    int b;
+    int b = 0;
     static int first = 1;
 
 	if( verbose )
@@ -90,8 +90,8 @@ void gasExchange(MSEBoxModel *bm, FPTYPE ***newwc)
 
     /* Initialisation - Loop to find tracer indices for each gas */
     if( first ) {
-	int i;
-	int id;
+	int i = 0;
+	int id = 0;
 
 	for(i=0; gaslist[i].name != NULL; i++) {
 	    id = trIndex(bm->tinfo, bm->ntracer, gaslist[i].name);

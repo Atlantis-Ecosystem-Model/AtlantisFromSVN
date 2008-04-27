@@ -43,8 +43,8 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
    dump;          dump number in netCDF file
 */
 {
-    int fid;
-    int b;
+    int fid = 0;
+    int b = 0;
 
     /* Clear the box model - this assumes that it doesn't
      * already contain valid data. If so, allocated memory should

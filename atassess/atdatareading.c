@@ -53,7 +53,7 @@
 void InitDataArray(MSEBoxModel *bm)
 /* This initialises the data array */
 {
-	int b, k, j, chrt;
+	int b = 0, k = 0, j = 0, chrt = 0;
 
 	if( (verbose > 1) )
 		fprintf(stderr,"Initialise data arrays\n");
@@ -87,8 +87,8 @@ As assumes only want info per area, with no consideration of depth,
 values are read in and averaged or totalled ignoring depth structure.
 */
 {
-    int b, k, z, smtopk, ij, nf;
-	double sed_dz;
+    int b = 0, k = 0, z = 0, smtopk = 0, ij = 0, nf = 0;
+	double sed_dz = 0;
 	
 	for(b=0; b<bm->nbox; b++){
 		if( bm->boxes[b].type != BOUNDARY ) {

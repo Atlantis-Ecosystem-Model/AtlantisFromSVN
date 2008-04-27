@@ -97,16 +97,16 @@ values for each epi.
 void
 readBMEpiInfo(int fid, MSEBoxModel *bm)
 {
-    int ndims;      /* Number of dimensions */
-    int nvars;      /* Number of variables */
-    int ngatts;     /* Number of global attributes */
-    int recdim;     /* ID of unlimited dimension */
-    int t_id;       /* Dimension ids */
-    int b_id;
+    int ndims = 0;      /* Number of dimensions */
+    int nvars = 0;      /* Number of variables */
+    int ngatts = 0;     /* Number of global attributes */
+    int recdim = 0;     /* ID of unlimited dimension */
+    int t_id = 0;       /* Dimension ids */
+    int b_id = 0;
     int dims[MAX_NC_DIMS];
     int *idlist;
-    long n;
-    int i;
+    long n = 0;
+    int i = 0;
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE | NC_FATAL;
@@ -214,7 +214,7 @@ Routine to write epibenthic info to general data file
 ***************************************************************************************/
 void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype)
 {
-    int i;
+    int i = 0;
     nc_type dt;
     int dim[2];
 
@@ -265,11 +265,11 @@ is done here.
 *********************************************************************/
 void readBMEpiData(int fid, int dump, MSEBoxModel *bm)
 {
-    int i;
+    int i = 0;
     FPTYPE *val;
     long start[2];
     long count[2];
-    long n;
+    long n = 0;
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE | NC_FATAL;
@@ -332,7 +332,7 @@ is done here.
 *********************************************************************/
 void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype)
 {
-    int i;
+    int i = 0;
     FPTYPE *val;
     long start[2];
     long count[2];

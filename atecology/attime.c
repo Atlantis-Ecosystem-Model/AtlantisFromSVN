@@ -42,7 +42,7 @@ void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 	int thisflagday = bm->flagday;
 	int newflagday = 0;
 	int totnz = bm->wcnz + bm->sednz;
-	int i, j;
+	int i = 0, j = 0;
  
 	if(verbose > 1)
 		printf("checking the time\n");
@@ -210,8 +210,8 @@ present to ensure some daylight hours.
 **/
 int TimeODay(double modeldt, double startday, double nowday)
 {
-	int daytime, dayswitch;
-	double timeleft;
+	int daytime = 0, dayswitch = 0;
+	double timeleft = 0;
 	
 	daytime = 1;
 	timeleft = nowday - startday;

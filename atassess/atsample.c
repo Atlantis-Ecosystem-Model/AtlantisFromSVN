@@ -49,7 +49,7 @@
 void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 {
 
-	int datain, nt;
+	int datain = 0, nt = 0;
 
 	nt = (int)(bm->dt/86400.0);
 

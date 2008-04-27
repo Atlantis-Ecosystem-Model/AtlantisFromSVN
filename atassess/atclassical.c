@@ -41,8 +41,8 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp)
 /* This routine calls the appropriate classical assessment method
 (if there is one) for each fished species */
 {
-	int sp, assess_flag_sp, assess_bootstrap_sp, indx, flag_sp;
-	double mort_sp, pmodel_sp, top_pcnt, bot_pcnt;
+	int sp = 0, assess_flag_sp = 0, assess_bootstrap_sp = 0, indx = 0, flag_sp = 0;
+	double mort_sp = 0, pmodel_sp = 0, top_pcnt = 0, bot_pcnt = 0;
 
 	for(indx=0; indx<bm->K_num_fished_sp; indx++){
 
@@ -111,10 +111,11 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 */
 {
 	
-	int i, j, nbs, icnt, ipnt, Yr, age, nfunk, Ilow, Ndim, low_p, high_p, med_p, 
-		indxm, indxt, indxb;
-	double yr_effort, r_est, K_est, B_est, q_est, MSY_med, BMSY, FMSY, Effort_MSY,
-		Fmax, Effort_max;
+	int i = 0, j = 0, nbs = 0, icnt = 0, ipnt = 0, Yr = 0, age = 0, nfunk = 0, Ilow = 0, Ndim = 0, low_p = 0, high_p = 0, med_p = 0, 
+		indxm = 0, indxt = 0, indxb = 0;
+	double yr_effort = 0, r_est = 0, K_est = 0, B_est = 0, q_est = 0, MSY_med = 0, BMSY = 0, FMSY = 0, Effort_MSY = 0,
+		Fmax = 0, Effort_max = 0;
+
 	/* Sums of squares */
 	double SS = MAXDOUBLE;
 	double GRD = 1.2;
@@ -323,8 +324,9 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 void ProdCalc(int ndim, int sp, int nchrt, int YrMax, double prm_sp, FILE *ofp)
 /* Calculate all aspects of production model, estimate biomass and cpue so can calculate SS */
 {
-	int Yr, model_state, p_dynamic, q_dynamic;
-	double r, K, B0, step1, step2, step3, Biom_estimate, p, avgq, q, qinc;
+	int Yr = 0, model_state = 0, p_dynamic = 0, q_dynamic = 0;
+	double r = 0, K = 0, B0 = 0, step1 = 0, step2 = 0, step3 = 0, 
+		Biom_estimate = 0, p = 0, avgq = 0, q = 0, qinc = 0;
 
 	/* Determine production model assumptions being used 
 	prm_sp = 0: Constant q and p
@@ -436,8 +438,8 @@ void ProdFunkVal(int ndim, int sp, int nchrt, int YrMax, double *SS)
 Not using sum of squares, bur using log likelihood - as suggested in Chapter 10
 of Modelling and Quantitative Methods in Fisheries by Malcolm Haddon */
 {
-	int Yr;
-	double Nval, Lval, SSQval, SSavg, Error;
+	int Yr = 0;
+	double Nval = 0, Lval = 0, SSQval = 0, SSavg = 0, Error = 0;
 
 	*SS = 0;
 
@@ -475,9 +477,10 @@ supplied by Andre Punt.
 prm_sp in this case is natural mortality (M) for use in VPA calculations
 */
 {
-	int chrt, i, j, nbs, icnt, ipnt, Yr, age, nfunk, Ilow, low_p, high_p, med_p, 
-		indxm, indxt, indxb, pchrt, assess_failed;
-	double yr_effort, top_biom, bot_biom, med_biom;
+	int chrt = 0, i = 0, j = 0, nbs = 0, icnt = 0, ipnt = 0, Yr = 0, age = 0, nfunk = 0, Ilow = 0, low_p = 0, high_p = 0, med_p = 0, 
+		indxm = 0, indxt = 0, indxb = 0, pchrt = 0, assess_failed = 0;
+	double yr_effort = 0, top_biom = 0, bot_biom = 0, med_biom = 0;
+	
 	/* Sums of squares */
 	double SS = MAXDOUBLE;
 	double GRD = 1.2;
@@ -675,7 +678,7 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 void BackCalc(int ndim, int nchrt, int YrMax, double prm_sp)
 /* For VPA assessment, back project for all ages and years */
 {
-	int Yr, age;
+	int Yr = 0, age = 0;
  
 	for(Yr=YrMax; Yr>0; Yr--){
 		for(age=1; age<nchrt-1; age++){
@@ -690,8 +693,8 @@ void BackCalc(int ndim, int nchrt, int YrMax, double prm_sp)
 
 void SolvePlus(int Yr, int nchrt, int ndim, double M_sp)
 {
-	double Fmin, Fmax, Nmax1, Nmax2, Nproj, Nhit, FF, ZZ;
-	int II;
+	double Fmin = 0, Fmax = 0, Nmax1 = 0, Nmax2 = 0, Nproj = 0, Nhit = 0, FF = 0, ZZ = 0;
+	int II = 0;
 
 	Fmin = 0;
 	Fmax = 3;
@@ -721,8 +724,8 @@ void SolvePlus(int Yr, int nchrt, int ndim, double M_sp)
 void SolveBack(int Yr, int age, int ndim, double M_sp)
 /* Back projection */
 {
-	double ZZ, FF, Fmin, Fmax, Nback, CTarg, CProj;
-	int II;
+	double ZZ = 0, FF = 0, Fmin = 0, Fmax = 0, Nback = 0, CTarg = 0, CProj = 0;
+	int II = 0;
 
 	Fmin = 0;
 	Fmax = 3;
@@ -748,8 +751,8 @@ void SolveBack(int Yr, int age, int ndim, double M_sp)
 void VPAFunkVal(int ndim, int nchrt, int YrMax, double *SS)
 /* This routine calculates sum of squares for VPA model fit */
 {
-	int age, Yr;
-	double Qval, Nval, Error;
+	int age = 0, Yr = 0;
+	double Qval = 0, Nval = 0, Error = 0;
 
 	*SS = 0;
 	
@@ -894,14 +897,17 @@ CPUEstart
 */
 void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 {
-	double tempF, calcM, calcF, calcZ, spawn_biom1, spawn_biom2, tempF2, BrefC, sp_SN,
-		weight, V, M, num_rec1, num_rec2, calcB1, calcB2, minend_N, maxend_N, clear,
-		Fcurr, BrefA, reldiff, ratiodiff, diff, currentcatch, currenteffort, this_N,
-		this_CPUE, current_slope, E1_sp, start_N, end_N, catch_N, popratio, totDead_N,
-		calcE, calcB, calcC, step1, step2, sp_RN, tbiom1, tbiom2;
-	int chrt, z, ai, na, nc, nyr, not_done, nf, ij, ny, reset_yes, do_debug,
-		nc_remain, yrs_included, minnc, min_remain, maxnc, max_remain, thisai,
-		oldest_age, youngest_age, testai, all_done, pred, counter;
+	double tempF = 0, calcM = 0, calcF = 0, calcZ = 0, spawn_biom1 = 0, spawn_biom2 = 0,
+		tempF2 = 0, BrefC = 0, sp_SN = 0, weight = 0, V = 0, M = 0, num_rec1 = 0,
+		num_rec2 = 0, calcB1 = 0, calcB2 = 0, minend_N = 0, maxend_N = 0, clear = 0,
+		Fcurr = 0, BrefA = 0, reldiff = 0, ratiodiff = 0, diff = 0, currentcatch = 0,
+		currenteffort = 0, this_N = 0, this_CPUE = 0, current_slope = 0, E1_sp = 0,
+		start_N = 0, end_N = 0, catch_N = 0, popratio = 0, totDead_N = 0, calcE = 0,
+		calcB = 0, calcC = 0, step1 = 0, step2 = 0, sp_RN = 0, tbiom1 = 0, tbiom2 = 0;
+	int chrt = 0, z = 0, ai = 0, na = 0, nc = 0, nyr = 0, not_done = 0, nf = 0, ij = 0,
+		ny = 0, reset_yes = 0, do_debug = 0, nc_remain = 0, yrs_included = 0, minnc = 0,
+		min_remain = 0, maxnc = 0, max_remain = 0, thisai = 0, oldest_age = 0,
+		youngest_age = 0, testai = 0, all_done = 0, pred = 0, counter = 0;
 	double Balpha = bm->NAssess[sp][est_balpha_id];
 	double Bbeta = bm->NAssess[sp][est_bbeta_id];
 	double KWSR_sp = bm->SP_prms[sp][KWSR_id];
@@ -1260,7 +1266,7 @@ double funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp,
 {
 	int age, i;
 	double SS = 0;
-	double ans;
+	double ans = 0;
 
 	switch(funkflag){
 	case no_assess:	/* No assessment */
@@ -1326,8 +1332,8 @@ void LinearRegression(int funkflag, int sp, double *X, int ndim, double **P, dou
 /* This routine fits a linear regression model of the form Y = A1 + A2*X by doing
 least squares minimisation using amoeba */
 {
-	int i, j, nfunk, Ilow;
-	double SS;
+	int i = 0, j = 0, nfunk = 0, Ilow = 0;
+	double SS = 0;
 	double GRD = 1.2;
 
 	/* Assumes X already initialised so set up tolerances and gridding */
@@ -1381,8 +1387,8 @@ least squares minimisation using amoeba */
 void RegressionFunkVal(int ndim, int YrMax, double *X, double *SS)
 /* Routine calculating sums of squares for linear regression line  y = a + bx */
 {
-	int Yr;
-	double a, b, y, Error;
+	int Yr = 0;
+	double a = 0, b = 0, y = 0, Error = 0;
 
 	a = X[0];
 	b = X[1];
@@ -1401,8 +1407,8 @@ void RegressionFunkVal(int ndim, int YrMax, double *X, double *SS)
 void RegressionCPUEFunkVal(int ndim, int nid, int YrMax, double *X, double *SS)
 /* Routine calculating sums of squares for linear regression line  y = a + bx */
 {
-	int Yr;
-	double a, b, y, Error;
+	int Yr = 0;
+	double a = 0, b = 0, y = 0, Error = 0;
 
 	a = X[0];
 	b = X[1];
@@ -1422,7 +1428,7 @@ void RegressionCPUEFunkVal(int ndim, int nid, int YrMax, double *X, double *SS)
 void CalcPercentile(double *EstToSort, double *SortedResults, int *SortRank, int nbs, 
 					int nchrt, int YrMax)
 {
-	int i, j, rank, indx;
+	int i = 0, j = 0, rank = 0, indx = 0;
 
 	/* Sort in descending order */
 	/* Initialise the sort */
@@ -1453,13 +1459,16 @@ rules in dynamic effort model
 */
 void Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp)
 {
-	int na, nc, nyr, not_done, nf, ij, ny, reset_yes, nreset1, nreset2, do_debug,
-		va50, va95, nageclass, nagemat, nid, counter, tier, update_date, sp_AgeClassSize;
-	double tempF, spawn_biom2, weight, V, M, num_rec2, calcZ, calcF, spawn_biom1, num_rec1, 
-		calcB2, Fcurr, BrefA, reldiff, ratiodiff, diff, natDead_N, sp_SN, sp_RN, calcB1,
-		currentcatch, currenteffort, this_CPUE, current_slope, start_N, calcM, tbiom1,
-		catch_N, Balpha, Bbeta, KWSR_sp, KWRR_sp, temp, mort_scale, KSPA_sp, FSP_sp,
-		tempF2, BrefC, tbiom2, prevF, prevF2, prevR, prevR2, avgF;
+	int na = 0, nc = 0, nyr = 0, not_done = 0, nf = 0, ij = 0, ny = 0, reset_yes = 0,
+		nreset1 = 0, nreset2 = 0, do_debug = 0, va50 = 0, va95 = 0, nageclass = 0,
+		nagemat = 0, nid = 0, counter = 0, tier = 0, update_date = 0, sp_AgeClassSize = 0;
+	double tempF = 0, spawn_biom2 = 0, weight = 0, V = 0, M = 0, num_rec2 = 0, calcZ = 0,
+		calcF = 0, spawn_biom1 = 0, num_rec1 = 0, calcB2 = 0, Fcurr = 0, BrefA = 0,
+		reldiff = 0, ratiodiff = 0, diff = 0, natDead_N = 0, sp_SN = 0, sp_RN = 0, calcB1 = 0,
+		currentcatch = 0, currenteffort = 0, this_CPUE = 0, current_slope = 0,
+		start_N = 0, calcM = 0, tbiom1 = 0,	catch_N = 0, Balpha = 0, Bbeta = 0,
+		KWSR_sp = 0, KWRR_sp = 0, temp = 0, mort_scale = 0, KSPA_sp = 0, FSP_sp = 0,
+		tempF2 = 0, BrefC = 0, tbiom2 = 0, prevF = 0, prevF2 = 0, prevR = 0, prevR2 = 0, avgF = 0;
 
 	if(bm->debug && (bm->debug == debug_assess))
 		do_debug = 1;

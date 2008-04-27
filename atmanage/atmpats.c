@@ -34,8 +34,8 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	int nfleets = bm->K_num_fisheries;
 	int ncells = bm->nbox;
 	int nfished = bm->K_num_fished_sp;
-	int fishery_id, flagfcmpa, thisday, b, ij, nyr, nyears, loading_done, sp, 
-		flagmanage, flagtriptrigger;
+	int fishery_id = 0, flagfcmpa = 0, thisday = 0, b = 0, ij = 0, nyr = 0, nyears = 0, loading_done = 0, sp = 0, 
+		flagmanage = 0, flagtriptrigger = 0;
 
 	nyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
 
@@ -545,8 +545,8 @@ void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nfleets = bm->K_num_fisheries;
 	int ncells = bm->nbox;
-	int nyr, ij, b, fishery_id, list_needed, nyears, boxkey_id, ts_id;
-	double this_t, tsEvaled;
+	int nyr = 0, ij = 0, b = 0, fishery_id = 0, list_needed = 0, nyears = 0, boxkey_id = 0, ts_id = 0;
+	double this_t = 0, tsEvaled = 0;
 
 	nyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
 

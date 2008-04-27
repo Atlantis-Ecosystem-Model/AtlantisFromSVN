@@ -225,8 +225,7 @@ A 2 indicates no preference, 1 = day and 0 = night.
 void BioActive(MSEBoxModel *bm, FILE *llogfp)
 
 {
-	int nsp, flag_sp_day, do_anyway;
-	do_anyway = 0;
+	int nsp = 0, flag_sp_day = 0, do_anyway = 0;
 
 	if(verbose > 1)
 		printf("Activity patterns determined\n");
@@ -252,19 +251,19 @@ void BioActive(MSEBoxModel *bm, FILE *llogfp)
 **/
 void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogfp)
 {
-	int     ij, FlagModel, k, oceanic_only, totnumvar, diagstatvar, stopij;
-	double	*Y1,	 /*Pointer to initial variables of a WC cell */
-			*Y2,	 /*Pointer to initial variables of a Sm cell */
-			*Y3,	 /*Pointer to initial variables of epibenthos */
-			*Y4,	 /*Pointer to initial variables of diagnostics */
-			*Y5;	 /*Pointer to initial variables of fisheries statistics */
+	int     ij = 0, FlagModel = 0, k = 0, oceanic_only = 0, totnumvar = 0, diagstatvar = 0, stopij = 0;
+	double	*Y1 = 0,	 /*Pointer to initial variables of a WC cell */
+			*Y2 = 0,	 /*Pointer to initial variables of a Sm cell */
+			*Y3 = 0,	 /*Pointer to initial variables of epibenthos */
+			*Y4 = 0,	 /*Pointer to initial variables of diagnostics */
+			*Y5 = 0;	 /*Pointer to initial variables of fisheries statistics */
 	double midpoint = pBox->inside.y;
-	double sedC, ratioC, next_cell_depth;
+	double sedC = 0, ratioC = 0, next_cell_depth = 0;
 	int maxdeep = bm->wcnz;
 	int totaldeep = pBox->nz;
 	int  numwclayer = pBox->nz;	/* Number of cells in WC */
 	int  numsmlayer = pBox->sm.nz; 	/* Number of cells in Sm */
-	double  dzz, numsec = 86400.0;
+	double  dzz = 0, numsec = 86400.0;
 
 //	int den, cohort;
 	bm->max_depth = bm->maxwcbotz;
@@ -647,8 +646,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 		 double *Pool, double *NewPool, int maxdeep, int totaldeep, int nz, FILE *llogfp)
 
 {
-	int     ind_unstable_var =0,  pre_index=0, ij, kij;
-	double  dtsz, max_del, del, time_left, old_time_left;
+	int     ind_unstable_var = 0,  pre_index = 0, ij = 0, kij = 0;
+	double  dtsz = 0, max_del = 0, del = 0, time_left = 0, old_time_left = 0, dtstep = 0, old_local_pool = 0;
 
 	int numdynvar = diagstartvar;
 
@@ -812,20 +811,23 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			}
 
 			/* Do once per day first */
+			old_local_pool = local_Pool[ij];
 			if(it_count == 1){
-				if( Tolflag[ij] >= 2 )
+				if( Tolflag[ij] >= 2 ){
 					local_Pool[ij] = local_Pool[ij] + Netflux[ij]*tsz;
+					dtstep = tsz;
+				}
 			}
 			/* Do sensitive ones that are used to determine adaptive times step */
-			if( Tolflag[ij] < 2 )
+			if( Tolflag[ij] < 2 ){
 				local_Pool[ij] = local_Pool[ij] + Netflux[ij]*dtsz;
-
-			/**
-			if(ij == NH3_i || (strcmp(Varname[ij].name, "NH3  in wc") == 0) || (strcmp(Varname[ij].name, "NH3 in wc") == 0)){
-				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e\n",
-					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, local_Pool[ij]);
+				dtstep = dtsz;
 			}
-			**/
+
+			if(!(_finite(local_Pool[ij]))){
+				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e (old_pool: %e, flux: %e, dt: %e)\n",
+					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, local_Pool[ij], old_local_pool, Netflux[ij], dtstep);
+			}
 
 			/* If pool is less than minimum value then set it to the minimum value */
 			if( local_Pool[ij] < bm->min_pool ){
@@ -846,8 +848,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 
 			/**/
 			if(!(_finite(Netflux[ij])) || !(_finite(local_Pool[ij]))){
-				quit("day %e, box %d-%d %s: local_pool: %.16f, netflux: %.16f, (it_count %d)\n",
-					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, local_Pool[ij], Netflux[ij], it_count);
+				quit("day %e, box %d-%d %s: local_pool: %.16f, netflux: %.16f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n",
+					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, local_Pool[ij], Netflux[ij], it_count, old_local_pool, Netflux[ij], dtstep);
 			}
 			/**/
 		}

@@ -10,6 +10,9 @@
 
 			  2/10/2005 Added structure of Economics() routine
 
+			  14-04-2008 Beth Fulton
+				Moved bm->SUBFLEET_ECONprms weekly reinitialisation into the ns loop
+
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -26,7 +29,7 @@ Boxmodel annual economic routines
 */
 void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf, ns, sp, regid;
+	int nf = 0, ns = 0, sp = 0, regid = 0;
 
 	if(verbose > 1)
 		printf("Doing annual economics\n");
@@ -76,8 +79,8 @@ Boxmodel economic routines
 */
 void Economics(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf, ns, sp, trip_on;
-	trip_on = 1;
+	int nf = 0, ns = 0, sp = 0;
+	int trip_on = 1;
 
 	if(verbose > 1)
 		printf("Doing economics\n");
@@ -122,6 +125,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 		*/
 		trip_on = 0 ;
 	}
+
 	if((trip_on || bm->newweek) && bm->flagday){
 		Quota_trade(bm, llogfp);
 
@@ -140,9 +144,9 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
 					bm->QuotaAlloc[nf][ns][sp][boatcatch_id] = 0;
 				}
+				bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] = 0;
+				bm->SUBFLEET_ECONprms[nf][ns][discards_ind_id] = 0;
 			}
-			bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] = 0;
-			bm->SUBFLEET_ECONprms[nf][ns][discards_ind_id] = 0;
 		}
 	}
 	if(bm->newmonth){

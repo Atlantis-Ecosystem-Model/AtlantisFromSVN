@@ -59,8 +59,8 @@ Routine to update harvest performance measures
 
 void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
-	int b, sp, nf, k, is_cute, is_shark, is_hab, ij, nid;
-	double tot_sp_catch, totconflict, catch_ratio, sp_catch, max_ratio;
+	int b = 0, sp = 0, nf = 0, k = 0, is_cute = 0, is_shark = 0, is_hab = 0, ij = 0, nid = 0;
+	double tot_sp_catch = 0, totconflict = 0, catch_ratio = 0, sp_catch = 0, max_ratio = 0;
 	double dtscale = 86400.0 / bm->dt;
 
 	if(verbose > 0)
@@ -218,9 +218,9 @@ Routine to update management performance measures
 
 void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
-	int fishery_id, flagseasonal, ij, first_indx;
-	double season_impact, TAC_impact, MPA_impact, TEP_impact,
-		newindx, oldindx, mpa_enforce;
+	int fishery_id = 0, flagseasonal = 0, ij = 0, first_indx = 0;
+	double season_impact = 0, TAC_impact = 0, MPA_impact = 0, TEP_impact = 0,
+		newindx = 0, oldindx = 0, mpa_enforce = 0;
 
 	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
 		/* Access - running average of largest change in TAC for the fishery,
@@ -315,7 +315,7 @@ FILE * initPMeasureFile(MSEBoxModel *bm)
 
 void writePMeasure(FILE *fid, MSEBoxModel *bm)
 {
-    int sp, nf;
+    int sp = 0, nf = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write total biomass information\n");    
