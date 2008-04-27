@@ -126,19 +126,20 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
  *  cells and on the bottom of the bottom cell in water column
  */
 {
-	double  DepthBotm;  /* Depth from water surface to the current cell bottom */ 
-	int     ij;
+	double  DepthBotm = 0;  /* Depth from water surface to the current cell bottom */ 
+	int     ij = 0;
 	double	*Y1;		/*Pointer to initial variables of a WC cell */ 
 	double	Kd = 0;		/* Light Attenuation */
 	double  Io = 0;		/* Defult light depth - not used yet so set to zero */
-	double  dz;			/* depth of a cell */
-	double  lighttop, lightbot, lightsurf, midwater_dz;
-	double  MB, PL, PS, DON, DL, DR, DF;
+	double  dz = 0;			/* depth of a cell */
+	double  lighttop = 0, lightbot = 0, lightsurf = 0, midwater_dz = 0;
+	double  MB = 0, PL = 0, PS = 0, DON = 0, DL = 0, DR = 0, DF = 0;
 	double totdepth = pBox->botz;
 	int	numwclayer = pBox->nz;		/* Number of cells in WC */
 	int	numsmlayer = pBox->sm.nz;	/* Number of cells in Sm */	
 
-	double addepth, adfactor, derivative, KI_PL_aint, KI_PS_aint, KI_MB_aint, KI_DF_aint, ddepth;
+	double addepth = 0, adfactor = 0, derivative = 0, KI_PL_aint = 0, KI_PS_aint = 0, KI_MB_aint = 0,
+		KI_DF_aint = 0, ddepth = 0;
 
 	if(verbose > 1)
 		printf("Light levels are assessed\n");
@@ -298,11 +299,11 @@ conditions - adaptation calculated here.
 *******/
 void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 {
-	int     ij;
+	int     ij = 0;
 	double  smLayerThick;	/* Thickness of sediment layer */ 
 	double	*Y1,			/* Pointer to initial variables of a water column cell */ 
 			*Y2;			/* Pointer to initial variables of a sediment cell */ 
-	double  O2_bottomH2O, O2_sed, O2activity, irrigenh, turbenh, newO2;
+	double  O2_bottomH2O = 0, O2_sed = 0, O2activity = 0, irrigenh = 0, turbenh = 0, newO2 = 0;
 	int	numwclayer = pBox->nz;		/* Number of cells in WC */
 	int	numsmlayer = pBox->sm.nz;	/* Number of cells in Sm */	
 	
@@ -354,11 +355,11 @@ Calculate current temperature at current depth at curent time
 void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, 
 						   int clayer, double midpoint, int flagmodel, double *ansH2Otemp, FILE *llogfp)
 {
-	int i, now_change, past_change, checked_already;
+	int i = 0, now_change = 0, past_change = 0, checked_already = 0;
     double where = cell_depth;
-    double  surfH2Otemp, deepH2Otemp, basetemp, end_date, TmultA, TmultB,
-		Tstart, Tperiod, T_scale, base_salt, SmultA, SmultB, Sstart, Speriod,
-		S_scale, ansSalt, Vmult;
+    double  surfH2Otemp = 0, deepH2Otemp = 0, basetemp = 0, end_date = 0, TmultA = 0, TmultB = 0,
+		Tstart = 0, Tperiod = 0, T_scale = 0, base_salt = 0, SmultA = 0, SmultB = 0, Sstart = 0, Speriod = 0,
+		S_scale = 0, ansSalt = 0, Vmult = 0;
 	double	*Y1;		/* Pointer to initial variables of a WC cell */
 
 	Y1 = (double*) pBox->tr[clayer];

@@ -1798,6 +1798,11 @@ Parameter IDS for parameter arrays
 #define old_id 0
 #define now_id 1
 
+/* Quota price model ids */
+#define RichModel 0
+#define NZmodel 1
+#define NoPrice 2
+
 /* Net returns ids */
 #define immed_id 0
 #define fut_id 1
@@ -4086,7 +4091,7 @@ void	writeBMSummaryInfo(int fid, MSEBoxModel *bm);
 void	writeBMSummaryData(int fid, int dump, MSEBoxModel *bm);
 
 /* Initialisation prototypes */
-void	AllocateArrayMemory(MSEBoxModel *bm);
+void	AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp);
 void	Distance_to_Port(MSEBoxModel *bm);
 void    hydro_init(MSEBoxModel *bm);
 void    tempsalt_init(MSEBoxModel *bm);

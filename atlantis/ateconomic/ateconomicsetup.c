@@ -10,6 +10,9 @@
 				initEconomic(), FreeEconParamArrays(), readModelEconParameter()
 				and readEconValue()
 
+				16-04-2008 Beth Fulton
+					Fixed inQuota readin (in initEonomic) so ignores inactive subfleets and species
+					with no quota restrictions
 
 ************************************************************************************/
 
@@ -41,9 +44,10 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
  */ 
 {
 	char   economicsfile[120];
-	double this_catch, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC;
+	double this_catch = 0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0;
 	double divnumhr = 1.0 / 24.0;
-	int i, b, nf, ns, porti, home_port, mth, sp, spp_id, quitcheck, in_quota;
+	int i = 0, b = 0, nf = 0, ns = 0, porti = 0, home_port = 0, mth = 0, sp = 0, spp_id = 0, quitcheck = 0, in_quota = 0,
+		trade_sp = 0;
 	int maxmonth = 12;	
 	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series	
@@ -1531,21 +1535,32 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		/* Convert quotas to kg from tonnes and update catch_allowed for the first time step */
 		if(bm->FISHERYprms[i][flageffortmodel_id] > rec_econ_model){
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){				
+				bm->inQuota[i][sp] = 0;
 				spp_id = bm->SPid[sp];
 				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = 0;
-				for(b=0; b<bm->K_num_subfleet; b++){
+				for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
 					if(bm->QuotaAlloc[i][b][sp][owned_id] < 1000000000000.0)
 						bm->inQuota[i][sp] = 1;
 
+					/* Convert from tonnes to kg */
 					bm->QuotaAlloc[i][b][sp][owned_id] *= 1000.0;
 					bm->QuotaAlloc[i][b][sp][oldquota_id] = bm->QuotaAlloc[i][b][sp][owned_id];
-					bm->SP_FISHERYprms[spp_id][i][catch_allowed] += (bm->QuotaAlloc[i][b][sp][owned_id] * (kg_2_mg / bm->X_CN));
+					bm->TACamt[sp][i][now_id] += (bm->QuotaAlloc[i][b][sp][owned_id] * (kg_2_mg / bm->X_CN));
 				}
-				if(bm->SP_FISHERYprms[spp_id][i][catch_allowed] > bm->SP_FISHERYprms[sp][i][trip_lim_id])
-					bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->SP_FISHERYprms[sp][i][trip_lim_id];
-				bm->TACamt[sp][i][now_id] = bm->SP_FISHERYprms[sp][i][catch_allowed];
+
+				fprintf(llogfp,"Quota on %s is %e mg (%e kg) for %s\n", bm->spNAME[spp_id], bm->TACamt[sp][i][now_id], (bm->TACamt[sp][i][now_id] *  bm->X_CN * mg_2_kg), bm->fisheryNAME[i]);
+
+				trade_sp = (int)(bm->SP_FISHERYprms[sp][i][flagquota_id]);
+				if(trade_sp != bm->inQuota[i][sp]){
+					quit("How can the species be under quota but not tradeable? There must be a mismatch between TAC_F?? in harvest.prm and OwnQuotaF?? in econ.prm\n");
+				}
+				
+				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->TACamt[sp][i][now_id];
+				if(bm->SP_FISHERYprms[spp_id][i][catch_allowed] > bm->SP_FISHERYprms[spp_id][i][trip_lim_id])
+					bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->SP_FISHERYprms[spp_id][i][trip_lim_id];
 			}
 			for(sp=bm->K_num_fished_sp; sp<bm->K_num_impacted_sp; sp++){
+				spp_id = bm->SPid[sp];
 				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = MAXDOUBLE;
 				bm->TACamt[sp][i][now_id] = bm->SP_FISHERYprms[spp_id][i][catch_allowed];
 			}
@@ -10037,12 +10052,17 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 			if(in_quota && (bm->FISHERYprms[nf][flagrecfish_id] < 1)){
 				/* Don't count recfishing in this as only want commercial quota */
 				tot_TAC += bm->TACamt[sp][nf][now_id];
+
+				fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", bm->spNAME[sp], bm->fisheryNAME[nf], (bm->TACamt[sp][nf][now_id] * mg_2_kg * bm->X_CN), (tot_TAC * mg_2_kg * bm->X_CN));
+
 				for(i=0; i<bm->FISHERYprms[nf][nsubfleets_id]; i++){
 					tot_quota_owned += bm->QuotaAlloc[nf][i][sp][owned_id];
+
+					fprintf(llogfp,"%s by %s-%d owned: %e\n", bm->spNAME[sp], bm->fisheryNAME[nf], i, bm->QuotaAlloc[nf][i][sp][owned_id]);
 				}
 			}
 		}
-		fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", bm->spNAME[spp_id], tot_TAC, tot_quota_owned);
+		fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", bm->spNAME[spp_id], (tot_TAC * mg_2_kg * bm->X_CN), tot_quota_owned);
 		bm->SP_prms[spp_id][TACorig_id] = tot_quota_owned;
 	}
 	for(sp=bm->K_num_fished_sp; sp<bm->K_num_impacted_sp; sp++){
@@ -10161,8 +10181,8 @@ void setPortIndxNameID(MSEBoxModel *bm)
 void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 /* Initialise marginal profit and rent per month for subfleets */
 {
-	int nf, ns, sp, month, spp_id;
-	double rent_scale, tot_cash;
+	int nf = 0, ns = 0, sp = 0, month = 0, spp_id = 0;
+	double rent_scale = 0, tot_cash = 0;
 
 	for(month=0; month<12; month++){
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -10226,7 +10246,7 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 void InitialiseEconArrays(MSEBoxModel *bm)
 /* Initialise parameter arrays */
 {
-	int nf, ns, i, j, sp, b;
+	int nf = 0, ns = 0, i = 0, j = 0, sp = 0, b = 0;
 	int maxmonth = 12;	
 	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
 
@@ -17669,7 +17689,7 @@ double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valu
     Output: returned value of the parameter, or 0.0 if it's not found.
  */
 {
-    double	value, base, diff;
+    double	value = 0, base = 0, diff = 0;
     char	ch,  buf[200], seps[] = " ,\t\n";
     char	*varstr, *valuestr;
     int		buflen = 200;

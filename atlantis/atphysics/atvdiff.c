@@ -38,9 +38,9 @@
 /* Vertical mixing in the water column */
 void vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newval)
 {
-    int b;
-    int k;
-    int n;
+    int b = 0;
+    int k = 0;
+    int n = 0;
     double dt = bm->dt;
     double *c = d_alloc1d(bm->wcnz);
 

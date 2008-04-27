@@ -50,8 +50,8 @@ even or odd, respectively. This routine is used in combination with Lubacksub to
 linear equations or invert a matrix.
 */
 {
-	int i, imax, j, k;
-	double big, dum, sum, temp;
+	int i = 0, imax = 0, j = 0, k = 0;
+	double big = 0, dum = 0, sum = 0, temp = 0;
 	
 	/* Create local vectors */
 	double *vv = d_alloc1d(n);			// vv stores the implicit scaling of each row
@@ -122,8 +122,8 @@ right-hand side b. This routine takes into account the possibility that b will b
 many zero elements, so it is efficent for use in matrix inversion.
 */
 {
-	int i, ii, ip, j;
-	double sum;
+	int i = 0, ii = 0, ip = 0, j = 0;
+	double sum = 0;
 
 	ii = 0;
 
@@ -178,9 +178,9 @@ void Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, d
 	evaluations taken.
 	*/
 
-	int i,j, ilo, ihi, inhi;
+	int i = 0,j = 0, ilo = 0, ihi = 0, inhi = 0;
 	int mpts=ndim+1;
-	double ytry, ysave, sum, rtol;
+	double ytry = 0, ysave = 0, sum = 0, rtol = 0;
 	double *psum = d_alloc1d(ndim);  /* Temporary storage */
 
 	*nfunk = 0;
@@ -277,8 +277,8 @@ double amotry(double **p, double *y, double *psum, int ndim, int funkflag, int i
 /* Extrapolates by a factor fac through the face of the simplex across from the high point,
 tries it, and replaces the high point if the new point is better */
 {
-	int j;
-	double fac1, fac2, ytry;
+	int j = 0;
+	double fac1 = 0, fac2 = 0, ytry = 0;
 	double *ptry = d_alloc1d(ndim);  /* Temporary storage */
 
 	fac1 = (1.0 - fac) / ndim;

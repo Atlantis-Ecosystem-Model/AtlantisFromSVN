@@ -21,6 +21,10 @@
 
 			  27/9/2005 Added effort time series usage
 
+			  14-04-2008 Beth Fulton
+				 Added Kreg check in Visit_Council. Also corrected bim to bm->BiM.
+				 Also moved "Redo regional ratios" into sp loop given it needs sp index.
+
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -40,15 +44,15 @@ are carried out in Annual_Fisheries_Mgmt()
 */
 void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 {
-	double EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4, FCpressure, 
-		orig_FCpressure, fish_infringe, FCdisplaced, prop_pop_fish, localcell_vol, 
-		FC_likeREEF, FC_likeFLAT, FC_likeSOFT, FC_dempel, reef_area,
-		flat_area, soft_area, otherFC_likeREEF, otherFC_likeFLAT, totconflict,
-		otherFC_likeSOFT, otherFC_dempel, dempel_match, K_GearConflict,
-		conflict_contrib, active_scale;
-	int ij, k, sp, catid, nf, flagspeffortmodel, fishery_id, do_debug,
-		trigger_tripped, nid, flagmanage, end_trigger_tripped, diff, relk,
-		new_fish_loc, nstock, sp_stock_type, crunch_id, do_debug_nf;
+	double EFF_scale1 = 0, EFF_scale2 = 0, EFF_scale3 = 0, EFF_scale4 = 0, FCpressure = 0, 
+		orig_FCpressure = 0, fish_infringe = 0, FCdisplaced = 0, prop_pop_fish = 0, localcell_vol = 0, 
+		FC_likeREEF = 0, FC_likeFLAT = 0, FC_likeSOFT = 0, FC_dempel = 0, reef_area = 0,
+		flat_area = 0, soft_area = 0, otherFC_likeREEF = 0, otherFC_likeFLAT = 0, totconflict = 0,
+		otherFC_likeSOFT = 0, otherFC_dempel = 0, dempel_match = 0, K_GearConflict = 0,
+		conflict_contrib = 0, active_scale = 0;
+	int ij = 0, k = 0, sp = 0, catid = 0, nf = 0, flagspeffortmodel = 0, fishery_id = 0, do_debug = 0,
+		trigger_tripped = 0, nid = 0, flagmanage = 0, end_trigger_tripped = 0, diff = 0, relk = 0,
+		new_fish_loc = 0, nstock = 0, sp_stock_type = 0, crunch_id = 0, do_debug_nf = 0;
 	int ncells = bm->nbox;
 	double  record_period = (bm->t - (bm->tfishout - bm->toutfinc)) + 1;
 	
@@ -485,10 +489,12 @@ Returns a scalar to adjust realised effort by to take into account TAC issues
 */
 double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp)
 {
-	int sp, nstock, max_sp, taccount, sp_basket_mem, regtaccount, nreg, co_basket_sp, flagTACparticipate,
-		sp_no_adapt_mgmt, sp_stock_adapt_mgmt, sp_reg, sp_TAC_mgmt, sp_coTAC_mgmt, nf, cumTripLim_mgmt,
-		sp_basketTAC_mgmt, sp_regionalTAC_mgmt, nid, flag_commonpool_TAC, in_quota;
-	double TAC, basketCatch, regTAC_scale, regC_scale, baseEFF_scale1, baskEFF_scale1, regEFF_scale1, CumCatch;
+	int sp = 0, nstock = 0, max_sp = 0, taccount = 0, sp_basket_mem = 0, regtaccount = 0, nreg = 0, 
+		co_basket_sp = 0, flagTACparticipate = 0, sp_no_adapt_mgmt = 0, sp_stock_adapt_mgmt = 0, 
+		sp_reg = 0, sp_TAC_mgmt = 0, sp_coTAC_mgmt = 0, nf = 0, cumTripLim_mgmt = 0,
+		sp_basketTAC_mgmt = 0, sp_regionalTAC_mgmt = 0, nid = 0, flag_commonpool_TAC = 0, in_quota = 0;
+	double TAC = 0, basketCatch = 0, regTAC_scale = 0, regC_scale = 0, baseEFF_scale1 = 0, baskEFF_scale1 = 0,
+		regEFF_scale1 = 0, CumCatch = 0;
 	double EFF_scale1 = 1.0;
 
 	sp_no_adapt_mgmt = 0;
@@ -850,8 +856,9 @@ Returns scalar scaling effort to represent "drawn scenario" changes
 */
 double ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp)
 {
-	int flagspchangeEFF, EFF_num_changes, i, past_change, flagpulsefish,now_change, flag_use_preveffortmodel;
-	double step1, EFFperiod, EFFmultB, EFFmultA, EFFstart, end_date;
+	int flagspchangeEFF = 0, EFF_num_changes = 0, i = 0, past_change = 0, flagpulsefish = 0,
+		now_change = 0, flag_use_preveffortmodel = 0;
+	double step1 = 0, EFFperiod = 0, EFFmultB = 0, EFFmultA = 0, EFFstart = 0, end_date = 0;
 	double EFF_scale3 = 1.0;
 
 	flagspchangeEFF = (int)(bm->FISHERYprms[fishery_id][flagchangeEFF_id]);
@@ -950,8 +957,8 @@ Returns a scalar to adjust realised effort to take into account seasonal issues
 */
 double Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp)
 {
-	int flagseasonal, nreg, use_reg;
-	double fishstartday, fishendday;
+	int flagseasonal = 0, nreg = 0, use_reg = 0;
+	double fishstartday = 0, fishendday = 0;
 	double EFF_scale4 = 1.0;
 
 	flagseasonal = (int)(bm->FISHERYprms[fishery_id][flagseasonal_id]);
@@ -992,9 +999,9 @@ Returns fishing pressure in box ij
 double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel, 
 								 double prop_pop_fish, FILE *llogfp)
 {
-	int  flagfishhere, porti, chkbox, adjacent_to_effort, flagexplore, do_debug, sp, spcat;
-	double mEff_offset, mEffscale, mEff_max, mEff_a, FCweight, tempFCpressure, 
-		boxarea, FCtestpressure, das_effort, depth_constraint, ntarget, totFCweight;
+	int  flagfishhere = 0, porti = 0, chkbox = 0, adjacent_to_effort = 0, flagexplore = 0, do_debug = 0, sp = 0, spcat = 0;
+	double mEff_offset = 0, mEffscale = 0, mEff_max = 0, mEff_a = 0, FCweight = 0, tempFCpressure = 0, 
+		boxarea = 0, FCtestpressure = 0, das_effort = 0, depth_constraint = 0, ntarget = 0, totFCweight = 0;
 	double FCpressure = 0.0;
 	int ncells = bm->nbox;
 
@@ -1399,8 +1406,8 @@ Effort displacement - due to MPA locaiton or depletion of local stocks
 void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FCpressure,
 						 double *FCpressure, double *FCdisplaced, int *new_fish_loc, FILE *llogfp)
 {
-	int  nb, k, sp;
-	double prop_displaced, MPA_check, fishthere, maxfishthere, fishhere, mEff_thresh;
+	int  nb = 0, k = 0, sp = 0;
+	double prop_displaced = 0, MPA_check = 0, fishthere = 0, maxfishthere = 0, fishhere = 0, mEff_thresh = 0;
 
 	/* Initialise displaced effort magnitude and location  */
 	*FCdisplaced = 0;
@@ -1465,8 +1472,8 @@ Distance from each port to centre of each box in the model domain.
 */
 void Distance_to_Port(MSEBoxModel *bm)
 {
-	double xdiff, ydiff, step1;
-	int i, b;
+	double xdiff = 0, ydiff = 0, step1 = 0;
+	int i = 0, b = 0;
 
 	for(i=0; i<bm->K_num_ports; i++){
 		for(b=0; b<bm->nbox; b++){
@@ -1484,8 +1491,8 @@ Check for which MPAs are active on current day of the year
 */
 void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id, int trigger_tripped, int end_trigger_tripped)
 {
-	int flagfcmpa, ij;
-	double temp_scale, temp_scale2;
+	int flagfcmpa = 0, ij = 0;
+	double temp_scale = 0, temp_scale2 = 0;
 
 	flagfcmpa = (int)(bm->FISHERYprms[fishery_id][flagmpa_id]);
 				
@@ -1559,10 +1566,10 @@ Check effort cap
 */
 void Check_CAP(MSEBoxModel *bm, FILE *llogfp)
 {
-	int flagchangeCAP, ij, fishery_id, i, CAP_num_changes, now_change, 
-		past_change, b, flagcap, flagspeffortmodel, do_debug, do_debug_base;
-	double CAP_scale, cap, end_date, CAPmultA, CAPmultB, CAPstart,
-		CAPperiod, toteffort, allow_effort, effort_rescale;
+	int flagchangeCAP = 0, ij = 0, fishery_id = 0, i = 0, CAP_num_changes = 0, now_change = 0, 
+		past_change = 0, b = 0, flagcap = 0, flagspeffortmodel = 0, do_debug = 0, do_debug_base = 0;
+	double CAP_scale = 0, cap = 0, end_date = 0, CAPmultA = 0, CAPmultB = 0, CAPstart = 0,
+		CAPperiod = 0, toteffort = 0, allow_effort = 0, effort_rescale = 0;
 
 	if(bm->debug == debug_effort){
 		do_debug_base = 1;
@@ -1673,8 +1680,8 @@ explicitly in the economics library
 */
 void UpdatePortPopulation(MSEBoxModel *bm, FILE *llogfp)
 {
-	int porti, now_change, i, flagchangePOP, POP_num_changes, past_change;
-	double start_pop, POP_scale, end_date, POPmultA, POPmultB, POPstart, POPperiod;
+	int porti = 0, now_change = 0, i = 0, flagchangePOP = 0, POP_num_changes = 0, past_change = 0;
+	double start_pop = 0, POP_scale = 0, end_date = 0, POPmultA = 0, POPmultB = 0, POPstart = 0, POPperiod = 0;
 
 	for(porti=0; porti<bm->K_num_ports; porti++){
 		/* No check if active here as needn't be a commerical port to have recreational fishing pressure */
@@ -1724,13 +1731,14 @@ US management stype - cumualtive trip limits based off TAC, and once TAC exhaust
 */
 void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 {
-	int do_stuff, nf, nreg, sp, nid, tripped, overfished_sp, delay, implement_BiM, bim, ij,
-		correct_reg, nd, QuarterOfYear,in_box, flagTACparticipate, co_sp, co_sp2, co_TYPE,
-		check_companion, companion_ok, do_sp1, do_sp2, min_delay, flagfcmpa;
-	double regTAC_scale, regC_scale, biom_ratio, FCperiod, other_biTAC_reg, TAC, CumCatch,
-		catch_ratio, regTAC_scale_cosp, regTAC_scale_cosp2, regC_scale_cosp, regC_scale_cosp2,
-		TAC_cosp1, TAC_cosp2, CumCatch_cosp1, CumCatch_cosp2, prop_yr_changed, catch_ratio_cosp,
-		catch_ratio_cosp2;
+	int do_stuff = 0, nf = 0, nreg = 0, sp = 0, nid = 0, tripped = 0, overfished_sp = 0, delay = 0, implement_BiM = 0, 
+		bim = 0, ij = 0, correct_reg = 0, nd = 0, QuarterOfYear = 0,in_box = 0, flagTACparticipate = 0, co_sp = 0, 
+		co_sp2 = 0, co_TYPE = 0, check_companion = 0, companion_ok = 0, do_sp1 = 0, do_sp2 = 0, min_delay = 0, 
+		flagfcmpa = 0, Kreg = 0;
+	double regTAC_scale = 0, regC_scale = 0, biom_ratio = 0, FCperiod = 0, other_biTAC_reg = 0, TAC = 0, CumCatch = 0,
+		catch_ratio = 0, regTAC_scale_cosp = 0, regTAC_scale_cosp2 = 0, regC_scale_cosp = 0, regC_scale_cosp2 = 0,
+		TAC_cosp1 = 0, TAC_cosp2 = 0, CumCatch_cosp1 = 0, CumCatch_cosp2 = 0, prop_yr_changed = 0, catch_ratio_cosp = 0,
+		catch_ratio_cosp2 = 0;
 	
 	/** Only continue if relevant and in new bi-month period **/
 	if(bm->newmonth){
@@ -1758,8 +1766,18 @@ void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
+	/* Only continue if actually need to visit the council */
+	if(!do_stuff)
+		return;
+
+	/* FIX - need to generalise regional TAC so don't need to use this 2 region - north-south - assumption check */
+	if(bm->K_num_reg > 2)
+		Kreg = 2;
+	else
+		Kreg = bm->K_num_reg;
+
 	/* Check status vs TAC  and check vs list of overfished spp */
-	for(nreg=0; nreg<bm->K_num_reg; nreg++){
+	for(nreg=0; nreg<Kreg; nreg++){
 		for(sp=0; sp<bm->K_num_fished_sp; sp++){
 			nid = bm->SPid[sp];
 			regTAC_scale = bm->RegionalData[sp][nreg][reg_tac_id];
@@ -1967,20 +1985,18 @@ void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		/* Total combined % of total TAC */
-		bm->BiTAC_sp[bim][totalreg_id][sp][now_id] = bm->BiTAC_sp[bim][0][sp][now_id] + bm->BiTAC_sp[bim][1][sp][now_id];
-	}
+		bm->BiTAC_sp[bm->BiM][totalreg_id][sp][now_id] = bm->BiTAC_sp[bm->BiM][0][sp][now_id] + bm->BiTAC_sp[bm->BiM][1][sp][now_id];
 
-
-	/* Redo regional ratios - assumes only two regions and assumes using cumTAC management (US-like system) */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		if(bm->FISHERYprms[nf][flagmanage_id] == cumTACclosure_mgmt){
-			for(nreg=0; nreg<2; nreg++){
-				bm->RegionalData[sp][nreg][reg_tac_id] = bm->BiTAC_sp[bim][nreg][sp][now_id] / (bm->BiTAC_sp[bim][totalreg_id][sp][now_id] + small);
+		/* Redo regional ratios - assumes only two regions and assumes using cumTAC management (US-like system) */
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			if(bm->FISHERYprms[nf][flagmanage_id] == cumTACclosure_mgmt){
+				for(nreg=0; nreg<2; nreg++){
+					bm->RegionalData[sp][nreg][reg_tac_id] = bm->BiTAC_sp[bm->BiM][nreg][sp][now_id] / (bm->BiTAC_sp[bm->BiM][totalreg_id][sp][now_id] + small);
+				}
 			}
+			/* Reset closure notices */
+			bm->FISHERYprms[nf][closenotice_id] = 0;
 		}
-
-	/* Reset closure notices */
-		bm->FISHERYprms[nf][closenotice_id] = 0;
 	}
 
 	return;

@@ -46,7 +46,7 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **
 /* Overall routine called by physics() */
 void bioirrig(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 {
-    int b;
+    int b = 0;
 
 	if( verbose )
 		fprintf(stderr,"Entering bioirrig\n");
@@ -75,8 +75,8 @@ void bioirrig(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
  */
 void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
 {
-    int k;
-    int n;
+    int k = 0;
+    int n = 0;
     int tk = sm->topk;              /* Index of top sediment layer */
     double *c = d_alloc1d(sm->nz);  /* Temporary storage */
 
@@ -123,8 +123,8 @@ void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE 
 
 void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
 {
-    int k;
-    int n;
+    int k = 0;
+    int n = 0;
     double sum;
     int tk = sm->topk;                /* Index of top sediment layer */
     double wvol = bp->volume[0];      /* Volume of bottom water column layer */
@@ -237,8 +237,8 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 
 void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
 {
-    int k;
-    int n;
+    int k = 0;
+    int n = 0;
     double sum;
     int tk = sm->topk;                /* Index of top sediment layer */
     double wvol = bp->volume[0];      /* Volume of bottom water column layer */

@@ -49,12 +49,12 @@ void    writeExports(FILE *fp, MSEBoxModel *bm, FPTYPE ***dtr);
 /*********************************************************************/
 void transportBM(MSEBoxModel *bm, FPTYPE ***newwc)
 {
-    int totnz, diffnz;
-	int b;
-    int k, startk;
-    long d;
-    int n;
-	double k_transcale, k_transcale_final, exchange_amt, e;
+    int totnz = 0, diffnz = 0;
+	int b = 0;
+    int k = 0, startk = 0;
+    long d = 0;
+    int n = 0;
+	double k_transcale = 0, k_transcale_final = 0, exchange_amt = 0, e = 0;
     /* static FPTYPE **dvol; Volume of water added to each cell */
     /* static FPTYPE ***dtr; Mass of each tracer added to each cell */
     double tleft = bm->dt;
@@ -331,7 +331,7 @@ FILE * initExportFile(MSEBoxModel *bm)
 {
     FILE *fp;
     char *fname = "export.ts";
-    int n;
+    int n = 0;
 
     /* Create file */
     if( (fp=fopen(fname,"w")) == NULL )
@@ -362,7 +362,7 @@ FILE * initExportFile(MSEBoxModel *bm)
 
 void writeExports(FILE *fp, MSEBoxModel *bm, FPTYPE ***dtr)
 {
-    int n;
+    int n = 0;
 
     /* Write time */
     fprintf(fp,"%.10g",bm->t);

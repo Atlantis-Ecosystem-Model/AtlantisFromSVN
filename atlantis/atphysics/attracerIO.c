@@ -155,18 +155,18 @@ are, allocates memory and reads the tracer information.
 *********************************************************************/
 void readBMTracerInfo(int fid, MSEBoxModel *bm)
 {
-    int ndims;      /* Number of dimensions */
-    int nvars;      /* Number of variables */ 
-    int ngatts;     /* Number of global attributes */
-    int recdim;     /* ID of unlimited dimension */
-    int t_id;       /* Time dimension id */
-    int b_id;		/* Box dimension id */
-    int z_id;		/* Layer dimension id */
+    int ndims = 0;      /* Number of dimensions */
+    int nvars = 0;      /* Number of variables */ 
+    int ngatts = 0;     /* Number of global attributes */
+    int recdim = 0;     /* ID of unlimited dimension */
+    int t_id = 0;       /* Time dimension id */
+    int b_id = 0;		/* Box dimension id */
+    int z_id = 0;		/* Layer dimension id */
     int dims[MAX_NC_DIMS];
-    int *idlist;
-    long n;
-    int i;
-    int b;
+    int *idlist = 0;
+    long n = 0;
+    int i = 0;
+    int b = 0;
 
 	if( verbose > 1 )
 		fprintf(stderr,"Entering readBMTracerInfo\n");
@@ -432,7 +432,7 @@ Routine to write tracer info to general data file
 ***************************************************************************************/
 void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype)
 {
-    int i;
+    int i = 0;
     nc_type dt;
     int dim[3];
 
@@ -494,11 +494,11 @@ is done here.
 *********************************************************************/
 void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
 {
-    int i, sp, found_partial_match, this_sp;
+    int i = 0, sp = 0, found_partial_match = 0, this_sp = 0;
     FPTYPE **val;
     long start[3];
     long count[3];
-    long n;
+    long n = 0;
 	char *pdest;
 	char *pdestsp;
 	char denstr[] = "_Nums";
@@ -619,11 +619,11 @@ on whether fisheries or general data type.
 *********************************************************************/
 void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype)
 {
-    int i;
+    int i = 0;
     FPTYPE **val;
     long start[3];
     long count[3];
-    int n;
+    int n = 0;
 
 	if( verbose > 0)
 		fprintf(stderr,"Entering writeBMTracerData\n");

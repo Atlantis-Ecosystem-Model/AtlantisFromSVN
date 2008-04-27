@@ -39,8 +39,8 @@ double  advect_down(Box *bp, double dist, int n, FPTYPE **newwc);
 
 void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp)
 {
-    int b;
-    int n;
+    int b = 0;
+    int n = 0;
     static FPTYPE **masstosed = NULL;
 
 	if( verbose )
@@ -137,10 +137,10 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
  */
 void advect_up(Box *bp, double dist, int n, FPTYPE **newwc)
 {
-    double tm;    /* Total mass through top of each layer */
-    double bm;    /* Total mass through bottom of each layer */
+    double tm = 0;    /* Total mass through top of each layer */
+    double bm = 0;    /* Total mass through bottom of each layer */
     double botz = bp->botz;
-    int k;
+    int k = 0;
 
     /* Loop down through water column */
     tm = 0.0;
@@ -174,13 +174,13 @@ void advect_up(Box *bp, double dist, int n, FPTYPE **newwc)
  */
 double advect_down(Box *bp, double dist, int n, FPTYPE **newwc)
 {
-    double tm;    /* Total mass through top of each layer */
-    double bm;    /* Total mass through bottom of each layer */
+    double tm = 0;    /* Total mass through top of each layer */
+    double bm = 0;    /* Total mass through bottom of each layer */
     double topz = bp->gridz[bp->nz];
     double botz = bp->gridz[0];
-    double masstosed;
-    double d;
-    int k;
+    double masstosed = 0;
+    double d = 0;
+    int k = 0;
     
     /* Calculate mass through bottom of water column */
     d = min(dist, topz-botz);

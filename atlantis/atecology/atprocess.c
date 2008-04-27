@@ -61,7 +61,7 @@ Nutrient Limitation
 double Nutrient_Lim(int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe,
 					double KN_sp, double KS_sp, double KF_sp)
 {
-	double hN, xx;
+	double hN = 0, xx = 0;
 	int nut_case2 = nut_case;
 	
 	if(!micro_case){
@@ -132,7 +132,7 @@ Light Limitation
 */
 double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr)
 {
-	double hI;
+	double hI = 0;
 	
 	switch(light_case)
 	{
@@ -159,9 +159,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		 double EDR_sp, double KDEP_sp, int sp_feed_while_spawn, int sp_spawn_now,
 		 double chrt_mat, double *spPREYinfo, double *spGRAZEinfo, double *GrazeLive)
 {
-	int i, nid, pid, sppred_id, do_it;
-	double living_prey, tot_prey, living_prey_sq, tot_prey_sq, labdet, refdet,
-		CLEAR, step1, plant_prey, prey_avail, prey_active, graze_live;
+	int i = 0, nid = 0, pid = 0, sppred_id = 0, do_it = 0;
+	double living_prey = 0, tot_prey = 0, living_prey_sq = 0, tot_prey_sq = 0, labdet = 0, refdet = 0,
+		CLEAR = 0, step1 = 0, plant_prey = 0, prey_avail = 0, prey_active = 0, graze_live = 0, prey_eat = 0;
 
 	/* Initialise grazing terms and determine available biomass of each prey item */
 	living_prey = 0.0;
@@ -276,12 +276,13 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			}
 
 			/* determine biomass available */
-			EATINGinfo[i] = spPREYinfo[i] * prey_avail * prey_active;
-
+			prey_eat = spPREYinfo[i] * prey_avail * prey_active;
+			EATINGinfo[i] = prey_eat;
+			
 			/**/
 			if(_isnan(EATINGinfo[i])){
-				fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %e, spPREYinfo: %e, prey_avail: %e, prey_active: %e\n",
-					bm->spNAME[sp_id], cohort, bm->spNAME[nid], EATINGinfo[i], spPREYinfo[i], prey_avail, prey_active);
+				fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %e, spPREYinfo: %e, prey_avail: %e, prey_active: %e, prey_eat: %e\n",
+					bm->spNAME[sp_id], cohort, bm->spNAME[nid], EATINGinfo[i], spPREYinfo[i], prey_avail, prey_active, prey_eat);
 			}
 			/**/
 
@@ -504,7 +505,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 					   double *SPreleaseNH, double *SPprodnDL, double *SPprodnDR, 
 					   double *SPmortality, double KDEP_sp)
 { 
-	double SPmort, SPmortNH, SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET;
+	double SPmort = 0, SPmortNH = 0, SPgrazePB = 0, SPgrazeBB = 0, SPgrazeDR = 0, SPgrazeDL = 0, SPprodnDET = 0;
 	double mL_SP = bm->SP_prms[sp_id][mL_id] + mL_other;
 	double mQ_SP = bm->SP_prms[sp_id][mQ_id];
 
@@ -609,7 +610,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 						double *sp_uptakeSi, double *sp_uptakeFe, double *sp_lysis, 
 						double *sp_mortality, double *sp_maxPhagotrophy, double *hn_sp)
 {
-	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe;
+	double hN_sp = 0, hI_sp = 0, sp_grow = 0, scale_uptake = 0, uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0;
 	double mL_sp = bm->SP_prms[sp_id][mL_id] + mL_other;
 
 	/* Calculate limitation factors */
@@ -684,8 +685,8 @@ void Prey_Avail(int guild, double BO, double BD, double BC, double MBsed, double
 				double DCsed, double KDEP_sp, double sDLscale, double sDRscale, double sDCscale,
 				double *spPREYinfo, double *avail_BB)
 {
-	double avail_BO, avail_BD, avail_BC, avail_MB, avail_DLsed, avail_DRsed, avail_DCsed,
-		depth_scalar;
+	double avail_BO = 0, avail_BD = 0, avail_BC = 0, avail_MB = 0, avail_DLsed = 0, avail_DRsed = 0, avail_DCsed = 0,
+		depth_scalar = 0;
 	
 	/* Initialise */
 	avail_BO = 1.0;
@@ -733,7 +734,7 @@ Availability in the sediment
 */
 void Avail(int aerob_case, double sp, double Depth, double *avail_sp)
 {
-	double BotDpth, TopDpth, PercentDpth;
+	double BotDpth = 0, TopDpth = 0, PercentDpth = 0;
 
 	BotDpth = current_layer_sed*smLayerThick + smLayerThick;
 	TopDpth = current_layer_sed*smLayerThick;
@@ -789,7 +790,7 @@ Effects of oxygen (limitation)
 */
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp)
 {
-	double hO, xx, mm, effect, hO1, hO2;
+	double hO = 0, xx = 0, mm = 0, effect = 0, hO1 = 0, hO2 = 0;
 
 	switch(O2_case)
 	{
@@ -840,13 +841,13 @@ Invertebrate aging and reproduction in age structured vertebrates
 void Invertebrate_Reproduction(MSEBoxModel *bm, double *Pool, int wclayer, int maxdeep, 
 							   int totaldeep, int nz, FILE *llogfp)
 {
-	double jCEP, aCEP, juv_sp, ad_sp, biomass_terminal_class, biomass_newly_mature,
-		age_mature_adjustment, spawned_biomass, spawn_active, exist_active, ad_active,
-		juv_active, spawning_biomass, biomass_existing_juv, step1, step2, newjuvbiomass,
-		maturebiomass, KSPAWN_sp, PP_sp, BHalpha_sp, BHbeta_sp, sp_log_mult, Ralpha_sp,
-		Rbeta_sp, plankton, CHLa, jPWN, aPWN, yoysum, j_sp, a_sp;
-	int i, sp, sp_Spawn_Now, sp_Age_Now, spawnchrt, agechrt, recruit_sp, temp_sensitive_sp,
-		sp_active, flagSP, species, seperate_sp, jpid, pid, do_debug;
+	double jCEP = 0, aCEP = 0, juv_sp = 0, ad_sp = 0, biomass_terminal_class = 0, biomass_newly_mature = 0,
+		age_mature_adjustment = 0, spawned_biomass = 0, spawn_active = 0, exist_active = 0, ad_active = 0,
+		juv_active = 0, spawning_biomass = 0, biomass_existing_juv = 0, step1 = 0, step2 = 0, newjuvbiomass = 0,
+		maturebiomass = 0, KSPAWN_sp = 0, PP_sp = 0, BHalpha_sp = 0, BHbeta_sp = 0, sp_log_mult = 0, Ralpha_sp = 0,
+		Rbeta_sp = 0, plankton = 0, CHLa = 0, jPWN = 0, aPWN = 0, yoysum = 0, j_sp = 0, a_sp = 0;
+	int i = 0, sp = 0, sp_Spawn_Now = 0, sp_Age_Now = 0, spawnchrt = 0, agechrt = 0, recruit_sp = 0, temp_sensitive_sp = 0,
+		sp_active = 0, flagSP = 0, species = 0, seperate_sp = 0, jpid = 0, pid = 0, do_debug = 0;
 	int ij = bm->current_box;
 	int k = bm->current_layer;
 
@@ -1179,8 +1180,10 @@ get erroneous weighting if migrating
 void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 {
 
-	int spawnupdate, ageupdate, i, sp, chrt, flagSP, species, seperate_sp, done_something;
-	double j_sp, a_sp, new_jratio, old_jratio, new_aratio, old_aratio, ratio_scalar, jtotsum, atotsum;
+	int spawnupdate = 0, ageupdate = 0, i = 0, sp = 0, chrt = 0, flagSP = 0, species = 0, seperate_sp = 0, 
+		done_something = 0;
+	double j_sp = 0, a_sp = 0, new_jratio = 0, old_jratio = 0, new_aratio = 0, old_aratio = 0, ratio_scalar = 0,
+		jtotsum = 0, atotsum = 0;
 	
 	for(sp=0; sp<K_num_inv_aging; sp++){
 		done_something = 0;
@@ -1349,8 +1352,8 @@ Currently really only done for Cephalopods (CEP), Prawns (PWN) and Vertebrates
 */
 void Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp_spawn_period, sp_spawn_now, wrap_spawn, sp_spawn_start, sp_spawn_end, sp,
-		seperate_sp, spawnchrt, spawnguild, kij;
+	int sp_spawn_period = 0, sp_spawn_now = 0, wrap_spawn = 0, sp_spawn_start = 0, sp_spawn_end = 0, sp = 0,
+		seperate_sp = 0, spawnchrt = 0, spawnguild = 0, kij = 0;
 
 	/* Vertebrates */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
@@ -1454,7 +1457,7 @@ Michaelis-Menten Kinetics
 
 double MichMent(double x, double m)
 {
-	double result_MM;
+	double result_MM = 0;
 
 	if( x > 0.0 )
 		if( m > 0.0 )
@@ -1473,7 +1476,7 @@ random number from lognormal distribution
 */
 double logx_result(double mu, double sigma)
 {
-	double x_b, result, step_a, step_b, step_c;
+	double x_b = 0, result = 0, step_a = 0, step_b = 0, step_c = 0;
 
 	x_b = drandom(0.0, 1.0);
 	step_a = 1.0/(x_b*sigma*sqrt(2.0*3.141592654));
@@ -1490,7 +1493,7 @@ lognormal distribution
 */
 double lognorm_distrib(double mu, double sigma, double x_b)
 {
-	double result, step_a, step_b, step_c;
+	double result = 0, step_a = 0, step_b = 0, step_c = 0;
 
 	step_a = 1.0/(sigma*sqrt(2.0*3.141592654));
 	step_b = (log(x_b) - mu) * (log(x_b) - mu);
@@ -1507,7 +1510,7 @@ Biophysical activity in the sediment
 
 void Irrig_and_Turb(double *Irrig, double *Turb)
 {
-	double Turb_enhance, Irr_enhance;
+	double Turb_enhance = 0, Irr_enhance = 0;
 
 	/* Must multiply by number in the day as only working it out once now not every iteration */
 	

@@ -42,7 +42,7 @@ void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **new
 /* Overall routine called by physics() */
 void bioturb(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 {
-    int b;
+    int b = 0;
 
 	if( verbose )
 		fprintf(stderr,"Entering bioturb\n");
@@ -71,8 +71,8 @@ sediment model (1 box) */
 
 void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
 {
-	int k;
-	int n;
+	int k = 0;
+	int n = 0;
 	int tk = sm->topk;			        /* Index of top sediment layer */
 	double *thick = d_alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
 											sed to transfer*/
@@ -123,8 +123,8 @@ void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE 
 
 void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
 {
-	int k;
-	int n;
+	int k = 0;
+	int n = 0;
 	int tk = sm->topk;			        /* Index of top sediment layer */
 	double *thick = d_alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
 											sed to transfer*/
@@ -169,8 +169,8 @@ void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **news
 void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
 {
 
-	int k;
-	int n;
+	int k = 0;
+	int n = 0;
 	int tk = sm->topk;			        /* Index of top sediment layer */
 	double *thick = d_alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
 											sed to transfer*/

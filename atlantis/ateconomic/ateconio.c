@@ -45,7 +45,7 @@ FILE * initEconIndFile(MSEBoxModel *bm)
 {
     FILE *fid;
     char fname[BMSLEN];
-	int sp;
+	int sp = 0;
 	
 	/** Create filename **/
 	sprintf(fname,"%sEconSubIndx.txt",bm->startfname);
@@ -71,7 +71,7 @@ FILE * initEconIndFile(MSEBoxModel *bm)
 
 void writeEconInd(FILE *fid, MSEBoxModel *bm)
 {
-    int sp, nf, ns;
+    int sp = 0, nf = 0, ns = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write subfleet economic indices\n");    
@@ -175,7 +175,7 @@ FILE * initRealEffortScheduleFile(MSEBoxModel *bm)
 
 void writeEffortScehdule(FILE *fid, MSEBoxModel *bm)
 {
-    int nf, ns, month;
+    int nf = 0, ns = 0, month = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write gross effort schedule\n");    
@@ -200,7 +200,7 @@ void writeEffortScehdule(FILE *fid, MSEBoxModel *bm)
 
 void writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm)
 {
-    int nf, ns, month;
+    int nf = 0, ns = 0, month = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write realised gross effort schedule\n");    
@@ -282,7 +282,7 @@ FILE * initTradesFile(MSEBoxModel *bm)
 
 void writeTrades(FILE *fid, MSEBoxModel *bm)
 {
-    int sp, month;
+    int sp = 0, month = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write gross trades\n");    
@@ -326,7 +326,7 @@ FILE * initEconMeasFile(MSEBoxModel *bm)
 {
     FILE *fid;
     char fname[BMSLEN];
-	int sp;
+	int sp = 0;
 	
 	/** Create filename **/
 	sprintf(fname,"%sEconIndx.txt",bm->startfname);
@@ -352,7 +352,7 @@ FILE * initEconMeasFile(MSEBoxModel *bm)
 
 void writeEconMeas(FILE *fid, MSEBoxModel *bm)
 {
-    int sp, nf;
+    int sp = 0, nf = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write economic indices\n");    
@@ -377,7 +377,7 @@ Port indices output
 */
 void Update_Port_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
-	int porti;
+	int porti = 0;
 
 	for(porti=0; porti<bm->K_num_ports; porti++){
 		bm->portindx[porti][portwgt_id] = portweight[porti];
@@ -408,7 +408,7 @@ FILE * initPortMeasFile(MSEBoxModel *bm)
 {
     FILE *fid;
     char fname[BMSLEN];
-	int sp;
+	int sp = 0;
 	
 	/** Create filename **/
 	sprintf(fname,"%sPortIndx.txt",bm->startfname);
@@ -434,7 +434,7 @@ FILE * initPortMeasFile(MSEBoxModel *bm)
 
 void writePortMeas(FILE *fid, MSEBoxModel *bm)
 {
-    int sp, nm;
+    int sp = 0, nm = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write market performance measures\n");    

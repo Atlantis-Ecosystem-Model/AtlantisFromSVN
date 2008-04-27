@@ -49,10 +49,10 @@ void    writeInputs(FILE *fp, MSEBoxModel *bm, double *inp);
 void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 /* FPTYPE ***newwattr      new water column tracer values */
 {
-    int s;
-    int i;
-    int n;
-    double vol;
+    int s = 0;
+    int i = 0;
+    int n = 0;
+    double vol = 0;
 	double nut_scale, end_date;
     static FILE *inpfp = NULL;
     static double *totinp;
@@ -518,7 +518,7 @@ FILE * initInputsFile(MSEBoxModel *bm)
 
 void writeInputs(FILE *fp, MSEBoxModel *bm, double *inp)
 {
-    int n;
+    int n = 0;
 
     /* Write time */
     fprintf(fp,"%.10g",bm->t);

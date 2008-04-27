@@ -49,8 +49,8 @@
 void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
 /* Calculates true values of the attributes that the indices supposedly proxy */
 {
-	int b, k, j, sp, charindx, jj, matage, nt;
-	double step1, newnums, scalarsum;
+	int b = 0, k = 0, j = 0, sp = 0, charindx = 0, jj = 0, matage = 0, nt = 0;
+	double step1 = 0, newnums = 0, scalarsum = 0;
 	
 	nt = (int)(bm->dt/86400.0);
 
@@ -163,8 +163,8 @@ void InvertebrateAttributes(MSEBoxModel *bm)
 /* This reads in the value of the tracer at each timestep
 */
 {
-	int bb, b, i, z;
-	double sample, min;
+	int bb = 0, b = 0, i = 0, z = 0;
+	double sample = 0, min = 0;
 
 	/* Scientific sampling */
 
@@ -226,9 +226,9 @@ void CharismaticAttributes(MSEBoxModel *bm)
 mammal groups (mammals and birds) */
 {
 
-	int chrt, b, z, i, j, k, indx, bb, nraw, sp, naa, nsubages, 
-		ninsubage, ltc, cage, fishery_id;
-	double wgt, lngth, raw, rawN, rawW, sum, vol;
+	int chrt = 0, b = 0, z = 0, i = 0, j = 0, k = 0, indx = 0, bb = 0, nraw = 0,
+		sp = 0, naa = 0, nsubages = 0, ninsubage = 0, ltc = 0, cage = 0, fishery_id = 0;
+	double wgt = 0, lngth = 0, raw = 0, rawN = 0, rawW = 0, sum = 0, vol = 0;
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -492,9 +492,9 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 /* Sums over the sample timestep so you have total fisheries catch (etc) for the period
 as the collected records */
 {
-	int b, i, k, z, chrt, j, bb, nraw, indx, nf, ij,
-		sp_id, fishery_id, done_already, sp, ltc;
-	double raw, wgt, lngth;
+	int b = 0, i = 0, k = 0, z = 0, chrt = 0, j = 0, bb = 0, nraw = 0, indx = 0, nf = 0, ij = 0,
+		sp_id = 0, fishery_id = 0, done_already = 0, sp = 0, ltc = 0;
+	double raw = 0, wgt = 0, lngth = 0;
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -739,10 +739,10 @@ as the collected records */
 void FishAttributes(MSEBoxModel *bm)
 /* Fisheries independent sampling and also estimates of biomass etc based on catch */
 {
-	int chrt, z, b, bb, i ,j, k, indx, nraw, naa, sp, ltc, 
-		nsubages, cage, ninsubage, matage, fishery_id;
-	double lngth, bioms, raw, wgt, sum, step1, eaten, min,
-		raw1, raw2, contrib1, contrib2, vol;
+	int chrt = 0, z = 0, b = 0, bb = 0, i  = 0,j = 0, k = 0, indx = 0, nraw = 0, naa = 0, sp = 0, ltc = 0, 
+		nsubages = 0, cage = 0, ninsubage = 0, matage = 0, fishery_id = 0;
+	double lngth = 0, bioms = 0, raw = 0, wgt = 0, sum = 0, step1 = 0, eaten = 0, min = 0,
+		raw1 = 0, raw2 = 0, contrib1 = 0, contrib2 = 0, vol = 0;
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -950,8 +950,8 @@ void FishAttributes(MSEBoxModel *bm)
 void RealStomachs(MSEBoxModel *bm, FILE *ofp)
 /* This routine calculates the diet matrices */
 {
-	int bb, b, pred, j, z;
-	double d, sumin, sumoff, sumtot;
+	int bb = 0, b = 0, pred = 0, j = 0, z = 0;
+	double d = 0, sumin = 0, sumoff = 0, sumtot = 0;
 	
 	if( verbose )
 		fprintf(stderr,"Calculating true diet matrix\n");
@@ -1024,8 +1024,7 @@ void TrueValues(MSEBoxModel *bm, FILE *ofp)
 /* This calculates true values of some indices based
 on real values not samples*/
 {
-
-	int z;
+	int z = 0;
 
 	if( verbose )
 		fprintf(stderr,"Calculating true indices\n");

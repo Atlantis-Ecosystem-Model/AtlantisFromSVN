@@ -35,7 +35,7 @@
 
 void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp)
 {
-    int b;
+    int b = 0;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {

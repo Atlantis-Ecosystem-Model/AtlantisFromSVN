@@ -132,6 +132,9 @@
 				if(gear_conflict[i][fishery_id])
 					bm->FISHERYprms[i][flagconflict_id] = 1;
 
+			14-04-2008 Beth Fulton
+				Added Kreg check so RegionalData array doesn't overflow if lots of regions.
+				Also corrected bim to bm->BiM.
 
 ************************************************************************************
 
@@ -246,13 +249,13 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 {
 	char   fisheriesfile[120];
 	int *impose_classes;	// local array used in setting of flagimposeglobal
-	double Wgt, li, wi, w_on_a, li_a, li_b, sel, sel_b, sel_lsm, sel_sigma, step1,
-		step2, sel1, sel2, totTAC, sumnz1, sumnz2, vertdistrib;
-	int fishery_id, guild, nstock, nreg, flagimposecatch, flagimposeeffort, nid,
-		nummigsp, sp, b, i, flagrecruit_sp, flagimposediscard, need_discard, nf,
-		nbasket, count_it, ij, age50, age95, chrt, sn, rn, sel_curve, age_mat,
-		stage, spid, flag_sp, flagspeffortmodel, nimp, maximp, bim, maxdeep,
-		totaldeep, diffdeep, layerk, k, in_quota;
+	double Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0, 
+		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumnz1 = 0, sumnz2 = 0, vertdistrib = 0;
+	int fishery_id = 0, guild = 0, nstock = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0,
+		nummigsp = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
+		nbasket = 0, count_it = 0, ij = 0, age50 = 0, age95 = 0, chrt = 0, sn = 0, rn = 0, sel_curve = 0, age_mat = 0,
+		stage = 0, spid = 0, flag_sp = 0, flagspeffortmodel = 0, nimp = 0, maximp = 0, bim = 0, maxdeep = 0,
+		totaldeep = 0, diffdeep = 0, layerk = 0, k = 0, in_quota = 0, Kreg = 0;
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
 	int nfleets = bm->K_num_fisheries;
@@ -1163,19 +1166,27 @@ void initManage(MSEBoxModel *bm, FILE *llogfp)
 		bm->BiTAC_sp[bim][1][BDcat_id][old_id] = BiTAC_Reg2_BDi[bim];
 		bm->BiTAC_sp[bim][1][MAcat_id][old_id] = BiTAC_Reg2_MAi[bim];
 
+		/* FIX - need to generalise regional TAC so don't need to use this 2 region - north-south - assumption check */
+		if(bm->K_num_reg > 2)
+			Kreg = 2;
+		else
+			Kreg = bm->K_num_reg;
+
 		/* Get total values and regional splits sorted */
 		for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 
 			/* Total combined % of total TAC */
-			bm->BiTAC_sp[bim][0][sp][now_id] = bm->BiTAC_sp[bim][0][sp][old_id];
-			bm->BiTAC_sp[bim][1][sp][now_id] = bm->BiTAC_sp[bim][1][sp][old_id];
-			bm->BiTAC_sp[bim][totalreg_id][sp][old_id] = bm->BiTAC_sp[bim][0][sp][old_id] + bm->BiTAC_sp[bim][1][sp][old_id];
-			bm->BiTAC_sp[bim][totalreg_id][sp][now_id] = bm->BiTAC_sp[bim][0][sp][now_id] + bm->BiTAC_sp[bim][1][sp][now_id];
+			for(nreg=0; nreg<Kreg; nreg++){
+				bm->BiTAC_sp[bim][nreg][sp][now_id] = bm->BiTAC_sp[bim][nreg][sp][old_id];
+			}
+			for(nreg=0; nreg<2; nreg++){
+				bm->BiTAC_sp[bim][totalreg_id][sp][nreg] = bm->BiTAC_sp[bim][0][sp][nreg] + bm->BiTAC_sp[bim][1][sp][nreg];
+			}
 
 			/* Regional splits - assumes only two regions and assumes using cumTAC management (US-like system) */
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(bm->FISHERYprms[nf][flagmanage_id] == cumTACclosure_mgmt){
-					for(nreg=0; nreg<2; nreg++){
+					for(nreg=0; nreg<Kreg; nreg++){
 						bm->RegionalData[sp][nreg][reg_tac_id] = bm->BiTAC_sp[bim][nreg][sp][now_id] / (bm->BiTAC_sp[bim][totalreg_id][sp][now_id] + small);
 					}
 				}
@@ -8942,7 +8953,7 @@ void InitialiseFCArrays(MSEBoxModel *bm)
 {
 	int ncells = bm->nbox;
 	int nf = bm->K_num_fisheries;
-	int sp, i, b, k, bim;
+	int sp = 0, i = 0, b = 0, k = 0, bim = 0;
 
 	for(sp=0; sp<bm->K_num_fisheries; sp++){
 		prev_mult[sp] = 1;
@@ -12835,7 +12846,7 @@ double  readFCValue(int localecotest, FILE *infile, int entry_type, char *valueN
     Output: returned value of the parameter, or 0.0 if it's not found.
  */
 {
-    double	value, base, diff;
+    double	value = 0, base = 0, diff = 0;
     char	ch,  buf[200], seps[] = " ,\t\n";
     char	*varstr, *valuestr;
     int		buflen = 200;
@@ -12900,11 +12911,11 @@ int readFCTargetValue(MSEBoxModel *bm, int localecotest, FILE *infile, char *val
     Output: returned id of the target species or failed_id if not found
  */
 {
-    int		value;
+    int		value = 0;
     char	ch,  buf[200], seps[] = " ,\t\n";
     char	*varstr, *valuestr;
     int		buflen = 200;
-	int		idnum, matched;
+	int		idnum = 0, matched = 0;
 	int		totsp = bm->K_num_tot_sp;
 
    /* Loop for all lines */
@@ -12956,9 +12967,10 @@ int readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	int  quarters = 4;				/* number of quarters a year */
 	int  matclasses = 2;			/* number distinct maturity types, juvenile and adault */
 	int	 nfisheries = bm->K_num_fisheries; /* total number of fisheries */
-	int  counter;					/* spare counter for use when reading in arrays */
-	int	 max_num_changes;			/* max_num_changes for changing condition arrays */
-	int  i, do_fish_prm, verifcounter, checktype, knife_curve, nf, change2oneQ, change2oneF, change2oneD;
+	int  counter = 0;					/* spare counter for use when reading in arrays */
+	int	 max_num_changes = 0;			/* max_num_changes for changing condition arrays */
+	int  i = 0, do_fish_prm = 0, verifcounter = 0, checktype = 0, knife_curve = 0, nf = 0, 
+		change2oneQ = 0, change2oneF = 0, change2oneD = 0;
 	int  numbox = bm->nbox;
 	int  numlayer = bm->wcnz;
 	int  cohort = bm->K_num_cohorts;

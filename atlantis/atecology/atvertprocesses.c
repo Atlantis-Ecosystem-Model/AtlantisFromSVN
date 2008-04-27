@@ -210,11 +210,11 @@ habitat requirements with maturity state
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info, 
 							  double cdepth, FILE *llogfp)
 {
-	double Kcov_juv, Bcov_juv, Kcov_ad, Bcov_ad, cover, end_date, BEDmultA, BEDmultB, 
-		BEDstart, BEDperiod;
-	int sp_likeREEF, sp_likeFLAT, sp_likeCANYON, sp_likeBFS, sp_likeBFD, sp_likeSG, 
-		sp_likeMA, stage, kij, i, now_change, past_change, sp_likeBFF, sp_likeSOFT,
-		sp_likeMB;
+	double Kcov_juv = 0, Bcov_juv = 0, Kcov_ad = 0, Bcov_ad = 0, cover = 0, end_date = 0, BEDmultA = 0, BEDmultB = 0, 
+		BEDstart = 0, BEDperiod = 0;
+	int sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeCANYON = 0, sp_likeBFS = 0, sp_likeBFD = 0, sp_likeSG = 0, 
+		sp_likeMA = 0, stage = 0, kij = 0, i = 0, now_change = 0, past_change = 0, sp_likeBFF = 0, sp_likeSOFT = 0,
+		sp_likeMB = 0;
 
 	int habitat_dependent = 0;	
 
@@ -316,7 +316,7 @@ Determine handling and search times for fish feeding
 */
 void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht)
 {
-	double Relative_reserve, wgteffect, vla, vlb, hta, htb;
+	double Relative_reserve = 0, wgteffect = 0, vla = 0, vlb = 0, hta = 0, htb = 0;
 	double numsec = 86400.0;		/* number of seconds a day */
 
 	vla = bm->SP_prms[guildcase][vla_id];
@@ -348,9 +348,9 @@ Calculate amount of available forage from vertebrate prey
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SN, 
 				double *availfish, double ***SP)
 {
-	double eatthis, step1, initavailfish, initstep1, fish_available;
-	int prey, preyage, boxin, chrtstage, preychrt, maxstock_id, prey_stock_type,
-		preystock, diff, relk; 
+	double eatthis = 0, step1 = 0, initavailfish = 0, initstep1 = 0, fish_available = 0;
+	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, maxstock_id = 0, prey_stock_type = 0,
+		preystock = 0, diff = 0, relk = 0; 
 	
 	boxin = bm->current_box;
 
@@ -447,9 +447,9 @@ Partition the total grazing of vertebrates amongst the prey cohorts
 void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, 
 						   double availfish, double grazedfish, double ***SP, FILE *llogfp)
 {
-	double ratio, eatthis, step1, initval_eaten, initratio, initeatthis;
-	int prey, preyage, boxin, chrtstage, preychrt, maxstock_id, prey_stock_type,
-		preystock, diff, relk;
+	double ratio = 0, eatthis = 0, step1 = 0, initval_eaten = 0, initratio = 0, initeatthis = 0;
+	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, maxstock_id = 0, prey_stock_type = 0,
+		preystock = 0, diff = 0, relk = 0;
 	
 	// If something has gone wrong with the grazing term don't go any further here
 	if(grazedfish < 0)
@@ -501,6 +501,10 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 
 						eatthis = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage] * bm->refuge_status[prey][boxin][preyage] * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small);
 
+						if(!(_finite(eatthis))){
+							printf("Time: %e, box-%d-%d %s-%d eating %e %s-%d (pEAT: %e, pSTOCK: %e, refuge_status: %e, sn: %e, rn: %e, den: %e, vol: %e, small: %e\n",
+								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrtstage, eatthis, bm->spNAME[prey], preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], bm->cell_vol, small);
+						}
 						assert((_finite(eatthis)));				
 						
 						initeatthis = eatthis;
@@ -522,6 +526,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrt, preychrt, step1, bm->spNAME[prey], preychrt,
 								bm->VERT_PREYeaten[prey][preychrt], initval_eaten, eatthis, availfish, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], grazedfish, ratio, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id]);
 						}
+
 						/**/
 						if(bm->VERT_PREYeaten[prey][preychrt] > 0){
 							DIET_check[guildcase][prey] = 1;
@@ -540,8 +545,8 @@ Calculate amount of available catch from vertebrate prey
 */
 void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *availcatch, double ***SP, FILE *llogfp)
 {
-	double eatthis, step1, catch_available;
-	int prey, preyage, boxin, chrtstage, preychrt, fleet;
+	double eatthis = 0, step1 = 0, catch_available = 0;
+	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, fleet = 0;
 	
 	boxin = bm->current_box;
 
@@ -603,8 +608,8 @@ Partition the total grazing of vertebrates on catch amongst the species caughtte
 void Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availcatch, 
 						   double grazedcatch, double ***SP, FILE *llogfp)
 {
-	double ratio, eatthis, step1;
-	int prey, preyage, boxin, chrtstage, preychrt, fleet;
+	double ratio = 0, eatthis = 0, step1 = 0;
+	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, fleet = 0;
 	
 	// If something has gone wrong with the grazing term don't go any further here
 	if(grazedcatch < 0)
@@ -656,7 +661,7 @@ Respiration (basal) for vertebrates
 */
 void Fish_respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double Dens, double *respire)
 {
-	double restresp, KA, KB, KST, relres, Ktmp;
+	double restresp = 0, KA = 0, KB = 0, KST = 0, relres = 0, Ktmp = 0;
 
 	KA = bm->SP_prms[guildcase][KA_id];
 	KB = bm->SP_prms[guildcase][KB_id];
@@ -685,7 +690,7 @@ void Partition_wgt(int sp, double pR_SP, double SN, double RN, double *FRC_sp, F
 weight change. The larger pR_SP the more fish "concentrates" on
 replenishing reserves rather than structural growth when underweight. */
 
-	double temp0, temp1, temp2;
+	double temp0 = 0, temp1 = 0, temp2 = 0;
 
 	temp0 = RN / (X_RS * SN);
 	temp1 = (1.0 / X_RS) + pR_SP*(temp0 - 1.0);
@@ -712,8 +717,8 @@ Natural and implicit predation mortality for vertebrates
 void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, 
 					double Wgt, double *mort, double *waste, FILE *llogfp)
 {
-	double mL, mQ, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, 
-		opt_cond, starving, nat_mort, pred_mort, nums;
+	double mL = 0, mQ = 0, FSBDR = 0, loadFSB = 0, loadFFDS = 0, SPtoSB = 0, SPtoFDS = 0, SBtoDR = 0, FDStoDR = 0, 
+		opt_cond = 0, starving = 0, nat_mort = 0, pred_mort = 0, nums = 0;
 	int age_mat = (int)(bm->SP_prms[guildcase][age_mat_id]);
 
 	FSBDR = bm->SP_prms[guildcase][FSBDR_id];
@@ -784,10 +789,10 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 						  double *spPREYinfo, double *spGRAZEinfo, double ***spSPinfo, 
 						  double **spSPgrazeLive, double ***spSPgrow, double **spSPdead)
 {
-	double TotSP, E1_sp, E2_sp, E3_sp, E4_sp, avail_BB, KDEP_sp, PB_scale, BB_scale,
-		VGrowth, VGrazelive, FRC_V, Vtotchrt, Vmortality, VreleaseNHchrt, VprodDLchrt,
-		VprodDRchrt;
-	int flag_sp, active_sp, predcase_sp, cohort, sp;
+	double TotSP = 0, E1_sp = 0, E2_sp = 0, E3_sp = 0, E4_sp = 0, avail_BB = 0, KDEP_sp = 0, PB_scale = 0, BB_scale = 0,
+		VGrowth = 0, VGrazelive = 0, FRC_V = 0, Vtotchrt = 0, Vmortality = 0, VreleaseNHchrt = 0, VprodDLchrt = 0,
+		VprodDRchrt = 0;
+	int flag_sp = 0, active_sp = 0, predcase_sp = 0, cohort = 0, sp;
 	int do_level = 0;
 	int	ncohorts = bm->K_num_cohorts;
 
@@ -904,17 +909,14 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 						   double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, 
 						   double *Mort, double *ReleaseNH, double *ProdnDL, double *ProdnDR)			
 {
-	int fisheater, catcheater, flagdem, i, sp_feed_while_spawn, sp_spawn_now;
-	double C_sp, mum_sp, KL_sp, KU_sp, pR_sp, FDM_sp, FDG_sp, FDL_sp, Weight, FDGDL_sp,
-		Density, Biomass, vl_sp, ht_sp, preyfish, sp_CLEAR, eatfish, FDGDR_sp,
-		eatrefdet, eatBact,	sp_GrazeLive, sp_Growth, Resp, FRC_sp, sp_Mortality, 
-		sp_Wastes, Mort_biomass, preycatch, eatcatch, sp_GrazePlant, eatlabdet,
-		eatBactPB, eatBactBB, sp_mat_pcnt; 
+	int fisheater = 0, catcheater = 0, flagdem = 0, i = 0, sp_feed_while_spawn = 0, sp_spawn_now;
+	double C_sp = 0, mum_sp = 0, KL_sp = 0, KU_sp = 0, pR_sp = 0, FDM_sp = 0, FDG_sp = 0, FDL_sp = 0, 
+		Weight = 0, FDGDL_sp = 0, Density = 0, Biomass = 0, vl_sp = 0, ht_sp = 0, preyfish = 0, 
+		sp_CLEAR = 0, eatfish = 0, FDGDR_sp = 0, eatrefdet = 0, eatBact = 0, sp_GrazeLive = 0,
+		sp_Growth = 0, Resp = 0, FRC_sp = 0, sp_Mortality = 0, sp_Wastes = 0, Mort_biomass = 0,
+		preycatch = 0, eatcatch = 0, sp_GrazePlant = 0, eatlabdet = 0, eatBactPB = 0,
+		eatBactBB = 0, sp_mat_pcnt = 0; 
 
-	sp_GrazeLive = 0;
-	sp_Growth = 0;
-	eatBactPB = 0;
-	eatBactBB = 0;
 	*Growth = 0;
 	*GrazeLive = 0;
 	*FRCsp = 0; 
@@ -1092,7 +1094,7 @@ Vertebrate reproductive subroutines
 double Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp)
 {
 /* Returns the amount (C) spawned by an individual */
-	double WforS, Wgt, Spwn, Wgtcheck;
+	double WforS = 0, Wgt = 0, Spwn = 0, Wgtcheck = 0;
 
 	WforS = (1.0 + X_RS)*SN;
 	Wgt = SN + RN;
@@ -1131,19 +1133,19 @@ are the young individuals with almsot adult behvaiour adult like behaviour
   to Time_Spawn (+/-14days) and Recruit_Time (+/- 5 days)
 */
 
-	int Dayj, cohort, num_cohorts, species, flagSP, recruit_sp, spmig, ij, migi, 
-		sp_active, layerk, diffdeep, k, i, sp_need_update, need_update, fished_chrt,
-		flagdem, localised_recruit, flagmother, stock_id, maxstock_id, do_debug, nc,
-		sp_stock_type, this_none_left, last_none_left, diff, relk, pid, recruit_outside,
-		envforceid, tsrecruitid, vids, vidr, vidd, age_mat, need_recupdate, sp_ddepend_move,
-		senesce_on, recruiting_now, need_matupdate, spmigrate, ok_to_go_on, sp_q10eff,
-		juv_mig_status, adult_mig_status, update_as_normal, migstock_id, mxk;
-	double TotSpawn, lostden, dennow, CHLa, KSPA_sp, FSP_sp, enviro_force,coming_SPden,
-		BHalpha_sp, temprec, BHbeta_sp, KWSR_sp, KWRR_sp, recover_mult_sp, recover_start_sp,
-		PP_sp, sp_log_mult,	p_ageup, recruitSPden, recruitSPsn, recruitSPrn, plankton,
-		step1, step2, KDENR_sp, sumnzj1, sumnzj2, vertdistrib, temp_sensitive_sp, yoysum,
-		Ralpha_sp, Rbeta_sp, starting_num, new_num, sp_AgeSize, mignum, MigIndSpawn, amt,
-		mignum_actual, sp_AgeClassSize, min_spawntemp_sp, max_spawntemp_sp;
+	int Dayj = 0, cohort = 0, num_cohorts = 0, species = 0, flagSP = 0, recruit_sp = 0, spmig = 0, ij = 0, migi = 0, 
+		sp_active = 0, layerk = 0, diffdeep = 0, k = 0, i = 0, sp_need_update = 0, need_update = 0, fished_chrt = 0,
+		flagdem = 0, localised_recruit = 0, flagmother = 0, stock_id = 0, maxstock_id = 0, do_debug = 0, nc = 0,
+		sp_stock_type = 0, this_none_left = 0, last_none_left = 0, diff = 0, relk = 0, pid = 0, recruit_outside = 0,
+		envforceid = 0, tsrecruitid = 0, vids = 0, vidr = 0, vidd = 0, age_mat = 0, need_recupdate = 0, sp_ddepend_move = 0,
+		senesce_on = 0, recruiting_now = 0, need_matupdate = 0, spmigrate = 0, ok_to_go_on = 0, sp_q10eff = 0,
+		juv_mig_status = 0, adult_mig_status = 0, update_as_normal = 0, migstock_id = 0, mxk = 0;
+	double TotSpawn = 0, lostden = 0, dennow = 0, CHLa = 0, KSPA_sp = 0, FSP_sp = 0, enviro_force = 0,coming_SPden = 0,
+		BHalpha_sp = 0, temprec = 0, BHbeta_sp = 0, KWSR_sp = 0, KWRR_sp = 0, recover_mult_sp = 0, recover_start_sp = 0,
+		PP_sp = 0, sp_log_mult = 0,	p_ageup = 0, recruitSPden = 0, recruitSPsn = 0, recruitSPrn = 0, plankton = 0,
+		step1 = 0, step2 = 0, KDENR_sp = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, temp_sensitive_sp = 0, yoysum = 0,
+		Ralpha_sp = 0, Rbeta_sp = 0, starting_num = 0, new_num = 0, sp_AgeSize = 0, mignum = 0, MigIndSpawn = 0, amt = 0,
+		mignum_actual = 0, sp_AgeClassSize = 0, min_spawntemp_sp = 0, max_spawntemp_sp = 0;
 	
 	int nvertsp = bm->K_num_vert_sp;
 	int ncohorts = bm->K_num_cohorts;
@@ -2687,6 +2689,16 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 					/* Takes larvae and distributes based on read in time series of distributions (updated in physical library)
 					num_recruits[bm->current_box][wclayer][species] = temprec * bm->larvaldistrib[bm->current_box][wclayer][d]
 
+					where temprec = totspawn * array_survivourship (conditioned on plankton and time in watercolumn to get from site A to B)
+					and larvaldistrib is proportion of spawn starting at site A that reaches site B after recruit period of time
+
+					For expanded case of larval_dispersal don't sum over layers and boxes to get temprec, 
+					do num_recruits iterative allocation at time calc TotSpawn
+
+					May also want to include super expanded case where have Larvae as life history stage
+					and explicitly consider mortality and growth at each time step (so predation and
+					temperature dependent mortality explicitly represented)
+
 					totrecruit[species][stock_id] += num_recruits[bm->current_box][wclayer][species];
 					*/
 					break;
@@ -3262,9 +3274,9 @@ resets for the coming year
 void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp)
 {
 
-	int cohort, k, classize, maxstock_id, need_recupdate, i, ij, diff, relk,
-		sp_stock_type, s_id, b, sp_recruitpeak;
-	double totsum, totksum, maxvalue, sp_recruitRange, sp_AgeClassSize;
+	int cohort = 0, k = 0, classize = 0, maxstock_id = 0, need_recupdate = 0, i = 0, ij = 0, diff = 0, relk = 0,
+		sp_stock_type = 0, s_id = 0, b = 0, sp_recruitpeak = 0;
+	double totsum = 0, totksum = 0, maxvalue = 0, sp_recruitRange = 0, sp_AgeClassSize = 0;
 	
 	sp_AgeClassSize = bm->SP_prms[sp][AgeClassSize_id];
 	maxstock_id = (int)(bm->SP_prms[sp][numstock_id]);
@@ -3521,9 +3533,9 @@ resets for the coming year
 void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp)
 {
 
-	int cohort, k, classize, maxstock_id, i, ij, diff, relk, sp_stock_type, s_id, b,
-		sp_recruitpeak;
-	double totsum, totksum, maxvalue, sp_recruitRange, sp_AgeClassSize;
+	int cohort = 0, k = 0, classize = 0, maxstock_id = 0, i = 0, ij = 0, diff = 0, relk = 0,
+		sp_stock_type = 0, s_id = 0, b = 0,	sp_recruitpeak = 0;
+	double totsum = 0, totksum = 0, maxvalue = 0, sp_recruitRange = 0, sp_AgeClassSize = 0;
 	
 	if(verbose > 1)
 		printf("Updating recage distribution for %s\n", bm->spNAME[sp]);
@@ -3766,11 +3778,11 @@ Routine to handle aging (and subsequent distribution of individuals into new age
 */
 void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 {
-	int ij, k, stock_id, diff, relk, sp_stock_type, sp, cohort, age_mat,
-		sn, rn, den, maxstock, need_update, sp_mignum, fished_chrt,
-		juv_mig_status, adult_mig_status, wk, do_debug;
-	double dennow, denup, snnow, rnnow, totsum, nextden, sp_AgeSize, 
-		sp_AgeClassSize, oldden, oldSN, oldRN, finalmig, avgsn, avgrn, totmig;
+	int ij = 0, k = 0, stock_id = 0, diff = 0, relk = 0, sp_stock_type = 0, sp = 0, cohort = 0, age_mat = 0,
+		sn = 0, rn = 0, den = 0, maxstock = 0, need_update = 0, sp_mignum = 0, fished_chrt = 0,
+		juv_mig_status = 0, adult_mig_status = 0, wk = 0, do_debug = 0;
+	double dennow = 0, denup = 0, snnow = 0, rnnow = 0, totsum = 0, nextden = 0, sp_AgeSize = 0, 
+		sp_AgeClassSize = 0, oldden = 0, oldSN = 0, oldRN = 0, finalmig = 0, avgsn = 0, avgrn = 0, totmig = 0;
 
 	if(((bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart))
 		do_debug = 1;
@@ -4039,8 +4051,9 @@ update fails as not completed again up so can't determine correct distribution.
 */
 void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp)
 {
-	int ij, k, stock_id, diff, relk, sp_stock_type, cohort, age_mat, den, maxstock, sp_mignum;
-	double sp_AgeSize, sp_AgeClassSize;
+	int ij = 0, k = 0, stock_id = 0, diff = 0, relk = 0, sp_stock_type = 0, cohort = 0, age_mat = 0, 
+		den = 0, maxstock = 0, sp_mignum = 0;
+	double sp_AgeSize = 0, sp_AgeClassSize = 0;
 
 	sp_AgeClassSize = bm->SP_prms[sp][AgeClassSize_id];
 	sp_AgeSize = bm->SP_prms[sp][AgeClassSize_id];
@@ -4126,8 +4139,8 @@ Routine to calculate spawning stock size when multiple stocks per group
 */
 void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp)
 {
-	int n, stock_id;
-	double scale, amt;
+	int n = 0, stock_id = 0;
+	double scale = 0, amt = 0;
 
 	for(n=0; n<maxstock_id; n++)
 		stock_prop[sp][n] = 0.0;

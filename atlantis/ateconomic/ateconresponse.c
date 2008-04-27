@@ -55,10 +55,10 @@ Port population model - concerned with linking port population sizes to economic
 */
 void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 {
-	int porti, nf, ns, home_port, flagfishhere, flagchangePOP, POP_num_changes, i, 
-		now_change, past_change;
-	double POP_active_scale, pop_num, end_date, POPmultA, POPmultB, POPstart, 
-		POPperiod, POP_scale;
+	int porti = 0, nf = 0, ns = 0, home_port = 0, flagfishhere = 0, flagchangePOP = 0, POP_num_changes = 0, i = 0, 
+		now_change = 0, past_change = 0;
+	double POP_active_scale = 0, pop_num = 0, end_date = 0, POPmultA = 0, POPmultB = 0, POPstart = 0, 
+		POPperiod = 0, POP_scale = 0;
 
 	flagfishhere = 0;
 
@@ -156,16 +156,16 @@ Update number of vessels per fleet (across subfleets) - also update market weigh
 */
 void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 {
-	double max_marg_rent, overal_tot_marg_rent, tot_net_return1, avg_net_return1,
-		final_net_return1, resale1, crew_size, final_VNR1, p_decom, switch_cost, p_md,
-		p_switch, rndnum, totportweight, totmarketwgt, marketwgt, rndnum2, step2,
-		new_cost, p_new, overshot, months_of_debt, bank_vault, prop_buyback, final_VNR,
-		tot_net_return0, avg_net_return0, final_net_return0, final_VNR0, resale0,
-		supp_cost, rent_ratio, max_rent_ratio, p_supp, boats_switching, maxp_flexgear,
-		p_flexgear;
-	int ns, nf, sp, month, nyr, num_moving, fishery_id, subf_id, this_fishery,
-		this_subfleet, new_boats, porti, home_port, spp_id, old_boats, nbuyout,
-		do_rescale, i, num_new, tot_new, debt_lost, do_debug_base, do_debug;
+	double max_marg_rent = 0, overal_tot_marg_rent = 0, tot_net_return1 = 0, avg_net_return1 = 0,
+		final_net_return1 = 0, resale1 = 0, crew_size = 0, final_VNR1 = 0, p_decom = 0, switch_cost = 0, p_md = 0,
+		p_switch = 0, rndnum = 0, totportweight = 0, totmarketwgt = 0, marketwgt = 0, rndnum2 = 0, step2 = 0,
+		new_cost = 0, p_new = 0, overshot = 0, months_of_debt = 0, bank_vault = 0, prop_buyback = 0, final_VNR = 0,
+		tot_net_return0 = 0, avg_net_return0 = 0, final_net_return0 = 0, final_VNR0 = 0, resale0 = 0,
+		supp_cost = 0, rent_ratio = 0, max_rent_ratio = 0, p_supp = 0, boats_switching = 0, maxp_flexgear = 0,
+		p_flexgear = 0;
+	int ns = 0, nf = 0, sp = 0, month = 0, nyr = 0, num_moving = 0, fishery_id = 0, subf_id = 0, this_fishery = 0,
+		this_subfleet = 0, new_boats = 0, porti = 0, home_port = 0, spp_id = 0, old_boats = 0, nbuyout = 0,
+		do_rescale = 0, i = 0, num_new = 0, tot_new = 0, debt_lost = 0, do_debug_base = 0, do_debug = 0;
 	int maxmonth = 12;	
 
 	if((bm->debug == debug_econeffort) || (bm->debug == debug_econ)){
@@ -709,8 +709,8 @@ Annual
 void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 {
 
-	int sp, nf, ns, spp_id, flagrecfish, mth;
-	double last_totQuota, last_owned_prop, owned_quota, totTACnew, totTACold;
+	int sp = 0, nf = 0, ns = 0, spp_id = 0, flagrecfish = 0, mth = 0;
+	double last_totQuota = 0, last_owned_prop = 0, owned_quota = 0, totTACnew = 0, totTACold = 0;
 
 	if(verbose > 1)
 		printf("Doing annual quota allocation\n");
@@ -762,8 +762,10 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 				FIX - may have to change this if recfishing becomes quota allocated group 
 				*/
 				last_totQuota = bm->TACamt[sp][nf][old_id];
-				bm->QuotaAlloc[nf][ns][sp][oldcatch_id] = 0;
 				for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+					/* Zero catch sum */
+					bm->QuotaAlloc[nf][ns][sp][oldcatch_id] = 0;
+				
 					/* Store Old quota */
 					bm->QuotaAlloc[nf][ns][sp][oldquota_id] = bm->QuotaAlloc[nf][ns][sp][owned_id];
 					bm->SUBFLEET_ECONprms[nf][ns][OldQuota_id] += bm->QuotaAlloc[nf][ns][sp][owned_id];
@@ -808,11 +810,11 @@ Distribute realised catch amongst subfleets
 */
 void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 { 
-	int nf, ns, sp, b, ij, nid, do_debug, do_debug_base, nreg, spp_id;
-	double cpueval, totcatch, thiscatch, oldcpue, newcpue, target_scale, sp_catchkg,
-		cumCatch, prop_olease, prop_tlease, ownQuota, leaseQuota, sp_avail,
-		propstop, spareend, tottotcatch, totdiscard, totthisspcatch, thisspcatch,
-		oldspcatch;
+	int nf = 0, ns = 0, sp = 0, b = 0, ij = 0, nid = 0, do_debug = 0, do_debug_base = 0, nreg = 0, spp_id = 0;
+	double cpueval = 0, totcatch = 0, thiscatch = 0, oldcpue = 0, newcpue = 0, target_scale = 0, sp_catchkg = 0,
+		cumCatch = 0, prop_olease = 0, prop_tlease = 0, ownQuota = 0, leaseQuota = 0, sp_avail = 0,
+		propstop = 0, spareend = 0, tottotcatch = 0, totdiscard = 0, totthisspcatch = 0, thisspcatch = 0,
+		oldspcatch = 0;
 
 	if((bm->debug == debug_econeffort) || (bm->debug == debug_econ) || (bm->debug == debug_quota)){
 		do_debug_base = 1;
@@ -974,8 +976,8 @@ Routine calculating how much of each group each fleet may catch
 */
 void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf, ns, sp, spp_id;
-	double totallowedcatch, prop_olease, prop_tlease;
+	int nf = 0, ns = 0, sp = 0, spp_id = 0;
+	double totallowedcatch = 0, prop_olease = 0, prop_tlease = 0;
 
 	if(verbose > 1)
 		printf("Calculating allowed catches\n");

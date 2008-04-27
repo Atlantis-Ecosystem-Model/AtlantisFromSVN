@@ -39,8 +39,8 @@
 
 void  Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 {
-	int b, n, k, do_break;
-	double   DIN, NH, NO; 
+	int b = 0, n = 0, k = 0, do_break = 0;
+	double DIN = 0, NH = 0, NO = 0; 
 
 	if( verbose )
 		fprintf(stderr,"Entering Saturation_Check\n");

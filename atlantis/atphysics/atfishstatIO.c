@@ -67,16 +67,16 @@ values for each statistic.
 void
 readBMFisheriesInfo(int fid, MSEBoxModel *bm)
 {
-    int ndims;      /* Number of dimensions */
-    int nvars;      /* Number of variables */
-    int ngatts;     /* Number of global attributes */
-    int recdim;     /* ID of unlimited dimension */
-    int t_id;       /* Dimension ids */
-    int b_id;
+    int ndims = 0;      /* Number of dimensions */
+    int nvars = 0;      /* Number of variables */
+    int ngatts = 0;     /* Number of global attributes */
+    int recdim = 0;     /* ID of unlimited dimension */
+    int t_id = 0;       /* Dimension ids */
+    int b_id = 0;
     int dims[MAX_NC_DIMS];
-    int *idlist;
-    long n;
-    int i, b;
+    int *idlist = 0;
+    long n = 0;
+    int i = 0, b = 0;
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE | NC_FATAL;
@@ -201,7 +201,7 @@ Routine to write fisheries statistics info (finfo) to general data file
 ***************************************************************************************/
 void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype)
 {
-    int i;
+    int i = 0;
     nc_type dt;
     int dim[2];
 
@@ -252,7 +252,7 @@ is done here.
 *********************************************************************/
 void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype)
 {
-    int i;
+    int i = 0;
     FPTYPE *val;
     long start[2];
     long count[2];

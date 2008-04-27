@@ -182,7 +182,7 @@ void WriteIndexOut(MSEBoxModel *bm, int ij)
 FILE * initStockNumFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "stocknuminfo.txt";
 
@@ -212,7 +212,7 @@ FILE * initStockNumFile(MSEBoxModel *bm)
 
 void writeStockNums(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z, k;
+    int z = 0, k = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write stock numbers\n");    
@@ -247,7 +247,7 @@ void writeStockNums(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initStockEPFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "stockprodinfo.txt";
 
@@ -271,7 +271,7 @@ FILE * initStockEPFile(MSEBoxModel *bm)
 
 void writeStockEP(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z, k;
+    int z = 0, k = 0;
 	
 	if( verbose > 1)
 		fprintf(stderr,"Write stock production\n");    
@@ -300,7 +300,7 @@ void writeStockEP(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initStockSzFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "stocksizeinfo.txt";
 
@@ -324,7 +324,7 @@ FILE * initStockSzFile(MSEBoxModel *bm)
 
 void writeStockSize(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z, k;
+    int z = 0, k = 0;
 	
 	if( verbose > 1)
 		fprintf(stderr,"Write stock condition info\n");    
@@ -353,7 +353,7 @@ void writeStockSize(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initStockFFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "stockcatchinfo.txt";
 
@@ -383,7 +383,7 @@ FILE * initStockFFile(MSEBoxModel *bm)
 
 void writeStockF(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z, k;
+    int z = 0, k = 0;
 	
 	if( verbose > 1)
 		fprintf(stderr,"Stock catch info\n");    
@@ -436,7 +436,7 @@ initIndividFile(MSEBoxModel *bm)
 
 void writeIndivids(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z, k, sp;
+    int j = 0, z = 0, k = 0, sp = 0;
 	
 	if( verbose > 1)
 		fprintf(stderr,"Write individual info\n");    
@@ -489,7 +489,7 @@ FILE * initAgeFile(MSEBoxModel *bm)
 
 void writeAges(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z, k, sp;
+    int j = 0, z = 0, k = 0, sp = 0;
 	
 	if( verbose > 1)
 		fprintf(stderr,"Write age info\n");    
@@ -542,7 +542,7 @@ FILE * initPhysFile(MSEBoxModel *bm)
 
 void writePhyss(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 	
 	if( verbose > 1)
 		fprintf(stderr,"Write physics\n");    
@@ -574,7 +574,7 @@ void writePhyss(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initBiomFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "biominfo.txt";
 
@@ -595,7 +595,7 @@ FILE * initBiomFile(MSEBoxModel *bm)
 
 void writeBioms(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write biomasses\n");    
@@ -661,7 +661,7 @@ FILE * initCatchFile(MSEBoxModel *bm)
 
 void writeCatchs(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z, sp;
+    int j = 0, z = 0, sp = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write invertebrate catches\n");    
@@ -694,7 +694,7 @@ void writeCatchs(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initProdFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "prodinfo.txt";
 
@@ -715,7 +715,7 @@ FILE * initProdFile(MSEBoxModel *bm)
 
 void writeProds(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write production\n");    
@@ -744,7 +744,7 @@ void writeProds(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initEatFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "eatinfo.txt";
 
@@ -765,7 +765,7 @@ FILE * initEatFile(MSEBoxModel *bm)
 
 void writeEats(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 	
 	if( verbose > 1)
 		fprintf(stderr,"Write consumption\n");    
@@ -794,7 +794,7 @@ void writeEats(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initinDietFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "indietinfo.txt";
 
@@ -815,7 +815,7 @@ FILE * initinDietFile(MSEBoxModel *bm)
 
 void writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, double **indiet)
 {
-    int j, i;
+    int j = 0, i = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write inshore diet information\n");    
@@ -847,7 +847,7 @@ void writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, double **indiet)
 FILE * initoffDietFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "offdietinfo.txt";
 
@@ -868,7 +868,7 @@ FILE * initoffDietFile(MSEBoxModel *bm)
 
 void writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, double **offdiet)
 {
-    int j, i;
+    int j = 0, i = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"offshore diet information\n");    
@@ -900,7 +900,7 @@ void writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, double **offdiet)
 FILE * initTLFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "TLinfo.txt";
 
@@ -921,7 +921,7 @@ FILE * initTLFile(MSEBoxModel *bm)
 
 void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, double **tl)
 {
-    int j;
+    int j = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write trophic level information\n");    
@@ -988,7 +988,7 @@ FILE * initDiscardFile(MSEBoxModel *bm)
 
 void writeDiscards(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z;
+    int z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write discards\n");    
@@ -1014,7 +1014,7 @@ void writeDiscards(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initPbrFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "pbrindex.txt";
 
@@ -1035,7 +1035,7 @@ FILE * initPbrFile(MSEBoxModel *bm)
 
 void writePbrs(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write PBR\n");    
@@ -1082,7 +1082,7 @@ FILE * initBinbiomFile(MSEBoxModel *bm)
 
 void writeBinbioms(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write biomass bins\n");    
@@ -1130,7 +1130,7 @@ FILE * initBinabundFile(MSEBoxModel *bm)
 
 void writeBinabunds(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write avundance bins\n");    
@@ -1179,7 +1179,7 @@ FILE * initAbcFile(MSEBoxModel *bm)
 
 void writeAbcs(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write abc bins\n");    
@@ -1236,7 +1236,7 @@ FILE * initCvtFile(MSEBoxModel *bm)
 
 void writeCvts(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z;
+    int z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write CVt information\n");    
@@ -1281,7 +1281,7 @@ FILE * initDivFile(MSEBoxModel *bm)
 
 void writeDivs(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write diversity information\n");    
@@ -1327,7 +1327,7 @@ FILE * initHabFile(MSEBoxModel *bm)
 
 void writeHabs(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write habitat information\n");    
@@ -1357,7 +1357,7 @@ void writeHabs(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initFledgeFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "fledgeindex.txt";
 
@@ -1385,7 +1385,7 @@ FILE * initFledgeFile(MSEBoxModel *bm)
 
 void writeFledges(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write fledge information\n");    
@@ -1431,7 +1431,7 @@ FILE * initMonbetFile(MSEBoxModel *bm)
 
 void writeMonbets(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write monbet information\n");    
@@ -1477,7 +1477,7 @@ FILE * initPdFile(MSEBoxModel *bm)
 
 void writePds(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write p:d ratio information\n");    
@@ -1525,7 +1525,7 @@ FILE * initNppbFile(MSEBoxModel *bm)
 
 void writeNppbs(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z;
+    int z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write NPP/B information\n");    
@@ -1570,7 +1570,7 @@ FILE * initAvgtlFile(MSEBoxModel *bm)
 
 void writeAvgtls(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write average trophic level information\n");    
@@ -1616,7 +1616,7 @@ FILE * initTrophSpectraFile(MSEBoxModel *bm)
 
 void writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z, k;
+    int j = 0, z = 0, k = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write average trophic level information\n");    
@@ -1650,7 +1650,7 @@ void writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initPopFractFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "popfractsindex.txt";
 
@@ -1671,7 +1671,7 @@ FILE * initPopFractFile(MSEBoxModel *bm)
 
 void writePopFracts(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z, i, j;
+    int z = 0, i = 0, j = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write population fractions\n");    
@@ -1718,7 +1718,7 @@ FILE * initNetwkFile(MSEBoxModel *bm)
 
 void writeNetwkInfos(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z, i;
+    int z = 0, i = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write totalnetwork information\n");    
@@ -1764,7 +1764,7 @@ FILE * initSoiFile(MSEBoxModel *bm)
 
 void writeSois(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z;
+    int z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write SOI\n");    
@@ -1793,7 +1793,7 @@ void writeSois(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initOiFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "oiinfo.txt";
 
@@ -1814,7 +1814,7 @@ FILE * initOiFile(MSEBoxModel *bm)
 
 void writeOis(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j;
+    int j = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write OI\n");    
@@ -1865,7 +1865,7 @@ void writeOis(FILE *fid, MSEBoxModel *bm, int ij)
 FILE * initMortFile(MSEBoxModel *bm)
 /* Routine to initialise information file */
 {
-	int i;
+	int i = 0;
     FILE *fid;
     char *fname = "mortinfo.txt";
 
@@ -1886,7 +1886,7 @@ FILE * initMortFile(MSEBoxModel *bm)
 
 void writeMorts(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int j, z;
+    int j = 0, z = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write mortality information\n");    
@@ -1931,7 +1931,7 @@ FILE * initTotBiomFile(MSEBoxModel *bm)
 
 void writeTotBioms(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z, j;
+    int z = 0, j = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write total biomass information\n");    
@@ -1977,7 +1977,7 @@ FILE * initMaxLFile(MSEBoxModel *bm)
 
 void writeMaxLs(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int z, i;
+    int z = 0, i = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write maximum length information\n");    
@@ -2063,7 +2063,7 @@ FILE * initAssessFile(MSEBoxModel *bm)
 {
     FILE *fid;
     char *fname = "assessinfo.txt";
-	int i;
+	int i = 0;
 
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
@@ -2084,7 +2084,7 @@ FILE * initAssessFile(MSEBoxModel *bm)
 
 void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij)
 {
-    int sp, k, indx, assess_flag_sp;
+    int sp = 0, k = 0, indx = 0, assess_flag_sp = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write stock numbers\n");    
@@ -2158,7 +2158,7 @@ FILE * initRandFile(MSEBoxModel *bm)
 
 void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples)
 {
-    int b, i, sp;
+    int b = 0, i = 0, sp = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write rand number log file\n");    

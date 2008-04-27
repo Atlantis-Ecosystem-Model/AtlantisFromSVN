@@ -51,15 +51,15 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
  */
 {
 	double thisday = bm->dayt;
-	double temp1, temp2, temp3, temp4, sumnzj1, sumnzj2, vertdistrib, maxstock, real_mig_length,
-		AgeClassSize_sp;
+	double temp1 = 0, temp2 = 0, temp3 = 0, temp4 = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, 
+		maxstock = 0, real_mig_length = 0, AgeClassSize_sp = 0;
 	int nboxes = bm->nbox;
 	int nlayers = bm->wcnz;
-	int i, j, k, b, layerk, sp, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den,
-		migrate_sp, migrate2_sp, migrate3_sp, spmig, VarTime1, VarTime2, stock_id,
-		VarTime3, VarTime4,	sp_Migrate_Time, sp_Migrate_Return, mig_window,
-		diffdeep, Time_Age_sp, spinv, cohort, flagdem, recruit_sp, do_debug,
-		sp_stock_type, age_mat, diff, relk, flag_sp;
+	int i = 0, j = 0, k = 0, b = 0, layerk = 0, sp = 0, Time_Spawn_sp = 0, Recruit_Period_sp = 0,
+		Recruit_Time_sp = 0, den = 0, migrate_sp = 0, migrate2_sp = 0, migrate3_sp = 0, spmig = 0,
+		VarTime1 = 0, VarTime2 = 0, stock_id = 0, VarTime3 = 0, VarTime4 = 0, sp_Migrate_Time = 0,
+		sp_Migrate_Return = 0, mig_window = 0, diffdeep = 0, Time_Age_sp = 0, spinv = 0, cohort = 0,
+		flagdem = 0, recruit_sp = 0, do_debug = 0, sp_stock_type = 0, age_mat = 0, diff = 0, relk = 0, flag_sp;
 
 	if(bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit))){
 		do_debug = 1;

@@ -41,7 +41,8 @@
 void initAssess(MSEBoxModel *bm, FILE *llogfp)
 {
 
-	int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples;
+	int i = 0, b = 0, nk = 0, nyr = 0, max_nbs = 0, nkk = 0, numageclass = 0, maxageclass = 0,
+		nsp = 0, maxspage = 0, spage = 0, numyears = 0, numsamples = 0;
 
 	if( verbose )
 		fprintf(stderr,"Initialise assessment model\n");
@@ -446,7 +447,7 @@ void setConstantSampleID(MSEBoxModel *bm)
 /* This sets the id numbers use to refer to entires in the arrays
  */
 {
-	int b;
+	int b = 0;
 
 	/* Pair up K_num_invertebrate species and SPAguildid */
 	for(b=0; b<bm->K_num_invert; b++)

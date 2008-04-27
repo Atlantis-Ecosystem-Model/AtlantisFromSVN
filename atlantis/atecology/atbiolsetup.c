@@ -237,11 +237,12 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	int nvertsp = bm->K_num_vert_sp;
 	int ncohorts = bm->K_num_cohorts;
 	int nstock = bm->K_num_stocks_per_sp;
-	int nummigsp, sp, b, sp_active, i, totalNumberVars, spage, k, pid, relk, stock_id,
-		ninvmig, pred, prey, chrtstage, preyage, ninvcohort, nprey, update_popratio,
-		spmig, spmigrate, age_mat, ij, totalNumberDiagVars, sp_stock_type, diff,
-		totalNumberDynVars, check_for_ts, checkspot, done_it, done_itA;
-	double sum, mstock, totsum;
+	int nummigsp = 0, sp = 0, b = 0, sp_active = 0, i = 0, totalNumberVars = 0, spage = 0, k = 0,
+		pid = 0, relk = 0, stock_id = 0, ninvmig = 0, pred = 0, prey = 0, chrtstage = 0, preyage = 0,
+		ninvcohort = 0, nprey = 0, update_popratio = 0,	spmig = 0, spmigrate = 0, age_mat = 0, ij = 0,
+		totalNumberDiagVars = 0, sp_stock_type = 0, diff = 0, totalNumberDynVars = 0, check_for_ts = 0,
+		checkspot = 0, done_it = 0, done_itA;
+	double sum = 0, mstock = 0, totsum = 0;
 
 	sec_in_tsz = bm->dt;
 
@@ -4056,7 +4057,7 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
  * in biology.h
  */
 {
-    int ij, id;
+    int ij = 0, id = 0;
 
 	if( verbose > 0 )
 		printf("Set tracer ids\n");
@@ -4101,7 +4102,7 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
  * file in.nc. The structure epinamelist is defined in biology.h
  */
 {
-    int ij, id;
+    int ij = 0, id = 0;
 
 	if( verbose > 0 )
 		printf("Set epibenthic ids\n");
@@ -4132,7 +4133,7 @@ void setDiagnosticIndex(MSEBoxModel* bm, FILE *llogfp)
  * The structure diagnamelist is defined in biology.h
  */
 {
-    int ij, id;
+    int ij = 0, id = 0;
 
 	if( verbose > 0 )
 		printf("Set diagnostic ids\n");
@@ -4171,10 +4172,7 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
  * in biology.h
  */
 {
-    int ij, id, minid, maxid;
-
-	minid = MAXINT;
-	maxid = 0;
+    int ij = 0, id = 0, minid = MAXINT, maxid = 0;
 
 	if( verbose > 0 )
 		printf("Set fisheries stats ids\n");
@@ -4220,7 +4218,7 @@ void getVertIndex(MSEBoxModel *bm)
 /* This sets up arrays of fish info to speed up fish movement and averaging process
  */
 {
-	int sp, nage, nmat;
+	int sp = 0, nage = 0, nmat = 0;
 	int ncohorts = bm->K_num_cohorts;
 
 	if( verbose > 0 )
@@ -5407,8 +5405,10 @@ to speed up movement subroutines
 }
 
 /* Set ActiveFlag status ********************************************************************/
-void setActiveFlag(MSEBoxModel *bm, FILE *llogfp){
-	int ij, checkdone, sp, chrt, pij, guild, id;
+void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
+{
+	
+	int ij = 0, checkdone = 0, sp = 0, chrt = 0, pij = 0, guild = 0, id = 0;
 	int nvertsp = bm->K_num_vert_sp;
 
 	/* First water column and sediment variables */
@@ -5514,15 +5514,17 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp){
 /* Total system state ******************************************************************/
 void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 {
-	int ij, k, n, sp, age_mat, spmig, flag_sp, sp_stock_type, stock_id, diff, nreg, ns,
-		sn, rn, den, pid, nid, mid, sid, relk, maxij, give_warn, alert_msg, fished_chrt;
+	int ij = 0, k = 0, n = 0, sp = 0, age_mat = 0, spmig = 0, flag_sp = 0, sp_stock_type = 0, 
+		stock_id = 0, diff = 0, nreg = 0, ns = 0, sn = 0, rn = 0, den = 0, pid = 0, nid = 0, 
+		mid = 0, sid = 0, relk = 0, maxij = 0, give_warn = 0, alert_msg = 0, fished_chrt = 0,
+		cid = 0, spt = 0;
 	int ncells = bm->nbox;
 	//int totnum = bm->K_num_vert_sp + K_num_prey;	// Before added in NH3
 	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
 	int nvertsp = bm->K_num_vert_sp;
 	int ncohorts = bm->K_num_cohorts;
 	int nstock = bm->K_num_stocks_per_sp;
-	double sp_abund, diffs, sumstock, regtot;
+	double sp_abund = 0, diffs = 0, sumstock = 0, regtot = 0;
 
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
@@ -5588,6 +5590,14 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 						tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den]);
 						bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 
+						/* Need to store target species biomass here so can be used in calculations for Dan Holland's
+						   economically based effort model (movement code not executed before Economics done, so need
+						   to do the first round of values here first, so don't just end up with zero values everywhere
+						   and no valid effort allocation).
+					     */
+						spt = bm->SPtoCATid[sp];
+						bm->targetspbiom[spt][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
+
 						totden[sp][n] += bm->boxes[ij].tr[k][den];
 						if(n == fished_chrt){
 							bm->calcNstart[sp][hist_id] += bm->boxes[ij].tr[k][den];
@@ -5639,6 +5649,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
+				/* Target species biomasses for pelagic invertebrates - so can be used in Dan Holland code */
+				pid = bm->PREYid[ZL_id];
+				bm->targetspbiom[ZLcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+				pid = bm->PREYid[ZG_id];
+				bm->targetspbiom[ZGcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
 				pid = bm->PREYid[PS_id];
 				bm->totbiom[PSguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				bm->initreg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
@@ -5657,6 +5673,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					pid = bm->PREYid[jCEP_id];
 					bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					bm->initreg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->targetspbiom[CEPcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
 
 				flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
@@ -5664,6 +5681,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					pid = bm->PREYid[aCEP_id];
 					bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					bm->initreg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->targetspbiom[CEPcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
 
 				/* Store prawn from each age groups of cephalopods as a single entry */
@@ -5672,6 +5690,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					pid = bm->PREYid[jPWN_id];
 					bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					bm->initreg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->targetspbiom[PWNcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
 
 				flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
@@ -5679,6 +5698,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					pid = bm->PREYid[aPWN_id];
 					bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					bm->initreg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					bm->targetspbiom[PWNcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
 
 				pid = bm->PREYid[DC_id];			/* Discards from fisheries */
@@ -5701,8 +5721,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					pid = bm->PREYid[n];
 					sid = 2*nvertsp + n;
 					nid = bm->SPnid2guild[sid];
+					cid = bm->SPtoCATid[nid];
+
 					bm->totbiom[nid] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 					bm->initreg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+					if( cid != Not_fished_id)
+						bm->targetspbiom[cid][ij] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 				}
 				pid = bm->PREYid[BB_id];
 				bm->totbiom[BBguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
@@ -5724,8 +5748,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				pid = bm->PREYid[n];
 				sid = 2*nvertsp + n;
 				nid = bm->SPnid2guild[sid];
+				cid = bm->SPtoCATid[nid];
+
 				bm->totbiom[nid] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 				bm->initreg_prop[nid][nreg] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+				if( cid != Not_fished_id)
+					bm->targetspbiom[cid][ij] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 			}
 		}
 	}
@@ -6114,7 +6142,7 @@ void InitialiseArrays(MSEBoxModel *bm)
 	int ncells = bm->nbox;
 	int ntotspecies = bm->K_num_tot_sp;
 	int nf = bm->K_num_fisheries;
-	int sp, i, b, nummigsp, k, m;
+	int sp = 0, i = 0, b = 0, nummigsp = 0, k = 0, m = 0;
 
 	if( verbose > 0)
 		printf("Initialise biological arrays\n");
@@ -8478,7 +8506,7 @@ double  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, c
     9/10/96,   KYO, Updated
  */
 {
-    double	value, base, diff;
+    double	value = 0, base = 0, diff = 0;
     char	ch,  buf[200], seps[] = " ,\t\n";
     char	*varstr, *valuestr;
     int		buflen = 200;
@@ -8545,13 +8573,13 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	double  numsechr = 3600.0;		/* number of seconds in a hour */
 	int  quarters = 4;				/* number of quarters a year */
 	int  matclasses = 2;			/* number distinct maturity types, juvenile and adult */
-	int  counter;					/* spare counter for use when reading in arrays */
+	int  counter = 0;					/* spare counter for use when reading in arrays */
 	int  cohort = bm->K_num_cohorts;
 	int  numbox = bm->nbox;
 	int  numlayer = bm->wcnz;
 	int  invcohort = bm->K_num_invcohorts;
-	int  sp, verifcounter;
-	double nset, base, diff;
+	int  sp = 0, verifcounter = 0;
+	double nset = 0, base = 0, diff = 0;
 
 	if ((infile = fopen(filename, "rt")) == NULL)
 	{
@@ -8568,11 +8596,10 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	printf("**");
 	fflush(stdout);
 
-
 	bm->ecotest = (int) readValue(bm->ecotest, 1, infile, no_checking, "ecotest");
 	bm->do_availflag = (int) readValue(bm->ecotest, 1, infile, binary_check, "availflag");
 	bm->flagrandom	=(int) readValue(bm->ecotest, 1, infile, binary_check, "flagrandom");
-
+	
 	readin_popratio = (int) readValue(bm->ecotest, 1, infile, no_checking, "readin_popratio");
 	flagresp = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagresp");
 	bm->flagavgmig = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagavgmig");
@@ -14468,7 +14495,7 @@ eat out all food */
  */
 void boundary_check(MSEBoxModel *bm, FILE *llogfp)
 {
-	int b, k, n;
+	int b = 0, k = 0, n = 0;
 	char numstr[] = "Nums";
 
 	printf("Checking for cryptic vertebrate biomass\n");
@@ -14621,8 +14648,8 @@ done in the initial read as the number of stocks per group isn't finalised at th
 void Read_PopRatio(MSEBoxModel *bm, char *filename, FILE *llogfp)
 {
 	FILE	*infile;
-	double stock_id;
-	int counter, verifcounter;
+	double stock_id = 0;
+	int counter = 0, verifcounter = 0;
 
 	if ((infile = fopen(filename, "rt")) == NULL){
 	  quit("Cannot open biological input file %s \n", filename);
@@ -16426,8 +16453,8 @@ veretbrate species and stock
 */
 void Load_PopRatio(MSEBoxModel *bm, FILE *llogfp)
 {
-	int i;
-	double stock_id;
+	int i = 0;
+	double stock_id = 0;
 
 	stock_id = bm->SP_prms[FPL_id][numstock_id];
 	for(i=0; i<bm->SP_prms[FPL_id][AgeClassSize_id]; i++){
@@ -18291,7 +18318,7 @@ Routines to free pre-existing age distribution arrays
 */
 void free_ReadinPopratio(MSEBoxModel *bm, FILE *llogfp)
 {
-	double stock_id;
+	double stock_id = 0;
 
 	if(verbose)
 		printf("Freeing readinpopratio array\n");

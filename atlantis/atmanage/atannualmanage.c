@@ -23,6 +23,9 @@
 			27/2/2007 Fixed the back-to-front companion TAC calculation code and added the
 			  flagdyn_coupdate option
 
+		    15-04-2008 Beth Fulton
+				In Apply_Annual_Fisheries_Mgmt, for the in_quota check corrected id misread from nf to fishery_id
+
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -42,7 +45,7 @@ Annual management model
 
 void Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
-	int b, sp, did_printout;
+	int b = 0, sp = 0, did_printout = 0;
 
 	if(verbose > 0)
 		printf("Annual fisheries management\n");
@@ -115,7 +118,7 @@ Check_Gape() in atecology.lib
 */
 void Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp, spid;
+	int sp = 0, spid = 0;
 
 	/* Report catch statistics for current year to date */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
@@ -134,14 +137,14 @@ knowledge in management
 */
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp, nid, sp_basket_mem, tier, nf, spid, flag_sp, flagrecfish,
-		co_sp, co_sp2, co_TYPE, dont_scale, dont_scale2, do_assess, assess_flag_sp,
-		cue_spatial_closure, bim, in_quota;
-	double RBC_scale, BrefA, BrefB, BrefC, BrefD, Bcurr, FrefA, Fcurr, M, Ccurr,
-		Cslope, Num_yr, CPUE_now, CPUE_start, CPUE_ratio, FTARG, RBC, Blim, FrefC,
-		totTAC, TACorig, TAC_prop, TAC_scale, RBC_alloc, olddiff, newdiff,
-		FC_ratio, FC2_ratio, spA_TAC, spB_TAC, spC_TAC, expect_spB, expect_spC,
-		end_date, start_date, period;
+	int sp = 0, nid = 0, sp_basket_mem = 0, tier = 0, nf = 0, spid = 0, flag_sp = 0, flagrecfish = 0,
+		co_sp = 0, co_sp2 = 0, co_TYPE = 0, dont_scale = 0, dont_scale2 = 0, do_assess = 0, assess_flag_sp = 0,
+		cue_spatial_closure = 0, bim = 0, in_quota = 0;
+	double RBC_scale = 0, BrefA = 0, BrefB = 0, BrefC = 0, BrefD = 0, Bcurr = 0, FrefA = 0, Fcurr = 0, M = 0, Ccurr = 0,
+		Cslope = 0, Num_yr = 0, CPUE_now = 0, CPUE_start = 0, CPUE_ratio = 0, FTARG = 0, RBC = 0, Blim = 0, FrefC = 0,
+		totTAC = 0, TACorig = 0, TAC_prop = 0, TAC_scale = 0, RBC_alloc = 0, olddiff = 0, newdiff = 0,
+		FC_ratio = 0, FC2_ratio = 0, spA_TAC = 0, spB_TAC = 0, spC_TAC = 0, expect_spB = 0, expect_spC = 0,
+		end_date = 0, start_date = 0, period = 0;
 
 	if(verbose)
 		printf("Making management decisions\n");
@@ -623,15 +626,16 @@ Any management associated with perfect knowledge case is calculated and implemen
 */
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
-	int fishery_id, flagmanage, trigger_tripped, sp, nid, nf, nstock, nreg, ij, diff, k, relk,
-		end_trigger_tripped, flagTACchange, flagseasonal, flagSEASONchange, fishstartday, snid,
-		fishendday, season_length, new_length, high_trigger_tripped, high_end_trigger_tripped,
-		chrt, TAC_num_changes, i, past_change, now_change, n, fished_chrt, flag_sp,	sn, rn, den,
-		pid, sid, pseudo_survey_trip, in_quota, spp_id;
+	int fishery_id = 0, flagmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0, 
+		diff = 0, k = 0, relk = 0, end_trigger_tripped = 0, flagTACchange = 0, flagseasonal = 0, flagSEASONchange = 0,
+		fishstartday = 0, snid = 0,	fishendday = 0, season_length = 0, new_length = 0, high_trigger_tripped = 0, 
+		high_end_trigger_tripped = 0, chrt = 0, TAC_num_changes = 0, i = 0, past_change = 0, now_change = 0, n = 0,
+		fished_chrt = 0, flag_sp = 0,	sn = 0, rn = 0, den = 0, pid = 0, sid = 0, pseudo_survey_trip = 0, 
+		in_quota = 0, spp_id = 0;
 
-	double FC_restrict, FC_period, FC_period2, EFF_scale, FC_thresh, startpop, fishnowpop,
-		step1, TACorig, TAC_scale, SEASON_scale, tempendday, newfishendday, FC_high_thresh,
-		end_date, TACmultA, TACmultB, TACstart, TACperiod, regtot;
+	double FC_restrict = 0, FC_period = 0, FC_period2 = 0, EFF_scale = 0, FC_thresh = 0, startpop = 0, fishnowpop = 0,
+		step1 = 0, TACorig = 0, TAC_scale = 0, SEASON_scale = 0, tempendday = 0, newfishendday = 0, FC_high_thresh = 0,
+		end_date = 0, TACmultA = 0, TACmultB = 0, TACstart = 0, TACperiod = 0, regtot = 0;
 
 	int nvertsp = bm->K_num_vert_sp;
 	int ncohorts = bm->K_num_cohorts;
@@ -847,13 +851,12 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 
 				/* Update annual reporting and storage of old quotas */
 
-				in_quota = bm->inQuota[nf][sp];
+				in_quota = bm->inQuota[fishery_id][sp];
 				if(!in_quota){
 					/* If not participating in the quota pool skip on */
 					continue;
 				}
 				bm->TACamt[sp][fishery_id][old_id] = bm->TACamt[sp][fishery_id][now_id];
-
 
 				/* Get forced species specific TAC scaling */
 				if(flagTACchange == 2){
@@ -895,6 +898,9 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 					else
 						TACorig = bm->TACamt[sp][nf][old_id];
 					bm->TACamt[sp][nf][now_id] = TACorig * TAC_scale;
+
+					fprintf(llogfp,"%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n", 
+						bm->dayt, bm->spNAME[sp], bm->TACamt[sp][nf][now_id], TACorig, TAC_scale);
 				}
 			}
 		}
@@ -1102,8 +1108,8 @@ Annual fisheries reset
 */
 void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 {
-	int k, n, b, nf, flagspeffortmodel, sp, ij;
-	double effort_scale, toteffort, totcatch, ann_CPUE, newtoteffort, reset_yrs, lastEffort;
+	int k = 0, n = 0, b = 0, nf = 0, flagspeffortmodel = 0, sp = 0, ij = 0;
+	double effort_scale = 0, toteffort = 0, totcatch = 0, ann_CPUE = 0, newtoteffort = 0, reset_yrs = 0, lastEffort = 0;
 
 	/* If aqppropriate rescale effort based on past years CPUE */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){

@@ -27,7 +27,7 @@ Routine to check for largest flux - FIX need to update this so it really works
 void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *epiNETFLUX, int callerid, 
 				  int *fluxid, int *fluxpool, int ncohorts)
 {
-	int ans, fluxnum, kij;
+	int ans = 0, fluxnum = 0, kij = 0;
 	double maxflux = -MAXDOUBLE;
 
 
@@ -1039,7 +1039,7 @@ Diagnostic outputs - gives breakdown of what terms make up the NH, DL and DR flu
 */
 void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
 {
-	int i;
+	int i = 0;
 	char *loc1 = "wc";
 	char *loc2 = "sed";
 	char *loc3 = "epi";
@@ -1122,7 +1122,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 			   double wcFlux2, double wcFlux3, double wcFlux4, double smFlux, double epiFlux, 
 			   double TotFlux, double FishingFlux, FILE *llogfp)
 {
-	int kij;
+	int kij = 0;
 
 	switch(level_id){
 	case wc_id:

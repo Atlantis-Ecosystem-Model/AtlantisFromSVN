@@ -41,9 +41,9 @@ and plankton are advected as the production, consumption etc estimates come from
 the main biological calculations in Atlantis and the advection etc terms aren't recorded there.		
 */
 {
-	int j, k, sp;
-	double  eatsum, exsum, imsum, prodsum, biomsum, respsum, 
-		u, pcalc, ge, aprop, afprop;
+	int j = 0, k = 0, sp = 0;
+	double  eatsum = 0, exsum = 0, imsum = 0, prodsum = 0, biomsum = 0, respsum = 0, 
+		u = 0, pcalc = 0, ge = 0, aprop = 0, afprop = 0;
 
 	for(j=0; j<netwk_tetot_id+1; j++)
 		netwkindx[j][z] = 0.0;
@@ -290,7 +290,7 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 void CalcTotalPP(MSEBoxModel *bm, int z)
 /* Calculates total primary production */
 {
-	int i;
+	int i = 0;
     double totPP = 0;
     
 	for(i=0; i<bm->K_num_live+1; i++)

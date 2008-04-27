@@ -69,9 +69,9 @@ and re-read.
 *********************************************************************/
 void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 {
-	double maxeast, maxsouth, maxwest, maxnorth, xdist, ydist;
+	double maxeast = 0, maxsouth = 0, maxwest = 0, maxnorth = 0, xdist = 0, ydist = 0;
     dpoint p;
-    int i;
+    int i = 0;
     FILE *fp;
 
     /* open the file */
@@ -193,7 +193,7 @@ Free the memory associated with the geometry.
  ****/
 void freeMSEBoxModelGeom(MSEBoxModel *bm)
 {
-	int i=0;
+	int i = 0;
 
 	/**** Free the faces and the boundary polylines of each box, and
 	**** the box and face memory.
@@ -228,7 +228,7 @@ writeFaceGeom() below.
 *********************************************************************/
 void writeMSEBoxModelGeom(FILE *fp, MSEBoxModel *bm)
 {
-    int i;
+    int i = 0;
     int writecomments;
     linepoint *ptr;
 
@@ -328,7 +328,7 @@ void readBoxGeom(FILE *fp, Box *b)
 {
     char key[BMSLEN];
     dpoint p;
-    int i;
+    int i = 0;
 
     /* Sanity checks */
     if( b == NULL )
@@ -429,7 +429,7 @@ for readBoxGeom() above.
 *********************************************************************/
 void writeBoxGeom(FILE *fp, Box *b)
 {
-    int i;
+    int i = 0;
     int writecomments;
     linepoint *ptr;
 
@@ -575,7 +575,7 @@ readFaceGeom() comments.
 *********************************************************************/
 void writeFaceGeom(FILE *fp, Face *f)
 {
-    int writecomments;
+    int writecomments = 0;
 
     /* Sanity checks */
     if( f == NULL )

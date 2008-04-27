@@ -36,8 +36,8 @@ void quicksort_dir(double *x, double *bbx, double *ccx, int n, int ascendflag)
 and replaced l=1 with simple referral to zero without
 */
 {
-	double a, b, c, temp;
-	int i, j, k;
+	double a = 0, b = 0, c = 0, temp = 0;
+	int i = 0, j = 0, k = 0;
 	int ir = n-1;
 	int jstack = 0;
 	int l = 0;				/* Modified from l=1 in the original numerical recipes code */

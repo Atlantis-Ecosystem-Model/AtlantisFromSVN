@@ -51,7 +51,7 @@ that cell or layer
 */
 void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
 {
-	int k, n, sp;
+	int k = 0, n = 0, sp = 0;
 
 	if(verbose > 1)
 		printf("Initialise fisheries arrays\n");
@@ -97,7 +97,7 @@ void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
 
 void  Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp)
 {
-	int k, n;
+	int k = 0, n = 0;
 
 	if(verbose > 1)
 		printf("Initialise fisheries arrays\n");
@@ -124,7 +124,7 @@ Assumes all ids to be reset sit within the pBox->fstat vector
 
 void refresh_FC(MSEBoxModel *bm)
 {
-	int b, id;
+	int b = 0, id = 0;
 
 	if(verbose)
 		printf("Resetting fisheries statistics\n");
@@ -145,7 +145,7 @@ light limitation prevents the primary producers from being active at night.
 A 2 indicates no preference, 1 = day, 0 = night and 3 = fishery not implemented. 
 */
 {
-	int nf;
+	int nf = 0;
 	
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		if((bm->FISHERYprms[nf][fisheriesflagactive_id] == 2) || (bm->flagday == bm->FISHERYprms[nf][fisheriesflagactive_id]))
@@ -167,26 +167,28 @@ It incorporates fishing induced incidental mortality on fish and invertebrates.
 void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS, 
 			 double **FishingRes, double *numsdead, double *waste, int maxdeep, int totaldeep, int nz)
 {
-	double FC_scale, w_on_a, li_a, li_b, step1, step2, end_date, wi, li, loadDetFC, sel1, sel2,
-		addlsm, addsigma, discard_scale1, discard_scale2, discard_scale3, thresh_li,sel_temp1,
-		FCillegal, FCwaste,	FCescape, Ka_escape, Kb_escape, FCtoDR, loadFFC, SPtoFC, FCvol,
-		FCpressure, sel, sel_b, sel_lsm, sel_sigma, QmultA, QmultB, Qstart, Qperiod, sel_temp2,
-		q_scale, q, p_fished, pop_prop, k_patchcover, fishing, age_catch, discards, Wgt, distrib_scale,
-		Dens, Biom, deadnums, vertdistrib, age_discard, sel_temp, x, y, vert_scale,
-		swept_area, SWEPTmultA, SWEPTmultB, SWEPTstart, SWEPTperiod, SWEPT_scale, q_pos_scale,
-		age_scale_catch, loadFC, tsEvaled, tsDetFC, FCdiff, step3, active_scale, ts_dtscale,
-		biomCarryOver, disCarryOver, gear_change_scale, discard_change_scale, mFC, mFCmultA, survivors,
-		mFCmultB, mFCstart, mFCperiod, mFC_scale, quota, saleprice, maxsaleprice, prop_dis_dead,
-		report_scale, flagrecfish, prop_spawn, prop_adjust, mpa_scale, mpa_losses, histcatch, 
-		mpa_infringe, mgmt_scale;
-	int i, j, flagspescapement, flagspdiscard, spcat, nf, sp, desired_chrt, mustkeep,
-		flagQchange, flagsphabitat, flagchangeSEL, SEL_num_changes, flagchangeDISCRD,
-		DISCRD_num_changes, Q_num_changes, now_change, sel_curve, this_stock, past_change, 
-		sel_curveB, stage, age_mat, flagspfish, flagactive, access_thru_wc,
-		flagmanage, flagchangeSWEPT, SWEPT_num_changes, fishery_dempel, sp_dempel,
-		sp_stock_type, diff, relk, flagimposecatch, boxkey_id, ts_id, flagF, mFC_num_changes, 
-		depend_dis, mFC_start_age, adbox, chkbox, flagfcmpa;
-	int do_debug, do_debug_dis;
+	double FC_scale = 0, w_on_a = 0, li_a = 0, li_b = 0, step1 = 0, step2 = 0, end_date = 0, wi = 0, li = 0, loadDetFC = 0,
+		sel1 = 0, sel2 = 0, addlsm = 0, addsigma = 0, discard_scale1 = 0, discard_scale2 = 0, discard_scale3 = 0, 
+		thresh_li = 0,sel_temp1 = 0, FCillegal = 0, FCwaste = 0,	FCescape = 0, Ka_escape = 0, Kb_escape = 0, 
+		FCtoDR = 0, loadFFC = 0, SPtoFC = 0, FCvol = 0,	FCpressure = 0, sel = 0, sel_b = 0, sel_lsm = 0, 
+		sel_sigma = 0, QmultA = 0, QmultB = 0, Qstart = 0, Qperiod = 0, sel_temp2 = 0, q_scale = 0, q = 0, 
+		p_fished = 0, pop_prop = 0, k_patchcover = 0, fishing = 0, age_catch = 0, discards = 0, Wgt = 0, 
+		distrib_scale = 0, Dens = 0, Biom = 0, deadnums = 0, vertdistrib = 0, age_discard = 0, sel_temp = 0, 
+		x = 0, y = 0, vert_scale = 0, swept_area = 0, SWEPTmultA = 0, SWEPTmultB = 0, SWEPTstart = 0, 
+		SWEPTperiod = 0, SWEPT_scale = 0, q_pos_scale = 0, age_scale_catch = 0, loadFC = 0, tsEvaled = 0, 
+		tsDetFC = 0, FCdiff = 0, step3 = 0, active_scale = 0, ts_dtscale = 0, biomCarryOver = 0, 
+		disCarryOver = 0, gear_change_scale = 0, discard_change_scale = 0, mFC = 0, mFCmultA = 0, survivors = 0,
+		mFCmultB = 0, mFCstart = 0, mFCperiod = 0, mFC_scale = 0, quota = 0, saleprice = 0, 
+		maxsaleprice = 0, prop_dis_dead = 0, report_scale = 0, flagrecfish = 0, prop_spawn = 0, 
+		prop_adjust = 0, mpa_scale = 0, mpa_losses = 0, histcatch = 0, mpa_infringe = 0, mgmt_scale = 0;
+	int i = 0, j = 0, flagspescapement = 0, flagspdiscard = 0, spcat = 0, nf = 0, sp = 0, desired_chrt = 0, mustkeep = 0,
+		flagQchange = 0, flagsphabitat = 0, flagchangeSEL = 0, SEL_num_changes = 0, flagchangeDISCRD = 0,
+		DISCRD_num_changes = 0, Q_num_changes = 0, now_change = 0, sel_curve = 0, this_stock = 0, past_change = 0, 
+		sel_curveB = 0, stage = 0, age_mat = 0, flagspfish = 0, flagactive = 0, access_thru_wc = 0,
+		flagmanage = 0, flagchangeSWEPT = 0, SWEPT_num_changes = 0, fishery_dempel = 0, sp_dempel = 0,
+		sp_stock_type = 0, diff = 0, relk = 0, flagimposecatch = 0, boxkey_id = 0, ts_id = 0, flagF = 0, mFC_num_changes = 0, 
+		depend_dis = 0, mFC_start_age = 0, adbox = 0, chkbox = 0, flagfcmpa = 0;
+	int do_debug = 0, do_debug_dis = 0;
 
 	/* Comment out the debug flags for speed - only uncomment as needed */
 	if((bm->debug == debug_histfishing) && ((guildcase == bm->which_check) || (bm->which_check == not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart)){
@@ -1609,9 +1611,9 @@ Potential total area effected by fishing.
 */
 void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp)
 {
-	int stage, nf, sp_likeREEF, sp_likeFLAT, sp_likeCANYON,	FC_likeREEF, FC_likeFLAT, 
-		FC_likeCANYON, sp, check1, check2, check3, check4, sp_likeSOFT, FC_likeSOFT;
-	double prop_reef, prop_flat, prop_soft, prop_canyon, prop_access;
+	int stage = 0, nf = 0, sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeCANYON = 0,	FC_likeREEF = 0, FC_likeFLAT = 0, 
+		FC_likeCANYON = 0, sp = 0, check1 = 0, check2 = 0, check3 = 0, check4 = 0, sp_likeSOFT = 0, FC_likeSOFT = 0;
+	double prop_reef = 0, prop_flat = 0, prop_soft = 0, prop_canyon = 0, prop_access = 0;
 	
 	if(verbose > 1)
 		printf("Determine basic habitat overlap\n");
@@ -2437,8 +2439,9 @@ Adjust total area effected by fishing to reflect changes in actual area fished.
 */
 void Update_Habitat_Overlap(MSEBoxModel *bm, int b)
 {
-	double end_date, PmultA, PmultB, Pstart, Pperiod, P_scale, P_orig, newP;
-	int nf, flagchangeP, P_num_changes, now_change, past_change, sp, stage, i;
+	double end_date = 0, PmultA = 0, PmultB = 0, Pstart = 0, Pperiod = 0, P_scale = 0, P_orig = 0, newP = 0;
+	int nf = 0, flagchangeP = 0, P_num_changes = 0, now_change = 0, past_change = 0, sp = 0, stage = 0, i = 0;
+	
 	if(verbose > 1)
 		printf("Updating habitat overlap information\n");
 
@@ -2500,8 +2503,8 @@ Use this to fake catch data while skipping biology - so runs faster.
 */
 void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
 {
-	int ij, spcat, sp, pid, n, k, nf, sn, rn, den;
-	double spbiom, q, spfishing;
+	int ij = 0, spcat = 0, sp = 0, pid = 0, n = 0, k = 0, nf = 0, sn = 0, rn = 0, den = 0;
+	double spbiom = 0, q = 0, spfishing = 0;
 
 	/* Initialise values */
 	for(ij=0; ij<bm->nbox; ij++){

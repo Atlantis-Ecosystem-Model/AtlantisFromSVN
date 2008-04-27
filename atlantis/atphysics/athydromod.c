@@ -49,7 +49,7 @@ void    close_hydro(MSEBoxModel *bm);
 void hydro_init(MSEBoxModel *bm)
 {
     FILE *fp;
-    int i;
+    int i = 0;
 
     /* Open the file containing the list of hydro input files */
     if( (fp=fopen(bm->forceIfname,"r")) == NULL )
@@ -99,7 +99,7 @@ void hydro_init(MSEBoxModel *bm)
 void get_hydro(MSEBoxModel *bm)
 {
     //int b, k, d;
-	long offset;
+	long offset = 0;
     long stepnum = bm->hd.nextrec;
 
     ncopts = NC_VERBOSE | NC_FATAL;
@@ -178,12 +178,12 @@ void get_hydro(MSEBoxModel *bm)
  */
 void open_hydro(MSEBoxModel *bm, char *name)
 {
-    int ndims;
-    int nvars;
-    int natts;
-    int recdim;
-    int len;
-    long n;
+    int ndims = 0;
+    int nvars = 0;
+    int natts = 0;
+    int recdim = 0;
+    int len = 0;
+    long n = 0;
     nc_type daty;
     int dims[MAX_NC_DIMS];
     char hdu[BMSLEN];

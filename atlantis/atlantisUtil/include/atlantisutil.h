@@ -68,7 +68,7 @@ void output5DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int
  *		1. File coversion.
  *
  *		The file conversion process parses the specified input file and searches
- *		for lines that match any of the 
+ *		for lines that match any of the
  *
  *
  */
@@ -89,9 +89,9 @@ void at_checkHashTable(HashArrayStruct *arrayStrings, int size, char *str);
 
 void at_readParams
 (
-	MSEBoxModel *bm, 
-	FILE *inputFP, 
-	int startIndex, 
+	MSEBoxModel *bm,
+	FILE *inputFP,
+	int startIndex,
 	int endIndex,
 	TagParamStruct *paramStructArray,
 	HashArrayStruct **hashStringsArray,

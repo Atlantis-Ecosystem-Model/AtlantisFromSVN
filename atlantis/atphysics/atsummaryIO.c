@@ -71,7 +71,7 @@ Routine to write summary tracer info to general data file
 ***************************************************************************************/
 void writeBMSummaryInfo(int fid, MSEBoxModel *bm)
 {
-    int i;
+    int i = 0;
     nc_type dt;
     int dim[3];
 
@@ -174,12 +174,12 @@ is done here. Does check to see if going to correct output file.
 *********************************************************************/
 void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm)
 {
-    int i;
+    int i = 0;
     FPTYPE *val;
 	short *topk;
     long start[3];
     long count[3];
-    int n, b;
+    int n = 0, b = 0;
 
 	if( verbose > 0)
 		fprintf(stderr,"Entering writeBMSummaryData\n");
@@ -303,7 +303,7 @@ is done here.
 *********************************************************************/
 void writeBMSummaryEpiData(int fid, int dump, MSEBoxModel *bm)
 {
-    int i;
+    int i = 0;
     FPTYPE *val;
     long start[2];
     long count[2];
