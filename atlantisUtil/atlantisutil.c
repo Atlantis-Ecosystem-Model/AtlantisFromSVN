@@ -69,7 +69,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	double diffTime = 0;
 	double startTime = 0, endTime = 0;
 	char tempStr[100];
-	int totname = 0;
+
 
 	logfp = NULL;
 	haltfp = NULL;
