@@ -94,7 +94,7 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atecology.h>
-#include "atlantisboxmodel.h"
+#include "atbiology.h"
 #include "regex.h"
 #include "hash.h"
 #include "regExUtil.h"
@@ -115,6 +115,7 @@ int main(int argc, char *argv[])
     double **yf;
 	//double next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
+	int speciesIndex;
 
 
 	/** Set up heap check **
@@ -179,6 +180,7 @@ int main(int argc, char *argv[])
     /* Loop for each time step */
     while( !killed && (bm.t<bm.tstop) && !halt) {
 
+		
 		if(verbose > 1)
 			printf("Call checking time\n");
 
@@ -253,6 +255,7 @@ int main(int argc, char *argv[])
 		if(verbose > 1)
 			printf("Call doing assessment \n");
 
+
 		/* Do assessments if required */
 		if( do_assess )
 			Assess_resources(&bm, logfp);
@@ -297,6 +300,7 @@ int main(int argc, char *argv[])
 			}
 		}
 
+		
 		if( do_biology ) {
 		/* Annual biological events such as spawning and migration dates set */
 			if( bm.TofY == 0 && bm.flagday){
@@ -310,11 +314,13 @@ int main(int argc, char *argv[])
 			if(verbose > 1)
 				printf("Call migration of vertebrates\n");
 
-		/* Do any maturity updating */
+			
+			/* Do any maturity updating */
 			Update_Invert_Cohorts(&bm, logfp);
 			Update_Aged_Cohorts(&bm, logfp);
 
-		/* Calculate total vertebrates for the area and perform migrations */
+
+			/* Calculate total vertebrates for the area and perform migrations */
 			if(bm.fishmove)
 				Total_Verts_And_Migration(&bm, bm.dt, logfp);
 
@@ -332,6 +338,8 @@ int main(int argc, char *argv[])
 
 			if(verbose > 1)
 				printf("Call ecology\n");
+
+
 
 		/* Do biological processes - step through biology for each box */
  			for(b=0; b<bm.nbox; b++) {
@@ -376,6 +384,7 @@ int main(int argc, char *argv[])
 		if( do_physics )
 			physics(&bm,newwctr,newsedtr, logfp);
 
+
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after physics\n");
 		check_vals(&bm,newsedtr,bm.sednz,"sediment, after physics\n");
@@ -387,6 +396,7 @@ int main(int argc, char *argv[])
 		/* Boundary stuff */
 		boundaries(&bm,newwctr,newsedtr,logfp);
 
+
 		/* Copy new values to MSEBoxModel */
 		memcpy(bm.wctr[0][0],newwctr[0][0],
 				sizeof(FPTYPE)*bm.nbox*bm.wcnz*bm.ntracer);
@@ -395,6 +405,7 @@ int main(int argc, char *argv[])
 
 		/* Perform any necessary vertical geometry adjustments */
 		vertgeom(&bm,logfp);
+		
 
 		/* Calculate updated sediment properties */
 		sedprops(&bm);
