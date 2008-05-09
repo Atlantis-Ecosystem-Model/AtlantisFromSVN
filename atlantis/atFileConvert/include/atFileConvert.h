@@ -1,0 +1,20 @@
+#define elementsof(x)	(sizeof(x)/sizeof(x[0]))
+
+static regmatch_t pmatch[32];
+
+/* File conversion functions */
+typedef struct
+{
+    char        tag[50];    	// The tag to insert
+	char		regExString[500];		// The regular expression string.
+	regex_t     regBuffer;    // regular expression
+} FileConvertRegExStruct;
+
+extern char atConvertTag[];
+
+void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct *convertRegEx, int numConvertRegEx);
+void at_FCaddConvertTag(FileConvertRegExStruct *paramStructArray, int *index, char *tag, char *regEx) ;
+
+int convertEcologyFile ( char *inputFileName, char *outputFileName );
+int econ_convertFile ( char *inputFileName, char *outputFileName );
+int manage_convertFile ( char *inputFileName, char *outputFileName );
