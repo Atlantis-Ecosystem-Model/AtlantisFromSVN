@@ -1,0 +1,182 @@
+/*  Open library routines */
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+#include <ctype.h>
+#include <malloc.h>
+#include <sjwlib.h>
+#include <netcdf.h>
+#include "hash.h"
+#include "regex.h"
+#include "atFileConvert.h"
+#include "atlantisboxmodel.h"
+
+int ecolConvertParamIndex  = 0;
+
+int numEcologyParams = 89;
+FileConvertRegExStruct *EcologyConvertArray;
+
+void ecol_convertSetup()
+{
+	int size;
+
+	// Work out how many regular expressions there will be.
+	size = numEcologyParams;
+
+	EcologyConvertArray = (FileConvertRegExStruct *)malloc(sizeof(FileConvertRegExStruct) * size);
+
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_VERTDAY",					"^VERTday|^VERTnight");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FOOD_AVAIL",				"^pPREY[12]");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_DISTRIBVERT",				"^F.*_S[1234]$|^F.*_S[1234]juv$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT_HDISTRIB",		"_recruit_hdistrib$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_STOCK_STRUCT",			"_stock_struct$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_AGEDIETAVAIL",			"^p_(ZG|ZL|ZM|BC|BD|BF|BG|BM).*[^a-z]$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_C_SPVERT",				"^C_[A-Z]+[^_]$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MUM_SPVERT",				"^mum_[A-Z]+[^_]$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FSPB",					"^FSPB_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MS_SB",					"^mS_SB");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MS_FD",					"^mS_FD");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGIOBOX",				"^MigIOBox_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATEIO",				"_Migrate_|_FSM$|_FSMG$|_ReturnStock$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT_VDISTRIB",		"_recruit_vdistrib");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KMIG",					"^KMIGa_[^I]");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HABITAT",					"habitat");
+	
+	// Stock parameters. These are read in after the first batch of parameters.
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_POPRATIOSTOCK",			"popratioStock[1234]$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PSTOCK",					"^pSTOCK_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KDENR",					"^KDENR_([FSRW]|PIN)");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_REC_STOCK",				"^recSTOCK_");
+
+	//Species parameters
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FUNCTIONAL_FLAG",				"^flag(j[A-Z]{3}|[A-Z]{2,3})$");
+    at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "PREFERRED_LOCATION_TREND",		"^flagdem");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "PLANKTIVORE_FLAG",				"^flagplankfish");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "ISBIRD_FLAG",					"^isbird");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "ISSHARK_FLAG",					"^isshark");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "ISMAMMAL_FLAG",				"^ismammal");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGBEARLIVE_FLAG",			"^flagbearlive");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FEED_WHILE_SPAWN_FLAG",		"^feed_while_spawn");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGTEMPSENSITIVE",			"^flagtempsensitive");	//9
+
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGMOTHER",					"^flagmother");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGRECRUIT",					"^flagrecruit");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGRECPEAK",					"^flagrecpeak");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGLOCALRECRUIT",				"^flaglocalrecruit");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGQ10EFF",					"^flagq10eff");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGPREDCASE",					"^predcase");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGRECOVERSTART",				"^recover_start");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGRECRUIT_PERIOD",			"^Recruit_Period");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGSEPERATE",					"^flagseperate");	//18
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAGHABITATDEPENDENT",			"_habdepend$");	//19
+
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_DEPEND_MOVE",				"_ddepend_move$");	
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT_TIME",			"_Recruit_Time$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_TIME_SPAWN",				"_Time_Spawn$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SPAWN_PERIOD",			"_spawn_period$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_AGE_MAT",					"_age_mat$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_CATCHEATE",				"_catcheater$");	//25
+
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_ACTIVE",					"day$");	
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE",					"Migrate$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_VLA_T15",					"vla_[A-Z]{2,3}_T15$");		//28
+
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KCOV_JUV",				"^Kcov_juv_");		
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BCOV_JUV",				"^Bcov_juv_");		
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KCOV_AD",					"^Kcov_ad_");	
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BCOV_AD",					"^Bcov_ad_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KL",						"^KL_([FSRW][A-Z]{1,2}|PIN)$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KU",						"^KU_([FSRW][A-Z]{1,2}|PIN)$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KWSR",					"^KWSR_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KWRR",					"^KWRR_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECOVER_MULT",			"^recover_mult_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BHBETA",					"^BHbeta_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BHALPHA",					"^BHalpha_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RBETA",					"^Rbeta_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RALPHA",					"^Ralpha_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PP",						"^PP_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HTA",						"^hta_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HTB",						"^htb_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PR",						"^pR_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_LI_A",					"^li_a_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_LI_B",					"^li_b_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KA",						"^KA_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KB",						"^KB_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KSPA",					"^KSPA_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FSP",						"^FSP_[A-Z]{2,3}$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_VLB",						"^vlb_");	//52
+
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_MOVE_TEMP",			"_max_move_temp$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_MOVE_TEMP",			"_min_move_temp$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_LOG_MULT",				"_log_mult$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_SPAWN_TEMP",			"_min_spawn_temp$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_SPAWN_TEMP",			"_max_spawn_temp$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_AGECLASSSIZE",			"_AgeClassSize$");	//58
+
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_E",						"^E_([FSRW][A-Z]{1,2}|PIN)$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_EPLANT",					"^EPlant_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_EDL",						"^EDL_([FSRW][A-Z]{1,2}|PIN)$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_EDR",						"^EDR_([FSRW][A-Z]{1,2}|PIN)$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDM",						"^FDM_([SRW][A-Z]{1,2}|(FP|FV|FM|FB|FD)[A-Z]{1}|PIN)");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDG",						"^FDG_([FSRW][A-Z]{1,2}|PIN)$");	//64
+	
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_ML_T15",					"^mL_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_JML_T15",					"^jmL_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MQ_T15",					"^mQ_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_JMQ_T15",					"^jmQ_"); //68
+
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SPEED",					"^Speed_"); //69
+
+}
+
+/**
+ *	Convert the ecology input file. 
+ *	This function will open the specified ecology input file and check to 
+ *	see if there is a convert tag present. This tag is added to the file when it
+ *	is converted. If this tag is present then 0 is returned indicating that the
+ *	file has already been converted. If the tag is not present the file is converted 
+ *	and 1 is returned indicating that the file had to be converted.
+ *
+ */
+int convertEcologyFile ( char *inputFileName, char *outputFileName )
+{
+    FILE *inputFP, *outputFP;
+	int i;
+
+	ecol_convertSetup();
+
+    // Open the file.
+    if ( ( inputFP = fopen ( inputFileName, "rt" ) ) == NULL ) {
+        fprintf ( stderr, "Cannot open biological input file. \n" );
+		quit("Error in biological parameter file !! \n");
+        return -1;
+    }
+
+	set_keyprm_errfn(warn);
+    // Check the input file has not already been converted.
+    if ( skipToKeyEnd ( inputFP, atConvertTag ) != 0 ){
+		set_keyprm_errfn(quit);
+        // file has already been converted. close and return.
+        printf ( "file already converted\n" );
+        fclose ( inputFP );
+        return 0;
+    }
+
+	set_keyprm_errfn(quit);
+    // Open the file.
+	if ( ( outputFP = fopen ( outputFileName, "w" ) ) == NULL ){
+        fprintf ( stderr, "Cannot open biological input file. \n" );
+        return FALSE;
+    }
+
+	// Convert the file.
+    at_FCconvertInput ( inputFP, outputFP, EcologyConvertArray, numEcologyParams);
+
+	// Now free up the memory
+	for(i = 0; i < numEcologyParams; i++)
+		regfree(&(EcologyConvertArray[i].regBuffer));
+
+	free(EcologyConvertArray);
+	return 1;
+}
