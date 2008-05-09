@@ -69,7 +69,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	double startTime = 0, endTime = 0;
 	char tempStr[100];
 
-
 	logfp = NULL;
 	haltfp = NULL;
 
@@ -880,20 +879,20 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->DetritusLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving,epi_id,nlevel_id, 0.0);
 
 	//bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types,2,bm->K_num_tot_sp, 0.0);
-	bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types,2,bm->K_num_tot_sp, 0.0);
-	bm->stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->nbox, 0.0);
-	bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->wcnz, 0.0);
+	bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types,2,bm->K_num_tot_sp, 0);
+	bm->stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->nbox, 0);
+	bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->wcnz, 0);
 
 	prey = bm->K_num_vert_sp + bm->K_num_tot_sp;
-	bm->SPnid2guild =  AllocInit1DArrayInt(prey, 0.0);
-	bm->SPmove2guild = AllocInit1DArrayInt(K_num_inv_move, 0.0);
+	bm->SPnid2guild =  AllocInit1DArrayInt(prey, 0);
+	bm->SPmove2guild = AllocInit1DArrayInt(K_num_inv_move, 0);
 
 	bm->coveramt = AllocInit2DArrayDouble(bm->nbox, bm->K_num_cover_types, 0.0);
 
 	bm->totinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp+1, 0.0);  // The +1 is for DIN
 	bm->totfishpop = AllocInit1DArrayDouble(bm->K_num_tot_sp+1, 0.0);  // The +1 is for DIN
 
-	bm->PREYid = AllocInit1DArrayInt(K_num_prey, 0.0);
+	bm->PREYid = AllocInit1DArrayInt(K_num_prey, 0);
 
 
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
@@ -948,17 +947,17 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0);		// 12 months + one entry for today_effort and one entry for calc_effort
 	bm->estinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 
-	bm->FC_HABITATlike = AllocInit2DArrayDouble(bm->K_num_cover_types, bm->K_num_fisheries, 0.0);
+	bm->FC_HABITATlike = AllocInit2DArrayInt(bm->K_num_cover_types, bm->K_num_fisheries, 0);
 
 	// Not initialised.
 	bm->Fisheries_Indices = (int **)i_alloc2d(tot_target_id+2, bm->K_num_impacted_sp);
 	bm->FisheriesID = (int **)i_alloc2d(bm->K_num_fisheries, bm->K_num_impacted_sp);
 
-	bm->FISHERYtarget = AllocInit2DArrayInt(bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
+	bm->FISHERYtarget = AllocInit2DArrayInt(bm->K_num_fished_sp, bm->K_num_fisheries, 0);
 	bm->OldCumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
 	bm->OldEffort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 
-	bm->Port_Fishery = AllocInit2DArrayInt(bm->K_num_ports, bm->K_num_fisheries, 0.0);
+	bm->Port_Fishery = AllocInit2DArrayInt(bm->K_num_ports, bm->K_num_fisheries, 0);
 	bm->Port_info = AllocInit2DArrayDouble(K_num_port_prm, bm->K_num_ports, 0.0);
 	bm->Port_distance = AllocInit2DArrayDouble(bm->nbox, bm->K_num_ports, 0.0);
 
@@ -981,15 +980,15 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->TotOldCumEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
 	bm->totOldEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
 
-	bm->tscatchid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0.0);
-	bm->tsdiscardid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0.0);
+	bm->tscatchid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0);
+	bm->tsdiscardid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0);
 
 	// Not initialised.
 	bm->tseffortid = (int *)i_alloc1d(bm->K_num_fisheries);
 	bm->tseconid = (int *)i_alloc1d(bm->K_num_fished_sp);
 	bm->tsMPAid = (int *)i_alloc1d(bm->K_num_fisheries);
 
-	bm->pSPcheck = AllocInit2DArrayInt(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+	bm->pSPcheck = AllocInit2DArrayInt(bm->K_num_cohorts,bm->K_num_vert_sp, 0);
 
 	/* Initialise fishery parameter arrays */
 
@@ -1035,7 +1034,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->NAssessNAME = (char **)c_alloc2d(20, K_num_assess_prms);
 	setAssessNameID(bm);
 
-	bm->SPid = AllocInit1DArrayInt(bm->K_num_impacted_sp, 0.0);
+	bm->SPid = AllocInit1DArrayInt(bm->K_num_impacted_sp, 0);
 	bm->SPtoCATid = AllocInit1DArrayInt(bm->K_num_tot_sp, Not_fished_id);
 
 	/* Set-up debugging arrays */
@@ -1822,7 +1821,7 @@ int valueCheck(char *paramString, double value, int checkType)
 int skipToKeyEndNoRewind(FILE *fp, char *key)
 {
     int i;
-    int len = strlen(key);
+    int len = (int)strlen(key);
     long fpos;
     char *s;
     int rewound = 0;
@@ -1838,7 +1837,7 @@ int skipToKeyEndNoRewind(FILE *fp, char *key)
 
 		/* Truncate the string at the first space after the key length.
 		*/
-		for (i=len; s && i<strlen(buf); ++i)
+		for (i=len; s && i<((int)strlen(buf)); ++i)
 			if (isspace(buf[i])) {
 				buf[i]='\000';
 				break;
