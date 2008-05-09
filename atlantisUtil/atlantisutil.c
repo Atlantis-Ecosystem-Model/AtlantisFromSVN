@@ -41,7 +41,6 @@
 #include "regExUtil.h"
 #include <atlantisutil.h>
 
-
 int verbose = 0;
 int fishtest = 0;
 int killed = 0;
@@ -109,7 +108,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 				break;
 			case 'p':
 				if( argc < 2 ) Usage();
-				strncpy(bm->physprmIfname,*++argv,BMSLEN);
+					strncpy(bm->physprmIfname,*++argv,BMSLEN);
 				argc--;
 				do_physics = 1;
 				break;
@@ -151,7 +150,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	/* Get core part of output netcdf filenames */
 	pdest = strstr( bm->ncOfname, endname );
-    totname = (int)strlen(bm->ncOfname) - (int)strlen(pdest);
+    	totname = (int)strlen(bm->ncOfname) - (int)strlen(pdest);
 
 	// Create a string that stores the filename without the .nc part.
 	strcpy(tempStr, bm->ncOfname);
@@ -447,8 +446,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
      * the source/sink inputs so that the hydrodynamic time units are known
      */
     printf("Initialise hydrodynamics\n");
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before hydro_init  = %f\n", execTime );
+//	execTime = clock()/ (double)CLOCKS_PER_SEC;
+	//printf("execTime before hydro_init  = %f\n", execTime );
+
 
     hydro_init(bm);
 
@@ -479,6 +479,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		startTime = clock()/ (double)CLOCKS_PER_SEC;
 		initPhysics(bm);
 		endTime = clock()/ (double)CLOCKS_PER_SEC;
+
 
 		printf("initPhysics exec time = %f\n", endTime - startTime);
 
@@ -1025,6 +1026,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	else
 		nyr = (int)((bm->tstop - bm->tassessstart)/(86400.0 * 365.0) + 1);
 
+
 	/* Initialise assessment arrays */
 	bm->EffortRecord = AllocInit3DArrayDouble(2,bm->K_num_fished_sp,nyr, 0.0);
 	bm->CatchRecord = AllocInit4DArrayDouble(2,bm->K_num_cohorts,bm->K_num_fished_sp,nyr, 0.0);
@@ -1427,8 +1429,8 @@ void modelshutdown(MSEBoxModel *bm)
 
     /* Free memory allocated for the geometry. */
 	printf("Freeing box geometry\n");
-
     freeMSEBoxModelGeom(bm);
+
 
 	/* Free library specific arrays */
 	freeAssess(bm);
@@ -1483,6 +1485,7 @@ void modelshutdown(MSEBoxModel *bm)
 	i_free1d(bm->PREYid);
 	d_free4d(bm->distribVERT);
 	d_free3d(bm->distribINVERT);
+	//d_free4d(bm->distrib);
 
 	/* Free name arrays */
 	printf("Freeing names\n");
@@ -1502,6 +1505,7 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free2d(bm->FishingResults);
 	d_free2d(bm->FCcaught);
 	d_free2d(bm->FCdiscard);
+	
 	d_free3d(bm->FCcaughttemp);
 	d_free2d(bm->FCcocatch);
 	d_free3d(bm->FCtsCarryOver);
@@ -1519,10 +1523,17 @@ void modelshutdown(MSEBoxModel *bm)
 	i_free2d(bm->FC_HABITATlike);
 	i_free2d(bm->Fisheries_Indices);
 	i_free2d(bm->FisheriesID);
-	d_free2d(bm->MPA);
-	d_free4d(bm->MPAlist);
-	d_free3d(bm->MPAendangeredlist);
-	d_free2d(bm->MPAoverfishedlist);
+	
+	/* These arrays are only allocated if the fisheries module is in use */
+	if(bm->flag_fisheries_on)
+	{
+		d_free2d(bm->MPA);
+		d_free4d(bm->MPAlist);
+		d_free3d(bm->MPAendangeredlist);
+		d_free2d(bm->MPAoverfishedlist);
+		d_free3d(bm->POPchange);
+	}
+	
 	d_free2d(bm->OldCumEffort);
 	d_free2d(bm->OldEffort);
 	i_free2d(bm->Port_Fishery);
@@ -1554,7 +1565,6 @@ void modelshutdown(MSEBoxModel *bm)
 	i_free3d(bm->TAC_over);
 	d_free2d(bm->TotCumCatch);
 	d_free2d(bm->TotCumBiCatch);
-	d_free3d(bm->POPchange);
 	i_free2d(bm->inQuota);
 
 	/* Free market arrays */
@@ -1613,6 +1623,8 @@ void modelshutdown(MSEBoxModel *bm)
 	c_free2d(bm->manageindxNAME);
 	c_free2d(bm->econindxNAME);
 	c_free2d(bm->SUBFLEETeconindxNAME);
+
+	//freeFunctionalGroupMemory(bm);
 
 	return;
 
