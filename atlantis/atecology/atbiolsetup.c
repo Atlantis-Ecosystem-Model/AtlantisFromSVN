@@ -195,6 +195,9 @@ Light							IRR	W m-2
 #include "atnamelist.h"
 
 
+char **paramStrings;
+void setupParamStrings();
+
 /**********************************************************************
 Global data
 */
@@ -229,6 +232,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
  * and is called by main() in transport module.
  */
 {
+	int speciesIndex;
 	size_t sizevar;  /* size of space needed for variables in a cell */
 	char   biologyfile[120];
 	int nlayer = bm->wcnz;
@@ -1141,6 +1145,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	for(b=0; b<ncohorts; b++){
+		int speciesIndex;
+
+
 		/* Vertebrate consumption parameters */
 		bm->C_spVERT[FPL_id][b] = C_FPLi[b];
 		bm->C_spVERT[FPS_id][b] = C_FPSi[b];
@@ -1177,6 +1184,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->C_spVERT[WHB_id][b] = C_WHBi[b];
 		bm->C_spVERT[WHT_id][b] = C_WHTi[b];
 		bm->C_spVERT[WHS_id][b] = C_WHSi[b];
+
 
 		/* Vertebrate growth parameters */
 		bm->mum_spVERT[FPL_id][b] = mum_FPLi[b];
@@ -8581,6 +8589,9 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	int  sp = 0, verifcounter = 0;
 	double nset = 0, base = 0, diff = 0;
 
+
+	setupParamStrings();
+
 	if ((infile = fopen(filename, "rt")) == NULL)
 	{
 	  fprintf(stderr, "Cannot open biological input file. \n");
@@ -12251,6 +12262,7 @@ eat out all food */
 	KL_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KL_BMD");
 	KL_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KL_CEP");
 	KL_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KL_PWN");
+
 	bm->SP_prms[FPS_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FPS");
 	bm->SP_prms[FPL_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FPL");
 	bm->SP_prms[FPO_id][KL_id] = readValue(bm->ecotest, 1, infile, no_checking, "KL_FPO");
@@ -12305,6 +12317,7 @@ eat out all food */
 	KU_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KU_BMD");
 	KU_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KU_CEP");
 	KU_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KU_PWN");
+
 	bm->SP_prms[FPS_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FPS");
 	bm->SP_prms[FPL_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FPL");
 	bm->SP_prms[FPO_id][KU_id] = readValue(bm->ecotest, 1, infile, no_checking, "KU_FPO");
@@ -12656,6 +12669,7 @@ eat out all food */
 	KDEP_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_PWN");
 	KDEP_Demfish = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_Demfish");
 	KDEP_Pelfish = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_Pelfish");
+
 	bm->SP_prms[SB_id][KDEP_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_SB");
 	bm->SP_prms[SHD_id][KDEP_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_SHD");
 	bm->SP_prms[PIN_id][KDEP_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_PIN");
@@ -20044,4 +20058,92 @@ void free_ReadinPopratio(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	return;
+}
+
+
+/******************************************************************************
+Routines to free pre-existing age distribution arrays
+*/
+
+void setupParamStrings()
+{
+
+	// Need to move this into a seperate function.
+	paramStrings = (char **)c_alloc2d(25, tot_prms);
+
+	sprintf(paramStrings[flag_id], "%s", "flag");
+	sprintf(paramStrings[flagdem_id], "%s", "flagdem");
+	sprintf(paramStrings[flagplankfish_id], "%s", "flagplankfish");
+	sprintf(paramStrings[isbird_id], "%s", "isbird");
+	sprintf(paramStrings[isshark_id], "%s", "isshark");
+	sprintf(paramStrings[ismammal_id], "%s", "ismammal");
+	sprintf(paramStrings[flagrecruit_id], "%s", "flagrecruit");
+	sprintf(paramStrings[flagrecpeak_id], "%s", "flagrecpeak");
+	sprintf(paramStrings[flaglocalrecruit_id], "%s", "flaglocalrecruit");
+	sprintf(paramStrings[flagbearlive_id], "%s", "flagbearlive");
+	sprintf(paramStrings[flagmother_id], "%s", "flagmother");
+	sprintf(paramStrings[feed_while_spawn_id], "%s", "feed_while_spawn");
+	sprintf(paramStrings[flagq10eff_id], "%s", "flagq10eff");
+	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
+	sprintf(paramStrings[flagseperate_id], "%s", "flagseperate");
+
+	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
+
+	sprintf(paramStrings[Kcov_juv_id], "%s", "Kcov_juv_");
+	sprintf(paramStrings[Bcov_juv_id], "%s", "Bcov_juv_");
+	sprintf(paramStrings[Kcov_ad_id], "%s", "Kcov_ad_");
+	sprintf(paramStrings[Bcov_ad_id], "%s", "Bcov_ad_");
+	sprintf(paramStrings[KL_id], "%s", "KL_");
+	sprintf(paramStrings[KU_id], "%s", "KU_");
+	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
+	sprintf(paramStrings[KWRR_id], "%s", "KWRR_");
+	sprintf(paramStrings[recover_start_id], "%s", "recover_start_");
+	sprintf(paramStrings[recover_mult_id], "%s", "recover_mult_");
+	sprintf(paramStrings[BHbeta_id], "%s", "BHbeta_");
+	sprintf(paramStrings[BHalpha_id], "%s", "BHalpha_");
+	sprintf(paramStrings[Rbeta_id], "%s", "Rbeta_");
+	sprintf(paramStrings[Ralpha_id], "%s", "Ralpha_");
+	sprintf(paramStrings[PP_id], "%s", "PP_");
+	sprintf(paramStrings[hta_id], "%s", "hta_");
+	sprintf(paramStrings[htb_id], "%s", "htb_");
+	sprintf(paramStrings[pR_id], "%s", "pR_");
+
+	sprintf(paramStrings[li_a_id], "%s", "li_a_");
+	sprintf(paramStrings[li_b_id], "%s", "li_b_");
+	sprintf(paramStrings[KA_id], "%s", "KA_");
+	sprintf(paramStrings[KB_id], "%s", "KB_");
+
+	sprintf(paramStrings[E1_id], "%s", "E_");
+	sprintf(paramStrings[E2_id], "%s", "EPlant_");
+	sprintf(paramStrings[E3_id], "%s", "EDL_");
+	sprintf(paramStrings[E4_id], "%s", "EDR_");
+
+	sprintf(paramStrings[KSPA_id], "%s", "KSPA_");
+	sprintf(paramStrings[FSP_id], "%s", "FSP_");
+	sprintf(paramStrings[AgeClassSize_id], "%s", "_AgeClassSize");
+	sprintf(paramStrings[Recruit_Time_id], "%s", "_Recruit_Time");
+
+	sprintf(paramStrings[Recruit_Period_id], "%s", "Recruit_Period_");
+	sprintf(paramStrings[Time_Spawn_id], "%s", "_Time_Spawn");
+	sprintf(paramStrings[spawn_period_id], "%s", "_spawn_period");
+	sprintf(paramStrings[age_mat_id], "%s", "_age_mat");
+	sprintf(paramStrings[FDMort_id], "%s", "FDM_");
+	sprintf(paramStrings[FDG_id], "%s", "FDG_");
+
+	sprintf(paramStrings[log_mult_id], "%s", "_log_mult");
+	sprintf(paramStrings[min_spawn_temp_id], "%s", "_min_spawn_temp");
+	sprintf(paramStrings[max_spawn_temp_id], "%s", "_max_spawn_temp");
+	sprintf(paramStrings[min_move_temp_id], "%s", "_min_move_temp");
+	sprintf(paramStrings[max_move_temp_id], "%s", "_max_move_temp");
+	sprintf(paramStrings[predcase_id], "%s", "predcase_");
+
+	sprintf(paramStrings[habitat_dependent_id], "%s", "_habdepend");
+	sprintf(paramStrings[ddepend_move_id], "%s", "_ddepend_move");
+
+	sprintf(paramStrings[mL_T15_id], "%s", "mL_");
+	sprintf(paramStrings[jmL_T15_id], "%s", "jmL_");
+	sprintf(paramStrings[mQ_T15_id], "%s", "mQ_");
+	sprintf(paramStrings[jmQ_T15_id], "%s", "jmQ_");
+
+	sprintf(paramStrings[vlb_id], "%s", "vlb_");
 }

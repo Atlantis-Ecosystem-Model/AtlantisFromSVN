@@ -1,14 +1,18 @@
+
 BASEDIR = $(PWD)
 
 INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
 	-I$(BASEDIR)/atmanage/include -I$(BASEDIR)/atphysics/include \
-	-I$(BASEDIR)/sjwlib/include -I$(BASEDIR)/netcdf-3.6.1/include -I. -I$(BASEDIR)/atlantismain
+	-I$(BASEDIR)/sjwlib/include -I. -I$(BASEDIR)/atlantismain \
+	-I$(NETCDF_BASEDIR)/netcdf/include
+
 
 LIBDIRS = -L$(BASEDIR)/atassess -L$(BASEDIR)/atecology \
 	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantisUtil -L$(BASEDIR)/atlantismain \
 	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics \
-	-L$(BASEDIR)/sjwlib -I. -L$(BASEDIR)/unix -L$(BASEDIR)/netcdf-3.6.1/lib
+	-L$(BASEDIR)/sjwlib -I. -L$(BASEDIR)/unix -L$(NETCDF_BASEDIR)/netcdf/lib
+
 
 LIBS =
 #LIBS += 

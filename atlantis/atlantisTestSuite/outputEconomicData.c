@@ -40,9 +40,7 @@
 void checkEconomicData(MSEBoxModel *bm)
 {
 	int recreateFiles = TRUE;
-	int i, j,k, l;
 	FILE *fp;
-	int index, param;
 
 	char fileName[] = "economicParams.txt";
 	char originalFileName[] = "C:\\atlantisOutputFiles\\economicParams.txt";
