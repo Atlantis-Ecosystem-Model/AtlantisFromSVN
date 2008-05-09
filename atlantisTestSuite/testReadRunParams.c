@@ -118,16 +118,30 @@ int testSetupBoxModel(void)
 	int recreateFiles = TRUE;
 	char *argv[] = {
 		"atlantis",
+		"-i", "init_vmpa80.nc","0",
+		"-o", "vmpaoutputLow.nc",
+		"-r", "VMPA80_run_2000.prm",
+		"-f", "VMPA80_force_dyn.prm",
+		"-p", "VMPA80_physics.prm",
+		"-b", "VMPA_biollow.prm",
+		"-h", "VMPA_harvestlow_F.prm",
+		"-a", "VMPA80_sampling.prm",
+		"-e", "VMPA80_economics.prm"
+	};
+
+	/*char *argv[] = {
+		"atlantis",
 		"-i", "inams71_2000.nc","0",
-		"-o", "ams71_DynoutputBest.nc",
-		"-r", "ams71_run_2000_best.prm",
+		"-o", "ams71_DynoutputRules.nc",
+		"-r", "ams71_run_2000_rules.prm",
 		"-f", "ams71_force_dyn.prm",
 		"-p", "ams71_physics.prm",
-		"-b", "con_ams71_biol_dynND.prm",
-		"-h", "ams71_harvest_bestpractice_fishing.prm",
+		"-b", "ams71_biol_dynND.prm",
+		"-h", "ams71_harvest_rules_fishing.prm",
 		"-a", "ams71_assess.prm",
-		"-e", "ams71_economics.prm"
-	};
+		"-e", "ams71_economics_rules.prm"
+	};*/
+
 
 	int argc = 20;
 	double execTime;
@@ -136,17 +150,17 @@ int testSetupBoxModel(void)
 	{
 		setupMSEBoxModel(argc, argv, bm);
 	}
-
+	// Check that the data loaded into the arrays was correct.
 	// Check that the data loaded into the arrays was correct.
 	execTime = clock()/ (double)CLOCKS_PER_SEC;
 	printf("execTime  = %f\n", execTime );
 
 	checkEcologyData(bm);
-	checkEconomicData(bm);
+	/*checkEconomicData(bm);
 	checkManageData(bm);
 	checkAssessData(bm);
 
-	checkBMData(bm);
+	checkBMData(bm);*/
 
 	return 0;
 

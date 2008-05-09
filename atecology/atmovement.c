@@ -1255,7 +1255,6 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											/* Update the Migration array to take account of the new
 											immigrants */
 											totmig = Migration[spmig][i][n][DEN_id] + mignum * totden[sp][n];
-											
 											Migration[spmig][i][n][SN_id] = (Migration[spmig][i][n][SN_id] * Migration[spmig][i][n][DEN_id] + bm->boxes[ij].tr[k][sn] * (mignum * totden[sp][n])) / (totmig + small);
 											Migration[spmig][i][n][RN_id] = (Migration[spmig][i][n][RN_id] * Migration[spmig][i][n][DEN_id] + bm->boxes[ij].tr[k][rn] * (mignum * totden[sp][n])) / (totmig + small);
 											Migration[spmig][i][n][DEN_id] += mignum * totden[sp][n];
@@ -1324,6 +1323,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								*/
 							}
 
+
 							/* Update/assign new vertebrate sn and rn pool values */
 							if(!bm->flaghomog_sp){
 								/* If not homogenising size across group/species disribution,
@@ -1333,6 +1333,8 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								(assuming the new ones have size matching average across
 								the entire stock) */
 								totdenom = currentden[sp][n][k][ij] + totden[sp][n] * newden[sp][n][k][ij] + small;
+
+						
 								bm->boxes[ij].tr[k][sn] = (bm->boxes[ij].tr[k][sn] * currentden[sp][n][k][ij]
 									+ VERTinfo[sp][n][SN_id] * totden[sp][n] * newden[sp][n][k][ij]) / totdenom;
 								bm->boxes[ij].tr[k][rn] = (bm->boxes[ij].tr[k][rn] * currentden[sp][n][k][ij]
@@ -1344,6 +1346,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								domain of the stock, set SN and RN to that mean value now */
 								bm->boxes[ij].tr[k][sn] = VERTinfo[sp][n][SN_id];
 								bm->boxes[ij].tr[k][rn] = VERTinfo[sp][n][RN_id];
+									
 							}
 
 							/*
@@ -1391,6 +1394,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			}
 			*/
 		}
+
+
+
 	}
 
 	if(do_debug && (bm->which_check < bm->K_num_vert_sp) && (bm->checkbox < bm->nbox)){
