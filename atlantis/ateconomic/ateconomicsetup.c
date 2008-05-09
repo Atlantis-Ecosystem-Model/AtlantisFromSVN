@@ -1555,6 +1555,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 					quit("How can the species be under quota but not tradeable? There must be a mismatch between TAC_F?? in harvest.prm and OwnQuotaF?? in econ.prm\n");
 				}
 				
+				
 				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->TACamt[sp][i][now_id];
 				if(bm->SP_FISHERYprms[spp_id][i][catch_allowed] > bm->SP_FISHERYprms[spp_id][i][trip_lim_id])
 					bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->SP_FISHERYprms[spp_id][i][trip_lim_id];
@@ -28003,3 +28004,4 @@ void freeEconomic(MSEBoxModel *bm)
 	
 	return;
 }
+
