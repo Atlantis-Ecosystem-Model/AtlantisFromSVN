@@ -259,7 +259,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp)
 	fooditems = (double *)d_alloc1d(bm->K_num_tot_assess);
 	globalfledge = (double **)d_alloc2d(bm->K_num_charis,3);
 	globalpd = (double **)d_alloc2d(6,2);
-	mineat = (double *)d_alloc1d(bm->nfzones);
+	mineat = (double *)d_alloc1d(bm->nfzones+1);
 	numsort = (int *)i_alloc1d(bm->K_num_macrofauna-bm->K_num_bacteria);
 	oi = (double **)d_alloc2d(bm->K_num_tot_assess,3);
 	PBRglobal = (double **)d_alloc2d(2,bm->K_num_vert_sp);
