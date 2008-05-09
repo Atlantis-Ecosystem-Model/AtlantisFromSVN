@@ -22,7 +22,7 @@
 
                 30/9/2004 Added extra trophic links to exiting groups so
 				   they match the generic diet matrix (see comments in
-				   atprocess.c) 
+				   atprocess.c)
 
                 1/10/2004 Reorganised variable declarations so easier to see what
 				   variables are associated with what groups in WaterColumnBox(),
@@ -32,13 +32,13 @@
 				   access them too.
 
 				15/10/2004 Added BML and BFF.
-			   
+
 			    19/10/2004 Added Prawns
 
 			    24/10/2004 Added soft sediments
 
 			    26/10/2004 Added FBP, FVB, SP, FDE, FDF, SHR, SSK, REP, WDG
-			
+
 				19/1/2005 Added Microphytobenthos (MB)
 
 				8/4/2005 Added Invert_Activities() to handle mortality, growth,
@@ -117,7 +117,7 @@ Toothed whales                  WHT special
 Dugongs                         WDG special
 Prawns                          PWN mg N m-3
 Cephalopods                     CEP mg N m-3
-Gelatinous zooplankton			ZG	mg N m-3  
+Gelatinous zooplankton			ZG	mg N m-3
 Large carnivorous zooplankton	ZL	mg N m-3
 Mesozooplankton					ZM	mg N m-3
 Small zooplankton				ZS	mg N m-3
@@ -162,12 +162,12 @@ Light							IRR	W m-2
 
 /******WATER COLUMN MODULE************************************************************//**
 This module describes the local rate of change of tracers due to biogeochemical processes
-in the water column. 
+in the water column.
 This routine is the ecological model for water column cell only.
- 
+
 Inputs:
  	*Pool: pointer to a vector of initial variable values,
- 
+
 Outputs:
     *NETFLUX: pointer to a vector of derivative values of variables,
  	  *Yf: pointer to a vector of flux values
@@ -175,14 +175,14 @@ Outputs:
 	All model parameters are global variables of this subroutine.
 
 ******************************************************************************************/
-void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
+void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep,
 					int nz, int diagstartvar, double dtsz, FILE *llogfp)
 {
 
 /** Define local variables and data **/
 
   /* Define biomass names */
-  double   MB = 0, PL = 0, PS = 0, DF = 0, ZG = 0, ZL = 0, ZM = 0, ZS = 0, PB = 0, DC = 0, DL = 0, 
+  double   MB = 0, PL = 0, PS = 0, DF = 0, ZG = 0, ZL = 0, ZM = 0, ZS = 0, PB = 0, DC = 0, DL = 0,
 	  DR = 0, DON = 0, NH = 0, NO = 0, O2 = 0, IRR = 0, Si = 0, DSi = 0, jCEP = 0, aCEP = 0, CEP = 0,
 	  jPWN = 0, aPWN = 0, PWN = 0, Fe;
 
@@ -193,10 +193,10 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
 	  MBuptakeNH = 0, MBuptakeNO = 0, MBuptakeSi = 0, PSuptakeSi = 0, mum_MB_wc = 0,
 	  OPT_IRR_DF = 0, PLuptakeFe = 0, PSuptakeFe = 0, MBuptakeFe = 0, DFuptakeFe = 0, IRR_DF = 0, DFgrowth = 0,
 	  DFuptakeNH = 0, DFuptakeNO = 0, DFuptakeSi = 0, DFlysis = 0, DFmaxPhagotrophy = 0, hN_DF = 0, DF_CLEAR = 0,
-	  DFmaxGraze = 0, DFphagotroph = 0, DFscale = 0, DFgrazeTot = 0, chl_DF = 0;  
+	  DFmaxGraze = 0, DFphagotroph = 0, DFscale = 0, DFgrazeTot = 0, chl_DF = 0;
 
   /* Define zooplankton names */
-  double   ZSgrowth = 0, ZSgrazeLive = 0, ZSgrazeTot = 0, ZMgrazeTot = 0, ZS_CLEAR = 0, ZM_CLEAR = 0, ZMgrazeLive = 0, 
+  double   ZSgrowth = 0, ZSgrazeLive = 0, ZSgrazeTot = 0, ZMgrazeTot = 0, ZS_CLEAR = 0, ZM_CLEAR = 0, ZMgrazeLive = 0,
 	  ZMgrowth = 0, ZMmortality = 0, ZSmortality = 0, ZMreleaseNH = 0, ZMprodnDL = 0, ZMprodnDR = 0,
 	  ZSreleaseNH = 0, ZSprodnDL = 0, ZL_CLEAR = 0, ZLgrazeTot = 0, ZGgrazeTot = 0, ZSprodnDR = 0,
 	  ZLgrazeLive = 0, ZLgrowth = 0, ZLmortality = 0, ZLreleaseNH = 0, ZLprodnDL = 0, ZLtoDL = 0, ZLprodnDR = 0,
@@ -205,21 +205,21 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
 
   /* Define cephalopod names */
   double   jCEPgrazeTot = 0, aCEPgrazeTot = 0, CEPgrazeTot = 0, CEP_CLEAR = 0, jCEPprodnDL = 0,
-	  jCEPgrazeLive = 0, jCEPgrowth = 0, jCEPmortality = 0, aCEPgrazeLive = 0, aCEPgrowth = 0, aCEPmortality = 0, 
+	  jCEPgrazeLive = 0, jCEPgrowth = 0, jCEPmortality = 0, aCEPgrazeLive = 0, aCEPgrowth = 0, aCEPmortality = 0,
 	  jCEPgrazeFISH = 0, aCEPdead = 0, aCEPgrazeFISH = 0, jCEPdead = 0, jCEPtoDC = 0, aCEPtoDC = 0,
 	  jCEPgraze_eaten = 0, aCEPgraze_eaten = 0, jCEPreleaseNH = 0, jCEPprodnDR = 0,aCEPreleaseNH = 0,
 	  aCEPprodnDL = 0, aCEPprodnDR = 0, CEP_mat_pcnt = 0;
 
   /* Define prawn names */
-  double   jPWNtoDC = 0, jPWNdead = 0, aPWNtoDC = 0, aPWNdead = 0, jPWNgrazeLive = 0, aPWNgrazeLive = 0, 
+  double   jPWNtoDC = 0, jPWNdead = 0, aPWNtoDC = 0, aPWNdead = 0, jPWNgrazeLive = 0, aPWNgrazeLive = 0,
 	  aPWNgrazeFISH = 0, jPWNgrowth = 0, jPWNmortality = 0, aPWNgrowth = 0, aPWNmortality = 0, jPWNgraze_eaten = 0,
 	  jPWNgrazeFISH = 0, aPWNgraze_eaten = 0, jPWNgrazeTot = 0, aPWNgrazeTot = 0, PWNgrazeTot = 0, PWN_CLEAR = 0,
-	  jPWNreleaseNH = 0, jPWNprodnDL = 0, jPWNprodnDR = 0, aPWNreleaseNH = 0, aPWNprodnDL = 0, aPWNprodnDR = 0, 
+	  jPWNreleaseNH = 0, jPWNprodnDL = 0, jPWNprodnDR = 0, aPWNreleaseNH = 0, aPWNprodnDL = 0, aPWNprodnDR = 0,
 	  PWN_mat_pcnt = 0;
-  
+
   /* Define fish activity names */
   double   avail_fishfood = 0, Vmortality = 0, ProdDCchrt = 0;
-	  
+
   /* Define detritus names */
   double   DLbreak = 0, DLremin = 0, DLsolDON = 0, DLprodnDR = 0, DRremin = 0, DRsolDON = 0, DONremin = 0,
 	  DCbreak = 0, DCprodnDR = 0, DCprodnDL = 0, DLscale = 0, DRscale = 0, DCscale = 0;
@@ -252,7 +252,7 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
   double   mL_sp = 0, dummy = 0;
 
   double   inv_mat_pcnt = 0.0;	// As want all to spawn as included in growth for invertebrate pools
-  
+
   DCprodnDL = 0;
   DCbreak = 0;
   DCprodnDR = 0;
@@ -262,7 +262,7 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
 	DiagNETFLUX  = &NETFLUX[diagstartvar];
 	FstatPool	 = &Pool[diagstartvar+numdiagvar];
 	FstatNETFLUX = &NETFLUX[diagstartvar+numdiagvar];
-	
+
 	if(verbose > 1)
 		fprintf(llogfp,"Water column processes running now (it_count = %d)\n", it_count);
 
@@ -288,7 +288,7 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
 			}
 
 		/* Initalise consumption, catch, detritus and nutrient flow arrays */
-			for(k=0; k<bm->K_num_fisheries; k++){		
+			for(k=0; k<bm->K_num_fisheries; k++){
 				bm->FCcaughttemp[guild][k][kij] = 0.0;
 			}
 			bm->VERT_PREYeaten[guild][kij] = 0.0;
@@ -356,7 +356,7 @@ Get initial values for fish vectors
 	VERTinfo[FPL_id][7][DEN_id] = Pool[Planktiv_L_Fish8_Nums_i];
 	VERTinfo[FPL_id][8][DEN_id] = Pool[Planktiv_L_Fish9_Nums_i];
 	VERTinfo[FPL_id][9][DEN_id] = Pool[Planktiv_L_Fish10_Nums_i];
-	
+
 	VERTinfo[FPS_id][0][SN_id] = Pool[Planktiv_S_Fish1_StructN_i];
 	VERTinfo[FPS_id][1][SN_id] = Pool[Planktiv_S_Fish2_StructN_i];
 	VERTinfo[FPS_id][2][SN_id] = Pool[Planktiv_S_Fish3_StructN_i];
@@ -387,7 +387,7 @@ Get initial values for fish vectors
 	VERTinfo[FPS_id][7][DEN_id] = Pool[Planktiv_S_Fish8_Nums_i];
 	VERTinfo[FPS_id][8][DEN_id] = Pool[Planktiv_S_Fish9_Nums_i];
 	VERTinfo[FPS_id][9][DEN_id] = Pool[Planktiv_S_Fish10_Nums_i];
-	
+
 	VERTinfo[FPO_id][0][SN_id] = Pool[Planktiv_O_Fish1_StructN_i];
 	VERTinfo[FPO_id][1][SN_id] = Pool[Planktiv_O_Fish2_StructN_i];
 	VERTinfo[FPO_id][2][SN_id] = Pool[Planktiv_O_Fish3_StructN_i];
@@ -666,7 +666,7 @@ Get initial values for fish vectors
 	VERTinfo[FMN_id][7][DEN_id] = Pool[Mesopel_N_Fish8_Nums_i];
 	VERTinfo[FMN_id][8][DEN_id] = Pool[Mesopel_N_Fish9_Nums_i];
 	VERTinfo[FMN_id][9][DEN_id] = Pool[Mesopel_N_Fish10_Nums_i];
-	
+
 	VERTinfo[FBP_id][0][SN_id] = Pool[Benthopel_Fish1_StructN_i];
 	VERTinfo[FBP_id][1][SN_id] = Pool[Benthopel_Fish2_StructN_i];
 	VERTinfo[FBP_id][2][SN_id] = Pool[Benthopel_Fish3_StructN_i];
@@ -697,7 +697,7 @@ Get initial values for fish vectors
 	VERTinfo[FBP_id][7][DEN_id] = Pool[Benthopel_Fish8_Nums_i];
 	VERTinfo[FBP_id][8][DEN_id] = Pool[Benthopel_Fish9_Nums_i];
 	VERTinfo[FBP_id][9][DEN_id] = Pool[Benthopel_Fish10_Nums_i];
-	
+
 	VERTinfo[FDD_id][0][SN_id] = Pool[Demersal_D_Fish1_StructN_i];
 	VERTinfo[FDD_id][1][SN_id] = Pool[Demersal_D_Fish2_StructN_i];
 	VERTinfo[FDD_id][2][SN_id] = Pool[Demersal_D_Fish3_StructN_i];
@@ -1196,7 +1196,7 @@ Get initial values for top predator vectors
 	VERTinfo[SB_id][7][DEN_id] = Pool[Seabird8_Nums_i];
 	VERTinfo[SB_id][8][DEN_id] = Pool[Seabird9_Nums_i];
 	VERTinfo[SB_id][9][DEN_id] = Pool[Seabird10_Nums_i];
-	
+
 	VERTinfo[SP_id][0][SN_id] = Pool[Penguin1_StructN_i];
 	VERTinfo[SP_id][1][SN_id] = Pool[Penguin2_StructN_i];
 	VERTinfo[SP_id][2][SN_id] = Pool[Penguin3_StructN_i];
@@ -1227,7 +1227,7 @@ Get initial values for top predator vectors
 	VERTinfo[SP_id][7][DEN_id] = Pool[Penguin8_Nums_i];
 	VERTinfo[SP_id][8][DEN_id] = Pool[Penguin9_Nums_i];
 	VERTinfo[SP_id][9][DEN_id] = Pool[Penguin10_Nums_i];
-	
+
 	VERTinfo[REP_id][0][SN_id] = Pool[Reptile1_StructN_i];
 	VERTinfo[REP_id][1][SN_id] = Pool[Reptile2_StructN_i];
 	VERTinfo[REP_id][2][SN_id] = Pool[Reptile3_StructN_i];
@@ -1258,7 +1258,7 @@ Get initial values for top predator vectors
 	VERTinfo[REP_id][7][DEN_id] = Pool[Reptile8_Nums_i];
 	VERTinfo[REP_id][8][DEN_id] = Pool[Reptile9_Nums_i];
 	VERTinfo[REP_id][9][DEN_id] = Pool[Reptile10_Nums_i];
-	
+
 	VERTinfo[PIN_id][0][SN_id] = Pool[Pinniped1_StructN_i];
 	VERTinfo[PIN_id][1][SN_id] = Pool[Pinniped2_StructN_i];
 	VERTinfo[PIN_id][2][SN_id] = Pool[Pinniped3_StructN_i];
@@ -1417,7 +1417,7 @@ Get initial values for top predator vectors
 	if(bm->debug && ((bm->debug > debug_biom) && (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox) && (bm->which_check < bm->K_num_vert_sp) && (bm->dayt > bm->checkstart))){
 		fprintf(llogfp,"day: %e, box: %d, wclayer %d, ", bm->dayt, bm->current_box, bm->current_layer);
 		for(guild=0; guild<bm->K_num_cohorts; guild++){
-			fprintf(llogfp, "vinfoSN%d %e vinfoRN%d %e vinfoDEN-%d %e\n", 
+			fprintf(llogfp, "vinfoSN%d %e vinfoRN%d %e vinfoDEN-%d %e\n",
 				guild, VERTinfo[bm->which_check][guild][SN_id], guild, VERTinfo[bm->which_check][guild][RN_id], guild, VERTinfo[bm->which_check][guild][DEN_id]);
 		}
 	}
@@ -1443,14 +1443,14 @@ Transfer tracer values from array argument to local variables
 	O2  = Pool[Oxygen_i];
 	IRR = Pool[Light_i];
 	Si  = Pool[Si_i];
-	DSi = Pool[Det_Si_i]; 
+	DSi = Pool[Det_Si_i];
 	Fe  = Pool[MicroNut_i];
 
 	jCEP  = Pool[Cephalopod_N1_i];
 	aCEP  = Pool[Cephalopod_N2_i];
 
 	CEP = jCEP + aCEP;
-	
+
 	jPWN  = Pool[Prawn_N1_i];
 	aPWN  = Pool[Prawn_N2_i];
 
@@ -1479,7 +1479,7 @@ Construct PREYinfo vector (for use in Eat()
 
 	for(guild=0; guild<availfish_id; guild++){
 		if(!(_finite(PREYinfo[guild]))){
-			fprintf(llogfp,"%e box%d-%d %s is %e in PREYinfo\n", 
+			fprintf(llogfp,"%e box%d-%d %s is %e in PREYinfo\n",
 				bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[spPREYid[guild]], PREYinfo[guild]);
 		}
 	}
@@ -1497,7 +1497,7 @@ Determine detritus availability scaling
 /********************** FISHERIES PROCESSES ********************************/
 /***
 Fishing and induced incidental mortality on fish, invertebrates and benthic primary producers.
-This is done first so that animals can steal from the catch (if appropriate). 
+This is done first so that animals can steal from the catch (if appropriate).
 ***/
 
 	if(bm->flag_fisheries_on && (it_count == 1)){
@@ -1524,11 +1524,11 @@ EpibenthicBox().
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-					
+
 				jCEPdead += bm->FishingResults[nf][Catch_result_id];
-				jCEPdead += bm->FishingResults[nf][Discards_result_id];				
+				jCEPdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProd[wc_id][DCdet_id] += jCEPtoDC;
@@ -1548,18 +1548,18 @@ EpibenthicBox().
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				aCEPdead += bm->FishingResults[nf][Catch_result_id];
-				aCEPdead += bm->FishingResults[nf][Discards_result_id];				
+				aCEPdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProd[wc_id][DCdet_id] += aCEPtoDC;
 		} else {
 			aCEPdead = 0.0;
 		}
-		
+
 		/* Prawns - put in WaterColumnBox() not EpibenthicBox() to allow for
 		oceanic fishing of royal red prawns and other deep water shrimp */
 		guild = PWNguild_id;
@@ -1580,17 +1580,17 @@ EpibenthicBox().
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				jPWNdead += bm->FishingResults[nf][Catch_result_id];
-				jPWNdead += bm->FishingResults[nf][Discards_result_id];				
+				jPWNdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProd[wc_id][DCdet_id] += jPWNtoDC;
 		} else {
 			jPWNdead = 0.0;
-		}	
+		}
 		if(flag_sp && ((PWN > bm->min_pool) || flagimposecatch)){
 			/* Adult prawns */
 			Fishing_And_Bycatch(bm, llogfp, guild, 1, aPWN, 0.0, 1.0, bm->FishingResults,
@@ -1604,11 +1604,11 @@ EpibenthicBox().
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				aPWNdead += bm->FishingResults[nf][Catch_result_id];
-				aPWNdead += bm->FishingResults[nf][Discards_result_id];				
+				aPWNdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProd[wc_id][DCdet_id] += aPWNtoDC;
@@ -1616,7 +1616,7 @@ EpibenthicBox().
 		else {
 			aPWNdead = 0.0;
 		}
-		
+
 		/* Gelatinous zooplankton */
 		guild = ZGguild_id;
 		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
@@ -1624,7 +1624,7 @@ EpibenthicBox().
 		if(flag_sp && ((ZG > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, ZG, 0.0, 1.0, bm->FishingResults,
 				&dummy, &ZGtoDL, maxdeep, totaldeep, nz);
-			
+
 			ZGdead = 0.0;
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
@@ -1633,11 +1633,11 @@ EpibenthicBox().
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				ZGdead += bm->FishingResults[nf][Catch_result_id];
-				ZGdead += bm->FishingResults[nf][Discards_result_id];				
+				ZGdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 
@@ -1656,7 +1656,7 @@ EpibenthicBox().
 		if(flag_sp && ((ZL > bm->min_pool) || flagimposecatch)){
 			Fishing_And_Bycatch(bm, llogfp, guild, 0, ZL, 0.0, 1.0, bm->FishingResults,
 				&dummy, &ZLtoDL, maxdeep, totaldeep, nz);
-			
+
 			ZLdead = 0.0;
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
@@ -1665,14 +1665,14 @@ EpibenthicBox().
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				ZLdead += bm->FishingResults[nf][Catch_result_id];
-				ZLdead += bm->FishingResults[nf][Discards_result_id];				
+				ZLdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
-			
+
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += ZLtoDL;
 		}
 		else {
@@ -1691,8 +1691,8 @@ Vertebrate fisheries and bycatch
 				for(cohort=ncohorts-1; cohort>=0; cohort--){
 					if(flagimposecatch || ((VERTinfo[guild][cohort][SN_id] > bm->min_pool) && (VERTinfo[guild][cohort][DEN_id] > bm->min_dens))) {
 
-						Fishing_And_Bycatch(bm, llogfp, guild, cohort, VERTinfo[guild][cohort][SN_id], 
-							VERTinfo[guild][cohort][RN_id], VERTinfo[guild][cohort][DEN_id],  
+						Fishing_And_Bycatch(bm, llogfp, guild, cohort, VERTinfo[guild][cohort][SN_id],
+							VERTinfo[guild][cohort][RN_id], VERTinfo[guild][cohort][DEN_id],
 							bm->FishingResults, &Vmortality, &ProdDCchrt, maxdeep, totaldeep, nz);
 
 						for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -1706,13 +1706,13 @@ Vertebrate fisheries and bycatch
 							} else {
 								bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 							}
-						
+
 							bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
 							bm->FCdiscard[guild][cohort] += bm->FishingResults[nf][DiscardsAtAge_result_id];
 
 							VERTdead[guild][cohort] = Vmortality;
 							bm->DetritusProd[wc_id][DCdet_id] += ProdDCchrt;
-						
+
 						}
 					} else {
 						VERTdead[guild][cohort] = 0.0;
@@ -1733,7 +1733,7 @@ Vertebrate fisheries and bycatch
 		aPWNdead = 0.0;
 		ZGdead = 0.0;
 		ZLdead = 0.0;
-		
+
 		for(guild=0; guild<bm->K_num_vert_sp; guild++){
 			for(cohort=0; cohort<ncohorts; cohort++){
 				VERTdead[guild][cohort] = 0.0;
@@ -1768,7 +1768,7 @@ Vertebrate fisheries and bycatch
 						PDnum += (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) * (VERTinfo[guild][cohort][DEN_id]);
 
 				/* Piscivore / Planktivore ratio */
-						if(spplank){ 
+						if(spplank){
 							/* Planktivorous fish biomass */
 							FVFPnum += (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) * (VERTinfo[guild][cohort][DEN_id]);
 						} else if(spfish){
@@ -1784,7 +1784,7 @@ Vertebrate fisheries and bycatch
 		}
 		PDratio = PDnum / (PDdenom + small);
 		FVFPratio = FVFPnum / (FVFPdenom + small);
-		
+
 		/* Local diversity proxy */
 		if(bm->SP_prms[PLguild_id][flag_id] && (PL > bm->min_pool))
 			DivHere ++;
@@ -1856,7 +1856,7 @@ the sediment
 	flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 	if(flag_sp){
 		Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, PL, DIN, NH, NO, Si,
-			Fe, KN_PL, KS_PL, KF_PL, IRR, KI_PL, OPT_IRR_PL, mum_PL, 1.0, KLYS_PL, 0, 0, 0, 
+			Fe, KN_PL, KS_PL, KF_PL, IRR, KI_PL, OPT_IRR_PL, mum_PL, 1.0, KLYS_PL, 0, 0, 0,
 			&PLgrowth, &PLuptakeNH, &PLuptakeNO, &PLuptakeSi, &PLuptakeFe, &PLlysis, &dummy, &dummy, &dummy);
 		bm->NutsLost[wc_id][NH_id] += PLuptakeNH;
 		bm->NutsLost[wc_id][NO_id] += PLuptakeNO;
@@ -1885,7 +1885,7 @@ the sediment
 	flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 	if(flag_sp){
 		Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, PS, DIN, NH, NO, Si,
-			Fe, KN_PS, KS_PS, KF_PS, IRR, KI_PS, OPT_IRR_PS, mum_PS, 1.0, KLYS_PS, 0, 0, 0, 
+			Fe, KN_PS, KS_PS, KF_PS, IRR, KI_PS, OPT_IRR_PS, mum_PS, 1.0, KLYS_PS, 0, 0, 0,
 			&PSgrowth, &PSuptakeNH, &PSuptakeNO, &PSuptakeSi, &PSuptakeFe, &PSlysis, &dummy, &dummy, &dummy);
 		bm->NutsLost[wc_id][NH_id] += PSuptakeNH;
 		bm->NutsLost[wc_id][NO_id] += PSuptakeNO;
@@ -1914,7 +1914,7 @@ the sediment
 	if(flag_sp){
 		mum_MB_wc = mum_MB * MB_wc;
 		Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, MB, DIN, NH, NO, Si,
-			Fe, KN_MB, KS_MB, KF_MB, IRR, KI_MB, OPT_IRR_MB, mum_MB_wc, 1.0, KLYS_MB, 0, 0, 0, 
+			Fe, KN_MB, KS_MB, KF_MB, IRR, KI_MB, OPT_IRR_MB, mum_MB_wc, 1.0, KLYS_MB, 0, 0, 0,
 			&MBgrowth, &MBuptakeNH, &MBuptakeNO, &MBuptakeSi, &MBuptakeFe, &MBlysis, &dummy, &dummy, &dummy);
 		bm->NutsLost[wc_id][NH_id] += MBuptakeNH;
 		bm->NutsLost[wc_id][NO_id] += MBuptakeNO;
@@ -1945,7 +1945,7 @@ the sediment
 	predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 	if(flag_sp){
 		/* Photosynthetic growth - as per the other phototrophs, though there is
-		some increase in efficiency at low light levels, represented here by 
+		some increase in efficiency at low light levels, represented here by
 		increasing effective light available */
 
 		if( ((IRR / KI_DF) < 0.1) && IRR != 0.0 )
@@ -1954,7 +1954,7 @@ the sediment
 			IRR_DF = IRR;
 
 		Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, DF, DIN, NH, NO, Si,
-			Fe, KN_DF, KS_DF, KF_DF, IRR_DF, KI_DF, OPT_IRR_DF, mum_DF, E_DF, KLYS_DF, 0, 0, 0, 
+			Fe, KN_DF, KS_DF, KF_DF, IRR_DF, KI_DF, OPT_IRR_DF, mum_DF, E_DF, KLYS_DF, 0, 0, 0,
 			&DFgrowth, &DFuptakeNH, &DFuptakeNO, &DFuptakeSi, &DFuptakeFe, &DFlysis, &dummy,
 			&DFmaxPhagotrophy, &hN_DF);
 
@@ -1963,11 +1963,11 @@ the sediment
 		First determine potential grazing - dinoflagellates ae reported to feed on
 		flagellates, diatoms, bacteria and cryptophytes */
 
-		if( predcase_sp == 3 )  
+		if( predcase_sp == 3 )
 			quit("Invalid predcase for DF\n");
 		else  /* All other feeding regimes */
-			Eat(bm, llogfp, predcase_sp, guild, 0, DF, &DF_CLEAR, C_DF, mum_DF, KL_DF, KU_DF, 
-			  vl_DF, ht_DF, E_DF, E_DF, 0.0, E_DF, 1.0, inv_feed_while_spawn, inv_spawn_now, 
+			Eat(bm, llogfp, predcase_sp, guild, 0, DF, &DF_CLEAR, C_DF, mum_DF, KL_DF, KU_DF,
+			  vl_DF, ht_DF, E_DF, E_DF, 0.0, E_DF, 1.0, inv_feed_while_spawn, inv_spawn_now,
 			  inv_mat_pcnt, PREYinfo, GRAZEinfo, &DFmaxGraze);
 
 		GRAZEinfo[PBinv_id] = (GRAZEinfo[DLinv_id] * PB_DL / (DL + small) + GRAZEinfo[DRinv_id] * PB_DR / (DR + small)) * p_PBwc;
@@ -1979,7 +1979,7 @@ the sediment
 		addition growth.*/
 		DFphagotroph = min(DFmaxGraze, DFmaxPhagotrophy);
 		DFgrowth = DFgrowth + E_DF * DFphagotroph;
-		
+
 		/* Scale grazing to match what is actually required if could graze more than
 		is needed to match potential nutrient non-limited phototrophic growth */
 		DFscale = DFphagotroph / (DFmaxGraze + small);
@@ -1989,7 +1989,7 @@ the sediment
 		}
 
 		DFgrazeTot = DFmaxGraze * DFscale;
-				
+
 		/* Must modify nutrient stress related lysis of dinoflagellates to take
 		into account mitigating effects of phagotrophy) - if grazing more than
 		what's needed to garner nutrients for photosynthesis then as if hN = 1.0
@@ -1997,7 +1997,7 @@ the sediment
 		need made up by the grazing. */
 		DFlysis = KLYS_DF * DF / (hN_DF + DFscale * (1.0 - hN_DF) + 0.1);
 
-		/* Unlike other consumers there is no excretion (production of NH) as 
+		/* Unlike other consumers there is no excretion (production of NH) as
 		assimilation efficiency not growth was used in determining N obtained by
 		phagotrophy. */
 
@@ -2016,7 +2016,7 @@ the sediment
 		bm->DebugInfo[guild][wc_id][DiagnostNH_id] = -DFuptakeNH;
 		bm->DebugInfo[guild][wc_id][DiagnostDL_id] = DFlysis;
 
-	} else { 
+	} else {
 		DFgrowth = 0.0;
 		DFuptakeNH = 0.0;
 		DFuptakeNO = 0.0;
@@ -2043,11 +2043,11 @@ zooplankton, which feed on only one food type:
 	active_sp = (int)(bm->SP_prms[guild][active_id]);
 	predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 	if(flag_sp && active_sp){
-		if( predcase_sp == 3 )  
+		if( predcase_sp == 3 )
 			quit("Invalid predcase for ZS\n");
 		else  /* All other feeding regimes */
-			Eat(bm, llogfp, predcase_sp, guild, 0, ZS, &ZS_CLEAR, C_ZS, mum_ZS, KL_ZS, KU_ZS, 
-			  vl_ZS, ht_ZS, E_ZS, E_ZS, 0.0, EDR_ZS, 1.0, inv_feed_while_spawn, inv_spawn_now, 
+			Eat(bm, llogfp, predcase_sp, guild, 0, ZS, &ZS_CLEAR, C_ZS, mum_ZS, KL_ZS, KU_ZS,
+			  vl_ZS, ht_ZS, E_ZS, E_ZS, 0.0, EDR_ZS, 1.0, inv_feed_while_spawn, inv_spawn_now,
 			  inv_mat_pcnt, PREYinfo, GRAZEinfo, &ZSgrazeLive);
 
 		for(sp=0; sp<nprey_id; sp++){
@@ -2056,7 +2056,7 @@ zooplankton, which feed on only one food type:
 
 		Invert_Activities(bm, llogfp, guild, ZS, E_ZS, EDL_ZS, EDR_ZS, PB_DL, PB_DR, 0, 0,
 			p_PBwc, 0, 0, ZSgrazeLive, FDM_ZS, FDG_ZS, FDGDL_ZS, FDGDR_ZS, FDL_wc,
-			DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZSgrazeTot, &ZSgrowth, &ZSreleaseNH, 
+			DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZSgrazeTot, &ZSgrowth, &ZSreleaseNH,
 			&ZSprodnDL, &ZSprodnDR, &ZSmortality, wcLayerThick);
 
 		bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -2085,20 +2085,20 @@ Mesozooplankton. These feed on large phytoplankton, PL.
 	active_sp = (int)(bm->SP_prms[guild][active_id]);
 	predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 	if(flag_sp && active_sp){
-		if( predcase_sp == 3 )  
+		if( predcase_sp == 3 )
 			quit("Invalid predcase for ZM\n");
 		else  /* All other feeding regimes */
-			Eat(bm, llogfp, predcase_sp, guild, 0, ZM, &ZM_CLEAR, C_ZM, mum_ZM, KL_ZM, KU_ZM, 
-			  vl_ZM, ht_ZM, E_ZM, E_ZM, EDL_ZM, EDR_ZM, 1.0, inv_feed_while_spawn, inv_spawn_now, 
+			Eat(bm, llogfp, predcase_sp, guild, 0, ZM, &ZM_CLEAR, C_ZM, mum_ZM, KL_ZM, KU_ZM,
+			  vl_ZM, ht_ZM, E_ZM, E_ZM, EDL_ZM, EDR_ZM, 1.0, inv_feed_while_spawn, inv_spawn_now,
 			  inv_mat_pcnt, PREYinfo, GRAZEinfo, &ZMgrazeLive);
-		
+
 		for(sp=0; sp<nprey_id; sp++){
 			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 		}
 
 		Invert_Activities(bm, llogfp, guild, ZM, E_ZM, EDL_ZM, EDR_ZM, PB_DL, PB_DR, 0, 0,
 			p_PBwc, 0, 0, ZMgrazeLive, FDM_ZM, FDG_ZM, FDGDL_ZM, FDGDR_ZM, FDL_wc,
-			DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZMgrazeTot, &ZMgrowth, &ZMreleaseNH, 
+			DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZMgrazeTot, &ZMgrowth, &ZMreleaseNH,
 			&ZMprodnDL, &ZMprodnDR, &ZMmortality, wcLayerThick);
 
 		bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -2128,13 +2128,13 @@ Large zooplankton. These are crustacea (e.g. krill) and other large non-gelatino
 		active_sp = (int)(bm->SP_prms[guild][active_id]);
 		predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 		if(flag_sp && active_sp){
-			if( predcase_sp == 3 )  
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for ZL\n");
 			else  /* All other feeding regimes */
-				Eat(bm, llogfp, predcase_sp, guild, 0, ZL, &ZL_CLEAR, C_ZL, mum_ZL, KL_ZL, KU_ZL, 
-					vl_ZL, ht_ZL, E_ZL, E_ZL, 0.0, EDR_ZL, 1.0, inv_feed_while_spawn, inv_spawn_now, 
+				Eat(bm, llogfp, predcase_sp, guild, 0, ZL, &ZL_CLEAR, C_ZL, mum_ZL, KL_ZL, KU_ZL,
+					vl_ZL, ht_ZL, E_ZL, E_ZL, 0.0, EDR_ZL, 1.0, inv_feed_while_spawn, inv_spawn_now,
 					inv_mat_pcnt, PREYinfo, GRAZEinfo, &ZLgrazeLive);
-		
+
 			for(sp=0; sp<nprey_id; sp++){
 				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 				bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
@@ -2142,7 +2142,7 @@ Large zooplankton. These are crustacea (e.g. krill) and other large non-gelatino
 
 			Invert_Activities(bm, llogfp, guild, ZL, E_ZL, EDL_ZL, EDR_ZL, PB_DL, PB_DR, 0, 0,
 				p_PBwc, 0, 0, ZLgrazeLive, FDM_ZL, FDG_ZL, FDGDL_ZL, FDGDR_ZL, FDL_wc,
-				DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZLgrazeTot, &ZLgrowth, &ZLreleaseNH, 
+				DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZLgrazeTot, &ZLgrowth, &ZLreleaseNH,
 				&ZLprodnDL, &ZLprodnDR, &ZLmortality, wcLayerThick);
 
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -2151,7 +2151,7 @@ Large zooplankton. These are crustacea (e.g. krill) and other large non-gelatino
 			bm->DetritusProd[wc_id][DLdet_id] += ZLprodnDL;
 			bm->DetritusProd[wc_id][DRdet_id] += ZLprodnDR;
 			bm->NutsProd[wc_id][NH_id] += ZLreleaseNH;
-			
+
 			/* Update global fluxes */
 			bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
 			bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
@@ -2174,27 +2174,27 @@ Large zooplankton. These are crustacea (e.g. krill) and other large non-gelatino
 		}
 
 /**
-Gelatinous zooplankton. 
+Gelatinous zooplankton.
 **/
 		guild = ZGguild_id;
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		active_sp = (int)(bm->SP_prms[guild][active_id]);
 		predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 		if(flag_sp && active_sp){
-			if( predcase_sp == 3 )  
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for ZG\n");
 			else {  /* All other feeding regimes */
 				Avail_Fish(bm, llogfp, guild, 0, bm->ZG_sn, &avail_fishfood, VERTinfo);
 				PREYinfo[availfish_id] = avail_fishfood;
 
-				Eat(bm, llogfp, predcase_sp, guild, 0, ZG, &ZG_CLEAR, C_ZG, mum_ZG, KL_ZG, KU_ZG, 
-					vl_ZG, ht_ZG, E_ZG, E_ZG, EDL_ZG, EDR_ZG, 1.0, inv_feed_while_spawn, inv_spawn_now, 
+				Eat(bm, llogfp, predcase_sp, guild, 0, ZG, &ZG_CLEAR, C_ZG, mum_ZG, KL_ZG, KU_ZG,
+					vl_ZG, ht_ZG, E_ZG, E_ZG, EDL_ZG, EDR_ZG, 1.0, inv_feed_while_spawn, inv_spawn_now,
 					inv_mat_pcnt, PREYinfo, GRAZEinfo, &ZGgrazeLive);
 
 				ZGgrazeFISH = GRAZEinfo[availfish_id];
 				Partition_grazed_fish(bm, guild, 0, bm->ZG_sn, avail_fishfood, ZGgrazeFISH, VERTinfo, llogfp);
 			}
-		
+
 			for(sp=0; sp<nprey_id; sp++){
 				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 				bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
@@ -2202,7 +2202,7 @@ Gelatinous zooplankton.
 
 			Invert_Activities(bm, llogfp, guild, ZG, E_ZG, EDL_ZG, EDR_ZG, PB_DL, PB_DR, 0, 0,
 				p_PBwc, 0, 0, ZGgrazeLive, FDM_ZG, FDG_ZG, FDGDL_ZG, FDGDR_ZG, FDL_wc,
-				DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZGgrazeTot, &ZGgrowth, &ZGreleaseNH, 
+				DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZGgrazeTot, &ZGgrowth, &ZGreleaseNH,
 				&ZGprodnDL, &ZGprodnDR,	&ZGmortality, wcLayerThick);
 
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -2211,7 +2211,7 @@ Gelatinous zooplankton.
 			bm->DetritusProd[wc_id][DLdet_id] += ZGprodnDL;
 			bm->DetritusProd[wc_id][DRdet_id] += ZGprodnDR;
 			bm->NutsProd[wc_id][NH_id] += ZGreleaseNH;
-			
+
 			/* Update global fluxes */
 			bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
 			bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
@@ -2241,14 +2241,14 @@ Cephalopods (squid)
 		active_sp = (int)(bm->SP_prms[guild][active_id]);
 		predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 		flagjuv_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-		sp_feed_while_spawn = (int)(bm->SP_prms[guild][feed_while_spawn_id]); 
+		sp_feed_while_spawn = (int)(bm->SP_prms[guild][feed_while_spawn_id]);
 		seperate_sp = (int)(bm->SP_prms[guild][flagseperate_id]);
 		spawnchrt = 0;
 		spawnguild = CEPspawn_id;
 		sp_spawn_now = (int)(bm->SP_prms[guild][spawn_now_id]);
 
 		if((flag_sp || flagjuv_sp) && active_sp && ((bm->current_layer != 0) || waterboundary)){
-			if( predcase_sp == 3 )  
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for CEP\n");
 			else { /* All other feeding regimes */
 
@@ -2256,12 +2256,12 @@ Cephalopods (squid)
 				if(flagjuv_sp){
 					guild = jCEPguild_id;
 					CEP_mat_pcnt = 0.0;
-					
+
 					Avail_Fish(bm, llogfp, guild, 0, bm->jCEP_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 0, jCEP, &CEP_CLEAR, C_jCEP, mum_jCEP, KL_CEP, KU_CEP, 
-						vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 0, jCEP, &CEP_CLEAR, C_jCEP, mum_jCEP, KL_CEP, KU_CEP,
+						vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now,
 						CEP_mat_pcnt, PREYinfo, GRAZEinfo, &jCEPgrazeLive);
 
 					jCEPgrazeFISH = GRAZEinfo[availfish_id];
@@ -2273,8 +2273,8 @@ Cephalopods (squid)
 					}
 
 					Invert_Activities(bm, llogfp, guild, jCEP, E_CEP, EDL_CEP, EDR_CEP, PB_DL, PB_DR, 0, 0,
-						p_PBwc, 0, 0, jCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP, 
-						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &jCEPgrazeTot, 
+						p_PBwc, 0, 0, jCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP,
+						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &jCEPgrazeTot,
 						&jCEPgrowth, &jCEPreleaseNH, &jCEPprodnDL, &jCEPprodnDR, &jCEPmortality, wcLayerThick);
 
 					bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -2283,7 +2283,7 @@ Cephalopods (squid)
 					bm->DetritusProd[wc_id][DLdet_id] += jCEPprodnDL;
 					bm->DetritusProd[wc_id][DRdet_id] += jCEPprodnDR;
 					bm->NutsProd[wc_id][NH_id] += jCEPreleaseNH;
-					
+
 					/* Update global fluxes */
 					bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
 					bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
@@ -2302,7 +2302,7 @@ Cephalopods (squid)
 					jCEPgrowth = 0.0;
 					jCEPmortality = 0.0;
 				}
-	
+
 				/* Adult squid */
 
 				if(flag_sp){
@@ -2314,8 +2314,8 @@ Cephalopods (squid)
 					Avail_Fish(bm, llogfp, guild, 1, bm->CEP_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 1, aCEP, &CEP_CLEAR, C_CEP, mum_CEP, KL_CEP, KU_CEP, 
-						vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 1, aCEP, &CEP_CLEAR, C_CEP, mum_CEP, KL_CEP, KU_CEP,
+						vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now,
 						CEP_mat_pcnt, PREYinfo, GRAZEinfo, &aCEPgrazeLive);
 
 					aCEPgrazeFISH = GRAZEinfo[availfish_id];
@@ -2327,8 +2327,8 @@ Cephalopods (squid)
 					}
 
 					Invert_Activities(bm, llogfp, guild, aCEP, E_CEP, EDL_CEP, EDR_CEP, PB_DL, PB_DR, 0, 0,
-						p_PBwc, 0, 0, aCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP, 
-						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &aCEPgrazeTot, 
+						p_PBwc, 0, 0, aCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP,
+						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &aCEPgrazeTot,
 						&aCEPgrowth, &aCEPreleaseNH, &aCEPprodnDL, &aCEPprodnDR, &aCEPmortality, wcLayerThick);
 
 					bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -2337,7 +2337,7 @@ Cephalopods (squid)
 					bm->DetritusProd[wc_id][DLdet_id] += aCEPprodnDL;
 					bm->DetritusProd[wc_id][DRdet_id] += aCEPprodnDR;
 					bm->NutsProd[wc_id][NH_id] += aCEPreleaseNH;
-					
+
 					/* Update global fluxes */
 					bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
 					bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
@@ -2370,7 +2370,7 @@ Cephalopods (squid)
 
 			CEPgrazeTot = 0.0;
 		}
-		
+
 /**
 Prawns
 **/
@@ -2379,14 +2379,14 @@ Prawns
 		active_sp = (int)(bm->SP_prms[guild][active_id]);
 		predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 		flagjuv_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
-		sp_feed_while_spawn = (int)(bm->SP_prms[guild][feed_while_spawn_id]); 
+		sp_feed_while_spawn = (int)(bm->SP_prms[guild][feed_while_spawn_id]);
 		seperate_sp = (int)(bm->SP_prms[guild][flagseperate_id]);
 		spawnchrt = 0;
 		spawnguild = PWNspawn_id;
 		sp_spawn_now = (int)(bm->SP_prms[guild][spawn_now_id]);
 
 		if((flag_sp || flagjuv_sp) && active_sp && ((bm->current_layer != 0) || waterboundary)){
-			if( predcase_sp == 3 )  
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for PWN\n");
 			else { /* All other feeding regimes */
 
@@ -2398,21 +2398,21 @@ Prawns
 					Avail_Fish(bm, llogfp, guild, 0, bm->jPWN_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 0, jPWN, &PWN_CLEAR, C_jPWN, mum_jPWN, KL_PWN, KU_PWN, 
-						vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 0, jPWN, &PWN_CLEAR, C_jPWN, mum_jPWN, KL_PWN, KU_PWN,
+						vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now,
 						PWN_mat_pcnt, PREYinfo, GRAZEinfo, &jPWNgrazeLive);
 
 					jPWNgrazeFISH = GRAZEinfo[availfish_id];
 					Partition_grazed_fish(bm, guild, 0, bm->jPWN_sn, avail_fishfood, jPWNgrazeFISH, VERTinfo, llogfp);
-					
+
 					for(sp=0; sp<nprey_id; sp++){
 						bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 						bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
 					}
-					
+
 					Invert_Activities(bm, llogfp, guild, jPWN, E_PWN, EDL_PWN, EDR_PWN, PB_DL, PB_DR, 0, 0,
-						p_PBwc, 0, 0, jPWNgrazeLive, FDM_PWN, FDG_PWN, FDGDL_PWN, FDGDR_PWN, 
-						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &jPWNgrazeTot, 
+						p_PBwc, 0, 0, jPWNgrazeLive, FDM_PWN, FDG_PWN, FDGDL_PWN, FDGDR_PWN,
+						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &jPWNgrazeTot,
 						&jPWNgrowth, &jPWNreleaseNH, &jPWNprodnDL, &jPWNprodnDR, &jPWNmortality, wcLayerThick);
 
 					bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -2421,7 +2421,7 @@ Prawns
 					bm->DetritusProd[wc_id][DLdet_id] += jPWNprodnDL;
 					bm->DetritusProd[wc_id][DRdet_id] += jPWNprodnDR;
 					bm->NutsProd[wc_id][NH_id] += jPWNreleaseNH;
-					
+
 					/* Update global fluxes */
 					bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
 					bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
@@ -2438,7 +2438,7 @@ Prawns
 				} else {
 					jPWNgrazeTot = 0.0;
 					jPWNgrowth = 0.0;
-					jPWNmortality = 0.0;					
+					jPWNmortality = 0.0;
 				}
 
 				/* Adult squid */
@@ -2452,23 +2452,23 @@ Prawns
 					Avail_Fish(bm, llogfp, guild, 1, bm->PWN_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 1, aPWN, &PWN_CLEAR, C_PWN, mum_PWN, KL_PWN, KU_PWN, 
-						vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 1, aPWN, &PWN_CLEAR, C_PWN, mum_PWN, KL_PWN, KU_PWN,
+						vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now,
 						PWN_mat_pcnt, PREYinfo, GRAZEinfo, &aPWNgrazeLive);
 
 					aPWNgrazeFISH = GRAZEinfo[availfish_id];
 					Partition_grazed_fish(bm, guild, 1, bm->PWN_sn, avail_fishfood, aPWNgrazeFISH, VERTinfo, llogfp);
-					
+
 					for(sp=0; sp<nprey_id; sp++){
 						bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 						bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
 						if(sp < DLinv_id || sp == MBwcinv_id)
 							aPWNgrazeLive += GRAZEinfo[sp];
 					}
-			
+
 					Invert_Activities(bm, llogfp, guild, aPWN, E_PWN, EDL_PWN, EDR_PWN, PB_DL, PB_DR, 0, 0,
-						p_PBwc, 0, 0, aPWNgrazeLive, FDM_PWN, FDG_PWN, FDGDL_PWN, FDGDR_PWN, 
-						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &aPWNgrazeTot, 
+						p_PBwc, 0, 0, aPWNgrazeLive, FDM_PWN, FDG_PWN, FDGDL_PWN, FDGDR_PWN,
+						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &aPWNgrazeTot,
 						&aPWNgrowth, &aPWNreleaseNH, &aPWNprodnDL, &aPWNprodnDR, &aPWNmortality, wcLayerThick);
 
 					bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -2477,7 +2477,7 @@ Prawns
 					bm->DetritusProd[wc_id][DLdet_id] += aPWNprodnDL;
 					bm->DetritusProd[wc_id][DRdet_id] += aPWNprodnDR;
 					bm->NutsProd[wc_id][NH_id] += aPWNreleaseNH;
-					
+
 					/* Update global fluxes */
 					bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
 					bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
@@ -2494,13 +2494,13 @@ Prawns
 				} else {
 					aPWNgrazeTot = 0.0;
 					aPWNgrowth = 0.0;
-					aPWNmortality = 0.0;	
-				}	
-				
+					aPWNmortality = 0.0;
+				}
+
 				PWNgrazeTot = aPWNgrazeTot + jPWNgrazeTot;
 			}
-				
-		
+
+
 		} else {
 			jPWNgrazeTot = 0.0;
 			jPWNgrowth = 0.0;
@@ -2512,7 +2512,7 @@ Prawns
 
 			PWNgrazeTot = 0.0;
 		}
-		
+
 /** Vertebrates
 
 Note that for those groups that can be up in the water column or down in the demersal layer
@@ -2525,28 +2525,29 @@ Pelagic fish - planktivores are assumed to avoid anoxic waters, piscivores less 
 All vertbrate activities now handled via Do_Vertebrate_Living() which loops over the
 cohorts calling Vertebrate_Activities()
 **/
+
 		for(guild=0; guild<bm->K_num_vert_sp; guild++){
-			
-			Do_Vertebrate_Living(bm, llogfp, guild, wc_id, PB_DL, PB_DR, 0.0, 0.0, 
-					DLscale, DRscale, DCscale, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-					TotVERT, PREYinfo, GRAZEinfo, VERTinfo, VERTgrazeLive, 
+
+			Do_Vertebrate_Living(bm, llogfp, guild, wc_id, PB_DL, PB_DR, 0.0, 0.0,
+					DLscale, DRscale, DCscale, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+					TotVERT, PREYinfo, GRAZEinfo, VERTinfo, VERTgrazeLive,
 					VERTgrow, VERTdead);
-		}	
+		}
 	}
 
-/** 
+/**
 Pelagic bacteria
 
 Use available nutrients, DON and detritus as growth substrate. Perform some
-nitrification and detrital breakdown. There are two kinds of pelagic bacteria here, 
-the first is nitrifying which use detritus as their resource base (as in ERSEM) and 
-the second is free bacteria (not associated with detritus) as of Fasham. 
+nitrification and detrital breakdown. There are two kinds of pelagic bacteria here,
+the first is nitrifying which use detritus as their resource base (as in ERSEM) and
+the second is free bacteria (not associated with detritus) as of Fasham.
 
 Pelagic bacteria - Parslow and Fulton
 Assume the bacteria are attached to and colonise detritus (with set maximum biomass of bacteria per
 biomass of detritus - this may be logistic, k_PB = 1, or growth rates may on fall off
 when PB is close to maximum, then k_PB = 3). Under this scheme the steady state breakdown
-of DL works out to be 
+of DL works out to be
 
   max(0.0, m_PB * ( 1 - m_PB / mum_PB)) * X_PB_DL * DL / EDL_PB
 
@@ -2562,19 +2563,19 @@ where m_PB is total specific mortality rate (i.e due to natural, oxygen and graz
 		PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small);
 		PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small);
 		if(flagkdrop)
-			potential_PB = mum_PB * (PB_DL * (1.0 - pow(PB_DL/(XPB_DL * DL),3.0)) 
+			potential_PB = mum_PB * (PB_DL * (1.0 - pow(PB_DL/(XPB_DL * DL),3.0))
 				+ PB_DR * (1.0 - pow(PB_DR/(XPB_DR * DR),3.0)));
 		PBgrowth = max(0.0, potential_PB);
 		PBuptakeDL = PBgrowth * PB_DL / (PB * EDL_PB + small);
 		PBuptakeDR = PBgrowth * PB_DR / (PB * EDR_PB + small);
 		PBmortality = (mL_sp + (1.0 - hO_PB) * mO_PB) * PB;
 		PBprodnDR = (PBuptakeDL * (1.0 - EDL_PB) + PBmortality * FDM_PB) * FPB_DR;
-		PBprodnDON = (PBuptakeDL * (1.0 - EDL_PB) + PBuptakeDR * (1.0 - EDR_PB) 
-			+ PBmortality * FDM_PB) * FPB_DON * (1.0 - FPB_DR); 
+		PBprodnDON = (PBuptakeDL * (1.0 - EDL_PB) + PBuptakeDR * (1.0 - EDR_PB)
+			+ PBmortality * FDM_PB) * FPB_DON * (1.0 - FPB_DR);
 		PBreleaseNH = (PBuptakeDL * (1.0 - EDL_PB)) * (1.0 - FPB_DR - FPB_DON * (1.0 - FPB_DR))
 			+ PBuptakeDR * (1.0 - EDR_PB) * (1.0 - FPB_DON * (1.0 - FPB_DR))
 			+ PBmortality * (1.0 - FDM_PB * FPB_DR - FDM_PB * FPB_DON * (1.0 - FPB_DR));
-		PBnitrif = K_nit * NH * Susp_Sed / (K_conc + small);	
+		PBnitrif = K_nit * NH * Susp_Sed / (K_conc + small);
 
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][wc_id][DiagnostNH_id] = PBreleaseNH - PBnitrif;
@@ -2598,7 +2599,7 @@ Remineralization of detritus.- only used when pelagic bacteria disabled (off).
 Labile detritus breaks down at a fixed specific rate r_DL. However, a
 fraction FDON_D is converted to DON, and a fraction FDR_DL to refractory
 detritus, DR, with the remainder released as ammonia, NH. Thus:
-**/	
+**/
 	if( flag_sp ){
 		DLbreak = 0.0;
 		DLremin = 0.0;
@@ -2606,7 +2607,7 @@ detritus, DR, with the remainder released as ammonia, NH. Thus:
 		DLprodnDR = 0.0;
 		DRremin = 0.0;
 		DRsolDON = 0.0;
-				
+
 	} else {
 		DLbreak = r_DL * DL;
 		DLremin = DLbreak * (1.0 - FDR_DL - FDON_D * (1.0 - FDR_DL));
@@ -2658,7 +2659,7 @@ DON breaks down at a fixed rate r_DON, so
 **/
 	DONremin = r_DON * DON;
 
-/** Benthic returns needed for open lower boundary in offshore (deep water) boxes 
+/** Benthic returns needed for open lower boundary in offshore (deep water) boxes
 would be needed if model runs were on scale of 1000 years otherwise too negligible
 to worry about (on advice of John Parslow) **/
 
@@ -2692,7 +2693,7 @@ Large Phytoplankton in the water column
 /**
 Small Phytoplankton in the water column
 **/
-	NETFLUX[PicoPhytopl_N_i] = PSgrowth - PSlysis - bm->INVERT_PREYeaten[PSinv_id];	
+	NETFLUX[PicoPhytopl_N_i] = PSgrowth - PSlysis - bm->INVERT_PREYeaten[PSinv_id];
 
 	bm->DebugFluxInfo[PSguild_id][gain_id] = PSgrowth;
 	bm->DebugFluxInfo[PSguild_id][loss_id] = PSlysis - bm->INVERT_PREYeaten[PSinv_id];
@@ -2735,18 +2736,18 @@ Pelagic attached bacteria in the water column
 /**
 Ammonium in water column
 **/
-	NETFLUX[NH3_i] = DONremin + DLremin + DRremin + PBreleaseNH - PBnitrif 
+	NETFLUX[NH3_i] = DONremin + DLremin + DRremin + PBreleaseNH - PBnitrif
 		+ bm->NutsProd[wc_id][NH_id] - bm->NutsLost[wc_id][NH_id];
 
 	bm->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostNH_id] = DONremin + DLremin + DRremin + PBreleaseNH - PBnitrif;
 	bm->DebugInfo[bm->K_num_tot_sp+1][wc_id][DiagnostNH_id] = NETFLUX[NH3_i];
-	
+
 	bm->DebugFluxInfo[NHwcguild_id][gain_id] = DONremin + DLremin + DRremin + PBreleaseNH + bm->NutsProd[wc_id][NH_id];
 	bm->DebugFluxInfo[NHwcguild_id][loss_id] = PBnitrif + bm->NutsLost[wc_id][NH_id];
 /**
 Nitrate in water column
 **/
-	NETFLUX[NO3_i] = PBnitrif - bm->NutsLost[wc_id][NO_id]; 
+	NETFLUX[NO3_i] = PBnitrif - bm->NutsLost[wc_id][NO_id];
 
 	bm->DebugFluxInfo[NOwcguild_id][gain_id] = PBnitrif;
 	bm->DebugFluxInfo[NOwcguild_id][loss_id] = bm->NutsLost[wc_id][NO_id];
@@ -2765,7 +2766,7 @@ Micronutrient in water column - dependent on N flux minus takeup due to primary 
 		bm->DebugFluxInfo[Fewcguild_id][gain_id] = 0.0;
 		bm->DebugFluxInfo[Fewcguild_id][loss_id] = 0.0;
 	}
-/**						
+/**
 Labile detritus in the water column
 **/
 	NETFLUX[Lab_Det_N_i] = bm->DetritusProd[wc_id][DLdet_id] - bm->DetritusLost[wc_id][DLdet_id]
@@ -2776,7 +2777,7 @@ Labile detritus in the water column
 
 	bm->DebugFluxInfo[DLguild_id][gain_id] = bm->DetritusProd[wc_id][DLdet_id];
 	bm->DebugFluxInfo[DLguild_id][loss_id] = bm->DetritusLost[wc_id][DLdet_id] + DLbreak + PBuptakeDL;
-/**		
+/**
 Refractory detritus in water column
 **/
 	NETFLUX[Ref_Det_N_i] = DLprodnDR - DRremin - DRsolDON - PBuptakeDR
@@ -2821,20 +2822,20 @@ Detrital Silica in water colun
 /**
 Carcasses in the water column
 **/
-		NETFLUX[Carrion_N_i] = bm->DetritusProd[wc_id][DCdet_id] - DCbreak 
+		NETFLUX[Carrion_N_i] = bm->DetritusProd[wc_id][DCdet_id] - DCbreak
 			- bm->INVERT_PREYeaten[DCinv_id];
 
 		bm->DebugFluxInfo[DCguild_id][gain_id] = bm->DetritusProd[wc_id][DCdet_id];
 		bm->DebugFluxInfo[DCguild_id][loss_id] = DCbreak + bm->INVERT_PREYeaten[DCinv_id];
-/**		
+/**
 Gelatinous Zooplankton in the water column
 **/
-		NETFLUX[Gelat_Zoo_N_i] = ZGgrowth - ZGmortality - ZGdead 
+		NETFLUX[Gelat_Zoo_N_i] = ZGgrowth - ZGmortality - ZGdead
 			- bm->INVERT_PREYeaten[ZGinv_id];
 
 		bm->DebugFluxInfo[ZGguild_id][gain_id] = ZGgrowth;
 		bm->DebugFluxInfo[ZGguild_id][loss_id] = ZGmortality + ZGdead + bm->INVERT_PREYeaten[ZGinv_id];
-/**		
+/**
 Large Carnivorous Zooplankton in the water column
 **/
 		NETFLUX[Carniv_Zoo_N_i] = ZLgrowth - ZLmortality - ZLdead
@@ -2844,10 +2845,10 @@ Large Carnivorous Zooplankton in the water column
 		bm->DebugFluxInfo[ZLguild_id][loss_id] = ZLmortality + ZLdead + bm->INVERT_PREYeaten[ZLinv_id];
 /**
 Cephalopods
-**/	
+**/
 		flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
 		flagjuv_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-		
+
 		if(flagjuv_sp && !flag_sp){
 			jCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id];
 			aCEPgraze_eaten = 0;
@@ -2858,7 +2859,7 @@ Cephalopods
 			jCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * jCEP / (jCEP + aCEP + small);
 			aCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * aCEP / (jCEP + aCEP + small);
 		}
-		
+
 		NETFLUX[Cephalopod_N1_i] = jCEPgrowth - jCEPmortality - jCEPdead - jCEPgraze_eaten;
 		NETFLUX[Cephalopod_N2_i] = aCEPgrowth - aCEPmortality - aCEPdead - aCEPgraze_eaten;
 
@@ -2868,11 +2869,11 @@ Cephalopods
 		bm->DebugFluxInfo[jCEPguild_id][loss_id] = jCEPmortality + jCEPdead + jCEPgraze_eaten;
 /**
 Prawns
-**/	
+**/
 
 		flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
 		flagjuv_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
-		
+
 		if(flagjuv_sp && !flag_sp){
 			jPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id];
 			aPWNgraze_eaten = 0;
@@ -2883,7 +2884,7 @@ Prawns
 			jPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * jPWN / (jPWN + aPWN + small);
 			aPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * aPWN / (jPWN + aPWN + small);
 		}
-		
+
 		NETFLUX[Prawn_N1_i] = jPWNgrowth - jPWNmortality - jPWNdead - jPWNgraze_eaten;
 		NETFLUX[Prawn_N2_i] = aPWNgrowth - aPWNmortality - aPWNdead - aPWNgraze_eaten;
 
@@ -2891,7 +2892,7 @@ Prawns
 		bm->DebugFluxInfo[PWNguild_id][loss_id] = aPWNmortality + aPWNdead + aPWNgraze_eaten;
 		bm->DebugFluxInfo[jPWNguild_id][gain_id] = jPWNgrowth;
 		bm->DebugFluxInfo[jPWNguild_id][loss_id] = jPWNmortality + jPWNdead + jPWNgraze_eaten;
-/** 
+/**
 Vertebrates - if in lowest watercolumn layer than this will all actually happen
  in EpibenthicBox()
 **/
@@ -2912,7 +2913,7 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 			if(bm->debug && ((bm->debug > debug_biom) && (bm->which_check < bm->K_num_vert_sp) && (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox) && (bm->dayt > bm->checkstart))){
 				fprintf(llogfp,"day: %e, box: %d, layer %d, ", bm->dayt, bm->current_box, bm->current_layer);
 				for(guild=0; guild<bm->K_num_cohorts; guild++){
-					fprintf(llogfp, " %s grow-SN%d %e growRN%d %e dead-%d %e eaten-%d %e\n", 
+					fprintf(llogfp, " %s grow-SN%d %e growRN%d %e dead-%d %e eaten-%d %e\n",
 						bm->spNAME[bm->which_check], guild, VERTgrow[bm->which_check][guild][SN_id], guild, VERTgrow[bm->which_check][guild][RN_id], guild, VERTdead[bm->which_check][guild], guild, bm->VERT_PREYeaten[bm->which_check][guild]);
 				}
 			}
@@ -4121,7 +4122,7 @@ Small toothed whales in the water column
 			if(bm->debug && ((bm->debug > debug_biom) && (bm->which_check < bm->K_num_vert_sp) && (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox) && (bm->dayt > bm->checkstart))){
 				fprintf(llogfp,"day: %e, box: %d, layer %d, ", bm->dayt, bm->current_box, bm->current_layer);
 				for(guild=0; guild<bm->K_num_cohorts; guild++){
-					fprintf(llogfp, "%s dead-%d %e eaten-%d %e\n", 
+					fprintf(llogfp, "%s dead-%d %e eaten-%d %e\n",
 						bm->spNAME[bm->which_check], guild, VERTdead[bm->which_check][guild], guild, bm->VERT_PREYeaten[bm->which_check][guild]);
 				}
 			}
@@ -4139,7 +4140,7 @@ Large planktivorous fish in water column
 			NETFLUX[Planktiv_L_Fish8_Nums_i] = -(VERTdead[FPL_id][7] + bm->VERT_PREYeaten[FPL_id][7]);
 			NETFLUX[Planktiv_L_Fish9_Nums_i] = -(VERTdead[FPL_id][8] + bm->VERT_PREYeaten[FPL_id][8]);
 			NETFLUX[Planktiv_L_Fish10_Nums_i] = -(VERTdead[FPL_id][9] + bm->VERT_PREYeaten[FPL_id][9]);
-			
+
 /**
 Small planktivorous fish in water column
 **/
@@ -4167,7 +4168,7 @@ Other planktivorous fish in water column
 			NETFLUX[Planktiv_O_Fish8_Nums_i] = -(VERTdead[FPO_id][7] + bm->VERT_PREYeaten[FPO_id][7]);
 			NETFLUX[Planktiv_O_Fish9_Nums_i] = -(VERTdead[FPO_id][8] + bm->VERT_PREYeaten[FPO_id][8]);
 			NETFLUX[Planktiv_O_Fish10_Nums_i] = -(VERTdead[FPO_id][9] + bm->VERT_PREYeaten[FPO_id][9]);
-			
+
 /**
 Shallow piscivorous fish in the water column
 **/
@@ -4250,7 +4251,7 @@ Other tuna in the water column
 			NETFLUX[Pisciv_O_Fish7_Nums_i] = -(VERTdead[FVO_id][6] + bm->VERT_PREYeaten[FVO_id][6]);
 			NETFLUX[Pisciv_O_Fish8_Nums_i] = -(VERTdead[FVO_id][7] + bm->VERT_PREYeaten[FVO_id][7]);
 			NETFLUX[Pisciv_O_Fish9_Nums_i] = -(VERTdead[FVO_id][8] + bm->VERT_PREYeaten[FVO_id][8]);
-			NETFLUX[Pisciv_O_Fish10_Nums_i] = -(VERTdead[FVO_id][9] + bm->VERT_PREYeaten[FVO_id][9]);	
+			NETFLUX[Pisciv_O_Fish10_Nums_i] = -(VERTdead[FVO_id][9] + bm->VERT_PREYeaten[FVO_id][9]);
 
 /**
 Migratory mesopelagics in the water column
@@ -4265,7 +4266,7 @@ Migratory mesopelagics in the water column
 			NETFLUX[Mesopel_M_Fish8_Nums_i] = -(VERTdead[FMM_id][7] + bm->VERT_PREYeaten[FMM_id][7]);
 			NETFLUX[Mesopel_M_Fish9_Nums_i] = -(VERTdead[FMM_id][8] + bm->VERT_PREYeaten[FMM_id][8]);
 			NETFLUX[Mesopel_M_Fish10_Nums_i] = -(VERTdead[FMM_id][9] + bm->VERT_PREYeaten[FMM_id][9]);
-			
+
 /**
 Non-migratory mesopelagics in water column
 **/
@@ -4436,7 +4437,7 @@ Pelagic sharks in water column
 
 /**
 Demersal sharks in the water column
-**/		
+**/
 			NETFLUX[Shark_D1_Nums_i] = -(VERTdead[SHD_id][0] + bm->VERT_PREYeaten[SHD_id][0]);
 			NETFLUX[Shark_D2_Nums_i] = -(VERTdead[SHD_id][1] + bm->VERT_PREYeaten[SHD_id][1]);
 			NETFLUX[Shark_D3_Nums_i] = -(VERTdead[SHD_id][2] + bm->VERT_PREYeaten[SHD_id][2]);
@@ -4450,7 +4451,7 @@ Demersal sharks in the water column
 
 /**
 Dogfish in the water column
-**/		
+**/
 			NETFLUX[Shark_C1_Nums_i] = -(VERTdead[SHC_id][0] + bm->VERT_PREYeaten[SHC_id][0]);
 			NETFLUX[Shark_C2_Nums_i] = -(VERTdead[SHC_id][1] + bm->VERT_PREYeaten[SHC_id][1]);
 			NETFLUX[Shark_C3_Nums_i] = -(VERTdead[SHC_id][2] + bm->VERT_PREYeaten[SHC_id][2]);
@@ -4463,7 +4464,7 @@ Dogfish in the water column
 			NETFLUX[Shark_C10_Nums_i] = -(VERTdead[SHC_id][9] + bm->VERT_PREYeaten[SHC_id][9]);
 
 /**
-Other demersal sharks in water column 
+Other demersal sharks in water column
 **/
 			NETFLUX[Shark_B1_Nums_i] = -(VERTdead[SHB_id][0] + bm->VERT_PREYeaten[SHB_id][0]);
 			NETFLUX[Shark_B2_Nums_i] = -(VERTdead[SHB_id][1] + bm->VERT_PREYeaten[SHB_id][1]);
@@ -4475,10 +4476,10 @@ Other demersal sharks in water column
 			NETFLUX[Shark_B8_Nums_i] = -(VERTdead[SHB_id][7] + bm->VERT_PREYeaten[SHB_id][7]);
 			NETFLUX[Shark_B9_Nums_i] = -(VERTdead[SHB_id][8] + bm->VERT_PREYeaten[SHB_id][8]);
 			NETFLUX[Shark_B10_Nums_i] = -(VERTdead[SHB_id][9] + bm->VERT_PREYeaten[SHB_id][9]);
-			
+
 /**
 Reef sharks in the water column
-**/		
+**/
 			NETFLUX[Shark_R1_Nums_i] = -(VERTdead[SHR_id][0] + bm->VERT_PREYeaten[SHR_id][0]);
 			NETFLUX[Shark_R2_Nums_i] = -(VERTdead[SHR_id][1] + bm->VERT_PREYeaten[SHR_id][1]);
 			NETFLUX[Shark_R3_Nums_i] = -(VERTdead[SHR_id][2] + bm->VERT_PREYeaten[SHR_id][2]);
@@ -4492,7 +4493,7 @@ Reef sharks in the water column
 
 /**
 Skates and Rays in the water column
-**/		
+**/
 			NETFLUX[SkateRay1_Nums_i] = -(VERTdead[SSK_id][0] + bm->VERT_PREYeaten[SSK_id][0]);
 			NETFLUX[SkateRay2_Nums_i] = -(VERTdead[SSK_id][1] + bm->VERT_PREYeaten[SSK_id][1]);
 			NETFLUX[SkateRay3_Nums_i] = -(VERTdead[SSK_id][2] + bm->VERT_PREYeaten[SSK_id][2]);
@@ -4532,10 +4533,10 @@ Dugongs in the water column
 			NETFLUX[Dugong8_Nums_i] = -(VERTdead[WDG_id][7] + bm->VERT_PREYeaten[WDG_id][7]);
 			NETFLUX[Dugong9_Nums_i] = -(VERTdead[WDG_id][8] + bm->VERT_PREYeaten[WDG_id][8]);
 			NETFLUX[Dugong10_Nums_i] = -(VERTdead[WDG_id][9] + bm->VERT_PREYeaten[WDG_id][9]);
-			
+
 /**
 Pinnipeds in water column
-**/			
+**/
 			NETFLUX[Pinniped1_Nums_i] = -(VERTdead[PIN_id][0] + bm->VERT_PREYeaten[PIN_id][0]);
 			NETFLUX[Pinniped2_Nums_i] = -(VERTdead[PIN_id][1] + bm->VERT_PREYeaten[PIN_id][1]);
 			NETFLUX[Pinniped3_Nums_i] = -(VERTdead[PIN_id][2] + bm->VERT_PREYeaten[PIN_id][2]);
@@ -4634,17 +4635,17 @@ Vertebrate biomasses
 		Pool[Mesopel_M_Fish_N_i] = TotVERT[FMM_id];
 		Pool[Mesopel_N_Fish_N_i] = TotVERT[FMN_id];
 		Pool[Benthopel_Fish_N_i] = TotVERT[FBP_id];
-		Pool[Demersal_S_Fish_N_i] = TotVERT[FDS_id];	
-		Pool[Demersal_D_Fish_N_i] = TotVERT[FDD_id];		
-		Pool[Demersal_B_Fish_N_i] = TotVERT[FDB_id];	
-		Pool[Demersal_DC_Fish_N_i] = TotVERT[FDC_id];	
-		Pool[Demersal_O_Fish_N_i] = TotVERT[FDO_id];	
-		Pool[Demersal_E_Fish_N_i] = TotVERT[FDE_id];	
-		Pool[Demersal_F_Fish_N_i] = TotVERT[FDF_id];	
-		Pool[Demersal_P_Fish_N_i] = TotVERT[FDP_id];	
-		Pool[Demersal_M_Fish_N_i] = TotVERT[FDM_id];	
-		Pool[Shark_P_N_i] = TotVERT[SHP_id];	
-		Pool[Shark_D_N_i] = TotVERT[SHD_id];	
+		Pool[Demersal_S_Fish_N_i] = TotVERT[FDS_id];
+		Pool[Demersal_D_Fish_N_i] = TotVERT[FDD_id];
+		Pool[Demersal_B_Fish_N_i] = TotVERT[FDB_id];
+		Pool[Demersal_DC_Fish_N_i] = TotVERT[FDC_id];
+		Pool[Demersal_O_Fish_N_i] = TotVERT[FDO_id];
+		Pool[Demersal_E_Fish_N_i] = TotVERT[FDE_id];
+		Pool[Demersal_F_Fish_N_i] = TotVERT[FDF_id];
+		Pool[Demersal_P_Fish_N_i] = TotVERT[FDP_id];
+		Pool[Demersal_M_Fish_N_i] = TotVERT[FDM_id];
+		Pool[Shark_P_N_i] = TotVERT[SHP_id];
+		Pool[Shark_D_N_i] = TotVERT[SHD_id];
 		Pool[Shark_C_N_i] = TotVERT[SHC_id];
 		Pool[Shark_B_N_i] = TotVERT[SHB_id];
 		Pool[Shark_R_N_i] = TotVERT[SHR_id];
@@ -4693,9 +4694,9 @@ Accumulate total catch and effort for the record period.
 Some of these use to be stored in the sediments or overloaded, but now promoted many to individual
 entries so get output data of correct resolution
 
-All weights converted from mg N to t.			
+All weights converted from mg N to t.
 */
-				
+
 			/* Store catch */
 			FstatPool[CEP_Catch_FC1_i] += bm->Catch[bm->current_box][CEPcat_id][CEPmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[CEP_Catch_FC2_i] += bm->Catch[bm->current_box][CEPcat_id][CEPjig_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
@@ -4741,591 +4742,591 @@ All weights converted from mg N to t.
 			FstatPool[FDS_Catch_FC29_i] += bm->Catch[bm->current_box][FDScat_id][FDStrap3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[FDS_Catch_FC30_i] += bm->Catch[bm->current_box][FDScat_id][FDSline3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[FDS_Catch_FC31_i] += bm->Catch[bm->current_box][FDScat_id][FDSnet2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
-			FstatPool[FDB_Catch_FC14_i] += bm->Catch[bm->current_box][FDBcat_id][FDBtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDB_Catch_FC15_i] += bm->Catch[bm->current_box][FDBcat_id][FDBtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDB_Catch_FC18_i] += bm->Catch[bm->current_box][FDBcat_id][FDBdseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDB_Catch_FC23_i] += bm->Catch[bm->current_box][FDBcat_id][FDBpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDB_Catch_FC29_i] += bm->Catch[bm->current_box][FDBcat_id][FDBtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDB_Catch_FC30_i] += bm->Catch[bm->current_box][FDBcat_id][FDBdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDB_Catch_FC31_i] += bm->Catch[bm->current_box][FDBcat_id][FDBnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDC_Catch_FC5_i] += bm->Catch[bm->current_box][FDCcat_id][FDCnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDC_Catch_FC11_i] += bm->Catch[bm->current_box][FDCcat_id][FDCtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDC_Catch_FC14_i] += bm->Catch[bm->current_box][FDCcat_id][FDCtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDC_Catch_FC19_i] += bm->Catch[bm->current_box][FDCcat_id][FDCtrawl4_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDO_Catch_FC14_i] += bm->Catch[bm->current_box][FDOcat_id][FDOtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDO_Catch_FC16_i] += bm->Catch[bm->current_box][FDOcat_id][FDOtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDE_Catch_FC3_i] += bm->Catch[bm->current_box][FDEcat_id][FDEmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDE_Catch_FC9_i] += bm->Catch[bm->current_box][FDEcat_id][FDEseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDE_Catch_FC14_i] += bm->Catch[bm->current_box][FDEcat_id][FDEtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDE_Catch_FC15_i] += bm->Catch[bm->current_box][FDEcat_id][FDEtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDE_Catch_FC17_i] += bm->Catch[bm->current_box][FDEcat_id][FDEmidwc2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDE_Catch_FC27_i] += bm->Catch[bm->current_box][FDEcat_id][FDEtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDE_Catch_FC29_i] += bm->Catch[bm->current_box][FDEcat_id][FDEtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDE_Catch_FC30_i] += bm->Catch[bm->current_box][FDEcat_id][FDEline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDE_Catch_FC31_i] += bm->Catch[bm->current_box][FDEcat_id][FDEnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDF_Catch_FC5_i] += bm->Catch[bm->current_box][FDFcat_id][FDFnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDF_Catch_FC14_i] += bm->Catch[bm->current_box][FDFcat_id][FDFtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDF_Catch_FC19_i] += bm->Catch[bm->current_box][FDFcat_id][FDFline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDF_Catch_FC30_i] += bm->Catch[bm->current_box][FDFcat_id][FDFline3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC1_i] += bm->Catch[bm->current_box][FDPcat_id][FDPmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC6_i] += bm->Catch[bm->current_box][FDPcat_id][FDPnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC10_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC11_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrap2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC14_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC15_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC16_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC17_i] += bm->Catch[bm->current_box][FDPcat_id][FDPmidwc2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC20_i] += bm->Catch[bm->current_box][FDPcat_id][FDPline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC23_i] += bm->Catch[bm->current_box][FDPcat_id][FDPpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC26_i] += bm->Catch[bm->current_box][FDPcat_id][FDPptrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC29_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrap3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FDP_Catch_FC30_i] += bm->Catch[bm->current_box][FDPcat_id][FDPline2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FMM_Catch_FC1_i] += bm->Catch[bm->current_box][FMMcat_id][FMMmidwc2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FMM_Catch_FC14_i] += bm->Catch[bm->current_box][FMMcat_id][FMMtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FMM_Catch_FC16_i] += bm->Catch[bm->current_box][FMMcat_id][FMMtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FMM_Catch_FC17_i] += bm->Catch[bm->current_box][FMMcat_id][FMMmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FMM_Catch_FC29_i] += bm->Catch[bm->current_box][FMMcat_id][FMMtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FMN_Catch_FC11_i] += bm->Catch[bm->current_box][FMNcat_id][FMNtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FMN_Catch_FC14_i] += bm->Catch[bm->current_box][FMNcat_id][FMNtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FMN_Catch_FC16_i] += bm->Catch[bm->current_box][FMNcat_id][FMNtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FMN_Catch_FC30_i] += bm->Catch[bm->current_box][FMNcat_id][FMNline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FBP_Catch_FC3_i] += bm->Catch[bm->current_box][FBPcat_id][FBPmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FBP_Catch_FC9_i] += bm->Catch[bm->current_box][FBPcat_id][FBPpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FBP_Catch_FC17_i] += bm->Catch[bm->current_box][FBPcat_id][FBPmidwc4_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FBP_Catch_FC27_i] += bm->Catch[bm->current_box][FBPcat_id][FBPtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVO_Catch_FC6_i] += bm->Catch[bm->current_box][FVOcat_id][FVOnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVO_Catch_FC7_i] += bm->Catch[bm->current_box][FVOcat_id][FVOpline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVO_Catch_FC8_i] += bm->Catch[bm->current_box][FVOcat_id][FVOpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVO_Catch_FC12_i] += bm->Catch[bm->current_box][FVOcat_id][FVOtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVO_Catch_FC15_i] += bm->Catch[bm->current_box][FVOcat_id][FVOtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVO_Catch_FC31_i] += bm->Catch[bm->current_box][FVOcat_id][FVOnet3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVD_Catch_FC14_i] += bm->Catch[bm->current_box][FVDcat_id][FVDtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVD_Catch_FC15_i] += bm->Catch[bm->current_box][FVDcat_id][FVDtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVD_Catch_FC16_i] += bm->Catch[bm->current_box][FVDcat_id][FVDtrawl4_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVD_Catch_FC17_i] += bm->Catch[bm->current_box][FVDcat_id][FVDmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVD_Catch_FC19_i] += bm->Catch[bm->current_box][FVDcat_id][FVDdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVD_Catch_FC20_i] += bm->Catch[bm->current_box][FVDcat_id][FVDdline2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVD_Catch_FC29_i] += bm->Catch[bm->current_box][FVDcat_id][FVDtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVV_Catch_FC14_i] += bm->Catch[bm->current_box][FVVcat_id][FVVtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVV_Catch_FC15_i] += bm->Catch[bm->current_box][FVVcat_id][FVVtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVV_Catch_FC16_i] += bm->Catch[bm->current_box][FVVcat_id][FVVtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVV_Catch_FC19_i] += bm->Catch[bm->current_box][FVVcat_id][FVVdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVV_Catch_FC20_i] += bm->Catch[bm->current_box][FVVcat_id][FVVdline2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVS_Catch_FC14_i] += bm->Catch[bm->current_box][FVScat_id][FVStrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVS_Catch_FC16_i] += bm->Catch[bm->current_box][FVScat_id][FVStrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVS_Catch_FC20_i] += bm->Catch[bm->current_box][FVScat_id][FVSdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVS_Catch_FC23_i] += bm->Catch[bm->current_box][FVScat_id][FVSpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVS_Catch_FC30_i] += bm->Catch[bm->current_box][FVScat_id][FVSdline2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVB_Catch_FC3_i] += bm->Catch[bm->current_box][FVBcat_id][FVBmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVB_Catch_FC8_i] += bm->Catch[bm->current_box][FVBcat_id][FVBseine2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVB_Catch_FC9_i] += bm->Catch[bm->current_box][FVBcat_id][FVBseine3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVB_Catch_FC14_i] += bm->Catch[bm->current_box][FVBcat_id][FVBtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVB_Catch_FC20_i] += bm->Catch[bm->current_box][FVBcat_id][FVBline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVB_Catch_FC23_i] += bm->Catch[bm->current_box][FVBcat_id][FVBseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVB_Catch_FC27_i] += bm->Catch[bm->current_box][FVBcat_id][FVBtrawl6_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVB_Catch_FC29_i] += bm->Catch[bm->current_box][FVBcat_id][FVBtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVB_Catch_FC31_i] += bm->Catch[bm->current_box][FVBcat_id][FVBnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVT_Catch_FC7_i] += bm->Catch[bm->current_box][FVTcat_id][FVTpline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVT_Catch_FC8_i] += bm->Catch[bm->current_box][FVTcat_id][FVTpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVT_Catch_FC12_i] += bm->Catch[bm->current_box][FVTcat_id][FVTtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[FVT_Catch_FC23_i] += bm->Catch[bm->current_box][FVTcat_id][FVTpseine2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[PIN_Catch_FC24_i] += bm->Catch[bm->current_box][PINcat_id][PINcull_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SP_Catch_FC3_i] += bm->Catch[bm->current_box][SPcat_id][SPmidwc2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SP_Catch_FC9_i] += bm->Catch[bm->current_box][SPcat_id][SPseine2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SP_Catch_FC27_i] += bm->Catch[bm->current_box][SPcat_id][SPtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHB_Catch_FC6_i] += bm->Catch[bm->current_box][SHBcat_id][SHBnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHB_Catch_FC15_i] += bm->Catch[bm->current_box][SHBcat_id][SHBtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHB_Catch_FC17_i] += bm->Catch[bm->current_box][SHBcat_id][SHBmidwc2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHB_Catch_FC21_i] += bm->Catch[bm->current_box][SHBcat_id][SHBdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHD_Catch_FC6_i] += bm->Catch[bm->current_box][SHDcat_id][SHDnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHD_Catch_FC7_i] += bm->Catch[bm->current_box][SHDcat_id][SHDpline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHD_Catch_FC8_i] += bm->Catch[bm->current_box][SHDcat_id][SHDseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHD_Catch_FC21_i] += bm->Catch[bm->current_box][SHDcat_id][SHDdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHC_Catch_FC6_i] += bm->Catch[bm->current_box][SHCcat_id][SHCnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHC_Catch_FC21_i] += bm->Catch[bm->current_box][SHCcat_id][SHCdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHC_Catch_FC30_i] += bm->Catch[bm->current_box][SHCcat_id][SHCdline3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHP_Catch_FC5_i] += bm->Catch[bm->current_box][SHPcat_id][SHPnet2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHP_Catch_FC7_i] += bm->Catch[bm->current_box][SHPcat_id][SHPnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHP_Catch_FC19_i] += bm->Catch[bm->current_box][SHPcat_id][SHPline2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHP_Catch_FC21_i] += bm->Catch[bm->current_box][SHPcat_id][SHPline3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHP_Catch_FC23_i] += bm->Catch[bm->current_box][SHPcat_id][SHPseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHR_Catch_FC6_i] += bm->Catch[bm->current_box][SHRcat_id][SHRnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHR_Catch_FC14_i] += bm->Catch[bm->current_box][SHRcat_id][SHRtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHR_Catch_FC16_i] += bm->Catch[bm->current_box][SHRcat_id][SHRtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHR_Catch_FC21_i] += bm->Catch[bm->current_box][SHRcat_id][SHRline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHR_Catch_FC23_i] += bm->Catch[bm->current_box][SHRcat_id][SHRseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SHR_Catch_FC31_i] += bm->Catch[bm->current_box][SHRcat_id][SHRnet2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[SSK_Catch_FC14_i] += bm->Catch[bm->current_box][SSKcat_id][SSKtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[WHB_Catch_FC24_i] += bm->Catch[bm->current_box][WHBcat_id][WHBcull_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[WHT_Catch_FC24_i] += bm->Catch[bm->current_box][WHTcat_id][WHTcull_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
+			FstatPool[FDB_Catch_FC14_i] += bm->Catch[bm->current_box][FDBcat_id][FDBtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Catch_FC15_i] += bm->Catch[bm->current_box][FDBcat_id][FDBtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Catch_FC18_i] += bm->Catch[bm->current_box][FDBcat_id][FDBdseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Catch_FC23_i] += bm->Catch[bm->current_box][FDBcat_id][FDBpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Catch_FC29_i] += bm->Catch[bm->current_box][FDBcat_id][FDBtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Catch_FC30_i] += bm->Catch[bm->current_box][FDBcat_id][FDBdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Catch_FC31_i] += bm->Catch[bm->current_box][FDBcat_id][FDBnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Catch_FC5_i] += bm->Catch[bm->current_box][FDCcat_id][FDCnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Catch_FC11_i] += bm->Catch[bm->current_box][FDCcat_id][FDCtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Catch_FC14_i] += bm->Catch[bm->current_box][FDCcat_id][FDCtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Catch_FC19_i] += bm->Catch[bm->current_box][FDCcat_id][FDCtrawl4_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDO_Catch_FC14_i] += bm->Catch[bm->current_box][FDOcat_id][FDOtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDO_Catch_FC16_i] += bm->Catch[bm->current_box][FDOcat_id][FDOtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Catch_FC3_i] += bm->Catch[bm->current_box][FDEcat_id][FDEmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Catch_FC9_i] += bm->Catch[bm->current_box][FDEcat_id][FDEseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Catch_FC14_i] += bm->Catch[bm->current_box][FDEcat_id][FDEtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Catch_FC15_i] += bm->Catch[bm->current_box][FDEcat_id][FDEtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Catch_FC17_i] += bm->Catch[bm->current_box][FDEcat_id][FDEmidwc2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Catch_FC27_i] += bm->Catch[bm->current_box][FDEcat_id][FDEtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Catch_FC29_i] += bm->Catch[bm->current_box][FDEcat_id][FDEtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Catch_FC30_i] += bm->Catch[bm->current_box][FDEcat_id][FDEline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Catch_FC31_i] += bm->Catch[bm->current_box][FDEcat_id][FDEnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Catch_FC5_i] += bm->Catch[bm->current_box][FDFcat_id][FDFnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Catch_FC14_i] += bm->Catch[bm->current_box][FDFcat_id][FDFtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Catch_FC19_i] += bm->Catch[bm->current_box][FDFcat_id][FDFline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Catch_FC30_i] += bm->Catch[bm->current_box][FDFcat_id][FDFline3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC1_i] += bm->Catch[bm->current_box][FDPcat_id][FDPmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC6_i] += bm->Catch[bm->current_box][FDPcat_id][FDPnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC10_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC11_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrap2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC14_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC15_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC16_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC17_i] += bm->Catch[bm->current_box][FDPcat_id][FDPmidwc2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC20_i] += bm->Catch[bm->current_box][FDPcat_id][FDPline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC23_i] += bm->Catch[bm->current_box][FDPcat_id][FDPpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC26_i] += bm->Catch[bm->current_box][FDPcat_id][FDPptrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC29_i] += bm->Catch[bm->current_box][FDPcat_id][FDPtrap3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Catch_FC30_i] += bm->Catch[bm->current_box][FDPcat_id][FDPline2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Catch_FC1_i] += bm->Catch[bm->current_box][FMMcat_id][FMMmidwc2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Catch_FC14_i] += bm->Catch[bm->current_box][FMMcat_id][FMMtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Catch_FC16_i] += bm->Catch[bm->current_box][FMMcat_id][FMMtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Catch_FC17_i] += bm->Catch[bm->current_box][FMMcat_id][FMMmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Catch_FC29_i] += bm->Catch[bm->current_box][FMMcat_id][FMMtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Catch_FC11_i] += bm->Catch[bm->current_box][FMNcat_id][FMNtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Catch_FC14_i] += bm->Catch[bm->current_box][FMNcat_id][FMNtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Catch_FC16_i] += bm->Catch[bm->current_box][FMNcat_id][FMNtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Catch_FC30_i] += bm->Catch[bm->current_box][FMNcat_id][FMNline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Catch_FC3_i] += bm->Catch[bm->current_box][FBPcat_id][FBPmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Catch_FC9_i] += bm->Catch[bm->current_box][FBPcat_id][FBPpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Catch_FC17_i] += bm->Catch[bm->current_box][FBPcat_id][FBPmidwc4_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Catch_FC27_i] += bm->Catch[bm->current_box][FBPcat_id][FBPtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Catch_FC6_i] += bm->Catch[bm->current_box][FVOcat_id][FVOnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Catch_FC7_i] += bm->Catch[bm->current_box][FVOcat_id][FVOpline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Catch_FC8_i] += bm->Catch[bm->current_box][FVOcat_id][FVOpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Catch_FC12_i] += bm->Catch[bm->current_box][FVOcat_id][FVOtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Catch_FC15_i] += bm->Catch[bm->current_box][FVOcat_id][FVOtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Catch_FC31_i] += bm->Catch[bm->current_box][FVOcat_id][FVOnet3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Catch_FC14_i] += bm->Catch[bm->current_box][FVDcat_id][FVDtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Catch_FC15_i] += bm->Catch[bm->current_box][FVDcat_id][FVDtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Catch_FC16_i] += bm->Catch[bm->current_box][FVDcat_id][FVDtrawl4_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Catch_FC17_i] += bm->Catch[bm->current_box][FVDcat_id][FVDmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Catch_FC19_i] += bm->Catch[bm->current_box][FVDcat_id][FVDdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Catch_FC20_i] += bm->Catch[bm->current_box][FVDcat_id][FVDdline2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Catch_FC29_i] += bm->Catch[bm->current_box][FVDcat_id][FVDtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Catch_FC14_i] += bm->Catch[bm->current_box][FVVcat_id][FVVtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Catch_FC15_i] += bm->Catch[bm->current_box][FVVcat_id][FVVtrawl2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Catch_FC16_i] += bm->Catch[bm->current_box][FVVcat_id][FVVtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Catch_FC19_i] += bm->Catch[bm->current_box][FVVcat_id][FVVdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Catch_FC20_i] += bm->Catch[bm->current_box][FVVcat_id][FVVdline2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Catch_FC14_i] += bm->Catch[bm->current_box][FVScat_id][FVStrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Catch_FC16_i] += bm->Catch[bm->current_box][FVScat_id][FVStrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Catch_FC20_i] += bm->Catch[bm->current_box][FVScat_id][FVSdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Catch_FC23_i] += bm->Catch[bm->current_box][FVScat_id][FVSpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Catch_FC30_i] += bm->Catch[bm->current_box][FVScat_id][FVSdline2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Catch_FC3_i] += bm->Catch[bm->current_box][FVBcat_id][FVBmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Catch_FC8_i] += bm->Catch[bm->current_box][FVBcat_id][FVBseine2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Catch_FC9_i] += bm->Catch[bm->current_box][FVBcat_id][FVBseine3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Catch_FC14_i] += bm->Catch[bm->current_box][FVBcat_id][FVBtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Catch_FC20_i] += bm->Catch[bm->current_box][FVBcat_id][FVBline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Catch_FC23_i] += bm->Catch[bm->current_box][FVBcat_id][FVBseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Catch_FC27_i] += bm->Catch[bm->current_box][FVBcat_id][FVBtrawl6_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Catch_FC29_i] += bm->Catch[bm->current_box][FVBcat_id][FVBtrap_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Catch_FC31_i] += bm->Catch[bm->current_box][FVBcat_id][FVBnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Catch_FC7_i] += bm->Catch[bm->current_box][FVTcat_id][FVTpline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Catch_FC8_i] += bm->Catch[bm->current_box][FVTcat_id][FVTpseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Catch_FC12_i] += bm->Catch[bm->current_box][FVTcat_id][FVTtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Catch_FC23_i] += bm->Catch[bm->current_box][FVTcat_id][FVTpseine2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PIN_Catch_FC24_i] += bm->Catch[bm->current_box][PINcat_id][PINcull_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Catch_FC3_i] += bm->Catch[bm->current_box][SPcat_id][SPmidwc2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Catch_FC9_i] += bm->Catch[bm->current_box][SPcat_id][SPseine2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Catch_FC27_i] += bm->Catch[bm->current_box][SPcat_id][SPtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Catch_FC6_i] += bm->Catch[bm->current_box][SHBcat_id][SHBnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Catch_FC15_i] += bm->Catch[bm->current_box][SHBcat_id][SHBtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Catch_FC17_i] += bm->Catch[bm->current_box][SHBcat_id][SHBmidwc2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Catch_FC21_i] += bm->Catch[bm->current_box][SHBcat_id][SHBdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Catch_FC6_i] += bm->Catch[bm->current_box][SHDcat_id][SHDnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Catch_FC7_i] += bm->Catch[bm->current_box][SHDcat_id][SHDpline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Catch_FC8_i] += bm->Catch[bm->current_box][SHDcat_id][SHDseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Catch_FC21_i] += bm->Catch[bm->current_box][SHDcat_id][SHDdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Catch_FC6_i] += bm->Catch[bm->current_box][SHCcat_id][SHCnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Catch_FC21_i] += bm->Catch[bm->current_box][SHCcat_id][SHCdline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Catch_FC30_i] += bm->Catch[bm->current_box][SHCcat_id][SHCdline3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Catch_FC5_i] += bm->Catch[bm->current_box][SHPcat_id][SHPnet2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Catch_FC7_i] += bm->Catch[bm->current_box][SHPcat_id][SHPnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Catch_FC19_i] += bm->Catch[bm->current_box][SHPcat_id][SHPline2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Catch_FC21_i] += bm->Catch[bm->current_box][SHPcat_id][SHPline3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Catch_FC23_i] += bm->Catch[bm->current_box][SHPcat_id][SHPseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Catch_FC6_i] += bm->Catch[bm->current_box][SHRcat_id][SHRnet_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Catch_FC14_i] += bm->Catch[bm->current_box][SHRcat_id][SHRtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Catch_FC16_i] += bm->Catch[bm->current_box][SHRcat_id][SHRtrawl3_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Catch_FC21_i] += bm->Catch[bm->current_box][SHRcat_id][SHRline_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Catch_FC23_i] += bm->Catch[bm->current_box][SHRcat_id][SHRseine_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Catch_FC31_i] += bm->Catch[bm->current_box][SHRcat_id][SHRnet2_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Catch_FC14_i] += bm->Catch[bm->current_box][SSKcat_id][SSKtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHB_Catch_FC24_i] += bm->Catch[bm->current_box][WHBcat_id][WHBcull_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHT_Catch_FC24_i] += bm->Catch[bm->current_box][WHTcat_id][WHTcull_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 
 			/* Store discards */
-			FstatPool[CEP_Discards_FC1_i] += bm->Discards[bm->current_box][CEPguild_id][CEPmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC2_i] += bm->Discards[bm->current_box][CEPguild_id][CEPjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC3_i] += bm->Discards[bm->current_box][CEPguild_id][CEPmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC4_i] += bm->Discards[bm->current_box][CEPguild_id][CEPdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC9_i] += bm->Discards[bm->current_box][CEPguild_id][CEPseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC10_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC12_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC13_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC14_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC15_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC16_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC17_i] += bm->Discards[bm->current_box][CEPguild_id][CEPmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC25_i] += bm->Discards[bm->current_box][CEPguild_id][CEPmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC26_i] += bm->Discards[bm->current_box][CEPguild_id][CEPptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC29_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[CEP_Discards_FC32_i] += bm->Discards[bm->current_box][CEPguild_id][CEPmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC1_i] += bm->Discards[bm->current_box][PWNguild_id][PWNmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC3_i] += bm->Discards[bm->current_box][PWNguild_id][PWNmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC4_i] += bm->Discards[bm->current_box][PWNguild_id][PWNdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC10_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC13_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC14_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC15_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC16_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC17_i] += bm->Discards[bm->current_box][PWNguild_id][PWNmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC25_i] += bm->Discards[bm->current_box][PWNguild_id][PWNmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC26_i] += bm->Discards[bm->current_box][PWNguild_id][PWNptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC29_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PWN_Discards_FC32_i] += bm->Discards[bm->current_box][PWNguild_id][PWNmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZG_Discards_FC1_i] += bm->Discards[bm->current_box][ZGguild_id][ZGmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZG_Discards_FC2_i] += bm->Discards[bm->current_box][ZGguild_id][ZGjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZG_Discards_FC9_i] += bm->Discards[bm->current_box][ZGguild_id][ZGseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZG_Discards_FC12_i] += bm->Discards[bm->current_box][ZGguild_id][ZGtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZG_Discards_FC14_i] += bm->Discards[bm->current_box][ZGguild_id][ZGtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZG_Discards_FC15_i] += bm->Discards[bm->current_box][ZGguild_id][ZGtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZG_Discards_FC16_i] += bm->Discards[bm->current_box][ZGguild_id][ZGtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZG_Discards_FC17_i] += bm->Discards[bm->current_box][ZGguild_id][ZGmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZG_Discards_FC26_i] += bm->Discards[bm->current_box][ZGguild_id][ZGptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZG_Discards_FC29_i] += bm->Discards[bm->current_box][ZGguild_id][ZGtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZG_Discards_FC32_i] += bm->Discards[bm->current_box][ZGguild_id][ZGmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC1_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC2_i] += bm->Discards[bm->current_box][ZLguild_id][ZLjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC3_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC4_i] += bm->Discards[bm->current_box][ZLguild_id][ZLdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC9_i] += bm->Discards[bm->current_box][ZLguild_id][ZLseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC14_i] += bm->Discards[bm->current_box][ZLguild_id][ZLtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC15_i] += bm->Discards[bm->current_box][ZLguild_id][ZLtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC16_i] += bm->Discards[bm->current_box][ZLguild_id][ZLtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC17_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmidwc5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC25_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC26_i] += bm->Discards[bm->current_box][ZLguild_id][ZLptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC28_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC29_i] += bm->Discards[bm->current_box][ZLguild_id][ZLtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[ZL_Discards_FC32_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC1_i] += bm->Discards[bm->current_box][FPL_id][FPLmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC2_i] += bm->Discards[bm->current_box][FPL_id][FPLjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC3_i] += bm->Discards[bm->current_box][FPL_id][FPLmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC8_i] += bm->Discards[bm->current_box][FPL_id][FPLpseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC9_i] += bm->Discards[bm->current_box][FPL_id][FPLpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC12_i] += bm->Discards[bm->current_box][FPL_id][FPLtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC14_i] += bm->Discards[bm->current_box][FPL_id][FPLtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC15_i] += bm->Discards[bm->current_box][FPL_id][FPLtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC17_i] += bm->Discards[bm->current_box][FPL_id][FPLmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC18_i] += bm->Discards[bm->current_box][FPL_id][FPLdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC25_i] += bm->Discards[bm->current_box][FPL_id][FPLmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPL_Discards_FC27_i] += bm->Discards[bm->current_box][FPL_id][FPLtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPS_Discards_FC1_i] += bm->Discards[bm->current_box][FPS_id][FPSmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPS_Discards_FC2_i] += bm->Discards[bm->current_box][FPS_id][FPSjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPS_Discards_FC3_i] += bm->Discards[bm->current_box][FPS_id][FPSmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPS_Discards_FC9_i] += bm->Discards[bm->current_box][FPS_id][FPSpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPS_Discards_FC12_i] += bm->Discards[bm->current_box][FPS_id][FPSmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPS_Discards_FC14_i] += bm->Discards[bm->current_box][FPS_id][FPStrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPS_Discards_FC15_i] += bm->Discards[bm->current_box][FPS_id][FPStrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPS_Discards_FC17_i] += bm->Discards[bm->current_box][FPS_id][FPSmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPS_Discards_FC25_i] += bm->Discards[bm->current_box][FPS_id][FPSmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPS_Discards_FC26_i] += bm->Discards[bm->current_box][FPS_id][FPSptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPS_Discards_FC27_i] += bm->Discards[bm->current_box][FPS_id][FPStrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC1_i] += bm->Discards[bm->current_box][FPO_id][FPOmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC2_i] += bm->Discards[bm->current_box][FPO_id][FPOjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC3_i] += bm->Discards[bm->current_box][FPO_id][FPOmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC9_i] += bm->Discards[bm->current_box][FPO_id][FPOpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC12_i] += bm->Discards[bm->current_box][FPO_id][FPOmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC14_i] += bm->Discards[bm->current_box][FPO_id][FPOtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC15_i] += bm->Discards[bm->current_box][FPO_id][FPOtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC17_i] += bm->Discards[bm->current_box][FPO_id][FPOmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC18_i] += bm->Discards[bm->current_box][FPO_id][FPOdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC23_i] += bm->Discards[bm->current_box][FPO_id][FPOpseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC25_i] += bm->Discards[bm->current_box][FPO_id][FPOmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC26_i] += bm->Discards[bm->current_box][FPO_id][FPOptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC27_i] += bm->Discards[bm->current_box][FPO_id][FPOtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC29_i] += bm->Discards[bm->current_box][FPO_id][FPOtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC30_i] += bm->Discards[bm->current_box][FPO_id][FPOdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FPO_Discards_FC31_i] += bm->Discards[bm->current_box][FPO_id][FPOnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC5_i] += bm->Discards[bm->current_box][FDD_id][FDDnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC10_i] += bm->Discards[bm->current_box][FDD_id][FDDtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC11_i] += bm->Discards[bm->current_box][FDD_id][FDDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC13_i] += bm->Discards[bm->current_box][FDD_id][FDDtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC14_i] += bm->Discards[bm->current_box][FDD_id][FDDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC16_i] += bm->Discards[bm->current_box][FDD_id][FDDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC17_i] += bm->Discards[bm->current_box][FDD_id][FDDmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC19_i] += bm->Discards[bm->current_box][FDD_id][FDDdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC26_i] += bm->Discards[bm->current_box][FDD_id][FDDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC29_i] += bm->Discards[bm->current_box][FDD_id][FDDtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC30_i] += bm->Discards[bm->current_box][FDD_id][FDDdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDD_Discards_FC31_i] += bm->Discards[bm->current_box][FDD_id][FDDnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC1_i] += bm->Discards[bm->current_box][FDS_id][FDSmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC5_i] += bm->Discards[bm->current_box][FDS_id][FDSnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC6_i] += bm->Discards[bm->current_box][FDS_id][FDSnet3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC10_i] += bm->Discards[bm->current_box][FDS_id][FDStrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC11_i] += bm->Discards[bm->current_box][FDS_id][FDStrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC12_i] += bm->Discards[bm->current_box][FDS_id][FDStrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC13_i] += bm->Discards[bm->current_box][FDS_id][FDStrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC14_i] += bm->Discards[bm->current_box][FDS_id][FDStrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC15_i] += bm->Discards[bm->current_box][FDS_id][FDStrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC16_i] += bm->Discards[bm->current_box][FDS_id][FDStrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC17_i] += bm->Discards[bm->current_box][FDS_id][FDSmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC18_i] += bm->Discards[bm->current_box][FDS_id][FDSdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC19_i] += bm->Discards[bm->current_box][FDS_id][FDSline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC20_i] += bm->Discards[bm->current_box][FDS_id][FDSline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC23_i] += bm->Discards[bm->current_box][FDS_id][FDSpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC26_i] += bm->Discards[bm->current_box][FDS_id][FDSptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC29_i] += bm->Discards[bm->current_box][FDS_id][FDStrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC30_i] += bm->Discards[bm->current_box][FDS_id][FDSline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC31_i] += bm->Discards[bm->current_box][FDS_id][FDSnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDS_Discards_FC32_i] += bm->Discards[bm->current_box][FDS_id][FDSmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC1_i] += bm->Discards[bm->current_box][FDB_id][FDBmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC3_i] += bm->Discards[bm->current_box][FDB_id][FDBmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC13_i] += bm->Discards[bm->current_box][FDB_id][FDBtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC14_i] += bm->Discards[bm->current_box][FDB_id][FDBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC15_i] += bm->Discards[bm->current_box][FDB_id][FDBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC16_i] += bm->Discards[bm->current_box][FDB_id][FDBtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC17_i] += bm->Discards[bm->current_box][FDB_id][FDBmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC18_i] += bm->Discards[bm->current_box][FDB_id][FDBdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC20_i] += bm->Discards[bm->current_box][FDB_id][FDBdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC23_i] += bm->Discards[bm->current_box][FDB_id][FDBpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC25_i] +=bm->Discards[bm->current_box][FDB_id][FDBmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC26_i] += bm->Discards[bm->current_box][FDB_id][FDBptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC27_i] += bm->Discards[bm->current_box][FDB_id][FDBtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC29_i] += bm->Discards[bm->current_box][FDB_id][FDBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC30_i] += bm->Discards[bm->current_box][FDB_id][FDBdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC31_i] += bm->Discards[bm->current_box][FDB_id][FDBnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDB_Discards_FC32_i] += bm->Discards[bm->current_box][FDB_id][FDBmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC4_i] += bm->Discards[bm->current_box][FDC_id][FDCdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC5_i] += bm->Discards[bm->current_box][FDC_id][FDCnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC10_i] += bm->Discards[bm->current_box][FDC_id][FDCtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC11_i] += bm->Discards[bm->current_box][FDC_id][FDCtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC13_i] += bm->Discards[bm->current_box][FDC_id][FDCtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC14_i] += bm->Discards[bm->current_box][FDC_id][FDCtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC15_i] += bm->Discards[bm->current_box][FDC_id][FDCtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC16_i] += bm->Discards[bm->current_box][FDC_id][FDCtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC19_i] += bm->Discards[bm->current_box][FDC_id][FDCdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC26_i] += bm->Discards[bm->current_box][FDC_id][FDCptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC27_i] += bm->Discards[bm->current_box][FDC_id][FDCtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC29_i] += bm->Discards[bm->current_box][FDC_id][FDCtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDC_Discards_FC32_i] += bm->Discards[bm->current_box][FDC_id][FDCmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDO_Discards_FC5_i] += bm->Discards[bm->current_box][FDO_id][FDOnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDO_Discards_FC14_i] += bm->Discards[bm->current_box][FDO_id][FDOtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDO_Discards_FC16_i] += bm->Discards[bm->current_box][FDO_id][FDOtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDO_Discards_FC26_i] += bm->Discards[bm->current_box][FDO_id][FDOptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDO_Discards_FC29_i] += bm->Discards[bm->current_box][FDO_id][FDOtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC1_i] += bm->Discards[bm->current_box][FDE_id][FDEmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC3_i] += bm->Discards[bm->current_box][FDE_id][FDEmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC9_i] += bm->Discards[bm->current_box][FDE_id][FDEseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC14_i] += bm->Discards[bm->current_box][FDE_id][FDEtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC15_i] += bm->Discards[bm->current_box][FDE_id][FDEtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC17_i] += bm->Discards[bm->current_box][FDE_id][FDEmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC18_i] += bm->Discards[bm->current_box][FDE_id][FDEdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC25_i] += bm->Discards[bm->current_box][FDE_id][FDEmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC26_i] += bm->Discards[bm->current_box][FDE_id][FDEptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC27_i] += bm->Discards[bm->current_box][FDE_id][FDEtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC29_i] += bm->Discards[bm->current_box][FDE_id][FDEtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC30_i] += bm->Discards[bm->current_box][FDE_id][FDEline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC31_i] += bm->Discards[bm->current_box][FDE_id][FDEnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDE_Discards_FC32_i] += bm->Discards[bm->current_box][FDE_id][FDEmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC4_i] += bm->Discards[bm->current_box][FDF_id][FDFdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC5_i] += bm->Discards[bm->current_box][FDF_id][FDFnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC6_i] += bm->Discards[bm->current_box][FDF_id][FDFnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC10_i] += bm->Discards[bm->current_box][FDF_id][FDFtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC11_i] += bm->Discards[bm->current_box][FDF_id][FDFtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC13_i] += bm->Discards[bm->current_box][FDF_id][FDFtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC14_i] += bm->Discards[bm->current_box][FDF_id][FDFtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC15_i] += bm->Discards[bm->current_box][FDF_id][FDFtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC16_i] += bm->Discards[bm->current_box][FDF_id][FDFtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC19_i] += bm->Discards[bm->current_box][FDF_id][FDFline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC20_i] += bm->Discards[bm->current_box][FDF_id][FDFline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC26_i] += bm->Discards[bm->current_box][FDF_id][FDFptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC29_i] += bm->Discards[bm->current_box][FDF_id][FDFtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC30_i] += bm->Discards[bm->current_box][FDF_id][FDFline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDF_Discards_FC32_i] += bm->Discards[bm->current_box][FDF_id][FDFmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDM_Discards_FC10_i] += bm->Discards[bm->current_box][FDM_id][FDMtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDM_Discards_FC14_i] += bm->Discards[bm->current_box][FDM_id][FDMtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDM_Discards_FC15_i] += bm->Discards[bm->current_box][FDM_id][FDMtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDM_Discards_FC16_i] += bm->Discards[bm->current_box][FDM_id][FDMtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDM_Discards_FC18_i] += bm->Discards[bm->current_box][FDM_id][FDMdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDM_Discards_FC23_i] += bm->Discards[bm->current_box][FDM_id][FDMpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDM_Discards_FC29_i] += bm->Discards[bm->current_box][FDM_id][FDMtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDM_Discards_FC30_i] += bm->Discards[bm->current_box][FDM_id][FDMdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDM_Discards_FC31_i] += bm->Discards[bm->current_box][FDM_id][FDMnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC1_i] += bm->Discards[bm->current_box][FDP_id][FDPmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC6_i] += bm->Discards[bm->current_box][FDP_id][FDPnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC10_i] += bm->Discards[bm->current_box][FDP_id][FDPtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC11_i] += bm->Discards[bm->current_box][FDP_id][FDPtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC14_i] += bm->Discards[bm->current_box][FDP_id][FDPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC15_i] += bm->Discards[bm->current_box][FDP_id][FDPtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC16_i] += bm->Discards[bm->current_box][FDP_id][FDPtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC17_i] += bm->Discards[bm->current_box][FDP_id][FDPmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC20_i] += bm->Discards[bm->current_box][FDP_id][FDPline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC23_i] += bm->Discards[bm->current_box][FDP_id][FDPpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC26_i] += bm->Discards[bm->current_box][FDP_id][FDPptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC29_i] += bm->Discards[bm->current_box][FDP_id][FDPtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FDP_Discards_FC30_i] += bm->Discards[bm->current_box][FDP_id][FDPline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMM_Discards_FC1_i] += bm->Discards[bm->current_box][FMM_id][FMMmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMM_Discards_FC3_i] += bm->Discards[bm->current_box][FMM_id][FMMmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMM_Discards_FC9_i] += bm->Discards[bm->current_box][FMM_id][FMMseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMM_Discards_FC10_i] += bm->Discards[bm->current_box][FMM_id][FMMtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMM_Discards_FC11_i] += bm->Discards[bm->current_box][FMM_id][FMMtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMM_Discards_FC13_i] += bm->Discards[bm->current_box][FMM_id][FMMtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMM_Discards_FC14_i] += bm->Discards[bm->current_box][FMM_id][FMMtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMM_Discards_FC16_i] += bm->Discards[bm->current_box][FMM_id][FMMtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMM_Discards_FC17_i] += bm->Discards[bm->current_box][FMM_id][FMMmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMM_Discards_FC26_i] += bm->Discards[bm->current_box][FMM_id][FMMptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMM_Discards_FC29_i] += bm->Discards[bm->current_box][FMM_id][FMMtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMN_Discards_FC1_i] += bm->Discards[bm->current_box][FMN_id][FMNmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMN_Discards_FC10_i] += bm->Discards[bm->current_box][FMN_id][FMNtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMN_Discards_FC11_i] += bm->Discards[bm->current_box][FMN_id][FMNtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMN_Discards_FC14_i] += bm->Discards[bm->current_box][FMN_id][FMNtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMN_Discards_FC15_i] += bm->Discards[bm->current_box][FMN_id][FMNtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMN_Discards_FC16_i] += bm->Discards[bm->current_box][FMN_id][FMNtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMN_Discards_FC17_i] += bm->Discards[bm->current_box][FMN_id][FMNmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMN_Discards_FC20_i] += bm->Discards[bm->current_box][FMN_id][FMNline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMN_Discards_FC26_i] += bm->Discards[bm->current_box][FMN_id][FMNptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMN_Discards_FC29_i] += bm->Discards[bm->current_box][FMN_id][FMNtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FMN_Discards_FC30_i] += bm->Discards[bm->current_box][FMN_id][FMNline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FBP_Discards_FC1_i] += bm->Discards[bm->current_box][FBP_id][FBPmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FBP_Discards_FC3_i] += bm->Discards[bm->current_box][FBP_id][FBPmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FBP_Discards_FC5_i] += bm->Discards[bm->current_box][FBP_id][FBPnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FBP_Discards_FC9_i] += bm->Discards[bm->current_box][FBP_id][FBPpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FBP_Discards_FC13_i] += bm->Discards[bm->current_box][FBP_id][FBPtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FBP_Discards_FC14_i] += bm->Discards[bm->current_box][FBP_id][FBPtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FBP_Discards_FC16_i] += bm->Discards[bm->current_box][FBP_id][FBPtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FBP_Discards_FC17_i] += bm->Discards[bm->current_box][FBP_id][FBPmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FBP_Discards_FC25_i] += bm->Discards[bm->current_box][FBP_id][FBPmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FBP_Discards_FC26_i] += bm->Discards[bm->current_box][FBP_id][FBPptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FBP_Discards_FC27_i] += bm->Discards[bm->current_box][FBP_id][FBPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVO_Discards_FC3_i] += bm->Discards[bm->current_box][FVO_id][FVOmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVO_Discards_FC5_i] += bm->Discards[bm->current_box][FVO_id][FVOnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVO_Discards_FC6_i] += bm->Discards[bm->current_box][FVO_id][FVOnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVO_Discards_FC7_i] += bm->Discards[bm->current_box][FVO_id][FVOpline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVO_Discards_FC8_i] += bm->Discards[bm->current_box][FVO_id][FVOpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVO_Discards_FC12_i] += bm->Discards[bm->current_box][FVO_id][FVOtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVO_Discards_FC14_i] += bm->Discards[bm->current_box][FVO_id][FVOtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVO_Discards_FC23_i] += bm->Discards[bm->current_box][FVO_id][FVOpseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVO_Discards_FC29_i] += bm->Discards[bm->current_box][FVO_id][FVOtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVO_Discards_FC31_i] += bm->Discards[bm->current_box][FVO_id][FVOnet3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC5_i] += bm->Discards[bm->current_box][FVD_id][FVDnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC13_i] += bm->Discards[bm->current_box][FVD_id][FVDtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC14_i] += bm->Discards[bm->current_box][FVD_id][FVDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC15_i] += bm->Discards[bm->current_box][FVD_id][FVDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC16_i] += bm->Discards[bm->current_box][FVD_id][FVDtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC17_i] += bm->Discards[bm->current_box][FVD_id][FVDmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC19_i] += bm->Discards[bm->current_box][FVD_id][FVDdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC20_i] += bm->Discards[bm->current_box][FVD_id][FVDdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC26_i] += bm->Discards[bm->current_box][FVD_id][FVDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC29_i] += bm->Discards[bm->current_box][FVD_id][FVDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC30_i] += bm->Discards[bm->current_box][FVD_id][FVDdline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVD_Discards_FC32_i] += bm->Discards[bm->current_box][FVD_id][FVDmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVV_Discards_FC13_i] += bm->Discards[bm->current_box][FVV_id][FVVtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVV_Discards_FC14_i] += bm->Discards[bm->current_box][FVV_id][FVVtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVV_Discards_FC15_i] += bm->Discards[bm->current_box][FVV_id][FVVtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVV_Discards_FC16_i] += bm->Discards[bm->current_box][FVV_id][FVVtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVV_Discards_FC19_i] += bm->Discards[bm->current_box][FVV_id][FVVdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVV_Discards_FC20_i] += bm->Discards[bm->current_box][FVV_id][FVVdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVV_Discards_FC26_i] += bm->Discards[bm->current_box][FVV_id][FVVptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC3_i] += bm->Discards[bm->current_box][FVS_id][FVSmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC6_i] += bm->Discards[bm->current_box][FVS_id][FVSnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC9_i] += bm->Discards[bm->current_box][FVS_id][FVSseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC11_i] += bm->Discards[bm->current_box][FVS_id][FVStrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC14_i] += bm->Discards[bm->current_box][FVS_id][FVStrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC15_i] += bm->Discards[bm->current_box][FVS_id][FVStrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC16_i] += bm->Discards[bm->current_box][FVS_id][FVStrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC18_i] += bm->Discards[bm->current_box][FVS_id][FVSdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC20_i] += bm->Discards[bm->current_box][FVS_id][FVSdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC23_i] += bm->Discards[bm->current_box][FVS_id][FVSpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC26_i] += bm->Discards[bm->current_box][FVS_id][FVSptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC27_i] += bm->Discards[bm->current_box][FVS_id][FVStrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC29_i] += bm->Discards[bm->current_box][FVS_id][FVStrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC30_i] += bm->Discards[bm->current_box][FVS_id][FVSdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVS_Discards_FC31_i] += bm->Discards[bm->current_box][FVS_id][FVSnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC1_i] += bm->Discards[bm->current_box][FVB_id][FVBmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC2_i] += bm->Discards[bm->current_box][FVB_id][FVBjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC3_i] += bm->Discards[bm->current_box][FVB_id][FVBmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC4_i] += bm->Discards[bm->current_box][FVB_id][FVBdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC5_i] += bm->Discards[bm->current_box][FVB_id][FVBnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC8_i] += bm->Discards[bm->current_box][FVB_id][FVBseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC9_i] += bm->Discards[bm->current_box][FVB_id][FVBseine3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC12_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC13_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC14_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC15_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC16_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC17_i] += bm->Discards[bm->current_box][FVB_id][FVBmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC19_i] += bm->Discards[bm->current_box][FVB_id][FVBline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC20_i] += bm->Discards[bm->current_box][FVB_id][FVBline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC23_i] += bm->Discards[bm->current_box][FVB_id][FVBseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC26_i] += bm->Discards[bm->current_box][FVB_id][FVBptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC27_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC29_i] += bm->Discards[bm->current_box][FVB_id][FVBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVB_Discards_FC31_i] += bm->Discards[bm->current_box][FVB_id][FVBnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVT_Discards_FC3_i] += bm->Discards[bm->current_box][FVT_id][FVTmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVT_Discards_FC5_i] += bm->Discards[bm->current_box][FVT_id][FVTnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVT_Discards_FC7_i] += bm->Discards[bm->current_box][FVT_id][FVTpline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVT_Discards_FC8_i] += bm->Discards[bm->current_box][FVT_id][FVTpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVT_Discards_FC12_i] += bm->Discards[bm->current_box][FVT_id][FVTtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVT_Discards_FC19_i] += bm->Discards[bm->current_box][FVT_id][FVTdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVT_Discards_FC23_i] += bm->Discards[bm->current_box][FVT_id][FVTpseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVT_Discards_FC27_i] += bm->Discards[bm->current_box][FVT_id][FVTtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[FVT_Discards_FC29_i] += bm->Discards[bm->current_box][FVT_id][FVTtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PIN_Discards_FC3_i] += bm->Discards[bm->current_box][PIN_id][PINmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PIN_Discards_FC5_i] += bm->Discards[bm->current_box][PIN_id][PINnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PIN_Discards_FC13_i] += bm->Discards[bm->current_box][PIN_id][PINtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PIN_Discards_FC14_i] += bm->Discards[bm->current_box][PIN_id][PINtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PIN_Discards_FC15_i] += bm->Discards[bm->current_box][PIN_id][PINtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PIN_Discards_FC24_i] += bm->Discards[bm->current_box][PIN_id][PINcull_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PIN_Discards_FC26_i] += bm->Discards[bm->current_box][PIN_id][PINptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[PIN_Discards_FC27_i] += bm->Discards[bm->current_box][PIN_id][PINtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC3_i] += bm->Discards[bm->current_box][SB_id][SBmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC5_i] += bm->Discards[bm->current_box][SB_id][SBnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC7_i] += bm->Discards[bm->current_box][SB_id][SBline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC8_i] += bm->Discards[bm->current_box][SB_id][SBseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC12_i] += bm->Discards[bm->current_box][SB_id][SBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC19_i] += bm->Discards[bm->current_box][SB_id][SBline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC20_i] += bm->Discards[bm->current_box][SB_id][SBline4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC21_i] += bm->Discards[bm->current_box][SB_id][SBline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC23_i] += bm->Discards[bm->current_box][SB_id][SBseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC27_i] += bm->Discards[bm->current_box][SB_id][SBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC29_i] += bm->Discards[bm->current_box][SB_id][SBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SB_Discards_FC30_i] += bm->Discards[bm->current_box][SB_id][SBline5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC1_i] += bm->Discards[bm->current_box][SP_id][SPmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC2_i] += bm->Discards[bm->current_box][SP_id][SPjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC3_i] += bm->Discards[bm->current_box][SP_id][SPmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC5_i] += bm->Discards[bm->current_box][SP_id][SPnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC6_i] += bm->Discards[bm->current_box][SP_id][SPnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC8_i] += bm->Discards[bm->current_box][SP_id][SPseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC9_i] += bm->Discards[bm->current_box][SP_id][SPseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC12_i] += bm->Discards[bm->current_box][SP_id][SPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC16_i] += bm->Discards[bm->current_box][SP_id][SPtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC17_i] += bm->Discards[bm->current_box][SP_id][SPmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC23_i] += bm->Discards[bm->current_box][SP_id][SPseine3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC27_i] += bm->Discards[bm->current_box][SP_id][SPtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC29_i] += bm->Discards[bm->current_box][SP_id][SPtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SP_Discards_FC31_i] += bm->Discards[bm->current_box][SP_id][SPnet3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC3_i] += bm->Discards[bm->current_box][SHB_id][SHBmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC5_i] += bm->Discards[bm->current_box][SHB_id][SHBnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC6_i] += bm->Discards[bm->current_box][SHB_id][SHBnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC10_i] += bm->Discards[bm->current_box][SHB_id][SHBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC11_i] += bm->Discards[bm->current_box][SHB_id][SHBtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC13_i] += bm->Discards[bm->current_box][SHB_id][SHBtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC14_i] += bm->Discards[bm->current_box][SHB_id][SHBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC15_i] += bm->Discards[bm->current_box][SHB_id][SHBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC16_i] += bm->Discards[bm->current_box][SHB_id][SHBtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC17_i] += bm->Discards[bm->current_box][SHB_id][SHBmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC18_i] += bm->Discards[bm->current_box][SHB_id][SHBdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC19_i] += bm->Discards[bm->current_box][SHB_id][SHBdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC20_i] += bm->Discards[bm->current_box][SHB_id][SHBdline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC21_i] += bm->Discards[bm->current_box][SHB_id][SHBdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC26_i] += bm->Discards[bm->current_box][SHB_id][SHBptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC27_i] += bm->Discards[bm->current_box][SHB_id][SHBtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC29_i] += bm->Discards[bm->current_box][SHB_id][SHBtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHB_Discards_FC30_i] += bm->Discards[bm->current_box][SHB_id][SHBdline4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC5_i] += bm->Discards[bm->current_box][SHD_id][SHDnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC6_i] += bm->Discards[bm->current_box][SHD_id][SHDnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC7_i] += bm->Discards[bm->current_box][SHD_id][SHDpline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC8_i] += bm->Discards[bm->current_box][SHD_id][SHDseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC12_i] += bm->Discards[bm->current_box][SHD_id][SHDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC14_i] += bm->Discards[bm->current_box][SHD_id][SHDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC15_i] += bm->Discards[bm->current_box][SHD_id][SHDtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC16_i] += bm->Discards[bm->current_box][SHD_id][SHDtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC19_i] += bm->Discards[bm->current_box][SHD_id][SHDdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC20_i] += bm->Discards[bm->current_box][SHD_id][SHDdline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC21_i] += bm->Discards[bm->current_box][SHD_id][SHDdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC26_i] += bm->Discards[bm->current_box][SHD_id][SHDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC27_i] += bm->Discards[bm->current_box][SHD_id][SHDtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC29_i] += bm->Discards[bm->current_box][SHD_id][SHDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHD_Discards_FC30_i] += bm->Discards[bm->current_box][SHD_id][SHDdline4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHC_Discards_FC5_i] += bm->Discards[bm->current_box][SHC_id][SHCnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHC_Discards_FC6_i] += bm->Discards[bm->current_box][SHC_id][SHCnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHC_Discards_FC12_i] += bm->Discards[bm->current_box][SHC_id][SHCtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHC_Discards_FC14_i] += bm->Discards[bm->current_box][SHC_id][SHCtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHC_Discards_FC15_i] += bm->Discards[bm->current_box][SHC_id][SHCtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHC_Discards_FC16_i] += bm->Discards[bm->current_box][SHC_id][SHCtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHC_Discards_FC19_i] += bm->Discards[bm->current_box][SHC_id][SHCdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHC_Discards_FC21_i] += bm->Discards[bm->current_box][SHC_id][SHCdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHC_Discards_FC27_i] += bm->Discards[bm->current_box][SHC_id][SHCtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHC_Discards_FC30_i] += bm->Discards[bm->current_box][SHC_id][SHCdline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHP_Discards_FC3_i] += bm->Discards[bm->current_box][SHP_id][SHPmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHP_Discards_FC5_i] += bm->Discards[bm->current_box][SHP_id][SHPnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHP_Discards_FC6_i] += bm->Discards[bm->current_box][SHP_id][SHPnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHP_Discards_FC7_i] += bm->Discards[bm->current_box][SHP_id][SHPline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHP_Discards_FC12_i] += bm->Discards[bm->current_box][SHP_id][SHPtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHP_Discards_FC19_i] += bm->Discards[bm->current_box][SHP_id][SHPline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHP_Discards_FC21_i] += bm->Discards[bm->current_box][SHP_id][SHPline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHP_Discards_FC23_i] += bm->Discards[bm->current_box][SHP_id][SHPseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHP_Discards_FC26_i] += bm->Discards[bm->current_box][SHP_id][SHPptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHP_Discards_FC27_i] += bm->Discards[bm->current_box][SHP_id][SHPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC1_i] += bm->Discards[bm->current_box][SHR_id][SHRmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC6_i] += bm->Discards[bm->current_box][SHR_id][SHRnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC14_i] += bm->Discards[bm->current_box][SHR_id][SHRtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC15_i] += bm->Discards[bm->current_box][SHR_id][SHRtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC16_i] += bm->Discards[bm->current_box][SHR_id][SHRtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC17_i] += bm->Discards[bm->current_box][SHR_id][SHRmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC20_i] += bm->Discards[bm->current_box][SHR_id][SHRline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC21_i] += bm->Discards[bm->current_box][SHR_id][SHRline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC23_i] += bm->Discards[bm->current_box][SHR_id][SHRseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC27_i] += bm->Discards[bm->current_box][SHR_id][SHRtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC29_i] += bm->Discards[bm->current_box][SHR_id][SHRtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC31_i] += bm->Discards[bm->current_box][SHR_id][SHRnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SHR_Discards_FC32_i] += bm->Discards[bm->current_box][SHR_id][SHRmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC5_i] +=  bm->Discards[bm->current_box][SSK_id][SSKnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC6_i] += bm->Discards[bm->current_box][SSK_id][SSKnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC10_i] += bm->Discards[bm->current_box][SSK_id][SSKtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC11_i] += bm->Discards[bm->current_box][SSK_id][SSKtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC12_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC13_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC14_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC15_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC16_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC18_i] += bm->Discards[bm->current_box][SSK_id][SSKseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC19_i] += bm->Discards[bm->current_box][SSK_id][SSKdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC20_i] += bm->Discards[bm->current_box][SSK_id][SSKdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC23_i] += bm->Discards[bm->current_box][SSK_id][SSKseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC26_i] += bm->Discards[bm->current_box][SSK_id][SSKptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC27_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC29_i] += bm->Discards[bm->current_box][SSK_id][SSKtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SSK_Discards_FC30_i] += bm->Discards[bm->current_box][SSK_id][SSKdline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHB_Discards_FC5_i] += bm->Discards[bm->current_box][WHB_id][WHBnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHB_Discards_FC6_i] += bm->Discards[bm->current_box][WHB_id][WHBnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHB_Discards_FC7_i] += bm->Discards[bm->current_box][WHB_id][WHBline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHB_Discards_FC10_i] += bm->Discards[bm->current_box][WHB_id][WHBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHB_Discards_FC14_i] += bm->Discards[bm->current_box][WHB_id][WHBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHB_Discards_FC19_i] += bm->Discards[bm->current_box][WHB_id][WHBline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHB_Discards_FC24_i] += bm->Discards[bm->current_box][WHB_id][WHBcull_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHB_Discards_FC27_i] += bm->Discards[bm->current_box][WHB_id][WHBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHB_Discards_FC29_i] += bm->Discards[bm->current_box][WHB_id][WHBtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHT_Discards_FC5_i] += bm->Discards[bm->current_box][WHT_id][WHTnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHT_Discards_FC6_i] += bm->Discards[bm->current_box][WHT_id][WHTnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHT_Discards_FC8_i] += bm->Discards[bm->current_box][WHT_id][WHTpseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHT_Discards_FC9_i] += bm->Discards[bm->current_box][WHT_id][WHTpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHT_Discards_FC24_i] += bm->Discards[bm->current_box][WHT_id][WHTcull_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHT_Discards_FC26_i] += bm->Discards[bm->current_box][WHT_id][WHTptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHT_Discards_FC29_i] += bm->Discards[bm->current_box][WHT_id][WHTtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHS_Discards_FC5_i] += bm->Discards[bm->current_box][WHS_id][WHSnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHS_Discards_FC6_i] += bm->Discards[bm->current_box][WHS_id][WHSnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WHS_Discards_FC29_i] += bm->Discards[bm->current_box][WHS_id][WHStrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WDG_Discards_FC5_i] += bm->Discards[bm->current_box][WDG_id][WDGnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WDG_Discards_FC6_i] += bm->Discards[bm->current_box][WDG_id][WDGnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WDG_Discards_FC10_i] += bm->Discards[bm->current_box][WDG_id][WDGtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[WDG_Discards_FC26_i] += bm->Discards[bm->current_box][WDG_id][WDGptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[REP_Discards_FC5_i] += bm->Discards[bm->current_box][REP_id][REPnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[REP_Discards_FC6_i] += bm->Discards[bm->current_box][REP_id][REPnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[REP_Discards_FC15_i] += bm->Discards[bm->current_box][REP_id][REPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[REP_Discards_FC19_i] += bm->Discards[bm->current_box][REP_id][REPline4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[REP_Discards_FC20_i] += bm->Discards[bm->current_box][REP_id][REPline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[REP_Discards_FC21_i] += bm->Discards[bm->current_box][REP_id][REPline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[REP_Discards_FC26_i] += bm->Discards[bm->current_box][REP_id][REPptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[REP_Discards_FC29_i] += bm->Discards[bm->current_box][REP_id][REPtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[REP_Discards_FC30_i] += bm->Discards[bm->current_box][REP_id][REPline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
+			FstatPool[CEP_Discards_FC1_i] += bm->Discards[bm->current_box][CEPguild_id][CEPmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC2_i] += bm->Discards[bm->current_box][CEPguild_id][CEPjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC3_i] += bm->Discards[bm->current_box][CEPguild_id][CEPmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC4_i] += bm->Discards[bm->current_box][CEPguild_id][CEPdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC9_i] += bm->Discards[bm->current_box][CEPguild_id][CEPseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC10_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC12_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC13_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC14_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC15_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC16_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC17_i] += bm->Discards[bm->current_box][CEPguild_id][CEPmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC25_i] += bm->Discards[bm->current_box][CEPguild_id][CEPmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC26_i] += bm->Discards[bm->current_box][CEPguild_id][CEPptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC29_i] += bm->Discards[bm->current_box][CEPguild_id][CEPtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[CEP_Discards_FC32_i] += bm->Discards[bm->current_box][CEPguild_id][CEPmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC1_i] += bm->Discards[bm->current_box][PWNguild_id][PWNmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC3_i] += bm->Discards[bm->current_box][PWNguild_id][PWNmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC4_i] += bm->Discards[bm->current_box][PWNguild_id][PWNdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC10_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC13_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC14_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC15_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC16_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC17_i] += bm->Discards[bm->current_box][PWNguild_id][PWNmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC25_i] += bm->Discards[bm->current_box][PWNguild_id][PWNmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC26_i] += bm->Discards[bm->current_box][PWNguild_id][PWNptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC29_i] += bm->Discards[bm->current_box][PWNguild_id][PWNtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PWN_Discards_FC32_i] += bm->Discards[bm->current_box][PWNguild_id][PWNmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZG_Discards_FC1_i] += bm->Discards[bm->current_box][ZGguild_id][ZGmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZG_Discards_FC2_i] += bm->Discards[bm->current_box][ZGguild_id][ZGjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZG_Discards_FC9_i] += bm->Discards[bm->current_box][ZGguild_id][ZGseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZG_Discards_FC12_i] += bm->Discards[bm->current_box][ZGguild_id][ZGtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZG_Discards_FC14_i] += bm->Discards[bm->current_box][ZGguild_id][ZGtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZG_Discards_FC15_i] += bm->Discards[bm->current_box][ZGguild_id][ZGtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZG_Discards_FC16_i] += bm->Discards[bm->current_box][ZGguild_id][ZGtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZG_Discards_FC17_i] += bm->Discards[bm->current_box][ZGguild_id][ZGmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZG_Discards_FC26_i] += bm->Discards[bm->current_box][ZGguild_id][ZGptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZG_Discards_FC29_i] += bm->Discards[bm->current_box][ZGguild_id][ZGtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZG_Discards_FC32_i] += bm->Discards[bm->current_box][ZGguild_id][ZGmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC1_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC2_i] += bm->Discards[bm->current_box][ZLguild_id][ZLjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC3_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC4_i] += bm->Discards[bm->current_box][ZLguild_id][ZLdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC9_i] += bm->Discards[bm->current_box][ZLguild_id][ZLseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC14_i] += bm->Discards[bm->current_box][ZLguild_id][ZLtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC15_i] += bm->Discards[bm->current_box][ZLguild_id][ZLtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC16_i] += bm->Discards[bm->current_box][ZLguild_id][ZLtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC17_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmidwc5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC25_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC26_i] += bm->Discards[bm->current_box][ZLguild_id][ZLptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC28_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC29_i] += bm->Discards[bm->current_box][ZLguild_id][ZLtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[ZL_Discards_FC32_i] += bm->Discards[bm->current_box][ZLguild_id][ZLmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC1_i] += bm->Discards[bm->current_box][FPL_id][FPLmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC2_i] += bm->Discards[bm->current_box][FPL_id][FPLjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC3_i] += bm->Discards[bm->current_box][FPL_id][FPLmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC8_i] += bm->Discards[bm->current_box][FPL_id][FPLpseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC9_i] += bm->Discards[bm->current_box][FPL_id][FPLpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC12_i] += bm->Discards[bm->current_box][FPL_id][FPLtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC14_i] += bm->Discards[bm->current_box][FPL_id][FPLtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC15_i] += bm->Discards[bm->current_box][FPL_id][FPLtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC17_i] += bm->Discards[bm->current_box][FPL_id][FPLmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC18_i] += bm->Discards[bm->current_box][FPL_id][FPLdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC25_i] += bm->Discards[bm->current_box][FPL_id][FPLmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPL_Discards_FC27_i] += bm->Discards[bm->current_box][FPL_id][FPLtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPS_Discards_FC1_i] += bm->Discards[bm->current_box][FPS_id][FPSmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPS_Discards_FC2_i] += bm->Discards[bm->current_box][FPS_id][FPSjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPS_Discards_FC3_i] += bm->Discards[bm->current_box][FPS_id][FPSmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPS_Discards_FC9_i] += bm->Discards[bm->current_box][FPS_id][FPSpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPS_Discards_FC12_i] += bm->Discards[bm->current_box][FPS_id][FPSmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPS_Discards_FC14_i] += bm->Discards[bm->current_box][FPS_id][FPStrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPS_Discards_FC15_i] += bm->Discards[bm->current_box][FPS_id][FPStrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPS_Discards_FC17_i] += bm->Discards[bm->current_box][FPS_id][FPSmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPS_Discards_FC25_i] += bm->Discards[bm->current_box][FPS_id][FPSmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPS_Discards_FC26_i] += bm->Discards[bm->current_box][FPS_id][FPSptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPS_Discards_FC27_i] += bm->Discards[bm->current_box][FPS_id][FPStrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC1_i] += bm->Discards[bm->current_box][FPO_id][FPOmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC2_i] += bm->Discards[bm->current_box][FPO_id][FPOjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC3_i] += bm->Discards[bm->current_box][FPO_id][FPOmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC9_i] += bm->Discards[bm->current_box][FPO_id][FPOpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC12_i] += bm->Discards[bm->current_box][FPO_id][FPOmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC14_i] += bm->Discards[bm->current_box][FPO_id][FPOtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC15_i] += bm->Discards[bm->current_box][FPO_id][FPOtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC17_i] += bm->Discards[bm->current_box][FPO_id][FPOmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC18_i] += bm->Discards[bm->current_box][FPO_id][FPOdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC23_i] += bm->Discards[bm->current_box][FPO_id][FPOpseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC25_i] += bm->Discards[bm->current_box][FPO_id][FPOmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC26_i] += bm->Discards[bm->current_box][FPO_id][FPOptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC27_i] += bm->Discards[bm->current_box][FPO_id][FPOtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC29_i] += bm->Discards[bm->current_box][FPO_id][FPOtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC30_i] += bm->Discards[bm->current_box][FPO_id][FPOdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FPO_Discards_FC31_i] += bm->Discards[bm->current_box][FPO_id][FPOnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC5_i] += bm->Discards[bm->current_box][FDD_id][FDDnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC10_i] += bm->Discards[bm->current_box][FDD_id][FDDtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC11_i] += bm->Discards[bm->current_box][FDD_id][FDDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC13_i] += bm->Discards[bm->current_box][FDD_id][FDDtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC14_i] += bm->Discards[bm->current_box][FDD_id][FDDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC16_i] += bm->Discards[bm->current_box][FDD_id][FDDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC17_i] += bm->Discards[bm->current_box][FDD_id][FDDmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC19_i] += bm->Discards[bm->current_box][FDD_id][FDDdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC26_i] += bm->Discards[bm->current_box][FDD_id][FDDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC29_i] += bm->Discards[bm->current_box][FDD_id][FDDtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC30_i] += bm->Discards[bm->current_box][FDD_id][FDDdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDD_Discards_FC31_i] += bm->Discards[bm->current_box][FDD_id][FDDnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC1_i] += bm->Discards[bm->current_box][FDS_id][FDSmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC5_i] += bm->Discards[bm->current_box][FDS_id][FDSnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC6_i] += bm->Discards[bm->current_box][FDS_id][FDSnet3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC10_i] += bm->Discards[bm->current_box][FDS_id][FDStrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC11_i] += bm->Discards[bm->current_box][FDS_id][FDStrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC12_i] += bm->Discards[bm->current_box][FDS_id][FDStrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC13_i] += bm->Discards[bm->current_box][FDS_id][FDStrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC14_i] += bm->Discards[bm->current_box][FDS_id][FDStrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC15_i] += bm->Discards[bm->current_box][FDS_id][FDStrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC16_i] += bm->Discards[bm->current_box][FDS_id][FDStrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC17_i] += bm->Discards[bm->current_box][FDS_id][FDSmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC18_i] += bm->Discards[bm->current_box][FDS_id][FDSdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC19_i] += bm->Discards[bm->current_box][FDS_id][FDSline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC20_i] += bm->Discards[bm->current_box][FDS_id][FDSline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC23_i] += bm->Discards[bm->current_box][FDS_id][FDSpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC26_i] += bm->Discards[bm->current_box][FDS_id][FDSptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC29_i] += bm->Discards[bm->current_box][FDS_id][FDStrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC30_i] += bm->Discards[bm->current_box][FDS_id][FDSline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC31_i] += bm->Discards[bm->current_box][FDS_id][FDSnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDS_Discards_FC32_i] += bm->Discards[bm->current_box][FDS_id][FDSmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC1_i] += bm->Discards[bm->current_box][FDB_id][FDBmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC3_i] += bm->Discards[bm->current_box][FDB_id][FDBmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC13_i] += bm->Discards[bm->current_box][FDB_id][FDBtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC14_i] += bm->Discards[bm->current_box][FDB_id][FDBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC15_i] += bm->Discards[bm->current_box][FDB_id][FDBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC16_i] += bm->Discards[bm->current_box][FDB_id][FDBtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC17_i] += bm->Discards[bm->current_box][FDB_id][FDBmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC18_i] += bm->Discards[bm->current_box][FDB_id][FDBdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC20_i] += bm->Discards[bm->current_box][FDB_id][FDBdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC23_i] += bm->Discards[bm->current_box][FDB_id][FDBpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC25_i] +=bm->Discards[bm->current_box][FDB_id][FDBmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC26_i] += bm->Discards[bm->current_box][FDB_id][FDBptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC27_i] += bm->Discards[bm->current_box][FDB_id][FDBtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC29_i] += bm->Discards[bm->current_box][FDB_id][FDBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC30_i] += bm->Discards[bm->current_box][FDB_id][FDBdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC31_i] += bm->Discards[bm->current_box][FDB_id][FDBnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDB_Discards_FC32_i] += bm->Discards[bm->current_box][FDB_id][FDBmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC4_i] += bm->Discards[bm->current_box][FDC_id][FDCdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC5_i] += bm->Discards[bm->current_box][FDC_id][FDCnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC10_i] += bm->Discards[bm->current_box][FDC_id][FDCtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC11_i] += bm->Discards[bm->current_box][FDC_id][FDCtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC13_i] += bm->Discards[bm->current_box][FDC_id][FDCtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC14_i] += bm->Discards[bm->current_box][FDC_id][FDCtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC15_i] += bm->Discards[bm->current_box][FDC_id][FDCtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC16_i] += bm->Discards[bm->current_box][FDC_id][FDCtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC19_i] += bm->Discards[bm->current_box][FDC_id][FDCdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC26_i] += bm->Discards[bm->current_box][FDC_id][FDCptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC27_i] += bm->Discards[bm->current_box][FDC_id][FDCtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC29_i] += bm->Discards[bm->current_box][FDC_id][FDCtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDC_Discards_FC32_i] += bm->Discards[bm->current_box][FDC_id][FDCmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDO_Discards_FC5_i] += bm->Discards[bm->current_box][FDO_id][FDOnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDO_Discards_FC14_i] += bm->Discards[bm->current_box][FDO_id][FDOtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDO_Discards_FC16_i] += bm->Discards[bm->current_box][FDO_id][FDOtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDO_Discards_FC26_i] += bm->Discards[bm->current_box][FDO_id][FDOptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDO_Discards_FC29_i] += bm->Discards[bm->current_box][FDO_id][FDOtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC1_i] += bm->Discards[bm->current_box][FDE_id][FDEmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC3_i] += bm->Discards[bm->current_box][FDE_id][FDEmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC9_i] += bm->Discards[bm->current_box][FDE_id][FDEseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC14_i] += bm->Discards[bm->current_box][FDE_id][FDEtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC15_i] += bm->Discards[bm->current_box][FDE_id][FDEtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC17_i] += bm->Discards[bm->current_box][FDE_id][FDEmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC18_i] += bm->Discards[bm->current_box][FDE_id][FDEdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC25_i] += bm->Discards[bm->current_box][FDE_id][FDEmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC26_i] += bm->Discards[bm->current_box][FDE_id][FDEptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC27_i] += bm->Discards[bm->current_box][FDE_id][FDEtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC29_i] += bm->Discards[bm->current_box][FDE_id][FDEtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC30_i] += bm->Discards[bm->current_box][FDE_id][FDEline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC31_i] += bm->Discards[bm->current_box][FDE_id][FDEnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDE_Discards_FC32_i] += bm->Discards[bm->current_box][FDE_id][FDEmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC4_i] += bm->Discards[bm->current_box][FDF_id][FDFdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC5_i] += bm->Discards[bm->current_box][FDF_id][FDFnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC6_i] += bm->Discards[bm->current_box][FDF_id][FDFnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC10_i] += bm->Discards[bm->current_box][FDF_id][FDFtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC11_i] += bm->Discards[bm->current_box][FDF_id][FDFtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC13_i] += bm->Discards[bm->current_box][FDF_id][FDFtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC14_i] += bm->Discards[bm->current_box][FDF_id][FDFtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC15_i] += bm->Discards[bm->current_box][FDF_id][FDFtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC16_i] += bm->Discards[bm->current_box][FDF_id][FDFtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC19_i] += bm->Discards[bm->current_box][FDF_id][FDFline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC20_i] += bm->Discards[bm->current_box][FDF_id][FDFline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC26_i] += bm->Discards[bm->current_box][FDF_id][FDFptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC29_i] += bm->Discards[bm->current_box][FDF_id][FDFtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC30_i] += bm->Discards[bm->current_box][FDF_id][FDFline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDF_Discards_FC32_i] += bm->Discards[bm->current_box][FDF_id][FDFmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDM_Discards_FC10_i] += bm->Discards[bm->current_box][FDM_id][FDMtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDM_Discards_FC14_i] += bm->Discards[bm->current_box][FDM_id][FDMtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDM_Discards_FC15_i] += bm->Discards[bm->current_box][FDM_id][FDMtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDM_Discards_FC16_i] += bm->Discards[bm->current_box][FDM_id][FDMtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDM_Discards_FC18_i] += bm->Discards[bm->current_box][FDM_id][FDMdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDM_Discards_FC23_i] += bm->Discards[bm->current_box][FDM_id][FDMpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDM_Discards_FC29_i] += bm->Discards[bm->current_box][FDM_id][FDMtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDM_Discards_FC30_i] += bm->Discards[bm->current_box][FDM_id][FDMdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDM_Discards_FC31_i] += bm->Discards[bm->current_box][FDM_id][FDMnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC1_i] += bm->Discards[bm->current_box][FDP_id][FDPmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC6_i] += bm->Discards[bm->current_box][FDP_id][FDPnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC10_i] += bm->Discards[bm->current_box][FDP_id][FDPtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC11_i] += bm->Discards[bm->current_box][FDP_id][FDPtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC14_i] += bm->Discards[bm->current_box][FDP_id][FDPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC15_i] += bm->Discards[bm->current_box][FDP_id][FDPtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC16_i] += bm->Discards[bm->current_box][FDP_id][FDPtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC17_i] += bm->Discards[bm->current_box][FDP_id][FDPmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC20_i] += bm->Discards[bm->current_box][FDP_id][FDPline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC23_i] += bm->Discards[bm->current_box][FDP_id][FDPpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC26_i] += bm->Discards[bm->current_box][FDP_id][FDPptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC29_i] += bm->Discards[bm->current_box][FDP_id][FDPtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FDP_Discards_FC30_i] += bm->Discards[bm->current_box][FDP_id][FDPline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Discards_FC1_i] += bm->Discards[bm->current_box][FMM_id][FMMmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Discards_FC3_i] += bm->Discards[bm->current_box][FMM_id][FMMmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Discards_FC9_i] += bm->Discards[bm->current_box][FMM_id][FMMseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Discards_FC10_i] += bm->Discards[bm->current_box][FMM_id][FMMtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Discards_FC11_i] += bm->Discards[bm->current_box][FMM_id][FMMtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Discards_FC13_i] += bm->Discards[bm->current_box][FMM_id][FMMtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Discards_FC14_i] += bm->Discards[bm->current_box][FMM_id][FMMtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Discards_FC16_i] += bm->Discards[bm->current_box][FMM_id][FMMtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Discards_FC17_i] += bm->Discards[bm->current_box][FMM_id][FMMmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Discards_FC26_i] += bm->Discards[bm->current_box][FMM_id][FMMptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMM_Discards_FC29_i] += bm->Discards[bm->current_box][FMM_id][FMMtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Discards_FC1_i] += bm->Discards[bm->current_box][FMN_id][FMNmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Discards_FC10_i] += bm->Discards[bm->current_box][FMN_id][FMNtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Discards_FC11_i] += bm->Discards[bm->current_box][FMN_id][FMNtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Discards_FC14_i] += bm->Discards[bm->current_box][FMN_id][FMNtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Discards_FC15_i] += bm->Discards[bm->current_box][FMN_id][FMNtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Discards_FC16_i] += bm->Discards[bm->current_box][FMN_id][FMNtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Discards_FC17_i] += bm->Discards[bm->current_box][FMN_id][FMNmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Discards_FC20_i] += bm->Discards[bm->current_box][FMN_id][FMNline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Discards_FC26_i] += bm->Discards[bm->current_box][FMN_id][FMNptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Discards_FC29_i] += bm->Discards[bm->current_box][FMN_id][FMNtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FMN_Discards_FC30_i] += bm->Discards[bm->current_box][FMN_id][FMNline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Discards_FC1_i] += bm->Discards[bm->current_box][FBP_id][FBPmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Discards_FC3_i] += bm->Discards[bm->current_box][FBP_id][FBPmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Discards_FC5_i] += bm->Discards[bm->current_box][FBP_id][FBPnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Discards_FC9_i] += bm->Discards[bm->current_box][FBP_id][FBPpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Discards_FC13_i] += bm->Discards[bm->current_box][FBP_id][FBPtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Discards_FC14_i] += bm->Discards[bm->current_box][FBP_id][FBPtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Discards_FC16_i] += bm->Discards[bm->current_box][FBP_id][FBPtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Discards_FC17_i] += bm->Discards[bm->current_box][FBP_id][FBPmidwc4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Discards_FC25_i] += bm->Discards[bm->current_box][FBP_id][FBPmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Discards_FC26_i] += bm->Discards[bm->current_box][FBP_id][FBPptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FBP_Discards_FC27_i] += bm->Discards[bm->current_box][FBP_id][FBPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Discards_FC3_i] += bm->Discards[bm->current_box][FVO_id][FVOmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Discards_FC5_i] += bm->Discards[bm->current_box][FVO_id][FVOnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Discards_FC6_i] += bm->Discards[bm->current_box][FVO_id][FVOnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Discards_FC7_i] += bm->Discards[bm->current_box][FVO_id][FVOpline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Discards_FC8_i] += bm->Discards[bm->current_box][FVO_id][FVOpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Discards_FC12_i] += bm->Discards[bm->current_box][FVO_id][FVOtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Discards_FC14_i] += bm->Discards[bm->current_box][FVO_id][FVOtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Discards_FC23_i] += bm->Discards[bm->current_box][FVO_id][FVOpseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Discards_FC29_i] += bm->Discards[bm->current_box][FVO_id][FVOtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVO_Discards_FC31_i] += bm->Discards[bm->current_box][FVO_id][FVOnet3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC5_i] += bm->Discards[bm->current_box][FVD_id][FVDnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC13_i] += bm->Discards[bm->current_box][FVD_id][FVDtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC14_i] += bm->Discards[bm->current_box][FVD_id][FVDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC15_i] += bm->Discards[bm->current_box][FVD_id][FVDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC16_i] += bm->Discards[bm->current_box][FVD_id][FVDtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC17_i] += bm->Discards[bm->current_box][FVD_id][FVDmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC19_i] += bm->Discards[bm->current_box][FVD_id][FVDdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC20_i] += bm->Discards[bm->current_box][FVD_id][FVDdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC26_i] += bm->Discards[bm->current_box][FVD_id][FVDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC29_i] += bm->Discards[bm->current_box][FVD_id][FVDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC30_i] += bm->Discards[bm->current_box][FVD_id][FVDdline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVD_Discards_FC32_i] += bm->Discards[bm->current_box][FVD_id][FVDmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Discards_FC13_i] += bm->Discards[bm->current_box][FVV_id][FVVtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Discards_FC14_i] += bm->Discards[bm->current_box][FVV_id][FVVtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Discards_FC15_i] += bm->Discards[bm->current_box][FVV_id][FVVtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Discards_FC16_i] += bm->Discards[bm->current_box][FVV_id][FVVtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Discards_FC19_i] += bm->Discards[bm->current_box][FVV_id][FVVdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Discards_FC20_i] += bm->Discards[bm->current_box][FVV_id][FVVdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVV_Discards_FC26_i] += bm->Discards[bm->current_box][FVV_id][FVVptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC3_i] += bm->Discards[bm->current_box][FVS_id][FVSmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC6_i] += bm->Discards[bm->current_box][FVS_id][FVSnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC9_i] += bm->Discards[bm->current_box][FVS_id][FVSseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC11_i] += bm->Discards[bm->current_box][FVS_id][FVStrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC14_i] += bm->Discards[bm->current_box][FVS_id][FVStrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC15_i] += bm->Discards[bm->current_box][FVS_id][FVStrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC16_i] += bm->Discards[bm->current_box][FVS_id][FVStrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC18_i] += bm->Discards[bm->current_box][FVS_id][FVSdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC20_i] += bm->Discards[bm->current_box][FVS_id][FVSdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC23_i] += bm->Discards[bm->current_box][FVS_id][FVSpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC26_i] += bm->Discards[bm->current_box][FVS_id][FVSptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC27_i] += bm->Discards[bm->current_box][FVS_id][FVStrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC29_i] += bm->Discards[bm->current_box][FVS_id][FVStrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC30_i] += bm->Discards[bm->current_box][FVS_id][FVSdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVS_Discards_FC31_i] += bm->Discards[bm->current_box][FVS_id][FVSnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC1_i] += bm->Discards[bm->current_box][FVB_id][FVBmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC2_i] += bm->Discards[bm->current_box][FVB_id][FVBjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC3_i] += bm->Discards[bm->current_box][FVB_id][FVBmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC4_i] += bm->Discards[bm->current_box][FVB_id][FVBdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC5_i] += bm->Discards[bm->current_box][FVB_id][FVBnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC8_i] += bm->Discards[bm->current_box][FVB_id][FVBseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC9_i] += bm->Discards[bm->current_box][FVB_id][FVBseine3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC12_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC13_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC14_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC15_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC16_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC17_i] += bm->Discards[bm->current_box][FVB_id][FVBmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC19_i] += bm->Discards[bm->current_box][FVB_id][FVBline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC20_i] += bm->Discards[bm->current_box][FVB_id][FVBline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC23_i] += bm->Discards[bm->current_box][FVB_id][FVBseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC26_i] += bm->Discards[bm->current_box][FVB_id][FVBptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC27_i] += bm->Discards[bm->current_box][FVB_id][FVBtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC29_i] += bm->Discards[bm->current_box][FVB_id][FVBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVB_Discards_FC31_i] += bm->Discards[bm->current_box][FVB_id][FVBnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Discards_FC3_i] += bm->Discards[bm->current_box][FVT_id][FVTmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Discards_FC5_i] += bm->Discards[bm->current_box][FVT_id][FVTnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Discards_FC7_i] += bm->Discards[bm->current_box][FVT_id][FVTpline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Discards_FC8_i] += bm->Discards[bm->current_box][FVT_id][FVTpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Discards_FC12_i] += bm->Discards[bm->current_box][FVT_id][FVTtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Discards_FC19_i] += bm->Discards[bm->current_box][FVT_id][FVTdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Discards_FC23_i] += bm->Discards[bm->current_box][FVT_id][FVTpseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Discards_FC27_i] += bm->Discards[bm->current_box][FVT_id][FVTtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[FVT_Discards_FC29_i] += bm->Discards[bm->current_box][FVT_id][FVTtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PIN_Discards_FC3_i] += bm->Discards[bm->current_box][PIN_id][PINmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PIN_Discards_FC5_i] += bm->Discards[bm->current_box][PIN_id][PINnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PIN_Discards_FC13_i] += bm->Discards[bm->current_box][PIN_id][PINtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PIN_Discards_FC14_i] += bm->Discards[bm->current_box][PIN_id][PINtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PIN_Discards_FC15_i] += bm->Discards[bm->current_box][PIN_id][PINtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PIN_Discards_FC24_i] += bm->Discards[bm->current_box][PIN_id][PINcull_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PIN_Discards_FC26_i] += bm->Discards[bm->current_box][PIN_id][PINptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[PIN_Discards_FC27_i] += bm->Discards[bm->current_box][PIN_id][PINtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC3_i] += bm->Discards[bm->current_box][SB_id][SBmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC5_i] += bm->Discards[bm->current_box][SB_id][SBnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC7_i] += bm->Discards[bm->current_box][SB_id][SBline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC8_i] += bm->Discards[bm->current_box][SB_id][SBseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC12_i] += bm->Discards[bm->current_box][SB_id][SBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC19_i] += bm->Discards[bm->current_box][SB_id][SBline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC20_i] += bm->Discards[bm->current_box][SB_id][SBline4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC21_i] += bm->Discards[bm->current_box][SB_id][SBline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC23_i] += bm->Discards[bm->current_box][SB_id][SBseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC27_i] += bm->Discards[bm->current_box][SB_id][SBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC29_i] += bm->Discards[bm->current_box][SB_id][SBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SB_Discards_FC30_i] += bm->Discards[bm->current_box][SB_id][SBline5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC1_i] += bm->Discards[bm->current_box][SP_id][SPmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC2_i] += bm->Discards[bm->current_box][SP_id][SPjig_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC3_i] += bm->Discards[bm->current_box][SP_id][SPmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC5_i] += bm->Discards[bm->current_box][SP_id][SPnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC6_i] += bm->Discards[bm->current_box][SP_id][SPnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC8_i] += bm->Discards[bm->current_box][SP_id][SPseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC9_i] += bm->Discards[bm->current_box][SP_id][SPseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC12_i] += bm->Discards[bm->current_box][SP_id][SPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC16_i] += bm->Discards[bm->current_box][SP_id][SPtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC17_i] += bm->Discards[bm->current_box][SP_id][SPmidwc3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC23_i] += bm->Discards[bm->current_box][SP_id][SPseine3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC27_i] += bm->Discards[bm->current_box][SP_id][SPtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC29_i] += bm->Discards[bm->current_box][SP_id][SPtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SP_Discards_FC31_i] += bm->Discards[bm->current_box][SP_id][SPnet3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC3_i] += bm->Discards[bm->current_box][SHB_id][SHBmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC5_i] += bm->Discards[bm->current_box][SHB_id][SHBnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC6_i] += bm->Discards[bm->current_box][SHB_id][SHBnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC10_i] += bm->Discards[bm->current_box][SHB_id][SHBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC11_i] += bm->Discards[bm->current_box][SHB_id][SHBtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC13_i] += bm->Discards[bm->current_box][SHB_id][SHBtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC14_i] += bm->Discards[bm->current_box][SHB_id][SHBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC15_i] += bm->Discards[bm->current_box][SHB_id][SHBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC16_i] += bm->Discards[bm->current_box][SHB_id][SHBtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC17_i] += bm->Discards[bm->current_box][SHB_id][SHBmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC18_i] += bm->Discards[bm->current_box][SHB_id][SHBdseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC19_i] += bm->Discards[bm->current_box][SHB_id][SHBdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC20_i] += bm->Discards[bm->current_box][SHB_id][SHBdline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC21_i] += bm->Discards[bm->current_box][SHB_id][SHBdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC26_i] += bm->Discards[bm->current_box][SHB_id][SHBptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC27_i] += bm->Discards[bm->current_box][SHB_id][SHBtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC29_i] += bm->Discards[bm->current_box][SHB_id][SHBtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHB_Discards_FC30_i] += bm->Discards[bm->current_box][SHB_id][SHBdline4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC5_i] += bm->Discards[bm->current_box][SHD_id][SHDnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC6_i] += bm->Discards[bm->current_box][SHD_id][SHDnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC7_i] += bm->Discards[bm->current_box][SHD_id][SHDpline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC8_i] += bm->Discards[bm->current_box][SHD_id][SHDseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC12_i] += bm->Discards[bm->current_box][SHD_id][SHDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC14_i] += bm->Discards[bm->current_box][SHD_id][SHDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC15_i] += bm->Discards[bm->current_box][SHD_id][SHDtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC16_i] += bm->Discards[bm->current_box][SHD_id][SHDtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC19_i] += bm->Discards[bm->current_box][SHD_id][SHDdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC20_i] += bm->Discards[bm->current_box][SHD_id][SHDdline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC21_i] += bm->Discards[bm->current_box][SHD_id][SHDdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC26_i] += bm->Discards[bm->current_box][SHD_id][SHDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC27_i] += bm->Discards[bm->current_box][SHD_id][SHDtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC29_i] += bm->Discards[bm->current_box][SHD_id][SHDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHD_Discards_FC30_i] += bm->Discards[bm->current_box][SHD_id][SHDdline4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Discards_FC5_i] += bm->Discards[bm->current_box][SHC_id][SHCnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Discards_FC6_i] += bm->Discards[bm->current_box][SHC_id][SHCnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Discards_FC12_i] += bm->Discards[bm->current_box][SHC_id][SHCtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Discards_FC14_i] += bm->Discards[bm->current_box][SHC_id][SHCtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Discards_FC15_i] += bm->Discards[bm->current_box][SHC_id][SHCtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Discards_FC16_i] += bm->Discards[bm->current_box][SHC_id][SHCtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Discards_FC19_i] += bm->Discards[bm->current_box][SHC_id][SHCdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Discards_FC21_i] += bm->Discards[bm->current_box][SHC_id][SHCdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Discards_FC27_i] += bm->Discards[bm->current_box][SHC_id][SHCtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHC_Discards_FC30_i] += bm->Discards[bm->current_box][SHC_id][SHCdline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Discards_FC3_i] += bm->Discards[bm->current_box][SHP_id][SHPmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Discards_FC5_i] += bm->Discards[bm->current_box][SHP_id][SHPnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Discards_FC6_i] += bm->Discards[bm->current_box][SHP_id][SHPnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Discards_FC7_i] += bm->Discards[bm->current_box][SHP_id][SHPline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Discards_FC12_i] += bm->Discards[bm->current_box][SHP_id][SHPtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Discards_FC19_i] += bm->Discards[bm->current_box][SHP_id][SHPline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Discards_FC21_i] += bm->Discards[bm->current_box][SHP_id][SHPline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Discards_FC23_i] += bm->Discards[bm->current_box][SHP_id][SHPseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Discards_FC26_i] += bm->Discards[bm->current_box][SHP_id][SHPptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHP_Discards_FC27_i] += bm->Discards[bm->current_box][SHP_id][SHPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC1_i] += bm->Discards[bm->current_box][SHR_id][SHRmidwc_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC6_i] += bm->Discards[bm->current_box][SHR_id][SHRnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC14_i] += bm->Discards[bm->current_box][SHR_id][SHRtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC15_i] += bm->Discards[bm->current_box][SHR_id][SHRtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC16_i] += bm->Discards[bm->current_box][SHR_id][SHRtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC17_i] += bm->Discards[bm->current_box][SHR_id][SHRmidwc2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC20_i] += bm->Discards[bm->current_box][SHR_id][SHRline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC21_i] += bm->Discards[bm->current_box][SHR_id][SHRline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC23_i] += bm->Discards[bm->current_box][SHR_id][SHRseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC27_i] += bm->Discards[bm->current_box][SHR_id][SHRtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC29_i] += bm->Discards[bm->current_box][SHR_id][SHRtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC31_i] += bm->Discards[bm->current_box][SHR_id][SHRnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SHR_Discards_FC32_i] += bm->Discards[bm->current_box][SHR_id][SHRmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC5_i] +=  bm->Discards[bm->current_box][SSK_id][SSKnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC6_i] += bm->Discards[bm->current_box][SSK_id][SSKnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC10_i] += bm->Discards[bm->current_box][SSK_id][SSKtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC11_i] += bm->Discards[bm->current_box][SSK_id][SSKtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC12_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC13_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC14_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC15_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC16_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC18_i] += bm->Discards[bm->current_box][SSK_id][SSKseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC19_i] += bm->Discards[bm->current_box][SSK_id][SSKdline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC20_i] += bm->Discards[bm->current_box][SSK_id][SSKdline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC23_i] += bm->Discards[bm->current_box][SSK_id][SSKseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC26_i] += bm->Discards[bm->current_box][SSK_id][SSKptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC27_i] += bm->Discards[bm->current_box][SSK_id][SSKtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC29_i] += bm->Discards[bm->current_box][SSK_id][SSKtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SSK_Discards_FC30_i] += bm->Discards[bm->current_box][SSK_id][SSKdline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHB_Discards_FC5_i] += bm->Discards[bm->current_box][WHB_id][WHBnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHB_Discards_FC6_i] += bm->Discards[bm->current_box][WHB_id][WHBnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHB_Discards_FC7_i] += bm->Discards[bm->current_box][WHB_id][WHBline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHB_Discards_FC10_i] += bm->Discards[bm->current_box][WHB_id][WHBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHB_Discards_FC14_i] += bm->Discards[bm->current_box][WHB_id][WHBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHB_Discards_FC19_i] += bm->Discards[bm->current_box][WHB_id][WHBline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHB_Discards_FC24_i] += bm->Discards[bm->current_box][WHB_id][WHBcull_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHB_Discards_FC27_i] += bm->Discards[bm->current_box][WHB_id][WHBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHB_Discards_FC29_i] += bm->Discards[bm->current_box][WHB_id][WHBtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHT_Discards_FC5_i] += bm->Discards[bm->current_box][WHT_id][WHTnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHT_Discards_FC6_i] += bm->Discards[bm->current_box][WHT_id][WHTnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHT_Discards_FC8_i] += bm->Discards[bm->current_box][WHT_id][WHTpseine2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHT_Discards_FC9_i] += bm->Discards[bm->current_box][WHT_id][WHTpseine_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHT_Discards_FC24_i] += bm->Discards[bm->current_box][WHT_id][WHTcull_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHT_Discards_FC26_i] += bm->Discards[bm->current_box][WHT_id][WHTptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHT_Discards_FC29_i] += bm->Discards[bm->current_box][WHT_id][WHTtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHS_Discards_FC5_i] += bm->Discards[bm->current_box][WHS_id][WHSnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHS_Discards_FC6_i] += bm->Discards[bm->current_box][WHS_id][WHSnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WHS_Discards_FC29_i] += bm->Discards[bm->current_box][WHS_id][WHStrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WDG_Discards_FC5_i] += bm->Discards[bm->current_box][WDG_id][WDGnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WDG_Discards_FC6_i] += bm->Discards[bm->current_box][WDG_id][WDGnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WDG_Discards_FC10_i] += bm->Discards[bm->current_box][WDG_id][WDGtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[WDG_Discards_FC26_i] += bm->Discards[bm->current_box][WDG_id][WDGptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[REP_Discards_FC5_i] += bm->Discards[bm->current_box][REP_id][REPnet_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[REP_Discards_FC6_i] += bm->Discards[bm->current_box][REP_id][REPnet2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[REP_Discards_FC15_i] += bm->Discards[bm->current_box][REP_id][REPtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[REP_Discards_FC19_i] += bm->Discards[bm->current_box][REP_id][REPline4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[REP_Discards_FC20_i] += bm->Discards[bm->current_box][REP_id][REPline3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[REP_Discards_FC21_i] += bm->Discards[bm->current_box][REP_id][REPline2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[REP_Discards_FC26_i] += bm->Discards[bm->current_box][REP_id][REPptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[REP_Discards_FC29_i] += bm->Discards[bm->current_box][REP_id][REPtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[REP_Discards_FC30_i] += bm->Discards[bm->current_box][REP_id][REPline_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 
 			/* Recreational Catches */
 			FstatPool[Tot_CEP_RecCatch_i] += bm->RecCatch[bm->current_box][CEPguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
@@ -5367,7 +5368,7 @@ All weights converted from mg N to t.
 			FstatPool[Tot_WHB_RecCatch_i] += bm->RecCatch[bm->current_box][WHB_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_WHT_RecCatch_i] += bm->RecCatch[bm->current_box][WHT_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_WHS_RecCatch_i] += bm->RecCatch[bm->current_box][WHS_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
-			
+
 			/* Total Catches */
 			FstatPool[Tot_CEP_Catch_i] += bm->totcatch[CEPcat_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_PWN_Catch_i] += bm->totcatch[PWNcat_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
@@ -5407,48 +5408,48 @@ All weights converted from mg N to t.
 			FstatPool[Tot_WHB_Catch_i] += bm->totcatch[WHBcat_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_WHT_Catch_i] += bm->totcatch[WHTcat_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_WHS_Catch_i] += bm->totcatch[WHScat_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
-			
+
 			/* Total Discards */
 			FstatPool[Tot_CEP_Discards_i] += bm->totdiscards[CEPguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_PWN_Discards_i] += bm->totdiscards[PWNguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_ZG_Discards_i] += bm->totdiscards[ZGguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_ZL_Discards_i] += bm->totdiscards[ZLguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_FPL_Discards_i] += bm->totdiscards[FPL_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
-			FstatPool[Tot_FPS_Discards_i] += bm->totdiscards[FPS_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
+			FstatPool[Tot_FPS_Discards_i] += bm->totdiscards[FPS_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_FPO_Discards_i] += bm->totdiscards[FPO_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
-			FstatPool[Tot_FVD_Discards_i] += bm->totdiscards[FVD_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FVV_Discards_i] += bm->totdiscards[FVV_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FVS_Discards_i] += bm->totdiscards[FVS_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FVB_Discards_i] += bm->totdiscards[FVB_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FVT_Discards_i] += bm->totdiscards[FVT_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FVO_Discards_i] += bm->totdiscards[FVO_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FMM_Discards_i] += bm->totdiscards[FMM_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FMN_Discards_i] += bm->totdiscards[FMN_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FBP_Discards_i] += bm->totdiscards[FBP_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FDD_Discards_i] += bm->totdiscards[FDD_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FDS_Discards_i] += bm->totdiscards[FDS_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FDB_Discards_i] += bm->totdiscards[FDB_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FDC_Discards_i] += bm->totdiscards[FDC_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FDE_Discards_i] += bm->totdiscards[FDE_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FDF_Discards_i] += bm->totdiscards[FDF_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FDM_Discards_i] += bm->totdiscards[FDM_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FDO_Discards_i] += bm->totdiscards[FDO_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_FDP_Discards_i] += bm->totdiscards[FDP_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_SHB_Discards_i] += bm->totdiscards[SHB_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_SHD_Discards_i] += bm->totdiscards[SHD_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_SHC_Discards_i] += bm->totdiscards[SHC_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_SHP_Discards_i] += bm->totdiscards[SHP_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_SHR_Discards_i] += bm->totdiscards[SHR_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_SSK_Discards_i] += bm->totdiscards[SSK_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_SB_Discards_i] += bm->totdiscards[SB_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_SP_Discards_i] += bm->totdiscards[SP_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_REP_Discards_i] += bm->totdiscards[REP_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_PIN_Discards_i] += bm->totdiscards[PIN_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_WDG_Discards_i] += bm->totdiscards[WDG_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_WHB_Discards_i] += bm->totdiscards[WHB_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_WHT_Discards_i] += bm->totdiscards[WHT_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			FstatPool[Tot_WHS_Discards_i] += bm->totdiscards[WHS_id] * sec_in_tsz * bm->X_CN * mg_2_tonne; 
-			
+			FstatPool[Tot_FVD_Discards_i] += bm->totdiscards[FVD_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FVV_Discards_i] += bm->totdiscards[FVV_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FVS_Discards_i] += bm->totdiscards[FVS_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FVB_Discards_i] += bm->totdiscards[FVB_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FVT_Discards_i] += bm->totdiscards[FVT_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FVO_Discards_i] += bm->totdiscards[FVO_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FMM_Discards_i] += bm->totdiscards[FMM_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FMN_Discards_i] += bm->totdiscards[FMN_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FBP_Discards_i] += bm->totdiscards[FBP_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FDD_Discards_i] += bm->totdiscards[FDD_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FDS_Discards_i] += bm->totdiscards[FDS_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FDB_Discards_i] += bm->totdiscards[FDB_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FDC_Discards_i] += bm->totdiscards[FDC_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FDE_Discards_i] += bm->totdiscards[FDE_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FDF_Discards_i] += bm->totdiscards[FDF_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FDM_Discards_i] += bm->totdiscards[FDM_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FDO_Discards_i] += bm->totdiscards[FDO_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_FDP_Discards_i] += bm->totdiscards[FDP_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_SHB_Discards_i] += bm->totdiscards[SHB_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_SHD_Discards_i] += bm->totdiscards[SHD_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_SHC_Discards_i] += bm->totdiscards[SHC_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_SHP_Discards_i] += bm->totdiscards[SHP_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_SHR_Discards_i] += bm->totdiscards[SHR_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_SSK_Discards_i] += bm->totdiscards[SSK_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_SB_Discards_i] += bm->totdiscards[SB_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_SP_Discards_i] += bm->totdiscards[SP_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_REP_Discards_i] += bm->totdiscards[REP_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_PIN_Discards_i] += bm->totdiscards[PIN_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_WDG_Discards_i] += bm->totdiscards[WDG_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_WHB_Discards_i] += bm->totdiscards[WHB_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_WHT_Discards_i] += bm->totdiscards[WHT_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[Tot_WHS_Discards_i] += bm->totdiscards[WHS_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+
 			/* Total Effort - already per day so no need to scale by timestep size */
 			FstatPool[Tot_Effort_FC1_i] += bm->Effort[bm->current_box][midwcCEP_id];
 			FstatPool[Tot_Effort_FC2_i] += bm->Effort[bm->current_box][jigCEP_id];
@@ -5507,7 +5508,7 @@ Size/age distributions for catch, discards (and bycatch)
 			FstatPool[Planktiv_L_Fish8_Discards_i] += bm->FCdiscard[FPL_id][7] * sec_in_tsz;
 			FstatPool[Planktiv_L_Fish9_Discards_i] += bm->FCdiscard[FPL_id][8] * sec_in_tsz;
 			FstatPool[Planktiv_L_Fish10_Discards_i] += bm->FCdiscard[FPL_id][9] * sec_in_tsz;
-		
+
 			FstatPool[Planktiv_S_Fish1_Catch_i] += bm->FCcaught[FPS_id][0] * sec_in_tsz;
 			FstatPool[Planktiv_S_Fish2_Catch_i] += bm->FCcaught[FPS_id][1] * sec_in_tsz;
 			FstatPool[Planktiv_S_Fish3_Catch_i] += bm->FCcaught[FPS_id][2] * sec_in_tsz;
@@ -5528,7 +5529,7 @@ Size/age distributions for catch, discards (and bycatch)
 			FstatPool[Planktiv_S_Fish8_Discards_i] += bm->FCdiscard[FPS_id][7] * sec_in_tsz;
 			FstatPool[Planktiv_S_Fish9_Discards_i] += bm->FCdiscard[FPS_id][8] * sec_in_tsz;
 			FstatPool[Planktiv_S_Fish10_Discards_i] += bm->FCdiscard[FPS_id][9] * sec_in_tsz;
-			
+
 			FstatPool[Planktiv_O_Fish1_Catch_i] += bm->FCcaught[FPO_id][0] * sec_in_tsz;
 			FstatPool[Planktiv_O_Fish2_Catch_i] += bm->FCcaught[FPO_id][1] * sec_in_tsz;
 			FstatPool[Planktiv_O_Fish3_Catch_i] += bm->FCcaught[FPO_id][2] * sec_in_tsz;
@@ -5675,7 +5676,7 @@ Size/age distributions for catch, discards (and bycatch)
 			FstatPool[Pisciv_B_Fish8_Discards_i] += bm->FCdiscard[FVB_id][7] * sec_in_tsz;
 			FstatPool[Pisciv_B_Fish9_Discards_i] += bm->FCdiscard[FVB_id][8] * sec_in_tsz;
 			FstatPool[Pisciv_B_Fish10_Discards_i] += bm->FCdiscard[FVB_id][9] * sec_in_tsz;
-			
+
 			FstatPool[Benthopel_Fish1_Catch_i] += bm->FCcaught[FBP_id][0] * sec_in_tsz;
 			FstatPool[Benthopel_Fish2_Catch_i] += bm->FCcaught[FBP_id][1] * sec_in_tsz;
 			FstatPool[Benthopel_Fish3_Catch_i] += bm->FCcaught[FBP_id][2] * sec_in_tsz;
@@ -6182,7 +6183,7 @@ Size/age distributions for catch, discards (and bycatch)
 
 		}
 
-/** 
+/**
 Diagnostic variables and ecological indicators
 **/
 		if(bm->current_layer == (bm->boxes[bm->current_box].nz - 1)){
@@ -6205,13 +6206,13 @@ Diagnostic variables and ecological indicators
 		DiagNETFLUX[MicroZooProdn_i] = ZSgrowth;
 		DiagNETFLUX[CephalProdn_i]= jCEPgrowth + aCEPgrowth;
 		DiagNETFLUX[PrawnProdn_i] = jPWNgrowth + aPWNgrowth;
-		
+
 		DiagNETFLUX[MicroZooGrazing_i] = ZSgrazeTot;
 		DiagNETFLUX[CarnivZooGrazing_i] = ZLgrazeTot;
 		DiagNETFLUX[GelatZooGrazing_i] = ZGgrazeTot;
 		DiagNETFLUX[CephalGrazing_i]= jCEPgrazeTot + aCEPgrazeTot;
 		DiagNETFLUX[PrawnGrazing_i] = jPWNgrazeTot + aPWNgrazeTot;
-		
+
 		/* For bottom water column layer save this info in EpibenthicBox() */
 		if(bm->current_layer){
 			DiagNETFLUX[Planktiv_L_Fish1_Eat_i] = VERTgrazeLive[FPL_id][0];
@@ -6234,7 +6235,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Planktiv_L_Fish8_Growth_i] = VERTgrow[FPL_id][7][SN_id] + VERTgrow[FPL_id][7][RN_id];
 			DiagNETFLUX[Planktiv_L_Fish9_Growth_i] = VERTgrow[FPL_id][8][SN_id] + VERTgrow[FPL_id][8][RN_id];
 			DiagNETFLUX[Planktiv_L_Fish10_Growth_i] = VERTgrow[FPL_id][9][SN_id] + VERTgrow[FPL_id][9][RN_id];
-		
+
 			DiagNETFLUX[Planktiv_S_Fish1_Eat_i] = VERTgrazeLive[FPS_id][0];
 			DiagNETFLUX[Planktiv_S_Fish2_Eat_i] = VERTgrazeLive[FPS_id][1];
 			DiagNETFLUX[Planktiv_S_Fish3_Eat_i] = VERTgrazeLive[FPS_id][2];
@@ -6255,7 +6256,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Planktiv_S_Fish8_Growth_i] = VERTgrow[FPS_id][7][SN_id] + VERTgrow[FPS_id][7][RN_id];
 			DiagNETFLUX[Planktiv_S_Fish9_Growth_i] = VERTgrow[FPS_id][8][SN_id] + VERTgrow[FPS_id][8][RN_id];
 			DiagNETFLUX[Planktiv_S_Fish10_Growth_i] = VERTgrow[FPS_id][9][SN_id] + VERTgrow[FPS_id][9][RN_id];
-			
+
 			DiagNETFLUX[Planktiv_O_Fish1_Eat_i] = VERTgrazeLive[FPO_id][0];
 			DiagNETFLUX[Planktiv_O_Fish2_Eat_i] = VERTgrazeLive[FPO_id][1];
 			DiagNETFLUX[Planktiv_O_Fish3_Eat_i] = VERTgrazeLive[FPO_id][2];
@@ -6276,7 +6277,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Planktiv_O_Fish8_Growth_i] = VERTgrow[FPO_id][7][SN_id] + VERTgrow[FPO_id][7][RN_id];
 			DiagNETFLUX[Planktiv_O_Fish9_Growth_i] = VERTgrow[FPO_id][8][SN_id] + VERTgrow[FPO_id][8][RN_id];
 			DiagNETFLUX[Planktiv_O_Fish10_Growth_i] = VERTgrow[FPO_id][9][SN_id] + VERTgrow[FPO_id][9][RN_id];
-		
+
 			DiagNETFLUX[Pisciv_D_Fish1_Eat_i] = VERTgrazeLive[FVD_id][0];
 			DiagNETFLUX[Pisciv_D_Fish2_Eat_i] = VERTgrazeLive[FVD_id][1];
 			DiagNETFLUX[Pisciv_D_Fish3_Eat_i] = VERTgrazeLive[FVD_id][2];
@@ -6360,7 +6361,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Pisciv_T_Fish8_Growth_i] = VERTgrow[FVT_id][7][SN_id] + VERTgrow[FVT_id][7][RN_id];
 			DiagNETFLUX[Pisciv_T_Fish9_Growth_i] = VERTgrow[FVT_id][8][SN_id] + VERTgrow[FVT_id][8][RN_id];
 			DiagNETFLUX[Pisciv_T_Fish10_Growth_i] = VERTgrow[FVT_id][9][SN_id] + VERTgrow[FVT_id][9][RN_id];
-			
+
 			DiagNETFLUX[Pisciv_B_Fish1_Eat_i] = VERTgrazeLive[FVB_id][0];
 			DiagNETFLUX[Pisciv_B_Fish2_Eat_i] = VERTgrazeLive[FVB_id][1];
 			DiagNETFLUX[Pisciv_B_Fish3_Eat_i] = VERTgrazeLive[FVB_id][2];
@@ -6381,7 +6382,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Pisciv_B_Fish8_Growth_i] = VERTgrow[FVB_id][7][SN_id] + VERTgrow[FVB_id][7][RN_id];
 			DiagNETFLUX[Pisciv_B_Fish9_Growth_i] = VERTgrow[FVB_id][8][SN_id] + VERTgrow[FVB_id][8][RN_id];
 			DiagNETFLUX[Pisciv_B_Fish10_Growth_i] = VERTgrow[FVB_id][9][SN_id] + VERTgrow[FVB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Pisciv_O_Fish1_Eat_i] = VERTgrazeLive[FVO_id][0];
 			DiagNETFLUX[Pisciv_O_Fish2_Eat_i] = VERTgrazeLive[FVO_id][1];
 			DiagNETFLUX[Pisciv_O_Fish3_Eat_i] = VERTgrazeLive[FVO_id][2];
@@ -6402,7 +6403,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Pisciv_O_Fish8_Growth_i] = VERTgrow[FVO_id][7][SN_id] + VERTgrow[FVO_id][7][RN_id];
 			DiagNETFLUX[Pisciv_O_Fish9_Growth_i] = VERTgrow[FVO_id][8][SN_id] + VERTgrow[FVO_id][8][RN_id];
 			DiagNETFLUX[Pisciv_O_Fish10_Growth_i] = VERTgrow[FVO_id][9][SN_id] + VERTgrow[FVO_id][9][RN_id];
-			
+
 			DiagNETFLUX[Mesopel_M_Fish1_Eat_i] = VERTgrazeLive[FMM_id][0];
 			DiagNETFLUX[Mesopel_M_Fish2_Eat_i] = VERTgrazeLive[FMM_id][1];
 			DiagNETFLUX[Mesopel_M_Fish3_Eat_i] = VERTgrazeLive[FMM_id][2];
@@ -6423,7 +6424,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Mesopel_M_Fish8_Growth_i] = VERTgrow[FMM_id][7][SN_id] + VERTgrow[FMM_id][7][RN_id];
 			DiagNETFLUX[Mesopel_M_Fish9_Growth_i] = VERTgrow[FMM_id][8][SN_id] + VERTgrow[FMM_id][8][RN_id];
 			DiagNETFLUX[Mesopel_M_Fish10_Growth_i] = VERTgrow[FMM_id][9][SN_id] + VERTgrow[FMM_id][9][RN_id];
-			
+
 			DiagNETFLUX[Mesopel_N_Fish1_Eat_i] = VERTgrazeLive[FMN_id][0];
 			DiagNETFLUX[Mesopel_N_Fish2_Eat_i] = VERTgrazeLive[FMN_id][1];
 			DiagNETFLUX[Mesopel_N_Fish3_Eat_i] = VERTgrazeLive[FMN_id][2];
@@ -6444,7 +6445,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Mesopel_N_Fish8_Growth_i] = VERTgrow[FMN_id][7][SN_id] + VERTgrow[FMN_id][7][RN_id];
 			DiagNETFLUX[Mesopel_N_Fish9_Growth_i] = VERTgrow[FMN_id][8][SN_id] + VERTgrow[FMN_id][8][RN_id];
 			DiagNETFLUX[Mesopel_N_Fish10_Growth_i] = VERTgrow[FMN_id][9][SN_id] + VERTgrow[FMN_id][9][RN_id];
-			
+
 			DiagNETFLUX[Benthopel_Fish1_Eat_i] = VERTgrazeLive[FBP_id][0];
 			DiagNETFLUX[Benthopel_Fish2_Eat_i] = VERTgrazeLive[FBP_id][1];
 			DiagNETFLUX[Benthopel_Fish3_Eat_i] = VERTgrazeLive[FBP_id][2];
@@ -6465,7 +6466,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Benthopel_Fish8_Growth_i] = VERTgrow[FBP_id][7][SN_id] + VERTgrow[FBP_id][7][RN_id];
 			DiagNETFLUX[Benthopel_Fish9_Growth_i] = VERTgrow[FBP_id][8][SN_id] + VERTgrow[FBP_id][8][RN_id];
 			DiagNETFLUX[Benthopel_Fish10_Growth_i] = VERTgrow[FBP_id][9][SN_id] + VERTgrow[FBP_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_D_Fish1_Eat_i] = VERTgrazeLive[FDD_id][0];
 			DiagNETFLUX[Demersal_D_Fish2_Eat_i] = VERTgrazeLive[FDD_id][1];
 			DiagNETFLUX[Demersal_D_Fish3_Eat_i] = VERTgrazeLive[FDD_id][2];
@@ -6486,7 +6487,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Demersal_D_Fish8_Growth_i] = VERTgrow[FDD_id][7][SN_id] + VERTgrow[FDD_id][7][RN_id];
 			DiagNETFLUX[Demersal_D_Fish9_Growth_i] = VERTgrow[FDD_id][8][SN_id] + VERTgrow[FDD_id][8][RN_id];
 			DiagNETFLUX[Demersal_D_Fish10_Growth_i] = VERTgrow[FDD_id][9][SN_id] + VERTgrow[FDD_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_S_Fish1_Eat_i] = VERTgrazeLive[FDS_id][0];
 			DiagNETFLUX[Demersal_S_Fish2_Eat_i] = VERTgrazeLive[FDS_id][1];
 			DiagNETFLUX[Demersal_S_Fish3_Eat_i] = VERTgrazeLive[FDS_id][2];
@@ -6507,7 +6508,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Demersal_S_Fish8_Growth_i] = VERTgrow[FDS_id][7][SN_id] + VERTgrow[FDS_id][7][RN_id];
 			DiagNETFLUX[Demersal_S_Fish9_Growth_i] = VERTgrow[FDS_id][8][SN_id] + VERTgrow[FDS_id][8][RN_id];
 			DiagNETFLUX[Demersal_S_Fish10_Growth_i] = VERTgrow[FDS_id][9][SN_id] + VERTgrow[FDS_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_B_Fish1_Eat_i] = VERTgrazeLive[FDB_id][0];
 			DiagNETFLUX[Demersal_B_Fish2_Eat_i] = VERTgrazeLive[FDB_id][1];
 			DiagNETFLUX[Demersal_B_Fish3_Eat_i] = VERTgrazeLive[FDB_id][2];
@@ -6528,7 +6529,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Demersal_B_Fish8_Growth_i] = VERTgrow[FDB_id][7][SN_id] + VERTgrow[FDB_id][7][RN_id];
 			DiagNETFLUX[Demersal_B_Fish9_Growth_i] = VERTgrow[FDB_id][8][SN_id] + VERTgrow[FDB_id][8][RN_id];
 			DiagNETFLUX[Demersal_B_Fish10_Growth_i] = VERTgrow[FDB_id][9][SN_id] + VERTgrow[FDB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_DC_Fish1_Eat_i] = VERTgrazeLive[FDC_id][0];
 			DiagNETFLUX[Demersal_DC_Fish2_Eat_i] = VERTgrazeLive[FDC_id][1];
 			DiagNETFLUX[Demersal_DC_Fish3_Eat_i] = VERTgrazeLive[FDC_id][2];
@@ -6549,7 +6550,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Demersal_DC_Fish8_Growth_i] = VERTgrow[FDC_id][7][SN_id] + VERTgrow[FDC_id][7][RN_id];
 			DiagNETFLUX[Demersal_DC_Fish9_Growth_i] = VERTgrow[FDC_id][8][SN_id] + VERTgrow[FDC_id][8][RN_id];
 			DiagNETFLUX[Demersal_DC_Fish10_Growth_i] = VERTgrow[FDC_id][9][SN_id] + VERTgrow[FDC_id][9][RN_id];
-				
+
 			DiagNETFLUX[Demersal_O_Fish1_Eat_i] = VERTgrazeLive[FDO_id][0];
 			DiagNETFLUX[Demersal_O_Fish2_Eat_i] = VERTgrazeLive[FDO_id][1];
 			DiagNETFLUX[Demersal_O_Fish3_Eat_i] = VERTgrazeLive[FDO_id][2];
@@ -6570,7 +6571,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Demersal_O_Fish8_Growth_i] = VERTgrow[FDO_id][7][SN_id] + VERTgrow[FDO_id][7][RN_id];
 			DiagNETFLUX[Demersal_O_Fish9_Growth_i] = VERTgrow[FDO_id][8][SN_id] + VERTgrow[FDO_id][8][RN_id];
 			DiagNETFLUX[Demersal_O_Fish10_Growth_i] = VERTgrow[FDO_id][9][SN_id] + VERTgrow[FDO_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_F_Fish1_Eat_i] = VERTgrazeLive[FDF_id][0];
 			DiagNETFLUX[Demersal_F_Fish2_Eat_i] = VERTgrazeLive[FDF_id][1];
 			DiagNETFLUX[Demersal_F_Fish3_Eat_i] = VERTgrazeLive[FDF_id][2];
@@ -6591,7 +6592,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Demersal_F_Fish8_Growth_i] = VERTgrow[FDF_id][7][SN_id] + VERTgrow[FDF_id][7][RN_id];
 			DiagNETFLUX[Demersal_F_Fish9_Growth_i] = VERTgrow[FDF_id][8][SN_id] + VERTgrow[FDF_id][8][RN_id];
 			DiagNETFLUX[Demersal_F_Fish10_Growth_i] = VERTgrow[FDF_id][9][SN_id] + VERTgrow[FDF_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_E_Fish1_Eat_i] = VERTgrazeLive[FDE_id][0];
 			DiagNETFLUX[Demersal_E_Fish2_Eat_i] = VERTgrazeLive[FDE_id][1];
 			DiagNETFLUX[Demersal_E_Fish3_Eat_i] = VERTgrazeLive[FDE_id][2];
@@ -6612,7 +6613,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Demersal_E_Fish8_Growth_i] = VERTgrow[FDE_id][7][SN_id] + VERTgrow[FDE_id][7][RN_id];
 			DiagNETFLUX[Demersal_E_Fish9_Growth_i] = VERTgrow[FDE_id][8][SN_id] + VERTgrow[FDE_id][8][RN_id];
 			DiagNETFLUX[Demersal_E_Fish10_Growth_i] = VERTgrow[FDE_id][9][SN_id] + VERTgrow[FDE_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_M_Fish1_Eat_i] = VERTgrazeLive[FDM_id][0];
 			DiagNETFLUX[Demersal_M_Fish2_Eat_i] = VERTgrazeLive[FDM_id][1];
 			DiagNETFLUX[Demersal_M_Fish3_Eat_i] = VERTgrazeLive[FDM_id][2];
@@ -6633,7 +6634,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Demersal_M_Fish8_Growth_i] = VERTgrow[FDM_id][7][SN_id] + VERTgrow[FDM_id][7][RN_id];
 			DiagNETFLUX[Demersal_M_Fish9_Growth_i] = VERTgrow[FDM_id][8][SN_id] + VERTgrow[FDM_id][8][RN_id];
 			DiagNETFLUX[Demersal_M_Fish10_Growth_i] = VERTgrow[FDM_id][9][SN_id] + VERTgrow[FDM_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_P_Fish1_Eat_i] = VERTgrazeLive[FDP_id][0];
 			DiagNETFLUX[Demersal_P_Fish2_Eat_i] = VERTgrazeLive[FDP_id][1];
 			DiagNETFLUX[Demersal_P_Fish3_Eat_i] = VERTgrazeLive[FDP_id][2];
@@ -6654,7 +6655,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Demersal_P_Fish8_Growth_i] = VERTgrow[FDP_id][7][SN_id] + VERTgrow[FDP_id][7][RN_id];
 			DiagNETFLUX[Demersal_P_Fish9_Growth_i] = VERTgrow[FDP_id][8][SN_id] + VERTgrow[FDP_id][8][RN_id];
 			DiagNETFLUX[Demersal_P_Fish10_Growth_i] = VERTgrow[FDP_id][9][SN_id] + VERTgrow[FDP_id][9][RN_id];
-			
+
 			DiagNETFLUX[Shark_P1_Eat_i] = VERTgrazeLive[SHP_id][0];
 			DiagNETFLUX[Shark_P2_Eat_i] = VERTgrazeLive[SHP_id][1];
 			DiagNETFLUX[Shark_P3_Eat_i] = VERTgrazeLive[SHP_id][2];
@@ -6675,7 +6676,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Shark_P8_Growth_i] = VERTgrow[SHP_id][7][SN_id] + VERTgrow[SHP_id][7][RN_id];
 			DiagNETFLUX[Shark_P9_Growth_i] = VERTgrow[SHP_id][8][SN_id] + VERTgrow[SHP_id][8][RN_id];
 			DiagNETFLUX[Shark_P10_Growth_i] = VERTgrow[SHP_id][9][SN_id] + VERTgrow[SHP_id][9][RN_id];
-			
+
 			DiagNETFLUX[Shark_D1_Eat_i] = VERTgrazeLive[SHD_id][0];
 			DiagNETFLUX[Shark_D2_Eat_i] = VERTgrazeLive[SHD_id][1];
 			DiagNETFLUX[Shark_D3_Eat_i] = VERTgrazeLive[SHD_id][2];
@@ -6696,7 +6697,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Shark_D8_Growth_i] = VERTgrow[SHD_id][7][SN_id] + VERTgrow[SHD_id][7][RN_id];
 			DiagNETFLUX[Shark_D9_Growth_i] = VERTgrow[SHD_id][8][SN_id] + VERTgrow[SHD_id][8][RN_id];
 			DiagNETFLUX[Shark_D10_Growth_i] = VERTgrow[SHD_id][9][SN_id] + VERTgrow[SHD_id][9][RN_id];
-			
+
 			DiagNETFLUX[Shark_C1_Eat_i] = VERTgrazeLive[SHC_id][0];
 			DiagNETFLUX[Shark_C2_Eat_i] = VERTgrazeLive[SHC_id][1];
 			DiagNETFLUX[Shark_C3_Eat_i] = VERTgrazeLive[SHC_id][2];
@@ -6717,7 +6718,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Shark_C8_Growth_i] = VERTgrow[SHC_id][7][SN_id] + VERTgrow[SHC_id][7][RN_id];
 			DiagNETFLUX[Shark_C9_Growth_i] = VERTgrow[SHC_id][8][SN_id] + VERTgrow[SHC_id][8][RN_id];
 			DiagNETFLUX[Shark_C10_Growth_i] = VERTgrow[SHC_id][9][SN_id] + VERTgrow[SHC_id][9][RN_id];
-			
+
 			DiagNETFLUX[Shark_R2_Eat_i] = VERTgrazeLive[SHR_id][1];
 			DiagNETFLUX[Shark_R3_Eat_i] = VERTgrazeLive[SHR_id][2];
 			DiagNETFLUX[Shark_R4_Eat_i] = VERTgrazeLive[SHR_id][3];
@@ -6777,7 +6778,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[SkateRay8_Growth_i] = VERTgrow[SSK_id][7][SN_id] + VERTgrow[SSK_id][7][RN_id];
 			DiagNETFLUX[SkateRay9_Growth_i] = VERTgrow[SSK_id][8][SN_id] + VERTgrow[SSK_id][8][RN_id];
 			DiagNETFLUX[SkateRay10_Growth_i] = VERTgrow[SSK_id][9][SN_id] + VERTgrow[SSK_id][9][RN_id];
-			
+
 			DiagNETFLUX[Reptile2_Eat_i] = VERTgrazeLive[REP_id][1];
 			DiagNETFLUX[Reptile3_Eat_i] = VERTgrazeLive[REP_id][2];
 			DiagNETFLUX[Reptile4_Eat_i] = VERTgrazeLive[REP_id][3];
@@ -6818,7 +6819,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Seabird8_Growth_i] = VERTgrow[SB_id][7][SN_id] + VERTgrow[SB_id][7][RN_id];
 			DiagNETFLUX[Seabird9_Growth_i] = VERTgrow[SB_id][8][SN_id] + VERTgrow[SB_id][8][RN_id];
 			DiagNETFLUX[Seabird10_Growth_i] = VERTgrow[SB_id][9][SN_id] + VERTgrow[SB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Penguin1_Eat_i] = VERTgrazeLive[SP_id][0];
 			DiagNETFLUX[Penguin2_Eat_i] = VERTgrazeLive[SP_id][1];
 			DiagNETFLUX[Penguin3_Eat_i] = VERTgrazeLive[SP_id][2];
@@ -6860,7 +6861,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Dugong8_Growth_i] = VERTgrow[WDG_id][7][SN_id] + VERTgrow[WDG_id][7][RN_id];
 			DiagNETFLUX[Dugong9_Growth_i] = VERTgrow[WDG_id][8][SN_id] + VERTgrow[WDG_id][8][RN_id];
 			DiagNETFLUX[Dugong10_Growth_i] = VERTgrow[WDG_id][9][SN_id] + VERTgrow[WDG_id][9][RN_id];
-			
+
 			DiagNETFLUX[Pinniped1_Eat_i] = VERTgrazeLive[PIN_id][0];
 			DiagNETFLUX[Pinniped2_Eat_i] = VERTgrazeLive[PIN_id][1];
 			DiagNETFLUX[Pinniped3_Eat_i] = VERTgrazeLive[PIN_id][2];
@@ -6881,7 +6882,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Pinniped8_Growth_i] = VERTgrow[PIN_id][7][SN_id] + VERTgrow[PIN_id][7][RN_id];
 			DiagNETFLUX[Pinniped9_Growth_i] = VERTgrow[PIN_id][8][SN_id] + VERTgrow[PIN_id][8][RN_id];
 			DiagNETFLUX[Pinniped10_Growth_i] = VERTgrow[PIN_id][9][SN_id] + VERTgrow[PIN_id][9][RN_id];
-			
+
 			DiagNETFLUX[Whale_Baleen1_Eat_i] = VERTgrazeLive[WHB_id][0];
 			DiagNETFLUX[Whale_Baleen2_Eat_i] = VERTgrazeLive[WHB_id][1];
 			DiagNETFLUX[Whale_Baleen3_Eat_i] = VERTgrazeLive[WHB_id][2];
@@ -6902,7 +6903,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Whale_Baleen8_Growth_i] = VERTgrow[WHB_id][7][SN_id] + VERTgrow[WHB_id][7][RN_id];
 			DiagNETFLUX[Whale_Baleen9_Growth_i] = VERTgrow[WHB_id][8][SN_id] + VERTgrow[WHB_id][8][RN_id];
 			DiagNETFLUX[Whale_Baleen10_Growth_i] = VERTgrow[WHB_id][9][SN_id] + VERTgrow[WHB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Whale_Tooth1_Eat_i] = VERTgrazeLive[WHT_id][0];
 			DiagNETFLUX[Whale_Tooth2_Eat_i] = VERTgrazeLive[WHT_id][1];
 			DiagNETFLUX[Whale_Tooth3_Eat_i] = VERTgrazeLive[WHT_id][2];
@@ -6923,7 +6924,7 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Whale_Tooth8_Growth_i] = VERTgrow[WHT_id][7][SN_id] + VERTgrow[WHT_id][7][RN_id];
 			DiagNETFLUX[Whale_Tooth9_Growth_i] = VERTgrow[WHT_id][8][SN_id] + VERTgrow[WHT_id][8][RN_id];
 			DiagNETFLUX[Whale_Tooth10_Growth_i] = VERTgrow[WHT_id][9][SN_id] + VERTgrow[WHT_id][9][RN_id];
-			
+
 			DiagNETFLUX[Whale_Small1_Eat_i] = VERTgrazeLive[WHS_id][0];
 			DiagNETFLUX[Whale_Small2_Eat_i] = VERTgrazeLive[WHS_id][1];
 			DiagNETFLUX[Whale_Small3_Eat_i] = VERTgrazeLive[WHS_id][2];
@@ -6950,7 +6951,7 @@ Diagnostic variables and ecological indicators
 			/* For use in pseudo F estimate */
 			fished_chrt = (int)(bm->SP_prms[guild][Age95pcntV_id]);
 			if(fished_chrt < (bm->K_num_cohorts/2))
-				fished_chrt = (bm->K_num_cohorts/2);		
+				fished_chrt = (bm->K_num_cohorts/2);
 			bm->calcFnum[guild][expect_id] += VERTdead[guild][fished_chrt] - bm->VERT_PREYeaten[guild][fished_chrt] * sec_in_tsz;
 
 			/* For use in pseudo M estimate */
@@ -6964,12 +6965,12 @@ Diagnostic variables and ecological indicators
 
 	DiagNETFLUX[DinoProd_i]= DFgrowth;
 	DiagNETFLUX[DinoGrazing_i] = DFphagotroph;
-	
+
 	DiagNETFLUX[PelagBactProdn_i] = PBgrowth;
 	DiagNETFLUX[PelagBactGrazing_i] = PBuptakeDL + PBuptakeDR;
 
 	DiagNETFLUX[ZooProdn_i] = ZMgrowth;
-	DiagNETFLUX[ZooGrazing_i] = ZMgrazeTot;	
+	DiagNETFLUX[ZooGrazing_i] = ZMgrazeTot;
 
 /* Temperature */
 	Pool[Temp_i] = H2Otemp;
@@ -6978,9 +6979,9 @@ Diagnostic variables and ecological indicators
 	Pool[Chl_a_i] = (chl_PL + chl_PS + chl_MB + chl_DF)/X_CHLN;
 
 /* Recyc_N */
-	DiagNETFLUX[Recyc_N_i] = ZMreleaseNH + ZSreleaseNH + RecycledNHglobal + 
+	DiagNETFLUX[Recyc_N_i] = ZMreleaseNH + ZSreleaseNH + RecycledNHglobal +
 		DLremin + DRremin + DONremin + PBreleaseNH;
-    
+
 /* MPB_PProd */
 	DiagNETFLUX[Don_Prod_i] = DLsolDON + DRsolDON - DONremin + PBprodnDON;
 	NETFLUX[Nitrification_i] = PBnitrif;
@@ -7012,8 +7013,8 @@ Diagnostic variables and ecological indicators
 	wcFishing = 0;
 	if (bm->ecotest > 1) {
 	   wcFlux1 = NETFLUX[Diatom_N_i] + NETFLUX[PicoPhytopl_N_i] + NETFLUX[MicroPB_N_i]
-		+ NETFLUX[DinoFlag_N_i]	+ NETFLUX[MicroZoo_N_i] + NETFLUX[Pelag_Bact_N_i] 
-		+ NETFLUX[NH3_i] + NETFLUX[NO3_i] + NETFLUX[Lab_Det_N_i] 
+		+ NETFLUX[DinoFlag_N_i]	+ NETFLUX[MicroZoo_N_i] + NETFLUX[Pelag_Bact_N_i]
+		+ NETFLUX[NH3_i] + NETFLUX[NO3_i] + NETFLUX[Lab_Det_N_i]
 		+ NETFLUX[Ref_Det_N_i] + NETFLUX[DON_i] + NETFLUX[Carrion_N_i];
 
 	   if( it_count == 1 ){
@@ -7029,7 +7030,7 @@ Diagnostic variables and ecological indicators
 
 			wcFlux3 = NETFLUX[Gelat_Zoo_N_i] + NETFLUX[Carniv_Zoo_N_i]
 				+ NETFLUX[Zoo_N_i] + NETFLUX[Cephalopod_N1_i] + NETFLUX[Cephalopod_N2_i]
-				+ NETFLUX[Prawn_N1_i] + NETFLUX[Prawn_N2_i]; 
+				+ NETFLUX[Prawn_N1_i] + NETFLUX[Prawn_N2_i];
 			wcFlux2global = wcFlux2;
 			wcFlux3global = wcFlux3;
 
@@ -7056,9 +7057,9 @@ Diagnostic variables and ecological indicators
 		   wcFlux3 = wcFlux3global;
 		   wcFishing = wcFishingGlobal;
 	   }
-		
+
 	   wcFlux = wcFlux1 + wcFlux2 + wcFlux3 - wcFishing;
-	   
+
 	   if (fabs(wcFlux) > Flux_tol){
 			/* Figure out the culprit */
 			MaxFluxCheck(bm, NETFLUX, 0, 0, 1, &max_flux_id, &flux_model_id, bm->K_num_cohorts);
@@ -7073,7 +7074,7 @@ Diagnostic variables and ecological indicators
 				case 3:
 					fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
 					break;
-				case 4: 
+				case 4:
 					fprintf(llogfp,"biggest flux is due to the growth of id num %d\n", -max_flux_id);
 					break;
 				case 5:
@@ -7088,27 +7089,27 @@ Diagnostic variables and ecological indicators
 				}
 			} else
 				fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
-	
+
 		  	/* Check diagnostic terms */
    			if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->current_box == bm->checkbox) || (bm->dayt >= bm->checkstart)))
 				Call_Diagnostics(bm,epi_id,llogfp,0);
 
 			/* List all figures */
-			PrintFlux(bm, wc_id, NETFLUX, 0, 0, noqnan_n_fail, wcFlux, wcFlux1, wcFlux2, wcFlux3, 
+			PrintFlux(bm, wc_id, NETFLUX, 0, 0, noqnan_n_fail, wcFlux, wcFlux1, wcFlux2, wcFlux3,
 				0, 0, 0, wcFlux, wcFishing, llogfp);
 
-			printf("\nbox: %d, layer: %d, on day: %e, wcFlux: %e (wcFlux1: %e, wcFlux2: %e, wcFlux3: %e)\n", 
+			printf("\nbox: %d, layer: %d, on day: %e, wcFlux: %e (wcFlux1: %e, wcFlux2: %e, wcFlux3: %e)\n",
 				bm->current_box, bm->current_layer, bm->dayt, wcFlux, wcFlux1, wcFlux2, wcFlux3);
 
 			Textfile_Dump(bm, llogfp);
-			quit("Error on flux balance in water column cell on day: %e, in box: %d, layer: %d, wcFlux: %e\n", 
+			quit("Error on flux balance in water column cell on day: %e, in box: %d, layer: %d, wcFlux: %e\n",
 				bm->dayt, bm->current_box, bm->current_layer, wcFlux);
-			
+
 	   }
 
 	   if ( verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)){
 			/* List all figures */
-		   PrintFlux(bm, wc_id, NETFLUX, 0, 0, noqnanverbose, wcFlux, wcFlux1, wcFlux2, 
+		   PrintFlux(bm, wc_id, NETFLUX, 0, 0, noqnanverbose, wcFlux, wcFlux1, wcFlux2,
 			   wcFlux3, 0, 0, 0, wcFlux, wcFishing, llogfp);
 	   }
 	}
@@ -7118,11 +7119,11 @@ Diagnostic variables and ecological indicators
    		Call_Diagnostics(bm,wc_id,llogfp,1);
 
 		/* List all figures */
-	    PrintFlux(bm, wc_id, NETFLUX, 0, 0, qnancheck, wcFlux, wcFlux1, wcFlux2, wcFlux3, 
+	    PrintFlux(bm, wc_id, NETFLUX, 0, 0, qnancheck, wcFlux, wcFlux1, wcFlux2, wcFlux3,
 				0, 0, 0, wcFlux, wcFishing, llogfp);
 
 		Textfile_Dump(bm, llogfp);
-		quit("Got an QNAN result box: %d, layer: %d on day: %e wcFlux: %e\n", 
+		quit("Got an QNAN result box: %d, layer: %d on day: %e wcFlux: %e\n",
 			bm->current_box, bm->current_layer, bm->dayt, wcFlux);
 
    }
@@ -7148,7 +7149,7 @@ Outputs:
 	All model parameters are global data to this subroutine.
 
 ****************************************************************************************/
-void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
+void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep,
 				  int nz, int diagstartvar, double dtsz, FILE *llogfp)
 {
 
@@ -7157,31 +7158,31 @@ void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, i
   /* Define biomass names */
   double   MB = 0, PL = 0, PS = 0, DF = 0, DL = 0, DR = 0, DC = 0, DON = 0, NH = 0, NO = 0, O2 = 0,
 	  IRR = 0, Si = 0, DSi = 0, BB = 0, BO = 0, BD = 0, BC = 0, Fe = 0;
-  
+
   /* Define nutrient and primary producer names */
-  double   DIN = 0, PLmortality = 0, PSmortality = 0, chl_PL = 0, chl_PS = 0, MBgrowth = 0, OPT_IRR_MB = 0, chl_MB = 0, 
-	  MBmortality = 0, MBuptakeNH = 0, MBuptakeNO = 0, MBuptakeSi = 0, MBlysis = 0, DFmortality = 0, chl_DF = 0, 
+  double   DIN = 0, PLmortality = 0, PSmortality = 0, chl_PL = 0, chl_PS = 0, MBgrowth = 0, OPT_IRR_MB = 0, chl_MB = 0,
+	  MBmortality = 0, MBuptakeNH = 0, MBuptakeNO = 0, MBuptakeSi = 0, MBlysis = 0, DFmortality = 0, chl_DF = 0,
 	  MBuptakeFe = 0;
-  
+
   /* Define infauna names */
-  double   hO_BO = 0,  BO_CLEAR = 0, BOgrazeTot = 0, BOgrazeLive = 0, BOgrowth = 0, BOmortality = 0, 
-	  BOreleaseNH = 0, BOprodnDL = 0, BOprodnDR = 0, hO_BD = 0, BD_CLEAR = 0, BDgrazeLive = 0, BDgrowth = 0, 
+  double   hO_BO = 0,  BO_CLEAR = 0, BOgrazeTot = 0, BOgrazeLive = 0, BOgrowth = 0, BOmortality = 0,
+	  BOreleaseNH = 0, BOprodnDL = 0, BOprodnDR = 0, hO_BD = 0, BD_CLEAR = 0, BDgrazeLive = 0, BDgrowth = 0,
 	  BDmortality = 0, BDreleaseNH = 0, BDprodnDL = 0, BDprodnDR = 0, hO_BC = 0, BDgrazeTot = 0,
-	  BCgrazeLive = 0, BCgrowth = 0, BC_CLEAR = 0, BCmortality = 0, BCprodnDL = 0, BCprodnDR = 0, 
+	  BCgrazeLive = 0, BCgrowth = 0, BC_CLEAR = 0, BCmortality = 0, BCprodnDL = 0, BCprodnDR = 0,
 	  BCreleaseNH = 0, BDpopn = 0, BOpopn = 0, BDgrazeDC = 0, BCgrazeTot = 0, BCgrazeDC = 0;
-  
+
   /* Define benthic bacteria names */
   double   avail_BB = 0, hO_BB = 0, BBgrowth = 0, BBuptakeDL = 0, BBuptakeDR = 0, BBmortality = 0, BBreleaseNH = 0,
 	  BBprodnDR = 0, BB_DL = 0, BB_DR = 0, Adsorp_NH = 0, potential_BB = 0, BBprodnDON = 0;
-  
+
   /* Define detritus names */
-  double   DLbreak = 0, DLremin = 0, DLsolDON = 0, DLprodnDR = 0, DRremin = 0, DONremin = 0, DCbreak = 0, 
+  double   DLbreak = 0, DLremin = 0, DLsolDON = 0, DLprodnDR = 0, DRremin = 0, DONremin = 0, DCbreak = 0,
 	  DCprodnDR = 0, DCprodnDL = 0;
-  
+
   /* Define nitrification-denitrification names */
-  double   Remin = 0, ReminNet = 0, Nitrification = 0, Nitrific_eff = 0,  Denitrific_eff = 0,  
-	  Denitrification = 0, DRsolDON = 0; 
-  
+  double   Remin = 0, ReminNet = 0, Nitrification = 0, Nitrific_eff = 0,  Denitrific_eff = 0,
+	  Denitrification = 0, DRsolDON = 0;
+
   /* Define pool = 0, flux and flag names */
   double   *DiagPool = 0, *DiagNETFLUX = 0;
   double   smFlux = 0;
@@ -7286,7 +7287,7 @@ Construct PREYinfo vector (for use in Eat()
 
 	for(guild=0; guild<availfish_id; guild++){
 		if(!(_finite(PREYinfo[guild]))){
-			fprintf(llogfp,"%e box%d-%d %s is %e in PREYinfo\n", 
+			fprintf(llogfp,"%e box%d-%d %s is %e in PREYinfo\n",
 				bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[spPREYid[guild]], PREYinfo[guild]);
 		}
 	}
@@ -7373,7 +7374,7 @@ Phytoplankton suffer natural mortality in the sediment:
 		PLmortality = mL_sp * PL;
 		bm->DetritusProd[sed_id][DLdet_id] += PLmortality;
 		chl_PL = PL;
-		
+
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = PLmortality;
 
@@ -7389,7 +7390,7 @@ Phytoplankton suffer natural mortality in the sediment:
 		PSmortality = mL_sp * PS;
 		bm->DetritusProd[sed_id][DLdet_id] += PSmortality;
 		chl_PS = PS;
-		
+
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = PSmortality;
 
@@ -7405,11 +7406,11 @@ Phytoplankton suffer natural mortality in the sediment:
 		DFmortality = mL_sp * DF;
 		bm->DetritusProd[sed_id][DLdet_id] += DFmortality;
 		chl_DF = DF;
-		
+
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = DFmortality;
 
-	} else { 
+	} else {
 		DFmortality = 0.0;
 		chl_DF = 0.0;
 	}
@@ -7418,23 +7419,23 @@ Phytoplankton suffer natural mortality in the sediment:
 (All this mortality goes to labile detritus).
 
 Infaunal benthic groups.
-Formulations are as for other consumers (say zooplankton), but can only 
+Formulations are as for other consumers (say zooplankton), but can only
 exploit resources within the sediment and die off if below the oxygen
-depth or oxygen is too low. 
+depth or oxygen is too low.
 **/
 	guild = BBguild_id;
 	flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 	if(flag_sp){
 		hO_BB = Oxygen(1, O2, 0.0, 0.0, mD_BB);
-		BB_DL = BB * Bact_stim * XBB_DL * hO_BB 
+		BB_DL = BB * Bact_stim * XBB_DL * hO_BB
 			/ (Bact_stim * XBB_DL * hO_BB + Bact_stim * XBB_DR * hO_BB + small);
-		BB_DR = BB * Bact_stim * XBB_DR * hO_BB 
+		BB_DR = BB * Bact_stim * XBB_DR * hO_BB
 			/ (Bact_stim * XBB_DL * hO_BB + Bact_stim * XBB_DR * hO_BB + small);
 	} else {
 		BB_DL = 0.0;
 		BB_DR = 0.0;
 	}
-	
+
 	/** Meiofauna **/
 	guild = BOguild_id;
 	flag_sp = (int)(bm->SP_prms[guild][flag_id]);
@@ -7447,16 +7448,16 @@ depth or oxygen is too low.
 			BOpopn = BO;
 
 		hO_BO = Oxygen(bm->O2case, O2, KO2_BO, KO2LIM_BO, mD_BO);
-		
+
 		Prey_Avail(guild, BO, BD, BC, MB, DL, DR, DC, KDEP_BO, 1.0, 1.0, 1.0, PREYinfo, &avail_BB);
-				
-		if( predcase_sp == 3 )  
+
+		if( predcase_sp == 3 )
 			quit("Invalid predcase for BO\n");
 		else  /* All other feeding regimes. The term (1. - BO / BOmax) is a crowding term to limit
 			the total population size that benthic deposit feeders can grow to, as they are
 			restricted to the oxygenated zone and so have a limited habitat */
-			Eat(bm, llogfp, predcase_sp, guild, 0, BOpopn, &BO_CLEAR, C_BO*hO_BO, mum_BO, KL_BO, KU_BO, 
-			  vl_BO, ht_BO, E_BO, 0.0, EDL_BO, EDR_BO, 1.0, inv_feed_while_spawn, inv_spawn_now, 
+			Eat(bm, llogfp, predcase_sp, guild, 0, BOpopn, &BO_CLEAR, C_BO*hO_BO, mum_BO, KL_BO, KU_BO,
+			  vl_BO, ht_BO, E_BO, 0.0, EDL_BO, EDR_BO, 1.0, inv_feed_while_spawn, inv_spawn_now,
 			  inv_mat_pcnt, PREYinfo, GRAZEinfo, &BOgrazeLive);
 
 		for(sp=0; sp<nprey_id; sp++){
@@ -7464,7 +7465,7 @@ depth or oxygen is too low.
 		}
 
 		Invert_Activities(bm, llogfp, guild, BO, E_BO, EDL_BO, EDR_BO, 0, 0, BB_DL, BB_DR,
-			0, avail_BB * p_BBben, (1.0 - hO_BO) * mO_BO, BOgrazeLive, 
+			0, avail_BB * p_BBben, (1.0 - hO_BO) * mO_BO, BOgrazeLive,
 			FDM_BO, FDG_BO, FDGDL_BO, FDGDR_BO, FDL_benth, 0.0, 0.0, DL, DR, PREYinfo, GRAZEinfo,
 			&BOgrazeTot, &BOgrowth, &BOreleaseNH, &BOprodnDL, &BOprodnDR, &BOmortality, smLayerThick);
 
@@ -7474,7 +7475,7 @@ depth or oxygen is too low.
 		bm->DetritusProd[sed_id][DLdet_id] += BOprodnDL;
 		bm->DetritusProd[sed_id][DRdet_id] += BOprodnDR;
 		bm->NutsProd[sed_id][NH_id] += BOreleaseNH;
-						
+
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][sed_id][DiagnostNHsed_id] = BOreleaseNH;
 		bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = BOprodnDL - GRAZEinfo[DLsedinv_id];
@@ -7501,14 +7502,14 @@ depth or oxygen is too low.
 
 			hO_BD = Oxygen(bm->O2case, O2, KO2_BD, KO2LIM_BD, mD_BD);
 			Prey_Avail(guild, BO, BD, BC, MB, DL, DR, DC, KDEP_BD, 1.0, 1.0, 1.0, PREYinfo, &avail_BB);
-		
-			if( predcase_sp == 3 )  
+
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for BD\n");
 			else  /* All other feeding regimes. The term (1. - BD / BDmax) is a crowding term to limit
 				the total population size that benthic deposit feeders can grow to, as they are
 				restricted to the oxygenated zone and so have a limited habitat */
-				Eat(bm, llogfp, predcase_sp, guild, 0, BDpopn, &BD_CLEAR, C_BD*hO_BD, mum_BD, KL_BD, KU_BD, 
-					vl_BD, ht_BD, E_BD, 0.0, EDL_BD, EDR_BD, 1.0, inv_feed_while_spawn, inv_spawn_now, 
+				Eat(bm, llogfp, predcase_sp, guild, 0, BDpopn, &BD_CLEAR, C_BD*hO_BD, mum_BD, KL_BD, KU_BD,
+					vl_BD, ht_BD, E_BD, 0.0, EDL_BD, EDR_BD, 1.0, inv_feed_while_spawn, inv_spawn_now,
 					inv_mat_pcnt, PREYinfo, GRAZEinfo, &BDgrazeLive);
 
 			for(sp=0; sp<nprey_id; sp++){
@@ -7520,8 +7521,8 @@ depth or oxygen is too low.
 			BDgrazeLive += BDgrazeDC;
 
 			Invert_Activities(bm, llogfp, guild, BD, E_BD, EDL_BD, EDR_BD, 0, 0, BB_DL, BB_DR,
-				0, avail_BB * p_BBben, (1.0 - hO_BD) * mO_BD, BDgrazeLive, 
-				FDM_BD, FDG_BD, FDGDL_BD, FDGDR_BD, FDL_benth, 0.0, 0.0, DL, DR, PREYinfo, 
+				0, avail_BB * p_BBben, (1.0 - hO_BD) * mO_BD, BDgrazeLive,
+				FDM_BD, FDG_BD, FDGDL_BD, FDGDR_BD, FDL_benth, 0.0, 0.0, DL, DR, PREYinfo,
 				GRAZEinfo, &BDgrazeTot, &BDgrowth, &BDreleaseNH, &BDprodnDL, &BDprodnDR, &BDmortality, smLayerThick);
 
 			bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
@@ -7530,7 +7531,7 @@ depth or oxygen is too low.
 			bm->DetritusProd[sed_id][DLdet_id] += BDprodnDL;
 			bm->DetritusProd[sed_id][DRdet_id] += BDprodnDR;
 			bm->NutsProd[sed_id][NH_id] += BDreleaseNH;
-			
+
 			/* Update global fluxes */
 			bm->INVERT_PREYeatenGlobal[sed_id][BBinv_id] += GRAZEinfo[BBinv_id];
 			bm->DetritusLostGlobal[sed_id][sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
@@ -7538,7 +7539,7 @@ depth or oxygen is too low.
 			bm->DetritusProdGlobal[sed_id][sed_id][DLdet_id] += BDprodnDL;
 			bm->DetritusProdGlobal[sed_id][sed_id][DRdet_id] += BDprodnDR;
 			bm->NutsProdGlobal[sed_id][sed_id][NH_id] += BDreleaseNH;
-						
+
 			/* Diagnostic information storage */
 			bm->DebugInfo[guild][sed_id][DiagnostNHsed_id] = BDreleaseNH;
 			bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = BDprodnDL - GRAZEinfo[DLsedinv_id];
@@ -7561,12 +7562,12 @@ depth or oxygen is too low.
 
 			hO_BC = Oxygen(bm->O2case, O2, KO2_BC, KO2LIM_BC, mD_BC);
 			Prey_Avail(guild, BO, BD, BC, MB, DL, DR, DC, KDEP_BC, 1.0, 1.0, 1.0, PREYinfo, &avail_BB);
-		
-			if( predcase_sp == 3 )  
+
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for BC\n");
 			else  /* All other feeding regimes */
-				Eat(bm, llogfp, predcase_sp, guild, 0, BC, &BC_CLEAR, C_BC*hO_BC, mum_BC, KL_BC, KU_BC, 
-					vl_BC, ht_BC, E_BC, 0.0, 0.0, 0.0, 1.0, inv_feed_while_spawn, inv_spawn_now, 
+				Eat(bm, llogfp, predcase_sp, guild, 0, BC, &BC_CLEAR, C_BC*hO_BC, mum_BC, KL_BC, KU_BC,
+					vl_BC, ht_BC, E_BC, 0.0, 0.0, 0.0, 1.0, inv_feed_while_spawn, inv_spawn_now,
 					inv_mat_pcnt, PREYinfo, GRAZEinfo, &BCgrazeLive);
 
 			for(sp=0; sp<nprey_id; sp++){
@@ -7578,8 +7579,8 @@ depth or oxygen is too low.
 			BCgrazeLive += BCgrazeDC;
 
 			Invert_Activities(bm, llogfp, guild, BC, E_BC, EDL_BC, EDR_BC, 0, 0, BB_DL, BB_DR,
-				0, avail_BB * p_BBben, (1.0 - hO_BC) * mO_BC, BCgrazeLive, 
-				FDM_BC, FDG_BC, FDGDL_BC, FDGDR_BC, FDL_benth, 0.0, 0.0, DL, DR, PREYinfo, 
+				0, avail_BB * p_BBben, (1.0 - hO_BC) * mO_BC, BCgrazeLive,
+				FDM_BC, FDG_BC, FDGDL_BC, FDGDR_BC, FDL_benth, 0.0, 0.0, DL, DR, PREYinfo,
 				GRAZEinfo, &BCgrazeTot, &BCgrowth, &BCreleaseNH, &BCprodnDL, &BCprodnDR, &BCmortality, smLayerThick);
 
 			bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
@@ -7588,7 +7589,7 @@ depth or oxygen is too low.
 			bm->DetritusProd[sed_id][DLdet_id] += BCprodnDL;
 			bm->DetritusProd[sed_id][DRdet_id] += BCprodnDR;
 			bm->NutsProd[sed_id][NH_id] += BCreleaseNH;
-			
+
 			/* Update global fluxes */
 			bm->INVERT_PREYeatenGlobal[sed_id][BBinv_id] += GRAZEinfo[BBinv_id];
 			bm->DetritusLostGlobal[sed_id][sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
@@ -7596,7 +7597,7 @@ depth or oxygen is too low.
 			bm->DetritusProdGlobal[sed_id][sed_id][DLdet_id] += BCprodnDL;
 			bm->DetritusProdGlobal[sed_id][sed_id][DRdet_id] += BCprodnDR;
 			bm->NutsProdGlobal[sed_id][sed_id][NH_id] += BCreleaseNH;
-							
+
 			/* Diagnostic information storage */
 			bm->DebugInfo[guild][sed_id][DiagnostNHsed_id] = BCreleaseNH;
 			bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = BCprodnDL - GRAZEinfo[DLsedinv_id];
@@ -7607,9 +7608,9 @@ depth or oxygen is too low.
 			BCgrowth = 0.0;
 			BCmortality = 0.0;
 		}
-		
+
 /**
-Bioturbation and Bioiirigation effects of feeding 
+Bioturbation and Bioiirigation effects of feeding
 **/
 		Turbatn_contribs = KTUR_BC * BCgrazeTot + KTUR_BD * BDgrazeTot;
 		Irrig_contribs = KIRR_BD * BDgrazeTot + KIRR_BC * BCgrazeTot + KIRR_BO * BOgrazeTot;
@@ -7622,14 +7623,14 @@ Bioturbation and Bioiirigation effects of feeding
 		BCgrowth = 0.0;
 		BCmortality = 0.0;
 	}
-/** 
+/**
 Sedimentary bacteria
 
 Use available nutrients and detritus as growth substrate. Perform some
 detrital breakdown - but other chemical breakdown and nitrification still retained
 explicitly below. There are two kinds of bacteria here, the first is aerobic and the
 second is anaerobic (or very top part of that community as most will be
-below that part of the sediment represented by the model). 
+below that part of the sediment represented by the model).
 Assumes all unassimilated material is excreted (unlike other consumers where
 split across ammonia and detritus), though products of
 mortality are split across DL and NH in the usual way.
@@ -7641,26 +7642,26 @@ mortality are split across DL and NH in the usual way.
 	mL_sp = bm->SP_prms[guild][mL_id];
 	if(flag_sp){
 		hO_BB = Oxygen(1, O2, 0.0, 0.0, mD_BB);
-		potential_BB = BB * mum_BB 
+		potential_BB = BB * mum_BB
 			* pow(max(0.0,(1.0 - BB / (Bact_stim * XBB_DL * DL * hO_BB + Bact_stim * XBB_DR * DR * hO_BB + small))), k_BB);
-		BB_DL = BB * Bact_stim * XBB_DL * DL * hO_BB 
+		BB_DL = BB * Bact_stim * XBB_DL * DL * hO_BB
 			/ (Bact_stim * XBB_DL * DL * hO_BB + Bact_stim * XBB_DR * DR * hO_BB + small);
-		BB_DR = BB * Bact_stim * XBB_DR * DR * hO_BB 
+		BB_DR = BB * Bact_stim * XBB_DR * DR * hO_BB
 			/ (Bact_stim * XBB_DL * DL * hO_BB + Bact_stim * XBB_DR * DR * hO_BB + small);
 		if(flagkdrop)
-			potential_BB = mum_BB * (BB_DL * (1.0 - pow(BB_DL/(XBB_DL * DL),3.0)) 
+			potential_BB = mum_BB * (BB_DL * (1.0 - pow(BB_DL/(XBB_DL * DL),3.0))
 				+ BB_DR * (1.0 - pow(BB_DR/(XBB_DR * DR),3.0)));
 		BBgrowth = max(0.0, potential_BB);
 		BBuptakeDL = BBgrowth * BB_DL / (BB * EDL_BB);
 		BBuptakeDR = BBgrowth * BB_DR / (BB * EDR_BB);
 		BBmortality = (mL_sp + (1.0 - hO_BB) * mO_BB) * BB;
-		BBprodnDR = (BBuptakeDL * (1.0 - EDL_BB) + BBmortality * FDM_BB) * FBB_DR;	
-		BBprodnDON = (BBuptakeDL * (1.0 - EDL_BB) + BBuptakeDR * (1.0 - EDR_BB) 
+		BBprodnDR = (BBuptakeDL * (1.0 - EDL_BB) + BBmortality * FDM_BB) * FBB_DR;
+		BBprodnDON = (BBuptakeDL * (1.0 - EDL_BB) + BBuptakeDR * (1.0 - EDR_BB)
 			+ BBmortality * FDM_BB) * FBB_DON * (1.0 - FBB_DR);
 		BBreleaseNH = (BBuptakeDL * (1.0 - EDL_BB)) * (1.0 - FBB_DR - FBB_DON * (1.0 - FBB_DR))
 			+ BBuptakeDR * (1.0 - EDR_BB) * (1.0 - FBB_DON * (1.0 - FBB_DR))
 			+ BBmortality * (1.0 - FDM_BB * FBB_DR - FDM_BB * FBB_DON * (1.0 - FBB_DR));
-		
+
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][sed_id][DiagnostNHsed_id] = BBreleaseNH;
 		bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = - BBuptakeDL;
@@ -7675,7 +7676,7 @@ mortality are split across DL and NH in the usual way.
 		BBprodnDON = 0.0;
 		BBprodnDR = 0.0;
 	}
-	
+
 /**
 Remineralization of detritus.- only used when bacteria off.
 (This is identical to the water column formulation)
@@ -7685,7 +7686,7 @@ the remainder released as ammonia, NH. Thus:
 **/
 	if(flag_sp){
 		DLbreak = 0.0;
-		DLremin = 0.0;			
+		DLremin = 0.0;
 		DLsolDON = 0.0;
 		DLprodnDR = 0.0;
 		DRremin = 0.0;
@@ -7693,14 +7694,14 @@ the remainder released as ammonia, NH. Thus:
 
 	} else {
 		DLbreak = r_DL * DL;
-		DLremin = DLbreak * (1.0 - FDR_DL - FDON_D * (1.0 - FDR_DL));			
+		DLremin = DLbreak * (1.0 - FDR_DL - FDON_D * (1.0 - FDR_DL));
 		DLsolDON = DLbreak * FDON_D*(1.0 - FDR_DL);
 		DLprodnDR = DLbreak * FDR_DL;
 /**
 Refractory detritus breaks down at a rate r_DR, and a proportion FDON_D is
 solubilised to DON, so:
 **/
-		DRremin = r_DR * DR * (1.0 - FDON_D);					
+		DRremin = r_DR * DR * (1.0 - FDON_D);
 		DRsolDON = r_DR * DR * FDON_D;
 
 		/* Diagnostic information storage */
@@ -7770,7 +7771,7 @@ depth. Thus, in the sediment:
 
 	/* Diagnostic information storage */
 	bm->DebugInfo[DRsedguild_id][sed_id][DiagnostNHsed_id] = Remin - Nitrification;
-	
+
 /*******************************************************************************************
 Reconcile global consumption for adaptive timestep
 */
@@ -7807,7 +7808,7 @@ Small phytoplankton in sediment
 
 /**
 Dinoflagellates in sediment
-**/	
+**/
 	NETFLUX[DinoFlag_N_i] = - DFmortality - bm->INVERT_PREYeaten[DFinv_id];
 
 	bm->DebugFluxInfo[DFguild_id][loss_id] = DFmortality + bm->INVERT_PREYeaten[DFinv_id];
@@ -7859,7 +7860,7 @@ Infaunal carnivores in the sediment
 /**
 Ammonium in sediment
 **/
-	NETFLUX[NH3_i] =  Remin - Nitrification + BBreleaseNH 
+	NETFLUX[NH3_i] =  Remin - Nitrification + BBreleaseNH
 		+ bm->NutsProd[sed_id][NH_id] - bm->NutsLost[sed_id][NH_id];
 
 	bm->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostNHsed_id] = Remin - Nitrification + BBreleaseNH;
@@ -7895,7 +7896,7 @@ Micronutrient in sediment - dependent on N flux minus takeup due to primary prod
 /**
 Labile detritus in sediment
 **/
-	NETFLUX[Lab_Det_N_i] =  bm->DetritusProd[sed_id][DLdet_id] 
+	NETFLUX[Lab_Det_N_i] =  bm->DetritusProd[sed_id][DLdet_id]
 		- bm->DetritusLost[sed_id][DLdet_id] - DLbreak - BBuptakeDL;
 
 	bm->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostDLsed_id] = - DLbreak - BBuptakeDL;
@@ -7926,7 +7927,7 @@ Refractory detritus in sediment
 /**
 DON in water or sediment
 **/
-	NETFLUX[DON_i] = DLsolDON + DRsolDON - DONremin + BBprodnDON;	
+	NETFLUX[DON_i] = DLsolDON + DRsolDON - DONremin + BBprodnDON;
 
 	bm->DebugFluxInfo[DONguild_id][gain_id] = DLsolDON + DRsolDON + BBprodnDON;
 	bm->DebugFluxInfo[DONguild_id][loss_id] = DONremin;
@@ -7966,11 +7967,11 @@ Correct dissolved tracer fluxes for pore water volume:
 	NETFLUX[Si_i] = NETFLUX[Si_i]/ sporosity;
 
 /**
-Temperature 
+Temperature
 **/
 	Pool[Temp_i] = H2Otemp;
 
-/** 
+/**
 Diagnostic variables and ecological indicators
 **/
 	Pool[Chl_a_i] = (chl_PL + chl_PS + chl_MB + chl_DF) / X_CHLN;
@@ -7983,20 +7984,20 @@ Diagnostic variables and ecological indicators
 	DiagPool[Nitrif_eff_i] = Nitrific_eff;
 	DiagPool[Denitrif_eff_i] = Denitrific_eff;
 
-	DiagNETFLUX[Don_Prod_i] = DLsolDON + DRsolDON - DONremin;  
+	DiagNETFLUX[Don_Prod_i] = DLsolDON + DRsolDON - DONremin;
 
 	DiagNETFLUX[MicroPBProd_i] = MBgrowth;
-	
+
 	DiagNETFLUX[SedBactProdn_i] = BBgrowth;
 	DiagNETFLUX[SedBactGrazing_i] = BBuptakeDL + BBuptakeDR;
 
 	DiagNETFLUX[MeiobenProdn_i] = BOgrowth;
 	DiagNETFLUX[MeiobenGrazing_i] = BOgrazeTot;
-	
+
 	if( it_count == 1 ){
 		DiagNETFLUX[DepositFeedProdn_i] = BDgrowth;
 		DiagNETFLUX[DepositFeedGrazing_i] = BDgrazeTot;
-		
+
 		DiagNETFLUX[BenCarnivProdn_i] = BCgrowth;
 		DiagNETFLUX[BenCarnivGrazing_i] = BCgrazeTot;
 	}
@@ -8033,12 +8034,12 @@ Diagnostic variables and ecological indicators
 /* test flux balance */
 	if (bm->ecotest > 1) {
 
-	   smFlux = NETFLUX[Diatom_N_i] + NETFLUX[PicoPhytopl_N_i] + NETFLUX[DinoFlag_N_i] 
-		+ NETFLUX[Gelat_Zoo_N_i] + NETFLUX[Carniv_Zoo_N_i] + NETFLUX[Zoo_N_i] 
-		+ NETFLUX[MicroZoo_N_i] + NETFLUX[Pelag_Bact_N_i] 
+	   smFlux = NETFLUX[Diatom_N_i] + NETFLUX[PicoPhytopl_N_i] + NETFLUX[DinoFlag_N_i]
+		+ NETFLUX[Gelat_Zoo_N_i] + NETFLUX[Carniv_Zoo_N_i] + NETFLUX[Zoo_N_i]
+		+ NETFLUX[MicroZoo_N_i] + NETFLUX[Pelag_Bact_N_i]
 		+ NETFLUX[Deposit_Feeder_N_i] + NETFLUX[Benthic_Carniv_N_i]
 		+ NETFLUX[Meiobenth_N_i] + NETFLUX[Sed_Bact_N_i] + NETFLUX[MicroPB_N_i]
-		+ NETFLUX[NH3_i]*sporosity + NETFLUX[NO3_i]*sporosity 
+		+ NETFLUX[NH3_i]*sporosity + NETFLUX[NO3_i]*sporosity
 		+ NETFLUX[Lab_Det_N_i] + NETFLUX[Ref_Det_N_i] + NETFLUX[Carrion_N_i]
 		+ NETFLUX[DON_i]*sporosity + NETFLUX[Denitrification_i];
 
@@ -8056,9 +8057,9 @@ Diagnostic variables and ecological indicators
 				Call_Diagnostics(bm,epi_id,llogfp,0);
 
 			/* List all figures */
-			PrintFlux(bm, sed_id, NETFLUX, 0, 0, noqnan_n_fail, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);			
+			PrintFlux(bm, sed_id, NETFLUX, 0, 0, noqnan_n_fail, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
 			Textfile_Dump(bm, llogfp);
-			quit("Error of flux balance in sediment box: %d on day: %e, smflux: %e\n", 
+			quit("Error of flux balance in sediment box: %d on day: %e, smflux: %e\n",
 				bm->current_box, bm->dayt, smFlux);
 	   }
 
@@ -8077,7 +8078,7 @@ Diagnostic variables and ecological indicators
 		PrintFlux(bm, sed_id, NETFLUX, 0, 0, qnancheck, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
 
 		Textfile_Dump(bm, llogfp);
-		quit("Got an QNAN result box: %d, layer: %d on day: %e, smflux: %e\n", 
+		quit("Got an QNAN result box: %d, layer: %d on day: %e, smflux: %e\n",
 			bm->current_box, bm->current_layer, bm->dayt, smFlux);
    }
 
@@ -8095,16 +8096,16 @@ Begin by transferring tracer values from array argument to local variables
 (see Table above). We must now distinguish between water column tracers and
 sediment tracers in the local variables. We add an s to denote sediment tracers:
 
-Need to correct for thickness of water column layer wcLayerThick, 
+Need to correct for thickness of water column layer wcLayerThick,
 and sediment layer smLayerThick.
 
 *********/
 
-void EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
+void EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep,
 				   int nz, int diagstartvar, double dtsz, FILE *llogfp)
 {
 /*  This routine is the ecological model about epibenthic cell in a box.
- *  
+ *
  *  Inputs:
  *	*Pool: pointer to a vector of initial variable values,
  *
@@ -8118,52 +8119,52 @@ void EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, 
 /** local variables and data **/
 
   /* Define biomass names */
-  double   MB = 0, PL = 0, PS = 0, SG = 0, MA = 0, ZS = 0, DL = 0, DR = 0, NH = 0, NO = 0, IRR = 0, 
+  double   MB = 0, PL = 0, PS = 0, SG = 0, MA = 0, ZS = 0, DL = 0, DR = 0, NH = 0, NO = 0, IRR = 0,
 	  BB = 0, BD = 0, BC = 0, BG = 0, BMS = 0, BMD = 0, O2 = 0, ZM = 0, ZL = 0, ZG = 0,
-	  PB = 0, CEP = 0, jCEP = 0, aCEP = 0, DC = 0, BML = 0, DIN = 0, NHs = 0, NOs = 0, DLsed = 0, 
-	  DRsed = 0, DCsed = 0, BFS = 0, BFD = 0, DINs = 0, BFF = 0, jPWN = 0, aPWN = 0, PWN = 0, BO = 0, 
+	  PB = 0, CEP = 0, jCEP = 0, aCEP = 0, DC = 0, BML = 0, DIN = 0, NHs = 0, NOs = 0, DLsed = 0,
+	  DRsed = 0, DCsed = 0, BFS = 0, BFD = 0, DINs = 0, BFF = 0, jPWN = 0, aPWN = 0, PWN = 0, BO = 0,
 	  MBsed = 0, PLsed = 0, PSsed = 0, DF = 0, DFsed = 0, Fe = 0;
 
   /* Define nutrient and primary producer names */
-  double   SGgrowth = 0, SGuptakeNH = 0, SGuptakeNO = 0, MAmortality = 0, SGmortality = 0, 
-	  p_MAcover = 0, p_SGcover = 0, MAtoDL = 0, MAdead = 0, SGtoDL = 0, SGdead = 0, MBtoDL = 0, MBdead = 0, 
+  double   SGgrowth = 0, SGuptakeNH = 0, SGuptakeNO = 0, MAmortality = 0, SGmortality = 0,
+	  p_MAcover = 0, p_SGcover = 0, MAtoDL = 0, MAdead = 0, SGtoDL = 0, SGdead = 0, MBtoDL = 0, MBdead = 0,
 	  MAgrowth = 0, MAuptakeNH = 0, MAuptakeNO = 0, p_MBcover = 0, avail_PS = 0, avail_PL = 0, avail_DF = 0;
 
   /* Define Filter feeder names */
-  double   Crwd_Effect = 0, BFStoDL = 0, BFSdead = 0, BFSgrazeTot = 0, BFSgrazeLive = 0, BFStransDR = 0, NumBFS = 0, 
-	   BFSgrowth = 0, BFSmortality = 0, x_BFS = 0, BFSreleaseNH = 0, BFSprodnDL = 0, hO_BFS = 0, BFSprodnDR = 0, 
-	   BFDgrazeLive = 0, BFDtransDR = 0, BFD_CLEAR = 0, BFDgrazeTot = 0, NumBFD = 0, BFDgrowth = 0, BFDmortality = 0, 
-	   x_BFD = 0, BFDreleaseNH = 0, BFDprodnDL = 0, BFS_CLEAR = 0, hO_BFD = 0, BFDtoDL = 0, BFDdead = 0, BFDprodnDR = 0, 
+  double   Crwd_Effect = 0, BFStoDL = 0, BFSdead = 0, BFSgrazeTot = 0, BFSgrazeLive = 0, BFStransDR = 0, NumBFS = 0,
+	   BFSgrowth = 0, BFSmortality = 0, x_BFS = 0, BFSreleaseNH = 0, BFSprodnDL = 0, hO_BFS = 0, BFSprodnDR = 0,
+	   BFDgrazeLive = 0, BFDtransDR = 0, BFD_CLEAR = 0, BFDgrazeTot = 0, NumBFD = 0, BFDgrowth = 0, BFDmortality = 0,
+	   x_BFD = 0, BFDreleaseNH = 0, BFDprodnDL = 0, BFS_CLEAR = 0, hO_BFD = 0, BFDtoDL = 0, BFDdead = 0, BFDprodnDR = 0,
 	   p_BFScover = 0, p_BFDcover = 0, p_BFFcover = 0, BFFtoDL = 0, BFFdead = 0, NumBFF = 0, x_BFF = 0,
-	   BFFgrazeLive = 0, BFFtransDR = 0, BFFgrazeTot = 0, BFFgrowth = 0, BFFmortality = 0, BFFreleaseNH = 0, 
+	   BFFgrazeLive = 0, BFFtransDR = 0, BFFgrazeTot = 0, BFFgrowth = 0, BFFmortality = 0, BFFreleaseNH = 0,
 	   BFFprodnDL = 0, BFFprodnDR = 0, BFSpopn = 0, BFFpopn = 0, BFDpopn = 0;
-  
+
   /* Define macro- and mega-zoobenthos names */
   double   BMDtoDL = 0, BMDdead = 0, hO_BMS = 0, hO_BMD = 0, BMSgrazeLive = 0, BMSgrowth = 0, BMSgrazeTot = 0,
 	   BMSmortality = 0, BMSreleaseNH = 0, BMSprodnDL = 0, BMSprodnDR = 0, BMStoDL = 0, BMDgrazeFISH = 0,
-	   BMLmortality = 0, BMLgrazeTot = 0, BMSdead = 0, BMLgrazeLive = 0, BMLgrowth = 0, 
-	   hO_BML = 0, BMLreleaseNH = 0, BMLprodnDL = 0, BMLprodnDR = 0, BMLtoDL = 0, BMLdead = 0, 
+	   BMLmortality = 0, BMLgrazeTot = 0, BMSdead = 0, BMLgrazeLive = 0, BMLgrowth = 0,
+	   hO_BML = 0, BMLreleaseNH = 0, BMLprodnDL = 0, BMLprodnDR = 0, BMLtoDL = 0, BMLdead = 0,
 	   BMDgrazeLive = 0, BMDgrowth = 0, BMDmortality = 0, BMDgrazeTot = 0,
 	   BMDreleaseNH = 0, BMDprodnDL = 0, BMDprodnDR = 0, BMDgrazeDCsed = 0,
 	   BMD_CLEAR = 0, BMS_CLEAR = 0, BML_CLEAR = 0, BMLgrazeFISH = 0, BMSgrazeFISH = 0;
 
   /* Define prawn names */
   double   PWN_CLEAR = 0, jPWNgrazeLive = 0, aPWNgrazeLive = 0, jPWNgrowth = 0, jPWNmortality = 0, PWNgrazeTot = 0,
-	  jPWNreleaseNH = 0, jPWNprodnDL = 0, jPWNprodnDR = 0, aPWNgrowth = 0, aPWNmortality = 0, aPWNreleaseNH = 0, 
+	  jPWNreleaseNH = 0, jPWNprodnDL = 0, jPWNprodnDR = 0, aPWNgrowth = 0, aPWNmortality = 0, aPWNreleaseNH = 0,
 	  aPWNprodnDR = 0, aPWNprodnDL = 0, jPWNgraze_eaten = 0, aPWNgraze_eaten = 0, jPWNgrazeTot = 0, aPWNgrazeTot = 0,
 	  PWN_mat_pcnt = 0, jPWNgrazeFISH = 0, aPWNgrazeFISH = 0;
 
   /* Define cephalopod names */
   double   jCEPgrazeTot = 0, aCEPgrazeTot = 0, CEPgrazeTot = 0, CEP_CLEAR = 0, jCEPprodnDL = 0,
-	  jCEPgrazeLive = 0, jCEPgrowth = 0, jCEPmortality = 0, aCEPgrazeLive = 0, aCEPgrowth = 0, aCEPmortality = 0, 
-	  jCEPgrazeFISH = 0, aCEPgrazeFISH = 0, jCEPgraze_eaten = 0, aCEPgraze_eaten = 0, jCEPreleaseNH = 0, 
+	  jCEPgrazeLive = 0, jCEPgrowth = 0, jCEPmortality = 0, aCEPgrazeLive = 0, aCEPgrowth = 0, aCEPmortality = 0,
+	  jCEPgrazeFISH = 0, aCEPgrazeFISH = 0, jCEPgraze_eaten = 0, aCEPgraze_eaten = 0, jCEPreleaseNH = 0,
 	  jCEPprodnDR = 0, aCEPreleaseNH = 0, aCEPprodnDL = 0, aCEPprodnDR = 0, CEP_mat_pcnt = 0;
 
   /* Define herbivorous grazer names */
-  double   BG_CLEAR = 0, hO_BG = 0, BGgrazeLive = 0, BGgrowth = 0, BGmortality = 0, BGreleaseNH = 0, BGprodnDL = 0, 
-	  BGprodnDR = 0, BGtoDL = 0, BGdead = 0, BGgrazeTot = 0, BGpopn = 0, BGgrazePSsed = 0, 
+  double   BG_CLEAR = 0, hO_BG = 0, BGgrazeLive = 0, BGgrowth = 0, BGmortality = 0, BGreleaseNH = 0, BGprodnDL = 0,
+	  BGprodnDR = 0, BGtoDL = 0, BGdead = 0, BGgrazeTot = 0, BGpopn = 0, BGgrazePSsed = 0,
 	  BGgrazePLsed = 0, BGgrazeDFsed = 0;
-  
+
   /* Define infauna names */
   double   BCtoDL = 0, BCdead = 0, BDtoDL = 0, BDdead = 0;
 
@@ -8172,10 +8173,10 @@ void EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, 
 
   /* Define bacteria names */
   double   PB_DL = 0, PB_DR = 0, BB_DL = 0, BB_DR = 0, hO_BB = 0, avail_BB = 0;
-  
+
   /* Define detritus names */
   double   DLscale = 0, DRscale = 0, sDLscale = 0, sDRscale = 0, sDCscale = 0;
-  
+
   /* Define habitat modification names */
   double   end_date = 0, BEDmultA = 0, BEDmultB = 0, BEDstart = 0, BEDperiod = 0, dummy = 0,
 	  depth_scalar = 0, area_hab = 0, sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeSOFT = 0;
@@ -8184,9 +8185,9 @@ void EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, 
   double   DivHere = 0, InfEpiRatio = 0;
 
   /* Define pool = 0, flux and flag names */
-  double   *smPool = 0, *epiPool = 0, *smNETFLUX = 0, *epiNETFLUX = 0, *DiagPool = 0, *DiagNETFLUX = 0, 
+  double   *smPool = 0, *epiPool = 0, *smNETFLUX = 0, *epiNETFLUX = 0, *DiagPool = 0, *DiagNETFLUX = 0,
 	  *FstatPool = 0, *FstatNETFLUX = 0;
-  double   wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFlux4 = 0, 
+  double   wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFlux4 = 0,
 	  smFlux = 0, smFlux1 = 0, smFlux2 = 0, epiFlux = 0, epiFlux1 = 0,
 	  epiFlux2 = 0, epiFishing = 0, TotFlux = 0;
 
@@ -8220,9 +8221,9 @@ void EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, 
 
 /*******************************************************************************/
 	/* Set initial tracer values - note vertebrate values are set when
-	   WaterColumnBox are called 
+	   WaterColumnBox are called
 	*/
-	
+
 	PL = Pool[Diatom_N_i];
 	PS = Pool[PicoPhytopl_N_i];
 	DF = Pool[DinoFlag_N_i];
@@ -8243,7 +8244,7 @@ void EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, 
 	jCEP = Pool[Cephalopod_N1_i];
 	aCEP = Pool[Cephalopod_N2_i];
 	CEP = jCEP + aCEP;
-	
+
 	jPWN = Pool[Prawn_N1_i];
 	aPWN = Pool[Prawn_N2_i];
 	PWN = jPWN + aPWN;
@@ -8288,7 +8289,7 @@ void EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, 
 
 	if(verbose > 1)
 		fprintf(llogfp,"Epibenthic processes running now (it_count = %d)\n", it_count);
-	
+
 	for(guild=0; guild<nvertsp; guild++){
 		for(kij=0; kij<bm->K_num_cohorts; kij++){
 		  	/* Set amount eaten to zero for fish groups (as already used in WaterColumnBox()*/
@@ -8328,7 +8329,7 @@ void EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, 
 	if(bm->debug && ((bm->debug > debug_biom) && (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox) && (bm->which_check < bm->K_num_vert_sp) && (bm->dayt > bm->checkstart))){
 		fprintf(llogfp,"day: %e, box: %d, wclayer %d, ", bm->dayt, bm->current_box, bm->current_layer);
 		for(guild=0; guild<bm->K_num_cohorts; guild++){
-			fprintf(llogfp, "vinfoSN%d %e vinfoRN%d %e vinfoDEN-%d %e\n", 
+			fprintf(llogfp, "vinfoSN%d %e vinfoRN%d %e vinfoDEN-%d %e\n",
 				guild, VERTinfo[bm->which_check][guild][SN_id], guild, VERTinfo[bm->which_check][guild][RN_id], guild, VERTinfo[bm->which_check][guild][DEN_id]);
 		}
 	}
@@ -8376,7 +8377,7 @@ Construct PREYinfo vector (for use in Eat()
 	PREYinfo[DLsedinv_id] = sDLscale * DLsed;
 	PREYinfo[DRsedinv_id] = DRsed;
 	PREYinfo[DCsedinv_id] = DCsed;
-	
+
 	p_SGcover = epiPool[Seagrass_Cover_i];
 	p_MAcover = epiPool[Macroalgae_Cover_i];
 	p_MBcover = epiPool[MicroPB_Cover_i];
@@ -8386,7 +8387,7 @@ Construct PREYinfo vector (for use in Eat()
 
 	for(guild=0; guild<availfish_id; guild++){
 		if(!(_finite(PREYinfo[guild]))){
-			fprintf(llogfp,"%e box%d-%d %s is %e in PREYinfo\n", 
+			fprintf(llogfp,"%e box%d-%d %s is %e in PREYinfo\n",
 				bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[spPREYid[guild]], PREYinfo[guild]);
 		}
 	}
@@ -8396,9 +8397,9 @@ Construct PREYinfo vector (for use in Eat()
 /********************** FISHERIES PROCESSES ********************************/
 /***
 Fishing and induced incidental mortality on invertebrates and benthic primary producers.
-This is done first so that animals can steal from the catch (if appropriate). 
-Note that pelagic invertebrates and all vertebrate fisheries and bycatch are dealt 
-with in WaterColumn(). 
+This is done first so that animals can steal from the catch (if appropriate).
+Note that pelagic invertebrates and all vertebrate fisheries and bycatch are dealt
+with in WaterColumn().
 ***/
 	if(bm->flag_fisheries_on && (it_count == 1)){
 /**
@@ -8411,7 +8412,7 @@ Pelagic invertebrate fisheries and bycatch
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 
 		if(flag_sp && ((BFS > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, BFS, 0.0, 1.0, bm->FishingResults, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, BFS, 0.0, 1.0, bm->FishingResults,
 				&dummy, &BFStoDL, maxdeep, totaldeep, nz);
 
 			BFSdead = 0.0;
@@ -8423,11 +8424,11 @@ Pelagic invertebrate fisheries and bycatch
 					bm->RecCatch[bm->current_box][guild] += (bm->FishingResults[nf][Catch_result_id] * bm->cell_vol);
 				}
 
-			
+
 				bm->Discards[bm->current_box][guild][nf] += (bm->FishingResults[nf][Discards_result_id] * bm->cell_vol);
-				
+
 				BFSdead += bm->FishingResults[nf][Catch_result_id];
-				BFSdead += bm->FishingResults[nf][Discards_result_id];				
+				BFSdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += BFStoDL / smLayerThick;
@@ -8444,7 +8445,7 @@ Pelagic invertebrate fisheries and bycatch
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		if(flag_sp && ((BFF > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, BFF, 0.0, 1.0, bm->FishingResults, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, BFF, 0.0, 1.0, bm->FishingResults,
 				&dummy, &BFFtoDL, maxdeep, totaldeep, nz);
 
 			BFFdead = 0.0;
@@ -8455,14 +8456,14 @@ Pelagic invertebrate fisheries and bycatch
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				BFFdead += bm->FishingResults[nf][Catch_result_id];
-				BFFdead += bm->FishingResults[nf][Discards_result_id];				
+				BFFdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
-			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += BFFtoDL / smLayerThick; 
+			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += BFFtoDL / smLayerThick;
 		}
 		else {
 			BFFdead = 0.0;
@@ -8476,7 +8477,7 @@ Pelagic invertebrate fisheries and bycatch
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		if(flag_sp && ((BFD > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, BFD, 0.0, 1.0, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, BFD, 0.0, 1.0,
 				bm->FishingResults, &dummy, &BFDtoDL, maxdeep, totaldeep, nz);
 
 			BFDdead = 0.0;
@@ -8487,11 +8488,11 @@ Pelagic invertebrate fisheries and bycatch
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				BFDdead += bm->FishingResults[nf][Catch_result_id];
-				BFDdead += bm->FishingResults[nf][Discards_result_id];				
+				BFDdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += BFDtoDL / smLayerThick;
@@ -8508,7 +8509,7 @@ Pelagic invertebrate fisheries and bycatch
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		if(flag_sp && ((BG > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, BG, 0.0, 1.0, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, BG, 0.0, 1.0,
 				bm->FishingResults, &dummy, &BGtoDL, maxdeep, totaldeep, nz);
 
 			BGdead = 0.0;
@@ -8519,11 +8520,11 @@ Pelagic invertebrate fisheries and bycatch
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				BGdead += bm->FishingResults[nf][Catch_result_id];
-				BGdead += bm->FishingResults[nf][Discards_result_id];				
+				BGdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += BGtoDL / smLayerThick;
@@ -8532,16 +8533,16 @@ Pelagic invertebrate fisheries and bycatch
 			BGdead = 0.0;
 		}
 
-		
+
 		/* Megazoobenthos */
 		guild = BMLguild_id;
 		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		if(flag_sp && ((BML > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, BML, 0.0, 1.0, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, BML, 0.0, 1.0,
 				bm->FishingResults,	&dummy, &BMLtoDL, maxdeep, totaldeep, nz);
-			
+
 			BMLdead = 0.0;
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
@@ -8550,11 +8551,11 @@ Pelagic invertebrate fisheries and bycatch
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				BMLdead += bm->FishingResults[nf][Catch_result_id];
-				BMLdead += bm->FishingResults[nf][Discards_result_id];				
+				BMLdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += BMLtoDL / smLayerThick;
@@ -8563,14 +8564,14 @@ Pelagic invertebrate fisheries and bycatch
 			BMLdead = 0.0;
 		}
 
-		
+
 		/* Shallow macrozoobenthos */
 		guild = BMSguild_id;
 		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		if(flag_sp && ((BMS > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, BMS, 0.0, 1.0, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, BMS, 0.0, 1.0,
 				bm->FishingResults,	&dummy, &BMStoDL, maxdeep, totaldeep, nz);
 
 			BMSdead = 0.0;
@@ -8581,11 +8582,11 @@ Pelagic invertebrate fisheries and bycatch
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				BMSdead += bm->FishingResults[nf][Catch_result_id];
-				BMSdead += bm->FishingResults[nf][Discards_result_id];				
+				BMSdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += BMStoDL / smLayerThick;
@@ -8594,14 +8595,14 @@ Pelagic invertebrate fisheries and bycatch
 			BMSdead = 0.0;
 		}
 
-		
+
 		/* Deep macrozoobenthos */
 		guild = BMDguild_id;
 		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		if(flag_sp && ((BMD > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, BMD, 0.0, 1.0, bm->FishingResults, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, BMD, 0.0, 1.0, bm->FishingResults,
 				&dummy, &BMDtoDL, maxdeep, totaldeep, nz);
 
 			BMDdead = 0.0;
@@ -8612,11 +8613,11 @@ Pelagic invertebrate fisheries and bycatch
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				BMDdead += bm->FishingResults[nf][Catch_result_id];
-				BMDdead += bm->FishingResults[nf][Discards_result_id];				
+				BMDdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += BMDtoDL / smLayerThick;
@@ -8625,14 +8626,14 @@ Pelagic invertebrate fisheries and bycatch
 			BMDdead = 0.0;
 		}
 
-		
+
 		/* Microphytobenthos */
 		guild = MBguild_id;
 		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		if(flag_sp && ((MB > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, MB, 0.0, 1.0, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, MB, 0.0, 1.0,
 				bm->FishingResults, &dummy, &MBtoDL, maxdeep, totaldeep, nz);
 
 			MBdead = 0.0;
@@ -8643,11 +8644,11 @@ Pelagic invertebrate fisheries and bycatch
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				MBdead += bm->FishingResults[nf][Catch_result_id];
-				MBdead += bm->FishingResults[nf][Discards_result_id];				
+				MBdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += MBtoDL;
@@ -8662,7 +8663,7 @@ Pelagic invertebrate fisheries and bycatch
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		if(flag_sp && ((BC > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, BC, 0.0, 1.0, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, BC, 0.0, 1.0,
 				bm->FishingResults, &dummy, &BCtoDL, maxdeep, totaldeep, nz);
 
 			BCdead = 0.0;
@@ -8673,11 +8674,11 @@ Pelagic invertebrate fisheries and bycatch
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				BCdead += bm->FishingResults[nf][Catch_result_id];
-				BCdead += bm->FishingResults[nf][Discards_result_id];				
+				BCdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += BCtoDL;
@@ -8692,7 +8693,7 @@ Pelagic invertebrate fisheries and bycatch
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		if(flag_sp && ((BD > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, BD, 0.0, 1.0, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, BD, 0.0, 1.0,
 				bm->FishingResults, &dummy, &BDtoDL, maxdeep, totaldeep, nz);
 
 			BDdead = 0.0;
@@ -8703,11 +8704,11 @@ Pelagic invertebrate fisheries and bycatch
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				BDdead += bm->FishingResults[nf][Catch_result_id];
-				BDdead += bm->FishingResults[nf][Discards_result_id];				
+				BDdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += BDtoDL;
@@ -8722,7 +8723,7 @@ Pelagic invertebrate fisheries and bycatch
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		if(flag_sp && ((MA > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, MA, 0.0, 1.0, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, MA, 0.0, 1.0,
 				bm->FishingResults, &dummy, &MAtoDL, maxdeep, totaldeep, nz);
 
 			MAdead = 0.0;
@@ -8733,11 +8734,11 @@ Pelagic invertebrate fisheries and bycatch
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				MAdead += bm->FishingResults[nf][Catch_result_id];
-				MAdead += bm->FishingResults[nf][Discards_result_id];				
+				MAdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += MAtoDL / smLayerThick;
@@ -8754,9 +8755,9 @@ Pelagic invertebrate fisheries and bycatch
 		guildcat = bm->SPtoCATid[guild];
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		if(flag_sp && ((SG > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, SG, 0.0, 1.0, 
+			Fishing_And_Bycatch(bm, llogfp, guild, 0, SG, 0.0, 1.0,
 				bm->FishingResults, &dummy, &SGtoDL, maxdeep, totaldeep, nz);
-			
+
 			SGdead = 0.0;
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(nf != recfish_id){
@@ -8765,11 +8766,11 @@ Pelagic invertebrate fisheries and bycatch
 				} else {
 					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
 				}
-			
+
 				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
-				
+
 				SGdead += bm->FishingResults[nf][Catch_result_id];
-				SGdead += bm->FishingResults[nf][Discards_result_id];				
+				SGdead += bm->FishingResults[nf][Discards_result_id];
 			}
 
 			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += SGtoDL / smLayerThick;
@@ -8848,7 +8849,7 @@ constituents such as the macrophytes and filter feeders.
 				BEDmultB = 1;
 			BEDstart = BEDchange[kij][now_change][start_id];
 			BEDperiod = BEDchange[kij][now_change][period_id] + small;
-			
+
 			if( end_date < bm->dayt ){
 				/* Change over */
 				BED_scale[kij] = BEDmultA;
@@ -8860,7 +8861,7 @@ constituents such as the macrophytes and filter feeders.
 				} else {
 					BED_scale[kij] = BEDmultB - (BEDmultB - BEDmultA) * (bm->dayt - BEDstart) / BEDperiod;
 				}
-			} 
+			}
 		} else {
 			BED_scale[kij] = 1.0;
 		}
@@ -8903,12 +8904,12 @@ Use global surf_stress as proxy containing errosion rates.
 		sp_likeFLAT = bm->HABITATlike[guild][0][FLATcover_id];
 		sp_likeSOFT = bm->HABITATlike[guild][0][SOFTcover_id];
 
-		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
-			sp_likeFLAT * area_flat * BED_scale[flat_id] + 
+		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] +
+			sp_likeFLAT * area_flat * BED_scale[flat_id] +
 			sp_likeSOFT * area_soft * BED_scale[soft_id];
 
 		Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, MA, DIN, NH, NO, 0, 0,
-			KN_MA, 1, 1, IRR, KI_MA, 1, mum_MA, 1.0, 0, mS_MA * surf_stress, MAmax, 
+			KN_MA, 1, 1, IRR, KI_MA, 1, mum_MA, 1.0, 0, mS_MA * surf_stress, MAmax,
 			area_hab, &MAgrowth, &MAuptakeNH, &MAuptakeNO, &dummy, &dummy, &dummy, &MAmortality, &dummy, &dummy);
 		bm->NutsLost[wc_id][NH_id] += MAuptakeNH / wcLayerThick;
 		bm->NutsLost[wc_id][NO_id] += MAuptakeNO / wcLayerThick;
@@ -8917,7 +8918,7 @@ Use global surf_stress as proxy containing errosion rates.
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][epi_id][DiagnostNH_id] = -MAuptakeNH / wcLayerThick;
 		bm->DebugInfo[guild][epi_id][DiagnostDL_id] = MAmortality / wcLayerThick;
-	
+
 	} else {
 		MAgrowth = 0.0;
 		MAuptakeNH = 0.0;
@@ -8942,12 +8943,12 @@ here by including a mortality term proportional to water column DIN.
 		sp_likeFLAT = bm->HABITATlike[guild][0][FLATcover_id];
 		sp_likeSOFT = bm->HABITATlike[guild][0][SOFTcover_id];
 
-		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
-			sp_likeFLAT * area_flat * BED_scale[flat_id] + 
+		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] +
+			sp_likeFLAT * area_flat * BED_scale[flat_id] +
 			sp_likeSOFT * area_soft * BED_scale[soft_id];
 
-		Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, SG, DINs, NHs, NOs, 0, 0, 
-			KN_SG, 1, 1, IRR, KI_SG, 1, mum_SG, 1.0, 0, mS_SG * DIN, SGmax, 
+		Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, SG, DINs, NHs, NOs, 0, 0,
+			KN_SG, 1, 1, IRR, KI_SG, 1, mum_SG, 1.0, 0, mS_SG * DIN, SGmax,
 			area_hab, &SGgrowth, &SGuptakeNH, &SGuptakeNO, &dummy, &dummy, &dummy, &SGmortality, &dummy, &dummy);
 		bm->NutsLost[sed_id][NH_id] += SGuptakeNH / (smLayerThick * sporosity);
 		bm->NutsLost[sed_id][NO_id] += SGuptakeNO / (smLayerThick * sporosity);
@@ -8956,7 +8957,7 @@ here by including a mortality term proportional to water column DIN.
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][epi_id][DiagnostNHsed_id] = -SGuptakeNH / (smLayerThick * sporosity);
 		bm->DebugInfo[guild][epi_id][DiagnostDLsed_id] = SGmortality / smLayerThick;
-					
+
 	} else {
 		SGgrowth = 0.0;
 		SGuptakeNH = 0.0;
@@ -8985,9 +8986,9 @@ efficiency on detritus. It follows that:
 	flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 	if(flag_sp){
 		hO_BB = Oxygen(1, O2, 0.0, 0.0, mD_BB);
-		BB_DL = BB * Bact_stim * XBB_DL * hO_BB 
+		BB_DL = BB * Bact_stim * XBB_DL * hO_BB
 			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small);
-		BB_DR = BB * Bact_stim * XBB_DR * hO_BB 
+		BB_DR = BB * Bact_stim * XBB_DR * hO_BB
 			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small);
 	} else {
 		BB_DL = 0.0;
@@ -9004,8 +9005,8 @@ efficiency on detritus. It follows that:
 		sp_likeFLAT = bm->HABITATlike[guild][0][FLATcover_id];
 		sp_likeSOFT = bm->HABITATlike[guild][0][SOFTcover_id];
 
-		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
-			sp_likeFLAT * area_flat * BED_scale[flat_id] + 
+		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] +
+			sp_likeFLAT * area_flat * BED_scale[flat_id] +
 			sp_likeSOFT * area_soft * BED_scale[soft_id];
 
 		if(!flagBFlim){
@@ -9019,20 +9020,20 @@ efficiency on detritus. It follows that:
 				Crwd_Effect = 1.0;
 			BFSpopn = BFS;
 		}
-		
+
 		hO_BFS = Oxygen(bm->O2case, O2, KO2_BFS, KO2LIM_BFS, mD_BFS);
-		Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BFS, sDLscale, 1.0, 1.0, 
+		Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BFS, sDLscale, 1.0, 1.0,
 			PREYinfo, &avail_BB);
-		
-		if( predcase_sp == 3 )  
+
+		if( predcase_sp == 3 )
 			quit("Invalid predcase for BFS\n");
 		else  /* All other feeding regimes */
-			Eat(bm, llogfp, predcase_sp, guild, 0, BFSpopn, &BFS_CLEAR, C_BFS*hO_BFS*Crwd_Effect, mum_BFS, 
+			Eat(bm, llogfp, predcase_sp, guild, 0, BFSpopn, &BFS_CLEAR, C_BFS*hO_BFS*Crwd_Effect, mum_BFS,
 				KL_BFS, KU_BFS, vl_BFS, ht_BFS, E_BFS, E_BFS, EDL_BFS, 0.0, KDEP_BFS, inv_feed_while_spawn,
 				inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BFSgrazeLive);
 
 		for(sp=0; sp<nprey_id; sp++){
-			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp]; 
+			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 		}
 
 		/** BFS also take up DR, leading to transfer to the bay bed  **/
@@ -9047,7 +9048,7 @@ efficiency on detritus. It follows that:
 		Invert_Activities(bm, llogfp, guild, BFS, E_BFS, EDL_BFS, EDR_BFS, PB_DL, PB_DR, BB_DL, BB_DR,
 			p_PBben, avail_BB * p_BBben, (1.0 - hO_BFS) * mO_BFS, BFSgrazeLive,
 			FDM_BFS, FDG_BFS, FDGDL_BFS, FDGDR_BFS, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
-			PREYinfo, GRAZEinfo, &BFSgrazeTot, &BFSgrowth, &BFSreleaseNH, &BFSprodnDL, 
+			PREYinfo, GRAZEinfo, &BFSgrazeTot, &BFSgrowth, &BFSreleaseNH, &BFSprodnDL,
 			&BFSprodnDR, &BFSmortality, KDEP_BFS);
 
 		bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -9059,7 +9060,7 @@ efficiency on detritus. It follows that:
 		bm->DetritusProd[sed_id][DLdet_id] += BFSprodnDL;
 		bm->DetritusProd[sed_id][DRdet_id] += BFSprodnDR;
 		bm->NutsProd[wc_id][NH_id] += BFSreleaseNH;
-	
+
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][epi_id][DiagnostNH_id] = BFSreleaseNH;
 		bm->DebugInfo[guild][epi_id][DiagnostDL_id] = - GRAZEinfo[DLinv_id];
@@ -9069,7 +9070,7 @@ efficiency on detritus. It follows that:
 
 	} else {
 		BFSgrazeTot = 0.0;
-		BFSgrowth = 0.0;		
+		BFSgrowth = 0.0;
 		BFSmortality = 0.0;
 		BFStransDR = 0.0;
 	}
@@ -9084,8 +9085,8 @@ efficiency on detritus. It follows that:
 		sp_likeFLAT = bm->HABITATlike[guild][0][FLATcover_id];
 		sp_likeSOFT = bm->HABITATlike[guild][0][SOFTcover_id];
 
-		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
-			sp_likeFLAT * area_flat * BED_scale[flat_id] + 
+		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] +
+			sp_likeFLAT * area_flat * BED_scale[flat_id] +
 			sp_likeSOFT * area_soft * BED_scale[soft_id];
 
 		if(!flagBFlim){
@@ -9101,18 +9102,18 @@ efficiency on detritus. It follows that:
 		}
 
 		hO_BFF = Oxygen(bm->O2case, O2, KO2_BFF, KO2LIM_BFF, mD_BFF);
-		Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BFF, sDLscale, 1.0, 1.0, 
+		Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BFF, sDLscale, 1.0, 1.0,
 			PREYinfo, &avail_BB);
-		
-		if( predcase_sp == 3 )  
+
+		if( predcase_sp == 3 )
 			quit("Invalid predcase for BFF\n");
 		else  /* All other feeding regimes */
-			Eat(bm, llogfp, predcase_sp, guild, 0, BFFpopn, &BFF_CLEAR, C_BFF*hO_BFF*Crwd_Effect, mum_BFF, 
+			Eat(bm, llogfp, predcase_sp, guild, 0, BFFpopn, &BFF_CLEAR, C_BFF*hO_BFF*Crwd_Effect, mum_BFF,
 				KL_BFF, KU_BFF, vl_BFF, ht_BFF, E_BFF, E_BFF, EDL_BFF, 0.0, KDEP_BFF, inv_feed_while_spawn,
 				inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BFFgrazeLive);
 
 		for(sp=0; sp<nprey_id; sp++){
-			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp]; 
+			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 		}
 
 		/** BFF also take up DR, leading to transfer to the sediment bed  **/
@@ -9121,7 +9122,7 @@ efficiency on detritus. It follows that:
 		Invert_Activities(bm, llogfp, guild, BFF, E_BFF, EDL_BFF, EDR_BFF, PB_DL, PB_DR, BB_DL, BB_DR,
 			p_PBben, avail_BB * p_BBben, (1.0 - hO_BFF) * mO_BFF, BFFgrazeLive,
 			FDM_BFF, FDG_BFF, FDGDL_BFF, FDGDR_BFF, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
-			PREYinfo, GRAZEinfo, &BFFgrazeTot, &BFFgrowth, &BFFreleaseNH, &BFFprodnDL, 
+			PREYinfo, GRAZEinfo, &BFFgrazeTot, &BFFgrowth, &BFFreleaseNH, &BFFprodnDL,
 			&BFFprodnDR, &BFFmortality, KDEP_BFF);
 
 		bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -9133,21 +9134,21 @@ efficiency on detritus. It follows that:
 		bm->DetritusProd[sed_id][DLdet_id] += BFFprodnDL;
 		bm->DetritusProd[sed_id][DRdet_id] += BFFprodnDR;
 		bm->NutsProd[wc_id][NH_id] += BFFreleaseNH;
-	
+
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][epi_id][DiagnostNH_id] = BFFreleaseNH;
 		bm->DebugInfo[guild][epi_id][DiagnostDL_id] = - GRAZEinfo[DLinv_id];
 		bm->DebugInfo[guild][epi_id][DiagnostDR_id] = - GRAZEinfo[DRinv_id] - BFFtransDR / wcLayerThick;
 		bm->DebugInfo[guild][epi_id][DiagnostDLsed_id] = BFFprodnDL - GRAZEinfo[DLsedinv_id];
 		bm->DebugInfo[guild][epi_id][DiagnostDRsed_id] = BFFprodnDR - GRAZEinfo[DRsedinv_id] + BFFtransDR / wcLayerThick;
-	
+
 
 	} else {
 		BFFgrazeTot = 0.0;
-		BFFgrowth = 0.0;		
+		BFFgrowth = 0.0;
 		BFFmortality = 0.0;
 		BFFtransDR = 0.0;
-	}	
+	}
 
 	/** Deep water filter feeders **/
 	guild = BFDguild_id;
@@ -9159,8 +9160,8 @@ efficiency on detritus. It follows that:
 		sp_likeFLAT = bm->HABITATlike[guild][0][FLATcover_id];
 		sp_likeSOFT = bm->HABITATlike[guild][0][SOFTcover_id];
 
-		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
-			sp_likeFLAT * area_flat * BED_scale[flat_id] + 
+		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] +
+			sp_likeFLAT * area_flat * BED_scale[flat_id] +
 			sp_likeSOFT * area_soft * BED_scale[soft_id];
 
 		if(!flagBFlim){
@@ -9176,18 +9177,18 @@ efficiency on detritus. It follows that:
 		}
 
 		hO_BFD = Oxygen(bm->O2case, O2, KO2_BFD, KO2LIM_BFD, mD_BFD);
-		Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BFD, sDLscale, 1.0, 1.0, 
+		Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BFD, sDLscale, 1.0, 1.0,
 			PREYinfo, &avail_BB);
-		
-		if( predcase_sp == 3 )  
+
+		if( predcase_sp == 3 )
 			quit("Invalid predcase for BFD\n");
 		else  /* All other feeding regimes */
-			Eat(bm, llogfp, predcase_sp, guild, 0, BFDpopn, &BFD_CLEAR, C_BFD*hO_BFD*Crwd_Effect, mum_BFD, 
+			Eat(bm, llogfp, predcase_sp, guild, 0, BFDpopn, &BFD_CLEAR, C_BFD*hO_BFD*Crwd_Effect, mum_BFD,
 				KL_BFD, KU_BFD, vl_BFD, ht_BFD, E_BFD, E_BFD, EDL_BFD, 0.0, KDEP_BFD, inv_feed_while_spawn,
 				inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BFDgrazeLive);
 
 		for(sp=0; sp<nprey_id; sp++){
-			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp]; 
+			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 		}
 
 		/** BFD also take up DR, leading to transfer to the sediment bed  **/
@@ -9196,7 +9197,7 @@ efficiency on detritus. It follows that:
 		Invert_Activities(bm, llogfp, guild, BFD, E_BFD, EDL_BFD, EDR_BFD, PB_DL, PB_DR, BB_DL, BB_DR,
 			p_PBben, avail_BB * p_BBben, (1.0 - hO_BFD) * mO_BFD, BFDgrazeLive,
 			FDM_BFD, FDG_BFD, FDGDL_BFD, FDGDR_BFD, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
-			PREYinfo, GRAZEinfo, &BFDgrazeTot, &BFDgrowth, &BFDreleaseNH, &BFDprodnDL, 
+			PREYinfo, GRAZEinfo, &BFDgrazeTot, &BFDgrowth, &BFDreleaseNH, &BFDprodnDL,
 			&BFDprodnDR, &BFDmortality, KDEP_BFD);
 
 		bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -9208,7 +9209,7 @@ efficiency on detritus. It follows that:
 		bm->DetritusProd[sed_id][DLdet_id] += BFDprodnDL;
 		bm->DetritusProd[sed_id][DRdet_id] += BFDprodnDR;
 		bm->NutsProd[wc_id][NH_id] += BFDreleaseNH;
-	
+
 		/* Diagnostic information storage */
 		bm->DebugInfo[guild][epi_id][DiagnostNH_id] = BFDreleaseNH;
 		bm->DebugInfo[guild][epi_id][DiagnostDL_id] = - GRAZEinfo[DLinv_id];
@@ -9218,31 +9219,31 @@ efficiency on detritus. It follows that:
 
 	} else {
 		BFDgrazeTot = 0.0;
-		BFDgrowth = 0.0;		
+		BFDgrowth = 0.0;
 		BFDmortality = 0.0;
 		BFDtransDR = 0.0;
-	}	
+	}
 
 	if( it_count == 1){
-		
+
 		/** Megazoobenthos **/
 		guild = BMLguild_id;
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		active_sp = (int)(bm->SP_prms[guild][active_id]);
 		predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
-		if(flag_sp && active_sp && (current_depth >= Bmaxdepth)){   
+		if(flag_sp && active_sp && (current_depth >= Bmaxdepth)){
 			hO_BML = Oxygen(bm->O2case, O2, KO2_BML, KO2LIM_BML, mD_BML);
-			Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BML, sDLscale, 1.0, 1.0, 
+			Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BML, sDLscale, 1.0, 1.0,
 				PREYinfo, &avail_BB);
 
-			if( predcase_sp == 3 )  
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for BML\n");
 			else { /* All other feeding regimes */
 				Avail_Fish(bm, llogfp, guild, 0, bm->BML_sn, &avail_fishfood, VERTinfo);
 				PREYinfo[availfish_id] = avail_fishfood;
 
-				Eat(bm, llogfp, predcase_sp, guild, 0, BML, &BML_CLEAR, C_BML*hO_BML, mum_BML, 
-					KL_BML, KU_BML, vl_BML, ht_BML, E_BML, 0.0, EDL_BML, 0.0, KDEP_BML, 
+				Eat(bm, llogfp, predcase_sp, guild, 0, BML, &BML_CLEAR, C_BML*hO_BML, mum_BML,
+					KL_BML, KU_BML, vl_BML, ht_BML, E_BML, 0.0, EDL_BML, 0.0, KDEP_BML,
 					inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BMLgrazeLive);
 
 				BMLgrazeFISH = GRAZEinfo[availfish_id];
@@ -9251,14 +9252,14 @@ efficiency on detritus. It follows that:
 			}
 
 			for(sp=0; sp<nprey_id; sp++){
-				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp]; 
+				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 				bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 			}
 
 			Invert_Activities(bm, llogfp, guild, BML, E_BML, EDL_BML, EDR_BML, PB_DL, PB_DR, BB_DL, BB_DR,
 				p_PBben, avail_BB * p_BBben, (1.0 - hO_BML) * mO_BML, BMLgrazeLive,
 				FDM_BML, FDG_BML, FDGDL_BML, FDGDR_BML, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
-				PREYinfo, GRAZEinfo, &BMLgrazeTot, &BMLgrowth, &BMLreleaseNH, &BMLprodnDL, 
+				PREYinfo, GRAZEinfo, &BMLgrazeTot, &BMLgrowth, &BMLreleaseNH, &BMLprodnDL,
 				&BMLprodnDR, &BMLmortality, KDEP_BML);
 
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -9288,7 +9289,7 @@ efficiency on detritus. It follows that:
 			bm->DebugInfo[guild][epi_id][DiagnostDR_id] = - GRAZEinfo[DRinv_id];
 			bm->DebugInfo[guild][epi_id][DiagnostDLsed_id] = BMLprodnDL - GRAZEinfo[DLsedinv_id];
 			bm->DebugInfo[guild][epi_id][DiagnostDRsed_id] = BMLprodnDR - GRAZEinfo[DRsedinv_id];
-		
+
 		} else {
 			BMLgrazeTot = 0.0;
 			BMLgrowth = 0.0;
@@ -9300,35 +9301,35 @@ efficiency on detritus. It follows that:
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		active_sp = (int)(bm->SP_prms[guild][active_id]);
 		predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
-		if(flag_sp && active_sp && (current_depth >= Bmaxdepth)){   
+		if(flag_sp && active_sp && (current_depth >= Bmaxdepth)){
 			hO_BMS = Oxygen(bm->O2case, O2, KO2_BMS, KO2LIM_BMS, mD_BMS);
-			Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BMS, sDLscale, 1.0, 1.0, 
+			Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BMS, sDLscale, 1.0, 1.0,
 				PREYinfo, &avail_BB);
-		
-			if( predcase_sp == 3 )  
+
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for BMS\n");
 			else  { /* All other feeding regimes */
 				Avail_Fish(bm, llogfp, guild, 0, bm->BMS_sn, &avail_fishfood, VERTinfo);
 				PREYinfo[availfish_id] = avail_fishfood;
 
-				Eat(bm, llogfp, predcase_sp, guild, 0, BMS, &BMS_CLEAR, C_BMS*hO_BMS, mum_BMS, 
-					KL_BMS, KU_BMS, vl_BMS, ht_BMS, E_BMS, E_BMS, EDL_BMS, 0.0, KDEP_BMS, 
+				Eat(bm, llogfp, predcase_sp, guild, 0, BMS, &BMS_CLEAR, C_BMS*hO_BMS, mum_BMS,
+					KL_BMS, KU_BMS, vl_BMS, ht_BMS, E_BMS, E_BMS, EDL_BMS, 0.0, KDEP_BMS,
 					inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BMSgrazeLive);
 
 				BMSgrazeFISH = GRAZEinfo[availfish_id];
 				Partition_grazed_fish(bm, guild, 0, bm->BMS_sn, avail_fishfood, BMSgrazeFISH, VERTinfo, llogfp);
 
 			}
-			
+
 			for(sp=0; sp<nprey_id; sp++){
-				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp]; 
+				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 				bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 			}
 
 			Invert_Activities(bm, llogfp, guild, BMS, E_BMS, EDL_BMS, EDR_BMS, PB_DL, PB_DR, BB_DL, BB_DR,
 				p_PBben, avail_BB * p_BBben, (1.0 - hO_BMS) * mO_BMS, BMSgrazeLive,
 				FDM_BMS, FDG_BMS, FDGDL_BMS, FDGDR_BMS, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
-				PREYinfo, GRAZEinfo, &BMSgrazeTot, &BMSgrowth, &BMSreleaseNH, &BMSprodnDL, 
+				PREYinfo, GRAZEinfo, &BMSgrazeTot, &BMSgrowth, &BMSreleaseNH, &BMSprodnDL,
 				&BMSprodnDR, &BMSmortality, KDEP_BMS);
 
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -9372,17 +9373,17 @@ efficiency on detritus. It follows that:
 		predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 		if(flag_sp && active_sp && (current_depth <= Bmindepth)){
 			hO_BMD = Oxygen(bm->O2case, O2, KO2_BMD, KO2LIM_BMD, mD_BMD);
-			Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BMD, sDLscale, 1.0, 1.0, 
+			Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BMD, sDLscale, 1.0, 1.0,
 				PREYinfo, &avail_BB);
 
-			if( predcase_sp == 3 )  
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for BMD\n");
 			else {  /* All other feeding regimes */
 				Avail_Fish(bm, llogfp, guild, 0, bm->BMD_sn, &avail_fishfood, VERTinfo);
 				PREYinfo[availfish_id] = avail_fishfood;
 
-				Eat(bm, llogfp, predcase_sp, guild, 0, BMD, &BMD_CLEAR, C_BMD*hO_BMD, mum_BMD, 
-					KL_BMD, KU_BMD, vl_BMD, ht_BMD, E_BMD, E_BMD, EDL_BMD, 0.0, KDEP_BMD, 
+				Eat(bm, llogfp, predcase_sp, guild, 0, BMD, &BMD_CLEAR, C_BMD*hO_BMD, mum_BMD,
+					KL_BMD, KU_BMD, vl_BMD, ht_BMD, E_BMD, E_BMD, EDL_BMD, 0.0, KDEP_BMD,
 					inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BMDgrazeLive);
 
 				BMDgrazeFISH = GRAZEinfo[availfish_id];
@@ -9390,17 +9391,17 @@ efficiency on detritus. It follows that:
 			}
 
 			for(sp=0; sp<nprey_id; sp++){
-				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp]; 
+				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 				bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 			}
 
 			BMDgrazeDCsed = GRAZEinfo[DCsedinv_id];
 			BMDgrazeLive += BMDgrazeDCsed;
-			
+
 			Invert_Activities(bm, llogfp, guild, BMD, E_BMD, EDL_BMD, EDR_BMD, PB_DL, PB_DR, BB_DL, BB_DR,
 				p_PBben, avail_BB * p_BBben, (1.0 - hO_BMD) * mO_BMD, BMDgrazeLive,
 				FDM_BMD, FDG_BMD, FDGDL_BMD, FDGDR_BMD, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
-				PREYinfo, GRAZEinfo, &BMDgrazeTot, &BMDgrowth, &BMDreleaseNH, &BMDprodnDL, 
+				PREYinfo, GRAZEinfo, &BMDgrazeTot, &BMDgrowth, &BMDreleaseNH, &BMDprodnDL,
 				&BMDprodnDR, &BMDmortality, KDEP_BMD);
 
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -9442,14 +9443,14 @@ efficiency on detritus. It follows that:
 		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 		active_sp = (int)(bm->SP_prms[guild][active_id]);
 		predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
-		if(flag_sp && active_sp){		
+		if(flag_sp && active_sp){
 			if( flagBGlim )
 				BGpopn = max(small, BG * (1.0 - BG / BGmax));
 			else
 				BGpopn = BG;
 
 			hO_BG = Oxygen(bm->O2case, O2, KO2_BG, KO2LIM_BG, mD_BG);
-			Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BG, sDLscale, 1.0, 1.0, 
+			Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BG, sDLscale, 1.0, 1.0,
 				PREYinfo, &avail_BB);
 
 			/* BG can access PS and PL in the sediiment */
@@ -9464,37 +9465,37 @@ efficiency on detritus. It follows that:
 				avail_PS = avail_PS * depth_scalar;
 				avail_DF = avail_DF * depth_scalar;
 			}
-		
+
 			/* Update prey availability */
 			PREYinfo[PSinv_id] = avail_PS;
 			PREYinfo[DFinv_id] = avail_DF;
 			PREYinfo[PLinv_id] = avail_PL;
-	
-			if( predcase_sp == 3 )  
+
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for BG\n");
 			else  /* All other feeding regimes. The term (1. - BO / BOmax) is a crowding term to limit
 			the total population size that benthic deposit feeders can grow to, as they are
 			restricted to the oxygenated zone and so have a limited habitat  */
-				Eat(bm, llogfp, predcase_sp, guild, 0, BGpopn, &BG_CLEAR, C_BG*hO_BG, mum_BG, 
-					KL_BG, KU_BG, vl_BG, ht_BG, 0.0, E_BG, EDL_BG, 0.0, KDEP_BG, 
+				Eat(bm, llogfp, predcase_sp, guild, 0, BGpopn, &BG_CLEAR, C_BG*hO_BG, mum_BG,
+					KL_BG, KU_BG, vl_BG, ht_BG, 0.0, E_BG, EDL_BG, 0.0, KDEP_BG,
 					inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BGgrazeLive);
 
 			for(sp=0; sp<nprey_id; sp++){
 				if(sp != PSinv_id && sp != DFinv_id && sp != PLinv_id){
-					bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp]; 
+					bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 					bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 				}
 			}
-		
+
 			BGgrazePSsed = GRAZEinfo[PSinv_id];
 			BGgrazeDFsed = GRAZEinfo[DFinv_id];
 			BGgrazePLsed = GRAZEinfo[PLinv_id];
 			BGgrazeLive += BGgrazePSsed + BGgrazeDFsed + BGgrazePLsed;
-			
+
 			Invert_Activities(bm, llogfp, guild, BG, E_BG, EDL_BG, EDR_BG, PB_DL, PB_DR, BB_DL, BB_DR,
 				p_PBben, avail_BB * p_BBben, (1.0 - hO_BG) * mO_BG, BGgrazeLive,
 				FDM_BG, FDG_BG, FDGDL_BG, FDGDR_BG, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
-				PREYinfo, GRAZEinfo, &BGgrazeTot, &BGgrowth, &BGreleaseNH, &BGprodnDL, 
+				PREYinfo, GRAZEinfo, &BGgrazeTot, &BGgrowth, &BGreleaseNH, &BGprodnDL,
 				&BGprodnDR, &BGmortality, KDEP_BG);
 
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -9536,7 +9537,7 @@ efficiency on detritus. It follows that:
 
 		BGgrazePSsedGlobal = BGgrazePSsed;
 		BGgrazeDFsedGlobal = BGgrazeDFsed;
-		BGgrazePLsedGlobal = BGgrazePLsed;	
+		BGgrazePLsedGlobal = BGgrazePLsed;
 
 		/* Reset to planktonic groups */
 		PREYinfo[PLinv_id] = PL;
@@ -9555,14 +9556,14 @@ Cephalopods (squid)
 		active_sp = (int)(bm->SP_prms[guild][active_id]);
 		predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 		flagjuv_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-		sp_feed_while_spawn = (int)(bm->SP_prms[guild][feed_while_spawn_id]); 
+		sp_feed_while_spawn = (int)(bm->SP_prms[guild][feed_while_spawn_id]);
 		seperate_sp = (int)(bm->SP_prms[guild][flagseperate_id]);
 		spawnchrt = 0;
 		spawnguild = CEPspawn_id;
 		sp_spawn_now = (int)(bm->SP_prms[guild][spawn_now_id]);
 
 		if((flag_sp || flagjuv_sp) && active_sp){
-			if( predcase_sp == 3 )  
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for CEP\n");
 			else { /* All other feeding regimes */
 
@@ -9574,8 +9575,8 @@ Cephalopods (squid)
 					Avail_Fish(bm, llogfp, guild, 0, bm->jCEP_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 0, jCEP, &CEP_CLEAR, C_jCEP, mum_jCEP, KL_CEP, KU_CEP, 
-						vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 0, jCEP, &CEP_CLEAR, C_jCEP, mum_jCEP, KL_CEP, KU_CEP,
+						vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now,
 						CEP_mat_pcnt, PREYinfo, GRAZEinfo, &jCEPgrazeLive);
 
 					jCEPgrazeFISH = GRAZEinfo[availfish_id];
@@ -9587,8 +9588,8 @@ Cephalopods (squid)
 					}
 
 					Invert_Activities(bm, llogfp, guild, jCEP, E_CEP, EDL_CEP, EDR_CEP, PB_DL, PB_DR, 0, 0,
-						p_PBwc, 0, 0, jCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP, 
-						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &jCEPgrazeTot, 
+						p_PBwc, 0, 0, jCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP,
+						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &jCEPgrazeTot,
 						&jCEPgrowth, &jCEPreleaseNH, &jCEPprodnDL, &jCEPprodnDR, &jCEPmortality, wcLayerThick);
 
 					bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -9597,7 +9598,7 @@ Cephalopods (squid)
 					bm->DetritusProd[wc_id][DLdet_id] += jCEPprodnDL;
 					bm->DetritusProd[wc_id][DRdet_id] += jCEPprodnDR;
 					bm->NutsProd[wc_id][NH_id] += jCEPreleaseNH;
-					
+
 					/* Update global fluxes */
 					bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
 					bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
@@ -9628,8 +9629,8 @@ Cephalopods (squid)
 					Avail_Fish(bm, llogfp, guild, 1, bm->CEP_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 1, aCEP, &CEP_CLEAR, C_CEP, mum_CEP, KL_CEP, KU_CEP, 
-						vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 1, aCEP, &CEP_CLEAR, C_CEP, mum_CEP, KL_CEP, KU_CEP,
+						vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now,
 						CEP_mat_pcnt, PREYinfo, GRAZEinfo, &aCEPgrazeLive);
 
 					aCEPgrazeFISH = GRAZEinfo[availfish_id];
@@ -9641,8 +9642,8 @@ Cephalopods (squid)
 					}
 
 					Invert_Activities(bm, llogfp, guild, aCEP, E_CEP, EDL_CEP, EDR_CEP, PB_DL, PB_DR, 0, 0,
-						p_PBwc, 0, 0, aCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP, 
-						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &aCEPgrazeTot, 
+						p_PBwc, 0, 0, aCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP,
+						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &aCEPgrazeTot,
 						&aCEPgrowth, &aCEPreleaseNH, &aCEPprodnDL, &aCEPprodnDR, &aCEPmortality, wcLayerThick);
 
 					bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -9651,7 +9652,7 @@ Cephalopods (squid)
 					bm->DetritusProd[wc_id][DLdet_id] += aCEPprodnDL;
 					bm->DetritusProd[wc_id][DRdet_id] += aCEPprodnDR;
 					bm->NutsProd[wc_id][NH_id] += aCEPreleaseNH;
-					
+
 					/* Update global fluxes */
 					bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
 					bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
@@ -9693,44 +9694,44 @@ Prawns
 		active_sp = (int)(bm->SP_prms[guild][active_id]);
 		predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 		flagjuv_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
-		sp_feed_while_spawn = (int)(bm->SP_prms[guild][feed_while_spawn_id]); 
+		sp_feed_while_spawn = (int)(bm->SP_prms[guild][feed_while_spawn_id]);
 		seperate_sp = (int)(bm->SP_prms[guild][flagseperate_id]);
 		spawnchrt = 0;
 		spawnguild = PWNspawn_id;
 		sp_spawn_now = (int)(bm->SP_prms[guild][spawn_now_id]);
 
 		if((flag_sp || flagjuv_sp) && active_sp){
-			if( predcase_sp == 3 )  
+			if( predcase_sp == 3 )
 				quit("Invalid predcase for PWN\n");
 			else { /* All other feeding regimes */
 
-				Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_PWN, sDLscale, 1.0, 1.0, 
+				Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_PWN, sDLscale, 1.0, 1.0,
 					PREYinfo, &avail_BB);
-				
+
 				/* Juvenile prawns */
 				if(flagjuv_sp){
 					guild = jPWNguild_id;
 					PWN_mat_pcnt = 0.0;
-					
+
 					Avail_Fish(bm, llogfp, guild, 0, bm->jPWN_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 0, jPWN, &PWN_CLEAR, C_jPWN, mum_jPWN, KL_PWN, KU_PWN, 
-						vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, KDEP_PWN, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 0, jPWN, &PWN_CLEAR, C_jPWN, mum_jPWN, KL_PWN, KU_PWN,
+						vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, KDEP_PWN, sp_feed_while_spawn, sp_spawn_now,
 						PWN_mat_pcnt, PREYinfo, GRAZEinfo, &jPWNgrazeLive);
 
 					jPWNgrazeFISH = GRAZEinfo[availfish_id];
 					Partition_grazed_fish(bm, guild, 0, bm->jPWN_sn, avail_fishfood, jPWNgrazeFISH, VERTinfo, llogfp);
 
 					for(sp=0; sp<nprey_id; sp++){
-						bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp]; 
+						bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 						bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 					}
-	
+
 					Invert_Activities(bm, llogfp, guild, jPWN, E_PWN, EDL_PWN, EDR_PWN, PB_DL, PB_DR, BB_DL, BB_DR,
 						p_PBben, avail_BB * p_BBben, 0, jPWNgrazeLive,
 						FDM_PWN, FDG_PWN, FDGDL_PWN, FDGDR_PWN, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
-						PREYinfo, GRAZEinfo, &jPWNgrazeTot, &jPWNgrowth, &jPWNreleaseNH, 
+						PREYinfo, GRAZEinfo, &jPWNgrazeTot, &jPWNgrowth, &jPWNreleaseNH,
 						&jPWNprodnDL, &jPWNprodnDR, &jPWNmortality, smLayerThick);
 
 					bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -9774,26 +9775,26 @@ Prawns
 						PWN_mat_pcnt = INVpopratio[spawnguild][spawnchrt][adult_id];
 					else
 						PWN_mat_pcnt = 0.0;
-					
+
 					Avail_Fish(bm, llogfp, guild, 1, bm->PWN_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 1, aPWN, &PWN_CLEAR, C_PWN, mum_PWN, KL_PWN, KU_PWN, 
-						vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 1, aPWN, &PWN_CLEAR, C_PWN, mum_PWN, KL_PWN, KU_PWN,
+						vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now,
 						PWN_mat_pcnt, PREYinfo, GRAZEinfo, &aPWNgrazeLive);
 
 					aPWNgrazeFISH = GRAZEinfo[availfish_id];
 					Partition_grazed_fish(bm, guild, 1, bm->PWN_sn, avail_fishfood, aPWNgrazeFISH, VERTinfo, llogfp);
-					
+
 					for(sp=0; sp<nprey_id; sp++){
-						bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp]; 
+						bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 						bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 					}
 
 					Invert_Activities(bm, llogfp, guild, aPWN, E_PWN, EDL_PWN, EDR_PWN, PB_DL, PB_DR, BB_DL, BB_DR,
 						p_PBben, avail_BB * p_BBben, 0, aPWNgrazeLive,
 						FDM_PWN, FDG_PWN, FDGDL_PWN, FDGDR_PWN, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
-						PREYinfo, GRAZEinfo, &aPWNgrazeTot, &aPWNgrowth, &aPWNreleaseNH, 
+						PREYinfo, GRAZEinfo, &aPWNgrazeTot, &aPWNgrowth, &aPWNreleaseNH,
 						&aPWNprodnDL, &aPWNprodnDR, &aPWNmortality, smLayerThick);
 
 					bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -9831,9 +9832,9 @@ Prawns
 				}
 
 				PWNgrazeTot = aPWNgrazeTot + jPWNgrazeTot;
-		
-			}		
-		
+
+			}
+
 		} else {
 			jPWNgrazeTot = 0.0;
 			jPWNgrowth = 0.0;
@@ -9854,15 +9855,15 @@ All vertbrate activities now handled via Do_Vertebrate_Living() which loops over
 cohorts calling Vertebrate_Activities()
 **/
 		for(guild=0; guild<bm->K_num_vert_sp; guild++){
-			
-			Do_Vertebrate_Living(bm, llogfp, guild, epi_id, PB_DL, PB_DR, 
-						  BB_DL, BB_DR, sDLscale, sDRscale, sDCscale, 
-						  BO, BD, BC, MBsed, DLsed, DRsed, DCsed, 
-						  TotVERT, PREYinfo, GRAZEinfo, VERTinfo, VERTgrazeLive, 
+
+			Do_Vertebrate_Living(bm, llogfp, guild, epi_id, PB_DL, PB_DR,
+						  BB_DL, BB_DR, sDLscale, sDRscale, sDCscale,
+						  BO, BD, BC, MBsed, DLsed, DRsed, DCsed,
+						  TotVERT, PREYinfo, GRAZEinfo, VERTinfo, VERTgrazeLive,
 						  VERTgrow, VERTdead);
-		}	
+		}
 	}
-		
+
 /*******************************************************************************************
 Reconcile global consumption for adaptive timestep
 */
@@ -9898,31 +9899,31 @@ Large Phytoplankton in the sediment
 
 	bm->DebugFluxInfo[PLguild_id][loss_id] += BGgrazePLsedGlobal;
 
-/**	
+/**
 Small phytoplankton in the water column
 **/
 	NETFLUX[PicoPhytopl_N_i] += - bm->INVERT_PREYeaten[PSinv_id];
 
 	bm->DebugFluxInfo[PSguild_id][loss_id] = bm->INVERT_PREYeaten[PSinv_id];
 
-/**	
+/**
 Small phytoplankton in the sediment
 **/
-	smNETFLUX[PicoPhytopl_N_i] += - BGgrazePSsedGlobal;	
+	smNETFLUX[PicoPhytopl_N_i] += - BGgrazePSsedGlobal;
 
 	bm->DebugFluxInfo[PSguild_id][loss_id] += BGgrazePSsedGlobal;
 
-/**	
+/**
 Dinoflagellates in the water column
 **/
 	NETFLUX[DinoFlag_N_i] += - bm->INVERT_PREYeaten[DFinv_id];
 
 	bm->DebugFluxInfo[DFguild_id][loss_id] = bm->INVERT_PREYeaten[DFinv_id];
 
-/**	
+/**
 Dinoflagellates in the sediment
 **/
-	smNETFLUX[DinoFlag_N_i] += - BGgrazeDFsedGlobal;	
+	smNETFLUX[DinoFlag_N_i] += - BGgrazeDFsedGlobal;
 
 	bm->DebugFluxInfo[DFguild_id][loss_id] += BGgrazeDFsedGlobal;
 
@@ -9959,13 +9960,13 @@ Pelagic attached bacteria in the water column
 	bm->DebugFluxInfo[PBguild_id][loss_id] = bm->INVERT_PREYeaten[PBinv_id];
 
 /**
-Macroalgae 
+Macroalgae
 **/
-	epiNETFLUX[Macroalgae_N_i] = MAgrowth - MAmortality - MAdeadglobal 
+	epiNETFLUX[Macroalgae_N_i] = MAgrowth - MAmortality - MAdeadglobal
 		- bm->INVERT_PREYeaten[MAinv_id];
 
 	bm->DebugFluxInfo[MAguild_id][gain_id] = MAgrowth;
-	bm->DebugFluxInfo[MAguild_id][loss_id] = MAmortality + MAdeadglobal 
+	bm->DebugFluxInfo[MAguild_id][loss_id] = MAmortality + MAdeadglobal
 		+ bm->INVERT_PREYeaten[MAinv_id];
 
 /**
@@ -9975,7 +9976,7 @@ Seagrass
 		- bm->INVERT_PREYeaten[SGinv_id];
 
 	bm->DebugFluxInfo[SGguild_id][gain_id] = SGgrowth;
-	bm->DebugFluxInfo[SGguild_id][loss_id] = SGmortality + SGdeadglobal 
+	bm->DebugFluxInfo[SGguild_id][loss_id] = SGmortality + SGdeadglobal
 		+ bm->INVERT_PREYeaten[SGinv_id];
 
 /**
@@ -9996,7 +9997,7 @@ Bacteria in the sediment
 /**
 Shallow benthic filter feeders
 **/
-	epiNETFLUX[Filter_Shallow_N_i] = BFSgrowth - BFSmortality - BFSdeadglobal 
+	epiNETFLUX[Filter_Shallow_N_i] = BFSgrowth - BFSmortality - BFSdeadglobal
 		- bm->INVERT_PREYeaten[BFSinv_id];
 
 	bm->DebugFluxInfo[BFSguild_id][gain_id] = BFSgrowth;
@@ -10005,7 +10006,7 @@ Shallow benthic filter feeders
 /**
 Other benthic filter feeders
 **/
-	epiNETFLUX[Filter_Other_N_i] = BFFgrowth - BFFmortality - BFFdeadglobal 
+	epiNETFLUX[Filter_Other_N_i] = BFFgrowth - BFFmortality - BFFdeadglobal
 		- bm->INVERT_PREYeaten[BFFinv_id];
 
 	bm->DebugFluxInfo[BFFguild_id][gain_id] = BFFgrowth;
@@ -10050,10 +10051,10 @@ Nitrate in water column
 /**
 Nitrate in sediment
 **/
-	smNETFLUX[NO3_i] += - bm->NutsLost[sed_id][NO_id];					
+	smNETFLUX[NO3_i] += - bm->NutsLost[sed_id][NO_id];
 
 	bm->DebugFluxInfo[NOsedguild_id][loss_id] = bm->NutsLost[sed_id][NO_id];
-	
+
 /**
 Micronutrient in water column - dependent on N flux minus takeup due to primary production
 **/
@@ -10062,7 +10063,7 @@ Micronutrient in water column - dependent on N flux minus takeup due to primary 
 
 		bm->DebugFluxInfo[Fewcguild_id][gain_id] = bm->NutsProd[wc_id][NH_id] * X_FeN;
 		bm->DebugFluxInfo[Fewcguild_id][loss_id] = bm->NutsLost[wc_id][Fe_id];
-	
+
 /**
 Micronutrient in sediment - dependent on N flux minus takeup due to primary production
 **/
@@ -10080,7 +10081,7 @@ Micronutrient in sediment - dependent on N flux minus takeup due to primary prod
 Labile detritus in the water column
 **/
 
-	NETFLUX[Lab_Det_N_i] += bm->DetritusProd[wc_id][DLdet_id] 
+	NETFLUX[Lab_Det_N_i] += bm->DetritusProd[wc_id][DLdet_id]
 		- bm->DetritusLost[wc_id][DLdet_id];
 
 	bm->DebugInfo[bm->K_num_tot_sp+1][epi_id][DiagnostDL_id] = NETFLUX[Lab_Det_N_i];
@@ -10089,9 +10090,9 @@ Labile detritus in the water column
 	bm->DebugFluxInfo[DLguild_id][loss_id] = bm->DetritusLost[wc_id][DLdet_id];
 
 /**
-Labile detritus in sediment. 
+Labile detritus in sediment.
 **/
-	smNETFLUX[Lab_Det_N_i] += bm->DetritusProd[sed_id][DLdet_id] 
+	smNETFLUX[Lab_Det_N_i] += bm->DetritusProd[sed_id][DLdet_id]
 		- bm->DetritusLost[sed_id][DLdet_id];
 
 	bm->DebugInfo[bm->K_num_tot_sp+1][epi_id][DiagnostDLsed_id] = smNETFLUX[Lab_Det_N_i];
@@ -10109,11 +10110,11 @@ Refractory Detritus in the water column
 	bm->DebugInfo[bm->K_num_tot_sp+1][epi_id][DiagnostDR_id] = NETFLUX[Ref_Det_N_i];
 
 	bm->DebugFluxInfo[DRguild_id][gain_id] = bm->DetritusProd[wc_id][DRdet_id];
-	bm->DebugFluxInfo[DRguild_id][loss_id] = bm->DetritusLost[wc_id][DRdet_id] 
+	bm->DebugFluxInfo[DRguild_id][loss_id] = bm->DetritusLost[wc_id][DRdet_id]
 		+ (BFFtransDR + BFStransDR + BFDtransDR) / wcLayerThick;
 
 /**
-Refractory Detritus in the sediment. Material from discarded benthic invertebrate and primary 
+Refractory Detritus in the sediment. Material from discarded benthic invertebrate and primary
 producer bycatch is deposited in refractory detritus as little available biomass involved.
 **/
 	smNETFLUX[Ref_Det_N_i] += (BFFtransDR + BFStransDR + BFDtransDR) / smLayerThick
@@ -10148,32 +10149,32 @@ Oxygen in sediment - added here not in PPBIM
 /**
 Detrital Si in Sediment
 **/
-	smNETFLUX[Det_Si_i] += (bm->INVERT_PREYeaten[PLinv_id] + bm->INVERT_PREYeaten[MBinv_id] 
+	smNETFLUX[Det_Si_i] += (bm->INVERT_PREYeaten[PLinv_id] + bm->INVERT_PREYeaten[MBinv_id]
 		+ bm->INVERT_PREYeaten[MBwcinv_id] + MBdead) * X_SiN;
 
-	bm->DebugFluxInfo[DSisedguild_id][gain_id] = (bm->INVERT_PREYeaten[PLinv_id] + bm->INVERT_PREYeaten[MBinv_id] 
+	bm->DebugFluxInfo[DSisedguild_id][gain_id] = (bm->INVERT_PREYeaten[PLinv_id] + bm->INVERT_PREYeaten[MBinv_id]
 		+ bm->INVERT_PREYeaten[MBwcinv_id] + MBdead) * X_SiN;
 
 	if( it_count == 1){
 /**
 Carrion in the water column (settling from above usually)
 **/
-		NETFLUX[Carrion_N_i] += - bm->INVERT_PREYeaten[DCinv_id] 
+		NETFLUX[Carrion_N_i] += - bm->INVERT_PREYeaten[DCinv_id]
 			+ bm->DetritusProd[wc_id][DCdet_id] - bm->DetritusLost[wc_id][DCdet_id];
 
 		bm->DebugFluxInfo[DCguild_id][gain_id] = bm->DetritusProd[wc_id][DCdet_id];
-		bm->DebugFluxInfo[DCguild_id][loss_id] = bm->DetritusLost[wc_id][DCdet_id] 
+		bm->DebugFluxInfo[DCguild_id][loss_id] = bm->DetritusLost[wc_id][DCdet_id]
 			+ bm->INVERT_PREYeaten[DCinv_id];
 
 /**
-Carrion in the sediments carcasses of discarded vertebrate and cephalopod bycatch is 
+Carrion in the sediments carcasses of discarded vertebrate and cephalopod bycatch is
 deposited here as sink quickly.
 **/
 		smNETFLUX[Carrion_N_i] += - bm->INVERT_PREYeaten[DCsedinv_id]
 			+ bm->DetritusProd[sed_id][DCdet_id] - bm->DetritusLost[sed_id][DCdet_id];;
 
 		bm->DebugFluxInfo[DCguild_id][gain_id] = bm->DetritusProd[sed_id][DCdet_id];
-		bm->DebugFluxInfo[DCguild_id][loss_id] = bm->DetritusLost[sed_id][DCdet_id] 
+		bm->DebugFluxInfo[DCguild_id][loss_id] = bm->DetritusLost[sed_id][DCdet_id]
 			+ bm->INVERT_PREYeaten[DCsedinv_id];
 
 /**
@@ -10181,7 +10182,7 @@ Large carnivorous zooplankton in the water column
 **/
 		NETFLUX[Carniv_Zoo_N_i] += - bm->INVERT_PREYeaten[ZLinv_id];
 
-		bm->DebugFluxInfo[ZLguild_id][loss_id] = bm->INVERT_PREYeaten[ZLinv_id]; 
+		bm->DebugFluxInfo[ZLguild_id][loss_id] = bm->INVERT_PREYeaten[ZLinv_id];
 
 /**
 Gelatinous zooplankton in the water column
@@ -10193,10 +10194,10 @@ Gelatinous zooplankton in the water column
 
 /**
 Cephalopods
-**/	
+**/
 		flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
 		flagjuv_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-		
+
 		if(flagjuv_sp && !flag_sp){
 			jCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id];
 			aCEPgraze_eaten = 0;
@@ -10220,10 +10221,10 @@ Cephalopods
 
 /**
 Prawns
-**/	
+**/
 		flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
 		flagjuv_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
-		
+
 		if(flagjuv_sp && !flag_sp){
 			jPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id];
 			aPWNgraze_eaten = 0;
@@ -10234,7 +10235,7 @@ Prawns
 			jPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * jPWN / (jPWN + aPWN + small);
 			aPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * aPWN / (jPWN + aPWN + small);
 		}
-		
+
 		NETFLUX[Prawn_N1_i] += jPWNgrowth - jPWNmortality - jPWNgraze_eaten;
 		NETFLUX[Prawn_N2_i] += aPWNgrowth - aPWNmortality - aPWNgraze_eaten;
 
@@ -10247,7 +10248,7 @@ Prawns
 /**
 Benthic grazers (epifauna)
 **/
-		epiNETFLUX[Benthic_grazer_N_i] = BGgrowth - BGmortality - BGdead 
+		epiNETFLUX[Benthic_grazer_N_i] = BGgrowth - BGmortality - BGdead
 			- bm->INVERT_PREYeaten[BGinv_id];
 
 		bm->DebugFluxInfo[BGguild_id][gain_id] = BGgrowth;
@@ -10301,7 +10302,7 @@ Infaunal carnivores in the sediment
 
 		bm->DebugFluxInfo[BCguild_id][loss_id] = bm->INVERT_PREYeaten[BCinv_id];
 
-/** 
+/**
 Vertebrate fluxes
 **/
 
@@ -10321,7 +10322,7 @@ Vertebrate fluxes
 		if(bm->debug && ((bm->debug > debug_biom) && (bm->which_check < bm->K_num_vert_sp) && (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox) && (bm->dayt > bm->checkstart))){
 			fprintf(llogfp,"day: %e, box: %d, layer %d, ", bm->dayt, bm->current_box, bm->current_layer);
 			for(guild=0; guild<bm->K_num_cohorts; guild++){
-				fprintf(llogfp, "epi %s grow-SN%d %e growRN%d %e dead-%d %e eaten-%d %e\n", 
+				fprintf(llogfp, "epi %s grow-SN%d %e growRN%d %e dead-%d %e eaten-%d %e\n",
 					bm->spNAME[bm->which_check], guild, VERTgrow[bm->which_check][guild][SN_id], guild, VERTgrow[bm->which_check][guild][RN_id], guild, VERTdead[bm->which_check][guild], guild, bm->VERT_PREYeaten[bm->which_check][guild]);
 			}
 		}
@@ -11533,16 +11534,16 @@ Vertebrate biomasses
 		Pool[Mesopel_M_Fish_N_i] = TotVERT[FMM_id];
 		Pool[Mesopel_N_Fish_N_i] = TotVERT[FMN_id];
 		Pool[Benthopel_Fish_N_i] = TotVERT[FBP_id];
-		Pool[Demersal_S_Fish_N_i] = TotVERT[FDS_id];	
-		Pool[Demersal_D_Fish_N_i] = TotVERT[FDD_id];		
-		Pool[Demersal_B_Fish_N_i] = TotVERT[FDB_id];	
-		Pool[Demersal_DC_Fish_N_i] = TotVERT[FDC_id];	
-		Pool[Demersal_O_Fish_N_i] = TotVERT[FDO_id];	
-		Pool[Demersal_E_Fish_N_i] = TotVERT[FDE_id];	
-		Pool[Demersal_F_Fish_N_i] = TotVERT[FDF_id];	
-		Pool[Demersal_P_Fish_N_i] = TotVERT[FDP_id];	
-		Pool[Demersal_M_Fish_N_i] = TotVERT[FDM_id];	
-		Pool[Shark_P_N_i] = TotVERT[SHP_id];	
+		Pool[Demersal_S_Fish_N_i] = TotVERT[FDS_id];
+		Pool[Demersal_D_Fish_N_i] = TotVERT[FDD_id];
+		Pool[Demersal_B_Fish_N_i] = TotVERT[FDB_id];
+		Pool[Demersal_DC_Fish_N_i] = TotVERT[FDC_id];
+		Pool[Demersal_O_Fish_N_i] = TotVERT[FDO_id];
+		Pool[Demersal_E_Fish_N_i] = TotVERT[FDE_id];
+		Pool[Demersal_F_Fish_N_i] = TotVERT[FDF_id];
+		Pool[Demersal_P_Fish_N_i] = TotVERT[FDP_id];
+		Pool[Demersal_M_Fish_N_i] = TotVERT[FDM_id];
+		Pool[Shark_P_N_i] = TotVERT[SHP_id];
 		Pool[Shark_D_N_i] = TotVERT[SHD_id];
 		Pool[Shark_C_N_i] = TotVERT[SHC_id];
 		Pool[Shark_B_N_i] = TotVERT[SHB_id];
@@ -11562,7 +11563,7 @@ Vertebrate biomasses
 			for(guild=BFSguild_id; guild<bm->K_num_impacted_sp; guild++){
 				if((guild != ZLguild_id) && (guild != ZGguild_id) && (guild != PWNguild_id)){
 					/* Guild test required so don't recount the three groups with IDs mixed in with benthic groups
-					   (these groups are already dealt with in WaterColumnBox()) 
+					   (these groups are already dealt with in WaterColumnBox())
 					*/
 					bm->totdiscards[guild] = 0;
 					for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -11573,7 +11574,7 @@ Vertebrate biomasses
 			for(guild=BFScat_id; guild<bm->K_num_fished_sp; guild++){
 				if((guild != ZLcat_id) && (guild != ZGcat_id)){
 					/* Cat_id test required so don't recount the two groups with IDs mixed in with benthic groups
-					   (these groups are already dealt with in WaterColumnBox()) 
+					   (these groups are already dealt with in WaterColumnBox())
 					*/
 					bm->totcatch[guild] = 0;
 					for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -11582,14 +11583,14 @@ Vertebrate biomasses
 				}
 			}
 /**
-Fishery landings - Accumulate total catch and discards of sediment and epibenthic groups for the record period 
+Fishery landings - Accumulate total catch and discards of sediment and epibenthic groups for the record period
 
 Some of these use to be stored in the sediments or overloaded, but now promoted many to individual
-entries so get output data of correct resolution 
-			
+entries so get output data of correct resolution
+
 All converted from mg N to t
 */
-			
+
 			/* Store catch */
 			FstatPool[BD_Catch_FC4_i] += bm->Catch[bm->current_box][BDcat_id][BDdredge_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[BD_Catch_FC22_i] += bm->Catch[bm->current_box][BDcat_id][BDdive_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
@@ -11606,123 +11607,123 @@ All converted from mg N to t
 			FstatPool[BML_Catch_FC22_i] += bm->Catch[bm->current_box][BMLcat_id][BMLdive_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[BML_Catch_FC26_i] += bm->Catch[bm->current_box][BMLcat_id][BMLptrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[MA_Catch_FC32_i] += bm->Catch[bm->current_box][MAcat_id][MAmow_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
-			
+
 			/* Store discards */
-			FstatPool[BC_Discards_FC12_i] += bm->Discards[bm->current_box][BCguild_id][BCtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BC_Discards_FC14_i] += bm->Discards[bm->current_box][BCguild_id][BCtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BC_Discards_FC15_i] += bm->Discards[bm->current_box][BCguild_id][BCtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BC_Discards_FC16_i] += bm->Discards[bm->current_box][BCguild_id][BCtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BC_Discards_FC26_i] += bm->Discards[bm->current_box][BCguild_id][BCptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BC_Discards_FC27_i] += bm->Discards[bm->current_box][BCguild_id][BCtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BC_Discards_FC29_i] += bm->Discards[bm->current_box][BCguild_id][BCtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC4_i] += bm->Discards[bm->current_box][BDguild_id][BDdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC10_i] += bm->Discards[bm->current_box][BDguild_id][BDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC12_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC13_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC14_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC15_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC16_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC22_i] += bm->Discards[bm->current_box][BDguild_id][BDdive_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC26_i] += bm->Discards[bm->current_box][BDguild_id][BDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC27_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC29_i] += bm->Discards[bm->current_box][BDguild_id][BDtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BD_Discards_FC32_i] += bm->Discards[bm->current_box][BDguild_id][BDmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFS_Discards_FC4_i] += bm->Discards[bm->current_box][BFSguild_id][BFSdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFS_Discards_FC12_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFS_Discards_FC13_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFS_Discards_FC14_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFS_Discards_FC15_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFS_Discards_FC16_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFS_Discards_FC26_i] += bm->Discards[bm->current_box][BFSguild_id][BFSptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFS_Discards_FC27_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFS_Discards_FC29_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFF_Discards_FC4_i] += bm->Discards[bm->current_box][BFFguild_id][BFFdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFF_Discards_FC12_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFF_Discards_FC13_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFF_Discards_FC14_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFF_Discards_FC15_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFF_Discards_FC16_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFF_Discards_FC22_i] += bm->Discards[bm->current_box][BFFguild_id][BFFdive_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFF_Discards_FC26_i] += bm->Discards[bm->current_box][BFFguild_id][BFFptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFF_Discards_FC27_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFF_Discards_FC29_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFF_Discards_FC32_i] += bm->Discards[bm->current_box][BFFguild_id][BFFmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFD_Discards_FC4_i] += bm->Discards[bm->current_box][BFDguild_id][BFDdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFD_Discards_FC12_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFD_Discards_FC13_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFD_Discards_FC14_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFD_Discards_FC15_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFD_Discards_FC16_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFD_Discards_FC26_i] += bm->Discards[bm->current_box][BFDguild_id][BFDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFD_Discards_FC27_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BFD_Discards_FC29_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BG_Discards_FC4_i] += bm->Discards[bm->current_box][BGguild_id][BGdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BG_Discards_FC10_i] += bm->Discards[bm->current_box][BGguild_id][BGtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BG_Discards_FC12_i] += bm->Discards[bm->current_box][BGguild_id][BGtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BG_Discards_FC13_i] += bm->Discards[bm->current_box][BGguild_id][BGtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BG_Discards_FC14_i] += bm->Discards[bm->current_box][BGguild_id][BGtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BG_Discards_FC15_i] += bm->Discards[bm->current_box][BGguild_id][BGtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BG_Discards_FC16_i] += bm->Discards[bm->current_box][BGguild_id][BGtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BG_Discards_FC22_i] += bm->Discards[bm->current_box][BGguild_id][BGdive_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BG_Discards_FC26_i] += bm->Discards[bm->current_box][BGguild_id][BGptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BG_Discards_FC29_i] += bm->Discards[bm->current_box][BGguild_id][BGtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMD_Discards_FC4_i] += bm->Discards[bm->current_box][BMDguild_id][BMDdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMD_Discards_FC10_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMD_Discards_FC11_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMD_Discards_FC12_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMD_Discards_FC13_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMD_Discards_FC14_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMD_Discards_FC15_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMD_Discards_FC16_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMD_Discards_FC26_i] += bm->Discards[bm->current_box][BMDguild_id][BMDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMD_Discards_FC29_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC4_i] += bm->Discards[bm->current_box][BMSguild_id][BMSdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC10_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC11_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC12_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC13_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC14_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC15_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC16_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC22_i] += bm->Discards[bm->current_box][BMSguild_id][BMSdive_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC26_i] += bm->Discards[bm->current_box][BMSguild_id][BMSptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC27_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BMS_Discards_FC29_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC4_i] += bm->Discards[bm->current_box][BMLguild_id][BMLdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC10_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC11_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC12_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC13_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC14_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC15_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC16_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC22_i] += bm->Discards[bm->current_box][BMLguild_id][BMLdive_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC26_i] += bm->Discards[bm->current_box][BMLguild_id][BMLptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC29_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[BML_Discards_FC32_i] += bm->Discards[bm->current_box][BMLguild_id][BMLmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MA_Discards_FC4_i] += bm->Discards[bm->current_box][MAguild_id][MAdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MA_Discards_FC12_i] += bm->Discards[bm->current_box][MAguild_id][MAtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MA_Discards_FC14_i] += bm->Discards[bm->current_box][MAguild_id][MAtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MA_Discards_FC15_i] += bm->Discards[bm->current_box][MAguild_id][MAtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MA_Discards_FC16_i] += bm->Discards[bm->current_box][MAguild_id][MAtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MA_Discards_FC26_i] += bm->Discards[bm->current_box][MAguild_id][MAptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MA_Discards_FC29_i] += bm->Discards[bm->current_box][MAguild_id][MAtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MB_Discards_FC12_i] += bm->Discards[bm->current_box][MBguild_id][MBtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MB_Discards_FC14_i] += bm->Discards[bm->current_box][MBguild_id][MBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MB_Discards_FC15_i] += bm->Discards[bm->current_box][MBguild_id][MBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MB_Discards_FC16_i] += bm->Discards[bm->current_box][MBguild_id][MBtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MB_Discards_FC26_i] += bm->Discards[bm->current_box][MBguild_id][MBptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MB_Discards_FC27_i] += bm->Discards[bm->current_box][MBguild_id][MBtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[MB_Discards_FC29_i] += bm->Discards[bm->current_box][MBguild_id][MBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SG_Discards_FC4_i] += bm->Discards[bm->current_box][SGguild_id][SGdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SG_Discards_FC12_i] += bm->Discards[bm->current_box][SGguild_id][SGtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SG_Discards_FC14_i] += bm->Discards[bm->current_box][SGguild_id][SGtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SG_Discards_FC15_i] += bm->Discards[bm->current_box][SGguild_id][SGtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SG_Discards_FC16_i] += bm->Discards[bm->current_box][SGguild_id][SGtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SG_Discards_FC26_i] += bm->Discards[bm->current_box][SGguild_id][SGptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SG_Discards_FC27_i] += bm->Discards[bm->current_box][SGguild_id][SGtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			FstatPool[SG_Discards_FC29_i] += bm->Discards[bm->current_box][SGguild_id][SGtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;	
-			
+			FstatPool[BC_Discards_FC12_i] += bm->Discards[bm->current_box][BCguild_id][BCtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BC_Discards_FC14_i] += bm->Discards[bm->current_box][BCguild_id][BCtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BC_Discards_FC15_i] += bm->Discards[bm->current_box][BCguild_id][BCtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BC_Discards_FC16_i] += bm->Discards[bm->current_box][BCguild_id][BCtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BC_Discards_FC26_i] += bm->Discards[bm->current_box][BCguild_id][BCptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BC_Discards_FC27_i] += bm->Discards[bm->current_box][BCguild_id][BCtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BC_Discards_FC29_i] += bm->Discards[bm->current_box][BCguild_id][BCtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC4_i] += bm->Discards[bm->current_box][BDguild_id][BDdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC10_i] += bm->Discards[bm->current_box][BDguild_id][BDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC12_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC13_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC14_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC15_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC16_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC22_i] += bm->Discards[bm->current_box][BDguild_id][BDdive_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC26_i] += bm->Discards[bm->current_box][BDguild_id][BDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC27_i] += bm->Discards[bm->current_box][BDguild_id][BDtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC29_i] += bm->Discards[bm->current_box][BDguild_id][BDtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BD_Discards_FC32_i] += bm->Discards[bm->current_box][BDguild_id][BDmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFS_Discards_FC4_i] += bm->Discards[bm->current_box][BFSguild_id][BFSdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFS_Discards_FC12_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFS_Discards_FC13_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFS_Discards_FC14_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFS_Discards_FC15_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFS_Discards_FC16_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFS_Discards_FC26_i] += bm->Discards[bm->current_box][BFSguild_id][BFSptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFS_Discards_FC27_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFS_Discards_FC29_i] += bm->Discards[bm->current_box][BFSguild_id][BFStrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFF_Discards_FC4_i] += bm->Discards[bm->current_box][BFFguild_id][BFFdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFF_Discards_FC12_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFF_Discards_FC13_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFF_Discards_FC14_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFF_Discards_FC15_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFF_Discards_FC16_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFF_Discards_FC22_i] += bm->Discards[bm->current_box][BFFguild_id][BFFdive_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFF_Discards_FC26_i] += bm->Discards[bm->current_box][BFFguild_id][BFFptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFF_Discards_FC27_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFF_Discards_FC29_i] += bm->Discards[bm->current_box][BFFguild_id][BFFtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFF_Discards_FC32_i] += bm->Discards[bm->current_box][BFFguild_id][BFFmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFD_Discards_FC4_i] += bm->Discards[bm->current_box][BFDguild_id][BFDdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFD_Discards_FC12_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFD_Discards_FC13_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFD_Discards_FC14_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFD_Discards_FC15_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFD_Discards_FC16_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFD_Discards_FC26_i] += bm->Discards[bm->current_box][BFDguild_id][BFDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFD_Discards_FC27_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BFD_Discards_FC29_i] += bm->Discards[bm->current_box][BFDguild_id][BFDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BG_Discards_FC4_i] += bm->Discards[bm->current_box][BGguild_id][BGdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BG_Discards_FC10_i] += bm->Discards[bm->current_box][BGguild_id][BGtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BG_Discards_FC12_i] += bm->Discards[bm->current_box][BGguild_id][BGtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BG_Discards_FC13_i] += bm->Discards[bm->current_box][BGguild_id][BGtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BG_Discards_FC14_i] += bm->Discards[bm->current_box][BGguild_id][BGtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BG_Discards_FC15_i] += bm->Discards[bm->current_box][BGguild_id][BGtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BG_Discards_FC16_i] += bm->Discards[bm->current_box][BGguild_id][BGtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BG_Discards_FC22_i] += bm->Discards[bm->current_box][BGguild_id][BGdive_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BG_Discards_FC26_i] += bm->Discards[bm->current_box][BGguild_id][BGptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BG_Discards_FC29_i] += bm->Discards[bm->current_box][BGguild_id][BGtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMD_Discards_FC4_i] += bm->Discards[bm->current_box][BMDguild_id][BMDdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMD_Discards_FC10_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMD_Discards_FC11_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMD_Discards_FC12_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMD_Discards_FC13_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMD_Discards_FC14_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMD_Discards_FC15_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMD_Discards_FC16_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMD_Discards_FC26_i] += bm->Discards[bm->current_box][BMDguild_id][BMDptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMD_Discards_FC29_i] += bm->Discards[bm->current_box][BMDguild_id][BMDtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC4_i] += bm->Discards[bm->current_box][BMSguild_id][BMSdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC10_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC11_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC12_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC13_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC14_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC15_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC16_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl6_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC22_i] += bm->Discards[bm->current_box][BMSguild_id][BMSdive_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC26_i] += bm->Discards[bm->current_box][BMSguild_id][BMSptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC27_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BMS_Discards_FC29_i] += bm->Discards[bm->current_box][BMSguild_id][BMStrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC4_i] += bm->Discards[bm->current_box][BMLguild_id][BMLdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC10_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC11_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrap2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC12_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC13_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC14_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC15_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC16_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC22_i] += bm->Discards[bm->current_box][BMLguild_id][BMLdive_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC26_i] += bm->Discards[bm->current_box][BMLguild_id][BMLptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC29_i] += bm->Discards[bm->current_box][BMLguild_id][BMLtrap3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[BML_Discards_FC32_i] += bm->Discards[bm->current_box][BMLguild_id][BMLmow_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MA_Discards_FC4_i] += bm->Discards[bm->current_box][MAguild_id][MAdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MA_Discards_FC12_i] += bm->Discards[bm->current_box][MAguild_id][MAtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MA_Discards_FC14_i] += bm->Discards[bm->current_box][MAguild_id][MAtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MA_Discards_FC15_i] += bm->Discards[bm->current_box][MAguild_id][MAtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MA_Discards_FC16_i] += bm->Discards[bm->current_box][MAguild_id][MAtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MA_Discards_FC26_i] += bm->Discards[bm->current_box][MAguild_id][MAptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MA_Discards_FC29_i] += bm->Discards[bm->current_box][MAguild_id][MAtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MB_Discards_FC12_i] += bm->Discards[bm->current_box][MBguild_id][MBtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MB_Discards_FC14_i] += bm->Discards[bm->current_box][MBguild_id][MBtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MB_Discards_FC15_i] += bm->Discards[bm->current_box][MBguild_id][MBtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MB_Discards_FC16_i] += bm->Discards[bm->current_box][MBguild_id][MBtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MB_Discards_FC26_i] += bm->Discards[bm->current_box][MBguild_id][MBptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MB_Discards_FC27_i] += bm->Discards[bm->current_box][MBguild_id][MBtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[MB_Discards_FC29_i] += bm->Discards[bm->current_box][MBguild_id][MBtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SG_Discards_FC4_i] += bm->Discards[bm->current_box][SGguild_id][SGdredge_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SG_Discards_FC12_i] += bm->Discards[bm->current_box][SGguild_id][SGtrawl2_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SG_Discards_FC14_i] += bm->Discards[bm->current_box][SGguild_id][SGtrawl4_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SG_Discards_FC15_i] += bm->Discards[bm->current_box][SGguild_id][SGtrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SG_Discards_FC16_i] += bm->Discards[bm->current_box][SGguild_id][SGtrawl5_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SG_Discards_FC26_i] += bm->Discards[bm->current_box][SGguild_id][SGptrawl_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SG_Discards_FC27_i] += bm->Discards[bm->current_box][SGguild_id][SGtrawl3_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+			FstatPool[SG_Discards_FC29_i] += bm->Discards[bm->current_box][SGguild_id][SGtrap_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+
 			/* Recreational Catches */
 			FstatPool[Tot_BC_RecCatch_i] += bm->RecCatch[bm->current_box][BCguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_BD_RecCatch_i] += bm->RecCatch[bm->current_box][BDguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
@@ -11736,7 +11737,7 @@ All converted from mg N to t
 			FstatPool[Tot_MA_RecCatch_i] += bm->RecCatch[bm->current_box][MAguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_SG_RecCatch_i] += bm->RecCatch[bm->current_box][SGguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_MB_RecCatch_i] += bm->RecCatch[bm->current_box][MBguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
-			
+
 			/* Total Catches */
 			FstatPool[Tot_BD_Catch_i] += bm->totcatch[BDcat_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_BFS_Catch_i] += bm->totcatch[BFScat_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
@@ -11745,7 +11746,7 @@ All converted from mg N to t
 			FstatPool[Tot_BMS_Catch_i] += bm->totcatch[BMScat_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_BML_Catch_i] += bm->totcatch[BMLcat_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_MA_Catch_i] += bm->totcatch[MAcat_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
-			
+
 			/* Total Discards */
 			FstatPool[Tot_BC_Discards_i] += bm->totdiscards[BCguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_BD_Discards_i] += bm->totdiscards[BDguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
@@ -11758,8 +11759,8 @@ All converted from mg N to t
 			FstatPool[Tot_BML_Discards_i] += bm->totdiscards[BMLguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_MA_Discards_i] += bm->totdiscards[MAguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[Tot_SG_Discards_i] += bm->totdiscards[SGguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
-			FstatPool[Tot_MB_Discards_i] += bm->totdiscards[MBguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;			
-		}	
+			FstatPool[Tot_MB_Discards_i] += bm->totdiscards[MBguild_id] * sec_in_tsz * bm->X_CN * mg_2_tonne;
+		}
 /**
 Diagnostic variables
 **/
@@ -11774,13 +11775,13 @@ Diagnostic variables
 
 		DiagNETFLUX[BenGrazerGrazing_i] = BGgrazeTot;
 		DiagNETFLUX[BenGrazerProdn_i] = BGgrowth;
-		
+
 		DiagNETFLUX[MacroZooShallowGrazing_i] = BMSgrazeTot;
 		DiagNETFLUX[MacroZooShallowProdn_i] = BMSgrowth;
-		
+
 		DiagNETFLUX[MegaZooGrazing_i] = BMLgrazeTot;
 		DiagNETFLUX[MegaZooProdn_i] = BMLgrowth;
-		
+
 		DiagNETFLUX[MacroZooDeepGrazing_i] = BMDgrazeTot;
 		DiagNETFLUX[MacroZooDeepProdn_i] = BMDgrowth;
 
@@ -11807,7 +11808,7 @@ Diagnostic variables
 			DiagNETFLUX[Planktiv_L_Fish8_Growth_i] += VERTgrow[FPL_id][7][SN_id] + VERTgrow[FPL_id][7][RN_id];
 			DiagNETFLUX[Planktiv_L_Fish9_Growth_i] += VERTgrow[FPL_id][8][SN_id] + VERTgrow[FPL_id][8][RN_id];
 			DiagNETFLUX[Planktiv_L_Fish10_Growth_i] += VERTgrow[FPL_id][9][SN_id] + VERTgrow[FPL_id][9][RN_id];
-		
+
 			DiagNETFLUX[Planktiv_S_Fish1_Eat_i] += VERTgrazeLive[FPS_id][0];
 			DiagNETFLUX[Planktiv_S_Fish2_Eat_i] += VERTgrazeLive[FPS_id][1];
 			DiagNETFLUX[Planktiv_S_Fish3_Eat_i] += VERTgrazeLive[FPS_id][2];
@@ -11828,7 +11829,7 @@ Diagnostic variables
 			DiagNETFLUX[Planktiv_S_Fish8_Growth_i] += VERTgrow[FPS_id][7][SN_id] + VERTgrow[FPS_id][7][RN_id];
 			DiagNETFLUX[Planktiv_S_Fish9_Growth_i] += VERTgrow[FPS_id][8][SN_id] + VERTgrow[FPS_id][8][RN_id];
 			DiagNETFLUX[Planktiv_S_Fish10_Growth_i] += VERTgrow[FPS_id][9][SN_id] + VERTgrow[FPS_id][9][RN_id];
-			
+
 			DiagNETFLUX[Planktiv_O_Fish1_Eat_i] += VERTgrazeLive[FPO_id][0];
 			DiagNETFLUX[Planktiv_O_Fish2_Eat_i] += VERTgrazeLive[FPO_id][1];
 			DiagNETFLUX[Planktiv_O_Fish3_Eat_i] += VERTgrazeLive[FPO_id][2];
@@ -11849,7 +11850,7 @@ Diagnostic variables
 			DiagNETFLUX[Planktiv_O_Fish8_Growth_i] += VERTgrow[FPO_id][7][SN_id] + VERTgrow[FPO_id][7][RN_id];
 			DiagNETFLUX[Planktiv_O_Fish9_Growth_i] += VERTgrow[FPO_id][8][SN_id] + VERTgrow[FPO_id][8][RN_id];
 			DiagNETFLUX[Planktiv_O_Fish10_Growth_i] += VERTgrow[FPO_id][9][SN_id] + VERTgrow[FPO_id][9][RN_id];
-		
+
 			DiagNETFLUX[Pisciv_D_Fish1_Eat_i] += VERTgrazeLive[FVD_id][0];
 			DiagNETFLUX[Pisciv_D_Fish2_Eat_i] += VERTgrazeLive[FVD_id][1];
 			DiagNETFLUX[Pisciv_D_Fish3_Eat_i] += VERTgrazeLive[FVD_id][2];
@@ -11933,7 +11934,7 @@ Diagnostic variables
 			DiagNETFLUX[Pisciv_T_Fish8_Growth_i] += VERTgrow[FVT_id][7][SN_id] + VERTgrow[FVT_id][7][RN_id];
 			DiagNETFLUX[Pisciv_T_Fish9_Growth_i] += VERTgrow[FVT_id][8][SN_id] + VERTgrow[FVT_id][8][RN_id];
 			DiagNETFLUX[Pisciv_T_Fish10_Growth_i] += VERTgrow[FVT_id][9][SN_id] + VERTgrow[FVT_id][9][RN_id];
-			
+
 			DiagNETFLUX[Pisciv_B_Fish1_Eat_i] += VERTgrazeLive[FVB_id][0];
 			DiagNETFLUX[Pisciv_B_Fish2_Eat_i] += VERTgrazeLive[FVB_id][1];
 			DiagNETFLUX[Pisciv_B_Fish3_Eat_i] += VERTgrazeLive[FVB_id][2];
@@ -11954,7 +11955,7 @@ Diagnostic variables
 			DiagNETFLUX[Pisciv_B_Fish8_Growth_i] += VERTgrow[FVB_id][7][SN_id] + VERTgrow[FVB_id][7][RN_id];
 			DiagNETFLUX[Pisciv_B_Fish9_Growth_i] += VERTgrow[FVB_id][8][SN_id] + VERTgrow[FVB_id][8][RN_id];
 			DiagNETFLUX[Pisciv_B_Fish10_Growth_i] += VERTgrow[FVB_id][9][SN_id] + VERTgrow[FVB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Pisciv_O_Fish1_Eat_i] += VERTgrazeLive[FVO_id][0];
 			DiagNETFLUX[Pisciv_O_Fish2_Eat_i] += VERTgrazeLive[FVO_id][1];
 			DiagNETFLUX[Pisciv_O_Fish3_Eat_i] += VERTgrazeLive[FVO_id][2];
@@ -11975,7 +11976,7 @@ Diagnostic variables
 			DiagNETFLUX[Pisciv_O_Fish8_Growth_i] += VERTgrow[FVO_id][7][SN_id] + VERTgrow[FVO_id][7][RN_id];
 			DiagNETFLUX[Pisciv_O_Fish9_Growth_i] += VERTgrow[FVO_id][8][SN_id] + VERTgrow[FVO_id][8][RN_id];
 			DiagNETFLUX[Pisciv_O_Fish10_Growth_i] += VERTgrow[FVO_id][9][SN_id] + VERTgrow[FVO_id][9][RN_id];
-			
+
 			DiagNETFLUX[Mesopel_M_Fish1_Eat_i] += VERTgrazeLive[FMM_id][0];
 			DiagNETFLUX[Mesopel_M_Fish2_Eat_i] += VERTgrazeLive[FMM_id][1];
 			DiagNETFLUX[Mesopel_M_Fish3_Eat_i] += VERTgrazeLive[FMM_id][2];
@@ -11996,7 +11997,7 @@ Diagnostic variables
 			DiagNETFLUX[Mesopel_M_Fish8_Growth_i] += VERTgrow[FMM_id][7][SN_id] + VERTgrow[FMM_id][7][RN_id];
 			DiagNETFLUX[Mesopel_M_Fish9_Growth_i] += VERTgrow[FMM_id][8][SN_id] + VERTgrow[FMM_id][8][RN_id];
 			DiagNETFLUX[Mesopel_M_Fish10_Growth_i] += VERTgrow[FMM_id][9][SN_id] + VERTgrow[FMM_id][9][RN_id];
-			
+
 			DiagNETFLUX[Mesopel_N_Fish1_Eat_i] += VERTgrazeLive[FMN_id][0];
 			DiagNETFLUX[Mesopel_N_Fish2_Eat_i] += VERTgrazeLive[FMN_id][1];
 			DiagNETFLUX[Mesopel_N_Fish3_Eat_i] += VERTgrazeLive[FMN_id][2];
@@ -12017,7 +12018,7 @@ Diagnostic variables
 			DiagNETFLUX[Mesopel_N_Fish8_Growth_i] += VERTgrow[FMN_id][7][SN_id] + VERTgrow[FMN_id][7][RN_id];
 			DiagNETFLUX[Mesopel_N_Fish9_Growth_i] += VERTgrow[FMN_id][8][SN_id] + VERTgrow[FMN_id][8][RN_id];
 			DiagNETFLUX[Mesopel_N_Fish10_Growth_i] += VERTgrow[FMN_id][9][SN_id] + VERTgrow[FMN_id][9][RN_id];
-			
+
 			DiagNETFLUX[Benthopel_Fish1_Eat_i] += VERTgrazeLive[FBP_id][0];
 			DiagNETFLUX[Benthopel_Fish2_Eat_i] += VERTgrazeLive[FBP_id][1];
 			DiagNETFLUX[Benthopel_Fish3_Eat_i] += VERTgrazeLive[FBP_id][2];
@@ -12038,7 +12039,7 @@ Diagnostic variables
 			DiagNETFLUX[Benthopel_Fish8_Growth_i] += VERTgrow[FBP_id][7][SN_id] + VERTgrow[FBP_id][7][RN_id];
 			DiagNETFLUX[Benthopel_Fish9_Growth_i] += VERTgrow[FBP_id][8][SN_id] + VERTgrow[FBP_id][8][RN_id];
 			DiagNETFLUX[Benthopel_Fish10_Growth_i] += VERTgrow[FBP_id][9][SN_id] + VERTgrow[FBP_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_D_Fish1_Eat_i] += VERTgrazeLive[FDD_id][0];
 			DiagNETFLUX[Demersal_D_Fish2_Eat_i] += VERTgrazeLive[FDD_id][1];
 			DiagNETFLUX[Demersal_D_Fish3_Eat_i] += VERTgrazeLive[FDD_id][2];
@@ -12059,7 +12060,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_D_Fish8_Growth_i] += VERTgrow[FDD_id][7][SN_id] + VERTgrow[FDD_id][7][RN_id];
 			DiagNETFLUX[Demersal_D_Fish9_Growth_i] += VERTgrow[FDD_id][8][SN_id] + VERTgrow[FDD_id][8][RN_id];
 			DiagNETFLUX[Demersal_D_Fish10_Growth_i] += VERTgrow[FDD_id][9][SN_id] + VERTgrow[FDD_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_S_Fish1_Eat_i] += VERTgrazeLive[FDS_id][0];
 			DiagNETFLUX[Demersal_S_Fish2_Eat_i] += VERTgrazeLive[FDS_id][1];
 			DiagNETFLUX[Demersal_S_Fish3_Eat_i] += VERTgrazeLive[FDS_id][2];
@@ -12080,7 +12081,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_S_Fish8_Growth_i] += VERTgrow[FDS_id][7][SN_id] + VERTgrow[FDS_id][7][RN_id];
 			DiagNETFLUX[Demersal_S_Fish9_Growth_i] += VERTgrow[FDS_id][8][SN_id] + VERTgrow[FDS_id][8][RN_id];
 			DiagNETFLUX[Demersal_S_Fish10_Growth_i] += VERTgrow[FDS_id][9][SN_id] + VERTgrow[FDS_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_B_Fish1_Eat_i] += VERTgrazeLive[FDB_id][0];
 			DiagNETFLUX[Demersal_B_Fish2_Eat_i] += VERTgrazeLive[FDB_id][1];
 			DiagNETFLUX[Demersal_B_Fish3_Eat_i] += VERTgrazeLive[FDB_id][2];
@@ -12101,7 +12102,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_B_Fish8_Growth_i] += VERTgrow[FDB_id][7][SN_id] + VERTgrow[FDB_id][7][RN_id];
 			DiagNETFLUX[Demersal_B_Fish9_Growth_i] += VERTgrow[FDB_id][8][SN_id] + VERTgrow[FDB_id][8][RN_id];
 			DiagNETFLUX[Demersal_B_Fish10_Growth_i] += VERTgrow[FDB_id][9][SN_id] + VERTgrow[FDB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_DC_Fish1_Eat_i] += VERTgrazeLive[FDC_id][0];
 			DiagNETFLUX[Demersal_DC_Fish2_Eat_i] += VERTgrazeLive[FDC_id][1];
 			DiagNETFLUX[Demersal_DC_Fish3_Eat_i] += VERTgrazeLive[FDC_id][2];
@@ -12122,7 +12123,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_DC_Fish8_Growth_i] += VERTgrow[FDC_id][7][SN_id] + VERTgrow[FDC_id][7][RN_id];
 			DiagNETFLUX[Demersal_DC_Fish9_Growth_i] += VERTgrow[FDC_id][8][SN_id] + VERTgrow[FDC_id][8][RN_id];
 			DiagNETFLUX[Demersal_DC_Fish10_Growth_i] += VERTgrow[FDC_id][9][SN_id] + VERTgrow[FDC_id][9][RN_id];
-				
+
 			DiagNETFLUX[Demersal_O_Fish1_Eat_i] += VERTgrazeLive[FDO_id][0];
 			DiagNETFLUX[Demersal_O_Fish2_Eat_i] += VERTgrazeLive[FDO_id][1];
 			DiagNETFLUX[Demersal_O_Fish3_Eat_i] += VERTgrazeLive[FDO_id][2];
@@ -12143,7 +12144,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_O_Fish8_Growth_i] += VERTgrow[FDO_id][7][SN_id] + VERTgrow[FDO_id][7][RN_id];
 			DiagNETFLUX[Demersal_O_Fish9_Growth_i] += VERTgrow[FDO_id][8][SN_id] + VERTgrow[FDO_id][8][RN_id];
 			DiagNETFLUX[Demersal_O_Fish10_Growth_i] += VERTgrow[FDO_id][9][SN_id] + VERTgrow[FDO_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_F_Fish1_Eat_i] += VERTgrazeLive[FDF_id][0];
 			DiagNETFLUX[Demersal_F_Fish2_Eat_i] += VERTgrazeLive[FDF_id][1];
 			DiagNETFLUX[Demersal_F_Fish3_Eat_i] += VERTgrazeLive[FDF_id][2];
@@ -12164,7 +12165,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_F_Fish8_Growth_i] += VERTgrow[FDF_id][7][SN_id] + VERTgrow[FDF_id][7][RN_id];
 			DiagNETFLUX[Demersal_F_Fish9_Growth_i] += VERTgrow[FDF_id][8][SN_id] + VERTgrow[FDF_id][8][RN_id];
 			DiagNETFLUX[Demersal_F_Fish10_Growth_i] += VERTgrow[FDF_id][9][SN_id] + VERTgrow[FDF_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_E_Fish1_Eat_i] += VERTgrazeLive[FDE_id][0];
 			DiagNETFLUX[Demersal_E_Fish2_Eat_i] += VERTgrazeLive[FDE_id][1];
 			DiagNETFLUX[Demersal_E_Fish3_Eat_i] += VERTgrazeLive[FDE_id][2];
@@ -12185,7 +12186,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_E_Fish8_Growth_i] += VERTgrow[FDE_id][7][SN_id] + VERTgrow[FDE_id][7][RN_id];
 			DiagNETFLUX[Demersal_E_Fish9_Growth_i] += VERTgrow[FDE_id][8][SN_id] + VERTgrow[FDE_id][8][RN_id];
 			DiagNETFLUX[Demersal_E_Fish10_Growth_i] += VERTgrow[FDE_id][9][SN_id] + VERTgrow[FDE_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_M_Fish1_Eat_i] += VERTgrazeLive[FDM_id][0];
 			DiagNETFLUX[Demersal_M_Fish2_Eat_i] += VERTgrazeLive[FDM_id][1];
 			DiagNETFLUX[Demersal_M_Fish3_Eat_i] += VERTgrazeLive[FDM_id][2];
@@ -12206,7 +12207,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_M_Fish8_Growth_i] += VERTgrow[FDM_id][7][SN_id] + VERTgrow[FDM_id][7][RN_id];
 			DiagNETFLUX[Demersal_M_Fish9_Growth_i] += VERTgrow[FDM_id][8][SN_id] + VERTgrow[FDM_id][8][RN_id];
 			DiagNETFLUX[Demersal_M_Fish10_Growth_i] += VERTgrow[FDM_id][9][SN_id] + VERTgrow[FDM_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_P_Fish1_Eat_i] += VERTgrazeLive[FDP_id][0];
 			DiagNETFLUX[Demersal_P_Fish2_Eat_i] += VERTgrazeLive[FDP_id][1];
 			DiagNETFLUX[Demersal_P_Fish3_Eat_i] += VERTgrazeLive[FDP_id][2];
@@ -12227,7 +12228,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_P_Fish8_Growth_i] += VERTgrow[FDP_id][7][SN_id] + VERTgrow[FDP_id][7][RN_id];
 			DiagNETFLUX[Demersal_P_Fish9_Growth_i] += VERTgrow[FDP_id][8][SN_id] + VERTgrow[FDP_id][8][RN_id];
 			DiagNETFLUX[Demersal_P_Fish10_Growth_i] += VERTgrow[FDP_id][9][SN_id] + VERTgrow[FDP_id][9][RN_id];
-			
+
 			DiagNETFLUX[Shark_P1_Eat_i] += VERTgrazeLive[SHP_id][0];
 			DiagNETFLUX[Shark_P2_Eat_i] += VERTgrazeLive[SHP_id][1];
 			DiagNETFLUX[Shark_P3_Eat_i] += VERTgrazeLive[SHP_id][2];
@@ -12248,7 +12249,7 @@ Diagnostic variables
 			DiagNETFLUX[Shark_P8_Growth_i] += VERTgrow[SHP_id][7][SN_id] + VERTgrow[SHP_id][7][RN_id];
 			DiagNETFLUX[Shark_P9_Growth_i] += VERTgrow[SHP_id][8][SN_id] + VERTgrow[SHP_id][8][RN_id];
 			DiagNETFLUX[Shark_P10_Growth_i] += VERTgrow[SHP_id][9][SN_id] + VERTgrow[SHP_id][9][RN_id];
-			
+
 			DiagNETFLUX[Shark_D1_Eat_i] += VERTgrazeLive[SHD_id][0];
 			DiagNETFLUX[Shark_D2_Eat_i] += VERTgrazeLive[SHD_id][1];
 			DiagNETFLUX[Shark_D3_Eat_i] += VERTgrazeLive[SHD_id][2];
@@ -12269,7 +12270,7 @@ Diagnostic variables
 			DiagNETFLUX[Shark_D8_Growth_i] += VERTgrow[SHD_id][7][SN_id] + VERTgrow[SHD_id][7][RN_id];
 			DiagNETFLUX[Shark_D9_Growth_i] += VERTgrow[SHD_id][8][SN_id] + VERTgrow[SHD_id][8][RN_id];
 			DiagNETFLUX[Shark_D10_Growth_i] += VERTgrow[SHD_id][9][SN_id] + VERTgrow[SHD_id][9][RN_id];
-			
+
 			DiagNETFLUX[Shark_C1_Eat_i] += VERTgrazeLive[SHC_id][0];
 			DiagNETFLUX[Shark_C2_Eat_i] += VERTgrazeLive[SHC_id][1];
 			DiagNETFLUX[Shark_C3_Eat_i] += VERTgrazeLive[SHC_id][2];
@@ -12350,7 +12351,7 @@ Diagnostic variables
 			DiagNETFLUX[SkateRay8_Growth_i] += VERTgrow[SSK_id][7][SN_id] + VERTgrow[SSK_id][7][RN_id];
 			DiagNETFLUX[SkateRay9_Growth_i] += VERTgrow[SSK_id][8][SN_id] + VERTgrow[SSK_id][8][RN_id];
 			DiagNETFLUX[SkateRay10_Growth_i] += VERTgrow[SSK_id][9][SN_id] + VERTgrow[SSK_id][9][RN_id];
-			
+
 			DiagNETFLUX[Reptile2_Eat_i] += VERTgrazeLive[REP_id][1];
 			DiagNETFLUX[Reptile3_Eat_i] += VERTgrazeLive[REP_id][2];
 			DiagNETFLUX[Reptile4_Eat_i] += VERTgrazeLive[REP_id][3];
@@ -12391,7 +12392,7 @@ Diagnostic variables
 			DiagNETFLUX[Seabird8_Growth_i] += VERTgrow[SB_id][7][SN_id] + VERTgrow[SB_id][7][RN_id];
 			DiagNETFLUX[Seabird9_Growth_i] += VERTgrow[SB_id][8][SN_id] + VERTgrow[SB_id][8][RN_id];
 			DiagNETFLUX[Seabird10_Growth_i] += VERTgrow[SB_id][9][SN_id] + VERTgrow[SB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Penguin1_Eat_i] += VERTgrazeLive[SP_id][0];
 			DiagNETFLUX[Penguin2_Eat_i] += VERTgrazeLive[SP_id][1];
 			DiagNETFLUX[Penguin3_Eat_i] += VERTgrazeLive[SP_id][2];
@@ -12433,7 +12434,7 @@ Diagnostic variables
 			DiagNETFLUX[Dugong8_Growth_i] += VERTgrow[WDG_id][7][SN_id] + VERTgrow[WDG_id][7][RN_id];
 			DiagNETFLUX[Dugong9_Growth_i] += VERTgrow[WDG_id][8][SN_id] + VERTgrow[WDG_id][8][RN_id];
 			DiagNETFLUX[Dugong10_Growth_i] += VERTgrow[WDG_id][9][SN_id] + VERTgrow[WDG_id][9][RN_id];
-			
+
 			DiagNETFLUX[Pinniped1_Eat_i] += VERTgrazeLive[PIN_id][0];
 			DiagNETFLUX[Pinniped2_Eat_i] += VERTgrazeLive[PIN_id][1];
 			DiagNETFLUX[Pinniped3_Eat_i] += VERTgrazeLive[PIN_id][2];
@@ -12454,7 +12455,7 @@ Diagnostic variables
 			DiagNETFLUX[Pinniped8_Growth_i] += VERTgrow[PIN_id][7][SN_id] + VERTgrow[PIN_id][7][RN_id];
 			DiagNETFLUX[Pinniped9_Growth_i] += VERTgrow[PIN_id][8][SN_id] + VERTgrow[PIN_id][8][RN_id];
 			DiagNETFLUX[Pinniped10_Growth_i] += VERTgrow[PIN_id][9][SN_id] + VERTgrow[PIN_id][9][RN_id];
-			
+
 			DiagNETFLUX[Whale_Baleen1_Eat_i] += VERTgrazeLive[WHB_id][0];
 			DiagNETFLUX[Whale_Baleen2_Eat_i] += VERTgrazeLive[WHB_id][1];
 			DiagNETFLUX[Whale_Baleen3_Eat_i] += VERTgrazeLive[WHB_id][2];
@@ -12475,7 +12476,7 @@ Diagnostic variables
 			DiagNETFLUX[Whale_Baleen8_Growth_i] += VERTgrow[WHB_id][7][SN_id] + VERTgrow[WHB_id][7][RN_id];
 			DiagNETFLUX[Whale_Baleen9_Growth_i] += VERTgrow[WHB_id][8][SN_id] + VERTgrow[WHB_id][8][RN_id];
 			DiagNETFLUX[Whale_Baleen10_Growth_i] += VERTgrow[WHB_id][9][SN_id] + VERTgrow[WHB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Whale_Tooth1_Eat_i] += VERTgrazeLive[WHT_id][0];
 			DiagNETFLUX[Whale_Tooth2_Eat_i] += VERTgrazeLive[WHT_id][1];
 			DiagNETFLUX[Whale_Tooth3_Eat_i] += VERTgrazeLive[WHT_id][2];
@@ -12496,7 +12497,7 @@ Diagnostic variables
 			DiagNETFLUX[Whale_Tooth8_Growth_i] += VERTgrow[WHT_id][7][SN_id] + VERTgrow[WHT_id][7][RN_id];
 			DiagNETFLUX[Whale_Tooth9_Growth_i] += VERTgrow[WHT_id][8][SN_id] + VERTgrow[WHT_id][8][RN_id];
 			DiagNETFLUX[Whale_Tooth10_Growth_i] += VERTgrow[WHT_id][9][SN_id] + VERTgrow[WHT_id][9][RN_id];
-			
+
 			DiagNETFLUX[Whale_Small1_Eat_i] += VERTgrazeLive[WHS_id][0];
 			DiagNETFLUX[Whale_Small2_Eat_i] += VERTgrazeLive[WHS_id][1];
 			DiagNETFLUX[Whale_Small3_Eat_i] += VERTgrazeLive[WHS_id][2];
@@ -12517,9 +12518,9 @@ Diagnostic variables
 			DiagNETFLUX[Whale_Small8_Growth_i] += VERTgrow[WHS_id][7][SN_id] + VERTgrow[WHS_id][7][RN_id];
 			DiagNETFLUX[Whale_Small9_Growth_i] += VERTgrow[WHS_id][8][SN_id] + VERTgrow[WHS_id][8][RN_id];
 			DiagNETFLUX[Whale_Small10_Growth_i] += VERTgrow[WHS_id][9][SN_id] + VERTgrow[WHS_id][9][RN_id];
-		
+
 		} else {
-			
+
 			/* In the surface layer begin the record (nothing to append) */
 			DiagNETFLUX[Planktiv_L_Fish1_Eat_i] = VERTgrazeLive[FPL_id][0];
 			DiagNETFLUX[Planktiv_L_Fish2_Eat_i] = VERTgrazeLive[FPL_id][1];
@@ -12541,7 +12542,7 @@ Diagnostic variables
 			DiagNETFLUX[Planktiv_L_Fish8_Growth_i] = VERTgrow[FPL_id][7][SN_id] + VERTgrow[FPL_id][7][RN_id];
 			DiagNETFLUX[Planktiv_L_Fish9_Growth_i] = VERTgrow[FPL_id][8][SN_id] + VERTgrow[FPL_id][8][RN_id];
 			DiagNETFLUX[Planktiv_L_Fish10_Growth_i] = VERTgrow[FPL_id][9][SN_id] + VERTgrow[FPL_id][9][RN_id];
-		
+
 			DiagNETFLUX[Planktiv_S_Fish1_Eat_i] = VERTgrazeLive[FPS_id][0];
 			DiagNETFLUX[Planktiv_S_Fish2_Eat_i] = VERTgrazeLive[FPS_id][1];
 			DiagNETFLUX[Planktiv_S_Fish3_Eat_i] = VERTgrazeLive[FPS_id][2];
@@ -12562,7 +12563,7 @@ Diagnostic variables
 			DiagNETFLUX[Planktiv_S_Fish8_Growth_i] = VERTgrow[FPS_id][7][SN_id] + VERTgrow[FPS_id][7][RN_id];
 			DiagNETFLUX[Planktiv_S_Fish9_Growth_i] = VERTgrow[FPS_id][8][SN_id] + VERTgrow[FPS_id][8][RN_id];
 			DiagNETFLUX[Planktiv_S_Fish10_Growth_i] = VERTgrow[FPS_id][9][SN_id] + VERTgrow[FPS_id][9][RN_id];
-			
+
 			DiagNETFLUX[Planktiv_O_Fish1_Eat_i] = VERTgrazeLive[FPO_id][0];
 			DiagNETFLUX[Planktiv_O_Fish2_Eat_i] = VERTgrazeLive[FPO_id][1];
 			DiagNETFLUX[Planktiv_O_Fish3_Eat_i] = VERTgrazeLive[FPO_id][2];
@@ -12583,7 +12584,7 @@ Diagnostic variables
 			DiagNETFLUX[Planktiv_O_Fish8_Growth_i] = VERTgrow[FPO_id][7][SN_id] + VERTgrow[FPO_id][7][RN_id];
 			DiagNETFLUX[Planktiv_O_Fish9_Growth_i] = VERTgrow[FPO_id][8][SN_id] + VERTgrow[FPO_id][8][RN_id];
 			DiagNETFLUX[Planktiv_O_Fish10_Growth_i] = VERTgrow[FPO_id][9][SN_id] + VERTgrow[FPO_id][9][RN_id];
-		
+
 			DiagNETFLUX[Pisciv_D_Fish1_Eat_i] = VERTgrazeLive[FVD_id][0];
 			DiagNETFLUX[Pisciv_D_Fish2_Eat_i] = VERTgrazeLive[FVD_id][1];
 			DiagNETFLUX[Pisciv_D_Fish3_Eat_i] = VERTgrazeLive[FVD_id][2];
@@ -12667,7 +12668,7 @@ Diagnostic variables
 			DiagNETFLUX[Pisciv_T_Fish8_Growth_i] = VERTgrow[FVT_id][7][SN_id] + VERTgrow[FVT_id][7][RN_id];
 			DiagNETFLUX[Pisciv_T_Fish9_Growth_i] = VERTgrow[FVT_id][8][SN_id] + VERTgrow[FVT_id][8][RN_id];
 			DiagNETFLUX[Pisciv_T_Fish10_Growth_i] = VERTgrow[FVT_id][9][SN_id] + VERTgrow[FVT_id][9][RN_id];
-			
+
 			DiagNETFLUX[Pisciv_B_Fish1_Eat_i] = VERTgrazeLive[FVB_id][0];
 			DiagNETFLUX[Pisciv_B_Fish2_Eat_i] = VERTgrazeLive[FVB_id][1];
 			DiagNETFLUX[Pisciv_B_Fish3_Eat_i] = VERTgrazeLive[FVB_id][2];
@@ -12688,7 +12689,7 @@ Diagnostic variables
 			DiagNETFLUX[Pisciv_B_Fish8_Growth_i] = VERTgrow[FVB_id][7][SN_id] + VERTgrow[FVB_id][7][RN_id];
 			DiagNETFLUX[Pisciv_B_Fish9_Growth_i] = VERTgrow[FVB_id][8][SN_id] + VERTgrow[FVB_id][8][RN_id];
 			DiagNETFLUX[Pisciv_B_Fish10_Growth_i] = VERTgrow[FVB_id][9][SN_id] + VERTgrow[FVB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Pisciv_O_Fish1_Eat_i] = VERTgrazeLive[FVO_id][0];
 			DiagNETFLUX[Pisciv_O_Fish2_Eat_i] = VERTgrazeLive[FVO_id][1];
 			DiagNETFLUX[Pisciv_O_Fish3_Eat_i] = VERTgrazeLive[FVO_id][2];
@@ -12709,7 +12710,7 @@ Diagnostic variables
 			DiagNETFLUX[Pisciv_O_Fish8_Growth_i] = VERTgrow[FVO_id][7][SN_id] + VERTgrow[FVO_id][7][RN_id];
 			DiagNETFLUX[Pisciv_O_Fish9_Growth_i] = VERTgrow[FVO_id][8][SN_id] + VERTgrow[FVO_id][8][RN_id];
 			DiagNETFLUX[Pisciv_O_Fish10_Growth_i] = VERTgrow[FVO_id][9][SN_id] + VERTgrow[FVO_id][9][RN_id];
-			
+
 			DiagNETFLUX[Mesopel_M_Fish1_Eat_i] = VERTgrazeLive[FMM_id][0];
 			DiagNETFLUX[Mesopel_M_Fish2_Eat_i] = VERTgrazeLive[FMM_id][1];
 			DiagNETFLUX[Mesopel_M_Fish3_Eat_i] = VERTgrazeLive[FMM_id][2];
@@ -12730,7 +12731,7 @@ Diagnostic variables
 			DiagNETFLUX[Mesopel_M_Fish8_Growth_i] = VERTgrow[FMM_id][7][SN_id] + VERTgrow[FMM_id][7][RN_id];
 			DiagNETFLUX[Mesopel_M_Fish9_Growth_i] = VERTgrow[FMM_id][8][SN_id] + VERTgrow[FMM_id][8][RN_id];
 			DiagNETFLUX[Mesopel_M_Fish10_Growth_i] = VERTgrow[FMM_id][9][SN_id] + VERTgrow[FMM_id][9][RN_id];
-			
+
 			DiagNETFLUX[Mesopel_N_Fish1_Eat_i] = VERTgrazeLive[FMN_id][0];
 			DiagNETFLUX[Mesopel_N_Fish2_Eat_i] = VERTgrazeLive[FMN_id][1];
 			DiagNETFLUX[Mesopel_N_Fish3_Eat_i] = VERTgrazeLive[FMN_id][2];
@@ -12751,7 +12752,7 @@ Diagnostic variables
 			DiagNETFLUX[Mesopel_N_Fish8_Growth_i] = VERTgrow[FMN_id][7][SN_id] + VERTgrow[FMN_id][7][RN_id];
 			DiagNETFLUX[Mesopel_N_Fish9_Growth_i] = VERTgrow[FMN_id][8][SN_id] + VERTgrow[FMN_id][8][RN_id];
 			DiagNETFLUX[Mesopel_N_Fish10_Growth_i] = VERTgrow[FMN_id][9][SN_id] + VERTgrow[FMN_id][9][RN_id];
-			
+
 			DiagNETFLUX[Benthopel_Fish1_Eat_i] = VERTgrazeLive[FBP_id][0];
 			DiagNETFLUX[Benthopel_Fish2_Eat_i] = VERTgrazeLive[FBP_id][1];
 			DiagNETFLUX[Benthopel_Fish3_Eat_i] = VERTgrazeLive[FBP_id][2];
@@ -12772,7 +12773,7 @@ Diagnostic variables
 			DiagNETFLUX[Benthopel_Fish8_Growth_i] = VERTgrow[FBP_id][7][SN_id] + VERTgrow[FBP_id][7][RN_id];
 			DiagNETFLUX[Benthopel_Fish9_Growth_i] = VERTgrow[FBP_id][8][SN_id] + VERTgrow[FBP_id][8][RN_id];
 			DiagNETFLUX[Benthopel_Fish10_Growth_i] = VERTgrow[FBP_id][9][SN_id] + VERTgrow[FBP_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_D_Fish1_Eat_i] = VERTgrazeLive[FDD_id][0];
 			DiagNETFLUX[Demersal_D_Fish2_Eat_i] = VERTgrazeLive[FDD_id][1];
 			DiagNETFLUX[Demersal_D_Fish3_Eat_i] = VERTgrazeLive[FDD_id][2];
@@ -12793,7 +12794,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_D_Fish8_Growth_i] = VERTgrow[FDD_id][7][SN_id] + VERTgrow[FDD_id][7][RN_id];
 			DiagNETFLUX[Demersal_D_Fish9_Growth_i] = VERTgrow[FDD_id][8][SN_id] + VERTgrow[FDD_id][8][RN_id];
 			DiagNETFLUX[Demersal_D_Fish10_Growth_i] = VERTgrow[FDD_id][9][SN_id] + VERTgrow[FDD_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_S_Fish1_Eat_i] = VERTgrazeLive[FDS_id][0];
 			DiagNETFLUX[Demersal_S_Fish2_Eat_i] = VERTgrazeLive[FDS_id][1];
 			DiagNETFLUX[Demersal_S_Fish3_Eat_i] = VERTgrazeLive[FDS_id][2];
@@ -12814,7 +12815,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_S_Fish8_Growth_i] = VERTgrow[FDS_id][7][SN_id] + VERTgrow[FDS_id][7][RN_id];
 			DiagNETFLUX[Demersal_S_Fish9_Growth_i] = VERTgrow[FDS_id][8][SN_id] + VERTgrow[FDS_id][8][RN_id];
 			DiagNETFLUX[Demersal_S_Fish10_Growth_i] = VERTgrow[FDS_id][9][SN_id] + VERTgrow[FDS_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_B_Fish1_Eat_i] = VERTgrazeLive[FDB_id][0];
 			DiagNETFLUX[Demersal_B_Fish2_Eat_i] = VERTgrazeLive[FDB_id][1];
 			DiagNETFLUX[Demersal_B_Fish3_Eat_i] = VERTgrazeLive[FDB_id][2];
@@ -12835,7 +12836,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_B_Fish8_Growth_i] = VERTgrow[FDB_id][7][SN_id] + VERTgrow[FDB_id][7][RN_id];
 			DiagNETFLUX[Demersal_B_Fish9_Growth_i] = VERTgrow[FDB_id][8][SN_id] + VERTgrow[FDB_id][8][RN_id];
 			DiagNETFLUX[Demersal_B_Fish10_Growth_i] = VERTgrow[FDB_id][9][SN_id] + VERTgrow[FDB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_DC_Fish1_Eat_i] = VERTgrazeLive[FDC_id][0];
 			DiagNETFLUX[Demersal_DC_Fish2_Eat_i] = VERTgrazeLive[FDC_id][1];
 			DiagNETFLUX[Demersal_DC_Fish3_Eat_i] = VERTgrazeLive[FDC_id][2];
@@ -12856,7 +12857,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_DC_Fish8_Growth_i] = VERTgrow[FDC_id][7][SN_id] + VERTgrow[FDC_id][7][RN_id];
 			DiagNETFLUX[Demersal_DC_Fish9_Growth_i] = VERTgrow[FDC_id][8][SN_id] + VERTgrow[FDC_id][8][RN_id];
 			DiagNETFLUX[Demersal_DC_Fish10_Growth_i] = VERTgrow[FDC_id][9][SN_id] + VERTgrow[FDC_id][9][RN_id];
-				
+
 			DiagNETFLUX[Demersal_O_Fish1_Eat_i] = VERTgrazeLive[FDO_id][0];
 			DiagNETFLUX[Demersal_O_Fish2_Eat_i] = VERTgrazeLive[FDO_id][1];
 			DiagNETFLUX[Demersal_O_Fish3_Eat_i] = VERTgrazeLive[FDO_id][2];
@@ -12877,7 +12878,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_O_Fish8_Growth_i] = VERTgrow[FDO_id][7][SN_id] + VERTgrow[FDO_id][7][RN_id];
 			DiagNETFLUX[Demersal_O_Fish9_Growth_i] = VERTgrow[FDO_id][8][SN_id] + VERTgrow[FDO_id][8][RN_id];
 			DiagNETFLUX[Demersal_O_Fish10_Growth_i] = VERTgrow[FDO_id][9][SN_id] + VERTgrow[FDO_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_F_Fish1_Eat_i] = VERTgrazeLive[FDF_id][0];
 			DiagNETFLUX[Demersal_F_Fish2_Eat_i] = VERTgrazeLive[FDF_id][1];
 			DiagNETFLUX[Demersal_F_Fish3_Eat_i] = VERTgrazeLive[FDF_id][2];
@@ -12898,7 +12899,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_F_Fish8_Growth_i] = VERTgrow[FDF_id][7][SN_id] + VERTgrow[FDF_id][7][RN_id];
 			DiagNETFLUX[Demersal_F_Fish9_Growth_i] = VERTgrow[FDF_id][8][SN_id] + VERTgrow[FDF_id][8][RN_id];
 			DiagNETFLUX[Demersal_F_Fish10_Growth_i] = VERTgrow[FDF_id][9][SN_id] + VERTgrow[FDF_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_E_Fish1_Eat_i] = VERTgrazeLive[FDE_id][0];
 			DiagNETFLUX[Demersal_E_Fish2_Eat_i] = VERTgrazeLive[FDE_id][1];
 			DiagNETFLUX[Demersal_E_Fish3_Eat_i] = VERTgrazeLive[FDE_id][2];
@@ -12919,7 +12920,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_E_Fish8_Growth_i] = VERTgrow[FDE_id][7][SN_id] + VERTgrow[FDE_id][7][RN_id];
 			DiagNETFLUX[Demersal_E_Fish9_Growth_i] = VERTgrow[FDE_id][8][SN_id] + VERTgrow[FDE_id][8][RN_id];
 			DiagNETFLUX[Demersal_E_Fish10_Growth_i] = VERTgrow[FDE_id][9][SN_id] + VERTgrow[FDE_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_M_Fish1_Eat_i] = VERTgrazeLive[FDM_id][0];
 			DiagNETFLUX[Demersal_M_Fish2_Eat_i] = VERTgrazeLive[FDM_id][1];
 			DiagNETFLUX[Demersal_M_Fish3_Eat_i] = VERTgrazeLive[FDM_id][2];
@@ -12940,7 +12941,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_M_Fish8_Growth_i] = VERTgrow[FDM_id][7][SN_id] + VERTgrow[FDM_id][7][RN_id];
 			DiagNETFLUX[Demersal_M_Fish9_Growth_i] = VERTgrow[FDM_id][8][SN_id] + VERTgrow[FDM_id][8][RN_id];
 			DiagNETFLUX[Demersal_M_Fish10_Growth_i] = VERTgrow[FDM_id][9][SN_id] + VERTgrow[FDM_id][9][RN_id];
-			
+
 			DiagNETFLUX[Demersal_P_Fish1_Eat_i] = VERTgrazeLive[FDP_id][0];
 			DiagNETFLUX[Demersal_P_Fish2_Eat_i] = VERTgrazeLive[FDP_id][1];
 			DiagNETFLUX[Demersal_P_Fish3_Eat_i] = VERTgrazeLive[FDP_id][2];
@@ -12961,7 +12962,7 @@ Diagnostic variables
 			DiagNETFLUX[Demersal_P_Fish8_Growth_i] = VERTgrow[FDP_id][7][SN_id] + VERTgrow[FDP_id][7][RN_id];
 			DiagNETFLUX[Demersal_P_Fish9_Growth_i] = VERTgrow[FDP_id][8][SN_id] + VERTgrow[FDP_id][8][RN_id];
 			DiagNETFLUX[Demersal_P_Fish10_Growth_i] = VERTgrow[FDP_id][9][SN_id] + VERTgrow[FDP_id][9][RN_id];
-			
+
 			DiagNETFLUX[Shark_P1_Eat_i] = VERTgrazeLive[SHP_id][0];
 			DiagNETFLUX[Shark_P2_Eat_i] = VERTgrazeLive[SHP_id][1];
 			DiagNETFLUX[Shark_P3_Eat_i] = VERTgrazeLive[SHP_id][2];
@@ -12982,7 +12983,7 @@ Diagnostic variables
 			DiagNETFLUX[Shark_P8_Growth_i] = VERTgrow[SHP_id][7][SN_id] + VERTgrow[SHP_id][7][RN_id];
 			DiagNETFLUX[Shark_P9_Growth_i] = VERTgrow[SHP_id][8][SN_id] + VERTgrow[SHP_id][8][RN_id];
 			DiagNETFLUX[Shark_P10_Growth_i] = VERTgrow[SHP_id][9][SN_id] + VERTgrow[SHP_id][9][RN_id];
-			
+
 			DiagNETFLUX[Shark_D1_Eat_i] = VERTgrazeLive[SHD_id][0];
 			DiagNETFLUX[Shark_D2_Eat_i] = VERTgrazeLive[SHD_id][1];
 			DiagNETFLUX[Shark_D3_Eat_i] = VERTgrazeLive[SHD_id][2];
@@ -13003,7 +13004,7 @@ Diagnostic variables
 			DiagNETFLUX[Shark_D8_Growth_i] = VERTgrow[SHD_id][7][SN_id] + VERTgrow[SHD_id][7][RN_id];
 			DiagNETFLUX[Shark_D9_Growth_i] = VERTgrow[SHD_id][8][SN_id] + VERTgrow[SHD_id][8][RN_id];
 			DiagNETFLUX[Shark_D10_Growth_i] = VERTgrow[SHD_id][9][SN_id] + VERTgrow[SHD_id][9][RN_id];
-			
+
 			DiagNETFLUX[Shark_C1_Eat_i] = VERTgrazeLive[SHC_id][0];
 			DiagNETFLUX[Shark_C2_Eat_i] = VERTgrazeLive[SHC_id][1];
 			DiagNETFLUX[Shark_C3_Eat_i] = VERTgrazeLive[SHC_id][2];
@@ -13084,7 +13085,7 @@ Diagnostic variables
 			DiagNETFLUX[SkateRay8_Growth_i] = VERTgrow[SSK_id][7][SN_id] + VERTgrow[SSK_id][7][RN_id];
 			DiagNETFLUX[SkateRay9_Growth_i] = VERTgrow[SSK_id][8][SN_id] + VERTgrow[SSK_id][8][RN_id];
 			DiagNETFLUX[SkateRay10_Growth_i] = VERTgrow[SSK_id][9][SN_id] + VERTgrow[SSK_id][9][RN_id];
-			
+
 			DiagNETFLUX[Reptile2_Eat_i] = VERTgrazeLive[REP_id][1];
 			DiagNETFLUX[Reptile3_Eat_i] = VERTgrazeLive[REP_id][2];
 			DiagNETFLUX[Reptile4_Eat_i] = VERTgrazeLive[REP_id][3];
@@ -13125,7 +13126,7 @@ Diagnostic variables
 			DiagNETFLUX[Seabird8_Growth_i] = VERTgrow[SB_id][7][SN_id] + VERTgrow[SB_id][7][RN_id];
 			DiagNETFLUX[Seabird9_Growth_i] = VERTgrow[SB_id][8][SN_id] + VERTgrow[SB_id][8][RN_id];
 			DiagNETFLUX[Seabird10_Growth_i] = VERTgrow[SB_id][9][SN_id] + VERTgrow[SB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Penguin1_Eat_i] = VERTgrazeLive[SP_id][0];
 			DiagNETFLUX[Penguin2_Eat_i] = VERTgrazeLive[SP_id][1];
 			DiagNETFLUX[Penguin3_Eat_i] = VERTgrazeLive[SP_id][2];
@@ -13167,7 +13168,7 @@ Diagnostic variables
 			DiagNETFLUX[Dugong8_Growth_i] = VERTgrow[WDG_id][7][SN_id] + VERTgrow[WDG_id][7][RN_id];
 			DiagNETFLUX[Dugong9_Growth_i] = VERTgrow[WDG_id][8][SN_id] + VERTgrow[WDG_id][8][RN_id];
 			DiagNETFLUX[Dugong10_Growth_i] = VERTgrow[WDG_id][9][SN_id] + VERTgrow[WDG_id][9][RN_id];
-			
+
 			DiagNETFLUX[Pinniped1_Eat_i] = VERTgrazeLive[PIN_id][0];
 			DiagNETFLUX[Pinniped2_Eat_i] = VERTgrazeLive[PIN_id][1];
 			DiagNETFLUX[Pinniped3_Eat_i] = VERTgrazeLive[PIN_id][2];
@@ -13188,7 +13189,7 @@ Diagnostic variables
 			DiagNETFLUX[Pinniped8_Growth_i] = VERTgrow[PIN_id][7][SN_id] + VERTgrow[PIN_id][7][RN_id];
 			DiagNETFLUX[Pinniped9_Growth_i] = VERTgrow[PIN_id][8][SN_id] + VERTgrow[PIN_id][8][RN_id];
 			DiagNETFLUX[Pinniped10_Growth_i] = VERTgrow[PIN_id][9][SN_id] + VERTgrow[PIN_id][9][RN_id];
-			
+
 			DiagNETFLUX[Whale_Baleen1_Eat_i] = VERTgrazeLive[WHB_id][0];
 			DiagNETFLUX[Whale_Baleen2_Eat_i] = VERTgrazeLive[WHB_id][1];
 			DiagNETFLUX[Whale_Baleen3_Eat_i] = VERTgrazeLive[WHB_id][2];
@@ -13209,7 +13210,7 @@ Diagnostic variables
 			DiagNETFLUX[Whale_Baleen8_Growth_i] = VERTgrow[WHB_id][7][SN_id] + VERTgrow[WHB_id][7][RN_id];
 			DiagNETFLUX[Whale_Baleen9_Growth_i] = VERTgrow[WHB_id][8][SN_id] + VERTgrow[WHB_id][8][RN_id];
 			DiagNETFLUX[Whale_Baleen10_Growth_i] = VERTgrow[WHB_id][9][SN_id] + VERTgrow[WHB_id][9][RN_id];
-			
+
 			DiagNETFLUX[Whale_Tooth1_Eat_i] = VERTgrazeLive[WHT_id][0];
 			DiagNETFLUX[Whale_Tooth2_Eat_i] = VERTgrazeLive[WHT_id][1];
 			DiagNETFLUX[Whale_Tooth3_Eat_i] = VERTgrazeLive[WHT_id][2];
@@ -13230,7 +13231,7 @@ Diagnostic variables
 			DiagNETFLUX[Whale_Tooth8_Growth_i] = VERTgrow[WHT_id][7][SN_id] + VERTgrow[WHT_id][7][RN_id];
 			DiagNETFLUX[Whale_Tooth9_Growth_i] = VERTgrow[WHT_id][8][SN_id] + VERTgrow[WHT_id][8][RN_id];
 			DiagNETFLUX[Whale_Tooth10_Growth_i] = VERTgrow[WHT_id][9][SN_id] + VERTgrow[WHT_id][9][RN_id];
-			
+
 			DiagNETFLUX[Whale_Small1_Eat_i] = VERTgrazeLive[WHS_id][0];
 			DiagNETFLUX[Whale_Small2_Eat_i] = VERTgrazeLive[WHS_id][1];
 			DiagNETFLUX[Whale_Small3_Eat_i] = VERTgrazeLive[WHS_id][2];
@@ -13252,7 +13253,7 @@ Diagnostic variables
 			DiagNETFLUX[Whale_Small9_Growth_i] = VERTgrow[WHS_id][8][SN_id] + VERTgrow[WHS_id][8][RN_id];
 			DiagNETFLUX[Whale_Small10_Growth_i] = VERTgrow[WHS_id][9][SN_id] + VERTgrow[WHS_id][9][RN_id];
 		}
-		
+
 		for(guild=0; guild<bm->K_num_vert_sp; guild++){
 			/* For use in pseudo M estimate */
 			fished_chrt = (int)(bm->SP_prms[guild][Age95pcntV_id]);
@@ -13262,7 +13263,7 @@ Diagnostic variables
 		}
 	}
 
-/** 
+/**
 Determine habitat coverage
 **/
 	epiPool[Macroalgae_Cover_i] = min(1.0, MA / MAmax);
@@ -13277,17 +13278,17 @@ Determine habitat coverage
 		epiPool[Filter_Deep_Cover_i] = min(1.0, BFD / (50.0 * BFDthresh));
 		epiPool[Filter_Other_Cover_i] = min(1.0, BFF / (50.0 * BFFthresh));
 	}
-/** 
+/**
 Diagnostic variables and ecological indicators
 **/
 	if(it_count == 1){
 		DiagPool[DivCount_i] += DivHere;
 		DiagPool[InfEpi_ratio_i] = InfEpiRatio;
 	}
-	
+
 	DiagNETFLUX[FilterShallowGrazing_i] = BFSgrazeTot;
 	DiagNETFLUX[FilterShallowProdn_i] = BFSgrowth;
-	
+
 	DiagNETFLUX[FilterDeepGrazing_i] = BFDgrazeTot;
 	DiagNETFLUX[FilterDeepProdn_i] = BFDgrowth;
 
@@ -13317,22 +13318,22 @@ Diagnostic variables and ecological indicators
 
     if (bm->ecotest > 1) {
 
-		wcFlux1 = NETFLUX[Diatom_N_i] + NETFLUX[PicoPhytopl_N_i] 
+		wcFlux1 = NETFLUX[Diatom_N_i] + NETFLUX[PicoPhytopl_N_i]
 			+ NETFLUX[MicroZoo_N_i] + NETFLUX[Pelag_Bact_N_i]
-			+ NETFLUX[Meiobenth_N_i] + NETFLUX[Sed_Bact_N_i] 
-			+ NETFLUX[NH3_i] + NETFLUX[NO3_i] + NETFLUX[Lab_Det_N_i] 
-			+ NETFLUX[Ref_Det_N_i] + NETFLUX[DON_i] + NETFLUX[Carrion_N_i]; 
+			+ NETFLUX[Meiobenth_N_i] + NETFLUX[Sed_Bact_N_i]
+			+ NETFLUX[NH3_i] + NETFLUX[NO3_i] + NETFLUX[Lab_Det_N_i]
+			+ NETFLUX[Ref_Det_N_i] + NETFLUX[DON_i] + NETFLUX[Carrion_N_i];
 
-		smFlux1 = smNETFLUX[Diatom_N_i] + smNETFLUX[PicoPhytopl_N_i] 
-			+ smNETFLUX[MicroZoo_N_i] + smNETFLUX[Pelag_Bact_N_i] 
-			+ smNETFLUX[Meiobenth_N_i] + smNETFLUX[Sed_Bact_N_i] 
+		smFlux1 = smNETFLUX[Diatom_N_i] + smNETFLUX[PicoPhytopl_N_i]
+			+ smNETFLUX[MicroZoo_N_i] + smNETFLUX[Pelag_Bact_N_i]
+			+ smNETFLUX[Meiobenth_N_i] + smNETFLUX[Sed_Bact_N_i]
 			+ smNETFLUX[Lab_Det_N_i] + smNETFLUX[Carrion_N_i]
-			+ (smNETFLUX[NH3_i]+ smNETFLUX[NO3_i] + smNETFLUX[DON_i] ) * sporosity		  
+			+ (smNETFLUX[NH3_i]+ smNETFLUX[NO3_i] + smNETFLUX[DON_i] ) * sporosity
 			+ smNETFLUX[Ref_Det_N_i] + smNETFLUX[Denitrification_i];
-		
+
 		epiFlux1 = epiNETFLUX[Seagrass_N_i] + epiNETFLUX[Macroalgae_N_i];
 		epiFlux1 = epiFlux1 / smLayerThick;
-		
+
 		if( it_count == 1 ){
 			wcFlux2 = 0.0;
 			for(guild=0; guild<bm->K_num_vert_sp; guild++){
@@ -13344,13 +13345,13 @@ Diagnostic variables and ecological indicators
 
 			wcFlux3 = NETFLUX[Cephalopod_N1_i] + NETFLUX[Cephalopod_N2_i]
 				+ NETFLUX[Prawn_N1_i] + NETFLUX[Prawn_N2_i];
-			wcFlux4 = NETFLUX[Gelat_Zoo_N_i] + NETFLUX[Carniv_Zoo_N_i] + NETFLUX[Zoo_N_i] 
+			wcFlux4 = NETFLUX[Gelat_Zoo_N_i] + NETFLUX[Carniv_Zoo_N_i] + NETFLUX[Zoo_N_i]
 				+ NETFLUX[Deposit_Feeder_N_i] + NETFLUX[Benthic_Carniv_N_i];
-			
-			smFlux2 = smNETFLUX[Gelat_Zoo_N_i] + smNETFLUX[Carniv_Zoo_N_i] + smNETFLUX[Zoo_N_i] 
+
+			smFlux2 = smNETFLUX[Gelat_Zoo_N_i] + smNETFLUX[Carniv_Zoo_N_i] + smNETFLUX[Zoo_N_i]
 				+ smNETFLUX[Deposit_Feeder_N_i] + smNETFLUX[Benthic_Carniv_N_i];
-			
-			epiFlux2 = epiNETFLUX[Filter_Shallow_N_i] + epiNETFLUX[Filter_Deep_N_i] 
+
+			epiFlux2 = epiNETFLUX[Filter_Shallow_N_i] + epiNETFLUX[Filter_Deep_N_i]
 				+ epiNETFLUX[Macrobenth_Shallow_N_i] + epiNETFLUX[Macrobenth_Deep_N_i]
 				+ epiNETFLUX[Benthic_grazer_N_i] + epiNETFLUX[Filter_Other_N_i]
 				+ epiNETFLUX[Megazoobenthos_N_i];
@@ -13392,9 +13393,9 @@ Diagnostic variables and ecological indicators
 		wcFlux = wcFlux1 + wcFlux2 + wcFlux3 + wcFlux4 - wcFishingGlobal;
 		smFlux = smFlux1 + smFlux2;
 		epiFlux = epiFlux1 + epiFlux2 - epiFishingGlobal;
-				
+
 		TotFlux = wcFlux + smFlux + epiFlux;
-		
+
 		if ( fabs(TotFlux) > Flux_tol){
 
 			/* Figure out the culprit */
@@ -13410,7 +13411,7 @@ Diagnostic variables and ecological indicators
 				case 3:
 					fprintf(llogfp,"biggest epibenthic flux was epiNETFLUX[%d] = %e\n", max_flux_id, epiNETFLUX[max_flux_id]);
 					break;
-				case 4: 
+				case 4:
 					fprintf(llogfp,"biggest flux is due to the growth of id num %d\n", -max_flux_id);
 					break;
 				case 5:
@@ -13429,23 +13430,23 @@ Diagnostic variables and ecological indicators
 		  	/* Check diagnostic terms */
    			if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->current_box == bm->checkbox) || (bm->dayt >= bm->checkstart)))
 				Call_Diagnostics(bm,epi_id,llogfp,0);
-		
-			/* List all figures */		
-			PrintFlux(bm, epi_id, NETFLUX, smNETFLUX, epiNETFLUX, noqnan_n_fail, wcFlux, wcFlux1, 
+
+			/* List all figures */
+			PrintFlux(bm, epi_id, NETFLUX, smNETFLUX, epiNETFLUX, noqnan_n_fail, wcFlux, wcFlux1,
 				wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
 
 			Textfile_Dump(bm, llogfp);
-			quit("Error of flux balance in Epibenthic box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n", 
+			quit("Error of flux balance in Epibenthic box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n",
 				bm->current_box, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux);
 		}
 	}
-	
+
 	if ( verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)){
 		/* Print out each flux */
-		PrintFlux(bm, epi_id, NETFLUX, smNETFLUX, epiNETFLUX, noqnanverbose, wcFlux, wcFlux1, 
+		PrintFlux(bm, epi_id, NETFLUX, smNETFLUX, epiNETFLUX, noqnanverbose, wcFlux, wcFlux1,
 				wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
 
-		fprintf(llogfp,"Flux results box: %d, layer: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n", 
+		fprintf(llogfp,"Flux results box: %d, layer: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n",
 				bm->current_box, bm->current_layer, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux);
 	}
 
@@ -13454,11 +13455,11 @@ Diagnostic variables and ecological indicators
    		Call_Diagnostics(bm,epi_id,llogfp,1);
 
 		/* Print out each flux */
-		PrintFlux(bm, epi_id, NETFLUX, smNETFLUX, epiNETFLUX, qnancheck, wcFlux, wcFlux1, 
+		PrintFlux(bm, epi_id, NETFLUX, smNETFLUX, epiNETFLUX, qnancheck, wcFlux, wcFlux1,
 				wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
 
 		Textfile_Dump(bm, llogfp);
-		quit("Got an QNAN result box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n", 
+		quit("Got an QNAN result box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n",
 				bm->current_box, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux);
 	}
 
