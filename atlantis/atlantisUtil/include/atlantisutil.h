@@ -1,3 +1,4 @@
+
 /* Global variables */
 extern int verbose;
 extern int fishtest;
@@ -26,6 +27,8 @@ void    set_up_vvdistrib(MSEBoxModel *bm);
 int checkArray(double **p, int sized, int entry_type, char *key);
 int valueCheck(char *paramString, double value, int checkType);
 int skipToKeyEndNoRewind(FILE *fp, char *key);
+char *getFisheryName(MSEBoxModel *bm, int fisheryIndex);
+int getFisheryIndex(MSEBoxModel *bm, char *str);
 
 /** Array function2 **/
 void Init5DArrayDouble(double ****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value);
@@ -59,5 +62,128 @@ void output2DArrayInt(FILE *fp, int **array, int dim1, int dim2, char *name);
 void output3DArray(FILE *fp, double ***array, int dim1, int dim2, int dim3, char *name);
 void output3DArrayInt(FILE *fp, int ***array, int dim1, int dim2, int dim3, char *name);
 void output4DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int dim4, char *name);
-void output5DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int dim4, int dim5, char *name);
+void output5DArray(FILE *fp, double *****array, int dim1, int dim2, int dim3, int dim4, int dim5, char *name);
+
+
+/*********************************************************************\\**
+\struct
+
+\brief This structure is used to parse the input bgm files.
+
+The input files are converted to contain start and end tags around each parameter group.
+
+When the input files are parsed each of the tags in the given array of TagParamStruct structures is
+searched for. The function pointed to by checkSetupFP is called before any of the data within the
+tag is parsed. This function will insert each of the required parameter token into the hash table.
+The fp function is called for each parameter token between the start and end tag. The flag is set
+in the hash table for this paramter token to indicate that this token was sucessfully found.
+Once all the parameter tokens are parsed the hash table is check to make sure that
+each required parameter token was found for this parameter group.
+
+ *	The structure used to parse input gilrd.
+ *	These structures have two purposes:
+ *
+ *		1. File coversion.
+ *
+ *		The file conversion process parses the specified input file and searches
+ *		for lines that match any of the
+ *
+ *
+ */
+typedef struct {
+    char        tag[50];        // The tag to insert
+    void		(*fp)(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);		// Function pointer
+    hash *		(*checkSetupFP)(MSEBoxModel *bm);		// Function pointer
+} TagParamStruct;
+
+void at_addTag(TagParamStruct *paramStructArray, int *index, char *tag, void (*fp)(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp),hash *(*checkSetupFP)(MSEBoxModel *bm)) ;
+
+hash *at_initHashTable(int *index, int size, HashArrayStruct **arrayStrings);
+void at_addToHash(HashArrayStruct *arrayStrings, int size, int index, hash *hash_fp, char *str);
+void at_addToHash_new(HashArrayStruct *arrayStrings, int size, hash *hash_fp, char *str);
+void at_buildArrayStruct(HashArrayStruct *arrayStrings, int *index, char *paramString);
+void at_checkHashTable(HashArrayStruct *arrayStrings, int size, char *str);
+
+void at_readParams
+(
+	MSEBoxModel *bm,
+	FILE *inputFP,
+	int startIndex,
+	int endIndex,
+	TagParamStruct *paramStructArray,
+	HashArrayStruct **hashStringsArray,
+	int *hashArraySize,
+	char *errorStr
+);
+
+/**************************************************************************
+Functional group ********************************************************/
+
+typedef enum 
+{
+	WC, 
+	SED, 
+	EPIFAUNA
+} HABITAT_TYPES;
+
+typedef enum {
+    LG_PHY,
+    SM_PHY,
+    SM_ZOO,
+    LG_ZOO,
+    CEP,
+    PWN,
+    PL_BACT,
+    SED_BACT,
+    SM_INF,
+    LG_INF,
+    SED_EP_FF,
+    SED_EP_OTHER,
+    MOB_EP_OTHER,
+    PHYTOBEN,
+    LAB_DET,
+    RET_DET
+} INVERT_TYPES;
+
+typedef struct {
+    INVERT_TYPES invert_type;
+    char *str;
+}invertTypesStruct;
+
+
+/**
+ *	The structure that is used to store information about each functional group
+ *	in the model.
+ */
+typedef struct {
+    char groupCode[20];					/**< The code used to identify this functional group in the input files */
+    int  index;							/**< The index of the functional group in arrays - might be able to get rid of this */
+    int	 numCohorts;					/**< The number of age classes */
+    int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
+    int isVerticalMigrator;				/**< TRUE if the group is a vertical migrator */
+    int sp_geo_move;					/**< TODO: Find out what this is about */
+    int moveID;							/**< This will be gone soon.*/
+    int migrationID;					/**< */
+    int isHarvested;					/**< TRUE if the functional group is harvested.*/
+    HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */
+    INVERT_TYPES invert_type;		        /**< If this is a group if inverts then what type of invert is it.
+							 This might be changed to allow for vert types if necessary */
+    int *structNTracers;				/**< The array of structural nitrogen tracer indices.*/
+    int *resNTracers;					/**< The array of residual nitrogen tracer indices.*/
+    int	*NumsTracers;
+    int *GrowthTracers;
+    int *EatTracers;
+    int *CatchTracers;
+    int *DiscardsTracers;
+    int *totNTracers;		// Only used for inverts.
+    int *prodnTracers;		// Only used for inverts.
+    int *GrazingTracers;	// Only used for inverts.
+
+
+}FunctionalGroupStruct;
+FunctionalGroupStruct *FunctGroupArray;
+int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName);
+void freeFunctionalGroupMemory(MSEBoxModel *bm);
+void assignTracerArrays(MSEBoxModel *bm);
+
 

@@ -61,7 +61,7 @@ static unsigned int strhash(const char *str)
 {
     int c;
     int hash = 5381;
-    while (c = *str++)
+    while ((c = *str++))
         hash = hash * 33 + c;
     return hash == 0 ? 1 : hash;
 }
@@ -71,6 +71,7 @@ hash * hash_new(unsigned int capacity) {
     struct hash *h;
     int i, sind;
 
+	sind = 0;
     capacity /= load_factor;
 
     for (i=0; i < sizes_count; i++)
@@ -152,7 +153,7 @@ void * hash_remove(hash *h, const char *key)
 {
     unsigned int code = strhash(key);
     struct record *recs;
-    void * value;
+    void *value;
     unsigned int off, ind, size;
 
     recs = h->records;
@@ -164,7 +165,7 @@ void * hash_remove(hash *h, const char *key)
         if ((code == recs[ind].hash) && recs[ind].key &&
                 strcmp(key, recs[ind].key) == 0) {
             // do not erase hash, so probes for collisions succeed
-            value = recs[ind].value;
+            value = (void *)recs[ind].value;
             recs[ind].key = 0;
             recs[ind].value = 0;
             h->records_count--;

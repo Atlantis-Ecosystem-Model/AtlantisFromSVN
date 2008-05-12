@@ -1,13 +1,10 @@
 include ../Makefile.inc
 
-
-OBJECTS = atlantisutil.o unix.o arrayUtil.o
-
+OBJECTS = atlantisutil.o arrayUtil.o hash.o unix.o atIOUtil.o atFunctionGroupIO.o
 
 SOURCES = $(OBJECTS:.o=.c)
 
 all: libatlantisutil.a
-
 
 libatlantisutil.a: $(OBJECTS)
 	ar cr libatlantisutil.a $(OBJECTS)
