@@ -39,7 +39,6 @@ void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 	double  ht=bm->t;	/* Was ht=bm->hd.t; but one now used gives peak	in summer when wanted */
 	double  thisday = bm->dayt;
 	double  lastday = bm->predayt;
-	int thisflagday = bm->flagday;
 	int newflagday = 0;
 	int totnz = bm->wcnz + bm->sednz;
 	int i = 0, j = 0;

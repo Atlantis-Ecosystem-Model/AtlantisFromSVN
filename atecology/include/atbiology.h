@@ -45,6 +45,10 @@
  *				13/7/2005 Added readkeyprm_darray_checked() and extended readValue()
  *					so that knows what data is expected so that can check on readin
  *					for obvious parameter errors
+ * 
+ *				16/04/2008 Bec Gorton
+ * 				Removed the tracers from this file and moved them into atTracer.h
+ *
  */
 
 #define	UINT		unsigned int
@@ -52,6 +56,7 @@
 
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include <atTracer.h>
 
 
 /**************************************************************************************
@@ -78,6 +83,8 @@ extern int **spMinMax, **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age
 	*readytospawn, *RecruitPeriod, *RecruitPeriodOld, *spPREYid, *MOVEid, *spAGE_PREYid,
 	*epiSPnid2guild, *cover2guild;
 
+extern int **InvertMOVEID;
+
 extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio,
 	****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, ****currentden, ****newden,
 	***VERTgrow, ***init_stock_struct_prop, ***AGE_stock_struct_prop,
@@ -90,6 +97,8 @@ extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio
 	**MIGrecruit, **totprop_mig, *adults_spawning, *tot_SSB,
 	*recover_help_set, *BED_scale, *totroc, *totboxden, *ratioA, *IndSpawn,
 	*PREYinfo, *GRAZEinfo, *EATINGinfo, *FEEDinfo, *TotVERT, *sp_amt, *tot_new_mat;
+
+extern double ****distrib_VERTICAL;
 
 extern double  *Ylocal, /*Pointer to initial variables of the mixed cells */
 	*DYlocal;/*Pointer to end variables of the mixed cells */
@@ -207,9 +216,10 @@ names in the parameter file but with an i on the end.*/
 
 extern double *Box_degradedi, *Time_Age_PWNi, *Time_Age_CEPi, *Time_Spawn_CEPi, *Time_Spawn_PWNi;
 
+
 /*******************************************************************************
 Tracer indices
-*/
+*//*
 extern int
     Diatom_N_i,
     Diatom_S_i,
@@ -3818,7 +3828,7 @@ extern int
 	Dugong_SpwnSze_i,
 	Whale_Baleen_SpwnSze_i,
 	Whale_Tooth_SpwnSze_i,
-	Whale_Small_SpwnSze_i;
+	Whale_Small_SpwnSze_i;*/
 
 /**************************************************************************
   Function prototypes

@@ -333,19 +333,23 @@ static void check_boundary_cells(tr2ex* e)
     int i;
     int j;
     int quit_later = 0;
+    int done = FALSE;
+
     for (i = 0; i < e->ncells; ++i) {
+        if(done == TRUE)    
+            break;
 	cell* c = e->cells[i];
 	if (!c->is_boundary)
 	    continue;
 	for (j = 0; j < e->nbtscells; ++j) {
 	    if (c == e->btscells[j])
-		goto ok;
+		done = TRUE;//goto ok;
 	}
 	if (c->nmecocells == 0) {
 	    warn("error: boundary cell (%d,%d) contains no MECO cells and no TS data\n", c->b->index, c->k);
 	    //quit_later = 1;
 	}
-    ok:
+    //ok:
     }
 
     if (quit_later)

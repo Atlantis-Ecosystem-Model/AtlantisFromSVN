@@ -304,8 +304,6 @@ void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 	double	*Y1,			/* Pointer to initial variables of a water column cell */ 
 			*Y2;			/* Pointer to initial variables of a sediment cell */ 
 	double  O2_bottomH2O = 0, O2_sed = 0, O2activity = 0, irrigenh = 0, turbenh = 0, newO2 = 0;
-	int	numwclayer = pBox->nz;		/* Number of cells in WC */
-	int	numsmlayer = pBox->sm.nz;	/* Number of cells in Sm */	
 	
 	if(verbose > 1)
 		printf("Oxygen levels are assessed\n");
@@ -356,7 +354,6 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 						   int clayer, double midpoint, int flagmodel, double *ansH2Otemp, FILE *llogfp)
 {
 	int i = 0, now_change = 0, past_change = 0, checked_already = 0;
-    double where = cell_depth;
     double  surfH2Otemp = 0, deepH2Otemp = 0, basetemp = 0, end_date = 0, TmultA = 0, TmultB = 0,
 		Tstart = 0, Tperiod = 0, T_scale = 0, base_salt = 0, SmultA = 0, SmultB = 0, Sstart = 0, Speriod = 0,
 		S_scale = 0, ansSalt = 0, Vmult = 0;
