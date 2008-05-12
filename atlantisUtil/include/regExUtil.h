@@ -1,6 +1,6 @@
 #define elementsof(x)	(sizeof(x)/sizeof(x[0]))
 
-static regmatch_t pmatch[32];
+//static regmatch_t pmatch[32];
 
 //typedef struct
 //{
@@ -12,6 +12,7 @@ static regmatch_t pmatch[32];
 int compileRegExpression(regex_t *regBuffer, char *str);
 int readArray(double **values, int size, char *valueStr, FILE *fp, int entry_type, char *key);
 int getSpeciesIndex(MSEBoxModel *bm, char *speciesName);
+int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName);
 int getGuildSpeciesIndex(MSEBoxModel *bm, char *speciesName);
 int getArrayIndex(char **Array, int arrayLength, char *str);
 

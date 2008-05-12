@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #include <signal.h>
 #include <math.h>
+#include <ctype.h>
 #include <time.h>
 #include <string.h>
 #include <sjwlib.h>
@@ -40,6 +41,7 @@
 #include "hash.h"
 #include "regExUtil.h"
 #include <atlantisutil.h>
+
 
 int verbose = 0;
 int fishtest = 0;
@@ -58,14 +60,12 @@ Basic model initialisation
 */
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 {
-    int fid = 0, fid2 = 0, fid3 = 0, fid4 = 0, fid5 = 0, b = 0, ij = 0, k = 0, totname = 0, totnz = 0;
+    int fid = 0, fid2 = 0, fid3 = 0, fid4 = 0, fid5 = 0, b = 0, k = 0, totname = 0, totnz = 0;
     long n = 0;
     char *progname = argv[0];
 	char endname[] = ".nc";
-	char cabname[] = "cab.exe";
 	char *pdest;
 	double execTime = 0;
-	double diffTime = 0;
 	double startTime = 0, endTime = 0;
 	char tempStr[100];
 
@@ -107,7 +107,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 				break;
 			case 'p':
 				if( argc < 2 ) Usage();
-					strncpy(bm->physprmIfname,*++argv,BMSLEN);
+				strncpy(bm->physprmIfname,*++argv,BMSLEN);
 				argc--;
 				do_physics = 1;
 				break;
@@ -141,15 +141,24 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 				strncpy(bm->cabspot, *++argv,BMSLEN);
 				argc--;
 				break;
-			default: Usage(); break;
+			case 's':
+				if( argc < 2 ) Usage();
+				strncpy(bm->functionGroupIfname, *++argv,BMSLEN);
+				argc--;
+				break;
+			default: 
+				Usage(); break;
 			}
 		} else
+		{
 			Usage();
+		}
     }
 
+	printf("bm->functionGroupIfname = %s\n", bm->functionGroupIfname);
 	/* Get core part of output netcdf filenames */
 	pdest = strstr( bm->ncOfname, endname );
-    	totname = (int)strlen(bm->ncOfname) - (int)strlen(pdest);
+    totname = (int)strlen(bm->ncOfname) - (int)strlen(pdest);
 
 	// Create a string that stores the filename without the .nc part.
 	strcpy(tempStr, bm->ncOfname);
@@ -214,6 +223,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	/* Read the model run parameters */
     readRunParams(bm->runprmIfname,bm);
 
+	/* Read in the functional group parameters */
+	readFunctionalGroupInput(bm, bm->functionGroupIfname);
+
 	/* Open input netCDF file */
     fid = ncopen(bm->ncIfname,NC_NOWRITE);
 
@@ -239,6 +251,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     readBMphysInfo(fid,bm);
 	readBMTracerInfo(fid,bm);
 	readBMEpiInfo(fid,bm);
+
+	
+
 
 	/* Allocate memory for variables. Note that the casts (FPTYPE ***)
      * are only needed to supress compiler warnings. Note also that the
@@ -445,9 +460,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
      * the source/sink inputs so that the hydrodynamic time units are known
      */
     printf("Initialise hydrodynamics\n");
-//	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	//printf("execTime before hydro_init  = %f\n", execTime );
-
+	execTime = clock()/ (double)CLOCKS_PER_SEC;
+	printf("execTime before hydro_init  = %f\n", execTime );
 
     hydro_init(bm);
 
@@ -478,7 +492,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		startTime = clock()/ (double)CLOCKS_PER_SEC;
 		initPhysics(bm);
 		endTime = clock()/ (double)CLOCKS_PER_SEC;
-
 
 		printf("initPhysics exec time = %f\n", endTime - startTime);
 
@@ -844,7 +857,8 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 /* Routine to initialise box model arrays ****************************************************************/
 void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 {
-	int  sp = 0, pred = 0, prey = 0, i = 0, b = 0, k = 0, nyr = 0, nid = 0, ij = 0, totout = 0, totfluxout = 0, nreg = 0;
+	int  prey = 0, i = 0, b = 0, nyr = 0, nid = 0, totout = 0, totfluxout = 0, nreg = 0;
+
 
 	/* First those for the biological parts of the model structure */
 	bm->SP_prms = AllocInit2DArrayDouble(tot_prms,bm->K_num_tot_sp, 0.0);
@@ -857,8 +871,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->pSPVERTeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
 	bm->pFLEET = AllocInit2DArrayDouble(bm->K_num_fisheries,bm->K_num_tot_sp, 0.0);
 
-	bm->distribVERT = AllocInit4DArrayDouble(bm->K_num_vert_sp, 2, 4, bm->nbox, 0.0);
-	bm->distribINVERT = AllocInit3DArrayDouble(bm->K_num_invmig, 4, bm->nbox, 0.0);
+	//bm->distribVERT = AllocInit4DArrayDouble(bm->K_num_vert_sp, 2, 4, bm->nbox, 0.0);
+	bm->distrib = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
+	//bm->distribINVERT = AllocInit3DArrayDouble(bm->K_num_invmig, 4, bm->nbox, 0.0);
 	bm->INVERT_PREYeaten = AllocInit1DArrayDouble(nprey_id, 0.0);
 	bm->INVERT_PREYeatenGlobal = AllocInit2DArrayDouble(nprey_id,nlevel_id, 0.0);
 	bm->VERT_PREYeaten = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
@@ -934,6 +949,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->calcMnum = AllocInit2DArrayDouble(2, bm->K_num_vert_sp, 0.0);
 	bm->calcFnum = AllocInit2DArrayDouble(2, bm->K_num_vert_sp, 0.0);
 	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_vert_sp, 0.0);
+
 	bm->Catch =  AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
 	bm->CumCatch = AllocInit4DArrayDouble(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
 	bm->CumDiscards = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
@@ -1024,7 +1040,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 		nyr = 1;
 	else
 		nyr = (int)((bm->tstop - bm->tassessstart)/(86400.0 * 365.0) + 1);
-
 
 	/* Initialise assessment arrays */
 	bm->EffortRecord = AllocInit3DArrayDouble(2,bm->K_num_fished_sp,nyr, 0.0);
@@ -1482,9 +1497,9 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free2d(bm->initreg_prop);
 	d_free2d(bm->lastreg_prop);
 	i_free1d(bm->PREYid);
-	d_free4d(bm->distribVERT);
-	d_free3d(bm->distribINVERT);
-	//d_free4d(bm->distrib);
+	//d_free4d(bm->distribVERT);
+	//d_free3d(bm->distribINVERT);
+	d_free4d(bm->distrib);
 
 	/* Free name arrays */
 	printf("Freeing names\n");
@@ -1503,7 +1518,7 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free3d(bm->SP_FISHERYprms);
 	d_free2d(bm->FishingResults);
 	d_free2d(bm->FCcaught);
-	d_free2d(bm->FCdiscard);
+	d_free2d(bm->FCdiscard);;
 	
 	d_free3d(bm->FCcaughttemp);
 	d_free2d(bm->FCcocatch);
@@ -1623,7 +1638,7 @@ void modelshutdown(MSEBoxModel *bm)
 	c_free2d(bm->econindxNAME);
 	c_free2d(bm->SUBFLEETeconindxNAME);
 
-	//freeFunctionalGroupMemory(bm);
+	freeFunctionalGroupMemory(bm);
 
 	return;
 
@@ -1682,6 +1697,8 @@ int readArray(double **values, int size, char *valueStr, FILE *fp, int entry_typ
 	int index = 0;
 	int statedSize;
 
+	lastval = 0;
+	
 	*values = (double *)malloc(size * sizeof(double));
 
 	statedSize = atoi(valueStr);
@@ -1772,6 +1789,25 @@ int getSpeciesIndex(MSEBoxModel *bm, char *speciesName)
 	return -1;
 }
 
+/**
+ *	This function will return the species id that matches the given speciesStr.
+ */
+
+int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName)
+{
+	int index;
+
+	for(index = 0; index < bm->K_num_tot_sp; index++)
+	{
+		if(strcmp(FunctGroupArray[index].groupCode, speciesName) == 0)
+		{
+			return index;
+		}
+	}
+	return -1;
+}
+
+
 int valueCheck(char *paramString, double value, int checkType)
 {
 	double	base, diff;
@@ -1824,7 +1860,6 @@ int skipToKeyEndNoRewind(FILE *fp, char *key)
     int len = (int)strlen(key);
     long fpos;
     char *s;
-    int rewound = 0;
     char buf[MAXLINELEN];
 
     do {
@@ -1858,3 +1893,22 @@ int skipToKeyEndNoRewind(FILE *fp, char *key)
 }
 
 
+/**
+	These functions are to get around the issue that the economic input files
+	use 'recfish' for the recfish_id parameter but the manage input files use 'REC'.
+*/
+
+char *getFisheryName ( MSEBoxModel *bm, int fisheryIndex )
+{
+    if ( fisheryIndex == recfish_id )
+        return "REC";
+    return bm->fisheryNAME[fisheryIndex];
+}
+
+int getFisheryIndex ( MSEBoxModel *bm, char *strPtr )
+{
+    if ( strcmp ( strPtr, "REC" ) == 0 )
+        return recfish_id;
+    else
+        return getArrayIndex ( bm->fisheryNAME, bm->K_num_fisheries, strPtr );
+}
