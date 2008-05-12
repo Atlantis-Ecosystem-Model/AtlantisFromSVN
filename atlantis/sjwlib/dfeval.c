@@ -147,7 +147,7 @@ double val = 0.0;
       val = dfEval(df, v, r);
    }
    else {
-      int i, j;
+      int i;
       int r0, r1;
       double rfrac;
       double recvals[2];

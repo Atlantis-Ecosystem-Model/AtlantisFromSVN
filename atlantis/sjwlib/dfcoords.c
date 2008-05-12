@@ -214,7 +214,6 @@ int nc = 0;
     for (i=0; i<ncm; ++i) {
 	CoordinateMapping* mp = &cmaps[i];
 	Variable *fv = &df->variables[mp->coordids[0]];
-	int nuad = 0;	/* Number of unassigned dimensions */
 
 	for (j=1; j<mp->nc; ++j) {
 	   Variable *sv = &df->variables[mp->coordids[j]];
@@ -677,7 +676,6 @@ int dfCoordsToIndices(Datafile *df, Variable *v,
 		      const double coords[], double indices[])
 {
 int i, j, k;
-int dimids[MAXNUMDIMS];
 int depindices[MAXNUMDIMS];
 double tcoords[MAXNUMDIMS];
 double ttcoords[MAXNUMDIMS];
@@ -747,7 +745,6 @@ int dfIndicesToCoords(Datafile *df, Variable *v,
 		      const double indices[], double coords[])
 {
 int i, j, k;
-int dimids[MAXNUMDIMS];
 int depindices[MAXNUMDIMS];
 double tcoords[MAXNUMDIMS];
 double ttcoords[MAXNUMDIMS];
@@ -1407,16 +1404,13 @@ void df_set_2d_coords(Datafile *df, Variable *v, CoordinateMapping *cm)
 	      }
 
 	      else if (strcasecmp(atype, "polar") == 0) {
-	         double xoffset = 0.0;
-	         double yoffset = 0.0;
 	         PolarGridInfo *pgi = (PolarGridInfo *)malloc(sizeof(PolarGridInfo));
 	         if (sscanf(xa, "%s %lf %lf %d %d %lf %lf %lf %lf %lf",
 			atype, &pgi->ioffset, &pgi->joffset,
 			&pgi->ni, &pgi->nj,
 			&pgi->x0, &pgi->y0, &pgi->arc,
 			&pgi->rmin, &pgi->rotation) == 10) {
-		    int size0, size1;
-
+		  
 		    pgi->rotation = pgi->rotation*DEG2RAD;
 		    if( pgi->rotation >= 2.0*M_PI ) pgi->rotation -= 2.0*M_PI;
 		    if( pgi->rotation < 0.0 ) pgi->rotation += 2.0*M_PI;

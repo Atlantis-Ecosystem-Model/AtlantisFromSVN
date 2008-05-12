@@ -233,9 +233,6 @@ double sinphi, cosphi, tanphi, phi, c, m, v, sinv, cosv, az1, az2;
 double f = (1.0 - sqrt(1.0-e2));
 double f1 = f+f*f;
 double f2 = f*f/2;
-double f3 = f1/2;
-double f4 = f*f/8;
-double f5 = f*f/16;
 double beta1 = atan(tan(y1)*(1-f));
 double beta2 = atan(tan(y2)*(1-f));
 double sinbeta1 = sin(beta1);
@@ -245,7 +242,6 @@ double cosbeta2 = cos(beta2);
 double omega = x2-x1;
 double sinomega = sin(omega);
 double cosomega = cos(omega);
-double b = a*(1-f);
 
    term1 = sinomega*cosbeta2;
    term2 = sinbeta2*cosbeta1 - sinbeta1*cosbeta2*cosomega;
