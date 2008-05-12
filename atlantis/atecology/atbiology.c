@@ -192,14 +192,19 @@ void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE
 	if(verbose > 0)
 		printf("processing box %d\n", pBox->n);
 
+
+	//printf("Before biology - newwctr[42][3][784] = %f\n", newwctr[42][3][784]);
+
 /* Set current box */
 	bm->current_box = pBox->n;
 
 /* Calculate temperature sensitive parameters of models */
 	ParameterQ10(bm,pBox,bm->dayt,1,0,pBox->nz-1,midpoint,wc_id,llogfp);
 
+
 /* Calculate  light intensity on surfaces or bottoms of water column cells */
 	LightProcess(bm, pBox, llogfp);
+
 
 /* Calculate oxygen depth */
 	O2DepthProcess(bm, pBox);
@@ -320,6 +325,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 
 	FlagModel = 1;
 
+
 	for (ij=numwclayer-1; ij>stopij; ij--)
 	{
 		if(verbose > 1)
@@ -375,8 +381,10 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 	    AdapDiffMethod(bm, FlagModel, totnumvar, diagstatvar, dt, Ylocal, DYlocal, maxdeep, totaldeep,
 		   numwclayer, llogfp);
 
+
 	    /* Spawning */
 	    Vertebrate_Reproduction(bm, DYlocal, ij, maxdeep, totaldeep, numwclayer, llogfp);
+
 		Invertebrate_Reproduction(bm, DYlocal, ij, maxdeep, totaldeep, numwclayer, llogfp);
 
 		/* Transfer all values in DYlocal to the appropriate variables and
@@ -391,6 +399,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		for (k=0; k<numfstatvar; k++)
 			Y5[k] = DYlocal[numwcvar+numdiagvar+k]; /* To fisheries statistics */
 	}
+
 
 	/** Now process sediment layers not in contact with water. **/
 	if(!oceanic_only){
@@ -603,6 +612,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		for (k=0; k<numfstatvar; k++)
 			Y5[k] = DYlocal[2*numwcvar+numepivar+numdiagvar+k]; /* To fisheries statistics */
 	}
+
 
 	/* Calculate bioirrigation and bioturbation enhancements */
 	Irrig_and_Turb(&BioirrigEnh, &BioturbEnh);

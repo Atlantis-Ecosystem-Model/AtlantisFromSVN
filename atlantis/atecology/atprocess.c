@@ -62,7 +62,6 @@ double Nutrient_Lim(int nut_case, int micro_case, double amt_din, double amt_si,
 					double KN_sp, double KS_sp, double KF_sp)
 {
 	double hN = 0, xx = 0;
-	int nut_case2 = nut_case;
 	
 	if(!micro_case){
 		/* Si and N limitation only */
@@ -170,6 +169,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	labdet = 0.0;
 	refdet = 0.0;
 	graze_live = 0.0;
+
 
 	if(!sp_feed_while_spawn && sp_spawn_now){
 		if(chrt_mat < 1.0){
@@ -431,6 +431,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		break;
 
 	}
+
 
 	graze_live = 0.0;
 	/* Corrections when dealing with epibenthic predators or prey */

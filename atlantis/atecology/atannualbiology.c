@@ -42,6 +42,10 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
  *	This routine resets any annual biological processes (done 1st day of the year)
  *	It is called by main() in the transport module.
  * 
+ *	For each active vertebrate and imgrating invert:
+ *	Find the spawning date
+ *	Find start and end dates of recruitment and the recruitment period.
+ *	Populate the MigrateAway and MigrateReturn arrays.
  *	Inputs :
  *	double	t     :  current time  (seconds)
  *	double  dt    :  time range
@@ -50,7 +54,6 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
  *  New spawning and migration times
  */
 {
-	double thisday = bm->dayt;
 	double temp1 = 0, temp2 = 0, temp3 = 0, temp4 = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, 
 		maxstock = 0, real_mig_length = 0, AgeClassSize_sp = 0;
 	int nboxes = bm->nbox;
@@ -542,19 +545,22 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 			switch(sp){
 			case CEPspawn_id: /* Cephalopods */
 				if(!i){
-					spmig = CEPmigrate_id;
+					//spmig = CEPmigrate_id;
+					spmig = CEPguild_id;
 					spinv = jCEPguild_id;
 				} else {
-					spmig = CEPmigrate_id;
+					//spmig = CEPmigrate_id;
+					spmig = CEPguild_id;
 					spinv = CEPguild_id;
 				}
 				break;
 			case PWNspawn_id: /* Prawns */
+				spmig = PWNguild_id;
 				if(!i){
-					spmig = PWNmigrate_id;
+					//spmig = PWNmigrate_id;
 					spinv = jPWNguild_id;
 				} else {
-					spmig = PWNmigrate_id;
+					//spmig = PWNmigrate_id;
 					spinv = PWNguild_id;
 				}
 				break;
@@ -606,11 +612,13 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 	for(i=0; i<2; i++){
 		switch(i){
 		case ZLmigrateout_id: /* Large zooplankton */
-			spmig = ZLmigrate_id;
+			//spmig = ZLmigrate_id;
+			spmig = ZLguild_id;
 			sp = ZLguild_id;
 			break;
 		case BMLmigrateout_id: /* Prawns */
-			spmig = BMLmigrate_id;
+			//spmig = BMLmigrate_id;
+			spmig = BMLguild_id;
 			sp = BMLguild_id;
 			break;
 		default:
@@ -625,6 +633,10 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 		
 		sp_Migrate_Time = (int)(MigrateIO[spmig][0][0][Time_id]);
 		sp_Migrate_Return = (int)(MigrateIO[spmig][0][0][Return_id]);
+
+		sp_Migrate_Time = (int)(MigrateIO[sp][0][0][Time_id]);
+		sp_Migrate_Return = (int)(MigrateIO[sp][0][0][Return_id]);
+
 
 		if(migrate_sp){
 			mig_window = (int)(min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0)));

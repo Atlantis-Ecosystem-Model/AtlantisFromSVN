@@ -1,13 +1,13 @@
 /**********************************************************************************
-    File:		atmovement.c 
-	Created:	21/9/2004 
+    File:		atmovement.c
+	Created:	21/9/2004
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
 				Based on work by Ouyang and Fulton for Port Phillip Bay
 	Purpose:	C file for running the movement routines in south east.
- 
+
     Revisions:  8/8/2004 Created msebiolmove.c from from the sebiolmove.c file
 
-				23/8/2004 Parameter arrays generalised to simplify routines and 
+				23/8/2004 Parameter arrays generalised to simplify routines and
 				   remove switch statements for verebrate parameter definitions
 
 				21/9/2004 Created atmovement.c from msebiolmove.c. And renamed
@@ -25,7 +25,7 @@
 				26/9/2004 Added invertebrate geographic migration to Invert_Migration()
 
 				15/10/2004 Added BML and BFF.
-			   
+
 			    19/10/2004 Added Prawns
 
 			    24/10/2004 Added soft sediments
@@ -35,14 +35,14 @@
 				   effects of fishing pressure/closures on vertebrates at different
 				   locations
 
-				5/11/2004 Removed KMIGa call from Total_Verts_And_Migration() and 
+				5/11/2004 Removed KMIGa call from Total_Verts_And_Migration() and
 				   put into atbiolsetup
 
 				7/12/2004 Added call to Check_Gape()
 
   				29/3/2005 Added bm->DIN_id so can track "stock size" of DIN. Increased
 				   totbiom, totfishpop, totinitpop from bm->K_num_vert_sp + K_num_prey
-				   entries to bm->K_num_tot_sp to allow for the DIN entry.			   
+				   entries to bm->K_num_tot_sp to allow for the DIN entry.
 
 				16/8/2005 Put in default case for all switch statements
 
@@ -63,7 +63,7 @@
 					has no artifical re-seeding
 
 				17/8/2006 Fixed bug in localised recruitment case where was reinitialising
-				    recruit_hdistrib in each water layer not for each box. 
+				    recruit_hdistrib in each water layer not for each box.
 
 ************************************************************************************
 
@@ -110,7 +110,7 @@ Toothed whales                  WHT special
 Dugongs                         WDG special
 Prawns                          PWN mg N m-3
 Cephalopods                     CEP mg N m-3
-Gelatinous zooplankton			ZG	mg N m-3  
+Gelatinous zooplankton			ZG	mg N m-3
 Large carnivorous zooplankton	ZL	mg N m-3
 Mesozooplankton					ZM	mg N m-3
 Small zooplankton				ZS	mg N m-3
@@ -152,16 +152,22 @@ Light							IRR	W m-2
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
-  
+#include "hash.h"
+#include "regex.h"
+#include "regExUtil.h"
+#include "atlantisutil.h"
+
 /********************************************************************************/
 
 /********************************************************************************
 This routine calculates any movements by vertebrates (horizontal or vertical)
-*/ 
+*/
 
 void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 {
-	int ij = 0, k = 0, n = 0, qrt = 0, sp = 0, nage = 0, nid = 0, flagmother = 0, layerk = 0, 
+
+	int fgIndex;
+	int ij = 0, k = 0, n = 0, qrt = 0, sp = 0, nage = 0, nid = 0, flagmother = 0, layerk = 0,
 		diff = 0, relk = 0, spt = 0, flagsp = 0, spjmin = 0, spjmax = 0, spamin = 0, spamax = 0,
 		age_mat = 0, sp_ddepend_move = 0, day_part = 0, localised_recruit = 0, sn = 0, rn = 0,
 		den = 0, pid = 0, diffdeep = 0, totaldeep = 0, mig_done = 0, spmigrate = 0, spmig = 0,
@@ -173,16 +179,14 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int maxdeep = bm->wcnz;
 	int ncohorts = bm->K_num_cohorts;
 	int nvertsp = bm->K_num_vert_sp;
-	//int totnum = bm->K_num_vert_sp + K_num_prey;	// Before added in NH3
-	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
 	int maxij = bm->K_num_stocks_per_sp;
-	double clear = 0, E1_sp = 0, E2_sp = 0, E3_sp = 0, spSpeed = 0, vertdistrib = 0, KDEP_sp = 0, 
+	double clear = 0, E1_sp = 0, E2_sp = 0, E3_sp = 0, spSpeed = 0, vertdistrib = 0, KDEP_sp = 0,
 		mignum = 0, mignum_actual = 0, spawnmove = 0, totmig = 0, totad = 0, step1 = 0, midpoint = 0,
 		sumnzj1 = 0, sumnza1 = 0, sumnzj2 = 0, sumnza2 = 0, FSMG_grow = 0, migtime = 0, oldden = 0,
 		cdepth = 0,	totdenom = 0, min_temp_sp = 0, max_temp_sp = 0, maxstock = 0,
 		min_spawntemp_sp = 0, max_spawntemp_sp = 0, current_temp = 0, temp_effect = 0, flagprey = 0,
 		finalmig = 0, avgsn = 0, avgrn = 0, sumdiff = 0, dynsn = 0, dynrn = 0;
-	
+
 	if(bm->debug && (((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom))) && (bm->dayt > bm->checkstart)))
 		do_debug = 1;
 	else
@@ -199,11 +203,12 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	midpoint = bm->boxes[1].inside.y;
 
 	ParameterQ10(bm,&bm->boxes[1],ldayt,1,0,bm->boxes[1].nz-1,midpoint,wc_id,llogfp);
-	
+
 	day_part = bm->flagday;   // 1 = day time, 0 = night time
 	qrt = bm->QofY;
 
 	/* Initialise local arrays */
+	//TODO: Change this to call the array init functions.
 	for(sp=0; sp<nvertsp; sp++){
 		for(ij=0; ij<bm->nbox; ij++){
 			bm->targetspbiom[sp][ij] = 0.0;
@@ -226,7 +231,23 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		}
 	}
 
-	/* Determine tot numbers per cohort per species and total 
+	/*sp = 0;
+
+	for(n = 0; n < ncohorts; n++)
+	{
+		for(ij=0; ij<bm->nbox; ij++){
+			if(bm->boxes[ij].type != BOUNDARY){
+				for(k=0; k<bm->boxes[ij].nz; k++){
+					den = bm->VERTind[sp][n][DEN_id];
+					
+					fprintf(llogfp, "At the start of Total_Vert bm->boxes[%d].tr[%d][%d] = %f\n", ij, k, den, bm->boxes[ij].tr[k][den]);
+		
+				}
+			}
+		}
+	}*/
+
+	/* Determine tot numbers per cohort per species and total
 	amount of each prey in each box of the bay */
 	nid = 2 * nvertsp + K_num_prey;
 	for(ij=0; ij<bm->nbox; ij++){
@@ -236,17 +257,17 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			preyamt[k][ij] = 0.0;
 		for(k=0; k<4; k++)
 			bm->coveramt[k][ij] = 0.0;
-	
+
 		/* Determine initial biomasses */
 		if(bm->boxes[ij].type != BOUNDARY){
-			cdepth = bm->boxes[ij].botz;								
+			cdepth = bm->boxes[ij].botz;
 			diff = bm->wcnz - bm->boxes[ij].nz;
 			for(k=0; k<bm->boxes[ij].nz; k++){
 				/* Determine relative depth */
 				relk = k + diff;
 				for(sp=0; sp<nvertsp; sp++){
 					flagsp = (int)(bm->SP_prms[sp][flag_id]);
-				
+
 					/* Skip over groups not in the model */
 					if(!flagsp)
 						continue;
@@ -260,90 +281,93 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						stock_id = bm->v_stock_struct[relk][sp] - 1;
 						break;
 					case mixed_stock:
-						stock_id = (bm->stock_struct[ij][sp] - 1) + 
+						stock_id = (bm->stock_struct[ij][sp] - 1) +
 							(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
 						break;
 					default:
 						quit("No such stock structure case (%d) defined. Recode\n");
 						break;
 					}
-				
-				/* For each cohort */
-					for(n=0; n<ncohorts; n++){		
-				/* Vertebrate numbers */
+
+					/* For each cohort */
+					for(n=0; n<ncohorts; n++){
+						/* Vertebrate numbers */
 						sn = bm->VERTind[sp][n][SN_id];
 						rn = bm->VERTind[sp][n][RN_id];
 						den = bm->VERTind[sp][n][DEN_id];
 						totden[sp][n] += bm->boxes[ij].tr[k][den];
 
-				/* Split across stocks */
+					//	fprintf(llogfp, "totden[%d][%d] = %f\n", sp, n, totden[sp][n]);
+
+					
+						/* Split across stocks */
 						init_stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
 
-				/* Determine size of vertebrates - divide by totden below to get final values (averages) */
+						/* Determine size of vertebrates - divide by totden below to get final values (averages) */
 						if(bm->boxes[ij].tr[k][den] > 0.0){
 							VERTinfo[sp][n][SN_id] += bm->boxes[ij].tr[k][sn] * bm->boxes[ij].tr[k][den];
 							VERTinfo[sp][n][RN_id] += bm->boxes[ij].tr[k][rn] * bm->boxes[ij].tr[k][den];
 						}
 
-				/** Prey and refuges available **/
-				/* Vertebrate prey */					
+						/** Prey and refuges available **/
+						/* Vertebrate prey */
 						for(nid=0; nid<nvertsp; nid++){
 							if( bm->pSPeat[sp][nid] ){
 								spjmin = spMinMax[nid][0];
 								spjmax = spMinMax[nid][1];
 								spamin = spMinMax[nid][2];
 								spamax = spMinMax[nid][3];
-								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spjmin]) 
+								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spjmin])
 									&& (bm->boxes[ij].tr[k][sn] <= bm->SP_prms[nid][KUP_id] * bm->boxes[ij].tr[k][spjmax]) )
 									preyamt[sp][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])*bm->boxes[ij].tr[k][den];
-								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spamin]) 
+								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spamin])
 									&& (bm->boxes[ij].tr[k][sn] <= bm->SP_prms[nid][KUP_id] * bm->boxes[ij].tr[k][spamax]) ){
-									nage = sp + nvertsp;	
-									preyamt[nage][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])*bm->boxes[ij].tr[k][den];		
+									nage = sp + nvertsp;
+									preyamt[nage][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])*bm->boxes[ij].tr[k][den];
 								}
 							}
 						}
 					}
 				}
 				/* Pelagic invertebrate prey and discards from fisheries */
-				for(n=0; n<aCEP_id; n++){					
+				for(n=0; n<aCEP_id; n++){
 					pid = bm->PREYid[n];
 					nid = 2 * nvertsp + n;
-					preyamt[n][ij] += bm->boxes[ij].tr[k][pid];	
+					preyamt[n][ij] += bm->boxes[ij].tr[k][pid];
 				}
 
 				/* Store both age classes of cephalopods as a single entry */
 				pid = bm->PREYid[jCEP_id];
 				nid = 2 * nvertsp + aCEP_id;
 				preyamt[aCEP_id][ij] += bm->boxes[ij].tr[k][pid];
-				
+
 				pid = bm->PREYid[aCEP_id];
 				nid = 2 * nvertsp + aCEP_id;
 				preyamt[aCEP_id][ij] += bm->boxes[ij].tr[k][pid];
-					
-				pid = bm->PREYid[DC_id];			
-				nid = 2 * nvertsp + DC_id;   	
+
+				pid = bm->PREYid[DC_id];
+				nid = 2 * nvertsp + DC_id;
 				preyamt[n][ij] += bm->boxes[ij].tr[k][pid];
-			}	
-			
+			}
+
 			for(k=0; k<bm->boxes[ij].sm.nz; k++){
-				/* Benthic invertebrate prey and discards */ 
-				for(n=BO_id; n<BG_id; n++){			
+				/* Benthic invertebrate prey and discards */
+				for(n=BO_id; n<BG_id; n++){
 					pid = bm->PREYid[n];
 					nid = 2 * nvertsp + n;
 					preyamt[n][ij] += bm->boxes[ij].sm.tr[k][pid];
 				}
-				pid = bm->PREYid[DC_id];			
-				nid = 2 * nvertsp + DC_id;	
+				pid = bm->PREYid[DC_id];
+				nid = 2 * nvertsp + DC_id;
 				preyamt[n][ij] += bm->boxes[ij].sm.tr[k][pid];
 			}
 			/* Epibenthos and benthic biogenic habitat coverage - use epi call here
 			   for epibenthos values instead of tracer value array as easier to
 			   access and no difference in value as yet (no invertebrate movement yet)
-			*/ 
-			for(n=BG_id; n<DL_id; n++){				
-				pid = bm->PREYid[n];				
-				nid = 2 * nvertsp + n;	
+			*/
+			for(n=BG_id; n<DL_id; n++){
+				pid = bm->PREYid[n];
+				nid = 2 * nvertsp + n;
 				preyamt[n][ij] += bm->boxes[ij].epi[pid];
 			}
 			for(n=0; n<SGcover_id+1; n++){
@@ -355,7 +379,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			refuges not just diet requirements **/
 			for(sp=0; sp<nvertsp; sp++){
 				flagsp = (int)(bm->SP_prms[sp][flag_id]);
-	
+
 				/* Skip over groups not in the model */
 				if(!flagsp)
 					continue;
@@ -369,21 +393,21 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
 			if(sp == bm->move_check){
 				fprintf(llogfp,"guild: %s, time: %e, ", bm->spNAME[sp], bm->dayt);
-				for(n=0; n<ncohorts; n++){ 
+				for(n=0; n<ncohorts; n++){
 					fprintf(llogfp,"stotden[%s][%d]: %e, ", bm->spNAME[sp], n, totden[sp][n]);
 				}
 				fprintf(llogfp,"\n");
 			}
 		}
 	}
-	
+
 	for(sp=0; sp<nvertsp; sp++){
 		flagimposecatch = (int)(bm->SP_prms[sp][flagimpose_id]);
 		flagsp = (int)(bm->SP_prms[sp][flag_id]);
-	
+
 		if(bm->debug && (((bm->debug == debug_migrate) || (bm->debug == debug_age)) && (((sp == bm->which_check) && (bm->dayt > bm->checkstart)) || (bm->which_check > bm->K_num_vert_sp)))){
 			do_debug2 = 1;
-		} else 
+		} else
 			do_debug2 = 0;
 
 		/* Skip over groups not in the model */
@@ -410,7 +434,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				mignum = 0;
 				for(ij=0; ij<3; ij++){
 					mignum += Migration[sp][ij][n][DEN_id] * (Migration[sp][ij][n][SN_id] + Migration[sp][ij][n][RN_id]);
-				}	
+				}
 
 				if((totden[sp][n] + mignum) < (bm->min_dens * bm->nbox * 2)){
 					/* Fallen to negligible levels so recalc */
@@ -435,34 +459,34 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 		/* Update information to take into account returning migrants (if any) */
 		age_mat = (int)(bm->SP_prms[sp][age_mat_id]);
-		
-		for(ij=0; ij<3; ij++){	
+
+		for(ij=0; ij<3; ij++){
 			spmig = sp;
 			spmigrate = (int)(bm->SP_prms[sp][num_migrate_id]);
-			
+
 			for(n=0; n<ncohorts; n++){
 				if( n < age_mat )
 					pid = 0;
-				else 
+				else
 					pid = 1;
-			
+
 				if( (spmigrate && (MigrateIO[sp][pid][ij][Period_id] > 0)) && (bm->TofY >= MigrateBack[ij][pid][sp]) && (bm->TofY <= (MigrateBack[ij][pid][sp]+MigrateIO[sp][pid][ij][Period_id])) && (bm->t/86400.0 > 0.0) ){
 
 					/*
 					if(do_debug2){
 						fprintf(llogfp,"Time: %e, %s-%d mig-%d, TofY: %d, MigBack: %d, MigPeriod: %e, FinalMigBack: %e\n",
-							bm->dayt, bm->spNAME[sp], pid, ij, bm->TofY, MigrateBack[ij][pid][sp], MigrateIO[sp][pid][ij][Period_id], MigrateBack[ij][pid][sp]+MigrateIO[sp][pid][ij][Period_id]); 
+							bm->dayt, bm->spNAME[sp], pid, ij, bm->TofY, MigrateBack[ij][pid][sp], MigrateIO[sp][pid][ij][Period_id], MigrateBack[ij][pid][sp]+MigrateIO[sp][pid][ij][Period_id]);
 					}
 					*/
 
-					/* Update numbers for returning migrants and then update overall size, 
+					/* Update numbers for returning migrants and then update overall size,
 					based on contributions from returning migrants */
-					
+
 					if(MigrateBack[ij][pid][sp] > MigrateAway[ij][pid][sp])
 						migtime = MigrateBack[ij][pid][sp] - MigrateAway[ij][pid][sp];
-					else 
+					else
 						migtime = 364 - MigrateAway[ij][pid][sp] + MigrateBack[ij][pid][sp];
-						
+
 
 					/*
 					if(do_debug2){
@@ -472,13 +496,13 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					*/
 
 					/* Migrants coming in. For all years after the first year the values
-					are based on populations that migrated out of the model domain previously. 
+					are based on populations that migrated out of the model domain previously.
 					For migrations back in teh first year values from KMIG are used
 					(fed into Migration matrix in biolsetup) */
 					oldden = totden[sp][n];
 					mignum = Migration[spmig][ij][n][DEN_id] / ( 1.0 + k_migslow * (MigrateIO[sp][pid][ij][Period_id] * migtemp - 1));
 					Migration[spmig][ij][n][DEN_id] -= mignum;
-					
+
 					/* Actual numbers returning - corrected for losses while away */
 					mignum_actual = MigrateIO[sp][pid][ij][FSM_id] * mignum;
 					totden[sp][n] += mignum_actual;
@@ -509,7 +533,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 					/* Adjust average size to account for fact not all those who migrate out return (FSM_sp)
 					and growth during the intervening period - rather than add extra parameters
-					for this, assume that over the course of a year recover what is lost in spawning 
+					for this, assume that over the course of a year recover what is lost in spawning
 					so pro-rate that recovery for the period out side the model domain. Only exceptions
 					are juvenile FVO, which actively grow not just recover reserves during the period,
 					and baleen whales which on recover reserves in the summer migration as don't feed
@@ -522,13 +546,13 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 					FSMG_grow = 1.0 + (MigrateIO[sp][pid][ij][FSMG_id] * migtime / 364.0) / X_RS;
 					VERTinfo[sp][n][SN_id] = (VERTinfo[sp][n][SN_id] * oldden + Migration[spmig][ij][n][SN_id] * FSMG_grow * mignum) / (totden[sp][n] + small);
-					
+
 					FSMG_grow = 1.0 + MigrateIO[sp][pid][ij][FSMG_id] * (migtime / 364.0);
 					VERTinfo[sp][n][RN_id] = (VERTinfo[sp][n][RN_id] * oldden + Migration[spmig][ij][n][RN_id] * FSMG_grow * mignum) / (totden[sp][n] + small);
 
 					/*
 					if(do_debug2){
-						fprintf(llogfp,"Time: %e, %s-%d newSN: %e (oldden: %e, MigSN: %e, FSMG: %e, mignum: %e, totden: %e)\n",  
+						fprintf(llogfp,"Time: %e, %s-%d newSN: %e (oldden: %e, MigSN: %e, FSMG: %e, mignum: %e, totden: %e)\n",
 							bm->dayt, bm->spNAME[sp], n, VERTinfo[sp][n][SN_id], oldden, Migration[spmig][ij][n][SN_id], FSMG_grow, mignum, totden[sp][n]);
 					}
 					*/
@@ -561,13 +585,13 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		sp_amt[sp] = 0;
 
 		flagsp = (int)(bm->SP_prms[sp][flag_id]);
-	
+
 		/* Skip over groups not in the model */
 		if(!flagsp)
 			continue;
 
 		for(ij=0; ij<maxij; ij++){
-			for(n=0; n<ncohorts; n++){ 
+			for(n=0; n<ncohorts; n++){
 				bm->stock_struct_prop[sp][n][ij] = init_stock_struct_prop[sp][n][ij] / (totden[sp][n] + small);
 				sp_amt[sp] += totden[sp][n];
 
@@ -580,822 +604,871 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			}
 		}
 	}
-	
+
 	/* Movement of vertebrates */
-	for(sp=0; sp<nvertsp; sp++){
-		spmigrate = 0;
-		bearlive  = 0;
-		flagmother = 0;
-		localised_recruit = 0;
+	//for(sp=0; sp<nvertsp; sp++){
+	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
+	{
+		if(FunctGroupArray[fgIndex].isVertebrate == TRUE)
+		{
+			sp = FunctGroupArray[fgIndex].index;
 
-		flagsp = (int)(bm->SP_prms[sp][flag_id]);
+			spmigrate = 0;
+			bearlive  = 0;
+			flagmother = 0;
+			localised_recruit = 0;
 
-		if(bm->debug && ((bm->debug == debug_migrate) && (((sp == bm->which_check) && (bm->dayt > bm->checkstart))  || (bm->which_check > bm->K_num_vert_sp)))){
-			do_debug2 = 1;
-		} else
-			do_debug2 = 0;
-	
-		/* Skip over groups not in the model */
-		if(!flagsp)
-			continue;
+			flagsp = (int)(bm->SP_prms[sp][flag_id]);
 
-		/* If non present (less than one individual present in entire system) then skip ahead */
-		if(sp_amt[sp] < 1.0){
-			if(do_debug && (sp == bm->move_check))
-				fprintf(llogfp,"No %s present so skipping ahead (%e)\n", bm->spNAME[sp], sp_amt[sp]);
-			continue;
-		}
+			if(bm->debug && ((bm->debug == debug_migrate) && (((sp == bm->which_check) && (bm->dayt > bm->checkstart))  || (bm->which_check > bm->K_num_vert_sp)))){
+				do_debug2 = 1;
+			} else
+				do_debug2 = 0;
 
-		for(n=0; n<ncohorts; n++){ 
-		/* Initialise totnumber being distributed */
-			totboxden[n] = 0.0;
-		}
+			/* Skip over groups not in the model */
+			if(!flagsp)
+				continue;
 
-		/* Note that this use of growth rate and clearance parameters is based only 
-		on the default Holling type feeding relation and on surface temperatures. This
-		would need to change if other feeding types are used regularly and if depth related
-		changes in feeding efficiency guiding feeding depths */
-		sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
-		age_mat = (int)(bm->SP_prms[sp][age_mat_id]);
-		spSpeed = bm->SP_prms[sp][Speed_id];
-		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
-		min_temp_sp = bm->SP_prms[sp][min_move_temp_id];
-		max_temp_sp = bm->SP_prms[sp][max_move_temp_id];
-		min_spawntemp_sp = bm->SP_prms[sp][min_spawn_temp_id];
-		max_spawntemp_sp = bm->SP_prms[sp][max_spawn_temp_id];
+			/* If non present (less than one individual present in entire system) then skip ahead */
+			if(sp_amt[sp] < 1.0){
+				if(do_debug && (sp == bm->move_check))
+					fprintf(llogfp,"No %s present so skipping ahead (%e)\n", bm->spNAME[sp], sp_amt[sp]);
+				continue;
+			}
 
-		localised_recruit = (int)(bm->SP_prms[sp][flaglocalrecruit_id]);
-		bearlive = (int)(bm->SP_prms[sp][flagbearlive_id]);
-		flagmother = (int)(bm->SP_prms[sp][flagmother_id]);
+			for(n=0; n<ncohorts; n++){
+			/* Initialise totnumber being distributed */
+				totboxden[n] = 0.0;
+			}
 
-		sp_feed_while_spawn = (int)(bm->SP_prms[sp][feed_while_spawn_id]); 
-		sp_spawn_now = (int)(bm->SP_prms[sp][spawn_now_id]);
+			/* Note that this use of growth rate and clearance parameters is based only
+			on the default Holling type feeding relation and on surface temperatures. This
+			would need to change if other feeding types are used regularly and if depth related
+			changes in feeding efficiency guiding feeding depths */
+			sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
+			age_mat = (int)(bm->SP_prms[sp][age_mat_id]);
+			spSpeed = bm->SP_prms[sp][Speed_id];
+			flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+			min_temp_sp = bm->SP_prms[sp][min_move_temp_id];
+			max_temp_sp = bm->SP_prms[sp][max_move_temp_id];
+			min_spawntemp_sp = bm->SP_prms[sp][min_spawn_temp_id];
+			max_spawntemp_sp = bm->SP_prms[sp][max_spawn_temp_id];
 
-		flagdem = (int)(bm->SP_prms[sp][flagdem_id]);
-	
-		spmig = sp;
-		spupdatemig = 0;
-		
-		spmigrate = (int)(bm->SP_prms[sp][num_migrate_id]);
+			localised_recruit = (int)(bm->SP_prms[sp][flaglocalrecruit_id]);
+			bearlive = (int)(bm->SP_prms[sp][flagbearlive_id]);
+			flagmother = (int)(bm->SP_prms[sp][flagmother_id]);
 
-		if(flag_sp){
+			sp_feed_while_spawn = (int)(bm->SP_prms[sp][feed_while_spawn_id]);
+			sp_spawn_now = (int)(bm->SP_prms[sp][spawn_now_id]);
 
-			/* For forage and density dependent movement determine ideal forage locations */
-			if(sp_ddepend_move > perscribed_move){
+			flagdem = (int)(bm->SP_prms[sp][flagdem_id]);
 
-				/* Get general parameter values for density- and food-dependent movement,
-				cohort specific ones are dealt with below. Note that this use of growth rate
-				and clearance parameters is based only on the default Holling type feeding
-				relation and on surface temperatures. This would need to change if other
-				feeding types are used regularly and if depth related
-				changes in feeding efficiency guiding feeding depths */
+			spmig = sp;
+			spupdatemig = 0;
 
-				E1_sp = bm->SP_prms[sp][E1_id];
-				E2_sp = bm->SP_prms[sp][E2_id];
-				E3_sp = bm->SP_prms[sp][E3_id];
-				KDEP_sp = bm->SP_prms[sp][KDEP_id];
+			spmigrate = (int)(bm->SP_prms[sp][num_migrate_id]);
 
-				for(n=0; n<ncohorts; n++){ 
-					den = bm->VERTind[sp][n][DEN_id];
+			if(flag_sp){
 
-					/* Initialise totroc */
-					totroc[n] = 0.0;
+				/* For forage and density dependent movement determine ideal forage locations */
+				if(sp_ddepend_move > perscribed_move){
 
-					/* Get details of feeding preferences */
-					if(n < bm->SP_prms[sp][age_mat_id])
-						chrtstage = 0;
-					else
-						chrtstage = 1;
+					/* Get general parameter values for density- and food-dependent movement,
+					cohort specific ones are dealt with below. Note that this use of growth rate
+					and clearance parameters is based only on the default Holling type feeding
+					relation and on surface temperatures. This would need to change if other
+					feeding types are used regularly and if depth related
+					changes in feeding efficiency guiding feeding depths */
 
-					for(ij=0; ij<bm->nbox; ij++){
-						/* Initialise density record */
-						boxden[ij][n] = 0.0;
+					E1_sp = bm->SP_prms[sp][E1_id];
+					E2_sp = bm->SP_prms[sp][E2_id];
+					E3_sp = bm->SP_prms[sp][E3_id];
+					KDEP_sp = bm->SP_prms[sp][KDEP_id];
 
-						if(bm->boxes[ij].type != BOUNDARY){
-							for(k=0; k<bm->boxes[ij].nz; k++){
-								currentden[sp][n][k][ij] = bm->boxes[ij].tr[k][den] / (totden[sp][n] + small);
+					for(n=0; n<ncohorts; n++){
+						den = bm->VERTind[sp][n][DEN_id];
 
-								if(sp_ddepend_move > sedentary_move){
-									/* Calculate potential growth as an index of habitat suitability */
+						/* Initialise totroc */
+						totroc[n] = 0.0;
 
-									/* Vertebrate prey - juvenile */
-									for(nid=0; nid<nvertsp; nid++){
-										step1 = min(1.0, bm->pSPVERTeat[sp][nid][chrtstage][SN_id] / (bm->refuge_status[nid][ij][0] + small));
-										VERTfoodAnim[ij][n] = step1 * preyamt[nid][ij];
-									}
-									/* Vertebrate prey - adult */
-									for(nid=nvertsp; nid<2*nvertsp; nid++){
-										pid = nid - nvertsp;
-										step1 = min(1.0, bm->pSPVERTeat[sp][pid][chrtstage][1] / (bm->refuge_status[pid][ij][1] + small));
-										VERTfoodAnim[ij][n] = step1 * preyamt[nid][ij];
-									}
-									/* Phytoplankton */
-									nid = 2*nvertsp + PL_id;
-									prey = bm->SPnid2guild[nid];
-									flagprey = bm->SP_prms[prey][flag_id];
-									VERTfoodPlant[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+						/* Get details of feeding preferences */
+						if(n < bm->SP_prms[sp][age_mat_id])
+							chrtstage = 0;
+						else
+							chrtstage = 1;
 
-									/* Zooplankton and infauna */
-									for(nid=2*nvertsp+ZG_id; nid<2*nvertsp+BC_id; nid++){
+						for(ij=0; ij<bm->nbox; ij++){
+							/* Initialise density record */
+							boxden[ij][n] = 0.0;
+
+							if(bm->boxes[ij].type != BOUNDARY){
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									currentden[sp][n][k][ij] = bm->boxes[ij].tr[k][den] / (totden[sp][n] + small);
+
+									if(sp_ddepend_move > sedentary_move){
+										/* Calculate potential growth as an index of habitat suitability */
+
+										/* Vertebrate prey - juvenile */
+										for(nid=0; nid<nvertsp; nid++){
+											step1 = min(1.0, bm->pSPVERTeat[sp][nid][chrtstage][SN_id] / (bm->refuge_status[nid][ij][0] + small));
+											VERTfoodAnim[ij][n] = step1 * preyamt[nid][ij];
+										}
+										/* Vertebrate prey - adult */
+										for(nid=nvertsp; nid<2*nvertsp; nid++){
+											pid = nid - nvertsp;
+											step1 = min(1.0, bm->pSPVERTeat[sp][pid][chrtstage][1] / (bm->refuge_status[pid][ij][1] + small));
+											VERTfoodAnim[ij][n] = step1 * preyamt[nid][ij];
+										}
+										/* Phytoplankton */
+										nid = 2*nvertsp + PL_id;
 										prey = bm->SPnid2guild[nid];
 										flagprey = bm->SP_prms[prey][flag_id];
+										VERTfoodPlant[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+
+										/* Zooplankton and infauna */
+										for(nid=2*nvertsp+ZG_id; nid<2*nvertsp+BC_id; nid++){
+											prey = bm->SPnid2guild[nid];
+											flagprey = bm->SP_prms[prey][flag_id];
+											VERTfoodAnim[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+										}
+										/* Epifauna */
+										for(nid=2*nvertsp+BG_id; nid<2*nvertsp+SG_id; nid++){
+											prey = bm->SPnid2guild[nid];
+											flagprey = bm->SP_prms[prey][flag_id];
+											VERTfoodAnim[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+										}
+										/* Detritus */
+										nid = 2*nvertsp + DL_id;
+										prey = bm->SPnid2guild[nid];
+										flagprey = 1.0;
+										VERTfoodDead[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+
+										/* Macrophytes */
+										for(nid=2*nvertsp+SG_id; nid<2*nvertsp+MA_id; nid++){
+											prey = bm->SPnid2guild[nid];
+											flagprey = bm->SP_prms[prey][flag_id];
+											VERTfoodPlant[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+										}
+
+										/* Microphytobenthos */
+										nid = 2*nvertsp + MB_id;
+										prey = bm->SPnid2guild[nid];
+										flagprey = bm->SP_prms[prey][flag_id];
+										VERTfoodPlant[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+
+										/* Discards */
+										nid = 2*nvertsp + DC_id;
+										prey = bm->SPnid2guild[nid];
+										flagprey = 1.0;
 										VERTfoodAnim[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
-									}
-									/* Epifauna */
-									for(nid=2*nvertsp+BG_id; nid<2*nvertsp+SG_id; nid++){
-										prey = bm->SPnid2guild[nid];
-										flagprey = bm->SP_prms[prey][flag_id];
-										VERTfoodAnim[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
-									}
-									/* Detritus */
-									nid = 2*nvertsp + DL_id;
-									prey = bm->SPnid2guild[nid];
-									flagprey = 1.0;
-									VERTfoodDead[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
-									
-									/* Macrophytes */
-									for(nid=2*nvertsp+SG_id; nid<2*nvertsp+MA_id; nid++){
-										prey = bm->SPnid2guild[nid];
-										flagprey = bm->SP_prms[prey][flag_id];
-										VERTfoodPlant[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small); 
-									}
 
-									/* Microphytobenthos */
-									nid = 2*nvertsp + MB_id;
-									prey = bm->SPnid2guild[nid];
-									flagprey = bm->SP_prms[prey][flag_id];
-									VERTfoodPlant[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small); 
-									
-									/* Discards */
-									nid = 2*nvertsp + DC_id;
-									prey = bm->SPnid2guild[nid];
-									flagprey = 1.0;
-									VERTfoodAnim[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
-									
-									/* Feeding rates resulting from this level of food supply */
-									clear = bm->C_spVERT[sp][n] / (1.0 + (VERTfoodAnim[ij][n] * E1_sp 
-										+ VERTfoodPlant[ij][n] * E2_sp + VERTfoodDead[ij][n] * E3_sp)
-										* bm->C_spVERT[sp][n] / bm->mum_spVERT[sp][n]);
-									roc[ij][n] = E1_sp * clear;
+										/* Feeding rates resulting from this level of food supply */
+										clear = bm->C_spVERT[sp][n] / (1.0 + (VERTfoodAnim[ij][n] * E1_sp
+											+ VERTfoodPlant[ij][n] * E2_sp + VERTfoodDead[ij][n] * E3_sp)
+											* bm->C_spVERT[sp][n] / bm->mum_spVERT[sp][n]);
+										roc[ij][n] = E1_sp * clear;
 
-									switch(bm->flagroc){
-									case no_ddepend_id: /* No forage- and density- dependent movement so do nothing */
-										break;
-									case step_ddepend_id: /* Threshold breakpoint - base comparison vs average
-										sized individual */
-										if(roc[ij][n] > (k_roc_food * VERTinfo[sp][n][SN_id])) 
-											/* If good feed area will clump */
-											roc[ij][n] = roc[ij][n] * roc_wgt;
-										else						
-											/* If poor feed area will disperse */
-											roc[ij][n] = roc[ij][n] / roc_wgt;
-										break;
-									case decay_ddepend_id: /* Exponentially decaying effects */
-										roc[ij][n] = exp(-1.0 / (roc[ij][n] + small));
-										break;
-									default:
-										quit("No such forage ideal distrib model defined - how did it get here in the vertebrate migration routine?\n");
-										break;
-									}
-
-									/* Scale outcome based on own refuge_status of local habitat */
-									if(bm->flaghabdepend){
-										if( n < age_mat )
-											roc[ij][n] *= bm->refuge_status[sp][ij][0];
-										else
-											roc[ij][n] *= bm->refuge_status[sp][ij][1];
-									}
-								
-									/* Calculate total potential growth across entire area for each species */
-									totroc[n] += roc[ij][n];
-								}
-
-								if(sp_ddepend_move == sticky_ddepend){
-									/* If using 'sticky' density dependent movement determine what proportion has to move
-									then move them. Use average sized individual for comparison purposes */
-									if( (flagmother > 0) && (n < age_mat) ){
-										if((roc[ij][age_mat] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])){
-											boxden[ij][n] += currentden[sp][n][k][ij];
-											totboxden[n] += currentden[sp][n][k][ij];									
+										switch(bm->flagroc){
+										case no_ddepend_id: /* No forage- and density- dependent movement so do nothing */
+											break;
+										case step_ddepend_id: /* Threshold breakpoint - base comparison vs average
+											sized individual */
+											if(roc[ij][n] > (k_roc_food * VERTinfo[sp][n][SN_id]))
+												/* If good feed area will clump */
+												roc[ij][n] = roc[ij][n] * roc_wgt;
+											else
+												/* If poor feed area will disperse */
+												roc[ij][n] = roc[ij][n] / roc_wgt;
+											break;
+										case decay_ddepend_id: /* Exponentially decaying effects */
+											roc[ij][n] = exp(-1.0 / (roc[ij][n] + small));
+											break;
+										default:
+											quit("No such forage ideal distrib model defined - how did it get here in the vertebrate migration routine?\n");
+											break;
 										}
-									} else {
-										if((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])){
+
+										/* Scale outcome based on own refuge_status of local habitat */
+										if(bm->flaghabdepend){
+											if( n < age_mat )
+												roc[ij][n] *= bm->refuge_status[sp][ij][0];
+											else
+												roc[ij][n] *= bm->refuge_status[sp][ij][1];
+										}
+
+										/* Calculate total potential growth across entire area for each species */
+										totroc[n] += roc[ij][n];
+									}
+
+									if(sp_ddepend_move == sticky_ddepend){
+										/* If using 'sticky' density dependent movement determine what proportion has to move
+										then move them. Use average sized individual for comparison purposes */
+										if( (flagmother > 0) && (n < age_mat) ){
+											if((roc[ij][age_mat] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])){
+												boxden[ij][n] += currentden[sp][n][k][ij];
+												totboxden[n] += currentden[sp][n][k][ij];
+											}
+										} else {
+											if((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])){
+												boxden[ij][n] += currentden[sp][n][k][ij];
+												totboxden[n] += currentden[sp][n][k][ij];
+											}
+										}
+									} else if(sp_ddepend_move == sedentary_move){
+										/* Sedentary apart from vertical movement determine current distribution */
+										if(!bm->t){  /* At startup read it in from fixed spatial distributions */
+											if( n < age_mat )
+												//boxden[ij][n] = bm->distribVERT[ij][0][0][sp];
+												boxden[ij][n] = bm->distrib[ij][0][0][sp];
+											else
+												//boxden[ij][n] = bm->distribVERT[ij][0][1][sp];
+												boxden[ij][n] = bm->distrib[ij][0][1][sp];
+										} else {
 											boxden[ij][n] += currentden[sp][n][k][ij];
-											totboxden[n] += currentden[sp][n][k][ij];
 										}
 									}
-								} else if(sp_ddepend_move == sedentary_move){
-									/* Sedentary apart from vertical movement determine current distribution */
-									if(!bm->t){  /* At startup read it in from fixed spatial distributions */
-										if( n < age_mat )
-											boxden[ij][n] = bm->distribVERT[ij][0][0][sp];					
-										else 
-											boxden[ij][n] = bm->distribVERT[ij][0][1][sp];
-									} else {
-										boxden[ij][n] += currentden[sp][n][k][ij];
-									}
 								}
-							}
-							if((!sp_feed_while_spawn && sp_spawn_now) && (sp_ddepend_move == switch_ddepend)){
-								/* If using the case where using forage distribution when not spawning and perscribed 
-								spawning distribution in the spawning distribution, then if in spawning season set
-								roc contribution to 1.0 (set roc = 1.0 + small as the equation is roc / (totroc + small))
-								*/
-								roc[ij][n] = 1.0 + small;
-								totroc[n] = 1.0;
+								if((!sp_feed_while_spawn && sp_spawn_now) && (sp_ddepend_move == switch_ddepend)){
+									/* If using the case where using forage distribution when not spawning and perscribed
+									spawning distribution in the spawning distribution, then if in spawning season set
+									roc contribution to 1.0 (set roc = 1.0 + small as the equation is roc / (totroc + small))
+									*/
+									roc[ij][n] = 1.0 + small;
+									totroc[n] = 1.0;
+								}
 							}
 						}
 					}
 				}
-			}
 
-			/* If using 'sticky' density dependent movement start by determining
-			   leftden and reinitialising totboxden */
-			if(sp_ddepend_move == sticky_ddepend){
-				for(n=0; n<ncohorts; n++){
-					leftden[sp][n] = 1.0 - totboxden[n];
-					if(leftden[sp][n] < 0.0) leftden[sp][n] = 0.0;
-					else if(leftden[sp][n] > 1) leftden[sp][n] = 1.0;
-					totboxden[n] = 0.0;
-				/* Initialise the stock sums */
-					for(k=0; k<bm->K_num_stocks_per_sp; k++){
-						init_stock_struct_prop[sp][n][k] = 0.0;
+				/* If using 'sticky' density dependent movement start by determining
+				leftden and reinitialising totboxden */
+				if(sp_ddepend_move == sticky_ddepend){
+					for(n=0; n<ncohorts; n++){
+						leftden[sp][n] = 1.0 - totboxden[n];
+						if(leftden[sp][n] < 0.0) leftden[sp][n] = 0.0;
+						else if(leftden[sp][n] > 1) leftden[sp][n] = 1.0;
+						totboxden[n] = 0.0;
+					/* Initialise the stock sums */
+						for(k=0; k<bm->K_num_stocks_per_sp; k++){
+							init_stock_struct_prop[sp][n][k] = 0.0;
+						}
+					}
+				} else {
+					for(n=0; n<ncohorts; n++){
+					/* Initialise totnumber being distributed */
+						totboxden[n] = 0.0;
+					/* Initialise the stock sums */
+						for(k=0; k<bm->K_num_stocks_per_sp; k++){
+							init_stock_struct_prop[sp][n][k] = 0.0;
+						}
 					}
 				}
-			} else {
-				for(n=0; n<ncohorts; n++){ 
-				/* Initialise totnumber being distributed */
-					totboxden[n] = 0.0;
-				/* Initialise the stock sums */
-					for(k=0; k<bm->K_num_stocks_per_sp; k++){
-						init_stock_struct_prop[sp][n][k] = 0.0;
-					}
-				}
-			}
 
-			/* Determine final movement distributions */
-			for(ij=0; ij<bm->nbox; ij++){ 
-				if(bm->boxes[ij].type != BOUNDARY){
+				/* Determine final movement distributions */
+				for(ij=0; ij<bm->nbox; ij++){
+					if(bm->boxes[ij].type != BOUNDARY){
 
-					/* Calculate vertical depth contribution */
-					totaldeep = bm->boxes[ij].nz;
-					if(!bm->flagtempdepend){
-						if(totaldeep < maxdeep){
-							/* If considering a vertebrate group in an area that is too
-							shallow to have all the water column layers present rescale */
-							diffdeep = maxdeep - totaldeep;
-							sumnzj1 = 0.0;
-							sumnza1 = 0.0;
-							sumnzj2 = 0.0;
-							sumnza2 = 0.0;
-							for(k=0; k<bm->boxes[ij].nz; k++){
-								layerk = k + diffdeep;
-								sumnzj1 += distribVERT_VERTICAL[day_part][layerk][juv_id][sp];
-								sumnza1 += distribVERT_VERTICAL[day_part][layerk][adult_id][sp];
-								sumnzj2 += distribVERT_VERTICAL[day_part][k][juv_id][sp];
-								sumnza2 += distribVERT_VERTICAL[day_part][k][adult_id][sp];
-							}
-							if(sumnzj1 < sumnzj2){
-								for(k=0; k<bm->boxes[ij].nz; k++){
-									tempdistrib[k][juv_id] = distribVERT_VERTICAL[day_part][k][juv_id][sp] / sumnzj2;
-								}
-
-							} else if(!sumnzj1){
-								for(k=0; k<bm->boxes[ij].nz; k++){
-									tempdistrib[k][juv_id] = 0;
-								}
-
-								if(!flagdem){
-									/* If pelagic */
-									k = bm->boxes[ij].nz - 1;
-									tempdistrib[k][juv_id] = 1;
-								} else {
-									/* If demersal */
-									k = 0;
-									tempdistrib[k][juv_id] = 1;
-								}
-							} else {	
+						/* Calculate vertical depth contribution */
+						totaldeep = bm->boxes[ij].nz;
+						if(!bm->flagtempdepend){
+							if(totaldeep < maxdeep){
+								/* If considering a vertebrate group in an area that is too
+								shallow to have all the water column layers present rescale */
+								diffdeep = maxdeep - totaldeep;
+								sumnzj1 = 0.0;
+								sumnza1 = 0.0;
+								sumnzj2 = 0.0;
+								sumnza2 = 0.0;
 								for(k=0; k<bm->boxes[ij].nz; k++){
 									layerk = k + diffdeep;
-									tempdistrib[k][0] = distribVERT_VERTICAL[day_part][layerk][juv_id][sp] / sumnzj1;
+									//sumnzj1 += distribVERT_VERTICAL[day_part][layerk][juv_id][sp];
+									//sumnza1 += distribVERT_VERTICAL[day_part][layerk][adult_id][sp];
+									//sumnzj2 += distribVERT_VERTICAL[day_part][k][juv_id][sp];
+									//sumnza2 += distribVERT_VERTICAL[day_part][k][adult_id][sp];
+
+
+									sumnzj1 += distrib_VERTICAL[day_part][layerk][juv_id][sp];
+									sumnza1 += distrib_VERTICAL[day_part][layerk][adult_id][sp];
+									sumnzj2 += distrib_VERTICAL[day_part][k][juv_id][sp];
+									sumnza2 += distrib_VERTICAL[day_part][k][adult_id][sp];
 								}
-							}
-							if(sumnza1 < sumnza2){
-								for(k=0; k<bm->boxes[ij].nz; k++){
-									tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][k][adult_id][sp] / sumnza2;
+								if(sumnzj1 < sumnzj2){
+									for(k=0; k<bm->boxes[ij].nz; k++){
+										tempdistrib[k][juv_id] = distrib_VERTICAL[day_part][k][juv_id][sp] / sumnzj2;
+										//tempdistrib[k][juv_id] = distribVERT_VERTICAL[day_part][k][juv_id][sp] / sumnzj2;
+									}
+
+								} else if(!sumnzj1){
+									for(k=0; k<bm->boxes[ij].nz; k++){
+										tempdistrib[k][juv_id] = 0;
+									}
+
+									if(!flagdem){
+										/* If pelagic */
+										k = bm->boxes[ij].nz - 1;
+										tempdistrib[k][juv_id] = 1;
+									} else {
+										/* If demersal */
+										k = 0;
+										tempdistrib[k][juv_id] = 1;
+									}
+								} else {
+									for(k=0; k<bm->boxes[ij].nz; k++){
+										layerk = k + diffdeep;
+										//tempdistrib[k][0] = distribVERT_VERTICAL[day_part][layerk][juv_id][sp] / sumnzj1;
+										tempdistrib[k][0] = distrib_VERTICAL[day_part][layerk][juv_id][sp] / sumnzj1;
+									}
 								}
-							} else if(!sumnza1){
-								for(k=0; k<bm->boxes[ij].nz; k++){
-									tempdistrib[k][adult_id] = 0;
+								if(sumnza1 < sumnza2){
+									for(k=0; k<bm->boxes[ij].nz; k++){
+										//tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][k][adult_id][sp] / sumnza2;
+										tempdistrib[k][adult_id] = distrib_VERTICAL[day_part][k][adult_id][sp] / sumnza2;
+									}
+								} else if(!sumnza1){
+									for(k=0; k<bm->boxes[ij].nz; k++){
+										tempdistrib[k][adult_id] = 0;
+									}
+
+									if(!flagdem){
+										/* If pelagic */
+										k = bm->boxes[ij].nz - 1;
+										tempdistrib[k][adult_id] = 1;
+									} else {
+										/* If demersal */
+										k = 0;
+										tempdistrib[k][adult_id] = 1;
+									}
+								} else {
+									for(k=0; k<bm->boxes[ij].nz; k++){
+										layerk = k + diffdeep;
+										//tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][layerk][adult_id][sp] / sumnza1;
+										tempdistrib[k][adult_id] = distrib_VERTICAL[day_part][layerk][adult_id][sp] / sumnza1;
+									}
 								}
 
-								if(!flagdem){
-									/* If pelagic */
-									k = bm->boxes[ij].nz - 1;
-									tempdistrib[k][adult_id] = 1;
-								} else {
-									/* If demersal */
-									k = 0;
-									tempdistrib[k][adult_id] = 1;
-								}
 							} else {
 								for(k=0; k<bm->boxes[ij].nz; k++){
-									layerk = k + diffdeep;
-									tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][layerk][adult_id][sp] / sumnza1;
+									//tempdistrib[k][juv_id] = distribVERT_VERTICAL[day_part][k][juv_id][sp];
+									//tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][k][adult_id][sp];
+
+									tempdistrib[k][juv_id] = distrib_VERTICAL[day_part][k][juv_id][sp];
+									tempdistrib[k][adult_id] = distrib_VERTICAL[day_part][k][adult_id][sp];
 								}
 							}
-
 						} else {
 							for(k=0; k<bm->boxes[ij].nz; k++){
-								tempdistrib[k][juv_id] = distribVERT_VERTICAL[day_part][k][juv_id][sp];
-								tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][k][adult_id][sp];
-							}
-						}
-					} else {
-						for(k=0; k<bm->boxes[ij].nz; k++){
-							current_temp = bm->boxes[ij].tr[k][Temp_i];
-							if((current_temp >= min_temp_sp) && (current_temp <= max_temp_sp)){
-								tempdistrib[k][juv_id] = 1.0 / bm->boxes[ij].nz;
-								tempdistrib[k][adult_id] = 1.0 / bm->boxes[ij].nz;
-							}
-						}
-					}
-
-					/* Get final distributions per box and stock */
-					diff = bm->wcnz - bm->boxes[ij].nz;
-					for(k=0; k<bm->boxes[ij].nz; k++){	
-						relk = k + diff;
-						sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
-						switch(sp_stock_type){
-						case horiz_only:
-							stock_id = bm->stock_struct[ij][sp] - 1;
-							break;
-						case vert_only:
-							stock_id = bm->v_stock_struct[relk][sp] - 1;
-							break;
-						case mixed_stock:
-							stock_id = (bm->stock_struct[ij][sp] - 1) + 
-								(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
-							break;
-						default:
-							quit("No such stock structure case (%d) defined. Recode\n");
-							break;
-						}
-						for(n=0; n<ncohorts; n++){
-							if( n < age_mat)
-								stage = 0;
-							else
-								stage = 1;
-
-							/* Update stored vertdistrib value - so can condition catch timeseries if need be */
-							bm->boxes[ij].vert_vdistrib[sp][stage][k] = tempdistrib[k][stage];
-
-							switch(sp_ddepend_move){
-							case weight_ddepend:
-							case switch_ddepend:
-							/* If using weighted density dependent movement (weights slow movement but still drift
-							as if ideal free distributed then determine ideal distribution */
-							/* FIX -- may want to have depth based on roc too not just always at optimal,
-							otherwise with conditions change may not see distribution changes */
-								if( n < age_mat ) {
-									vertdistrib = tempdistrib[k][juv_id];
-
-									/* Find other migration pressure */
-									if(sp_ddepend_move != switch_ddepend){
-										if(qrt < 3)
-											spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][0][sp] - bm->distribVERT[ij][qrt][0][sp]) 
-												+ bm->distribVERT[ij][qrt][0][sp];
-										else
-											spawnmove = bm->HowFar *(bm->distribVERT[ij][0][0][sp] - bm->distribVERT[ij][qrt][0][sp])
-												+ bm->distribVERT[ij][qrt][0][sp];
-									} else {
-										/* If case where use perscribed spawning movement in spawning season and juvenile
-										then assume always use forage dependent movement alone, so set spawn_move = 1.0 so
-										that it makes no contribution.
-										*/
-										spawnmove = 1.0;
-									}
-								} else {
-									vertdistrib = tempdistrib[k][adult_id];
-									
-									if((!sp_feed_while_spawn && sp_spawn_now) || (sp_ddepend_move != switch_ddepend)){
-										if(qrt < 3)
-											spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][1][sp] - bm->distribVERT[ij][qrt][1][sp]) 
-												+ bm->distribVERT[ij][qrt][1][sp];
-										else
-											spawnmove = bm->HowFar *(bm->distribVERT[ij][0][1][sp] - bm->distribVERT[ij][qrt][1][sp])
-												+ bm->distribVERT[ij][qrt][1][sp];								
-									} else if(!sp_feed_while_spawn && !sp_spawn_now) {
-										/* Not spawning and using case where use forage only in non-spawning period,
-										so using forage dependent distribution only, so set spawnmove = 1,0
-										*/
-										spawnmove = 1.0;
-									}
+								current_temp = bm->boxes[ij].tr[k][Temp_i];
+								if((current_temp >= min_temp_sp) && (current_temp <= max_temp_sp)){
+									tempdistrib[k][juv_id] = 1.0 / bm->boxes[ij].nz;
+									tempdistrib[k][adult_id] = 1.0 / bm->boxes[ij].nz;
 								}
+							}
+						}
 
-								/* Find feeding migration pressure.
-								For animals (e.g. dolphins) where stay with mother
-								until mature have the juveniles stay with mother via
-								basing their allocation on that of the older age group(s) */
-								if( (flagmother > 0) && (n < age_mat) )
-									newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][age_mat] / (totroc[age_mat] + small);
-								else
-									newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][n] / (totroc[n] + small);
-								newden[sp][n][k][ij] = max(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
-									+ currentden[sp][n][k][ij];
+						/* Get final distributions per box and stock */
+						diff = bm->wcnz - bm->boxes[ij].nz;
+						for(k=0; k<bm->boxes[ij].nz; k++){
+							relk = k + diff;
+							sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+							switch(sp_stock_type){
+							case horiz_only:
+								stock_id = bm->stock_struct[ij][sp] - 1;
 								break;
-							case sticky_ddepend:
-							/* FIX -- may want to have depth based on roc too not just always at optimal,
+							case vert_only:
+								stock_id = bm->v_stock_struct[relk][sp] - 1;
+								break;
+							case mixed_stock:
+								stock_id = (bm->stock_struct[ij][sp] - 1) +
+									(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+								break;
+							default:
+								quit("No such stock structure case (%d) defined. Recode\n");
+								break;
+							}
+							for(n=0; n<ncohorts; n++){
+								if( n < age_mat)
+									stage = 0;
+								else
+									stage = 1;
+
+								/* Update stored vertdistrib value - so can condition catch timeseries if need be */
+								bm->boxes[ij].vert_vdistrib[sp][stage][k] = tempdistrib[k][stage];
+
+								switch(sp_ddepend_move){
+								case weight_ddepend:
+								case switch_ddepend:
+								/* If using weighted density dependent movement (weights slow movement but still drift
+								as if ideal free distributed then determine ideal distribution */
+								/* FIX -- may want to have depth based on roc too not just always at optimal,
 								otherwise with conditions change may not see distribution changes */
-								if( n < age_mat ){
-									vertdistrib = tempdistrib[k][0];
-									/* Find other migration pressure */
-									if(qrt < 3)
-										spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][0][sp] - bm->distribVERT[ij][qrt][0][sp]) 
-											+ bm->distribVERT[ij][qrt][0][sp];
-									else
-										spawnmove = bm->HowFar *(bm->distribVERT[ij][0][0][sp] - bm->distribVERT[ij][qrt][0][sp])
-											+ bm->distribVERT[ij][qrt][0][sp];						
-								} else {
-									vertdistrib = tempdistrib[k][1];
-									if(qrt < 3)
-										spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][1][sp] - bm->distribVERT[ij][qrt][1][sp]) 
-											+ bm->distribVERT[ij][qrt][1][sp];
-									else
-										spawnmove = bm->HowFar *(bm->distribVERT[ij][0][1][sp] - bm->distribVERT[ij][qrt][1][sp])
-											+ bm->distribVERT[ij][qrt][1][sp];
-								}
+									if( n < age_mat ) {
+										vertdistrib = tempdistrib[k][juv_id];
 
-								/* For animals (e.g. dolphins) where stay with mother
-								until mature have the juveniles stay with mother via
-								basing their allocation on that of the older age group(s).
-								Also use averaged sized individual for comparison purposes */
-								if( (flagmother > 0) && (n < age_mat) ){
-									if((roc[ij][age_mat] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id]))
-										newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
-									else {
-										newden[sp][n][k][ij] = spawnmove * vertdistrib * leftden[sp][n] * roc[ij][age_mat] / (totroc[age_mat] + small);
-										newden[sp][n][k][ij] = max(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij]) 
-											+ currentden[sp][n][k][ij];
+										/* Find other migration pressure */
+										if(sp_ddepend_move != switch_ddepend){
+											if(qrt < 3)
+												//spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][0][sp] - bm->distribVERT[ij][qrt][0][sp])
+												//	+ bm->distribVERT[ij][qrt][0][sp];
+												spawnmove = bm->HowFar * (bm->distrib[ij][qrt+1][0][sp] - bm->distrib[ij][qrt][0][sp])
+													+ bm->distrib[ij][qrt][0][sp];
+											else
+												//spawnmove = bm->HowFar *(bm->distribVERT[ij][0][0][sp] - bm->distribVERT[ij][qrt][0][sp])
+												//	+ bm->distribVERT[ij][qrt][0][sp];
+												spawnmove = bm->HowFar *(bm->distrib[ij][0][0][sp] - bm->distrib[ij][qrt][0][sp])
+													+ bm->distrib[ij][qrt][0][sp];
+										} else {
+											/* If case where use perscribed spawning movement in spawning season and juvenile
+											then assume always use forage dependent movement alone, so set spawn_move = 1.0 so
+											that it makes no contribution.
+											*/
+											spawnmove = 1.0;
+										}
+									} else {
+										vertdistrib = tempdistrib[k][adult_id];
+
+										if((!sp_feed_while_spawn && sp_spawn_now) || (sp_ddepend_move != switch_ddepend)){
+											if(qrt < 3)
+											//	spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][1][sp] - bm->distribVERT[ij][qrt][1][sp])
+											//		+ bm->distribVERT[ij][qrt][1][sp];
+												spawnmove = bm->HowFar * (bm->distrib[ij][qrt+1][1][sp] - bm->distrib[ij][qrt][1][sp])
+													+ bm->distrib[ij][qrt][1][sp];
+											else
+											//	spawnmove = bm->HowFar *(bm->distribVERT[ij][0][1][sp] - bm->distribVERT[ij][qrt][1][sp])
+											//		+ bm->distribVERT[ij][qrt][1][sp];
+												spawnmove = bm->HowFar *(bm->distrib[ij][0][1][sp] - bm->distrib[ij][qrt][1][sp])
+													+ bm->distrib[ij][qrt][1][sp];
+										} else if(!sp_feed_while_spawn && !sp_spawn_now) {
+											/* Not spawning and using case where use forage only in non-spawning period,
+											so using forage dependent distribution only, so set spawnmove = 1,0
+											*/
+											spawnmove = 1.0;
+										}
 									}
-								} else {
-									if((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id]))
-										newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
-									else {
-										newden[sp][n][k][ij] = spawnmove * vertdistrib * leftden[sp][n] * roc[ij][n] / (totroc[n] + small);
-										newden[sp][n][k][ij] = max(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij]) + currentden[sp][n][k][ij];
+
+									/* Find feeding migration pressure.
+									For animals (e.g. dolphins) where stay with mother
+									until mature have the juveniles stay with mother via
+									basing their allocation on that of the older age group(s) */
+									if( (flagmother > 0) && (n < age_mat) )
+										newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][age_mat] / (totroc[age_mat] + small);
+									else
+										newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][n] / (totroc[n] + small);
+									newden[sp][n][k][ij] = max(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+										+ currentden[sp][n][k][ij];
+									break;
+								case sticky_ddepend:
+								/* FIX -- may want to have depth based on roc too not just always at optimal,
+									otherwise with conditions change may not see distribution changes */
+									if( n < age_mat ){
+										vertdistrib = tempdistrib[k][0];
+										/* Find other migration pressure */
+										if(qrt < 3)
+										//	spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][0][sp] - bm->distribVERT[ij][qrt][0][sp])
+										//		+ bm->distribVERT[ij][qrt][0][sp];
+											spawnmove = bm->HowFar * (bm->distrib[ij][qrt+1][0][sp] - bm->distrib[ij][qrt][0][sp])
+												+ bm->distrib[ij][qrt][0][sp];
+										else
+										//	spawnmove = bm->HowFar *(bm->distribVERT[ij][0][0][sp] - bm->distribVERT[ij][qrt][0][sp])
+										//		+ bm->distribVERT[ij][qrt][0][sp];
+											spawnmove = bm->HowFar *(bm->distrib[ij][0][0][sp] - bm->distrib[ij][qrt][0][sp])
+												+ bm->distrib[ij][qrt][0][sp];
+									} else {
+										vertdistrib = tempdistrib[k][1];
+										if(qrt < 3)
+											//spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][1][sp] - bm->distribVERT[ij][qrt][1][sp])
+											//	+ bm->distribVERT[ij][qrt][1][sp];
+											spawnmove = bm->HowFar * (bm->distrib[ij][qrt+1][1][sp] - bm->distrib[ij][qrt][1][sp])
+												+ bm->distrib[ij][qrt][1][sp];
+										else
+										//	spawnmove = bm->HowFar *(bm->distribVERT[ij][0][1][sp] - bm->distribVERT[ij][qrt][1][sp])
+										//		+ bm->distribVERT[ij][qrt][1][sp];
+											spawnmove = bm->HowFar *(bm->distrib[ij][0][1][sp] - bm->distrib[ij][qrt][1][sp])
+												+ bm->distrib[ij][qrt][1][sp];
 									}
-								}
-								break;
-							case sedentary_move:  
-								if( n < age_mat )
-									vertdistrib = tempdistrib[k][0];
-								else
-									vertdistrib = tempdistrib[k][1];
-								newden[sp][n][k][ij] = vertdistrib * boxden[ij][n];
-								break;
-							case perscribed_move:
-							/* Used prescribed migration routes */
-								vertdistrib = tempdistrib[k][stage];	
-								
-								if(qrt < 3)
-									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distribVERT[ij][qrt+1][stage][sp] - bm->distribVERT[ij][qrt][stage][sp])
-										+ bm->distribVERT[ij][qrt][stage][sp]);
-								else
-									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar *(bm->distribVERT[ij][0][stage][sp] - bm->distribVERT[ij][qrt][stage][sp])
-										+ bm->distribVERT[ij][qrt][stage][sp]);
-								break;
-							}
 
-							/* Total up the new proportions just to make sure */
-							totboxden[n] += newden[sp][n][k][ij];	
-							/* Get new allocation per stock */
-							init_stock_struct_prop[sp][n][stock_id] += newden[sp][n][k][ij];
-
-							/**
-							if(do_debug && (sp == bm->which_check) && ((ij == bm->checkbox) || (bm->checkbox > bm->nbox))){
-								fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, boxden-%d: %e, totboxden-%d: %e, vertdistrib: %e, HowFar: %e, bm->distribVERT[%d][%d]: %e, bm->distribVERT[%d][%d]: %e\n",
-									bm->dayt, ij, k, sp_ddepend_move, n, newden[sp][n][k][ij], n, boxden[ij][n], n, totboxden[n], vertdistrib, bm->HowFar, qrt+1, stage, bm->distribVERT[ij][qrt+1][stage][sp], qrt, stage, bm->distribVERT[ij][qrt][stage][sp]);
-							}
-							**/
-						}
-					}
-				}
-			}
-
-			for(n=0; n<ncohorts; n++){
-				/* Normalise new stock prop */
-				for(k=0; k<bm->K_num_stocks_per_sp; k++){
-					init_stock_struct_prop[sp][n][k] /= (totboxden[n] + small);
-				}
-
-				/* Normalise if sum doesn't match what it needs to - check per stock first */
-				sumdiff = fabs(init_stock_struct_prop[sp][n][stock_id] - bm->stock_struct_prop[sp][n][stock_id]);
-				if(sumdiff > buffer_rounding){
-					totboxden[n] = 0;
-					for(ij=0; ij<bm->nbox; ij++){ 
-						if(bm->boxes[ij].type != BOUNDARY){
-							diff = bm->wcnz - bm->boxes[ij].nz;
-							for(k=0; k<bm->boxes[ij].nz; k++){
-								relk = k + diff;
-								sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
-								switch(sp_stock_type){
-								case horiz_only:
-									stock_id = bm->stock_struct[ij][sp] - 1;
+									/* For animals (e.g. dolphins) where stay with mother
+									until mature have the juveniles stay with mother via
+									basing their allocation on that of the older age group(s).
+									Also use averaged sized individual for comparison purposes */
+									if( (flagmother > 0) && (n < age_mat) ){
+										if((roc[ij][age_mat] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id]))
+											newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
+										else {
+											newden[sp][n][k][ij] = spawnmove * vertdistrib * leftden[sp][n] * roc[ij][age_mat] / (totroc[age_mat] + small);
+											newden[sp][n][k][ij] = max(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+												+ currentden[sp][n][k][ij];
+										}
+									} else {
+										if((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id]))
+											newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
+										else {
+											newden[sp][n][k][ij] = spawnmove * vertdistrib * leftden[sp][n] * roc[ij][n] / (totroc[n] + small);
+											newden[sp][n][k][ij] = max(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij]) + currentden[sp][n][k][ij];
+										}
+									}
 									break;
-								case vert_only:
-									stock_id = bm->v_stock_struct[relk][sp] - 1;
+								case sedentary_move:
+									if( n < age_mat )
+										vertdistrib = tempdistrib[k][0];
+									else
+										vertdistrib = tempdistrib[k][1];
+									newden[sp][n][k][ij] = vertdistrib * boxden[ij][n];
 									break;
-								case mixed_stock:
-									stock_id = (bm->stock_struct[ij][sp] - 1) + 
-										(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
-									break;
-								default:
-									quit("No such stock structure case (%d) defined. Recode\n");
+								case perscribed_move:
+								/* Used prescribed migration routes */
+									vertdistrib = tempdistrib[k][stage];
+
+									if(qrt < 3)
+									//	newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distribVERT[ij][qrt+1][stage][sp] - bm->distribVERT[ij][qrt][stage][sp])
+									//		+ bm->distribVERT[ij][qrt][stage][sp]);
+										newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][qrt+1][stage][sp] - bm->distrib[ij][qrt][stage][sp])
+											+ bm->distrib[ij][qrt][stage][sp]);
+									else
+										//newden[sp][n][k][ij] = vertdistrib * (bm->HowFar *(bm->distribVERT[ij][0][stage][sp] - bm->distribVERT[ij][qrt][stage][sp])
+									//		+ bm->distribVERT[ij][qrt][stage][sp]);
+										newden[sp][n][k][ij] = vertdistrib * (bm->HowFar *(bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp])
+											+ bm->distrib[ij][qrt][stage][sp]);
 									break;
 								}
 
-								newden[sp][n][k][ij] = newden[sp][n][k][ij] * bm->stock_struct_prop[sp][n][stock_id] / (init_stock_struct_prop[sp][n][stock_id] + small);
+								/* Total up the new proportions just to make sure */
 								totboxden[n] += newden[sp][n][k][ij];
+								/* Get new allocation per stock */
+								init_stock_struct_prop[sp][n][stock_id] += newden[sp][n][k][ij];
+
+								/**
+								if(do_debug && (sp == bm->which_check) && ((ij == bm->checkbox) || (bm->checkbox > bm->nbox))){
+									fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, boxden-%d: %e, totboxden-%d: %e, vertdistrib: %e, HowFar: %e, bm->distribVERT[%d][%d]: %e, bm->distribVERT[%d][%d]: %e\n",
+										bm->dayt, ij, k, sp_ddepend_move, n, newden[sp][n][k][ij], n, boxden[ij][n], n, totboxden[n], vertdistrib, bm->HowFar, qrt+1, stage, bm->distribVERT[ij][qrt+1][stage][sp], qrt, stage, bm->distribVERT[ij][qrt][stage][sp]);
+								}
+								**/
 							}
 						}
 					}
 				}
-				sumdiff = fabs(totboxden[n] - 1.0);
-				if(sumdiff > buffer_rounding){
-					/* Then entire population */
-					for(ij=0; ij<bm->nbox; ij++){ 
+
+				for(n=0; n<ncohorts; n++){
+					/* Normalise new stock prop */
+					for(k=0; k<bm->K_num_stocks_per_sp; k++){
+						init_stock_struct_prop[sp][n][k] /= (totboxden[n] + small);
+					}
+
+					/* Normalise if sum doesn't match what it needs to - check per stock first */
+					sumdiff = fabs(init_stock_struct_prop[sp][n][stock_id] - bm->stock_struct_prop[sp][n][stock_id]);
+					if(sumdiff > buffer_rounding){
+						totboxden[n] = 0;
+						for(ij=0; ij<bm->nbox; ij++){
+							if(bm->boxes[ij].type != BOUNDARY){
+								diff = bm->wcnz - bm->boxes[ij].nz;
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									relk = k + diff;
+									sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+									switch(sp_stock_type){
+									case horiz_only:
+										stock_id = bm->stock_struct[ij][sp] - 1;
+										break;
+									case vert_only:
+										stock_id = bm->v_stock_struct[relk][sp] - 1;
+										break;
+									case mixed_stock:
+										stock_id = (bm->stock_struct[ij][sp] - 1) +
+											(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+										break;
+									default:
+										quit("No such stock structure case (%d) defined. Recode\n");
+										break;
+									}
+
+									newden[sp][n][k][ij] = newden[sp][n][k][ij] * bm->stock_struct_prop[sp][n][stock_id] / (init_stock_struct_prop[sp][n][stock_id] + small);
+									totboxden[n] += newden[sp][n][k][ij];
+								}
+							}
+						}
+					}
+					sumdiff = fabs(totboxden[n] - 1.0);
+					if(sumdiff > buffer_rounding){
+						/* Then entire population */
+						for(ij=0; ij<bm->nbox; ij++){
+							if(bm->boxes[ij].type != BOUNDARY){
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									newden[sp][n][k][ij] = newden[sp][n][k][ij] / (totboxden[n] + small);
+								}
+							}
+						}
+					}
+				}
+
+				/* For those species bearing live young update the recruit location
+				matrix to match adult distribution (for use in Vertebrate_Reproduction())*/
+				totad = 1.0;
+				if((bearlive || bm->flagtempdepend || (localised_recruit == at_parent_location)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0) ){
+					totad = 0.0;
+					for(ij=0; ij<bm->nbox; ij++){
+						bm->recruit_hdistrib[ij][sp] = 0.0;
 						if(bm->boxes[ij].type != BOUNDARY){
 							for(k=0; k<bm->boxes[ij].nz; k++){
-								newden[sp][n][k][ij] = newden[sp][n][k][ij] / (totboxden[n] + small);
+								current_temp = bm->boxes[ij].tr[k][Temp_i];
+								if(bm->flagtempdepend && ((current_temp >= min_spawntemp_sp) && (current_temp <= max_spawntemp_sp)))
+									temp_effect = 1.0;
+								else if(!bm->flagtempdepend)
+									temp_effect = 1.0;
+								else
+									temp_effect = 0.0;
+								for(n=age_mat; n<ncohorts; n++){
+									/* Sum over current distribution of adult age groups */
+									bm->recruit_hdistrib[ij][sp] += newden[sp][n][k][ij] * temp_effect;
+									totad += newden[sp][n][k][ij] * temp_effect;
+								}
 							}
 						}
 					}
 				}
-			}
 
-			/* For those species bearing live young update the recruit location
-			matrix to match adult distribution (for use in Vertebrate_Reproduction())*/
-			totad = 1.0;
-			if((bearlive || bm->flagtempdepend || (localised_recruit == at_parent_location)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0) ){
-				totad = 0.0;
+				/* Initialise the sum */
+				for(n=0; n<ncohorts; n++){
+					for(k=0; k<bm->K_num_stocks_per_sp; k++){
+						init_stock_struct_prop[sp][n][k] = 0.0;
+					}
+				}
+
+				/* If appropriate initialise box 0 for migrant storage
+				- so can be read in output file */
+				if(spmigrate){
+					bm->boxes[0].tr[k][sn] = 0;
+					bm->boxes[0].tr[k][rn] = 0;
+					bm->boxes[0].tr[k][den] = 0;
+				}
+
+				/* Final movement allocations - including migration out of model domain (if any) and
+				normalisation of any local recruitment */
 				for(ij=0; ij<bm->nbox; ij++){
-					bm->recruit_hdistrib[ij][sp] = 0.0;
 					if(bm->boxes[ij].type != BOUNDARY){
+
+						/* Normalise localised recruitment if necessary */
+						if((bearlive || bm->flagtempdepend || (localised_recruit == at_parent_location)) && (!bm->flagtempdepend && (totad != 1.0)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0)){
+							/* If not temperature dependent (when want to see effect of temperature potentially
+							hitting recruits differentially), normalise result - with regard to total population.
+							Shouldn't need to renormalise for stocks as already working off stock normalised basis
+							and any skew due to temperature effects is desired and shouldn't be normalised away,
+							but just to be safe for now */
+							bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] / (totad + small);
+						}
+
+						diff = bm->wcnz - bm->boxes[ij].nz;
 						for(k=0; k<bm->boxes[ij].nz; k++){
-							current_temp = bm->boxes[ij].tr[k][Temp_i];
-							if(bm->flagtempdepend && ((current_temp >= min_spawntemp_sp) && (current_temp <= max_spawntemp_sp))) 
-								temp_effect = 1.0;
-							else if(!bm->flagtempdepend)
-								temp_effect = 1.0;
-							else
-								temp_effect = 0.0;
-							for(n=age_mat; n<ncohorts; n++){
-								/* Sum over current distribution of adult age groups */
-								bm->recruit_hdistrib[ij][sp] += newden[sp][n][k][ij] * temp_effect;
-								totad += newden[sp][n][k][ij] * temp_effect;
+							relk = k + diff;
+							sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+							switch(sp_stock_type){
+							case horiz_only:
+								stock_id = bm->stock_struct[ij][sp] - 1;
+								break;
+							case vert_only:
+								stock_id = bm->v_stock_struct[relk][sp] - 1;
+								break;
+							case mixed_stock:
+								stock_id = (bm->stock_struct[ij][sp] - 1) +
+									(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+								break;
+							default:
+								quit("No such stock structure case (%d) defined. Recode\n");
+								break;
 							}
-						}
-					}
-				}				
-			}
+							for(n=0; n<ncohorts; n++){
+								sn = bm->VERTind[sp][n][SN_id];
+								rn = bm->VERTind[sp][n][RN_id];
+								den = bm->VERTind[sp][n][DEN_id];
 
-			/* Initialise the sum */
-			for(n=0; n<ncohorts; n++){
-				for(k=0; k<bm->K_num_stocks_per_sp; k++){
-					init_stock_struct_prop[sp][n][k] = 0.0;
-				}
-			}
+								if(spmigrate){
+									if( n < age_mat )
+										pid = 0;
+									else
+										pid = 1;
 
-			/* If appropriate initialise box 0 for migrant storage
-			   - so can be read in output file */
-			if(spmigrate){
-				bm->boxes[0].tr[k][sn] = 0;
-				bm->boxes[0].tr[k][rn] = 0;
-				bm->boxes[0].tr[k][den] = 0;
-			}
+									finalmig = 0;
+									avgsn = 0;
+									avgrn = 0;
+									spupdatemig = 0;
 
-			/* Final movement allocations - including migration out of model domain (if any) and 
-			   normalisation of any local recruitment */
-			for(ij=0; ij<bm->nbox; ij++){
-				if(bm->boxes[ij].type != BOUNDARY){
-
-					/* Normalise localised recruitment if necessary */
-					if((bearlive || bm->flagtempdepend || (localised_recruit == at_parent_location)) && (!bm->flagtempdepend && (totad != 1.0)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0)){
-						/* If not temperature dependent (when want to see effect of temperature potentially
-						hitting recruits differentially), normalise result - with regard to total population.
-						Shouldn't need to renormalise for stocks as already working off stock normalised basis 
-						and any skew due to temperature effects is desired and shouldn't be normalised away,
-						but just to be safe for now */
-						bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] / (totad + small);
-					}
-
-					diff = bm->wcnz - bm->boxes[ij].nz;
-					for(k=0; k<bm->boxes[ij].nz; k++){
-						relk = k + diff;
-						sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
-						switch(sp_stock_type){
-						case horiz_only:
-							stock_id = bm->stock_struct[ij][sp] - 1;
-							break;
-						case vert_only:
-							stock_id = bm->v_stock_struct[relk][sp] - 1;
-							break;
-						case mixed_stock:
-							stock_id = (bm->stock_struct[ij][sp] - 1) + 
-								(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
-							break;
-						default:
-							quit("No such stock structure case (%d) defined. Recode\n");
-							break;
-						}
-						for(n=0; n<ncohorts; n++){
-							sn = bm->VERTind[sp][n][SN_id];
-							rn = bm->VERTind[sp][n][RN_id];
-							den = bm->VERTind[sp][n][DEN_id];
-
-							if(spmigrate){
-								if( n < age_mat )
-									pid = 0;
-								else 
-									pid = 1;
-								
-								finalmig = 0;
-								avgsn = 0;
-								avgrn = 0;
-								spupdatemig = 0;
-
-								for(i=0; i<bm->K_num_migout; i++){
-									/**
-									if(do_debug2){
-										fprintf(llogfp,"Time: %e, %s-%d spmig: %d, (i: %d), MigAway%d: %d, MigAwayFin%d: %e, MigBack%d: %d\n",
-											bm->dayt, bm->spNAME[sp], pid, spmigrate, i, i, MigrateAway[i][pid][spmig], i, MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id], i, MigrateBack[i][pid][spmig]);
-									}
-									**/
-									if(((spmigrate - 1) <= i ) && (MigrateIO[sp][pid][i][Period_id] > 0)){		
+									for(i=0; i<bm->K_num_migout; i++){
 										/**
 										if(do_debug2){
-											fprintf(llogfp,"Time: %e, TofY: %d, MigAway: %d, MigAwayFin: %e (Period: %e)\n",
-												bm->dayt, bm->TofY, MigrateAway[i][pid][spmig], MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id], MigrateIO[sp][pid][i][Period_id]);
+											fprintf(llogfp,"Time: %e, %s-%d spmig: %d, (i: %d), MigAway%d: %d, MigAwayFin%d: %e, MigBack%d: %d\n",
+												bm->dayt, bm->spNAME[sp], pid, spmigrate, i, i, MigrateAway[i][pid][spmig], i, MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id], i, MigrateBack[i][pid][spmig]);
 										}
 										**/
-										if((bm->TofY >= MigrateAway[i][pid][spmig]) && (bm->TofY <= (MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id])) && (bm->t/86400.0 > 0.0)){
-											/* Calculate proportion of the tot numbers that will
-											migrate out of the system this timestep */
-											mignum = MigIOBox[ij][i][pid][spmig] * newden[sp][n][k][ij] / ( 1.0 + k_migslow * (MigrateIO[sp][pid][i][Period_id] * migtemp - 1.0));
-											newden[sp][n][k][ij] -= mignum;
+										if(((spmigrate - 1) <= i ) && (MigrateIO[sp][pid][i][Period_id] > 0)){
+											/**
+											if(do_debug2){
+												fprintf(llogfp,"Time: %e, TofY: %d, MigAway: %d, MigAwayFin: %e (Period: %e)\n",
+													bm->dayt, bm->TofY, MigrateAway[i][pid][spmig], MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id], MigrateIO[sp][pid][i][Period_id]);
+											}
+											**/
+											if((bm->TofY >= MigrateAway[i][pid][spmig]) && (bm->TofY <= (MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id])) && (bm->t/86400.0 > 0.0)){
+												/* Calculate proportion of the tot numbers that will
+												migrate out of the system this timestep */
+												mignum = MigIOBox[ij][i][pid][spmig] * newden[sp][n][k][ij] / ( 1.0 + k_migslow * (MigrateIO[sp][pid][i][Period_id] * migtemp - 1.0));
+												newden[sp][n][k][ij] -= mignum;
+
+												/*
+												if(do_debug2){
+													fprintf(llogfp,"%s MigIOBox-%d-%d-%d: %e, newden: %e, scale: %e\n",
+														bm->spNAME[spmig], ij, i, pid, MigIOBox[ij][i][pid][spmig], newden[sp][n][k][ij], 1 / ( 1 + k_migslow * (MigrateIO[sp][pid][i][Period_id] * migtemp - 1)));
+												}
+												*/
+
+												/* Update the Migration array to take account of the new
+												immigrants */
+												totmig = Migration[spmig][i][n][DEN_id] + mignum * totden[sp][n];
+
+												Migration[spmig][i][n][SN_id] = (Migration[spmig][i][n][SN_id] * Migration[spmig][i][n][DEN_id] + bm->boxes[ij].tr[k][sn] * (mignum * totden[sp][n])) / (totmig + small);
+												Migration[spmig][i][n][RN_id] = (Migration[spmig][i][n][RN_id] * Migration[spmig][i][n][DEN_id] + bm->boxes[ij].tr[k][rn] * (mignum * totden[sp][n])) / (totmig + small);
+												Migration[spmig][i][n][DEN_id] += mignum * totden[sp][n];
+
+												finalmig += totmig;
+												avgsn = (avgsn * (finalmig - totmig) + Migration[spmig][i][n][SN_id] * totmig) / (finalmig + small);
+												avgrn = (avgrn * (finalmig - totmig) + Migration[spmig][i][n][RN_id] * totmig) / (finalmig + small);
+
+												/*
+												if(do_debug2){
+													fprintf(llogfp, "Time: %e, sp %s (cohort %d), num leaving: %e (%e of %e) - migration: %e (avgsn: %e, avgrn: %e)\n",
+														bm->dayt, bm->spNAME[sp], n, mignum * totden[sp][n], mignum, totden[sp][n], Migration[spmig][i][n][DEN_id], Migration[spmig][i][n][SN_id], Migration[spmig][i][n][RN_id]);
+												}
+												*/
+
+												mig_done++;
+											} else if(bm->TofY == (MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id]+1)){
+												spupdatemig++;
+											}
+										}
+									}
+
+									if(!spupdatemig){
+										avgsn = dynsn;
+										avgrn = dynrn;
+									}
+
+									/* If assuming migrants just emerge into the model domain at the correct size */
+									if(!bm->flagavgmig && spupdatemig){
+										for(b=0; b<bm->K_num_cohorts; b++){
+											avgsn = 0;
+											avgrn = 0;
+											for(i=0; i<3; i++){
+												Migration[sp][i][b][SN_id] = KMIGa_i[sp][b][SN_id];
+												Migration[sp][i][b][RN_id] = KMIGa_i[sp][b][RN_id];
+											}
+
+											for(i=0; i<3; i++){
+												if(Migration[sp][i][b][DEN_id] > 0){
+													avgsn = Migration[spmig][0][n][SN_id];
+													avgrn = Migration[spmig][0][n][RN_id];
+													break;
+												}
+											}
 
 											/*
 											if(do_debug2){
-												fprintf(llogfp,"%s MigIOBox-%d-%d-%d: %e, newden: %e, scale: %e\n",
-													bm->spNAME[spmig], ij, i, pid, MigIOBox[ij][i][pid][spmig], newden[sp][n][k][ij], 1 / ( 1 + k_migslow * (MigrateIO[sp][pid][i][Period_id] * migtemp - 1)));
+												fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
+													bm->spNAME[sp], b, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id]);
 											}
 											*/
-
-											/* Update the Migration array to take account of the new
-											immigrants */
-											totmig = Migration[spmig][i][n][DEN_id] + mignum * totden[sp][n];
-											Migration[spmig][i][n][SN_id] = (Migration[spmig][i][n][SN_id] * Migration[spmig][i][n][DEN_id] + bm->boxes[ij].tr[k][sn] * (mignum * totden[sp][n])) / (totmig + small);
-											Migration[spmig][i][n][RN_id] = (Migration[spmig][i][n][RN_id] * Migration[spmig][i][n][DEN_id] + bm->boxes[ij].tr[k][rn] * (mignum * totden[sp][n])) / (totmig + small);
-											Migration[spmig][i][n][DEN_id] += mignum * totden[sp][n];
-
-											finalmig += totmig;
-											avgsn = (avgsn * (finalmig - totmig) + Migration[spmig][i][n][SN_id] * totmig) / (finalmig + small);
-											avgrn = (avgrn * (finalmig - totmig) + Migration[spmig][i][n][RN_id] * totmig) / (finalmig + small);
-
-											/*
-											if(do_debug2){
-												fprintf(llogfp, "Time: %e, sp %s (cohort %d), num leaving: %e (%e of %e) - migration: %e (avgsn: %e, avgrn: %e)\n",
-													bm->dayt, bm->spNAME[sp], n, mignum * totden[sp][n], mignum, totden[sp][n], Migration[spmig][i][n][DEN_id], Migration[spmig][i][n][SN_id], Migration[spmig][i][n][RN_id]);
-											}
-											*/
-
-											mig_done++;
-										} else if(bm->TofY == (MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id]+1)){
-											spupdatemig++;
 										}
 									}
-								}
-								
-								if(!spupdatemig){
-									avgsn = dynsn;
-									avgrn = dynrn;
-								}
 
-								/* If assuming migrants just emerge into the model domain at the correct size */
-								if(!bm->flagavgmig && spupdatemig){
-									for(b=0; b<bm->K_num_cohorts; b++){	
-										avgsn = 0;
-										avgrn = 0;
-										for(i=0; i<3; i++){	
-											Migration[sp][i][b][SN_id] = KMIGa_i[sp][b][SN_id];
-											Migration[sp][i][b][RN_id] = KMIGa_i[sp][b][RN_id];
-										}
+									/* Store migrants in box 0 so can look at it in netcdf output file
+									- initialise and then give average values for size and total numbers */
+									bm->boxes[0].tr[k][sn] = avgsn;
+									bm->boxes[0].tr[k][rn] = avgrn;
+									bm->boxes[0].tr[k][den] = finalmig;
 
-										for(i=0; i<3; i++){
-											if(Migration[sp][i][b][DEN_id] > 0){
-												avgsn = Migration[spmig][0][n][SN_id];
-												avgrn = Migration[spmig][0][n][RN_id];
-												break;
-											}
-										}
-										
-										/*
-										if(do_debug2){
-											fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
-												bm->spNAME[sp], b, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id]);
-										}
-										*/
+									/*
+									if(do_debug2){
+										fprintf(llogfp,"Time: %e setting %s-%d-mig sn = %e, rn = %e, den = %e\n",
+											bm->dayt, bm->spNAME[sp], n, avgsn, avgrn, finalmig);
 									}
+									*/
 								}
 
-								/* Store migrants in box 0 so can look at it in netcdf output file 
-								 - initialise and then give average values for size and total numbers */			
-								bm->boxes[0].tr[k][sn] = avgsn;
-								bm->boxes[0].tr[k][rn] = avgrn;
-								bm->boxes[0].tr[k][den] = finalmig;
+
+								/* Update/assign new vertebrate sn and rn pool values */
+								if(!bm->flaghomog_sp){
+									/* If not homogenising size across group/species disribution,
+									but allowing for differentiation and local memory. Very hard
+									to track individual movements so take new value as weighted
+									mean of	old residents' size and the size of the new entrants
+									(assuming the new ones have size matching average across
+									the entire stock) */
+									totdenom = currentden[sp][n][k][ij] + totden[sp][n] * newden[sp][n][k][ij] + small;
+
+
+									bm->boxes[ij].tr[k][sn] = (bm->boxes[ij].tr[k][sn] * currentden[sp][n][k][ij]
+										+ VERTinfo[sp][n][SN_id] * totden[sp][n] * newden[sp][n][k][ij]) / totdenom;
+									bm->boxes[ij].tr[k][rn] = (bm->boxes[ij].tr[k][rn] * currentden[sp][n][k][ij]
+										+ VERTinfo[sp][n][RN_id] * totden[sp][n] * newden[sp][n][k][ij]) / totdenom;
+
+								} else {
+								/* If homogenising growth/size to reflect random movement of individuals
+									within the global distribution of the group/species over the entire
+									domain of the stock, set SN and RN to that mean value now */
+									bm->boxes[ij].tr[k][sn] = VERTinfo[sp][n][SN_id];
+									bm->boxes[ij].tr[k][rn] = VERTinfo[sp][n][RN_id];
+
+								}
 
 								/*
 								if(do_debug2){
-									fprintf(llogfp,"Time: %e setting %s-%d-mig sn = %e, rn = %e, den = %e\n",
-										bm->dayt, bm->spNAME[sp], n, avgsn, avgrn, finalmig);
+									fprintf(llogfp,"day: %e, box: %d, layer: %d, SN-%d: %e, RN-%d: %e (vs SNinit %e, RNinit %e)\n",
+										bm->dayt, ij, k, n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
 								}
 								*/
+								/* Allocate vertebrates based on preferred habitat, feed conditions
+								or known migration paths - that is update numbers in current cell */
+								bm->boxes[ij].tr[k][den] = totden[sp][n] * newden[sp][n][k][ij];
+								init_stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
+
+								/*if(den == 784)
+								{
+									fprintf(llogfp, "totden[%d][%d] = %f\n", sp, n, totden[sp][n]);
+									fprintf(llogfp, "newden[%d][%d][%d][%d] = %f\n", sp, n, k, ij, newden[sp][n][k][ij]);
+
+								}*/
+
+								bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
+								spt = bm->SPtoCATid[sp];
+								bm->targetspbiom[spt][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
+
 							}
-
-
-							/* Update/assign new vertebrate sn and rn pool values */
-							if(!bm->flaghomog_sp){
-								/* If not homogenising size across group/species disribution,
-								but allowing for differentiation and local memory. Very hard
-								to track individual movements so take new value as weighted
-								mean of	old residents' size and the size of the new entrants
-								(assuming the new ones have size matching average across
-								the entire stock) */
-								totdenom = currentden[sp][n][k][ij] + totden[sp][n] * newden[sp][n][k][ij] + small;
-
-						
-								bm->boxes[ij].tr[k][sn] = (bm->boxes[ij].tr[k][sn] * currentden[sp][n][k][ij]
-									+ VERTinfo[sp][n][SN_id] * totden[sp][n] * newden[sp][n][k][ij]) / totdenom;
-								bm->boxes[ij].tr[k][rn] = (bm->boxes[ij].tr[k][rn] * currentden[sp][n][k][ij]
-									+ VERTinfo[sp][n][RN_id] * totden[sp][n] * newden[sp][n][k][ij]) / totdenom;
-
-							} else {
-							   /* If homogenising growth/size to reflect random movement of individuals
-							    within the global distribution of the group/species over the entire
-								domain of the stock, set SN and RN to that mean value now */
-								bm->boxes[ij].tr[k][sn] = VERTinfo[sp][n][SN_id];
-								bm->boxes[ij].tr[k][rn] = VERTinfo[sp][n][RN_id];
-									
-							}
-
-							/*
-							if(do_debug2){
-								fprintf(llogfp,"day: %e, box: %d, layer: %d, SN-%d: %e, RN-%d: %e (vs SNinit %e, RNinit %e)\n",
-									bm->dayt, ij, k, n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
-							}
-							*/
-							/* Allocate vertebrates based on preferred habitat, feed conditions
-							or known migration paths - that is update numbers in current cell */
-							bm->boxes[ij].tr[k][den] = totden[sp][n] * newden[sp][n][k][ij];
-							init_stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
-							
-							bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
-							spt = bm->SPtoCATid[sp];
-							bm->targetspbiom[spt][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
-
 						}
 					}
 				}
-			}
 
-			if(do_debug && (bm->move_check < no_move_check) && (bm->move_check < bm->K_num_vert_sp)){
-				if(sp == bm->move_check){
-					fprintf(llogfp,"guild: %s, time: %e, ", bm->spNAME[sp], bm->dayt);
-					for(n=0; n<ncohorts; n++){ 
-						fprintf(llogfp,"etotden[%s][%d]: %e, ", bm->spNAME[sp], n, totden[sp][n]);
-					}
-					fprintf(llogfp,"\n");	
-				}
-			}
-
-			/* Store population sizes and check stock structure */
-			for(n=0; n<ncohorts; n++){
-				VERTabund_check[sp][n] = totden[sp][n];
-			}
-			/* Check stock structure split *
-			if(do_debug && (sp == bm->which_check)){
-				for(ij=0; ij<maxij; ij++){	
-					for(n=0; n<ncohorts; n++){
-						fprintf(llogfp,"sp: %s, cohort: %d, stock: %d (of %e), prop_stock: %e\n",
-							bm->spNAME[sp], n, ij, bm->SP_prms[sp][numstock_id], (init_stock_struct_prop[sp][n][ij] / (totden[sp][n] + small)));
+				if(do_debug && (bm->move_check < no_move_check) && (bm->move_check < bm->K_num_vert_sp)){
+					if(sp == bm->move_check){
+						fprintf(llogfp,"guild: %s, time: %e, ", bm->spNAME[sp], bm->dayt);
+						for(n=0; n<ncohorts; n++){
+							fprintf(llogfp,"etotden[%s][%d]: %e, ", bm->spNAME[sp], n, totden[sp][n]);
+						}
+						fprintf(llogfp,"\n");
 					}
 				}
+
+				/* Store population sizes and check stock structure */
+				for(n=0; n<ncohorts; n++){
+					VERTabund_check[sp][n] = totden[sp][n];
+				}
+				/* Check stock structure split *
+				if(do_debug && (sp == bm->which_check)){
+					for(ij=0; ij<maxij; ij++){
+						for(n=0; n<ncohorts; n++){
+							fprintf(llogfp,"sp: %s, cohort: %d, stock: %d (of %e), prop_stock: %e\n",
+								bm->spNAME[sp], n, ij, bm->SP_prms[sp][numstock_id], (init_stock_struct_prop[sp][n][ij] / (totden[sp][n] + small)));
+						}
+					}
+				}
+				*/
 			}
-			*/
+
 		}
-
-
 
 	}
 
@@ -1403,7 +1476,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		for (ij=0; ij<bm->boxes[bm->checkbox].nz; ij++){
 			for(n=0; n<bm->K_num_cohorts; n++){
 				den = bm->VERTind[bm->which_check][n][DEN_id];
-				fprintf(llogfp,"box %d, %s-%d (%s) in layer %d %e\n", 
+				fprintf(llogfp,"box %d, %s-%d (%s) in layer %d %e\n",
 					bm->checkbox, bm->spNAME[bm->which_check], n, bm->tinfo[den].name, ij, bm->boxes[bm->checkbox].tr[ij][den]);
 			}
 		}
@@ -1411,9 +1484,25 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 	if(bm->debug && (mig_done && ((bm->debug == debug_migrate) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart)))
 		Check_Gape(bm,llogfp);
-	
+
+
+	/*sp = 0;
+
+	for(n = 0; n < ncohorts; n++)
+	{
+		for(ij=0; ij<bm->nbox; ij++){
+			if(bm->boxes[ij].type != BOUNDARY){
+				for(k=0; k<bm->boxes[ij].nz; k++){
+					den = bm->VERTind[sp][n][DEN_id];
+					
+					fprintf(llogfp, "At the end of Total_Vert bm->boxes[%d].tr[%d][%d] = %f\n", ij, k, den, bm->boxes[ij].tr[k][den]);
+				}
+			}
+		}
+	}*/
+
 	return;
-	
+
 }
 
 /*************************************************************************************
@@ -1421,12 +1510,13 @@ This routine calculates any movements by inertebrates (horizontal or vertical).
 Incudes vertical migration for pelagic groups and broader geographic movements
 (currently on prescribed) for lobsters and age structured vertebrates
 (cephalopods and prawns)
-*/ 
+*/
 void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 {
-	int ij = 0, k = 0, n = 0, day_part = 0, pid = 0, layerk = 0, diffdeep = 0, totaldeep = 0, 
+	int fgIndex;
+	int ij = 0, k = 0, n = 0, day_part = 0, pid = 0, layerk = 0, diffdeep = 0, totaldeep = 0,
 		sp = 0, flagsp = 0, migij = 0, sp_ddepend_move = 0, sp_geo_move = 0, spmigrate = 0,
-		cohort = 0, spmig = 0, do_debug = 0, flag_sp = 0, sid = 0, nid = 0, cid = 0, spcat = 0;
+		cohort = 0, do_debug = 0, flag_sp = 0, sid = 0, nid = 0, cid = 0, spcat = 0;
 	double amt = 0, spSpeed = 0, sumnz1 = 0, sumnz2 = 0, current_temp = 0, min_temp_sp = 0, max_temp_sp = 0,
 		min_spawntemp_sp = 0, max_spawntemp_sp = 0, migperiod = 0, FSM_sp = 0, FSMG_sp = 0, migtime = 0,
 		oldden = 0, migbiom = 0, migbiom_basic = 0, FSMG_grow = 0, origamt = 0, totamt = 0;
@@ -1456,357 +1546,395 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			bm->targetspbiom[cid][ij] = 0.0;
 		}
 	}
-	
+
 	/* Determine the new distribution for the diel vertical migrating invertebrates */
-	for(n=0; n<bm->K_num_invmig; n++){	
-		pid = MOVEid[n];
-		spmigrate = 0;
-		migperiod = MAXDOUBLE;
-		FSM_sp = 1.0;
-		FSMG_sp = 1.0;
 
-		sp = bm->SPmove2guild[n];
-		flagsp = (int)(bm->SP_prms[sp][flag_id]);
-		sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
-		spSpeed = bm->SP_prms[sp][Speed_id];
-		min_temp_sp = bm->SP_prms[sp][min_move_temp_id];
-		max_temp_sp = bm->SP_prms[sp][max_move_temp_id];
-		min_spawntemp_sp = bm->SP_prms[sp][min_spawn_temp_id];
-		max_spawntemp_sp = bm->SP_prms[sp][max_spawn_temp_id];
+	n = -1;
+	//for(n=0; n<bm->K_num_invmig; n++){
+	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
+	{
+		if(FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isVerticalMigrator == TRUE)
+		{
+			for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
+			{
+				pid = InvertMOVEID[fgIndex][cohort];
 
-		spmigrate = (int)(bm->SP_prms[sp][num_migrate_id]);
+				spmigrate = 0;
+				migperiod = MAXDOUBLE;
+				FSM_sp = 1.0;
+				FSMG_sp = 1.0;
 
-		cohort = 0;
+				//sp = bm->SPmove2guild[n]; // shouldn't need this anymore.
+				sp = fgIndex;
 
-		/* Determine if group is permitted to move geographically explicitly */
-		switch(n){
-		case ZGmove_id: /* Getlatinous zooplankton */
-		case ZMmove_id: /* Mesozooplankton */
-		case ZSmove_id: /* Microzooplankton */
-			sp_geo_move = 0;
-			spcat = bm->K_num_impacted_sp;
-			break;
-		case ZLmove_id: /* Large zooplankton (e.g. krill) */
-			sp_geo_move = 1;
-			spmig = ZLmigrate_id;
-			spcat = bm->SPtoCATid[sp];
-			break;
-		case jCEPmove_id: /* Cephalopods (e.g. squid) */
-			sp_geo_move = 1;
-			spmig = CEPmigrate_id;
-			spcat = bm->SPtoCATid[sp];
-			break;
-		case aCEPmove_id:
-			sp_geo_move = 1;
-			spmig = CEPmigrate_id;
-			spcat = bm->SPtoCATid[sp];
-			cohort = 1;
-			break; 
-		case jPWNmove_id: /* Prawns */
-			sp_geo_move = 1;
-			spmig = PWNmigrate_id;
-			spcat = bm->SPtoCATid[sp];
-			break;
-		case aPWNmove_id:
-			sp_geo_move = 1;
-			spmig = PWNmigrate_id;
-			spcat = bm->SPtoCATid[sp];
-			cohort = 1;
-			break;
-		case BMLmove_id: /* Megazoobenthos */
-			sp_geo_move = 1;
-			spmig = BMLmigrate_id;
-			spcat = bm->SPtoCATid[sp];
-			break;
-		default:
-			quit("No such migratory invertebrate species defined - how did it get here in the invertebrate migration routine?\n");
-			break;
-		}
-				
-		if(sp_ddepend_move > 1 && sp_ddepend_move != 4)
-			quit("No density- or forage- dependent movement for invertebrates yet, set ddepend_move flag to 0 or 1 for %s or set to 4 for no geographic movement\n", bm->spNAME[sp]);
+				flagsp = (int)(bm->SP_prms[sp][flag_id]);
+				sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
+				spSpeed = bm->SP_prms[sp][Speed_id];
+				min_temp_sp = bm->SP_prms[sp][min_move_temp_id];
+				max_temp_sp = bm->SP_prms[sp][max_move_temp_id];
+				min_spawntemp_sp = bm->SP_prms[sp][min_spawn_temp_id];
+				max_spawntemp_sp = bm->SP_prms[sp][max_spawn_temp_id];
 
-		if(flagsp){
-			totamt = 0;
-			/* Starting biomass check */
-			for(ij=0; ij<bm->nbox; ij++){
-				if(bm->boxes[ij].type != BOUNDARY){
-					amt = 0;
-					if(n != BMLmove_id){
-						for(k=0; k<bm->boxes[ij].nz; k++){
-							amt += bm->boxes[ij].tr[k][pid];
-							totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-							/*
-							if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
-								fprintf(llogfp,"sp %s in box: %d layer: %d, starts with %e (%e)\n", bm->spNAME[sp], ij, k, amt, bm->boxes[ij].tr[k][pid]);
-							}
-							*/
-						}
-					} else {
-						amt += bm->boxes[ij].epi[pid];
-						totamt += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-						/*
-						if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
-							fprintf(llogfp,"sp %s in box: %d epilayer starts with %e\n", bm->spNAME[sp], ij, amt);
-						}
-						*/
-					}
-				}
-			}
+				spmigrate = (int)(bm->SP_prms[sp][num_migrate_id]);
 
-			origamt = totamt;
-			if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
-				fprintf(llogfp,"%s total starting amt: %e\n", bm->spNAME[sp], totamt);
-			}
+				//cohort = 0;
 
-			/* Store biomass so can scale movement distributions */
-			totboxden[invert_biosum] = totamt;
+				sp_geo_move = FunctGroupArray[fgIndex].sp_geo_move;
 
-			/** Do any horizontal movement necessary **/
-			/* Currently assumes prescribed migration. And deposits
-			the migrating individuals in lowest water column layer
-			and lets vertical movement routine below redistribute them.
-			Also note that reusing newden and totboxden arrays but as
-			no vertical	layering or cohort loops required using on the
-			first cell in each of those dimensions (thus newden[n][0][0][ij],
-			totboxden[0]).
-			*/
-			if(!sp_ddepend_move && sp_geo_move){
-				totboxden[invert_propsum] = 0;
+				if(sp_geo_move == FALSE)
+					spcat = bm->K_num_impacted_sp;
+				else
+					spcat = bm->SPtoCATid[sp];
 
-				for(migij=0; migij<3; migij++){
-					migperiod = MigrateIO[spmig][cohort][migij][Period_id];
-					FSM_sp = MigrateIO[spmig][cohort][migij][FSM_id];
-					FSMG_sp = MigrateIO[spmig][cohort][migij][FSMG_id];
+				/* Determine if group is permitted to move geographically explicitly */
+				//switch(n){
+				//case ZGmove_id: /* Getlatinous zooplankton */
+				//case ZMmove_id: /* Mesozooplankton */
+				//case ZSmove_id: /* Microzooplankton */
+				//	//sp_geo_move = 0;
+				//	//spcat = bm->K_num_impacted_sp;
+				//	break;
+				//case ZLmove_id: /* Large zooplankton (e.g. krill) */
+				//	//sp_geo_move = 1;
+				//	//spcat = bm->SPtoCATid[sp];
+				//	break;
+				//case jCEPmove_id: /* Cephalopods (e.g. squid) */
+				//	//sp_geo_move = 1;
+				//
+				//	//spcat = bm->SPtoCATid[sp];
+				//	break;
+				//case aCEPmove_id:
+				//	//sp_geo_move = 1;
+				//
+				//	//spcat = bm->SPtoCATid[sp];
+				//	cohort = 1;
+				//	break;
+				//case jPWNmove_id: /* Prawns */
+				//	//sp_geo_move = 1;
+				//
+				//	//spcat = bm->SPtoCATid[sp];
+				//	break;
+				//case aPWNmove_id:
+				//	//sp_geo_move = 1;
+				//
+				//	//spcat = bm->SPtoCATid[sp];
+				//	cohort = 1;
+				//	break;
+				//case BMLmove_id: /* Megazoobenthos */
+				//	//sp_geo_move = 1;
+				//
+				//	//spcat = bm->SPtoCATid[sp];
+				//	break;
+				//default:
+				//	quit("No such migratory invertebrate species defined - how did it get here in the invertebrate migration routine?\n");
+				//	break;
+				//}
 
-					/*
-					if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
-						fprintf(llogfp,"%s is moving with migrate%d: %d, sp_ddepend_move: %d, sp_geo_move: %d\n",
-							bm->spNAME[sp], migij, spmigrate, sp_ddepend_move, sp_geo_move);
-					}
-					*/
+				if(sp_ddepend_move > 1 && sp_ddepend_move != 4)
+					quit("No density- or forage- dependent movement for invertebrates yet, set ddepend_move flag to 0 or 1 for %s or set to 4 for no geographic movement\n", bm->spNAME[sp]);
 
-					/* Migration in to model domain */
-					if((spmigrate < migij) && (bm->TofY >= MigrateBack[migij][cohort][spmig]) && (bm->TofY <= (MigrateBack[migij][cohort][spmig]+migperiod)) && (bm->t/86400.0 > 0.0) ){
-					/* Update numbers for returning migrants and then update overall size, 
-						based on contributions from returning migrants */
-						
-						if(MigrateBack[migij][cohort][spmig] > MigrateAway[migij][cohort][spmig])
-							migtime = MigrateBack[migij][cohort][spmig] - MigrateAway[migij][cohort][spmig];
-						else 
-							migtime = 364 - MigrateAway[migij][cohort][spmig] + MigrateBack[migij][cohort][spmig];
-							
-						/* Migrants coming in all years after the first year are 
-						based on populations that migrated out of the model domain previously,
-						otherwise use in KMIGa (set up in biolsetup) */
-						oldden = totboxden[invert_biosum];
-						migbiom_basic = Migration[spmig][migij][cohort][DEN_id] / ( 1.0 + k_migslow * (migperiod * migtemp - 1.0));
-						Migration[spmig][migij][cohort][DEN_id] -= migbiom_basic;
-
-						/* Correct for losses while away */
-						migbiom = FSM_sp * migbiom_basic;
-						
-						/* Adjust to account for growth during the intervening period */
-						FSMG_grow = 1.0 + (FSMG_sp * migtime / 364.0);
-						migbiom *= FSMG_grow;
-						
-						/* Save result */
-						totboxden[invert_biosum] += migbiom;
-
-						/* Reset Migration matrix if all have returned or this migration period is over */
-						if( Migration[spmig][migij][cohort][DEN_id] < 0.0 ){
-							Migration[spmig][migij][cohort][DEN_id] = 0.0;
-						}
-
-						if( (bm->TofY+1) > (MigrateBack[migij][cohort][spmig]+migperiod)) {
-							Migration[spmig][migij][cohort][DEN_id] = 0.0;
-						}
-					}
-				}
-
-				for(ij=0; ij<bm->nbox; ij++){
-					if(bm->boxes[ij].type != BOUNDARY){
-						/* Prescribed movement */
-						if(qrt < 3)
-							newden[n][0][0][ij] = bm->HowFar * (bm->distribINVERT[ij][qrt+1][n] - bm->distribINVERT[ij][qrt][n]) 
-								+ bm->distribINVERT[ij][qrt][n];
-						else
-							newden[n][0][0][ij] = bm->HowFar *(bm->distribINVERT[ij][0][n] - bm->distribINVERT[ij][qrt][n])
-								+ bm->distribINVERT[ij][qrt][n];
-
-						/*
-						if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
-							fprintf(llogfp,"%s-newden[%d][%d]: %e, HowFar: %e, bm->distribINVERT[%d][%d]: %e, bm->distribINVERT[%d][%d]: %e\n",
-								bm->spNAME[sp], n, ij, newden[n][0][0][ij], bm->HowFar, ij, qrt+1, bm->distribINVERT[ij][qrt+1][n], ij, qrt, bm->distribINVERT[ij][qrt][n]); 
-						}
-						*/
-
-						/* Total up the new proportions just to make sure */
-						totboxden[invert_propsum] += newden[n][0][0][ij];
-
-						for(migij=0; migij<3; migij++){
-							/* Migration out of model domain */
-							if(spmigrate && (bm->TofY >= MigrateAway[migij][cohort][spmig]) && (bm->TofY <= (MigrateAway[migij][cohort][spmig]+migperiod)) && (bm->t/86400.0 > 0.0)){
-								/* Calculate proportion of tot biomass that will
-								migrate out of the system this timestep */
-								migbiom = MigIOBox[ij][migij][cohort][spmig] * newden[n][0][0][ij] / ( 1.0 + k_migslow * (migperiod * migtemp - 1.0));
-								newden[n][0][0][ij] -= migbiom;
-
-								/* Update the Migration array to take account of the new
-								immigrants */
-								Migration[spmig][migij][n][DEN_id] += migbiom * totboxden[invert_biosum];
-							}
-						}
-					}
-				}
-				
-				/* If something doesn't add up normalise */
-				if(totboxden[invert_propsum] != 1.0){
-					for(ij=0; ij<bm->nbox; ij++){ 
+				if(flagsp){
+					totamt = 0;
+					/* Starting biomass check */
+					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
-							newden[n][0][0][ij] = newden[n][0][0][ij] / (totboxden[invert_propsum] + small);
-						}
-					}
-				}
-				
-				/* Allocate to new locations */
-				if(n != BMLmove_id){
-					/* Animals allowed in the water column - including prawns */
-					for(ij=0; ij<bm->nbox; ij++){ 
-						if(bm->boxes[ij].type != BOUNDARY){
-							/* As benthic invertebrates or water column	invertebrates
-							with vertical movement still to happen put entire biomass
-							in bottom-most water layer and set all other layers
-							to zero - divide by volume so back in mgN m-3*/
-							bm->boxes[ij].tr[0][pid] = totboxden[invert_biosum] * newden[n][0][0][ij] / (bm->boxes[ij].dz[0] * bm->boxes[ij].area + small);
-
-							/*
-							if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){							
-								fprintf(llogfp,"%s has totboxden: %e, newden[%d][%d]: %e\n",
-								bm->spNAME[sp], totboxden[invert_biosum], n, ij, newden[n][0][0][ij]);
-							}
-							*/
-
-							for(k=1; k<bm->boxes[ij].nz; k++)
-								bm->boxes[ij].tr[k][pid] = 0;
-						}
-					}
-				} else {
-					/* Epibenthos */
-					for(ij=0; ij<bm->nbox; ij++){ 
-						if(bm->boxes[ij].type != BOUNDARY){
-							bm->boxes[ij].epi[pid] = totboxden[invert_biosum] * newden[n][0][0][ij] / (bm->boxes[ij].area + small);
-						}
-					}
-				}
-			}
-
-			/* Intermediate biomass check *
-			if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
-				totamt = 0;
-				for(ij=0; ij<bm->nbox; ij++){
-					if(bm->boxes[ij].type != BOUNDARY){
-						amt = 0;
-						for(k=0; k<bm->boxes[ij].nz; k++){
-							amt += bm->boxes[ij].tr[k][pid];
-							totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-							fprintf(llogfp,"sp %s in box: %d layer: %d, ends ddepend with %e (%e)\n",
-								bm->spNAME[sp], ij, k, amt, bm->boxes[ij].tr[k][pid]);
-						}
-					}
-				}
-				fprintf(llogfp,"%s total end biom: %e (%e of orig)\n", bm->spNAME[sp], totamt, totamt / origamt);
-
-			}
-			*/
-
-			/** For animals in the water column do any vertical movement necessary **/
-			if(n != BMLmove_id){
-				for(ij=0; ij<bm->nbox; ij++){
-					if(bm->boxes[ij].type != BOUNDARY){
-						amt = 0;
-						
-						/* Calculate total in the local watercolumn */
-						for(k=0; k<bm->boxes[ij].nz; k++)
-							amt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
-						/* Determine if redistribtion necessary */			
-						totaldeep = bm->boxes[ij].nz;
-						if(!bm->flagtempdepend){
-							if(totaldeep < maxdeep){
-								/* If considering an invertebrate group in an area that is too
-								shallow to have all the water column layers present rescale */
-								diffdeep = maxdeep - totaldeep;
-								sumnz1 = 0.0;
-								sumnz2 = 0.0;
+							amt = 0;
+							//if(n != BMLmove_id){
+							if(sp!= BMLguild_id){
 								for(k=0; k<bm->boxes[ij].nz; k++){
-									layerk = k + diffdeep;
-									sumnz1 += distribINVERT_VERTICAL[day_part][layerk][n];
-									sumnz2 += distribINVERT_VERTICAL[day_part][k][n];
-								}
-								if(sumnz1 < sumnz2){
-									for(k=0; k<bm->boxes[ij].nz; k++){
-										tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][k][n] / sumnz2;
+									amt += bm->boxes[ij].tr[k][pid];
+									totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+									/*
+									if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
+										fprintf(llogfp,"sp %s in box: %d layer: %d, starts with %e (%e)\n", bm->spNAME[sp], ij, k, amt, bm->boxes[ij].tr[k][pid]);
 									}
-								} else if(!sumnz1){
-									for(k=0; k<bm->boxes[ij].nz; k++)
-										tempdistrib[k][0] = 0;
-									k = k<bm->boxes[ij].nz - 1;
-									tempdistrib[k][0] = 1;
-								} else {
-									for(k=0; k<bm->boxes[ij].nz; k++){
-										layerk = k + diffdeep;
-										tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][layerk][n] / sumnz1;
-									}
+									*/
 								}
 							} else {
-								for(k=0; k<bm->boxes[ij].nz; k++){
-									tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][k][n];
+								amt += bm->boxes[ij].epi[pid];
+								totamt += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+								/*
+								if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
+									fprintf(llogfp,"sp %s in box: %d epilayer starts with %e\n", bm->spNAME[sp], ij, amt);
+								}
+								*/
+							}
+						}
+					}
+
+					origamt = totamt;
+					if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
+						fprintf(llogfp,"%s total starting amt: %e\n", bm->spNAME[sp], totamt);
+					}
+
+					/* Store biomass so can scale movement distributions */
+					totboxden[invert_biosum] = totamt;
+
+					/** Do any horizontal movement necessary **/
+					/* Currently assumes prescribed migration. And deposits
+					the migrating individuals in lowest water column layer
+					and lets vertical movement routine below redistribute them.
+					Also note that reusing newden and totboxden arrays but as
+					no vertical	layering or cohort loops required using on the
+					first cell in each of those dimensions (thus newden[n][0][0][ij],
+					totboxden[0]).
+					*/
+					if(!sp_ddepend_move && sp_geo_move){
+						totboxden[invert_propsum] = 0;
+
+						for(migij=0; migij<3; migij++){
+							migperiod = MigrateIO[sp][cohort][migij][Period_id];
+							FSM_sp = MigrateIO[sp][cohort][migij][FSM_id];
+							FSMG_sp = MigrateIO[sp][cohort][migij][FSMG_id];
+
+							/*
+							if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
+								fprintf(llogfp,"%s is moving with migrate%d: %d, sp_ddepend_move: %d, sp_geo_move: %d\n",
+									bm->spNAME[sp], migij, sprate, sp_ddepend_move, sp_geo_move);
+							}
+							*/
+
+							/* Migration in to model domain */
+							if((spmigrate < migij) && (bm->TofY >= MigrateBack[migij][cohort][sp]) && (bm->TofY <= (MigrateBack[migij][cohort][sp]+migperiod)) && (bm->t/86400.0 > 0.0) ){
+							/* Update numbers for returning migrants and then update overall size,
+								based on contributions from returning migrants */
+
+								if(MigrateBack[migij][cohort][sp] > MigrateAway[migij][cohort][sp])
+									migtime = MigrateBack[migij][cohort][sp] - MigrateAway[migij][cohort][sp];
+								else
+									migtime = 364 - MigrateAway[migij][cohort][sp] + MigrateBack[migij][cohort][sp];
+
+								/* Migrants coming in all years after the first year are
+								based on populations that migrated out of the model domain previously,
+								otherwise use in KMIGa (set up in biolsetup) */
+								oldden = totboxden[invert_biosum];
+								migbiom_basic = Migration[sp][migij][cohort][DEN_id] / ( 1.0 + k_migslow * (migperiod * migtemp - 1.0));
+								Migration[sp][migij][cohort][DEN_id] -= migbiom_basic;
+
+								/* Correct for losses while away */
+								migbiom = FSM_sp * migbiom_basic;
+
+								/* Adjust to account for growth during the intervening period */
+								FSMG_grow = 1.0 + (FSMG_sp * migtime / 364.0);
+								migbiom *= FSMG_grow;
+
+								/* Save result */
+								totboxden[invert_biosum] += migbiom;
+
+								/* Reset Migration matrix if all have returned or this migration period is over */
+								if( Migration[sp][migij][cohort][DEN_id] < 0.0 ){
+									Migration[sp][migij][cohort][DEN_id] = 0.0;
+								}
+
+								if( (bm->TofY+1) > (MigrateBack[migij][cohort][sp]+migperiod)) {
+									Migration[sp][migij][cohort][DEN_id] = 0.0;
+								}
+							}
+						}
+
+						for(ij=0; ij<bm->nbox; ij++){
+							if(bm->boxes[ij].type != BOUNDARY){
+								/* Prescribed movement */
+								if(qrt < 3)
+									//newden[n][0][0][ij] = bm->HowFar * (bm->distribINVERT[ij][qrt+1][n] - bm->distribINVERT[ij][qrt][n])
+									//	+ bm->distribINVERT[ij][qrt][n];
+									newden[sp][cohort][0][ij] = bm->HowFar * (bm->distrib[ij][qrt+1][cohort][sp] - bm->distrib[ij][qrt][cohort][sp])
+										+ bm->distrib[ij][qrt][cohort][sp];
+								else
+									newden[sp][cohort][0][ij] = bm->HowFar *(bm->distrib[ij][0][cohort][sp] - bm->distrib[ij][qrt][cohort][sp])
+										+ bm->distrib[ij][qrt][cohort][sp];
+								//	newden[n][0][0][ij] = bm->HowFar *(bm->distribINVERT[ij][0][n] - bm->distribINVERT[ij][qrt][n])
+								//		+ bm->distribINVERT[ij][qrt][n];
+
+								/*
+								if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
+									fprintf(llogfp,"%s-newden[%d][%d]: %e, HowFar: %e, bm->distribINVERT[%d][%d]: %e, bm->distribINVERT[%d][%d]: %e\n",
+										bm->spNAME[sp], n, ij, newden[n][0][0][ij], bm->HowFar, ij, qrt+1, bm->distribINVERT[ij][qrt+1][n], ij, qrt, bm->distribINVERT[ij][qrt][n]);
+								}
+								*/
+
+								/* Total up the new proportions just to make sure */
+								//totboxden[invert_propsum] += newden[n][0][0][ij];
+								totboxden[invert_propsum] += newden[sp][cohort][0][ij];
+
+								for(migij=0; migij<3; migij++){
+									/* Migration out of model domain */
+									if(spmigrate && (bm->TofY >= MigrateAway[migij][cohort][sp]) && (bm->TofY <= (MigrateAway[migij][cohort][sp]+migperiod)) && (bm->t/86400.0 > 0.0)){
+										/* Calculate proportion of tot biomass that will
+										migrate out of the system this timestep */
+										migbiom = MigIOBox[ij][migij][cohort][sp] * newden[sp][cohort][0][ij] / ( 1.0 + k_migslow * (migperiod * migtemp - 1.0));
+										newden[sp][cohort][0][ij] -= migbiom;
+
+										/* Update the Migration array to take account of the new
+										immigrants */
+										Migration[sp][migij][cohort][DEN_id] += migbiom * totboxden[invert_biosum];
+									}
+								}
+							}
+						}
+
+						/* If something doesn't add up normalise */
+						if(totboxden[invert_propsum] != 1.0){
+							for(ij=0; ij<bm->nbox; ij++){
+								if(bm->boxes[ij].type != BOUNDARY){
+									newden[sp][cohort][0][ij] = newden[sp][cohort][0][ij] / (totboxden[invert_propsum] + small);
+								}
+							}
+						}
+
+						/* Allocate to new locations */
+						//if(n != BMLmove_id){
+						if(sp != BMLguild_id){
+							/* Animals allowed in the water column - including prawns */
+							for(ij=0; ij<bm->nbox; ij++){
+								if(bm->boxes[ij].type != BOUNDARY){
+									/* As benthic invertebrates or water column	invertebrates
+									with vertical movement still to happen put entire biomass
+									in bottom-most water layer and set all other layers
+									to zero - divide by volume so back in mgN m-3*/
+									bm->boxes[ij].tr[0][pid] = totboxden[invert_biosum] * newden[sp][cohort][0][ij] / (bm->boxes[ij].dz[0] * bm->boxes[ij].area + small);
+
+									/*
+									if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
+										fprintf(llogfp,"%s has totboxden: %e, newden[%d][%d]: %e\n",
+										bm->spNAME[sp], totboxden[invert_biosum], n, ij, newden[n][0][0][ij]);
+									}
+									*/
+
+									for(k=1; k<bm->boxes[ij].nz; k++)
+										bm->boxes[ij].tr[k][pid] = 0;
 								}
 							}
 						} else {
-							for(k=0; k<bm->boxes[ij].nz; k++){
-								current_temp = bm->boxes[ij].tr[k][Temp_i];
-								if((current_temp >= min_temp_sp) && (current_temp <= max_temp_sp)){
-									tempdistrib[k][0] = 1.0 / bm->boxes[ij].nz;
+							/* Epibenthos */
+							for(ij=0; ij<bm->nbox; ij++){
+								if(bm->boxes[ij].type != BOUNDARY){
+									bm->boxes[ij].epi[pid] = totboxden[invert_biosum] * newden[sp][cohort][0][ij] / (bm->boxes[ij].area + small);
 								}
 							}
 						}
+					}
 
-						for(k=0; k<bm->boxes[ij].nz; k++){
-							/* Update stored vertdistrib value - so can condition catch timeseries if need be */
-							if(spcat < bm->K_num_impacted_sp)
-								bm->boxes[ij].vert_vdistrib[spcat][cohort][k] = tempdistrib[k][0];
-
-							/* Redistribute accordingly */
-							bm->boxes[ij].tr[k][pid] = amt * tempdistrib[k][0] / (bm->boxes[ij].dz[k] * bm->boxes[ij].area + small);
-
-							/*
-							if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
-								fprintf(llogfp,"sp %s in box: %d layer: %d, ends redistrib with %e (amt: %e tempdistrib: %e)\n", 
-									bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][pid], amt, tempdistrib[k][0]);
+					/* Intermediate biomass check *
+					if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
+						totamt = 0;
+						for(ij=0; ij<bm->nbox; ij++){
+							if(bm->boxes[ij].type != BOUNDARY){
+								amt = 0;
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									amt += bm->boxes[ij].tr[k][pid];
+									totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+									fprintf(llogfp,"sp %s in box: %d layer: %d, ends ddepend with %e (%e)\n",
+										bm->spNAME[sp], ij, k, amt, bm->boxes[ij].tr[k][pid]);
+								}
 							}
-							*/
+						}
+						fprintf(llogfp,"%s total end biom: %e (%e of orig)\n", bm->spNAME[sp], totamt, totamt / origamt);
 
+					}
+					*/
+
+					/** For animals in the water column do any vertical movement necessary **/
+					//if(n != BMLmove_id){
+					if(sp != BMLguild_id){
+						for(ij=0; ij<bm->nbox; ij++){
+							if(bm->boxes[ij].type != BOUNDARY){
+								amt = 0;
+
+								/* Calculate total in the local watercolumn */
+								for(k=0; k<bm->boxes[ij].nz; k++)
+									amt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+								/* Determine if redistribtion necessary */
+								totaldeep = bm->boxes[ij].nz;
+								if(!bm->flagtempdepend){
+									if(totaldeep < maxdeep){
+										/* If considering an invertebrate group in an area that is too
+										shallow to have all the water column layers present rescale */
+										diffdeep = maxdeep - totaldeep;
+										sumnz1 = 0.0;
+										sumnz2 = 0.0;
+										for(k=0; k<bm->boxes[ij].nz; k++){
+											layerk = k + diffdeep;
+											//sumnz1 += distribINVERT_VERTICAL[day_part][layerk][n];
+											//sumnz2 += distribINVERT_VERTICAL[day_part][k][n];
+
+											sumnz1 += distrib_VERTICAL[day_part][layerk][cohort][fgIndex];
+											sumnz2 += distrib_VERTICAL[day_part][k][cohort][fgIndex];
+
+										}
+										if(sumnz1 < sumnz2){
+											for(k=0; k<bm->boxes[ij].nz; k++){
+												//tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][k][n] / sumnz2;
+												tempdistrib[k][0] = distrib_VERTICAL[day_part][k][cohort][fgIndex] / sumnz2;
+
+											}
+										} else if(!sumnz1){
+											for(k=0; k<bm->boxes[ij].nz; k++)
+												tempdistrib[k][0] = 0;
+											k = k<bm->boxes[ij].nz - 1;
+											tempdistrib[k][0] = 1;
+										} else {
+											for(k=0; k<bm->boxes[ij].nz; k++){
+												layerk = k + diffdeep;
+												//tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][layerk][n] / sumnz1;
+												tempdistrib[k][0] = distrib_VERTICAL[day_part][layerk][cohort][fgIndex] / sumnz1;
+
+
+											}
+										}
+									} else {
+										for(k=0; k<bm->boxes[ij].nz; k++){
+											//tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][k][n];
+											tempdistrib[k][0] = distrib_VERTICAL[day_part][k][cohort][fgIndex];
+
+										}
+									}
+								} else {
+									for(k=0; k<bm->boxes[ij].nz; k++){
+										current_temp = bm->boxes[ij].tr[k][Temp_i];
+										if((current_temp >= min_temp_sp) && (current_temp <= max_temp_sp)){
+											tempdistrib[k][0] = 1.0 / bm->boxes[ij].nz;
+										}
+									}
+								}
+
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									/* Update stored vertdistrib value - so can condition catch timeseries if need be */
+									if(spcat < bm->K_num_impacted_sp)
+										bm->boxes[ij].vert_vdistrib[spcat][cohort][k] = tempdistrib[k][0];
+
+									/* Redistribute accordingly */
+									bm->boxes[ij].tr[k][pid] = amt * tempdistrib[k][0] / (bm->boxes[ij].dz[k] * bm->boxes[ij].area + small);
+
+									/*
+									if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
+										fprintf(llogfp,"sp %s in box: %d layer: %d, ends redistrib with %e (amt: %e tempdistrib: %e)\n",
+											bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][pid], amt, tempdistrib[k][0]);
+									}
+									*/
+
+								}
+							}
 						}
 					}
-				}
-			}
 
-			/* Final biomass check */
-			if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
-				totamt = 0;
-				for(ij=0; ij<bm->nbox; ij++){
-					if(bm->boxes[ij].type != BOUNDARY){
-						amt = 0;
-						for(k=0; k<bm->boxes[ij].nz; k++){
-							amt += bm->boxes[ij].tr[k][pid];
-							totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-							fprintf(llogfp,"sp %s in box: %d layer: %d, ends with %e (%e, dz: %e, area: %e)\n", 
-								bm->spNAME[sp], ij, k, amt, bm->boxes[ij].tr[k][pid], bm->boxes[ij].dz[k], bm->boxes[ij].area);						}
+					/* Final biomass check */
+					if(do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_vert_sp-1) && (sp == bm->move_check)){
+						totamt = 0;
+						for(ij=0; ij<bm->nbox; ij++){
+							if(bm->boxes[ij].type != BOUNDARY){
+								amt = 0;
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									amt += bm->boxes[ij].tr[k][pid];
+									totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+									fprintf(llogfp,"sp %s in box: %d layer: %d, ends with %e (%e, dz: %e, area: %e)\n",
+										bm->spNAME[sp], ij, k, amt, bm->boxes[ij].tr[k][pid], bm->boxes[ij].dz[k], bm->boxes[ij].area);						}
+							}
+						}
+						fprintf(llogfp,"%s total end biom: %e (%e of orig)\n", bm->spNAME[sp], totamt, totamt / origamt);
 					}
 				}
-				fprintf(llogfp,"%s total end biom: %e (%e of orig)\n", bm->spNAME[sp], totamt, totamt / origamt);
 			}
 		}
 	}
@@ -1820,6 +1948,7 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				pid = bm->PREYid[ZL_id];
 				bm->totbiom[ZLguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				bm->targetspbiom[ZLcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
 				pid = bm->PREYid[ZG_id];
 				bm->totbiom[ZGguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				bm->targetspbiom[ZGcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
@@ -1853,12 +1982,13 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 					bm->targetspbiom[PWNcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				}
-			}	
+			}
 			/* Benthic invertebrates */
 			for(k=0; k<bm->boxes[ij].sm.nz; k++){
 				pid = bm->PREYid[BD_id];
 				bm->totbiom[BDguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 				bm->targetspbiom[BDcat_id][ij] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+
 				pid = bm->PREYid[BC_id];
 				bm->totbiom[BCguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 				bm->targetspbiom[BCcat_id][ij] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
@@ -1866,24 +1996,25 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			/* Epibenthos */
 			for(n=BG_id; n<DL_id; n++){			/* Epibenthos */
-				pid = bm->PREYid[n];				
+				pid = bm->PREYid[n];
 				sid = 2*bm->K_num_vert_sp + n;
 				nid = bm->SPnid2guild[sid];
 				cid = bm->SPtoCATid[nid];
 				bm->totbiom[nid] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 				bm->targetspbiom[cid][ij] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-			
+
 			}
 		}
 	}
+
 
 	/**
 	for(ij=0; ij<bm->nbox; ij++){
 		for(n=bm->K_num_vert_sp; n<bm->K_num_impacted_sp; n++){
 			cid = bm->SPtoCATid[n];
-	
+
 			fprintf(llogfp,"Time: %e, %s, box: %d, targetbiom: %e, totbiom: %e, prop: %e\n",
-				bm->dayt, bm->spNAME[n], ij, bm->targetspbiom[cid][ij], bm->totbiom[n], bm->targetspbiom[cid][ij] / (bm->totbiom[n] + small)); 
+				bm->dayt, bm->spNAME[n], ij, bm->targetspbiom[cid][ij], bm->totbiom[n], bm->targetspbiom[cid][ij] / (bm->totbiom[n] + small));
 		}
 	}
 	**/
