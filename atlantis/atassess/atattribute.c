@@ -495,8 +495,6 @@ as the collected records */
 	int b = 0, i = 0, k = 0, z = 0, chrt = 0, j = 0, bb = 0, nraw = 0, indx = 0, nf = 0, ij = 0,
 		sp_id = 0, fishery_id = 0, done_already = 0, sp = 0, ltc = 0;
 	double raw = 0, wgt = 0, lngth = 0;
-
-	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
 
 	if( verbose )
@@ -1092,7 +1090,6 @@ void WriteAttributes(MSEBoxModel *bm, int ij)
 	static FILE *sofp = NULL;
 	static FILE *phfp = NULL;
 	static FILE *popfp = NULL;
-	static FILE *tppfp = NULL;
 	static FILE *netfp = NULL;
 	
 	if( verbose )

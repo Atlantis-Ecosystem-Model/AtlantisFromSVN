@@ -882,8 +882,6 @@ as the collected records */
 	int b = 0, i = 0, k = 0, z = 0, samplen1 = 0, samplen2 = 0, chrt = 0, j = 0, bb = 0, nsample = 0, sp = 0,
 		fishery_id = 0, sp_id = 0, done_already = 0, nf = 0, ltc = 0, ij = 0;
 	double raw = 0, sample = 0, rawwgt = 0, wgt = 0, lngth = 0;
-
-	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
 
 	int Yr = (int)((bm->dt - bm->tassessstart)/(86400.0 * 365.0));

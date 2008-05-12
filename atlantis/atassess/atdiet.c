@@ -146,7 +146,6 @@ altavailfood = probability of encountering rare prey is increased
 */
 {
 	int pred = 0, j = 0, chrt = 0, i = 0, k = 0, kk = 0, prey = 0, ix = 0, sp = 0;
-	int herbiv = 0;
 	double sum = 0, contrib = 0, KLP_sp = 0, KUP_sp;
 
 	double thisarea = bm->boxes[b].area;
