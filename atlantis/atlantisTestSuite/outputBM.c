@@ -15,23 +15,23 @@
 void checkBMData(MSEBoxModel *bm)
 {
 
-	int nlayer = bm->wcnz;
-	int ncells = bm->nbox;
-	int nfleets = bm->K_num_fisheries;
-	int nfishedsp = bm->K_num_fished_sp;
-	int nfishedtacsp = bm->K_num_fishedtac_sp;
-	int nimpactsp = bm->K_num_impacted_sp;
+	//int nlayer = bm->wcnz;
+	//int ncells = bm->nbox;
+	//int nfleets = bm->K_num_fisheries;
+	//int nfishedsp = bm->K_num_fished_sp;
+	//int nfishedtacsp = bm->K_num_fishedtac_sp;
+	//int nimpactsp = bm->K_num_impacted_sp;
 	int ncohorts = bm->K_num_cohorts;
-	int nports = bm->K_num_ports;
-	int nbasket = bm->K_num_basket;
+	//int nports = bm->K_num_ports;
+	//int nbasket = bm->K_num_basket;
 	int recreateFiles = TRUE;
 	int i;
 	FILE *fp;
 	char fileName[] = "BMmanageParams.txt";
 	char originalFileName[] = "C:\\atlantisOutputFiles\\BMmanageParams.txt";
 	int nreg;
-	int nyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
-	int nfished = bm->K_num_fished_sp;
+	//int nyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
+	//int nfished = bm->K_num_fished_sp;
 	int prey;
 	
 	int ntotsp = bm->K_num_tot_sp;
@@ -77,8 +77,6 @@ void checkBMData(MSEBoxModel *bm)
 
 		//bm->nsboxes = (int *)i_alloc1d(bm->nsbox); //number of sampling locations
 		output1DArrayInt(fp, bm->nsboxes, bm->nsbox, "bm->nsboxes");
-
-
 
 		// Biology arrays
 

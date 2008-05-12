@@ -14,8 +14,6 @@
 
 void checkManageData(MSEBoxModel *bm)
 {
-
-	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
 	int nfleets = bm->K_num_fisheries;
 	int nfishedsp = bm->K_num_fished_sp;
