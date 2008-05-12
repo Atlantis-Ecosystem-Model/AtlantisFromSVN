@@ -84,10 +84,27 @@
 					22/12/2005 Added recruitRange params for re-written vertebrate aging
 
 
+					17/04/2008 Bec Gorton
+					Added a reference to atTracer.h. 
+					Also removed the move and migrate indices. These were used to
+					refernence invertebrate arrays - they are no longer needed as the migration
+					arrays have been resized to allow storage for all species regardless of if they
+					migrate or not. A flag is now simply checked before the arrays are referenced.
+					
+					12/05/2008 Bec Gorton
+					Added declarations of _isnan, _isfinite and isspace for linux.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
 //TODO: Split box model into more structs - one struct per data type.
+
+
+#ifndef WIN32
+	int _isnan( double v );
+	int _finite( double v );
+#endif
+
 
 #define TRUE		1
 #define FALSE		0
@@ -444,6 +461,8 @@ int _isnan(double);
 #define PS_id 26
 #define DF_id 27
 #define DR_id 28
+#define CEP_id 29
+#define PWN_id 30
 
 #define K_num_prey 29
 
@@ -526,20 +545,20 @@ int _isnan(double);
 #define DRsedinv_id 29
 #define MBwcinv_id 30
 
-#define ZGmove_id 0
-#define ZLmove_id 1
-#define ZMmove_id 2
-#define ZSmove_id 3
-#define jCEPmove_id 4
-#define aCEPmove_id 5
-#define jPWNmove_id 6
-#define aPWNmove_id 7
-#define BMLmove_id 8
+//#define ZGmove_id 0
+//#define ZLmove_id 1
+//#define ZMmove_id 2
+//#define ZSmove_id 3
+//#define jCEPmove_id 4
+//#define aCEPmove_id 5
+//#define jPWNmove_id 6
+//#define aPWNmove_id 7
+//#define BMLmove_id 8
 
-#define ZLmigrate_id 32
-#define CEPmigrate_id 33
-#define PWNmigrate_id 34
-#define BMLmigrate_id 35
+//#define ZLmigrate_id 32
+//#define CEPmigrate_id 33
+//#define PWNmigrate_id 34
+//#define BMLmigrate_id 35
 
 #define ZLmigrateout_id 0
 #define BMLmigrateout_id 1
@@ -3057,6 +3076,7 @@ typedef struct
 	char    assessprmIfname[BMSLEN]; /**< assessment model parameter file */
     char    forceIfname[BMSLEN];     /**< forcing file */
 	char    econprmIfname[BMSLEN];   /**< economics model parameter file */
+	char    functionGroupIfname[BMSLEN];   /**< functional group parameter file */
 
 	char    startfname[BMSLEN];		 /**< output base name - readin from command line and
 									    stored here so can create other files with this
@@ -3460,8 +3480,9 @@ typedef struct
 										act on it_count == 1 (from variable speed splitting) */
 
 	double **VERT_PREYeaten;	 /* Array of consumed vertebrates in latest time-step */
-	double ***distribINVERT;	 /* Array of invertebrate distributions in each quarter */
-	double ****distribVERT;		 /* Array of vertebrate distributions in each quarter */
+	//double ***distribINVERT;	 /* Array of invertebrate distributions in each quarter */
+	//double ****distribVERT;		 /* Array of vertebrate distributions in each quarter */
+	double ****distrib;		 /* Array of vertebrate distributions in each quarter */
 	double **NutsProd;			 /* Array of nutrients produced in current time-step */
 	double **NutsLost;			 /* Array of nutrients lost in current time-step */
 	double ***NutsProdGlobal;	 /* Array of nutrients produced only in it_count == 1
