@@ -60,7 +60,6 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
 {
     FILE *fp;
     int nnts = 0;
-	int typts = 0;
     FisheryTimeSeries *fts = NULL;
     int i = 0;
     char key[MAXLINELEN];

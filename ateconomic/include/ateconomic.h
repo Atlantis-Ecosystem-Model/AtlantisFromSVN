@@ -6,7 +6,6 @@
  *   Revisions: 27/10/2004 Created the file
  *
  */
-
 #define	UINT		unsigned int
 #define	BOOL		UINT
 
@@ -17,11 +16,11 @@
 #include <atlantisboxmodel.h>
 
 /***********************************************************************************
-Modelling variables for control of processes within the model 
+Modelling variables for control of processes within the model
 */
-extern double ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_tow_time, 
-	**tot_marg_rent, **totland,	**tot_cumcatch, **quota_left, ***net_return, 
-	*ax, *bx, *cx, *portweight, *maxTargetCatch, *all_pi, *max_demand, *any2spare, 
+extern double ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_tow_time,
+	**tot_marg_rent, **totland,	**tot_cumcatch, **quota_left, ***net_return,
+	*ax, *bx, *cx, *portweight, *maxTargetCatch, *all_pi, *max_demand, *any2spare,
 	*old_effort, *new_effort, *orig_pi, *raw_pi, *tradeable_quota;
 
 extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
@@ -35,11 +34,18 @@ extern int it_count, waterboundary, flagcatch, flaglbs;
 extern double ***SELchange, ****Qchange, ***Pchange, ***SWEPTchange, ****DISCRDchange;
 
 double k_initEffortThresh;
+
+extern char ** EconIndicatorInputNames;
+extern char ** entryInputNames;
+extern char **econInputNames;
+
+extern char *monthStrings[];
+
 /*************************************************************************************
-Model  Parameters 
+Model  Parameters
 */
 /**************************************************************************
-  Function prototypes 
+  Function prototypes
 */
 
 /* Initialisation routines */
@@ -48,7 +54,6 @@ int		readModelEconParameter(MSEBoxModel *bm, char *filename);
 double	readEconValue(int localecotest, FILE *infile, int entry_type, char *valueName);
 
 void	FreeEconParamArrays(MSEBoxModel *bm);
-void	InitialiseEconArrays(MSEBoxModel *bm);
 void	InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp);
 void	readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts);
 
@@ -66,7 +71,7 @@ void	Quota_trade(MSEBoxModel *bm, FILE *llogfp);
 void	Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp);
 void	Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp);
 void	trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, double demand,
-			  double supply, int buyerMonth, int sellerMonth, double max_month_effort, double *remain_demand, 
+			  double supply, int buyerMonth, int sellerMonth, double max_month_effort, double *remain_demand,
 			  double *remain_supply, FILE *llogfp);
 void	Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp);
 
