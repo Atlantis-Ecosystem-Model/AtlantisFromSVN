@@ -417,7 +417,6 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 	int maxmonth = 12;	
 	int nm = maxmonth - bm->MofY;
 	int ascendflag = 0;
-	int zero_based = 1;
 	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
 	double scheduledEffort = 0, TripLength = 0, TripCost = 0, cumCatch = 0, expectedCatch = 0,
 		ownQuota = 0, leaseQuota = 0, priceQuota = 0, fishprice = 0, expectedCPUE = 0,
