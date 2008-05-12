@@ -17,22 +17,12 @@
 
 void checkAssessData(MSEBoxModel *bm)
 {
-	int nlayer = bm->wcnz;
-	int ncells = bm->nbox;
-	int nfleets = bm->K_num_fisheries;
-	int nfishedsp = bm->K_num_fished_sp;
-	int nfishedtacsp = bm->K_num_fishedtac_sp;
-	int nimpactsp = bm->K_num_impacted_sp;
-	int ncohorts = bm->K_num_cohorts;
-	int nports = bm->K_num_ports;
-	int nbasket = bm->K_num_basket;
 	int recreateFiles = TRUE;
 	FILE *fp;
 	char fileName[] = "assessParams.txt";
 	char originalFileName[] = "C:\\atlantisOutputFiles\\assessParams.txt";
 
 	int nyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
-	int nfished = bm->K_num_fished_sp;
 
 	printf("output assess data \n");
 

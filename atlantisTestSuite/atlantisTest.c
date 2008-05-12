@@ -42,7 +42,7 @@
 #include "atlantisTest.h"
 
 
-
+static MSEBoxModel *bm;
 
 /* The main() function for setting up and running the tests.
  * Returns a CUE_SUCCESS on successful running, another
@@ -64,7 +64,7 @@ int main()
    }
 
    /* add the tests to the suite */
-   /* NOTE - ORDER IS IMPORTANT - MUST TEST fread() AFTER fprintf() */
+	   /* NOTE - ORDER IS IMPORTANT - MUST TEST fread() AFTER fprintf() */
    if ((NULL == CU_add_test(pSuite, "test of SetupBoxModel()", testSetupBoxModel)))
    {
       CU_cleanup_registry();

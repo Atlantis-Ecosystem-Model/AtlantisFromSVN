@@ -20,8 +20,6 @@ void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 	int b, i;
 	int param;
 
-	printf("speciesIndex = %d\n",speciesIndex);
-
 	for(param = 0; param < num_mig_param; param++)
 	{
 		b = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
@@ -46,42 +44,6 @@ void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 		}
 	}
 }
-
-/*
-	//int    n;                   /**< tracer number */
-	///**@name
-	// * These values are read and written by readBMEpiInfo() and
- //    * writeBMEpiInfo()
- //    */
-	///*@{*/
- //   char   name[BMSLEN];     /**< Name of tracer netCDF variable */
- //   char   units[BMSLEN];    /**< Units for tracer */
- //   char   long_name[BMSLEN]; /**< Descriptive name for tracer */
-	//int  dtype;				 /**< flag to indicate whether fisheries or general data type */
-	//int  sumtype;		     /**< flag to indicate whether summary data type */
- //   int  inwc;	             /**< flag => exists in water, in water column */
- //   int  insed;	             /**< flag => exists in sediments, in sediment layer */
- //   double decay;	     /**< Decay rate */
- //   int  dissol;	     /**< flag => dissolved */
- //   int  partic;	     /**< flag => particulate */
-	//int  flagid;		 /**< flag indicating whether sensitive group is active */
-	///*@}*/
-
- //   /**@name
-	// * The following values are only applicable to particulate
- //    * tracers (those which have the partic flag set)
- //    */
-	///*@{*/
- //   int  passive;		 /**< flag indicating whether group is active or passive with
-	//						regard to advection and movement with currents
-	//						(1=passively advected, 2=actively move without advection) */
-	//double svel;	     /**< Settling velocity */
- //   double xvel;	     /**< Extra "settling" velocity due to migration or
-	//						nutrient limitation (from ERSEM formulations) */
- //   double psize;            /**< Particle size */
- //   double b_dens;           /**< Particle bulk density */
- //   double i_conc;           /**< Initial deposit concentration */
- //   double f_conc;           /**< Compacted deposit concentration */
 
 void printTracer(MSEBoxModel *bm, FILE *fp, int index)
 {
@@ -110,17 +72,9 @@ void printTracer(MSEBoxModel *bm, FILE *fp, int index)
 void checkEcologyData(MSEBoxModel *bm){
 
 	int recreateFiles = TRUE;
-	int b;
 	int speciesIndex;
-	int sp;
-	int i, j,k;
-	int ij;
+	int i;
 	FILE *fp;
-	int param;
-	int species;
-	int boxNumber;int prey;	int pred;
-	int paramID;
-	int execTime;
 	char fileName[] = "speciesParams.txt";
 	char originalFileName[] = "C:\\atlantisOutputFiles\\speciesParams.txt";
 
@@ -143,7 +97,10 @@ void checkEcologyData(MSEBoxModel *bm){
 	char originalMiscBMFileName[] = "C:\\atlantisOutputFiles\\MiscBMParams.txt";
 
 	char TracerFileName[] = "TracerParams.txt";
-	char originalTracerFileName[] = "C:\\atlantisOutputFiles\\TracerParams.txt";
+//	char originalTracerFileName[] = "C:\\atlantisOutputFiles\\TracerParams.txt";
+
+	char VERTMigrationFileName[] = "VertMigrationParams.txt";
+//	char originalTracerFileName[] = "C:\\atlantisOutputFiles\\TracerParams.txt";
 
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
@@ -179,7 +136,7 @@ void checkEcologyData(MSEBoxModel *bm){
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&fileName, &originalFileName) == 0);
+	CU_ASSERT(fileCompare(fileName, originalFileName) == 0);
 
 	// Write out the bm->distribVERT values.
 
@@ -192,13 +149,13 @@ void checkEcologyData(MSEBoxModel *bm){
 		}
 
 		//bm->distribVERT = AllocInit4DArrayDouble(bm->K_num_vert_sp, 2, 4, bm->nbox, 0.0);
-		output4DArray( fp, bm->distribVERT, bm->K_num_vert_sp, 2, 4, bm->nbox, "bm->distribVERT");
+		//output4DArray( fp, bm->distribVERT, bm->K_num_vert_sp, 2, 4, bm->nbox, "bm->distribVERT");
 
 		fclose(fp);
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&vertFileName, &originalVertFileName) == 0);
+	CU_ASSERT(fileCompare(vertFileName, originalVertFileName) == 0);
 
 	if(recreateFiles)
 	{
@@ -219,7 +176,7 @@ void checkEcologyData(MSEBoxModel *bm){
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&dietAvalFileName, &orignDietAvalFileName) == 0);
+	CU_ASSERT(fileCompare(dietAvalFileName, orignDietAvalFileName) == 0);
 
 	if(recreateFiles)
 	{
@@ -231,17 +188,18 @@ void checkEcologyData(MSEBoxModel *bm){
 		return;
 		}
 
-		for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
+		//for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
+		for(speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++)
 		{
 			outputMigrateIOData(bm, fp, speciesIndex);
 		}
-		outputMigrateIOData(bm, fp, CEPmigrate_id);
-		outputMigrateIOData(bm, fp, PWNmigrate_id);
+	//	outputMigrateIOData(bm, fp, CEPmigrate_id);
+		//outputMigrateIOData(bm, fp, PWNmigrate_id);
 		fclose(fp);
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&migrationFileName, &originalMigrationFileName) == 0);
+	CU_ASSERT(fileCompare(migrationFileName, originalMigrationFileName) == 0);
 
 	if(recreateFiles)
 	{
@@ -259,7 +217,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		fclose(fp);
 	}
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&distribVERT_VERTICALFileName, &originalDistribVERT_VERTICALFileName) == 0);
+	CU_ASSERT(fileCompare(distribVERT_VERTICALFileName, originalDistribVERT_VERTICALFileName) == 0);
 
 
 	if(recreateFiles)
@@ -267,8 +225,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		// Write out misc bm data.
 		if ((fp = fopen(MiscBMFileName, "w")) == NULL)
 		{
-		fprintf(stderr, "Cannot open MiscBMFileName params output. \n");
-		return -1;
+			quit("Cannot open MiscBMFileName params output. \n");
 		}
 
 		//bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp,bm->nbox,0.0);
@@ -281,7 +238,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		output2DArrayInt( fp, bm->v_stock_struct,bm->K_num_vert_sp,bm->wcnz, "bm->v_stock_struct");
 
 		//	bm->distribINVERT = AllocInit3DArrayDouble(bm->K_num_invmig, 4, bm->nbox, 0.0);
-		output3DArray( fp, bm->distribINVERT, bm->K_num_invmig, 4, bm->nbox, "bm->distribINVERT");
+		//output3DArray( fp, bm->distribINVERT, bm->K_num_invmig, 4, bm->nbox, "bm->distribINVERT");
 
 		//bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 		output3DArray( fp, bm->pSPageeat, Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->pSPageeat");
@@ -328,7 +285,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		output2DArray( fp, recSTOCK, bm->K_num_stocks_per_sp, nvertsp, "recSTOCK");
 
 		//bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types,2,bm->K_num_tot_sp, 0.0);
-		output3DArray( fp, bm->HABITATlike, bm->K_num_cover_types,2,bm->K_num_tot_sp, "bm->HABITATlike");
+		output3DArrayInt( fp, bm->HABITATlike, bm->K_num_cover_types,2,bm->K_num_tot_sp, "bm->HABITATlike");
 
 		//spMinMax = AllocInit2DArrayInt(4, nvertsp, 0.0);
 		output2DArrayInt( fp, spMinMax, 4, nvertsp, "spMinMax");
@@ -341,7 +298,7 @@ void checkEcologyData(MSEBoxModel *bm){
 
 
 		//MIGRATEid = AllocInit1DArrayInt(nummigsp, 0.0);
-		output1DArrayInt( fp, MIGRATEid, nummigsp, "MIGRATEid");
+//		output1DArrayInt( fp, MIGRATEid, nummigsp, "MIGRATEid");
 
 		//Fluxflag = (int *)i_alloc1d(totalNumberDynVars);
 		output1DArrayInt( fp, Fluxflag, totalNumberDynVars, "Fluxflag");
@@ -445,14 +402,13 @@ void checkEcologyData(MSEBoxModel *bm){
 	}
 
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&MiscBMFileName, &originalMiscBMFileName) == 0);
+	CU_ASSERT(fileCompare(MiscBMFileName, originalMiscBMFileName) == 0);
 
 	if(recreateFiles)
 	{
 		if ((fp = fopen(biolFileName, "w")) == NULL)
 		{
-		fprintf(stderr, "Cannot open biolFileName params output. \n");
-		return -1;
+		quit("Cannot open biolFileName params output. \n");
 		}
 
 		fprintf(fp, "%s %d\n", "ecotest", bm->ecotest);
@@ -657,9 +613,9 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %f\n", "Bmindepth", Bmindepth);
 		fprintf(fp, "%s %f\n", "Bmaxdepth", Bmaxdepth);
 
-		fprintf(fp, "%s %f\n", "REEFchange_max_num", REEFchange_max_num);
-		fprintf(fp, "%s %f\n", "FLATchange_max_num", FLATchange_max_num);
-		fprintf(fp, "%s %f\n", "SOFTchange_max_num", SOFTchange_max_num);
+		fprintf(fp, "%s %d\n", "REEFchange_max_num", REEFchange_max_num);
+		fprintf(fp, "%s %d\n", "FLATchange_max_num", FLATchange_max_num);
+		fprintf(fp, "%s %d\n", "SOFTchange_max_num", SOFTchange_max_num);
 
 		fprintf(fp, "%s %f\n", "roc_wgt", roc_wgt);
 		fprintf(fp, "%s %f\n", "k_roc_food", k_roc_food);
@@ -769,139 +725,18 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %f\n", "mum_jCEP_T15", mum_jCEP_T15);
 		fprintf(fp, "%s %f\n", "mum_PWN_T15", mum_PWN_T15);
 		fprintf(fp, "%s %f\n", "mum_jPWN_T15", mum_jPWN_T15);
-/*
-		fprintf(fp, "%s %f\n", "KL_DF_T15", KL_DF_T15);
-		fprintf(fp, "%s %f\n", "KL_ZG_T15", KL_ZG_T15);
-		fprintf(fp, "%s %f\n", "KL_ZL_T15", KL_ZL_T15);
-		fprintf(fp, "%s %f\n", "KL_ZM_T15", KL_ZM_T15);
-		fprintf(fp, "%s %f\n", "KL_ZS_T15", KL_ZS_T15);
-		fprintf(fp, "%s %f\n", "KL_BFS_T15", KL_BFS_T15);
-		fprintf(fp, "%s %f\n", "KL_BFD_T15", KL_BFD_T15);
-		fprintf(fp, "%s %f\n", "KL_BFF_T15", KL_BFF_T15);
-		fprintf(fp, "%s %f\n", "KL_BD_T15", KL_BD_T15);
-		fprintf(fp, "%s %f\n", "KL_BC_T15", KL_BC_T15);
-		fprintf(fp, "%s %f\n", "KL_BG_T15", KL_BG_T15);
-		fprintf(fp, "%s %f\n", "KL_BMS_T15", KL_BMS_T15);
-		fprintf(fp, "%s %f\n", "KL_BML_T15", KL_BML_T15);
-		fprintf(fp, "%s %f\n", "KL_BMD_T15", KL_BMD_T15);
-		fprintf(fp, "%s %f\n", "KL_BO_T15", KL_BO_T15);
-		fprintf(fp, "%s %f\n", "KL_CEP_T15", KL_CEP_T15);
-		fprintf(fp, "%s %f\n", "KL_jCEP_T15", KL_jCEP_T15);
-		fprintf(fp, "%s %f\n", "KL_PWN_T15", KL_PWN_T15);
-		fprintf(fp, "%s %f\n", "KL_jPWN_T15", KL_jPWN_T15);
-
-		fprintf(fp, "%s %f\n", "KU_DF_T15", KU_DF_T15);
-		fprintf(fp, "%s %f\n", "KU_ZG_T15", KU_ZG_T15);
-		fprintf(fp, "%s %f\n", "KU_ZL_T15", KU_ZL_T15);
-		fprintf(fp, "%s %f\n", "KU_ZM_T15", KU_ZM_T15);
-		fprintf(fp, "%s %f\n", "KU_ZS_T15", KU_ZS_T15);
-		fprintf(fp, "%s %f\n", "KU_BFS_T15", KU_BFS_T15);
-		fprintf(fp, "%s %f\n", "KU_BFD_T15", KU_BFD_T15);
-		fprintf(fp, "%s %f\n", "KU_BFF_T15", KU_BFF_T15);
-		fprintf(fp, "%s %f\n", "KU_BD_T15", KU_BD_T15);
-		fprintf(fp, "%s %f\n", "KU_BC_T15", KU_BC_T15);
-		fprintf(fp, "%s %f\n", "KU_BG_T15", KU_BG_T15);
-		fprintf(fp, "%s %f\n", "KU_BMS_T15", KU_BMS_T15);
-		fprintf(fp, "%s %f\n", "KU_BML_T15", KU_BML_T15);
-		fprintf(fp, "%s %f\n", "KU_BMD_T15", KU_BMD_T15);
-		fprintf(fp, "%s %f\n", "KU_BO_T15", KU_BO_T15);
-		fprintf(fp, "%s %f\n", "KU_CEP_T15", KU_CEP_T15);
-		fprintf(fp, "%s %f\n", "KU_jCEP_T15", KU_jCEP_T15);
-		fprintf(fp, "%s %f\n", "KU_PWN_T15", KU_PWN_T15);
-		fprintf(fp, "%s %f\n", "KU_jPWN_T15", KU_jPWN_T15);
-
-		fprintf(fp, "%s %f\n", "vl_DF", vl_DF);
-		fprintf(fp, "%s %f\n", "vl_ZG", vl_ZG);
-		fprintf(fp, "%s %f\n", "vl_ZL", vl_ZL);
-		fprintf(fp, "%s %f\n", "vl_ZM", vl_ZM);
-		fprintf(fp, "%s %f\n", "vl_ZS", vl_ZS);
-		fprintf(fp, "%s %f\n", "vl_BFS", vl_BFS);
-		fprintf(fp, "%s %f\n", "vl_BFD", vl_BFD);
-		fprintf(fp, "%s %f\n", "vl_BFF", vl_BFF);
-		fprintf(fp, "%s %f\n", "vl_BD", vl_BD);
-		fprintf(fp, "%s %f\n", "vl_BC", vl_BC);
-		fprintf(fp, "%s %f\n", "vl_BG", vl_BG);
-		fprintf(fp, "%s %f\n", "vl_BMS", vl_BMS);
-		fprintf(fp, "%s %f\n", "vl_BML", vl_BML);
-		fprintf(fp, "%s %f\n", "vl_BMD", vl_BMD);
-		fprintf(fp, "%s %f\n", "vl_BO", vl_BO);
-		fprintf(fp, "%s %f\n", "vl_CEP", vl_CEP);
-		fprintf(fp, "%s %f\n", "vl_jCEP", vl_jCEP);
-		fprintf(fp, "%s %f\n", "vl_PWN", vl_PWN);
-		fprintf(fp, "%s %f\n", "vl_jPWN", vl_jPWN);
-
-		fprintf(fp, "%s %f\n", "ht_DF", ht_DF);
-		fprintf(fp, "%s %f\n", "ht_ZG", ht_ZG);
-		fprintf(fp, "%s %f\n", "ht_ZL", ht_ZL);
-		fprintf(fp, "%s %f\n", "ht_ZM", ht_ZM);
-		fprintf(fp, "%s %f\n", "ht_ZS", ht_ZS);
-		fprintf(fp, "%s %f\n", "ht_BFS", ht_BFS);
-		fprintf(fp, "%s %f\n", "ht_BFD", ht_BFD);
-		fprintf(fp, "%s %f\n", "ht_BFF", ht_BFF);
-		fprintf(fp, "%s %f\n", "ht_BD", ht_BD);
-		fprintf(fp, "%s %f\n", "ht_BC", ht_BC);
-		fprintf(fp, "%s %f\n", "ht_BG", ht_BG);
-		fprintf(fp, "%s %f\n", "ht_BMS", ht_BMS);
-		fprintf(fp, "%s %f\n", "ht_BML", ht_BML);
-		fprintf(fp, "%s %f\n", "ht_BMD", ht_BMD);
-		fprintf(fp, "%s %f\n", "ht_BO", ht_BO);
-		fprintf(fp, "%s %f\n", "ht_CEP", ht_CEP);
-		fprintf(fp, "%s %f\n", "ht_jCEP", ht_jCEP);
-		fprintf(fp, "%s %f\n", "ht_PWN", ht_PWN);
-		fprintf(fp, "%s %f\n", "ht_jPWN", ht_jPWN);
-
-
-		fprintf(fp, "%s %f\n", "KDEP_BFS", KDEP_BFS);
-		fprintf(fp, "%s %f\n", "KDEP_BFF", KDEP_BFF);
-		fprintf(fp, "%s %f\n", "KDEP_BFD", KDEP_BFD);
-		fprintf(fp, "%s %f\n", "KDEP_BD", KDEP_BD);
-		fprintf(fp, "%s %f\n", "KDEP_BC", KDEP_BC);
-
-		fprintf(fp, "%s %f\n", "KDEP_BG", KDEP_BG);
-		fprintf(fp, "%s %f\n", "KDEP_BMS", KDEP_BMS);
-		fprintf(fp, "%s %f\n", "KDEP_BML", KDEP_BML);
-		fprintf(fp, "%s %f\n", "KDEP_BMD", KDEP_BMD);
-		fprintf(fp, "%s %f\n", "KDEP_BO", KDEP_BO);
-		fprintf(fp, "%s %f\n", "KDEP_CEP", KDEP_CEP);
-		fprintf(fp, "%s %f\n", "KDEP_PWN", KDEP_PWN);
-		fprintf(fp, "%s %f\n", "KDEP_Demfish", KDEP_Demfish);
-		fprintf(fp, "%s %f\n", "KDEP_Pelfish", KDEP_Pelfish);
-
-		fprintf(fp, "%s %f\n", "E_DF", E_DF);
-		fprintf(fp, "%s %f\n", "E_ZG", E_ZG);
-		fprintf(fp, "%s %f\n", "E_ZL", E_ZL);
-		fprintf(fp, "%s %f\n", "E_ZM", E_ZM);
-		fprintf(fp, "%s %f\n", "E_ZS", E_ZS);
-		fprintf(fp, "%s %f\n", "E_BFS", E_BFS);
-		fprintf(fp, "%s %f\n", "E_BFD", E_BFD);
-		fprintf(fp, "%s %f\n", "E_BFF", E_BFF);
-		fprintf(fp, "%s %f\n", "E_BD", E_BD);
-		fprintf(fp, "%s %f\n", "E_BC", E_BC);
-		fprintf(fp, "%s %f\n", "E_BG", E_BG);
-		fprintf(fp, "%s %f\n", "E_BMS", E_BMS);
-		fprintf(fp, "%s %f\n", "E_BML", E_BML);
-		fprintf(fp, "%s %f\n", "E_BMD", E_BMD);
-		fprintf(fp, "%s %f\n", "E_BO", E_BO);
-		fprintf(fp, "%s %f\n", "E_CEP", E_CEP);
-		fprintf(fp, "%s %f\n", "E_jCEP", E_jCEP);
-		fprintf(fp, "%s %f\n", "E_PWN", E_PWN);
-		fprintf(fp, "%s %f\n", "E_jPWN", E_jPWN);
-
-		*/
-
 
 
 		fclose(fp);
 	}
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&biolFileName, &originalBiolFileName) == 0);
+	CU_ASSERT(fileCompare(biolFileName, originalBiolFileName) == 0);
 
 	// Output the tracer data.
 
 	if ((fp = fopen(TracerFileName, "w")) == NULL)
 	{
-		fprintf(stderr, "Cannot open %s params output. \n", TracerFileName);
-		return -1;
+		quit("Cannot open %s params output. \n", TracerFileName);
 	}
 
 	//bm->tinfo = bm->ntracer * TracerInfo
@@ -910,6 +745,22 @@ void checkEcologyData(MSEBoxModel *bm){
 		printTracer(bm, fp, i);
 	}
 	fclose(fp);
+
+
+	
+
+	// Output the tracer data.
+
+	if ((fp = fopen(VERTMigrationFileName, "w")) == NULL)
+	{
+		quit("Cannot open %s params output. \n", VERTMigrationFileName);
+	}
+
+	//distrib_VERTICAL = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, bm->wcnz, 2, 0.0);
+	//output4DArray( fp, distrib_VERTICAL, bm->K_num_tot_sp, 2, bm->wcnz, 2, "distrib_VERTICAL");
+
+	fclose(fp);
+
 	// Check that this file is the same as the orginal file.
-	CU_ASSERT(fileCompare(&TracerFileName, &originalTracerFileName) == 0);
+	//CU_ASSERT(fileCompare(&TracerFileName, &originalTracerFileName) == 0);
 }
