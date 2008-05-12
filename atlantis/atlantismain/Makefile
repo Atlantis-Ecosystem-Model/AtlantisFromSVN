@@ -1,17 +1,19 @@
 include ../Makefile.inc
 
 
-OBJECTS = atlantismain.o 
+OBJECTS = atlantismain.o
 
 
 LIBS +=  -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage \
-	-latphysics -latlantisutil  -lsjwlib \
+	-latphysics -latlantisutil  -lsjwlib  -latfileconvert\
 	-lnetcdf -lm
 
 
 DEPLIBS = ../atassess/libatassess.a ../atphysics/libatphysics.a \
 	../atecology/libatecology.a ../ateconomic/libateconomic.a \
-	../atmanage/libatmanage.a  ../atlantisUtil/libatlantisutil.a   ../sjwlib/libsjwlib.a
+	../atmanage/libatmanage.a  ../atFileConvert/libatfileconvert.a \
+	../atlantisUtil/libatlantisutil.a   ../sjwlib/libsjwlib.a \
+	
 
 SOURCES = $(OBJECTS:.o=.c)
 

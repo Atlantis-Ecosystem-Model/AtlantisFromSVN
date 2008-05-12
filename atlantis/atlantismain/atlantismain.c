@@ -89,49 +89,87 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
+#include <time.h>
 #include <math.h>
 #include <string.h>
 #include <sjwlib.h>
 #include <netcdf.h>
+
+
+//#include "atlantisboxmodel.h"
 #include <atecology.h>
-#include "atbiology.h"
+#include <atbiology.h>
 #include "regex.h"
 #include "hash.h"
 #include "regExUtil.h"
-
 #include "atlantisutil.h"
+
+
+void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
+{
+	int b, i;
+	int param;
+
+	for(param = 0; param < num_mig_param; param++)
+	{
+		b = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
+		for(i=0; i<b; i++)
+		{
+			fprintf(fp, "%d %s %d %d %d %e\n",
+				speciesIndex,
+				bm->spNAME[speciesIndex],
+				param,
+				b,
+				adult_id,
+				MigrateIO[speciesIndex][adult_id][i][param]);
+
+
+			fprintf(fp, "%d %s %d %d %d %e\n",
+			speciesIndex,
+			bm->spNAME[speciesIndex],
+			param,
+			b,
+			juv_id,
+			MigrateIO[speciesIndex][juv_id][i][param]);
+		}
+	}
+}
 
 
 /****************************************************************************
 Main run routine
 */
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     MSEBoxModel bm;
 	double dtscale = 0;
     int b = 0, halt = 0;
 	//int rit;
     double **yp;
     double **yf;
+	double execTime;
+
 	//double next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
-	int speciesIndex;
+	int nummigsp;// = bm->K_num_vert_sp + K_num_migrating_inverts;
 
 
-	/** Set up heap check **
-	/* Get the current state of the flag and store it in a temporary variable *
-	int tmpFlag = _CrtSetDbgFlag( _CRTDBG_REPORT_FLAG );
+	/** Set up heap check **/
+	/* Get the current state of the flag and store it in a temporary variable */
+	//int tmpFlag = _CrtSetDbgFlag( _CRTDBG_REPORT_FLAG );
 
-	/* Turn On - Check heap every time there is an allocation request *
-	tmpFlag |= _CRTDBG_CHECK_ALWAYS_DF;
+	/* Turn On - Check heap every time there is an allocation request */
+	//tmpFlag |= _CRTDBG_CHECK_ALWAYS_DF;
 
-	/* Set the new state for the flag *
-	_CrtSetDbgFlag( tmpFlag );
+	/* Set the new state for the flag */
+	//_CrtSetDbgFlag( tmpFlag );
 
-	/* Set up the model */
+
+    /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
-	//next_logrenew = 3.0;
-	//rit = 0;
+    //next_logrenew = 3.0;
+    //rit = 0;
+
+	nummigsp = bm.K_num_vert_sp + K_num_migrating_inverts;
 
 	if(logfp == NULL)
 	{
@@ -144,43 +182,47 @@ int main(int argc, char *argv[])
     signal(SIGTERM,setkill);
 #endif
 
-	/* Allocate memory for fluxes */
+    /* Allocate memory for fluxes */
     yp = d_alloc2d(bm.ntracer,bm.wcnz+bm.sednz);
-	yf = d_alloc2d(bm.ntracer,bm.wcnz+bm.sednz);
+    yf = d_alloc2d(bm.ntracer,bm.wcnz+bm.sednz);
 
-	/* Allocate memory for new values at each time step */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    newwctr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
-	    newsedtr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.sednz,bm.nbox);
-	    break;
-	case sizeof(double):
-	    newwctr = (FPTYPE ***)d_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
-	    newsedtr = (FPTYPE ***)d_alloc3d(bm.ntracer,bm.sednz,bm.nbox);
-	    break;
-	default:
-	    quit("main: Unknown size for FPTYPE\n");
-		break;
+    /* Allocate memory for new values at each time step */
+    switch ( sizeof(FPTYPE) ) {
+    case sizeof(float):
+                    newwctr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
+        newsedtr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.sednz,bm.nbox);
+        break;
+    case sizeof(double):
+                    newwctr = (FPTYPE ***)d_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
+        newsedtr = (FPTYPE ***)d_alloc3d(bm.ntracer,bm.sednz,bm.nbox);
+        break;
+    default:
+        quit("main: Unknown size for FPTYPE\n");
+        break;
     }
 
-	/* Store model start time */
+
+    /* Store model start time */
     bm.tstart = bm.t;
     bm.nt = 0;
 
-	/* First check to see if can continue run or need to come to premature stop.
-	To do this check to see if can open dummy halt file in current directory */
-    if( (haltfp=fopen("delete_to_halt_run","r")) == NULL ){
-		printf("warning: Can't open delete_to_halt_run file so ending the run\n");
-		halt = 1;
-	} else {
-		halt = 0;
-		fclose(haltfp);
-	}
+    /* First check to see if can continue run or need to come to premature stop.
+    To do this check to see if can open dummy halt file in current directory */
+    if ( (haltfp=fopen("delete_to_halt_run","r")) == NULL ) {
+        printf("warning: Can't open delete_to_halt_run file so ending the run\n");
+        halt = 1;
+    } else {
+        halt = 0;
+        fclose(haltfp);
+    }
 
     /* Loop for each time step */
     while( !killed && (bm.t<bm.tstop) && !halt) {
 
+	//	if((bm.t / 86400.0) > 2)
+	//		break;
 		
+
 		if(verbose > 1)
 			printf("Call checking time\n");
 
@@ -255,8 +297,8 @@ int main(int argc, char *argv[])
 		if(verbose > 1)
 			printf("Call doing assessment \n");
 
-
 		/* Do assessments if required */
+
 		if( do_assess )
 			Assess_resources(&bm, logfp);
 
@@ -300,7 +342,7 @@ int main(int argc, char *argv[])
 			}
 		}
 
-		
+
 		if( do_biology ) {
 		/* Annual biological events such as spawning and migration dates set */
 			if( bm.TofY == 0 && bm.flagday){
@@ -314,16 +356,17 @@ int main(int argc, char *argv[])
 			if(verbose > 1)
 				printf("Call migration of vertebrates\n");
 
-			
+		
 			/* Do any maturity updating */
 			Update_Invert_Cohorts(&bm, logfp);
 			Update_Aged_Cohorts(&bm, logfp);
 
 
-			/* Calculate total vertebrates for the area and perform migrations */
+		/* Calculate total vertebrates for the area and perform migrations */
 			if(bm.fishmove)
 				Total_Verts_And_Migration(&bm, bm.dt, logfp);
 
+			
 			if(fishtest){
 				TestFishTotal(&bm, newwctr, use_bm, "After vertebrate movement", logfp);
 			}
@@ -339,21 +382,25 @@ int main(int argc, char *argv[])
 			if(verbose > 1)
 				printf("Call ecology\n");
 
+			/* Do biological processes - step through biology for each box */
 
 
-		/* Do biological processes - step through biology for each box */
  			for(b=0; b<bm.nbox; b++) {
 				int k;
 				int n;
 				int wcnz = bm.boxes[b].nz;
 
 				if( bm.boxes[b].type != BOUNDARY ) {
+					
+
 					biology(&bm, &bm.boxes[b], bm.t, bm.dt, yp, logfp);
 					for(k=0; k<wcnz; k++){
 						for(n=0; n<bm.ntracer; n++){
 							newwctr[b][k][n] = yp[k][n];
 						}
 					}
+
+		
 					for(k=0; k<bm.boxes[b].sm.nz; k++){
 						for(n=0; n<bm.ntracer; n++){
 							newsedtr[b][k][n] = yp[wcnz+k][n];
@@ -372,6 +419,7 @@ int main(int argc, char *argv[])
 			Starve_Notice(&bm, logfp);
 		}
 
+	
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after biology\n");
 		check_vals(&bm,newsedtr,bm.sednz,"sediment, after biology\n");
@@ -380,10 +428,12 @@ int main(int argc, char *argv[])
 		if(verbose > 1)
 			printf("Call physics\n");
 
+
+	//	newwctr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
+
 		/* Step physics */
 		if( do_physics )
 			physics(&bm,newwctr,newsedtr, logfp);
-
 
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after physics\n");
@@ -396,7 +446,6 @@ int main(int argc, char *argv[])
 		/* Boundary stuff */
 		boundaries(&bm,newwctr,newsedtr,logfp);
 
-
 		/* Copy new values to MSEBoxModel */
 		memcpy(bm.wctr[0][0],newwctr[0][0],
 				sizeof(FPTYPE)*bm.nbox*bm.wcnz*bm.ntracer);
@@ -404,8 +453,8 @@ int main(int argc, char *argv[])
 				sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
 
 		/* Perform any necessary vertical geometry adjustments */
-		vertgeom(&bm,logfp);
 		
+		vertgeom(&bm,logfp);
 
 		/* Calculate updated sediment properties */
 		sedprops(&bm);
@@ -441,33 +490,39 @@ int main(int argc, char *argv[])
     writeBMphysData(bm.ncOfid,bm.ncOfdump,&bm,0);
     writeBMTracerData(bm.ncOfid,bm.ncOfdump,&bm,0);
     writeBMEpiData(bm.ncOfid,bm.ncOfdump,&bm,0);
-	ncclose(bm.ncOfid);
-	writeBMSummaryData(bm.ncOsumfid,bm.ncOsumdump,&bm);
+    ncclose(bm.ncOfid);
+    writeBMSummaryData(bm.ncOsumfid,bm.ncOsumdump,&bm);
     writeBMSummaryEpiData(bm.ncOsumfid,bm.ncOsumdump,&bm);
-	ncclose(bm.ncOsumfid);
-	writeBMphysData(bm.ncOpcfid,bm.ncOpcdump,&bm,2);
-	writeBMDiagData(bm.ncOpcfid,bm.ncOpcdump,&bm,2);
-	ncclose(bm.ncOpcfid);
-	if(bm.fishout){
-		writeBMphysData(bm.ncOfishfid,bm.ncOfishdump,&bm,1);
-		writeBMFisheriesData(bm.ncOfishfid,bm.ncOfishdump,&bm,1);
-		ncclose(bm.ncOfishfid);
-		writeBMphysData(bm.ncOdetfishfid,bm.ncOdetfishdump,&bm,3);
-		writeBMFisheriesData(bm.ncOdetfishfid,bm.ncOdetfishdump,&bm,3);
-		ncclose(bm.ncOdetfishfid);
-	}
+    ncclose(bm.ncOsumfid);
+    writeBMphysData(bm.ncOpcfid,bm.ncOpcdump,&bm,2);
+    writeBMDiagData(bm.ncOpcfid,bm.ncOpcdump,&bm,2);
+    ncclose(bm.ncOpcfid);
+    if (bm.fishout) {
+        writeBMphysData(bm.ncOfishfid,bm.ncOfishdump,&bm,1);
+        writeBMFisheriesData(bm.ncOfishfid,bm.ncOfishdump,&bm,1);
+        ncclose(bm.ncOfishfid);
+        writeBMphysData(bm.ncOdetfishfid,bm.ncOdetfishdump,&bm,3);
+        writeBMFisheriesData(bm.ncOdetfishfid,bm.ncOdetfishdump,&bm,3);
+        ncclose(bm.ncOdetfishfid);
+    }
 
-	/* Write out final comments to log and text files (so have summary of system state) */
-	Textfile_Dump(&bm, logfp);
+    /* Write out final comments to log and text files (so have summary of system state) */
+    Textfile_Dump(&bm, logfp);
 
-	/* Close the log file */
+    /* Close the log file */
     fclose(logfp);
 
-	logfp = 0;
+    logfp = 0;
 
-	/* Shutdown model */
-	modelshutdown(&bm);
+    /* Shutdown model */
+    modelshutdown(&bm);
+
+
+	execTime = clock()/ (double)CLOCKS_PER_SEC;
+	printf("execTime = %f\n", execTime );
 
     exit(0);
+
 }
+
 
