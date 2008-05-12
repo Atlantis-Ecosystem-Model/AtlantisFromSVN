@@ -1424,7 +1424,19 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 								assert((_finite(SPtoFC)));
 								if(!(_finite(SPtoFC))){
 									fprintf(llogfp, "Time %e %s-%d box%d caught up %e catch (cOver now %e and gcOver: %e and stock%dOver) and %e discards (now %e and %e and %e)\n",
-										bm->dayt, bm->spNAME[sp], chrt, bm->current_box, biomCarryOver, bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat], bm->FCtsCarryOver[bm->nbox][tscocatch_id][spcat], this_stock, bm->FCtsCarryOver[bm->nbox+this_stock+1][tscocatch_id][spcat], step3, bm->FCtsCarryOver[bm->current_box][tscodiscard_id][spcat], bm->FCtsCarryOver[bm->nbox][tscodiscard_id][spcat], bm->FCtsCarryOver[bm->nbox+this_stock+1][tscodiscard_id][spcat]);
+										bm->dayt, 
+										bm->spNAME[sp], 
+										chrt, 
+										bm->current_box, 
+										biomCarryOver, 
+										bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat], 
+										bm->FCtsCarryOver[bm->nbox][tscocatch_id][spcat], 
+										this_stock, 
+										bm->FCtsCarryOver[bm->nbox+this_stock+1][tscocatch_id][spcat], 
+										step3, 
+										bm->FCtsCarryOver[bm->current_box][tscodiscard_id][spcat], 
+										bm->FCtsCarryOver[bm->nbox][tscodiscard_id][spcat], 
+										bm->FCtsCarryOver[bm->nbox+this_stock+1][tscodiscard_id][spcat]);
 								}
 								/**/
 								

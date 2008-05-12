@@ -1,7 +1,8 @@
 include ../Makefile.inc
 
 OBJECTS = atannualmanage.o atfisheriests.o atharvest.o atmanage.o \
-	atmanagesetup.o athmindx.o atmpats.o atmanageio.o
+	atmanagesetup.o athmindx.o atmpats.o atmanageio.o atmanageParamIO.o atmanageIOCheck.o
+
 
 
 SOURCES = $(OBJECTS:.o=.c)
@@ -11,7 +12,7 @@ all: libatmanage.a
 libatmanage.a: $(OBJECTS)
 	ar cr libatmanage.a $(OBJECTS)
 	ranlib libatmanage.a
-	#get rid of the .o files
+	# get rid of the .o files.
 	#rm -f *.o
 
 clean:

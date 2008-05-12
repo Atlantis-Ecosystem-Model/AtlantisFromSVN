@@ -1854,7 +1854,10 @@ void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 										in_box = 0;
 										if(nid < CEPguild_id){
 											/* Vertebrates */
-											if(bm->distribVERT[ij][QuarterOfYear][adult_id][nid] || bm->distribVERT[ij][QuarterOfYear][juv_id][nid]){
+											//if(bm->distribVERT[ij][QuarterOfYear][adult_id][nid] || bm->distribVERT[ij][QuarterOfYear][juv_id][nid]){
+											//	in_box = 1;
+											//}
+											if(bm->distrib[ij][QuarterOfYear][adult_id][nid] || bm->distrib[ij][QuarterOfYear][juv_id][nid]){
 												in_box = 1;
 											}
 										} else {

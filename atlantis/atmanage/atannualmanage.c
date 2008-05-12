@@ -364,7 +364,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 	/* FIX - dynamic phase out rules needed */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		/* If phase out date elapsed turn off ability to have TAC for the group */	
+		/* If phase out date elapsed turn off ability to have TAC for the group */
 		if(bm->SP_FISHERYprms[nid][nf][phase_out_id] > bm->dayt){
 			bm->phased_out[nid][nf] = 0.0;
 		} else if(bm->SP_FISHERYprms[nid][nf][phase_start_id] > bm->dayt){
@@ -626,6 +626,7 @@ Any management associated with perfect knowledge case is calculated and implemen
 */
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
+
 	int fishery_id = 0, flagmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0, 
 		diff = 0, k = 0, relk = 0, end_trigger_tripped = 0, flagTACchange = 0, flagseasonal = 0, flagSEASONchange = 0,
 		fishstartday = 0, snid = 0,	fishendday = 0, season_length = 0, new_length = 0, high_trigger_tripped = 0, 
@@ -636,6 +637,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 	double FC_restrict = 0, FC_period = 0, FC_period2 = 0, EFF_scale = 0, FC_thresh = 0, startpop = 0, fishnowpop = 0,
 		step1 = 0, TACorig = 0, TAC_scale = 0, SEASON_scale = 0, tempendday = 0, newfishendday = 0, FC_high_thresh = 0,
 		end_date = 0, TACmultA = 0, TACmultB = 0, TACstart = 0, TACperiod = 0, regtot = 0;
+
 
 	int nvertsp = bm->K_num_vert_sp;
 	int ncohorts = bm->K_num_cohorts;
@@ -692,14 +694,12 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 							high_trigger_tripped = 0;
 						}
 					}
-
 					/*
 					if((sp == ZLcat_id) && (fishery_id == midwcZL_id)){
 						fprintf(llogfp, "time: %e, species: %s, trigger_tripped: %d, startpop: %f, fishnowpop: %f, FC_thresh: %e\n",
 							bm->dayt, bm->spNAME[nid], trigger_tripped, startpop, fishnowpop, FC_thresh);
 					}
 					*/
-
 				}
 			}
 
@@ -855,6 +855,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 				if(!in_quota){
 					/* If not participating in the quota pool skip on */
 					continue;
+
 				}
 				bm->TACamt[sp][fishery_id][old_id] = bm->TACamt[sp][fishery_id][now_id];
 
@@ -1244,9 +1245,7 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-
 	bm->annual_sample = 0;
-
 	return;
 }
 
