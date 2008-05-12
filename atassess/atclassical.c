@@ -921,8 +921,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 	int nageclass = (int)(bm->K_num_cohorts * bm->SP_prms[sp][AgeClassSize_id]);
 	int nagemat = (int)(bm->SP_prms[sp][age_mat_id]);
 	int sp_AgeClassSize = (int)(bm->SP_prms[sp][AgeClassSize_id]);
-	int assess_flag_sp = (int)(bm->SP_prms[sp][assess_flag_id]);
-
+	
 	if(bm->debug && (bm->debug == debug_assess))
 		do_debug = 1;
 	else
