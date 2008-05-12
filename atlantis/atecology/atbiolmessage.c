@@ -443,7 +443,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                     if (!call_type) {
                         /* Final biomass results */
                         if (!bm->totinitpop[sp]) {
-                        	fprintf(llogfp, "in here\n");
                             fprintf(llogfp,"Time: %e, species %s is at %f of virgin biomass (now %f t vs virgin %f t)\n",
                                     bm->dayt, bm->spNAME[sp], 1.0, bm->totfishpop[sp] * bm->X_CN * mg_2_tonne, bm->totinitpop[sp] * bm->X_CN * mg_2_tonne);
                         } else {
