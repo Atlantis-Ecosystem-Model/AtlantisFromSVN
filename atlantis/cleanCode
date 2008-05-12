@@ -1,0 +1,73 @@
+cd atassess
+todos -dv *.c
+cd CVS 
+todos -dv *.*
+cd ../include 
+todos -dv *.h
+cd CVS 
+todos -dv *.*
+
+cd ../../../atecology
+todos -dv *.c
+cd CVS 
+todos -dv *.*
+cd ../include 
+todos -dv *.h
+cd CVS 
+todos -dv *.*
+
+cd ../../../ateconomic
+todos -dv *.c
+cd CVS 
+todos -dv *.*
+cd ../include 
+todos -dv *.h
+cd CVS 
+todos -dv *.*
+
+
+cd ../../../atFileConvert
+todos -dv *.c
+cd include 
+todos -dv *.h
+
+
+cd ../../atlantismain
+todos -dv *.c
+cd CVS 
+todos -dv *.*
+cd ../include 
+todos -dv *.h
+cd CVS 
+todos -dv *.*
+
+cd ../../../atlantisTestSuite
+todos -dv *.c
+cd CVS 
+todos -dv *.*
+
+cd ../../atlantisUtil
+todos -dv *.c
+cd CVS 
+todos -dv *.*
+cd ../include 
+todos -dv *.h
+cd CVS 
+todos -dv *.*
+
+cd ../../../atmanage
+todos -dv *.c
+cd CVS 
+todos -dv *.*
+cd ../include 
+todos -dv *.h
+cd CVS 
+todos -dv *.*
+
+cd ../../../atphysics
+todos -dv *.c
+
+
+cd ../../atphysics
+todos -dv *.c
+
