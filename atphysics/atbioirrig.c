@@ -241,7 +241,6 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **
     int n = 0;
     double sum;
     int tk = sm->topk;                /* Index of top sediment layer */
-    double wvol = bp->volume[0];      /* Volume of bottom water column layer */
     double *rate = d_alloc1d(sm->nz); /* Temporary storage */
 
     /* Total injection rate (m3 s-1)

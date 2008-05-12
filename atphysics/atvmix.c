@@ -45,7 +45,6 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval)
     int k = 0;
     int n = 0;
 	double eddy_scale = 0;
-    double dt = bm->dt;
     double *c = d_alloc1d(bm->wcnz);
 	double *mrate = d_alloc1d(bm->wcnz); /* Temporary storage of rates */
 	double cvol = 0, wvol = 0, lvol = 0, seasonal_scale = 0;
