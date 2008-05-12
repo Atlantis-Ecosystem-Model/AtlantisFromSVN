@@ -42,7 +42,7 @@ void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogf
 	Box *bp = &bm->boxes[b];
 	SedModel *sm = &bm->boxes[b].sm;
 	double tleft = bm->dt;
-	double nxsbs;
+	double nxsbs = 0;
 	double er_limited;
 
 	if( verbose )
