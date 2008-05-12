@@ -11,9 +11,7 @@
 #include "regex.h"
 #include "atFileConvert.h"
 
-
 char atConvertTag[] = "ATLANTIS_CONVERT_V1";
-
 
 int at_compileRegExpression(regex_t *regBuffer, char *str)
 {
