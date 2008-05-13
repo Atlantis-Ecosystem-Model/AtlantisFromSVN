@@ -1,4 +1,4 @@
-BASEDIR = $(PWD)
+BASEDIR = /media/disk/Atlantis/Atlantis_BEC/atlantis
 
 INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
@@ -14,7 +14,7 @@ LIBS =
 #LIBS += 
 
 #OPT =
-#OPT += -O3 -pipe
+OPT += -O3 -pipe
 
 DGB =
 DBG += -g
