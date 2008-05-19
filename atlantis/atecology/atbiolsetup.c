@@ -2764,7 +2764,7 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 	for(ij=0; trnamelist[ij].name != NULL; ij++) {
         id = trIndex(bm->tinfo,bm->ntracer,trnamelist[ij].name);
 
-		guild = -1;
+		guild = 0;
 
 		if(Bioflag[id]){
 			/* Find out which groupis being checked */
