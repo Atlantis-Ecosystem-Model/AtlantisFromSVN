@@ -146,7 +146,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName)
 			varStr = strtok ( NULL, seps );
 			FunctGroupArray[i].isHarvested = atoi(varStr);
 
-			//isHarvested 
+			//invert type
 
 			varStr = strtok ( NULL, seps );
 			if(FunctGroupArray[i].isVertebrate == FALSE)
@@ -162,13 +162,13 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName)
 			}
 	
 			// Check that these values are binary.
-			checkFGValue(FunctGroupArray[i].groupCode, FunctGroupArray[i].isVertebrate, 0, 1);
+			/*checkFGValue(FunctGroupArray[i].groupCode, FunctGroupArray[i].isVertebrate, 0, 1);
 			checkFGValue(FunctGroupArray[i].groupCode, FunctGroupArray[i].isVerticalMigrator, 0, 1);
 
 			if(FunctGroupArray[i].isVertebrate == TRUE)
 				checkFGValue(FunctGroupArray[i].groupCode, FunctGroupArray[i].numCohorts, 1, bm->K_num_cohorts);
 			else
-				checkFGValue(FunctGroupArray[i].groupCode, FunctGroupArray[i].numCohorts, 1, bm->K_num_invcohorts);
+				checkFGValue(FunctGroupArray[i].groupCode, FunctGroupArray[i].numCohorts, 1, bm->K_num_invcohorts);*/
 			i++;
 		}
 	}
