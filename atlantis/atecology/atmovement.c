@@ -187,6 +187,10 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		min_spawntemp_sp = 0, max_spawntemp_sp = 0, current_temp = 0, temp_effect = 0, flagprey = 0,
 		finalmig = 0, avgsn = 0, avgrn = 0, sumdiff = 0, dynsn = 0, dynrn = 0;
 
+	int **counted;
+
+	counted = (int **)i_alloc2d(ncohorts, nvertsp);
+
 	if(bm->debug && (((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom))) && (bm->dayt > bm->checkstart)))
 		do_debug = 1;
 	else
@@ -239,9 +243,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			if(bm->boxes[ij].type != BOUNDARY){
 				for(k=0; k<bm->boxes[ij].nz; k++){
 					den = bm->VERTind[sp][n][DEN_id];
-					
+
 					fprintf(llogfp, "At the start of Total_Vert bm->boxes[%d].tr[%d][%d] = %f\n", ij, k, den, bm->boxes[ij].tr[k][den]);
-		
+
 				}
 			}
 		}
@@ -263,6 +267,14 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			cdepth = bm->boxes[ij].botz;
 			diff = bm->wcnz - bm->boxes[ij].nz;
 			for(k=0; k<bm->boxes[ij].nz; k++){
+
+				/* Initialise whether species counted in this depth band */
+				for(sp=0; sp<nvertsp; sp++){
+					for(n=0; n<ncohorts; n++){
+						counted[sp][n] = 0;
+					}
+				}
+
 				/* Determine relative depth */
 				relk = k + diff;
 				for(sp=0; sp<nvertsp; sp++){
@@ -299,7 +311,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 					//	fprintf(llogfp, "totden[%d][%d] = %f\n", sp, n, totden[sp][n]);
 
-					
+
 						/* Split across stocks */
 						init_stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
 
@@ -312,7 +324,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						/** Prey and refuges available **/
 						/* Vertebrate prey */
 						for(nid=0; nid<nvertsp; nid++){
-							if( bm->pSPeat[sp][nid] ){
+							if( !counted[sp][n] && bm->pSPeat[nid][sp] ){
 								spjmin = spMinMax[nid][0];
 								spjmax = spMinMax[nid][1];
 								spamin = spMinMax[nid][2];
@@ -320,34 +332,45 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spjmin])
 									&& (bm->boxes[ij].tr[k][sn] <= bm->SP_prms[nid][KUP_id] * bm->boxes[ij].tr[k][spjmax]) )
 									preyamt[sp][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])*bm->boxes[ij].tr[k][den];
+									counted[sp][n] = 1;
 								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spamin])
 									&& (bm->boxes[ij].tr[k][sn] <= bm->SP_prms[nid][KUP_id] * bm->boxes[ij].tr[k][spamax]) ){
 									nage = sp + nvertsp;
 									preyamt[nage][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])*bm->boxes[ij].tr[k][den];
+									counted[sp][n] = 1;
 								}
 							}
 						}
 					}
 				}
+
 				/* Pelagic invertebrate prey and discards from fisheries */
 				for(n=0; n<aCEP_id; n++){
 					pid = bm->PREYid[n];
 					nid = 2 * nvertsp + n;
-					preyamt[n][ij] += bm->boxes[ij].tr[k][pid];
+					preyamt[nid][ij] += bm->boxes[ij].tr[k][pid];
 				}
 
 				/* Store both age classes of cephalopods as a single entry */
 				pid = bm->PREYid[jCEP_id];
 				nid = 2 * nvertsp + aCEP_id;
-				preyamt[aCEP_id][ij] += bm->boxes[ij].tr[k][pid];
+				preyamt[nid][ij] += bm->boxes[ij].tr[k][pid];
 
 				pid = bm->PREYid[aCEP_id];
 				nid = 2 * nvertsp + aCEP_id;
-				preyamt[aCEP_id][ij] += bm->boxes[ij].tr[k][pid];
+				preyamt[nid][ij] += bm->boxes[ij].tr[k][pid];
+
+				pid = bm->PREYid[jPWN_id];
+				nid = 2 * nvertsp + aPWN_id;
+				preyamt[nid][ij] += bm->boxes[ij].tr[k][pid];
+
+				pid = bm->PREYid[aPWN_id];
+				nid = 2 * nvertsp + aPWN_id;
+				preyamt[nid][ij] += bm->boxes[ij].tr[k][pid];
 
 				pid = bm->PREYid[DC_id];
 				nid = 2 * nvertsp + DC_id;
-				preyamt[n][ij] += bm->boxes[ij].tr[k][pid];
+				preyamt[nid][ij] += bm->boxes[ij].tr[k][pid];
 			}
 
 			for(k=0; k<bm->boxes[ij].sm.nz; k++){
@@ -355,11 +378,11 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				for(n=BO_id; n<BG_id; n++){
 					pid = bm->PREYid[n];
 					nid = 2 * nvertsp + n;
-					preyamt[n][ij] += bm->boxes[ij].sm.tr[k][pid];
+					preyamt[nid][ij] += bm->boxes[ij].sm.tr[k][pid];
 				}
 				pid = bm->PREYid[DC_id];
 				nid = 2 * nvertsp + DC_id;
-				preyamt[n][ij] += bm->boxes[ij].sm.tr[k][pid];
+				preyamt[nid][ij] += bm->boxes[ij].sm.tr[k][pid];
 			}
 			/* Epibenthos and benthic biogenic habitat coverage - use epi call here
 			   for epibenthos values instead of tracer value array as easier to
@@ -368,7 +391,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			for(n=BG_id; n<DL_id; n++){
 				pid = bm->PREYid[n];
 				nid = 2 * nvertsp + n;
-				preyamt[n][ij] += bm->boxes[ij].epi[pid];
+				preyamt[nid][ij] += bm->boxes[ij].epi[pid];
 			}
 			for(n=0; n<SGcover_id+1; n++){
 				pid = COVERid[n];
@@ -711,56 +734,56 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										/* Vertebrate prey - juvenile */
 										for(nid=0; nid<nvertsp; nid++){
 											step1 = min(1.0, bm->pSPVERTeat[sp][nid][chrtstage][SN_id] / (bm->refuge_status[nid][ij][0] + small));
-											VERTfoodAnim[ij][n] = step1 * preyamt[nid][ij];
+											VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
 										}
 										/* Vertebrate prey - adult */
 										for(nid=nvertsp; nid<2*nvertsp; nid++){
 											pid = nid - nvertsp;
 											step1 = min(1.0, bm->pSPVERTeat[sp][pid][chrtstage][1] / (bm->refuge_status[pid][ij][1] + small));
-											VERTfoodAnim[ij][n] = step1 * preyamt[nid][ij];
+											VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
 										}
 										/* Phytoplankton */
 										nid = 2*nvertsp + PL_id;
 										prey = bm->SPnid2guild[nid];
 										flagprey = bm->SP_prms[prey][flag_id];
-										VERTfoodPlant[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
 
 										/* Zooplankton and infauna */
 										for(nid=2*nvertsp+ZG_id; nid<2*nvertsp+BC_id; nid++){
 											prey = bm->SPnid2guild[nid];
 											flagprey = bm->SP_prms[prey][flag_id];
-											VERTfoodAnim[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
 										}
 										/* Epifauna */
 										for(nid=2*nvertsp+BG_id; nid<2*nvertsp+SG_id; nid++){
 											prey = bm->SPnid2guild[nid];
 											flagprey = bm->SP_prms[prey][flag_id];
-											VERTfoodAnim[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
 										}
 										/* Detritus */
 										nid = 2*nvertsp + DL_id;
 										prey = bm->SPnid2guild[nid];
 										flagprey = 1.0;
-										VERTfoodDead[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+										VERTfoodDead[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
 
 										/* Macrophytes */
 										for(nid=2*nvertsp+SG_id; nid<2*nvertsp+MA_id; nid++){
 											prey = bm->SPnid2guild[nid];
 											flagprey = bm->SP_prms[prey][flag_id];
-											VERTfoodPlant[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+											VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
 										}
 
 										/* Microphytobenthos */
 										nid = 2*nvertsp + MB_id;
 										prey = bm->SPnid2guild[nid];
 										flagprey = bm->SP_prms[prey][flag_id];
-										VERTfoodPlant[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
 
 										/* Discards */
 										nid = 2*nvertsp + DC_id;
 										prey = bm->SPnid2guild[nid];
 										flagprey = 1.0;
-										VERTfoodAnim[ij][n] = flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+										VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
 
 										/* Feeding rates resulting from this level of food supply */
 										clear = bm->C_spVERT[sp][n] / (1.0 + (VERTfoodAnim[ij][n] * E1_sp
@@ -1494,7 +1517,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			if(bm->boxes[ij].type != BOUNDARY){
 				for(k=0; k<bm->boxes[ij].nz; k++){
 					den = bm->VERTind[sp][n][DEN_id];
-					
+
 					fprintf(llogfp, "At the end of Total_Vert bm->boxes[%d].tr[%d][%d] = %f\n", ij, k, den, bm->boxes[ij].tr[k][den]);
 				}
 			}
