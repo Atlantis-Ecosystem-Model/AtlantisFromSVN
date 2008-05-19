@@ -1,3 +1,19 @@
+/*******************************************************************//**
+/file 
+/brief Functions to load parameters from the biology input file.
+
+    File:			atbiolParamIO.c
+
+    Purpose:        Functions to load parameters from the biology input file.
+
+
+    Revisions:      20/05/2008 Bec Gorton
+
+					Made sure each function prints its name if the species
+					index is not found. Also deleted getMoveSpeciesFG() as its no longer needed.
+
+*********************************************************************/
+
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -51,7 +67,7 @@ void ecol_setUpTagStruct() {
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_KMIG",			KMIGa_Function,					addKMIGCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_HABITAT",			habitatFunction,				addHabitatCheck);
 
-    // Stock parameters. These are read in after the first batch of parameters.
+    /* Stock parameters. These are read in after the first batch of parameters. */
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_POPRATIOSTOCK",	popratioStockFunction,			addPopratioStockCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_PSTOCK",			pSTOCKFunction,					addPSTOCKCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_KDENR",			KDENRFunction,					addKDENRCheck);
@@ -59,75 +75,6 @@ void ecol_setUpTagStruct() {
 
 }
 
-/**
- *	\brief This function will return the migration species id that matches the given speciesStr.
- */
-//int getMigrationSpeciesID(MSEBoxModel *bm, char *speciesStr)
-//{
-//	int speciesIndex = -1;
-//	if(strcmp(speciesStr, "ZL") == 0){
-//		speciesIndex = ZLmigrate_id;
-//	}
-//	else if (strcmp(speciesStr, "BML") == 0){
-//		speciesIndex = BMLmigrate_id;
-//	}
-//	else if (strcmp(speciesStr, "CEP") == 0){
-//		speciesIndex = CEPmigrate_id;
-//	}
-//	else if (strcmp(speciesStr, "PWN") == 0){
-//		speciesIndex = PWNmigrate_id;
-//	}
-//	else{
-//		speciesIndex = getSpeciesIndex(bm, speciesStr);
-//	}
-//	if(speciesIndex == -1){
-//		quit("Failed to find a match for the species name %s\n", speciesStr);
-//	}
-//	return speciesIndex;
-//}
-/**
- *	\brief This function will return the move species id that matches the given speciesStr.
- */
-//int getMoveSpeciesID(MSEBoxModel *bm, char *speciesStr)
-//{
-//	int speciesIndex = -1;
-//	if(strcmp(speciesStr, "ZL") == 0){
-//		speciesIndex = ZLmove_id;
-//	}
-//	else if (strcmp(speciesStr, "ZG") == 0){
-//		speciesIndex = ZGmove_id;
-//	}
-//	else if (strcmp(speciesStr, "ZM") == 0){
-//		speciesIndex = ZMmove_id;
-//	}
-//	else if (strcmp(speciesStr, "ZS") == 0){
-//		speciesIndex = ZSmove_id;
-//	}
-//	else if (strcmp(speciesStr, "CEP") == 0){
-//		speciesIndex = jCEPmove_id;
-//	}
-//	else if (strcmp(speciesStr, "PWN") == 0){
-//		speciesIndex = jPWNmove_id;
-//	}
-//	return speciesIndex;
-//}
-int getMoveSpeciesFG(MSEBoxModel *bm, char *speciesStr) {
-    int speciesIndex = -1;
-    if (strcmp(speciesStr, "ZL") == 0) {
-        speciesIndex = ZLguild_id;
-    } else if (strcmp(speciesStr, "ZG") == 0) {
-        speciesIndex = ZGguild_id;
-    } else if (strcmp(speciesStr, "ZM") == 0) {
-        speciesIndex = ZMguild_id;
-    } else if (strcmp(speciesStr, "ZS") == 0) {
-        speciesIndex = ZSguild_id;
-    } else if (strcmp(speciesStr, "CEP") == 0) {
-        speciesIndex = jCEPguild_id;
-    } else if (strcmp(speciesStr, "PWN") == 0) {
-        speciesIndex = jPWNguild_id;
-    }
-    return speciesIndex;
-}
 /**
  *	/brief This function is called when the FLAG_VERTDAY tag is found
  *
@@ -143,7 +90,6 @@ void VERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char *lastLetter;
     int day_part = 0;
     int fgIndex;
-
 
     strcpy(tempStr, str);
     // Find out if this is day or night.
@@ -164,7 +110,7 @@ void VERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     // Get the species index.
     fgIndex = getFunctionalGroupIndex(bm, speciesStr);
     if (fgIndex == -1)
-        quit("VERTFunction species string not found '%s'\n", speciesStr);
+        quit("VERTFunction species string not found '%s', original parameter = %s\n", speciesStr, str);
 
     // Read the data into a temp array.
     readArray(&dayValues, bm->wcnz, valueStr, fp,  probability_check, str);
@@ -177,11 +123,6 @@ void VERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
             distrib_VERTICAL[day_part][b][juvIndex-1][fgIndex] = dayValues[b];
         }
     }
-#ifdef _WIN32
-#ifdef _DEBUG
-    _ASSERTE( _CrtCheckMemory( ) );
-#endif
-#endif
 
     // Free allocated memory
     free(dayValues);
@@ -210,7 +151,7 @@ void readDietAvailabilityFunction(MSEBoxModel *bm, char *str, char *valueStr, FI
 
     speciesIndex =  getSpeciesIndex(bm, speciesStr);
     if (speciesIndex == -1)
-        quit("Failed to find a match for the species name %s\n", speciesStr);
+        quit("readDietAvailabilityFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     readArray(&values, bm->K_num_tot_sp, valueStr, fp, proportion_check, str );
 
@@ -249,57 +190,20 @@ void distribVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     index = atoi(speciesStr + strlen(speciesStr) - 1) - 1;
 
     if (index < 0)
-        quit("Failed to get the index value %s\n", speciesStr);
+        quit("distribVERTFunction - Failed to get the index value %s\n", speciesStr);
 
 
     *(speciesStr + strlen(speciesStr) - 3) = '\0';
 
-    /*if(
-    		strcmp(speciesStr, "CEP") == 0 ||
-    		strcmp(speciesStr, "PWN") == 0 ||
-    		strcmp(speciesStr, "BML") == 0 ||
-    		strcmp(speciesStr, "ZL") == 0
-    	){
-    	readArray(&values, bm->nbox, valueStr, fp, probability_check, str);
-
-    	if(strcmp(speciesStr, "CEP") == 0 && adult == 1){
-    		speciesIndex = aCEPmove_id;
-    	}
-    	else if(strcmp(speciesStr, "CEP") == 0 && adult == 0){
-    		speciesIndex = jCEPmove_id;
-    	}
-    	else if(strcmp(speciesStr, "PWN") == 0 && adult == 1){
-    		speciesIndex = aPWNmove_id;
-    	}
-    	else if(strcmp(speciesStr, "PWN") == 0 && adult == 0){
-    		speciesIndex = jPWNmove_id;
-    	}
-    	else if(strcmp(speciesStr, "BML") == 0){
-    		speciesIndex = BMLmove_id;
-    	}
-    	else {
-    		speciesIndex = ZLmove_id;
-    	}
-    	
-    	for(b=0; b<bm->nbox; b++) {
-    		bm->distribINVERT[b][index][speciesIndex] = values[b];
-    	}
-
-    	free(values);
-    	return;
-    }*/
-
-    //speciesIndex = getSpeciesIndex(bm, speciesStr);
     speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
     if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
+        quit("distribVERTFunction - Failed to find a match for the species name %s, original paremeter = %s\n", speciesStr, str);
     }
 
     readArray(&values, bm->nbox, valueStr, fp, probability_check, str);
     for (b=0; b<bm->nbox; b++)
         bm->distrib[b][index][adult][speciesIndex] = values[b];
-    //bm->distribVERT[b][index][adult][speciesIndex] = values[b];
-
+    
     // Free allocated memory
     free(values);
 }
@@ -327,7 +231,7 @@ void recruit_hdistribFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
     if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
+        quit("recruit_hdistribFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
     }
 
     readArray(&values, bm->nbox, valueStr, fp, proportion_check, str);
@@ -365,20 +269,17 @@ void stock_structFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) 
     *strPtr = '\0';
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
-    if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
-    }
+    if (speciesIndex == -1) 
+        quit("stock_structFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     if (strstr(str, "vert") != NULL) {
         readArray(&values, bm->wcnz, valueStr, fp, integer_check, str);
-        for (b=0; b<bm->wcnz; b++) {
+        for (b=0; b<bm->wcnz; b++) 
             bm->v_stock_struct[b][speciesIndex] = (int)values[b];
-        }
     } else {
         readArray(&values, bm->nbox, valueStr, fp, integer_check, str);
-        for (b=0; b<bm->nbox; b++) {
+        for (b=0; b<bm->nbox; b++) 
             bm->stock_struct[b][speciesIndex] = (int)values[b];
-        }
     }
 
     // Free allocated memory
@@ -407,14 +308,14 @@ void ageDietAvailFuntion(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     speciesStr = tempStr + strlen(tempStr) - 3;
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
-    if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
-    }
+    if (speciesIndex == -1) 
+        quit("ageDietAvailFuntion - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     *speciesStr = '\0';
     strPtr = strchr(tempStr, '_');
     strPtr++;
 
+	//TODO: Get rid of this.
     if (strcmp(strPtr, "ZG") == 0) {
         valueIndex = ZGageAGE_PREY_id;
     } else if (strcmp(strPtr, "ZL") == 0) {
@@ -465,15 +366,13 @@ void spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     speciesStr++;
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
-    if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
-    }
+    if (speciesIndex == -1) 
+        quit("spVERTFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     readArray(&values, bm->K_num_cohorts, valueStr, fp, no_checking, str);
 
-    for (b=0; b<bm->K_num_cohorts; b++) {
+    for (b=0; b<bm->K_num_cohorts; b++) 
         bm->C_spVERT[speciesIndex][b] = values[b];
-    }
 
     // Free allocated memory
     free(values);
@@ -497,14 +396,12 @@ void mum_spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     speciesStr++;
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
-    if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
-    }
+    if (speciesIndex == -1)
+        quit("mum_spVERTFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     readArray(&values, bm->K_num_cohorts, valueStr, fp, no_checking, str);
-    for (b=0; b<bm->K_num_cohorts; b++) {
+    for (b=0; b<bm->K_num_cohorts; b++) 
         bm->mum_spVERT[speciesIndex][b] = values[b];
-    }
 
     // Free allocated memory
     free(values);
@@ -528,15 +425,13 @@ void FSBSFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     speciesStr++;
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
-    if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
-    }
+    if (speciesIndex == -1)
+        quit("FSBSFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     readArray(&values, bm->K_num_cohorts, valueStr, fp, proportion_check, str);
 
-    for (b=0; b<bm->K_num_cohorts; b++) {
+    for (b=0; b<bm->K_num_cohorts; b++)
         bm->FSPB[speciesIndex][b] = values[b];
-    }
 
     // Free allocated memory
     free(values);
@@ -559,14 +454,12 @@ void msSBFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 
     speciesStr = str + strlen("mS_SB");
     speciesIndex = getSpeciesIndex(bm, speciesStr);
-    if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
-    }
+    if (speciesIndex == -1)
+        quit("msSBFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     readArray(&values, 4, valueStr, fp, no_checking, str);
-    for (b=0; b<4; b++) {
+    for (b=0; b<4; b++)
         bm->mS[speciesIndex][b][0] = values[b];
-    }
 
     // Free allocated memory
     free(values);
@@ -591,7 +484,7 @@ void msFDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
     if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
+        quit("msFDFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
     }
 
     readArray(&values, 4, valueStr, fp, no_checking, str);
@@ -653,8 +546,9 @@ void MigIOBoxFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
         *lastLetter = '\0';
     }
     /* Get the speciesIndex */
-    //speciesIndex = getMigrationSpeciesID(bm, speciesStr);
     speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
+	if(speciesIndex == -1)
+		quit("MigIOBoxFunction - failed to find the species %s, original parameter = %s\n", speciesStr, str);
 
     readArray(&values, bm->nbox, valueStr, fp, proportion_check, str);
     for (b=0; b<bm->nbox; b++) {
@@ -714,6 +608,8 @@ void migrateIOFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     /* Get the speciesIndex */
     //speciesIndex = getMigrationSpeciesID(bm, strPtr);
     speciesIndex = getFunctionalGroupIndex(bm, strPtr);
+	if(speciesIndex == -1)
+		quit("migrateIOFunction - species index not found %s\n", strPtr);
 
     if (strstr(str, "Migrate_Time") != NULL) {
         migrationIDValue = Time_id;
@@ -759,7 +655,7 @@ void recruit_vdistriFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *f
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
     if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
+        quit("recruit_vdistriFunction - Failed to find a match for the species name %s, original paremeter = %s\n", speciesStr, str);
     }
 
     readArray(&values, bm->wcnz, valueStr, fp, proportion_check, str);
@@ -808,7 +704,7 @@ void KMIGa_Function(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
     if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
+        quit("KMIGa_Function - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
     }
 
     readArray(&values, bm->K_num_cohorts, valueStr, fp, no_checking, str);
@@ -854,7 +750,7 @@ void habitatFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     if (speciesIndex == -1) {
         speciesIndex = getSpeciesIndex(bm, speciesStr);
         if (speciesIndex == -1) {
-            quit("Failed to find a match for the species name %s\n", speciesStr);
+            quit("habitatFunction - Failed to find a match for the species name %s, original parameter = %s \n", speciesStr, str);
         }
     }
 
@@ -904,7 +800,7 @@ void popratioStockFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
         speciesIndex = getSpeciesIndex(bm, speciesStr);
         if (speciesIndex == -1) {
-            quit("Failed to find a match for the species name %s\n", speciesStr);
+            quit("popratioStockFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
         }
 
         stock_id = bm->SP_prms[speciesIndex][numstock_id];
@@ -914,9 +810,8 @@ void popratioStockFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
             readArray(&values, counter, valueStr, fp, proportion_check, str);
 
-            for (b=0; b<counter; b++) {
+            for (b=0; b<counter; b++) 
                 readinpopratio[ageIndex-1][speciesIndex][vertIndex-1][b] = values[b];
-            }
 
             // Free allocated memory
             free(values);
@@ -957,7 +852,7 @@ void KDENRFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     if (speciesIndex == -1) {
         speciesIndex = getGuildSpeciesIndex(bm, speciesStr);
         if (speciesIndex == -1)
-            quit("Failed to find a match for the species name %s\n", speciesStr);
+            quit("KDENRFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
     }
 
     mstock = (int)bm->SP_prms[speciesIndex][numstock_id];
@@ -1009,7 +904,7 @@ void pSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
     if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
+        quit("pSTOCKFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
     }
 
     mstock = (int)bm->SP_prms[speciesIndex][numstock_id];
@@ -1051,17 +946,14 @@ void recSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     speciesStr++;
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
-    if (speciesIndex == -1) {
-        quit("Failed to find a match for the species name %s\n", speciesStr);
-    }
+    if (speciesIndex == -1) 
+        quit("recSTOCKFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     mstock = (int)bm->SP_prms[speciesIndex][numstock_id];
-
     readArray(&values, mstock, valueStr, fp, no_checking, str);
 
-    for (b=0; b<mstock; b++) {
+    for (b=0; b<mstock; b++) 
         recSTOCK[speciesIndex][b] = values[b];
-    }
 
     // Free allocated memory
     free(values);
