@@ -780,56 +780,6 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	//for(b=0; b<bm->K_num_invmig; b++){
-	//	/* Include any invertebrate migration into the model after the model starts */
-	//	k = 0;
-	//	sp = bm->SPmove2guild[b];
-	//	switch(b){
-	//	case ZGmove_id: /* Getlatinous zooplankton */
-	//	case ZMmove_id: /* Mesozooplankton */
-	//	case ZSmove_id: /* Microzooplankton */
-	//		continue;
-	//		break;
-	//	case ZLmove_id: /* Large zooplankton (e.g. krill) */
-	//		//spmig = ZLmigrate_id;
-	//		spmig = ZLguild_id;
-	//		break;
-	//	case jCEPmove_id: /* Cephalopods (e.g. squid) */
-	//		//spmig = CEPmigrate_id;
-	//		spmig = CEPguild_id;
-	//		break;
-	//	case aCEPmove_id:
-	//		//spmig = CEPmigrate_id;
-	//		spmig = CEPguild_id;
-	//		k = 1;
-	//		break;
-	//	case jPWNmove_id: /* Prawns */
-	//		//spmig = PWNmigrate_id;
-	//		spmig = PWNguild_id;
-	//		break;
-	//	case aPWNmove_id:
-	//		//spmig = PWNmigrate_id;
-	//		spmig = PWNguild_id;
-	//		k = 1;
-	//		break;
-	//	case BMLmove_id: /* Megazoobenthos */
-	//		//spmig = BMLmigrate_id;
-	//		spmig = BMLguild_id;
-	//		break;
-	//	default:
-	//		quit("No such migratory invertebrate defined - how did it get here in the in initialisation?\n");
-	//		break;
-	//	}
-
-	//	for(i=0; i<3; i++){
-	//		spmigrate = (int)(bm->SP_prms[sp][num_migrate_id]);
-
-	//		if(spmigrate && (MigrateIO[sp][pid][i][Time_id] > MigrateIO[sp][pid][i][Return_id])){
-	//			Migration[spmig][i][k][DEN_id] = KMIGa_INVERTi[b];
-	//		}
-	//	}
-	//}
-
 	/** Allocate initial distribution of relative cohort strengths for each vertebrate groups **/
 	/* First allocate any pre-existing distributions that have been read-in */
 	if(readin_popratio){
@@ -851,7 +801,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	  quit("Cannot open biological input file %s \n", biologyfile);
 	}
 
-	// Read in the stock parameters.
+	/* Read in the stock parameters */
 	at_readParams
 		(
 			bm,
