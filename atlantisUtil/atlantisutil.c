@@ -69,6 +69,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	double startTime = 0, endTime = 0;
 	char tempStr[100];
 
+
 	logfp = NULL;
 	haltfp = NULL;
 
@@ -79,6 +80,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     memset(bm, 0, sizeof(MSEBoxModel));
     bm->ncIfdump = -1;
 
+	printf("argc = %d\n", argc);
 	/* Process arguments - where specified output filename used as basis for all output netcdf file names */
     if( argc < 12 ) Usage();
     while( --argc > 0 ) {
@@ -155,7 +157,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		}
     }
 
-	printf("bm->functionGroupIfname = %s\n", bm->functionGroupIfname);
+	if(strcmp(bm->functionGroupIfname, "") == 0)
+	{
+		Usage();
+	}
+
 	/* Get core part of output netcdf filenames */
 	pdest = strstr( bm->ncOfname, endname );
     totname = (int)strlen(bm->ncOfname) - (int)strlen(pdest);
@@ -1667,7 +1673,7 @@ but without that part of the model (biology or physics)
 void Usage()
 {
     // Old code quit("Usage: bm -i input.nc dump -o output.nc -s summary.nc -g grow_eat.nc -c fishing.nc -d detailed_fishing.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Also check diagnostic_blank.nc appropriate bgm file present\n");
-	quit("Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
+	quit("Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.prm \n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
 }
 
 void setkill()
