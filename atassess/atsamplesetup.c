@@ -390,6 +390,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     numsamples = (int)(ceil((bm->tstop - bm->tstart)/(bm->minfreq * 86400.0)));
 
     bm->rand = (double ***)d_alloc3d(numyears,nrand_id,bm->K_num_fished_sp);
+	 
+	printf("bm->K_num_fished_sp = %d\n", bm->K_num_fished_sp);
     bm->tassPatchy = (double **)d_alloc2d(2, numsamples);
 
     if (bm->flagrandom == 1) {
@@ -400,7 +402,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
                 bm->tassPatchy[b][tasseat_id] = bm->teatassessinc / drandom(bm->minfreq, bm->maxfreq);
             }
             for (i=0; i<bm->K_num_fished_sp; i++) {
-                for (b=0; b<numsamples; b++) {
+                for (b=0; b<numyears; b++) {
                     bm->rand[i][startN_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
                     bm->rand[i][calcF_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
                     bm->rand[i][calcM_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
@@ -418,7 +420,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
             bm->tassPatchy[b][tasseat_id] = 1.0;
         }
         for (i=0; i<bm->K_num_fished_sp; i++) {
-            for (b=0; b<numsamples; b++) {
+            for (b=0; b<numyears; b++) {
                 bm->rand[i][startN_id][b] = 1.0;
                 bm->rand[i][calcF_id][b] = 1.0;
                 bm->rand[i][calcM_id][b] = 1.0;
