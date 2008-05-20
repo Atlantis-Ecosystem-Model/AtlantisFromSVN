@@ -1,3 +1,18 @@
+/*******************************************************************//**
+/file 
+/brief Utility functions to assist with input file IO.
+
+    File:			atIOUtil.c
+
+    Purpose:        Utility functions to assist with input file IO.
+
+
+    Revisions:      20/05/2008 Bec Gorton
+
+					Changed the buflen from 500 to 1200 to allow for Issacs input file to be read.
+
+*********************************************************************/
+
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -108,8 +123,8 @@ void at_readParams
     int *hashArraySize,
     char *errorStr
 ) {
-    int	    buflen = 500;
-    char    buf[500], seps[] = " ,\t\n";
+    int	    buflen = 1200;
+    char    buf[1200], seps[] = " ,\t\n";
     char    *varStr, *valueStr;
     int		i, index;
     char	ch;
@@ -142,6 +157,7 @@ void at_readParams
                         ( ch == '\n' ) || ( ch == '\t' ) || isdigit(ch) )
                     continue;
 
+				//printf("buf = %s\n", buf);
                 // Get the first token in the line.
                 varStr = strtok ( buf, seps );
 
