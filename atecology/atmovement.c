@@ -2069,10 +2069,10 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	}
 	
 	//bm->totbiom = AllocInit1DArrayDouble(ntotsp+1, 0.0);
-	output1DArray(logfp, bm->totbiom, bm->K_num_tot_sp+1, "bm->totbiom");
+	//output1DArray(logfp, bm->totbiom, bm->K_num_tot_sp+1, "bm->totbiom");
 
 	//bm->targetspbiom = AllocInit2DArrayDouble(bm->nbox, bm->K_num_impacted_sp, 0.0);
-	output2DArray(logfp,bm->targetspbiom, bm->nbox, bm->K_num_impacted_sp, "bm->targetspbiom");
+	//output2DArray(logfp,bm->targetspbiom, bm->nbox, bm->K_num_impacted_sp, "bm->targetspbiom");
 	
 
 
