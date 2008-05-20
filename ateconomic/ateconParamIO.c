@@ -1,3 +1,19 @@
+/*******************************************************************//**
+/file 
+/brief Functions to load parameters from the economic input file.
+
+    File:			atbiolParamIO.c
+
+    Purpose:        Functions to load parameters from the economic input file.
+
+
+    Revisions:      20/05/2008 Bec Gorton
+
+					Made sure each function prints its name if the species
+					index or fishery index is not found.
+
+*********************************************************************/
+
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -63,7 +79,6 @@ void setUpEconTagStruct(MSEBoxModel *bm)
 *	*MARKET_coefft1 = "MARKET_autocoefft1",
 *
 */
-
 void marketFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	double *values = 0;
@@ -76,25 +91,15 @@ void marketFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	index = atoi(lastLetter) - 1;
 
 	if(strstr( str, "intercept") != NULL)
-	{
 		paramIndex = market_intercept_id;
-	}
 	else if(strstr(str, "trend") != NULL)
-	{
 		paramIndex = trend_coefft_id;
-	}
 	else if(strstr(str, "autocoefft") != NULL)
-	{
 		paramIndex = auto_coefft_id;
-	}
 
 	readArray(&values, bm->K_num_fished_sp, valueStr, fp, no_checking, str);
-
 	for(sp=0; sp<bm->K_num_fished_sp; sp++) 
-	{
-
 		bm->MARKETprms[index][sp][paramIndex] = values[sp];
-	}
 	
 	// Free allocated memory
 	free(values);
@@ -118,7 +123,6 @@ void marketFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	bm->MARKETmonth[1][sp][0] = Jan_marketcoefft2i[sp];
 
 */
-
 void marketMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	double *values = 0;
@@ -137,13 +141,13 @@ void marketMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	monthStr[3] = '\0';
 
 	monthIndex = getMonthIndex(monthStr);
+	if(monthIndex == -1)
+		quit("marketMonthFunction - MonthIndex not found %s, orginal parameters = %s\n", monthStr, str);
 
 	readArray(&values, bm->K_num_fished_sp, valueStr, fp, no_checking, str);
 
 	for(sp=0; sp < bm->K_num_fished_sp; sp++) 
-	{
 		bm->MARKETmonth[index][sp][monthIndex] = values[sp];
-	}
 	
 	// Free allocated memory
 	free(values);
@@ -154,7 +158,6 @@ readkeyprm_darray_checked(infile, no_checking, FuelMonthCoefft, &FUELmonthi, &co
 *FuelMonthCoefft = "FuelMonthCoefft",
 
 */
-
 void fuelMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	double *values = 0;
@@ -168,35 +171,6 @@ void fuelMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	
 	// Free allocated memory
 	free(values);
-}
-
-/**
-bm->FISHERYprms[midwcCEP_id][nlicence_id] 
-	= readEconValue(bm->ecotest, infile, integer_check, "midwcCEP_nlicence");
-*/
-
-void getFisheryParam(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
-{
-	char *paramStr;
-	char fisheryStr[50];
-	char *strPtr;
-	int fisheryIndex;
-	int paramIndex;
-	
-	// Get the "midwcCEP" bit
-	strcpy(fisheryStr, str);
-	strPtr = strchr(fisheryStr, '_');
-	*strPtr = '\0';
-
-	// Get the "nlicence" bit.
-	paramStr = strchr(str, '_');
-	paramStr++;
-
-	// Right - now get the fisheryIndex.
-	fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, fisheryStr);
-
-	// Now get the paramIndex;
-	paramIndex = getArrayIndex(bm->fisheryParamNAME, tot_fisheries_prms, paramStr);
 }
 
 /**
@@ -214,10 +188,7 @@ void SUBFLEET_ECONprmsFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE 
 	char *paramStr;
 	char fisheryStr[50];
 	char *strPtr;
-	int fisheryIndex;
-	int paramIndex;
-	int i;
-	int check;
+	int fisheryIndex, paramIndex, i, check;
 	
 	// Get the "midwcCEP" bit
 	strcpy(fisheryStr, str);
@@ -232,13 +203,13 @@ void SUBFLEET_ECONprmsFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE 
 	fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, fisheryStr);
 
 	if(fisheryIndex == -1)
-		quit("fishery Index not found %s\n", fisheryStr);
+		quit("SUBFLEET_ECONprmsFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 
 	// Now get the paramIndex;
 	paramIndex = getArrayIndex(EconIndicatorInputNames, K_sub_fleet_params, paramStr);
 
 	if(paramIndex == -1)
-		quit("fishery Param not found %s\n", paramStr);
+		quit("SUBFLEET_ECONprmsFunction - fishery Param not found %s, original parameter = %s\n", paramStr, str);
 
 	switch(paramIndex)
 	{
@@ -286,11 +257,8 @@ void ECON_INDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	double *values = 0;
 	char econStr[50];
-	char *entryStr;
-	char *strPtr;
-	int entryIndex;
-	int econIndex;
-	int i;
+	char *entryStr, *strPtr;
+	int entryIndex, econIndex, i;
 	int check = no_checking;
 	
 	// Get the "econ" bit
@@ -309,7 +277,11 @@ void ECON_INDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	entryIndex = getArrayIndex(entryInputNames, K_num_entry_indabc, entryStr);
 
 	if(entryIndex == -1){
-		quit("Entry param not found %s\n", entryStr);
+		quit("ECON_INDFunction - Entry param not found %s, original parameter = %s\n", entryStr, str);
+	}
+
+	if(econIndex == -1){
+		quit("ECON_INDFunction - Econ param not found %s, original parameter = %s\n", econStr, str);
 	}
 
 	if(entryIndex == eindtype_ind){
@@ -343,12 +315,9 @@ void ECON_INDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 void QuotaAllocFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	double *values = 0;
-	int index;
-	char *lastLetter;
+	int index, speciesIndex, i;
+	char *lastLetter, *strPtr;
 	char speciesStr[50];
-	int speciesIndex;
-	char *strPtr;
-	int i;
 
 	lastLetter = str + strlen(str) - 1;
 	index = atoi(lastLetter) - 1;
@@ -362,9 +331,7 @@ void QuotaAllocFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	{
 		speciesIndex = getSpeciesIndex(bm, speciesStr);
 		if(speciesIndex == -1)
-		{
-			quit("Failed to find a match for the species name %s\n", speciesStr);
-		}
+			quit("QuotaAllocFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 	}
 
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
@@ -400,9 +367,7 @@ void salePriceFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	{
 		speciesIndex = getSpeciesIndex(bm, tempStr);
 		if(speciesIndex == -1)
-		{
-			quit("Failed to find a match for the species name %s\n", tempStr);
-		}
+			quit("salePriceFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
 	}
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
 
@@ -433,13 +398,9 @@ void BlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	char tempStr[50];
 	double *values = 0;
-	int index;
-	char *lastLetter;
-	int i, speciesIndex;
+	int index,  monthIndex,  i, speciesIndex;
+	char *lastLetter, *speciesStr, *strPtr;
 	char monthStr[50];
-	int monthIndex;
-	char *speciesStr;
-	char *strPtr;
 
 	strcpy(tempStr, str);
 	lastLetter = tempStr + strlen(tempStr) - 1;
@@ -451,6 +412,8 @@ void BlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	monthStr[3] = '\0';
 
 	monthIndex = getMonthIndex(monthStr);
+	if(monthIndex == -1)
+		quit("BlackBookFunction - MonthIndex not found %s, orginal parameters = %s\n", monthStr, str);
 
 	speciesStr = tempStr + strlen("JanCatch");
 	
@@ -463,7 +426,7 @@ void BlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 		speciesIndex = getSpeciesIndex(bm, speciesStr);
 		if(speciesIndex == -1)
 		{
-			quit("Failed to find a match for the species name %s\n", speciesStr);
+			quit("BlackBookFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 		}
 	}
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
@@ -487,13 +450,9 @@ void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
 {
 	char tempStr[50];
 	double *values = 0;
-	int index;
-	char *lastLetter;
-	int i, fisheryIndex;
+	int index, monthIndex, i, fisheryIndex;
+	char *lastLetter, *fisheryStr, *strPtr;
 	char monthStr[50];
-	int monthIndex;
-	char *fisheryStr;
-	char *strPtr;
 
 	strcpy(tempStr, str);
 
@@ -506,6 +465,8 @@ void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
 	monthStr[3] = '\0';
 
 	monthIndex = getMonthIndex(monthStr);
+	if(monthIndex == -1)
+		quit("SpatialBlackBookFunction - MonthIndex not found %s, orginal parameters = %s\n", monthStr, str);
 
 	fisheryStr = tempStr + 3;// Length of the month string.
 	
@@ -516,7 +477,7 @@ void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
 	fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, fisheryStr);
 
 	if(fisheryIndex == -1){
-		quit("fishery Index not found %s\n", fisheryStr);
+		quit("SpatialBlackBookFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 	}
 
 	if(fisheryIndex == betarev_id || fisheryIndex == minprob_id)
@@ -551,14 +512,11 @@ void SpatialCUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	char tempStr[50];
 	double *values = 0;
-	int index;
-	char *lastLetter;
-	int i, fisheryIndex;
+	int i, fisheryIndex, monthIndex, index;
 	char monthStr[50];
-	int monthIndex;
-	char *fisheryStr;
-	char *strPtr;
+	char *fisheryStr, *strPtr, *lastLetter;
 
+	/* Make a copy */
 	strcpy(tempStr, str);
 
 	lastLetter = tempStr + strlen(tempStr) - 1;
@@ -570,6 +528,9 @@ void SpatialCUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	monthStr[3] = '\0';
 
 	monthIndex = getMonthIndex(monthStr);
+	if(monthIndex == -1)
+		quit("SpatialCUEFunction - MonthIndex not found %s, orginal parameters = %s\n", monthStr, str);
+
 
 	fisheryStr = tempStr + 3;// Length of the month string.
 	
@@ -579,7 +540,7 @@ void SpatialCUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	// Right - now get the fisheryIndex.
 	fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, fisheryStr);
 	if(fisheryIndex == -1)
-		quit("fishery Index not found %s\n", fisheryStr);
+		quit("SpatialCUEFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 
 	readArray(&values, bm->nbox, valueStr, fp, no_checking, str);
 	for(i=0; i < bm->nbox; i++) 
@@ -611,7 +572,7 @@ void TowTimeFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 		// Right - now get the fisheryIndex.
 		fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, strPtr);
 		if(fisheryIndex == -1)
-			quit("fishery Index not found %s\n", fisheryStr);
+			quit("TowTimeFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 
 		readArray(&values, bm->nbox, valueStr, fp, no_checking, str);
 		for(i=0; i < bm->K_num_subfleet; i++) 
