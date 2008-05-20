@@ -1,3 +1,20 @@
+/*******************************************************************//**
+/file 
+/brief Functions to load parameters from the management input file.
+
+    File:			atmanageParamIO.c
+
+    Purpose:        Functions to load parameters from the management input file.
+
+
+    Revisions:      20/05/2008 Bec Gorton
+
+					Changed the buflen from 200 to 500 to allow for Issacs input file to be read.
+					Also ignoring lines that start with a digit or ). Added more intelligent quit
+					messages to assist debugging input files.
+
+*********************************************************************/
+
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -213,12 +230,16 @@ void manage_setUpTagStruct()
 	at_addTag(ManageParamStructArray, &manageParamIndex, "FLAG_FCCOCATCH",			FCcocatchFunction,				addFCcocatchChecks);
 
 }
-
+/**
+ *	This function is used to read values from the input file into the bm->SP_FISHERYprms
+ *	array.
+ *
+ */
 void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
 {
-	char    ch,  buf[200], seps[] = " ,\t\n";
+	char    ch,  buf[500], seps[] = " ,\t\n";
     char    *varStr, *valueStr;
-	int	    buflen = 200;
+	int	    buflen = 500;
     char *strPtr;
     int speciesIndex, i;
     double *values = 0;
@@ -314,7 +335,7 @@ void read2DArrayFirst
     fisheryIndex = getFisheryIndex ( bm, strPtr );
 
     if ( fisheryIndex == -1 )
-        quit ( "Fishery parameter is not found %s\n", strPtr );
+        quit ( "read2DArrayFirst - Fishery parameter is not found %s, original parameter = %s\n", strPtr, str);
 
     readArray ( &values, size, valueStr, fp, check, str );
     for ( i=0; i < size; i++ )
@@ -348,7 +369,7 @@ void read2DArrayIntFirst
     fisheryIndex = getFisheryIndex ( bm, strPtr );
 
     if ( fisheryIndex == -1 )
-        quit ( "Fishery parameter is not found %s\n", strPtr );
+        quit ( "read2DArrayIntFirst - Fishery parameter is not found %s, original parameter = %s\n", strPtr , str);
 
     readArray ( &values, size, valueStr, fp, check, str );
     for ( i=0; i < size; i++ )
@@ -358,8 +379,6 @@ void read2DArrayIntFirst
     free ( values );
 
 }
-
-
 
 /**
  *	This function is after the FLAG_MEFF tag is encountered in the converted input file to 
@@ -432,6 +451,8 @@ void Effort_hdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE 
 
     strcpy ( tempStr, str );
 
+	//printf("str = %s, valueStr = %s\n", str, valueStr);
+
     lastLetter = tempStr + strlen ( tempStr ) - 1;
     index = atoi ( lastLetter ) - 1;
     *lastLetter = '\0';
@@ -441,7 +462,7 @@ void Effort_hdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE 
     fisheryIndex = getFisheryIndex ( bm, strPtr );
 
     if ( fisheryIndex == -1 )
-        quit ( "Effort_hdistribFunction -fishery parameter is not found %s\n", strPtr );
+        quit ( "Effort_hdistribFunction -fishery parameter is not found %s, original parameter = %s\n", strPtr, str);
 
     readArray ( &values,bm->nbox, valueStr, fp, probability_check, str );
     for ( i=0; i < bm->nbox; i++ )
@@ -485,7 +506,7 @@ void origEffort_vdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, F
     fisheryIndex = getFisheryIndex ( bm, strPtr );
 
     if ( fisheryIndex == -1 )
-        quit ( "origEffort_vdistribFunction -fishery parameter is not found %s\n", strPtr );
+        quit ( "origEffort_vdistribFunction -fishery parameter is not found %s. original parameter = %s\n", strPtr, str);
 
     readArray ( &values, bm->wcnz, valueStr, fp, probability_check, str );
     for ( i=0; i < bm->wcnz; i++ )
@@ -565,7 +586,7 @@ void BiTAC_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     {
         speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
         if ( speciesIndex == -1 )
-            quit ( "BiTAC_spFunction -fishery parameter is not found %s\n", strPtr );
+            quit ( "BiTAC_spFunction - species Index is not found %s, original parameter = %s\n", strPtr, str);
     }
 
     readArray ( &values, 6, valueStr, fp, proportion_check, str );
@@ -640,7 +661,7 @@ void co_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     {
         speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
         if ( speciesIndex == -1 )
-            quit ( "co_spFunction - species is not found %s\n", strPtr );
+            quit ( "co_spFunction - species is not found %s, original parameter = %s\n", strPtr, str);
     }
 
     readArray ( &values, max_co_sp, valueStr, fp, integer_check, str );
@@ -731,7 +752,7 @@ void TS_agedistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
         size = K_num_invageclass;
         speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
         if ( speciesIndex == -1 )
-            quit ( "TS_agedistribFunction - species is not found %s\n", strPtr );
+            quit ( "TS_agedistribFunction - species is not found %s, original parameter = %s\n", strPtr, str);
     }
 
     readArray ( &values, size, valueStr, fp, proportion_check, str );
@@ -779,7 +800,7 @@ void RegTACFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     {
         speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
         if ( speciesIndex == -1 )
-            quit ( "RegTACFunction - species is not found %s\n", strPtr );
+            quit ( "RegTACFunction - species is not found %s, original parameter = %s\n", strPtr, str);
     }
 
     readArray ( &values, bm->K_num_reg, valueStr, fp, no_checking, str );
@@ -825,7 +846,7 @@ void FC_caseFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     {
         speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
         if ( speciesIndex == -1 )
-            quit ( "FCcocatchFunction - species is not found %s\n", strPtr );
+            quit ( "FCcocatchFunction - species is not found %s, original parameter = %s\n", strPtr, str);
     }
 
     readArray ( &values, bm->K_num_fisheries, valueStr, fp, integer_check, str );
@@ -892,46 +913,37 @@ void PortsFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 
     strcpy ( tempStr, str );
 
-    if ( strstr ( tempStr, "ports_x" ) != NULL )
-    {
+    if ( strstr ( tempStr, "ports_x" ) != NULL ){
         index = portx_id;
     }
-    else if ( strstr ( tempStr, "ports_y" ) != NULL )
-    {
+    else if ( strstr ( tempStr, "ports_y" ) != NULL ){
         index = porty_id;
     }
-    else if ( strstr ( tempStr, "ports_start" ) != NULL )
-    {
+    else if ( strstr ( tempStr, "ports_start" ) != NULL ){
         index = port_start_id;
     }
-    else if ( strstr ( tempStr, "ports_end" ) != NULL )
-    {
+    else if ( strstr ( tempStr, "ports_end" ) != NULL ){
         index = port_end_id;
     }
-    else if ( strstr ( tempStr, "ports_popchange" ) != NULL )
-    {
+    else if ( strstr ( tempStr, "ports_popchange" ) != NULL ){
         index = popchange_id;
     }
-    else if ( strstr ( tempStr, "ports_popnumchange" ) != NULL )
-    {
+    else if ( strstr ( tempStr, "ports_popnumchange" ) != NULL ){
         index = POP_num_changes_id;
     }
-    else if ( strstr ( tempStr, "ports_pop" ) != NULL )
-    {
+    else if ( strstr ( tempStr, "ports_pop" ) != NULL ){
         index = population_id;
     }
-    else if ( strstr ( tempStr, "ports_markets" ) != NULL )
-    {
+    else if ( strstr ( tempStr, "ports_markets" ) != NULL ){
         index = prime_market_id;
     }
-    else
-    {
+    else{
         // Get the fisheryIndex
         strPtr = tempStr + strlen ( "ports_" );
         fisheryIndex = getFisheryIndex ( bm, strPtr );
 
         if ( fisheryIndex == -1 )
-            quit ( "targetFunction - fishery parameter is not found %s\n", strPtr );
+            quit ( "PortsFunction - fishery parameter is not found %s, original parameter = %s\n", strPtr, str );
 
         readArray ( &values, bm->K_num_ports, valueStr, fp, binary_check, str );
         for ( i=0; i < bm->K_num_ports; i++ )
@@ -998,7 +1010,7 @@ void groupSpecificFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
     {
         speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
         if ( speciesIndex == -1 )
-            quit ( "groupSpecificFunction - species is not found %s. key = %s\n", strPtr, str );
+            quit ( "groupSpecificFunction - species is not found %s. original parameter = %s\n", strPtr, str );
     }
 
     readArray ( &values, bm->K_num_fisheries, valueStr, fp, check, str );
