@@ -64,6 +64,14 @@
 
 				17/8/2006 Fixed bug in localised recruitment case where was reinitialising
 				    recruit_hdistrib in each water layer not for each box.
+				    
+				14/5/2008 Beth Fulton
+					Fixed VERTfoodDead, VERTfoodAnimal and VERTfoodPlant - was only assigning
+					last value as had a = not the necessary +=. Also fixed preyamt[DC_id]
+					(was asigning to preyamt[n] instead). 
+				
+				20/5/2008 Bec Gorton
+					Fixed the VERTfoodAnimal set code. Adult values were not being set.
 
 ************************************************************************************
 
@@ -253,9 +261,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 	/* Determine tot numbers per cohort per species and total
 	amount of each prey in each box of the bay */
-	nid = 2 * nvertsp + K_num_prey;
+	
 	for(ij=0; ij<bm->nbox; ij++){
-
+		nid = 2 * nvertsp + K_num_prey;
 		/* Initialise as needed */
 		for(k=0; k<nid; k++)
 			preyamt[k][ij] = 0.0;
@@ -329,14 +337,14 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								spjmax = spMinMax[nid][1];
 								spamin = spMinMax[nid][2];
 								spamax = spMinMax[nid][3];
-								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spjmin])
+								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spjmin]) 
 									&& (bm->boxes[ij].tr[k][sn] <= bm->SP_prms[nid][KUP_id] * bm->boxes[ij].tr[k][spjmax]) )
 									preyamt[sp][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])*bm->boxes[ij].tr[k][den];
 									counted[sp][n] = 1;
-								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spamin])
+								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spamin]) 
 									&& (bm->boxes[ij].tr[k][sn] <= bm->SP_prms[nid][KUP_id] * bm->boxes[ij].tr[k][spamax]) ){
 									nage = sp + nvertsp;
-									preyamt[nage][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])*bm->boxes[ij].tr[k][den];
+									preyamt[nage][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])*bm->boxes[ij].tr[k][den];	
 									counted[sp][n] = 1;
 								}
 							}
@@ -412,6 +420,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		}
 	}
 
+	
 	if(do_debug && (bm->move_check < no_move_check) && (bm->move_check < bm->K_num_vert_sp)){
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
 			if(sp == bm->move_check){
@@ -627,14 +636,10 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			}
 		}
 	}
-
+		
+			
 	/* Movement of vertebrates */
-	//for(sp=0; sp<nvertsp; sp++){
-	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
-	{
-		if(FunctGroupArray[fgIndex].isVertebrate == TRUE)
-		{
-			sp = FunctGroupArray[fgIndex].index;
+	for(sp=0; sp<nvertsp; sp++){			
 
 			spmigrate = 0;
 			bearlive  = 0;
@@ -651,6 +656,10 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			/* Skip over groups not in the model */
 			if(!flagsp)
 				continue;
+				
+			Init2DArrayDouble(VERTfoodAnim, ncohorts, bm->nbox, 0.0);
+			Init2DArrayDouble(VERTfoodPlant, ncohorts, bm->nbox, 0.0);
+			Init2DArrayDouble(VERTfoodDead, ncohorts, bm->nbox, 0.0);
 
 			/* If non present (less than one individual present in entire system) then skip ahead */
 			if(sp_amt[sp] < 1.0){
@@ -723,6 +732,12 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						for(ij=0; ij<bm->nbox; ij++){
 							/* Initialise density record */
 							boxden[ij][n] = 0.0;
+							
+							/* Initialise food arrays */
+							VERTfoodAnim[ij][n] = 0;
+							VERTfoodPlant[ij][n] = 0;
+							VERTfoodDead[ij][n] = 0;
+						
 
 							if(bm->boxes[ij].type != BOUNDARY){
 								for(k=0; k<bm->boxes[ij].nz; k++){
@@ -731,9 +746,10 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									if(sp_ddepend_move > sedentary_move){
 										/* Calculate potential growth as an index of habitat suitability */
 
-										/* Vertebrate prey - juvenile */
+										/* Vertebrate prey - juvenile */									
 										for(nid=0; nid<nvertsp; nid++){
 											step1 = min(1.0, bm->pSPVERTeat[sp][nid][chrtstage][SN_id] / (bm->refuge_status[nid][ij][0] + small));
+											
 											VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
 										}
 										/* Vertebrate prey - adult */
@@ -742,6 +758,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											step1 = min(1.0, bm->pSPVERTeat[sp][pid][chrtstage][1] / (bm->refuge_status[pid][ij][1] + small));
 											VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
 										}
+										
 										/* Phytoplankton */
 										nid = 2*nvertsp + PL_id;
 										prey = bm->SPnid2guild[nid];
@@ -1491,7 +1508,16 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				*/
 			}
 
-		}
+		//}
+		
+//		//VERTfoodAnim = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
+//		output2DArray(llogfp,VERTfoodAnim, ncohorts, bm->nbox, "VERTfoodAnim");
+//
+//		//VERTfoodPlant = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
+//		output2DArray(llogfp,VERTfoodPlant, ncohorts, bm->nbox, "VERTfoodPlant");
+//
+//		//VERTfoodDead = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
+//		output2DArray(llogfp,VERTfoodDead, ncohorts, bm->nbox, "VERTfoodDead");
 
 	}
 
