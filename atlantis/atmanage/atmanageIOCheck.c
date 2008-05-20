@@ -481,7 +481,7 @@ hash *addFC_caseChecks ( MSEBoxModel *bm )
 	char str[50];
 	hash *hash_fp;
 
-	manageArrayHashSize = bm->K_num_vert_sp + 16;
+	manageArrayHashSize = bm->K_num_vert_sp;// + 16;
 	hash_fp = at_initHashTable(&manageArrayHashIndex, manageArrayHashSize, &manageArrayStrings);
 
     for ( speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++ ){
@@ -489,7 +489,8 @@ hash *addFC_caseChecks ( MSEBoxModel *bm )
         at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
     }
 
-    at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "FC_caseZL" );
+    /*
+	at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "FC_caseZL" );
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "FC_caseZG" );
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "FC_caseBFS" );
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "FC_caseBFD" );
@@ -505,6 +506,7 @@ hash *addFC_caseChecks ( MSEBoxModel *bm )
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "FC_caseMB" );
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "FC_caseBC" );
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "FC_caseSG" );
+	*/
 
 	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addFC_caseChecks");	
 	return hash_fp;
