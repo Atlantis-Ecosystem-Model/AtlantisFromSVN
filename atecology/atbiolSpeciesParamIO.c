@@ -1,3 +1,21 @@
+/*******************************************************************//**
+/file 
+/brief Functions to load parameters from the biology input file.
+
+    File:			atbiolParamIO.c
+
+    Purpose:        Functions to load parameters from the biology input file.
+
+
+    Revisions:      20/05/2008 Bec Gorton
+
+					Changed the buflen from 200 to 500 to allow for Issacs input file to be read.
+					Also ignoring lines that start with a digit or ).
+
+*********************************************************************/
+
+
+
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -115,8 +133,8 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
     char    *speciesStr = NULL;
     int     speciesIndex;
     int		checkValue = 0;				/* The type of check that will be used to check each data value */
-    int	    buflen = 200;
-    char    ch,  buf[200], seps[] = " ,\t\n";
+    int	    buflen = 500;
+    char    ch,  buf[500], seps[] = " ,\t\n";
     char    *varStr, *valueStr;
     double  value;
     char	strPtr[50];
@@ -145,14 +163,19 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 
             if ( (
                         ch == '#' ) || ( ch == ' ' ) ||
-                    ( ch == '\n' ) || ( ch == '\t' ) )
+                    ( ch == '\n' ) || ( ch == '\t' ) || (ch == '(')
+					|| isdigit(ch)	
+				)
                 continue;
 
             // Get the first token in the line.
-            varStr = strtok ( buf, seps );
+            varStr = strtok ( buf, seps );		
 
             // Get the next token.
             valueStr = strtok ( NULL, seps );
+
+			//if(verbose)
+			//	printf("%s - varStr = %s, valueStr = %s\n", tag, varStr, valueStr);
 
             // Get the speciesName.
             switch ( paramID ) {
@@ -337,6 +360,9 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             speciesIndex = getSpeciesIndex ( bm, speciesStr );
             if ( speciesIndex == -1 )
                 speciesIndex = getGuildSpeciesIndex ( bm, speciesStr );
+
+			if(speciesIndex == -1)
+				quit("ecol_readSpeciesParam - species not found '%s', original parameter = %s, tag = %s\n", speciesStr, varStr, tag);
 
             value = atof ( valueStr );
             value = value / divider;
