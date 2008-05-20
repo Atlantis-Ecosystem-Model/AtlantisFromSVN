@@ -2177,17 +2177,17 @@ void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples)
 		sp = bm->SPid[i];
 		fprintf(fid,"# Assessment errors for %s\n", bm->spNAME[sp]);
 		fprintf(fid,"# %s Numbers errors\n", bm->spNAME[sp]);
-		for(b=0; b<numsamples; b++){
+		for(b=0; b<numyr; b++){
 			fprintf(fid,"%e ", bm->rand[i][startN_id][b]);
 		}
 		fprintf(fid,"\n");
 		fprintf(fid,"# %s F errors\n", bm->spNAME[sp]);
-		for(b=0; b<numsamples; b++){
+		for(b=0; b<numyr; b++){
 			fprintf(fid,"%e ", bm->rand[i][calcF_id][b]);
 		}
 		fprintf(fid,"\n");
 		fprintf(fid,"# %s M errors\n", bm->spNAME[sp]);
-		for(b=0; b<numsamples; b++){
+		for(b=0; b<numyr; b++){
 			fprintf(fid,"%e ", bm->rand[i][calcM_id][b]);
 		}
 		fprintf(fid,"\n");
