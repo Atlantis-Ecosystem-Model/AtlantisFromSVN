@@ -6746,8 +6746,8 @@ Diagnostic variables and ecological indicators
 			DiagNETFLUX[Shark_R9_Growth_i] = VERTgrow[SHR_id][8][SN_id] + VERTgrow[SHR_id][8][RN_id];
 			DiagNETFLUX[Shark_R10_Growth_i] = VERTgrow[SHR_id][9][SN_id] + VERTgrow[SHR_id][9][RN_id];
 
-			DiagNETFLUX[Shark_B2_Eat_i] = VERTgrazeLive[SHB_id][1];
 			DiagNETFLUX[Shark_B1_Eat_i] = VERTgrazeLive[SHB_id][0];
+			DiagNETFLUX[Shark_B2_Eat_i] = VERTgrazeLive[SHB_id][1];
 			DiagNETFLUX[Shark_B3_Eat_i] = VERTgrazeLive[SHB_id][2];
 			DiagNETFLUX[Shark_B4_Eat_i] = VERTgrazeLive[SHB_id][3];
 			DiagNETFLUX[Shark_B5_Eat_i] = VERTgrazeLive[SHB_id][4];
@@ -13040,6 +13040,7 @@ Diagnostic variables
 			DiagNETFLUX[Shark_C9_Growth_i] = VERTgrow[SHC_id][8][SN_id] + VERTgrow[SHC_id][8][RN_id];
 			DiagNETFLUX[Shark_C10_Growth_i] = VERTgrow[SHC_id][9][SN_id] + VERTgrow[SHC_id][9][RN_id];
 
+			DiagNETFLUX[Shark_R1_Eat_i] = VERTgrazeLive[SHR_id][0];
 			DiagNETFLUX[Shark_R2_Eat_i] = VERTgrazeLive[SHR_id][1];
 			DiagNETFLUX[Shark_R3_Eat_i] = VERTgrazeLive[SHR_id][2];
 			DiagNETFLUX[Shark_R4_Eat_i] = VERTgrazeLive[SHR_id][3];
@@ -13060,6 +13061,7 @@ Diagnostic variables
 			DiagNETFLUX[Shark_R9_Growth_i] = VERTgrow[SHR_id][8][SN_id] + VERTgrow[SHR_id][8][RN_id];
 			DiagNETFLUX[Shark_R10_Growth_i] = VERTgrow[SHR_id][9][SN_id] + VERTgrow[SHR_id][9][RN_id];
 
+			DiagNETFLUX[Shark_B1_Eat_i] = VERTgrazeLive[SHB_id][0];
 			DiagNETFLUX[Shark_B2_Eat_i] = VERTgrazeLive[SHB_id][1];
 			DiagNETFLUX[Shark_B3_Eat_i] = VERTgrazeLive[SHB_id][2];
 			DiagNETFLUX[Shark_B4_Eat_i] = VERTgrazeLive[SHB_id][3];
@@ -13100,6 +13102,7 @@ Diagnostic variables
 			DiagNETFLUX[SkateRay9_Growth_i] = VERTgrow[SSK_id][8][SN_id] + VERTgrow[SSK_id][8][RN_id];
 			DiagNETFLUX[SkateRay10_Growth_i] = VERTgrow[SSK_id][9][SN_id] + VERTgrow[SSK_id][9][RN_id];
 			
+			DiagNETFLUX[Reptile1_Eat_i] = VERTgrazeLive[REP_id][0];
 			DiagNETFLUX[Reptile2_Eat_i] = VERTgrazeLive[REP_id][1];
 			DiagNETFLUX[Reptile3_Eat_i] = VERTgrazeLive[REP_id][2];
 			DiagNETFLUX[Reptile4_Eat_i] = VERTgrazeLive[REP_id][3];
