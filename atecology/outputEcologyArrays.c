@@ -110,7 +110,7 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 		
 		
 		//distribVERT_VERTICAL = AllocInit4DArrayDouble(nvertsp, 2, bm->wcnz, 2, 0.0);
-		output4DArray( fp, distribVERT_VERTICAL,nvertsp, 2, bm->wcnz, 2, "distribVERT_VERTICAL");
+		//output4DArray( fp, distribVERT_VERTICAL,nvertsp, 2, bm->wcnz, 2, "distribVERT_VERTICAL");
 		
 		//bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp,bm->nbox,0.0);
 		output2DArray( fp, bm->recruit_hdistrib,bm->K_num_vert_sp,bm->nbox, "bm->recruit_hdistrib");
@@ -140,13 +140,13 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 		output3DArray( fp, bm->mS, 2,4,bm->K_num_vert_sp, "bm->mS");
 
 		//Init4DArrayDouble(MigIOBox, ncells, 3, 2, bm->K_num_migout, 0.0);
-		output4DArray( fp, MigIOBox, ncells, 3, 2, bm->K_num_migout, "MigIOBox");
+		//output4DArray( fp, MigIOBox, ncells, 3, 2, bm->K_num_migout, "MigIOBox");
 
 		//recruit_vdistrib = AllocInit2DArrayDouble(nvertsp, bm->wcnz, 0.0);
 		output2DArray( fp, recruit_vdistrib, nvertsp, bm->wcnz, "recruit_vdistrib");
 
 		//distribINVERT_VERTICAL = AllocInit3DArrayDouble(ninvmig, bm->wcnz, 2, 0.0);
-		output3DArray( fp, distribINVERT_VERTICAL, ninvmig, bm->wcnz, 2, "distribINVERT_VERTICAL");
+		//output3DArray( fp, distribINVERT_VERTICAL, ninvmig, bm->wcnz, 2, "distribINVERT_VERTICAL");
 
 		//KMIGa_i = AllocInit3DArrayDouble(3,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 		output3DArray( fp, KMIGa_i,3,bm->K_num_cohorts,bm->K_num_vert_sp, "KMIGa_i");
@@ -227,10 +227,10 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 		output3DArray( fp, INVpopratio, 2,ninvcohort,K_num_inv_aging, "INVpopratio");
 
 		//MOVEid = AllocInit1DArrayInt(K_num_inv_move, 0.0);
-		output1DArrayInt( fp, MOVEid, K_num_inv_move, "MOVEid");
+		//output1DArrayInt( fp, MOVEid, K_num_inv_move, "MOVEid");
 
 		//Migration = AllocInit4DArrayDouble(3, ncohorts, 3, nummigsp, 0.0);
-		output4DArray( fp, Migration, 3, ncohorts, 3, bm->K_num_tot_sp, "Migration");
+		//output4DArray( fp, Migration, 3, ncohorts, 3, bm->K_num_tot_sp, "Migration");
 
 		//Schange = (double **)d_alloc2d(3, Schange_max_num);
 		output2DArray( fp, Schange, 3, Schange_max_num, "Schange");
