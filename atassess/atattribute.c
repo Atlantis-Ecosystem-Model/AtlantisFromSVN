@@ -498,7 +498,10 @@ as the collected records */
 	int cmaxsize = bm->K_num_size - 1;
 
 	if( verbose )
+	{
 		fprintf(stderr,"Fisheries attributes\n");
+		fprintf(ofp,"Fisheries attributes\n");
+	}
 
 	/* Reset the totals to zero */
 	if(bm->annual_sample == numsteps){

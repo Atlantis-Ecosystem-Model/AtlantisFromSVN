@@ -496,7 +496,10 @@ mammal groups (mammals and birds) */
 	int cmaxsize = bm->K_num_size - 1;
 
 	if( verbose )
+	{
 		fprintf(stderr,"Sampling mammal data\n");
+		fprintf(ofp, "Sampling mammal data\n");
+	}
 
 	/* Initialise the local arrays */
 	for(z=0; z<bm->nfzones; z++){
@@ -887,7 +890,10 @@ as the collected records */
 	int Yr = (int)((bm->dt - bm->tassessstart)/(86400.0 * 365.0));
 
 	if( verbose )
+	{
 		fprintf(stderr,"Sampling fisheries data\n");
+		fprintf(ofp,"Sampling fisheries data\n");
+	}
 
 	/* Reset the totals to zero */
 	if(bm->annual_sample == numsteps){
@@ -1630,7 +1636,7 @@ void LengthAgeKey(int z, int i, int ni, double l, int c, int cmax, double n)
 
 double Add_Error(int er_case, double true_val, double a, double v)
 {
-	double rndnum, ans, step1, step2, step3;
+	double rndnum = 0, ans = 0, step1 = 0, step2 = 0, step3 = 0;
 	int idum;
 
 	idum = -1;
