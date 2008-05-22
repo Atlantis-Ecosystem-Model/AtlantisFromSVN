@@ -187,3 +187,8 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm);
 void assignTracerArrays(MSEBoxModel *bm);
 
 
+void outputEconomicData(MSEBoxModel *bm, FILE *fp);
+void outputEcologyData(MSEBoxModel *bm, FILE *fp);
+void outputAssessData(MSEBoxModel *bm, FILE *fp);
+void outputManageData(MSEBoxModel *bm, FILE *fp);
+
