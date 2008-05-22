@@ -13082,6 +13082,7 @@ Diagnostic variables
 			DiagNETFLUX[Shark_B9_Growth_i] = VERTgrow[SHB_id][8][SN_id] + VERTgrow[SHB_id][8][RN_id];
 			DiagNETFLUX[Shark_B10_Growth_i] = VERTgrow[SHB_id][9][SN_id] + VERTgrow[SHB_id][9][RN_id];
 
+			DiagNETFLUX[SkateRay1_Eat_i] = VERTgrazeLive[SSK_id][0];
 			DiagNETFLUX[SkateRay2_Eat_i] = VERTgrazeLive[SSK_id][1];
 			DiagNETFLUX[SkateRay3_Eat_i] = VERTgrazeLive[SSK_id][2];
 			DiagNETFLUX[SkateRay4_Eat_i] = VERTgrazeLive[SSK_id][3];
