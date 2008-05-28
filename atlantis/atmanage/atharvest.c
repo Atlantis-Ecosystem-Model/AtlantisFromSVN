@@ -30,6 +30,9 @@
 			  19/11/2006 Added forced F mortality option
 
 			  7/3/2007 Added ability to displace historical catch due to MPAs
+			  
+			  21/05/2008 Bec Gorton
+			  Added extra %e to fprintf on line 1439 to get rid of compiler warning.
 
 
 ***************************************************************************************/
@@ -1423,7 +1426,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 								/**/
 								assert((_finite(SPtoFC)));
 								if(!(_finite(SPtoFC))){
-									fprintf(llogfp, "Time %e %s-%d box%d caught up %e catch (cOver now %e and gcOver: %e and stock%dOver) and %e discards (now %e and %e and %e)\n",
+									fprintf(llogfp, "Time %e %s-%d box%d caught up %e catch (cOver now %e and gcOver: %e and stock%dOver) and %e discards (now %e and %e and %e), %e\n",
 										bm->dayt, 
 										bm->spNAME[sp], 
 										chrt, 

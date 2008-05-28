@@ -190,7 +190,7 @@ struct GroupSpecificTags manageTags[NUM_TAGS] =
  *	checked to make sure they were all read.
  *
  */	
-void manage_setUpTagStruct()
+void manage_setUpTagStruct(void)
 {
 	// Work out how many regular expressions there will be.
 	numFirstPassParams = 13;
@@ -978,7 +978,7 @@ void groupSpecificFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
     char *strPtr = NULL;
     int speciesIndex, i;
     double *values = 0;
-    int paramIndex;
+    int paramIndex = 0;
     int check = no_checking;
 
     strcpy ( tempStr, str );
@@ -1216,7 +1216,7 @@ void DISCRDchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp
 void EFFORTchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 {
     char tempStr[50];
-    char *strPtr;
+    char *strPtr = NULL;
     int fisheryIndex, i;
     double *values = 0;
     int index = -1;
@@ -1714,7 +1714,7 @@ void POPchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     double *values = 0;
     int index = -1;
     int counter;
-    int paramIndex;
+    int paramIndex = 0;
 
     strcpy ( tempStr, str );
 
