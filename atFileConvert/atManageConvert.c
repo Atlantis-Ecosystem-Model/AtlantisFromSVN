@@ -18,7 +18,7 @@ int numManageParams = 27 + NUM_TAGS;
 FileConvertRegExStruct *ManageConvertArray;
 
 
-void manage_convertSetup()
+void manage_convertSetup(void)
 {
 	// Work out how many regular expressions there will be.
 	ManageConvertArray = (FileConvertRegExStruct *)malloc(sizeof(FileConvertRegExStruct) * numManageParams);

@@ -17,7 +17,7 @@ int numEconomicParams = 10;
 FileConvertRegExStruct *EconomicConvertArray;
 
 
-void econ_convertSetup()
+void econ_convertSetup(void)
 {
 	char *str;
 	char tempStr[50];

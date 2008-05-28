@@ -1,3 +1,12 @@
+/****************************************************************************
+    
+		
+    Revisions: 	21/05/2008 Bec Gorton
+    		Moved the declaration of pmatch into this file from atFileConvert.h
+
+
+**************************************************************************/
+
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -12,6 +21,7 @@
 #include "atFileConvert.h"
 
 char atConvertTag[] = "ATLANTIS_CONVERT_V1";
+static regmatch_t pmatch[32];
 
 int at_compileRegExpression(regex_t *regBuffer, char *str)
 {

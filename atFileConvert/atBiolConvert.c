@@ -17,7 +17,7 @@ int ecolConvertParamIndex  = 0;
 int numEcologyParams = 89;
 FileConvertRegExStruct *EcologyConvertArray;
 
-void ecol_convertSetup()
+void ecol_convertSetup(void)
 {
 	int size;
 
