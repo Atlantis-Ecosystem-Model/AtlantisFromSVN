@@ -25,11 +25,8 @@
 #include <netcdf.h>
 #include <atecology.h>
 #include "atbiology.h"
-#include "hash.h"
-#include "regex.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
 #include "atbiolParamIO.h"
+
 #ifdef _WIN32
 #ifdef _DEBUG
 #include <crtdbg.h>
@@ -39,7 +36,7 @@
 int ecolParamIndex  = 0;
 int ecolNumParams;
 
-void ecol_setUpTagStruct() {
+void ecol_setUpTagStruct(void) {
     char *str;
     int size;
 

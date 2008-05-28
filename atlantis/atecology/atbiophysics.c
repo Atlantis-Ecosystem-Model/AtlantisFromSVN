@@ -128,7 +128,7 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 {
 	double  DepthBotm = 0;  /* Depth from water surface to the current cell bottom */ 
 	int     ij = 0;
-	double	*Y1;		/*Pointer to initial variables of a WC cell */ 
+	double	*Y1 = 0;		/*Pointer to initial variables of a WC cell */ 
 	double	Kd = 0;		/* Light Attenuation */
 	double  Io = 0;		/* Defult light depth - not used yet so set to zero */
 	double  dz = 0;			/* depth of a cell */
@@ -142,7 +142,10 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 		KI_DF_aint = 0, ddepth = 0;
 
 	if(verbose > 1)
+	{
 		printf("Light levels are assessed\n");
+		fprintf(llogfp, "Light levels are assessed\n");
+	}
 
 /* 	Io and flagseason are global data */
 

@@ -21,15 +21,12 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include <ctype.h>
 #include <malloc.h>
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atecology.h>
 #include "atbiology.h"
-#include "hash.h"
-#include "regex.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
 #include "atbiolParamIO.h"
 
 int numSpeciesParams = 69;

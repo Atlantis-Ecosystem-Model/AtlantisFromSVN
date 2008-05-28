@@ -24,7 +24,7 @@ typedef struct
 extern SpeciesParamStruct speciesParamStructArray[69];
 extern int numSpeciesParams;
 
-void ecol_setUpTagStruct();
+void ecol_setUpTagStruct(void);
 
 void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *fp, int paramID, char *tag );
 void ecol_readVERTDay ( MSEBoxModel *bm, FILE *inputFP, char *tag );
