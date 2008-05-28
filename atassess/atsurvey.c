@@ -39,6 +39,11 @@
 
 					5/9/2006 Reset parameters so all fisheries can access all fished groups.
 					Output still restricted however.
+					
+					28/05/2008 Bec Gorton
+					Fixed a bug in the code zone aggregate code. The invertebrate values
+					were being assessed as sp_id = CEPGuild_id + k which was out of the array range.
+					This has been changed to sp_id = SPfishedid + k which works.
 
 *********************************************************************/
 
@@ -914,6 +919,8 @@ as the collected records */
 	Get totals since last sample period (e.g. sum over the year).
 	Note: Do NOT * bm->boxes[b].area here as already done in original operating model.
 	*/
+	
+		
 		for(b=0; b<bm->nbox; b++){
 			if( bm->boxes[b].type != BOUNDARY ) {
 				/* Collect data for target groups */
@@ -1011,6 +1018,8 @@ as the collected records */
 
 		/* Add error to the totals */
 		for(b=0; b<bm->nbox; b++){
+			
+
 			if( bm->boxes[b].type != BOUNDARY ) {
 				z = bm->boxes[b].zone - 1;
 				for(k=0; k<bm->K_num_impacted_sp; k++){
@@ -1026,10 +1035,14 @@ as the collected records */
 						fishery[fdiscards_id][nf][k][b] = sample;
 					}
 				}
+				
 				/* Aggregate by zone */
 				/* Invertebrates */
 				for(k=0; k<bm->K_num_invfished; k++){
-					sp_id = CEPguild_id + k;  // using guild_id indices in fishery[][id][]
+					
+					
+				//	sp_id = CEPguild_id + k;  // using guild_id indices in fishery[][id][]
+					sp_id = SPfishedid[k];
 					for(nf=0; nf<bm->K_num_fisheries; nf++){
 						invstockinfo[fcatch_id][k][z] += fishery[fcatch_id][nf][sp_id][b];
 						invstockinfo[feffort_id][k][z] += fishery[feffort_id][nf][sp_id][b];
@@ -1053,6 +1066,8 @@ as the collected records */
 			}
 		}
 	}
+	
+	
 
 	/* Size based data */
 	if( verbose )
