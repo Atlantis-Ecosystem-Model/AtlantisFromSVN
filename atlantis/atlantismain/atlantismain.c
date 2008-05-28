@@ -99,42 +99,6 @@
 //#include "atlantisboxmodel.h"
 #include <atecology.h>
 #include <atbiology.h>
-#include "regex.h"
-#include "hash.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
-
-
-void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
-{
-	int b, i;
-	int param;
-
-	for(param = 0; param < num_mig_param; param++)
-	{
-		b = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
-		for(i=0; i<b; i++)
-		{
-			fprintf(fp, "%d %s %d %d %d %e\n",
-				speciesIndex,
-				bm->spNAME[speciesIndex],
-				param,
-				b,
-				adult_id,
-				MigrateIO[speciesIndex][adult_id][i][param]);
-
-
-			fprintf(fp, "%d %s %d %d %d %e\n",
-			speciesIndex,
-			bm->spNAME[speciesIndex],
-			param,
-			b,
-			juv_id,
-			MigrateIO[speciesIndex][juv_id][i][param]);
-		}
-	}
-}
-
 
 /****************************************************************************
 Main run routine
@@ -147,6 +111,8 @@ int main(int argc, char *argv[]) {
     double **yp;
     double **yf;
 	double execTime;
+	//FILE *fp;
+	
 
 	//double next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
@@ -166,6 +132,39 @@ int main(int argc, char *argv[]) {
 
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
+    
+    
+//    fp = fopen("ecologyArrays.txt", "w");
+//	if(fp == NULL)
+//		quit("failed to open ecologyArrays.txt output file\n");
+//
+//	outputEcologyData(&bm, fp);
+//	fclose(fp);
+//
+//	fp = fopen("ecoonomicArrays.txt", "w");
+//	if(fp == NULL)
+//		quit("failed to open economicArrays.txt output file\n");
+//
+//	outputEconomicData(&bm, fp);
+//	fclose(fp);
+//
+//	fp = fopen("assessArrays.txt", "w");
+//	if(fp == NULL)
+//		quit("failed to open assessArrays.txt output file\n");
+//
+//	outputAssessData(&bm, fp);
+//	fclose(fp);
+//
+//	fp = fopen("manageArrays.txt", "w");
+//	if(fp == NULL)
+//		quit("failed to open manageArrays.txt output file\n");
+//
+//	outputManageData(&bm, fp);
+//	fclose(fp);
+//
+//	quit("");
+//    
+//    quit("");
     //next_logrenew = 3.0;
     //rit = 0;
 
@@ -218,9 +217,6 @@ int main(int argc, char *argv[]) {
 
     /* Loop for each time step */
     while( !killed && (bm.t<bm.tstop) && !halt) {
-
-	//	if((bm.t / 86400.0) > 2)
-	//		break;
 		
 
 		if(verbose > 1)
