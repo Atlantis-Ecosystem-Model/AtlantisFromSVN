@@ -28,10 +28,6 @@
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
-#include "hash.h"
-#include "regex.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
 
 
 /*************************************************************************************
@@ -94,6 +90,23 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
         printf("Doing TotalAbundance\n");
         
         
+//	output4DArray( llogfp, Migration, 3, ncohorts, 3, bm->K_num_tot_sp, "Migration");
+//	for (sp=0; sp<nvertsp; sp++) {
+//		for (ij=0; ij<ncells; ij++) {
+//			for (k=0; k<bm->boxes[ij].nz; k++) {
+//				for (n=0; n<ncohorts; n++) {
+//                    sn = bm->VERTind[sp][n][SN_id];
+//                    rn = bm->VERTind[sp][n][RN_id];
+//                    den = bm->VERTind[sp][n][DEN_id];
+//                        
+//                    fprintf(llogfp, "sp = %d, bm->boxes[ij].tr[k][sn] = %0.15e , bm->boxes[ij].tr[k][rn] = %0.15e, bm->boxes[ij].tr[k][den] = %0.15e\n",sp, bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]); 
+//              
+//				}   
+//			}
+//		}
+//	}
+//	     
+	        
    // fprintf(llogfp, "************************ Doing TotalAbundance ****************************\n");
 
     if (call_type < -1)
@@ -107,6 +120,8 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
         call_type = 0;
         flagstockout = 2;
     }
+    
+    
 
     /* Biomass info needed for effort management */
     if (bm->need_pops) {
@@ -199,7 +214,8 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                 }
             }
         }
-
+	
+		//output1DArray(llogfp, bm->totbiom, bm->K_num_tot_sp+1, "- after migration added bm->totbiom");
 	//	fprintf(llogfp,"*************** Update Biomass ***************\n");
 		
 
@@ -373,6 +389,8 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                 */
             }
         }
+       
+        //output1DArray(llogfp, bm->totbiom, bm->K_num_tot_sp+1, "- after tracers added bm->totbiom");
 
         /* Only update the other arrays if a global call not a local debugging call */
         if (!call_type) {
@@ -381,7 +399,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             /* Current total population size */
             for (sp=0; sp<totnum; sp++) {
                 bm->totfishpop[sp] = bm->totbiom[sp];
-               // fprintf(llogfp,"bm->totbiom[%d] * bm->X_CN * mg_2_tonne = %f\n",sp,  bm->totbiom[sp] * bm->X_CN * mg_2_tonne);
+                //fprintf(llogfp,"bm->totbiom[%d] * bm->X_CN * mg_2_tonne = %f\n",sp,  bm->totbiom[sp] * bm->X_CN * mg_2_tonne);
 			
                 /** Regional contributions **/
                 /* As no migrators considered for the regional proportions - as yet - then

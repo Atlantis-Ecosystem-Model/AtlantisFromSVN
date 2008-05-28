@@ -3,7 +3,8 @@ include ../Makefile.inc
 OBJECTS = atannualbiology.o atbiolmessage.o atbiology.o atbiolsetup.o \
 	atbiophysics.o atcalibtools.o atecology.o atecologyts.o \
 	atfluxbreakdown.o atmovement.o atprocess.o atq10.o attime.o \
-	atvertprocesses.o atbiolParamIO.o atbiolIOCheck.o atbiolSpeciesParamIO.o
+	atvertprocesses.o atbiolParamIO.o atbiolIOCheck.o atbiolSpeciesParamIO.o \
+	outputEcologyArrays.o atbiolUtil.o
 
 SOURCES = $(OBJECTS:.o=.c)
 

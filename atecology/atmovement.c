@@ -160,10 +160,6 @@ Light							IRR	W m-2
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
-#include "hash.h"
-#include "regex.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
 
 /********************************************************************************/
 
@@ -174,7 +170,7 @@ This routine calculates any movements by vertebrates (horizontal or vertical)
 void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 {
 
-	int fgIndex;
+	//int fgIndex;
 	int ij = 0, k = 0, n = 0, qrt = 0, sp = 0, nage = 0, nid = 0, flagmother = 0, layerk = 0,
 		diff = 0, relk = 0, spt = 0, flagsp = 0, spjmin = 0, spjmax = 0, spamin = 0, spamax = 0,
 		age_mat = 0, sp_ddepend_move = 0, day_part = 0, localised_recruit = 0, sn = 0, rn = 0,
@@ -1522,16 +1518,14 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 	}
 
-//	//bm->totbiom = AllocInit1DArrayDouble(ntotsp+1, 0.0);
-//	output1DArray(logfp, bm->totbiom, bm->K_num_tot_sp+1, "bm->totbiom");
-//
-//	////init_stock_struct_prop = AllocInit3DArrayDouble(nstock, ncohorts, nvertsp, 0.0);
-//	output3DArray(logfp,init_stock_struct_prop, bm->K_num_stocks_per_sp, ncohorts, nvertsp, "init_stock_struct_prop");
-//
-//	//bm->targetspbiom = AllocInit2DArrayDouble(bm->nbox, bm->K_num_impacted_sp, 0.0);
+	//bm->totbiom = AllocInit1DArrayDouble(ntotsp+1, 0.0);
+//output1DArray(logfp, bm->totbiom, bm->K_num_tot_sp+1, "bm->totbiom");
+
+
+	//bm->targetspbiom = AllocInit2DArrayDouble(bm->nbox, bm->K_num_impacted_sp, 0.0);
 //	output2DArray(logfp,bm->targetspbiom, bm->nbox, bm->K_num_impacted_sp, "bm->targetspbiom");
-//
-//
+
+
 
 	if(do_debug && (bm->which_check < bm->K_num_vert_sp) && (bm->checkbox < bm->nbox)){
 		for (ij=0; ij<bm->boxes[bm->checkbox].nz; ij++){
@@ -1647,49 +1641,7 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				else
 					spcat = bm->SPtoCATid[sp];
 
-				/* Determine if group is permitted to move geographically explicitly */
-				//switch(n){
-				//case ZGmove_id: /* Getlatinous zooplankton */
-				//case ZMmove_id: /* Mesozooplankton */
-				//case ZSmove_id: /* Microzooplankton */
-				//	//sp_geo_move = 0;
-				//	//spcat = bm->K_num_impacted_sp;
-				//	break;
-				//case ZLmove_id: /* Large zooplankton (e.g. krill) */
-				//	//sp_geo_move = 1;
-				//	//spcat = bm->SPtoCATid[sp];
-				//	break;
-				//case jCEPmove_id: /* Cephalopods (e.g. squid) */
-				//	//sp_geo_move = 1;
-				//
-				//	//spcat = bm->SPtoCATid[sp];
-				//	break;
-				//case aCEPmove_id:
-				//	//sp_geo_move = 1;
-				//
-				//	//spcat = bm->SPtoCATid[sp];
-				//	cohort = 1;
-				//	break;
-				//case jPWNmove_id: /* Prawns */
-				//	//sp_geo_move = 1;
-				//
-				//	//spcat = bm->SPtoCATid[sp];
-				//	break;
-				//case aPWNmove_id:
-				//	//sp_geo_move = 1;
-				//
-				//	//spcat = bm->SPtoCATid[sp];
-				//	cohort = 1;
-				//	break;
-				//case BMLmove_id: /* Megazoobenthos */
-				//	//sp_geo_move = 1;
-				//
-				//	//spcat = bm->SPtoCATid[sp];
-				//	break;
-				//default:
-				//	quit("No such migratory invertebrate species defined - how did it get here in the invertebrate migration routine?\n");
-				//	break;
-				//}
+
 
 				if(sp_ddepend_move > 1 && sp_ddepend_move != 4)
 					quit("No density- or forage- dependent movement for invertebrates yet, set ddepend_move flag to 0 or 1 for %s or set to 4 for no geographic movement\n", bm->spNAME[sp]);
@@ -2067,14 +2019,6 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			}
 		}
 	}
-
-	//bm->totbiom = AllocInit1DArrayDouble(ntotsp+1, 0.0);
-	//output1DArray(logfp, bm->totbiom, bm->K_num_tot_sp+1, "bm->totbiom");
-
-	//bm->targetspbiom = AllocInit2DArrayDouble(bm->nbox, bm->K_num_impacted_sp, 0.0);
-	//output2DArray(logfp,bm->targetspbiom, bm->nbox, bm->K_num_impacted_sp, "bm->targetspbiom");
-
-
 
 	/**
 	for(ij=0; ij<bm->nbox; ij++){

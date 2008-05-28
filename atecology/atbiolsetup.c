@@ -196,15 +196,11 @@ Light							IRR	W m-2
 #include <math.h>
 #include <malloc.h>
 #include <sjwlib.h>
-#include "hash.h"
 #include "attime.h"
 #include "atbiology.h"
 #include "atbiolsetup.h"
 #include "atnamelist.h"
 
-#include "regex.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
 #include "atbiolParamIO.h"
 #include "atFileConvert.h"
 
@@ -212,7 +208,7 @@ Light							IRR	W m-2
 
 char **paramStrings;
 void AllocateArrays(MSEBoxModel *bm);
-void setupParamStrings();
+void setupParamStrings(void);
 void readSpeciesParams(MSEBoxModel *bm, FILE *fp, int paramID);
 void readStockAvaliability(MSEBoxModel *bm, FILE *infile, int species);
 void preLoadArrayAllocation(MSEBoxModel *bm);
@@ -2707,6 +2703,7 @@ to speed up movement subroutines
 /* Set ActiveFlag status ********************************************************************/
 void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 {
+	
 	int ij = 0, checkdone = 0, sp = 0, chrt = 0, pij = 0, guild = 0, id = 0;
 	int nvertsp = bm->K_num_vert_sp;
 
@@ -2831,6 +2828,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	int ncohorts = bm->K_num_cohorts;
 	int nstock = bm->K_num_stocks_per_sp;
 	double sp_abund = 0, diffs = 0, sumstock = 0, regtot = 0;
+	double reScaleValue = 0;
 	int fgIndex, cohort;
 
 	/* Initialise size spectra parameters */
@@ -3293,52 +3291,6 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	//for(mid=0; mid<bm->K_num_invmig; mid++){
-	//	/* Include any invertebrate migration into the model after the model starts */
-	//	n = 0;
-	//	sp = bm->SPmove2guild[mid];
-	//	switch(mid){
-	//	case ZGmove_id: /* Getlatinous zooplankton */
-	//	case ZMmove_id: /* Mesozooplankton */
-	//	case ZSmove_id: /* Microzooplankton */
-	//		continue;
-	//		break;
-	//	case ZLmove_id: /* Large zooplankton (e.g. krill) */
-	//		//spmig = ZLmigrate_id;
-	//		spmig = ZLguild_id;
-	//		break;
-	//	case jCEPmove_id: /* Cephalopods (e.g. squid) */
-	//		//spmig = CEPmigrate_id;
-	//		spmig = CEPguild_id;
-	//		break;
-	//	case aCEPmove_id:
-	//		//spmig = CEPmigrate_id;
-	//		spmig = CEPguild_id;
-	//		n = 1;
-	//		break;
-	//	case jPWNmove_id: /* Prawns */
-	//		//spmig = PWNmigrate_id;
-	//		spmig = PWNguild_id;
-	//		break;
-	//	case aPWNmove_id:
-	//		//spmig = PWNmigrate_id;
-	//		spmig = PWNguild_id;
-	//		n = 1;
-	//		break;
-	//	case BMLmove_id: /* Megazoobenthos */
-	//		//spmig = BMLmigrate_id;
-	//		spmig = BMLguild_id;
-	//		break;
-	//	default:
-	//		quit("No such migratory invertebrate defined - how did it get here in the virgin biomass calculation?\n");
-	//		break;
-	//	}
-
-	//	for(k=0; k<3; k++){
-	//		bm->totbiom[sp] += MigrateIO[spmig][n][k][FSM_id] * Migration[spmig][k][n][DEN_id];
-	//	}
-	//}
-
 	/* Initial total population size */
 	tot_model_area = 0.0;
 	for(ij=0; ij<ncells; ij++)
@@ -3377,6 +3329,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
+	
 
 	/* Check for artifical stock reseeding in horizontal recruitment distributions */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
@@ -3429,6 +3382,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 
+		
 			if(give_warn){
 				warn("initBiology: Renormalising %s recruit_hdistrib as entered values would cause artifical reseeding of stocks\n", bm->spNAME[sp]);
 				for(ij=0; ij<bm->nbox; ij++){
@@ -3439,17 +3393,19 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 
+			
 			if(alert_msg){
 				warn("initBiology: %s has migrants outside model domain at model start so can't perform artifical reseeding preventative check.\n", bm->spNAME[sp]);
 				warn("initBiology: This is probably not an issue, but if you are having troubles with %s check recruit_hdistrib.\n", bm->spNAME[sp]);
 			}
+
 
 			/** Recaste recruit_hdistrib so that can assume that internal sum of proportions for boxes
 			   covered by the stock sums to 1
 			**/
 			maxij = (int)(bm->SP_prms[sp][numstock_id]);
 			for(ns=0; ns<maxij; ns++){
-				sumstock = 0;
+				sumstock = 0.0;
 				/* Get current total across internal boxes */
 				for(ij=0; ij<bm->nbox; ij++){
 					if(bm->boxes[ij].type != BOUNDARY){
@@ -3459,12 +3415,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 						}
 					}
 				}
-
 				/* Rescale if necessary - only deal with < 1 case as can't
 				   sum > 1 as overall sum = 1 checked on read-in
 				*/
 				diffs = fabs(sumstock - 1);
 				if(diffs > buffer_rounding){
+					reScaleValue = 1.0 / (sumstock + small);
 					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
 							stock_id = bm->stock_struct[ij][sp] - 1;
@@ -3473,11 +3429,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 							}
 						}
 					}
-				}
+				}			
 			}
+
 		}
 	}
-
+	
 	return;
 }
 
@@ -5159,7 +5116,7 @@ void freeEcology(MSEBoxModel *bm)
 Routines to free pre-existing age distribution arrays
 */
 
-void setupParamStrings()
+void setupParamStrings(void)
 {
 
 	// Need to move this into a seperate function.

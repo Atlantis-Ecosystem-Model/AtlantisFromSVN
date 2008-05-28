@@ -12,10 +12,6 @@
 //#include "atlantisboxmodel.h"
 #include <atecology.h>
 #include <atbiology.h>
-#include "regex.h"
-#include "hash.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
 
 
 void printTracer(MSEBoxModel *bm, FILE *fp, int index)
