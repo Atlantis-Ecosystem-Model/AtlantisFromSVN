@@ -1,5 +1,14 @@
 /************************************************************************//**
 /file This file contains function associated with loading the functional group information.
+ * 
+ * Revisions:
+ * 
+ * 			28-05-2008 Bec Gorton
+ * 			Fixed a bug in the code that sets the Growth and Eat tracer arrays. The 
+ * 			Demersal_M_fish was being allocated to FDE and Demeral_P_Fish was being 
+ * 			allocated to FDF. Changed these to be set correctly.
+ * 
+ * 
 
 ***************************************************************************/
 /*  Open library routines */
@@ -1792,46 +1801,46 @@ void assignTracerArrays(MSEBoxModel *bm)
 	FunctGroupArray[FDE_id].EatTracers[7] = Demersal_E_Fish8_Eat_i;
 	FunctGroupArray[FDE_id].EatTracers[8] = Demersal_E_Fish9_Eat_i;
 	FunctGroupArray[FDE_id].EatTracers[9] = Demersal_E_Fish10_Eat_i;
-	FunctGroupArray[FDF_id].GrowthTracers[0] = Demersal_P_Fish1_Growth_i;
-	FunctGroupArray[FDF_id].GrowthTracers[1] = Demersal_P_Fish2_Growth_i;
-	FunctGroupArray[FDF_id].GrowthTracers[2] = Demersal_P_Fish3_Growth_i;
-	FunctGroupArray[FDF_id].GrowthTracers[3] = Demersal_P_Fish4_Growth_i;
-	FunctGroupArray[FDF_id].GrowthTracers[4] = Demersal_P_Fish5_Growth_i;
-	FunctGroupArray[FDF_id].GrowthTracers[5] = Demersal_P_Fish6_Growth_i;
-	FunctGroupArray[FDF_id].GrowthTracers[6] = Demersal_P_Fish7_Growth_i;
-	FunctGroupArray[FDF_id].GrowthTracers[7] = Demersal_P_Fish8_Growth_i;
-	FunctGroupArray[FDF_id].GrowthTracers[8] = Demersal_P_Fish9_Growth_i;
-	FunctGroupArray[FDF_id].GrowthTracers[9] = Demersal_P_Fish10_Growth_i;
-	FunctGroupArray[FDF_id].EatTracers[0] = Demersal_P_Fish1_Eat_i;
-	FunctGroupArray[FDF_id].EatTracers[1] = Demersal_P_Fish2_Eat_i;
-	FunctGroupArray[FDF_id].EatTracers[2] = Demersal_P_Fish3_Eat_i;
-	FunctGroupArray[FDF_id].EatTracers[3] = Demersal_P_Fish4_Eat_i;
-	FunctGroupArray[FDF_id].EatTracers[4] = Demersal_P_Fish5_Eat_i;
-	FunctGroupArray[FDF_id].EatTracers[5] = Demersal_P_Fish6_Eat_i;
-	FunctGroupArray[FDF_id].EatTracers[6] = Demersal_P_Fish7_Eat_i;
-	FunctGroupArray[FDF_id].EatTracers[7] = Demersal_P_Fish8_Eat_i;
-	FunctGroupArray[FDF_id].EatTracers[8] = Demersal_P_Fish9_Eat_i;
-	FunctGroupArray[FDF_id].EatTracers[9] = Demersal_P_Fish10_Eat_i;
-	FunctGroupArray[FDE_id].GrowthTracers[0] = Demersal_M_Fish1_Growth_i;
-	FunctGroupArray[FDE_id].GrowthTracers[1] = Demersal_M_Fish2_Growth_i;
-	FunctGroupArray[FDE_id].GrowthTracers[2] = Demersal_M_Fish3_Growth_i;
-	FunctGroupArray[FDE_id].GrowthTracers[3] = Demersal_M_Fish4_Growth_i;
-	FunctGroupArray[FDE_id].GrowthTracers[4] = Demersal_M_Fish5_Growth_i;
-	FunctGroupArray[FDE_id].GrowthTracers[5] = Demersal_M_Fish6_Growth_i;
-	FunctGroupArray[FDE_id].GrowthTracers[6] = Demersal_M_Fish7_Growth_i;
-	FunctGroupArray[FDE_id].GrowthTracers[7] = Demersal_M_Fish8_Growth_i;
-	FunctGroupArray[FDE_id].GrowthTracers[8] = Demersal_M_Fish9_Growth_i;
-	FunctGroupArray[FDE_id].GrowthTracers[9] = Demersal_M_Fish10_Growth_i;
-	FunctGroupArray[FDE_id].EatTracers[0] = Demersal_M_Fish1_Eat_i;
-	FunctGroupArray[FDE_id].EatTracers[1] = Demersal_M_Fish2_Eat_i;
-	FunctGroupArray[FDE_id].EatTracers[2] = Demersal_M_Fish3_Eat_i;
-	FunctGroupArray[FDE_id].EatTracers[3] = Demersal_M_Fish4_Eat_i;
-	FunctGroupArray[FDE_id].EatTracers[4] = Demersal_M_Fish5_Eat_i;
-	FunctGroupArray[FDE_id].EatTracers[5] = Demersal_M_Fish6_Eat_i;
-	FunctGroupArray[FDE_id].EatTracers[6] = Demersal_M_Fish7_Eat_i;
-	FunctGroupArray[FDE_id].EatTracers[7] = Demersal_M_Fish8_Eat_i;
-	FunctGroupArray[FDE_id].EatTracers[8] = Demersal_M_Fish9_Eat_i;
-	FunctGroupArray[FDE_id].EatTracers[9] = Demersal_M_Fish10_Eat_i;
+	FunctGroupArray[FDP_id].GrowthTracers[0] = Demersal_P_Fish1_Growth_i;
+	FunctGroupArray[FDP_id].GrowthTracers[1] = Demersal_P_Fish2_Growth_i;
+	FunctGroupArray[FDP_id].GrowthTracers[2] = Demersal_P_Fish3_Growth_i;
+	FunctGroupArray[FDP_id].GrowthTracers[3] = Demersal_P_Fish4_Growth_i;
+	FunctGroupArray[FDP_id].GrowthTracers[4] = Demersal_P_Fish5_Growth_i;
+	FunctGroupArray[FDP_id].GrowthTracers[5] = Demersal_P_Fish6_Growth_i;
+	FunctGroupArray[FDP_id].GrowthTracers[6] = Demersal_P_Fish7_Growth_i;
+	FunctGroupArray[FDP_id].GrowthTracers[7] = Demersal_P_Fish8_Growth_i;
+	FunctGroupArray[FDP_id].GrowthTracers[8] = Demersal_P_Fish9_Growth_i;
+	FunctGroupArray[FDP_id].GrowthTracers[9] = Demersal_P_Fish10_Growth_i;
+	FunctGroupArray[FDP_id].EatTracers[0] = Demersal_P_Fish1_Eat_i;
+	FunctGroupArray[FDP_id].EatTracers[1] = Demersal_P_Fish2_Eat_i;
+	FunctGroupArray[FDP_id].EatTracers[2] = Demersal_P_Fish3_Eat_i;
+	FunctGroupArray[FDP_id].EatTracers[3] = Demersal_P_Fish4_Eat_i;
+	FunctGroupArray[FDP_id].EatTracers[4] = Demersal_P_Fish5_Eat_i;
+	FunctGroupArray[FDP_id].EatTracers[5] = Demersal_P_Fish6_Eat_i;
+	FunctGroupArray[FDP_id].EatTracers[6] = Demersal_P_Fish7_Eat_i;
+	FunctGroupArray[FDP_id].EatTracers[7] = Demersal_P_Fish8_Eat_i;
+	FunctGroupArray[FDP_id].EatTracers[8] = Demersal_P_Fish9_Eat_i;
+	FunctGroupArray[FDP_id].EatTracers[9] = Demersal_P_Fish10_Eat_i;
+	FunctGroupArray[FDM_id].GrowthTracers[0] = Demersal_M_Fish1_Growth_i;
+	FunctGroupArray[FDM_id].GrowthTracers[1] = Demersal_M_Fish2_Growth_i;
+	FunctGroupArray[FDM_id].GrowthTracers[2] = Demersal_M_Fish3_Growth_i;
+	FunctGroupArray[FDM_id].GrowthTracers[3] = Demersal_M_Fish4_Growth_i;
+	FunctGroupArray[FDM_id].GrowthTracers[4] = Demersal_M_Fish5_Growth_i;
+	FunctGroupArray[FDM_id].GrowthTracers[5] = Demersal_M_Fish6_Growth_i;
+	FunctGroupArray[FDM_id].GrowthTracers[6] = Demersal_M_Fish7_Growth_i;
+	FunctGroupArray[FDM_id].GrowthTracers[7] = Demersal_M_Fish8_Growth_i;
+	FunctGroupArray[FDM_id].GrowthTracers[8] = Demersal_M_Fish9_Growth_i;
+	FunctGroupArray[FDM_id].GrowthTracers[9] = Demersal_M_Fish10_Growth_i;
+	FunctGroupArray[FDM_id].EatTracers[0] = Demersal_M_Fish1_Eat_i;
+	FunctGroupArray[FDM_id].EatTracers[1] = Demersal_M_Fish2_Eat_i;
+	FunctGroupArray[FDM_id].EatTracers[2] = Demersal_M_Fish3_Eat_i;
+	FunctGroupArray[FDM_id].EatTracers[3] = Demersal_M_Fish4_Eat_i;
+	FunctGroupArray[FDM_id].EatTracers[4] = Demersal_M_Fish5_Eat_i;
+	FunctGroupArray[FDM_id].EatTracers[5] = Demersal_M_Fish6_Eat_i;
+	FunctGroupArray[FDM_id].EatTracers[6] = Demersal_M_Fish7_Eat_i;
+	FunctGroupArray[FDM_id].EatTracers[7] = Demersal_M_Fish8_Eat_i;
+	FunctGroupArray[FDM_id].EatTracers[8] = Demersal_M_Fish9_Eat_i;
+	FunctGroupArray[FDM_id].EatTracers[9] = Demersal_M_Fish10_Eat_i;
 	FunctGroupArray[SHB_id].GrowthTracers[0] = Shark_B1_Growth_i;
 	FunctGroupArray[SHB_id].GrowthTracers[1] = Shark_B2_Growth_i;
 	FunctGroupArray[SHB_id].GrowthTracers[2] = Shark_B3_Growth_i;
