@@ -1,0 +1,31 @@
+Atlantis Change Log
+
+List all major changes here.
+
+23/May/2008 BG
+
+Added a new file to the biology code called atbiolUtil.c and its header is atbiolUtil.h.
+This file will be used to store util functions that are used in the biology code. 
+At present it contains two functions. getCurrentStockID which can be used to replace all the code that calculated the stock if.
+And setINitialVertVectors() which sets the VERTinfo array values.
+
+I have also moved the following includes from all the biology *.c files into atbiology.h
+
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
+
+Change atecology and atvertprocess to use setInitialVertVectors() to set the VERTinfo vectors with the Pool value 
+instead of setting each functional group seperately.
+
+Changed the code that sets the NETFLUX to loop over the species and cohorts using the tracer values stored in the functional group array. These tracers are
+set in atFunctionGroupIO.c.
+
+
+28/May/2008 BG
+
+Fixed a bug in the atFunctionGroupIO.c code. The Growth and Eat tracers of Demeral_P and Demeral_M were being assigned to FDF and FDE respectively. 
+This bug has been fixed. 
+Also changed the array output functions in atArrayUtil.c to print out doubles as %.14e. This hides the last decimal place as windows and linux treat these 
+differently and this allows the output files to be compared. This still does not fix the issue of linux and windows producing different results.
