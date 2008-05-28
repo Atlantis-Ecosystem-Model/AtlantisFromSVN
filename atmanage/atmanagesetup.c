@@ -3593,7 +3593,7 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 {
     char str[100];
     int fisheryIndex;
-    int checkValue;
+    int checkValue = 0;
     char fishStr[50];
 	double mult = 1.0;
 	double  numsec = 86400.0;		/* number of seconds in a day */

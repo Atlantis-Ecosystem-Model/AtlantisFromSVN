@@ -1,7 +1,8 @@
 include ../Makefile.inc
 
 OBJECTS = atannualmanage.o atfisheriests.o atharvest.o atmanage.o \
-	atmanagesetup.o athmindx.o atmpats.o atmanageio.o atmanageParamIO.o atmanageIOCheck.o
+	atmanagesetup.o athmindx.o atmpats.o atmanageio.o atmanageParamIO.o \
+	atmanageIOCheck.o outputManageArrays.o
 
 
 

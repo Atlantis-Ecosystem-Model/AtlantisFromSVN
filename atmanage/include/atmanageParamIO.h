@@ -41,7 +41,7 @@ TagParamStruct *ManageParamStructArray;
 extern int manageArrayHashSize;
 
 //void manage_readParams ( MSEBoxModel *bm, FILE *inputFP, int startIndex, int endIndex);
-void manage_setUpTagStruct();
+void manage_setUpTagStruct(void);
 
 HashArrayStruct *manageArrayStrings;
 
