@@ -8,14 +8,11 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include "atbiology.h"
-#include "hash.h"
-#include "regex.h"
-#include "regExUtil.h"
-
-#include "atlantisutil.h"
 #include "Cunit/Basic.h"
 #include "atlantisTest.h"
 
+
+static MSEBoxModel *bm;
 
 /* The suite initialization function.
  * Opens the temporary file used by the tests.
@@ -113,7 +110,7 @@ int fileCompare(char *file1, char*file2)
  * Writes test data to the temporary file and checks
  * whether the expected number of bytes were written.
  */
-int testSetupBoxModel(void)
+void testSetupBoxModel(void)
 {
 	int recreateFiles = TRUE;
 	
@@ -163,6 +160,6 @@ int testSetupBoxModel(void)
 	//outputFunctionalGroupStruct(bm);
 
 
-	return 0;
+	return;
 
 }

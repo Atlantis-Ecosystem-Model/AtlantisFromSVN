@@ -8,12 +8,9 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include "atbiology.h"
-#include "regex.h"
-#include "hash.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
 #include "Cunit/Basic.h"
 #include "atlantisTest.h"
+
 
 void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 {

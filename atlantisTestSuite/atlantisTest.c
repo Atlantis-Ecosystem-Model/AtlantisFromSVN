@@ -41,14 +41,11 @@
 #include "CUnit/Basic.h"
 #include "atlantisTest.h"
 
-
-static MSEBoxModel *bm;
-
 /* The main() function for setting up and running the tests.
  * Returns a CUE_SUCCESS on successful running, another
  * CUnit error code on failure.
  */
-int main()
+int main(void)
 {
    CU_pSuite pSuite = NULL;
 
