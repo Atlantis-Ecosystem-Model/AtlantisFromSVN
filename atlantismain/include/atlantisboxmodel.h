@@ -150,7 +150,7 @@
 #define MAXINT (2147483647)
 #endif
 
-#define small 0.0000000000000001
+#define small .0000000000000001
 #define buffer_rounding 0.000001
 #define mg_2_tonne 0.00000002    /* mg C converted to wet weight in tonnes == 20 / 1000000000 */
 #define mg_2_kg 0.00002 		 /* mg C converted to wet weight in kg == 20 / 1000000 */
