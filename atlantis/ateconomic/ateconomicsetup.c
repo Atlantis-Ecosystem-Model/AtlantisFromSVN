@@ -142,7 +142,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 {
 	char   economicsfile[120];
-	double this_catch = 0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0;
+	double this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0;
 	double divnumhr = 1.0 / 24.0;
 	int i = 0, b = 0, nf = 0, ns = 0, porti = 0, home_port = 0, mth = 0, sp = 0, spp_id = 0, quitcheck = 0, in_quota = 0,
 		trade_sp = 0;
@@ -188,7 +188,8 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		fprintf(llogfp,"Error in economics parameter file !! \n");
 		quit("Error in economics parameter file !! \n");
 	}
-
+	
+		
 	/* Create economic arrays and set indices of all tracers and variables */
 	economicPostLoadArrayAllocation(bm);
 
@@ -220,7 +221,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	} else {
 		for(nf=0; nf< bm->K_num_fisheries; nf++){
 			for(i=0; i<bm->K_num_subfleet; i++){
-				bm->SUBFLEET_ECONprms[nf][i][flexweight_id] = 0;
+				bm->SUBFLEET_ECONprms[nf][i][flexweight_id] = 0.0;
 			}
 		}
 	}
@@ -268,11 +269,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 
 		for(ns=0; ns<bm->K_num_subfleet; ns++){
-			this_catch = 0;
+			this_catch = 0.0;
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				/* Initialise subfleet targeting */
 				bm->SUBFISHERYtarget[i][ns][sp] = bm->FISHERYtarget[i][sp];
 				spp_id = bm->SPid[sp];
+				
 				for(mth=0; mth<12; mth++){
 					/* Set initial BlackBook values for the starting year */
 					if(flaglbs){
@@ -288,10 +290,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				bm->QuotaAlloc[i][ns][sp][cummonthcatch_id] = bm->BlackBook[i][ns][sp][0][hist_id];
 				this_catch += bm->QuotaAlloc[i][ns][sp][boatcatch_id];
 			}
+			bm->SUBFLEET_ECONprms[i][ns][CurrentCatch_id] = this_catch;
+			//fprintf(llogfp, "this_catch = %.25e\n", this_catch);
 			/* Give catch a starting values so can calculate a CPUE index for
 			   initial effort allocation
 			*/
-			bm->SUBFLEET_ECONprms[i][ns][CurrentCatch_id] = this_catch;
+			
 		}
 	}
 
@@ -324,76 +328,6 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		warn("Regions for management identical over all species in model in Holland economic effort allocation model - location of regions set in biol.prm\n");
 		warn("No change in vessel numbers through time in Holland economic effort allocation model\n");
 
-		for(i=0; i<bm->K_num_subfleet; i++){
-		/*	bm->SUBFLEET_ECONprms[midwcCEP_id][i][betarev_id] = midwcCEP_betarevi[i];
-			bm->SUBFLEET_ECONprms[jigCEP_id][i][betarev_id] = jigCEP_betarevi[i];
-			bm->SUBFLEET_ECONprms[midwcFP_id][i][betarev_id] = midwcFP_betarevi[i];
-			bm->SUBFLEET_ECONprms[dredgeBFS_id][i][betarev_id] = dredgeBFS_betarevi[i];
-			bm->SUBFLEET_ECONprms[netFD_id][i][betarev_id] = netFD_betarevi[i];
-			bm->SUBFLEET_ECONprms[netSH_id][i][betarev_id] = netSH_betarevi[i];
-			bm->SUBFLEET_ECONprms[plineFVO_id][i][betarev_id] = plineFVO_betarevi[i];
-			bm->SUBFLEET_ECONprms[pseineFVO_id][i][betarev_id] = pseineFVO_betarevi[i];
-			bm->SUBFLEET_ECONprms[pseineFP_id][i][betarev_id] = pseineFP_betarevi[i];
-			bm->SUBFLEET_ECONprms[trapBMS_id][i][betarev_id] = trapBMS_betarevi[i];
-			bm->SUBFLEET_ECONprms[trapFD_id][i][betarev_id] = trapFD_betarevi[i];
-			bm->SUBFLEET_ECONprms[dtrawlBMS_id][i][betarev_id] = dtrawlBMS_betarevi[i];
-			bm->SUBFLEET_ECONprms[dtrawlCEP_id][i][betarev_id] = dtrawlCEP_betarevi[i];
-			bm->SUBFLEET_ECONprms[dtrawlFD_id][i][betarev_id] = dtrawlFD_betarevi[i];
-			bm->SUBFLEET_ECONprms[dtrawlFDB_id][i][betarev_id] = dtrawlFDB_betarevi[i];
-			bm->SUBFLEET_ECONprms[dtrawlFDO_id][i][betarev_id] = dtrawlFDO_betarevi[i];
-			bm->SUBFLEET_ECONprms[midwcFD_id][i][betarev_id] = midwcFD_betarevi[i];
-			bm->SUBFLEET_ECONprms[dseineFDB_id][i][betarev_id] = dseineFDB_betarevi[i];
-			bm->SUBFLEET_ECONprms[dlineFD_id][i][betarev_id] = dlineFD_betarevi[i];
-			bm->SUBFLEET_ECONprms[dlineFVS_id][i][betarev_id] = dlineFVS_betarevi[i];
-			bm->SUBFLEET_ECONprms[dlineSH_id][i][betarev_id] = dlineSH_betarevi[i];
-			bm->SUBFLEET_ECONprms[diveBG_id][i][betarev_id] = diveBG_betarevi[i];
-			bm->SUBFLEET_ECONprms[pseineFVS_id][i][betarev_id] = pseineFVS_betarevi[i];
-			bm->SUBFLEET_ECONprms[cullPIN_id][i][betarev_id] = cullPIN_betarevi[i];
-			bm->SUBFLEET_ECONprms[recfish_id][i][betarev_id] = recfish_betarevi[i];
-			bm->SUBFLEET_ECONprms[ptrawlPWN_id][i][betarev_id] = ptrawlPWN_betarevi[i];
-			bm->SUBFLEET_ECONprms[dtrawlFBP_id][i][betarev_id] = dtrawlFBP_betarevi[i];
-			bm->SUBFLEET_ECONprms[midwcZL_id][i][betarev_id] = midwcZL_betarevi[i];
-			bm->SUBFLEET_ECONprms[trapFDE_id][i][betarev_id] = trapFDE_betarevi[i];
-			bm->SUBFLEET_ECONprms[dlineFDE_id][i][betarev_id] = dlineFDE_betarevi[i];
-			bm->SUBFLEET_ECONprms[netFDE_id][i][betarev_id] = netFDE_betarevi[i];
-			bm->SUBFLEET_ECONprms[midwcPWN_id][i][betarev_id] = midwcPWN_betarevi[i];
-			bm->SUBFLEET_ECONprms[mowMA_id][i][betarev_id] = mowMA_betarevi[i];
-
-			bm->SUBFLEET_ECONprms[midwcCEP_id][i][minprob_id] = midwcCEP_minprobi[i];
-			bm->SUBFLEET_ECONprms[jigCEP_id][i][minprob_id] = jigCEP_minprobi[i];
-			bm->SUBFLEET_ECONprms[midwcFP_id][i][minprob_id] = midwcFP_minprobi[i];
-			bm->SUBFLEET_ECONprms[dredgeBFS_id][i][minprob_id] = dredgeBFS_minprobi[i];
-			bm->SUBFLEET_ECONprms[netFD_id][i][minprob_id] = netFD_minprobi[i];
-			bm->SUBFLEET_ECONprms[netSH_id][i][minprob_id] = netSH_minprobi[i];
-			bm->SUBFLEET_ECONprms[plineFVO_id][i][minprob_id] = plineFVO_minprobi[i];
-			bm->SUBFLEET_ECONprms[pseineFVO_id][i][minprob_id] = pseineFVO_minprobi[i];
-			bm->SUBFLEET_ECONprms[pseineFP_id][i][minprob_id] = pseineFP_minprobi[i];
-			bm->SUBFLEET_ECONprms[trapBMS_id][i][minprob_id] = trapBMS_minprobi[i];
-			bm->SUBFLEET_ECONprms[trapFD_id][i][minprob_id] = trapFD_minprobi[i];
-			bm->SUBFLEET_ECONprms[dtrawlBMS_id][i][minprob_id] = dtrawlBMS_minprobi[i];
-			bm->SUBFLEET_ECONprms[dtrawlCEP_id][i][minprob_id] = dtrawlCEP_minprobi[i];
-			bm->SUBFLEET_ECONprms[dtrawlFD_id][i][minprob_id] = dtrawlFD_minprobi[i];
-			bm->SUBFLEET_ECONprms[dtrawlFDB_id][i][minprob_id] = dtrawlFDB_minprobi[i];
-			bm->SUBFLEET_ECONprms[dtrawlFDO_id][i][minprob_id] = dtrawlFDO_minprobi[i];
-			bm->SUBFLEET_ECONprms[midwcFD_id][i][minprob_id] = midwcFD_minprobi[i];
-			bm->SUBFLEET_ECONprms[dseineFDB_id][i][minprob_id] = dseineFDB_minprobi[i];
-			bm->SUBFLEET_ECONprms[dlineFD_id][i][minprob_id] = dlineFD_minprobi[i];
-			bm->SUBFLEET_ECONprms[dlineFVS_id][i][minprob_id] = dlineFVS_minprobi[i];
-			bm->SUBFLEET_ECONprms[dlineSH_id][i][minprob_id] = dlineSH_minprobi[i];
-			bm->SUBFLEET_ECONprms[diveBG_id][i][minprob_id] = diveBG_minprobi[i];
-			bm->SUBFLEET_ECONprms[pseineFVS_id][i][minprob_id] = pseineFVS_minprobi[i];
-			bm->SUBFLEET_ECONprms[cullPIN_id][i][minprob_id] = cullPIN_minprobi[i];
-			bm->SUBFLEET_ECONprms[recfish_id][i][minprob_id] = recfish_minprobi[i];
-			bm->SUBFLEET_ECONprms[ptrawlPWN_id][i][minprob_id] = ptrawlPWN_minprobi[i];
-			bm->SUBFLEET_ECONprms[dtrawlFBP_id][i][minprob_id] = dtrawlFBP_minprobi[i];
-			bm->SUBFLEET_ECONprms[midwcZL_id][i][minprob_id] = midwcZL_minprobi[i];
-			bm->SUBFLEET_ECONprms[trapFDE_id][i][minprob_id] = trapFDE_minprobi[i];
-			bm->SUBFLEET_ECONprms[dlineFDE_id][i][minprob_id] = dlineFDE_minprobi[i];
-			bm->SUBFLEET_ECONprms[netFDE_id][i][minprob_id] = netFDE_minprobi[i];
-			bm->SUBFLEET_ECONprms[midwcPWN_id][i][minprob_id] = midwcPWN_minprobi[i];
-			bm->SUBFLEET_ECONprms[mowMA_id][i][minprob_id] = mowMA_minprobi[i];
-			*/
-		}
 
 		for(i=0; i<bm->nbox; i++){
 			/* Area specific tow times (actually representing differential steam times as different distances from port */
