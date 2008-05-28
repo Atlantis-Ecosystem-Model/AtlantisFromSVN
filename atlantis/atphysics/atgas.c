@@ -75,7 +75,7 @@ struct
 
 }  gaslist[] = {
     {"Oxygen", &Oxygen_i, 2e-9, 8000.0, 2e-5},
-    {NULL, NULL, 0.0}
+    {NULL, NULL, 0.0, 0.0, 0.0}
 };
 
 /* Prototypes for routines used here */
