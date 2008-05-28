@@ -66,6 +66,10 @@
 		    21/05/98 JRW/SJW
 		    Corrected an error with the reallocation
 		    of memory for the time units.
+		    
+		    21/05/2008 Bec Gorton
+		    Changed tsEvalXYR to store the value ATT_TEXT(gt) to a local
+		    char * variable before calling strcmpcase to remove a complier warning.
 
     $Id$
 */
@@ -322,6 +326,8 @@ double newt = t;
 	     int coordtypes[MAXNUMCOORDS];
 	     Variable *vx = dfGetVariable(df, x_id);
 	     Variable *vy = dfGetVariable(df, y_id);
+	     char *str;
+	     
 
 	     /* If the x and y coordinate have a single dimension
 	      * only, then we assume the data represents point
@@ -340,6 +346,8 @@ double newt = t;
 
 	        Attribute *gt = dfGetGlobalAttribute(df, "gridtype");
 	        if (gt != NULL) {
+	        	
+	     		str = ATT_TEXT(gt);
 		   char analytic[MAXLINELEN];
 
 		   analytic[0] = 0;
@@ -347,7 +355,7 @@ double newt = t;
 		    * and add this as as an attribute to the x and y
 		    * variables in the datafile structure.
 		    * Always assume cell edge. */
-		   if (strcasecmp(ATT_TEXT(gt), "rectangular") == 0) {
+		   if (strcasecmp(str, "rectangular") == 0) {
 		      Attribute *x0 = dfGetGlobalAttribute(df, "xorigin");
 		      Attribute *y0 = dfGetGlobalAttribute(df, "yorigin");
 		      Attribute *dx = dfGetGlobalAttribute(df, "dx");
@@ -360,7 +368,7 @@ double newt = t;
 			ATT_DOUBLE(rot,0));
 		   }
 
-		   else if (strcasecmp(ATT_TEXT(gt), "polar") == 0) {
+		   else if (strcasecmp(str, "polar") == 0) {
 		      Attribute *x0 = dfGetGlobalAttribute(df, "xorigin");
 		      Attribute *y0 = dfGetGlobalAttribute(df, "yorigin");
 		      Attribute *arc = dfGetGlobalAttribute(df, "arc");

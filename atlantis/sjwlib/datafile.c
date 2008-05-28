@@ -656,7 +656,7 @@ int i;
   */
 Attribute *dfGetAttribute(Datafile *df, Variable *v, const char *name)
 {
-int i;
+	int i;
 
     for (i=0; i<v->na; ++i) {
 	if (strcasecmp(v->attributes[i].name, name) == 0)
@@ -763,7 +763,7 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level)
              Attribute *a = &df->attributes[i];
              fprintf(fp, "Global attribute %d: %s = ", i, a->name);
              if (a->type != AT_TEXT) {
-                for (j=0; j<a->n; ++j) {
+                for (j=0; j<(int)a->n; ++j) {
                    switch (a->type) {
                    case AT_BYTE:
                       fprintf(fp, "%c", ATT_BYTE(a,j));
