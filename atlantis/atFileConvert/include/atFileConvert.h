@@ -1,7 +1,5 @@
 #define elementsof(x)	(sizeof(x)/sizeof(x[0]))
 
-static regmatch_t pmatch[32];
-
 /* File conversion functions */
 typedef struct
 {
