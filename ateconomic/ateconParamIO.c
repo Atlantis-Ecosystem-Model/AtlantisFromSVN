@@ -229,6 +229,7 @@ void SUBFLEET_ECONprmsFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE 
 	for(i=0; i < bm->K_num_subfleet; i++) 
 		bm->SUBFLEET_ECONprms[fisheryIndex][i][paramIndex] = values[i];
 	
+	
 	// Free allocated memory
 	free(values);
 }
