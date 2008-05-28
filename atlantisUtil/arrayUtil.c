@@ -10,13 +10,14 @@
 
 
 
+
 void output1DArray(FILE *fp, double *array, int dim1, char *name)
 {
 	int param;
 
 	for(param = 0; param < dim1; param++)
 	{
-		fprintf(fp, "%s %d %e\n",
+		fprintf(fp, "%s %d %.15e\n",
 			name,
 			param,
 			array[param]);
@@ -40,11 +41,10 @@ void output2DArray(FILE *fp, double **array, int dim1, int dim2, char *name)
 {
 	int i, param;
 
-	printf("output2DArray %s, dim1 = %d. dim2 = %d\n", name, dim1, dim2);
 	for(i=0; i<dim2; i++){
 		for(param = 0; param < dim1; param++)
 		{
-			fprintf(fp, "%s %d %d %e\n",
+			fprintf(fp, "%s %d %d %.15e\n",
 				name,
 				i,
 				param,
@@ -78,7 +78,7 @@ void output3DArray(FILE *fp, double ***array, int dim1, int dim2, int dim3, char
 		for(i=0; i<dim2; i++){
 			for(param = 0; param < dim1; param++)
 			{
-				fprintf(fp, "%s %d %d %d %e\n",
+				fprintf(fp, "%s %d %d %d %.15e\n",
 					name,
 					index,
 					i,
@@ -118,7 +118,7 @@ void output4DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int
 			for(i=0; i<dim2; i++){
 				for(param = 0; param < dim1; param++)
 				{
-					fprintf(fp, "%s %d %d %d %d %e\n",
+					fprintf(fp, "%s %d %d %d %d %.15e\n",
 						name,
 						j,
 						index,
@@ -143,7 +143,7 @@ void output5DArray(FILE *fp, double *****array, int dim1, int dim2, int dim3, in
 			for(i=0; i<dim2; i++){
 				for(param = 0; param < dim1; param++)
 				{
-					fprintf(fp, "%s %d %d %d %d %d %e\n",
+					fprintf(fp, "%s %d %d %d %d %d %.15e\n",
 						name,
 						h,
 						j,

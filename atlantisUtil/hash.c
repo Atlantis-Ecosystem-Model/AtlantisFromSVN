@@ -47,7 +47,7 @@ static int hash_grow(hash *h)
     h->records_count = 0;
 
     // rehash table
-    for (i=0; i < old_recs_length; i++)
+    for (i=0; i < (int)old_recs_length; i++)
         if (old_recs[i].hash && old_recs[i].key)
             hash_add(h, old_recs[i].key, old_recs[i].value);
 
