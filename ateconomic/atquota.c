@@ -562,10 +562,10 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 					demand = 0;
 					/* Deconstructing ids from single sorted array - assuming ids in
 					the sorted array are of the form ns*tnf*(12 - month) + (12 - month)*nf + month - bm->MofY */
-					step1 = (int)(linearPI[sp][idd_id][b] / (nm + small));	/* First step in finding fishery_id and subfleet_id */
-					buyerns = (int)(step1 / (tnf + small));				/* Finding subfleet_id */
+					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b] / (nm + small)));	/* First step in finding fishery_id and subfleet_id */
+					buyerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small)));				/* Finding subfleet_id */
 					buyernf = step1 % tnf;								/* Finding the fishery_id */
-					buyermonth = (int)(linearPI[sp][idd_id][b]) % nm;		/* Finding the month_id */
+					buyermonth = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b])) % nm;		/* Finding the month_id */
 					down_time = bm->SUBFLEET_ECONprms[buyernf][buyerns][down_time_id];
 					max_month_effort = 30.0 * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
 					
@@ -598,10 +598,10 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 				while(supply <= 0 && s >= 0){
 					/* Deconstructing ids from single sorted array - assuming ids in
 					the sorted array are of the form ns*tnf*(12 - month) + (12 - month)*nf + month - bm->MofY */
-					step1 = (int)(linearPI[sp][idd_id][s] / (nm + small));	/* First step in finding fishery_id and subfleet_id */
-					sellerns = (int)(step1 / (tnf + small));			/* Finding subfleet_id */
+					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][s] / (nm + small)));	/* First step in finding fishery_id and subfleet_id */
+					sellerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small)));			/* Finding subfleet_id */
 					sellernf = step1 % tnf;								/* Finding the fishery_id */
-					sellermonth = (int)(linearPI[sp][idd_id][s]) % nm;	/* Finding the month_id */
+					sellermonth = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][s])) % nm;	/* Finding the month_id */
 
 					/* Expected annual quota leftover if no fishing in this month */
 					if((bm->EffortSchedule[sellernf][sellerns][sellermonth][expect_id] > 0) && (bm->MargRent[sellernf][sellerns][sp][sellermonth] < 0)){
@@ -696,8 +696,8 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 				while((supply <= 0) && (s >= 0)){
 					/* Deconstructing ids from single sorted array - assuming ids in
 					the sorted array are of the form ns*tnf*(12 - month) + (12 - month)*nf + month - bm->MofY */
-					step1 = (int)(linearPI[sp][idd_id][s] / (nm + small));	/* First step in finding fishery_id and subfleet_id */
-					sellerns = (int)(step1 / (tnf + small));			/* Finding subfleet_id */
+					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][s] / (nm + small)));	/* First step in finding fishery_id and subfleet_id */
+					sellerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small)));			/* Finding subfleet_id */
 					sellernf = step1 % tnf;								/* Finding the fishery_id */
 
 					/* Use totPlanEffort and totPlanCatch calculated elsewhere */    
@@ -727,10 +727,10 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 					demand = 0;
 					/* Deconstructing ids from single sorted array - assuming ids in
 					the sorted array are of the form ns*tnf*(12 - month) + (12 - month)*nf + month - bm->MofY */
-					step1 = (int)(linearPI[sp][idd_id][b] / (nm + small));	/* First step in finding fishery_id and subfleet_id */
-					buyerns = (int)(step1 / (tnf + small));				/* Finding subfleet_id */
+					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b] / (nm + small)));	/* First step in finding fishery_id and subfleet_id */
+					buyerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small)));				/* Finding subfleet_id */
 					buyernf = step1 % tnf;								/* Finding the fishery_id */
-					buyermonth = (int)(linearPI[sp][idd_id][b]) % nm;	/* Finding the month_id */
+					buyermonth = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b])) % nm;	/* Finding the month_id */
 
 					/* The expected increase in catch by filling the current month */
 					if((max_month_effort - bm->EffortSchedule[buyernf][buyerns][buyermonth][expect_id] >= 1) && (bm->MargRent[buyernf][buyerns][sp][buyermonth] >= 0)){

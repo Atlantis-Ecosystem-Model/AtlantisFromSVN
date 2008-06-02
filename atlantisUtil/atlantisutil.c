@@ -1045,7 +1045,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->tassessstart > bm->tstop)
 		nyr = 1;
 	else
-		nyr = (int)((bm->tstop - bm->tassessstart)/(86400.0 * 365.0) + 1);
+		nyr = (int)floor(ROUNDGUARD + ((bm->tstop - bm->tassessstart)/(86400.0 * 365.0) + 1));
 
 	/* Initialise assessment arrays */
 	bm->EffortRecord = AllocInit3DArrayDouble(2,bm->K_num_fished_sp,nyr, 0.0);

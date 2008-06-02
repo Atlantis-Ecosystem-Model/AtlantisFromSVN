@@ -120,7 +120,7 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 	double SS = MAXDOUBLE;
 	double GRD = 1.2;
 	/* Current year since assessment started */
-	int YrMax = (int)((bm->dt - bm->tassessstart)/(86400.0 * 365.0)); 
+	int YrMax = (int)floor(ROUNDGUARD + ((bm->dt - bm->tassessstart)/(86400.0 * 365.0))); 
 
 	/* Number of dimensions in data arrays to be solved */
 	if((int)(prm_sp)){
@@ -219,7 +219,7 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 		for(Yr=0; Yr<YrMax+1; Yr++){
 			ITData[Yr] = 0;
 			yr_effort = bm->EffortRecord[Yr][sp][survey_id];
-			ipnt = (int)(icnt*drandom(0.0, 1.0) + 1.0);
+			ipnt = (int)floor(ROUNDGUARD + (icnt*drandom(0.0, 1.0) + 1.0));
 			for(age=0; age<bm->K_num_cohorts; age++){
 				ITData[Yr] += (bm->CatchRecord[Yr][sp][age][survey_id] / (yr_effort + small))
 					* exp(BootResu[ipnt]);
@@ -230,9 +230,9 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 
 	/* Determine median, and percentile results for decision support */
 	/* First determine which entry in each list is low, median and high percentile */
-	low_p = (int)(nbs - (bot_pcnt / 100.0) * nbs);
-	med_p = (int)(0.5 * nbs);
-	high_p = (int)(nbs - (top_pcnt / 100.0) * nbs);
+	low_p = (int)floor(ROUNDGUARD + (nbs - (bot_pcnt / 100.0) * nbs));
+	med_p = (int)floor(ROUNDGUARD + (0.5 * nbs));
+	high_p = (int)floor(ROUNDGUARD + (nbs - (top_pcnt / 100.0) * nbs));
 	
 	if(bootstrap > 0){
 		/* Bootstraps to chose between */
@@ -487,7 +487,7 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 	/* Number of dimensions in data arrays to be solved */
 	int Ndim = bm->K_num_cohorts;
 	/* Current year since assessment started */
-	int YrMax = (int)((bm->dt - bm->tassessstart)/(86400.0 * 365.0)); 
+	int YrMax = (int)floor(ROUNDGUARD + ((bm->dt - bm->tassessstart)/(86400.0 * 365.0))); 
 
 	/* Data is loaded in the sampling routines FisheriesRecords() and FishEstimates() */
 	/* Set up base data for the optimisation 
@@ -567,7 +567,7 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 		for(Yr=0; Yr<YrMax+1; Yr++){
 			yr_effort = bm->EffortRecord[Yr][sp][survey_id];
 			for(age=0; age<bm->K_num_cohorts; age++){
-				ipnt = (int)(icnt*drandom(0.0, 1.0) + 1.0);
+				ipnt = (int)floor(ROUNDGUARD + (icnt*drandom(0.0, 1.0) + 1.0));
 				IData[Yr][age] = (bm->CatchRecord[Yr][sp][age][survey_id] / (yr_effort + small))
 					* exp(BootResu[ipnt]);
 			}
@@ -577,9 +577,9 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 
 	/* Determine median, and percentile results for decision support */
 	/* First determine which entry in each list is low, median and high percentile */
-	low_p = (int)(nbs - (bot_pcnt / 100.0) * nbs);
-	med_p = (int)(0.5 * nbs);
-	high_p = (int)(nbs - (top_pcnt / 100.0) * nbs);
+	low_p = (int)floor(ROUNDGUARD + (nbs - (bot_pcnt / 100.0) * nbs));
+	med_p = (int)floor(ROUNDGUARD + (0.5 * nbs));
+	high_p = (int)floor(ROUNDGUARD + (nbs - (top_pcnt / 100.0) * nbs));
 	pchrt = bm->K_num_cohorts-1;
 	
 	if(bootstrap > 0){

@@ -480,7 +480,7 @@ sedbin[3] = Macrophytes
 			/* If all within either the 10cm or 50cm bins without overlapping the transition */
 			if(staysmall || staybig){
 				for(sizeclass=0; sizeclass<bm->K_num_size; sizeclass++);{
-					nextbin = (int)(4 + startbin + sizeclass * numbin);  // 4 is the number of plankton bins
+					nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclass * numbin));  // 4 is the number of plankton bins
 					if(nextbin > pelbinbird-1)
 						nextbin = pelbinbird - 1;
 					for(k=0; k<nbin; k++){
@@ -504,8 +504,8 @@ sedbin[3] = Macrophytes
 
 				sizeclasstransit = 0;
 				for(sizeclass=0; sizeclass<bm->K_num_size-1; sizeclass++);{
-					nextbin = (int)(4 + startbin + sizeclass * numbin);  // 4 is the number of plankton bins
-					nextbinB = (int)(4 + startbin + (sizeclass+1) * numbin);  
+					nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclass * numbin));  // 4 is the number of plankton bins
+					nextbinB = (int)floor(ROUNDGUARD + (4 + startbin + (sizeclass+1) * numbin));  
 					if(nextbin <= pelbinbig && nextbinB > pelbinbig)
 						sizeclasstransit = sizeclass;
 					break;
@@ -513,7 +513,7 @@ sedbin[3] = Macrophytes
 
 				/* All 10cm cases */
 				for(sizeclass=0; sizeclass<sizeclasstransit; sizeclass++);{
-					nextbin = (int)(4 + startbin + sizeclass * numbin);  
+					nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclass * numbin));  
 					for(k=0; k<nbin; k++){
 						bincount = nextbin + k;
 						if(bincount > pelbinbird - 1)
@@ -526,7 +526,7 @@ sedbin[3] = Macrophytes
 				
 				
 				/* Transition case */
-				nextbin = (int)(4 + startbin + sizeclasstransit * numbin);  
+				nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclasstransit * numbin));  
 				for(k=0; k<nbin; k++){
 					bincount = nextbin + k;
 					if(bincount > pelbinbig){
@@ -559,7 +559,7 @@ sedbin[3] = Macrophytes
 				
 				/* All 50cm cases */
 				for(sizeclass=sizeclasstransit+1; sizeclass<bm->K_num_size; sizeclass++);{
-					nextbin = (int)(4 + startbinbig + sizeclass * numbinB);  
+					nextbin = (int)floor(ROUNDGUARD + (4 + startbinbig + sizeclass * numbinB));  
 					for(k=0; k<nbinbig; k++){
 						bincount = nextbin + k;
 						if(bincount > pelbinbird - 1)
@@ -843,7 +843,7 @@ fledge[2x][zone] = proportion reaching weaning
 				} else {
 					step1 = 0.0;
 					/* Note: Using year classes so use agemat * age classsize */
-					matage = (int)(bm->SP_prms[sp][age_mat_id] * bm->SP_prms[sp][AgeClassSize_id]);
+					matage = (int)floor(ROUNDGUARD + (bm->SP_prms[sp][age_mat_id] * bm->SP_prms[sp][AgeClassSize_id]));
 					if(matage > bm->maxage)
 						matage = bm->maxage;
 					for(jj=0; jj<matage; jj++){

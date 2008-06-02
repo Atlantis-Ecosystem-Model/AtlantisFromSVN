@@ -52,7 +52,7 @@ void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
 	int b = 0, k = 0, j = 0, sp = 0, charindx = 0, jj = 0, matage = 0, nt = 0;
 	double step1 = 0, newnums = 0, scalarsum = 0;
 	
-	nt = (int)(bm->dt/86400.0);
+	nt = (int)floor(ROUNDGUARD + (bm->dt/86400.0));
 
 	if( verbose )
 		fprintf(stderr,"Calculating true attribute values\n");
