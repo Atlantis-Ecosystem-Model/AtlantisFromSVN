@@ -85,12 +85,12 @@
 
 
 					17/04/2008 Bec Gorton
-					Added a reference to atTracer.h. 
+					Added a reference to atTracer.h.
 					Also removed the move and migrate indices. These were used to
 					refernence invertebrate arrays - they are no longer needed as the migration
 					arrays have been resized to allow storage for all species regardless of if they
 					migrate or not. A flag is now simply checked before the arrays are referenced.
-					
+
 					12/05/2008 Bec Gorton
 					Added declarations of _isnan, _isfinite and isspace for linux.
 
@@ -106,6 +106,8 @@
 #endif
 
 
+#define ROUNDGUARD 0.00000000000001
+
 #define TRUE		1
 #define FALSE		0
 #define INT_NAN -123456
@@ -113,7 +115,9 @@
 
 /* Type of floating point values for tracers, epi variables */
 #define FPTYPE  double
+#ifndef NAN
 #define NAN		-123456
+#endif
 #define TRUE		1
 #define FALSE		0
 
