@@ -346,9 +346,9 @@ double newt = t;
 
 	        Attribute *gt = dfGetGlobalAttribute(df, "gridtype");
 	        if (gt != NULL) {
-	        	
+	        	char analytic[MAXLINELEN];
 	     		str = ATT_TEXT(gt);
-		   char analytic[MAXLINELEN];
+		   
 
 		   analytic[0] = 0;
 		   /* We have a analytic expression. Determine the type
