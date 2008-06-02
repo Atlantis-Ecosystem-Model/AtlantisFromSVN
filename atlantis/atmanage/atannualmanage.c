@@ -1068,7 +1068,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 			if(SEASON_scale != 1.0)
 				bm->manageindx[fishery_id][mgmtstability_id] = 0;
 
-			new_length = (int)(season_length * SEASON_scale);
+			new_length = (int)floor(ROUNDGUARD + (season_length * SEASON_scale));
+        
 			newfishendday = fishstartday + new_length;
 			/* If season starts in one year and finish in the next */
 			if(newfishendday > 364)

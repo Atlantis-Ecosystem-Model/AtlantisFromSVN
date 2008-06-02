@@ -299,7 +299,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     if (bm->tassessstart > bm->tstop)
         nyr = 1;
     else
-        nyr = (int)((bm->tstop - bm->tassessstart)/(86400.0 * 365.0) + 1.0);
+        nyr = (int)floor(ROUNDGUARD + ((bm->tstop - bm->tassessstart)/(86400.0 * 365.0) + 1.0));
 
     CPUEtrend = (double **)d_alloc2d(nyr,bm->K_num_fished_sp);
 
@@ -321,7 +321,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     X = (double *)d_alloc1d(nk);
     Y = (double *)d_alloc1d(nk);
 
-    nkk = (int)(floor(bm->tstop / 365.0));
+    nkk = (int)floor(ROUNDGUARD + (floor(bm->tstop / 365.0)));
     if (nkk < 1)
         nkk = 1;
     XX = (double *)d_alloc1d(nkk);

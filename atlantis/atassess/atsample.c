@@ -51,7 +51,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 
 	int datain = 0, nt = 0;
 
-	nt = (int)(bm->dt/86400.0);
+	nt = (int)floor(ROUNDGUARD + (bm->dt/86400.0));
 
 	if( verbose )
 		fprintf(stderr,"Assess resources\n");

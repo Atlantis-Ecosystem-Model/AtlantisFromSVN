@@ -340,7 +340,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 				else
 					Age_Now[sp] = StartDay[sp] - 1;
 			} else 
-				Age_Now[sp] = (int)(364.0 * AgeClassSize_sp);
+				Age_Now[sp] = (int)floor(ROUNDGUARD + (364.0 * AgeClassSize_sp));
 
 			if(Age_Now[sp] < 1)
 				Age_Now[sp] = 1;
@@ -451,7 +451,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 						}
 
 						/* Timing of migration out of model domain */
-						mig_window = (int)(min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0)));
+						mig_window = (int)floor(ROUNDGUARD + (min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0))));
 						if(bm->flagrandom){
 							temp3 = drandom(-mig_window, mig_window);
 							if( temp3 < 0.0 )
@@ -581,7 +581,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 			sp_Migrate_Return = (int)(MigrateIO[spmig][i][0][Return_id]);
 
 			if(migrate_sp){
-				mig_window = (int)(min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0)));
+				mig_window = (int)floor(ROUNDGUARD + (min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0))));
 				temp3 = drandom(-mig_window, mig_window);
 				if( temp3 < 0.0 )
 					VarTime3 = (int)(ceil(temp3 - 0.5));
@@ -639,7 +639,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 
 
 		if(migrate_sp){
-			mig_window = (int)(min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0)));
+			mig_window = (int)floor(ROUNDGUARD + (min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0))));
 			temp3 = drandom(-mig_window, mig_window);
 			if( temp3 < 0.0 )
 				VarTime3 = (int)(ceil(temp3 - 0.5));
