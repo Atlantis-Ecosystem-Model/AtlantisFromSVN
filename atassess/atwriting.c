@@ -1,4 +1,6 @@
-/*********************************************************************
+/**************************************************************************//**
+\file 
+\brief Routines to write output
 
     File:           atwriting.c
     
@@ -32,9 +34,11 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
+/**************************************************************************//**
+ *	\brief This writes out all the sample output
+ *
+ *****************************************************************************/
 void WriteIndexOut(MSEBoxModel *bm, int ij)
-/* This writes out all the sample output
-*/
 {
     static FILE *stocknumfp = NULL;
 	static FILE *stockepfp = NULL;
@@ -178,9 +182,12 @@ void WriteIndexOut(MSEBoxModel *bm, int ij)
 }
 
 
-/******************* Stock information ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise stock information file
+ *
+ *****************************************************************************/
 FILE * initStockNumFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -210,6 +217,11 @@ FILE * initStockNumFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the stock information file
+ *
+ *****************************************************************************/
 void writeStockNums(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0, k = 0;
@@ -243,9 +255,12 @@ void writeStockNums(FILE *fid, MSEBoxModel *bm, int ij)
 
 	return;
 }
-
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise stock EP information file
+ *
+ *****************************************************************************/
 FILE * initStockEPFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -268,7 +283,11 @@ FILE * initStockEPFile(MSEBoxModel *bm)
     /* Return file pointer */
     return(fid);
 }
-
+/**************************************************************************//**
+ *
+ *	\brief Routine to write out the data to the EP stock information file
+ *
+ *****************************************************************************/
 void writeStockEP(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0, k = 0;
@@ -297,8 +316,12 @@ void writeStockEP(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the stock Sz information file
+ *
+ *****************************************************************************/
 FILE * initStockSzFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -322,6 +345,11 @@ FILE * initStockSzFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write out data to the stock size information file
+ *
+ *****************************************************************************/
 void writeStockSize(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0, k = 0;
@@ -350,8 +378,12 @@ void writeStockSize(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the stock F information file
+ *
+ *****************************************************************************/
 FILE * initStockFFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -381,6 +413,11 @@ FILE * initStockFFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write out data to the stock F information file
+ *
+ *****************************************************************************/
 void writeStockF(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0, k = 0;
@@ -415,10 +452,12 @@ void writeStockF(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Individual information ***********************/
-FILE *
-initIndividFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise individual stock information file
+ *
+ *****************************************************************************/
+FILE *initIndividFile(MSEBoxModel *bm)
 {
     FILE *fid;
     char *fname = "individinfo.txt";
@@ -434,6 +473,11 @@ initIndividFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the individual stock information file
+ *
+ *****************************************************************************/
 void writeIndivids(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0, k = 0, sp = 0;
@@ -469,9 +513,12 @@ void writeIndivids(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Agelength Keys ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Age Length stock information file
+ *
+ *****************************************************************************/
 FILE * initAgeFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "ageinfo.txt";
@@ -487,6 +534,11 @@ FILE * initAgeFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Age Length stock information file
+ *
+ *****************************************************************************/
 void writeAges(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0, k = 0, sp = 0;
@@ -522,9 +574,12 @@ void writeAges(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Physical and nutrient information ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the physical and nutrient information file
+ *
+ *****************************************************************************/
 FILE * initPhysFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "physinfo.txt";
@@ -540,6 +595,11 @@ FILE * initPhysFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the physical and nutrient information file
+ *
+ *****************************************************************************/
 void writePhyss(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -569,10 +629,12 @@ void writePhyss(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-
-/******************* Invertebrate biomass information ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Invertebrate Biomass information file
+ *
+ *****************************************************************************/
 FILE * initBiomFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -593,6 +655,11 @@ FILE * initBiomFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Invertebrate Biomass information file
+ *
+ *****************************************************************************/
 void writeBioms(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -623,9 +690,12 @@ void writeBioms(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Invertebrate catch information ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Invertebrate Catch information file
+ *
+ *****************************************************************************/
 FILE * initCatchFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i, sp;
     FILE *fid;
@@ -659,6 +729,11 @@ FILE * initCatchFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Invertebrate Biomass information file
+ *
+ *****************************************************************************/
 void writeCatchs(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0, sp = 0;
@@ -690,9 +765,12 @@ void writeCatchs(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Invertebrate production information ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Invertebrate Production information file
+ *
+ *****************************************************************************/
 FILE * initProdFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -713,6 +791,11 @@ FILE * initProdFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Invertebrate Production  information file
+ *
+ *****************************************************************************/
 void writeProds(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -740,9 +823,12 @@ void writeProds(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Invertebrate consumption information ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Invertebrate Consumption information file
+ *
+ *****************************************************************************/
 FILE * initEatFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -763,6 +849,12 @@ FILE * initEatFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Invertebrate Consumption information file
+ *
+ *****************************************************************************/
 void writeEats(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -790,9 +882,12 @@ void writeEats(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Inshore diet matrix ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Inshore Data Matrix information file
+ *
+ *****************************************************************************/
 FILE * initinDietFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -813,6 +908,11 @@ FILE * initinDietFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Inshore Data Matrix information file
+ *
+ *****************************************************************************/
 void writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, double **indiet)
 {
     int j = 0, i = 0;
@@ -843,9 +943,12 @@ void writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, double **indiet)
 	return;
 }
 
-/******************* Offshore diet matrix ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Offshore Data Matrix information file
+ *
+ *****************************************************************************/
 FILE * initoffDietFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -866,6 +969,12 @@ FILE * initoffDietFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Offshore Data Matrix information file
+ *
+ *****************************************************************************/
 void writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, double **offdiet)
 {
     int j = 0, i = 0;
@@ -896,9 +1005,12 @@ void writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, double **offdiet)
 	return;
 }
 
-/******************* Trophic level information ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Trophic level information file
+ *
+ *****************************************************************************/
 FILE * initTLFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -919,6 +1031,12 @@ FILE * initTLFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Trophic level information file
+ *
+ *****************************************************************************/
 void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, double **tl)
 {
     int j = 0;
@@ -968,9 +1086,12 @@ void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, double **tl)
 	return;
 }
 
-/******************* Discard indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Discard information file
+ *
+ *****************************************************************************/
 FILE * initDiscardFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "discardindex.txt";
@@ -986,6 +1107,11 @@ FILE * initDiscardFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Discard information file
+ *
+ *****************************************************************************/
 void writeDiscards(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0;
@@ -1010,9 +1136,13 @@ void writeDiscards(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* PBR indices ***********************/
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the PBR indices information file
+ *
+ *****************************************************************************/
 FILE * initPbrFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -1033,6 +1163,12 @@ FILE * initPbrFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Discard information file
+ *
+ *****************************************************************************/
 void writePbrs(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -1062,9 +1198,13 @@ void writePbrs(FILE *fid, MSEBoxModel *bm, int ij)
 
 	return;
 }
-/******************* Biomass size spectra indices ***********************/
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Biomass size spectra indices file
+ *
+ *****************************************************************************/
 FILE * initBinbiomFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "biombinindex.txt";
@@ -1080,6 +1220,11 @@ FILE * initBinbiomFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Biomass size spectra indices file
+ *
+ *****************************************************************************/
 void writeBinbioms(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -1110,9 +1255,12 @@ void writeBinbioms(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Abundance size spectra indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Abundance size spectra indices file
+ *
+ *****************************************************************************/
 FILE * initBinabundFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "abundbinindex.txt";
@@ -1128,6 +1276,12 @@ FILE * initBinabundFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Abundance size spectra indices file
+ *
+ *****************************************************************************/
 void writeBinabunds(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -1156,9 +1310,12 @@ void writeBinabunds(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* ABC curve indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the ABC curve indices file
+ *
+ *****************************************************************************/
 FILE * initAbcFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "abcindex.txt";
@@ -1177,6 +1334,11 @@ FILE * initAbcFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the ABC curve indices file
+ *
+ *****************************************************************************/
 void writeAbcs(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -1216,9 +1378,12 @@ void writeAbcs(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Coefficient of Variation indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Coefficient of Variation indices file
+ *
+ *****************************************************************************/
 FILE * initCvtFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "cvtindex.txt";
@@ -1234,6 +1399,12 @@ FILE * initCvtFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Coefficient of Variation indices file
+ *
+ *****************************************************************************/
 void writeCvts(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0;
@@ -1261,9 +1432,12 @@ void writeCvts(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Diversity indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise Diversity indices file
+ *
+ *****************************************************************************/
 FILE * initDivFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "divindex.txt";
@@ -1279,6 +1453,11 @@ FILE * initDivFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Diversity indices file
+ *
+ *****************************************************************************/
 void writeDivs(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -1307,9 +1486,12 @@ void writeDivs(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Habitat complexity indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Habitat complexity indices file
+ *
+ *****************************************************************************/
 FILE * initHabFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "habindex.txt";
@@ -1325,6 +1507,11 @@ FILE * initHabFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Habitat complexity indices file
+ *
+ *****************************************************************************/
 void writeHabs(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -1332,7 +1519,6 @@ void writeHabs(FILE *fid, MSEBoxModel *bm, int ij)
 	if( verbose > 1)
 		fprintf(stderr,"Write habitat information\n");    
 
-	
 	for(z=0; z<bm->nfzones+1; z++){
 		
 		/* Write Time */
@@ -1353,9 +1539,12 @@ void writeHabs(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Reproductive success indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Reproductive success indices file
+ *
+ *****************************************************************************/
 FILE * initFledgeFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -1383,6 +1572,12 @@ FILE * initFledgeFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Reproductive success indices file
+ *
+ *****************************************************************************/
 void writeFledges(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -1411,9 +1606,12 @@ void writeFledges(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Monbet indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Monbet indices file
+ *
+ *****************************************************************************/
 FILE * initMonbetFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "monbetindex.txt";
@@ -1429,6 +1627,12 @@ FILE * initMonbetFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Monbet indices file
+ *
+ *****************************************************************************/
 void writeMonbets(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -1457,9 +1661,13 @@ void writeMonbets(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* PD ratio indices ***********************/
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the PD ratio indices file
+ *
+ *****************************************************************************/
 FILE * initPdFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "pdindex.txt";
@@ -1475,6 +1683,11 @@ FILE * initPdFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the PD ratio indices file
+ *
+ *****************************************************************************/
 void writePds(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -1505,9 +1718,12 @@ void writePds(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* NPP/B indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the NPP/B indices file
+ *
+ *****************************************************************************/
 FILE * initNppbFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "nppbindex.txt";
@@ -1523,6 +1739,12 @@ FILE * initNppbFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the NPP/B indices file
+ *
+ *****************************************************************************/
 void writeNppbs(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0;
@@ -1550,9 +1772,12 @@ void writeNppbs(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Average Trophic Level indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Average Trophic Level indices file
+ *
+ *****************************************************************************/
 FILE * initAvgtlFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "avgtlindex.txt";
@@ -1568,6 +1793,12 @@ FILE * initAvgtlFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Average Trophic Level indices file
+ *
+ *****************************************************************************/
 void writeAvgtls(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -1596,9 +1827,13 @@ void writeAvgtls(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Trophic spectra indices ***********************/
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Trophic spectra indices indices file
+ *
+ *****************************************************************************/
 FILE * initTrophSpectraFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "trophspecindex.txt";
@@ -1614,6 +1849,12 @@ FILE * initTrophSpectraFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Trophic spectra indices indices file
+ *
+ *****************************************************************************/
 void writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0, k = 0;
@@ -1646,9 +1887,12 @@ void writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Population fractions as indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Population fractions as indices file
+ *
+ *****************************************************************************/
 FILE * initPopFractFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -1669,6 +1913,12 @@ FILE * initPopFractFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Population fractions as indices file
+ *
+ *****************************************************************************/
 void writePopFracts(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0, i = 0, j = 0;
@@ -1698,9 +1948,12 @@ void writePopFracts(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Network indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Network indices file
+ *
+ *****************************************************************************/
 FILE * initNetwkFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "netwkindex.txt";
@@ -1716,6 +1969,11 @@ FILE * initNetwkFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Network indices file
+ *
+ *****************************************************************************/
 void writeNetwkInfos(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0, i = 0;
@@ -1744,9 +2002,12 @@ void writeNetwkInfos(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* System Omnivory indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the System Omnivory indices file
+ *
+ *****************************************************************************/
 FILE * initSoiFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "soiindex.txt";
@@ -1762,6 +2023,12 @@ FILE * initSoiFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the System Omnivory indices file
+ *
+ *****************************************************************************/
 void writeSois(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0;
@@ -1789,10 +2056,13 @@ void writeSois(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Omnivory index information ***********************/
-FILE * initOiFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
-{
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Omnivory index information file
+ *
+ *****************************************************************************/
+FILE * initOiFile(MSEBoxModel *bm){
 	int i = 0;
     FILE *fid;
     char *fname = "oiinfo.txt";
@@ -1811,7 +2081,11 @@ FILE * initOiFile(MSEBoxModel *bm)
     /* Return file pointer */
     return(fid);
 }
-
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Omnivory index information file
+ *
+ *****************************************************************************/
 void writeOis(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0;
@@ -1861,9 +2135,13 @@ void writeOis(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Mortality ***********************/
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Mortality information file
+ *
+ *****************************************************************************/
 FILE * initMortFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
 	int i = 0;
     FILE *fid;
@@ -1884,6 +2162,11 @@ FILE * initMortFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Mortality information file
+ *
+ *****************************************************************************/
 void writeMorts(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int j = 0, z = 0;
@@ -1911,9 +2194,12 @@ void writeMorts(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Total biomass indices ***********************/
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Total biomass indices information file
+ *
+ *****************************************************************************/
 FILE * initTotBiomFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "totbiomindex.txt";
@@ -1929,6 +2215,12 @@ FILE * initTotBiomFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write data to the Total biomass indices information file
+ *
+ *****************************************************************************/
 void writeTotBioms(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0, j = 0;
@@ -1957,9 +2249,13 @@ void writeTotBioms(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/******************* Maximum length caught information ***********************/
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the Maximum length caught information information file
+ *
+ *****************************************************************************/
 FILE * initMaxLFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "maxlinfo.txt";
@@ -1975,6 +2271,11 @@ FILE * initMaxLFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to write out data to the Maximum length caught information information file
+ *
+ *****************************************************************************/
 void writeMaxLs(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int z = 0, i = 0;
@@ -2003,9 +2304,15 @@ void writeMaxLs(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write out data to the diet out information file
+ *
+ *	This writes out all the sample output - don't write sampled diet out
+ *
+ *****************************************************************************/
 void WriteDietOut(MSEBoxModel *bm, int ij)
-/* This writes out all the sample output - don't write sampled diet out
-*/
 {
 	static FILE *indietfp = NULL;
 	static FILE *offdietfp = NULL;
@@ -2032,15 +2339,12 @@ void WriteDietOut(MSEBoxModel *bm, int ij)
 	return;
 }
 
-
-
-/**************************************************************************************
-Write out results of this assessment
-*/
-
+/**************************************************************************//**
+ *	Write out results of this assessment
+ *	This writes out all the sample output
+ *
+ ******************************************************************************/
 void WriteAssessOut(MSEBoxModel *bm, int ij)
-/* This writes out all the sample output
-*/
 {
     static FILE *assessfp = NULL;
 
@@ -2057,9 +2361,11 @@ void WriteAssessOut(MSEBoxModel *bm, int ij)
 	return;
 }
 
-
+/**************************************************************************//**
+ *	Initialise assess output file
+ *
+ ******************************************************************************/
 FILE * initAssessFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "assessinfo.txt";
@@ -2082,6 +2388,10 @@ FILE * initAssessFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *	Write out data to the assess output file
+ *
+ ******************************************************************************/
 void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij)
 {
     int sp = 0, k = 0, indx = 0, assess_flag_sp = 0;
@@ -2115,13 +2425,13 @@ void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij)
 	return;
 }
 
-/**************************************************************************************
-Write out random numbers
-*/
-
+/**************************************************************************//**
+ *
+ *	\brief Write out random number
+ *	This writes out all of the random numbers generated for use in the sampling and assesment model
+ *
+ *****************************************************************************/
 void WriteRandom(MSEBoxModel *bm, int numyr, int numsamples)
-/* This writes out all of the random numbers generated for use in the sampling and assesment model
-*/
 {
     static FILE *randoutfp = NULL;
 
@@ -2138,9 +2448,12 @@ void WriteRandom(MSEBoxModel *bm, int numyr, int numsamples)
 	return;
 }
 
-
+/**************************************************************************//**
+ *
+ *	\brief Initialise the random number information file
+ *
+ *****************************************************************************/
 FILE * initRandFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char *fname = "rand_num_log.txt";
@@ -2156,6 +2469,11 @@ FILE * initRandFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Write out the random numbers to the initialise output file.
+ *
+ *****************************************************************************/
 void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples)
 {
     int b = 0, i = 0, sp = 0;
@@ -2192,7 +2510,5 @@ void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples)
 		}
 		fprintf(fid,"\n");
 	}
-
-
 	return;
 }
