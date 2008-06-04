@@ -1,4 +1,6 @@
-/************************************************************************************
+/**************************************************************************//**
+\file
+\brief C file for helpful math routines for economic models for Atlantis
 
    File:	ateconhelp.c
    Author:	Beth Fulton
@@ -6,7 +8,7 @@
    Purpose:	C file for helpful math routines for economic models for Atlantis
    Revisions: 25/10/2005 Created the file
 
-******************************************************************************************/
+******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -22,15 +24,21 @@
 					(= M in numerical recipes code) */
 #define NSTACK 50 /* The required auxiliary storage */
 
-/*****************************************************************************************
-Sorting algorithm to sort quota holders based on profitability - from numerical recipes for C
-
-  x is the array to sort 
-  bx and cx are the arrays to simultaneously rearrage based on the sort
-  n is the dimension 
-  ascendflag is a binary flag defining kind of sort to perform (ascending or descending)
-  
-*/
+/**************************************************************************//**
+ * \brief Sorting algorithm to sort quota holders based on profitability 
+ *	- from numerical recipes for C
+ * 
+ *	Modified from quicksort in numerical recipes so its base 0 
+ *	(not 1 like in the book) and replaced l=1 with simple referral to zero without
+ *
+ *	@param x is the array to sort 
+ *  @param bbx and 
+ *	@param ccx are the arrays to simultaneously rearrage based on the sort
+ *	@param n is the dimension 
+ *	@ param ascendflag is a binary flag defining kind of sort to perform 
+ *	(ascending or descending)
+ *
+ *****************************************************************************/
 void quicksort_dir(double *x, double *bbx, double *ccx, int n, int ascendflag)
 /* Modified from quicksort in numerical recipes so its base 0 (not 1 like in the book)
 and replaced l=1 with simple referral to zero without
@@ -153,4 +161,3 @@ and replaced l=1 with simple referral to zero without
 
 	return;
 }
-

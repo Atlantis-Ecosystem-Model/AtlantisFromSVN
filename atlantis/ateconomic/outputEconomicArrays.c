@@ -1,3 +1,11 @@
+/**************************************************************************//**
+\file
+\brief Functions used to output the economic data arrays to given output files
+
+
+
+******************************************************************************/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>

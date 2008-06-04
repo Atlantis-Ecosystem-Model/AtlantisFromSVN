@@ -1,4 +1,6 @@
-/************************************************************************************
+/**************************************************************************//**
+\file
+\brief 	C file for output of economic indicators and information for Atlantis
 
    File:	ateconio.c
    Author:	Beth Fulton
@@ -8,7 +10,7 @@
 
 			  19/10/2006 Added output of bm->Trades[][]
 
-******************************************************************************************/
+******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -19,9 +21,11 @@
 #include <atlog.h>
 #include "ateconomic.h"
 
-/****************************************************************************************
-Write out economic indicators per subfleet
-*/
+/**************************************************************************//**
+ *	
+ *	\brief Write out economic indicators per subfleet
+ *
+ *****************************************************************************/
 
 void Output_Econ_Indx(MSEBoxModel *bm)
 {
@@ -40,8 +44,11 @@ void Output_Econ_Indx(MSEBoxModel *bm)
 	return;
 }
 
+/**************************************************************************//**
+ * \brief Routine to initialise fishery performance measure information file 
+ *
+ *****************************************************************************/
 FILE * initEconIndFile(MSEBoxModel *bm)
-/* Routine to initialise fishery performance measure information file */
 {
     FILE *fid;
     char fname[BMSLEN];
@@ -94,9 +101,10 @@ void writeEconInd(FILE *fid, MSEBoxModel *bm)
 	return;
 }
 
-/****************************************************************************************
-Effort schedule reporting
-*/
+/**************************************************************************//**
+ * \brief Effort schedule reporting
+ *
+ *****************************************************************************/
 void Output_EffortSchedule(MSEBoxModel *bm)
 {
 	static FILE *efftschedfp = NULL;
@@ -131,8 +139,11 @@ void Output_RealisedSchedule(MSEBoxModel *bm)
 	return;
 }
 
+/**************************************************************************//**
+ *	\brief Routine to initialise effort schedule reporting file 
+ *
+ *****************************************************************************/
 FILE * initEffortScheduleFile(MSEBoxModel *bm)
-/* Routine to initialise effort schedule reporting file */
 {
     FILE *fid;
     char fname[BMSLEN];
@@ -152,8 +163,12 @@ FILE * initEffortScheduleFile(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+*
+*	\brief Routine to initialise effort schedule reporting file 
+*
+******************************************************************************/
 FILE * initRealEffortScheduleFile(MSEBoxModel *bm)
-/* Routine to initialise effort schedule reporting file */
 {
     FILE *fid;
     char fname[BMSLEN];
@@ -238,9 +253,11 @@ void writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm)
 	return;
 }
 
-/****************************************************************************************
-Quota trade reporting
-*/
+/**************************************************************************//**
+ *
+ *	\brief Quota trade reporting
+ *
+ *****************************************************************************/
 void Output_Trades(MSEBoxModel *bm)
 {
 	static FILE *tradefp = NULL;
@@ -258,9 +275,11 @@ void Output_Trades(MSEBoxModel *bm)
 	return;
 }
 
-
+/**************************************************************************//**
+ *	\brief Routine to initialise effort schedule reporting file 
+ *
+ *****************************************************************************/
 FILE * initTradesFile(MSEBoxModel *bm)
-/* Routine to initialise effort schedule reporting file */
 {
     FILE *fid;
     char fname[BMSLEN];
@@ -302,9 +321,11 @@ void writeTrades(FILE *fid, MSEBoxModel *bm)
 	return;
 }
 
-/*****************************************************************************************
-Economic performance measures output
-*/
+/**************************************************************************//**
+ *	
+ *	\brief Economic performance measures output
+ *
+ *****************************************************************************/
 void Output_Econ_Meas(MSEBoxModel *bm)
 {
 	static FILE *anneconfp = NULL;
@@ -320,9 +341,12 @@ void Output_Econ_Meas(MSEBoxModel *bm)
 	writeEconMeas(anneconfp, bm);
 	return;
 }
-
+/**************************************************************************//**
+ *	
+ *	\brief Routine to initialise fishery performance measure information file 
+ *
+ *****************************************************************************/
 FILE * initEconMeasFile(MSEBoxModel *bm)
-/* Routine to initialise fishery performance measure information file */
 {
     FILE *fid;
     char fname[BMSLEN];
@@ -372,9 +396,11 @@ void writeEconMeas(FILE *fid, MSEBoxModel *bm)
 	return;
 }
 
-/*****************************************************************************************
-Port indices output
-*/
+/**************************************************************************//**
+ *
+ *	\brief Port indices output
+ *
+ *****************************************************************************/
 void Update_Port_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
 	int porti = 0;
@@ -403,8 +429,12 @@ void Output_Port_Meas(MSEBoxModel *bm)
 	return;
 }
 
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise fishery performance measure information file 
+ *
+ *****************************************************************************/
 FILE * initPortMeasFile(MSEBoxModel *bm)
-/* Routine to initialise fishery performance measure information file */
 {
     FILE *fid;
     char fname[BMSLEN];

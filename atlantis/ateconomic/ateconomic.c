@@ -1,4 +1,6 @@
-/************************************************************************************
+/**************************************************************************//**
+ \file
+ \brief C file for economic models for Atlantis
 
    File:	ateconomic.c
    Author:	Beth Fulton
@@ -13,7 +15,7 @@
 			  14-04-2008 Beth Fulton
 				Moved bm->SUBFLEET_ECONprms weekly reinitialisation into the ns loop
 
-******************************************************************************************/
+******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -24,9 +26,11 @@
 #include <atlog.h>
 #include "ateconomic.h"
 
-/******************************************************************************************
-Boxmodel annual economic routines
-*/
+/**************************************************************************//**
+ *
+ *	\brief Boxmodel annual economic routines
+ *
+ *****************************************************************************/
 void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, regid = 0;
@@ -74,9 +78,11 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/******************************************************************************************
-Boxmodel economic routines
-*/
+/**************************************************************************//**
+ *	
+ *	\brief Boxmodel economic routines
+ *
+ *****************************************************************************/
 void Economics(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0;
@@ -100,9 +106,9 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 		Economic_Indicators(bm, llogfp);
 		Update_Econ_Indx(bm, llogfp);
 
-	/* Update other economic and social concerns - not needed in first month as already done
+		/* Update other economic and social concerns - not needed in first month as already done
 		in Annual_Economics()
-	*/
+		*/
 		if(bm->TofY)
 			Economic_Response(bm, llogfp);
 	}
@@ -129,7 +135,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 	if((trip_on || bm->newweek) && bm->flagday){
 		Quota_trade(bm, llogfp);
 
-	/** Calculate final realised effort allocation **/
+		/** Calculate final realised effort allocation **/
 		Allocate_Final_Effort(bm, llogfp);
 	}
 
@@ -161,5 +167,3 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 
 	return;
 }
-
-
