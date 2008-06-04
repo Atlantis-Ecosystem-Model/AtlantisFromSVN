@@ -1,4 +1,6 @@
-/************************************************************************************
+/**************************************************************************//**
+\file
+\brief C file for economic models for Atlantis
 
    File:	ateconindicator.c
    Author:	Beth Fulton
@@ -14,7 +16,7 @@
 				in Dynamic_Econ_Indicators() as costs already
 				included in calculation of the revenue term.
 
-******************************************************************************************/
+******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -25,9 +27,10 @@
 #include <atlog.h>
 #include "ateconomic.h"
 
-/******************************************************************************************
-Boxmodel economic indicators and statistics calculator
-*/
+/**************************************************************************//**
+ *	\brief Boxmodel economic indicators and statistics calculator
+ *
+ *****************************************************************************/
 void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, flageconind = 0;
@@ -88,14 +91,16 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/*******************************************************************************************
-Simple functional responses mapping economic response to ecological indicators changes
-- data (in delphic sense) from Gerry Geen and Tom Kompas (ABARE)
-
-Returns relative (normalised) indicators
-
-Multiplicative and additive options given
-*/
+/**************************************************************************//**
+ *																			
+ *	\brief Simple functional responses mapping economic response to ecological 
+ *	indicators changes - data (in delphic sense) from Gerry Geen and Tom Kompas (ABARE)
+ *
+ *	@return Returns relative (normalised) indicators
+ *
+ *	Multiplicative and additive options given
+ *
+ *****************************************************************************/
 void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
 	int flageconindtype = 0, ne = 0, eind = 0, neh = 0, nehind = 0;
@@ -170,11 +175,12 @@ void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	return;
 }
 
-/*****************************************************************************
-Indicator calculator that returns the final value. The general form of functional
-response is implemented here and parameters stored in SUBFLEET_ECONprms and
-ECON_INDprms arrays
-*/
+/**************************************************************************//**
+ * \brief Indicator calculator that returns the final value. The general form 
+ *	of functional response is implemented here and parameters stored in 
+ *	SUBFLEET_ECONprms and ECON_INDprms arrays
+ *
+ *****************************************************************************/
 double EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id)
 {
 	double ans = 0, val = 0, e_b = 0, e_m = 0;
@@ -213,11 +219,13 @@ double EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharv
 }
 
 
-/*******************************************************************************************
-Dynamic economic indicator calculation based on simple equations relating costs and prices
-
-Returns relative (normalised) indicators
-*/
+/**************************************************************************//**
+ *	\brief Dynamic economic indicator calculation based on simple equations 
+ *	relating costs and prices
+ *
+ *	@returns relative (normalised) indicators
+ *
+ *****************************************************************************/
 void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
 	int flagfcmpa = 0, ij = 0, flagchangeON = 0, Num_changes = 0, i = 0, nid = 0, tierid = 0, sp = 0, spp_id = 0, do_debug = 0;
@@ -479,9 +487,12 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	return;
 }
 
-/*****************************************************************************************
-Indicator calculations based on expected values rather than on going values (as in model by Rich Little)
-*/
+/**************************************************************************//**
+*
+*	\brief Indicator calculations based on expected values rather than on going 
+*	values (as in model by Rich Little)
+*
+******************************************************************************/
 void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
 	int sp = 0;
@@ -527,9 +538,11 @@ void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	return;
 }
 
-/*******************************************************************************************
-Profit dependent indicator calculations
-*/
+/**************************************************************************//**
+ *	
+ *	\brief Profit dependent indicator calculations
+ *
+ *****************************************************************************/
 void Profit_Dependent_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
 	double boat_cash = bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id];
@@ -553,9 +566,11 @@ void Profit_Dependent_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	return;
 }
 
-/*****************************************************************************************
-Economic performance measures - update and output
-*/
+/**************************************************************************//**
+ *
+ *	\brief Economic performance measures - update and output
+ *
+ */
 void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, ij = 0, flagrecfish = 0;
@@ -583,41 +598,41 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 		bm->econindx[nf][fleetnum_id] = bm->FISHERYprms[nf][nvessel_id];
 
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-		/* If no boats in the subfleet currently skip ahead */
+			/* If no boats in the subfleet currently skip ahead */
 			if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
 				continue;
 			}
 
-		/* Fleet changes */
+			/* Fleet changes */
 			bm->econindx[nf][fleet_switch_id] += boats_free[nf][ns];
 
-		/* Average boat size */
+			/* Average boat size */
 			bm->econindx[nf][avgboatsze_id] += bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] 
 				* bm->SUBFLEET_ECONprms[nf][ns][nboat_id] / (bm->FISHERYprms[nf][nvessel_id] + small);
 
-		/* Rent (profit) */
+			/* Rent (profit) */
 			bm->econindx[nf][overallrent_id] += tot_marg_rent[nf][ns];
 
-		/* Gross value */
+			/* Gross value */
 			bm->econindx[nf][GrossVal_id] += bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id];
 
-		/* Boat cash */
+			/* Boat cash */
 			bm->econindx[nf][SubfleetCash_id] += bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id];
 
-		/* Leased quota value - only if commercial */
+			/* Leased quota value - only if commercial */
 			if(!flagrecfish)
 				bm->econindx[nf][LeaseVal_id] += bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id];
 			else
 				bm->econindx[nf][LeaseVal_id] = 0;
 
-		/* Return on investment */
+			/* Return on investment */
 			bm->econindx[nf][InvestReturn_id] += bm->SUBFLEET_ECONprms[nf][ns][invest_return_ind_id];
 
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		/* Revenue per tonne */
+				/* Revenue per tonne */
 				totcatch += bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
 
-		/* Trading extent */
+				/* Trading extent */
 				prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
 				prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
 
@@ -647,4 +662,3 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 	}
 	return;
 }
-

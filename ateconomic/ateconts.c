@@ -1,4 +1,6 @@
-/*************************************************************************************
+/**************************************************************************//**
+\file
+\brief Routines dealing with economic time series for use by numerical models
 
     File:           ateconts.c
     
@@ -15,7 +17,7 @@
     
     Revisions:      2/5/2006 Created using atfisheriests.c
 
-****************************************************************************************/
+******************************************************************************/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,18 +26,18 @@
 #include <sjwlib.h>
 #include "ateconomic.h"
 
-/**************************************************************************************
- Reads a list of time series of economic statistics (e.g. GDP) from an ascii file.
-  * The time series are specified as shown below.
-  * econtsnn means ts followed by the integer box number time series is in nn
-  * (with the minimum number of digits needed).
-  * Here, S is a string (which must not contain whitespace),
-  * N is an integer and X, Y, Z and A are floating point
-  * numbers.
-  * 
-  * This routine depends on the existence of a global variable:
-  * verbose -   Sets level of messages printed
-  * 
+/**************************************************************************//**
+ *	\brief Reads a list of time series of economic statistics (e.g. GDP) from an ascii file.
+ *	The time series are specified as shown below.
+ *	econtsnn means ts followed by the integer box number time series is in nn
+ *  (with the minimum number of digits needed).
+ *  Here, S is a string (which must not contain whitespace),
+ *  N is an integer and X, Y, Z and A are floating point
+ *  numbers.
+ * 
+ *  This routine depends on the existence of a global variable:
+ *  verbose -   Sets level of messages printed
+ * 
 \begin{verbatim
 # Parameters for each fisheries time series
 # Point source/sink name

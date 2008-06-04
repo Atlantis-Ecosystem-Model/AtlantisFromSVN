@@ -1,4 +1,6 @@
-/************************************************************************************
+/**************************************************************************//**
+\file
+\brief C file for economic models for Atlantis
 
    File:	atquota.c
    Author:	Beth Fulton
@@ -12,7 +14,7 @@
 			8/9/2006 Put in test on boatcatch so only species actually caught taken
 			  into profit and cost calculations. 
 
-******************************************************************************************/
+******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -23,10 +25,14 @@
 #include <atlog.h>
 #include "ateconomic.h"
 
-/********************************************************************************************
-Get monthly price of each species in the markets - either major domestic or export markets.
-Currently two markets used - FIX will have to redo weighting prm storage if > markets.
-*/
+/**************************************************************************//**
+ *																			
+ *	\brief Get monthly price of each species in the markets - either major 
+ *	domestic or export markets.
+ *
+ *	Currently two markets used - FIX will have to redo weighting prm storage if > markets.
+ *
+ *****************************************************************************/
 void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 {
 	int sp = 0, nmarket = 0, ts_id = 0, nf = 0, spp_id = 0, do_debug = 0;
@@ -109,9 +115,11 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 }
 
 
-/******************************************************************************************
-Calculate relative profit margin associated with each species
-*/
+/**************************************************************************//**
+ *
+ *	\brief Calculate relative profit margin associated with each species
+ *
+ *****************************************************************************/
 void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 {
 	int sp = 0, nf = 0, ns = 0, spp_id = 0, do_debug = 0;
@@ -214,9 +222,11 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/********************************************************************************************
-Get overall quota prices
-*/
+/**************************************************************************//**
+ *
+ *	\brief Get overall quota prices
+ *
+ *****************************************************************************/
 void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 { 
 	int nf = 0, ns = 0, sp = 0, mth = 0, spp_id = 0, in_quota = 0;
@@ -367,9 +377,11 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/********************************************************************************************
-Get total value for use in revenue calculations
-*/
+/**************************************************************************//**
+ *
+ *	\brief Get total value for use in revenue calculations
+ *
+ *****************************************************************************/
 void Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, spp_id = 0;
@@ -404,9 +416,11 @@ void Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/******************************************************************************************
-Boxmodel quota trading model - based on Rich Little's quota model
-*/
+/**************************************************************************//**
+ *	
+ *	\brief Boxmodel quota trading model - based on Rich Little's quota model
+ *
+ *****************************************************************************/
 void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, checkmonth = 0, sp = 0, month = 0, quota_sp = 0, b = 0, s = 0, step1 = 0, buyernf = 0, buyerns = 0,
@@ -1063,9 +1077,11 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 }
 
 
-/************************************************************************************************************* 
-Routine to trade quota
-*/ 
+/**************************************************************************//**
+ *
+ *	\brief Routine to trade quota
+ *
+ *****************************************************************************/ 
 void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, 
 		   double demand, double supply, int buyermonth, int sellermonth, double max_month_effort, 
 		   double *rdemand, double *rsupply, FILE *llogfp)
@@ -1249,5 +1265,3 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 
 	return;
 }
-
-

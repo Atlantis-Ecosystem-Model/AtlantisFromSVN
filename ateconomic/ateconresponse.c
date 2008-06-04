@@ -1,4 +1,6 @@
-/************************************************************************************
+/**************************************************************************//**
+\file
+\brief C file for economic models for Atlantis
 
    File:	ateconresponse.c
    Author:	Beth Fulton
@@ -16,7 +18,7 @@
 
 			12/4/2007 Corrected decomissioning calculation (was back to front)
 
-******************************************************************************************/
+******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -27,10 +29,11 @@
 #include <atlog.h>
 #include "ateconomic.h"
 
-/******************************************************************************************
-Boxmodel economics model - dynamics economics and response model (where make 
-decisions on effort allocation in response to socio-economic drivers)
-*/
+/**************************************************************************//**
+ *	\brief Boxmodel economics model - dynamics economics and response model (where make 
+ *	decisions on effort allocation in response to socio-economic drivers)
+ *
+ *****************************************************************************/
 void Economic_Response(MSEBoxModel *bm, FILE *llogfp)
 {
 	
@@ -49,10 +52,11 @@ void Economic_Response(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/******************************************************************************************
-Port population model - concerned with linking port population sizes to economics
-(profits) of fisheries and landings at each port location
-*/
+/**************************************************************************//**
+ *	\brief Port population model - concerned with linking port population sizes to 
+ *	economics (profits) of fisheries and landings at each port location
+ *
+ *****************************************************************************/
 void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 {
 	int porti = 0, nf = 0, ns = 0, home_port = 0, flagfishhere = 0, flagchangePOP = 0, POP_num_changes = 0, i = 0, 
@@ -151,9 +155,12 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/********************************************************************************************
-Update number of vessels per fleet (across subfleets) - also update market weighting
-*/
+/**************************************************************************//**
+ *
+ *	\brief Update number of vessels per fleet (across subfleets) 
+ *	- also update market weighting
+ *
+ *****************************************************************************/
 void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 {
 	double max_marg_rent = 0, overal_tot_marg_rent = 0, tot_net_return1 = 0, avg_net_return1 = 0,
@@ -639,7 +646,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 
-	/** Update market weighting - to reflect which markets are being fed **/
+		/** Update market weighting - to reflect which markets are being fed **/
 		/* Initialise ports */
 		for(porti=0; porti<bm->K_num_ports; porti++){
 			portweight[porti] = 0;
@@ -701,11 +708,10 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/******************************************************************************************
-Effort Allocation routines
-
-Annual
-*/
+/**************************************************************************//**
+ *	\brief Annual Effort Allocation routine
+ *
+ *****************************************************************************/
 void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 {
 
@@ -803,11 +809,12 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 }
 				
 
-/******************************************************************************************
-Catch allocation routines (also cumulative effort updating
-
-Distribute realised catch amongst subfleets
-*/
+/**************************************************************************//**
+ *	
+ *	\brief Catch allocation routines (also cumulative effort updating
+ *
+ *	Distribute realised catch amongst subfleets
+ *****************************************************************************/
 void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 { 
 	int nf = 0, ns = 0, sp = 0, b = 0, ij = 0, nid = 0, do_debug = 0, do_debug_base = 0, nreg = 0, spp_id = 0;
@@ -971,9 +978,11 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/******************************************************************************************
-Routine calculating how much of each group each fleet may catch
-*/
+/**************************************************************************//**
+ *	
+ *	\brief Routine calculating how much of each group each fleet may catch
+ *
+ *****************************************************************************/
 void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, spp_id = 0;
