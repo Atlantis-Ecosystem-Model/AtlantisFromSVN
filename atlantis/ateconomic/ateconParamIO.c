@@ -1,6 +1,6 @@
 /*******************************************************************//**
-/file 
-/brief Functions to load parameters from the economic input file.
+\file 
+\brief Functions to load parameters from the economic input file.
 
     File:			atbiolParamIO.c
 
