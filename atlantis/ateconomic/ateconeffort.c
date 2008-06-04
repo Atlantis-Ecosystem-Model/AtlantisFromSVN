@@ -1,4 +1,6 @@
-/************************************************************************************
+/**************************************************************************//**
+\file
+\brief C file for effort allocation for economic models for Atlantis
 
    File:	ateconeffort.c
    Author:	Beth Fulton
@@ -36,7 +38,7 @@
 			   In Dan Holland code: fixed marginal rent calculation (made price calc species specific contributions),
 			   made initial catch distribution in terms of kg not mg
 
-******************************************************************************************/
+******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -47,11 +49,10 @@
 #include <atlog.h>
 #include "ateconomic.h"
 
-/******************************************************************************************
-Effort Allocation routines
-
-Annual
-*/
+/**************************************************************************//**
+ * \brief Annual
+ *
+ *****************************************************************************/
 void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, month = 0, sp = 0, checkmonth = 0, ij = 0, ntarg = 0, nt = 0, ntt = 0, newtarg = 0, nid = 0,
@@ -833,7 +834,11 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 }
 
 
-/********* Monthly Effort Allocation ******************************************************/
+/**************************************************************************//** 
+ *	
+ *	\brief Monthly Effort Allocation 
+ *
+ *****************************************************************************/
 void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, month = 0, sp = 0, ij = 0, last_sp = 0, nt = 0, do_debug_base = 0, do_debug = 0, boats_tied_up = 0,
@@ -1069,7 +1074,11 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/********* Daily Effort Allocation ********************************************************/
+/**************************************************************************//**
+ *
+ *	Daily Effort Allocation 
+ *
+ *****************************************************************************/
 void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 {
 	int end_run = 0, nf = 0, ij = 0, ns = 0, any_quota = 0, sp = 0, all_done = 0, porti = 0, flagfishhere = 0, 
