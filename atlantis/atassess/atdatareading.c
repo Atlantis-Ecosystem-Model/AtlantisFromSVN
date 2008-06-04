@@ -1,4 +1,6 @@
-/*********************************************************************
+/**************************************************************************//**
+\file
+\brief Routines to set-up namelists and read in netcdf file into data arrays.
 
     File:           atdatareading.c
 
@@ -410,6 +412,7 @@ values are read in and averaged or totalled ignoring depth structure.
                 for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
                     if (FunctGroupArray[sp].isVertebrate == TRUE) {
                         for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+
                             biolVERTinfo[bstruct_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].structNTracers[cohort]] * (bm->boxes[b].dz[k] / (phys[wc_depth_id][b] + TINY));
                             biolVERTinfo[bres_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].resNTracers[cohort]] * (bm->boxes[b].dz[k] / (phys[wc_depth_id][b] + TINY));
                             biolVERTinfo[bstocknums_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].NumsTracers[cohort]];
