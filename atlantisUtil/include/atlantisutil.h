@@ -157,6 +157,7 @@ typedef struct {
  */
 typedef struct {
     char groupCode[20];					/**< The code used to identify this functional group in the input files */
+	char name[200];						/**< The verbose name */
     int  index;							/**< The index of the functional group in arrays - might be able to get rid of this */
     int	 numCohorts;					/**< The number of age classes */
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
@@ -191,4 +192,7 @@ void outputEconomicData(MSEBoxModel *bm, FILE *fp);
 void outputEcologyData(MSEBoxModel *bm, FILE *fp);
 void outputAssessData(MSEBoxModel *bm, FILE *fp);
 void outputManageData(MSEBoxModel *bm, FILE *fp);
+
+void outputTracerArrays(MSEBoxModel *bm, FILE *fp);
+void outputFVD(MSEBoxModel *bm, FILE *llogfp);
 

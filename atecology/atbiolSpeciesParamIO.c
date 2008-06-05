@@ -1,6 +1,6 @@
 /*******************************************************************//**
-/file 
-/brief Functions to load parameters from the biology input file.
+\file 
+\brief Functions to load parameters from the biology input file.
 
     File:			atbiolParamIO.c
 
@@ -13,8 +13,6 @@
 					Also ignoring lines that start with a digit or ).
 
 *********************************************************************/
-
-
 
 /*  Open library routines */
 #include <stdio.h>
@@ -168,13 +166,10 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             // Get the first token in the line.
             varStr = strtok ( buf, seps );		
 
-            // Get the next token.
+            /* Get the next token. */
             valueStr = strtok ( NULL, seps );
 
-			//if(verbose)
-			//	printf("%s - varStr = %s, valueStr = %s\n", tag, varStr, valueStr);
-
-            // Get the speciesName.
+            /* Get the speciesName. */
             switch ( paramID ) {
             case flag_id:
             case flagdem_id:
@@ -204,8 +199,9 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
                 break;
 
             case habitat_dependent_id:
-                // Note the different order of the sprintf - this is intentional. These
-                // parameters have the format "FPS_habdepend"
+                /* Note the different order of the sprintf - this is intentional. These
+                 * parameters have the format "FPS_habdepend"
+				 */
 
                 strcpy(strPtr, varStr);
                 (*strchr(strPtr, '_')) = '\0';
@@ -219,9 +215,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case spawn_period_id:
             case age_mat_id:
             case catcheater_id:
-
-                // Note the different order of the sprintf - this is intentional. These
-                // parameters have the format "FPS_habdepend"
                 strcpy(strPtr, varStr);
                 (*strchr(strPtr, '_')) = '\0';
                 speciesStr = strPtr;
@@ -229,7 +222,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
                 break;
 
             case flagactive_id:
-                // Note the different str composition.
                 strcpy(strPtr, varStr);
                 speciesStr = strPtr + strlen ("flag");
                 (*strstr(speciesStr, "day")) = '\0';
@@ -238,9 +230,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
                 break;
 
             case num_migrate_id:
-                // Note the different str composition.
-                //sprintf(str, "flag%sMigrate", bm->spNAME[speciesIndex]);
-
                 strcpy(strPtr, varStr);
                 speciesStr = strPtr + strlen ("flag");
                 (*strstr(speciesStr, "Migrate")) = '\0';
@@ -248,8 +237,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
                 break;
 
             case vla_T15_id:
-                // Note the different str composition.
-                //sprintf(str, "vla_%s_T15", bm->spNAME[speciesIndex]);
                 strcpy(strPtr, varStr);
                 speciesStr = strPtr + strlen ("vla_");
                 (*strstr(speciesStr, "_T15")) = '\0';
@@ -281,8 +268,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case KSPA_id:
             case FSP_id:
             case vlb_id:
-
-                // Note the different str composition.
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = no_checking;
                 break;
@@ -293,9 +278,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case min_spawn_temp_id:
             case max_spawn_temp_id:
             case AgeClassSize_id:
-
-                // Note the different str composition.
-                //sprintf(str, "%s%s", bm->spNAME[speciesIndex], paramStrings[paramID]);
                 strcpy(strPtr, varStr);
                 (*strchr(strPtr, '_')) = '\0';
                 speciesStr = strPtr;
@@ -308,9 +290,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case E4_id:
             case FDMort_id:
             case FDG_id:
-
-                // Note the different str composition.
-                //sprintf(str, "%s%s", paramStrings[paramID], bm->spNAME[speciesIndex]);
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = proportion_check;
                 break;
@@ -318,8 +297,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 
             case mL_T15_id:
             case mQ_T15_id:
-                // Note the different str composition.
-                //sprintf(str, "%s%s_T15", paramStrings[paramID], bm->spNAME[speciesIndex]);
                 speciesStr = varStr +  strlen("mL_");
                 strcpy(strPtr, speciesStr);
                 (*strstr(strPtr, "_T15")) = '\0';
@@ -330,8 +307,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 
             case jmL_T15_id:
             case jmQ_T15_id:
-                // Note the different str composition.
-                //sprintf(str, "%s%s_T15", paramStrings[paramID], bm->spNAME[speciesIndex]);
                 speciesStr = varStr +  strlen("jmL_");
                 strcpy(strPtr, speciesStr);
                 (*strstr(strPtr, "_T15")) = '\0';
@@ -341,8 +316,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
                 break;
 
             case Speed_id:
-                // Note the different str composition.
-                //sprintf(str, "Speed_%s", bm->spNAME[speciesIndex]);
                 speciesStr = varStr + strlen ("Speed_");
                 checkValue = no_checking;
                 divider = numsechr;

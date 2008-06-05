@@ -3524,7 +3524,6 @@ typedef struct
 	int *SPtoGUILD;				/* Mapping from species ID to guild ID */
 	int *GUILDtoSP;				/* Mapping from guild ID to species ID */
 	int *regID;				    /* ID for each box indicating which biomass reporting region it is in */
-	int ***VERTind;             /* Variable index IDs for use in short cut access to values in datastructure */
 	int ***HABITATlike;			/* Habitat preferences */
 	int *SPnid2guild;			/* ID mapping of vertebrate forage ids to guild ids */
 	int *SPmove2guild;			/* ID mapping of invertebrate movement ids to guild ids */
@@ -4052,6 +4051,18 @@ typedef struct
 	/*@}*/
 
 } MSEBoxModel;
+
+
+typedef struct
+{
+    char *name;		/* Name of tracer/epibenthos */
+    int  *index;	/* pointer to tracer/epibenthos index */
+    int   Flux;		/* flag of diagonostic variable, 1=yes, 0=no */
+    int   Tol;		/* flag of tolerance checking variable, 1=yes, 0=no,
+						2=do only once a timestep, 3=do once a timestep
+						and don't reset to minpool */
+	int   Bio;      /* flag indicating whether flag_id sensitive, 1=yes, 0=no */
+}  Namelist;
 
 
 /*********************************************************************

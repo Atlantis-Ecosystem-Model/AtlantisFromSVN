@@ -1,4 +1,9 @@
-
+/**************************************************************************//**
+ * \file
+ * \brief Output the ecology arrays to the given file pointer
+ *
+ *
+ *****************************************************************************/
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
@@ -8,8 +13,6 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 
-
-//#include "atlantisboxmodel.h"
 #include <atecology.h>
 #include <atbiology.h>
 
@@ -96,181 +99,176 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 		
 		
 	//bm->pSPVERTeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
-		output4DArray( fp, bm->pSPVERTeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPVERTeat");		
+	output4DArray( fp, bm->pSPVERTeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPVERTeat");		
 	
 	//for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
-		for(speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++)
-		{
-			outputMigrateIOData(bm, fp, speciesIndex);
-		}
+	for(speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++)
+		outputMigrateIOData(bm, fp, speciesIndex);
 		
 		
-		//distribVERT_VERTICAL = AllocInit4DArrayDouble(nvertsp, 2, bm->wcnz, 2, 0.0);
-		//output4DArray( fp, distribVERT_VERTICAL,nvertsp, 2, bm->wcnz, 2, "distribVERT_VERTICAL");
-		
-		//bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp,bm->nbox,0.0);
-		output2DArray( fp, bm->recruit_hdistrib,bm->K_num_vert_sp,bm->nbox, "bm->recruit_hdistrib");
-
-		//bm->stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->nbox, 0.0);
-		output2DArrayInt( fp, bm->stock_struct,bm->K_num_vert_sp,bm->nbox, "bm->stock_struct");
-
-		//bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->wcnz, 0.0);
-		output2DArrayInt( fp, bm->v_stock_struct,bm->K_num_vert_sp,bm->wcnz, "bm->v_stock_struct");
-
-		//	bm->distribINVERT = AllocInit3DArrayDouble(bm->K_num_invmig, 4, bm->nbox, 0.0);
-		//output3DArray( fp, bm->distribINVERT, bm->K_num_invmig, 4, bm->nbox, "bm->distribINVERT");
-
-		//bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
-		output3DArray( fp, bm->pSPageeat, Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->pSPageeat");
-
-		//bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp,0.0);
-		output2DArray( fp, bm->C_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->C_spVERT");
-
-		//bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
-		output2DArray( fp, bm->mum_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->mum_spVERT");
-
-		//bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
-		output2DArray( fp, bm->FSPB,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->FSPB");
-
-		//bm->mS = AllocInit3DArrayDouble(2,4,bm->K_num_vert_sp, 0.0);
-		output3DArray( fp, bm->mS, 2,4,bm->K_num_vert_sp, "bm->mS");
-
-		//Init4DArrayDouble(MigIOBox, ncells, 3, 2, bm->K_num_migout, 0.0);
-		//output4DArray( fp, MigIOBox, ncells, 3, 2, bm->K_num_migout, "MigIOBox");
-
-		//recruit_vdistrib = AllocInit2DArrayDouble(nvertsp, bm->wcnz, 0.0);
-		output2DArray( fp, recruit_vdistrib, nvertsp, bm->wcnz, "recruit_vdistrib");
-
-		//distribINVERT_VERTICAL = AllocInit3DArrayDouble(ninvmig, bm->wcnz, 2, 0.0);
-		//output3DArray( fp, distribINVERT_VERTICAL, ninvmig, bm->wcnz, 2, "distribINVERT_VERTICAL");
-
-		//KMIGa_i = AllocInit3DArrayDouble(3,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
-		output3DArray( fp, KMIGa_i,3,bm->K_num_cohorts,bm->K_num_vert_sp, "KMIGa_i");
-
-		//boxVERTpopratio = AllocInit5DArrayDouble(maxspage,ncohorts,nvertsp, nlayer, ncells, 0.0);
-		output5DArray( fp, boxVERTpopratio,maxspage,ncohorts,nvertsp, nlayer, ncells, "boxVERTpopratio");
-
-		//bm->tempVERTpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
-		output4DArray( fp, bm->tempVERTpopratio,maxspage,ncohorts,nvertsp,nstock, "bm->tempVERTpopratio");
-
-		//KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 0.0);
-		output2DArray( fp, KDENR,bm->K_num_stocks_per_sp, nvertsp, "KDENR");
-
-		//pSTOCK = AllocInit3DArrayDouble(2, bm->K_num_stocks_per_sp, nvertsp, 1.0);
-		output3DArray( fp, pSTOCK,2, bm->K_num_stocks_per_sp, nvertsp, "pSTOCK");
-
-		//recSTOCK  = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 0.0);
-		output2DArray( fp, recSTOCK, bm->K_num_stocks_per_sp, nvertsp, "recSTOCK");
-
-		//bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types,2,bm->K_num_tot_sp, 0.0);
-		output3DArrayInt( fp, bm->HABITATlike, bm->K_num_cover_types,2,bm->K_num_tot_sp, "bm->HABITATlike");
-
-		//spMinMax = AllocInit2DArrayInt(4, nvertsp, 0.0);
-		output2DArrayInt( fp, spMinMax, 4, nvertsp, "spMinMax");
-
-		//recover_help = AllocInit2DArrayInt(2,nvertsp, 0.0);
-		output2DArrayInt( fp, recover_help, 2,nvertsp, "recover_help");
-
-		//COVERid = (int *)i_alloc1d(K_num_cover_sp);
-		output1DArrayInt( fp, COVERid, K_num_cover_sp, "COVERid");
-
-		//Fluxflag = (int *)i_alloc1d(totalNumberDynVars);
-		output1DArrayInt( fp, Fluxflag, totalNumberDynVars, "Fluxflag");
-
-		//Tolflag = (int *)i_alloc1d(totalNumberDynVars);
-		output1DArrayInt( fp, Tolflag, totalNumberDynVars, "Tolflag");
-
-		//Bioflag = (int *)i_alloc1d(totalNumberDynVars);
-		output1DArrayInt( fp, Bioflag, totalNumberDynVars, "Bioflag");
-
-		//Activeflag = (int *)i_alloc1d(totalNumberDynVars);
-		output1DArrayInt( fp, Activeflag, totalNumberDynVars, "Activeflag");
-
-		//DiagFluxflag = (int *)i_alloc1d(totalNumberDiagVars);
-		output1DArrayInt( fp, DiagFluxflag, totalNumberDynVars, "DiagFluxflag");
-
-		//DiagTolflag = (int *)i_alloc1d(totalNumberDiagVars);
-		output1DArrayInt( fp, DiagTolflag, totalNumberDynVars, "DiagTolflag");
-
-		//DiagBioflag = (int *)i_alloc1d(totalNumberDiagVars);
-		output1DArrayInt( fp, DiagBioflag, totalNumberDynVars, "DiagBioflag");
-
-		//DiagActiveflag = (int *)i_alloc1d(totalNumberDiagVars);
-		output1DArrayInt( fp, DiagActiveflag, totalNumberDynVars, "DiagActiveflag");
-
-		//Activeflag = (int *)i_alloc1d(totalNumberDynVars);
-		output1DArrayInt( fp, Activeflag, totalNumberDynVars, "Activeflag");
-
-		//BEDchange = (double ***)d_alloc3d(3, BEDchange_max_num, K_num_sed_type);
-		output3DArray( fp, BEDchange, 3, BEDchange_max_num, K_num_sed_type, "BEDchange");
-
-		//cover2guild = (int *)i_alloc1d(K_num_cover_sp);
-		output1DArrayInt( fp, cover2guild, K_num_cover_sp, "cover2guild");
-
-		//epiPREYid = AllocInit1DArrayInt(K_num_epi_prey, 0.0);
-		output1DArrayInt( fp, epiPREYid, K_num_epi_prey, "epiPREYid");
-
-		//epiSPnid2guild = epiSPnid2guild = (int *)i_alloc1d(K_num_epi_prey);
-		output1DArrayInt( fp, epiSPnid2guild, K_num_epi_prey, "epiSPnid2guild");
-
-		//init_stock_struct_prop = AllocInit3DArrayDouble(nstock, ncohorts, nvertsp, 0.0);
-		output3DArray( fp, init_stock_struct_prop, nstock, ncohorts, nvertsp, "init_stock_struct_prop");
-
-		//initVERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
-		output3DArray( fp, initVERTinfo, 3, ncohorts, nvertsp, "initVERTinfo");
-
-		//INVpopratio = (double ***)d_alloc3d(2,ninvcohort,K_num_inv_aging);
-		output3DArray( fp, INVpopratio, 2,ninvcohort,K_num_inv_aging, "INVpopratio");
-
-		//MOVEid = AllocInit1DArrayInt(K_num_inv_move, 0.0);
-		//output1DArrayInt( fp, MOVEid, K_num_inv_move, "MOVEid");
-
-		//Migration = AllocInit4DArrayDouble(3, ncohorts, 3, nummigsp, 0.0);
-		//output4DArray( fp, Migration, 3, ncohorts, 3, bm->K_num_tot_sp, "Migration");
-
-		//Schange = (double **)d_alloc2d(3, Schange_max_num);
-		output2DArray( fp, Schange, 3, Schange_max_num, "Schange");
-
-		//sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
-		output1DArray( fp, sizeMinMax, 4, "sizeMinMax");
-
-		//spAGE_PREYid = (int *)i_alloc1d(nprey);
-		output1DArrayInt( fp, spAGE_PREYid, nprey, "spAGE_PREYid");
-
-		//spPREYid = (int *)i_alloc1d(nprey);
-		output1DArrayInt( fp, spPREYid, nprey, "spPREYid");
-
-		//Tchange = (double **)d_alloc2d(3, Tchange_max_num);
-		output2DArray( fp, Tchange, 3, Tchange_max_num, "Tchange");
-
-		//totden = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
-		output2DArray( fp, totden, ncohorts, nvertsp, "totden");
-
-		//tot_SSB = (double *)d_alloc1d(ntotsp+1);
-		output1DArray( fp, tot_SSB, ntotsp+1, "tot_SSB");
-
-		//tot_yoy = (double **)d_alloc2d(nstock, nvertsp);
-		output2DArray( fp, tot_yoy, nstock, nvertsp, "tot_yoy");
-
-		//Vchange = (double ***)d_alloc3d(2, bm->wcnz, Vchange_max_num);
-		output3DArray( fp, Vchange, 2, bm->wcnz, Vchange_max_num, "Vchange");
-
-		//bm->pSPFCeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
-		output4DArray( fp, bm->pSPFCeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPFCeat");
-
-		//readytospawn = AllocInit1DArrayInt(nvertsp, 0.0);
-		output1DArrayInt( fp, readytospawn, nvertsp, "readytospawn");
-
-		//bm->totinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp+1, 0.0);  // The +1 is for DIN
-		output1DArray( fp, bm->totinitpop, bm->K_num_tot_sp+1, "bm->totinitpop");
-
-		//VERTabund_check = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
-		output2DArray( fp, VERTabund_check, ncohorts, nvertsp, "VERTabund_check");
-		
-		//bm->tinfo = bm->ntracer * TracerInfo
-		for(i = 0; i < bm->ntracer; i++)
-		{
-			printTracer(bm, fp, i);
-		}
+	//distribVERT_VERTICAL = AllocInit4DArrayDouble(nvertsp, 2, bm->wcnz, 2, 0.0);
+	//output4DArray( fp, distribVERT_VERTICAL,nvertsp, 2, bm->wcnz, 2, "distribVERT_VERTICAL");
 	
+	//bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp,bm->nbox,0.0);
+	output2DArray( fp, bm->recruit_hdistrib,bm->K_num_vert_sp,bm->nbox, "bm->recruit_hdistrib");
+
+	//bm->stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->nbox, 0.0);
+	output2DArrayInt( fp, bm->stock_struct,bm->K_num_vert_sp,bm->nbox, "bm->stock_struct");
+
+	//bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->wcnz, 0.0);
+	output2DArrayInt( fp, bm->v_stock_struct,bm->K_num_vert_sp,bm->wcnz, "bm->v_stock_struct");
+
+	//	bm->distribINVERT = AllocInit3DArrayDouble(bm->K_num_invmig, 4, bm->nbox, 0.0);
+	//output3DArray( fp, bm->distribINVERT, bm->K_num_invmig, 4, bm->nbox, "bm->distribINVERT");
+
+	//bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+	output3DArray( fp, bm->pSPageeat, Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->pSPageeat");
+
+	//bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp,0.0);
+	output2DArray( fp, bm->C_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->C_spVERT");
+
+	//bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+	output2DArray( fp, bm->mum_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->mum_spVERT");
+
+	//bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+	output2DArray( fp, bm->FSPB,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->FSPB");
+
+	//bm->mS = AllocInit3DArrayDouble(2,4,bm->K_num_vert_sp, 0.0);
+	output3DArray( fp, bm->mS, 2,4,bm->K_num_vert_sp, "bm->mS");
+
+	//Init4DArrayDouble(MigIOBox, ncells, 3, 2, bm->K_num_migout, 0.0);
+	//output4DArray( fp, MigIOBox, ncells, 3, 2, bm->K_num_migout, "MigIOBox");
+
+	//recruit_vdistrib = AllocInit2DArrayDouble(nvertsp, bm->wcnz, 0.0);
+	output2DArray( fp, recruit_vdistrib, nvertsp, bm->wcnz, "recruit_vdistrib");
+
+	//distribINVERT_VERTICAL = AllocInit3DArrayDouble(ninvmig, bm->wcnz, 2, 0.0);
+	//output3DArray( fp, distribINVERT_VERTICAL, ninvmig, bm->wcnz, 2, "distribINVERT_VERTICAL");
+
+	//KMIGa_i = AllocInit3DArrayDouble(3,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+	output3DArray( fp, KMIGa_i,3,bm->K_num_cohorts,bm->K_num_vert_sp, "KMIGa_i");
+
+	//boxVERTpopratio = AllocInit5DArrayDouble(maxspage,ncohorts,nvertsp, nlayer, ncells, 0.0);
+	output5DArray( fp, boxVERTpopratio,maxspage,ncohorts,nvertsp, nlayer, ncells, "boxVERTpopratio");
+
+	//bm->tempVERTpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
+	output4DArray( fp, bm->tempVERTpopratio,maxspage,ncohorts,nvertsp,nstock, "bm->tempVERTpopratio");
+
+	//KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 0.0);
+	output2DArray( fp, KDENR,bm->K_num_stocks_per_sp, nvertsp, "KDENR");
+
+	//pSTOCK = AllocInit3DArrayDouble(2, bm->K_num_stocks_per_sp, nvertsp, 1.0);
+	output3DArray( fp, pSTOCK,2, bm->K_num_stocks_per_sp, nvertsp, "pSTOCK");
+
+	//recSTOCK  = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 0.0);
+	output2DArray( fp, recSTOCK, bm->K_num_stocks_per_sp, nvertsp, "recSTOCK");
+
+	//bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types,2,bm->K_num_tot_sp, 0.0);
+	output3DArrayInt( fp, bm->HABITATlike, bm->K_num_cover_types,2,bm->K_num_tot_sp, "bm->HABITATlike");
+
+	//spMinMax = AllocInit2DArrayInt(4, nvertsp, 0.0);
+	output2DArrayInt( fp, spMinMax, 4, nvertsp, "spMinMax");
+
+	//recover_help = AllocInit2DArrayInt(2,nvertsp, 0.0);
+	output2DArrayInt( fp, recover_help, 2,nvertsp, "recover_help");
+
+	//COVERid = (int *)i_alloc1d(K_num_cover_sp);
+	output1DArrayInt( fp, COVERid, K_num_cover_sp, "COVERid");
+
+	//Fluxflag = (int *)i_alloc1d(totalNumberDynVars);
+	output1DArrayInt( fp, Fluxflag, totalNumberDynVars, "Fluxflag");
+
+	//Tolflag = (int *)i_alloc1d(totalNumberDynVars);
+	output1DArrayInt( fp, Tolflag, totalNumberDynVars, "Tolflag");
+
+	//Bioflag = (int *)i_alloc1d(totalNumberDynVars);
+	output1DArrayInt( fp, Bioflag, totalNumberDynVars, "Bioflag");
+
+	//Activeflag = (int *)i_alloc1d(totalNumberDynVars);
+	output1DArrayInt( fp, Activeflag, totalNumberDynVars, "Activeflag");
+
+	//DiagFluxflag = (int *)i_alloc1d(totalNumberDiagVars);
+	output1DArrayInt( fp, DiagFluxflag, totalNumberDynVars, "DiagFluxflag");
+
+	//DiagTolflag = (int *)i_alloc1d(totalNumberDiagVars);
+	output1DArrayInt( fp, DiagTolflag, totalNumberDynVars, "DiagTolflag");
+
+	//DiagBioflag = (int *)i_alloc1d(totalNumberDiagVars);
+	output1DArrayInt( fp, DiagBioflag, totalNumberDynVars, "DiagBioflag");
+
+	//DiagActiveflag = (int *)i_alloc1d(totalNumberDiagVars);
+	output1DArrayInt( fp, DiagActiveflag, totalNumberDynVars, "DiagActiveflag");
+
+	//Activeflag = (int *)i_alloc1d(totalNumberDynVars);
+	output1DArrayInt( fp, Activeflag, totalNumberDynVars, "Activeflag");
+
+	//BEDchange = (double ***)d_alloc3d(3, BEDchange_max_num, K_num_sed_type);
+	output3DArray( fp, BEDchange, 3, BEDchange_max_num, K_num_sed_type, "BEDchange");
+
+	//cover2guild = (int *)i_alloc1d(K_num_cover_sp);
+	output1DArrayInt( fp, cover2guild, K_num_cover_sp, "cover2guild");
+
+	//epiPREYid = AllocInit1DArrayInt(K_num_epi_prey, 0.0);
+	output1DArrayInt( fp, epiPREYid, K_num_epi_prey, "epiPREYid");
+
+	//epiSPnid2guild = epiSPnid2guild = (int *)i_alloc1d(K_num_epi_prey);
+	output1DArrayInt( fp, epiSPnid2guild, K_num_epi_prey, "epiSPnid2guild");
+
+	//init_stock_struct_prop = AllocInit3DArrayDouble(nstock, ncohorts, nvertsp, 0.0);
+	output3DArray( fp, init_stock_struct_prop, nstock, ncohorts, nvertsp, "init_stock_struct_prop");
+
+	//initVERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
+	output3DArray( fp, initVERTinfo, 3, ncohorts, nvertsp, "initVERTinfo");
+
+	//INVpopratio = (double ***)d_alloc3d(2,ninvcohort,K_num_inv_aging);
+	output3DArray( fp, INVpopratio, 2,ninvcohort,K_num_inv_aging, "INVpopratio");
+
+	//MOVEid = AllocInit1DArrayInt(K_num_inv_move, 0.0);
+	//output1DArrayInt( fp, MOVEid, K_num_inv_move, "MOVEid");
+
+	//Migration = AllocInit4DArrayDouble(3, ncohorts, 3, nummigsp, 0.0);
+	//output4DArray( fp, Migration, 3, ncohorts, 3, bm->K_num_tot_sp, "Migration");
+
+	//Schange = (double **)d_alloc2d(3, Schange_max_num);
+	output2DArray( fp, Schange, 3, Schange_max_num, "Schange");
+
+	//sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
+	output1DArray( fp, sizeMinMax, 4, "sizeMinMax");
+
+	//spAGE_PREYid = (int *)i_alloc1d(nprey);
+	output1DArrayInt( fp, spAGE_PREYid, nprey, "spAGE_PREYid");
+
+	//spPREYid = (int *)i_alloc1d(nprey);
+	output1DArrayInt( fp, spPREYid, nprey, "spPREYid");
+
+	//Tchange = (double **)d_alloc2d(3, Tchange_max_num);
+	output2DArray( fp, Tchange, 3, Tchange_max_num, "Tchange");
+
+	//totden = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
+	output2DArray( fp, totden, ncohorts, nvertsp, "totden");
+
+	//tot_SSB = (double *)d_alloc1d(ntotsp+1);
+	output1DArray( fp, tot_SSB, ntotsp+1, "tot_SSB");
+
+	//tot_yoy = (double **)d_alloc2d(nstock, nvertsp);
+	output2DArray( fp, tot_yoy, nstock, nvertsp, "tot_yoy");
+
+	//Vchange = (double ***)d_alloc3d(2, bm->wcnz, Vchange_max_num);
+	output3DArray( fp, Vchange, 2, bm->wcnz, Vchange_max_num, "Vchange");
+
+	//bm->pSPFCeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
+	output4DArray( fp, bm->pSPFCeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPFCeat");
+
+	//readytospawn = AllocInit1DArrayInt(nvertsp, 0.0);
+	output1DArrayInt( fp, readytospawn, nvertsp, "readytospawn");
+
+	//bm->totinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp+1, 0.0);  // The +1 is for DIN
+	output1DArray( fp, bm->totinitpop, bm->K_num_tot_sp+1, "bm->totinitpop");
+
+	//VERTabund_check = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
+	output2DArray( fp, VERTabund_check, ncohorts, nvertsp, "VERTabund_check");
+	
+	//bm->tinfo = bm->ntracer * TracerInfo
+	for(i = 0; i < bm->ntracer; i++)
+		printTracer(bm, fp, i);
 }

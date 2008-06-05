@@ -24,6 +24,10 @@
 
 					bm->RegionalData[sp][b][i] = 1.0;
 
+					26-05-2008 Bec Gorton
+					Changed all references from bm->VERTind to the tracer arrays associated with
+					each functional group.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -54,6 +58,36 @@ int do_economics = 0;
 
 FILE *logfp;
 FILE *haltfp;
+
+
+void outputFVD(MSEBoxModel *bm, FILE *llogfp)
+{
+//	int ij, n, k;
+//	int sn, rn, den;
+//	int sp;
+//	
+//	
+//	for(sp = 0; sp < bm->K_num_vert_sp; sp++)
+//	{
+//	
+//		for(ij=0; ij<bm->nbox; ij++){
+//			if(bm->boxes[ij].type != BOUNDARY){
+//				for(k=0; k<bm->boxes[ij].nz; k++){
+//				
+//					for(n=0; n<bm->K_num_cohorts; n++){  
+//						
+//						sn = FunctGroupArray[sp].structNTracers[n];
+//						rn = FunctGroupArray[sp].resNTracers[n];
+//						den = FunctGroupArray[sp].totNTracers[n];
+//					
+//						fprintf(llogfp, "TRACER,%d, %d, %d, %d, %.14e, %.14e, %.14e\n", sp,  ij, k, n, bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]); 				
+//					}
+//				}
+//			}
+//		}
+//	}
+	
+}
 
 /*************************************************************************************
 Basic model initialisation
@@ -231,6 +265,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	/* Read in the functional group parameters */
 	readFunctionalGroupInput(bm, bm->functionGroupIfname);
+
 
 	/* Open input netCDF file */
     fid = ncopen(bm->ncIfname,NC_NOWRITE);
@@ -542,9 +577,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		}
 
 	}
+	
+	printf("got to here\n");
 
 	/* Initialise remaining BoxModel arrays */
 	AllocateArrayMemory(bm, logfp);
+	
+	printf("got to here 1\n");
 
 	/* Initialise year (set -1 here so update to 0 by first Annual_Fisheries_Mgmt) */
 	bm->thisyear = -1;
@@ -915,7 +954,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 
 	bm->PREYid = AllocInit1DArrayInt(K_num_prey, 0);
 
-
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
 	need to be increased if the fisheries or group code ids increased in size */
 	bm->spNAME =  (char **)c_alloc2d(15, bm->K_num_tot_sp+1);	// The +1 is for DIN
@@ -1032,6 +1070,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 		bm->Fisheries_Indices[b][tot_target_id] = 0;
 		bm->Fisheries_Indices[b][max_num_fc_id] = 1;
 	}
+	
+	
 
 	/* Set-up market arrays */
 	bm->MARKETprms = AllocInit3DArrayDouble(K_num_market_prm,bm->K_num_fished_sp,bm->K_num_markets, 0.0);
@@ -1040,6 +1080,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	/* Set-up fuel arrays */
 	bm->FUELprms = AllocInit1DArrayDouble(K_num_fuel_prm, 0.0);
 	bm->FUELmonth = AllocInit1DArrayDouble(12, 0.0);
+
 
 	/* Set-up assessment arrays */
 	if(bm->tassessstart > bm->tstop)
@@ -1055,12 +1096,14 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->NAssessNAME = (char **)c_alloc2d(20, K_num_assess_prms);
 	setAssessNameID(bm);
 
+
 	bm->SPid = AllocInit1DArrayInt(bm->K_num_impacted_sp, 0);
 	bm->SPtoCATid = AllocInit1DArrayInt(bm->K_num_tot_sp, Not_fished_id);
 
 	/* Set-up debugging arrays */
 	totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
 	totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
+
 
 	if(totfluxout != not_tracking_flux)
 		quit("Need to recode so that the defined value of not_tracking_flux (%d) equals K_num_tot_sp (%d) + num_nut_flux_id (%d)\n",
@@ -1076,6 +1119,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->manageindx = AllocInit2DArrayDouble(K_num_manage_indx, bm->K_num_fisheries, 0.0);
 	bm->econindx = AllocInit2DArrayDouble(K_num_econ_indx, bm->K_num_fisheries, 0.0);
 	bm->portindx = AllocInit2DArrayDouble(K_num_port_indx, bm->K_num_ports, 0.0);
+
 
 	/* Set up performance measure name arrays - the 20 is the length of the string and would
 	need to be increased if the names of the code ids increased in size */
@@ -1461,7 +1505,6 @@ void modelshutdown(MSEBoxModel *bm)
 	/* Free biological arrays */
 	printf("Freeing biological arrays\n");
 
-	i_free3d(bm->VERTind);
 	d_free2d(bm->SP_prms);
 	d_free2d(bm->pSPeat);
 	d_free3d(bm->pSPageeat);

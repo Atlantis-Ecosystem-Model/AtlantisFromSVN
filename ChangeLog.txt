@@ -22,6 +22,9 @@ instead of setting each functional group seperately.
 Changed the code that sets the NETFLUX to loop over the species and cohorts using the tracer values stored in the functional group array. These tracers are
 set in atFunctionGroupIO.c.
 
+26/05/2008 BG
+Changed many of the comments to doxygen format.
+Got rid of all references to bm->VERTind. The tracers associated with the functional groups are now used.
 
 28/May/2008 BG
 
@@ -29,3 +32,37 @@ Fixed a bug in the atFunctionGroupIO.c code. The Growth and Eat tracers of Demer
 This bug has been fixed. 
 Also changed the array output functions in atArrayUtil.c to print out doubles as %.14e. This hides the last decimal place as windows and linux treat these 
 differently and this allows the output files to be compared. This still does not fix the issue of linux and windows producing different results.
+
+Added a new file called buildTracers.c to the atbiology library. This is used to automatically generate the atnamelist from the information 
+read in from the functional group file. When setTracerIndex is now called it sets the index of the tracer in the appropriate functGroupArray 
+tracer array instead of the tracer index like Planktiv_S_Fish1_StructN_i. So far this is done for the folllowing tracers:
+
+Planktiv_S_Fish_N_i
+Planktiv_S_Fish1_StructN_i
+Planktiv_S_Fish1_ResN_i
+Planktiv_S_Fish1_Nums_i
+
+and so forth for each cohort and each vertebrate.
+This means these values are never set anymore. The following arrays are now used to store the tracer index values:
+
+ int *structNTracers;				/**< The array of structural nitrogen tracer indices.*/
+ int *resNTracers;					/**< The array of residual nitrogen tracer indices.*/
+ int	*NumsTracers;
+ int *totNTracers;
+ 
+ So this means that all the code associated with the original tracers now needs to use the values stored in the funct group arrays instead. 
+ Changes have been made to the following files to do this:
+ 
+ 
+ atcalibtools.c
+ atecology.c
+ 
+ All of these old tracers can now also be deleted.
+
+The code in atFunctionGroupIO that reads in the input file was also changed to read in the full name of the functional group. This name is used to generate 
+the tracer name. There are some issues as some tracer use strange names so i might need to add additional columns in the input files to account for this.
+ 
+
+            
+    
+

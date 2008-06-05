@@ -1,4 +1,6 @@
-/***********************************************************************************
+/**************************************************************************//**
+\file
+\brief C file for process subroutines for south east ecological model
 
    File:	atprocess.c
    Author:	Beth Fulton
@@ -41,7 +43,7 @@
 				   (so can allow for separate juvenile and adult mortality in
 				   vertebrates). Similarly modified Added Primary_Production()
 
-************************************************************************************/
+******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -55,9 +57,10 @@
 
 /* Invertebrate and general routines ***********************************************/
 
-/**************************
-Nutrient Limitation
-*/
+/**************************************************************************//**
+ *	\brief Nutrient Limitation
+ *
+ *****************************************************************************/
 double Nutrient_Lim(int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe,
 					double KN_sp, double KS_sp, double KF_sp)
 {
@@ -126,9 +129,10 @@ double Nutrient_Lim(int nut_case, int micro_case, double amt_din, double amt_si,
 	return(hN);
 }
 
-/**************************
-Light Limitation
-*/
+/**************************************************************************//**
+ *	\brief Light Limitation
+ *
+ *****************************************************************************/
 double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr)
 {
 	double hI = 0;
@@ -149,9 +153,10 @@ double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr)
 	return(hI);
 }
 
-/***************************
-Consumption 
-*/
+/**************************************************************************//**
+ * \brief Consumption 
+ *
+ *****************************************************************************/
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, 
 		 double *sp_CLEAR, double C_sp, double mum_sp, double KL_sp, double KU_sp, 
 		 double vl_sp, double ht_sp, double E1_sp, double E2_sp, double EDL_sp, 
@@ -493,9 +498,10 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 }
 
-/********************************
-Invertebrate metabolic, consumption and waste processes
-*/
+/**************************************************************************//**
+ *	\brief Invertebrate metabolic, consumption and waste processes
+ *
+ *****************************************************************************/
 void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, double E_SP, 
 					   double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, 
 					   double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
@@ -599,9 +605,10 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 	return;
 }
 
-/********************************
-Primary productivity
-*/
+/**************************************************************************//**
+ *	\brief Primary productivity
+ *
+ *****************************************************************************/
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, 
 						int macro_producer, double sp, double DIN, double NH, double NO, 
 						double Si, double Fe, double KN_sp, double KS_sp, double KF_sp, 
@@ -679,9 +686,10 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	return;
 }
 
-/********************************
-Availability ofsediment fauna to epibenthos and pelagos
-*/
+/**************************************************************************//**
+ *	\brief Availability ofsediment fauna to epibenthos and pelagos
+ *
+ *****************************************************************************/
 void Prey_Avail(int guild, double BO, double BD, double BC, double MBsed, double DLsed, double DRsed,
 				double DCsed, double KDEP_sp, double sDLscale, double sDRscale, double sDCscale,
 				double *spPREYinfo, double *avail_BB)
@@ -730,9 +738,10 @@ void Prey_Avail(int guild, double BO, double BD, double BC, double MBsed, double
 
 	return;
 }
-/********************************
-Availability in the sediment
-*/
+/**************************************************************************//**
+ *	\brief Availability in the sediment
+ *
+ *****************************************************************************/
 void Avail(int aerob_case, double sp, double Depth, double *avail_sp)
 {
 	double BotDpth = 0, TopDpth = 0, PercentDpth = 0;
@@ -745,36 +754,37 @@ void Avail(int aerob_case, double sp, double Depth, double *avail_sp)
 
 	switch(aerob_case)
 	{
-/*** Aerobic case ***/
+	/*** Aerobic case ***/
 	case aerobic_sed:
-/* Layer completely above depth down to which DR completely available to that
-species then all detritus is available. */
+		/* Layer completely above depth down to which DR completely available to that
+		species then all detritus is available. */
 		if( BotDpth <= Depth )
 			*avail_sp = sp;
 		else if(TopDpth < Depth )
-/* Layer spans the depth down to which DR completely available to that species 
-then only a % of the detritus is available. (=% layer above exploitation depth).
-*/
+			/* Layer spans the depth down to which DR completely available to that species 
+			then only a % of the detritus is available. (=% layer above exploitation depth).
+			*/
 			*avail_sp = sp*PercentDpth;
 		else
-/* Layer below the depth down to which DR completely available to that species 
-then no detritus is available. */		
+			/* Layer below the depth down to which DR completely available to that species 
+			then no detritus is available. */		
 			*avail_sp = 0.0;
 		break;
-/*** Anaerobic case ***/
+
+	/*** Anaerobic case ***/
 	case anaerobic_sed:
-/* Layer completely above depth down to which DR becomes available to that
-species then no detritus is available. */
+		/* Layer completely above depth down to which DR becomes available to that
+		species then no detritus is available. */
 		if( BotDpth <= Depth )
 			*avail_sp = 0.0;	
 		else if(TopDpth < Depth )
-/* Layer spans the depth down to which DR becomes available to that species 
-then only a % of the detritus is available. (=% layer below exploitation depth).
-*/
+			/* Layer spans the depth down to which DR becomes available to that species 
+			then only a % of the detritus is available. (=% layer below exploitation depth).
+			*/
 			*avail_sp = sp*(1.0 - PercentDpth);
 		else
-/* Layer below the depth down to which DR becomes available to that species 
-then all detritus is available. */		
+			/* Layer below the depth down to which DR becomes available to that species 
+			then all detritus is available. */		
 			*avail_sp = sp;
 		break;
 	default:
@@ -786,9 +796,10 @@ then all detritus is available. */
 
 }
 
-/*****************************************
-Effects of oxygen (limitation)
-*/
+/**************************************************************************//**
+ *	\brief Effects of oxygen (limitation)
+ *
+ *****************************************************************************/
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp)
 {
 	double hO = 0, xx = 0, mm = 0, effect = 0, hO1 = 0, hO2 = 0;
@@ -835,10 +846,10 @@ double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp)
 	return(hO);
 }
 
-/*************************************************************************************
-Invertebrate aging and reproduction in age structured vertebrates 
-*/
-
+/**************************************************************************//**
+ *	\brief Invertebrate aging and reproduction in age structured vertebrates 
+ *
+ *****************************************************************************/
 void Invertebrate_Reproduction(MSEBoxModel *bm, double *Pool, int wclayer, int maxdeep, 
 							   int totaldeep, int nz, FILE *llogfp)
 {
@@ -1174,10 +1185,11 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *Pool, int wclayer, int m
 
 }
 
-/********************************************************************************************
-Routine to handle aging and spawning update for invertebrates - needs to be a global action so don't
-get erroneous weighting if migrating
-*/
+/**************************************************************************//**
+ *	Routine to handle aging and spawning update for invertebrates - 
+ *	needs to be a global action so don't get erroneous weighting if migrating
+ *
+ *****************************************************************************/
 void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 {
 
@@ -1341,16 +1353,17 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			*/
 		}
 	}
-
 	return;
 }
 
-/************************************************************************************
-Check for spawning groups - so can set spawn_now_id, which has feeding and fishing
-implications due to changed behaviour during spawning period and spawning season closures
-
-Currently really only done for Cephalopods (CEP), Prawns (PWN) and Vertebrates  
-*/
+/**************************************************************************//**
+ *	\brief Check for spawning groups - so can set spawn_now_id, which has feeding 
+ *	and fishing implications due to changed behaviour during spawning period 
+ *	and spawning season closures
+ *
+ *	Currently really only done for Cephalopods (CEP), Prawns (PWN) and Vertebrates  
+ *
+ *****************************************************************************/
 void Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp)
 {
 	int sp_spawn_period = 0, sp_spawn_now = 0, wrap_spawn = 0, sp_spawn_start = 0, sp_spawn_end = 0, sp = 0,
@@ -1452,10 +1465,10 @@ These general routines are used by all the modules, mainly to do with feeding
 or are other helper routines.
 **/
 
-/************************************
-Michaelis-Menten Kinetics
-*/
-
+/**************************************************************************//**
+ *	\brief Michaelis-Menten Kinetics
+ *
+ *****************************************************************************/
 double MichMent(double x, double m)
 {
 	double result_MM = 0;
@@ -1472,9 +1485,10 @@ double MichMent(double x, double m)
 }
 
 
-/**********************************
-random number from lognormal distribution
-*/
+/**************************************************************************//**
+ *	\brief random number from lognormal distribution
+ *
+ *****************************************************************************/
 double logx_result(double mu, double sigma)
 {
 	double x_b = 0, result = 0, step_a = 0, step_b = 0, step_c = 0;
@@ -1489,9 +1503,10 @@ double logx_result(double mu, double sigma)
 
 }
 
-/**********************************
-lognormal distribution
-*/
+/**************************************************************************//**
+ *	\brief lognormal distribution
+ *
+ *****************************************************************************/
 double lognorm_distrib(double mu, double sigma, double x_b)
 {
 	double result = 0, step_a = 0, step_b = 0, step_c = 0;
@@ -1505,10 +1520,10 @@ double lognorm_distrib(double mu, double sigma, double x_b)
 
 }
 
-/************************************************************************************
-Biophysical activity in the sediment
-*/
-
+/**************************************************************************//**
+ *	\brief Biophysical activity in the sediment
+ *
+ *****************************************************************************/
 void Irrig_and_Turb(double *Irrig, double *Turb)
 {
 	double Turb_enhance = 0, Irr_enhance = 0;
@@ -1523,5 +1538,3 @@ void Irrig_and_Turb(double *Irrig, double *Turb)
 
 	return;
 }
-
-

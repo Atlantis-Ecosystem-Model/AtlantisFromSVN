@@ -1,6 +1,6 @@
 /*******************************************************************//**
-/file 
-/brief Functions to load parameters from the biology input file.
+\file 
+\brief Functions to load parameters from the biology input file.
 
     File:			atbiolParamIO.c
 
@@ -72,12 +72,12 @@ void ecol_setUpTagStruct(void) {
 
 }
 
-/**
+/**************************************************************************//**
  *	/brief This function is called when the FLAG_VERTDAY tag is found
  *
  *	Data will be read into the distribVERT_VERTICAL and distribINVERT_VERTICAL arrays.
  *
- */
+ *****************************************************************************/
 void VERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char tempStr[50];
     char *speciesStr;
@@ -125,7 +125,7 @@ void VERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     free(dayValues);
 }
 
-/**
+/**************************************************************************//**
  *	\brief The loading function that is called when the FLAG_FOOD_AVAIL parameter tag is called.
  *
  *	This function is called when a key is found in the input file that matches
@@ -134,7 +134,7 @@ void VERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *	The key will be of the form "pPREY1FPS1".
  *
  *	The data will be read into the bm->pSPVERTeat array.
- */
+ *****************************************************************************/
 void readDietAvailabilityFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     int i, j;
     char speciesStr[20];
@@ -160,7 +160,7 @@ void readDietAvailabilityFunction(MSEBoxModel *bm, char *str, char *valueStr, FI
 
     free(values);
 }
-/**
+/**************************************************************************//**
  *
  *	Data is read into the bm->distribVERT or bm->distribINVERT array.
  *
@@ -168,7 +168,7 @@ void readDietAvailabilityFunction(MSEBoxModel *bm, char *str, char *valueStr, FI
  *	the FLAG_DISTRIBVERT tag.
  *
  *	The keys of each value will be of the form "FFDC_S4" or "FFDC_S4juv".
- */
+ *****************************************************************************/
 void distribVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     int adult = adult_id;
     char speciesStr[50];
@@ -204,7 +204,7 @@ void distribVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     // Free allocated memory
     free(values);
 }
-/**
+/**************************************************************************//**
  *	\brief This function is called when a key is found in the input file that matches
  *	the key FLAG_RECRUIT_HDISTRIB.
  *
@@ -213,8 +213,7 @@ void distribVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *	The species index is set from the characters before the '_' character.
  *
  *	The data will be read into the bm->recruit_hdistrib array.
- */
-
+ *****************************************************************************/
 void recruit_hdistribFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char speciesStr[50];
     double *values = 0;
@@ -240,8 +239,9 @@ void recruit_hdistribFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
     free(values);
 }
 
-/**
- *	This function is called when a key is found in the input file that matches
+/**************************************************************************//**
+ *
+ *	\brief This function is called when a key is found in the input file that matches
  *	the tag FLAG_STOCK_STRUCT.
  *
  *	The keys for the data will be of the form "FPL_stock_struct" or "FPL_vert_stock_struct".
@@ -251,8 +251,7 @@ void recruit_hdistribFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
  *	If the key contains the 'vert' string then the data is read into
  *	the bm->v_stock_struct array, else it is read into the bm->stock_struct
  *	array.
- */
-
+ *****************************************************************************/
 void stock_structFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 
     char speciesStr[50];
@@ -283,7 +282,8 @@ void stock_structFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) 
     free(values);
 }
 
-/**
+/**************************************************************************//**
+ *
  *	This function is called when a key is found in the input file that matches
  *	the tag FLAG_AGEDIETAVAIL.
  *	The data is read into the bm->pSPageeat array.
@@ -292,7 +292,7 @@ void stock_structFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) 
  *
  *	The species index is set from the characters after the '_' character.
  *
- */
+ *****************************************************************************/
 void ageDietAvailFuntion(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char tempStr[50];
     char *speciesStr;
@@ -344,7 +344,7 @@ void ageDietAvailFuntion(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     free(values);
 }
 
-/**
+/**************************************************************************//**
  *	This function is called when a key is found in the input file that matches
  *	the tag FLAG_C_SPVERT.
  *
@@ -352,7 +352,7 @@ void ageDietAvailFuntion(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *
  *	The species index is set from the characters after the '_' character.
  *
- */
+ *****************************************************************************/
 void spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char *speciesStr;
     double *values = 0;
@@ -375,7 +375,7 @@ void spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     free(values);
 }
 
-/**
+/**************************************************************************//**
  *	This function is called when a key is found in the input file that matches
  *	the tag FLAG_MUM_SPVERT.
  *
@@ -383,7 +383,7 @@ void spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *
  *	The species index is set from the characters after the '_' character.
  *
- */
+ *****************************************************************************/
 void mum_spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr;
     double	*values = 0;
@@ -404,7 +404,7 @@ void mum_spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     free(values);
 }
 
-/**
+/**************************************************************************//**
  *	This function is called when a key is found in the input file that matches
  *	the tag FLAG_FSPB.
  *
@@ -412,7 +412,7 @@ void mum_spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *
  *	The species index is set from the characters after the '_' character.
  *
- */
+ *****************************************************************************/
 void FSBSFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr;
     double	*values = 0;
@@ -462,7 +462,7 @@ void msSBFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     free(values);
 }
 
-/**
+/**************************************************************************//**
  *	This function is called when a key is found in the input file that matches
  *	the tag FLAG_MS_FD.
  *	The data is read into the bm->mS array with the last index set to 1.
@@ -471,7 +471,7 @@ void msSBFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *
  *	The species index is set from the characters after the "mS_FD" string.
  *
- */
+ *****************************************************************************/
 void msFDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char *speciesStr;
     double *values = 0;
@@ -492,7 +492,7 @@ void msFDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     // Free allocated memory
     free(values);
 }
-/**
+/**************************************************************************//**
  *
  *	This function is called when a key is found that matches the tag FLAG_MIGIOBOX.
  *	Data is read into the MigIOBox array.
@@ -507,7 +507,7 @@ void msFDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *	string if present.
  *
  *
- */
+ *****************************************************************************/
 void MigIOBoxFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char tempStr[50];
     char *strPtr, *speciesStr, *lastLetter;
@@ -556,8 +556,8 @@ void MigIOBoxFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     free(values);
 }
 
-/**
- *	This function is called when a key is found in the input file that matches the following
+/**************************************************************************//**
+ *	\brief This function is called when a key is found in the input file that matches the following
  *	FLAG_MIGRATEIO tag.
  *
  *	The data keys will have the following format:
@@ -580,7 +580,7 @@ void MigIOBoxFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *	juv_id field. Else they are read into the adult_id field.
  *
  *	The species index is found from the letters before the first '_' character.
- */
+ *****************************************************************************/
 void migrateIOFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     double *values = 0;
     int adultIndex, i, counter, speciesIndex;
@@ -630,16 +630,16 @@ void migrateIOFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     free(values);
 }
 
-/**
+/**************************************************************************//**
  *
- *	This function is called when a key is found in the input file that matches the
+ *	\brief This function is called when a key is found in the input file that matches the
  *	tag FLAG_RECRUIT_VDISTRIB. The values are then read into the recruit_vdistrib
  *	array.
  *
  *	The data key will be like "FPL_recruit_vdistrib".
  *	The species index is found from the characters before the first '_' character.
  *
- */
+ *****************************************************************************/
 void recruit_vdistriFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char speciesStr[50];
     double *values = 0;
@@ -664,7 +664,9 @@ void recruit_vdistriFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *f
     free(values);
 }
 
-/**
+/**************************************************************************//**
+ * \brief read data into the KMIGa_i array
+ *
  *	Read data into the KMIGa_i from the input file. This function will be called when a key is found that
  *	matches the FLAG_KMIG tag.
  *
@@ -676,7 +678,7 @@ void recruit_vdistriFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *f
  *	The species index is found from the characters after the '_' character.
  *
  *
- */
+ *****************************************************************************/
 void KMIGa_Function(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char speciesStr[50];
     double *values = 0;
@@ -713,8 +715,8 @@ void KMIGa_Function(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     free(values);
 }
 
-/**
- *	Read the data from parameters in the input file that match the FLAG_HABITAT tag.
+/**************************************************************************//**
+ *	\brief Read the data from parameters in the input file that match the FLAG_HABITAT tag.
  *	Data is read into the bm->HABITATlike array.
  *
  *	The species is determined from the key string, as is it the values are for
@@ -722,7 +724,7 @@ void KMIGa_Function(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *
  *	The data keys will like 'juv_habitat_CEP', 'ad_habitat_CEP' or 'habitat_BFS'.
  *
- */
+ *****************************************************************************/
 void habitatFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr, *temp;
     double	*values = 0;
@@ -765,10 +767,13 @@ void habitatFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     free(values);
 }
 
-/****************************************************************************************************
-Routine to readin the pre-existing age distributions from the biol.prm file. This can't be
-done in the initial read as the number of stocks per group isn't finalised at that point.
-*/
+/**************************************************************************//**
+ *																			
+ *	\brief Routine to readin the pre-existing age distributions from the 
+ *	biol.prm file. This can't be done in the initial read as the number of 
+ *	stocks per group isn't finalised at that point.
+ *
+ *****************************************************************************/
 void popratioStockFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     int ageIndex, vertIndex, speciesIndex, b, counter;
     char *lastLetter;
@@ -816,20 +821,11 @@ void popratioStockFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
     }
 }
 
-/**
- *	KDENR = (double **)d_alloc2d(bm->K_num_stocks_per_sp, nvertsp);
+/**************************************************************************//**
+ *	
  *
- *	sp = FPL_id;
- *	mstock = bm->SP_prms[sp][numstock_id];
- *	sum = 0;
- *	for(b=0; b<mstock; b++){
- *		KDENR[sp][b] = KDENR_FPLi[b];
- *	}
  *
- *	counter = bm->K_num_stocks_per_sp;
- *	readkeyprm_darray_checked(infile, no_checking, str, &pKDENR, &counter, verifcounter);
- *	sprintf(str, "KDENR_%s", bm->spNAME[species]);
- */
+ *****************************************************************************/
 void KDENRFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr;
     double	*values = 0;
@@ -865,26 +861,11 @@ void KDENRFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     free(values);
 }
 
-/**
- *	pSTOCK = (double ***)d_alloc3d(2, bm->K_num_stocks_per_sp, nvertsp);
+/**************************************************************************//**
+ *	
  *
- *	sp = FPL_id;
- *	mstock = bm->SP_prms[sp][numstock_id];
- *	sum = 0;
- *	for(b=0; b<mstock; b++){
- *		pSTOCK[sp][b][juv_id] = pSTOCK_jFPLi[b];
-		pSTOCK[sp][b][adult_id] = pSTOCK_FPLi[b];
- *	}
  *
- *	counter = bm->K_num_stocks_per_sp;
- *
- *	sprintf(str, "pSTOCK_j%s", bm->spNAME[species]);
- *	sprintf(str, "pSTOCK_%s", bm->spNAME[species]);
- *
- *	readkeyprm_darray_checked(infile, no_checking, str, &pJuvValues, &counter, verifcounter);
- *	readkeyprm_darray_checked(infile, no_checking, str, &pAdultsValues, &counter, verifcounter);
- *
- */
+ *****************************************************************************/
 void pSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr;
     double	*values = 0;
@@ -915,25 +896,11 @@ void pSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     free(values);
 }
 
-/**
- *	recSTOCK = (double **)d_alloc2d(bm->K_num_stocks_per_sp, nvertsp);
+/**************************************************************************//**
+ *	
  *
- *	sp = FPL_id;
- *	mstock = bm->SP_prms[sp][numstock_id];
- *	sum = 0;
- *	for(b=0; b<mstock; b++){
- *		recStock[sp][b] = pValues[b];
- *	}
  *
- *	counter = bm->K_num_stocks_per_sp;
- *
- *	sprintf(str, "recSTOCK_j%s", bm->spNAME[species]);
- *	sprintf(str, "recSTOCK_%s", bm->spNAME[species]);
- *
- *	readkeyprm_darray_checked(infile, no_checking, str, &pValues, &counter, verifcounter);
-
- *
- */
+ *****************************************************************************/
 void recSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr;
     double	*values = 0;

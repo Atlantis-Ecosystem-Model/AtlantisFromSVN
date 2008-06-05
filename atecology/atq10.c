@@ -1,4 +1,17 @@
-/***********************************************************************************
+/**************************************************************************//**
+\file
+\brief C file for process subroutines for south east ecological model
+
+Temperature dependence
+All rate parameters p are assumed to depend on temperature T, according to a
+prescribed Q10. The prescribed value is assumed to apply at 15 C, so that
+the correction factor is
+	
+Tcorr = Q10**((T-15)/10.)
+
+The default Q10 for all parameters is 2.0. We only compute Tcorr once, and
+apply it to all parameters by default. We treat parameters for which Q10 is
+not 2 as a special case.
 
    File:	atq10.c
    Author:	Beth Fulton
@@ -17,7 +30,7 @@
 
 			  26/4/2005 Added Dinoflagellates
 
-************************************************************************************/
+******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -28,23 +41,13 @@
 #include "atlog.h"
 #include "atbiology.h"
 
-/*****Temperature dependence************************************************************
-
-All rate parameters p are assumed to depend on temperature T, according to a
-prescribed Q10. The prescribed value is assumed to apply at 15 C, so that
-the correction factor is
-
-Tcorr = Q10**((T-15)/10.)
-
-The default Q10 for all parameters is 2.0. We only compute Tcorr once, and
-apply it to all parameters by default. We treat parameters for which Q10 is
-not 2 as a special case.
-
-*/
+/**************************************************************************//**
+ * \brief Computing temperature sensitive parameters based on time
+ *
+ *****************************************************************************/
 
 void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, 
 				   int clayer, double midpoint, int flagmodel, FILE *llogfp)
-/* Computing temperature sensitive parameters based on time */
 {
 	int sp = 0, sp_q10eff = 0;
     double  current_temp = 0, Tcorr = 0, current_corr = 0;
@@ -176,4 +179,3 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
     return;
 }
-

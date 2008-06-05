@@ -1,4 +1,9 @@
-/****************************************************************************
+/**************************************************************************//**
+\file 
+\brief The main routine calls a subroutine biology(...) with a pointer pBox 
+ to a C structure Box, which is defined in boxm.h. 
+ All tracer data are saved in the structure Box.
+
     File:		atbiology.c
 	Created:	21/9/2004
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
@@ -170,21 +175,18 @@ Global data
 
 extern double  *local_Pool, *Netflux;
 
-/***********************************************************************************//**
-
-\brief This routine is the main procedure in the ecological module.
-
-It is called by main() in the transport module.
-
-Inputs :
-	Box	*pBox :  pointer to a Box structure
-	double	t     :  current time  (seconds)
-	double  dt    :  time range
-
-Outputs :
-	double	**Yp  :  vector of pointers to tracers at time t+dt
-	double	**Yf  :  vector of pointer to fluxes
- */
+/**************************************************************************//**
+ *
+ *	\brief This routine is the main procedure in the ecological module.
+ *
+ *	It is called by main() in the transport module.
+ *
+ *	@input	Box	*pBox :  pointer to a Box structure
+ *	@input	double	t     :  current time  (seconds)
+ *	@input	double  dt    :  time range
+ *	@input	double	**Yp  :  vector of pointers to tracers at time t+dt
+ *
+ *****************************************************************************/
 void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE *llogfp)
 {
 	double  midpoint = pBox->inside.y;
@@ -220,13 +222,13 @@ void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE
 	return;
 }
 
-/****************************************************************//**
-BioActive
-\brief This subroutine determines which consumer groups and fisheries are active,
-light limitation prevents the primary producers from being active at night.
-A 2 indicates no preference, 1 = day and 0 = night.
-
-**/
+/**************************************************************************//**
+ *	
+ *	\brief This subroutine determines which consumer groups and fisheries 
+ *	are active, light limitation prevents the primary producers from being 
+ *	active at night. A 2 indicates no preference, 1 = day and 0 = night.
+ *
+ ****************************************************************************/
 void BioActive(MSEBoxModel *bm, FILE *llogfp)
 
 {
@@ -251,9 +253,10 @@ void BioActive(MSEBoxModel *bm, FILE *llogfp)
 }
 
 
-/*********************************************************************
-	BioProcess
-**/
+/**************************************************************************//**
+ *	\brief BioProcess
+ *
+ *****************************************************************************/
 void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogfp)
 {
 	int     ij = 0, FlagModel = 0, k = 0, oceanic_only = 0, totnumvar = 0, diagstatvar = 0, stopij = 0;
@@ -629,29 +632,30 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 }
 
 
-/**********************************************************************//**
-	\brief The time-step size controlling routine. This routine calls models of
-   	water-column, sediment or epibenthos and then determines a time step
-   	size to retain model stability.
-
-   	This routine numerically integrates the dynamic model over 1 time step.
-	An adaptive one-step difference method is used.
-
-	Inputs:
-		FlagModel:	Flag of three ecological models,
-		numvar:	Number of variables in a model,
-		tsz:		Time step size,
-  		Pool:		Vector of entry variable values,
-		maxdeep:   Maximum number of water column layers in the model
-		totaldeep: Maximum number of water column layers in this box
-
- 	Outputs:
- 		NewPool:	Vector of exit variable values,
-		Yf:		Vector of biological "flux" data, not used now.
-
-
-	Note that local_Pool and Netflux are global data vectors in this file.
- */
+/**************************************************************************//**
+ *
+ *	\brief The time-step size controlling routine. This routine calls models of
+ *	water-column, sediment or epibenthos and then determines a time step
+ *	size to retain model stability.
+ *
+ *	This routine numerically integrates the dynamic model over 1 time step.
+ *	An adaptive one-step difference method is used.
+ *
+ *	Inputs:
+ *		FlagModel:	Flag of three ecological models,
+ *		numvar:	Number of variables in a model,
+ *		tsz:		Time step size,
+ *		Pool:		Vector of entry variable values,
+ *		maxdeep:   Maximum number of water column layers in the model
+ *		totaldeep: Maximum number of water column layers in this box
+ *
+ *	Outputs:
+ *		NewPool:	Vector of exit variable values,
+ *		Yf:		Vector of biological "flux" data, not used now.
+ *
+ *
+ *	Note that local_Pool and Netflux are global data vectors in this file.
+ *****************************************************************************/
 void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartvar, double tsz,
 		 double *Pool, double *NewPool, int maxdeep, int totaldeep, int nz, FILE *llogfp)
 
@@ -664,14 +668,14 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	if(verbose > 1)
 		printf("Doing adaptive timestep for box: %d, layer %d (flagmodel %d)\n", bm->current_box, bm->current_layer, FlagModel);
 
-/* Initialize adaptive time step dtsz, time_left:
- */
+	/* Initialize adaptive time step dtsz, time_left:
+	*/
 	dtsz = tsz;
 	time_left=dtsz;
 	old_time_left = time_left;
 
-/* Assign initial values to local vectors local_Pool and Netflux
- */
+	/* Assign initial values to local vectors local_Pool and Netflux
+	*/
 	for (ij=0; ij<diagstartvar; ij++) {
 		/* Set fluxes and flux pools to zero */
 	    if ( Fluxflag[ij] == 1)

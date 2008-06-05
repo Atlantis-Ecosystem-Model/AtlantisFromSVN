@@ -1,4 +1,7 @@
-/****************************************************************************
+/**************************************************************************//**
+\file 
+\brief Biological processes that need to be reset at start of each year
+
     File:		atannualbiology.c 
 	Created:	5/10/2005
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2005
@@ -22,6 +25,10 @@
 				3/4/2006 Moved handling of first year carry over recruits from
 					initBiology() to AnnualBiology()
 
+				26-05-2008 Bec Gorton
+				Changed all references from bm->VERTind to the tracer arrays associated with
+				each functional group.
+
 
 **************************************************************************/
 
@@ -34,11 +41,9 @@
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
+
   
-/**************************************************************************************/
-/*****Biological processes that need to be reset at start of each year **************/
-void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
-/*
+/**************************************************************************//**
  *	This routine resets any annual biological processes (done 1st day of the year)
  *	It is called by main() in the transport module.
  * 
@@ -52,7 +57,8 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
  *
  *  Outputs :
  *  New spawning and migration times
- */
+ *****************************************************************************/
+void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 {
 	double temp1 = 0, temp2 = 0, temp3 = 0, temp4 = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, 
 		maxstock = 0, real_mig_length = 0, AgeClassSize_sp = 0;
@@ -206,7 +212,8 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 								adults_spawning[stock_id] += bm->FSPB[sp][cohort] * KMIGa_i[sp][cohort][DEN_id];
 
 							/* Now do those inside the model domain */
-							den = bm->VERTind[sp][cohort][DEN_id];
+							den = FunctGroupArray[sp].NumsTracers[cohort];
+
 							for(i=0; i<nboxes; i++){
 								diff = bm->wcnz - bm->boxes[i].nz;
 								for(j=0; j<bm->boxes[i].nz; j++){
@@ -545,11 +552,9 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 			switch(sp){
 			case CEPspawn_id: /* Cephalopods */
 				if(!i){
-					//spmig = CEPmigrate_id;
 					spmig = CEPguild_id;
 					spinv = jCEPguild_id;
 				} else {
-					//spmig = CEPmigrate_id;
 					spmig = CEPguild_id;
 					spinv = CEPguild_id;
 				}
@@ -557,10 +562,8 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 			case PWNspawn_id: /* Prawns */
 				spmig = PWNguild_id;
 				if(!i){
-					//spmig = PWNmigrate_id;
 					spinv = jPWNguild_id;
 				} else {
-					//spmig = PWNmigrate_id;
 					spinv = PWNguild_id;
 				}
 				break;

@@ -1,4 +1,4 @@
-BASEDIR = //home/bec/Atlantis_CVS/atlantis
+BASEDIR = /home/bec/AtlantisCode/atlantis_3_jun/Atlantis_CVS/atlantis
 
 INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
@@ -8,7 +8,7 @@ INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 LIBDIRS = -L$(BASEDIR)/atassess -L$(BASEDIR)/atecology \
 	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantisUtil -L$(BASEDIR)/atlantismain \
 	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics -L$(BASEDIR)/atFileConvert\
-	-L$(BASEDIR)/sjwlib -I. -L$(BASEDIR)/unix -L$(NETCDF_BASEDIR)/netcdf/lib
+	-L$(BASEDIR)/sjwlib -I.  -L$(NETCDF_BASEDIR)/netcdf/lib
 
 LIBS =
 #LIBS += 
