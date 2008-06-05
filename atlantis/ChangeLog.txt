@@ -62,7 +62,11 @@ This means these values are never set anymore. The following arrays are now used
 The code in atFunctionGroupIO that reads in the input file was also changed to read in the full name of the functional group. This name is used to generate 
 the tracer name. There are some issues as some tracer use strange names so i might need to add additional columns in the input files to account for this.
  
+05/June/2008 Bec Gorton
 
+Changed the code to use a ROUNDGUARD when doubles are cast to integers. This was added to try to deal with the issue of different model outputs on linux 
+and windows. Compiler options the have been found with the assistance of Roger Scott may mean these can now be deleted.
+I have also added the functional group input file to the cvs repository so that we can track the changes made to this.
             
     
 
