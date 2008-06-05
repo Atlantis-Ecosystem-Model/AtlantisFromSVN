@@ -10,7 +10,7 @@
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 {
 	int sp_stock_type;
-	int stock_id;
+	int stock_id = 0;
 
 
 	sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);

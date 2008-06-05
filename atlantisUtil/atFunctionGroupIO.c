@@ -110,22 +110,15 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName)
 			// Get the group code.
 			// Get the first token in the line.
 			varStr = strtok ( buf, seps );
-			printf("varStr = '%s'\n", varStr);
-
 			strcpy(FunctGroupArray[i].groupCode, varStr);
 			
 			// Get the index.
 			varStr = strtok ( NULL, seps );
-
 			FunctGroupArray[i].index = atoi(varStr);
-			//printf("FunctGroupArray[%d].index = %d\n", i, FunctGroupArray[i].index);
 
 			// Check that this value is within the expected range.
 			checkFGValue(FunctGroupArray[i].groupCode, FunctGroupArray[i].index, 0, bm->K_num_tot_sp);
 			
-
-			//printf("varStr = '%s'\n", varStr);
-
 			// Get the name
 			varStr = strtok ( NULL, seps );
 			if(strcmp(varStr, "-1")==0)
@@ -133,10 +126,6 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName)
 			else
 				strcpy(FunctGroupArray[i].name, varStr);
 
-			printf("FunctGroupArray[i].name = %s\n", FunctGroupArray[i].name);
-
-
-			
 			// Get the isVertebrate value.
 			varStr = strtok ( NULL, seps );
 			//printf("varStr = '%s'\n", varStr);

@@ -59,7 +59,24 @@ int do_economics = 0;
 FILE *logfp;
 FILE *haltfp;
 
-
+void outoutTracer(MSEBoxModel *bm, FILE *llogfp)
+{
+//	int b;
+//   	int k;
+//    int i;
+//        
+//	  /* Loop over each tracer */
+//    for(i=0; i<bm->ntracer; i++) {
+//       
+//		/* Move water column data to model storage */
+//		for(b=0; b<bm->nbox; b++){
+//			for(k=0; k<bm->wcnz; k++){
+//				fprintf(llogfp, "bm->tinfo[i].name = %s, bm->wctr[%d][%d][%d] = %.20f\n", bm->tinfo[i].name, b, k, i, bm->wctr[b][k][i]);
+//			}
+//		}
+//    }	
+	
+}
 void outputFVD(MSEBoxModel *bm, FILE *llogfp)
 {
 //	int ij, n, k;
@@ -75,13 +92,13 @@ void outputFVD(MSEBoxModel *bm, FILE *llogfp)
 //				for(k=0; k<bm->boxes[ij].nz; k++){
 //				
 //					for(n=0; n<bm->K_num_cohorts; n++){  
-//						
-//						sn = FunctGroupArray[sp].structNTracers[n];
-//						rn = FunctGroupArray[sp].resNTracers[n];
-//						den = FunctGroupArray[sp].totNTracers[n];
+//						sn = bm->VERTind[sp][n][SN_id];
+//						rn = bm->VERTind[sp][n][RN_id];
+//						den = bm->VERTind[sp][n][DEN_id];
 //					
-//						fprintf(llogfp, "TRACER,%d, %d, %d, %d, %.14e, %.14e, %.14e\n", sp,  ij, k, n, bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]); 				
-//					}
+//						fprintf(llogfp, "TRACER,%d, %d, %d, %d, %.14f, %.14f, %.14f\n", sp,  ij, k, n, bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
+//						//fprintf(llogfp, "temp TRACER,%d, %d, %d, %d, %.14e, %.14e, %.14e\n", sp,  ij, k, n, newwctr[ij][k][sn], newwctr[ij][k][rn], newwctr[ij][k][den]);
+//					}						
 //				}
 //			}
 //		}
@@ -205,7 +222,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	pdest = strstr( tempStr, endname );
 	*pdest = '\0';
 
-
 	strncpy(bm->ncOSumfname,bm->ncOfname,totname);
 	sprintf(bm->startfname,"%s",bm->ncOSumfname);
 	sprintf(bm->ncOSumfname,"%sTOT.nc",bm->ncOSumfname);
@@ -266,7 +282,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	/* Read in the functional group parameters */
 	readFunctionalGroupInput(bm, bm->functionGroupIfname);
 
-
 	/* Open input netCDF file */
     fid = ncopen(bm->ncIfname,NC_NOWRITE);
 
@@ -292,8 +307,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     readBMphysInfo(fid,bm);
 	readBMTracerInfo(fid,bm);
 	readBMEpiInfo(fid,bm);
-
-	
 
 
 	/* Allocate memory for variables. Note that the casts (FPTYPE ***)
@@ -366,6 +379,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		bm->boxes[b].sm.porosity = bm->por[b]+bm->wcnz;
 	}
 	totnz = bm->wcnz + bm->sednz;
+	
 
     /* Read data */
     printf("Read in starting data\n");
@@ -376,6 +390,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	readBMphysData(fid,bm->ncIfdump,bm,logfp);
     readBMTracerData(fid,bm->ncIfdump,bm);
     readBMEpiData(fid,bm->ncIfdump,bm);
+    
+//    outoutTracer(bm, logfp);
+//    fflush(logfp);
+//    fclose(logfp);
+//    quit("");
+//           
 
     /* Close input netCDF file */
     ncclose(fid);
@@ -577,17 +597,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		}
 
 	}
-	
-	printf("got to here\n");
 
 	/* Initialise remaining BoxModel arrays */
 	AllocateArrayMemory(bm, logfp);
-	
-	printf("got to here 1\n");
 
 	/* Initialise year (set -1 here so update to 0 by first Annual_Fisheries_Mgmt) */
 	bm->thisyear = -1;
-
+	
 	/* Initialise the biology */
 	execTime = clock()/ (double)CLOCKS_PER_SEC;
 	printf("execTime before initBiology  = %f\n", execTime );
@@ -607,6 +623,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 		if(bm->need_pops)
 			initPopulations(bm, logfp);
+			
 		if(do_manage){
 			/* Determine distance from fishing sites to ports */
 			Distance_to_Port(bm);

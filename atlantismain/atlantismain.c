@@ -247,10 +247,9 @@ int main(int argc, char *argv[]) {
     /* Loop for each time step */
     while( !killed && (bm.t<bm.tstop) && !halt) {
 		
-
 //		if((bm.t/86400.0) > 1)
 //			quit("");
-			
+
 		if(verbose > 1)
 			printf("Call checking time\n");
 
@@ -325,7 +324,6 @@ int main(int argc, char *argv[]) {
 		if(verbose > 1)
 			printf("Call doing assessment \n");
 
-        
 		/* Do assessments if required */
 
 		if( do_assess )
@@ -481,6 +479,7 @@ int main(int argc, char *argv[]) {
 		memcpy(bm.sedtr[0][0],newsedtr[0][0],
 				sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
 
+        
 		/* Perform any necessary vertical geometry adjustments */
 		
 		vertgeom(&bm,logfp);

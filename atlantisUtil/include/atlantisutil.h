@@ -193,6 +193,6 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp);
 void outputAssessData(MSEBoxModel *bm, FILE *fp);
 void outputManageData(MSEBoxModel *bm, FILE *fp);
 
-void outputTracerArrays(MSEBoxModel *bm, FILE *fp);
 void outputFVD(MSEBoxModel *bm, FILE *llogfp);
+void outoutTracer(MSEBoxModel *bm, FILE *llogfp);
 
