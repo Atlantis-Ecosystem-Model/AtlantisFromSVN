@@ -1,6 +1,6 @@
 /*******************************************************************//**
-/file 
-/brief Functions to load parameters from the management input file.
+\file 
+\brief Functions to load parameters from the management input file.
 
     File:			atmanageParamIO.c
 

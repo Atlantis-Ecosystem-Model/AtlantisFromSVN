@@ -1,4 +1,4 @@
-/*************************************************************************************
+/***********************************************************************************//**
 
     File:           atfisheriests.c
     
@@ -25,18 +25,17 @@
 #include <sjwlib.h>
 #include "atmanage.h"
 
-/**************************************************************************************
- Reads a list of time series of catch or effort from an ascii file.
-  * The time series are specified as shown below.
-  * fishtsnn means ts followed by the integer box number time series is in nn
-  * (with the minimum number of digits needed).
-  * Here, S is a string (which must not contain whitespace),
-  * N is an integer and X, Y, Z and A are floating point
-  * numbers.
-  * 
-  * This routine depends on the existence of a global variable:
-  * verbose -   Sets level of messages printed
-  * 
+/************************************************************************************//**
+ *	Reads a list of time series of catch or effort from an ascii file.
+ *	The time series are specified as shown below.
+ *	fishtsnn means ts followed by the integer box number time series is in nn
+ *	(with the minimum number of digits needed).
+ *	Here, S is a string (which must not contain whitespace),
+ *	N is an integer and X, Y, Z and A are floating point numbers.
+ * 
+ *	This routine depends on the existence of a global variable:
+ *	verbose -   Sets level of messages printed
+ * 
 \begin{verbatim
 # Number of fisheries time series (supposed to be one per box)
 nfishts     N
@@ -56,14 +55,14 @@ fishtsnn.boxid B
 # below assumes that the data is in an ascii or netCDF file.
 fishtsnn.data  filename
 \end{verbatim}
-  * 
-  * Input variables and parameters:
-  * name:		Name of ascii file containing list of fisheries time series
-  * tsname:		Name of times series (catch or effort) being read
-  * t_units:	Time units to be used for time series
-  * fishts:		Returned pointer to fisheries time series list
-  * nts:		Returned number of fisheries time series
-  */
+ * 
+ *	Input variables and parameters:
+ *	@input name:		Name of ascii file containing list of fisheries time series
+ *	@input tsname:		Name of times series (catch or effort) being read
+ *	@input t_units:	Time units to be used for time series
+ *	@input fishts:		Returned pointer to fisheries time series list
+ *  @input nts:		Returned number of fisheries time series
+ */
 void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets)
 {
     FILE *fp;
@@ -138,7 +137,9 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
 	return;
 }
 
-/* Free Fishery TS */
+/**************************************************************************//**
+ *	Free Fishery TS 
+ *****************************************************************************/
 void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts)
 {
 	int i = 0;
@@ -154,14 +155,15 @@ void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts)
 	return;
 }
 
-/******************************************************************************************
-Routine to recalculate CatchTS_agedistrib and DiscardTS_agedistrib when age classes are
-exhausted or reintroduced.
-
-Essentially compact the distribution onto top most age class with any individuals left.
-Reset discarding of this top age class to be fished to that of more preferable age class
-under original distribution (to reflect changing size preferences).  
-******************************************************************************************/
+/**************************************************************************//**
+ *	Routine to recalculate CatchTS_agedistrib and DiscardTS_agedistrib when 
+ *	age classes are exhausted or reintroduced.
+ *
+ *	Essentially compact the distribution onto top most age class with any 
+ *	individuals left. Reset discarding of this top age class to be fished 
+ *	to that of more preferable age class under original distribution 
+ *	(to reflect changing size preferences).  
+******************************************************************************/
 void Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp)
 {
 	int ij = 0, ncum = 0, do_debug = 0;
