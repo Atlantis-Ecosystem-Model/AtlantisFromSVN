@@ -1,4 +1,5 @@
-/************************************************************************************
+/**********************************************************************************//**
+\file Functions that are performed annually.
 
    File:	atannualmanage.c
    Author:	Beth Fulton
@@ -26,6 +27,10 @@
 		    15-04-2008 Beth Fulton
 				In Apply_Annual_Fisheries_Mgmt, for the in_quota check corrected id misread from nf to fishery_id
 
+			26-05-2008 Bec Gorton
+				Changed all references from bm->VERTind to the tracer arrays associated with
+				each functional group.
+
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -37,12 +42,15 @@
 #include <attime.h>
 #include <atlog.h>
 #include "atmanage.h"
+#include "hash.h"
+#include "regex.h"
+#include "regExUtil.h"
+#include "atlantisutil.h"
 
 
-/******************************************************************************************
-Annual management model
-*/
-
+/**************************************************************************//**
+ *	Annual management model
+ *****************************************************************************/
 void Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
 	int b = 0, sp = 0, did_printout = 0;
@@ -112,10 +120,10 @@ void Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/*******************************************************************************************
-A routine to report the aggregate fisheries statistics to date - called from
-Check_Gape() in atecology.lib
-*/
+/**************************************************************************//**
+ *	A routine to report the aggregate fisheries statistics to date - called from
+ *	Check_Gape() in atecology.lib
+ *****************************************************************************/
 void Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
 {
 	int sp = 0, spid = 0;
@@ -128,13 +136,13 @@ void Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 }
-/*******************************************************************************************
-This routine implements any formal decision rules to reach final management decisions
-(e.g. sets TACs here, but implemented in Apply_Annual_Fisheries_Mgmt()
-
-FIX -- once know decision rules to implement, give option of using assessments not perfect
-knowledge in management
-*/
+/**************************************************************************//**
+ *	This routine implements any formal decision rules to reach final management decisions
+ *	(e.g. sets TACs here, but implemented in Apply_Annual_Fisheries_Mgmt()
+ *
+ *	FIX -- once know decision rules to implement, give option of using assessments not perfect
+ *	knowledge in management
+ *****************************************************************************/
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 {
 	int sp = 0, nid = 0, sp_basket_mem = 0, tier = 0, nf = 0, spid = 0, flag_sp = 0, flagrecfish = 0,
@@ -616,14 +624,14 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 }
 
-/*******************************************************************************************
-Apply annual management decisions to get final form of management for the coming year of
-the model - concerned with setting TACS, dates for seasonal closures
-(currently only one closure per year implemented) and spatial closures for current year
-
-Any management associated with perfect knowledge case is calculated and implemented in here
-(rather than having calculation steps in Make_Mgmt_Decisions() routine above
-*/
+/**************************************************************************//**
+ *	Apply annual management decisions to get final form of management for the coming year of
+ *	the model - concerned with setting TACS, dates for seasonal closures
+ *	(currently only one closure per year implemented) and spatial closures for current year
+ *
+ *	Any management associated with perfect knowledge case is calculated and implemented in here
+ *	(rather than having calculation steps in Make_Mgmt_Decisions() routine above
+ *****************************************************************************/
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
 
@@ -935,9 +943,10 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 											fished_chrt = (bm->K_num_cohorts/2);
 										flag_sp = (int)(bm->SP_prms[sp][flag_id]);
 
-										sn = bm->VERTind[sp][n][SN_id];
-										rn = bm->VERTind[sp][n][RN_id];
-										den = bm->VERTind[sp][n][DEN_id];
+										sn = FunctGroupArray[sp].structNTracers[n];
+										rn = FunctGroupArray[sp].resNTracers[n];
+										den = FunctGroupArray[sp].NumsTracers[n];										
+
 										bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 									}
 								}
@@ -1105,9 +1114,9 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/***************************************************************************************
-Annual fisheries reset
-*/
+/**************************************************************************//**
+ *	Annual fisheries reset
+ *****************************************************************************/
 void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 {
 	int k = 0, n = 0, b = 0, nf = 0, flagspeffortmodel = 0, sp = 0, ij = 0;

@@ -1,4 +1,4 @@
-/************************************************************************************
+/**********************************************************************************//**
 
    File:	atharvest.c
    Author:	Beth Fulton
@@ -34,6 +34,10 @@
 			  21/05/2008 Bec Gorton
 			  Added extra %e to fprintf on line 1439 to get rid of compiler warning.
 
+			  26-05-2008 Bec Gorton
+				Changed all references from bm->VERTind to the tracer arrays associated with
+				each functional group.
+
 
 ***************************************************************************************/
 
@@ -48,10 +52,15 @@
 #include <atlantisboxmodel.h>
 #include "atharvest.h"
 
-/***************************************************************************************
-These routines are called from BioProcess() and initialise the fisheries arrays for use in
-that cell or layer
-*/
+#include "hash.h"
+#include "regex.h"
+#include "regExUtil.h"
+#include "atlantisutil.h"
+
+/**************************************************************************//**
+ *	These routines are called from BioProcess() and initialise the fisheries arrays for use in
+ *	that cell or layer
+ *****************************************************************************/
 void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
 {
 	int k = 0, n = 0, sp = 0;
@@ -97,7 +106,9 @@ void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
 	return;
 }
 
-
+/**************************************************************************//**
+ *
+ *****************************************************************************/
 void  Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp)
 {
 	int k = 0, n = 0;
@@ -118,13 +129,12 @@ void  Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp)
 	}
 	return;
 }
-/*****************************************************************************************
-This array is called from the main loop after the fisheries statistics have been output.
-It resets the pools so cumulative storage can be restarted. 
-
-Assumes all ids to be reset sit within the pBox->fstat vector
-*/
-
+/**************************************************************************//**
+ *	This array is called from the main loop after the fisheries statistics have been output.
+ *	It resets the pools so cumulative storage can be restarted. 
+ *
+ *	Assumes all ids to be reset sit within the pBox->fstat vector
+ *****************************************************************************/
 void refresh_FC(MSEBoxModel *bm)
 {
 	int b = 0, id = 0;
@@ -140,13 +150,12 @@ void refresh_FC(MSEBoxModel *bm)
 	}
 }
 
-/*****************************************************************************************/
-
+/**************************************************************************//**
+ *	This subroutine determines which consumer groups and fisheries are active,
+ *	light limitation prevents the primary producers from being active at night. 
+ *	A 2 indicates no preference, 1 = day, 0 = night and 3 = fishery not implemented. 
+ *****************************************************************************/
 void FisheryActive(MSEBoxModel *bm, FILE *llogfp)
-/*  This subroutine determines which consumer groups and fisheries are active,
-light limitation prevents the primary producers from being active at night. 
-A 2 indicates no preference, 1 = day, 0 = night and 3 = fishery not implemented. 
-*/
 {
 	int nf = 0;
 	
@@ -161,12 +170,12 @@ A 2 indicates no preference, 1 = day, 0 = night and 3 = fishery not implemented.
 }
 
 
-/******************************************************************************************
-Fishing mortality for target groups (vertebrate and invertebrate. 
-This subroutine works out the pressure put on the groups
-impacted by fishing and then determines the numbers caught and discarded.
-It incorporates fishing induced incidental mortality on fish and invertebrates.
-*/
+/**************************************************************************//**
+ *	Fishing mortality for target groups (vertebrate and invertebrate. 
+ *	This subroutine works out the pressure put on the groups
+ *	impacted by fishing and then determines the numbers caught and discarded.
+ *	It incorporates fishing induced incidental mortality on fish and invertebrates.
+ *****************************************************************************/
 void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS, 
 			 double **FishingRes, double *numsdead, double *waste, int maxdeep, int totaldeep, int nz)
 {
@@ -1621,9 +1630,9 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 }
 
  
-/******************************************************************************************
-Potential total area effected by fishing.
-*/
+/**
+ *	Potential total area effected by fishing.
+ */
 void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp)
 {
 	int stage = 0, nf = 0, sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeCANYON = 0,	FC_likeREEF = 0, FC_likeFLAT = 0, 
@@ -2449,9 +2458,9 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp)
 	return;
 }
 
-/******************************************************************************************
-Adjust total area effected by fishing to reflect changes in actual area fished. 
-*/
+/**
+ *	Adjust total area effected by fishing to reflect changes in actual area fished. 
+ */
 void Update_Habitat_Overlap(MSEBoxModel *bm, int b)
 {
 	double end_date = 0, PmultA = 0, PmultB = 0, Pstart = 0, Pperiod = 0, P_scale = 0, P_orig = 0, newP = 0;
@@ -2513,9 +2522,10 @@ void Update_Habitat_Overlap(MSEBoxModel *bm, int b)
 	return;
 }
 
-/*************************************************************************************************************
-Use this to fake catch data while skipping biology - so runs faster.
-*/
+/**************************************************************************//**
+ *	Use this to fake catch data while skipping biology - so runs faster.
+ *
+ *****************************************************************************/
 void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
 {
 	int ij = 0, spcat = 0, sp = 0, pid = 0, n = 0, k = 0, nf = 0, sn = 0, rn = 0, den = 0;
@@ -2544,9 +2554,10 @@ void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
 					/* Get total biomass - summing over each cohort */
 					spbiom = 0;
 					for(n=0; n<bm->K_num_cohorts; n++){		
-						sn = bm->VERTind[sp][n][SN_id];
-						rn = bm->VERTind[sp][n][RN_id];
-						den = bm->VERTind[sp][n][DEN_id];
+			
+						sn = FunctGroupArray[sp].structNTracers[n];
+						rn = FunctGroupArray[sp].resNTracers[n];
+						den = FunctGroupArray[sp].NumsTracers[n];
 
 						spbiom += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 					}
