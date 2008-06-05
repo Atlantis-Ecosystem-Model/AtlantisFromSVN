@@ -90,6 +90,10 @@
 				Added Kreg check so RegionalData array doesn't overflow if lots of regions.
 				Also corrected bim to bm->BiM.
 
+				26-05-2008 Bec Gorton
+				Changed all references from bm->VERTind to the tracer arrays associated with
+				each functional group.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -1169,8 +1173,9 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
             else
                 stage = 1;
 
-            sn = bm->VERTind[sp][chrt][SN_id];
-            rn = bm->VERTind[sp][chrt][RN_id];
+			sn = FunctGroupArray[sp].structNTracers[chrt];
+			rn = FunctGroupArray[sp].resNTracers[chrt];
+			
             Wgt = bm->boxes[0].tr[0][sn] + bm->boxes[0].tr[0][rn];
             wi = ( Wgt * k_wetdry * bm->X_CN ) / 1000.0;
             w_on_a = wi / ( li_a + small );
