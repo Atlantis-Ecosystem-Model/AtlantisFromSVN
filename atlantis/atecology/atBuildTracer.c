@@ -98,6 +98,7 @@ void buildTracerArray(MSEBoxModel *bm)
 	char str[100];
 
 
+	printf("buildTracerArray\n");
 	/* work out the number of tracers that should be found */
 
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)

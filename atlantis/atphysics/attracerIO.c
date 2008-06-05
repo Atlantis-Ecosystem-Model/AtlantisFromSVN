@@ -563,8 +563,10 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
 				printf("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
 				warn("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
 				for(b=0; b<bm->nbox; b++){
-					for(k=0; k<bm->wcnz; k++){
-						val[b][k] *= bm->init_scalar[this_sp];
+					
+					
+					for(k=0; k<bm->wcnz; k++){			
+						val[b][k] *= bm->init_scalar[this_sp];	
 					}
 				}
 			} 
@@ -577,6 +579,8 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
 		for(b=0; b<bm->nbox; b++){
 			for(k=0; k<bm->wcnz; k++){
 				bm->wctr[b][k][i] = val[b][k];
+				
+				
 			}
 		}
 

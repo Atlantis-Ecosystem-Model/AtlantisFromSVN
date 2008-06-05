@@ -373,7 +373,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	
 	InitialiseArrays(bm);
 
-	/* Build the a
+	/* Build the tracer array*/
 	buildTracerArray(bm);
 
 	setTracerIndex(bm,llogfp);
