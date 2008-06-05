@@ -1,5 +1,8 @@
 /*******************************************************************//**
 \file
+\brief Routines which deal with tracer data files. These files are in netCDF format
+and should be read, written and created using the routines below.
+
     File:           attracerIO.c
     
     Created:        Thu Nov 17 15:41:37 EST 1994

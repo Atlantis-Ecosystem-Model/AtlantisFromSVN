@@ -1,4 +1,6 @@
-/***********************************************************************************
+/**************************************************************************//**
+\file
+\brief C file for handling diagnostic printouts 
 
    File:	atfluxbreakdown.c
    Author:	Beth Fulton
@@ -6,7 +8,7 @@
    Purpose:	C file for handling diagnostic printouts 
    Revisions: 8/9/2004 Created flux printout routines
 
-************************************************************************************/
+******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -18,12 +20,12 @@
 #include "atlog.h"
 #include "atecology.h"
 
-/*************************************************************************************
-Flux checking routines
-
-Routine to check for largest flux - FIX need to update this so it really works
-*/
-
+/**************************************************************************//**
+ *	\brief Flux checking routines
+ *
+ *	Routine to check for largest flux 
+ *	- FIX need to update this so it really works
+ *****************************************************************************/
 void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *epiNETFLUX, int callerid, 
 				  int *fluxid, int *fluxpool, int ncohorts)
 {
@@ -1034,9 +1036,11 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 
 }
 
-/********************************************************************************
-Diagnostic outputs - gives breakdown of what terms make up the NH, DL and DR fluxes
-*/
+/**************************************************************************//**
+ *	\brief Diagnostic outputs 
+ *	- gives breakdown of what terms make up the NH, DL and DR fluxes
+ *
+ *****************************************************************************/
 void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
 {
 	int i = 0;
@@ -1114,9 +1118,10 @@ void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
 	return;
 }
 
-/************************************************************************************
-Routine to print out fluxes to log file
-*/
+/**************************************************************************//**
+ * \brief Routine to print out fluxes to log file
+ *
+ *****************************************************************************/
 void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLUX, 
 			   double *epiNETFLUX, int qnancheck_id, double wcFlux, double wcFlux1, 
 			   double wcFlux2, double wcFlux3, double wcFlux4, double smFlux, double epiFlux, 

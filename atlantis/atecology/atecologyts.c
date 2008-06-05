@@ -1,4 +1,6 @@
-/*************************************************************************************
+/**************************************************************************//**
+\file
+\brief Routines dealing with point sources/sinks for use by numerical models
 
     File:           pointsourcesink.c
 
@@ -7,8 +9,7 @@
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
 
-    Purpose:        Routines dealing with point sources/sinks
-		    for use by numerical models
+    Purpose:        Routines dealing with point sources/sinks for use by numerical models
 
     Arguments:      See routines below
 
@@ -16,7 +17,7 @@
 
     Revisions:      28/9/2005 Created using pointsourcesink.c
 
-****************************************************************************************/
+******************************************************************************/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,16 +26,15 @@
 #include <sjwlib.h>
 #include "atmanage.h"
 
-/************************************************************************************//**
- *Reads a list of time series of recruitment forcing from an ascii file.
+/**************************************************************************//**
+ *	\brief Reads a list of time series of recruitment forcing from an ascii file.
  *
  *	@param bm Pointer to box model
  *	@param key Pointer to name of series to read
  *	@param ts Pointer to array of TimeSeries structures to populate - not yet allocated.
  *	@param t_units Pointer to time units used by the hydrological model
  *	@param err Pointer to the error function to be called if there is an error.
- */
-
+ *****************************************************************************/
 void readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...))
 {
     FILE *fp;
@@ -70,9 +70,11 @@ void readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_
 	return;
 }
 
-/****************************************************************************************************************
-Read recruitment environment forcing time series
-*/
+/**************************************************************************//**
+ *
+ *	\brief Read recruitment environment forcing time series
+ *
+ *****************************************************************************/
 void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...))
 {
     FILE *fp;

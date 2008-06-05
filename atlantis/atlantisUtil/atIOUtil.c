@@ -1,6 +1,6 @@
 /*******************************************************************//**
-/file 
-/brief Utility functions to assist with input file IO.
+\file 
+\brief Utility functions to assist with input file IO.
 
     File:			atIOUtil.c
 

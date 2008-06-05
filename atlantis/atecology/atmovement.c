@@ -1,4 +1,7 @@
-/**********************************************************************************
+/**************************************************************************//**
+\file
+\brief C file for running the movement routines in south east.
+
     File:		atmovement.c
 	Created:	21/9/2004
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
@@ -72,6 +75,10 @@
 
 				20/5/2008 Bec Gorton
 					Fixed the VERTfoodAnimal set code. Adult values were not being set.
+
+				26-05-2008 Bec Gorton
+				Changed all references from bm->VERTind to the tracer arrays associated with
+				each functional group.
 
 ************************************************************************************
 
@@ -161,12 +168,11 @@ Light							IRR	W m-2
 #include "attime.h"
 #include "atbiology.h"
 
-/********************************************************************************/
 
-/********************************************************************************
-This routine calculates any movements by vertebrates (horizontal or vertical)
-*/
-
+/**************************************************************************//**
+ *	\brief This routine calculates any movements by vertebrates 
+ *	(horizontal or vertical)
+ *****************************************************************************/
 void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 {
 
@@ -239,22 +245,6 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		}
 	}
 
-	/*sp = 0;
-
-	for(n = 0; n < ncohorts; n++)
-	{
-		for(ij=0; ij<bm->nbox; ij++){
-			if(bm->boxes[ij].type != BOUNDARY){
-				for(k=0; k<bm->boxes[ij].nz; k++){
-					den = bm->VERTind[sp][n][DEN_id];
-
-					fprintf(llogfp, "At the start of Total_Vert bm->boxes[%d].tr[%d][%d] = %f\n", ij, k, den, bm->boxes[ij].tr[k][den]);
-
-				}
-			}
-		}
-	}*/
-
 	/* Determine tot numbers per cohort per species and total
 	amount of each prey in each box of the bay */
 
@@ -308,13 +298,11 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					/* For each cohort */
 					for(n=0; n<ncohorts; n++){
 						/* Vertebrate numbers */
-						sn = bm->VERTind[sp][n][SN_id];
-						rn = bm->VERTind[sp][n][RN_id];
-						den = bm->VERTind[sp][n][DEN_id];
+						sn = FunctGroupArray[sp].structNTracers[n];
+						rn = FunctGroupArray[sp].resNTracers[n];
+						den = FunctGroupArray[sp].NumsTracers[n];	
+
 						totden[sp][n] += bm->boxes[ij].tr[k][den];
-
-					//	fprintf(llogfp, "totden[%d][%d] = %f\n", sp, n, totden[sp][n]);
-
 
 						/* Split across stocks */
 						init_stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
@@ -714,7 +702,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					KDEP_sp = bm->SP_prms[sp][KDEP_id];
 
 					for(n=0; n<ncohorts; n++){
-						den = bm->VERTind[sp][n][DEN_id];
+						den = FunctGroupArray[sp].NumsTracers[n];
 
 						/* Initialise totroc */
 						totroc[n] = 0.0;
@@ -1100,25 +1088,17 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										vertdistrib = tempdistrib[k][0];
 										/* Find other migration pressure */
 										if(qrt < 3)
-										//	spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][0][sp] - bm->distribVERT[ij][qrt][0][sp])
-										//		+ bm->distribVERT[ij][qrt][0][sp];
 											spawnmove = bm->HowFar * (bm->distrib[ij][qrt+1][0][sp] - bm->distrib[ij][qrt][0][sp])
 												+ bm->distrib[ij][qrt][0][sp];
 										else
-										//	spawnmove = bm->HowFar *(bm->distribVERT[ij][0][0][sp] - bm->distribVERT[ij][qrt][0][sp])
-										//		+ bm->distribVERT[ij][qrt][0][sp];
 											spawnmove = bm->HowFar *(bm->distrib[ij][0][0][sp] - bm->distrib[ij][qrt][0][sp])
 												+ bm->distrib[ij][qrt][0][sp];
 									} else {
 										vertdistrib = tempdistrib[k][1];
 										if(qrt < 3)
-											//spawnmove = bm->HowFar * (bm->distribVERT[ij][qrt+1][1][sp] - bm->distribVERT[ij][qrt][1][sp])
-											//	+ bm->distribVERT[ij][qrt][1][sp];
 											spawnmove = bm->HowFar * (bm->distrib[ij][qrt+1][1][sp] - bm->distrib[ij][qrt][1][sp])
 												+ bm->distrib[ij][qrt][1][sp];
 										else
-										//	spawnmove = bm->HowFar *(bm->distribVERT[ij][0][1][sp] - bm->distribVERT[ij][qrt][1][sp])
-										//		+ bm->distribVERT[ij][qrt][1][sp];
 											spawnmove = bm->HowFar *(bm->distrib[ij][0][1][sp] - bm->distrib[ij][qrt][1][sp])
 												+ bm->distrib[ij][qrt][1][sp];
 									}
@@ -1156,13 +1136,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									vertdistrib = tempdistrib[k][stage];
 
 									if(qrt < 3)
-									//	newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distribVERT[ij][qrt+1][stage][sp] - bm->distribVERT[ij][qrt][stage][sp])
-									//		+ bm->distribVERT[ij][qrt][stage][sp]);
 										newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][qrt+1][stage][sp] - bm->distrib[ij][qrt][stage][sp])
 											+ bm->distrib[ij][qrt][stage][sp]);
 									else
-										//newden[sp][n][k][ij] = vertdistrib * (bm->HowFar *(bm->distribVERT[ij][0][stage][sp] - bm->distribVERT[ij][qrt][stage][sp])
-									//		+ bm->distribVERT[ij][qrt][stage][sp]);
 										newden[sp][n][k][ij] = vertdistrib * (bm->HowFar *(bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp])
 											+ bm->distrib[ij][qrt][stage][sp]);
 									break;
@@ -1311,9 +1287,20 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								break;
 							}
 							for(n=0; n<ncohorts; n++){
-								sn = bm->VERTind[sp][n][SN_id];
-								rn = bm->VERTind[sp][n][RN_id];
-								den = bm->VERTind[sp][n][DEN_id];
+					
+								sn = FunctGroupArray[sp].structNTracers[n];
+								rn = FunctGroupArray[sp].resNTracers[n];
+								den = FunctGroupArray[sp].NumsTracers[n];
+
+								if(sn != FunctGroupArray[sp].structNTracers[n])
+									quit("sn not the same sp = %d\n", sp);
+
+								if(rn != FunctGroupArray[sp].resNTracers[n])
+									quit("sn not the same sp = %d\n", sp);
+
+								if(den != FunctGroupArray[sp].NumsTracers[n])
+									quit("denn not the same sp = %d\n", sp);
+
 
 								if(spmigrate){
 									if( n < age_mat )
@@ -1505,32 +1492,13 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			}
 
 		//}
-
-//		//VERTfoodAnim = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
-//		output2DArray(llogfp,VERTfoodAnim, ncohorts, bm->nbox, "VERTfoodAnim");
-//
-//		//VERTfoodPlant = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
-//		output2DArray(llogfp,VERTfoodPlant, ncohorts, bm->nbox, "VERTfoodPlant");
-//
-//		//VERTfoodDead = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
-//		output2DArray(llogfp,VERTfoodDead, ncohorts, bm->nbox, "VERTfoodDead");
-
-
 	}
-
-	//bm->totbiom = AllocInit1DArrayDouble(ntotsp+1, 0.0);
-//output1DArray(logfp, bm->totbiom, bm->K_num_tot_sp+1, "bm->totbiom");
-
-
-	//bm->targetspbiom = AllocInit2DArrayDouble(bm->nbox, bm->K_num_impacted_sp, 0.0);
-//	output2DArray(logfp,bm->targetspbiom, bm->nbox, bm->K_num_impacted_sp, "bm->targetspbiom");
-
-
 
 	if(do_debug && (bm->which_check < bm->K_num_vert_sp) && (bm->checkbox < bm->nbox)){
 		for (ij=0; ij<bm->boxes[bm->checkbox].nz; ij++){
 			for(n=0; n<bm->K_num_cohorts; n++){
-				den = bm->VERTind[bm->which_check][n][DEN_id];
+				den = FunctGroupArray[bm->which_check].NumsTracers[n];
+
 				fprintf(llogfp,"box %d, %s-%d (%s) in layer %d %e\n",
 					bm->checkbox, bm->spNAME[bm->which_check], n, bm->tinfo[den].name, ij, bm->boxes[bm->checkbox].tr[ij][den]);
 			}
@@ -1540,32 +1508,17 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	if(bm->debug && (mig_done && ((bm->debug == debug_migrate) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart)))
 		Check_Gape(bm,llogfp);
 
-
-	/*sp = 0;
-
-	for(n = 0; n < ncohorts; n++)
-	{
-		for(ij=0; ij<bm->nbox; ij++){
-			if(bm->boxes[ij].type != BOUNDARY){
-				for(k=0; k<bm->boxes[ij].nz; k++){
-					den = bm->VERTind[sp][n][DEN_id];
-
-					fprintf(llogfp, "At the end of Total_Vert bm->boxes[%d].tr[%d][%d] = %f\n", ij, k, den, bm->boxes[ij].tr[k][den]);
-				}
-			}
-		}
-	}*/
-
 	return;
-
 }
 
-/*************************************************************************************
-This routine calculates any movements by inertebrates (horizontal or vertical).
-Incudes vertical migration for pelagic groups and broader geographic movements
-(currently on prescribed) for lobsters and age structured vertebrates
-(cephalopods and prawns)
-*/
+/**************************************************************************//**
+ *	\brief This routine calculates any movements by invertebrates 
+ *	(horizontal or vertical).
+ *
+ *	Incudes vertical migration for pelagic groups and broader geographic 
+ *	movements (currently on prescribed) for lobsters and age structured 
+ *	vertebrates (cephalopods and prawns)
+ *****************************************************************************/
 void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 {
 	int fgIndex;
@@ -1605,7 +1558,6 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	/* Determine the new distribution for the diel vertical migrating invertebrates */
 
 	n = -1;
-	//for(n=0; n<bm->K_num_invmig; n++){
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
 	{
 		if(FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isVerticalMigrator == TRUE)
@@ -1619,7 +1571,6 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				FSM_sp = 1.0;
 				FSMG_sp = 1.0;
 
-				//sp = bm->SPmove2guild[n]; // shouldn't need this anymore.
 				sp = fgIndex;
 
 				flagsp = (int)(bm->SP_prms[sp][flag_id]);
@@ -1632,15 +1583,12 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 				spmigrate = (int)(bm->SP_prms[sp][num_migrate_id]);
 
-				//cohort = 0;
-
 				sp_geo_move = FunctGroupArray[fgIndex].sp_geo_move;
 
 				if(sp_geo_move == FALSE)
 					spcat = bm->K_num_impacted_sp;
 				else
 					spcat = bm->SPtoCATid[sp];
-
 
 
 				if(sp_ddepend_move > 1 && sp_ddepend_move != 4)
@@ -1796,7 +1744,6 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						}
 
 						/* Allocate to new locations */
-						//if(n != BMLmove_id){
 						if(sp != BMLguild_id){
 							/* Animals allowed in the water column - including prawns */
 							for(ij=0; ij<bm->nbox; ij++){
@@ -2020,15 +1967,5 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		}
 	}
 
-	/**
-	for(ij=0; ij<bm->nbox; ij++){
-		for(n=bm->K_num_vert_sp; n<bm->K_num_impacted_sp; n++){
-			cid = bm->SPtoCATid[n];
-
-			fprintf(llogfp,"Time: %e, %s, box: %d, targetbiom: %e, totbiom: %e, prop: %e\n",
-				bm->dayt, bm->spNAME[n], ij, bm->targetspbiom[cid][ij], bm->totbiom[n], bm->targetspbiom[cid][ij] / (bm->totbiom[n] + small));
-		}
-	}
-	**/
 	return;
 }

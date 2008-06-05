@@ -99,7 +99,6 @@
 //#include "atlantisboxmodel.h"
 #include <atecology.h>
 #include <atbiology.h>
-
 /****************************************************************************
 Main run routine
 */
@@ -168,6 +167,36 @@ int main(int argc, char *argv[]) {
     //next_logrenew = 3.0;
     //rit = 0;
 
+	/*fp = fopen("ecologyArrays.txt", "w");
+	if(fp == NULL)
+		quit("failed to open ecologyArrays.txt output file\n");
+
+	outputEcologyData(&bm, fp);
+	fclose(fp);
+
+	fp = fopen("ecoonomicArrays.txt", "w");
+	if(fp == NULL)
+		quit("failed to open economicArrays.txt output file\n");
+
+	outputEconomicData(&bm, fp);
+	fclose(fp);
+
+	fp = fopen("assessArrays.txt", "w");
+	if(fp == NULL)
+		quit("failed to open assessArrays.txt output file\n");
+
+	outputAssessData(&bm, fp);
+	fclose(fp);
+
+	fp = fopen("manageArrays.txt", "w");
+	if(fp == NULL)
+		quit("failed to open manageArrays.txt output file\n");
+
+	outputManageData(&bm, fp);
+	fclose(fp);
+
+	quit("");*/
+
 	nummigsp = bm.K_num_vert_sp + K_num_migrating_inverts;
 
 	if(logfp == NULL)
@@ -219,6 +248,9 @@ int main(int argc, char *argv[]) {
     while( !killed && (bm.t<bm.tstop) && !halt) {
 		
 
+//		if((bm.t/86400.0) > 1)
+//			quit("");
+			
 		if(verbose > 1)
 			printf("Call checking time\n");
 
@@ -293,6 +325,7 @@ int main(int argc, char *argv[]) {
 		if(verbose > 1)
 			printf("Call doing assessment \n");
 
+        
 		/* Do assessments if required */
 
 		if( do_assess )
@@ -321,6 +354,7 @@ int main(int argc, char *argv[]) {
 		if(verbose > 1)
 			printf("Call effort allocation and economics (if appropriate)\n");
 
+        
 		if( do_manage && bm.flag_fisheries_on ){
 			/* Reset bimonthly effort if need be */
 			if(bm.Council_needed)
@@ -338,7 +372,7 @@ int main(int argc, char *argv[]) {
 			}
 		}
 
-
+        
 		if( do_biology ) {
 		/* Annual biological events such as spawning and migration dates set */
 			if( bm.TofY == 0 && bm.flagday){
@@ -414,7 +448,6 @@ int main(int argc, char *argv[]) {
 
 			Starve_Notice(&bm, logfp);
 		}
-
 	
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after biology\n");

@@ -1,4 +1,6 @@
-/************************************************************************************
+/**************************************************************************//**
+\file 
+\brief C file for vertebrate subroutines for south east ecological model
 
    File:	atvertprocesses.c
    Author:	Beth Fulton
@@ -110,6 +112,10 @@
 				Using setInitalVertVectors(bm, Pool); in atbiolUtil to set the initial value of
 				VERTinfo instead of setting the values for each functional group.
 
+			  26-05-2008 Bec Gorton
+				Changed all references from bm->VERTind to the tracer arrays associated with
+				each functional group.
+
 ***************************************************************************************
 
 Table 1. Summary of Model State Variables.
@@ -202,16 +208,17 @@ Light							IRR	W m-2
 #include "atbiology.h"
 #include "atbiolUtil.h"
 
-
-/**************************************************************************
-Vertebrates assessing environment as refuge so can adjust availability
-parameters according during feeding.
-
-Pelagic fish, pelagic sharks, pinnipeds, whales and seabirds are assumed
-to be habitat independent, whereas some demersal fish and sharks have differing
-habitat requirements with maturity state
-**/
-
+/**************************************************************************//**
+ *	
+ *	\brief Vertebrates assessing environment as refuge so can adjust availability
+ *	parameters according during feeding.
+ *	
+ *
+ *	Pelagic fish, pelagic sharks, pinnipeds, whales and seabirds are assumed
+ *	to be habitat independent, whereas some demersal fish and sharks have differing
+ *	habitat requirements with maturity state
+ *
+ *****************************************************************************/
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info,
 							  double cdepth, FILE *llogfp)
 {
@@ -316,9 +323,10 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	return;
 }
 
-/*******************************************************************************************
-Determine handling and search times for fish feeding
-*/
+/**************************************************************************//**
+ * \brief Determine handling and search times for fish feeding
+ *
+ *****************************************************************************/
 void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht)
 {
 	double Relative_reserve = 0, wgteffect = 0, vla = 0, vlb = 0, hta = 0, htb = 0;
@@ -347,9 +355,10 @@ void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, doub
 
 }
 
-/********************************************
-Calculate amount of available forage from vertebrate prey
-*/
+/**************************************************************************//**
+ *	\brief Calculate amount of available forage from vertebrate prey
+ *
+ *****************************************************************************/
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SN,
 				double *availfish, double ***SP)
 {
@@ -446,9 +455,10 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 }
 
 
-/*********************************************
-Partition the total grazing of vertebrates amongst the prey cohorts
-*/
+/**************************************************************************//**
+ *	\brief Partition the total grazing of vertebrates amongst the prey cohorts
+ *
+ *****************************************************************************/
 void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 						   double availfish, double grazedfish, double ***SP, FILE *llogfp)
 {
@@ -545,9 +555,11 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 	return;
 }
 
-/********************************************
-Calculate amount of available catch from vertebrate prey
-*/
+/**************************************************************************//**
+ *	
+ *	\brief Calculate amount of available catch from vertebrate prey
+ *
+ *****************************************************************************/
 void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *availcatch, double ***SP, FILE *llogfp)
 {
 	double eatthis = 0, step1 = 0, catch_available = 0;
@@ -607,9 +619,11 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 }
 
 
-/*********************************************
-Partition the total grazing of vertebrates on catch amongst the species caughttemp
-*/
+/**************************************************************************//**
+ *	\brief Partition the total grazing of vertebrates on catch amongst the 
+ *	species caughttemp
+ *
+ *****************************************************************************/
 void Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availcatch,
 						   double grazedcatch, double ***SP, FILE *llogfp)
 {
@@ -661,9 +675,10 @@ void Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 	return;
 }
 
-/**********************************
-Respiration (basal) for vertebrates
-*/
+/**************************************************************************//**
+ * \brief Respiration (basal) for vertebrates
+ *
+ *****************************************************************************/
 void Fish_respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double Dens, double *respire)
 {
 	double restresp = 0, KA = 0, KB = 0, KST = 0, relres = 0, Ktmp = 0;
@@ -686,15 +701,16 @@ void Fish_respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, doub
 
 }
 
-/************************************************
-Partition vertebrate weight between reserve and structural pools
-*/
+/**************************************************************************//**
+ *	\brief Partition vertebrate weight between reserve and structural pools
+ *
+ *	Calculates fraction of net weight change to be assigned to structural
+ *	weight change. The larger pR_SP the more fish "concentrates" on
+ *	replenishing reserves rather than structural growth when underweight.
+ *
+ *****************************************************************************/
 void Partition_wgt(int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp)
 {
-/* Calculates fraction of net weight change to be assigned to structural
-weight change. The larger pR_SP the more fish "concentrates" on
-replenishing reserves rather than structural growth when underweight. */
-
 	double temp0 = 0, temp1 = 0, temp2 = 0;
 
 	temp0 = RN / (X_RS * SN);
@@ -716,9 +732,10 @@ replenishing reserves rather than structural growth when underweight. */
 	return;
 }
 
-/***************************************************
-Natural and implicit predation mortality for vertebrates
-*/
+/**************************************************************************//**
+ *	\brief Natural and implicit predation mortality for vertebrates
+ *
+ *****************************************************************************/
 void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens,
 					double Wgt, double *mort, double *waste, FILE *llogfp)
 {
@@ -782,10 +799,11 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 }
 
-/**************************************************************************
-Top level handling of vertebrates - putting all repetitive calls and assignments here
-instead of WaterColumnBox and EpibenthicBox()
-*/
+/**************************************************************************//**
+ *	\brief Top level handling of vertebrates - putting all repetitive calls and 
+ *assignments here instead of WaterColumnBox and EpibenthicBox()
+ *
+ *****************************************************************************/
 void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id,
 						  double PB_DL, double PB_DR, double BB_DL, double BB_DR,
 						  double sDLscale, double sDRscale, double sDCscale,
@@ -902,9 +920,10 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 
 }
 
-/***************************************************************************
-Vertebrate activity routine (i.e. growth, feeding, mortality etc)
-*/
+/**************************************************************************//**
+ *	\brief Vertebrate activity routine (i.e. growth, feeding, mortality etc)
+ *
+ *****************************************************************************/
 void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double SN, double RN,
 						   double NUMS, int predcase, int chrt, double E1_sp,
 						   double E2_sp, double E3_sp, double E4_sp, double KDEP_sp,
@@ -1094,13 +1113,13 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	return;
 }
 
-/**************************************************************************
-Vertebrate reproductive subroutines
-*/
-
+/**************************************************************************//**
+ *	\brief Vertebrate reproductive subroutines
+ *
+ *	@returns The amount (C) spawned by an individual
+ *****************************************************************************/
 double Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp)
 {
-/* Returns the amount (C) spawned by an individual */
 	double WforS = 0, Wgt = 0, Spwn = 0, Wgtcheck = 0;
 
 	WforS = (1.0 + X_RS)*SN;
@@ -1123,23 +1142,24 @@ double Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, d
 	return( Spwn );
 }
 
-
+/**************************************************************************//**
+ *	
+ *	Note that spawning and recruitment are envisaged as working like:
+ *	1. Is date = to date spawn/mate? (Time_Spawn)
+ *	2  Young spend Recruit_Time days in gestation + weaning or as larvae in the plankton
+ *	3  After day (Time_Spawn + Recruit_Time) then for the next Recruit_Period days
+ *	recruits come in with a density from vector KDENR (one entry for each day of
+ *	the recruit period) - i.e. at the very least those represented explicitly
+ *	are the young individuals with almsot adult behvaiour adult like behaviour
+ *	(so born or settled etc etc no zygotes etc).
+ *	
+ *	Note: that also added a little variation to this by adding random number
+ *	to Time_Spawn (+/-14days) and Recruit_Time (+/- 5 days)
+ *
+ *****************************************************************************/
 void Vertebrate_Reproduction(MSEBoxModel *bm, double *Pool, int wclayer, int maxdeep, int totaldeep, int nz,
 							 FILE *llogfp)
 {
-/* Note that spawning and recruitment are envisaged as working like:
-1. Is date = to date spawn/mate? (Time_Spawn)
-2  Young spend Recruit_Time days in gestation + weaning or as larvae in the plankton
-3  After day (Time_Spawn + Recruit_Time) then for the next Recruit_Period days
-recruits come in with a density from vector KDENR (one entry for each day of
-the recruit period) - i.e. at the very least those represented explicitly
-are the young individuals with almsot adult behvaiour adult like behaviour
-(so born or settled etc etc no zygotes etc).
-
-  Note: that also added a little variation to this by adding random number
-  to Time_Spawn (+/-14days) and Recruit_Time (+/- 5 days)
-*/
-
 	int Dayj = 0, cohort = 0, num_cohorts = 0, species = 0, flagSP = 0, recruit_sp = 0, spmig = 0, ij = 0, migi = 0,
 		sp_active = 0, layerk = 0, diffdeep = 0, k = 0, i = 0, sp_need_update = 0, need_update = 0, fished_chrt = 0,
 		flagdem = 0, localised_recruit = 0, flagmother = 0, stock_id = 0, maxstock_id = 0, do_debug = 0, nc = 0,
@@ -2131,9 +2151,10 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 
 			/* Update local dPools */
 			for(i=0; i<bm->K_num_cohorts; i++){
-				vids = bm->VERTind[species][i][SN_id];
-				vidr = bm->VERTind[species][i][RN_id];
-				vidd = bm->VERTind[species][i][DEN_id];
+		
+				vids = FunctGroupArray[species].structNTracers[i];
+				vidr = FunctGroupArray[species].resNTracers[i];
+				vidd = FunctGroupArray[species].NumsTracers[i];	
 
 				/* Update any loses due to spawning */
 				Pool[vidr] -= IndSpawn[i];
@@ -2187,11 +2208,12 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 	return;
 }
 
-/*******************************************************************************************
-Routine to update overall population age distribution arrays,
-for homogeneous populations that smoothes local variations and
-resets for the coming year
-*/
+/**************************************************************************//**
+ *	\brief Routine to update overall population age distribution arrays,
+ *	for homogeneous populations that smoothes local variations and
+ *	resets for the coming year
+ *
+ *****************************************************************************/
 void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp)
 {
 
@@ -2446,11 +2468,13 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 }
 
 
-/*******************************************************************************************
-Routine to update population age distribution for only the youngest entry,
-for homogeneous populations that smoothes local variations and
-resets for the coming year
-*/
+/**************************************************************************//**
+ *
+ *	\brief Routine to update population age distribution for only the youngest entry,
+ *	for homogeneous populations that smoothes local variations and
+ *	resets for the coming year
+ *
+ *****************************************************************************/
 void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp)
 {
 
@@ -2693,10 +2717,11 @@ void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend
 	return;
 }
 
-/********************************************************************************************
-Routine to handle aging (and subsequent distribution of individuals into new age class
-- do this before movement so matches existing distribution with no discontinuities.
-*/
+/**************************************************************************//**
+ *	\brief Routine to handle aging (and subsequent distribution of individuals into new age class
+ *	- do this before movement so matches existing distribution with no discontinuities.
+ *
+ *****************************************************************************/
 void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 {
 	int ij = 0, k = 0, stock_id = 0, diff = 0, relk = 0, sp_stock_type = 0, sp = 0, cohort = 0, age_mat = 0,
@@ -2860,9 +2885,10 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 							}
 						}
 						/* Update box zero so have record of actions in cdf */
-						sn = bm->VERTind[sp][cohort+1][SN_id];
-						rn = bm->VERTind[sp][cohort+1][RN_id];
-						den = bm->VERTind[sp][cohort+1][DEN_id];
+						sn = FunctGroupArray[sp].structNTracers[cohort+1];
+						rn = FunctGroupArray[sp].resNTracers[cohort+1];
+						den = FunctGroupArray[sp].NumsTracers[cohort+1];
+
 						for(wk=0; wk<bm->boxes[0].nz; wk++){
 							bm->boxes[0].tr[wk][sn] = avgsn;
 							bm->boxes[0].tr[wk][rn] = avgrn;
@@ -2890,9 +2916,10 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			/* Apply newly mature individuals accordingly */
 			totsum = 0;
 			for(cohort=1; cohort<bm->K_num_cohorts; cohort++){
-				den = bm->VERTind[sp][cohort][DEN_id];
-				sn = bm->VERTind[sp][cohort][SN_id];
-				rn = bm->VERTind[sp][cohort][RN_id];
+		
+				sn = FunctGroupArray[sp].structNTracers[cohort];
+				rn = FunctGroupArray[sp].resNTracers[cohort];
+				den = FunctGroupArray[sp].NumsTracers[cohort];
 
 				for(ij=0; ij<bm->nbox; ij++){
 					if(bm->boxes[ij].type != BOUNDARY){
@@ -2980,10 +3007,13 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/*******************************************************************************************
-Routine to prepare for aging (if done after process is begun then can have zero entries so
-update fails as not completed again up so can't determine correct distribution.
-*/
+/**************************************************************************//**
+ *																			 
+ *	\brief Routine to prepare for aging (if done after process is begun then can 
+ *	have zero entries so update fails as not completed again up so can't 
+ *	determine correct distribution.
+ *
+ *****************************************************************************/
 void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp)
 {
 	int ij = 0, k = 0, stock_id = 0, diff = 0, relk = 0, sp_stock_type = 0, cohort = 0, age_mat = 0,
@@ -3037,7 +3067,9 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp)
 
 				/* Update density and current stock distribution */
 				for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
-					den = bm->VERTind[sp][cohort][DEN_id];
+					
+					den = FunctGroupArray[sp].NumsTracers[cohort];	
+
 					totden[sp][cohort] += bm->boxes[ij].tr[k][den];
 					AGE_stock_struct_prop[sp][cohort][stock_id] += bm->boxes[ij].tr[k][den];
 
@@ -3069,9 +3101,10 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp)
 	return;
 }
 
-/*******************************************************************************************
-Routine to calculate spawning stock size when multiple stocks per group
-*/
+/**************************************************************************//**
+ *	Routine to calculate spawning stock size when multiple stocks per group
+ *
+ *****************************************************************************/
 void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp)
 {
 	int n = 0, stock_id = 0;

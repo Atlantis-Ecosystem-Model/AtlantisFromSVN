@@ -1,4 +1,6 @@
-/***********************************************************************************
+/**************************************************************************//**
+\file 
+\brief C file for process subroutines for south east ecological model
 
    File:	attime.c
    Author:	Beth Fulton
@@ -10,7 +12,7 @@
 
 			  16/8/2005 Put in default case for all switch statements
 
-************************************************************************************/
+******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -21,10 +23,8 @@
 #include "atlog.h"
 #include "atbiology.h"
 
-/******************************************************************************/
 
-void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
-/*
+/*************************************************************************//**
  *	This routine is the main procedure in the ecological module.
  *	It is called by main() in the transport module.
  * 
@@ -34,7 +34,8 @@ void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
  *
  *  Outputs :
  *  time information for the MSEBoxModel (Time of year etc)
- */
+ *****************************************************************************/
+void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 {
 	double  ht=bm->t;	/* Was ht=bm->hd.t; but one now used gives peak	in summer when wanted */
 	double  thisday = bm->dayt;
@@ -47,7 +48,7 @@ void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 		printf("checking the time\n");
 
 
-/* Calculate time of day, time of year and temperature sensitive parameters of models */
+	/* Calculate time of day, time of year and temperature sensitive parameters of models */
 	thisday = ht/86400.0;
 		
 	if (thisday >= (lastday + 1.0)) {
@@ -78,12 +79,14 @@ void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 }
 
 
-/***** Time of Year ***************************************************************
-Converts current elapsed time into day of the year equivalent for the purposes
-of seasonal activties (like spawning and migration)
-**/
+/**************************************************************************//**
+ * \brief Computing time of year
+ *
+ *	Converts current elapsed time into day of the year equivalent for the 
+ *	purposes of seasonal activties (like spawning and migration)
+ *
+ *****************************************************************************/
 void TimeOYr(MSEBoxModel *bm, double thisday)
-/* Computing time of year */
 {
 	int DaysInQ = 0;
 	int PointInYear = 0;
@@ -201,12 +204,14 @@ void TimeOYr(MSEBoxModel *bm, double thisday)
 }
 
 
-/***** Time of Day *******************************************************************
-Sets the diel flag by determining from elapsed time in the day 
-whether it is day or night (based on the season), this allows for diel
-activities (such as feeding). Takes model timestep into account at
-present to ensure some daylight hours.
-**/
+/**************************************************************************//**
+ *\brief Time of Day																			
+ *	Sets the diel flag by determining from elapsed time in the day 
+ *	whether it is day or night (based on the season), this allows for diel
+ *	activities (such as feeding). Takes model timestep into account at
+ *	present to ensure some daylight hours.
+ *
+ ******************************************************************************/
 int TimeODay(double modeldt, double startday, double nowday)
 {
 	int daytime = 0, dayswitch = 0;

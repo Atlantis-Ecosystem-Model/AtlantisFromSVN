@@ -1,4 +1,7 @@
-/****************************************************************************
+/**************************************************************************//**
+\file 
+\brief C file for running the calibration tools
+
     File:		atcalibtools.c 
 	Created:	5/10/2005
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2005
@@ -8,6 +11,14 @@
     Note: 
  
     Revisions: 	
+
+			26-05-2008 Bec Gorton
+			Changed all references from bm->VERTind to the tracer arrays associated with
+			each functional group. Changed testBalance to expect the boxModel as
+            a parameter. This allows the code to be changed to loop over the functional groups
+            and use the FunctGroupArray[fgIndex].totNTracers[0] tracer index instead of the
+            old tracer indices that were defined seperately for each vertebrate gourp 
+            (e.g. Planktiv_S_Fish_N_i)
 
 **************************************************************************/
 
@@ -20,20 +31,23 @@
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
+
   
-/*************************************************************************************
-Routine to test that vertebrate abundance totals haven't increased erroneously
-*/
-void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp)
-{
-/*  This routine totals up the numbers in each cohort for each vertebrate group. 
+/**************************************************************************//**
+ *	\brief Routine to test that vertebrate abundance totals haven't 
+ *	increased erroneously
+ *
+ *  This routine totals up the numbers in each cohort for each vertebrate group. 
  *
  *  Inputs:
  *   MSEBoxModel:	MSEBoxModel data structure
  *
  *  Outputs:
  *   totden:	tot numbers for each vertebrate group in each cohort
- */
+ *
+ *****************************************************************************/
+void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp)
+{
 	int ij = 0, k = 0, n = 0, sp = 0, den;
 	double diff = 0, buffsize = 0, totold = 0, totnew = 0;
 
@@ -52,7 +66,8 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 				for(k=0; k<bm->boxes[ij].nz; k++){
 					for(n=0; n<bm->K_num_cohorts; n++){		
 						for(sp=0; sp<bm->K_num_vert_sp; sp++){
-							den = bm->VERTind[sp][n][DEN_id];
+							den = FunctGroupArray[sp].NumsTracers[n];
+
 							totden[sp][n] += bm->boxes[ij].tr[k][den];
 						}
 					}
@@ -66,7 +81,8 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 				for(k=0; k<bm->boxes[ij].nz; k++){
 					for(n=0; n<bm->K_num_cohorts; n++){
 						for(sp=0; sp<bm->K_num_vert_sp; sp++){
-							den = bm->VERTind[sp][n][DEN_id];
+							den = FunctGroupArray[sp].NumsTracers[n];
+
 							if(ij <= bm->current_box) {
 								totden[sp][n] += valtr[ij][k][den];
 
@@ -118,19 +134,19 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 	return;
 }
 
-/***************************************************************************************************
-Calibration tool used to check prey availability given gape limitation 
-(what prey are actually being caught)
-*/
-void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
-{
-/*  This routine checks gape vs prey for each cohort for each vertebrate group. 
+/**************************************************************************//**
+ *	\brief Calibration tool used to check prey availability given gape limitation 
+ *	(what prey are actually being caught)
+ *
+ *	This routine checks gape vs prey for each cohort for each vertebrate group. 
  *
  *  Inputs:
  *   MSEBoxModel:	MSEBoxModel data structure
  *   FILE:      log file
  *
- */
+ *****************************************************************************/
+void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
+{
 	char keywithin[BMSLEN];
 	char keyless[BMSLEN];
 	char keymore[BMSLEN];
@@ -163,9 +179,10 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 		if(flag_sp){
 
 			for(n=0; n<ncohorts; n++){  
-				sn = bm->VERTind[sp][n][SN_id];
-				rn = bm->VERTind[sp][n][RN_id];
-				den = bm->VERTind[sp][n][DEN_id];
+
+				sn = FunctGroupArray[sp].structNTracers[n];
+				rn = FunctGroupArray[sp].resNTracers[n];
+				den = FunctGroupArray[sp].NumsTracers[n];	
 
 				/* Initialise min and max per species */
 				sizeMinMax[min_SN_id] = MAXDOUBLE; // Minimum SN
@@ -441,23 +458,62 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 		Report_Fisheries_Stats(bm, llogfp);
 
 	return;
+    
 }
 
 
-/******************************************************************************
-Testing routines
-*/
-void testBalance(double *Y, double yc, char *str)
-/*  This routine check the difference between the sum of all 
+/**************************************************************************//**
+ *	Testing routines
+ *
+ *****************************************************************************/
+
+/**************************************************************************//**
+ *
+ *	\brief This routine check the difference between the sum of all 
  *	values in *Y and yc.
  *
  *  Inputs: 
  *	*Y: pointer to a vector,
  *	yc: a single value, and
  *    *str: a string of text.
- */
+ *****************************************************************************/
+void testBalance(MSEBoxModel *bm, double *Y, double yc, char *str)
 {
-  double testsum;
+    double testsum;
+    int fgIndex;
+
+    testsum = 0.0;
+
+    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+        if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
+             testsum += Y[FunctGroupArray[fgIndex].totNTracers[0]];
+        }
+    }
+
+    testsum = Y[Diatom_N_i];
+    testsum += Y[PicoPhytopl_N_i];
+    testsum += Y[DinoFlag_N_i];
+    testsum += Y[MicroZoo_N_i];
+    testsum += Y[Zoo_N_i];
+    testsum += Y[Carniv_Zoo_N_i];
+    testsum += Y[Gelat_Zoo_N_i];
+    testsum += Y[Cephalopod_N1_i];
+    testsum += Y[Cephalopod_N2_i];
+    testsum += Y[Prawn_N1_i];
+    testsum += Y[Prawn_N2_i];
+    testsum += Y[Pelag_Bact_N_i];
+    testsum += Y[DON_i];
+    testsum += Y[NH3_i];
+    testsum += Y[NO3_i];
+    testsum += Y[Lab_Det_N_i];
+    testsum += Y[Ref_Det_N_i];
+    testsum += Y[Carrion_N_i];
+    testsum += Y[Sed_Bact_N_i];
+    testsum += Y[Meiobenth_N_i];
+    testsum += Y[Deposit_Feeder_N_i];
+    testsum += Y[Benthic_Carniv_N_i];
+
+	/*			
 
   testsum = Y[Diatom_N_i];
   testsum += Y[PicoPhytopl_N_i];
@@ -509,22 +565,24 @@ void testBalance(double *Y, double yc, char *str)
   testsum += Y[Reptile_N_i];
   testsum += Y[Dugong_N_i];
   testsum += Y[Whale_Baleen_N_i];
-  testsum += Y[Whale_Tooth_N_i];
+  testsum += Y[Whale_Tooth_N_i];*/
   
   if (fabs(testsum+yc) > 10.0e-8) 
      quit("Error in model balance for %s: %e != %e\n",str, testsum, yc);
   return;
 }
 
-void testEpiBalance(double *Y, double yc, char *str)
-/*  This routine check the difference between the sum of all 
+/**************************************************************************//**
+ *	\brief This routine check the difference between the sum of all 
  *	epibenthic values (in *Y) and yc.
  *
  *  Inputs: 
  *	*Y: pointer to a vector of epibenthic values,
  *	yc: a single value, and
  *    *str: a string of text.
- */
+ *
+ *****************************************************************************/
+void testEpiBalance(double *Y, double yc, char *str)
 {
   double testsum;
 
@@ -545,7 +603,8 @@ void testEpiBalance(double *Y, double yc, char *str)
 
 void testZero(double xv, char *str)
 {
-    if (xv == 0.0) quit("Error for  %s == 0.0\n", str);
+    if (xv == 0.0) 
+		quit("Error for  %s == 0.0\n", str);
 	return;
 }
 

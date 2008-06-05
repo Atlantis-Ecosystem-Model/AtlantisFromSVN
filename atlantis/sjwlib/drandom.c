@@ -30,15 +30,22 @@
   */
 double drandom(double min, double max)
 {
+	static int count = 0;
 	int init;
 	float ran3(int *idum);
+	double ret;
 
 	/* ran3() initialises itself automatically,
 	 * so we don't ever need to do this
 	 */
-	
+	 
+	count++;
+	//printf("count = %d\n", count);	
 	init = 0;
-	return(min + (max-min)*ran3(&init));
+	ret = min + (max-min)*ran3(&init);
+	
+	//printf("ret = %f\n", ret);
+	return ret;
 }
 
 

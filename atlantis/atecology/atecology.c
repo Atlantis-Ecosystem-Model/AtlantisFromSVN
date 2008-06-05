@@ -1,4 +1,6 @@
-/*************************************************************************************
+/**************************************************************************//**
+\file 
+\brief C file for the main ecological subroutines
 
    File:	atecology.c
    Author:	Beth Fulton
@@ -75,6 +77,11 @@
 				VERTinfo instead of setting the values for each functional group.
 				Changed the code that sets the NETFLUX to loop over the species and cohorts.
 				Added a new function setNETFLUX to complete this loop.
+
+				29/05/2008 Bec Gorton
+				Change the code to set the Pool values to use the indices stored in  
+				FunctGroupArray[fgIndex].totNTracers[0[ instead of the old tracers like
+                Planktiv_S_Fish_N_i.
 
 **************************************************************************************
 
@@ -169,27 +176,30 @@ Light							IRR	W m-2
 #include "attime.h"
 #include "atlog.h"
 #include "atecology.h"
+
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
+
 #include "atbiolUtil.h"
-#include "hash.h"
-#include "regex.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
 
-/******WATER COLUMN MODULE************************************************************//**
-This module describes the local rate of change of tracers due to biogeochemical processes
-in the water column. 
-This routine is the ecological model for water column cell only.
- 
-Inputs:
- 	*Pool: pointer to a vector of initial variable values,
- 
-Outputs:
-    *NETFLUX: pointer to a vector of derivative values of variables,
- 	  *Yf: pointer to a vector of flux values
 
-	All model parameters are global variables of this subroutine.
-
-******************************************************************************************/
+/*************************************************************************//*
+ *	This module describes the local rate of change of tracers due to 
+ *	biogeochemical processes in the water column. 
+ *	This routine is the ecological model for water column cell only.
+ *
+ *	Inputs:
+ *	*Pool: pointer to a vector of initial variable values,
+ *
+ *	Outputs:
+ *		*NETFLUX: pointer to a vector of derivative values of variables,
+ *		*Yf: pointer to a vector of flux values
+ *
+ *	All model parameters are global variables of this subroutine.
+ *
+ *****************************************************************************/
 void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
 					int nz, int diagstartvar, double dtsz, FILE *llogfp)
 {
@@ -1892,7 +1902,14 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 /**
 Vertebrate biomasses
 **/
-		Pool[Planktiv_L_Fish_N_i] = TotVERT[FPL_id];
+
+		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+			if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
+				Pool[FunctGroupArray[fgIndex].totNTracers[0]] = TotVERT[fgIndex];
+			}
+		}
+
+		/*Pool[Planktiv_L_Fish_N_i] = TotVERT[FPL_id];
 		Pool[Planktiv_S_Fish_N_i] = TotVERT[FPS_id];
 		Pool[Planktiv_O_Fish_N_i] = TotVERT[FPO_id];
 		Pool[Pisciv_D_Fish_N_i] = TotVERT[FVD_id];
@@ -1927,7 +1944,7 @@ Vertebrate biomasses
 		Pool[Penguin_N_i] = TotVERT[SP_id];
 		Pool[Whale_Baleen_N_i] = TotVERT[WHB_id];
 		Pool[Whale_Tooth_N_i] = TotVERT[WHT_id];
-		Pool[Whale_Small_N_i] = TotVERT[WHS_id];
+		Pool[Whale_Small_N_i] = TotVERT[WHS_id];*/
 
 /** Update overall catch at age distributions with those from the current
 water column layer
@@ -6890,7 +6907,13 @@ Vertebrate fluxes
 /**
 Vertebrate biomasses
 **/
-		Pool[Planktiv_L_Fish_N_i] = TotVERT[FPL_id];
+		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+			if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
+				Pool[FunctGroupArray[fgIndex].totNTracers[0]] = TotVERT[fgIndex];
+			}
+		}
+
+	/*	Pool[Planktiv_L_Fish_N_i] = TotVERT[FPL_id];
 		Pool[Planktiv_S_Fish_N_i] = TotVERT[FPS_id];
 		Pool[Planktiv_O_Fish_N_i] = TotVERT[FPO_id];
 		Pool[Pisciv_D_Fish_N_i] = TotVERT[FVD_id];
@@ -6925,7 +6948,7 @@ Vertebrate biomasses
 		Pool[Penguin_N_i] = TotVERT[SP_id];
 		Pool[Whale_Baleen_N_i] = TotVERT[WHB_id];
 		Pool[Whale_Tooth_N_i] = TotVERT[WHT_id];
-		Pool[Whale_Small_N_i] = TotVERT[WHS_id];
+		Pool[Whale_Small_N_i] = TotVERT[WHS_id];*/
 
 /*** Update total catch and discards - for sediment and epibenthic groups only ***/
 		if(bm->flag_fisheries_on && (it_count == 1)){

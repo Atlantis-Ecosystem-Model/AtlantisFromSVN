@@ -1,5 +1,8 @@
-/****************************************************************************
-    File:		atbiophysics.c 
+/**************************************************************************//**
+\file 
+\brief C file for running the environmental conditions (light, temperature etc)
+	
+	File:		atbiophysics.c 
 	Created:	5/10/2005
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2005
 				Based on work by Ouyang and Fulton for Port Phillip Bay
@@ -102,29 +105,29 @@ Light							IRR	W m-2
 #include "attime.h"
 #include "atbiology.h"
   
-/*****Light**************************************************************************
-
-Light falls off exponentially with depth.
-The light attenuation coefficient Kd is given by:
-
- Kd = k_w + k_P * (PL + PS) + k_DON * DON + k_DL * (DL + DR) + k_IS	
-
-In any given cell, with an upper light intensity Itop, and thickness dz, the
-bottom light intensity is:
-
-Ibot = Itop * exp(-Kd * dz)
-
-The average light intensity is:
-
-Iav = (Itop - Ibot) / (Kd * dz)
-
-NB. The light intensity for sediment layers below the top sediment layer
-should be zero.
-*****/
-void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
-/*  This subroutine calculates light intensity on surfaces of all
+/**************************************************************************//**
+ *
+ *	\brief This subroutine calculates light intensity on surfaces of all
  *  cells and on the bottom of the bottom cell in water column
- */
+ *
+ *	Light falls off exponentially with depth.
+ *	The light attenuation coefficient Kd is given by:
+ *
+ *	Kd = k_w + k_P * (PL + PS) + k_DON * DON + k_DL * (DL + DR) + k_IS	
+ *
+ *	In any given cell, with an upper light intensity Itop, and thickness dz, 
+ *	the bottom light intensity is:
+ *
+ *	Ibot = Itop * exp(-Kd * dz)
+ *
+ *	The average light intensity is:
+ *
+ *	Iav = (Itop - Ibot) / (Kd * dz)
+ *
+ *	NB. The light intensity for sediment layers below the top sediment layer
+ *	should be zero.
+ *****************************************************************************/
+void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 {
 	double  DepthBotm = 0;  /* Depth from water surface to the current cell bottom */ 
 	int     ij = 0;
@@ -278,9 +281,7 @@ conditions - adaptation calculated here.
 		break;
 
 		assert((_finite(Y1[Light_i])));				
-
 	}
-
 
 	/* from the second sediment cell, LightIntensity is 0. */
 	for(ij=pBox->sm.topk+1; ij<numsmlayer; ij++)
@@ -291,15 +292,16 @@ conditions - adaptation calculated here.
 	return;
 }
 
-
-
-/******************************************************************************************
-	Calculate O2depth using
-
-  O2depth = 2 * [O2]sed * sediment_layer_thickness / [O2]bottom_H20
-
-  Based on formulation used by John Parlsow for Moreton Bay work.
-*******/
+/**************************************************************************//**
+ *	\\brief Calculate O2depth 
+ *
+ *	using
+ *
+ *	O2depth = 2 * [O2]sed * sediment_layer_thickness / [O2]bottom_H20
+ *
+ *	Based on formulation used by John Parlsow for Moreton Bay work.
+ *
+ *****************************************************************************/
 void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 {
 	int     ij = 0;
@@ -311,16 +313,16 @@ void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 	if(verbose > 1)
 		printf("Oxygen levels are assessed\n");
 
-/* Identify the current box */
+	/* Identify the current box */
 	bm->current_box = pBox->n;
 
-/* Get value of oxygen in the bottom water */
+	/* Get value of oxygen in the bottom water */
 	ij = 0;
 	Y1 = (double*) pBox->tr[ij];
 
 	O2_bottomH2O = Y1[Oxygen_i];
 
-/* Get value of oxygen in the sediment */
+	/* Get value of oxygen in the sediment */
 	ij = pBox->sm.topk;
 	Y2 = (double*) pBox->sm.tr[ij];
 	smLayerThick = - pBox->sm.gridz[ij+1];
@@ -350,9 +352,11 @@ void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 
 }
 
-/******************************************************************
-Calculate current temperature at current depth at curent time
-*/
+/**************************************************************************//**
+ *																			  
+ *	\brief Calculate current temperature at current depth at curent time
+ *
+ *****************************************************************************/
 void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, 
 						   int clayer, double midpoint, int flagmodel, double *ansH2Otemp, FILE *llogfp)
 {
@@ -425,8 +429,9 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 				surfH2Otemp = (bm->temp_amplitude*cos(2.0*3.1415926*(dayt-31.0)/365.0) + basetemp) * T_scale;
 			else					// Northern hemisphere
 				surfH2Otemp = (bm->temp_amplitude*sin(2.0*3.1415926*(dayt-124.0)/365.0) + basetemp) * T_scale;
-		} else // From data
+		} else{ // From data
 			surfH2Otemp = basetemp * T_scale;
+		}
 
 		H2Otemp = surfH2Otemp;
 		
@@ -491,9 +496,5 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	}
 
 	*ansH2Otemp = H2Otemp;
-
 	return;
 }
-
-
-

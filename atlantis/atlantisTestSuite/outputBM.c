@@ -81,7 +81,7 @@ void checkBMData(MSEBoxModel *bm)
 		// Biology arrays
 
 		//bm->VERTind = AllocInit3DArrayInt(3, ncohorts, nvertsp, 0.0);
-		output3DArrayInt(fp, bm->VERTind, 3, ncohorts, nvertsp, "bm->VERTind");
+		//output3DArrayInt(fp, bm->VERTind, 3, ncohorts, nvertsp, "bm->VERTind");
 
 		//bm->pSPeat = AllocInit2DArrayDouble(bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
 		output2DArray(fp, bm->pSPeat, bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPeat");

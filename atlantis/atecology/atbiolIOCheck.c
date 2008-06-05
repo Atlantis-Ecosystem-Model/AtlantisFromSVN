@@ -31,7 +31,7 @@
 
     Revisions:
 
-*********************************************************************/
+******************************************************************************/
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -46,9 +46,10 @@
 int ecolArrayHashIndex;
 int ecolArrayHashSize;
 
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_VERTDAY parameter tag data.
- */
+ *
+ *****************************************************************************/
 hash *addVERTChecks(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -104,9 +105,10 @@ hash *addVERTChecks(MSEBoxModel *bm) {
     return hash_fp;
 }
 
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_FOOD_AVAIL parameter tag data.
- */
+ *
+ *****************************************************************************/
 hash *addSPVertChecks(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -130,9 +132,10 @@ hash *addSPVertChecks(MSEBoxModel *bm) {
     return hash_fp;
 }
 
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_DISTRIBVERT parameter tag data.
- */
+ *
+ ****************************************************************************/
 hash *adddistribVERTCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -152,7 +155,6 @@ hash *adddistribVERTCheck(MSEBoxModel *bm) {
     if (bm->SP_prms[BMLguild_id][flag_id] == TRUE)
         ecolArrayHashSize +=4; // ad only
 
-    //ecolArrayHashSize = (bm->K_num_vert_sp * 2 * 4) + (4 * 6);
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
@@ -166,7 +168,6 @@ hash *adddistribVERTCheck(MSEBoxModel *bm) {
         }
     }
 
-    // 4 * 6
     for (i = 1; i <= 4; i++) {
         if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
             sprintf(str, "FCEP_S%d", i);
@@ -195,9 +196,10 @@ hash *adddistribVERTCheck(MSEBoxModel *bm) {
     return hash_fp;
 }
 
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_RECRUIT_HDISTRIB parameter tag data.
- */
+ *
+ ****************************************************************************/
 hash *addHDistribCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -244,9 +246,10 @@ hash *addStockStructCheck(MSEBoxModel *bm) {
     return hash_fp;
 }
 
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_AGEDIETAVAIL parameter tag data.
- */
+ *
+ *****************************************************************************/
 hash *addpSPageeatCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -269,9 +272,10 @@ hash *addpSPageeatCheck(MSEBoxModel *bm) {
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addpSPageeatCheck");
     return hash_fp;
 }
-/**
+/**************************************************************************//** 
  *	\brief Insert checks for the FLAG_C_SPVERT parameter tag data.
- */
+ *
+ *****************************************************************************/
 hash *addC_spVERTCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -292,9 +296,10 @@ hash *addC_spVERTCheck(MSEBoxModel *bm) {
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addStockStructCheck");
     return hash_fp;
 }
-/**
+/**************************************************************************//** 
  *	\brief Insert checks for the FLAG_MUM_SPVERT parameter tag data.
- */
+ *
+ ****************************************************************************/
 hash *addMum_spVERTCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -316,9 +321,10 @@ hash *addMum_spVERTCheck(MSEBoxModel *bm) {
 
     return hash_fp;
 }
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_FSPB parameter tag data.
- */
+ *
+ ****************************************************************************/
 hash *addFSPBCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -339,9 +345,10 @@ hash *addFSPBCheck(MSEBoxModel *bm) {
 
     return hash_fp;
 }
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_MS_SB parameter tag data.
- */
+ *
+ ****************************************************************************/
 hash *addMS_SBCheck(MSEBoxModel *bm) {
     char str[50];
     int i, speciesIndex;
@@ -369,9 +376,10 @@ hash *addMS_SBCheck(MSEBoxModel *bm) {
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addMS_SBCheck");
     return hash_fp;
 }
-/**
+/**************************************************************************//** 
  *	\brief Insert checks for the FLAG_MS_FD parameter tag data.
- */
+ *
+ ****************************************************************************/
 hash *addMS_FDCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     int i, speciesIndex;
@@ -402,18 +410,17 @@ hash *addMS_FDCheck(MSEBoxModel *bm) {
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addMS_FDCheck");
     return hash_fp;
 }
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_MIGIOBOX parameter tag data.
- */
+ *
+ ****************************************************************************/
 hash *addMigIOBoxCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     int i;
     char str[50];
 
-    //ecolArrayHashSize = 6 + 2*bm->K_num_vert_sp + 18;
     ecolArrayHashSize = bm->num_active_funcGroups * 2;
 
-    // 6 + 2*bm->K_num_vert_sp
     if (bm->SP_prms[ZL_id][flag_id] == TRUE)
         ecolArrayHashSize++;
     if (bm->SP_prms[BML_id][flag_id] == TRUE)
@@ -496,18 +503,19 @@ hash *addMigIOBoxCheck(MSEBoxModel *bm) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHT2ad");
     }
     if (bm->SP_prms[WHB_id][flag_id] == TRUE) {
-        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHB2juv"); //9
-        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHB2ad"); //18
+        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHB2juv"); 
+        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHB2ad"); 
     }
 
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addMigIOBoxCheck");
     return hash_fp;
 }
 
-/**
+/**************************************************************************//**
  *	\Called by the addMigrateIOCheck to insert Migrate values in the ecolArrayStrings
  *	for the given species.
- */
+ *
+ *****************************************************************************/
 void addMigrateIOSpeciesCheck(MSEBoxModel *bm, int speciesIndex, int doJuv) {
     char str[50];
 
@@ -550,9 +558,10 @@ void addMigrateIOSpeciesCheck(MSEBoxModel *bm, int speciesIndex, int doJuv) {
         }
     }
 }
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_MIGRATEIO parameter tag data.
- */
+ *
+ ****************************************************************************/
 hash *addMigrateIOCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     int speciesIndex;
@@ -589,9 +598,10 @@ hash *addMigrateIOCheck(MSEBoxModel *bm) {
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addMigrateIOCheck");
     return hash_fp;
 }
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_RECRUIT_VDISTRIB parameter tag data.
- */
+ *
+ ****************************************************************************/
 hash *addVDistribCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -610,9 +620,10 @@ hash *addVDistribCheck(MSEBoxModel *bm) {
 
     return hash_fp;
 }
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_KMIG parameter tag data.
- */
+ *
+ ****************************************************************************/
 hash *addKMIGCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -635,9 +646,10 @@ hash *addKMIGCheck(MSEBoxModel *bm) {
 
     return hash_fp;
 }
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_HABITAT parameter tag data.
- */
+ *
+ *****************************************************************************/
 hash *addHabitatCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -699,9 +711,10 @@ hash *addHabitatCheck(MSEBoxModel *bm) {
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addKMIGCheck");
     return hash_fp;
 }
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_POPRATIOSTOCK parameter tag data.
- */
+ *
+ *****************************************************************************/
 hash *addPopratioStockCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     int speciesIndex;
@@ -736,9 +749,10 @@ hash *addPopratioStockCheck(MSEBoxModel *bm) {
     }
     return NULL;
 }
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_PSTOCK parameter tag data.
- */
+ *
+ *****************************************************************************/
 hash *addPSTOCKCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];
@@ -779,9 +793,10 @@ hash *addKDENRCheck(MSEBoxModel *bm) {
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addKDENRCheck");
     return hash_fp;
 }
-/**
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_REC_STOCK parameter tag data.
- */
+ *
+ *****************************************************************************/
 hash *addRECSTOCKCheck(MSEBoxModel *bm) {
     hash *hash_fp;
     char str[50];

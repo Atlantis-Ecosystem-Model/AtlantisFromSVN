@@ -1,6 +1,6 @@
 /******************************************************************//**
 \file atgeomIO.c
- \brief Input and output routines for general box model geometry types
+\brief Input and output routines for general box model geometry types
 
 	File:           atgeomIO.c
     

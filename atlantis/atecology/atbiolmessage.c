@@ -1,4 +1,7 @@
-/****************************************************************************
+/**************************************************************************//**
+\file 
+\brief C file for running the log writing routines for Atlantis ecosystem model
+
     File:		atbiomessage.c
 	Created:	5/10/2005
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2005
@@ -17,6 +20,10 @@
 				  wise than it could be - may need reconsidering if move away
 				  from aggregate high technology level fleet model.
 
+			  26-05-2008 Bec Gorton
+				Changed all references from bm->VERTind to the tracer arrays associated with
+				each functional group.
+
 **************************************************************************/
 
 /*  Open library routines */
@@ -30,17 +37,17 @@
 #include "atbiology.h"
 
 
-/*************************************************************************************
-Starvation Notice - when vertebrate getting insufficient food to cover maintence costs
-*/
+/**************************************************************************//**
+ *	Starvation Notice 
+ *	when vertebrate getting insufficient food to cover maintence costs
+ *	This routine totals up the numbers in each cohort for each vertebrate group.
+ *
+ *  Inputs:
+ *   MSEBoxModel:	MSEBoxModel data structure
+ *   FILE:      log file
+ *****************************************************************************/
 void  Starve_Notice(MSEBoxModel *bm, FILE *llogfp) {
-    /*  This routine totals up the numbers in each cohort for each vertebrate group.
-     *
-     *  Inputs:
-     *   MSEBoxModel:	MSEBoxModel data structure
-     *   FILE:      log file
-     *
-     */
+ 
     int ij, k, starve_now;
 
     if (!bm->flagstarve)
@@ -67,13 +74,13 @@ void  Starve_Notice(MSEBoxModel *bm, FILE *llogfp) {
     return;
 }
 
-/************************************************************************************************
-Routine to determine current overall biomasses per group
-
-  Assumes that call_type of 0 wants info across the model domain, and
-  a call_type of 1 is box specific
-
-*/
+/**************************************************************************//**
+ *	Routine to determine current overall biomasses per group
+ *
+ *	Assumes that call_type of 0 wants info across the model domain, and
+ *	a call_type of 1 is box specific
+ *
+ *****************************************************************************/
 void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
 	int ij = 0, k = 0, n = 0, sp = 0, nid = 0, sn = 0, rn = 0, den = 0, pid = 0, nreg = 0,
@@ -84,31 +91,10 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
 	double coverindx = 0, regtot = 0;
     int cohort, fgIndex;
-    flagstockout = 0;
 
     if (verbose > 0)
         printf("Doing TotalAbundance\n");
         
-        
-//	output4DArray( llogfp, Migration, 3, ncohorts, 3, bm->K_num_tot_sp, "Migration");
-//	for (sp=0; sp<nvertsp; sp++) {
-//		for (ij=0; ij<ncells; ij++) {
-//			for (k=0; k<bm->boxes[ij].nz; k++) {
-//				for (n=0; n<ncohorts; n++) {
-//                    sn = bm->VERTind[sp][n][SN_id];
-//                    rn = bm->VERTind[sp][n][RN_id];
-//                    den = bm->VERTind[sp][n][DEN_id];
-//                        
-//                    fprintf(llogfp, "sp = %d, bm->boxes[ij].tr[k][sn] = %0.15e , bm->boxes[ij].tr[k][rn] = %0.15e, bm->boxes[ij].tr[k][den] = %0.15e\n",sp, bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]); 
-//              
-//				}   
-//			}
-//		}
-//	}
-//	     
-	        
-   // fprintf(llogfp, "************************ Doing TotalAbundance ****************************\n");
-
     if (call_type < -1)
         bm->coming_to_end = 1;
     else
@@ -136,15 +122,12 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
         /* Add in migrators if they exist */
         if (!call_type) {
+        	
+        	/* Vertebrates */
             for (sp=0; sp<nvertsp; sp++) {
                 spmigin = 0;
                 if (bm->SP_prms[sp][num_migrate_id] > 0)
                     spmigin = 1;
-                    
-               //	fprintf(llogfp,"%d spmigin = %d\n", sp, spmigin);
-               	
-              // 	fprintf(llogfp,"bm->totbiom[%d] * bm->X_CN * mg_2_tonne = %f\n",sp,  bm->totbiom[sp] * bm->X_CN * mg_2_tonne);
-			
 	
                 for (n=0; n<ncohorts; n++) {
                     for (ij=0; ij<3; ij++) {
@@ -157,53 +140,11 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                 }
             }
             
-            	//fprintf(llogfp,"***INVERTS***\n");
             for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
                 if (FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isVerticalMigrator == TRUE) {
                     for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
                         if (FunctGroupArray[fgIndex].sp_geo_move == FALSE)
                             continue;
-                        //for(ij=0; ij<bm->K_num_invmig; ij++){
-                        ///* Include any invertebrate migration into the model after the model starts */
-                        //	cohort = 0;
-                        //	sp = bm->SPmove2guild[ij];
-                        //	switch(ij){
-                        //	case ZGmove_id: /* Getlatinous zooplankton */
-                        //	case ZMmove_id: /* Mesozooplankton */
-                        //	case ZSmove_id: /* Microzooplankton */
-                        //		continue;
-                        //		break;
-                        //	case ZLmove_id: /* Large zooplankton (e.g. krill) */
-                        //
-                        //		break;
-                        //	case jCEPmove_id: /* Cephalopods (e.g. squid) */
-                        //
-                        //		break;
-                        //	case aCEPmove_id:
-                        //
-                        //		n = 1;
-                        //		break;
-                        //	case jPWNmove_id: /* Prawns */
-                        //
-                        //		break;
-                        //	case aPWNmove_id:
-                        //
-                        //		n = 1;
-                        //		break;
-                        //	case BMLmove_id: /* Megazoobenthos */
-                        //
-                        //		break;
-                        //	default:
-                        //		quit("No such migratory invertebrate species defined - how did it get here in the invertebrate movement routine?\n");
-                        //		break;
-                        //	}
-                        
-                    // fprintf(llogfp,"bm->totbiom[%d] * bm->X_CN * mg_2_tonne = %f\n",fgIndex,  bm->totbiom[fgIndex] * bm->X_CN * mg_2_tonne);
-
-			
-
-                      //  for (k=0; k<3; k++) {
-                        //    bm->totbiom[sp] += Migration[sp][k][cohort][DEN_id];
                             
                         for (k=0; k<3; k++) {
                             bm->totbiom[fgIndex] += Migration[fgIndex][k][cohort][DEN_id];
@@ -214,12 +155,9 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                 }
             }
         }
-	
-		//output1DArray(llogfp, bm->totbiom, bm->K_num_tot_sp+1, "- after migration added bm->totbiom");
-	//	fprintf(llogfp,"*************** Update Biomass ***************\n");
-		
 
-        /** Work out the total biomass in the model domain for all groups, the biomass
+		
+		/** Work out the total biomass in the model domain for all groups, the biomass
         per box for the groups targeted by fisheries and the ecological indicators **/
 
         /* Initialise the ecological indicators */
@@ -237,24 +175,15 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                     for (sp=0; sp<nvertsp; sp++) {  /* Vertebrates */
                         if (bm->SP_prms[sp][flag_id]) {
                             for (n=0; n<ncohorts; n++) {
-                                sn = bm->VERTind[sp][n][SN_id];
-                                rn = bm->VERTind[sp][n][RN_id];
-                                den = bm->VERTind[sp][n][DEN_id];
+                               
+								sn = FunctGroupArray[sp].structNTracers[n];
+								rn = FunctGroupArray[sp].resNTracers[n];
+								den = FunctGroupArray[sp].NumsTracers[n];
 
-								/*if(sp == 0)
-								{	
-									fprintf(llogfp, "n = %d\n", n);
-									fprintf(llogfp,"bm->boxes[%d].tr[%d][%d] = %e\n", ij, k, sn, bm->boxes[ij].tr[k][sn]);
-									fprintf(llogfp,"bm->boxes[%d].tr[%d][%d] = %e\n", ij, k, rn, bm->boxes[ij].tr[k][rn]);
-									fprintf(llogfp,"bm->boxes[%d].tr[%d][%d] = %e\n", ij, k, den, bm->boxes[ij].tr[k][den]);
-
-								}*/
                                 bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
                                 tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den]);
                                 bm->reg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
-                                
-                                //fprintf(llogfp,"bm->totbiom[%d] = %e\n",sp,  bm->totbiom[sp]);
-                                
+                               
                             }
                         }
                     }
@@ -322,15 +251,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
                 }
                 
-   //             /*for(sp=0; sp<nvertsp; sp++){  /* Vertebrates */
-			//	
-			//		
-   //            	fprintf(llogfp,"bm->totbiom[%d] * bm->X_CN * mg_2_tonne = %f\n",sp,  bm->totbiom[sp] * bm->X_CN * mg_2_tonne);
-			//
-		
-			//	}
-			//*/
-				
                 for (k=0; k<bm->boxes[ij].sm.nz; k++) {
                     for (n=BO_id; n<BG_id; n++) {			/* Benthic Invertebrates */
                         pid = bm->PREYid[n];
@@ -399,8 +319,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             /* Current total population size */
             for (sp=0; sp<totnum; sp++) {
                 bm->totfishpop[sp] = bm->totbiom[sp];
-                //fprintf(llogfp,"bm->totbiom[%d] * bm->X_CN * mg_2_tonne = %f\n",sp,  bm->totbiom[sp] * bm->X_CN * mg_2_tonne);
-			
+
                 /** Regional contributions **/
                 /* As no migrators considered for the regional proportions - as yet - then
                    sum here as regtot may not equal totbiom (which includes migrators)
@@ -498,13 +417,17 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
     return;
 }
 
-/*****************************************************************************************
-Routines to output absolute and relative biomass files to text file
-*/
+/**************************************************************************//**
+ *	Routines to output absolute and relative biomass files to text file
+ *
+ *****************************************************************************/
 
+/**************************************************************************//**
+ *	This writes out all the perfect knowledge overall biomass 
+ *	and indicator output
+ *
+ *****************************************************************************/
 void Write_VirginBiom(MSEBoxModel *bm)
-/* This writes out all the perfect knowledge overall biomass and indicator output
-*/
 {
     static FILE *vbiomfp = NULL;
     static FILE *vbiomRfp = NULL;
@@ -551,12 +474,11 @@ void Write_VirginBiom(MSEBoxModel *bm)
     return;
 }
 
-/************************************************************************************
-Routines for overall biomass files
-*/
-
+/**************************************************************************//**
+ *	\brief Routines to initialise the v Biomass information file 
+ *
+ *****************************************************************************/
 FILE * initVBiomFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char fname[BMSLEN];
@@ -607,6 +529,11 @@ FILE * initVBiomFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *	\brief Routines to write data to the V Biomass information file 
+ *
+ *****************************************************************************/
 void writeVBioms(FILE *fid, MSEBoxModel *bm) 
 {
 
@@ -657,12 +584,12 @@ void writeVBioms(FILE *fid, MSEBoxModel *bm)
     return;
 }
 
-/************************************************************************************
-Routines for regional biomass files
-*/
-
+/**************************************************************************//**
+ *																			  
+ *	\brief Routine to initialise the regional biomass file
+ *
+ *****************************************************************************/
 FILE * initVBiomFileReg(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char fname[BMSLEN];
@@ -713,6 +640,11 @@ FILE * initVBiomFileReg(MSEBoxModel *bm)
     return(fid);
 }
 
+/**************************************************************************//**
+ *																			  
+ *	\brief Routine to write out the data to the regional biomass file
+ *
+ *****************************************************************************/
 void writeVBiomsReg(FILE *fid, MSEBoxModel *bm) 
 {
 	int sp = 0, flag_sp = 0, nreg = 0;
@@ -767,11 +699,12 @@ void writeVBiomsReg(FILE *fid, MSEBoxModel *bm)
     return;
 }
 
-/************************************************************************************
-Routines for recruits per year files
-*/
+/**************************************************************************//**
+ *																			  
+ *	\brief Routine to initialise the recruits per year files
+ *
+ *****************************************************************************/
 FILE * initYOYFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char fname[BMSLEN];
@@ -805,7 +738,11 @@ FILE * initYOYFile(MSEBoxModel *bm)
     /* Return file pointer */
     return(fid);
 }
-
+/**************************************************************************//**
+ *																			  
+ *	\brief Routine to write out the data to the recruits per year files
+ *
+ *****************************************************************************/
 void writeYOY(FILE *fid, MSEBoxModel *bm) 
 {
 	int sp = 0, flag_sp = 0, stock = 0, nstock = 0;
@@ -832,11 +769,12 @@ void writeYOY(FILE *fid, MSEBoxModel *bm)
     return;
 }
 
-/************************************************************************************
-Routines for spawning stock files
-*/
+/**************************************************************************//**
+ *																			  
+ *	\brief Routine to initialise the spawning stock files
+ *
+ *****************************************************************************/
 FILE * initSSBFile(MSEBoxModel *bm)
-/* Routine to initialise information file */
 {
     FILE *fid;
     char fname[BMSLEN];
@@ -867,6 +805,12 @@ FILE * initSSBFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+/**************************************************************************//**
+ *																			  
+ *	\brief Routine to write out the data to the spawning stock files
+ *
+ *****************************************************************************/
 void writeSSB(FILE *fid, MSEBoxModel *bm) 
 {
     int sp = 0, flag_sp = 0;

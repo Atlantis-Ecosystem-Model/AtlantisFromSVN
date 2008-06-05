@@ -45,6 +45,7 @@ void output2DArray(FILE *fp, double **array, int dim1, int dim2, char *name)
 		for(param = 0; param < dim1; param++)
 		{
 			fprintf(fp, "%s %d %d %.15e\n",
+
 				name,
 				i,
 				param,
