@@ -45,6 +45,17 @@
  *              are no longer used. The index values are stored directly into the
  *              tracer arrays associated with each functional group in the FunctionalGroupStruct
  *              structure.
+ * 
+ *              13/06/2008 Bec Gorton
+ *              Fixed a bug in the diagnamelist. The GelatZooProd and GelatZooGrazer were 
+ *              using the CarnivZoo index pointers.
+ *                  Changeed:
+ *                  {"GelatZooProdn",   &CarnivZooProdn_i, 0, 2, 0},
+ *                  to
+ *                  {"GelatZooProdn",   &GelatZooProdn_i, 0, 2, 0},
+ *              and the same for Grazing.
+ * 
+ * 
  */
 
 /*******************************************************************************
@@ -4841,7 +4852,7 @@ Namelist  diagnamelist[] = {
 	{"SeagrassProd",    &SeagrassProd_i, 0, 0, 0},
 	{"PelagBactProdn",   &PelagBactProdn_i, 0, 0, 0},
 	{"SedBactProdn",   &SedBactProdn_i, 0, 0, 0},
-	{"GelatZooProdn",   &CarnivZooProdn_i, 0, 2, 0},
+	{"GelatZooProdn",   &GelatZooProdn_i, 0, 2, 0},
 	{"CarnivZooProdn",   &CarnivZooProdn_i, 0, 2, 0},
 	{"ZooProdn",    &ZooProdn_i, 0, 0, 0},
 	{"MicroZooProdn",    &MicroZooProdn_i, 0, 0, 0},
@@ -4860,7 +4871,7 @@ Namelist  diagnamelist[] = {
 	{"DinoGrazing",   &DinoGrazing_i, 0, 0, 0},
 	{"PelagBactGrazing",   &PelagBactGrazing_i, 0, 0, 0},
 	{"SedBactGrazing",   &SedBactGrazing_i, 0, 0, 0},
-	{"GelatZooGrazing",   &CarnivZooGrazing_i, 0, 2, 0},
+	{"GelatZooGrazing",   &GelatZooGrazing_i, 0, 2, 0},
 	{"CarnivZooGrazing",   &CarnivZooGrazing_i, 0, 2, 0},
 	{"ZooGrazing",    &ZooGrazing_i, 0, 0, 0},
 	{"MicroZooGrazing",   &MicroZooGrazing_i, 0, 0, 0},
