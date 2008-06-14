@@ -1,5 +1,32 @@
+/**
+ * 
+ * 
+ * 
+ * 
+ * 
+ * 
+ * 
+ * 
+ * 
+ *  Revisions:
+ * 
+ *  06-06-2008 Bec Gorton
+ * 
+ *  Added isProducer, isGrazer, isPrey and isCover to the functional group structure.
+ * 
+ *  11-06-2008 Bec Gorton
+ *  Added the functional group full name.
+ * 
+ * 
+ * 
+ * 
+ * 
+ * 
+ * 
+ */
 
-/* Global variables */
+
+/*Global variables */
 extern int verbose;
 extern int fishtest;
 extern int killed;
@@ -124,7 +151,7 @@ typedef enum
 	WC, 
 	SED, 
 	EPIFAUNA
-} HABITAT_TYPES;
+}HABITAT_TYPES;
 
 typedef enum {
     LG_PHY,
@@ -142,8 +169,8 @@ typedef enum {
     MOB_EP_OTHER,
     PHYTOBEN,
     LAB_DET,
-    RET_DET
-} INVERT_TYPES;
+    REF_DET
+}INVERT_TYPES;
 
 typedef struct {
     INVERT_TYPES invert_type;
@@ -158,6 +185,9 @@ typedef struct {
 typedef struct {
     char groupCode[20];					/**< The code used to identify this functional group in the input files */
 	char name[200];						/**< The verbose name */
+    char diagName[200];                 /**< The verbose name */
+    char fullName[200];                 /**< The functional groups full name */
+    int  diagTol;                       /**< The tolerance of the diagnostic tracer */
     int  index;							/**< The index of the functional group in arrays - might be able to get rid of this */
     int	 numCohorts;					/**< The number of age classes */
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
@@ -165,7 +195,12 @@ typedef struct {
     int sp_geo_move;					/**< TODO: Find out what this is about */
     int moveID;							/**< This will be gone soon.*/
     int migrationID;					/**< */
-    int isHarvested;					/**< TRUE if the functional group is harvested.*/
+    int isHarvested;					/**< True if the functional group is harvested.*/
+    int isProducer;                     /**< True if this functional group produces */
+    int isPrey;                         /**< True if this functional group is prey */
+    int isCover;                        /**< True if this functional group is a cover species */
+    int isGrazer;                       /**< True if this functional group is a grazer */
+        
     HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */
     INVERT_TYPES invert_type;		        /**< If this is a group if inverts then what type of invert is it.
 							 This might be changed to allow for vert types if necessary */
@@ -176,6 +211,7 @@ typedef struct {
     int *EatTracers;
     int *CatchTracers;
     int *DiscardsTracers;
+    int SpawnSizeTracer;
     int *totNTracers;		// Only used for inverts.
     int *prodnTracers;		// Only used for inverts.
     int *GrazingTracers;	// Only used for inverts.
@@ -183,7 +219,7 @@ typedef struct {
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;
-int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName);
+int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 void freeFunctionalGroupMemory(MSEBoxModel *bm);
 void assignTracerArrays(MSEBoxModel *bm);
 
@@ -194,5 +230,6 @@ void outputAssessData(MSEBoxModel *bm, FILE *fp);
 void outputManageData(MSEBoxModel *bm, FILE *fp);
 
 void outputFVD(MSEBoxModel *bm, FILE *llogfp);
-void outoutTracer(MSEBoxModel *bm, FILE *llogfp);
+void outputTracer(MSEBoxModel *bm, FILE *llogfp);
+void outputTracerArrays(MSEBoxModel *bm, FILE *fp);
 

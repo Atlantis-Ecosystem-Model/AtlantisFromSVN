@@ -152,7 +152,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc)
 		}
 	    }
 	}
-
+    
 	/* Determine coefficient of scaling for exchanges (to correct for hyperdiffusion problem) */
 	if(bm->scale_transport)
 		k_transcale = bm->prcnt_exchange;
@@ -261,6 +261,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc)
 	}
 	bm->hd.tleft -= dt;
     tleft -= dt;
+    
 
 	/* Continuity - adjust tracer values and cell volumes */
 	for(b=0; b<bm->nbox; b++) {

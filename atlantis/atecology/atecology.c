@@ -282,6 +282,8 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
   DCprodnDL = 0;
   DCbreak = 0;
   DCprodnDR = 0;
+  
+
 
   /* Set pointers to diagnostic and fisheries statistics */
 	DiagPool     = &Pool[diagstartvar];
@@ -3488,17 +3490,18 @@ Diagnostic variables and ecological indicators
 		}
 
 		/* Save growth and grazing values */
-		DiagNETFLUX[GelatZooProdn_i] = ZGgrowth;
-		DiagNETFLUX[CarnivZooProdn_i] = ZLgrowth;
-		DiagNETFLUX[MicroZooProdn_i] = ZSgrowth;
-		DiagNETFLUX[CephalProdn_i]= jCEPgrowth + aCEPgrowth;
-		DiagNETFLUX[PrawnProdn_i] = jPWNgrowth + aPWNgrowth;
+       
+		DiagNETFLUX[FunctGroupArray[ZGguild_id].prodnTracers[0]] = ZGgrowth;
+		DiagNETFLUX[FunctGroupArray[ZLguild_id].prodnTracers[0]] = ZLgrowth;
+		DiagNETFLUX[FunctGroupArray[ZSguild_id].prodnTracers[0]] = ZSgrowth;
+		DiagNETFLUX[FunctGroupArray[CEPguild_id].prodnTracers[0]]= jCEPgrowth + aCEPgrowth;
+		DiagNETFLUX[FunctGroupArray[PWNguild_id].prodnTracers[0]] = jPWNgrowth + aPWNgrowth;
 		
-		DiagNETFLUX[MicroZooGrazing_i] = ZSgrazeTot;
-		DiagNETFLUX[CarnivZooGrazing_i] = ZLgrazeTot;
-		DiagNETFLUX[GelatZooGrazing_i] = ZGgrazeTot;
-		DiagNETFLUX[CephalGrazing_i]= jCEPgrazeTot + aCEPgrazeTot;
-		DiagNETFLUX[PrawnGrazing_i] = jPWNgrazeTot + aPWNgrazeTot;
+		DiagNETFLUX[FunctGroupArray[ZSguild_id].GrazingTracers[0]] = ZSgrazeTot;
+		DiagNETFLUX[FunctGroupArray[ZLguild_id].GrazingTracers[0]] = ZLgrazeTot;
+		DiagNETFLUX[FunctGroupArray[ZGguild_id].GrazingTracers[0]] = ZGgrazeTot;
+		DiagNETFLUX[FunctGroupArray[CEPguild_id].GrazingTracers[0]]= jCEPgrazeTot + aCEPgrazeTot;
+		DiagNETFLUX[FunctGroupArray[PWNguild_id].GrazingTracers[0]] = jPWNgrazeTot + aPWNgrazeTot;
 		
 		/* For bottom water column layer save this info in EpibenthicBox() */
 		if(bm->current_layer){
@@ -3526,18 +3529,32 @@ Diagnostic variables and ecological indicators
 		}
 	}
     
-	DiagNETFLUX[DiatomProd_i] = PLgrowth;
-	DiagNETFLUX[PicoPhyPProd_i]  = PSgrowth;
-	DiagNETFLUX[MicroPBProd_i] = MBgrowth;
+//	DiagNETFLUX[DiatomProd_i] = PLgrowth;
+//	DiagNETFLUX[PicoPhyPProd_i]  = PSgrowth;
+//	DiagNETFLUX[MicroPBProd_i] = MBgrowth;
+//
+//	DiagNETFLUX[DinoProd_i]= DFgrowth;
+//	DiagNETFLUX[DinoGrazing_i] = DFphagotroph;
+//	
+//	DiagNETFLUX[PelagBactProdn_i] = PBgrowth;
+//	DiagNETFLUX[PelagBactGrazing_i] = PBuptakeDL + PBuptakeDR;
+//
+//	DiagNETFLUX[ZooProdn_i] = ZMgrowth;
+//	DiagNETFLUX[ZooGrazing_i] = ZMgrazeTot;	
+    
+    DiagNETFLUX[FunctGroupArray[PLguild_id].prodnTracers[0]] = PLgrowth;
+  
+    DiagNETFLUX[FunctGroupArray[PSguild_id].prodnTracers[0]]  = PSgrowth;
+    DiagNETFLUX[FunctGroupArray[MBguild_id].prodnTracers[0]] = MBgrowth;
 
-	DiagNETFLUX[DinoProd_i]= DFgrowth;
-	DiagNETFLUX[DinoGrazing_i] = DFphagotroph;
-	
-	DiagNETFLUX[PelagBactProdn_i] = PBgrowth;
-	DiagNETFLUX[PelagBactGrazing_i] = PBuptakeDL + PBuptakeDR;
+    DiagNETFLUX[FunctGroupArray[DFguild_id].prodnTracers[0]]= DFgrowth;
+    DiagNETFLUX[FunctGroupArray[DFguild_id].GrazingTracers[0]] = DFphagotroph;
+    
+    DiagNETFLUX[FunctGroupArray[PBguild_id].prodnTracers[0]] = PBgrowth;
+    DiagNETFLUX[FunctGroupArray[PBguild_id].GrazingTracers[0]] = PBuptakeDL + PBuptakeDR;
 
-	DiagNETFLUX[ZooProdn_i] = ZMgrowth;
-	DiagNETFLUX[ZooGrazing_i] = ZMgrazeTot;	
+    DiagNETFLUX[FunctGroupArray[ZMguild_id].prodnTracers[0]] = ZMgrowth;
+    DiagNETFLUX[FunctGroupArray[ZMguild_id].GrazingTracers[0]] = ZMgrazeTot; 
 
 /* Temperature */
 	Pool[Temp_i] = H2Otemp;
@@ -4553,20 +4570,36 @@ Diagnostic variables and ecological indicators
 
 	DiagNETFLUX[Don_Prod_i] = DLsolDON + DRsolDON - DONremin;  
 
-	DiagNETFLUX[MicroPBProd_i] = MBgrowth;
-	
-	DiagNETFLUX[SedBactProdn_i] = BBgrowth;
-	DiagNETFLUX[SedBactGrazing_i] = BBuptakeDL + BBuptakeDR;
+//	DiagNETFLUX[MicroPBProd_i] = MBgrowth;
+//	
+//	DiagNETFLUX[SedBactProdn_i] = BBgrowth;
+//	DiagNETFLUX[SedBactGrazing_i] = BBuptakeDL + BBuptakeDR;
+//
+//	DiagNETFLUX[MeiobenProdn_i] = BOgrowth;
+//	DiagNETFLUX[MeiobenGrazing_i] = BOgrazeTot;
+    
+    
+    DiagNETFLUX[FunctGroupArray[MBguild_id].prodnTracers[0]] = MBgrowth;
+    
+    DiagNETFLUX[FunctGroupArray[BBguild_id].prodnTracers[0]] = BBgrowth;
+    DiagNETFLUX[FunctGroupArray[BBguild_id].GrazingTracers[0]] = BBuptakeDL + BBuptakeDR;
 
-	DiagNETFLUX[MeiobenProdn_i] = BOgrowth;
-	DiagNETFLUX[MeiobenGrazing_i] = BOgrazeTot;
+    DiagNETFLUX[FunctGroupArray[BOguild_id].prodnTracers[0]] = BOgrowth;
+    DiagNETFLUX[FunctGroupArray[BOguild_id].GrazingTracers[0]] = BOgrazeTot;
 	
 	if( it_count == 1 ){
-		DiagNETFLUX[DepositFeedProdn_i] = BDgrowth;
-		DiagNETFLUX[DepositFeedGrazing_i] = BDgrazeTot;
-		
-		DiagNETFLUX[BenCarnivProdn_i] = BCgrowth;
-		DiagNETFLUX[BenCarnivGrazing_i] = BCgrazeTot;
+//		DiagNETFLUX[DepositFeedProdn_i] = BDgrowth;
+//		DiagNETFLUX[DepositFeedGrazing_i] = BDgrazeTot;
+//		
+//		DiagNETFLUX[BenCarnivProdn_i] = BCgrowth;
+//		DiagNETFLUX[BenCarnivGrazing_i] = BCgrazeTot;
+        
+        DiagNETFLUX[FunctGroupArray[BDguild_id].prodnTracers[0]] = BDgrowth;
+        DiagNETFLUX[FunctGroupArray[BDguild_id].GrazingTracers[0]] = BDgrazeTot;
+        
+        DiagNETFLUX[FunctGroupArray[BCguild_id].prodnTracers[0]] = BCgrowth;
+        DiagNETFLUX[FunctGroupArray[BCguild_id].GrazingTracers[0]] = BCgrazeTot;
+        
 	}
 
 	DiagNETFLUX[Recyc_N_i] = ReminNet;
@@ -7162,20 +7195,37 @@ Diagnostic variables
 		   many layers. That is the epibenthic values which will
 		   have zero values for overlying watercolumn anyway
 		*/
-		DiagNETFLUX[PrawnGrazing_i] += jPWNgrazeTot + aPWNgrazeTot;
-		DiagNETFLUX[PrawnProdn_i] += jPWNgrowth + aPWNgrowth;
+//		DiagNETFLUX[PrawnGrazing_i] += jPWNgrazeTot + aPWNgrazeTot;
+//		DiagNETFLUX[PrawnProdn_i] += jPWNgrowth + aPWNgrowth;
+//
+//		DiagNETFLUX[BenGrazerGrazing_i] = BGgrazeTot;
+//		DiagNETFLUX[BenGrazerProdn_i] = BGgrowth;
+//		
+//		DiagNETFLUX[MacroZooShallowGrazing_i] = BMSgrazeTot;
+//		DiagNETFLUX[MacroZooShallowProdn_i] = BMSgrowth;
+//		
+//		DiagNETFLUX[MegaZooGrazing_i] = BMLgrazeTot;
+//		DiagNETFLUX[MegaZooProdn_i] = BMLgrowth;
+//		
+//		DiagNETFLUX[MacroZooDeepGrazing_i] = BMDgrazeTot;
+//		DiagNETFLUX[MacroZooDeepProdn_i] = BMDgrowth;
+        
+        
+        DiagNETFLUX[FunctGroupArray[PWNguild_id].GrazingTracers[0]] += jPWNgrazeTot + aPWNgrazeTot;
+        DiagNETFLUX[FunctGroupArray[PWNguild_id].prodnTracers[0]] += jPWNgrowth + aPWNgrowth;
 
-		DiagNETFLUX[BenGrazerGrazing_i] = BGgrazeTot;
-		DiagNETFLUX[BenGrazerProdn_i] = BGgrowth;
-		
-		DiagNETFLUX[MacroZooShallowGrazing_i] = BMSgrazeTot;
-		DiagNETFLUX[MacroZooShallowProdn_i] = BMSgrowth;
-		
-		DiagNETFLUX[MegaZooGrazing_i] = BMLgrazeTot;
-		DiagNETFLUX[MegaZooProdn_i] = BMLgrowth;
-		
-		DiagNETFLUX[MacroZooDeepGrazing_i] = BMDgrazeTot;
-		DiagNETFLUX[MacroZooDeepProdn_i] = BMDgrowth;
+        DiagNETFLUX[FunctGroupArray[BGguild_id].GrazingTracers[0]] = BGgrazeTot;
+        DiagNETFLUX[FunctGroupArray[BGguild_id].prodnTracers[0]] = BGgrowth;
+        
+        DiagNETFLUX[FunctGroupArray[BMSguild_id].GrazingTracers[0]] = BMSgrazeTot;
+        DiagNETFLUX[FunctGroupArray[BMSguild_id].prodnTracers[0]] = BMSgrowth;
+        
+        DiagNETFLUX[FunctGroupArray[BMLguild_id].GrazingTracers[0]] = BMLgrazeTot;
+        DiagNETFLUX[FunctGroupArray[BMLguild_id].prodnTracers[0]] = BMLgrowth;
+        
+        DiagNETFLUX[FunctGroupArray[BMDguild_id].GrazingTracers[0]] = BMDgrazeTot;
+        DiagNETFLUX[FunctGroupArray[BMDguild_id].prodnTracers[0]] = BMDgrowth;
+        
 
 		if(bm->current_layer < bm->boxes[bm->current_box].nz - 1){
 
@@ -7188,8 +7238,7 @@ Diagnostic variables
 						DiagNETFLUX[FunctGroupArray[fgIndex].GrowthTracers[cohort]] += VERTgrow[fgIndex][cohort][SN_id] + VERTgrow[fgIndex][cohort][RN_id];
 					}
 				}
-			}
-       
+			}	
 		} else {
 			
 				/* In the surface layer begin the record (nothing to append) */
@@ -7202,6 +7251,8 @@ Diagnostic variables
 					}
 				}
 			}
+            
+             
 		}
 		
 		for(guild=0; guild<bm->K_num_vert_sp; guild++){
@@ -7236,17 +7287,30 @@ Diagnostic variables and ecological indicators
 		DiagPool[InfEpi_ratio_i] = InfEpiRatio;
 	}
 	
-	DiagNETFLUX[FilterShallowGrazing_i] = BFSgrazeTot;
-	DiagNETFLUX[FilterShallowProdn_i] = BFSgrowth;
-	
-	DiagNETFLUX[FilterDeepGrazing_i] = BFDgrazeTot;
-	DiagNETFLUX[FilterDeepProdn_i] = BFDgrowth;
+//	DiagNETFLUX[FilterShallowGrazing_i] = BFSgrazeTot;
+//	DiagNETFLUX[FilterShallowProdn_i] = BFSgrowth;
+//	
+//	DiagNETFLUX[FilterDeepGrazing_i] = BFDgrazeTot;
+//	DiagNETFLUX[FilterDeepProdn_i] = BFDgrowth;
+//
+//	DiagNETFLUX[FilterOtherGrazing_i] = BFFgrazeTot;
+//	DiagNETFLUX[FilterOtherProdn_i] = BFFgrowth;
+//
+//	DiagNETFLUX[SeagrassProd_i] = SGgrowth;
+//	DiagNETFLUX[MacroAlgaProd_i] = MAgrowth;
+//    
+    DiagNETFLUX[FunctGroupArray[BFSguild_id].GrazingTracers[0]] = BFSgrazeTot;
+    DiagNETFLUX[FunctGroupArray[BFSguild_id].prodnTracers[0]] = BFSgrowth;
+    
+    DiagNETFLUX[FunctGroupArray[BFDguild_id].GrazingTracers[0]] = BFDgrazeTot;
+    DiagNETFLUX[FunctGroupArray[BFDguild_id].prodnTracers[0]] = BFDgrowth;
 
-	DiagNETFLUX[FilterOtherGrazing_i] = BFFgrazeTot;
-	DiagNETFLUX[FilterOtherProdn_i] = BFFgrowth;
+    DiagNETFLUX[FunctGroupArray[BFFguild_id].GrazingTracers[0]] = BFFgrazeTot;
+    DiagNETFLUX[FunctGroupArray[BFFguild_id].prodnTracers[0]] = BFFgrowth;
 
-	DiagNETFLUX[SeagrassProd_i] = SGgrowth;
-	DiagNETFLUX[MacroAlgaProd_i] = MAgrowth;
+    DiagNETFLUX[FunctGroupArray[SGguild_id].prodnTracers[0]] = SGgrowth;
+    DiagNETFLUX[FunctGroupArray[MAguild_id].prodnTracers[0]] = MAgrowth;
+    
 
 	smPool[Stress_i] = surf_stress;
 

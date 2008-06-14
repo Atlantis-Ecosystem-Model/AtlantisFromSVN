@@ -67,8 +67,27 @@ the tracer name. There are some issues as some tracer use strange names so i mig
 Changed the code to use a ROUNDGUARD when doubles are cast to integers. This was added to try to deal with the issue of different model outputs on linux 
 and windows. Compiler options the have been found with the assistance of Roger Scott may mean these can now be deleted.
 I have also added the functional group input file to the cvs repository so that we can track the changes made to this.
+
+Added a new function to atbuildTracer.c. void builddiagnamelist(MSEBoxModel *bm) This is used to build the bm->dinfo array. The diagnamelist is
+no longer built at all. Its not needed.
+
+The diag tracer names are slightly different for the invertebrates. For now i'll add another column to the input file called Diag Name. I have also added one for the 
+tolerance of these tracers - this value will set the tol value in the NameList for the tracer.
+            
             
 14/June/2008 Bec Gorton
 Fixed a bug in the atbiology.c code. In AdapDiffMethod there are three loops that transfer values from the Pool to the local Pool. The third loop was over
 writing values set in the second loop. This meant that some of the diagnostic variables were being set after being zeroed.
-    
+
+Added a new variable to the functional group input file isGrazer that determines if a grazer diagnostic variable
+is created for that functional group.
+
+Deleted the assignTracerArrays function from atFunctionGroupIO.c
+
+The functions readBMDDiagInfo (read in the diagnostic tracers from the blank input nc file) and setDiagIndex 
+that set the index of each of the DiatomProd like tracers have now been replaced by allocateDiagArrays 
+and buildDiagnamelist. Both of these functions are defined in atBuildTracer in the ecology lib. 
+buildDiagNamelist is called in initBiol and allocateDiagArrays is called in setupMSEBoxModel.
+
+These functions will be commented properly asap.
+  
