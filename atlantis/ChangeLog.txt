@@ -68,4 +68,7 @@ Changed the code to use a ROUNDGUARD when doubles are cast to integers. This was
 and windows. Compiler options the have been found with the assistance of Roger Scott may mean these can now be deleted.
 I have also added the functional group input file to the cvs repository so that we can track the changes made to this.
             
+14/June/2008 Bec Gorton
+Fixed a bug in the atbiology.c code. In AdapDiffMethod there are three loops that transfer values from the Pool to the local Pool. The third loop was over
+writing values set in the second loop. This meant that some of the diagnostic variables were being set after being zeroed.
     

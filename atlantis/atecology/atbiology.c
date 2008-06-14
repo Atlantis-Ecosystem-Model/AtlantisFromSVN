@@ -76,6 +76,11 @@
 				5/10/2005 Moved Annual_biology() to atannualbiology.c and
 				   	LightProcess(), O2DepthProcess() and TemperatureAtDepth()
 					to atbiophysics.c
+                    
+                14/06/2008 Bec Gorton
+                
+                Fixed a bug in AdapDiffMethod. The third loop that transfers values to
+                the local pool was overwriting some of the diagnostic values.
 
 **************************************************************************
 
@@ -383,7 +388,6 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		/* Run Adaptive Difference Method */
 	    AdapDiffMethod(bm, FlagModel, totnumvar, diagstatvar, dt, Ylocal, DYlocal, maxdeep, totaldeep,
 		   numwclayer, llogfp);
-
 
 	    /* Spawning */
 	    Vertebrate_Reproduction(bm, DYlocal, ij, maxdeep, totaldeep, numwclayer, llogfp);
@@ -695,7 +699,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	    Netflux[ij] = 0.0;
 	}
 
-	for(ij=numfstatvar; ij<numvar; ij++){
+	//for(ij=numfstatvar; ij<numvar; ij++){
+    for(ij=numvar-numfstatvar; ij<numvar; ij++){
 		/* Set fisheries fluxes to zero - not pools as used as is
 		(NOTE: fluxes not actually used at present, but best to be safe) */
 		local_Pool[ij] = Pool[ij];
@@ -723,8 +728,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 				fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f\n",
 					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, ij, local_Pool[ij]);
 			}
-		}
-
+        }
+        
 		/* Run model here */
 		switch(FlagModel){
 		case wcModel:
@@ -740,7 +745,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			quit("Invalid FlagModel case passed to AdapDiffMethod. Recode atbiology.c\n");
 			break;
 		}
-
+       
 		pre_index = ind_unstable_var;
 
 		/* Check integration results */
@@ -832,8 +837,9 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 					dtstep = tsz;
 				}
 			}
-			/* Do sensitive ones that are used to determine adaptive times step */
-			if( Tolflag[ij] < 2 ){
+
+            /* Do sensitive ones that are used to determine adaptive times step */
+			if( Tolflag[ij] < 2 ){            
 				local_Pool[ij] = local_Pool[ij] + Netflux[ij]*dtsz;
 				dtstep = dtsz;
 			}
@@ -855,6 +861,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 						zero issues elsewhere in the code pull them up a wee bit short of zero */
 				}
 			}
+
 			if( !Tolflag[ij] && !Fluxflag[ij] ){
 				if(local_Pool[ij] < 0)
 					local_Pool[ij] = bm->min_pool;
@@ -915,6 +922,6 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	/* Set exit values  */
 	for (ij=0; ij<numvar; ij++)
 		NewPool[ij] = local_Pool[ij];
-
+        
     return;
 }

@@ -161,7 +161,7 @@ readBMDiagInfo(int fid, MSEBoxModel *bm)
     bm->ndiag = n;
 
 	fprintf(stderr, "Read in %d diagnostics\n", bm->ndiag);
-
+   
 	/* Allocate memory for diagnostics */
     switch( sizeof(FPTYPE) ) {
 	case sizeof(float):
@@ -298,7 +298,8 @@ void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype)
 
 			/* Get diagnostic from model storage */
 			for(b=0; b<bm->nbox; b++)
-				val[b] = bm->diagnost[b][i];
+                val[b] = bm->diagnost[b][i];
+            
 
 			/* Write data */
 			ncvarput(fid,vid,start,count,val);

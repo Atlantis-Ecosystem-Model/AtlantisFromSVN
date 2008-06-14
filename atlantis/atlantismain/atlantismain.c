@@ -109,6 +109,7 @@ int main(int argc, char *argv[]) {
 	//int rit;
     double **yp;
     double **yf;
+//	int i;
 	double execTime;
 	//FILE *fp;
 	
@@ -247,9 +248,9 @@ int main(int argc, char *argv[]) {
     /* Loop for each time step */
     while( !killed && (bm.t<bm.tstop) && !halt) {
 		
-//		if((bm.t/86400.0) > 1)
-//			quit("");
-
+     //   if((bm.t/86400.0) >= 2)
+    //        break;
+        
 		if(verbose > 1)
 			printf("Call checking time\n");
 
@@ -368,9 +369,8 @@ int main(int argc, char *argv[]) {
 			if(!do_biology){
 				Catch_Skip_Biology(&bm, logfp);
 			}
-		}
-
-        
+		}		
+		
 		if( do_biology ) {
 		/* Annual biological events such as spawning and migration dates set */
 			if( bm.TofY == 0 && bm.flagday){
@@ -447,6 +447,7 @@ int main(int argc, char *argv[]) {
 			Starve_Notice(&bm, logfp);
 		}
 	
+           
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after biology\n");
 		check_vals(&bm,newsedtr,bm.sednz,"sediment, after biology\n");

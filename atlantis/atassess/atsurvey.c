@@ -1049,7 +1049,7 @@ as the collected records */
 				/* Aggregate by zone */
 				/* Invertebrates */
 				for(k=0; k<bm->K_num_invfished; k++){
-
+					//sp_id = CEPguild_id + k;  // using guild_id indices in fishery[][id][]
 					sp_id = SPfishedid[k];
 
 					for(nf=0; nf<bm->K_num_fisheries; nf++){

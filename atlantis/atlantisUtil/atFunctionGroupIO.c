@@ -110,6 +110,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName)
 			// Get the group code.
 			// Get the first token in the line.
 			varStr = strtok ( buf, seps );
+
 			strcpy(FunctGroupArray[i].groupCode, varStr);
 			
 			// Get the index.
@@ -1873,6 +1874,7 @@ void assignTracerArrays(MSEBoxModel *bm)
 	FunctGroupArray[FDF_id].EatTracers[7] = Demersal_F_Fish8_Eat_i;
 	FunctGroupArray[FDF_id].EatTracers[8] = Demersal_F_Fish9_Eat_i;
 	FunctGroupArray[FDF_id].EatTracers[9] = Demersal_F_Fish10_Eat_i;
+    
 	FunctGroupArray[FDE_id].GrowthTracers[0] = Demersal_E_Fish1_Growth_i;
 	FunctGroupArray[FDE_id].GrowthTracers[1] = Demersal_E_Fish2_Growth_i;
 	FunctGroupArray[FDE_id].GrowthTracers[2] = Demersal_E_Fish3_Growth_i;

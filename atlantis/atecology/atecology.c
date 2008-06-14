@@ -3525,7 +3525,7 @@ Diagnostic variables and ecological indicators
 			bm->calcMnum[guild][expect_id] += bm->VERT_PREYeaten[guild][fished_chrt] * sec_in_tsz;
 		}
 	}
-
+    
 	DiagNETFLUX[DiatomProd_i] = PLgrowth;
 	DiagNETFLUX[PicoPhyPProd_i]  = PSgrowth;
 	DiagNETFLUX[MicroPBProd_i] = MBgrowth;
@@ -7189,7 +7189,7 @@ Diagnostic variables
 					}
 				}
 			}
-	
+       
 		} else {
 			
 				/* In the surface layer begin the record (nothing to append) */
