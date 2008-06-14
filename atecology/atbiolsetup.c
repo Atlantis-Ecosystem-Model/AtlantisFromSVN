@@ -1208,9 +1208,7 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 
 	for(ij=0; trnamelist[ij].name != NULL; ij++) {
         id = trIndex(bm->tinfo,bm->ntracer,trnamelist[ij].name);
-
-		printf("Tracer %s, id = %d\n", trnamelist[ij].name, id);
-
+        
         if( id < 0 )
             quit("setVariableIndex: Can't find variable %s\n", trnamelist[ij].name);
         *(trnamelist[ij].index) = id;
@@ -1309,13 +1307,13 @@ void setDiagnosticIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		if(verbose > 1)
 			fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id].name, ij, id);
-
+     
 		DiagFluxflag[id] = diagnamelist[ij].Flux;
 		DiagTolflag[id] = diagnamelist[ij].Tol;
 		DiagBioflag[id] = diagnamelist[ij].Bio;
 
     }
-
+ 
 	return;
 }
 /**************************************************************************//**

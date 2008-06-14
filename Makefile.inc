@@ -1,4 +1,4 @@
-BASEDIR = /home/bec/Atlantis_CVS/atlantis
+BASEDIR = /home/bec/AtlantisBuildCheck/AtlantisCVS/atlantis
 
 INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
@@ -35,7 +35,7 @@ LIBS =
 
 #OPT+= -O3
 
-CC = gcc-4.2
+CC = gcc
 
 
 DGB =
@@ -62,4 +62,5 @@ LDFLAGS = $(LIBDIRS) $(EF) $(LIBS)
 
 %.o:    %.cxx %.h
 	$(XC) -c $< $(XFLAGS) 
+
 
