@@ -27,6 +27,10 @@
 					26-05-2008 Bec Gorton
 					Changed all references from bm->VERTind to the tracer arrays associated with
 					each functional group.
+                    
+                    14-06-2008 Bec Gorton
+                    Updated code to dynamically build the bm->dinfo array instead of 
+                    reading in a blank file on start up.
 
 *********************************************************************/
 
@@ -45,6 +49,7 @@
 #include "hash.h"
 #include "regExUtil.h"
 #include <atlantisutil.h>
+#include "atbiolUtil.h"
 
 
 int verbose = 0;
@@ -59,52 +64,6 @@ int do_economics = 0;
 FILE *logfp;
 FILE *haltfp;
 
-void outoutTracer(MSEBoxModel *bm, FILE *llogfp)
-{
-//	int b;
-//   	int k;
-//    int i;
-//        
-//	  /* Loop over each tracer */
-//    for(i=0; i<bm->ntracer; i++) {
-//       
-//		/* Move water column data to model storage */
-//		for(b=0; b<bm->nbox; b++){
-//			for(k=0; k<bm->wcnz; k++){
-//				fprintf(llogfp, "bm->tinfo[i].name = %s, bm->wctr[%d][%d][%d] = %.20f\n", bm->tinfo[i].name, b, k, i, bm->wctr[b][k][i]);
-//			}
-//		}
-//    }	
-	
-}
-void outputFVD(MSEBoxModel *bm, FILE *llogfp)
-{
-//	int ij, n, k;
-//	int sn, rn, den;
-//	int sp;
-//	
-//	
-//	for(sp = 0; sp < bm->K_num_vert_sp; sp++)
-//	{
-//	
-//		for(ij=0; ij<bm->nbox; ij++){
-//			if(bm->boxes[ij].type != BOUNDARY){
-//				for(k=0; k<bm->boxes[ij].nz; k++){
-//				
-//					for(n=0; n<bm->K_num_cohorts; n++){  
-//						sn = bm->VERTind[sp][n][SN_id];
-//						rn = bm->VERTind[sp][n][RN_id];
-//						den = bm->VERTind[sp][n][DEN_id];
-//					
-//						fprintf(llogfp, "TRACER,%d, %d, %d, %d, %.14f, %.14f, %.14f\n", sp,  ij, k, n, bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
-//						//fprintf(llogfp, "temp TRACER,%d, %d, %d, %d, %.14e, %.14e, %.14e\n", sp,  ij, k, n, newwctr[ij][k][sn], newwctr[ij][k][rn], newwctr[ij][k][den]);
-//					}						
-//				}
-//			}
-//		}
-//	}
-	
-}
 
 /*************************************************************************************
 Basic model initialisation
@@ -280,7 +239,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     readRunParams(bm->runprmIfname,bm);
 
 	/* Read in the functional group parameters */
-	readFunctionalGroupInput(bm, bm->functionGroupIfname);
+	readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp);
 
 	/* Open input netCDF file */
     fid = ncopen(bm->ncIfname,NC_NOWRITE);
@@ -307,7 +266,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     readBMphysInfo(fid,bm);
 	readBMTracerInfo(fid,bm);
 	readBMEpiInfo(fid,bm);
-
+    
+   
 
 	/* Allocate memory for variables. Note that the casts (FPTYPE ***)
      * are only needed to supress compiler warnings. Note also that the
@@ -404,25 +364,33 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	set_up_vvdistrib(bm);
 
 	/* Set-up diagnostic and fisheries statistics entries */
-	sprintf(bm->ncIDfname, "%s", "diagnostic_blank.nc");
-	if(verbose > 1)
-	    printf("Open %s\n", bm->ncIDfname);
-    fid = ncopen(bm->ncIDfname,NC_NOWRITE);
-
-	if( fid == -1 )  /* Check if blank diagnostics file present */
-		quit("Can't find diagnostic_blank.nc in run directory, please put a copy there and try again\n");
-
-    /* Read data */
-    printf("Read in diagnostic place holders\n");
-
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before readBMDiagInfo  = %f\n", execTime );
-
-    readBMDiagInfo(fid,bm);
-
-	/* Close input netCDF file */
-    ncclose(fid);
-
+    
+   // printf("numdiagvar = %d\n", numdiagvar);
+    //quit("");
+   // builDdiagnamelist(bm);
+ 
+  
+//	sprintf(bm->ncIDfname, "%s", "diagnostic_blank.nc");
+//	if(verbose > 1)
+//	    printf("Open %s\n", bm->ncIDfname);
+//    fid = ncopen(bm->ncIDfname,NC_NOWRITE);
+//
+//	if( fid == -1 )  /* Check if blank diagnostics file present */
+//		quit("Can't find diagnostic_blank.nc in run directory, please put a copy there and try again\n");
+//
+//    /* Read data */
+//    printf("Read in diagnostic place holders\n");
+//
+//	execTime = clock()/ (double)CLOCKS_PER_SEC;
+//	printf("execTime before readBMDiagInfo  = %f\n", execTime );
+//
+//    
+//    readBMDiagInfo(fid,bm);
+//    
+//	/* Close input netCDF file */
+//    ncclose(fid);
+   
+ 
 	/* Set-up diagnostic and fisheries statistics entries */
 	sprintf(bm->ncIDfsname, "%s", "fstatistic_blank.nc");
 	if(verbose > 1)
@@ -442,12 +410,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	/* Close input netCDF file */
     ncclose(fid);
-
-	/* Initialise diagnostics and statistics *
-	printf("About to initialise\n");
-    printf("Initialised\n");
-	*/
-
+    
+    /* Set-up diagnostic and fisheries statistics entries */
+    
+    /* Allocate the diagnostic arrays */
+    allocateDiagArrays(bm);
+  
 	/* Set output start time */
     bm->tout = bm->toutstart;
 	bm->tfishout = bm->toutstart;
@@ -804,7 +772,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	}
 	bm->ncOsumfid = fid3;
 	ncopts = NC_VERBOSE | NC_FATAL;
-
+    
 	/* Open the growth/consumption tracer output file */
 	printf("Create growth and consumption output file\n");
     ncopts = 0;
@@ -812,6 +780,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		/* Create file */
 		fid4 = createBMDataFile(bm->ncOPCfname,bm,2);
 		bm->ncOpcdump = 0;
+
     } else if(bm->flagreusefile == 2){
 		/* Create file anew */
 		ncopts = NC_CLOBBER;

@@ -207,8 +207,10 @@ void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE
 
 /* Calculate temperature sensitive parameters of models */
 	ParameterQ10(bm,pBox,bm->dayt,1,0,pBox->nz-1,midpoint,wc_id,llogfp);
+    
+    
 
-
+    
 /* Calculate  light intensity on surfaces or bottoms of water column cells */
 	LightProcess(bm, pBox, llogfp);
 
@@ -219,9 +221,8 @@ void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE
 /* Update overlap between group and fisheries distributions */
 	if(bm->flag_fisheries_on){
 		Update_Habitat_Overlap(bm, pBox->n);
-	}
-
-/* Run biological process */
+	}    
+    /* Run biological process */
 	BioProcess(bm, pBox, dt, Yp, llogfp);
 
 	return;
@@ -277,6 +278,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 	int  numwclayer = pBox->nz;	/* Number of cells in WC */
 	int  numsmlayer = pBox->sm.nz; 	/* Number of cells in Sm */
 	double  dzz = 0, numsec = 86400.0;
+  //  int i;
 
 //	int den, cohort;
 	bm->max_depth = bm->maxwcbotz;
@@ -406,8 +408,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		for (k=0; k<numfstatvar; k++)
 			Y5[k] = DYlocal[numwcvar+numdiagvar+k]; /* To fisheries statistics */
 	}
-
-
+   
 	/** Now process sediment layers not in contact with water. **/
 	if(!oceanic_only){
 		FlagModel=2;
@@ -433,6 +434,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 			for (k=0; k<numwcvar; k++) {
 				Ylocal[k] = Y2[k];			 /* sediment variables */
 			}
+           
 			for (k=0; k<numdiagvar; k++)
 				Ylocal[numwcvar+k] = Y4[k];	 /* diagnostic variables */
 			for (k=0; k<numfstatvar; k++)    /* fisheries variables */
@@ -476,8 +478,8 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 
 		}
 
-	/** Now process epibenthic layer and adjacent water and sediment layers. **/
 
+	/** Now process epibenthic layer and adjacent water and sediment layers. **/
 		FlagModel=3;
 
 		/** Get data at the bottom cell in water column **/
@@ -566,7 +568,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 
 		totnumvar = 2*numwcvar+numepivar+numdiagvar+numfstatvar;
 		diagstatvar = 2*numwcvar+numepivar;
-
+       
 		/** Get NO3 & NH3 values from atmosphare on the surface cell **/
 		dzz = pBox->dz[0];
 		if (dzz != 0.0) {
@@ -619,7 +621,6 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		for (k=0; k<numfstatvar; k++)
 			Y5[k] = DYlocal[2*numwcvar+numepivar+numdiagvar+k]; /* To fisheries statistics */
 	}
-
 
 	/* Calculate bioirrigation and bioturbation enhancements */
 	Irrig_and_Turb(&BioirrigEnh, &BioturbEnh);
@@ -690,14 +691,26 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 
 	}
 
+    if(bm->current_box == 1)
+    {
+        ij = FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar;
+        printf("ij = %d\n", ij);     
+    }
+    
+    
+    
 	for (ij=diagstartvar; ij<numvar-numfstatvar; ij++) {
+        
+        
 		/* All diagnostic fluxes and flux pools are set to zero */
 		if((DiagFluxflag[ij-diagstartvar] == 1) || (bm->flagday && (!DiagFluxflag[ij-diagstartvar]) && (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
+            
 			local_Pool[ij] = 0.0;
-		else
+		else 
 			local_Pool[ij] = Pool[ij];
 	    Netflux[ij] = 0.0;
 	}
+     
 
 	//for(ij=numfstatvar; ij<numvar; ij++){
     for(ij=numvar-numfstatvar; ij<numvar; ij++){
@@ -717,7 +730,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	/**/
 
 	it_count = 0;
-
+   
 	/* Loop for testing model results */
 	while (time_left > 0)
 	{
@@ -728,7 +741,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 				fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f\n",
 					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, ij, local_Pool[ij]);
 			}
-        }
+		}
         
 		/* Run model here */
 		switch(FlagModel){
@@ -745,7 +758,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			quit("Invalid FlagModel case passed to AdapDiffMethod. Recode atbiology.c\n");
 			break;
 		}
-       
+
 		pre_index = ind_unstable_var;
 
 		/* Check integration results */
@@ -844,6 +857,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 				dtstep = dtsz;
 			}
 
+            
 			if(!(_finite(local_Pool[ij]))){
 				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e (old_pool: %e, flux: %e, dt: %e)\n",
 					bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, local_Pool[ij], old_local_pool, Netflux[ij], dtstep);
@@ -861,7 +875,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 						zero issues elsewhere in the code pull them up a wee bit short of zero */
 				}
 			}
-
+            
 			if( !Tolflag[ij] && !Fluxflag[ij] ){
 				if(local_Pool[ij] < 0)
 					local_Pool[ij] = bm->min_pool;
@@ -874,12 +888,25 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			}
 			/**/
 		}
-
+        
+        if(bm->current_box == 1)
+        {
+            printf("\n");
+            printf("Netflux[FDE-id] = %e\n", Netflux[FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar]);
+            printf("local_Pool[ij] = %e\n", local_Pool[FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar]);
+            printf("tsz = %f\n", tsz);  
+             printf("dtsz = %f\n", dtsz);
+            
+        }
+      
 		/** Diagnostic integration **/
 		/* Use one-step method to integrate all diagnostic variables */
 		for (kij=0; kij<numdiagvar+numfstatvar; kij++) {
 
 			ij = kij + diagstartvar;
+            
+            //printf("ij = %d\n", ij);
+           // printf("FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar = %d\n",FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar);
 
 			/* Check for those groups notactive */
 			if(bm->do_availflag && DiagBioflag[kij]){
@@ -892,13 +919,40 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			/* Do once per day first */
 			if(it_count == 1){
 				if( DiagTolflag[kij] >= 2 )
+                {
 					local_Pool[ij] = local_Pool[ij] + Netflux[ij]*tsz;
+                    if(bm->current_box == 1 && ij == (FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar))
+                    {
+                        printf("tsz = %e\n", tsz);
+                        printf("Netflux[ij] = %e\n", Netflux[ij]);
+                        printf("local_Pool[ij]  = %e\n", local_Pool[ij]);
+                        
+                    }   
+                }
 			}
+                        
 			/* Do finer scale ones */
 			if( DiagTolflag[kij] < 2 )
+            {
 				local_Pool[ij] = local_Pool[ij] + Netflux[ij]*dtsz;
+                 if(bm->current_box == 1 && ij == (FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar))
+                    {
+                        printf("tsz = %e\n", tsz);
+                        printf("Netflux[ij] = %e\n", Netflux[ij]);
+                        printf("local_Pool[ij]  = %e\n", local_Pool[ij]);
+                        
+                    }   
+            }
+               
 		}
-
+        
+        if(bm->current_box == 1)
+        {
+            printf("local_Pool[FDE-id] = %e\n", local_Pool[FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar]);
+        }
+        
+        
+        
 		/* setup dtsz for next iteration */
 		if ( time_left > 100.0 ) dtsz = time_left;
 
@@ -915,6 +969,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 		**/
 
 	} /* End of while loop */
+  
 
 	if(bm->debug_it)
 		fprintf(llogfp,"Time: %e, box:%d-%d it_count: %d\n", bm->dayt, bm->current_box, bm->current_layer, it_count);
@@ -922,6 +977,6 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	/* Set exit values  */
 	for (ij=0; ij<numvar; ij++)
 		NewPool[ij] = local_Pool[ij];
-        
+
     return;
 }

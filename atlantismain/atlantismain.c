@@ -111,6 +111,7 @@ int main(int argc, char *argv[]) {
     double **yf;
 //	int i;
 	double execTime;
+   // int i;
 	//FILE *fp;
 	
 
@@ -218,18 +219,17 @@ int main(int argc, char *argv[]) {
     /* Allocate memory for new values at each time step */
     switch ( sizeof(FPTYPE) ) {
     case sizeof(float):
-                    newwctr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
+        newwctr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
         newsedtr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.sednz,bm.nbox);
         break;
     case sizeof(double):
-                    newwctr = (FPTYPE ***)d_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
+        newwctr = (FPTYPE ***)d_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
         newsedtr = (FPTYPE ***)d_alloc3d(bm.ntracer,bm.sednz,bm.nbox);
         break;
     default:
         quit("main: Unknown size for FPTYPE\n");
         break;
     }
-
 
     /* Store model start time */
     bm.tstart = bm.t;
@@ -248,10 +248,7 @@ int main(int argc, char *argv[]) {
     /* Loop for each time step */
     while( !killed && (bm.t<bm.tstop) && !halt) {
 		
-     //   if((bm.t/86400.0) >= 2)
-    //        break;
-        
-		if(verbose > 1)
+        if(verbose > 1)
 			printf("Call checking time\n");
 
 		/* Check the time */
@@ -289,7 +286,7 @@ int main(int argc, char *argv[]) {
 			while( bm.tout < bm.t + bm.dt/2.0 )
 			bm.tout += bm.toutinc;
 		}
-
+       
 		/* Write fisheries output if necessary */
 		if( bm.fishout && (bm.t + bm.dt/2.0 > bm.tfishout) ) {
 			if(verbose > 0)
@@ -322,6 +319,7 @@ int main(int argc, char *argv[]) {
 		memcpy(newsedtr[0][0],bm.sedtr[0][0],
 				sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
 
+        
 		if(verbose > 1)
 			printf("Call doing assessment \n");
 
@@ -369,8 +367,8 @@ int main(int argc, char *argv[]) {
 			if(!do_biology){
 				Catch_Skip_Biology(&bm, logfp);
 			}
-		}		
-		
+		}
+
 		if( do_biology ) {
 		/* Annual biological events such as spawning and migration dates set */
 			if( bm.TofY == 0 && bm.flagday){
@@ -389,7 +387,6 @@ int main(int argc, char *argv[]) {
 			Update_Invert_Cohorts(&bm, logfp);
 			Update_Aged_Cohorts(&bm, logfp);
 
-
 		/* Calculate total vertebrates for the area and perform migrations */
 			if(bm.fishmove)
 				Total_Verts_And_Migration(&bm, bm.dt, logfp);
@@ -399,7 +396,8 @@ int main(int argc, char *argv[]) {
 				TestFishTotal(&bm, newwctr, use_bm, "After vertebrate movement", logfp);
 			}
 
-			TotalAbundance(&bm, bm.dt, 0, logfp);
+
+			TotalAbundance(&bm, bm.dt, 0, logfp);            
 
 			if(verbose > 1)
 				printf("Call migration of invertebrates\n");
@@ -409,10 +407,8 @@ int main(int argc, char *argv[]) {
 
 			if(verbose > 1)
 				printf("Call ecology\n");
-
+                
 			/* Do biological processes - step through biology for each box */
-
-
  			for(b=0; b<bm.nbox; b++) {
 				int k;
 				int n;
@@ -422,6 +418,7 @@ int main(int argc, char *argv[]) {
 					
 
 					biology(&bm, &bm.boxes[b], bm.t, bm.dt, yp, logfp);
+                    
 					for(k=0; k<wcnz; k++){
 						for(n=0; n<bm.ntracer; n++){
 							newwctr[b][k][n] = yp[k][n];
@@ -443,11 +440,10 @@ int main(int argc, char *argv[]) {
 					}
 				}
 			}
-
+           
 			Starve_Notice(&bm, logfp);
 		}
-	
-           
+
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after biology\n");
 		check_vals(&bm,newsedtr,bm.sednz,"sediment, after biology\n");
@@ -513,8 +509,10 @@ int main(int argc, char *argv[]) {
 			rit++;
 		}
 		*/
+      
     }
-
+   
+    
     /* Write final output dump and close the ouput files */
     writeBMphysData(bm.ncOfid,bm.ncOfdump,&bm,0);
     writeBMTracerData(bm.ncOfid,bm.ncOfdump,&bm,0);

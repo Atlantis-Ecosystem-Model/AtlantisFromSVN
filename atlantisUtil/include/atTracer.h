@@ -96,6 +96,7 @@ extern int Diatom_N_i,
     Det_Si_i,
     Light_i,
     Temp_i,
+    
     DiatomProd_i,
     PicoPhyPProd_i,
     DinoProd_i,
@@ -139,6 +140,7 @@ extern int Diatom_N_i,
     BenCarnivGrazing_i,
     DepositFeedGrazing_i,
     MeiobenGrazing_i,
+    
     Denitrification_i,
     Nitrification_i,
     PercentDenitri_i,
@@ -1199,6 +1201,7 @@ extern int Diatom_N_i,
     Whale_Small9_Nums_i,
     Whale_Small10_Nums_i,
     */
+    
     Planktiv_S_Fish1_Eat_i,
     Planktiv_S_Fish2_Eat_i,
     Planktiv_S_Fish3_Eat_i,

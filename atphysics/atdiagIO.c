@@ -77,7 +77,7 @@ readBMDiagInfo(int fid, MSEBoxModel *bm)
     int dims[MAX_NC_DIMS];
     int *idlist = 0;
     long n = 0;
-    int i = 0, b = 0;
+    int i = 0;//, b = 0;
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE | NC_FATAL;
@@ -134,6 +134,7 @@ readBMDiagInfo(int fid, MSEBoxModel *bm)
 		bm->dinfo[i].n = i;
 		/* Diagnostic name */
 		ncvarinq(fid,idlist[i],bm->dinfo[i].name,&dt,&nd,d,&na);
+        
 		/* Diagnostic attributes */
 		ncattget(fid,idlist[i],"units",bm->dinfo[i].units);
 		ncattget(fid,idlist[i],"long_name",bm->dinfo[i].long_name);
@@ -158,33 +159,33 @@ readBMDiagInfo(int fid, MSEBoxModel *bm)
     }
 
     /* Store number of diagnostics */
-    bm->ndiag = n;
-
-	fprintf(stderr, "Read in %d diagnostics\n", bm->ndiag);
-   
-	/* Allocate memory for diagnostics */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    bm->diagnost = (FPTYPE **)f_alloc2d(bm->ndiag,bm->nbox);
-	    break;
-	case sizeof(double):
-	    bm->diagnost = (FPTYPE **)d_alloc2d(bm->ndiag,bm->nbox);
-	    break;
-	default:
-	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
-    }
-
-    /* Set up pointers to data from each box */
-    for(b=0; b<bm->nbox; b++) {
-		bm->boxes[b].diagnost = bm->diagnost[b]; 
-	}
-
-	/* Initialise values */
-    for(i=0; i<bm->ndiag; i++) {
-		for(b=0; b<bm->nbox; b++) {
-			bm->diagnost[b][i] = 0.0; 
-		}
-	}
+//    bm->ndiag = n;
+//
+//	fprintf(stderr, "Read in %d diagnostics\n", bm->ndiag);
+//
+//	/* Allocate memory for diagnostics */
+//    switch( sizeof(FPTYPE) ) {
+//	case sizeof(float):
+//	    bm->diagnost = (FPTYPE **)f_alloc2d(bm->ndiag,bm->nbox);
+//	    break;
+//	case sizeof(double):
+//	    bm->diagnost = (FPTYPE **)d_alloc2d(bm->ndiag,bm->nbox);
+//	    break;
+//	default:
+//	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
+//    }
+//
+//    /* Set up pointers to data from each box */
+//    for(b=0; b<bm->nbox; b++) {
+//		bm->boxes[b].diagnost = bm->diagnost[b]; 
+//	}
+//
+//	/* Initialise values */
+//    for(i=0; i<bm->ndiag; i++) {
+//		for(b=0; b<bm->nbox; b++) {
+//			bm->diagnost[b][i] = 0.0; 
+//		}
+//	}
 	
 
     /* Free diagnostic id array */
@@ -218,15 +219,18 @@ void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype)
     dim[0] = ncdimid(fid,"t");
     dim[1] = ncdimid(fid,"b");
 
+    printf("bm->ndiag = %d\n",bm->ndiag);
+    printf("dtype = %d\n", dtype);
+    
     /* Loop over the diagnostics */
     for(i=0; i<bm->ndiag; i++) {
 		int vid;
-
+               
 		if(dtype == bm->dinfo[i].dtype && bm->dinfo[i].flagid){
 
 			/* Define the variable */
 			vid = ncvardef(fid,bm->dinfo[i].name,dt,2,dim);
-
+         
 			/* Set the attributes */
 			ncattput(fid,vid,"bmtype",NC_CHAR,(int)strlen("diagnostic")+1,"diagnostic");
 			ncattput(fid,vid,"units",NC_CHAR,(int)strlen(bm->dinfo[i].units)+1,bm->dinfo[i].units);
@@ -242,6 +246,7 @@ void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype)
 
 		}
     }
+ 
 
 }
 
@@ -291,10 +296,10 @@ void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype)
         if(dtype == bm->dinfo[i].dtype && bm->dinfo[i].flagid){
 			/* Get netCDF variable id */
 			vid = ncvarid(fid,bm->dinfo[i].name);
-
+          
 			/* Check FPTYPE compatibility */
 			if( (n=ncvarsize(fid,vid)) != sizeof(FPTYPE) )
-			quit("writeBMDiagData: %s has %d bytes per value in file, code compiled with %d\n",bm->dinfo[i].name,n,sizeof(FPTYPE));
+			 quit("writeBMDiagData: %s has %d bytes per value in file, code compiled with %d\n",bm->dinfo[i].name,n,sizeof(FPTYPE));
 
 			/* Get diagnostic from model storage */
 			for(b=0; b<bm->nbox; b++)
