@@ -1,68 +1,68 @@
-Code	Index	Name	isVertebrate	Num	Cohorts	Vertically	Migrates	sp_geo_move	MoveID	Habitat (0 = wc, 1 = sed, 2 = epifauna)	is	harvested	Invert	Type	isPrey	IsCover
-FPL	0	Planktiv_L_Fish	1	10	1	1	0	0	1	-1	1	0				
-FPO	1	Planktiv_O_Fish	1	10	1	1	1	0	1	-1	1	0				
-FPS	2	Planktiv_S_Fish	1	10	1	1	2	0	1	-1	1	0				
-FVD	3	Pisciv_D_Fish	1	10	1	1	3	0	1	-1	1	0				
-FVV	4	Pisciv_V_Fish	1	10	1	1	4	0	1	-1	1	0				
-FVS	5	Pisciv_S_Fish	1	10	1	1	5	0	1	-1	1	0				
-FVB	6	Pisciv_B_Fish	1	10	1	1	6	0	1	-1	1	0				
-FVT	7	Pisciv_T_Fish	1	10	1	1	7	0	1	-1	1	0				
-FVO	8	Pisciv_O_Fish	1	10	1	1	8	0	1	-1	1	0				
-FMM	9	Mesopel_M_Fish	1	10	1	1	9	0	1	-1	1	0				
-FMN	10	Mesopel_N_Fish	1	10	1	1	10	0	1	-1	1	0				
-FBP	11	Benthopel_Fish	1	10	1	1	11	0	1	-1	1	0				
-FDD	12	Demersal_D_Fish	1	10	1	1	12	0	1	-1	1	0				
-FDE	13	Demersal_E_Fish	1	10	1	1	13	0	1	-1	1	0				
-FDS	14	Demersal_S_Fish	1	10	1	1	14	0	1	-1	1	0				
-FDM	15	Demersal_M_Fish	1	10	1	1	15	0	1	-1	1	0				
-FDP	16	Demersal_P_Fish	1	10	1	1	16	0	1	-1	1	0				
-FDB	17	Demersal_B_Fish	1	10	1	1	17	0	1	-1	1	0				
-FDC	18	Demersal_DC_Fish	1	10	1	1	18	0	1	-1	1	0				
-FDO	19	Demersal_O_Fish	1	10	1	1	19	0	1	-1	1	0				
-FDF	20	Demersal_F_Fish	1	10	1	1	20	0	1	-1	1	0				
-SHB	21	Shark_B	1	10	1	1	21	0	1	-1	1	0				
-SHD	22	Shark_D	1	10	1	1	22	0	1	-1	1	0				
-SHC	23	Shark_C	1	10	1	1	23	0	1	-1	1	0				
-SHP	24	Shark_P	1	10	1	1	24	0	1	-1	1	0				
-SHR	25	Shark_R	1	10	1	1	25	0	1	-1	1	0				
-SSK	26	SkateRay	1	10	1	1	26	0	1	-1	1	0				
-SB	27	Seabird	1	10	1	1	27	0	1	-1	1	0				
-SP	28	Penguin	1	10	1	1	28	0	1	-1	1	0				
-PIN	29	Pinniped	1	10	1	1	29	0	1	-1	1	0				
-REP	30	Reptile	1	10	1	1	30	0	1	-1	1	0				
-WHB	31	Whale_Baleen	1	10	1	1	31	0	1	-1	1	0				
-WHS	32	Whale_Small	1	10	1	1	32	0	1	-1	1	0				
-WHT	33	Whale_Tooth	1	10	1	1	33	0	1	-1	1	0				
-WDG	34	Dugong	1	10	1	1	34	0	1	-1	1	0				
-CEP	35	Cephalopod	0	2	1	1	5	0	1	CEP	1	0				
-BFS	36	Filter_Shallow	0	1	0	0	-1	2	0	SED_EP_FF	1	1				
-BFF	37	Filter_Other	0	1	0	0	-1	2	0	SED_EP_FF	1	1				
-BFD	38	Filter_Deep	0	1	0	0	-1	2	0	SED_EP_FF	1	1				
-BG	39	Benthic_grazer	0	1	0	0	-1	2	0	SED_EP_OTHER	1	0				
-BMD	40	Macrobenth_Deep	0	1	0	0	-1	2	0	MOB_EP_OTHER	1	0				
-BML	41	Macrozoobenthos	0	1	1	1	8	2	0	MOB_EP_OTHER	1	0				
-BMS	42	Macrobenth_Shallow	0	1	0	0	-1	0	0	MOB_EP_OTHER	1	0				
-PWN	43	Prawn	0	2	1	1	7	0	1	PWN	0	0				
-ZL	44	Carniv_Zoo	0	1	1	1	1	1	1	LG_ZOO	1	0				
-BD	45	Deposit_Feeder	0	1	0	0	-1	1	0	LG_INF	1	0				
-MA	46	Macroalgae	0	1	0	0	-1	2	0	PHYTOBEN	1	1				
-MB	47	MicoPB	0	1	0	0	-1	1	0	PHYTOBEN	1	1				
-SG	48	Seagrass	0	1	0	0	-1	2	0	PHYTOBEN	1	1				
-BC	49	Benthic_carniv	0	1	0	0	-1	1	0	LG_INF	1	0				
-ZG	50	Gelat_Zoo	0	1	1	0	0	0	0	LG_ZOO	1	0				
-PL	51	Diatom	0	1	0	0	-1	0	0	LG_PHY	1	0				
-DF	52	DinoFlag	0	1	0	0	-1	0	0	LG_PHY	0	0				
-PS	53	PicoPhytopl	0	1	0	0	-1	0	0	SM_PHY	0	0				
-ZM	54	Zoo	0	1	1	0	2	0	0	LG_ZOO	1	0				
-ZS	55	MicroZoo	0	1	1	0	3	0	0	SM_ZOO	1	0				
-PB	56	Pelag_Bact	0	1	0	0	-1	0	0	PL_BACT	0	0				
-BB	57	Sed_Bact	0	1	0	0	-1	1	0	SED_BACT	0	0				
-BO	58	Meiobenth	0	1	0	0	-1	1	0	SM_INF	1	0				
-DL	59	Lab_Det	0	1	0	0	-1	0	0	LAB_DET	0	0				
-DR	60	Ref_Det	0	1	0	0	-1	0	0	REF_DET	0	0				
-DC	61	Carrion	0	1	0	0	-1	0	0	LAB_DET	1	0				
-Dlsed	62	-1	0	1	0	0	-1	1	0	REF_DET	0	0				
-Drsed	63	-1	0	1	0	0	-1	1	0	REF_DET	0	0				
-Dcsed	64	-1	0	1	0	0	-1	1	0	REF_DET	0	0				
-jCEP	65	-1	0	1	0	0	4	0	0	-1	0	0				
-jPWN	66	-1	0	1	0	0	6	-1	0	-1	0	0				
+Code	Index	Name			Diag Name	DiagTol	isVertebrate	Num	Cohorts	Vertically	Migrates	sp_geo_move	MoveID	Habitat (0 = wc, 1 = sed, 2 = epifauna)	is	harvested	Invert	Type	isPrey	IsCover isGrazer
+FPL	0	Planktiv_L_Fish		Planktiv_L_Fish	2	1	10	1	1	0	0	1	-1	1	0	1			
+FPO	1	Planktiv_O_Fish		Planktiv_O_Fish	2	1	10	1	1	1	0	1	-1	1	0	1			
+FPS	2	Planktiv_S_Fish		Planktiv_S_Fish	2	1	10	1	1	2	0	1	-1	1	0	1			
+FVD	3	Pisciv_D_Fish		Pisciv_D_Fish	2	1	10	1	1	3	0	1	-1	1	0	1			
+FVV	4	Pisciv_V_Fish		Pisciv_V_Fish	2	1	10	1	1	4	0	1	-1	1	0	1			
+FVS	5	Pisciv_S_Fish		Pisciv_S_Fish	2	1	10	1	1	5	0	1	-1	1	0	1			
+FVB	6	Pisciv_B_Fish		Pisciv_B_Fish	2	1	10	1	1	6	0	1	-1	1	0	1			
+FVT	7	Pisciv_T_Fish		Pisciv_T_Fish	2	1	10	1	1	7	0	1	-1	1	0	1			
+FVO	8	Pisciv_O_Fish		Pisciv_O_Fish	2	1	10	1	1	8	0	1	-1	1	0	1			
+FMM	9	Mesopel_M_Fish		Mesopel_M_Fish	2	1	10	1	1	9	0	1	-1	1	0	1			
+FMN	10	Mesopel_N_Fish		Mesopel_N_Fish	2	1	10	1	1	10	0	1	-1	1	0	1			
+FBP	11	Benthopel_Fish		Benthopel_Fish	2	1	10	1	1	11	0	1	-1	1	0	1			
+FDD	12	Demersal_D_Fish		Demersal_D_Fish	2	1	10	1	1	12	0	1	-1	1	0	1			
+FDE	13	Demersal_E_Fish		Demersal_E_Fish	2	1	10	1	1	13	0	1	-1	1	0	1			
+FDS	14	Demersal_S_Fish		Demersal_S_Fish	2	1	10	1	1	14	0	1	-1	1	0	1			
+FDM	15	Demersal_M_Fish		Demersal_M_Fish	2	1	10	1	1	15	0	1	-1	1	0	1			
+FDP	16	Demersal_P_Fish		Demersal_P_Fish	2	1	10	1	1	16	0	1	-1	1	0	1			
+FDB	17	Demersal_B_Fish		Demersal_B_Fish	2	1	10	1	1	17	0	1	-1	1	0	1			
+FDC	18	Demersal_DC_Fish	Demersal_DC_Fish	2	1	10	1	1	18	0	1	-1	1	0	1			
+FDO	19	Demersal_O_Fish		Demersal_O_Fish	2	1	10	1	1	19	0	1	-1	1	0	1			
+FDF	20	Demersal_F_Fish		Demersal_F_Fish	2	1	10	1	1	20	0	1	-1	1	0	1			
+SHB	21	Shark_B			Shark_B		2	1	10	1	1	21	0	1	-1	1	0	1			
+SHD	22	Shark_D			Shark_D		2	1	10	1	1	22	0	1	-1	1	0	1			
+SHC	23	Shark_C			Shark_C		2	1	10	1	1	23	0	1	-1	1	0	1			
+SHP	24	Shark_P			Shark_P		2	1	10	1	1	24	0	1	-1	1	0	1			
+SHR	25	Shark_R			Shark_R		2	1	10	1	1	25	0	1	-1	1	0	1			
+SSK	26	SkateRay		SkateRay	2	1	10	1	1	26	0	1	-1	1	0	1			
+SB	27	Seabird			Seabird		2	1	10	1	1	27	0	1	-1	1	0	1			
+SP	28	Penguin			Penguin		2	1	10	1	1	28	0	1	-1	1	0	1			
+PIN	29	Pinniped		Pinniped	2	1	10	1	1	29	0	1	-1	1	0	1			
+REP	30	Reptile			Reptile		2	1	10	1	1	30	0	1	-1	1	0				
+WHB	31	Whale_Baleen		Whale_Baleen	2	1	10	1	1	31	0	1	-1	1	0   1		
+WHS	32	Whale_Small		Whale_Small	2	1	10	1	1	32	0	1	-1	1	0   1			
+WHT	33	Whale_Tooth		Whale_Tooth	2	1	10	1	1	33	0	1	-1	1	0	1			
+WDG	34	Dugong			Dugong		2	1	10	1	1	34	0	1	-1	1	0	1			
+CEP	35	Cephalopod		Cephal		2	0	2	1	1	5	0	1	CEP	1	0	1			
+BFS	36	Filter_Shallow		FilterShallow	0	0	1	0	0	-1	2	0	SED_EP_FF	1	1	1			
+BFF	37	Filter_Other		FilterOther	0	0	1	0	0	-1	2	0	SED_EP_FF	1	1	1			
+BFD	38	Filter_Deep		FilterDeep	0	0	1	0	0	-1	2	0	SED_EP_FF	1	1	1			
+BG	39	Benthic_grazer		BenGrazer	2	0	1	0	0	-1	2	0	SED_EP_OTHER	1	0	1			
+BMD	40	Macrobenth_Deep		MacroZooDeep	2	0	1	0	0	-1	2	0	MOB_EP_OTHER	1	0   1				
+BML	41	Macrozoobenthos		MegaZoo	2	0	1	1	1	8	2	0	MOB_EP_OTHER	1	0	1			
+BMS	42	Macrobenth_Shallow	MacroZooShallow	2	0	1	0	0	-1	0	0	MOB_EP_OTHER	1	0   1				
+PWN	43	Prawn			Prawn		2	0	2	1	1	7	0	1	PWN	0	0	1			
+ZL	44	Carniv_Zoo		CarnivZoo	2	0	1	1	1	1	1	1	LG_ZOO	1	0   1				
+BD	45	Deposit_Feeder		DepositFeed	2	0	1	0	0	-1	1	0	LG_INF	1	0   1				
+MA	46	Macroalgae		MacroAlga	0	0	1	0	0	-1	2	0	PHYTOBEN	1	1	0			
+MB	47	MicoPB			MicroPB		0	0	1	0	0	-1	1	0	PHYTOBEN	1	1	0			
+SG	48	Seagrass		Seagrass	0	0	1	0	0	-1	2	0	PHYTOBEN	1	1	0			
+BC	49	Benthic_carniv		BenCarniv	2	0	1	0	0	-1	1	0	LG_INF	1	0	1			
+ZG	50	Gelat_Zoo		GelatZoo	2	0	1	1	0	0	0	0	LG_ZOO	1	0	1			
+PL	51	Diatom			Diatom		0	0	1	0	0	-1	0	0	LG_PHY	1	0	0			
+DF	52	DinoFlag		Dino		0	0	1	0	0	-1	0	0	LG_PHY	0	0	1			
+PS	53	PicoPhytopl		PicoPhyP	0	0	1	0	0	-1	0	0	SM_PHY	0	0	0			
+ZM	54	Zoo			Zoo		0	0	1	1	0	2	0	0	LG_ZOO	1	0	1			
+ZS	55	MicroZoo		MicroZoo	0	0	1	1	0	3	0	0	SM_ZOO	1	0   1				
+PB	56	Pelag_Bact		PelagBact	0	0	1	0	0	-1	0	0	PL_BACT	0	0	1			
+BB	57	Sed_Bact		SedBact		0	0	1	0	0	-1	1	0	SED_BACT	0	0   1				
+BO	58	Meiobenth		Meioben		0	0	1	0	0	-1	1	0	SM_INF	1	0	1			
+DL	59	Lab_Det			Lab_Det		0	0	1	0	0	-1	0	0	LAB_DET	0	0	0			
+DR	60	Ref_Det			Ref_Det		0	0	1	0	0	-1	0	0	REF_DET	0	0	0			
+DC	61	Carrion			Carrion		0	0	1	0	0	-1	0	0	LAB_DET	1	0	0			
+Dlsed	62	-1			-1		0	0	1	0	0	-1	1	0	REF_DET	0	0	0			
+Drsed	63	-1			-1		0	0	1	0	0	-1	1	0	REF_DET	0	0	0			
+Dcsed	64	-1			-1		0	0	1	0	0	-1	1	0	REF_DET	0	0	0			
+jCEP	65	-1			-1		0	0	1	0	0	4	0	0	-1	0	0	0		
+jPWN	66	-1			-1		0	0	1	0	0	6	-1	0	-1	0	0	0			
