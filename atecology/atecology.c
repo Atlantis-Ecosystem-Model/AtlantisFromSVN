@@ -283,8 +283,6 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
   DCbreak = 0;
   DCprodnDR = 0;
   
-
-
   /* Set pointers to diagnostic and fisheries statistics */
 	DiagPool     = &Pool[diagstartvar];
 	DiagNETFLUX  = &NETFLUX[diagstartvar];
@@ -1986,7 +1984,8 @@ entries so get output data of correct resolution
 All weights converted from mg N to t.			
 */
 				
-			/* Store catch */
+			/* Store catch - FIX Need to do this generically and dump the hardwired version of reporting done here 
+			(so can dump all the CEPmidwc_id etc as only used here now) */
 			FstatPool[CEP_Catch_FC1_i] += bm->Catch[bm->current_box][CEPcat_id][CEPmidwc_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[CEP_Catch_FC2_i] += bm->Catch[bm->current_box][CEPcat_id][CEPjig_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;
 			FstatPool[CEP_Catch_FC13_i] += bm->Catch[bm->current_box][CEPcat_id][CEPtrawl_id][bm->current_layer] * sec_in_tsz * bm->X_CN * mg_2_tonne;

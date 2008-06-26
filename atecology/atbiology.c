@@ -82,6 +82,10 @@
                 Fixed a bug in AdapDiffMethod. The third loop that transfers values to
                 the local pool was overwriting some of the diagnostic values.
 
+				15/6/2008 Bec Gorton
+					Caught the goof in the counter for the loop dealing with the
+					initialisaiton of the fisheries statistics in AdapDiffMethod()
+
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -711,9 +715,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	    Netflux[ij] = 0.0;
 	}
      
-
-	//for(ij=numfstatvar; ij<numvar; ij++){
-    for(ij=numvar-numfstatvar; ij<numvar; ij++){
+	for(ij=numvar-numfstatvar; ij<numvar; ij++){
 		/* Set fisheries fluxes to zero - not pools as used as is
 		(NOTE: fluxes not actually used at present, but best to be safe) */
 		local_Pool[ij] = Pool[ij];
@@ -888,16 +890,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			}
 			/**/
 		}
-        
-        if(bm->current_box == 1)
-        {
-            printf("\n");
-            printf("Netflux[FDE-id] = %e\n", Netflux[FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar]);
-            printf("local_Pool[ij] = %e\n", local_Pool[FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar]);
-            printf("tsz = %f\n", tsz);  
-             printf("dtsz = %f\n", dtsz);
-            
-        }
+      
       
 		/** Diagnostic integration **/
 		/* Use one-step method to integrate all diagnostic variables */
@@ -921,37 +914,15 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 				if( DiagTolflag[kij] >= 2 )
                 {
 					local_Pool[ij] = local_Pool[ij] + Netflux[ij]*tsz;
-                    if(bm->current_box == 1 && ij == (FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar))
-                    {
-                        printf("tsz = %e\n", tsz);
-                        printf("Netflux[ij] = %e\n", Netflux[ij]);
-                        printf("local_Pool[ij]  = %e\n", local_Pool[ij]);
-                        
-                    }   
                 }
 			}
                         
 			/* Do finer scale ones */
 			if( DiagTolflag[kij] < 2 )
-            {
 				local_Pool[ij] = local_Pool[ij] + Netflux[ij]*dtsz;
-                 if(bm->current_box == 1 && ij == (FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar))
-                    {
-                        printf("tsz = %e\n", tsz);
-                        printf("Netflux[ij] = %e\n", Netflux[ij]);
-                        printf("local_Pool[ij]  = %e\n", local_Pool[ij]);
-                        
-                    }   
-            }
+               
                
 		}
-        
-        if(bm->current_box == 1)
-        {
-            printf("local_Pool[FDE-id] = %e\n", local_Pool[FunctGroupArray[FDE_id].EatTracers[0] +  diagstartvar]);
-        }
-        
-        
         
 		/* setup dtsz for next iteration */
 		if ( time_left > 100.0 ) dtsz = time_left;

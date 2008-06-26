@@ -2485,8 +2485,6 @@ void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend
 	if(verbose > 1)
 		printf("Updating recage distribution for %s\n", bm->spNAME[sp]);
 
-	fprintf(llogfp,"Updating recage distribution for %s\n", bm->spNAME[sp]);
-
 	sp_AgeClassSize = bm->SP_prms[sp][AgeClassSize_id];
 	maxstock_id = (int)(bm->SP_prms[sp][numstock_id]);
 	sp_recruitpeak = (int)(bm->SP_prms[sp][flagrecpeak_id]);

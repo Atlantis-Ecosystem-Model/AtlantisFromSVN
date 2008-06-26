@@ -2509,7 +2509,6 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 		Read in the speciesParamters
 	*/
 	checkFlags = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
-	printf("Reading the species parameters data\n");
 
 	for(i = 0; i < numSpeciesParams; i++)
 		ecol_readSpeciesParam(bm, infile, speciesParamStructArray[i].paramID, speciesParamStructArray[i].tag);

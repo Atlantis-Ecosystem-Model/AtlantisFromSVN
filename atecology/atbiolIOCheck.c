@@ -382,7 +382,7 @@ hash *addMS_SBCheck(MSEBoxModel *bm) {
  ****************************************************************************/
 hash *addMS_FDCheck(MSEBoxModel *bm) {
     hash *hash_fp;
-    int i, speciesIndex;
+    int i, speciesIndex, maxecolArrayHashSize;
     char str[50];
     int vertArray[] = {FPS_id, FPL_id, FPO_id, FVS_id, FVD_id, FVV_id, FVT_id, FVO_id, FVB_id,
                        FMM_id, FMN_id, FBP_id, FDS_id, FDD_id, FDB_id, FDE_id, FDF_id, FDC_id, FDO_id, SHB_id,
@@ -396,15 +396,15 @@ hash *addMS_FDCheck(MSEBoxModel *bm) {
             ecolArrayHashSize++;
     }
 
-    ecolArrayHashSize = 22;
+    maxecolArrayHashSize = max(ecolArrayHashSize,22);
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
-    for (i = 0; i < 22; i++) {
+    for (i = 0; i < maxecolArrayHashSize; i++) {
         speciesIndex = vertArray[i];
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+		if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
             sprintf(str, "mS_FD%s", bm->spNAME[speciesIndex]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-        }
+		}
     }
 
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addMS_FDCheck");
