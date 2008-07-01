@@ -149,7 +149,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	double divnumhr = 1.0 / 24.0;
 	int i = 0, b = 0, nf = 0, ns = 0, porti = 0, home_port = 0, mth = 0, sp = 0, spp_id = 0, quitcheck = 0, in_quota = 0,
 		trade_sp = 0;
-	int maxmonth = 12;	
+	int maxmonth = 12;
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
 	char convertedFileName[50];
 
@@ -169,7 +169,8 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		return;
 	}
 
-	
+
+
 	/* Build global vectors ******************************************************************
 	Using sjwlib routines for doubles and ints but spell it out in standard c for Name case */
 	strcpy(economicsfile, bm->econprmIfname);
@@ -191,8 +192,8 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		fprintf(llogfp,"Error in economics parameter file !! \n");
 		quit("Error in economics parameter file !! \n");
 	}
-	
-		
+
+
 	/* Create economic arrays and set indices of all tracers and variables */
 	economicPostLoadArrayAllocation(bm);
 
@@ -234,7 +235,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Convert quotas to kg from tonnes and update catch_allowed for the first time step */
 		if(bm->FISHERYprms[i][flageffortmodel_id] > rec_econ_model){
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){				
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				bm->inQuota[i][sp] = 0;
 				spp_id = bm->SPid[sp];
 				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = 0;
@@ -258,7 +259,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 					quit("How can the species be under quota but not tradeable? There must be a mismatch between TAC_F?? in harvest.prm and OwnQuotaF?? in econ.prm\n");
 				}
 				*/
-				
+
 				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->TACamt[sp][i][now_id];
 				if(bm->SP_FISHERYprms[spp_id][i][catch_allowed] > bm->SP_FISHERYprms[spp_id][i][trip_lim_id])
 					bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->SP_FISHERYprms[spp_id][i][trip_lim_id];
@@ -277,7 +278,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				/* Initialise subfleet targeting */
 				bm->SUBFISHERYtarget[i][ns][sp] = bm->FISHERYtarget[i][sp];
 				spp_id = bm->SPid[sp];
-				
+
 				for(mth=0; mth<12; mth++){
 					/* Set initial BlackBook values for the starting year */
 					if(flaglbs){
@@ -298,7 +299,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 			/* Give catch a starting values so can calculate a CPUE index for
 			   initial effort allocation
 			*/
-			
+
 		}
 	}
 
@@ -610,7 +611,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 }
 
 /**************************************************************************//**
- *	
+ *
  *	\brief Economic Index names set
  *	This sets up names of economics performance indices
  *
@@ -787,7 +788,7 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 void InitialiseEconArrays(MSEBoxModel *bm)
 {
 	int nf = 0, ns = 0, i = 0, j = 0, sp = 0, b = 0;
-	int maxmonth = 12;	
+	int maxmonth = 12;
 	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
 
 	if(verbose)
@@ -816,7 +817,7 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 					}
 				}
 				for(i=0; i<K_num_sp_econ_prms; i++){
-					bm->QuotaAlloc[nf][ns][sp][i] = 0; 
+					bm->QuotaAlloc[nf][ns][sp][i] = 0;
 				}
 				for(i=0; i<bm->nbox; i++){
 					prop_tow_time[nf][ns][i] = 1.0;
@@ -826,7 +827,7 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 				}
 				for(i=0; i<bm->K_num_reg; i++){
 					RegCatch[nf][ns][i][sp] = 0;
-				}                                                        
+				}
 			}
 			for(i=0; i<maxmonth; i++){
 				for(j=0; j<3; j++){
@@ -869,9 +870,9 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 			totland[sp][i] = 0;
 			tot_cumcatch[sp][i] = 0;
 			quota_left[sp][i] = 0;
-		}			
+		}
 	}
-		
+
 	for(i=0; i<bm->K_num_ports; i++){
 		portweight[i] = 0;
 	}
@@ -894,9 +895,9 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 }
 
 /**************************************************************************//**
- *	
+ *
  *	\brief Free memory for those parameter arrays no longer needed (as allocated
- *	to species/time/cohort specific entries of larger arrays in the main setup code) 
+ *	to species/time/cohort specific entries of larger arrays in the main setup code)
  *
  *****************************************************************************/
 void FreeEconParamArrays(MSEBoxModel *bm)
@@ -1493,7 +1494,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 
 /**************************************************************************//**
  *	\brief Free economic arrays
- *	
+ *
  *****************************************************************************/
 void freeEconomic(MSEBoxModel *bm)
 {

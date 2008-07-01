@@ -1,3 +1,16 @@
+/**************************************************************************//**
+\file
+\brief Convert management input files.
+
+	Revisions:
+
+	24-06-2008 Bec Gorton
+
+	Changed the conversion code to always convert the input files.
+	The converted file is also deleted when the loading is complete.
+
+******************************************************************************/
+
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -92,12 +105,7 @@ void manage_convertSetup(void)
 }
 
 /**
- *	Convert the manage input file. 
- *	This function will open the specified manage input file and check to 
- *	see if there is a convert tag present. This tag is added to the file when it
- *	is converted. If this tag is present then 0 is returned indicating that the
- *	file has already been converted. If the tag is not present the file is converted 
- *	and 1 is returned indicating that the file had to be converted.
+ *	\brief Convert the manage input file. 
  *
  */
 int manage_convertFile ( char *inputFileName, char *outputFileName )
@@ -112,18 +120,6 @@ int manage_convertFile ( char *inputFileName, char *outputFileName )
         fprintf ( stderr, "Cannot open Manage input file. \n" );
 		quit("Error in Manage parameter file !! \n");
     }
-
-	set_keyprm_errfn(warn);
-
-    // Check the input file has not already been converted.
-    if ( skipToKeyEnd ( inputFP, atConvertTag ) != 0 ){
-		set_keyprm_errfn(quit);
-        // file has already been convert. close and return.
-        printf ( "Manage file already converted\n" );
-        fclose ( inputFP );
-        return 0;
-    }
-	set_keyprm_errfn(quit);
 
     // Open the file.
 	if ( ( outputFP = fopen ( outputFileName, "w" ) ) == NULL ){

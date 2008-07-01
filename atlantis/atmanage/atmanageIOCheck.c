@@ -1,23 +1,23 @@
 /************************************************************************************
-    File:		atmanageIOCheck.c 
+    File:		atmanageIOCheck.c
 	Created:	14/3/2008
 	Author:		Bec Gorton,   CSIRO Marine Laboratories,  2008
 				Based on work by Beth Fulton.
-	Purpose:	
-					
+	Purpose:
+
 				These set of functions each build an array of HashArrayStruct structures. These
-				structures store two things, a parameter string and a flag to set when this 
+				structures store two things, a parameter string and a flag to set when this
 				parameter has been loaded from the input file.
 
 				A new array is allocated (and freed in the at_readParams function) big enough to
-				hold information about each parameter that will be read. There is one of these 
+				hold information about each parameter that will be read. There is one of these
 				functions for each tag group in each input file. The idea is that once we are
 				only reading in information for each functional group/fishery only the
 				applicable parameter structures will be created and this checked.
 
 				Once the array of parameter structs is created each of the parameter strings are
-				inserted into a newly created hash table. Memory for each hash table is also created 
-				in these functions (and freed in at_readParams) of the correct size to 
+				inserted into a newly created hash table. Memory for each hash table is also created
+				in these functions (and freed in at_readParams) of the correct size to
 				hold the parameter strings. The parameter string and the index of that string
 				in the HashArrayStruct structure array are stored in the hash table.
 
@@ -26,16 +26,16 @@
 				is returned. The foundFlag for that parameter string is then set indicating that this
 				parameter has been sucessfully read.
 
-				Once all of the parameters have been read in for the current parameter tag the 
-				array of HashArrayStruct structures is checked to make sure that all of the flagFound 
+				Once all of the parameters have been read in for the current parameter tag the
+				array of HashArrayStruct structures is checked to make sure that all of the flagFound
 				flags have been set indicating that all required parameters in this tag group have
 				been found. If any of the flags are false an error message is displayed an
 				the application quits.
 
- 
-    Note: 
- 	
-    Revisions: 
+
+    Note:
+
+    Revisions:
 
 
 ************************************************************************************/
@@ -73,7 +73,7 @@ void addGroupSpecificFishSpChecks ( MSEBoxModel *bm, int speciesIndex, int tagID
 
 
 hash *addGroupSpecificChecks(MSEBoxModel *bm, int index)
-{	
+{
 	int speciesIndex;
 	hash *hash_fp;
 
@@ -102,7 +102,7 @@ hash *addGroupSpecificChecks(MSEBoxModel *bm, int index)
         }
         manageArrayHashSize += 10;
     }
-    
+
 
 	hash_fp = at_initHashTable(&manageArrayHashIndex, manageArrayHashSize, &manageArrayStrings);
 
@@ -147,9 +147,9 @@ hash *addGroupSpecificChecks(MSEBoxModel *bm, int index)
         addGroupSpecificFishSpChecks ( bm, BDguild_id, index );
         addGroupSpecificFishSpChecks ( bm, MAguild_id, index );
     }
-    
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addGroupSpecificChecks");	
+
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addGroupSpecificChecks");
 	return hash_fp;
 }
 
@@ -173,7 +173,8 @@ hash *addmEffChecks ( MSEBoxModel *bm )
         sprintf ( str, "mEff_%s", getFisheryName ( bm, fisheryIndex ) );
         at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addmEffChecks");	
+
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addmEffChecks");
 	return hash_fp;
 }
 
@@ -197,7 +198,7 @@ hash *addk_coverChecks ( MSEBoxModel *bm )
         sprintf ( str, "k_cover%s", getFisheryName ( bm, fisheryIndex ) );
 		at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,str );
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addk_coverChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addk_coverChecks");
 	return hash_fp;
 }
 
@@ -224,7 +225,7 @@ hash *addEffort_hdistribChecks ( MSEBoxModel *bm )
             at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,str );
 		}
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addEffort_hdistribChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addEffort_hdistribChecks");
 	return hash_fp;
 }
 
@@ -250,7 +251,7 @@ hash *addEffort_vdistribChecks( MSEBoxModel *bm )
         sprintf ( str, "Effort_vdistrib%s", getFisheryName ( bm, fisheryIndex ) );
         at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,str );
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addEffort_vdistribChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addEffort_vdistribChecks");
 	return hash_fp;
 }
 
@@ -272,7 +273,7 @@ hash *addFC_HABITATlikeChecks ( MSEBoxModel *bm )
         sprintf ( str, "habitat_%s", getFisheryName ( bm, fisheryIndex ) );
 		at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,str );
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addFC_HABITATlikeChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addFC_HABITATlikeChecks");
 	return hash_fp;
 }
 
@@ -294,13 +295,13 @@ hash *addFgear_conflictChecks ( MSEBoxModel *bm )
         sprintf ( str, "gear_conflict_%s", getFisheryName ( bm, fisheryIndex ) );
         at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,str );
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addFgear_conflictChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addFgear_conflictChecks");
 	return hash_fp;
 }
 
 /**
  *	Setup the manageArrayStrings array and hash table for the co_sp species parameters.
- *	A parameter string is created for each vert species and a number if invertebrates 
+ *	A parameter string is created for each vert species and a number if invertebrates
  *	in the following format:
  *		co_sp_FPS
  */
@@ -333,7 +334,7 @@ hash *addco_spChecks ( MSEBoxModel *bm )
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "co_sp_CEP" );
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "co_sp_PWN" );
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addco_spChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addco_spChecks");
 	return hash_fp;
 }
 
@@ -355,13 +356,13 @@ hash *addTargetChecks ( MSEBoxModel *bm )
         sprintf ( str, "target_%s", getFisheryName ( bm, fisheryIndex ) );
 		at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addTargetChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addTargetChecks");
 	return hash_fp;
 }
 /**
  *	Setup the manageArrayStrings array and hash table for the bm->DiscardTS_agedistrib
  *  and bm->CatchTS_agedistrib parameters.
- *	Two parameter strings are created for each vert species as well as PWN and CEP in the 
+ *	Two parameter strings are created for each vert species as well as PWN and CEP in the
  *	following format:
  *		CatchTS_agedistribFPL
  *		DiscardTS_agedistribFPL
@@ -389,7 +390,7 @@ hash *addTS_agedistribChecks ( MSEBoxModel *bm )
 	at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,"DiscardTS_agedistribPWN");
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,"DiscardTS_agedistribCEP");
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addTS_agedistribChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addTS_agedistribChecks");
 	return hash_fp;
 }
 
@@ -426,7 +427,7 @@ hash *addRegTACChecks ( MSEBoxModel *bm )
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "RegTAC_BD" );
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "RegTAC_MA" );
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addRegTACChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addRegTACChecks");
 	return hash_fp;
 }
 
@@ -441,7 +442,7 @@ hash *addBiTAC_RegChecks ( MSEBoxModel *bm )
 {
     int		i, index;
     int	speciesIndexValues[] = {ZLguild_id, BDguild_id, MAguild_id, BFSguild_id, BFDguild_id,
-                                BFFguild_id, BGguild_id, BMSguild_id, BMDguild_id, BMLguild_id, 
+                                BFFguild_id, BGguild_id, BMSguild_id, BMDguild_id, BMLguild_id,
 								CEPguild_id, PWNguild_id
                                };
     int		speciesIndex;
@@ -466,7 +467,7 @@ hash *addBiTAC_RegChecks ( MSEBoxModel *bm )
             at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
         }
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addBiTAC_RegChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addBiTAC_RegChecks");
 	return hash_fp;
 }
 /**
@@ -508,7 +509,7 @@ hash *addFC_caseChecks ( MSEBoxModel *bm )
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "FC_caseSG" );
 	*/
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addFC_caseChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addFC_caseChecks");
 	return hash_fp;
 }
 
@@ -551,12 +552,12 @@ hash *addPortsChecks ( MSEBoxModel *bm )
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "ports_popnumchange" );
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "ports_markets" );
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addPortsChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addPortsChecks");
 	return hash_fp;
 }
 
 /*****************************************************************************************
-		Second pass 
+		Second pass
 *****************************************************************************************/
 /**
  *	Create three parameter strings for the given species in the format:
@@ -578,7 +579,7 @@ void addQchangeSpeciesChecks ( MSEBoxModel *bm, int speciesIndex )
 /**
  *	Setup the manageArrayStrings array and hash table for the Qchange parameters.
  *	Three parameter strings are created for each vert species and a number of invert species
- *	using the addQchangeSpeciesChecks function. 
+ *	using the addQchangeSpeciesChecks function.
  */
 hash *addQchangeChecks ( MSEBoxModel *bm )
 {
@@ -593,8 +594,8 @@ hash *addQchangeChecks ( MSEBoxModel *bm )
 
     for ( speciesIndex = CEPguild_id; speciesIndex <= ZGguild_id; speciesIndex++ )
         addQchangeSpeciesChecks ( bm, speciesIndex );
-    
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addQchangeChecks");	
+
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addQchangeChecks");
 	return hash_fp;
 }
 /**
@@ -619,7 +620,7 @@ void addDISCRDSpeciesChecks ( MSEBoxModel *bm, int speciesIndex )
 /**
  *	Setup the manageArrayStrings array and hash table for the DISCRDchange parameters.
  *	Four parameter strings are created for each vert species and a number of invert species
- *	using the addDISCRDSpeciesChecks function. 
+ *	using the addDISCRDSpeciesChecks function.
  */
 hash *addDISCRDchangeChecks ( MSEBoxModel *bm )
 {
@@ -635,7 +636,7 @@ hash *addDISCRDchangeChecks ( MSEBoxModel *bm )
     for ( speciesIndex = CEPguild_id; speciesIndex <= ZGguild_id; speciesIndex++ )
         addDISCRDSpeciesChecks ( bm, speciesIndex );
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addDISCRDchangeChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addDISCRDchangeChecks");
 	return hash_fp;
 }
 
@@ -658,7 +659,7 @@ void addTACchangeSpeciesChecks ( MSEBoxModel *bm, int speciesIndex )
 /**
  *	Setup the manageArrayStrings array and hash table for the TACchange parameters.
  *	Three parameter strings are created for each vert species and a number of invert species
- *	using the addTACchangeSpeciesChecks function. 
+ *	using the addTACchangeSpeciesChecks function.
  */
 hash *addTACchangeChecks ( MSEBoxModel *bm )
 {
@@ -673,8 +674,8 @@ hash *addTACchangeChecks ( MSEBoxModel *bm )
 
     for ( speciesIndex = CEPguild_id; speciesIndex <= ZGguild_id; speciesIndex++ )
         addTACchangeSpeciesChecks ( bm, speciesIndex );
-    
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addTACchangeChecks");	
+
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addTACchangeChecks");
 	return hash_fp;
 }
 
@@ -706,7 +707,7 @@ hash *addEFFORTchangeChecks ( MSEBoxModel *bm )
 		at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
     }
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addEFFORTchangeChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addEFFORTchangeChecks");
 	return hash_fp;
 }
 
@@ -730,7 +731,7 @@ void addmFCchangeSpeciesChecks ( MSEBoxModel *bm, int speciesIndex )
 /**
  *	Setup the manageArrayStrings array and hash table for the mFCchange parameters.
  *	Three parameter strings are created for each vert species and a number of invert species
- *	using the addmFCchangeSpeciesChecks function. 
+ *	using the addmFCchangeSpeciesChecks function.
  */
 hash *addmFCchangeChecks ( MSEBoxModel *bm )
 {
@@ -742,11 +743,11 @@ hash *addmFCchangeChecks ( MSEBoxModel *bm )
 
     for ( speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++ )
         addmFCchangeSpeciesChecks ( bm, speciesIndex );
-    
+
     for ( speciesIndex = CEPguild_id; speciesIndex <= ZGguild_id; speciesIndex++ )
         addmFCchangeSpeciesChecks ( bm, speciesIndex );
-   
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addmFCchangeChecks");	
+
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addmFCchangeChecks");
 	return hash_fp;
 }
 /**
@@ -777,7 +778,7 @@ hash *addFFCDRChecks ( MSEBoxModel *bm )
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex, "FFCDR_CEPchrt" );
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex, "FFCDR_PWNchrt" );
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addFFCDRChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addFFCDRChecks");
 	return hash_fp;
 }
 
@@ -796,7 +797,7 @@ hash *addselectivityChecks ( MSEBoxModel *bm )
 
 	manageArrayHashSize = bm->K_num_vert_sp * 2 + 4;
 	hash_fp = at_initHashTable(&manageArrayHashIndex, manageArrayHashSize, &manageArrayStrings);
-    
+
     for ( speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++ ){
         sprintf ( str, "sel_%sjuv", bm->spNAME[speciesIndex] );
         at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
@@ -809,8 +810,8 @@ hash *addselectivityChecks ( MSEBoxModel *bm )
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "sel_PWNad" );
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "sel_PWNjuv" );
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addselectivityChecks");	
-	return hash_fp;	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addselectivityChecks");
+	return hash_fp;
 }
 /**
  *	Setup the manageArrayStrings array and hash table for the bm->sp_basket parameters.
@@ -845,7 +846,7 @@ hash *addbasketTACChecks ( MSEBoxModel *bm )
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "basketTAC_BD" );
     at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "basketTAC_MA" );
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addbasketTACChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addbasketTACChecks");
 	return hash_fp;
 }
 
@@ -879,7 +880,7 @@ hash *addSELChangeChecks ( MSEBoxModel *bm )
         sprintf ( str, "SELchange_addsigma_%s", getFisheryName ( bm, fisheryIndex ) );
         at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addSELChangeChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addSELChangeChecks");
 	return hash_fp;
 }
 
@@ -909,7 +910,7 @@ hash *addPChangeChecks ( MSEBoxModel *bm )
 		sprintf ( str, "Pchange_mult_%s", getFisheryName ( bm, fisheryIndex ) );
 		at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addPChangeChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addPChangeChecks");
 	return hash_fp;
 }
 
@@ -939,7 +940,7 @@ hash *addCAPChangeChecks ( MSEBoxModel *bm )
         sprintf ( str, "CAPchange_mult_%s", getFisheryName ( bm, fisheryIndex ) );
         at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addCAPChangeChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addCAPChangeChecks");
 	return hash_fp;
 }
 
@@ -965,11 +966,11 @@ hash *addSWEPTChangeChecks ( MSEBoxModel *bm )
 
         sprintf ( str, "SWEPTchange_period_%s", getFisheryName ( bm, fisheryIndex ) );
         at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
-        
+
 		sprintf ( str, "SWEPTchange_mult_%s", getFisheryName ( bm, fisheryIndex ) );
         at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addSWEPTChangeChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addSWEPTChangeChecks");
 	return hash_fp;
 }
 /**
@@ -1004,7 +1005,7 @@ hash *addPortPopChecks ( MSEBoxModel *bm )
 		sprintf ( str, "PortPopChange_mult_Port%d", i );
         at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  str );
     }
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addPortPopChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addPortPopChecks");
 	return hash_fp;
 }
 
@@ -1045,6 +1046,6 @@ hash *addFCcocatchChecks ( MSEBoxModel *bm )
 	at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "FCcocatchBC" );
 	at_buildArrayStruct(manageArrayStrings, &manageArrayHashIndex,  "FCcocatchSG" );
 
-	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addFCcocatchChecks");	
+	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addFCcocatchChecks");
 	return hash_fp;
 }

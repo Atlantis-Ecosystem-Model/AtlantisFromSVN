@@ -1,5 +1,5 @@
 /*******************************************************************//**
-\file 
+\file
 \brief Functions to load parameters from the economic input file.
 
     File:			atbiolParamIO.c
@@ -29,7 +29,6 @@
 #include "regExUtil.h"
 #include "atlantisutil.h"
 #include "ateconParamIO.h"
-
 
 
 int paramIndex  = 0;
@@ -70,10 +69,10 @@ void setUpEconTagStruct(MSEBoxModel *bm)
 *	readkeyprm_darray_checked(infile, no_checking, MARKET_trend1, &trend_coefft1i, &nfished_sp, bm->K_num_fished_sp);
 *	readkeyprm_darray_checked(infile, no_checking, MARKET_coefft1, &auto_coefft1i, &nfished_sp, bm->K_num_fished_sp);
 *
-*	bm->MARKETprms[0][sp][market_intercept_id] = market_intercept1i[sp]; 
+*	bm->MARKETprms[0][sp][market_intercept_id] = market_intercept1i[sp];
 *	bm->MARKETprms[0][sp][trend_coefft_id] = trend_coefft1i[sp];
 *	bm->MARKETprms[0][sp][auto_coefft_id] = auto_coefft1i[sp];
-*	
+*
 *	*MARKET_intercept1 = "MARKET_intercept1",
 *	*MARKET_trend1 = "MARKET_trend1",
 *	*MARKET_coefft1 = "MARKET_autocoefft1",
@@ -85,7 +84,7 @@ void marketFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	int index, paramIndex;
 	char *lastLetter;
 	int sp;
-	
+
 	paramIndex = -1;
 	lastLetter = str + strlen(str) - 1;
 	index = atoi(lastLetter) - 1;
@@ -98,9 +97,9 @@ void marketFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 		paramIndex = auto_coefft_id;
 
 	readArray(&values, bm->K_num_fished_sp, valueStr, fp, no_checking, str);
-	for(sp=0; sp<bm->K_num_fished_sp; sp++) 
+	for(sp=0; sp<bm->K_num_fished_sp; sp++)
 		bm->MARKETprms[index][sp][paramIndex] = values[sp];
-	
+
 	// Free allocated memory
 	free(values);
 }
@@ -115,9 +114,9 @@ void marketFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
 	*JanMarketCoefft1 = "JanMarketCoefft1",
 	*FebMarketCoefft1 = "FebMarketCoefft1",
-	
+
 	readkeyprm_darray_checked(infile, no_checking, JanMarketCoefft2, &Jan_marketcoefft2i, &nfished_sp, bm->K_num_fished_sp);
-	
+
 	*JanMarketCoefft2 = "JanMarketCoefft2",
 
 	bm->MARKETmonth[1][sp][0] = Jan_marketcoefft2i[sp];
@@ -146,9 +145,9 @@ void marketMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
 	readArray(&values, bm->K_num_fished_sp, valueStr, fp, no_checking, str);
 
-	for(sp=0; sp < bm->K_num_fished_sp; sp++) 
+	for(sp=0; sp < bm->K_num_fished_sp; sp++)
 		bm->MARKETmonth[index][sp][monthIndex] = values[sp];
-	
+
 	// Free allocated memory
 	free(values);
 }
@@ -166,15 +165,15 @@ void fuelMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
 	readArray(&values,counter, valueStr, fp, no_checking, str);
 
-	for(i=0; i < counter; i++) 
+	for(i=0; i < counter; i++)
 		bm->FUELmonth[i] = values[i];
-	
+
 	// Free allocated memory
 	free(values);
 }
 
 /**
-	Indicator flags for each subfleet of each fishery 
+	Indicator flags for each subfleet of each fishery
  bm->SUBFLEET_ECONprms[midwcCEP_id][i][flag_econind_id] = midwcCEP_flageconindi[i];
 
  readkeyprm_darray_checked(infile, binary_check, midwcCEP_flageconind, &midwcCEP_flageconindi, &nsubfleet, bm->K_num_subfleet);
@@ -189,7 +188,7 @@ void SUBFLEET_ECONprmsFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE 
 	char fisheryStr[50];
 	char *strPtr;
 	int fisheryIndex, paramIndex, i, check;
-	
+
 	// Get the "midwcCEP" bit
 	strcpy(fisheryStr, str);
 	strPtr = strchr(fisheryStr, '_');
@@ -226,10 +225,10 @@ void SUBFLEET_ECONprmsFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE 
 	}
 	readArray(&values,bm->K_num_subfleet, valueStr, fp, check, str);
 
-	for(i=0; i < bm->K_num_subfleet; i++) 
+	for(i=0; i < bm->K_num_subfleet; i++)
 		bm->SUBFLEET_ECONprms[fisheryIndex][i][paramIndex] = values[i];
-	
-	
+
+
 	// Free allocated memory
 	free(values);
 }
@@ -247,7 +246,7 @@ void SUBFLEET_ECONprmsFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE 
 	readkeyprm_darray_checked(infile, integer_check, LeaseQ_eindtype, &LeaseQ_eindtypei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, integer_check, SaleQ_eindtype, &SaleQ_eindtypei, &necolhav, K_ecolharvest_indicators);
 	readkeyprm_darray_checked(infile, integer_check, TradeQ_eindtype, &TradeQ_eindtypei, &necolhav, K_ecolharvest_indicators);
-	readkeyprm_darray_checked(infile, integer_check, CostTon_eindtype, &CostTon_eindtypei, &necolhav, K_ecolharvest_indicators);	
+	readkeyprm_darray_checked(infile, integer_check, CostTon_eindtype, &CostTon_eindtypei, &necolhav, K_ecolharvest_indicators);
 
 
 	econ_entry
@@ -261,7 +260,7 @@ void ECON_INDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	char *entryStr, *strPtr;
 	int entryIndex, econIndex, i;
 	int check = no_checking;
-	
+
 	// Get the "econ" bit
 	strcpy(econStr, str);
 	strPtr = strchr(econStr, '_');
@@ -293,13 +292,13 @@ void ECON_INDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	for(i=0; i < K_ecolharvest_indicators; i++) {
 		bm->ECON_INDprms[econIndex][i][entryIndex] = values[i];
 	}
-	
+
 	// Free allocated memory
 	free(values);
 }
 
 /**
- Quota owned initially by each subfleet 
+ Quota owned initially by each subfleet
 
 	bm->QuotaAlloc[i][0][FPLcat_id][owned_id] = OwnQuotaFPL_sub1i[i];
 		bm->QuotaAlloc[i][1][FPLcat_id][owned_id] = OwnQuotaFPL_sub2i[i];
@@ -310,7 +309,7 @@ void ECON_INDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
 		readkeyprm_darray_checked(infile, no_checking, OwnQuotaFPL_sub1, &OwnQuotaFPL_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, OwnQuotaFPL_sub2, &OwnQuotaFPL_sub2i, &nfisheries, bm->K_num_fisheries);
-	
+
 *OwnQuotaFPL_sub1 = "OwnQuotaFPL_sub1",
 */
 void QuotaAllocFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
@@ -336,20 +335,20 @@ void QuotaAllocFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	}
 
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
-	for(i=0; i < bm->K_num_fisheries; i++) 
+	for(i=0; i < bm->K_num_fisheries; i++)
 		bm->QuotaAlloc[i][index][speciesIndex][owned_id] = values[i];
-	
+
 	// Free allocated memory
 	free(values);
 }
 
 /**
- 
+
  readkeyprm_darray_checked(infile, no_checking, FPSsaleprice, &FPSsalepricei, &nfisheries, bm->K_num_fisheries);
 
  bm->SP_FISHERYprms[FPS_id][nf][saleprice_id] = FPSsalepricei[nf];
 
- 	*FPSsaleprice = "FPSsaleprice", 
+ 	*FPSsaleprice = "FPSsaleprice",
  */
 
 void salePriceFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
@@ -372,25 +371,25 @@ void salePriceFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	}
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
 
-	for(i=0; i < bm->K_num_fisheries; i++) 
+	for(i=0; i < bm->K_num_fisheries; i++)
 	{
 		bm->SP_FISHERYprms[speciesIndex][i][saleprice_id] = values[i];
 		bm->SP_FISHERYprms[speciesIndex][i][origprice_id] = values[i];
 	}
-	
+
 	// Free allocated memory
 	free(values);
 }
 
 /**
 
-	Black books 
+	Black books
 	bm->BlackBook[i][0][FPLcat_id][0][hist_id] = JanCatchFPL_sub1i[i];
 	bm->BlackBook[i][1][FPLcat_id][0][hist_id] = JanCatchFPL_sub2i[i];
 
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFPL_sub1, &JanCatchFPL_sub1i, &nfisheries, bm->K_num_fisheries);
 	readkeyprm_darray_checked(infile, no_checking, JanCatchFPL_sub2, &JanCatchFPL_sub2i, &nfisheries, bm->K_num_fisheries);
-	
+
 	*JanCatchFPL_sub1 = "JanCatchFPL_sub1",
 */
 
@@ -417,7 +416,7 @@ void BlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 		quit("BlackBookFunction - MonthIndex not found %s, orginal parameters = %s\n", monthStr, str);
 
 	speciesStr = tempStr + strlen("JanCatch");
-	
+
 	strPtr = strchr(speciesStr, '_');
 	*strPtr = '\0';
 
@@ -431,20 +430,20 @@ void BlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 		}
 	}
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
-	for(i=0; i < bm->K_num_fisheries; i++) 
+	for(i=0; i < bm->K_num_fisheries; i++)
 		bm->BlackBook[i][index][speciesIndex][monthIndex][hist_id] = values[i];
-	
+
 	// Free allocated memory
 	free(values);
 }
 /*
-	SpatialBlack books 
+	SpatialBlack books
 	bm->SpatialBlackBook[midwcCEP_id][0][0][i][hist_id] = JanmidwcCEPEffort_sub1i[i];
 	bm->SpatialBlackBook[midwcCEP_id][1][0][i][hist_id] = JanmidwcCEPEffort_sub2i[i];
 
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcCEPEffort_sub1, &JanmidwcCEPEffort_sub1i, &ncells, bm->nbox);
 	readkeyprm_darray_checked(infile, no_checking, JanmidwcCEPEffort_sub2, &JanmidwcCEPEffort_sub2i, &ncells, bm->nbox);
-	
+
 	*JanmidwcCEPEffort_sub1 = "JanmidwcCEPEffort_sub1",
 */
 void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
@@ -470,7 +469,7 @@ void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
 		quit("SpatialBlackBookFunction - MonthIndex not found %s, orginal parameters = %s\n", monthStr, str);
 
 	fisheryStr = tempStr + 3;// Length of the month string.
-	
+
 	strPtr = strstr(fisheryStr, "Effort");
 	*strPtr = '\0';
 
@@ -490,23 +489,23 @@ void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
 	}
 
 	readArray(&values, bm->nbox, valueStr, fp, no_checking, str);
-	for(i=0; i < bm->nbox; i++) 
+	for(i=0; i < bm->nbox; i++)
 		bm->SpatialBlackBook[fisheryIndex][index][monthIndex][i][hist_id] = values[i];
 
-	
+
 	// Free allocated memory
 	free(values);
 }
 
 /**
 
-	 Spatial CPUE 
+	 Spatial CPUE
 		bm->SpatialCPUE[midwcCEP_id][0][0][i] = JanmidwcCEPCPUE_sub1i[i];
 		bm->SpatialCPUE[midwcCEP_id][1][0][i] = JanmidwcCEPCPUE_sub2i[i];
 
 		readkeyprm_darray_checked(infile, no_checking, JanmidwcCEPCPUE_sub1, &JanmidwcCEPCPUE_sub1i, &ncells, bm->nbox);
 		readkeyprm_darray_checked(infile, no_checking, JanmidwcCEPCPUE_sub2, &JanmidwcCEPCPUE_sub2i, &ncells, bm->nbox);
-	
+
 		*JanmidwcCEPCPUE_sub1 = "JanmidwcCEPCPUE_sub1",
 */
 void SpatialCUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
@@ -534,7 +533,7 @@ void SpatialCUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
 
 	fisheryStr = tempStr + 3;// Length of the month string.
-	
+
 	strPtr = strstr(fisheryStr, "CPUE");
 	*strPtr = '\0';
 
@@ -544,9 +543,9 @@ void SpatialCUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 		quit("SpatialCUEFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 
 	readArray(&values, bm->nbox, valueStr, fp, no_checking, str);
-	for(i=0; i < bm->nbox; i++) 
+	for(i=0; i < bm->nbox; i++)
 		bm->SpatialCPUE[fisheryIndex][index][monthIndex][i] = values[i];
-	
+
 	// Free allocated memory
 	free(values);
 }
@@ -576,9 +575,9 @@ void TowTimeFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 			quit("TowTimeFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 
 		readArray(&values, bm->nbox, valueStr, fp, no_checking, str);
-		for(i=0; i < bm->K_num_subfleet; i++) 
+		for(i=0; i < bm->K_num_subfleet; i++)
 			prop_tow_time[fisheryIndex][0][i] = values[i];
-		
+
 		// Free allocated memory
 		free(values);
 	}

@@ -1,6 +1,6 @@
 /****************************************************************************
-    
-		
+
+
     Revisions: 	21/05/2008 Bec Gorton
     		Moved the declaration of pmatch into this file from atFileConvert.h
 
@@ -37,13 +37,12 @@ int at_compileRegExpression(regex_t *regBuffer, char *str)
 	return 0;
 }
 
-void at_FCaddConvertTag(FileConvertRegExStruct *paramStructArray, int *index, char *tag, char *regEx) 
+void at_FCaddConvertTag(FileConvertRegExStruct *paramStructArray, int *index, char *tag, char *regEx)
 {
 	strcpy(paramStructArray[*index].tag, tag);
 	strcpy(paramStructArray[*index].regExString, regEx);
 	at_compileRegExpression ( &paramStructArray[*index].regBuffer, regEx);
 	(*index)++;
-
 }
 
 void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct *convertRegEx, int numConvertRegEx)
@@ -60,9 +59,13 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
     while ( fgets ( buf, buflen, inputFP ) != NULL )
     {
         strcpy ( tempBuf, buf );
+
+		//printf("buf = %s\n", buf);
+		//quit("");
+
         ch = tempBuf[0];
 
-		if(!isalpha(ch)){	
+		if(!isalpha(ch)){
 			fprintf ( outputFP, "%s", buf );
 			fflush ( outputFP);
 			continue;
@@ -76,6 +79,8 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 
 			// Get the first token in the line.
 			varStr = strtok ( tempBuf, seps );
+			//printf("varStr = %s\n", varStr);
+			//quit("");
 
 
 			if ( currentRegEx != -1 ){
@@ -87,23 +92,28 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 				}
 			}
 
+
 			if ( currentRegEx == -1 ){
 				for ( i = 0 ;i < numConvertRegEx; i++ ){
+
 					if ( regexec ( & ( convertRegEx[i].regBuffer ), varStr, elementsof ( pmatch ), pmatch, 0 ) == 0 ){
 						// Write out the tag.
 						fprintf ( outputFP, "%s\n", convertRegEx[i].tag );
 						currentRegEx = i;
 
 						break;
-					} 
+					}
 				}
+				//printf("currentRegEx = %d\n", currentRegEx);
+				//quit("");
 			}
 		}
-	
+
         // print line to the output file.
         fprintf ( outputFP, "%s", buf );
 		fflush ( outputFP);
     }
+
 
 	// At the end of the file.
 	if ( currentRegEx ){

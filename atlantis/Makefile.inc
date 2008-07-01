@@ -1,14 +1,16 @@
-BASEDIR = /home/bec/Atlantis_CVS/atlantis
+BASEDIR = C:/Atlantis/atlantis_CVS/atlantis
+
 
 INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
-	-I$(BASEDIR)/atmanage/include -I$(BASEDIR)/atphysics/include -I$(BASEDIR)/atFileConvert/include\
-	-I$(BASEDIR)/sjwlib/include -I$(NETCDF_BASEDIR)/netcdf/include -I. -I$(BASEDIR)/atlantismain
+	-I$(BASEDIR)/atmanage/include -I$(BASEDIR)/atphysics/include -I$(BASEDIR)/atFileConvert/include \
+	-I$(BASEDIR)/sjwlib/include  -I. -I$(BASEDIR)/atlantismain \
 
 LIBDIRS = -L$(BASEDIR)/atassess -L$(BASEDIR)/atecology \
 	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantisUtil -L$(BASEDIR)/atlantismain \
-	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics -L$(BASEDIR)/atFileConvert\
-	-L$(BASEDIR)/sjwlib -I.  -L$(NETCDF_BASEDIR)/netcdf/lib
+	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics -L$(BASEDIR)/atFileConvert \
+	-L$(BASEDIR)/sjwlib -I.
+
 
 LIBS =
 #LIBS += 
@@ -34,6 +36,7 @@ LIBS =
 #OPT+= ffloat-store
 
 #OPT+= -O3
+OPT += -msse2 -mfpmath=sse
 
 CC = gcc
 
@@ -46,7 +49,7 @@ WARN =
 #WARN += -fstrict-prototype
 WARN += -Wall
 #WARN +=-Wuninitialized
-WARN +=-Wfatal-errors
+#WARN +=-Wfatal-errors
 WARN +=-Werror
 WARN += -Wno-pointer-arith
 #WARN += -Wreorder

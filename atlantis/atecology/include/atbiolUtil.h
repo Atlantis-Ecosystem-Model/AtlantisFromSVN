@@ -5,5 +5,3 @@ void setInitalVertVectors(MSEBoxModel *bm, double *Pool);
 void buildTracerArray(MSEBoxModel *bm);
 void buildDdiagnamelist(MSEBoxModel *bm);
 void allocateDiagArrays(MSEBoxModel *bm);
-
-

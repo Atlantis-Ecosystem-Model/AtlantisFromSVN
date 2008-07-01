@@ -185,7 +185,7 @@ void readSpParamsAccess(MSEBoxModel *bm, FILE *fp, char *str, int paramID)
 
 	d_free1d(assessprms);
 }
-	
+
 
 void readAssessParams2nd(char *name, MSEBoxModel *bm)
 {
@@ -458,7 +458,7 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 		}
 	}
 
-	// Read in information about each group - CON = 0 if a non-consumer, 1 for consumer 
+	// Read in information about each group - CON = 0 if a non-consumer, 1 for consumer
 	if( verbose )
 		printf("Read in consumer id\n");
 

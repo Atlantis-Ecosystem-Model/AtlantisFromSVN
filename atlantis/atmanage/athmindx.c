@@ -4,7 +4,7 @@
    Author:	Beth Fulton
    Created:	16/5/2006
    Purpose:	C file for fisheries and management performance measures
-   Revisions: 
+   Revisions:
 
 ******************************************************************************************/
 
@@ -54,7 +54,7 @@ void setManageIndxNameID(MSEBoxModel *bm)
 }
 
 /******************************************************************************************
-Routine to update harvest performance measures 
+Routine to update harvest performance measures
 */
 
 void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
@@ -208,12 +208,12 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 		bm->harvestindx[nf][sp_comp_id] = max_ratio;
 
 	}
-		
+
 	return;
 }
 
 /******************************************************************************************
-Routine to update management performance measures 
+Routine to update management performance measures
 */
 
 void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp)
@@ -224,7 +224,7 @@ void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp)
 
 	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
 		/* Access - running average of largest change in TAC for the fishery,
-		   adjusted for large changes in gear and impacts of spatial management   
+		   adjusted for large changes in gear and impacts of spatial management
 		*/
 		flagseasonal = (int)(bm->FISHERYprms[fishery_id][flagseasonal_id]);
 		if(flagseasonal)
@@ -241,7 +241,7 @@ void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp)
 		}
 		TEP_impact = effort_scale[fishery_id][endangered_tac_id];
 		newindx = season_impact * TAC_impact * MPA_impact * TEP_impact;
-		
+
 		first_indx = (int)(bm->manageindx[fishery_id][frstindx_id]);
 		if(!first_indx)
 			oldindx = bm->manageindx[fishery_id][mgmtaccess_id];
@@ -249,7 +249,7 @@ void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp)
 			oldindx = newindx;
 		    bm->manageindx[fishery_id][frstindx_id] = 0;
 		}
-			
+
 		bm->manageindx[fishery_id][mgmtaccess_id] = (oldindx + newindx) / 2.0;
 
 		/* Finalise management costs */
@@ -266,10 +266,10 @@ Routines to report the management and fisheries performance measures.
 void Output_Indices(MSEBoxModel *bm)
 {
 	static FILE *annhmindxfp = NULL;
-	
+
 	if( verbose )
-		fprintf(stderr,"Writing annual catch output (instead of puting it in a logfile)\n");    
-	
+		fprintf(stderr,"Writing annual catch output (instead of puting it in a logfile)\n");
+
 	/* Initialise files if necessary */
 	if( !annhmindxfp )
 		annhmindxfp = initPMeasureFile(bm);
@@ -285,7 +285,7 @@ FILE * initPMeasureFile(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
 	int sp;
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sHarvestIndx.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -293,10 +293,10 @@ FILE * initPMeasureFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initPMeasureFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time Fishery");
-	
+
 	/* Harvest performance measures (don't want to list harvest_indx update checker) */
 	for(sp=0; sp<K_num_harvest_indx-1; sp++){
 		fprintf(fid," %s", bm->harvestindxNAME[sp]);
@@ -318,7 +318,7 @@ void writePMeasure(FILE *fid, MSEBoxModel *bm)
     int sp = 0, nf = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write total biomass information\n");    
+		fprintf(stderr,"Write total biomass information\n");
 
 	/* Write catch values */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){

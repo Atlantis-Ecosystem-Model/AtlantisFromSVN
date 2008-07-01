@@ -744,7 +744,6 @@ mammal groups (mammals and birds) */
 					samplen1 = (int)(ceil(sample));
 					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplestock_id]));
 
-                //    printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplestock_id] = %f \n", samplen2, samplesize[sp], samplenums[chrt][samplestock_id]);
 
 					if(!samplen2 && (samplen1 > 0))
 						samplen2 = 1;
@@ -800,7 +799,7 @@ mammal groups (mammals and birds) */
 					samplen1 = (int)(ceil(sample));
 					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplediscard_id]));
 
-                   // printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplediscard_id] = %f \n", samplen2, samplesize[sp], samplenums[chrt][samplediscard_id]);
+                    //printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplediscard_id] = %f \n", samplen2, samplesize[sp], samplenums[chrt][samplediscard_id]);
 
 					if(!samplen2 && (samplen1 > 0))
 						samplen2 = 1;
@@ -1170,7 +1169,6 @@ as the collected records */
 					samplen1 = (int)(ceil(sample));
 					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplediscard_id]));
 
-                    // printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplediscard_id] = %f \n", samplen2, samplesize[sp], samplenums[chrt][samplediscard_id]);
 
 					if(!samplen2 && (samplen1 > 0))
 						samplen2 = 1;
@@ -1392,7 +1390,6 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 					samplen1 = (int)ceil(sample * q);
 					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplestock_id]));
 
-                    //printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplestock_id] = %f \n", samplen2, samplesize[sp], samplenums[chrt][samplestock_id]);
 
 					if(!samplen1 && (samplen2 > 0))
 						samplen1 = 1;

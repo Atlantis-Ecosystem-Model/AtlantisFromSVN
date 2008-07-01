@@ -139,6 +139,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 									*/
 
 	
+	printf("Read species paramer - reading in %s\n", tag);
     // Clear the check array.
     Init1DArrayInt(checkFlags, bm->K_num_tot_sp, FALSE);
 
@@ -154,6 +155,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             if ( strstr ( buf, "TAG_END" ) != NULL )
                 break;
 
+			//printf("buf = '%s'\n", buf);
             ch = buf[0];
 
             if ( (
@@ -163,9 +165,11 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 				)
                 continue;
 
+
             // Get the first token in the line.
             varStr = strtok ( buf, seps );		
 
+			//printf("varStr = %s\n", varStr);
             /* Get the next token. */
             valueStr = strtok ( NULL, seps );
 

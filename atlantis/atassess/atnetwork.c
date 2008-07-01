@@ -63,6 +63,7 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 	for(j=0; j<bm->K_num_tot_assess; j++){
 		if(z != bm->nfzones){
 			sp = SPpreyid[j];
+			
 			switch(j)
 				{
 				case PLinv_id:  

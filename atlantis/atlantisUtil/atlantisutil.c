@@ -158,7 +158,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 				strncpy(bm->functionGroupIfname, *++argv,BMSLEN);
 				argc--;
 				break;
-			default: 
+			default:
 				Usage(); break;
 			}
 		} else
@@ -257,6 +257,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	printf("Read info on variables\n");
 
+
     /* Read the model variable info. Physical info must be first,
      * as it reads the number of water column and sediment layers
      * from the input netCDF file
@@ -266,8 +267,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     readBMphysInfo(fid,bm);
 	readBMTracerInfo(fid,bm);
 	readBMEpiInfo(fid,bm);
-    
-   
 
 	/* Allocate memory for variables. Note that the casts (FPTYPE ***)
      * are only needed to supress compiler warnings. Note also that the
@@ -339,7 +338,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		bm->boxes[b].sm.porosity = bm->por[b]+bm->wcnz;
 	}
 	totnz = bm->wcnz + bm->sednz;
-	
+
 
     /* Read data */
     printf("Read in starting data\n");
@@ -350,48 +349,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	readBMphysData(fid,bm->ncIfdump,bm,logfp);
     readBMTracerData(fid,bm->ncIfdump,bm);
     readBMEpiData(fid,bm->ncIfdump,bm);
-    
-//    outoutTracer(bm, logfp);
-//    fflush(logfp);
-//    fclose(logfp);
-//    quit("");
-//           
 
     /* Close input netCDF file */
     ncclose(fid);
 
 	/* Initialise vert_vdistrib */
-	set_up_vvdistrib(bm);
-
-	/* Set-up diagnostic and fisheries statistics entries */
-    
-   // printf("numdiagvar = %d\n", numdiagvar);
-    //quit("");
-   // builDdiagnamelist(bm);
+	set_up_vvdistrib(bm);   
  
-  
-//	sprintf(bm->ncIDfname, "%s", "diagnostic_blank.nc");
-//	if(verbose > 1)
-//	    printf("Open %s\n", bm->ncIDfname);
-//    fid = ncopen(bm->ncIDfname,NC_NOWRITE);
-//
-//	if( fid == -1 )  /* Check if blank diagnostics file present */
-//		quit("Can't find diagnostic_blank.nc in run directory, please put a copy there and try again\n");
-//
-//    /* Read data */
-//    printf("Read in diagnostic place holders\n");
-//
-//	execTime = clock()/ (double)CLOCKS_PER_SEC;
-//	printf("execTime before readBMDiagInfo  = %f\n", execTime );
-//
-//    
-//    readBMDiagInfo(fid,bm);
-//    
-//	/* Close input netCDF file */
-//    ncclose(fid);
-   
- 
-	/* Set-up diagnostic and fisheries statistics entries */
+	/* Set-up fisheries statistics entries */
 	sprintf(bm->ncIDfsname, "%s", "fstatistic_blank.nc");
 	if(verbose > 1)
 	    printf("Open %s\n", bm->ncIDfsname);
@@ -410,8 +375,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	/* Close input netCDF file */
     ncclose(fid);
-    
-    /* Set-up diagnostic and fisheries statistics entries */
     
     /* Allocate the diagnostic arrays */
     allocateDiagArrays(bm);
@@ -494,6 +457,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
     hydro_init(bm);
 
+    printf("after hyrdo_init\n");
+
     /* Read the water and tracer source/sink data */
     sourcesink_init(bm);
 
@@ -508,8 +473,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		}
 	}
     tempsalt_init(bm);
-
 	printf("Initialise physics\n");
+
+
 	/* Initialise the physics */
 	bm->HowFar = 0;
 	bm->QofY = 0;
@@ -528,6 +494,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		dvol = AllocInit2DArrayDouble(bm->wcnz,bm->nbox, 0.0);
 	    dtr = AllocInit3DArrayDouble(bm->ntracer,bm->wcnz,bm->nbox, 0.0);
 	}
+
 
 	/* Read the bottom stress data, hydrodynamic time units, from timeseries unless supplied
 		initial conditons file */
@@ -566,19 +533,22 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	}
 
+	printf("allocating memort\n");
 	/* Initialise remaining BoxModel arrays */
 	AllocateArrayMemory(bm, logfp);
 
 	/* Initialise year (set -1 here so update to 0 by first Annual_Fisheries_Mgmt) */
 	bm->thisyear = -1;
-	
+
 	/* Initialise the biology */
 	execTime = clock()/ (double)CLOCKS_PER_SEC;
 	printf("execTime before initBiology  = %f\n", execTime );
+
     if( do_biology ){
 
 		startTime = clock()/ (double)CLOCKS_PER_SEC;
 		initBiology(bm, logfp);
+
 		endTime = clock()/ (double)CLOCKS_PER_SEC;
 
 		printf("initBiology exec time = %f\n", endTime - startTime);
@@ -591,7 +561,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 		if(bm->need_pops)
 			initPopulations(bm, logfp);
-			
+
 		if(do_manage){
 			/* Determine distance from fishing sites to ports */
 			Distance_to_Port(bm);
@@ -604,7 +574,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 			/* Initialise assessment model */
 			initAssess(bm, logfp);
 		}
-
 
 		execTime = clock()/ (double)CLOCKS_PER_SEC;
 		printf("execTime before initEconomic  = %f\n", execTime );
@@ -847,14 +816,17 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
 				for(ij=0; ij<bm->K_num_cohorts; ij++){
 					if(bm->boxes[b].type != BOUNDARY){
+
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1 / bm->boxes[b].nz;
 					} else {
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
 					}
 				}
 			}
+
 			/* Invertebrate distribution - for those groups that are fished */
 			for(sp=bm->K_num_vert_sp; sp<bm->K_num_impacted_sp; sp++){
+
 				if((sp == CEPguild_id) || (sp == PWNguild_id) || (sp == ZLguild_id) || (sp == ZGguild_id)){
 					for(ij=0; ij<K_num_invageclass; ij++){
 						if(bm->boxes[b].type != BOUNDARY){
@@ -867,6 +839,7 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
 					}
 				} else {
+
 					for(ij=0; ij<K_num_invageclass; ij++){
 						/* Put everything else in bottom of the water column as sediment associated */
 						if(!k)
@@ -934,6 +907,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->SPmove2guild = AllocInit1DArrayInt(K_num_inv_move, 0);
 
 	bm->coveramt = AllocInit2DArrayDouble(bm->nbox, bm->K_num_cover_types, 0.0);
+
 
 	bm->totinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp+1, 0.0);  // The +1 is for DIN
 	bm->totfishpop = AllocInit1DArrayDouble(bm->K_num_tot_sp+1, 0.0);  // The +1 is for DIN
@@ -1056,8 +1030,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 		bm->Fisheries_Indices[b][tot_target_id] = 0;
 		bm->Fisheries_Indices[b][max_num_fc_id] = 1;
 	}
-	
-	
 
 	/* Set-up market arrays */
 	bm->MARKETprms = AllocInit3DArrayDouble(K_num_market_prm,bm->K_num_fished_sp,bm->K_num_markets, 0.0);
@@ -1554,7 +1526,7 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free2d(bm->FishingResults);
 	d_free2d(bm->FCcaught);
 	d_free2d(bm->FCdiscard);;
-	
+
 	d_free3d(bm->FCcaughttemp);
 	d_free2d(bm->FCcocatch);
 	d_free3d(bm->FCtsCarryOver);
@@ -1572,7 +1544,7 @@ void modelshutdown(MSEBoxModel *bm)
 	i_free2d(bm->FC_HABITATlike);
 	i_free2d(bm->Fisheries_Indices);
 	i_free2d(bm->FisheriesID);
-	
+
 	/* These arrays are only allocated if the fisheries module is in use */
 	if(bm->flag_fisheries_on)
 	{
@@ -1582,7 +1554,7 @@ void modelshutdown(MSEBoxModel *bm)
 		d_free2d(bm->MPAoverfishedlist);
 		d_free3d(bm->POPchange);
 	}
-	
+
 	d_free2d(bm->OldCumEffort);
 	d_free2d(bm->OldEffort);
 	i_free2d(bm->Port_Fishery);
@@ -1733,7 +1705,7 @@ int readArray(double **values, int size, char *valueStr, FILE *fp, int entry_typ
 	int statedSize;
 
 	lastval = 0;
-	
+
 	*values = (double *)malloc(size * sizeof(double));
 
 	statedSize = atoi(valueStr);
@@ -1928,6 +1900,7 @@ int skipToKeyEndNoRewind(FILE *fp, char *key)
 }
 
 
+
 /**
 	These functions are to get around the issue that the economic input files
 	use 'recfish' for the recfish_id parameter but the manage input files use 'REC'.
@@ -1946,4 +1919,18 @@ int getFisheryIndex ( MSEBoxModel *bm, char *strPtr )
         return recfish_id;
     else
         return getArrayIndex ( bm->fisheryNAME, bm->K_num_fisheries, strPtr );
+}
+
+void outputTracerData(MSEBoxModel *bm, FILE *logfp)
+{
+	int b, k, i;
+
+	for(i=0; i<bm->ntracer; i++) {		
+		/* Move water column data to model storage */
+		for(b=0; b<bm->nbox; b++){
+			for(k=0; k<bm->wcnz; k++){
+				printf("bm->wctr[%d][%d][%d] = %.14f\n", b, k, i, bm->wctr[b][k][i]);
+			}
+		}
+	}
 }

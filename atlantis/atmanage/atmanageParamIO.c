@@ -1,5 +1,5 @@
 /*******************************************************************//**
-\file 
+\file
 \brief Functions to load parameters from the management input file.
 
     File:			atmanageParamIO.c
@@ -183,13 +183,13 @@ struct GroupSpecificTags manageTags[NUM_TAGS] =
  *	Build the array of TagParamStruct structures. These are used to parse the input file once it
  *	has been converted,
  *
- *	The start tags are found and then the specified function pointer is called for read in the data. 
- *	Before the function is called the checkSetupFP is called to insert values into the hash table. 
- *	As values are read in they are flagged in the hash table. 
+ *	The start tags are found and then the specified function pointer is called for read in the data.
+ *	Before the function is called the checkSetupFP is called to insert values into the hash table.
+ *	As values are read in they are flagged in the hash table.
  *	Once all of the parameters have been read from the input file the values in the hash table are
  *	checked to make sure they were all read.
  *
- */	
+ */
 void manage_setUpTagStruct(void)
 {
 	// Work out how many regular expressions there will be.
@@ -212,7 +212,7 @@ void manage_setUpTagStruct(void)
 	at_addTag(ManageParamStructArray, &manageParamIndex, "FLAG_BITAC",				BiTAC_spFunction,				addBiTAC_RegChecks);
 	at_addTag(ManageParamStructArray, &manageParamIndex, "FLAG_FC_CASE",			FC_caseFunction,				addFC_caseChecks);
 	at_addTag(ManageParamStructArray, &manageParamIndex, "FLAG_PORTS",				PortsFunction,					addPortsChecks);
-	
+
 	// Add the second pass parameters.
 	at_addTag(ManageParamStructArray, &manageParamIndex, "FLAG_Q_CHANGE",			QchangeFunction,				addQchangeChecks);
 	at_addTag(ManageParamStructArray, &manageParamIndex, "FLAG_DISCRD_CHANGE",		DISCRDchangeFunction,			addDISCRDchangeChecks);
@@ -248,7 +248,7 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
 
 	// Add the values to the hash table for this param.
 	hash_pt = addGroupSpecificChecks(bm, index);
- 
+
 	// Go to the start of the file.
     fseek(inputFP, 0L, 0);
 
@@ -290,7 +290,7 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
                 // Point the pointer to the start of the species string.
                 strPtr = tempStr;
             }
-    
+
 			// Get the speciesIndex
 			speciesIndex = getSpeciesIndex ( bm, strPtr );
 			if ( speciesIndex == -1 )
@@ -313,9 +313,9 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
 
 void read2DArrayFirst
 (
-	MSEBoxModel *bm, 
-	char *str, 
-	char *valueStr, 
+	MSEBoxModel *bm,
+	char *str,
+	char *valueStr,
 	FILE *fp,
 	char *prefixStr,
 	int check,
@@ -347,9 +347,9 @@ void read2DArrayFirst
 }
 void read2DArrayIntFirst
 (
-	MSEBoxModel *bm, 
-	char *str, 
-	char *valueStr, 
+	MSEBoxModel *bm,
+	char *str,
+	char *valueStr,
 	FILE *fp,
 	char *prefixStr,
 	int check,
@@ -381,20 +381,20 @@ void read2DArrayIntFirst
 }
 
 /**
- *	This function is after the FLAG_MEFF tag is encountered in the converted input file to 
+ *	This function is after the FLAG_MEFF tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		mEff_midwcCEP
- *	
+ *
  *	where the string after the underscore is the name of the fishery. The fishery index
  *	is found using the getFisheryIndex function.
  *
  *	The values are read in from the input file and stored in the mEff array.
- *	
+ *
  */
 void mEffFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 {
@@ -402,21 +402,21 @@ void mEffFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 }
 
 /**
- *	This function is after the FLAG_MK_COVER tag is encountered in the converted input file to 
+ *	This function is after the FLAG_MK_COVER tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		k_covermidwcCEP
- *	
+ *
  *	where the string after the "k_cover" string is the name of the fishery. The fishery index
  *	is found using the getFisheryIndex function.
  *
  *	The values are read in from the input file and stored in the k_cover array. No checking
  *	is performed on the values read in.
- *	
+ *
  */
 void k_coverFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 {
@@ -424,22 +424,22 @@ void k_coverFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 }
 
 /**
- *	This function is after the FLAG_EFFORT_HDISTRIB tag is encountered in the converted input file to 
+ *	This function is after the FLAG_EFFORT_HDISTRIB tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		Effort_hdistribmidwcCEP1
- *	
+ *
  *	where the string after the "Effort_hdistrib" string is the name of the fishery. The fishery index
  *	is found using the getFisheryIndex function. The index is also parsed from the last character of
  *	the parameter string.
  *
  *	The values are read in from the input file and stored in the bm->Effort_hdistrib array. Probability checking
  *	is performed on the values read in.
- *	
+ *
  */
 void Effort_hdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 {
@@ -473,21 +473,21 @@ void Effort_hdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE 
 }
 
 /**
- *	This function is called after the FLAG_EFFORT_VDISTRIB tag is encountered in the converted input file to 
+ *	This function is called after the FLAG_EFFORT_VDISTRIB tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		Effort_vdistribmidwcCEP
- *	
+ *
  *	where the string after the "Effort_vdistrib" string is the name of the fishery. The fishery index
- *	is found using the getFisheryIndex function. 
+ *	is found using the getFisheryIndex function.
  *
  *	The values are read in from the input file and stored in the origEffort_vdistrib array. Probability checking
  *	is performed on the values read in.
- *	
+ *
  *	origEffort_vdistrib[b][midwcCEP_id] = Effort_vdistribmidwcCEPi[b];
  *	readkeyprm_darray_checked(infile, probability_check, Effort_vdistribmidwcCEP, &Effort_vdistribmidwcCEPi, &numlayer, bm->wcnz);
  *	*Effort_vdistribmidwcCEP = "Effort_vdistribmidwcCEP"
@@ -517,17 +517,17 @@ void origEffort_vdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, F
 }
 
 /**
- *	This function is called after the FLAG_HABITAT tag is encountered in the converted input file to 
+ *	This function is called after the FLAG_HABITAT tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		habitat_midwcCEP
- *	
+ *
  *	where the string after the "habitat_" string is the name of the fishery. The fishery index
- *	is found using the getFisheryIndex function. 
+ *	is found using the getFisheryIndex function.
  *
  *	The values are read in from the input file and stored in the bm->FC_HABITATlike array. Binary checking
  *	is performed on the values read in.
@@ -535,7 +535,7 @@ void origEffort_vdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, F
  *	bm->FC_HABITATlike[midwcCEP_id][i] = (int)(habitat_midwcCEPi[i])
  *	readkeyprm_darray_checked(infile, binary_check, habitat_midwcCEP, &habitat_midwcCEPi, &counter, bm->K_num_cover_types);
  *	*habitat_midwcCEP = "habitat_midwcCEP"
- *	
+ *
  */
 void FC_HABITATlikeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 {
@@ -543,15 +543,15 @@ void FC_HABITATlikeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *
 }
 
 /**
- *	This function is called after the FLAG_BITAC tag is encountered in the converted input file to 
+ *	This function is called after the FLAG_BITAC tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		BiTAC_Reg1_FPL
- *	
+ *
  *	where the string after the "BiTAC_Reg1_" string is the name of the functional group. The group index
  *	is found using the getSpeciesIndex function. The index is parsed from the character before the second
  *	'_' character.
@@ -562,7 +562,7 @@ void FC_HABITATlikeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *
  *	bm->BiTAC_sp[bim][0][FPL_id][old_id] = BiTAC_Reg1_FPLi[bim];
  *	bm->BiTAC_sp[bim][1][FPL_id][old_id] = BiTAC_Reg2_FPLi[bim];
  *	readkeyprm_darray_checked(infile, proportion_check, BiTAC_Reg1_FPS, &BiTAC_Reg1_FPSi, &counter, verifcounter);
- *	
+ *
  */
 void BiTAC_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 {
@@ -578,7 +578,7 @@ void BiTAC_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
         index = 0;
     else
         index = 1;
-    
+
     strPtr = tempStr + strlen ( "BiTAC_Reg1_" );
 
     speciesIndex = getSpeciesIndex ( bm, strPtr );
@@ -598,15 +598,15 @@ void BiTAC_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 
 }
 /**
- *	This function is called after the FLAG_BITAC tag is encountered in the converted input file to 
+ *	This function is called after the FLAG_BITAC tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		gear_conflict_midwcFP
- *	
+ *
  *	where the string after the "gear_conflict_" string is the name of the fishery. The group index
  *	is found using the getSpeciesIndex function. The index is parsed from the character before the second
  *	'_' character.
@@ -623,20 +623,20 @@ void gear_conflictFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
 }
 
 /**
- *	This function is called after the FLAG_CO_SP tag is encountered in the converted input file to 
+ *	This function is called after the FLAG_CO_SP tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		co_sp_FPS
- *	
+ *
  *	where the string after "co_sp_" is the name of the functional group. The group index
  *	is found using the getSpeciesIndex and getGuildSpeciesIndex functions.
  *
  *	The values are read in from the input file and stored in the bm->SP_prms array.
- *	
+ *
  *	b = co_sp_id + i;
  *	bm->SP_prms[FPS_id][b] = co_sp_FPSi[i];
  *	readkeyprm_darray_checked(infile, integer_check, co_sp_FPS, &co_sp_FPSi, &verifcounter, max_co_sp);
@@ -676,17 +676,17 @@ void co_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 }
 
 /**
- *	This function is called after the FLAG_TARGET tag is encountered in the converted input file to 
+ *	This function is called after the FLAG_TARGET tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		target_midwcCEP
- *	
+ *
  *	where the string after the "target_" string is the name of the fishery. The fishery index
- *	is found using the getFisheryIndex function. 
+ *	is found using the getFisheryIndex function.
  *
  *	The values are read in from the input file and stored in the bm->FISHERYtarget array. Binary checking
  *	is performed on the values read in.
@@ -694,29 +694,29 @@ void co_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
  *	bm->FISHERYtarget[midwcCEP_id][sp] = (int)(target_midwcCEPi[sp]);
  *	readkeyprm_darray_checked(infile, binary_check, target_midwcCEP, &target_midwcCEPi, &counter, bm->K_num_fished_sp);
  *
- */	
+ */
 void targetFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 {
 	read2DArrayIntFirst(bm, str, valueStr, fp, "target_", binary_check, bm->K_num_fished_sp, bm->FISHERYtarget);
 }
-	
+
 /**
- *	This function is called after the FLAG_TS tag is encountered in the converted input file to 
+ *	This function is called after the FLAG_TS tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		DiscardTS_agedistribFPS or CatchTS_agedistribFPS
- *	
- *	where the string after "DiscardTS_agedistrib" or "CatchTS_agedistrib" is the name of the 
- *	functional group. The group index is found using the getSpeciesIndex and getGuildSpeciesIndex 
+ *
+ *	where the string after "DiscardTS_agedistrib" or "CatchTS_agedistrib" is the name of the
+ *	functional group. The group index is found using the getSpeciesIndex and getGuildSpeciesIndex
  *	functions.
  *
  *	If the str string contains "DiscardTS_agedistrib" the values are stored in the bm->DiscardTS_agedistrib
  *	array, else they are stored in the bm->CatchTS_agedistrib array.
- *	
+ *
  *	bm->DiscardTS_agedistrib[i][FPS_id][b] = DiscardTS_agedistribFPSi[b];
  *	bm->CatchTS_agedistrib[i][FPS_id][b] = CatchTS_agedistribFPSi[b];
  *	readkeyprm_darray_checked(infile, proportion_check, CatchTS_agedistribFPS, &CatchTS_agedistribFPSi, &cohort, bm->K_num_cohorts);
@@ -759,29 +759,29 @@ void TS_agedistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
     for ( i=0; i<bm->K_num_fisheries; i++ )
         for ( b=0; b < size; b++ )
 			arrayPtr[i][speciesIndex][b] = values[b];
-        
+
     // Free allocated memory
     free ( values );
 }
 /**
- *	This function is called after the FLAG_REGTAC tag is encountered in the converted input file to 
+ *	This function is called after the FLAG_REGTAC tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		RegTAC_FPS
- *	
+ *
  *	where the string after the "target_" string is the name of the functional group. The group index
- *	is found using the getSpeciesIndex and getGuildSpeciesIndex functions. 
+ *	is found using the getSpeciesIndex and getGuildSpeciesIndex functions.
  *
  *	The values are read in from the input file and stored in the bm->RegionalData array. No checking
  *	is performed on the values read in.
  *
  *	bm->RegionalData[FPScat_id][i][reg_catch_id] = RegTAC_FPSi[i];
  *	readkeyprm_darray_checked(infile, no_checking, RegTAC_FPS, &RegTAC_FPSi, &nreg, bm->K_num_reg);
- */	
+ */
 void RegTACFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 {
     char tempStr[50];
@@ -811,17 +811,17 @@ void RegTACFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     free ( values );
 }
 /**
- *	This function is called after the FLAG_FC_CASE tag is encountered in the converted input file to 
+ *	This function is called after the FLAG_FC_CASE tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	The parameter tag string will have the format:
  *		FC_caseFPL
- *	
+ *
  *	where the string after the "FC_case" string is the name of the functional group. The group index
- *	is found using the getSpeciesIndex and getGuildSpeciesIndex functions. 
+ *	is found using the getSpeciesIndex and getGuildSpeciesIndex functions.
  *
  *	The values are read in from the input file and stored in the bFC_case array. Integer checking
  *	is performed on the values read in.
@@ -859,10 +859,10 @@ void FC_caseFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 }
 
 /**
- *	This function is called after the FLAG_PORTS tag is encountered in the converted input file to 
+ *	This function is called after the FLAG_PORTS tag is encountered in the converted input file to
  *	handle each of the parameter tag lines and the values line beneath it.
- *	
- *	This function will be passed the parameter tag string, value string which contains the 
+ *
+ *	This function will be passed the parameter tag string, value string which contains the
  *	number of values to be read in and the file pointer.
  *
  *	This function deals with a number of different parameter tag types:
@@ -876,12 +876,12 @@ void FC_caseFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
  *			ports_markets
  *			ports_midwcCEP
  *
- *	In the last case the fishery name is found by stripping the ports_ string from the start 
+ *	In the last case the fishery name is found by stripping the ports_ string from the start
  *	of the string and the values are stored in the bm->Port_Fishery array.
- *	
+ *
  *	The other values are stored in the bm->Port_info array with the appropriate index.
- *	
- *	
+ *
+ *
  *	readkeyprm_darray_checked(infile, no_checking, ports_x, &ports_xi, &counter, bm->K_num_ports);
  *	readkeyprm_darray_checked(infile, no_checking, ports_y, &ports_yi, &counter, bm->K_num_ports);
  *	readkeyprm_darray_checked(infile, no_checking, ports_start, &ports_starti, &counter, bm->K_num_ports);
@@ -900,7 +900,7 @@ void FC_caseFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
  *		bm->Port_info[i][popchange_id] = ports_popchangei[i];
  *		bm->Port_info[i][POP_num_changes_id] = ports_popnumchangei[i];
  *		bm->Port_info[i][prime_market_id] = ports_marketsi[i];
- *	
+ *
  *		bm->Port_Fishery[midwcCEP_id][i] = (int)(ports_midwcCEPi[i]);
  */
 void PortsFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
@@ -962,13 +962,13 @@ void PortsFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 }
 /**
  *	This function is called when the FLAG_GROUPSPECIFIC tag is found in the converted input file.
- *	
+ *
  *	This is used to handle any bm->SP_FISHERYprms data to be read from the input file.
  *
  *	The function loops through the manageTags array and finds which parameter is to be loaded.
- *	It then either strips the start or end of the parameter string to get the functional 
+ *	It then either strips the start or end of the parameter string to get the functional
  *	group index.
- *	
+ *
  *	The values are then read in and stored in the array.
  *
  */
@@ -1027,19 +1027,19 @@ void groupSpecificFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
 
 /**
  *	This function is called when the FLAG_Q_CHANGE tag is encountered in the converted input file.
- *	
+ *
  *	There are three potential parameter string formats, corresponding to the following index values:
  *		Qchange_start_FPS	 - start_id
  *		Qchange_period_FPS	 - period_id
  *		Qchange_mult_FPS	 - mult_id
  *
- *	The functional group index is found by stripping the "Qchange_start_", "Qchange_period_" or 
+ *	The functional group index is found by stripping the "Qchange_start_", "Qchange_period_" or
  *	"Qchange_mult_" string from the parameter string.
- *	
+ *
  *	If the parameter string is the Qchange_start_FPS format then integer checking is used, else no
  *	checking is done.
  *
- *	The number of parameters read in is calculated as the max value stored in 
+ *	The number of parameters read in is calculated as the max value stored in
  *	bm->SP_FISHERYprms[speciesIndex][i][Q_num_changes_id] for i 0:bm->K_num_fisheries.
  *
  *	for(b=0; b<bm->SP_FISHERYprms[BFSguild_id][i][Q_num_changes_id]; b++){
@@ -1048,7 +1048,7 @@ void groupSpecificFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
 			Qchange[BFScat_id][i][b][mult_id] = Qchange_mult_BFSi[b];
 		}
 
-	
+
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, integer_check, Qchange_start_FPS, &Qchange_start_FPSi, &counter, verifcounter);
 	readkeyprm_darray_checked(infile, no_checking, Qchange_period_FPS, &Qchange_period_FPSi, &counter, verifcounter);
@@ -1103,7 +1103,7 @@ void QchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     for ( i=0; i<bm->K_num_fisheries; i++ )
         for ( b=0; b < bm->SP_FISHERYprms[speciesIndex][i][Q_num_changes_id]; b++ )
             Qchange[speciesIndex][i][b][index] = values[b];
-        
+
     // Free allocated memory
     free ( values );
 }
@@ -1186,7 +1186,7 @@ void DISCRDchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp
     for ( i=0; i<bm->K_num_fisheries; i++ )
         for ( b=0; b < bm->SP_FISHERYprms[speciesIndex][i][Q_num_changes_id]; b++ )
             DISCRDchange[speciesIndex][i][b][index] = values[b];
-       
+
     // Free allocated memory
     free ( values );
 }
@@ -1593,7 +1593,7 @@ void SELchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     readArray ( &values, counter, valueStr, fp, no_checking, str );
     for ( i=0; i<counter; i++ )
         SELchange[fisheryIndex][i][index] = values[i];
-    
+
     // Free allocated memory
     free ( values );
 }
@@ -1811,7 +1811,7 @@ void TACchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     for ( i=0; i<bm->K_num_fisheries; i++ )
         for ( b=0; b < bm->SP_FISHERYprms[BFSguild_id][i][TAC_num_changes_id]; b++ )
             TACchange[speciesIndex][i][b][index] = values[b];
-        
+
     // Free allocated memory
     free ( values );
 }

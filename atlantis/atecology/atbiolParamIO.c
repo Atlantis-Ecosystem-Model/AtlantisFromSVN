@@ -389,7 +389,11 @@ void mum_spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     double	*values = 0;
     int		speciesIndex, b;
 
+	//printf("str = %s\n", str);
     speciesStr = strchr(str, '_');
+	if(speciesStr == NULL)
+		quit("ERROR: Vertebrate growth rates data. Value String %s format is incorrect \n", str);
+
     speciesStr++;
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);

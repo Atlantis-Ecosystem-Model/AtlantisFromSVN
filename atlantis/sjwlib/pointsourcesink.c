@@ -1,19 +1,19 @@
 /*
 
     File:           pointsourcesink.c
-    
+
     Created:        Sat Dec 30 12:02:20 EST 1995
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines dealing with point sources/sinks
 		    for use by numerical models
-    
+
     Arguments:      See routines below
 
     Returns:        See below
-    
+
     Revisions:      19/12/1997 SJW
 		    Added code to allow point sources/sinks to have
 		    a location which varies in time, and which can be
@@ -43,10 +43,10 @@ extern int verbose;
   * Here, S is a string (which must not contain whitespace),
   * N is an integer and X, Y, Z and A are floating point
   * numbers.
-  * 
+  *
   * This routine depends on the existence of a global variable:
   * verbose -   Sets level of messages printed
-  * 
+  *
 \begin{verbatim}
 # Number of point source/sinks
 npointss     N
@@ -63,7 +63,7 @@ pssnn.location X Y Z
 # below assumes that the data is in an ascii or netCDF file.
 pssnn.data  filename
 \end{verbatim}
-  * 
+  *
   * @param name Name of ascii file containing point source/sink list
   * @param t_units Time units to be used for time series
   * @param pss Returned pointer to point source/sink list
@@ -87,30 +87,31 @@ int (*trI) (void *, char *)
     PointSourceSink *p = NULL;
     int i;
     int n;
-    
+
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
         quit("readPointSourceSink: Can't open %s\n",name);
 
     if( verbose )
 	fprintf(stderr,"readPointSourceSink: reading from %s\n",name);
-    
+
     /* Print a heading on stderr if verbose enough */
     if( verbose > 1)
 		fprintf(stderr, "# Sources/sinks\n");
 
     /* Get the number of point inputs */
     readkeyprm_i(fp,"npointss",&npss);
-    
+
+
     /* Allocate memory for list of point inputs */
     if( (p=(PointSourceSink *)malloc(npss*sizeof(PointSourceSink))) == NULL )
         quit("readPointSourceSink: Can't allocate memory for point source/sink list\n");
-    
+
     /* Read each point input */
     for(i=0; i<npss; i++) {
         char key[MAXLINELEN];
 		char buf[MAXLINELEN];
-        
+
 		/* Store index routine pointer and data needed by it */
 		p[i].xyzijk = xyzijk;
 		p[i].model_data = model_data;
@@ -123,7 +124,7 @@ int (*trI) (void *, char *)
         sprintf(key,"pss%d.location",i);
 		readkeyprm_s(fp,key,buf);
 		parse_location(&p[i],buf);
-	
+
         /* Data */
         sprintf(key,"pss%d.data",i);
 		readkeyprm_s(fp,key,buf);
@@ -134,7 +135,7 @@ int (*trI) (void *, char *)
 		/* Rewind flag */
 		sprintf(key, "pss%d.rewind", i);
 		readkeyprm_i(fp,key,&p[i].rewindid);
-	
+
 		/* Check data time units */
 		if( strcmp(p[i].ts.t_units,t_units) != 0 ) {
 		   if( verbose > 1) {
@@ -158,10 +159,10 @@ int (*trI) (void *, char *)
 			warn("readPointSourceSink: %s in %s isn't a model tracer!\n",p[i].ts.varname[n],p[i].name);
 		}
     }
-    
+
     /* Close the file */
     fclose(fp);
-    
+
     /* Store pointer to list of point source/sinks */
     *pss = p;
     *np = npss;
@@ -173,7 +174,7 @@ locatePointSourceSink(PointSourceSink *p, double t)
     /* Check if the source/sink has a time varying location */
     if( p->loc == NULL )
         return;
-    
+
     /* Get x, y and z values */
     p->x = tsEval(p->loc, p->x_id, t);
     p->y = tsEval(p->loc, p->y_id, t);
@@ -229,7 +230,7 @@ parse_location( PointSourceSink *p, char *line)
 	    quit("readPointSourceSink: Location timeseries must have a variable named y (or Y)\n");
 	if( (p->zl_id = tsIndex(p->loc, "z_low")) < 0 || (p->zh_id = tsIndex(p->loc, "z_high")) < 0 )
 	    quit("readPointSourceSink: Location timeseries must have variables named z_low and z_high\n");
-	
+
 	/* Set location at some arbitrary initial time.
 	 * Probably don't really need to do this here, as
 	 * any routines using the structure should call

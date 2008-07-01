@@ -146,10 +146,10 @@ void at_readParams
 /**************************************************************************
 Functional group ********************************************************/
 
-typedef enum 
+typedef enum
 {
-	WC, 
-	SED, 
+	WC,
+	SED,
 	EPIFAUNA
 }HABITAT_TYPES;
 
@@ -210,7 +210,7 @@ typedef struct {
     int *GrowthTracers;
     int *EatTracers;
     int *CatchTracers;
-    int *DiscardsTracers;
+    int *DiscardTracers;
     int SpawnSizeTracer;
     int *totNTracers;		// Only used for inverts.
     int *prodnTracers;		// Only used for inverts.
@@ -231,5 +231,6 @@ void outputManageData(MSEBoxModel *bm, FILE *fp);
 
 void outputFVD(MSEBoxModel *bm, FILE *llogfp);
 void outputTracer(MSEBoxModel *bm, FILE *llogfp);
-void outputTracerArrays(MSEBoxModel *bm, FILE *fp);
-
+void outputTracerArrays(MSEBoxModel *bm, FILE *llogfp);
+void assignTracerArrays(MSEBoxModel *bm);
+void outputTracerData(MSEBoxModel *bm, FILE *logfp);
