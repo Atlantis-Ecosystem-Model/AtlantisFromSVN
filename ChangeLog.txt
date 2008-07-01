@@ -1,9 +1,6 @@
 Atlantis Change Log
-
 List all major changes here.
-
 23/May/2008 BG
-
 Added a new file to the biology code called atbiolUtil.c and its header is atbiolUtil.h.
 This file will be used to store util functions that are used in the biology code. 
 At present it contains two functions. getCurrentStockID which can be used to replace all the code that calculated the stock if.
@@ -16,11 +13,9 @@ I have also moved the following includes from all the biology *.c files into atb
 #include <regExUtil.h>
 #include <atlantisutil.h>
 
-Change atecology and atvertprocess to use setInitialVertVectors() to set the VERTinfo vectors with the Pool value 
-instead of setting each functional group seperately.
+Change atecology and atvertprocess to use setInitialVertVectors() to set the VERTinfo vectors with the Pool value instead of setting each functional group seperately.
 
-Changed the code that sets the NETFLUX to loop over the species and cohorts using the tracer values stored in the functional group array. These tracers are
-set in atFunctionGroupIO.c.
+Changed the code that sets the NETFLUX to loop over the species and cohorts using the tracer values stored in the functional group array. These tracers are set in atFunctionGroupIO.c.
 
 26/05/2008 BG
 Changed many of the comments to doxygen format.
@@ -79,15 +74,21 @@ tolerance of these tracers - this value will set the tol value in the NameList f
 Fixed a bug in the atbiology.c code. In AdapDiffMethod there are three loops that transfer values from the Pool to the local Pool. The third loop was over
 writing values set in the second loop. This meant that some of the diagnostic variables were being set after being zeroed.
 
-Added a new variable to the functional group input file isGrazer that determines if a grazer diagnostic variable
-is created for that functional group.
-
+Added a new variable to the functional group input file isGrazer that determines if a grazer diagnostic variable is created for that functional group.
 Deleted the assignTracerArrays function from atFunctionGroupIO.c
 
-The functions readBMDDiagInfo (read in the diagnostic tracers from the blank input nc file) and setDiagIndex 
-that set the index of each of the DiatomProd like tracers have now been replaced by allocateDiagArrays 
-and buildDiagnamelist. Both of these functions are defined in atBuildTracer in the ecology lib. 
-buildDiagNamelist is called in initBiol and allocateDiagArrays is called in setupMSEBoxModel.
+The functions readBMDDiagInfo (read in the diagnostic tracers from the blank input nc file) and setDiagIndex that set the index of each of the DiatomProd like tracers have now been replaced by allocateDiagArrays 
+and buildDiagnamelist. Both of these functions are defined in atBuildTracer in the ecology lib. buildDiagNamelist is called in initBiol and allocateDiagArrays is called in setupMSEBoxModel.
 
 These functions will be commented properly asap.
   
+30-Jun-2008 Bec Gorton
+
+Changed tre lib to be static. This means that the visual studio project can now be checked into the cvs repository. The old atlantis build instructions can now be ignored.
+Removed the trelib dir from the atlantisUtil directory.
+Changed the code in atecology.c that sets the FstatPool to use the catch and discard tracer indices stored in the functional group array. This also presented an error in the original
+code - the functional groups FMM and FMN were not being set. I have fixed this - it does lead to different output CATCH.nc data - Mesopel_M_Fish1_Discards - Mesopel_M_Fish10_Discards
+values are now non-zero. 
+
+Also fixed a bug in WaterColumnBox. Code was setting the DiagNGain_i to 0 in the DiagPool instead of Pool. This was overwritting a number of tracers in the diagnostic pool.
+				

@@ -28,6 +28,7 @@
 
 *************************************************************************/
 
+
 #include <stdarg.h>
 #include <ctype.h>
 #include <stdio.h>
@@ -392,7 +393,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     numsamples = (int)(ceil((bm->tstop - bm->tstart)/(bm->minfreq * 86400.0)));
 
     bm->rand = (double ***)d_alloc3d(numyears,nrand_id,bm->K_num_fished_sp);
-	 
+
 	printf("bm->K_num_fished_sp = %d\n", bm->K_num_fished_sp);
     bm->tassPatchy = (double **)d_alloc2d(2, numsamples);
 
@@ -832,12 +833,12 @@ void setConstantSampleID(MSEBoxModel *bm)
 }
 
 /******************** Free assessment arrays ***************************/
-void freeAssess(MSEBoxModel *bm) 
+void freeAssess(MSEBoxModel *bm)
 {
     c_free2d(spNetName);
     c_free2d(spInvName);
     d_free2d(lwprm);
-    d_free1d(limaxi);  
+    d_free1d(limaxi);
     d_free2d(qprm);
     d_free2d(aprm);
     i_free1d(samplesize);;
@@ -907,7 +908,7 @@ void freeAssess(MSEBoxModel *bm)
     d_free1d(food);
     d_free1d(fooditems);
     d_free2d(globalfledge);
-   
+
     d_free2d(globalpd);
     d_free1d(mineat);
     i_free1d(numsort);

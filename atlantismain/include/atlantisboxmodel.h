@@ -2627,7 +2627,7 @@ typedef struct
 
 
 /*******************************************************************//**
-The tracer information structure
+\struct The tracer information structure
 *********************************************************************/
 typedef struct
 {

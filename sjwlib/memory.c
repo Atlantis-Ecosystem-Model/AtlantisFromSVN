@@ -1,16 +1,16 @@
 /*
 
     File:           memory.c
-    
+
     Created:        Mon May 24 14:52:04 EST 1993
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines for allocation of 1, 2 and 3
 		    dimensional arrays of various types
-    
-    
+
+
     Revisions:      none
 
     $Id$
@@ -38,7 +38,7 @@ d_alloc1d(long int n1)
 	/* allocate storage */
 	size = n1*sizeof(double);
 	if( (p=(double *)malloc(size)) == NULL )
-		quit("d_alloc1d: Not enough memory\n");
+		quit("d_alloc1d: Not enough memory size = %d\n", size);
 	for(i=0; i<n1; i++)
 	    p[i] = 0.0;
 	return((double *)p);

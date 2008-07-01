@@ -26,7 +26,9 @@
 #endif
 #include <float.h>
 #include "win32.h"
+#ifndef isnan
 #define isnan _isnan
+#endif
 #endif
 
 

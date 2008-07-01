@@ -321,7 +321,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 		}
 	}
-	
+
 	tot_prey = living_prey + plant_prey + labdet + refdet + small;
 	tot_prey_sq = living_prey_sq + plant_prey * plant_prey 
 		+ labdet * labdet + refdet * refdet;

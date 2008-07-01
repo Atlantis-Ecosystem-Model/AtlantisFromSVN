@@ -10,7 +10,12 @@
 				before the initial values are read in.
 
    
-    Revisions: 	
+    Revisions: 	14-06-3008 Bec Gorton
+			
+				Added code to build the bm->dinfo array from the functional groups 
+				as specified in the functional group input file.
+				This means that the diagnamelist array is no longer used, also the 
+				diagnostic indeices are also no longer used and have been deleted.
 
 ******************************************************************************/
 
@@ -27,7 +32,20 @@
 extern Namelist *trnamelist;
 //extern Namelist  *diagnamelist;
 
-
+/**
+ *\brief Function to add a tracer to a given tracer array
+ *
+ *
+ *	@param tracerArray - the tracer array to new tracer to
+ *	@param index - the next position in the tracer array
+ *	@param name - the name of the new tracer
+ *	@param tracerIndex - the pointer to the tracer index. This is used to reference the 
+ *	tracer in the various tracer arrays.
+ *	@flux
+ *	@tol
+ *	@bio
+ *
+ */	
 void addTracerToArray(Namelist **tracerArray, int index, char *name, int *tracerIndex, int flux, int tol, int bio)
 {
 	
@@ -49,15 +67,18 @@ void addTracerToArray(Namelist **tracerArray, int index, char *name, int *tracer
 	(*tracerArray)[index].Tol = tol;
 }
 
+/** 
+ * \brief Free the trnamelist tracer array.
+ *
+ *
+ */
 void freeTracerArray(void)
 {
 	int index;
 	int size = sizeof(trnamelist) / sizeof(Namelist);
 
 	for(index = 0; index < size; index++)
-	{
 		free(trnamelist[index].name);
-	}
 	free(trnamelist);
 }
 
@@ -93,6 +114,12 @@ void freeTracerArray(void)
 
 
 */
+
+/**
+ *	\brief Build the trenamelist tracer array.
+ *
+ *
+ */
 void buildTracerArray(MSEBoxModel *bm)
 {
 	int fgIndex, cohort;
@@ -284,6 +311,11 @@ void addToDInfo
 }
 
 
+/**
+ *	\brief Allocate memory for the diagnostic arrays.
+ *
+ *
+ */
 void allocateDiagArrays(MSEBoxModel *bm)
 {
     

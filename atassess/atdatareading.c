@@ -42,6 +42,11 @@
 					and fisheries statistics lists as appropriate (used to all be in
 					tracers but split out now and made more explicit)
 
+					19-06-2008 Bec Gorton
+					Fixed the code:
+					 biolprod[MBinv_id][b] += bm->diagnost[b][FunctGroupArray[MBguild_id].ProdnTracers[0]] * sed_dz;
+					 was using non guild values.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -481,51 +486,51 @@ values are read in and averaged or totalled ignoring depth structure.
                 }
 */
 
-                biolprod[PLinv_id][b] += bm->diagnost[b][FunctGroupArray[PL_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[PSinv_id][b] += bm->diagnost[b][FunctGroupArray[PS_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[DFinv_id][b] += bm->diagnost[b][FunctGroupArray[DF_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[ZSinv_id][b] += bm->diagnost[b][FunctGroupArray[ZS_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[ZMinv_id][b] += bm->diagnost[b][FunctGroupArray[ZM_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[ZLinv_id][b] += bm->diagnost[b][FunctGroupArray[ZL_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[ZGinv_id][b] += bm->diagnost[b][FunctGroupArray[ZG_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[CEPinv_id][b] += bm->diagnost[b][FunctGroupArray[CEP_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[PWNinv_id][b] += bm->diagnost[b][FunctGroupArray[PWN_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[PBinv_id][b] += bm->diagnost[b][FunctGroupArray[PB_id].prodnTracers[0]] * bm->boxes[b].botz;
+                biolprod[PLinv_id][b] += bm->diagnost[b][FunctGroupArray[PLguild_id].prodnTracers[0]] * bm->boxes[b].botz;
+                biolprod[PSinv_id][b] += bm->diagnost[b][FunctGroupArray[PSguild_id].prodnTracers[0]] * bm->boxes[b].botz;
+                biolprod[DFinv_id][b] += bm->diagnost[b][FunctGroupArray[DFguild_id].prodnTracers[0]] * bm->boxes[b].botz;
+                biolprod[ZSinv_id][b] += bm->diagnost[b][FunctGroupArray[ZSguild_id].prodnTracers[0]] * bm->boxes[b].botz;
+                biolprod[ZMinv_id][b] += bm->diagnost[b][FunctGroupArray[ZMguild_id].prodnTracers[0]] * bm->boxes[b].botz;
+                biolprod[ZLinv_id][b] += bm->diagnost[b][FunctGroupArray[ZLguild_id].prodnTracers[0]] * bm->boxes[b].botz;
+                biolprod[ZGinv_id][b] += bm->diagnost[b][FunctGroupArray[ZGguild_id].prodnTracers[0]] * bm->boxes[b].botz;
+                biolprod[CEPinv_id][b] += bm->diagnost[b][FunctGroupArray[CEPguild_id].prodnTracers[0]] * bm->boxes[b].botz;
+                biolprod[PWNinv_id][b] += bm->diagnost[b][FunctGroupArray[PWNguild_id].prodnTracers[0]] * bm->boxes[b].botz;
+                biolprod[PBinv_id][b] += bm->diagnost[b][FunctGroupArray[PBguild_id].prodnTracers[0]] * bm->boxes[b].botz;
 
-                biolprod[MBinv_id][b] += bm->diagnost[b][FunctGroupArray[MB_id].prodnTracers[0]] * sed_dz;
-                biolprod[BBinv_id][b] += bm->diagnost[b][FunctGroupArray[BB_id].prodnTracers[0]] * sed_dz;
-                biolprod[BOinv_id][b] += bm->diagnost[b][FunctGroupArray[BO_id].prodnTracers[0]] * sed_dz;
-                biolprod[BDinv_id][b] += bm->diagnost[b][FunctGroupArray[BD_id].prodnTracers[0]] * sed_dz;
-                biolprod[BCinv_id][b] += bm->diagnost[b][FunctGroupArray[BC_id].prodnTracers[0]] * sed_dz;
-                biolprod[SGinv_id][b] += bm->diagnost[b][FunctGroupArray[SG_id].prodnTracers[0]];
-                biolprod[MAinv_id][b] += bm->diagnost[b][FunctGroupArray[MA_id].prodnTracers[0]];
-                biolprod[BGinv_id][b] += bm->diagnost[b][FunctGroupArray[BG_id].prodnTracers[0]];
-                biolprod[BMSinv_id][b] += bm->diagnost[b][FunctGroupArray[BMS_id].prodnTracers[0]];
-                biolprod[BMDinv_id][b] += bm->diagnost[b][FunctGroupArray[BMD_id].prodnTracers[0]];
-                biolprod[BMLinv_id][b] += bm->diagnost[b][FunctGroupArray[BML_id].prodnTracers[0]];
-                biolprod[BFSinv_id][b] += bm->diagnost[b][FunctGroupArray[BFS_id].prodnTracers[0]];
-                biolprod[BFFinv_id][b] += bm->diagnost[b][FunctGroupArray[BFF_id].prodnTracers[0]];
-                biolprod[BFDinv_id][b] += bm->diagnost[b][FunctGroupArray[BFD_id].prodnTracers[0]];
+                biolprod[MBinv_id][b] += bm->diagnost[b][FunctGroupArray[MBguild_id].prodnTracers[0]] * sed_dz;
+                biolprod[BBinv_id][b] += bm->diagnost[b][FunctGroupArray[BBguild_id].prodnTracers[0]] * sed_dz;
+                biolprod[BOinv_id][b] += bm->diagnost[b][FunctGroupArray[BOguild_id].prodnTracers[0]] * sed_dz;
+                biolprod[BDinv_id][b] += bm->diagnost[b][FunctGroupArray[BDguild_id].prodnTracers[0]] * sed_dz;
+                biolprod[BCinv_id][b] += bm->diagnost[b][FunctGroupArray[BCguild_id].prodnTracers[0]] * sed_dz;
+                biolprod[SGinv_id][b] += bm->diagnost[b][FunctGroupArray[SGguild_id].prodnTracers[0]];
+                biolprod[MAinv_id][b] += bm->diagnost[b][FunctGroupArray[MAguild_id].prodnTracers[0]];
+                biolprod[BGinv_id][b] += bm->diagnost[b][FunctGroupArray[BGguild_id].prodnTracers[0]];
+                biolprod[BMSinv_id][b] += bm->diagnost[b][FunctGroupArray[BMSguild_id].prodnTracers[0]];
+                biolprod[BMDinv_id][b] += bm->diagnost[b][FunctGroupArray[BMDguild_id].prodnTracers[0]];
+                biolprod[BMLinv_id][b] += bm->diagnost[b][FunctGroupArray[BMLguild_id].prodnTracers[0]];
+                biolprod[BFSinv_id][b] += bm->diagnost[b][FunctGroupArray[BFSguild_id].prodnTracers[0]];
+                biolprod[BFFinv_id][b] += bm->diagnost[b][FunctGroupArray[BFFguild_id].prodnTracers[0]];
+                biolprod[BFDinv_id][b] += bm->diagnost[b][FunctGroupArray[BFDguild_id].prodnTracers[0]];
 
-                bioleat[PBeat_id][b] += bm->diagnost[b][FunctGroupArray[PB_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[ZSeat_id][b] += bm->diagnost[b][FunctGroupArray[ZS_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[ZMeat_id][b] += bm->diagnost[b][FunctGroupArray[ZM_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[ZLeat_id][b] += bm->diagnost[b][FunctGroupArray[ZL_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[ZGeat_id][b] += bm->diagnost[b][FunctGroupArray[ZG_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[CEPeat_id][b] += bm->diagnost[b][FunctGroupArray[CEP_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[PWNeat_id][b] += bm->diagnost[b][FunctGroupArray[PWN_id].GrazingTracers[0]] * bm->boxes[b].botz;
+                bioleat[PBeat_id][b] += bm->diagnost[b][FunctGroupArray[PBguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
+                bioleat[ZSeat_id][b] += bm->diagnost[b][FunctGroupArray[ZSguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
+                bioleat[ZMeat_id][b] += bm->diagnost[b][FunctGroupArray[ZMguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
+                bioleat[ZLeat_id][b] += bm->diagnost[b][FunctGroupArray[ZLguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
+                bioleat[ZGeat_id][b] += bm->diagnost[b][FunctGroupArray[ZGguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
+                bioleat[CEPeat_id][b] += bm->diagnost[b][FunctGroupArray[CEPguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
+                bioleat[PWNeat_id][b] += bm->diagnost[b][FunctGroupArray[PWNguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
 
-                bioleat[BBeat_id][b] += bm->diagnost[b][FunctGroupArray[BB_id].GrazingTracers[0]] * sed_dz;
-                bioleat[BOeat_id][b] += bm->diagnost[b][FunctGroupArray[BO_id].GrazingTracers[0]] * sed_dz;
-                bioleat[BDeat_id][b] += bm->diagnost[b][FunctGroupArray[BD_id].GrazingTracers[0]] * sed_dz;
-                bioleat[BCeat_id][b] += bm->diagnost[b][FunctGroupArray[BC_id].GrazingTracers[0]] * sed_dz;
-                bioleat[BGeat_id][b] += bm->diagnost[b][FunctGroupArray[BG_id].GrazingTracers[0]];
-                bioleat[BMSeat_id][b] += bm->diagnost[b][FunctGroupArray[BMS_id].GrazingTracers[0]];
-                bioleat[BMDeat_id][b] += bm->diagnost[b][FunctGroupArray[BMD_id].GrazingTracers[0]];
-                bioleat[BMLeat_id][b] += bm->diagnost[b][FunctGroupArray[BML_id].GrazingTracers[0]];
-                bioleat[BFSeat_id][b] += bm->diagnost[b][FunctGroupArray[BFS_id].GrazingTracers[0]];
-                bioleat[BFFeat_id][b] += bm->diagnost[b][FunctGroupArray[BFF_id].GrazingTracers[0]];
-                bioleat[BFDeat_id][b] += bm->diagnost[b][FunctGroupArray[BFD_id].GrazingTracers[0]];
+                bioleat[BBeat_id][b] += bm->diagnost[b][FunctGroupArray[BBguild_id].GrazingTracers[0]] * sed_dz;
+                bioleat[BOeat_id][b] += bm->diagnost[b][FunctGroupArray[BOguild_id].GrazingTracers[0]] * sed_dz;
+                bioleat[BDeat_id][b] += bm->diagnost[b][FunctGroupArray[BDguild_id].GrazingTracers[0]] * sed_dz;
+                bioleat[BCeat_id][b] += bm->diagnost[b][FunctGroupArray[BCguild_id].GrazingTracers[0]] * sed_dz;
+                bioleat[BGeat_id][b] += bm->diagnost[b][FunctGroupArray[BGguild_id].GrazingTracers[0]];
+                bioleat[BMSeat_id][b] += bm->diagnost[b][FunctGroupArray[BMSguild_id].GrazingTracers[0]];
+                bioleat[BMDeat_id][b] += bm->diagnost[b][FunctGroupArray[BMDguild_id].GrazingTracers[0]];
+                bioleat[BMLeat_id][b] += bm->diagnost[b][FunctGroupArray[BMLguild_id].GrazingTracers[0]];
+                bioleat[BFSeat_id][b] += bm->diagnost[b][FunctGroupArray[BFSguild_id].GrazingTracers[0]];
+                bioleat[BFFeat_id][b] += bm->diagnost[b][FunctGroupArray[BFFguild_id].GrazingTracers[0]];
+                bioleat[BFDeat_id][b] += bm->diagnost[b][FunctGroupArray[BFDguild_id].GrazingTracers[0]];
 
                 for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
                     if (FunctGroupArray[sp].isVertebrate == TRUE) {

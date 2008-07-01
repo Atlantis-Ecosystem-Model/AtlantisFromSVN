@@ -2,18 +2,18 @@
 \file
 \brief Routines which deal with 3d hydrodynamic model input.
     File:           athydromod.c
-    
+
     Created:        Fri Dec 23 08:52:31 EST 1994
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines which deal with 3d hydrodynamic model input.
-    
-    Arguments:      
+
+    Arguments:
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 EA Fulton
 					Ported across the code from the southeast (sephys) model
 
@@ -23,7 +23,7 @@
 					routine_name(blah,blahblah)
 					int blah;
 					double blahblah;
-					
+
 					to
 
 					void routine_name(int blah, double blahblah)
@@ -53,8 +53,11 @@ void hydro_init(MSEBoxModel *bm)
 
     /* Open the file containing the list of hydro input files */
     if( (fp=fopen(bm->forceIfname,"r")) == NULL )
+    {
+		printf("hydro_init: Can't open %s\n",bm->forceIfname);
 		quit("hydro_init: Can't open %s\n",bm->forceIfname);
-    
+	}
+
     /* Set error routine to quit if parameters not found */
     set_keyprm_errfn(quit);
 
@@ -62,7 +65,7 @@ void hydro_init(MSEBoxModel *bm)
     readkeyprm_i(fp,"nhdfiles",&bm->hd.nfiles);
     if( bm->hd.nfiles < 1 )
 		quit("hydro_init: Must be at least 1 hydrodynamic input file (%d in %s)\n",bm->hd.nfiles,bm->forceIfname);
-    
+
     /* Allocate memory for file names if necessary */
     if( !bm->hd.fname )
 		bm->hd.fname = c_alloc2d(BMSLEN,bm->hd.nfiles);
@@ -85,13 +88,15 @@ void hydro_init(MSEBoxModel *bm)
 	 "This will probably be incorrect for a 'hot' start of the model\n\n");
 
     bm->hd.curfile = 0;
+
     open_hydro(bm,bm->hd.fname[0]);
+
 
     /* Read first set of data */
     get_hydro(bm);
 }
 
-/** 
+/**
  * Routine to get the hydrodynamic data for this time step.
  * This may involve reading the netCDF input file if the
  * data is not already in the memory buffers
@@ -141,6 +146,7 @@ void get_hydro(MSEBoxModel *bm)
 		bm->hd.bufend = stepnum + count[0] - 1;
 	}
 
+
     /* Data must now be in buffers, so adjust pointers */
     offset = stepnum - bm->hd.bufstart;
     bm->hd.exch = bm->hd.ebuf[offset];
@@ -159,12 +165,13 @@ void get_hydro(MSEBoxModel *bm)
 	*/
     /* Store hydrodynamic time value */
     bm->hd.t = bm->hd.tbuf[offset] + bm->hd.dt/2.0;
-	
+
     /* Reset time left for this hydrodynamic step */
     bm->hd.tleft = bm->hd.dt;
 
     /* Increment next record number */
     bm->hd.nextrec++;
+
 }
 
 /* Maximum amount of memory to allocate for exchange values */
@@ -173,7 +180,7 @@ void get_hydro(MSEBoxModel *bm)
 /** Routine to open a hydrodynamic input file and check
  * that it has appropriate structure.
  *
- *	@param bm - box model 
+ *	@param bm - box model
  *	@param name - Name of the hydro file to open.
  */
 void open_hydro(MSEBoxModel *bm, char *name)
@@ -221,7 +228,7 @@ void open_hydro(MSEBoxModel *bm, char *name)
 
     if( (bm->hd.d_did = ncdimid(bm->hd.fid,"dest"))  == -1 )
         quit("open_hydro: no dest dimension in %s\n",name);
-    
+
     /* Get dimension sizes and check against geometry */
     ncdiminq(bm->hd.fid,bm->hd.b_did,NULL,&n);
     if( n != bm->nbox )
@@ -234,7 +241,7 @@ void open_hydro(MSEBoxModel *bm, char *name)
     ncdiminq(bm->hd.fid,bm->hd.d_did,NULL,&bm->hd.dsize);
     if( bm->hd.dsize < 1 )
         quit("open_hydro: Number of destinations (%ld) in %s is not sensible\n",bm->hd.dsize,name);
-    
+
     /* Check that time units and steps match this model */
     bm->hd.t_vid = ncvarid(bm->hd.fid,"t");
     if( bm->hd.t_vid < 0 )
@@ -257,7 +264,7 @@ void open_hydro(MSEBoxModel *bm, char *name)
     ncattget(bm->hd.fid,bm->hd.t_vid,"dt",&bm->hd.dt);
     if( bm->hd.dt <= 0.0 )
 		quit("open_hydro: dt attribute must have positive value\n");
-    
+
     /* Find out how many time steps are in the file */
     ncdiminq(bm->hd.fid,bm->hd.t_did,NULL,&bm->hd.nstep);
 
@@ -277,18 +284,18 @@ void open_hydro(MSEBoxModel *bm, char *name)
     bm->hd.k_vid = ncvarid(bm->hd.fid,"dest_k");
     if( bm->hd.k_vid < 0 )
 		quit("open_hydro: no dest_k variable in %s\n",name);
-    
+
     /* Check variable types and dimensions */
     ncvarinq(bm->hd.fid,bm->hd.e_vid,NULL,&daty,&ndims,dims,&natts);
     if( nctypelen(daty) != sizeof(FPTYPE) )
         quit("open_hydro: Type of exchange variable doesn't match model\n");
 
-    if( 
-			ndims != 4					|| 
-			dims[0] != bm->hd.t_did		|| 
+    if(
+			ndims != 4					||
+			dims[0] != bm->hd.t_did		||
 			dims[1] != bm->hd.b_did		||
-			dims[2] != bm->hd.z_did		|| 
-			dims[3] != bm->hd.d_did 
+			dims[2] != bm->hd.z_did		||
+			dims[3] != bm->hd.d_did
 		)
         quit("open_hydro: exchange variable has incorrect dimensions\n");
 
@@ -296,12 +303,12 @@ void open_hydro(MSEBoxModel *bm, char *name)
     if( nctypelen(daty) != sizeof(int) )
         quit("open_hydro: Type of dest_b variable doesn't match model\n");
 
-    if( 
-			ndims != 4					|| 
-			dims[0] != bm->hd.t_did		|| 
+    if(
+			ndims != 4					||
+			dims[0] != bm->hd.t_did		||
 			dims[1] != bm->hd.b_did		||
-			dims[2] != bm->hd.z_did		|| 
-			dims[3] != bm->hd.d_did 
+			dims[2] != bm->hd.z_did		||
+			dims[3] != bm->hd.d_did
 		)
         quit("open_hydro: dest_b variable has incorrect dimensions\n");
 
@@ -309,12 +316,12 @@ void open_hydro(MSEBoxModel *bm, char *name)
     if( nctypelen(daty) != sizeof(int) )
         quit("open_hydro: Type of dest_k variable doesn't match model\n");
 
-    if( 
-			ndims != 4					|| 
-			dims[0] != bm->hd.t_did		|| 
+    if(
+			ndims != 4					||
+			dims[0] != bm->hd.t_did		||
 			dims[1] != bm->hd.b_did		||
-			dims[2] != bm->hd.z_did		|| 
-			dims[3] != bm->hd.d_did 
+			dims[2] != bm->hd.z_did		||
+			dims[3] != bm->hd.d_did
 		)
         quit("open_hydro: dest_k variable has incorrect dimensions\n");
 
@@ -323,7 +330,7 @@ void open_hydro(MSEBoxModel *bm, char *name)
      */
     bytes = sizeof(FPTYPE)*bm->nbox*bm->wcnz*bm->hd.dsize;
     bm->hd.nbuf = min(MAXBUFMEM/bytes, bm->hd.nstep);
-    if( bm->hd.nbuf < 1 ) 
+    if( bm->hd.nbuf < 1 )
 		bm->hd.nbuf = 1;
 
     /* Allocate memory for data buffers */
@@ -357,7 +364,7 @@ void close_hydro(MSEBoxModel *bm)
     if( bm->hd.fid >= 0 )
 	ncclose(bm->hd.fid);
     bm->hd.fid = -1;
-    
+
     /* Free buffers */
     d_free1d(bm->hd.tbuf);
     switch( sizeof(FPTYPE) ) {

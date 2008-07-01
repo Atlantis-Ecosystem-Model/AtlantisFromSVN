@@ -129,6 +129,8 @@ void initPhysics(MSEBoxModel *bm)
      */
 	readkeyprm_d(pfp,"wc_dz_tol",&bm->wc_dz_tol);
 
+
+
     /* Read sediment related parameters if necessary */
 	if( bm->sednz > 0 ) {
 	/* Read maximum and minimum sediment layer thickness */

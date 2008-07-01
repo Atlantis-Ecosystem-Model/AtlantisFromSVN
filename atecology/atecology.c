@@ -83,6 +83,12 @@
 				FunctGroupArray[fgIndex].totNTracers[0[ instead of the old tracers like
                 Planktiv_S_Fish_N_i.
 
+				30/06/2008 Bec Gorton
+				Changed the code that sets the Size/age distributions for catch, discards (and bycatch)
+				to use the Catch and Discard tracer indices stored in the functional group array. 
+				Also fixed a bug in WaterColumnBox and SedimentBox. Code was setting the DiagNGain_i to 0 in the DiagPool 
+				instead of Pool. This was overwritting a number of tracers in the diagnostic pool.
+
 **************************************************************************************
 
   General Notes:
@@ -184,6 +190,15 @@ Light							IRR	W m-2
 
 #include "atbiolUtil.h"
 
+void setFStat(MSEBoxModel *bm, double *FstatPool, int fgIndex)
+{
+	int cohort;
+	for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
+	{
+		FstatPool[FunctGroupArray[fgIndex].CatchTracers[cohort]] += bm->FCcaught[fgIndex][cohort] * sec_in_tsz;
+		FstatPool[FunctGroupArray[fgIndex].DiscardTracers[cohort]] += bm->FCdiscard[fgIndex][cohort] * sec_in_tsz;
+	}
+}
 
 /*************************************************************************//*
  *	This module describes the local rate of change of tracers due to 
@@ -203,7 +218,7 @@ Light							IRR	W m-2
 void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep, 
 					int nz, int diagstartvar, double dtsz, FILE *llogfp)
 {
-
+	//int cohort;
 /** Define local variables and data **/
 
   /* Define biomass names */
@@ -273,9 +288,10 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
   int	   inv_spawn_now = 0;
   int	   ncohorts = bm->K_num_cohorts;
   int	   nvertsp = bm->K_num_vert_sp;
-	int fgIndex;
+	int fgIndex;//, i;
 
   double   mL_sp = 0, dummy = 0;
+  //int totalNumberVars = 2*numwcvar+numepivar+numdiagvar+numfstatvar;
 
   double   inv_mat_pcnt = 0.0;	// As want all to spawn as included in growth for invertebrate pools
   
@@ -288,15 +304,16 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
 	DiagNETFLUX  = &NETFLUX[diagstartvar];
 	FstatPool	 = &Pool[diagstartvar+numdiagvar];
 	FstatNETFLUX = &NETFLUX[diagstartvar+numdiagvar];
-	
+
 	if(verbose > 1)
 		fprintf(llogfp,"Water column processes running now (it_count = %d)\n", it_count);
 
 	/* Initialise diagnostic tracer */
 	if(it_count == 1){
-		DiagPool[DiagNGain_i] = 0;
-		DiagPool[DiagNLoss_i] = 0;
-		DiagPool[DiagNFlux_i] = 0;
+	
+		Pool[DiagNGain_i] = 0;
+		Pool[DiagNLoss_i] = 0;
+		Pool[DiagNFlux_i] = 0;
 	}
 
 	if(bm->which_check < not_tracking_flux){
@@ -1837,6 +1854,7 @@ Prawns
 Vertebrates - if in lowest watercolumn layer than this will all actually happen
  in EpibenthicBox()
 **/
+
 		if((bm->current_layer != 0) || waterboundary){
 
 			for(guild=0; guild<nvertsp; guild++){
@@ -1888,7 +1906,7 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 						bm->spNAME[bm->which_check], guild, VERTdead[bm->which_check][guild], guild, bm->VERT_PREYeaten[bm->which_check][guild]);
 				}
 			}
-			
+
 			/* Set the NETFLUX values */
 			for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
 				if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
@@ -1896,7 +1914,7 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 						NETFLUX[FunctGroupArray[fgIndex].NumsTracers[cohort]] =  -(VERTdead[fgIndex][cohort] + bm->VERT_PREYeaten[fgIndex][cohort]);
 					}
 				}
-			}
+			}			
 		}
 
 /**
@@ -1908,43 +1926,6 @@ Vertebrate biomasses
 				Pool[FunctGroupArray[fgIndex].totNTracers[0]] = TotVERT[fgIndex];
 			}
 		}
-
-		/*Pool[Planktiv_L_Fish_N_i] = TotVERT[FPL_id];
-		Pool[Planktiv_S_Fish_N_i] = TotVERT[FPS_id];
-		Pool[Planktiv_O_Fish_N_i] = TotVERT[FPO_id];
-		Pool[Pisciv_D_Fish_N_i] = TotVERT[FVD_id];
-		Pool[Pisciv_V_Fish_N_i] = TotVERT[FVV_id];
-		Pool[Pisciv_S_Fish_N_i] = TotVERT[FVS_id];
-		Pool[Pisciv_B_Fish_N_i] = TotVERT[FVB_id];
-		Pool[Pisciv_T_Fish_N_i] = TotVERT[FVT_id];
-		Pool[Pisciv_O_Fish_N_i] = TotVERT[FVO_id];
-		Pool[Pisciv_B_Fish_N_i] = TotVERT[FVB_id];
-		Pool[Mesopel_M_Fish_N_i] = TotVERT[FMM_id];
-		Pool[Mesopel_N_Fish_N_i] = TotVERT[FMN_id];
-		Pool[Benthopel_Fish_N_i] = TotVERT[FBP_id];
-		Pool[Demersal_S_Fish_N_i] = TotVERT[FDS_id];	
-		Pool[Demersal_D_Fish_N_i] = TotVERT[FDD_id];		
-		Pool[Demersal_B_Fish_N_i] = TotVERT[FDB_id];	
-		Pool[Demersal_DC_Fish_N_i] = TotVERT[FDC_id];	
-		Pool[Demersal_O_Fish_N_i] = TotVERT[FDO_id];	
-		Pool[Demersal_E_Fish_N_i] = TotVERT[FDE_id];	
-		Pool[Demersal_F_Fish_N_i] = TotVERT[FDF_id];	
-		Pool[Demersal_P_Fish_N_i] = TotVERT[FDP_id];	
-		Pool[Demersal_M_Fish_N_i] = TotVERT[FDM_id];	
-		Pool[Shark_P_N_i] = TotVERT[SHP_id];	
-		Pool[Shark_D_N_i] = TotVERT[SHD_id];	
-		Pool[Shark_C_N_i] = TotVERT[SHC_id];
-		Pool[Shark_B_N_i] = TotVERT[SHB_id];
-		Pool[Shark_R_N_i] = TotVERT[SHR_id];
-		Pool[SkateRay_N_i] = TotVERT[SSK_id];
-		Pool[Reptile_N_i] = TotVERT[REP_id];
-		Pool[Pinniped_N_i] = TotVERT[PIN_id];
-		Pool[Dugong_N_i] = TotVERT[WDG_id];
-		Pool[Seabird_N_i] = TotVERT[SB_id];
-		Pool[Penguin_N_i] = TotVERT[SP_id];
-		Pool[Whale_Baleen_N_i] = TotVERT[WHB_id];
-		Pool[Whale_Tooth_N_i] = TotVERT[WHT_id];
-		Pool[Whale_Small_N_i] = TotVERT[WHS_id];*/
 
 /** Update overall catch at age distributions with those from the current
 water column layer
@@ -2776,699 +2757,14 @@ All weights converted from mg N to t.
 /**
 Size/age distributions for catch, discards (and bycatch)
 **/
-			FstatPool[Planktiv_L_Fish1_Catch_i] += bm->FCcaught[FPL_id][0] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish2_Catch_i] += bm->FCcaught[FPL_id][1] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish3_Catch_i] += bm->FCcaught[FPL_id][2] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish4_Catch_i] += bm->FCcaught[FPL_id][3] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish5_Catch_i] += bm->FCcaught[FPL_id][4] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish6_Catch_i] += bm->FCcaught[FPL_id][5] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish7_Catch_i] += bm->FCcaught[FPL_id][6] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish8_Catch_i] += bm->FCcaught[FPL_id][7] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish9_Catch_i] += bm->FCcaught[FPL_id][8] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish10_Catch_i] += bm->FCcaught[FPL_id][9] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish1_Discards_i] += bm->FCdiscard[FPL_id][0] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish2_Discards_i] += bm->FCdiscard[FPL_id][1] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish3_Discards_i] += bm->FCdiscard[FPL_id][2] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish4_Discards_i] += bm->FCdiscard[FPL_id][3] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish5_Discards_i] += bm->FCdiscard[FPL_id][4] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish6_Discards_i] += bm->FCdiscard[FPL_id][5] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish7_Discards_i] += bm->FCdiscard[FPL_id][6] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish8_Discards_i] += bm->FCdiscard[FPL_id][7] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish9_Discards_i] += bm->FCdiscard[FPL_id][8] * sec_in_tsz;
-			FstatPool[Planktiv_L_Fish10_Discards_i] += bm->FCdiscard[FPL_id][9] * sec_in_tsz;
-		
-			FstatPool[Planktiv_S_Fish1_Catch_i] += bm->FCcaught[FPS_id][0] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish2_Catch_i] += bm->FCcaught[FPS_id][1] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish3_Catch_i] += bm->FCcaught[FPS_id][2] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish4_Catch_i] += bm->FCcaught[FPS_id][3] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish5_Catch_i] += bm->FCcaught[FPS_id][4] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish6_Catch_i] += bm->FCcaught[FPS_id][5] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish7_Catch_i] += bm->FCcaught[FPS_id][6] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish8_Catch_i] += bm->FCcaught[FPS_id][7] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish9_Catch_i] += bm->FCcaught[FPS_id][8] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish10_Catch_i] += bm->FCcaught[FPS_id][9] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish1_Discards_i] += bm->FCdiscard[FPS_id][0] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish2_Discards_i] += bm->FCdiscard[FPS_id][1] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish3_Discards_i] += bm->FCdiscard[FPS_id][2] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish4_Discards_i] += bm->FCdiscard[FPS_id][3] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish5_Discards_i] += bm->FCdiscard[FPS_id][4] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish6_Discards_i] += bm->FCdiscard[FPS_id][5] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish7_Discards_i] += bm->FCdiscard[FPS_id][6] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish8_Discards_i] += bm->FCdiscard[FPS_id][7] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish9_Discards_i] += bm->FCdiscard[FPS_id][8] * sec_in_tsz;
-			FstatPool[Planktiv_S_Fish10_Discards_i] += bm->FCdiscard[FPS_id][9] * sec_in_tsz;
-			
-			FstatPool[Planktiv_O_Fish1_Catch_i] += bm->FCcaught[FPO_id][0] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish2_Catch_i] += bm->FCcaught[FPO_id][1] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish3_Catch_i] += bm->FCcaught[FPO_id][2] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish4_Catch_i] += bm->FCcaught[FPO_id][3] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish5_Catch_i] += bm->FCcaught[FPO_id][4] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish6_Catch_i] += bm->FCcaught[FPO_id][5] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish7_Catch_i] += bm->FCcaught[FPO_id][6] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish8_Catch_i] += bm->FCcaught[FPO_id][7] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish9_Catch_i] += bm->FCcaught[FPO_id][8] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish10_Catch_i] += bm->FCcaught[FPO_id][9] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish1_Discards_i] += bm->FCdiscard[FPO_id][0] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish2_Discards_i] += bm->FCdiscard[FPO_id][1] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish3_Discards_i] += bm->FCdiscard[FPO_id][2] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish4_Discards_i] += bm->FCdiscard[FPO_id][3] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish5_Discards_i] += bm->FCdiscard[FPO_id][4] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish6_Discards_i] += bm->FCdiscard[FPO_id][5] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish7_Discards_i] += bm->FCdiscard[FPO_id][6] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish8_Discards_i] += bm->FCdiscard[FPO_id][7] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish9_Discards_i] += bm->FCdiscard[FPO_id][8] * sec_in_tsz;
-			FstatPool[Planktiv_O_Fish10_Discards_i] += bm->FCdiscard[FPO_id][9] * sec_in_tsz;
-
-			FstatPool[Pisciv_D_Fish1_Catch_i] += bm->FCcaught[FVD_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish2_Catch_i] += bm->FCcaught[FVD_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish3_Catch_i] += bm->FCcaught[FVD_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish4_Catch_i] += bm->FCcaught[FVD_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish5_Catch_i] += bm->FCcaught[FVD_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish6_Catch_i] += bm->FCcaught[FVD_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish7_Catch_i] += bm->FCcaught[FVD_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish8_Catch_i] += bm->FCcaught[FVD_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish9_Catch_i] += bm->FCcaught[FVD_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish10_Catch_i] += bm->FCcaught[FVD_id][9] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish1_Discards_i] += bm->FCdiscard[FVD_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish2_Discards_i] += bm->FCdiscard[FVD_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish3_Discards_i] += bm->FCdiscard[FVD_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish4_Discards_i] += bm->FCdiscard[FVD_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish5_Discards_i] += bm->FCdiscard[FVD_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish6_Discards_i] += bm->FCdiscard[FVD_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish7_Discards_i] += bm->FCdiscard[FVD_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish8_Discards_i] += bm->FCdiscard[FVD_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish9_Discards_i] += bm->FCdiscard[FVD_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_D_Fish10_Discards_i] += bm->FCdiscard[FVD_id][9] * sec_in_tsz;
-
-			FstatPool[Pisciv_V_Fish1_Catch_i] += bm->FCcaught[FVV_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish2_Catch_i] += bm->FCcaught[FVV_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish3_Catch_i] += bm->FCcaught[FVV_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish4_Catch_i] += bm->FCcaught[FVV_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish5_Catch_i] += bm->FCcaught[FVV_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish6_Catch_i] += bm->FCcaught[FVV_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish7_Catch_i] += bm->FCcaught[FVV_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish8_Catch_i] += bm->FCcaught[FVV_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish9_Catch_i] += bm->FCcaught[FVV_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish10_Catch_i] += bm->FCcaught[FVV_id][9] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish1_Discards_i] += bm->FCdiscard[FVV_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish2_Discards_i] += bm->FCdiscard[FVV_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish3_Discards_i] += bm->FCdiscard[FVV_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish4_Discards_i] += bm->FCdiscard[FVV_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish5_Discards_i] += bm->FCdiscard[FVV_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish6_Discards_i] += bm->FCdiscard[FVV_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish7_Discards_i] += bm->FCdiscard[FVV_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish8_Discards_i] += bm->FCdiscard[FVV_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish9_Discards_i] += bm->FCdiscard[FVV_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_V_Fish10_Discards_i] += bm->FCdiscard[FVV_id][9] * sec_in_tsz;
-
-			FstatPool[Pisciv_S_Fish1_Catch_i] += bm->FCcaught[FVS_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish2_Catch_i] += bm->FCcaught[FVS_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish3_Catch_i] += bm->FCcaught[FVS_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish4_Catch_i] += bm->FCcaught[FVS_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish5_Catch_i] += bm->FCcaught[FVS_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish6_Catch_i] += bm->FCcaught[FVS_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish7_Catch_i] += bm->FCcaught[FVS_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish8_Catch_i] += bm->FCcaught[FVS_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish9_Catch_i] += bm->FCcaught[FVS_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish10_Catch_i] += bm->FCcaught[FVS_id][9] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish1_Discards_i] += bm->FCdiscard[FVS_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish2_Discards_i] += bm->FCdiscard[FVS_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish3_Discards_i] += bm->FCdiscard[FVS_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish4_Discards_i] += bm->FCdiscard[FVS_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish5_Discards_i] += bm->FCdiscard[FVS_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish6_Discards_i] += bm->FCdiscard[FVS_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish7_Discards_i] += bm->FCdiscard[FVS_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish8_Discards_i] += bm->FCdiscard[FVS_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish9_Discards_i] += bm->FCdiscard[FVS_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_S_Fish10_Discards_i] += bm->FCdiscard[FVS_id][9] * sec_in_tsz;
-
-			FstatPool[Pisciv_T_Fish1_Catch_i] += bm->FCcaught[FVT_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish2_Catch_i] += bm->FCcaught[FVT_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish3_Catch_i] += bm->FCcaught[FVT_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish4_Catch_i] += bm->FCcaught[FVT_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish5_Catch_i] += bm->FCcaught[FVT_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish6_Catch_i] += bm->FCcaught[FVT_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish7_Catch_i] += bm->FCcaught[FVT_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish8_Catch_i] += bm->FCcaught[FVT_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish9_Catch_i] += bm->FCcaught[FVT_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish10_Catch_i] += bm->FCcaught[FVT_id][9] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish1_Discards_i] += bm->FCdiscard[FVT_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish2_Discards_i] += bm->FCdiscard[FVT_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish3_Discards_i] += bm->FCdiscard[FVT_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish4_Discards_i] += bm->FCdiscard[FVT_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish5_Discards_i] += bm->FCdiscard[FVT_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish6_Discards_i] += bm->FCdiscard[FVT_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish7_Discards_i] += bm->FCdiscard[FVT_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish8_Discards_i] += bm->FCdiscard[FVT_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish9_Discards_i] += bm->FCdiscard[FVT_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_T_Fish10_Discards_i] += bm->FCdiscard[FVT_id][9] * sec_in_tsz;
-
-			FstatPool[Pisciv_O_Fish1_Catch_i] += bm->FCcaught[FVO_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish2_Catch_i] += bm->FCcaught[FVO_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish3_Catch_i] += bm->FCcaught[FVO_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish4_Catch_i] += bm->FCcaught[FVO_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish5_Catch_i] += bm->FCcaught[FVO_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish6_Catch_i] += bm->FCcaught[FVO_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish7_Catch_i] += bm->FCcaught[FVO_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish8_Catch_i] += bm->FCcaught[FVO_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish9_Catch_i] += bm->FCcaught[FVO_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish10_Catch_i] += bm->FCcaught[FVO_id][9] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish1_Discards_i] += bm->FCdiscard[FVO_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish2_Discards_i] += bm->FCdiscard[FVO_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish3_Discards_i] += bm->FCdiscard[FVO_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish4_Discards_i] += bm->FCdiscard[FVO_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish5_Discards_i] += bm->FCdiscard[FVO_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish6_Discards_i] += bm->FCdiscard[FVO_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish7_Discards_i] += bm->FCdiscard[FVO_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish8_Discards_i] += bm->FCdiscard[FVO_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish9_Discards_i] += bm->FCdiscard[FVO_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_O_Fish10_Discards_i] += bm->FCdiscard[FVO_id][9] * sec_in_tsz;
-
-			FstatPool[Pisciv_B_Fish1_Catch_i] += bm->FCcaught[FVB_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish2_Catch_i] += bm->FCcaught[FVB_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish3_Catch_i] += bm->FCcaught[FVB_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish4_Catch_i] += bm->FCcaught[FVB_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish5_Catch_i] += bm->FCcaught[FVB_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish6_Catch_i] += bm->FCcaught[FVB_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish7_Catch_i] += bm->FCcaught[FVB_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish8_Catch_i] += bm->FCcaught[FVB_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish9_Catch_i] += bm->FCcaught[FVB_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish10_Catch_i] += bm->FCcaught[FVB_id][9] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish1_Discards_i] += bm->FCdiscard[FVB_id][0] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish2_Discards_i] += bm->FCdiscard[FVB_id][1] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish3_Discards_i] += bm->FCdiscard[FVB_id][2] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish4_Discards_i] += bm->FCdiscard[FVB_id][3] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish5_Discards_i] += bm->FCdiscard[FVB_id][4] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish6_Discards_i] += bm->FCdiscard[FVB_id][5] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish7_Discards_i] += bm->FCdiscard[FVB_id][6] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish8_Discards_i] += bm->FCdiscard[FVB_id][7] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish9_Discards_i] += bm->FCdiscard[FVB_id][8] * sec_in_tsz;
-			FstatPool[Pisciv_B_Fish10_Discards_i] += bm->FCdiscard[FVB_id][9] * sec_in_tsz;
-			
-			FstatPool[Benthopel_Fish1_Catch_i] += bm->FCcaught[FBP_id][0] * sec_in_tsz;
-			FstatPool[Benthopel_Fish2_Catch_i] += bm->FCcaught[FBP_id][1] * sec_in_tsz;
-			FstatPool[Benthopel_Fish3_Catch_i] += bm->FCcaught[FBP_id][2] * sec_in_tsz;
-			FstatPool[Benthopel_Fish4_Catch_i] += bm->FCcaught[FBP_id][3] * sec_in_tsz;
-			FstatPool[Benthopel_Fish5_Catch_i] += bm->FCcaught[FBP_id][4] * sec_in_tsz;
-			FstatPool[Benthopel_Fish6_Catch_i] += bm->FCcaught[FBP_id][5] * sec_in_tsz;
-			FstatPool[Benthopel_Fish7_Catch_i] += bm->FCcaught[FBP_id][6] * sec_in_tsz;
-			FstatPool[Benthopel_Fish8_Catch_i] += bm->FCcaught[FBP_id][7] * sec_in_tsz;
-			FstatPool[Benthopel_Fish9_Catch_i] += bm->FCcaught[FBP_id][8] * sec_in_tsz;
-			FstatPool[Benthopel_Fish10_Catch_i] += bm->FCcaught[FBP_id][9] * sec_in_tsz;
-			FstatPool[Benthopel_Fish1_Discards_i] += bm->FCdiscard[FBP_id][0] * sec_in_tsz;
-			FstatPool[Benthopel_Fish2_Discards_i] += bm->FCdiscard[FBP_id][1] * sec_in_tsz;
-			FstatPool[Benthopel_Fish3_Discards_i] += bm->FCdiscard[FBP_id][2] * sec_in_tsz;
-			FstatPool[Benthopel_Fish4_Discards_i] += bm->FCdiscard[FBP_id][3] * sec_in_tsz;
-			FstatPool[Benthopel_Fish5_Discards_i] += bm->FCdiscard[FBP_id][4] * sec_in_tsz;
-			FstatPool[Benthopel_Fish6_Discards_i] += bm->FCdiscard[FBP_id][5] * sec_in_tsz;
-			FstatPool[Benthopel_Fish7_Discards_i] += bm->FCdiscard[FBP_id][6] * sec_in_tsz;
-			FstatPool[Benthopel_Fish8_Discards_i] += bm->FCdiscard[FBP_id][7] * sec_in_tsz;
-			FstatPool[Benthopel_Fish9_Discards_i] += bm->FCdiscard[FBP_id][8] * sec_in_tsz;
-			FstatPool[Benthopel_Fish10_Discards_i] += bm->FCdiscard[FBP_id][9] * sec_in_tsz;
-
-			FstatPool[Demersal_D_Fish1_Catch_i] += bm->FCcaught[FDD_id][0] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish2_Catch_i] += bm->FCcaught[FDD_id][1] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish3_Catch_i] += bm->FCcaught[FDD_id][2] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish4_Catch_i] += bm->FCcaught[FDD_id][3] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish5_Catch_i] += bm->FCcaught[FDD_id][4] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish6_Catch_i] += bm->FCcaught[FDD_id][5] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish7_Catch_i] += bm->FCcaught[FDD_id][6] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish8_Catch_i] += bm->FCcaught[FDD_id][7] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish9_Catch_i] += bm->FCcaught[FDD_id][8] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish10_Catch_i] += bm->FCcaught[FDD_id][9] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish1_Discards_i] += bm->FCdiscard[FDD_id][0] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish2_Discards_i] += bm->FCdiscard[FDD_id][1] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish3_Discards_i] += bm->FCdiscard[FDD_id][2] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish4_Discards_i] += bm->FCdiscard[FDD_id][3] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish5_Discards_i] += bm->FCdiscard[FDD_id][4] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish6_Discards_i] += bm->FCdiscard[FDD_id][5] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish7_Discards_i] += bm->FCdiscard[FDD_id][6] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish8_Discards_i] += bm->FCdiscard[FDD_id][7] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish9_Discards_i] += bm->FCdiscard[FDD_id][8] * sec_in_tsz;
-			FstatPool[Demersal_D_Fish10_Discards_i] += bm->FCdiscard[FDD_id][9] * sec_in_tsz;
-
-			FstatPool[Demersal_S_Fish1_Catch_i] += bm->FCcaught[FDS_id][0] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish2_Catch_i] += bm->FCcaught[FDS_id][1] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish3_Catch_i] += bm->FCcaught[FDS_id][2] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish4_Catch_i] += bm->FCcaught[FDS_id][3] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish5_Catch_i] += bm->FCcaught[FDS_id][4] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish6_Catch_i] += bm->FCcaught[FDS_id][5] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish7_Catch_i] += bm->FCcaught[FDS_id][6] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish8_Catch_i] += bm->FCcaught[FDS_id][7] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish9_Catch_i] += bm->FCcaught[FDS_id][8] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish10_Catch_i] += bm->FCcaught[FDS_id][9] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish1_Discards_i] += bm->FCdiscard[FDS_id][0] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish2_Discards_i] += bm->FCdiscard[FDS_id][1] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish3_Discards_i] += bm->FCdiscard[FDS_id][2] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish4_Discards_i] += bm->FCdiscard[FDS_id][3] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish5_Discards_i] += bm->FCdiscard[FDS_id][4] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish6_Discards_i] += bm->FCdiscard[FDS_id][5] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish7_Discards_i] += bm->FCdiscard[FDS_id][6] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish8_Discards_i] += bm->FCdiscard[FDS_id][7] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish9_Discards_i] += bm->FCdiscard[FDS_id][8] * sec_in_tsz;
-			FstatPool[Demersal_S_Fish10_Discards_i] += bm->FCdiscard[FDS_id][9] * sec_in_tsz;
-
-			FstatPool[Demersal_B_Fish1_Catch_i] += bm->FCcaught[FDB_id][0] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish2_Catch_i] += bm->FCcaught[FDB_id][1] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish3_Catch_i] += bm->FCcaught[FDB_id][2] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish4_Catch_i] += bm->FCcaught[FDB_id][3] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish5_Catch_i] += bm->FCcaught[FDB_id][4] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish6_Catch_i] += bm->FCcaught[FDB_id][5] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish7_Catch_i] += bm->FCcaught[FDB_id][6] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish8_Catch_i] += bm->FCcaught[FDB_id][7] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish9_Catch_i] += bm->FCcaught[FDB_id][8] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish10_Catch_i] += bm->FCcaught[FDB_id][9] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish1_Discards_i] += bm->FCdiscard[FDB_id][0] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish2_Discards_i] += bm->FCdiscard[FDB_id][1] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish3_Discards_i] += bm->FCdiscard[FDB_id][2] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish4_Discards_i] += bm->FCdiscard[FDB_id][3] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish5_Discards_i] += bm->FCdiscard[FDB_id][4] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish6_Discards_i] += bm->FCdiscard[FDB_id][5] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish7_Discards_i] += bm->FCdiscard[FDB_id][6] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish8_Discards_i] += bm->FCdiscard[FDB_id][7] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish9_Discards_i] += bm->FCdiscard[FDB_id][8] * sec_in_tsz;
-			FstatPool[Demersal_B_Fish10_Discards_i] += bm->FCdiscard[FDB_id][9] * sec_in_tsz;
-
-			FstatPool[Demersal_DC_Fish1_Catch_i] += bm->FCcaught[FDC_id][0] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish2_Catch_i] += bm->FCcaught[FDC_id][1] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish3_Catch_i] += bm->FCcaught[FDC_id][2] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish4_Catch_i] += bm->FCcaught[FDC_id][3] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish5_Catch_i] += bm->FCcaught[FDC_id][4] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish6_Catch_i] += bm->FCcaught[FDC_id][5] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish7_Catch_i] += bm->FCcaught[FDC_id][6] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish8_Catch_i] += bm->FCcaught[FDC_id][7] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish9_Catch_i] += bm->FCcaught[FDC_id][8] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish10_Catch_i] += bm->FCcaught[FDC_id][9] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish1_Discards_i] += bm->FCdiscard[FDC_id][0] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish2_Discards_i] += bm->FCdiscard[FDC_id][1] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish3_Discards_i] += bm->FCdiscard[FDC_id][2] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish4_Discards_i] += bm->FCdiscard[FDC_id][3] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish5_Discards_i] += bm->FCdiscard[FDC_id][4] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish6_Discards_i] += bm->FCdiscard[FDC_id][5] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish7_Discards_i] += bm->FCdiscard[FDC_id][6] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish8_Discards_i] += bm->FCdiscard[FDC_id][7] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish9_Discards_i] += bm->FCdiscard[FDC_id][8] * sec_in_tsz;
-			FstatPool[Demersal_DC_Fish10_Discards_i] += bm->FCdiscard[FDC_id][9] * sec_in_tsz;
-
-			FstatPool[Demersal_O_Fish1_Catch_i] += bm->FCcaught[FDO_id][0] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish2_Catch_i] += bm->FCcaught[FDO_id][1] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish3_Catch_i] += bm->FCcaught[FDO_id][2] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish4_Catch_i] += bm->FCcaught[FDO_id][3] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish5_Catch_i] += bm->FCcaught[FDO_id][4] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish6_Catch_i] += bm->FCcaught[FDO_id][5] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish7_Catch_i] += bm->FCcaught[FDO_id][6] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish8_Catch_i] += bm->FCcaught[FDO_id][7] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish9_Catch_i] += bm->FCcaught[FDO_id][8] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish10_Catch_i] += bm->FCcaught[FDO_id][9] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish1_Discards_i] += bm->FCdiscard[FDO_id][0] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish2_Discards_i] += bm->FCdiscard[FDO_id][1] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish3_Discards_i] += bm->FCdiscard[FDO_id][2] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish4_Discards_i] += bm->FCdiscard[FDO_id][3] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish5_Discards_i] += bm->FCdiscard[FDO_id][4] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish6_Discards_i] += bm->FCdiscard[FDO_id][5] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish7_Discards_i] += bm->FCdiscard[FDO_id][6] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish8_Discards_i] += bm->FCdiscard[FDO_id][7] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish9_Discards_i] += bm->FCdiscard[FDO_id][8] * sec_in_tsz;
-			FstatPool[Demersal_O_Fish10_Discards_i] += bm->FCdiscard[FDO_id][9] * sec_in_tsz;
-
-			FstatPool[Demersal_F_Fish1_Catch_i] += bm->FCcaught[FDF_id][0] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish2_Catch_i] += bm->FCcaught[FDF_id][1] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish3_Catch_i] += bm->FCcaught[FDF_id][2] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish4_Catch_i] += bm->FCcaught[FDF_id][3] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish5_Catch_i] += bm->FCcaught[FDF_id][4] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish6_Catch_i] += bm->FCcaught[FDF_id][5] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish7_Catch_i] += bm->FCcaught[FDF_id][6] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish8_Catch_i] += bm->FCcaught[FDF_id][7] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish9_Catch_i] += bm->FCcaught[FDF_id][8] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish10_Catch_i] += bm->FCcaught[FDF_id][9] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish1_Discards_i] += bm->FCdiscard[FDF_id][0] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish2_Discards_i] += bm->FCdiscard[FDF_id][1] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish3_Discards_i] += bm->FCdiscard[FDF_id][2] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish4_Discards_i] += bm->FCdiscard[FDF_id][3] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish5_Discards_i] += bm->FCdiscard[FDF_id][4] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish6_Discards_i] += bm->FCdiscard[FDF_id][5] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish7_Discards_i] += bm->FCdiscard[FDF_id][6] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish8_Discards_i] += bm->FCdiscard[FDF_id][7] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish9_Discards_i] += bm->FCdiscard[FDF_id][8] * sec_in_tsz;
-			FstatPool[Demersal_F_Fish10_Discards_i] += bm->FCdiscard[FDF_id][9] * sec_in_tsz;
-
-			FstatPool[Demersal_E_Fish1_Catch_i] += bm->FCcaught[FDE_id][0] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish2_Catch_i] += bm->FCcaught[FDE_id][1] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish3_Catch_i] += bm->FCcaught[FDE_id][2] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish4_Catch_i] += bm->FCcaught[FDE_id][3] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish5_Catch_i] += bm->FCcaught[FDE_id][4] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish6_Catch_i] += bm->FCcaught[FDE_id][5] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish7_Catch_i] += bm->FCcaught[FDE_id][6] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish8_Catch_i] += bm->FCcaught[FDE_id][7] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish9_Catch_i] += bm->FCcaught[FDE_id][8] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish10_Catch_i] += bm->FCcaught[FDE_id][9] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish1_Discards_i] += bm->FCdiscard[FDE_id][0] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish2_Discards_i] += bm->FCdiscard[FDE_id][1] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish3_Discards_i] += bm->FCdiscard[FDE_id][2] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish4_Discards_i] += bm->FCdiscard[FDE_id][3] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish5_Discards_i] += bm->FCdiscard[FDE_id][4] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish6_Discards_i] += bm->FCdiscard[FDE_id][5] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish7_Discards_i] += bm->FCdiscard[FDE_id][6] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish8_Discards_i] += bm->FCdiscard[FDE_id][7] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish9_Discards_i] += bm->FCdiscard[FDE_id][8] * sec_in_tsz;
-			FstatPool[Demersal_E_Fish10_Discards_i] += bm->FCdiscard[FDE_id][9] * sec_in_tsz;
-
-			FstatPool[Demersal_M_Fish1_Catch_i] += bm->FCcaught[FDM_id][0] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish2_Catch_i] += bm->FCcaught[FDM_id][1] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish3_Catch_i] += bm->FCcaught[FDM_id][2] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish4_Catch_i] += bm->FCcaught[FDM_id][3] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish5_Catch_i] += bm->FCcaught[FDM_id][4] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish6_Catch_i] += bm->FCcaught[FDM_id][5] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish7_Catch_i] += bm->FCcaught[FDM_id][6] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish8_Catch_i] += bm->FCcaught[FDM_id][7] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish9_Catch_i] += bm->FCcaught[FDM_id][8] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish10_Catch_i] += bm->FCcaught[FDM_id][9] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish1_Discards_i] += bm->FCdiscard[FDM_id][0] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish2_Discards_i] += bm->FCdiscard[FDM_id][1] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish3_Discards_i] += bm->FCdiscard[FDM_id][2] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish4_Discards_i] += bm->FCdiscard[FDM_id][3] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish5_Discards_i] += bm->FCdiscard[FDM_id][4] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish6_Discards_i] += bm->FCdiscard[FDM_id][5] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish7_Discards_i] += bm->FCdiscard[FDM_id][6] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish8_Discards_i] += bm->FCdiscard[FDM_id][7] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish9_Discards_i] += bm->FCdiscard[FDM_id][8] * sec_in_tsz;
-			FstatPool[Demersal_M_Fish10_Discards_i] += bm->FCdiscard[FDM_id][9] * sec_in_tsz;
-
-			FstatPool[Demersal_P_Fish1_Catch_i] += bm->FCcaught[FDP_id][0] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish2_Catch_i] += bm->FCcaught[FDP_id][1] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish3_Catch_i] += bm->FCcaught[FDP_id][2] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish4_Catch_i] += bm->FCcaught[FDP_id][3] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish5_Catch_i] += bm->FCcaught[FDP_id][4] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish6_Catch_i] += bm->FCcaught[FDP_id][5] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish7_Catch_i] += bm->FCcaught[FDP_id][6] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish8_Catch_i] += bm->FCcaught[FDP_id][7] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish9_Catch_i] += bm->FCcaught[FDP_id][8] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish10_Catch_i] += bm->FCcaught[FDP_id][9] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish1_Discards_i] += bm->FCdiscard[FDP_id][0] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish2_Discards_i] += bm->FCdiscard[FDP_id][1] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish3_Discards_i] += bm->FCdiscard[FDP_id][2] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish4_Discards_i] += bm->FCdiscard[FDP_id][3] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish5_Discards_i] += bm->FCdiscard[FDP_id][4] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish6_Discards_i] += bm->FCdiscard[FDP_id][5] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish7_Discards_i] += bm->FCdiscard[FDP_id][6] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish8_Discards_i] += bm->FCdiscard[FDP_id][7] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish9_Discards_i] += bm->FCdiscard[FDP_id][8] * sec_in_tsz;
-			FstatPool[Demersal_P_Fish10_Discards_i] += bm->FCdiscard[FDP_id][9] * sec_in_tsz;
-
-			FstatPool[Shark_B1_Catch_i] += bm->FCcaught[SHB_id][0] * sec_in_tsz;
-			FstatPool[Shark_B2_Catch_i] += bm->FCcaught[SHB_id][1] * sec_in_tsz;
-			FstatPool[Shark_B3_Catch_i] += bm->FCcaught[SHB_id][2] * sec_in_tsz;
-			FstatPool[Shark_B4_Catch_i] += bm->FCcaught[SHB_id][3] * sec_in_tsz;
-			FstatPool[Shark_B5_Catch_i] += bm->FCcaught[SHB_id][4] * sec_in_tsz;
-			FstatPool[Shark_B6_Catch_i] += bm->FCcaught[SHB_id][5] * sec_in_tsz;
-			FstatPool[Shark_B7_Catch_i] += bm->FCcaught[SHB_id][6] * sec_in_tsz;
-			FstatPool[Shark_B8_Catch_i] += bm->FCcaught[SHB_id][7] * sec_in_tsz;
-			FstatPool[Shark_B9_Catch_i] += bm->FCcaught[SHB_id][8] * sec_in_tsz;
-			FstatPool[Shark_B10_Catch_i] += bm->FCcaught[SHB_id][9] * sec_in_tsz;
-			FstatPool[Shark_B1_Discards_i] += bm->FCdiscard[SHB_id][0] * sec_in_tsz;
-			FstatPool[Shark_B2_Discards_i] += bm->FCdiscard[SHB_id][1] * sec_in_tsz;
-			FstatPool[Shark_B3_Discards_i] += bm->FCdiscard[SHB_id][2] * sec_in_tsz;
-			FstatPool[Shark_B4_Discards_i] += bm->FCdiscard[SHB_id][3] * sec_in_tsz;
-			FstatPool[Shark_B5_Discards_i] += bm->FCdiscard[SHB_id][4] * sec_in_tsz;
-			FstatPool[Shark_B6_Discards_i] += bm->FCdiscard[SHB_id][5] * sec_in_tsz;
-			FstatPool[Shark_B7_Discards_i] += bm->FCdiscard[SHB_id][6] * sec_in_tsz;
-			FstatPool[Shark_B8_Discards_i] += bm->FCdiscard[SHB_id][7] * sec_in_tsz;
-			FstatPool[Shark_B9_Discards_i] += bm->FCdiscard[SHB_id][8] * sec_in_tsz;
-			FstatPool[Shark_B10_Discards_i] += bm->FCdiscard[SHB_id][9] * sec_in_tsz;
-
-			FstatPool[Shark_D1_Catch_i] += bm->FCcaught[SHD_id][0] * sec_in_tsz;
-			FstatPool[Shark_D2_Catch_i] += bm->FCcaught[SHD_id][1] * sec_in_tsz;
-			FstatPool[Shark_D3_Catch_i] += bm->FCcaught[SHD_id][2] * sec_in_tsz;
-			FstatPool[Shark_D4_Catch_i] += bm->FCcaught[SHD_id][3] * sec_in_tsz;
-			FstatPool[Shark_D5_Catch_i] += bm->FCcaught[SHD_id][4] * sec_in_tsz;
-			FstatPool[Shark_D6_Catch_i] += bm->FCcaught[SHD_id][5] * sec_in_tsz;
-			FstatPool[Shark_D7_Catch_i] += bm->FCcaught[SHD_id][6] * sec_in_tsz;
-			FstatPool[Shark_D8_Catch_i] += bm->FCcaught[SHD_id][7] * sec_in_tsz;
-			FstatPool[Shark_D9_Catch_i] += bm->FCcaught[SHD_id][8] * sec_in_tsz;
-			FstatPool[Shark_D10_Catch_i] += bm->FCcaught[SHD_id][9] * sec_in_tsz;
-			FstatPool[Shark_D1_Discards_i] += bm->FCdiscard[SHD_id][0] * sec_in_tsz;
-			FstatPool[Shark_D2_Discards_i] += bm->FCdiscard[SHD_id][1] * sec_in_tsz;
-			FstatPool[Shark_D3_Discards_i] += bm->FCdiscard[SHD_id][2] * sec_in_tsz;
-			FstatPool[Shark_D4_Discards_i] += bm->FCdiscard[SHD_id][3] * sec_in_tsz;
-			FstatPool[Shark_D5_Discards_i] += bm->FCdiscard[SHD_id][4] * sec_in_tsz;
-			FstatPool[Shark_D6_Discards_i] += bm->FCdiscard[SHD_id][5] * sec_in_tsz;
-			FstatPool[Shark_D7_Discards_i] += bm->FCdiscard[SHD_id][6] * sec_in_tsz;
-			FstatPool[Shark_D8_Discards_i] += bm->FCdiscard[SHD_id][7] * sec_in_tsz;
-			FstatPool[Shark_D9_Discards_i] += bm->FCdiscard[SHD_id][8] * sec_in_tsz;
-			FstatPool[Shark_D10_Discards_i] += bm->FCdiscard[SHD_id][9] * sec_in_tsz;
-
-			FstatPool[Shark_C1_Catch_i] += bm->FCcaught[SHC_id][0] * sec_in_tsz;
-			FstatPool[Shark_C2_Catch_i] += bm->FCcaught[SHC_id][1] * sec_in_tsz;
-			FstatPool[Shark_C3_Catch_i] += bm->FCcaught[SHC_id][2] * sec_in_tsz;
-			FstatPool[Shark_C4_Catch_i] += bm->FCcaught[SHC_id][3] * sec_in_tsz;
-			FstatPool[Shark_C5_Catch_i] += bm->FCcaught[SHC_id][4] * sec_in_tsz;
-			FstatPool[Shark_C6_Catch_i] += bm->FCcaught[SHC_id][5] * sec_in_tsz;
-			FstatPool[Shark_C7_Catch_i] += bm->FCcaught[SHC_id][6] * sec_in_tsz;
-			FstatPool[Shark_C8_Catch_i] += bm->FCcaught[SHC_id][7] * sec_in_tsz;
-			FstatPool[Shark_C9_Catch_i] += bm->FCcaught[SHC_id][8] * sec_in_tsz;
-			FstatPool[Shark_C10_Catch_i] += bm->FCcaught[SHC_id][9] * sec_in_tsz;
-			FstatPool[Shark_C1_Discards_i] += bm->FCdiscard[SHC_id][0] * sec_in_tsz;
-			FstatPool[Shark_C2_Discards_i] += bm->FCdiscard[SHC_id][1] * sec_in_tsz;
-			FstatPool[Shark_C3_Discards_i] += bm->FCdiscard[SHC_id][2] * sec_in_tsz;
-			FstatPool[Shark_C4_Discards_i] += bm->FCdiscard[SHC_id][3] * sec_in_tsz;
-			FstatPool[Shark_C5_Discards_i] += bm->FCdiscard[SHC_id][4] * sec_in_tsz;
-			FstatPool[Shark_C6_Discards_i] += bm->FCdiscard[SHC_id][5] * sec_in_tsz;
-			FstatPool[Shark_C7_Discards_i] += bm->FCdiscard[SHC_id][6] * sec_in_tsz;
-			FstatPool[Shark_C8_Discards_i] += bm->FCdiscard[SHC_id][7] * sec_in_tsz;
-			FstatPool[Shark_C9_Discards_i] += bm->FCdiscard[SHC_id][8] * sec_in_tsz;
-			FstatPool[Shark_C10_Discards_i] += bm->FCdiscard[SHC_id][9] * sec_in_tsz;
-
-			FstatPool[Shark_P1_Catch_i] += bm->FCcaught[SHP_id][0] * sec_in_tsz;
-			FstatPool[Shark_P2_Catch_i] += bm->FCcaught[SHP_id][1] * sec_in_tsz;
-			FstatPool[Shark_P3_Catch_i] += bm->FCcaught[SHP_id][2] * sec_in_tsz;
-			FstatPool[Shark_P4_Catch_i] += bm->FCcaught[SHP_id][3] * sec_in_tsz;
-			FstatPool[Shark_P5_Catch_i] += bm->FCcaught[SHP_id][4] * sec_in_tsz;
-			FstatPool[Shark_P6_Catch_i] += bm->FCcaught[SHP_id][5] * sec_in_tsz;
-			FstatPool[Shark_P7_Catch_i] += bm->FCcaught[SHP_id][6] * sec_in_tsz;
-			FstatPool[Shark_P8_Catch_i] += bm->FCcaught[SHP_id][7] * sec_in_tsz;
-			FstatPool[Shark_P9_Catch_i] += bm->FCcaught[SHP_id][8] * sec_in_tsz;
-			FstatPool[Shark_P10_Catch_i] += bm->FCcaught[SHP_id][9] * sec_in_tsz;
-			FstatPool[Shark_P1_Discards_i] += bm->FCdiscard[SHP_id][0] * sec_in_tsz;
-			FstatPool[Shark_P2_Discards_i] += bm->FCdiscard[SHP_id][1] * sec_in_tsz;
-			FstatPool[Shark_P3_Discards_i] += bm->FCdiscard[SHP_id][2] * sec_in_tsz;
-			FstatPool[Shark_P4_Discards_i] += bm->FCdiscard[SHP_id][3] * sec_in_tsz;
-			FstatPool[Shark_P5_Discards_i] += bm->FCdiscard[SHP_id][4] * sec_in_tsz;
-			FstatPool[Shark_P6_Discards_i] += bm->FCdiscard[SHP_id][5] * sec_in_tsz;
-			FstatPool[Shark_P7_Discards_i] += bm->FCdiscard[SHP_id][6] * sec_in_tsz;
-			FstatPool[Shark_P8_Discards_i] += bm->FCdiscard[SHP_id][7] * sec_in_tsz;
-			FstatPool[Shark_P9_Discards_i] += bm->FCdiscard[SHP_id][8] * sec_in_tsz;
-			FstatPool[Shark_P10_Discards_i] += bm->FCdiscard[SHP_id][9] * sec_in_tsz;
-
-			FstatPool[Shark_R1_Catch_i] += bm->FCcaught[SHR_id][0] * sec_in_tsz;
-			FstatPool[Shark_R2_Catch_i] += bm->FCcaught[SHR_id][1] * sec_in_tsz;
-			FstatPool[Shark_R3_Catch_i] += bm->FCcaught[SHR_id][2] * sec_in_tsz;
-			FstatPool[Shark_R4_Catch_i] += bm->FCcaught[SHR_id][3] * sec_in_tsz;
-			FstatPool[Shark_R5_Catch_i] += bm->FCcaught[SHR_id][4] * sec_in_tsz;
-			FstatPool[Shark_R6_Catch_i] += bm->FCcaught[SHR_id][5] * sec_in_tsz;
-			FstatPool[Shark_R7_Catch_i] += bm->FCcaught[SHR_id][6] * sec_in_tsz;
-			FstatPool[Shark_R8_Catch_i] += bm->FCcaught[SHR_id][7] * sec_in_tsz;
-			FstatPool[Shark_R9_Catch_i] += bm->FCcaught[SHR_id][8] * sec_in_tsz;
-			FstatPool[Shark_R10_Catch_i] += bm->FCcaught[SHR_id][9] * sec_in_tsz;
-			FstatPool[Shark_R1_Discards_i] += bm->FCdiscard[SHR_id][0] * sec_in_tsz;
-			FstatPool[Shark_R2_Discards_i] += bm->FCdiscard[SHR_id][1] * sec_in_tsz;
-			FstatPool[Shark_R3_Discards_i] += bm->FCdiscard[SHR_id][2] * sec_in_tsz;
-			FstatPool[Shark_R4_Discards_i] += bm->FCdiscard[SHR_id][3] * sec_in_tsz;
-			FstatPool[Shark_R5_Discards_i] += bm->FCdiscard[SHR_id][4] * sec_in_tsz;
-			FstatPool[Shark_R6_Discards_i] += bm->FCdiscard[SHR_id][5] * sec_in_tsz;
-			FstatPool[Shark_R7_Discards_i] += bm->FCdiscard[SHR_id][6] * sec_in_tsz;
-			FstatPool[Shark_R8_Discards_i] += bm->FCdiscard[SHR_id][7] * sec_in_tsz;
-			FstatPool[Shark_R9_Discards_i] += bm->FCdiscard[SHR_id][8] * sec_in_tsz;
-			FstatPool[Shark_R10_Discards_i] += bm->FCdiscard[SHR_id][9] * sec_in_tsz;
-
-			FstatPool[SkateRay1_Catch_i] += bm->FCcaught[SSK_id][0] * sec_in_tsz;
-			FstatPool[SkateRay2_Catch_i] += bm->FCcaught[SSK_id][1] * sec_in_tsz;
-			FstatPool[SkateRay3_Catch_i] += bm->FCcaught[SSK_id][2] * sec_in_tsz;
-			FstatPool[SkateRay4_Catch_i] += bm->FCcaught[SSK_id][3] * sec_in_tsz;
-			FstatPool[SkateRay5_Catch_i] += bm->FCcaught[SSK_id][4] * sec_in_tsz;
-			FstatPool[SkateRay6_Catch_i] += bm->FCcaught[SSK_id][5] * sec_in_tsz;
-			FstatPool[SkateRay7_Catch_i] += bm->FCcaught[SSK_id][6] * sec_in_tsz;
-			FstatPool[SkateRay8_Catch_i] += bm->FCcaught[SSK_id][7] * sec_in_tsz;
-			FstatPool[SkateRay9_Catch_i] += bm->FCcaught[SSK_id][8] * sec_in_tsz;
-			FstatPool[SkateRay10_Catch_i] += bm->FCcaught[SSK_id][9] * sec_in_tsz;
-			FstatPool[SkateRay1_Discards_i] += bm->FCdiscard[SSK_id][0] * sec_in_tsz;
-			FstatPool[SkateRay2_Discards_i] += bm->FCdiscard[SSK_id][1] * sec_in_tsz;
-			FstatPool[SkateRay3_Discards_i] += bm->FCdiscard[SSK_id][2] * sec_in_tsz;
-			FstatPool[SkateRay4_Discards_i] += bm->FCdiscard[SSK_id][3] * sec_in_tsz;
-			FstatPool[SkateRay5_Discards_i] += bm->FCdiscard[SSK_id][4] * sec_in_tsz;
-			FstatPool[SkateRay6_Discards_i] += bm->FCdiscard[SSK_id][5] * sec_in_tsz;
-			FstatPool[SkateRay7_Discards_i] += bm->FCdiscard[SSK_id][6] * sec_in_tsz;
-			FstatPool[SkateRay8_Discards_i] += bm->FCdiscard[SSK_id][7] * sec_in_tsz;
-			FstatPool[SkateRay9_Discards_i] += bm->FCdiscard[SSK_id][8] * sec_in_tsz;
-			FstatPool[SkateRay10_Discards_i] += bm->FCdiscard[SSK_id][9] * sec_in_tsz;
-
-			FstatPool[Seabird1_Catch_i] += bm->FCcaught[SB_id][0] * sec_in_tsz;
-			FstatPool[Seabird2_Catch_i] += bm->FCcaught[SB_id][1] * sec_in_tsz;
-			FstatPool[Seabird3_Catch_i] += bm->FCcaught[SB_id][2] * sec_in_tsz;
-			FstatPool[Seabird4_Catch_i] += bm->FCcaught[SB_id][3] * sec_in_tsz;
-			FstatPool[Seabird5_Catch_i] += bm->FCcaught[SB_id][4] * sec_in_tsz;
-			FstatPool[Seabird6_Catch_i] += bm->FCcaught[SB_id][5] * sec_in_tsz;
-			FstatPool[Seabird7_Catch_i] += bm->FCcaught[SB_id][6] * sec_in_tsz;
-			FstatPool[Seabird8_Catch_i] += bm->FCcaught[SB_id][7] * sec_in_tsz;
-			FstatPool[Seabird9_Catch_i] += bm->FCcaught[SB_id][8] * sec_in_tsz;
-			FstatPool[Seabird10_Catch_i] += bm->FCcaught[SB_id][9] * sec_in_tsz;
-			FstatPool[Seabird1_Discards_i] += bm->FCdiscard[SB_id][0] * sec_in_tsz;
-			FstatPool[Seabird2_Discards_i] += bm->FCdiscard[SB_id][1] * sec_in_tsz;
-			FstatPool[Seabird3_Discards_i] += bm->FCdiscard[SB_id][2] * sec_in_tsz;
-			FstatPool[Seabird4_Discards_i] += bm->FCdiscard[SB_id][3] * sec_in_tsz;
-			FstatPool[Seabird5_Discards_i] += bm->FCdiscard[SB_id][4] * sec_in_tsz;
-			FstatPool[Seabird6_Discards_i] += bm->FCdiscard[SB_id][5] * sec_in_tsz;
-			FstatPool[Seabird7_Discards_i] += bm->FCdiscard[SB_id][6] * sec_in_tsz;
-			FstatPool[Seabird8_Discards_i] += bm->FCdiscard[SB_id][7] * sec_in_tsz;
-			FstatPool[Seabird9_Discards_i] += bm->FCdiscard[SB_id][8] * sec_in_tsz;
-			FstatPool[Seabird10_Discards_i] += bm->FCdiscard[SB_id][9] * sec_in_tsz;
-
-			FstatPool[Penguin1_Catch_i] += bm->FCcaught[SP_id][0] * sec_in_tsz;
-			FstatPool[Penguin2_Catch_i] += bm->FCcaught[SP_id][1] * sec_in_tsz;
-			FstatPool[Penguin3_Catch_i] += bm->FCcaught[SP_id][2] * sec_in_tsz;
-			FstatPool[Penguin4_Catch_i] += bm->FCcaught[SP_id][3] * sec_in_tsz;
-			FstatPool[Penguin5_Catch_i] += bm->FCcaught[SP_id][4] * sec_in_tsz;
-			FstatPool[Penguin6_Catch_i] += bm->FCcaught[SP_id][5] * sec_in_tsz;
-			FstatPool[Penguin7_Catch_i] += bm->FCcaught[SP_id][6] * sec_in_tsz;
-			FstatPool[Penguin8_Catch_i] += bm->FCcaught[SP_id][7] * sec_in_tsz;
-			FstatPool[Penguin9_Catch_i] += bm->FCcaught[SP_id][8] * sec_in_tsz;
-			FstatPool[Penguin10_Catch_i] += bm->FCcaught[SP_id][9] * sec_in_tsz;
-			FstatPool[Penguin1_Discards_i] += bm->FCdiscard[SP_id][0] * sec_in_tsz;
-			FstatPool[Penguin2_Discards_i] += bm->FCdiscard[SP_id][1] * sec_in_tsz;
-			FstatPool[Penguin3_Discards_i] += bm->FCdiscard[SP_id][2] * sec_in_tsz;
-			FstatPool[Penguin4_Discards_i] += bm->FCdiscard[SP_id][3] * sec_in_tsz;
-			FstatPool[Penguin5_Discards_i] += bm->FCdiscard[SP_id][4] * sec_in_tsz;
-			FstatPool[Penguin6_Discards_i] += bm->FCdiscard[SP_id][5] * sec_in_tsz;
-			FstatPool[Penguin7_Discards_i] += bm->FCdiscard[SP_id][6] * sec_in_tsz;
-			FstatPool[Penguin8_Discards_i] += bm->FCdiscard[SP_id][7] * sec_in_tsz;
-			FstatPool[Penguin9_Discards_i] += bm->FCdiscard[SP_id][8] * sec_in_tsz;
-			FstatPool[Penguin10_Discards_i] += bm->FCdiscard[SP_id][9] * sec_in_tsz;
-
-			FstatPool[Pinniped1_Catch_i] += bm->FCcaught[PIN_id][0] * sec_in_tsz;
-			FstatPool[Pinniped2_Catch_i] += bm->FCcaught[PIN_id][1] * sec_in_tsz;
-			FstatPool[Pinniped3_Catch_i] += bm->FCcaught[PIN_id][2] * sec_in_tsz;
-			FstatPool[Pinniped4_Catch_i] += bm->FCcaught[PIN_id][3] * sec_in_tsz;
-			FstatPool[Pinniped5_Catch_i] += bm->FCcaught[PIN_id][4] * sec_in_tsz;
-			FstatPool[Pinniped6_Catch_i] += bm->FCcaught[PIN_id][5] * sec_in_tsz;
-			FstatPool[Pinniped7_Catch_i] += bm->FCcaught[PIN_id][6] * sec_in_tsz;
-			FstatPool[Pinniped8_Catch_i] += bm->FCcaught[PIN_id][7] * sec_in_tsz;
-			FstatPool[Pinniped9_Catch_i] += bm->FCcaught[PIN_id][8] * sec_in_tsz;
-			FstatPool[Pinniped10_Catch_i] += bm->FCcaught[PIN_id][9] * sec_in_tsz;
-			FstatPool[Pinniped1_Discards_i] += bm->FCdiscard[PIN_id][0] * sec_in_tsz;
-			FstatPool[Pinniped2_Discards_i] += bm->FCdiscard[PIN_id][1] * sec_in_tsz;
-			FstatPool[Pinniped3_Discards_i] += bm->FCdiscard[PIN_id][2] * sec_in_tsz;
-			FstatPool[Pinniped4_Discards_i] += bm->FCdiscard[PIN_id][3] * sec_in_tsz;
-			FstatPool[Pinniped5_Discards_i] += bm->FCdiscard[PIN_id][4] * sec_in_tsz;
-			FstatPool[Pinniped6_Discards_i] += bm->FCdiscard[PIN_id][5] * sec_in_tsz;
-			FstatPool[Pinniped7_Discards_i] += bm->FCdiscard[PIN_id][6] * sec_in_tsz;
-			FstatPool[Pinniped8_Discards_i] += bm->FCdiscard[PIN_id][7] * sec_in_tsz;
-			FstatPool[Pinniped9_Discards_i] += bm->FCdiscard[PIN_id][8] * sec_in_tsz;
-			FstatPool[Pinniped10_Discards_i] += bm->FCdiscard[PIN_id][9] * sec_in_tsz;
-
-			FstatPool[Dugong1_Catch_i] += bm->FCcaught[WDG_id][0] * sec_in_tsz;
-			FstatPool[Dugong2_Catch_i] += bm->FCcaught[WDG_id][1] * sec_in_tsz;
-			FstatPool[Dugong3_Catch_i] += bm->FCcaught[WDG_id][2] * sec_in_tsz;
-			FstatPool[Dugong4_Catch_i] += bm->FCcaught[WDG_id][3] * sec_in_tsz;
-			FstatPool[Dugong5_Catch_i] += bm->FCcaught[WDG_id][4] * sec_in_tsz;
-			FstatPool[Dugong6_Catch_i] += bm->FCcaught[WDG_id][5] * sec_in_tsz;
-			FstatPool[Dugong7_Catch_i] += bm->FCcaught[WDG_id][6] * sec_in_tsz;
-			FstatPool[Dugong8_Catch_i] += bm->FCcaught[WDG_id][7] * sec_in_tsz;
-			FstatPool[Dugong9_Catch_i] += bm->FCcaught[WDG_id][8] * sec_in_tsz;
-			FstatPool[Dugong10_Catch_i] += bm->FCcaught[WDG_id][9] * sec_in_tsz;
-			FstatPool[Dugong1_Discards_i] += bm->FCdiscard[WDG_id][0] * sec_in_tsz;
-			FstatPool[Dugong2_Discards_i] += bm->FCdiscard[WDG_id][1] * sec_in_tsz;
-			FstatPool[Dugong3_Discards_i] += bm->FCdiscard[WDG_id][2] * sec_in_tsz;
-			FstatPool[Dugong4_Discards_i] += bm->FCdiscard[WDG_id][3] * sec_in_tsz;
-			FstatPool[Dugong5_Discards_i] += bm->FCdiscard[WDG_id][4] * sec_in_tsz;
-			FstatPool[Dugong6_Discards_i] += bm->FCdiscard[WDG_id][5] * sec_in_tsz;
-			FstatPool[Dugong7_Discards_i] += bm->FCdiscard[WDG_id][6] * sec_in_tsz;
-			FstatPool[Dugong8_Discards_i] += bm->FCdiscard[WDG_id][7] * sec_in_tsz;
-			FstatPool[Dugong9_Discards_i] += bm->FCdiscard[WDG_id][8] * sec_in_tsz;
-			FstatPool[Dugong10_Discards_i] += bm->FCdiscard[WDG_id][9] * sec_in_tsz;
-
-			FstatPool[Reptile1_Catch_i] += bm->FCcaught[REP_id][0] * sec_in_tsz;
-			FstatPool[Reptile2_Catch_i] += bm->FCcaught[REP_id][1] * sec_in_tsz;
-			FstatPool[Reptile3_Catch_i] += bm->FCcaught[REP_id][2] * sec_in_tsz;
-			FstatPool[Reptile4_Catch_i] += bm->FCcaught[REP_id][3] * sec_in_tsz;
-			FstatPool[Reptile5_Catch_i] += bm->FCcaught[REP_id][4] * sec_in_tsz;
-			FstatPool[Reptile6_Catch_i] += bm->FCcaught[REP_id][5] * sec_in_tsz;
-			FstatPool[Reptile7_Catch_i] += bm->FCcaught[REP_id][6] * sec_in_tsz;
-			FstatPool[Reptile8_Catch_i] += bm->FCcaught[REP_id][7] * sec_in_tsz;
-			FstatPool[Reptile9_Catch_i] += bm->FCcaught[REP_id][8] * sec_in_tsz;
-			FstatPool[Reptile10_Catch_i] += bm->FCcaught[REP_id][9] * sec_in_tsz;
-			FstatPool[Reptile1_Discards_i] += bm->FCdiscard[REP_id][0] * sec_in_tsz;
-			FstatPool[Reptile2_Discards_i] += bm->FCdiscard[REP_id][1] * sec_in_tsz;
-			FstatPool[Reptile3_Discards_i] += bm->FCdiscard[REP_id][2] * sec_in_tsz;
-			FstatPool[Reptile4_Discards_i] += bm->FCdiscard[REP_id][3] * sec_in_tsz;
-			FstatPool[Reptile5_Discards_i] += bm->FCdiscard[REP_id][4] * sec_in_tsz;
-			FstatPool[Reptile6_Discards_i] += bm->FCdiscard[REP_id][5] * sec_in_tsz;
-			FstatPool[Reptile7_Discards_i] += bm->FCdiscard[REP_id][6] * sec_in_tsz;
-			FstatPool[Reptile8_Discards_i] += bm->FCdiscard[REP_id][7] * sec_in_tsz;
-			FstatPool[Reptile9_Discards_i] += bm->FCdiscard[REP_id][8] * sec_in_tsz;
-			FstatPool[Reptile10_Discards_i] += bm->FCdiscard[REP_id][9] * sec_in_tsz;
-
-			FstatPool[Whale_Baleen1_Catch_i] += bm->FCcaught[WHB_id][0] * sec_in_tsz;
-			FstatPool[Whale_Baleen2_Catch_i] += bm->FCcaught[WHB_id][1] * sec_in_tsz;
-			FstatPool[Whale_Baleen3_Catch_i] += bm->FCcaught[WHB_id][2] * sec_in_tsz;
-			FstatPool[Whale_Baleen4_Catch_i] += bm->FCcaught[WHB_id][3] * sec_in_tsz;
-			FstatPool[Whale_Baleen5_Catch_i] += bm->FCcaught[WHB_id][4] * sec_in_tsz;
-			FstatPool[Whale_Baleen6_Catch_i] += bm->FCcaught[WHB_id][5] * sec_in_tsz;
-			FstatPool[Whale_Baleen7_Catch_i] += bm->FCcaught[WHB_id][6] * sec_in_tsz;
-			FstatPool[Whale_Baleen8_Catch_i] += bm->FCcaught[WHB_id][7] * sec_in_tsz;
-			FstatPool[Whale_Baleen9_Catch_i] += bm->FCcaught[WHB_id][8] * sec_in_tsz;
-			FstatPool[Whale_Baleen10_Catch_i] += bm->FCcaught[WHB_id][9] * sec_in_tsz;
-			FstatPool[Whale_Baleen1_Discards_i] += bm->FCdiscard[WHB_id][0] * sec_in_tsz;
-			FstatPool[Whale_Baleen2_Discards_i] += bm->FCdiscard[WHB_id][1] * sec_in_tsz;
-			FstatPool[Whale_Baleen3_Discards_i] += bm->FCdiscard[WHB_id][2] * sec_in_tsz;
-			FstatPool[Whale_Baleen4_Discards_i] += bm->FCdiscard[WHB_id][3] * sec_in_tsz;
-			FstatPool[Whale_Baleen5_Discards_i] += bm->FCdiscard[WHB_id][4] * sec_in_tsz;
-			FstatPool[Whale_Baleen6_Discards_i] += bm->FCdiscard[WHB_id][5] * sec_in_tsz;
-			FstatPool[Whale_Baleen7_Discards_i] += bm->FCdiscard[WHB_id][6] * sec_in_tsz;
-			FstatPool[Whale_Baleen8_Discards_i] += bm->FCdiscard[WHB_id][7] * sec_in_tsz;
-			FstatPool[Whale_Baleen9_Discards_i] += bm->FCdiscard[WHB_id][8] * sec_in_tsz;
-			FstatPool[Whale_Baleen10_Discards_i] += bm->FCdiscard[WHB_id][9] * sec_in_tsz;
-
-			FstatPool[Whale_Tooth1_Catch_i] += bm->FCcaught[WHT_id][0] * sec_in_tsz;
-			FstatPool[Whale_Tooth2_Catch_i] += bm->FCcaught[WHT_id][1] * sec_in_tsz;
-			FstatPool[Whale_Tooth3_Catch_i] += bm->FCcaught[WHT_id][2] * sec_in_tsz;
-			FstatPool[Whale_Tooth4_Catch_i] += bm->FCcaught[WHT_id][3] * sec_in_tsz;
-			FstatPool[Whale_Tooth5_Catch_i] += bm->FCcaught[WHT_id][4] * sec_in_tsz;
-			FstatPool[Whale_Tooth6_Catch_i] += bm->FCcaught[WHT_id][5] * sec_in_tsz;
-			FstatPool[Whale_Tooth7_Catch_i] += bm->FCcaught[WHT_id][6] * sec_in_tsz;
-			FstatPool[Whale_Tooth8_Catch_i] += bm->FCcaught[WHT_id][7] * sec_in_tsz;
-			FstatPool[Whale_Tooth9_Catch_i] += bm->FCcaught[WHT_id][8] * sec_in_tsz;
-			FstatPool[Whale_Tooth10_Catch_i] += bm->FCcaught[WHT_id][9] * sec_in_tsz;
-			FstatPool[Whale_Tooth1_Discards_i] += bm->FCdiscard[WHT_id][0] * sec_in_tsz;
-			FstatPool[Whale_Tooth2_Discards_i] += bm->FCdiscard[WHT_id][1] * sec_in_tsz;
-			FstatPool[Whale_Tooth3_Discards_i] += bm->FCdiscard[WHT_id][2] * sec_in_tsz;
-			FstatPool[Whale_Tooth4_Discards_i] += bm->FCdiscard[WHT_id][3] * sec_in_tsz;
-			FstatPool[Whale_Tooth5_Discards_i] += bm->FCdiscard[WHT_id][4] * sec_in_tsz;
-			FstatPool[Whale_Tooth6_Discards_i] += bm->FCdiscard[WHT_id][5] * sec_in_tsz;
-			FstatPool[Whale_Tooth7_Discards_i] += bm->FCdiscard[WHT_id][6] * sec_in_tsz;
-			FstatPool[Whale_Tooth8_Discards_i] += bm->FCdiscard[WHT_id][7] * sec_in_tsz;
-			FstatPool[Whale_Tooth9_Discards_i] += bm->FCdiscard[WHT_id][8] * sec_in_tsz;
-			FstatPool[Whale_Tooth10_Discards_i] += bm->FCdiscard[WHT_id][9] * sec_in_tsz;
-
-			FstatPool[Whale_Small1_Catch_i] += bm->FCcaught[WHS_id][0] * sec_in_tsz;
-			FstatPool[Whale_Small2_Catch_i] += bm->FCcaught[WHS_id][1] * sec_in_tsz;
-			FstatPool[Whale_Small3_Catch_i] += bm->FCcaught[WHS_id][2] * sec_in_tsz;
-			FstatPool[Whale_Small4_Catch_i] += bm->FCcaught[WHS_id][3] * sec_in_tsz;
-			FstatPool[Whale_Small5_Catch_i] += bm->FCcaught[WHS_id][4] * sec_in_tsz;
-			FstatPool[Whale_Small6_Catch_i] += bm->FCcaught[WHS_id][5] * sec_in_tsz;
-			FstatPool[Whale_Small7_Catch_i] += bm->FCcaught[WHS_id][6] * sec_in_tsz;
-			FstatPool[Whale_Small8_Catch_i] += bm->FCcaught[WHS_id][7] * sec_in_tsz;
-			FstatPool[Whale_Small9_Catch_i] += bm->FCcaught[WHS_id][8] * sec_in_tsz;
-			FstatPool[Whale_Small10_Catch_i] += bm->FCcaught[WHS_id][9] * sec_in_tsz;
-			FstatPool[Whale_Small1_Discards_i] += bm->FCdiscard[WHS_id][0] * sec_in_tsz;
-			FstatPool[Whale_Small2_Discards_i] += bm->FCdiscard[WHS_id][1] * sec_in_tsz;
-			FstatPool[Whale_Small3_Discards_i] += bm->FCdiscard[WHS_id][2] * sec_in_tsz;
-			FstatPool[Whale_Small4_Discards_i] += bm->FCdiscard[WHS_id][3] * sec_in_tsz;
-			FstatPool[Whale_Small5_Discards_i] += bm->FCdiscard[WHS_id][4] * sec_in_tsz;
-			FstatPool[Whale_Small6_Discards_i] += bm->FCdiscard[WHS_id][5] * sec_in_tsz;
-			FstatPool[Whale_Small7_Discards_i] += bm->FCdiscard[WHS_id][6] * sec_in_tsz;
-			FstatPool[Whale_Small8_Discards_i] += bm->FCdiscard[WHS_id][7] * sec_in_tsz;
-			FstatPool[Whale_Small9_Discards_i] += bm->FCdiscard[WHS_id][8] * sec_in_tsz;
-			FstatPool[Whale_Small10_Discards_i] += bm->FCdiscard[WHS_id][9] * sec_in_tsz;
-
+			for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+				if(FunctGroupArray[fgIndex].isVertebrate){
+					for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+						FstatPool[FunctGroupArray[fgIndex].CatchTracers[cohort]] += bm->FCcaught[fgIndex][cohort] * sec_in_tsz;
+						FstatPool[FunctGroupArray[fgIndex].DiscardTracers[cohort]] += bm->FCdiscard[fgIndex][cohort] * sec_in_tsz;
+					}
+				}
+			}		
 		}
 
 /** 
@@ -3555,6 +2851,7 @@ Diagnostic variables and ecological indicators
     DiagNETFLUX[FunctGroupArray[ZMguild_id].prodnTracers[0]] = ZMgrowth;
     DiagNETFLUX[FunctGroupArray[ZMguild_id].GrazingTracers[0]] = ZMgrazeTot; 
 
+
 /* Temperature */
 	Pool[Temp_i] = H2Otemp;
 
@@ -3569,16 +2866,18 @@ Diagnostic variables and ecological indicators
 	DiagNETFLUX[Don_Prod_i] = DLsolDON + DRsolDON - DONremin + PBprodnDON;
 	NETFLUX[Nitrification_i] = PBnitrif;
 
+
 /* check diagnostics */
 	if(bm->which_check < not_tracking_flux){
 		if(it_count == 1){
-			DiagPool[DiagNGain_i] = bm->DebugFluxInfo[bm->which_check][gain_id] * dtsz;
-			DiagPool[DiagNLoss_i] = bm->DebugFluxInfo[bm->which_check][loss_id] * dtsz;
-			DiagPool[DiagNFlux_i] = (bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) * dtsz;
+			Pool[DiagNGain_i] = bm->DebugFluxInfo[bm->which_check][gain_id] * dtsz;
+			Pool[DiagNLoss_i] = bm->DebugFluxInfo[bm->which_check][loss_id] * dtsz;
+			Pool[DiagNFlux_i] = (bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) * dtsz;
+		
 		} else {
-			DiagPool[DiagNGain_i] += bm->DebugFluxInfo[bm->which_check][gain_id] * dtsz;
-			DiagPool[DiagNLoss_i] += bm->DebugFluxInfo[bm->which_check][loss_id] * dtsz;
-			DiagPool[DiagNFlux_i] += (bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) * dtsz;
+			Pool[DiagNGain_i] += bm->DebugFluxInfo[bm->which_check][gain_id] * dtsz;
+			Pool[DiagNLoss_i] += bm->DebugFluxInfo[bm->which_check][loss_id] * dtsz;
+			Pool[DiagNFlux_i] += (bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) * dtsz;
 		}
 	}
 
@@ -3589,6 +2888,7 @@ Diagnostic variables and ecological indicators
 		TotalAbundance(bm, bm->dt, 1, llogfp);
 
 /* test flux balance */
+
 	wcFlux = 0;
 	wcFlux1 = 0;
 	wcFlux2 = 0;
@@ -3710,7 +3010,6 @@ Diagnostic variables and ecological indicators
 			bm->current_box, bm->current_layer, bm->dayt, wcFlux);
 
    }
-
 	return;
 }
 
@@ -3792,9 +3091,9 @@ void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, i
 
   /* Initialise diagnostic tracer */
   if(it_count == 1){
-		DiagPool[DiagNGain_i] = 0;
-		DiagPool[DiagNLoss_i] = 0;
-		DiagPool[DiagNFlux_i] = 0;
+		Pool[DiagNGain_i] = 0;
+		Pool[DiagNLoss_i] = 0;
+		Pool[DiagNFlux_i] = 0;
   }
 
   /* Initalise consumption, catch, detritus and nutrient flow arrays */
@@ -4613,13 +3912,13 @@ Diagnostic variables and ecological indicators
 
 	if(bm->which_check < not_tracking_flux){
 		if(it_count == 1){
-			DiagPool[DiagNGain_i] = ((bm->DebugFluxInfo[bm->which_check][gain_id]) / flux_correct) * dtsz;
-			DiagPool[DiagNLoss_i] = ((bm->DebugFluxInfo[bm->which_check][loss_id]) / flux_correct) * dtsz;
-			DiagPool[DiagNFlux_i] = ((bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) / flux_correct) * dtsz;
+			Pool[DiagNGain_i] = ((bm->DebugFluxInfo[bm->which_check][gain_id]) / flux_correct) * dtsz;
+			Pool[DiagNLoss_i] = ((bm->DebugFluxInfo[bm->which_check][loss_id]) / flux_correct) * dtsz;
+			Pool[DiagNFlux_i] = ((bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) / flux_correct) * dtsz;
 		} else {
-			DiagPool[DiagNGain_i] += ((bm->DebugFluxInfo[bm->which_check][gain_id]) / flux_correct) * dtsz;
-			DiagPool[DiagNLoss_i] += ((bm->DebugFluxInfo[bm->which_check][loss_id]) / flux_correct) * dtsz;
-			DiagPool[DiagNFlux_i] += ((bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) / flux_correct) * dtsz;
+			Pool[DiagNGain_i] += ((bm->DebugFluxInfo[bm->which_check][gain_id]) / flux_correct) * dtsz;
+			Pool[DiagNLoss_i] += ((bm->DebugFluxInfo[bm->which_check][loss_id]) / flux_correct) * dtsz;
+			Pool[DiagNFlux_i] += ((bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) / flux_correct) * dtsz;
 		}
 	}
 
@@ -7316,9 +6615,9 @@ Diagnostic variables and ecological indicators
 /** check diagnostics **/
 	if(bm->which_check < not_tracking_flux){
 		/* Only += here as done basic assignment (=) in WaterColumnBox() or SedimentBox() */
-		DiagPool[DiagNGain_i] += bm->DebugFluxInfo[bm->which_check][gain_id] * dtsz;
-		DiagPool[DiagNLoss_i] += bm->DebugFluxInfo[bm->which_check][loss_id] * dtsz;
-		DiagPool[DiagNFlux_i] += (bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) * dtsz;
+		Pool[DiagNGain_i] += bm->DebugFluxInfo[bm->which_check][gain_id] * dtsz;
+		Pool[DiagNLoss_i] += bm->DebugFluxInfo[bm->which_check][loss_id] * dtsz;
+		Pool[DiagNFlux_i] += (bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) * dtsz;
 	}
 
 	if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->dayt >= bm->checkstart) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox))))

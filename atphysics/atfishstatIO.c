@@ -280,7 +280,7 @@ void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype)
     start[1] = 0;
     count[0] = 1;
     count[1] = bm->nbox;
-    
+    				
     /* Loop over each statistic */
     for(i=0; i<bm->nfstat; i++) {
         int vid;
@@ -294,7 +294,7 @@ void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype)
 
 			/* Check FPTYPE compatibility */
 			if( (n=ncvarsize(fid,vid)) != sizeof(FPTYPE) )
-			quit("writeBMFisheriesData: %s has %d bytes per value in file, code compiled with %d\n",bm->finfo[i].name,n,sizeof(FPTYPE));
+				quit("writeBMFisheriesData: %s has %d bytes per value in file, code compiled with %d\n",bm->finfo[i].name,n,sizeof(FPTYPE));
 
 			/* Get fisheries statistics from model storage */
 			for(b=0; b<bm->nbox; b++){

@@ -1,5 +1,5 @@
 /*******************************************************************//**
-\file 
+\file
 \brief Utility functions to assist with input file IO.
 
     File:			atIOUtil.c
@@ -130,9 +130,11 @@ void at_readParams
     char	ch;
     hash	*hash_pt;
 
+
+
     // Loop through the tags.
     for (i = startIndex; i < endIndex; i++) {
-        //printf("reading %s\n", paramStructArray[i].tag);
+        printf("reading %s\n", paramStructArray[i].tag);
 
         // Set up the hash table.
         hash_pt = paramStructArray[i].checkSetupFP(bm);

@@ -66,7 +66,7 @@ void set_keyprm_case(int c)
 int skipToKeyStart(FILE *fp, char *key)
 {
     char buf[MAXLINELEN];
-    int len = strlen(key);
+    int len = (int)strlen(key);
     long fpos;
     char *s;
     int rewound = 0;

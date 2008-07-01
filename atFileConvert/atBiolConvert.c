@@ -1,3 +1,15 @@
+/**************************************************************************//**
+\file
+\brief Convert biology input files.
+
+	Revisions:
+
+	24-06-2008 Bec Gorton
+
+	Changed the conversion code to always convert the input files.
+	The converted file is also deleted when the loading is complete.
+
+******************************************************************************/
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -131,12 +143,9 @@ void ecol_convertSetup(void)
 }
 
 /**
- *	Convert the ecology input file. 
- *	This function will open the specified ecology input file and check to 
- *	see if there is a convert tag present. This tag is added to the file when it
- *	is converted. If this tag is present then 0 is returned indicating that the
- *	file has already been converted. If the tag is not present the file is converted 
- *	and 1 is returned indicating that the file had to be converted.
+ *	\brief Convert the ecology input file. 
+ *
+ *	This function will convert the input biology file.z
  *
  */
 int convertEcologyFile ( char *inputFileName, char *outputFileName )
@@ -144,7 +153,11 @@ int convertEcologyFile ( char *inputFileName, char *outputFileName )
     FILE *inputFP, *outputFP;
 	int i;
 
+	printf("before ecol_convertSetup\n");
+	
 	ecol_convertSetup();
+
+	printf("after ecol_convertSetup\n");
 
     // Open the file.
     if ( ( inputFP = fopen ( inputFileName, "rt" ) ) == NULL ) {
@@ -152,18 +165,6 @@ int convertEcologyFile ( char *inputFileName, char *outputFileName )
 		quit("Error in biological parameter file !! \n");
         return -1;
     }
-
-	set_keyprm_errfn(warn);
-    // Check the input file has not already been converted.
-    if ( skipToKeyEnd ( inputFP, atConvertTag ) != 0 ){
-		set_keyprm_errfn(quit);
-        // file has already been converted. close and return.
-        printf ( "file already converted\n" );
-        fclose ( inputFP );
-        return 0;
-    }
-
-	set_keyprm_errfn(quit);
     // Open the file.
 	if ( ( outputFP = fopen ( outputFileName, "w" ) ) == NULL ){
         fprintf ( stderr, "Cannot open biological input file. \n" );

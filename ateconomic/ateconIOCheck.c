@@ -23,6 +23,7 @@ int econArrayHashSize;
 */
 hash *addMarketChecks(MSEBoxModel *bm)
 {
+
 	hash *hash_fp;
 
 	econArrayHashSize = 6;
@@ -36,14 +37,14 @@ hash *addMarketChecks(MSEBoxModel *bm)
 	at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,"MARKET_autocoefft1");
 	at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,"MARKET_autocoefft2");
 
-	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex, hash_fp, "addMARKETChecks");	
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex, hash_fp, "addMARKETChecks");
 	return hash_fp;
 }
 
 /*
 	*JanMarketCoefft1 = "JanMarketCoefft1",
 	*FebMarketCoefft1 = "FebMarketCoefft1",
-	
+
 	*JanMarketCoefft2 = "JanMarketCoefft2",
 */
 hash *addMarketCoefftChecks(MSEBoxModel *bm)
@@ -63,7 +64,7 @@ hash *addMarketCoefftChecks(MSEBoxModel *bm)
 		}
 	}
 
-	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addMARKETChecks");	
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addMARKETChecks");
 	return hash_fp;
 }
 
@@ -76,7 +77,7 @@ hash *addMonthCoefftChecks(MSEBoxModel *bm)
 
 	at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,"FuelMonthCoefft");
 
-	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addMonthCoefftChecks");	
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addMonthCoefftChecks");
 	return hash_fp;
 }
 
@@ -101,7 +102,7 @@ hash *addOwnQuotaChecks(MSEBoxModel *bm)
 
 	econArrayHashSize = (bm->K_num_vert_sp + 12)* 5;
 	hash_fp = at_initHashTable(&econArrayHashIndex, econArrayHashSize, &econArrayStrings);
-	
+
 	for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++){
 		addSpeciesQuotaCheck(bm, speciesIndex);
 	}
@@ -110,7 +111,7 @@ hash *addOwnQuotaChecks(MSEBoxModel *bm)
 		addSpeciesQuotaCheck(bm, speciesIndex);
 	}
 
-	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addOwnQuotaChecks");	
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addOwnQuotaChecks");
 	return hash_fp;
 }
 
@@ -118,7 +119,7 @@ hash *addOwnQuotaChecks(MSEBoxModel *bm)
 	*JanCatchFPL_sub1 = "JanCatchFPL_sub1",
 */
 hash *addCatchChecks(MSEBoxModel *bm)
-{	
+{
 	int speciesIndex, monthIndex, index;
 	char str[50];
 	hash *hash_fp;
@@ -144,7 +145,7 @@ hash *addCatchChecks(MSEBoxModel *bm)
 			}
 		}
 	}
-	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addCatchChecks");	
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addCatchChecks");
 	return hash_fp;
 }
 
@@ -169,7 +170,7 @@ hash *addEffortChecks(MSEBoxModel *bm)
 			}
 		}
 	}
-	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addEffortChecks");	
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addEffortChecks");
 	return hash_fp;
 }
 
@@ -197,12 +198,12 @@ hash *addSpatialCPUEChecks(MSEBoxModel *bm)
 			}
 		}
 	}
-	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addSpatialCPUEChecks");	
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addSpatialCPUEChecks");
 	return hash_fp;
 }
 
 /*
-	*FPSsaleprice = "FPSsaleprice", 
+	*FPSsaleprice = "FPSsaleprice",
 */
 hash *addSalePriceChecks(MSEBoxModel *bm)
 {
@@ -225,7 +226,7 @@ hash *addSalePriceChecks(MSEBoxModel *bm)
 		at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 	}
 
-	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addSalePriceChecks");	
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addSalePriceChecks");
 	return hash_fp;
 }
 
@@ -233,7 +234,7 @@ hash *addSalePriceChecks(MSEBoxModel *bm)
 	*midwcCEP_flageconind = "midwcCEP_flageconind",
 */
 hash *addEconIndCheck(MSEBoxModel *bm)
-{	
+{
 	int fisheryIndex, paramIndex;
 	char str[50];
 	hash *hash_fp;
@@ -259,7 +260,7 @@ hash *addEconIndCheck(MSEBoxModel *bm)
 			}
 		}
 	}
-	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addEconIndCheck");	
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addEconIndCheck");
 	return hash_fp;
 }
 
@@ -288,7 +289,7 @@ hash *addEntryCheck(MSEBoxModel *bm)
 			at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 		}
 	}
-	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addEntryCheck");	
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addEntryCheck");
 	return hash_fp;
 }
 
@@ -311,6 +312,6 @@ hash *addTowTimeChecks(MSEBoxModel *bm)
 		sprintf(str, "TowTime%s", bm->fisheryNAME[fisheryIndex]);
 		at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 	}
-	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addTowTimeChecks");	
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addTowTimeChecks");
 	return hash_fp;
 }

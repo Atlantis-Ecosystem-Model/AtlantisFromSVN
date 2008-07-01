@@ -3,12 +3,12 @@
 \brief Routines which deal with box model tracer sources and sinks.
 
     File:           atsourcesink.c
-    
+
     Created:        Fri Dec 9 14:44:28 EST 1994
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines which deal with box model tracer
                     sources and sinks. These are specified as
                     time series of inputs (sources) and outputs
@@ -18,7 +18,7 @@
     Arguments:      See below
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 EA Fulton
 					Ported across the code from the southeast (sephys) model
 
@@ -28,7 +28,7 @@
 					routine_name(blah,blahblah)
 					int blah;
 					double blahblah;
-					
+
 					to
 
 					void routine_name(int blah, double blahblah)
@@ -59,7 +59,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 
 	if( verbose )
 		fprintf(stderr,"Entering sourceSink\n");
- 
+
 
     /* Initialise Inputs totals file if necessary */
     if( !inpfp ) {
@@ -122,7 +122,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 			*/
 			bp->volume[k] += wvol;
 			bp->dz[k] = bp->volume[k]/bp->area;
-			
+
 			/* Add water volume to total inputs */
 			if( bm->waterid >= 0 )
 				totinp[bm->waterid] += wvol;
@@ -156,7 +156,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 								} else {
 									nut_scale = bm->nut_mult2;
 								}
-							} else 
+							} else
 								nut_scale = bm->nut_mult;
 						} else {
 							nut_scale = bm->nut_mult*((bm->t - (bm->pss_start*86400.0))/(bm->pss_period*86400.0));
@@ -165,7 +165,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 						mass = mass * nut_scale;
 
 					} //if
-					
+
 					totinp[n] += mass;
 
 		//			printf("starting conc %e (%s) in box %d ",newwattr[b][k][n], bm->tinfo[n].name, b);
@@ -211,7 +211,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 			else
 				tsid[n] = -1;
 		}
-		
+
 		/* Loop over each box */
 		for(b=0; b<bm->nbox; b++) {
 			int k = bm->boxes[b].nz-1;
@@ -247,7 +247,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 			for(b=0; b<bm->nbox; b++){
 				bm->boxes[b].swr = tsEvalXY(bm->swr,bm->swr_id,bm->hd.t,bm->boxes[b].inside.x,bm->boxes[b].inside.y);
 			}
-		} 
+		}
 		else {
 			for(b=0; b<bm->nbox; b++){
 				bm->boxes[b].swr = tsEvalR(bm->swr,bm->swr_id,bm->hd.t,bm->swr_rewindid);
@@ -262,8 +262,8 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
     writeInputs(inpfp,bm,totinp);
 }
 
-/** Area inputs of fresh water - precipitation and evaporation 
-	
+/** Area inputs of fresh water - precipitation and evaporation
+
 	@param FPTYPE ***newwattr       new water column tracer values
 
 */
@@ -313,9 +313,11 @@ Initialisation routines for sources/sinks
 *********************************************************************/
 void sourcesink_init(MSEBoxModel *bm)
 {
-    
+
 	/* Set the gloabl variable */
     setIndexBM(bm);
+
+	printf("bm->forceIfname = %s\n", bm->forceIfname);
 
 	/* Read point source/sinks */
 	readPointSourceSink
@@ -343,7 +345,7 @@ void sourcesink_init(MSEBoxModel *bm)
 
 	/* Read recruitment forcing timeseries */
 	readRecruitTimeSeries(bm,"Recruitment_time_series",&bm->tsRecruit,bm->hd.t_units,warn);
-	
+
 	/* Read recruitment environmental forcing timeseries */
 	readEnviroForcing(bm,"Recruitment_enviro_forcing",&bm->env_force,bm->hd.t_units,warn);
 
@@ -360,7 +362,7 @@ void sourcesink_init(MSEBoxModel *bm)
 								bm->boxes[b].inside.y
 							);
 		}
-    }    
+    }
 }
 
 /** Routine to read a time series, check that
@@ -377,7 +379,7 @@ void sourcesink_init(MSEBoxModel *bm)
  *	@param id - No idea what this is for - used as a flag, if not null then variable and units are checked.
  *	@param err Pointer to the error function to be called if there is an error.
  */
-void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname, 
+void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname,
 				char *varunit, int *id, void (*err)(char *format, ...))
 {
     char buf[BMSLEN];
@@ -391,7 +393,7 @@ void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char
     set_keyprm_errfn(err);
     if( !readkeyprm_s(fp,key,buf) )
 		return;
-    
+
     /* Allocate space for time series */
     if( *ts == NULL && (*ts=(TimeSeries *)malloc(sizeof(TimeSeries))) == NULL )
 		quit("read_bm_ts: Can't allocate memory for %s time series\n",key);
@@ -406,7 +408,7 @@ void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char
     /* Check that variable has requested units */
     if( id && varname && varunit && strcasecmp((*ts)->varunit[*id],varunit) != 0 )
 		quit("read_cell_ts: %s units must be %s\n",varname,varunit);
-    
+
     /* Convert time units if necessary */
     if( strcmp(t_units,(*ts)->t_units) != 0 )
 		tsNewTimeUnits(*ts,t_units);
@@ -415,7 +417,7 @@ void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char
     fclose(fp);
 }
 
-/** Routine to read a time series with associated rewind value 
+/** Routine to read a time series with associated rewind value
  *
  *
  *	@param bm Pointer to box model
@@ -431,14 +433,14 @@ void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char
  */
 void read_bm_ts_rewind
 (
-	MSEBoxModel *bm, 
-	char *key, 
-	TimeSeries **ts, 
-	char *t_units, 
-	char *varname, 
-	char *varunit, 
-	int *id, 
-	int *rid, 
+	MSEBoxModel *bm,
+	char *key,
+	TimeSeries **ts,
+	char *t_units,
+	char *varname,
+	char *varunit,
+	int *id,
+	int *rid,
 	void (*err)(char *format, ...)
 )
 {
@@ -454,7 +456,7 @@ void read_bm_ts_rewind
     set_keyprm_errfn(err);
     if( !readkeyprm_s(fp,key,buf) )
 		return;
-    
+
     /* Allocate space for time series */
     if( *ts == NULL && (*ts=(TimeSeries *)malloc(sizeof(TimeSeries))) == NULL )
 		quit("read_bm_ts: Can't allocate memory for %s time series\n",key);
@@ -492,7 +494,7 @@ FILE * initInputsFile(MSEBoxModel *bm)
     /* Create file */
     if( (fp=fopen(fname,"w")) == NULL )
 		quit("initInputsFile: Can't open %s\n",fname);
-    
+
     /* File title */
     fprintf(fp,"# Total tracer inputs\n#\n");
 

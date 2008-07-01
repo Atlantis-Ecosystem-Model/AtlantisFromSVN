@@ -1,12 +1,12 @@
 /*
 
     File:           drandom.c
-    
+
     Created:        Thu Sep 19 15:58:12 EST 1991
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Revisions:      none
 
     $Id$
@@ -30,21 +30,21 @@
   */
 double drandom(double min, double max)
 {
-	//static int count = 0;
+    static int count = 0;
 	int init;
 	float ran3(int *idum);
-	double ret;
+    double ret;
 
 	/* ran3() initialises itself automatically,
 	 * so we don't ever need to do this
 	 */
-	 
-	//count++;
-	//printf("count = %d\n", count);	
+
+    count++;
+    //printf("count %d\n", count);
 	init = 0;
-	ret = min + (max-min)*ran3(&init);
-	
-	//printf("ret = %f\n", ret);
+    ret = (min + (max-min)*ran3(&init));
+   // printf("%f\n", ret);
+
 	return ret;
 }
 
@@ -60,7 +60,7 @@ double drandom(double min, double max)
 #define M3 243000
 #define IA3 4561
 #define IC3 51349
-    
+
 /** From Numerical Recipes in C, Press et al
  * Cambridge University Press 1990.
  *
@@ -73,7 +73,7 @@ float ran1(int *idum)
 	float temp;
 	static int iff=0;
 	int j;
-    
+
 	if (*idum < 0 || iff == 0) {
 		iff=1;
 		ix1=(IC1-(*idum)) % M1;
@@ -97,7 +97,7 @@ float ran1(int *idum)
 	r[j]=(float)((ix1+ix2*RM2)*RM1);
 	return temp;
 }
-    
+
 #undef M1
 #undef IA1
 #undef IC1
@@ -112,11 +112,11 @@ float ran1(int *idum)
 
 
 #include <math.h>
-    
+
 #define M 714025
 #define IA 1366
 #define IC 150889
-    
+
 /** From Numerical Recipes in C, Press et al
  * Cambridge University Press 1990.
  *
@@ -127,7 +127,7 @@ float ran2(long int *idum)
 	static long iy,ir[98];
 	static int iff=0;
 	int j;
-    
+
 	if (*idum < 0 || iff == 0) {
 		iff=1;
 		if ((*idum=(IC-(*idum)) % M) < 0) *idum = -(*idum);
@@ -145,7 +145,7 @@ float ran2(long int *idum)
 	ir[j]=(*idum);
 	return (float) iy/M;
 }
-    
+
 #undef M
 #undef IA
 #undef IC
@@ -154,7 +154,7 @@ float ran2(long int *idum)
 #define MSEED 161803398
 #define MZ 0
 #define FAC (1.0/MBIG)
-    
+
 /** From Numerical Recipes in C, Press et al
  * Cambridge University Press 1990.
  *
@@ -167,7 +167,7 @@ float ran3(int *idum)
 	static int iff=0;
 	long mj,mk;
 	int i,ii,k;
-    
+
 	if (*idum < 0 || iff == 0) {
 		iff=1;
 		mj=MSEED-(*idum < 0 ? -*idum : *idum);
@@ -197,7 +197,7 @@ float ran3(int *idum)
 	ma[inext]=mj;
 	return( (float)(mj*FAC) );
 }
-    
+
 #undef MBIG
 #undef MSEED
 #undef MZ

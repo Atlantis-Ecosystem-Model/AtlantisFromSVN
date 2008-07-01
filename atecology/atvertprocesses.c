@@ -527,11 +527,11 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 						ratio = eatthis / (availfish + small);
 
 						initratio = ratio;
-
 						step1 = grazedfish * ratio * bm->cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id] + small);
 
 						bm->VERT_PREYeaten[prey][preychrt] += step1;
 
+				
 						/**/
 						if(!(_finite(bm->VERT_PREYeaten[prey][preychrt]))){
 							fprintf(llogfp,"t: %e, b: %d, l: %d, pred: %s, chrt: %d, preychrt: %d, eats: %e of %seaten[%d]: %e (%e), eatthis: %e (%e), availfish: %e, pSPVERTeat: %e, pSTOCK: %e, refuge_status: %e, grazedfish: %e, ratio: %e (%e), bm->cell_vol: %e, SN: %e, RN: %e, DEN: %e\n",
@@ -590,6 +590,8 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 						for(fleet=0; fleet < bm->K_num_fisheries; fleet++){
 							step1 += bm->FCcaughttemp[prey][fleet][preychrt] * bm->pFLEET[guildcase][fleet];
 
+						
+
 							/*
 							if((_isnan(step1))){
 								fprintf(llogfp,"step1: %e, FCcaughttemp[%s][%s][%d]: %e, pFLEET[%s][%s]: %e\n",
@@ -600,18 +602,30 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 						eatthis = step1 * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) / (bm->cell_vol + small);
 						catch_available += eatthis;
 
+						//if(guildcase == PIN_id)
+						//{
+						//	fprintf(llogfp, "bm->FCcaughttemp[prey][fleet][preychrt] = %.14e\n", bm->FCcaughttemp[prey][fleet][preychrt]);
+						//	fprintf(llogfp, " bm->pFLEET[guildcase][fleet] = %.14e\n", bm->pFLEET[guildcase][fleet]);
+
+						//	fprintf(llogfp, "step1 = %.14e\n", step1);
+						//	
+						//}
+
 						/**/
 						if(!(_finite(*availcatch))){
+
 							fprintf(llogfp,"availcatch: %e, prey: %s, preychrt: %d, step1: %e, bm->cell_vol: %e, preySN: %e, preyRN: %e\n",
 								*availcatch, bm->spNAME[prey], preychrt, step1, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id]);
 						}
+
+						
 						/**/
 					}
 				}
 			}
 		}
 	}
-
+	
 	(*availcatch) = catch_available;
 
 	return;
@@ -1016,13 +1030,29 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	PREYinfo[availfish_id] = preyfish;
 	PREYinfo[availcatch_id] = preycatch;
 
+	/*if(guildcase == PIN_id)
+	{
+		fprintf(llogfp, "preyfish = %.14e\n", preyfish);
+		fprintf(llogfp, "preycatch = %.14e\n", preycatch);
+		quit("");
+	}*/
+
+
 	Eat(bm, llogfp, predcase, guildcase, chrt, Density, &sp_CLEAR, C_sp, mum_sp, KL_sp, KU_sp,
 		vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now,
 		sp_mat_pcnt, spPREYinfo, spGRAZEinfo, &sp_GrazeLive);
 
-	eatfish = GRAZEinfo[availfish_id];
-	eatcatch = GRAZEinfo[availcatch_id];
+	eatfish = spGRAZEinfo[availfish_id];
+	eatcatch = spGRAZEinfo[availcatch_id];
 
+	//if(guildcase == PIN_id)
+	//{
+	//	fprintf(llogfp, "predcase = %d\n",predcase);
+	//	fprintf(llogfp, "eatfish = %.14e\n", eatfish);
+	//	fprintf(llogfp, "eatcatch = %.14e\n", eatcatch);
+	//	quit("");
+
+	//}
 	if(fisheater)
 		Partition_grazed_fish(bm, guildcase, chrt, SN, preyfish, eatfish, spSPinfo, llogfp);
 	if(catcheater)

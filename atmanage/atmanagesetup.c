@@ -223,7 +223,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	char convertedFileName[120];
 	char   fisheriesfile[120];
 	int *impose_classes;	// local array used in setting of flagimposeglobal
-	double Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0, 
+	double Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0,
 		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumnz1 = 0, sumnz2 = 0, vertdistrib = 0;
 	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0,
 		nummigsp = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
@@ -297,6 +297,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         quit ( "Error in fisheries parameter file !! \n" );
     }
 
+
     Q_max_num_changes = 1;
     if ( bm->flagchangeq )
         Q_max_num_changes = getMaxSP_FISHERYParmValue(bm, Q_num_changes_id) + 1;
@@ -345,7 +346,6 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     POP_max_num_changes = 1;
     if ( bm->flagchangepop )
 		POP_max_num_changes = POP_changes + 1;
-
 
     /* Init arrays */
     managePostLoadArrayAllocation ( bm );
@@ -453,6 +453,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     nummigsp = 2*bm->K_num_migout+1;
     sp = 2*bm->K_num_migout+1;
 	impose_classes = AllocInit1DArrayInt(K_num_impose_classes, 0 );
+
 
  //   /* Arrays - listed in alphabetical order for ease of access */
  //   BoxKeyMap = ( int ** ) i_alloc2d ( 2, ncells );
@@ -598,7 +599,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     /* Read in BiTACs for use later */
     for ( bim=0; bim<6; bim++ )
     {
-		
+
 		/* FIX - need to generalise regional TAC so don't need to use this 2 region - north-south - assumption check */
 		if(bm->K_num_reg > 2)
 			Kreg = 2;
@@ -1115,6 +1116,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     else
         bm->tsEffort = NULL;
 
+
     /* Get residuals - only one time series allowed for now */
     readFisheriesTimeSeries ( bm->forceIfname, "Residuals", bm->t_units, &bm->tsResid, &bm->ntsResid, &bm->tsResidtype );
     if ( bm->ntsResid )
@@ -1175,7 +1177,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 
 			sn = FunctGroupArray[sp].structNTracers[chrt];
 			rn = FunctGroupArray[sp].resNTracers[chrt];
-			
+
             Wgt = bm->boxes[0].tr[0][sn] + bm->boxes[0].tr[0][rn];
             wi = ( Wgt * k_wetdry * bm->X_CN ) / 1000.0;
             w_on_a = wi / ( li_a + small );
@@ -3729,8 +3731,10 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
         fprintf ( stderr, "Cannot open fisheries input file. \n" );
         return FALSE;
     }
-    max_co_sp = ( int ) ( readFCValue ( bm->ecotest, infile, integer_check, "max_co_sp" ) );
 
+    printf("filename = %s\n", filename);
+
+    max_co_sp = ( int ) ( readFCValue ( bm->ecotest, infile, integer_check, "max_co_sp" ) );
 
     /* Note: time dependent parameters adjusted from /d to /s */
 
@@ -3749,12 +3753,10 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 			"atManageSetup"
 			);
 
-
 	for(index = 0; index < NUM_TAGS; index++)
 	{
 		manage_readGroupParams(bm, infile, index);
 	}
-
 
     /* Flags and switches */
     /* Those determining set-up and recording */
@@ -4297,6 +4299,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     readkeyprm_darray_checked ( infile, integer_check, ports_popnumchange, &ports_popnumchangei, &counter, bm->K_num_ports );
 
     printf ( "**" );
+
     fflush ( stdout );
 
     /* Performance Measure coefficients */
@@ -4359,6 +4362,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 
     /* Read-in and populate MPA changes matrix, including changes in zoning for each box per fishery */
     printf ( "Loading MPA lists\n" );
+
     Setup_MPA_Lists ( bm, infile, llogfp );
 
     fclose ( infile );
