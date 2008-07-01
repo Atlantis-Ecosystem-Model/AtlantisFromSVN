@@ -20,7 +20,7 @@
 				Name="VCCLCompilerTool"
 				Optimization="0"
 				ImproveFloatingPointConsistency="TRUE"
-				AdditionalIncludeDirectories="&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atFileConvert\include&quot;;&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\atlantisUtil\treLib&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;"
+				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atFileConvert\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include\treIncludes&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;"
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
