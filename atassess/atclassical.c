@@ -842,15 +842,15 @@ void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, doub
 	for(z=0; z<bm->nfzones+1; z++){
 
 		/** Get biomass estimate **/
-		med_biom += stockinfo[sbiomass_id][sp][z];
-		bot_biom += (bot_pcnt / 100.0) * stockinfo[sbiomass_id][sp][z];
-		top_biom += (top_pcnt / 100.0) * stockinfo[sbiomass_id][sp][z];
+		med_biom += stockinfo[sbiomass_id][sp][z][sample_id];
+		bot_biom += (bot_pcnt / 100.0) * stockinfo[sbiomass_id][sp][z][sample_id];
+		top_biom += (top_pcnt / 100.0) * stockinfo[sbiomass_id][sp][z][sample_id];
 
 		/** Get recruitment estimate **/
 		/* Get Biomass of young-of-year */
 		biom_yoy = 0;
 		for(i=0; i<bm->K_num_size; i++){
-			biom_yoy += individVERTinfo[ibiomass_id][i][sp][z] * agelengthkey[i][0][sp][z];
+			biom_yoy += individVERTinfo[ibiomass_id][i][sp][z][sample_id] * agelengthkey[i][0][sp][z][sample_id];
 		}
 		med_recruit += biom_yoy;
 		bot_recruit += (bot_pcnt / 100.0) * biom_yoy;
@@ -948,20 +948,20 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 	max_remain = 0;
 	for(z=0; z<bm->nfzones; z++){
 		popratio = zoneVERTpopratio[sp][nc][nc_remain][z];
-		start_N += individVERTinfo[istocknums_id][nc][sp][z] * stockinfo[sstocknums_id][sp][z] * popratio;
+		start_N += individVERTinfo[istocknums_id][nc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 		nc = bm->K_num_cohorts - 1;
 		nc_remain = sp_AgeClassSize - 1;
 		popratio = zoneVERTpopratio[sp][nc][nc_remain][z];
-		end_N += individVERTinfo[istocknums_id][nc][sp][z] * stockinfo[sstocknums_id][sp][z] * popratio;
+		end_N += individVERTinfo[istocknums_id][nc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 
 		for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 			for(ai=0; ai<sp_AgeClassSize; ai++){
 				thisai = chrt * sp_AgeClassSize + ai;
 				popratio = zoneVERTpopratio[sp][chrt][ai][z];
 				if(thisai >= va95){
-					catch_N += individVERTinfo[icatchnums_id][chrt][sp][z] * stockinfo[scatchnums_id][sp][z] * popratio;
+					catch_N += individVERTinfo[icatchnums_id][chrt][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 				}
-				this_N = individVERTinfo[icatchnums_id][chrt][sp][z] * stockinfo[scatchnums_id][sp][z] * popratio;
+				this_N = individVERTinfo[icatchnums_id][chrt][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 
 				if(this_N < minend_N){
 					minnc = chrt;
@@ -1000,9 +1000,9 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 			end_N = 0;
 			for(z=0; z<bm->nfzones; z++){
 				popratio = zoneVERTpopratio[sp][maxnc][max_remain][z];
-				start_N += individVERTinfo[istocknums_id][maxnc][sp][z] * stockinfo[sstocknums_id][sp][z] * popratio;
+				start_N += individVERTinfo[istocknums_id][maxnc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 				popratio = zoneVERTpopratio[sp][minnc][min_remain][z];
-				end_N += individVERTinfo[istocknums_id][minnc][sp][z] * stockinfo[sstocknums_id][sp][z] * popratio;
+				end_N += individVERTinfo[istocknums_id][minnc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 				catch_N = 0;
 				all_done = 0;
 				for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
@@ -1017,9 +1017,9 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 						}
 						popratio = zoneVERTpopratio[sp][chrt][ai][z];
 						if(thisai >= testai){
-							catch_N += individVERTinfo[icatchnums_id][chrt][sp][z] * stockinfo[scatchnums_id][sp][z] * popratio;
+							catch_N += individVERTinfo[icatchnums_id][chrt][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 						}
-						this_N = individVERTinfo[icatchnums_id][chrt][sp][z] * stockinfo[scatchnums_id][sp][z] * popratio;
+						this_N = individVERTinfo[icatchnums_id][chrt][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 					}
 				}
 			}
@@ -1039,15 +1039,15 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 			nc_remain = 0;
 			for(z=0; z<bm->nfzones; z++){
 				popratio = zoneVERTpopratio[sp][nc][nagemat][z];
-				calcB += individVERTinfo[istocknums_id][nc][sp][z] * stockinfo[sstocknums_id][sp][z] * popratio;
-				calcC += individVERTinfo[icatchnums_id][nc][sp][z] * stockinfo[scatchnums_id][sp][z] * popratio;
+				calcB += individVERTinfo[istocknums_id][nc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
+				calcC += individVERTinfo[icatchnums_id][nc][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 				step1 = (mL + mQ * calcB) * calcB;
 				step2 = calcB * calcB / (step1 + small);
 				calcE += (mL + mQ * step2) * step2;	/* Other mortality */
 				for(pred=0; pred<bm->K_num_vert_sp; pred++){
 					/* Predation mortality */
 					E1_sp = bm->SP_prms[pred][E1_id];
-					step1 = bm->pSPVERTeat[pred][sp][adult_id][adult_id] * stockinfo[scatchnums_id][sp][z] * popratio;
+					step1 = bm->pSPVERTeat[pred][sp][adult_id][adult_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 					clear = bm->C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->mum_spVERT[sp][nagemat]);
 					calcE += clear * step1;
 				}

@@ -971,8 +971,6 @@ to later itcounts)
 
 #define No_such_fishery_id 33
 
-#define primary_fishery_id 0
-
 /* id numbers for fisheries effecting each group and note that trawl or dtrawl
 = demersal trawl, midwc = midwater trawl, dseine = danish seine anf ptrawl = prawn trawl
 To see which fishery each of these is matched with see bm->Fisheries_Indices in setDemPelFCID()
@@ -2054,8 +2052,9 @@ Parameter IDS for parameter arrays
 #define minprob_id 75
 #define supp_cost_id 76				/* Cost of flexibly using gear type of choice */
 #define mgmt_cost_id 77
+#define hold_capacity_id 78			/* Capacity of hold of avaerge vessel in the subfleet */
 
-#define K_sub_fleet_params 78
+#define K_sub_fleet_params 79
 #define K_sub_fleet_reporting 63	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
 
 #define K_ecolharvest_indicators 9
@@ -2282,8 +2281,9 @@ discards_id
 #define BrefC_id 130
 #define BrefD_id 131
 #define Blim_id 132
+#define primary_fishery_id 133			/* Main fishery targeting a group - for use in assessment code */
 
-#define tot_prms 133 // total params
+#define tot_prms 134 // total params
 
 
 /******* Management model indices *******/
@@ -2318,6 +2318,9 @@ discards_id
 #define cumTACclosure_mgmt 10
 
 /******* Sampling model indices *******/
+/* Sampling and attribute id */
+#define sample_id 0
+#define attrib_id 1
 
 /* Sampling and assessment random numbers */
 #define startN_id 0
@@ -3673,8 +3676,6 @@ typedef struct
 	double **FISHERYprms;	  /**< Array of fisheries specific parameters */
 	double ***SP_FISHERYprms; /**< Array of species specific fisheries parameters */
 	//char **SP_FISHERYprmsName;	  /**< Array of species specific fisheries parameters names*/
-	int **Fisheries_Indices;  /**< ID mapping of fisheries ids to species specific fisheries ids */
-	int	**FisheriesID;		  /**< ID mapping of species specific fisheries ids to fisheries ids */
 	int	*SPid;				  /**< ID mapping of species ids to fisheries species ids */
 	int *SPtoCATid;			  /**< ID mapping of fisheries species ids to species ids */
 	int **sp_basket;		  /**< ID of species in basket */
@@ -3792,9 +3793,12 @@ typedef struct
 
 	/*@}*/
 
+	int			sample_now;		   /* flag indicating whether an sampling in this survey instance */
+	int			annual_assess;	   /* flag indicating whether time for annual calculation and output of indicators */
 	int			annual_sample;	   /* flag indicating whether an annual sample is being taken */
 	int			flagecosysassess;  /* flag indicating whether ecosystem indicators calculated */
 	int			flagobsdata;	   /* flag indicating whether observer data calculated */
+	int			flagareacorrect;   /* flag indicating whether to area correct biomass indices for sampling output */
 
 	double      totarea;           /* Total area sampled */
 	double      inshorearea;       /* Relative area modelled that is inshore */
@@ -3804,6 +3808,7 @@ typedef struct
 	int			samplediet;		   /* flag indicating whether sampled diet matrices are output */
 	int			ageout;			   /* flag indicating whether sample age info is output */
 
+	double		last_snap;		   /* time of last intensive sampling */
 	double      tassessstart;      /* time assessments should start */
 	double      tassessinc;        /* increment between assessments */
     double		teatassessinc;	   /* increment between "years of the stomach" */
@@ -3813,9 +3818,14 @@ typedef struct
 	double		maxfreq;		   /* Maximum frequency of patchy sampling */
     int         flaggen;      	   /* Whether generating or loading random number sequences */
     int         flagpatchy;        /* Whether using patchy sampling */
+    int         flagcont;	       /* Whether using continuous within year sampling for vertebrates */
     int         nsbox;      	   /* Number of sampling locations */
+	int         nsbox_i;      	   /* Number of sampling locations - intensive sampling */
+	int         nsbox_o;      	   /* Number of sampling locations - other (less intensive) sampling */
 	int         nfzones;    	   /* Number of fishing zones */
 	int         *nsboxes;   	   /* Identity of the sampling locations */
+	int         *nsboxes_intense;  /* Identity of the sampling locations */
+	int         *nsboxes_other;    /* Identity of the sampling locations */
 	int         K_num_tot_assess;  /* Total number of groups in the assessment model */
 	int			K_num_macrofauna;  /* Total number of macrofauna */
 	int			K_num_microfauna;  /* Total number of microfauna */
@@ -4261,6 +4271,7 @@ void	Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp);
 /* Fisheries related prototypes */
 void    Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
 void    Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp);
+void	Annual_Assess_Schedule(MSEBoxModel *bm, FILE *llogfp);
 void	Assess_resources(MSEBoxModel *bm, FILE *llogfp);
 void    FisheryActive(MSEBoxModel *bm, FILE *llogfp);
 void    Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS,

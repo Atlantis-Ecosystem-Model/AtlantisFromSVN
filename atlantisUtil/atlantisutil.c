@@ -51,7 +51,6 @@
 #include <atlantisutil.h>
 #include "atbiolUtil.h"
 
-
 int verbose = 0;
 int fishtest = 0;
 int killed = 0;
@@ -82,6 +81,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	logfp = NULL;
 	haltfp = NULL;
+
+#ifdef _STUDIO
+	_CrtSetDbgFlag(_CRTDBG_CHECK_ALWAYS_DF);
+#endif
 
     /* Clear the box model - this assumes that it doesn't
      * already contain valid data. If so, allocated memory should
@@ -219,6 +222,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 			strcat(bm->params,sa);
 		}
 	}
+
     if( do_physics ) {
 		char s[BMSLEN];
 		sprintf(s," -p %s",bm->physprmIfname);
@@ -239,7 +243,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     readRunParams(bm->runprmIfname,bm);
 
 	/* Read in the functional group parameters */
-	readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp);
+	if(readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
+		quit("Failed to find functional group file\n");
 
 	/* Open input netCDF file */
     fid = ncopen(bm->ncIfname,NC_NOWRITE);
@@ -457,11 +462,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
     hydro_init(bm);
 
-    printf("after hyrdo_init\n");
-
     /* Read the water and tracer source/sink data */
     sourcesink_init(bm);
-
+		
     /** Initialise the temperature and salinity inputs **/
     printf("Initialise temperature and salinity forcing\n");
 
@@ -969,10 +972,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 
 	bm->FC_HABITATlike = AllocInit2DArrayInt(bm->K_num_cover_types, bm->K_num_fisheries, 0);
 
-	// Not initialised.
-	bm->Fisheries_Indices = (int **)i_alloc2d(tot_target_id+2, bm->K_num_impacted_sp);
-	bm->FisheriesID = (int **)i_alloc2d(bm->K_num_fisheries, bm->K_num_impacted_sp);
-
 	bm->FISHERYtarget = AllocInit2DArrayInt(bm->K_num_fished_sp, bm->K_num_fisheries, 0);
 	bm->OldCumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
 	bm->OldEffort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
@@ -1013,22 +1012,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	/* Initialise fishery parameter arrays */
 
 	for(b=0; b<bm->K_num_fisheries; b++){
-
-		for(i=0; i<bm->K_num_impacted_sp; i++){
-			bm->FisheriesID[i][b] = No_such_fishery_id;
-		}
 		for(i=0; i<2; i++){
 			bm->TAC_trigger[b][i] = 0;
 		}
 		bm->TAC_trigger[b][triggered_scalar_id] = 1.0;
-	}
-
-	for(b=0; b<bm->K_num_impacted_sp; b++){
-		for(i=0; i<tot_target_id; i++){
-			bm->Fisheries_Indices[b][i] = No_such_fishery_id;
-		}
-		bm->Fisheries_Indices[b][tot_target_id] = 0;
-		bm->Fisheries_Indices[b][max_num_fc_id] = 1;
 	}
 
 	/* Set-up market arrays */
@@ -1542,8 +1529,6 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free2d(bm->Effort);
 	d_free3d(bm->Effort_hdistrib);
 	i_free2d(bm->FC_HABITATlike);
-	i_free2d(bm->Fisheries_Indices);
-	i_free2d(bm->FisheriesID);
 
 	/* These arrays are only allocated if the fisheries module is in use */
 	if(bm->flag_fisheries_on)
@@ -1714,6 +1699,7 @@ int readArray(double **values, int size, char *valueStr, FILE *fp, int entry_typ
 	{
 		printf("statedSize = %d\n", statedSize);
 		printf("readkeyprm_darray: Parameter array size format bad\n");
+		quit("");
 		return -1;
     }
 
@@ -1723,12 +1709,12 @@ int readArray(double **values, int size, char *valueStr, FILE *fp, int entry_typ
 		if(fscanf(fp,"%lf",&val) != 1 )
 		{
 			if ( i == 0 ) {
-				printf("readkeyprm_darray: Can't read any array values\n");
+				printf("readkeyprm_darray: Can't read any array values for %s\n", key);
 				return -1;
 			}
 			else {
 				// not enough values - fill remainder with last value */
-                printf("readkeyprm_darray: Filling to end of array with last value, %f\n", lastval);
+                printf("readkeyprm_darray: Filling to end of array %s with last value, %f\n", key, lastval);
                 for(; i<size; ++i)
 					(*values)[i] = lastval;
 				 break;
@@ -1806,6 +1792,7 @@ int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName)
 
 	for(index = 0; index < bm->K_num_tot_sp; index++)
 	{
+		//printf("%s vs %s\n", FunctGroupArray[index].groupCode, speciesName);
 		if(strcmp(FunctGroupArray[index].groupCode, speciesName) == 0)
 		{
 			return index;
@@ -1920,6 +1907,7 @@ int getFisheryIndex ( MSEBoxModel *bm, char *strPtr )
     else
         return getArrayIndex ( bm->fisheryNAME, bm->K_num_fisheries, strPtr );
 }
+
 
 void outputTracerData(MSEBoxModel *bm, FILE *logfp)
 {

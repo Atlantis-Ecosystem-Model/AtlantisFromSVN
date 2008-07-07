@@ -1362,7 +1362,7 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 		/* set flag values in wc and sm tracers */
 		sprintf(DiagVarname[id+numdiagvar].name, "%s", fstatnamelist[ij].name);
 
-		if(verbose > 1)
+		//if(verbose > 1)
 			fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
 
 	//	printf("Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);

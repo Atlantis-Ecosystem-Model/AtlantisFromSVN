@@ -36,7 +36,7 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
-void CalcNetworkInfo(MSEBoxModel *bm, int z)
+void CalcNetworkInfo(MSEBoxModel *bm, int z, int id)
 /* This calculates the network information for use by network indices
 Assumes no immigration, emigration for all groups despite the fact fish move around
 and plankton are advected as the production, consumption etc estimates come from within
@@ -71,8 +71,8 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 				case PSinv_id:  
 				case MBpred_id:  /* Phytoplankton and Microphytobenthos */
 					eatnetwk[j+1][z] = 0;
-					prodnetwk[j+1][z] = sampleprod[sp][z];
-					biomnetwk[j+1][z] = samplebiom[sp][z];
+					prodnetwk[j+1][z] = sampleprod[sp][z][id];
+					biomnetwk[j+1][z] = samplebiom[sp][z][id];
 					exportnetwk[j+1][z] = 0;
 					importnetwk[j+1][z] = 0.0;
 					break;
@@ -80,14 +80,14 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 				case ZMinv_id:
 				case ZLinv_id:
 				case ZGinv_id:  /* Zooplankton */
-					eatnetwk[j+1][z] = sampleeat[sp-2][z];
-					prodnetwk[j+1][z] = sampleprod[sp][z];
+					eatnetwk[j+1][z] = sampleeat[sp-2][z][id];
+					prodnetwk[j+1][z] = sampleprod[sp][z][id];
 					u = drandom(1.0, 3.0);
 					ge = u / 10.0;
 					pcalc = ge * eatnetwk[j+1][z];
 					if( pcalc < prodnetwk[j+1][z])
 						prodnetwk[j+1][z] = pcalc;
-					biomnetwk[j+1][z] = samplebiom[sp][z];
+					biomnetwk[j+1][z] = samplebiom[sp][z][id];
 					exportnetwk[j+1][z] = 0;
 					importnetwk[j+1][z] = 0.0;
 					break;	
@@ -102,24 +102,24 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 				case BMSpred_id:
 				case BMLpred_id:
 				case BMDpred_id: /* Cephalopods, prawns and benthos */
-					eatnetwk[j+1][z] = sampleeat[sp-2][z];
-					prodnetwk[j+1][z] = sampleprod[sp][z];
+					eatnetwk[j+1][z] = sampleeat[sp-2][z][id];
+					prodnetwk[j+1][z] = sampleprod[sp][z][id];
 					u = drandom(1.0, 3.0);
 					ge = u / 10.0;
 					pcalc = ge * eatnetwk[j+1][z];
 					if( pcalc < prodnetwk[j+1][z])
 						prodnetwk[j+1][z] = pcalc;
-					biomnetwk[j+1][z] = samplebiom[sp][z];
+					biomnetwk[j+1][z] = samplebiom[sp][z][id];
 					sp = SPAguildid[j] - CEPguild_id;
-					exportnetwk[j+1][z] = invstockinfo[fcatch_id][sp][z] / (zonearea[z] + TINY);
+					exportnetwk[j+1][z] = invstockinfo[fcatch_id][sp][z][id] / (zonearea[z] + TINY);
 					importnetwk[j+1][z] = 0.0;
 					break;	
 				case MApred_id:
 				case SGpred_id:  /* Macrophytes */
 					eatnetwk[j+1][z] = 0;
-					prodnetwk[j+1][z] = sampleprod[j][z];
-					biomnetwk[j+1][z] = samplebiom[j][z];
-					exportnetwk[j+1][z] = invstockinfo[fcatch_id][sp][z] / (zonearea[z] + TINY);
+					prodnetwk[j+1][z] = sampleprod[j][z][id];
+					biomnetwk[j+1][z] = samplebiom[j][z][id];
+					exportnetwk[j+1][z] = invstockinfo[fcatch_id][sp][z][id] / (zonearea[z] + TINY);
 					importnetwk[j+1][z] = 0.0;
 					break;
 				case FPLeatj_id:
@@ -200,15 +200,15 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 						aprop = pop_fraction[0][sp][z];
 						afprop = pop_fraction[1][sp][z];
 					}
-					eatnetwk[j+1][z] = stockinfo[seat_id][sp][z] * aprop;
-					prodnetwk[j+1][z] = stockinfo[sprod_id][sp][z] * aprop;
+					eatnetwk[j+1][z] = stockinfo[seat_id][sp][z][id] * aprop;
+					prodnetwk[j+1][z] = stockinfo[sprod_id][sp][z][id] * aprop;
 					u = drandom(1.0, 3.0);
 					ge = u / 10.0;
 					pcalc = ge * eatnetwk[j+1][z];
 					if( pcalc < prodnetwk[j+1][z])
 						prodnetwk[j+1][z] = pcalc;
-					biomnetwk[j+1][z] = stockinfo[sbiomass_id][sp][z] * aprop / (zonearea[z] + TINY);
-					exportnetwk[j+1][z] = stockinfo[stotcatch_id][sp][z] * afprop / (zonearea[z] + TINY);
+					biomnetwk[j+1][z] = stockinfo[sbiomass_id][sp][z][id] * aprop / (zonearea[z] + TINY);
+					exportnetwk[j+1][z] = stockinfo[stotcatch_id][sp][z][id] * afprop / (zonearea[z] + TINY);
 					importnetwk[j+1][z] = 0.0;
 					break;
 				case DLpred_id:
@@ -217,7 +217,7 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 				case DRsedpred_id:  /* Detritus - spreads carrion across the other detritus types */
 					eatnetwk[j+1][z] = 0;
 					prodnetwk[j+1][z] = 0;
-					biomnetwk[j+1][z] = samplebiom[sp][z] + DiscardFate[sp-DLinv_id] * samplebiom[DCinv_id][z];
+					biomnetwk[j+1][z] = samplebiom[sp][z][id] + DiscardFate[sp-DLinv_id] * samplebiom[DCinv_id][z][id];
 					exportnetwk[j+1][z] = 0;
 					importnetwk[j+1][z] = detrit_import[sp-DLinv_id][z];
 					respnetwk[j+1][z] = 0;

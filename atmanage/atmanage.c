@@ -564,7 +564,9 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 				TAC = (bm->TACamt[sp][fishery_id][now_id] * kg_2_mg) / bm->X_CN;
 				if(in_quota && (bm->TotCumCatch[sp][fishery_id] > TAC)){
 					bm->TAC_over[sp][fishery_id][0] = 1;
-					fprintf(llogfp,"time: %e, Cumulative catch of %s (%e) is over TAC (%e) for fishery %s\n", bm->dayt, bm->spNAME[sp], bm->TotCumCatch[sp][fishery_id], TAC, bm->fisheryNAME[fishery_id]);
+					
+					//fprintf(llogfp,"time: %e, Cumulative catch of %s (%e) is over TAC (%e) for fishery %s\n", bm->dayt, bm->spNAME[sp], bm->TotCumCatch[sp][fishery_id], TAC, bm->fisheryNAME[fishery_id]);
+					
 					taccount++;
 				}
 			}
@@ -710,7 +712,7 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 						flagTACparticipate = (int)(bm->FISHERYprms[nf][flagTACpartipcate_id]);
 						if(flagTACparticipate){
 							bm->TAC_over[sp][fishery_id][0] = 1;
-							fprintf(llogfp,"time: %e, Cumulative catch of %s (%e) is over common pool TAC (%e) for fisheries including %s\n", bm->dayt, bm->spNAME[sp], bm->TotCumCatch[sp][fishery_id], TAC, bm->fisheryNAME[fishery_id]);
+							//fprintf(llogfp,"time: %e, Cumulative catch of %s (%e) is over common pool TAC (%e) for fisheries including %s\n", bm->dayt, bm->spNAME[sp], bm->TotCumCatch[sp][fishery_id], TAC, bm->fisheryNAME[fishery_id]);
 							taccount++;					
 						}
 					}

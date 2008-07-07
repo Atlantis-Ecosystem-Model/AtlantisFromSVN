@@ -126,7 +126,7 @@ void InitDataArray(MSEBoxModel *bm)
 	biolbiom[DLsedinv_id][box] = average (mg m-2) labile detritus in sediment
 	biolbiom[DCsedinv_id][box] = average (mg m-2) carrion in sediment
 	biolbiom[DRsedinv_id][box] = average (mg m-2) refractory detritus in sediment
-	
+
 	biolprod[PLinv_id][box] = total production (mg m-2) diatoms in water column
 	biolprod[PSinv_id][box] = total production (mg m-2) picoplankton in water column
 	biolprod[DFinv_id][box] = total production (mg m-2) dinoflagellates in water column
@@ -411,9 +411,9 @@ values are read in and averaged or totalled ignoring depth structure.
                 biolbiom[CEPinv_id][b] += (bm->wctr[b][k][Cephalopod_N1_i] + bm->wctr[b][k][Cephalopod_N2_i]) * bm->boxes[b].dz[k];
                 biolbiom[PWNinv_id][b] += (bm->wctr[b][k][Prawn_N1_i] + bm->wctr[b][k][Prawn_N2_i]) * bm->boxes[b].dz[k];
 
- 
+
                 /** Stock and data - rest of observer data below in "sed" section **/
-                /* Large planktivores */
+                /* Vertebrates */
                 for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
                     if (FunctGroupArray[sp].isVertebrate == TRUE) {
                         for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
@@ -426,7 +426,7 @@ values are read in and averaged or totalled ignoring depth structure.
                 }
             }
 
-     
+
 
             if ( verbose > 2) {
                 if (bm->flagecosysassess) {
@@ -451,7 +451,7 @@ values are read in and averaged or totalled ignoring depth structure.
                         if(FunctGroupArray[sp].invert_type != RET_DET && FunctGroupArray[sp].invert_type != LAB_DET) {
                             switch (FunctGroupArray[sp].habitat_type) {
                             case WC:
-                                biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]] * bm->boxes[b].botz;
+                                biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
                                 break;
                             case SED:
                                 biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]] *  sed_dz;
@@ -471,7 +471,7 @@ values are read in and averaged or totalled ignoring depth structure.
                             switch (FunctGroupArray[sp].habitat_type) {
                             case WC:
 
-                                bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]] * bm->boxes[b].botz;
+                                bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
                                 break;
                             case SED:
                                 bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]] *  sed_dz;
@@ -486,16 +486,17 @@ values are read in and averaged or totalled ignoring depth structure.
                 }
 */
 
-                biolprod[PLinv_id][b] += bm->diagnost[b][FunctGroupArray[PLguild_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[PSinv_id][b] += bm->diagnost[b][FunctGroupArray[PSguild_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[DFinv_id][b] += bm->diagnost[b][FunctGroupArray[DFguild_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[ZSinv_id][b] += bm->diagnost[b][FunctGroupArray[ZSguild_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[ZMinv_id][b] += bm->diagnost[b][FunctGroupArray[ZMguild_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[ZLinv_id][b] += bm->diagnost[b][FunctGroupArray[ZLguild_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[ZGinv_id][b] += bm->diagnost[b][FunctGroupArray[ZGguild_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[CEPinv_id][b] += bm->diagnost[b][FunctGroupArray[CEPguild_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[PWNinv_id][b] += bm->diagnost[b][FunctGroupArray[PWNguild_id].prodnTracers[0]] * bm->boxes[b].botz;
-                biolprod[PBinv_id][b] += bm->diagnost[b][FunctGroupArray[PBguild_id].prodnTracers[0]] * bm->boxes[b].botz;
+
+                biolprod[PLinv_id][b] += bm->diagnost[b][FunctGroupArray[PLguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                biolprod[PSinv_id][b] += bm->diagnost[b][FunctGroupArray[PSguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                biolprod[DFinv_id][b] += bm->diagnost[b][FunctGroupArray[DFguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                biolprod[ZSinv_id][b] += bm->diagnost[b][FunctGroupArray[ZSguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                biolprod[ZMinv_id][b] += bm->diagnost[b][FunctGroupArray[ZMguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                biolprod[ZLinv_id][b] += bm->diagnost[b][FunctGroupArray[ZLguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                biolprod[ZGinv_id][b] += bm->diagnost[b][FunctGroupArray[ZGguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                biolprod[CEPinv_id][b] += bm->diagnost[b][FunctGroupArray[CEPguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                biolprod[PWNinv_id][b] += bm->diagnost[b][FunctGroupArray[PWNguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                biolprod[PBinv_id][b] += bm->diagnost[b][FunctGroupArray[PBguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
 
                 biolprod[MBinv_id][b] += bm->diagnost[b][FunctGroupArray[MBguild_id].prodnTracers[0]] * sed_dz;
                 biolprod[BBinv_id][b] += bm->diagnost[b][FunctGroupArray[BBguild_id].prodnTracers[0]] * sed_dz;
@@ -512,13 +513,13 @@ values are read in and averaged or totalled ignoring depth structure.
                 biolprod[BFFinv_id][b] += bm->diagnost[b][FunctGroupArray[BFFguild_id].prodnTracers[0]];
                 biolprod[BFDinv_id][b] += bm->diagnost[b][FunctGroupArray[BFDguild_id].prodnTracers[0]];
 
-                bioleat[PBeat_id][b] += bm->diagnost[b][FunctGroupArray[PBguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[ZSeat_id][b] += bm->diagnost[b][FunctGroupArray[ZSguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[ZMeat_id][b] += bm->diagnost[b][FunctGroupArray[ZMguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[ZLeat_id][b] += bm->diagnost[b][FunctGroupArray[ZLguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[ZGeat_id][b] += bm->diagnost[b][FunctGroupArray[ZGguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[CEPeat_id][b] += bm->diagnost[b][FunctGroupArray[CEPguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
-                bioleat[PWNeat_id][b] += bm->diagnost[b][FunctGroupArray[PWNguild_id].GrazingTracers[0]] * bm->boxes[b].botz;
+                bioleat[PBeat_id][b] += bm->diagnost[b][FunctGroupArray[PBguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                bioleat[ZSeat_id][b] += bm->diagnost[b][FunctGroupArray[ZSguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                bioleat[ZMeat_id][b] += bm->diagnost[b][FunctGroupArray[ZMguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                bioleat[ZLeat_id][b] += bm->diagnost[b][FunctGroupArray[ZLguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                bioleat[ZGeat_id][b] += bm->diagnost[b][FunctGroupArray[ZGguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                bioleat[CEPeat_id][b] += bm->diagnost[b][FunctGroupArray[CEPguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+                bioleat[PWNeat_id][b] += bm->diagnost[b][FunctGroupArray[PWNguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
 
                 bioleat[BBeat_id][b] += bm->diagnost[b][FunctGroupArray[BBguild_id].GrazingTracers[0]] * sed_dz;
                 bioleat[BOeat_id][b] += bm->diagnost[b][FunctGroupArray[BOguild_id].GrazingTracers[0]] * sed_dz;
@@ -535,8 +536,8 @@ values are read in and averaged or totalled ignoring depth structure.
                 for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
                     if (FunctGroupArray[sp].isVertebrate == TRUE) {
                         for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-                            biolVERTinfo[bprod_id][sp][cohort][b] += bm->diagnost[b][FunctGroupArray[sp].GrowthTracers[cohort]] * biolVERTinfo[bstocknums_id][sp][cohort][b] * bm->boxes[b].botz;
-                            biolVERTinfo[beat_id][sp][cohort][b] += bm->diagnost[b][FunctGroupArray[sp].EatTracers[cohort]] * bm->boxes[b].botz;
+                            biolVERTinfo[bprod_id][sp][cohort][b] += bm->diagnost[b][FunctGroupArray[sp].GrowthTracers[cohort]] * biolVERTinfo[bstocknums_id][sp][cohort][b] * (-1.0 * bm->boxes[b].botz);
+                            biolVERTinfo[beat_id][sp][cohort][b] += bm->diagnost[b][FunctGroupArray[sp].EatTracers[cohort]] * (-1.0 * bm->boxes[b].botz);
                         }
                     }
                 }

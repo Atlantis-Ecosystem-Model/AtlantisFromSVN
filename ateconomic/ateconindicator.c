@@ -41,6 +41,15 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 	/* Get overall catch value */
 	Total_Catch_Value(bm, llogfp);
 
+	/* Update profit and rent if appropriate (i.e. not annual check) */
+	if(bm->TofY){
+		Marginal_Profit_Calc(bm, llogfp);
+		Marginal_Rent_Calc(bm, llogfp);
+	}
+
+	fprintf(llogfp, "before Calculate economic indicators in Economic_Indicators  RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
+
+
 	/* Calculate economic indicators */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
@@ -69,8 +78,13 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
+	fprintf(llogfp, "after Calculate economic indicators in Economic_Indicators  RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
+
+	
 	/* Calculate overall quota value */
 	Total_Quota_Price(bm, llogfp);
+
+	fprintf(llogfp, "after Total_Quota_Price in Economic_Indicators  RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 
 	/* If appropriate, calculate profit margin dependent indicators */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -167,6 +181,7 @@ void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 				break;
 			}
 		}
+		
 
 		/* Assign the final value */
 		bm->SUBFLEET_ECONprms[nf][ns][eind] = ind_val; 
@@ -269,10 +284,10 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = fixed_cost + var_cost + unload_cost;
 	cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
 
-	//if(do_debug){
+	if(do_debug){
 		fprintf(llogfp,"Time: %e, %s-%d has cost_ind = %e fixed: %e, var: %e (cap: %e, fuel: %e, gear: %e, EffortSchedule: %e)\n",
 			bm->dayt, bm->fisheryNAME[nf], ns, bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id], fixed_cost, var_cost, capital_cost, fuel_cost, gear_cost, bm->EffortSchedule[nf][ns][bm->MofY][expect_id]);
-	//}
+	}
 
 	/* Overall CPUE */
 	if(bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] > 0)
@@ -386,6 +401,10 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			saleprice = bm->SP_FISHERYprms[spp_id][nf][saleprice_id];
 			current_catch = bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
 			gvp += saleprice * current_catch;
+
+			fprintf(llogfp,"Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n",
+				bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
+
 		} else {
 			/* Dan Holland fleet revenue calculation - uses area specific 
 			   prices and catches, across all subfleets. Use proportional
@@ -394,14 +413,21 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			*/
 			for(ij=0; ij<bm->nbox; ij++){
 				if(bm->boxes[ij].type != BOUNDARY){
-					gvp += bm->ECONexprice[nf][ns][sp][ij][expect_id] * bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id]
+					/* Only increment gvp if quota price not set to high_price (as that is an artificial
+					   penalty imposed to condition the model not an actual economic fee to be paid.
+
+					   Do this increment using market value ignoring quota pirces, this is not 100% 
+					   correct, but was getting ridiculous values if used the expected value
+				     */
+					//if(bm->QuotaAlloc[nf][ns][sp][quotaprice_id] < bm->high_price)
+					gvp += bm->ECONexprice[nf][ns][sp][ij][hist_id] * bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id]
 						* bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] / (bm->FISHERYprms[nf][nsubfleets_id] + small);
+
+						fprintf(llogfp,"Time: %e, box: %d, %s-%d %s mth: %d gvp: %e, price: %e, BBook: %e, Cumcatch: %e, nsub: %e\n",
+							bm->dayt, ij, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->MofY, gvp, bm->ECONexprice[nf][ns][sp][ij][expect_id], bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], bm->FISHERYprms[nf][nsubfleets_id]);
 				}
 			}
 		}
-
-		//fprintf(llogfp,"Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n",
-		//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
 
 		/* Magnitude of trading extent */
 		prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
@@ -416,7 +442,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 
 
 	/* Gross value */
-	bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id] = gvp;
+	bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id] += gvp;
 	
 	/* Management costs */
 	if(bm->MultiPlanEffort){
@@ -438,6 +464,8 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	/* Revenue per day */
 	lease_cost = bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id];
 	revenue = gvp - lease_cost - cost;
+
+	
 	bm->SUBFLEET_ECONprms[nf][ns][revenue_ind_id] = revenue / (bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] + small);
 
 	if(revenue < -1000000000.0){
@@ -475,11 +503,20 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	/* Index of average marginal profit (boat cash income), also calc per species in quota model */
 	bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id] = revenue;
 	bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id] += revenue;
+	if(nf == 0)
+	{
+		printf("gvp = %e\n", gvp);
+		printf("lease_cost = %e\n", lease_cost);
+		printf("cost = %e\n", cost);
 
-	//if(do_debug){
+		printf("bm->SUBFLEET_ECONprms[%d][%d][tot_cash_id] = %e\n", nf, ns, bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id]);
+		printf("revenus = %e\n", revenue);
+	}
+
+	if(do_debug){
 		fprintf(llogfp,"Time: %e %s-%d totcash: %e,	revenue: %e, gvp: %e, lease_cost: %e cost: %e\n", 
 			bm->dayt, bm->fisheryNAME[nf], ns, bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id], revenue, gvp, lease_cost, cost);
-	//}
+	}
 
 	/* Sale value of quota (lease price calculated in Total_Quota_Price() so not repeated here) */
 	/* Discards - calculated in Allocate_Catch() */

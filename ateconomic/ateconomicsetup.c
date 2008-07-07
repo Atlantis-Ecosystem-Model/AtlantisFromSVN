@@ -87,6 +87,7 @@ void setUpInputnames(MSEBoxModel *bm)
 	sprintf(EconIndicatorInputNames[betarev_id], "%s", "betarev");
 	sprintf(EconIndicatorInputNames[minprob_id], "%s", "minprob");
 	sprintf(EconIndicatorInputNames[down_time_id], "%s", "minDownTime");
+	sprintf(EconIndicatorInputNames[hold_capacity_id], "%s", "hold_capacity");
 
 }
 
@@ -188,7 +189,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Read fisheries parameters ***************************************************/
 	printf("Start reading economics parameters from %s.\n", economicsfile);
-	if (readModelEconParameter(bm, economicsfile) == FALSE){
+	if (readModelEconParameter(bm, economicsfile, llogfp) == FALSE){
 		fprintf(llogfp,"Error in economics parameter file !! \n");
 		quit("Error in economics parameter file !! \n");
 	}
@@ -292,6 +293,8 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				/* Initialise boatcatch - using average value per week in first month */
 				bm->QuotaAlloc[i][ns][sp][boatcatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (7.0 / 30.0);
 				bm->QuotaAlloc[i][ns][sp][cummonthcatch_id] = bm->BlackBook[i][ns][sp][0][hist_id];
+
+				//printf("bm->QuotaAlloc[%d][%d][%d][cummonthcatch_id] = %e\n", i, ns, sp, bm->QuotaAlloc[i][ns][sp][cummonthcatch_id]);
 				this_catch += bm->QuotaAlloc[i][ns][sp][boatcatch_id];
 			}
 			bm->SUBFLEET_ECONprms[i][ns][CurrentCatch_id] = this_catch;
@@ -302,6 +305,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 		}
 	}
+
 
 	/*Spatial CPUE */
 	for(i=0; i<bm->nbox; i++){
@@ -772,6 +776,10 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 
 					for(month=0; month<12; month++){
 						bm->MargRent[nf][ns][sp][month] = bm->MargProfit[nf][ns][sp][month] - rent_scale * bm->MargProfit[nf][ns][sp][month] / (bm->FISHERYprms[nf][nvessel_id] + small);
+
+						//fprintf(llogfp,"Time: %e, %s (%d) %s, mth: %d, MargProfit: %e, rent_scale: %e, nvessel: %e\n",
+						//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], month, bm->MargProfit[nf][ns][sp][month], rent_scale, bm->FISHERYprms[nf][nvessel_id]);
+
 					}
 				}
 			}
@@ -1149,7 +1157,7 @@ void readFisheryParam(MSEBoxModel *bm, FILE *fp, char *tag, int paramID, int che
  *  @param  filename: pointer to constant filename
  *
  *****************************************************************************/
-int readModelEconParameter(MSEBoxModel *bm, char *filename)
+int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 {
 	FILE	*infile;
 	int  nsubfleet = bm->K_num_subfleet;
@@ -1167,7 +1175,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	/* Those determining set-up and recording */
 	printf("Economics parameter file loading\n");
 	printf("0                                 100\n");
-	printf("*");
+	printf("*****");
 	fflush(stdout);
 
 	/* General economic fleet dynamics flags */
@@ -1215,11 +1223,10 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	/* Maximum number of licences the fishery can hold */
 	readFisheryParam(bm, infile, "_nlicence", nlicence_id, integer_check);
 
-
 	/* Vessel targeting considerations */
 	readFisheryParam(bm, infile, "_flagMultiSpEffort", flagMultiSpEffort_id, binary_check);
 
-	printf("**");
+	printf("********");
 	fflush(stdout);
 
 	/* Subfleet costs */
@@ -1236,7 +1243,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	bm->FUELprms[trend_coefft_id] = readEconValue(bm->ecotest, infile, no_checking, "fuel_trend_coefft");
 	bm->FUELprms[auto_coefft_id] = readEconValue(bm->ecotest, infile, no_checking, "fuel_auto_coefft");
 
-	printf("**");
+	printf("********");
 	fflush(stdout);
 
 	/* Quota reconciliation */
@@ -1282,10 +1289,10 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename)
 	bm->prop_within = readEconValue(bm->ecotest, infile, no_checking, "prop_within");
 	bm->prop_spareend = readEconValue(bm->ecotest, infile, no_checking, "prop_spareend");
 
-    printf("**");
+    printf("********");
 	fflush(stdout);
 
-	printf("* done \n");
+	printf("***** done \n");
 
 	/** Read Holland economic model specific parameters **/
 	if(!bm->MultiPlanEffort){

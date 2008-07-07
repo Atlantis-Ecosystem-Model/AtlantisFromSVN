@@ -219,8 +219,8 @@ void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE
 /* Update overlap between group and fisheries distributions */
 	if(bm->flag_fisheries_on){
 		Update_Habitat_Overlap(bm, pBox->n);
-	}
-   
+	}    
+
     /* Run biological process */
 	BioProcess(bm, pBox, dt, Yp, llogfp);
 
@@ -376,6 +376,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 			Ylocal[numwcvar+numdiagvar+k] = Y5[k];
 
 		totnumvar = numwcvar+numdiagvar+numfstatvar;
+		
 		diagstatvar = numwcvar;
 
 		/* Get sediment depth in case need it for fisheries statistics calculations */
@@ -691,11 +692,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	    else
 			local_Pool[ij] = Pool[ij];
 	    Netflux[ij] = 0.0;
-
-	}
+	}    
 	for (ij=diagstartvar; ij<numvar-numfstatvar; ij++) {
-
-
 		/* All diagnostic fluxes and flux pools are set to zero */
 		if((DiagFluxflag[ij-diagstartvar] == 1) || (bm->flagday && (!DiagFluxflag[ij-diagstartvar]) && (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
 
@@ -816,7 +814,6 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 		if(verbose > 1)
 			fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
 
-
 		/** Dynamic integration **/
 		/* Use one-step method to integrate all dynamic variables */
 		for (ij=0; ij<numdynvar; ij++) {
@@ -886,7 +883,6 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			}
 			/**/
 		}
-
 
 		/** Diagnostic integration **/
 		/* Use one-step method to integrate all diagnostic variables */

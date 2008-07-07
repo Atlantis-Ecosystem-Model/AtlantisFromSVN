@@ -204,6 +204,7 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 				spp_id = bm->SPid[sp];
 				if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 					continue;
+
 				bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] = bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] - bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id];
 				bm->MargRent[nf][ns][sp][bm->MofY] = bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id];
 
@@ -215,6 +216,37 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 				/* Calculate final utility */
 				bm->QuotaAlloc[nf][ns][sp][finalutility_id] = bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id]
 					- bm->QuotaAlloc[nf][ns][sp][quotaprice_id] * bm->QuotaAlloc[nf][ns][sp][leased_id];
+			}
+		}
+	}
+
+	return;
+}
+
+/******************************************************************************************
+Calculate total annual margin rent for each species
+*/
+void Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp)
+{
+	int sp = 0, nf = 0, ns = 0, spp_id = 0, month = 0;
+
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
+			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+				/* If no boats in the subfleet currently skip ahead */
+				if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
+					continue;
+				}
+				tot_marg_rent[nf][ns] = 0;
+				for(sp=0; sp<bm->K_num_fished_sp; sp++){
+					/* If can't catch the group skip ahead */
+					spp_id = bm->SPid[sp];
+					if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
+						continue;
+					for(month=0; month<12; month++){
+						tot_marg_rent[nf][ns] += bm->MargRent[nf][ns][sp][month];
+					}
+				}
 			}
 		}
 	}

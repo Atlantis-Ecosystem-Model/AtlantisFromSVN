@@ -49,7 +49,7 @@ Model  Parameters
 */
 
 /* Initialisation routines */
-int		readModelEconParameter(MSEBoxModel *bm, char *filename);
+int		readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp);
 
 double	readEconValue(int localecotest, FILE *infile, int entry_type, char *valueName);
 
@@ -66,6 +66,7 @@ void	Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp);
 void	Economic_Response(MSEBoxModel *bm, FILE *llogfp);
 void	Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp);
 void    Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp);
+void	Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp);
 void	Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp);
 void	Quota_trade(MSEBoxModel *bm, FILE *llogfp);
 void	Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp);

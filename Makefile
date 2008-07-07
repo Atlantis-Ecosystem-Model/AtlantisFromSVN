@@ -8,7 +8,7 @@ all:
 	$(MAKE) -C atFileConvert
 	$(MAKE) -C atlantisUtil
 	$(MAKE) -C atlantismain
-	
+
 clean:
 	$(MAKE) -C atassess clean
 	$(MAKE) -C atecology clean

@@ -516,6 +516,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 
 						eatthis = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage] * bm->refuge_status[prey][boxin][preyage] * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small);
 
+						
 						if(!(_finite(eatthis))){
 							printf("Time: %e, box-%d-%d %s-%d eating %e %s-%d (pEAT: %e, pSTOCK: %e, refuge_status: %e, sn: %e, rn: %e, den: %e, vol: %e, small: %e\n",
 								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrtstage, eatthis, bm->spNAME[prey], preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], bm->cell_vol, small);
@@ -527,6 +528,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 						ratio = eatthis / (availfish + small);
 
 						initratio = ratio;
+
 						step1 = grazedfish * ratio * bm->cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id] + small);
 
 						bm->VERT_PREYeaten[prey][preychrt] += step1;
@@ -590,8 +592,6 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 						for(fleet=0; fleet < bm->K_num_fisheries; fleet++){
 							step1 += bm->FCcaughttemp[prey][fleet][preychrt] * bm->pFLEET[guildcase][fleet];
 
-						
-
 							/*
 							if((_isnan(step1))){
 								fprintf(llogfp,"step1: %e, FCcaughttemp[%s][%s][%d]: %e, pFLEET[%s][%s]: %e\n",
@@ -602,23 +602,11 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 						eatthis = step1 * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) / (bm->cell_vol + small);
 						catch_available += eatthis;
 
-						//if(guildcase == PIN_id)
-						//{
-						//	fprintf(llogfp, "bm->FCcaughttemp[prey][fleet][preychrt] = %.14e\n", bm->FCcaughttemp[prey][fleet][preychrt]);
-						//	fprintf(llogfp, " bm->pFLEET[guildcase][fleet] = %.14e\n", bm->pFLEET[guildcase][fleet]);
-
-						//	fprintf(llogfp, "step1 = %.14e\n", step1);
-						//	
-						//}
-
-						/**/
 						if(!(_finite(*availcatch))){
 
 							fprintf(llogfp,"availcatch: %e, prey: %s, preychrt: %d, step1: %e, bm->cell_vol: %e, preySN: %e, preyRN: %e\n",
 								*availcatch, bm->spNAME[prey], preychrt, step1, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id]);
 						}
-
-						
 						/**/
 					}
 				}

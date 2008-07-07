@@ -579,6 +579,8 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
 		for(b=0; b<bm->nbox; b++){
 			for(k=0; k<bm->wcnz; k++){
 				bm->wctr[b][k][i] = val[b][k];
+
+				//printf("bm->tinfo[i].name = %s, bm->wctr[%d][%d][%d] = %.14f\n", bm->tinfo[i].name, b, k, i, bm->wctr[b][k][i]);
 				
 			//	printf("bm->tinfo[i].name = %s, bm->wctr[%d][%d][%d] = %.14f\n", bm->tinfo[i].name, b, k, i, bm->wctr[b][k][i]);
 			}

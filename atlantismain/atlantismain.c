@@ -114,7 +114,6 @@ int main(int argc, char *argv[]) {
    // int i;
 	//FILE *fp;
 
-
 	//double next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
 	int nummigsp;// = bm->K_num_vert_sp + K_num_migrating_inverts;
@@ -219,7 +218,7 @@ int main(int argc, char *argv[]) {
 
 			/* Increment output time */
 			while( bm.tout < bm.t + bm.dt/2.0 )
-			bm.tout += bm.toutinc;
+				bm.tout += bm.toutinc;
 		}
 
 		/* Write fisheries output if necessary */
@@ -257,8 +256,12 @@ int main(int argc, char *argv[]) {
 			printf("Call doing assessment \n");
 
 		/* Do assessments if required */
-		if( do_assess )
+		if( do_assess ){
+			if( (bm.TofY == 0) && bm.flagday)
+				Annual_Assess_Schedule(&bm, logfp);
 			Assess_resources(&bm, logfp);
+		}
+
 
 		/* Annual fisheries management decisions (TACS and seasonal closure dates)
 		- has to occur after migrations as that's when total biomasses calculated
@@ -266,7 +269,7 @@ int main(int argc, char *argv[]) {
 		if(verbose > 1)
 			printf("Annual management and economics \n");
 
-		if( bm.TofY == 0 && bm.flagday){
+		if( (bm.TofY == 0) && bm.flagday){
 
 			if(verbose > 1)
 				printf("Call annual fisheries, management and economics related things (if appropriate)\n");
@@ -290,6 +293,7 @@ int main(int argc, char *argv[]) {
 
 			if( bm.flagecon_on )
 				Economics(&bm, logfp);
+
 			Total_effort(&bm, logfp);
 
 			/* To increase speed in debugging use this to provide fisheries with catches
@@ -302,7 +306,7 @@ int main(int argc, char *argv[]) {
 
 		if( do_biology ) {
 		/* Annual biological events such as spawning and migration dates set */
-			if( bm.TofY == 0 && bm.flagday){
+			if( (bm.TofY == 0) && bm.flagday){
 
 				if(verbose > 1)
 					printf("Call annual biological activities");
@@ -313,7 +317,6 @@ int main(int argc, char *argv[]) {
 			if(verbose > 1)
 				printf("Call migration of vertebrates\n");
 
-	
 			/* Do any maturity updating */
 			Update_Invert_Cohorts(&bm, logfp);
 			Update_Aged_Cohorts(&bm, logfp);
@@ -327,8 +330,7 @@ int main(int argc, char *argv[]) {
 				TestFishTotal(&bm, newwctr, use_bm, "After vertebrate movement", logfp);
 			}
 
-
-			TotalAbundance(&bm, bm.dt, 0, logfp);
+			TotalAbundance(&bm, bm.dt, 0, logfp);      
 
 			if(verbose > 1)
 				printf("Call migration of invertebrates\n");
@@ -355,6 +357,7 @@ int main(int argc, char *argv[]) {
 							newwctr[b][k][n] = yp[k][n];
 						}
 					}
+
 					for(k=0; k<bm.boxes[b].sm.nz; k++){
 						for(n=0; n<bm.ntracer; n++){
 							newsedtr[b][k][n] = yp[wcnz+k][n];
@@ -401,9 +404,8 @@ int main(int argc, char *argv[]) {
 				sizeof(FPTYPE)*bm.nbox*bm.wcnz*bm.ntracer);
 		memcpy(bm.sedtr[0][0],newsedtr[0][0],
 				sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
-
-		
-		/* Perform any necessary vertical geometry adjustments */
+  
+		/* Perform any necessary vertical geometry adjustments */		
 
 		vertgeom(&bm,logfp);
 
@@ -435,8 +437,6 @@ int main(int argc, char *argv[]) {
 			rit++;
 		}
 		*/
-
-		//quit("");
 
     }
 

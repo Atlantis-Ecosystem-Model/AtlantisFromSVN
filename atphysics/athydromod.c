@@ -45,6 +45,8 @@ void    close_hydro(MSEBoxModel *bm);
 	Read in the information about the hydrodynamic model files.
 	This function does not actually read in the model data, it just reads
 	information from the force input file about the model input files.
+	Memory for the hydro file names are allocated.
+	The first hydro file is opened and the first chunk of data is read in.
 */
 void hydro_init(MSEBoxModel *bm)
 {
@@ -106,7 +108,7 @@ void get_hydro(MSEBoxModel *bm)
     //int b, k, d;
 	long offset = 0;
     long stepnum = bm->hd.nextrec;
-
+	
     ncopts = NC_VERBOSE | NC_FATAL;
 
     /* Have we finished this file? */
@@ -116,6 +118,7 @@ void get_hydro(MSEBoxModel *bm)
 		bm->hd.curfile = (bm->hd.curfile+1)%bm->hd.nfiles;
 		open_hydro(bm,bm->hd.fname[bm->hd.curfile]);
 		stepnum = bm->hd.nextrec;
+
     }
 
 	/* Is the requested data already in the memory buffers? */
@@ -144,6 +147,7 @@ void get_hydro(MSEBoxModel *bm)
 
 		bm->hd.bufstart = stepnum;
 		bm->hd.bufend = stepnum + count[0] - 1;
+
 	}
 
 
@@ -153,16 +157,20 @@ void get_hydro(MSEBoxModel *bm)
     bm->hd.b = bm->hd.bbuf[offset];
     bm->hd.k = bm->hd.kbuf[offset];
 
-	/* Debug check to see what exchanges are read in *
-	for(b=0; b<bm->nbox; b++){
-		for(k=0; k<bm->wcnz; k++){
-			for(d=0; d<bm->hd.dsize; d++){
-				printf("box%d-k%d (nz: %d vs numlayer: %d), bm->hd.exch[%d][%d][%d]: %.12f, bm->hd.b[b][k][d]: %ld\n",
-					b, k, bm->boxes[b].nz, bm->boxes[b].numlayers, b, k, d, bm->hd.exch[b][k][d], bm->hd.b[b][k][d]);
+	/* Debug check to see what exchanges are read in */
+	/*if(bm->t/ 86400.0 > 580)
+	{
+		int b, k, d;
+		for(b=0; b<bm->nbox; b++){
+			for(k=0; k<bm->wcnz; k++){
+				for(d=0; d<bm->hd.dsize; d++){
+					printf("box%d-k%d (nz: %d vs numlayer: %d), bm->hd.exch[%d][%d][%d]: %.12f, bm->hd.b[b][k][d]: %ld\n",
+						b, k, bm->boxes[b].nz, bm->boxes[b].numlayers, b, k, d, bm->hd.exch[b][k][d], bm->hd.b[b][k][d]);
+				}
 			}
 		}
-	}
-	*/
+	}*/
+	/* */
     /* Store hydrodynamic time value */
     bm->hd.t = bm->hd.tbuf[offset] + bm->hd.dt/2.0;
 
@@ -177,7 +185,8 @@ void get_hydro(MSEBoxModel *bm)
 /* Maximum amount of memory to allocate for exchange values */
 #define MAXBUFMEM (2L*1024L*1024L)
 
-/** Routine to open a hydrodynamic input file and check
+/** 
+ *	/brief Routine to open a hydrodynamic input file and check
  * that it has appropriate structure.
  *
  *	@param bm - box model

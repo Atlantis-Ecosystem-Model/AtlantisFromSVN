@@ -96,6 +96,9 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->dayt > 0)
 		Allocate_Catch(bm, llogfp);
 
+
+	fprintf(llogfp, "After Allocate Catch RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
+
 	/** Coarse scale economic decisions 
 	 Roughly monthly level calculations, some part of quota calulations, but
 	 also seasonal-level effort allocation decisions
@@ -103,19 +106,35 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Call indicator calculations */
 	if((!bm->TofY || bm->newmonth) && bm->flagday){
+		fprintf(llogfp, "before  Economic_Indicators RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 		Economic_Indicators(bm, llogfp);
+		fprintf(llogfp, "after Economic_Indicators RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
+
 		Update_Econ_Indx(bm, llogfp);
+
+		fprintf(llogfp, "after Update_Econ_Indx RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
+
+
 
 		/* Update other economic and social concerns - not needed in first month as already done
 		in Annual_Economics()
 		*/
 		if(bm->TofY)
 			Economic_Response(bm, llogfp);
+
+
+		fprintf(llogfp, "after Economic_Response RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
+
+
 	}
+
+	fprintf(llogfp, "before Monthly_Effort_Schedule RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 
 	/* Allocate effort accordingly */
 	if(bm->newmonth && bm->flagday)
 		Monthly_Effort_Schedule(bm, llogfp);
+
+	fprintf(llogfp, "after Monthly_Effort_Schedule RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 
 	/** Fine scale economic decisions 
 	 Quota trading happens at this scale, time scale is typically about one week 
@@ -132,9 +151,13 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 		trip_on = 0 ;
 	}
 
+
 	if((trip_on || bm->newweek) && bm->flagday){
+		fprintf(llogfp, "Before Quota_trade RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
+
 		Quota_trade(bm, llogfp);
 
+		fprintf(llogfp, "Before Allocate_Final_Effort RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 		/** Calculate final realised effort allocation **/
 		Allocate_Final_Effort(bm, llogfp);
 	}

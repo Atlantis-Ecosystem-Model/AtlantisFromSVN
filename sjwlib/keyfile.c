@@ -115,6 +115,7 @@ int skipToKeyEnd(FILE *fp, char *key)
     do {
 	fpos = ftell(fp);
 	s = fgets(buf,MAXLINELEN,fp);
+
 	if( s==NULL && !rewound ) {
 	    fpos = 0L;
 	    fseek(fp,fpos,0);
