@@ -1,4 +1,3 @@
-
 /*******************************************************************//**
 \file
 \brief Routine to read sampling model parameters.
@@ -101,22 +100,36 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
     readkeyprm_d(fp,"tassessinc",&bm->tassessinc);
 	/* Year of the stomach record increment */
     readkeyprm_d(fp,"teatassessinc",&bm->teatassessinc);
-	/* Whether using patchy sampling */
-    readkeyprm_i(fp,"flaggen",&bm->flaggen);
 	/* Whether generating or loading sampling frequency */
+    readkeyprm_i(fp,"flaggen",&bm->flaggen);
+	/* Whether using patchy sampling */
     readkeyprm_i(fp,"flagpatchy",&bm->flagpatchy);
+	/* Whether using patchy sampling */
+    readkeyprm_i(fp,"flagcont",&bm->flagcont);
 	/* Minimum patchy sampling record increment */
     readkeyprm_d(fp,"minfreq",&bm->minfreq);
+
+	if(bm->minfreq < bm->tassessinc)
+		bm->minfreq = bm->tassessinc;
+
 	/* Maximum patchy sampling record increment */
     readkeyprm_d(fp,"maxfreq",&bm->maxfreq);
 	/* Whether doing ecosystem assessments or not */
     readkeyprm_i(fp,"flagecosysassess",&bm->flagecosysassess);
-    /* Number of fishing zones */
+	/* Whether have observer data or not */
+	readkeyprm_i(fp,"flagobsdata",&bm->flagobsdata);
+	/* Whether have observer data or not */
+	readkeyprm_i(fp,"flagareacorrect",&bm->flagareacorrect);
+	/* Number of fishing zones */
 	readkeyprm_i(fp,"nfzones",&bm->nfzones);
 	/* Number of sampling boxes */
-	readkeyprm_i(fp,"nsbox",&bm->nsbox);
+	readkeyprm_i(fp,"nsbox_i",&bm->nsbox_i);
+	readkeyprm_i(fp,"nsbox_o",&bm->nsbox_o);
 	/* Critical depth split for inshore-offshore division */
 	readkeyprm_d(fp,"crit_depth",&bm->cdz);
+
+	bm->nsbox = bm->nsbox_i;
+	bm->last_snap = 0;
 
 	/* Number of groups in the model */
 	readkeyprm_i(fp,"K_num_tot_assess",&bm->K_num_tot_assess);
@@ -190,11 +203,12 @@ void readSpParamsAccess(MSEBoxModel *bm, FILE *fp, char *str, int paramID)
 void readAssessParams2nd(char *name, MSEBoxModel *bm)
 {
     FILE *fp;
-	int b, indx, counter;
+	int b, indx, counter, needobs;
 	char	str[50];
 	char   *InOffshore = "InOffshore";
 	char   *zs = "zones";
-	char   *ns = "sites";
+	char   *nssi = "sites_intense";
+	char   *nsso = "sites_other";
 	char   *li_a = "li_a";
 	char   *li_b = "li_b";
 	char   *li_start = "li_start";
@@ -221,7 +235,8 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 
 	/* Create local vectors */
 	double *zsi = d_alloc1d(bm->nbox);
-	double *nsi = d_alloc1d(bm->nsbox);
+	double *nsii = d_alloc1d(bm->nsbox_i);
+	double *nsoi = d_alloc1d(bm->nsbox_o);
 	double *llprms = d_alloc1d(bm->K_num_vert_sp);
 	double *ffprms = d_alloc1d(bm->K_num_fisheries);
 	double *ddprms = d_alloc1d(bm->nfzones);
@@ -248,10 +263,16 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 			quit("readAssess: The sampling (monitoring) Zones must be numbered beginning with 1 not 0, please re-number the zones array in the assess (sampling) prm file\n");
 		bm->boxes[b].zone = (int)(zsi[b]);
 	}
-	counter = bm->nsbox;
-	readkeyprm_darray_checked(fp,0,ns,&nsi,&counter,bm->nsbox);
-	for(b=0; b<bm->nsbox; b++){
-		bm->nsboxes[b] = (int)(nsi[b]);
+	counter = bm->nsbox_i;
+	readkeyprm_darray_checked(fp,0,nssi,&nsii,&counter,bm->nsbox_i);
+	for(b=0; b<bm->nsbox_i; b++){
+		bm->nsboxes_intense[b] = (int)(nsii[b]);
+		bm->nsboxes[b] = (int)(nsii[b]);
+	}
+	counter = bm->nsbox_o;
+	readkeyprm_darray_checked(fp,0,nsso,&nsoi,&counter,bm->nsbox_o);
+	for(b=0; b<bm->nsbox_o; b++){
+		bm->nsboxes_other[b] = (int)(nsoi[b]);
 	}
 	/* Flag indicating whether box inshore or offshore */
 	counter = bm->nfzones;
@@ -393,9 +414,14 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 
 	counter = bm->K_num_vert_sp;
 	readkeyprm_darray_checked(fp,no_checking,nsample,&llprms,&counter,bm->K_num_vert_sp);
+	needobs = 0;
 	for(b=0; b<bm->K_num_vert_sp; b++){
 		samplesize[b] = (int)(llprms[b]);
+		if(samplesize[b] > 0)
+			needobs = 1;
 	}
+	if(needobs && (!bm->flagobsdata))
+		warn("Have flagobsdata = 0, but also have non zero vertebrate sample sizes, this means you will have fisheries independent data but no catchnum data\n");
 
 	if( verbose )
 		printf("Read in vertebrate length-weight relationship parameteres\n");
@@ -531,7 +557,8 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 
 	/* Free local vectors */
 	d_free1d(zsi);
-	d_free1d(nsi);
+	d_free1d(nsii);
+	d_free1d(nsoi);
 	d_free1d(llprms);
 	d_free1d(ffprms);
 	d_free1d(ddprms);

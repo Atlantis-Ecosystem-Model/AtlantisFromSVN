@@ -71,7 +71,7 @@ void at_addToHash(HashArrayStruct *arrayStrings, int size, int index, hash *hash
     int i;
 
     if (index != size)
-        quit("at_AddToHash %s  - index != size", str);
+        quit("at_AddToHash %s  - index (%d) != size (%d)", str, index, size);
 
     for (i = 0; i < size; i++) {
         hash_add(hash_fp, arrayStrings[i].paramString, i);

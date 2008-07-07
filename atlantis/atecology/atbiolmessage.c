@@ -106,8 +106,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
         call_type = 0;
         flagstockout = 2;
     }
-    
-    
 
     /* Biomass info needed for effort management */
     if (bm->need_pops) {
@@ -179,15 +177,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 								sn = FunctGroupArray[sp].structNTracers[n];
 								rn = FunctGroupArray[sp].resNTracers[n];
 								den = FunctGroupArray[sp].NumsTracers[n];
-
-
-								//if(sp == FPS_id)
-								//{
-								//	fprintf(llogfp, "bm->boxes[%d].tr[%d][sn] = %.14f\n", ij, k, bm->boxes[ij].tr[k][sn]);
-								//	fprintf(llogfp, "bm->boxes[%d].tr[%d][rn] = %.14f\n", ij, k, bm->boxes[ij].tr[k][rn]);
-								//	fprintf(llogfp, "bm->boxes[%d].tr[%d][%d] = %.14f\n", ij, k, den, bm->boxes[ij].tr[k][den]);
-
-								//}
 
                                 bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
                                 tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den]);
@@ -403,7 +392,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             }
         }
 
-		
 
         if (flagstockout)
             Check_Gape(bm,llogfp);

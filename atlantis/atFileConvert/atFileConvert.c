@@ -59,13 +59,9 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
     while ( fgets ( buf, buflen, inputFP ) != NULL )
     {
         strcpy ( tempBuf, buf );
-
-		//printf("buf = %s\n", buf);
-		//quit("");
-
         ch = tempBuf[0];
 
-		if(!isalpha(ch)){
+		if(!isalpha(ch)){	
 			fprintf ( outputFP, "%s", buf );
 			fflush ( outputFP);
 			continue;
@@ -79,8 +75,7 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 
 			// Get the first token in the line.
 			varStr = strtok ( tempBuf, seps );
-			//printf("varStr = %s\n", varStr);
-			//quit("");
+
 
 
 			if ( currentRegEx != -1 ){

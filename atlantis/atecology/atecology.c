@@ -310,7 +310,6 @@ void WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep,
 
 	/* Initialise diagnostic tracer */
 	if(it_count == 1){
-	
 		Pool[DiagNGain_i] = 0;
 		Pool[DiagNLoss_i] = 0;
 		Pool[DiagNFlux_i] = 0;
@@ -657,6 +656,12 @@ Vertebrate fisheries and bycatch
 								guildcat = bm->SPtoCATid[guild];
 
 								bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
+
+								/*if(guild == FVD_id && bm->current_box == 1 && nf == 0)
+								{
+									fprintf(llogfp, "time : %e, cohort %d, bm->FishingResults[nf][CatchAtAge_result_id] = %e\n", bm->dayt, cohort,  bm->FishingResults[nf][CatchAtAge_result_id]);
+									fprintf(llogfp, "bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] = %e\n", bm->Catch[bm->current_box][guildcat][nf][bm->current_layer]);
+								}*/
 								bm->FCcaughttemp[guild][nf][cohort] += bm->FishingResults[nf][CatchAtAge_result_id];
 								bm->SizeCatch[guild][cohort][nf][bm->current_box] += bm->FishingResults[nf][CatchAtAge_result_id];
 								bm->SizeDiscard[guild][cohort][nf][bm->current_box] += bm->FishingResults[nf][DiscardsAtAge_result_id];
@@ -1776,6 +1781,7 @@ Detrital Silica in water colun
 		+ MBlysis + bm->INVERT_PREYeaten[MBinv_id]) * X_SiN;
 	bm->DebugFluxInfo[DSiguild_id][loss_id] = r_DSi * DSi;
 
+	
 	if(it_count == 1){
 /**
 Carcasses in the water column
@@ -1877,7 +1883,7 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 				}
 			}
 
-
+			
 			/* Set the NETFLUX values */
 			for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
 				if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
@@ -1888,6 +1894,7 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 					}
 				}
 			}
+
 			
 		} else {
 
@@ -2873,7 +2880,7 @@ Diagnostic variables and ecological indicators
 			Pool[DiagNGain_i] = bm->DebugFluxInfo[bm->which_check][gain_id] * dtsz;
 			Pool[DiagNLoss_i] = bm->DebugFluxInfo[bm->which_check][loss_id] * dtsz;
 			Pool[DiagNFlux_i] = (bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) * dtsz;
-		
+
 		} else {
 			Pool[DiagNGain_i] += bm->DebugFluxInfo[bm->which_check][gain_id] * dtsz;
 			Pool[DiagNLoss_i] += bm->DebugFluxInfo[bm->which_check][loss_id] * dtsz;

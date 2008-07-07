@@ -135,7 +135,7 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
 		}
 	}
 
-	CalculateTrophicLevels(bm, TL, inshorediet, offshorediet, totareadiet);
+	CalculateTrophicLevels(bm, TL, inshorediet, offshorediet, totareadiet, ofp);
 
 	return;
 
@@ -387,7 +387,7 @@ void Multinomial(int n, double *p, int **count, int m, int pred)
 }
 
 void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet, 
-							double **totdiet)
+							double **totdiet, FILE *ofp)
 /* Routine to calculate trophic levels for the various groups 
 calculated as TLi = 1+sum_over_j(DCij .* TLj)
 Note TLplant = 1, TLdetrit = 1
@@ -456,8 +456,9 @@ Assumes coefftmat[pred][prey] and diet[pred][prey]
 			coefftmat[i][j] = 0.0;
 	}
 	for(i=0; i<bm->K_num_live; i++){
-		for(j=0; j<bm->K_num_tot_assess; j++)
+		for(j=0; j<bm->K_num_tot_assess; j++){
 			coefftmat[i][j] = -totdiet[i][j];
+		}
 		coefftmat[i][i] = 1.0 - totdiet[i][i];
 	}
 
@@ -470,8 +471,9 @@ Assumes coefftmat[pred][prey] and diet[pred][prey]
 	Ludecomp(coefftmat,bm->K_num_tot_assess,permpivot,&ans);
 	Lubacksub(coefftmat,bm->K_num_tot_assess,permpivot,rhsmat);
 	
-	for(i=0; i<bm->K_num_tot_assess; i++)
+	for(i=0; i<bm->K_num_tot_assess; i++){
 		tl[2][i] = rhsmat[i];
+	}
 
 	return;
 }

@@ -37,6 +37,17 @@
 void Economic_Response(MSEBoxModel *bm, FILE *llogfp)
 {
 	
+	/* So don't get divergence in reporting of statistics between 
+	   different economic models do some updating and reporting here
+	   (Otherwise end up with monthly total marginal rent recorded
+	   in one model and annual values in other models)
+
+	  Update Profits and Rents
+   */
+
+	Marginal_Profit_Calc(bm, llogfp);
+	Marginal_Rent_Calc(bm, llogfp);
+	
 	/* Economic decision - decide on target groups could be done here,
 	   but currently done in Annual_Effort_Schedule
 	
@@ -163,7 +174,7 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
  *****************************************************************************/
 void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 {
-	double max_marg_rent = 0, overal_tot_marg_rent = 0, tot_net_return1 = 0, avg_net_return1 = 0,
+	double max_marg_rent = 0, tot_net_return1 = 0, avg_net_return1 = 0,
 		final_net_return1 = 0, resale1 = 0, crew_size = 0, final_VNR1 = 0, p_decom = 0, switch_cost = 0, p_md = 0,
 		p_switch = 0, rndnum = 0, totportweight = 0, totmarketwgt = 0, marketwgt = 0, rndnum2 = 0, step2 = 0,
 		new_cost = 0, p_new = 0, overshot = 0, months_of_debt = 0, bank_vault = 0, prop_buyback = 0, final_VNR = 0,
@@ -209,9 +220,6 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	/** Update rents **/
-	Marginal_Profit_Calc(bm, llogfp);
-
 	/** Boats leaving or entering the fishery - based on models by Thebaud et al 2006 and Guyader 2002 */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
@@ -222,7 +230,6 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 
 			bm->FISHERYprms[nf][nvessel_id] = 0;
 			max_marg_rent = 0;
-			overal_tot_marg_rent = 0;
 			best_subfleet[nf] = -1;
 			tot_net_return0 = 0;
 			tot_net_return1 = 0;
@@ -233,24 +240,9 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 				if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
 					continue;
 				}
-				/* First find current net returns over a year to the fishery - assume
-				   carries into future at this rate.
+				/* Use current net returns (tot_marg_rent) over a year to the fishery as 
+				   assumed rate of returns into future.
 				*/
-				tot_marg_rent[nf][ns] = 0;
-				for(sp=0; sp<bm->K_num_fished_sp; sp++){
-					/* If can't catch the group skip ahead */
-					spp_id = bm->SPid[sp];
-					if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
-						continue;
-					for(month=0; month<12; month++){
-						tot_marg_rent[nf][ns] += bm->MargRent[nf][ns][sp][month];
-
-						if(do_debug){
-							fprintf(llogfp,"Time: %e, %s-%d tot_marg_rent: %e, MargRent[%s][%d]: %e\n",
-								bm->dayt, bm->fisheryNAME[nf], ns, tot_marg_rent[nf][ns], bm->spNAME[sp], month, bm->MargRent[nf][ns][sp][month]);
-						}
-					}
-				}
 
 				/* Find the net returns for use in relative probabilties below */
 				net_return[nf][ns][immed_id] = 0;
@@ -290,15 +282,15 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 				final_VNR = final_VNR0 - final_VNR1;
 				p_decom = 1.0 / (1.0 + exp(-final_VNR));
 
-				fprintf(llogfp,"Time: %e, %s-%d p_decom: %e, finalVNR: %e, final_VNR1: %e, finNetReturn1: %e resale1: %e, final_VNR0: %e, finNetReturn0: %e resale0: %e, tot_marg_rent: %e\n",
-					bm->dayt, bm->fisheryNAME[nf], ns, p_decom, final_VNR, final_VNR1, final_net_return1, resale1, final_VNR0, final_net_return0, resale0, tot_marg_rent[nf][ns]);
+				//fprintf(llogfp,"Time: %e, %s-%d p_decom: %e, finalVNR: %e, final_VNR1: %e, finNetReturn1: %e resale1: %e, final_VNR0: %e, finNetReturn0: %e resale0: %e, tot_marg_rent: %e\n",
+				//	bm->dayt, bm->fisheryNAME[nf], ns, p_decom, final_VNR, final_VNR1, final_net_return1, resale1, final_VNR0, final_net_return0, resale0, tot_marg_rent[nf][ns]);
 				
 				/* Switching probability */
 				switch_cost = bm->SUBFLEET_ECONprms[nf][ns][switch_cost_id];
 				final_VNR = bm->switch_return_coefft * final_net_return1 - bm->switch_coefft * switch_cost - bm->decom_crew_coefft * crew_size;
 				p_switch = 1.0 / (1.0 + exp(-final_VNR));
 
-				fprintf(llogfp,"Time: %e, p_switch: %e, finalVNR: %e\n", bm->dayt, p_switch, final_VNR);				
+				//fprintf(llogfp,"Time: %e, p_switch: %e, finalVNR: %e\n", bm->dayt, p_switch, final_VNR);				
 
 				/* Supplementing probability - where those that can used mixed gears */
 				p_flexgear = 0;
@@ -831,6 +823,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 	if(verbose > 1)
 		printf("Allocating catch to subfleets\n");
 				
+	fprintf(llogfp, "time: %e, bm->Catch[1][FVD_id][0][0]] = %e\n", bm->dayt, bm->Catch[1][FVD_id][0][0]);
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
 
@@ -874,6 +867,9 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 									/* Get relative contribution due to this subfleet (the SpatialBlackBook current
 									   entry here is the normalised value so that over the sum of the boxes and
 									   subfleets get total value without double counting).
+
+									   As catch stored at per-box level then bm->SpatialBlackBook is relative
+									   contribution by each subfleet.
 									*/
 									thisspcatch = sp_catchkg * bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id];
 									thiscatch = target_scale * thisspcatch;
@@ -881,18 +877,20 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 									totcatch += thiscatch; 
 									tottotcatch += thisspcatch;
 									RegCatch[nf][ns][nreg][sp] += thisspcatch;
-									/*
-									if(do_debug){
-											fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, totthisspcatch: %e (%e), thisspcatch: %e, sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
-											bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, b, ij, totthisspcatch, oldspcatch, thisspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->spNAME[nid], bm->Catch[b][sp][nf][ij], bm->X_CN, mg_2_kg, target_scale, tottotcatch);
-									}
-									*/
+									//if(nf == 9 && ns == 0 && nreg == 0 && sp == 23)
+									//	fprintf(llogfp, "in Allocate Catch: RegCatch[%d][%d][%d][%d] = %e\n", nf, ns, nreg, sp, RegCatch[nf][ns][nreg][sp]);
+									
 								}
 							}
 							bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] += totthisspcatch;
 							bm->QuotaAlloc[nf][ns][sp][boatcatch_id] += totthisspcatch;
 							bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += totthisspcatch;
 							bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] += totthisspcatch;
+
+							/*if(nf == 9 && ns == 0 && nreg == 0 && sp == 23)
+								fprintf(llogfp,"Allocate catch - Time: %e, %s-%d for %s Cumcatch: %e, totthisspcatch: %e\n",
+									bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], totthisspcatch);*/
+
 							bm->BlackBook[nf][ns][sp][bm->MofY][current_id] += totthisspcatch;
 							oldcpue = bm->SpatialCPUE[nf][ns][bm->MofY][b];
 							newcpue = totcatch / (bm->Effort_hdistrib[b][nf][today_effort] + small);
@@ -1028,6 +1026,8 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 				bm->SP_FISHERYprms[spp_id][nf][catch_allowed] = totallowedcatch;
 				if(bm->SP_FISHERYprms[spp_id][nf][catch_allowed] > bm->SP_FISHERYprms[spp_id][nf][trip_lim_id])
 					bm->SP_FISHERYprms[spp_id][nf][catch_allowed] = bm->SP_FISHERYprms[spp_id][nf][trip_lim_id];
+
+				fprintf(llogfp, "in Consolidate_Allowed_Catches, bm->SP_FISHERYprms[spp_id][nf][catch_allowed] = %e\n", bm->SP_FISHERYprms[spp_id][nf][catch_allowed]);
 			}
 		}
 	}

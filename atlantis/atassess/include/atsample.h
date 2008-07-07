@@ -179,22 +179,22 @@ extern double **phys;
 extern double **physprocess;
 
 /* Sample storage arrays */
-extern double ****individVERTinfo;
-extern double ***invstockinfo;
+extern double *****individVERTinfo;
+extern double ****invstockinfo;
 extern double ***pop_fraction;
-extern double **samplebiom;
-extern double **sampleeat;
-extern double **samplephys;
-extern double **sampleprocess;
-extern double **sampleprod;
-extern double ***stockinfo;
+extern double ***samplebiom;
+extern double ***sampleeat;
+extern double ***samplephys;
+extern double ***sampleprocess;
+extern double ***sampleprod;
+extern double ****stockinfo;
 
 /* Fisheries data arrays */
-extern double ****agebins;
-extern double ****agelengthkey;
-extern double ****fishery;
+extern double *****agebins;
+extern double *****agelengthkey;
+extern double *****fishery;
 extern double **samplenums;
-extern double *****sizebins;
+extern double ******sizebins;
 
 /* Diet info arrays */
 extern double **inshorediet;
@@ -209,9 +209,9 @@ extern double **trueTL;
 /* Data processing arrays */
 extern double **altavailfood;
 extern double **availfood;
-extern double **biom;
+extern double ***biom;
 extern double ***globalnums;
-extern double **oldbaby;
+extern double ***oldbaby;
 extern double **nums;
 extern double *totn;
 extern double ***totnums;
@@ -229,7 +229,7 @@ extern double **respnetwk;
 /* Indice calculation arrays */
 extern int    **divsp;
 extern int    **divfn;
-extern int    ***nsq;
+extern int    ****nsq;
 extern int    *numsort;
 extern int    *permpivot;
 extern int	   **stomachs;
@@ -240,7 +240,7 @@ extern double *food;
 extern double *fooditems;
 extern double **globalfledge;
 extern double **globalpd;
-extern double *mineat;
+extern double **mineat;
 extern double **oi;
 extern double **PBRglobal;
 extern double *rhsmat;
@@ -338,7 +338,7 @@ void	readRandParams(char *name, MSEBoxModel *bm, int numsamples, int numyr);
 void    setConstantSampleID(MSEBoxModel *bm);
 void	allocateArrays(MSEBoxModel *bm);
 
-/* SampDemersal_DC routines */
+/* Sampling routines */
 void    CharismaticEstimates(MSEBoxModel *bm,  FILE *ofp);
 void    FishEstimates(MSEBoxModel *bm, FILE *ofp);
 void    FisheriesRecords(MSEBoxModel *bm, FILE *ofp);
@@ -351,78 +351,78 @@ void    SampleStuff(MSEBoxModel *bm, FILE *ofp);
 /* Sample handDemersal_DC routines */
 double  GetLength(double w, int i);
 double  GetWeight(double l, int i);
-void	LengthAgeKey(int z, int i, int ni, double l, int c, int cmax, double n);
-double  Selectivity(double li, int i, double av, int err);
+void	LengthAgeKey(int z, int i, int ni, double l, int c, int cmax, double n, int id);
+double  Selectivity(double li, int i, double av, int err, FILE *ofp);
 void    SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishery_id, double l, double num, double w, int ci,
-					  int *lengthclass);
+					  int id, int *lengthclass, FILE *ofp);
 
 /* Diet sampDemersal_DC routines */
 void    CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet,
-							   double **totdiet);
+							   double **totdiet, FILE *ofp);
 void    Multinomial(int n, double *p, int **count, int m, int pred);
 void    setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp);
 void    SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp);
 void    YearOfStomach(MSEBoxModel *bm, FILE *ofp);
 
 /* Ecological indicator routines */
-void    CalcABC(MSEBoxModel *bm, int z);
-void    CalcAvgtl(MSEBoxModel *bm, double **tl);
+void    CalcABC(MSEBoxModel *bm, int z, int id);
+void    CalcAvgtl(MSEBoxModel *bm, double **tl, int id, FILE *ofp);
 void    CalcCV(MSEBoxModel *bm, int z);
-void    CalcDiscards(MSEBoxModel *bm, int z);
+void    CalcDiscards(MSEBoxModel *bm, int z, int id);
 void    CalcDiv(MSEBoxModel *bm, FILE *ofp);
-void    CalcHabComplx(MSEBoxModel *bm, int z);
-void    CalcMaxSize(MSEBoxModel *bm, int z);
-void    CalcMonbet(MSEBoxModel *bm, int z);
-void	CalcNetworkInfo(MSEBoxModel *bm, int z);
-void    CalcNppb(MSEBoxModel *bm, int z);
-void    CalcPBR(MSEBoxModel *bm, int z, FILE *ofp);
-void    CalcPDratio(MSEBoxModel *bm, int z);
+void    CalcHabComplx(MSEBoxModel *bm, int z, int id);
+void    CalcMaxSize(MSEBoxModel *bm, int z, int id);
+void    CalcMonbet(MSEBoxModel *bm, int z, int id);
+void	CalcNetworkInfo(MSEBoxModel *bm, int z, int id);
+void    CalcNppb(MSEBoxModel *bm, int z, int id);
+void    CalcPBR(MSEBoxModel *bm, int z, int id, FILE *ofp);
+void    CalcPDratio(MSEBoxModel *bm, int z, int id);
 void	CalcOI(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet, double **totdiet);
-void    CalcReprodSuccess(MSEBoxModel *bm, int z, FILE *ofp);
-void    CalcSizeMatureAndCondn(MSEBoxModel *bm, int z);
-void	CalcSizeSpectra(MSEBoxModel *bm, int z);
-void    CalcSOI(MSEBoxModel *bm, int z, FILE *ofp);
+void    CalcReprodSuccess(MSEBoxModel *bm, int z, int id, FILE *ofp);
+void    CalcSizeMatureAndCondn(MSEBoxModel *bm, int z, int id, FILE *ofp);
+void	CalcSizeSpectra(MSEBoxModel *bm, int z, int id);
+void    CalcSOI(MSEBoxModel *bm, int z, int id, FILE *ofp);
 void	CalcTotalPP(MSEBoxModel *bm, int z);
-void    CalcTrophicSpectra(MSEBoxModel *bm, double **tl);
+void    CalcTrophicSpectra(MSEBoxModel *bm, double **tl, int id);
 void    DietIndices(MSEBoxModel *bm);
 void    Indices(MSEBoxModel *bm, FILE *ofp);
 void    InitGlobalsAndArrays(MSEBoxModel *bm);
 
 /* Write output routines */
 void	writeAbcs(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeAges(FILE *fid, MSEBoxModel *bm, int ij);
+void	writeAges(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void	writeAvgtls(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeBinbioms(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeBinabunds(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeBioms(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeCatchs(FILE *fid, MSEBoxModel *bm, int ij);
+void	writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void	writeCatchs(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void	writeCvts(FILE *fid, MSEBoxModel *bm, int ij);
 void	WriteDietOut(MSEBoxModel *bm, int ij);
 void	writeDiscards(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeDivs(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeEats(FILE *fid, MSEBoxModel *bm, int ij);
+void	writeEats(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void	writeFledges(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeHabs(FILE *fid, MSEBoxModel *bm, int ij);
 void	WriteIndexOut(MSEBoxModel *bm, int ij);
 void	writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, double **indiet);
-void	writeIndivids(FILE *fid, MSEBoxModel *bm, int ij);
+void	writeIndivids(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void    writeMaxLs(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeMonbets(FILE *fid, MSEBoxModel *bm, int ij);
 void    writeMorts(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeNetwkInfos(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeNppbs(FILE *fid, MSEBoxModel *bm, int ij);
 void	writePds(FILE *fid, MSEBoxModel *bm, int ij);
-void	writePhyss(FILE *fid, MSEBoxModel *bm, int ij);
+void	writePhyss(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void	writePbrs(FILE *fid, MSEBoxModel *bm, int ij);
 void	writePopFracts(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeProds(FILE *fid, MSEBoxModel *bm, int ij);
+void	writeProds(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void	writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, double **offdiet);
 void	writeOis(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeSois(FILE *fid, MSEBoxModel *bm, int ij);
-void    writeStockEP(FILE *fid, MSEBoxModel *bm, int ij);
-void    writeStockF(FILE *fid, MSEBoxModel *bm, int ij);
-void    writeStockNums(FILE *fid, MSEBoxModel *bm, int ij);
-void    writeStockSize(FILE *fid, MSEBoxModel *bm, int ij);
+void    writeStockEP(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void    writeStockF(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void    writeStockNums(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void    writeStockSize(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void	writeTLs(FILE *fid, MSEBoxModel *bm, int ij, double **tl);
 void    writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij);
 void    writeTotBioms(FILE *fid, MSEBoxModel *bm, int ij);
@@ -466,9 +466,10 @@ FILE * initTrophSpectraFile(MSEBoxModel *bm);
 
 /* Attribute calculations and write out routines */
 void	AtrributeValues(MSEBoxModel *bm, FILE *ofp);
-void	CharismaticAttributes(MSEBoxModel *bm);
-void	FishAttributes(MSEBoxModel *bm);
+void	CharismaticAttributes(MSEBoxModel *bm, FILE *ofp);
+void	FishAttributes(MSEBoxModel *bm, FILE *ofp);
 void	FisheriesAttributes(MSEBoxModel *bm, FILE *ofp);
+void	InitAttribArray(MSEBoxModel *bm, FILE *ofp);
 void	InvertebrateAttributes(MSEBoxModel *bm);
 void	RealStomachs(MSEBoxModel *bm, FILE *ofp);
 void    TrueDietIndices(MSEBoxModel *bm);
@@ -559,4 +560,9 @@ void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples);
 
 FILE * initAssessFile(MSEBoxModel *bm);
 
+/* Memory handling routines */
+double	*****d_alloc5d(long n1, long n2, long n3, long n4, long n5);
+double	******d_alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
+void	d_free5d(double *****ppppp);
+void	d_free6d(double ******pppppp);
 

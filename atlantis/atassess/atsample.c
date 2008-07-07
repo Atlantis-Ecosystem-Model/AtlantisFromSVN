@@ -20,7 +20,7 @@
 
 		            26/8/2004 Moved initialisation code to msesamplesetup.c
 
-		            10/9/2004 Added bm->annual_sample so don't need to
+		            10/9/2004 Added bm->annual_sample don't need to
 		            repeat code, just loop until hit annual_sample and then
 		            do assessment and account keeping routines and sections
 
@@ -32,6 +32,8 @@
 
 		            20/9/2004 Added WriteAssessOut() call
 
+					27/5/2008 Added sample_now so can have mid year sampling of
+					fisheries surveys that were originally annual.
 		
 *************************************************************************/
 
@@ -48,7 +50,6 @@
 /******************** Assessment models main call routined ***************************/
 void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 {
-
 	int datain = 0, nt = 0;
 
 	nt = (int)floor(ROUNDGUARD + (bm->dt/86400.0));
@@ -81,11 +82,10 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Calculate diet based indices */
 			DietIndices(bm);
-
 		}
-							
+
 		/* Calculate Indices and write output */
-		if(bm->dayt == bm->tassess){
+		if((bm->dayt == bm->tassess) && bm->annual_assess){
 			/* Calculate Other Indices */
 			Indices(bm,llogfp);
 
@@ -117,18 +117,79 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/**** Other forms of assessment ****/
-	if(bm->dayt == bm->tassess && bm->annual_sample == numsteps){
+	if((bm->dayt == bm->tassess) && bm->annual_assess){
 		Classical_Assessment(bm,llogfp);
 		WriteAssessOut(bm,nt);	
 	}
 
 	/* Update sample counter and next assessment data */
 	if(bm->dayt == bm->tassess){
-		bm->tassess += bm->tassessinc * bm->tassPatchy[nextij][tass_id];
+		bm->tassess += max(1.0,(ceil(bm->tassessinc * bm->tassPatchy[nextij][tass_id])));
 		nextij++;
 		bm->annual_sample++;
+
+		/* Do check to see whether should be doing survey sampling in next sampling round (i.e. set sample_now) */
+		bm->sample_now = 0;
+		bm->annual_assess = 0;
+
+		if(numsteps > 0){
+			if(!bm->flagcont){
+				if(bm->annual_sample == numsteps){
+					bm->sample_now = 1;
+					bm->annual_assess = 1;
+				}
+			} else {
+				bm->sample_now = 1;
+				if(bm->annual_sample == numsteps)
+					bm->annual_assess = 1;
+			} 	
+		}
+		if(numsteps < 1){
+			bm->sample_now = 1;
+			bm->annual_assess = 1;
+		}
 	}
 
 	return;
 }
 
+/**************************** Annual sampling schedule creation *****************************************/
+void Annual_Assess_Schedule(MSEBoxModel *bm, FILE *llogfp)
+{
+	int b = 0, bb = 0, z = 0, intense_sampling = 0;
+	double time_since_last_snapshot = 0;
+
+	/* Is this a case of punctuated snapshots with low level in between (if not skip ahead) */
+	if(bm->flagpatchy < 2)
+		return;
+
+	/* Likewise don't reload sample boxes until year 2 and beyond (just use intensive in year 1 */
+	if(bm->dayt < 364)
+		return;
+
+	/* Figure out what kind of sampling year it is*/
+	time_since_last_snapshot = bm->dayt - bm->last_snap;
+
+	intense_sampling = 0;
+	if((time_since_last_snapshot / bm->maxfreq) > 1.0){
+		bm->last_snap = bm->dayt;
+		intense_sampling = 1;
+	}
+
+	/* Set nsbox for this year */
+	if(intense_sampling)
+		bm->nsbox = bm->nsbox_i;
+	else
+		bm->nsbox = bm->nsbox_o;
+
+	/* Load list of sample boxes */
+	for(bb=0; bb<bm->nsbox; bb++){
+		if(intense_sampling){
+			bm->nsboxes[bb] = bm->nsboxes_intense[bb];
+		} else {
+			bm->nsboxes[bb] = bm->nsboxes_other[bb];
+		}
+	}
+
+	return;
+}

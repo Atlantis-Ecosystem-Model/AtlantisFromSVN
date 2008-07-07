@@ -38,6 +38,8 @@
 				Changed all references from bm->VERTind to the tracer arrays associated with
 				each functional group.
 
+			  6/6/2008 Added volume and timestep corrections to catch_at_age and discards_at_age
+			     stored values (so in correct units for use in the assessment model).
 
 ***************************************************************************************/
 
@@ -1514,7 +1516,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			desired_chrt = (int)(bm->SP_FISHERYprms[guildcase][nf][desired_chrt_id]);
 			if(bm->flaghighgrading && !mustkeep && (bm->TotCumCatch[sp][nf] > bm->prop_within * quota) && (chrt < desired_chrt) && (!flagimposecatch)){
 				loadDetFC = 1.0;
-				//fprintf(llogfp,"Time: %e %s is highgrading %s-%d\n", bm->fisheryNAME[nf], bm->spNAME[sp], chrt);
+				fprintf(llogfp,"Fishing and Bycatch - High Grade Time: %e %s is highgrading %s-%d\n",bm->dayt,  bm->fisheryNAME[nf], bm->spNAME[sp], chrt);
 			}
 
 			/*
@@ -1524,11 +1526,14 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			}
 			*/
 
-			/* Check whether allowed to retain the catch (i.e. check if over quota) */
+			/* Check whether allowed to retain the catch (i.e. check if over quota) */			
+			if(bm->SP_FISHERYprms[guildcase][nf][catch_allowed] > 0)
+				fprintf(llogfp, "Fishing and Bycatch - catch allowed > 0 time %e, bm->SP_FISHERYprms[%d][%d][catch_allowed] = %e\n", bm->dayt, guildcase, nf, bm->SP_FISHERYprms[guildcase][nf][catch_allowed]);
+
 			if(!mustkeep && (bm->TripCatch[sp][nf] > bm->SP_FISHERYprms[guildcase][nf][catch_allowed]) && (!flagimposecatch)){
 				loadDetFC = 1.0;
-				//fprintf(llogfp,"Time: %e %s has exceeded allowed catch of %s (allowed: %e, TripCatch: %e\n",
-				//	bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TripCatch[sp][nf]);
+				//fprintf(llogfp,"Time: %e %s has exceeded allowed catch of %s (allowed: %e, TripCatch: %e, nf = %d, guildcase = %d\n",
+				//	bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TripCatch[sp][nf], nf, guildcase);
 			}
 
 			/*
@@ -1542,7 +1547,10 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			saleprice = bm->SP_FISHERYprms[guildcase][nf][saleprice_id];
 			maxsaleprice = bm->FISHERYprms[nf][maxsaleprice_id];
 			if(bm->flagmarketdiscard && !mustkeep && (saleprice < bm->salethresh * maxsaleprice) && (!flagimposecatch))
+			{
+
 				loadDetFC = 1.0;
+			}
 
 			/*
 			if(do_debug_dis){
@@ -1556,18 +1564,19 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			survivors = loadDetFC * SPtoFC * (1.0 - prop_dis_dead);
 
 			/* Correct for those that survive discarding */
-
 			(*waste) += FCtoDR;
 
 			/**/
 			if(!(_finite(*waste))){
 				fprintf(llogfp,"Time: %e, %d-%d %s-%d (sp%d-cat%d) %s waste: %e, loatDetFC final: %e (FCtoDR: %e, SPtoFC: %e, prop_dis_dead: %e)\n",
 					bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, sp, spcat, bm->fisheryNAME[nf], (*waste), loadDetFC, FCtoDR, SPtoFC, prop_dis_dead);
+				
 			}
 			/**/
 
 			/* Total landed catch */
-			fishing = SPtoFC - FCtoDR - survivors;
+			fishing = SPtoFC - FCtoDR - survivors;			
+
 			if(fishing < 0.0)
 				fishing = 0.0;
 
@@ -1584,10 +1593,17 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			deadnums += SPtoFC * bm->cell_vol / Wgt;
 			
 			/* Assign results */
-			FishingRes[nf][Catch_result_id] = fishing;
-			FishingRes[nf][CatchAtAge_result_id] = age_catch;
-			FishingRes[nf][Discards_result_id] = discards;
-			FishingRes[nf][DiscardsAtAge_result_id] = age_discard;
+			FishingRes[nf][Catch_result_id] = fishing;										/* Any unit corrections on this are done when processed later */
+			FishingRes[nf][CatchAtAge_result_id] = age_catch * bm->dt * bm->cell_vol;		/* As sampled once per timestep */
+			FishingRes[nf][Discards_result_id] = discards;									/* Any unit corrections on this are done when processed later */
+			FishingRes[nf][DiscardsAtAge_result_id] = age_discard * bm->dt * bm->cell_vol;	/* As sampled once per timestep */
+
+			/*if(guildcase == FVD_id && nf == 0 && bm->current_box == 1)
+			{
+				fprintf(logfp, "Fishing and bycatch - time: %e, fishing = %e, SPtoFC = %e, FCtoDR = %e, survivors = %e\n", bm->dayt, fishing, SPtoFC, FCtoDR, survivors);
+				fprintf(llogfp, "Fishing and bycatch - loadDetFC = %e, prop_dis_dead = %e \n", loadDetFC, prop_dis_dead);
+				fprintf(llogfp, "fishing = %e\n\n", fishing);
+			}*/
 
 			if(!flagrecfish){
 				CatchSum[spcat][tscocatch_id] += fishing * bm->cell_vol * bm->dt;

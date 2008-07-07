@@ -33,10 +33,10 @@ void checkBMData(MSEBoxModel *bm)
 	//int nyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
 	//int nfished = bm->K_num_fished_sp;
 	int prey;
-	
+
 	int ntotsp = bm->K_num_tot_sp;
 	int nvertsp = bm->K_num_vert_sp;
-	
+
 	int nstock = bm->K_num_stocks_per_sp;
 	int  ninvmig, ninvcohort, nummigsp, nprey;
 
@@ -58,14 +58,14 @@ void checkBMData(MSEBoxModel *bm)
 			CU_FAIL( "Cannot open MiscBMFileName params output. \n");
 			return;
 		}
-	
+
 		/* Set up arrays for fisheries processes and parameters. */
 		if(bm->K_num_reg > bm->K_num_stocks_per_sp)
 			nreg = bm->K_num_reg;
 		else
 			nreg = bm->K_num_stocks_per_sp;
-		
-	
+
+
 		//bm->wctr = (FPTYPE ***)d_alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
 		output3DArray(fp, bm->wctr, bm->ntracer,bm->wcnz,bm->nbox, "bm->wctr");
 
@@ -97,7 +97,7 @@ void checkBMData(MSEBoxModel *bm)
 
 		//bm->SPnid2guild =  AllocInit1DArrayInt(prey, 0.0);
 		output1DArrayInt(fp, bm->SPnid2guild, prey, "bm->SPnid2guild");
-		
+
 		//bm->SPmove2guild = AllocInit1DArrayInt(K_num_inv_move, 0.0);
 		output1DArrayInt(fp, bm->SPmove2guild, K_num_inv_move, "bm->SPmove2guild");
 
@@ -109,10 +109,10 @@ void checkBMData(MSEBoxModel *bm)
 
 		//bm->regID = AllocInit1DArrayInt(bm->nbox, 0.0);
 		output1DArrayInt(fp, bm->regID,bm->nbox , "bm->regID");
-		
+
 		//bm->reg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
 		output2DArray(fp, bm->reg_prop, bm->K_num_reg, ntotsp+1, "bm->reg_prop");
-	
+
 		//bm->initreg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
 		output2DArray(fp, bm->initreg_prop, bm->K_num_reg, ntotsp+1, "bm->initreg_prop");
 
@@ -138,10 +138,10 @@ void checkBMData(MSEBoxModel *bm)
 		output3DArray(fp, bm->DiscardTS_agedistribOrig, bm->K_num_cohorts,bm->K_num_fished_sp,bm->K_num_fisheries, "bm->DiscardTS_agedistribOrig");
 
 		//bm->Fisheries_Indices = (int **)i_alloc2d(tot_target_id+2, bm->K_num_impacted_sp);
-		output2DArrayInt(fp, bm->Fisheries_Indices, tot_target_id+2, bm->K_num_impacted_sp, "bm->Fisheries_Indices");
+		//output2DArrayInt(fp, bm->Fisheries_Indices, tot_target_id+2, bm->K_num_impacted_sp, "bm->Fisheries_Indices");
 
 		//bm->FisheriesID = (int **)i_alloc2d(bm->K_num_fisheries, bm->K_num_impacted_sp);
-		output2DArrayInt(fp, bm->FisheriesID, bm->K_num_fisheries, bm->K_num_impacted_sp, "bm->FisheriesID");
+		//output2DArrayInt(fp, bm->FisheriesID, bm->K_num_fisheries, bm->K_num_impacted_sp, "bm->FisheriesID");
 
 		//bm->tscatchid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0.0);
 		output1DArrayInt(fp, bm->tscatchid, bm->K_num_fished_sp , "bm->tscatchid");
@@ -157,7 +157,7 @@ void checkBMData(MSEBoxModel *bm)
 
 		//bm->FUELprms = AllocInit1DArrayDouble(K_num_fuel_prm, 0.0);
 		output1DArray(fp, bm->FUELprms, K_num_fuel_prm, "bm->FUELprms");
-		
+
 		//bm->SUBFISHERYtarget = (int ***)AllocInit3DArrayDouble(bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 		output3DArrayInt(fp, bm->SUBFISHERYtarget, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, "bm->SUBFISHERYtarget");
 

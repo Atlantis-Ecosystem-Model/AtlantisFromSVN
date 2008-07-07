@@ -122,22 +122,22 @@ double **phys = 0;
 double **physprocess = 0;
 
 /* Sample storage arrays */
-double ****individVERTinfo = 0;
-double ***invstockinfo = 0;
+double *****individVERTinfo = 0;
+double ****invstockinfo = 0;
 double ***pop_fraction = 0;
-double **samplebiom = 0;
-double **sampleeat = 0;
-double **samplephys = 0;
-double **sampleprocess = 0;
-double **sampleprod = 0;
-double ***stockinfo = 0;
+double ***samplebiom = 0;
+double ***sampleeat = 0;
+double ***samplephys = 0;
+double ***sampleprocess = 0;
+double ***sampleprod = 0;
+double ****stockinfo = 0;
 
 /* Fisheries data arrays */
-double ****agebins = 0;
-double ****agelengthkey = 0;
-double ****fishery = 0;
+double *****agebins = 0;
+double *****agelengthkey = 0;
+double *****fishery = 0;
 double **samplenums = 0;
-double *****sizebins = 0;
+double ******sizebins = 0;
 
 /* Diet info arrays */
 double **inshorediet = 0;
@@ -152,9 +152,9 @@ double **trueTL = 0;
 /* Data processing arrays */
 double **altavailfood = 0;
 double **availfood = 0;
-double **biom = 0;
+double ***biom = 0;
 double ***globalnums = 0;
-double **oldbaby = 0;
+double ***oldbaby = 0;
 double **nums = 0;
 double *totn = 0;
 double ***totnums = 0;
@@ -172,7 +172,7 @@ double **respnetwk = 0;
 /* Indice calculation arrays */
 int    **divsp = 0;
 int    **divfn = 0;
-int    ***nsq = 0;
+int    ****nsq = 0;
 int    *numsort = 0;
 int    *permpivot = 0;
 int	   **stomachs = 0;
@@ -183,7 +183,7 @@ double *food = 0;
 double *fooditems = 0;
 double **globalfledge = 0;
 double **globalpd = 0;
-double *mineat = 0;
+double **mineat = 0;
 double **oi = 0;
 double **PBRglobal = 0;
 double *rhsmat = 0;
