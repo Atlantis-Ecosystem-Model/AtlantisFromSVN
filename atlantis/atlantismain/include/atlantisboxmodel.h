@@ -4159,7 +4159,7 @@ void	setspNameID(MSEBoxModel *bm);
 void    sourcesink_init(MSEBoxModel *bm);
 
 /* Run time library call prototypes */
-void    biology(MSEBoxModel *bm, Box *bx, double t, double dt, double **yp, FILE *llogfp);
+void    biology(MSEBoxModel *bm, Box *bx, double t, double dt, FILE *llogfp);
 void    physics(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp);
 
 /* Box and layer accounting prototypes */

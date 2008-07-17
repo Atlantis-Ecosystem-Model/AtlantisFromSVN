@@ -196,7 +196,7 @@ extern double  *local_Pool, *Netflux;
  *	@input	double	**Yp  :  vector of pointers to tracers at time t+dt
  *
  *****************************************************************************/
-void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE *llogfp)
+void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, FILE *llogfp)
 {
 	double  midpoint = pBox->inside.y;
 
@@ -222,7 +222,7 @@ void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, double **Yp, FILE
 	}    
 
     /* Run biological process */
-	BioProcess(bm, pBox, dt, Yp, llogfp);
+	BioProcess(bm, pBox, dt, llogfp);
 
 	return;
 }
@@ -262,7 +262,7 @@ void BioActive(MSEBoxModel *bm, FILE *llogfp)
  *	\brief BioProcess
  *
  *****************************************************************************/
-void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogfp)
+void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 {
 	int     ij = 0, FlagModel = 0, k = 0, oceanic_only = 0, totnumvar = 0, diagstatvar = 0, stopij = 0;
 	double	*Y1 = 0,	 /*Pointer to initial variables of a WC cell */
@@ -402,7 +402,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		/* Transfer all values in DYlocal to the appropriate variables and
 		reset pointers Y1 to Yp pointing to returned value space (rest straight update
 	    stored values) */
-		Y1 = (double*) Yp[ij];
+        Y1 = newwctr[bm->current_box][ij];
 
 		for (k=0; k<numwcvar; k++)
 			Y1[k] = DYlocal[k];	         /* To WC */
@@ -471,7 +471,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 			/* Transfer all values in DYlocal to the appropriate variables and
 			reset pointers Y2 to Yp pointing to returned value space (rest straight update
 			stored values) */
-			Y2 = (double*) Yp[ij];
+            Y2 = (double *)newsedtr[bm->current_box][ij - numwclayer];
 
 	   		for (k=0; k<numwcvar; k++)
 				Y2[k] = DYlocal[k];	         /* To sediment */
@@ -611,8 +611,9 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogf
 		/* Transfer all values in DYlocal to the appropriate variables and
 		reset pointers Y1 and Y2 to Yp pointing to returned value space
 		(rest straight update stored values) */
-		Y1 = (double*) Yp[0];
-		Y2 = (double*) Yp[numwclayer];
+        
+        Y1 = (double *)newwctr[bm->current_box][0];
+        Y2 = (double *)newsedtr[bm->current_box][0];  
 
 		for (ij=0; ij<numwcvar; ij++) {
 			Y1[ij] = DYlocal[ij];	       /* To bottom cell in WC */

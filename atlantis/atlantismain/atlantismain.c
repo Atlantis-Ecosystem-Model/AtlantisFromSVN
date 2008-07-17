@@ -107,7 +107,7 @@ int main(int argc, char *argv[]) {
 	double dtscale = 0;
     int b = 0, halt = 0;
 	//int rit;
-    double **yp;
+
     double **yf;
 //	int i;
 	double execTime;
@@ -147,7 +147,6 @@ int main(int argc, char *argv[]) {
 #endif
 
     /* Allocate memory for fluxes */
-    yp = d_alloc2d(bm.ntracer,bm.wcnz+bm.sednz);
     yf = d_alloc2d(bm.ntracer,bm.wcnz+bm.sednz);
 
     /* Allocate memory for new values at each time step */
@@ -349,20 +348,7 @@ int main(int argc, char *argv[]) {
 
 				if( bm.boxes[b].type != BOUNDARY ) {
 
-
-					biology(&bm, &bm.boxes[b], bm.t, bm.dt, yp, logfp);
-
-					for(k=0; k<wcnz; k++){
-						for(n=0; n<bm.ntracer; n++){
-							newwctr[b][k][n] = yp[k][n];
-						}
-					}
-
-					for(k=0; k<bm.boxes[b].sm.nz; k++){
-						for(n=0; n<bm.ntracer; n++){
-							newsedtr[b][k][n] = yp[wcnz+k][n];
-						}
-					}
+					biology(&bm, &bm.boxes[b], bm.t, bm.dt, logfp);
 
 					/* Check fish abundance */
 					if(fishtest && bm.checkbox){
