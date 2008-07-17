@@ -67,15 +67,10 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc)
     if( !expfp )
 		expfp = initExportFile(bm);
 
-	printf("Starting transport\n");
-
 
     /* Loop while more time remains in this transport time step */
     while( tleft > 0 ) {
 		double dt;
-
-		if(bm->t / 86400 > 570)
-			printf("tleft = %f\n", tleft);
 
 		/* Get more hydro data if necessary */
 		if( bm->hd.tleft <= 0 )

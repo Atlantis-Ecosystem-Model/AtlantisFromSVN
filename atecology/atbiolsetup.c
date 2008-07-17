@@ -116,6 +116,12 @@
                 14-06-2008 Bec Gorton
                 Updated code to dynamically build the bm->dinfo array instead of
                 reading in a blank diagnostic file on start up.
+                
+                16/7/2008 Bec Gorton
+                Changed the BioProcess code to store the resulting tracer values straigh into
+                newwctr and newsedtr instead of Yp. This means Yp is no longer needed.
+                This also means that the values of Yp do not need to be copied back to newwctr and 
+                newsedtr in the main loop.
 
 ************************************************************************************
 
@@ -214,7 +220,6 @@ Light							IRR	W m-2
 #include "atbiolParamIO.h"
 #include "atbiolUtil.h"
 #include "atFileConvert.h"
-#include "crtdbg.h"
 
 char **paramStrings;
 void AllocateArrays(MSEBoxModel *bm);
@@ -301,7 +306,6 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	// Build the converted filename
 	sprintf(convertedFileName, "con_%s", biologyfile);
 
-	_ASSERTE( _CrtCheckMemory( ) );
 
 	/*
 	 *	Convert the file.

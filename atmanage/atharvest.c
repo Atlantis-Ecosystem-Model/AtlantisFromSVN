@@ -1514,10 +1514,9 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			/* High grade */
 			quota = bm->TACamt[spcat][nf][now_id] * kg_2_mg / bm->X_CN;
 			desired_chrt = (int)(bm->SP_FISHERYprms[guildcase][nf][desired_chrt_id]);
-			if(bm->flaghighgrading && !mustkeep && (bm->TotCumCatch[sp][nf] > bm->prop_within * quota) && (chrt < desired_chrt) && (!flagimposecatch)){
+			if(bm->flaghighgrading && !mustkeep && (bm->TotCumCatch[sp][nf] > bm->prop_within * quota) && (chrt < desired_chrt) && (!flagimposecatch))
 				loadDetFC = 1.0;
-				fprintf(llogfp,"Fishing and Bycatch - High Grade Time: %e %s is highgrading %s-%d\n",bm->dayt,  bm->fisheryNAME[nf], bm->spNAME[sp], chrt);
-			}
+				
 
 			/*
 			if(do_debug_dis){
@@ -1527,9 +1526,6 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			*/
 
 			/* Check whether allowed to retain the catch (i.e. check if over quota) */			
-			if(bm->SP_FISHERYprms[guildcase][nf][catch_allowed] > 0)
-				fprintf(llogfp, "Fishing and Bycatch - catch allowed > 0 time %e, bm->SP_FISHERYprms[%d][%d][catch_allowed] = %e\n", bm->dayt, guildcase, nf, bm->SP_FISHERYprms[guildcase][nf][catch_allowed]);
-
 			if(!mustkeep && (bm->TripCatch[sp][nf] > bm->SP_FISHERYprms[guildcase][nf][catch_allowed]) && (!flagimposecatch)){
 				loadDetFC = 1.0;
 				//fprintf(llogfp,"Time: %e %s has exceeded allowed catch of %s (allowed: %e, TripCatch: %e, nf = %d, guildcase = %d\n",

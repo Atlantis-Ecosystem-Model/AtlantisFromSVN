@@ -1,5 +1,4 @@
-BASEDIR = C:/Atlantis/atlantis_CVS/atlantis
-
+BASEDIR = /home/bec/Atlantis_CVS/atlantis
 
 INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
@@ -35,6 +34,7 @@ LIBS =
 #OPT += -ftree-dce -ftree-ter -ftree-lrs
 #OPT+= ffloat-store
 
+
 #OPT+= -O3
 OPT += -msse2 -mfpmath=sse
 
@@ -49,8 +49,8 @@ WARN =
 #WARN += -fstrict-prototype
 WARN += -Wall
 #WARN +=-Wuninitialized
-#WARN +=-Wfatal-errors
-WARN +=-Werror
+WARN +=-Wfatal-errors
+#WARN +=-Werror
 WARN += -Wno-pointer-arith
 #WARN += -Wreorder
 #WARN += -Woverloaded-virtual

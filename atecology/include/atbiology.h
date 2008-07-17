@@ -255,7 +255,7 @@ void  setTracerIndex(MSEBoxModel *pbm, FILE *llogfp);
 void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartvar, double tsz,
 		double *Pool, double *NewPool, int maxdeep, int totaldeep, int nz, FILE *llogfp);
 void  BioActive(MSEBoxModel *bm, FILE *llogfp);
-void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, double **Yp, FILE *llogfp);
+void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp);
 void  Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp);
 void  Check_Gape(MSEBoxModel *bm, FILE *llogfp);
 void  EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep,
