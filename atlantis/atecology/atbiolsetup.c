@@ -892,7 +892,6 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	predayt = -2.0;
 	bm->DofW = 6;		/* So that newweek flag tripped for first step of run */
-
 	// Free up the tag structure array.
 	free(EcologyParamStructArray);
 
@@ -3692,7 +3691,9 @@ eat out all food */
 	printf("Checking the loaded biology data\n");
 
 
-	fclose(infile);
+	if(fclose(infile) != 0)
+		quit("Failed to close the biology input file\n");
+
 	return TRUE;
 }
 

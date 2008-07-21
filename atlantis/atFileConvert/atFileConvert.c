@@ -4,6 +4,14 @@
     Revisions: 	21/05/2008 Bec Gorton
     		Moved the declaration of pmatch into this file from atFileConvert.h
 
+			18/07/2008 Bec Gorton
+
+			Changed the file parsing code to spit out the biology data in a format that 
+			Mike fuller can parse into ths geodatabase. Intially all we want to parse out
+			is the name of the parameters and the comments. These will be spat into a csv format
+			file. To do this the fileConvert code is changed to store the file position of the
+			start of the comments. This means that when a new parameter group is found we can go back to
+			the comments assoicated with the parameter group and these can to spat to the csv file.
 
 **************************************************************************/
 
@@ -44,15 +52,71 @@ void at_FCaddConvertTag(FileConvertRegExStruct *paramStructArray, int *index, ch
 	at_compileRegExpression ( &paramStructArray[*index].regBuffer, regEx);
 	(*index)++;
 }
+char *trimCommentChars(char *str)
+{
+	char *ptr;
 
-void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct *convertRegEx, int numConvertRegEx)
+	ptr = str;
+
+	while(*ptr == '#')
+		ptr++;
+
+	/* Get rid of the \n on the end as well*/
+	if(*(ptr + strlen(ptr) -1 ) == '\n')
+		*(ptr + strlen(ptr) -1) = '\0';
+
+	return ptr;
+}
+
+void writeDatabaseOutput(FILE *inputFP, FILE *databaseOutput, long commentFilePosition, char *parameter)
+{
+	int		buflen = 500;
+	char	buf[500];
+	char *ptr;
+
+	long currentFilePosition;
+
+	currentFilePosition = ftell(inputFP);
+
+	/* Output The parameter to the output file*/
+	fprintf(databaseOutput, "%s, ", parameter);
+
+	/* Move the file to the start of the comments */
+	if(fseek(inputFP, commentFilePosition, SEEK_SET) != 0){
+		perror("fseek");
+		quit("Error using fseek in writeDatabaseOutput\n");
+	}
+
+	while(1){
+		fgets ( buf, buflen, inputFP );
+		if(ftell(inputFP) >= currentFilePosition)
+			break;
+		if(buf[0] != '#')
+			continue;
+
+		ptr = trimCommentChars(buf);
+		fprintf(databaseOutput, "%s", ptr);
+		printf("buf = %s", ptr);
+	}
+	
+	fprintf(databaseOutput, "\n");
+	fflush ( databaseOutput);
+	/* Just in case */
+	fseek(inputFP, currentFilePosition, SEEK_SET);
+
+}
+
+void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct *convertRegEx, int numConvertRegEx, FILE *databaseOutput)
 {
     int		buflen = 500, i, currentRegEx = -1;
     char	ch,  buf[500], tempBuf[500], seps[] = " ,\t\n";
     char	*varStr;
+	long	commentFilePosition;
+	long	currentFilePosition;
 
     /* Loop for all lines */
     fseek ( inputFP, 0L, 0 );
+	currentFilePosition = 0;
 
     fprintf ( outputFP, "%s\n", atConvertTag );
 
@@ -60,6 +124,12 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
     {
         strcpy ( tempBuf, buf );
         ch = tempBuf[0];
+
+		if(ch == '#')
+		{
+			commentFilePosition = currentFilePosition;
+			continue;
+		}
 
 		if(!isalpha(ch)){	
 			fprintf ( outputFP, "%s", buf );
@@ -75,8 +145,6 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 
 			// Get the first token in the line.
 			varStr = strtok ( tempBuf, seps );
-
-
 
 			if ( currentRegEx != -1 ){
 				// Check that this line stil matches the reg ex.
@@ -96,17 +164,22 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 						fprintf ( outputFP, "%s\n", convertRegEx[i].tag );
 						currentRegEx = i;
 
+						/* Write out the comments assoicated with this tag to the database output file */
+						if(databaseOutput != NULL)
+							writeDatabaseOutput(inputFP, databaseOutput, commentFilePosition, convertRegEx[i].tag);
+
 						break;
 					}
 				}
-				//printf("currentRegEx = %d\n", currentRegEx);
-				//quit("");
 			}
 		}
-
-        // print line to the output file.
-        fprintf ( outputFP, "%s", buf );
+		
+		// print line to the output file.
+		fprintf ( outputFP, "%s", buf );
 		fflush ( outputFP);
+		currentFilePosition = ftell(inputFP);
+
+		
     }
 
 

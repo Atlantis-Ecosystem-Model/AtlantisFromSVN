@@ -128,7 +128,10 @@ int manage_convertFile ( char *inputFileName, char *outputFileName )
     }
 
 	// Convert the file
-    at_FCconvertInput ( inputFP, outputFP, ManageConvertArray, numManageParams);
+    at_FCconvertInput ( inputFP, outputFP, ManageConvertArray, numManageParams, NULL);
+
+	fclose(inputFP);
+	fclose(outputFP);
 
 	// Now free up the memory
 	for(i = 0; i < numManageParams; i++)

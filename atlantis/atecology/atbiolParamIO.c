@@ -6,11 +6,18 @@
 
     Purpose:        Functions to load parameters from the biology input file.
 
+    Revisions:      
+	
+	20/05/2008 Bec Gorton
 
-    Revisions:      20/05/2008 Bec Gorton
+	Made sure each function prints its name if the species index is not found. 
+	Also deleted getMoveSpeciesFG() as its no longer needed.
 
-					Made sure each function prints its name if the species
-					index is not found. Also deleted getMoveSpeciesFG() as its no longer needed.
+	20-07-2008 Bec Gorton
+
+	Split the MIGRATEIO flag into seperate tags so that these values are 
+	printed as seperate groups in the database output file that will be
+	used to load the model data into the database.
 
 *********************************************************************/
 
@@ -59,7 +66,12 @@ void ecol_setUpTagStruct(void) {
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MS_SB",			msSBFunction,					addMS_SBCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MS_FD",			msFDFunction,					addMS_FDCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGIOBOX",		MigIOBoxFunction,				addMigIOBoxCheck);
-    at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATEIO",		migrateIOFunction,				addMigrateIOCheck);
+    at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_RETURN",	migrateIOFunction,				addMigrateReturnCheck);
+	at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_TIME",	migrateIOFunction,				addMigrateTimeCheck);
+	at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_PERIOD",	migrateIOFunction,				addMigratePeriodCheck);
+	at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_STOCK_RETURN",		migrateIOFunction,				addMigrateReturnStockCheck);
+	at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_FSMG",		migrateIOFunction,				addMigrateFSMGCheck);
+	at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_FSM",		migrateIOFunction,				addMigrateFSMCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_RECRUIT_VDISTRIB",recruit_vdistriFunction,		addVDistribCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_KMIG",			KMIGa_Function,					addKMIGCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_HABITAT",			habitatFunction,				addHabitatCheck);
@@ -591,6 +603,8 @@ void migrateIOFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char speciesStr[50];
     char *strPtr;
     int migrationIDValue = -1;
+
+	printf("migrateIOFunction, str = %s\n", str);
 
     strcpy(speciesStr, str);
     strPtr = strchr(speciesStr, '_');

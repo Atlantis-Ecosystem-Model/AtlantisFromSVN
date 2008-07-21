@@ -106,13 +106,8 @@ int main(int argc, char *argv[]) {
     MSEBoxModel bm;
 	double dtscale = 0;
     int b = 0, halt = 0;
-	//int rit;
-
-    double **yf;
-//	int i;
+	double **yf;
 	double execTime;
-   // int i;
-	//FILE *fp;
 
 	//double next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
