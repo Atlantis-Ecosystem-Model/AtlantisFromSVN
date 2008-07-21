@@ -206,6 +206,7 @@ Light							IRR	W m-2
 #include "attime.h"
 #include "atlog.h"
 #include "atbiology.h"
+#include "atecologyModule.h"
 #include "atbiolUtil.h"
 
 /**************************************************************************//**
@@ -1676,6 +1677,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 			if(bm->TofY == Spawn_Now[species] + 2) {
 				VERTembryo[species][stock_id] = totrecruit[species][stock_id];
 
+
 				if(recover_help[species][0] && (recover_help_set[species] <= bm->dayt - (recover_span * recover_subseq))){
 					/* Reset the helper indicator so don't keep getting "help" */
 					recover_help[species][0] = 0;
@@ -1685,6 +1687,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 					yoysum = 0;
 					for(i=0; i<maxstock_id; i++){
 						yoysum += VERTembryo[species][i];
+                       
 						tot_yoy[species][i] = VERTembryo[species][i];
 					}
 					fprintf(llogfp,"At %e species %s has %e YOY (biom = %e) which should arrive %d to %d (wrap? %d wrapold: %d)\n",
@@ -2224,6 +2227,1063 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 	}
 
 	return;
+}
+
+
+void NewVertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, int maxdeep, int totaldeep, int nz,
+                             FILE *llogfp)
+{
+    int Dayj = 0, cohort = 0, num_cohorts = 0, species = 0, flagSP = 0, recruit_sp = 0, spmig = 0, ij = 0, migi = 0,
+        sp_active = 0, layerk = 0, diffdeep = 0, k = 0, i = 0, sp_need_update = 0, need_update = 0, fished_chrt = 0,
+        flagdem = 0, localised_recruit = 0, flagmother = 0, stock_id = 0, maxstock_id = 0, do_debug = 0, nc = 0,
+        sp_stock_type = 0, this_none_left = 0, last_none_left = 0, diff = 0, relk = 0, pid = 0, recruit_outside = 0,
+        envforceid = 0, tsrecruitid = 0, vids = 0, vidr = 0, vidd = 0, age_mat = 0, need_recupdate = 0, sp_ddepend_move = 0,
+        senesce_on = 0, recruiting_now = 0, need_matupdate = 0, spmigrate = 0, ok_to_go_on = 0, sp_q10eff = 0,
+        juv_mig_status = 0, adult_mig_status = 0, update_as_normal = 0, migstock_id = 0, mxk = 0;
+    double TotSpawn = 0, lostden = 0, dennow = 0, CHLa = 0, KSPA_sp = 0, FSP_sp = 0, enviro_force = 0,coming_SPden = 0,
+        BHalpha_sp = 0, temprec = 0, BHbeta_sp = 0, KWSR_sp = 0, KWRR_sp = 0, recover_mult_sp = 0, recover_start_sp = 0,
+        PP_sp = 0, sp_log_mult = 0, p_ageup = 0, recruitSPden = 0, recruitSPsn = 0, recruitSPrn = 0, plankton = 0,
+        step1 = 0, step2 = 0, KDENR_sp = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, temp_sensitive_sp = 0, yoysum = 0,
+        Ralpha_sp = 0, Rbeta_sp = 0, starting_num = 0, new_num = 0, sp_AgeSize = 0, mignum = 0, MigIndSpawn = 0, amt = 0,
+        mignum_actual = 0, sp_AgeClassSize = 0, min_spawntemp_sp = 0, max_spawntemp_sp = 0;
+
+    int nvertsp = bm->K_num_vert_sp;
+    int ncohorts = bm->K_num_cohorts;
+
+    if(verbose > 1)
+        printf("Doing vertebrate reproduction\n");
+
+/*******************************************************************************
+Get initial values for vertebrate vectors
+*/
+    setInitalVertVectorsNew(bm);
+
+    CHLa = em->localTracer[Chl_a_i];
+
+    if(bm->debug && ((bm->which_check < bm->K_num_vert_sp) && ((bm->debug == debug_general) || ((bm->debug == debug_age) && (bm->TofY >= Age_Now[bm->which_check]-1) && (bm->TofY <= Age_Now[bm->which_check]+1)) || (bm->debug == debug_spawn) || (bm->debug == debug_recruit)) && (bm->dayt >= bm->checkstart)))
+        do_debug = 1;
+    else
+        do_debug = 0;
+
+    if(do_debug && (bm->debug != debug_recruit) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))){
+        fprintf(llogfp,"day: %e, box: %d, layer %d\n", bm->dayt, bm->current_box, bm->current_layer);
+        for(species=0; species<bm->K_num_cohorts; species++){
+            fprintf(llogfp, "%s reprod vinfoSN%d %e vinfoRN%d %e vinfoDEN-%d %e\n",
+                bm->spNAME[bm->which_check], species, VERTinfo[bm->which_check][species][SN_id], species, VERTinfo[bm->which_check][species][RN_id], species, VERTinfo[bm->which_check][species][DEN_id]);
+        }
+    }
+
+    /* Plankton in this sense represents the plankton groups that are really
+    fish larvae or feed on by fish larvae */
+    plankton = em->localTracer[Diatom_N_i] + em->localTracer[MicroZoo_N_i] + em->localTracer[Zoo_N_i];
+
+    for(species=0; species<nvertsp; species++){
+        for(cohort=0; cohort<ncohorts; cohort++){
+            for(i=0; i<3; i++)
+                shiftVERT[species][cohort][i] = 0.0;
+        }
+        shiftVERTON[species] = 0;
+    }
+
+    recruitSPsn = 0;
+    recruitSPrn = 0;
+    recruitSPden = 0;
+/* Define num_cohorts = bm->K_num_cohorts so that when use it as index to call
+value from vector have already corrected for the fact index starts at 0 not 1.
+*/
+    num_cohorts = ncohorts - 1;
+
+    for(species=0; species<bm->K_num_vert_sp; species++){
+
+/* Parameter values */
+        spmig = species;
+
+        spmigrate = (int)(bm->SP_prms[species][num_migrate_id]);
+        flagSP = (int)(bm->SP_prms[species][flag_id]);
+        sp_active = (int)(bm->SP_prms[species][flagactive_id]);
+        temp_sensitive_sp = (int)(bm->SP_prms[species][flagtempsensitive_id]);
+        sp_q10eff = (int)bm->SP_prms[species][flagq10eff_id];
+        min_spawntemp_sp = bm->SP_prms[species][min_spawn_temp_id];
+        max_spawntemp_sp = bm->SP_prms[species][max_spawn_temp_id];
+        KSPA_sp = bm->SP_prms[species][KSPA_id];
+        FSP_sp = bm->SP_prms[species][FSP_id];
+        recruit_sp = (int)(bm->SP_prms[species][flagrecruit_id]);
+        BHalpha_sp = bm->SP_prms[species][BHalpha_id];
+        BHbeta_sp = bm->SP_prms[species][BHbeta_id];
+        recover_mult_sp = bm->SP_prms[species][recover_mult_id];
+        recover_start_sp = bm->SP_prms[species][recover_start_id];
+        KWSR_sp = bm->SP_prms[species][KWSR_id];
+        KWRR_sp = bm->SP_prms[species][KWRR_id];
+        PP_sp = bm->SP_prms[species][PP_id];
+        sp_log_mult = bm->SP_prms[species][log_mult_id];
+        Ralpha_sp = bm->SP_prms[species][Ralpha_id];
+        Rbeta_sp = bm->SP_prms[species][Rbeta_id];
+        sp_AgeClassSize = bm->SP_prms[species][AgeClassSize_id];
+        sp_AgeSize = bm->SP_prms[species][AgeClassSize_id];
+        sp_need_update = (int)(bm->SP_prms[species][need_update_id]);
+        flagdem = (int)(bm->SP_prms[species][flagdem_id]);
+        localised_recruit = (int)(bm->SP_prms[species][flaglocalrecruit_id]);
+        flagmother = (int)(bm->SP_prms[species][flagmother_id]);
+        maxstock_id = (int)(bm->SP_prms[species][numstock_id]);
+        envforceid = (int)(bm->SP_prms[species][envforce_id]);
+        tsrecruitid = (int)(bm->SP_prms[species][tsrecruit_id]);
+        age_mat = (int)(bm->SP_prms[species][age_mat_id]);
+        sp_ddepend_move = (int)(bm->SP_prms[species][ddepend_move_id]);
+
+        /* ID stock recruits to enter - assume stock fidelity (i.e. add to adult stock
+            that spawned them */
+        sp_stock_type = (int)(bm->SP_prms[species][stockstruct_type_id]);
+        diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+        relk = bm->current_layer + diff;
+        switch(sp_stock_type){
+        case horiz_only:
+            stock_id = bm->stock_struct[bm->current_box][species] - 1;
+            break;
+        case vert_only:
+            stock_id = bm->v_stock_struct[relk][species] - 1;
+            break;
+        case mixed_stock:
+            stock_id = (bm->stock_struct[bm->current_box][species] - 1) +
+                (bm->v_stock_struct[relk][species] - 1) * ((int)(bm->SP_prms[species][hstockstruct_id]));
+            break;
+        default:
+            quit("No such stock structure case (%d) defined. Recode\n");
+            break;
+        }
+
+        KDENR_sp = KDENR[species][stock_id];
+
+        /* If species has no temporal preference then spawn and age update in day */
+        if(sp_active == 2){
+            if(bm->flagday)
+                sp_active = 1;
+            else
+                sp_active = 0;
+        } else if((sp_active == bm->flagday) || (bm->dt >= 86400.0)){
+            sp_active = 1;
+        } else {
+            sp_active = 0;
+        }
+
+        need_update = 0;
+        need_matupdate = 0;
+        need_recupdate = 0;
+        if(flagSP && sp_active){
+
+            recruiting_now = 0;
+            shiftVERTON[species] = 0;
+            recruitSPsn = 0.0;
+            recruitSPrn = 0.0;
+            recruitSPden = 0.0;
+
+            /** Spawning **/
+
+            /* If no embryos there can be no recruits */
+            this_none_left = 1;
+            last_none_left = 1;
+            for(i=0; i<maxstock_id; i++){
+                if(VERTembryo[species][i] > 0.0)
+                    this_none_left = 0;
+                if(VERTembryoOld[species][i] > 0.0)
+                    last_none_left = 0;
+            }
+            if(this_none_left)
+                num_recruits[bm->current_box][wclayer][species] = 0.0;
+            if(last_none_left){
+                num_recruits_old[bm->current_box][wclayer][species] = 0.0;
+            }
+
+            /* Reset larval values */
+            if( bm->TofY == Spawn_Now[species] - 2 ) {
+                if(readytospawn[species] > 1)
+                    readytospawn[species] = 1;
+            }
+            if( bm->TofY == Spawn_Now[species] - 1 ) {
+                if(readytospawn[species] == 1){
+                    for(i=0; i<maxstock_id; i++){
+                        VERTembryo[species][i] = 0.0;
+                        totrecruit[species][i] = 0.0;
+                    }
+                }
+            }
+
+            if( bm->TofY == Spawn_Now[species]) {
+                TotSpawn = 0.0;
+
+                /* If spawn outside model and in first dynamic box then add
+                    in spawning due to migrants */
+                if((localised_recruit == external_reprod) && ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer))){
+                    for(ij=0; ij <3; ij++){
+                        for(cohort=num_cohorts; cohort>=0; cohort--){
+                            MigIndSpawn = bm->FSPB[species][cohort] * Spawn(species, KSPA_sp, FSP_sp,
+                                Migration[spmig][ij][cohort][SN_id], Migration[spmig][ij][cohort][RN_id],
+                                bm->FSPB[species][cohort], llogfp);
+                            TotSpawn += MigIndSpawn * Migration[species][ij][cohort][DEN_id];
+                            Migration[species][ij][cohort][RN_id] -= MigIndSpawn;
+
+                            /* If semelparous reproduction */
+                            if(flagmother < 0)
+                                Migration[species][ij][cohort][DEN_id] *= (1.0 - bm->FSPB[species][cohort]);
+                        }
+
+                        /**/
+                        if(do_debug && (bm->which_check == species)){
+                            fprintf(llogfp,"Time: %e, %s spawned (%e)\n", bm->dayt, bm->spNAME[species], TotSpawn);
+                        }
+                        /**/
+                    }
+                }
+
+                for(cohort=num_cohorts; cohort>=0; cohort--){
+                    /* Animals in this box spawn */
+                    IndSpawn[cohort] = bm->FSPB[species][cohort] * Spawn(species, KSPA_sp, FSP_sp,
+                        VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id],
+                        bm->FSPB[species][cohort], llogfp);
+                    TotSpawn += IndSpawn[cohort] * VERTinfo[species][cohort][DEN_id];
+
+                    if(do_debug && (bm->which_check == species)){
+                        fprintf(llogfp,"Time: %e, %s TotSpawn: %e, IndSpawn[%d]: %e, DEN: %e, FSPB: %e, SN: %e, RN: %e, FSP: %e, KSPA: %e\n",
+                            bm->dayt, bm->spNAME[species], TotSpawn, cohort, IndSpawn[cohort], VERTinfo[species][cohort][DEN_id], bm->FSPB[species][cohort], VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id], FSP_sp, KSPA_sp);
+                    }
+
+                    /* If semelparous reproduction */
+                    if(flagmother < 0){
+                        /* In case need to do aging correct adult abundance directly */
+                        VERTinfo[species][cohort][DEN_id] *= (1.0 - bm->FSPB[species][cohort]);
+
+                        /* If not at same time aging then need to update the shift values */
+                        shiftVERT[species][cohort][DEN_id] = (1.0 - bm->FSPB[species][cohort]) * VERTinfo[species][cohort][DEN_id];
+                        shiftVERTON[species]++;
+                    }
+                }
+
+                /* Determine number of embryoes created */
+                switch(recruit_sp){
+                case no_recruit:
+                    quit("No such flagrecruit defined (i.e. value must be > 0)\n");
+                    break;
+                case const_recruit: /* Fixed set of constants */
+                    if(readytospawn[species] == 1)
+                        VERTembryo[species][stock_id] = KDENR_sp;
+                    break;
+                case chl_recruit: /* Proportional to primary productivity */
+                    VERTembryo[species][stock_id] += recSTOCK[species][stock_id] * PP_sp * bm->cell_vol * (CHLa / ref_chl);
+                    break;
+                case rand_recruit: /* Random - follows lognormal */
+                    if(readytospawn[species] == 1)
+                        VERTembryo[species][stock_id] = recSTOCK[species][stock_id] * sp_log_mult * logx_result(-lognorm_mu, lognorm_sigma);
+                    break;
+                case plank_recruit: /* Spawn is based on plankton levels (not just CHLa) */
+                    VERTembryo[species][stock_id] += recSTOCK[species][stock_id] * PP_sp * plankton / ref_chl;
+                    break;
+                case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship - so uses
+                    spawn calculated above */
+                case BevHolt_rand_recruit:  /* Spawn is based on Beverton Holt with lognormal variation and
+                        dependence on plankton levels  - so uses spawn calculated above */
+                case recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses
+                    spawn calculated above */
+                case force_recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses
+                    spawn calculated above */
+                case Ricker_recruit: /* Ricker - so uses    spawn calculated above */
+                case SSB_BevHolt_recruit:/* Standard Beverton Holt */
+                case linear_recruit:/* Pupping or calving linearly dependent on maternal condition */
+                    VERTembryo[species][stock_id] += TotSpawn;
+                    break;
+                case fixed_linear_recruit:/* Pupping or calving a fixed number per adult spawning */
+                    for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
+                        VERTembryo[species][stock_id] += recSTOCK[species][stock_id] * KDENR_sp * bm->FSPB[species][cohort] * VERTinfo[species][cohort][DEN_id];
+
+                        /*
+                        if(do_debug && (bm->which_check == species)){
+                            fprintf(llogfp,"species %s, case: %d, VERTembryo[%d][%d]: %e, KDENR_sp: %e, FSPB-%d: %e, den-%d: %e\n",
+                                bm->spNAME[species], recruit_sp, species, stock_id, VERTembryo[species][stock_id], KDENR_sp, cohort, bm->FSPB[species][cohort], cohort, VERTinfo[species][cohort][DEN_id]);
+                        }
+                        */
+                    }
+                    break;
+                case ts_recruit:/* Read in timeseries of recruitment */
+                    if(readytospawn[species] == 1){
+                        VERTembryo[species][stock_id] = tsEval(bm->tsRecruit, tsrecruitid, bm->t);
+                    }
+                    break;
+                default:
+                    quit("No such flagrecruit defined for vertebrates (i.e. value must be between 1 ands 10 at present)\n");
+                    break;
+                }
+
+                if(do_debug && (bm->which_check == species)){
+                    fprintf(llogfp,"species %s, case: %d, VERTembryo[%d][%d]: %e, totspawn: %e\n",
+                        bm->spNAME[species], recruit_sp, species, stock_id, VERTembryo[species][stock_id], TotSpawn);
+                }
+
+                /* Now spawning is started turn the switch off */
+                readytospawn[species] = 0;
+
+            } else {
+                for(cohort=num_cohorts; cohort>=0; cohort--){
+                    IndSpawn[cohort] = 0;
+                }
+            }
+
+            /* Reset spawning readiness - can't do it at the time due to multiple layer handling */
+            if( bm->TofY == Spawn_Now[species] + 1){
+                readytospawn[species] = 2;
+
+                /* Determine population spawning */
+                Determine_Stock_Prop(bm, species, maxstock_id, 1, &amt, llogfp);
+
+                /* Calculate spatial distribution of arrivals */
+                switch(recruit_sp){
+                case no_recruit:
+                    quit("No such flagrecruit defined (i.e. value must be > 0)\n");
+                    break;
+                case const_recruit: /* Fixed set of constants */
+                case chl_recruit: /* Proportional to primary productivity */
+                case rand_recruit: /* Random - follows lognormal */
+                case plank_recruit: /* Spawn is based on plankton levels (not just CHLa) */
+                case linear_recruit:/* Pupping or calving linearly dependent on maternal condition */
+                case fixed_linear_recruit:/* Pupping or calving a fixed number per adult spawning */
+                case ts_recruit:/* Read in timeseries of recruitment */
+                    temprec = VERTembryo[species][stock_id];
+                    break;
+                case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
+                    temprec = (recSTOCK[species][stock_id] * BHalpha_sp * VERTembryo[species][stock_id] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
+                    break;
+                case BevHolt_rand_recruit:  /* Spawn is based on Beverton Holt with lognormal variation and
+                        dependence on plankton levels */
+                    step1 = logx_result(-lognorm_mu, lognorm_sigma);
+                    step2 = (recSTOCK[species][stock_id] * BHalpha_sp * VERTembryo[species][stock_id] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id])) * (plankton / ref_chl);
+                    temprec = step2 * step1;
+                    break;
+                case recover_recruit: /* Spawn is allowed a recovery encouraging boost of recruits
+                        after "recovery_span" years of depressed stock levels */
+                    temprec = (recSTOCK[species][stock_id] * BHalpha_sp * VERTembryo[species][stock_id] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
+
+                    if(recover_help[species][0] && (recover_help_set[species] <= bm->dayt - (recover_span * recover_subseq))){
+                        temprec *= recover_mult_sp;
+                        if(recover_help[species][1]){
+                            fprintf(llogfp,"Time: %e, species %s has had a recovery event (temprec = %f)\n",
+                                bm->dayt, bm->spNAME[species], temprec);
+                            recover_help[species][1] = 0;
+                        }
+                    }
+                    break;
+                case force_recover_recruit: /* Spawn has a pre-specified recovery encouraging boost of recruits */
+                    temprec = (recSTOCK[species][stock_id] * BHalpha_sp * VERTembryo[species][stock_id] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
+
+                    if((bm->dayt >= recover_start_sp) && (bm->dayt <= (recover_start_sp + recover_subseq))){
+                        temprec *= recover_mult_sp;
+                        fprintf(llogfp,"Time: %e, species %s has had a prescribed recovery event (temprec = %f)\n",
+                            bm->dayt, bm->spNAME[species], temprec);
+                    }
+                    break;
+                case Ricker_recruit: /* Ricker */
+                    temprec = bm->totfishpop[species] * stock_prop[species][stock_id] * exp(recSTOCK[species][stock_id] * Ralpha_sp * (1.0 - bm->totfishpop[species] * stock_prop[species][stock_id] / Rbeta_sp));
+                    break;
+                case SSB_BevHolt_recruit: /* Standard Beverton-Holt stock-recruit relationship */
+                    temprec = (recSTOCK[species][stock_id] * BHalpha_sp * bm->totfishpop[species] * stock_prop[species][stock_id] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
+                    break;
+                default:
+                    quit("No such flagrecruit defined for vertebrates (%d) - value must be between 0 and 10 currently\n", recruit_sp);
+                    break;
+                }
+
+                if(do_debug && (bm->which_check == species)){
+                    fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, temprec: %e\n",
+                        bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, temprec);
+                }
+
+                /* Temperature effects */
+                if(temp_sensitive_sp){
+                    if(sp_q10eff == 1){
+                        temprec *= bm->temp_influence;
+                    } else if(sp_q10eff == 2) {
+                        temprec /= bm->temp_influence;
+                    }
+
+                    if(H2Otemp < min_spawntemp_sp)
+                        temprec *= 0.0;
+                    else if(H2Otemp > max_spawntemp_sp)
+                        temprec *= 0.0;
+                }
+
+                /* Environmental forcing */
+                if(bm->flagtsforcerecruit){
+                    enviro_force = tsEval(bm->env_force, envforceid, bm->t);
+                    temprec *= enviro_force;
+
+                    if(do_debug && (bm->which_check == species)){
+                        fprintf(llogfp, "Time: %e, box%d-%d, species %s, temprec: %e, enviro_force: %e\n",
+                            bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], temprec, enviro_force);
+                    }
+
+                }
+
+                /* If considering a vertebrate group in an area that is too shallow to have
+                all the water column layers present rescale */
+                if(totaldeep < maxdeep){
+                    diffdeep = maxdeep - totaldeep;
+                    sumnzj1 = 0.0;
+                    sumnzj2 = 0.0;
+                    for(k=0; k<nz; k++){
+                        layerk = k + diffdeep;
+                        sumnzj1 += recruit_vdistrib[layerk][species];
+                        sumnzj2 += recruit_vdistrib[k][species];
+                    }
+                    if(sumnzj1 < sumnzj2){
+                        vertdistrib = recruit_vdistrib[wclayer][species] / sumnzj2;
+                    } else if(!sumnzj1){
+                        if(flagdem && (wclayer == 0)){
+                        /* If demersal and on the bottom */
+                            vertdistrib = 1;
+                        } else if (!flagdem && (wclayer == totaldeep - 1)){
+                        /* If pelagic and at the surface */
+                            vertdistrib = 1;
+                        } else
+                            vertdistrib = 0;
+                    } else {
+                        layerk = wclayer + diffdeep;
+                        vertdistrib = recruit_vdistrib[layerk][species] / sumnzj1;
+                    }
+                } else
+                    vertdistrib = recruit_vdistrib[wclayer][species];
+
+                if(do_debug && (bm->which_check == species)){
+                    fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, temprec: %e, vertdistrib: %e, recruit_hdistrib[%d][%s]: %e, localised_recruit: %d (VERTembryo[%s][%d]: %e)\n",
+                        bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, temprec, vertdistrib, bm->current_box, bm->spNAME[species], bm->recruit_hdistrib[bm->current_box][species], localised_recruit, bm->spNAME[species], stock_id, VERTembryo[species][stock_id]);
+                }
+
+                switch(localised_recruit){
+                case independent_recruit_distrib:
+                case at_parent_location:
+                    /* If recruitment occurs within the model domain, assign final values
+                    - checks to make sure distributions don't lead to artifical reseeding are
+                    done on model initialisation on whenever the're reset (e.g. by movement, if
+                    have localised recruitment) */
+                    num_recruits[bm->current_box][wclayer][species] = temprec *
+                        vertdistrib * bm->recruit_hdistrib[bm->current_box][species];
+
+                    totrecruit[species][stock_id] += num_recruits[bm->current_box][wclayer][species];
+                    break;
+                case external_reprod:
+                    if((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)){
+                        /* If recruit outside model area and in first dynamic box then update
+                           the Migration array */
+                        for(ij=0; ij <3; ij++){
+                            recruit_outside = 0;
+                            for(pid=0; pid<adult_id+1; pid++){
+                                /* Migrate away and back within same calendar year */
+                                if((MigrateBack[ij][pid][species] >= Spawn_Now[species]) && (MigrateAway[ij][pid][species] <= Spawn_Now[species])){
+                                    recruit_outside = 1;
+                                }
+                                /* Migrate away one year and return the next */
+                                if((MigrateAway[ij][pid][species] > MigrateBack[ij][pid][species]) && (MigrateBack[ij][pid][species] >= Spawn_Now[species])){
+                                    recruit_outside = 1;
+                                }
+                            }
+                            if(recruit_outside) {
+                                Migration[species][ij][0][DEN_id] += temprec;
+                                MIGrecruit[species][ij] = temprec;
+
+                                fprintf(llogfp,"Time: %e, %s had %e recruits arrive in Migration array\n",
+                                    bm->dayt, bm->spNAME[species], temprec);
+
+                                fprintf(llogfp,"At %e species %s has %e migYOY (biom = %e) which should arrive %d to %d (wrap? %d wrapold: %d)\n",
+                                    bm->dayt, bm->spNAME[species], yoysum, yoysum * (KWRR_sp+KWSR_sp) * bm->X_CN * mg_2_tonne, StartDay[species], EndDay[species], Wrap[species], WrapOld[species]);
+
+                            } else
+                                MIGrecruit[species][ij] = 0;
+                        }
+                        totrecruit[species][stock_id] = 0.0;
+                    }
+                    break;
+                case larval_dispersal:
+                    quit("No code for this yet\n");
+
+                    /* Takes larvae and distributes based on read in time series of distributions (updated in physical library)
+                    num_recruits[bm->current_box][wclayer][species] = temprec * bm->larvaldistrib[bm->current_box][wclayer][d]
+
+                    where temprec = totspawn * array_survivourship (conditioned on plankton and time in watercolumn to get from site A to B)
+                    and larvaldistrib is proportion of spawn starting at site A that reaches site B after recruit period of time
+
+                    For expanded case of larval_dispersal don't sum over layers and boxes to get temprec,
+                    do num_recruits iterative allocation at time calc TotSpawn
+
+                    May also want to include super expanded case where have Larvae as life history stage
+                    and explicitly consider mortality and growth at each time step (so predation and
+                    temperature dependent mortality explicitly represented)
+
+                    totrecruit[species][stock_id] += num_recruits[bm->current_box][wclayer][species];
+                    */
+                    break;
+                default:
+                    quit("No such flaglocalrecruit defined for vertebrates (%d) - value must be between 0 and 3 currently\n", localised_recruit);
+                    break;
+                }
+
+                if(do_debug && (bm->which_check == species)){
+                    fprintf(llogfp,"species %s: totrecruit[%d][%d]: %e\n",
+                        bm->spNAME[species], species, stock_id, totrecruit[species][stock_id]);
+                }
+
+            }
+
+            if(bm->TofY == Spawn_Now[species] + 2) {
+                
+                                    
+                VERTembryo[species][stock_id] = totrecruit[species][stock_id];
+
+                if(recover_help[species][0] && (recover_help_set[species] <= bm->dayt - (recover_span * recover_subseq))){
+                    /* Reset the helper indicator so don't keep getting "help" */
+                    recover_help[species][0] = 0;
+                }
+
+                if((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)){
+                    yoysum = 0;
+                    for(i=0; i<maxstock_id; i++){
+                        yoysum += VERTembryo[species][i];
+                        
+                       
+                        
+                        tot_yoy[species][i] = VERTembryo[species][i];
+                    }
+                    fprintf(llogfp,"At %e species %s has %e YOY (biom = %e) which should arrive %d to %d (wrap? %d wrapold: %d)\n",
+                        bm->dayt, bm->spNAME[species], yoysum, yoysum * (KWRR_sp+KWSR_sp) * bm->X_CN * mg_2_tonne, StartDay[species], EndDay[species], Wrap[species], WrapOld[species]);
+
+                    fished_chrt = (int)(bm->SP_prms[species][Age95pcntV_id]);
+                    if(fished_chrt < (bm->K_num_cohorts/2))
+                        fished_chrt = (bm->K_num_cohorts/2);
+
+                    if(!fished_chrt){
+                        /* Store last year's records in case they're needed in the assessment */
+                        bm->calcMnum[species][hist_id] = bm->calcMnum[species][expect_id];
+                        bm->calcFnum[species][hist_id] = bm->calcFnum[species][expect_id];
+                        bm->calcNstart[species][hist_id] = bm->calcNstart[species][expect_id];
+                        bm->SP_prms[species][calcupdate_date_id] = bm->TofY;
+
+                        /* Initialise mortality trackers for pseudo assessment */
+                        bm->calcMnum[species][expect_id] = 0;
+                        bm->calcFnum[species][expect_id] = 0;
+
+                        /* Set starting cohort size for pseduo assessment */
+                        bm->calcNstart[species][expect_id] = yoysum;
+
+                        fprintf(llogfp,"%s set startN to %e\n", bm->spNAME[species], yoysum);
+                    }
+                }
+            }
+
+            /* If recruit within the same year do so now */
+            if(!Wrap[species]){
+                if(do_debug && (bm->which_check == species)){
+                    fprintf(llogfp,"Time: %e, %s startday: %d, endday: %d, tofy: %d\n",
+                        bm->dayt, bm->spNAME[species], StartDay[species], EndDay[species], bm->TofY);
+                }
+                if( (bm->TofY >= StartDay[species]) && (bm->TofY < EndDay[species]) ) {
+
+                    Dayj = bm->TofY - StartDay[species];
+                    /* Flat recruitment distribution through recruitment period */
+                    if(flagtrecruitdistrib){
+                        recruitSPden = num_recruits[bm->current_box][wclayer][species] / RecruitPeriod[species];
+                        temprec = 1.0;
+                    } else {
+                    /* Humped recruitment distribution through recruitment period */
+                        step1 = Dayj/RecruitPeriod[species];
+                        temprec = lognorm_distrib(rec_m, rec_sigma, step1);
+                        recruitSPden = num_recruits[bm->current_box][wclayer][species] * temprec;
+                    }
+
+                    /* Update numbers of recruits yet to settle */
+                    if(recruitSPden > 0){
+                        VERTembryo[species][stock_id] -= recruitSPden;
+                    }
+
+                    if(VERTembryo[species][stock_id] < 0.0)
+                        VERTembryo[species][stock_id] = 0.0;
+
+                    /**/
+                    if(do_debug && (bm->which_check == species)){
+                        fprintf(llogfp,"Time: %e, %s nowrap recruitSPden: %e, num_recruits%d-%d: %e, temprec: %e, RecruitPeriod: %d\n",
+                            bm->dayt, bm->spNAME[species], recruitSPden, bm->current_box, wclayer, num_recruits[bm->current_box][wclayer][species], temprec, RecruitPeriod[species]);
+                    }
+                    /**/
+
+                    if(bm->SP_prms[species][firstrecday_id])
+                        recruiting_now = 1;
+                } else {
+                    bm->SP_prms[species][firstrecday_id] = 1;
+                }
+            }
+
+            /* Do any recruitment due to spawning in previous year */
+            if(WrapOld[species]){
+                if(do_debug && (bm->which_check == species)){
+                    fprintf(llogfp,"Time: %e, %s startdayold: %d, enddayold: %d, tofy: %d\n",
+                        bm->dayt, bm->spNAME[species], StartDayOld[species], EndDayOld[species], bm->TofY);
+                }
+                if( ((StartDayOld[species] > EndDayOld[species]) && ((bm->TofY >= StartDayOld[species]) || (bm->TofY < EndDayOld[species]))) || ((StartDayOld[species] < EndDayOld[species]) && (bm->TofY >= StartDayOld[species]) && (bm->TofY < EndDayOld[species])) ){
+
+                    if(StartDayOld[species] > EndDayOld[species])
+                        Dayj = bm->TofY + 364 - StartDayOld[species];
+                    else
+                        Dayj = bm->TofY - StartDayOld[species];
+                    if(Dayj >= 0){
+                        /* Flat recruitment distribution through recruitment period */
+                        if(flagtrecruitdistrib){
+                            recruitSPden = num_recruits_old[bm->current_box][wclayer][species] / RecruitPeriodOld[species];
+                            temprec = 1.0;
+                        } else {
+                        /* Humped recruitment distribution through recruitment period */
+                            step1 = Dayj/RecruitPeriodOld[species];
+                            temprec = lognorm_distrib(rec_m, rec_sigma, step1);
+                            recruitSPden = num_recruits_old[bm->current_box][wclayer][species] * temprec;
+                        }
+
+                        /* Update numbres of recruits yet to settle */
+                        if(recruitSPden > 0){
+                            VERTembryoOld[species][stock_id] -= recruitSPden;
+                        }
+
+                        if(VERTembryoOld[species][stock_id] < 0.0)
+                            VERTembryoOld[species][stock_id] = 0.0;
+                    }
+
+                    /*
+                    if(do_debug && (bm->which_check == species)){
+                        fprintf(llogfp,"Time: %e, %s wrap recruitSPden: %e, num_recruits_old%d-%d: %e, temprec: %e, RecruitPeriodOld: %d, flagtrecruit: %d\n",
+                            bm->dayt, bm->spNAME[species], recruitSPden, bm->current_box, wclayer, num_recruits_old[bm->current_box][wclayer][species], temprec, RecruitPeriodOld[species], flagtrecruitdistrib);
+                    }
+                    */
+
+                    if(bm->SP_prms[species][firstrecday_id])
+                        recruiting_now = 1;
+                } else {
+                    bm->SP_prms[species][firstrecday_id] = 1;
+                }
+            }
+
+
+            /* Aging */
+            if((sp_AgeSize < 1) && (bm->TofY == (Age_Now[species] + 1))){
+                Age_Now[species] = (int)(Age_Now[species] + 364.0 * sp_AgeSize);
+            }
+
+            lostden = 0.0;
+
+            if(do_debug && (bm->which_check == species)){
+                fprintf(llogfp,"Time: %e, box%d, %d, %s Age_Now: %d\n",
+                    bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], Age_Now[species]);
+            }
+
+            if( bm->TofY == Age_Now[species]) {
+                /* Initialise aging arrays - once if no site attachment, per box if there is site_attachment */
+                if((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)){
+                    for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
+                        for(i=0; i<maxstock_id; i++){
+                            bm->agingVERT[species][cohort][i][DEN_id] = 0.0;
+                            bm->agingVERT[species][cohort][i][SN_id] = 0.0;
+                            bm->agingVERT[species][cohort][i][RN_id] = 0.0;
+
+                            if(sp_ddepend_move != 1){
+                                for(nc=0; nc<sp_AgeClassSize; nc++){
+                                    bm->tempVERTpopratio[i][species][cohort][nc] = 0.0;
+                                }
+                            }
+                        }
+                        bm->agingMIG[species][cohort] = 0.0;
+                    }
+
+
+                    /* Prepare for update of age distributions */
+                    if(bm->flagagestruct){
+                        Prepare_Age_Distrib(bm, species, llogfp);
+                    }
+                }
+
+                if((sp_ddepend_move == 1) && (bm->current_layer = bm->boxes[bm->current_box].nz - 1)){
+                    for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
+                        for(nc=0; nc<sp_AgeClassSize; nc++){
+                            bm->tempVERTpopratio[stock_id][species][cohort][nc] = 0.0;
+                        }
+                    }
+                }
+
+                /* Proportion to age on, uniform distribution case */
+                if(!bm->flagagestruct){
+                    p_ageup = 1.0 / sp_AgeSize;
+                    if(p_ageup > 1.0)
+                        p_ageup = 1.0;
+                }
+
+                /* Turn switch on to let groups age */
+                shiftVERTON[species]++;
+
+                if(bm->flagsenesce && (sp_AgeSize >= 1)){
+                    /* If assuming senescence - not necessary if each age phase represents < 1 year */
+                    senesce_on = 1;
+                } else {
+                    /* The oldest age group doesn't age up. */
+                    senesce_on = 0;
+                }
+
+                /* Iterate of cohorts and calculate number aging up */
+                for(cohort=num_cohorts; cohort>=0; cohort--){
+
+                    if(!senesce_on && (cohort == num_cohorts)){
+                        /* Skip to next cohort as oldest don't age away in this option */
+                        continue;
+                    }
+
+                    if(bm->flagagestruct){
+                        /* If non-homogeneous distribution, determine proportion to age-up */
+                        i = (int)(sp_AgeClassSize-1);
+                        if(i < 0) i = 0;
+                        p_ageup = boxVERTpopratio[bm->current_box][bm->current_layer][species][cohort][i];
+
+                        if(p_ageup < 0) {
+                            fprintf(llogfp,"p_ageup: %e, sp: %s, cohort: %d, i: %d is NEGATIVE?! (boxVERTpopratio: %e)\n",
+                                p_ageup, bm->spNAME[species], cohort, i, boxVERTpopratio[bm->current_box][bm->current_layer][species][cohort][i]);
+                            quit("p_ageup: %e, sp: %s, cohort: %d, i: %d is NEGATIVE?!  (boxVERTpopratio: %e)\n",
+                                p_ageup, bm->spNAME[species], cohort, i, boxVERTpopratio[bm->current_box][bm->current_layer][species][cohort][i]);
+                        }
+                    }
+
+
+                    /* Shift numbers lost - ones added done in aging update */
+                    shiftVERT[species][cohort][DEN_id] = (1.0 - p_ageup) * VERTinfo[species][cohort][DEN_id];
+                    dennow = p_ageup * VERTinfo[species][cohort][DEN_id];
+
+                    if(do_debug && (bm->which_check == species)){
+                        fprintf(llogfp, "Time: %e, %s-%d shiftVERT[den]: %e, p_ageup: %e, VERTinfo[den]: %e (shiftVERTON: %d)\n",
+                            bm->dayt, bm->spNAME[species], cohort, shiftVERT[species][cohort][DEN_id], p_ageup, VERTinfo[species][cohort][DEN_id], shiftVERTON[species]);
+                    }
+
+                    if(bm->flagagestruct){
+                        /* If non-homogeneous distribution, update local distribution - youngest group (i=0)
+                           already zeroed */
+                        for(i=(int)(sp_AgeClassSize-1); i>0; i--){
+                            bm->tempVERTpopratio[stock_id][species][cohort][i] += VERTinfo[species][cohort][DEN_id]
+                                * boxVERTpopratio[bm->current_box][bm->current_layer][species][cohort][i-1];
+                        }
+                        if(cohort < num_cohorts){
+                            bm->tempVERTpopratio[stock_id][species][cohort+1][0] += dennow;
+                        }
+                    }
+
+                    /* Store numbers and sizes to carry over in aging updating of stocks */
+                    if(cohort < num_cohorts){
+                        bm->agingVERT[species][cohort+1][stock_id][SN_id] += VERTinfo[species][cohort][SN_id] * dennow;
+                        bm->agingVERT[species][cohort+1][stock_id][RN_id] += (VERTinfo[species][cohort][RN_id] - IndSpawn[cohort]) * dennow;
+                        bm->agingVERT[species][cohort+1][stock_id][DEN_id] += dennow;
+
+                        if(do_debug && (bm->which_check == species)){
+                            fprintf(llogfp,"Time: %e, %s-chrt_aged_into%d stock: %d, agingDEN: %e, agingSN: %e, agingRN: %e\n",
+                                bm->dayt, bm->spNAME[species], cohort+1, stock_id, bm->agingVERT[species][cohort+1][stock_id][DEN_id], bm->agingVERT[species][cohort+1][stock_id][SN_id], bm->agingVERT[species][cohort+1][stock_id][RN_id]);
+                        }
+                    }
+
+                    /* Store numbers lost so can be used in calculate size after new recruits arrive */
+                    lostden = dennow;
+
+                    /** Update Migration array **/
+                    if(spmigrate && (bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)){
+                        for(ij=0; ij <3; ij++){
+                            if(cohort < num_cohorts){
+                                mignum = p_ageup * Migration[spmig][ij][cohort][DEN_id];
+
+                                /* If nothing aging don't bother with the rest of the calculations */
+                                if(!mignum)
+                                    continue;
+
+                                /* See if even migrating at present */
+                                if( cohort < age_mat )
+                                    pid = 0;
+                                else
+                                    pid = 1;
+
+                                if((MigrateIO[species][pid][ij][Period_id] > 0) && (bm->TofY >= MigrateBack[ij][pid][species]) && (bm->TofY <= (MigrateBack[ij][pid][species]+MigrateIO[species][pid][ij][Period_id])) && (bm->t/86400.0 > 0.0) ){
+                                    ok_to_go_on = 1;
+                                } else
+                                    ok_to_go_on = 0;
+
+                                if(!ok_to_go_on)
+                                    continue;
+
+                                if((cohort < age_mat) && (cohort+1 >= age_mat)){
+                                    /* Juvenile migration status (currently outside model domain?) */
+                                    if((MigrateIO[species][juv_id][ij][Period_id] > 0) && (bm->TofY >= MigrateBack[ij][juv_id][species]) && (bm->TofY <= (MigrateBack[ij][juv_id][species]+MigrateIO[species][juv_id][ij][Period_id])) && (bm->t/86400.0 > 0.0) ){
+                                        juv_mig_status = 1;
+                                    } else
+                                        juv_mig_status = 0;
+                                    /* Adult migration status (currently outside model domain?) */
+                                    if((MigrateIO[species][adult_id][ij][Period_id] > 0) && (bm->TofY >= MigrateBack[ij][adult_id][species]) && (bm->TofY <= (MigrateBack[ij][adult_id][species]+MigrateIO[species][adult_id][ij][Period_id])) && (bm->t/86400.0 > 0.0) ){
+                                        adult_mig_status = 1;
+                                    } else
+                                        adult_mig_status = 0;
+
+                                    if((!juv_mig_status && !adult_mig_status) || (juv_mig_status && adult_mig_status)){
+                                        /* If both adults and juveniles away then update as normal */
+                                        update_as_normal = 1;
+                                    } else if(juv_mig_status && !adult_mig_status){
+                                        /* If juveniles away and adults not then add to agingVERT */
+                                        update_as_normal = 0;
+                                    } else {
+                                        /* If adults away and juveniles not then use code in Update_Aged_Cohorts() */
+                                        update_as_normal = -1;
+                                    }
+                                } else {
+                                    /* Both this cohort and the next are in the same migration state pattern
+                                    - i.e. both present or both away as both juvenile or both adult */
+                                    update_as_normal = 1;
+                                }
+
+                                if(do_debug && (bm->which_check == species)){
+                                    fprintf(llogfp,"Time: %e, %s has update_as_normal (chrt %d to %d) = %d\n",
+                                        bm->dayt, bm->spNAME[species], cohort, cohort+1, update_as_normal);
+                                }
+
+                                if(update_as_normal > 0){
+                                    /* Both in same state */
+                                    /* Age up migrants - adjusting their average sizes */
+
+                                    if(do_debug && (bm->which_check == species)){
+                                        fprintf(llogfp,"Time: %e, %s-%d Migration%d oldDEN = %e (oldMigSN: %e, oldMigRN: %e), addDEN: %e (addMigSN: %e, addMigRN: %e)\n",
+                                            bm->dayt, bm->spNAME[species], cohort+1, ij, Migration[spmig][ij][cohort+1][DEN_id], Migration[spmig][ij][cohort+1][SN_id], Migration[spmig][ij][cohort+1][RN_id], mignum, Migration[spmig][ij][cohort][SN_id], Migration[spmig][ij][cohort][RN_id]);
+                                    }
+
+                                    Migration[spmig][ij][cohort+1][SN_id] = (Migration[spmig][ij][cohort+1][SN_id] * Migration[spmig][ij][cohort+1][DEN_id]
+                                        + mignum * Migration[spmig][ij][cohort][SN_id])
+                                        / (Migration[spmig][ij][cohort+1][DEN_id] + mignum + small);
+                                    Migration[spmig][ij][cohort+1][RN_id] = (Migration[spmig][ij][cohort+1][RN_id] * Migration[spmig][ij][cohort+1][DEN_id]
+                                        + mignum * Migration[spmig][ij][cohort][RN_id])
+                                        / (Migration[spmig][ij][cohort+1][DEN_id] + mignum + small);
+
+                                    Migration[spmig][ij][cohort+1][DEN_id] += mignum; // Going to...
+
+                                    if(do_debug && (bm->which_check == species)){
+                                        fprintf(llogfp,"Time: %e, %s-%d Migration%d DEN = %e (MigSN: %e, MigRN: %e)\n",
+                                            bm->dayt, bm->spNAME[species], cohort+1, ij, mignum, Migration[spmig][ij][cohort+1][SN_id], Migration[spmig][ij][cohort+1][RN_id]);
+                                    }
+
+                                    /* Store numbers aging so can update age distribution */
+                                    bm->agingMIG[species][cohort+1] += mignum;
+                                } else if(!update_as_normal){
+                                    /* Juveniles away and adults not */
+                                    /* Split across stocks - Going too... */
+                                    migstock_id = (int)(MigrateIO[species][pid][ij][returnstock_id]) - 1;
+                                    if(migstock_id < 0){
+                                        /* Homogeneously spread across stocks */
+                                        for(mxk=0; mxk<maxstock_id; mxk++){
+                                            mignum_actual = (mignum / maxstock_id);
+                                            bm->agingVERT[species][cohort+1][mxk][DEN_id] += mignum_actual;
+                                            bm->agingVERT[species][cohort+1][mxk][SN_id] += Migration[spmig][ij][cohort][SN_id] * mignum_actual;
+                                            bm->agingVERT[species][cohort+1][mxk][RN_id] += Migration[spmig][ij][cohort][RN_id] * mignum_actual;
+                                        }
+                                    } else {
+                                        /* Directed to a specific stock */
+                                        bm->agingVERT[species][cohort+1][migstock_id][DEN_id] += mignum;
+                                        bm->agingVERT[species][cohort+1][migstock_id][SN_id] += Migration[spmig][ij][cohort][SN_id] * mignum;
+                                        bm->agingVERT[species][cohort+1][migstock_id][RN_id] += Migration[spmig][ij][cohort][RN_id] * mignum;
+                                    }
+
+                                    if(do_debug && (bm->which_check == species)){
+                                        fprintf(llogfp,"Time: %e, %s-%d agingVERT[stock%d] DEN = %e (addSN: %e, addRN: %e)\n",
+                                            bm->dayt, bm->spNAME[species], cohort+1, migstock_id, mignum, Migration[spmig][ij][cohort][SN_id], Migration[spmig][ij][cohort][RN_id]);
+                                    }
+
+                                } else {
+                                    /* Adults away and juveniles not */
+                                    // Going to...
+                                    quit("The code path should not have got here as if not away when age then should get error trapped earlier - see Vertebrate_Reproduction() code for %s\n",bm->spNAME[species]);
+                                }
+
+                                /* Update losses from migration ageclass aging up */
+                                Migration[spmig][ij][cohort][DEN_id] -= mignum;   // Coming from...
+                                if(Migration[spmig][ij][cohort][DEN_id] < 0){
+                                    Migration[spmig][ij][cohort][DEN_id] = 0.0;
+
+                                    if(do_debug && (bm->which_check == species)){
+                                        fprintf(llogfp,"Time: %e, %s-%d had Migration%d DEN reset to zero\n",
+                                            bm->dayt, bm->spNAME[species], cohort, ij);
+                                    }
+                                }
+                            } else {
+                                Migration[spmig][ij][cohort][DEN_id] *= (1.0 - p_ageup);
+                            }
+                        }
+                    }
+
+                }
+
+                /* Set flag to indicate need age distribution update */
+                need_update = 1;
+
+                /* Set flag to indicate need to update general spatial distribution and
+                age-structured information due to aging */
+                need_matupdate = 1;
+
+            }
+
+            /* If first day that recruits arriving calculate new age distribution
+            (anticipating all future arrivals so working with static figures not
+            moving target - not 100% correct probably but much easier to deal with) */
+            if(recruiting_now){
+                /* If non-homogeneous distribution, update distribution for new recruits */
+                i = 0;
+                cohort = 0;
+                coming_SPden = 0;
+
+                /* Get total settlers that are in the process of arriving */
+                if(!Wrap[species])
+                    coming_SPden += num_recruits[bm->current_box][wclayer][species];
+
+                if(WrapOld[species])
+                    coming_SPden += num_recruits_old[bm->current_box][wclayer][species];
+
+                starting_num = VERTinfo[species][cohort][DEN_id] - lostden; // lostden is due to aging up
+                new_num = starting_num + coming_SPden + small;
+
+                /* If not already in terms of absolute numbers make it so */
+                if(!need_update){
+                    /* Initialise in first cell */
+                    if((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)){
+                        for(nc=0; nc<sp_AgeClassSize; nc++){
+                            recVERTpopratio[stock_id][species][nc] = 0.0;
+                        }
+                    }
+
+                    for(i=(int)(sp_AgeClassSize-1); i>=0; i--){
+                        recVERTpopratio[stock_id][species][i] += VERTinfo[species][cohort][DEN_id]  * boxVERTpopratio[bm->current_box][bm->current_layer][species][cohort][i];
+                    }
+
+                    recVERTpopratio[stock_id][species][0] += coming_SPden;
+
+                } else {
+                    bm->tempVERTpopratio[stock_id][species][cohort][0] += coming_SPden;
+
+                }
+                /* Add any recruits due to arrival in migration array */
+                if((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)){
+                    for(migi=0; migi<3; migi++){
+                        if(MIGrecruit[species][migi] > 0){
+                            /* Split across stocks */
+                            migstock_id = (int)(MigrateIO[species][pid][ij][returnstock_id]) - 1;
+                            if(migstock_id < 0){
+                                /* Homogeneously spread across stocks */
+                                for(mxk=0; mxk<maxstock_id; mxk++){
+                                    bm->tempVERTpopratio[mxk][species][cohort][0] += (MIGrecruit[species][migi] / maxstock_id);
+                                }
+                            } else {
+                                /* Directed to a specific stock */
+                                bm->tempVERTpopratio[migstock_id][species][cohort][0] += MIGrecruit[species][migi];
+                            }
+                        }
+
+                        /* Reset MIGrecruit */
+                        MIGrecruit[species][migi] = 0;
+                    }
+                }
+                /* Set flag to indicate need to update distributions due to recruitment */
+                need_recupdate = 1;
+
+                /* Set flag so know recruitment has been running sometime
+                so don't need to update age distribution */
+                if(bm->current_box == bm->last_box && !bm->current_layer)
+                    bm->SP_prms[species][firstrecday_id] = 0;
+
+            }
+
+
+            /* Update flags */
+            bm->SP_prms[species][need_update_id] = need_update;
+            bm->SP_prms[species][need_recupdate_id] = need_recupdate;
+            bm->SP_prms[species][need_matupdate_id] = need_matupdate;
+
+            /* Update sizes of smallest age class - calculate new sn and rn */
+            cohort = 0;
+            starting_num = VERTinfo[species][cohort][DEN_id] - lostden; // lostden is due to aging up
+            new_num = starting_num + recruitSPden + small;
+            shiftVERT[species][cohort][SN_id] = (KWSR_sp * recruitSPden + VERTinfo[species][cohort][SN_id] * starting_num) / new_num;
+            shiftVERT[species][cohort][RN_id] = (KWRR_sp * recruitSPden + (VERTinfo[species][cohort][RN_id] - IndSpawn[cohort]) * starting_num) / new_num;
+
+            /**/
+            if((recruitSPden > 0) && do_debug && (bm->which_check == species)){
+                fprintf(llogfp,"Time: %e, %s shiftVERT-SN: %e, KWSR_sp: %e, recruitSPden: %e, VERTinfo-SN: %e, starting_num: %e, new_num: %e\n",
+                    bm->dayt, bm->spNAME[species], shiftVERT[species][cohort][SN_id], KWSR_sp, recruitSPden, VERTinfo[species][cohort][SN_id], starting_num, new_num);
+            }
+            /**/
+
+            /* Debugging check of shifts and recruitment */
+            if((need_update || need_recupdate) && (do_debug && (species == bm->which_check) && (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox))){
+                for(i=0; i<bm->K_num_cohorts; i++){
+                    if(shiftVERT[species][i][DEN_id] > 0){
+                        fprintf(llogfp, "day: %e, box: %d, layer %d, shiftDEN-%d %e\n",
+                            bm->dayt, bm->current_box, wclayer, i, shiftVERT[species][i][DEN_id]);
+                    }
+                }
+                if(recruitSPden > 0){
+                    fprintf(llogfp,"recruitSPden: %e\n", recruitSPden);
+                }
+            }
+            /**/
+
+            /* Update local dPools */
+            for(i=0; i<bm->K_num_cohorts; i++){
+        
+                vids = FunctGroupArray[species].structNTracers[i];
+                vidr = FunctGroupArray[species].resNTracers[i];
+                vidd = FunctGroupArray[species].NumsTracers[i]; 
+
+                /* Update any loses due to spawning */
+                em->localTracer[vidr] -= IndSpawn[i];
+
+                /* Update numbers remaining after aging up - numbers added occurs in update */
+                if( shiftVERTON[species] > 0 ){
+                    em->localTracer[vidd] = shiftVERT[species][i][DEN_id];
+
+                    /*
+                    if(do_debug && (bm->which_check == species)){
+                        fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n",
+                            bm->dayt, bm->spNAME[species], cohort, Pool[vidd]);
+                    }
+                    */
+                }
+
+                /* For the youngest age class update all characteristics */
+                if(!i){
+                    em->localTracer[vids] = shiftVERT[species][i][SN_id];
+                    em->localTracer[vidr] = shiftVERT[species][i][RN_id];
+                    em->localTracer[vidd] += recruitSPden;
+
+                    /*
+                    if((recruitSPden > 0) && do_debug && (species == bm->which_check)){
+                        fprintf(llogfp, "Time: %e, %s-%d Pool[vidd]: %e, recruitSPden: %e\n",
+                            bm->dayt, bm->spNAME[species], cohort, Pool[vidd], recruitSPden);
+                    }
+                    */
+                }
+            }
+
+            /* Update age distributions - only do at end for typical group, but do it every box for site attached */
+            if(bm->flagagestruct && need_update && (((bm->current_box == bm->last_box) && !bm->current_layer) || ((sp_ddepend_move == 1) && !bm->current_layer))){
+
+                if(species == bm->which_check)
+                    fprintf(llogfp,"Time: %e entering update\n", bm->dayt);
+
+                Update_Age_Distrib(bm, species, stock_id, sp_ddepend_move, VERTinfo, llogfp);
+            }
+
+            /* If no general aging but only new recruits still do update but of more limited extent (if general
+            aging occuring here too then skip this step as update already done */
+            need_update = (int)(bm->SP_prms[species][need_update_id]);
+            if(bm->flagagestruct && (need_update > -1) && need_recupdate && (((bm->current_box == bm->last_box) && !bm->current_layer) || ((sp_ddepend_move == 1) && !bm->current_layer))){
+                Update_RecAge_Distrib(bm, species, stock_id, sp_ddepend_move, VERTinfo, llogfp);
+            }
+
+        }
+    }
+
+    return;
 }
 
 /**************************************************************************//**
@@ -2912,12 +3972,12 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 						}
 					}
 
-					/*
-					if(do_debug && (bm->which_check == species)){
+					
+					if(do_debug && (bm->which_check == sp)){
 						fprintf(llogfp,"Time: %e, %s-%d had prop %e of population update to migration box\n",
 							bm->dayt, bm->spNAME[sp], cohort, totprop_mig[sp][cohort]);
 					}
-					*/
+					
 				}
 			} else {
 				for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
@@ -2980,8 +4040,8 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 							}
 							bm->boxes[ij].tr[k][den] = nextden;
 
-							/*
-							if(do_debug && (bm->which_check == species)){
+							
+							if(do_debug && (bm->which_check == sp)){
 								fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, denup: %e, nextden: %e\n",
 									bm->dayt, ij, k, bm->spNAME[sp], cohort, dennow, snnow, stock_id, bm->agingVERT[sp][cohort][stock_id][SN_id], denup, nextden);
 								fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, dennow: %e, rnnow: %e, aging-stock%d-RN: %e, denup: %e, nextden: %e\n",
@@ -2991,7 +4051,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 								fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, denratio: %e, snratio: %e, rnratio: %e\n",
 									bm->dayt, ij, k, bm->spNAME[sp], cohort, bm->boxes[ij].tr[k][den] / (dennow + small), bm->boxes[ij].tr[k][sn] / snnow, bm->boxes[ij].tr[k][rn] / rnnow);
 							}
-							*/
+							
 
 							/* For those groups where the age class is less than a year long, for
 							those age records where there would be a "zero" entry (the individuals

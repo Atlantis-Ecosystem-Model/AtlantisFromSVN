@@ -999,6 +999,11 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 			start_N = 0;
 			end_N = 0;
 			for(z=0; z<bm->nfzones; z++){
+                 if(sp == FPO_id){
+                    fprintf(ofp, "individVERTinfo[istocknums_id][maxnc][sp][z][sample_id] = %e\n",individVERTinfo[istocknums_id][maxnc][sp][z][sample_id]);
+                    fprintf(ofp, "stockinfo[sstocknums_id][sp][z][sample_id] = %e\n",stockinfo[sstocknums_id][sp][z][sample_id]);
+                    fprintf(ofp, "popratio = %e\n", popratio);
+                 }
 				popratio = zoneVERTpopratio[sp][maxnc][max_remain][z];
 				start_N += individVERTinfo[istocknums_id][maxnc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 				popratio = zoneVERTpopratio[sp][minnc][min_remain][z];
@@ -1028,6 +1033,15 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 			calcZ = (1.0 / yrs_included) * (log(start_N / (start_N - catch_N - totDead_N + small)));;
 			calcM = (1.0 / yrs_included) * (log(start_N / (start_N - totDead_N + small)));
 			calcF = calcZ - calcM;
+            
+            if(sp == FPO_id){
+                printf("start_N = %e\n",start_N);
+                printf("calcM = %e\n", calcM);
+                printf("totDead_N = %e\n", totDead_N);
+                
+            
+            }
+            
 		} else {
 			/* All else fails use perfect knowledge */
 			fprintf(ofp,"Time: %e, had to cheat for %s M estimation\n",	bm->dayt, bm->spNAME[sp]);

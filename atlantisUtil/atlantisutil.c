@@ -49,6 +49,7 @@
 #include "hash.h"
 #include "regExUtil.h"
 #include <atlantisutil.h>
+#include "atecologyModule.h"
 #include "atbiolUtil.h"
 
 int verbose = 0;
@@ -586,6 +587,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 			initEconomic(bm, logfp);
 		}
 	}
+    
+     
 
 	/* Open the general tracer output file */
 	printf("Create general output file\n");

@@ -58,6 +58,7 @@
 #define	UINT		unsigned int
 #define	BOOL		UINT
 
+#include "atecologyModule.h"
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atTracer.h>
@@ -254,6 +255,9 @@ void  setTracerIndex(MSEBoxModel *pbm, FILE *llogfp);
 /*  For main biology code and daily migration code */
 void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartvar, double tsz,
 		double *Pool, double *NewPool, int maxdeep, int totaldeep, int nz, FILE *llogfp);
+        
+void  WaterAdapDiffMethod(MSEBoxModel *bm, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp);
+
 void  BioActive(MSEBoxModel *bm, FILE *llogfp);
 void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp);
 void  Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp);
@@ -268,12 +272,22 @@ void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, i
 void  WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep,
 		int nz, int diagstartvar, double dtsz, FILE *llogfp);
 
+
+void  NewSedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
+
 /* Vertebrate prototypes */
 void  Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *availcatch, double ***SP, FILE *llogfp);
 void  Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht);
 void  Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
 void  Fish_respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double Dens, double *respire);
 void  Invertebrate_Reproduction(MSEBoxModel *bm, double *Pool, int wclayer, int maxdeep, int totaldeep, int nz, FILE *llogfp);
+
+void Invertebrate_ReproductionNew(MSEBoxModel *bm, int wclayer, int maxdeep, 
+                               int totaldeep, int nz, FILE *llogfp);
+                               
+void NewVertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, int maxdeep, int totaldeep, int nz,
+                             FILE *llogfp);
+                                                            
 void  Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availcatch,
 							 double grazedcatch, double ***SP, FILE *llogfp);
 void  Partition_wgt(int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp);
@@ -298,3 +312,4 @@ FILE * initVBiomFile(MSEBoxModel *bm);
 FILE * initVBiomFileReg(MSEBoxModel *bm);
 FILE * initYOYFile(MSEBoxModel *bm);
 FILE * initSSBFile(MSEBoxModel *bm);
+
