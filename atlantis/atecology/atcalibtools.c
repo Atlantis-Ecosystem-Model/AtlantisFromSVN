@@ -175,6 +175,7 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Set up biomasses to check against */
 	for(sp=0; sp<nvertsp; sp++){
+  
 		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
 		if(flag_sp){
 
@@ -284,7 +285,6 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
-
 
 	if(bm->flagchecksize || bm->coming_to_end){
 		for(sp=0; sp<nvertsp; sp++){ 
@@ -433,6 +433,9 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 
 	if(!bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
 		return;
+        
+  
+
 
 	/* Diet matrix check */
 	fprintf(llogfp,"Pred ");
@@ -452,6 +455,8 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 		}
 		fprintf(llogfp,"\n");
 	}
+    
+
 
 	/* Report cumulative total fisheries for the year to date */
 	if(bm->fishout)

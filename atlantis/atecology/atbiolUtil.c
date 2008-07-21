@@ -6,6 +6,7 @@
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
+#include "atecologyModule.h"
 
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 {
@@ -54,4 +55,29 @@ void setInitalVertVectors(MSEBoxModel *bm, double *Pool)
 			}
 		}
 	}
+}
+
+
+
+/** 
+ *  Get initial values for vertebrate vectors
+ *
+ *
+ */
+void setInitalVertVectorsNew(MSEBoxModel *bm)
+{
+    int fgIndex, cohort;
+
+    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
+    {
+        if(FunctGroupArray[fgIndex].isVertebrate == TRUE)
+        {
+            for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
+            {
+                VERTinfo[fgIndex][cohort][SN_id] = em->localTracer[FunctGroupArray[fgIndex].structNTracers[cohort]];
+                VERTinfo[fgIndex][cohort][RN_id] = em->localTracer[FunctGroupArray[fgIndex].resNTracers[cohort]];
+                VERTinfo[fgIndex][cohort][DEN_id] = em->localTracer[FunctGroupArray[fgIndex].NumsTracers[cohort]];
+            }
+        }
+    }
 }

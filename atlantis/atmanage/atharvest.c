@@ -1516,7 +1516,6 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			desired_chrt = (int)(bm->SP_FISHERYprms[guildcase][nf][desired_chrt_id]);
 			if(bm->flaghighgrading && !mustkeep && (bm->TotCumCatch[sp][nf] > bm->prop_within * quota) && (chrt < desired_chrt) && (!flagimposecatch))
 				loadDetFC = 1.0;
-				
 
 			/*
 			if(do_debug_dis){

@@ -85,6 +85,16 @@
 				15/6/2008 Bec Gorton
 					Caught the goof in the counter for the loop dealing with the
 					initialisaiton of the fisheries statistics in AdapDiffMethod()
+                    
+                16/7/2008 Bec Gorton
+                Changed the BioProcess code to store the resulting tracer values straight into
+                newwctr and newsedtr instead of Yp. This means Yp is no longer needed.
+                This also means that the values of Yp do not need to be copied back to newwctr and 
+                newsedtr in the main loop.
+                
+                18/07/2008 Bec Gorton
+                Changing the code within and called by BioProcess to use the temporary data
+                stores in the EcologyModule instead of Pool and NetFLUX.
 
 **************************************************************************
 
@@ -178,6 +188,7 @@ Light							IRR	W m-2
 #include "attime.h"
 #include "atbiology.h"
 
+
 /**********************************************************************
 Global data
 */
@@ -208,7 +219,6 @@ void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, FILE *llogfp)
 
 /* Calculate temperature sensitive parameters of models */
 	ParameterQ10(bm,pBox,bm->dayt,1,0,pBox->nz-1,midpoint,wc_id,llogfp);
-
 
 /* Calculate  light intensity on surfaces or bottoms of water column cells */
 	LightProcess(bm, pBox, llogfp);
@@ -262,7 +272,7 @@ void BioActive(MSEBoxModel *bm, FILE *llogfp)
  *	\brief BioProcess
  *
  *****************************************************************************/
-void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
+void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 {
 	int     ij = 0, FlagModel = 0, k = 0, oceanic_only = 0, totnumvar = 0, diagstatvar = 0, stopij = 0;
 	double	*Y1 = 0,	 /*Pointer to initial variables of a WC cell */
@@ -325,6 +335,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		stopij = 0;
 	}
 
+
 /** Process layers **/
 	Susp_Sed = 1.0;
 	cell_depth = 0.0;
@@ -360,25 +371,6 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		Init_Fisheries_Layer_Arrays(bm, bm->current_box, bm->current_layer, llogfp);
 
-
-		/* Get initial values of water column variables
-		  from cell ij in the current box pointed by pBox */
-		Y1 = (double*) pBox->tr[ij];
-		Y4 = (double*) pBox->diagnost;
-		Y5 = (double*) pBox->fishstat;
-
-		for (k=0; k<numwcvar; k++) {
-			Ylocal[k] = Y1[k];			 /* WC variables */
-		}
-		for (k=0; k<numdiagvar; k++)
-			Ylocal[numwcvar+k] = Y4[k];	 /* diagnostic variables */
-		for (k=0; k<numfstatvar; k++)    /* fisheries variables */
-			Ylocal[numwcvar+numdiagvar+k] = Y5[k];
-
-		totnumvar = numwcvar+numdiagvar+numfstatvar;
-		
-		diagstatvar = numwcvar;
-
 		/* Get sediment depth in case need it for fisheries statistics calculations */
 		smLayerThick = - pBox->sm.dz[0];
 
@@ -389,28 +381,29 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
 
 		/* Run Adaptive Difference Method */
-	    AdapDiffMethod(bm, FlagModel, totnumvar, diagstatvar, dt, Ylocal, DYlocal, maxdeep, totaldeep,
-		   numwclayer, llogfp);
-
+	  //  AdapDiffMethod(bm, FlagModel, totnumvar, diagstatvar, dt, Ylocal, DYlocal, maxdeep, totaldeep,
+	//	   numwclayer, llogfp);
+         
+        WaterAdapDiffMethod(bm, dt, maxdeep, totaldeep, numwclayer, llogfp);
+        
 
 	    /* Spawning */
-	    Vertebrate_Reproduction(bm, DYlocal, ij, maxdeep, totaldeep, numwclayer, llogfp);
+        NewVertebrate_Reproduction(bm, em, ij, maxdeep, totaldeep, numwclayer, llogfp);
+        
+	   // Vertebrate_Reproduction(bm, DYlocal, ij, maxdeep, totaldeep, numwclayer, llogfp);
 
-		Invertebrate_Reproduction(bm, DYlocal, ij, maxdeep, totaldeep, numwclayer, llogfp);
+		//Invertebrate_Reproduction(bm, DYlocal, ij, maxdeep, totaldeep, numwclayer, llogfp);
+        
+        Invertebrate_ReproductionNew(bm, ij, maxdeep, totaldeep, numwclayer, llogfp);
 
-
-		/* Transfer all values in DYlocal to the appropriate variables and
-		reset pointers Y1 to Yp pointing to returned value space (rest straight update
-	    stored values) */
-        Y1 = newwctr[bm->current_box][ij];
-
-		for (k=0; k<numwcvar; k++)
-			Y1[k] = DYlocal[k];	         /* To WC */
-		for (k=0; k<numdiagvar; k++)
-			Y4[k] = DYlocal[numwcvar+k]; /* To diagnostics */
-		for (k=0; k<numfstatvar; k++)
-			Y5[k] = DYlocal[numwcvar+numdiagvar+k]; /* To fisheries statistics */
-
+        /* Transfer all the temporary values back to their final locations */      
+        for (k=0; k<numwcvar; k++)
+            newwctr[bm->current_box][ij][k] = em->localTracer[k];          /* To WC */
+        for (k=0; k<numdiagvar; k++)
+            pBox->diagnost[k] = em->localDiag[k]; /* To diagnostics */
+        for (k=0; k<numfstatvar; k++)
+            pBox->fishstat[k] = em->localFish[k]; /* To fisheries statistics */
+            
 	}
 
 	/** Now process sediment layers not in contact with water. **/
@@ -428,23 +421,25 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		for(ij=pBox->sm.topk+1; ij<numsmlayer; ij++)
 		{
 		   if(verbose > 1)
-			printf("processing sediment layer %d\n", ij);
+			printf("processing sediment layer Yp[%d]\n", ij);
+           
 
 		   /* Get initial values of a sediment cell  */
 		    Y2 = (double*) pBox->sm.tr[ij];
 			Y4 = (double*) pBox->diagnost;
-			Y5 = (double*) pBox->fishstat;
-
-			for (k=0; k<numwcvar; k++) {
+			Y5 = (double*) pBox->fishstat;           
+            
+            
+			for (k=0; k<numwcvar; k++) 
 				Ylocal[k] = Y2[k];			 /* sediment variables */
-			}
-
 			for (k=0; k<numdiagvar; k++)
 				Ylocal[numwcvar+k] = Y4[k];	 /* diagnostic variables */
 			for (k=0; k<numfstatvar; k++)    /* fisheries variables */
 				Ylocal[numwcvar+numdiagvar+k] = Y5[k];
 
 			totnumvar = numwcvar+numdiagvar+numfstatvar;
+            
+            
 			diagstatvar = numwcvar;
 
 			sporosity = (double) pBox->sm.porosity[ij];
@@ -465,20 +460,30 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			current_layer_sed = ij;
 
 			/* Run Adaptive Difference Method */
-			AdapDiffMethod(bm, FlagModel, numwcvar, diagstatvar, dt, Ylocal, DYlocal, maxdeep,
-				totaldeep, numwclayer, llogfp);
+            //void  SedimentAdapDiffMethod(MSEBoxModel *bm, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp)
+            SedimentAdapDiffMethod(bm, dt, maxdeep, totaldeep, numwclayer, llogfp);
+			//AdapDiffMethod(bm, FlagModel, numwcvar, diagstatvar, dt, Ylocal, DYlocal, maxdeep,
+				//totaldeep, numwclayer, llogfp);
 
 			/* Transfer all values in DYlocal to the appropriate variables and
-			reset pointers Y2 to Yp pointing to returned value space (rest straight update
+			reset pointers Y2 to newsedtr pointing to returned value space (rest straight update
 			stored values) */
             Y2 = (double *)newsedtr[bm->current_box][ij - numwclayer];
+            
+            for (k=0; k<numwcvar; k++)
+                newsedtr[bm->current_box][ij - numwclayer][k] = em->localTracer[k];          /* To WC */
+            for (k=0; k<numdiagvar; k++)
+                pBox->diagnost[k] = em->localDiag[k]; /* To diagnostics */
+            for (k=0; k<numfstatvar; k++)
+                pBox->fishstat[k] = em->localFish[k]; /* To fisheries statistics */
+            
 
-	   		for (k=0; k<numwcvar; k++)
-				Y2[k] = DYlocal[k];	         /* To sediment */
-			for (k=0; k<numdiagvar; k++)
-				Y4[k] = DYlocal[numwcvar+k]; /* To diagnostics */
-			for (k=0; k<numfstatvar; k++)
-				Y5[k] = DYlocal[numwcvar+numdiagvar+k]; /* To fisheries statistics */
+//	   		for (k=0; k<numwcvar; k++)
+//				Y2[k] = DYlocal[k];	         /* To sediment */
+//			for (k=0; k<numdiagvar; k++)
+//				Y4[k] = DYlocal[numwcvar+k]; /* To diagnostics */
+//			for (k=0; k<numfstatvar; k++)
+//				Y5[k] = DYlocal[numwcvar+numdiagvar+k]; /* To fisheries statistics */
 
 		}
 
@@ -489,7 +494,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		/** Get data at the bottom cell in water column **/
 		ij = 0;
 		bm->current_layer = ij;
-		//bm->cell_vol = pBox->volume[ij];
+		//bm->cell_vol = pBox->volume[ij];    
 		bm->cell_vol = pBox->area * pBox->dz[ij];
 
 		if(verbose > 1)
@@ -606,10 +611,11 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		/* Spawning */
 		Vertebrate_Reproduction(bm, DYlocal, 0, maxdeep, totaldeep, numwclayer, llogfp);
+        
 		Invertebrate_Reproduction(bm, DYlocal, 0, maxdeep, totaldeep, numwclayer, llogfp);
 
 		/* Transfer all values in DYlocal to the appropriate variables and
-		reset pointers Y1 and Y2 to Yp pointing to returned value space
+		reset pointers Y1 and Y2 to newwctr and newsed tr pointing to returned value space
 		(rest straight update stored values) */
         
         Y1 = (double *)newwctr[bm->current_box][0];
@@ -641,6 +647,75 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	return;
 }
 
+void getTimeStepSize(MSEBoxModel *bm,  FILE *llogfp, int numdynvar, double *dtsz, int FlagModel)
+{
+   
+    double del;
+    int ij;
+    double max_del;
+    int ind_unstable_var;
+   
+    /* Check integration results */
+    del = RelTol/(*dtsz);
+    max_del = del;
+
+    for (ij = 0; ij<numdynvar; ij++) {
+
+        /* List fluxs and pools of every variable */
+        if( bm->ecotest == 5 )
+            printf("ij: %d, Netflux for %s is %e and local pool is %e\n", ij, Varname[ij].name, Netflux[ij],
+                local_Pool[ij]);
+  
+        /* Find the most unstable variable and its maximum change rate */
+
+        if ( ( Tolflag[ij] == 1 ) && (local_Pool[ij] > 0.01) )
+            del= fabs(Netflux[ij]/local_Pool[ij]);
+
+        if (del > max_del) {
+            max_del=del;
+            ind_unstable_var = ij;
+       }
+
+        /**
+        if ( ( Tolflag[ij] == 2 ) && (local_Pool[ij] > 0.01) ){
+            del= fabs(Netflux[ij]/local_Pool[ij]);
+            if( del > RelTol )
+                warn("The UNstable vari. %d is %s, its LocalPool=%g, Netflux =%g on day: %e in box: %d\n",
+                        ij, Varname[ij].name, local_Pool[ij], Netflux[ij], bm->dayt, bm->current_box);
+        }
+        **/
+
+    } /* End of for (ij...) */
+
+    /* Set a new time step size */
+    *dtsz = RelTol/max_del;
+
+
+    /* Check if the new step size (unit: second) is too small, or not. */
+      /* minimum time step reduced */
+    if (*dtsz< 0.1) {
+       fprintf(llogfp,"Time step size %e (seconds) is too small.\n", *dtsz);
+       fprintf(llogfp,"The UNstable vari. %d is %s, its LocalPool=%g, Netflux =%g on day: %e in box: %d layer %d\n",
+         ind_unstable_var, Varname[ind_unstable_var].name,
+         local_Pool[ind_unstable_var], Netflux[ind_unstable_var], bm->dayt, bm->current_box, bm->current_layer);
+       Textfile_Dump(bm, llogfp);
+       quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
+           dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
+    }
+    
+}
+
+void checkWCTracers(MSEBoxModel *bm, FILE *llogfp, double *Pool, int numdynvar)
+{
+    int ij;
+    
+    for (ij=0; ij<numdynvar; ij++) {
+        if(!(_finite(Pool[ij]))){
+            fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f (%.16f)\n",
+                bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, ij, local_Pool[ij], Pool[ij]);
+        }
+    }
+}
 
 /**************************************************************************//**
  *
@@ -670,8 +745,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 		 double *Pool, double *NewPool, int maxdeep, int totaldeep, int nz, FILE *llogfp)
 
 {
-	int     ind_unstable_var = 0,  pre_index = 0, ij = 0, kij = 0;
-	double  dtsz = 0, max_del = 0, del = 0, time_left = 0, old_time_left = 0, dtstep = 0, old_local_pool = 0;
+	int     ij = 0, kij = 0;
+	double  dtsz = 0, time_left = 0, old_time_left = 0, dtstep = 0, old_local_pool = 0;
 
 	int numdynvar = diagstartvar;
 
@@ -686,6 +761,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 
 	/* Assign initial values to local vectors local_Pool and Netflux
 	*/
+    
+    // This can be moved out of here. 
 	for (ij=0; ij<diagstartvar; ij++) {
 		/* Set fluxes and flux pools to zero */
 	    if ( Fluxflag[ij] == 1)
@@ -696,7 +773,9 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	}    
 	for (ij=diagstartvar; ij<numvar-numfstatvar; ij++) {
 		/* All diagnostic fluxes and flux pools are set to zero */
-		if((DiagFluxflag[ij-diagstartvar] == 1) || (bm->flagday && (!DiagFluxflag[ij-diagstartvar]) && (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
+		if( (DiagFluxflag[ij-diagstartvar] == 1) || (bm->flagday && (!DiagFluxflag[ij-diagstartvar]) 
+        && 
+            (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
 
 			local_Pool[ij] = 0.0;
 		else
@@ -713,12 +792,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	}
 
 	/**/
-	for (ij=0; ij<numdynvar; ij++) {
-		if(!(_finite(local_Pool[ij])) || !(_finite(Pool[ij]))){
-			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f (%.16f)\n",
-				bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, ij, local_Pool[ij], Pool[ij]);
-		}
-	}
+    /* Check that the Pool values are finite - if not this function will generate a message to the log file */
+    checkWCTracers(bm, llogfp, Pool, numdynvar);
 	/**/
 
 	it_count = 0;
@@ -729,6 +804,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 	{
 		it_count = it_count + 1;
 
+        checkWCTracers(bm, llogfp, local_Pool, numdynvar);
+        
 		for (ij=0; ij<numdynvar; ij++) {
 			if(!(_finite(local_Pool[ij]))){
 				fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f\n",
@@ -753,56 +830,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 			break;
 		}
 
-		
-		pre_index = ind_unstable_var;
-
-		/* Check integration results */
-		del = RelTol/dtsz;
-		max_del = del;
-
-		for (ij = 0; ij<numdynvar; ij++) {
-
-			/* List fluxs and pools of every variable */
-			if( bm->ecotest == 5 )
-				printf("ij: %d, Netflux for %s is %e and local pool is %e\n", ij, Varname[ij].name, Netflux[ij],
-					local_Pool[ij]);
-
-			/* Find the most unstable variable and its maximum change rate */
-
-			if ( ( Tolflag[ij] == 1 ) && (local_Pool[ij] > 0.01) )
-				del= fabs(Netflux[ij]/local_Pool[ij]);
-
-			if (del > max_del) {
-				max_del=del;
-				ind_unstable_var = ij;
-		   }
-
-			/**
-			if ( ( Tolflag[ij] == 2 ) && (local_Pool[ij] > 0.01) ){
-				del= fabs(Netflux[ij]/local_Pool[ij]);
-				if( del > RelTol )
-					warn("The UNstable vari. %d is %s, its LocalPool=%g, Netflux =%g on day: %e in box: %d\n",
-							ij, Varname[ij].name, local_Pool[ij], Netflux[ij], bm->dayt, bm->current_box);
-			}
-			**/
-
-		} /* End of for (ij...) */
-
-		/* Set a new time step size */
-		dtsz = RelTol/max_del;
-
-
-		/* Check if the new step size (unit: second) is too small, or not. */
-          /* minimum time step reduced */
-		if (dtsz< 0.1) {
-		   fprintf(llogfp,"Time step size %e (seconds) is too small.\n", dtsz);
-		   fprintf(llogfp,"The UNstable vari. %d is %s, its LocalPool=%g, Netflux =%g on day: %e in box: %d layer %d\n",
-			 ind_unstable_var, Varname[ind_unstable_var].name,
-			 local_Pool[ind_unstable_var], Netflux[ind_unstable_var], bm->dayt, bm->current_box, bm->current_layer);
-		   Textfile_Dump(bm, llogfp);
-		   quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
-			   dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
-		}
+        /* Get the next time step */
+        getTimeStepSize(bm, llogfp, numdynvar, &dtsz, FlagModel);       
 
 		/* deduct the time left (if <0.1 second remaining include it also) */
 		old_time_left = time_left;
@@ -940,3 +969,559 @@ void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartva
 
     return;
 }
+
+
+void  WaterAdapDiffMethod(MSEBoxModel *bm, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp)
+
+{
+    int i;
+    int numvar = numwcvar+numdiagvar+numfstatvar;
+    int     ind_unstable_var = 0,  pre_index = 0, ij = 0, kij = 0;
+    double  dtsz = 0, max_del = 0, del = 0, time_left = 0, old_time_left = 0, dtstep = 0, old_local_pool = 0;
+
+   // int numdynvar = diagstartvar;
+
+    if(verbose > 1)
+        printf("Doing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->current_box, bm->current_layer);
+
+    /* Initialize adaptive time step dtsz, time_left:
+    */
+    dtsz = tsz;
+    time_left=dtsz;
+    old_time_left = time_left;
+        
+    /* Assign initial values to local vectors local_Pool and Netflux
+    */
+    for (i=0; i<bm->ntracer; i++) {
+        /* Set fluxes and flux pools to zero */
+        if ( Fluxflag[i] == 1)
+            em->localTracer[i] = 0.0;
+        else
+            em->localTracer[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
+       
+        em->TracerFlux[i] = 0;
+    }    
+    
+    for(i = 0; i < bm->ndiag; i++) {
+        if( (DiagFluxflag[i] == 1) || (bm->flagday && (!DiagFluxflag[i]) 
+        && 
+            (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
+            em->localDiag[i] = 0.0;
+        else
+            em->localDiag[i] = bm->boxes[bm->current_box].diagnost[i];
+            
+        em->DiagFlux[i] = 0;
+    }
+    
+    for(i = 0; i < bm->nfstat; i++){
+        em->localFish[i] = bm->boxes[bm->current_box].fishstat[i];
+        em->FishFlux[i] = 0;        
+    }
+ 
+    /**/
+    for (i=0; i<bm->ntracer; i++) {
+        if(!(_finite(em->localTracer[i])) || !(_finite( bm->boxes[bm->current_box].tr[bm->current_layer][i]))){
+            fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f (%.16f)\n",
+                bm->dayt, bm->current_box, bm->current_layer, Varname[i].name, i, em->localTracer[i],  bm->boxes[bm->current_box].tr[bm->current_layer][i]);
+        }         
+    }
+    /**/
+
+    it_count = 0;
+
+    
+    /* Loop for testing model results */
+    while (time_left > 0)
+    {
+        it_count = it_count + 1;
+
+        for (i=0; i<bm->ntracer; i++) {
+            if(!(_finite(em->localTracer[i]))){
+                fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f\n",
+                    bm->dayt, bm->current_box, bm->current_layer, Varname[i].name, i, em->localTracer[i]);
+            }
+        }
+        
+        NewWaterColumnBox
+        (
+            bm, 
+            em,
+            maxdeep,
+            totaldeep,
+            nz,
+            dtsz, 
+            llogfp);
+             
+           
+        
+        pre_index = ind_unstable_var;
+
+        /* Check integration results */
+        del = RelTol/dtsz;
+        max_del = del;
+
+        for (ij = 0; ij<bm->ntracer; ij++) {
+
+            /* List fluxs and pools of every variable */
+            if( bm->ecotest == 5 )
+                printf("ij: %d, Netflux for %s is %e and local pool is %e\n", ij, Varname[ij].name, em->TracerFlux[ij],
+                     em->localTracer[ij]);
+                     
+                     
+     
+            /* Find the most unstable variable and its maximum change rate */
+
+            if ( ( Tolflag[ij] == 1 ) && ( em->localTracer[ij] > 0.01) )
+                del= fabs(em->TracerFlux[ij]/ em->localTracer[ij]);
+
+            if (del > max_del) {
+                max_del=del;
+                ind_unstable_var = ij;
+            }
+        } /* End of for (ij...) */
+
+        /* Set a new time step size */
+        dtsz = RelTol/max_del;
+
+
+        /* Check if the new step size (unit: second) is too small, or not. */
+          /* minimum time step reduced */
+        if (dtsz< 0.1) {
+           fprintf(llogfp,"Time step size %e (seconds) is too small.\n", dtsz);
+           
+           fprintf(llogfp,"The UNstable vari. %d is %s, its  em->localTracer=%g, Netflux =%g on day: %e in box: %d layer %d\n",
+             ind_unstable_var, Varname[ind_unstable_var].name,
+              em->localTracer[ind_unstable_var], em->TracerFlux[ind_unstable_var], bm->dayt, bm->current_box, bm->current_layer);
+              
+           Textfile_Dump(bm, llogfp);
+           quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
+               dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
+        }
+
+        /* deduct the time left (if <0.1 second remaining include it also) */
+        old_time_left = time_left;
+        time_left = time_left - dtsz;
+        if( time_left < 0.1) {
+            dtsz = old_time_left;
+            time_left = 0.0;
+        }
+
+        if(verbose > 1)
+            fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
+
+        /** Dynamic integration **/
+        /* Use one-step method to integrate all dynamic variables */
+        for (ij=0; ij<bm->ntracer; ij++) {
+
+            /* Check for those groups notactive */
+            if(bm->do_availflag && Bioflag[ij]){
+
+                if(!Activeflag[ij]){
+                    /* Checkif non-zero flux */
+                    if(em->TracerFlux[ij]) {
+                        quit("Non-zero flux of %s in box %d layer %d on day %e\n",
+                            Varname[ij].name, bm->current_box, bm->current_layer, bm->dayt);
+                    }
+
+                    /* Reset pool */
+                    em->localTracer[ij] = 0.0;
+
+                    /* Skip to next variable */
+                    continue;
+                }
+            }
+
+            /* Do once per day first */
+            old_local_pool = em->localTracer[ij];
+            if(it_count == 1){
+                if( Tolflag[ij] >= 2 ){
+                    em->localTracer[ij] = em->localTracer[ij] + em->TracerFlux[ij]*tsz;
+                    dtstep = tsz;
+                }
+            }
+
+            /* Do sensitive ones that are used to determine adaptive times step */
+            if( Tolflag[ij] < 2 ){
+                em->localTracer[ij] = em->localTracer[ij] + em->TracerFlux[ij]*dtsz;
+                dtstep = dtsz;
+            }
+
+
+            if(!(_finite(em->localTracer[ij]))){
+                fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e (old_pool: %e, flux: %e, dt: %e)\n",
+                    bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, em->localTracer[ij], old_local_pool, em->TracerFlux[ij], dtstep);
+            }
+
+            /* If pool is less than minimum value then set it to the minimum value */
+            if( em->localTracer[ij] < bm->min_pool ){
+
+                if(!bm->do_availflag || !Bioflag[ij] || (bm->do_availflag && Bioflag[ij] && Activeflag[ij])) {
+                    if(( Tolflag[ij] > 0 ) && ( Tolflag[ij] < 3 ))
+                        em->localTracer[ij] = bm->min_pool;   // Most pools just bounded below by minpool
+                    else if( Tolflag[ij] == 3 )
+                        em->localTracer[ij] = bm->min_pool / 100000000.0;
+                        /* Vertebrate densities and carrion (discards) should be able to reach zero, but due to divide by
+                        zero issues elsewhere in the code pull them up a wee bit short of zero */
+                }
+            }
+
+
+            if( !Tolflag[ij] && !Fluxflag[ij] ){
+                if(em->localTracer[ij] < 0)
+                    em->localTracer[ij] = bm->min_pool;
+            }
+
+            /**/
+            if(!(_finite(em->TracerFlux[ij])) || !(_finite(em->localTracer[ij]))){
+                quit("day %e, box %d-%d %s: local_pool: %.16f, netflux: %.16f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n",
+                    bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, em->localTracer[ij], em->TracerFlux[ij], it_count, old_local_pool, Netflux[ij], dtstep);
+            }
+            /**/
+        }// for
+
+        /** Diagnostic integration **/
+        /* Use one-step method to integrate all diagnostic variables */
+        /* Diagnostic variables */
+        for(i = 0; i < numdiagvar; i++){
+          
+             /* Check for those groups notactive */
+            if(bm->do_availflag && DiagBioflag[i])
+                if(!DiagActiveflag[i])
+                    /* Skip to next variable */
+                    continue;
+               
+            /* Do once per day first */
+            if(it_count == 1)
+                if( DiagTolflag[i] >= 2 )
+                    em->localDiag[i] = em->localDiag[i] + em->DiagFlux[i]*tsz;
+
+            /* Do finer scale ones */
+            if( DiagTolflag[i] < 2 )
+                em->localDiag[i] = em->localDiag[i] + em->DiagFlux[i]*dtsz;
+                
+        }
+        
+           
+        
+        /* Fish variables */
+        for (i=0; i<numfstatvar; i++) {
+
+            ij = i + numdiagvar;
+   
+             /* Check for those groups notactive */
+            if(bm->do_availflag && DiagBioflag[ij])
+                if(!DiagActiveflag[ij])
+                    /* Skip to next variable */
+                    continue;
+               
+            /* Do once per day first */
+            if(it_count == 1)
+                if( DiagTolflag[ij] >= 2 )
+                    em->localFish[i] = em->localFish[i] + em->FishFlux[i]*tsz;
+
+            /* Do finer scale ones */
+            if( DiagTolflag[ij] < 2 )
+                em->localFish[i] = em->localFish[i] + em->FishFlux[i]*dtsz;
+                
+        }
+
+        /* setup dtsz for next iteration */
+        if ( time_left > 100.0 ) dtsz = time_left;
+
+        /* Degugging aids */
+        if( bm->ecotest == 5 ){
+            quit("One iteration done. Current time_left is %e\n", time_left);
+        }
+
+        /**
+        if( (bm->dayt == 1) || (bm->dayt == 5) || (bm->dayt == 10) || (bm->dayt == 30) || (bm->dayt == 100) || (bm->dayt == 250)){
+            fprintf(llogfp,"Var: %s, pool: %g, flux: %g, time_left: %e, max_del: %e, box: %d, day: %e\n",
+                Varname[ind_unstable_var].name, local_Pool[ind_unstable_var], Netflux[ind_unstable_var], time_left, max_del, bm->current_box, bm->dayt);
+        }
+        **/
+
+    } /* End of while loop */
+
+
+    if(bm->debug_it)
+        fprintf(llogfp,"Time: %e, box:%d-%d it_count: %d\n", bm->dayt, bm->current_box, bm->current_layer, it_count);
+
+    return;
+}
+
+
+void  SedimentAdapDiffMethod(MSEBoxModel *bm, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp)
+
+{
+    int i;
+    int numvar = numwcvar+numdiagvar+numfstatvar;
+    int     ind_unstable_var = 0,  pre_index = 0, ij = 0, kij = 0;
+    double  dtsz = 0, max_del = 0, del = 0, time_left = 0, old_time_left = 0, dtstep = 0, old_local_pool = 0;
+
+
+    if(verbose > 1)
+        printf("Doing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->current_box, bm->current_layer);
+
+    /* Initialize adaptive time step dtsz, time_left:
+    */
+    dtsz = tsz;
+    time_left=dtsz;
+    old_time_left = time_left;
+        
+    /* Assign initial values to local vectors local_Pool and Netflux
+    */
+    for (i=0; i<bm->ntracer; i++) {
+        /* Set fluxes and flux pools to zero */
+        if ( Fluxflag[i] == 1)
+            em->localTracer[i] = 0.0;
+        else
+            em->localTracer[i] = bm->boxes[bm->current_box].sm.tr[bm->current_layer][i];
+       
+        em->TracerFlux[i] = 0;
+    }    
+    
+    for(i = 0; i < bm->ndiag; i++) {
+        if( (DiagFluxflag[i] == 1) || (bm->flagday && (!DiagFluxflag[i]) 
+        && 
+            (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
+            em->localDiag[i] = 0.0;
+        else
+            em->localDiag[i] = bm->boxes[bm->current_box].diagnost[i];
+            
+        em->DiagFlux[i] = 0;
+    }
+    
+    for(i = 0; i < bm->nfstat; i++){
+        em->localFish[i] = bm->boxes[bm->current_box].fishstat[i];
+        em->FishFlux[i] = 0;        
+    }
+ 
+    /**/
+    for (i=0; i<bm->ntracer; i++) {
+        if(!(_finite(em->localTracer[i])) || !(_finite( bm->boxes[bm->current_box].tr[bm->current_layer][i]))){
+            fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f (%.16f)\n",
+                bm->dayt, bm->current_box, bm->current_layer, Varname[i].name, i, em->localTracer[i],  bm->boxes[bm->current_box].tr[bm->current_layer][i]);
+        }         
+    }
+    /**/
+
+    it_count = 0;
+
+    
+    /* Loop for testing model results */
+    while (time_left > 0)
+    {
+        it_count = it_count + 1;
+
+        for (i=0; i<bm->ntracer; i++) {
+            if(!(_finite(em->localTracer[i]))){
+                fprintf(llogfp, "day %e, box %d-%d %s (%d) starts: %.16f\n",
+                    bm->dayt, bm->current_box, bm->current_layer, Varname[i].name, i, em->localTracer[i]);
+            }
+        }
+        
+        NewSedimentBox
+        (
+            bm, 
+            maxdeep,
+            totaldeep,
+            nz,
+            dtsz, 
+            llogfp);            
+           
+        
+        pre_index = ind_unstable_var;
+
+        /* Check integration results */
+        del = RelTol/dtsz;
+        max_del = del;
+
+        for (ij = 0; ij<bm->ntracer; ij++) {
+
+            /* List fluxs and pools of every variable */
+            if( bm->ecotest == 5 )
+                printf("ij: %d, Netflux for %s is %e and local pool is %e\n", ij, Varname[ij].name, em->TracerFlux[ij],
+                     em->localTracer[ij]);
+                     
+                     
+     
+            /* Find the most unstable variable and its maximum change rate */
+
+            if ( ( Tolflag[ij] == 1 ) && ( em->localTracer[ij] > 0.01) )
+                del= fabs(em->TracerFlux[ij]/ em->localTracer[ij]);
+
+            if (del > max_del) {
+                max_del=del;
+                ind_unstable_var = ij;
+            }
+        } /* End of for (ij...) */
+
+        /* Set a new time step size */
+        dtsz = RelTol/max_del;
+
+
+        /* Check if the new step size (unit: second) is too small, or not. */
+          /* minimum time step reduced */
+        if (dtsz< 0.1) {
+           fprintf(llogfp,"Time step size %e (seconds) is too small.\n", dtsz);
+           
+           fprintf(llogfp,"The UNstable vari. %d is %s, its  em->localTracer=%g, Netflux =%g on day: %e in box: %d layer %d\n",
+             ind_unstable_var, Varname[ind_unstable_var].name,
+              em->localTracer[ind_unstable_var], em->TracerFlux[ind_unstable_var], bm->dayt, bm->current_box, bm->current_layer);
+              
+           Textfile_Dump(bm, llogfp);
+           quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
+               dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
+        }
+
+        /* deduct the time left (if <0.1 second remaining include it also) */
+        old_time_left = time_left;
+        time_left = time_left - dtsz;
+        if( time_left < 0.1) {
+            dtsz = old_time_left;
+            time_left = 0.0;
+        }
+
+        if(verbose > 1)
+            fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
+
+        /** Dynamic integration **/
+        /* Use one-step method to integrate all dynamic variables */
+        for (ij=0; ij<bm->ntracer; ij++) {
+
+            /* Check for those groups notactive */
+            if(bm->do_availflag && Bioflag[ij]){
+
+                if(!Activeflag[ij]){
+                    /* Checkif non-zero flux */
+                    if(em->TracerFlux[ij]) {
+                        quit("Non-zero flux of %s in box %d layer %d on day %e\n",
+                            Varname[ij].name, bm->current_box, bm->current_layer, bm->dayt);
+                    }
+
+                    /* Reset pool */
+                    em->localTracer[ij] = 0.0;
+
+                    /* Skip to next variable */
+                    continue;
+                }
+            }
+
+            /* Do once per day first */
+            old_local_pool = em->localTracer[ij];
+            if(it_count == 1){
+                if( Tolflag[ij] >= 2 ){
+                    em->localTracer[ij] = em->localTracer[ij] + em->TracerFlux[ij]*tsz;
+                    dtstep = tsz;
+                }
+            }
+
+            /* Do sensitive ones that are used to determine adaptive times step */
+            if( Tolflag[ij] < 2 ){
+                em->localTracer[ij] = em->localTracer[ij] + em->TracerFlux[ij]*dtsz;
+                dtstep = dtsz;
+            }
+
+
+            if(!(_finite(em->localTracer[ij]))){
+                fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e (old_pool: %e, flux: %e, dt: %e)\n",
+                    bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, em->localTracer[ij], old_local_pool, em->TracerFlux[ij], dtstep);
+            }
+
+            /* If pool is less than minimum value then set it to the minimum value */
+            if( em->localTracer[ij] < bm->min_pool ){
+
+                if(!bm->do_availflag || !Bioflag[ij] || (bm->do_availflag && Bioflag[ij] && Activeflag[ij])) {
+                    if(( Tolflag[ij] > 0 ) && ( Tolflag[ij] < 3 ))
+                        em->localTracer[ij] = bm->min_pool;   // Most pools just bounded below by minpool
+                    else if( Tolflag[ij] == 3 )
+                        em->localTracer[ij] = bm->min_pool / 100000000.0;
+                        /* Vertebrate densities and carrion (discards) should be able to reach zero, but due to divide by
+                        zero issues elsewhere in the code pull them up a wee bit short of zero */
+                }
+            }
+
+
+            if( !Tolflag[ij] && !Fluxflag[ij] ){
+                if(em->localTracer[ij] < 0)
+                    em->localTracer[ij] = bm->min_pool;
+            }
+
+            /**/
+            if(!(_finite(em->TracerFlux[ij])) || !(_finite(em->localTracer[ij]))){
+                quit("day %e, box %d-%d %s: local_pool: %.16f, netflux: %.16f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n",
+                    bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, em->localTracer[ij], em->TracerFlux[ij], it_count, old_local_pool, Netflux[ij], dtstep);
+            }
+            /**/
+        }// for
+
+        /** Diagnostic integration **/
+        /* Use one-step method to integrate all diagnostic variables */
+        /* Diagnostic variables */
+        for(i = 0; i < numdiagvar; i++){
+          
+             /* Check for those groups notactive */
+            if(bm->do_availflag && DiagBioflag[i])
+                if(!DiagActiveflag[i])
+                    /* Skip to next variable */
+                    continue;
+               
+            /* Do once per day first */
+            if(it_count == 1)
+                if( DiagTolflag[i] >= 2 )
+                    em->localDiag[i] = em->localDiag[i] + em->DiagFlux[i]*tsz;
+
+            /* Do finer scale ones */
+            if( DiagTolflag[i] < 2 )
+                em->localDiag[i] = em->localDiag[i] + em->DiagFlux[i]*dtsz;
+                
+        }
+        
+           
+        
+        /* Fish variables */
+        for (i=0; i<numfstatvar; i++) {
+
+            ij = i + numdiagvar;
+   
+             /* Check for those groups notactive */
+            if(bm->do_availflag && DiagBioflag[ij])
+                if(!DiagActiveflag[ij])
+                    /* Skip to next variable */
+                    continue;
+               
+            /* Do once per day first */
+            if(it_count == 1)
+                if( DiagTolflag[ij] >= 2 )
+                    em->localFish[i] = em->localFish[i] + em->FishFlux[i]*tsz;
+
+            /* Do finer scale ones */
+            if( DiagTolflag[ij] < 2 )
+                em->localFish[i] = em->localFish[i] + em->FishFlux[i]*dtsz;
+                
+        }
+
+        /* setup dtsz for next iteration */
+        if ( time_left > 100.0 ) dtsz = time_left;
+
+        /* Degugging aids */
+        if( bm->ecotest == 5 ){
+            quit("One iteration done. Current time_left is %e\n", time_left);
+        }
+
+        /**
+        if( (bm->dayt == 1) || (bm->dayt == 5) || (bm->dayt == 10) || (bm->dayt == 30) || (bm->dayt == 100) || (bm->dayt == 250)){
+            fprintf(llogfp,"Var: %s, pool: %g, flux: %g, time_left: %e, max_del: %e, box: %d, day: %e\n",
+                Varname[ind_unstable_var].name, local_Pool[ind_unstable_var], Netflux[ind_unstable_var], time_left, max_del, bm->current_box, bm->dayt);
+        }
+        **/
+
+    } /* End of while loop */
+
+
+    if(bm->debug_it)
+        fprintf(llogfp,"Time: %e, box:%d-%d it_count: %d\n", bm->dayt, bm->current_box, bm->current_layer, it_count);
+
+    return;
+}
+

@@ -67,7 +67,6 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc)
     if( !expfp )
 		expfp = initExportFile(bm);
 
-
     /* Loop while more time remains in this transport time step */
     while( tleft > 0 ) {
 		double dt;

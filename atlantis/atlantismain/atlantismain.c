@@ -94,7 +94,7 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-
+#include "atecologyModule.h"
 
 //#include "atlantisboxmodel.h"
 #include <atecology.h>
@@ -106,7 +106,7 @@ int main(int argc, char *argv[]) {
     MSEBoxModel bm;
 	double dtscale = 0;
     int b = 0, halt = 0;
-	double **yf;
+
 	double execTime;
 
 	//double next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
@@ -127,6 +127,7 @@ int main(int argc, char *argv[]) {
 
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
+    
 
 	nummigsp = bm.K_num_vert_sp + K_num_migrating_inverts;
 
@@ -141,10 +142,8 @@ int main(int argc, char *argv[]) {
     signal(SIGTERM,setkill);
 #endif
 
-    /* Allocate memory for fluxes */
-    yf = d_alloc2d(bm.ntracer,bm.wcnz+bm.sednz);
-
     /* Allocate memory for new values at each time step */
+    /* Need to keep these */
     switch ( sizeof(FPTYPE) ) {
     case sizeof(float):
         newwctr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
@@ -173,6 +172,7 @@ int main(int argc, char *argv[]) {
         fclose(haltfp);
     }
 
+    //killed = TRUE;
     /* Loop for each time step */
     while( !killed && (bm.t<bm.tstop) && !halt) {
 
@@ -332,19 +332,16 @@ int main(int argc, char *argv[]) {
 			/* Perform invertebrate migrations */
 			Invert_Migration(&bm, bm.dt, logfp);
 
+
 			if(verbose > 1)
 				printf("Call ecology\n");
 
 			/* Do biological processes - step through biology for each box */
  			for(b=0; b<bm.nbox; b++) {
-				int k;
-				int n;
-				int wcnz = bm.boxes[b].nz;
-
 				if( bm.boxes[b].type != BOUNDARY ) {
 
 					biology(&bm, &bm.boxes[b], bm.t, bm.dt, logfp);
-
+                    
 					/* Check fish abundance */
 					if(fishtest && bm.checkbox){
 						sprintf(keystrname,"After box %d", b);
@@ -353,9 +350,9 @@ int main(int argc, char *argv[]) {
 					}
 				}
 			}
-
 			Starve_Notice(&bm, logfp);
 		}
+
 
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after biology\n");
@@ -368,6 +365,7 @@ int main(int argc, char *argv[]) {
 		/* Step physics */
 		if( do_physics )
 			physics(&bm,newwctr,newsedtr, logfp);
+
 
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after physics\n");
@@ -418,6 +416,7 @@ int main(int argc, char *argv[]) {
 			rit++;
 		}
 		*/
+
 
     }
 

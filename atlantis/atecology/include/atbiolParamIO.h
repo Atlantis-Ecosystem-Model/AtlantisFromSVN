@@ -78,7 +78,7 @@ hash *addFSPBCheck(MSEBoxModel *bm);
 hash *addMS_SBCheck(MSEBoxModel *bm);
 hash *addMS_FDCheck(MSEBoxModel *bm);
 hash *addMigIOBoxCheck(MSEBoxModel *bm);
-hash *addMigrateIOCheck(MSEBoxModel *bm);
+hash *addMigrateIOCheck(MSEBoxModel *bm, char *str);
 hash *addVDistribCheck(MSEBoxModel *bm);
 hash *addKMIGCheck(MSEBoxModel *bm);
 hash *addHabitatCheck(MSEBoxModel *bm);

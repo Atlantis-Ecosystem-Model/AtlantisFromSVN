@@ -2976,6 +2976,7 @@ void postLoadFISHERYParams ( MSEBoxModel *bm, int guild, int i )
         if ( bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id] )
             bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
     }
+
 }
 
 /**

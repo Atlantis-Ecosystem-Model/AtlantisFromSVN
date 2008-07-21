@@ -214,12 +214,14 @@ Light							IRR	W m-2
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
+#include "atecologyModule.h"
 #include "atbiolsetup.h"
 #include "atnamelist.h"
 
 #include "atbiolParamIO.h"
 #include "atbiolUtil.h"
 #include "atFileConvert.h"
+
 
 char **paramStrings;
 void AllocateArrays(MSEBoxModel *bm);
@@ -236,6 +238,7 @@ Global data
 */
 
 double  *local_Pool, *Netflux;
+
 
 /********************************************************************//**
 Initialisation.
@@ -297,6 +300,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	printf("Initialise biology\n");
 
+    em = (EcologyModule *)malloc(sizeof(EcologyModule));
+    
 	/** Allocate the preload arrays */
 	preLoadArrayAllocation(bm);
 
@@ -378,7 +383,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	ninvcohort = bm->K_num_invcohorts;
 
 	/* Allocate the rest of the biology arrays */
-	postLoadArrayAllocation(bm);
+	postLoadArrayAllocation(bm);    
 
 	/* Set indices of all tracers and variables */
 	InitialiseArrays(bm);
@@ -387,16 +392,17 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	 *	Build the tracer array
 	 *	This will build the trnamelist tracer array.
 	 */
-    buildTracerArray(bm);
+    buildTracerArray(bm);  
 
 	/* Now set the index of each tracer based on the position in the initial condition netcdf file */
-	setTracerIndex(bm,llogfp);
+	setTracerIndex(bm,llogfp);  
 	setEpibenIndex(bm,llogfp);
-
+        
     /* Build the diagnostic bm->diag array */
-    buildDdiagnamelist(bm);
-
-	setFisheriesStatIndex(bm, llogfp);
+    buildDdiagnamelist(bm);  
+    
+	setFisheriesStatIndex(bm, llogfp);   
+     
 
 	getVertIndex(bm);
 	getInvertIndex(bm);
@@ -405,7 +411,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	printf("Populate biological arrays\n");
 
-	assignTracerArrays(bm);
+	assignTracerArrays(bm);   
+      
 
 	if( verbose > 1)
 		printf("Checking settings\n");
@@ -798,7 +805,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			quit("Can not load age distributions if have > 4 stocks (nstocks = %d here). Reset or recode Load_PopRatio\n", nstock);
 		}
 	}
-
+    
+    
 	/*	Read in the data from the input file
 		The ratios will only be read if readin_popratio is true.
 	*/
@@ -853,6 +861,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	/* Free memory for those parameter arrays no longer needed (as allocated
 	to species/time/cohort specific entries of larger arrays */
 	printf("Free unneeded memory\n");
+    
+    
 	FreeBiolParamArrays(bm);
 
 	for(b=0; b<bm->nbox; b++) {
@@ -1212,7 +1222,7 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 
 	if( verbose > 0 )
 		printf("Set tracer ids\n");
-
+    
     for (id=0; id < numLayers; id++) {
 		Fluxflag[id] = 0;
 		Tolflag[id]  = 0;
@@ -1220,9 +1230,9 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		Activeflag[id]  = 0;
 		strcpy(Varname[id].name, "");
 		strcpy(Varname[id+numwcvar].name, "");
-
     }
-
+  
+   
 	for(ij=0; trnamelist[ij].name != NULL; ij++) {
         id = trIndex(bm->tinfo,bm->ntracer,trnamelist[ij].name);
 
@@ -1236,8 +1246,8 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		if(verbose > 1)
 			fprintf(llogfp, "Found %s\n", Varname[id].name);
-
-		printf("Found %s (ij: %d, id: %d)\n", Varname[id].name, ij, id);
+            
+//        fprintf(llogfp, "Found %s %d\n", Varname[id].name, id);
 
 		Fluxflag[id] = trnamelist[ij].Flux;
 		Tolflag[id]  = trnamelist[ij].Tol;
@@ -1364,11 +1374,11 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		/* set flag values in wc and sm tracers */
 		sprintf(DiagVarname[id+numdiagvar].name, "%s", fstatnamelist[ij].name);
+        
+        fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
 
-		//if(verbose > 1)
+		if(verbose > 1)
 			fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
-
-	//	printf("Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
 
 		DiagFluxflag[id+numdiagvar] = fstatnamelist[ij].Flux;
 		DiagTolflag[id+numdiagvar]  = fstatnamelist[ij].Tol;
@@ -1379,9 +1389,6 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 		if(id > maxid)
 			maxid = id;
     }
-	//quit("");
-
-
 
 	/* Assign minimum and maximum fstat IDs - for use in resetting pools when doing cumulative fisheries
 	   statistics recording
@@ -3737,14 +3744,24 @@ void freeEcology(MSEBoxModel *bm)
 {
 	printf("Freeing biology specific arrays\n");
 
-	i_free1d(Fluxflag);
-	i_free1d(Tolflag);
+ 
+    d_free1d(em->localTracer);   
+    d_free1d(em->TracerFlux);    
+    d_free1d(em->localDiag);     
+    d_free1d(em->DiagFlux);
+    d_free1d(em->localFish);
+    d_free1d(em->FishFlux);      
+    
+	i_free1d(Fluxflag);    
+   	i_free1d(Tolflag);
 	i_free1d(Bioflag);
+    
 	i_free1d(Activeflag);
 	i_free1d(DiagFluxflag);
 	i_free1d(DiagTolflag);
 	i_free1d(DiagBioflag);
 	i_free1d(DiagActiveflag);
+     
 	d_free1d(Ylocal);
 	d_free1d(DYlocal);
 	d_free1d(local_Pool);
@@ -3846,8 +3863,8 @@ void freeEcology(MSEBoxModel *bm)
 	d_free1d(TotVERT);
 	d_free3d(Vchange);
 	i_free1d(Wrap);
-	i_free1d(WrapOld);
-
+	i_free1d(WrapOld);       
+  
 	return;
 }
 
@@ -4043,7 +4060,18 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	DYlocal = (double *)d_alloc1d(totalNumberVars);
 	local_Pool = (double *)d_alloc1d(totalNumberVars);
 	Netflux = (double *)d_alloc1d(totalNumberVars);
-
+        
+    em->localTracer = (double *)d_alloc1d(2*numwcvar+numepivar);
+    em->TracerFlux = (double *)d_alloc1d(2*numwcvar+numepivar);
+  
+    em->localDiag = (double *)d_alloc1d(numdiagvar);
+    em->DiagFlux = (double *)d_alloc1d(numdiagvar);
+    
+    em->localFish = (double *)d_alloc1d(numfstatvar);
+    em->FishFlux = (double *)d_alloc1d(numfstatvar);    
+    
+  
+    
 	sizevar = (size_t) sizeof(Name)*(totalNumberDynVars);
 	Varname =  (Name*) malloc(sizevar);
 	if ( Varname == NULL )
@@ -4090,6 +4118,9 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	VERTgrazeLive = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
 	VERTgrow = AllocInit3DArrayDouble(2, ncohorts, nvertsp, 0.0);
 	VERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
+    
+    
+    em->GrazeLive = AllocInit2DArrayDouble(ncohorts, bm->K_num_tot_sp, 0.0);
 
 	/* Set up arrays for migration out of model domain; total system state;
 	other vertebrate state info, processes, and reproduction parameters.

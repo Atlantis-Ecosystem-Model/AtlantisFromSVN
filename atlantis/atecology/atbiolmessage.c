@@ -154,6 +154,8 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             }
         }
 
+
+       
 		
 		/** Work out the total biomass in the model domain for all groups, the biomass
         per box for the groups targeted by fisheries and the ecological indicators **/
@@ -308,6 +310,9 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             }
         }
        
+     
+     
+       
         //output1DArray(llogfp, bm->totbiom, bm->K_num_tot_sp+1, "- after tracers added bm->totbiom");
 
         /* Only update the other arrays if a global call not a local debugging call */
@@ -359,6 +364,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             }
         }
 
+            
         /* If annual call write to Biom.txt file */
         if (flagstockout == 2) {
             Write_VirginBiom(bm);
@@ -391,11 +397,10 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                 }
             }
         }
-
-
+        
         if (flagstockout)
             Check_Gape(bm,llogfp);
-
+            
         if (!call_type) {
             for (sp=0; sp<nvertsp; sp++) {
                 if ((bm->TofY == 0) && bm->flagday) {
@@ -412,6 +417,8 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             }
         }
     }
+    
+    
 
     return;
 }
