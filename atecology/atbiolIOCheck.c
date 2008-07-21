@@ -516,88 +516,103 @@ hash *addMigIOBoxCheck(MSEBoxModel *bm) {
  *	for the given species.
  *
  *****************************************************************************/
-void addMigrateIOSpeciesCheck(MSEBoxModel *bm, int speciesIndex, int doJuv) {
+void addMigrateIOSpeciesCheck(MSEBoxModel *bm, int speciesIndex, char *paramStr, int doJuv) {
     char str[50];
 
     // 5 +
-    sprintf(str, "%s_Migrate_Return", bm->spNAME[speciesIndex]);
-    at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-    sprintf(str, "%s_Migrate_Time", bm->spNAME[speciesIndex]);
-    at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-    sprintf(str, "%s_Migrate_Period", bm->spNAME[speciesIndex]);
-    at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-
-    sprintf(str, "%s_FSMG", bm->spNAME[speciesIndex]);
-    at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-    sprintf(str, "%s_FSM", bm->spNAME[speciesIndex]);
-    at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-
-    // Is this is a vert then get the returnStrock value.
-    if (speciesIndex < bm->K_num_vert_sp) {
-        sprintf(str, "%s_ReturnStock", bm->spNAME[speciesIndex]);
-        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-    }
+	if (strcmp(paramStr, "ReturnStock") == 0){
+		if(speciesIndex < bm->K_num_vert_sp) {
+			sprintf(str, "%s_%s", bm->spNAME[speciesIndex], paramStr);
+			at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
+		}
+	}else{
+		sprintf(str, "%s_%s", bm->spNAME[speciesIndex], paramStr);
+		at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
+	}
 
     if (doJuv == TRUE) {
         // Now do the juv values.
-        sprintf(str, "j%s_Migrate_Return", bm->spNAME[speciesIndex]);
-        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-        sprintf(str, "j%s_Migrate_Time", bm->spNAME[speciesIndex]);
-        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-        sprintf(str, "j%s_Migrate_Period", bm->spNAME[speciesIndex]);
-        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-
-        sprintf(str, "j%s_FSMG", bm->spNAME[speciesIndex]);
-        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-        sprintf(str, "j%s_FSM", bm->spNAME[speciesIndex]);
-        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-        // Is this is a vert then get the returnStrock value.
-        if (speciesIndex < bm->K_num_vert_sp) {
-            sprintf(str, "j%s_ReturnStock", bm->spNAME[speciesIndex]);
-            at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
-        }
+		if (strcmp(paramStr, "ReturnStock") == 0){
+			if(speciesIndex < bm->K_num_vert_sp) {
+				sprintf(str, "j%s_%s", bm->spNAME[speciesIndex], paramStr);
+				at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
+			}
+		}else{
+			sprintf(str, "j%s_%s", bm->spNAME[speciesIndex], paramStr);
+			at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
+		}
     }
 }
+
 /**************************************************************************//**
  *	\brief Insert checks for the FLAG_MIGRATEIO parameter tag data.
  *
  ****************************************************************************/
-hash *addMigrateIOCheck(MSEBoxModel *bm) {
+hash *addMigrateIOCheck(MSEBoxModel *bm, char *str) {
     hash *hash_fp;
     int speciesIndex;
 
-    ecolArrayHashSize = 12 * bm->num_active_funcGroups;
+	printf("str = %s\n", str);
 
-    if (bm->SP_prms[ZLguild_id][flag_id] == TRUE)
-        ecolArrayHashSize +=5 ;
-    if (bm->SP_prms[BMLguild_id][flag_id] == TRUE)
-        ecolArrayHashSize +=5 ;
-    if (bm->SP_prms[CEPguild_id][flag_id] == TRUE)
-        ecolArrayHashSize +=10;
-    if (bm->SP_prms[PWNguild_id][flag_id] == TRUE)
-        ecolArrayHashSize +=10 ;
+    ecolArrayHashSize = 2 * bm->num_active_funcGroups;
 
-    //ecolArrayHashSize = 6 + 24 + 12*bm->K_num_vert_sp;
+	if (strcmp(str, "ReturnStock") != 0){
+		if (bm->SP_prms[ZLguild_id][flag_id] == TRUE)
+			ecolArrayHashSize ++ ;
+		if (bm->SP_prms[BMLguild_id][flag_id] == TRUE)
+			ecolArrayHashSize ++ ;
+		if (bm->SP_prms[CEPguild_id][flag_id] == TRUE)
+			ecolArrayHashSize +=2;
+		if (bm->SP_prms[PWNguild_id][flag_id] == TRUE)
+			ecolArrayHashSize +=2 ;
+	}
+
+    //ecolArrayHashSize = 1 + 4 + 2*bm->K_num_vert_sp;
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
-    // 12 + 24 + 12*bm->K_num_vert_sp
     if (bm->SP_prms[ZLguild_id][flag_id] == TRUE)
-        addMigrateIOSpeciesCheck(bm, ZLguild_id, FALSE);
+        addMigrateIOSpeciesCheck(bm, ZLguild_id, str, FALSE);
     if (bm->SP_prms[BMLguild_id][flag_id] == TRUE)
-        addMigrateIOSpeciesCheck(bm, BMLguild_id, FALSE);
+        addMigrateIOSpeciesCheck(bm, BMLguild_id, str, FALSE);
 
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
         if (bm->SP_prms[speciesIndex][flag_id] == TRUE)
-            addMigrateIOSpeciesCheck(bm, speciesIndex, TRUE);
+            addMigrateIOSpeciesCheck(bm, speciesIndex, str, TRUE);
     }
     if (bm->SP_prms[CEPguild_id][flag_id] == TRUE)
-        addMigrateIOSpeciesCheck(bm, CEPguild_id, TRUE);
+        addMigrateIOSpeciesCheck(bm, CEPguild_id, str, TRUE);
     if (bm->SP_prms[PWNguild_id][flag_id] == TRUE)
-        addMigrateIOSpeciesCheck(bm, PWNguild_id, TRUE);
+        addMigrateIOSpeciesCheck(bm, PWNguild_id, str, TRUE);
 
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addMigrateIOCheck");
     return hash_fp;
 }
+
+hash *addMigrateReturnCheck(MSEBoxModel *bm)
+{
+	return addMigrateIOCheck(bm, "Migrate_Return");
+}
+hash *addMigrateTimeCheck(MSEBoxModel *bm)
+{
+	return addMigrateIOCheck(bm, "Migrate_Time");
+}
+hash *addMigratePeriodCheck(MSEBoxModel *bm)
+{
+	return addMigrateIOCheck(bm, "Migrate_Period");
+}
+hash *addMigrateFSMCheck(MSEBoxModel *bm)
+{
+	return addMigrateIOCheck(bm, "FSM");
+}
+hash *addMigrateFSMGCheck(MSEBoxModel *bm)
+{
+	return addMigrateIOCheck(bm, "FSMG");
+}
+hash *addMigrateReturnStockCheck(MSEBoxModel *bm)
+{
+	return addMigrateIOCheck(bm, "ReturnStock");
+}
+
 /**************************************************************************//**
  *	\brief Insert checks for the FLAG_RECRUIT_VDISTRIB parameter tag data.
  *

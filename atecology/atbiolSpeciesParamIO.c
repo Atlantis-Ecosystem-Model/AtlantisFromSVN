@@ -29,26 +29,26 @@
 
 int numSpeciesParams = 69;
 SpeciesParamStruct speciesParamStructArray[69] = {
-    {"FUNCTIONAL_FLAG",				flag_id},
-    {"PREFERRED_LOCATION_TREND",	flagdem_id},
-    {"PLANKTIVORE_FLAG",			flagplankfish_id},
-    {"ISBIRD_FLAG",					isbird_id},
-    {"ISSHARK_FLAG",				isshark_id},
-    {"ISMAMMAL_FLAG",				ismammal_id},
-    {"FLAGBEARLIVE_FLAG",			flagbearlive_id},
-    {"FEED_WHILE_SPAWN_FLAG",		feed_while_spawn_id},
-    {"FLAGTEMPSENSITIVE",			flagtempsensitive_id},	//9
+	{"FLAG_FUNCTIONAL",				flag_id},
+    {"FLAG_PREFERRED_LOCATION_TREND",	flagdem_id},
+    {"FLAG_PLANKTIVORE",			flagplankfish_id},
+    {"FLAG_ISBIRD",					isbird_id},
+    {"FLAG_ISSHARK",				isshark_id},
+    {"FLAG_ISMAMMAL",				ismammal_id},
+    {"FLAG_BEARLIVE",				flagbearlive_id},
+    {"FLAG_FEED_WHILE_SPAWN",			feed_while_spawn_id},
+    {"FLAG_TEMPSENSITIVE",			flagtempsensitive_id},	//9
 
-    {"FLAGMOTHER",					flagmother_id},
-    {"FLAGRECRUIT",					flagrecruit_id},
-    {"FLAGRECPEAK",					flagrecpeak_id},
-    {"FLAGLOCALRECRUIT",			flaglocalrecruit_id},
-    {"FLAGQ10EFF",					flagq10eff_id},
-    {"FLAGPREDCASE",				predcase_id},
-    {"FLAGRECOVERSTART",			recover_start_id},
-    {"FLAGRECRUIT_PERIOD",			Recruit_Period_id},
-    {"FLAGSEPERATE",				flagseperate_id},	//18
-    {"FLAGHABITATDEPENDENT",		habitat_dependent_id},	//19
+    {"FLAG_MOTHER",					flagmother_id},
+    {"FLAG_RECRUIT",				flagrecruit_id},
+    {"FLAG_RECPEAK",				flagrecpeak_id},
+    {"FLAG_LOCALRECRUIT",			flaglocalrecruit_id},
+    {"FLAG_Q10EFF",					flagq10eff_id},
+    {"FLAG_PREDCASE",				predcase_id},
+    {"FLAG_RECOVERSTART",			recover_start_id},
+    {"FLAG_RECRUIT_PERIOD",			Recruit_Period_id},
+    {"FLAG_SEPERATE",				flagseperate_id},	//18
+    {"FLAG_HABITATDEPENDENT",		habitat_dependent_id},	//19
 
     {"FLAG_DEPEND_MOVE",			ddepend_move_id},
     {"FLAG_RECRUIT_TIME",			Recruit_Time_id},
@@ -344,6 +344,9 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 
             // finally set the value.
             bm->SP_prms[speciesIndex][paramID] = value;
+
+			//if(paramID == feed_while_spawn_id)
+				printf("bm->SP_prms[%d][%d] = %e\n", speciesIndex, paramID, bm->SP_prms[speciesIndex][paramID]);
 
             // Check that we have found this data chunk.
             checkFlags[speciesIndex] = TRUE;

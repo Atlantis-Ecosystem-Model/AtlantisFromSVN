@@ -104,7 +104,11 @@ int econ_convertFile ( char *inputFileName, char *outputFileName )
     }
 
 	// Convert the file
-    at_FCconvertInput ( inputFP, outputFP, EconomicConvertArray, numEconomicParams);
+    at_FCconvertInput ( inputFP, outputFP, EconomicConvertArray, numEconomicParams, NULL);
+
+	fclose(inputFP);
+	fclose(outputFP);
+
 
 	// Now free up the memory
 	for(i = 0; i < numEconomicParams; i++)

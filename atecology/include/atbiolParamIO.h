@@ -10,7 +10,7 @@
 //
 //
 
-#define numEcologyParams 20
+#define numEcologyParams 25
 #define numEcologyStockParams 4
 TagParamStruct *EcologyParamStructArray;
 
@@ -86,6 +86,14 @@ hash *addPopratioStockCheck(MSEBoxModel *bm);
 hash *addPSTOCKCheck(MSEBoxModel *bm);
 hash *addKDENRCheck(MSEBoxModel *bm);
 hash *addRECSTOCKCheck(MSEBoxModel *bm);
+
+hash *addMigrateReturnCheck(MSEBoxModel *bm);
+hash *addMigrateTimeCheck(MSEBoxModel *bm);
+hash *addMigratePeriodCheck(MSEBoxModel *bm);
+hash *addMigrateFSMCheck(MSEBoxModel *bm);
+hash *addMigrateFSMGCheck(MSEBoxModel *bm);
+hash *addMigrateReturnStockCheck(MSEBoxModel *bm);
+
 
 void checkEcolHashTable(MSEBoxModel *bm, hash *hash_pt);
 

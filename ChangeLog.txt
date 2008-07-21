@@ -95,3 +95,8 @@ Also fixed a bug in WaterColumnBox. Code was setting the DiagNGain_i to 0 in the
 16/7/2008 Bec Gorton
 Changed the BioProcess code to store the resulting tracer values straigh into newwctr and newsedtr instead of Yp. This means Yp is no longer needed.
 This also means that the values of Yp do not need to be copied back to newwctr and newsedtr in the main loop.
+
+20/07/2008 Bec Gorton
+Changed the file convert code to produce a database output file that can be parsed by Mike Fuller to load atlantis parameter data into the geodatabase.
+At this stage this code will just produce an output file that contains the parameter group tags and the comments associated with the tag. Later
+versions will also produce files that contains the actual data.
