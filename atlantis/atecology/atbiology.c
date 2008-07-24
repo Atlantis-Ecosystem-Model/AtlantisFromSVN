@@ -633,6 +633,7 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 			fluxValue = em->sedFlux[ind_unstable_var];
 		}
 	}
+
 	if(doEpi == TRUE){
 		/* Get the max change in the epibenthic variables */
 		getMaxChange(bm, em->localEpi, em->epiFlux, bm->nepi, 2* bm->ntracer, del, &maxEpi_del, &epi_ind_unstable_var, llogfp);
@@ -917,7 +918,6 @@ void IntegrateDynamicVariables(MSEBoxModel *bm, double *tracerArray, double *flu
  *		totaldeep: Maximum number of water column layers in this box
  *
  *****************************************************************************/
-
 void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp)
 {
     int numvar = numwcvar+numdiagvar+numfstatvar;

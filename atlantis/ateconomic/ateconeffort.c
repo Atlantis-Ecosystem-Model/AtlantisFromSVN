@@ -1089,7 +1089,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 {
 	int end_run = 0, nf = 0, ij = 0, ns = 0, any_quota = 0, sp = 0, all_done = 0, porti = 0, flagfishhere = 0, 
 		days_left = 0, do_debug_base = 0, do_debug = 0, regid = 0, trip_length = 0, do_biTAC = 0, mth = 0, 
-		sppid = 0, nff = 0, nss = 0;
+		sppid = 0, nss = 0;
 	double max_month_effort = 0, cumcatch = 0, toteffort = 0, CPUEbased = 0, FCweight = 0, Costscale = 0,
 		tempEffort = 0, FCpressure = 0, prop_olease = 0, prop_tlease = 0, down_time = 0, this_effort = 0,
 		permisible_left = 0, old_realised = 0, totCPUE = 0, spbiom = 0, q = 0, tolerable_debt = 0,
@@ -1381,25 +1381,34 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 	} else {
 	/** Dan Holland effort model - originally developed for the northern california current **/
 		/* First up find cumulative catch per species in participating fisheries */
-		for(regid=0; regid<bm->K_num_reg; regid++){
+		for(regid=0; regid<bm->K_num_active_reg; regid++){
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				regTAC_scale = bm->RegionalData[sp][regid][reg_tac_id];
 				tot_cumcatch[sp][regid] = 0;
 				totTAC = 0;
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+						do_debug = 1;
+					} else
+						do_debug = 0;
+
 					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 						tot_cumcatch[sp][regid] += RegCatch[nf][ns][regid][sp];
 					}
 					/* Get total current TAC */
 					totTAC += (regTAC_scale * bm->TACamt[sp][nf][now_id]);
 
-					//fprintf(llogfp,"Time: %e, reg: %d, %s regTACscale: %e, %s TAC: %e kg\n",
-					//	bm->dayt, regid, bm->spNAME[sp], regTAC_scale, bm->fisheryNAME[nf], (bm->TACamt[sp][nf][now_id] * bm->X_CN * mg_2_kg));
+					if(do_debug){
+						fprintf(llogfp,"Time: %e, reg: %d, %s regTACscale: %e, %s TAC: %e kg\n",
+							bm->dayt, regid, bm->spNAME[sp], regTAC_scale, bm->fisheryNAME[nf], (bm->TACamt[sp][nf][now_id] * bm->X_CN * mg_2_kg));
+					}
 				}
 				quota_left[sp][regid] = totTAC - tot_cumcatch[sp][regid];
 
-				//fprintf(llogfp,"Time: %e, reg: %d, %s quota_left: %e, totTAC: %e, cumcatch: %e\n",
-				//	bm->dayt, regid, bm->spNAME[sp], quota_left[sp][regid] * bm->X_CN * mg_2_kg, totTAC * bm->X_CN * mg_2_kg, tot_cumcatch[sp][regid] * bm->X_CN * mg_2_kg);
+				if(do_debug){
+					fprintf(llogfp,"Time: %e, reg: %d, %s quota_left: %e, totTAC: %e, cumcatch: %e\n",
+						bm->dayt, regid, bm->spNAME[sp], quota_left[sp][regid] * bm->X_CN * mg_2_kg, totTAC * bm->X_CN * mg_2_kg, tot_cumcatch[sp][regid] * bm->X_CN * mg_2_kg);
+				}
 			}
 		}
 		
@@ -1448,7 +1457,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 								for(ij=0; ij<bm->nbox; ij++){
 									bm->ECONexprice[nf][ns][sp][ij][expect_id] = bm->ECONexprice[nf][ns][sp][ij][hist_id];
 								}
-								for(ij=0; ij<bm->K_num_reg; ij++){
+								for(ij=0; ij<bm->K_num_active_reg; ij++){
 									totland[sp][ij] = 0;
 								}
 							}
@@ -1728,11 +1737,11 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 
 								bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id] = FCpressure;
 
-								if(nf == 0 && ij == 10)
-									printf("FCPressure = %e\n", FCpressure);
+								if(do_debug){
+									fprintf(llogfp,"%e %s-%d final effort-%d: %e (calc_effort: %e, nboat: %e, prop_tow_time: %e, down_time: %e\n",
+										bm->dayt, bm->fisheryNAME[nf], ns, ij, FCpressure, bm->Effort_hdistrib[ij][nf][calc_effort], bm->SUBFLEET_ECONprms[nf][ns][nboat_id], prop_tow_time[nf][ns][ij], bm->SUBFLEET_ECONprms[nf][ns][down_time_id]);
+								}
 
-								//fprintf(llogfp,"%e %s-%d final effort-%d: %e (calc_effort: %e, nboat: %e, prop_tow_time: %e, down_time: %e\n",
-								//	bm->dayt, bm->fisheryNAME[nf], ns, ij, FCpressure, bm->Effort_hdistrib[ij][nf][calc_effort], bm->SUBFLEET_ECONprms[nf][ns][nboat_id], prop_tow_time[nf][ns][ij], bm->SUBFLEET_ECONprms[nf][ns][down_time_id]);
 								
 								
 						/* Store realised final overall effort */
@@ -1746,13 +1755,18 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						/* Consolidation such that don't exceed	bimonthly trip limit - will discard any over catch */
 							for(sp=0; sp<bm->K_num_fished_sp; sp++){
 								sppid = bm->SPid[sp];
-								for(regid=0; regid<bm->K_num_reg; regid++){
-									totallowedcatch = (bm->BiTAC_sp[bm->BiM][regid][sp][now_id] * kg_2_mg / bm->X_CN) - (bm->TotCumBiCatch[sp][nf] * bm->RegionalData[sp][regid][reg_catch_id]);
+								for(regid=0; regid<bm->K_num_active_reg; regid++){
+									totallowedcatch = max(0.0,((bm->BiTAC_sp[bm->BiM][regid][sp][now_id] * kg_2_mg / bm->X_CN) - (bm->TotCumBiCatch[sp][nf] * bm->RegionalData[sp][regid][reg_catch_id])));
 									bm->SP_FISHERYprms[sppid][nf][catch_allowed] = totallowedcatch;
 
 									/* Check for individual trip limits */
 									if(bm->SP_FISHERYprms[sppid][nf][catch_allowed] > bm->SP_FISHERYprms[sppid][nf][trip_lim_id])
 										bm->SP_FISHERYprms[sppid][nf][catch_allowed] = bm->SP_FISHERYprms[sppid][nf][trip_lim_id];
+
+									if(do_debug){
+										fprintf(llogfp,"Time: %e, reg: %d, %s on %s totallowedcatch: %e, BiTAC_sp: %e, TotCumBiCatch: %e, RegionalData: %e\n",
+											bm->dayt, regid, bm->fisheryNAME[nf], bm->spNAME[sppid], totallowedcatch, (bm->BiTAC_sp[bm->BiM][regid][sp][now_id] * kg_2_mg / bm->X_CN), bm->TotCumBiCatch[sp][nf], bm->RegionalData[sp][regid][reg_catch_id]); 
+									}
 								}
 							}
 						} else {
@@ -1760,30 +1774,29 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							for(sp=0; sp<bm->K_num_fished_sp; sp++){
 								sppid = bm->SPid[sp];
 								totcatch = 0;
-								for(regid=0; regid<bm->K_num_reg; regid++){
+								for(regid=0; regid<bm->K_num_active_reg; regid++){
 									totcatch += tot_cumcatch[sp][regid];
 								}
-								for(regid=0; regid<bm->K_num_reg; regid++){
-									for(nff=0; nff<bm->K_num_fisheries; nff++){
-										/* Proportion of catch taken by the fleet */
-										regcatch_nf = 0;
-										for(nss=0; nss<bm->FISHERYprms[nf][nsubfleets_id]; nss++){
-											regcatch_nf += RegCatch[nf][ns][regid][sp];
-											
-											//if(nf == 9 && ns == 0 && regid == 0 && sp == 23)
-											//	fprintf(llogfp, "in Allocate Final Effort : RegCatch[%d][%d][%d][%d] = %e\n", nf, ns, regid, sp, RegCatch[nf][ns][regid][sp]);
-										}
-										regcatch = regcatch_nf / (totcatch + small);
+								for(regid=0; regid<bm->K_num_active_reg; regid++){
+									/* In each region find proportion of catch taken by the current fleet 
+									   (summing across all its subfleets) 
+									 */
+									regcatch_nf = 0;
+									for(nss=0; nss<bm->FISHERYprms[nf][nsubfleets_id]; nss++){
+										regcatch_nf += RegCatch[nf][nss][regid][sp];
+									}
+									regcatch = regcatch_nf / (totcatch + small);
 
-										/* Distribute quota according to "relative need", based on proportion of catch they've taken */
-										max_quota_left = regcatch * quota_left[sp][regid];
+
+									/* Distribute quota according to "relative need", based on proportion of catch they've taken */
+									max_quota_left = regcatch * quota_left[sp][regid];
 										
-										/* Make sure the fishery can't take in more than its share of the remaining quota */
-										bm->SP_FISHERYprms[sppid][nf][catch_allowed] = max_quota_left;
+									/* Make sure the fishery can't take in more than its share of the remaining quota */
+									bm->SP_FISHERYprms[sppid][nf][catch_allowed] = max_quota_left;
 
-										//(nf == 9 && ns == 0 && sp == 23)
-										if(bm->SP_FISHERYprms[sppid][nf][catch_allowed] > 0)
-											fprintf(llogfp, "time: %e, In Allocate Final Effort (else) - , regcatch_nf = %e,  bm->SP_FISHERYprms[%d][%d][catch_allowed] = %e\n", bm->dayt, regcatch_nf,sppid, nf,  bm->SP_FISHERYprms[sppid][nf][catch_allowed]);
+									if(do_debug){
+										fprintf(llogfp,"Time: %e, reg: %d, %s on %s totallowedcatch: %e, max_quota_left: %e\n",
+											bm->dayt, regid, bm->fisheryNAME[nf], bm->spNAME[sppid], bm->SP_FISHERYprms[sppid][nf][catch_allowed], max_quota_left); 
 									}
 								}
 							}
@@ -1799,6 +1812,12 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 		toteffort = 0;
 		if(bm->boxes[ij].type != BOUNDARY){
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
+
+				if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+					do_debug = 1;
+				} else
+					do_debug = 0;
+
 				if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
 					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 						toteffort += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id];
@@ -1812,8 +1831,23 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 						bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id] /= (toteffort + small);
 
-						//fprintf(llogfp,"Time: %e, ij: %d, %s-%d, mth: %d, bm->SpatialBlackBook[current_id: %e, toteffort: %e\n",
-						//	bm->dayt, ij, bm->fisheryNAME[nf], ns, bm->MofY, bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id], toteffort);
+						if(do_debug){
+							fprintf(llogfp,"Time: %e, ij: %d, %s-%d, mth: %d, bm->SpatialBlackBook[current_id: %e, toteffort: %e\n",
+								bm->dayt, ij, bm->fisheryNAME[nf], ns, bm->MofY, bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id], toteffort);
+						}
+						
+						if(bm->MultiPlanEffort){
+							/* Do nothing as current effort updated continuously without discontinutiy */
+						} else {
+							/* For Dan Holland code need to flow the current month's effort through the rest of the year
+								(i.e. fill to end) as it calculates gvp off "current_id" but does it at the start of
+								each month before calculating effort so need the flow through of effort values so have
+								values for effort for gvp to work with
+							*/
+							for(mth=bm->MofY+1; mth<12; mth++){
+								bm->SpatialBlackBook[nf][ns][mth][ij][current_id] = bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id];
+							}
+						}
 					}
 				}
 			}

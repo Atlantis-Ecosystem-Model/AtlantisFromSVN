@@ -803,6 +803,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	/* Now everything initialised if you skip biology set do_biology and do_physics == 0 */
 	if(bm->flag_skip_biol){
 		do_biology = 0;
+	}
+	if(bm->flag_skip_phys){
 		do_physics = 0;
 	}
 

@@ -49,7 +49,6 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 
 	fprintf(llogfp, "before Calculate economic indicators in Economic_Indicators  RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 
-
 	/* Calculate economic indicators */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
@@ -402,8 +401,8 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			current_catch = bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
 			gvp += saleprice * current_catch;
 
-			fprintf(llogfp,"Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n",
-				bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
+			//fprintf(llogfp,"Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n",
+			//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
 
 		} else {
 			/* Dan Holland fleet revenue calculation - uses area specific 
@@ -423,8 +422,10 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 					gvp += bm->ECONexprice[nf][ns][sp][ij][hist_id] * bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id]
 						* bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] / (bm->FISHERYprms[nf][nsubfleets_id] + small);
 
+					if(do_debug){
 						fprintf(llogfp,"Time: %e, box: %d, %s-%d %s mth: %d gvp: %e, price: %e, BBook: %e, Cumcatch: %e, nsub: %e\n",
-							bm->dayt, ij, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->MofY, gvp, bm->ECONexprice[nf][ns][sp][ij][expect_id], bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], bm->FISHERYprms[nf][nsubfleets_id]);
+							bm->dayt, ij, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->MofY, gvp, bm->ECONexprice[nf][ns][sp][ij][hist_id], bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], bm->FISHERYprms[nf][nsubfleets_id]);
+					}
 				}
 			}
 		}
@@ -503,16 +504,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	/* Index of average marginal profit (boat cash income), also calc per species in quota model */
 	bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id] = revenue;
 	bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id] += revenue;
-	if(nf == 0)
-	{
-		printf("gvp = %e\n", gvp);
-		printf("lease_cost = %e\n", lease_cost);
-		printf("cost = %e\n", cost);
-
-		printf("bm->SUBFLEET_ECONprms[%d][%d][tot_cash_id] = %e\n", nf, ns, bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id]);
-		printf("revenus = %e\n", revenue);
-	}
-
+	
 	if(do_debug){
 		fprintf(llogfp,"Time: %e %s-%d totcash: %e,	revenue: %e, gvp: %e, lease_cost: %e cost: %e\n", 
 			bm->dayt, bm->fisheryNAME[nf], ns, bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id], revenue, gvp, lease_cost, cost);

@@ -298,7 +298,7 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 			spid = bm->SPid[sp];
 			flag_sp = (int)(bm->SP_prms[spid][flag_id]);
 			if(flag_sp){
-				catch_2_print = bm->TotCumCatch[sp][fishery_id] * bm->dt * bm->X_CN * mg_2_tonne;
+				catch_2_print = bm->TotCumCatch[sp][fishery_id] * bm->X_CN * mg_2_tonne;
 				fprintf(fid," %f", catch_2_print);
 			}
 		}

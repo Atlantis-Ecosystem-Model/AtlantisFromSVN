@@ -911,7 +911,7 @@ FILE * initinDietFile(MSEBoxModel *bm)
     
     /* Column definitions */
     fprintf(fid,"#Time Location ");
-	for(i=PLinv_id; i>DRsedpred_id; i++){
+	for(i=PLinv_id; i<DRsedpred_id; i++){
 		fprintf(fid,"%s ",spNetName[i]);
 	}
     fprintf(fid,"#\n");
@@ -972,7 +972,7 @@ FILE * initoffDietFile(MSEBoxModel *bm)
     
     /* Column definitions */
     fprintf(fid,"#Time Location ");
-	for(i=PLinv_id; i>DRsedpred_id; i++){
+	for(i=PLinv_id; i<DRsedpred_id; i++){
 		fprintf(fid,"%s ",spNetName[i]);
 	}
     fprintf(fid,"#\n");

@@ -256,7 +256,6 @@ int main(int argc, char *argv[]) {
 			Assess_resources(&bm, logfp);
 		}
 
-
 		/* Annual fisheries management decisions (TACS and seasonal closure dates)
 		- has to occur after migrations as that's when total biomasses calculated
 		when using perfect knowledge managers */

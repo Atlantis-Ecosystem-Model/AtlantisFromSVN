@@ -650,7 +650,7 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 				in_quota = bm->inQuota[fishery_id][sp];				
 				
 				if(bm->manage_reg)
-					nstock = bm->K_num_reg;
+					nstock = bm->K_num_active_reg;
 				else
 					nstock = (int)(bm->SP_prms[sp][numstock_id]);
 
@@ -741,7 +741,7 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 				sp_reg = (int)(bm->SP_prms[nid][regionalSP_id]);
 				
 				if(bm->manage_reg)
-					nstock = bm->K_num_reg;
+					nstock = bm->K_num_active_reg;
 				else
 					nstock = (int)(bm->SP_prms[sp][numstock_id]);
 
@@ -965,7 +965,7 @@ double Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp)
 
 	flagseasonal = (int)(bm->FISHERYprms[fishery_id][flagseasonal_id]);
 
-	if(bm->K_num_reg > 1){
+	if(bm->K_num_active_reg > 1){
 		nreg = bm->regID[ij];
 		use_reg = bm->reg_season[nreg];
 	} else
@@ -1773,10 +1773,10 @@ void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 		return;
 
 	/* FIX - need to generalise regional TAC so don't need to use this 2 region - north-south - assumption check */
-	if(bm->K_num_reg > 2)
+	if(bm->K_num_active_reg > 2)
 		Kreg = 2;
 	else
-		Kreg = bm->K_num_reg;
+		Kreg = bm->K_num_active_reg;
 
 	/* Check status vs TAC  and check vs list of overfished spp */
 	for(nreg=0; nreg<Kreg; nreg++){
@@ -1807,7 +1807,7 @@ void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 					/* Only participate if using appropriate economically based effort model */
 					if(bm->FISHERYprms[nf][visitcouncil_id]){
 					
-						/* Political process delay vs bimonthly council metting steps _ to see when action implemented */
+						/* Political process delay vs bimonthly council metting steps - to see when action implemented */
 						flagfcmpa = (int)(bm->FISHERYprms[nf][flagmpa_id]);
 						FCperiod = bm->FISHERYprms[nf][FC_period_id];
 						delay = (int)(ceil(FCperiod / 60.0));
@@ -1821,7 +1821,11 @@ void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 						for(bim=implement_BiM; bim<6; bim++){
 							bm->BiTAC_sp[bim][nreg][sp][now_id] = 0.0;
 							other_biTAC_reg = (1.0 - regTAC_scale) * bm->BiTACamt[bim][sp][nf][now_id];
-							bm->BiTACamt[bim][sp][nf][now_id] = bm->BiTAC_sp[bim][nreg][sp][now_id] + other_biTAC_reg;
+							bm->BiTACamt[bim][sp][nf][now_id] = other_biTAC_reg;
+
+							printf("Time1: %e, %s by %s, bim: %d, BiTACamt: %e\n",
+								bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bim, bm->BiTACamt[bim][sp][nf][now_id]);
+
 						}
 
 						/* Adjust MPA if necessary */
@@ -1976,6 +1980,9 @@ void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 									bm->BiTAC_sp[bim][nreg][sp][now_id] = regTAC_scale * bm->BiTACamt[bim][sp][nf][now_id] * (1 / (catch_ratio + small));
 									other_biTAC_reg = (1.0 - regTAC_scale) * bm->BiTACamt[bim][sp][nf][now_id];
 									bm->BiTACamt[bim][sp][nf][now_id] = bm->BiTAC_sp[bim][nreg][sp][now_id] + other_biTAC_reg;
+
+									printf("Time2: %e, %s by %s, bim: %d, BiTACamt: %e\n",
+										bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bim, bm->BiTACamt[bim][sp][nf][now_id]);
 								}
 							}
 						}

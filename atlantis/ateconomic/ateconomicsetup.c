@@ -143,7 +143,6 @@ void setUpEntryNames(MSEBoxModel *bm)
  *
  *****************************************************************************/
 void initEconomic(MSEBoxModel *bm, FILE *llogfp)
-
 {
 	char   economicsfile[120];
 	double this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0;
@@ -241,7 +240,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				spp_id = bm->SPid[sp];
 				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = 0;
 				for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
-					if(bm->QuotaAlloc[i][b][sp][owned_id] < 1000000000000.0)
+					if(bm->QuotaAlloc[i][b][sp][owned_id] < no_quota)
 						bm->inQuota[i][sp] = 1;
 
 					/* Convert from tonnes to kg */
@@ -260,8 +259,8 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 					quit("How can the species be under quota but not tradeable? There must be a mismatch between TAC_F?? in harvest.prm and OwnQuotaF?? in econ.prm\n");
 				}
 				*/
-
-				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->TACamt[sp][i][now_id];
+				
+				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->TACamt[sp][i][now_id] * kg_2_mg / bm->X_CN;;
 				if(bm->SP_FISHERYprms[spp_id][i][catch_allowed] > bm->SP_FISHERYprms[spp_id][i][trip_lim_id])
 					bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->SP_FISHERYprms[spp_id][i][trip_lim_id];
 			}
@@ -610,6 +609,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
+	bm->reset_month_val = 0;
 	free(EconomicParamStructArray);
 	return;
 }

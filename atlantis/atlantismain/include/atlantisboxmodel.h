@@ -154,7 +154,8 @@
 #define MAXINT (2147483647)
 #endif
 
-#define small .0000000000000001
+#define no_quota 1000000000000.0
+#define small 0.0000000000000001
 #define buffer_rounding 0.000001
 #define mg_2_tonne 0.00000002    /* mg C converted to wet weight in tonnes == 20 / 1000000000 */
 #define mg_2_kg 0.00002 		 /* mg C converted to wet weight in kg == 20 / 1000000 */
@@ -3228,7 +3229,8 @@ typedef struct
 	 * Model debugging aids and diagnostic flags
 	 */
 	/*@{*/
-	int		flag_skip_biol;	/**< Flag indicating biology to be skipped while decoding fisheries fast */
+	int		flag_skip_biol;	/**< Flag indicating biology to be skipped while decoding physics or fisheries fast */
+	int		flag_skip_phys;	/**< Flag indicating physics to be skipped while decoding ecology or fisheries fast */
 	int		debug;			/**< Flag enabling lots of debugging output code
 								- different values of this flag indicate different debuging options.*/
 	int		debug_it;		/**< Flag checking for adaptive timestep bottlenecks */
@@ -3242,6 +3244,7 @@ typedef struct
 	int		checkbox;		/**< Current box of interest for printout */
 	int		checkbiom;		/**< Flag indicating whether want diagnostic biomass output */
 	double	checkstart;		/**< Start writing output as of this day */
+	double	checkstop;		/**< Stop writing output as of this day */
 	double	***DebugInfo;	/**< Array to store debug variable term values */
 	double **DebugFluxInfo; /**< Array to store debug flux values */
 	/*@{*/
@@ -3413,7 +3416,7 @@ typedef struct
 
 
 	int K_num_reg;          /* Number of biomass reporting regions */
-
+	int K_num_active_reg;	/* Number of active managment or biomass reporting regions (rather than max number needed for read-in */
 	int DIN_id;				/* ID of entry in totbiom and totfishpop arrays for DIN
 
 							- for overall total "stock size" output record keeping purposes */
@@ -3915,6 +3918,7 @@ typedef struct
 	 */
 	/*@{*/
 	int		MultiPlanEffort;	   /**< Economic model in use - Fulton = 1, Holland = 0 */
+	int		reset_month_val;	   /**< Flag to indicate whether or not to reset monthly values - need to do this after indicators calculated */
 	int		econweekly;			   /**< Whether finest economically driven effort allocation is weekly or otherwise */
 	int		quota_trading;		   /**< Whether quota trading in effect in the economic model */
 	int	    K_num_markets;         /**< Number of markets in the model */

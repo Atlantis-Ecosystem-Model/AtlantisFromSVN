@@ -202,7 +202,7 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Calculate management costs */
 			nid = bm->SPid[sp];
-			if((bm->TotCumCatch[sp][nf] > 0) && (bm->SP_FISHERYprms[nid][nf][TAC_id] < 1000000000000.0))
+			if((bm->TotCumCatch[sp][nf] > 0) && (bm->SP_FISHERYprms[nid][nf][TAC_id] < no_quota))
 				bm->manageindx[nf][mgmtcost_id]++;
 		}
 		bm->harvestindx[nf][sp_comp_id] = max_ratio;

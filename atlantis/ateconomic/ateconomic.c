@@ -66,8 +66,14 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Initialise regional cumulative catch */
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+			
+			if(!bm->MultiPlanEffort){
+				/* Only do this for Dan Holland code here, all else do it in Update_Vessel_Numbers() */
+				bm->SUBFLEET_ECONprms[nf][ns][lasttot_cash_id] = bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id];
+				bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id] = 0;
+			}					
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				for(regid=0; regid<bm->K_num_reg; regid++){
+				for(regid=0; regid<bm->K_num_active_reg; regid++){
 					RegCatch[nf][ns][regid][sp] = 0;
 				}
 			}
@@ -106,13 +112,8 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Call indicator calculations */
 	if((!bm->TofY || bm->newmonth) && bm->flagday){
-		fprintf(llogfp, "before  Economic_Indicators RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 		Economic_Indicators(bm, llogfp);
-		fprintf(llogfp, "after Economic_Indicators RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
-
 		Update_Econ_Indx(bm, llogfp);
-
-		fprintf(llogfp, "after Update_Econ_Indx RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 
 		/* Update other economic and social concerns - not needed in first month as already done
 		in Annual_Economics()
@@ -120,19 +121,11 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->TofY)
 			Economic_Response(bm, llogfp);
 
-
-		fprintf(llogfp, "after Economic_Response RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
-
-
+		bm->reset_month_val = 1;
 	}
-
-	fprintf(llogfp, "before Monthly_Effort_Schedule RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
-
 	/* Allocate effort accordingly */
 	if(bm->newmonth && bm->flagday)
 		Monthly_Effort_Schedule(bm, llogfp);
-
-	fprintf(llogfp, "after Monthly_Effort_Schedule RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 
 	/** Fine scale economic decisions 
 	 Quota trading happens at this scale, time scale is typically about one week 
@@ -150,12 +143,8 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 
-	if((trip_on || bm->newweek) && bm->flagday){
-		fprintf(llogfp, "Before Quota_trade RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
-
+	if((trip_on || bm->newweek) && bm->flagday){\
 		Quota_trade(bm, llogfp);
-
-		fprintf(llogfp, "Before Allocate_Final_Effort RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 		/** Calculate final realised effort allocation **/
 		Allocate_Final_Effort(bm, llogfp);
 	}
@@ -176,7 +165,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
-	if(bm->newmonth){
+	if(bm->newmonth && bm->reset_month_val){
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
@@ -184,6 +173,10 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 		}
+		bm->reset_month_val = 0;
+
+		if((bm->debug == debug_econeffort) || (bm->debug == debug_econ))
+			fprintf(llogfp,"Time: %e Reset cummonthcatch\n", bm->dayt);
 	}
 
 	return;

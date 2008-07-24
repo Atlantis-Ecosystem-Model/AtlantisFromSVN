@@ -22,6 +22,7 @@ extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, *
 
 
 extern double H2Otemp, sec_in_tsz, tot_model_area;
+extern  double   wcLayerThick, smLayerThick;
 
 /*************************************************************************************
 Model  Parameters
