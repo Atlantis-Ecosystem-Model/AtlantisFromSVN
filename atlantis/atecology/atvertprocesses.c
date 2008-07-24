@@ -1206,7 +1206,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, in
 /*******************************************************************************
 Get initial values for vertebrate vectors
 */
-    setInitalVertVectorsNew(bm);
+    setInitalVertVectors(bm);
 
     CHLa = em->localTracer[Chl_a_i];
 

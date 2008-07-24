@@ -30,6 +30,7 @@
 			  19/11/2006 Added forced F mortality option
 
 			  7/3/2007 Added ability to displace historical catch due to MPAs
+
 			  
 			  21/05/2008 Bec Gorton
 			  Added extra %e to fprintf on line 1439 to get rid of compiler warning.
@@ -1592,13 +1593,12 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			
 			/* Number of dead */
 			deadnums += SPtoFC * bm->cell_vol / Wgt;
-
+			
 			/* Assign results - correcting forvolume and timestep size (as sampled once per timestep) */
 			FishingRes[nf][Catch_result_id] = fishing * bm->dt * bm->cell_vol;
 			FishingRes[nf][CatchAtAge_result_id] = age_catch * bm->dt * bm->cell_vol;
 			FishingRes[nf][Discards_result_id] = discards * bm->dt  * bm->cell_vol;
 			FishingRes[nf][DiscardsAtAge_result_id] = age_discard * bm->dt * bm->cell_vol;
-
 
 			if(!flagrecfish){
 				CatchSum[spcat][tscocatch_id] += fishing * bm->cell_vol * bm->dt;

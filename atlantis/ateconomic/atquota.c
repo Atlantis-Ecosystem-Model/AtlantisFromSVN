@@ -253,7 +253,6 @@ void Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp)
 
 	return;
 }
-
 /**************************************************************************//**
  *
  *	\brief Get overall quota prices

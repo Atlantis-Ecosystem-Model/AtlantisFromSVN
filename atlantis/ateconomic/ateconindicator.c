@@ -47,8 +47,6 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 		Marginal_Rent_Calc(bm, llogfp);
 	}
 
-	fprintf(llogfp, "before Calculate economic indicators in Economic_Indicators  RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
-
 	/* Calculate economic indicators */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){

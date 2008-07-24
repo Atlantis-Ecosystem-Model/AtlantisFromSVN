@@ -43,8 +43,8 @@
 			   species not under quota). Also changed ECONexprice calculation to market - quota price so don't
 			   get inappropriate compounding losses.
 
+******************************************************************************************/
 
-******************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -1741,7 +1741,6 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 									fprintf(llogfp,"%e %s-%d final effort-%d: %e (calc_effort: %e, nboat: %e, prop_tow_time: %e, down_time: %e\n",
 										bm->dayt, bm->fisheryNAME[nf], ns, ij, FCpressure, bm->Effort_hdistrib[ij][nf][calc_effort], bm->SUBFLEET_ECONprms[nf][ns][nboat_id], prop_tow_time[nf][ns][ij], bm->SUBFLEET_ECONprms[nf][ns][down_time_id]);
 								}
-
 								
 								
 						/* Store realised final overall effort */

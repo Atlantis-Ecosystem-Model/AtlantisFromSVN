@@ -485,6 +485,7 @@ values are read in and averaged or totalled ignoring depth structure.
                     }
                 }
 */
+
                 biolprod[PLinv_id][b] += bm->diagnost[b][FunctGroupArray[PLguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
                 biolprod[PSinv_id][b] += bm->diagnost[b][FunctGroupArray[PSguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
                 biolprod[DFinv_id][b] += bm->diagnost[b][FunctGroupArray[DFguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
@@ -567,7 +568,7 @@ values are read in and averaged or totalled ignoring depth structure.
                             biolVERTinfo[bdiscards_id][k][ij][b] += bm->SizeDiscard[k][ij][nf][b];
                         }
                     }
-                }
+				}
             }
         }
     }

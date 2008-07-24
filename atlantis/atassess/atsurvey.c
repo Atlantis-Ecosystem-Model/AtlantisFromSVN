@@ -598,7 +598,7 @@ mammal groups (mammals and birds) */
 								sample = Add_Error(flagverts, raw, k_avgweight, k_varweight);
 
 								individVERTinfo[icondn_id][chrt][sp][z][sample_id] += (sample / (sampleW + TINY)) * (bm->boxes[b].area / (bm->totarea + TINY));
-
+								
 							} else {
 								/* Get Adult seabird information */
 								/* Weights */
@@ -646,7 +646,7 @@ mammal groups (mammals and birds) */
 						
 						/* Bird stock numbers */
 						stockinfo[sstocknums_id][sp][z][sample_id] += individVERTinfo[istocknums_id][chrt][sp][z][sample_id];
-
+						
 						/* Bird catch numbers */
 						stockinfo[scatchnums_id][sp][z][sample_id] += individVERTinfo[icatchnums_id][chrt][sp][z][sample_id];
 					}
@@ -1281,6 +1281,16 @@ as the collected records */
 				}
 			}
 		}
+
+		/* Correct vertebrate estimates for number of samples in the year */
+		correct_size = numsteps + 1.0;
+		for(z=0; z<bm->nfzones; z++){
+			for(sp=0; sp<bm->K_num_invfished; sp++){
+				for(j=0; j<(fdiscards_id+1); j++){
+					invstockinfo[j][sp][z][sample_id] /= correct_size;
+				}
+			}
+		}
 	}
 	return;
 }
@@ -1451,7 +1461,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 						/* Production */
 						raw = biolVERTinfo[bprod_id][sp][chrt][b];
 						sample = Add_Error(flagprod, raw, k_avgprodn, k_varprodn);
-					
+
 						stockinfo[sprod_id][sp][z][sample_id] += sample * samplearea[bb] 
 							* ceil(biolVERTinfo[bstocknums_id][sp][chrt][b]) / (vol + TINY);
 
@@ -1638,7 +1648,6 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 
 	return;
 }
-
 
 /* Sorting animals into size bins 
 If flag set = 0 then want length only 
