@@ -114,8 +114,6 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 
 		fprintf(llogfp, "after Update_Econ_Indx RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 
-
-
 		/* Update other economic and social concerns - not needed in first month as already done
 		in Annual_Economics()
 		*/

@@ -47,7 +47,7 @@
 /******************** Assessment models main call routined ***************************/
 void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
-    int i, b, bb, z, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples, nsb, sp, nf, j;
+    int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples, nsb, sp, nf, j;
 	double max_avail = 0;
 
     if ( verbose )
@@ -886,7 +886,7 @@ void freeAssess(MSEBoxModel *bm)
     d_free2d(dietpref);
     d_free1d(samplearea);
     d_free1d(totalarea);
-    i_free1d(zonearea);
+    d_free1d(zonearea);
     i_free1d(SPfishedid);
     i_free1d(SPAguildid);
     i_free1d(SPpreyid);

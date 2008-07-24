@@ -1,16 +1,18 @@
 #ifndef ATECOLOGYMODULE_H_
 #define ATECOLOGYMODULE_H_
 
-
-
 typedef struct
 {
+	double *localSed;
     double *localTracer;
     double *localDiag;
     double *localFish;
-    double *TracerFlux;
-    double *DiagFlux;
-    double *FishFlux;   
+	double *localEpi;
+    double *tracerFlux;
+	double *sedFlux;
+    double *diagFlux;
+    double *fishFlux;   
+	double *epiFlux;
     
     double **GrazeLive; 
     

@@ -43,6 +43,10 @@
 				   (so can allow for separate juvenile and adult mortality in
 				   vertebrates). Similarly modified Added Primary_Production()
 
+				18/07/2008 Bec Gorton
+                Changing the code within and called by BioProcess to use the temporary data
+                stores in the EcologyModule instead of Pool and NetFLUX.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -308,6 +312,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				refdet += EATINGinfo[i];
 			}
 		} else {
+
 			/* availfish and availcatch as availability already accounted for */
 			EATINGinfo[i] = spPREYinfo[i];
 			living_prey += EATINGinfo[i];
@@ -326,6 +331,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	tot_prey = living_prey + plant_prey + labdet + refdet + small;
 	tot_prey_sq = living_prey_sq + plant_prey * plant_prey 
 		+ labdet * labdet + refdet * refdet;
+
 
 	switch(flagcase)
 	{
@@ -466,7 +472,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		}
 
 	}
-
+	
 	/**/
 	if(!(_finite(graze_live))){
 		for(i=0; i<availfish_id; i++){
@@ -851,343 +857,7 @@ double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp)
  *	\brief Invertebrate aging and reproduction in age structured vertebrates 
  *
  *****************************************************************************/
-void Invertebrate_Reproduction(MSEBoxModel *bm, double *Pool, int wclayer, int maxdeep, 
-							   int totaldeep, int nz, FILE *llogfp)
-{
-	double jCEP = 0, aCEP = 0, juv_sp = 0, ad_sp = 0, biomass_terminal_class = 0, biomass_newly_mature = 0,
-		age_mature_adjustment = 0, spawned_biomass = 0, spawn_active = 0, exist_active = 0, ad_active = 0,
-		juv_active = 0, spawning_biomass = 0, biomass_existing_juv = 0, step1 = 0, step2 = 0, newjuvbiomass = 0,
-		maturebiomass = 0, KSPAWN_sp = 0, PP_sp = 0, BHalpha_sp = 0, BHbeta_sp = 0, sp_log_mult = 0, Ralpha_sp = 0,
-		Rbeta_sp = 0, plankton = 0, CHLa = 0, jPWN = 0, aPWN = 0, yoysum = 0, j_sp = 0, a_sp = 0;
-	int i = 0, sp = 0, sp_Spawn_Now = 0, sp_Age_Now = 0, spawnchrt = 0, agechrt = 0, recruit_sp = 0, temp_sensitive_sp = 0,
-		sp_active = 0, flagSP = 0, species = 0, seperate_sp = 0, jpid = 0, pid = 0, do_debug = 0;
-	int ij = bm->current_box;
-	int k = bm->current_layer;
-
-	/* Local biomass values */
-	jCEP = Pool[Cephalopod_N1_i];
-	aCEP = Pool[Cephalopod_N2_i];
-	
-	jPWN = Pool[Prawn_N1_i];
-	aPWN = Pool[Prawn_N2_i];
-	
-	CHLa = Pool[Chl_a_i];
-
-	/* Plankton in this sense represents the plankton groups that are really
-	squid larvae or feed on by squid larvae */
-	plankton = Pool[MicroZoo_N_i] + Pool[Zoo_N_i] + Pool[Carniv_Zoo_N_i];
-
-	for(sp=0; sp<K_num_inv_aging; sp++){
-
-		/* Get starting biomass values */
-		switch(sp){
-		case CEPspawn_id: /* Cephalopods */
-			juv_sp = jCEP;
-			ad_sp = aCEP;
-			species = CEPguild_id;
-			jpid = bm->PREYid[jCEP_id];
-			pid = bm->PREYid[aCEP_id];
-			break;
-		case PWNspawn_id: /* Prawns */
-			juv_sp = jPWN;
-			ad_sp = aPWN;
-			species = PWNguild_id;
-			jpid = bm->PREYid[jPWN_id];
-			pid = bm->PREYid[aPWN_id];
-			break;
-		default:
-			quit("CEP and PWN are the only invertebrates spawning explicitly currently - how did it get here in the invertebrate reproduction routine?\n");
-			break;
-		}
-
-		if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == species))){
-			do_debug = 1;
-		} else
-			do_debug = 0;
-		
-		/* Get parameters */
-		flagSP = (int)(bm->SP_prms[species][flag_id]);
-		sp_active = (int)(bm->SP_prms[species][flagactive_id]);
-		recruit_sp = (int)(bm->SP_prms[species][flagrecruit_id]);
-		seperate_sp = (int)(bm->SP_prms[species][flagseperate_id]);
-		temp_sensitive_sp = (int)(bm->SP_prms[species][flagtempsensitive_id]);
-		BHalpha_sp = bm->SP_prms[species][BHalpha_id];
-		BHbeta_sp = bm->SP_prms[species][BHbeta_id];
-		Ralpha_sp = bm->SP_prms[species][Ralpha_id];
-		Rbeta_sp = bm->SP_prms[species][Rbeta_id];
-		KSPAWN_sp = bm->SP_prms[species][KDENR_id];
-		PP_sp = bm->SP_prms[species][PP_id];
-		sp_log_mult = bm->SP_prms[species][log_mult_id];
-		
-		/* If species has no temporal preference then spawn and age update in day */
-		if(sp_active == 2){
-			if(bm->flagday)
-				sp_active = 1;
-			else 
-				sp_active = 0;	
-		} else {
-			sp_active = bm->flagday;
-		}
-
-		if (!sp_active || !flagSP || seperate_sp){
-			/* Not active now (or actually seperate species) so don't do anything */
-			continue;
-		}
-
-		/* Initialisation */
-		sp_Spawn_Now = 0;
-		sp_Age_Now = 0;
-		spawnchrt = -1;
-		agechrt = -1;
-		biomass_terminal_class = 0;
-		biomass_newly_mature = 0;
-		age_mature_adjustment = 0;
-		spawned_biomass = 0;
-		spawn_active = 0;
-		exist_active = 0;
-		ad_active = 0;
-		juv_active = 0;
-		spawning_biomass = 0;
-		biomass_existing_juv = 0;
-		maturebiomass = 1;
-		newjuvbiomass = 1;
-		
-		/* Determine if time to spawn or age */
-		for(i=0; i<bm->K_num_invcohorts; i++){
-			if(bm->TofY == Inv_Spawn_Now[sp][i]){
-				sp_Spawn_Now = 1;
-				spawnchrt = i;
-			}
-			if(bm->TofY == Inv_Age_Now[sp][i]){
-				sp_Age_Now = 1;
-				agechrt = i;
-			}
-		}
-
-		if (!sp_Spawn_Now && !sp_Age_Now){
-			/* Not spawning or aging now so don't do anything */
-			continue;
-		}
-
-		/* Find current active proportions */
-		if(spawnchrt > -1){
-			spawn_active = INVpopratio[sp][spawnchrt][adult_id];
-			exist_active = INVpopratio[sp][spawnchrt][juv_id];
-
-			tempINVpopratio[sp][spawnchrt][olda_id] = spawn_active;
-			tempINVpopratio[sp][spawnchrt][oldj_id] = exist_active;
-
-			/* Initialise YOY sum */
-			if(species == CEPguild_id)
-				yoy_cep = 0;
-			else
-				yoy_pwn = 0;
-		}
-
-		if(agechrt > -1){
-			ad_active = INVpopratio[sp][agechrt][adult_id];
-			juv_active = INVpopratio[sp][agechrt][juv_id];
-
-			tempINVpopratio[sp][agechrt][olda_id] = ad_active;
-			tempINVpopratio[sp][agechrt][oldj_id] = juv_active;
-
-		}
-
-		/* Spawn */
-		if(sp_Spawn_Now && spawnchrt > -1){
-			biomass_existing_juv = exist_active * juv_sp;
-			
-			/* Adult spawning biomass */
-			spawning_biomass = spawn_active * ad_sp;
-
-			/* Spawning */
-			switch(recruit_sp){
-			case no_recruit:
-				quit("No such flagrecruit defined (i.e. value must be > 0)\n");
-				break;
-			case const_recruit: /* Fixed set of constants */
-				spawned_biomass = KSPAWN_sp;
-				break;
-			case chl_recruit: /* Proportional to primary productivity */
-				spawned_biomass = PP_sp * CHLa / ref_chl;
-				break;
-			case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
-			case SSB_BevHolt_recruit:
-				spawned_biomass = (BHalpha_sp * spawning_biomass) / (BHbeta_sp + spawning_biomass);
-				break;
-			case rand_recruit: /* Random - follows lognormal */ 
-				spawned_biomass = sp_log_mult * logx_result(-lognorm_mu, lognorm_sigma); 
-				break;
-			case plank_recruit: /* Spawn is based on plankton levels (not just CHLa) */
-				spawned_biomass = PP_sp * plankton / ref_chl;
-				break;
-			case BevHolt_rand_recruit:	/* Spawn is based on Beverton Holt with lognormal variation and 
-					dependence on plankton levels  - so uses spawn calculated above */
-				step1 = logx_result(-lognorm_mu, lognorm_sigma);
-				step2 = ((BHalpha_sp * spawning_biomass) / (BHbeta_sp + spawning_biomass));
-				spawned_biomass = step1 * step2 * (plankton / ref_chl);		
-				break;
-			case recover_recruit:
-			case force_recover_recruit:
-				quit("No such flagrecruit defined for invertebrates (i.e. value must be > 0 and a value other than %d or %d)\n", 
-					recover_recruit, force_recover_recruit);
-				break;
-			case Ricker_recruit: /* Ricker */
-				spawned_biomass = spawning_biomass * exp(Ralpha_sp * (1.0 - spawning_biomass / Rbeta_sp));
-				break;
-			default:
-				quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n",
-					const_recruit, BevHolt_rand_recruit, Ricker_recruit);
-			}	
-
-			if(temp_sensitive_sp)
-				spawned_biomass *= bm->temp_influence;
-
-			/* Update yoy sum */
-			if(species == CEPguild_id)
-				yoy_cep += spawned_biomass;
-			else
-				yoy_pwn += spawned_biomass;
-
-			/* In final cell output results */
-			if((bm->current_box == bm->last_box) && (bm->current_layer == 0)){
-				if(species == CEPguild_id)
-					yoysum = yoy_cep;
-				else
-					yoysum = yoy_pwn;
-
-				fprintf(llogfp,"At %e species %s has %e YOY (avgbiom = %e)\n", 
-					bm->dayt, bm->spNAME[species], yoysum, yoysum / bm->nbox);
-			}
-
-
-			if(do_debug){
-				fprintf(llogfp,"Time: %e, %s box%d-%d spawned_biomass: %e recruitcase: %d\n", 
-					bm->dayt, bm->spNAME[species], bm->current_box, bm->current_layer, spawned_biomass, recruit_sp);
-			}
-		}
-
-		/* Age - does assume age of maturity is about 12 months 
-		and total life span is about 24 months */
-		if(sp_Age_Now && agechrt > -1){
-			/* Remove the cohort dying off */
-			biomass_terminal_class = ad_active * ad_sp;
-
-			/* Add the cohort that is maturing */
-			biomass_newly_mature = juv_active * juv_sp;
-
-			/* Begin update cohort biomass ratios */
-			age_mature_adjustment = biomass_newly_mature - biomass_terminal_class;
-
-			/*
-			if(do_debug){
-				fprintf(llogfp,"Time: %e, box%d-%d biomterm: %e (adactive: %e adsp: %e), biomnewmat: %e (jactive: %e jsp: %e), agematadj: %e, dz: %e\n",
-					bm->dayt, bm->current_box, bm->current_layer, biomass_terminal_class, ad_active, ad_sp, biomass_newly_mature, juv_active, juv_sp, age_mature_adjustment, bm->boxes[ij].dz[k] * bm->boxes[ij].area);
-			}
-			*/
-		}
-
-		/* Total biomasses - was used to find new INVpopratio, that is now found below.
-		   These values still calculated here in case of future need */
-		maturebiomass = ad_sp + age_mature_adjustment + small;
-		newjuvbiomass = juv_sp + spawned_biomass - biomass_newly_mature;
-
-		/* Get absolute biomasses for updating cohort biomass ratios 
-		   (ignoring delays due to larval periods). Actually update
-		   of INVpopratio is done after all cells are complete and before next
-		   time step by calling Update_Invert_Cohorts() from the main routine.
-		   Also note that only include in the update if nonzero contributions.
-		*/
-	
-		/* First age and spawn simultaneously */
-		if(spawnchrt > -1 && agechrt == spawnchrt){
-			
-			if((spawned_biomass > 0) || (newjuvbiomass > 0) || (biomass_newly_mature > 0) || (maturebiomass > 0)){
-				tempINVpopratio[sp][spawnchrt][spawnbiom_id] += spawned_biomass * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-				tempINVpopratio[sp][spawnchrt][newadult_id] += biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-				tempINVpopratio[sp][spawnchrt][updateage_id] = 1;
-				tempINVpopratio[sp][spawnchrt][updatespawn_id] = 1;
-			}
-			
-		} else if(spawnchrt > -1){
-		/* Spawning only */
-			
-			if(((spawned_biomass + biomass_existing_juv) > 0) || (newjuvbiomass > 0) || (biomass_newly_mature > 0)){
-				tempINVpopratio[sp][spawnchrt][spawnbiom_id] = (spawned_biomass + biomass_existing_juv) * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-				tempINVpopratio[sp][spawnchrt][newadult_id] = biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-				tempINVpopratio[sp][spawnchrt][updatespawn_id] = 1;
-			}
-			
-		} else if(agechrt > -1){
-		/* Aging only */
-
-			if((biomass_newly_mature > 0) || (maturebiomass > 0)){
-				tempINVpopratio[sp][agechrt][newadult_id] = biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-				tempINVpopratio[sp][agechrt][updateage_id] = 1;
-			}
-
-		}
-
-		/*
-		if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == species))){
-			fprintf(llogfp,"Time: %e %s box%d-%d jSPstart: %e, aSPstart: %e, jSPend: %e, aSPend: %e\n",
-				bm->dayt, bm->spNAME[species], bm->current_box, bm->current_layer, juv_sp, ad_sp, juv_sp + spawned_biomass - biomass_newly_mature, ad_sp + age_mature_adjustment);
-		}
-		*/
-
-		/* Update Pools  */
-		switch(sp){
-		case CEPspawn_id: /* Cephalopods */
-			Pool[Cephalopod_N1_i] += spawned_biomass - biomass_newly_mature;
-			Pool[Cephalopod_N2_i] += age_mature_adjustment;
-			j_sp = Pool[Cephalopod_N1_i];
-			a_sp = Pool[Cephalopod_N2_i];
-			break;
-		case PWNspawn_id: /* Prawns */
-			Pool[Prawn_N1_i] += spawned_biomass - biomass_newly_mature;
-			Pool[Prawn_N2_i] += age_mature_adjustment;
-			j_sp = Pool[Prawn_N1_i];
-			a_sp = Pool[Prawn_N2_i];
-			break;
-		default:
-			quit("CEP and PWN are the only invertebrates explicitly spawning currently - how did it get here in update stage of invertebrate reproduction routine?");
-			break;
-		}
-
-		/* Get total biomasses - in absolute terms not mg N m-3 */
-		if(spawnchrt > -1 || agechrt > -1){
-			if(spawnchrt > -1){
-				tempINVpopratio[sp][spawnchrt][adbiom_id] += a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-				tempINVpopratio[sp][spawnchrt][juvbiom_id] += j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
-				/*
-				if(do_debug){
-					fprintf(llogfp,"Time: %e %s box%d-%d added j_sp: %e, totjsp: %e, a_sp: %e, totasp: %e\n",
-						bm->dayt, bm->spNAME[species], bm->current_box, bm->current_layer, j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, tempINVpopratio[sp][spawnchrt][juvbiom_id], a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, tempINVpopratio[sp][spawnchrt][adbiom_id]); 
-				}
-				*/
-			} else if(agechrt > -1){
-				tempINVpopratio[sp][agechrt][adbiom_id] += a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-				tempINVpopratio[sp][agechrt][juvbiom_id] += j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
-				/*
-				if(do_debug){
-					fprintf(llogfp,"Time: %e %s box%d-%d added j_sp: %e, totjsp: %e, a_sp: %e, totasp: %e\n",
-						bm->dayt, bm->spNAME[species], bm->current_box, bm->current_layer, j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, tempINVpopratio[sp][agechrt][juvbiom_id], a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, tempINVpopratio[sp][agechrt][adbiom_id]); 
-				}
-				*/
-
-			}
-		}
-	}
-	
-
-	return;
-
-}
-
-
-void Invertebrate_ReproductionNew(MSEBoxModel *bm, int wclayer, int maxdeep, 
+void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, 
                                int totaldeep, int nz, FILE *llogfp)
 {
     double jCEP = 0, aCEP = 0, juv_sp = 0, ad_sp = 0, biomass_terminal_class = 0, biomass_newly_mature = 0,
