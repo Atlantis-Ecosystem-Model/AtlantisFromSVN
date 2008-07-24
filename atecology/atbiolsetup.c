@@ -1940,6 +1940,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		if(flag_sp){
 			for(n=0; n<ncohorts; n++){
 
+
 				sn = FunctGroupArray[sp].structNTracers[n];
 				rn = FunctGroupArray[sp].resNTracers[n];
 				den = FunctGroupArray[sp].NumsTracers[n];

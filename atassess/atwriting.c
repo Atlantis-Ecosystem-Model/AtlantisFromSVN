@@ -217,6 +217,7 @@ FILE * initStockNumFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
 /**************************************************************************//**
  *
  *	\brief Routine to write data to the stock information file
@@ -480,6 +481,7 @@ FILE *initIndividFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
 /**************************************************************************//**
  *
  *	\brief Routine to write data to the individual stock information file
@@ -540,6 +542,7 @@ FILE * initAgeFile(MSEBoxModel *bm)
     /* Return file pointer */
     return(fid);
 }
+
 
 /**************************************************************************//**
  *

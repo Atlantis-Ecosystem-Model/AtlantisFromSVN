@@ -522,7 +522,7 @@ static int find_argument(char *tag, int nargs, char *args[])
 int i;
 
     for (i=0; i<nargs; ++i) {
-       if (strncasecmp(tag, args[i], strlen(tag)) == 0)
+       if (strncasecmp(tag, args[i], (int)strlen(tag)) == 0)
 	  return i;
     }
 

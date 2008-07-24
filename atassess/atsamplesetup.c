@@ -410,6 +410,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     bm->rand = (double ***)d_alloc3d(numyears,nrand_id,bm->K_num_fished_sp);
 
 	printf("bm->K_num_fished_sp = %d\n", bm->K_num_fished_sp);
+
     bm->tassPatchy = (double **)d_alloc2d(2, numsamples + 1);
 
     if (bm->flagrandom == 1) {

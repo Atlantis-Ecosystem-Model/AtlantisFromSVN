@@ -35,36 +35,11 @@ int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 }
 
 /** 
- *	Get initial values for vertebrate vectors
- *
- *
- */
-void setInitalVertVectors(MSEBoxModel *bm, double *Pool)
-{
-	int fgIndex, cohort;
-
-	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
-	{
-		if(FunctGroupArray[fgIndex].isVertebrate == TRUE)
-		{
-			for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
-			{
-				VERTinfo[fgIndex][cohort][SN_id] = Pool[FunctGroupArray[fgIndex].structNTracers[cohort]];
-				VERTinfo[fgIndex][cohort][RN_id] = Pool[FunctGroupArray[fgIndex].resNTracers[cohort]];
-				VERTinfo[fgIndex][cohort][DEN_id] = Pool[FunctGroupArray[fgIndex].NumsTracers[cohort]];
-			}
-		}
-	}
-}
-
-
-
-/** 
  *  Get initial values for vertebrate vectors
  *
  *
  */
-void setInitalVertVectorsNew(MSEBoxModel *bm)
+void setInitalVertVectors(MSEBoxModel *bm)
 {
     int fgIndex, cohort;
 

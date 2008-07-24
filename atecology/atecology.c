@@ -103,6 +103,14 @@
 				To make fisheries code simpler to carry about moved all dt and cell_vol 
 				corrections on Catch and Discards to atharvest.c
 
+				18/06/2008 Beth Fulton
+				Replaced DiagPool[DiagNGain], DiagPool[DiagNLoss] and DiagPool[DiagNFlux]
+				with Pool[] etc.
+
+				1/7/2008 Beth Fulton
+				To make fisheries code simpler to carry about moved all dt and cell_vol 
+				corrections on Catch and Discards to atharvest.c
+
 **************************************************************************************
 
   General Notes:
@@ -363,6 +371,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
         fprintf(llogfp,"Water column processes running now (it_count = %d)\n", it_count);
 
 	/* Initialise diagnostic tracer */
+
     if(it_count == 1){
         
        em->localTracer[DiagNGain_i] = 0;
@@ -423,7 +432,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
 /*******************************************************************************
 Get initial values for fish vectors
 */
-    setInitalVertVectorsNew(bm);
+    setInitalVertVectors(bm);
     
     if(bm->debug && ((bm->debug > debug_biom) && (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox) && (bm->which_check < bm->K_num_vert_sp) && (bm->dayt > bm->checkstart))){
         fprintf(llogfp,"day: %e, box: %d, wclayer %d, ", bm->dayt, bm->current_box, bm->current_layer);
@@ -519,6 +528,7 @@ This is done first so that animals can steal from the catch (if appropriate).
 Pelagic invertebrate fisheries and bycatch (other invertebrates are dealt with in
 EpibenthicBox().
 **/
+
         /* Cephalopods */
         guild = CEPguild_id;
         flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
@@ -534,16 +544,17 @@ EpibenthicBox().
             for(nf=0; nf<bm->K_num_fisheries; nf++){
                 if(nf != recfish_id){
                     guildcat = bm->SPtoCATid[guild];
-                    bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
+                    bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
                 } else {
-                    bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
+                    bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
                 }
             
-                bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
+                bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
                     
-                jCEPdead += bm->FishingResults[nf][Catch_result_id];
-                jCEPdead += bm->FishingResults[nf][Discards_result_id];             
+                jCEPdead += (bm->FishingResults[nf][Catch_result_id] / (bm->cell_vol * bm->dt));
+                jCEPdead += (bm->FishingResults[nf][Discards_result_id] / (bm->cell_vol * bm->dt));          
             }
+
 
 			bm->DetritusProd[wc_id][DCdet_id] += jCEPtoDC;
 		} else {
@@ -691,12 +702,14 @@ EpibenthicBox().
 				ZLdead += (bm->FishingResults[nf][Catch_result_id] / (bm->cell_vol * bm->dt));
 				ZLdead += (bm->FishingResults[nf][Discards_result_id] / (bm->cell_vol * bm->dt));				
 			}
-            
-            bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += ZLtoDL;
-        }
-        else {
-            ZLdead = 0.0;
-        }
+
+			
+			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += ZLtoDL;
+		}
+		else {
+			ZLdead = 0.0;
+		}
+
 
 /**
 Vertebrate fisheries and bycatch
@@ -2944,7 +2957,6 @@ Diagnostic variables and ecological indicators
         TotalAbundance(bm, bm->dt, 1, llogfp);
 
 /* test flux balance */
-
     wcFlux = 0;
     wcFlux1 = 0;
     wcFlux2 = 0;
@@ -3127,12 +3139,12 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double d
 
   int guild = 0, flag_sp = 0, active_sp = 0, predcase_sp = 0, sp = 0, kij = 0;
 
-  int      max_flux_id = -1;
-  int      flux_model_id = -1;
-  int      inv_feed_while_spawn = 1;
-  int      inv_spawn_now = 0;
+	int      max_flux_id = -1;
+	int      flux_model_id = -1;
+	double   inv_mat_pcnt = 0.0;  // As want all to spawn as included in growth for invertebrate pools
+	int		inv_feed_while_spawn = 1;
+	int		inv_spawn_now = 0;
 
-  double   inv_mat_pcnt = 0.0;  // As want all to spawn as included in growth for invertebrate pools
 
   // Added by bec to stop run time errors.
   DCprodnDL = 0;
@@ -4030,9 +4042,9 @@ void updateCatch
 MSEBoxModel *bm, 
 FILE *llogfp,
 int guild, 
-double maxdeep, 
-double totaldeep, 
-double nz, 
+int maxdeep, 
+int totaldeep, 
+int nz, 
 double tracerValue,
 double *dead,
 double *globalDead,
@@ -4382,7 +4394,6 @@ Pelagic invertebrate fisheries and bycatch
 		/* Other benthic filter feeders */
 		guild = BFFguild_id;
         updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, BFF, &BFFdead, &BFFdeadglobal, smLayerThick);
-
 
 		/* Deep benthic filter feeders */
 		guild = BFDguild_id;
@@ -5650,9 +5661,9 @@ Shallow benthic filter feeders
 /**
 Other benthic filter feeders
 **/
-
 	em->epiFlux[Filter_Other_N_i] = BFFgrowth - BFFmortality - BFFdeadglobal 
 		- bm->INVERT_PREYeaten[BFFinv_id];
+
 
 	bm->DebugFluxInfo[BFFguild_id][gain_id] = BFFgrowth;
 	bm->DebugFluxInfo[BFFguild_id][loss_id] = BFFmortality + BFFdeadglobal + bm->INVERT_PREYeaten[BFFinv_id];
@@ -5660,9 +5671,9 @@ Other benthic filter feeders
 /**
 Deep benthic filter feeders
 **/
-
 	em->epiFlux[Filter_Deep_N_i] = BFDgrowth - BFDmortality - BFDdeadglobal
 		- bm->INVERT_PREYeaten[BFDinv_id];
+
 
 	bm->DebugFluxInfo[BFDguild_id][gain_id] = BFDgrowth;
 	bm->DebugFluxInfo[BFDguild_id][loss_id] = BFDmortality + BFDdeadglobal + bm->INVERT_PREYeaten[BFDinv_id];
@@ -6158,7 +6169,6 @@ All converted from mg N to t
 			em->localFish[SG_Discards_FC26_i] += bm->Discards[bm->current_box][SGguild_id][SGptrawl_id] * bm->X_CN * mg_2_tonne;	
 			em->localFish[SG_Discards_FC27_i] += bm->Discards[bm->current_box][SGguild_id][SGtrawl3_id] * bm->X_CN * mg_2_tonne;	
 			em->localFish[SG_Discards_FC29_i] += bm->Discards[bm->current_box][SGguild_id][SGtrap_id] * bm->X_CN * mg_2_tonne;	
-
 			
 			/* Recreational Catches */
 			em->localFish[Tot_BC_RecCatch_i] += bm->RecCatch[bm->current_box][BCguild_id] * bm->X_CN * mg_2_tonne;
@@ -6173,7 +6183,6 @@ All converted from mg N to t
 			em->localFish[Tot_MA_RecCatch_i] += bm->RecCatch[bm->current_box][MAguild_id] * bm->X_CN * mg_2_tonne;
 			em->localFish[Tot_SG_RecCatch_i] += bm->RecCatch[bm->current_box][SGguild_id] * bm->X_CN * mg_2_tonne;
 			em->localFish[Tot_MB_RecCatch_i] += bm->RecCatch[bm->current_box][MBguild_id] * bm->X_CN * mg_2_tonne;
-
 			
 			/* Total Catches */
 			em->localFish[Tot_BD_Catch_i] += bm->totcatch[BDcat_id] * bm->X_CN * mg_2_tonne;

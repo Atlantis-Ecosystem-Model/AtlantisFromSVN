@@ -55,7 +55,7 @@
 
 void InitAttribArray(MSEBoxModel *bm, FILE *ofp)
 {
-	int b, k, j, sp;
+	int b, k, j, sp; 
 
 	/* Only initialise at the start of the year - otherwise skip ahead */
 	if(bm->annual_sample)
@@ -714,8 +714,10 @@ as the collected records */
 							/* In case never get a fisheries independent estimate for this use caught and
 							discarded fish to give an average weight of individual in that size bin,
 							this value will be replaced by a fisheries independent one if it is collected */
+
 							individVERTinfo[iweight_id][i][sp][z][attrib_id] = sizebins[sizeweight_id][sp][z][i][1][attrib_id]
 								/ (sizebins[sizecatchnums_id][sp][z][i][1][attrib_id] + sizebins[sizediscardnums_id][sp][z][i][1][attrib_id] + TINY);
+							
 
 							/* Size distribution of catch */
 							individVERTinfo[icatchnums_id][i][sp][z][attrib_id] = sizebins[sizecatchnums_id][sp][z][i][1][attrib_id]
@@ -840,7 +842,8 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 					if(bm->sample_now){
 						/* Production */
 						raw = biolVERTinfo[bprod_id][sp][chrt][b];
-						stockinfo[sprod_id][indx][z][attrib_id] += raw * samplearea[bb]
+						stockinfo[sprod_id][indx][z][attrib_id] += raw * samplearea[bb] 
+
 							* ceil(biolVERTinfo[bstocknums_id][sp][chrt][b]) / (vol + TINY);
 
 						/* Consumption */
