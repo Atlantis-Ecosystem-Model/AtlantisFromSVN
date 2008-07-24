@@ -54,12 +54,13 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 	current_temp = 15.0;
 	TemperatureAtDepth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, &current_temp, llogfp);
-		
+
     if (bm->flagq10){
 		current_corr = (current_temp - 15.0) / 10.0;
 	    Tcorr = pow(Q10, current_corr);
 	} else
 		Tcorr = 1.0;
+
 
 	/*
 	if(verbose)

@@ -147,18 +147,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 				strcpy(FunctGroupArray[i].name, varStr);
                 
             if(debug)
-                fprintf(llogfp, "FunctGroupArray[%d].name = '%s'\n", i, FunctGroupArray[i].name);
-                
-//            // Get the full name
-//            varStr = strtok ( NULL, seps );
-//            if(strcmp(varStr, "-1")==0)
-//                strcpy(FunctGroupArray[i].fullName, "");
-//            else
-//                strcpy(FunctGroupArray[i].fullName, TrimString(varStr));
-//                
-//            if(debug)
-//                fprintf(llogfp, "FunctGroupArray[%d].fullName = '%s'\n", i, FunctGroupArray[i].fullName);                           
-//                            
+                fprintf(llogfp, "FunctGroupArray[%d].name = '%s'\n", i, FunctGroupArray[i].name);                  
                             
             // Get the diagName
             varStr = strtok ( NULL, seps );

@@ -180,6 +180,9 @@
 				RelativePath=".\include\atecology.h">
 			</File>
 			<File
+				RelativePath=".\include\atecologyModule.h">
+			</File>
+			<File
 				RelativePath=".\include\atlog.h">
 			</File>
 			<File

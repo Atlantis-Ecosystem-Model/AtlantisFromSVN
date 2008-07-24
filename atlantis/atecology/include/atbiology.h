@@ -252,40 +252,31 @@ void  setEpibenIndex(MSEBoxModel *pbm, FILE *llogfp);
 void  setFisheriesStatIndex(MSEBoxModel* pbm, FILE *llogfp);
 void  setTracerIndex(MSEBoxModel *pbm, FILE *llogfp);
 
-/*  For main biology code and daily migration code */
-void  AdapDiffMethod(MSEBoxModel *bm, int FlagModel, int numvar, int diagstartvar, double tsz,
-		double *Pool, double *NewPool, int maxdeep, int totaldeep, int nz, FILE *llogfp);
-        
-void  WaterAdapDiffMethod(MSEBoxModel *bm, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp);
+/*  For main biology code and daily migration code */        
+void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp);
 
 void  BioActive(MSEBoxModel *bm, FILE *llogfp);
 void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp);
 void  Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp);
 void  Check_Gape(MSEBoxModel *bm, FILE *llogfp);
-void  EpibenthicBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep,
-		int nz, int diagstartvar, double dtsz, FILE *llogfp);
+
 void  Irrig_and_Turb(double *Irrig, double *Turb);
 void  LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void  O2DepthProcess( MSEBoxModel *bm, Box *pBox );
-void  SedimentBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep,
-		int nz, int diagstartvar, double dtsz, FILE *llogfp);
-void  WaterColumnBox(MSEBoxModel *bm, double *Pool, double *NETFLUX, int maxdeep, int totaldeep,
-		int nz, int diagstartvar, double dtsz, FILE *llogfp);
 
-
-void  NewSedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
+void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
+void  WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
+void  EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
 
 /* Vertebrate prototypes */
 void  Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *availcatch, double ***SP, FILE *llogfp);
 void  Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht);
 void  Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
 void  Fish_respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double Dens, double *respire);
-void  Invertebrate_Reproduction(MSEBoxModel *bm, double *Pool, int wclayer, int maxdeep, int totaldeep, int nz, FILE *llogfp);
-
-void Invertebrate_ReproductionNew(MSEBoxModel *bm, int wclayer, int maxdeep, 
+void  Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, 
                                int totaldeep, int nz, FILE *llogfp);
                                
-void NewVertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, int maxdeep, int totaldeep, int nz,
+void  Vertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, int maxdeep, int totaldeep, int nz,
                              FILE *llogfp);
                                                             
 void  Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availcatch,
@@ -296,7 +287,6 @@ void  Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_m
 void  Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
 void  Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info,
 							   double cdepth, FILE *llogfp);
-void  Vertebrate_Reproduction(MSEBoxModel *bm, double *Pool, int wclayer, int maxdeep, int totaldeep, int nz, FILE *llogfp);
 void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens,
 					double Wgt, double *mort, double *waste, FILE *llogfp);
 

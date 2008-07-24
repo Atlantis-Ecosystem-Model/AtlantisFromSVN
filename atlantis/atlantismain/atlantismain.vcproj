@@ -35,7 +35,6 @@
 				Name="VCLinkerTool"
 				AdditionalOptions="/nodefaultlib:&quot;libcmt.lib&quot; /out:&quot;Debug/atlantismain.exe&quot; "
 				AdditionalDependencies="tre.lib msvcprt.lib $(SolutionDir)atphysics\Debug\atphysics.lib $(SolutionDir)atlantisUtil\Debug\atlantisUtil.lib $(SolutionDir)atmanage\Debug\atmanage.lib $(SolutionDir)ateconomic\Debug\ateconomic.lib $(SolutionDir)atecology\Debug\atecology.lib $(SolutionDir)atassess\Debug\atassess.lib $(SolutionDir)atFileConvert\Debug\atFileConvert.lib $(SolutionDir)sjwlib\Debug\sjwlib.lib $(SolutionDir)netcdf\lib\netcdfs.lib"
-				ShowProgress="1"
 				OutputFile="$(OutDir)/atlantismain.exe"
 				LinkIncremental="2"
 				GenerateDebugInformation="TRUE"

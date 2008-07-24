@@ -345,9 +345,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             // finally set the value.
             bm->SP_prms[speciesIndex][paramID] = value;
 
-			//if(paramID == feed_while_spawn_id)
-				printf("bm->SP_prms[%d][%d] = %e\n", speciesIndex, paramID, bm->SP_prms[speciesIndex][paramID]);
-
             // Check that we have found this data chunk.
             checkFlags[speciesIndex] = TRUE;
         }

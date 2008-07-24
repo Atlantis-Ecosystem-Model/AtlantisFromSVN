@@ -1240,15 +1240,12 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
             quit("setVariableIndex: Can't find variable %s\n", trnamelist[ij].name);
         *(trnamelist[ij].index) = id;
 
-
 		/* set flag values in wc and sm tracers */
 		sprintf(Varname[id].name, "%s %s", trnamelist[ij].name, "in wc");
 
 		if(verbose > 1)
-			fprintf(llogfp, "Found %s\n", Varname[id].name);
+			fprintf(llogfp, "Found %s, %d\n", Varname[id].name, id);
             
-//        fprintf(llogfp, "Found %s %d\n", Varname[id].name, id);
-
 		Fluxflag[id] = trnamelist[ij].Flux;
 		Tolflag[id]  = trnamelist[ij].Tol;
 		Bioflag[id] = trnamelist[ij].Bio;
@@ -1259,19 +1256,6 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		Tolflag[id+numwcvar]  = trnamelist[ij].Tol;
 		Bioflag[id+numwcvar] = trnamelist[ij].Bio;
 	}
-
-	//quit("");
-
-	/*for(index = 0; index < numLayers; index++)
-	{
-		printf("varName[%d].name = %s, FluxFlag[index] = %d, TotFlag[index] = %d, Bioflag[index] = %d\n",
-			index,
-			Varname[index].name,
-			Fluxflag[index],
-			Tolflag[index],
-			Bioflag[index]
-			);
-	}*/
 
 	return;
 }
@@ -1375,7 +1359,7 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 		/* set flag values in wc and sm tracers */
 		sprintf(DiagVarname[id+numdiagvar].name, "%s", fstatnamelist[ij].name);
         
-        fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
+       // fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
 
 		if(verbose > 1)
 			fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
@@ -3746,11 +3730,11 @@ void freeEcology(MSEBoxModel *bm)
 
  
     d_free1d(em->localTracer);   
-    d_free1d(em->TracerFlux);    
+    d_free1d(em->tracerFlux);    
     d_free1d(em->localDiag);     
-    d_free1d(em->DiagFlux);
+    d_free1d(em->diagFlux);
     d_free1d(em->localFish);
-    d_free1d(em->FishFlux);      
+    d_free1d(em->fishFlux);      
     
 	i_free1d(Fluxflag);    
    	i_free1d(Tolflag);
@@ -4062,13 +4046,19 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	Netflux = (double *)d_alloc1d(totalNumberVars);
         
     em->localTracer = (double *)d_alloc1d(2*numwcvar+numepivar);
-    em->TracerFlux = (double *)d_alloc1d(2*numwcvar+numepivar);
+    em->tracerFlux = (double *)d_alloc1d(2*numwcvar+numepivar);
   
-    em->localDiag = (double *)d_alloc1d(numdiagvar);
-    em->DiagFlux = (double *)d_alloc1d(numdiagvar);
+	em->localSed = (double *)d_alloc1d(numwcvar);
+    em->sedFlux = (double *)d_alloc1d(numwcvar);
+  
+	em->localEpi = (double *)d_alloc1d(numwcvar);
+	em->epiFlux = (double *)d_alloc1d(numwcvar);
+  
+	em->localDiag = (double *)d_alloc1d(numdiagvar);
+    em->diagFlux = (double *)d_alloc1d(numdiagvar);
     
     em->localFish = (double *)d_alloc1d(numfstatvar);
-    em->FishFlux = (double *)d_alloc1d(numfstatvar);    
+    em->fishFlux = (double *)d_alloc1d(numfstatvar);    
     
   
     

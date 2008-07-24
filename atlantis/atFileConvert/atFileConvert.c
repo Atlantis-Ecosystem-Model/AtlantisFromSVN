@@ -72,14 +72,17 @@ void writeDatabaseOutput(FILE *inputFP, FILE *databaseOutput, long commentFilePo
 {
 	int		buflen = 500;
 	char	buf[500];
-	char *ptr;
+	char	*ptr;
 
 	long currentFilePosition;
 
 	currentFilePosition = ftell(inputFP);
 
+	/* Get rid of the "FLAG" bit of the parameter- this is not very robust. */
+	ptr = parameter + strlen("FLAG_");
+
 	/* Output The parameter to the output file*/
-	fprintf(databaseOutput, "%s, ", parameter);
+	fprintf(databaseOutput, "%s, ", ptr);
 
 	/* Move the file to the start of the comments */
 	if(fseek(inputFP, commentFilePosition, SEEK_SET) != 0){

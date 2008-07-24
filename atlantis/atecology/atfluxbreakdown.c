@@ -1348,27 +1348,27 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 	case sed_id:
 		fprintf(llogfp,"\n");
 		fprintf(llogfp,"day: %e, box: %d\n", bm->dayt, bm->current_box);
-		fprintf(llogfp,"Diatom N sedflux: %e\n", NETFLUX[Diatom_N_i]);
-		fprintf(llogfp,"Pico-phytoplankton N sedflux: %e\n", NETFLUX[PicoPhytopl_N_i]);
-		fprintf(llogfp,"Dinoflagellates N sedflux: %e\n", NETFLUX[DinoFlag_N_i]);
-		fprintf(llogfp,"Gelatinous zooplankton N sedflux: %e\n", NETFLUX[Gelat_Zoo_N_i]);
-		fprintf(llogfp,"Carnivorous zooplankton N sedflux: %e\n", NETFLUX[Carniv_Zoo_N_i]);
-		fprintf(llogfp,"Mesozooplankton N sedflux: %e\n", NETFLUX[Zoo_N_i]);
-		fprintf(llogfp,"Microzooplankton N sedflux: %e\n", NETFLUX[MicroZoo_N_i]);
-		fprintf(llogfp,"Pelagic Bacteria N sedflux: %e\n", NETFLUX[Pelag_Bact_N_i]);
-		fprintf(llogfp,"Sediment Bacteria N sedflux: %e\n", NETFLUX[Sed_Bact_N_i]);
-		fprintf(llogfp,"Meiobenthos N sedflux: %e\n", NETFLUX[Meiobenth_N_i]);
-		fprintf(llogfp,"Deposit Feeder N sedflux: %e\n", NETFLUX[Deposit_Feeder_N_i]);
-		fprintf(llogfp,"Microphtybenthos N sedflux: %e\n", NETFLUX[MicroPB_N_i]);
-		fprintf(llogfp,"Benthic Carnivore N sedflux: %e\n", NETFLUX[Benthic_Carniv_N_i]);
-		fprintf(llogfp,"Ammonium N sedflux: %e, NH*spor: %e\n", NETFLUX[NH3_i], NETFLUX[NH3_i]*sporosity);
-		fprintf(llogfp,"Nitrate N sedflux: %e, NO*spor: %e\n", NETFLUX[NO3_i], NETFLUX[NO3_i]*sporosity);
-		fprintf(llogfp,"Labile detritus N sedflux: %e\n", NETFLUX[Lab_Det_N_i]);
-		fprintf(llogfp,"Refractory detritus N sedflux: %e\n", NETFLUX[Ref_Det_N_i]);
-		fprintf(llogfp,"Carrion N sedflux: %e\n", NETFLUX[Carrion_N_i]);
-		fprintf(llogfp,"DON sedflux: %e, DON*spor: %e\n", NETFLUX[DON_i], NETFLUX[DON_i]*sporosity);
+		fprintf(llogfp,"Diatom N sedflux: %e\n", sedNETFLUX[Diatom_N_i]);
+		fprintf(llogfp,"Pico-phytoplankton N sedflux: %e\n", sedNETFLUX[PicoPhytopl_N_i]);
+		fprintf(llogfp,"Dinoflagellates N sedflux: %e\n", sedNETFLUX[DinoFlag_N_i]);
+		fprintf(llogfp,"Gelatinous zooplankton N sedflux: %e\n", sedNETFLUX[Gelat_Zoo_N_i]);
+		fprintf(llogfp,"Carnivorous zooplankton N sedflux: %e\n", sedNETFLUX[Carniv_Zoo_N_i]);
+		fprintf(llogfp,"Mesozooplankton N sedflux: %e\n", sedNETFLUX[Zoo_N_i]);
+		fprintf(llogfp,"Microzooplankton N sedflux: %e\n", sedNETFLUX[MicroZoo_N_i]);
+		fprintf(llogfp,"Pelagic Bacteria N sedflux: %e\n", sedNETFLUX[Pelag_Bact_N_i]);
+		fprintf(llogfp,"Sediment Bacteria N sedflux: %e\n", sedNETFLUX[Sed_Bact_N_i]);
+		fprintf(llogfp,"Meiobenthos N sedflux: %e\n", sedNETFLUX[Meiobenth_N_i]);
+		fprintf(llogfp,"Deposit Feeder N sedflux: %e\n", sedNETFLUX[Deposit_Feeder_N_i]);
+		fprintf(llogfp,"Microphtybenthos N sedflux: %e\n", sedNETFLUX[MicroPB_N_i]);
+		fprintf(llogfp,"Benthic Carnivore N sedflux: %e\n", sedNETFLUX[Benthic_Carniv_N_i]);
+		fprintf(llogfp,"Ammonium N sedflux: %e, NH*spor: %e\n", sedNETFLUX[NH3_i], sedNETFLUX[NH3_i]*sporosity);
+		fprintf(llogfp,"Nitrate N sedflux: %e, NO*spor: %e\n", sedNETFLUX[NO3_i], sedNETFLUX[NO3_i]*sporosity);
+		fprintf(llogfp,"Labile detritus N sedflux: %e\n", sedNETFLUX[Lab_Det_N_i]);
+		fprintf(llogfp,"Refractory detritus N sedflux: %e\n", sedNETFLUX[Ref_Det_N_i]);
+		fprintf(llogfp,"Carrion N sedflux: %e\n", sedNETFLUX[Carrion_N_i]);
+		fprintf(llogfp,"DON sedflux: %e, DON*spor: %e\n", sedNETFLUX[DON_i], sedNETFLUX[DON_i]*sporosity);
 		fprintf(llogfp,"sporosity: %e\n", sporosity);
-		fprintf(llogfp,"Denitrification flux: %e\n", NETFLUX[Denitrification_i]);
+		fprintf(llogfp,"Denitrification flux: %e\n", sedNETFLUX[Denitrification_i]);
 
 		if(qnancheck_id == qnancheck){
 			fprintf(llogfp,"Got an QNAN result box: %d, layer: %d on day: %e, smflux: %e\n", 

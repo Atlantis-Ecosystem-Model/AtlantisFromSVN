@@ -370,6 +370,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	checked_already = bm->checkedalready[pBox->n][clayer+flagmodel*bm->wcnz];
 	*ansH2Otemp = 15.0;
 
+	
 	if((bm->flagmodeltemp == 1) && !bm->flaghemisphere){
 		/* Determine sea surface temperature using linear regression
 		equations determined from CARS data. Assumes midpoint is 
@@ -441,6 +442,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 			to data from Bax and Williams 2000 SE ecosystem report and Parlsow et al 1996
 			Tasmanian slope trophodynamics temperature-at-depth data (r-squared = 0.98) */
 			deepH2Otemp = surfH2Otemp*exp(0.0011*cell_depth);
+
 			H2Otemp = deepH2Otemp;
 		}
 

@@ -604,8 +604,6 @@ void migrateIOFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char *strPtr;
     int migrationIDValue = -1;
 
-	printf("migrateIOFunction, str = %s\n", str);
-
     strcpy(speciesStr, str);
     strPtr = strchr(speciesStr, '_');
     *strPtr = '\0';
