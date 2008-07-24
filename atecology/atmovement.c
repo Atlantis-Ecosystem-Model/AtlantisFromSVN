@@ -175,7 +175,6 @@ Light							IRR	W m-2
  *****************************************************************************/
 void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 {
-	//int fgIndex;
 	int ij = 0, k = 0, n = 0, qrt = 0, sp = 0, nage = 0, nid = 0, flagmother = 0, layerk = 0,
 		diff = 0, relk = 0, spt = 0, flagsp = 0, spjmin = 0, spjmax = 0, spamin = 0, spamax = 0,
 		age_mat = 0, sp_ddepend_move = 0, day_part = 0, localised_recruit = 0, sn = 0, rn = 0,

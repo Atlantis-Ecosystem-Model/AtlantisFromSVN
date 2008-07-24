@@ -923,9 +923,9 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 
 				if(bm->manage_reg){
 					/* As not using stocks figure out relative biomass in each area so can put in relative proportion of TAC */
-					nstock = bm->K_num_reg;
+					nstock = bm->K_num_active_reg;
 
-					for(nreg=0; nreg<bm->K_num_reg; nreg++){
+					for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
 						bm->lastreg_prop[sp][nreg] = bm->RegionalData[nid][nreg][reg_tac_id];
 						bm->initreg_prop[sp][nreg] = 0.0;
 					}
@@ -1032,12 +1032,12 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 					}
 
 					regtot = 0;
-					for(nreg=0; nreg<bm->K_num_reg; nreg++){
+					for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
 						regtot += bm->initreg_prop[sp][nreg];
 					}
 					/* Make reg_prop trully proportions */
-					for(nreg=0; nreg<bm->K_num_reg; nreg++){
-						if(bm->lastreg_prop[sp][nreg] < 1000000000000.0){		// So can have regions where no TAC used
+					for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
+						if(bm->lastreg_prop[sp][nreg] < no_quota){		// So can have regions where no TAC used
 							bm->RegionalData[nid][nreg][reg_tac_id] = bm->initreg_prop[sp][nreg] / (regtot + small);
 						}
 					}
@@ -1153,10 +1153,10 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 				for(b=0; b<bm->nbox; b++){
 					bm->Effort[b][nf] *= (1.0 + effort_scale);
 				}
-				//if((bm->debug == debug_effort) && (bm->which_fleet == nf)){
+				if((bm->debug == debug_effort) && (bm->which_fleet == nf)){
 					fprintf(llogfp,"Time: %e, %s totOldEffort scaled by %e (effort_scale = %e)\n",
 						bm->dayt, bm->fisheryNAME[nf], (1.0 + effort_scale), effort_scale);
-				//}
+				}
 
 			}
 			else {
@@ -1164,10 +1164,10 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 				for(b=0; b<bm->nbox; b++){
 					bm->Effort[b][nf] *= (1.0 - effort_scale / 2.0);
 				}
-				//if((bm->debug == debug_effort) && (bm->which_fleet == nf)){
+				if((bm->debug == debug_effort) && (bm->which_fleet == nf)){
 					fprintf(llogfp,"Time: %e, %s totOldEffort scaled down by %e (effort_scale / 2 = %e)\n",
 						bm->dayt, bm->fisheryNAME[nf], (1.0 - effort_scale / 2.0), effort_scale / 2.0);
-				//}
+				}
 
 			}
 
@@ -1183,10 +1183,10 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 					lastEffort = bm->Effort[b][nf];
 					bm->Effort[b][nf] *= (((1.0 - effort_scale) * toteffort) / (newtoteffort + small));
 
-					//if((bm->debug == debug_effort) && (bm->which_fleet == nf)){
+					if((bm->debug == debug_effort) && (bm->which_fleet == nf)){
 						fprintf(llogfp, "Time: %e  %s in %d newEffort = %e (effort_scale: %e, toteffort: %e, newtoteffort: %e, lastEffort: %e)\n",
 							bm->dayt, bm->fisheryNAME[nf], b, bm->Effort[b][nf], effort_scale, toteffort, newtoteffort, lastEffort);
-					//}
+					}
 
 				}
 			}
@@ -1204,10 +1204,10 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 					/* Need to use power representation of multiplicative decreases as if just multply decrease by reset_yrs end up with an increase */
 					bm->Effort[b][nf] = bm->Effort_hdistrib[b][nf][bm->QofY] * bm->FISHERYprms[nf][EffortLevel_id] * pow((1.0 - effort_scale),reset_yrs);
 
-					//if((bm->debug == debug_effort) && (bm->which_fleet == nf)){
+					if((bm->debug == debug_effort) && (bm->which_fleet == nf)){
 						fprintf(llogfp, "Time: %e  %s in %d newEffort = %e (hdistrib: %e, EffortLevel: %e, effort_scale: %e, reset_yrs: %e)\n",
 							bm->dayt, bm->fisheryNAME[nf], b, bm->Effort[b][nf], bm->Effort_hdistrib[b][nf][bm->QofY], bm->FISHERYprms[nf][EffortLevel_id], effort_scale, reset_yrs);
-					//}
+					}
 
 				}
 				bm->FISHERYprms[nf][reset_id]++;

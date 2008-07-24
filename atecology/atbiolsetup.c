@@ -363,8 +363,14 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	// K_num_reg = Number of biomass reporting regions
 	// K_num_stocks_per_sp = Maximum number of stocks per vertebrate group in the model
 	// manage_reg = Whether using management region or stocks as defining regional TACs
-	if(
-			(bm->K_num_reg <= 1) &&
+	bm->K_num_active_reg = 0;
+	for(b=0; b<bm->nbox; b++){
+		if(regIDi[b] >= bm->K_num_active_reg){
+			bm->K_num_active_reg = (int)(regIDi[b] + 1);
+		}
+	}
+
+	if((bm->K_num_reg <= 1) &&
 			((bm->K_num_stocks_per_sp > 1) || bm->manage_reg)
 		){
 		if(bm->manage_reg){
@@ -1966,12 +1972,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 								if(bm->boxes[ij].tr[k][rn] > sizeMinMax[max_RN_id])
 									sizeMinMax[max_RN_id] = bm->boxes[ij].tr[k][rn];
 							}
-							/**
+							/**/
 							if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
 								fprintf(llogfp,"SN-%d: %e RN-%d %e DEN-%d %e\n",
 									n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], n, bm->boxes[ij].tr[k][den]);
 							}
-							**/
+							/**/
 						}
 					}
 				}
@@ -2006,12 +2012,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 							sizeMinMax[max_RN_id] = Migration[spmig][k][n][RN_id];
 					}
 
-					/**
+					/**/
 					if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-						fprintf(llogfp,"mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e\n",
-							k, n, Migration[spmig][k][n][SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id]);
+						fprintf(llogfp,"mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e (%d, %d, %d, %d)\n",
+							k, n, Migration[spmig][k][n][SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id], bm->debug, debug_stock, sp, bm->which_check);
 					}
-					**/
+					/**/
 
 				}
 
@@ -2151,7 +2157,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small);
 		}
 		if(bm->manage_reg){
-			if(bm->lastreg_prop[sp][nreg] < 1000000000000.0){		// So can have regions where no TAC used
+			if(bm->lastreg_prop[sp][nreg] < no_quota){		// So can have regions where no TAC used
 				for(nreg=0; nreg<bm->K_num_reg; nreg++){
 					bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small);
 				}
@@ -3672,11 +3678,7 @@ eat out all food */
 	bm->SP_prms[CEPguild_id][log_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "CEP_log_mult");
 	bm->SP_prms[PWNguild_id][log_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "PWN_log_mult");
 
-
-	if(bm->K_num_stocks_per_sp > 1){
-		readkeyprm_darray_checked(infile, integer_check, regids, &regIDi, &numbox, bm->nbox);
-	}
-
+	readkeyprm_darray_checked(infile, integer_check, regids, &regIDi, &numbox, bm->nbox);
 	printf("* done \n");
 
 	printf("Checking the loaded biology data\n");

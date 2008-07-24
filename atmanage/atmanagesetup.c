@@ -227,8 +227,8 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	char convertedFileName[120];
 	char   fisheriesfile[120];
 	int *impose_classes;	// local array used in setting of flagimposeglobal
-	double Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0,
-		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumnz1 = 0, sumnz2 = 0, vertdistrib = 0;
+	double Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0, 
+		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumnz1 = 0, sumnz2 = 0, vertdistrib = 0, sumBiTAC = 0;
 	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0,
 		nummigsp = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
 		nbasket = 0, count_it = 0, ij = 0, age50 = 0, age95 = 0, chrt = 0, sn = 0, rn = 0, sel_curve = 0, age_mat = 0,
@@ -603,10 +603,10 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     {
 
 		/* FIX - need to generalise regional TAC so don't need to use this 2 region - north-south - assumption check */
-		if(bm->K_num_reg > 2)
+		if(bm->K_num_active_reg > 2)
 			Kreg = 2;
 		else
-			Kreg = bm->K_num_reg;
+			Kreg = bm->K_num_active_reg;
 
 		/* Get total values and regional splits sorted */
 		for(sp=0; sp<bm->K_num_impacted_sp; sp++){
@@ -650,6 +650,8 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         {
             spid = bm->SPid[guild];
 
+			bm->SP_FISHERYprms[spid][i][trip_lim_id] *= (kg_2_mg / bm->X_CN);
+
             /* If at MAXDOUBLE already don't rescale */
             if ( bm->SP_FISHERYprms[spid][i][TAC_id] < MAXDOUBLE )
             {
@@ -657,17 +659,23 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
                 bm->TACamt[guild][i][now_id] *= 1000.0;
                 for ( bim=0; bim<6; bim++ )
                 {
-                    bm->BiTACamt[bim][spid][i][now_id] *= 1000.0;
+                    bm->BiTACamt[bim][guild][i][now_id] *= 1000.0;
                 }
             }
 
             /* Convert catch_allowed from tonnes to mg */
-            if ( bm->SP_FISHERYprms[guild][i][catch_allowed] < 1000000000000.0 )
+            if ( bm->SP_FISHERYprms[guild][i][catch_allowed] < no_quota )
             {
                 bm->SP_FISHERYprms[guild][i][catch_allowed] *= ( t_2_mg / bm->X_CN );
                 /* Identify fisheries participating in quotas (catch allowed set to TAC so use catch allowed here) */
 				bm->inQuota[i][guild] = 1;
 		   }
+
+			if( bm->inQuota[i][guild] )
+			{
+              for ( bim=0; bim<6; bim++ )
+	              bm->BiTACamt[bim][guild][i][now_id] = no_quota;
+ 			}
 
             /* Find out what setting of flagimpose global should be */
             for ( nimp=0; nimp <K_num_impose_classes; nimp++ )
@@ -686,6 +694,18 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         }
     }
 
+	/* Convert regional BiTAC from proportion to actual TAC for use later */
+	for ( guild=0; guild<bm->K_num_impacted_sp; guild++ ){
+		for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
+			for ( bim=0; bim<6; bim++ )	{
+				sumBiTAC = 0;
+				for ( i=0; i<nfleets; i++ ){
+					sumBiTAC += bm->BiTAC_sp[bim][nreg][guild][now_id] * bm->TACamt[guild][i][now_id];
+				}
+				bm->BiTAC_sp[bim][nreg][guild][now_id] = sumBiTAC;
+			}
+		}
+	}
     /* Find final flagimposeglobal setting - most common result across all groups */
     maximp = 0;
     for ( nimp=0; nimp<K_num_impose_classes; nimp++ )
@@ -2807,8 +2827,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     readkeyprm_darray_checked ( infile, no_checking, ports_popchange, &ports_popchangei, &counter, bm->K_num_ports );
     readkeyprm_darray_checked ( infile, integer_check, ports_popnumchange, &ports_popnumchangei, &counter, bm->K_num_ports );
 
-    printf ( "**" );
-
+    printf ( "****" );
     fflush ( stdout );
 
     /* Performance Measure coefficients */
@@ -2943,30 +2962,33 @@ void postLoadFISHERYParams ( MSEBoxModel *bm, int guild, int i )
         warn ( "initBiology: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[guild][i][p_escape_id], bm->spNAME[guild] );
 
     if (
-        guild != ZGguild_id  && guild != BCguild_id  &&
-        guild != SGguild_id  && guild != MBguild_id
+        guild != ZGcat_id  && guild != BCcat_id  &&
+        guild != SGcat_id  && guild != MBcat_id
     )
     {
-
         bm->TACamt[guild][i][now_id] = bm->SP_FISHERYprms[guild][i][TAC_id];
 
-        for ( bim=0; bim<6; bim++ )
-            bm->BiTACamt[bim][guild][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id]
-                                                  * bm->TACamt[guild][i][now_id];
+		if(bm->SP_FISHERYprms[guild][i][TAC_id] < no_quota){
+	        for ( bim=0; bim<6; bim++ )
+		        bm->BiTACamt[bim][guild][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[guild][i][now_id];
+		} else {
+	        for ( bim=0; bim<6; bim++ )
+		        bm->BiTACamt[bim][guild][i][now_id] = no_quota;
+		}		
     }
     else
     {
         bm->SP_FISHERYprms[guild][i][TAC_id] = MAXDOUBLE;
-        bm->TACamt[guild][i][now_id] = 1000000000000.0;
+        bm->TACamt[guild][i][now_id] = no_quota;
     }
 
     bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
 
-    if ( bm->SP_FISHERYprms[guild][i][TAC_id] < 1000000000000.0 )
+    if ( bm->SP_FISHERYprms[guild][i][TAC_id] < no_quota )
         bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
 
     if ( bm->FISHERYprms[i][flagmanage_id] < 2 )
-        bm->SP_FISHERYprms[guild][i][catch_allowed] = 1000000000000.0;
+        bm->SP_FISHERYprms[guild][i][catch_allowed] = no_quota;
 
     if (
         guild != ZGguild_id  && guild != BCguild_id  &&

@@ -822,8 +822,9 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 
 	if(verbose > 1)
 		printf("Allocating catch to subfleets\n");
-				
-	fprintf(llogfp, "time: %e, bm->Catch[1][FVD_id][0][0]] = %e\n", bm->dayt, bm->Catch[1][FVD_id][0][0]);
+	
+	fprintf(llogfp,"Time: %e allocating catch to subfleets\n", bm->dayt);
+
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
 
@@ -862,7 +863,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 									oldspcatch = totthisspcatch;
 
 									/* Convert from mg N to kg wet weight */
-									sp_catchkg = bm->Catch[b][sp][nf][ij] * bm->X_CN * mg_2_kg * bm->dt;
+									sp_catchkg = bm->Catch[b][sp][nf][ij] * bm->X_CN * mg_2_kg;
 
 									/* Get relative contribution due to this subfleet (the SpatialBlackBook current
 									   entry here is the normalised value so that over the sum of the boxes and
@@ -877,9 +878,10 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 									totcatch += thiscatch; 
 									tottotcatch += thisspcatch;
 									RegCatch[nf][ns][nreg][sp] += thisspcatch;
-									//if(nf == 9 && ns == 0 && nreg == 0 && sp == 23)
-									//	fprintf(llogfp, "in Allocate Catch: RegCatch[%d][%d][%d][%d] = %e\n", nf, ns, nreg, sp, RegCatch[nf][ns][nreg][sp]);
-									
+							
+									if((bm->debug == debug_econeffort) || (bm->debug == debug_econ))
+										fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, totthisspcatch: %e (%e), thisspcatch: %e, sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
+											bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, b, ij, totthisspcatch, oldspcatch, thisspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->spNAME[nid], bm->Catch[b][sp][nf][ij], bm->X_CN, mg_2_kg, target_scale, tottotcatch);
 								}
 							}
 							bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] += totthisspcatch;
@@ -887,9 +889,9 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 							bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += totthisspcatch;
 							bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] += totthisspcatch;
 
-							/*if(nf == 9 && ns == 0 && nreg == 0 && sp == 23)
-								fprintf(llogfp,"Allocate catch - Time: %e, %s-%d for %s Cumcatch: %e, totthisspcatch: %e\n",
-									bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], totthisspcatch);*/
+							if((bm->debug == debug_econeffort) || (bm->debug == debug_econ))
+								fprintf(llogfp,"Time: %e, %s-%d for %s Cumcatch: %e, totthisspcatch: %e\n",
+									bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], totthisspcatch);
 
 							bm->BlackBook[nf][ns][sp][bm->MofY][current_id] += totthisspcatch;
 							oldcpue = bm->SpatialCPUE[nf][ns][bm->MofY][b];
@@ -999,7 +1001,7 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 					continue;
 				totallowedcatch = 0;
 				if(bm->fish_withoutQ){
-					totallowedcatch = 1000000000000.0;
+					totallowedcatch = no_quota;
 				} else {
 					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 						/* If no boats in the subfleet currently skip ahead */
@@ -1027,7 +1029,10 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 				if(bm->SP_FISHERYprms[spp_id][nf][catch_allowed] > bm->SP_FISHERYprms[spp_id][nf][trip_lim_id])
 					bm->SP_FISHERYprms[spp_id][nf][catch_allowed] = bm->SP_FISHERYprms[spp_id][nf][trip_lim_id];
 
-				fprintf(llogfp, "in Consolidate_Allowed_Catches, bm->SP_FISHERYprms[spp_id][nf][catch_allowed] = %e\n", bm->SP_FISHERYprms[spp_id][nf][catch_allowed]);
+				if((bm->debug == debug_econeffort) || (bm->debug == debug_econ)){
+					fprintf(llogfp, "Time: %e, fishery: %s, sp: %s, totallowedcatch: %e, TotCumCatch: %e, catch_allowed: %e, trip_lim: %e\n",
+						bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], totallowedcatch, bm->TotCumCatch[sp][nf], bm->SP_FISHERYprms[spp_id][nf][catch_allowed], bm->SP_FISHERYprms[spp_id][nf][trip_lim_id]);
+				}
 			}
 		}
 	}

@@ -485,8 +485,6 @@ values are read in and averaged or totalled ignoring depth structure.
                     }
                 }
 */
-
-
                 biolprod[PLinv_id][b] += bm->diagnost[b][FunctGroupArray[PLguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
                 biolprod[PSinv_id][b] += bm->diagnost[b][FunctGroupArray[PSguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
                 biolprod[DFinv_id][b] += bm->diagnost[b][FunctGroupArray[DFguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
@@ -558,7 +556,7 @@ values are read in and averaged or totalled ignoring depth structure.
             /** Observer data - use this to feed cumulative catch, discards etc size data,
             	for "by fishery" results use bm->SizeCatch and bm->SizeDiscard instead
             	(i.e. do data generation straight off them without going via biolVERTinfo)
-            **/
+            **/ 
             if (bm->flagobsdata) {
                 for (k=0; k<bm->K_num_vert_sp; k++) {
                     for (ij=0; ij<bm->K_num_cohorts; ij++) {

@@ -114,7 +114,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             bm->totfishpop[sp] = 0.0;
             tot_SSB[sp] = 0.0;
 
-            for (nreg=0; nreg<bm->K_num_reg; nreg++)
+            for (nreg=0; nreg<bm->K_num_active_reg; nreg++)
                 bm->reg_prop[sp][nreg] = 0.0;
         }
 
@@ -328,11 +328,11 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                    sum here as regtot may not equal totbiom (which includes migrators)
                 */
                 regtot = 0;
-                for (nreg=0; nreg<bm->K_num_reg; nreg++) {
+                for (nreg=0; nreg<bm->K_num_active_reg; nreg++) {
                     regtot += bm->reg_prop[sp][nreg];
                 }
                 /* Make reg_prop trully proportions */
-                for (nreg=0; nreg<bm->K_num_reg; nreg++) {
+                for (nreg=0; nreg<bm->K_num_active_reg; nreg++) {
                     bm->reg_prop[sp][nreg] = bm->reg_prop[sp][nreg] / (regtot + small);
                 }
             }
@@ -659,7 +659,7 @@ void writeVBiomsReg(FILE *fid, MSEBoxModel *bm)
     if ( verbose > 1)
         fprintf(stderr,"Write regional biomass information\n");
 
-    for (nreg=0; nreg<bm->K_num_reg; nreg++) {
+    for (nreg=0; nreg<bm->K_num_active_reg; nreg++) {
 
         /* Write time */
         fprintf(fid,"%e", bm->dayt);

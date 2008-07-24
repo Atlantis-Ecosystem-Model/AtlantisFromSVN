@@ -85,6 +85,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
     readkeyprm_i(fp,"flagecon_on",&bm->flagecon_on);
 	readkeyprm_i(fp,"flag_fisheries_on",&bm->flag_fisheries_on);
 	readkeyprm_i(fp,"flag_skip_biol",&bm->flag_skip_biol);
+	readkeyprm_i(fp,"flag_skip_phys",&bm->flag_skip_phys);
 
 	if(!bm->flagecon_on)
 		warn("flagecon_on in %s set to zero - assume economics model disabled\n", name);
@@ -96,14 +97,19 @@ void readRunParams(char *name, MSEBoxModel *bm)
 		quit("Can't have economic model (flagecon_on) active without fisheries (flag_fisheries_on) active - reset one or the other in %s\n", name);
 
 	if(bm->flag_skip_biol)
-		warn("flag_skip_biol in %s set to one - assume all but economics is disabled\n", name);
+		warn("flag_skip_biol in %s set to one - biology is disabled\n", name);
 
-    /* Read diagnostic and debug flags */
+	if(bm->flag_skip_phys)
+		warn("flag_skip_phys in %s set to one - physics is disabled\n", name);
+
+	/* Read diagnostic and debug flags */
 	readkeyprm_i(fp,"checkbox",&bm->checkbox);
 	time_sec_param(fp,"checkstart",&bm->checkstart);
+	time_sec_param(fp,"checkstop",&bm->checkstop);
 
-	/* Correct checkstart from seconds to days */
+	/* Correct checkstart and checkstop from seconds to days */
 	bm->checkstart /= 86400.0;
+	bm->checkstop /= 86400.0;
 
     readkeyprm_i(fp,"fishtest",&fishtest);
 	readkeyprm_i(fp,"flaggape",&bm->flaggape);

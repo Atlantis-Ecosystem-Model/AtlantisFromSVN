@@ -13,6 +13,11 @@
 					Also ignoring lines that start with a digit or ). Added more intelligent quit
 					messages to assist debugging input files.
 
+					3/07/2008 Beth Fulton
+
+					Corrected bug in DISCRDchange parameter read in (had counter as Q_num_changes_id
+					instead of DISCRD_num_changes_id).
+
 *********************************************************************/
 
 /*  Open library routines */
@@ -1066,6 +1071,15 @@ void QchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     int check = no_checking;
     int counter;
 
+	/* TO DO - To allow for flexible q changes in different fisheries allow 
+	   Qchange be the number of changes per fishery and q_change be the rel 
+	   scalar for that particular fishery on the change multiplier
+	   e.g. mult = 10
+	   q_change for midwcCEP = 1, so end_result_mult = 10
+	   q_change for jigCEP = 0.1, so end_result_mult = 1.0
+	   q_change for midwcCEP = 100, so end_result_mult = 1000
+	*/
+
     strcpy ( tempStr, str );
 
     if ( strstr ( tempStr, "Qchange_start_" ) !=  NULL )
@@ -1110,7 +1124,7 @@ void QchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 
 /*
 for(i=0; i<nfleets; i++){
-	for(b=0; b<bm->SP_FISHERYprms[BFSguild_id][i][Q_num_changes_id]; b++){
+	for(b=0; b<bm->SP_FISHERYprms[BFSguild_id][i][DISCRD_num_changes_id]; b++){
 			DISCRDchange[BFScat_id][i][b][start_id] = DISCRDchange_start_BFSi[b];
 			DISCRDchange[BFScat_id][i][b][thresh_mult_id] = DISCRDchange_threshmult_BFSi[b];
 			DISCRDchange[BFScat_id][i][b][retain_mult_id] = DISCRDchange_retainmult_BFSi[b];
@@ -1179,12 +1193,12 @@ void DISCRDchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp
     counter = 1;
     for ( i=0; i<bm->K_num_fisheries; i++ )
     {
-        counter = max ( counter, (int)bm->SP_FISHERYprms[speciesIndex][i][Q_num_changes_id] );
+        counter = max ( counter, (int)bm->SP_FISHERYprms[speciesIndex][i][DISCRD_num_changes_id] );
     }
 
     readArray ( &values, counter, valueStr, fp, check, str );
     for ( i=0; i<bm->K_num_fisheries; i++ )
-        for ( b=0; b < bm->SP_FISHERYprms[speciesIndex][i][Q_num_changes_id]; b++ )
+        for ( b=0; b < bm->SP_FISHERYprms[speciesIndex][i][DISCRD_num_changes_id]; b++ )
             DISCRDchange[speciesIndex][i][b][index] = values[b];
 
     // Free allocated memory

@@ -552,8 +552,6 @@ hash *addMigrateIOCheck(MSEBoxModel *bm, char *str) {
     hash *hash_fp;
     int speciesIndex;
 
-	printf("str = %s\n", str);
-
     ecolArrayHashSize = 2 * bm->num_active_funcGroups;
 
 	if (strcmp(str, "ReturnStock") != 0){

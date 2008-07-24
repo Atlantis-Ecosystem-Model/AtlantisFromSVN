@@ -124,8 +124,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			// Get the group code.
 			// Get the first token in the line.
 			varStr = strtok ( buf, seps );
-
 			strcpy(FunctGroupArray[i].groupCode, varStr);
+
             if(debug)
                 fprintf(llogfp, "FunctGroupArray[%d].groupCode = '%s'\n", i, FunctGroupArray[i].groupCode);
 			

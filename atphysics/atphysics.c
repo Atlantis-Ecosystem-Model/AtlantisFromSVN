@@ -53,7 +53,7 @@ void    settleBMwc(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE 
 void    sourceSink(MSEBoxModel *bm, FPTYPE ***newwctr, FILE *llogfp);
 void    salinityBM(MSEBoxModel *bm, FPTYPE ***newwctr);
 void    temperatureBM(MSEBoxModel *bm, FPTYPE ***newwctr);
-void    transportBM(MSEBoxModel *bm, FPTYPE ***newwctr);
+void    transportBM(MSEBoxModel *bm, FPTYPE ***newwctr, FILE *llogfp);
 void    vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newwctr);
 void    vertical_mixing(MSEBoxModel *bm, FPTYPE ***newwctr);
 
@@ -459,7 +459,7 @@ void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogf
      * to be done.
      */
 	if (bm->advect_diffusion == 1)
-	    transportBM(bm,newwctr);
+	    transportBM(bm,newwctr,llogfp);
 
 	/* Temperature forcing in the water column.
      */

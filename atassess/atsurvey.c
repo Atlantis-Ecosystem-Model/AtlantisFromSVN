@@ -42,6 +42,9 @@
 					5/9/2006 Reset parameters so all fisheries can access all fished groups.
 					Output still restricted however.
 
+					29/5/2008 Added sample_id entry to sampling arrays so that can allow 
+					for continuous sampling rather than annual only
+
 					28/05/2008 Bec Gorton
 					Fixed a bug in the code zone aggregate code. The invertebrate values
 					were being assessed as sp_id = CEPGuild_id + k which was out of the array range.
@@ -593,6 +596,7 @@ mammal groups (mammals and birds) */
 								/* Condition */
 								raw = biolVERTinfo[bres_id][chrt][b][sp];
 								sample = Add_Error(flagverts, raw, k_avgweight, k_varweight);
+
 								individVERTinfo[icondn_id][chrt][sp][z][sample_id] += (sample / (sampleW + TINY)) * (bm->boxes[b].area / (bm->totarea + TINY));
 
 							} else {
@@ -798,7 +802,6 @@ mammal groups (mammals and birds) */
 					while(nsample && i <= nsample){
 						wgt = Add_Error(flagverts, raw, k_avgweight, k_varweight);
 						lngth = GetLength(wgt,sp);
-
  						SortLengthWeight(0,1,sizecatchnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
 						i++;  
 					}
@@ -821,7 +824,6 @@ mammal groups (mammals and birds) */
 					while(nsample && i <= nsample){
 						wgt = Add_Error(flagverts, raw, k_avgweight, k_varweight);
 						lngth = GetLength(wgt,sp);
-
  						SortLengthWeight(0,1,sizediscardnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
 						i++;  
 
@@ -832,7 +834,6 @@ mammal groups (mammals and birds) */
 						raw = biolVERTinfo[bprod_id][sp][chrt][b];
 						sample = Add_Error(flagprod, raw, k_avgprodn, k_varprodn);
 						stockinfo[sprod_id][sp][z][sample_id] += sample * samplearea[bb] 
-
 							* ceil(biolVERTinfo[bstocknums_id][sp][chrt][b]) / (vol + TINY);
 
 						/* Consumption by mammals */
@@ -1079,6 +1080,7 @@ as the collected records */
 						stockinfo[stotcatch_id][k][z][sample_id] += fishery[fcatch_id][nf][k][b][sample_id];
 						stockinfo[stoteffort_id][k][z][sample_id] += fishery[feffort_id][nf][k][b][sample_id];
 						stockinfo[sdiscards_id][k][z][sample_id] += fishery[fdiscards_id][nf][k][b][sample_id];
+						
 						/* Collect assessment data */
 						bm->EffortRecord[Yr][k][commerical_id] += fishery[feffort_id][nf][k][b][sample_id];
 					}
@@ -1255,8 +1257,17 @@ as the collected records */
 						/* Total number of seabirds in discards */
 						stockinfo[sdiscardnums_id][sp][z][sample_id] += stockinfo[sdiscards_id][sp][z][sample_id] 
 							* individVERTinfo[idiscards_id][i][sp][z][sample_id] / (individVERTinfo[iweight_id][i][sp][z][sample_id] + TINY);
-
 					}
+				}
+			}
+		}
+
+		/* Correct vertebrate estimates for number of samples in the year */
+		correct_size = numsteps + 1.0;
+		for(z=0; z<bm->nfzones; z++){
+			for(sp=0; sp<bm->K_num_invfished; sp++){
+				for(j=0; j<(fdiscards_id+1); j++){
+					invstockinfo[j][sp][z][sample_id] /= correct_size;
 				}
 			}
 		}
@@ -1440,7 +1451,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 						/* Production */
 						raw = biolVERTinfo[bprod_id][sp][chrt][b];
 						sample = Add_Error(flagprod, raw, k_avgprodn, k_varprodn);
-
+					
 						stockinfo[sprod_id][sp][z][sample_id] += sample * samplearea[bb] 
 							* ceil(biolVERTinfo[bstocknums_id][sp][chrt][b]) / (vol + TINY);
 
@@ -1483,16 +1494,16 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 						/* Size distribution of stock - correcting for selectivity */
 						individVERTinfo[istocknums_id][i][sp][z][sample_id] = (sizebins[sizestocknums_id][sp][z][i][0][sample_id]
 							/ (totnums[totstocknums_id][sp][z] + TINY))	/ (individVERTinfo[iq_id][i][sp][z][sample_id] + TINY);
-
+						
 						/* Average weight of individual in that size bin */
 						step1 = sizebins[sizeweight_id][sp][z][i][0][sample_id] / (sizebins[sizestocknums_id][sp][z][i][0][sample_id]+ TINY);
 						if( step1 > 0 )
 							individVERTinfo[iweight_id][i][sp][z][sample_id] = step1;
-
+						
 						/* Numbers in the catch */
 						stockinfo[scatchnums_id][sp][z][sample_id] += stockinfo[stotcatch_id][sp][z][sample_id]
 							* individVERTinfo[icatchnums_id][i][sp][z][sample_id] / (individVERTinfo[iweight_id][i][sp][z][sample_id] + TINY);
-
+						
 						/* Numbers in the discards */
 						stockinfo[sdiscardnums_id][sp][z][sample_id] += stockinfo[sdiscards_id][sp][z][sample_id]
 							* individVERTinfo[idiscards_id][i][sp][z][sample_id] / (individVERTinfo[iweight_id][i][sp][z][sample_id] + TINY);
@@ -1627,6 +1638,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 
 	return;
 }
+
 
 /* Sorting animals into size bins 
 If flag set = 0 then want length only 
