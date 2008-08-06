@@ -87,6 +87,7 @@ extern int numwcvar, numepivar, numdiagvar, numfstatvar, idum;
 Model  Parameters 
 */
 
+extern double *FDM;
 extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num; 
 
 extern double  mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_DF_T15, C_DF_T15, KF_PL,
@@ -106,45 +107,37 @@ extern double  mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_DF_T15, C_DF_
 	ht_ZS, ht_ZM, ht_ZL, ht_BO, ht_BD, ht_BC, ht_BFS, ht_BG, ht_BMS, ht_ZG, ht_BMD, ht_BFD, ht_BML,
 	mum_ZM_T15, mum_ZS_T15, mum_BFS_T15, mum_ZL_T15, mum_BO_T15, mum_ZG_T15, mum_BFD_T15,
 	mum_BD_T15, mum_BC_T15, mum_BG_T15, mum_BMS_T15, mum_PB_T15, mum_BMD_T15, mum_BML_T15,
-	mum_BB_T15, EDL_BMS, p_DLBMS, FDGDL_BMS, E_BFD, EDL_BFD, FDM_BFF, FDG_BFF, FDGDL_BFF,
-	E_BMD, E_ZM, E_ZS, E_BFS, EDL_BFS, EDR_ZS, EDR_ZM, E_ZL, EDR_ZL, E_BMS, E_BG, EDL_ZM,
-	E_BO, EDL_BO, EDR_BO, E_BD, EDL_BD, EDR_BD, E_BC, EDL_BG, E_ZG, EDR_ZG, EDL_BMD,
-	E_BML, EDL_BML, mO_BML, mD_BML,	mO_PB, mO_BO, mO_BD, mO_BB, mO_BFS, mO_BG, mO_BMS, 
+	mum_BB_T15, p_DLBMS, E_BFD, EDL_BFD,  
+	mO_BML, mD_BML,	mO_PB, mO_BO, mO_BD, mO_BB, mO_BFS, mO_BG, mO_BMS, 
 	mO_BC, mO_BMD, mO_BFD, mD_BO, mD_BD, mD_BC, mD_BB, mD_BFS, mD_BG, mD_BMS, mD_BMD, mD_BFD,
 	mFC_max_CEP, mFC_max_BFS, mFC_max_BG, mFC_max_BMS, 
 	mFC_a_CEP, mFC_a_BFS, mFC_a_BG, mFC_a_BMS, q_BFS, KLP_BMS, KUP_BMS,
 	adjust_feed_CEP, KLP_CEP, KUP_CEP, mum_CEP_T15,	BFF_low, BFF_sat, BFFthresh,
-	FDG_ZM, FDM_ZM, FDG_ZS, FDM_ZS, FDGDR_ZS, FDGDR_ZM, FDG_ZL, FDGDR_ZL,
-	FDG_BFS, FDGDL_BFS, FDG_BO, FDGDL_BO, FDGDR_BO, FDL_benth, KLP_ZG, KUP_ZG, 
-	FDG_BD, FDGDL_BD, FDGDR_BD, FDG_ZG, FDGDR_ZG, FDM_ZG, FDGDL_BMD, FDGDL_ZG,
-	FDG_BC, FDM_BMS, FDG_BMS, FDM_BFS, FDM_ZL, FDM_PB, FDM_BO, FDGDL_ZM, FDM_BML, FDG_BML,
-	FDM_BD, FDM_BC, FDM_BB, FDM_BG, FDG_BG, FDGDL_BG, FDM_BMD, FDG_BMD, FDGDL_BML,
-	FDG_BFD, FDGDL_BFD, FDM_BFD, EDL_ZG, KL_CEP, KU_CEP,
+	FDGDR_ZL,
+	FDL_benth, KLP_ZG, KUP_ZG, 
+	EDL_ZG, KL_CEP, KU_CEP,
 	BFS_low, BFS_sat, BFSthresh, BFD_low, BFD_sat, BFDthresh, BD_sat, BDthresh, BD_low, 
 	BFF_low, BFF_sat, BFFthresh, p_PBwc, p_BBben, p_PBben, p_BBfish,
 	lognorm_mu, lognorm_sigma, roc_wgt, ref_chl,
 	recover_span, recover_trigger, recover_subseq,
 	Kthresh1, Kthresh2, KHTD, KHTI, mStarve, Kthreshm, 
 	KDEP_Pelfish, KDEP_Demfish, KDEP_fishery, 
-	EDR_BFS, FDGDR_BFS, EDR_BFF, EDR_BFD, EDR_BML, EDR_BMS, EDR_BMD, EDR_BG,
-	FDGDR_BFF, FDGDR_BFD, FDGDR_BML, FDGDR_BMS, FDGDR_BMD, FDGDR_BG,
 	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15, 
-	FFDDR, FDR_DL, FDON_D, FDGDL_FDS, FDR_DC, EDL_BC, EDR_BC, FDGDL_BC, FDGDR_BC,
+	FFDDR, FDR_DL, FDON_D, FDR_DC, EDR_BC,
 	R_0_T15, R_D_T15, X_RS, Q10, RelTol, Dmax, Enviro_turb, Flux_tol,
 	k_w, k_PN, k_DON, k_DL, k_IS, K_TUR_DEP, K_addepth, K_conc, K_nit_T15, k_wetdry,
 	KI_avail, KIOP_min, KIOP_shift, X_ON, X_CN, X_CHLN, X_SiN, X_FeN,
 	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR, 	
-	XPB_DL, XPB_DR, XBB_DL, XBB_DR, EDL_ZS, EDL_ZL, FDL_wc, FDGDL_ZS, FDGDL_ZL,
-	EDL_CEP, EDL_PWN, EDR_CEP, EDR_PWN, FDGDL_PWN, FDGDL_CEP, FDGDR_PWN, FDGDR_CEP,
-	k_PB, k_BB, EDL_PB, EDR_PB, EDL_BB, EDR_BB, BBdamp, BBthresh,
+	XPB_DL, XPB_DR, XBB_DL, XBB_DR, EDL_ZS, EDL_ZL, FDL_wc,
+	k_PB, k_BB, BBdamp, BBthresh,
 	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad,  
 	C_CEP_T15, KDEP_CEP, vl_CEP, ht_CEP, rec_sigma, rec_m, k_trans,
-	E_CEP, FDM_CEP, FDG_CEP, FRC_SHD, FDL_top, FRC_PIN, 
+	E_CEP, FRC_SHD, FDL_top, FRC_PIN, 
 	q_BMS, q_BG, Bmaxdepth, Bmindepth, q_FC_CEP, q_FC_BMD, q_FC_BFD,
 	k_refDL, k_refDR, k_refsDL, hO_BFF, KO2_BFF, KO2LIM_BFF, mD_BFF, KDEP_BFF,
 	BFF_CLEAR, C_BFF_T15, mum_BFF_T15, KL_BFF, KU_BFF, vl_BFF,
 	ht_BFF, E_BFF, EDL_BFF, mum_PWN_T15, mum_BFF_T15, C_BFF_T15, C_PWN_T15, 
-	KDEP_PWN, KL_PWN, KU_PWN, vl_PWN, ht_PWN, E_PWN, FDM_PWN, FDG_PWN;
+	KDEP_PWN, KL_PWN, KU_PWN, vl_PWN, ht_PWN, E_PWN;
 
 extern double  mum_PL, mum_PS, mum_MA, mum_SG, mum_PB, KI_PL, KI_PS, KI_MA, KI_SG, mum_BMD,
 	mum_ZM, mum_ZS, mum_BFS, mum_ZL, mum_BO, mum_BD, mum_BC, mum_BG, mum_BMS, mum_BML, KI_DF,
@@ -162,8 +155,8 @@ Tracking values for one step per day animals that impact on multi-dt per day gro
 */
 double RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3aglobal,
 	wcFlux4global, smFlux2global, epiFlux2global, BGgrazePSsedGlobal, BGgrazePLsedGlobal,
-	BGgrazeDFsedGlobal, BFSdeadglobal, BFFdeadglobal, BFDdeadglobal, MAdeadglobal,
-	SGdeadglobal, wcFishingGlobal, epiFishingGlobal;
+	BGgrazeDFsedGlobal, /*BFSdeadglobal, BFFdeadglobal, BFDdeadglobal, MAdeadglobal,
+	SGdeadglobal,*/ wcFishingGlobal, epiFishingGlobal;
 /********************************************************************************/
 
 /****************************************************************************************
@@ -178,3 +171,6 @@ double Nutrient_Lim(int nut_case, int micro_case, double amt_din, double amt_si,
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp);
 
 void Avail(int aerob_case, double sp, double Depth, double *avail_sp);
+
+
+

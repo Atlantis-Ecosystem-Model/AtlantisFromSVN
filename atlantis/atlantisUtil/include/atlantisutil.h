@@ -153,6 +153,14 @@ typedef enum
 	EPIFAUNA
 }HABITAT_TYPES;
 
+
+typedef enum
+{
+	AGE_STRUCTURED,
+	AGE_STRUCTURED_BIOMASS,
+	BIOMASS
+}GROUP_TYPES;
+
 typedef enum {
     LG_PHY,
     SM_PHY,
@@ -200,10 +208,12 @@ typedef struct {
     int isPrey;                         /**< True if this functional group is prey */
     int isCover;                        /**< True if this functional group is a cover species */
     int isGrazer;                       /**< True if this functional group is a grazer */
-        
+	int ageGroupGuilds[2];					/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
+    GROUP_TYPES groupType;    
+
     HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */
     INVERT_TYPES invert_type;		        /**< If this is a group if inverts then what type of invert is it.
-							 This might be changed to allow for vert types if necessary */
+											This might be changed to allow for vert types if necessary */
     int *structNTracers;				/**< The array of structural nitrogen tracer indices.*/
     int *resNTracers;					/**< The array of residual nitrogen tracer indices.*/
     int	*NumsTracers;

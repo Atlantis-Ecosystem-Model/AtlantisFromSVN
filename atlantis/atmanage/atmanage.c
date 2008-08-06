@@ -725,7 +725,7 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 			} else
 				baseEFF_scale1 = 1.0;
 		} else
-			baseEFF_scale1 = 1,0;
+			baseEFF_scale1 = 1.0;
 
 		if(sp_basketTAC_mgmt){
 			baskEFF_scale1 = 0.0;

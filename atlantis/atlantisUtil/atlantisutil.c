@@ -176,6 +176,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		Usage();
 	}
 
+	if(strlen(bm->forceIfname) == 0)
+	{
+		Usage();
+	}
+
 	/* Get core part of output netcdf filenames */
 	pdest = strstr( bm->ncOfname, endname );
     totname = (int)strlen(bm->ncOfname) - (int)strlen(pdest);
@@ -246,6 +251,18 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	/* Read in the functional group parameters */
 	if(readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
+
+
+	/*TODO: Fix so this isn't needed */
+	FunctGroupArray[PWNguild_id].ageGroupGuilds[adult_id] = PWNguild_id;
+	FunctGroupArray[PWNguild_id].ageGroupGuilds[juv_id] = jPWNguild_id;
+
+	FunctGroupArray[CEPguild_id].ageGroupGuilds[adult_id] = CEPguild_id;
+	FunctGroupArray[CEPguild_id].ageGroupGuilds[juv_id] = jCEPguild_id;
+
+	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
+	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
+
 
 	/* Open input netCDF file */
     fid = ncopen(bm->ncIfname,NC_NOWRITE);
@@ -358,6 +375,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
     /* Close input netCDF file */
     ncclose(fid);
+
+	//quit("");
 
 	/* Initialise vert_vdistrib */
 	set_up_vvdistrib(bm);   

@@ -43,6 +43,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atlantismain", "atlantismai
 		{52B56EDB-F5E5-4035-AF02-CC01B3CA43A8} = {52B56EDB-F5E5-4035-AF02-CC01B3CA43A8}
 	EndProjectSection
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atlantisTestSuite", "atlantisTestSuite\atlantisTestSuite.vcproj", "{864BA835-0E78-4273-A7B2-A6920B2A49E2}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfiguration) = preSolution
 		Debug = Debug
@@ -85,6 +89,10 @@ Global
 		{7F4D40AB-A1FB-4E0B-B336-8A4B3D22559D}.Debug.Build.0 = Debug|Win32
 		{7F4D40AB-A1FB-4E0B-B336-8A4B3D22559D}.Release.ActiveCfg = Release|Win32
 		{7F4D40AB-A1FB-4E0B-B336-8A4B3D22559D}.Release.Build.0 = Release|Win32
+		{864BA835-0E78-4273-A7B2-A6920B2A49E2}.Debug.ActiveCfg = Debug|Win32
+		{864BA835-0E78-4273-A7B2-A6920B2A49E2}.Debug.Build.0 = Debug|Win32
+		{864BA835-0E78-4273-A7B2-A6920B2A49E2}.Release.ActiveCfg = Release|Win32
+		{864BA835-0E78-4273-A7B2-A6920B2A49E2}.Release.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 	EndGlobalSection

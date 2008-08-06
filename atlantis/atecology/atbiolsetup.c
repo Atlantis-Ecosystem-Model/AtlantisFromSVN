@@ -3167,42 +3167,42 @@ and reference levels for omnivores supplementing on detritus) */
 /* Seed bank/population refuge based on consumer intake,
 if available food below this feeding slows/stops so can't
 eat out all food */
-	KL_DF = readValue(bm->ecotest, 1, infile, no_checking, "KL_DF");
-	KL_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZG");
-	KL_ZL = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZL");
-	KL_ZM = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZM");
-	KL_ZS = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZS");
-	KL_BO = readValue(bm->ecotest, 1, infile, no_checking, "KL_BO");
-	KL_BD = readValue(bm->ecotest, 1, infile, no_checking, "KL_BD");
-	KL_BC = readValue(bm->ecotest, 1, infile, no_checking, "KL_BC");
-	KL_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KL_BFS");
-	KL_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KL_BFD");
-	KL_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KL_BFF");
-	KL_BG = readValue(bm->ecotest, 1, infile, no_checking, "KL_BG");
-	KL_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KL_BMS");
-	KL_BML = readValue(bm->ecotest, 1, infile, no_checking, "KL_BML");
-	KL_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KL_BMD");
-	KL_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KL_CEP");
-	KL_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KL_PWN");
-
-/* Saturation levels for consumer food intake */
-	KU_DF = readValue(bm->ecotest, 1, infile, no_checking, "KU_DF");
-	KU_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZG");
-	KU_ZL = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZL");
-	KU_ZM = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZM");
-	KU_ZS = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZS");
-	KU_BO = readValue(bm->ecotest, 1, infile, no_checking, "KU_BO");
-	KU_BD = readValue(bm->ecotest, 1, infile, no_checking, "KU_BD");
-	KU_BC = readValue(bm->ecotest, 1, infile, no_checking, "KU_BC");
-	KU_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KU_BFS");
-	KU_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KU_BFD");
-	KU_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KU_BFF");
-	KU_BG = readValue(bm->ecotest, 1, infile, no_checking, "KU_BG");
-	KU_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KU_BMS");
-	KU_BML = readValue(bm->ecotest, 1, infile, no_checking, "KU_BML");
-	KU_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KU_BMD");
-	KU_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KU_CEP");
-	KU_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KU_PWN");
+//	KL_DF = readValue(bm->ecotest, 1, infile, no_checking, "KL_DF");
+//	KL_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZG");
+//	KL_ZL = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZL");
+//	KL_ZM = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZM");
+//	KL_ZS = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZS");
+//	KL_BO = readValue(bm->ecotest, 1, infile, no_checking, "KL_BO");
+//	KL_BD = readValue(bm->ecotest, 1, infile, no_checking, "KL_BD");
+//	KL_BC = readValue(bm->ecotest, 1, infile, no_checking, "KL_BC");
+//	KL_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KL_BFS");
+//	KL_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KL_BFD");
+//	KL_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KL_BFF");
+//	KL_BG = readValue(bm->ecotest, 1, infile, no_checking, "KL_BG");
+//	KL_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KL_BMS");
+//	KL_BML = readValue(bm->ecotest, 1, infile, no_checking, "KL_BML");
+//	KL_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KL_BMD");
+//	KL_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KL_CEP");
+//	KL_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KL_PWN");
+//
+///* Saturation levels for consumer food intake */
+//	KU_DF = readValue(bm->ecotest, 1, infile, no_checking, "KU_DF");
+//	KU_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZG");
+//	KU_ZL = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZL");
+//	KU_ZM = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZM");
+//	KU_ZS = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZS");
+//	KU_BO = readValue(bm->ecotest, 1, infile, no_checking, "KU_BO");
+//	KU_BD = readValue(bm->ecotest, 1, infile, no_checking, "KU_BD");
+//	KU_BC = readValue(bm->ecotest, 1, infile, no_checking, "KU_BC");
+//	KU_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KU_BFS");
+//	KU_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KU_BFD");
+//	KU_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KU_BFF");
+//	KU_BG = readValue(bm->ecotest, 1, infile, no_checking, "KU_BG");
+//	KU_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KU_BMS");
+//	KU_BML = readValue(bm->ecotest, 1, infile, no_checking, "KU_BML");
+//	KU_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KU_BMD");
+//	KU_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KU_CEP");
+//	KU_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KU_PWN");
 
 	printf("**");
 	fflush(stdout);
@@ -3288,7 +3288,7 @@ eat out all food */
 
 
 /* Assimilation efficiency of invertebrate consumers on live food */
-	E_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "E_ZG");
+	/*E_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "E_ZG");
 	E_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "E_ZL");
 	E_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "E_ZM");
 	E_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "E_ZS");
@@ -3304,48 +3304,48 @@ eat out all food */
 	E_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "E_BMD");
 	E_BO = readValue(bm->ecotest, 1, infile, proportion_check, "E_BO");
 	E_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "E_CEP");
-	E_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "E_PWN");
+	E_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "E_PWN");*/
 
 /* Assimilation efficiency of invertebrate consumers on labile detritus */
-	EDL_BB = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BB");
-	EDL_BD = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BD");
-	EDL_BC = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BC");
-	EDL_BO = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BO");
-	EDL_BG = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BG");
-	EDL_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BMS");
-	EDL_BML = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BML");
-	EDL_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BMD");
-	EDL_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BFS");
-	EDL_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BFF");
-	EDL_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BFD");
-	EDL_BO = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BO");
-	EDL_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZS");
-	EDL_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZM");
-	EDL_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZL");
-	EDL_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZG");
-	EDL_PB = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_PB");
-	EDL_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_CEP");
-	EDL_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_PWN");
-
-/* Assimilation efficiency of invertebrate consumers on refractory detritus */
-	EDR_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZS");
-	EDR_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZM");
-	EDR_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZL");
-	EDR_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZG");
-	EDR_PB = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_PB");
-	EDR_BB = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BB");
-	EDR_BD = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BD");
-	EDR_BC = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BC");
-	EDR_BO = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BO");
-	EDR_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_CEP");
-	EDR_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_PWN");
-	EDR_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BFS");
-	EDR_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BFD");
-	EDR_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BFF");
-	EDR_BML = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BML");
-	EDR_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BMD");
-	EDR_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BMS");
-	EDR_BG = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BG");
+//	EDL_BB = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BB");
+//	EDL_BD = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BD");
+//	EDL_BC = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BC");
+//	EDL_BO = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BO");
+//	EDL_BG = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BG");
+//	EDL_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BMS");
+//	EDL_BML = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BML");
+//	EDL_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BMD");
+//	EDL_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BFS");
+//	EDL_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BFF");
+//	EDL_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BFD");
+//	EDL_BO = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BO");
+//	EDL_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZS");
+//	EDL_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZM");
+//	EDL_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZL");
+//	EDL_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZG");
+//	EDL_PB = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_PB");
+//	EDL_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_CEP");
+//	EDL_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_PWN");
+//
+///* Assimilation efficiency of invertebrate consumers on refractory detritus */
+//	EDR_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZS");
+//	EDR_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZM");
+//	EDR_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZL");
+//	EDR_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZG");
+//	EDR_PB = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_PB");
+//	EDR_BB = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BB");
+//	EDR_BD = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BD");
+//	EDR_BC = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BC");
+//	EDR_BO = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BO");
+//	EDR_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_CEP");
+//	EDR_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_PWN");
+//	EDR_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BFS");
+//	EDR_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BFD");
+//	EDR_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BFF");
+//	EDR_BML = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BML");
+//	EDR_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BMD");
+//	EDR_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BMS");
+//	EDR_BG = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BG");
 
 
 
@@ -3490,83 +3490,6 @@ eat out all food */
 
 /* Demersal fish sloppy feeding */
 	FFDDR = readValue(bm->ecotest, 1, infile, no_checking, "FFDDR");
-
-/* Fraction of non-assimilate lost to detritus */
-	FDG_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_ZG");
-	FDG_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_ZL");
-	FDG_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_ZM");
-	FDG_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_ZS");
-	FDG_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_BFS");
-	FDG_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_BFF");
-	FDG_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_BFD");
-	FDG_BD = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_BD");
-	FDG_BC = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_BC");
-	FDG_BG = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_BG");
-	FDG_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_BMS");
-	FDG_BML = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_BML");
-	FDG_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_BMD");
-	FDG_BO = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_BO");
-	FDG_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_CEP");
-	FDG_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "FDG_PWN");
-
-/* Fraction of non-assimilate from labile detrital food lost to detritus */
-	FDGDL_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_ZS");
-	FDGDL_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_ZM");
-	FDGDL_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_ZL");
-	FDGDL_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_ZG");
-	FDGDL_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_CEP");
-	FDGDL_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_PWN");
-	FDGDL_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_BFS");
-	FDGDL_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_BFF");
-	FDGDL_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_BFD");
-	FDGDL_BD = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_BD");
-	FDGDL_BO = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_BO");
-	FDGDL_BC = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_BC");
-	FDGDL_BG = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_BG");
-	FDGDL_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_BMS");
-	FDGDL_BML = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_BML");
-	FDGDL_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_BMD");
-	FDGDL_FDS = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDL_FDS");
-	bm->SP_prms[FDS_id][FDGDL_id] = FDGDL_FDS;
-
-/* Fraction of non-assimilate from refractory detrital food lost to detritus */
-	FDGDR_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_ZS");
-	FDGDR_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_ZM");
-	FDGDR_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_ZL");
-	FDGDR_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_ZG");
-	FDGDR_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_CEP");
-	FDGDR_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_PWN");
-	FDGDR_BC = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BC");
-	FDGDR_BD = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BD");
-	FDGDR_BO = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BO");
-	FDGDR_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BFS");
-	FDGDR_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BFD");
-	FDGDR_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BFF");
-	FDGDR_BML = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BML");
-	FDGDR_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BMS");
-	FDGDR_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BMD");
-	FDGDR_BG = readValue(bm->ecotest, 1, infile, proportion_check, "FDGDR_BG");
-
-/* Fraction of mortality products lost to detritus */
-	FDM_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_ZG");
-	FDM_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_ZL");
-	FDM_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_ZM");
-	FDM_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_ZS");
-	FDM_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_BFS");
-	FDM_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_BFF");
-	FDM_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_BFD");
-	FDM_BD = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_BD");
-	FDM_BC = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_BC");
-	FDM_BG = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_BG");
-	FDM_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_BMS");
-	FDM_BML = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_BML");
-	FDM_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_BMD");
-	FDM_BO = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_BO");
-	FDM_PB = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_PB");
-	FDM_BB = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_BB");
-	FDM_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_CEP");
-	FDM_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "FDM_PWN");
-
 
 /* Split up of losses to detritus between labile and refractory detritus */
 	FDL_fish = readValue(bm->ecotest, 1, infile, proportion_check, "FDL_fish");
@@ -3939,6 +3862,9 @@ void setupParamStrings()
 	sprintf(paramStrings[jmQ_T15_id], "%s", "jmQ_");
 
 	sprintf(paramStrings[vlb_id], "%s", "vlb_");
+
+	sprintf(paramStrings[FDGDL_id], "%s", "FDGDL_");
+	sprintf(paramStrings[FDGDR_id], "%s", "FDGDR_");
 }
 
 /**************************************************************************//**
@@ -4062,6 +3988,8 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
     
     em->localFish = (double *)d_alloc1d(numfstatvar);
     em->fishFlux = (double *)d_alloc1d(numfstatvar);    
+
+	em->deadGlobal = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
     
   
     
@@ -4074,6 +4002,9 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	DiagVarname =  (Name*) malloc(sizevar);
 	if ( DiagVarname == NULL )
 	   quit("malloc DiagVarname(0x%X) failed.\n", sizevar);
+
+	//em->FDM = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+	em->FDGDL = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 
 }
 
@@ -4340,4 +4271,3 @@ void allocatePoprations(MSEBoxModel *bm)
 		d_free4d(readinpopratio);
 	}
 }
-

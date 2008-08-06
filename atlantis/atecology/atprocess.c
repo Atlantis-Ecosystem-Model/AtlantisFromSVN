@@ -172,6 +172,13 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	double living_prey = 0, tot_prey = 0, living_prey_sq = 0, tot_prey_sq = 0, labdet = 0, refdet = 0,
 		CLEAR = 0, step1 = 0, plant_prey = 0, prey_avail = 0, prey_active = 0, graze_live = 0, prey_eat = 0;
 
+
+	if(bm->debug == TRUE){
+		fprintf(llogfp, "EAT parameters: flagcase = %d, sp_id = %d, cohort = %d, sp = %e, C_sp = %e, mum_sp = %e, KL_sp = %e, KU_sp = %e, vl_sp = %e, ht_sp = %e, E1_sp = %e, E2_sp = %e, EDL_sp = %e, EDR_sp = %e, KDEP_sp = %e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %d\n\n", 
+			flagcase, sp_id ,cohort,sp,C_sp,mum_sp,KL_sp,KU_sp,vl_sp, ht_sp,E1_sp, E2_sp, EDL_sp,
+			EDR_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now , chrt_mat);
+
+	}
 	/* Initialise grazing terms and determine available biomass of each prey item */
 	living_prey = 0.0;
 	living_prey_sq = 0.0; 
@@ -512,8 +519,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, double E_SP, 
 					   double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, 
 					   double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
-					   double mL_other, double SPgrazeLive, double FDM_SP, 
-					   double FDG_SP, double FDGDL_SP, double FDGDR_SP, double FDL_SP, 
+					   double mL_other, double SPgrazeLive, double FDL_SP, 
 					   double DL, double DR, double DLsed, double DRsed, double *spPREYinfo, 
 					   double *spGRAZEinfo, double *SPgrazing, double *SPgrowth, 
 					   double *SPreleaseNH, double *SPprodnDL, double *SPprodnDR, 
@@ -522,6 +528,17 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 	double SPmort = 0, SPmortNH = 0, SPgrazePB = 0, SPgrazeBB = 0, SPgrazeDR = 0, SPgrazeDL = 0, SPprodnDET = 0;
 	double mL_SP = bm->SP_prms[sp_id][mL_id] + mL_other;
 	double mQ_SP = bm->SP_prms[sp_id][mQ_id];
+	double FDM_SP = bm->SP_prms[sp_id][FDMort_id];
+	double FDG_SP = bm->SP_prms[sp_id][FDG_id];
+	double FDGDL_SP = bm->SP_prms[sp_id][FDGDL_id];
+	double FDGDR_SP = bm->SP_prms[sp_id][FDGDR_id];
+
+	if(bm->debug){
+		fprintf(llogfp, "Invert_Activities, sp_id = %d, sp = %e, E_SP = %e, EDL_SP = %e, EDR_SP = %e, bact_DL = %e, bact_DR = %e, sedbact_DL = %e, sedbact_DR = %e, PB_scale = %e, BB_scale = %e, mL_other = %e, SPgrazeLive = %e, FDL_SP = %e, DL = %e, DR = %e, DLsed = %e, DRsed = %e\n\n ",
+					   sp_id, SP, E_SP, EDL_SP, EDR_SP, bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale,BB_scale,
+					   mL_other,  SPgrazeLive, FDL_SP, 
+					   DL, DR, DLsed, DRsed); 
+	}
 
 	SPgrazeDR = spGRAZEinfo[DRinv_id] + spGRAZEinfo[DRsedinv_id];
 	SPgrazeDL = spGRAZEinfo[DLinv_id] + spGRAZEinfo[DLsedinv_id];

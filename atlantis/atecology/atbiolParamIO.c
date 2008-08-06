@@ -70,7 +70,7 @@ void ecol_setUpTagStruct(void) {
 	at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_TIME",	migrateIOFunction,				addMigrateTimeCheck);
 	at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_PERIOD",	migrateIOFunction,				addMigratePeriodCheck);
 	at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_STOCK_RETURN",		migrateIOFunction,				addMigrateReturnStockCheck);
-	at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_FSMG",		migrateIOFunction,				addMigrateFSMGCheck);
+	at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_FSMG",	migrateIOFunction,				addMigrateFSMGCheck);
 	at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_MIGRATE_FSM",		migrateIOFunction,				addMigrateFSMCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_RECRUIT_VDISTRIB",recruit_vdistriFunction,		addVDistribCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_KMIG",			KMIGa_Function,					addKMIGCheck);

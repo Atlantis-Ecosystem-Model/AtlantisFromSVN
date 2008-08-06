@@ -99,7 +99,6 @@ void writeDatabaseOutput(FILE *inputFP, FILE *databaseOutput, long commentFilePo
 
 		ptr = trimCommentChars(buf);
 		fprintf(databaseOutput, "%s", ptr);
-		printf("buf = %s", ptr);
 	}
 	
 	fprintf(databaseOutput, "\n");

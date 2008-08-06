@@ -53,8 +53,24 @@ int main(void)
    if (CUE_SUCCESS != CU_initialize_registry())
       return CU_get_error();
 
-   /* add a suite to the registry */
-   pSuite = CU_add_suite("Suite_1", init_suite1, clean_suite1);
+   ///* add a suite to the registry */
+   //pSuite = CU_add_suite("Suite_1", init_suite1, clean_suite1);
+   //if (NULL == pSuite) {
+   //   CU_cleanup_registry();
+   //   return CU_get_error();
+   //}
+
+   ///* add the tests to the suite */
+	  // /* NOTE - ORDER IS IMPORTANT - MUST TEST fread() AFTER fprintf() */
+   //if ((NULL == CU_add_test(pSuite, "test of SetupBoxModel()", testSetupBoxModel)))
+   //{
+   //   CU_cleanup_registry();
+   //   return CU_get_error();
+   //}
+
+
+    /* add a suite to the registry */
+   pSuite = CU_add_suite("Ecology_Suite", init_EcologySuite, clean_EcologySuite);
    if (NULL == pSuite) {
       CU_cleanup_registry();
       return CU_get_error();
@@ -62,7 +78,7 @@ int main(void)
 
    /* add the tests to the suite */
 	   /* NOTE - ORDER IS IMPORTANT - MUST TEST fread() AFTER fprintf() */
-   if ((NULL == CU_add_test(pSuite, "test of SetupBoxModel()", testSetupBoxModel)))
+   if ((NULL == CU_add_test(pSuite, "test of DoPrimaryProduction()", testDoPrimaryProduction)))
    {
       CU_cleanup_registry();
       return CU_get_error();

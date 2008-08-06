@@ -13,3 +13,8 @@ void checkBMData(MSEBoxModel *bm);
 int fileCompare(char *file1, char*file2);
 
 void outputEcologyData(MSEBoxModel *bm, FILE *fp);
+
+/* The ecology tests */
+int init_EcologySuite(void);
+int clean_EcologySuite(void);
+void testDoPrimaryProduction(void);

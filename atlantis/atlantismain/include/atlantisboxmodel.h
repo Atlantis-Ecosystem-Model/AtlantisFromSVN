@@ -174,6 +174,7 @@
 
 /* read-in param type */
 enum checkTypes {no_checking, binary_check, proportion_check,probability_check, integer_check};
+
 /*#define no_checking 0
 #define binary_check 1
 #define proportion_check 2
@@ -2284,6 +2285,7 @@ discards_id
 #define Blim_id 132
 #define primary_fishery_id 133			/* Main fishery targeting a group - for use in assessment code */
 
+
 #define tot_prms 134 // total params
 
 
@@ -4218,15 +4220,10 @@ void    Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, 
 			double vl_sp, double ht_sp, double E1_sp, double E2_sp, double EDL_sp,
 			double EDR_sp, double KDEP_sp, int sp_feed_while_spawn, int sp_spawn_now,
 			double chrt_mat, double *spPREYinfo, double *spGRAZEinfo,  double *GrazeLive);
-void	Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, double E_SP,
-					   double EDL_SP, double EDR_SP, double bact_DL, double bact_DR,
-					   double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
-					   double mL_other, double SPgrazeLive, double FDM_SP,
-					   double FDG_SP, double FDGDL_SP, double FDGDR_SP, double FDL_SP,
-					   double DL, double DR, double DLsed, double DRsed, double *spPREYinfo,
-					   double *spGRAZEinfo, double *SPgrazing, double *SPgrowth,
-					   double *SPreleaseNH, double *SPprodnDL, double *SPprodnDR,
-					   double *SPmortality, double KDEP_sp);
+
+
+
+
 void	ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,
 				   int clayer, double midpoint, int flagmodel, FILE *llogfp);
 void    Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SC, double availfish,
@@ -4333,3 +4330,12 @@ void    freeEcology(MSEBoxModel *bm);
 void    freeEconomic(MSEBoxModel *bm);
 void    freeFishery(MSEBoxModel *bm);
 void    modelshutdown(MSEBoxModel *bm);
+
+void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, double E_SP, 
+					   double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, 
+					   double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
+					   double mL_other, double SPgrazeLive, double FDL_SP, 
+					   double DL, double DR, double DLsed, double DRsed, double *spPREYinfo, 
+					   double *spGRAZEinfo, double *SPgrazing, double *SPgrowth, 
+					   double *SPreleaseNH, double *SPprodnDL, double *SPprodnDR, 
+					   double *SPmortality, double KDEP_sp);

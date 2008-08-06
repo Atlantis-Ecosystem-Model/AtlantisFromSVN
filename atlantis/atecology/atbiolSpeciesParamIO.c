@@ -27,8 +27,8 @@
 #include "atbiology.h"
 #include "atbiolParamIO.h"
 
-int numSpeciesParams = 69;
-SpeciesParamStruct speciesParamStructArray[69] = {
+int numSpeciesParams = 71;
+SpeciesParamStruct speciesParamStructArray[71] = {
 	{"FLAG_FUNCTIONAL",				flag_id},
     {"FLAG_PREFERRED_LOCATION_TREND",	flagdem_id},
     {"FLAG_PLANKTIVORE",			flagplankfish_id},
@@ -36,7 +36,7 @@ SpeciesParamStruct speciesParamStructArray[69] = {
     {"FLAG_ISSHARK",				isshark_id},
     {"FLAG_ISMAMMAL",				ismammal_id},
     {"FLAG_BEARLIVE",				flagbearlive_id},
-    {"FLAG_FEED_WHILE_SPAWN",			feed_while_spawn_id},
+    {"FLAG_FEED_WHILE_SPAWN",		feed_while_spawn_id},
     {"FLAG_TEMPSENSITIVE",			flagtempsensitive_id},	//9
 
     {"FLAG_MOTHER",					flagmother_id},
@@ -105,7 +105,10 @@ SpeciesParamStruct speciesParamStructArray[69] = {
     {"FLAG_MQ_T15",					mQ_T15_id},
     {"FLAG_JMQ_T15",				jmQ_T15_id}, //68
 
-    {"FLAG_SPEED",					Speed_id} //69
+    {"FLAG_SPEED",					Speed_id}, //69
+	{"FLAG_FDGDL",					FDGDL_id}, //70
+	{"FLAG_FDGDR",					FDGDR_id} //71
+
 
 };
 
@@ -138,6 +141,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 									are divider after they are loaded.
 									*/
 
+	
 	
 	printf("Read species paramer - reading in %s\n", tag);
     // Clear the check array.
@@ -294,6 +298,8 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case E4_id:
             case FDMort_id:
             case FDG_id:
+			case FDGDL_id:
+			case FDGDR_id:
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = proportion_check;
                 break;
