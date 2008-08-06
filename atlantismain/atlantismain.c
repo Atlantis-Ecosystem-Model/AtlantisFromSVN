@@ -331,7 +331,6 @@ int main(int argc, char *argv[]) {
 			/* Perform invertebrate migrations */
 			Invert_Migration(&bm, bm.dt, logfp);
 
-
 			if(verbose > 1)
 				printf("Call ecology\n");
 

@@ -88,12 +88,14 @@ void checkFGValue(char *code, int value, int min, int max)
  */
 int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 {
-	int		buflen = 2000, i;
-    char	ch,  buf[2000], seps[] = " ,\t";
+	int		buflen = 2000, i = 0;
+    char	ch,  buf[2000], seps[] = ",";
     char	*varStr;
 	FILE *inputFP;
 	int j;
     int debug = FALSE;
+	int numExpectedTokens = 16;
+	int count = 0;
 
 	printf("fileName = %s\n", fileName);
 	FunctGroupArray = (FunctionalGroupStruct *)malloc(sizeof(FunctionalGroupStruct) * bm->K_num_tot_sp);
@@ -105,11 +107,25 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	  return FALSE;
 	}
 
-	printf("bm->K_num_tot_sp = %d\n", bm->K_num_tot_sp);
-    /* Loop for all lines */
     fseek ( inputFP, 0L, 0 );
 
-	i = 0;
+	/* Get the first line */
+	fgets ( buf, buflen, inputFP );
+
+	/* First we need to check that the number of tokens is correct */
+	varStr = strtok ( buf, seps );
+	while(varStr != NULL){
+		varStr = strtok ( NULL, seps );
+		printf("varStr = %s\n", varStr);
+		count++;
+	}
+
+	if(count != numExpectedTokens){
+		printf("count = %d\n", count);
+
+		quit("\n\nERROR: The functionalGroup input file does not have the correct number of columns %d\n\n", numExpectedTokens);
+
+	}
 
     while ( fgets ( buf, buflen, inputFP ) != NULL )
     {
@@ -374,6 +390,44 @@ void outputTracerArrays(MSEBoxModel *bm, FILE *fp)
 
 void assignTracerArrays(MSEBoxModel *bm)
 {
+	FunctGroupArray[PLguild_id].totNTracers[0] = Diatom_N_i;
+	FunctGroupArray[MBguild_id].totNTracers[0] = MicroPB_N_i;
+	FunctGroupArray[PSguild_id].totNTracers[0] = PicoPhytopl_N_i;
+	FunctGroupArray[DFguild_id].totNTracers[0] = DinoFlag_N_i;
+
+	FunctGroupArray[ZGguild_id].totNTracers[0] = Gelat_Zoo_N_i;
+	FunctGroupArray[DFguild_id].totNTracers[0] = DinoFlag_N_i;
+	FunctGroupArray[ZLguild_id].totNTracers[0] = Carniv_Zoo_N_i;
+	FunctGroupArray[ZMguild_id].totNTracers[0] = Zoo_N_i;
+	FunctGroupArray[ZSguild_id].totNTracers[0] = MicroZoo_N_i;
+	FunctGroupArray[PWNguild_id].totNTracers[0] = Prawn_N1_i;
+	FunctGroupArray[PWNguild_id].totNTracers[1] = Prawn_N2_i;
+
+	FunctGroupArray[CEPguild_id].totNTracers[0] = Cephalopod_N1_i;
+	FunctGroupArray[CEPguild_id].totNTracers[1] = Cephalopod_N2_i;
+
+	FunctGroupArray[PBguild_id].totNTracers[0] = Pelag_Bact_N_i;
+	FunctGroupArray[BBguild_id].totNTracers[0] = Sed_Bact_N_i;
+	FunctGroupArray[BDguild_id].totNTracers[0] = Deposit_Feeder_N_i;
+	FunctGroupArray[BOguild_id].totNTracers[0] = Meiobenth_N_i;
+	FunctGroupArray[BCguild_id].totNTracers[0] = Benthic_Carniv_N_i;
+
+
+	FunctGroupArray[SGguild_id].totNTracers[0] = Seagrass_N_i;
+	FunctGroupArray[MAguild_id].totNTracers[0] = Macroalgae_N_i;
+	FunctGroupArray[BFSguild_id].totNTracers[0] = Filter_Shallow_N_i;
+	FunctGroupArray[BFFguild_id].totNTracers[0] = Filter_Other_N_i;
+	FunctGroupArray[BFDguild_id].totNTracers[0] = Filter_Deep_N_i;
+	FunctGroupArray[BGguild_id].totNTracers[0] = Benthic_grazer_N_i;
+	FunctGroupArray[BMSguild_id].totNTracers[0] = Macrobenth_Shallow_N_i;
+	FunctGroupArray[BMLguild_id].totNTracers[0] = Megazoobenthos_N_i;
+	FunctGroupArray[BMDguild_id].totNTracers[0] = Macrobenth_Deep_N_i;
+
+	FunctGroupArray[BBguild_id].totNTracers[0] = Sed_Bact_N_i;
+	FunctGroupArray[BDguild_id].totNTracers[0] = Deposit_Feeder_N_i;
+	FunctGroupArray[BCguild_id].totNTracers[0] = Benthic_Carniv_N_i;
+	FunctGroupArray[BOguild_id].totNTracers[0] = Meiobenth_N_i;
+
 	//int fgIndex, cohort;
 			FunctGroupArray[FPL_id].CatchTracers[0] = Planktiv_L_Fish1_Catch_i ;
 			FunctGroupArray[FPL_id].CatchTracers[1] = Planktiv_L_Fish2_Catch_i ;

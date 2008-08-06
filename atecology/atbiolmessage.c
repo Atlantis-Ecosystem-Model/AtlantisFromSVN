@@ -154,8 +154,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             }
         }
 
-
-       
 		
 		/** Work out the total biomass in the model domain for all groups, the biomass
         per box for the groups targeted by fisheries and the ecological indicators **/
@@ -179,7 +177,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 								sn = FunctGroupArray[sp].structNTracers[n];
 								rn = FunctGroupArray[sp].resNTracers[n];
 								den = FunctGroupArray[sp].NumsTracers[n];
-
                                 bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
                                 tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den]);
                                 bm->reg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
@@ -311,8 +308,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
         }
        
      
-     
-       
         //output1DArray(llogfp, bm->totbiom, bm->K_num_tot_sp+1, "- after tracers added bm->totbiom");
 
         /* Only update the other arrays if a global call not a local debugging call */

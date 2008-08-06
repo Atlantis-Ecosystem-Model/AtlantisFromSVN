@@ -151,16 +151,9 @@ double mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_MB_T15, mL_MB_T15, KF
 	KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,
 	mum_ZM_T15, mum_ZS_T15, mum_BFS_T15, mum_ZL_T15, mum_BO_T15, mum_BFD_T15, BFDmax,
 	mum_BD_T15, mum_BC_T15, mum_BG_T15, mum_BMS_T15, mum_PB_T15, mum_BMD_T15, mum_BML_T15,
-	mum_BB_T15, mum_ZG_T15, EDL_BMS, FDGDL_BMS, Fben_den, EDL_BMD, FDG_BFF, FDGDL_BFF,
-	E_ZM, E_ZS, E_BFS, EDL_BFS, EDR_ZS, EDR_ZM, E_ZL, EDR_ZL, E_BMS, E_BG, EDL_ZM, E_BMD,
-	E_BO, EDL_BO, EDR_BO, E_BD, EDL_BD, EDR_BD, E_BC, EDL_BG, E_ZG, EDR_ZG, E_BML, EDL_BML,
-	EDL_ZS, EDL_ZL, FDGDL_ZS, FDL_wc, FDGDL_ZL, EDL_CEP, EDL_PWN, EDR_CEP, EDR_PWN,
-	FDGDL_PWN, FDGDL_CEP, FDGDR_PWN, FDGDR_CEP, MB_wc, C_DF_T15, E_DF, mL_DF_T15,
-	E_BFD, EDL_BFD, EDL_ZG, FDG_ZM, FDM_ZM, FDG_ZS, FDM_ZS, FDGDR_ZS, FDGDR_ZM, FDG_ZL, FDGDR_ZL,
-	FDG_BFS, FDGDL_BFS, FDG_BO, FDGDL_BO, FDGDR_BO, FDL_benth, FDG_BD, FDGDL_BD, FDGDR_BD,
-	FDG_BC, FDM_BMS, FDG_BMS, FDM_BFS, FDM_ZL, FDM_PB, FDM_BO, FDM_BD, FDGDL_ZM, FDM_BFF,
-	FDM_BMD, FDG_BMD, FDGDL_BMD, FDG_BFD, FDGDL_BFD, FDM_BFD, FDGDL_ZG, FDG_BML,
-	FDM_BC, FDM_BB, FDM_BG, FDG_BG, FDGDL_BG, FDG_ZG, FDGDR_ZG, FDM_ZG, FDGDL_BML, FDM_BML,
+	mum_BB_T15, mum_ZG_T15, Fben_den, FDL_wc, 
+	MB_wc, C_DF_T15, mL_DF_T15,
+	FDL_benth, 
 	BD_sat, BDthresh, BD_low, BFS_low, BFS_sat, BFSthresh, BFD_low, BFD_sat, BFDthresh,
 	C_BG_T15, C_BMS_T15, C_BMD_T15, C_BFS_T15, C_BFD_T15, C_BML_T15,
 	C_ZM_T15, C_ZS_T15, C_ZL_T15, C_BO_T15, C_BD_T15, C_BC_T15, C_ZG_T15, KL_DF, KU_DF,
@@ -183,7 +176,7 @@ double mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_MB_T15, mL_MB_T15, KF
 	mStarve, Kthreshm, mL_CEP_T15, mQ_CEP_T15, FDL_top, FDL_fish, mL_jCEP_T15, mQ_jCEP_T15,
 	KDEP_Pelfish, KDEP_Demfish, KDEP_fishery, BFF_low, BFF_sat, BFFthresh,
 	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
-	FFDDR, FDR_DL, FDON_D, FDGDL_FDS, FDR_DC,
+	FFDDR, FDR_DL, FDON_D, FDR_DC,
 	KST_fish, KST_shark, KST_bird, KST_mammal,
 	Ktmp_fish, Ktmp_shark, Ktmp_bird, Ktmp_mammal,
 	R_0_T15, R_D_T15, Dmax, X_RS, X_ON, X_CN, X_CHLN, X_SiN, X_FeN,
@@ -192,11 +185,9 @@ double mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_MB_T15, mL_MB_T15, KF
 	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR, k_trans,
 	Q10, RelTol, rec_sigma, rec_m, Flux_tol, k_migslow,
 	XPB_DL, XPB_DR, XBB_DL, XBB_DR,
-	EDR_BFS, FDGDR_BFS, EDR_BFF, EDR_BFD, EDR_BML, EDR_BMS, EDR_BMD, EDR_BG,
-	FDGDR_BFF, FDGDR_BFD, FDGDR_BML, FDGDR_BMS, FDGDR_BMD, FDGDR_BG,
-	k_PB, k_BB, EDL_PB, EDR_PB, EDL_BB, EDR_BB, EDL_BC, EDR_BC, FDGDL_BC, FDGDR_BC,
+	k_PB, k_BB,
 	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, BBdamp, BBthresh, KLP_BMS, KUP_BMS,
-	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, FDG_CEP, FDM_CEP,
+	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP,
 	KDEP_CEP, vl_CEP, ht_CEP, E_CEP, mum_CEP_T15, C_CEP_T15, mum_jCEP_T15, C_jCEP_T15,
 	k_pattern, k_patches, Bmaxdepth, Bmindepth, k_roc_food,
 	q_FC_CEP, q_FC_BMD, q_FC_BFD, k_refDL, k_refDR, k_refsDL,
@@ -204,7 +195,8 @@ double mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_MB_T15, mL_MB_T15, KF
 	mD_BFF, KDEP_BFF, BFF_CLEAR, C_BFF_T15, mum_BFF_T15, KL_BFF, KU_BFF, vl_BFF,
 	ht_BFF, E_BFF, EDL_BFF, mum_PWN_T15, mum_BFF_T15, C_BFF_T15, C_PWN_T15, C_jPWN_T15,
 	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KDEP_PWN, KL_PWN, KU_PWN, vl_PWN,
-	ht_PWN, E_PWN, FDM_PWN, FDG_PWN, mL_jPWN_T15, mum_jPWN_T15, mQ_jPWN_T15, mQ_BG_T15;
+	ht_PWN, E_PWN, mL_jPWN_T15, mum_jPWN_T15, mQ_jPWN_T15, mQ_BG_T15;
+
 
 /* Parameters after Q10 adjustments */
 double  mum_PL, mum_PS, mum_MA, mum_SG, mum_PB, KI_PL, KI_PS, KI_MA, KI_SG, mum_BMD, mum_DF,
@@ -289,6 +281,7 @@ void  Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double
 							   double cdepth, FILE *llogfp);
 void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens,
 					double Wgt, double *mort, double *waste, FILE *llogfp);
+
 
 /* Record output prototypes */
 void  writeSSB(FILE *fid, MSEBoxModel *bm);

@@ -15,6 +15,12 @@ typedef struct
 	double *epiFlux;
     
     double **GrazeLive; 
+
+	//double *FDM;
+	double *FDGDL;
+	double **deadGlobal;
+	double *KO2LIM;
+	double *KO2;
     
 } EcologyModule;
 

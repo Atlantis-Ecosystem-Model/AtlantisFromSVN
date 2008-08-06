@@ -100,3 +100,13 @@ This also means that the values of Yp do not need to be copied back to newwctr a
 Changed the file convert code to produce a database output file that can be parsed by Mike Fuller to load atlantis parameter data into the geodatabase.
 At this stage this code will just produce an output file that contains the parameter group tags and the comments associated with the tag. Later
 versions will also produce files that contains the actual data.
+
+30/07/2008 Bec Gorton
+
+Changed the biology setup code to store all of the FDM values in the bm->sp_Parms array instead of being global variables. 
+Added doPrimaryProduction to atecology.
+
+Also having issues that i need to move the C_PWN data into  bm->C_spVERT and change this array to store the invert data as well as teh vert data. The only problem
+is that the c_PWN data in the input files are not arrays they are just single values so i will need to change the input files. I have the same problem with the num_ data.
+
+Moved some of the code in atecology into functions to start moving towards looping over functional groups.

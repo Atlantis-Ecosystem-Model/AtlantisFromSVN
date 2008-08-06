@@ -1,4 +1,3 @@
-
 /**************************************************************************//**
 \file 
 \brief C file for the main ecological subroutines
@@ -111,6 +110,12 @@
 				To make fisheries code simpler to carry about moved all dt and cell_vol 
 				corrections on Catch and Discards to atharvest.c
 
+				01/08/2008 Bec Gorton
+				Moved the update catch code into a new function which can then be called for a
+				any functional group where the catch values need to be updated.
+				Also moved the invertActivities and Eat code for teh invertebrates into functions. 
+
+
 **************************************************************************************
 
   General Notes:
@@ -222,41 +227,140 @@ void setFStat(MSEBoxModel *bm, double *FstatPool, int fgIndex)
 	}
 }
 
+double getAreaHab(MSEBoxModel *bm, int guild, int cohort)
+{
+	double sp_likeREEF, sp_likeFLAT, sp_likeSOFT;
+	double area_hab;
+
+	sp_likeREEF = bm->HABITATlike[guild][cohort][REEFcover_id];
+	sp_likeFLAT = bm->HABITATlike[guild][cohort][FLATcover_id];
+	sp_likeSOFT = bm->HABITATlike[guild][cohort][SOFTcover_id];
+
+	area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
+		sp_likeFLAT * area_flat * BED_scale[flat_id] + 
+		sp_likeSOFT * area_soft * BED_scale[soft_id];
+
+	return area_hab;
+}
+
+/***************************************************************************//*
+ *
+ *
+ *
+ *
+ *
+ *****************************************************************************/
+void initialiseEcologyArrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count){
+	
+	int guild, kij, k;
+
+	if(habitat_type == wc_id || habitat_type == epi_id){
+		/* Set amount grown, dead or eaten to zero */
+		for(guild=0; guild<bm->K_num_vert_sp; guild++){
+			for(kij=0; kij< bm->K_num_cohorts; kij++){
+				VERTdead[guild][kij] = 0.0;
+				/* Initalise consumption, catch, detritus and nutrient flow arrays */
+				bm->VERT_PREYeaten[guild][kij] = 0.0;
+			}
+		}
+	}
+	if(habitat_type == wc_id){
+		/* Initialise diagnostic tracer */
+		if(it_count == 1){
+			em->localTracer[DiagNGain_i] = 0;
+			em->localTracer[DiagNLoss_i] = 0;
+			em->localTracer[DiagNFlux_i] = 0;
+		}
+
+		if(bm->which_check < not_tracking_flux){
+			bm->DebugFluxInfo[bm->which_check][gain_id] = 0;
+			bm->DebugFluxInfo[bm->which_check][loss_id] = 0;
+		}
+
+		 /* Set amount grown, dead or eaten to zero */
+		for(guild=0; guild<bm->K_num_vert_sp; guild++){
+			for(kij=0; kij<bm->K_num_cohorts; kij++){
+				VERTgrazeLive[guild][kij] = 0;
+				for(k=0; k<2; k++)
+					VERTgrow[guild][kij][k] = 0;
+				/* Initalise consumption, catch, detritus and nutrient flow arrays */
+				for(k=0; k<bm->K_num_fisheries; k++){       
+					bm->FCcaughttemp[guild][k][kij] = 0.0;
+				}
+			}
+		}
+	}
+	if(habitat_type == sed_id){
+		 if(it_count == 1){
+			em->localSed[DiagNGain_i] = 0;
+			em->localSed[DiagNLoss_i] = 0;
+			em->localSed[DiagNFlux_i] = 0;
+		}
+	}
+
+    for(guild=0; guild<nprey_id; guild++){
+        PREYinfo[guild] = 0;
+        bm->INVERT_PREYeaten[guild] = 0.0;
+        if(it_count == 1)
+            bm->INVERT_PREYeatenGlobal[habitat_type][guild] = 0.0;
+    }
+
+    if(it_count == 1){
+        RecycledNHglobal = 0;
+        for(guild=0; guild<K_num_global_nonliving; guild++){
+            for(kij=0; kij<epi_id; kij++){
+                bm->NutsProdGlobal[habitat_type][kij][guild] = 0.0;
+                bm->NutsLostGlobal[habitat_type][kij][guild] = 0.0;
+                bm->DetritusProdGlobal[habitat_type][kij][guild] = 0.0;
+                bm->DetritusLostGlobal[habitat_type][kij][guild] = 0.0;
+            }
+        }
+    }
+
+    for(guild=0; guild<K_num_global_nonliving; guild++){
+        for(kij=0; kij<epi_id; kij++){
+            bm->NutsProd[kij][guild] = 0.0;
+            bm->NutsLost[kij][guild] = 0.0;
+            bm->DetritusProd[kij][guild] = 0.0;
+            bm->DetritusLost[kij][guild] = 0.0;
+        }
+	}
+}
+
 /***************************************************************************//*
  * 
  * \brief Function used to update the catch and discard arrays.
  * 
  * 
  * ***************************************************************************/
-void updateCatchNew(MSEBoxModel *bm, FILE *llogfp,int guild, int maxdeep, int totaldeep, int nz, double tracerValue, double *dead,double *globalDead,double divideValue )
+void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep, 
+		int nz, double tracerValue, double *dead, double *globalDead, double divideValue, double multValue)
 {
-    
     double tracertoDL;
     double dummy;
     int flagimposecatch, guildcat, flag_sp;
     int nf;
-    
-    
+   
     flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
     guildcat = bm->SPtoCATid[guild];
     flag_sp = (int)(bm->SP_prms[guild][flag_id]);
+
     if(flag_sp && ((tracerValue > bm->min_pool) || flagimposecatch)){
-        Fishing_And_Bycatch(bm, llogfp, guild, 0, tracerValue, 0.0, 1.0, bm->FishingResults, 
+        Fishing_And_Bycatch(bm, llogfp, guild, cohort, tracerValue, 0.0, 1.0, bm->FishingResults, 
             &dummy, &tracertoDL, maxdeep, totaldeep, nz);
 
         *dead = 0.0;
         for(nf=0; nf<bm->K_num_fisheries; nf++){
             if(nf != recfish_id){
-                guildcat = bm->SPtoCATid[guild];
-                bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
+                bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
             } else {
-                bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id] * bm->cell_vol;
+                bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
             }
-        
-            bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id] * bm->cell_vol;
+       
+            bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
             
-            *dead += bm->FishingResults[nf][Catch_result_id];
-            *dead += bm->FishingResults[nf][Discards_result_id];              
+            *dead += (bm->FishingResults[nf][Catch_result_id] * multValue / (bm->cell_vol * bm->dt));
+            *dead += (bm->FishingResults[nf][Discards_result_id]  * multValue / (bm->cell_vol * bm->dt));   
         }
 
         bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += tracertoDL / divideValue; 
@@ -268,6 +372,211 @@ void updateCatchNew(MSEBoxModel *bm, FILE *llogfp,int guild, int maxdeep, int to
     if(globalDead != NULL)
         *globalDead = *dead;
 }
+/***************************************************************************//*
+ *
+ *
+ *
+ *
+ *
+ *****************************************************************************/
+void doPrimaryProduction(MSEBoxModel *bm, int guild, int lim_case, double biomass, 
+			double DIN, double NH, double NO, double Si, double Fe, double KN, double KS, 
+			double KF, double IRR, double KI, double OPT_IRR, double mum, double KLYS, 
+			double *growth, double *chl, double *lysis, FILE *llogfp)
+{
+	double uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0;
+	int flag_sp;
+	double dummy = 0;
+
+    flag_sp = (int)(bm->SP_prms[guild][flag_id]);
+    if(flag_sp){
+        Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0, biomass, DIN, NH, NO, Si,
+            Fe, KN, KS, KF, IRR, KI, OPT_IRR, mum, 1.0, KLYS, 0, 0, 0, 
+            growth, &uptakeNH, &uptakeNO, &uptakeSi, &uptakeFe, lysis, &dummy, &dummy, &dummy);
+
+        bm->NutsLost[wc_id][NH_id] += uptakeNH;
+        bm->NutsLost[wc_id][NO_id] += uptakeNO;
+        bm->NutsLost[wc_id][Si_id] += uptakeSi;
+        bm->NutsLost[wc_id][Fe_id] += uptakeFe;
+        bm->DetritusProd[wc_id][DLdet_id] += *lysis;
+
+        *chl = biomass;
+
+        /* Diagnostic information storage */
+        bm->DebugInfo[guild][wc_id][DiagnostNH_id] = -uptakeNH;
+        bm->DebugInfo[guild][wc_id][DiagnostDL_id] = *lysis;
+
+    } else {
+        *growth = 0.0;
+        *chl = 0.0;
+		*lysis = 0.0;
+    }
+}
+/***************************************************************************//*
+ *
+ *
+ *
+ *
+ *
+ *****************************************************************************/
+void invertGraze(MSEBoxModel *bm, int guild, FILE *llogfp, int callFish, int eatenGlobal, 
+				int addGrazeInfo, int cohort, double biomass, double *clear, double c_sp, double mum,
+				double KL, double KU, double vl, double ht, 
+				double E1_SP, double E2_SP, 
+				double EDL_SP, double EDR_SP, double bact_DL, double bact_DR,
+				double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
+				double mL_other, double *SPgrazeLive, double FDL_SP, 
+				double DL, double DR, double DLsed, double DRsed, double *spPREYinfo, 
+				double *spGRAZEinfo, double *SPgrazing, double *SPgrowth, 
+				double *SPreleaseNH, 
+				double *SPmortality, double KDEP_sp,
+				 double sp_sn, double ***spVERTinfo, double mat_pcnt, int spawn_now, int feed_while_spawn, int predcase_sp)
+{
+	int			sp;
+	double		avail_fishfood = 0;
+	double		SPprodnDR = 0.0, SPprodnDL = 0.0;
+	double		grazeFISH = 0.0;
+	
+	/* All other feeding regimes */
+	if(callFish == TRUE){
+		Avail_Fish(bm, llogfp, guild, cohort, sp_sn, &avail_fishfood, spVERTinfo);
+		PREYinfo[availfish_id] = avail_fishfood;
+	}
+
+    Eat(bm, llogfp, predcase_sp, guild, cohort, biomass, clear, c_sp, mum, KL, KU, 
+        vl, ht, E1_SP, E2_SP, EDL_SP, EDR_SP, 1.0, feed_while_spawn, spawn_now, 
+        mat_pcnt, spPREYinfo, spGRAZEinfo, SPgrazeLive);
+
+	if(callFish == TRUE){
+		grazeFISH = GRAZEinfo[availfish_id];
+		Partition_grazed_fish(bm, guild, cohort, sp_sn, avail_fishfood, grazeFISH, spVERTinfo, llogfp);
+	}
+	
+    for(sp=0; sp<nprey_id; sp++){
+        bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
+		if(addGrazeInfo == TRUE){
+			if(sp < DLinv_id || sp == MBwcinv_id)
+				*SPgrazeLive += spGRAZEinfo[sp];
+		}
+		if(eatenGlobal == TRUE)
+			bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
+    }
+
+	Invert_Activities(bm, llogfp, guild, biomass, E1_SP, 
+					   EDL_SP, EDR_SP, bact_DL, bact_DR, 
+					   sedbact_DL, sedbact_DR, PB_scale, BB_scale,
+					   mL_other, *SPgrazeLive, FDL_SP, 
+					   DL, DR, DLsed, DRsed, spPREYinfo, 
+					   spGRAZEinfo,  SPgrazing, SPgrowth, 
+					   SPreleaseNH,  &SPprodnDL,  &SPprodnDR, 
+					   SPmortality, KDEP_sp);
+
+
+	
+    bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
+    bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
+    bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
+    bm->DetritusProd[wc_id][DLdet_id] += SPprodnDL;
+    bm->DetritusProd[wc_id][DRdet_id] += SPprodnDR;
+    bm->NutsProd[wc_id][NH_id] += *SPreleaseNH;
+
+	if(eatenGlobal == TRUE){
+		bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
+        bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
+        bm->DetritusLostGlobal[wc_id][wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
+        bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += SPprodnDL;
+        bm->DetritusProdGlobal[wc_id][wc_id][DRdet_id] += SPprodnDR;
+        bm->NutsProdGlobal[wc_id][wc_id][NH_id] += *SPreleaseNH;
+
+	}
+    /* Diagnostic information storage */
+    bm->DebugInfo[guild][wc_id][DiagnostNH_id] = *SPreleaseNH;
+    bm->DebugInfo[guild][wc_id][DiagnostDL_id] = SPprodnDL - GRAZEinfo[DLinv_id];
+    bm->DebugInfo[guild][wc_id][DiagnostDR_id] = SPprodnDR - GRAZEinfo[DRinv_id];
+
+}
+
+/***************************************************************************//*
+ *
+ *
+ *
+ *
+ *
+ *****************************************************************************/
+void invertGrazeSed(MSEBoxModel *bm, int guild, FILE *llogfp, int callFish, int eatenGlobal, 
+				int addGrazeInfo, int cohort, double eatBiomass, double biomass, double *clear, double c_sp, double mum,
+				double KL, double KU, double vl, double ht, 
+				double E1_SP, double E2_SP, 
+				double EDL_SP, double EDR_SP, double bact_DL, double bact_DR,
+				double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
+				double mL_other, double *SPgrazeLive, double FDL_SP, 
+				double DL, double DR, double DLsed, double DRsed, double *spPREYinfo, 
+				double *spGRAZEinfo, double *SPgrazing, double *SPgrowth, 
+				double *SPreleaseNH, 
+				double *SPmortality, double KDEP_sp,
+				 double sp_sn, double ***spVERTinfo, double mat_pcnt, int feed_while_spawn, int spawn_now, int predcase_sp)
+{
+	int			sp;
+	double		avail_fishfood = 0;
+	double		SPprodnDR = 0.0, SPprodnDL = 0.0;
+	double		grazeFISH = 0.0;
+	
+	/* All other feeding regimes */
+	if(callFish == TRUE){
+		Avail_Fish(bm, llogfp, guild, cohort, sp_sn, &avail_fishfood, spVERTinfo);
+		PREYinfo[availfish_id] = avail_fishfood;
+	}
+
+    Eat(bm, llogfp, predcase_sp, guild, cohort, eatBiomass, clear, c_sp, mum, KL, KU, 
+        vl, ht, E1_SP, E2_SP, EDL_SP, EDR_SP, 1.0, feed_while_spawn, spawn_now, 
+        mat_pcnt, spPREYinfo, spGRAZEinfo, SPgrazeLive);
+
+	if(callFish == TRUE){
+		grazeFISH = GRAZEinfo[availfish_id];
+		Partition_grazed_fish(bm, guild, cohort, sp_sn, avail_fishfood, grazeFISH, spVERTinfo, llogfp);
+	}
+	
+    for(sp=0; sp<nprey_id; sp++){
+        bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
+		if(eatenGlobal == TRUE)
+			bm->INVERT_PREYeatenGlobal[sed_id][sp] += GRAZEinfo[sp];
+	}
+
+	if(eatenGlobal == TRUE)
+		*SPgrazeLive += GRAZEinfo[DCsedinv_id];
+
+	Invert_Activities(bm, llogfp, guild, biomass, E1_SP, 
+					   EDL_SP, EDR_SP, bact_DL, bact_DR, 
+					   sedbact_DL, sedbact_DR, PB_scale, BB_scale,
+					   mL_other, *SPgrazeLive, FDL_SP, 
+					   DL, DR, DLsed, DRsed, spPREYinfo, 
+					   spGRAZEinfo,  SPgrazing, SPgrowth, 
+					   SPreleaseNH,  &SPprodnDL,  &SPprodnDR, 
+					   SPmortality, KDEP_sp);
+
+	bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
+    bm->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
+    bm->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[DLsedinv_id];
+    bm->DetritusProd[sed_id][DLdet_id] += SPprodnDL;
+    bm->DetritusProd[sed_id][DRdet_id] += SPprodnDR;
+    bm->NutsProd[sed_id][NH_id] += *SPreleaseNH;
+
+	if(eatenGlobal == TRUE){
+		/* Update global fluxes */
+        bm->INVERT_PREYeatenGlobal[sed_id][BBinv_id] += GRAZEinfo[BBinv_id];
+        bm->DetritusLostGlobal[sed_id][sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
+        bm->DetritusLostGlobal[sed_id][sed_id][DLdet_id] += GRAZEinfo[DLsedinv_id];
+        bm->DetritusProdGlobal[sed_id][sed_id][DLdet_id] += SPprodnDL;
+        bm->DetritusProdGlobal[sed_id][sed_id][DRdet_id] += SPprodnDR;
+        bm->NutsProdGlobal[sed_id][sed_id][NH_id] += *SPreleaseNH;
+	}
+                    
+    /* Diagnostic information storage */
+    bm->DebugInfo[guild][sed_id][DiagnostNHsed_id] = *SPreleaseNH;
+    bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = SPprodnDL - GRAZEinfo[DLsedinv_id];
+    bm->DebugInfo[guild][sed_id][DiagnostDRsed_id] = SPprodnDR - GRAZEinfo[DRsedinv_id];
+}
+
 
 /*************************************************************************//*
  *  This module describes the local rate of change of Tracers due to 
@@ -285,7 +594,8 @@ void updateCatchNew(MSEBoxModel *bm, FILE *llogfp,int guild, int maxdeep, int to
  *
  *****************************************************************************/
 void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp){
-    //int cohort;
+
+
 /** Define local variables and data **/
 
   /* Define biomass names */
@@ -294,58 +604,43 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
       jPWN = 0, aPWN = 0, PWN = 0, Fe;
 
   /* Define nutrient and primary producer names */
-  double   DIN = 0, PLgrowth = 0, PSgrowth = 0, PLlysis = 0, PSlysis = 0, PLuptakeNH = 0,
-      PLuptakeNO = 0, PSuptakeNH = 0, PSuptakeNO = 0, MBlysis = 0, MBgrowth = 0, PLuptakeSi = 0,
+  double   DIN = 0, PLlysis = 0, PSlysis = 0, MBlysis = 0, 
       OPT_IRR_PL = 0, OPT_IRR_PS = 0, chl_PL = 0, chl_PS = 0, chl_MB = 0, OPT_IRR_MB = 0,
-      MBuptakeNH = 0, MBuptakeNO = 0, MBuptakeSi = 0, PSuptakeSi = 0, mum_MB_wc = 0,
-      OPT_IRR_DF = 0, PLuptakeFe = 0, PSuptakeFe = 0, MBuptakeFe = 0, DFuptakeFe = 0, IRR_DF = 0, DFgrowth = 0,
-      DFuptakeNH = 0, DFuptakeNO = 0, DFuptakeSi = 0, DFlysis = 0, DFmaxPhagotrophy = 0, hN_DF = 0, DF_CLEAR = 0,
+      OPT_IRR_DF = 0, DFuptakeFe = 0, IRR_DF = 0,
+      DFuptakeNH = 0, DFuptakeNO = 0, DFuptakeSi = 0, DFlysis = 0, DFmaxPhagotrophy = 0, hN_DF = 0,
       DFmaxGraze = 0, DFphagotroph = 0, DFscale = 0, DFgrazeTot = 0, chl_DF = 0;  
 
   /* Define zooplankton names */
-  double   ZSgrowth = 0, ZSgrazeLive = 0, ZSgrazeTot = 0, ZMgrazeTot = 0, ZS_CLEAR = 0, ZM_CLEAR = 0, ZMgrazeLive = 0, 
-      ZMgrowth = 0, ZMmortality = 0, ZSmortality = 0, ZMreleaseNH = 0, ZMprodnDL = 0, ZMprodnDR = 0,
-      ZSreleaseNH = 0, ZSprodnDL = 0, ZL_CLEAR = 0, ZLgrazeTot = 0, ZGgrazeTot = 0, ZSprodnDR = 0,
-      ZLgrazeLive = 0, ZLgrowth = 0, ZLmortality = 0, ZLreleaseNH = 0, ZLprodnDL = 0, ZLtoDL = 0, ZLprodnDR = 0,
-      ZLdead = 0, ZGdead = 0, ZG_CLEAR = 0, ZGgrazeLive = 0, ZGgrazeFISH = 0,
-      ZGgrowth = 0, ZGmortality = 0, ZGreleaseNH = 0, ZGprodnDL = 0, ZGtoDL = 0, ZGprodnDR = 0;
+  double  ZMreleaseNH = 0, ZSreleaseNH = 0, ZLreleaseNH = 0, 
+      ZGreleaseNH = 0;
 
   /* Define cephalopod names */
-  double   jCEPgrazeTot = 0, aCEPgrazeTot = 0, CEPgrazeTot = 0, CEP_CLEAR = 0, jCEPprodnDL = 0,
-      jCEPgrazeLive = 0, jCEPgrowth = 0, jCEPmortality = 0, aCEPgrazeLive = 0, aCEPgrowth = 0, aCEPmortality = 0, 
-      jCEPgrazeFISH = 0, aCEPdead = 0, aCEPgrazeFISH = 0, jCEPdead = 0, jCEPtoDC = 0, aCEPtoDC = 0,
-      jCEPgraze_eaten = 0, aCEPgraze_eaten = 0, jCEPreleaseNH = 0, jCEPprodnDR = 0,aCEPreleaseNH = 0,
-      aCEPprodnDL = 0, aCEPprodnDR = 0, CEP_mat_pcnt = 0;
+  double CEPgrazeTot = 0, jCEPgraze_eaten = 0, aCEPgraze_eaten = 0, jCEPreleaseNH = 0, aCEPreleaseNH = 0, CEP_mat_pcnt = 0;
 
   /* Define prawn names */
-  double   jPWNtoDC = 0, jPWNdead = 0, aPWNtoDC = 0, aPWNdead = 0, jPWNgrazeLive = 0, aPWNgrazeLive = 0, 
-      aPWNgrazeFISH = 0, jPWNgrowth = 0, jPWNmortality = 0, aPWNgrowth = 0, aPWNmortality = 0, jPWNgraze_eaten = 0,
-      jPWNgrazeFISH = 0, aPWNgraze_eaten = 0, jPWNgrazeTot = 0, aPWNgrazeTot = 0, PWNgrazeTot = 0, PWN_CLEAR = 0,
-      jPWNreleaseNH = 0, jPWNprodnDL = 0, jPWNprodnDR = 0, aPWNreleaseNH = 0, aPWNprodnDL = 0, aPWNprodnDR = 0, 
-      PWN_mat_pcnt = 0;
+  double  jPWNgraze_eaten = 0, aPWNgraze_eaten = 0, PWNgrazeTot = 0, jPWNreleaseNH = 0, aPWNreleaseNH = 0, PWN_mat_pcnt = 0;
   
   /* Define fish activity names */
-  double   avail_fishfood = 0, Vmortality = 0, ProdDCchrt = 0;
+  double  Vmortality = 0, ProdDCchrt = 0;
       
   /* Define detritus names */
   double   DLbreak = 0, DLremin = 0, DLsolDON = 0, DLprodnDR = 0, DRremin = 0, DRsolDON = 0, DONremin = 0,
       DCbreak = 0, DCprodnDR = 0, DCprodnDL = 0, DLscale = 0, DRscale = 0, DCscale = 0;
 
   /* Define pelagic bacteria names */
-  double   hO_PB = 0, PBgrowth = 0, PBmortality = 0, PBuptakeDL = 0, PBuptakeDR = 0, PBprodnDON = 0,
+  double   hO_PB = 0, PBuptakeDL = 0, PBuptakeDR = 0, PBprodnDON = 0,
       PBreleaseNH = 0, PBprodnDR = 0, PBnitrif = 0, PB_DL = 0, PB_DR = 0, potential_PB = 0;
 
   /* Define ecolofical indicators */
   double   PDratio = 0, FVFPratio = 0, DivHere = 0, PDdenom = 0, PDnum = 0, FVFPnum = 0, FVFPdenom = 0;
 
   /* Define pool = 0, flux and flag names */
- // double   *em->localDiag = 0, *DiagFlux = 0, *em->localFish = 0, *FishFlux = 0;
   double   wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFishing = 0;
 
   /* Define spawning timing signals */
   int       spawnchrt = 0, sp_feed_while_spawn = 0, sp_spawn_now = 0, seperate_sp = 0, spawnguild = 0;
 
-  int      guild = 0, guildcat = 0, cohort = 0, kij = 0, k = 0, predcase_sp = 0, active_sp = 0, flag_sp = 0,
+  int      guild = 0, guildcat = 0, cohort = 0, kij = 0,  predcase_sp = 0, active_sp = 0, flag_sp = 0,
       flagjuv_sp = 0, nf = 0, sp = 0, present_here = 0, spdem = 0, spplank = 0, spfish = 0, fished_chrt = 0,
       flagimposecatch = 0;
 
@@ -355,79 +650,30 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
   int      inv_spawn_now = 0;
   int      ncohorts = bm->K_num_cohorts;
   int      nvertsp = bm->K_num_vert_sp;
-    int fgIndex;//, i;
+   int fgIndex;
 
   double   mL_sp = 0, dummy = 0;
-  //int totalNumberVars = 2*numwcvar+numepivar+numdiagvar+numfstatvar;
 
   double   inv_mat_pcnt = 0.0;  // As want all to spawn as included in growth for invertebrate pools
   
+	double **growth = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	double **grazeTot = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	double **grazeLive = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	double **mortality = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	double *CLEAR = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+	double **dead = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	double *initialBiomass = AllocInit1DArrayDouble(bm->ntracer, 0.0);
+
+	int i;
   DCprodnDL = 0;
   DCbreak = 0;
   DCprodnDR = 0;
  
-        
     if(verbose > 1)
         fprintf(llogfp,"Water column processes running now (it_count = %d)\n", it_count);
 
-	/* Initialise diagnostic tracer */
-
-    if(it_count == 1){
-        
-       em->localTracer[DiagNGain_i] = 0;
-       em->localTracer[DiagNLoss_i] = 0;
-       em->localTracer[DiagNFlux_i] = 0;
-    }
-
-    if(bm->which_check < not_tracking_flux){
-        bm->DebugFluxInfo[bm->which_check][gain_id] = 0;
-        bm->DebugFluxInfo[bm->which_check][loss_id] = 0;
-	}
-
-    /* Set amount grown, dead or eaten to zero */
-    for(guild=0; guild<nvertsp; guild++){
-        for(kij=0; kij<ncohorts; kij++){
-            VERTdead[guild][kij] = 0.0;
-            VERTgrazeLive[guild][kij] = 0;
-            for(k=0; k<2; k++){
-                VERTgrow[guild][kij][k] = 0;
-            }
-
-        /* Initalise consumption, catch, detritus and nutrient flow arrays */
-            for(k=0; k<bm->K_num_fisheries; k++){       
-                bm->FCcaughttemp[guild][k][kij] = 0.0;
-            }
-            bm->VERT_PREYeaten[guild][kij] = 0.0;
-        }
-    }
-
-    for(guild=0; guild<nprey_id; guild++){
-        PREYinfo[guild] = 0;
-        bm->INVERT_PREYeaten[guild] = 0.0;
-        if(it_count == 1)
-            bm->INVERT_PREYeatenGlobal[wc_id][guild] = 0.0;
-    }
-
-    if(it_count == 1){
-        RecycledNHglobal = 0;
-        for(guild=0; guild<K_num_global_nonliving; guild++){
-            for(kij=0; kij<epi_id; kij++){
-                bm->NutsProdGlobal[wc_id][kij][guild] = 0.0;
-                bm->NutsLostGlobal[wc_id][kij][guild] = 0.0;
-                bm->DetritusProdGlobal[wc_id][kij][guild] = 0.0;
-                bm->DetritusLostGlobal[wc_id][kij][guild] = 0.0;
-            }
-        }
-    }
-
-    for(guild=0; guild<K_num_global_nonliving; guild++){
-        for(kij=0; kij<epi_id; kij++){
-            bm->NutsProd[kij][guild] = 0.0;
-            bm->NutsLost[kij][guild] = 0.0;
-            bm->DetritusProd[kij][guild] = 0.0;
-            bm->DetritusLost[kij][guild] = 0.0;
-        }
-    }
+	/* Initialise the arrays */
+	initialiseEcologyArrays(bm, wc_id, it_count);
 
 /*******************************************************************************
 Get initial values for fish vectors
@@ -440,14 +686,15 @@ Get initial values for fish vectors
             fprintf(llogfp, "vinfoSN%d %e vinfoRN%d %e vinfoDEN-%d %e\n", 
                 guild, VERTinfo[bm->which_check][guild][SN_id], guild, VERTinfo[bm->which_check][guild][RN_id], guild, VERTinfo[bm->which_check][guild][DEN_id]);
         }
-    }
+	}
 /**
 Transfer tracer values from array argument to local variables
 (see Table above):
 **/
-    PL  =em->localTracer[Diatom_N_i];
+	for(i = 0; i < bm->ntracer; i++)
+		initialBiomass[i] = em->localTracer[i];
 
-	
+    PL  = em->localTracer[Diatom_N_i];
     PS  = em->localTracer[PicoPhytopl_N_i];
     DF  = em->localTracer[DinoFlag_N_i];
     MB  = em->localTracer[MicroPB_N_i];
@@ -528,188 +775,23 @@ This is done first so that animals can steal from the catch (if appropriate).
 Pelagic invertebrate fisheries and bycatch (other invertebrates are dealt with in
 EpibenthicBox().
 **/
-
-        /* Cephalopods */
-        guild = CEPguild_id;
-        flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
-        guildcat = bm->SPtoCATid[guild];
-        flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-        flagjuv_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-        if(flagjuv_sp && ((jCEP > bm->min_pool) || flagimposecatch)){
-            /* Juvenile cephalopods */
-            Fishing_And_Bycatch(bm, llogfp, guild, 0, jCEP, 0.0, 1.0, bm->FishingResults,
-                &dummy, &jCEPtoDC, maxdeep, totaldeep, nz);
-
-            jCEPdead = 0.0;
-            for(nf=0; nf<bm->K_num_fisheries; nf++){
-                if(nf != recfish_id){
-                    guildcat = bm->SPtoCATid[guild];
-                    bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
-                } else {
-                    bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
-                }
-            
-                bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
-                    
-                jCEPdead += (bm->FishingResults[nf][Catch_result_id] / (bm->cell_vol * bm->dt));
-                jCEPdead += (bm->FishingResults[nf][Discards_result_id] / (bm->cell_vol * bm->dt));          
-            }
-
-
-			bm->DetritusProd[wc_id][DCdet_id] += jCEPtoDC;
-		} else {
-			jCEPdead = 0.0;
-		}
-		if(flag_sp && ((CEP > bm->min_pool) || flagimposecatch)){
-			/* Adult cephalopods */
-			Fishing_And_Bycatch(bm, llogfp, guild, 1, aCEP, 0.0, 1.0, bm->FishingResults,
-				&dummy, &aCEPtoDC, maxdeep, totaldeep, nz);
-
-			aCEPdead = 0.0;
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				if(nf != recfish_id){
-					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
-				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
+		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+			if(FunctGroupArray[fgIndex].isVertebrate == FALSE){
+				if(FunctGroupArray[fgIndex].isHarvested == TRUE && FunctGroupArray[fgIndex].habitat_type == WC ){
+					if(FunctGroupArray[fgIndex].groupType == AGE_STRUCTURED_BIOMASS){
+						for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+							if((int)bm->SP_prms[FunctGroupArray[fgIndex].ageGroupGuilds[cohort]][flag_id] == TRUE)
+								updateCatch(bm, llogfp, fgIndex, cohort, maxdeep, totaldeep, nz, initialBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]], &dead[fgIndex][cohort], NULL, 1.0, 1.0);
+							else
+								dead[fgIndex][cohort] = 0.0;
+						}
+					}
+					else{ /* ZG and ZL */
+						updateCatch(bm, llogfp, fgIndex, 0,  maxdeep, totaldeep, nz, initialBiomass[FunctGroupArray[fgIndex].totNTracers[0]], &dead[fgIndex][adult_id], NULL, 1.0, 1.0);
+					}
 				}
-			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
-				
-				/* As this term contributes to flux calculations need to "uncorrect" for volume and timestep */
-				aCEPdead += (bm->FishingResults[nf][Catch_result_id] / (bm->cell_vol * bm->dt));
-				aCEPdead += (bm->FishingResults[nf][Discards_result_id] / (bm->cell_vol * bm->dt));				
 			}
-
-			bm->DetritusProd[wc_id][DCdet_id] += aCEPtoDC;
-		} else {
-			aCEPdead = 0.0;
 		}
-		
-		/* Prawns - put in WaterColumnBox() not EpibenthicBox() to allow for
-		oceanic fishing of royal red prawns and other deep water shrimp */
-		guild = PWNguild_id;
-		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
-		guildcat = bm->SPtoCATid[guild];
-		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		flagjuv_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-		if(flagjuv_sp && ((jPWN > bm->min_pool) || flagimposecatch)){
-			/* Juvenile prawns */
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, jPWN, 0.0, 1.0, bm->FishingResults,
-				&dummy, &jPWNtoDC, maxdeep, totaldeep, nz);
-
-			jPWNdead = 0.0;
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				if(nf != recfish_id){
-					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
-				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
-				}
-			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
-				
-				/* As this term contributes to flux calculations need to "uncorrect" for volume and timestep */
-				jPWNdead += (bm->FishingResults[nf][Catch_result_id] / (bm->cell_vol * bm->dt));
-				jPWNdead += (bm->FishingResults[nf][Discards_result_id]/ (bm->cell_vol * bm->dt));				
-			}
-
-            bm->DetritusProd[wc_id][DCdet_id] += jPWNtoDC;
-        } else {
-            jPWNdead = 0.0;
-        }   
-        
-		if(flag_sp && ((PWN > bm->min_pool) || flagimposecatch)){
-			/* Adult prawns */
-			Fishing_And_Bycatch(bm, llogfp, guild, 1, aPWN, 0.0, 1.0, bm->FishingResults,
-				&dummy, &aPWNtoDC, maxdeep, totaldeep, nz);
-
-			aPWNdead = 0.0;
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				if(nf != recfish_id){
-					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
-				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
-				}
-			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
-				
-				/* As this term contributes to flux calculations need to "uncorrect" for volume and timestep */
-				aPWNdead += (bm->FishingResults[nf][Catch_result_id] / (bm->cell_vol * bm->dt));
-				aPWNdead += (bm->FishingResults[nf][Discards_result_id] / (bm->cell_vol * bm->dt));				
-			}
-
-
-			bm->DetritusProd[wc_id][DCdet_id] += aPWNtoDC;
-		}
-		else {
-			aPWNdead = 0.0;
-		}
-		
-		/* Gelatinous zooplankton */
-		guild = ZGguild_id;
-		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
-		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && ((ZG > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, ZG, 0.0, 1.0, bm->FishingResults,
-				&dummy, &ZGtoDL, maxdeep, totaldeep, nz);
-			
-			ZGdead = 0.0;
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				if(nf != recfish_id){
-					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
-				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
-				}
-			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
-				
-				/* As this term contributes to flux calculations need to "uncorrect" for volume and timestep */
-				ZGdead += (bm->FishingResults[nf][Catch_result_id] / (bm->cell_vol * bm->dt));
-				ZGdead += (bm->FishingResults[nf][Discards_result_id] / (bm->cell_vol * bm->dt));				
-			}
-
-            bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += ZGtoDL;
-
-        }
-        else {
-            ZGdead = 0.0;
-        }
-
-		/* Large zooplankton */
-		guild = ZLguild_id;
-		flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
-		guildcat = bm->SPtoCATid[guild];
-		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-		if(flag_sp && ((ZL > bm->min_pool) || flagimposecatch)){
-			Fishing_And_Bycatch(bm, llogfp, guild, 0, ZL, 0.0, 1.0, bm->FishingResults,
-				&dummy, &ZLtoDL, maxdeep, totaldeep, nz);
-			
-			ZLdead = 0.0;
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				if(nf != recfish_id){
-					guildcat = bm->SPtoCATid[guild];
-					bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
-				} else {
-					bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
-				}
-			
-				bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
-				
-				/* As this term contributes to flux calculations need to "uncorrect" for volume and timestep */
-				ZLdead += (bm->FishingResults[nf][Catch_result_id] / (bm->cell_vol * bm->dt));
-				ZLdead += (bm->FishingResults[nf][Discards_result_id] / (bm->cell_vol * bm->dt));				
-			}
-
-			
-			bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += ZLtoDL;
-		}
-		else {
-			ZLdead = 0.0;
-		}
-
 
 /**
 Vertebrate fisheries and bycatch
@@ -759,12 +841,12 @@ Vertebrate fisheries and bycatch
     } else {
 
         /* Reset if no fishing on or at finer time scale */
-        jCEPdead = 0.0;
-        aCEPdead = 0.0;
-        jPWNdead = 0.0;
-        aPWNdead = 0.0;
-        ZGdead = 0.0;
-        ZLdead = 0.0;
+        dead[CEPguild_id][juv_id] = 0.0;
+        dead[CEPguild_id][adult_id] = 0.0;
+        dead[PWNguild_id][juv_id] = 0.0;
+        dead[PWNguild_id][adult_id] = 0.0;
+        dead[ZGguild_id][adult_id] = 0.0;
+        dead[ZLguild_id][adult_id] = 0.0;
         
         for(guild=0; guild<bm->K_num_vert_sp; guild++){
             for(cohort=0; cohort<ncohorts; cohort++){
@@ -772,8 +854,6 @@ Vertebrate fisheries and bycatch
             }
         }
     }
-
-    
 
 /********************** ECOLOGICAL INDICATORS *******************************/
 
@@ -820,30 +900,22 @@ Vertebrate fisheries and bycatch
         FVFPratio = FVFPnum / (FVFPdenom + small);
         
         /* Local diversity proxy */
-        if(bm->SP_prms[PLguild_id][flag_id] && (PL > bm->min_pool))
-            DivHere ++;
-        if(bm->SP_prms[PSguild_id][flag_id] && (PS > bm->min_pool))
-            DivHere ++;
-        if(bm->SP_prms[DFguild_id][flag_id] && (DF > bm->min_pool))
-            DivHere ++;
-        if(bm->SP_prms[ZGguild_id][flag_id] && (ZG > bm->min_pool))
-            DivHere ++;
-        if(bm->SP_prms[ZLguild_id][flag_id] && (ZL > bm->min_pool))
-            DivHere ++;
-        if(bm->SP_prms[ZMguild_id][flag_id] && (ZM > bm->min_pool))
-            DivHere ++;
-        if(bm->SP_prms[ZSguild_id][flag_id] && (ZS > bm->min_pool))
-            DivHere ++;
-        if(bm->SP_prms[PBguild_id][flag_id] && (PB > bm->min_pool))
-            DivHere ++;
-        if(bm->SP_prms[jCEPguild_id][flag_id] && (jCEP > bm->min_pool))
-            DivHere ++;
-        if(bm->SP_prms[CEPguild_id][flag_id] && (aCEP > bm->min_pool))
-            DivHere ++;
-        if(bm->SP_prms[jPWNguild_id][flag_id] && (jPWN > bm->min_pool))
-            DivHere ++;
-        if(bm->SP_prms[PWNguild_id][flag_id] && (aPWN > bm->min_pool))
-            DivHere ++;
+		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+			if(FunctGroupArray[fgIndex].isVertebrate == FALSE){
+				if(FunctGroupArray[fgIndex].habitat_type == WC && FunctGroupArray[fgIndex].invert_type != LAB_DET && FunctGroupArray[fgIndex].invert_type != REF_DET){
+					if(FunctGroupArray[fgIndex].groupType == AGE_STRUCTURED_BIOMASS){
+						for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+							if((int)bm->SP_prms[FunctGroupArray[fgIndex].ageGroupGuilds[cohort]][flag_id] == TRUE && initialBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]] > bm->min_pool)
+								DivHere++;
+						}
+					}
+					else{
+						if((int)bm->SP_prms[fgIndex][flag_id] == TRUE && initialBiomass[FunctGroupArray[fgIndex].totNTracers[0]] > bm->min_pool)
+							DivHere++;
+					}
+				}
+			}
+		}
     }
 
 /********************** ECOLOGICAL PROCESSES ********************************/
@@ -867,7 +939,6 @@ light-limitation factor hI, and a nutrient limitation factor, hN. The
 formulation is identical for large and small phytoplankton, and suspended
 microphytobenthos, but the parameters vary.
 **/
-
     DIN = NO + NH;
 
     if(!DIN){
@@ -886,91 +957,16 @@ Note that only lysis assumed in the water column, mortality (rather than lysis) 
 the sediment
 **/
     /** Large phytoplankton **/
-    guild = PLguild_id;
-    flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-    if(flag_sp){
-        Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, PL, DIN, NH, NO, Si,
-            Fe, KN_PL, KS_PL, KF_PL, IRR, KI_PL, OPT_IRR_PL, mum_PL, 1.0, KLYS_PL, 0, 0, 0, 
-            &PLgrowth, &PLuptakeNH, &PLuptakeNO, &PLuptakeSi, &PLuptakeFe, &PLlysis, &dummy, &dummy, &dummy);
-        bm->NutsLost[wc_id][NH_id] += PLuptakeNH;
-        bm->NutsLost[wc_id][NO_id] += PLuptakeNO;
-        bm->NutsLost[wc_id][Si_id] += PLuptakeSi;
-        bm->NutsLost[wc_id][Fe_id] += PLuptakeFe;
-        bm->DetritusProd[wc_id][DLdet_id] += PLlysis;
-
-        chl_PL = PL;
-
-        /* Diagnostic information storage */
-        bm->DebugInfo[guild][wc_id][DiagnostNH_id] = -PLuptakeNH;
-        bm->DebugInfo[guild][wc_id][DiagnostDL_id] = PLlysis;
-
-    } else {
-        PLgrowth = 0.0;
-        PLuptakeNH = 0.0;
-        PLuptakeNO = 0.0;
-        PLuptakeSi = 0.0;
-        PLuptakeFe = 0.0;
-        PLlysis = 0.0;
-        chl_PL = 0.0;
-    }
+	doPrimaryProduction(bm, PLguild_id, bm->flagnut, PL, DIN, NH, NO, Si, Fe, KN_PL, KS_PL, 
+		 KF_PL, IRR, KI_PL, OPT_IRR_PL, mum_PL, KLYS_PL, &growth[PLguild_id][adult_id], &chl_PL, &PLlysis, llogfp);
 
     /** Small phytoplankton **/
-    guild = PSguild_id;
-    flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-    if(flag_sp){
-        Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, PS, DIN, NH, NO, Si,
-            Fe, KN_PS, KS_PS, KF_PS, IRR, KI_PS, OPT_IRR_PS, mum_PS, 1.0, KLYS_PS, 0, 0, 0, 
-            &PSgrowth, &PSuptakeNH, &PSuptakeNO, &PSuptakeSi, &PSuptakeFe, &PSlysis, &dummy, &dummy, &dummy);
-        bm->NutsLost[wc_id][NH_id] += PSuptakeNH;
-        bm->NutsLost[wc_id][NO_id] += PSuptakeNO;
-        bm->NutsLost[wc_id][Si_id] += PSuptakeSi;
-        bm->NutsLost[wc_id][Fe_id] += PSuptakeFe;
-        bm->DetritusProd[wc_id][DLdet_id] += PSlysis;
-
-        chl_PS = PS;
-
-        /* Diagnostic information storage */
-        bm->DebugInfo[guild][wc_id][DiagnostNH_id] = -PSuptakeNH;
-        bm->DebugInfo[guild][wc_id][DiagnostDL_id] = PSlysis;
-
-    } else {
-        PSgrowth = 0.0;
-        PSuptakeNH = 0.0;
-        PSuptakeNO = 0.0;
-        PSuptakeFe = 0.0;
-        PSlysis = 0.0;
-        chl_PS = 0.0;
-    }
+	doPrimaryProduction(bm, PSguild_id, one_nut_lim, PS, DIN, NH, NO, Si, Fe, KN_PS, KS_PS, 
+		 KF_PS, IRR, KI_PS, OPT_IRR_PS, mum_PS, KLYS_PS, &growth[PSguild_id][adult_id], &chl_PS, &PSlysis, llogfp);
 
     /** Microphytobenthos **/
-    guild = MBguild_id;
-    flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-    if(flag_sp){
-        mum_MB_wc = mum_MB * MB_wc;
-        Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, MB, DIN, NH, NO, Si,
-            Fe, KN_MB, KS_MB, KF_MB, IRR, KI_MB, OPT_IRR_MB, mum_MB_wc, 1.0, KLYS_MB, 0, 0, 0, 
-            &MBgrowth, &MBuptakeNH, &MBuptakeNO, &MBuptakeSi, &MBuptakeFe, &MBlysis, &dummy, &dummy, &dummy);
-        bm->NutsLost[wc_id][NH_id] += MBuptakeNH;
-        bm->NutsLost[wc_id][NO_id] += MBuptakeNO;
-        bm->NutsLost[wc_id][Si_id] += MBuptakeSi;
-        bm->NutsLost[wc_id][Fe_id] += MBuptakeFe;
-        bm->DetritusProd[wc_id][DLdet_id] += MBlysis;
-
-        chl_MB = MB;
-
-        /* Diagnostic information storage */
-        bm->DebugInfo[guild][wc_id][DiagnostNH_id] = -MBuptakeNH;
-        bm->DebugInfo[guild][wc_id][DiagnostDL_id] = MBlysis;
-
-    } else {
-        MBgrowth = 0.0;
-        MBuptakeNH = 0.0;
-        MBuptakeNO = 0.0;
-        MBuptakeSi = 0.0;
-        MBuptakeFe = 0.0;
-        MBlysis = 0.0;
-        chl_MB = 0.0;
-    }
+	doPrimaryProduction(bm, MBguild_id, bm->flagnut, MB, DIN, NH, NO, Si, Fe, KN_MB, KS_MB, 
+		 KF_MB, IRR, KI_MB, OPT_IRR_MB, mum_MB, KLYS_MB, &growth[MBguild_id][adult_id], &chl_MB, &MBlysis, llogfp);
 
     /** Dinoflagellates **/
     guild = DFguild_id;
@@ -988,8 +984,8 @@ the sediment
             IRR_DF = IRR;
 
         Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, DF, DIN, NH, NO, Si,
-            Fe, KN_DF, KS_DF, KF_DF, IRR_DF, KI_DF, OPT_IRR_DF, mum_DF, E_DF, KLYS_DF, 0, 0, 0, 
-            &DFgrowth, &DFuptakeNH, &DFuptakeNO, &DFuptakeSi, &DFuptakeFe, &DFlysis, &dummy,
+            Fe, KN_DF, KS_DF, KF_DF, IRR_DF, KI_DF, OPT_IRR_DF, mum_DF, bm->SP_prms[guild][E1_id], KLYS_DF, 0, 0, 0, 
+            &growth[DFguild_id][adult_id], &DFuptakeNH, &DFuptakeNO, &DFuptakeSi, &DFuptakeFe, &DFlysis, &dummy,
             &DFmaxPhagotrophy, &hN_DF);
 
         /* Mixotrophic growth - modified from Stickney, Hood and Stoecker, 2000.
@@ -1000,8 +996,8 @@ the sediment
         if( predcase_sp == 3 )  
             quit("Invalid predcase for DF\n");
         else  /* All other feeding regimes */
-            Eat(bm, llogfp, predcase_sp, guild, 0, DF, &DF_CLEAR, C_DF, mum_DF, KL_DF, KU_DF, 
-              vl_DF, ht_DF, E_DF, E_DF, 0.0, E_DF, 1.0, inv_feed_while_spawn, inv_spawn_now, 
+            Eat(bm, llogfp, predcase_sp, guild, 0, DF, &CLEAR[DFguild_id], C_DF, mum_DF, bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], 
+              vl_DF, ht_DF, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E1_id], 0.0, bm->SP_prms[guild][E1_id], 1.0, inv_feed_while_spawn, inv_spawn_now, 
               inv_mat_pcnt, PREYinfo, GRAZEinfo, &DFmaxGraze);
 
         GRAZEinfo[PBinv_id] = (GRAZEinfo[DLinv_id] * PB_DL / (DL + small) + GRAZEinfo[DRinv_id] * PB_DR / (DR + small)) * p_PBwc;
@@ -1012,7 +1008,7 @@ the sediment
         (as that's where the extra nutrient is coming from) and then grazing sets the
         addition growth.*/
         DFphagotroph = min(DFmaxGraze, DFmaxPhagotrophy);
-        DFgrowth = DFgrowth + E_DF * DFphagotroph;
+        growth[DFguild_id][adult_id] = growth[DFguild_id][adult_id] + bm->SP_prms[guild][E1_id] * DFphagotroph;
         
         /* Scale grazing to match what is actually required if could graze more than
         is needed to match potential nutrient non-limited phototrophic growth */
@@ -1051,7 +1047,7 @@ the sediment
         bm->DebugInfo[guild][wc_id][DiagnostDL_id] = DFlysis;
 
     } else { 
-        DFgrowth = 0.0;
+        growth[DFguild_id][adult_id] = 0.0;
         DFuptakeNH = 0.0;
         DFuptakeNO = 0.0;
         DFuptakeFe = 0.0;
@@ -1073,201 +1069,89 @@ zooplankton, which feed on only one food type:
 **/
     /** Small zooplankton **/
     guild = ZSguild_id;
-    flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-    active_sp = (int)(bm->SP_prms[guild][active_id]);
-    predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
+	if((int)(bm->SP_prms[guild][flag_id]) == TRUE  && (int)(bm->SP_prms[guild][active_id]) == TRUE){
+        if( (int)(bm->SP_prms[guild][predcase_id]) == 3 )  
+			quit("Invalid predcase for %s\n", bm->spNAME[guild]);
 
-    if(flag_sp && active_sp){
-        if( predcase_sp == 3 )  
-            quit("Invalid predcase for ZS\n");
-        else  /* All other feeding regimes */
-            Eat(bm, llogfp, predcase_sp, guild, 0, ZS, &ZS_CLEAR, C_ZS, mum_ZS, KL_ZS, KU_ZS, 
-              vl_ZS, ht_ZS, E_ZS, E_ZS, 0.0, EDR_ZS, 1.0, inv_feed_while_spawn, inv_spawn_now, 
-              inv_mat_pcnt, PREYinfo, GRAZEinfo, &ZSgrazeLive);
-
-        for(sp=0; sp<nprey_id; sp++){
-            bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-        }
-
-        Invert_Activities(bm, llogfp, guild, ZS, E_ZS, EDL_ZS, EDR_ZS, PB_DL, PB_DR, 0, 0,
-            p_PBwc, 0, 0, ZSgrazeLive, FDM_ZS, FDG_ZS, FDGDL_ZS, FDGDR_ZS, FDL_wc,
-            DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZSgrazeTot, &ZSgrowth, &ZSreleaseNH, 
-            &ZSprodnDL, &ZSprodnDR, &ZSmortality, wcLayerThick);
-
-        bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
-        bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-        bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-        bm->DetritusProd[wc_id][DLdet_id] += ZSprodnDL;
-        bm->DetritusProd[wc_id][DRdet_id] += ZSprodnDR;
-        bm->NutsProd[wc_id][NH_id] += ZSreleaseNH;
-
-        /* Diagnostic information storage */
-        bm->DebugInfo[guild][wc_id][DiagnostNH_id] = ZSreleaseNH;
-        bm->DebugInfo[guild][wc_id][DiagnostDL_id] = ZSprodnDL - GRAZEinfo[DLinv_id];
-        bm->DebugInfo[guild][wc_id][DiagnostDR_id] = ZSprodnDR - GRAZEinfo[DRinv_id];
-
-    } else {
-        ZSgrazeTot = 0.0;
-        ZSgrowth = 0.0;
-        ZSmortality = 0.0;
-    }
+		invertGraze(bm, guild,llogfp, FALSE, FALSE, FALSE, 0, ZS, &CLEAR[guild], C_ZS, mum_ZS,
+			bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_ZS, ht_ZS, bm->SP_prms[guild][E1_id],
+			bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR,
+			0.0, 0.0, p_PBwc, 0.0,
+			0.0, &grazeLive[guild][adult_id], FDL_wc,
+			DL, DR, 0.0, 0.0, PREYinfo,
+			GRAZEinfo,  &grazeTot[guild][adult_id], &growth[guild][adult_id], 
+			&ZSreleaseNH, 
+			&mortality[guild][adult_id], wcLayerThick, 
+			dummy, VERTinfo, 0.0, 0, 1, (int)bm->SP_prms[guild][predcase_id]);
+	}
 
 /**
 Mesozooplankton. These feed on large phytoplankton, PL.
 **/
     guild = ZMguild_id;
-    flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-    active_sp = (int)(bm->SP_prms[guild][active_id]);
-    predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
-    if(flag_sp && active_sp){
-        if( predcase_sp == 3 )  
-            quit("Invalid predcase for ZM\n");
-        else  /* All other feeding regimes */
-            Eat(bm, llogfp, predcase_sp, guild, 0, ZM, &ZM_CLEAR, C_ZM, mum_ZM, KL_ZM, KU_ZM, 
-              vl_ZM, ht_ZM, E_ZM, E_ZM, EDL_ZM, EDR_ZM, 1.0, inv_feed_while_spawn, inv_spawn_now, 
-              inv_mat_pcnt, PREYinfo, GRAZEinfo, &ZMgrazeLive);
-        
-        for(sp=0; sp<nprey_id; sp++){
-            bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-        }
+	if((int)(bm->SP_prms[guild][flag_id]) == TRUE  && (int)(bm->SP_prms[guild][active_id]) == TRUE){
+        if( (int)(bm->SP_prms[guild][predcase_id]) == 3 )  
+			quit("Invalid predcase for %s\n", bm->spNAME[guild]);
+	
+		invertGraze(bm, guild,llogfp, FALSE, FALSE, FALSE, 0, ZM, &CLEAR[guild], C_ZM, mum_ZM,
+			bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_ZM, ht_ZM, bm->SP_prms[guild][E1_id],
+			bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR,
+			0.0, 0.0, p_PBwc, 0.0,
+			0.0, &grazeLive[guild][adult_id], FDL_wc,
+			DL, DR, 0.0, 0.0, PREYinfo,
+			GRAZEinfo,  &grazeTot[guild][adult_id], &growth[guild][adult_id], 
+			&ZMreleaseNH, 
+			&mortality[guild][adult_id], wcLayerThick, 
+			dummy, VERTinfo, 0.0, 0, 1, (int)bm->SP_prms[guild][predcase_id]);
+	
 
-        Invert_Activities(bm, llogfp, guild, ZM, E_ZM, EDL_ZM, EDR_ZM, PB_DL, PB_DR, 0, 0,
-            p_PBwc, 0, 0, ZMgrazeLive, FDM_ZM, FDG_ZM, FDGDL_ZM, FDGDR_ZM, FDL_wc,
-            DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZMgrazeTot, &ZMgrowth, &ZMreleaseNH, 
-            &ZMprodnDL, &ZMprodnDR, &ZMmortality, wcLayerThick);
-
-        bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
-        bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-        bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-        bm->DetritusProd[wc_id][DLdet_id] += ZMprodnDL;
-        bm->DetritusProd[wc_id][DRdet_id] += ZMprodnDR;
-        bm->NutsProd[wc_id][NH_id] += ZMreleaseNH;
-
-        /* Diagnostic information storage */
-        bm->DebugInfo[guild][wc_id][DiagnostNH_id] = ZMreleaseNH;
-        bm->DebugInfo[guild][wc_id][DiagnostDL_id] = ZMprodnDL - GRAZEinfo[DLinv_id];
-        bm->DebugInfo[guild][wc_id][DiagnostDR_id] = ZMprodnDR - GRAZEinfo[DRinv_id];
-
-    } else {
-        ZMgrazeTot = 0.0;
-        ZMgrowth = 0.0;
-        ZMmortality = 0.0;
-    }
+	}
 
     if(it_count == 1){
 /**
 Large zooplankton. These are crustacea (e.g. krill) and other large non-gelatinous plankton.
 **/
         guild = ZLguild_id;
-        flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-        active_sp = (int)(bm->SP_prms[guild][active_id]);
-        predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
-        if(flag_sp && active_sp){
-            if( predcase_sp == 3 )  
-                quit("Invalid predcase for ZL\n");
-            else  /* All other feeding regimes */
-                Eat(bm, llogfp, predcase_sp, guild, 0, ZL, &ZL_CLEAR, C_ZL, mum_ZL, KL_ZL, KU_ZL, 
-                    vl_ZL, ht_ZL, E_ZL, E_ZL, 0.0, EDR_ZL, 1.0, inv_feed_while_spawn, inv_spawn_now, 
-                    inv_mat_pcnt, PREYinfo, GRAZEinfo, &ZLgrazeLive);
-        
-            for(sp=0; sp<nprey_id; sp++){
-                bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-                bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
-            }
+		if((int)(bm->SP_prms[guild][flag_id]) == TRUE  && (int)(bm->SP_prms[guild][active_id]) == TRUE){
+			if( (int)(bm->SP_prms[guild][predcase_id]) == 3 )  
+				quit("Invalid predcase for %s\n", bm->spNAME[guild]);
 
+			invertGraze(bm, guild,llogfp, FALSE, TRUE, FALSE, 0, ZL, &CLEAR[guild], C_ZL, mum_ZL,
+				bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_ZL, ht_ZL, bm->SP_prms[guild][E1_id],
+				bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR,
+				0.0, 0.0, p_PBwc, 0.0,
+				0.0, &grazeLive[guild][adult_id], FDL_wc,
+				DL, DR, 0.0, 0.0, PREYinfo,
+				GRAZEinfo,  &grazeTot[guild][adult_id], &growth[guild][adult_id], 
+				&ZLreleaseNH, 
+				&mortality[guild][adult_id], wcLayerThick, 
+				dummy, VERTinfo, 0.0, 0, 1, (int)bm->SP_prms[guild][predcase_id]);
 
-            Invert_Activities(bm, llogfp, guild, ZL, E_ZL, EDL_ZL, EDR_ZL, PB_DL, PB_DR, 0, 0,
-                p_PBwc, 0, 0, ZLgrazeLive, FDM_ZL, FDG_ZL, FDGDL_ZL, FDGDR_ZL, FDL_wc,
-                DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZLgrazeTot, &ZLgrowth, &ZLreleaseNH, 
-                &ZLprodnDL, &ZLprodnDR, &ZLmortality, wcLayerThick);
-
-            bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
-            bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-            bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-            bm->DetritusProd[wc_id][DLdet_id] += ZLprodnDL;
-            bm->DetritusProd[wc_id][DRdet_id] += ZLprodnDR;
-            bm->NutsProd[wc_id][NH_id] += ZLreleaseNH;
-            
-            /* Update global fluxes */
-            bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
-            bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-            bm->DetritusLostGlobal[wc_id][wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-            bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += ZLprodnDL;
-            bm->DetritusProdGlobal[wc_id][wc_id][DRdet_id] += ZLprodnDR;
-            bm->NutsProdGlobal[wc_id][wc_id][NH_id] += ZLreleaseNH;
-
-            RecycledNHglobal += ZLreleaseNH;
-
-            /* Diagnostic information storage */
-            bm->DebugInfo[guild][wc_id][DiagnostNH_id] = ZLreleaseNH;
-            bm->DebugInfo[guild][wc_id][DiagnostDL_id] = ZLprodnDL - GRAZEinfo[DLinv_id];
-            bm->DebugInfo[guild][wc_id][DiagnostDR_id] = ZLprodnDR - GRAZEinfo[DRinv_id];
-
-        } else {
-            ZLgrazeTot = 0.0;
-            ZLgrowth = 0.0;
-            ZLmortality = 0.0;
-        }
-
+			RecycledNHglobal += ZLreleaseNH;
+		}
+	
 /**
 Gelatinous zooplankton. 
 **/
         guild = ZGguild_id;
-        flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-        active_sp = (int)(bm->SP_prms[guild][active_id]);
-        predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
-        if(flag_sp && active_sp){
-            if( predcase_sp == 3 )  
-                quit("Invalid predcase for ZG\n");
-            else {  /* All other feeding regimes */
-                Avail_Fish(bm, llogfp, guild, 0, bm->ZG_sn, &avail_fishfood, VERTinfo);
-                PREYinfo[availfish_id] = avail_fishfood;
+		if((int)(bm->SP_prms[guild][flag_id]) == TRUE  && (int)(bm->SP_prms[guild][active_id]) == TRUE){
+			if( (int)(bm->SP_prms[guild][predcase_id]) == 3 )  
+				quit("Invalid predcase for %s\n", bm->spNAME[guild]);
 
-                Eat(bm, llogfp, predcase_sp, guild, 0, ZG, &ZG_CLEAR, C_ZG, mum_ZG, KL_ZG, KU_ZG, 
-                    vl_ZG, ht_ZG, E_ZG, E_ZG, EDL_ZG, EDR_ZG, 1.0, inv_feed_while_spawn, inv_spawn_now, 
-                    inv_mat_pcnt, PREYinfo, GRAZEinfo, &ZGgrazeLive);
+			invertGraze(bm, guild,llogfp, TRUE, TRUE, FALSE, 0, ZG, &CLEAR[guild], C_ZG, mum_ZG,
+				bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_ZG, ht_ZG, bm->SP_prms[guild][E1_id],
+				bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR,
+				0.0, 0.0, p_PBwc, 0.0,
+				0.0, &grazeLive[guild][adult_id], FDL_wc,
+				DL, DR, 0.0, 0.0, PREYinfo,
+				GRAZEinfo,  &grazeTot[guild][adult_id], &growth[guild][adult_id], 
+				&ZGreleaseNH, 
+				&mortality[guild][adult_id], wcLayerThick, 
+				bm->ZG_sn, VERTinfo, 0.0, 0, 1, (int)bm->SP_prms[guild][predcase_id]);
 
-                ZGgrazeFISH = GRAZEinfo[availfish_id];
-                Partition_grazed_fish(bm, guild, 0, bm->ZG_sn, avail_fishfood, ZGgrazeFISH, VERTinfo, llogfp);
-            }
-        
-            for(sp=0; sp<nprey_id; sp++){
-                bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-                bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
-            }
 
-            Invert_Activities(bm, llogfp, guild, ZG, E_ZG, EDL_ZG, EDR_ZG, PB_DL, PB_DR, 0, 0,
-                p_PBwc, 0, 0, ZGgrazeLive, FDM_ZG, FDG_ZG, FDGDL_ZG, FDGDR_ZG, FDL_wc,
-                DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &ZGgrazeTot, &ZGgrowth, &ZGreleaseNH, 
-                &ZGprodnDL, &ZGprodnDR, &ZGmortality, wcLayerThick);
-
-            bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
-            bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-            bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-            bm->DetritusProd[wc_id][DLdet_id] += ZGprodnDL;
-            bm->DetritusProd[wc_id][DRdet_id] += ZGprodnDR;
-            bm->NutsProd[wc_id][NH_id] += ZGreleaseNH;
-            
-            /* Update global fluxes */
-            bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
-            bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-            bm->DetritusLostGlobal[wc_id][wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-            bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += ZGprodnDL;
-            bm->DetritusProdGlobal[wc_id][wc_id][DRdet_id] += ZGprodnDR;
-            bm->NutsProdGlobal[wc_id][wc_id][NH_id] += ZGreleaseNH;
-
-            RecycledNHglobal += ZGreleaseNH;
-
-            /* Diagnostic information storage */
-            bm->DebugInfo[guild][wc_id][DiagnostNH_id] = ZGreleaseNH;
-            bm->DebugInfo[guild][wc_id][DiagnostDL_id] = ZGprodnDL - GRAZEinfo[DLinv_id];
-            bm->DebugInfo[guild][wc_id][DiagnostDR_id] = ZGprodnDR - GRAZEinfo[DRinv_id];
-
-        } else {
-            ZGgrazeTot = 0.0;
-            ZGgrowth = 0.0;
-            ZGmortality = 0.0;
-        }
+			RecycledNHglobal += ZGreleaseNH;
+		}
 
 /**
 Cephalopods (squid)
@@ -1292,53 +1176,20 @@ Cephalopods (squid)
                 if(flagjuv_sp){
                     guild = jCEPguild_id;
                     CEP_mat_pcnt = 0.0;
-                    
-                    Avail_Fish(bm, llogfp, guild, 0, bm->jCEP_sn, &avail_fishfood, VERTinfo);
-                    PREYinfo[availfish_id] = avail_fishfood;
 
-                    Eat(bm, llogfp, predcase_sp, guild, 0, jCEP, &CEP_CLEAR, C_jCEP, mum_jCEP, KL_CEP, KU_CEP, 
-                        vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
-                        CEP_mat_pcnt, PREYinfo, GRAZEinfo, &jCEPgrazeLive);
+					invertGraze(bm, guild,llogfp, TRUE, TRUE, FALSE, 0, jCEP, &CLEAR[guild], C_jCEP, mum_jCEP,
+						bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_CEP, ht_CEP, bm->SP_prms[guild][E1_id],
+						bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR,
+						0.0, 0.0, p_PBwc, 0.0,
+						0.0, &grazeLive[CEPguild_id][juv_id], FDL_benth,
+						DL, DR, 0.0, 0.0, PREYinfo,
+						GRAZEinfo,  &grazeTot[CEPguild_id][juv_id], &growth[CEPguild_id][juv_id], 
+						&jCEPreleaseNH, 
+						&mortality[CEPguild_id][juv_id], wcLayerThick, 
+						bm->jCEP_sn, VERTinfo, CEP_mat_pcnt, sp_spawn_now, sp_feed_while_spawn, predcase_sp);
 
-                    jCEPgrazeFISH = GRAZEinfo[availfish_id];
-                    Partition_grazed_fish(bm, guild, 0, bm->jCEP_sn, avail_fishfood, jCEPgrazeFISH, VERTinfo, llogfp);
-
-                    for(sp=0; sp<nprey_id; sp++){
-                        bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-                        bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
-                    }
-
-                    Invert_Activities(bm, llogfp, guild, jCEP, E_CEP, EDL_CEP, EDR_CEP, PB_DL, PB_DR, 0, 0,
-                        p_PBwc, 0, 0, jCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP, 
-                        FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &jCEPgrazeTot, 
-                        &jCEPgrowth, &jCEPreleaseNH, &jCEPprodnDL, &jCEPprodnDR, &jCEPmortality, wcLayerThick);
-
-                    bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
-                    bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-                    bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-                    bm->DetritusProd[wc_id][DLdet_id] += jCEPprodnDL;
-                    bm->DetritusProd[wc_id][DRdet_id] += jCEPprodnDR;
-                    bm->NutsProd[wc_id][NH_id] += jCEPreleaseNH;
-                    
-                    /* Update global fluxes */
-                    bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
-                    bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-                    bm->DetritusLostGlobal[wc_id][wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-                    bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += jCEPprodnDL;
-                    bm->DetritusProdGlobal[wc_id][wc_id][DRdet_id] += jCEPprodnDR;
-                    bm->NutsProdGlobal[wc_id][wc_id][NH_id] += jCEPreleaseNH;
-
-                    /* Diagnostic information storage */
-                    bm->DebugInfo[guild][wc_id][DiagnostNH_id] = jCEPreleaseNH;
-                    bm->DebugInfo[guild][wc_id][DiagnostDL_id] = jCEPprodnDL - GRAZEinfo[DLinv_id];
-                    bm->DebugInfo[guild][wc_id][DiagnostDR_id] = jCEPprodnDR - GRAZEinfo[DRinv_id];
-
-                } else {
-                    jCEPgrazeTot = 0.0;
-                    jCEPgrowth = 0.0;
-                    jCEPmortality = 0.0;
-                }
     
+                } 
                 /* Adult squid */
 
                 if(flag_sp){
@@ -1347,66 +1198,22 @@ Cephalopods (squid)
                         CEP_mat_pcnt = INVpopratio[spawnguild][spawnchrt][adult_id];
                     else
                         CEP_mat_pcnt = 0.0;
-                    Avail_Fish(bm, llogfp, guild, 1, bm->CEP_sn, &avail_fishfood, VERTinfo);
-                    PREYinfo[availfish_id] = avail_fishfood;
 
-                    Eat(bm, llogfp, predcase_sp, guild, 1, aCEP, &CEP_CLEAR, C_CEP, mum_CEP, KL_CEP, KU_CEP, 
-                        vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
-                        CEP_mat_pcnt, PREYinfo, GRAZEinfo, &aCEPgrazeLive);
+					invertGraze(bm, guild,llogfp, TRUE, TRUE, FALSE, 1, aCEP, &CLEAR[guild], C_CEP, mum_CEP,
+						bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_CEP, ht_CEP, bm->SP_prms[guild][E1_id],
+						bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR,
+						0.0, 0.0, p_PBwc, 0.0,
+						0.0, &grazeLive[CEPguild_id][adult_id], FDL_benth,
+						DL, DR, 0.0, 0.0, PREYinfo,
+						GRAZEinfo,  &grazeTot[CEPguild_id][adult_id], &growth[CEPguild_id][adult_id], 
+						&aCEPreleaseNH, 
+						&mortality[CEPguild_id][adult_id], wcLayerThick, 
+						bm->CEP_sn, VERTinfo, CEP_mat_pcnt, sp_spawn_now, sp_feed_while_spawn, predcase_sp);
 
-                    aCEPgrazeFISH = GRAZEinfo[availfish_id];
-                    Partition_grazed_fish(bm, guild, 1, bm->CEP_sn, avail_fishfood, aCEPgrazeFISH, VERTinfo, llogfp);
-
-                    for(sp=0; sp<nprey_id; sp++){
-                        bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-                        bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
-                    }
-					
-                    Invert_Activities(bm, llogfp, guild, aCEP, E_CEP, EDL_CEP, EDR_CEP, PB_DL, PB_DR, 0, 0,
-                        p_PBwc, 0, 0, aCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP, 
-                        FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &aCEPgrazeTot, 
-                        &aCEPgrowth, &aCEPreleaseNH, &aCEPprodnDL, &aCEPprodnDR, &aCEPmortality, wcLayerThick);
-
-                    bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
-                    bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-                    bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-                    bm->DetritusProd[wc_id][DLdet_id] += aCEPprodnDL;
-                    bm->DetritusProd[wc_id][DRdet_id] += aCEPprodnDR;
-                    bm->NutsProd[wc_id][NH_id] += aCEPreleaseNH;
-                    
-                    /* Update global fluxes */
-                    bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
-                    bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-                    bm->DetritusLostGlobal[wc_id][wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-                    bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += aCEPprodnDL;
-                    bm->DetritusProdGlobal[wc_id][wc_id][DRdet_id] += aCEPprodnDR;
-                    bm->NutsProdGlobal[wc_id][wc_id][NH_id] += aCEPreleaseNH;
-
-                    /* Diagnostic information storage */
-                    bm->DebugInfo[guild][wc_id][DiagnostNH_id] = aCEPreleaseNH;
-                    bm->DebugInfo[guild][wc_id][DiagnostDL_id] = aCEPprodnDL - GRAZEinfo[DLinv_id];
-                    bm->DebugInfo[guild][wc_id][DiagnostDR_id] = aCEPprodnDR - GRAZEinfo[DRinv_id];
-
-                } else {
-                    aCEPgrazeTot = 0.0;
-                    aCEPgrowth = 0.0;
-                    aCEPmortality = 0.0;
                 }
-
-                CEPgrazeTot = aCEPgrazeTot + jCEPgrazeTot;
+                CEPgrazeTot = grazeTot[CEPguild_id][adult_id] + grazeTot[CEPguild_id][juv_id];
             }
-        } else {
-            jCEPgrazeTot = 0.0;
-            jCEPgrowth = 0.0;
-            jCEPmortality = 0.0;
-
-            aCEPgrazeTot = 0.0;
-            aCEPgrowth = 0.0;
-            aCEPmortality = 0.0;
-
-            CEPgrazeTot = 0.0;
-        }
-        
+        } 
 /**
 Prawns
 **/
@@ -1431,50 +1238,20 @@ Prawns
                     guild = jPWNguild_id;
                     PWN_mat_pcnt = 0.0;
 
-                    Avail_Fish(bm, llogfp, guild, 0, bm->jPWN_sn, &avail_fishfood, VERTinfo);
-                    PREYinfo[availfish_id] = avail_fishfood;
 
-                    Eat(bm, llogfp, predcase_sp, guild, 0, jPWN, &PWN_CLEAR, C_jPWN, mum_jPWN, KL_PWN, KU_PWN, 
-                        vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
-                        PWN_mat_pcnt, PREYinfo, GRAZEinfo, &jPWNgrazeLive);
+					invertGraze(bm, guild,llogfp, TRUE, TRUE, FALSE, 0, jPWN, &CLEAR[guild], C_jPWN, mum_jPWN,
+						bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_PWN, ht_PWN, bm->SP_prms[guild][E1_id],
+						bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR,
+						0.0, 0.0, p_PBwc, 0.0,
+						0.0, &grazeLive[PWNguild_id][juv_id], FDL_benth,
+						DL, DR, 0.0, 0.0, PREYinfo,
+						GRAZEinfo,  &grazeTot[PWNguild_id][juv_id], &growth[PWNguild_id][juv_id], 
+						&jPWNreleaseNH, 
+						&mortality[PWNguild_id][juv_id], wcLayerThick, 
+						bm->jPWN_sn, VERTinfo, PWN_mat_pcnt, sp_spawn_now, sp_feed_while_spawn, predcase_sp);
 
-                    jPWNgrazeFISH = GRAZEinfo[availfish_id];
-                    Partition_grazed_fish(bm, guild, 0, bm->jPWN_sn, avail_fishfood, jPWNgrazeFISH, VERTinfo, llogfp);
-                    
-                    for(sp=0; sp<nprey_id; sp++){
-                        bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-                        bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
-                    }
-                    Invert_Activities(bm, llogfp, guild, jPWN, E_PWN, EDL_PWN, EDR_PWN, PB_DL, PB_DR, 0, 0,
-                        p_PBwc, 0, 0, jPWNgrazeLive, FDM_PWN, FDG_PWN, FDGDL_PWN, FDGDR_PWN, 
-                        FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &jPWNgrazeTot, 
-                        &jPWNgrowth, &jPWNreleaseNH, &jPWNprodnDL, &jPWNprodnDR, &jPWNmortality, wcLayerThick);
-
-                    bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
-                    bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-                    bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-                    bm->DetritusProd[wc_id][DLdet_id] += jPWNprodnDL;
-                    bm->DetritusProd[wc_id][DRdet_id] += jPWNprodnDR;
-                    bm->NutsProd[wc_id][NH_id] += jPWNreleaseNH;
-                    
-                    /* Update global fluxes */
-                    bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
-                    bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-                    bm->DetritusLostGlobal[wc_id][wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-                    bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += jPWNprodnDL;
-                    bm->DetritusProdGlobal[wc_id][wc_id][DRdet_id] += jPWNprodnDR;
-                    bm->NutsProdGlobal[wc_id][wc_id][NH_id] += jPWNreleaseNH;
-
-                    /* Diagnostic information storage */
-                    bm->DebugInfo[guild][wc_id][DiagnostNH_id] = jPWNreleaseNH;
-                    bm->DebugInfo[guild][wc_id][DiagnostDL_id] = jPWNprodnDL - GRAZEinfo[DLinv_id];
-                    bm->DebugInfo[guild][wc_id][DiagnostDR_id] = jPWNprodnDR - GRAZEinfo[DRinv_id];
-
-                } else {
-                    jPWNgrazeTot = 0.0;
-                    jPWNgrowth = 0.0;
-                    jPWNmortality = 0.0;                    
-                }
+   
+                } 
 
                 /* Adult squid */
                 if(flag_sp){
@@ -1484,69 +1261,23 @@ Prawns
                     else
                         PWN_mat_pcnt = 0.0;
 
-                    Avail_Fish(bm, llogfp, guild, 1, bm->PWN_sn, &avail_fishfood, VERTinfo);
-                    PREYinfo[availfish_id] = avail_fishfood;
+					invertGraze(bm, guild,llogfp, TRUE, TRUE, TRUE, 1, aPWN, &CLEAR[guild], C_PWN, mum_PWN,
+						bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_PWN, ht_PWN, bm->SP_prms[guild][E1_id],
+						bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR,
+						0.0, 0.0, p_PBwc, 0.0,
+						0.0, &grazeLive[PWNguild_id][adult_id], FDL_benth,
+						DL, DR, 0.0, 0.0, PREYinfo,
+						GRAZEinfo,  &grazeTot[PWNguild_id][adult_id], &growth[PWNguild_id][adult_id], 
+						&aPWNreleaseNH, 
+						&mortality[PWNguild_id][adult_id], wcLayerThick, 
+						bm->PWN_sn, VERTinfo, PWN_mat_pcnt, sp_spawn_now, sp_feed_while_spawn, predcase_sp);
 
-                    Eat(bm, llogfp, predcase_sp, guild, 1, aPWN, &PWN_CLEAR, C_PWN, mum_PWN, KL_PWN, KU_PWN, 
-                        vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
-                        PWN_mat_pcnt, PREYinfo, GRAZEinfo, &aPWNgrazeLive);
 
-                    aPWNgrazeFISH = GRAZEinfo[availfish_id];
-                    Partition_grazed_fish(bm, guild, 1, bm->PWN_sn, avail_fishfood, aPWNgrazeFISH, VERTinfo, llogfp);
-                    
-                    for(sp=0; sp<nprey_id; sp++){
-                        bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-                        bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
-                        if(sp < DLinv_id || sp == MBwcinv_id)
-                            aPWNgrazeLive += GRAZEinfo[sp];
-                    }
-            
-                    Invert_Activities(bm, llogfp, guild, aPWN, E_PWN, EDL_PWN, EDR_PWN, PB_DL, PB_DR, 0, 0,
-                        p_PBwc, 0, 0, aPWNgrazeLive, FDM_PWN, FDG_PWN, FDGDL_PWN, FDGDR_PWN, 
-                        FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &aPWNgrazeTot, 
-                        &aPWNgrowth, &aPWNreleaseNH, &aPWNprodnDL, &aPWNprodnDR, &aPWNmortality, wcLayerThick);
-
-                    bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
-                    bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-                    bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-                    bm->DetritusProd[wc_id][DLdet_id] += aPWNprodnDL;
-                    bm->DetritusProd[wc_id][DRdet_id] += aPWNprodnDR;
-                    bm->NutsProd[wc_id][NH_id] += aPWNreleaseNH;
-                    
-                    /* Update global fluxes */
-                    bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
-                    bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-                    bm->DetritusLostGlobal[wc_id][wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-                    bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += aPWNprodnDL;
-                    bm->DetritusProdGlobal[wc_id][wc_id][DRdet_id] += aPWNprodnDR;
-                    bm->NutsProdGlobal[wc_id][wc_id][NH_id] += aPWNreleaseNH;
-
-                    /* Diagnostic information storage */
-                    bm->DebugInfo[guild][wc_id][DiagnostNH_id] = aPWNreleaseNH;
-                    bm->DebugInfo[guild][wc_id][DiagnostDL_id] = aPWNprodnDL - GRAZEinfo[DLinv_id];
-                    bm->DebugInfo[guild][wc_id][DiagnostDR_id] = aPWNprodnDR - GRAZEinfo[DRinv_id];
-
-                } else {
-                    aPWNgrazeTot = 0.0;
-                    aPWNgrowth = 0.0;
-                    aPWNmortality = 0.0;    
-                }   
-                
-                PWNgrazeTot = aPWNgrazeTot + jPWNgrazeTot;
+                } 
+                PWNgrazeTot = grazeTot[PWNguild_id][adult_id] + grazeTot[PWNguild_id][juv_id];
             }
-                
-        
-        } else {
-            jPWNgrazeTot = 0.0;
-            jPWNgrowth = 0.0;
-            jPWNmortality = 0.0;
-
-            aPWNgrazeTot = 0.0;
-            aPWNgrowth = 0.0;
-            aPWNmortality = 0.0;
-
-            PWNgrazeTot = 0.0;
-        }
+               
+        } 
         
 /** Vertebrates
 
@@ -1599,16 +1330,16 @@ where m_PB is total specific mortality rate (i.e due to natural, oxygen and graz
         if(flagkdrop)
             potential_PB = mum_PB * (PB_DL * (1.0 - pow(PB_DL/(XPB_DL * DL),3.0)) 
                 + PB_DR * (1.0 - pow(PB_DR/(XPB_DR * DR),3.0)));
-        PBgrowth = max(0.0, potential_PB);
-        PBuptakeDL = PBgrowth * PB_DL / (PB * EDL_PB + small);
-        PBuptakeDR = PBgrowth * PB_DR / (PB * EDR_PB + small);
-        PBmortality = (mL_sp + (1.0 - hO_PB) * mO_PB) * PB;
-        PBprodnDR = (PBuptakeDL * (1.0 - EDL_PB) + PBmortality * FDM_PB) * FPB_DR;
-        PBprodnDON = (PBuptakeDL * (1.0 - EDL_PB) + PBuptakeDR * (1.0 - EDR_PB) 
-            + PBmortality * FDM_PB) * FPB_DON * (1.0 - FPB_DR); 
-        PBreleaseNH = (PBuptakeDL * (1.0 - EDL_PB)) * (1.0 - FPB_DR - FPB_DON * (1.0 - FPB_DR))
-            + PBuptakeDR * (1.0 - EDR_PB) * (1.0 - FPB_DON * (1.0 - FPB_DR))
-            + PBmortality * (1.0 - FDM_PB * FPB_DR - FDM_PB * FPB_DON * (1.0 - FPB_DR));
+        growth[PBguild_id][adult_id] = max(0.0, potential_PB);
+		PBuptakeDL = growth[PBguild_id][adult_id] * PB_DL / (PB * bm->SP_prms[PBguild_id][E3_id] + small);
+        PBuptakeDR = growth[PBguild_id][adult_id] * PB_DR / (PB * bm->SP_prms[PBguild_id][E4_id] + small);
+        mortality[PBguild_id][adult_id] = (mL_sp + (1.0 - hO_PB) * mO_PB) * PB;
+		PBprodnDR = (PBuptakeDL * (1.0 - bm->SP_prms[PBguild_id][E3_id]) +  mortality[PBguild_id][adult_id] * bm->SP_prms[PBguild_id][FDMort_id]) * FPB_DR;
+        PBprodnDON = (PBuptakeDL * (1.0 - bm->SP_prms[PBguild_id][E3_id]) + PBuptakeDR * (1.0 - bm->SP_prms[PBguild_id][E4_id]) 
+            +  mortality[PBguild_id][adult_id] * bm->SP_prms[PBguild_id][FDMort_id]) * FPB_DON * (1.0 - FPB_DR); 
+        PBreleaseNH = (PBuptakeDL * (1.0 - bm->SP_prms[PBguild_id][E3_id])) * (1.0 - FPB_DR - FPB_DON * (1.0 - FPB_DR))
+            + PBuptakeDR * (1.0 - bm->SP_prms[PBguild_id][E4_id]) * (1.0 - FPB_DON * (1.0 - FPB_DR))
+            +  mortality[PBguild_id][adult_id] * (1.0 - bm->SP_prms[PBguild_id][FDMort_id] * FPB_DR - bm->SP_prms[PBguild_id][FDMort_id] * FPB_DON * (1.0 - FPB_DR));
         PBnitrif = K_nit * NH * Susp_Sed / (K_conc + small);    
 
         /* Diagnostic information storage */
@@ -1617,10 +1348,10 @@ where m_PB is total specific mortality rate (i.e due to natural, oxygen and graz
         bm->DebugInfo[guild][wc_id][DiagnostDR_id] = PBprodnDR - PBuptakeDR;
 
     } else {
-        PBgrowth = 0.0;
+        growth[PBguild_id][adult_id] = 0.0;
         PBuptakeDL = 0.0;
         PBuptakeDR = 0.0;
-        PBmortality = 0.0;
+        mortality[PBguild_id][adult_id] = 0.0;
         PBprodnDR = 0.0;
         PBprodnDON = 0.0;
         PBreleaseNH = 0.0;
@@ -1719,54 +1450,55 @@ The equations for rate of change are therefore:
 
 Large Phytoplankton in the water column
 **/
-    em->tracerFlux[Diatom_N_i] = PLgrowth - PLlysis - bm->INVERT_PREYeaten[PLinv_id];
-    em->tracerFlux[Diatom_S_i] = (PLgrowth - PLlysis - bm->INVERT_PREYeaten[PLinv_id]) * X_SiN;
+    em->tracerFlux[Diatom_N_i] = growth[PLguild_id][adult_id] - PLlysis - bm->INVERT_PREYeaten[PLinv_id];
+    em->tracerFlux[Diatom_S_i] = (growth[PLguild_id][adult_id] - PLlysis - bm->INVERT_PREYeaten[PLinv_id]) * X_SiN;
 
-    bm->DebugFluxInfo[PLguild_id][gain_id] = PLgrowth;
+    bm->DebugFluxInfo[PLguild_id][gain_id] = growth[PLguild_id][adult_id];
     bm->DebugFluxInfo[PLguild_id][loss_id] = PLlysis - bm->INVERT_PREYeaten[PLinv_id];
 /**
 Small Phytoplankton in the water column
 **/
-    em->tracerFlux[PicoPhytopl_N_i] = PSgrowth - PSlysis - bm->INVERT_PREYeaten[PSinv_id]; 
+    em->tracerFlux[PicoPhytopl_N_i] = growth[PSguild_id][adult_id] - PSlysis - bm->INVERT_PREYeaten[PSinv_id]; 
 
-    bm->DebugFluxInfo[PSguild_id][gain_id] = PSgrowth;
+    bm->DebugFluxInfo[PSguild_id][gain_id] = growth[PSguild_id][adult_id];
     bm->DebugFluxInfo[PSguild_id][loss_id] = PSlysis - bm->INVERT_PREYeaten[PSinv_id];
 /**
 Microphytobenthos in the water column
 **/
-    em->tracerFlux[MicroPB_N_i] = MBgrowth - MBlysis - bm->INVERT_PREYeaten[MBinv_id];
-    em->tracerFlux[MicroPB_S_i] = (MBgrowth - MBlysis - bm->INVERT_PREYeaten[MBinv_id]) * X_SiN;
+    em->tracerFlux[MicroPB_N_i] = growth[MBguild_id][adult_id] - MBlysis - bm->INVERT_PREYeaten[MBinv_id];
+    em->tracerFlux[MicroPB_S_i] = (growth[MBguild_id][adult_id] - MBlysis - bm->INVERT_PREYeaten[MBinv_id]) * X_SiN;
 
-    bm->DebugFluxInfo[MBguild_id][gain_id] = MBgrowth;
+    bm->DebugFluxInfo[MBguild_id][gain_id] = growth[MBguild_id][adult_id];
     bm->DebugFluxInfo[MBguild_id][loss_id] = MBlysis - bm->INVERT_PREYeaten[MBinv_id];
 /**
 Dinoflagellates in the water column
 **/
-    em->tracerFlux[DinoFlag_N_i] = DFgrowth - DFlysis - bm->INVERT_PREYeaten[DFinv_id];
+    em->tracerFlux[DinoFlag_N_i] = growth[DFguild_id][adult_id] - DFlysis - bm->INVERT_PREYeaten[DFinv_id];
 
-    bm->DebugFluxInfo[DFguild_id][gain_id] = DFgrowth;
+    bm->DebugFluxInfo[DFguild_id][gain_id] = growth[DFguild_id][adult_id];
     bm->DebugFluxInfo[DFguild_id][loss_id] = DFlysis - bm->INVERT_PREYeaten[DFinv_id];
 /**
 Small zooplankton in the water column
 **/
-    em->tracerFlux[MicroZoo_N_i] = ZSgrowth - ZSmortality - bm->INVERT_PREYeaten[ZSinv_id];
+    em->tracerFlux[MicroZoo_N_i] = growth[ZSguild_id][adult_id] - mortality[ZSguild_id][adult_id] - bm->INVERT_PREYeaten[ZSinv_id];
 
-    bm->DebugFluxInfo[ZSguild_id][gain_id] = ZSgrowth;
-    bm->DebugFluxInfo[ZSguild_id][loss_id] = ZSmortality - bm->INVERT_PREYeaten[ZSinv_id];
-/**
+    bm->DebugFluxInfo[ZSguild_id][gain_id] = growth[ZSguild_id][adult_id];
+    bm->DebugFluxInfo[ZSguild_id][loss_id] = mortality[ZSguild_id][adult_id] - bm->INVERT_PREYeaten[ZSinv_id];
+
+	/**
 Mesoooplankton in the water column
 **/
-    em->tracerFlux[Zoo_N_i] = ZMgrowth - ZMmortality - bm->INVERT_PREYeaten[ZMinv_id];
+    em->tracerFlux[Zoo_N_i] = growth[ZMguild_id][adult_id] - mortality[ZMguild_id][adult_id] - bm->INVERT_PREYeaten[ZMinv_id];
 
-    bm->DebugFluxInfo[ZMguild_id][gain_id] = ZMgrowth;
-    bm->DebugFluxInfo[ZMguild_id][loss_id] = ZMmortality - bm->INVERT_PREYeaten[ZMinv_id];
+    bm->DebugFluxInfo[ZMguild_id][gain_id] = growth[ZMguild_id][adult_id];
+    bm->DebugFluxInfo[ZMguild_id][loss_id] = mortality[ZMguild_id][adult_id] - bm->INVERT_PREYeaten[ZMinv_id];
 /**
 Pelagic attached bacteria in the water column
 **/
-    em->tracerFlux[Pelag_Bact_N_i] = PBgrowth - PBmortality - bm->INVERT_PREYeaten[PBinv_id];
+    em->tracerFlux[Pelag_Bact_N_i] = growth[PBguild_id][adult_id] -  mortality[PBguild_id][adult_id] - bm->INVERT_PREYeaten[PBinv_id];
 
-    bm->DebugFluxInfo[PBguild_id][gain_id] = PBgrowth;
-    bm->DebugFluxInfo[PBguild_id][loss_id] = PBmortality - bm->INVERT_PREYeaten[PBinv_id];
+    bm->DebugFluxInfo[PBguild_id][gain_id] = growth[PBguild_id][adult_id];
+    bm->DebugFluxInfo[PBguild_id][loss_id] = mortality[PBguild_id][adult_id] - bm->INVERT_PREYeaten[PBinv_id];
 /**
 Ammonium in water column
 **/
@@ -1866,19 +1598,19 @@ Carcasses in the water column
 Gelatinous Zooplankton in the water column
 **/
 
-        em->tracerFlux[Gelat_Zoo_N_i] = ZGgrowth - ZGmortality - ZGdead 
+		em->tracerFlux[Gelat_Zoo_N_i] = growth[ZGguild_id][adult_id] - mortality[ZGguild_id][adult_id] - dead[ZGguild_id][adult_id]
             - bm->INVERT_PREYeaten[ZGinv_id];
 
-        bm->DebugFluxInfo[ZGguild_id][gain_id] = ZGgrowth;
-        bm->DebugFluxInfo[ZGguild_id][loss_id] = ZGmortality + ZGdead + bm->INVERT_PREYeaten[ZGinv_id];
+        bm->DebugFluxInfo[ZGguild_id][gain_id] = growth[ZGguild_id][adult_id];
+        bm->DebugFluxInfo[ZGguild_id][loss_id] = mortality[ZGguild_id][adult_id] + dead[ZGguild_id][adult_id] + bm->INVERT_PREYeaten[ZGinv_id];
 /**     
 Large Carnivorous Zooplankton in the water column
 **/
-        em->tracerFlux[Carniv_Zoo_N_i] = ZLgrowth - ZLmortality - ZLdead
+        em->tracerFlux[Carniv_Zoo_N_i] = growth[ZLguild_id][adult_id] - mortality[ZLguild_id][adult_id] - dead[ZLguild_id][adult_id]
             - bm->INVERT_PREYeaten[ZLinv_id];
 
-        bm->DebugFluxInfo[ZLguild_id][gain_id] = ZLgrowth;
-        bm->DebugFluxInfo[ZLguild_id][loss_id] = ZLmortality + ZLdead + bm->INVERT_PREYeaten[ZLinv_id];
+        bm->DebugFluxInfo[ZLguild_id][gain_id] = growth[ZLguild_id][adult_id];
+        bm->DebugFluxInfo[ZLguild_id][loss_id] = mortality[ZLguild_id][adult_id] + dead[ZLguild_id][adult_id] + bm->INVERT_PREYeaten[ZLinv_id];
 /**
 Cephalopods
 **/ 
@@ -1895,14 +1627,14 @@ Cephalopods
             jCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * jCEP / (jCEP + aCEP + small);
             aCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * aCEP / (jCEP + aCEP + small);
         }
-        
-        em->tracerFlux[Cephalopod_N1_i] = jCEPgrowth - jCEPmortality - jCEPdead - jCEPgraze_eaten;
-        em->tracerFlux[Cephalopod_N2_i] = aCEPgrowth - aCEPmortality - aCEPdead - aCEPgraze_eaten;
+       
+        em->tracerFlux[Cephalopod_N1_i] = growth[CEPguild_id][juv_id] - mortality[CEPguild_id][juv_id] - dead[CEPguild_id][juv_id] - jCEPgraze_eaten;
+        em->tracerFlux[Cephalopod_N2_i] = growth[CEPguild_id][adult_id] - mortality[CEPguild_id][adult_id] - dead[CEPguild_id][adult_id] - aCEPgraze_eaten;
 
-        bm->DebugFluxInfo[CEPguild_id][gain_id] = aCEPgrowth;
-        bm->DebugFluxInfo[CEPguild_id][loss_id] = aCEPmortality + aCEPdead + aCEPgraze_eaten;
-        bm->DebugFluxInfo[jCEPguild_id][gain_id] = jCEPgrowth;
-        bm->DebugFluxInfo[jCEPguild_id][loss_id] = jCEPmortality + jCEPdead + jCEPgraze_eaten;
+        bm->DebugFluxInfo[CEPguild_id][gain_id] = growth[CEPguild_id][adult_id];
+        bm->DebugFluxInfo[CEPguild_id][loss_id] = mortality[CEPguild_id][adult_id] + dead[CEPguild_id][adult_id] + aCEPgraze_eaten;
+        bm->DebugFluxInfo[jCEPguild_id][gain_id] = growth[CEPguild_id][juv_id];
+        bm->DebugFluxInfo[jCEPguild_id][loss_id] = mortality[CEPguild_id][juv_id] + dead[CEPguild_id][juv_id] + jCEPgraze_eaten;
 /**
 Prawns
 **/ 
@@ -1921,13 +1653,13 @@ Prawns
             aPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * aPWN / (jPWN + aPWN + small);
         }
         
-        em->tracerFlux[Prawn_N1_i] = jPWNgrowth - jPWNmortality - jPWNdead - jPWNgraze_eaten;
-        em->tracerFlux[Prawn_N2_i] = aPWNgrowth - aPWNmortality - aPWNdead - aPWNgraze_eaten;
+        em->tracerFlux[Prawn_N1_i] = growth[PWNguild_id][juv_id] - mortality[PWNguild_id][juv_id] - dead[PWNguild_id][juv_id] - jPWNgraze_eaten;
+        em->tracerFlux[Prawn_N2_i] = growth[PWNguild_id][adult_id] - mortality[PWNguild_id][adult_id] - dead[PWNguild_id][adult_id] - aPWNgraze_eaten;
 
-        bm->DebugFluxInfo[PWNguild_id][gain_id] = aPWNgrowth;
-        bm->DebugFluxInfo[PWNguild_id][loss_id] = aPWNmortality + aPWNdead + aPWNgraze_eaten;
-        bm->DebugFluxInfo[jPWNguild_id][gain_id] = jPWNgrowth;
-        bm->DebugFluxInfo[jPWNguild_id][loss_id] = jPWNmortality + jPWNdead + jPWNgraze_eaten;
+        bm->DebugFluxInfo[PWNguild_id][gain_id] = growth[PWNguild_id][adult_id];
+        bm->DebugFluxInfo[PWNguild_id][loss_id] = mortality[PWNguild_id][adult_id] + dead[PWNguild_id][adult_id] + aPWNgraze_eaten;
+        bm->DebugFluxInfo[jPWNguild_id][gain_id] = growth[PWNguild_id][juv_id];
+        bm->DebugFluxInfo[jPWNguild_id][loss_id] = mortality[PWNguild_id][juv_id] + dead[PWNguild_id][juv_id] + jPWNgraze_eaten;
 /** 
 Vertebrates - if in lowest watercolumn layer than this will all actually happen
  in EpibenthicBox()
@@ -1955,7 +1687,6 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
                 }
             }
 
-            
             /* Set the TracerFlux values */
             for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
                 if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
@@ -1967,7 +1698,6 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
                 }
             }
 
-            
         } else {
 
             /* If in bottom of water column update eaten only as rest will occur in EpibenthicBox() */
@@ -2867,17 +2597,18 @@ Diagnostic variables and ecological indicators
 
         /* Save growth and grazing values */
      
-        em->diagFlux[FunctGroupArray[ZGguild_id].prodnTracers[0]] = ZGgrowth;
-        em->diagFlux[FunctGroupArray[ZLguild_id].prodnTracers[0]] = ZLgrowth;
-        em->diagFlux[FunctGroupArray[ZSguild_id].prodnTracers[0]] = ZSgrowth;
-        em->diagFlux[FunctGroupArray[CEPguild_id].prodnTracers[0]]= jCEPgrowth + aCEPgrowth;
-        em->diagFlux[FunctGroupArray[PWNguild_id].prodnTracers[0]] = jPWNgrowth + aPWNgrowth;
+        em->diagFlux[FunctGroupArray[ZGguild_id].prodnTracers[0]] = growth[ZGguild_id][adult_id];
+        em->diagFlux[FunctGroupArray[ZLguild_id].prodnTracers[0]] = growth[ZLguild_id][adult_id];
+        em->diagFlux[FunctGroupArray[ZSguild_id].prodnTracers[0]] = growth[ZSguild_id][adult_id];
+        em->diagFlux[FunctGroupArray[CEPguild_id].prodnTracers[0]]= growth[CEPguild_id][juv_id] + growth[CEPguild_id][adult_id];
+        em->diagFlux[FunctGroupArray[PWNguild_id].prodnTracers[0]] = growth[PWNguild_id][juv_id] + growth[PWNguild_id][adult_id];
         
-        em->diagFlux[FunctGroupArray[ZSguild_id].GrazingTracers[0]] = ZSgrazeTot;
-        em->diagFlux[FunctGroupArray[ZLguild_id].GrazingTracers[0]] = ZLgrazeTot;
-        em->diagFlux[FunctGroupArray[ZGguild_id].GrazingTracers[0]] = ZGgrazeTot;
-        em->diagFlux[FunctGroupArray[CEPguild_id].GrazingTracers[0]]= jCEPgrazeTot + aCEPgrazeTot;
-        em->diagFlux[FunctGroupArray[PWNguild_id].GrazingTracers[0]] = jPWNgrazeTot + aPWNgrazeTot;
+        em->diagFlux[FunctGroupArray[ZSguild_id].GrazingTracers[0]] = grazeTot[ZSguild_id][adult_id];
+        em->diagFlux[FunctGroupArray[ZLguild_id].GrazingTracers[0]] = grazeTot[ZLguild_id][adult_id];
+        em->diagFlux[FunctGroupArray[ZGguild_id].GrazingTracers[0]] = grazeTot[ZGguild_id][adult_id];
+
+        em->diagFlux[FunctGroupArray[CEPguild_id].GrazingTracers[0]] = grazeTot[CEPguild_id][juv_id] + grazeTot[CEPguild_id][adult_id];
+        em->diagFlux[FunctGroupArray[PWNguild_id].GrazingTracers[0]] = grazeTot[PWNguild_id][juv_id] + grazeTot[PWNguild_id][adult_id];
         
         /* For bottom water column layer save this info in EpibenthicBox() */
         if(bm->current_layer){
@@ -2906,19 +2637,19 @@ Diagnostic variables and ecological indicators
         }
     }
     
-    em->diagFlux[FunctGroupArray[PLguild_id].prodnTracers[0]] = PLgrowth;
+    em->diagFlux[FunctGroupArray[PLguild_id].prodnTracers[0]] = growth[PLguild_id][adult_id];
   
-    em->diagFlux[FunctGroupArray[PSguild_id].prodnTracers[0]]  = PSgrowth;
-    em->diagFlux[FunctGroupArray[MBguild_id].prodnTracers[0]] = MBgrowth;
+    em->diagFlux[FunctGroupArray[PSguild_id].prodnTracers[0]]  = growth[PSguild_id][adult_id];
+    em->diagFlux[FunctGroupArray[MBguild_id].prodnTracers[0]] = growth[MBguild_id][adult_id];
 
-    em->diagFlux[FunctGroupArray[DFguild_id].prodnTracers[0]]= DFgrowth;
+    em->diagFlux[FunctGroupArray[DFguild_id].prodnTracers[0]]= growth[DFguild_id][adult_id];
     em->diagFlux[FunctGroupArray[DFguild_id].GrazingTracers[0]] = DFphagotroph;
     
-    em->diagFlux[FunctGroupArray[PBguild_id].prodnTracers[0]] = PBgrowth;
+    em->diagFlux[FunctGroupArray[PBguild_id].prodnTracers[0]] = growth[PBguild_id][adult_id];
     em->diagFlux[FunctGroupArray[PBguild_id].GrazingTracers[0]] = PBuptakeDL + PBuptakeDR;
 
-    em->diagFlux[FunctGroupArray[ZMguild_id].prodnTracers[0]] = ZMgrowth;
-    em->diagFlux[FunctGroupArray[ZMguild_id].GrazingTracers[0]] = ZMgrazeTot; 
+    em->diagFlux[FunctGroupArray[ZMguild_id].prodnTracers[0]] = growth[ZMguild_id][adult_id];
+    em->diagFlux[FunctGroupArray[ZMguild_id].GrazingTracers[0]] = grazeTot[ZMguild_id][adult_id]; 
 
 
 /* Temperature */
@@ -3080,6 +2811,16 @@ Diagnostic variables and ecological indicators
             bm->current_box, bm->current_layer, bm->dayt, wcFlux);
 
    }
+
+	/* Free up the arrays used in this function */
+	d_free2d(growth);
+	d_free2d(grazeTot);
+	d_free2d(grazeLive);
+	d_free2d(mortality);
+	d_free1d(CLEAR);
+	d_free2d(dead);
+	d_free1d(initialBiomass);
+
     return;
 }
 
@@ -3110,15 +2851,14 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double d
   
   /* Define nutrient and primary producer names */
   double   DIN = 0, PLmortality = 0, PSmortality = 0, chl_PL = 0, chl_PS = 0, MBgrowth = 0, OPT_IRR_MB = 0, chl_MB = 0, 
-      MBmortality = 0, MBuptakeNH = 0, MBuptakeNO = 0, MBuptakeSi = 0, MBlysis = 0, DFmortality = 0, chl_DF = 0, 
-      MBuptakeFe = 0;
+      MBmortality = 0, MBuptakeNH = 0, MBlysis = 0, DFmortality = 0, chl_DF = 0;
   
   /* Define infauna names */
   double   hO_BO = 0,  BO_CLEAR = 0, BOgrazeTot = 0, BOgrazeLive = 0, BOgrowth = 0, BOmortality = 0, 
-      BOreleaseNH = 0, BOprodnDL = 0, BOprodnDR = 0, hO_BD = 0, BD_CLEAR = 0, BDgrazeLive = 0, BDgrowth = 0, 
-      BDmortality = 0, BDreleaseNH = 0, BDprodnDL = 0, BDprodnDR = 0, hO_BC = 0, BDgrazeTot = 0,
-      BCgrazeLive = 0, BCgrowth = 0, BC_CLEAR = 0, BCmortality = 0, BCprodnDL = 0, BCprodnDR = 0, 
-      BCreleaseNH = 0, BDpopn = 0, BOpopn = 0, BDgrazeDC = 0, BCgrazeTot = 0, BCgrazeDC = 0;
+      BOreleaseNH = 0, hO_BD = 0, BD_CLEAR = 0, BDgrazeLive = 0, BDgrowth = 0, 
+      BDmortality = 0, BDreleaseNH = 0, hO_BC = 0, BDgrazeTot = 0,
+      BCgrazeLive = 0, BCgrowth = 0, BC_CLEAR = 0, BCmortality = 0,
+      BCreleaseNH = 0, BDpopn = 0, BOpopn = 0, BCgrazeTot = 0;
   
   /* Define benthic bacteria names */
   double   avail_BB = 0, hO_BB = 0, BBgrowth = 0, BBuptakeDL = 0, BBuptakeDR = 0, BBmortality = 0, BBreleaseNH = 0,
@@ -3137,7 +2877,7 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double d
 
   double   dummy = 0, flux_correct = 0, mL_sp = 0, DivHere = 0;
 
-  int guild = 0, flag_sp = 0, active_sp = 0, predcase_sp = 0, sp = 0, kij = 0;
+  int guild = 0, flag_sp = 0, active_sp = 0, predcase_sp = 0, kij = 0;
 
 	int      max_flux_id = -1;
 	int      flux_model_id = -1;
@@ -3151,41 +2891,8 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double d
   DCbreak = 0;
   DCprodnDR = 0;
 
-
   /* Initialise diagnostic tracer */
-  if(it_count == 1){
-        em->localSed[DiagNGain_i] = 0;
-        em->localSed[DiagNLoss_i] = 0;
-        em->localSed[DiagNFlux_i] = 0;
-  }
-
-  /* Initalise consumption, catch, detritus and nutrient flow arrays */
-  for(guild=0; guild<nprey_id; guild++){
-        PREYinfo[guild] = 0;
-        bm->INVERT_PREYeaten[guild] = 0.0;
-        if(it_count == 1)
-            bm->INVERT_PREYeatenGlobal[sed_id][guild] = 0.0;
-  }
-
-  if(it_count == 1){
-    for(guild=0; guild<K_num_global_nonliving; guild++){
-        for(kij=0; kij<epi_id; kij++){
-            bm->NutsProdGlobal[sed_id][kij][guild] = 0.0;
-            bm->NutsLostGlobal[sed_id][kij][guild] = 0.0;
-            bm->DetritusProdGlobal[sed_id][kij][guild] = 0.0;
-            bm->DetritusLostGlobal[sed_id][kij][guild] = 0.0;
-        }
-    }
-  }
-
-  for(guild=0; guild<K_num_global_nonliving; guild++){
-    for(kij=0; kij<epi_id; kij++){
-        bm->NutsProd[kij][guild] = 0.0;
-        bm->NutsLost[kij][guild] = 0.0;
-        bm->DetritusProd[kij][guild] = 0.0;
-        bm->DetritusLost[kij][guild] = 0.0;
-    }
-  }
+  initialiseEcologyArrays(bm, sed_id, it_count);
 
   if(verbose > 1)
         fprintf(llogfp,"Sediment processes running now (it_count = %d)\n", it_count);
@@ -3280,33 +2987,8 @@ light-limitation factor hI, and a nutrient limitation factor, hN.
 Nutrient limitation allows for N or Si limitation and calculate uptake of NO3, NH4
 **/
     guild = MBguild_id;
-    flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-    if(flag_sp){
-        Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, MB, DIN, NH, NO, Si,
-            Fe, KN_MB, KS_MB, KF_MB, IRR, KI_MB, OPT_IRR_MB, mum_MB, 1.0, KLYS_MB, 0, 0, 0,
-            &MBgrowth, &MBuptakeNH, &MBuptakeNO, &MBuptakeSi, &MBuptakeFe, &MBlysis, &MBmortality, &dummy, &dummy);
-        bm->NutsLost[sed_id][NH_id] += MBuptakeNH;
-        bm->NutsLost[sed_id][NO_id] += MBuptakeNO;
-        bm->NutsLost[sed_id][Si_id] += MBuptakeSi;
-        bm->NutsLost[sed_id][Fe_id] += MBuptakeFe;
-        bm->DetritusProd[sed_id][DLdet_id] += MBmortality + MBlysis;
-
-        chl_MB = MB;
-
-        /* Diagnostic information storage */
-        bm->DebugInfo[guild][sed_id][DiagnostNHsed_id] = -MBuptakeNH;
-        bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = MBlysis + MBmortality;
-
-    } else {
-        MBgrowth = 0.0;
-        MBuptakeNH = 0.0;
-        MBuptakeNO = 0.0;
-        MBuptakeSi = 0.0;
-        MBuptakeFe = 0.0;
-        MBmortality = 0.0;
-        MBlysis = 0.0;
-        chl_MB = 0.0;
-    }
+	doPrimaryProduction(bm, MBguild_id,bm->flagnut, MB, DIN, NH, NO, Si, Fe, KN_MB, KS_MB, 
+		 KF_MB, IRR, KI_MB, OPT_IRR_MB, mum_MB, KLYS_MB, &MBgrowth, &chl_MB, &MBlysis, llogfp);
 
 /**
 Natural Mortality
@@ -3387,51 +3069,29 @@ depth or oxygen is too low.
     active_sp = (int)(bm->SP_prms[guild][active_id]);
     predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
     if(flag_sp && active_sp){
+
+		 if( (int)(bm->SP_prms[guild][predcase_id]) == 3 )  
+			quit("Invalid predcase for %s\n", bm->spNAME[guild]);
+
         if( flagBOlim )
             BOpopn = max(small, BO * (1.0 - BO / (BOmax * (area_flat + area_soft) + small)));
         else
             BOpopn = BO;
 
         hO_BO = Oxygen(bm->O2case, O2, KO2_BO, KO2LIM_BO, mD_BO);
-        
         Prey_Avail(guild, BO, BD, BC, MB, DL, DR, DC, KDEP_BO, 1.0, 1.0, 1.0, PREYinfo, &avail_BB);
-                
-        if( predcase_sp == 3 )  
-            quit("Invalid predcase for BO\n");
-        else  /* All other feeding regimes. The term (1. - BO / BOmax) is a crowding term to limit
-            the total population size that benthic deposit feeders can grow to, as they are
-            restricted to the oxygenated zone and so have a limited habitat */
-            Eat(bm, llogfp, predcase_sp, guild, 0, BOpopn, &BO_CLEAR, C_BO*hO_BO, mum_BO, KL_BO, KU_BO, 
-              vl_BO, ht_BO, E_BO, 0.0, EDL_BO, EDR_BO, 1.0, inv_feed_while_spawn, inv_spawn_now, 
-              inv_mat_pcnt, PREYinfo, GRAZEinfo, &BOgrazeLive);
 
-        for(sp=0; sp<nprey_id; sp++){
-            bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-        }
-
-        Invert_Activities(bm, llogfp, guild, BO, E_BO, EDL_BO, EDR_BO, 0, 0, BB_DL, BB_DR,
-            0, avail_BB * p_BBben, (1.0 - hO_BO) * mO_BO, BOgrazeLive, 
-            FDM_BO, FDG_BO, FDGDL_BO, FDGDR_BO, FDL_benth, 0.0, 0.0, DL, DR, PREYinfo, GRAZEinfo,
-            &BOgrazeTot, &BOgrowth, &BOreleaseNH, &BOprodnDL, &BOprodnDR, &BOmortality, smLayerThick);
-
-        bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
-        bm->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
-        bm->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[DLsedinv_id];
-        bm->DetritusProd[sed_id][DLdet_id] += BOprodnDL;
-        bm->DetritusProd[sed_id][DRdet_id] += BOprodnDR;
-        bm->NutsProd[sed_id][NH_id] += BOreleaseNH;
-                        
-        /* Diagnostic information storage */
-        bm->DebugInfo[guild][sed_id][DiagnostNHsed_id] = BOreleaseNH;
-        bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = BOprodnDL - GRAZEinfo[DLsedinv_id];
-        bm->DebugInfo[guild][sed_id][DiagnostDRsed_id] = BOprodnDR - GRAZEinfo[DRsedinv_id];
-
-    } else {
-        BOgrazeTot = 0.0;
-        BOgrowth = 0.0;
-        BOmortality = 0.0;
-        BOreleaseNH = 0.0;
-    }
+		invertGrazeSed(bm, guild,llogfp, FALSE, FALSE, FALSE, 0, BOpopn, BO, &BO_CLEAR, C_BO*hO_BO, mum_BO,
+					bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_BO, ht_BO, bm->SP_prms[guild][E1_id],
+					0.0, bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], 0, 0,
+					BB_DL, BB_DR, 0, avail_BB * p_BBben,
+					(1.0 - hO_BO) * mO_BO, &BOgrazeLive, FDL_benth,
+					0, 0, DL, DR,  PREYinfo,
+					GRAZEinfo,   &BOgrazeTot, &BOgrowth,
+					&BOreleaseNH, 
+					&BOmortality, smLayerThick, 
+					dummy, VERTinfo, inv_mat_pcnt, inv_feed_while_spawn, inv_spawn_now, predcase_sp);
+	}
 
     /** Benthic deposit feeders **/
     if(it_count == 1){
@@ -3440,6 +3100,10 @@ depth or oxygen is too low.
         active_sp = (int)(bm->SP_prms[guild][active_id]);
         predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
         if(flag_sp && active_sp){
+
+			if( predcase_sp == 3 )  
+                quit("Invalid predcase for BD\n");
+
             if( flagBDlim )
                 BDpopn = max(small, BD * (1.0 - BD / (BDmax * (area_flat + area_soft) + small)));
             else
@@ -3447,54 +3111,17 @@ depth or oxygen is too low.
 
             hO_BD = Oxygen(bm->O2case, O2, KO2_BD, KO2LIM_BD, mD_BD);
             Prey_Avail(guild, BO, BD, BC, MB, DL, DR, DC, KDEP_BD, 1.0, 1.0, 1.0, PREYinfo, &avail_BB);
-        
-            if( predcase_sp == 3 )  
-                quit("Invalid predcase for BD\n");
-            else  /* All other feeding regimes. The term (1. - BD / BDmax) is a crowding term to limit
-                the total population size that benthic deposit feeders can grow to, as they are
-                restricted to the oxygenated zone and so have a limited habitat */
-                Eat(bm, llogfp, predcase_sp, guild, 0, BDpopn, &BD_CLEAR, C_BD*hO_BD, mum_BD, KL_BD, KU_BD, 
-                    vl_BD, ht_BD, E_BD, 0.0, EDL_BD, EDR_BD, 1.0, inv_feed_while_spawn, inv_spawn_now, 
-                    inv_mat_pcnt, PREYinfo, GRAZEinfo, &BDgrazeLive);
 
-            for(sp=0; sp<nprey_id; sp++){
-                bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-                bm->INVERT_PREYeatenGlobal[sed_id][sp] += GRAZEinfo[sp];
-            }
-
-            BDgrazeDC = GRAZEinfo[DCsedinv_id];
-            BDgrazeLive += BDgrazeDC;
-
-            Invert_Activities(bm, llogfp, guild, BD, E_BD, EDL_BD, EDR_BD, 0, 0, BB_DL, BB_DR,
-                0, avail_BB * p_BBben, (1.0 - hO_BD) * mO_BD, BDgrazeLive, 
-                FDM_BD, FDG_BD, FDGDL_BD, FDGDR_BD, FDL_benth, 0.0, 0.0, DL, DR, PREYinfo, 
-                GRAZEinfo, &BDgrazeTot, &BDgrowth, &BDreleaseNH, &BDprodnDL, &BDprodnDR, &BDmortality, smLayerThick);
-
-            bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
-            bm->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
-            bm->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[DLsedinv_id];
-            bm->DetritusProd[sed_id][DLdet_id] += BDprodnDL;
-            bm->DetritusProd[sed_id][DRdet_id] += BDprodnDR;
-            bm->NutsProd[sed_id][NH_id] += BDreleaseNH;
-            
-            /* Update global fluxes */
-            bm->INVERT_PREYeatenGlobal[sed_id][BBinv_id] += GRAZEinfo[BBinv_id];
-            bm->DetritusLostGlobal[sed_id][sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
-            bm->DetritusLostGlobal[sed_id][sed_id][DLdet_id] += GRAZEinfo[DLsedinv_id];
-            bm->DetritusProdGlobal[sed_id][sed_id][DLdet_id] += BDprodnDL;
-            bm->DetritusProdGlobal[sed_id][sed_id][DRdet_id] += BDprodnDR;
-            bm->NutsProdGlobal[sed_id][sed_id][NH_id] += BDreleaseNH;
-                        
-            /* Diagnostic information storage */
-            bm->DebugInfo[guild][sed_id][DiagnostNHsed_id] = BDreleaseNH;
-            bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = BDprodnDL - GRAZEinfo[DLsedinv_id];
-            bm->DebugInfo[guild][sed_id][DiagnostDRsed_id] = BDprodnDR - GRAZEinfo[DRsedinv_id];
-
-        } else {
-            BDgrazeTot = 0.0;
-            BDgrowth = 0.0;
-            BDmortality = 0.0;
-            BDreleaseNH = 0.0;
+			invertGrazeSed(bm, guild, llogfp, FALSE, TRUE, FALSE, 0, BDpopn, BD, &BD_CLEAR, C_BD*hO_BD, mum_BD,
+				bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_BD, ht_BD, bm->SP_prms[guild][E1_id],
+					0.0, bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], 0, 0,
+					BB_DL, BB_DR, 0, avail_BB * p_BBben, 
+					(1.0 - hO_BD) * mO_BD, &BDgrazeLive, FDL_benth,
+					0, 0, DL, DR,  PREYinfo,
+					GRAZEinfo,   &BDgrazeTot, &BDgrowth,
+					&BDreleaseNH, 
+					&BDmortality, smLayerThick, 
+					dummy, VERTinfo, inv_mat_pcnt, inv_feed_while_spawn, inv_spawn_now, predcase_sp);
         }
 
         /** Carnivorous infauna **/
@@ -3504,55 +3131,23 @@ depth or oxygen is too low.
         predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 
         if(flag_sp && active_sp){
+			if( predcase_sp == 3 )  
+                quit("Invalid predcase for BC\n");
 
             hO_BC = Oxygen(bm->O2case, O2, KO2_BC, KO2LIM_BC, mD_BC);
             Prey_Avail(guild, BO, BD, BC, MB, DL, DR, DC, KDEP_BC, 1.0, 1.0, 1.0, PREYinfo, &avail_BB);
-        
-            if( predcase_sp == 3 )  
-                quit("Invalid predcase for BC\n");
-            else  /* All other feeding regimes */
-                Eat(bm, llogfp, predcase_sp, guild, 0, BC, &BC_CLEAR, C_BC*hO_BC, mum_BC, KL_BC, KU_BC, 
-                    vl_BC, ht_BC, E_BC, 0.0, 0.0, 0.0, 1.0, inv_feed_while_spawn, inv_spawn_now, 
-                    inv_mat_pcnt, PREYinfo, GRAZEinfo, &BCgrazeLive);
 
-            for(sp=0; sp<nprey_id; sp++){
-                bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-                bm->INVERT_PREYeatenGlobal[sed_id][sp] += GRAZEinfo[sp];
-            }
-
-            BCgrazeDC = GRAZEinfo[DCsedinv_id];
-            BCgrazeLive += BCgrazeDC;
-
-            Invert_Activities(bm, llogfp, guild, BC, E_BC, EDL_BC, EDR_BC, 0, 0, BB_DL, BB_DR,
-                0, avail_BB * p_BBben, (1.0 - hO_BC) * mO_BC, BCgrazeLive, 
-                FDM_BC, FDG_BC, FDGDL_BC, FDGDR_BC, FDL_benth, 0.0, 0.0, DL, DR, PREYinfo, 
-                GRAZEinfo, &BCgrazeTot, &BCgrowth, &BCreleaseNH, &BCprodnDL, &BCprodnDR, &BCmortality, smLayerThick);
-
-            bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
-            bm->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
-            bm->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[DLsedinv_id];
-            bm->DetritusProd[sed_id][DLdet_id] += BCprodnDL;
-            bm->DetritusProd[sed_id][DRdet_id] += BCprodnDR;
-            bm->NutsProd[sed_id][NH_id] += BCreleaseNH;
-            
-            /* Update global fluxes */
-            bm->INVERT_PREYeatenGlobal[sed_id][BBinv_id] += GRAZEinfo[BBinv_id];
-            bm->DetritusLostGlobal[sed_id][sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
-            bm->DetritusLostGlobal[sed_id][sed_id][DLdet_id] += GRAZEinfo[DLsedinv_id];
-            bm->DetritusProdGlobal[sed_id][sed_id][DLdet_id] += BCprodnDL;
-            bm->DetritusProdGlobal[sed_id][sed_id][DRdet_id] += BCprodnDR;
-            bm->NutsProdGlobal[sed_id][sed_id][NH_id] += BCreleaseNH;
-                            
-            /* Diagnostic information storage */
-            bm->DebugInfo[guild][sed_id][DiagnostNHsed_id] = BCreleaseNH;
-            bm->DebugInfo[guild][sed_id][DiagnostDLsed_id] = BCprodnDL - GRAZEinfo[DLsedinv_id];
-            bm->DebugInfo[guild][sed_id][DiagnostDRsed_id] = BCprodnDR - GRAZEinfo[DRsedinv_id];
-
-        } else {
-            BCgrazeTot = 0.0;
-            BCgrowth = 0.0;
-            BCmortality = 0.0;
-        }
+			invertGrazeSed(bm, guild, llogfp, FALSE, TRUE, FALSE, 0, BC, BC, &BC_CLEAR, C_BC*hO_BC, mum_BC,
+				bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_BC, ht_BC, bm->SP_prms[guild][E1_id],
+					0.0, bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], 0, 0,
+					BB_DL, BB_DR, 0, avail_BB * p_BBben, 
+					(1.0 - hO_BC) * mO_BC, &BCgrazeLive, FDL_benth,
+					0, 0, DL, DR,  PREYinfo,
+					GRAZEinfo,   &BCgrazeTot, &BCgrowth,
+					&BCreleaseNH, 
+					&BCmortality, smLayerThick, 
+					dummy, VERTinfo, inv_mat_pcnt, inv_feed_while_spawn, inv_spawn_now, predcase_sp);
+		}
         
 /**
 Bioturbation and Bioiirigation effects of feeding 
@@ -3597,15 +3192,15 @@ mortality are split across DL and NH in the usual way.
             potential_BB = mum_BB * (BB_DL * (1.0 - pow(BB_DL/(XBB_DL * DL),3.0)) 
                 + BB_DR * (1.0 - pow(BB_DR/(XBB_DR * DR),3.0)));
         BBgrowth = max(0.0, potential_BB);
-        BBuptakeDL = BBgrowth * BB_DL / (BB * EDL_BB);
-        BBuptakeDR = BBgrowth * BB_DR / (BB * EDR_BB);
+        BBuptakeDL = BBgrowth * BB_DL / (BB * bm->SP_prms[BBguild_id][E3_id]);
+        BBuptakeDR = BBgrowth * BB_DR / (BB * bm->SP_prms[BBguild_id][E4_id]);
         BBmortality = (mL_sp + (1.0 - hO_BB) * mO_BB) * BB;
-        BBprodnDR = (BBuptakeDL * (1.0 - EDL_BB) + BBmortality * FDM_BB) * FBB_DR;  
-        BBprodnDON = (BBuptakeDL * (1.0 - EDL_BB) + BBuptakeDR * (1.0 - EDR_BB) 
-            + BBmortality * FDM_BB) * FBB_DON * (1.0 - FBB_DR);
-        BBreleaseNH = (BBuptakeDL * (1.0 - EDL_BB)) * (1.0 - FBB_DR - FBB_DON * (1.0 - FBB_DR))
-            + BBuptakeDR * (1.0 - EDR_BB) * (1.0 - FBB_DON * (1.0 - FBB_DR))
-            + BBmortality * (1.0 - FDM_BB * FBB_DR - FDM_BB * FBB_DON * (1.0 - FBB_DR));
+        BBprodnDR = (BBuptakeDL * (1.0 - bm->SP_prms[BBguild_id][E3_id]) + BBmortality * bm->SP_prms[BBguild_id][FDMort_id]) * FBB_DR;  
+        BBprodnDON = (BBuptakeDL * (1.0 - bm->SP_prms[BBguild_id][E3_id]) + BBuptakeDR * (1.0 - bm->SP_prms[BBguild_id][E4_id]) 
+            + BBmortality * bm->SP_prms[BBguild_id][FDMort_id]) * FBB_DON * (1.0 - FBB_DR);
+        BBreleaseNH = (BBuptakeDL * (1.0 - bm->SP_prms[BBguild_id][E3_id])) * (1.0 - FBB_DR - FBB_DON * (1.0 - FBB_DR))
+            + BBuptakeDR * (1.0 - bm->SP_prms[BBguild_id][E4_id]) * (1.0 - FBB_DON * (1.0 - FBB_DR))
+            + BBmortality * (1.0 - bm->SP_prms[BBguild_id][FDMort_id] * FBB_DR - bm->SP_prms[BBguild_id][FDMort_id] * FBB_DON * (1.0 - FBB_DR));
         
         /* Diagnostic information storage */
         bm->DebugInfo[guild][sed_id][DiagnostNHsed_id] = BBreleaseNH;
@@ -4031,65 +3626,6 @@ Diagnostic variables and ecological indicators
    }
 }
 
-/***************************************************************************//*
- * 
- * \brief Function used to update the catch and discard arrays.
- * 
- * 
- * ***************************************************************************/
-void updateCatch
-(
-MSEBoxModel *bm, 
-FILE *llogfp,
-int guild, 
-int maxdeep, 
-int totaldeep, 
-int nz, 
-double tracerValue,
-double *dead,
-double *globalDead,
-double divideValue
- )
-{
-    
-    double tracertoDL;
-    double dummy;
-    int flagimposecatch, guildcat, flag_sp;
-    int nf;
-    
-    
-    flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
-    guildcat = bm->SPtoCATid[guild];
-    flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-    if(flag_sp && ((tracerValue > bm->min_pool) || flagimposecatch)){
-        Fishing_And_Bycatch(bm, llogfp, guild, 0, tracerValue, 0.0, 1.0, bm->FishingResults, 
-            &dummy, &tracertoDL, maxdeep, totaldeep, nz);
-
-        *dead = 0.0;
-        for(nf=0; nf<bm->K_num_fisheries; nf++){
-            if(nf != recfish_id){
-                guildcat = bm->SPtoCATid[guild];
-                bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
-            } else {
-                bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
-            }
-        
-            bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
-            
-            *dead += (bm->FishingResults[nf][Catch_result_id] * wcLayerThick / (bm->cell_vol * bm->dt));
-            *dead += (bm->FishingResults[nf][Discards_result_id]  * wcLayerThick / (bm->cell_vol * bm->dt));   
-        }
-
-        bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += tracertoDL / divideValue; 
-    }
-    else {
-        *dead = 0.0;
-    }
-
-    if(globalDead != NULL)
-        *globalDead = *dead;
-}
-
 /************ EPIBENTHIC MODULE***************************************************************
 
 This module calculates rate of change of tracers due to biogeochemical
@@ -4113,28 +3649,28 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
   double   MB = 0, PL = 0, PS = 0, SG = 0, MA = 0, ZS = 0, DL = 0, DR = 0, NH = 0, NO = 0, IRR = 0, 
 	  BB = 0, BD = 0, BC = 0, BG = 0, BMS = 0, BMD = 0, O2 = 0, ZM = 0, ZL = 0, ZG = 0,
 	  PB = 0, CEP = 0, jCEP = 0, aCEP = 0, DC = 0, BML = 0, DIN = 0, NHs = 0, NOs = 0, DLsed = 0, 
-	  DRsed = 0, DCsed = 0, BFS = 0, BFD = 0, DINs = 0, BFF = 0, jPWN = 0, aPWN = 0, PWN = 0, BO = 0, 
-	  MBsed = 0, PLsed = 0, PSsed = 0, DF = 0, DFsed = 0, Fe = 0;
+	  DRsed = 0, DCsed = 0, BFS = 0, BFD = 0, DINs = 0, jPWN = 0, aPWN = 0, PWN = 0, BO = 0, 
+	  MBsed = 0, PLsed = 0, PSsed = 0, DF = 0, DFsed = 0, Fe = 0, BFF = 0;
 
   /* Define nutrient and primary producer names */
   double   SGgrowth = 0, SGuptakeNH = 0, SGuptakeNO = 0, MAmortality = 0, SGmortality = 0, 
-	  p_MAcover = 0, p_SGcover = 0, MAtoDL = 0, MAdead = 0, SGtoDL = 0, SGdead = 0, MBtoDL = 0, MBdead = 0, 
+	  p_MAcover = 0, p_SGcover = 0,
 	  MAgrowth = 0, MAuptakeNH = 0, MAuptakeNO = 0, p_MBcover = 0, avail_PS = 0, avail_PL = 0, avail_DF = 0;
 
   /* Define Filter feeder names */
-  double   Crwd_Effect = 0, BFStoDL = 0, BFSdead = 0, BFSgrazeTot = 0, BFSgrazeLive = 0, BFStransDR = 0, NumBFS = 0, 
+  double   Crwd_Effect = 0, BFSgrazeTot = 0, BFSgrazeLive = 0, BFStransDR = 0, NumBFS = 0, 
 	   BFSgrowth = 0, BFSmortality = 0, x_BFS = 0, BFSreleaseNH = 0, BFSprodnDL = 0, hO_BFS = 0, BFSprodnDR = 0, 
 	   BFDgrazeLive = 0, BFDtransDR = 0, BFD_CLEAR = 0, BFDgrazeTot = 0, NumBFD = 0, BFDgrowth = 0, BFDmortality = 0, 
-	   x_BFD = 0, BFDreleaseNH = 0, BFDprodnDL = 0, BFS_CLEAR = 0, hO_BFD = 0, BFDtoDL = 0, BFDdead = 0, BFDprodnDR = 0, 
-	   p_BFScover = 0, p_BFDcover = 0, p_BFFcover = 0, BFFtoDL = 0, BFFdead = 0, NumBFF = 0, x_BFF = 0,
+	   x_BFD = 0, BFDreleaseNH = 0, BFDprodnDL = 0, BFS_CLEAR = 0, hO_BFD = 0,  BFDprodnDR = 0, 
+	   p_BFScover = 0, p_BFDcover = 0, p_BFFcover = 0,  NumBFF = 0, x_BFF = 0,
 	   BFFgrazeLive = 0, BFFtransDR = 0, BFFgrazeTot = 0, BFFgrowth = 0, BFFmortality = 0, BFFreleaseNH = 0, 
 	   BFFprodnDL = 0, BFFprodnDR = 0, BFSpopn = 0, BFFpopn = 0, BFDpopn = 0;
   
   /* Define macro- and mega-zoobenthos names */
-  double   BMDtoDL = 0, BMDdead = 0, hO_BMS = 0, hO_BMD = 0, BMSgrazeLive = 0, BMSgrowth = 0, BMSgrazeTot = 0,
-	   BMSmortality = 0, BMSreleaseNH = 0, BMSprodnDL = 0, BMSprodnDR = 0, BMStoDL = 0, BMDgrazeFISH = 0,
-	   BMLmortality = 0, BMLgrazeTot = 0, BMSdead = 0, BMLgrazeLive = 0, BMLgrowth = 0, 
-	   hO_BML = 0, BMLreleaseNH = 0, BMLprodnDL = 0, BMLprodnDR = 0, BMLtoDL = 0, BMLdead = 0, 
+  double   hO_BMS = 0, hO_BMD = 0, BMSgrazeLive = 0, BMSgrowth = 0, BMSgrazeTot = 0,
+	   BMSmortality = 0, BMSreleaseNH = 0, BMSprodnDL = 0, BMSprodnDR = 0, BMDgrazeFISH = 0,
+	   BMLmortality = 0, BMLgrazeTot = 0, BMLgrazeLive = 0, BMLgrowth = 0, 
+	   hO_BML = 0, BMLreleaseNH = 0, BMLprodnDL = 0, BMLprodnDR = 0, 
 	   BMDgrazeLive = 0, BMDgrowth = 0, BMDmortality = 0, BMDgrazeTot = 0,
 	   BMDreleaseNH = 0, BMDprodnDL = 0, BMDprodnDR = 0, BMDgrazeDCsed = 0,
 	   BMD_CLEAR = 0, BMS_CLEAR = 0, BML_CLEAR = 0, BMLgrazeFISH = 0, BMSgrazeFISH = 0;
@@ -4153,11 +3689,9 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 
   /* Define herbivorous grazer names */
   double   BG_CLEAR = 0, hO_BG = 0, BGgrazeLive = 0, BGgrowth = 0, BGmortality = 0, BGreleaseNH = 0, BGprodnDL = 0, 
-	  BGprodnDR = 0, BGtoDL = 0, BGdead = 0, BGgrazeTot = 0, BGpopn = 0, BGgrazePSsed = 0, 
+	  BGprodnDR = 0, BGgrazeTot = 0, BGpopn = 0, BGgrazePSsed = 0, 
 	  BGgrazePLsed = 0, BGgrazeDFsed = 0;
-  
-  /* Define infauna names */
-  double   BCtoDL = 0, BCdead = 0, BDtoDL = 0, BDdead = 0;
+
 
   /* Define fish and eating activity names */
   double   avail_fishfood = 0;
@@ -4170,7 +3704,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
   
   /* Define habitat modification names */
   double   end_date = 0, BEDmultA = 0, BEDmultB = 0, BEDstart = 0, BEDperiod = 0, dummy = 0,
-	  depth_scalar = 0, area_hab = 0, sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeSOFT = 0;
+	  depth_scalar = 0, area_hab = 0;
 
   /* Define ecological indicators */
   double   DivHere = 0, InfEpiRatio = 0;
@@ -4185,7 +3719,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 
   int      guild = 0, guildcat = 0, kij = 0, i = 0, now_change = 0, past_change = 0,
 	  flag_sp = 0, active_sp = 0, predcase_sp = 0, sp = 0, nf = 0, flagjuv_sp = 0,
-	  fished_chrt = 0, flagimposecatch = 0;
+	  fished_chrt = 0;
 
   int      max_flux_id = -1;
   int      flux_model_id = -1;
@@ -4199,12 +3733,24 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
   double   inv_mat_pcnt = 0.0;	// As want all to spawn as included in growth for invertebrate pools
   int 		fgIndex, cohort;
 
+  double **dead = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+  double *initialTracerBiomass = AllocInit1DArrayDouble(bm->ntracer, 0.0);
+  double *initialSedBiomass = AllocInit1DArrayDouble(bm->ntracer, 0.0);
+  double *initialEpiBiomass = AllocInit1DArrayDouble(bm->ntracer, 0.0);
+  
+
 	/* Set pointers to sediment and epibenthic cells */
 	
 /*******************************************************************************/
 	/* Set initial tracer values - note vertebrate values are set when
 	   WaterColumnBox are called 
 	*/
+
+  for(i = 0; i < bm->ntracer; i++){
+	initialTracerBiomass[i] = em->localTracer[i];
+	initialSedBiomass[i] = em->localSed[i];
+	initialEpiBiomass[i] = em->localEpi[i];
+  }
 	
 	PL = em->localTracer[Diatom_N_i];
 	PS = em->localTracer[PicoPhytopl_N_i];
@@ -4272,41 +3818,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 	if(verbose > 1)
 		fprintf(llogfp,"Epibenthic processes running now (it_count = %d)\n", it_count);
 	
-	for(guild=0; guild<nvertsp; guild++){
-		for(kij=0; kij<bm->K_num_cohorts; kij++){
-		  	/* Set amount eaten to zero for fish groups (as already used in WaterColumnBox()*/
-			VERTdead[guild][kij] = 0.0;
-			/* Initalise consumption, catch, detritus and nutrient flow arrays */
-			bm->VERT_PREYeaten[guild][kij] = 0.0;
-		}
-	}
-
-	for(guild=0; guild<nprey_id; guild++){
-		PREYinfo[guild] = 0;
-		bm->INVERT_PREYeaten[guild] = 0.0;
-		if(it_count == 1)
-			bm->INVERT_PREYeatenGlobal[epi_id][guild] = 0.0;
-	}
-
-	if(it_count == 1){
-		for(guild=0; guild<K_num_global_nonliving; guild++){
-			for(kij=0; kij<epi_id; kij++){
-				bm->NutsProdGlobal[epi_id][kij][guild] = 0.0;
-				bm->NutsLostGlobal[epi_id][kij][guild] = 0.0;
-				bm->DetritusProdGlobal[epi_id][kij][guild] = 0.0;
-				bm->DetritusLostGlobal[epi_id][kij][guild] = 0.0;
-			}
-		}
-	}
-
-	for(guild=0; guild<K_num_global_nonliving; guild++){
-		for(kij=0; kij<epi_id; kij++){
-			bm->NutsProd[kij][guild] = 0.0;
-			bm->NutsLost[kij][guild] = 0.0;
-			bm->DetritusProd[kij][guild] = 0.0;
-			bm->DetritusLost[kij][guild] = 0.0;
-		}
-	}
+	initialiseEcologyArrays(bm, epi_id, it_count);
 
 	if(bm->debug && ((bm->debug > debug_biom) && (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox) && (bm->which_check < bm->K_num_vert_sp) && (bm->dayt > bm->checkstart))){
 		fprintf(llogfp,"day: %e, box: %d, wclayer %d, ", bm->dayt, bm->current_box, bm->current_layer);
@@ -4374,8 +3886,6 @@ Construct PREYinfo vector (for use in Eat()
 		}
 	}
 
-
-
 /********************** FISHERIES PROCESSES ********************************/
 /***
 Fishing and induced incidental mortality on invertebrates and benthic primary producers.
@@ -4384,72 +3894,31 @@ Note that pelagic invertebrates and all vertebrate fisheries and bycatch are dea
 with in WaterColumn(). 
 ***/
 	if(bm->flag_fisheries_on && (it_count == 1)){
-/**
-Pelagic invertebrate fisheries and bycatch
-**/
-		/* Shallow benthic filter feeders */
-		guild = BFSguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, BFS, &BFSdead, &BFSdeadglobal, smLayerThick);
 
-		/* Other benthic filter feeders */
-		guild = BFFguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, BFF, &BFFdead, &BFFdeadglobal, smLayerThick);
+		/**
+		Pelagic invertebrate fisheries and bycatch
+		**/
+		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+			if(FunctGroupArray[fgIndex].isVertebrate == FALSE){
+				if(FunctGroupArray[fgIndex].isHarvested == TRUE){
+					
+					switch(FunctGroupArray[fgIndex].habitat_type){
+						case SED:
+							updateCatch(bm, llogfp, fgIndex, 0, maxdeep, totaldeep, nz, initialSedBiomass[FunctGroupArray[fgIndex].totNTracers[0]], 
+								&dead[fgIndex][adult_id], &em->deadGlobal[fgIndex][adult_id],  1.0, 1.0);
+							break;
+						case EPIFAUNA:
+							updateCatch(bm, llogfp, fgIndex, 0, maxdeep, totaldeep, nz, initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[0]], 
+								&dead[fgIndex][adult_id], &em->deadGlobal[fgIndex][adult_id],smLayerThick, wcLayerThick);
+							break;
 
-		/* Deep benthic filter feeders */
-		guild = BFDguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, BFD, &BFDdead, &BFDdeadglobal, smLayerThick);
-
-		/* Benthic grazers */
-		guild = BGguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, BG, &BGdead,  NULL, smLayerThick);
-        
-		/* Megazoobenthos */
-		guild = BMLguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, BML, &BMLdead, NULL, smLayerThick);
-
-		/* Shallow macrozoobenthos */        
-		guild = BMSguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, BMS, &BMSdead, NULL, smLayerThick);
-
-		/* Deep macrozoobenthos */
-		guild = BMDguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, BMD, &BMDdead,  NULL, smLayerThick);
-
-		/* Microphytobenthos */
-		guild = MBguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, MB, &MBdead, NULL, 1.0);       
-
-		/* Carnivorous infauna */
-		guild = BCguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, BC, &BCdead, NULL, 1.0);        
-
-		/* Deposit feeders */
-		guild = BDguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, BD, &BDdead, NULL, 1.0);
-        
-		/* Macroalgae */
-		guild = MAguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, MA, &MAdead, &MAdeadglobal, smLayerThick);
-
-		/* Seagrass */
-		guild = SGguild_id;
-        updateCatch(bm, llogfp, guild, maxdeep, totaldeep, nz, SG, &SGdead, &SGdeadglobal, smLayerThick);
-        
-	} else {
-
-		/* Reset if no fishing on or at finer time scale */
-		BFSdead = 0.0;
-		BFFdead = 0.0;
-		BFDdead = 0.0;
-		BGdead = 0.0;
-		BMLdead = 0.0;
-		BMSdead = 0.0;
-		BMDdead = 0.0;
-		MBdead = 0.0;
-		BCdead = 0.0;
-		BDdead = 0.0;
-		MAdead = 0.0;
-		SGdead = 0.0;
+						case WC:
+							//do nothing.
+							break;
+					}					
+				}
+			}
+		}
 	}
 
 /****************************** ECOLOGICAL INDICATORS *******************************/
@@ -4554,13 +4023,8 @@ Use global surf_stress as proxy containing errosion rates.
 	guild = MAguild_id;
 	flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 	if(flag_sp){
-		sp_likeREEF = bm->HABITATlike[guild][0][REEFcover_id];
-		sp_likeFLAT = bm->HABITATlike[guild][0][FLATcover_id];
-		sp_likeSOFT = bm->HABITATlike[guild][0][SOFTcover_id];
 
-		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
-			sp_likeFLAT * area_flat * BED_scale[flat_id] + 
-			sp_likeSOFT * area_soft * BED_scale[soft_id];
+		area_hab = getAreaHab(bm, guild, 0);
 
 		Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, MA, DIN, NH, NO, 0, 0,
 			KN_MA, 1, 1, IRR, KI_MA, 1, mum_MA, 1.0, 0, mS_MA * surf_stress, MAmax, 
@@ -4593,17 +4057,13 @@ here by including a mortality term proportional to water column DIN.
 	guild = SGguild_id;
 	flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 	if(flag_sp){
-		sp_likeREEF = bm->HABITATlike[guild][0][REEFcover_id];
-		sp_likeFLAT = bm->HABITATlike[guild][0][FLATcover_id];
-		sp_likeSOFT = bm->HABITATlike[guild][0][SOFTcover_id];
-
-		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
-			sp_likeFLAT * area_flat * BED_scale[flat_id] + 
-			sp_likeSOFT * area_soft * BED_scale[soft_id];
+		
+		area_hab = getAreaHab(bm, guild, 0);
 
 		Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, SG, DINs, NHs, NOs, 0, 0, 
 			KN_SG, 1, 1, IRR, KI_SG, 1, mum_SG, 1.0, 0, mS_SG * DIN, SGmax, 
 			area_hab, &SGgrowth, &SGuptakeNH, &SGuptakeNO, &dummy, &dummy, &dummy, &SGmortality, &dummy, &dummy);
+
 		bm->NutsLost[sed_id][NH_id] += SGuptakeNH / (smLayerThick * sporosity);
 		bm->NutsLost[sed_id][NO_id] += SGuptakeNO / (smLayerThick * sporosity);
 		bm->DetritusProd[sed_id][DLdet_id] += SGmortality / smLayerThick;
@@ -4655,13 +4115,8 @@ efficiency on detritus. It follows that:
 	active_sp = (int)(bm->SP_prms[guild][active_id]);
 	predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 	if(flag_sp && active_sp && (current_depth >= Bmaxdepth)){
-		sp_likeREEF = bm->HABITATlike[guild][0][REEFcover_id];
-		sp_likeFLAT = bm->HABITATlike[guild][0][FLATcover_id];
-		sp_likeSOFT = bm->HABITATlike[guild][0][SOFTcover_id];
 
-		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
-			sp_likeFLAT * area_flat * BED_scale[flat_id] + 
-			sp_likeSOFT * area_soft * BED_scale[soft_id];
+		area_hab = getAreaHab(bm, guild, 0);
 
 		if(!flagBFlim){
 			BFSpopn = max(small, BFS * (1.0 - BFS / (BFSmax * area_hab + small)));
@@ -4683,7 +4138,7 @@ efficiency on detritus. It follows that:
 			quit("Invalid predcase for BFS\n");
 		else  /* All other feeding regimes */
 			Eat(bm, llogfp, predcase_sp, guild, 0, BFSpopn, &BFS_CLEAR, C_BFS*hO_BFS*Crwd_Effect, mum_BFS, 
-				KL_BFS, KU_BFS, vl_BFS, ht_BFS, E_BFS, E_BFS, EDL_BFS, 0.0, KDEP_BFS, inv_feed_while_spawn,
+				bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_BFS, ht_BFS, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], 0.0, KDEP_BFS, inv_feed_while_spawn,
 				inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BFSgrazeLive);
 
 		for(sp=0; sp<nprey_id; sp++){
@@ -4699,9 +4154,9 @@ efficiency on detritus. It follows that:
 		labile detritus. There are different fractions for feeding on labile detritus.
 		**/
 
-		Invert_Activities(bm, llogfp, guild, BFS, E_BFS, EDL_BFS, EDR_BFS, PB_DL, PB_DR, BB_DL, BB_DR,
+		Invert_Activities(bm, llogfp, guild, BFS, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, BB_DL, BB_DR,
 			p_PBben, avail_BB * p_BBben, (1.0 - hO_BFS) * mO_BFS, BFSgrazeLive,
-			FDM_BFS, FDG_BFS, FDGDL_BFS, FDGDR_BFS, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
+			FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
 			PREYinfo, GRAZEinfo, &BFSgrazeTot, &BFSgrowth, &BFSreleaseNH, &BFSprodnDL, 
 			&BFSprodnDR, &BFSmortality, KDEP_BFS);
 
@@ -4735,13 +4190,8 @@ efficiency on detritus. It follows that:
 	active_sp = (int)(bm->SP_prms[guild][active_id]);
 	predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 	if(flag_sp && active_sp && (current_depth <= Bmindepth)){
-		sp_likeREEF = bm->HABITATlike[guild][0][REEFcover_id];
-		sp_likeFLAT = bm->HABITATlike[guild][0][FLATcover_id];
-		sp_likeSOFT = bm->HABITATlike[guild][0][SOFTcover_id];
 
-		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
-			sp_likeFLAT * area_flat * BED_scale[flat_id] + 
-			sp_likeSOFT * area_soft * BED_scale[soft_id];
+		area_hab = getAreaHab(bm, guild, 0);
 
 		if(!flagBFlim){
 			BFFpopn = max(small, BFF * (1.0 - BFF / (BFFmax * area_hab + small)));
@@ -4763,7 +4213,7 @@ efficiency on detritus. It follows that:
 			quit("Invalid predcase for BFF\n");
 		else  /* All other feeding regimes */
 			Eat(bm, llogfp, predcase_sp, guild, 0, BFFpopn, &BFF_CLEAR, C_BFF*hO_BFF*Crwd_Effect, mum_BFF, 
-				KL_BFF, KU_BFF, vl_BFF, ht_BFF, E_BFF, E_BFF, EDL_BFF, 0.0, KDEP_BFF, inv_feed_while_spawn,
+				bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_BFF, ht_BFF, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], 0.0, KDEP_BFF, inv_feed_while_spawn,
 				inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BFFgrazeLive);
 
 		for(sp=0; sp<nprey_id; sp++){
@@ -4773,9 +4223,9 @@ efficiency on detritus. It follows that:
 		/** BFF also take up DR, leading to transfer to the sediment bed  **/
 		BFFtransDR  = DR * BFF_CLEAR;
 
-		Invert_Activities(bm, llogfp, guild, BFF, E_BFF, EDL_BFF, EDR_BFF, PB_DL, PB_DR, BB_DL, BB_DR,
+		Invert_Activities(bm, llogfp, guild, BFF, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, BB_DL, BB_DR,
 			p_PBben, avail_BB * p_BBben, (1.0 - hO_BFF) * mO_BFF, BFFgrazeLive,
-			FDM_BFF, FDG_BFF, FDGDL_BFF, FDGDR_BFF, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
+			FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
 			PREYinfo, GRAZEinfo, &BFFgrazeTot, &BFFgrowth, &BFFreleaseNH, &BFFprodnDL, 
 			&BFFprodnDR, &BFFmortality, KDEP_BFF);
 
@@ -4810,13 +4260,8 @@ efficiency on detritus. It follows that:
 	active_sp = (int)(bm->SP_prms[guild][active_id]);
 	predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
 	if(flag_sp && active_sp && (current_depth <= Bmindepth)){
-		sp_likeREEF = bm->HABITATlike[guild][0][REEFcover_id];
-		sp_likeFLAT = bm->HABITATlike[guild][0][FLATcover_id];
-		sp_likeSOFT = bm->HABITATlike[guild][0][SOFTcover_id];
 
-		area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
-			sp_likeFLAT * area_flat * BED_scale[flat_id] + 
-			sp_likeSOFT * area_soft * BED_scale[soft_id];
+		area_hab = getAreaHab(bm, guild, 0);
 
 		if(!flagBFlim){
 			BFDpopn = max(small, BFD * (1.0 - BFD / (BFDmax * area_hab + small)));
@@ -4838,7 +4283,7 @@ efficiency on detritus. It follows that:
 			quit("Invalid predcase for BFD\n");
 		else  /* All other feeding regimes */
 			Eat(bm, llogfp, predcase_sp, guild, 0, BFDpopn, &BFD_CLEAR, C_BFD*hO_BFD*Crwd_Effect, mum_BFD, 
-				KL_BFD, KU_BFD, vl_BFD, ht_BFD, E_BFD, E_BFD, EDL_BFD, 0.0, KDEP_BFD, inv_feed_while_spawn,
+				bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_BFD, ht_BFD, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], 0.0, KDEP_BFD, inv_feed_while_spawn,
 				inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BFDgrazeLive);
 
 		for(sp=0; sp<nprey_id; sp++){
@@ -4848,9 +4293,9 @@ efficiency on detritus. It follows that:
 		/** BFD also take up DR, leading to transfer to the sediment bed  **/
 		BFDtransDR  = DR * BFD_CLEAR;
 
-		Invert_Activities(bm, llogfp, guild, BFD, E_BFD, EDL_BFD, EDR_BFD, PB_DL, PB_DR, BB_DL, BB_DR,
+		Invert_Activities(bm, llogfp, guild, BFD, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, BB_DL, BB_DR,
 			p_PBben, avail_BB * p_BBben, (1.0 - hO_BFD) * mO_BFD, BFDgrazeLive,
-			FDM_BFD, FDG_BFD, FDGDL_BFD, FDGDR_BFD, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
+			FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
 			PREYinfo, GRAZEinfo, &BFDgrazeTot, &BFDgrowth, &BFDreleaseNH, &BFDprodnDL, 
 			&BFDprodnDR, &BFDmortality, KDEP_BFD);
 
@@ -4897,7 +4342,7 @@ efficiency on detritus. It follows that:
 				PREYinfo[availfish_id] = avail_fishfood;
 
 				Eat(bm, llogfp, predcase_sp, guild, 0, BML, &BML_CLEAR, C_BML*hO_BML, mum_BML, 
-					KL_BML, KU_BML, vl_BML, ht_BML, E_BML, 0.0, EDL_BML, 0.0, KDEP_BML, 
+					bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_BML, ht_BML, bm->SP_prms[guild][E1_id], 0.0,  bm->SP_prms[guild][E3_id], 0.0, KDEP_BML, 
 					inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BMLgrazeLive);
 
 				BMLgrazeFISH = GRAZEinfo[availfish_id];
@@ -4910,9 +4355,9 @@ efficiency on detritus. It follows that:
 				bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 			}
 
-			Invert_Activities(bm, llogfp, guild, BML, E_BML, EDL_BML, EDR_BML, PB_DL, PB_DR, BB_DL, BB_DR,
+			Invert_Activities(bm, llogfp, guild, BML, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, BB_DL, BB_DR,
 				p_PBben, avail_BB * p_BBben, (1.0 - hO_BML) * mO_BML, BMLgrazeLive,
-				FDM_BML, FDG_BML, FDGDL_BML, FDGDR_BML, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
+				FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
 				PREYinfo, GRAZEinfo, &BMLgrazeTot, &BMLgrowth, &BMLreleaseNH, &BMLprodnDL, 
 				&BMLprodnDR, &BMLmortality, KDEP_BML);
 
@@ -4967,7 +4412,7 @@ efficiency on detritus. It follows that:
 				PREYinfo[availfish_id] = avail_fishfood;
 
 				Eat(bm, llogfp, predcase_sp, guild, 0, BMS, &BMS_CLEAR, C_BMS*hO_BMS, mum_BMS, 
-					KL_BMS, KU_BMS, vl_BMS, ht_BMS, E_BMS, E_BMS, EDL_BMS, 0.0, KDEP_BMS, 
+					bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_BMS, ht_BMS, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], 0.0, KDEP_BMS, 
 					inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BMSgrazeLive);
 
 				BMSgrazeFISH = GRAZEinfo[availfish_id];
@@ -4980,9 +4425,9 @@ efficiency on detritus. It follows that:
 				bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 			}
 
-			Invert_Activities(bm, llogfp, guild, BMS, E_BMS, EDL_BMS, EDR_BMS, PB_DL, PB_DR, BB_DL, BB_DR,
+			Invert_Activities(bm, llogfp, guild, BMS, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, BB_DL, BB_DR,
 				p_PBben, avail_BB * p_BBben, (1.0 - hO_BMS) * mO_BMS, BMSgrazeLive,
-				FDM_BMS, FDG_BMS, FDGDL_BMS, FDGDR_BMS, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
+				FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
 				PREYinfo, GRAZEinfo, &BMSgrazeTot, &BMSgrowth, &BMSreleaseNH, &BMSprodnDL, 
 				&BMSprodnDR, &BMSmortality, KDEP_BMS);
 
@@ -5037,7 +4482,7 @@ efficiency on detritus. It follows that:
 				PREYinfo[availfish_id] = avail_fishfood;
 
 				Eat(bm, llogfp, predcase_sp, guild, 0, BMD, &BMD_CLEAR, C_BMD*hO_BMD, mum_BMD, 
-					KL_BMD, KU_BMD, vl_BMD, ht_BMD, E_BMD, E_BMD, EDL_BMD, 0.0, KDEP_BMD, 
+					bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_BMD, ht_BMD, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], 0.0, KDEP_BMD, 
 					inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BMDgrazeLive);
 
 				BMDgrazeFISH = GRAZEinfo[availfish_id];
@@ -5052,9 +4497,9 @@ efficiency on detritus. It follows that:
 			BMDgrazeDCsed = GRAZEinfo[DCsedinv_id];
 			BMDgrazeLive += BMDgrazeDCsed;
 			
-			Invert_Activities(bm, llogfp, guild, BMD, E_BMD, EDL_BMD, EDR_BMD, PB_DL, PB_DR, BB_DL, BB_DR,
+			Invert_Activities(bm, llogfp, guild, BMD, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, BB_DL, BB_DR,
 				p_PBben, avail_BB * p_BBben, (1.0 - hO_BMD) * mO_BMD, BMDgrazeLive,
-				FDM_BMD, FDG_BMD, FDGDL_BMD, FDGDR_BMD, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
+				FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
 				PREYinfo, GRAZEinfo, &BMDgrazeTot, &BMDgrowth, &BMDreleaseNH, &BMDprodnDL, 
 				&BMDprodnDR, &BMDmortality, KDEP_BMD);
 
@@ -5131,7 +4576,7 @@ efficiency on detritus. It follows that:
 			the total population size that benthic deposit feeders can grow to, as they are
 			restricted to the oxygenated zone and so have a limited habitat  */
 				Eat(bm, llogfp, predcase_sp, guild, 0, BGpopn, &BG_CLEAR, C_BG*hO_BG, mum_BG, 
-					KL_BG, KU_BG, vl_BG, ht_BG, 0.0, E_BG, EDL_BG, 0.0, KDEP_BG, 
+					bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_BG, ht_BG, 0.0, bm->SP_prms[guild][E1_id],  bm->SP_prms[guild][E3_id], 0.0, KDEP_BG, 
 					inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BGgrazeLive);
 
 			for(sp=0; sp<nprey_id; sp++){
@@ -5146,9 +4591,9 @@ efficiency on detritus. It follows that:
 			BGgrazePLsed = GRAZEinfo[PLinv_id];
 			BGgrazeLive += BGgrazePSsed + BGgrazeDFsed + BGgrazePLsed;
 			
-			Invert_Activities(bm, llogfp, guild, BG, E_BG, EDL_BG, EDR_BG, PB_DL, PB_DR, BB_DL, BB_DR,
+			Invert_Activities(bm, llogfp, guild, BG, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, BB_DL, BB_DR,
 				p_PBben, avail_BB * p_BBben, (1.0 - hO_BG) * mO_BG, BGgrazeLive,
-				FDM_BG, FDG_BG, FDGDL_BG, FDGDR_BG, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
+				FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
 				PREYinfo, GRAZEinfo, &BGgrazeTot, &BGgrowth, &BGreleaseNH, &BGprodnDL, 
 				&BGprodnDR, &BGmortality, KDEP_BG);
 
@@ -5229,8 +4674,8 @@ Cephalopods (squid)
 					Avail_Fish(bm, llogfp, guild, 0, bm->jCEP_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 0, jCEP, &CEP_CLEAR, C_jCEP, mum_jCEP, KL_CEP, KU_CEP, 
-						vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 0, jCEP, &CEP_CLEAR, C_jCEP, mum_jCEP, bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id],
+						vl_CEP, ht_CEP, bm->SP_prms[guild][E1_id], 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
 						CEP_mat_pcnt, PREYinfo, GRAZEinfo, &jCEPgrazeLive);
 
 					jCEPgrazeFISH = GRAZEinfo[availfish_id];
@@ -5241,8 +4686,8 @@ Cephalopods (squid)
 						bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
 					}
 
-					Invert_Activities(bm, llogfp, guild, jCEP, E_CEP, EDL_CEP, EDR_CEP, PB_DL, PB_DR, 0, 0,
-						p_PBwc, 0, 0, jCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP, 
+					Invert_Activities(bm, llogfp, guild, jCEP, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, 0, 0,
+						p_PBwc, 0, 0, jCEPgrazeLive,  
 						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &jCEPgrazeTot, 
 						&jCEPgrowth, &jCEPreleaseNH, &jCEPprodnDL, &jCEPprodnDR, &jCEPmortality, wcLayerThick);
 
@@ -5283,8 +4728,8 @@ Cephalopods (squid)
 					Avail_Fish(bm, llogfp, guild, 1, bm->CEP_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 1, aCEP, &CEP_CLEAR, C_CEP, mum_CEP, KL_CEP, KU_CEP, 
-						vl_CEP, ht_CEP, E_CEP, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 1, aCEP, &CEP_CLEAR, C_CEP, mum_CEP,bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id],
+						vl_CEP, ht_CEP, bm->SP_prms[guild][E1_id], 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
 						CEP_mat_pcnt, PREYinfo, GRAZEinfo, &aCEPgrazeLive);
 
 					aCEPgrazeFISH = GRAZEinfo[availfish_id];
@@ -5295,8 +4740,8 @@ Cephalopods (squid)
 						bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
 					}
 
-					Invert_Activities(bm, llogfp, guild, aCEP, E_CEP, EDL_CEP, EDR_CEP, PB_DL, PB_DR, 0, 0,
-						p_PBwc, 0, 0, aCEPgrazeLive, FDM_CEP, FDG_CEP, FDGDL_CEP, FDGDR_CEP, 
+					Invert_Activities(bm, llogfp, guild, aCEP, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, 0, 0,
+						p_PBwc, 0, 0, aCEPgrazeLive,   
 						FDL_benth, DL, DR, 0.0, 0.0, PREYinfo, GRAZEinfo, &aCEPgrazeTot, 
 						&aCEPgrowth, &aCEPreleaseNH, &aCEPprodnDL, &aCEPprodnDR, &aCEPmortality, wcLayerThick);
 
@@ -5370,8 +4815,8 @@ Prawns
 					Avail_Fish(bm, llogfp, guild, 0, bm->jPWN_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 0, jPWN, &PWN_CLEAR, C_jPWN, mum_jPWN, KL_PWN, KU_PWN, 
-						vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, KDEP_PWN, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 0, jPWN, &PWN_CLEAR, C_jPWN, mum_jPWN, bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id],
+						vl_PWN, ht_PWN, bm->SP_prms[guild][E1_id], 0.0, 0.0, 0.0, KDEP_PWN, sp_feed_while_spawn, sp_spawn_now, 
 						PWN_mat_pcnt, PREYinfo, GRAZEinfo, &jPWNgrazeLive);
 
 					jPWNgrazeFISH = GRAZEinfo[availfish_id];
@@ -5382,9 +4827,9 @@ Prawns
 						bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 					}
 	
-					Invert_Activities(bm, llogfp, guild, jPWN, E_PWN, EDL_PWN, EDR_PWN, PB_DL, PB_DR, BB_DL, BB_DR,
+					Invert_Activities(bm, llogfp, guild, jPWN, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, BB_DL, BB_DR,
 						p_PBben, avail_BB * p_BBben, 0, jPWNgrazeLive,
-						FDM_PWN, FDG_PWN, FDGDL_PWN, FDGDR_PWN, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
+						FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
 						PREYinfo, GRAZEinfo, &jPWNgrazeTot, &jPWNgrowth, &jPWNreleaseNH, 
 						&jPWNprodnDL, &jPWNprodnDR, &jPWNmortality, smLayerThick);
 
@@ -5433,8 +4878,8 @@ Prawns
 					Avail_Fish(bm, llogfp, guild, 1, bm->PWN_sn, &avail_fishfood, VERTinfo);
 					PREYinfo[availfish_id] = avail_fishfood;
 
-					Eat(bm, llogfp, predcase_sp, guild, 1, aPWN, &PWN_CLEAR, C_PWN, mum_PWN, KL_PWN, KU_PWN, 
-						vl_PWN, ht_PWN, E_PWN, 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
+					Eat(bm, llogfp, predcase_sp, guild, 1, aPWN, &PWN_CLEAR, C_PWN, mum_PWN, bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id],
+						vl_PWN, ht_PWN, bm->SP_prms[guild][E1_id], 0.0, 0.0, 0.0, 1.0, sp_feed_while_spawn, sp_spawn_now, 
 						PWN_mat_pcnt, PREYinfo, GRAZEinfo, &aPWNgrazeLive);
 
 					aPWNgrazeFISH = GRAZEinfo[availfish_id];
@@ -5445,9 +4890,9 @@ Prawns
 						bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 					}
 
-					Invert_Activities(bm, llogfp, guild, aPWN, E_PWN, EDL_PWN, EDR_PWN, PB_DL, PB_DR, BB_DL, BB_DR,
+					Invert_Activities(bm, llogfp, guild, aPWN, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, BB_DL, BB_DR,
 						p_PBben, avail_BB * p_BBben, 0, aPWNgrazeLive,
-						FDM_PWN, FDG_PWN, FDGDL_PWN, FDGDR_PWN, FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
+						FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
 						PREYinfo, GRAZEinfo, &aPWNgrazeTot, &aPWNgrowth, &aPWNreleaseNH, 
 						&aPWNprodnDL, &aPWNprodnDR, &aPWNmortality, smLayerThick);
 
@@ -5617,29 +5062,29 @@ Pelagic attached bacteria in the water column
 Macroalgae 
 **/
 
-	em->epiFlux[Macroalgae_N_i] = MAgrowth - MAmortality - MAdeadglobal 
+	em->epiFlux[Macroalgae_N_i] = MAgrowth - MAmortality -  em->deadGlobal[MAguild_id][adult_id]
 		- bm->INVERT_PREYeaten[MAinv_id];
 
 	bm->DebugFluxInfo[MAguild_id][gain_id] = MAgrowth;
-	bm->DebugFluxInfo[MAguild_id][loss_id] = MAmortality + MAdeadglobal + bm->INVERT_PREYeaten[MAinv_id];
+	bm->DebugFluxInfo[MAguild_id][loss_id] = MAmortality + em->deadGlobal[MAguild_id][adult_id] + bm->INVERT_PREYeaten[MAinv_id];
 
 /**
 Seagrass
 **/
 
-	em->epiFlux[Seagrass_N_i] = SGgrowth - SGmortality - SGdeadglobal
+	em->epiFlux[Seagrass_N_i] = SGgrowth - SGmortality - em->deadGlobal[SGguild_id][adult_id]
 		- bm->INVERT_PREYeaten[SGinv_id];
 
 	bm->DebugFluxInfo[SGguild_id][gain_id] = SGgrowth;
-	bm->DebugFluxInfo[SGguild_id][loss_id] = SGmortality + SGdeadglobal + bm->INVERT_PREYeaten[SGinv_id];
+	bm->DebugFluxInfo[SGguild_id][loss_id] = SGmortality + em->deadGlobal[SGguild_id][adult_id] + bm->INVERT_PREYeaten[SGinv_id];
 
 /**
 Microphytobenthos in the sediment
 **/
-	em->sedFlux[MicroPB_N_i] += - MBdead - bm->INVERT_PREYeaten[MBinv_id];
-	em->sedFlux[MicroPB_S_i] += - MBdead - bm->INVERT_PREYeaten[MBinv_id] * X_SiN;
+	em->sedFlux[MicroPB_N_i] += - dead[MBguild_id][adult_id] - bm->INVERT_PREYeaten[MBinv_id];
+	em->sedFlux[MicroPB_S_i] += - dead[MBguild_id][adult_id] - bm->INVERT_PREYeaten[MBinv_id] * X_SiN;
 
-	bm->DebugFluxInfo[MBguild_id][loss_id] = MBdead + bm->INVERT_PREYeaten[MBinv_id];
+	bm->DebugFluxInfo[MBguild_id][loss_id] = dead[MBguild_id][adult_id] + bm->INVERT_PREYeaten[MBinv_id];
 
 /**
 Bacteria in the sediment
@@ -5652,31 +5097,31 @@ Bacteria in the sediment
 Shallow benthic filter feeders
 **/
 
-	em->epiFlux[Filter_Shallow_N_i] = BFSgrowth - BFSmortality - BFSdeadglobal 
+	em->epiFlux[Filter_Shallow_N_i] = BFSgrowth - BFSmortality - em->deadGlobal[BFSguild_id][adult_id] 
 		- bm->INVERT_PREYeaten[BFSinv_id];
 
 	bm->DebugFluxInfo[BFSguild_id][gain_id] = BFSgrowth;
-	bm->DebugFluxInfo[BFSguild_id][loss_id] = BFSmortality + BFSdeadglobal + bm->INVERT_PREYeaten[BFSinv_id];
+	bm->DebugFluxInfo[BFSguild_id][loss_id] = BFSmortality + em->deadGlobal[BFSguild_id][adult_id] + bm->INVERT_PREYeaten[BFSinv_id];
 
 /**
 Other benthic filter feeders
 **/
-	em->epiFlux[Filter_Other_N_i] = BFFgrowth - BFFmortality - BFFdeadglobal 
+	em->epiFlux[Filter_Other_N_i] = BFFgrowth - BFFmortality - em->deadGlobal[BFFguild_id][adult_id]
 		- bm->INVERT_PREYeaten[BFFinv_id];
 
 
 	bm->DebugFluxInfo[BFFguild_id][gain_id] = BFFgrowth;
-	bm->DebugFluxInfo[BFFguild_id][loss_id] = BFFmortality + BFFdeadglobal + bm->INVERT_PREYeaten[BFFinv_id];
+	bm->DebugFluxInfo[BFFguild_id][loss_id] = BFFmortality + em->deadGlobal[BFFguild_id][adult_id] + bm->INVERT_PREYeaten[BFFinv_id];
 
 /**
 Deep benthic filter feeders
 **/
-	em->epiFlux[Filter_Deep_N_i] = BFDgrowth - BFDmortality - BFDdeadglobal
+	em->epiFlux[Filter_Deep_N_i] = BFDgrowth - BFDmortality - em->deadGlobal[BFDguild_id][adult_id]
 		- bm->INVERT_PREYeaten[BFDinv_id];
 
 
 	bm->DebugFluxInfo[BFDguild_id][gain_id] = BFDgrowth;
-	bm->DebugFluxInfo[BFDguild_id][loss_id] = BFDmortality + BFDdeadglobal + bm->INVERT_PREYeaten[BFDinv_id];
+	bm->DebugFluxInfo[BFDguild_id][loss_id] = BFDmortality + em->deadGlobal[BFDguild_id][adult_id] + bm->INVERT_PREYeaten[BFDinv_id];
 
 /**
 Ammonium in water column
@@ -5807,10 +5252,10 @@ Oxygen in sediment - added here not in PPBIM
 Detrital Si in Sediment
 **/
 	em->sedFlux[Det_Si_i] += (bm->INVERT_PREYeaten[PLinv_id] + bm->INVERT_PREYeaten[MBinv_id] 
-		+ bm->INVERT_PREYeaten[MBwcinv_id] + MBdead) * X_SiN;
+		+ bm->INVERT_PREYeaten[MBwcinv_id] + dead[MBguild_id][adult_id]) * X_SiN;
 
 	bm->DebugFluxInfo[DSisedguild_id][gain_id] = (bm->INVERT_PREYeaten[PLinv_id] + bm->INVERT_PREYeaten[MBinv_id] 
-		+ bm->INVERT_PREYeaten[MBwcinv_id] + MBdead) * X_SiN;
+		+ bm->INVERT_PREYeaten[MBwcinv_id] + dead[MBguild_id][adult_id]) * X_SiN;
 
 	if( it_count == 1){
 /**
@@ -5906,38 +5351,38 @@ Prawns
 Benthic grazers (epifauna)
 **/
 
-		em->epiFlux[Benthic_grazer_N_i] = BGgrowth - BGmortality - BGdead - bm->INVERT_PREYeaten[BGinv_id];
+		em->epiFlux[Benthic_grazer_N_i] = BGgrowth - BGmortality - dead[BGguild_id][adult_id] - bm->INVERT_PREYeaten[BGinv_id];
 
 		bm->DebugFluxInfo[BGguild_id][gain_id] = BGgrowth;
-		bm->DebugFluxInfo[BGguild_id][loss_id] = BGmortality + BGdead + bm->INVERT_PREYeaten[BGinv_id];
+		bm->DebugFluxInfo[BGguild_id][loss_id] = BGmortality + dead[BGguild_id][adult_id] + bm->INVERT_PREYeaten[BGinv_id];
 
 /**
 Megazoobenthos (epifaunal carnivores)
 **/
 
-		em->epiFlux[Megazoobenthos_N_i] = BMLgrowth - BMLmortality - BMLdead
+		em->epiFlux[Megazoobenthos_N_i] = BMLgrowth - BMLmortality - dead[BMLguild_id][adult_id]
 			- bm->INVERT_PREYeaten[BMLinv_id];
 
 		bm->DebugFluxInfo[BMLguild_id][gain_id] = BMLgrowth;
-		bm->DebugFluxInfo[BMLguild_id][loss_id] = BMLmortality + BMLdead + bm->INVERT_PREYeaten[BMLinv_id];
+		bm->DebugFluxInfo[BMLguild_id][loss_id] = BMLmortality + dead[BMLguild_id][adult_id] + bm->INVERT_PREYeaten[BMLinv_id];
 
 /**
 Shallow macrozoobenthos (epifaunal carnivores)
 **/
-		em->epiFlux[Macrobenth_Shallow_N_i] = BMSgrowth - BMSmortality - BMSdead
+		em->epiFlux[Macrobenth_Shallow_N_i] = BMSgrowth - BMSmortality - dead[BMSguild_id][adult_id]
 			- bm->INVERT_PREYeaten[BMSinv_id];
 
 		bm->DebugFluxInfo[BMSguild_id][gain_id] = BMSgrowth;
-		bm->DebugFluxInfo[BMSguild_id][loss_id] = BMSmortality + BMSdead + bm->INVERT_PREYeaten[BMSinv_id];
+		bm->DebugFluxInfo[BMSguild_id][loss_id] = BMSmortality + dead[BMSguild_id][adult_id] + bm->INVERT_PREYeaten[BMSinv_id];
 
 /**
 Deep macrozoobenthos (epifaunal carnivores)
 **/
-		em->epiFlux[Macrobenth_Deep_N_i] = BMDgrowth - BMDmortality - BMDdead
+		em->epiFlux[Macrobenth_Deep_N_i] = BMDgrowth - BMDmortality - dead[BMDguild_id][adult_id]
 			- bm->INVERT_PREYeaten[BMDinv_id];
 
 		bm->DebugFluxInfo[BMDguild_id][gain_id] = BMDgrowth;
-		bm->DebugFluxInfo[BMDguild_id][loss_id] = BMDmortality + BMDdead + bm->INVERT_PREYeaten[BMDinv_id];
+		bm->DebugFluxInfo[BMDguild_id][loss_id] = BMDmortality + dead[BMDguild_id][adult_id] + bm->INVERT_PREYeaten[BMDinv_id];
 
 /**
 Meiobenthos in the sediment
@@ -5949,14 +5394,14 @@ Meiobenthos in the sediment
 /**
 Deposit feeders in the sediment
 **/
-		em->sedFlux[Deposit_Feeder_N_i] += - BDdead - bm->INVERT_PREYeaten[BDinv_id];
+		em->sedFlux[Deposit_Feeder_N_i] += - dead[BDguild_id][adult_id] - bm->INVERT_PREYeaten[BDinv_id];
 
 		bm->DebugFluxInfo[BDguild_id][loss_id] = bm->INVERT_PREYeaten[BDinv_id];
 
 /**
 Infaunal carnivores in the sediment
 **/
-		em->sedFlux[Benthic_Carniv_N_i] += - BCdead - bm->INVERT_PREYeaten[BCinv_id];
+		em->sedFlux[Benthic_Carniv_N_i] += - dead[BCguild_id][adult_id] - bm->INVERT_PREYeaten[BCinv_id];
 
 		bm->DebugFluxInfo[BCguild_id][loss_id] = bm->INVERT_PREYeaten[BCinv_id];
 
@@ -6234,9 +5679,7 @@ Diagnostic variables
         em->diagFlux[FunctGroupArray[BMDguild_id].GrazingTracers[0]] = BMDgrazeTot;
         em->diagFlux[FunctGroupArray[BMDguild_id].prodnTracers[0]] = BMDgrowth;
         
-
 		if(bm->current_layer < bm->boxes[bm->current_box].nz - 1){
-
 			/* If not in surface layer then add to whats already there don't overwrite it */
 			for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
 				if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
@@ -6249,7 +5692,7 @@ Diagnostic variables
 			}	
 		} else {
 			
-				/* In the surface layer begin the record (nothing to append) */
+			/* In the surface layer begin the record (nothing to append) */
 			for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
 				if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
 					for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
@@ -6475,5 +5918,12 @@ Diagnostic variables and ecological indicators
 		quit("Got an QNAN result box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n", 
 				bm->current_box, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux);
 	}
-}
 
+	/* Free up the arrays used in this function */
+	d_free2d(dead);
+	d_free1d(initialTracerBiomass);
+	d_free1d(initialSedBiomass);
+	d_free1d(initialEpiBiomass);
+
+
+}
