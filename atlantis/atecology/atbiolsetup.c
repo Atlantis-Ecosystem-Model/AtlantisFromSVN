@@ -123,6 +123,10 @@
                 This also means that the values of Yp do not need to be copied back to newwctr and 
                 newsedtr in the main loop.
 
+				12/08/2008 Bec Gorton
+				Move some of the invert properties into the new invertProps structure in the
+				FunctGroup structure. Tyring to get a more OO approach to functional group properties.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -2455,7 +2459,9 @@ double  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, c
 			}
 		}
 	}
-    quit("Error: Cannot find ecological parameter %s.\n", valueName);
+	
+	quit("Error: Cannot find ecological parameter %s.\n", valueName);
+	
     return 0.0;
 }
 
@@ -2475,6 +2481,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	int  invcohort = bm->K_num_invcohorts;
 	int  sp = 0 , verifcounter = 0, i = 0;
 	double nset = 0, base = 0, diff = 0;
+	int guild;
+	char	str[100];
 
 	// Allocate the arrays.
 	AllocateArrays(bm);
@@ -2798,12 +2806,12 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	/** Microfauna and primary producers *****************************************************************************/
 
 /* Primary producer growth */
-	mum_PL_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_PL_T15")/numsec;
+	/*mum_PL_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_PL_T15")/numsec;
 	mum_PS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_PS_T15")/numsec;
 	mum_DF_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_DF_T15")/numsec;
 	mum_MA_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_MA_T15")/numsec;
 	mum_SG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_SG_T15")/numsec;
-	mum_MB_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_MB_T15")/numsec;
+	mum_MB_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_MB_T15")/numsec;*/
 
 	MB_wc = readValue(bm->ecotest, 1, infile, no_checking, "MB_wc");
 
@@ -2817,6 +2825,23 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 	bm->eddy_scale = readValue(bm->ecotest, 1, infile, no_checking, "eddy_scale");
 /* Primary producer nutrient requirements */
+
+	/*for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
+		printf("FunctGroupArray[guild].groupCode = %s\n", FunctGroupArray[guild].groupCode);
+		if(FunctGroupArray[guild].isVertebrate == FALSE &&
+			(FunctGroupArray[guild].invert_type == PHYTOBEN ||  
+				FunctGroupArray[guild].invert_type == LG_PHY || 
+				FunctGroupArray[guild].invert_type == SM_PHY
+				)
+				){
+					sprintf(str, "KN_%s", FunctGroupArray[guild].groupCode);
+					FunctGroupArray[guild].invertProps->KN = readValue(bm->ecotest, 1, infile, no_checking, str);
+
+					sprintf(str, "KS_%s", FunctGroupArray[guild].groupCode);
+					FunctGroupArray[guild].invertProps->KS = readValue(bm->ecotest, 1, infile, no_checking, str);
+				}
+	}*/
+
 	KN_PL = readValue(bm->ecotest, 1, infile, no_checking, "KN_PL");
 	KN_PS = readValue(bm->ecotest, 1, infile, no_checking, "KN_PS");
 	KN_DF = readValue(bm->ecotest, 1, infile, no_checking, "KN_DF");
@@ -3116,7 +3141,39 @@ and reference levels for omnivores supplementing on detritus) */
 	k_refDR = readValue(bm->ecotest, 1, infile, no_checking, "k_refDR");
 	k_refsDL = readValue(bm->ecotest, 1, infile, no_checking, "k_refsDL");
 
-/* Clearance rates for consumers */
+	/* Clearance rates for consumers */
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
+		printf("FunctGroupArray[guild].groupCode = %s\n", FunctGroupArray[guild].groupCode);
+		if(FunctGroupArray[guild].isVertebrate == FALSE){
+
+			/* Set the default value to 0.0 */
+			FunctGroupArray[guild].invertProps->C_T15 = 0.0;
+			FunctGroupArray[guild].invertProps->mum_T15 = 0.0;
+
+			if(	FunctGroupArray[guild].isGrazer == TRUE){
+
+				/* Set the default value to 0.0 */
+				FunctGroupArray[guild].invertProps->C_T15 = 0.0;
+
+				sprintf(str, "C_%s_T15", FunctGroupArray[guild].groupCode);
+				FunctGroupArray[guild].invertProps->C_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
+
+				sprintf(str, "mum_%s_T15", FunctGroupArray[guild].groupCode);
+				FunctGroupArray[guild].invertProps->mum_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
+
+			}
+			else if(FunctGroupArray[guild].invert_type == PHYTOBEN ||  
+				FunctGroupArray[guild].invert_type == LG_PHY || 
+				FunctGroupArray[guild].invert_type == SM_PHY
+				){
+					sprintf(str, "mum_%s_T15", FunctGroupArray[guild].groupCode);
+					FunctGroupArray[guild].invertProps->mum_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
+				}
+
+		}
+	}
+
+	/* 
 	C_DF_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_DF_T15")/numsec;
 	C_ZG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_ZG_T15")/numsec;
 	C_ZL_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_ZL_T15")/numsec;
@@ -3135,14 +3192,14 @@ and reference levels for omnivores supplementing on detritus) */
 	C_CEP_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_CEP_T15")/numsec;
 	C_jCEP_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_jCEP_T15")/numsec;
 	C_PWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_PWN_T15")/numsec;
-	C_jPWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_jPWN_T15")/numsec;
+	C_jPWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_jPWN_T15")/numsec;*/
 
 	bm->flagfishrates = (int) readValue(bm->ecotest, 1, infile, no_checking, "flagfishrates");
 
 
 
 /* Consumer growth */
-	mum_ZG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_ZG_T15")/numsec;
+	/*mum_ZG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_ZG_T15")/numsec;
 	mum_ZL_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_ZL_T15")/numsec;
 	mum_ZM_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_ZM_T15")/numsec;
 	mum_ZS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_ZS_T15")/numsec;
@@ -3161,7 +3218,7 @@ and reference levels for omnivores supplementing on detritus) */
 	mum_CEP_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_CEP_T15")/numsec;
 	mum_jCEP_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_jCEP_T15")/numsec;
 	mum_PWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_PWN_T15")/numsec;
-	mum_jPWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_jPWN_T15")/numsec;
+	mum_jPWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_jPWN_T15")/numsec;*/
 
 
 /* Seed bank/population refuge based on consumer intake,

@@ -1038,14 +1038,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	eatfish = spGRAZEinfo[availfish_id];
 	eatcatch = spGRAZEinfo[availcatch_id];
 
-	//if(guildcase == PIN_id)
-	//{
-	//	fprintf(llogfp, "predcase = %d\n",predcase);
-	//	fprintf(llogfp, "eatfish = %.14e\n", eatfish);
-	//	fprintf(llogfp, "eatcatch = %.14e\n", eatcatch);
-	//	quit("");
-
-	//}
 	if(fisheater)
 		Partition_grazed_fish(bm, guildcase, chrt, SN, preyfish, eatfish, spSPinfo, llogfp);
 	if(catcheater)

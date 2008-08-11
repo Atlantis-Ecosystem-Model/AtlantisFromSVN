@@ -8,6 +8,22 @@
 #include "atbiology.h"
 #include "atecologyModule.h"
 
+
+
+void InitInvertProperties(MSEBoxModel *bm, int guild){
+
+	FunctGroupArray[guild].invertProps->chl = 0.0;
+	FunctGroupArray[guild].invertProps->growth = 0.0;
+	FunctGroupArray[guild].invertProps->hN = 0.0;
+	FunctGroupArray[guild].invertProps->lysis = 0.0;
+	FunctGroupArray[guild].invertProps->maxPhagotrophy = 0.0;
+	FunctGroupArray[guild].invertProps->mortality = 0.0;
+	FunctGroupArray[guild].invertProps->uptakeFe = 0.0;
+	FunctGroupArray[guild].invertProps->uptakeNH = 0.0;
+	FunctGroupArray[guild].invertProps->uptakeNO = 0.0;
+	FunctGroupArray[guild].invertProps->uptakeSi = 0.0;
+	FunctGroupArray[guild].invertProps->grazeTot = 0.0;
+}
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 {
 	int sp_stock_type;

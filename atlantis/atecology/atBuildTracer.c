@@ -445,7 +445,7 @@ void buildDdiagnamelist(MSEBoxModel *bm)
                                 0,
                                 FunctGroupArray[fgIndex].diagTol,
                                 0
-                                    );
+					);
                 }
             }
         }

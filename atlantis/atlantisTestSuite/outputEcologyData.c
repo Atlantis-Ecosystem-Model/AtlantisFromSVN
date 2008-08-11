@@ -529,12 +529,6 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %f\n", "bm->min_pool", bm->min_pool);
 		fprintf(fp, "%s %f\n", "bm->min_dens", bm->min_dens);
 
-		fprintf(fp, "%s %f\n", "mum_PL_T15", mum_PL_T15);
-		fprintf(fp, "%s %f\n", "mum_PS_T15", mum_PS_T15);
-		fprintf(fp, "%s %f\n", "mum_DF_T15", mum_DF_T15);
-		fprintf(fp, "%s %f\n", "mum_MA_T15", mum_MA_T15);
-		fprintf(fp, "%s %f\n", "mum_SG_T15", mum_SG_T15);
-		fprintf(fp, "%s %f\n", "mum_MB_T15", mum_MB_T15);
 
 		fprintf(fp, "%s %f\n", "MB_wc", MB_wc);
 
@@ -683,27 +677,27 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %f\n", "k_refsDL", k_refsDL);
 
 
-		fprintf(fp, "%s %f\n", "C_DF_T15", C_DF_T15);
-		fprintf(fp, "%s %f\n", "C_ZG_T15", C_ZG_T15);
-		fprintf(fp, "%s %f\n", "C_ZL_T15", C_ZL_T15);
-		fprintf(fp, "%s %f\n", "C_ZM_T15", C_ZM_T15);
-		fprintf(fp, "%s %f\n", "C_ZS_T15", C_ZS_T15);
-		fprintf(fp, "%s %f\n", "C_BFS_T15", C_BFS_T15);
-		fprintf(fp, "%s %f\n", "C_BFD_T15", C_BFD_T15);
-		fprintf(fp, "%s %f\n", "C_BFF_T15", C_BFF_T15);
-		fprintf(fp, "%s %f\n", "C_BD_T15", C_BD_T15);
-		fprintf(fp, "%s %f\n", "C_BC_T15", C_BC_T15);
-		fprintf(fp, "%s %f\n", "C_BG_T15", C_BG_T15);
-		fprintf(fp, "%s %f\n", "C_BMS_T15", C_BMS_T15);
-		fprintf(fp, "%s %f\n", "C_BML_T15", C_BML_T15);
-		fprintf(fp, "%s %f\n", "C_BMD_T15", C_BMD_T15);
-		fprintf(fp, "%s %f\n", "C_BO_T15", C_BO_T15);
-		fprintf(fp, "%s %f\n", "C_CEP_T15", C_CEP_T15);
-		fprintf(fp, "%s %f\n", "C_jCEP_T15", C_jCEP_T15);
-		fprintf(fp, "%s %f\n", "C_PWN_T15", C_PWN_T15);
-		fprintf(fp, "%s %f\n", "C_jPWN_T15", C_jPWN_T15);
+		//fprintf(fp, "%s %f\n", "C_DF_T15", C_DF_T15);
+		//fprintf(fp, "%s %f\n", "C_ZG_T15", C_ZG_T15);
+		//fprintf(fp, "%s %f\n", "C_ZL_T15", C_ZL_T15);
+		//fprintf(fp, "%s %f\n", "C_ZM_T15", C_ZM_T15);
+		//fprintf(fp, "%s %f\n", "C_ZS_T15", C_ZS_T15);
+		//fprintf(fp, "%s %f\n", "C_BFS_T15", C_BFS_T15);
+		//fprintf(fp, "%s %f\n", "C_BFD_T15", C_BFD_T15);
+		//fprintf(fp, "%s %f\n", "C_BFF_T15", C_BFF_T15);
+		//fprintf(fp, "%s %f\n", "C_BD_T15", C_BD_T15);
+		//fprintf(fp, "%s %f\n", "C_BC_T15", C_BC_T15);
+		//fprintf(fp, "%s %f\n", "C_BG_T15", C_BG_T15);
+		//fprintf(fp, "%s %f\n", "C_BMS_T15", C_BMS_T15);
+		//fprintf(fp, "%s %f\n", "C_BML_T15", C_BML_T15);
+		//fprintf(fp, "%s %f\n", "C_BMD_T15", C_BMD_T15);
+		//fprintf(fp, "%s %f\n", "C_BO_T15", C_BO_T15);
+		//fprintf(fp, "%s %f\n", "C_CEP_T15", C_CEP_T15);
+		//fprintf(fp, "%s %f\n", "C_jCEP_T15", C_jCEP_T15);
+		//fprintf(fp, "%s %f\n", "C_PWN_T15", C_PWN_T15);
+		//fprintf(fp, "%s %f\n", "C_jPWN_T15", C_jPWN_T15);
 
-		fprintf(fp, "%s %f\n", "mum_DF_T15", mum_DF_T15);
+		/*fprintf(fp, "%s %f\n", "mum_DF_T15", mum_DF_T15);
 		fprintf(fp, "%s %f\n", "mum_ZG_T15", mum_ZG_T15);
 		fprintf(fp, "%s %f\n", "mum_ZL_T15", mum_ZL_T15);
 		fprintf(fp, "%s %f\n", "mum_ZM_T15", mum_ZM_T15);
@@ -721,7 +715,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %f\n", "mum_CEP_T15", mum_CEP_T15);
 		fprintf(fp, "%s %f\n", "mum_jCEP_T15", mum_jCEP_T15);
 		fprintf(fp, "%s %f\n", "mum_PWN_T15", mum_PWN_T15);
-		fprintf(fp, "%s %f\n", "mum_jPWN_T15", mum_jPWN_T15);
+		fprintf(fp, "%s %f\n", "mum_jPWN_T15", mum_jPWN_T15);*/
 
 
 		fclose(fp);
