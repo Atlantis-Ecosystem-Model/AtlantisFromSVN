@@ -185,6 +185,30 @@ typedef struct {
     char *str;
 }invertTypesStruct;
 
+typedef struct {
+	double growth;
+	double mortality;
+	double lysis;
+	double uptakeNH;
+	double uptakeNO;
+	double uptakeSi;
+	double uptakeFe;
+	double maxPhagotrophy;
+	double hN;
+	double chl;
+	double grazeTot;
+
+	/* These are read in from the input file */
+	double mum;
+	double mum_T15;
+	double SP_C;
+	double C_T15;
+	double vl;
+	double ht;
+	double KN;
+	double KS;
+}InvertProps;
+
 
 /**
  *	The structure that is used to store information about each functional group
@@ -208,6 +232,7 @@ typedef struct {
     int isPrey;                         /**< True if this functional group is prey */
     int isCover;                        /**< True if this functional group is a cover species */
     int isGrazer;                       /**< True if this functional group is a grazer */
+	int isConsumer;
 	int ageGroupGuilds[2];					/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
     GROUP_TYPES groupType;    
 
@@ -227,8 +252,14 @@ typedef struct {
     int *GrazingTracers;	// Only used for inverts.
 
 
+	InvertProps *invertProps;
+
+
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;
+
+
+
 int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 void freeFunctionalGroupMemory(MSEBoxModel *bm);
 void assignTracerArrays(MSEBoxModel *bm);

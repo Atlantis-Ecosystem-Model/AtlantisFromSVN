@@ -90,8 +90,8 @@ Model  Parameters
 extern double *FDM;
 extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num; 
 
-extern double  mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_DF_T15, C_DF_T15, KF_PL,
-	KI_PL_T15, KI_PS_T15, KI_MA_T15, KI_SG_T15, mum_MB_T15, mL_MB_T15, mL_DF_T15, KI_DF_T15,
+extern double  KF_PL,
+	KI_PL_T15, KI_PS_T15, KI_MA_T15, KI_SG_T15,mL_MB_T15, mL_DF_T15, KI_DF_T15,
 	KN_PL, KN_PS, KN_MA, KN_SG, KN_BB, KI_MB_T15, KN_MB, KS_MB, KLYS_MB, BFFmax, E_DF, KF_PS,
 	KS_PL, KS_PS, Fben_den, MAmax, SGmax, BDmax, BOmax, BGmax, MBmax, BFDmax, BFSmax, KF_MB,
 	KLYS_PL, KLYS_PS, KO2_PB, KDL_PB, KDR_PB, KO2_BO, KO2LIM_BO, KO2_BMS, KO2LIM_BMS, KF_DF,
@@ -99,20 +99,17 @@ extern double  mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_DF_T15, C_DF_
 	KO2_BMD, KO2LIM_BMD, KO2_BFD, KO2LIM_BFD, KO2_BML, KO2LIM_BML, MB_wc, KLYS_DF,
 	KDEP_BO, KDEP_BD, KDEP_BC, KDEP_BFS, KDEP_BG, KDEP_BMS, KDEP_BMD, KDEP_BFD, KDEP_BML,
 	KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,
-	C_ZM_T15, C_ZS_T15, C_BFS_T15, C_ZL_T15, C_BO_T15, C_BD_T15, KL_DF, KU_DF,
-	C_BC_T15, C_BG_T15, C_BMS_T15, C_ZG_T15, C_BMD_T15, C_BFD_T15, C_BML_T15, ht_DF, vl_DF,
+	KL_DF, KU_DF, ht_DF, vl_DF,
 	KL_ZS, KL_ZM, KL_ZL, KL_BO, KL_BD, KL_BC, KL_BFS, KL_BG, KL_BMS, KL_ZG, KL_BMD, KL_BFD, KL_BML,
 	KU_ZS, KU_ZM, KU_ZL, KU_BO, KU_BD, KU_BC, KU_BFS, KU_BG, KU_BMS, KU_ZG, KU_BMD, KU_BFD, KU_BML,
 	vl_ZS, vl_ZM, vl_ZL, vl_BO, vl_BD, vl_BC, vl_BFS, vl_BG, vl_BMS, vl_ZG, vl_BMD, vl_BFD, vl_BML,
 	ht_ZS, ht_ZM, ht_ZL, ht_BO, ht_BD, ht_BC, ht_BFS, ht_BG, ht_BMS, ht_ZG, ht_BMD, ht_BFD, ht_BML,
-	mum_ZM_T15, mum_ZS_T15, mum_BFS_T15, mum_ZL_T15, mum_BO_T15, mum_ZG_T15, mum_BFD_T15,
-	mum_BD_T15, mum_BC_T15, mum_BG_T15, mum_BMS_T15, mum_PB_T15, mum_BMD_T15, mum_BML_T15,
-	mum_BB_T15, p_DLBMS, E_BFD, EDL_BFD,  
+	p_DLBMS, E_BFD, EDL_BFD,  
 	mO_BML, mD_BML,	mO_PB, mO_BO, mO_BD, mO_BB, mO_BFS, mO_BG, mO_BMS, 
 	mO_BC, mO_BMD, mO_BFD, mD_BO, mD_BD, mD_BC, mD_BB, mD_BFS, mD_BG, mD_BMS, mD_BMD, mD_BFD,
 	mFC_max_CEP, mFC_max_BFS, mFC_max_BG, mFC_max_BMS, 
 	mFC_a_CEP, mFC_a_BFS, mFC_a_BG, mFC_a_BMS, q_BFS, KLP_BMS, KUP_BMS,
-	adjust_feed_CEP, KLP_CEP, KUP_CEP, mum_CEP_T15,	BFF_low, BFF_sat, BFFthresh,
+	adjust_feed_CEP, KLP_CEP, KUP_CEP,	BFF_low, BFF_sat, BFFthresh,
 	FDGDR_ZL,
 	FDL_benth, KLP_ZG, KUP_ZG, 
 	EDL_ZG, KL_CEP, KU_CEP,
@@ -135,15 +132,13 @@ extern double  mum_PL_T15, mum_PS_T15, mum_MA_T15, mum_SG_T15, mum_DF_T15, C_DF_
 	E_CEP, FRC_SHD, FDL_top, FRC_PIN, 
 	q_BMS, q_BG, Bmaxdepth, Bmindepth, q_FC_CEP, q_FC_BMD, q_FC_BFD,
 	k_refDL, k_refDR, k_refsDL, hO_BFF, KO2_BFF, KO2LIM_BFF, mD_BFF, KDEP_BFF,
-	BFF_CLEAR, C_BFF_T15, mum_BFF_T15, KL_BFF, KU_BFF, vl_BFF,
-	ht_BFF, E_BFF, EDL_BFF, mum_PWN_T15, mum_BFF_T15, C_BFF_T15, C_PWN_T15, 
+	BFF_CLEAR, KL_BFF, KU_BFF, vl_BFF,
+	ht_BFF, E_BFF, EDL_BFF,
 	KDEP_PWN, KL_PWN, KU_PWN, vl_PWN, ht_PWN, E_PWN;
 
-extern double  mum_PL, mum_PS, mum_MA, mum_SG, mum_PB, KI_PL, KI_PS, KI_MA, KI_SG, mum_BMD,
-	mum_ZM, mum_ZS, mum_BFS, mum_ZL, mum_BO, mum_BD, mum_BC, mum_BG, mum_BMS, mum_BML, KI_DF,
-	mum_PWN, mum_BB, mum_CEP, mum_ZG, mum_BFD, mL_CEP, C_CEP, C_BMD, C_BML, C_BFF, mum_BFF,
-	C_ZM, C_ZS, C_BFS, C_ZL, C_BO, C_BC, C_BD, C_BG, C_BMS, C_ZG, C_BFD, C_PWN, mum_DF, C_DF,
-	E_DF, C_jCEP, mum_jCEP, C_jPWN, mum_jPWN, mS_MA, mS_SG, mO_BFF, KI_MB, mum_MB, 
+extern double  KI_PL, KI_PS, KI_MA, KI_SG, KI_DF,
+	mL_CEP,
+	E_DF,mS_MA, mS_SG, mO_BFF, KI_MB,
 	r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D, mS_MA;
 
 /* Flags and switches */

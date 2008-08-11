@@ -165,9 +165,6 @@
 				RelativePath=".\atassess.rc">
 			</File>
 		</Filter>
-		<File
-			RelativePath=".\ReadMe.txt">
-		</File>
 	</Files>
 	<Globals>
 	</Globals>

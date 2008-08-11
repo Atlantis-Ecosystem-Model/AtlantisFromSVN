@@ -656,6 +656,11 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
         fprintf(llogfp,"The UNstable vari. %d is %s, its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
             ind_unstable_var, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
             
+
+		printf("The UNstable vari. %d is %s, its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
+            ind_unstable_var, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
+        
+		fflush(llogfp);
         Textfile_Dump(bm, llogfp);
         quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
             dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);

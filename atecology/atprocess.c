@@ -59,6 +59,10 @@
 #include "atlog.h"
 #include "atecology.h"
 #include "atecologyModule.h"
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 
 /* Invertebrate and general routines ***********************************************/
 
@@ -173,7 +177,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		CLEAR = 0, step1 = 0, plant_prey = 0, prey_avail = 0, prey_active = 0, graze_live = 0, prey_eat = 0;
 
 
-	if(bm->debug == TRUE){
+	if(bm->debug){
 		fprintf(llogfp, "EAT parameters: flagcase = %d, sp_id = %d, cohort = %d, sp = %e, C_sp = %e, mum_sp = %e, KL_sp = %e, KU_sp = %e, vl_sp = %e, ht_sp = %e, E1_sp = %e, E2_sp = %e, EDL_sp = %e, EDR_sp = %e, KDEP_sp = %e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %d\n\n", 
 			flagcase, sp_id ,cohort,sp,C_sp,mum_sp,KL_sp,KU_sp,vl_sp, ht_sp,E1_sp, E2_sp, EDL_sp,
 			EDR_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now , chrt_mat);
@@ -709,6 +713,105 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	**/
 	return;
 }
+
+void Primary_ProductionNew(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, 
+						int macro_producer, double sp, double DIN, double NH, double NO, 
+						double Si, double Fe, double KN_sp, double KS_sp, double KF_sp, 
+						double IRR, double KI_sp, double OPT_IRR_sp, double mum_sp, double E_sp,
+						double KLYS_sp, double mL_other, double SPmax, double area_hab)
+{
+	double hN_sp = 0, hI_sp = 0, sp_grow = 0, scale_uptake = 0, uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0;
+	double mL_sp = bm->SP_prms[sp_id][mL_id] + mL_other;
+
+	/*if(bm->debug){
+		fprintf(llogfp, "Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %e, DIN = %e, NH = %e, NO = %e, Si = %e, Fe = %e, KN_sp = %e, KS_sp = %e, KF_sp = %e, IRR = %e, KI_sp = %e, OPT_IRR_sp = %e, mum_sp = %e, E_sp = %e, KLYS_sp = %e, mL_other = %e, SPmax = %e, area_hab = %e", 
+			sp_id, micro_case, lim_case, 
+					 macro_producer, sp, DIN, NH, NO, Si, Fe, KN_sp, KS_sp, KF_sp, 
+					 IRR, KI_sp, OPT_IRR_sp, mum_sp, E_sp, KLYS_sp, mL_other, SPmax, area_hab);
+					
+
+	}*/
+
+	/* Calculate limitation factors */
+	hN_sp = Nutrient_Lim(lim_case, micro_case, DIN, Si, Fe, KN_sp, KS_sp, KF_sp);
+	//*hn_sp= hN_sp;
+	FunctGroupArray[sp_id].invertProps->hN = hN_sp;
+
+	hI_sp = Light_Lim(bm->flaglight, IRR, KI_sp, OPT_IRR_sp);
+
+	/* Calculate resulting growth */
+	if(!macro_producer)
+		sp_grow = sp * mum_sp * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
+	else
+		sp_grow = sp * mum_sp * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * min(1.0,max(0.0,(1.0 - sp / (SPmax * area_hab + small))));
+
+	//*sp_growth = sp_grow;
+	FunctGroupArray[sp_id].invertProps->growth = sp_grow;
+
+	/* Calculate nutrient uptake */
+	uptakeNH = sp_grow * (NH/(KN_sp + NH)) * ((KN_sp +DIN)/DIN);
+	uptakeNO = sp_grow * (NO /(KN_sp + DIN))* (KN_sp/(KN_sp + NH))*(1.0+KN_sp/DIN);
+
+	if(lim_case != one_nut_lim)
+		uptakeSi = sp_grow * X_SiN;
+	else
+		uptakeSi= 0.0;
+
+	if(micro_case)
+		uptakeFe = sp_grow * X_FeN;
+	else
+		uptakeFe= 0.0;
+
+	/* Cap nutrient uptake to what is available */
+	scale_uptake = 1.0;
+	if(uptakeNH > NH)
+		scale_uptake = NH / uptakeNH;
+	if(uptakeNO > NO)
+		scale_uptake = max(scale_uptake, NO / uptakeNO);
+	if(uptakeSi > Si)
+		scale_uptake = max(scale_uptake, Si / uptakeSi);
+	if(uptakeFe > Fe)
+		scale_uptake = max(scale_uptake, Fe / uptakeFe);
+
+	/* Assign uptake */
+	/**sp_uptakeNH = uptakeNH * scale_uptake;
+	*sp_uptakeNO = uptakeNO * scale_uptake;
+	*sp_uptakeSi = uptakeSi * scale_uptake;
+	*sp_uptakeFe = uptakeFe * scale_uptake;*/
+
+	FunctGroupArray[sp_id].invertProps->uptakeNH = uptakeNH * scale_uptake;
+	FunctGroupArray[sp_id].invertProps->uptakeNO = uptakeNO * scale_uptake;
+	FunctGroupArray[sp_id].invertProps->uptakeSi = uptakeSi * scale_uptake;
+	FunctGroupArray[sp_id].invertProps->uptakeFe = uptakeFe * scale_uptake;
+
+	/* Calculate mortality and lysis */
+	//*sp_mortality = mL_sp * sp;
+	//*sp_lysis = KLYS_sp * sp / (hN_sp + 0.1);
+
+	FunctGroupArray[sp_id].invertProps->mortality = mL_sp * sp;
+	FunctGroupArray[sp_id].invertProps->lysis = KLYS_sp * sp / (hN_sp + 0.1);
+
+
+	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
+	if(sp_id == DFguild_id)
+		//*sp_maxPhagotrophy = sp * (mum_sp / E_sp) * hI_sp * (1.0 - hN_sp);
+		FunctGroupArray[sp_id].invertProps->maxPhagotrophy = sp * (mum_sp / E_sp) * hI_sp * (1.0 - hN_sp);
+	else
+		//*sp_maxPhagotrophy = 0.0;
+		FunctGroupArray[sp_id].invertProps->maxPhagotrophy  = 0.0;
+	
+	/**
+	if(bm->debug && ((bm->debug > debug_stock) && (sp_id == bm->which_check))){
+		fprintf(llogfp,"sp: %s, uptakeNH: %e, uptakeNO: %e, uptakeSi: %e\n", 
+			bm->spNAME[sp_id], *sp_uptakeNH,  *sp_uptakeNO,  *sp_uptakeSi);  
+		fprintf(llogfp,"uptakeFE: %e, growth: %e, mort: %e, lysis: %e, scale_uptake: %e\n",
+			*sp_uptakeFe, *sp_growth, *sp_mortality, *sp_lysis, scale_uptake);
+	}
+	**/
+	return;
+}
+
+
 
 /**************************************************************************//**
  *	\brief Availability ofsediment fauna to epibenthos and pelagos

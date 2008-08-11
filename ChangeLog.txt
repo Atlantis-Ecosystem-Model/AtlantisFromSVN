@@ -93,7 +93,7 @@ values are now non-zero.
 Also fixed a bug in WaterColumnBox. Code was setting the DiagNGain_i to 0 in the DiagPool instead of Pool. This was overwritting a number of tracers in the diagnostic pool.
 				
 16/7/2008 Bec Gorton
-Changed the BioProcess code to store the resulting tracer values straigh into newwctr and newsedtr instead of Yp. This means Yp is no longer needed.
+Changed the BioProcess code to store the resulting tracer values straight into newwctr and newsedtr instead of Yp. This means Yp is no longer needed.
 This also means that the values of Yp do not need to be copied back to newwctr and newsedtr in the main loop.
 
 20/07/2008 Bec Gorton
@@ -110,3 +110,11 @@ Also having issues that i need to move the C_PWN data into  bm->C_spVERT and cha
 is that the c_PWN data in the input files are not arrays they are just single values so i will need to change the input files. I have the same problem with the num_ data.
 
 Moved some of the code in atecology into functions to start moving towards looping over functional groups.
+
+12/08/2008 Bec Gorton
+
+Added a new structure InvertProps to the FunctionalGroupStruct. This will be used to store the functional groups that are specific to the invertebrates. This represents
+a start to move to a more OO approach to data storage. In an idea world we would have classes for functional groups that would allow us to create an interface
+for the generic functional groups and override these for the different types. But we can replicate this in C by using function pointers which we are moving towards. Before
+we can do this however we need to sort out the data structure issue. Ideally we would just have a function pointer for each functional group that would be doProcess. Depending
+on the type of functional group - eg the primary producers. During each time step we would then call the doProcess function pointer for each functional group. 

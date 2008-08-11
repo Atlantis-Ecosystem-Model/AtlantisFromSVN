@@ -76,6 +76,8 @@ void ecol_setUpTagStruct(void) {
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_KMIG",			KMIGa_Function,					addKMIGCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_HABITAT",			habitatFunction,				addHabitatCheck);
 
+
+
     /* Stock parameters. These are read in after the first batch of parameters. */
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_POPRATIOSTOCK",	popratioStockFunction,			addPopratioStockCheck);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_PSTOCK",			pSTOCKFunction,					addPSTOCKCheck);

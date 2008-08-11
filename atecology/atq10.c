@@ -41,6 +41,7 @@ not 2 as a special case.
 #include "atlog.h"
 #include "atbiology.h"
 
+
 /**************************************************************************//**
  * \brief Computing temperature sensitive parameters based on time
  *
@@ -49,6 +50,7 @@ not 2 as a special case.
 void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, 
 				   int clayer, double midpoint, int flagmodel, FILE *llogfp)
 {
+	int guild;
 	int sp = 0, sp_q10eff = 0;
     double  current_temp = 0, Tcorr = 0, current_corr = 0;
 
@@ -80,7 +82,7 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	KI_SG = KI_SG_T15 * Tcorr;
 	KI_MB = KI_SG_T15 * Tcorr;
 	
-	mum_ZM = mum_ZM_T15 * Tcorr;
+	/*mum_ZM = mum_ZM_T15 * Tcorr;
 	mum_ZS = mum_ZS_T15 * Tcorr;
 	mum_ZL = mum_ZL_T15 * Tcorr;
 	mum_ZG = mum_ZG_T15 * Tcorr;
@@ -105,9 +107,25 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	mum_DF = mum_DF_T15 * Tcorr;
 	mum_MB = mum_MB_T15 * Tcorr;
 	mum_MA = mum_MA_T15 * Tcorr;
-	mum_SG = mum_SG_T15 * Tcorr;
+	mum_SG = mum_SG_T15 * Tcorr;*/
 
-	C_DF = C_DF_T15 * Tcorr;
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
+			if(FunctGroupArray[guild].isVertebrate == FALSE && 
+			(
+				FunctGroupArray[guild].isGrazer == TRUE || 
+				FunctGroupArray[guild].invert_type == PHYTOBEN ||  
+				FunctGroupArray[guild].invert_type == LG_PHY || 
+				FunctGroupArray[guild].invert_type == SM_PHY
+			)
+			)
+		{
+			FunctGroupArray[guild].invertProps->SP_C = FunctGroupArray[guild].invertProps->C_T15 * Tcorr;
+			FunctGroupArray[guild].invertProps->mum = FunctGroupArray[guild].invertProps->mum_T15 * Tcorr;
+		}
+	}
+
+
+	/*C_DF = C_DF_T15 * Tcorr;
 	C_ZM = C_ZM_T15 * Tcorr;
 	C_ZS = C_ZS_T15 * Tcorr;
 	C_BFS = C_BFS_T15 * Tcorr;
@@ -125,7 +143,7 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	C_CEP = C_CEP_T15 * Tcorr;
 	C_jCEP = C_jCEP_T15 * Tcorr;
 	C_PWN = C_PWN_T15 * Tcorr;
-	C_jPWN = C_jPWN_T15 * Tcorr;
+	C_jPWN = C_jPWN_T15 * Tcorr;*/
 
 	/* Invertebrate mortality */
 	mS_MA = mS_MA_T15 * Tcorr;

@@ -267,7 +267,6 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
             if(debug)
                fprintf(llogfp, "FunctGroupArray[%d].isGrazer = %d\n\n", i, FunctGroupArray[i].isGrazer);            
  
-            
             /* Is producer */
             FunctGroupArray[i].isProducer = FALSE;
             if(FunctGroupArray[i].isVertebrate == FALSE){
@@ -303,6 +302,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			FunctGroupArray[i].totNTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].prodnTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].GrazingTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
+			FunctGroupArray[i].invertProps = (InvertProps *)malloc(sizeof(InvertProps));
 		}
 	}
 
@@ -335,6 +335,7 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 			i_free1d(FunctGroupArray[i].totNTracers);
 			i_free1d(FunctGroupArray[i].prodnTracers);
 			i_free1d(FunctGroupArray[i].GrazingTracers);
+			free(FunctGroupArray[i].invertProps);
 		}
 	}
 

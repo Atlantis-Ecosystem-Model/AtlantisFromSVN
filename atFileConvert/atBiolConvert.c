@@ -65,7 +65,7 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT_VDISTRIB",		"_recruit_vdistrib");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KMIG",					"^KMIGa_[^I]");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HABITAT",					"habitat");
-	
+
 	// Stock parameters. These are read in after the first batch of parameters.
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_POPRATIOSTOCK",			"popratioStock[1234]$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PSTOCK",					"^pSTOCK_");
