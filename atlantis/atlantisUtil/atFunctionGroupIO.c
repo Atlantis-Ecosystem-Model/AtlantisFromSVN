@@ -336,7 +336,7 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 			i_free1d(FunctGroupArray[i].totNTracers);
 			i_free1d(FunctGroupArray[i].prodnTracers);
 			i_free1d(FunctGroupArray[i].GrazingTracers);
-            printf("freeing %s invertProps\n", bm->spNAME[i]);
+//            printf("freeing %s invertProps\n", bm->spNAME[i]);
 			free(FunctGroupArray[i].invertProps);
 		}
 	}
@@ -393,6 +393,14 @@ void outputTracerArrays(MSEBoxModel *bm, FILE *fp)
 
 void assignTracerArrays(MSEBoxModel *bm)
 {
+
+	FunctGroupArray[PLguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_PL_i;
+	FunctGroupArray[PSguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_PS_i;
+	FunctGroupArray[MBguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_MB_i;
+	FunctGroupArray[DFguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_DF_i;
+	FunctGroupArray[SGguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_SG_i;
+	FunctGroupArray[MAguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_MA_i;
+
 	FunctGroupArray[PLguild_id].totNTracers[0] = Diatom_N_i;
 	FunctGroupArray[MBguild_id].totNTracers[0] = MicroPB_N_i;
 	FunctGroupArray[PSguild_id].totNTracers[0] = PicoPhytopl_N_i;

@@ -47,6 +47,11 @@
                 Changing the code within and called by BioProcess to use the temporary data
                 stores in the EcologyModule instead of Pool and NetFLUX.
 
+				13/08/2008 Bec Gorton
+
+				Changed the invertebrate code to store calculated values in the 
+				invertProps structure instead of returning values.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -639,7 +644,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
  *****************************************************************************/
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, 
 						int macro_producer, double sp, double DIN, double NH, double NO, 
-						double Si, double Fe, double IRR, double OPT_IRR_sp, double E_sp,
+						double Si, double Fe, double IRR, double E_sp,
 						double mL_other, double SPmax, double area_hab)
 {
 	double hN_sp = 0, hI_sp = 0, sp_grow = 0, scale_uptake = 0, uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0;
@@ -649,7 +654,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		fprintf(llogfp, "Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %e, DIN = %e, NH = %e, NO = %e, Si = %e, Fe = %e, KN_sp = %e, KS_sp = %e, KF_sp = %e, IRR = %e, KI_sp = %e, OPT_IRR_sp = %e, mum_sp = %e, E_sp = %e, KLYS_sp = %e, mL_other = %e, SPmax = %e, area_hab = %e\n", 
 			sp_id, micro_case, lim_case, 
 					 macro_producer, sp, DIN, NH, NO, Si, Fe, FunctGroupArray[sp_id].invertProps->KN, FunctGroupArray[sp_id].invertProps->KS, FunctGroupArray[sp_id].invertProps->KF, 
-					 IRR, FunctGroupArray[sp_id].invertProps->KI, OPT_IRR_sp, FunctGroupArray[sp_id].invertProps->mum, E_sp, FunctGroupArray[sp_id].invertProps->KLYS, mL_other, SPmax, area_hab);
+					 IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR, FunctGroupArray[sp_id].invertProps->mum, E_sp, FunctGroupArray[sp_id].invertProps->KLYS, mL_other, SPmax, area_hab);
 					
 
 	}
@@ -658,7 +663,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	hN_sp = Nutrient_Lim(lim_case, micro_case, DIN, Si, Fe, FunctGroupArray[sp_id].invertProps->KN, FunctGroupArray[sp_id].invertProps->KS, FunctGroupArray[sp_id].invertProps->KF);
 	FunctGroupArray[sp_id].invertProps->hN = hN_sp;
 
-	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].invertProps->KI, OPT_IRR_sp);
+	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR);
 
 	/* Calculate resulting growth */
 	if(!macro_producer)

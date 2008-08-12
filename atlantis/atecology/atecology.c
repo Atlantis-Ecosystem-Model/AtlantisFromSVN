@@ -384,14 +384,14 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
  *
  *****************************************************************************/
 void doPrimaryProduction(MSEBoxModel *bm, int guild, int lim_case, double biomass, 
-			double DIN, double NH, double NO, double Si, double Fe, double IRR, double OPT_IRR, FILE *llogfp)
+			double DIN, double NH, double NO, double Si, double Fe, double IRR, FILE *llogfp)
 {
 	int flag_sp;
 
     flag_sp = (int)(bm->SP_prms[guild][flag_id]);
     if(flag_sp){		
 		Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0, biomass, DIN, NH, NO, Si,
-            Fe, IRR, OPT_IRR, 1.0, 0, 0, 0);
+            Fe, IRR, 1.0, 0, 0, 0);
 
 	
 		bm->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].invertProps->uptakeNH;
@@ -613,14 +613,10 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
       jPWN = 0, aPWN = 0, PWN = 0, Fe;
 
   /* Define nutrient and primary producer names */
-  double   DIN = 0, 
-      OPT_IRR_PL = 0, OPT_IRR_PS = 0,  OPT_IRR_MB = 0,
-      OPT_IRR_DF = 0, IRR_DF = 0,
-      DFmaxGraze = 0, DFphagotroph = 0, DFscale = 0, DFgrazeTot = 0, chl_DF = 0;  
+  double   DIN = 0, IRR_DF = 0, DFmaxGraze = 0, DFphagotroph = 0, DFscale = 0, DFgrazeTot = 0, chl_DF = 0;  
 
   /* Define zooplankton names */
-  double  ZMreleaseNH = 0, ZSreleaseNH = 0, ZLreleaseNH = 0, 
-      ZGreleaseNH = 0;
+  double  ZMreleaseNH = 0, ZSreleaseNH = 0, ZLreleaseNH = 0, ZGreleaseNH = 0;
 
   /* Define cephalopod names */
   double CEPgrazeTot = 0, jCEPgraze_eaten = 0, aCEPgraze_eaten = 0, jCEPreleaseNH = 0, aCEPreleaseNH = 0, CEP_mat_pcnt = 0;
@@ -734,24 +730,17 @@ Transfer tracer values from array argument to local variables
 
     PWN = jPWN + aPWN;
 
-    OPT_IRR_PL = em->localTracer[Light_Adaptn_PL_i];
-    OPT_IRR_PS = em->localTracer[Light_Adaptn_PS_i];
-    OPT_IRR_DF = em->localTracer[Light_Adaptn_DF_i];
-    OPT_IRR_MB = em->localTracer[Light_Adaptn_MB_i];
-    
-    
-//    printf("Light_Adaptn_DF_i = %d\n", Light_Adaptn_DF_i);
-//    printf("Light_Adaptn_PL_i = %d\n", Light_Adaptn_PL_i);
-//     printf("Light_Adaptn_SG_i = %d\n", Light_Adaptn_SG_i);
-//    printf("Light_Adaptn_MA_i = %d\n", Light_Adaptn_MA_i);
-//    
-//    printf("OPT_IRR_PL = %e\n", OPT_IRR_PL);
-//    printf("OPT_IRR_PS = %e\n", OPT_IRR_PS);
-//    printf("OPT_IRR_DF = %e\n", OPT_IRR_DF);
-//    printf("OPT_IRR_MB = %e\n", OPT_IRR_MB);
-//    
-//
-//    quit("");
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
+		if(FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type == WC &&
+			(FunctGroupArray[guild].invert_type == PHYTOBEN ||  
+				FunctGroupArray[guild].invert_type == LG_PHY || 
+				FunctGroupArray[guild].invert_type == SM_PHY
+				)
+				){
+					FunctGroupArray[guild].invertProps->SP_IRR = em->localTracer[FunctGroupArray[guild].invertProps->Light_Adaptn_TracerID];
+				}
+	}
+	
 /**
 Construct PREYinfo vector (for use in Eat()
 **/
@@ -958,42 +947,68 @@ Note that only lysis assumed in the water column, mortality (rather than lysis) 
 the sediment
 **/
     /** Large phytoplankton **/
-	guild = PLguild_id;
-	InitInvertProperties(bm, guild);
-	doPrimaryProduction(bm, guild, bm->flagnut, PL, DIN, NH, NO, Si, Fe, IRR, OPT_IRR_PL, llogfp);
 
-	em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->lysis;
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
 
-    bm->DebugFluxInfo[guild][gain_id] = FunctGroupArray[guild].invertProps->growth;
-    bm->DebugFluxInfo[guild][loss_id] = FunctGroupArray[guild].invertProps->lysis;
+		/* This needs to be simplified */
+		if(FunctGroupArray[guild].isVertebrate == FALSE && (FunctGroupArray[guild].habitat_type == WC  || FunctGroupArray[guild].habitat_type == SED) 
+			&& strcmp(FunctGroupArray[guild].groupCode, "DF") !=0 &&
+			(FunctGroupArray[guild].invert_type == PHYTOBEN ||  
+				FunctGroupArray[guild].invert_type == LG_PHY || 
+				FunctGroupArray[guild].invert_type == SM_PHY				
+				)
+				){
+					InitInvertProperties(bm, guild);
+					if(FunctGroupArray[guild].invert_type == LG_PHY)
+						doPrimaryProduction(bm, guild, bm->flagnut, initialBiomass[FunctGroupArray[guild].totNTracers[0]], DIN, NH, NO, Si, Fe, IRR, llogfp);
+					else
+						doPrimaryProduction(bm, guild, one_nut_lim, initialBiomass[FunctGroupArray[guild].totNTracers[0]], DIN, NH, NO, Si, Fe, IRR, llogfp);
 
-	em->diagFlux[FunctGroupArray[guild].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
+					em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->lysis;
 
- 
-    /** Small phytoplankton **/
-	guild = PSguild_id;
-	InitInvertProperties(bm, guild);
-	doPrimaryProduction(bm, guild, one_nut_lim, PS, DIN, NH, NO, Si, Fe, IRR, OPT_IRR_PS, llogfp);
+					bm->DebugFluxInfo[guild][gain_id] = FunctGroupArray[guild].invertProps->growth;
+					bm->DebugFluxInfo[guild][loss_id] = FunctGroupArray[guild].invertProps->lysis;
 
-	em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->lysis;
+					em->diagFlux[FunctGroupArray[guild].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
+				}
+	}
 
-    bm->DebugFluxInfo[guild][gain_id] = FunctGroupArray[guild].invertProps->growth;
-    bm->DebugFluxInfo[guild][loss_id] = FunctGroupArray[guild].invertProps->lysis;
+	//guild = PLguild_id;
+	//InitInvertProperties(bm, guild);
+	//doPrimaryProduction(bm, guild, bm->flagnut, initialBiomass[FunctGroupArray[guild].totNTracers[0]], DIN, NH, NO, Si, Fe, IRR, llogfp);
 
-	em->diagFlux[FunctGroupArray[guild].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
+	//em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->lysis;
+
+ //   bm->DebugFluxInfo[guild][gain_id] = FunctGroupArray[guild].invertProps->growth;
+ //   bm->DebugFluxInfo[guild][loss_id] = FunctGroupArray[guild].invertProps->lysis;
+
+	//em->diagFlux[FunctGroupArray[guild].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
+
+ //
+ //   /** Small phytoplankton **/
+	//guild = PSguild_id;
+	//InitInvertProperties(bm, guild);
+	//doPrimaryProduction(bm, guild, one_nut_lim, initialBiomass[FunctGroupArray[guild].totNTracers[0]], DIN, NH, NO, Si, Fe, IRR, llogfp);
+
+	//em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->lysis;
+
+ //   bm->DebugFluxInfo[guild][gain_id] = FunctGroupArray[guild].invertProps->growth;
+ //   bm->DebugFluxInfo[guild][loss_id] = FunctGroupArray[guild].invertProps->lysis;
+
+	//em->diagFlux[FunctGroupArray[guild].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
 
 
-    /** Microphytobenthos **/
-	guild = MBguild_id;
-	InitInvertProperties(bm, guild);
-	doPrimaryProduction(bm, guild, bm->flagnut, MB, DIN, NH, NO, Si, Fe, IRR, OPT_IRR_MB, llogfp);
+ //   /** Microphytobenthos **/
+	//guild = MBguild_id;
+	//InitInvertProperties(bm, guild);
+	//doPrimaryProduction(bm, guild, bm->flagnut, initialBiomass[FunctGroupArray[guild].totNTracers[0]], DIN, NH, NO, Si, Fe, IRR,  llogfp);
 
-	em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->lysis;
+	//em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->lysis;
 
-    bm->DebugFluxInfo[guild][gain_id] = FunctGroupArray[guild].invertProps->growth;
-    bm->DebugFluxInfo[guild][loss_id] = FunctGroupArray[guild].invertProps->lysis;
+ //   bm->DebugFluxInfo[guild][gain_id] = FunctGroupArray[guild].invertProps->growth;
+ //   bm->DebugFluxInfo[guild][loss_id] = FunctGroupArray[guild].invertProps->lysis;
 
-	em->diagFlux[FunctGroupArray[guild].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
+	//em->diagFlux[FunctGroupArray[guild].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
 
     /** Dinoflagellates **/
     guild = DFguild_id;
@@ -1013,8 +1028,8 @@ the sediment
         else
             IRR_DF = IRR;
 
-        Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, DF, DIN, NH, NO, Si,
-            Fe, IRR_DF, OPT_IRR_DF, bm->SP_prms[guild][E1_id], 0, 0, 0);
+        Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, initialBiomass[FunctGroupArray[guild].totNTracers[0]], DIN, NH, NO, Si,
+            Fe, IRR_DF, bm->SP_prms[guild][E1_id], 0, 0, 0);
 
         /* Mixotrophic growth - modified from Stickney, Hood and Stoecker, 2000.
         The impact of mixotrophy on planktonic marine ecosystems. Ecol. Model. 125: 203-230.
@@ -1037,8 +1052,7 @@ the sediment
         addition growth.*/
 		DFphagotroph = min(DFmaxGraze, FunctGroupArray[guild].invertProps->maxPhagotrophy);
 		FunctGroupArray[guild].invertProps->growth += bm->SP_prms[guild][E1_id] * DFphagotroph;
-        //growth[DFguild_id][adult_id] = growth[DFguild_id][adult_id] + bm->SP_prms[guild][E1_id] * DFphagotroph;
-        
+       
         /* Scale grazing to match what is actually required if could graze more than
         is needed to match potential nutrient non-limited phototrophic growth */
         DFscale = DFphagotroph / (DFmaxGraze + small);
@@ -1060,7 +1074,6 @@ the sediment
         assimilation efficiency not growth was used in determining N obtained by
         phagotrophy. */
 
-		fprintf(llogfp, "FunctGroupArray[%d].invertProps->uptakeSi = %e\n", guild, FunctGroupArray[guild].invertProps->uptakeSi);
 		bm->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].invertProps->uptakeNH;
         bm->NutsLost[wc_id][NO_id] += FunctGroupArray[guild].invertProps->uptakeNO;
         bm->NutsLost[wc_id][Si_id] += FunctGroupArray[guild].invertProps->uptakeSi;
@@ -2935,8 +2948,7 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double d
       IRR = 0, Si = 0, DSi = 0, BB = 0, BO = 0, BD = 0, BC = 0, Fe = 0;
   
   /* Define nutrient and primary producer names */
-  double   DIN = 0, chl_PL = 0, chl_PS = 0,OPT_IRR_MB = 0, 
-       MBuptakeNH = 0, MBlysis = 0, chl_DF = 0;
+  double   DIN = 0, chl_PL = 0, chl_PS = 0, MBuptakeNH = 0, chl_DF = 0;
   
   /* Define infauna names */
   double   hO_BO = 0,  BO_CLEAR = 0, BOgrazeTot = 0, BOgrazeLive = 0, BOgrowth = 0, BOmortality = 0, 
@@ -3006,7 +3018,16 @@ Begin by transferring tracer values from array argument to local variables
     DSi = em->localSed[Det_Si_i];
     Fe  = em->localSed[MicroNut_i];
 
-    OPT_IRR_MB = em->localSed[Light_Adaptn_MB_i];
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
+		if(FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type == SED &&
+			(FunctGroupArray[guild].invert_type == PHYTOBEN ||  
+				FunctGroupArray[guild].invert_type == LG_PHY || 
+				FunctGroupArray[guild].invert_type == SM_PHY
+				)
+				){
+					FunctGroupArray[guild].invertProps->SP_IRR = em->localTracer[FunctGroupArray[guild].invertProps->Light_Adaptn_TracerID];
+				}
+	}
 /**
 Construct PREYinfo vector (for use in Eat()
 **/
@@ -3074,7 +3095,7 @@ Nutrient limitation allows for N or Si limitation and calculate uptake of NO3, N
     guild = MBguild_id;
 
 	InitInvertProperties(bm, guild);
-	doPrimaryProduction(bm, MBguild_id,bm->flagnut, MB, DIN, NH, NO, Si, Fe, IRR, OPT_IRR_MB, llogfp);
+	doPrimaryProduction(bm, MBguild_id,bm->flagnut, MB, DIN, NH, NO, Si, Fe, IRR, llogfp);
 
 	em->sedFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->lysis - FunctGroupArray[guild].invertProps->mortality;
 
@@ -3807,8 +3828,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
   double   DLscale = 0, DRscale = 0, sDLscale = 0, sDRscale = 0, sDCscale = 0;
   
   /* Define habitat modification names */
-  double   end_date = 0, BEDmultA = 0, BEDmultB = 0, BEDstart = 0, BEDperiod = 0, dummy = 0,
-	  depth_scalar = 0, area_hab = 0;
+  double   end_date = 0, BEDmultA = 0, BEDmultB = 0, BEDstart = 0, BEDperiod = 0, depth_scalar = 0, area_hab = 0;
 
   /* Define ecological indicators */
   double   DivHere = 0, InfEpiRatio = 0;
@@ -3855,6 +3875,17 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 	initialSedBiomass[i] = em->localSed[i];
 	initialEpiBiomass[i] = em->localEpi[i];
   }
+
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
+		if(FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type == EPIFAUNA &&
+			(FunctGroupArray[guild].invert_type == PHYTOBEN ||  
+				FunctGroupArray[guild].invert_type == LG_PHY || 
+				FunctGroupArray[guild].invert_type == SM_PHY
+				)
+				){
+					FunctGroupArray[guild].invertProps->SP_IRR = em->localTracer[FunctGroupArray[guild].invertProps->Light_Adaptn_TracerID];
+				}
+	}
 	
 	PL = em->localTracer[Diatom_N_i];
 	PS = em->localTracer[PicoPhytopl_N_i];
@@ -4132,7 +4163,7 @@ Use global surf_stress as proxy containing errosion rates.
 
         InitInvertProperties(bm, guild);
 		Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, MA, DIN, NH, NO, 0, 0,
-			IRR, 1, 1.0, mS_MA * surf_stress, MAmax, area_hab);
+			IRR, 1.0, mS_MA * surf_stress, MAmax, area_hab);
             
 		bm->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].invertProps->uptakeNH / wcLayerThick;
 		bm->NutsLost[wc_id][NO_id] += FunctGroupArray[guild].invertProps->uptakeNO / wcLayerThick;
@@ -4162,7 +4193,7 @@ here by including a mortality term proportional to water column DIN.
 
         InitInvertProperties(bm, guild);
 		Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, SG, DINs, NHs, NOs, 0, 0, 
-			IRR, 1, 1.0, mS_SG * DIN, SGmax, area_hab);
+			IRR, 1.0, mS_SG * DIN, SGmax, area_hab);
 
 		bm->NutsLost[sed_id][NH_id] += FunctGroupArray[SGguild_id].invertProps->uptakeNH / (smLayerThick * sporosity);
 		bm->NutsLost[sed_id][NO_id] += FunctGroupArray[SGguild_id].invertProps->uptakeNO / (smLayerThick * sporosity);
@@ -5167,16 +5198,9 @@ Macroalgae
 /**
 Seagrass
 **/
-    fprintf(llogfp, "FunctGroupArray[SGguild_id].invertProps->growth = %e\n", FunctGroupArray[SGguild_id].invertProps->growth);
-    fprintf(llogfp, "FunctGroupArray[SGguild_id].invertProps->mortality = %e\n", FunctGroupArray[SGguild_id].invertProps->mortality);
-    fprintf(llogfp, "em->deadGlobal[SGguild_id][adult_id] = %e\n", em->deadGlobal[SGguild_id][adult_id]);
-    fprintf(llogfp, "bm->INVERT_PREYeaten[SGinv_id] = %e\n", bm->INVERT_PREYeaten[SGinv_id]);
-
 	em->epiFlux[Seagrass_N_i] = FunctGroupArray[SGguild_id].invertProps->growth - FunctGroupArray[SGguild_id].invertProps->mortality - em->deadGlobal[SGguild_id][adult_id]
 		- bm->INVERT_PREYeaten[SGinv_id];
         
-    fprintf(llogfp, "em->epiFlux[Seagrass_N_i] = %e\n", em->epiFlux[Seagrass_N_i]);
-
 	bm->DebugFluxInfo[SGguild_id][gain_id] = FunctGroupArray[SGguild_id].invertProps->growth;
 	bm->DebugFluxInfo[SGguild_id][loss_id] = FunctGroupArray[SGguild_id].invertProps->mortality + em->deadGlobal[SGguild_id][adult_id] + bm->INVERT_PREYeaten[SGinv_id];
 

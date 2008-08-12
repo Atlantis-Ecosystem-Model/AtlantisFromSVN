@@ -159,6 +159,9 @@
 			<File
 				RelativePath=".\outputEcologyArrays.c">
 			</File>
+			<File
+				RelativePath=".\saveEcologyModule.c">
+			</File>
 		</Filter>
 		<Filter
 			Name="Header Files"
