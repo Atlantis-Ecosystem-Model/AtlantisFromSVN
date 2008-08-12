@@ -211,6 +211,8 @@ typedef struct {
     double KI_T15;
     double KI;
     double KLYS;
+	int Light_Adaptn_TracerID;
+	double SP_IRR;
 }InvertProps;
 
 

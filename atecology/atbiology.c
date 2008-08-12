@@ -275,11 +275,11 @@ void BioActive(MSEBoxModel *bm, FILE *llogfp)
 void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 {
 	int     ij = 0, FlagModel = 0, k = 0, oceanic_only = 0, totnumvar = 0, diagstatvar = 0, stopij = 0;
-	double	*Y1 = 0,	 /*Pointer to initial variables of a WC cell */
-			*Y2 = 0,	 /*Pointer to initial variables of a Sm cell */
-			*Y3 = 0,	 /*Pointer to initial variables of epibenthos */
-			*Y4 = 0,	 /*Pointer to initial variables of diagnostics */
-			*Y5 = 0;	 /*Pointer to initial variables of fisheries statistics */
+	//double	*Y1 = 0,	 /*Pointer to initial variables of a WC cell */
+	//		*Y2 = 0,	 /*Pointer to initial variables of a Sm cell */
+	//		*Y3 = 0,	 /*Pointer to initial variables of epibenthos */
+	//		*Y4 = 0,	 /*Pointer to initial variables of diagnostics */
+	//		*Y5 = 0;	 /*Pointer to initial variables of fisheries statistics */
 	double midpoint = pBox->inside.y;
 	double sedC = 0, ratioC = 0, next_cell_depth = 0;
 	int maxdeep = bm->wcnz;
@@ -925,9 +925,8 @@ void IntegrateDynamicVariables(MSEBoxModel *bm, double *tracerArray, double *flu
  *****************************************************************************/
 void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp)
 {
-    int numvar = numwcvar+numdiagvar+numfstatvar;
-    int     ind_unstable_var = 0,  pre_index = 0, ij = 0, kij = 0;
-    double  dtsz = 0, max_del = 0, del = 0, time_left = 0, old_time_left = 0, dtstep = 0, old_local_pool = 0;
+    int     pre_index = 0,kij = 0;
+    double  dtsz = 0, time_left = 0, old_time_left = 0;
 	double  dzz = 0, numsec = 86400.0;
 
 	if(verbose > 1){

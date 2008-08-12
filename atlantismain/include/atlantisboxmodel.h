@@ -4234,7 +4234,7 @@ void	Prey_Avail(int guild, double BO, double BD, double BC, double MBsed, double
 
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, 
                         int macro_producer, double sp, double DIN, double NH, double NO, 
-                        double Si, double Fe, double IRR, double OPT_IRR_sp, double E_sp,
+                        double Si, double Fe, double IRR, double E_sp,
                         double mL_other, double SPmax, double area_hab);
 
 void    TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,

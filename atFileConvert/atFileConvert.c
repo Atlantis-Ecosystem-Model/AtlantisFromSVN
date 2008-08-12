@@ -61,6 +61,9 @@ char *trimCommentChars(char *str)
 	while(*ptr == '#')
 		ptr++;
 
+	while (*ptr == ' ')
+		ptr++;
+
 	/* Get rid of the \n on the end as well*/
 	if(*(ptr + strlen(ptr) -1 ) == '\n')
 		*(ptr + strlen(ptr) -1) = '\0';
@@ -82,7 +85,7 @@ void writeDatabaseOutput(FILE *inputFP, FILE *databaseOutput, long commentFilePo
 	ptr = parameter + strlen("FLAG_");
 
 	/* Output The parameter to the output file*/
-	fprintf(databaseOutput, "%s, ", ptr);
+	fprintf(databaseOutput, "%s,\"", ptr);
 
 	/* Move the file to the start of the comments */
 	if(fseek(inputFP, commentFilePosition, SEEK_SET) != 0){
@@ -101,7 +104,7 @@ void writeDatabaseOutput(FILE *inputFP, FILE *databaseOutput, long commentFilePo
 		fprintf(databaseOutput, "%s", ptr);
 	}
 	
-	fprintf(databaseOutput, "\n");
+	fprintf(databaseOutput, "\"\n");
 	fflush ( databaseOutput);
 	/* Just in case */
 	fseek(inputFP, currentFilePosition, SEEK_SET);
