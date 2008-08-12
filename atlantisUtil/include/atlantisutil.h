@@ -207,6 +207,10 @@ typedef struct {
 	double ht;
 	double KN;
 	double KS;
+    double KF;
+    double KI_T15;
+    double KI;
+    double KLYS;
 }InvertProps;
 
 

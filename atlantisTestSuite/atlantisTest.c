@@ -76,13 +76,20 @@ int main(void)
       return CU_get_error();
    }
 
-   /* add the tests to the suite */
-	   /* NOTE - ORDER IS IMPORTANT - MUST TEST fread() AFTER fprintf() */
-   if ((NULL == CU_add_test(pSuite, "test of DoPrimaryProduction()", testDoPrimaryProduction)))
+//   /* add the tests to the suite */
+//	   /* NOTE - ORDER IS IMPORTANT - MUST TEST fread() AFTER fprintf() */
+//   if ((NULL == CU_add_test(pSuite, "test of DoPrimaryProduction()", testDoPrimaryProduction)))
+//   {
+//      CU_cleanup_registry();
+//      return CU_get_error();
+//   }
+   
+   if ((NULL == CU_add_test(pSuite, "test of biology processes()", testBiologyProcess)))
    {
       CU_cleanup_registry();
       return CU_get_error();
    }
+   
 
    /* Run all tests using the CUnit Basic interface */
    CU_basic_set_mode(CU_BRM_VERBOSE);

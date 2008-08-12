@@ -56,6 +56,11 @@
  *              and the same for Grazing.
  * 
  * 
+ *              12/08/2008 Bec Gorton
+ *              Added Light_Adaptn_SG_i and Light_Adaptn_MA_i. These will just be 0 but it will mean i can
+ *              loop the call to PrimaryProduction.
+ * 
+ * 
  */
 
 Namelist  *trnamelist;
@@ -123,6 +128,8 @@ int Diatom_N_i,
 	Light_Adaptn_PS_i,
 	Light_Adaptn_MB_i,
 	Light_Adaptn_DF_i,
+    Light_Adaptn_SG_i,
+    Light_Adaptn_MA_i,
 	Chl_a_i,
 	Recyc_N_i,
 	Don_Prod_i,

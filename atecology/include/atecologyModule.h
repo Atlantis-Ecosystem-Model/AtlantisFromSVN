@@ -27,4 +27,11 @@ typedef struct
 
 EcologyModule *em;
 
+void saveEcologyModule(EcologyModule *em, FILE *outputFile);
+void output1DArrayDouble(FILE *outputFile, double *array, char *name);
+void output2DArrayDouble(FILE *outputFile, double **array, char *name);
+void output3DArrayDouble(FILE *outputFile, double ***array, char *name);
+
 #endif /*ATECOLOGYMODULE_H_*/
+
+

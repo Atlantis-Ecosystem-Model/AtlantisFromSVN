@@ -18,3 +18,7 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp);
 int init_EcologySuite(void);
 int clean_EcologySuite(void);
 void testDoPrimaryProduction(void);
+void testBiologyProcess(void);
+
+
+void setupBoxModel(MSEBoxModel *bm);

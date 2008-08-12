@@ -543,25 +543,25 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %f\n", "bm->eddy_scale", bm->eddy_scale);
 
 		/* Primary producer nutrient requirements */
-		fprintf(fp, "%s %f\n", "KN_PL", KN_PL);
-		fprintf(fp, "%s %f\n", "KN_PS", KN_PS);
-		fprintf(fp, "%s %f\n", "KN_DF", KN_DF);
-		fprintf(fp, "%s %f\n", "KN_MA", KN_MA);
-		fprintf(fp, "%s %f\n", "KN_SG", KN_SG);
-		fprintf(fp, "%s %f\n", "KN_MB", KN_MB);
-
-
-		fprintf(fp, "%s %f\n", "KS_PL", KS_PL);
-		fprintf(fp, "%s %f\n", "KS_PS", KS_PS);
-		fprintf(fp, "%s %f\n", "KS_DF", KS_DF);
-		fprintf(fp, "%s %f\n", "KS_MB", KS_MB);
-
-		fprintf(fp, "%s %f\n", "KF_PL", KF_PL);
-		fprintf(fp, "%s %f\n", "KF_PS", KF_PS);
-		fprintf(fp, "%s %f\n", "KF_DF", KF_DF);
-		fprintf(fp, "%s %f\n", "KF_MB", KF_MB);
-
-		fprintf(fp, "%s %f\n", "KN_BB", KN_BB);
+//		fprintf(fp, "%s %f\n", "KN_PL", KN_PL);
+//		fprintf(fp, "%s %f\n", "KN_PS", KN_PS);
+//		fprintf(fp, "%s %f\n", "KN_DF", KN_DF);
+//		fprintf(fp, "%s %f\n", "KN_MA", KN_MA);
+//		fprintf(fp, "%s %f\n", "KN_SG", KN_SG);
+//		fprintf(fp, "%s %f\n", "KN_MB", KN_MB);
+//
+//
+//		fprintf(fp, "%s %f\n", "KS_PL", KS_PL);
+//		fprintf(fp, "%s %f\n", "KS_PS", KS_PS);
+//		fprintf(fp, "%s %f\n", "KS_DF", KS_DF);
+//		fprintf(fp, "%s %f\n", "KS_MB", KS_MB);
+//
+//		fprintf(fp, "%s %f\n", "KF_PL", KF_PL);
+//		fprintf(fp, "%s %f\n", "KF_PS", KF_PS);
+//		fprintf(fp, "%s %f\n", "KF_DF", KF_DF);
+//		fprintf(fp, "%s %f\n", "KF_MB", KF_MB);
+//
+//		fprintf(fp, "%s %f\n", "KN_BB", KN_BB);
 
 	/* Bacterial population parameters (how much bacterial biomass detritus can support) */
 		fprintf(fp, "%s %f\n", "XPB_DL", XPB_DL);

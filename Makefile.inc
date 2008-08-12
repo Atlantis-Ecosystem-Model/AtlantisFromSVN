@@ -1,5 +1,5 @@
 
-BASEDIR = C:/Atlantis/atlantis_CVS/atlantis
+BASEDIR = /home/bec/Atlantis_CVS/atlantis
 
 INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
@@ -36,7 +36,6 @@ LIBS =
 #OPT+= ffloat-store
 
 
-#OPT+= -O3
 OPT += -msse2 -mfpmath=sse
 
 CC = gcc
