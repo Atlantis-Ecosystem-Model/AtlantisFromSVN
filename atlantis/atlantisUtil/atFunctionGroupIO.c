@@ -164,8 +164,9 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 				strcpy(FunctGroupArray[i].name, varStr);
                 
             if(debug)
-                fprintf(llogfp, "FunctGroupArray[%d].name = '%s'\n", i, FunctGroupArray[i].name);                  
-                            
+                fprintf(llogfp, "FunctGroupArray[%d].name = '%s'\n", i, FunctGroupArray[i].name);  
+                
+                           
             // Get the diagName
             varStr = strtok ( NULL, seps );
             if(strcmp(varStr, "-1")==0)
@@ -335,6 +336,7 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 			i_free1d(FunctGroupArray[i].totNTracers);
 			i_free1d(FunctGroupArray[i].prodnTracers);
 			i_free1d(FunctGroupArray[i].GrazingTracers);
+            printf("freeing %s invertProps\n", bm->spNAME[i]);
 			free(FunctGroupArray[i].invertProps);
 		}
 	}

@@ -1,6 +1,8 @@
 include ../Makefile.inc
 
-OBJECTS = atlantisTest.o outputEcologyData.o outputEconomicData.o outputManageData.o outputAssessData.o outputBM.o  testReadRunParams.o
+OBJECTS = atlantisTest.o outputEcologyData.o outputEconomicData.o  \
+	outputManageData.o outputAssessData.o outputBM.o  testReadRunParams.o \
+	atEcologyTest.o atlantisTestUtil.o
 
 LIBS +=  -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage \
 	-latphysics -latlantisutil  -lcunit -lsjwlib   -latfileconvert\

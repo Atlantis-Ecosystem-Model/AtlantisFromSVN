@@ -132,7 +132,7 @@ void buildTracerArray(MSEBoxModel *bm)
 	/* work out the number of tracers that should be found */
 
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-		printf("FunctGroupArray[fgIndex] = %s\n", FunctGroupArray[fgIndex].name);
+		printf("FunctGroupArray[%d] = %s\n", fgIndex, FunctGroupArray[fgIndex].name);
 		if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
 			// add the totNTracers
 			if(FunctGroupArray[fgIndex].isVertebrate ){
@@ -152,6 +152,7 @@ void buildTracerArray(MSEBoxModel *bm)
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_PL", &Light_Adaptn_PL_i, 0, 0, 0);
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_PS", &Light_Adaptn_PS_i, 0, 0, 0);
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_MB", &Light_Adaptn_MB_i, 0, 0, 0);
+   // addTracerToArray(&trnamelist, index++, "Light_Adaptn_DF", &Light_Adaptn_DF_i, 0, 0, 0);
 
 	addTracerToArray(&trnamelist, index++, "Diatom_N", &Diatom_N_i, 0, 1, 1);
 	addTracerToArray(&trnamelist, index++, "Diatom_S", &Diatom_S_i, 0, 1, 1);

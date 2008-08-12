@@ -2403,7 +2403,7 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
  *	Output: returned value of the parameter, or 0.0 if it's not found.
  *
  *****************************************************************************/
-double  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, char *valueName)
+double  readValue(int localecotest, int reg, FILE *infile, int entry_type, char *valueName)
 {
 	double	value = 0, base = 0, diff = 0;
     char	ch,  buf[200], seps[] = " ,\t\n";
@@ -2427,7 +2427,7 @@ double  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, c
 				if (localecotest > 2)
 					printf("Ecosystem parameter: %s = %s\n", varstr, valuestr);
  				value = (double) atof(valuestr);
-				if (value < 0.0 && non_reg)
+				if (value < 0.0 && reg)
 					quit("Error: Parameter %s with an invalid value: %e\n", varstr, value);
 
 				switch(entry_type){
@@ -2459,9 +2459,12 @@ double  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, c
 			}
 		}
 	}
-	
-	quit("Error: Cannot find ecological parameter %s.\n", valueName);
-	
+    
+    if(reg)
+	    quit("Error: Cannot find ecological parameter %s.\n", valueName);
+    else
+        warn("Warning: Cannot find ecological parameter %s.\n", valueName);
+        
     return 0.0;
 }
 
@@ -2816,18 +2819,17 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	MB_wc = readValue(bm->ecotest, 1, infile, no_checking, "MB_wc");
 
 /* Primary producer light requirements */
-	KI_PL_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_PL_T15");
-	KI_PS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_PS_T15");
-	KI_DF_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_DF_T15");
-	KI_MA_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_MA_T15");
-	KI_SG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_SG_T15");
-	KI_MB_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_MB_T15");
+//	KI_PL_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_PL_T15");
+//	KI_PS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_PS_T15");
+//	KI_DF_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_DF_T15");
+//	KI_MA_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_MA_T15");
+//	KI_SG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_SG_T15");
+//	KI_MB_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_MB_T15");
 
 	bm->eddy_scale = readValue(bm->ecotest, 1, infile, no_checking, "eddy_scale");
 /* Primary producer nutrient requirements */
 
-	/*for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
-		printf("FunctGroupArray[guild].groupCode = %s\n", FunctGroupArray[guild].groupCode);
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
 		if(FunctGroupArray[guild].isVertebrate == FALSE &&
 			(FunctGroupArray[guild].invert_type == PHYTOBEN ||  
 				FunctGroupArray[guild].invert_type == LG_PHY || 
@@ -2835,29 +2837,41 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 				)
 				){
 					sprintf(str, "KN_%s", FunctGroupArray[guild].groupCode);
-					FunctGroupArray[guild].invertProps->KN = readValue(bm->ecotest, 1, infile, no_checking, str);
+					FunctGroupArray[guild].invertProps->KN = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					sprintf(str, "KS_%s", FunctGroupArray[guild].groupCode);
-					FunctGroupArray[guild].invertProps->KS = readValue(bm->ecotest, 1, infile, no_checking, str);
+					FunctGroupArray[guild].invertProps->KS = readValue(bm->ecotest, 0, infile, no_checking, str);
+                    
+                    sprintf(str, "KF_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KF = readValue(bm->ecotest, 0, infile, no_checking, str);
+                    
+                    sprintf(str, "KI_%s_T15", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KI_T15 = readValue(bm->ecotest, 0, infile, no_checking, str);
+                    
+                    /* If not found a 0 value is fine */
+                    sprintf(str, "KLYS_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KLYS = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;    
+                                  
 				}
-	}*/
+	}
 
-	KN_PL = readValue(bm->ecotest, 1, infile, no_checking, "KN_PL");
-	KN_PS = readValue(bm->ecotest, 1, infile, no_checking, "KN_PS");
-	KN_DF = readValue(bm->ecotest, 1, infile, no_checking, "KN_DF");
-	KN_MA = readValue(bm->ecotest, 1, infile, no_checking, "KN_MA");
-	KN_SG = readValue(bm->ecotest, 1, infile, no_checking, "KN_SG");
-	KN_MB = readValue(bm->ecotest, 1, infile, no_checking, "KN_MB");
-
-	KS_PL = readValue(bm->ecotest, 1, infile, no_checking, "KS_PL");
-	KS_PS = readValue(bm->ecotest, 1, infile, no_checking, "KS_PS");
-	KS_DF = readValue(bm->ecotest, 1, infile, no_checking, "KS_DF");
-	KS_MB = readValue(bm->ecotest, 1, infile, no_checking, "KS_MB");
-
-	KF_PL = readValue(bm->ecotest, 1, infile, no_checking, "KF_PL");
-	KF_PS = readValue(bm->ecotest, 1, infile, no_checking, "KF_PS");
-	KF_DF = readValue(bm->ecotest, 1, infile, no_checking, "KF_DF");
-	KF_MB = readValue(bm->ecotest, 1, infile, no_checking, "KF_MB");
+//	KN_PL = readValue(bm->ecotest, 1, infile, no_checking, "KN_PL");
+//	KN_PS = readValue(bm->ecotest, 1, infile, no_checking, "KN_PS");
+//	KN_DF = readValue(bm->ecotest, 1, infile, no_checking, "KN_DF");
+//	KN_MA = readValue(bm->ecotest, 1, infile, no_checking, "KN_MA");
+//	KN_SG = readValue(bm->ecotest, 1, infile, no_checking, "KN_SG");
+//	KN_MB = readValue(bm->ecotest, 1, infile, no_checking, "KN_MB");
+//
+//	KS_PL = readValue(bm->ecotest, 1, infile, no_checking, "KS_PL");
+//	KS_PS = readValue(bm->ecotest, 1, infile, no_checking, "KS_PS");
+//	KS_DF = readValue(bm->ecotest, 1, infile, no_checking, "KS_DF");
+//	KS_MB = readValue(bm->ecotest, 1, infile, no_checking, "KS_MB");
+//    KS_MB = readValue(bm->ecotest, 0, infile, no_checking, "KS_MA");
+//
+//	KF_PL = readValue(bm->ecotest, 1, infile, no_checking, "KF_PL");
+//	KF_PS = readValue(bm->ecotest, 1, infile, no_checking, "KF_PS");
+//	KF_DF = readValue(bm->ecotest, 1, infile, no_checking, "KF_DF");
+//	KF_MB = readValue(bm->ecotest, 1, infile, no_checking, "KF_MB");
 
 	printf("**");
 	fflush(stdout);
@@ -3453,10 +3467,10 @@ eat out all food */
 	/** Mortality **********************************************************************************************/
 
 /* Lysis rate of microalgaes */
-	KLYS_PL = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_PL")/numsec;
-	KLYS_PS = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_PS")/numsec;
-	KLYS_MB = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_MB")/numsec;
-	KLYS_DF = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_DF")/numsec;
+//	KLYS_PL = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_PL")/numsec;
+//	KLYS_PS = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_PS")/numsec;
+//	KLYS_MB = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_MB")/numsec;
+//	KLYS_DF = readValue(bm->ecotest, 1, infile, proportion_check, "KLYS_DF")/numsec;
 
 /* Linear mortality */
 

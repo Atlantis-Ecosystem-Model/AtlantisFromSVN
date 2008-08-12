@@ -180,6 +180,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	{
 		Usage();
 	}
+    
+    printf("got to here\n");
 
 	/* Get core part of output netcdf filenames */
 	pdest = strstr( bm->ncOfname, endname );
@@ -1654,6 +1656,7 @@ void modelshutdown(MSEBoxModel *bm)
 	c_free2d(bm->econindxNAME);
 	c_free2d(bm->SUBFLEETeconindxNAME);
 
+    printf("Freeing functional group memory\n");
 	freeFunctionalGroupMemory(bm);
 
 	return;

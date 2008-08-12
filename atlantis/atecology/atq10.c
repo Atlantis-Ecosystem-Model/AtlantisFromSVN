@@ -75,12 +75,25 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 	/** Parameter corrections **/
 	/* Invertebrate parameters */
-	KI_PL = KI_PL_T15 * Tcorr;
-	KI_PS = KI_PS_T15 * Tcorr;
-	KI_DF = KI_DF_T15 * Tcorr;
-	KI_MA = KI_MA_T15 * Tcorr;
-	KI_SG = KI_SG_T15 * Tcorr;
-	KI_MB = KI_SG_T15 * Tcorr;
+//	KI_PL = KI_PL_T15 * Tcorr;
+//	KI_PS = KI_PS_T15 * Tcorr;
+//	KI_DF = KI_DF_T15 * Tcorr;
+//	KI_MA = KI_MA_T15 * Tcorr;
+//	KI_SG = KI_SG_T15 * Tcorr;
+//	KI_MB = KI_SG_T15 * Tcorr;
+    
+    
+    for(guild = 0; guild < bm->K_num_tot_sp; guild++)   {
+        if(FunctGroupArray[guild].isVertebrate == FALSE &&
+            (FunctGroupArray[guild].invert_type == PHYTOBEN ||  
+                FunctGroupArray[guild].invert_type == LG_PHY || 
+                FunctGroupArray[guild].invert_type == SM_PHY
+                )
+                ){
+                    FunctGroupArray[guild].invertProps->KI = FunctGroupArray[guild].invertProps->KI_T15 * Tcorr;
+                }
+    }
+                    
 	
 	/*mum_ZM = mum_ZM_T15 * Tcorr;
 	mum_ZS = mum_ZS_T15 * Tcorr;

@@ -4231,20 +4231,11 @@ void    Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double S
 void	Prey_Avail(int guild, double BO, double BD, double BC, double MBsed, double DLsed, double DRsed,
 				double DCsed, double KDEP_sp, double sDLscale, double sDRscale, double sDCscale,
 				double *spPREYinfo, double *avail_BB);
-void	Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case,
-						int macro_producer, double sp, double DIN, double NH, double NO,
-						double Si, double FE, double KN_sp, double KS_sp, double KF_sp,
-						double IRR, double KI_sp, double OPT_IRR_sp, double mum_sp, double E_sp,
-						double KLYS_sp, double mL_other, double SPmax, double area_hab,
-						double *sp_growth, double *sp_uptakeNH, double *sp_uptakeNO,
-						double *sp_uptakeSi, double *sp_uptakeFe, double *sp_lysis,
-						double *sp_mortality, double *sp_maxPhagotrophy, double *hn_sp);
 
-void Primary_ProductionNew(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, 
-						int macro_producer, double sp, double DIN, double NH, double NO, 
-						double Si, double Fe, double KN_sp, double KS_sp, double KF_sp, 
-						double IRR, double KI_sp, double OPT_IRR_sp, double mum_sp, double E_sp,
-						double KLYS_sp, double mL_other, double SPmax, double area_hab);
+void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, 
+                        int macro_producer, double sp, double DIN, double NH, double NO, 
+                        double Si, double Fe, double IRR, double OPT_IRR_sp, double E_sp,
+                        double mL_other, double SPmax, double area_hab);
 
 void    TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,
 			int clayer, double midpoint, int flagmodel, double *ansH2Otemp, FILE *llogfp);
