@@ -124,7 +124,7 @@
                 newsedtr in the main loop.
 
 				12/08/2008 Bec Gorton
-				Move some of the invert properties into the new invertProps structure in the
+				Moved some of the invert properties into the new invertProps structure in the
 				FunctGroup structure. Tyring to get a more OO approach to functional group properties.
 
 ************************************************************************************
@@ -2639,7 +2639,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 		case FDC_id:
 		case FDO_id:
 		case FDE_id:
-		case FDF_id:
+	case FDF_id:
 		case FDP_id:
 		case FDM_id:
 		case SHD_id:
@@ -2830,12 +2830,11 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 /* Primary producer nutrient requirements */
 
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
-		if(FunctGroupArray[guild].isVertebrate == FALSE &&
-			(FunctGroupArray[guild].invert_type == PHYTOBEN ||  
-				FunctGroupArray[guild].invert_type == LG_PHY || 
-				FunctGroupArray[guild].invert_type == SM_PHY
-				)
-				){
+		if(FunctGroupArray[guild].isVertebrate == FALSE){
+			
+			switch(FunctGroupArray[guild].invert_type){
+				case LG_PHY:
+				case SM_PHY:
 					sprintf(str, "KN_%s", FunctGroupArray[guild].groupCode);
 					FunctGroupArray[guild].invertProps->KN = readValue(bm->ecotest, 0, infile, no_checking, str);
 
@@ -2850,28 +2849,57 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
                     
                     /* If not found a 0 value is fine */
                     sprintf(str, "KLYS_%s", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->KLYS = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;    
-                                  
-				}
-	}
+                    FunctGroupArray[guild].invertProps->KLYS = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;   
+					break;
 
-//	KN_PL = readValue(bm->ecotest, 1, infile, no_checking, "KN_PL");
-//	KN_PS = readValue(bm->ecotest, 1, infile, no_checking, "KN_PS");
-//	KN_DF = readValue(bm->ecotest, 1, infile, no_checking, "KN_DF");
-//	KN_MA = readValue(bm->ecotest, 1, infile, no_checking, "KN_MA");
-//	KN_SG = readValue(bm->ecotest, 1, infile, no_checking, "KN_SG");
-//	KN_MB = readValue(bm->ecotest, 1, infile, no_checking, "KN_MB");
-//
-//	KS_PL = readValue(bm->ecotest, 1, infile, no_checking, "KS_PL");
-//	KS_PS = readValue(bm->ecotest, 1, infile, no_checking, "KS_PS");
-//	KS_DF = readValue(bm->ecotest, 1, infile, no_checking, "KS_DF");
-//	KS_MB = readValue(bm->ecotest, 1, infile, no_checking, "KS_MB");
-//    KS_MB = readValue(bm->ecotest, 0, infile, no_checking, "KS_MA");
-//
-//	KF_PL = readValue(bm->ecotest, 1, infile, no_checking, "KF_PL");
-//	KF_PS = readValue(bm->ecotest, 1, infile, no_checking, "KF_PS");
-//	KF_DF = readValue(bm->ecotest, 1, infile, no_checking, "KF_DF");
-//	KF_MB = readValue(bm->ecotest, 1, infile, no_checking, "KF_MB");
+				case PHYTOBEN:
+					sprintf(str, "KN_%s", FunctGroupArray[guild].groupCode);
+					FunctGroupArray[guild].invertProps->KN = readValue(bm->ecotest, 0, infile, no_checking, str);
+
+					sprintf(str, "KS_%s", FunctGroupArray[guild].groupCode);
+					FunctGroupArray[guild].invertProps->KS = readValue(bm->ecotest, 0, infile, no_checking, str);
+                    
+                    sprintf(str, "KF_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KF = readValue(bm->ecotest, 0, infile, no_checking, str);
+                    
+                    sprintf(str, "KI_%s_T15", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KI_T15 = readValue(bm->ecotest, 0, infile, no_checking, str);
+                    
+                    /* If not found a 0 value is fine */
+                    sprintf(str, "KLYS_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KLYS = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;   
+
+					sprintf(str, "%smax", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str); 
+
+					break;
+
+				case LG_INF:
+				case SM_INF:
+				case SED_EP_OTHER:	
+					sprintf(str, "%smax", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str); 
+					//fprintf(logfp, "FunctGroupArray[%d].invertProps->max = %e\n", guild, FunctGroupArray[guild].invertProps->max);
+
+					break;
+				case SED_EP_FF:
+					sprintf(str, "%smax", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str); 
+
+					sprintf(str, "%s_low", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->low = readValue(bm->ecotest, 0, infile, no_checking, str); 
+
+					sprintf(str, "%s_sat", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->sat = readValue(bm->ecotest, 0, infile, no_checking, str); 
+
+					sprintf(str, "%sthresh", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->thresh = readValue(bm->ecotest, 0, infile, no_checking, str);
+
+					//fprintf(logfp, "FunctGroupArray[%d].invertProps->max = %e\n", guild, FunctGroupArray[guild].invertProps->max);
+
+			}
+		}
+	}
 
 	printf("**");
 	fflush(stdout);
@@ -2893,31 +2921,6 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	BBdamp = readValue(bm->ecotest, 1, infile, no_checking, "BBdamp");
 
 	/** Habitat **********************************************************************************************/
-
-/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
-	MAmax = readValue(bm->ecotest, 1, infile, no_checking, "MAmax");
-	SGmax = readValue(bm->ecotest, 1, infile, no_checking, "SGmax");
-	MBmax = readValue(bm->ecotest, 1, infile, no_checking, "MBmax");
-
-	BGmax = readValue(bm->ecotest, 1, infile, no_checking, "BGmax");
-	BDmax = readValue(bm->ecotest, 1, infile, no_checking, "BDmax");
-	BOmax = readValue(bm->ecotest, 1, infile, no_checking, "BOmax");
-
-	BFSmax = readValue(bm->ecotest, 1, infile, no_checking, "BFSmax");
-	BFFmax = readValue(bm->ecotest, 1, infile, no_checking, "BFFmax");
-	BFDmax = readValue(bm->ecotest, 1, infile, no_checking, "BFDmax");
-
-	BFS_low = readValue(bm->ecotest, 1, infile, no_checking, "BFS_low");
-	BFS_sat = readValue(bm->ecotest, 1, infile, no_checking, "BFS_sat");
-	BFSthresh = readValue(bm->ecotest, 1, infile, no_checking, "BFSthresh");
-
-	BFD_low = readValue(bm->ecotest, 1, infile, no_checking, "BFD_low");
-	BFD_sat = readValue(bm->ecotest, 1, infile, no_checking, "BFD_sat");
-	BFDthresh = readValue(bm->ecotest, 1, infile, no_checking, "BFDthresh");
-
-	BFF_low = readValue(bm->ecotest, 1, infile, no_checking, "BFF_low");
-	BFF_sat = readValue(bm->ecotest, 1, infile, no_checking, "BFF_sat");
-	BFFthresh = readValue(bm->ecotest, 1, infile, no_checking, "BFFthresh");
 
 /* Vertebrate habitat dependency parameters */
 	counter = bm->K_num_cover_types;
@@ -3139,14 +3142,14 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[WHT_id][KUP_id] = KUP_whale;
 	bm->SP_prms[WHS_id][KUP_id] = KUP_whale;
 
-	bm->CEP_sn = readValue(bm->ecotest, 1, infile, no_checking, "CEP_sn");
+	/*bm->CEP_sn = readValue(bm->ecotest, 1, infile, no_checking, "CEP_sn");
 	bm->jCEP_sn = readValue(bm->ecotest, 1, infile, no_checking, "jCEP_sn");
 	bm->ZG_sn = readValue(bm->ecotest, 1, infile, no_checking, "ZG_sn");
 	bm->BML_sn = readValue(bm->ecotest, 1, infile, no_checking, "BML_sn");
 	bm->BMS_sn = readValue(bm->ecotest, 1, infile, no_checking, "BMS_sn");
 	bm->BMD_sn = readValue(bm->ecotest, 1, infile, no_checking, "BMD_sn");
 	bm->PWN_sn = readValue(bm->ecotest, 1, infile, no_checking, "PWN_sn");
-	bm->jPWN_sn = readValue(bm->ecotest, 1, infile, no_checking, "jPWN_sn");
+	bm->jPWN_sn = readValue(bm->ecotest, 1, infile, no_checking, "jPWN_sn");*/
 
 /* Detritus handling parameters (transfer rates to sediment by filter feeders,
 and reference levels for omnivores supplementing on detritus) */
@@ -3172,6 +3175,7 @@ and reference levels for omnivores supplementing on detritus) */
 				sprintf(str, "C_%s_T15", FunctGroupArray[guild].groupCode);
 				FunctGroupArray[guild].invertProps->C_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
 
+				/* Consumer growth */
 				sprintf(str, "mum_%s_T15", FunctGroupArray[guild].groupCode);
 				FunctGroupArray[guild].invertProps->mum_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
 
@@ -3180,6 +3184,7 @@ and reference levels for omnivores supplementing on detritus) */
 				FunctGroupArray[guild].invert_type == LG_PHY || 
 				FunctGroupArray[guild].invert_type == SM_PHY
 				){
+					/* Consumer growth */
 					sprintf(str, "mum_%s_T15", FunctGroupArray[guild].groupCode);
 					FunctGroupArray[guild].invertProps->mum_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
 				}
@@ -3187,156 +3192,52 @@ and reference levels for omnivores supplementing on detritus) */
 		}
 	}
 
-	/* 
-	C_DF_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_DF_T15")/numsec;
-	C_ZG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_ZG_T15")/numsec;
-	C_ZL_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_ZL_T15")/numsec;
-	C_ZM_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_ZM_T15")/numsec;
-	C_ZS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_ZS_T15")/numsec;
-	C_BFS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_BFS_T15")/numsec;
-	C_BFD_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_BFD_T15")/numsec;
-	C_BFF_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_BFF_T15")/numsec;
-	C_BD_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_BD_T15")/numsec;
-	C_BC_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_BC_T15")/numsec;
-	C_BG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_BG_T15")/numsec;
-	C_BMS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_BMS_T15")/numsec;
-	C_BML_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_BML_T15")/numsec;
-	C_BMD_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_BMD_T15")/numsec;
-	C_BO_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_BO_T15")/numsec;
-	C_CEP_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_CEP_T15")/numsec;
-	C_jCEP_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_jCEP_T15")/numsec;
-	C_PWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_PWN_T15")/numsec;
-	C_jPWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "C_jPWN_T15")/numsec;*/
-
 	bm->flagfishrates = (int) readValue(bm->ecotest, 1, infile, no_checking, "flagfishrates");
 
-
-
-/* Consumer growth */
-	/*mum_ZG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_ZG_T15")/numsec;
-	mum_ZL_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_ZL_T15")/numsec;
-	mum_ZM_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_ZM_T15")/numsec;
-	mum_ZS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_ZS_T15")/numsec;
-	mum_BFS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_BFS_T15")/numsec;
-	mum_BFD_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_BFD_T15")/numsec;
-	mum_BFF_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_BFF_T15")/numsec;
-	mum_BD_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_BD_T15")/numsec;
-	mum_BC_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_BC_T15")/numsec;
-	mum_BG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_BG_T15")/numsec;
-	mum_BMS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_BMS_T15")/numsec;
-	mum_BML_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_BML_T15")/numsec;
-	mum_BMD_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_BMD_T15")/numsec;
-	mum_BO_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_BO_T15")/numsec;
-	mum_PB_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_PB_T15")/numsec;
-	mum_BB_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_BB_T15")/numsec;
-	mum_CEP_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_CEP_T15")/numsec;
-	mum_jCEP_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_jCEP_T15")/numsec;
-	mum_PWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_PWN_T15")/numsec;
-	mum_jPWN_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_jPWN_T15")/numsec;*/
-
-
-/* Seed bank/population refuge based on consumer intake,
-if available food below this feeding slows/stops so can't
-eat out all food */
-//	KL_DF = readValue(bm->ecotest, 1, infile, no_checking, "KL_DF");
-//	KL_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZG");
-//	KL_ZL = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZL");
-//	KL_ZM = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZM");
-//	KL_ZS = readValue(bm->ecotest, 1, infile, no_checking, "KL_ZS");
-//	KL_BO = readValue(bm->ecotest, 1, infile, no_checking, "KL_BO");
-//	KL_BD = readValue(bm->ecotest, 1, infile, no_checking, "KL_BD");
-//	KL_BC = readValue(bm->ecotest, 1, infile, no_checking, "KL_BC");
-//	KL_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KL_BFS");
-//	KL_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KL_BFD");
-//	KL_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KL_BFF");
-//	KL_BG = readValue(bm->ecotest, 1, infile, no_checking, "KL_BG");
-//	KL_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KL_BMS");
-//	KL_BML = readValue(bm->ecotest, 1, infile, no_checking, "KL_BML");
-//	KL_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KL_BMD");
-//	KL_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KL_CEP");
-//	KL_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KL_PWN");
-//
-///* Saturation levels for consumer food intake */
-//	KU_DF = readValue(bm->ecotest, 1, infile, no_checking, "KU_DF");
-//	KU_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZG");
-//	KU_ZL = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZL");
-//	KU_ZM = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZM");
-//	KU_ZS = readValue(bm->ecotest, 1, infile, no_checking, "KU_ZS");
-//	KU_BO = readValue(bm->ecotest, 1, infile, no_checking, "KU_BO");
-//	KU_BD = readValue(bm->ecotest, 1, infile, no_checking, "KU_BD");
-//	KU_BC = readValue(bm->ecotest, 1, infile, no_checking, "KU_BC");
-//	KU_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KU_BFS");
-//	KU_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KU_BFD");
-//	KU_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KU_BFF");
-//	KU_BG = readValue(bm->ecotest, 1, infile, no_checking, "KU_BG");
-//	KU_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KU_BMS");
-//	KU_BML = readValue(bm->ecotest, 1, infile, no_checking, "KU_BML");
-//	KU_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KU_BMD");
-//	KU_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KU_CEP");
-//	KU_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KU_PWN");
-
 	printf("**");
 	fflush(stdout);
+	printf("\n\n");
 
 /* Search volume */
-	vl_DF = readValue(bm->ecotest, 1, infile, no_checking, "vl_DF")/numsec;
-	vl_ZG = readValue(bm->ecotest, 1, infile, no_checking, "vl_ZG")/numsec;
-	vl_ZL = readValue(bm->ecotest, 1, infile, no_checking, "vl_ZL")/numsec;
-	vl_ZM = readValue(bm->ecotest, 1, infile, no_checking, "vl_ZM")/numsec;
-	vl_ZS = readValue(bm->ecotest, 1, infile, no_checking, "vl_ZS")/numsec;
-	vl_BFS = readValue(bm->ecotest, 1, infile, no_checking, "vl_BFS")/numsec;
-	vl_BFF = readValue(bm->ecotest, 1, infile, no_checking, "vl_BFF")/numsec;
-	vl_BFD = readValue(bm->ecotest, 1, infile, no_checking, "vl_BFD")/numsec;
-	vl_BD = readValue(bm->ecotest, 1, infile, no_checking, "vl_BD")/numsec;
-	vl_BC = readValue(bm->ecotest, 1, infile, no_checking, "vl_BC")/numsec;
-	vl_BG = readValue(bm->ecotest, 1, infile, no_checking, "vl_BG")/numsec;
-	vl_BMS = readValue(bm->ecotest, 1, infile, no_checking, "vl_BMS")/numsec;
-	vl_BML = readValue(bm->ecotest, 1, infile, no_checking, "vl_BML")/numsec;
-	vl_BMD = readValue(bm->ecotest, 1, infile, no_checking, "vl_BMD")/numsec;
-	vl_BO = readValue(bm->ecotest, 1, infile, no_checking, "vl_BO")/numsec;
-	vl_CEP = readValue(bm->ecotest, 1, infile, no_checking, "vl_CEP")/numsec;
-	vl_PWN = readValue(bm->ecotest, 1, infile, no_checking, "vl_PWN")/numsec;
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
+		if(FunctGroupArray[guild].isVertebrate == FALSE){
+			if(	FunctGroupArray[guild].isGrazer == TRUE &&
+				FunctGroupArray[guild].invert_type != PL_BACT && FunctGroupArray[guild].invert_type != SED_BACT){
+				
+					if(FunctGroupArray[guild].invert_type != -1){
+						sprintf(str, "vl_%s", FunctGroupArray[guild].groupCode);
+						FunctGroupArray[guild].invertProps->vl = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
 
-/* Handling time */
-	ht_DF = readValue(bm->ecotest, 1, infile, no_checking, "ht_DF")*numsec;
-	ht_ZG = readValue(bm->ecotest, 1, infile, no_checking, "ht_ZG")*numsec;
-	ht_ZL = readValue(bm->ecotest, 1, infile, no_checking, "ht_ZL")*numsec;
-	ht_ZM = readValue(bm->ecotest, 1, infile, no_checking, "ht_ZM")*numsec;
-	ht_ZS = readValue(bm->ecotest, 1, infile, no_checking, "ht_ZS")*numsec;
-	ht_BFS = readValue(bm->ecotest, 1, infile, no_checking, "ht_BFS")*numsec;
-	ht_BFF = readValue(bm->ecotest, 1, infile, no_checking, "ht_BFF")*numsec;
-	ht_BFD = readValue(bm->ecotest, 1, infile, no_checking, "ht_BFD")*numsec;
-	ht_BD = readValue(bm->ecotest, 1, infile, no_checking, "ht_BD")*numsec;
-	ht_BC = readValue(bm->ecotest, 1, infile, no_checking, "ht_BC")*numsec;
-	ht_BG = readValue(bm->ecotest, 1, infile, no_checking, "ht_BG")*numsec;
-	ht_BMS = readValue(bm->ecotest, 1, infile, no_checking, "ht_BMS")*numsec;
-	ht_BML = readValue(bm->ecotest, 1, infile, no_checking, "ht_BML")*numsec;
-	ht_BMD = readValue(bm->ecotest, 1, infile, no_checking, "ht_BMD")*numsec;
-	ht_BO = readValue(bm->ecotest, 1, infile, no_checking, "ht_BO")*numsec;
-	ht_CEP = readValue(bm->ecotest, 1, infile, no_checking, "ht_CEP")*numsec;
-	ht_PWN = readValue(bm->ecotest, 1, infile, no_checking, "ht_PWN")*numsec;
+						sprintf(str, "ht_%s", FunctGroupArray[guild].groupCode);
+						FunctGroupArray[guild].invertProps->ht = readValue(bm->ecotest, 1, infile, no_checking, str)*numsec;
 
+						/* Depth consumers can dig into, are found down to in the sediment */
+						if(FunctGroupArray[guild].invert_type != LG_PHY && FunctGroupArray[guild].invert_type != LG_ZOO && FunctGroupArray[guild].invert_type != SM_PHY ){
+							sprintf(str, "KDEP_%s", FunctGroupArray[guild].groupCode);
+							FunctGroupArray[guild].invertProps->KDEP = readValue(bm->ecotest, 0, infile, no_checking, str);
+						}
 
+					}
+					/* Lots of these will be 9 but thats cool. 0 will be passed to Avail_Fish and Partition_grazed_fish */
+					sprintf(str, "%s_sn", FunctGroupArray[guild].groupCode);
+					FunctGroupArray[guild].invertProps->sn = readValue(bm->ecotest, 0, infile, no_checking, str);		
+			}
+		}
+	}
+
+	FunctGroupArray[jCEPguild_id].invertProps->ht = FunctGroupArray[CEPguild_id].invertProps->ht;
+	FunctGroupArray[jPWNguild_id].invertProps->ht = FunctGroupArray[PWNguild_id].invertProps->ht;
+	FunctGroupArray[jCEPguild_id].invertProps->vl = FunctGroupArray[CEPguild_id].invertProps->vl;
+	FunctGroupArray[jPWNguild_id].invertProps->vl = FunctGroupArray[PWNguild_id].invertProps->vl;
+	FunctGroupArray[jCEPguild_id].invertProps->KDEP = FunctGroupArray[CEPguild_id].invertProps->KDEP;
+	FunctGroupArray[jPWNguild_id].invertProps->KDEP = FunctGroupArray[PWNguild_id].invertProps->KDEP;
 
 	printf("**");
 	fflush(stdout);
 
-/* Depth consumers can dig into, are found down to in the sediment */
-	KDEP_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BFS");
-	KDEP_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BFF");
-	KDEP_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BFD");
-	KDEP_BD = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BD");
-	KDEP_BC = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BC");
-	KDEP_BG = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BG");
-	KDEP_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BMS");
-	KDEP_BML = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BML");
-	KDEP_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BMD");
-	KDEP_BO = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_BO");
-	KDEP_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_CEP");
-	KDEP_PWN = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_PWN");
+	/* Depth consumers can dig into, are found down to in the sediment */
 	KDEP_Demfish = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_Demfish");
 	KDEP_Pelfish = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_Pelfish");
-
 
 	bm->SP_prms[SB_id][KDEP_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_SB");
 	bm->SP_prms[SHD_id][KDEP_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_SHD");

@@ -12,12 +12,7 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-
 #include "atsample.h"
-#include "regex.h"
-#include "hash.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
 
 void outputAssessData(MSEBoxModel *bm, FILE *fp)
 {

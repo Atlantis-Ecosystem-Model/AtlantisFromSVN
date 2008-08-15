@@ -3549,14 +3549,14 @@ typedef struct
 	 * and assessment libraries
 	 */
 	/*@{*/
-	double CEP_sn;				/**< Structural size equivalent for adult Cephalopods */
-	double jCEP_sn;				/**< Structural size equivalent for juvenile Cephalopods */
-	double ZG_sn;				/**< Structural size equivalent for gelatinous zooplankton */
-	double BMS_sn;				/**< Structural size equivalent for shallow macrozoobenthos */
-	double BML_sn;				/**< Structural size equivalent for megabenthos */
-	double BMD_sn;				/**< Structural size equivalent for deep macrozoobenthos */
-	double PWN_sn;				/**< Structural size equivalent for adult Prawns */
-	double jPWN_sn;				/**< Structural size equivalent for juvenile Prawns */
+	//double CEP_sn;				/**< Structural size equivalent for adult Cephalopods */
+	//double jCEP_sn;				/**< Structural size equivalent for juvenile Cephalopods */
+	//double ZG_sn;				/**< Structural size equivalent for gelatinous zooplankton */
+	//double BMS_sn;				/**< Structural size equivalent for shallow macrozoobenthos */
+	//double BML_sn;				/**< Structural size equivalent for megabenthos */
+	//double BMD_sn;				/**< Structural size equivalent for deep macrozoobenthos */
+	//double PWN_sn;				/**< Structural size equivalent for adult Prawns */
+	//double jPWN_sn;				/**< Structural size equivalent for juvenile Prawns */
 	/*@}*/
 
 

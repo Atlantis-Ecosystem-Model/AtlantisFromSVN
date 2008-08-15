@@ -118,3 +118,7 @@ a start to move to a more OO approach to data storage. In an idea world we would
 for the generic functional groups and override these for the different types. But we can replicate this in C by using function pointers which we are moving towards. Before
 we can do this however we need to sort out the data structure issue. Ideally we would just have a function pointer for each functional group that would be doProcess. Depending
 on the type of functional group - eg the primary producers. During each time step we would then call the doProcess function pointer for each functional group. 
+
+15/08/2008 Bec Gorton
+Moved more invert properties into the invertProps structure. Also added a structure processProps to store the outcomes of process functions. The again removes the
+need for global variables and means that properties can be stored within the functional group. 

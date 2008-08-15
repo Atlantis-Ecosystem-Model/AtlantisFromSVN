@@ -39,10 +39,6 @@
 #include <sjwlib.h>
 #include "atsample.h"
 #include "atsamplesetup.h"
-#include "regex.h"
-#include "hash.h"
-#include "regExUtil.h"
-#include <atlantisutil.h>
 
 /******************** Assessment models main call routined ***************************/
 void initAssess(MSEBoxModel *bm, FILE *llogfp) {

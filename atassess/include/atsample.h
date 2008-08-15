@@ -51,6 +51,11 @@
 #include <atTracer.h>
 #include <atlantisboxmodel.h>
 
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
+
 #define alpha 1.0
 #define beta 0.5
 #define gamma 2.0

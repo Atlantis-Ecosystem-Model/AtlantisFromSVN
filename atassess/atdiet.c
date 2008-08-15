@@ -48,6 +48,7 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
+
 void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
 /* This routine calculates the diet matrices */
 {
@@ -228,8 +229,8 @@ altavailfood = probability of encountering rare prey is increased
 			prey = j * 2 + k + bm->K_num_eweinvert;
 
 			/* Gelatinous zooplankton (biomass m-2) */			
-			if(biolVERTinfo[bstruct_id][j][chrt][b] >= bm->ZG_sn * bm->SP_prms[ZGguild_id][KLP_id]){
-				if(biolVERTinfo[bstruct_id][j][chrt][b] <= bm->ZG_sn * bm->SP_prms[ZGguild_id][KUP_id]){
+			if(biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[ZGguild_id].invertProps->sn * bm->SP_prms[ZGguild_id][KLP_id]){
+				if(biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[ZGguild_id].invertProps->sn * bm->SP_prms[ZGguild_id][KUP_id]){
 					availfood[ZGpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] 
 						+ biolVERTinfo[bres_id][j][chrt][b])
 						* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[ZGpred_id][prey] / (thisarea + TINY);
@@ -237,8 +238,8 @@ altavailfood = probability of encountering rare prey is increased
 			}
 
 			/* Cephalopod food (biomass m-2) */
-			if(biolVERTinfo[bstruct_id][j][chrt][b] >= bm->CEP_sn * bm->SP_prms[CEPguild_id][KLP_id]){
-				if(biolVERTinfo[bstruct_id][j][chrt][b] <= bm->CEP_sn * bm->SP_prms[CEPguild_id][KUP_id]){
+			if(biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[CEPguild_id].invertProps->sn * bm->SP_prms[CEPguild_id][KLP_id]){
+				if(biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[CEPguild_id].invertProps->sn * bm->SP_prms[CEPguild_id][KUP_id]){
 					availfood[CEPpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] 
 						+ biolVERTinfo[bres_id][j][chrt][b])
 						* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[CEPpred_id][prey] / (thisarea + TINY);
@@ -246,8 +247,8 @@ altavailfood = probability of encountering rare prey is increased
 			}
 
 			/* Prawn food (biomass m-2) */
-			if(biolVERTinfo[bstruct_id][j][chrt][b] >= bm->PWN_sn * bm->SP_prms[PWNguild_id][KLP_id]){
-				if(biolVERTinfo[bstruct_id][j][chrt][b] <= bm->PWN_sn * bm->SP_prms[PWNguild_id][KUP_id]){
+			if(biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[PWNguild_id].invertProps->sn * bm->SP_prms[PWNguild_id][KLP_id]){
+				if(biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[PWNguild_id].invertProps->sn * bm->SP_prms[PWNguild_id][KUP_id]){
 					availfood[PWNpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] 
 						+ biolVERTinfo[bres_id][j][chrt][b])
 						* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[PWNpred_id][prey] / (thisarea + TINY);
@@ -255,15 +256,15 @@ altavailfood = probability of encountering rare prey is increased
 			}
 
 			/* Macrozoobenthos food (biomass m-2) */
-			if(biolVERTinfo[bstruct_id][j][chrt][b] >= bm->BMS_sn * bm->SP_prms[BMSguild_id][KLP_id]){
-				if(biolVERTinfo[bstruct_id][j][chrt][b] <= bm->BMS_sn * bm->SP_prms[BMSguild_id][KUP_id]){
+			if(biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[BMSguild_id].invertProps->sn * bm->SP_prms[BMSguild_id][KLP_id]){
+				if(biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[BMSguild_id].invertProps->sn * bm->SP_prms[BMSguild_id][KUP_id]){
 					availfood[BMSpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] 
 						+ biolVERTinfo[bres_id][j][chrt][b])
 						* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[BMSpred_id][prey] / (thisarea + TINY);
 				}
 			}
-			if(biolVERTinfo[bstruct_id][j][chrt][b] >= bm->BMD_sn * bm->SP_prms[BMDguild_id][KLP_id]){
-				if(biolVERTinfo[bstruct_id][j][chrt][b] <= bm->BMD_sn * bm->SP_prms[BMDguild_id][KUP_id]){
+			if(biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[BMDguild_id].invertProps->sn * bm->SP_prms[BMDguild_id][KLP_id]){
+				if(biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[BMDguild_id].invertProps->sn * bm->SP_prms[BMDguild_id][KUP_id]){
 					availfood[BMDpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] 
 						+ biolVERTinfo[bres_id][j][chrt][b])
 						* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[BMDpred_id][prey] / (thisarea + TINY);
@@ -271,8 +272,8 @@ altavailfood = probability of encountering rare prey is increased
 			}
 
 			/* Megabenthos food (biomass m-2) */
-			if(biolVERTinfo[bstruct_id][j][chrt][b] >= bm->BML_sn * bm->SP_prms[BMLguild_id][KLP_id]){
-				if(biolVERTinfo[bstruct_id][j][chrt][b] <= bm->BML_sn * bm->SP_prms[BMLguild_id][KUP_id]){
+			if(biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[BMLguild_id].invertProps->sn * bm->SP_prms[BMLguild_id][KLP_id]){
+				if(biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[BMLguild_id].invertProps->sn * bm->SP_prms[BMLguild_id][KUP_id]){
 					availfood[BMLpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] 
 						+ biolVERTinfo[bres_id][j][chrt][b])
 						* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[BMLpred_id][prey] / (thisarea + TINY);
