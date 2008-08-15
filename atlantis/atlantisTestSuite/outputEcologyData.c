@@ -576,30 +576,6 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %f\n", "BBthresh", BBthresh);
 		fprintf(fp, "%s %f\n", "BBdamp", BBdamp);
 
-		fprintf(fp, "%s %f\n", "MAmax", MAmax);
-		fprintf(fp, "%s %f\n", "SGmax", SGmax);
-		fprintf(fp, "%s %f\n", "MBmax", MBmax);
-
-		fprintf(fp, "%s %f\n", "BGmax", BGmax);
-		fprintf(fp, "%s %f\n", "BDmax", BDmax);
-		fprintf(fp, "%s %f\n", "BOmax", BOmax);
-
-		fprintf(fp, "%s %f\n", "BFSmax", BFSmax);
-		fprintf(fp, "%s %f\n", "BFFmax", BFFmax);
-		fprintf(fp, "%s %f\n", "BFDmax", BFDmax);
-
-		fprintf(fp, "%s %f\n", "BFS_low", BFS_low);
-		fprintf(fp, "%s %f\n", "BFS_sat", BFS_sat);
-		fprintf(fp, "%s %f\n", "BFSthresh", BFSthresh);
-
-		fprintf(fp, "%s %f\n", "BFD_low", BFD_low);
-		fprintf(fp, "%s %f\n", "BFD_sat", BFD_sat);
-		fprintf(fp, "%s %f\n", "BFDthresh", BFDthresh);
-
-		fprintf(fp, "%s %f\n", "BFF_low", BFF_low);
-		fprintf(fp, "%s %f\n", "BFF_sat", BFF_sat);
-		fprintf(fp, "%s %f\n", "BFFthresh", BFFthresh);
-
 
 		fprintf(fp, "%s %f\n", "Bmindepth", Bmindepth);
 		fprintf(fp, "%s %f\n", "Bmaxdepth", Bmaxdepth);
@@ -661,14 +637,14 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %f\n", "KUP_CEP", KUP_CEP);
 		fprintf(fp, "%s %f\n", "KUP_ZG", KUP_ZG);
 
-		fprintf(fp, "%s %f\n", "bm->CEP_sn", bm->CEP_sn);
+		/*fprintf(fp, "%s %f\n", "bm->CEP_sn", bm->CEP_sn);
 		fprintf(fp, "%s %f\n", "bm->jCEP_sn", bm->jCEP_sn);
 		fprintf(fp, "%s %f\n", "bm->ZG_sn", bm->ZG_sn);
 		fprintf(fp, "%s %f\n", "bm->BML_sn", bm->BML_sn);
 		fprintf(fp, "%s %f\n", "bm->BMS_sn", bm->BMS_sn);
 		fprintf(fp, "%s %f\n", "bm->BMD_sn", bm->BMD_sn);
 		fprintf(fp, "%s %f\n", "bm->PWN_sn", bm->PWN_sn);
-		fprintf(fp, "%s %f\n", "bm->jPWN_sn", bm->jPWN_sn);
+		fprintf(fp, "%s %f\n", "bm->jPWN_sn", bm->jPWN_sn);*/
 
 
 		fprintf(fp, "%s %f\n", "k_trans", k_trans);

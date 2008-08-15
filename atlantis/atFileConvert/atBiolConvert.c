@@ -110,6 +110,9 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KCOV_AD",					"^Kcov_ad_");	
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BCOV_AD",					"^Bcov_ad_");
 
+	/* Seed bank/population refuge based on consumer intake,
+if available food below this feeding slows/stops so can't
+eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KL",						"^KL_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KU",						"^KU_([A-Z]{2,3})$");
 

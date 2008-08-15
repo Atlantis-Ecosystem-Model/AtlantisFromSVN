@@ -185,8 +185,24 @@ typedef struct {
     char *str;
 }invertTypesStruct;
 
+/*********************************************************************\\**
+ * \struct
+ * 
+ * \brief Structure to store the properties associated with invertebrate functional
+ *	groups.
+ *
+ *	Most of these are read in from the biology input file or calculated during 
+ *	the bio process functions.
+ *
+ *	Any temporary properties should also be stored here instead of using global 
+ *	variables. This will mean we can reduce the number of parameters passed to
+ *	and from functions and allow easy debugging as we can just dump states of
+ *	functional groups before and after process functions to check that things are
+ *	calculated correctly.
+ *
+ */
 typedef struct {
-	double growth;
+	double growth;		
 	double mortality;
 	double lysis;
 	double uptakeNH;
@@ -199,20 +215,32 @@ typedef struct {
 	double grazeTot;
 
 	/* These are read in from the input file */
-	double mum;
+	double mum;					/* Primary producer growth */
 	double mum_T15;
 	double SP_C;
 	double C_T15;
 	double vl;
 	double ht;
-	double KN;
+	double KN;					/* Primary producer nutrient requirements */
 	double KS;
     double KF;
-    double KI_T15;
+    double KI_T15;				/* Primary producer light requirements */
     double KI;
     double KLYS;
 	int Light_Adaptn_TracerID;
 	double SP_IRR;
+	double KDEP;
+
+	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
+	double max;
+	double low;					
+	double thresh;
+	double sat;
+
+	/* Size of fish eating invertebrates (needed here as required in ecology
+	 * and assessment libraries
+	 */
+	double sn;
 }InvertProps;
 
 
