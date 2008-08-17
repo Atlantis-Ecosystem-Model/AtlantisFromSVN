@@ -1235,6 +1235,7 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 			bm->TotCumCatch[k][n] = 0.0;
 			bm->TripCatch[k][n] = 0.0;			// Reset here incase economic module not on, but still want the behaviour
 		}
+		bm->TotCumRecCatch[k] = 0.0;
 	}
 
 	for(k=0; k<bm->K_num_fisheries; k++){

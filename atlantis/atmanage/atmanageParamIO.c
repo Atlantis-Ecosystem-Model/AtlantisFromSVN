@@ -1105,7 +1105,7 @@ void QchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     {
         speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
         if ( speciesIndex == -1 )
-            quit ( "RegTACFunction - species is not found %s\n", strPtr );
+            quit ( "QChangeFunction - species is not found %s\n", strPtr );
     }
     counter = 1;
     for ( i=0; i<bm->K_num_fisheries; i++ )
