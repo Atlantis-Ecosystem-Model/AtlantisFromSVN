@@ -99,7 +99,7 @@ void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
 			bm->Discards[ij][k][n] = 0.0;
 		}
 		for(n=0; n<bm->nbox; n++){
-			bm->TotCumCatch[k][recfish_id] = bm->RecCatch[n][k];
+			bm->TotCumCatch[k][recfish_id] += bm->RecCatch[n][k];
 		}
 	}
 
@@ -107,6 +107,15 @@ void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
 		for(n=0; n<bm->K_num_cohorts; n++){
 			bm->FCcaught[sp][n] = 0.0;
 			bm->FCdiscard[sp][n] = 0.0;
+		}
+	}
+
+	/* Rec-fisheries data */
+	for(k=0; k<bm->K_num_impacted_sp; k++){
+		sp = bm->SPid[k];
+		for(n=0; n<bm->nbox; n++){
+			bm->TotCumRecCatch[k] += bm->RecCatch[n][k];
+			bm->RecCatch[n][k] = 0;
 		}
 	}
 
@@ -131,7 +140,6 @@ void  Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp)
 			bm->TotCumBiCatch[k][n] += bm->Catch[ij][k][n][nl];
 			bm->CumCatch[k][n][ij][nl] += bm->Catch[ij][k][n][nl];
 			bm->Catch[ij][k][n][nl] = 0.0;
-			
 		}
 	}
 	return;
@@ -198,7 +206,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 		tsDetFC = 0, FCdiff = 0, step3 = 0, active_scale = 0, ts_dtscale = 0, biomCarryOver = 0, 
 		disCarryOver = 0, gear_change_scale = 0, discard_change_scale = 0, mFC = 0, mFCmultA = 0, survivors = 0,
 		mFCmultB = 0, mFCstart = 0, mFCperiod = 0, mFC_scale = 0, quota = 0, saleprice = 0, 
-		maxsaleprice = 0, prop_dis_dead = 0, report_scale = 0, flagrecfish = 0, prop_spawn = 0, 
+		maxsaleprice = 0, prop_dis_dead = 0, report_scale = 0, flagrecfish = 0, prop_spawn = 0, loadDetFCorig = 0,
 		prop_adjust = 0, mpa_scale = 0, mpa_losses = 0, histcatch = 0, mpa_infringe = 0, mgmt_scale = 0;
 	int i = 0, j = 0, flagspescapement = 0, flagspdiscard = 0, spcat = 0, nf = 0, sp = 0, desired_chrt = 0, mustkeep = 0,
 		flagQchange = 0, flagsphabitat = 0, flagchangeSEL = 0, SEL_num_changes = 0, flagchangeDISCRD = 0,
@@ -633,6 +641,14 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				} else
 					q_scale = 1.0;
 				q = bm->SP_FISHERYprms[sp][nf][q_id] * q_scale;
+
+				/**/
+				//if(guildcase == FDD_id){
+				if((!chrt) && (q_scale != 1.0)){
+					fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, q: %e, q_id: %e, q_scale: %e)\n", 
+						bm->dayt, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], bm->current_box, bm->current_layer, q, bm->SP_FISHERYprms[sp][nf][q_id], q_scale);
+				}
+				/**/
 
 				/* If can't catch the group skip ahead */
 				if(!q){
@@ -1195,6 +1211,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				quit("No such discard option defined (%d) - value must be between 0 and 2 currently\n", flagspdiscard);
 				break;
 			}
+			loadDetFCorig = loadDetFC;
 
 			/* Reset if not allowed to discard this group */
 			if(mustkeep)
@@ -1614,8 +1631,9 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 			/**/
 			if((do_debug || do_debug_dis) || ((bm->debug == debug_econeffort) || (bm->debug == debug_econ)) ){
-				fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e, DiscardSum: %e, fishres: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e ,Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e (quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n", 
-					bm->dayt, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], bm->current_box, bm->current_layer, CatchSum[spcat][tscocatch_id], CatchSum[spcat][tscodiscard_id], FishingRes[nf][Catch_result_id], SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape, quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TotCumCatch[sp][nf], bm->prop_within);
+			//if((guildcase == FPO_id) && (chrt == 9) && (loadDetFC > loadDetFCorig)){
+				fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e, fishres: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e ,Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e (quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n", 
+					bm->dayt, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], bm->current_box, bm->current_layer, CatchSum[spcat][tscocatch_id], bm->TACamt[spcat][nf][now_id], CatchSum[spcat][tscodiscard_id], FishingRes[nf][Catch_result_id], SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape, quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TotCumCatch[sp][nf], bm->prop_within);
 			}
 			/**/
 				

@@ -208,8 +208,8 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->totOldEffort[k] < small)
 			bm->totOldEffort[k] = 0.0;
 
-		//if(do_debug && (bm->which_fleet == k)){
-		if((k == bm->which_fleet) && ((!bm->TofY) || (bm->TofY == 91) || (bm->TofY == 182) || (bm->TofY == 273))){
+		if(do_debug && (bm->which_fleet == k)){
+		//if((k == bm->which_fleet) && ((!bm->TofY) || (bm->TofY == 91) || (bm->TofY == 182) || (bm->TofY == 273))){
 			for(ij=0; ij<bm->nbox; ij++){
 				fprintf(llogfp, "Time: %e, %s totCPUE %e tempCPUE-%d %e\n", bm->dayt, bm->fisheryNAME[k], bm->totCPUE[k], ij, bm->TempCPUE[ij][k]);
 			}
@@ -296,8 +296,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 
 					scale_effort[fishery_id] = EFF_scale1 * EFF_scale2 * EFF_scale3 * EFF_scale4;
 
-					//if(do_debug_nf){ 
-					if((fishery_id == bm->which_fleet) && ((!bm->TofY) || (bm->TofY == 91) || (bm->TofY == 182) || (bm->TofY == 273))){
+					if(do_debug_nf){ 
 						fprintf(llogfp,"%s in %d FCpressure: %e, EFF_scale1: %e, EFF_scale2: %e, EFF_scale3: %e, EFF_scale4: %e\n",
 							bm->fisheryNAME[fishery_id], ij, FCpressure, EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4); 
 					}
@@ -306,8 +305,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 					orig_FCpressure = FCpressure;		
 					FCpressure = FCpressure * bm->MPA[ij][fishery_id];
 
-					//if(do_debug_nf){ 
-					if((fishery_id == bm->which_fleet) && ((!bm->TofY) || (bm->TofY == 91) || (bm->TofY == 182) || (bm->TofY == 273))){
+					if(do_debug_nf){ 
 						fprintf(llogfp,"%s FCpressure (with MPA_scale): %e\n", bm->fisheryNAME[fishery_id], FCpressure); 
 					}
 
@@ -351,8 +349,8 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 				bm->Effort[ij][fishery_id] += FCpressure * active_scale;
 				bm->Effort[new_fish_loc][fishery_id] += FCdisplaced * active_scale;
 
-				//if(do_debug_nf){ 
-				if((fishery_id == bm->which_fleet) && ((!bm->TofY) || (bm->TofY == 91) || (bm->TofY == 182) || (bm->TofY == 273))){
+				if(do_debug_nf){ 
+				//if((fishery_id == bm->which_fleet) && ((!bm->TofY) || (bm->TofY == 91) || (bm->TofY == 182) || (bm->TofY == 273))){
 					fprintf(llogfp,"time: %e, %s bm->Effort[%d] = %e, displaced: %f to bm->Effort[%d][%d]: %e\n", 
 						bm->dayt, bm->fisheryNAME[fishery_id], ij, bm->Effort[ij][fishery_id], FCdisplaced, new_fish_loc, fishery_id, bm->Effort[new_fish_loc][fishery_id]);
 				}

@@ -265,6 +265,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, nfishedtacsp, 0.0 );
         bm->TAC_over = AllocInit3DArrayInt( nbasket, nfleets, nfishedtacsp, 0);
         bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
+        bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_fishedtac_sp, 0.0 );
         bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
         bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_fishedtac_sp, 0.0 );
 		bm->inQuota = AllocInit2DArrayInt(bm->K_num_impacted_sp, nfleets, 0);
@@ -515,6 +516,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
  //   bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, nfishedtacsp, 0.0 );
  //   bm->TAC_over = AllocInit3DArrayInt( nbasket, nfleets, nfishedtacsp, 0);
  //   bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
+ //   bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_fishedtac_sp, 0.0 );
  //   bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
  //   bm->TotCumBiCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
 
@@ -1833,6 +1835,7 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
     bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, nfishedtacsp, 0.0 );
     bm->TAC_over = AllocInit3DArrayInt( nbasket, nfleets, nfishedtacsp, 0);
     bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
+    bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_fishedtac_sp, 0.0 );
     bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
     bm->TotCumBiCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
 
