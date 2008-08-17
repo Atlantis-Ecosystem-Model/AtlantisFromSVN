@@ -102,9 +102,6 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->dayt > 0)
 		Allocate_Catch(bm, llogfp);
 
-
-	fprintf(llogfp, "After Allocate Catch RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
-
 	/** Coarse scale economic decisions 
 	 Roughly monthly level calculations, some part of quota calulations, but
 	 also seasonal-level effort allocation decisions

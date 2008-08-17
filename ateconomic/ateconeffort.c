@@ -1089,13 +1089,13 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 {
 	int end_run = 0, nf = 0, ij = 0, ns = 0, any_quota = 0, sp = 0, all_done = 0, porti = 0, flagfishhere = 0, 
 		days_left = 0, do_debug_base = 0, do_debug = 0, regid = 0, trip_length = 0, do_biTAC = 0, mth = 0, 
-		sppid = 0, nss = 0;
+		sppid = 0, nss = 0, use_history = 0;
 	double max_month_effort = 0, cumcatch = 0, toteffort = 0, CPUEbased = 0, FCweight = 0, Costscale = 0,
 		tempEffort = 0, FCpressure = 0, prop_olease = 0, prop_tlease = 0, down_time = 0, this_effort = 0,
 		permisible_left = 0, old_realised = 0, totCPUE = 0, spbiom = 0, q = 0, tolerable_debt = 0,
 		use_minprob = 0, minprob = 0, maxprob = 0, totallowedcatch = 0, totscore = 0, max_hold = 0,
 		regTAC_scale = 0, totTAC = 0, catchleft = 0, totcatch = 0, regcatch_nf = 0, regcatch = 0,
-		max_quota_left = 0, totmaxland = 0, totland_overall = 0, maxland = 0, catch_here = 0;
+		max_quota_left = 0, totmaxland = 0, totland_overall = 0, maxland = 0, catch_here = 0, hold_size = 0;
 
 	if((bm->debug == debug_econeffort) || (bm->debug == debug_effort)){
 		do_debug_base = 1;
@@ -1478,6 +1478,9 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 								prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
 								if(cumcatch > ((1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id])){
 									bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = bm->high_price;
+
+									//fprintf(llogfp,"Time: %e, %s-%d on %s quotaprice set to %e\n",
+									//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
 								}
 							}
 						}
@@ -1491,6 +1494,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							bm->Effort_hdistrib[ij][nf][today_effort] = 0;
 							bm->Effort_hdistrib[ij][nf][calc_effort] = 0;
 							bm->Effort_hdistrib[ij][nf][new_today_effort] = 0;
+							bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] = 0;
 							if(bm->boxes[ij].type != BOUNDARY){
 								regid = bm->regID[ij];
 								for(sp=0; sp<bm->K_num_fished_sp; sp++){
@@ -1535,7 +1539,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 									*/
 									catch_here = spbiom * q * prop_tow_time[nf][ns][ij];
 									bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] += catch_here;
-									totland[sp][regid] += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id];
+									totland[sp][regid] += catch_here;
 
 									//fprintf(llogfp,"Time: %e, %s-%d mth: %d box: %d SpatialBlackBook: %e, catch_here: %e, spbiom: %e, q: %e, prop_tow_time: %e\n",
 									//	bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, ij, bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id], catch_here, spbiom, q, prop_tow_time[nf][ns][ij]);
@@ -1573,8 +1577,11 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 											}
 											maxland = min(totland[sp][regid],(quota_left[sp][regid] * bm->BlackBook[nf][ns][sp][bm->MofY][expect_id] / (catchleft + small)));
 
-											/* Cap based on hold capacity - using full hold for every boat every day as maximum bound physically possible */
-											max_hold = bm->SUBFLEET_ECONprms[nf][ns][hold_capacity_id] * bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * 30.0;
+											/* Cap based on hold capacity - using full hold for every boat every day as maximum bound physically possible 
+											   Converting from tonnes to kg as we go (totland etc has been calculated in kg). 
+											*/
+											hold_size = bm->SUBFLEET_ECONprms[nf][ns][hold_capacity_id] * 1000.0;
+											max_hold = hold_size * bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * 30.0;
 											maxland = min(maxland, max_hold);
 
 											//fprintf(llogfp,"Time: %e, %s regid: %d, maxland: %e, totland: %e, quota_left: %e, BlackBook: %e, catchleft: %e, max_hold: %e\n",
@@ -1584,13 +1591,19 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 											/* In the case with no forethought then the only check on catch is quota left */
 											maxland = min(totland[sp][regid],quota_left[sp][regid]);
 
-											/* Cap based on hold capacity - using full hold for every boat every day as maximum bound physically possible */
-											max_hold = bm->SUBFLEET_ECONprms[nf][ns][hold_capacity_id] * bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * 30.0;
+											/* Cap based on hold capacity - using full hold for every boat every day as maximum bound physically possible 
+											   Converting from tonnes to kg as we go (totland etc has been calculated in kg). 
+											*/
+											hold_size = bm->SUBFLEET_ECONprms[nf][ns][hold_capacity_id] * 1000.0;
+											max_hold = hold_size * bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * 30.0;
 											maxland = min(maxland, max_hold);
 
-											//fprintf(llogfp,"Time: %e, %s regid: %d, maxland: %e, totland: %e, quota_left: %e, max_hold: %e\n",
-											//	bm->dayt, bm->spNAME[sp], regid, maxland, totland[sp][regid], quota_left[sp][regid], max_hold);
-
+											/**
+											if(sp == FVD_id){
+												fprintf(llogfp,"Time: %e, %s regid: %d, maxland: %e, totland: %e, quota_left: %e, max_hold: %e\n",
+													bm->dayt, bm->spNAME[sp], regid, maxland, totland[sp][regid], quota_left[sp][regid], max_hold);
+											}
+											**/
 										}
 									}
 									/* Cumulative maxland value (based on what is allowed catch from outstanding quotas for each species) */
@@ -1773,20 +1786,54 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							for(sp=0; sp<bm->K_num_fished_sp; sp++){
 								sppid = bm->SPid[sp];
 								totcatch = 0;
+								use_history = 0;
 								for(regid=0; regid<bm->K_num_active_reg; regid++){
 									totcatch += tot_cumcatch[sp][regid];
+								}
+
+								if(!totcatch){
+									/* No catch taken from any of the regions could be because its before statistics
+									   are stored for the year (i.e. early in first quarter) or there has been a 
+									   closure previously. To reset the calculations try historical catch distribution
+									   instead.
+									*/
+									use_history = 1;
+									for(ij=0; ij<bm->nbox; ij++){
+										if(bm->boxes[ij].type != BOUNDARY){
+											totcatch += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][hist_id] * bm->BlackBook[nf][ns][sp][bm->MofY][hist_id];
+										}
+									}
 								}
 								for(regid=0; regid<bm->K_num_active_reg; regid++){
 									/* In each region find proportion of catch taken by the current fleet 
 									   (summing across all its subfleets) 
 									 */
 									regcatch_nf = 0;
-									for(nss=0; nss<bm->FISHERYprms[nf][nsubfleets_id]; nss++){
-										regcatch_nf += RegCatch[nf][nss][regid][sp];
+									if(use_history){
+										/* If using historical data (as there has been a recent closure or because its before
+										   statistics for the new year have been stored
+										*/
+										for(ij=0; ij<bm->nbox; ij++){
+											if(bm->boxes[ij].type != BOUNDARY){
+												if( bm->regID[ij] == regid){
+													regcatch_nf += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][hist_id] * bm->BlackBook[nf][ns][sp][bm->MofY][hist_id];
+
+													if(do_debug){
+													//if(sppid == FPO_id){
+														fprintf(llogfp,"Time: %e, reg: %d (box: %d), %s-%d on %s in month %d regcatch: %e, SpatialBB: %e, BB: %e)\n",
+															bm->dayt, regid, ij, bm->fisheryNAME[nf], ns, bm->spNAME[sppid], bm->MofY, regcatch_nf, bm->SpatialBlackBook[nf][ns][bm->MofY][ij][hist_id], bm->BlackBook[nf][ns][sp][bm->MofY][hist_id]); 
+													}
+												}
+											}
+										}
+									} else {
+										/* If past the start of the year and fishery open (so have had a chance to catch something) */
+										for(nss=0; nss<bm->FISHERYprms[nf][nsubfleets_id]; nss++){
+											regcatch_nf += RegCatch[nf][nss][regid][sp];
+										}
 									}
 									regcatch = regcatch_nf / (totcatch + small);
-
-
+									
 									/* Distribute quota according to "relative need", based on proportion of catch they've taken */
 									max_quota_left = regcatch * quota_left[sp][regid];
 										
@@ -1794,8 +1841,9 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 									bm->SP_FISHERYprms[sppid][nf][catch_allowed] = max_quota_left;
 
 									if(do_debug){
-										fprintf(llogfp,"Time: %e, reg: %d, %s on %s totallowedcatch: %e, max_quota_left: %e\n",
-											bm->dayt, regid, bm->fisheryNAME[nf], bm->spNAME[sppid], bm->SP_FISHERYprms[sppid][nf][catch_allowed], max_quota_left); 
+									//if(sppid == FPO_id){
+										fprintf(llogfp,"Time: %e, reg: %d, %s on %s totallowedcatch: %e, max_quota_left: %e (regcatch: %e, quota_left: %e, use_history: %d)\n",
+											bm->dayt, regid, bm->fisheryNAME[nf], bm->spNAME[sppid], bm->SP_FISHERYprms[sppid][nf][catch_allowed], max_quota_left, regcatch, quota_left[sp][regid], use_history); 
 									}
 								}
 							}
