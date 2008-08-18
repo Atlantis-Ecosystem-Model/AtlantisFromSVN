@@ -12,6 +12,7 @@
 
 void InitInvertProperties(MSEBoxModel *bm, int guild){
 
+    /* Primary Production Properties */
 	FunctGroupArray[guild].invertProps->chl = 0.0;
 	FunctGroupArray[guild].invertProps->growth = 0.0;
 	FunctGroupArray[guild].invertProps->hN = 0.0;
@@ -20,10 +21,25 @@ void InitInvertProperties(MSEBoxModel *bm, int guild){
 	FunctGroupArray[guild].invertProps->mortality = 0.0;
 	FunctGroupArray[guild].invertProps->uptakeFe = 0.0;
 	FunctGroupArray[guild].invertProps->uptakeNH = 0.0;
+    FunctGroupArray[guild].invertProps->releaseNH = 0.0;
 	FunctGroupArray[guild].invertProps->uptakeNO = 0.0;
 	FunctGroupArray[guild].invertProps->uptakeSi = 0.0;
 	FunctGroupArray[guild].invertProps->grazeTot = 0.0;
+    
+    /* Eat properties */
+    FunctGroupArray[guild].processProps->CLEAR = 0.0;
+    FunctGroupArray[guild].processProps->GrazeLive= 0.0;
+    
+    
+    /* Invert Activities parperties */
+    FunctGroupArray[guild].invertProps->mortality = 0.0;
+    FunctGroupArray[guild].invertProps->grazing = 0.0;
+    FunctGroupArray[guild].invertProps->growth = 0.0;
+    FunctGroupArray[guild].invertProps->releaseNH = 0.0;
+    FunctGroupArray[guild].invertProps->prodnDL = 0.0;
+    FunctGroupArray[guild].invertProps->prodnDR  = 0.0;
 }
+
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 {
 	int sp_stock_type;

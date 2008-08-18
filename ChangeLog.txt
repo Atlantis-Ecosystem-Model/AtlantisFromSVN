@@ -119,6 +119,9 @@ for the generic functional groups and override these for the different types. Bu
 we can do this however we need to sort out the data structure issue. Ideally we would just have a function pointer for each functional group that would be doProcess. Depending
 on the type of functional group - eg the primary producers. During each time step we would then call the doProcess function pointer for each functional group. 
 
+15/08/08 Bec Gorton
+Changed Eat, PrimaryProduction and InvertActivites functions in atprocess.c to store returned values in the invertProps structure. 
+
 15/08/2008 Bec Gorton
 Moved more invert properties into the invertProps structure. Also added a structure processProps to store the outcomes of process functions. The again removes the
-need for global variables and means that properties can be stored within the functional group. 
+need for global variables and means that properties can be stored within the functional group.
