@@ -117,7 +117,7 @@ void Output_Indices(MSEBoxModel *bm);
 
 /* Record output prototypes */
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
-void writeAnnCatch(FILE *fid, FILE *fid2, MSEBoxModel *bm, FILE *llogfp);
+void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnTAC(FILE *fid, MSEBoxModel *bm);
@@ -128,5 +128,6 @@ FILE * initAnnCatchFile(MSEBoxModel *bm);
 FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm);
 FILE * initAnnDiscardFile(MSEBoxModel *bm);
 FILE * initAnnEffortFile(MSEBoxModel *bm);
+FILE * initAnnRecCatchFile(MSEBoxModel *bm);
 FILE * initAnnTACFile(MSEBoxModel *bm);
 FILE * initPMeasureFile(MSEBoxModel *bm);

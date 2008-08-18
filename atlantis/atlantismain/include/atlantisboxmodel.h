@@ -2459,13 +2459,10 @@ discards_id
 #define netwk_ex_id 3
 #define netwk_resp_id 4
 #define netwk_flow_det_id 5
-#define netwk_flow_det_ewe_id 6
-#define netwk_pprod_id 7
-#define netwk_imm_req_id 8
-#define netwk_prod_ewe_id 9
-#define netwk_teprod_id 10
-#define netwk_tedet_id 11
-#define netwk_tetot_id 12
+#define netwk_pprod_id 6
+#define netwk_imm_req_id 7
+
+#define K_netwk_properties 8
 
 /* For phys[id][box][record_in_time]
 property                 id
@@ -3741,6 +3738,7 @@ typedef struct
 	double **TempCPUE;		  /* CPUE for use in conditioning fisheries effort allocation
 
 							     and targeting of trips */
+	double *TotCumRecCatch;	  /**< Total cumulative recreational catch over the entire region (or stock) */
 	double **TotCumCatch;	  /**< Total cumulative catch over the entire region (or stock) */
 	double **TotCumBiCatch;	  /**< Total cumulative bimonthly catch over the entire region (or stock) */
 	double **TripCatch;       /**< Total catch taken in this trip - mainly for economically driven effort model */

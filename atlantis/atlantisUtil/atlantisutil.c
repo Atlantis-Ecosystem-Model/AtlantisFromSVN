@@ -1595,6 +1595,7 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free4d(bm->BiTACamt);
 	d_free4d(bm->BiTAC_sp);
 	i_free3d(bm->TAC_over);
+	d_free1d(bm->TotCumRecCatch);
 	d_free2d(bm->TotCumCatch);
 	d_free2d(bm->TotCumBiCatch);
 	i_free2d(bm->inQuota);
