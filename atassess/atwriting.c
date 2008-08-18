@@ -724,20 +724,16 @@ FILE * initCatchFile(MSEBoxModel *bm)
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=CEPguild_id; i<MAguild_id; i++){
-		sp = i-CEPguild_id;
-		fprintf(fid,"Catch%s ",spNetName[sp]);
+		fprintf(fid,"Catch%s ",bm->spNAME[i]);
 	}
 	for(i=CEPguild_id; i<MAguild_id; i++){
-		sp = i-CEPguild_id;
-		fprintf(fid,"Eff%s ",spNetName[sp]);
+		fprintf(fid,"Eff%s ",bm->spNAME[i]);
 	}
 	for(i=CEPguild_id; i<MAguild_id; i++){
-		sp = i-CEPguild_id;
-		fprintf(fid,"Dis%s ",spNetName[sp]);
+		fprintf(fid,"Dis%s ",bm->spNAME[i]);
 	}
 	for(i=CEPguild_id; i<MAguild_id; i++){
-		sp = i-CEPguild_id;
-		fprintf(fid,"CPUE%s ",spNetName[sp]);
+		fprintf(fid,"CPUE%s ",bm->spNAME[i]);
 	}
 	fprintf(fid,"#\n");
 
@@ -914,7 +910,7 @@ FILE * initinDietFile(MSEBoxModel *bm)
     
     /* Column definitions */
     fprintf(fid,"#Time Location ");
-	for(i=PLinv_id; i<DRsedpred_id; i++){
+	for(i=PLpred_id; i<DCsedpred_id+1; i++){
 		fprintf(fid,"%s ",spNetName[i]);
 	}
     fprintf(fid,"#\n");
@@ -975,7 +971,7 @@ FILE * initoffDietFile(MSEBoxModel *bm)
     
     /* Column definitions */
     fprintf(fid,"#Time Location ");
-	for(i=PLinv_id; i<DRsedpred_id; i++){
+	for(i=PLpred_id; i<DCsedpred_id+1; i++){
 		fprintf(fid,"%s ",spNetName[i]);
 	}
     fprintf(fid,"#\n");
@@ -1037,7 +1033,7 @@ FILE * initTLFile(MSEBoxModel *bm)
     
     /* Column definitions */
     fprintf(fid,"#Time Location ");
-	for(i=PLinv_id; i<DRsedpred_id; i++){
+	for(i=PLpred_id; i<DCsedpred_id+1; i++){
 		fprintf(fid,"%s ",spNetName[i]);
 	}
     fprintf(fid,"#\n");
@@ -1978,9 +1974,9 @@ FILE * initNetwkFile(MSEBoxModel *bm)
 	quit("initNetwkFile: Can't open %s\n",fname);
     
     /* Column definitions */
-    fprintf(fid,"#Time Zone totcons totprod totbiom totex totresp totpp totim #\n");
+    fprintf(fid,"#Time Zone totcons totprod totbiom totex totresp totflowdet totpp totim #\n");
 
-    /* Return file pointer */
+	/* Return file pointer */
     return(fid);
 }
 
@@ -2006,7 +2002,7 @@ void writeNetwkInfos(FILE *fid, MSEBoxModel *bm, int ij)
 		fprintf(fid,"%d ",z);
 		
 		/* Write Network Info */
-		for(i=0; i<13; i++)
+		for(i=0; i<K_netwk_properties; i++)
 			fprintf(fid,"%.8g ", netwkindx[i][z]);
 		
 		/* New line */

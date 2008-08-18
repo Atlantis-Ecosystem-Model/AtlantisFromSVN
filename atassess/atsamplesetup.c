@@ -286,7 +286,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     fledge = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_charis*2);
     habindx = (double **)d_alloc2d(bm->nfzones+1,2);
     monbet = (double **)d_alloc2d(bm->nfzones+1,2);
-    netwkindx = (double **)d_alloc2d(bm->nfzones+1,13);
+    netwkindx = (double **)d_alloc2d(bm->nfzones+1,K_netwk_properties);
     nppb = (double *)d_alloc1d(bm->nfzones+1);
     PBRcat = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_vert_sp+1);
     pd = (double **)d_alloc2d(bm->nfzones+1,3);
@@ -734,14 +734,17 @@ void setConstantSampleID(MSEBoxModel *bm)
 
     /* Pair up groups in the network submodel and their names as strings
     (to aid in error messages) */
-    sprintf(spNetName[PLinv_id], "%s", "PL");
-    sprintf(spNetName[PSinv_id], "%s", "PS");
-    sprintf(spNetName[ZSinv_id], "%s", "ZS");
-    sprintf(spNetName[ZMinv_id], "%s", "ZM");
-    sprintf(spNetName[ZLinv_id], "%s", "ZL");
-    sprintf(spNetName[ZGinv_id], "%s", "ZG");
-    sprintf(spNetName[CEPinv_id], "%s", "CEP");
-    sprintf(spNetName[PWNinv_id], "%s", "PWN");
+    sprintf(spNetName[PLpred_id], "%s", "PL");
+    sprintf(spNetName[DFpred_id], "%s", "DF");
+    sprintf(spNetName[PSpred_id], "%s", "PS");
+    sprintf(spNetName[ZSpred_id], "%s", "ZS");
+    sprintf(spNetName[ZMpred_id], "%s", "ZM");
+    sprintf(spNetName[ZLpred_id], "%s", "ZL");
+    sprintf(spNetName[ZGpred_id], "%s", "ZG");
+    sprintf(spNetName[CEPpred_id], "%s", "CEP");
+    sprintf(spNetName[PWNpred_id], "%s", "PWN");
+    sprintf(spNetName[BDpred_id], "%s", "BD");
+    sprintf(spNetName[BDpred_id], "%s", "BD");
     sprintf(spNetName[BDpred_id], "%s", "BD");
     sprintf(spNetName[BCpred_id], "%s", "BC");
     sprintf(spNetName[BFSpred_id], "%s", "BFS");
@@ -766,34 +769,36 @@ void setConstantSampleID(MSEBoxModel *bm)
     sprintf(spNetName[FVVeata_id], "%s", "FVVa");
     sprintf(spNetName[FVSeatj_id], "%s", "FVSj");
     sprintf(spNetName[FVSeata_id], "%s", "FVSa");
+    sprintf(spNetName[FVBeatj_id], "%s", "FVBj");
+    sprintf(spNetName[FVBeata_id], "%s", "FVBa");
     sprintf(spNetName[FVTeatj_id], "%s", "FVTj");
     sprintf(spNetName[FVTeata_id], "%s", "FVTa");
     sprintf(spNetName[FVOeatj_id], "%s", "FVOj");
     sprintf(spNetName[FVOeata_id], "%s", "FVOa");
-    sprintf(spNetName[FVBeatj_id], "%s", "FVBj");
-    sprintf(spNetName[FVBeata_id], "%s", "FVBa");
     sprintf(spNetName[FMMeatj_id], "%s", "FMMj");
     sprintf(spNetName[FMMeata_id], "%s", "FMMa");
     sprintf(spNetName[FMNeatj_id], "%s", "FMNj");
     sprintf(spNetName[FMNeata_id], "%s", "FMNa");
+    sprintf(spNetName[FBPeatj_id], "%s", "FBPj");
+    sprintf(spNetName[FBPeata_id], "%s", "FBPa");
     sprintf(spNetName[FDDeatj_id], "%s", "FDDj");
     sprintf(spNetName[FDDeata_id], "%s", "FDDa");
+    sprintf(spNetName[FDEeatj_id], "%s", "FDEj");
+    sprintf(spNetName[FDEeata_id], "%s", "FDEa");
     sprintf(spNetName[FDSeatj_id], "%s", "FDSj");
     sprintf(spNetName[FDSeata_id], "%s", "FDSa");
+    sprintf(spNetName[FDMeatj_id], "%s", "FDMj");
+    sprintf(spNetName[FDMeata_id], "%s", "FDMa");
+    sprintf(spNetName[FDPeatj_id], "%s", "FDPj");
+    sprintf(spNetName[FDPeata_id], "%s", "FDPa");
     sprintf(spNetName[FDBeatj_id], "%s", "FDBj");
     sprintf(spNetName[FDBeata_id], "%s", "FDBa");
     sprintf(spNetName[FDCeatj_id], "%s", "FDCj");
     sprintf(spNetName[FDCeata_id], "%s", "FDCa");
     sprintf(spNetName[FDOeatj_id], "%s", "FDOj");
     sprintf(spNetName[FDOeata_id], "%s", "FDOa");
-    sprintf(spNetName[FDEeatj_id], "%s", "FDEj");
-    sprintf(spNetName[FDEeata_id], "%s", "FDEa");
     sprintf(spNetName[FDFeatj_id], "%s", "FDFj");
     sprintf(spNetName[FDFeata_id], "%s", "FDFa");
-    sprintf(spNetName[FDMeatj_id], "%s", "FDMj");
-    sprintf(spNetName[FDMeata_id], "%s", "FDMa");
-    sprintf(spNetName[FDPeatj_id], "%s", "FDPj");
-    sprintf(spNetName[FDPeata_id], "%s", "FDPa");
     sprintf(spNetName[SHBeatj_id], "%s", "SHBj");
     sprintf(spNetName[SHBeata_id], "%s", "SHBa");
     sprintf(spNetName[SHDeatj_id], "%s", "SHDj");
@@ -814,14 +819,14 @@ void setConstantSampleID(MSEBoxModel *bm)
     sprintf(spNetName[PINeata_id], "%s", "PINa");
     sprintf(spNetName[REPeatj_id], "%s", "REPj");
     sprintf(spNetName[REPeata_id], "%s", "REPa");
-    sprintf(spNetName[WDGeatj_id], "%s", "WDGj");
-    sprintf(spNetName[WDGeata_id], "%s", "WDGa");
     sprintf(spNetName[WHBeatj_id], "%s", "WHBj");
     sprintf(spNetName[WHBeata_id], "%s", "WHBa");
     sprintf(spNetName[WHSeatj_id], "%s", "WHSj");
     sprintf(spNetName[WHSeata_id], "%s", "WHSa");
     sprintf(spNetName[WHTeatj_id], "%s", "WHTj");
     sprintf(spNetName[WHTeata_id], "%s", "WHTa");
+    sprintf(spNetName[WDGeatj_id], "%s", "WDGj");
+    sprintf(spNetName[WDGeata_id], "%s", "WDGa");
     sprintf(spNetName[DLpred_id], "%s", "DL");
     sprintf(spNetName[DLsedpred_id], "%s", "DLsed");
     sprintf(spNetName[DRpred_id], "%s", "DR");
@@ -831,6 +836,7 @@ void setConstantSampleID(MSEBoxModel *bm)
 
     /* Pair up invertebrate groups and their names as strings (to aid in writing output) */
     sprintf(spInvName[PLinv_id], "%s", "PL");
+    sprintf(spInvName[DFinv_id], "%s", "DF");
     sprintf(spInvName[PSinv_id], "%s", "PS");
     sprintf(spInvName[ZSinv_id], "%s", "ZS");
     sprintf(spInvName[ZMinv_id], "%s", "ZM");

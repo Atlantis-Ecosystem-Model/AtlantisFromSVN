@@ -1597,7 +1597,7 @@ void InitGlobalsAndArrays(MSEBoxModel *bm)
 		avgtl[i][bm->nfzones] = 0.0;
 	for(i=0; i<bm->K_num_sedbin; i++)
 		sedbin[i][bm->nfzones] = 0;
-	for(i=0; i<13; i++)
+	for(i=0; i<K_netwk_properties; i++)
 		netwkindx[i][bm->nfzones] = 0;
 	for(j=0; j<3; j++)
 		for(i=0; i<bm->K_num_charis; i++)

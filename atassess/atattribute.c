@@ -1502,7 +1502,7 @@ FILE * initinDFile(MSEBoxModel *bm)
 
     /* Column definitions */
     fprintf(fid,"#Time Location ");
-	for(i=PLinv_id; i<DRsedpred_id; i++){
+	for(i=PLpred_id; i<DCsedpred_id+1; i++){
 		fprintf(fid,"%s ",spNetName[i]);
 	}
     fprintf(fid,"#\n");
@@ -1524,7 +1524,7 @@ FILE * initoffDFile(MSEBoxModel *bm)
 
    /* Column definitions */
     fprintf(fid,"#Time Location ");
-	for(i=PLinv_id; i<DRsedpred_id; i++){
+	for(i=PLpred_id; i<DCsedpred_id+1; i++){
 		fprintf(fid,"%s ",spNetName[i]);
 	}
     fprintf(fid,"#\n");
@@ -1546,7 +1546,7 @@ FILE * initTFile(MSEBoxModel *bm)
 
 	/* Column definitions */
     fprintf(fid,"#Time Location ");
-	for(i=PLinv_id; i<DRsedpred_id; i++){
+	for(i=PLpred_id; i<DCsedpred_id+1; i++){
 		fprintf(fid,"%s ",spNetName[i]);
 	}
     fprintf(fid,"#\n");
