@@ -892,6 +892,7 @@ to later itcounts)
 #define debug_biom 16		// debug biomass calcs
 #define debug_eat 17		// debug feeding
 #define debug_general 18	// debug everything
+#define debug_biology_process 20 //print the biology process function parameters 
 
 /***************************************************************************************************
  For Fisheries
@@ -4213,22 +4214,24 @@ void	Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 						  double DLsed, double DRsed, double DCsed, double *totSP,
 						  double *spPREYinfo, double *spGRAZEinfo, double ***spSPinfo,
 						  double **spSPgrazeLive, double ***spSPgrow, double **spSPdead);
-void    Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp,
-			double *sp_CLEAR, double C_sp, double mum_sp, double KL_sp, double KU_sp,
-			double vl_sp, double ht_sp, double E1_sp, double E2_sp, double EDL_sp,
-			double EDR_sp, double KDEP_sp, int sp_feed_while_spawn, int sp_spawn_now,
-			double chrt_mat, double *spPREYinfo, double *spGRAZEinfo,  double *GrazeLive);
 
 
+
+void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, 
+         double C_sp, double mum_sp, double KL_sp, double KU_sp, 
+         double vl_sp, double ht_sp, double E1_sp, double E2_sp, double EDL_sp, 
+         double EDR_sp, double KDEP_sp, int sp_feed_while_spawn, int sp_spawn_now,
+         double chrt_mat, double *spPREYinfo, double *spGRAZEinfo );
 
 
 void	ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,
 				   int clayer, double midpoint, int flagmodel, FILE *llogfp);
 void    Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SC, double availfish,
 							  double grazedfish, double ***SP, FILE *llogfp);
-void	Prey_Avail(int guild, double BO, double BD, double BC, double MBsed, double DLsed, double DRsed,
-				double DCsed, double KDEP_sp, double sDLscale, double sDRscale, double sDCscale,
-				double *spPREYinfo, double *avail_BB);
+
+void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, double BO, double BD, double BC, double MBsed, double DLsed, double DRsed,
+                double DCsed, double KDEP_sp, double sDLscale, double sDRscale, double sDCscale,
+                double *spPREYinfo, double *avail_BB);                
 
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, 
                         int macro_producer, double sp, double DIN, double NH, double NO, 
@@ -4326,12 +4329,11 @@ void    freeEcology(MSEBoxModel *bm);
 void    freeEconomic(MSEBoxModel *bm);
 void    freeFishery(MSEBoxModel *bm);
 void    modelshutdown(MSEBoxModel *bm);
-
-void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, double E_SP, 
-					   double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, 
-					   double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
-					   double mL_other, double SPgrazeLive, double FDL_SP, 
-					   double DL, double DR, double DLsed, double DRsed, double *spPREYinfo, 
-					   double *spGRAZEinfo, double *SPgrazing, double *SPgrowth, 
-					   double *SPreleaseNH, double *SPprodnDL, double *SPprodnDR, 
-					   double *SPmortality, double KDEP_sp);
+   
+   void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, double E_SP, 
+                       double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, 
+                       double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
+                       double mL_other, double FDL_SP, 
+                       double DL, double DR, double DLsed, double DRsed, double *spPREYinfo, 
+                       double *spGRAZEinfo, double KDEP_sp);
+                       

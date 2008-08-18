@@ -305,6 +305,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			FunctGroupArray[i].GrazingTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].invertProps = (InvertProps *)malloc(sizeof(InvertProps));
 		}
+        
+       FunctGroupArray[i].processProps =  (ProcessProps *)malloc(sizeof(ProcessProps));
 	}
 
 	if(debug)
@@ -339,6 +341,7 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 //            printf("freeing %s invertProps\n", bm->spNAME[i]);
 			free(FunctGroupArray[i].invertProps);
 		}
+        free(FunctGroupArray[i].processProps);
 	}
 
 	free(FunctGroupArray);

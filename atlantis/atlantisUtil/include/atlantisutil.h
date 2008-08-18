@@ -209,26 +209,40 @@ typedef struct {
 	double uptakeNO;
 	double uptakeSi;
 	double uptakeFe;
+    double uptakeDL;
+    double uptakeDR;
+    
+    double releaseNH;
+    double prodnDR;
+    double prodnDL;
+    double prodnDON;
+    
 	double maxPhagotrophy;
 	double hN;
 	double chl;
 	double grazeTot;
+    double grazing;
 
-	/* These are read in from the input file */
-	double mum;					/* Primary producer growth */
+    /**@name
+     *          These parameters are read in from the biology input file 
+     */
+    /*@{*/
+	double mum;                /**<Primary producer growth */
 	double mum_T15;
 	double SP_C;
 	double C_T15;
 	double vl;
 	double ht;
-	double KN;					/* Primary producer nutrient requirements */
+	double KN;		             /**< Primary producer nutrient requirements */
 	double KS;
     double KF;
-    double KI_T15;				/* Primary producer light requirements */
+    double KI_T15;	         /**< Primary producer light requirements */
     double KI;
     double KLYS;
 	int Light_Adaptn_TracerID;
 	double SP_IRR;
+    double mD;                  /* Oxygen mortality (based on depth and the oxygen horizon) */
+    double mO;                  /* Oxygen mortality based on ambient oxygen */
 	double KDEP;
 
 	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
@@ -244,6 +258,12 @@ typedef struct {
 }InvertProps;
 
 
+typedef struct {
+    
+    double CLEAR;
+    double GrazeLive;
+    
+}ProcessProps;
 /**
  *	The structure that is used to store information about each functional group
  *	in the model.
@@ -287,6 +307,7 @@ typedef struct {
 
 
 	InvertProps *invertProps;
+    ProcessProps *processProps;
 
 
 }FunctionalGroupStruct;

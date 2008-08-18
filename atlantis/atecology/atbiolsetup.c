@@ -2808,23 +2808,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 	/** Microfauna and primary producers *****************************************************************************/
 
-/* Primary producer growth */
-	/*mum_PL_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_PL_T15")/numsec;
-	mum_PS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_PS_T15")/numsec;
-	mum_DF_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_DF_T15")/numsec;
-	mum_MA_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_MA_T15")/numsec;
-	mum_SG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_SG_T15")/numsec;
-	mum_MB_T15 = readValue(bm->ecotest, 1, infile, no_checking, "mum_MB_T15")/numsec;*/
-
-	MB_wc = readValue(bm->ecotest, 1, infile, no_checking, "MB_wc");
-
-/* Primary producer light requirements */
-//	KI_PL_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_PL_T15");
-//	KI_PS_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_PS_T15");
-//	KI_DF_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_DF_T15");
-//	KI_MA_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_MA_T15");
-//	KI_SG_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_SG_T15");
-//	KI_MB_T15 = readValue(bm->ecotest, 1, infile, no_checking, "KI_MB_T15");
+	MB_wc = readValue(bm->ecotest, 1, infile, no_checking, "MB_wc");;
 
 	bm->eddy_scale = readValue(bm->ecotest, 1, infile, no_checking, "eddy_scale");
 /* Primary producer nutrient requirements */
@@ -2879,7 +2863,6 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 				case SED_EP_OTHER:	
 					sprintf(str, "%smax", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str); 
-					//fprintf(logfp, "FunctGroupArray[%d].invertProps->max = %e\n", guild, FunctGroupArray[guild].invertProps->max);
 
 					break;
 				case SED_EP_FF:
@@ -2894,8 +2877,6 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 					sprintf(str, "%sthresh", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->thresh = readValue(bm->ecotest, 0, infile, no_checking, str);
-
-					//fprintf(logfp, "FunctGroupArray[%d].invertProps->max = %e\n", guild, FunctGroupArray[guild].invertProps->max);
 
 			}
 		}
@@ -3142,15 +3123,6 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[WHT_id][KUP_id] = KUP_whale;
 	bm->SP_prms[WHS_id][KUP_id] = KUP_whale;
 
-	/*bm->CEP_sn = readValue(bm->ecotest, 1, infile, no_checking, "CEP_sn");
-	bm->jCEP_sn = readValue(bm->ecotest, 1, infile, no_checking, "jCEP_sn");
-	bm->ZG_sn = readValue(bm->ecotest, 1, infile, no_checking, "ZG_sn");
-	bm->BML_sn = readValue(bm->ecotest, 1, infile, no_checking, "BML_sn");
-	bm->BMS_sn = readValue(bm->ecotest, 1, infile, no_checking, "BMS_sn");
-	bm->BMD_sn = readValue(bm->ecotest, 1, infile, no_checking, "BMD_sn");
-	bm->PWN_sn = readValue(bm->ecotest, 1, infile, no_checking, "PWN_sn");
-	bm->jPWN_sn = readValue(bm->ecotest, 1, infile, no_checking, "jPWN_sn");*/
-
 /* Detritus handling parameters (transfer rates to sediment by filter feeders,
 and reference levels for omnivores supplementing on detritus) */
 	k_trans = readValue(bm->ecotest, 1, infile, no_checking, "k_trans");
@@ -3382,8 +3354,6 @@ and reference levels for omnivores supplementing on detritus) */
 /* Quadratic mortality */
 	bm->SP_prms[jCEPguild_id][jmQ_T15_id] = bm->SP_prms[jCEPguild_id][mQ_T15_id];
 	bm->SP_prms[jPWNguild_id][jmQ_T15_id] = bm->SP_prms[jPWNguild_id][mQ_T15_id];
-
-
 
 /* Extra macrophyte mortality (based on physical environment)*/
 	mS_MA_T15 = readValue(bm->ecotest, 1, infile, proportion_check, "mS_MA_T15")/numsec;

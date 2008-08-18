@@ -856,7 +856,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 
 		/* If in epibenthic layer find availability of benthic groups in sediment */
 		if(level_id != wc_id)
-			Prey_Avail(guildcase, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_sp, sDLscale,
+			Prey_Avail(bm, llogfp, guildcase, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_sp, sDLscale,
 				sDRscale, sDCscale, spPREYinfo, &avail_BB);
 		else
 			avail_BB = 0.0;
@@ -943,7 +943,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	int fisheater = 0, catcheater = 0, flagdem = 0, i = 0, sp_feed_while_spawn = 0, sp_spawn_now;
 	double C_sp = 0, mum_sp = 0, KL_sp = 0, KU_sp = 0, pR_sp = 0, FDM_sp = 0, FDG_sp = 0, FDL_sp = 0,
 		Weight = 0, FDGDL_sp = 0, Density = 0, Biomass = 0, vl_sp = 0, ht_sp = 0, preyfish = 0,
-		sp_CLEAR = 0, eatfish = 0, FDGDR_sp = 0, eatrefdet = 0, eatBact = 0, sp_GrazeLive = 0,
+		eatfish = 0, FDGDR_sp = 0, eatrefdet = 0, eatBact = 0,
 		sp_Growth = 0, Resp = 0, FRC_sp = 0, sp_Mortality = 0, sp_Wastes = 0, Mort_biomass = 0,
 		preycatch = 0, eatcatch = 0, sp_GrazePlant = 0, eatlabdet = 0, eatBactPB = 0,
 		eatBactBB = 0, sp_mat_pcnt = 0;
@@ -1031,9 +1031,9 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	}*/
 
 
-	Eat(bm, llogfp, predcase, guildcase, chrt, Density, &sp_CLEAR, C_sp, mum_sp, KL_sp, KU_sp,
+	Eat(bm, llogfp, predcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp,
 		vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now,
-		sp_mat_pcnt, spPREYinfo, spGRAZEinfo, &sp_GrazeLive);
+		sp_mat_pcnt, spPREYinfo, spGRAZEinfo);
 
 	eatfish = spGRAZEinfo[availfish_id];
 	eatcatch = spGRAZEinfo[availcatch_id];
@@ -1061,12 +1061,14 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 		sp_GrazePlant += spGRAZEinfo[i];
 	sp_GrazePlant += spGRAZEinfo[MBwcinv_id];
 
-	sp_GrazeLive += eatBact;
+	//sp_GrazeLive += eatBact;
+    FunctGroupArray[guildcase].processProps->GrazeLive += eatBact;
 
 	/**/
-	if(_isnan(sp_GrazeLive)){
+	if(_isnan(FunctGroupArray[guildcase].processProps->GrazeLive)){
+        
 		fprintf(llogfp, "%s, sp_GrazeLive: %e, spGRAZEinfo[DCsedinv_id]: %e, spGRAZEinfo[DCinv_id]: %e, eatfish: %e, eatcatch: %e, eatBact: %e\n",
-			bm->spNAME[guildcase], sp_GrazeLive, spGRAZEinfo[DCsedinv_id], spGRAZEinfo[DCinv_id], eatfish, eatcatch, eatBact);
+			bm->spNAME[guildcase], FunctGroupArray[guildcase].processProps->GrazeLive, spGRAZEinfo[DCsedinv_id], spGRAZEinfo[DCinv_id], eatfish, eatcatch, eatBact);
 		for(i=0; i<nprey_id; i++)
 			fprintf(llogfp,"%s grazes on %s = %e\n", bm->spNAME[guildcase], bm->spNAME[i], spGRAZEinfo[i]);
 	}
@@ -1075,8 +1077,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	eatlabdet = spGRAZEinfo[DLsedinv_id] + spGRAZEinfo[DLinv_id];
 	eatrefdet = spGRAZEinfo[DRsedinv_id] + spGRAZEinfo[DRinv_id];
 
-	*GrazeLive = sp_GrazeLive;
-	sp_Growth = E1_sp * (sp_GrazeLive - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * eatlabdet + E4_sp * eatrefdet;
+	*GrazeLive = FunctGroupArray[guildcase].processProps->GrazeLive;
+	sp_Growth = E1_sp * (FunctGroupArray[guildcase].processProps->GrazeLive - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * eatlabdet + E4_sp * eatrefdet;
 
 	if(flagresp){
 		Fish_respiration(bm, guildcase, SN, RN, Density, &Resp);
@@ -1102,13 +1104,13 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	Mort_biomass = sp_Mortality * Weight / bm->cell_vol;
 
 	*Mort = sp_Mortality;
-	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + sp_GrazeLive * (1.0 - E1_sp) * (1.0 - FDG_sp)
+	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].processProps->GrazeLive * (1.0 - E1_sp) * (1.0 - FDG_sp)
 		+ sp_GrazePlant * (1.0 - E2_sp) * (1.0 - FDG_sp) + eatlabdet * (1.0 - E3_sp) * (1.0 - FDGDL_sp)
 		+ eatrefdet * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
-	*ProdnDL = (sp_GrazeLive * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp
+	*ProdnDL = (FunctGroupArray[guildcase].processProps->GrazeLive * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp
 		+ eatlabdet * (1.0 - E3_sp) * FDGDL_sp + eatrefdet * (1.0 - E4_sp) * FDGDR_sp
 		+ Mort_biomass * FDM_sp) * FDL_sp;
-	*ProdnDR = (sp_GrazeLive * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp
+	*ProdnDR = (FunctGroupArray[guildcase].processProps->GrazeLive * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp
 		+ eatlabdet * (1.0 - E3_sp) * FDGDL_sp + eatrefdet * (1.0 - E4_sp) * FDGDR_sp
 		+ Mort_biomass * FDM_sp) * (1.0 - FDL_sp) + sp_Wastes;
 
@@ -1119,7 +1121,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 		fprintf(llogfp, "%s, Growth: %e, GrazeLive: %e, FRCsp: %e, Tot_sp: %e, Mort: %e (%e), ReleaseNH: %e, ProdnDL: %e, ProdnDR: %e\n",
 			bm->spNAME[guildcase], *Growth, *GrazeLive, *FRCsp, *Tot_sp, *Mort, Mort_biomass, *ReleaseNH, *ProdnDL, *ProdnDR);
 		fprintf(llogfp, "%s Density: %e, sp_Growth: %e, E1_sp: %e, sp_GrazeLive: %e, E2_sp: %e, sp_GrazePlant: %e, E3_sp: %e, eatlabdet: %e, E4_sp: %e, eatrefdet: %e, Resp: %e\n",
-			bm->spNAME[guildcase], Density, sp_Growth, E1_sp, sp_GrazeLive, E2_sp, sp_GrazePlant, E3_sp, eatlabdet, E4_sp, eatrefdet, Resp);
+			bm->spNAME[guildcase], Density, sp_Growth, E1_sp, FunctGroupArray[guildcase].processProps->GrazeLive, E2_sp, sp_GrazePlant, E3_sp, eatlabdet, E4_sp, eatrefdet, Resp);
 		for(i=0; i<nprey_id; i++)
 			fprintf(llogfp,"%s grazes on %s = %e\n", bm->spNAME[guildcase], bm->spNAME[i], spGRAZEinfo[i]);
 	}
