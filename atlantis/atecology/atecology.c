@@ -206,6 +206,7 @@ Light							IRR	W m-2
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
@@ -572,91 +573,6 @@ void invertGrazeSed(MSEBoxModel *bm, int guild, FILE *llogfp, int callFish, int 
     bm->DebugInfo[guild][sed_id][DiagnostDRsed_id] = FunctGroupArray[guild].invertProps->prodnDR - GRAZEinfo[DRsedinv_id];
 }
 
-//void invertGrazeEpi(MSEBoxModel *bm, int guild, FILE *llogfp, int flaglim, 
-//					
-//					
-//					int callFish, int eatenGlobal, 
-//				int addGrazeInfo, int cohort, double eatBiomass, double biomass, double *clear, double c_sp, double mum,
-//				double KL, double KU, double vl, double ht, 
-//				double E1_SP, double E2_SP, 
-//				double EDL_SP, double EDR_SP, double bact_DL, double bact_DR,
-//				double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
-//				double mL_other, double *SPgrazeLive, double FDL_SP, 
-//				double DL, double DR, double DLsed, double DRsed, double *spPREYinfo, 
-//				double *spGRAZEinfo, double *SPgrazing, double *SPgrowth, 
-//				double *SPreleaseNH, 
-//				double *SPmortality, double KDEP_sp,
-//				 double sp_sn, double ***spVERTinfo, double mat_pcnt, int feed_while_spawn, int spawn_now, int predcase_sp)
-//{
-//	int			sp;
-//	double		avail_fishfood = 0;
-//	double		SPprodnDR = 0.0, SPprodnDL = 0.0;
-//	double		grazeFISH = 0.0;
-//
-//	area_hab = getAreaHab(bm, guild, cohort);
-//
-//	if(!flaglim){
-//		popn = max(small, biomass * (1.0 - biomass / (FunctGroupArray[guild].invertProps->max * area_hab + small)));
-//	} else {
-//		Num = biomass - FunctGroupArray[guild].invertProps->low * area_hab;
-//		if( Num > 0.0 ) {
-//			x_SP = NumBFS*MichMent(Num, FunctGroupArray[guild].invertProps->sat * area_hab);
-//			Crwd_Effect = 1.0 - MichMent(x_SP, FunctGroupArray[guild].invertProps->thresh * area_hab);
-//		} else
-//			Crwd_Effect = 1.0;
-//		popn = biomass;
-//	}
-//	
-//	hO_SP = Oxygen(bm->O2case, O2, KO2_BFS, KO2LIM_BFS, mD_BFS);
-//	Prey_Avail(guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_BFS, sDLscale, 1.0, 1.0, 
-//		PREYinfo, &avail_BB);
-//	
-//	if( predcase_sp == 3 )  
-//		quit("Invalid predcase for BFS\n");
-//	else  /* All other feeding regimes */
-//		Eat(bm, llogfp, predcase_sp, guild, 0, BFSpopn, &BFS_CLEAR, FunctGroupArray[guild].invertProps->SP_C*hO_BFS*Crwd_Effect, FunctGroupArray[guild].invertProps->mum, 
-//			bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], vl_BFS, ht_BFS, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], 0.0, KDEP_BFS, inv_feed_while_spawn,
-//			inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, &BFSgrazeLive);
-//
-//	for(sp=0; sp<nprey_id; sp++){
-//		bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp]; 
-//	}
-//
-//	/** BFS also take up DR, leading to transfer to the bay bed  **/
-//	BFStransDR  = DR * BFS_CLEAR * k_trans;
-//
-//	/**
-//	Natural mortality.- Benthic filter feeders suffer quadratic mortality:
-//	Production of detritus, release of NH3 - Benthic feeders produce both NH3 and
-//	labile detritus. There are different fractions for feeding on labile detritus.
-//	**/
-//
-//	Invert_Activities(bm, llogfp, guild, BFS, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR, BB_DL, BB_DR,
-//		p_PBben, avail_BB * p_BBben, (1.0 - hO_BFS) * mO_BFS, BFSgrazeLive,
-//		FDL_benth, DL, DR, DLsed * sDLscale, DRsed,
-//		PREYinfo, GRAZEinfo, &BFSgrazeTot, &BFSgrowth, &BFSreleaseNH, &BFSprodnDL, 
-//		&BFSprodnDR, &BFSmortality, KDEP_BFS);
-//
-//	bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
-//	bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
-//	bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-//	bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-//	bm->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
-//	bm->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[DLsedinv_id];
-//	bm->DetritusProd[sed_id][DLdet_id] += BFSprodnDL;
-//	bm->DetritusProd[sed_id][DRdet_id] += BFSprodnDR;
-//	bm->NutsProd[wc_id][NH_id] += BFSreleaseNH;
-//
-//	/* Diagnostic information storage */
-//	bm->DebugInfo[guild][epi_id][DiagnostNH_id] = BFSreleaseNH;
-//	bm->DebugInfo[guild][epi_id][DiagnostDL_id] = - GRAZEinfo[DLinv_id];
-//	bm->DebugInfo[guild][epi_id][DiagnostDR_id] = - GRAZEinfo[DRinv_id] - BFStransDR / wcLayerThick;
-//	bm->DebugInfo[guild][epi_id][DiagnostDLsed_id] = BFSprodnDL - GRAZEinfo[DLsedinv_id];
-//	bm->DebugInfo[guild][epi_id][DiagnostDRsed_id] = BFSprodnDR - GRAZEinfo[DRsedinv_id] + BFStransDR / wcLayerThick;
-//
-//
-//}
-
 /*************************************************************************//*
  *  This module describes the local rate of change of Tracers due to 
  *  biogeochemical processes in the water column. 
@@ -679,11 +595,11 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
 
   /* Define biomass names */
   double   MB = 0, PL = 0, PS = 0, DF = 0, ZG = 0, ZL = 0, ZM = 0, ZS = 0, PB = 0, DC = 0, DL = 0, 
-      DR = 0, DON = 0, NH = 0, NO = 0, O2 = 0, IRR = 0, Si = 0, DSi = 0, jCEP = 0, aCEP = 0, CEP = 0,
-      jPWN = 0, aPWN = 0, PWN = 0, Fe;
+      DR = 0, DON = 0, NH = 0, NO = 0, O2 = 0, IRR = 0, Si = 0, DSi = 0, jCEP = 0, aCEP = 0, CEP_biomass = 0,
+      jPWN = 0, aPWN = 0, PWN_biomass = 0, Fe;
 
   /* Define nutrient and primary producer names */
-  double   DIN = 0, DFphagotroph = 0, DFscale = 0, DFgrazeTot = 0, chl_DF = 0;  
+  double   DIN = 0, IRR_DF = 0, DFphagotroph = 0, DFscale = 0, DFgrazeTot = 0, chl_DF = 0;  
 
   /* Define cephalopod names */
   double CEPgrazeTot = 0, jCEPgraze_eaten = 0, aCEPgraze_eaten = 0, CEP_mat_pcnt = 0;
@@ -787,12 +703,12 @@ Transfer tracer values from array argument to local variables
     jCEP  =em->localTracer[Cephalopod_N1_i];
     aCEP  =em->localTracer[Cephalopod_N2_i];
 
-    CEP = jCEP + aCEP;
+    CEP_biomass = jCEP + aCEP;
     
     jPWN  =em->localTracer[Prawn_N1_i];
     aPWN  =em->localTracer[Prawn_N2_i];
 
-    PWN = jPWN + aPWN;
+    PWN_biomass = jPWN + aPWN;
 
     for(guild = 0; guild < bm->K_num_tot_sp; guild++){
  
@@ -824,8 +740,8 @@ Construct PREYinfo vector (for use in Eat()
     PREYinfo[ZMinv_id] = ZM;
     PREYinfo[ZSinv_id] = ZS;
     PREYinfo[PBinv_id] = PB;
-    PREYinfo[CEPinv_id] = CEP;
-    PREYinfo[PWNinv_id] = PWN;
+    PREYinfo[CEPinv_id] = CEP_biomass;
+    PREYinfo[PWNinv_id] = PWN_biomass;
     PREYinfo[DCinv_id] = DC;
 
     for(guild=0; guild<availfish_id; guild++){
@@ -1013,6 +929,210 @@ microphytobenthos, but the parameters vary.
     }
 
 
+//
+//    for(guild = 0; guild< bm->K_num_tot_sp; guild++){
+//        if(FunctGroupArray[guild].isVertebrate == FALSE){
+//       
+//            switch(FunctGroupArray[guild].groupType){
+//                
+//                case AGE_STRUCTURED_BIOMASS:
+//                break;
+//                case BIOMASS:
+//                
+//                    /* If the functional group isn't 'on' then skip this*/
+//                    if( (int)(bm->SP_prms[guild][flag_id]) == FALSE)
+//                        continue;
+//                        
+//                    
+//                    switch(FunctGroupArray[guild].invert_type){
+//                        
+//                         case -1: /* Ignore for now */
+//                            break;
+//                        case LG_PHY:
+//                        
+//                            if(strcmp(FunctGroupArray[guild].groupCode, "DF") !=0){
+//                                
+//                                /**
+//                                Nutrient limitation allows for N or Si limitation, also calculate uptake of NO3,
+//                                NH4 and Si here. Disn't put day flag in phytoplankton as light limitation will stop growth.
+//                                
+//                                Note that only lysis assumed in the water column, mortality (rather than lysis) occurs in
+//                                the sediment
+//                                **/
+//
+//                                doPrimaryProduction(bm, guild, bm->flagnut, initialBiomass[FunctGroupArray[guild].totNTracers[0]], DIN, NH, NO, Si, Fe, IRR, llogfp);
+//                                em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->lysis;
+//
+//                                bm->DebugFluxInfo[guild][gain_id] = FunctGroupArray[guild].invertProps->growth;
+//                                bm->DebugFluxInfo[guild][loss_id] = FunctGroupArray[guild].invertProps->lysis;
+//
+//                                em->diagFlux[FunctGroupArray[guild].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
+//                            }
+//                            else{
+//                                
+//                                /** Dinoflagellates **/                                    
+//                                predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
+//                                if( predcase_sp == 3 )  
+//                                    quit("Invalid predcase for DF\n");
+//
+//                                /* Photosynthetic growth - as per the other phototrophs, though there is
+//                                some increase in efficiency at low light levels, represented here by 
+//                                increasing effective light available */
+//                        
+//                                if( ((IRR / FunctGroupArray[guild].invertProps->KI) < 0.1) && IRR != 0.0 )
+//                                    FunctGroupArray[guild].invertProps->SP_IRR = FunctGroupArray[guild].invertProps->KI * (0.01 * IRR + 0.018);
+//                                else
+//                                    FunctGroupArray[guild].invertProps->SP_IRR = IRR;
+//                        
+//                                Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, initialBiomass[FunctGroupArray[guild].totNTracers[0]], DIN, NH, NO, Si,
+//                                    Fe, IRR_DF, bm->SP_prms[guild][E1_id], 0, 0, 0);
+//                        
+//                                /* Mixotrophic growth - modified from Stickney, Hood and Stoecker, 2000.
+//                                The impact of mixotrophy on planktonic marine ecosystems. Ecol. Model. 125: 203-230.
+//                                First determine potential grazing - dinoflagellates ae reported to feed on-
+//                                flagellates, diatoms, bacteria and cryptophytes */
+//                                               
+//                                Eat(bm, llogfp, predcase_sp, guild, 0, DF, FunctGroupArray[guild].invertProps->SP_C, FunctGroupArray[guild].invertProps->mum, bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], 
+//                                    FunctGroupArray[guild].invertProps->vl, FunctGroupArray[guild].invertProps->ht, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E1_id], 0.0, bm->SP_prms[guild][E1_id], 1.0, inv_feed_while_spawn, inv_spawn_now, 
+//                                      inv_mat_pcnt, PREYinfo, GRAZEinfo);
+//                        
+//                                GRAZEinfo[PBinv_id] = (GRAZEinfo[DLinv_id] * PB_DL / (DL + small) + GRAZEinfo[DRinv_id] * PB_DR / (DR + small)) * p_PBwc;
+//                                FunctGroupArray[guild].processProps->GrazeLive += GRAZEinfo[PBinv_id] + GRAZEinfo[DLinv_id] + GRAZEinfo[DRinv_id];
+//                        
+//                                /* Phagotrophic growth tops photosynthetic growth up to the maximum possible
+//                                if nutrients non-limiting unless this is more than could be physically grazed
+//                                (as that's where the extra nutrient is coming from) and then grazing sets the
+//                                addition growth.*/
+//                                DFphagotroph = min(FunctGroupArray[guild].processProps->GrazeLive, FunctGroupArray[guild].invertProps->maxPhagotrophy);
+//                                FunctGroupArray[guild].invertProps->growth += bm->SP_prms[guild][E1_id] * DFphagotroph;
+//                               
+//                                /* Scale grazing to match what is actually required if could graze more than
+//                                is needed to match potential nutrient non-limited phototrophic growth */
+//                                DFscale = DFphagotroph / (FunctGroupArray[guild].processProps->GrazeLive + small);
+//                        
+//                                for(sp=0; sp<nprey_id; sp++){
+//                                    bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp] * DFscale;
+//                                }
+//                        
+//                                DFgrazeTot = FunctGroupArray[guild].processProps->GrazeLive * DFscale;
+//                                        
+//                                /* Must modify nutrient stress related lysis of dinoflagellates to take
+//                                into account mitigating effects of phagotrophy) - if grazing more than
+//                                what's needed to garner nutrients for photosynthesis then as if hN = 1.0
+//                                otherwise have contribution of hN = the proportion of photosynthetic nutrient
+//                                need made up by the grazing. */
+//                                FunctGroupArray[guild].invertProps->lysis = FunctGroupArray[guild].invertProps->KLYS * DF / (FunctGroupArray[guild].invertProps->hN + DFscale * (1.0 - FunctGroupArray[guild].invertProps->hN) + 0.1);
+//                        
+//                                /* Unlike other consumers there is no excretion (production of NH) as 
+//                                assimilation efficiency not growth was used in determining N obtained by
+//                                phagotrophy. */
+//                        
+//                                bm->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].invertProps->uptakeNH;
+//                                bm->NutsLost[wc_id][NO_id] += FunctGroupArray[guild].invertProps->uptakeNO;
+//                                bm->NutsLost[wc_id][Si_id] += FunctGroupArray[guild].invertProps->uptakeSi;
+//                                bm->NutsLost[wc_id][Fe_id] += FunctGroupArray[guild].invertProps->uptakeFe;
+//                        
+//                                bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
+//                                bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
+//                                bm->DetritusProd[wc_id][DLdet_id] += FunctGroupArray[guild].invertProps->lysis;
+//                        
+//                                FunctGroupArray[guild].invertProps->chl = DF;
+//                        
+//                                /* Diagnostic information storage */
+//                                bm->DebugInfo[guild][wc_id][DiagnostNH_id] = -FunctGroupArray[guild].invertProps->uptakeNH;
+//                                bm->DebugInfo[guild][wc_id][DiagnostDL_id] = FunctGroupArray[guild].invertProps->lysis;
+//        
+//                            }
+//                    
+//                            break;
+//                        case SM_PHY:
+//                        case PHYTOBEN:
+//                        
+//                             /**
+//                                Nutrient limitation allows for N or Si limitation, also calculate uptake of NO3,
+//                                NH4 and Si here. Disn't put day flag in phytoplankton as light limitation will stop growth.
+//                                
+//                                Note that only lysis assumed in the water column, mortality (rather than lysis) occurs in
+//                                the sediment
+//                                **/
+//                            if(FunctGroupArray[guild].habitat_type == WC  || FunctGroupArray[guild].habitat_type == SED){
+//                                doPrimaryProduction(bm, guild, one_nut_lim, initialBiomass[FunctGroupArray[guild].totNTracers[0]], DIN, NH, NO, Si, Fe, IRR, llogfp);
+//    
+//                                em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->lysis;
+//    
+//                                bm->DebugFluxInfo[guild][gain_id] = FunctGroupArray[guild].invertProps->growth;
+//                                bm->DebugFluxInfo[guild][loss_id] = FunctGroupArray[guild].invertProps->lysis;
+//    
+//                                em->diagFlux[FunctGroupArray[guild].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
+//                            }
+//                            break;
+//                            
+//                        case SM_ZOO:
+//                        case LG_ZOO:
+//                             if((int)(bm->SP_prms[guild][active_id]) == TRUE){
+//                                 if( (int)(bm->SP_prms[guild][predcase_id]) == 3 )  
+//                                    quit("Invalid predcase for %s\n", bm->spNAME[guild]);
+//    
+//                                if((FunctGroupArray[guild].diagTol == 0) || (FunctGroupArray[guild].diagTol == 2 && it_count == 1)){
+//                                    invertGraze(bm, guild,llogfp, FALSE, FALSE, FALSE, 0, initialBiomass[FunctGroupArray[guild].totNTracers[0]], 
+//                                        FunctGroupArray[guild].invertProps->SP_C, FunctGroupArray[guild].invertProps->mum,
+//                                        bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id],FunctGroupArray[guild].invertProps->vl, 
+//                                        FunctGroupArray[guild].invertProps->ht, bm->SP_prms[guild][E1_id],
+//                                        bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR,
+//                                        0.0, 0.0, p_PBwc, 0.0,
+//                                        0.0, FDL_wc,
+//                                        DL, DR, 0.0, 0.0, PREYinfo,
+//                                        GRAZEinfo,  wcLayerThick, 
+//                                        FunctGroupArray[guild].invertProps->sn, VERTinfo, 0.0, 0, 1, (int)bm->SP_prms[guild][predcase_id]);
+//                            
+//                                    /* These will be updated again later once the eaten values are calculated */  
+//                                    em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->mortality;
+//                            
+//                                    bm->DebugFluxInfo[guild][gain_id] = FunctGroupArray[guild].invertProps->growth;
+//                                    bm->DebugFluxInfo[guild][loss_id] = FunctGroupArray[guild].invertProps->mortality;                            
+//                                    
+//                                    em->diagFlux[FunctGroupArray[guild].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
+//                                    em->diagFlux[FunctGroupArray[guild].GrazingTracers[0]] = FunctGroupArray[guild].invertProps->grazing;
+//                                    
+//                                    if(FunctGroupArray[guild].diagTol == 2 && it_count == 1){
+//                                        RecycledNHglobal += FunctGroupArray[guild].invertProps->releaseNH;
+//                                    }
+//                                }
+//                             }
+//                            break;
+//                        case CEP:
+//                        case PWN:
+//                        case PL_BACT:
+//                        case SED_BACT:
+//                        case SM_INF:
+//                        case LG_INF:
+//                        case SED_EP_FF:
+//                        case SED_EP_OTHER:
+//                        case MOB_EP_OTHER:
+//                        
+//                        case LAB_DET:
+//                        case REF_DET:
+//                        break;
+//                        default:
+//                            quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);                       
+//                        
+//                    }         
+//                
+//                    break;
+//                default:
+//                    quit("AGE_STRUCTURED invertebrates are not supported at present\n");  
+//                
+//            }
+//            
+//            
+//        }
+//        else{
+//            
+//        }    
+//        
+//        
+//    }    
+
 
 /**
 Nutrient limitation allows for N or Si limitation, also calculate uptake of NO3,
@@ -1064,11 +1184,11 @@ the sediment
             FunctGroupArray[guild].invertProps->SP_IRR = IRR;
 
         Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, initialBiomass[FunctGroupArray[guild].totNTracers[0]], DIN, NH, NO, Si,
-            Fe, FunctGroupArray[guild].invertProps->SP_IRR, bm->SP_prms[guild][E1_id], 0, 0, 0);
+            Fe, IRR_DF, bm->SP_prms[guild][E1_id], 0, 0, 0);
 
         /* Mixotrophic growth - modified from Stickney, Hood and Stoecker, 2000.
         The impact of mixotrophy on planktonic marine ecosystems. Ecol. Model. 125: 203-230.
-        First determine potential grazing - dinoflagellates ae reported to feed on
+        First determine potential grazing - dinoflagellates ae reported to feed on-
         flagellates, diatoms, bacteria and cryptophytes */
 
         if( predcase_sp == 3 )  
@@ -1097,14 +1217,14 @@ the sediment
             bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp] * DFscale;
         }
 
-        FunctGroupArray[guild].invertProps->grazing = FunctGroupArray[guild].processProps->GrazeLive * DFscale;
+        DFgrazeTot = FunctGroupArray[guild].processProps->GrazeLive * DFscale;
                 
         /* Must modify nutrient stress related lysis of dinoflagellates to take
         into account mitigating effects of phagotrophy) - if grazing more than
         what's needed to garner nutrients for photosynthesis then as if hN = 1.0
         otherwise have contribution of hN = the proportion of photosynthetic nutrient
         need made up by the grazing. */
-		FunctGroupArray[guild].invertProps->lysis =FunctGroupArray[guild].invertProps->KLYS * DF / (FunctGroupArray[guild].invertProps->hN + DFscale * (1.0 - FunctGroupArray[guild].invertProps->hN) + 0.1);
+		FunctGroupArray[guild].invertProps->lysis = FunctGroupArray[guild].invertProps->KLYS * DF / (FunctGroupArray[guild].invertProps->hN + DFscale * (1.0 - FunctGroupArray[guild].invertProps->hN) + 0.1);
 
         /* Unlike other consumers there is no excretion (production of NH) as 
         assimilation efficiency not growth was used in determining N obtained by
@@ -1137,6 +1257,65 @@ in the model is related to the grazer's maximum growth rate mum by a
 constant growth efficiency, E. The simplest case occurs for the small
 zooplankton, which feed on only one food type:
 **/
+//
+//      for(guild = 0; guild< bm->K_num_tot_sp; guild++){
+//        if(FunctGroupArray[guild].isVertebrate == FALSE){
+//       
+//            switch(FunctGroupArray[guild].groupType){
+//                
+//                case AGE_STRUCTURED_BIOMASS:
+//                break;
+//                case BIOMASS:
+//                
+//                    /* If the functional group isn't 'on' then skip this*/
+//                    if( (int)(bm->SP_prms[guild][flag_id]) == FALSE)
+//                        continue;
+//                        
+//                    
+//                    if(FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type == LG_ZOO){
+//                          if((int)(bm->SP_prms[guild][active_id]) == TRUE){
+//                                 if( (int)(bm->SP_prms[guild][predcase_id]) == 3 )  
+//                                    quit("Invalid predcase for %s\n", bm->spNAME[guild]);
+//    
+//                                if((FunctGroupArray[guild].diagTol == 0) || (FunctGroupArray[guild].diagTol == 2 && it_count == 1)){
+//                                    
+//                                    printf("calling inverGraze for %d\n", guild);
+//                                    printf("it_count = %d\n\n", it_count);
+//                                
+//                                    invertGraze(bm, guild,llogfp, FALSE, FALSE, FALSE, 0, initialBiomass[FunctGroupArray[guild].totNTracers[0]], 
+//                                        FunctGroupArray[guild].invertProps->SP_C, FunctGroupArray[guild].invertProps->mum,
+//                                        bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id],FunctGroupArray[guild].invertProps->vl, 
+//                                        FunctGroupArray[guild].invertProps->ht, bm->SP_prms[guild][E1_id],
+//                                        bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], bm->SP_prms[guild][E4_id], PB_DL, PB_DR,
+//                                        0.0, 0.0, p_PBwc, 0.0,
+//                                        0.0, FDL_wc,
+//                                        DL, DR, 0.0, 0.0, PREYinfo,
+//                                        GRAZEinfo,  wcLayerThick, 
+//                                        FunctGroupArray[guild].invertProps->sn, VERTinfo, 0.0, 0, 1, (int)bm->SP_prms[guild][predcase_id]);
+//                            
+//                                    /* These will be updated again later once the eaten values are calculated */  
+//                                    em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->mortality;
+//                            
+//                                    bm->DebugFluxInfo[guild][gain_id] = FunctGroupArray[guild].invertProps->growth;
+//                                    bm->DebugFluxInfo[guild][loss_id] = FunctGroupArray[guild].invertProps->mortality;                            
+//                                    
+//                                    em->diagFlux[FunctGroupArray[guild].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
+//                                    em->diagFlux[FunctGroupArray[guild].GrazingTracers[0]] = FunctGroupArray[guild].invertProps->grazing;
+//                                    
+//                                    if(FunctGroupArray[guild].diagTol == 2 && it_count == 1){
+//                                        RecycledNHglobal += FunctGroupArray[guild].invertProps->releaseNH;
+//                                    }
+//                                }
+//                             }
+//                        }
+//                       break;
+//                default:
+//                    quit("AGE_STRUCTURED invertebrates are not supported at present\n");  
+//            }
+//        }
+   // }
+
+                       
     /** Small zooplankton **/
     guild = ZSguild_id;
 	if((int)(bm->SP_prms[guild][flag_id]) == TRUE  && (int)(bm->SP_prms[guild][active_id]) == TRUE){
@@ -1156,12 +1335,11 @@ zooplankton, which feed on only one food type:
 
 		/* These will be updated again later once the eaten values are calculated */
 
-		em->tracerFlux[MicroZoo_N_i] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->mortality;
+		em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->mortality;
 
 		bm->DebugFluxInfo[ZSguild_id][gain_id] = FunctGroupArray[guild].invertProps->growth;
 		bm->DebugFluxInfo[ZSguild_id][loss_id] = FunctGroupArray[guild].invertProps->mortality;
 	
-        
 		em->diagFlux[FunctGroupArray[ZSguild_id].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
 		em->diagFlux[FunctGroupArray[ZSguild_id].GrazingTracers[0]] = FunctGroupArray[guild].invertProps->grazing;
        
@@ -1174,8 +1352,7 @@ Mesozooplankton. These feed on large phytoplankton, PL.
 	if((int)(bm->SP_prms[guild][flag_id]) == TRUE  && (int)(bm->SP_prms[guild][active_id]) == TRUE){
         if( (int)(bm->SP_prms[guild][predcase_id]) == 3 )  
 			quit("Invalid predcase for %s\n", bm->spNAME[guild]);
-	
-;
+
 
 		invertGraze(bm, guild,llogfp, FALSE, FALSE, FALSE, 0, ZM, FunctGroupArray[guild].invertProps->SP_C, FunctGroupArray[guild].invertProps->mum,
 			bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], FunctGroupArray[guild].invertProps->vl, FunctGroupArray[guild].invertProps->ht, bm->SP_prms[guild][E1_id],
@@ -1186,15 +1363,13 @@ Mesozooplankton. These feed on large phytoplankton, PL.
 			GRAZEinfo, wcLayerThick, 
             FunctGroupArray[guild].invertProps->sn, VERTinfo, 0.0, 0, 1, (int)bm->SP_prms[guild][predcase_id]);
 
-	
-		em->tracerFlux[Zoo_N_i] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->mortality;
+		em->tracerFlux[FunctGroupArray[guild].totNTracers[0]]  = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->mortality;
 
 		bm->DebugFluxInfo[ZMguild_id][gain_id] = FunctGroupArray[guild].invertProps->growth;
 		bm->DebugFluxInfo[ZMguild_id][loss_id] = FunctGroupArray[guild].invertProps->mortality;
 
 		em->diagFlux[FunctGroupArray[ZMguild_id].prodnTracers[0]] = FunctGroupArray[guild].invertProps->growth;
 		em->diagFlux[FunctGroupArray[ZMguild_id].GrazingTracers[0]] = FunctGroupArray[guild].invertProps->grazing;
-
 	}
 
     if(it_count == 1){
@@ -1216,7 +1391,7 @@ Large zooplankton. These are crustacea (e.g. krill) and other large non-gelatino
 				FunctGroupArray[guild].invertProps->sn, VERTinfo, 0.0, 0, 1, (int)bm->SP_prms[guild][predcase_id]);
 
 
-			em->tracerFlux[Carniv_Zoo_N_i] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->mortality - dead[ZLguild_id][adult_id];
+			em->tracerFlux[FunctGroupArray[guild].totNTracers[0]]  = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->mortality - dead[ZLguild_id][adult_id];
 
 			bm->DebugFluxInfo[ZLguild_id][gain_id] = FunctGroupArray[guild].invertProps->growth;
 			bm->DebugFluxInfo[ZLguild_id][loss_id] = FunctGroupArray[guild].invertProps->mortality + dead[ZLguild_id][adult_id];
@@ -1247,7 +1422,7 @@ Gelatinous zooplankton.
 				FunctGroupArray[guild].invertProps->sn, VERTinfo, 0.0, 0, 1, (int)bm->SP_prms[guild][predcase_id]);
 
 
-			em->tracerFlux[Gelat_Zoo_N_i] = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->mortality - dead[ZGguild_id][adult_id];
+			em->tracerFlux[FunctGroupArray[guild].totNTracers[0]]  = FunctGroupArray[guild].invertProps->growth - FunctGroupArray[guild].invertProps->mortality - dead[ZGguild_id][adult_id];
 
 			bm->DebugFluxInfo[ZGguild_id][gain_id] = FunctGroupArray[guild].invertProps->growth;
 			bm->DebugFluxInfo[ZGguild_id][loss_id] = FunctGroupArray[guild].invertProps->mortality + dead[ZGguild_id][adult_id];
@@ -1257,7 +1432,6 @@ Gelatinous zooplankton.
 
 			RecycledNHglobal += FunctGroupArray[guild].invertProps->releaseNH;
 		}
-
 /**
 Cephalopods (squid)
 **/
@@ -1283,7 +1457,6 @@ Cephalopods (squid)
             if(flagjuv_sp){
                 guild = jCEPguild_id;
                 CEP_mat_pcnt = 0.0;
-
 
 				invertGraze(bm, guild,llogfp, TRUE, TRUE, FALSE, 0, jCEP, FunctGroupArray[guild].invertProps->SP_C, FunctGroupArray[guild].invertProps->mum,
 					bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], FunctGroupArray[guild].invertProps->vl, FunctGroupArray[guild].invertProps->ht, bm->SP_prms[guild][E1_id],
@@ -1606,12 +1779,19 @@ Dinoflagellates in the water column
 **/
 	em->tracerFlux[DinoFlag_N_i] += - bm->INVERT_PREYeaten[DFinv_id];
 
-    bm->DebugFluxInfo[DFguild_id][gain_id] = FunctGroupArray[DFguild_id].invertProps->growth;//growth[DFguild_id][adult_id];
+    bm->DebugFluxInfo[DFguild_id][gain_id] = FunctGroupArray[DFguild_id].invertProps->growth;
 	bm->DebugFluxInfo[DFguild_id][loss_id] = FunctGroupArray[DFguild_id].invertProps->lysis - bm->INVERT_PREYeaten[DFinv_id];
 
 /**
 Small zooplankton in the water column
 **/
+//    printf("calling biologicalChangeEqnFunction\n");
+//    
+//    if(FunctGroupArray[ZSguild_id].biologicalChangeEqnFunction == NULL)
+//        quit("FunctGroupArray[ZSguild_id].biologicalChangeEqnFunction is null\n");
+//    
+//    (*FunctGroupArray[ZSguild_id].biologicalChangeEqnFunction)(bm, llogfp, ZSguild_id, 0);
+    
 	em->tracerFlux[MicroZoo_N_i] += - bm->INVERT_PREYeaten[ZSinv_id];
     bm->DebugFluxInfo[ZSguild_id][loss_id] +=  - bm->INVERT_PREYeaten[ZSinv_id];
 

@@ -23,6 +23,10 @@
  *          14-06-2008 Bec Gorton
  *          Added code to read in isGrazer from the functional group input file.
  *          Also removed the assignTracerArrays function as its no longer used.
+ *      
+ *           19/08/2008 Bec Gorton
+ *            Added preyID to the FunctGroup array. This will eventually be removed. 
+ *            The values for each functional group are set in assignTracerArrays().
  * 
  * 
  *
@@ -347,52 +351,6 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 	free(FunctGroupArray);
 }
 
-void outputTracerArrays(MSEBoxModel *bm, FILE *fp)
-{
-	int i, cohort;
-
-	for(i = 0; i < bm->K_num_tot_sp; i++)
-	{
-		if(FunctGroupArray[i].isVertebrate == TRUE)
-		{
-			for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
-				fprintf(fp, "FunctGroupArray[%d].totNTracers = %d\n", i, FunctGroupArray[i].totNTracers[cohort]);
-
-			for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
-				fprintf(fp, "FunctGroupArray[%d].structNTracers = %d\n", i, FunctGroupArray[i].structNTracers[cohort]);
-
-			for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
-				fprintf(fp, "FunctGroupArray[%d].resNTracers = %d\n", i, FunctGroupArray[i].resNTracers[cohort]);
-
-			for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
-				fprintf(fp, "FunctGroupArray[%d].NumsTracers = %d\n", i, FunctGroupArray[i].NumsTracers[cohort]);
-
-			for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
-				fprintf(fp, "FunctGroupArray[%d].GrowthTracers = %d\n", i, FunctGroupArray[i].GrowthTracers[cohort]);
-
-			for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
-				fprintf(fp, "FunctGroupArray[%d].EatTracers = %d\n", i, FunctGroupArray[i].EatTracers[cohort]);
-
-			for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
-				fprintf(fp, "FunctGroupArray[%d].CatchTracers = %d\n", i, FunctGroupArray[i].CatchTracers[cohort]);
-
-			for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
-				fprintf(fp, "FunctGroupArray[%d].DiscardTracers = %d\n", i, FunctGroupArray[i].DiscardTracers[cohort]);
-		}
-		else
-		{
-			for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
-				fprintf(fp, "FunctGroupArray[%d].totNTracers = %d\n", i, FunctGroupArray[i].totNTracers[cohort]);
-
-			for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
-				fprintf(fp, "FunctGroupArray[%d].prodnTracers = %d\n", i, FunctGroupArray[i].prodnTracers[cohort]);
-
-			for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
-				fprintf(fp, "FunctGroupArray[%d].GrazingTracers = %d\n", i, FunctGroupArray[i].GrazingTracers[cohort]);
-
-		}
-	}
-}
 
 void assignTracerArrays(MSEBoxModel *bm)
 {
@@ -441,6 +399,42 @@ void assignTracerArrays(MSEBoxModel *bm)
 	FunctGroupArray[BDguild_id].totNTracers[0] = Deposit_Feeder_N_i;
 	FunctGroupArray[BCguild_id].totNTracers[0] = Benthic_Carniv_N_i;
 	FunctGroupArray[BOguild_id].totNTracers[0] = Meiobenth_N_i;
+    
+    /*Set up conversion guilds to nids for Eat()
+    Note no entry for availfish_id included */
+    
+    FunctGroupArray[PLguild_id].preyID = PLinv_id;
+    FunctGroupArray[DFguild_id].preyID = DFinv_id;
+    FunctGroupArray[PSguild_id].preyID = PSinv_id;
+    FunctGroupArray[ZGguild_id].preyID = ZGinv_id;
+    FunctGroupArray[ZLguild_id].preyID = ZLinv_id;
+    FunctGroupArray[ZMguild_id].preyID = ZMinv_id;
+    FunctGroupArray[ZSguild_id].preyID = ZSinv_id;
+    FunctGroupArray[CEPguild_id].preyID = CEPinv_id;
+    FunctGroupArray[PWNguild_id].preyID = PWNinv_id;
+    FunctGroupArray[PBguild_id].preyID = PBinv_id;
+    FunctGroupArray[BBguild_id].preyID = BBinv_id;
+    FunctGroupArray[BOguild_id].preyID = BOinv_id;
+    FunctGroupArray[BDguild_id].preyID = BDinv_id;
+    FunctGroupArray[BCguild_id].preyID = BCinv_id;
+    FunctGroupArray[BFSguild_id].preyID = BFSinv_id;
+    FunctGroupArray[BFFguild_id].preyID = BFFinv_id;
+    FunctGroupArray[BFDguild_id].preyID = BFDinv_id;
+    FunctGroupArray[BGguild_id].preyID = BGinv_id;
+    FunctGroupArray[BMSguild_id].preyID = BMSinv_id;
+    FunctGroupArray[BMLguild_id].preyID = BMLinv_id;
+    FunctGroupArray[BMDguild_id].preyID = BMDinv_id;
+    FunctGroupArray[MAguild_id].preyID = MAinv_id;
+    FunctGroupArray[SGguild_id].preyID = SGinv_id;
+    FunctGroupArray[MBguild_id].preyID = MBinv_id;
+    FunctGroupArray[DLguild_id].preyID = DLinv_id;
+    FunctGroupArray[DRguild_id].preyID = DRinv_id;
+    FunctGroupArray[DCguild_id].preyID = DCinv_id;
+    FunctGroupArray[DLsedguild_id].preyID = DLsedinv_id;
+    FunctGroupArray[DRsedguild_id].preyID = DRsedinv_id;
+    FunctGroupArray[DCsedguild_id].preyID = DCsedinv_id;
+    FunctGroupArray[MBguild_id].preyID = MBwcinv_id;
+    
 
 	//int fgIndex, cohort;
 			FunctGroupArray[FPL_id].CatchTracers[0] = Planktiv_L_Fish1_Catch_i ;
@@ -1178,22 +1172,66 @@ void assignTracerArrays(MSEBoxModel *bm)
 			FunctGroupArray[WHS_id].DiscardTracers[7] = Whale_Small8_Discards_i;
 			FunctGroupArray[WHS_id].DiscardTracers[8] = Whale_Small9_Discards_i;
 			FunctGroupArray[WHS_id].DiscardTracers[9] = Whale_Small10_Discards_i;
-
-
-			/*for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
-			{
-				
-				if(FunctGroupArray[fgIndex].isVertebrate)
-				{
-					for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
-					{
-						printf("FunctGroupArray[%d].CatchTracers[%d] = %d\n", fgIndex, cohort, FunctGroupArray[fgIndex].CatchTracers[cohort]);
-
-						printf("FunctGroupArray[%d].DiscardTracers[%d] = %d\n",fgIndex, cohort, FunctGroupArray[fgIndex].DiscardTracers[cohort]);
-
-						
-					}
-				}
-
-			}*/
 }
+
+
+
+void outputTracerArrays(MSEBoxModel *bm, FILE *fp)
+{
+    int i, cohort;
+
+    for(i = 0; i < bm->K_num_tot_sp; i++)
+    {
+        if(FunctGroupArray[i].isVertebrate == TRUE)
+        {
+            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+                fprintf(fp, "FunctGroupArray[%d].totNTracers = %d\n", i, FunctGroupArray[i].totNTracers[cohort]);
+
+            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+                fprintf(fp, "FunctGroupArray[%d].structNTracers = %d\n", i, FunctGroupArray[i].structNTracers[cohort]);
+
+            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+                fprintf(fp, "FunctGroupArray[%d].resNTracers = %d\n", i, FunctGroupArray[i].resNTracers[cohort]);
+
+            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+                fprintf(fp, "FunctGroupArray[%d].NumsTracers = %d\n", i, FunctGroupArray[i].NumsTracers[cohort]);
+
+            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+                fprintf(fp, "FunctGroupArray[%d].GrowthTracers = %d\n", i, FunctGroupArray[i].GrowthTracers[cohort]);
+
+            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+                fprintf(fp, "FunctGroupArray[%d].EatTracers = %d\n", i, FunctGroupArray[i].EatTracers[cohort]);
+
+            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+                fprintf(fp, "FunctGroupArray[%d].CatchTracers = %d\n", i, FunctGroupArray[i].CatchTracers[cohort]);
+
+            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+                fprintf(fp, "FunctGroupArray[%d].DiscardTracers = %d\n", i, FunctGroupArray[i].DiscardTracers[cohort]);
+        }
+        else
+        {
+            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+                fprintf(fp, "FunctGroupArray[%d].totNTracers = %d\n", i, FunctGroupArray[i].totNTracers[cohort]);
+
+            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+                fprintf(fp, "FunctGroupArray[%d].prodnTracers = %d\n", i, FunctGroupArray[i].prodnTracers[cohort]);
+
+            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+                fprintf(fp, "FunctGroupArray[%d].GrazingTracers = %d\n", i, FunctGroupArray[i].GrazingTracers[cohort]);
+
+        }
+    }
+}
+
+/**
+ *  \brief This function is used to output the functional group data that is set
+ *  when the model loads. It can be used to check that the groups have been set up correctly.
+ * 
+ * 
+ */
+void outputFunctionalGroupLoadState(MSEBoxModel *bm, FILE *llogfp)
+{
+        outputTracerArrays(bm, llogfp);
+    
+}
+

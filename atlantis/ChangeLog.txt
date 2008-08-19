@@ -125,3 +125,6 @@ Changed Eat, PrimaryProduction and InvertActivites functions in atprocess.c to s
 15/08/2008 Bec Gorton
 Moved more invert properties into the invertProps structure. Also added a structure processProps to store the outcomes of process functions. The again removes the
 need for global variables and means that properties can be stored within the functional group.
+
+19/08/08 Bec Gorton
+Added preyID to the FunctGroup array. 

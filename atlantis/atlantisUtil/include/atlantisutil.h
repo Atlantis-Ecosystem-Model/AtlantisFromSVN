@@ -17,6 +17,9 @@
  *  11-06-2008 Bec Gorton
  *  Added the functional group full name.
  * 
+ * 19/08/2008 Bec Gorton
+ * Added preyID to the FunctGroup array. This will eventually be removed. 
+ * 
  * 
  * 
  * 
@@ -273,9 +276,9 @@ typedef struct {
 	char name[200];						/**< The verbose name */
     char diagName[200];                 /**< The verbose name */
     char fullName[200];                 /**< The functional groups full name */
-    int  diagTol;                       /**< The tolerance of the diagnostic tracer */
-    int  index;							/**< The index of the functional group in arrays - might be able to get rid of this */
-    int	 numCohorts;					/**< The number of age classes */
+    int diagTol;                               /**< The tolerance of the diagnostic tracer */
+    int index;							/**< The index of the functional group in arrays - might be able to get rid of this */
+    int numCohorts;					/**< The number of age classes */
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isVerticalMigrator;				/**< TRUE if the group is a vertical migrator */
     int sp_geo_move;					/**< TODO: Find out what this is about */
@@ -288,6 +291,7 @@ typedef struct {
     int isGrazer;                       /**< True if this functional group is a grazer */
 	int isConsumer;
 	int ageGroupGuilds[2];					/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
+    int preyID;                                     /**< This will be removed when the prey code is rewritten to standardise the group index values */                
     GROUP_TYPES groupType;    
 
     HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */
@@ -305,9 +309,14 @@ typedef struct {
     int *prodnTracers;		// Only used for inverts.
     int *GrazingTracers;	// Only used for inverts.
 
-
+                                                                
 	InvertProps *invertProps;
     ProcessProps *processProps;
+    
+    void (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int guild, double *PB_DL, double *PB_DR, double *PREYinfo, 
+                double *GRAZEinfo, double  ***VERTinfo);
+                
+    int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort);
 
 
 }FunctionalGroupStruct;
