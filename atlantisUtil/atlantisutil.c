@@ -78,6 +78,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	double execTime = 0;
 	double startTime = 0, endTime = 0;
 	char tempStr[100];
+    int guild;
 
 
 	logfp = NULL;
@@ -262,6 +263,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	FunctGroupArray[CEPguild_id].ageGroupGuilds[adult_id] = CEPguild_id;
 	FunctGroupArray[CEPguild_id].ageGroupGuilds[juv_id] = jCEPguild_id;
 
+    for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+        if(FunctGroupArray[guild].isVertebrate == TRUE)
+            FunctGroupArray[guild].groupType = AGE_STRUCTURED;
+        else 
+            FunctGroupArray[guild].groupType = BIOMASS;
+    }
 	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 

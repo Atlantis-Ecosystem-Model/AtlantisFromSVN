@@ -411,8 +411,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
     /* Build the diagnostic bm->diag array */
     buildDdiagnamelist(bm);  
     
-	setFisheriesStatIndex(bm, llogfp);   
-     
+	setFisheriesStatIndex(bm, llogfp);       
 
 	getVertIndex(bm);
 	getInvertIndex(bm);
@@ -422,6 +421,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	printf("Populate biological arrays\n");
 
 	assignTracerArrays(bm);   
+    
+    setEcologyFunctionPointers(bm);
       
 
 	if( verbose > 1)
@@ -922,6 +923,47 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	return;
 }
+
+
+void setEcologyFunctionPointers(MSEBoxModel *bm)
+{
+    int guild;
+    
+    for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+    {
+        if((int)(bm->SP_prms[guild][flag_id])){
+            if(FunctGroupArray[guild].isVertebrate == FALSE){
+                switch(FunctGroupArray[guild].invert_type){
+                    case -1:
+                        break;
+                    case  LG_PHY:
+                    case  SM_PHY:
+                        break;
+                    case  SM_ZOO:
+                    case  LG_ZOO:
+                        FunctGroupArray[guild].biologicalChangeEqnFunction = ZooPlanktonChangeEqn;
+                        break;
+                    case  CEP:
+                    case  PWN:
+                    case  PL_BACT:
+                    case  SED_BACT:
+                    case  SM_INF:
+                    case  LG_INF:
+                    case   SED_EP_FF:
+                    case  SED_EP_OTHER:
+                    case  MOB_EP_OTHER:
+                    case  PHYTOBEN:
+                    case   LAB_DET:
+                    case  REF_DET: 
+                    break;
+                    default:
+                    quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
+                }     
+            }      
+        }
+    }    
+}
+        
 
 /**************************************************************************//**
  *	This populates the name array
