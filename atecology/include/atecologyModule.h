@@ -22,6 +22,10 @@ typedef struct
 	double *KO2LIM;
 	double *KO2;
     
+    double PB_DL;
+    double PB_DR;
+    double DIN;
+    
 } EcologyModule;
 
 
