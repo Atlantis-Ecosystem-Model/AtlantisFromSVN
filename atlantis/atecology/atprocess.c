@@ -206,8 +206,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		} else if(chrt_mat == 1.0){
 			for(i=0; i<nprey_id; i++)
 				spGRAZEinfo[i] = 0.0;
-			//*GrazeLive = 0.0;
-			//*sp_CLEAR = 0.0;
             
             FunctGroupArray[sp_id].processProps->CLEAR = 0.0;
             FunctGroupArray[sp_id].processProps->GrazeLive = 0.0;

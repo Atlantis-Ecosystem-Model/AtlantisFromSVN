@@ -292,6 +292,7 @@ typedef struct {
 	int isConsumer;
 	int ageGroupGuilds[2];					/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
     int preyID;                                     /**< This will be removed when the prey code is rewritten to standardise the group index values */                
+    int spawnID;
     GROUP_TYPES groupType;    
 
     HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */
@@ -308,15 +309,15 @@ typedef struct {
     int *totNTracers;		// Only used for inverts.
     int *prodnTracers;		// Only used for inverts.
     int *GrazingTracers;	// Only used for inverts.
+    
 
                                                                 
 	InvertProps *invertProps;
     ProcessProps *processProps;
     
-    void (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int guild, double *PB_DL, double *PB_DR, double *PREYinfo, 
-                double *GRAZEinfo, double  ***VERTinfo);
+    void (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,int cohort);
                 
-    int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort);
+    int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int processType,  int guild, int cohort);
 
 
 }FunctionalGroupStruct;

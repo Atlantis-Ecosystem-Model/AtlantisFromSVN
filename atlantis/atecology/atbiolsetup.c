@@ -931,20 +931,30 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
     
     for(guild = 0; guild < bm->K_num_tot_sp; guild++)
     {
-        if((int)(bm->SP_prms[guild][flag_id])){
             if(FunctGroupArray[guild].isVertebrate == FALSE){
                 switch(FunctGroupArray[guild].invert_type){
                     case -1:
                         break;
                     case  LG_PHY:
                     case  SM_PHY:
+                        FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
+                        FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
                         break;
                     case  SM_ZOO:
                     case  LG_ZOO:
                         FunctGroupArray[guild].biologicalChangeEqnFunction = ZooPlanktonChangeEqn;
+                        FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
                         break;
+                    case  PHYTOBEN:
+                        printf("guild = %d\n", guild);
+                        FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
+                        FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
+                        break;
+                        
                     case  CEP:
                     case  PWN:
+                         FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
+                         break;
                     case  PL_BACT:
                     case  SED_BACT:
                     case  SM_INF:
@@ -952,16 +962,14 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                     case   SED_EP_FF:
                     case  SED_EP_OTHER:
                     case  MOB_EP_OTHER:
-                    case  PHYTOBEN:
-                    case   LAB_DET:
+                    case  LAB_DET:
                     case  REF_DET: 
                     break;
                     default:
                     quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
                 }     
             }      
-        }
-    }    
+    }   
 }
         
 

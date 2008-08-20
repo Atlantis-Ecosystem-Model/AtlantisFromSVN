@@ -25,7 +25,7 @@
  *          Also removed the assignTracerArrays function as its no longer used.
  *      
  *           19/08/2008 Bec Gorton
- *            Added preyID to the FunctGroup array. This will eventually be removed. 
+ *            Added preyID and spawnID to the FunctGroup array. These will eventually be removed. 
  *            The values for each functional group are set in assignTracerArrays().
  * 
  * 
@@ -435,6 +435,10 @@ void assignTracerArrays(MSEBoxModel *bm)
     FunctGroupArray[DCsedguild_id].preyID = DCsedinv_id;
     FunctGroupArray[MBguild_id].preyID = MBwcinv_id;
     
+    FunctGroupArray[PWNguild_id].spawnID = PWNspawn_id;
+    FunctGroupArray[PWNguild_id].preyID = PWNspawn_id;
+    FunctGroupArray[CEPguild_id].preyID = CEPspawn_id;
+    FunctGroupArray[CEPguild_id].preyID = CEPspawn_id;    
 
 	//int fgIndex, cohort;
 			FunctGroupArray[FPL_id].CatchTracers[0] = Planktiv_L_Fish1_Catch_i ;
