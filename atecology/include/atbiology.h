@@ -141,26 +141,12 @@ int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num;
 Model  Parameters
 */
 
-double  mL_MB_T15, KF_PL, KF_PS,
-	KS_PL,  KI_MB_T15, KI_MB, KN_MB, KS_MB, KLYS_MB, KS_PS, KF_MB,
-	KI_PL_T15, KI_PS_T15, KI_MA_T15, KI_SG_T15, KN_PL, KN_PS, KN_MA, KN_SG, KN_BB, KF_DF,
-	 KO2_PB, KDL_PB, KDR_PB, KO2_BO, KO2LIM_BO, KO2_BMS, KO2LIM_BMS, KI_DF_T15,
-	KO2_BD, KO2LIM_BD, KO2_BC, KO2LIM_BC, KO2_BFS, KO2LIM_BFS, KO2_BG, KO2LIM_BG, 
-	KO2_BMD, KO2LIM_BMD, KO2_BFD, KO2LIM_BFD, KO2_BML, KO2LIM_BML, KN_DF, KS_DF,
+double  
 	KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,
 	Fben_den, FDL_wc, 
-	MB_wc, mL_DF_T15,
+	MB_wc, mL_DF_T15, KN_BB,
 	FDL_benth, 
-	KL_DF, KU_DF,
-	KL_ZS, KL_ZM, KL_ZL, KL_BO, KL_BD, KL_BC, KL_BFS, KL_BG, KL_BMS, KL_ZG, KL_BMD, KL_BFD, KL_BML,
-	KU_ZS, KU_ZM, KU_ZL, KU_BO, KU_BD, KU_BC, KU_BFS, KU_BG, KU_BMS, KU_ZG, KU_BMD, KU_BFD, KU_BML,
-	mL_PL_T15, mL_PS_T15, mL_MA_T15, mL_BO_T15, mL_ZG_T15, mL_BML_T15, 
-	mL_SG_T15, mL_ZM_T15, mL_ZS_T15, mL_ZL_T15, mL_PB_T15, mL_BFD_T15,
-	mL_BD_T15, mL_BB_T15, mL_BFS_T15, mL_BG_T15, mL_BMS_T15, mL_BC_T15, mL_BMD_T15,
-	mQ_ZM_T15, mQ_ZS_T15, mQ_BFS_T15, mQ_ZL_T15, mQ_BC_T15, mQ_BMS_T15, mQ_ZG_T15, mQ_BML_T15,
-	mQ_BMD_T15,  mQ_BD_T15, mQ_BFD_T15, mS_MA_T15, mS_SG_T15, mQ_BO_T15,
-	mO_PB, mO_BO, mO_BD, mO_BB, mO_BFS, mO_BG, mO_BMS, mO_BC, mO_BMD, mO_BFD, mO_BML,
-	mD_BO, mD_BD, mD_BC, mD_BB, mD_BFS, mD_BG, mD_BMS, mD_BMD, mD_BFD, mD_BML,
+	mS_MA_T15, mS_SG_T15,
 	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
 	recover_span, recover_trigger, recover_subseq, lognorm_mu, KLP_tuna, p_lineWHS,
 	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI, KLP_otherfish, KLP_whale,
@@ -183,15 +169,16 @@ double  mL_MB_T15, KF_PL, KF_PS,
 	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, E_CEP, 
 	k_pattern, k_patches, Bmaxdepth, Bmindepth, k_roc_food,
 	q_FC_CEP, q_FC_BMD, q_FC_BFD, k_refDL, k_refDR, k_refsDL,
-	hO_BFF, KO2_BFF, KO2LIM_BFF, mD_BFF, hO_BFF, KO2_BFF, KO2LIM_BFF,
-	mD_BFF, BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF,  
+	hO_BFF, hO_BFF, KO2_BFF, KO2LIM_BFF,
+	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF,  
 	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KL_PWN, KU_PWN, E_PWN, mL_jPWN_T15,  mQ_jPWN_T15, mQ_BG_T15;
 
 
 /* Parameters after Q10 adjustments */
 double  KI_PL, KI_PS, KI_MA, KI_SG, KI_DF,
 	mS_MA, mS_SG, _DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D, mS_MA, r_DL,
-	mO_BFF, mL_MB;
+	mL_MB;
+
 
 /* Flags and switches */
 int	flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim,

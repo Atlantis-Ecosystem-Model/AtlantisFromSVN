@@ -90,20 +90,12 @@ Model  Parameters
 extern double *FDM;
 extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num; 
 
-extern double  KF_PL,
-	KI_PL_T15, KI_PS_T15, KI_MA_T15, KI_SG_T15,mL_MB_T15, mL_DF_T15, KI_DF_T15,
-	KN_PL, KN_PS, KN_MA, KN_SG, KN_BB, KI_MB_T15, KN_MB, KS_MB, KLYS_MB, E_DF, KF_PS,
-	KS_PL, KS_PS, Fben_den,  KF_MB,
-	KO2_PB, KDL_PB, KDR_PB, KO2_BO, KO2LIM_BO, KO2_BMS, KO2LIM_BMS, KF_DF,
-	KO2_BD, KO2LIM_BD, KO2_BC, KO2LIM_BC, KO2_BFS, KO2LIM_BFS, KO2_BG, KO2LIM_BG, KN_DF, KS_DF,
-	KO2_BMD, KO2LIM_BMD, KO2_BFD, KO2LIM_BFD, KO2_BML, KO2LIM_BML, MB_wc, 
+extern double 
+	MB_wc, KN_BB,mS_MA,mS_SG,
+	Fben_den,
 	KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,
-	KL_DF, KU_DF,
-	KL_ZS, KL_ZM, KL_ZL, KL_BO, KL_BD, KL_BC, KL_BFS, KL_BG, KL_BMS, KL_ZG, KL_BMD, KL_BFD, KL_BML,
-	KU_ZS, KU_ZM, KU_ZL, KU_BO, KU_BD, KU_BC, KU_BFS, KU_BG, KU_BMS, KU_ZG, KU_BMD, KU_BFD, KU_BML,
+	mS_MA_T15, mS_SG_T15,
 	p_DLBMS, E_BFD, EDL_BFD,  
-	mO_BML, mD_BML,	mO_PB, mO_BO, mO_BD, mO_BB, mO_BFS, mO_BG, mO_BMS, 
-	mO_BC, mO_BMD, mO_BFD, mD_BO, mD_BD, mD_BC, mD_BB, mD_BFS, mD_BG, mD_BMS, mD_BMD, mD_BFD,
 	mFC_max_CEP, mFC_max_BFS, mFC_max_BG, mFC_max_BMS, 
 	mFC_a_CEP, mFC_a_BFS, mFC_a_BG, mFC_a_BMS, q_BFS, KLP_BMS, KUP_BMS,
 	adjust_feed_CEP, KLP_CEP, KUP_CEP,
@@ -121,19 +113,16 @@ extern double  KF_PL,
 	k_w, k_PN, k_DON, k_DL, k_IS, K_TUR_DEP, K_addepth, K_conc, K_nit_T15, k_wetdry,
 	KI_avail, KIOP_min, KIOP_shift, X_ON, X_CN, X_CHLN, X_SiN, X_FeN,
 	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR, 	
-	XPB_DL, XPB_DR, XBB_DL, XBB_DR, EDL_ZS, EDL_ZL, FDL_wc,
+	XPB_DL, XPB_DR, XBB_DL, XBB_DR, FDL_wc,
 	k_PB, k_BB, BBdamp, BBthresh,
 	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad,  
 	C_CEP_T15, rec_sigma, rec_m, k_trans,
 	E_CEP, FRC_SHD, FDL_top, FRC_PIN, 
 	q_BMS, q_BG, Bmaxdepth, Bmindepth, q_FC_CEP, q_FC_BMD, q_FC_BFD,
-	k_refDL, k_refDR, k_refsDL, hO_BFF, KO2_BFF, KO2LIM_BFF, mD_BFF, 
+	k_refDL, k_refDR, k_refsDL, hO_BFF, 
 	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF, KL_PWN, KU_PWN,  E_PWN;
 
-extern double  KI_PL, KI_PS, KI_MA, KI_SG, KI_DF,
-	mL_CEP,
-	E_DF,mS_MA, mS_SG, mO_BFF, KI_MB,
-	r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D, mS_MA;
+extern double  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D, mS_MA;
 
 /* Flags and switches */
 extern int  flagresp, flagkdrop, flagBOlim, flagBDlim, flagBGlim, flagBFlim,

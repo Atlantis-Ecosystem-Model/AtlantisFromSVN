@@ -112,6 +112,15 @@ SpeciesParamStruct speciesParamStructArray[71] = {
 
 };
 
+void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp)
+{
+	int i;
+	for(i = 0;i < bm->K_num_tot_sp; i++){
+		bm->SP_prms[i][feed_while_spawn_id] = 1;
+	}
+
+}
+
 /**
  *	This function is used to load data into the bm->SP_prms array from
  *	the biology input file.

@@ -303,6 +303,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	numfstatvar = bm->nfstat;
 
 	printf("Initialise biology\n");
+	initialiseSpeciesParams(bm, llogfp);
 
     em = (EcologyModule *)malloc(sizeof(EcologyModule));
     
@@ -930,23 +931,28 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
     int guild;
     
     for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-    {
+	{
             if(FunctGroupArray[guild].isVertebrate == FALSE){
                 switch(FunctGroupArray[guild].invert_type){
                     case -1:
                         break;
                     case  LG_PHY:
                     case  SM_PHY:
-                        FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
-                        FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
+						if(guild == DFguild_id){
+							FunctGroupArray[guild].biologicalProcessFunction = DinoFlagProcess;
+						}else{
+							FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
+							FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
+						}
                         break;
                     case  SM_ZOO:
                     case  LG_ZOO:
                         FunctGroupArray[guild].biologicalChangeEqnFunction = ZooPlanktonChangeEqn;
-                        FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
+						FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
+
                         break;
+
                     case  PHYTOBEN:
-                        printf("guild = %d\n", guild);
                         FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
                         FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
                         break;
@@ -954,6 +960,7 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                     case  CEP:
                     case  PWN:
                          FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
+						// FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
                          break;
                     case  PL_BACT:
                     case  SED_BACT:
@@ -961,15 +968,17 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                     case  LG_INF:
                     case   SED_EP_FF:
                     case  SED_EP_OTHER:
-                    case  MOB_EP_OTHER:
-                    case  LAB_DET:
+                    case  MOB_EP_OTHER:                    
+                    case   LAB_DET:
                     case  REF_DET: 
                     break;
                     default:
                     quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
                 }     
             }      
-    }   
+
+    }  
+
 }
         
 
@@ -2884,6 +2893,19 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
                     /* If not found a 0 value is fine */
                     sprintf(str, "KLYS_%s", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->KLYS = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;   
+
+					sprintf(str, "mD_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->mD = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;
+
+					sprintf(str, "mO_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->mO = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;
+
+					sprintf(str, "KO2_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KO2 = readValue(bm->ecotest, 0, infile, no_checking, str);
+
+					sprintf(str, "KO2LIM_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KO2LIM = readValue(bm->ecotest, 0, infile, no_checking, str);		
+
 					break;
 
 				case PHYTOBEN:
@@ -2908,17 +2930,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 					break;
 
-				case LG_INF:
-				case SM_INF:
-				case SED_EP_OTHER:	
-					sprintf(str, "%smax", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str); 
-
-					break;
 				case SED_EP_FF:
-					sprintf(str, "%smax", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str); 
-
 					sprintf(str, "%s_low", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->low = readValue(bm->ecotest, 0, infile, no_checking, str); 
 
@@ -2928,6 +2940,48 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 					sprintf(str, "%sthresh", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->thresh = readValue(bm->ecotest, 0, infile, no_checking, str);
 
+					/* Note - no break here on purpose */
+
+				case LG_INF:
+				case SM_INF:
+				case SED_EP_OTHER:	
+					sprintf(str, "%smax", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str); 
+
+					//mD_BB = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BB")/numsec;
+					//KO2_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BFD");
+					//mO_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BFD")/numsec;
+					//KO2LIM_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFD");
+
+					sprintf(str, "mD_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->mD = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;
+
+					sprintf(str, "mO_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->mO = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;
+
+					sprintf(str, "KO2_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KO2 = readValue(bm->ecotest, 0, infile, no_checking, str);
+
+					sprintf(str, "KO2LIM_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KO2LIM = readValue(bm->ecotest, 0, infile, no_checking, str);		
+
+					break;
+				case SED_BACT:
+				case PL_BACT:
+				case MOB_EP_OTHER:
+					sprintf(str, "mD_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->mD = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;
+
+					sprintf(str, "mO_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->mO = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;
+
+					sprintf(str, "KO2_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KO2 = readValue(bm->ecotest, 0, infile, no_checking, str);
+
+					sprintf(str, "KO2LIM_%s", FunctGroupArray[guild].groupCode);
+                    FunctGroupArray[guild].invertProps->KO2LIM = readValue(bm->ecotest, 0, infile, no_checking, str);		
+					break;
+				
 			}
 		}
 	}
@@ -3011,13 +3065,10 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, probability_check, VERTday_ZS, &VERTday_ZSi, &numlayer, bm->wcnz);
 	readkeyprm_darray_checked(infile, probability_check, VERTnight_ZS, &VERTnight_ZSi, &numlayer, bm->wcnz);
 
-
 	k_migslow = readValue(bm->ecotest, 1, infile, no_checking, "k_migslow");
 
 	printf("**");
 	fflush(stdout);
-
-
 
 	/* Numbers of migrating groups beginning outside model domain */
 	counter = K_num_inv_move;
@@ -3034,7 +3085,6 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 /* Food preferences and availabilty */
 	counter = bm->K_num_tot_sp;
-
 
 	printf("**");
 	fflush(stdout);
@@ -3414,7 +3464,7 @@ and reference levels for omnivores supplementing on detritus) */
 	Kthreshm = readValue(bm->ecotest, 1, infile, proportion_check, "Kthreshm");
 
 /* Oxygen mortality (based on depth and the oxygen horizon) */
-	mD_BB = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BB")/numsec;
+	/*mD_BB = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BB")/numsec;
 	mD_BO = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BO")/numsec;
 	mD_BD = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BD")/numsec;
 	mD_BC = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BC")/numsec;
@@ -3424,10 +3474,10 @@ and reference levels for omnivores supplementing on detritus) */
 	mD_BG = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BG")/numsec;
 	mD_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BFS")/numsec;
 	mD_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BFF")/numsec;
-	mD_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BFD")/numsec;
+	mD_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BFD")/numsec;*/
 
 /* Oxygen mortality based on ambient oxygen */
-	mO_PB = readValue(bm->ecotest, 1, infile, proportion_check, "mO_PB")/numsec;
+	/*mO_PB = readValue(bm->ecotest, 1, infile, proportion_check, "mO_PB")/numsec;
 	mO_BB = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BB")/numsec;
 	mO_BO = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BO")/numsec;
 	mO_BD = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BD")/numsec;
@@ -3438,9 +3488,9 @@ and reference levels for omnivores supplementing on detritus) */
 	mO_BG = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BG")/numsec;
 	mO_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BFS")/numsec;
 	mO_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BFF")/numsec;
-	mO_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BFD")/numsec;
+	mO_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BFD")/numsec;*/
 
-	KO2_PB = readValue(bm->ecotest, 1, infile, no_checking, "KO2_PB");
+	/*KO2_PB = readValue(bm->ecotest, 1, infile, no_checking, "KO2_PB");
 	KO2_BO = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BO");
 	KO2_BD = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BD");
 	KO2_BC = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BC");
@@ -3450,9 +3500,9 @@ and reference levels for omnivores supplementing on detritus) */
 	KO2_BG = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BG");
 	KO2_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BFS");
 	KO2_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BFF");
-	KO2_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BFD");
+	KO2_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BFD");*/
 
-	KO2LIM_BO = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BO");
+	/*KO2LIM_BO = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BO");
 	KO2LIM_BD = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BD");
 	KO2LIM_BC = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BC");
 	KO2LIM_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BMS");
@@ -3461,11 +3511,10 @@ and reference levels for omnivores supplementing on detritus) */
 	KO2LIM_BG = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BG");
 	KO2LIM_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFS");
 	KO2LIM_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFF");
-	KO2LIM_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFD");
+	KO2LIM_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFD");*/	
 
 	printf("**");
 	fflush(stdout);
-
 
 	/** Waste related **********************************************************************************************/
 
