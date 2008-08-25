@@ -25,6 +25,7 @@ void InitInvertProperties(MSEBoxModel *bm, int guild){
 	FunctGroupArray[guild].invertProps->uptakeNO = 0.0;
 	FunctGroupArray[guild].invertProps->uptakeSi = 0.0;
 	FunctGroupArray[guild].invertProps->grazeTot = 0.0;
+	FunctGroupArray[guild].invertProps->nitrif = 0.0;
     
     /* Eat properties */
     FunctGroupArray[guild].processProps->CLEAR = 0.0;

@@ -940,6 +940,7 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                     case  SM_PHY:
 						if(guild == DFguild_id){
 							FunctGroupArray[guild].biologicalProcessFunction = DinoFlagProcess;
+							//FunctGroupArray[guild].biologicalChangeEqnFunction = DinoFlagChangeEqn;
 						}else{
 							FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
 							FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
@@ -963,6 +964,8 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
 						// FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
                          break;
                     case  PL_BACT:
+						//FunctGroupArray[guild].biologicalProcessFunction = PelagicBactProcess;
+						break;
                     case  SED_BACT:
                     case  SM_INF:
                     case  LG_INF:

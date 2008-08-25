@@ -1038,83 +1038,7 @@ the sediment
 
     /** Dinoflagellates **/
     guild = DFguild_id;
-    flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-    
-    if(flag_sp){
-         predcase_sp = (int)(bm->SP_prms[guild][predcase_id]);
-
-        /* Photosynthetic growth - as per the other phototrophs, though there is
-        some increase in efficiency at low light levels, represented here by 
-        increasing effective light available */
-
-        if( ((IRR / FunctGroupArray[guild].invertProps->KI) < 0.1) && IRR != 0.0 )
-            FunctGroupArray[guild].invertProps->SP_IRR = FunctGroupArray[guild].invertProps->KI * (0.01 * IRR + 0.018);
-        else
-            FunctGroupArray[guild].invertProps->SP_IRR = IRR;
-
-        Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, initialBiomass[FunctGroupArray[guild].totNTracers[0]], em->DIN, NH, NO, Si,
-            Fe, IRR_DF, bm->SP_prms[guild][E1_id], 0, 0, 0);
-
-        /* Mixotrophic growth - modified from Stickney, Hood and Stoecker, 2000.
-        The impact of mixotrophy on planktonic marine ecosystems. Ecol. Model. 125: 203-230.
-        First determine potential grazing - dinoflagellates ae reported to feed on-
-        flagellates, diatoms, bacteria and cryptophytes */
-
-        if( predcase_sp == 3 )  
-            quit("Invalid predcase for DF\n");
-        else  /* All other feeding regimes */
-
-            Eat(bm, llogfp, predcase_sp, guild, 0, DF, FunctGroupArray[guild].invertProps->SP_C, FunctGroupArray[guild].invertProps->mum, bm->SP_prms[guild][KL_id], bm->SP_prms[guild][KU_id], 
-			FunctGroupArray[guild].invertProps->vl, FunctGroupArray[guild].invertProps->ht, bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E1_id], 0.0, bm->SP_prms[guild][E1_id], 1.0, inv_feed_while_spawn, inv_spawn_now, 
-              inv_mat_pcnt, PREYinfo, GRAZEinfo);
-
-        GRAZEinfo[PBinv_id] = (GRAZEinfo[DLinv_id] * em->PB_DL / (DL + small) + GRAZEinfo[DRinv_id] * em->PB_DR / (DR + small)) * p_PBwc;
-        FunctGroupArray[guild].processProps->GrazeLive += GRAZEinfo[PBinv_id] + GRAZEinfo[DLinv_id] + GRAZEinfo[DRinv_id];
-
-        /* Phagotrophic growth tops photosynthetic growth up to the maximum possible
-        if nutrients non-limiting unless this is more than could be physically grazed
-        (as that's where the extra nutrient is coming from) and then grazing sets the
-        addition growth.*/
-		DFphagotroph = min(FunctGroupArray[guild].processProps->GrazeLive, FunctGroupArray[guild].invertProps->maxPhagotrophy);
-		FunctGroupArray[guild].invertProps->growth += bm->SP_prms[guild][E1_id] * DFphagotroph;
-       
-        /* Scale grazing to match what is actually required if could graze more than
-        is needed to match potential nutrient non-limited phototrophic growth */
-        DFscale = DFphagotroph / (FunctGroupArray[guild].processProps->GrazeLive + small);
-
-        for(sp=0; sp<nprey_id; sp++){
-            bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp] * DFscale;
-        }
-
-        DFgrazeTot = FunctGroupArray[guild].processProps->GrazeLive * DFscale;
-                
-        /* Must modify nutrient stress related lysis of dinoflagellates to take
-        into account mitigating effects of phagotrophy) - if grazing more than
-        what's needed to garner nutrients for photosynthesis then as if hN = 1.0
-        otherwise have contribution of hN = the proportion of photosynthetic nutrient
-        need made up by the grazing. */
-		FunctGroupArray[guild].invertProps->lysis = FunctGroupArray[guild].invertProps->KLYS * DF / (FunctGroupArray[guild].invertProps->hN + DFscale * (1.0 - FunctGroupArray[guild].invertProps->hN) + 0.1);
-
-        /* Unlike other consumers there is no excretion (production of NH) as 
-        assimilation efficiency not growth was used in determining N obtained by
-        phagotrophy. */
-
-		bm->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].invertProps->uptakeNH;
-        bm->NutsLost[wc_id][NO_id] += FunctGroupArray[guild].invertProps->uptakeNO;
-        bm->NutsLost[wc_id][Si_id] += FunctGroupArray[guild].invertProps->uptakeSi;
-        bm->NutsLost[wc_id][Fe_id] += FunctGroupArray[guild].invertProps->uptakeFe;
-
-        bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
-        bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
-		bm->DetritusProd[wc_id][DLdet_id] += FunctGroupArray[guild].invertProps->lysis;
-
-		FunctGroupArray[guild].invertProps->chl = DF;
-
-        /* Diagnostic information storage */
-		bm->DebugInfo[guild][wc_id][DiagnostNH_id] = -FunctGroupArray[guild].invertProps->uptakeNH;
-        bm->DebugInfo[guild][wc_id][DiagnostDL_id] = FunctGroupArray[guild].invertProps->lysis;
-
-    } 
+	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
 
 /**
 Zooplankton grazing:
@@ -1263,6 +1187,8 @@ of DL works out to be
 where m_PB is total specific mortality rate (i.e due to natural, oxygen and grazing mortality )
 **/
     guild = PBguild_id;
+	//FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
+
     flag_sp = (int)(bm->SP_prms[guild][flag_id]);
     mL_sp = bm->SP_prms[guild][mL_id];
     if(flag_sp){

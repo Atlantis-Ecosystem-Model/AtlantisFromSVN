@@ -9,7 +9,6 @@ void InitInvertProperties(MSEBoxModel *bm, int guild);
 void setEcologyFunctionPointers(MSEBoxModel *bm);
 void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp);
 
-
 void invertGraze(MSEBoxModel *bm, int guild, FILE *llogfp, int callFish, int eatenGlobal, 
                 int addGrazeInfo, int cohort, double biomass, double c_sp, double mum,
                 double KL, double KU, double vl, double ht, 
@@ -30,3 +29,6 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int g
 int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);     
 
 int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
+int DinoFlagChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
+
+int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
