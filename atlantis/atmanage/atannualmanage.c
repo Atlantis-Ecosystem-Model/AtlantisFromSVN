@@ -688,9 +688,9 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 							high_trigger_tripped = 0;
 							break;
 						} else {
-							if(verbose > 1)
+							if(verbose > 1 && bm->debug != debug_biology_process)
 								fprintf(llogfp,"Time: %e, species %s population (targeted by fishery %s) is larger than upper reference level (%.2f)\n",
-									bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+								 bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 						}
 					} else {
 						/* Use assessment model output */

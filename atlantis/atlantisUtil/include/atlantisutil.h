@@ -241,12 +241,14 @@ typedef struct {
     double KF;
     double KI_T15;	         /**< Primary producer light requirements */
     double KI;
-    double KLYS;
+    double KLYS;				/* Lysis rate of microalgaes */
 	int Light_Adaptn_TracerID;
 	double SP_IRR;
     double mD;                  /* Oxygen mortality (based on depth and the oxygen horizon) */
     double mO;                  /* Oxygen mortality based on ambient oxygen */
 	double KDEP;
+	double KO2;
+	double KO2LIM;
 
 	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
 	double max;
@@ -315,7 +317,7 @@ typedef struct {
 	InvertProps *invertProps;
     ProcessProps *processProps;
     
-    void (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,int cohort);
+    int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,int cohort);
                 
     int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int processType,  int guild, int cohort);
 

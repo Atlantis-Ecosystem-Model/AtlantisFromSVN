@@ -532,12 +532,12 @@ void checkEcologyData(MSEBoxModel *bm){
 
 		fprintf(fp, "%s %f\n", "MB_wc", MB_wc);
 
-		fprintf(fp, "%s %f\n", "KI_PL_T15", KI_PL_T15);
+		/*fprintf(fp, "%s %f\n", "KI_PL_T15", KI_PL_T15);
 		fprintf(fp, "%s %f\n", "KI_PS_T15", KI_PS_T15);
 		fprintf(fp, "%s %f\n", "KI_DF_T15", KI_DF_T15);
 		fprintf(fp, "%s %f\n", "KI_MA_T15", KI_MA_T15);
 		fprintf(fp, "%s %f\n", "KI_SG_T15", KI_SG_T15);
-		fprintf(fp, "%s %f\n", "KI_MB_T15", KI_MB_T15);
+		fprintf(fp, "%s %f\n", "KI_MB_T15", KI_MB_T15);*/
 
 
 		fprintf(fp, "%s %f\n", "bm->eddy_scale", bm->eddy_scale);

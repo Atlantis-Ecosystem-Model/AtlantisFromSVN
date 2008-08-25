@@ -549,7 +549,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 	double FDGDR_SP = bm->SP_prms[sp_id][FDGDR_id];
 
 	if(bm->debug == debug_biology_process){
-		fprintf(llogfp, "Invert_Activities, sp_id = %d, sp = %e, E_SP = %e, EDL_SP = %e, EDR_SP = %e, bact_DL = %e, bact_DR = %e, sedbact_DL = %e, sedbact_DR = %e, PB_scale = %e, BB_scale = %e, mL_other = %e, SPgrazeLive = %e, FDL_SP = %e, DL = %e, DR = %e, DLsed = %e, DRsed = %e\n\n ",
+		fprintf(llogfp, "Invert_Activities, sp_id = %d, sp = %.10e, E_SP = %.10e, EDL_SP = %.10e, EDR_SP = %.10e, bact_DL = %.10e, bact_DR = %.10e, sedbact_DL = %.10e, sedbact_DR = %.10e, PB_scale = %.10e, BB_scale = %.10e, mL_other = %.10e, SPgrazeLive = %.10e, FDL_SP = %.10e, DL = %.10e, DR = %.10e, DLsed = %.10e, DRsed = %.10e\n\n ",
 					   sp_id, SP, E_SP, EDL_SP, EDR_SP, bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale,BB_scale,
 					   mL_other,  FunctGroupArray[sp_id].processProps->GrazeLive, FDL_SP, 
 					   DL, DR, DLsed, DRsed); 
@@ -626,6 +626,12 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 
 	FunctGroupArray[sp_id].invertProps->releaseNH = SPmortNH * (1.0 - FDM_SP) + FunctGroupArray[sp_id].processProps->GrazeLive * (1.0 - E_SP) * (1.0 - FDG_SP)
 		+ SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
+
+
+	fprintf(llogfp, "SPprodnDET = %e\n",SPprodnDET);
+	fprintf(llogfp, "FDL_SP = %e\n", FDL_SP);
+
+		
 	FunctGroupArray[sp_id].invertProps->prodnDL = SPprodnDET * FDL_SP;
 	FunctGroupArray[sp_id].invertProps->prodnDR = SPprodnDET * (1.0 - FDL_SP);
 
