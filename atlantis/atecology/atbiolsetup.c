@@ -424,6 +424,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	assignTracerArrays(bm);   
     
     setEcologyFunctionPointers(bm);
+
       
 
 	if( verbose > 1)
@@ -940,7 +941,7 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                     case  SM_PHY:
 						if(guild == DFguild_id){
 							FunctGroupArray[guild].biologicalProcessFunction = DinoFlagProcess;
-							//FunctGroupArray[guild].biologicalChangeEqnFunction = DinoFlagChangeEqn;
+							FunctGroupArray[guild].biologicalChangeEqnFunction = DinoFlagChangeEqn;
 						}else{
 							FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
 							FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
@@ -964,14 +965,25 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
 						// FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
                          break;
                     case  PL_BACT:
-						//FunctGroupArray[guild].biologicalProcessFunction = PelagicBactProcess;
+						FunctGroupArray[guild].biologicalProcessFunction = PelagicBactProcess;
+						FunctGroupArray[guild].biologicalChangeEqnFunction = PelagicBactChangeEqn;
 						break;
+					case  SM_INF:
+					case  LG_INF:
+						 FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
+						 FunctGroupArray[guild].biologicalChangeEqnFunction = ZooPlanktonChangeEqn;
+						 break;
                     case  SED_BACT:
-                    case  SM_INF:
-                    case  LG_INF:
+						FunctGroupArray[guild].biologicalProcessFunction = SedBactProcess;
+						FunctGroupArray[guild].biologicalChangeEqnFunction = SedBactChangeEqn;
+						break;
                     case   SED_EP_FF:
+					case  MOB_EP_OTHER:
+						FunctGroupArray[guild].biologicalProcessFunction = FilterFeederProcess;
+						break;
                     case  SED_EP_OTHER:
-                    case  MOB_EP_OTHER:                    
+                        FunctGroupArray[guild].biologicalProcessFunction = SedEpOtherProcess;    
+						break;
                     case   LAB_DET:
                     case  REF_DET: 
                     break;
@@ -979,9 +991,7 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                     quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
                 }     
             }      
-
     }  
-
 }
         
 
@@ -1503,54 +1513,54 @@ to speed up movement subroutines
 		printf("Get invertebrate ids\n");
 
 	/* Get tracer indices for invertebrate prey characteristics  */
-	bm->PREYid[PL_id] = Diatom_N_i;
-	bm->PREYid[PS_id] = PicoPhytopl_N_i;
-	bm->PREYid[DF_id] = DinoFlag_N_i;
+	bm->PREYid[PL_id] = FunctGroupArray[PLguild_id].totNTracers[0];
+	bm->PREYid[PS_id] = FunctGroupArray[PSguild_id].totNTracers[0];
+	bm->PREYid[DF_id] = FunctGroupArray[DFguild_id].totNTracers[0];
 
-	bm->PREYid[ZG_id] = Gelat_Zoo_N_i;
-	//MOVEid[ZGmove_id] = Gelat_Zoo_N_i;
+	bm->PREYid[ZG_id] = FunctGroupArray[ZGguild_id].totNTracers[0];
+	//MOVEid[ZGmove_id] = FunctGroupArray[ZGguild_id].totNTracers[0];
 
-	InvertMOVEID[ZGguild_id][juv_id] = Gelat_Zoo_N_i;
+	InvertMOVEID[ZGguild_id][juv_id] = FunctGroupArray[ZGguild_id].totNTracers[0];
 
-	bm->PREYid[ZL_id] = Carniv_Zoo_N_i;
-//	MOVEid[ZLmove_id] = Carniv_Zoo_N_i;
+	bm->PREYid[ZL_id] = FunctGroupArray[ZLguild_id].totNTracers[0];
+//	MOVEid[ZLmove_id] = FunctGroupArray[ZLguild_id].totNTracers[0];
 
-	InvertMOVEID[ZLguild_id][juv_id] = Carniv_Zoo_N_i;
+	InvertMOVEID[ZLguild_id][juv_id] = FunctGroupArray[ZLguild_id].totNTracers[0];
 
-	bm->PREYid[ZM_id] = Zoo_N_i;
-//	MOVEid[ZMmove_id] = Zoo_N_i;
-	InvertMOVEID[ZMguild_id][juv_id] = Zoo_N_i;
+	bm->PREYid[ZM_id] = FunctGroupArray[ZMguild_id].totNTracers[0];
+//	MOVEid[ZMmove_id] = FunctGroupArray[ZMguild_id].totNTracers[0];
+	InvertMOVEID[ZMguild_id][juv_id] = FunctGroupArray[ZMguild_id].totNTracers[0];
 
-	bm->PREYid[ZS_id] = MicroZoo_N_i;
-//	MOVEid[ZSmove_id] = MicroZoo_N_i;
-	InvertMOVEID[ZSguild_id][juv_id] = MicroZoo_N_i;
+	bm->PREYid[ZS_id] = FunctGroupArray[ZSguild_id].totNTracers[0];
+//	MOVEid[ZSmove_id] = FunctGroupArray[ZSguild_id].totNTracers[0];
+	InvertMOVEID[ZSguild_id][juv_id] = FunctGroupArray[ZSguild_id].totNTracers[0];
 
-	bm->PREYid[jCEP_id] = Cephalopod_N1_i;
-//	MOVEid[jCEPmove_id] = Cephalopod_N1_i;
-	InvertMOVEID[CEPguild_id][juv_id] = Cephalopod_N1_i;
+	bm->PREYid[jCEP_id] = FunctGroupArray[CEPguild_id].totNTracers[0];
+//	MOVEid[jCEPmove_id] = FunctGroupArray[CEPguild_id].totNTracers[0];
+	InvertMOVEID[CEPguild_id][juv_id] = FunctGroupArray[CEPguild_id].totNTracers[0];
 
-	bm->PREYid[aCEP_id] = Cephalopod_N2_i;
-//	MOVEid[aCEPmove_id] = Cephalopod_N2_i;
-	InvertMOVEID[CEPguild_id][adult_id] = Cephalopod_N2_i;
+	bm->PREYid[aCEP_id] = FunctGroupArray[CEPguild_id].totNTracers[1];
+//	MOVEid[aCEPmove_id] = FunctGroupArray[CEPguild_id].totNTracers[1];
+	InvertMOVEID[CEPguild_id][adult_id] = FunctGroupArray[CEPguild_id].totNTracers[1];
 
-	bm->PREYid[jPWN_id] = Prawn_N1_i;
-//	MOVEid[jPWNmove_id] = Prawn_N1_i;
-	InvertMOVEID[PWNguild_id][juv_id] = Prawn_N1_i;
+	bm->PREYid[jPWN_id] = FunctGroupArray[PWNguild_id].totNTracers[0];
+//	MOVEid[jPWNmove_id] = FunctGroupArray[PWNguild_id].totNTracers[0];
+	InvertMOVEID[PWNguild_id][juv_id] = FunctGroupArray[PWNguild_id].totNTracers[0];
 
-	bm->PREYid[aPWN_id] = Prawn_N2_i;
-//	MOVEid[aPWNmove_id] = Prawn_N2_i;
-	InvertMOVEID[PWNguild_id][adult_id] = Prawn_N2_i;
+	bm->PREYid[aPWN_id] = FunctGroupArray[PWNguild_id].totNTracers[1];
+//	MOVEid[aPWNmove_id] = FunctGroupArray[PWNguild_id].totNTracers[1];
+	InvertMOVEID[PWNguild_id][adult_id] = FunctGroupArray[PWNguild_id].totNTracers[1];
 
-	bm->PREYid[PB_id] = Pelag_Bact_N_i;
-	bm->PREYid[BB_id] = Sed_Bact_N_i;
+	bm->PREYid[PB_id] = FunctGroupArray[PBguild_id].totNTracers[0];
+	bm->PREYid[BB_id] = FunctGroupArray[BBguild_id].totNTracers[0];
 
-	bm->PREYid[BO_id] = Meiobenth_N_i;
-	bm->PREYid[BD_id] = Deposit_Feeder_N_i;
-	bm->PREYid[BC_id] = Benthic_Carniv_N_i;
-	bm->PREYid[MB_id] = MicroPB_N_i;
-	bm->PREYid[DL_id] = Lab_Det_N_i;
-	bm->PREYid[DR_id] = Ref_Det_N_i;
-	bm->PREYid[DC_id] = Carrion_N_i;
+	bm->PREYid[BO_id] = FunctGroupArray[BOguild_id].totNTracers[0];
+	bm->PREYid[BD_id] = FunctGroupArray[BDguild_id].totNTracers[0];
+	bm->PREYid[BC_id] = FunctGroupArray[BCguild_id].totNTracers[0];
+	bm->PREYid[MB_id] = FunctGroupArray[MBguild_id].totNTracers[0];
+	bm->PREYid[DL_id] = FunctGroupArray[DLguild_id].totNTracers[0];
+	bm->PREYid[DR_id] = FunctGroupArray[DRguild_id].totNTracers[0];
+	bm->PREYid[DC_id] = FunctGroupArray[DCguild_id].totNTracers[0];
 
 	epiPREYid[epiBFS_id] = bm->PREYid[BFS_id] = Filter_Shallow_N_i;
 	epiPREYid[epiBFD_id] = bm->PREYid[BFD_id] = Filter_Deep_N_i;
@@ -2582,10 +2592,17 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagavgmig = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagavgmig");
 	flagkdrop = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagkdrop");
 	flagbactstim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagbactstim");
-	flagBOlim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBOlim");
-	flagBDlim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBDlim");
-	flagBGlim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBGlim");
-	flagBFlim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBFlim");
+
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+		if(FunctGroupArray[guild].isVertebrate == FALSE)
+			FunctGroupArray[guild].invertProps->flagLim = FALSE;
+
+	FunctGroupArray[BOguild_id].invertProps->flagLim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBOlim");
+	FunctGroupArray[BDguild_id].invertProps->flagLim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBDlim");
+	FunctGroupArray[BGguild_id].invertProps->flagLim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBGlim");
+	FunctGroupArray[BFSguild_id].invertProps->flagLim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBFlim");
+	FunctGroupArray[BFFguild_id].invertProps->flagLim = FunctGroupArray[BFSguild_id].invertProps->flagLim;
+	FunctGroupArray[BFDguild_id].invertProps->flagLim = FunctGroupArray[BFSguild_id].invertProps->flagLim;
 
 	/* Those determining which temperature, light, oxygen and nutrient limitation
 	formulations are used */
@@ -2944,6 +2961,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
                     FunctGroupArray[guild].invertProps->thresh = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					/* Note - no break here on purpose */
+                    
 
 				case LG_INF:
 				case SM_INF:
@@ -2984,7 +3002,9 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 					sprintf(str, "KO2LIM_%s", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->KO2LIM = readValue(bm->ecotest, 0, infile, no_checking, str);		
 					break;
-				
+				default:
+                    //Not done yet;
+                    break;
 			}
 		}
 	}
@@ -3235,12 +3255,13 @@ and reference levels for omnivores supplementing on detritus) */
 
 	/* Clearance rates for consumers */
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
-		printf("FunctGroupArray[guild].groupCode = %s\n", FunctGroupArray[guild].groupCode);
 		if(FunctGroupArray[guild].isVertebrate == FALSE){
 
 			/* Set the default value to 0.0 */
 			FunctGroupArray[guild].invertProps->C_T15 = 0.0;
-			FunctGroupArray[guild].invertProps->mum_T15 = 0.0;
+			FunctGroupArray[guild].invertProps->mum_T15 = 0.0;          
+           // FunctGroupArray[guild].invertProps->KDEP = 1.0;
+                
 
 			if(	FunctGroupArray[guild].isGrazer == TRUE){
 

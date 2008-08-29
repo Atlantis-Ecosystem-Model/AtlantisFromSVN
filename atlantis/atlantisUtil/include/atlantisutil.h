@@ -205,6 +205,9 @@ typedef struct {
  *
  */
 typedef struct {
+    
+    /* These are temporary variables that are calculated during the process functions */
+	double nitrif;
 	double growth;		
 	double mortality;
 	double lysis;
@@ -225,7 +228,9 @@ typedef struct {
 	double chl;
 	double grazeTot;
     double grazing;
-
+	double transDR;
+	double BGgrazeSed;
+    double availBB;
     /**@name
      *          These parameters are read in from the biology input file 
      */
@@ -246,9 +251,12 @@ typedef struct {
 	double SP_IRR;
     double mD;                  /* Oxygen mortality (based on depth and the oxygen horizon) */
     double mO;                  /* Oxygen mortality based on ambient oxygen */
+	double mS;
 	double KDEP;
 	double KO2;
 	double KO2LIM;
+	int        flagLim;
+
 
 	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
 	double max;
@@ -260,6 +268,10 @@ typedef struct {
 	 * and assessment libraries
 	 */
 	double sn;
+    
+    /* Primary Producer values */
+    double secondNutrient;
+    int         secondNutrientTracerIndex;
 }InvertProps;
 
 
@@ -292,6 +304,7 @@ typedef struct {
     int isCover;                        /**< True if this functional group is a cover species */
     int isGrazer;                       /**< True if this functional group is a grazer */
 	int isConsumer;
+    int isNitrogenDependant;    /**< If True then nitrogen is traced for this group */
 	int ageGroupGuilds[2];					/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
     int preyID;                                     /**< This will be removed when the prey code is rewritten to standardise the group index values */                
     int spawnID;
@@ -313,12 +326,11 @@ typedef struct {
     int *GrazingTracers;	// Only used for inverts.
     
 
-                                                                
+                                            
 	InvertProps *invertProps;
     ProcessProps *processProps;
     
     int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,int cohort);
-                
     int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int processType,  int guild, int cohort);
 
 

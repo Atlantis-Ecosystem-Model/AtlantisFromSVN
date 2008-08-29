@@ -9,17 +9,6 @@ void InitInvertProperties(MSEBoxModel *bm, int guild);
 void setEcologyFunctionPointers(MSEBoxModel *bm);
 void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp);
 
-void invertGraze(MSEBoxModel *bm, int guild, FILE *llogfp, int callFish, int eatenGlobal, 
-                int addGrazeInfo, int cohort, double biomass, double c_sp, double mum,
-                double KL, double KU, double vl, double ht, 
-                double E1_SP, double E2_SP, 
-                double EDL_SP, double EDR_SP, 
-                double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
-                double mL_other,  double FDL_SP, 
-                double DL, double DR, double DLsed, double DRsed, 
-                double *spGRAZEinfo, double KDEP_sp,
-                 double sp_sn, double ***spVERTinfo, double mat_pcnt, int spawn_now, int feed_while_spawn, int predcase_sp);
-
                  
 /* The biological process and change of equation function declarations */
 int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);         
@@ -32,3 +21,13 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, i
 int DinoFlagChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 
 int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
+int PelagicBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
+
+int SedBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
+int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
+
+int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
+int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
+
+double *getTracerArray(MSEBoxModel *bm, int processType);
+double getAreaHab(MSEBoxModel *bm, int guild, int cohort);

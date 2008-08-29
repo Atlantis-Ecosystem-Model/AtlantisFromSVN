@@ -98,7 +98,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	FILE *inputFP;
 	int j;
     int debug = FALSE;
-	int numExpectedTokens = 16;
+	int numExpectedTokens = 17;
 	int count = 0;
 
 	printf("fileName = %s\n", fileName);
@@ -120,14 +120,11 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	varStr = strtok ( buf, seps );
 	while(varStr != NULL){
 		varStr = strtok ( NULL, seps );
-		printf("varStr = %s\n", varStr);
 		count++;
 	}
 
 	if(count != numExpectedTokens){
-		printf("count = %d\n", count);
-
-		quit("\n\nERROR: The functionalGroup input file does not have the correct number of columns %d\n\n", numExpectedTokens);
+		quit("\n\nERROR: The functionalGroup input file does not have the correct number of columns %d it has %d columns\n\n", numExpectedTokens, count);
 
 	}
 
@@ -270,7 +267,13 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
             varStr = strtok ( NULL, seps );
             FunctGroupArray[i].isGrazer = atoi(varStr);
             if(debug)
-               fprintf(llogfp, "FunctGroupArray[%d].isGrazer = %d\n\n", i, FunctGroupArray[i].isGrazer);            
+               fprintf(llogfp, "FunctGroupArray[%d].isGrazer = %d\n\n", i, FunctGroupArray[i].isGrazer);        
+               
+            /* Is Nitrogen Dependant */
+            varStr = strtok ( NULL, seps );
+            FunctGroupArray[i].isNitrogenDependant = atoi(varStr);
+            if(debug)
+               fprintf(llogfp, "FunctGroupArray[%d].isNitrogenDependant = %d\n\n", i, FunctGroupArray[i].isNitrogenDependant);            
  
             /* Is producer */
             FunctGroupArray[i].isProducer = FALSE;
@@ -362,29 +365,30 @@ void assignTracerArrays(MSEBoxModel *bm)
 	FunctGroupArray[SGguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_SG_i;
 	FunctGroupArray[MAguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_MA_i;
 
-	FunctGroupArray[PLguild_id].totNTracers[0] = Diatom_N_i;
-	FunctGroupArray[MBguild_id].totNTracers[0] = MicroPB_N_i;
-	FunctGroupArray[PSguild_id].totNTracers[0] = PicoPhytopl_N_i;
-	FunctGroupArray[DFguild_id].totNTracers[0] = DinoFlag_N_i;
-
-	FunctGroupArray[ZGguild_id].totNTracers[0] = Gelat_Zoo_N_i;
-	FunctGroupArray[DFguild_id].totNTracers[0] = DinoFlag_N_i;
-	FunctGroupArray[ZLguild_id].totNTracers[0] = Carniv_Zoo_N_i;
-	FunctGroupArray[ZMguild_id].totNTracers[0] = Zoo_N_i;
-	FunctGroupArray[ZSguild_id].totNTracers[0] = MicroZoo_N_i;
-	FunctGroupArray[PWNguild_id].totNTracers[0] = Prawn_N1_i;
-	FunctGroupArray[PWNguild_id].totNTracers[1] = Prawn_N2_i;
-
-	FunctGroupArray[CEPguild_id].totNTracers[0] = Cephalopod_N1_i;
-	FunctGroupArray[CEPguild_id].totNTracers[1] = Cephalopod_N2_i;
-
-	FunctGroupArray[PBguild_id].totNTracers[0] = Pelag_Bact_N_i;
-	FunctGroupArray[BBguild_id].totNTracers[0] = Sed_Bact_N_i;
-	FunctGroupArray[BDguild_id].totNTracers[0] = Deposit_Feeder_N_i;
-	FunctGroupArray[BOguild_id].totNTracers[0] = Meiobenth_N_i;
-	FunctGroupArray[BCguild_id].totNTracers[0] = Benthic_Carniv_N_i;
-
-
+    
+//	FunctGroupArray[PLguild_id].totNTracers[0] = Diatom_N_i;
+//	FunctGroupArray[MBguild_id].totNTracers[0] = MicroPB_N_i;
+//	FunctGroupArray[PSguild_id].totNTracers[0] = FunctGroupArray[PSguild_id].totNTracers[0];
+//	FunctGroupArray[DFguild_id].totNTracers[0] = FunctGroupArray[DFguild_id].totNTracers[0];
+//
+//	FunctGroupArray[ZGguild_id].totNTracers[0] = FunctGroupArray[ZGguild_id].totNTracers[0];
+//	FunctGroupArray[DFguild_id].totNTracers[0] = FunctGroupArray[DFguild_id].totNTracers[0];
+//	FunctGroupArray[ZLguild_id].totNTracers[0] = FunctGroupArray[ZLguild_id].totNTracers[0];
+//	FunctGroupArray[ZMguild_id].totNTracers[0] = FunctGroupArray[ZMguild_id].totNTracers[0];
+//	FunctGroupArray[ZSguild_id].totNTracers[0] = FunctGroupArray[ZSguild_id].totNTracers[0];
+//	FunctGroupArray[PWNguild_id].totNTracers[0] = FunctGroupArray[PWNguild_id].totNTracers[0];
+//	FunctGroupArray[PWNguild_id].totNTracers[1] = FunctGroupArray[PWNguild_id].totNTracers[1];
+//
+//	FunctGroupArray[CEPguild_id].totNTracers[0] = FunctGroupArray[CEPguild_id].totNTracers[0];
+//	FunctGroupArray[CEPguild_id].totNTracers[1] = FunctGroupArray[CEPguild_id].totNTracers[1];
+//
+//	FunctGroupArray[PBguild_id].totNTracers[0] = FunctGroupArray[PBguild_id].totNTracers[0];
+//	FunctGroupArray[BBguild_id].totNTracers[0] = FunctGroupArray[BBguild_id].totNTracers[0];
+//	FunctGroupArray[BDguild_id].totNTracers[0] = FunctGroupArray[BDguild_id].totNTracers[0];
+//	FunctGroupArray[BOguild_id].totNTracers[0] = FunctGroupArray[BOguild_id].totNTracers[0];
+//	FunctGroupArray[BCguild_id].totNTracers[0] = FunctGroupArray[BCguild_id].totNTracers[0];
+//
+//
 	FunctGroupArray[SGguild_id].totNTracers[0] = Seagrass_N_i;
 	FunctGroupArray[MAguild_id].totNTracers[0] = Macroalgae_N_i;
 	FunctGroupArray[BFSguild_id].totNTracers[0] = Filter_Shallow_N_i;
@@ -394,11 +398,11 @@ void assignTracerArrays(MSEBoxModel *bm)
 	FunctGroupArray[BMSguild_id].totNTracers[0] = Macrobenth_Shallow_N_i;
 	FunctGroupArray[BMLguild_id].totNTracers[0] = Megazoobenthos_N_i;
 	FunctGroupArray[BMDguild_id].totNTracers[0] = Macrobenth_Deep_N_i;
-
-	FunctGroupArray[BBguild_id].totNTracers[0] = Sed_Bact_N_i;
-	FunctGroupArray[BDguild_id].totNTracers[0] = Deposit_Feeder_N_i;
-	FunctGroupArray[BCguild_id].totNTracers[0] = Benthic_Carniv_N_i;
-	FunctGroupArray[BOguild_id].totNTracers[0] = Meiobenth_N_i;
+//
+//	FunctGroupArray[BBguild_id].totNTracers[0] = FunctGroupArray[BBguild_id].totNTracers[0];
+//	FunctGroupArray[BDguild_id].totNTracers[0] = FunctGroupArray[BDguild_id].totNTracers[0];
+//	FunctGroupArray[BCguild_id].totNTracers[0] = FunctGroupArray[BCguild_id].totNTracers[0];
+//	FunctGroupArray[BOguild_id].totNTracers[0] = FunctGroupArray[BOguild_id].totNTracers[0];
     
     /*Set up conversion guilds to nids for Eat()
     Note no entry for availfish_id included */

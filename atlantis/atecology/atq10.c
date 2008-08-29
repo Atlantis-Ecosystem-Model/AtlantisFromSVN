@@ -159,8 +159,8 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	C_jPWN = C_jPWN_T15 * Tcorr;*/
 
 	/* Invertebrate mortality */
-	mS_MA = mS_MA_T15 * Tcorr;
-	mS_SG = mS_SG_T15 * Tcorr;
+	FunctGroupArray[MAguild_id].invertProps->mS = mS_MA_T15 * Tcorr;
+	FunctGroupArray[SGguild_id].invertProps->mS = mS_SG_T15 * Tcorr;
 
 	for(sp=CEPguild_id; sp<DLguild_id; sp++){
 		bm->SP_prms[sp][mL_id] = bm->SP_prms[sp][mL_T15_id] * Tcorr; 

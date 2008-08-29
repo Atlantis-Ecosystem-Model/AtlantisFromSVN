@@ -417,11 +417,6 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %d\n", "flagkdrop", flagkdrop);
 		fprintf(fp, "%s %d\n", "flagbactstim", flagbactstim);
 
-		fprintf(fp, "%s %d\n", "flagBOlim", flagBOlim);
-		fprintf(fp, "%s %d\n", "flagBDlim", flagBDlim);
-		fprintf(fp, "%s %d\n", "flagBGlim", flagBGlim);
-		fprintf(fp, "%s %d\n", "flagBFlim", flagBFlim);
-
 		fprintf(fp, "%s %d\n",  "flagtrackpops",bm->flagtrackpops);
 		fprintf(fp, "%s %d\n",  "flagseason",bm->flagseason);
 		fprintf(fp, "%s %d\n",   "flaglight",bm->flaglight);

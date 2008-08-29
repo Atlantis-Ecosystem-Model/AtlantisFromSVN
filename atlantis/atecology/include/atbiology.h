@@ -176,13 +176,12 @@ double
 
 /* Parameters after Q10 adjustments */
 double  KI_PL, KI_PS, KI_MA, KI_SG, KI_DF,
-	mS_MA, mS_SG, _DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D, mS_MA, r_DL,
+	 r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D,r_DL,
 	mL_MB;
 
 
 /* Flags and switches */
 int	flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim,
-	flagBOlim, flagBDlim, flagBGlim, flagBFlim,
 	flagchangepop, REEFchange_max_num, FLATchange_max_num,
 	SOFTchange_max_num, gen_nut_case, readin_popratio;
 
