@@ -185,11 +185,13 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 
 	if(bm->debug == debug_biology_process){
-		fprintf(llogfp, "EAT parameters: flagcase = %d, sp_id = %d, cohort = %d, sp = %e, C_sp = %e, mum_sp = %e, KL_sp = %e, KU_sp = %e, vl_sp = %e, ht_sp = %e, E1_sp = %e, E2_sp = %e, EDL_sp = %e, EDR_sp = %e, KDEP_sp = %e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %e\n", 
+		fprintf(llogfp, "EAT parameters: flagcase = %d, sp_id = %d, cohort = %d, sp = %.17e, C_sp = %.17e, mum_sp = %.17e, KL_sp = %.17e, KU_sp = %.17e, vl_sp = %.17e, ht_sp = %.17e, E1_sp = %.17e, E2_sp = %.17e, EDL_sp = %.17e, EDR_sp = %.17e, KDEP_sp = %.17e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.17e\n", 
 			flagcase, sp_id ,cohort,sp,C_sp,mum_sp,KL_sp,KU_sp,vl_sp, ht_sp,E1_sp, E2_sp, EDL_sp,
 			EDR_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now , chrt_mat);
 
 	}
+   
+            
 	/* Initialise grazing terms and determine available biomass of each prey item */
 	living_prey = 0.0;
 	living_prey_sq = 0.0; 
@@ -353,13 +355,27 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	tot_prey_sq = living_prey_sq + plant_prey * plant_prey 
 		+ labdet * labdet + refdet * refdet;
 
-
+    
 	switch(flagcase)
 	{
 	case eat_holling2:
 		CLEAR  = sp * C_sp / (1.0 + (living_prey * E1_sp + plant_prey * E2_sp 
 			+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp);
 
+//        fprintf(llogfp, "sp= %.17e\n", sp);
+//        fprintf(llogfp, "C_sp= %.17e\n", C_sp);
+//          fprintf(llogfp, "living_prey= %.17e\n", living_prey);
+//            fprintf(llogfp, "E1_sp= %.17e\n", E1_sp);
+//              fprintf(llogfp, "plant_prey= %.17e\n", plant_prey);
+//                fprintf(llogfp, "E2_sp= %.17e\n", E2_sp);
+//                  fprintf(llogfp, "labdet= %.17e\n", labdet);
+//                    fprintf(llogfp, "EDL_sp= %.17e\n", EDL_sp);
+//                      fprintf(llogfp, "refdet= %.17e\n", refdet);
+//                         fprintf(llogfp, "EDR_sp= %.17e\n", EDR_sp);
+                      
+        
+   //     fprintf(llogfp, "CLEAR = %.17e\n", CLEAR);
+        
 		if(CLEAR < 0.0) CLEAR = 0.0;
 		
 		for(i=0; i<nprey_id; i++){
@@ -460,7 +476,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		break;
 
 	}
-
+//    fprintf(llogfp, "In Eat %d, flagcase = %d, spGRAZEinfo[DRinv_id] = %.17e\n", sp_id, flagcase, spGRAZEinfo[DRinv_id]);   
+//    fprintf(llogfp, "In Eat %d, spGRAZEinfo[DLinv_id] = %.17e\n",sp_id,  spGRAZEinfo[DLinv_id]); 
+//    
 	graze_live = 0.0;
 	/* Corrections when dealing with epibenthic predators or prey */
 	for(i=0; i<nprey_id; i++){
@@ -521,7 +539,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
     
     FunctGroupArray[sp_id].processProps->GrazeLive = graze_live;
     if(bm->debug == debug_biology_process){
-        fprintf(llogfp, "Eat outcomes: sp_id = %d, GrazeLive = %e, CLEAR = %e\n", sp_id, FunctGroupArray[sp_id].processProps->GrazeLive, FunctGroupArray[sp_id].processProps->CLEAR);  
+        fprintf(llogfp, "Eat outcomes: sp_id = %d, GrazeLive = %.17e, CLEAR = %.17e\n", sp_id, FunctGroupArray[sp_id].processProps->GrazeLive, FunctGroupArray[sp_id].processProps->CLEAR);  
     }
     //fprintf(llogfp, "FunctGroupArray[%d].processProps->GrazeLive = %e\n", sp_id, FunctGroupArray[sp_id].processProps->GrazeLive);
 
@@ -549,7 +567,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 	double FDGDR_SP = bm->SP_prms[sp_id][FDGDR_id];
 
 	if(bm->debug == debug_biology_process){
-		fprintf(llogfp, "Invert_Activities, sp_id = %d, sp = %.10e, E_SP = %.10e, EDL_SP = %.10e, EDR_SP = %.10e, bact_DL = %.10e, bact_DR = %.10e, sedbact_DL = %.10e, sedbact_DR = %.10e, PB_scale = %.10e, BB_scale = %.10e, mL_other = %.10e, SPgrazeLive = %.10e, FDL_SP = %.10e, DL = %.10e, DR = %.10e, DLsed = %.10e, DRsed = %.10e\n\n ",
+		fprintf(llogfp, "Invert_Activities, sp_id = %d, sp = %.17e, E_SP = %.17e, EDL_SP = %.17e, EDR_SP = %.17e, bact_DL = %.17e, bact_DR = %.17e, sedbact_DL = %.17e, sedbact_DR = %.17e, PB_scale = %.17e, BB_scale = %.17e, mL_other = %.17e, SPgrazeLive = %.17e, FDL_SP = %.17e, DL = %.17e, DR = %.17e, DLsed = %.17e, DRsed = %.17e\n\n ",
 					   sp_id, SP, E_SP, EDL_SP, EDR_SP, bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale,BB_scale,
 					   mL_other,  FunctGroupArray[sp_id].processProps->GrazeLive, FDL_SP, 
 					   DL, DR, DLsed, DRsed); 
@@ -585,6 +603,8 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 	/* Do detritus production */
 	SPprodnDET = FunctGroupArray[sp_id].processProps->GrazeLive * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP
 		+ SPgrazeDL * (1.0 - EDL_SP) * FDGDL_SP + SPmort * FDM_SP;
+       
+    
 
 	/* Return the final growth, waste etc values */
 	spGRAZEinfo[PBinv_id] = SPgrazePB;
@@ -626,10 +646,6 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 
 	FunctGroupArray[sp_id].invertProps->releaseNH = SPmortNH * (1.0 - FDM_SP) + FunctGroupArray[sp_id].processProps->GrazeLive * (1.0 - E_SP) * (1.0 - FDG_SP)
 		+ SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
-
-
-	fprintf(llogfp, "SPprodnDET = %e\n",SPprodnDET);
-	fprintf(llogfp, "FDL_SP = %e\n", FDL_SP);
 
 		
 	FunctGroupArray[sp_id].invertProps->prodnDL = SPprodnDET * FDL_SP;
@@ -944,17 +960,17 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
     int k = bm->current_layer;
 
     /* Local biomass values */
-    jCEP = em->localTracer[Cephalopod_N1_i];
-    aCEP = em->localTracer[Cephalopod_N2_i];
+    jCEP = em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[0]];
+    aCEP = em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[1]];
     
-    jPWN = em->localTracer[Prawn_N1_i];
-    aPWN = em->localTracer[Prawn_N2_i];
+    jPWN = em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[0]];
+    aPWN = em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[1]];
     
     CHLa = em->localTracer[Chl_a_i];
 
     /* Plankton in this sense represents the plankton groups that are really
     squid larvae or feed on by squid larvae */
-    plankton = em->localTracer[MicroZoo_N_i] + em->localTracer[Zoo_N_i] + em->localTracer[Carniv_Zoo_N_i];
+    plankton = em->localTracer[FunctGroupArray[ZSguild_id].totNTracers[0]] + em->localTracer[FunctGroupArray[ZMguild_id].totNTracers[0]] + em->localTracer[FunctGroupArray[ZLguild_id].totNTracers[0]];
 
     for(sp=0; sp<K_num_inv_aging; sp++){
 
@@ -1217,16 +1233,16 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
         /* Update Pools  */
         switch(sp){
         case CEPspawn_id: /* Cephalopods */
-            em->localTracer[Cephalopod_N1_i] += spawned_biomass - biomass_newly_mature;
-            em->localTracer[Cephalopod_N2_i] += age_mature_adjustment;
-            j_sp = em->localTracer[Cephalopod_N1_i];
-            a_sp = em->localTracer[Cephalopod_N2_i];
+            em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
+            em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[1]] += age_mature_adjustment;
+            j_sp = em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[0]];
+            a_sp = em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[1]];
             break;
         case PWNspawn_id: /* Prawns */
-            em->localTracer[Prawn_N1_i] += spawned_biomass - biomass_newly_mature;
-            em->localTracer[Prawn_N2_i] += age_mature_adjustment;
-            j_sp = em->localTracer[Prawn_N1_i];
-            a_sp = em->localTracer[Prawn_N2_i];
+            em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
+            em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[1]] += age_mature_adjustment;
+            j_sp = em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[0]];
+            a_sp = em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[1]];
             break;
         default:
             quit("CEP and PWN are the only invertebrates explicitly spawning currently - how did it get here in update stage of invertebrate reproduction routine?");

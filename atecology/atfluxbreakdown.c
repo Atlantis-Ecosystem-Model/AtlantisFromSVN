@@ -19,6 +19,10 @@
 #include "attime.h"
 #include "atlog.h"
 #include "atecology.h"
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 
 /**************************************************************************//**
  *	\brief Flux checking routines
@@ -38,29 +42,29 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 
 	switch(callerid){
 	case 1:		/* Watercolumn box */
-		if(fabs(NETFLUX[Diatom_N_i]) > maxflux) {
-			ans = Diatom_N_i;
-			maxflux = NETFLUX[Diatom_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PLguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[PicoPhytopl_N_i]) > maxflux) {
-			ans = PicoPhytopl_N_i;
-			maxflux = NETFLUX[PicoPhytopl_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PSguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[DinoFlag_N_i]) > maxflux) {
-			ans = DinoFlag_N_i;
-			maxflux = NETFLUX[DinoFlag_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DFguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[MicroZoo_N_i]) > maxflux) {
-			ans = MicroZoo_N_i;
-			maxflux = NETFLUX[MicroZoo_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZSguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Pelag_Bact_N_i]) > maxflux) {
-			ans = Pelag_Bact_N_i;
-			maxflux = NETFLUX[Pelag_Bact_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PBguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
 		
@@ -74,14 +78,14 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 			maxflux = NETFLUX[NO3_i];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Lab_Det_N_i]) > maxflux) {
-			ans = Lab_Det_N_i;
-			maxflux = NETFLUX[Lab_Det_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DLguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Ref_Det_N_i]) > maxflux) {
-			ans = Ref_Det_N_i;
-			maxflux = NETFLUX[Ref_Det_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DRguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
 		if(fabs(NETFLUX[DON_i]) > maxflux) {
@@ -89,39 +93,39 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 			maxflux = NETFLUX[DON_i];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Gelat_Zoo_N_i]) > maxflux) {
-			ans = Gelat_Zoo_N_i;
-			maxflux = NETFLUX[Gelat_Zoo_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZGguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Carniv_Zoo_N_i]) > maxflux) {
-			ans = Carniv_Zoo_N_i;
-			maxflux = NETFLUX[Carniv_Zoo_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZLguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Zoo_N_i]) > maxflux) {
-			ans = Zoo_N_i;
-			maxflux = NETFLUX[Zoo_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZMguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Cephalopod_N1_i]) > maxflux) {
-			ans = Cephalopod_N1_i;
-			maxflux = NETFLUX[Cephalopod_N1_i];
+		if(fabs(NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[CEPguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Cephalopod_N2_i]) > maxflux) {
-			ans = Cephalopod_N2_i;
-			maxflux = NETFLUX[Cephalopod_N2_i];
+		if(fabs(NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[1]]) > maxflux) {
+			ans = FunctGroupArray[CEPguild_id].totNTracers[1];
+			maxflux = NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[1]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Prawn_N1_i]) > maxflux) {
-			ans = Prawn_N1_i;
-			maxflux = NETFLUX[Prawn_N1_i];
+		if(fabs(NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PWNguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Prawn_N2_i]) > maxflux) {
-			ans = Prawn_N2_i;
-			maxflux = NETFLUX[Prawn_N2_i];
+		if(fabs(NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[1]]) > maxflux) {
+			ans = FunctGroupArray[PWNguild_id].totNTracers[1];
+			maxflux = NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[1]];
 			fluxnum = 1;
 		}
 		
@@ -389,39 +393,39 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 		}
 		break;
 	case 2:		/* Sediment box */
-		if(fabs(sedNETFLUX[Diatom_N_i]) > maxflux) {
-			ans = Diatom_N_i;
-			maxflux = sedNETFLUX[Diatom_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PLguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[PicoPhytopl_N_i]) > maxflux) {
-			ans = PicoPhytopl_N_i;
-			maxflux = sedNETFLUX[PicoPhytopl_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PSguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[DinoFlag_N_i]) > maxflux) {
-			ans = DinoFlag_N_i;
-			maxflux = sedNETFLUX[DinoFlag_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DFguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[MicroZoo_N_i]) > maxflux) {
-			ans = MicroZoo_N_i;
-			maxflux = sedNETFLUX[MicroZoo_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZSguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Pelag_Bact_N_i]) > maxflux) {
-			ans = Pelag_Bact_N_i;
-			maxflux = sedNETFLUX[Pelag_Bact_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PBguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Sed_Bact_N_i]) > maxflux) {
-			ans = Sed_Bact_N_i;
-			maxflux = sedNETFLUX[Sed_Bact_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BBguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Meiobenth_N_i]) > maxflux) {
-			ans = Meiobenth_N_i;
-			maxflux = sedNETFLUX[Meiobenth_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BOguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
 		if(fabs(sedNETFLUX[NH3_i]) > maxflux) {
@@ -434,14 +438,14 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 			maxflux = sedNETFLUX[NO3_i];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Lab_Det_N_i]) > maxflux) {
-			ans = Lab_Det_N_i;
-			maxflux = sedNETFLUX[Lab_Det_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DLguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Ref_Det_N_i]) > maxflux) {
-			ans = Ref_Det_N_i;
-			maxflux = sedNETFLUX[Ref_Det_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DRguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
 		if(fabs(sedNETFLUX[DON_i]) > maxflux) {
@@ -449,29 +453,29 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 			maxflux = sedNETFLUX[DON_i];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Gelat_Zoo_N_i]) > maxflux) {
-			ans = Gelat_Zoo_N_i;
-			maxflux = sedNETFLUX[Gelat_Zoo_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZGguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Carniv_Zoo_N_i]) > maxflux) {
-			ans = Carniv_Zoo_N_i;
-			maxflux = sedNETFLUX[Carniv_Zoo_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZLguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Zoo_N_i]) > maxflux) {
-			ans = Zoo_N_i;
-			maxflux = sedNETFLUX[Zoo_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZMguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Deposit_Feeder_N_i]) > maxflux) {
-			ans = Deposit_Feeder_N_i;
-			maxflux = sedNETFLUX[Deposit_Feeder_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BDguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Benthic_Carniv_N_i]) > maxflux) {
-			ans = Benthic_Carniv_N_i;
-			maxflux = sedNETFLUX[Benthic_Carniv_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BCguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
 		if(fabs(sedNETFLUX[Denitrification_i]) > maxflux) {
@@ -481,39 +485,39 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 		}
 		break;
 	case 3:		/* Epibenthic box */
-		if(fabs(NETFLUX[Diatom_N_i]) > maxflux) {
-			ans = Diatom_N_i;
-			maxflux = NETFLUX[Diatom_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PLguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[PicoPhytopl_N_i]) > maxflux) {
-			ans = PicoPhytopl_N_i;
-			maxflux = NETFLUX[PicoPhytopl_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PSguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[DinoFlag_N_i]) > maxflux) {
-			ans = DinoFlag_N_i;
-			maxflux = NETFLUX[DinoFlag_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DFguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[MicroZoo_N_i]) > maxflux) {
-			ans = MicroZoo_N_i;
-			maxflux = NETFLUX[MicroZoo_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZSguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Pelag_Bact_N_i]) > maxflux) {
-			ans = Pelag_Bact_N_i;
-			maxflux = NETFLUX[Pelag_Bact_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PBguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Sed_Bact_N_i]) > maxflux) {
-			ans = Sed_Bact_N_i;
-			maxflux = NETFLUX[Sed_Bact_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BBguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Meiobenth_N_i]) > maxflux) {
-			ans = Meiobenth_N_i;
-			maxflux = NETFLUX[Meiobenth_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BOguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
 		if(fabs(NETFLUX[NH3_i]) > maxflux) {
@@ -526,14 +530,14 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 			maxflux = NETFLUX[NO3_i];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Lab_Det_N_i]) > maxflux) {
-			ans = Lab_Det_N_i;
-			maxflux = NETFLUX[Lab_Det_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DLguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Ref_Det_N_i]) > maxflux) {
-			ans = Ref_Det_N_i;
-			maxflux = NETFLUX[Ref_Det_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DRguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
 		if(fabs(NETFLUX[DON_i]) > maxflux) {
@@ -541,49 +545,49 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 			maxflux = NETFLUX[DON_i];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Gelat_Zoo_N_i]) > maxflux) {
-			ans = Gelat_Zoo_N_i;
-			maxflux = NETFLUX[Gelat_Zoo_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZGguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Carniv_Zoo_N_i]) > maxflux) {
-			ans = Carniv_Zoo_N_i;
-			maxflux = NETFLUX[Carniv_Zoo_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZLguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Zoo_N_i]) > maxflux) {
-			ans = Zoo_N_i;
-			maxflux = NETFLUX[Zoo_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZMguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Deposit_Feeder_N_i]) > maxflux) {
-			ans = Deposit_Feeder_N_i;
-			maxflux = NETFLUX[Deposit_Feeder_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BDguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Benthic_Carniv_N_i]) > maxflux) {
-			ans = Benthic_Carniv_N_i;
-			maxflux = NETFLUX[Benthic_Carniv_N_i];
+		if(fabs(NETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BCguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Cephalopod_N1_i]) > maxflux) {
-			ans = Cephalopod_N1_i;
-			maxflux = NETFLUX[Cephalopod_N1_i];
+		if(fabs(NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[CEPguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Cephalopod_N2_i]) > maxflux) {
-			ans = Cephalopod_N2_i;
-			maxflux = NETFLUX[Cephalopod_N2_i];
+		if(fabs(NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[1]]) > maxflux) {
+			ans = FunctGroupArray[CEPguild_id].totNTracers[1];
+			maxflux = NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[1]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Prawn_N1_i]) > maxflux) {
-			ans = Prawn_N1_i;
-			maxflux = NETFLUX[Prawn_N1_i];
+		if(fabs(NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PWNguild_id].totNTracers[0];
+			maxflux = NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[0]];
 			fluxnum = 1;
 		}
-		if(fabs(NETFLUX[Prawn_N2_i]) > maxflux) {
-			ans = Prawn_N2_i;
-			maxflux = NETFLUX[Prawn_N2_i];
+		if(fabs(NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[1]]) > maxflux) {
+			ans = FunctGroupArray[PWNguild_id].totNTracers[1];
+			maxflux = NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[1]];
 			fluxnum = 1;
 		}
 		
@@ -890,39 +894,39 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 			}
 		}
 
-		if(fabs(sedNETFLUX[Diatom_N_i]) > maxflux) {
-			ans = Diatom_N_i;
-			maxflux = sedNETFLUX[Diatom_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PLguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[PicoPhytopl_N_i]) > maxflux) {
-			ans = PicoPhytopl_N_i;
-			maxflux = sedNETFLUX[PicoPhytopl_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PSguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[DinoFlag_N_i]) > maxflux) {
-			ans = DinoFlag_N_i;
-			maxflux = sedNETFLUX[DinoFlag_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DFguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[MicroZoo_N_i]) > maxflux) {
-			ans = MicroZoo_N_i;
-			maxflux = sedNETFLUX[MicroZoo_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZSguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Pelag_Bact_N_i]) > maxflux) {
-			ans = Pelag_Bact_N_i;
-			maxflux = sedNETFLUX[Pelag_Bact_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[PBguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Sed_Bact_N_i]) > maxflux) {
-			ans = Sed_Bact_N_i;
-			maxflux = sedNETFLUX[Sed_Bact_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BBguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Meiobenth_N_i]) > maxflux) {
-			ans = Meiobenth_N_i;
-			maxflux = sedNETFLUX[Meiobenth_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BOguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
 		if(fabs(sedNETFLUX[NH3_i]) > maxflux) {
@@ -935,14 +939,14 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 			maxflux = sedNETFLUX[NO3_i];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Lab_Det_N_i]) > maxflux) {
-			ans = Lab_Det_N_i;
-			maxflux = sedNETFLUX[Lab_Det_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DLguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Ref_Det_N_i]) > maxflux) {
-			ans = Ref_Det_N_i;
-			maxflux = sedNETFLUX[Ref_Det_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[DRguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
 		if(fabs(sedNETFLUX[DON_i]) > maxflux) {
@@ -950,29 +954,29 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 			maxflux = sedNETFLUX[DON_i];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Gelat_Zoo_N_i]) > maxflux) {
-			ans = Gelat_Zoo_N_i;
-			maxflux = sedNETFLUX[Gelat_Zoo_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZGguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Carniv_Zoo_N_i]) > maxflux) {
-			ans = Carniv_Zoo_N_i;
-			maxflux = sedNETFLUX[Carniv_Zoo_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZLguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Zoo_N_i]) > maxflux) {
-			ans = Zoo_N_i;
-			maxflux = sedNETFLUX[Zoo_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[ZMguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Deposit_Feeder_N_i]) > maxflux) {
-			ans = Deposit_Feeder_N_i;
-			maxflux = sedNETFLUX[Deposit_Feeder_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BDguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
-		if(fabs(sedNETFLUX[Benthic_Carniv_N_i]) > maxflux) {
-			ans = Benthic_Carniv_N_i;
-			maxflux = sedNETFLUX[Benthic_Carniv_N_i];
+		if(fabs(sedNETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]) > maxflux) {
+			ans = FunctGroupArray[BCguild_id].totNTracers[0];
+			maxflux = sedNETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]];
 			fluxnum = 2;
 		}
 		
@@ -1132,26 +1136,26 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 	switch(level_id){
 	case wc_id:
 		fprintf(llogfp,"\n");
-		fprintf(llogfp,"Diatom N flux: %e\n", NETFLUX[Diatom_N_i]);
-		fprintf(llogfp,"Pico-phytoplankton N flux: %e\n", NETFLUX[PicoPhytopl_N_i]);
-		fprintf(llogfp,"Dinoflagellates N flux: %e\n", NETFLUX[DinoFlag_N_i]);
-		fprintf(llogfp,"Microphytobenthos N flux: %e\n", NETFLUX[MicroPB_N_i]);
-		fprintf(llogfp,"Microzooplankton N flux: %e\n", NETFLUX[MicroZoo_N_i]);
-		fprintf(llogfp,"Pelagic Bacteria N flux: %e\n", NETFLUX[Pelag_Bact_N_i]);
+		fprintf(llogfp,"Diatom N flux: %e\n", NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pico-phytoplankton N flux: %e\n", NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Dinoflagellates N flux: %e\n", NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microphytobenthos N flux: %e\n", NETFLUX[FunctGroupArray[MBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microzooplankton N flux: %e\n", NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pelagic Bacteria N flux: %e\n", NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
 		fprintf(llogfp,"Ammonium N flux: %e\n", NETFLUX[NH3_i]);
 		fprintf(llogfp,"Nitrate N flux: %e\n", NETFLUX[NO3_i]);
-		fprintf(llogfp,"Labile detritus N flux: %e\n", NETFLUX[Lab_Det_N_i]);
-		fprintf(llogfp,"Refractory detritus N flux: %e\n", NETFLUX[Ref_Det_N_i]);
-		fprintf(llogfp,"Carrion N flux: %e\n", NETFLUX[Carrion_N_i]);
+		fprintf(llogfp,"Labile detritus N flux: %e\n", NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Refractory detritus N flux: %e\n", NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carrion N flux: %e\n", NETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
 		fprintf(llogfp,"DON flux: %e\n", NETFLUX[DON_i]);
 		
-		fprintf(llogfp,"Cephalopod juv flux: %e\n", NETFLUX[Cephalopod_N1_i]);
-		fprintf(llogfp,"Cephalopod adult flux: %e\n", NETFLUX[Cephalopod_N2_i]);
-		fprintf(llogfp,"Prawn juv flux: %e\n", NETFLUX[Prawn_N1_i]);
-		fprintf(llogfp,"Prawn adult flux: %e\n", NETFLUX[Prawn_N2_i]);
-		fprintf(llogfp,"Gelatinous zooplankton N flux: %e\n", NETFLUX[Gelat_Zoo_N_i]);
-		fprintf(llogfp,"Carnivorous zooplankton N flux: %e\n", NETFLUX[Carniv_Zoo_N_i]);
-		fprintf(llogfp,"Mesozooplankton N flux: %e\n", NETFLUX[Zoo_N_i]);
+		fprintf(llogfp,"Cephalopod juv flux: %e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Cephalopod adult flux: %e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[1]]);
+		fprintf(llogfp,"Prawn juv flux: %e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Prawn adult flux: %e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[1]]);
+		fprintf(llogfp,"Gelatinous zooplankton N flux: %e\n", NETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carnivorous zooplankton N flux: %e\n", NETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Mesozooplankton N flux: %e\n", NETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
 		for(kij=0; kij<bm->K_num_cohorts; kij++){
 			fprintf(llogfp,"Small planktivorous fish growth flux for cohort %d : %e\n", 
 				kij, (VERTgrow[FPS_id][kij][SN_id] + VERTgrow[FPS_id][kij][RN_id])*VERTinfo[FPS_id][kij][DEN_id] / bm->cell_vol);
@@ -1348,24 +1352,24 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 	case sed_id:
 		fprintf(llogfp,"\n");
 		fprintf(llogfp,"day: %e, box: %d\n", bm->dayt, bm->current_box);
-		fprintf(llogfp,"Diatom N sedflux: %e\n", sedNETFLUX[Diatom_N_i]);
-		fprintf(llogfp,"Pico-phytoplankton N sedflux: %e\n", sedNETFLUX[PicoPhytopl_N_i]);
-		fprintf(llogfp,"Dinoflagellates N sedflux: %e\n", sedNETFLUX[DinoFlag_N_i]);
-		fprintf(llogfp,"Gelatinous zooplankton N sedflux: %e\n", sedNETFLUX[Gelat_Zoo_N_i]);
-		fprintf(llogfp,"Carnivorous zooplankton N sedflux: %e\n", sedNETFLUX[Carniv_Zoo_N_i]);
-		fprintf(llogfp,"Mesozooplankton N sedflux: %e\n", sedNETFLUX[Zoo_N_i]);
-		fprintf(llogfp,"Microzooplankton N sedflux: %e\n", sedNETFLUX[MicroZoo_N_i]);
-		fprintf(llogfp,"Pelagic Bacteria N sedflux: %e\n", sedNETFLUX[Pelag_Bact_N_i]);
-		fprintf(llogfp,"Sediment Bacteria N sedflux: %e\n", sedNETFLUX[Sed_Bact_N_i]);
-		fprintf(llogfp,"Meiobenthos N sedflux: %e\n", sedNETFLUX[Meiobenth_N_i]);
-		fprintf(llogfp,"Deposit Feeder N sedflux: %e\n", sedNETFLUX[Deposit_Feeder_N_i]);
-		fprintf(llogfp,"Microphtybenthos N sedflux: %e\n", sedNETFLUX[MicroPB_N_i]);
-		fprintf(llogfp,"Benthic Carnivore N sedflux: %e\n", sedNETFLUX[Benthic_Carniv_N_i]);
+		fprintf(llogfp,"Diatom N sedflux: %e\n", sedNETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pico-phytoplankton N sedflux: %e\n", sedNETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Dinoflagellates N sedflux: %e\n", sedNETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Gelatinous zooplankton N sedflux: %e\n", sedNETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carnivorous zooplankton N sedflux: %e\n", sedNETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Mesozooplankton N sedflux: %e\n", sedNETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microzooplankton N sedflux: %e\n", sedNETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pelagic Bacteria N sedflux: %e\n", sedNETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Sediment Bacteria N sedflux: %e\n", sedNETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Meiobenthos N sedflux: %e\n", sedNETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Deposit Feeder N sedflux: %e\n", sedNETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microphtybenthos N sedflux: %e\n", sedNETFLUX[FunctGroupArray[MBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Benthic Carnivore N sedflux: %e\n", sedNETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]);
 		fprintf(llogfp,"Ammonium N sedflux: %e, NH*spor: %e\n", sedNETFLUX[NH3_i], sedNETFLUX[NH3_i]*sporosity);
 		fprintf(llogfp,"Nitrate N sedflux: %e, NO*spor: %e\n", sedNETFLUX[NO3_i], sedNETFLUX[NO3_i]*sporosity);
-		fprintf(llogfp,"Labile detritus N sedflux: %e\n", sedNETFLUX[Lab_Det_N_i]);
-		fprintf(llogfp,"Refractory detritus N sedflux: %e\n", sedNETFLUX[Ref_Det_N_i]);
-		fprintf(llogfp,"Carrion N sedflux: %e\n", sedNETFLUX[Carrion_N_i]);
+		fprintf(llogfp,"Labile detritus N sedflux: %e\n", sedNETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Refractory detritus N sedflux: %e\n", sedNETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carrion N sedflux: %e\n", sedNETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
 		fprintf(llogfp,"DON sedflux: %e, DON*spor: %e\n", sedNETFLUX[DON_i], sedNETFLUX[DON_i]*sporosity);
 		fprintf(llogfp,"sporosity: %e\n", sporosity);
 		fprintf(llogfp,"Denitrification flux: %e\n", sedNETFLUX[Denitrification_i]);
@@ -1383,47 +1387,47 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 		break;
 	case epi_id:
 		fprintf(llogfp,"\n");
-		fprintf(llogfp,"Diatom N flux: %e\n", NETFLUX[Diatom_N_i]);
-		fprintf(llogfp,"Pico-phytoplankton N flux: %e\n", NETFLUX[PicoPhytopl_N_i]);
-		fprintf(llogfp,"Dinoflagellates N flux: %e\n", NETFLUX[DinoFlag_N_i]);
-		fprintf(llogfp,"Gelatinous zooplankton N flux: %e\n", NETFLUX[Gelat_Zoo_N_i]);
-		fprintf(llogfp,"Carnivorous zooplankton N flux: %e\n", NETFLUX[Carniv_Zoo_N_i]);
-		fprintf(llogfp,"Mesozooplankton N flux: %e\n", NETFLUX[Zoo_N_i]);
-		fprintf(llogfp,"Microzooplankton N flux: %e\n", NETFLUX[MicroZoo_N_i]);
-		fprintf(llogfp,"Pelagic bacteria N flux: %e\n", NETFLUX[Pelag_Bact_N_i]);
-		fprintf(llogfp,"Cephalopod juv flux: %e\n", NETFLUX[Cephalopod_N1_i]);
-		fprintf(llogfp,"Cephalopod adult flux: %e\n", NETFLUX[Cephalopod_N2_i]);
-		fprintf(llogfp,"Prawn juv flux: %e\n", NETFLUX[Prawn_N1_i]);
-		fprintf(llogfp,"Prawn adult flux: %e\n", NETFLUX[Prawn_N2_i]);
+		fprintf(llogfp,"Diatom N flux: %e\n", NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pico-phytoplankton N flux: %e\n", NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Dinoflagellates N flux: %e\n", NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Gelatinous zooplankton N flux: %e\n", NETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carnivorous zooplankton N flux: %e\n", NETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Mesozooplankton N flux: %e\n", NETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microzooplankton N flux: %e\n", NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pelagic bacteria N flux: %e\n", NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Cephalopod juv flux: %e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Cephalopod adult flux: %e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[1]]);
+		fprintf(llogfp,"Prawn juv flux: %e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Prawn adult flux: %e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[1]]);
 
-		fprintf(llogfp,"Sediment bacteria N flux: %e\n", NETFLUX[Sed_Bact_N_i]);
-		fprintf(llogfp,"Meiobenthos N flux: %e\n", NETFLUX[Meiobenth_N_i]);
-		fprintf(llogfp,"Deposit feeder N flux: %e\n", NETFLUX[Deposit_Feeder_N_i]);
-		fprintf(llogfp,"Benthic carnivore N flux: %e\n", NETFLUX[Benthic_Carniv_N_i]);
+		fprintf(llogfp,"Sediment bacteria N flux: %e\n", NETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Meiobenthos N flux: %e\n", NETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Deposit feeder N flux: %e\n", NETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Benthic carnivore N flux: %e\n", NETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]);
 		fprintf(llogfp,"Ammonium N flux: %e\n", NETFLUX[NH3_i]);
 		fprintf(llogfp,"Nitrate N flux: %e\n", NETFLUX[NO3_i]);
-		fprintf(llogfp,"Labile detritus N flux: %e\n", NETFLUX[Lab_Det_N_i]);
-		fprintf(llogfp,"Refractory detritus N flux: %e\n", NETFLUX[Ref_Det_N_i]);
-		fprintf(llogfp,"Carrion N flux: %e\n", NETFLUX[Carrion_N_i]);
+		fprintf(llogfp,"Labile detritus N flux: %e\n", NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Refractory detritus N flux: %e\n", NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carrion N flux: %e\n", NETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
 		fprintf(llogfp,"DON flux: %e\n", NETFLUX[DON_i]);
 
-		fprintf(llogfp,"Diatom N sedflux: %e\n", sedNETFLUX[Diatom_N_i]);
-		fprintf(llogfp,"Pico-phytoplankton N sedflux: %e\n", sedNETFLUX[PicoPhytopl_N_i]);
-		fprintf(llogfp,"Dinoflagellates N sedflux: %e\n", sedNETFLUX[DinoFlag_N_i]);
-		fprintf(llogfp,"Gelatinous zooplankton N sedflux: %e\n", sedNETFLUX[Gelat_Zoo_N_i]);
-		fprintf(llogfp,"Carnivorous zooplankton N sedflux: %e\n", sedNETFLUX[Carniv_Zoo_N_i]);
-		fprintf(llogfp,"Mesozooplankton N sedflux: %e\n", sedNETFLUX[Zoo_N_i]);
-		fprintf(llogfp,"Microzooplankton N sedflux: %e\n", sedNETFLUX[MicroZoo_N_i]);
-		fprintf(llogfp,"Pelagic bacteria N sedflux: %e\n", sedNETFLUX[Pelag_Bact_N_i]);
-		fprintf(llogfp,"Sediment bacteria N sedflux: %e\n", sedNETFLUX[Sed_Bact_N_i]);
-		fprintf(llogfp,"Meiobenthos N sedflux: %e\n", sedNETFLUX[Meiobenth_N_i]);
-		fprintf(llogfp,"Deposit feeder N sedflux: %e\n", sedNETFLUX[Deposit_Feeder_N_i]);
-		fprintf(llogfp,"Benthic carnivore N sedflux: %e\n", sedNETFLUX[Benthic_Carniv_N_i]);
+		fprintf(llogfp,"Diatom N sedflux: %e\n", sedNETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pico-phytoplankton N sedflux: %e\n", sedNETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Dinoflagellates N sedflux: %e\n", sedNETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Gelatinous zooplankton N sedflux: %e\n", sedNETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carnivorous zooplankton N sedflux: %e\n", sedNETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Mesozooplankton N sedflux: %e\n", sedNETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microzooplankton N sedflux: %e\n", sedNETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pelagic bacteria N sedflux: %e\n", sedNETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Sediment bacteria N sedflux: %e\n", sedNETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Meiobenthos N sedflux: %e\n", sedNETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Deposit feeder N sedflux: %e\n", sedNETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Benthic carnivore N sedflux: %e\n", sedNETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]);
 		fprintf(llogfp,"Ammonium N sedflux: %e\n", sedNETFLUX[NH3_i]);
 		fprintf(llogfp,"Nitrate N sedflux: %e\n", sedNETFLUX[NO3_i]);
-		fprintf(llogfp,"Labile detritus N sedflux: %e\n", sedNETFLUX[Lab_Det_N_i]);
-		fprintf(llogfp,"Refractory detritus N sedflux: %e\n", sedNETFLUX[Ref_Det_N_i]);
-		fprintf(llogfp,"Carrion N sedflux: %e\n", sedNETFLUX[Carrion_N_i]);
+		fprintf(llogfp,"Labile detritus N sedflux: %e\n", sedNETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Refractory detritus N sedflux: %e\n", sedNETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carrion N sedflux: %e\n", sedNETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
 		fprintf(llogfp,"DON sedflux: %e\n", sedNETFLUX[DON_i]);
 
 		fprintf(llogfp,"Seagrass N epiflux: %e\n", epiNETFLUX[Seagrass_N_i]);

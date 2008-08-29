@@ -24,7 +24,10 @@ typedef struct
 
     double PB_DL;
     double PB_DR;
+	double BB_DL;
+	double BB_DR;
     double DIN;
+	double DINs;
     
 } EcologyModule;
 

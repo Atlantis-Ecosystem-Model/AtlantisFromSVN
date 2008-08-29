@@ -283,16 +283,16 @@ values are read in and averaged or totalled ignoring depth structure.
                 Water column biomass data - water column microphytobenthos omitted
                 */
                 for(k=0; k<bm->wcnz; k++){
-                	biolbiom[PLinv_id][b] += bm->wctr[b][k][Diatom_N_i] * bm->boxes[b].dz[k];
-                	biolbiom[PSinv_id][b] += bm->wctr[b][k][PicoPhytopl_N_i] * bm->boxes[b].dz[k];
-                	biolbiom[DFinv_id][b] += bm->wctr[b][k][DinoFlag_N_i] * bm->boxes[b].dz[k];
-                	biolbiom[ZSinv_id][b] += bm->wctr[b][k][MicroZoo_N_i] * bm->boxes[b].dz[k];
-                	biolbiom[ZMinv_id][b] += bm->wctr[b][k][Zoo_N_i] * bm->boxes[b].dz[k];
-                	biolbiom[ZGinv_id][b] += bm->wctr[b][k][Gelat_Zoo_N_i] * bm->boxes[b].dz[k];
-                	biolbiom[PBinv_id][b] += bm->wctr[b][k][Pelag_Bact_N_i] * bm->boxes[b].dz[k];
-                	biolbiom[DLinv_id][b] += bm->wctr[b][k][Lab_Det_N_i] * bm->boxes[b].dz[k];
-                	biolbiom[DRinv_id][b] += bm->wctr[b][k][Ref_Det_N_i] * bm->boxes[b].dz[k];
-                	biolbiom[DCinv_id][b] += bm->wctr[b][k][Carrion_N_i] * bm->boxes[b].dz[k];
+                	biolbiom[PLinv_id][b] += bm->wctr[b][k][FunctGroupArray[PLguild_id].totNTracers[0]] * bm->boxes[b].dz[k];
+                	biolbiom[PSinv_id][b] += bm->wctr[b][k][FunctGroupArray[PSguild_id].totNTracers[0]] * bm->boxes[b].dz[k];
+                	biolbiom[DFinv_id][b] += bm->wctr[b][k][FunctGroupArray[DFguild_id].totNTracers[0]] * bm->boxes[b].dz[k];
+                	biolbiom[ZSinv_id][b] += bm->wctr[b][k][FunctGroupArray[ZSguild_id].totNTracers[0]] * bm->boxes[b].dz[k];
+                	biolbiom[ZMinv_id][b] += bm->wctr[b][k][FunctGroupArray[ZMguild_id].totNTracers[0]] * bm->boxes[b].dz[k];
+                	biolbiom[ZGinv_id][b] += bm->wctr[b][k][FunctGroupArray[ZGguild_id].totNTracers[0]] * bm->boxes[b].dz[k];
+                	biolbiom[PBinv_id][b] += bm->wctr[b][k][FunctGroupArray[PBguild_id].totNTracers[0]] * bm->boxes[b].dz[k];
+                	biolbiom[DLinv_id][b] += bm->wctr[b][k][FunctGroupArray[DLguild_id].totNTracers[0]] * bm->boxes[b].dz[k];
+                	biolbiom[DRinv_id][b] += bm->wctr[b][k][FunctGroupArray[DRguild_id].totNTracers[0]] * bm->boxes[b].dz[k];
+                	biolbiom[DCinv_id][b] += bm->wctr[b][k][FunctGroupArray[DCguild_id].totNTracers[0]] * bm->boxes[b].dz[k];
                 }
 
 
@@ -375,14 +375,14 @@ values are read in and averaged or totalled ignoring depth structure.
             /* Sediment biomass data */
             for (k=0; k<bm->sednz; k++) {
                 if (bm->flagecosysassess) {
-                    biolbiom[BBinv_id][b] += bm->sedtr[b][k][Sed_Bact_N_i] * bm->boxes[b].sm.dz[k];
-                    biolbiom[BOinv_id][b] += bm->sedtr[b][k][Meiobenth_N_i] * bm->boxes[b].sm.dz[k];
-                    biolbiom[BDinv_id][b] += bm->sedtr[b][k][Deposit_Feeder_N_i] * bm->boxes[b].sm.dz[k];
-                    biolbiom[BCinv_id][b] += bm->sedtr[b][k][Benthic_Carniv_N_i] * bm->boxes[b].sm.dz[k];
-                    biolbiom[MBinv_id][b] += bm->sedtr[b][k][MicroPB_N_i] * bm->boxes[b].sm.dz[k];
-                    biolbiom[DLsedinv_id][b] += bm->sedtr[b][k][Lab_Det_N_i] * bm->boxes[b].sm.dz[k];
-                    biolbiom[DRsedinv_id][b] += bm->sedtr[b][k][Ref_Det_N_i] * bm->boxes[b].sm.dz[k];
-                    biolbiom[DCsedinv_id][b] += bm->sedtr[b][k][Carrion_N_i] * bm->boxes[b].sm.dz[k];
+                    biolbiom[BBinv_id][b] += bm->sedtr[b][k][FunctGroupArray[BBguild_id].totNTracers[0]] * bm->boxes[b].sm.dz[k];
+                    biolbiom[BOinv_id][b] += bm->sedtr[b][k][FunctGroupArray[BOguild_id].totNTracers[0]] * bm->boxes[b].sm.dz[k];
+                    biolbiom[BDinv_id][b] += bm->sedtr[b][k][FunctGroupArray[BDguild_id].totNTracers[0]] * bm->boxes[b].sm.dz[k];
+                    biolbiom[BCinv_id][b] += bm->sedtr[b][k][FunctGroupArray[BCguild_id].totNTracers[0]] * bm->boxes[b].sm.dz[k];
+                    biolbiom[MBinv_id][b] += bm->sedtr[b][k][FunctGroupArray[MBguild_id].totNTracers[0]] * bm->boxes[b].sm.dz[k];
+                    biolbiom[DLsedinv_id][b] += bm->sedtr[b][k][FunctGroupArray[DLguild_id].totNTracers[0]] * bm->boxes[b].sm.dz[k];
+                    biolbiom[DRsedinv_id][b] += bm->sedtr[b][k][FunctGroupArray[DRguild_id].totNTracers[0]] * bm->boxes[b].sm.dz[k];
+                    biolbiom[DCsedinv_id][b] += bm->sedtr[b][k][FunctGroupArray[DCguild_id].totNTracers[0]] * bm->boxes[b].sm.dz[k];
                 }
             }
 
@@ -403,9 +403,9 @@ values are read in and averaged or totalled ignoring depth structure.
 
             for (k=0; k<bm->wcnz; k++) {
                 /* Potentially harvested invertebrates */
-                biolbiom[ZLinv_id][b] += bm->wctr[b][k][Carniv_Zoo_N_i] * bm->boxes[b].dz[k];
-                biolbiom[CEPinv_id][b] += (bm->wctr[b][k][Cephalopod_N1_i] + bm->wctr[b][k][Cephalopod_N2_i]) * bm->boxes[b].dz[k];
-                biolbiom[PWNinv_id][b] += (bm->wctr[b][k][Prawn_N1_i] + bm->wctr[b][k][Prawn_N2_i]) * bm->boxes[b].dz[k];
+                biolbiom[ZLinv_id][b] += bm->wctr[b][k][FunctGroupArray[ZLguild_id].totNTracers[0]] * bm->boxes[b].dz[k];
+                biolbiom[CEPinv_id][b] += (bm->wctr[b][k][FunctGroupArray[CEPguild_id].totNTracers[0]] + bm->wctr[b][k][FunctGroupArray[CEPguild_id].totNTracers[1]]) * bm->boxes[b].dz[k];
+                biolbiom[PWNinv_id][b] += (bm->wctr[b][k][FunctGroupArray[PWNguild_id].totNTracers[0]] + bm->wctr[b][k][FunctGroupArray[PWNguild_id].totNTracers[1]]) * bm->boxes[b].dz[k];
 
 
                 /** Stock and data - rest of observer data below in "sed" section **/

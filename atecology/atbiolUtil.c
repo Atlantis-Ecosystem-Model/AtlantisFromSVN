@@ -39,6 +39,8 @@ void InitInvertProperties(MSEBoxModel *bm, int guild){
     FunctGroupArray[guild].invertProps->releaseNH = 0.0;
     FunctGroupArray[guild].invertProps->prodnDL = 0.0;
     FunctGroupArray[guild].invertProps->prodnDR  = 0.0;
+	FunctGroupArray[guild].invertProps->transDR = 0.0;
+	FunctGroupArray[guild].invertProps->BGgrazeSed = 0.0;
 }
 
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)

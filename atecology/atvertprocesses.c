@@ -471,6 +471,9 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, maxstock_id = 0, prey_stock_type = 0,
 		preystock = 0, diff = 0, relk = 0;
 
+	 if(bm->debug == debug_biology_process){
+		 fprintf(llogfp, "Partition_grazed_fish parameters: guildcase = %d, chrt = %d, SN = %.10e, availfish = %.10e, grazedfish = %.10e\n",  guildcase, chrt, SN, availfish, grazedfish);
+	 }
 	// If something has gone wrong with the grazing term don't go any further here
 	if(grazedfish < 0)
 		return;
@@ -1218,7 +1221,7 @@ Get initial values for vertebrate vectors
 
     /* Plankton in this sense represents the plankton groups that are really
     fish larvae or feed on by fish larvae */
-    plankton = em->localTracer[Diatom_N_i] + em->localTracer[MicroZoo_N_i] + em->localTracer[Zoo_N_i];
+    plankton = em->localTracer[FunctGroupArray[PLguild_id].totNTracers[0]] + em->localTracer[FunctGroupArray[ZSguild_id].totNTracers[0]] + em->localTracer[FunctGroupArray[ZMguild_id].totNTracers[0]];
 
     for(species=0; species<nvertsp; species++){
         for(cohort=0; cohort<ncohorts; cohort++){

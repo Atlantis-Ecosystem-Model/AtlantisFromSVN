@@ -91,7 +91,7 @@ extern double *FDM;
 extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num; 
 
 extern double 
-	MB_wc, KN_BB,mS_MA,mS_SG,
+	MB_wc, KN_BB,
 	Fben_den,
 	KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,
 	mS_MA_T15, mS_SG_T15,
@@ -122,11 +122,10 @@ extern double
 	k_refDL, k_refDR, k_refsDL, hO_BFF, 
 	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF, KL_PWN, KU_PWN,  E_PWN;
 
-extern double  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D, mS_MA;
+extern double  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 
 /* Flags and switches */
-extern int  flagresp, flagkdrop, flagBOlim, flagBDlim, flagBGlim, flagBFlim,
-	gen_nut_case;
+extern int  flagresp, flagkdrop, gen_nut_case;
 
 /****************************************************************************
 Tracking values for one step per day animals that impact on multi-dt per day groups

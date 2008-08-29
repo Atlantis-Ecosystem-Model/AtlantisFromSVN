@@ -173,13 +173,13 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	for (ij=numwclayer-1; ij>-1; ij--)  	{
 	    Y1 = (double*) pBox->tr[ij];
 
-	    MB = Y1[MicroPB_N_i];
-	    PL = Y1[Diatom_N_i];
-	    PS = Y1[PicoPhytopl_N_i];
-	    DF = Y1[DinoFlag_N_i];
+	    MB = Y1[FunctGroupArray[MBguild_id].totNTracers[0]];
+	    PL = Y1[FunctGroupArray[PLguild_id].totNTracers[0]];
+	    PS = Y1[FunctGroupArray[PSguild_id].totNTracers[0]];
+	    DF = Y1[FunctGroupArray[DFguild_id].totNTracers[0]];
 	    DON = Y1[DON_i];
-	    DL  = Y1[Lab_Det_N_i];
-	    DR  = Y1[Ref_Det_N_i];
+	    DL  = Y1[FunctGroupArray[DLguild_id].totNTracers[0]];
+	    DR  = Y1[FunctGroupArray[DRguild_id].totNTracers[0]];
 
 /* Depth related water absorption of light to reflect difference between
 coastal k_w and open ocean k_w */
