@@ -1,0 +1,273 @@
+/**************************************************************************//**
+\file
+\brief The conversion code to take Atlantis variables to pass to EwE
+
+    File:		atlinkconversion.c
+	Created:	4/9/2008
+	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2008
+	Purpose:	C file for converting atlantis variables to format and group
+				structure for passing to EwE model via link server message
+    Note:
+
+    Revisions:
+
+*************/
+#include <stdio.h>
+#include <stdlib.h>
+#include <signal.h>
+#include <math.h>
+#include <ctype.h>
+#include <time.h>
+#include <string.h>
+#include <sjwlib.h>
+#include <netcdf.h>
+#include <atecology.h>
+#include "atlantisboxmodel.h"
+
+/************************************************************************************
+Routine to handle the data transfer to and from EwE
+*/
+
+void LinkToModel(Boxmodel bm)
+{
+	/* Initialise the array if necessary */
+	if(	bm->ConvertPRM[refresh_id] == TRUE){
+		for(l=0; l<bm->ConvertPRM[ingroup_id]; l++){ 
+			for(r=0; r<bm->ConvertPRM[io_nrow_id]; r++){
+				for(c=0; c<bm->ConvertPRM[io_ncol_id]; c++){
+					ExportArray[l][value_id][r][c] = 0;
+
+				}
+			}
+		}
+	}
+
+	/* Create the array */
+	bm->ConvertPRM[cumday_id] += bm->dt;
+
+	switch(bm->ConvertPRM[timehandling_id]){
+		case WEIGHTED_AVERAGE:
+			WeightedAvg(bm);
+			break;
+		case FIXED_POINT:
+			quit("CreateConvertedArray: No code for snapshot form of conversion as yet\n");
+			break;
+		default
+			quit("CreateConvertedArray: No code for this form of conversion as yet\n");
+	}
+
+	/* Send data to EwE */
+	if(bm->ConvertPRM[cumday_id] > bm->ConvertPRM[EwEdt_id]){
+		if(SendArrays(bm) == FALSE)
+			quit("Array send through link failed\n");
+
+	/* Call back results from EwE */
+		if(GetArrays(bm) == FALSE)
+			quit("Array recieve through link failed\n");
+
+		bm->ConvertPRM[refresh_id] = FALSE;
+	}
+
+	return;
+}
+
+
+/************************************************************************************
+Routine to convert Atlantis state variables to the array to send to EwE
+*/
+
+void CreateConvertedArray(Boxmodel bm)
+{
+	/* Create the array */
+	bm->ConvertPRM[cumday_id] += bm->dt;
+
+	switch(bm->ConvertPRM[timehandling_id]){
+		case WEIGHTED_AVERAGE:
+			WeightedAvg(bm);
+			break;
+		case FIXED_POINT:
+			quit("CreateConvertedArray: No code for snapshot form of conversion as yet\n");
+			break;
+		default
+			quit("CreateConvertedArray: No code for this form of conversion as yet\n");
+	}
+
+	return;
+}
+
+/************************************************************************************
+Routine to convert Atlantis state variables to the array to send to EwE
+*/
+
+void WeightedAvg(Boxmodel bm)
+{
+	int layer=0;
+
+	/* Update the array */
+	switch(bm->ConvertPRM[spacehandling_id]){
+		case WEIGHTED_AVERAGE:
+			for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+			/* Note only running for biomass pools for now.
+			   More consultation needed with Villy for age structured groups as will
+			   need to know about stanzas etc in EwE
+			*/
+				if(FunctGroupArray[fgIndex].isExported == TRUE){
+					if(FunctGroupArray[fgIndex].groupType == BIOMASS){
+						switch(FunctGroupArray[fgIndex].exportType){
+							case TYPE_BIOMASS:  /* Create biomass array */
+								for(cohort=0; cohort < FunctGroupArray[i].numCohorts; cohort++){
+									bid = FunctGroupArray[i].totNTracers[cohort];
+									for(b=0; b<bm->nbox; b++){ 
+										for(nr=0; nr<bm->boxes[b].export.numrows; nr++){
+											for(nc=0; nc<bm->boxes[b].export.numcols; nc++){
+												row = bm->boxes[b].export.cells[nr];
+												col	= bm->boxes[b].export.cells[nc];
+												area = bm->boxes[b].export.bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
+												/* Multiply by area in this case as want to have amounts in tonnes
+												   and then divide by area of EwE grid cell later on to get t/km2
+											     */
+												if(FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
+													ExportArray[layer][value_id][row][col] += bm->bm->boxes[b].epi[bid] * area * mg_2_tonnes;
+													ExportArray[layer][type_id][row][col] = TYPE_BIOMASS;
+												} else {
+													if(FunctGroupArray[fgIndex].habitat_type == WC){	
+														for(k=0; k<bm->boxes[b].nz; k++){
+															ExportArray[layer][value_id][row][col] += bm->bm->boxes[b].tr[k][bid] * area * mg_2_tonnes * bm->boxes[b].dz[k];
+															ExportArray[layer][type_id][row][col] = TYPE_BIOMASS;
+														}
+													}
+													if(FunctGroupArray[fgIndex].habitat_type == SED){	
+														for(k=0; k<bm->boxes[b].sm.nz; k++){
+															ExportArray[layer][value_id][row][col] += bm->bm->boxes[b].sm.tr[k][bid] * area * mg_2_tonnes * bm->boxes[b].sm.dz[k];
+															ExportArray[layer][type_id][row][col] = TYPE_BIOMASS;
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+								layer++;
+								break;
+							case TYPE_PRODUCTION:  /* Create production array - actually P/B */
+								for(cohort=0; cohort < FunctGroupArray[i].numCohorts; cohort++){
+									bid = FunctGroupArray[i].totNTracers[cohort];
+									pid = FunctGroupArray[i].ProdnTracers[cohort];
+								
+									for(b=0; b<bm->nbox; b++){ 
+										for(nr=0; nr<bm->boxes[b].export.numrows; nr++){
+											for(nc=0; nc<bm->boxes[b].export.numcols; nc++){
+												row = bm->boxes[b].export.cells[nr];
+												col	= bm->boxes[b].export.cells[nc];
+												area = bm->boxes[b].export.bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
+												/* Multiply by area in this case so get weighted contribution
+												   from Atlantis cell to EwE cell based on relative overlap
+												   of the cells
+											     */
+												if(FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
+													ExportArray[layer][value_id][row][col] += area * s_2_yr * (bm->bm->boxes[b].epi[pid] / (bm->bm->boxes[b].epi[bid] + small));
+													ExportArray[layer][type_id][row][col] = TYPE_PRODUCTION;  
+												} else {
+													if(FunctGroupArray[fgIndex].habitat_type == WC){	
+														for(k=0; k<bm->boxes[b].nz; k++){
+															ExportArray[layer][value_id][row][col] += area * s_2_yr * (bm->bm->boxes[b].tr[k][pid] / (bm->bm->boxes[b].tr[k][bid] + small));
+															ExportArray[layer][type_id][row][col] = TYPE_PRODUCTION;
+														}
+													}
+													if(FunctGroupArray[fgIndex].habitat_type == SED){	
+														for(k=0; k<bm->boxes[b].sm.nz; k++){
+															ExportArray[layer][value_id][row][col] += area * s_2_yr * (bm->bm->boxes[b].sm.tr[k][pid] / (bm->bm->boxes[b].tr[k][bid] + small));
+															ExportArray[layer][type_id][row][col] = TYPE_PRODUCTION;
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+								layer++;
+								break;
+							case TYPE_MORTALITY:  /* Create mortality array */
+								quit("WeightedAvg: This kind of data packing is not defined yet\n");
+								break;
+							default:
+								quit("WeightedAvg: This kind of data packing is not defined yet\n");
+								break;
+						}
+					} else {
+						quit("WeightedAvg: This code doesn't exist yet\n");
+					}
+				}
+			}
+
+			for(fgIndex = 0; fgIndex < bm->K_num_physiochem; fgIndex++){
+			/* For physical and chemical properties	*/
+				if(PhysioChemArray[fgIndex].isExported == TRUE){
+					nid = PhysioChemArray[i].totTracers;
+					switch(PhysioChemArray[fgIndex].exportType){
+						case TYPE_NUTRIENTS:  /* Create nutrient array */
+							for(b=0; b<bm->nbox; b++){ 
+								for(nr=0; nr<bm->boxes[b].export.numrows; nr++){
+									for(nc=0; nc<bm->boxes[b].export.numcols; nc++){
+										row = bm->boxes[b].export.cells[nr];
+										col	= bm->boxes[b].export.cells[nc];
+										area = bm->boxes[b].export.bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
+										if(PhysioChemArray[fgIndex].habitat_type == WC){	
+											for(k=0; k<bm->boxes[b].nz; k++){
+												ExportArray[layer][value_id][row][col] += bm->bm->boxes[b].tr[k][bid] * area * mg_2_tonnes * dz;
+												ExportArray[layer][type_id][row][col] = TYPE_NUTRIENTS;
+											}
+										}
+										if(PhysioChemArray[fgIndex].habitat_type == SED){	
+											for(k=0; k<bm->boxes[b].sm.nz; k++){
+												ExportArray[layer][value_id][row][col] += bm->bm->boxes[b].sm.tr[k][bid] * area * mg_2_tonnes * dz;
+												ExportArray[layer][type_id][row][col] = TYPE_NUTRIENTS;
+											}
+										}
+									}
+								}
+							}
+							layer++;
+							break;
+						case TYPE_PHYSCHEM: /* Create physical properties array */
+							for(b=0; b<bm->nbox; b++){ 
+								k = bm->boxes[b].nz-1;
+								for(nr=0; nr<bm->boxes[b].export.numrows; nr++){
+									for(nc=0; nc<bm->boxes[b].export.numcols; nc++){
+										row = bm->boxes[b].export.cells[nr];
+										col	= bm->boxes[b].export.cells[nc];
+										area = bm->boxes[b].export.bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
+										ExportArray[layer][value_id][row][col] += bm->bm->boxes[b].tr[k][bid] * area;
+										ExportArray[layer][type_id][row][col] = TYPE_PHYSCHEM;
+									}
+								}
+							}
+							layer++;
+							break;
+						default:
+							quit("WeightedAvg: This kind of physiochem data packing is not defined yet\n");
+							break;
+					}
+				}
+			}
+
+
+			/* Convert biomass, production, mortality and the like from tonnes in cell to t/km2 in cell */
+			for(l=0; l<bm->ConvertPRM[ingroup_id]; l++){ 
+				for(r=0; r<bm->ConvertPRM[io_nrow_id]; r++){
+					for(c=0; c<bm->ConvertPRM[io_ncol_id]; c++){
+						ExportArray[l][value_id][r][c] /= ExportArray[l][area_id][r][c]; // area created on readin
+					}
+				}
+			}
+			break;
+		case FIXED_POINT:
+			quit("CreateConvertedArray: No code for centre_point conversion as yet\n");
+			break;
+		default
+			quit("CreateConvertedArray: No code for this form of conversion as yet\n");
+
+	}
+
+	return;
+}

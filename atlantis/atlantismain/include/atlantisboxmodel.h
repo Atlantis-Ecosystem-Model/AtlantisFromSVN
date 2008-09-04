@@ -164,6 +164,10 @@
 #define kg_2_mg 50000.0			 /* mg C converted to wet weight in kg == 1000000 / 20 */
 #define g_2_mg 50.0				 /* mg C converted to wet weight in kg == 1000 / 20 */
 
+#define s_2_yr 31536000			 /* seconds in a year */
+#define per_m2_from_per_km2 0.000001		
+#define per_km2_from_per_m2 1000000
+
 //TODO change to enum model_type (WATER_COLUMN, SEDIMENT, EPI_BENTHIC}
 #define wcModel 1
 #define sedModel 2
@@ -4063,6 +4067,10 @@ typedef struct
 	double sharkcoefft;			   /**< Coefficient for shark impacts on social acceptance index */
 	double habcoefft;			   /**< Coefficient for habitat impacts on social acceptance index */
 	double enforce_coefft;		   /**< Coefficient for enforcement costs of spatial vs TAC management */
+
+	/**< Linking model parameters */
+	double *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
+
 	/*@}*/
 
 } MSEBoxModel;
