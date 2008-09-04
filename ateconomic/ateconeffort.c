@@ -1508,7 +1508,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 										   bimonth period (between resets) and would have compounding losses, which is not
 										   appropriate
 										 */
-										bm->ECONexprice[nf][ns][sp][ij][expect_id] -= (bm->ECONexprice[nf][ns][sp][ij][hist_id] - bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
+										bm->ECONexprice[nf][ns][sp][ij][expect_id] = (bm->ECONexprice[nf][ns][sp][ij][hist_id] - bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
 
 										//fprintf(llogfp,"Time: %e, %s for %s-%d box: %d, ECONexprice: %e, [quotaprice_id]: %e\n",
 										//	bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], ns, ij, bm->ECONexprice[nf][ns][sp][ij][expect_id], bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
