@@ -21,8 +21,8 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include "ateconomic.h"
-#include "hash.h"
-#include "regex.h"
+#include <hash.h>
+#include <regex.h>
 #include "atFileConvert.h"
 
 #define NUM_TAGS  34

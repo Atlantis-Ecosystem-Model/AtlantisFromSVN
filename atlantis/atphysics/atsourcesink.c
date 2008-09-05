@@ -39,7 +39,7 @@
 #include <string.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* Prototypes */
 double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, FPTYPE ***newwattr);

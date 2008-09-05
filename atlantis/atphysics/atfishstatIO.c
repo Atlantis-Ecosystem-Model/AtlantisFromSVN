@@ -30,7 +30,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /*********************************************************************
 Routine to read the model fstats from a netCDF file.

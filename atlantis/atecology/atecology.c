@@ -1053,6 +1053,8 @@ Small zooplankton in the water column
 	/**
 Mesoooplankton in the water column
 **/
+	fprintf(llogfp, "FunctGroupArray[guild].invertProps->growth = %.17e\n", FunctGroupArray[ZMguild_id].invertProps->growth);
+
     (*FunctGroupArray[ZMguild_id].biologicalChangeEqnFunction)(bm, llogfp, WC, ZMguild_id, 0);
 	
 /**

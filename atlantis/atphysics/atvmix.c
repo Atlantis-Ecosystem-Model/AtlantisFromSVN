@@ -35,7 +35,7 @@
 #include <math.h>
 #include <string.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* Forced vertical mixing in the water column -
  to simulate enhanced mixing due to upwelling */

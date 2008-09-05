@@ -31,10 +31,10 @@
 #include <attime.h>
 #include <atlog.h>
 #include "atmanage.h"
-#include "hash.h"
-#include "regex.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 #include "atmanageParamIO.h"
 
 /* Basic MPA list setup *************************************************************/

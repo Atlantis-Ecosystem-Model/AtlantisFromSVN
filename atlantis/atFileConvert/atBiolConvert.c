@@ -24,10 +24,10 @@
 #include <malloc.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include "hash.h"
-#include "regex.h"
+#include <hash.h>
+#include <regex.h>
 #include "atFileConvert.h"
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 int ecolConvertParamIndex  = 0;
 

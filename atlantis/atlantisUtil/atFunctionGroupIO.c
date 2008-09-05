@@ -41,10 +41,10 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atmanage.h>
-#include "hash.h"
-#include "regex.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 
 int numInvertTypes = 16;
 invertTypesStruct invertTypes[] = 

@@ -99,6 +99,7 @@
 //TODO: dtype - chnage to enum.
 //TODO: Split box model into more structs - one struct per data type.
 
+#include <atLinkModule.h>
 
 #ifndef WIN32
 	int _isnan( double v );
@@ -2741,7 +2742,7 @@ typedef struct
     double   *dissol_kz;   /**< diffusion cfft for dissolved things */
     double   *partic_kz;   /**< diffusion cfft for particulate things */
     FPTYPE   **tr;         /**< tracer values */
-	FPTYPE   *fisheries;   /**< Fisheries statistics *
+	FPTYPE   *fisheries;   /**< Fisheries statistics */
 	/*@}*/
 } SedModel;
 
@@ -4085,7 +4086,8 @@ typedef struct
 	double enforce_coefft;		   /**< Coefficient for enforcement costs of spatial vs TAC management */
 
 	/**< Linking model parameters */
-	double *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
+	//double *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
+	EwELinkStruct *eweLinkModule;
 
 	/*@}*/
 
@@ -4360,4 +4362,6 @@ void    modelshutdown(MSEBoxModel *bm);
                        double mL_other, double FDL_SP, 
                        double DL, double DR, double DLsed, double DRsed, double *spPREYinfo, 
                        double *spGRAZEinfo, double KDEP_sp);
+                       
+                       
                        

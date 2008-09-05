@@ -7,13 +7,14 @@ OBJECTS = atlantismain.o
 
 LIBS +=  -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage \
 	-latphysics -latlantisutil  -lsjwlib  -latfileconvert\
-	-lnetcdf -lm
+	-lnetcdf -latlink -lcsoap -lnanohttp -lm
 
 
 DEPLIBS = ../atassess/libatassess.a ../atphysics/libatphysics.a \
 	../atecology/libatecology.a ../ateconomic/libateconomic.a \
 	../atmanage/libatmanage.a  ../atFileConvert/libatfileconvert.a \
-	../atlantisUtil/libatlantisutil.a   ../sjwlib/libsjwlib.a \
+	../atlantisUtil/libatlantisutil.a   ../sjwlib/libsjwlib.a  ../atlink/libatlink.a \
+	../atlink/libs/libnanohttp.a ../atlink/libs/libcsoap.a
 	
 
 SOURCES = $(OBJECTS:.o=.c)

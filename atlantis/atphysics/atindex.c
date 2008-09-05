@@ -35,7 +35,7 @@
 #include <malloc.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 
 /*******************************************************************//**

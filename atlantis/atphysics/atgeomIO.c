@@ -35,7 +35,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /*******************************************************************//**
 This routine reads a box model geometry

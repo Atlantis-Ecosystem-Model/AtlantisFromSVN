@@ -7,6 +7,7 @@ all:
 	$(MAKE) -C sjwlib
 	$(MAKE) -C atFileConvert
 	$(MAKE) -C atlantisUtil
+	$(MAKE) -C atlink
 	$(MAKE) -C atlantismain
 	$(MAKE) -C atlantisTestSuite
 
@@ -19,5 +20,6 @@ clean:
 	$(MAKE) -C sjwlib clean
 	$(MAKE) -C atFileConvert clean
 	$(MAKE) -C atlantisUtil clean
+	$(MAKE) -C atlink clean
 	$(MAKE) -C atlantismain clean
 	$(MAKE) -C atlantisTestSuite clean

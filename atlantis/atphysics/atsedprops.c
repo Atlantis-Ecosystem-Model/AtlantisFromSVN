@@ -32,7 +32,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* Prototypes for routines used here */
 double calc_por(MSEBoxModel *bm, SedModel *sm, int k);

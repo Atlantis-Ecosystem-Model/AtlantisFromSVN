@@ -33,10 +33,10 @@
 #include <attime.h>
 #include "ateconomic.h"
 #include "ateconomicsetup.h"
-#include "regex.h"
-#include "hash.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
+#include <regex.h>
+#include <hash.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 #include "atFileConvert.h"
 #include "ateconParamIO.h"
 

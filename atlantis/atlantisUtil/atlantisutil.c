@@ -44,10 +44,10 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atecology.h>
-#include "atlantisboxmodel.h"
-#include "regex.h"
-#include "hash.h"
-#include "regExUtil.h"
+#include <atlantisboxmodel.h>
+#include <regex.h>
+#include <hash.h>
+#include <regExUtil.h>
 #include <atlantisutil.h>
 #include "atecologyModule.h"
 #include "atbiolUtil.h"
@@ -385,9 +385,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
     /* Close input netCDF file */
     ncclose(fid);
-
-	//quit("");
-
+    
 	/* Initialise vert_vdistrib */
 	set_up_vvdistrib(bm);   
  

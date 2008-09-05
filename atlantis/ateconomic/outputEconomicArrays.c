@@ -17,10 +17,10 @@
 
 
 #include <ateconomic.h>
-#include "regex.h"
-#include "hash.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
+#include <regex.h>
+#include <hash.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 
 void outputEconomicData(MSEBoxModel *bm, FILE *fp)
 {

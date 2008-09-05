@@ -191,10 +191,10 @@ Light							IRR	W m-2
 #include <atlog.h>
 #include "atmanage.h"
 #include "atmanagesetup.h"
-#include "hash.h"
-#include "regex.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 #include "atFileConvert.h"
 #include "atmanageParamIO.h"
 

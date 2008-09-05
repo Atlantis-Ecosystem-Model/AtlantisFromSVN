@@ -35,7 +35,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 double bioprofile(MSEBoxModel *bm, double z, double scale)
 /* z          depth at which to evaluate function
