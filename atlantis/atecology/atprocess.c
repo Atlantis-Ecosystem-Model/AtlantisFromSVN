@@ -647,7 +647,6 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 
 	FunctGroupArray[sp_id].invertProps->releaseNH = SPmortNH * (1.0 - FDM_SP) + FunctGroupArray[sp_id].processProps->GrazeLive * (1.0 - E_SP) * (1.0 - FDG_SP)
 		+ SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
-
 		
 	FunctGroupArray[sp_id].invertProps->prodnDL = SPprodnDET * FDL_SP;
 	FunctGroupArray[sp_id].invertProps->prodnDR = SPprodnDET * (1.0 - FDL_SP);
