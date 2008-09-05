@@ -214,7 +214,6 @@ Light							IRR	W m-2
 #include "atlog.h"
 #include "atecology.h"
 #include "atecologyModule.h"
-
 #include <hash.h>
 #include <regex.h>
 #include <regExUtil.h>

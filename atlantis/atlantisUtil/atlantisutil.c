@@ -255,7 +255,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	if(readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 
-
 	/*TODO: Fix so this isn't needed */
 	FunctGroupArray[PWNguild_id].ageGroupGuilds[adult_id] = PWNguild_id;
 	FunctGroupArray[PWNguild_id].ageGroupGuilds[juv_id] = jPWNguild_id;
@@ -272,6 +271,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 
+	/* Get Physiochemcial properties */
+	assignPhysioChem(bm, logfp);
 
 	/* Open input netCDF file */
     fid = ncopen(bm->ncIfname,NC_NOWRITE);
@@ -1666,6 +1667,9 @@ void modelshutdown(MSEBoxModel *bm)
 
     printf("Freeing functional group memory\n");
 	freeFunctionalGroupMemory(bm);
+
+    printf("Freeing physiochem property memory\n");
+	freePhysioChemMemory(bm);
 
 	return;
 

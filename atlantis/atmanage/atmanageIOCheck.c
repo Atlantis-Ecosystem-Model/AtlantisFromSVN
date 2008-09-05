@@ -48,7 +48,6 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atmanage.h>
-
 #include "hash.h"
 #include "regex.h"
 #include "regExUtil.h"

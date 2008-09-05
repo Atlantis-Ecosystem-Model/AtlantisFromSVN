@@ -2677,6 +2677,21 @@ typedef struct
 } TracerInfo;
 
 /*******************************************************************//**
+Export set-up for linking to other models - EwE for start
+********************************************************************/
+typedef struct
+{
+	int numrows;		/**< Number of rows of external model the box overlaps */
+	int numcols;		/**< Number of cols of external model the box overlaps */
+
+	int *rows;			/**< Array of external model row ids that the box overlaps */
+	int *cols;			/**< Array of external model col ids that the box overlaps */
+
+	double **bcellarea;	/**< Area of overlap between the external model cell and Atlantis box */
+
+} ExportInfo;
+
+/*******************************************************************//**
 The sediment model structure
 
 Note that for any arrays here which have vertical
@@ -2726,7 +2741,7 @@ typedef struct
     double   *dissol_kz;   /**< diffusion cfft for dissolved things */
     double   *partic_kz;   /**< diffusion cfft for particulate things */
     FPTYPE   **tr;         /**< tracer values */
-	FPTYPE   *fisheries;   /**< Fisheries statistics */
+	FPTYPE   *fisheries;   /**< Fisheries statistics *
 	/*@}*/
 } SedModel;
 
@@ -2813,7 +2828,6 @@ typedef struct
 								data is stored */
 	FPTYPE ***vert_vdistrib; /**< distribution of vertebrates per box
 									- so can condition time series of catch */
-
     double erosion_rate;	/**< Erosion rate (m s-1) */
     double swr;             /**< Short-wave radiation input */
 	double stress;			/**< Bottom stress input*/
@@ -2834,6 +2848,8 @@ typedef struct
 	int    zone;            /**< Fishing zone the box is in */
 	/*@}*/
 
+	ExportInfo	 *export;   /**< Export structure for linking to other models like EwE */
+    
 } Box;
 
 
@@ -3417,7 +3433,7 @@ typedef struct
 	int	K_num_invert;      /**< Total number of invertebrate groups in the model */
 	int K_num_invcohorts;  /**< Total number of invertebrate cohorts for age structured
 						      invertebrates like cephalopods and prawns */
-
+	int K_num_physiochem;  /**<Total number of physiochemical properties */
 
 	int K_num_reg;          /* Number of biomass reporting regions */
 	int K_num_active_reg;	/* Number of active managment or biomass reporting regions (rather than max number needed for read-in */

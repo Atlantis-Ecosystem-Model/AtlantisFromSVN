@@ -335,6 +335,15 @@ void buildTracerArray(MSEBoxModel *bm)
 		}
 	}
 
+	// add physical and nutrient tracers
+	for(fgIndex = 0; fgIndex < bm->K_num_physiochem; fgIndex++){
+		if(strcmp(PhysioChemArray[fgIndex].name, "")!=0){
+			sprintf(str, "%s", PhysioChemArray[fgIndex].name);
+	        addTracerToArray(&trnamelist, index++, str, &PhysioChemArray[fgIndex].totTracers, 0, 1, 0);
+		}
+	}
+
+	/*
 	addTracerToArray(&trnamelist, index++, "NH3", &NH3_i, 0, 1, 0);
 	addTracerToArray(&trnamelist, index++, "NO3", &NO3_i, 0, 1, 0);
 	addTracerToArray(&trnamelist, index++, "DON", &DON_i, 0, 1, 0);
@@ -355,7 +364,7 @@ void buildTracerArray(MSEBoxModel *bm)
 	addTracerToArray(&trnamelist, index++, "DiagNGain", &DiagNGain_i, 1, 0, 0);
 	addTracerToArray(&trnamelist, index++, "DiagNLoss", &DiagNLoss_i, 1, 0, 0);
 	addTracerToArray(&trnamelist, index++, "DiagNFlux", &DiagNFlux_i, 1, 0, 0);
-
+*/
 	addTracerToArray(&trnamelist, index++,NULL, NULL, 0, 0, 0);
 	
 }
