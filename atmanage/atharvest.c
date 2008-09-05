@@ -58,7 +58,6 @@
 #include <atlog.h>
 #include <atlantisboxmodel.h>
 #include "atharvest.h"
-
 #include "hash.h"
 #include "regex.h"
 #include "regExUtil.h"

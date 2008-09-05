@@ -21,16 +21,20 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include <atecology.h>
+#include <atlink.h>
+#include "hash.h"
+#include "regex.h"
+#include "regExUtil.h"
+#include "atlantisutil.h"
 #include "atlantisboxmodel.h"
 
 /************************************************************************************
 Routine where Atlantis calls EwE and gets state variables from EwE
 */
 
-int GetArrays(Boxmodel bm)
+int GetArrays(MSEBoxModel *bm)
 {
-	int ans = 0;
+	int ans = 0, l=0;
 
 	/* Get data from EwE */
 	for(l=0; l<bm->ConvertPRM[ingroup_id]; l++){ 
@@ -38,24 +42,19 @@ int GetArrays(Boxmodel bm)
 		/* Call to EwE */
 		switch(ImportArray[l][type_id][0][0]){ // Doesn't matter which row,col set called as should have identical type_id
 			case TYPE_BIOMASS:
-				getBiomass(ImportName[l], ImportArray[l][value_id], bm->ConvertPRM[io_ncol_id], bm->ConvertPRM[io_nrow_id]);
-				ans++;
-                break;
+				ans += getBiomass(ImportName[l], ImportArray[l][value_id], bm->ConvertPRM[io_ncol_id], bm->ConvertPRM[io_nrow_id]);
+				break;
 			case TYPE_PRODUCTION:
-				getProduction(ImportName[l], ImportArray[l][value_id], bm->ConvertPRM[io_ncol_id], bm->ConvertPRM[io_nrow_id]);
-                ans++;
+				ans += getProduction(ImportName[l], ImportArray[l][value_id], bm->ConvertPRM[io_ncol_id], bm->ConvertPRM[io_nrow_id]);
                 break;
 			case TYPE_MORTALITY:
-				getMortality(ImportName[l], ImportArray[l][value_id], bm->ConvertPRM[io_ncol_id], bm->ConvertPRM[io_nrow_id]);
-                ans++;
+				ans += getMortality(ImportName[l], ImportArray[l][value_id], bm->ConvertPRM[io_ncol_id], bm->ConvertPRM[io_nrow_id]);
                 break;
 			case TYPE_NUTRIENTS:
-				getNutrients(ImportName[l], ImportArray[l][value_id], bm->ConvertPRM[io_ncol_id], bm->ConvertPRM[io_nrow_id]);
-                ans++;
+				ans += getNutrients(ImportName[l], ImportArray[l][value_id], bm->ConvertPRM[io_ncol_id], bm->ConvertPRM[io_nrow_id]);
                 break;
 			case TYPE_PHYSCHEM:
-				getProperties(ImportName[l], ImportArray[l][value_id], bm->ConvertPRM[io_ncol_id], bm->ConvertPRM[io_nrow_id]);
-                ans++;
+				ans += getProperties(ImportName[l], ImportArray[l][value_id], bm->ConvertPRM[io_ncol_id], bm->ConvertPRM[io_nrow_id]);
                 break;
 			case default:
 				quit("GetArrays: This data type does not exist\n");
@@ -65,18 +64,23 @@ int GetArrays(Boxmodel bm)
 
 	UnpackArray(bm);
 
-	return ans;
+	if(ans < bm->ConvertPRM[ingroup_id])
+		return 0;
+	else
+		return 1;
 }
 
 /************************************************************************************
 Routine to unpack EwE array to Atlantis state variables
 */
 
-void UnpackArrays(Boxmodel bm)
-{	int layer=0;
+void UnpackArrays(MSEBoxModel *bm)
+{	
+	int layer=0, b=0, nr=0, nc=0, row=0, col=0, k=0;
+	double area=0, totval=0;
 
 	/* Update the array */
-	switch(bm->ConvertPRM[spacehandling_id]){
+	switch((int)(bm->ConvertPRM[spacehandling_id])){
 		case WEIGHTED_AVERAGE:
 			for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
 			/* Note only running for biomass pools for now.
@@ -87,35 +91,35 @@ void UnpackArrays(Boxmodel bm)
 					if(FunctGroupArray[fgIndex].groupType == BIOMASS){
 						switch(ImportArray[layer][type_id][0][0]){ // Doesn't matter which row,col set called as should have identical type_id
 							case TYPE_BIOMASS:  /* Create biomass array */
-								for(cohort=0; cohort < FunctGroupArray[i].numCohorts; cohort++){
-									bid = FunctGroupArray[i].totNTracers[cohort];
+								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+									bid = FunctGroupArray[fgIndex].totNTracers[cohort];
 									for(b=0; b<bm->nbox; b++){ 
-										for(nr=0; nr<bm->boxes[b].export.numrows; nr++){
-											for(nc=0; nc<bm->boxes[b].export.numcols; nc++){
-												row = bm->boxes[b].export.cells[nr];
-												col	= bm->boxes[b].export.cells[nc];
-												area = bm->boxes[b].export.bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
+										for(nr=0; nr<bm->boxes[b].export->numrows; nr++){
+											for(nc=0; nc<bm->boxes[b].export->numcols; nc++){
+												row = bm->boxes[b].export->rows[nr];
+												col	= bm->boxes[b].export->cols[nc];
+												area = bm->boxes[b].export->bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
 												if(FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
-													bm->bm->boxes[b].epi[bid] = ImportArray[layer][value_id][row][col] * tonnes_2_mg * (area / ExportArray[l][area_id][nr][nc]) * per_m2_from_per_km2;
+													bm->boxes[b].epi[bid] = ImportArray[layer][value_id][row][col] * tonnes_2_mg * (area / ExportArray[l][area_id][nr][nc]) * per_m2_from_per_km2;
 												} else {
 													if(FunctGroupArray[fgIndex].habitat_type == WC){	
 														totval = 0;
 														for(k=0; k<bm->boxes[b].nz; k++){
-															totval += bm->bm->boxes[b].tr[k][bid] * bm->boxes[b].dz[k];
+															totval += bm->boxes[b].tr[k][bid] * bm->boxes[b].dz[k];
 														}
 														for(k=0; k<bm->boxes[b].nz; k++){
-															origval = bm->bm->boxes[b].tr[k][bid] * bm->boxes[b].dz[k];
-															bm->bm->boxes[b].tr[k][bid] = ImportArray[layer][value_id][row][col] * tonnes_2_mg * (area / ExportArray[l][area_id][nr][nc]) * per_m2_from_per_km2 * (origval / totval) / bm->boxes[b].dz[k];
+															origval = bm->boxes[b].tr[k][bid] * bm->boxes[b].dz[k];
+															bm->boxes[b].tr[k][bid] = ImportArray[layer][value_id][row][col] * tonnes_2_mg * (area / ExportArray[l][area_id][nr][nc]) * per_m2_from_per_km2 * (origval / totval) / bm->boxes[b].dz[k];
 														}
 													}
 													if(FunctGroupArray[fgIndex].habitat_type == SED){	
 														totval = 0;
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
-															totval += bm->bm->boxes[b].sm.tr[k][bid] * bm->boxes[b].sm.dz[k];
+															totval += bm->boxes[b].sm.tr[k][bid] * bm->boxes[b].sm.dz[k];
 														}
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
-															origval = bm->bm->boxes[b].sm.tr[k][bid] * bm->boxes[b].sm.dz[k];
-															bm->bm->boxes[b].sm.tr[k][bid] = ImportArray[layer][value_id][row][col] * tonnes_2_mg * (area / ExportArray[l][area_id][nr][nc]) * per_m2_from_per_km2 * (origval / totval) / bm->boxes[b].sm.dz[k];
+															origval = bm->boxes[b].sm.tr[k][bid] * bm->boxes[b].sm.dz[k];
+															bm->boxes[b].sm.tr[k][bid] = ImportArray[layer][value_id][row][col] * tonnes_2_mg * (area / ExportArray[l][area_id][nr][nc]) * per_m2_from_per_km2 * (origval / totval) / bm->boxes[b].sm.dz[k];
 														}
 													}
 												}

@@ -28,7 +28,6 @@
  * 
  */
 
-
 /*Global variables */
 extern int verbose;
 extern int fishtest;
@@ -188,6 +187,15 @@ typedef struct {
     char *str;
 }invertTypesStruct;
 
+typedef enum
+{
+	TYPE_BIOMASS,
+	TYPE_PRODUCTION,
+	TYPE_MORTALITY,
+	TYPE_NUTRIENTS,
+	TYPE_PHYSCHEM
+}DATA_TYPES;
+
 /*********************************************************************\\**
  * \struct
  * 
@@ -337,7 +345,21 @@ typedef struct {
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;
 
+/**
+ *	The structure that is used to store information about each functional group
+ *	in the model.
+ */
+typedef struct {
+	char name[200];						/**< The verbose name */
+    DATA_TYPES exportType;    
 
+    int totTracers;				    /**< The array of tracer indices.*/
+
+}PhysioChemStruct;
+PhysioChemStruct *PhysioChemArray;
+
+void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp);
+void freePhysioChemMemory(MSEBoxModel *bm);
 
 int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 void freeFunctionalGroupMemory(MSEBoxModel *bm);
