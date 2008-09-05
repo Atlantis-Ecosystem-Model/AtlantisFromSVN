@@ -39,7 +39,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newsed)
 {

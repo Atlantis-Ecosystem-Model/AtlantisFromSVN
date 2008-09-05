@@ -33,7 +33,7 @@
 #include <string.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* Checking for saturation of oxygen and nitrogen in the model layers */
 

@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include "hash.h"
+#include <hash.h>
 
 /* Table is sized by primes to minimise clustering.
    See: http://planetmath.org/encyclopedia/GoodHashTablePrimes.html */

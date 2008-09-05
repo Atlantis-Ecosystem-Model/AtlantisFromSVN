@@ -31,7 +31,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* Prototypes for routines used here */
 void    advect_up(Box *bp, double dist, int n, FPTYPE **newwc);

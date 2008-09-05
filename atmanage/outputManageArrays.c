@@ -10,10 +10,10 @@
 
 
 #include "atmanage.h"
-#include "regex.h"
-#include "hash.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
+#include <regex.h>
+#include <hash.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 
 
 

@@ -347,8 +347,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			**/
 
 		}
-	}
-    
+	}   
    
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small;
@@ -476,9 +475,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		break;
 
 	}
-//    fprintf(llogfp, "In Eat %d, flagcase = %d, spGRAZEinfo[DRinv_id] = %.17e\n", sp_id, flagcase, spGRAZEinfo[DRinv_id]);   
-//    fprintf(llogfp, "In Eat %d, spGRAZEinfo[DLinv_id] = %.17e\n",sp_id,  spGRAZEinfo[DLinv_id]); 
-//    
+
 	graze_live = 0.0;
 	/* Corrections when dealing with epibenthic predators or prey */
 	for(i=0; i<nprey_id; i++){
@@ -606,6 +603,10 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
        
     
 
+	fprintf(llogfp, "%d, spGRAZEinfo[DRinv_id] = %.17e\n", sp_id, spGRAZEinfo[DRinv_id]);   
+    fprintf(llogfp, "%d, spGRAZEinfo[DLinv_id] = %.17e\n",sp_id,  spGRAZEinfo[DLinv_id]); 
+	
+	
 	/* Return the final growth, waste etc values */
 	spGRAZEinfo[PBinv_id] = SPgrazePB;
 	spGRAZEinfo[BBinv_id] = SPgrazeBB;

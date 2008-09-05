@@ -32,7 +32,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* Prototypes for local routines */
 void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed);

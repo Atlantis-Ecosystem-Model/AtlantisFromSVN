@@ -33,11 +33,11 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atecology.h>
-#include "atlantisboxmodel.h"
-#include "regex.h"
-#include "hash.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
+#include <atlantisboxmodel.h>
+#include <regex.h>
+#include <hash.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 #include "CUnit/Basic.h"
 #include "atlantisTest.h"
 

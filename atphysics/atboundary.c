@@ -29,7 +29,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* For now, all that the boundary code does is preserve the
  * values in the boundary boxes. This means that the boundary

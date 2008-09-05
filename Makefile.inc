@@ -1,15 +1,17 @@
 
-BASEDIR = /home/bec/Atlantis_CVS/atlantis
+BASEDIR = /home/bec/Atlantis/atlantis
 
-INCLUDES = -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
+INCLUDES = -I$(BASEDIR)/atlantisUtil/include/libcsoap-1.1 -I$(BASEDIR)/atlantisUtil/include/nanohttp-1.1 \
+	-I$(BASEDIR)/atlantisUtil/include/libxml2 \
+	 -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
 	-I$(BASEDIR)/atmanage/include -I$(BASEDIR)/atphysics/include -I$(BASEDIR)/atFileConvert/include \
-	-I$(BASEDIR)/sjwlib/include  -I. -I$(BASEDIR)/atlantismain \
+	-I$(BASEDIR)/sjwlib/include  -I$(BASEDIR)/atlink/include -I. -I$(BASEDIR)/atlantismain \
 
 LIBDIRS = -L$(BASEDIR)/atassess -L$(BASEDIR)/atecology \
 	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantisUtil -L$(BASEDIR)/atlantismain \
 	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics -L$(BASEDIR)/atFileConvert \
-	-L$(BASEDIR)/sjwlib -I.
+	-L$(BASEDIR)/sjwlib  -L$(BASEDIR)/atlink -L$(BASEDIR)/atlink/libs -I.
 
 
 LIBS =
@@ -49,7 +51,7 @@ WARN =
 #WARN += -fstrict-prototype
 WARN += -Wall
 #WARN +=-Wuninitialized
-WARN +=-Wfatal-errors
+#WARN +=-Wfatal-errors
 #WARN +=-Werror
 WARN += -Wno-pointer-arith
 #WARN += -Wreorder

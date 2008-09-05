@@ -37,7 +37,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <ctype.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* Prototypes for physical routines */
 void    bioturb(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);

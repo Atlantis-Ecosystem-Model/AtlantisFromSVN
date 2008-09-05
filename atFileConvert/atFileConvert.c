@@ -24,8 +24,8 @@
 #include <malloc.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include "hash.h"
-#include "regex.h"
+#include <hash.h>
+#include <regex.h>
 #include "atFileConvert.h"
 
 char atConvertTag[] = "ATLANTIS_CONVERT_V1";

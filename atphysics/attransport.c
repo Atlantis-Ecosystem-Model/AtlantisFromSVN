@@ -39,7 +39,7 @@
 #include <string.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* Prototypes */
 void    get_hydro(MSEBoxModel *bm);

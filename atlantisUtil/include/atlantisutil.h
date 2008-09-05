@@ -187,14 +187,8 @@ typedef struct {
     char *str;
 }invertTypesStruct;
 
-typedef enum
-{
-	TYPE_BIOMASS,
-	TYPE_PRODUCTION,
-	TYPE_MORTALITY,
-	TYPE_NUTRIENTS,
-	TYPE_PHYSCHEM
-}DATA_TYPES;
+	
+
 
 /*********************************************************************\\**
  * \struct
@@ -215,7 +209,6 @@ typedef enum
 typedef struct {
     
     /* These are temporary variables that are calculated during the process functions */
-	double nitrif;
 	double growth;		
 	double mortality;
 	double lysis;
@@ -236,6 +229,8 @@ typedef struct {
 	double chl;
 	double grazeTot;
     double grazing;
+    double nitrif;
+
 	double transDR;
 	double BGgrazeSed;
     double availBB;
@@ -298,9 +293,9 @@ typedef struct {
 	char name[200];						/**< The verbose name */
     char diagName[200];                 /**< The verbose name */
     char fullName[200];                 /**< The functional groups full name */
-    int diagTol;                               /**< The tolerance of the diagnostic tracer */
+    int diagTol;                      	/**< The tolerance of the diagnostic tracer */
     int index;							/**< The index of the functional group in arrays - might be able to get rid of this */
-    int numCohorts;					/**< The number of age classes */
+    int numCohorts;						/**< The number of age classes */
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isVerticalMigrator;				/**< TRUE if the group is a vertical migrator */
     int sp_geo_move;					/**< TODO: Find out what this is about */
@@ -312,9 +307,9 @@ typedef struct {
     int isCover;                        /**< True if this functional group is a cover species */
     int isGrazer;                       /**< True if this functional group is a grazer */
 	int isConsumer;
-    int isNitrogenDependant;    /**< If True then nitrogen is traced for this group */
-	int ageGroupGuilds[2];					/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
-    int preyID;                                     /**< This will be removed when the prey code is rewritten to standardise the group index values */                
+    int isNitrogenDependant;    		/**< If True then nitrogen is traced for this group */
+	int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
+    int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */                
     int spawnID;
     GROUP_TYPES groupType;    
 
@@ -340,6 +335,11 @@ typedef struct {
     
     int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,int cohort);
     int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int processType,  int guild, int cohort);
+    
+    /* Parameters associated with linking to other models */
+    int isExported;
+    int isImported;
+    DATA_TYPES exportType;
 
 
 }FunctionalGroupStruct;
@@ -354,6 +354,8 @@ typedef struct {
     DATA_TYPES exportType;    
 
     int totTracers;				    /**< The array of tracer indices.*/
+    int isExported;
+    HABITAT_TYPES habitat_type;
 
 }PhysioChemStruct;
 PhysioChemStruct *PhysioChemArray;

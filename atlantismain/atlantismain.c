@@ -96,9 +96,11 @@
 #include <netcdf.h>
 #include "atecologyModule.h"
 
-//#include "atlantisboxmodel.h"
+//#include <atlantisboxmodel.h>
 #include <atecology.h>
 #include <atbiology.h>
+#include <atComms.h>
+
 /****************************************************************************
 Main run routine
 */
@@ -106,6 +108,8 @@ int main(int argc, char *argv[]) {
     MSEBoxModel bm;
 	double dtscale = 0;
     int b = 0, halt = 0;
+    double **biomass;
+    int i, j;
 
 	double execTime;
 
@@ -124,6 +128,18 @@ int main(int argc, char *argv[]) {
 	/* Set the new state for the flag */
 	//_CrtSetDbgFlag( tmpFlag );
 
+	biomass = AllocInit2DArrayDouble(10, 10, 0);
+	
+	for(i = 0; i < 10; i++)
+		for(j = 0; j < 10; j++)
+			biomass[i][j] = i * j;
+	
+	//TestLocal();
+	setupEwECommunication();	
+//	setBiomass("PL", biomass, 10, 10);
+//	runModel();
+//	getBiomass("PL", biomass, 100, 100);
+	quit("");
 
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);

@@ -35,7 +35,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* Local prototypes */
 void check_wc_dz(MSEBoxModel *bm, FILE *llogfp);

@@ -36,7 +36,7 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
 /* name           name of input netCDF file

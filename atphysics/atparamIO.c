@@ -54,7 +54,7 @@
 #include <ctype.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 
 void readRunParams(char *name, MSEBoxModel *bm)

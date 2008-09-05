@@ -1,6 +1,6 @@
 include ../Makefile.inc
 
-OBJECTS = atlantisutil.o arrayUtil.o hash.o unix.o atIOUtil.o atFunctionGroupIO.o
+OBJECTS = atlantisutil.o arrayUtil.o hash.o unix.o atIOUtil.o atFunctionGroupIO.o atPhysChemIO.o
 
 SOURCES = $(OBJECTS:.o=.c)
 

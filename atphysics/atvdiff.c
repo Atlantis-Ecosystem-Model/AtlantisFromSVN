@@ -33,7 +33,7 @@
 #include <math.h>
 #include <string.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* Vertical mixing in the water column */
 void vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newval)

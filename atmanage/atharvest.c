@@ -58,10 +58,10 @@
 #include <atlog.h>
 #include <atlantisboxmodel.h>
 #include "atharvest.h"
-#include "hash.h"
-#include "regex.h"
-#include "regExUtil.h"
-#include "atlantisutil.h"
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 
 /**************************************************************************//**
  *	These routines are called from BioProcess() and initialise the fisheries arrays for use in

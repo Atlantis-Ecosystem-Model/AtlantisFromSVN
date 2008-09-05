@@ -49,7 +49,7 @@ and should be read, written and created using the routines below.
 #include <math.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /*****************************************************************************************//**
 Routine to create general data summary file

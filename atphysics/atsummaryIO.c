@@ -25,7 +25,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 
 /*******************************************************************************************

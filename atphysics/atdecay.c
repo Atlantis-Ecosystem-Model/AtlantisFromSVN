@@ -31,7 +31,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlantisboxmodel.h"
+#include <atlantisboxmodel.h>
 
 /* Pointer to decay routine */
 double (*decay)(double c, double k, double dt);
