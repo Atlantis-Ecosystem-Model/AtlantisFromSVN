@@ -234,6 +234,7 @@ typedef struct {
 	double transDR;
 	double BGgrazeSed;
     double availBB;
+
     /**@name
      *          These parameters are read in from the biology input file 
      */
@@ -258,7 +259,7 @@ typedef struct {
 	double KDEP;
 	double KO2;
 	double KO2LIM;
-	int        flagLim;
+	int flagLim;
 
 
 	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
