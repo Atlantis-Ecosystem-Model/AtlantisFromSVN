@@ -40,31 +40,31 @@
 //static const char const *EwEUrn = "urn:EwE";
 
 static char *EwEServerUrl = "http://150.229.227.92:80/EwEWebService/Service.asmx";
-static const char const *EwEUrn = "http://150.229.227.92:80/EwE";
+static const char *EwEUrn = "http://150.229.227.92:80/EwE";
 
 
 /* The set methods */
-static const char const *EwESetBiomassMethod = 		"SetBiomass";
-static const char const *EwESetProductionMethod = 	"SetProduction";
-static const char const *EwESetMortalityMethod = 	"SetMortality";
-static const char const *EwESetNutrientMethod = 	"SetNutrients";
-static const char const *EwESetPropertiesMethod = 	"SetProperties";
+static const char *EwESetBiomassMethod = 		"SetBiomass";
+static const char *EwESetProductionMethod = 	"SetProduction";
+static const char *EwESetMortalityMethod = 	"SetMortality";
+static const char *EwESetNutrientMethod = 	"SetNutrients";
+static const char *EwESetPropertiesMethod = 	"SetProperties";
 
 /* The get methods */
-static const char const *EwEGetBiomassMethod = 		"GetBiomass";
-static const char const *EwEGetProductionMethod = 	"GetProduction";
-static const char const *EwEGetMortalityMethod = 	"GetMortality";
-static const char const *EwEGetNutrientsMethod = 	"GetNutrients";
-static const char const *EwEGetPropertiesMethod = 	"GetProperties";
+static const char *EwEGetBiomassMethod = 		"GetBiomass";
+static const char *EwEGetProductionMethod = 	"GetProduction";
+static const char *EwEGetMortalityMethod = 	"GetMortality";
+static const char *EwEGetNutrientsMethod = 	"GetNutrients";
+static const char *EwEGetPropertiesMethod = 	"GetProperties";
 
 
-static const char const *EwEInitMethod = 			"Init";
-static const char const *EwELoadModelMethod = 		"LoadModel";
-static const char const *EwERunEcospaceMethod = 	"RunEcospace";
-static const char const *EwERunNextTSMethod = 		"RunNextEcospaceTS";
+static const char *EwEInitMethod = 			"Init";
+static const char *EwELoadModelMethod = 		"LoadModel";
+static const char *EwERunEcospaceMethod = 	"RunEcospace";
+static const char *EwERunNextTSMethod = 		"RunNextEcospaceTS";
 
 
-static const char const *LocalTestMethod = 		"runModel";
+static const char *LocalTestMethod = 		"runModel";
 
 
 //static char *EwEServerUrl = "http://150.229.227.92/ewewebservice/";

@@ -17,9 +17,17 @@
  *  11-06-2008 Bec Gorton
  *  Added the functional group full name.
  * 
- * 19/08/2008 Bec Gorton
- * Added preyID to the FunctGroup array. This will eventually be removed. 
+ *  19/08/2008 Bec Gorton
+ *  Added preyID to the FunctGroup array. This will eventually be removed. 
  * 
+ *	09/09/2008 Bec Gorton/Beth Fulton
+ *	Added the PhysioChemStruct to store information about the Physio/Chemical tracers/
+ *	Changed the tracerIndex value to be a pointer to the orginal tracer index. Eventually 
+ *	we will hopefully be able to get rid of the original tracer index values like NH_i 
+ *  and just store the tracer in the PhysioChemStruct structure instead of a reference. But this 
+ *	will work for now.
+ *	
+ *	
  * 
  * 
  * 
@@ -351,11 +359,17 @@ FunctionalGroupStruct *FunctGroupArray;
  *	in the model.
  */
 typedef struct {
-	char name[200];						/**< The verbose name */
-    DATA_TYPES exportType;    
+	char name[200];					/**< The verbose name */
+	int isExported;					/**< If TRUE then the tracer can be exported to another model */
+    DATA_TYPES exportType;			/**< The tracer export type. Only valid if isExported is TRUE */
 
-    int totTracers;				    /**< The array of tracer indices.*/
-    int isExported;
+    int *totTracers;				    /**< The array of tracer indices.*/
+	int diagTol;					/**< flag of tolerance checking variable, 1=yes, 0=no,
+										2=do only once a timestep, 3=do once a timestep
+										and don't reset to minpool */
+	int diagFlux;					/**< flag of diagonostic variable, 1=yes, 0=no */
+	int diagBiol;					/**< flag indicating whether flag_id sensitive, 1=yes, 0=no */
+
     HABITAT_TYPES habitat_type;
 
 }PhysioChemStruct;

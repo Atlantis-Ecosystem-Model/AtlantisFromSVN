@@ -32,7 +32,7 @@ int getProperties(char *species, double **values, int numRows, int numColumns);
 /* The function to actually start the EwE model */
 int runModel(void);
 int setupEwECommunication(void);
- int TestLocal(void);
+int TestLocal(void);
  
 
 #endif /*ATCOMMS_H_*/
