@@ -313,9 +313,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	/* Read biological parameters ***************************************************/
 	strcpy(biologyfile, bm->bioprmIfname);
 
-	// Build the converted filename
+	/* Build the converted filename */
 	sprintf(convertedFileName, "con_%s", biologyfile);
-
 
 	/*
 	 *	Convert the file.
@@ -1327,6 +1326,8 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		if(verbose > 1)
 			fprintf(llogfp, "Found %s, %d\n", Varname[id].name, id);
+
+		printf( "Found %s, %d\n", Varname[id].name, id);
             
 		Fluxflag[id] = trnamelist[ij].Flux;
 		Tolflag[id]  = trnamelist[ij].Tol;
@@ -1338,7 +1339,6 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		Tolflag[id+numwcvar]  = trnamelist[ij].Tol;
 		Bioflag[id+numwcvar] = trnamelist[ij].Bio;
 	}
-
 	return;
 }
 

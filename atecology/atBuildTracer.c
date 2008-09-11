@@ -339,32 +339,32 @@ void buildTracerArray(MSEBoxModel *bm)
 	for(fgIndex = 0; fgIndex < bm->K_num_physiochem; fgIndex++){
 		if(strcmp(PhysioChemArray[fgIndex].name, "")!=0){
 			sprintf(str, "%s", PhysioChemArray[fgIndex].name);
-	        addTracerToArray(&trnamelist, index++, str, &PhysioChemArray[fgIndex].totTracers, 0, 1, 0);
+			addTracerToArray(&trnamelist, index++, str, PhysioChemArray[fgIndex].totTracers, PhysioChemArray[fgIndex].diagFlux, PhysioChemArray[fgIndex].diagTol, PhysioChemArray[fgIndex].diagBiol);
 		}
 	}
+//
+//	
+//	addTracerToArray(&trnamelist, index++, "NH3", &NH3_i, 0, 1, 0);
+//	addTracerToArray(&trnamelist, index++, "NO3", &NO3_i, 0, 1, 0);
+//	addTracerToArray(&trnamelist, index++, "DON", &DON_i, 0, 1, 0);
+//	addTracerToArray(&trnamelist, index++, "MicroNut", &MicroNut_i, 0, 1, 1);
+//	//addTracerToArray(&trnamelist, index++, "Ref_Det_N", &FunctGroupArray[DRguild_id].totNTracers[0], 0, 1, 0);
+//	//addTracerToArray(&trnamelist, index++, "Lab_Det_N", &FunctGroupArray[DLguild_id].totNTracers[0], 0, 1, 0);
+////	addTracerToArray(&trnamelist, index++, "Carrion_N", &FunctGroupArray[DCguild_id].totNTracers[0], 0, 3, 0);
+//	addTracerToArray(&trnamelist, index++, "Oxygen", &Oxygen_i, 0, 0, 0);
+//	addTracerToArray(&trnamelist, index++, "Si",  &Si_i, 0, 1, 0);
+//	addTracerToArray(&trnamelist, index++, "Det_Si",   &Det_Si_i, 0, 1, 0);
+//	addTracerToArray(&trnamelist, index++, "Light", &Light_i, 0, 0, 0);
+//	addTracerToArray(&trnamelist, index++, "Temp", &Temp_i, 0, 0, 0);
+//	addTracerToArray(&trnamelist, index++, "Denitrifiction",    &Denitrification_i, 1, 0, 0);
+//	addTracerToArray(&trnamelist, index++, "Nitrification",    &Nitrification_i, 1, 0, 0);
+//	addTracerToArray(&trnamelist, index++, "Chl_a",    &Chl_a_i, 1, 0, 0);
+//
+//	addTracerToArray(&trnamelist, index++, "Stress", &Stress_i, 1, 0, 0);
+//	addTracerToArray(&trnamelist, index++, "DiagNGain", &DiagNGain_i, 1, 0, 0);
+//	addTracerToArray(&trnamelist, index++, "DiagNLoss", &DiagNLoss_i, 1, 0, 0);
+//	addTracerToArray(&trnamelist, index++, "DiagNFlux", &DiagNFlux_i, 1, 0, 0);
 
-	/*
-	addTracerToArray(&trnamelist, index++, "NH3", &NH3_i, 0, 1, 0);
-	addTracerToArray(&trnamelist, index++, "NO3", &NO3_i, 0, 1, 0);
-	addTracerToArray(&trnamelist, index++, "DON", &DON_i, 0, 1, 0);
-	addTracerToArray(&trnamelist, index++, "MicroNut", &MicroNut_i, 0, 1, 1);
-	//addTracerToArray(&trnamelist, index++, "Ref_Det_N", &FunctGroupArray[DRguild_id].totNTracers[0], 0, 1, 0);
-	//addTracerToArray(&trnamelist, index++, "Lab_Det_N", &FunctGroupArray[DLguild_id].totNTracers[0], 0, 1, 0);
-//	addTracerToArray(&trnamelist, index++, "Carrion_N", &FunctGroupArray[DCguild_id].totNTracers[0], 0, 3, 0);
-	addTracerToArray(&trnamelist, index++, "Oxygen", &Oxygen_i, 0, 0, 0);
-	addTracerToArray(&trnamelist, index++, "Si",  &Si_i, 0, 1, 0);
-	addTracerToArray(&trnamelist, index++, "Det_Si",   &Det_Si_i, 0, 1, 0);
-	addTracerToArray(&trnamelist, index++, "Light", &Light_i, 0, 0, 0);
-	addTracerToArray(&trnamelist, index++, "Temp", &Temp_i, 0, 0, 0);
-	addTracerToArray(&trnamelist, index++, "Denitrifiction",    &Denitrification_i, 1, 0, 0);
-	addTracerToArray(&trnamelist, index++, "Nitrification",    &Nitrification_i, 1, 0, 0);
-	addTracerToArray(&trnamelist, index++, "Chl_a",    &Chl_a_i, 1, 0, 0);
-
-	addTracerToArray(&trnamelist, index++, "Stress", &Stress_i, 1, 0, 0);
-	addTracerToArray(&trnamelist, index++, "DiagNGain", &DiagNGain_i, 1, 0, 0);
-	addTracerToArray(&trnamelist, index++, "DiagNLoss", &DiagNLoss_i, 1, 0, 0);
-	addTracerToArray(&trnamelist, index++, "DiagNFlux", &DiagNFlux_i, 1, 0, 0);
-*/
 	addTracerToArray(&trnamelist, index++,NULL, NULL, 0, 0, 0);
 	
 }

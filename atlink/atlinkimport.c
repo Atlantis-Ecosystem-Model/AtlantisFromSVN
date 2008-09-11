@@ -81,6 +81,9 @@ void UnpackArrays(MSEBoxModel *bm)
 	double area=0, totval=0, origval;
 	int cohort, bid;
 
+	//double tonnes_2_mg = -1; // REMOVE
+
+
 	/* Update the array */
 	switch(bm->eweLinkModule->convertPRMS.spacehandling){
 		case WEIGHTED_AVERAGE:

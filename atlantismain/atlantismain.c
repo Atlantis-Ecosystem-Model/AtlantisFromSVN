@@ -91,6 +91,7 @@
 #include <signal.h>
 #include <time.h>
 #include <math.h>
+#include <process.h>
 #include <string.h>
 #include <sjwlib.h>
 #include <netcdf.h>
@@ -128,18 +129,18 @@ int main(int argc, char *argv[]) {
 	/* Set the new state for the flag */
 	//_CrtSetDbgFlag( tmpFlag );
 
-	biomass = AllocInit2DArrayDouble(10, 10, 0);
-	
-	for(i = 0; i < 10; i++)
-		for(j = 0; j < 10; j++)
-			biomass[i][j] = i * j;
-	
-	//TestLocal();
-	setupEwECommunication();	
-//	setBiomass("PL", biomass, 10, 10);
-//	runModel();
-//	getBiomass("PL", biomass, 100, 100);
-	quit("");
+//	biomass = AllocInit2DArrayDouble(10, 10, 0);
+//	
+//	for(i = 0; i < 10; i++)
+//		for(j = 0; j < 10; j++)
+//			biomass[i][j] = i * j;
+//	
+//	//TestLocal();
+//	setupEwECommunication();	
+////	setBiomass("PL", biomass, 10, 10);
+////	runModel();
+////	getBiomass("PL", biomass, 100, 100);
+//	quit("");
 
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);

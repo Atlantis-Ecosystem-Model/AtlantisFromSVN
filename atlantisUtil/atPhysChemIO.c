@@ -3,9 +3,11 @@
  *	\brief This file contains function associated with loading the phyiochem group information.
  *
  * Revisions:
+ *		09/09/2008 Bec Gorton : Added the diagnostic flux and tolerance values to the PhysioChemStruct structure.
+ *			Created a function to add each of the tracers to the PhysioChemStruct array. 
  *
- 
-***************************************************************************/
+ *
+ ***************************************************************************/
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -22,6 +24,40 @@
 #include <regExUtil.h>
 #include <atlantisutil.h>
 
+void addPhyioChemTracer(MSEBoxModel *bm, FILE *llogfp, int index, char *name, int *tracerIndex, int flux, int tol, int biol)
+{
+	strcpy(PhysioChemArray[index].name, name);		
+	//(*tracerArray)[index].index = tracerIndex;
+
+	PhysioChemArray[index].totTracers = tracerIndex;
+	PhysioChemArray[index].diagTol = tol;
+	PhysioChemArray[index].diagFlux = flux;
+	PhysioChemArray[index].diagBiol = biol;
+}
+
+/*
+	addTracerToArray(&trnamelist, index++, "NH3", &NH3_i, 0, 1, 0);
+	addTracerToArray(&trnamelist, index++, "NO3", &NO3_i, 0, 1, 0);
+	addTracerToArray(&trnamelist, index++, "DON", &DON_i, 0, 1, 0);
+	addTracerToArray(&trnamelist, index++, "MicroNut", &MicroNut_i, 0, 1, 1);
+	//addTracerToArray(&trnamelist, index++, "Ref_Det_N", &FunctGroupArray[DRguild_id].totNTracers[0], 0, 1, 0);
+	//addTracerToArray(&trnamelist, index++, "Lab_Det_N", &FunctGroupArray[DLguild_id].totNTracers[0], 0, 1, 0);
+//	addTracerToArray(&trnamelist, index++, "Carrion_N", &FunctGroupArray[DCguild_id].totNTracers[0], 0, 3, 0);
+	addTracerToArray(&trnamelist, index++, "Oxygen", &Oxygen_i, 0, 0, 0);
+	addTracerToArray(&trnamelist, index++, "Si",  &Si_i, 0, 1, 0);
+	addTracerToArray(&trnamelist, index++, "Det_Si",   &Det_Si_i, 0, 1, 0);
+	addTracerToArray(&trnamelist, index++, "Light", &Light_i, 0, 0, 0);
+	addTracerToArray(&trnamelist, index++, "Temp", &Temp_i, 0, 0, 0);
+	addTracerToArray(&trnamelist, index++, "Denitrifiction",    &Denitrification_i, 1, 0, 0);
+	addTracerToArray(&trnamelist, index++, "Nitrification",    &Nitrification_i, 1, 0, 0);
+	addTracerToArray(&trnamelist, index++, "Chl_a",    &Chl_a_i, 1, 0, 0);
+
+	addTracerToArray(&trnamelist, index++, "Stress", &Stress_i, 1, 0, 0);
+	addTracerToArray(&trnamelist, index++, "DiagNGain", &DiagNGain_i, 1, 0, 0);
+	addTracerToArray(&trnamelist, index++, "DiagNLoss", &DiagNLoss_i, 1, 0, 0);
+	addTracerToArray(&trnamelist, index++, "DiagNFlux", &DiagNFlux_i, 1, 0, 0);
+*/
+
 /*
  * /brief This function sets up the PhysioChemArray.
  */
@@ -31,71 +67,24 @@ void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp)
     
 	bm->K_num_physiochem = 16;
 	
-	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemArray) * bm->K_num_physiochem);
+	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * bm->K_num_physiochem);
 
-	strcpy(PhysioChemArray[i].name, "NH3");		
-	PhysioChemArray[i].totTracers = NH3_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "NO3");		
-	PhysioChemArray[i].totTracers = NO3_i;
-	i++;
-		
-	strcpy(PhysioChemArray[i].name, "DON");		
-	PhysioChemArray[i].totTracers = DON_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "MicroNut");		
-	PhysioChemArray[i].totTracers = MicroNut_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "Oxygen");		
-	PhysioChemArray[i].totTracers = Oxygen_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "Si");		
-	PhysioChemArray[i].totTracers = Si_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "Det_Si");		
-	PhysioChemArray[i].totTracers = Det_Si_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "Light");		
-	PhysioChemArray[i].totTracers = Light_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "Temp");		
-	PhysioChemArray[i].totTracers = Temp_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "Denitrification");		
-	PhysioChemArray[i].totTracers = Denitrification_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "Nitrification");		
-	PhysioChemArray[i].totTracers = Nitrification_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "Chl_a");		
-	PhysioChemArray[i].totTracers = Chl_a_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "Stress");		
-	PhysioChemArray[i].totTracers = Stress_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "DiagNGain");		
-	PhysioChemArray[i].totTracers = DiagNGain_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "DiagNLoss");		
-	PhysioChemArray[i].totTracers = DiagNLoss_i;
-	i++;
-
-	strcpy(PhysioChemArray[i].name, "DiagNFlux");		
-	PhysioChemArray[i].totTracers = DiagNFlux_i;
-	i++;
+	addPhyioChemTracer(bm, llogfp, i++, "NH3", &NH3_i, 0, 1, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "NO3", &NO3_i, 0, 1, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "DON", &DON_i, 0, 1, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "MicroNut", &MicroNut_i, 0, 1, 1);
+	addPhyioChemTracer(bm, llogfp, i++, "Oxygen", &Oxygen_i, 0, 0, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "Si", &Si_i, 0, 1, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "Det_Si", &Det_Si_i, 0, 1, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "Light", &Light_i, 0, 0, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "Temp", &Temp_i, 0, 0, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "Denitrifiction", &Denitrification_i, 1, 0, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "Nitrification", &Nitrification_i, 1, 0, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "Chl_a", &Chl_a_i, 1, 0, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "Stress", &Stress_i, 1, 0, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "DiagNGain", &DiagNGain_i, 1, 0, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "DiagNLoss", &DiagNLoss_i, 1, 0, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "DiagNFlux", &DiagNFlux_i, 1, 0, 0);
 
 	return;
 }

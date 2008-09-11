@@ -576,18 +576,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	printf("execTime before initBiology  = %f\n", execTime );
 
     if( do_biology ){
-
-		startTime = clock()/ (double)CLOCKS_PER_SEC;
 		initBiology(bm, logfp);
 
-		endTime = clock()/ (double)CLOCKS_PER_SEC;
-
-		printf("initBiology exec time = %f\n", endTime - startTime);
-
-		/* Initialise management model */
-		execTime = clock()/ (double)CLOCKS_PER_SEC;
-		printf("execTime before initManage  = %f\n", execTime );
-
+		/* Initialise management model */		
 		initManage(bm, logfp);
 
 		if(bm->need_pops)
@@ -597,25 +588,16 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 			/* Determine distance from fishing sites to ports */
 			Distance_to_Port(bm);
 		}
-
-		execTime = clock()/ (double)CLOCKS_PER_SEC;
-		printf("execTime before initAssess  = %f\n", execTime );
-
 		if( do_assess ){
 			/* Initialise assessment model */
 			initAssess(bm, logfp);
 		}
-
-		execTime = clock()/ (double)CLOCKS_PER_SEC;
-		printf("execTime before initEconomic  = %f\n", execTime );
 
 		if( do_economics ){
 			/* Initialise economics model */
 			initEconomic(bm, logfp);
 		}
 	}
-    
-     
 
 	/* Open the general tracer output file */
 	printf("Create general output file\n");

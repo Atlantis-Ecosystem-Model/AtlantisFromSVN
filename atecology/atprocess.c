@@ -601,12 +601,12 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, double SP, doub
 	SPprodnDET = FunctGroupArray[sp_id].processProps->GrazeLive * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP
 		+ SPgrazeDL * (1.0 - EDL_SP) * FDGDL_SP + SPmort * FDM_SP;
        
-    
+  /*  
 
 	fprintf(llogfp, "%d, spGRAZEinfo[DRinv_id] = %.17e\n", sp_id, spGRAZEinfo[DRinv_id]);   
     fprintf(llogfp, "%d, spGRAZEinfo[DLinv_id] = %.17e\n",sp_id,  spGRAZEinfo[DLinv_id]); 
 	
-	
+	*/
 	/* Return the final growth, waste etc values */
 	spGRAZEinfo[PBinv_id] = SPgrazePB;
 	spGRAZEinfo[BBinv_id] = SPgrazeBB;

@@ -113,6 +113,8 @@ void WeightedAvg(MSEBoxModel *bm)
 	int cohort, bid, pid, nid;
 	int c, r;
 
+	//double dz = -1; //REMOVE
+
 	/* Update the array */
 	switch(bm->eweLinkModule->convertPRMS.spacehandling){
 		case WEIGHTED_AVERAGE:
@@ -232,7 +234,7 @@ void WeightedAvg(MSEBoxModel *bm)
 			for(fgIndex = 0; fgIndex < bm->K_num_physiochem; fgIndex++){
 			/* For physical and chemical properties	*/
 				if(PhysioChemArray[fgIndex].isExported == TRUE){
-					nid = PhysioChemArray[fgIndex].totTracers;
+					nid = *PhysioChemArray[fgIndex].totTracers; /* Get the tracer index pointed to by the totTracers pointer */
 					switch(PhysioChemArray[fgIndex].exportType){
 						case TYPE_NUTRIENTS:  /* Create nutrient array */
 							for(b=0; b<bm->nbox; b++){ 
