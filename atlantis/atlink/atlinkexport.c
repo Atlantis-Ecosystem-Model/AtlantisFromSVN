@@ -89,7 +89,7 @@ void LoadCoversionParameters(MSEBoxModel *bm)
 	int b=0, r=0, c=0, nr=0, nc=0;
 	int l;
 	double area;
-	//double xxx = -1, yyy = -1; //REMOVE
+	double xxx = -1, yyy = -1; //REMOVE
 	
 	
 	initialiseLinkModule(bm);

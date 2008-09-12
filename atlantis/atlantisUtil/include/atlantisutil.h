@@ -196,7 +196,24 @@ typedef struct {
 }invertTypesStruct;
 
 	
+/**
+ *  The structure that is used to store information about each functional group
+ *  in the model.
+ */
+typedef struct {
+    double **SPeat;
+}AgeStructuredBiomassStruct;
+    
+    
+    
+typedef struct {
+    double *SPeat;
+}AgeStructuredStruct;
+        
 
+typedef struct {
+    double *SPeat;
+}BiomassStruct;
 
 /*********************************************************************\\**
  * \struct
@@ -284,6 +301,16 @@ typedef struct {
     /* Primary Producer values */
     double secondNutrient;
     int         secondNutrientTracerIndex;
+    
+    /* Co-efficents */
+    double PelagicBactCoeff[3]; // There will be a value per habitat for each group.
+    double SedBactCoeff[3]; // There will be a value per habitat for each group.
+    
+    double DetCoeff[3]; // There will be a value per habitat for each group. 
+  //  double LabDetCoeff[3]; // There will be a value per habitat for each group. 
+    double sedDetCoeff[3]; // There will be a value per habitat for each group.
+   
+    
 }InvertProps;
 
 
@@ -349,7 +376,9 @@ typedef struct {
     int isExported;
     int isImported;
     DATA_TYPES exportType;
-
+    
+    /* Not sure if this will work but hopefully i will be able to cast the group type structures to this pointer */
+    void *groupTypeProperties;
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

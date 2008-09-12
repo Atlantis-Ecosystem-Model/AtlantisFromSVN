@@ -314,6 +314,19 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 		}
         
        FunctGroupArray[i].processProps =  (ProcessProps *)malloc(sizeof(ProcessProps));
+       
+//       switch(FunctGroupArray[i].groupType){
+//            case AGE_STRUCTURED:
+//                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(AgeStructuredStruct));
+//               ( (*AgeStructuredStruct)FunctGroupArray[i].groupTypeProperties) = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+//                break;
+//            case AGE_STRUCTURED_BIOMASS:
+//                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(AgeStructuredBiomassStruct));
+//                break;
+//            case BIOMASS:
+//                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(BiomassStruct));
+//                break;        
+//       }
 	}
 
 	if(debug)
