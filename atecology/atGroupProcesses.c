@@ -15,6 +15,7 @@
 #include <regExUtil.h>
 #include <atlantisutil.h>
 
+
 /***************************************************************************//*
  *
  *
@@ -178,9 +179,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int gui
 		default:
 			quit("Process type %d not recognised.\n", processType);
 
-		}
-    
-        
+		}   
     }        
 }
 
@@ -253,11 +252,10 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 	int processGuild = guild;    
 	double DL_DRSplit = FDL_wc;
 	int feed_while_spawn = 1;
-	int    globalEaten = TRUE;
-	int    callFish = TRUE;
+//	int    globalEaten = TRUE;
 	int			sp;
 	double		avail_fishfood = 0;
-	double		grazeFISH = 0.0;
+	//double		grazeFISH = 0.0;
 	int spawn_now = 0;
 	double PB_scale = p_PBwc;
 	double BB_scale = 0.0;
@@ -281,21 +279,29 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
     BC = tracerArray[FunctGroupArray[BCguild_id].totNTracers[0]];
     DC = tracerArray[FunctGroupArray[DCguild_id].totNTracers[0]];
 	MB = tracerArray[FunctGroupArray[MBguild_id].totNTracers[0]];
+    
+    DL = em->localTracer[FunctGroupArray[DLguild_id].totNTracers[0]];
+    DR = em->localTracer[FunctGroupArray[DRguild_id].totNTracers[0]];
+    DLsed = em->localSed[FunctGroupArray[DLguild_id].totNTracers[0]];
+    DRsed = em->localSed[FunctGroupArray[DRguild_id].totNTracers[0]];
+                
 
 	initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
 	E2_sp = bm->SP_prms[processGuild][E1_id];
 	E3_sp = bm->SP_prms[processGuild][E3_id];
 	E4_sp = bm->SP_prms[processGuild][E4_id];
-
-	if(guild == ZMguild_id || guild == ZSguild_id){
-		callFish = FALSE;
-		globalEaten = FALSE;
-	}
-	if(guild == ZLguild_id){
-		globalEaten = TRUE;
-		callFish = FALSE;
-	}
-	
+    
+    bact_DL = em->PB_DL * FunctGroupArray[guild].invertProps->PelagicBactCoeff[processType];
+    bact_DR = em->PB_DR  * FunctGroupArray[guild].invertProps->PelagicBactCoeff[processType];
+    sedbact_DL = em->BB_DL * FunctGroupArray[guild].invertProps->SedBactCoeff[processType];
+    sedbact_DR = em->BB_DR * FunctGroupArray[guild].invertProps->SedBactCoeff[processType];
+    
+    DL = DL * FunctGroupArray[guild].invertProps->DetCoeff[processType];
+    DR = DR  * FunctGroupArray[guild].invertProps->DetCoeff[processType];
+    DLsed = DLsed * FunctGroupArray[guild].invertProps->sedDetCoeff[processType];
+    DRsed = DRsed* FunctGroupArray[guild].invertProps->sedDetCoeff[processType];
+    
+   
 	if(FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS){
 		processGuild = FunctGroupArray[guild].ageGroupGuilds[cohort];
 		DL_DRSplit = FDL_benth;
@@ -308,37 +314,17 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
         if( (int)(bm->SP_prms[guild][predcase_id]) == 3 )  
             quit("Invalid predcase for %s\n", bm->spNAME[guild]);
             
-        /* All other feeding regimes */
-                    
+        /* All other feeding regimes */                    
 		switch(processType)
 		{
 			case WC:
-				bact_DL = em->PB_DL;
-				bact_DR = em->PB_DR;
-				sedbact_DL = 0.0;
-				sedbact_DR = 0.0;
-				DL = tracerArray[FunctGroupArray[DLguild_id].totNTracers[0]];
-				DR = tracerArray[FunctGroupArray[DRguild_id].totNTracers[0]];
 				eatBiomass = initialBiomass;
 
 				break;
 			case SED:
-				callFish = FALSE;
                 addGrazeInfo = FALSE;
-
-				if(FunctGroupArray[guild].diagTol < 2)
-					globalEaten = FALSE;
-				
-				
 				DL_DRSplit = FDL_benth;
-				bact_DL = 0.0;
-				bact_DR = 0.0;
-				sedbact_DL = em->BB_DL;
-				sedbact_DR = em->BB_DR;
-                
-				DLsed = tracerArray[FunctGroupArray[DLguild_id].totNTracers[0]];
-				DRsed = tracerArray[FunctGroupArray[DRguild_id].totNTracers[0]];
-
+             
 				if( FunctGroupArray[guild].invertProps->flagLim)
 					eatBiomass = max(small, initialBiomass * (1.0 - initialBiomass / (FunctGroupArray[guild].invertProps->max * (area_flat + area_soft) + small)));
 				else
@@ -354,9 +340,6 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 
 			case EPIFAUNA:
 				initialBiomass = em->localTracer[FunctGroupArray[guild].totNTracers[cohort]];
-				DL = em->localTracer[FunctGroupArray[DLguild_id].totNTracers[0]];
-				DR = em->localTracer[FunctGroupArray[DRguild_id].totNTracers[0]];
-             
                 
                 BD = em->localSed[FunctGroupArray[BDguild_id].totNTracers[0]];
                 BC = em->localSed[FunctGroupArray[BCguild_id].totNTracers[0]];
@@ -365,26 +348,16 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 				sDLscale = min(1,k_refsDL/(DLsed+small));
 
 				if(FunctGroupArray[guild].diagTol == 2 && it_count == 1)
-				{
-					globalEaten = TRUE;
+                {
                     E2_sp = 0.0;
 					spawn_now = (int)(bm->SP_prms[guild][spawn_now_id]);
 					
 				}
 				eatBiomass = initialBiomass;
-				bact_DL = em->PB_DL;
-				bact_DR = em->PB_DR;
-				sedbact_DL = 0.0;
-				sedbact_DR = 0.0;
 
 				if(guild == PWNguild_id){
-					DLsed = em->localSed[FunctGroupArray[DLguild_id].totNTracers[0]];
-					DRsed = em->localSed[FunctGroupArray[DRguild_id].totNTracers[0]];
-					DLsed = DLsed * sDLscale;
-				
-
-					sedbact_DL = em->BB_DL;
-					sedbact_DR = em->BB_DR;
+					DLsed = DLsed * sDLscale;				
+                    
 					PB_scale = p_PBben;
 					BB_scale = FunctGroupArray[guild].invertProps->availBB * p_BBben;
 					mL_other = 0;
@@ -400,30 +373,28 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
             if((int)(bm->SP_prms[guild][spawn_now_id] == TRUE))
                 mat_pcnt = INVpopratio[FunctGroupArray[guild].spawnID][juv_id][adult_id];
         }                 
-		
-		if(callFish == TRUE){
-			Avail_Fish(bm, llogfp, processGuild, cohort, FunctGroupArray[processGuild].invertProps->sn, &avail_fishfood, VERTinfo);
-			PREYinfo[availfish_id] = avail_fishfood;
-		}
+	
+        Avail_Fish(bm, llogfp, processGuild, cohort, FunctGroupArray[processGuild].invertProps->sn, &avail_fishfood, VERTinfo);
+		PREYinfo[availfish_id] = avail_fishfood; 
 
-		Eat(bm, llogfp, (int)bm->SP_prms[processGuild][predcase_id], processGuild, cohort, eatBiomass, FunctGroupArray[processGuild].invertProps->SP_C*hO_BO, FunctGroupArray[processGuild].invertProps->mum, 
+		Eat(bm, llogfp, (int)bm->SP_prms[processGuild][predcase_id], processGuild, cohort, eatBiomass, 
+            FunctGroupArray[processGuild].invertProps->SP_C*hO_BO, FunctGroupArray[processGuild].invertProps->mum, 
 			bm->SP_prms[processGuild][KL_id], bm->SP_prms[processGuild][KU_id],
 			FunctGroupArray[processGuild].invertProps->vl, FunctGroupArray[processGuild].invertProps->ht, bm->SP_prms[processGuild][E1_id],
 			E2_sp, E3_sp, E4_sp, eat_KDEP_sp, feed_while_spawn, spawn_now, 
 			mat_pcnt, PREYinfo, GRAZEinfo);
 
-		if(callFish == TRUE){
-			grazeFISH = GRAZEinfo[availfish_id];
-			Partition_grazed_fish(bm, processGuild, cohort, FunctGroupArray[processGuild].invertProps->sn, avail_fishfood, grazeFISH, VERTinfo, llogfp);
-		}
+	   Partition_grazed_fish(bm, processGuild, cohort, FunctGroupArray[processGuild].invertProps->sn, avail_fishfood, GRAZEinfo[availfish_id], VERTinfo, llogfp);
 		
 		for(sp=0; sp<nprey_id; sp++){
 			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
+            
 			if(addGrazeInfo == TRUE){
 				if(sp < DLinv_id || sp == MBwcinv_id)
 					FunctGroupArray[processGuild].processProps->GrazeLive += GRAZEinfo[sp];
 			}
-			if(globalEaten == TRUE){
+            
+			if(FunctGroupArray[guild].diagTol == 2 && it_count == 1){
 				if(FunctGroupArray[guild].invert_type == CEP)
                      bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
                 else
@@ -431,9 +402,8 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
             }
 		}
 
-		if(globalEaten == TRUE && processType == SED)
+		if(FunctGroupArray[guild].diagTol == 2 && it_count == 1 && processType == SED)
 			FunctGroupArray[guild].processProps->GrazeLive += GRAZEinfo[DCsedinv_id];
-
 
 		Invert_Activities(bm, llogfp, processGuild, initialBiomass, bm->SP_prms[processGuild][E1_id], 
 						bm->SP_prms[processGuild][E3_id], bm->SP_prms[processGuild][E4_id], bact_DL, bact_DR,
@@ -451,7 +421,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
             bm->DetritusProd[wc_id][DRdet_id] += FunctGroupArray[processGuild].invertProps->prodnDR;
             bm->NutsProd[wc_id][NH_id] += FunctGroupArray[processGuild].invertProps->releaseNH;
         
-            if(globalEaten == TRUE){
+           if(FunctGroupArray[guild].diagTol == 2 && it_count == 1){
                 bm->INVERT_PREYeatenGlobal[wc_id][PBinv_id] += GRAZEinfo[PBinv_id];
                 bm->DetritusLostGlobal[wc_id][wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
                 bm->DetritusLostGlobal[wc_id][wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
@@ -474,7 +444,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
             bm->DetritusProd[sed_id][DRdet_id] += FunctGroupArray[processGuild].invertProps->prodnDR;
             bm->NutsProd[sed_id][NH_id] += FunctGroupArray[processGuild].invertProps->releaseNH;
 
-            if(globalEaten == TRUE){
+            if(FunctGroupArray[guild].diagTol == 2 && it_count == 1){
                 /* Update global fluxes */
                 bm->INVERT_PREYeatenGlobal[sed_id][BBinv_id] += GRAZEinfo[BBinv_id];
                 bm->DetritusLostGlobal[sed_id][sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
@@ -526,7 +496,6 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
     }
     return TRUE;
 }
-
 
 /*
  *  NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]] = ZSgrowth - ZSmortality - bm->INVERT_PREYeaten[ZSinv_id];

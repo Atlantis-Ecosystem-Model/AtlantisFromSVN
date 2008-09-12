@@ -218,34 +218,7 @@ Light							IRR	W m-2
 #include <regex.h>
 #include <regExUtil.h>
 #include <atlantisutil.h>
-
 #include "atbiolUtil.h"
-
-void setFStat(MSEBoxModel *bm, double *FstatPool, int fgIndex)
-{
-	int cohort;
-	for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
-	{
-		FstatPool[FunctGroupArray[fgIndex].CatchTracers[cohort]] += bm->FCcaught[fgIndex][cohort] * sec_in_tsz;
-		FstatPool[FunctGroupArray[fgIndex].DiscardTracers[cohort]] += bm->FCdiscard[fgIndex][cohort] * sec_in_tsz;
-	}
-}
-
-double getAreaHab(MSEBoxModel *bm, int guild, int cohort)
-{
-	double sp_likeREEF, sp_likeFLAT, sp_likeSOFT;
-	double area_hab;
-
-	sp_likeREEF = bm->HABITATlike[guild][cohort][REEFcover_id];
-	sp_likeFLAT = bm->HABITATlike[guild][cohort][FLATcover_id];
-	sp_likeSOFT = bm->HABITATlike[guild][cohort][SOFTcover_id];
-
-	area_hab = sp_likeREEF * area_reef * BED_scale[reef_id] + 
-		sp_likeFLAT * area_flat * BED_scale[flat_id] + 
-		sp_likeSOFT * area_soft * BED_scale[soft_id];
-
-	return area_hab;
-}
 
 /***************************************************************************//*
  *
@@ -331,83 +304,6 @@ void initialiseEcologyArrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it
 	}
 }
 
-/***************************************************************************//*
- * 
- * \brief Function used to update the catch and discard arrays.
- * 
- * 
- * ***************************************************************************/
-void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep, 
-		int nz, double tracerValue, double *dead, double *globalDead, double divideValue, double multValue)
-{
-    double tracertoDL;
-    double dummy;
-    int flagimposecatch, guildcat, flag_sp;
-    int nf;
-   
-    flagimposecatch = (int)(bm->SP_prms[guild][flagimpose_id]);
-    guildcat = bm->SPtoCATid[guild];
-    flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-
-    if(flag_sp && ((tracerValue > bm->min_pool) || flagimposecatch)){
-        Fishing_And_Bycatch(bm, llogfp, guild, cohort, tracerValue, 0.0, 1.0, bm->FishingResults, 
-            &dummy, &tracertoDL, maxdeep, totaldeep, nz);
-
-        *dead = 0.0;
-        for(nf=0; nf<bm->K_num_fisheries; nf++){
-            if(nf != recfish_id){
-                bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
-            } else {
-                bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
-            }
-       
-            bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
-            
-            *dead += (bm->FishingResults[nf][Catch_result_id] * multValue / (bm->cell_vol * bm->dt));
-            *dead += (bm->FishingResults[nf][Discards_result_id]  * multValue / (bm->cell_vol * bm->dt));   
-        }
-
-        bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += tracertoDL / divideValue; 
-    }
-    else {
-        *dead = 0.0;
-    }
-
-    if(globalDead != NULL)
-        *globalDead = *dead;
-}
-/***************************************************************************//*
- *
- *
- *
- *
- *
- *****************************************************************************/
-void doPrimaryProduction(MSEBoxModel *bm, int guild, int lim_case, double biomass, 
-			double DIN, double NH, double NO, double Si, double Fe, double IRR, FILE *llogfp)
-{
-	int flag_sp;
-
-    flag_sp = (int)(bm->SP_prms[guild][flag_id]);
-    if(flag_sp){		
-		Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0, biomass, DIN, NH, NO, Si,
-            Fe, IRR, 1.0, 0, 0, 0);
-
-	
-		bm->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].invertProps->uptakeNH;
-        bm->NutsLost[wc_id][NO_id] += FunctGroupArray[guild].invertProps->uptakeNO;
-        bm->NutsLost[wc_id][Si_id] += FunctGroupArray[guild].invertProps->uptakeSi;
-        bm->NutsLost[wc_id][Fe_id] += FunctGroupArray[guild].invertProps->uptakeFe;
-        bm->DetritusProd[wc_id][DLdet_id] += FunctGroupArray[guild].invertProps->lysis;
-
-        FunctGroupArray[guild].invertProps->chl = biomass;
-
-        /* Diagnostic information storage */
-        bm->DebugInfo[guild][wc_id][DiagnostNH_id] = -FunctGroupArray[guild].invertProps->uptakeNH;
-        bm->DebugInfo[guild][wc_id][DiagnostDL_id] = FunctGroupArray[guild].invertProps->lysis;
-
-    } 
-}
 /*************************************************************************//*
  *  This module describes the local rate of change of Tracers due to 
  *  biogeochemical processes in the water column. 

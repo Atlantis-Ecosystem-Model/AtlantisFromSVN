@@ -113,7 +113,7 @@ void WeightedAvg(MSEBoxModel *bm)
 	int cohort, bid, pid, nid;
 	int c, r;
 
-	//double dz = -1; //REMOVE
+	double dz = -1; //REMOVE
 
 	/* Update the array */
 	switch(bm->eweLinkModule->convertPRMS.spacehandling){

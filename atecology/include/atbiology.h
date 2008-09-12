@@ -233,6 +233,11 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double d
 void  WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
 void  EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
 
+void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep, 
+        int nz, double tracerValue, double *dead, double *globalDead, double divideValue, double multValue);
+void setFStat(MSEBoxModel *bm, double *FstatPool, int fgIndex); 
+double getAreaHab(MSEBoxModel *bm, int guild, int cohot);       
+        
 /* Vertebrate prototypes */
 void  Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *availcatch, double ***SP, FILE *llogfp);
 void  Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht);
