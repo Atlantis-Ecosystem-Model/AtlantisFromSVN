@@ -38,10 +38,15 @@
  *					aging and migration
  */
 
-#define	UINT		unsigned int
+
 #define TRUE		1
 #define FALSE		0
-#define	BOOL		UINT
+
+#ifndef _WIN32
+	#define	UINT		unsigned int
+	#define BOOL  UINT
+#endif
+
 
 /**************************************************************************************
 Local Modelling variables

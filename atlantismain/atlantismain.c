@@ -142,6 +142,8 @@ int main(int argc, char *argv[]) {
 ////	getBiomass("PL", biomass, 100, 100);
 //	quit("");
 
+	sayHello(0, NULL);
+	quit("");
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
     

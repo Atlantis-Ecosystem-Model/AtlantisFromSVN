@@ -33,6 +33,7 @@ int getProperties(char *species, double **values, int numRows, int numColumns);
 int runModel(void);
 int setupEwECommunication(void);
 int TestLocal(void);
+void sayHello(int argc, char **argv);
  
 
 #endif /*ATCOMMS_H_*/
