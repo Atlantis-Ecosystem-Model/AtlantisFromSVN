@@ -35,8 +35,10 @@
  *				Removed all the now un-used variables.
  */
 
-#define	UINT		unsigned int
-#define	BOOL		UINT
+#ifndef _WIN32
+	#define	UINT		unsigned int
+	#define BOOL  UINT
+#endif
 
 /******************************************************************
 Modelling variables for control of processes within the model

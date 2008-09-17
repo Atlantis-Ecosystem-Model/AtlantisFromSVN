@@ -55,8 +55,10 @@
  *
  */
 
-#define	UINT		unsigned int
-#define	BOOL		UINT
+#ifndef _WIN32
+	#define	UINT		unsigned int
+	#define BOOL  UINT
+#endif
 
 #include "atecologyModule.h"
 #include <sjwlib.h>

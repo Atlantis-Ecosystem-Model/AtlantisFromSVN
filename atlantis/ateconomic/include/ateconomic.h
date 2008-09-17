@@ -6,8 +6,10 @@
  *   Revisions: 27/10/2004 Created the file
  *
  */
-#define	UINT		unsigned int
-#define	BOOL		UINT
+#ifndef _WIN32
+	#define	UINT		unsigned int
+	#define BOOL  UINT
+#endif
 
 #define linPI_id    0
 #define idd_id		1

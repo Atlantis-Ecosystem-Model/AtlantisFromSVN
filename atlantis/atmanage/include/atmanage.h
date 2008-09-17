@@ -29,8 +29,11 @@
  *				16/04/2008 Bec Gorton
  *					Removed the tracers from this file and moved them into atTracer.h
  */
-#define	UINT		unsigned int
-#define BOOL  UINT
+
+#ifndef _WIN32
+	#define	UINT		unsigned int
+	#define BOOL  UINT
+#endif
 
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
