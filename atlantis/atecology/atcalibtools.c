@@ -591,15 +591,28 @@ void testEpiBalance(double *Y, double yc, char *str)
 {
   double testsum;
 
-  testsum = Y[Seagrass_N_i];
-  testsum += Y[Macroalgae_N_i];
-  testsum += Y[Filter_Shallow_N_i];
-  testsum += Y[Filter_Deep_N_i];
-  testsum += Y[Filter_Other_N_i];
-  testsum += Y[Macrobenth_Shallow_N_i];
-  testsum += Y[Macrobenth_Deep_N_i];
-  testsum += Y[Megazoobenthos_N_i];
-  testsum += Y[Benthic_grazer_N_i];
+
+//
+//     testsum = Y[FunctGroupArray[SGguild_id].totNTracers[0]]; //Y[Seagrass_N_i];
+//  testsum += Y[FunctGroupArray[MAguild_id].totNTracers[0]]; //Y[Macroalgae_N_i];
+//  testsum += Y[Filter_Shallow_N_i];
+//  testsum += Y[Filter_Deep_N_i];
+//  testsum += Y[Filter_Other_N_i];
+//  testsum += Y[Macrobenth_Shallow_N_i];
+//  testsum += Y[Macrobenth_Deep_N_i];
+//  testsum += Y[Megazoobenthos_N_i];
+//  testsum += Y[Benthic_grazer_N_i];
+  
+  
+  testsum = Y[FunctGroupArray[SGguild_id].totNTracers[0]]; //Y[Seagrass_N_i];
+  testsum += Y[FunctGroupArray[MAguild_id].totNTracers[0]]; //Y[Macroalgae_N_i];
+  testsum += Y[FunctGroupArray[BFSguild_id].totNTracers[0]];
+  testsum += Y[FunctGroupArray[BFDguild_id].totNTracers[0]];
+  testsum += Y[FunctGroupArray[BFFguild_id].totNTracers[0]];
+  testsum += Y[FunctGroupArray[BFSguild_id].totNTracers[0]];
+  testsum += Y[FunctGroupArray[BMDguild_id].totNTracers[0]];
+  testsum += Y[FunctGroupArray[BMLguild_id].totNTracers[0]];
+  testsum += Y[FunctGroupArray[BGguild_id].totNTracers[0]];
 
   if (fabs(testsum+yc) > 10.0e-8) 
      quit("Error in model balance for %s: %e != %e\n",str, testsum, yc);

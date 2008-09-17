@@ -30,6 +30,7 @@
 #include "atbiology.h"
 
 extern Namelist *trnamelist;
+extern Namelist  *epinamelist;
 //extern Namelist  *diagnamelist;
 
 /**
@@ -371,6 +372,95 @@ void buildTracerArray(MSEBoxModel *bm)
 void buildfstatnamelist(MSEBoxModel *bm)
 {
 	
+}
+
+/**
+ * \brief Build the EPI tracer array based on the values loaded from the functional group input file.
+ * 
+ * 
+ */
+
+/*
+ * 
+Namelist  epinamelist[] = {
+    {"Macroalgae_N", &Macroalgae_N_i, 0, 1, 1},
+    {"Seagrass_N", &Seagrass_N_i, 0, 1, 1},
+    {"Filter_Shallow_N", &Filter_Shallow_N_i, 0, 1, 1},
+    {"Filter_Deep_N", &Filter_Deep_N_i, 0, 1, 1},
+    {"Filter_Other_N", &Filter_Other_N_i, 0, 1, 1},
+    {"Macrobenth_Shallow_N", &Macrobenth_Shallow_N_i, 0, 2, 1},
+    {"Macrobenth_Deep_N", &Macrobenth_Deep_N_i, 0, 2, 1},
+    {"Megazoobenthos_N", &Megazoobenthos_N_i, 0, 2, 1},
+    {"Benthic_grazer_N", &Benthic_grazer_N_i, 0, 2, 1},
+    {"Macroalgae_Cover", &Macroalgae_Cover_i, 1, 0, 0},
+    {"Seagrass_Cover", &Seagrass_Cover_i, 1, 0, 0},
+    {"MicroPB_Cover", &MicroPB_Cover_i, 1, 0, 0},
+    {"Filter_Shallow_Cover", &Filter_Shallow_Cover_i, 1, 0, 0},
+    {"Filter_Deep_Cover", &Filter_Deep_Cover_i, 1, 0, 0},
+    {"Filter_Other_Cover", &Filter_Other_Cover_i, 1, 0, 0},
+    {
+    */
+void buildEPInameList(MSEBoxModel *bm)
+{
+    char str[100];
+    int size= 1;
+    int fgIndex;    
+    int index = 0;
+    
+    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+        if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
+            // add the totNTracers
+            if(FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0){
+                size += 1;
+                
+                if(FunctGroupArray[fgIndex].isCover == TRUE)
+                    size += 1;
+            }
+        }
+    }
+    epinamelist = (Namelist  *)malloc(size * sizeof(Namelist));
+    
+    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+        if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
+            // add the totNTracers
+            if(FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0){
+                
+
+                if(fgIndex != MBguild_id){
+                    sprintf(str, "%s_N", FunctGroupArray[fgIndex].diagName);
+                
+                    addTracerToArray(&epinamelist, 
+                        index++, 
+                        str,
+                        &FunctGroupArray[fgIndex].totNTracers[0],
+                        0,
+                        FunctGroupArray[fgIndex].diagTol,
+                        1
+                        );
+                }
+            }
+                    
+                
+                if(FunctGroupArray[fgIndex].isCover == TRUE){
+                    sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].diagName);
+                    
+                    addTracerToArray(&epinamelist, 
+                        index++, 
+                        str,
+                        &FunctGroupArray[fgIndex].CoverTracer,
+                        1,
+                        0,
+                        0
+                        );
+                    
+                
+            }
+        }
+    }
+    
+                
+    addTracerToArray(&epinamelist, index++,NULL, NULL, 0, 0, 0);
+    
 }
 
 void addToDInfo

@@ -39,6 +39,10 @@
 
 					17/11/2004 Replaced use of read in preferences with call to
 					operating model feeding parameter arrays
+                    
+                    12/09/2008 Bec Gorton
+                    Moved the species eat array data SPeat into the functional group array for 
+                    each group.
 
 *********************************************************************/
 
@@ -489,6 +493,7 @@ vertebrate group and then the detritus groups. Note: for vertebrates there
 is a diet entry for adults and another for juveniles
 */
 {
+    int sp;
     int i = 0, j = 0, prey = 0, stage = 0, ix = 0;
 
 	/* Initialise */
@@ -498,7 +503,8 @@ is a diet entry for adults and another for juveniles
 
 	/* Consumer diets */
 	for(j=0; j<bm->K_num_tot_assess; j++){
-		prey = SPmappreyid[j];
+		prey = SPmappreyid[j]; // Get the guild.
+        
 		if(j >= FPLeatj_id && j < DLpred_id){
 			ix = (j - FPLeatj_id) / 2;
 			if(ix - floor(ix) < 0.4 ){ 
@@ -582,6 +588,12 @@ is a diet entry for adults and another for juveniles
 			dietpref[WHTeatj_id][j] = bm->pSPVERTeat[WHT_id][prey][0][stage];
 			dietpref[WHTeata_id][j] = bm->pSPVERTeat[WHT_id][prey][1][stage];
 		} else {
+//            //TODO: there must be a better way of doing this.
+//            for(sp = FPLeatj_id; sp <= WDGeata_id; sp++)
+//            {
+//                dietpref[sp][j] = bm->pSPeat[SPpreyid[sp]][prey];
+//            }                
+       
 			dietpref[FPLeatj_id][j] = bm->pSPeat[FPL_id][prey];
 			dietpref[FPLeata_id][j] = bm->pSPeat[FPL_id][prey];
 			dietpref[FPOeatj_id][j] = bm->pSPeat[FPO_id][prey];

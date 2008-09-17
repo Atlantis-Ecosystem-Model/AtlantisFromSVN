@@ -980,51 +980,100 @@ void MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *
 			fluxnum = 2;
 		}
 		
-		if(fabs(epiNETFLUX[Seagrass_N_i]) > maxflux) {
-			ans = Seagrass_N_i;
-			maxflux = epiNETFLUX[Seagrass_N_i];
-			fluxnum = 3;
-		}
-		if(fabs(epiNETFLUX[Macroalgae_N_i]) > maxflux) {
-			ans = Macroalgae_N_i;
-			maxflux = epiNETFLUX[Macroalgae_N_i];
-			fluxnum = 3;
-		}
-		if(fabs(epiNETFLUX[Macrobenth_Shallow_N_i]) > maxflux) {
-			ans = Macrobenth_Shallow_N_i;
-			maxflux = epiNETFLUX[Macrobenth_Shallow_N_i];
-			fluxnum = 3;
-		}
-		if(fabs(epiNETFLUX[Megazoobenthos_N_i]) > maxflux) {
-			ans = Megazoobenthos_N_i;
-			maxflux = epiNETFLUX[Megazoobenthos_N_i];
-			fluxnum = 3;
-		}
-		if(fabs(epiNETFLUX[Macrobenth_Deep_N_i]) > maxflux) {
-			ans = Macrobenth_Deep_N_i;
-			maxflux = epiNETFLUX[Macrobenth_Deep_N_i];
-			fluxnum = 3;
-		}
-		if(fabs(epiNETFLUX[Benthic_grazer_N_i]) > maxflux) {
-			ans = Benthic_grazer_N_i;
-			maxflux = epiNETFLUX[Benthic_grazer_N_i];
-			fluxnum = 3;
-		}
-		if(fabs(epiNETFLUX[Filter_Shallow_N_i]) > maxflux) {
-			ans = Filter_Shallow_N_i;
-			maxflux = epiNETFLUX[Filter_Shallow_N_i];
-			fluxnum = 3;
-		}
-		if(fabs(epiNETFLUX[Filter_Deep_N_i]) > maxflux) {
-			ans = Filter_Deep_N_i;
-			maxflux = epiNETFLUX[Filter_Deep_N_i];
-			fluxnum = 3;
-		}
-		if(fabs(epiNETFLUX[Filter_Other_N_i]) > maxflux) {
-			ans = Filter_Other_N_i;
-			maxflux = epiNETFLUX[Filter_Other_N_i];
-			fluxnum = 3;
-		}
+         
+         
+//		if(fabs(epiNETFLUX[Seagrass_N_i]) > maxflux) {
+//			ans = Seagrass_N_i;
+//			maxflux = epiNETFLUX[Seagrass_N_i];
+//			fluxnum = 3;
+//		}
+//		if(fabs(epiNETFLUX[Macroalgae_N_i]) > maxflux) {
+//			ans = Macroalgae_N_i;
+//			maxflux = epiNETFLUX[Macroalgae_N_i];
+//			fluxnum = 3;
+//		}
+//		if(fabs(epiNETFLUX[Macrobenth_Shallow_N_i]) > maxflux) {
+//			ans = Macrobenth_Shallow_N_i;
+//			maxflux = epiNETFLUX[Macrobenth_Shallow_N_i];
+//			fluxnum = 3;
+//		}
+//		if(fabs(epiNETFLUX[Megazoobenthos_N_i]) > maxflux) {
+//			ans = Megazoobenthos_N_i;
+//			maxflux = epiNETFLUX[Megazoobenthos_N_i];
+//			fluxnum = 3;
+//		}
+//		if(fabs(epiNETFLUX[Macrobenth_Deep_N_i]) > maxflux) {
+//			ans = Macrobenth_Deep_N_i;
+//			maxflux = epiNETFLUX[Macrobenth_Deep_N_i];
+//			fluxnum = 3;
+//		}
+//		if(fabs(epiNETFLUX[Benthic_grazer_N_i]) > maxflux) {
+//			ans = Benthic_grazer_N_i;
+//			maxflux = epiNETFLUX[Benthic_grazer_N_i];
+//			fluxnum = 3;
+//		}
+//		if(fabs(epiNETFLUX[Filter_Shallow_N_i]) > maxflux) {
+//			ans = Filter_Shallow_N_i;
+//			maxflux = epiNETFLUX[Filter_Shallow_N_i];
+//			fluxnum = 3;
+//		}
+//		if(fabs(epiNETFLUX[Filter_Deep_N_i]) > maxflux) {
+//			ans = Filter_Deep_N_i;
+//			maxflux = epiNETFLUX[Filter_Deep_N_i];
+//			fluxnum = 3;
+//		}
+//		if(fabs(epiNETFLUX[Filter_Other_N_i]) > maxflux) {
+//			ans = Filter_Other_N_i;
+//			maxflux = epiNETFLUX[Filter_Other_N_i];
+//			fluxnum = 3;
+//		}
+//        
+            if(fabs(epiNETFLUX[FunctGroupArray[SGguild_id].totNTracers[0]]) > maxflux) {
+            ans = FunctGroupArray[SGguild_id].totNTracers[0];
+            maxflux = epiNETFLUX[FunctGroupArray[SGguild_id].totNTracers[0]];
+            fluxnum = 3;
+        }
+        if(fabs(epiNETFLUX[FunctGroupArray[MAguild_id].totNTracers[0]]) > maxflux) {
+            ans = FunctGroupArray[MAguild_id].totNTracers[0];
+            maxflux = epiNETFLUX[FunctGroupArray[MAguild_id].totNTracers[0]];
+            fluxnum = 3;
+        }
+        if(fabs(epiNETFLUX[FunctGroupArray[BMSguild_id].totNTracers[0]]) > maxflux) {
+            ans = FunctGroupArray[BMSguild_id].totNTracers[0];
+            maxflux = epiNETFLUX[FunctGroupArray[BMSguild_id].totNTracers[0]];
+            fluxnum = 3;
+        }
+        if(fabs(epiNETFLUX[FunctGroupArray[BMLguild_id].totNTracers[0]]) > maxflux) {
+            ans = FunctGroupArray[BMLguild_id].totNTracers[0];
+            maxflux = epiNETFLUX[FunctGroupArray[BMLguild_id].totNTracers[0]];
+            fluxnum = 3;
+        }
+        if(fabs(epiNETFLUX[FunctGroupArray[BMDguild_id].totNTracers[0]]) > maxflux) {
+            ans = FunctGroupArray[BMDguild_id].totNTracers[0];
+            maxflux = epiNETFLUX[FunctGroupArray[BMDguild_id].totNTracers[0]];
+            fluxnum = 3;
+        }
+        if(fabs(epiNETFLUX[FunctGroupArray[BGguild_id].totNTracers[0]]) > maxflux) {
+            ans = FunctGroupArray[BGguild_id].totNTracers[0];
+            maxflux = epiNETFLUX[FunctGroupArray[BGguild_id].totNTracers[0]];
+            fluxnum = 3;
+        }
+        if(fabs(epiNETFLUX[FunctGroupArray[BFSguild_id].totNTracers[0]]) > maxflux) {
+            ans = FunctGroupArray[BFSguild_id].totNTracers[0];
+            maxflux = epiNETFLUX[FunctGroupArray[BFSguild_id].totNTracers[0]];
+            fluxnum = 3;
+        }
+        if(fabs(epiNETFLUX[FunctGroupArray[BFDguild_id].totNTracers[0]]) > maxflux) {
+            ans = FunctGroupArray[BFDguild_id].totNTracers[0];
+            maxflux = epiNETFLUX[FunctGroupArray[BFDguild_id].totNTracers[0]];
+            fluxnum = 3;
+        }
+        if(fabs(epiNETFLUX[FunctGroupArray[BFFguild_id].totNTracers[0]]) > maxflux) {
+            ans = FunctGroupArray[BFFguild_id].totNTracers[0];
+            maxflux = epiNETFLUX[FunctGroupArray[BFFguild_id].totNTracers[0]];
+            fluxnum = 3;
+        }
+        
 		break;
 	default:
 		quit("No such callerid defined for MaxFluxCheck - how did it get here?\n");
@@ -1430,15 +1479,29 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 		fprintf(llogfp,"Carrion N sedflux: %e\n", sedNETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
 		fprintf(llogfp,"DON sedflux: %e\n", sedNETFLUX[DON_i]);
 
-		fprintf(llogfp,"Seagrass N epiflux: %e\n", epiNETFLUX[Seagrass_N_i]);
-		fprintf(llogfp,"Macroalgae N epiflux: %e\n", epiNETFLUX[Macroalgae_N_i]);
-		fprintf(llogfp,"Shallow macrozoobenthos N epiflux: %e\n", epiNETFLUX[Macrobenth_Shallow_N_i]);
-		fprintf(llogfp,"Deep macrozoobenthos N epiflux: %e\n", epiNETFLUX[Macrobenth_Deep_N_i]);
-		fprintf(llogfp,"Megazoobenthos N epiflux: %e\n", epiNETFLUX[Megazoobenthos_N_i]);
-		fprintf(llogfp,"Benthic grazer N epiflux: %e\n", epiNETFLUX[Benthic_grazer_N_i]);
-		fprintf(llogfp,"Shallow benthic filter feeder: %e\n", epiNETFLUX[Filter_Shallow_N_i]);
-		fprintf(llogfp,"Other benthic filter feeder: %e\n", epiNETFLUX[Filter_Other_N_i]);
-		fprintf(llogfp,"Deep benthic filter feeder: %e\n", epiNETFLUX[Filter_Deep_N_i]);
+
+        
+//		fprintf(llogfp,"Seagrass N epiflux: %e\n", epiNETFLUX[Seagrass_N_i]);
+//		fprintf(llogfp,"Macroalgae N epiflux: %e\n", epiNETFLUX[Macroalgae_N_i]);
+//		fprintf(llogfp,"Shallow macrozoobenthos N epiflux: %e\n", epiNETFLUX[Macrobenth_Shallow_N_i]);
+//		fprintf(llogfp,"Deep macrozoobenthos N epiflux: %e\n", epiNETFLUX[Macrobenth_Deep_N_i]);
+//		fprintf(llogfp,"Megazoobenthos N epiflux: %e\n", epiNETFLUX[Megazoobenthos_N_i]);
+//		fprintf(llogfp,"Benthic grazer N epiflux: %e\n", epiNETFLUX[Benthic_grazer_N_i]);
+//		fprintf(llogfp,"Shallow benthic filter feeder: %e\n", epiNETFLUX[Filter_Shallow_N_i]);
+//		fprintf(llogfp,"Other benthic filter feeder: %e\n", epiNETFLUX[Filter_Other_N_i]);
+//		fprintf(llogfp,"Deep benthic filter feeder: %e\n", epiNETFLUX[Filter_Deep_N_i]);
+        
+        
+        fprintf(llogfp,"Seagrass N epiflux: %e\n", epiNETFLUX[FunctGroupArray[SGguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Macroalgae N epiflux: %e\n", epiNETFLUX[FunctGroupArray[MAguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Shallow macrozoobenthos N epiflux: %e\n", epiNETFLUX[FunctGroupArray[BMSguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Deep macrozoobenthos N epiflux: %e\n", epiNETFLUX[FunctGroupArray[BMDguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Megazoobenthos N epiflux: %e\n", epiNETFLUX[FunctGroupArray[BMLguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Benthic grazer N epiflux: %e\n", epiNETFLUX[FunctGroupArray[BGguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Shallow benthic filter feeder: %e\n", epiNETFLUX[FunctGroupArray[BFSguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Other benthic filter feeder: %e\n", epiNETFLUX[FunctGroupArray[BFFguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Deep benthic filter feeder: %e\n", epiNETFLUX[FunctGroupArray[BFDguild_id].totNTracers[0]]);
+        
 
 		for(kij=0; kij<bm->K_num_cohorts; kij++){
 			fprintf(llogfp,"Small planktivorous fish growth flux for cohort %d : %e\n", 
