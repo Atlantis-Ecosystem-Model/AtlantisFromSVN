@@ -98,8 +98,9 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	FILE *inputFP;
 	int j;
     int debug = FALSE;
-	int numExpectedTokens = 17;
+	int numExpectedTokens = 20;
 	int count = 0;
+    int habitatIndex;
 
 	printf("fileName = %s\n", fileName);
 	FunctGroupArray = (FunctionalGroupStruct *)malloc(sizeof(FunctionalGroupStruct) * bm->K_num_tot_sp);
@@ -226,8 +227,17 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			varStr = strtok ( NULL, seps );
 			FunctGroupArray[i].habitat_type = atoi(varStr);
             if(debug)
-               fprintf(llogfp, "FunctGroupArray[%d].habitat_type = %d\n", i, FunctGroupArray[i].habitat_type);            
-
+               fprintf(llogfp, "FunctGroupArray[%d].habitat_type = %d\n", i, FunctGroupArray[i].habitat_type);      
+                     
+            /* Get the habitat coefficent values*/
+            for(habitatIndex = WC; habitatIndex <= EPIFAUNA; habitatIndex++){
+                varStr = strtok ( NULL, seps );
+                FunctGroupArray[i].habitatCoeffs[habitatIndex] = atoi(varStr);
+                if(debug)
+                    fprintf(llogfp, "FunctGroupArray[%d].habitatCoeffs[%d] = %d\n", i, habitatIndex, FunctGroupArray[i].habitatCoeffs[habitatIndex]);     
+                
+            }     
+                       
 			//isHarvested
 			varStr = strtok ( NULL, seps );
 			FunctGroupArray[i].isHarvested = atoi(varStr);
@@ -315,18 +325,20 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
         
        FunctGroupArray[i].processProps =  (ProcessProps *)malloc(sizeof(ProcessProps));
        
-//       switch(FunctGroupArray[i].groupType){
-//            case AGE_STRUCTURED:
-//                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(AgeStructuredStruct));
-//               ( (*AgeStructuredStruct)FunctGroupArray[i].groupTypeProperties) = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-//                break;
-//            case AGE_STRUCTURED_BIOMASS:
-//                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(AgeStructuredBiomassStruct));
-//                break;
-//            case BIOMASS:
-//                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(BiomassStruct));
-//                break;        
-//       }
+       switch(FunctGroupArray[i].groupType){
+            case AGE_STRUCTURED:
+                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(AgeStructuredStruct));
+                ( (AgeStructuredStruct *)FunctGroupArray[i].groupTypeProperties)->SPeat = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+                break;
+            case AGE_STRUCTURED_BIOMASS:
+                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(AgeStructuredBiomassStruct));
+                 ( (AgeStructuredBiomassStruct *)FunctGroupArray[i].groupTypeProperties)->SPeat = AllocInit2DArrayDouble(bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
+                break;
+            case BIOMASS:
+                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(BiomassStruct));
+                 ( (BiomassStruct *)FunctGroupArray[i].groupTypeProperties)->SPeat = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+                break;        
+       }
 	}
 
 	if(debug)
@@ -402,15 +414,28 @@ void assignTracerArrays(MSEBoxModel *bm)
 //	FunctGroupArray[BCguild_id].totNTracers[0] = FunctGroupArray[BCguild_id].totNTracers[0];
 //
 //
-	FunctGroupArray[SGguild_id].totNTracers[0] = Seagrass_N_i;
-	FunctGroupArray[MAguild_id].totNTracers[0] = Macroalgae_N_i;
-	FunctGroupArray[BFSguild_id].totNTracers[0] = Filter_Shallow_N_i;
-	FunctGroupArray[BFFguild_id].totNTracers[0] = Filter_Other_N_i;
-	FunctGroupArray[BFDguild_id].totNTracers[0] = Filter_Deep_N_i;
-	FunctGroupArray[BGguild_id].totNTracers[0] = Benthic_grazer_N_i;
-	FunctGroupArray[BMSguild_id].totNTracers[0] = Macrobenth_Shallow_N_i;
-	FunctGroupArray[BMLguild_id].totNTracers[0] = Megazoobenthos_N_i;
-	FunctGroupArray[BMDguild_id].totNTracers[0] = Macrobenth_Deep_N_i;
+//	FunctGroupArray[SGguild_id].totNTracers[0] = Seagrass_N_i;
+//	FunctGroupArray[MAguild_id].totNTracers[0] = Macroalgae_N_i;
+//	FunctGroupArray[BFSguild_id].totNTracers[0] = Filter_Shallow_N_i;
+//	FunctGroupArray[BFFguild_id].totNTracers[0] = Filter_Other_N_i;
+//	FunctGroupArray[BFDguild_id].totNTracers[0] = Filter_Deep_N_i;
+//	FunctGroupArray[BGguild_id].totNTracers[0] = Benthic_grazer_N_i;
+//	FunctGroupArray[BMSguild_id].totNTracers[0] = Macrobenth_Shallow_N_i;
+//	FunctGroupArray[BMLguild_id].totNTracers[0] = Megazoobenthos_N_i;
+//	FunctGroupArray[BMDguild_id].totNTracers[0] = Macrobenth_Deep_N_i;
+//    
+//    
+//    FunctGroupArray[MAguild_id].CoverTracer = Macroalgae_Cover_i;
+//    FunctGroupArray[SGguild_id].CoverTracer = Seagrass_Cover_i;
+//    FunctGroupArray[MBguild_id].CoverTracer = MicroPB_Cover_i;
+//    FunctGroupArray[BFSguild_id].CoverTracer = Filter_Shallow_Cover_i;
+//    FunctGroupArray[BFDguild_id].CoverTracer = Filter_Deep_Cover_i;
+//    FunctGroupArray[BFFguild_id].CoverTracer = Filter_Other_Cover_i;
+    
+    printf("FunctGroupArray[SGguild_id].totNTracers[0] = %d\n", FunctGroupArray[SGguild_id].totNTracers[0]);
+    
+    
+    
 //
 //	FunctGroupArray[BBguild_id].totNTracers[0] = FunctGroupArray[BBguild_id].totNTracers[0];
 //	FunctGroupArray[BDguild_id].totNTracers[0] = FunctGroupArray[BDguild_id].totNTracers[0];
@@ -1231,14 +1256,17 @@ void outputTracerArrays(MSEBoxModel *bm, FILE *fp)
         }
         else
         {
-            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+            for(cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++){
                 fprintf(fp, "FunctGroupArray[%d].totNTracers = %d\n", i, FunctGroupArray[i].totNTracers[cohort]);
+            }
 
-            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+            for(cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++){
                 fprintf(fp, "FunctGroupArray[%d].prodnTracers = %d\n", i, FunctGroupArray[i].prodnTracers[cohort]);
+            }
 
-            for(cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+            for(cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++){
                 fprintf(fp, "FunctGroupArray[%d].GrazingTracers = %d\n", i, FunctGroupArray[i].GrazingTracers[cohort]);
+            }
 
         }
     }

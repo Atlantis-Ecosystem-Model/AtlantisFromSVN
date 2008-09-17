@@ -161,6 +161,12 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int gui
 			{
 				NH = em->localTracer[NH3_i];
 				NO = em->localTracer[NO3_i];
+                
+//                if(guild == MAguild_id){
+//                  printf("FunctGroupArray[guild].totNTracers[0] = %d\n", FunctGroupArray[guild].totNTracers[0]);
+//                   printf("initialBiomass = %e\n",initialBiomass);
+//                   quit("");
+//                }
 
 				area_hab = getAreaHab(bm, guild, 0);
 				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, em->DIN, NH, NO, 0, 0, 

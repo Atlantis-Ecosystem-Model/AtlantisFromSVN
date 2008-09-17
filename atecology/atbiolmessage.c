@@ -91,6 +91,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
 	double coverindx = 0, regtot = 0;
     int cohort, fgIndex;
+    double biomass;
 
     if (verbose > 0)
         printf("Doing TotalAbundance\n");
@@ -170,71 +171,113 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             nreg = bm->regID[ij];
             if ((!call_type && bm->boxes[ij].type != BOUNDARY) || (call_type && ij == bm->current_box)) {
                 for (k=0; k<bm->boxes[ij].nz; k++) {
-                    for (sp=0; sp<nvertsp; sp++) {  /* Vertebrates */
-                        if (bm->SP_prms[sp][flag_id]) {
-                            for (n=0; n<ncohorts; n++) {
+                    
+                     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+              
+                         switch(FunctGroupArray[sp].groupType){
+                                case AGE_STRUCTURED:
+                                    for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+                                        sn = FunctGroupArray[sp].structNTracers[n];
+                                        rn = FunctGroupArray[sp].resNTracers[n];
+                                        den = FunctGroupArray[sp].NumsTracers[n];
+                                        
+                                        biomass = (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
+                                        
+                                        bm->totbiom[sp] += biomass;
+                                        tot_SSB[sp] += bm->FSPB[sp][n]*biomass;
+                                        bm->reg_prop[sp][nreg] += biomass;
+                                    }
+                                    break;
+                                case AGE_STRUCTURED_BIOMASS:
+                                    for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+                                        pid = FunctGroupArray[sp].totNTracers[n];
+                                        biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+                                        
+                                        bm->totbiom[sp] += biomass;
+                                        bm->reg_prop[sp][nreg] += biomass;
+                                    }
+                                    break;
+                                 case BIOMASS:
+                                    pid = FunctGroupArray[sp].totNTracers[0];
+                                    if(sp != DRguild_id && sp != DLguild_id){
+                                        biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+                                    
+                                        bm->totbiom[sp] += biomass;
+                                        bm->reg_prop[sp][nreg] += biomass;
+                                    }
+                                    break;
+                         }
+                     }
+                
                                
-								sn = FunctGroupArray[sp].structNTracers[n];
-								rn = FunctGroupArray[sp].resNTracers[n];
-								den = FunctGroupArray[sp].NumsTracers[n];
-                                bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
-                                tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den]);
-                                bm->reg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
-                               
-                            }
-                        }
-                    }
-                    for (n=0; n<aCEP_id; n++) {	 /* Pelagic Invertebrates */
-                        pid = bm->PREYid[n];
-                        sid = 2*nvertsp + n;
-                        nid = bm->SPnid2guild[sid];
-                        bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                        bm->reg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                    }
-                    pid = bm->PREYid[PS_id];
-                    bm->totbiom[PSguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                    bm->reg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
-                    pid = bm->PREYid[DF_id];
-                    bm->totbiom[DFguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                    bm->reg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
-                    pid = bm->PREYid[PB_id];
-                    bm->totbiom[PBguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                    bm->reg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
-                    flag_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-                    if (flag_sp) {
-                        pid = bm->PREYid[jCEP_id];
-                        bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                        bm->reg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                    }
-
-                    flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
-                    if (flag_sp) {
-                        pid = bm->PREYid[aCEP_id];
-                        bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                        bm->reg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                    }
-
-                    flag_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
-                    if (flag_sp) {
-                        pid = bm->PREYid[jPWN_id];
-                        bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                        bm->reg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                    }
-
-                    flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
-                    if (flag_sp) {
-                        pid = bm->PREYid[aPWN_id];
-                        bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                        bm->reg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                    }
-
-                    pid = bm->PREYid[DC_id];			/* Discards from fisheries */
-                    bm->totbiom[DCguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                    bm->reg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
+                                
+                                    
+                                    
+//                    for (sp=0; sp<nvertsp; sp++) {  /* Vertebrates */
+//                        if (bm->SP_prms[sp][flag_id]) {
+//                            for (n=0; n<ncohorts; n++) {
+//                               
+//								sn = FunctGroupArray[sp].structNTracers[n];
+//								rn = FunctGroupArray[sp].resNTracers[n];
+//								den = FunctGroupArray[sp].NumsTracers[n];
+//                                bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
+//                                tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den]);
+//                                bm->reg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
+//                               
+//                            }
+//                        }
+//                    }
+//                    for (n=0; n<aCEP_id; n++) {	 /* Pelagic Invertebrates */
+//                        pid = bm->PREYid[n];
+//                        sid = 2*nvertsp + n;
+//                        nid = bm->SPnid2guild[sid];
+//                        bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                        bm->reg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                    }
+//                    pid = bm->PREYid[PS_id];
+//                    bm->totbiom[PSguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                    bm->reg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//
+//                    pid = bm->PREYid[DF_id];
+//                    bm->totbiom[DFguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                    bm->reg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//
+//                    pid = bm->PREYid[PB_id];
+//                    bm->totbiom[PBguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                    bm->reg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//
+//                    flag_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
+//                    if (flag_sp) {
+//                        pid = bm->PREYid[jCEP_id];
+//                        bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                        bm->reg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                    }
+//
+//                    flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
+//                    if (flag_sp) {
+//                        pid = bm->PREYid[aCEP_id];
+//                        bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                        bm->reg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                    }
+//
+//                    flag_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
+//                    if (flag_sp) {
+//                        pid = bm->PREYid[jPWN_id];
+//                        bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                        bm->reg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                    }
+//
+//                    flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
+//                    if (flag_sp) {
+//                        pid = bm->PREYid[aPWN_id];
+//                        bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                        bm->reg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                    }
+//
+//                    pid = bm->PREYid[DC_id];			/* Discards from fisheries */
+//                    bm->totbiom[DCguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//                    bm->reg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//
                     pid = NH3_i;			/* Water column DIN - use hardwired references as above and
 										beyond dynamic numbers used for prey elsewhere in the code */
                     nid = bm->DIN_id;
@@ -248,37 +291,83 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
                 }
                 
-                for (k=0; k<bm->boxes[ij].sm.nz; k++) {
-                    for (n=BO_id; n<BG_id; n++) {			/* Benthic Invertebrates */
-                        pid = bm->PREYid[n];
-                        sid = 2*nvertsp + n;
-                        nid = bm->SPnid2guild[sid];
-                        bm->totbiom[nid] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-                        bm->reg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-                    }
-                    pid = bm->PREYid[BB_id];
-                    bm->totbiom[BBguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-                    bm->reg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
+                    for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+              
+                     switch(FunctGroupArray[sp].groupType){
+                            case AGE_STRUCTURED:
+                                /* Do nothing  - this is not yet supported.*/
+                               break;
+                            case AGE_STRUCTURED_BIOMASS:
+                               /* Do nothing  - this is not yet supported.*/
+                                break;
+                            case BIOMASS:
+                                pid = FunctGroupArray[sp].totNTracers[0];
+                                 /* Calculate the biomass of this group in this cell */
+                                biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+                                                                
+                                bm->totbiom[sp] += biomass;
+                                bm->reg_prop[sp][nreg] += biomass;
 
-                    pid = bm->PREYid[DL_id];			/* Sediment labile detritus */
-                    bm->totbiom[DLguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-                    bm->reg_prop[DLguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-
-                    pid = bm->PREYid[DR_id];			/* Sediment refractory detritus */
-                    bm->totbiom[DRguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-                    bm->reg_prop[DRguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-
-                    pid = bm->PREYid[DC_id];			/* Discards from fisheries */
-                    bm->totbiom[DCguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-                    bm->reg_prop[DCguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                                break;
+                      
+                    }                    
                 }
-                for (n=BG_id; n<DL_id; n++) {			/* Epibenthos */
-                    pid = bm->PREYid[n];
-                    sid = 2*nvertsp + n;
-                    nid = bm->SPnid2guild[sid];
-                    bm->totbiom[nid] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-                    bm->reg_prop[nid][nreg] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-                }
+            }     
+               /* The eipbenthic layer */
+           for(sp = 0; sp < bm->K_num_tot_sp; sp++){          
+                 switch(FunctGroupArray[sp].groupType){
+                        case AGE_STRUCTURED:
+                            /* Do nothing  - this is not yet supported.*/
+                           break;
+                        case AGE_STRUCTURED_BIOMASS:
+                           /* Do nothing  - this is not yet supported.*/
+                            break;
+                        case BIOMASS:
+                            pid = FunctGroupArray[sp].totNTracers[0];
+                             /* Calculate the biomass of this group in this cell */
+                            biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+                            
+                            bm->totbiom[sp] += biomass;
+                            bm->reg_prop[sp][nreg] += biomass;
+                                
+                            break;
+                  
+                }                    
+            }     
+            
+//            
+//                for (k=0; k<bm->boxes[ij].sm.nz; k++) {
+//                    for (n=BO_id; n<BG_id; n++) {			/* Benthic Invertebrates */
+//                        pid = bm->PREYid[n];
+//                        sid = 2*nvertsp + n;
+//                        nid = bm->SPnid2guild[sid];
+//                        bm->totbiom[nid] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//                        bm->reg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//                    }
+//                    pid = bm->PREYid[BB_id];
+//                    bm->totbiom[BBguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//                    bm->reg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//
+//                    pid = bm->PREYid[DL_id];			/* Sediment labile detritus */
+//                    bm->totbiom[DLguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//                    bm->reg_prop[DLguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//
+//                    pid = bm->PREYid[DR_id];			/* Sediment refractory detritus */
+//                    bm->totbiom[DRguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//                    bm->reg_prop[DRguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//
+//                    pid = bm->PREYid[DC_id];			/* Discards from fisheries */
+//                    bm->totbiom[DCguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//                    bm->reg_prop[DCguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//                }
+//                for (n=BG_id; n<DL_id; n++) {			/* Epibenthos */
+//                    pid = bm->PREYid[n];
+//                    sid = 2*nvertsp + n;
+//                    nid = bm->SPnid2guild[sid];
+//                    bm->totbiom[nid] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+//                    bm->reg_prop[nid][nreg] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+//                }
 
                 if (call_type) {
                     break;

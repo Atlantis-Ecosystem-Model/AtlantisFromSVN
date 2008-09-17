@@ -2999,22 +2999,44 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 	PSsed = em->localSed[FunctGroupArray[PSguild_id].totNTracers[0]];
 	DFsed = em->localSed[FunctGroupArray[DFguild_id].totNTracers[0]];
 
-	SG = em->localEpi[Seagrass_N_i];
-	MA = em->localEpi[Macroalgae_N_i];
-	BFS = em->localEpi[Filter_Shallow_N_i];
-	BFF = em->localEpi[Filter_Other_N_i];
-	BFD = em->localEpi[Filter_Deep_N_i];
-	BG = em->localEpi[Benthic_grazer_N_i];
-	BMS = em->localEpi[Macrobenth_Shallow_N_i];
-	BML = em->localEpi[Megazoobenthos_N_i];
-	BMD = em->localEpi[Macrobenth_Deep_N_i];
-
-	p_SGcover = em->localEpi[Seagrass_Cover_i];
-	p_MAcover = em->localEpi[Macroalgae_Cover_i];
-	p_MBcover = em->localEpi[MicroPB_Cover_i];
-	p_BFScover = em->localEpi[Filter_Shallow_Cover_i];
-	p_BFFcover = em->localEpi[Filter_Other_Cover_i];
-	p_BFDcover = em->localEpi[Filter_Deep_Cover_i];
+//    SG = em->localEpi[Seagrass_N_i];
+//    MA = em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]];//em->localEpi[Macroalgae_N_i];
+//    BFS = em->localEpi[Filter_Shallow_N_i];
+//    BFF = em->localEpi[Filter_Other_N_i];
+//    BFD = em->localEpi[Filter_Deep_N_i];
+//    BG = em->localEpi[Benthic_grazer_N_i];
+//    BMS = em->localEpi[Macrobenth_Shallow_N_i];
+//    BML = em->localEpi[Megazoobenthos_N_i];
+//    BMD = em->localEpi[Macrobenth_Deep_N_i];
+    
+	SG = em->localEpi[FunctGroupArray[SGguild_id].totNTracers[0]];
+	MA = em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]];
+	BFS = em->localEpi[FunctGroupArray[BFSguild_id].totNTracers[0]];
+	BFF = em->localEpi[FunctGroupArray[BFFguild_id].totNTracers[0]];
+	BFD = em->localEpi[FunctGroupArray[BFDguild_id].totNTracers[0]];
+	BG = em->localEpi[FunctGroupArray[BGguild_id].totNTracers[0]];
+	BMS = em->localEpi[FunctGroupArray[BMSguild_id].totNTracers[0]];
+	BML = em->localEpi[FunctGroupArray[BMLguild_id].totNTracers[0]];
+	BMD = em->localEpi[FunctGroupArray[BMDguild_id].totNTracers[0]];
+    
+    fprintf(llogfp, "FunctGroupArray[MAguild_id].totNTracers[0] = %d\n", FunctGroupArray[MAguild_id].totNTracers[0]);
+    fprintf(llogfp, "MA = %e\n", MA);
+//    quit("");
+//    
+   
+//	p_SGcover = em->localEpi[Seagrass_Cover_i];
+//	p_MAcover = em->localEpi[Macroalgae_Cover_i];
+//	p_MBcover = em->localEpi[MicroPB_Cover_i];
+//	p_BFScover = em->localEpi[Filter_Shallow_Cover_i];
+//	p_BFFcover = em->localEpi[Filter_Other_Cover_i];
+//	p_BFDcover = em->localEpi[Filter_Deep_Cover_i];
+    
+    p_SGcover = em->localEpi[FunctGroupArray[SGguild_id].CoverTracer];
+    p_MAcover = em->localEpi[FunctGroupArray[MAguild_id].CoverTracer];
+    p_MBcover = em->localEpi[FunctGroupArray[MBguild_id].CoverTracer];
+    p_BFScover = em->localEpi[FunctGroupArray[BFSguild_id].CoverTracer];
+    p_BFFcover = em->localEpi[FunctGroupArray[BFFguild_id].CoverTracer];
+    p_BFDcover = em->localEpi[FunctGroupArray[BFDguild_id].CoverTracer];    
 
 	/* run water column bottom cell */
 	WaterColumnBox(bm, maxdeep, totaldeep, nz, dtsz, llogfp);
@@ -3085,12 +3107,20 @@ Construct PREYinfo vector (for use in Eat()
 	PREYinfo[DRsedinv_id] = DRsed;
 	PREYinfo[DCsedinv_id] = DCsed;
 	
-	p_SGcover = em->localEpi[Seagrass_Cover_i];
-	p_MAcover = em->localEpi[Macroalgae_Cover_i];
-	p_MBcover = em->localEpi[MicroPB_Cover_i];
-	p_BFScover = em->localEpi[Filter_Shallow_Cover_i];
-	p_BFFcover = em->localEpi[Filter_Other_Cover_i];
-	p_BFDcover = em->localEpi[Filter_Deep_Cover_i];
+//	p_SGcover = em->localEpi[Seagrass_Cover_i];
+//	p_MAcover = em->localEpi[Macroalgae_Cover_i];
+//	p_MBcover = em->localEpi[MicroPB_Cover_i];
+//	p_BFScover = em->localEpi[Filter_Shallow_Cover_i];
+//	p_BFFcover = em->localEpi[Filter_Other_Cover_i];
+//	p_BFDcover = em->localEpi[Filter_Deep_Cover_i];
+    
+    p_SGcover = em->localEpi[FunctGroupArray[SGguild_id].CoverTracer];
+    p_MAcover = em->localEpi[FunctGroupArray[MAguild_id].CoverTracer];
+    p_MBcover = em->localEpi[FunctGroupArray[MBguild_id].CoverTracer];
+    p_BFScover = em->localEpi[FunctGroupArray[BFSguild_id].CoverTracer];
+    p_BFFcover = em->localEpi[FunctGroupArray[BFFguild_id].CoverTracer];
+    p_BFDcover = em->localEpi[FunctGroupArray[BFDguild_id].CoverTracer];
+    
 
 	for(guild=0; guild<availfish_id; guild++){
 		if(!(_finite(PREYinfo[guild]))){
@@ -3503,18 +3533,31 @@ Pelagic attached bacteria in the water column
 Macroalgae 
 **/
 
-	em->epiFlux[Macroalgae_N_i] = FunctGroupArray[MAguild_id].invertProps->growth - FunctGroupArray[MAguild_id].invertProps->mortality -  em->deadGlobal[MAguild_id][adult_id]
-		- bm->INVERT_PREYeaten[MAinv_id];
+//	em->epiFlux[Macroalgae_N_i] = FunctGroupArray[MAguild_id].invertProps->growth - FunctGroupArray[MAguild_id].invertProps->mortality -  em->deadGlobal[MAguild_id][adult_id]
+//		- bm->INVERT_PREYeaten[MAinv_id];
         
-
+    em->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]] = FunctGroupArray[MAguild_id].invertProps->growth - FunctGroupArray[MAguild_id].invertProps->mortality -  em->deadGlobal[MAguild_id][adult_id]
+        - bm->INVERT_PREYeaten[MAinv_id];      
+        
+        
+     fprintf(llogfp, "em->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]]);
+              
+        
 	bm->DebugFluxInfo[MAguild_id][gain_id] = FunctGroupArray[MAguild_id].invertProps->growth;
 	bm->DebugFluxInfo[MAguild_id][loss_id] = FunctGroupArray[MAguild_id].invertProps->mortality + em->deadGlobal[MAguild_id][adult_id] + bm->INVERT_PREYeaten[MAinv_id];
 
 /**
 Seagrass
 **/
-	em->epiFlux[Seagrass_N_i] = FunctGroupArray[SGguild_id].invertProps->growth - FunctGroupArray[SGguild_id].invertProps->mortality - em->deadGlobal[SGguild_id][adult_id]
-		- bm->INVERT_PREYeaten[SGinv_id];
+
+
+//	em->epiFlux[Seagrass_N_i] = FunctGroupArray[SGguild_id].invertProps->growth - FunctGroupArray[SGguild_id].invertProps->mortality - em->deadGlobal[SGguild_id][adult_id]
+//		- bm->INVERT_PREYeaten[SGinv_id];
+        
+    em->epiFlux[FunctGroupArray[SGguild_id].totNTracers[0]] = FunctGroupArray[SGguild_id].invertProps->growth - FunctGroupArray[SGguild_id].invertProps->mortality - em->deadGlobal[SGguild_id][adult_id]
+        - bm->INVERT_PREYeaten[SGinv_id];
+;
+                
         
 	bm->DebugFluxInfo[SGguild_id][gain_id] = FunctGroupArray[SGguild_id].invertProps->growth;
 	bm->DebugFluxInfo[SGguild_id][loss_id] = FunctGroupArray[SGguild_id].invertProps->mortality + em->deadGlobal[SGguild_id][adult_id] + bm->INVERT_PREYeaten[SGinv_id];
@@ -3538,8 +3581,12 @@ Bacteria in the sediment
 Shallow benthic filter feeders
 **/
 
-	em->epiFlux[Filter_Shallow_N_i] = FunctGroupArray[BFSguild_id].invertProps->growth - FunctGroupArray[BFSguild_id].invertProps->mortality - em->deadGlobal[BFSguild_id][adult_id] 
+	em->epiFlux[FunctGroupArray[BFSguild_id].totNTracers[0]] = FunctGroupArray[BFSguild_id].invertProps->growth - FunctGroupArray[BFSguild_id].invertProps->mortality - em->deadGlobal[BFSguild_id][adult_id] 
 		- bm->INVERT_PREYeaten[BFSinv_id];
+        
+//    em->epiFlux[Filter_Shallow_N_i] = FunctGroupArray[BFSguild_id].invertProps->growth - FunctGroupArray[BFSguild_id].invertProps->mortality - em->deadGlobal[BFSguild_id][adult_id] 
+//        - bm->INVERT_PREYeaten[BFSinv_id];
+        
 
 	bm->DebugFluxInfo[BFSguild_id][gain_id] = FunctGroupArray[BFSguild_id].invertProps->growth;
 	bm->DebugFluxInfo[BFSguild_id][loss_id] = FunctGroupArray[BFSguild_id].invertProps->mortality + em->deadGlobal[BFSguild_id][adult_id] + bm->INVERT_PREYeaten[BFSinv_id];
@@ -3547,8 +3594,12 @@ Shallow benthic filter feeders
 /**
 Other benthic filter feeders
 **/
-	em->epiFlux[Filter_Other_N_i] = FunctGroupArray[BFFguild_id].invertProps->growth - FunctGroupArray[BFFguild_id].invertProps->mortality - em->deadGlobal[BFFguild_id][adult_id]
-		- bm->INVERT_PREYeaten[BFFinv_id];
+//	em->epiFlux[Filter_Other_N_i] = FunctGroupArray[BFFguild_id].invertProps->growth - FunctGroupArray[BFFguild_id].invertProps->mortality - em->deadGlobal[BFFguild_id][adult_id]
+//		- bm->INVERT_PREYeaten[BFFinv_id];
+        
+    em->epiFlux[FunctGroupArray[BFFguild_id].totNTracers[0]] = FunctGroupArray[BFFguild_id].invertProps->growth - FunctGroupArray[BFFguild_id].invertProps->mortality - em->deadGlobal[BFFguild_id][adult_id]
+        - bm->INVERT_PREYeaten[BFFinv_id];
+                
 
 
 	bm->DebugFluxInfo[BFFguild_id][gain_id] = FunctGroupArray[BFFguild_id].invertProps->growth;
@@ -3557,8 +3608,11 @@ Other benthic filter feeders
 /**
 Deep benthic filter feeders
 **/
-	em->epiFlux[Filter_Deep_N_i] = FunctGroupArray[BFDguild_id].invertProps->growth - FunctGroupArray[BFDguild_id].invertProps->mortality - em->deadGlobal[BFDguild_id][adult_id]
-		- bm->INVERT_PREYeaten[BFDinv_id];
+//	em->epiFlux[Filter_Deep_N_i] = FunctGroupArray[BFDguild_id].invertProps->growth - FunctGroupArray[BFDguild_id].invertProps->mortality - em->deadGlobal[BFDguild_id][adult_id]
+//		- bm->INVERT_PREYeaten[BFDinv_id];
+        
+    em->epiFlux[FunctGroupArray[BFDguild_id].totNTracers[0]] = FunctGroupArray[BFDguild_id].invertProps->growth - FunctGroupArray[BFDguild_id].invertProps->mortality - em->deadGlobal[BFDguild_id][adult_id]
+        - bm->INVERT_PREYeaten[BFDinv_id];
 
 
 	bm->DebugFluxInfo[BFDguild_id][gain_id] = FunctGroupArray[BFDguild_id].invertProps->growth;
@@ -3696,6 +3750,9 @@ Detrital Si in Sediment
 	bm->DebugFluxInfo[DSisedguild_id][gain_id] = (bm->INVERT_PREYeaten[PLinv_id] + bm->INVERT_PREYeaten[MBinv_id] 
 		+ bm->INVERT_PREYeaten[MBwcinv_id] + dead[MBguild_id][adult_id]) * X_SiN;
 
+     fprintf(llogfp, "before it count  epi em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);
+     
+     
 	if( it_count == 1){
 /**
 Carrion in the water column (settling from above usually)
@@ -3790,8 +3847,10 @@ Prawns
 Benthic grazers (epifauna)
 **/
 
-		em->epiFlux[Benthic_grazer_N_i] = FunctGroupArray[BGguild_id].invertProps->growth - FunctGroupArray[BGguild_id].invertProps->mortality - dead[BGguild_id][adult_id] - bm->INVERT_PREYeaten[BGinv_id];
-
+		//em->epiFlux[Benthic_grazer_N_i] = FunctGroupArray[BGguild_id].invertProps->growth - FunctGroupArray[BGguild_id].invertProps->mortality - dead[BGguild_id][adult_id] - bm->INVERT_PREYeaten[BGinv_id];
+        em->epiFlux[FunctGroupArray[BGguild_id].totNTracers[0]] = FunctGroupArray[BGguild_id].invertProps->growth - FunctGroupArray[BGguild_id].invertProps->mortality - dead[BGguild_id][adult_id] - bm->INVERT_PREYeaten[BGinv_id];
+        
+        
 		bm->DebugFluxInfo[BGguild_id][gain_id] = FunctGroupArray[BGguild_id].invertProps->growth;
 		bm->DebugFluxInfo[BGguild_id][loss_id] = FunctGroupArray[BGguild_id].invertProps->mortality + dead[BGguild_id][adult_id] + bm->INVERT_PREYeaten[BGinv_id];
 
@@ -3799,8 +3858,11 @@ Benthic grazers (epifauna)
 Megazoobenthos (epifaunal carnivores)
 **/
 
-		em->epiFlux[Megazoobenthos_N_i] = FunctGroupArray[BMLguild_id].invertProps->growth - FunctGroupArray[BMLguild_id].invertProps->mortality - dead[BMLguild_id][adult_id]
+		em->epiFlux[FunctGroupArray[BMLguild_id].totNTracers[0]] = FunctGroupArray[BMLguild_id].invertProps->growth - FunctGroupArray[BMLguild_id].invertProps->mortality - dead[BMLguild_id][adult_id]
 			- bm->INVERT_PREYeaten[BMLinv_id];
+
+        //em->epiFlux[Megazoobenthos_N_i] = FunctGroupArray[BMLguild_id].invertProps->growth - FunctGroupArray[BMLguild_id].invertProps->mortality - dead[BMLguild_id][adult_id]
+        //    - bm->INVERT_PREYeaten[BMLinv_id];            
 
 		bm->DebugFluxInfo[BMLguild_id][gain_id] = FunctGroupArray[BMLguild_id].invertProps->growth;
 		bm->DebugFluxInfo[BMLguild_id][loss_id] = FunctGroupArray[BMLguild_id].invertProps->mortality + dead[BMLguild_id][adult_id] + bm->INVERT_PREYeaten[BMLinv_id];
@@ -3808,8 +3870,12 @@ Megazoobenthos (epifaunal carnivores)
 /**
 Shallow macrozoobenthos (epifaunal carnivores)
 **/
-		em->epiFlux[Macrobenth_Shallow_N_i] = FunctGroupArray[BMSguild_id].invertProps->growth - FunctGroupArray[BMSguild_id].invertProps->mortality - dead[BMSguild_id][adult_id]
-			- bm->INVERT_PREYeaten[BMSinv_id];
+		//em->epiFlux[Macrobenth_Shallow_N_i] = FunctGroupArray[BMSguild_id].invertProps->growth - FunctGroupArray[BMSguild_id].invertProps->mortality - dead[BMSguild_id][adult_id]
+		//	- bm->INVERT_PREYeaten[BMSinv_id];
+            
+        em->epiFlux[FunctGroupArray[BMSguild_id].totNTracers[0]] = FunctGroupArray[BMSguild_id].invertProps->growth - FunctGroupArray[BMSguild_id].invertProps->mortality - dead[BMSguild_id][adult_id]
+            - bm->INVERT_PREYeaten[BMSinv_id];
+                        
 
 		bm->DebugFluxInfo[BMSguild_id][gain_id] = FunctGroupArray[BMSguild_id].invertProps->growth;
 		bm->DebugFluxInfo[BMSguild_id][loss_id] = FunctGroupArray[BMSguild_id].invertProps->mortality + dead[BMSguild_id][adult_id] + bm->INVERT_PREYeaten[BMSinv_id];
@@ -3817,8 +3883,11 @@ Shallow macrozoobenthos (epifaunal carnivores)
 /**
 Deep macrozoobenthos (epifaunal carnivores)
 **/
-		em->epiFlux[Macrobenth_Deep_N_i] = FunctGroupArray[BMDguild_id].invertProps->growth - FunctGroupArray[BMDguild_id].invertProps->mortality - dead[BMDguild_id][adult_id]
-			- bm->INVERT_PREYeaten[BMDinv_id];   
+		//em->epiFlux[Macrobenth_Deep_N_i] = FunctGroupArray[BMDguild_id].invertProps->growth - FunctGroupArray[BMDguild_id].invertProps->mortality - dead[BMDguild_id][adult_id]
+		//	- bm->INVERT_PREYeaten[BMDinv_id];   
+            
+        em->epiFlux[FunctGroupArray[BMDguild_id].totNTracers[0]] = FunctGroupArray[BMDguild_id].invertProps->growth - FunctGroupArray[BMDguild_id].invertProps->mortality - dead[BMDguild_id][adult_id]
+            - bm->INVERT_PREYeaten[BMDinv_id];               
 
 		bm->DebugFluxInfo[BMDguild_id][gain_id] = FunctGroupArray[BMDguild_id].invertProps->growth;
 		bm->DebugFluxInfo[BMDguild_id][loss_id] = FunctGroupArray[BMDguild_id].invertProps->mortality + dead[BMDguild_id][adult_id] + bm->INVERT_PREYeaten[BMDinv_id];
@@ -4157,18 +4226,45 @@ Diagnostic variables
 /** 
 Determine habitat coverage
 **/
-	em->localEpi[Macroalgae_Cover_i] = min(1.0, MA / FunctGroupArray[MAguild_id].invertProps->max);
-	em->localEpi[Seagrass_Cover_i] = min(1.0, SG / FunctGroupArray[SGguild_id].invertProps->max);
-	em->localEpi[MicroPB_Cover_i] = min(1.0, MBsed / FunctGroupArray[MBguild_id].invertProps->max);
-	if(!FunctGroupArray[BFSguild_id].invertProps->flagLim){
-		em->localEpi[Filter_Shallow_Cover_i] = min(1.0, BFS / FunctGroupArray[BFSguild_id].invertProps->max);
-		em->localEpi[Filter_Deep_Cover_i] = min(1.0, BFD / FunctGroupArray[BFDguild_id].invertProps->max);
-		em->localEpi[Filter_Other_Cover_i] = min(1.0, BFF / FunctGroupArray[BFFguild_id].invertProps->max);
-	} else {
-		em->localEpi[Filter_Shallow_Cover_i] = min(1.0, BFS / (50.0 * FunctGroupArray[BFSguild_id].invertProps->thresh));
-		em->localEpi[Filter_Deep_Cover_i] = min(1.0, BFD / (50.0 * FunctGroupArray[BFDguild_id].invertProps->thresh));
-		em->localEpi[Filter_Other_Cover_i] = min(1.0, BFF / (50.0 * FunctGroupArray[BFFguild_id].invertProps->thresh));
-	}
+//	em->localEpi[Macroalgae_Cover_i] = min(1.0, MA / FunctGroupArray[MAguild_id].invertProps->max);
+//	em->localEpi[Seagrass_Cover_i] = min(1.0, SG / FunctGroupArray[SGguild_id].invertProps->max);
+//	em->localEpi[MicroPB_Cover_i] = min(1.0, MBsed / FunctGroupArray[MBguild_id].invertProps->max);
+//	if(!FunctGroupArray[BFSguild_id].invertProps->flagLim){
+//		em->localEpi[Filter_Shallow_Cover_i] = min(1.0, BFS / FunctGroupArray[BFSguild_id].invertProps->max);
+//		em->localEpi[Filter_Deep_Cover_i] = min(1.0, BFD / FunctGroupArray[BFDguild_id].invertProps->max);
+//		em->localEpi[Filter_Other_Cover_i] = min(1.0, BFF / FunctGroupArray[BFFguild_id].invertProps->max);
+//	} else {
+//		em->localEpi[Filter_Shallow_Cover_i] = min(1.0, BFS / (50.0 * FunctGroupArray[BFSguild_id].invertProps->thresh));
+//		em->localEpi[Filter_Deep_Cover_i] = min(1.0, BFD / (50.0 * FunctGroupArray[BFDguild_id].invertProps->thresh));
+//		em->localEpi[Filter_Other_Cover_i] = min(1.0, BFF / (50.0 * FunctGroupArray[BFFguild_id].invertProps->thresh));
+//	}
+    
+     fprintf(llogfp, "1 em->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]]);
+     fprintf(llogfp, "1 before it count  epi em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);
+     
+     fprintf(llogfp, "FunctGroupArray[MAguild_id].CoverTracer = %d\n", FunctGroupArray[MAguild_id].CoverTracer);
+     fprintf(llogfp, "FunctGroupArray[SGguild_id].CoverTracer = %d\n", FunctGroupArray[SGguild_id].CoverTracer);
+     fprintf(llogfp, "FunctGroupArray[MBguild_id].CoverTracer = %d\n", FunctGroupArray[MBguild_id].CoverTracer);
+     fprintf(llogfp, "FunctGroupArray[BFSguild_id].CoverTracer = %d\n", FunctGroupArray[BFSguild_id].CoverTracer);
+     fprintf(llogfp, "FunctGroupArray[BFDguild_id].CoverTracer = %d\n", FunctGroupArray[BFDguild_id].CoverTracer);
+     fprintf(llogfp, "FunctGroupArray[BFFguild_id].CoverTracer = %d\n", FunctGroupArray[BFFguild_id].CoverTracer); 
+    
+     
+    em->localEpi[FunctGroupArray[MAguild_id].CoverTracer] = min(1.0, MA / FunctGroupArray[MAguild_id].invertProps->max);
+    em->localEpi[FunctGroupArray[SGguild_id].CoverTracer] = min(1.0, SG / FunctGroupArray[SGguild_id].invertProps->max);
+    em->localEpi[FunctGroupArray[MBguild_id].CoverTracer] = min(1.0, MBsed / FunctGroupArray[MBguild_id].invertProps->max);
+    if(!FunctGroupArray[BFSguild_id].invertProps->flagLim){
+        em->localEpi[FunctGroupArray[BFSguild_id].CoverTracer] = min(1.0, BFS / FunctGroupArray[BFSguild_id].invertProps->max);
+        em->localEpi[FunctGroupArray[BFDguild_id].CoverTracer] = min(1.0, BFD / FunctGroupArray[BFDguild_id].invertProps->max);
+        em->localEpi[FunctGroupArray[BFFguild_id].CoverTracer] = min(1.0, BFF / FunctGroupArray[BFFguild_id].invertProps->max);
+    } else {
+        em->localEpi[FunctGroupArray[BFSguild_id].CoverTracer] = min(1.0, BFS / (50.0 * FunctGroupArray[BFSguild_id].invertProps->thresh));
+        em->localEpi[FunctGroupArray[BFDguild_id].CoverTracer] = min(1.0, BFD / (50.0 * FunctGroupArray[BFDguild_id].invertProps->thresh));
+        em->localEpi[FunctGroupArray[BFFguild_id].CoverTracer] = min(1.0, BFF / (50.0 * FunctGroupArray[BFFguild_id].invertProps->thresh));
+    }
+    
+      fprintf(llogfp, "2 before it count  epi em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);     
+    
 /** 
 Diagnostic variables and ecological indicators
 **/
@@ -4193,6 +4289,10 @@ Diagnostic variables and ecological indicators
     
 
 	em->localSed[Stress_i] = surf_stress;
+    
+     fprintf(llogfp, "2 em->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]]);
+     fprintf(llogfp, "at the end of epi em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);
+     
 
 /** check diagnostics **/
 	if(bm->which_check < not_tracking_flux){
@@ -4225,8 +4325,15 @@ Diagnostic variables and ecological indicators
 			+ (em->sedFlux[NH3_i]+ em->sedFlux[NO3_i] + em->sedFlux[DON_i] ) * sporosity		  
 			+ em->sedFlux[FunctGroupArray[DRguild_id].totNTracers[0]] + em->sedFlux[Denitrification_i];
 		
-		epiFlux1 = em->epiFlux[Seagrass_N_i] + em->epiFlux[Macroalgae_N_i];
+		//epiFlux1 = em->epiFlux[Seagrass_N_i] + em->epiFlux[Macroalgae_N_i];
+        
+        epiFlux1 = em->epiFlux[FunctGroupArray[SGguild_id].totNTracers[0]] + em->epiFlux[ FunctGroupArray[MAguild_id].totNTracers[0]];
+        
+       
 		epiFlux1 = epiFlux1 / smLayerThick;
+        
+        fprintf(llogfp, "epiFlux1 = %e\n", epiFlux1);
+        
 		
 		if( it_count == 1 ){
 			wcFlux2 = 0.0;
@@ -4245,11 +4352,23 @@ Diagnostic variables and ecological indicators
 			smFlux2 = em->sedFlux[FunctGroupArray[ZGguild_id].totNTracers[0]] + em->sedFlux[FunctGroupArray[ZLguild_id].totNTracers[0]] + em->sedFlux[FunctGroupArray[ZMguild_id].totNTracers[0]] 
 				+ em->sedFlux[FunctGroupArray[BDguild_id].totNTracers[0]] + em->sedFlux[FunctGroupArray[BCguild_id].totNTracers[0]];
 			
-			epiFlux2 = em->epiFlux[Filter_Shallow_N_i] + em->epiFlux[Filter_Deep_N_i] 
-				+ em->epiFlux[Macrobenth_Shallow_N_i] + em->epiFlux[Macrobenth_Deep_N_i]
-				+ em->epiFlux[Benthic_grazer_N_i] + em->epiFlux[Filter_Other_N_i]
-				+ em->epiFlux[Megazoobenthos_N_i];
+//			epiFlux2 = em->epiFlux[Filter_Shallow_N_i] + em->epiFlux[Filter_Deep_N_i] 
+//				+ em->epiFlux[Macrobenth_Shallow_N_i] + em->epiFlux[Macrobenth_Deep_N_i]
+//				+ em->epiFlux[Benthic_grazer_N_i] + em->epiFlux[Filter_Other_N_i]
+//				+ em->epiFlux[Megazoobenthos_N_i];
+                
+                
+            epiFlux2 = em->epiFlux[FunctGroupArray[BFSguild_id].totNTracers[0]] + em->epiFlux[FunctGroupArray[BFDguild_id].totNTracers[0]] 
+                + em->epiFlux[FunctGroupArray[BMSguild_id].totNTracers[0]] + em->epiFlux[FunctGroupArray[BMDguild_id].totNTracers[0]]
+                + em->epiFlux[FunctGroupArray[BGguild_id].totNTracers[0]] + em->epiFlux[FunctGroupArray[BFFguild_id].totNTracers[0]]
+                + em->epiFlux[FunctGroupArray[BMLguild_id].totNTracers[0]];
+                                
+                
+                
+                
 			epiFlux2 = epiFlux2 / smLayerThick;
+            
+            fprintf(llogfp, "epiFlux2 = %e\n", epiFlux2);
 
 			/* Amount removed from the system by fishing */
 			epiFishing = 0;
@@ -4358,6 +4477,10 @@ Diagnostic variables and ecological indicators
 				bm->current_box, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux);
 	}
 
+     
+     fprintf(llogfp, "at the end of epi em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);
+     
+     
 	/* Free up the arrays used in this function */
 	d_free2d(dead);
 	d_free1d(initialSedBiomass);

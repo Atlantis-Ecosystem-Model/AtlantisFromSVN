@@ -520,9 +520,15 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 			smLayerThick += small;
 		}
 
+         fprintf(logfp, "before AdapDiffMethod em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);
+        
+        
 		/* Run Adaptive Difference Method */
 		AdapDiffMethod(bm, 3, dt, maxdeep, totaldeep, numwclayer, llogfp);
 
+        fprintf(logfp, "after AdapDiffMethod em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);
+        
+        
 		 /* Spawning */
         Vertebrate_Reproduction(bm, em, 0, maxdeep, totaldeep, numwclayer, llogfp);          
         Invertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, llogfp);
@@ -535,6 +541,8 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 			newwctr[bm->current_box][0][ij] = em->localTracer[ij];	       /* To bottom cell in WC */
 			newsedtr[bm->current_box][0][ij] = em->localSed[ij]; /* To top cell in sediment*/
 		}
+        
+        fprintf(logfp, "em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);
 
 		for (ij=0; ij<numepivar; ij++)	   /* To epibenthic variables*/
 			 pBox->epi[ij] = em->localEpi[ij];
@@ -724,7 +732,7 @@ void DynamicIntegration(MSEBoxModel *bm, double *tracerArray, double *fluxArray,
             tracerArray[ij] = tracerArray[ij] + fluxArray[ij]*dtsz;
             dtstep = dtsz;
         }
-
+        
         if(!(_finite(tracerArray[ij]))){
             fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e (old_pool: %e, flux: %e, dt: %e)\n",
                 bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, tracerArray[ij], old_local_pool, fluxArray[ij], dtstep);
@@ -973,8 +981,9 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
 		checkTracerValues(bm, llogfp);
 		if(flagModel > 1)
 			checkSedimentValues(bm, llogfp);
-		if(flagModel > 2)
+		if(flagModel > 2){
 			checkEpiValues(bm, llogfp);
+        }
 
 		/* Run the box and get the next time step */
 		switch(flagModel){
@@ -987,7 +996,12 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
 				getTimeChange(bm, llogfp, TRUE, TRUE, FALSE, &dtsz, &time_left);
 				break;
 			case 3:
+                 fprintf(logfp, "before EpibenthicBox em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);
+        
 				EpibenthicBox(bm, maxdeep, totaldeep, nz, dtsz, llogfp); 
+                 fprintf(logfp, "after EpibenthicBox em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);
+        
+        
 				getTimeChange(bm, llogfp, TRUE, TRUE, TRUE, &dtsz, &time_left);
 				break;
 			default:
@@ -1006,9 +1020,17 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
 				DynamicIntegration(bm, em->localSed, em->sedFlux, bm->ntracer, bm->ntracer,  tsz, dtsz, llogfp);
 				break;
 			case 3:
+                fprintf(logfp, "before DynamicIntegration em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);
+                fprintf(logfp, "before DynamicIntegration em->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]]);
+        
+        
 				DynamicIntegration(bm, em->localTracer, em->tracerFlux, bm->ntracer, 0,  tsz, dtsz, llogfp);
 				DynamicIntegration(bm, em->localSed, em->sedFlux, bm->ntracer, bm->ntracer,  tsz, dtsz, llogfp);
 				DynamicIntegration(bm, em->localEpi, em->epiFlux, bm->nepi, 2 * bm->ntracer,  tsz, dtsz, llogfp);
+                
+                 fprintf(logfp, "after DynamicIntegration em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]] = %e\n", em->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]]);
+        
+        
 				break;
 		}
 		

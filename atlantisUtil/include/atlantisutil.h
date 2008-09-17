@@ -354,7 +354,7 @@ typedef struct {
 											This might be changed to allow for vert types if necessary */
     int *structNTracers;				/**< The array of structural nitrogen tracer indices.*/
     int *resNTracers;					/**< The array of residual nitrogen tracer indices.*/
-    int	*NumsTracers;
+    int *NumsTracers;
     int *GrowthTracers;
     int *EatTracers;
     int *CatchTracers;
@@ -362,8 +362,8 @@ typedef struct {
     int SpawnSizeTracer;
     int *totNTracers;		// Only used for inverts.
     int *prodnTracers;		// Only used for inverts.
-    int *GrazingTracers;	// Only used for inverts.
-    
+    int *GrazingTracers;	// Only used for inverts.    
+    int CoverTracer;
 
                                             
 	InvertProps *invertProps;
@@ -379,6 +379,8 @@ typedef struct {
     
     /* Not sure if this will work but hopefully i will be able to cast the group type structures to this pointer */
     void *groupTypeProperties;
+    
+    int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

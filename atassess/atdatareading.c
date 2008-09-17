@@ -387,19 +387,34 @@ values are read in and averaged or totalled ignoring depth structure.
             }
 
             /* Epibenthic biomass data */
+            
+//             if(bm->flagecosysassess){
+//                biolbiom[MAinv_id][b] += bm->epi[b][Macroalgae_N_i];
+//                biolbiom[SGinv_id][b] += bm->epi[b][Seagrass_N_i];
+//            }
+//
+//            biolbiom[BFSinv_id][b] += bm->epi[b][Filter_Shallow_N_i];
+//            biolbiom[BFFinv_id][b] += bm->epi[b][Filter_Other_N_i];
+//            biolbiom[BFDinv_id][b] += bm->epi[b][Filter_Deep_N_i];
+//            biolbiom[BGinv_id][b] += bm->epi[b][Benthic_grazer_N_i];
+//
+//            biolbiom[BMSinv_id][b] += bm->epi[b][Macrobenth_Shallow_N_i];
+//            biolbiom[BMLinv_id][b] += bm->epi[b][Megazoobenthos_N_i];
+//            biolbiom[BMDinv_id][b] += bm->epi[b][Macrobenth_Deep_N_i];
+            
             if(bm->flagecosysassess){
-            	biolbiom[MAinv_id][b] += bm->epi[b][Macroalgae_N_i];
-            	biolbiom[SGinv_id][b] += bm->epi[b][Seagrass_N_i];
+            	biolbiom[MAinv_id][b] += bm->epi[b][FunctGroupArray[MAguild_id].totNTracers[0]];
+            	biolbiom[SGinv_id][b] += bm->epi[b][FunctGroupArray[SGguild_id].totNTracers[0]];
             }
 
-            biolbiom[BFSinv_id][b] += bm->epi[b][Filter_Shallow_N_i];
-            biolbiom[BFFinv_id][b] += bm->epi[b][Filter_Other_N_i];
-            biolbiom[BFDinv_id][b] += bm->epi[b][Filter_Deep_N_i];
-            biolbiom[BGinv_id][b] += bm->epi[b][Benthic_grazer_N_i];
+            biolbiom[BFSinv_id][b] += bm->epi[b][FunctGroupArray[BFSguild_id].totNTracers[0]];
+            biolbiom[BFFinv_id][b] += bm->epi[b][FunctGroupArray[BFFguild_id].totNTracers[0]];
+            biolbiom[BFDinv_id][b] += bm->epi[b][FunctGroupArray[BFDguild_id].totNTracers[0]];
+            biolbiom[BGinv_id][b] += bm->epi[b][FunctGroupArray[BGguild_id].totNTracers[0]];
 
-            biolbiom[BMSinv_id][b] += bm->epi[b][Macrobenth_Shallow_N_i];
-            biolbiom[BMLinv_id][b] += bm->epi[b][Megazoobenthos_N_i];
-            biolbiom[BMDinv_id][b] += bm->epi[b][Macrobenth_Deep_N_i];
+            biolbiom[BMSinv_id][b] += bm->epi[b][FunctGroupArray[BMSguild_id].totNTracers[0]];
+            biolbiom[BMLinv_id][b] += bm->epi[b][FunctGroupArray[BMLguild_id].totNTracers[0]];
+            biolbiom[BMDinv_id][b] += bm->epi[b][FunctGroupArray[BMDguild_id].totNTracers[0]];
 
             for (k=0; k<bm->wcnz; k++) {
                 /* Potentially harvested invertebrates */

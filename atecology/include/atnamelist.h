@@ -64,6 +64,7 @@
  */
 
 Namelist  *trnamelist;
+Namelist  *epinamelist;
 
 /*******************************************************************************
 Tracer indices
@@ -94,21 +95,21 @@ int Diatom_N_i,
 //	FunctGroupArray[DRguild_id].totNTracers[0],
 //	FunctGroupArray[DLguild_id].totNTracers[0],
 //	FunctGroupArray[DCguild_id].totNTracers[0],
-	Macrobenth_Shallow_N_i,
-	Macrobenth_Deep_N_i,
-	Megazoobenthos_N_i,
-	Benthic_grazer_N_i,
-	Filter_Shallow_N_i,
-	Filter_Deep_N_i,
-	Filter_Other_N_i,
-	Macroalgae_N_i,
-	Seagrass_N_i,
-	Filter_Shallow_Cover_i,
-	Filter_Other_Cover_i,
-	Filter_Deep_Cover_i,
-	Seagrass_Cover_i,
-	MicroPB_Cover_i,
-	Macroalgae_Cover_i,
+//	Macrobenth_Shallow_N_i,
+//	Macrobenth_Deep_N_i,
+//	Megazoobenthos_N_i,
+//	Benthic_grazer_N_i,
+//	Filter_Shallow_N_i,
+//	Filter_Deep_N_i,
+//	Filter_Other_N_i,
+//	Macroalgae_N_i,
+//	Seagrass_N_i,
+//	Filter_Shallow_Cover_i,
+//	Filter_Other_Cover_i,
+//	Filter_Deep_Cover_i,
+//	Seagrass_Cover_i,
+//	MicroPB_Cover_i,
+//	Macroalgae_Cover_i,
 	Oxygen_i,
 	Si_i,
 	Det_Si_i,
@@ -1856,25 +1857,25 @@ int Diatom_N_i,
 
 
 /* Must have these NULL values to signal end of list */
-
-Namelist  epinamelist[] = {
-	{"Macroalgae_N", &Macroalgae_N_i, 0, 1, 1},
-	{"Seagrass_N", &Seagrass_N_i, 0, 1, 1},
-	{"Filter_Shallow_N", &Filter_Shallow_N_i, 0, 1, 1},
-	{"Filter_Deep_N", &Filter_Deep_N_i, 0, 1, 1},
-	{"Filter_Other_N", &Filter_Other_N_i, 0, 1, 1},
-	{"Macrobenth_Shallow_N", &Macrobenth_Shallow_N_i, 0, 2, 1},
-	{"Macrobenth_Deep_N", &Macrobenth_Deep_N_i, 0, 2, 1},
-	{"Megazoobenthos_N", &Megazoobenthos_N_i, 0, 2, 1},
-	{"Benthic_grazer_N", &Benthic_grazer_N_i, 0, 2, 1},
-	{"Macroalgae_Cover", &Macroalgae_Cover_i, 1, 0, 0},
-	{"Seagrass_Cover", &Seagrass_Cover_i, 1, 0, 0},
-	{"MicroPB_Cover", &MicroPB_Cover_i, 1, 0, 0},
-	{"Filter_Shallow_Cover", &Filter_Shallow_Cover_i, 1, 0, 0},
-	{"Filter_Deep_Cover", &Filter_Deep_Cover_i, 1, 0, 0},
-	{"Filter_Other_Cover", &Filter_Other_Cover_i, 1, 0, 0},
-	{NULL, NULL, 0, 0, 0}
-	};
+//
+//Namelist  epinamelist[] = {
+//	{"Macroalgae_N", &Macroalgae_N_i, 0, 1, 1},
+//	{"Seagrass_N", &Seagrass_N_i, 0, 1, 1},
+//	{"Filter_Shallow_N", &Filter_Shallow_N_i, 0, 1, 1},
+//	{"Filter_Deep_N", &Filter_Deep_N_i, 0, 1, 1},
+//	{"Filter_Other_N", &Filter_Other_N_i, 0, 1, 1},
+//	{"Macrobenth_Shallow_N", &Macrobenth_Shallow_N_i, 0, 2, 1},
+//	{"Macrobenth_Deep_N", &Macrobenth_Deep_N_i, 0, 2, 1},
+//	{"Megazoobenthos_N", &Megazoobenthos_N_i, 0, 2, 1},
+//	{"Benthic_grazer_N", &Benthic_grazer_N_i, 0, 2, 1},
+//	{"Macroalgae_Cover", &Macroalgae_Cover_i, 1, 0, 0},
+//	{"Seagrass_Cover", &Seagrass_Cover_i, 1, 0, 0},
+//	{"MicroPB_Cover", &MicroPB_Cover_i, 1, 0, 0},
+//	{"Filter_Shallow_Cover", &Filter_Shallow_Cover_i, 1, 0, 0},
+//	{"Filter_Deep_Cover", &Filter_Deep_Cover_i, 1, 0, 0},
+//	{"Filter_Other_Cover", &Filter_Other_Cover_i, 1, 0, 0},
+//	{NULL, NULL, 0, 0, 0}
+//	};
 
 
 

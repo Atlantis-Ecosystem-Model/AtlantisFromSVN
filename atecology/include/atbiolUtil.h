@@ -4,6 +4,7 @@ void setInitalVertVectors(MSEBoxModel *bm);
 
 void buildTracerArray(MSEBoxModel *bm);
 void buildDdiagnamelist(MSEBoxModel *bm);
+void buildEPInameList(MSEBoxModel *bm);
 void allocateDiagArrays(MSEBoxModel *bm);
 void InitInvertProperties(MSEBoxModel *bm, int guild);
 void setEcologyFunctionPointers(MSEBoxModel *bm);
