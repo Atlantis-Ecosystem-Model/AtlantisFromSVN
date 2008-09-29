@@ -195,25 +195,7 @@ typedef struct {
     char *str;
 }invertTypesStruct;
 
-	
-/**
- *  The structure that is used to store information about each functional group
- *  in the model.
- */
-typedef struct {
-    double **SPeat;
-}AgeStructuredBiomassStruct;
-    
-    
-    
-typedef struct {
-    double *SPeat;
-}AgeStructuredStruct;
-        
 
-typedef struct {
-    double *SPeat;
-}BiomassStruct;
 
 /*********************************************************************\\**
  * \struct
@@ -234,9 +216,9 @@ typedef struct {
 typedef struct {
     
     /* These are temporary variables that are calculated during the process functions */
-	double growth;		
-	double mortality;
-	double lysis;
+	//double growth;		
+	//double mortality;
+	//double lysis;
 	double uptakeNH;
 	double uptakeNO;
 	double uptakeSi;
@@ -253,7 +235,7 @@ typedef struct {
 	double hN;
 	double chl;
 	double grazeTot;
-    double grazing;
+   // double grazing;
     double nitrif;
 
 	double transDR;
@@ -318,6 +300,14 @@ typedef struct {
     
     double CLEAR;
     double GrazeLive;
+    double dead;
+    double grow[2];
+    
+    double mortality;
+    double growth;
+    double grazing;
+    double lysis;
+   
     
 }ProcessProps;
 /**
@@ -364,8 +354,7 @@ typedef struct {
     int *prodnTracers;		// Only used for inverts.
     int *GrazingTracers;	// Only used for inverts.    
     int CoverTracer;
-
-                                            
+                           
 	InvertProps *invertProps;
     ProcessProps *processProps;
     
@@ -381,6 +370,8 @@ typedef struct {
     void *groupTypeProperties;
     
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
+    
+    double **speciesParams;
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

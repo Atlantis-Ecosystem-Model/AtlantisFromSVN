@@ -98,7 +98,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	FILE *inputFP;
 	int j;
     int debug = FALSE;
-	int numExpectedTokens = 20;
+	int numExpectedTokens = 21;
 	int count = 0;
     int habitatIndex;
 
@@ -139,6 +139,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 
 		if(ch != '\t' && ch != '\n' && ch != '#')
 		{
+			printf("buf = %s\n",buf);
 			// Get the group code.
 			// Get the first token in the line.
 			varStr = strtok ( buf, seps );
@@ -176,12 +177,19 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
             else
                 strcpy(FunctGroupArray[i].diagName, varStr);
                 
-            strcpy(FunctGroupArray[i].fullName, FunctGroupArray[i].diagName);
+             // Get the fullName
+            varStr = strtok ( NULL, seps );
+            if(strcmp(varStr, "-1")==0)
+                strcpy(FunctGroupArray[i].fullName, "");
+            else
+                strcpy(FunctGroupArray[i].fullName, varStr);    
                 
                 
             if(debug)
                 fprintf(llogfp, "FunctGroupArray[%d].diagName = '%s'\n", i, FunctGroupArray[i].diagName);
-                              
+                
+              if(debug)
+                fprintf(llogfp, "FunctGroupArray[%d].fullName = '%s'\n", i, FunctGroupArray[i].fullName);              
               
             // Get the diagnostic tolerance value.
             varStr = strtok ( NULL, seps );
@@ -297,11 +305,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			i++;
 		}
 	}
-    
-    
-
+	
 	// Allocate the tracer array memory for each functional group.
-
 	for(i = 0; i < bm->K_num_tot_sp; i++)
 	{
 		if(FunctGroupArray[i].isVertebrate == TRUE)
@@ -322,21 +327,18 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			FunctGroupArray[i].GrazingTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].invertProps = (InvertProps *)malloc(sizeof(InvertProps));
 		}
-        
-       FunctGroupArray[i].processProps =  (ProcessProps *)malloc(sizeof(ProcessProps));
+       
+       FunctGroupArray[i].processProps =  (ProcessProps *)malloc(sizeof(ProcessProps) * FunctGroupArray[i].numCohorts);
        
        switch(FunctGroupArray[i].groupType){
             case AGE_STRUCTURED:
-                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(AgeStructuredStruct));
-                ( (AgeStructuredStruct *)FunctGroupArray[i].groupTypeProperties)->SPeat = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, 1, 0.0);
                 break;
             case AGE_STRUCTURED_BIOMASS:
-                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(AgeStructuredBiomassStruct));
-                 ( (AgeStructuredBiomassStruct *)FunctGroupArray[i].groupTypeProperties)->SPeat = AllocInit2DArrayDouble(bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
+                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, FunctGroupArray[i].numCohorts, 0.0);
                 break;
             case BIOMASS:
-                FunctGroupArray[i].groupTypeProperties = (void *)malloc(sizeof(BiomassStruct));
-                 ( (BiomassStruct *)FunctGroupArray[i].groupTypeProperties)->SPeat = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, 1, 0.0);
                 break;        
        }
 	}

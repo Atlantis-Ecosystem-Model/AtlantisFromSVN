@@ -32,3 +32,7 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 
 double *getTracerArray(MSEBoxModel *bm, int processType);
 double getAreaHab(MSEBoxModel *bm, int guild, int cohort);
+
+void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep, 
+        int nz, double tracerValue, double *dead, double *globalDead, double divideValue, double multValue);
+        
