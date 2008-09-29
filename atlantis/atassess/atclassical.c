@@ -37,7 +37,7 @@
 #include <ctype.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atsample.h"
+#include <atsample.h>
 
 void Classical_Assessment(MSEBoxModel *bm, FILE *ofp)
 /* This routine calls the appropriate classical assessment method

@@ -13,8 +13,7 @@ LIBS +=  -latlantisutil -latassess -latphysics -latecology -lateconomic -latmana
 DEPLIBS = ../atassess/libatassess.a ../atphysics/libatphysics.a \
 	../atecology/libatecology.a ../ateconomic/libateconomic.a \
 	../atmanage/libatmanage.a  ../atFileConvert/libatfileconvert.a \
-	../atlantisUtil/libatlantisutil.a   ../sjwlib/libsjwlib.a  ../atlink/libatlink.a \
-	../atlink/libs/libnanohttp.a ../atlink/libs/libcsoap.a
+	../atlantisUtil/libatlantisutil.a   ../sjwlib/libsjwlib.a  
 	
 
 SOURCES = $(OBJECTS:.o=.c)

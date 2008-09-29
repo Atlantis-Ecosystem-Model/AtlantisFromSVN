@@ -577,7 +577,7 @@ void buildDdiagnamelist(MSEBoxModel *bm)
                     
                    
     				sprintf(name, "%sProdn", FunctGroupArray[fgIndex].diagName);                        
-                    sprintf(longName, "%s production", FunctGroupArray[fgIndex].fullName);
+                    sprintf(longName, "%s production", FunctGroupArray[fgIndex].diagName);
                     
                     addToDInfo( bm, 
                                 diagIndex++, 
@@ -605,7 +605,7 @@ void buildDdiagnamelist(MSEBoxModel *bm)
                 if(FunctGroupArray[fgIndex].isGrazer){
                     
                     sprintf(name, "%sGrazing", FunctGroupArray[fgIndex].diagName);
-                    sprintf(longName, "%s grazing", FunctGroupArray[fgIndex].fullName);
+                    sprintf(longName, "%s grazing", FunctGroupArray[fgIndex].diagName);
                   
                     addToDInfo( 
                                 bm, 
@@ -640,7 +640,7 @@ void buildDdiagnamelist(MSEBoxModel *bm)
 				for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
 
                     sprintf(name, "%s%d_Growth", FunctGroupArray[fgIndex].diagName, cohort+1);                    
-                    sprintf(longName, "Growth of age class %d %s",cohort+1, FunctGroupArray[fgIndex].fullName);     
+                    sprintf(longName, "Growth of age class %d %s",cohort+1, FunctGroupArray[fgIndex].diagName);     
                     addToDInfo( 
                                 bm,
                                 diagIndex++,
@@ -667,7 +667,7 @@ void buildDdiagnamelist(MSEBoxModel *bm)
                 for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
 
                     sprintf(name, "%s%d_Eat", FunctGroupArray[fgIndex].diagName, cohort+1);                    
-                    sprintf(longName, "Consumption of age class %d %s",cohort+1 , FunctGroupArray[fgIndex].fullName);
+                    sprintf(longName, "Consumption of age class %d %s",cohort+1 , FunctGroupArray[fgIndex].diagName);
                     addToDInfo( 
                         bm, 
                         diagIndex++, 
@@ -686,7 +686,7 @@ void buildDdiagnamelist(MSEBoxModel *bm)
                 
                 /* Add the Spawn Size */
                 sprintf(name, "%s_SpwnSze", FunctGroupArray[fgIndex].diagName);
-                sprintf(longName, "%s average size spawning",FunctGroupArray[fgIndex].fullName); 
+                sprintf(longName, "%s average size spawning",FunctGroupArray[fgIndex].diagName); 
                 addToDInfo(bm, diagIndex++, name, longName, "mg N", 0, 2,
                         &FunctGroupArray[fgIndex].SpawnSizeTracer,
                         0,

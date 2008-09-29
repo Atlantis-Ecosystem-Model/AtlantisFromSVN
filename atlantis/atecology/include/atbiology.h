@@ -99,11 +99,11 @@ extern int **InvertMOVEID;
 
 extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio,
 	****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, ****currentden, ****newden,
-	***VERTgrow, ***init_stock_struct_prop, ***AGE_stock_struct_prop,
+	 ***init_stock_struct_prop, ***AGE_stock_struct_prop,
 	***recVERTpopratio, ***tempINVpopratio, ***VERTinfo, ***shiftVERT, ***distribINVERT_VERTICAL,
 	***initVERTinfo, ***prop_mig, ***INVpopratio, ***num_recruits, ***num_recruits_old, ***KMIGa_i,
 	***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc, **spSTOCKprop,
-	**VERTfoodAnim, **VERTfoodPlant, *sizeMinMax, **VERTgrazeLive, **VERTdead, **stock_prop, **recSTOCK,
+	**VERTfoodAnim, **VERTfoodPlant, *sizeMinMax, **stock_prop, **recSTOCK,
 	**leftden, **totden, **preyamt, **boxden, **recruit_vdistrib, **tempdistrib, **VERTfoodDead,
 	**totrecruit, **VERTembryo, **VERTembryoOld, **KDENR, **VERTabund_check, **Schange, **tot_yoy,
 	**MIGrecruit, **totprop_mig, *adults_spawning, *tot_SSB,

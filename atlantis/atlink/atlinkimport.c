@@ -80,8 +80,7 @@ void UnpackArrays(MSEBoxModel *bm)
 	int fgIndex, layer=0, b=0, nr=0, nc=0, row=0, col=0, k=0;
 	double area=0, totval=0, origval;
 	int cohort, bid;
-
-	double tonnes_2_mg = -1; // REMOVE
+	double tonnes_2_mg = 1.0; //REMOVE
 
 
 	/* Update the array */

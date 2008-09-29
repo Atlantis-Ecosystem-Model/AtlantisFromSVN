@@ -12,13 +12,15 @@
 
 void InitInvertProperties(MSEBoxModel *bm, int guild){
 
+	int cohort;
+	
     /* Primary Production Properties */
 	FunctGroupArray[guild].invertProps->chl = 0.0;
-	FunctGroupArray[guild].invertProps->growth = 0.0;
+	
 	FunctGroupArray[guild].invertProps->hN = 0.0;
-	FunctGroupArray[guild].invertProps->lysis = 0.0;
+	//FunctGroupArray[guild].invertProps->lysis = 0.0;
 	FunctGroupArray[guild].invertProps->maxPhagotrophy = 0.0;
-	FunctGroupArray[guild].invertProps->mortality = 0.0;
+
 	FunctGroupArray[guild].invertProps->uptakeFe = 0.0;
 	FunctGroupArray[guild].invertProps->uptakeNH = 0.0;
     FunctGroupArray[guild].invertProps->releaseNH = 0.0;
@@ -28,14 +30,19 @@ void InitInvertProperties(MSEBoxModel *bm, int guild){
 	FunctGroupArray[guild].invertProps->nitrif = 0.0;
     
     /* Eat properties */
-    FunctGroupArray[guild].processProps->CLEAR = 0.0;
-    FunctGroupArray[guild].processProps->GrazeLive= 0.0;
-    
+    for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+    	FunctGroupArray[guild].processProps[cohort].CLEAR = 0.0;
+    	FunctGroupArray[guild].processProps[cohort].GrazeLive= 0.0;
+        FunctGroupArray[guild].processProps[cohort].growth= 0.0;
+        FunctGroupArray[guild].processProps[cohort].mortality= 0.0;
+        FunctGroupArray[guild].processProps[cohort].grazing= 0.0;
+        
+        FunctGroupArray[guild].processProps[cohort].lysis = 0.0;
+    }
     
     /* Invert Activities parperties */
-    FunctGroupArray[guild].invertProps->mortality = 0.0;
-    FunctGroupArray[guild].invertProps->grazing = 0.0;
-    FunctGroupArray[guild].invertProps->growth = 0.0;
+    
+
     FunctGroupArray[guild].invertProps->releaseNH = 0.0;
     FunctGroupArray[guild].invertProps->prodnDL = 0.0;
     FunctGroupArray[guild].invertProps->prodnDR  = 0.0;

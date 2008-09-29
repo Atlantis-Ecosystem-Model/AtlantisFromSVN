@@ -64,10 +64,10 @@ extern  double   sporosity, surf_stress;
 extern  double   wcLayerThick, smLayerThick;
 
 extern double ***VERTinfo, ***shiftVERT, ***BEDchange, ***tempINVpopratio,
-	***INVpopratio, ***VERTgrow, ***Vchange, ***pSTOCK, ***prop_mig,
+	***INVpopratio, ***Vchange, ***pSTOCK, ***prop_mig,
 	**recruit_vdistrib, **tempdistrib, **VERTfoodDead, **roc, **Schange, **totprop_mig,
 	***num_recruits, ***num_recruits_old, **recruit_vdistrib, **Tchange, **KDENR, 
-	**VERTgrazeLive, **VERTdead, **VERTembryo, **VERTembryoOld, **totrecruit, **recSTOCK,
+	 **VERTembryo, **VERTembryoOld, **totrecruit, **recSTOCK,
 	*ratioA, *recover_help_set, *recover_help_set, *PREYinfo, *GRAZEinfo,
 	*EATINGinfo, *FEEDinfo,*TotVERT, *IndSpawn, *BED_scale, *Box_degradedi, *sp_amt, **VERTabund_check;
 

@@ -3984,14 +3984,13 @@ void freeEcology(MSEBoxModel *bm)
 	d_free1d(local_Pool);
 	d_free1d(Netflux);
 	d_free2d(VERTabund_check);
-	d_free2d(VERTdead);
+	//d_free2d(VERTdead);
 	d_free2d(VERTembryo);
 	d_free2d(VERTembryoOld);
 	d_free2d(VERTfoodAnim);
 	d_free2d(VERTfoodPlant);
 	d_free2d(VERTfoodDead);
-	d_free2d(VERTgrazeLive);
-	d_free3d(VERTgrow);
+
 	d_free3d(VERTinfo);
 	d_free1d(adults_spawning);
 	i_free1d(Age_Now);
@@ -4339,15 +4338,14 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	/* Allocate memory for vertebrate parameter arrays */
 	/* Setup all arrays for vertebrate processes */
 	VERTabund_check = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
-	VERTdead = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
+	//VERTdead = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
 
 	VERTembryo = AllocInit2DArrayDouble(nstock,nvertsp, 0.0);
 	VERTembryoOld = AllocInit2DArrayDouble(nstock,nvertsp, 0.0);
 	VERTfoodAnim = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 	VERTfoodPlant = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 	VERTfoodDead = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
-	VERTgrazeLive = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
-	VERTgrow = AllocInit3DArrayDouble(2, ncohorts, nvertsp, 0.0);
+	
 	VERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
     
     

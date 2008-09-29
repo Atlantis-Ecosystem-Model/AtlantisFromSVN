@@ -1,7 +1,7 @@
 
 BASEDIR = /home/bec/Atlantis_CVS/atlantis
 
-INCLUDES = 	-I /usr/include/libxml2 -I/usr/local/include/libcsoap-1.1 -I/usr/local/include/nanohttp-1.1 -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
+INCLUDES = -I/usr/include/libxml2  -I/usr/local/include/libcsoap-1.1 -I/usr/local/include/nanohttp-1.1 -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
 	-I$(BASEDIR)/atmanage/include -I$(BASEDIR)/atphysics/include -I$(BASEDIR)/atFileConvert/include \
 	-I$(BASEDIR)/sjwlib/include -I$(BASEDIR)/atlink/include  -I. -I$(BASEDIR)/atlantismain \
@@ -9,7 +9,7 @@ INCLUDES = 	-I /usr/include/libxml2 -I/usr/local/include/libcsoap-1.1 -I/usr/loc
 LIBDIRS = -L$(BASEDIR)/atassess -L$(BASEDIR)/atecology \
 	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantisUtil -L$(BASEDIR)/atlantismain \
 	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics -L$(BASEDIR)/atFileConvert \
-	-L$(BASEDIR)/sjwlib  -L$(BASEDIR)/atlink -L$(BASEDIR)/atlink/libs -I.
+	-L$(BASEDIR)/sjwlib  -L$(BASEDIR)/atlink -L$(BASEDIR)/externalLibs -I.
 
 
 LIBS =
