@@ -469,6 +469,7 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp)
     short *topk;
 	short *numnz;
     FPTYPE *fptmp;
+int i;
 
     if( verbose > 1 )
 		fprintf(stderr,"Entering readBMphysData\n");

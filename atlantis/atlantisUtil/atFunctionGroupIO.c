@@ -101,6 +101,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	int numExpectedTokens = 21;
 	int count = 0;
     int habitatIndex;
+    int guild;
 
 	printf("fileName = %s\n", fileName);
 	FunctGroupArray = (FunctionalGroupStruct *)malloc(sizeof(FunctionalGroupStruct) * bm->K_num_tot_sp);
@@ -305,6 +306,17 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			i++;
 		}
 	}
+
+    /** This needs to come out */
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+        if(FunctGroupArray[guild].isVertebrate == TRUE)
+            FunctGroupArray[guild].groupType = AGE_STRUCTURED;
+        else 
+            FunctGroupArray[guild].groupType = BIOMASS;
+    }
+	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
+	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
+
 	
 	// Allocate the tracer array memory for each functional group.
 	for(i = 0; i < bm->K_num_tot_sp; i++)

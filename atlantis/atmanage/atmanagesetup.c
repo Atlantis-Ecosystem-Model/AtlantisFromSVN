@@ -2362,7 +2362,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->SP_prms[SP_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishSP" );
     bm->SP_prms[REP_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishREP" );
     bm->SP_prms[WDG_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishWDG" );
-    bm->SP_prms[PIN_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagcullPIN" );
+    bm->SP_prms[PIN_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishPIN" );
     bm->SP_prms[WHB_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishWHB" );
     bm->SP_prms[WHS_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishWHS" );
     bm->SP_prms[WHT_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishWHT" );
@@ -2646,7 +2646,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->SP_prms[SP_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPSP" );
     bm->SP_prms[REP_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPREP" );
     bm->SP_prms[WDG_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPWDG" );
-    bm->SP_prms[PIN_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagcullPIN" );
+    bm->SP_prms[PIN_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPPIN" );
     bm->SP_prms[WHB_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPWHB" );
     bm->SP_prms[WHS_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPWHS" );
     bm->SP_prms[WHT_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPWHT" );
@@ -2695,7 +2695,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->SP_prms[SP_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPSP" );
     bm->SP_prms[REP_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPREP" );
     bm->SP_prms[WDG_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPWDG" );
-    bm->SP_prms[PIN_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagcullPIN" );
+    bm->SP_prms[PIN_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPPIN" );
     bm->SP_prms[WHB_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPWHB" );
     bm->SP_prms[WHS_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPWHS" );
     bm->SP_prms[WHT_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPWHT" );

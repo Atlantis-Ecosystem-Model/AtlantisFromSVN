@@ -3,8 +3,6 @@ include ../Makefile.inc
 
 OBJECTS = atlantismain.o
 
-
-
 LIBS +=  -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage \
 	-latphysics -latlantisutil  -lsjwlib  -latfileconvert\
 	-lnetcdf -latlink -lcsoap -lnanohttp -lm

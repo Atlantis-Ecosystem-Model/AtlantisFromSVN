@@ -286,8 +286,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     readMSEBoxModelGeom(bm->geomIfname,bm);
     /* Echo geometry to stdout if verbose */
     if( verbose > 1 )
-	writeMSEBoxModelGeom(stdout,bm);
-
+	    writeMSEBoxModelGeom(stdout,bm);
 	printf("Read info on variables\n");
 
 
