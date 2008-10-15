@@ -380,7 +380,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
 	em->PB_DR = 0.0;
  
     if(verbose > 1)
-        fprintf(llogfp,"Water column processes running now (it_count = %d)\n", it_count);
+        fprintf(llogfp,"Water column processes running now (it_count = %d), t = %e\n", it_count, bm->dayt);
 
 	/* Initialise the arrays */
 	initialiseEcologyArrays(bm, wc_id, it_count);
@@ -424,7 +424,7 @@ Transfer tracer values from array argument to local variables
     Si  = em->localTracer[Si_i];
     DSi = em->localTracer[Det_Si_i]; 
     Fe  = em->localTracer[MicroNut_i];
-   
+  
     jCEP  =em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[0]];
     aCEP  =em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[1]];
 
@@ -469,6 +469,11 @@ Construct PREYinfo vector (for use in Eat()
     PREYinfo[PWNinv_id] = PWN_biomass;
     PREYinfo[DCinv_id] = DC;
 
+    if(bm->debug == debug_prey_biology_process){
+        printEatDiagnostics(bm, llogfp, 0, wc_id, 0);
+        printEatDiagnostics(bm, llogfp, 0, wc_id, 1);
+    }
+   
     for(guild=0; guild<availfish_id; guild++){
         if(!(_finite(PREYinfo[guild]))){
             fprintf(llogfp,"%e box%d-%d %s is %e in PREYinfo\n", 
@@ -524,7 +529,7 @@ EpibenthicBox().
 				}
 			}
 		}
-	
+      
     
     /**
     Vertebrate fisheries and bycatch
@@ -640,6 +645,7 @@ Pelagic Bacteria partitioning
     guild = PBguild_id;
     flag_sp = (int)(bm->SP_prms[guild][flag_id]);
     
+
     if(flag_sp){
         em->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small);
         em->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small);
@@ -703,6 +709,7 @@ in the model is related to the grazer's maximum growth rate mum by a
 constant growth efficiency, E. The simplest case occurs for the small
 zooplankton, which feed on only one food type:
 **/  
+	
     /** Small zooplankton **/
     guild = ZSguild_id;
     FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
@@ -743,6 +750,7 @@ Cephalopods (squid)
 		if((flag_sp || flagjuv_sp) && active_sp && ((bm->current_layer != 0) || waterboundary)){
 
 			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
+
 				FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, cohort); 
             
 //			em->tracerFlux[FunctGroupArray[CEPguild_id].totNTracers[0]] = FunctGroupArray[jCEPguild_id].processProps[0].growth - FunctGroupArray[jCEPguild_id].processProps[0].mortality;
@@ -765,7 +773,9 @@ Cephalopods (squid)
                    bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][loss_id] = FunctGroupArray[guild].processProps[cohort].mortality;
                  
             }           
+
         } 
+
         for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
             em->tracerFlux[FunctGroupArray[guild].totNTracers[cohort]] += -dead[guild][cohort];
              // fprintf(llogfp, "em->tracerFlux[FunctGroupArray[%d].totNTracers[%d]] = %e\n", guild, cohort,  em->tracerFlux[FunctGroupArray[guild].totNTracers[cohort]]);
@@ -782,6 +792,8 @@ Cephalopods (squid)
 /**
 Prawns
 **/
+
+
         guild = PWNguild_id;
         flag_sp = (int)(bm->SP_prms[guild][flag_id]);
         active_sp = (int)(bm->SP_prms[guild][active_id]);
@@ -795,8 +807,11 @@ Prawns
 
 		 if((flag_sp || flagjuv_sp) && active_sp && ((bm->current_layer != 0) || waterboundary)){
 
-			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
+			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
 				FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, cohort);
+                if(bm->debug == debug_prey_biology_process)
+                    printEatDiagnostics(bm, logfp, guild, WC, 1);
+            }
         } 
 		
          
@@ -807,7 +822,7 @@ Prawns
             bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][loss_id] = FunctGroupArray[guild].processProps[cohort].mortality + dead[guild][cohort];
                  
         } 
-       
+      
             
 //		bm->DebugFluxInfo[PWNguild_id][loss_id] += dead[PWNguild_id][adult_id];
 //		bm->DebugFluxInfo[jPWNguild_id][loss_id] += dead[PWNguild_id][juv_id];
@@ -832,12 +847,12 @@ Pelagic fish - planktivores are assumed to avoid anoxic waters, piscivores less 
 All vertbrate activities now handled via Do_Vertebrate_Living() which loops over the
 cohorts calling Vertebrate_Activities()
 **/
-	
         for(guild=0; guild<bm->K_num_vert_sp; guild++){
             
             Do_Vertebrate_Living(bm, llogfp, guild, wc_id, em->PB_DL, em->PB_DR, 0.0, 0.0, 
                     DLscale, DRscale, DCscale, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
                     TotVERT, PREYinfo, GRAZEinfo, VERTinfo);
+         
         }   
     }
 
@@ -938,10 +953,11 @@ to worry about (on advice of John Parslow) **/
 /*******************************************************************************************
 Reconcile global consumption, and detritus and nutrient flows for adaptive timestep
 */
-	
     if(it_count != 1){
-        for(guild=0; guild<nprey_id; guild++){
+        for(guild=0; guild<nprey_id; guild++){           
+
             bm->INVERT_PREYeaten[guild] += bm->INVERT_PREYeatenGlobal[wc_id][guild];
+
         }
         for(guild=0; guild<K_num_global_nonliving; guild++){
             for(kij=0; kij<epi_id; kij++){
@@ -953,6 +969,7 @@ Reconcile global consumption, and detritus and nutrient flows for adaptive times
             }
         }
     }
+
 	
 /*******************************************************************************************
 The equations for rate of change are therefore:
@@ -986,8 +1003,7 @@ Small zooplankton in the water column
 	/**
 Mesoooplankton in the water column
 **/
-	//fprintf(llogfp, "FunctGroupArray[guild].processProps[0].growth = %.17e\n", FunctGroupArray[ZMguild_id].processProps[0].growth);
-
+	     
     (*FunctGroupArray[ZMguild_id].biologicalChangeEqnFunction)(bm, llogfp, WC, ZMguild_id, 0);
 	
 /**
@@ -1047,7 +1063,7 @@ Refractory detritus in water column
 **/
     em->tracerFlux[FunctGroupArray[DRguild_id].totNTracers[0]] = DLprodnDR - DRremin - DRsolDON - FunctGroupArray[PBguild_id].invertProps->uptakeDR
         + FunctGroupArray[PBguild_id].invertProps->prodnDR + bm->DetritusProd[wc_id][DRdet_id] - bm->DetritusLost[wc_id][DRdet_id];
-  
+ 
     bm->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostDR_id] = DLprodnDR - DRremin - DRsolDON - FunctGroupArray[PBguild_id].invertProps->uptakeDR + FunctGroupArray[PBguild_id].invertProps->prodnDR;
     bm->DebugInfo[bm->K_num_tot_sp+1][wc_id][DiagnostDR_id] = em->tracerFlux[FunctGroupArray[DRguild_id].totNTracers[0]];
 
@@ -1128,18 +1144,11 @@ Cephalopods
             jCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * jCEP / (jCEP + aCEP + small);
             aCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * aCEP / (jCEP + aCEP + small);
         }
+
      
 		em->tracerFlux[FunctGroupArray[CEPguild_id].totNTracers[0]] += - jCEPgraze_eaten;
         em->tracerFlux[FunctGroupArray[CEPguild_id].totNTracers[1]] += - aCEPgraze_eaten;
-        
-        fprintf(llogfp, "jCEPgraze_eaten = %e\n", jCEPgraze_eaten);
-        fprintf(llogfp, "aCEPgraze_eaten = %e\n", aCEPgraze_eaten);
-        
-        fprintf(llogfp, "em->tracerFlux[FunctGroupArray[CEPguild_id].totNTracers[0]] = %e\n", em->tracerFlux[FunctGroupArray[CEPguild_id].totNTracers[0]]);
-        fprintf(llogfp, "em->tracerFlux[FunctGroupArray[CEPguild_id].totNTracers[1]] = %e\n", em->tracerFlux[FunctGroupArray[CEPguild_id].totNTracers[1]]);
-        
-         
-
+       
         bm->DebugFluxInfo[CEPguild_id][loss_id] += aCEPgraze_eaten;
         bm->DebugFluxInfo[jCEPguild_id][loss_id] += jCEPgraze_eaten;
 
@@ -2286,11 +2295,15 @@ Diagnostic variables and ecological indicators
                 bm->dayt, bm->current_box, bm->current_layer, wcFlux);
             
        }
-       if ( verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)){
+       	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || bm->debug == debug_prey_biology_process){
             /* List all figures */
-		   fprintf(llogfp, "debug WaterColumnBox\n");
+		   fprintf(llogfp, "debug WaterColumnBox, bm->current_box = %d, currentLayer = %d, it_count = %d\n", bm->current_box, bm->current_layer, it_count);
            PrintFlux(bm, wc_id, em->tracerFlux, 0, 0, noqnanverbose, wcFlux, wcFlux1, wcFlux2, 
                wcFlux3, 0, 0, 0, wcFlux, wcFishing, llogfp);
+            if(bm->debug == debug_prey_biology_process){
+                fprintf(llogfp, "Prey eaten values at end of water column box \n");   
+                printEatDiagnostics(bm, llogfp, 0, wc_id, 1);
+            }
        }
     }
 
@@ -2373,8 +2386,10 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double d
   /* Initialise diagnostic tracer */
   initialiseEcologyArrays(bm, sed_id, it_count);
 
+          
   if(verbose > 1)
-        fprintf(llogfp,"Sediment processes running now (it_count = %d)\n", it_count);
+        fprintf(llogfp,"Sediment processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer, bm->dayt);
+
 
 /**
 Begin by transferring tracer values from array argument to local variables
@@ -2426,6 +2441,10 @@ Construct PREYinfo vector (for use in Eat()
     PREYinfo[DLsedinv_id] = DL;
     PREYinfo[DCsedinv_id] = DC;
     PREYinfo[DRsedinv_id] = DR;
+
+    if(bm->debug == debug_prey_biology_process)
+        printEatDiagnostics(bm, llogfp, 0, sed_id, 0);
+
 
     for(guild=0; guild<availfish_id; guild++){
         if(!(_finite(PREYinfo[guild]))){
@@ -2483,8 +2502,7 @@ light-limitation factor hI, and a nutrient limitation factor, hN.
 Nutrient limitation allows for N or Si limitation and calculate uptake of NO3, NH4
 **/
     guild = MBguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
-
+	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, SED, guild, 0);
 /**
 Natural Mortality
 Phytoplankton suffer natural mortality in the sediment:
@@ -2519,7 +2537,7 @@ depth or oxygen is too low.
         em->BB_DL = 0.0;
         em->BB_DR = 0.0;
     }
-    
+  
     /** Meiofauna **/
     guild = BOguild_id; 
 	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, SED, guild, 0);
@@ -2918,10 +2936,15 @@ Diagnostic variables and ecological indicators
                 bm->current_box, bm->dayt, smFlux);
        }
 
-       if ( verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)){
+       	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || bm->debug == debug_prey_biology_process){
             /* List all figures */
 		   fprintf(llogfp, "debug SedimentBox\n");
             PrintFlux(bm, sed_id, 0, em->sedFlux, 0, noqnanverbose, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
+
+             fprintf(llogfp, "Prey eaten values at end of sedimentr column box \n");   
+           // printEatDiagnostics(bm, llogfp, 0, wc_id, 1);
+            printEatDiagnostics(bm, llogfp, 0, sed_id, 1);
+            //printEatDiagnostics(bm, llogfp, 0, epi_id, 1);
        }
     }
 
@@ -3093,7 +3116,6 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 	BMS = em->localEpi[FunctGroupArray[BMSguild_id].totNTracers[0]];
 	BML = em->localEpi[FunctGroupArray[BMLguild_id].totNTracers[0]];
 	BMD = em->localEpi[FunctGroupArray[BMDguild_id].totNTracers[0]];
-      
    
 //	p_SGcover = em->localEpi[Seagrass_Cover_i];
 //	p_MAcover = em->localEpi[Macroalgae_Cover_i];
@@ -3115,8 +3137,9 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 	/* run top sediment cell */
 	SedimentBox(bm, maxdeep, totaldeep, nz, dtsz, llogfp);
 
+   
 	if(verbose > 1)
-		fprintf(llogfp,"Epibenthic processes running now (it_count = %d)\n", it_count);
+		fprintf(llogfp,"Epibenthic processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer, bm->dayt);
 	
 	initialiseEcologyArrays(bm, epi_id, it_count);
     for(guild = 0; guild < bm->K_num_tot_sp; guild++){
@@ -3155,7 +3178,6 @@ Construct PREYinfo vector (for use in Eat()
 	PREYinfo[ZLinv_id] = ZL;
 	PREYinfo[ZMinv_id] = ZM;
 	PREYinfo[ZSinv_id] = ZS;
-	PREYinfo[PBinv_id] = PB;
 	PREYinfo[CEPinv_id] = CEP;
 	PREYinfo[PWNinv_id] = PWN;
 	PREYinfo[PBinv_id] = PB;
@@ -3177,13 +3199,10 @@ Construct PREYinfo vector (for use in Eat()
 	PREYinfo[DLsedinv_id] = sDLscale * DLsed;
 	PREYinfo[DRsedinv_id] = DRsed;
 	PREYinfo[DCsedinv_id] = DCsed;
-	
-//	p_SGcover = em->localEpi[Seagrass_Cover_i];
-//	p_MAcover = em->localEpi[Macroalgae_Cover_i];
-//	p_MBcover = em->localEpi[MicroPB_Cover_i];
-//	p_BFScover = em->localEpi[Filter_Shallow_Cover_i];
-//	p_BFFcover = em->localEpi[Filter_Other_Cover_i];
-//	p_BFDcover = em->localEpi[Filter_Deep_Cover_i];
+
+    if(bm->debug == debug_prey_biology_process)
+        printEatDiagnostics(bm, llogfp, 0, epi_id, 0);
+
     
     p_SGcover = em->localEpi[FunctGroupArray[SGguild_id].CoverTracer];
     p_MAcover = em->localEpi[FunctGroupArray[MAguild_id].CoverTracer];
@@ -3337,6 +3356,7 @@ Use global surf_stress as proxy containing errosion rates.
 	guild = MAguild_id;
 	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
 
+
 /**
 Seagrass get nutrients from the top sediment layer:
 **/
@@ -3350,6 +3370,7 @@ here by including a mortality term proportional to water column DIN.
    
 	guild = SGguild_id;
 	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
+   
 	
 /**
 All macroalgae and seagrass mortality goes to labile detritus.
@@ -3380,8 +3401,7 @@ efficiency on detritus. It follows that:
 	} else {
 		em->BB_DL = 0.0;
 		em->BB_DR = 0.0;
-	}
-
+	} 
     /*
      *  The filter feeder groups. 
      * 
@@ -3396,17 +3416,20 @@ efficiency on detritus. It follows that:
 //                FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
 //        }  
 //    }
-    
+ 
 	guild = BFSguild_id;    
 	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
-	
+
+
 	/** Other filter feeders **/
 	guild = BFFguild_id;    
 	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
 
+
 	/** Deep water filter feeders **/
 	guild = BFDguild_id;    
 	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
+	
 
 	if( it_count == 1){
 		
@@ -3417,7 +3440,7 @@ efficiency on detritus. It follows that:
          *  BMS - Shallow water macrozoobenthos
          *  BMD - Deep water macrozoobenthos
          */
-//		/** Megazoobenthos **/
+		/** Megazoobenthos **/
 		guild = BMLguild_id;
 		FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
 
@@ -3493,13 +3516,15 @@ then know already that bm->current_layer == 0 (by definition) so no test require
 All vertbrate activities now handled via Do_Vertebrate_Living() which loops over the
 cohorts calling Vertebrate_Activities()
 **/
+	
 		for(guild=0; guild<bm->K_num_vert_sp; guild++){
-			
+		            
 			Do_Vertebrate_Living(bm, llogfp, guild, epi_id, em->PB_DL, em->PB_DR, 
 						  em->BB_DL, em->BB_DR, sDLscale, sDRscale, sDCscale, 
 						  BO, BD, BC, MBsed, DLsed, DRsed, DCsed, 
 						  TotVERT, PREYinfo, GRAZEinfo, VERTinfo);
-		}	
+              
+		}
 	}
 		
 /*******************************************************************************************
@@ -3517,8 +3542,9 @@ Reconcile global consumption for adaptive timestep
 				bm->DetritusLost[kij][guild] += bm->DetritusLostGlobal[epi_id][kij][guild];
 			}
 		}
+			
 	}
-
+    
 /***********************************************************************************
 Equations for rate of change of tracers:
 
@@ -3589,14 +3615,12 @@ Mesozooplankton in the water column
 **/
 
 	em->tracerFlux[FunctGroupArray[ZMguild_id].totNTracers[0]] += - bm->INVERT_PREYeaten[ZMinv_id];
-
 	bm->DebugFluxInfo[ZMguild_id][loss_id] = bm->INVERT_PREYeaten[ZMinv_id];
 
 /**
 Pelagic attached bacteria in the water column
 **/
 	em->tracerFlux[FunctGroupArray[PBguild_id].totNTracers[0]] += - bm->INVERT_PREYeaten[PBinv_id];
-
 	bm->DebugFluxInfo[PBguild_id][loss_id] = bm->INVERT_PREYeaten[PBinv_id];
 
 /**
@@ -3607,8 +3631,7 @@ Macroalgae
 //		- bm->INVERT_PREYeaten[MAinv_id];
         
     em->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]] = FunctGroupArray[MAguild_id].processProps[0].growth - FunctGroupArray[MAguild_id].processProps[0].mortality -  em->deadGlobal[MAguild_id][adult_id]
-        - bm->INVERT_PREYeaten[MAinv_id];      
-                 
+        - bm->INVERT_PREYeaten[MAinv_id];                       
         
 	bm->DebugFluxInfo[MAguild_id][gain_id] = FunctGroupArray[MAguild_id].processProps[0].growth;
 	bm->DebugFluxInfo[MAguild_id][loss_id] = FunctGroupArray[MAguild_id].processProps[0].mortality + em->deadGlobal[MAguild_id][adult_id] + bm->INVERT_PREYeaten[MAinv_id];
@@ -3620,7 +3643,6 @@ Seagrass
         
     em->epiFlux[FunctGroupArray[SGguild_id].totNTracers[0]] = FunctGroupArray[SGguild_id].processProps[0].growth - FunctGroupArray[SGguild_id].processProps[0].mortality - em->deadGlobal[SGguild_id][adult_id]
         - bm->INVERT_PREYeaten[SGinv_id];
-;
                 
         
 	bm->DebugFluxInfo[SGguild_id][gain_id] = FunctGroupArray[SGguild_id].processProps[0].growth;
@@ -3840,7 +3862,7 @@ deposited here as sink quickly.
 /**
 Large carnivorous zooplankton in the water column
 **/
-		em->tracerFlux[FunctGroupArray[ZLguild_id].totNTracers[0]] += - bm->INVERT_PREYeaten[ZLinv_id];
+    	em->tracerFlux[FunctGroupArray[ZLguild_id].totNTracers[0]] += - bm->INVERT_PREYeaten[ZLinv_id];
 
 		bm->DebugFluxInfo[ZLguild_id][loss_id] = bm->INVERT_PREYeaten[ZLinv_id]; 
 
@@ -4032,6 +4054,7 @@ Vertebrate fluxes
 					em->tracerFlux[FunctGroupArray[fgIndex].structNTracers[cohort]] = FunctGroupArray[fgIndex].processProps[cohort].grow[SN_id];
 					em->tracerFlux[FunctGroupArray[fgIndex].resNTracers[cohort]] = FunctGroupArray[fgIndex].processProps[cohort].grow[RN_id];
 					em->tracerFlux[FunctGroupArray[fgIndex].NumsTracers[cohort]] +=  -(FunctGroupArray[fgIndex].processProps[cohort].dead + bm->VERT_PREYeaten[fgIndex][cohort]);
+                    
 				}
 			}
 		}
@@ -4373,7 +4396,7 @@ Determine habitat coverage
 //		em->localEpi[Filter_Deep_Cover_i] = min(1.0, BFD / (50.0 * FunctGroupArray[BFDguild_id].invertProps->thresh));
 //		em->localEpi[Filter_Other_Cover_i] = min(1.0, BFF / (50.0 * FunctGroupArray[BFFguild_id].invertProps->thresh));
 //	}
-      
+
      
     em->localEpi[FunctGroupArray[MAguild_id].CoverTracer] = min(1.0, MA / FunctGroupArray[MAguild_id].invertProps->max);
     em->localEpi[FunctGroupArray[SGguild_id].CoverTracer] = min(1.0, SG / FunctGroupArray[SGguild_id].invertProps->max);
@@ -4410,9 +4433,7 @@ Diagnostic variables and ecological indicators
     em->diagFlux[FunctGroupArray[SGguild_id].prodnTracers[0]] = FunctGroupArray[SGguild_id].processProps[0].growth;
     em->diagFlux[FunctGroupArray[MAguild_id].prodnTracers[0]] = FunctGroupArray[MAguild_id].processProps[0].growth;
     
-
 	em->localSed[Stress_i] = surf_stress;
-   
 
 /** check diagnostics **/
 	if(bm->which_check < not_tracking_flux){
@@ -4448,10 +4469,9 @@ Diagnostic variables and ecological indicators
 		//epiFlux1 = em->epiFlux[Seagrass_N_i] + em->epiFlux[Macroalgae_N_i];
         
         epiFlux1 = em->epiFlux[FunctGroupArray[SGguild_id].totNTracers[0]] + em->epiFlux[ FunctGroupArray[MAguild_id].totNTracers[0]];
-        
-       
+               
 		epiFlux1 = epiFlux1 / smLayerThick;
-   
+
 		if( it_count == 1 ){
 			wcFlux2 = 0.0;
 			for(guild=0; guild<bm->K_num_vert_sp; guild++){
@@ -4480,9 +4500,7 @@ Diagnostic variables and ecological indicators
                 + em->epiFlux[FunctGroupArray[BGguild_id].totNTracers[0]] + em->epiFlux[FunctGroupArray[BFFguild_id].totNTracers[0]]
                 + em->epiFlux[FunctGroupArray[BMLguild_id].totNTracers[0]];
                                 
-                
-                
-                
+
 			epiFlux2 = epiFlux2 / smLayerThick;
         
 			/* Amount removed from the system by fishing */
@@ -4570,7 +4588,7 @@ Diagnostic variables and ecological indicators
 		}
 	}
 	
-	if ( verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)){
+	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || bm->debug == debug_prey_biology_process){
 		/* Print out each flux */
         fprintf(llogfp, "debug EpibenthicBox\n");
 		PrintFlux(bm, epi_id, em->tracerFlux, em->sedFlux, em->epiFlux, noqnanverbose, wcFlux, wcFlux1, 
@@ -4578,6 +4596,11 @@ Diagnostic variables and ecological indicators
 
 		fprintf(llogfp,"Flux results box: %d, layer: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n", 
 				bm->current_box, bm->current_layer, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux);
+
+
+         fprintf(llogfp, "Prey eaten values at end of epibenthicr column box \n");   
+       
+        printEatDiagnostics(bm, llogfp, 0, epi_id, 1);
 	}
 
 	if(!(_finite( em->tracerFlux[NH3_i] )) || !(_finite( em->sedFlux[NH3_i] )) || !(_finite( em->sedFlux[FunctGroupArray[BBguild_id].totNTracers[0]] ))){
@@ -4592,8 +4615,7 @@ Diagnostic variables and ecological indicators
 		quit("Got an QNAN result box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n", 
 				bm->current_box, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux);
 	}
- 
-     
+
 	/* Free up the arrays used in this function */
 	d_free2d(dead);
 	d_free1d(initialSedBiomass);

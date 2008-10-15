@@ -251,8 +251,8 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 		/* Tracer name */
 		ncvarinq(fid,idlist[i],bm->tinfo[i].name,&dt,&nd,d,&na);
 
-		if( verbose > 1 )
-			fprintf(stderr,"readBMTracerInfo: %s info reading\n",bm->tinfo[i].name);
+		//if( verbose > 1 )
+		//	fprintf(stderr,"readBMTracerInfo: %s info reading\n",bm->tinfo[i].name);
 
 		/* Find water id */
 		if( strcmp(bm->tinfo[i].name,WATER) == 0 )
@@ -314,6 +314,11 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 		if( nctypelen(dt) != sizeof(bm->tinfo[i].decay) )
 			quit("readBMTracerInfo: decay attribute wrong type (%s)\n",bm->tinfo[i].name);
 		ncattget(fid,idlist[i],"decay",&bm->tinfo[i].decay);
+
+        if(bm->tinfo[i].decay > 0)
+         printf("bm->tinfo[i].decay = %e\n",bm->tinfo[i].decay);
+       
+        
 
 		/* dissolved flag */
 		if( verbose > 2)
@@ -602,8 +607,6 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
 			}
 		}
     } //for
-
-	//quit("");
 
 	if(bm->supplied_stress)
 		printf("Bottom stress values found in input file\n");

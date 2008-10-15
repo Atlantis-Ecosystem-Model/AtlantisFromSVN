@@ -898,6 +898,7 @@ to later itcounts)
 #define debug_eat 17		// debug feeding
 #define debug_general 18	// debug everything
 #define debug_biology_process 20 //print the biology process function parameters 
+#define debug_prey_biology_process 21 //print the biology process function parameter
 
 /***************************************************************************************************
  For Fisheries
@@ -4285,6 +4286,8 @@ void	PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLU
 			   double *epiNETFLUX, int qnancheck_id, double wcFlux, double wcFlux1,
 			   double wcFlux2, double wcFlux3, double wcFlux4, double smFlux, double epiFlux,
 			   double TotFlux, double FishingFlux, FILE *llogfp);
+
+void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, int diagType);
 
 /* Time related prototypes */
 void    TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp);

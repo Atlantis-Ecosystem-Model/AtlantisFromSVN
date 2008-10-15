@@ -523,7 +523,6 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 		/* Run Adaptive Difference Method */
 		AdapDiffMethod(bm, 3, dt, maxdeep, totaldeep, numwclayer, llogfp);
 
-      
 		 /* Spawning */
         Vertebrate_Reproduction(bm, em, 0, maxdeep, totaldeep, numwclayer, llogfp);          
         Invertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, llogfp);
@@ -536,7 +535,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 			newwctr[bm->current_box][0][ij] = em->localTracer[ij];	       /* To bottom cell in WC */
 			newsedtr[bm->current_box][0][ij] = em->localSed[ij]; /* To top cell in sediment*/
 		}
-       
+
 		for (ij=0; ij<numepivar; ij++)	   /* To epibenthic variables*/
 			 pBox->epi[ij] = em->localEpi[ij];
 		for (k=0; k<numdiagvar; k++)
@@ -674,6 +673,7 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
         *dtsz = old_time_left;
         *time_left = 0.0;
     }
+    fprintf(llogfp, "time_left = %e\n", *time_left);
 }
 /***************************************************************************//*
  * \brief Dynamic integeration - use one-step method to integrate all dynamic 
@@ -989,8 +989,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
 				getTimeChange(bm, llogfp, TRUE, TRUE, FALSE, &dtsz, &time_left);
 				break;
 			case 3:
-                 EpibenthicBox(bm, maxdeep, totaldeep, nz, dtsz, llogfp); 
-        
+                EpibenthicBox(bm, maxdeep, totaldeep, nz, dtsz, llogfp); 
 				getTimeChange(bm, llogfp, TRUE, TRUE, TRUE, &dtsz, &time_left);
 				break;
 			default:
@@ -1012,7 +1011,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
                 DynamicIntegration(bm, em->localTracer, em->tracerFlux, bm->ntracer, 0,  tsz, dtsz, llogfp);
 				DynamicIntegration(bm, em->localSed, em->sedFlux, bm->ntracer, bm->ntracer,  tsz, dtsz, llogfp);
 				DynamicIntegration(bm, em->localEpi, em->epiFlux, bm->nepi, 2 * bm->ntracer,  tsz, dtsz, llogfp);
-             
+
 				break;
 		}
 		

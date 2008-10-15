@@ -126,6 +126,9 @@
 				12/08/2008 Bec Gorton
 				Moved some of the invert properties into the new invertProps structure in the
 				FunctGroup structure. Tyring to get a more OO approach to functional group properties.
+                
+                02/10/2008 Bec Gorton
+                bm->pSPVERTeat values for jPWN and jCEP are now set to the CEP and PWN values.
 
 ************************************************************************************
 
@@ -518,6 +521,12 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->pSPVERTeat[CEPguild_id][prey][0][1] = pPREYCEP1i[prey];
 		bm->pSPVERTeat[CEPguild_id][prey][1][0] = pPREYCEP2i[prey];
 		bm->pSPVERTeat[CEPguild_id][prey][1][1] = pPREYCEP2i[prey];
+
+        bm->pSPVERTeat[jCEPguild_id][prey][0][0] = pPREYCEP1i[prey];
+		bm->pSPVERTeat[jCEPguild_id][prey][0][1] = pPREYCEP1i[prey];
+		bm->pSPVERTeat[jCEPguild_id][prey][1][0] = pPREYCEP2i[prey];
+		bm->pSPVERTeat[jCEPguild_id][prey][1][1] = pPREYCEP2i[prey];
+
 		bm->pSPeat[jCEPguild_id][prey] = pPREYCEP1i[prey];
 		bm->pSPeat[CEPguild_id][prey] = pPREYCEP2i[prey];
 
@@ -526,6 +535,12 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->pSPVERTeat[PWNguild_id][prey][0][1] = pPREYPWN1i[prey];
 		bm->pSPVERTeat[PWNguild_id][prey][1][0] = pPREYPWN2i[prey];
 		bm->pSPVERTeat[PWNguild_id][prey][1][1] = pPREYPWN2i[prey];
+
+        bm->pSPVERTeat[jPWNguild_id][prey][0][0] = pPREYPWN1i[prey];
+		bm->pSPVERTeat[jPWNguild_id][prey][0][1] = pPREYPWN1i[prey];
+		bm->pSPVERTeat[jPWNguild_id][prey][1][0] = pPREYPWN2i[prey];
+		bm->pSPVERTeat[jPWNguild_id][prey][1][1] = pPREYPWN2i[prey];
+
 		bm->pSPeat[jPWNguild_id][prey] = pPREYPWN1i[prey];
 		bm->pSPeat[PWNguild_id][prey] = pPREYPWN2i[prey];
 
@@ -562,14 +577,16 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->pSPeat[BFDguild_id][prey] = pPREYBFDi[prey];
 		bm->pSPeat[BGguild_id][prey] = pPREYBGi[prey];
 	}
-
+    
+	
 	/* Set up diet matrix */
 	for(pred=0; pred<bm->K_num_vert_sp; pred++){
 		for(prey=0; prey<bm->K_num_tot_sp; prey++){
 			for(chrtstage=0; chrtstage<2; chrtstage++){
 				for(preyage=0; preyage<2; preyage++){
-					if(!bm->pSPeat[pred][prey] && bm->pSPVERTeat[pred][prey][chrtstage][preyage] > 0)
+					if(!bm->pSPeat[pred][prey] && bm->pSPVERTeat[pred][prey][chrtstage][preyage] > 0){
 						bm->pSPeat[pred][prey] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+					}
 				}
 			}
 		}
@@ -1380,8 +1397,8 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		/* set flag values in wc and sm tracers */
 		sprintf(Varname[id].name, "%s %s", trnamelist[ij].name, "in wc");
 
-		if(verbose > 1)
-			fprintf(llogfp, "Found %s, %d\n", Varname[id].name, id);
+		//if(verbose > 1)
+		//	fprintf(llogfp, "Found %s, %d\n", Varname[id].name, id);
 
 		printf( "Found %s, %d\n", Varname[id].name, id);
             
@@ -1421,8 +1438,8 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		sprintf(Varname[id+2*numwcvar].name, "%s %s", epinamelist[ij].name, "in epi");
 
-		if(verbose > 1)
-			fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar].name);
+		//if(verbose > 1)
+		//	fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar].name);
             
         printf("Found %s, %d\n", Varname[id+2*numwcvar].name, id);                    
 
@@ -1730,8 +1747,8 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 			}
 
 
-			if(verbose > 1)
-				fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, bm->spNAME[guild], Activeflag[id], id);
+			//if(verbose > 1)
+			//	fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, bm->spNAME[guild], Activeflag[id], id);
 		}
 	}
 
@@ -1765,8 +1782,8 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 				bm->einfo[id].flagid = 1;
 			}
 
-			if(verbose > 1)
-				fprintf(llogfp, "Doing %s -> %s has Activeflag %d (%d)\n", epinamelist[ij].name, bm->spNAME[guild], Activeflag[id+2*numwcvar], id);
+			//if(verbose > 1)
+			//	fprintf(llogfp, "Doing %s -> %s has Activeflag %d (%d)\n", epinamelist[ij].name, bm->spNAME[guild], Activeflag[id+2*numwcvar], id);
 
 		}
 	}

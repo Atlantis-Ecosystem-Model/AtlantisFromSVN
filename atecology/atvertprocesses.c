@@ -371,6 +371,13 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, maxstock_id = 0, prey_stock_type = 0,
 		preystock = 0, diff = 0, relk = 0;
 
+    
+	 if(bm->debug >= debug_biology_process && bm->dayt > bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(llogfp, "Avail_Fish parameters: guildcase = %d, chrt = %d, SN = %.10e, KUP_id = %e, KLP_id = %e\n", 
+			guildcase, chrt, SN , bm->SP_prms[guildcase][KUP_id], bm->SP_prms[guildcase][KLP_id]);
+	}
+   
+
 	boxin = bm->current_box;
 
 	fish_available = 0.0;
@@ -455,6 +462,11 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 
 	(*availfish) = fish_available;
 
+    if(bm->debug >= debug_biology_process && bm->dayt > bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(llogfp, "Avail_Fish outcomes: guildcase = %d, chrt = %d, fish_available = %.10e\n", 
+			guildcase, chrt, fish_available );
+	}
+
 	return;
 
 }
@@ -471,7 +483,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, maxstock_id = 0, prey_stock_type = 0,
 		preystock = 0, diff = 0, relk = 0;
 
-	 if(bm->debug == debug_biology_process){
+	 if(bm->debug >= debug_biology_process && bm->dayt > bm->checkstart && bm->dayt < bm->checkstop){
 		 fprintf(llogfp, "Partition_grazed_fish parameters: guildcase = %d, chrt = %d, SN = %.10e, availfish = %.10e, grazedfish = %.10e\n",  guildcase, chrt, SN, availfish, grazedfish);
 	 }
 	// If something has gone wrong with the grazing term don't go any further here
@@ -574,6 +586,11 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 	double eatthis = 0, step1 = 0, catch_available = 0;
 	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, fleet = 0;
 
+    if(bm->debug >= debug_biology_process && bm->dayt > bm->checkstart && bm->dayt < bm->checkstop){
+        fprintf(llogfp, "Avail_Catch parameters: guildcase = %d, chrt = %d, SN = %.10e\n",
+            guildcase, chrt, SN);
+    }
+
 	boxin = bm->current_box;
 
 	catch_available = 0.0;
@@ -606,6 +623,7 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 							}
 							*/
 						}
+
 						eatthis = step1 * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) / (bm->cell_vol + small);
 						catch_available += eatthis;
 
@@ -622,6 +640,11 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 	}
 	
 	(*availcatch) = catch_available;
+
+    if(bm->debug >= debug_biology_process && bm->dayt > bm->checkstart && bm->dayt < bm->checkstop){
+        fprintf(llogfp, "Avail_Catch outcomes: guildcase = %d, chrt = %d,  catch_available = %.10e\n",
+            guildcase, chrt, catch_available);
+    }
 
 	return;
 
@@ -827,6 +850,11 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 	int do_level = 0;
 	int	ncohorts = bm->K_num_cohorts;
 
+	 if(bm->debug >= debug_biology_process && bm->dayt > bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(llogfp, "Do_Vertebrate_Living parameters: guildcase = %d, level_id = %d, PB_DL = %.10e, PB_DR = %.10e, BB_DL = %.10e, BB_DR = %.10e, sDLscale = %.10e, sDRscale = %.10e, sDCscale = %.10e, BO = %.10e, BD = %.10e, BC = %.10e, MBsed = %.10e, DLsed = %.10e, DRsed = %.10e, DCsed = %.10e\n",
+		guildcase, level_id, PB_DL, PB_DR, BB_DL, BB_DR, sDLscale, sDRscale, sDCscale, BO, BD, BC, MBsed, DLsed, DRsed, DCsed);
+	}
+
 	if(level_id == epi_id) do_level = 1;
 	else if((bm->current_layer != 0) || waterboundary) do_level = 1;
 
@@ -890,10 +918,15 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 				bm->DetritusProdGlobal[level_id][wc_id][DRdet_id] += VprodDRchrt;
 				bm->NutsProdGlobal[level_id][wc_id][NH_id] += VreleaseNHchrt;
 
+			//	printf("\nguildcase = %d, cohort = %d\n", guildcase, cohort);
 				for(sp=0; sp<nprey_id; sp++){
+
 					bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-					bm->INVERT_PREYeatenGlobal[level_id][sp] += GRAZEinfo[sp];
-				}
+					bm->INVERT_PREYeatenGlobal[level_id][sp] += GRAZEinfo[sp]; 
+					
+				}	
+				//printf("GRAZEinfo[PBinv_id] = %.10e\n", GRAZEinfo[PBinv_id]);	
+				//printf("bm->INVERT_PREYeaten[PBinv_id] = %.10e\n", bm->INVERT_PREYeaten[PBinv_id]);	  
 
 				/* Diagnostic information storage */
 				bm->DebugInfo[guildcase][level_id][DiagnostNH_id] += VreleaseNHchrt;
@@ -922,7 +955,11 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 					spSPinfo[guildcase][cohort][DEN_id] / bm->cell_vol;
 		}
 	}
-
+    if(bm->debug == debug_prey_biology_process){
+        fprintf(llogfp, "Do_Vertebrate_Living %d\n", guildcase);
+        printEatDiagnostics(bm, logfp, guildcase, level_id, 2);
+        printEatDiagnostics(bm, logfp, guildcase, level_id, 1); 
+    }   
 	totSP[guildcase] = TotSP;
 
 	return;
@@ -992,9 +1029,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	Density = NUMS / bm->cell_vol;
 	Biomass = Weight * Density;
 
-	//fprintf(llogfp, "%s, in box: %d, SN: %e, RN: %e, NUMS: %e, bm->cell_vol: %e, Density: %e, Biomass: %e, Weight: %e, Density: %e\n",
-	// bm->spNAME[guildcase], bm->current_box, SN, RN, NUMS, bm->cell_vol, Density, Biomass, Weight, Density);
-
 	if(Biomass < 0)
 		quit("biomass of vertebrate group %d, cohort %d is negative on day %e, in box %d with weight = %e (sn = %e, rn = %e) and density = %e (nums = %e, vol = %e) \n", guildcase, chrt, bm->dayt, bm->current_box, Weight, SN, RN, Density, NUMS, bm->cell_vol);
 	*Tot_sp = Biomass;
@@ -1025,20 +1059,13 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	PREYinfo[availfish_id] = preyfish;
 	PREYinfo[availcatch_id] = preycatch;
 
-	/*if(guildcase == PIN_id)
-	{
-		fprintf(llogfp, "preyfish = %.14e\n", preyfish);
-		fprintf(llogfp, "preycatch = %.14e\n", preycatch);
-		quit("");
-	}*/
-
-
 	Eat(bm, llogfp, predcase, guildcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp,
 		vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now,
-		sp_mat_pcnt, spPREYinfo, spGRAZEinfo);
+		sp_mat_pcnt, spPREYinfo, spGRAZEinfo);  
 
 	eatfish = spGRAZEinfo[availfish_id];
 	eatcatch = spGRAZEinfo[availcatch_id];
+    
 
 	if(fisheater)
 		Partition_grazed_fish(bm, guildcase, chrt, SN, preyfish, eatfish, spSPinfo, llogfp);
@@ -1063,7 +1090,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 		sp_GrazePlant += spGRAZEinfo[i];
 	sp_GrazePlant += spGRAZEinfo[MBwcinv_id];
 
-	//sp_GrazeLive += eatBact;
     FunctGroupArray[guildcase].processProps[chrt].GrazeLive += eatBact;
 
 	/**/
@@ -1106,6 +1132,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	Mort_biomass = sp_Mortality * Weight / bm->cell_vol;
 
 	*Mort = sp_Mortality;
+
 	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].processProps[chrt].GrazeLive * (1.0 - E1_sp) * (1.0 - FDG_sp)
 		+ sp_GrazePlant * (1.0 - E2_sp) * (1.0 - FDG_sp) + eatlabdet * (1.0 - E3_sp) * (1.0 - FDGDL_sp)
 		+ eatrefdet * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
@@ -1115,7 +1142,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	*ProdnDR = (FunctGroupArray[guildcase].processProps[chrt].GrazeLive * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp
 		+ eatlabdet * (1.0 - E3_sp) * FDGDL_sp + eatrefdet * (1.0 - E4_sp) * FDGDR_sp
 		+ Mort_biomass * FDM_sp) * (1.0 - FDL_sp) + sp_Wastes;
-
 
 	/**/
 	assert((_finite(*ReleaseNH)));
@@ -1129,6 +1155,10 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	}
 	/**/
 
+     
+    if(bm->debug >= debug_biology_process && bm->dayt > bm->checkstart && bm->dayt < bm->checkstop){
+        fprintf(llogfp, "Vertebrate_Activities outcomes: guildcase = %d, chrt = %d, eatBactPB = %.10e, eatBactBB = %.10e, GrazeLive = %.10e, Growth = %.10e, FRCsp = %.10e, Mort = %.10e, ReleaseNH = %.10e, ProdnDL = %.10e, ProdnDR %.10e\n", guildcase, chrt, eatBactPB, eatBactBB, *GrazeLive, *Growth, *FRCsp, *Mort, *ReleaseNH, *ProdnDL, *ProdnDR);
+    }
 	return;
 }
 
