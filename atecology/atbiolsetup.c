@@ -2170,17 +2170,19 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                /* Do nothing  - this is not yet supported.*/
                                 break;
                             case BIOMASS:
-                                pid = FunctGroupArray[sp].totNTracers[0];
-                                 /* Calculate the biomass of this group in this cell */
-                                biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
-                                
-                                bm->totbiom[sp] += biomass;
-                                bm->initreg_prop[sp][nreg] += biomass;
-                                
-                                if(FunctGroupArray[sp].isHarvested == TRUE){
-                                    cid = bm->SPtoCATid[sp];
-                                    bm->targetspbiom[cid][ij] += biomass;
-                                }
+								if(sp != PLguild_id && sp != PSguild_id){
+									pid = FunctGroupArray[sp].totNTracers[0];
+									/* Calculate the biomass of this group in this cell */
+									biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+	                                
+									bm->totbiom[sp] += biomass;
+									bm->initreg_prop[sp][nreg] += biomass;
+	                                
+									if(FunctGroupArray[sp].isHarvested == TRUE){
+										cid = bm->SPtoCATid[sp];
+										bm->targetspbiom[cid][ij] += biomass;
+									}
+								}
                                 break;
                       
                     }                    

@@ -302,12 +302,14 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                                /* Do nothing  - this is not yet supported.*/
                                 break;
                             case BIOMASS:
-                                pid = FunctGroupArray[sp].totNTracers[0];
-                                 /* Calculate the biomass of this group in this cell */
-                                biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
-                                                                
-                                bm->totbiom[sp] += biomass;
-                                bm->reg_prop[sp][nreg] += biomass;
+								if(sp != PLguild_id && sp != PSguild_id){
+									pid = FunctGroupArray[sp].totNTracers[0];
+									/* Calculate the biomass of this group in this cell */
+									biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+	                                                                
+									bm->totbiom[sp] += biomass;
+									bm->reg_prop[sp][nreg] += biomass;
+								}
 
                                 break;
                       

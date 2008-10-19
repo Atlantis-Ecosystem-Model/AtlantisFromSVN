@@ -199,8 +199,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	refdet = 0.0;
 	graze_live = 0.0;
 
- if(sp_id == 65 && bm->current_box == 1 && it_count == 1 && bm->current_layer == 2)
-		becDebug = TRUE;
+ //if(sp_id == 65 && bm->current_box == 1 && it_count == 1 && bm->current_layer == 2)
+	//	becDebug = TRUE;
    
 	if(!sp_feed_while_spawn && sp_spawn_now){
 		if(chrt_mat < 1.0){

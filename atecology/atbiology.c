@@ -673,7 +673,6 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
         *dtsz = old_time_left;
         *time_left = 0.0;
     }
-    fprintf(llogfp, "time_left = %e\n", *time_left);
 }
 /***************************************************************************//*
  * \brief Dynamic integeration - use one-step method to integrate all dynamic 
