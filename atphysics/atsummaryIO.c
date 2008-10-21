@@ -17,6 +17,10 @@
     
     Revisions:      
 
+		21/10/2008 Bec Gorton
+		Changed the order of the volume values written to the output netCDF file. The
+		values in the water column are reversed, but the sediment is read in as is
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -176,10 +180,12 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm)
 {
     int i = 0;
     FPTYPE *val;
+	FPTYPE **valdz;
+	FPTYPE **valvol;
 	short *topk;
     long start[3];
     long count[3];
-    int n = 0, b = 0;
+    int n = 0, b = 0, k =0, kdiff = 0;
 
 	if( verbose > 0)
 		fprintf(stderr,"Entering writeBMSummaryData\n");
@@ -191,9 +197,13 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm)
     switch( sizeof(FPTYPE) ) {
 	case sizeof(float):
 	    val = (FPTYPE *)f_alloc1d(bm->nbox);
+		valdz = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valvol = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
 	    break;
 	case sizeof(double):
 	    val = (FPTYPE *)d_alloc1d(bm->nbox);
+		valdz = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+		valvol = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
 	    break;
 	default:
 	    quit("writeBMSummaryData: Unknown size for FPTYPE\n");
@@ -215,8 +225,39 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm)
  
     /* Write physical variables */
 	ncvarput(fid,ncvarid(fid,"nominal_dz"),&start[1],&count[1],bm->nom_dz[0]);
-	ncvarput(fid,ncvarid(fid,"dz"),start,count,bm->dz[0]);
-	ncvarput(fid,ncvarid(fid,"volume"),start,count,bm->vol[0]);
+
+	/* Slide the dz and volume in the same way the tracers are. Old
+	   code preserved below should reversal be necessary.
+	*/
+	for(b=0; b<bm->nbox; b++){
+		kdiff = bm->wcnz - bm->boxes[b].nz;
+		for(k=0; k<bm->wcnz; k++){
+			if(k < kdiff){
+				valdz[b][k] = 0.0;
+				valvol[b][k] = 0.0;
+			} else {
+				valdz[b][k] = bm->boxes[b].dz[k-kdiff];
+				valvol[b][k] = bm->boxes[b].volume[k-kdiff];
+			}
+		}
+	}
+
+	/* Get sediment data from model storage */
+	for(b=0; b<bm->nbox; b++){
+		for(k=0; k<bm->sednz; k++){
+			valdz[b][k+bm->wcnz] = bm->boxes[b].sm.dz[k];
+			valvol[b][k+bm->wcnz] = bm->boxes[b].sm.volume[k];
+		}
+	}
+
+	/* Write data */
+	//ncvarput(fid,ncvarid(fid,"dz"),start,count,bm->dz[0]);
+	ncvarput(fid,ncvarid(fid,"dz"),start,count,valdz[0]);
+	//ncvarput(fid,ncvarid(fid,"volume"),start,count,bm->vol[0]);
+	ncvarput(fid,ncvarid(fid,"volume"),start,count,valvol[0]);
+
+	//ncvarput(fid,ncvarid(fid,"dz"),start,count,bm->dz[0]);
+	//ncvarput(fid,ncvarid(fid,"volume"),start,count,bm->vol[0]);
       
 	for(b=0; b<bm->nbox; b++)
 		topk[b] = bm->boxes[b].sm.topk;
@@ -285,9 +326,13 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm)
     switch( sizeof(FPTYPE) ) {
 	case sizeof(float):
 	    f_free1d((float *)val);
+		f_free2d((float **)valdz);
+		f_free2d((float **)valvol);
 	    break;
 	case sizeof(double):
 	    d_free1d((double *)val);
+		d_free2d((double **)valdz);
+	    d_free2d((double **)valvol);
 	    break;
 	default:
 	    quit("writeBMSummaryData: Unknown size for FPTYPE\n");
