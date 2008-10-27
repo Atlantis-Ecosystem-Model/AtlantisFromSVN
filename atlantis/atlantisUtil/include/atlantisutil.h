@@ -307,7 +307,9 @@ typedef struct {
     double growth;
     double grazing;
     double lysis;
-   
+	double nat_mort_est;  
+	double mort_iterations;
+	double init_biomass;
     
 }ProcessProps;
 /**

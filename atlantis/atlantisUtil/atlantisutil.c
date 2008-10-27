@@ -966,9 +966,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_impacted_sp,bm->K_num_impacted_sp, 0.0);
 	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_impacted_sp, 2, bm->nbox+1+bm->K_num_stocks_per_sp, 0.0);
 
-	bm->calcMnum = AllocInit2DArrayDouble(2, bm->K_num_vert_sp, 0.0);
-	bm->calcFnum = AllocInit2DArrayDouble(2, bm->K_num_vert_sp, 0.0);
-	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_vert_sp, 0.0);
+	bm->calcMnum = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
+	bm->calcFnum = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
+	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 
 	bm->Catch =  AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
 	bm->CumCatch = AllocInit4DArrayDouble(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);

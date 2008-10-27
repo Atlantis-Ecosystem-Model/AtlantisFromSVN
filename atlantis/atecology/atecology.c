@@ -2142,6 +2142,7 @@ Diagnostic variables and ecological indicators
             }
         }
 
+		/* Update mortality estimates - Start with vertebrates */
         for(guild=0; guild<bm->K_num_vert_sp; guild++){
             /* For use in pseudo F estimate */
             fished_chrt = (int)(bm->SP_prms[guild][Age95pcntV_id]);
@@ -2152,6 +2153,15 @@ Diagnostic variables and ecological indicators
             /* For use in pseudo M estimate */
             bm->calcMnum[guild][expect_id] += bm->VERT_PREYeaten[guild][fished_chrt] * sec_in_tsz;
         }
+		/* Now do invertebrates */
+        for(guild=bm->K_num_vert_sp; guild<bm->K_num_tot_sp; guild++){
+			fished_chrt = (FunctGroupArray[guild].numCohorts/2);
+            bm->calcFnum[guild][expect_id] += dead[guild][fished_chrt] * sec_in_tsz;
+
+            /* For use in pseudo M estimate */
+            bm->calcMnum[guild][expect_id] += (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
+
+		}
     }
 
 /* Temperature */
@@ -4379,6 +4389,15 @@ Diagnostic variables
 				fished_chrt = (bm->K_num_cohorts/2);
 			bm->calcMnum[guild][expect_id] += bm->VERT_PREYeaten[guild][fished_chrt] * sec_in_tsz;
 		}
+
+		/* Now do invertebrates */
+        for(guild=bm->K_num_vert_sp; guild<bm->K_num_tot_sp; guild++){
+			fished_chrt = (FunctGroupArray[guild].numCohorts/2);
+   
+            /* For use in pseudo M estimate */
+            bm->calcMnum[guild][expect_id] += (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
+		}
+
 	}
 
 /** 

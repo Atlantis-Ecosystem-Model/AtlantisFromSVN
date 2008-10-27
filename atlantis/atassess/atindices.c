@@ -509,9 +509,10 @@ sedbin[3] = Macrophytes
 				for(sizeclass=0; sizeclass<bm->K_num_size-1; sizeclass++);{
 					nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclass * numbin));  // 4 is the number of plankton bins
 					nextbinB = (int)floor(ROUNDGUARD + (4 + startbin + (sizeclass+1) * numbin));  
-					if(nextbin <= pelbinbig && nextbinB > pelbinbig)
+					if(nextbin <= pelbinbig && nextbinB > pelbinbig){
 						sizeclasstransit = sizeclass;
-					break;
+						break;
+					}
 				}
 
 				/* All 10cm cases */

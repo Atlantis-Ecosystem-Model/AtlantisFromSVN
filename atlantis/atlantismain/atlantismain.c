@@ -286,6 +286,11 @@ int main(int argc, char *argv[]) {
 			if(verbose > 1)
 				printf("Call annual fisheries, management and economics related things (if appropriate)\n");
 
+			/* Output any natural mortality estimates before used and
+			   reset in assessment cycle of Annual_Fisheries_Mgmt() 
+			 */
+			OutputMortEst(&bm, logfp);
+
 			if(bm.flag_fisheries_on){
 				Annual_Fisheries_Mgmt(&bm, logfp);
 				if(bm.flagecon_on)
@@ -337,6 +342,7 @@ int main(int argc, char *argv[]) {
 			if(bm.fishmove)
 				Total_Verts_And_Migration(&bm, bm.dt, logfp);
 
+			InvadingSpecies(&bm, bm.dt, logfp);
 
 			if(fishtest){
 				TestFishTotal(&bm, newwctr, use_bm, "After vertebrate movement", logfp);

@@ -239,6 +239,7 @@ void preLoadArrayAllocation(MSEBoxModel *bm);
 void postLoadArrayAllocation(MSEBoxModel *bm);
 void allocatePoprations(MSEBoxModel *bm);
 void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr);
+void SetupInvade(MSEBoxModel *bm);
 
 /**********************************************************************
 Global data
@@ -931,6 +932,10 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	predayt = -2.0;
 	bm->DofW = 6;		/* So that newweek flag tripped for first step of run */
+
+	/*** Set up Invading species arrays and index ***/
+	SetupInvade(bm);
+
 	// Free up the tag structure array.
 	free(EcologyParamStructArray);
 
@@ -2811,6 +2816,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 {
 	FILE	*infile;
 	double  numsec = 86400.0;		/* number of seconds in a day */
+    double  numsechr = 3600.0;		/* number of seconds in a hour */
 	int  counter = 0;					/* spare counter for use when reading in arrays */
 	int  numbox = bm->nbox;
 	int  numlayer = bm->wcnz;
@@ -3904,7 +3910,6 @@ and reference levels for omnivores supplementing on detritus) */
 	bm->SP_prms[CEPguild_id][BHalpha_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHalpha_CEP");
 	bm->SP_prms[PWNguild_id][BHalpha_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHalpha_PWN");
 
-
 	bm->SP_prms[CEPguild_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_CEP");
 	bm->SP_prms[PWNguild_id][BHbeta_id] = readValue(bm->ecotest, 1, infile, no_checking, "BHbeta_PWN");
 
@@ -3936,6 +3941,20 @@ and reference levels for omnivores supplementing on detritus) */
 
 	if(fclose(infile) != 0)
 		quit("Failed to close the biology input file\n");
+
+	/** Invading species related ****************************************************************************************/
+
+	bm->invading_sp_model = (int) readValue(bm->ecotest, 1, infile, integer_check, "invading_sp_model");
+	bm->InvaderIndex = (int) readValue(bm->ecotest, 1, infile, integer_check, "InvaderIndex");
+	bm->minInvaderAge = (int) readValue(bm->ecotest, 1, infile, integer_check, "minInvaderAge");
+	bm->maxInvaderAge = (int) readValue(bm->ecotest, 1, infile, integer_check, "maxInvaderAge");
+	bm->InvaderEntryBox = (int) readValue(bm->ecotest, 1, infile, integer_check, "InvaderEntryBox");
+	bm->InvaderMinDepth = readValue(bm->ecotest, 1, infile, no_checking, "InvaderMinDepth");
+	bm->InvaderMaxDepth = readValue(bm->ecotest, 1, infile, no_checking, "InvaderMaxDepth");
+	bm->InvaderStartDay = readValue(bm->ecotest, 1, infile, no_checking, "InvaderStartDay");
+	bm->InvaderEndDay = readValue(bm->ecotest, 1, infile, no_checking, "InvaderEndDay");
+	bm->InvaderScalar = readValue(bm->ecotest, 1, infile, no_checking, "InvaderScalar");
+	bm->InvaderSpeed = readValue(bm->ecotest, 1, infile, no_checking, "InvaderSpeed")/numsechr;
 
 	return TRUE;
 }
@@ -4594,4 +4613,113 @@ void allocatePoprations(MSEBoxModel *bm)
 		/* Free readinpopratio as no longer needed */
 		d_free4d(readinpopratio);
 	}
+}
+
+/**************************************************************************//**
+ *	This function is called to allocate and setup invading species related arrays.
+ *
+ *****************************************************************************/
+void SetupInvade(MSEBoxModel *bm)
+{
+	int b = 0, chkbox = 0, nb = 0, ndist = 0, k = 0, sp_move = 0;
+	double xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0,
+		dist_step1 = 0.0, maxdist = 0.0, numsteps = 0.0;
+
+	/* Rescale InvaderScalar to a per bm->dt rate */
+	numsteps = 365.0 * 86400.0/bm->dt;
+	bm->InvaderScalar = (bm->InvaderScalar - 1.0)/numsteps;
+
+	/* Start with functional group tracer ID - get youngest cohort for all
+	   as actually only used for invertebrates, any vertebrates have a 
+	   cohort specific call to FunctGroupArray[].NumsTracers[] in
+	   the InvadingSpecies()
+     */
+	bm->InvaderPID = FunctGroupArray[bm->InvaderIndex].totNTracers[0];
+
+	/*** Set up Invading species spread array - to be used as an interpolated
+	   scalar through time in InvadingSpecies()
+
+	   Start by finding timestep associated with intermediate spread of the
+	   front of invading species - so know how many subarrays are needed
+	   - minimum resolution of per month (at least for now)
+     ***/
+	avgdist = 0;
+	ndist = 0;
+	for(b=0; b<bm->nbox; b++){
+		for(chkbox=0; chkbox<bm->boxes[b].nconn; chkbox++){
+			nb = bm->boxes[b].ibox[chkbox];
+			xdiff = bm->boxes[b].inside.x - bm->boxes[nb].inside.x;
+			ydiff = bm->boxes[b].inside.y - bm->boxes[nb].inside.y;
+			avgdist += sqrt(xdiff*xdiff + ydiff*ydiff); 
+			ndist++;
+		}
+	}
+	avgdist /= ndist;
+	basedt = (avgdist / bm->InvaderSpeed) / (86400.0);
+	dt = floor(basedt / 90);
+
+	if(dt < 1.0){
+		/* Use monthly resolution */
+		bm->Invadedt = 30.0;
+	} else if(dt < 2.0){
+		/* Use quarterly resolution */
+		bm->Invadedt = 91.0;
+	} else if(dt < 3.0){
+		/* Use half yearly resolution */
+		bm->Invadedt = 182.0;
+	} else {
+		/* Use yearly resolution */
+		bm->Invadedt = 365.0;
+	}
+
+	/* Maximum distance */
+	maxdist = 0.0;
+	for(b=0; b<bm->nbox; b++){
+		xdiff = bm->boxes[b].inside.x - bm->boxes[nb].inside.x;
+		ydiff = bm->boxes[b].inside.y - bm->boxes[nb].inside.y;
+		dist_step1 += sqrt(xdiff*xdiff + ydiff*ydiff); 
+		if(dist_step1 > maxdist)
+			maxdist = dist_step1;
+	}
+	
+	/* Find time to saturation - maximum distance from Entry box that is in the model domain */
+	basedt = (maxdist / bm->InvaderSpeed) / (86400.0);
+	bm->InvaderSatDay = basedt + bm->InvaderStartDay;
+	bm->Invadendt = (int)ceil(basedt/bm->Invadedt);
+
+	/* Set up InvadeArray */
+	bm->InvadeArray = AllocInit2DArrayDouble(bm->Invadendt,bm->nbox,0.0);
+
+	/* Populate InvadeArray */
+	sp_move = (int)(bm->SP_prms[bm->InvaderIndex][ddepend_move_id]);
+	if(sp_move == no_move){
+		/* No explicit movement so have to do invasion spread here */
+		bm->InvadeArray[bm->InvaderEntryBox][0] = bm->InvaderScalar;
+		for(k=0; k<bm->Invadendt; k++){
+			for(b=0; b<bm->nbox; b++){
+				if(bm->InvadeArray[b][k] > 0){
+					for(chkbox=0; chkbox<bm->boxes[b].nconn; chkbox++){
+						nb = bm->boxes[b].ibox[chkbox];
+						xdiff = bm->boxes[b].inside.x - bm->boxes[nb].inside.x;
+						ydiff = bm->boxes[b].inside.y - bm->boxes[nb].inside.y;
+						dist_step1 += sqrt(xdiff*xdiff + ydiff*ydiff); 
+						if(dist_step1 < (bm->InvaderSpeed * bm->Invadedt * 86400.0))
+							bm->InvadeArray[b][k] = bm->InvaderScalar;
+					}
+				}
+				if((k>(bm->Invadendt-2)) && (bm->InvadeArray[b][k] < bm->InvaderScalar)){
+					/* For last array entry all array should be saturated */
+					bm->InvadeArray[b][k] = bm->InvaderScalar;
+				}
+			}
+		}
+	} else {
+		/* Movement explicit so just feed in via EntryBox - only set values
+		   in EntryBox as all rest initialised to zero anyway 
+		 */
+		for(k=0; k<bm->Invadendt; k++){
+			bm->InvadeArray[bm->InvaderEntryBox][k] = bm->InvaderScalar;
+		}
+	}
+	return;
 }
