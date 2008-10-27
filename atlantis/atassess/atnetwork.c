@@ -44,7 +44,7 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 */
 {
 	int j = 0, k = 0, sp = 0;
-	double  eatsum = 0, exsum = 0, imsum = 0, prodsum = 0, biomsum = 0, respsum = 0, 
+	FPTYPE  eatsum = 0, exsum = 0, imsum = 0, prodsum = 0, biomsum = 0, respsum = 0, 
 		u = 0, pcalc = 0, ge = 0, aprop = 0, afprop = 0;
 
 	for(j=0; j<K_netwk_properties; j++)
@@ -294,7 +294,7 @@ void CalcTotalPP(MSEBoxModel *bm, int z)
 /* Calculates total primary production */
 {
 	int i = 0;
-    double totPP = 0;
+    FPTYPE totPP = 0;
     
 	for(i=0; i<bm->K_num_live+1; i++)
         if(!CON[i])

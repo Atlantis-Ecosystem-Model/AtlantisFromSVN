@@ -44,7 +44,7 @@
 void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
     int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples, nsb, sp, nf, j;
-	double max_avail = 0;
+	FPTYPE max_avail = 0;
 
     if ( verbose )
         fprintf(stderr,"Initialise assessment model\n");
@@ -74,20 +74,20 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     but if x then first bin size <= length bin + x
     */
     printf("Create global assessment parameter arrays\n");
-    lwprm = (double **)d_alloc2d(bm->K_num_vert_sp,4);
-    limaxi = (double *)d_alloc1d(bm->K_num_impacted_sp);
+    lwprm = (FPTYPE **)alloc2d(bm->K_num_vert_sp,4);
+    limaxi = (FPTYPE *)alloc1d(bm->K_num_impacted_sp);
     /* form of qprm assumes
     qprm[0][fish] = q_lsm = length half the population is selected
     qprm[1][fish] = q_sigma = spread of selectivity curve
     qprm[2][fish] = selcurve = flag for selectivity curve
     */
-    qprm = (double **)d_alloc2d(bm->K_num_fisheries,3);
+    qprm = (FPTYPE **)alloc2d(bm->K_num_fisheries,3);
 
     /* form of qprm assumes
     qprm[chrt][fish] = availability of chrt of fish to fishing gear
     (to save memory, adults treated as same chrt as have same availability)
     */
-    aprm = (double **)d_alloc2d(bm->K_num_fisheries,bm->K_num_vert_sp);
+    aprm = (FPTYPE **)alloc2d(bm->K_num_fisheries,bm->K_num_vert_sp);
 
     /* sub-sample size */
     printf("Create assessment sample size vector\n");
@@ -100,16 +100,16 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
     /* detritus inputs and flows */
     printf("Create assessment detritus flow vectors\n");
-    detrit_import = (double **)d_alloc2d(bm->nfzones,bm->K_num_detritus);
-    DiscardFate = (double *)d_alloc1d(bm->K_num_detritus);
+    detrit_import = (FPTYPE **)alloc2d(bm->nfzones,bm->K_num_detritus);
+    DiscardFate = (FPTYPE *)alloc1d(bm->K_num_detritus);
 
     /* PBR parameters */
     printf("Create assessment PBR parameter vector\n");
-    Rmax = (double *)d_alloc1d(bm->K_num_vert_sp+1);
+    Rmax = (FPTYPE *)alloc1d(bm->K_num_vert_sp+1);
 
     /* Create vector of average invertebrate sizes */
     printf("Create assessment average invertebrate size parameter vector\n");
-    avginvsze = (double *)d_alloc1d(bm->K_num_invert);
+    avginvsze = (FPTYPE *)alloc1d(bm->K_num_invert);
 
     /* Classification of zone as inshore or offshore */
     printf("Create assessment inshore-offshore classification vector\n");
@@ -121,7 +121,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     readAssessParams2nd(bm->assessprmIfname,bm);
 
     /* Setup preference matrix array */
-    dietpref = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    dietpref = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
 
     /* Copy over consumer status to integer vector and free read-in vector
     in setPreferenceMatrix() */
@@ -176,9 +176,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     */
 
     /* Constants */
-    samplearea = (double *)d_alloc1d(bm->nsbox);
-    totalarea = (double *)d_alloc1d(bm->nsbox);
-    zonearea = (double *)d_alloc1d(bm->nfzones);
+    samplearea = (FPTYPE *)alloc1d(bm->nsbox);
+    totalarea = (FPTYPE *)alloc1d(bm->nsbox);
+    zonearea = (FPTYPE *)alloc1d(bm->nfzones);
 
     /* Id arrays */
     SPfishedid  = (int *)i_alloc1d(bm->K_num_invfished);
@@ -187,41 +187,41 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     SPpreyid = (int *)i_alloc1d(bm->K_num_tot_assess);
 
     /* Data storage */
-    biolbiom = (double **)d_alloc2d(bm->nbox,bm->K_num_invert+bm->K_num_detritus);
-    bioleat = (double **)d_alloc2d(bm->nbox,bm->K_num_eat);
-    biolprod = (double **)d_alloc2d(bm->nbox,bm->K_num_prod);
-    biolVERTinfo = (double ****)d_alloc4d(bm->nbox,bm->K_num_cohorts,bm->K_num_vert_sp,7);
+    biolbiom = (FPTYPE **)alloc2d(bm->nbox,bm->K_num_invert+bm->K_num_detritus);
+    bioleat = (FPTYPE **)alloc2d(bm->nbox,bm->K_num_eat);
+    biolprod = (FPTYPE **)alloc2d(bm->nbox,bm->K_num_prod);
+    biolVERTinfo = (FPTYPE ****)alloc4d(bm->nbox,bm->K_num_cohorts,bm->K_num_vert_sp,7);
 
-    phys = (double **)d_alloc2d(bm->nbox,9);
-    physprocess = (double **)d_alloc2d(bm->nbox,3);
+    phys = (FPTYPE **)alloc2d(bm->nbox,9);
+    physprocess = (FPTYPE **)alloc2d(bm->nbox,3);
 
     /* Sampled data (mostly fisheries independent) */
-    individVERTinfo = (double *****)d_alloc5d(2,bm->nfzones,bm->K_num_vert_sp,bm->K_num_size,bm->K_num_cohorts);
-    invstockinfo = (double ****)d_alloc4d(2,bm->nfzones,bm->K_num_invfished,3);
-    pop_fraction = (double ***)d_alloc3d(bm->nfzones,bm->K_num_vert_sp,2);
-    samplebiom = (double ***)d_alloc3d(2,bm->nfzones,bm->K_num_invert+bm->K_num_detritus);
-    sampleeat = (double ***)d_alloc3d(2,bm->nfzones,bm->K_num_eat);
-    samplephys = (double ***)d_alloc3d(2,bm->nfzones,6);     // Don't need to sample depth and area.
-    sampleprocess = (double ***)d_alloc3d(2,bm->nfzones,3);
-    sampleprod = (double ***)d_alloc3d(2,bm->nfzones,bm->K_num_prod);
-    stockinfo = (double ****)d_alloc4d(2,bm->nfzones,bm->K_num_vert_sp,11);
+    individVERTinfo = (FPTYPE *****)d_alloc5d(2,bm->nfzones,bm->K_num_vert_sp,bm->K_num_size,bm->K_num_cohorts);
+    invstockinfo = (FPTYPE ****)alloc4d(2,bm->nfzones,bm->K_num_invfished,3);
+    pop_fraction = (FPTYPE ***)alloc3d(bm->nfzones,bm->K_num_vert_sp,2);
+    samplebiom = (FPTYPE ***)alloc3d(2,bm->nfzones,bm->K_num_invert+bm->K_num_detritus);
+    sampleeat = (FPTYPE ***)alloc3d(2,bm->nfzones,bm->K_num_eat);
+    samplephys = (FPTYPE ***)alloc3d(2,bm->nfzones,6);     // Don't need to sample depth and area.
+    sampleprocess = (FPTYPE ***)alloc3d(2,bm->nfzones,3);
+    sampleprod = (FPTYPE ***)alloc3d(2,bm->nfzones,bm->K_num_prod);
+    stockinfo = (FPTYPE ****)alloc4d(2,bm->nfzones,bm->K_num_vert_sp,11);
 
     /* Fisheries data */
-    agelengthkey = (double *****)d_alloc5d(2,bm->nfzones,bm->K_num_vert_sp,bm->maxage,bm->K_num_size);
-    agebins = (double *****)d_alloc5d(2,bm->K_num_size,bm->maxage,bm->nfzones,bm->K_num_vert_sp);
-    fishery = (double *****)d_alloc5d(2,bm->nbox,bm->K_num_impacted_sp,bm->K_num_fisheries,3);
-    samplenums = (double **)d_alloc2d(3,bm->K_num_sampleage);
-    sizebins = (double ******)d_alloc6d(2,2,bm->K_num_size,bm->nfzones,bm->K_num_vert_sp,5);
+    agelengthkey = (FPTYPE *****)d_alloc5d(2,bm->nfzones,bm->K_num_vert_sp,bm->maxage,bm->K_num_size);
+    agebins = (FPTYPE *****)d_alloc5d(2,bm->K_num_size,bm->maxage,bm->nfzones,bm->K_num_vert_sp);
+    fishery = (FPTYPE *****)d_alloc5d(2,bm->nbox,bm->K_num_impacted_sp,bm->K_num_fisheries,3);
+    samplenums = (FPTYPE **)alloc2d(3,bm->K_num_sampleage);
+    sizebins = (FPTYPE ******)d_alloc6d(2,2,bm->K_num_size,bm->nfzones,bm->K_num_vert_sp,5);
 
     /* Diet information */
-    inshorediet = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-    intruediet = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-    offshorediet = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-    offtruediet = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-    totareadiet = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-    tottruediet = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-    TL = (double **)d_alloc2d(bm->K_num_tot_assess,6);
-    trueTL = (double **)d_alloc2d(bm->K_num_tot_assess,6);
+    inshorediet = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    intruediet = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    offshorediet = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    offtruediet = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    totareadiet = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    tottruediet = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    TL = (FPTYPE **)alloc2d(bm->K_num_tot_assess,6);
+    trueTL = (FPTYPE **)alloc2d(bm->K_num_tot_assess,6);
 
     /* Temporary data processing arrays */
     maxageclass = 0;
@@ -234,69 +234,69 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     }
     numageclass = maxageclass * bm->K_num_cohorts;
 
-    altavailfood = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-    availfood = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-    biom = (double ***)d_alloc3d(2,bm->nfzones,bm->K_num_vert_sp);
-    globalnums = (double ***)d_alloc3d(2,2,bm->K_num_macrofauna-bm->K_num_bacteria);
+    altavailfood = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    availfood = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    biom = (FPTYPE ***)alloc3d(2,bm->nfzones,bm->K_num_vert_sp);
+    globalnums = (FPTYPE ***)alloc3d(2,2,bm->K_num_macrofauna-bm->K_num_bacteria);
     nsq = (int ****)i_alloc4d(2,bm->K_num_size,bm->nfzones,bm->K_num_vert_sp);
-    nums = (double **)d_alloc2d(2,bm->K_num_macrofauna-bm->K_num_bacteria);
-    num_nyr = (double **)d_alloc2d(2,numageclass);
-    oldbaby = (double ***)d_alloc3d(2,bm->nfzones,bm->K_num_charis);
-    totn = (double *)d_alloc1d(3);
-    totnums = (double ***)d_alloc3d(bm->nfzones,bm->K_num_vert_sp,4);
-    totsamplebiom = (double **)d_alloc2d(bm->nfzones+1,3);
+    nums = (FPTYPE **)alloc2d(2,bm->K_num_macrofauna-bm->K_num_bacteria);
+    num_nyr = (FPTYPE **)alloc2d(2,numageclass);
+    oldbaby = (FPTYPE ***)alloc3d(2,bm->nfzones,bm->K_num_charis);
+    totn = (FPTYPE *)alloc1d(3);
+    totnums = (FPTYPE ***)alloc3d(bm->nfzones,bm->K_num_vert_sp,4);
+    totsamplebiom = (FPTYPE **)alloc2d(bm->nfzones+1,3);
     checkedz = (int *)i_alloc1d(bm->nfzones);
 
     /* Network calculation arrays */
-    biomnetwk = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
-    eatnetwk = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
-    exportnetwk = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
-    importnetwk = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
-    mortnetwk = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
-    prodnetwk = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
-    respnetwk = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
+    biomnetwk = (FPTYPE **)alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
+    eatnetwk = (FPTYPE **)alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
+    exportnetwk = (FPTYPE **)alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
+    importnetwk = (FPTYPE **)alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
+    mortnetwk = (FPTYPE **)alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
+    prodnetwk = (FPTYPE **)alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
+    respnetwk = (FPTYPE **)alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
 
     /* Network indice calculation arrays */
-    coefftmat = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-    contribvert = (double *)d_alloc1d(bm->K_num_vert_sp*2);
-    cvsample = (double ***)d_alloc3d(bm->nfzones,bm->K_num_tot_assess+1,3);
+    coefftmat = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    contribvert = (FPTYPE *)alloc1d(bm->K_num_vert_sp*2);
+    cvsample = (FPTYPE ***)alloc3d(bm->nfzones,bm->K_num_tot_assess+1,3);
     divfn = (int **)i_alloc2d(bm->nfzones,bm->K_num_vert_sp);
     divsp = (int **)i_alloc2d(bm->nfzones,bm->K_num_invert+bm->K_num_vert_sp);
-    food = (double *)d_alloc1d(bm->K_num_eweinvert+bm->K_num_detritus);
-    fooditems = (double *)d_alloc1d(bm->K_num_tot_assess);
-    globalfledge = (double **)d_alloc2d(bm->K_num_charis,3);
-    globalpd = (double **)d_alloc2d(6,2);
-   // mineat = (double *)d_alloc1d(bm->nfzones);
+    food = (FPTYPE *)alloc1d(bm->K_num_eweinvert+bm->K_num_detritus);
+    fooditems = (FPTYPE *)alloc1d(bm->K_num_tot_assess);
+    globalfledge = (FPTYPE **)alloc2d(bm->K_num_charis,3);
+    globalpd = (FPTYPE **)alloc2d(6,2);
+   // mineat = (FPTYPE *)alloc1d(bm->nfzones);
     mineat = AllocInit2DArrayDouble(2,bm->nfzones + 1,MAXDOUBLE);
     numsort = (int *)i_alloc1d(bm->K_num_macrofauna-bm->K_num_bacteria);
-    oi = (double **)d_alloc2d(bm->K_num_tot_assess,3);
-    PBRglobal = (double **)d_alloc2d(2,bm->K_num_vert_sp);
+    oi = (FPTYPE **)alloc2d(bm->K_num_tot_assess,3);
+    PBRglobal = (FPTYPE **)alloc2d(2,bm->K_num_vert_sp);
     permpivot = (int *)i_alloc1d(bm->K_num_tot_assess+1);
-    rhsmat = (double *)d_alloc1d(bm->K_num_tot_assess);
+    rhsmat = (FPTYPE *)alloc1d(bm->K_num_tot_assess);
     stomachs = (int **)i_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-    zasum = (double *)d_alloc1d(bm->nfzones+1);
+    zasum = (FPTYPE *)alloc1d(bm->nfzones+1);
 
     /* Arrays for indices */
-    avgtl = (double **)d_alloc2d(bm->nfzones+2,8);
-    cvt = (double *)d_alloc1d(bm->nfzones+1);
-    endnums = (double ***)d_alloc3d(bm->nfzones+1,2,bm->K_num_abcbin);
-    endnumsbig = (double ***)d_alloc3d(bm->nfzones+1,2,bm->K_num_abcbin-bm->K_num_microfauna+bm->K_num_bacteria); // as K_num_microfauna includes K_num_bacteria
-    disrate = (double *)d_alloc1d(bm->nfzones+1);
+    avgtl = (FPTYPE **)alloc2d(bm->nfzones+2,8);
+    cvt = (FPTYPE *)alloc1d(bm->nfzones+1);
+    endnums = (FPTYPE ***)alloc3d(bm->nfzones+1,2,bm->K_num_abcbin);
+    endnumsbig = (FPTYPE ***)alloc3d(bm->nfzones+1,2,bm->K_num_abcbin-bm->K_num_microfauna+bm->K_num_bacteria); // as K_num_microfauna includes K_num_bacteria
+    disrate = (FPTYPE *)alloc1d(bm->nfzones+1);
     divindx = (int **)i_alloc2d(bm->nfzones+1,2);
-    fledge = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_charis*2);
-    habindx = (double **)d_alloc2d(bm->nfzones+1,2);
-    monbet = (double **)d_alloc2d(bm->nfzones+1,2);
-    netwkindx = (double **)d_alloc2d(bm->nfzones+1,K_netwk_properties);
-    nppb = (double *)d_alloc1d(bm->nfzones+1);
-    PBRcat = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_vert_sp+1);
-    pd = (double **)d_alloc2d(bm->nfzones+1,3);
-    pdcat = (double **)d_alloc2d(bm->nfzones+1,3);
-    pelbin = (double ***)d_alloc3d(bm->nfzones+1,2,bm->K_num_pelbin);
-    sedbin = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_sedbin);
-    soi = (double *)d_alloc1d(bm->nfzones+1);
-    trophspect = (double ***)d_alloc3d(bm->nfzones+2,2,bm->K_num_trophbin);
+    fledge = (FPTYPE **)alloc2d(bm->nfzones+1,bm->K_num_charis*2);
+    habindx = (FPTYPE **)alloc2d(bm->nfzones+1,2);
+    monbet = (FPTYPE **)alloc2d(bm->nfzones+1,2);
+    netwkindx = (FPTYPE **)alloc2d(bm->nfzones+1,K_netwk_properties);
+    nppb = (FPTYPE *)alloc1d(bm->nfzones+1);
+    PBRcat = (FPTYPE **)alloc2d(bm->nfzones+1,bm->K_num_vert_sp+1);
+    pd = (FPTYPE **)alloc2d(bm->nfzones+1,3);
+    pdcat = (FPTYPE **)alloc2d(bm->nfzones+1,3);
+    pelbin = (FPTYPE ***)alloc3d(bm->nfzones+1,2,bm->K_num_pelbin);
+    sedbin = (FPTYPE **)alloc2d(bm->nfzones+1,bm->K_num_sedbin);
+    soi = (FPTYPE *)alloc1d(bm->nfzones+1);
+    trophspect = (FPTYPE ***)alloc3d(bm->nfzones+2,2,bm->K_num_trophbin);
 
-    max_lngth = (double **)d_alloc2d(3,bm->nfzones+1);
+    max_lngth = (FPTYPE **)alloc2d(3,bm->nfzones+1);
 
     /* Stock assessment arrays */
     if (bm->tassessstart > bm->tstop)
@@ -304,31 +304,31 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     else
         nyr = (int)floor(ROUNDGUARD + ((bm->tstop - bm->tassessstart)/(86400.0 * 365.0) + 1.0));
 
-    CPUEtrend = (double **)d_alloc2d(nyr,bm->K_num_fished_sp);
+    CPUEtrend = (FPTYPE **)alloc2d(nyr,bm->K_num_fished_sp);
 
     nk = bm->K_num_cohorts * nyr + 1;
-    BootResu = (double *)d_alloc1d(nk);
-    CData = (double **)d_alloc2d(bm->K_num_cohorts,nyr);
-    IData = (double **)d_alloc2d(bm->K_num_cohorts,nyr);
-    IDatahat = (double **)d_alloc2d(bm->K_num_cohorts,nyr);
+    BootResu = (FPTYPE *)alloc1d(nk);
+    CData = (FPTYPE **)alloc2d(bm->K_num_cohorts,nyr);
+    IData = (FPTYPE **)alloc2d(bm->K_num_cohorts,nyr);
+    IDatahat = (FPTYPE **)alloc2d(bm->K_num_cohorts,nyr);
 
     if (bm->K_num_cohorts > num_est_prm)
         nk = bm->K_num_cohorts;
     else
         nk = num_est_prm;
 
-    NEst = (double **)d_alloc2d(nk,nyr);
-    Resu = (double **)d_alloc2d(nk,nyr);
-    F = (double **)d_alloc2d(nk,nyr);
-    P = (double **)d_alloc2d(nk,nk);
-    X = (double *)d_alloc1d(nk);
-    Y = (double *)d_alloc1d(nk);
+    NEst = (FPTYPE **)alloc2d(nk,nyr);
+    Resu = (FPTYPE **)alloc2d(nk,nyr);
+    F = (FPTYPE **)alloc2d(nk,nyr);
+    P = (FPTYPE **)alloc2d(nk,nk);
+    X = (FPTYPE *)alloc1d(nk);
+    Y = (FPTYPE *)alloc1d(nk);
 
     nkk = (int)floor(ROUNDGUARD + (floor(bm->tstop / 365.0)));
     if (nkk < 1)
         nkk = 1;
-    XX = (double *)d_alloc1d(nkk);
-    YY = (double *)d_alloc1d(nkk);
+    XX = (FPTYPE *)alloc1d(nkk);
+    YY = (FPTYPE *)alloc1d(nkk);
 
     max_nbs = 0;
     for (i=0; i<bm->K_num_fished_sp; i++) {
@@ -338,9 +338,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     }
 
     nk = max_nbs+1;
-    NResult = (double ***)d_alloc3d(nk,bm->K_num_cohorts,nyr);
-    ResultToSort = (double *)d_alloc1d(nk);
-    ResultSorted = (double *)d_alloc1d(nk);
+    NResult = (FPTYPE ***)alloc3d(nk,bm->K_num_cohorts,nyr);
+    ResultToSort = (FPTYPE *)alloc1d(nk);
+    ResultSorted = (FPTYPE *)alloc1d(nk);
     nbsSort = (int *)i_alloc1d(nk);
 
     /* Determine maximum vertebrate ageclass size */
@@ -350,10 +350,10 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
         if (spage > maxspage)
             maxspage = spage;
     }
-    zoneVERTpopratio = (double ****)d_alloc4d(bm->nfzones,maxspage,bm->K_num_cohorts,bm->K_num_fished_sp);
+    zoneVERTpopratio = (FPTYPE ****)alloc4d(bm->nfzones,maxspage,bm->K_num_cohorts,bm->K_num_fished_sp);
 
     /* Allocate the memory for the vertInfoArray array*/
-    //biolInfoArray = (biolInfoStruct ***)malloc(sizeof(biolInfoStruct) * d_alloc4d(bm->nbox,bm->K_num_cohorts,bm->K_num_vert_sp,7);
+    //biolInfoArray = (biolInfoStruct ***)malloc(sizeof(biolInfoStruct) * alloc4d(bm->nbox,bm->K_num_cohorts,bm->K_num_vert_sp,7);
     bioInfoArray = malloc(bm->K_num_tot_sp * sizeof(biolInfoStruct **));
 
     for (i = 0; i < bm->K_num_tot_sp; i++) {
@@ -403,11 +403,11 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     numyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
     numsamples = (int)(ceil((bm->tstop - bm->tstart)/(bm->minfreq * 86400.0)));
 
-    bm->rand = (double ***)d_alloc3d(numyears,nrand_id,bm->K_num_fished_sp);
+    bm->rand = (FPTYPE ***)alloc3d(numyears,nrand_id,bm->K_num_fished_sp);
 
 	printf("bm->K_num_fished_sp = %d\n", bm->K_num_fished_sp);
 
-    bm->tassPatchy = (double **)d_alloc2d(2, numsamples + 1);
+    bm->tassPatchy = (FPTYPE **)alloc2d(2, numsamples + 1);
 
     if (bm->flagrandom == 1) {
         if (bm->flaggen == 1) {
@@ -875,119 +875,119 @@ void freeAssess(MSEBoxModel *bm)
 {
     c_free2d(spNetName);
     c_free2d(spInvName);
-    d_free2d(lwprm);
-    d_free1d(limaxi);
-    d_free2d(qprm);
-    d_free2d(aprm);
+    free2d(lwprm);
+    free1d(limaxi);
+    free2d(qprm);
+    free2d(aprm);
     i_free1d(samplesize);;
     i_free1d(CON);
-    d_free2d(detrit_import);
-    d_free1d(DiscardFate);
-    d_free1d(Rmax);
-    d_free1d(avginvsze);
+    free2d(detrit_import);
+    free1d(DiscardFate);
+    free1d(Rmax);
+    free1d(avginvsze);
     i_free1d(InOffshorei);
-    d_free2d(dietpref);
-    d_free1d(samplearea);
-    d_free1d(totalarea);
-    d_free1d(zonearea);
+    free2d(dietpref);
+    free1d(samplearea);
+    free1d(totalarea);
+    free1d(zonearea);
     i_free1d(SPfishedid);
     i_free1d(SPAguildid);
     i_free1d(SPpreyid);
-    d_free2d(biolbiom);
-    d_free2d(bioleat);
-    d_free2d(biolprod);
-    d_free4d(biolVERTinfo);
-    d_free2d(phys);
-    d_free2d(physprocess);
+    free2d(biolbiom);
+    free2d(bioleat);
+    free2d(biolprod);
+    free4d(biolVERTinfo);
+    free2d(phys);
+    free2d(physprocess);
     d_free5d(individVERTinfo);
-    d_free4d(invstockinfo);
-    d_free3d(pop_fraction);
-    d_free3d(samplebiom);
-    d_free3d(sampleeat);
-    d_free3d(samplephys);
-    d_free3d(sampleprocess);
-    d_free3d(sampleprod);
-    d_free4d(stockinfo);
+    free4d(invstockinfo);
+    free3d(pop_fraction);
+    free3d(samplebiom);
+    free3d(sampleeat);
+    free3d(samplephys);
+    free3d(sampleprocess);
+    free3d(sampleprod);
+    free4d(stockinfo);
     d_free5d(agelengthkey);
     d_free5d(agebins);
     d_free5d(fishery);
-    d_free2d(samplenums);
+    free2d(samplenums);
     d_free6d(sizebins);
-    d_free2d(inshorediet);
-    d_free2d(intruediet);
-    d_free2d(offshorediet);
-    d_free2d(offtruediet);
-    d_free2d(totareadiet);
-    d_free2d(tottruediet);
-    d_free2d(TL);
-    d_free2d(trueTL);
-    d_free2d(altavailfood);
-    d_free2d(availfood);
-    d_free3d(biom);
-    d_free3d(globalnums);
+    free2d(inshorediet);
+    free2d(intruediet);
+    free2d(offshorediet);
+    free2d(offtruediet);
+    free2d(totareadiet);
+    free2d(tottruediet);
+    free2d(TL);
+    free2d(trueTL);
+    free2d(altavailfood);
+    free2d(availfood);
+    free3d(biom);
+    free3d(globalnums);
     i_free4d(nsq);
-    d_free2d(nums);
-    d_free3d(oldbaby);
-    d_free1d(totn);
-    d_free3d(totnums);
-    d_free2d(totsamplebiom);
-    d_free2d(biomnetwk);
-    d_free2d(eatnetwk);
-    d_free2d(exportnetwk);
-    d_free2d(importnetwk);
-    d_free2d(mortnetwk);
-    d_free2d(prodnetwk);
-    d_free2d(respnetwk);
-    d_free2d(coefftmat);
-    d_free1d(contribvert);
-    d_free3d(cvsample);
+    free2d(nums);
+    free3d(oldbaby);
+    free1d(totn);
+    free3d(totnums);
+    free2d(totsamplebiom);
+    free2d(biomnetwk);
+    free2d(eatnetwk);
+    free2d(exportnetwk);
+    free2d(importnetwk);
+    free2d(mortnetwk);
+    free2d(prodnetwk);
+    free2d(respnetwk);
+    free2d(coefftmat);
+    free1d(contribvert);
+    free3d(cvsample);
     i_free2d(divfn);
     i_free2d(divsp);
-    d_free1d(food);
-    d_free1d(fooditems);
-    d_free2d(globalfledge);
+    free1d(food);
+    free1d(fooditems);
+    free2d(globalfledge);
 
-    d_free2d(globalpd);
-    d_free2d(mineat);
+    free2d(globalpd);
+    free2d(mineat);
     i_free1d(numsort);
-    d_free2d(oi);
-    d_free2d(PBRglobal);
+    free2d(oi);
+    free2d(PBRglobal);
     i_free1d(permpivot);
-    d_free1d(rhsmat);
+    free1d(rhsmat);
     i_free2d(stomachs);
-    d_free1d(zasum);
-    d_free2d(avgtl);
-    d_free1d(cvt);
-    d_free3d(endnums);
-    d_free3d(endnumsbig);
-    d_free1d(disrate);
+    free1d(zasum);
+    free2d(avgtl);
+    free1d(cvt);
+    free3d(endnums);
+    free3d(endnumsbig);
+    free1d(disrate);
     i_free2d(divindx);
-    d_free2d(fledge);
-    d_free2d(habindx);
-    d_free2d(monbet);
-    d_free2d(netwkindx);
-    d_free1d(nppb);
-    d_free2d(PBRcat);
-    d_free2d(pd);
-    d_free2d(pdcat);
-    d_free3d(pelbin);
-    d_free2d(sedbin);
-    d_free1d(soi);
-    d_free3d(trophspect);
-    d_free2d(max_lngth);
-    d_free1d(BootResu);
-    d_free2d(CData);
-    d_free2d(IData);
-    d_free2d(IDatahat);
-    d_free2d(NEst);
-    d_free2d(Resu);
-    d_free2d(F);
-    d_free2d(P);
-    d_free1d(X);
-    d_free1d(Y);
-    d_free3d(NResult);
-    d_free1d(ResultToSort);
-    d_free1d(ResultSorted);
+    free2d(fledge);
+    free2d(habindx);
+    free2d(monbet);
+    free2d(netwkindx);
+    free1d(nppb);
+    free2d(PBRcat);
+    free2d(pd);
+    free2d(pdcat);
+    free3d(pelbin);
+    free2d(sedbin);
+    free1d(soi);
+    free3d(trophspect);
+    free2d(max_lngth);
+    free1d(BootResu);
+    free2d(CData);
+    free2d(IData);
+    free2d(IDatahat);
+    free2d(NEst);
+    free2d(Resu);
+    free2d(F);
+    free2d(P);
+    free1d(X);
+    free1d(Y);
+    free3d(NResult);
+    free1d(ResultToSort);
+    free1d(ResultSorted);
     i_free1d(nbsSort);
 
     return;

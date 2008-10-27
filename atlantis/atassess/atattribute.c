@@ -104,8 +104,8 @@ void InitAttribArray(MSEBoxModel *bm, FILE *ofp)
 void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
 /* Calculates true values of the attributes that the indices supposedly proxy */
 {
-	int b = 0, k = 0, j = 0, sp = 0, charindx = 0, jj = 0, matage = 0, nt = 0;
-	double step1 = 0, newnums = 0, scalarsum = 0;
+	int b = 0, k = 0, sp = 0, charindx = 0, jj = 0, matage = 0, nt = 0;
+	FPTYPE step1 = 0, newnums = 0, scalarsum = 0;
 
 	nt = (int)(bm->dt/86400.0);
 
@@ -184,7 +184,7 @@ void InvertebrateAttributes(MSEBoxModel *bm)
 */
 {
 	int bb = 0, b = 0, i = 0, z = 0;
-	double sample = 0, min = 0;
+	FPTYPE sample = 0, min = 0;
 
 	/* Scientific sampling */
 
@@ -248,7 +248,7 @@ mammal groups (mammals and birds) */
 
 	int chrt = 0, b = 0, z = 0, i = 0, j = 0, k = 0, indx = 0, bb = 0, nraw = 0,
 		sp = 0, naa = 0, nsubages = 0, ninsubage = 0, ltc = 0, cage = 0, fishery_id = 0;
-	double wgt = 0, lngth = 0, raw = 0, rawN = 0, rawW = 0, sum = 0, vol = 0;
+	FPTYPE wgt = 0, lngth = 0, raw = 0, rawN = 0, rawW = 0, sum = 0, vol = 0;
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -511,7 +511,7 @@ as the collected records */
 {
 	int b = 0, i = 0, k = 0, z = 0, chrt = 0, j = 0, bb = 0, nraw = 0, indx = 0, nf = 0, ij = 0,
 		sp_id = 0, fishery_id = 0, done_already = 0, sp = 0, ltc = 0;
-	double raw = 0, wgt = 0, lngth = 0, correct_size = 0;
+	FPTYPE raw = 0, wgt = 0, lngth = 0, correct_size = 0;
 	int cmaxsize = bm->K_num_size - 1;
 
 	if( verbose )
@@ -771,7 +771,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 {
 	int chrt = 0, z = 0, b = 0, bb = 0, i  = 0,j = 0, k = 0, indx = 0, nraw = 0, naa = 0, sp = 0, ltc = 0,
 		nsubages = 0, cage = 0, ninsubage = 0, matage = 0, fishery_id = 0;
-	double lngth = 0, bioms = 0, raw = 0, wgt = 0, sum = 0, step1 = 0, eaten = 0, min = 0,
+	FPTYPE lngth = 0, bioms = 0, raw = 0, wgt = 0, sum = 0, step1 = 0, eaten = 0, min = 0,
 		raw1 = 0, raw2 = 0, contrib1 = 0, contrib2 = 0, vol = 0, correct_size = 0;
 
 	int cmaxage = bm->maxage - 1;
@@ -997,7 +997,7 @@ void RealStomachs(MSEBoxModel *bm, FILE *ofp)
 /* This routine calculates the diet matrices */
 {
 	int bb = 0, b = 0, pred = 0, j = 0, z = 0;
-	double d = 0, sumin = 0, sumoff = 0, sumtot = 0;
+	FPTYPE d = 0, sumin = 0, sumoff = 0, sumtot = 0;
 
 	if( verbose )
 		fprintf(stderr,"Calculating true diet matrix\n");

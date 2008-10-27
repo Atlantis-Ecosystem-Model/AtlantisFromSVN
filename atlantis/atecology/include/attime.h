@@ -9,8 +9,8 @@
  *
  */
 /***********************************************************************************/
-
+#include <atlantisMem.h>
 /* General useage subroutine prototypes */
-int	    TimeODay(double modeldt, double startday, double nowday);
+int	    TimeODay(FPTYPE modeldt, FPTYPE startday, FPTYPE nowday);
 
 

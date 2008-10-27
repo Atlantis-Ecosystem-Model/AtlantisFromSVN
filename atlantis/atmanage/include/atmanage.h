@@ -5,7 +5,7 @@
  *
  *   Revisions: 8/8/2004 Created from the semanage.h file
  *
- *    16/8/2004 Cut back to include only those integers and doubles actually
+ *    16/8/2004 Cut back to include only those integers and FPTYPEs actually
  *                 used in msemanage.c
  *
  *              21/9/2004 Renamed FSL, FSO, FSF, FST and FSG to generic names so apply to
@@ -45,7 +45,7 @@ Modelling variables for control of processes within the model
 extern int knife_curve, need_discard;
 extern int **catchind, *flagdropeffort, *SP_of_Concerni, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
+extern FPTYPE ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***SWEPTchange, ***selectivity, ***Effort_hdistrib,
 	**mEff, **FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale, ***CAPchange,
@@ -53,7 +53,7 @@ extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange
 
 /* External parameters */
 
-extern double H2Otemp, sec_in_tsz, tot_model_area;
+extern FPTYPE H2Otemp, sec_in_tsz, tot_model_area;
 
 extern int it_count, waterboundary;
 
@@ -65,9 +65,9 @@ char **fisheryPrmStrings;
 Model  Parameters
 */
 
-double k_mismatch, k_pattern, k_patches, k_proprecfish;
+FPTYPE k_mismatch, k_pattern, k_patches, k_proprecfish;
 
-extern double k_wetdry, X_CN;
+extern FPTYPE k_wetdry, X_CN;
 
 int DISCRD_changes, Q_changes, POP_changes, tsCatchwarned, tsDiscardwarned, first_data_done,
 	Effort_max_num_changes, MPA_max_num_changes, SEL_max_num_changes, POP_max_num_changes,
@@ -82,23 +82,23 @@ int DISCRD_changes, Q_changes, POP_changes, tsCatchwarned, tsDiscardwarned, firs
 void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp);
 void Check_CAP(MSEBoxModel *bm, FILE *llogfp);
 void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id, int trigger_tripped, int end_trigger_tripped);
-void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FCpressure,
-       double *FCpressure, double *FCdisplaced, int *new_fish_loc, FILE *llogfp);
+void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, FPTYPE orig_FCpressure,
+       FPTYPE *FCpressure, FPTYPE *FCdisplaced, int *new_fish_loc, FILE *llogfp);
 void UpdatePortPopulation(MSEBoxModel *bm, FILE *llogfp);
 
-double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel,
-          double prop_pop_fish, FILE *llogfp);
-double Endangered_check(MSEBoxModel *bm, int fishery_id, double EFF_scale1, int *end_trigger_tripped, FILE *llogfp);
-double ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
-double Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp);
-double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp);
+FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel,
+          FPTYPE prop_pop_fish, FILE *llogfp);
+FPTYPE Endangered_check(MSEBoxModel *bm, int fishery_id, FPTYPE EFF_scale1, int *end_trigger_tripped, FILE *llogfp);
+FPTYPE ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
+FPTYPE Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp);
+FPTYPE TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp);
 
 /* Management routines */
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
 
 /* Initialisation routines */
-double readFCValue(int localecotest, FILE *infile, int entry_type, char  *valueName);
+FPTYPE readFCValue(int localecotest, FILE *infile, int entry_type, char  *valueName);
 
 int  readFCTargetValue(MSEBoxModel *bm, int localecotest, FILE *infile, char *valueName);
 int  readModelBioParameter(MSEBoxModel *bm, char *filename);

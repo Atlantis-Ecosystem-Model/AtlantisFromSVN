@@ -170,10 +170,10 @@ Light							IRR	W m-2
 
 
 /**************************************************************************//**
- *	\brief This routine calculates any movements by vertebrates 
+ *	\brief This routine calculates any movements by vertebrates
  *	(horizontal or vertical)
  *****************************************************************************/
-void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
+void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 {
 	int ij = 0, k = 0, n = 0, qrt = 0, sp = 0, nage = 0, nid = 0, flagmother = 0, layerk = 0,
 		diff = 0, relk = 0, spt = 0, flagsp = 0, spjmin = 0, spjmax = 0, spamin = 0, spamax = 0,
@@ -182,13 +182,13 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		bearlive = 0, stage = 0, sp_stock_type = 0, flagimposecatch = 0, chrtstage = 0, prey = 0,
 		flag_sp = 0, flagdem = 0, stock_id = 0, spupdatemig = 0, b = 0, i = 0, do_debug = 0,
 		recalc_needed = 0, decdis = 0, do_debug2 = 0, sp_feed_while_spawn = 0, sp_spawn_now = 0;
-	double ldayt = bm->t / 86400.0;
-	double migtemp = 86400.0 / dt;
+	FPTYPE ldayt = bm->t / 86400.0;
+	FPTYPE migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
 	int ncohorts = bm->K_num_cohorts;
 	int nvertsp = bm->K_num_vert_sp;
 	int maxij = bm->K_num_stocks_per_sp;
-	double clear = 0, E1_sp = 0, E2_sp = 0, E3_sp = 0, spSpeed = 0, vertdistrib = 0, KDEP_sp = 0,
+	FPTYPE clear = 0, E1_sp = 0, E2_sp = 0, E3_sp = 0, spSpeed = 0, vertdistrib = 0, KDEP_sp = 0,
 		mignum = 0, mignum_actual = 0, spawnmove = 0, totmig = 0, totad = 0, step1 = 0, midpoint = 0,
 		sumnzj1 = 0, sumnza1 = 0, sumnzj2 = 0, sumnza2 = 0, FSMG_grow = 0, migtime = 0, oldden = 0,
 		cdepth = 0,	totdenom = 0, min_temp_sp = 0, max_temp_sp = 0, maxstock = 0,
@@ -298,7 +298,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						/* Vertebrate numbers */
 						sn = FunctGroupArray[sp].structNTracers[n];
 						rn = FunctGroupArray[sp].resNTracers[n];
-						den = FunctGroupArray[sp].NumsTracers[n];	
+						den = FunctGroupArray[sp].NumsTracers[n];
 
 						totden[sp][n] += bm->boxes[ij].tr[k][den];
 
@@ -314,7 +314,8 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						/** Prey and refuges available **/
 						/* Vertebrate prey */
 						for(nid=0; nid<nvertsp; nid++){
-							if( !counted[sp][n] && bm->pSPeat[nid][sp] ){
+
+							if( !counted[sp][n] && bm->pSPeat[nid][sp][wc_id] ){
 								spjmin = spMinMax[nid][0];
 								spjmax = spMinMax[nid][1];
 								spamin = spMinMax[nid][2];
@@ -363,6 +364,8 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				preyamt[nid][ij] += bm->boxes[ij].tr[k][pid];
 			}
 
+
+
 			for(k=0; k<bm->boxes[ij].sm.nz; k++){
 				/* Benthic invertebrate prey and discards */
 				for(n=BO_id; n<BG_id; n++){
@@ -399,8 +402,10 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 				Vertebrate_Assess_Enviro(bm, sp, ij, bm->coveramt, cdepth, llogfp);
 			}
+
 		}
 	}
+
 
 
 	if(do_debug && (bm->move_check < no_move_check) && (bm->move_check < bm->K_num_vert_sp)){
@@ -711,6 +716,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						else
 							chrtstage = 1;
 
+
 						for(ij=0; ij<bm->nbox; ij++){
 							/* Initialise density record */
 							boxden[ij][n] = 0.0;
@@ -731,58 +737,61 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										/* Vertebrate prey - juvenile */
 										for(nid=0; nid<nvertsp; nid++){
 											step1 = min(1.0, bm->pSPVERTeat[sp][nid][chrtstage][SN_id] / (bm->refuge_status[nid][ij][0] + small));
-
 											VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
+
 										}
 										/* Vertebrate prey - adult */
 										for(nid=nvertsp; nid<2*nvertsp; nid++){
 											pid = nid - nvertsp;
 											step1 = min(1.0, bm->pSPVERTeat[sp][pid][chrtstage][1] / (bm->refuge_status[pid][ij][1] + small));
 											VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
+
 										}
 
 										/* Phytoplankton */
 										nid = 2*nvertsp + PL_id;
 										prey = bm->SPnid2guild[nid];
 										flagprey = bm->SP_prms[prey][flag_id];
-										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij];
 
 										/* Zooplankton and infauna */
 										for(nid=2*nvertsp+ZG_id; nid<2*nvertsp+BC_id; nid++){
 											prey = bm->SPnid2guild[nid];
 											flagprey = bm->SP_prms[prey][flag_id];
-											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij];
+
 										}
 										/* Epifauna */
 										for(nid=2*nvertsp+BG_id; nid<2*nvertsp+SG_id; nid++){
 											prey = bm->SPnid2guild[nid];
 											flagprey = bm->SP_prms[prey][flag_id];
-											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij] / (KDEP_sp + small);
+
 										}
 										/* Detritus */
 										nid = 2*nvertsp + DL_id;
 										prey = bm->SPnid2guild[nid];
 										flagprey = 1.0;
-										VERTfoodDead[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+										VERTfoodDead[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij];
 
 										/* Macrophytes */
 										for(nid=2*nvertsp+SG_id; nid<2*nvertsp+MA_id; nid++){
 											prey = bm->SPnid2guild[nid];
 											flagprey = bm->SP_prms[prey][flag_id];
-											VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+											VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij] / (KDEP_sp + small);
 										}
 
 										/* Microphytobenthos */
 										nid = 2*nvertsp + MB_id;
 										prey = bm->SPnid2guild[nid];
 										flagprey = bm->SP_prms[prey][flag_id];
-										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij] / (KDEP_sp + small);
 
 										/* Discards */
 										nid = 2*nvertsp + DC_id;
 										prey = bm->SPnid2guild[nid];
 										flagprey = 1.0;
-										VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+										VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij];
 
 										/* Feeding rates resulting from this level of food supply */
 										clear = bm->C_spVERT[sp][n] / (1.0 + (VERTfoodAnim[ij][n] * E1_sp
@@ -1285,7 +1294,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								break;
 							}
 							for(n=0; n<ncohorts; n++){
-					
+
 								sn = FunctGroupArray[sp].structNTracers[n];
 								rn = FunctGroupArray[sp].resNTracers[n];
 								den = FunctGroupArray[sp].NumsTracers[n];
@@ -1449,8 +1458,8 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 								/*if(den == 784)
 								{
-									fprintf(llogfp, "totden[%d][%d] = %f\n", sp, n, totden[sp][n]);
-									fprintf(llogfp, "newden[%d][%d][%d][%d] = %f\n", sp, n, k, ij, newden[sp][n][k][ij]);
+									fprintf(llogfp, "totden[%d][%d] = %e\n", sp, n, totden[sp][n]);
+									fprintf(llogfp, "newden[%d][%d][%d][%d] = %e\n", sp, n, k, ij, newden[sp][n][k][ij]);
 
 								}*/
 
@@ -1510,23 +1519,23 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 }
 
 /**************************************************************************//**
- *	\brief This routine calculates any movements by invertebrates 
+ *	\brief This routine calculates any movements by invertebrates
  *	(horizontal or vertical).
  *
- *	Incudes vertical migration for pelagic groups and broader geographic 
- *	movements (currently on prescribed) for lobsters and age structured 
+ *	Incudes vertical migration for pelagic groups and broader geographic
+ *	movements (currently on prescribed) for lobsters and age structured
  *	vertebrates (cephalopods and prawns)
  *****************************************************************************/
-void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
+void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 {
 	int fgIndex;
 	int ij = 0, k = 0, n = 0, day_part = 0, pid = 0, layerk = 0, diffdeep = 0, totaldeep = 0,
 		sp = 0, flagsp = 0, migij = 0, sp_ddepend_move = 0, sp_geo_move = 0, spmigrate = 0,
 		cohort = 0, do_debug = 0, flag_sp = 0, sid = 0, nid = 0, cid = 0, spcat = 0;
-	double amt = 0, spSpeed = 0, sumnz1 = 0, sumnz2 = 0, current_temp = 0, min_temp_sp = 0, max_temp_sp = 0,
+	FPTYPE amt = 0, spSpeed = 0, sumnz1 = 0, sumnz2 = 0, current_temp = 0, min_temp_sp = 0, max_temp_sp = 0,
 		min_spawntemp_sp = 0, max_spawntemp_sp = 0, migperiod = 0, FSM_sp = 0, FSMG_sp = 0, migtime = 0,
 		oldden = 0, migbiom = 0, migbiom_basic = 0, FSMG_grow = 0, origamt = 0, totamt = 0;
-	double migtemp = 86400.0 / dt;
+	FPTYPE migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
 	int qrt = bm->QofY;
 

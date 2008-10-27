@@ -1,40 +1,41 @@
 /**
- * 
- * 
- * 
- * 
- * 
- * 
- * 
- * 
- * 
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ *
  *  Revisions:
- * 
+ *
  *  06-06-2008 Bec Gorton
- * 
+ *
  *  Added isProducer, isGrazer, isPrey and isCover to the functional group structure.
- * 
+ *
  *  11-06-2008 Bec Gorton
  *  Added the functional group full name.
- * 
+ *
  *  19/08/2008 Bec Gorton
- *  Added preyID to the FunctGroup array. This will eventually be removed. 
- * 
+ *  Added preyID to the FunctGroup array. This will eventually be removed.
+ *
  *	09/09/2008 Bec Gorton/Beth Fulton
  *	Added the PhysioChemStruct to store information about the Physio/Chemical tracers/
- *	Changed the tracerIndex value to be a pointer to the orginal tracer index. Eventually 
- *	we will hopefully be able to get rid of the original tracer index values like NH_i 
- *  and just store the tracer in the PhysioChemStruct structure instead of a reference. But this 
+ *	Changed the tracerIndex value to be a pointer to the orginal tracer index. Eventually
+ *	we will hopefully be able to get rid of the original tracer index values like NH_i
+ *  and just store the tracer in the PhysioChemStruct structure instead of a reference. But this
  *	will work for now.
- *	
- *	
- * 
- * 
- * 
- * 
- * 
- * 
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ *
  */
+
 
 /*Global variables */
 extern int verbose;
@@ -61,24 +62,24 @@ void    setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
 /* Prototypes for routines used in this file */
 
 void    set_up_vvdistrib(MSEBoxModel *bm);
-int checkArray(double **p, int sized, int entry_type, char *key);
-int valueCheck(char *paramString, double value, int checkType);
+int checkArray(FPTYPE **p, int sized, int entry_type, char *key);
+int valueCheck(char *paramString, FPTYPE value, int checkType);
 int skipToKeyEndNoRewind(FILE *fp, char *key);
 char *getFisheryName(MSEBoxModel *bm, int fisheryIndex);
 int getFisheryIndex(MSEBoxModel *bm, char *str);
 
 /** Array function2 **/
-void Init5DArrayDouble(double ****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value);
-void Init4DArrayDouble(double ****array, int dim1, int dim2, int dim3, int dim4, double value);
-void Init3DArrayDouble(double ***array, int dim1, int dim2, int dim3,  double value);
-void Init2DArrayDouble(double **array, int dim1, int dim2,  double value);
-void Init1DArrayDouble(double *array, int dim1, double value);
+void Init5DArrayDouble(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value);
+void Init4DArrayDouble(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, FPTYPE value);
+void Init3DArrayDouble(FPTYPE ***array, int dim1, int dim2, int dim3,  FPTYPE value);
+void Init2DArrayDouble(FPTYPE **array, int dim1, int dim2,  FPTYPE value);
+void Init1DArrayDouble(FPTYPE *array, int dim1, FPTYPE value);
 
-double *AllocInit1DArrayDouble(int dim1, double value);
-double **AllocInit2DArrayDouble(int dim1, int dim2, double value);
-double ***AllocInit3DArrayDouble(int dim1, int dim2, int dim3, double value);
-double ****AllocInit4DArrayDouble(int dim1, int dim2, int dim3, int dim4, double value);
-double *****AllocInit5DArrayDouble(int dim1, int dim2, int dim3, int dim4, int dim5, double value);
+FPTYPE *AllocInit1DArrayDouble(int dim1, FPTYPE value);
+FPTYPE **AllocInit2DArrayDouble(int dim1, int dim2, FPTYPE value);
+FPTYPE ***AllocInit3DArrayDouble(int dim1, int dim2, int dim3, FPTYPE value);
+FPTYPE ****AllocInit4DArrayDouble(int dim1, int dim2, int dim3, int dim4, FPTYPE value);
+FPTYPE *****AllocInit5DArrayDouble(int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value);
 
 void Init5DArrayInt(int ****array, int dim1, int dim2, int dim3, int dim4, int dim5, int value);
 void Init4DArrayInt(int ****array, int dim1, int dim2, int dim3, int dim4, int value);
@@ -93,13 +94,13 @@ int ****AllocInit4DArrayInt(int dim1, int dim2, int dim3, int dim4, int value);
 int *****AllocInit5DArrayInt(int dim1, int dim2, int dim3, int dim4, int dim5, int value);
 
 void output1DArrayInt(FILE *fp, int *array, int dim1, char *name);
-void output1DArray(FILE *fp, double *array, int dim1, char *name);
-void output2DArray(FILE *fp, double **array, int dim1, int dim2, char *name);
+void output1DArray(FILE *fp, FPTYPE *array, int dim1, char *name);
+void output2DArray(FILE *fp, FPTYPE **array, int dim1, int dim2, char *name);
 void output2DArrayInt(FILE *fp, int **array, int dim1, int dim2, char *name);
-void output3DArray(FILE *fp, double ***array, int dim1, int dim2, int dim3, char *name);
+void output3DArray(FILE *fp, FPTYPE ***array, int dim1, int dim2, int dim3, char *name);
 void output3DArrayInt(FILE *fp, int ***array, int dim1, int dim2, int dim3, char *name);
-void output4DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int dim4, char *name);
-void output5DArray(FILE *fp, double *****array, int dim1, int dim2, int dim3, int dim4, int dim5, char *name);
+void output4DArray(FILE *fp, FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, char *name);
+void output5DArray(FILE *fp, FPTYPE *****array, int dim1, int dim2, int dim3, int dim4, int dim5, char *name);
 
 
 /*********************************************************************\\**
@@ -199,14 +200,14 @@ typedef struct {
 
 /*********************************************************************\\**
  * \struct
- * 
+ *
  * \brief Structure to store the properties associated with invertebrate functional
  *	groups.
  *
- *	Most of these are read in from the biology input file or calculated during 
+ *	Most of these are read in from the biology input file or calculated during
  *	the bio process functions.
  *
- *	Any temporary properties should also be stored here instead of using global 
+ *	Any temporary properties should also be stored here instead of using global
  *	variables. This will mean we can reduce the number of parameters passed to
  *	and from functions and allow easy debugging as we can just dump states of
  *	functional groups before and after process functions to check that things are
@@ -214,107 +215,113 @@ typedef struct {
  *
  */
 typedef struct {
-    
-    /* These are temporary variables that are calculated during the process functions */
-	//double growth;		
-	//double mortality;
-	//double lysis;
-	double uptakeNH;
-	double uptakeNO;
-	double uptakeSi;
-	double uptakeFe;
-    double uptakeDL;
-    double uptakeDR;
-    
-    double releaseNH;
-    double prodnDR;
-    double prodnDL;
-    double prodnDON;
-    
-	double maxPhagotrophy;
-	double hN;
-	double chl;
-	double grazeTot;
-   // double grazing;
-    double nitrif;
 
-	double transDR;
-	double BGgrazeSed;
-    double availBB;
+    /* These are temporary variables that are calculated during the process functions */
+	FPTYPE uptakeNH;
+	FPTYPE uptakeNO;
+	FPTYPE uptakeSi;
+	FPTYPE uptakeFe;
+    FPTYPE uptakeDL;
+    FPTYPE uptakeDR;
+
+    FPTYPE releaseNH;
+    FPTYPE prodnDR;
+    FPTYPE prodnDL;
+    FPTYPE prodnDON;
+
+	FPTYPE maxPhagotrophy;
+	FPTYPE hN;
+	FPTYPE chl;
+	FPTYPE grazeTot;
+    FPTYPE nitrif;
+
+	FPTYPE transDR;
+	FPTYPE BGgrazeSed;
+    FPTYPE availBB;
 
     /**@name
-     *          These parameters are read in from the biology input file 
+     *          These parameters are read in from the biology input file
      */
     /*@{*/
-	double mum;                /**<Primary producer growth */
-	double mum_T15;
-	double SP_C;
-	double C_T15;
-	double vl;
-	double ht;
-	double KN;		             /**< Primary producer nutrient requirements */
-	double KS;
-    double KF;
-    double KI_T15;	         /**< Primary producer light requirements */
-    double KI;
-    double KLYS;				/* Lysis rate of microalgaes */
+	FPTYPE mum;                /**<Primary producer growth */
+	FPTYPE mum_T15;
+	FPTYPE SP_C;
+	FPTYPE C_T15;
+	FPTYPE vl;
+	FPTYPE ht;
+	FPTYPE KN;		             /**< Primary producer nutrient requirements */
+	FPTYPE KS;
+    FPTYPE KF;
+    FPTYPE KI_T15;	         /**< Primary producer light requirements */
+    FPTYPE KI;
+    FPTYPE KLYS;				/* Lysis rate of microalgaes */
 	int Light_Adaptn_TracerID;
-	double SP_IRR;
-    double mD;                  /* Oxygen mortality (based on depth and the oxygen horizon) */
-    double mO;                  /* Oxygen mortality based on ambient oxygen */
-	double mS;
-	double KDEP;
-	double KO2;
-	double KO2LIM;
+	FPTYPE SP_IRR;
+    FPTYPE mD;                  /* Oxygen mortality (based on depth and the oxygen horizon) */
+    FPTYPE mO;                  /* Oxygen mortality based on ambient oxygen */
+	FPTYPE mS;
+	FPTYPE KDEP;
+	FPTYPE KO2;
+	FPTYPE KO2LIM;
 	int flagLim;
 
 
 	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
-	double max;
-	double low;					
-	double thresh;
-	double sat;
+	FPTYPE max;
+	FPTYPE low;
+	FPTYPE thresh;
+	FPTYPE sat;
 
 	/* Size of fish eating invertebrates (needed here as required in ecology
 	 * and assessment libraries
 	 */
-	double sn;
-    
+	FPTYPE sn;
+
     /* Primary Producer values */
-    double secondNutrient;
+    FPTYPE secondNutrient;
     int         secondNutrientTracerIndex;
-    
+
     /* Co-efficents */
-    double PelagicBactCoeff[3]; // There will be a value per habitat for each group.
-    double SedBactCoeff[3]; // There will be a value per habitat for each group.
-    
-    double DetCoeff[3]; // There will be a value per habitat for each group. 
-  //  double LabDetCoeff[3]; // There will be a value per habitat for each group. 
-    double sedDetCoeff[3]; // There will be a value per habitat for each group.
-   
-    
+    FPTYPE PelagicBactCoeff[3]; // There will be a value per habitat for each group.
+    FPTYPE SedBactCoeff[3]; // There will be a value per habitat for each group.
+
+    FPTYPE DetCoeff[3]; // There will be a value per habitat for each group.
+  //  FPTYPE LabDetCoeff[3]; // There will be a value per habitat for each group.
+    FPTYPE sedDetCoeff[3]; // There will be a value per habitat for each group.
+
+
 }InvertProps;
 
-
+/**
+ * \brief The cohort level data storage.
+ *
+ *
+ *
+ */
 typedef struct {
-    
-    double CLEAR;
-    double GrazeLive;
-    double dead;
-    double grow[2];
-    
-    double mortality;
-    double growth;
-    double grazing;
-    double lysis;
-   
-    
+
+    FPTYPE CLEAR;
+    FPTYPE GrazeLive;
+    FPTYPE dead;
+    FPTYPE grow[2];
+
+    FPTYPE mortality;
+    FPTYPE growth;
+    FPTYPE grazing;
+    FPTYPE lysis;
+
+    FPTYPE preyEaten[3];
+    FPTYPE preyEatenGlobal[3][3];
+    FPTYPE grazeInfo;
+
+
 }ProcessProps;
 /**
  *	The structure that is used to store information about each functional group
  *	in the model.
  */
 typedef struct {
+    FPTYPE **speciesParams;
     char groupCode[20];					/**< The code used to identify this functional group in the input files */
 	char name[200];						/**< The verbose name */
     char diagName[200];                 /**< The verbose name */
@@ -335,13 +342,18 @@ typedef struct {
 	int isConsumer;
     int isNitrogenDependant;    		/**< If True then nitrogen is traced for this group */
 	int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
-    int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */                
+    int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */
     int spawnID;
-    GROUP_TYPES groupType;    
+    GROUP_TYPES groupType;
 
     HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */
     INVERT_TYPES invert_type;		        /**< If this is a group if inverts then what type of invert is it.
 											This might be changed to allow for vert types if necessary */
+
+
+
+    /** Tracer indices */
+
     int *structNTracers;				/**< The array of structural nitrogen tracer indices.*/
     int *resNTracers;					/**< The array of residual nitrogen tracer indices.*/
     int *NumsTracers;
@@ -352,29 +364,31 @@ typedef struct {
     int SpawnSizeTracer;
     int *totNTracers;		// Only used for inverts.
     int *prodnTracers;		// Only used for inverts.
-    int *GrazingTracers;	// Only used for inverts.    
+    int *GrazingTracers;	// Only used for inverts.
     int CoverTracer;
-                           
+
+    /* Additional properties */
 	InvertProps *invertProps;
+
+    /* Cohort level properties */
     ProcessProps *processProps;
-    
+
     int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,int cohort);
     int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int processType,  int guild, int cohort);
-    
+
     /* Parameters associated with linking to other models */
     int isExported;
     int isImported;
     DATA_TYPES exportType;
-    
-    /* Not sure if this will work but hopefully i will be able to cast the group type structures to this pointer */
-    void *groupTypeProperties;
-    
+
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
-    
-    double **speciesParams;
+
+
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;
+
+int *groupEatOrder;
 
 /**
  *	The structure that is used to store information about each functional group

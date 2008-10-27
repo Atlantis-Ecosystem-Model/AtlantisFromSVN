@@ -33,11 +33,11 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 	int nyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
 	int nfished = bm->K_num_fished_sp;
 	
-	//Pchange = (double ***)d_alloc3d(4, P_max_num_changes, nfleets);
+	//Pchange = (FPTYPE ***)alloc3d(4, P_max_num_changes, nfleets);
 		for(index = 0; index < bm->K_num_fisheries; index++){
 			for(i=0; i<P_max_num_changes; i++){
 				for(param = 0; param < 4; param++){
-					fprintf(fp, "Pchange %d %s %d %d %f\n",
+					fprintf(fp, "Pchange %d %s %d %d %e\n",
 						index,
 						bm->fisheryNAME[index],
 						i,
@@ -96,61 +96,61 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 		//prev_mult = AllocInit1DArrayDouble(nfleets, 1.0);
 		output1DArray(fp, prev_mult, nfleets, "prev_mult");
 
-		//bm->BiTAC_sp = (double ****)d_alloc4d(2, bm->K_num_impacted_sp, totalreg_id+1, 6);
+		//bm->BiTAC_sp = (FPTYPE ****)alloc4d(2, bm->K_num_impacted_sp, totalreg_id+1, 6);
 		output4DArray(fp, bm->BiTAC_sp, 2, bm->K_num_impacted_sp, totalreg_id+1, 6, "bm->BiTAC_sp");
 
-		//bm->BiTACamt = (double ****)d_alloc4d(6, 2, nfleets, nfishedtacsp);
+		//bm->BiTACamt = (FPTYPE ****)alloc4d(6, 2, nfleets, nfishedtacsp);
 		output4DArray(fp, bm->BiTACamt, 6, 2, nfleets, nfishedtacsp, "bm->BiTACamt");
 
-		//bm->TACamt = (double ***)d_alloc3d(2, nfleets, nfishedtacsp);
+		//bm->TACamt = (FPTYPE ***)alloc3d(2, nfleets, nfishedtacsp);
 		output3DArray(fp, bm->TACamt, 2, nfleets, nfishedtacsp, "bm->TACamt");
 
-		//CAPchange = (double ***)d_alloc3d(4, CAP_max_num_changes, nfleets);
+		//CAPchange = (FPTYPE ***)alloc3d(4, CAP_max_num_changes, nfleets);
 		output3DArray(fp, CAPchange, 4, CAP_max_num_changes, nfleets, "CAPchange");
 
 		// catchind = (int **)i_alloc2d(nfleets, nfishedsp);
 		output2DArrayInt( fp, catchind, nfleets, nfishedsp, "catchind");
 
-		//DISCRDchange = (double ****)d_alloc4d(4, DISCRD_max_num_changes, nfleets, nimpactsp);
+		//DISCRDchange = (FPTYPE ****)alloc4d(4, DISCRD_max_num_changes, nfleets, nimpactsp);
 		output4DArray(fp, DISCRDchange, 4, DISCRD_max_num_changes, nfleets, nimpactsp, "DISCRDchange");
 
-		//Effort_vdistrib = (double ***)d_alloc3d(nfleets, bm->wcnz, bm->nbox);
+		//Effort_vdistrib = (FPTYPE ***)alloc3d(nfleets, bm->wcnz, bm->nbox);
 		output3DArray(fp, Effort_vdistrib, nfleets, bm->wcnz, bm->nbox, "Effort_vdistrib");
 
-		//EFFORTchange = (double ***)d_alloc3d(4, Effort_max_num_changes, nfleets);
+		//EFFORTchange = (FPTYPE ***)alloc3d(4, Effort_max_num_changes, nfleets);
 		output3DArray(fp, EFFORTchange, 4, Effort_max_num_changes, nfleets, "EFFORTchange");
 
-		//k_cover = (double **)d_alloc2d(ncells, nfleets);
+		//k_cover = (FPTYPE **)alloc2d(ncells, nfleets);
 		output2DArray(fp, k_cover, ncells, nfleets, "k_cover");
 
-		//FFCDR = (double ***)d_alloc3d(ncohorts, nfleets, nimpactsp);
+		//FFCDR = (FPTYPE ***)alloc3d(ncohorts, nfleets, nimpactsp);
 		output3DArray(fp, FFCDR, ncohorts, nfleets, nimpactsp, "FFCDR");
 
-		//mEff = (double **)d_alloc2d(4, nfleets);
+		//mEff = (FPTYPE **)alloc2d(4, nfleets);
 		output2DArray(fp, mEff, 4, nfleets, "mEff");
 
 		//FC_case = AllocInit2DArrayDouble ( bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
 		//output2DArray(fp, FC_case, bm->K_num_fisheries, bm->K_num_tot_sp, "FC_case");
 
-		//mFCchange = (double ****)d_alloc4d(3, mFC_max_num_changes, nfleets, nimpactsp);
+		//mFCchange = (FPTYPE ****)alloc4d(3, mFC_max_num_changes, nfleets, nimpactsp);
 		output4DArray(fp, mFCchange, 3, mFC_max_num_changes, nfleets, nimpactsp, "mFCchange");
 
-		//bm->POPchange = (double ***)d_alloc3d(3, POP_max_num_changes, nports);
+		//bm->POPchange = (FPTYPE ***)alloc3d(3, POP_max_num_changes, nports);
 		output3DArray(fp, bm->POPchange, 3, POP_max_num_changes, nports, "bm->POPchange");
 
-		//Qchange = (double ****)d_alloc4d(3, Q_max_num_changes, nfleets, nimpactsp);
+		//Qchange = (FPTYPE ****)alloc4d(3, Q_max_num_changes, nfleets, nimpactsp);
 		output4DArray(fp, Qchange, 3, Q_max_num_changes, nfleets, nimpactsp, "Qchange");
 
-		//SELchange = (double ***)d_alloc3d(4, SEL_max_num_changes, nfleets);
+		//SELchange = (FPTYPE ***)alloc3d(4, SEL_max_num_changes, nfleets);
 		output3DArray(fp, SELchange, 4, SEL_max_num_changes, nfleets, "SELchange");
 
-		//selectivity = (double ***)d_alloc3d(2, nfleets, nimpactsp);
+		//selectivity = (FPTYPE ***)alloc3d(2, nfleets, nimpactsp);
 		output3DArray(fp, selectivity, 2, nfleets, nimpactsp, "selectivity");
 
-		//SWEPTchange = (double ***)d_alloc3d(4, SWEPT_max_num_changes, nfleets);
+		//SWEPTchange = (FPTYPE ***)alloc3d(4, SWEPT_max_num_changes, nfleets);
 		output3DArray(fp, SWEPTchange, 4, SWEPT_max_num_changes, nfleets, "SWEPTchange");
 
-		//TACchange = (double ****)d_alloc4d(3, TAC_max_num_changes, nfleets, nimpactsp);
+		//TACchange = (FPTYPE ****)alloc4d(3, TAC_max_num_changes, nfleets, nimpactsp);
 		output4DArray(fp, TACchange,3, TAC_max_num_changes, nfleets, nimpactsp,  "TACchange");
 
 		//bm->SP_FISHERYprms = AllocInit3DArrayDouble(tot_sp_specif_fishing_prms,bm->K_num_fisheries,bm->K_num_tot_sp, 0.0);
@@ -186,19 +186,19 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 		//bm->FISHERYprms = AllocInit2DArrayDouble(tot_fisheries_prms, bm->K_num_fisheries, 0.0);
 		output2DArray(fp, bm->FISHERYprms, tot_fisheries_prms, bm->K_num_fisheries, "bm->FISHERYprms");
 
-		//gear_conflict = (double **)d_alloc2d(nfleets, nfleets);
+		//gear_conflict = (FPTYPE **)alloc2d(nfleets, nfleets);
 		output2DArray(fp, gear_conflict, nfleets, nfleets, "gear_conflict");
 
-		//bm->MPA = (double **)d_alloc2d(nfleets, ncells);
+		//bm->MPA = (FPTYPE **)alloc2d(nfleets, ncells);
 		output2DArray(fp, bm->MPA, nfleets, ncells, "bm->MPA");
 
-		//bm->MPAlist = (double ****)d_alloc4d(nfleets, ncells, 365, nyears);
+		//bm->MPAlist = (FPTYPE ****)alloc4d(nfleets, ncells, 365, nyears);
 		output4DArray(fp, bm->MPAlist ,nfleets, ncells, 365, nyears,  "bm->MPAlist");
 
-		//bm->MPAendangeredlist = (double ***)d_alloc3d(nfleets, ncells, 365);
+		//bm->MPAendangeredlist = (FPTYPE ***)alloc3d(nfleets, ncells, 365);
 		output3DArray(fp, bm->MPAendangeredlist, nfleets, ncells, 365, "bm->MPAendangeredlist");
 
-		//bm->MPAoverfishedlist = (double **)d_alloc2d(nfished, ncells);
+		//bm->MPAoverfishedlist = (FPTYPE **)alloc2d(nfished, ncells);
 		output2DArray(fp, bm->MPAoverfishedlist, nfished, ncells, "bm->MPAoverfishedlist");
 
 		//MPAKeyMap = (int *)i_alloc1d(ncells);

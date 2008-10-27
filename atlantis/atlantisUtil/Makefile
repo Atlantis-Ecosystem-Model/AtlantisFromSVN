@@ -1,5 +1,5 @@
 include ../Makefile.inc
-
+#WARN +=-Werror
 OBJECTS = atlantisutil.o arrayUtil.o hash.o unix.o atIOUtil.o atFunctionGroupIO.o atPhysChemIO.o
 
 SOURCES = $(OBJECTS:.o=.c)

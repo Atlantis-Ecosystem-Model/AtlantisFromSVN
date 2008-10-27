@@ -131,7 +131,7 @@ These are exactly the same as the names used in the parameter file.
 //
 ///* Initialisation arrays - for paramater readins then they are freed */
 //
-//double  *MPAmidwcCEPi = 0, *MPAjigCEPi = 0, *MPAmidwcFPi = 0, *MPAdredgeBFSi = 0, *MPAnetFDi = 0, *MPAnetSHi = 0,
+//FPTYPE  *MPAmidwcCEPi = 0, *MPAjigCEPi = 0, *MPAmidwcFPi = 0, *MPAdredgeBFSi = 0, *MPAnetFDi = 0, *MPAnetSHi = 0,
 //	*MPAplineFVOi = 0, *MPApseineFVOi = 0, *MPApseineFPi = 0, *MPAtrapBMSi = 0, *MPAtrapFDi = 0, *MPAdtrawlBMSi = 0,
 //	*MPAdtrawlCEPi = 0, *MPAdtrawlFDi = 0, *MPAdtrawlFDBi = 0, *MPAdtrawlFDOi = 0, *MPAmidwcFDi = 0, *MPAdseineFDBi = 0,
 //	*MPAdlineFDi = 0, *MPAdlineFVSi = 0, *MPAdlineSHi = 0, *MPAdiveBGi = 0, *MPApseineFVSi = 0, *MPAcullPINi = 0,

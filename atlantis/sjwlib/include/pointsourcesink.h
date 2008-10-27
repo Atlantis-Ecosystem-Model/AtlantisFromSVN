@@ -27,11 +27,11 @@ The point source/sink structure
 typedef struct 
 {
     char       name[MAXLINELEN]; /* Name of source/sink */
-    double     x;            /* Location x coordinate */
-    double     y;            /* Location y coordinate */
-    double     z;            /* Location z coordinate */
-    double     zlow;         /* Low range of z coordinate */
-    double     zhigh;        /* High range of z coordinate */
+    FPTYPE     x;            /* Location x coordinate */
+    FPTYPE     y;            /* Location y coordinate */
+    FPTYPE     z;            /* Location z coordinate */
+    FPTYPE     zlow;         /* Low range of z coordinate */
+    FPTYPE     zhigh;        /* High range of z coordinate */
     TimeSeries *loc;         /* Pointer to location time series */
     int        x_id;         /* Index of x variable in location time series */
     int        y_id;         /* Index of y variable in location time series */
@@ -40,7 +40,7 @@ typedef struct
     int        e1;           /* Integer model grid coordinate */
     int        e2;           /* Integer model grid coordinate */
     int        e3;           /* Integer model grid coordinate */
-    int (*xyzijk) (void *, double, double, double, int *, int *, int *);
+    int (*xyzijk) (void *, FPTYPE, FPTYPE, FPTYPE, int *, int *, int *);
                              /* Pointer to index routine */
     void       *model_data;  /* Pointer to data needed by index routines */
     TimeSeries ts;          /* Data for this source/sink */    
@@ -54,10 +54,10 @@ typedef struct
 /* Prototypes */
 void    readPointSourceSink(char *name, char *t_units, PointSourceSink **pss,
 	 int *np,  void *data,
-	 int (*xyzijk)(void *,double, double, double, int *, int *, int*),
+	 int (*xyzijk)(void *,FPTYPE, FPTYPE, FPTYPE, int *, int *, int*),
 	 int (*trI)(void *, char *));
 
-void    locatePointSourceSink(PointSourceSink *p, double t);
+void    locatePointSourceSink(PointSourceSink *p, FPTYPE t);
 
 #endif /* _POINTSOURCESINK_H */
 

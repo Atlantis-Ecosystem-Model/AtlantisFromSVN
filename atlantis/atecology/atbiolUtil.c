@@ -13,10 +13,10 @@
 void InitInvertProperties(MSEBoxModel *bm, int guild){
 
 	int cohort;
-	
+
     /* Primary Production Properties */
 	FunctGroupArray[guild].invertProps->chl = 0.0;
-	
+
 	FunctGroupArray[guild].invertProps->hN = 0.0;
 	//FunctGroupArray[guild].invertProps->lysis = 0.0;
 	FunctGroupArray[guild].invertProps->maxPhagotrophy = 0.0;
@@ -28,7 +28,7 @@ void InitInvertProperties(MSEBoxModel *bm, int guild){
 	FunctGroupArray[guild].invertProps->uptakeSi = 0.0;
 	FunctGroupArray[guild].invertProps->grazeTot = 0.0;
 	FunctGroupArray[guild].invertProps->nitrif = 0.0;
-    
+
     /* Eat properties */
     for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
     	FunctGroupArray[guild].processProps[cohort].CLEAR = 0.0;
@@ -36,12 +36,12 @@ void InitInvertProperties(MSEBoxModel *bm, int guild){
         FunctGroupArray[guild].processProps[cohort].growth= 0.0;
         FunctGroupArray[guild].processProps[cohort].mortality= 0.0;
         FunctGroupArray[guild].processProps[cohort].grazing= 0.0;
-        
+
         FunctGroupArray[guild].processProps[cohort].lysis = 0.0;
     }
-    
+
     /* Invert Activities parperties */
-    
+
 
     FunctGroupArray[guild].invertProps->releaseNH = 0.0;
     FunctGroupArray[guild].invertProps->prodnDL = 0.0;
@@ -65,7 +65,7 @@ int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 		stock_id = bm->v_stock_struct[relk][sp] - 1;
 		break;
 	case mixed_stock:
-		stock_id = (bm->stock_struct[boxNumber][sp] - 1) + 
+		stock_id = (bm->stock_struct[boxNumber][sp] - 1) +
 			(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
 		break;
 	default:
@@ -76,12 +76,12 @@ int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 	return stock_id;
 }
 
-/** 
+/**
  *  Get initial values for vertebrate vectors
  *
  *
  */
-void setInitalVertVectors(MSEBoxModel *bm)
+void setInitalVertVectors(MSEBoxModel *bm, FILE *llogfp)
 {
     int fgIndex, cohort;
 
@@ -94,6 +94,8 @@ void setInitalVertVectors(MSEBoxModel *bm)
                 VERTinfo[fgIndex][cohort][SN_id] = em->localTracer[FunctGroupArray[fgIndex].structNTracers[cohort]];
                 VERTinfo[fgIndex][cohort][RN_id] = em->localTracer[FunctGroupArray[fgIndex].resNTracers[cohort]];
                 VERTinfo[fgIndex][cohort][DEN_id] = em->localTracer[FunctGroupArray[fgIndex].NumsTracers[cohort]];
+
+                //fprintf(llogfp, "VERTinfo[%d][%d][DEN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][DEN_id]);
             }
         }
     }

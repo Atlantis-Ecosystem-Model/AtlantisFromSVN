@@ -49,7 +49,7 @@
 void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp)
 {
 	int ij = 0, k = 0, n = 0, sp = 0, den;
-	double diff = 0, buffsize = 0, totold = 0, totnew = 0;
+	FPTYPE diff = 0, buffsize = 0, totold = 0, totnew = 0;
 
 	/* Initialise the totden matrix */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){ 
@@ -88,7 +88,7 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 
 								/**/
 								if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
-									fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n", 
+									fprintf(llogfp,"%s in %d-%d contribs%.10f to totden %e\n", 
 										bm->spNAME[sp], ij, k, valtr[ij][k][den], totden[sp][n]);
 								}
 								/**/
@@ -98,7 +98,7 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 
 								/**/
 								if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
-									fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n", 
+									fprintf(llogfp,"%s in %d-%d contribs%.10f to totden %e\n", 
 										bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
 								}
 								/**/
@@ -158,7 +158,7 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 	int ncohorts = bm->K_num_cohorts;
 	int nvertsp = bm->K_num_vert_sp;
 	int ntotsp = bm->K_num_tot_sp;
-	double sp_abund = 0, sum_prop = 0, totrec = 0, totrecold = 0, sp_AgeClassSize = 0;
+	FPTYPE sp_abund = 0, sum_prop = 0, totrec = 0, totrecold = 0, sp_AgeClassSize = 0;
 
 	if(!bm->flaggape && !bm->flagchecksize && !bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
 		return;
@@ -482,9 +482,9 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
  *	yc: a single value, and
  *    *str: a string of text.
  *****************************************************************************/
-void testBalance(MSEBoxModel *bm, double *Y, double yc, char *str)
+void testBalance(MSEBoxModel *bm, FPTYPE *Y, FPTYPE yc, char *str)
 {
-    double testsum;
+    FPTYPE testsum;
     int fgIndex;
 
     testsum = 0.0;
@@ -587,9 +587,9 @@ void testBalance(MSEBoxModel *bm, double *Y, double yc, char *str)
  *    *str: a string of text.
  *
  *****************************************************************************/
-void testEpiBalance(double *Y, double yc, char *str)
+void testEpiBalance(FPTYPE *Y, FPTYPE yc, char *str)
 {
-  double testsum;
+  FPTYPE testsum;
 
 
 //
@@ -619,7 +619,7 @@ void testEpiBalance(double *Y, double yc, char *str)
   return;
 }
 
-void testZero(double xv, char *str)
+void testZero(FPTYPE xv, char *str)
 {
     if (xv == 0.0) 
 		quit("Error for  %s == 0.0\n", str);

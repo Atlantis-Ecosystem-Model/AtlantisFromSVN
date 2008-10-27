@@ -52,18 +52,18 @@ void printTracer(MSEBoxModel *bm, FILE *fp, int index)
 	fprintf(fp, "bm->tinfo[%d].sumtype = %d\n", index, bm->tinfo[index].sumtype);
 	fprintf(fp, "bm->tinfo[%d].inwc = %d\n", index, bm->tinfo[index].inwc);
 	fprintf(fp, "bm->tinfo[%d].insed = %d\n", index, bm->tinfo[index].insed);
-	fprintf(fp, "bm->tinfo[%d].decay = %f\n", index, bm->tinfo[index].decay);
+	fprintf(fp, "bm->tinfo[%d].decay = %e\n", index, bm->tinfo[index].decay);
 	fprintf(fp, "bm->tinfo[%d].dissol = %d\n", index, bm->tinfo[index].dissol);
 	fprintf(fp, "bm->tinfo[%d].partic = %d\n", index, bm->tinfo[index].partic);
 	fprintf(fp, "bm->tinfo[%d].flagid = %d\n", index, bm->tinfo[index].flagid);
 	fprintf(fp, "bm->tinfo[%d].passive = %d\n", index, bm->tinfo[index].passive);
 
-	fprintf(fp, "bm->tinfo[%d].svel = %f\n", index, bm->tinfo[index].svel);
-	fprintf(fp, "bm->tinfo[%d].xvel = %f\n", index, bm->tinfo[index].xvel);
-	fprintf(fp, "bm->tinfo[%d].psize = %f\n", index, bm->tinfo[index].psize);
-	fprintf(fp, "bm->tinfo[%d].b_dens = %f\n", index, bm->tinfo[index].b_dens);
-	fprintf(fp, "bm->tinfo[%d].i_conc = %f\n", index, bm->tinfo[index].i_conc);
-	fprintf(fp, "bm->tinfo[%d].f_conc = %f\n", index, bm->tinfo[index].f_conc);
+	fprintf(fp, "bm->tinfo[%d].svel = %e\n", index, bm->tinfo[index].svel);
+	fprintf(fp, "bm->tinfo[%d].xvel = %e\n", index, bm->tinfo[index].xvel);
+	fprintf(fp, "bm->tinfo[%d].psize = %e\n", index, bm->tinfo[index].psize);
+	fprintf(fp, "bm->tinfo[%d].b_dens = %e\n", index, bm->tinfo[index].b_dens);
+	fprintf(fp, "bm->tinfo[%d].i_conc = %e\n", index, bm->tinfo[index].i_conc);
+	fprintf(fp, "bm->tinfo[%d].f_conc = %e\n", index, bm->tinfo[index].f_conc);
 }
 
 void checkEcologyData(MSEBoxModel *bm){
@@ -264,12 +264,12 @@ void checkEcologyData(MSEBoxModel *bm){
 		//KMIGa_i = AllocInit3DArrayDouble(3,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 		output3DArray( fp, KMIGa_i,3,bm->K_num_cohorts,bm->K_num_vert_sp, "KMIGa_i");
 
-		// readinpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
+		// readinpopratio = (FPTYPE ****)alloc4d(maxspage,ncohorts,nvertsp,nstock);
 
 		//boxVERTpopratio = AllocInit5DArrayDouble(maxspage,ncohorts,nvertsp, nlayer, ncells, 0.0);
 		output5DArray( fp, boxVERTpopratio,maxspage,ncohorts,nvertsp, nlayer, ncells, "boxVERTpopratio");
 
-		//bm->tempVERTpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
+		//bm->tempVERTpopratio = (FPTYPE ****)alloc4d(maxspage,ncohorts,nvertsp,nstock);
 		output4DArray( fp, bm->tempVERTpopratio,maxspage,ncohorts,nvertsp,nstock, "bm->tempVERTpopratio");
 
 		//KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 0.0);
@@ -324,7 +324,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		//Activeflag = (int *)i_alloc1d(totalNumberDynVars);
 		output1DArrayInt( fp, Activeflag, totalNumberDynVars, "Activeflag");
 
-		//BEDchange = (double ***)d_alloc3d(3, BEDchange_max_num, K_num_sed_type);
+		//BEDchange = (FPTYPE ***)alloc3d(3, BEDchange_max_num, K_num_sed_type);
 		output3DArray( fp, BEDchange, 3, BEDchange_max_num, K_num_sed_type, "BEDchange");
 
 		//cover2guild = (int *)i_alloc1d(K_num_cover_sp);
@@ -342,7 +342,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		//initVERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
 		output3DArray( fp, initVERTinfo, 3, ncohorts, nvertsp, "initVERTinfo");
 
-		//INVpopratio = (double ***)d_alloc3d(2,ninvcohort,K_num_inv_aging);
+		//INVpopratio = (FPTYPE ***)alloc3d(2,ninvcohort,K_num_inv_aging);
 		output3DArray( fp, INVpopratio, 2,ninvcohort,K_num_inv_aging, "INVpopratio");
 
 		//MOVEid = AllocInit1DArrayInt(K_num_inv_move, 0.0);
@@ -351,31 +351,25 @@ void checkEcologyData(MSEBoxModel *bm){
 		//Migration = AllocInit4DArrayDouble(3, ncohorts, 3, nummigsp, 0.0);
 		output4DArray( fp, Migration, 3, ncohorts, 3, nummigsp, "Migration");
 
-		//Schange = (double **)d_alloc2d(3, Schange_max_num);
+		//Schange = (FPTYPE **)alloc2d(3, Schange_max_num);
 		output2DArray( fp, Schange, 3, Schange_max_num, "Schange");
 
 		//sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
 		output1DArray( fp, sizeMinMax, 4, "sizeMinMax");
 
-		//spAGE_PREYid = (int *)i_alloc1d(nprey);
-		output1DArrayInt( fp, spAGE_PREYid, nprey, "spAGE_PREYid");
-
-		//spPREYid = (int *)i_alloc1d(nprey);
-		output1DArrayInt( fp, spPREYid, nprey, "spPREYid");
-
-		//Tchange = (double **)d_alloc2d(3, Tchange_max_num);
+		//Tchange = (FPTYPE **)alloc2d(3, Tchange_max_num);
 		output2DArray( fp, Tchange, 3, Tchange_max_num, "Tchange");
 
 		//totden = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
 		output2DArray( fp, totden, ncohorts, nvertsp, "totden");
 
-		//tot_SSB = (double *)d_alloc1d(ntotsp+1);
+		//tot_SSB = (FPTYPE *)alloc1d(ntotsp+1);
 		output1DArray( fp, tot_SSB, ntotsp+1, "tot_SSB");
 
-		//tot_yoy = (double **)d_alloc2d(nstock, nvertsp);
+		//tot_yoy = (FPTYPE **)alloc2d(nstock, nvertsp);
 		output2DArray( fp, tot_yoy, nstock, nvertsp, "tot_yoy");
 
-		//Vchange = (double ***)d_alloc3d(2, bm->wcnz, Vchange_max_num);
+		//Vchange = (FPTYPE ***)alloc3d(2, bm->wcnz, Vchange_max_num);
 		output3DArray( fp, Vchange, 2, bm->wcnz, Vchange_max_num, "Vchange");
 
 
@@ -392,7 +386,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		output2DArray( fp, VERTabund_check, ncohorts, nvertsp, "VERTabund_check");
 
 		printf("bm->smallID = %d\n",bm->smallID);
-		printf("bm->smallsize = %f\n", bm->smallsize);
+		printf("bm->smallsize = %e\n", bm->smallsize);
 
 		fclose(fp);
 
@@ -447,246 +441,246 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %d\n", "bm->K_num_migout" , bm->K_num_migout);
 
 
-		fprintf(fp, "%s %f\n", "Enviro_turb", Enviro_turb);
-		fprintf(fp, "%s %f\n", "K_TUR", K_TUR);
-		fprintf(fp, "%s %f\n", "KTUR_BC", KTUR_BC);
-		fprintf(fp, "%s %f\n", "KTUR_BD", KTUR_BD);
-		fprintf(fp, "%s %f\n", "KTUR_BMS", KTUR_BMS );
-		fprintf(fp, "%s %f\n", "KTUR_BML", KTUR_BML);
-		fprintf(fp, "%s %f\n", "KTUR_BMD", KTUR_BMD);
-		fprintf(fp, "%s %f\n", "KTUR_BG", KTUR_BG);
-		fprintf(fp, "%s %f\n", "K_TUR_DEP", K_TUR_DEP);
-		fprintf(fp, "%s %f\n", "K_MAX_TUR", K_MAX_TUR);
+		fprintf(fp, "%s %e\n", "Enviro_turb", Enviro_turb);
+		fprintf(fp, "%s %e\n", "K_TUR", K_TUR);
+		fprintf(fp, "%s %e\n", "KTUR_BC", KTUR_BC);
+		fprintf(fp, "%s %e\n", "KTUR_BD", KTUR_BD);
+		fprintf(fp, "%s %e\n", "KTUR_BMS", KTUR_BMS );
+		fprintf(fp, "%s %e\n", "KTUR_BML", KTUR_BML);
+		fprintf(fp, "%s %e\n", "KTUR_BMD", KTUR_BMD);
+		fprintf(fp, "%s %e\n", "KTUR_BG", KTUR_BG);
+		fprintf(fp, "%s %e\n", "K_TUR_DEP", K_TUR_DEP);
+		fprintf(fp, "%s %e\n", "K_MAX_TUR", K_MAX_TUR);
 
 
-		fprintf(fp, "%s %f\n", "K_IRR", K_IRR);
-		fprintf(fp, "%s %f\n", "KIRR_BC", KIRR_BC);
-		fprintf(fp, "%s %f\n", "KIRR_BD", KIRR_BD);
-		fprintf(fp, "%s %f\n", "KIRR_BO", KIRR_BO );
-		fprintf(fp, "%s %f\n", "K_MAX_IRR", K_MAX_IRR);
-		fprintf(fp, "%s %f\n", "K_MIN_IRR", K_MIN_IRR);
+		fprintf(fp, "%s %e\n", "K_IRR", K_IRR);
+		fprintf(fp, "%s %e\n", "KIRR_BC", KIRR_BC);
+		fprintf(fp, "%s %e\n", "KIRR_BD", KIRR_BD);
+		fprintf(fp, "%s %e\n", "KIRR_BO", KIRR_BO );
+		fprintf(fp, "%s %e\n", "K_MAX_IRR", K_MAX_IRR);
+		fprintf(fp, "%s %e\n", "K_MIN_IRR", K_MIN_IRR);
 
 
-		fprintf(fp, "%s %f\n", "r_DC_T15", r_DC_T15);
-		fprintf(fp, "%s %f\n", "r_DL_T15", r_DL_T15);
-		fprintf(fp, "%s %f\n", "r_DR_T15", r_DR_T15);
-		fprintf(fp, "%s %f\n", "r_DON_T15", r_DON_T15);
-		fprintf(fp, "%s %f\n", "r_DSi_T15", r_DSi_T15);
+		fprintf(fp, "%s %e\n", "r_DC_T15", r_DC_T15);
+		fprintf(fp, "%s %e\n", "r_DL_T15", r_DL_T15);
+		fprintf(fp, "%s %e\n", "r_DR_T15", r_DR_T15);
+		fprintf(fp, "%s %e\n", "r_DON_T15", r_DON_T15);
+		fprintf(fp, "%s %e\n", "r_DSi_T15", r_DSi_T15);
 
-		fprintf(fp, "%s %f\n", "FDR_DC", FDR_DC);
-		fprintf(fp, "%s %f\n", "FDR_DL", FDR_DL);
-		fprintf(fp, "%s %f\n", "FDON_D", FDON_D);
+		fprintf(fp, "%s %e\n", "FDR_DC", FDR_DC);
+		fprintf(fp, "%s %e\n", "FDR_DL", FDR_DL);
+		fprintf(fp, "%s %e\n", "FDON_D", FDON_D);
 
 		/* Nitrification and denitrification */
-		fprintf(fp, "%s %f\n", "R_0_T15", R_0_T15);
-		fprintf(fp, "%s %f\n", "R_D_T15", R_D_T15);
+		fprintf(fp, "%s %e\n", "R_0_T15", R_0_T15);
+		fprintf(fp, "%s %e\n", "R_D_T15", R_D_T15);
 
-		fprintf(fp, "%s %f\n", "Dmax", Dmax);
+		fprintf(fp, "%s %e\n", "Dmax", Dmax);
 
-		fprintf(fp, "%s %f\n", "K_nit_T15", K_nit_T15);
-		fprintf(fp, "%s %f\n", "K_conc", K_conc);
+		fprintf(fp, "%s %e\n", "K_nit_T15", K_nit_T15);
+		fprintf(fp, "%s %e\n", "K_conc", K_conc);
 
 		/* Adsorption */
-		fprintf(fp, "%s %f\n", "p_NH_anad", p_NH_anad);
+		fprintf(fp, "%s %e\n", "p_NH_anad", p_NH_anad);
 
 		/* Redfield */
-		fprintf(fp, "%s %f\n", "X_ON", X_ON);
-		fprintf(fp, "%s %f\n", "bm->X_CN", bm->X_CN);
-		fprintf(fp, "%s %f\n", "X_CHLN", X_CHLN);
-		fprintf(fp, "%s %f\n", "X_SiN", X_SiN);
-		fprintf(fp, "%s %f\n", "X_FeN", X_FeN);
+		fprintf(fp, "%s %e\n", "X_ON", X_ON);
+		fprintf(fp, "%s %e\n", "bm->X_CN", bm->X_CN);
+		fprintf(fp, "%s %e\n", "X_CHLN", X_CHLN);
+		fprintf(fp, "%s %e\n", "X_SiN", X_SiN);
+		fprintf(fp, "%s %e\n", "X_FeN", X_FeN);
 
-		fprintf(fp, "%s %f\n", "k_wetdry", k_wetdry);
+		fprintf(fp, "%s %e\n", "k_wetdry", k_wetdry);
 
 		/* Light penetration through the water column. Note that the coastal-ocean split
 		depth is multipled by -1 as depths must be negative and program reads in positives */
-		fprintf(fp, "%s %f\n", "k_w_cdepth", k_w_cdepth);
-		fprintf(fp, "%s %f\n", "k_w_depth", k_w_depth);
-		fprintf(fp, "%s %f\n", "k_w_deep", k_w_deep);
-		fprintf(fp, "%s %f\n", "k_w_shallow", k_w_shallow);
-		fprintf(fp, "%s %f\n", "k_PN", k_PN);
-		fprintf(fp, "%s %f\n", "k_DON", k_DON);
-		fprintf(fp, "%s %f\n", "k_DL", k_DL);
-		fprintf(fp, "%s %f\n", "k_IS", k_IS);
-		fprintf(fp, "%s %f\n", "KIOP_min", KIOP_min);
-		fprintf(fp, "%s %f\n", "KIOP_shift", KIOP_shift);
-		fprintf(fp, "%s %f\n", "KI_avail", KI_avail);
-		fprintf(fp, "%s %f\n", "K_addepth", K_addepth);
+		fprintf(fp, "%s %e\n", "k_w_cdepth", k_w_cdepth);
+		fprintf(fp, "%s %e\n", "k_w_depth", k_w_depth);
+		fprintf(fp, "%s %e\n", "k_w_deep", k_w_deep);
+		fprintf(fp, "%s %e\n", "k_w_shallow", k_w_shallow);
+		fprintf(fp, "%s %e\n", "k_PN", k_PN);
+		fprintf(fp, "%s %e\n", "k_DON", k_DON);
+		fprintf(fp, "%s %e\n", "k_DL", k_DL);
+		fprintf(fp, "%s %e\n", "k_IS", k_IS);
+		fprintf(fp, "%s %e\n", "KIOP_min", KIOP_min);
+		fprintf(fp, "%s %e\n", "KIOP_shift", KIOP_shift);
+		fprintf(fp, "%s %e\n", "KI_avail", KI_avail);
+		fprintf(fp, "%s %e\n", "K_addepth", K_addepth);
 
 		/* Temperature effects */
-		fprintf(fp, "%s %f\n", "Q10", Q10);
+		fprintf(fp, "%s %e\n", "Q10", Q10);
 
 		fprintf(fp, "%s %d\n", "Tchange_max_num ", Tchange_max_num );
 		fprintf(fp, "%s %d\n", "Schange_max_num ", Schange_max_num );
 
-		fprintf(fp, "%s %f\n", "RelTol", RelTol);
-		fprintf(fp, "%s %f\n", "Flux_tol", Flux_tol);
-		fprintf(fp, "%s %f\n", "bm->min_pool", bm->min_pool);
-		fprintf(fp, "%s %f\n", "bm->min_dens", bm->min_dens);
+		fprintf(fp, "%s %e\n", "RelTol", RelTol);
+		fprintf(fp, "%s %e\n", "Flux_tol", Flux_tol);
+		fprintf(fp, "%s %e\n", "bm->min_pool", bm->min_pool);
+		fprintf(fp, "%s %e\n", "bm->min_dens", bm->min_dens);
 
 
-		fprintf(fp, "%s %f\n", "MB_wc", MB_wc);
+		fprintf(fp, "%s %e\n", "MB_wc", MB_wc);
 
-		/*fprintf(fp, "%s %f\n", "KI_PL_T15", KI_PL_T15);
-		fprintf(fp, "%s %f\n", "KI_PS_T15", KI_PS_T15);
-		fprintf(fp, "%s %f\n", "KI_DF_T15", KI_DF_T15);
-		fprintf(fp, "%s %f\n", "KI_MA_T15", KI_MA_T15);
-		fprintf(fp, "%s %f\n", "KI_SG_T15", KI_SG_T15);
-		fprintf(fp, "%s %f\n", "KI_MB_T15", KI_MB_T15);*/
+		/*fprintf(fp, "%s %e\n", "KI_PL_T15", KI_PL_T15);
+		fprintf(fp, "%s %e\n", "KI_PS_T15", KI_PS_T15);
+		fprintf(fp, "%s %e\n", "KI_DF_T15", KI_DF_T15);
+		fprintf(fp, "%s %e\n", "KI_MA_T15", KI_MA_T15);
+		fprintf(fp, "%s %e\n", "KI_SG_T15", KI_SG_T15);
+		fprintf(fp, "%s %e\n", "KI_MB_T15", KI_MB_T15);*/
 
 
-		fprintf(fp, "%s %f\n", "bm->eddy_scale", bm->eddy_scale);
+		fprintf(fp, "%s %e\n", "bm->eddy_scale", bm->eddy_scale);
 
 		/* Primary producer nutrient requirements */
-//		fprintf(fp, "%s %f\n", "KN_PL", KN_PL);
-//		fprintf(fp, "%s %f\n", "KN_PS", KN_PS);
-//		fprintf(fp, "%s %f\n", "KN_DF", KN_DF);
-//		fprintf(fp, "%s %f\n", "KN_MA", KN_MA);
-//		fprintf(fp, "%s %f\n", "KN_SG", KN_SG);
-//		fprintf(fp, "%s %f\n", "KN_MB", KN_MB);
+//		fprintf(fp, "%s %e\n", "KN_PL", KN_PL);
+//		fprintf(fp, "%s %e\n", "KN_PS", KN_PS);
+//		fprintf(fp, "%s %e\n", "KN_DF", KN_DF);
+//		fprintf(fp, "%s %e\n", "KN_MA", KN_MA);
+//		fprintf(fp, "%s %e\n", "KN_SG", KN_SG);
+//		fprintf(fp, "%s %e\n", "KN_MB", KN_MB);
 //
 //
-//		fprintf(fp, "%s %f\n", "KS_PL", KS_PL);
-//		fprintf(fp, "%s %f\n", "KS_PS", KS_PS);
-//		fprintf(fp, "%s %f\n", "KS_DF", KS_DF);
-//		fprintf(fp, "%s %f\n", "KS_MB", KS_MB);
+//		fprintf(fp, "%s %e\n", "KS_PL", KS_PL);
+//		fprintf(fp, "%s %e\n", "KS_PS", KS_PS);
+//		fprintf(fp, "%s %e\n", "KS_DF", KS_DF);
+//		fprintf(fp, "%s %e\n", "KS_MB", KS_MB);
 //
-//		fprintf(fp, "%s %f\n", "KF_PL", KF_PL);
-//		fprintf(fp, "%s %f\n", "KF_PS", KF_PS);
-//		fprintf(fp, "%s %f\n", "KF_DF", KF_DF);
-//		fprintf(fp, "%s %f\n", "KF_MB", KF_MB);
+//		fprintf(fp, "%s %e\n", "KF_PL", KF_PL);
+//		fprintf(fp, "%s %e\n", "KF_PS", KF_PS);
+//		fprintf(fp, "%s %e\n", "KF_DF", KF_DF);
+//		fprintf(fp, "%s %e\n", "KF_MB", KF_MB);
 //
-//		fprintf(fp, "%s %f\n", "KN_BB", KN_BB);
+//		fprintf(fp, "%s %e\n", "KN_BB", KN_BB);
 
 	/* Bacterial population parameters (how much bacterial biomass detritus can support) */
-		fprintf(fp, "%s %f\n", "XPB_DL", XPB_DL);
-		fprintf(fp, "%s %f\n", "XBB_DL", XBB_DL);
+		fprintf(fp, "%s %e\n", "XPB_DL", XPB_DL);
+		fprintf(fp, "%s %e\n", "XBB_DL", XBB_DL);
 
-		fprintf(fp, "%s %f\n", "XPB_DR", XPB_DR);
-		fprintf(fp, "%s %f\n", "XBB_DR", XBB_DR);
+		fprintf(fp, "%s %e\n", "XPB_DR", XPB_DR);
+		fprintf(fp, "%s %e\n", "XBB_DR", XBB_DR);
 
-		fprintf(fp, "%s %f\n", "k_PB", k_PB);
-		fprintf(fp, "%s %f\n", "k_BB", k_BB);
+		fprintf(fp, "%s %e\n", "k_PB", k_PB);
+		fprintf(fp, "%s %e\n", "k_BB", k_BB);
 
-		fprintf(fp, "%s %f\n", "BBthresh", BBthresh);
-		fprintf(fp, "%s %f\n", "BBdamp", BBdamp);
+		fprintf(fp, "%s %e\n", "BBthresh", BBthresh);
+		fprintf(fp, "%s %e\n", "BBdamp", BBdamp);
 
 
-		fprintf(fp, "%s %f\n", "Bmindepth", Bmindepth);
-		fprintf(fp, "%s %f\n", "Bmaxdepth", Bmaxdepth);
+		fprintf(fp, "%s %e\n", "Bmindepth", Bmindepth);
+		fprintf(fp, "%s %e\n", "Bmaxdepth", Bmaxdepth);
 
 		fprintf(fp, "%s %d\n", "REEFchange_max_num", REEFchange_max_num);
 		fprintf(fp, "%s %d\n", "FLATchange_max_num", FLATchange_max_num);
 		fprintf(fp, "%s %d\n", "SOFTchange_max_num", SOFTchange_max_num);
 
-		fprintf(fp, "%s %f\n", "roc_wgt", roc_wgt);
-		fprintf(fp, "%s %f\n", "k_roc_food", k_roc_food);
+		fprintf(fp, "%s %e\n", "roc_wgt", roc_wgt);
+		fprintf(fp, "%s %e\n", "k_roc_food", k_roc_food);
 
-		fprintf(fp, "%s %f\n", "k_migslow", k_migslow);
+		fprintf(fp, "%s %e\n", "k_migslow", k_migslow);
 
-		fprintf(fp, "%s %f\n", "X_RS", X_RS);
-		fprintf(fp, "%s %f\n", "Kthresh1", Kthresh1);
-		fprintf(fp, "%s %f\n", "Kthresh2", Kthresh2);
-		fprintf(fp, "%s %f\n", "KHTD", KHTD);
-		fprintf(fp, "%s %f\n", "KHTI", KHTI);
+		fprintf(fp, "%s %e\n", "X_RS", X_RS);
+		fprintf(fp, "%s %e\n", "Kthresh1", Kthresh1);
+		fprintf(fp, "%s %e\n", "Kthresh2", Kthresh2);
+		fprintf(fp, "%s %e\n", "KHTD", KHTD);
+		fprintf(fp, "%s %e\n", "KHTI", KHTI);
 
 		fprintf(fp, "%s %d\n", "bm->p_BFDsplit", bm->p_BFDsplit);
 		fprintf(fp, "%s %d\n", "bm->p_BMDsplit", bm->p_BMDsplit);
 
 
-		fprintf(fp, "%s %f\n", "p_linePIN", p_linePIN);
-		fprintf(fp, "%s %f\n", "p_netPIN", p_netPIN);
-		fprintf(fp, "%s %f\n", "p_trawlPIN", p_trawlPIN);
-		fprintf(fp, "%s %f\n", "p_mtrawlPIN", p_mtrawlPIN);
+		fprintf(fp, "%s %e\n", "p_linePIN", p_linePIN);
+		fprintf(fp, "%s %e\n", "p_netPIN", p_netPIN);
+		fprintf(fp, "%s %e\n", "p_trawlPIN", p_trawlPIN);
+		fprintf(fp, "%s %e\n", "p_mtrawlPIN", p_mtrawlPIN);
 
-		fprintf(fp, "%s %f\n", "p_lineWHT", p_lineWHT);
-		fprintf(fp, "%s %f\n", "p_lineWHS", p_lineWHS);
-
-
-		fprintf(fp, "%s %f\n", "p_BBfish", p_BBfish);
-		fprintf(fp, "%s %f\n", "p_BBben", p_BBben);
-		fprintf(fp, "%s %f\n", "p_PBwc", p_PBwc);
-		fprintf(fp, "%s %f\n", "p_PBben", p_PBben);
+		fprintf(fp, "%s %e\n", "p_lineWHT", p_lineWHT);
+		fprintf(fp, "%s %e\n", "p_lineWHS", p_lineWHS);
 
 
-		fprintf(fp, "%s %f\n", "KLP_fish", KLP_fish);
-		fprintf(fp, "%s %f\n", "KLP_deepfish", KLP_deepfish);
-		fprintf(fp, "%s %f\n", "KLP_otherfish", KLP_otherfish);
-		fprintf(fp, "%s %f\n", "KLP_tuna", KLP_tuna);
-		fprintf(fp, "%s %f\n", "KLP_shark", KLP_shark);
-		fprintf(fp, "%s %f\n", "KLP_bird", KLP_bird);
-		fprintf(fp, "%s %f\n", "KLP_baleen", KLP_baleen);
-		fprintf(fp, "%s %f\n", "KLP_whale", KLP_whale);
-		fprintf(fp, "%s %f\n", "KLP_mammal", KLP_mammal);
-		fprintf(fp, "%s %f\n", "KLP_CEP", KLP_CEP);
-		fprintf(fp, "%s %f\n", "KLP_ZG", KLP_ZG);
-
-		fprintf(fp, "%s %f\n", "KUP_fish", KUP_fish);
-		fprintf(fp, "%s %f\n", "KUP_deepfish", KUP_deepfish);
-		fprintf(fp, "%s %f\n", "KUP_otherfish", KUP_otherfish);
-		fprintf(fp, "%s %f\n", "KUP_shark", KUP_shark);
-		fprintf(fp, "%s %f\n", "KUP_bird", KUP_bird);
-		fprintf(fp, "%s %f\n", "KUP_baleen", KUP_baleen);
-		fprintf(fp, "%s %f\n", "KUP_whale", KUP_whale);
-		fprintf(fp, "%s %f\n", "KUP_mammal", KUP_mammal);
-		fprintf(fp, "%s %f\n", "KUP_CEP", KUP_CEP);
-		fprintf(fp, "%s %f\n", "KUP_ZG", KUP_ZG);
-
-		/*fprintf(fp, "%s %f\n", "bm->CEP_sn", bm->CEP_sn);
-		fprintf(fp, "%s %f\n", "bm->jCEP_sn", bm->jCEP_sn);
-		fprintf(fp, "%s %f\n", "bm->ZG_sn", bm->ZG_sn);
-		fprintf(fp, "%s %f\n", "bm->BML_sn", bm->BML_sn);
-		fprintf(fp, "%s %f\n", "bm->BMS_sn", bm->BMS_sn);
-		fprintf(fp, "%s %f\n", "bm->BMD_sn", bm->BMD_sn);
-		fprintf(fp, "%s %f\n", "bm->PWN_sn", bm->PWN_sn);
-		fprintf(fp, "%s %f\n", "bm->jPWN_sn", bm->jPWN_sn);*/
+		fprintf(fp, "%s %e\n", "p_BBfish", p_BBfish);
+		fprintf(fp, "%s %e\n", "p_BBben", p_BBben);
+		fprintf(fp, "%s %e\n", "p_PBwc", p_PBwc);
+		fprintf(fp, "%s %e\n", "p_PBben", p_PBben);
 
 
-		fprintf(fp, "%s %f\n", "k_trans", k_trans);
-		fprintf(fp, "%s %f\n", "k_refDL", k_refDL);
-		fprintf(fp, "%s %f\n", "k_refDR", k_refDR);
-		fprintf(fp, "%s %f\n", "k_refsDL", k_refsDL);
+		fprintf(fp, "%s %e\n", "KLP_fish", KLP_fish);
+		fprintf(fp, "%s %e\n", "KLP_deepfish", KLP_deepfish);
+		fprintf(fp, "%s %e\n", "KLP_otherfish", KLP_otherfish);
+		fprintf(fp, "%s %e\n", "KLP_tuna", KLP_tuna);
+		fprintf(fp, "%s %e\n", "KLP_shark", KLP_shark);
+		fprintf(fp, "%s %e\n", "KLP_bird", KLP_bird);
+		fprintf(fp, "%s %e\n", "KLP_baleen", KLP_baleen);
+		fprintf(fp, "%s %e\n", "KLP_whale", KLP_whale);
+		fprintf(fp, "%s %e\n", "KLP_mammal", KLP_mammal);
+		fprintf(fp, "%s %e\n", "KLP_CEP", KLP_CEP);
+		fprintf(fp, "%s %e\n", "KLP_ZG", KLP_ZG);
+
+		fprintf(fp, "%s %e\n", "KUP_fish", KUP_fish);
+		fprintf(fp, "%s %e\n", "KUP_deepfish", KUP_deepfish);
+		fprintf(fp, "%s %e\n", "KUP_otherfish", KUP_otherfish);
+		fprintf(fp, "%s %e\n", "KUP_shark", KUP_shark);
+		fprintf(fp, "%s %e\n", "KUP_bird", KUP_bird);
+		fprintf(fp, "%s %e\n", "KUP_baleen", KUP_baleen);
+		fprintf(fp, "%s %e\n", "KUP_whale", KUP_whale);
+		fprintf(fp, "%s %e\n", "KUP_mammal", KUP_mammal);
+		fprintf(fp, "%s %e\n", "KUP_CEP", KUP_CEP);
+		fprintf(fp, "%s %e\n", "KUP_ZG", KUP_ZG);
+
+		/*fprintf(fp, "%s %e\n", "bm->CEP_sn", bm->CEP_sn);
+		fprintf(fp, "%s %e\n", "bm->jCEP_sn", bm->jCEP_sn);
+		fprintf(fp, "%s %e\n", "bm->ZG_sn", bm->ZG_sn);
+		fprintf(fp, "%s %e\n", "bm->BML_sn", bm->BML_sn);
+		fprintf(fp, "%s %e\n", "bm->BMS_sn", bm->BMS_sn);
+		fprintf(fp, "%s %e\n", "bm->BMD_sn", bm->BMD_sn);
+		fprintf(fp, "%s %e\n", "bm->PWN_sn", bm->PWN_sn);
+		fprintf(fp, "%s %e\n", "bm->jPWN_sn", bm->jPWN_sn);*/
 
 
-		//fprintf(fp, "%s %f\n", "C_DF_T15", C_DF_T15);
-		//fprintf(fp, "%s %f\n", "C_ZG_T15", C_ZG_T15);
-		//fprintf(fp, "%s %f\n", "C_ZL_T15", C_ZL_T15);
-		//fprintf(fp, "%s %f\n", "C_ZM_T15", C_ZM_T15);
-		//fprintf(fp, "%s %f\n", "C_ZS_T15", C_ZS_T15);
-		//fprintf(fp, "%s %f\n", "C_BFS_T15", C_BFS_T15);
-		//fprintf(fp, "%s %f\n", "C_BFD_T15", C_BFD_T15);
-		//fprintf(fp, "%s %f\n", "C_BFF_T15", C_BFF_T15);
-		//fprintf(fp, "%s %f\n", "C_BD_T15", C_BD_T15);
-		//fprintf(fp, "%s %f\n", "C_BC_T15", C_BC_T15);
-		//fprintf(fp, "%s %f\n", "C_BG_T15", C_BG_T15);
-		//fprintf(fp, "%s %f\n", "C_BMS_T15", C_BMS_T15);
-		//fprintf(fp, "%s %f\n", "C_BML_T15", C_BML_T15);
-		//fprintf(fp, "%s %f\n", "C_BMD_T15", C_BMD_T15);
-		//fprintf(fp, "%s %f\n", "C_BO_T15", C_BO_T15);
-		//fprintf(fp, "%s %f\n", "C_CEP_T15", C_CEP_T15);
-		//fprintf(fp, "%s %f\n", "C_jCEP_T15", C_jCEP_T15);
-		//fprintf(fp, "%s %f\n", "C_PWN_T15", C_PWN_T15);
-		//fprintf(fp, "%s %f\n", "C_jPWN_T15", C_jPWN_T15);
+		fprintf(fp, "%s %e\n", "k_trans", k_trans);
+		fprintf(fp, "%s %e\n", "k_refDL", k_refDL);
+		fprintf(fp, "%s %e\n", "k_refDR", k_refDR);
+		fprintf(fp, "%s %e\n", "k_refsDL", k_refsDL);
 
-		/*fprintf(fp, "%s %f\n", "mum_DF_T15", mum_DF_T15);
-		fprintf(fp, "%s %f\n", "mum_ZG_T15", mum_ZG_T15);
-		fprintf(fp, "%s %f\n", "mum_ZL_T15", mum_ZL_T15);
-		fprintf(fp, "%s %f\n", "mum_ZM_T15", mum_ZM_T15);
-		fprintf(fp, "%s %f\n", "mum_ZS_T15", mum_ZS_T15);
-		fprintf(fp, "%s %f\n", "mum_BFS_T15", mum_BFS_T15);
-		fprintf(fp, "%s %f\n", "mum_BFD_T15", mum_BFD_T15);
-		fprintf(fp, "%s %f\n", "mum_BFF_T15", mum_BFF_T15);
-		fprintf(fp, "%s %f\n", "mum_BD_T15", mum_BD_T15);
-		fprintf(fp, "%s %f\n", "mum_BC_T15", mum_BC_T15);
-		fprintf(fp, "%s %f\n", "mum_BG_T15", mum_BG_T15);
-		fprintf(fp, "%s %f\n", "mum_BMS_T15", mum_BMS_T15);
-		fprintf(fp, "%s %f\n", "mum_BML_T15", mum_BML_T15);
-		fprintf(fp, "%s %f\n", "mum_BMD_T15", mum_BMD_T15);
-		fprintf(fp, "%s %f\n", "mum_BO_T15", mum_BO_T15);
-		fprintf(fp, "%s %f\n", "mum_CEP_T15", mum_CEP_T15);
-		fprintf(fp, "%s %f\n", "mum_jCEP_T15", mum_jCEP_T15);
-		fprintf(fp, "%s %f\n", "mum_PWN_T15", mum_PWN_T15);
-		fprintf(fp, "%s %f\n", "mum_jPWN_T15", mum_jPWN_T15);*/
+
+		//fprintf(fp, "%s %e\n", "C_DF_T15", C_DF_T15);
+		//fprintf(fp, "%s %e\n", "C_ZG_T15", C_ZG_T15);
+		//fprintf(fp, "%s %e\n", "C_ZL_T15", C_ZL_T15);
+		//fprintf(fp, "%s %e\n", "C_ZM_T15", C_ZM_T15);
+		//fprintf(fp, "%s %e\n", "C_ZS_T15", C_ZS_T15);
+		//fprintf(fp, "%s %e\n", "C_BFS_T15", C_BFS_T15);
+		//fprintf(fp, "%s %e\n", "C_BFD_T15", C_BFD_T15);
+		//fprintf(fp, "%s %e\n", "C_BFF_T15", C_BFF_T15);
+		//fprintf(fp, "%s %e\n", "C_BD_T15", C_BD_T15);
+		//fprintf(fp, "%s %e\n", "C_BC_T15", C_BC_T15);
+		//fprintf(fp, "%s %e\n", "C_BG_T15", C_BG_T15);
+		//fprintf(fp, "%s %e\n", "C_BMS_T15", C_BMS_T15);
+		//fprintf(fp, "%s %e\n", "C_BML_T15", C_BML_T15);
+		//fprintf(fp, "%s %e\n", "C_BMD_T15", C_BMD_T15);
+		//fprintf(fp, "%s %e\n", "C_BO_T15", C_BO_T15);
+		//fprintf(fp, "%s %e\n", "C_CEP_T15", C_CEP_T15);
+		//fprintf(fp, "%s %e\n", "C_jCEP_T15", C_jCEP_T15);
+		//fprintf(fp, "%s %e\n", "C_PWN_T15", C_PWN_T15);
+		//fprintf(fp, "%s %e\n", "C_jPWN_T15", C_jPWN_T15);
+
+		/*fprintf(fp, "%s %e\n", "mum_DF_T15", mum_DF_T15);
+		fprintf(fp, "%s %e\n", "mum_ZG_T15", mum_ZG_T15);
+		fprintf(fp, "%s %e\n", "mum_ZL_T15", mum_ZL_T15);
+		fprintf(fp, "%s %e\n", "mum_ZM_T15", mum_ZM_T15);
+		fprintf(fp, "%s %e\n", "mum_ZS_T15", mum_ZS_T15);
+		fprintf(fp, "%s %e\n", "mum_BFS_T15", mum_BFS_T15);
+		fprintf(fp, "%s %e\n", "mum_BFD_T15", mum_BFD_T15);
+		fprintf(fp, "%s %e\n", "mum_BFF_T15", mum_BFF_T15);
+		fprintf(fp, "%s %e\n", "mum_BD_T15", mum_BD_T15);
+		fprintf(fp, "%s %e\n", "mum_BC_T15", mum_BC_T15);
+		fprintf(fp, "%s %e\n", "mum_BG_T15", mum_BG_T15);
+		fprintf(fp, "%s %e\n", "mum_BMS_T15", mum_BMS_T15);
+		fprintf(fp, "%s %e\n", "mum_BML_T15", mum_BML_T15);
+		fprintf(fp, "%s %e\n", "mum_BMD_T15", mum_BMD_T15);
+		fprintf(fp, "%s %e\n", "mum_BO_T15", mum_BO_T15);
+		fprintf(fp, "%s %e\n", "mum_CEP_T15", mum_CEP_T15);
+		fprintf(fp, "%s %e\n", "mum_jCEP_T15", mum_jCEP_T15);
+		fprintf(fp, "%s %e\n", "mum_PWN_T15", mum_PWN_T15);
+		fprintf(fp, "%s %e\n", "mum_jPWN_T15", mum_jPWN_T15);*/
 
 
 		fclose(fp);
@@ -709,7 +703,7 @@ void checkEcologyData(MSEBoxModel *bm){
 	fclose(fp);
 
 
-	
+
 
 	// Output the tracer data.
 

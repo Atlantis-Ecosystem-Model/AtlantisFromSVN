@@ -3,28 +3,28 @@
   * Routines which deal with reading, writing and
   * interpolating data. The data may have associated
   * coordinate variable, and these may be multi-dimensional.
-  * 
+  *
   * This file is heavily based on Stephen Walker's
   * original timeseries.c (see the CVS archive prior to
   * 18/06/97.
-  * 
+  *
   * The routines will currently only allow interpolation
   * on a limited set of KNOWN coordinate systems. It is
   * difficult to see how this could be done for a VERY
   * general case.
-  * 
+  *
   * Created: Wed Jun 18 13:41:27 EST 1997.
-  * 
+  *
   * Modification:
-  * 
+  *
   * $Id$
-  * 
+  *
   * Author Jason R. Waring
-  * 
+  *
   * CSIRO Division of Marine Research
   *
   * See dfcoords.c and dfeval.c
-  * 
+  *
   */
 
 #include <stdio.h>
@@ -45,8 +45,8 @@ void    df_ascii_free(Datafile *df);
 
 void    df_alloc_data_records(Datafile *df, Variable *v, int nrecs);
 void    df_free_data_records(Datafile *df, Variable *v);
-double* df_alloc_data(Datafile *df, Variable *v);
-void    df_free_data(Datafile *df, Variable *v, double *data);
+FPTYPE* df_alloc_data(Datafile *df, Variable *v);
+void    df_free_data(Datafile *df, Variable *v, FPTYPE *data);
 void    df_read_data(Datafile *df, Variable *v, int rec);
 void    df_left_shift_data(Datafile *df, Variable *v, int nrecs);
 void    df_right_shift_data(Datafile *df, Variable *v, int nrecs);
@@ -66,20 +66,20 @@ extern char *df_default_projection;
 /** Read and set up a datafile.
   *
   * There are several ways of defining the data file.
-  * 
+  *
   * 1. Ascii file of values stored in a column array.
   * If the file is an ascii file, it must have the
   * following format:
-  * 
+  *
 \begin{verbatim}
 # Comments
 ## COLUMNS n
-## 
+##
 ## COLUMN1.name XXXX
 ## COLUMN1.long_name XXXX
 ## COLUMN1.units XXXX
 ## COLUMN1.missing_value XXXX
-## COLUMN1.fill_value XXXX		 
+## COLUMN1.fill_value XXXX
 ##
 ## COLUMN2.name XXXX
 ## COLUMN2.long_name XXXX
@@ -100,7 +100,7 @@ v   v   v   v   ...
 \end{verbatim}
   * Note that at least the older .ts files do not have the fill_value
   * variable and so this was commented out of the code here (makes no
-  * difference to the output as not needed and was only put in for 
+  * difference to the output as not needed and was only put in for
   * completeness sake by Jason Waring)
   *
   * 2. netCDF file with 0, 1 or 2 spatial
@@ -109,11 +109,11 @@ v   v   v   v   ...
   * specially, and it is assumed that the values
   * associated with the dimension monotonically
   * increase/decrease.
-  * 
+  *
   * @param name file containing the data file data.
   * @param df pointer to datafile structure (assumed
   * 	 not previously initialised).
-  * 
+  *
   * @see quit() If anything goes wrong.
   */
 void dfRead(char *name, Datafile *df)
@@ -161,9 +161,10 @@ void dfRead(char *name, Datafile *df)
   */
 void dfSetRecord(Datafile *df, int varid)
 {
-Variable *rv = NULL;
-int recdimid = -1;
-int i;
+    Variable *rv = NULL;
+    int recdimid = -1;
+    int i;
+    FPINPUTTYPE *data;
 
     /* Check if this is a valid variable */
     if ((varid < 0) && (varid >= df->nv))
@@ -181,8 +182,12 @@ int i;
      * and record variable in the Datafile structure. */
     if (df->type == DFT_NETCDF) {
        if (rv->data != NULL) free(rv->data);
-       rv->data = (double *)malloc(sizeof(double)*df->dimensions[recdimid].size);
-       nc_get_var_double(df->ncid, varid, rv->data);
+       rv->data = (FPTYPE *)malloc(sizeof(FPTYPE)*df->dimensions[recdimid].size);
+       data = alloc1dInput(df->dimensions[recdimid].size);
+
+       nc_get_var_double(df->ncid, varid, (double *)data);
+       for(i = 0; i < df->dimensions[recdimid].size; i++)
+        rv->data[i] = data[i];
     }
     rv->start_record = 0;
     rv->nrecords = df->dimensions[recdimid].size;
@@ -230,14 +235,14 @@ int i;
 
 /**
   * Find record indices which bracket a requested record value.
-  * 
+  *
   * @param df pointer to datafile structure
   * @param r specified sample record
   * @param before index value just before record specified
   * @param after index value just after record specified
   * @param frac fraction of record interval
   */
-int dfFindRecord(Datafile *df, double r, int *before, int *after, double *frac)
+int dfFindRecord(Datafile *df, FPTYPE r, int *before, int *after, FPTYPE *frac)
 {
     int imid;
     int ilow = 0;
@@ -263,7 +268,7 @@ int dfFindRecord(Datafile *df, double r, int *before, int *after, double *frac)
 	*frac = 0.0;
 	return(0);
     }
-    
+
     /* perform binary chop to determine values either side of t */
     while( ihigh-ilow > 1 ) {
 	    imid = (ilow+ihigh)/2;
@@ -282,15 +287,15 @@ int dfFindRecord(Datafile *df, double r, int *before, int *after, double *frac)
 
 
 /**
-  * If recycling forcing files and current time iutside time in datafile 
+  * If recycling forcing files and current time iutside time in datafile
   * determine appropriate time to use.
-  * 
+  *
   * @param df pointer to datafile structure
   * @param r specified sample record
   * @param before index value just before record specified
   * @param after index value just after record specified
   */
-int dfFindTime(Datafile *df, double r, int rwind, double *newt)
+int dfFindTime(Datafile *df, FPTYPE r, int rwind, FPTYPE *newt)
 {
     int ilow = 0;
     int ihigh = df->nrecords-1;
@@ -311,14 +316,14 @@ int dfFindTime(Datafile *df, double r, int rwind, double *newt)
 			return(0);
 		} else {
 			/* If not in range and use cycling of forcing then recycle */
-			double lengthdf = df->records[ihigh] - df->records[ilow];
-			double leftover = floor(r/lengthdf);
-			
+			FPTYPE lengthdf = df->records[ihigh] - df->records[ilow];
+			FPTYPE leftover = floor(r/lengthdf);
+
 			*newt = r - leftover*df->records[ilow];
 			return(1);
 		}
     }
-    
+
     /* Otherwise use r as is */
     *newt = r;
     return(0);
@@ -330,16 +335,16 @@ int dfFindTime(Datafile *df, double r, int rwind, double *newt)
   *
   * If the variable has not been read before, then memory
   * will be allocated.
-  * 
+  *
   * If the variable data has already been read then the
   * function will not re-read the data.
   *
   * If a portion of the specified record region has already
   * been read, then the buffers will be adjusted, and only the
   * new data read in.
-  * 
+  *
   * @param df pointer to datafile structure
-  * @param v pointer to variable 
+  * @param v pointer to variable
   * @param start_rec record number (negative if var has not record info).
   * @param nrecs record number (must be 1 if start_rec is negative).
   */
@@ -372,7 +377,7 @@ int i;
        if (v->dim_as_record) {
           if (start_rec >= df->nrecords)
 	     quit("dfReadRecords: Start buffer record (%d) out of bounds for variable '%s'.\n", start_rec, v->name);
-       
+
           if ((start_rec + nrecs - 1) >= df->nrecords)
 	     quit("dfReadRecords: End buffer record (%d) out of bounds for variable '%s'.\n", start_rec + nrecs - 1, v->name);
        }
@@ -450,9 +455,9 @@ int i;
 
 /**
   * Free memory associated with a data file.
-  * 
+  *
   * @param df pointer to data file structure.
-  * 
+  *
   * @see quit() If anything goes wrong.
   */
 void dfFree(Datafile *df)
@@ -533,12 +538,12 @@ void dfFree(Datafile *df)
 /**
   * Read a data record into memory buffer.
   * This function is effectively an interface to dfReadRecords.
-  * 
+  *
   * @param df pointer to datafile structure
   * @param df pointer to datafile structure
   * @param rec record number (Use 0 if variable is indep of record dim).
   *
-  * @see dfReadRecords 
+  * @see dfReadRecords
   */
 void dfReadRecord(Datafile *df, Variable *v, int rec)
 {
@@ -547,7 +552,7 @@ void dfReadRecord(Datafile *df, Variable *v, int rec)
 
 
 /** Find the index of a variable in a data file.
-  * 
+  *
   * @param df pointer to data file structure
   * @param name name of variable to find
   * @return variable index. -1 if unsuccessful.
@@ -555,10 +560,10 @@ void dfReadRecord(Datafile *df, Variable *v, int rec)
 int dfIndex(Datafile *df, const char *name)
 {
     int i;
-    
+
     if( name == NULL )
         return(-1);
-    
+
     for(i=0; i<df->nv; i++)
         if( strcasecmp(name,df->variables[i].name) == 0 ||
 	    ( (df->variables[i].longname != NULL) &&
@@ -708,16 +713,16 @@ Attribute *atts = NULL;
       free(v->attributes);
    v->na = na;
    v->attributes = atts;
-    
+
 }
 
 
 /**
   * Check that record values in a data file are
   * monotonic increasing or decreasing.
-  * 
+  *
   * @param df pointer to data file structure
-  * 
+  *
   * @see quit() If anything goes wrong.
   */
 void dfCheckRecords(Datafile *df)
@@ -732,6 +737,9 @@ void dfCheckRecords(Datafile *df)
 
     if (failed) {
        for(i=df->nrecords-1; i>0; i--) {
+        printf("df->records[i]  = %e\n",df->records[i] );
+         printf("df->records[i - 1]  = %e\n",df->records[i - 1] );
+
 	   if( df->records[i] >= df->records[i-1] )
 	       quit("tsCheckRecords: Records out of order, %s, record=%g\n",
 			df->name,df->records[i]);
@@ -741,10 +749,10 @@ void dfCheckRecords(Datafile *df)
 
 /**
   * Print summary information aboout a data file.
-  * 
+  *
   * @param df pointer to data file structure.
   * @param fp output FILE pointer.
-  * 
+  *
   * @see quit() If anything goes wrong.
   */
 void dfPrintInfo(Datafile *df, FILE *fp, int level)
@@ -770,7 +778,7 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level)
                       break;
 
                    case AT_FLOAT:
-                      fprintf(fp, "%g", ATT_FLOAT(a,j));
+                      fprintf(fp, "%g", (FPTYPE)ATT_FLOAT(a,j));
                       break;
 
                    case AT_DOUBLE:
@@ -836,7 +844,7 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level)
 		          break;
 
 		       case AT_FLOAT:
-		          fprintf(fp, "%g", ATT_FLOAT(a,j));
+		          fprintf(fp, "%g", (FPTYPE)ATT_FLOAT(a,j));
 		          break;
 
 		       case AT_DOUBLE:
@@ -857,7 +865,7 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level)
 		    }
 		 }
 		 else
-		    fprintf(fp, (char *)a->value); 
+		    fprintf(fp, (char *)a->value);
 		 fprintf(fp, "\n");
 	      }
 	   }
@@ -865,7 +873,7 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level)
 	      fprintf(fp,"Dimensions:  ");
 	      if (v->dim_as_record) {
 	         fprintf(fp, " %s", df->dimensions[df->variables[df->ri].dimids[0]].name);
-	
+
 	      }
 	      for (i=0; i<v->nd; ++i)
 	         fprintf(fp, " %s", df->dimensions[v->dimids[i]].name);
@@ -925,10 +933,10 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level)
   *
   * @see dfGetNumDimensions
   */
-double dfGetDataValue(Datafile *df, Variable *v, int record, int *is)
+FPTYPE dfGetDataValue(Datafile *df, Variable *v, int record, int *is)
 {
 int ri = record - v->start_record;
-double val = 0.0;
+FPTYPE val = 0.0;
 
     if (ri < 0) ri = 0;
     if (ri >= v->nrecords) ri = v->nrecords-1;
@@ -1006,7 +1014,7 @@ int unlimited = -1;
        warn("No dimensions were specified in this netCDF file.\n");
        return;
     }
-    
+
 
     /* Query the netCDF file for the total number of variables,
      * and allocate the array */
@@ -1218,19 +1226,19 @@ void df_ascii_read(FILE *fp, Datafile *df)
     if( n < 1 )
         quit("df_ascii_read: No data in file\n");
     df->dimensions[0].size = n;
-   
+
     /* Allocate data memory and store pointer to record value (if applic) */
-    for (i=0; i<df->nv; ++i) { 
+    for (i=0; i<df->nv; ++i) {
 	df->variables[i].nd = 1;
 	df->variables[i].dimids = malloc(sizeof(int)*df->variables[i].nd);
 	df->variables[i].dimids[0] = 0;
 	df->variables[i].start_record = 0;
 	df->variables[i].nrecords = 1;
 	df->variables[i].dim_as_record = 0;
-	df->variables[i].data = (double*)malloc(df->dimensions[0].size * sizeof(double));
+	df->variables[i].data = (FPTYPE*)malloc(df->dimensions[0].size * sizeof(FPTYPE));
     }
 
-    
+
     /* Read data */
     fseek(fp, 0L, 0);
     for(n=0; nextline(line,MAXLINELEN,fp); n++ ) {
@@ -1330,8 +1338,8 @@ nc_type type;
 	      break;
 
 	   case NC_DOUBLE:
-	      a->value = (void*)malloc(sizeof(double)*a->n);
-	      nc_get_att_double(df->ncid, varid, a->name, (double*)a->value);
+	      a->value = (void*)malloc(sizeof(FPTYPE)*a->n);
+	      nc_get_att_double(df->ncid, varid, a->name, (double *)a->value);
 	      a->type = AT_DOUBLE;
 	      break;
 
@@ -1368,20 +1376,20 @@ int e4=0;
 
     case 1:
        e1 = df->dimensions[v->dimids[0]].size;
-       VAR_1D(v)[r] = d_alloc1d(e1);
+       VAR_1D(v)[r] = alloc1d(e1);
        break;
 
     case 2:
        e1 = df->dimensions[v->dimids[0]].size;
        e2 = df->dimensions[v->dimids[1]].size;
-       VAR_2D(v)[r] = d_alloc2d(e2, e1);
+       VAR_2D(v)[r] = alloc2d(e2, e1);
        break;
 
     case 3:
        e1 = df->dimensions[v->dimids[0]].size;
        e2 = df->dimensions[v->dimids[1]].size;
        e3 = df->dimensions[v->dimids[2]].size;
-       VAR_3D(v)[r] = d_alloc3d(e3, e2, e1);
+       VAR_3D(v)[r] = alloc3d(e3, e2, e1);
        break;
 
     case 4:
@@ -1389,7 +1397,7 @@ int e4=0;
        e2 = df->dimensions[v->dimids[1]].size;
        e3 = df->dimensions[v->dimids[2]].size;
        e4 = df->dimensions[v->dimids[3]].size;
-       VAR_4D(v)[r] = d_alloc4d(e4, e3, e2, e1);
+       VAR_4D(v)[r] = alloc4d(e4, e3, e2, e1);
        break;
 
     default:
@@ -1398,20 +1406,20 @@ int e4=0;
 }
 
 
-double* df_alloc_data(Datafile *df, Variable *v)
+FPTYPE* df_alloc_data(Datafile *df, Variable *v)
 {
-double *data = 0;
+FPTYPE *data = 0;
 
     switch (v->nd) {
     case 0:
-       data = (double*)malloc(sizeof(double)*v->nrecords);
+       data = (FPTYPE*)malloc(sizeof(FPTYPE)*v->nrecords);
        break;
 
     case 1:
     case 2:
     case 3:
     case 4:
-       data = (double*)malloc(sizeof(double *)*v->nrecords);
+       data = (FPTYPE*)malloc(sizeof(FPTYPE *)*v->nrecords);
        break;
 
     default:
@@ -1444,25 +1452,25 @@ void df_free_data_record(Datafile *df, Variable *v, int r)
 
        case 1:
 	  if (VAR_1D(v)[r] != NULL)
-	     d_free1d(VAR_1D(v)[r]);
+	     free1d(VAR_1D(v)[r]);
 	  VAR_1D(v)[r] = NULL;
           break;
 
        case 2:
 	  if (VAR_2D(v)[r] != NULL)
-   	     d_free2d(VAR_2D(v)[r]);
+   	     free2d(VAR_2D(v)[r]);
 	  VAR_2D(v)[r] = NULL;
           break;
 
        case 3:
 	  if (VAR_3D(v)[r] != NULL)
-	     d_free3d(VAR_3D(v)[r]);
+	     free3d(VAR_3D(v)[r]);
 	  VAR_3D(v)[r] = NULL;
           break;
 
        case 4:
 	  if (VAR_4D(v)[r] != NULL)
-	     d_free4d(VAR_4D(v)[r]);
+	     free4d(VAR_4D(v)[r]);
 	  VAR_4D(v)[r] = NULL;
           break;
        }
@@ -1510,13 +1518,13 @@ int index = r - v->start_record;
 
     switch (v->nd) {
     case 0:
-       nc_get_vara_double(fid,v->varid,start,count,&v->data[index]);
+       nc_get_vara_double(fid,v->varid,start,count,(double *)&v->data[index]);
        break;
 
     case 1:
        start[i] = 0;
        count[i++] = df->dimensions[v->dimids[0]].size;
-       nc_get_vara_double(fid,v->varid,start,count,VAR_1D(v)[index]);
+       nc_get_vara_double(fid,v->varid,start,count,(double *) VAR_1D(v)[index]);
        break;
 
     case 2:
@@ -1524,7 +1532,7 @@ int index = r - v->start_record;
        count[i++] = df->dimensions[v->dimids[0]].size;
        start[i] = 0;
        count[i++] = df->dimensions[v->dimids[1]].size;
-       nc_get_vara_double(fid,v->varid,start,count,VAR_2D(v)[index][0]);
+       nc_get_vara_double(fid,v->varid,start,count,(double *)VAR_2D(v)[index][0]);
        break;
 
     case 3:
@@ -1534,7 +1542,7 @@ int index = r - v->start_record;
        count[i++] = df->dimensions[v->dimids[1]].size;
        start[i] = 0;
        count[i++] = df->dimensions[v->dimids[2]].size;
-       nc_get_vara_double(fid,v->varid,start,count,VAR_3D(v)[index][0][0]);
+       nc_get_vara_double(fid,v->varid,start,count, (double *)VAR_3D(v)[index][0][0]);
        break;
 
     case 4:
@@ -1546,7 +1554,7 @@ int index = r - v->start_record;
        count[i++] = df->dimensions[v->dimids[2]].size;
        start[i] = 0;
        count[i++] = df->dimensions[v->dimids[3]].size;
-       nc_get_vara_double(fid,v->varid,start,count,VAR_4D(v)[index][0][0][0]);
+       nc_get_vara_double(fid,v->varid,start,count,(double *)VAR_4D(v)[index][0][0][0]);
        break;
 
     default:
@@ -1559,7 +1567,7 @@ int index = r - v->start_record;
 void df_left_shift_data(Datafile *df, Variable *v, int nrecs)
 {
 int i;
-double *newdata = df_alloc_data(df, v);
+FPTYPE *newdata = df_alloc_data(df, v);
 
        for (i=0; i<v->nrecords; ++i) {
 	  int j = (i-nrecs + v->nrecords) % v->nrecords;
@@ -1571,19 +1579,19 @@ double *newdata = df_alloc_data(df, v);
              break;
 
           case 1:
-	     ((double**)newdata)[j] = VAR_1D(v)[i];
+	     ((FPTYPE**)newdata)[j] = VAR_1D(v)[i];
              break;
 
           case 2:
-	     ((double***)newdata)[j] = VAR_2D(v)[i];
+	     ((FPTYPE***)newdata)[j] = VAR_2D(v)[i];
              break;
 
           case 3:
-	     ((double****)newdata)[j] = VAR_3D(v)[i];
+	     ((FPTYPE****)newdata)[j] = VAR_3D(v)[i];
              break;
 
           case 4:
-	     ((double*****)newdata)[j] = VAR_4D(v)[i];
+	     ((FPTYPE*****)newdata)[j] = VAR_4D(v)[i];
              break;
           }
        }
@@ -1597,7 +1605,7 @@ double *newdata = df_alloc_data(df, v);
 void df_right_shift_data(Datafile *df, Variable *v, int nrecs)
 {
 int i;
-double *newdata = df_alloc_data(df, v);
+FPTYPE *newdata = df_alloc_data(df, v);
 
        for (i=0; i<v->nrecords; ++i) {
 	  int j = (i+nrecs + v->nrecords) % v->nrecords;
@@ -1609,19 +1617,19 @@ double *newdata = df_alloc_data(df, v);
              break;
 
           case 1:
-	     ((double**)newdata)[j] = VAR_1D(v)[i];
+	     ((FPTYPE**)newdata)[j] = VAR_1D(v)[i];
              break;
 
           case 2:
-	     ((double***)newdata)[j] = VAR_2D(v)[i];
+	     ((FPTYPE***)newdata)[j] = VAR_2D(v)[i];
              break;
 
           case 3:
-	     ((double****)newdata)[j] = VAR_3D(v)[i];
+	     ((FPTYPE****)newdata)[j] = VAR_3D(v)[i];
              break;
 
           case 4:
-	     ((double*****)newdata)[j] = VAR_4D(v)[i];
+	     ((FPTYPE*****)newdata)[j] = VAR_4D(v)[i];
              break;
           }
        }
@@ -1679,7 +1687,7 @@ int nstart = v->start_record;
           switch (v->nd) {
           case 0:
 	     {
-	     double tmp = v->data[j];
+	     FPTYPE tmp = v->data[j];
 	     v->data[j] = v->data[i];
 	     v->data[i] = tmp;
 	     }
@@ -1687,7 +1695,7 @@ int nstart = v->start_record;
 
           case 1:
 	     {
-	     double *tmp = VAR_1D(v)[j];
+	     FPTYPE *tmp = VAR_1D(v)[j];
 	     VAR_1D(v)[j] = VAR_1D(v)[i];
 	     VAR_1D(v)[i] = tmp;
 	     }
@@ -1695,7 +1703,7 @@ int nstart = v->start_record;
 
           case 2:
 	     {
-	     double **tmp = VAR_2D(v)[j];
+	     FPTYPE **tmp = VAR_2D(v)[j];
 	     VAR_2D(v)[j] = VAR_2D(v)[i];
 	     VAR_2D(v)[i] = tmp;
 	     }
@@ -1703,7 +1711,7 @@ int nstart = v->start_record;
 
           case 3:
 	     {
-	     double ***tmp = VAR_3D(v)[j];
+	     FPTYPE ***tmp = VAR_3D(v)[j];
 	     VAR_3D(v)[j] = VAR_3D(v)[i];
 	     VAR_3D(v)[i] = tmp;
 	     }
@@ -1711,7 +1719,7 @@ int nstart = v->start_record;
 
           case 4:
 	     {
-	     double ****tmp = VAR_4D(v)[j];
+	     FPTYPE ****tmp = VAR_4D(v)[j];
 	     VAR_4D(v)[j] = VAR_4D(v)[i];
 	     VAR_4D(v)[i] = tmp;
 	     }

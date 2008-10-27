@@ -20,7 +20,7 @@
 /***********************************************************************************
 Modelling variables for control of processes within the model
 */
-extern double ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_tow_time,
+extern FPTYPE ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_tow_time,
 	**tot_marg_rent, **totland,	**tot_cumcatch, **quota_left, ***net_return,
 	*ax, *bx, *cx, *portweight, *maxTargetCatch, *all_pi, *max_demand, *any2spare,
 	*old_effort, *new_effort, *orig_pi, *raw_pi, *tradeable_quota;
@@ -29,13 +29,13 @@ extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
 
 /* External parameters */
 
-extern double H2Otemp, sec_in_tsz, tot_model_area, X_CN, k_avgcatch, k_varcatch;
+extern FPTYPE H2Otemp, sec_in_tsz, tot_model_area, X_CN, k_avgcatch, k_varcatch;
 
 extern int it_count, waterboundary, flagcatch, flaglbs;
 
-extern double ***SELchange, ****Qchange, ***Pchange, ***SWEPTchange, ****DISCRDchange;
+extern FPTYPE ***SELchange, ****Qchange, ***Pchange, ***SWEPTchange, ****DISCRDchange;
 
-double k_initEffortThresh;
+FPTYPE k_initEffortThresh;
 
 extern char ** EconIndicatorInputNames;
 extern char ** entryInputNames;
@@ -53,7 +53,7 @@ Model  Parameters
 /* Initialisation routines */
 int		readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp);
 
-double	readEconValue(int localecotest, FILE *infile, int entry_type, char *valueName);
+FPTYPE	readEconValue(int localecotest, FILE *infile, int entry_type, char *valueName);
 
 void	FreeEconParamArrays(MSEBoxModel *bm);
 void	InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp);
@@ -73,13 +73,13 @@ void	Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp);
 void	Quota_trade(MSEBoxModel *bm, FILE *llogfp);
 void	Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp);
 void	Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp);
-void	trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, double demand,
-			  double supply, int buyerMonth, int sellerMonth, double max_month_effort, double *remain_demand,
-			  double *remain_supply, FILE *llogfp);
+void	trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, FPTYPE demand,
+			  FPTYPE supply, int buyerMonth, int sellerMonth, FPTYPE max_month_effort, FPTYPE *remain_demand,
+			  FPTYPE *remain_supply, FILE *llogfp);
 void	Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp);
 
 /* Economic indicator calculation routines */
-double  EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id);
+FPTYPE  EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id);
 
 void	Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
 void	Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
@@ -103,4 +103,4 @@ FILE * initRealEffortScheduleFile(MSEBoxModel *bm);
 FILE * initTradesFile(MSEBoxModel *bm);
 
 /* Numerical routines */
-void	quicksort_dir(double *x, double *bbx, double *ccx, int n, int ascendflag);
+void	quicksort_dir(FPTYPE *x, FPTYPE *bbx, FPTYPE *ccx, int n, int ascendflag);

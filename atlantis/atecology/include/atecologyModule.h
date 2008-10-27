@@ -1,33 +1,35 @@
 #ifndef ATECOLOGYMODULE_H_
 #define ATECOLOGYMODULE_H_
 
+#include <atlantisMem.h>
+
 typedef struct
 {
-	double *localSed;
-    double *localTracer;
-    double *localDiag;
-    double *localFish;
-	double *localEpi;
-    double *tracerFlux;
-	double *sedFlux;
-    double *diagFlux;
-    double *fishFlux;   
-	double *epiFlux;
+	FPTYPE *localSed;
+    FPTYPE *localTracer;
+    FPTYPE *localDiag;
+    FPTYPE *localFish;
+	FPTYPE *localEpi;
+    FPTYPE *tracerFlux;
+	FPTYPE *sedFlux;
+    FPTYPE *diagFlux;
+    FPTYPE *fishFlux;   
+	FPTYPE *epiFlux;
     
-    double **GrazeLive; 
+    FPTYPE **GrazeLive; 
 
-	//double *FDM;
-	double *FDGDL;
-	double **deadGlobal;
-	double *KO2LIM;
-	double *KO2;
+	//FPTYPE *FDM;
+	FPTYPE *FDGDL;
+	FPTYPE **deadGlobal;
+	FPTYPE *KO2LIM;
+	FPTYPE *KO2;
 
-    double PB_DL;
-    double PB_DR;
-	double BB_DL;
-	double BB_DR;
-    double DIN;
-	double DINs;
+    FPTYPE PB_DL;
+    FPTYPE PB_DR;
+	FPTYPE BB_DL;
+	FPTYPE BB_DR;
+    FPTYPE DIN;
+	FPTYPE DINs;
     
 } EcologyModule;
 
@@ -35,9 +37,9 @@ typedef struct
 EcologyModule *em;
 
 void saveEcologyModule(EcologyModule *em, FILE *outputFile);
-void output1DArrayDouble(FILE *outputFile, double *array, char *name);
-void output2DArrayDouble(FILE *outputFile, double **array, char *name);
-void output3DArrayDouble(FILE *outputFile, double ***array, char *name);
+void output1DArrayDouble(FILE *outputFile, FPTYPE *array, char *name);
+void output2DArrayDouble(FILE *outputFile, FPTYPE **array, char *name);
+void output3DArrayDouble(FILE *outputFile, FPTYPE ***array, char *name);
 
 #endif /*ATECOLOGYMODULE_H_*/
 

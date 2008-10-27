@@ -22,11 +22,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 					
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -41,8 +41,8 @@ void vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newval)
     int b = 0;
     int k = 0;
     int n = 0;
-    double dt = bm->dt;
-    double *c = d_alloc1d(bm->wcnz);
+    FPTYPE dt = bm->dt;
+    FPTYPE *c = alloc1d(bm->wcnz);
 
 	if( verbose )
 		fprintf(stderr,"Entering vdiffBMwc\n");
@@ -101,5 +101,5 @@ void vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newval)
 	}
     }
 
-    d_free1d(c);
+    free1d(c);
 }

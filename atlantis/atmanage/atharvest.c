@@ -190,10 +190,10 @@ void FisheryActive(MSEBoxModel *bm, FILE *llogfp)
  *	impacted by fishing and then determines the numbers caught and discarded.
  *	It incorporates fishing induced incidental mortality on fish and invertebrates.
  *****************************************************************************/
-void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS, 
-			 double **FishingRes, double *numsdead, double *waste, int maxdeep, int totaldeep, int nz)
+void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, 
+			 FPTYPE **FishingRes, FPTYPE *numsdead, FPTYPE *waste, int maxdeep, int totaldeep, int nz)
 {
-	double FC_scale = 0, w_on_a = 0, li_a = 0, li_b = 0, step1 = 0, step2 = 0, end_date = 0, wi = 0, li = 0, loadDetFC = 0,
+	FPTYPE FC_scale = 0, w_on_a = 0, li_a = 0, li_b = 0, step1 = 0, step2 = 0, end_date = 0, wi = 0, li = 0, loadDetFC = 0,
 		sel1 = 0, sel2 = 0, addlsm = 0, addsigma = 0, discard_scale1 = 0, discard_scale2 = 0, discard_scale3 = 0, 
 		thresh_li = 0,sel_temp1 = 0, FCillegal = 0, FCwaste = 0,	FCescape = 0, Ka_escape = 0, Kb_escape = 0, 
 		FCtoDR = 0, loadFFC = 0, SPtoFC = 0, FCvol = 0,	FCpressure = 0, sel = 0, sel_b = 0, sel_lsm = 0, 
@@ -227,8 +227,8 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 	} else
 		do_debug_dis = 0;
 	
-	if(verbose > 1)
-		printf("Fishing and Bycatch\n");
+//	if(verbose > 1)
+//		printf("Fishing and Bycatch\n");
 	
 	loadFFC = 0.0;
 
@@ -699,7 +699,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				switch(flagsphabitat) {
 				case homog_habitat_pressure: /* Fishery and species dsitributions homogeneous, only area of
 						overlap determines availability. Include catchability q in expression here
-						too as can't include it serperately above as then would be double 
+						too as can't include it serperately above as then would be FPTYPE 
 						accounting of it if use other flagsphabitat case (where its used inside
 						the availbility calculations */	
 					FCpressure = FCpressure * p_fished * q;
@@ -776,7 +776,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				/**/
 				if(do_debug){
 					fprintf(llogfp,"guildcase: %s, by %s in box%d, q_pos_scale: %e, FCpressure: %e, q: %e, p_fished: %e, swept_area: %e\n", 
-						bm->spNAME[guildcase], bm->fisheryNAME[nf], bm->current_box, q_pos_scale, FCpressure, q, p_fished, swept_area, bm->spNAME[sp], p_fishi[guildcase][stage][nf]);
+						bm->spNAME[guildcase], bm->fisheryNAME[nf], bm->current_box, q_pos_scale, FCpressure, q, p_fished, swept_area);
 				}
 				/**/
 
@@ -1667,7 +1667,7 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp)
 {
 	int stage = 0, nf = 0, sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeCANYON = 0,	FC_likeREEF = 0, FC_likeFLAT = 0, 
 		FC_likeCANYON = 0, sp = 0, check1 = 0, check2 = 0, check3 = 0, check4 = 0, sp_likeSOFT = 0, FC_likeSOFT = 0;
-	double prop_reef = 0, prop_flat = 0, prop_soft = 0, prop_canyon = 0, prop_access = 0;
+	FPTYPE prop_reef = 0, prop_flat = 0, prop_soft = 0, prop_canyon = 0, prop_access = 0;
 	
 	if(verbose > 1)
 		printf("Determine basic habitat overlap\n");
@@ -2493,7 +2493,7 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp)
  */
 void Update_Habitat_Overlap(MSEBoxModel *bm, int b)
 {
-	double end_date = 0, PmultA = 0, PmultB = 0, Pstart = 0, Pperiod = 0, P_scale = 0, P_orig = 0, newP = 0;
+	FPTYPE end_date = 0, PmultA = 0, PmultB = 0, Pstart = 0, Pperiod = 0, P_scale = 0, P_orig = 0, newP = 0;
 	int nf = 0, flagchangeP = 0, P_num_changes = 0, now_change = 0, past_change = 0, sp = 0, stage = 0, i = 0;
 	
 	if(verbose > 1)
@@ -2559,7 +2559,7 @@ void Update_Habitat_Overlap(MSEBoxModel *bm, int b)
 void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
 {
 	int ij = 0, spcat = 0, sp = 0, pid = 0, n = 0, k = 0, nf = 0, sn = 0, rn = 0, den = 0, age_mat = 0, stage = 0;
-	double spbiom = 0, q = 0, spfishing = 0, swept_area = 0, vertdistrib = 0, FCpressure = 0, sel = 0, loadDetFC = 0;
+	FPTYPE spbiom = 0, q = 0, spfishing = 0, swept_area = 0, vertdistrib = 0, FCpressure = 0, sel = 0, loadDetFC = 0;
 
 	/* Initialise values */
 	for(ij=0; ij<bm->nbox; ij++){

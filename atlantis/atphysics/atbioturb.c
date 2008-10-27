@@ -22,11 +22,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 					
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -74,7 +74,7 @@ void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE 
 	int k = 0;
 	int n = 0;
 	int tk = sm->topk;			        /* Index of top sediment layer */
-	double *thick = d_alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
+	FPTYPE *thick = alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
 											sed to transfer*/
 
 	/* Nothing to do if less than 2 layers */
@@ -117,7 +117,7 @@ void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE 
 
 	}
 	
-    d_free1d(thick);
+    free1d(thick);
 	
 }
 
@@ -126,7 +126,7 @@ void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **news
 	int k = 0;
 	int n = 0;
 	int tk = sm->topk;			        /* Index of top sediment layer */
-	double *thick = d_alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
+	FPTYPE *thick = alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
 											sed to transfer*/
 
 	/* Nothing to do if less than 2 layers */
@@ -162,7 +162,7 @@ void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **news
 				transfer_sed(sm,k,tk,thick[k]);
 	}
 	
-    d_free1d(thick);
+    free1d(thick);
 
 }
 
@@ -172,7 +172,7 @@ void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **new
 	int k = 0;
 	int n = 0;
 	int tk = sm->topk;			        /* Index of top sediment layer */
-	double *thick = d_alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
+	FPTYPE *thick = alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
 											sed to transfer*/
 
 	/* Nothing to do if less than 2 layers */
@@ -211,6 +211,6 @@ void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **new
 
 	}
 	
-    d_free1d(thick);
+    free1d(thick);
 
 }

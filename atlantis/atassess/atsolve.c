@@ -37,7 +37,7 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
-void Ludecomp(double **a, int n, int *indx, double *d)
+void Ludecomp(FPTYPE **a, int n, int *indx, FPTYPE *d)
 /* Given a matrix a[1..n][1..n], this routine replaces it by the LU decomposition
 of a rowise permutation of itself. a and n are input. a is output, arranged as
 [beta11 beta12  beta13  beta14
@@ -53,10 +53,10 @@ linear equations or invert a matrix.
 */
 {
 	int i = 0, imax = 0, j = 0, k = 0;
-	double big = 0, dum = 0, sum = 0, temp = 0;
+	FPTYPE big = 0, dum = 0, sum = 0, temp = 0;
 	
 	/* Create local vectors */
-	double *vv = d_alloc1d(n);			// vv stores the implicit scaling of each row
+	FPTYPE *vv = alloc1d(n);			// vv stores the implicit scaling of each row
 
 	*d = 1.0;							// no row interchanges yet
 	for(i=0; i<n; i++){
@@ -108,13 +108,13 @@ linear equations or invert a matrix.
 
 			
 	/* Free local vectors */
-	d_free1d(vv);
+	free1d(vv);
 
 	return;
 
 }
 
-void Lubacksub(double **a, int n, int *indx, double b[])
+void Lubacksub(FPTYPE **a, int n, int *indx, FPTYPE b[])
 /* Solves the set of n linear equations A.X = b. Here a[1..n][1..n] is input, not as the
 matrix A, but rather as its LU decomposition, determined by the routine Ludecomp. 
 indx[1..n] is input as the permutation vector returned by Ludecomp. b[1..n] is input
@@ -125,7 +125,7 @@ many zero elements, so it is efficent for use in matrix inversion.
 */
 {
 	int i = 0, ii = 0, ip = 0, j = 0;
-	double sum = 0;
+	FPTYPE sum = 0;
 
 	ii = 0;
 
@@ -149,8 +149,8 @@ many zero elements, so it is efficent for use in matrix inversion.
 	return;
 }
 
-void AmoebaL(double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, 
-			 int YrMax, double prm_sp, int sp, int *nfunk, int *ilow, FILE *ofp)
+void AmoebaL(FPTYPE **p, FPTYPE *y, int ndim, FPTYPE ftol, int itmax, int funkflag, int nchrt, 
+			 int YrMax, FPTYPE prm_sp, int sp, int *nfunk, int *ilow, FILE *ofp)
 {
 	/* Not all calls to Amoeba will have the extra info needed by the Assessment model calls
 	so reflect this in the two step call */
@@ -164,8 +164,8 @@ void AmoebaL(double **p, double *y, int ndim, double ftol, int itmax, int funkfl
 }
 
 
-void Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, double *y, int ndim, 
-			double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp, 
+void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, FPTYPE *y, int ndim, 
+			FPTYPE ftol, int itmax, int funkflag, int nchrt, int YrMax, FPTYPE prm_sp, 
 			int *nfunk, int *ilow, FILE *ofp)
 /* Downhill Simplex (amoeba) routine from Numerical Recipes second edition pg 308 */
 {
@@ -182,8 +182,8 @@ void Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, d
 
 	int i = 0,j = 0, ilo = 0, ihi = 0, inhi = 0;
 	int mpts=ndim+1;
-	double ytry = 0, ysave = 0, sum = 0, rtol = 0;
-	double *psum = d_alloc1d(ndim);  /* Temporary storage */
+	FPTYPE ytry = 0, ysave = 0, sum = 0, rtol = 0;
+	FPTYPE *psum = alloc1d(ndim);  /* Temporary storage */
 
 	*nfunk = 0;
 
@@ -269,19 +269,19 @@ void Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, d
 	*ilow = ilo;
 
 	/* Free local array */
-	d_free1d(psum);
+	free1d(psum);
 
 	return;
 }
 
-double amotry(double **p, double *y, double *psum, int ndim, int funkflag, int ihi, int *nfunk,
-			 double fac, int nchrt, int YrMax, double prm_sp, int sp, FILE *ofp)
+FPTYPE amotry(FPTYPE **p, FPTYPE *y, FPTYPE *psum, int ndim, int funkflag, int ihi, int *nfunk,
+			 FPTYPE fac, int nchrt, int YrMax, FPTYPE prm_sp, int sp, FILE *ofp)
 /* Extrapolates by a factor fac through the face of the simplex across from the high point,
 tries it, and replaces the high point if the new point is better */
 {
 	int j = 0;
-	double fac1 = 0, fac2 = 0, ytry = 0;
-	double *ptry = d_alloc1d(ndim);  /* Temporary storage */
+	FPTYPE fac1 = 0, fac2 = 0, ytry = 0;
+	FPTYPE *ptry = alloc1d(ndim);  /* Temporary storage */
 
 	fac1 = (1.0 - fac) / ndim;
 	fac2 = fac1 - fac;
@@ -304,7 +304,7 @@ tries it, and replaces the high point if the new point is better */
 	}
 
 	/* Free local array */
-	d_free1d(ptry);
+	free1d(ptry);
 
 	/* Return the answer */
 	return ytry;

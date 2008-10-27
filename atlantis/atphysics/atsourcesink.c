@@ -27,11 +27,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -42,9 +42,9 @@
 #include <atlantisboxmodel.h>
 
 /* Prototypes */
-double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, FPTYPE ***newwattr);
+FPTYPE fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, FPTYPE scale, FPTYPE ***newwattr);
 FILE    *initInputsFile(MSEBoxModel *bm);
-void    writeInputs(FILE *fp, MSEBoxModel *bm, double *inp);
+void    writeInputs(FILE *fp, MSEBoxModel *bm, FPTYPE *inp);
 
 void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 /* FPTYPE ***newwattr      new water column tracer values */
@@ -52,10 +52,10 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
     int s = 0;
     int i = 0;
     int n = 0;
-    double vol = 0;
-	double nut_scale, end_date;
+    FPTYPE vol = 0;
+	FPTYPE nut_scale, end_date;
     static FILE *inpfp = NULL;
-    static double *totinp;
+    static FPTYPE *totinp;
 
 	if( verbose )
 		fprintf(stderr,"Entering sourceSink\n");
@@ -64,7 +64,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
     /* Initialise Inputs totals file if necessary */
     if( !inpfp ) {
 		inpfp = initInputsFile(bm);
-		totinp =d_alloc1d(bm->ntracer);
+		totinp =alloc1d(bm->ntracer);
     }
 
     /* Set total inputs to zero */
@@ -77,14 +77,14 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 		int b = pss->e1;
 		int k = pss->e3;
 		Box *bp = &bm->boxes[b];
-		double vol = bp->volume[k];
+		FPTYPE vol = bp->volume[k];
 
 		if( bp->type == BOUNDARY )
 			continue;
 
 		if( pss->watertsid >= 0 ) {
 			/* Water is associated with this source/sink. */
-			double wvol = bm->dt*tsEvalR(&pss->ts,pss->watertsid,bm->hd.t,pss->rewindid);
+			FPTYPE wvol = bm->dt*tsEvalR(&pss->ts,pss->watertsid,bm->hd.t,pss->rewindid);
 
 			/* FIX - How to adjust volumes if not in surface layer */
 			if( k != bp->nz-1 )
@@ -104,7 +104,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 					int n = pss->vid[i];
 					/* Add mass if it is a valid index */
 					if( n >= 0 && bm->tinfo[n].inwc && n != bm->waterid ) {
-						double mass = wvol*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
+						FPTYPE mass = wvol*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
 						totinp[n] += mass;
 						newwattr[b][k][n] += mass/vol;
 					}
@@ -135,7 +135,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 				int n = pss->vid[i];
 				/* Add source/sink if it is a valid index */
 				if( n >= 0 && bm->tinfo[n].inwc && n != bm->waterid ) {
-					double mass = bm->dt*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
+					FPTYPE mass = bm->dt*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
 
 					if( bm->nutrientchange && bm->psschange[s] && (bm->t >= (bm->pss_start*86400.0)) ){
 						/* Must correct nutrient change period into seconds as that's what bm works in */
@@ -215,10 +215,10 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 		/* Loop over each box */
 		for(b=0; b<bm->nbox; b++) {
 			int k = bm->boxes[b].nz-1;
-			double vol = bm->boxes[b].volume[k];
-			double x = bm->boxes[b].inside.x;
-			double y = bm->boxes[b].inside.y;
-			double a = bm->boxes[b].area;
+			FPTYPE vol = bm->boxes[b].volume[k];
+			FPTYPE x = bm->boxes[b].inside.x;
+			FPTYPE y = bm->boxes[b].inside.y;
+			FPTYPE a = bm->boxes[b].area;
 
 			/* Skip boundary boxes */
 			if( bm->boxes[b].type == BOUNDARY )
@@ -228,7 +228,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 			for(n=0; n<bm->ntracer; n++)
 			{
 				if( tsid[n] >= 0 ) {
-					double mass = a*bm->dt*tsEvalXY(bm->tr_areainp,tsid[n],bm->hd.t,x,y);
+					FPTYPE mass = a*bm->dt*tsEvalXY(bm->tr_areainp,tsid[n],bm->hd.t,x,y);
 					totinp[n] += mass;
 					newwattr[b][k][n] += mass/vol;
 				}
@@ -267,10 +267,10 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 	@param FPTYPE ***newwattr       new water column tracer values
 
 */
-double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, FPTYPE ***newwattr)
+FPTYPE fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, FPTYPE scale, FPTYPE ***newwattr)
 {
     int b;
-    double total = 0;
+    FPTYPE total = 0;
 
     /* Check that parameters are sensible */
     if( !bm || !ts )
@@ -279,10 +279,10 @@ double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, FPTY
     for(b=0; b<bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
 		int k = bp->nz-1;
-		double x = bp->inside.x;
-		double y = bp->inside.y;
-		double vol = bp->volume[k];
-		double wvol = bp->area*bm->dt*tsEvalXY(ts,id,bm->hd.t,x,y)*scale;
+		FPTYPE x = bp->inside.x;
+		FPTYPE y = bp->inside.y;
+		FPTYPE vol = bp->volume[k];
+		FPTYPE wvol = bp->area*bm->dt*tsEvalXY(ts,id,bm->hd.t,x,y)*scale;
 		int n;
 
 		/* Skip boundary boxes */
@@ -323,7 +323,7 @@ void sourcesink_init(MSEBoxModel *bm)
 	readPointSourceSink
 		(
 			bm->forceIfname,	// input force file reference
-			bm->hd.t_units,		// Time units to be unsed to time series
+			bm->hd.t_units,		// Time units to be used to time series
 			&bm->pss,			// array of PointSourceSink structures
 			&bm->npss,			// Returned number of point sources/sinks
 			NULL,				// model data
@@ -518,7 +518,7 @@ FILE * initInputsFile(MSEBoxModel *bm)
     return(fp);
 }
 
-void writeInputs(FILE *fp, MSEBoxModel *bm, double *inp)
+void writeInputs(FILE *fp, MSEBoxModel *bm, FPTYPE *inp)
 {
     int n = 0;
 

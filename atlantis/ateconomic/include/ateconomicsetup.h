@@ -24,7 +24,7 @@ Modelling variables for control of processes within the model
 
 int	flaglbs;
 
-double ****friendship_netwk = 0, ****pi = 0, ****RegCatch = 0, ***linearPI = 0, ***prop_tow_time = 0,
+FPTYPE ****friendship_netwk = 0, ****pi = 0, ****RegCatch = 0, ***linearPI = 0, ***prop_tow_time = 0,
 	***net_return = 0, **tot_marg_rent = 0, **totland = 0, **tot_cumcatch = 0, **quota_left = 0,
 	*ax = 0, *bx = 0, *cx = 0, *portweight = 0, *maxTargetCatch = 0, *all_pi = 0, *max_demand = 0,
 	*any2spare = 0,	*old_effort, *new_effort, *orig_pi = 0, *raw_pi = 0, *tradeable_quota = 0;
@@ -32,7 +32,7 @@ double ****friendship_netwk = 0, ****pi = 0, ****RegCatch = 0, ***linearPI = 0, 
 int **boats_free = 0, **boats_new = 0, *best_subfleet = 0, *tempTarget = 0, *redo_effort = 0;
 
 /* Initialisation arrays - for paramater readins then they are freed */
-double
+FPTYPE
 	/**GVP_ecoeffti = 0, *RevLand_ecoeffti = 0, *Revenue_ecoeffti = 0, *Cost_ecoeffti = 0,
 	*Cash_ecoeffti = 0, *Invest_ecoeffti = 0, *CapUtil_ecoeffti = 0, *LeaseQ_ecoeffti = 0,
 	*SaleQ_ecoeffti = 0, *TradeQ_ecoeffti = 0, *CostTon_ecoeffti = 0,

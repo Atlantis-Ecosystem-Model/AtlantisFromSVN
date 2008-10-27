@@ -145,8 +145,8 @@ void setUpEntryNames(MSEBoxModel *bm)
 void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 {
 	char   economicsfile[120];
-	double this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0;
-	double divnumhr = 1.0 / 24.0;
+	FPTYPE this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0;
+	FPTYPE divnumhr = 1.0 / 24.0;
 	int i = 0, b = 0, nf = 0, ns = 0, porti = 0, home_port = 0, mth = 0, sp = 0, spp_id = 0, quitcheck = 0, in_quota = 0,
 		trade_sp = 0;
 	int maxmonth = 12;
@@ -172,7 +172,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 
 	/* Build global vectors ******************************************************************
-	Using sjwlib routines for doubles and ints but spell it out in standard c for Name case */
+	Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
 	strcpy(economicsfile, bm->econprmIfname);
 
 	// Build the converted filename
@@ -726,7 +726,7 @@ void setPortIndxNameID(MSEBoxModel *bm)
 void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, month = 0, spp_id = 0;
-	double rent_scale = 0, tot_cash = 0;
+	FPTYPE rent_scale = 0, tot_cash = 0;
 
 	for(month=0; month<12; month++){
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -912,154 +912,154 @@ void FreeEconParamArrays(MSEBoxModel *bm)
 {
 	/* Free Dan Holland model parameters */
 	if(!bm->MultiPlanEffort){
-		d_free1d(midwcCEP_betarevi);
-		d_free1d(jigCEP_betarevi);
-		d_free1d(midwcFP_betarevi);
-		d_free1d(dredgeBFS_betarevi);
-		d_free1d(netFD_betarevi);
-		d_free1d(netSH_betarevi);
-		d_free1d(plineFVO_betarevi);
-		d_free1d(pseineFVO_betarevi);
-		d_free1d(pseineFP_betarevi);
-		d_free1d(trapBMS_betarevi);
-		d_free1d(trapFD_betarevi);
-		d_free1d(dtrawlBMS_betarevi);
-		d_free1d(dtrawlCEP_betarevi);
-		d_free1d(dtrawlFD_betarevi);
-		d_free1d(dtrawlFDB_betarevi);
-		d_free1d(dtrawlFDO_betarevi);
-		d_free1d(midwcFD_betarevi);
-		d_free1d(dseineFDB_betarevi);
-		d_free1d(dlineFD_betarevi);
-		d_free1d(dlineFVS_betarevi);
-		d_free1d(dlineSH_betarevi);
-		d_free1d(diveBG_betarevi);
-		d_free1d(pseineFVS_betarevi);
-		d_free1d(cullPIN_betarevi);
-		d_free1d(recfish_betarevi);
-		d_free1d(ptrawlPWN_betarevi);
-		d_free1d(dtrawlFBP_betarevi);
-		d_free1d(midwcZL_betarevi);
-		d_free1d(trapFDE_betarevi);
-		d_free1d(dlineFDE_betarevi);
-		d_free1d(netFDE_betarevi);
-		d_free1d(midwcPWN_betarevi);
-		d_free1d(mowMA_betarevi);
+		free1d(midwcCEP_betarevi);
+		free1d(jigCEP_betarevi);
+		free1d(midwcFP_betarevi);
+		free1d(dredgeBFS_betarevi);
+		free1d(netFD_betarevi);
+		free1d(netSH_betarevi);
+		free1d(plineFVO_betarevi);
+		free1d(pseineFVO_betarevi);
+		free1d(pseineFP_betarevi);
+		free1d(trapBMS_betarevi);
+		free1d(trapFD_betarevi);
+		free1d(dtrawlBMS_betarevi);
+		free1d(dtrawlCEP_betarevi);
+		free1d(dtrawlFD_betarevi);
+		free1d(dtrawlFDB_betarevi);
+		free1d(dtrawlFDO_betarevi);
+		free1d(midwcFD_betarevi);
+		free1d(dseineFDB_betarevi);
+		free1d(dlineFD_betarevi);
+		free1d(dlineFVS_betarevi);
+		free1d(dlineSH_betarevi);
+		free1d(diveBG_betarevi);
+		free1d(pseineFVS_betarevi);
+		free1d(cullPIN_betarevi);
+		free1d(recfish_betarevi);
+		free1d(ptrawlPWN_betarevi);
+		free1d(dtrawlFBP_betarevi);
+		free1d(midwcZL_betarevi);
+		free1d(trapFDE_betarevi);
+		free1d(dlineFDE_betarevi);
+		free1d(netFDE_betarevi);
+		free1d(midwcPWN_betarevi);
+		free1d(mowMA_betarevi);
 
-		d_free1d(midwcCEP_minprobi);
-		d_free1d(jigCEP_minprobi);
-		d_free1d(midwcFP_minprobi);
-		d_free1d(dredgeBFS_minprobi);
-		d_free1d(netFD_minprobi);
-		d_free1d(netSH_minprobi);
-		d_free1d(plineFVO_minprobi);
-		d_free1d(pseineFVO_minprobi);
-		d_free1d(pseineFP_minprobi);
-		d_free1d(trapBMS_minprobi);
-		d_free1d(trapFD_minprobi);
-		d_free1d(dtrawlBMS_minprobi);
-		d_free1d(dtrawlCEP_minprobi);
-		d_free1d(dtrawlFD_minprobi);
-		d_free1d(dtrawlFDB_minprobi);
-		d_free1d(dtrawlFDO_minprobi);
-		d_free1d(midwcFD_minprobi);
-		d_free1d(dseineFDB_minprobi);
-		d_free1d(dlineFD_minprobi);
-		d_free1d(dlineFVS_minprobi);
-		d_free1d(dlineSH_minprobi);
-		d_free1d(diveBG_minprobi);
-		d_free1d(pseineFVS_minprobi);
-		d_free1d(cullPIN_minprobi);
-		d_free1d(recfish_minprobi);
-		d_free1d(ptrawlPWN_minprobi);
-		d_free1d(dtrawlFBP_minprobi);
-		d_free1d(midwcZL_minprobi);
-		d_free1d(trapFDE_minprobi);
-		d_free1d(dlineFDE_minprobi);
-		d_free1d(netFDE_minprobi);
-		d_free1d(midwcPWN_minprobi);
-		d_free1d(mowMA_minprobi);
+		free1d(midwcCEP_minprobi);
+		free1d(jigCEP_minprobi);
+		free1d(midwcFP_minprobi);
+		free1d(dredgeBFS_minprobi);
+		free1d(netFD_minprobi);
+		free1d(netSH_minprobi);
+		free1d(plineFVO_minprobi);
+		free1d(pseineFVO_minprobi);
+		free1d(pseineFP_minprobi);
+		free1d(trapBMS_minprobi);
+		free1d(trapFD_minprobi);
+		free1d(dtrawlBMS_minprobi);
+		free1d(dtrawlCEP_minprobi);
+		free1d(dtrawlFD_minprobi);
+		free1d(dtrawlFDB_minprobi);
+		free1d(dtrawlFDO_minprobi);
+		free1d(midwcFD_minprobi);
+		free1d(dseineFDB_minprobi);
+		free1d(dlineFD_minprobi);
+		free1d(dlineFVS_minprobi);
+		free1d(dlineSH_minprobi);
+		free1d(diveBG_minprobi);
+		free1d(pseineFVS_minprobi);
+		free1d(cullPIN_minprobi);
+		free1d(recfish_minprobi);
+		free1d(ptrawlPWN_minprobi);
+		free1d(dtrawlFBP_minprobi);
+		free1d(midwcZL_minprobi);
+		free1d(trapFDE_minprobi);
+		free1d(dlineFDE_minprobi);
+		free1d(netFDE_minprobi);
+		free1d(midwcPWN_minprobi);
+		free1d(mowMA_minprobi);
 
-		d_free1d(TowTimemidwcCEPi);
-		d_free1d(TowTimejigCEPi);
-		d_free1d(TowTimemidwcFPi);
-		d_free1d(TowTimedredgeBFSi);
-		d_free1d(TowTimenetFDi);
-		d_free1d(TowTimenetSHi);
-		d_free1d(TowTimeplineFVOi);
-		d_free1d(TowTimepseineFVOi);
-		d_free1d(TowTimepseineFPi);
-		d_free1d(TowTimetrapBMSi);
-		d_free1d(TowTimetrapFDi);
-		d_free1d(TowTimedtrawlBMSi);
-		d_free1d(TowTimedtrawlCEPi);
-		d_free1d(TowTimedtrawlFDi);
-		d_free1d(TowTimedtrawlFDBi);
-		d_free1d(TowTimedtrawlFDOi);
-		d_free1d(TowTimemidwcFDi);
-		d_free1d(TowTimedseineFDBi);
-		d_free1d(TowTimedlineFDi);
-		d_free1d(TowTimedlineFVSi);
-		d_free1d(TowTimedlineSHi);
-		d_free1d(TowTimediveBGi);
-		d_free1d(TowTimepseineFVSi);
-		d_free1d(TowTimecullPINi);
-		d_free1d(TowTimerecfishi);
-		d_free1d(TowTimeptrawlPWNi);
-		d_free1d(TowTimedtrawlFBPi);
-		d_free1d(TowTimemidwcZLi);
-		d_free1d(TowTimetrapFDEi);
-		d_free1d(TowTimedlineFDEi);
-		d_free1d(TowTimenetFDEi);
-		d_free1d(TowTimemidwcPWNi);
-		d_free1d(TowTimemowMAi);
+		free1d(TowTimemidwcCEPi);
+		free1d(TowTimejigCEPi);
+		free1d(TowTimemidwcFPi);
+		free1d(TowTimedredgeBFSi);
+		free1d(TowTimenetFDi);
+		free1d(TowTimenetSHi);
+		free1d(TowTimeplineFVOi);
+		free1d(TowTimepseineFVOi);
+		free1d(TowTimepseineFPi);
+		free1d(TowTimetrapBMSi);
+		free1d(TowTimetrapFDi);
+		free1d(TowTimedtrawlBMSi);
+		free1d(TowTimedtrawlCEPi);
+		free1d(TowTimedtrawlFDi);
+		free1d(TowTimedtrawlFDBi);
+		free1d(TowTimedtrawlFDOi);
+		free1d(TowTimemidwcFDi);
+		free1d(TowTimedseineFDBi);
+		free1d(TowTimedlineFDi);
+		free1d(TowTimedlineFVSi);
+		free1d(TowTimedlineSHi);
+		free1d(TowTimediveBGi);
+		free1d(TowTimepseineFVSi);
+		free1d(TowTimecullPINi);
+		free1d(TowTimerecfishi);
+		free1d(TowTimeptrawlPWNi);
+		free1d(TowTimedtrawlFBPi);
+		free1d(TowTimemidwcZLi);
+		free1d(TowTimetrapFDEi);
+		free1d(TowTimedlineFDEi);
+		free1d(TowTimenetFDEi);
+		free1d(TowTimemidwcPWNi);
+		free1d(TowTimemowMAi);
 
-		d_free1d(ECONexpriceFPSi);
-		d_free1d(ECONexpriceFPLi);
-		d_free1d(ECONexpriceFPOi);
-		d_free1d(ECONexpriceFVSi);
-		d_free1d(ECONexpriceFVDi);
-		d_free1d(ECONexpriceFVVi);
-		d_free1d(ECONexpriceFVTi);
-		d_free1d(ECONexpriceFMMi);
-		d_free1d(ECONexpriceFMNi);
-		d_free1d(ECONexpriceFDSi);
-		d_free1d(ECONexpriceFDDi);
-		d_free1d(ECONexpriceFDBi);
-		d_free1d(ECONexpriceSHBi);
-		d_free1d(ECONexpriceFDCi);
-		d_free1d(ECONexpriceFDOi);
-		d_free1d(ECONexpriceFDPi);
-		d_free1d(ECONexpriceFDMi);
-		d_free1d(ECONexpriceFVOi);
-		d_free1d(ECONexpriceSHDi);
-		d_free1d(ECONexpriceSHCi);
-		d_free1d(ECONexpriceSHPi);
-		d_free1d(ECONexpriceSBi);
-		d_free1d(ECONexpricePINi);
-		d_free1d(ECONexpriceWHBi);
-		d_free1d(ECONexpriceWHTi);
-		d_free1d(ECONexpriceWHSi);
-		d_free1d(ECONexpriceBFSi);
-		d_free1d(ECONexpriceBFDi);
-		d_free1d(ECONexpriceBGi);
-		d_free1d(ECONexpriceBMSi);
-		d_free1d(ECONexpriceBMDi);
-		d_free1d(ECONexpriceBDi);
-		d_free1d(ECONexpriceMAi);
-		d_free1d(ECONexpriceZLi);
-		d_free1d(ECONexpricePWNi);
-		d_free1d(ECONexpriceBMLi);
-		d_free1d(ECONexpriceBFFi);
-		d_free1d(ECONexpriceFVBi);
-		d_free1d(ECONexpriceFDEi);
-		d_free1d(ECONexpriceFDFi);
-		d_free1d(ECONexpriceFBPi);
-		d_free1d(ECONexpriceSPi);
-		d_free1d(ECONexpriceSHRi);
-		d_free1d(ECONexpriceSSKi);
-		d_free1d(ECONexpriceWDGi);
-		d_free1d(ECONexpriceREPi);
+		free1d(ECONexpriceFPSi);
+		free1d(ECONexpriceFPLi);
+		free1d(ECONexpriceFPOi);
+		free1d(ECONexpriceFVSi);
+		free1d(ECONexpriceFVDi);
+		free1d(ECONexpriceFVVi);
+		free1d(ECONexpriceFVTi);
+		free1d(ECONexpriceFMMi);
+		free1d(ECONexpriceFMNi);
+		free1d(ECONexpriceFDSi);
+		free1d(ECONexpriceFDDi);
+		free1d(ECONexpriceFDBi);
+		free1d(ECONexpriceSHBi);
+		free1d(ECONexpriceFDCi);
+		free1d(ECONexpriceFDOi);
+		free1d(ECONexpriceFDPi);
+		free1d(ECONexpriceFDMi);
+		free1d(ECONexpriceFVOi);
+		free1d(ECONexpriceSHDi);
+		free1d(ECONexpriceSHCi);
+		free1d(ECONexpriceSHPi);
+		free1d(ECONexpriceSBi);
+		free1d(ECONexpricePINi);
+		free1d(ECONexpriceWHBi);
+		free1d(ECONexpriceWHTi);
+		free1d(ECONexpriceWHSi);
+		free1d(ECONexpriceBFSi);
+		free1d(ECONexpriceBFDi);
+		free1d(ECONexpriceBGi);
+		free1d(ECONexpriceBMSi);
+		free1d(ECONexpriceBMDi);
+		free1d(ECONexpriceBDi);
+		free1d(ECONexpriceMAi);
+		free1d(ECONexpriceZLi);
+		free1d(ECONexpricePWNi);
+		free1d(ECONexpriceBMLi);
+		free1d(ECONexpriceBFFi);
+		free1d(ECONexpriceFVBi);
+		free1d(ECONexpriceFDEi);
+		free1d(ECONexpriceFDFi);
+		free1d(ECONexpriceFBPi);
+		free1d(ECONexpriceSPi);
+		free1d(ECONexpriceSHRi);
+		free1d(ECONexpriceSSKi);
+		free1d(ECONexpriceWDGi);
+		free1d(ECONexpriceREPi);
 	}
 
 	return;
@@ -1077,9 +1077,9 @@ void FreeEconParamArrays(MSEBoxModel *bm)
  *  @return returned value of the parameter, or 0.0 if it's not found.
  *
  *****************************************************************************/
-double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valueName)
+FPTYPE  readEconValue(int localecotest, FILE *infile, int entry_type, char *valueName)
 {
-    double	value = 0, base = 0, diff = 0;
+    FPTYPE	value = 0, base = 0, diff = 0;
     char	ch,  buf[200], seps[] = " ,\t\n";
     char	*varstr, *valuestr;
     int		buflen = 200;
@@ -1098,7 +1098,7 @@ double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valu
 			valuestr = strtok( NULL, seps);
 			if (localecotest > 2)
 				printf("Economics parameter: %s = %s\n", varstr, valuestr);
- 			value = (double) atof(valuestr);
+ 			value = (FPTYPE) atof(valuestr);
 
 			if ((value < 0.0) && (entry_type > no_checking) )
 				quit("Error: Parameter %s with an invalid value: %e\n",varstr, value);
@@ -1115,14 +1115,14 @@ double  readEconValue(int localecotest, FILE *infile, int entry_type, char *valu
 			case proportion_check:
 				/* value must be between 0 and 1 */
 				if(value < 0.0 && value > 1.0)
-					quit("Error: flag %s must be between 0 and 1 (currently %f)\n", valueName, value);
+					quit("Error: flag %s must be between 0 and 1 (currently %e)\n", valueName, value);
 				break;
 			case integer_check:
 				/* value must be an integer */
 				base = floor(value);
 				diff = fabs(base - value);
 				if(diff > 0)
-					quit("Error: %s must be an integer value (currently %f)\n", valueName, value);
+					quit("Error: %s must be an integer value (currently %e)\n", valueName, value);
 				break;
 			default:
 				quit("Error: entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (entry type 3 only makes sense for arrays as it is a sum check, no use for single values)\n", entry_type, valueName);
@@ -1512,27 +1512,27 @@ void freeEconomic(MSEBoxModel *bm)
 
 	printf("Freeing assessment specific arrays\n");
 
-	d_free1d(all_pi);
-	d_free1d(any2spare);
-	d_free1d(ax);
+	free1d(all_pi);
+	free1d(any2spare);
+	free1d(ax);
 	i_free1d(best_subfleet);
 	i_free2d(boats_free);
-	d_free1d(bx);
-	d_free1d(cx);
-	d_free1d(maxTargetCatch);
-	d_free1d(max_demand);
-	d_free3d(net_return);
-	d_free1d(new_effort);
-	d_free1d(old_effort);
-	d_free1d(orig_pi);
-	d_free4d(pi);
-	d_free1d(portweight);
-	d_free3d(prop_tow_time);
-	d_free1d(raw_pi);
+	free1d(bx);
+	free1d(cx);
+	free1d(maxTargetCatch);
+	free1d(max_demand);
+	free3d(net_return);
+	free1d(new_effort);
+	free1d(old_effort);
+	free1d(orig_pi);
+	free4d(pi);
+	free1d(portweight);
+	free3d(prop_tow_time);
+	free1d(raw_pi);
 	i_free1d(redo_effort);
 	i_free1d(tempTarget);
-	d_free1d(tradeable_quota);
-	d_free2d(tot_marg_rent);
+	free1d(tradeable_quota);
+	free2d(tot_marg_rent);
 
 	return;
 }

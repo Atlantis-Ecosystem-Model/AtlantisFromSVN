@@ -12,27 +12,27 @@ typedef struct
 {
 	/* Link parameters */
     int refresh;
-	double numdt;
+	FPTYPE numdt;
 	int ingroup;
 	int outgroup;
 	int io_nrow;
 	int io_ncol;
-	double cumday;
-	double EwEdt;
+	FPTYPE cumday;
+	FPTYPE EwEdt;
 	int timehandling;
 	int spacehandling;
-	double ulx;
-	double uly;
-	double ullat;
-	double ullong;
-	double ulref;
-	double io_area;	
+	FPTYPE ulx;
+	FPTYPE uly;
+	FPTYPE ullat;
+	FPTYPE ullong;
+	FPTYPE ulref;
+	FPTYPE io_area;	
 }convertPRMSStruct;
 
 typedef struct {
 	char 		*parameterName;
-	double 		**values;
-	double 		**area;
+	FPTYPE 		**values;
+	FPTYPE 		**area;
 	DATA_TYPES 	dataType;	
 
 }LinkTransportStruct;

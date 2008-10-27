@@ -78,7 +78,7 @@ char *t_units,
 PointSourceSink **pss,
 int *np,
 void *model_data,		/* Data for xyzijk and trI */
-int (*xyzijk) (void *, double, double, double, int *, int *, int *),
+int (*xyzijk) (void *, FPTYPE, FPTYPE, FPTYPE, int *, int *, int *),
 int (*trI) (void *, char *)
 )
 {
@@ -169,7 +169,7 @@ int (*trI) (void *, char *)
 }
 
 void
-locatePointSourceSink(PointSourceSink *p, double t)
+locatePointSourceSink(PointSourceSink *p, FPTYPE t)
 {
     /* Check if the source/sink has a time varying location */
     if( p->loc == NULL )
@@ -196,7 +196,7 @@ parse_location( PointSourceSink *p, char *line)
     p->loc = NULL;
 
     /* Time independent, range of z values */
-    if( sscanf(line,"%lf %lf %lf %lf",&p->x,&p->y,&p->zlow,&p->zhigh) == 4 ) {
+    if( sscanf(line,"%lf %lf %lfe %lf",&p->x,&p->y,&p->zlow,&p->zhigh) == 4 ) {
         if( p->zlow >= p->zhigh )
 	    quit("readPointSourceSink: %s has bad z range (must be low then high)\n",p->name);
 	p->z = (p->zlow+p->zhigh)/2;

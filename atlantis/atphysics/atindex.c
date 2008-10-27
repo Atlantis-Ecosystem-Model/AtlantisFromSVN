@@ -2,18 +2,18 @@
 \file
 \brief Routines to find various indices in Box Model.
     File:           atindex.c
-    
+
     Created:        Wed Dec 14 11:10:38 EST 1994
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines to find various indices in Box Model.
-    
+
     Arguments:      See routines below
 
     Returns:        int index value if index is found, or -1 if not found
-    
+
     Revisions:      8/8/2004 EA Fulton
 					Ported across the code from the southeast (sephys) model
 
@@ -22,11 +22,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
-					
+					FPTYPE blahblah;
+
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -45,8 +45,8 @@ without knowing details of box structure etc.
 
 /* Static pointer to box model */
 /*TODO: Remove global box reference */
-/*TODO: Functions should return once index is found , not complete the loop. Check with beth that 
-you don't need to find the last matching value. Thats teh only reason why you wouldn't return once match found. 
+/*TODO: Functions should return once index is found , not complete the loop. Check with beth that
+you don't need to find the last matching value. Thats teh only reason why you wouldn't return once match found.
 If this is the case a comment should be added to indicate that not returning is a decision not a bug. */
 MSEBoxModel *this_bm = NULL;
 
@@ -62,7 +62,7 @@ int ext_trIndex(void *dummy, char *name)
     return( trIndex(this_bm->tinfo, this_bm->ntracer, name) );
 }
 
-int ext_xyztoijk(void *dummy, double x, double y, double z, int *i, int *j, int *k)
+int ext_xyztoijk(void *dummy, FPTYPE x, FPTYPE y, FPTYPE z, int *i, int *j, int *k)
 {
     int b = 0;
     int kk = 0;
@@ -71,6 +71,8 @@ int ext_xyztoijk(void *dummy, double x, double y, double z, int *i, int *j, int 
 		quit("ext_xyztoijk: NULL box model pointer\n");
 
     b = xytobox(x, y, this_bm);
+
+
     kk = wczbtok(z, &this_bm->boxes[b]);
 
 	if( b < 0 || kk < 0 ){
@@ -168,7 +170,7 @@ Routine to find box index from point location
     @param x    - x coordinate of point
     @param y    - y coordinate of point
 *********************************************************************/
-int xytobox(double x, double y, MSEBoxModel *bm)
+int xytobox(FPTYPE x, FPTYPE y, MSEBoxModel *bm)
 {
     int i = 0;
     int index = 0;
@@ -191,7 +193,7 @@ and box number.
 
     @param z    - z coordinate of point
 *********************************************************************/
-int wczbtok(double z, Box *bp)
+int wczbtok(FPTYPE z, Box *bp)
 {
     int k = 0;
     int index = -1;
@@ -218,7 +220,7 @@ int wczbtok(double z, Box *bp)
  Routine that returns the wc surface for a specified box.
 
 *********************************************************************/
-double wcsurface(Box *bp)
+FPTYPE wcsurface(Box *bp)
 {
     return(bp->gridz[0]);
 }
@@ -228,7 +230,7 @@ double wcsurface(Box *bp)
  Routine that returns the wc bottom for a specified box.
 
 *********************************************************************/
-double wcbottom(Box *bp)
+FPTYPE wcbottom(Box *bp)
 {
     return(bp->gridz[bp->nz]);
 }
@@ -240,7 +242,7 @@ and box number.
 
    @param z    - z coordinate of point
 *********************************************************************/
-int sedzbtok(double z, Box *bp)
+int sedzbtok(FPTYPE z, Box *bp)
 {
     int k = 0;
     int index = 0;
@@ -258,7 +260,7 @@ int sedzbtok(double z, Box *bp)
  Routine that returns the sediment surface for a specified box.
 
 *********************************************************************/
-double sedsurface(Box *bp)
+FPTYPE sedsurface(Box *bp)
 {
     return(bp->sm.gridz[bp->sm.topk]);
 }
@@ -268,7 +270,7 @@ double sedsurface(Box *bp)
  Routine that returns the sediment bottom for a specified box.
 
 *********************************************************************/
-double sedbottom(Box *bp)
+FPTYPE sedbottom(Box *bp)
 {
     return(bp->sm.gridz[bp->sm.nz]);
 }

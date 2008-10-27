@@ -26,7 +26,7 @@
 		    k  - decay rate
 		    dt - time step
 
-    Returns:        new concentration (double)
+    Returns:        new concentration (FPTYPE)
     
     Revisions:      none
 
@@ -36,6 +36,7 @@
 
 #include <stdio.h>
 #include <math.h>
+#include <atlantisMem.h>
 
 /** Decay using a forward time step. Numerically, this is as follows:
   *
@@ -47,7 +48,7 @@ C(t+dt) = C(t)*(1-k*dt).
   * @param k decay rate
   * @param dt decay interval
   */
-double decay_forward(double c, double k, double dt)
+FPTYPE decay_forward(FPTYPE c, FPTYPE k, FPTYPE dt)
 {
     return( c*(1.0-k*dt) );
 }
@@ -62,7 +63,7 @@ double decay_forward(double c, double k, double dt)
 \end{verbatim}
   * 
   */
-double decay_centered(double c, double k, double dt)
+FPTYPE decay_centered(FPTYPE c, FPTYPE k, FPTYPE dt)
 {
     return( c*(2.0-k*dt)/(2.0+k*dt) );
 }
@@ -76,7 +77,7 @@ C(t+dt) = ------ C(t)
 \end{verbatim}
   * 
   */
-double decay_backward(double c, double k, double dt)
+FPTYPE decay_backward(FPTYPE c, FPTYPE k, FPTYPE dt)
 {
     return( c/(1.0+k*dt) );
 }
@@ -88,11 +89,11 @@ C(t+dt) = C(t) exp(-k*dt)
 \end{verbatim}
   * 
   */
-double decay_exact(double c, double k, double dt)
+FPTYPE decay_exact(FPTYPE c, FPTYPE k, FPTYPE dt)
 {
-    static double last_kdt = 0.0;
-    static double v = 1.0;
-    double kdt = -k*dt;
+    static FPTYPE last_kdt = 0.0;
+    static FPTYPE v = 1.0;
+    FPTYPE kdt = -k*dt;
 
     if( kdt != last_kdt ) {
 	v = exp(kdt);

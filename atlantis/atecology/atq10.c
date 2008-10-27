@@ -47,12 +47,12 @@ not 2 as a special case.
  *
  *****************************************************************************/
 
-void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, 
-				   int clayer, double midpoint, int flagmodel, FILE *llogfp)
+void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, 
+				   int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp)
 {
 	int guild;
 	int sp = 0, sp_q10eff = 0;
-    double  current_temp = 0, Tcorr = 0, current_corr = 0;
+    FPTYPE  current_temp = 0, Tcorr = 0, current_corr = 0;
 
 	current_temp = 15.0;
 	TemperatureAtDepth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, &current_temp, llogfp);

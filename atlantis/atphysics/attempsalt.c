@@ -87,9 +87,10 @@ void get_temp(MSEBoxModel *bm)
 {
     long offset = 0;
     long tstepnum = bm->tsinput.tnextrec;
-	int i = 0, j = 0;
+	int i = 0, j = 0, k =0;
 	int totnz = bm->wcnz + bm->sednz;
-
+    FPINPUTTYPE *value;
+    FPINPUTTYPE ***array;
 
     ncopts = NC_VERBOSE | NC_FATAL;
 
@@ -104,8 +105,13 @@ void get_temp(MSEBoxModel *bm)
 		tstepnum = bm->tsinput.tnextrec;
     }
 
+
+    array = alloc3dInput(bm->wcnz, bm->nbox, min(bm->tsinput.tnbuf, bm->tsinput.tnstep-tstepnum));
+    value = alloc1dInput(bm->tsinput.tnbuf);
+
     /* Is the requested data already in the memory buffers? */
     if( tstepnum < bm->tsinput.tbufstart || tstepnum > bm->tsinput.tbufend ) {
+
 	/* Data must be read from file, so we might as well
 	 * read bm->tsinput.tnstep records, starting at the requested
 	 * record number (ensuring, of course, that we don't try
@@ -121,8 +127,15 @@ void get_temp(MSEBoxModel *bm)
 		count[1] = bm->nbox;
 		count[2] = bm->wcnz;
 
-		ncvarget(bm->tsinput.tempfid,bm->tsinput.tt_vid,start,count,bm->tsinput.ttbuf);
-		ncvarget(bm->tsinput.tempfid,bm->tsinput.temp_vid,start,count,bm->tsinput.tempbuf[0][0]);
+		ncvarget(bm->tsinput.tempfid,bm->tsinput.tt_vid,start,count,value);
+        for(i = 0; i < bm->tsinput.tnbuf; i++)
+            bm->tsinput.ttbuf[i] = value[i];
+
+		ncvarget(bm->tsinput.tempfid,bm->tsinput.temp_vid,start,count,array[0][0]);
+        for(i = 0; i < count[0]; i++)
+            for(j = 0; j < count[1]; j++)
+                for(k = 0; k < count[2]; k++)
+                    bm->tsinput.tempbuf[i][j][k] = array[i][j][k];
 
 		bm->tsinput.tbufstart = tstepnum;
 		bm->tsinput.tbufend = tstepnum + count[0] - 1;
@@ -148,6 +161,9 @@ void get_temp(MSEBoxModel *bm)
 		}
 	}
 
+    free3dInput(array);
+    free1dInput(value);
+
 }
 
 /* Routine to get the salinity data for this time step.
@@ -158,8 +174,11 @@ void get_salt(MSEBoxModel *bm)
 {
     long offset = 0;
     long sstepnum = bm->tsinput.snextrec;
-	int i = 0, j = 0;
+	int i = 0, j = 0, k = 0;
 	int totnz = bm->wcnz + bm->sednz;
+    FPINPUTTYPE *value;
+    FPINPUTTYPE ***array;
+
 
     ncopts = NC_VERBOSE | NC_FATAL;
 
@@ -173,6 +192,9 @@ void get_salt(MSEBoxModel *bm)
 		open_tempsalt(bm,0,bm->tsinput.saltfname);
 		sstepnum = bm->tsinput.snextrec;
     }
+
+    array = alloc3dInput(bm->wcnz, bm->nbox, min(bm->tsinput.snbuf, bm->tsinput.snstep-sstepnum));
+    value = alloc1dInput(bm->tsinput.snbuf);
 
     /* Is the requested data already in the memory buffers? */
     if( sstepnum < bm->tsinput.sbufstart || sstepnum > bm->tsinput.sbufend ) {
@@ -191,8 +213,16 @@ void get_salt(MSEBoxModel *bm)
 		count[1] = bm->nbox;
 		count[2] = bm->wcnz;
 
-		ncvarget(bm->tsinput.saltfid,bm->tsinput.st_vid,start,count,bm->tsinput.stbuf);
-		ncvarget(bm->tsinput.saltfid,bm->tsinput.salt_vid,start,count,bm->tsinput.saltbuf[0][0]);
+		ncvarget(bm->tsinput.saltfid,bm->tsinput.st_vid,start,count,value);
+        for(i = 0; i < bm->tsinput.tnbuf; i++)
+            bm->tsinput.stbuf[i] = value[i];
+
+		ncvarget(bm->tsinput.saltfid,bm->tsinput.salt_vid,start,count,array[0][0]);
+        for(i = 0; i < count[0]; i++)
+            for(j = 0; j < count[1]; j++)
+                for(k = 0; k < count[2]; k++)
+                    bm->tsinput.saltbuf[i][j][k] = array[i][j][k];
+
 
 		bm->tsinput.sbufstart = sstepnum;
 		bm->tsinput.sbufend = sstepnum + count[0] - 1;
@@ -239,6 +269,7 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
     char hdu[BMSLEN];
     char bmu[BMSLEN];
     long bytes = 0;
+    double value;
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE;
@@ -290,10 +321,11 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 			quit("open_tempsalt: Time units (%s) don't match model time units (%s)\n",hdu,bmu);
 
 		ncattinq(bm->tsinput.tempfid,bm->tsinput.tt_vid,"dt",&daty,&len);
-		if( nctypelen(daty) != sizeof(bm->tsinput.tdt) )
+		if( nctypelen(daty) != sizeof(FPINPUTTYPE) )
 			quit("open_tempsalt: temperature dt attribute wrong type\n");
 
-		ncattget(bm->tsinput.tempfid,bm->tsinput.tt_vid,"dt",&bm->tsinput.tdt);
+		ncattget(bm->tsinput.tempfid,bm->tsinput.tt_vid,"dt",&value);
+        bm->tsinput.tdt = (FPTYPE)value;
 		if( bm->tsinput.tdt <= 0.0 )
 		quit("open_tempsalt: temperature dt attribute must have positive value\n");
 
@@ -307,7 +339,7 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 
 		/* Check variable types and dimensions */
 		ncvarinq(bm->tsinput.tempfid,bm->tsinput.temp_vid,NULL,&daty,&ndims,dims,&natts);
-		if( nctypelen(daty) != sizeof(FPTYPE) )
+		if( nctypelen(daty) != sizeof(FPINPUTTYPE) )
 			quit("open_tempsalt: Type of temperature variable doesn't match model\n");
 		if( ndims != 3 || dims[0] != bm->tsinput.tt_did || dims[1] != bm->tsinput.tb_did ||
 			dims[2] != bm->tsinput.tz_did)
@@ -321,17 +353,8 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 		if( bm->tsinput.tnbuf < 1 ) bm->tsinput.tnbuf = 1;
 
 		/* Allocate memory for data buffers */
-		bm->tsinput.ttbuf = d_alloc1d(bm->tsinput.tnbuf);
-		switch( sizeof(FPTYPE) ) {
-		case sizeof(float):
-			bm->tsinput.tempbuf = (FPTYPE ***)f_alloc3d(bm->wcnz,bm->nbox,bm->tsinput.tnbuf);
-			break;
-		case sizeof(double):
-			bm->tsinput.tempbuf = (FPTYPE ***)d_alloc3d(bm->wcnz,bm->nbox,bm->tsinput.tnbuf);
-			break;
-		default:
-			quit("open_tempsalt: Unknown size for FPTYPE\n");
-		}
+		bm->tsinput.ttbuf = alloc1d(bm->tsinput.tnbuf);
+		bm->tsinput.tempbuf = (FPTYPE ***)alloc3d(bm->wcnz,bm->nbox,bm->tsinput.tnbuf);
 
 		/* Signify that buffers are empty */
 		bm->tsinput.tbufstart = -1;
@@ -389,10 +412,11 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 			quit("open_tempsalt: Time units (%s) don't match model time units (%s)\n",hdu,bmu);
 
 		ncattinq(bm->tsinput.saltfid,bm->tsinput.st_vid,"dt",&daty,&len);
-		if( nctypelen(daty) != sizeof(bm->tsinput.sdt) )
+		if( nctypelen(daty) != sizeof(FPINPUTTYPE))
 			quit("open_tempsalt: salinity dt attribute wrong type\n");
 
-		ncattget(bm->tsinput.saltfid,bm->tsinput.st_vid,"dt",&bm->tsinput.sdt);
+		ncattget(bm->tsinput.saltfid,bm->tsinput.st_vid,"dt",&value);
+        bm->tsinput.sdt = value;
 		if( bm->tsinput.sdt <= 0.0 )
 			quit("open_tempsalt: salinity dt attribute must have positive value\n");
 
@@ -406,7 +430,7 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 
 		/* Check variable types and dimensions */
 		ncvarinq(bm->tsinput.saltfid,bm->tsinput.salt_vid,NULL,&daty,&ndims,dims,&natts);
-		if( nctypelen(daty) != sizeof(FPTYPE) )
+		if( nctypelen(daty) != sizeof(FPINPUTTYPE) )
 			quit("open_tempsalt: Type of salinity variable doesn't match model\n");
 		if( ndims != 3 || dims[0] != bm->tsinput.st_did || dims[1] != bm->tsinput.sb_did ||
 			dims[2] != bm->tsinput.sz_did)
@@ -420,17 +444,9 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 		if( bm->tsinput.snbuf < 1 ) bm->tsinput.snbuf = 1;
 
 		/* Allocate memory for data buffers */
-		bm->tsinput.stbuf = d_alloc1d(bm->tsinput.snbuf);
-		switch( sizeof(FPTYPE) ) {
-		case sizeof(float):
-			bm->tsinput.saltbuf = (FPTYPE ***)f_alloc3d(bm->wcnz,bm->nbox,bm->tsinput.snbuf);
-			break;
-		case sizeof(double):
-			bm->tsinput.saltbuf = (FPTYPE ***)d_alloc3d(bm->wcnz,bm->nbox,bm->tsinput.snbuf);
-			break;
-		default:
-			quit("open_tempsalt: Unknown size for FPTYPE\n");
-		}
+		bm->tsinput.stbuf = alloc1d(bm->tsinput.snbuf);
+		bm->tsinput.saltbuf = (FPTYPE ***)alloc3d(bm->wcnz,bm->nbox,bm->tsinput.snbuf);
+
 
 		/* Signify that buffers are empty */
 		bm->tsinput.sbufstart = -1;
@@ -453,17 +469,9 @@ void close_tempsalt(MSEBoxModel *bm, int index)
 		bm->tsinput.tempfid = -1;
 
 		/* Free buffers */
-		d_free1d(bm->tsinput.ttbuf);
-		switch( sizeof(FPTYPE) ) {
-		case sizeof(float):
-			f_free3d((float ***)bm->tsinput.tempbuf);
-			break;
-		case sizeof(double):
-			d_free3d((double ***)bm->tsinput.tempbuf);
-			break;
-		default:
-			quit("close_tempsalt: Unknown size for FPTYPE\n");
-		}
+		free1d(bm->tsinput.ttbuf);
+		free3d((FPTYPE ***)bm->tsinput.tempbuf);
+
 
 		bm->tsinput.ttbuf = NULL;
 		bm->tsinput.tempbuf = NULL;
@@ -474,17 +482,9 @@ void close_tempsalt(MSEBoxModel *bm, int index)
 		bm->tsinput.saltfid = -1;
 
 		/* Free buffers */
-		d_free1d(bm->tsinput.stbuf);
-		switch( sizeof(FPTYPE) ) {
-		case sizeof(float):
-			f_free3d((float ***)bm->tsinput.saltbuf);
-			break;
-		case sizeof(double):
-			d_free3d((double ***)bm->tsinput.saltbuf);
-			break;
-		default:
-			quit("close_tempsalt: Unknown size for FPTYPE\n");
-		}
+		free1d(bm->tsinput.stbuf);
+		free3d((FPTYPE ***)bm->tsinput.saltbuf);
+
 
 		bm->tsinput.stbuf = NULL;
 		bm->tsinput.saltbuf = NULL;
@@ -496,33 +496,35 @@ void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwc)
 {
     int b = 0;
     int k = 0;
-    double tleft = bm->dt;
+    FPTYPE tleft = bm->dt;
 
+    printf("tleft = %e\n",tleft);
 	if( verbose )
 		fprintf(stderr,"Entering temperatureBM\n");
 
     /* Loop while more time remains in this transport time step */
     while( tleft > 0 ) {
-	double dt;
+    	FPTYPE dt;
 
-	/* Get more temperature data if necessary */
-	if( bm->tsinput.ttleft <= 0 )
-	    get_temp(bm);
+    	/* Get more temperature data if necessary */
+    	if( bm->tsinput.ttleft <= 0 )
+    	    get_temp(bm);
 
-	/* Calculate time step allowed */
+    	/* Calculate time step allowed */
         dt = min(tleft, bm->tsinput.ttleft);
 
-	/* Loop over each box to check temperatures */
-	for(b=0; b<bm->nbox; b++) {
-	    Box *bp = &bm->boxes[b];
-	    /* Loop through water column */
-	    for(k=0; k<bp->nz; k++) {
-			newwc[b][k][bm->tempid] = bm->tsinput.degC[b][k];
-	    }
-	}
+    	/* Loop over each box to check temperatures */
+    	for(b=0; b<bm->nbox; b++) {
+    	    Box *bp = &bm->boxes[b];
+    	    /* Loop through water column */
+    	    for(k=0; k<bp->nz; k++) {
+    			newwc[b][k][bm->tempid] = bm->tsinput.degC[b][k];
+    	    }
+    	}
 
-	bm->tsinput.ttleft -= dt;
-    tleft -= dt;
+    	bm->tsinput.ttleft -= dt;
+        tleft -= dt;
+
 
 	}
 
@@ -539,14 +541,14 @@ void salinityBM(MSEBoxModel *bm, FPTYPE ***newwc)
 {
     int b = 0;
     int k = 0;
-    double tleft = bm->dt;
+    FPTYPE tleft = bm->dt;
 
 	if( verbose )
 		fprintf(stderr,"Entering salinityBM\n");
 
     /* Loop while more time remains in this transport time step */
     while( tleft > 0 ) {
-	double dt;
+	FPTYPE dt;
 
 	/* Get more temperature data if necessary */
 	if( bm->tsinput.stleft <= 0 )

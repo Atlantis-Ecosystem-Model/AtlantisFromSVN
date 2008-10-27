@@ -60,8 +60,8 @@ LINK_DATA_ENTRIES link_data_entries;
 
 /* Array definitions */
 char **ExportName;
-//double ****ExportArray;
-//double ****ImportArray;
+//FPTYPE ****ExportArray;
+//FPTYPE ****ImportArray;
 
 /* Routine prototypes */
 int GetArrays(MSEBoxModel *bm);

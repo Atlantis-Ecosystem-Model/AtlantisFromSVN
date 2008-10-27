@@ -8,8 +8,8 @@
  *              21/9/2004 Created atlog.h from the mselog.h file.
  */
 /***********************************************************************************/
-
+#include <atlantisMem.h>
 /* General useage subroutine prototypes */
-double lognorm_distrib(double mu, double sigma, double x_b);
-double logx_result(double mu, double sigma);
-double MichMent(double x, double m);
+FPTYPE lognorm_distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b);
+FPTYPE logx_result(FPTYPE mu, FPTYPE sigma);
+FPTYPE MichMent(FPTYPE x, FPTYPE m);

@@ -72,7 +72,7 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 {
 	int porti = 0, nf = 0, ns = 0, home_port = 0, flagfishhere = 0, flagchangePOP = 0, POP_num_changes = 0, i = 0, 
 		now_change = 0, past_change = 0;
-	double POP_active_scale = 0, pop_num = 0, end_date = 0, POPmultA = 0, POPmultB = 0, POPstart = 0, 
+	FPTYPE POP_active_scale = 0, pop_num = 0, end_date = 0, POPmultA = 0, POPmultB = 0, POPstart = 0, 
 		POPperiod = 0, POP_scale = 0;
 
 	flagfishhere = 0;
@@ -174,7 +174,7 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
  *****************************************************************************/
 void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 {
-	double max_marg_rent = 0, tot_net_return1 = 0, avg_net_return1 = 0,
+	FPTYPE max_marg_rent = 0, tot_net_return1 = 0, avg_net_return1 = 0,
 		final_net_return1 = 0, resale1 = 0, crew_size = 0, final_VNR1 = 0, p_decom = 0, switch_cost = 0, p_md = 0,
 		p_switch = 0, rndnum = 0, totportweight = 0, totmarketwgt = 0, marketwgt = 0, rndnum2 = 0, step2 = 0,
 		new_cost = 0, p_new = 0, overshot = 0, months_of_debt = 0, bank_vault = 0, prop_buyback = 0, final_VNR = 0,
@@ -708,7 +708,7 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 {
 
 	int sp = 0, nf = 0, ns = 0, spp_id = 0, flagrecfish = 0, mth = 0;
-	double last_totQuota = 0, last_owned_prop = 0, owned_quota = 0, totTACnew = 0, totTACold = 0;
+	FPTYPE last_totQuota = 0, last_owned_prop = 0, owned_quota = 0, totTACnew = 0, totTACold = 0;
 
 	if(verbose > 1)
 		printf("Doing annual quota allocation\n");
@@ -810,7 +810,7 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 { 
 	int nf = 0, ns = 0, sp = 0, b = 0, ij = 0, nid = 0, do_debug = 0, do_debug_base = 0, nreg = 0, spp_id = 0;
-	double cpueval = 0, totcatch = 0, thiscatch = 0, oldcpue = 0, newcpue = 0, target_scale = 0, sp_catchkg = 0,
+	FPTYPE cpueval = 0, totcatch = 0, thiscatch = 0, oldcpue = 0, newcpue = 0, target_scale = 0, sp_catchkg = 0,
 		cumCatch = 0, prop_olease = 0, prop_tlease = 0, ownQuota = 0, leaseQuota = 0, sp_avail = 0,
 		propstop = 0, spareend = 0, tottotcatch = 0, totdiscard = 0, totthisspcatch = 0, thisspcatch = 0,
 		oldspcatch = 0;
@@ -867,7 +867,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 
 									/* Get relative contribution due to this subfleet (the SpatialBlackBook current
 									   entry here is the normalised value so that over the sum of the boxes and
-									   subfleets get total value without double counting).
+									   subfleets get total value without FPTYPE counting).
 
 									   As catch stored at per-box level then bm->SpatialBlackBook is relative
 									   contribution by each subfleet.
@@ -881,7 +881,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 							
 									if((bm->debug == debug_econeffort) || (bm->debug == debug_econ))
 										fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, totthisspcatch: %e (%e), thisspcatch: %e, sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
-											bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, b, ij, totthisspcatch, oldspcatch, thisspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->spNAME[nid], bm->Catch[b][sp][nf][ij], bm->X_CN, mg_2_kg, target_scale, tottotcatch);
+											bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, b, ij, totthisspcatch, oldspcatch, thisspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->spNAME[nid], bm->Catch[b][sp][nf][ij], bm->X_CN, (FPTYPE)mg_2_kg, target_scale, tottotcatch);
 								}
 							}
 							bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] += totthisspcatch;
@@ -986,7 +986,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, spp_id = 0;
-	double totallowedcatch = 0, prop_olease = 0, prop_tlease = 0;
+	FPTYPE totallowedcatch = 0, prop_olease = 0, prop_tlease = 0;
 
 	if(verbose > 1)
 		printf("Calculating allowed catches\n");

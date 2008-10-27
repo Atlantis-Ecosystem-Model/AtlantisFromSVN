@@ -22,11 +22,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -105,10 +105,15 @@ void hydro_init(MSEBoxModel *bm)
  */
 void get_hydro(MSEBoxModel *bm)
 {
-    //int b, k, d;
 	long offset = 0;
     long stepnum = bm->hd.nextrec;
-	
+    FPINPUTTYPE *value;
+    FPINPUTTYPE ****array;
+    int i;//, j, k;//, l;
+
+    array = alloc4dInput(bm->hd.dsize,bm->wcnz,bm->nbox,bm->hd.nbuf);
+    value = alloc1dInput(bm->hd.nbuf);
+
     ncopts = NC_VERBOSE | NC_FATAL;
 
     /* Have we finished this file? */
@@ -140,8 +145,18 @@ void get_hydro(MSEBoxModel *bm)
 		count[2] = bm->wcnz;
 		count[3] = bm->hd.dsize;
 
-		ncvarget(bm->hd.fid,bm->hd.t_vid,start,count,bm->hd.tbuf);
-		ncvarget(bm->hd.fid,bm->hd.e_vid,start,count,bm->hd.ebuf[0][0][0]);
+		ncvarget(bm->hd.fid,bm->hd.t_vid,start,count, value);
+        for(i = 0; i < bm->hd.nbuf; i++)
+            bm->hd.tbuf[i] = value[i];
+
+//		ncvarget(bm->hd.fid,bm->hd.e_vid,start,count,array[0][0][0]);
+//        for(i = 0; i < count[0]; i++)
+//            for(j = 0; j < count[1]; j++)
+//                for(k = 0; k < count[2] ; k++)
+//                    for(l = 0; l < count[3]; l++)
+//                        bm->hd.ebuf[i][j][k][l] = array[i][j][k][l];
+
+        ncvarget(bm->hd.fid,bm->hd.e_vid,start,count,bm->hd.ebuf[0][0][0]);
 		ncvarget(bm->hd.fid,bm->hd.b_vid,start,count,bm->hd.bbuf[0][0][0]);
 		ncvarget(bm->hd.fid,bm->hd.k_vid,start,count,bm->hd.kbuf[0][0][0]);
 
@@ -180,12 +195,15 @@ void get_hydro(MSEBoxModel *bm)
     /* Increment next record number */
     bm->hd.nextrec++;
 
+    free4dInput(array);
+    free1dInput(value);
+
 }
 
 /* Maximum amount of memory to allocate for exchange values */
 #define MAXBUFMEM (2L*1024L*1024L)
 
-/** 
+/**
  *	/brief Routine to open a hydrodynamic input file and check
  * that it has appropriate structure.
  *
@@ -205,6 +223,7 @@ void open_hydro(MSEBoxModel *bm, char *name)
     char hdu[BMSLEN];
     char bmu[BMSLEN];
     long bytes;
+    FPINPUTTYPE value;
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE;
@@ -267,10 +286,11 @@ void open_hydro(MSEBoxModel *bm, char *name)
         quit("open_hydro: Time units (%s) don't match model time units (%s)\n",hdu,bmu);
 
     ncattinq(bm->hd.fid,bm->hd.t_vid,"dt",&daty,&len);
-    if( nctypelen(daty) != sizeof(bm->hd.dt) )
+   if( nctypelen(daty) != sizeof(FPINPUTTYPE))
         quit("open_hydro: dt attribute wrong type\n");
 
-    ncattget(bm->hd.fid,bm->hd.t_vid,"dt",&bm->hd.dt);
+    ncattget(bm->hd.fid,bm->hd.t_vid,"dt",&value);
+    bm->hd.dt = (double long)value;
     if( bm->hd.dt <= 0.0 )
 		quit("open_hydro: dt attribute must have positive value\n");
 
@@ -296,8 +316,8 @@ void open_hydro(MSEBoxModel *bm, char *name)
 
     /* Check variable types and dimensions */
     ncvarinq(bm->hd.fid,bm->hd.e_vid,NULL,&daty,&ndims,dims,&natts);
-    if( nctypelen(daty) != sizeof(FPTYPE) )
-        quit("open_hydro: Type of exchange variable doesn't match model\n");
+    if( nctypelen(daty) != sizeof(FPINPUTTYPE) )
+       quit("open_hydro: Type of exchange variable doesn't match model\n");
 
     if(
 			ndims != 4					||
@@ -343,17 +363,9 @@ void open_hydro(MSEBoxModel *bm, char *name)
 		bm->hd.nbuf = 1;
 
     /* Allocate memory for data buffers */
-    bm->hd.tbuf = d_alloc1d(bm->hd.nbuf);
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    bm->hd.ebuf = (FPTYPE ****)f_alloc4d(bm->hd.dsize,bm->wcnz,bm->nbox,bm->hd.nbuf);
-	    break;
-	case sizeof(double):
-	    bm->hd.ebuf = (FPTYPE ****)d_alloc4d(bm->hd.dsize,bm->wcnz,bm->nbox,bm->hd.nbuf);
-	    break;
-	default:
-	    quit("open_hydro: Unknown size for FPTYPE\n");
-    }
+    bm->hd.tbuf = alloc1d(bm->hd.nbuf);
+    bm->hd.ebuf = (FPTYPE ****)alloc4d(bm->hd.dsize,bm->wcnz,bm->nbox,bm->hd.nbuf);
+
     bm->hd.bbuf = (int ****)i_alloc4d(bm->hd.dsize,bm->wcnz,bm->nbox,bm->hd.nbuf);
     bm->hd.kbuf = (int ****)i_alloc4d(bm->hd.dsize,bm->wcnz,bm->nbox,bm->hd.nbuf);
 
@@ -375,17 +387,9 @@ void close_hydro(MSEBoxModel *bm)
     bm->hd.fid = -1;
 
     /* Free buffers */
-    d_free1d(bm->hd.tbuf);
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    f_free4d((float ****)bm->hd.ebuf);
-	    break;
-	case sizeof(double):
-	    d_free4d((double ****)bm->hd.ebuf);
-	    break;
-	default:
-	    quit("close_hydro: Unknown size for FPTYPE\n");
-    }
+    free1d(bm->hd.tbuf);
+    free4d((FPTYPE ****)bm->hd.ebuf);
+
     i_free4d(bm->hd.bbuf);
     i_free4d(bm->hd.kbuf);
 

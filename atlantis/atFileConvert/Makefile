@@ -1,4 +1,5 @@
 include ../Makefile.inc
+WARN +=-Werror
 
 OBJECTS = atManageConvert.o atFileConvert.o atEconConvert.o atBiolConvert.o
 SOURCES = $(OBJECTS:.o=.c)

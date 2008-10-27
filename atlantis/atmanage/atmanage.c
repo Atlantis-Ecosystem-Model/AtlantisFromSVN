@@ -44,7 +44,7 @@ are carried out in Annual_Fisheries_Mgmt()
 */
 void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 {
-	double EFF_scale1 = 0, EFF_scale2 = 0, EFF_scale3 = 0, EFF_scale4 = 0, FCpressure = 0, 
+	FPTYPE EFF_scale1 = 0, EFF_scale2 = 0, EFF_scale3 = 0, EFF_scale4 = 0, FCpressure = 0, 
 		orig_FCpressure = 0, fish_infringe = 0, FCdisplaced = 0, prop_pop_fish = 0, localcell_vol = 0, 
 		FC_likeREEF = 0, FC_likeFLAT = 0, FC_likeSOFT = 0, FC_dempel = 0, reef_area = 0,
 		flat_area = 0, soft_area = 0, otherFC_likeREEF = 0, otherFC_likeFLAT = 0, totconflict = 0,
@@ -54,7 +54,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 		trigger_tripped = 0, nid = 0, flagmanage = 0, end_trigger_tripped = 0, diff = 0, relk = 0,
 		new_fish_loc = 0, nstock = 0, sp_stock_type = 0, crunch_id = 0, do_debug_nf = 0;
 	int ncells = bm->nbox;
-	double  record_period = (bm->t - (bm->tfishout - bm->toutfinc)) + 1;
+	FPTYPE  record_period = (bm->t - (bm->tfishout - bm->toutfinc)) + 1;
 	
 	if(bm->debug == debug_effort){
 		fprintf(llogfp,"time: %e record_period: %e, t: %e, tfishout: %e, toutfinc: %e\n",
@@ -351,7 +351,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 
 				if(do_debug_nf){ 
 				//if((fishery_id == bm->which_fleet) && ((!bm->TofY) || (bm->TofY == 91) || (bm->TofY == 182) || (bm->TofY == 273))){
-					fprintf(llogfp,"time: %e, %s bm->Effort[%d] = %e, displaced: %f to bm->Effort[%d][%d]: %e\n", 
+					fprintf(llogfp,"time: %e, %s bm->Effort[%d] = %e, displaced: %e to bm->Effort[%d][%d]: %e\n", 
 						bm->dayt, bm->fisheryNAME[fishery_id], ij, bm->Effort[ij][fishery_id], FCdisplaced, new_fish_loc, fishery_id, bm->Effort[new_fish_loc][fishery_id]);
 				}
 			}
@@ -485,15 +485,15 @@ TAC checking - management agency checking landings so can restrict, close fisher
 
 Returns a scalar to adjust realised effort by to take into account TAC issues
 */
-double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp)
+FPTYPE TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp)
 {
 	int sp = 0, nstock = 0, max_sp = 0, taccount = 0, sp_basket_mem = 0, regtaccount = 0, nreg = 0, 
 		co_basket_sp = 0, flagTACparticipate = 0, sp_no_adapt_mgmt = 0, sp_stock_adapt_mgmt = 0, 
 		sp_reg = 0, sp_TAC_mgmt = 0, sp_coTAC_mgmt = 0, nf = 0, cumTripLim_mgmt = 0,
 		sp_basketTAC_mgmt = 0, sp_regionalTAC_mgmt = 0, nid = 0, flag_commonpool_TAC = 0, in_quota = 0;
-	double TAC = 0, basketCatch = 0, regTAC_scale = 0, regC_scale = 0, baseEFF_scale1 = 0, baskEFF_scale1 = 0,
+	FPTYPE TAC = 0, basketCatch = 0, regTAC_scale = 0, regC_scale = 0, baseEFF_scale1 = 0, baskEFF_scale1 = 0,
 		regEFF_scale1 = 0, CumCatch = 0;
-	double EFF_scale1 = 1.0;
+	FPTYPE EFF_scale1 = 1.0;
 
 	sp_no_adapt_mgmt = 0;
 	sp_stock_adapt_mgmt = 0;
@@ -812,9 +812,9 @@ Endangered species checking
 Returns a scalar to adjust realised effort by to take into account 
 Protected-Endangered-Threatened species issues
 */
-double Endangered_check(MSEBoxModel *bm, int fishery_id, double EFF_scale1, int *end_trigger_tripped, FILE *llogfp)
+FPTYPE Endangered_check(MSEBoxModel *bm, int fishery_id, FPTYPE EFF_scale1, int *end_trigger_tripped, FILE *llogfp)
 {
-	double EFF_scale2 = 1.0;
+	FPTYPE EFF_scale2 = 1.0;
 
 	if(bm->flagendangered){
 		/* Adaptive management responds to the size of the stock and any 
@@ -854,12 +854,12 @@ here as bm->dayt is in days too
 
 Returns scalar scaling effort to represent "drawn scenario" changes
 */
-double ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp)
+FPTYPE ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp)
 {
 	int flagspchangeEFF = 0, EFF_num_changes = 0, i = 0, past_change = 0, flagpulsefish = 0,
 		now_change = 0, flag_use_preveffortmodel = 0;
-	double step1 = 0, EFFperiod = 0, EFFmultB = 0, EFFmultA = 0, EFFstart = 0, end_date = 0;
-	double EFF_scale3 = 1.0;
+	FPTYPE step1 = 0, EFFperiod = 0, EFFmultB = 0, EFFmultA = 0, EFFstart = 0, end_date = 0;
+	FPTYPE EFF_scale3 = 1.0;
 
 	flagspchangeEFF = (int)(bm->FISHERYprms[fishery_id][flagchangeEFF_id]);
 	flag_use_preveffortmodel = (int)(bm->FISHERYprms[fishery_id][flaguse_preveffort_id]);
@@ -955,11 +955,11 @@ Seasonal fisheries checking
 
 Returns a scalar to adjust realised effort to take into account seasonal issues
 */
-double Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp)
+FPTYPE Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp)
 {
 	int flagseasonal = 0, nreg = 0, use_reg = 0;
-	double fishstartday = 0, fishendday = 0;
-	double EFF_scale4 = 1.0;
+	FPTYPE fishstartday = 0, fishendday = 0;
+	FPTYPE EFF_scale4 = 1.0;
 
 	flagseasonal = (int)(bm->FISHERYprms[fishery_id][flagseasonal_id]);
 
@@ -996,13 +996,13 @@ Effort determination and allocation
 
 Returns fishing pressure in box ij
 */
-double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel, 
-								 double prop_pop_fish, FILE *llogfp)
+FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel, 
+								 FPTYPE prop_pop_fish, FILE *llogfp)
 {
 	int  flagfishhere = 0, porti = 0, chkbox = 0, adjacent_to_effort = 0, flagexplore = 0, do_debug = 0, sp = 0, spcat = 0;
-	double mEff_offset = 0, mEffscale = 0, mEff_max = 0, mEff_a = 0, FCweight = 0, tempFCpressure = 0, 
+	FPTYPE mEff_offset = 0, mEffscale = 0, mEff_max = 0, mEff_a = 0, FCweight = 0, tempFCpressure = 0, 
 		boxarea = 0, FCtestpressure = 0, das_effort = 0, depth_constraint = 0, ntarget = 0, totFCweight = 0;
-	double FCpressure = 0.0;
+	FPTYPE FCpressure = 0.0;
 	int ncells = bm->nbox;
 
 	if(((bm->debug == debug_effort) || (bm->debug == debug_econeffort)) && ((bm->which_fleet == fishery_id) || (bm->which_fleet == No_such_fishery_id))){
@@ -1217,7 +1217,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 		} else {
 			if(bm->pseudo_assess && !bm->dynanyway){
-				/* If using pseudo assessment then use this as fast proxy until can double check fleet movement model */
+				/* If using pseudo assessment then use this as fast proxy until can FPTYPE check fleet movement model */
 				das_effort = bm->totOldEffort[fishery_id];
 				if(das_effort < (bm->FISHERYprms[fishery_id][reset_id] * (1.0 - bm->FISHERYprms[fishery_id][CPUE_effort_scale_id]) * bm->FISHERYprms[fishery_id][EffortLevel_id]))
 					das_effort = bm->FISHERYprms[fishery_id][reset_id] * (1.0 - bm->FISHERYprms[fishery_id][CPUE_effort_scale_id]) * bm->FISHERYprms[fishery_id][EffortLevel_id];
@@ -1403,11 +1403,11 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 /*****************************************************************************************
 Effort displacement - due to MPA locaiton or depletion of local stocks
  */
-void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FCpressure,
-						 double *FCpressure, double *FCdisplaced, int *new_fish_loc, FILE *llogfp)
+void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, FPTYPE orig_FCpressure,
+						 FPTYPE *FCpressure, FPTYPE *FCdisplaced, int *new_fish_loc, FILE *llogfp)
 {
 	int  nb = 0, k = 0, sp = 0;
-	double prop_displaced = 0, MPA_check = 0, fishthere = 0, maxfishthere = 0, fishhere = 0, mEff_thresh = 0;
+	FPTYPE prop_displaced = 0, MPA_check = 0, fishthere = 0, maxfishthere = 0, fishhere = 0, mEff_thresh = 0;
 
 	/* Initialise displaced effort magnitude and location  */
 	*FCdisplaced = 0;
@@ -1472,7 +1472,7 @@ Distance from each port to centre of each box in the model domain.
 */
 void Distance_to_Port(MSEBoxModel *bm)
 {
-	double xdiff = 0, ydiff = 0, step1 = 0;
+	FPTYPE xdiff = 0, ydiff = 0, step1 = 0;
 	int i = 0, b = 0;
 
 	for(i=0; i<bm->K_num_ports; i++){
@@ -1492,7 +1492,7 @@ Check for which MPAs are active on current day of the year
 void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id, int trigger_tripped, int end_trigger_tripped)
 {
 	int flagfcmpa = 0, ij = 0;
-	double temp_scale = 0, temp_scale2 = 0;
+	FPTYPE temp_scale = 0, temp_scale2 = 0;
 
 	flagfcmpa = (int)(bm->FISHERYprms[fishery_id][flagmpa_id]);
 				
@@ -1568,7 +1568,7 @@ void Check_CAP(MSEBoxModel *bm, FILE *llogfp)
 {
 	int flagchangeCAP = 0, ij = 0, fishery_id = 0, i = 0, CAP_num_changes = 0, now_change = 0, 
 		past_change = 0, b = 0, flagcap = 0, flagspeffortmodel = 0, do_debug = 0, do_debug_base = 0;
-	double CAP_scale = 0, cap = 0, end_date = 0, CAPmultA = 0, CAPmultB = 0, CAPstart = 0,
+	FPTYPE CAP_scale = 0, cap = 0, end_date = 0, CAPmultA = 0, CAPmultB = 0, CAPstart = 0,
 		CAPperiod = 0, toteffort = 0, allow_effort = 0, effort_rescale = 0;
 
 	if(bm->debug == debug_effort){
@@ -1681,7 +1681,7 @@ explicitly in the economics library
 void UpdatePortPopulation(MSEBoxModel *bm, FILE *llogfp)
 {
 	int porti = 0, now_change = 0, i = 0, flagchangePOP = 0, POP_num_changes = 0, past_change = 0;
-	double start_pop = 0, POP_scale = 0, end_date = 0, POPmultA = 0, POPmultB = 0, POPstart = 0, POPperiod = 0;
+	FPTYPE start_pop = 0, POP_scale = 0, end_date = 0, POPmultA = 0, POPmultB = 0, POPstart = 0, POPperiod = 0;
 
 	for(porti=0; porti<bm->K_num_ports; porti++){
 		/* No check if active here as needn't be a commerical port to have recreational fishing pressure */
@@ -1735,7 +1735,7 @@ void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 		bim = 0, ij = 0, correct_reg = 0, nd = 0, QuarterOfYear = 0,in_box = 0, flagTACparticipate = 0, co_sp = 0, 
 		co_sp2 = 0, co_TYPE = 0, check_companion = 0, companion_ok = 0, do_sp1 = 0, do_sp2 = 0, min_delay = 0, 
 		flagfcmpa = 0, Kreg = 0;
-	double regTAC_scale = 0, regC_scale = 0, biom_ratio = 0, FCperiod = 0, other_biTAC_reg = 0, TAC = 0, CumCatch = 0,
+	FPTYPE regTAC_scale = 0, regC_scale = 0, biom_ratio = 0, FCperiod = 0, other_biTAC_reg = 0, TAC = 0, CumCatch = 0,
 		catch_ratio = 0, regTAC_scale_cosp = 0, regTAC_scale_cosp2 = 0, regC_scale_cosp = 0, regC_scale_cosp2 = 0,
 		TAC_cosp1 = 0, TAC_cosp2 = 0, CumCatch_cosp1 = 0, CumCatch_cosp2 = 0, prop_yr_changed = 0, catch_ratio_cosp = 0,
 		catch_ratio_cosp2 = 0;

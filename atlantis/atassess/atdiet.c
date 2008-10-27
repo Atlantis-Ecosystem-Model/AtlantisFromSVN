@@ -57,7 +57,7 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
 /* This routine calculates the diet matrices */
 {
 	int bb = 0, b = 0, pred = 0, j = 0;
-	double d = 0, sumin = 0, sumoff = 0, sumtot = 0;
+	FPTYPE d = 0, sumin = 0, sumoff = 0, sumtot = 0;
 	int K_num_stomaches_small = (int)(ceil(K_num_stomaches/100.0));
 	
 	if( verbose )
@@ -153,9 +153,9 @@ altavailfood = probability of encountering rare prey is increased
 */
 {
 	int pred = 0, j = 0, chrt = 0, i = 0, k = 0, kk = 0, prey = 0, ix = 0, sp = 0;
-	double sum = 0, contrib = 0, KLP_sp = 0, KUP_sp;
+	FPTYPE sum = 0, contrib = 0, KLP_sp = 0, KUP_sp;
 
-	double thisarea = bm->boxes[b].area;
+	FPTYPE thisarea = bm->boxes[b].area;
 	
 	/* Initialise the food arrays */
 	for(pred=0; pred<bm->K_num_tot_assess; pred++)
@@ -360,12 +360,12 @@ altavailfood = probability of encountering rare prey is increased
 
 }
 
-void Multinomial(int n, double *p, int **count, int m, int pred)
+void Multinomial(int n, FPTYPE *p, int **count, int m, int pred)
 /* generating a sample from a multinomial */
 {
 
 	int i = 0, bin = 0;
-	double u = 0, lower = 0, upper = 0;
+	FPTYPE u = 0, lower = 0, upper = 0;
 
 	/* Generate n uniform variates in the interval [0,1] */
 	for(i=0; i<n; i++) {
@@ -391,8 +391,8 @@ void Multinomial(int n, double *p, int **count, int m, int pred)
 	return;
 }
 
-void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet, 
-							double **totdiet, FILE *ofp)
+void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, 
+							FPTYPE **totdiet, FILE *ofp)
 /* Routine to calculate trophic levels for the various groups 
 calculated as TLi = 1+sum_over_j(DCij .* TLj)
 Note TLplant = 1, TLdetrit = 1
@@ -401,7 +401,7 @@ Assumes coefftmat[pred][prey] and diet[pred][prey]
 */
 {
 	int i = 0, j = 0;
-	double ans = 0;
+	FPTYPE ans = 0;
 
 	if( verbose )
 		fprintf(stderr,"Calculating trophic levels\n");
@@ -493,7 +493,6 @@ vertebrate group and then the detritus groups. Note: for vertebrates there
 is a diet entry for adults and another for juveniles
 */
 {
-    int sp;
     int i = 0, j = 0, prey = 0, stage = 0, ix = 0;
 
 	/* Initialise */
@@ -594,100 +593,100 @@ is a diet entry for adults and another for juveniles
 //                dietpref[sp][j] = bm->pSPeat[SPpreyid[sp]][prey];
 //            }                
        
-			dietpref[FPLeatj_id][j] = bm->pSPeat[FPL_id][prey];
-			dietpref[FPLeata_id][j] = bm->pSPeat[FPL_id][prey];
-			dietpref[FPOeatj_id][j] = bm->pSPeat[FPO_id][prey];
-			dietpref[FPOeata_id][j] = bm->pSPeat[FPO_id][prey];
-			dietpref[FPSeatj_id][j] = bm->pSPeat[FPS_id][prey];
-			dietpref[FPSeata_id][j] = bm->pSPeat[FPS_id][prey];
-			dietpref[FVDeatj_id][j] = bm->pSPeat[FVD_id][prey];
-			dietpref[FVDeata_id][j] = bm->pSPeat[FVD_id][prey];
-			dietpref[FVVeatj_id][j] = bm->pSPeat[FVV_id][prey];
-			dietpref[FVVeata_id][j] = bm->pSPeat[FVV_id][prey];
-			dietpref[FVSeatj_id][j] = bm->pSPeat[FVS_id][prey];
-			dietpref[FVSeata_id][j] = bm->pSPeat[FVS_id][prey];
-			dietpref[FVTeatj_id][j] = bm->pSPeat[FVT_id][prey];
-			dietpref[FVTeata_id][j] = bm->pSPeat[FVT_id][prey];
-			dietpref[FVOeatj_id][j] = bm->pSPeat[FVO_id][prey];
-			dietpref[FVOeata_id][j] = bm->pSPeat[FVO_id][prey];
-			dietpref[FVBeatj_id][j] = bm->pSPeat[FVB_id][prey];
-			dietpref[FVBeata_id][j] = bm->pSPeat[FVB_id][prey];
-			dietpref[FBPeatj_id][j] = bm->pSPeat[FBP_id][prey];
-			dietpref[FBPeata_id][j] = bm->pSPeat[FBP_id][prey];
-			dietpref[FMMeatj_id][j] = bm->pSPeat[FMM_id][prey];
-			dietpref[FMMeata_id][j] = bm->pSPeat[FMM_id][prey];
-			dietpref[FMNeatj_id][j] = bm->pSPeat[FMN_id][prey];
-			dietpref[FMNeata_id][j] = bm->pSPeat[FMN_id][prey];
-			dietpref[FDDeatj_id][j] = bm->pSPeat[FDD_id][prey];
-			dietpref[FDDeata_id][j] = bm->pSPeat[FDD_id][prey];
-			dietpref[FDSeatj_id][j] = bm->pSPeat[FDS_id][prey];
-			dietpref[FDSeata_id][j] = bm->pSPeat[FDS_id][prey];
-			dietpref[FDBeatj_id][j] = bm->pSPeat[FDB_id][prey];
-			dietpref[FDBeata_id][j] = bm->pSPeat[FDB_id][prey];
-			dietpref[FDCeatj_id][j] = bm->pSPeat[FDC_id][prey];
-			dietpref[FDCeata_id][j] = bm->pSPeat[FDC_id][prey];
-			dietpref[FDOeatj_id][j] = bm->pSPeat[FDO_id][prey];
-			dietpref[FDOeata_id][j] = bm->pSPeat[FDO_id][prey];
-			dietpref[FDFeatj_id][j] = bm->pSPeat[FDF_id][prey];
-			dietpref[FDFeata_id][j] = bm->pSPeat[FDF_id][prey];
-			dietpref[FDEeatj_id][j] = bm->pSPeat[FDE_id][prey];
-			dietpref[FDEeata_id][j] = bm->pSPeat[FDE_id][prey];
-			dietpref[FDMeatj_id][j] = bm->pSPeat[FDM_id][prey];
-			dietpref[FDMeata_id][j] = bm->pSPeat[FDM_id][prey];
-			dietpref[FDPeatj_id][j] = bm->pSPeat[FDP_id][prey];
-			dietpref[FDPeata_id][j] = bm->pSPeat[FDP_id][prey];
-			dietpref[SHBeatj_id][j] = bm->pSPeat[SHB_id][prey];
-			dietpref[SHBeata_id][j] = bm->pSPeat[SHB_id][prey];
-			dietpref[SHDeatj_id][j] = bm->pSPeat[SHD_id][prey];
-			dietpref[SHDeata_id][j] = bm->pSPeat[SHD_id][prey];
-			dietpref[SHCeatj_id][j] = bm->pSPeat[SHC_id][prey];
-			dietpref[SHCeata_id][j] = bm->pSPeat[SHC_id][prey];
-			dietpref[SHPeatj_id][j] = bm->pSPeat[SHP_id][prey];
-			dietpref[SHPeata_id][j] = bm->pSPeat[SHP_id][prey];
-			dietpref[SHReatj_id][j] = bm->pSPeat[SHR_id][prey];
-			dietpref[SHReata_id][j] = bm->pSPeat[SHR_id][prey];
-			dietpref[SSKeatj_id][j] = bm->pSPeat[SSK_id][prey];
-			dietpref[SSKeata_id][j] = bm->pSPeat[SSK_id][prey];
-			dietpref[SBeatj_id][j] = bm->pSPeat[SB_id][prey];
-			dietpref[SBeata_id][j] = bm->pSPeat[SB_id][prey];
-			dietpref[SPeatj_id][j] = bm->pSPeat[SP_id][prey];
-			dietpref[SPeata_id][j] = bm->pSPeat[SP_id][prey];
-			dietpref[REPeatj_id][j] = bm->pSPeat[REP_id][prey];
-			dietpref[REPeata_id][j] = bm->pSPeat[REP_id][prey];
-			dietpref[PINeatj_id][j] = bm->pSPeat[PIN_id][prey];
-			dietpref[PINeata_id][j] = bm->pSPeat[PIN_id][prey];
-			dietpref[WDGeatj_id][j] = bm->pSPeat[WDG_id][prey];
-			dietpref[WDGeata_id][j] = bm->pSPeat[WDG_id][prey];
-			dietpref[WHBeatj_id][j] = bm->pSPeat[WHB_id][prey];
-			dietpref[WHBeata_id][j] = bm->pSPeat[WHB_id][prey];
-			dietpref[WHSeatj_id][j] = bm->pSPeat[WHS_id][prey];
-			dietpref[WHSeata_id][j] = bm->pSPeat[WHS_id][prey];
-			dietpref[WHTeatj_id][j] = bm->pSPeat[WHT_id][prey];
-			dietpref[WHTeata_id][j] = bm->pSPeat[WHT_id][prey];
+			dietpref[FPLeatj_id][j] = bm->pSPeat[FPL_id][prey][wc_id];
+			dietpref[FPLeata_id][j] = bm->pSPeat[FPL_id][prey][wc_id];
+			dietpref[FPOeatj_id][j] = bm->pSPeat[FPO_id][prey][wc_id];
+			dietpref[FPOeata_id][j] = bm->pSPeat[FPO_id][prey][wc_id];
+			dietpref[FPSeatj_id][j] = bm->pSPeat[FPS_id][prey][wc_id];
+			dietpref[FPSeata_id][j] = bm->pSPeat[FPS_id][prey][wc_id];
+			dietpref[FVDeatj_id][j] = bm->pSPeat[FVD_id][prey][wc_id];
+			dietpref[FVDeata_id][j] = bm->pSPeat[FVD_id][prey][wc_id];
+			dietpref[FVVeatj_id][j] = bm->pSPeat[FVV_id][prey][wc_id];
+			dietpref[FVVeata_id][j] = bm->pSPeat[FVV_id][prey][wc_id];
+			dietpref[FVSeatj_id][j] = bm->pSPeat[FVS_id][prey][wc_id];
+			dietpref[FVSeata_id][j] = bm->pSPeat[FVS_id][prey][wc_id];
+			dietpref[FVTeatj_id][j] = bm->pSPeat[FVT_id][prey][wc_id];
+			dietpref[FVTeata_id][j] = bm->pSPeat[FVT_id][prey][wc_id];
+			dietpref[FVOeatj_id][j] = bm->pSPeat[FVO_id][prey][wc_id];
+			dietpref[FVOeata_id][j] = bm->pSPeat[FVO_id][prey][wc_id];
+			dietpref[FVBeatj_id][j] = bm->pSPeat[FVB_id][prey][wc_id];
+			dietpref[FVBeata_id][j] = bm->pSPeat[FVB_id][prey][wc_id];
+			dietpref[FBPeatj_id][j] = bm->pSPeat[FBP_id][prey][wc_id];
+			dietpref[FBPeata_id][j] = bm->pSPeat[FBP_id][prey][wc_id];
+			dietpref[FMMeatj_id][j] = bm->pSPeat[FMM_id][prey][wc_id];
+			dietpref[FMMeata_id][j] = bm->pSPeat[FMM_id][prey][wc_id];
+			dietpref[FMNeatj_id][j] = bm->pSPeat[FMN_id][prey][wc_id];
+			dietpref[FMNeata_id][j] = bm->pSPeat[FMN_id][prey][wc_id];
+			dietpref[FDDeatj_id][j] = bm->pSPeat[FDD_id][prey][wc_id];
+			dietpref[FDDeata_id][j] = bm->pSPeat[FDD_id][prey][wc_id];
+			dietpref[FDSeatj_id][j] = bm->pSPeat[FDS_id][prey][wc_id];
+			dietpref[FDSeata_id][j] = bm->pSPeat[FDS_id][prey][wc_id];
+			dietpref[FDBeatj_id][j] = bm->pSPeat[FDB_id][prey][wc_id];
+			dietpref[FDBeata_id][j] = bm->pSPeat[FDB_id][prey][wc_id];
+			dietpref[FDCeatj_id][j] = bm->pSPeat[FDC_id][prey][wc_id];
+			dietpref[FDCeata_id][j] = bm->pSPeat[FDC_id][prey][wc_id];
+			dietpref[FDOeatj_id][j] = bm->pSPeat[FDO_id][prey][wc_id];
+			dietpref[FDOeata_id][j] = bm->pSPeat[FDO_id][prey][wc_id];
+			dietpref[FDFeatj_id][j] = bm->pSPeat[FDF_id][prey][wc_id];
+			dietpref[FDFeata_id][j] = bm->pSPeat[FDF_id][prey][wc_id];
+			dietpref[FDEeatj_id][j] = bm->pSPeat[FDE_id][prey][wc_id];
+			dietpref[FDEeata_id][j] = bm->pSPeat[FDE_id][prey][wc_id];
+			dietpref[FDMeatj_id][j] = bm->pSPeat[FDM_id][prey][wc_id];
+			dietpref[FDMeata_id][j] = bm->pSPeat[FDM_id][prey][wc_id];
+			dietpref[FDPeatj_id][j] = bm->pSPeat[FDP_id][prey][wc_id];
+			dietpref[FDPeata_id][j] = bm->pSPeat[FDP_id][prey][wc_id];
+			dietpref[SHBeatj_id][j] = bm->pSPeat[SHB_id][prey][wc_id];
+			dietpref[SHBeata_id][j] = bm->pSPeat[SHB_id][prey][wc_id];
+			dietpref[SHDeatj_id][j] = bm->pSPeat[SHD_id][prey][wc_id];
+			dietpref[SHDeata_id][j] = bm->pSPeat[SHD_id][prey][wc_id];
+			dietpref[SHCeatj_id][j] = bm->pSPeat[SHC_id][prey][wc_id];
+			dietpref[SHCeata_id][j] = bm->pSPeat[SHC_id][prey][wc_id];
+			dietpref[SHPeatj_id][j] = bm->pSPeat[SHP_id][prey][wc_id];
+			dietpref[SHPeata_id][j] = bm->pSPeat[SHP_id][prey][wc_id];
+			dietpref[SHReatj_id][j] = bm->pSPeat[SHR_id][prey][wc_id];
+			dietpref[SHReata_id][j] = bm->pSPeat[SHR_id][prey][wc_id];
+			dietpref[SSKeatj_id][j] = bm->pSPeat[SSK_id][prey][wc_id];
+			dietpref[SSKeata_id][j] = bm->pSPeat[SSK_id][prey][wc_id];
+			dietpref[SBeatj_id][j] = bm->pSPeat[SB_id][prey][wc_id];
+			dietpref[SBeata_id][j] = bm->pSPeat[SB_id][prey][wc_id];
+			dietpref[SPeatj_id][j] = bm->pSPeat[SP_id][prey][wc_id];
+			dietpref[SPeata_id][j] = bm->pSPeat[SP_id][prey][wc_id];
+			dietpref[REPeatj_id][j] = bm->pSPeat[REP_id][prey][wc_id];
+			dietpref[REPeata_id][j] = bm->pSPeat[REP_id][prey][wc_id];
+			dietpref[PINeatj_id][j] = bm->pSPeat[PIN_id][prey][wc_id];
+			dietpref[PINeata_id][j] = bm->pSPeat[PIN_id][prey][wc_id];
+			dietpref[WDGeatj_id][j] = bm->pSPeat[WDG_id][prey][wc_id];
+			dietpref[WDGeata_id][j] = bm->pSPeat[WDG_id][prey][wc_id];
+			dietpref[WHBeatj_id][j] = bm->pSPeat[WHB_id][prey][wc_id];
+			dietpref[WHBeata_id][j] = bm->pSPeat[WHB_id][prey][wc_id];
+			dietpref[WHSeatj_id][j] = bm->pSPeat[WHS_id][prey][wc_id];
+			dietpref[WHSeata_id][j] = bm->pSPeat[WHS_id][prey][wc_id];
+			dietpref[WHTeatj_id][j] = bm->pSPeat[WHT_id][prey][wc_id];
+			dietpref[WHTeata_id][j] = bm->pSPeat[WHT_id][prey][wc_id];
 		}
 
-		dietpref[ZSpred_id][j] = bm->pSPeat[ZSguild_id][prey];
-		dietpref[ZMpred_id][j] = bm->pSPeat[ZMguild_id][prey];
-		dietpref[ZLpred_id][j] = bm->pSPeat[ZLguild_id][prey];
-		dietpref[ZGpred_id][j] = bm->pSPeat[ZGguild_id][prey];
-		dietpref[BDpred_id][j] = bm->pSPeat[BDguild_id][prey];
-		dietpref[BCpred_id][j] = bm->pSPeat[BCguild_id][prey];
-		dietpref[BFSpred_id][j] = bm->pSPeat[BFSguild_id][prey];
-		dietpref[BFFpred_id][j] = bm->pSPeat[BFFguild_id][prey];
-		dietpref[BFDpred_id][j] = bm->pSPeat[BFDguild_id][prey];
-		dietpref[BGpred_id][j] = bm->pSPeat[BGguild_id][prey];
-		dietpref[BMSpred_id][j] = bm->pSPeat[BMSguild_id][prey];
-		dietpref[BMLpred_id][j] = bm->pSPeat[BMLguild_id][prey];
-		dietpref[BMDpred_id][j] = bm->pSPeat[BMDguild_id][prey];
+		dietpref[ZSpred_id][j] = bm->pSPeat[ZSguild_id][prey][wc_id];
+		dietpref[ZMpred_id][j] = bm->pSPeat[ZMguild_id][prey][wc_id];
+		dietpref[ZLpred_id][j] = bm->pSPeat[ZLguild_id][prey][wc_id];
+		dietpref[ZGpred_id][j] = bm->pSPeat[ZGguild_id][prey][wc_id];
+		dietpref[BDpred_id][j] = bm->pSPeat[BDguild_id][prey][wc_id];
+		dietpref[BCpred_id][j] = bm->pSPeat[BCguild_id][prey][wc_id];
+		dietpref[BFSpred_id][j] = bm->pSPeat[BFSguild_id][prey][wc_id];
+		dietpref[BFFpred_id][j] = bm->pSPeat[BFFguild_id][prey][wc_id];
+		dietpref[BFDpred_id][j] = bm->pSPeat[BFDguild_id][prey][wc_id];
+		dietpref[BGpred_id][j] = bm->pSPeat[BGguild_id][prey][wc_id];
+		dietpref[BMSpred_id][j] = bm->pSPeat[BMSguild_id][prey][wc_id];
+		dietpref[BMLpred_id][j] = bm->pSPeat[BMLguild_id][prey][wc_id];
+		dietpref[BMDpred_id][j] = bm->pSPeat[BMDguild_id][prey][wc_id];
 		
-		dietpref[CEPpred_id][j] = (bm->pSPeat[jCEPguild_id][prey]
-			+ bm->pSPeat[CEPguild_id][prey]) / 2.0;
-		dietpref[PWNpred_id][j] = (bm->pSPeat[jPWNguild_id][prey]
-			+ bm->pSPeat[PWNguild_id][prey]) / 2.0;
+		dietpref[CEPpred_id][j] = (bm->pSPeat[jCEPguild_id][prey][wc_id]
+			+ bm->pSPeat[CEPguild_id][prey][wc_id]) / 2.0;
+		dietpref[PWNpred_id][j] = (bm->pSPeat[jPWNguild_id][prey][wc_id]
+			+ bm->pSPeat[PWNguild_id][prey][wc_id]) / 2.0;
 		
 	}
 
-	d_free1d(CONii);
+	free1d(CONii);
 	
 	return;
 }

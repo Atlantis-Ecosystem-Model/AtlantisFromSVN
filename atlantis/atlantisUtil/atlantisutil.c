@@ -27,9 +27,9 @@
 					26-05-2008 Bec Gorton
 					Changed all references from bm->VERTind to the tracer arrays associated with
 					each functional group.
-                    
+
                     14-06-2008 Bec Gorton
-                    Updated code to dynamically build the bm->dinfo array instead of 
+                    Updated code to dynamically build the bm->dinfo array instead of
                     reading in a blank file on start up.
 
 *********************************************************************/
@@ -75,8 +75,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     char *progname = argv[0];
 	char endname[] = ".nc";
 	char *pdest;
-	double execTime = 0;
-	double startTime = 0, endTime = 0;
+	FPTYPE execTime = 0;
+	FPTYPE startTime = 0, endTime = 0;
 	char tempStr[100];
     int guild;
 
@@ -181,7 +181,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	{
 		Usage();
 	}
-    
+
     printf("got to here\n");
 
 	/* Get core part of output netcdf filenames */
@@ -245,8 +245,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	/* Create halt file */
 	initHaltFile(bm);
 
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before readRunParams  = %f\n", execTime );
+	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+	printf("execTime before readRunParams  = %e\n", execTime );
 
 	/* Read the model run parameters */
     readRunParams(bm->runprmIfname,bm);
@@ -265,7 +265,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     for(guild = 0; guild < bm->K_num_tot_sp; guild++){
         if(FunctGroupArray[guild].isVertebrate == TRUE)
             FunctGroupArray[guild].groupType = AGE_STRUCTURED;
-        else 
+        else
             FunctGroupArray[guild].groupType = BIOMASS;
     }
 	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
@@ -280,13 +280,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     /* Read the model geometry */
     ncattget(fid,NC_GLOBAL,"geometry",bm->geomIfname);
 
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before readMSEBoxModelGeom  = %f\n", execTime );
+	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+	printf("execTime before readMSEBoxModelGeom  = %e\n", execTime );
 
     readMSEBoxModelGeom(bm->geomIfname,bm);
     /* Echo geometry to stdout if verbose */
     if( verbose > 1 )
-	    writeMSEBoxModelGeom(stdout,bm);
+	   writeMSEBoxModelGeom(stdout,bm);
+
 	printf("Read info on variables\n");
 
 
@@ -294,8 +295,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
      * as it reads the number of water column and sediment layers
      * from the input netCDF file
      */
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before readBMphysInfo  = %f\n", execTime );
+	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+	printf("execTime before readBMphysInfo  = %e\n", execTime );
     readBMphysInfo(fid,bm);
 	readBMTracerInfo(fid,bm);
 	readBMEpiInfo(fid,bm);
@@ -308,39 +309,19 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
      * X = ...alloc3d(ni,nj,nk), where ni is the number of elements
      * in the i dimension etc.
      */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    bm->nom_dz = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->dz = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-		bm->wctr = (FPTYPE ***)f_alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
-		bm->sedtr = (FPTYPE ***)f_alloc3d(bm->ntracer,bm->sednz,bm->nbox);
-	    bm->epi = (FPTYPE **)f_alloc2d(bm->nepi,bm->nbox);
-	    bm->vol = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->por = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->hddrain = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->hdpool = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->efluxes = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->vfluxes = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-		bm->vvdistrib = (FPTYPE ****)f_alloc4d(bm->wcnz,bm->K_num_cohorts,bm->K_num_impacted_sp,bm->nbox);
-	    break;
-	case sizeof(double):
-	    bm->nom_dz = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->dz = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-		bm->wctr = (FPTYPE ***)d_alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
-		bm->sedtr = (FPTYPE ***)d_alloc3d(bm->ntracer,bm->sednz,bm->nbox);
-	    bm->epi = (FPTYPE **)d_alloc2d(bm->nepi,bm->nbox);
-	    bm->vol = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->por = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->hddrain = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->hdpool = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->efluxes = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->vfluxes = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->vvdistrib = (FPTYPE ****)d_alloc4d(bm->wcnz,bm->K_num_cohorts,bm->K_num_impacted_sp,bm->nbox);
-	    break;
-	default:
-	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
-		break;
-    }
+	bm->nom_dz = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+	bm->dz = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+	bm->wctr = (FPTYPE ***)alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
+	bm->sedtr = (FPTYPE ***)alloc3d(bm->ntracer,bm->sednz,bm->nbox);
+	bm->epi = (FPTYPE **)alloc2d(bm->nepi,bm->nbox);
+	bm->vol = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+	bm->por = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+	bm->hddrain = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+	bm->hdpool = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+	bm->efluxes = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+	bm->vfluxes = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+	bm->vvdistrib = (FPTYPE ****)alloc4d(bm->wcnz,bm->K_num_cohorts,bm->K_num_impacted_sp,bm->nbox);
+
 
     /* Set up pointers to data from each box */
     for(b=0; b<bm->nbox; b++) {
@@ -368,26 +349,37 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		/* Set sediment porosity */
 		k = bm->boxes[b].sm.topk;
 		bm->boxes[b].sm.porosity = bm->por[b]+bm->wcnz;
-	}
-	totnz = bm->wcnz + bm->sednz;
 
+
+	}
+
+
+	totnz = bm->wcnz + bm->sednz;
 
     /* Read data */
     printf("Read in starting data\n");
 
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before readBMphysData  = %f\n", execTime );
+	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+	printf("execTime before readBMphysData  = %e\n", execTime );
 
 	readBMphysData(fid,bm->ncIfdump,bm,logfp);
     readBMTracerData(fid,bm->ncIfdump,bm);
     readBMEpiData(fid,bm->ncIfdump,bm);
 
+//     for(b=0; b<bm->nbox; b++) {
+//        int k;
+//        for(k = 0; k < bm->sednz; k++)
+//            printf("bm->boxes[%d].sm.porosity[%d] = %e\n", b, k, bm->boxes[b].sm.porosity[k]);
+//
+//     }
+//     quit("");
+
     /* Close input netCDF file */
     ncclose(fid);
-    
+
 	/* Initialise vert_vdistrib */
-	set_up_vvdistrib(bm);   
- 
+	set_up_vvdistrib(bm);
+
 	/* Set-up fisheries statistics entries */
 	sprintf(bm->ncIDfsname, "%s", "fstatistic_blank.nc");
 	if(verbose > 1)
@@ -400,17 +392,17 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     /* Read data */
     printf("Read in fisheries statistic place holders\n");
 
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before readBMFisheriesInfo  = %f\n", execTime );
+	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+	printf("execTime before readBMFisheriesInfo  = %e\n", execTime );
 
 	readBMFisheriesInfo(fid,bm);
 
 	/* Close input netCDF file */
     ncclose(fid);
-    
+
     /* Allocate the diagnostic arrays */
     allocateDiagArrays(bm);
-  
+
 	/* Set output start time */
     bm->tout = bm->toutstart;
 	bm->tfishout = bm->toutstart;
@@ -484,14 +476,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
      * the source/sink inputs so that the hydrodynamic time units are known
      */
     printf("Initialise hydrodynamics\n");
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before hydro_init  = %f\n", execTime );
+	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+	printf("execTime before hydro_init  = %e\n", execTime );
 
     hydro_init(bm);
 
     /* Read the water and tracer source/sink data */
     sourcesink_init(bm);
-		
+
     /** Initialise the temperature and salinity inputs **/
     printf("Initialise temperature and salinity forcing\n");
 
@@ -510,15 +502,15 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	bm->HowFar = 0;
 	bm->QofY = 0;
 
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before initPhysics  = %f\n", execTime );
+	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+	printf("execTime before initPhysics  = %e\n", execTime );
 
     if( do_physics ){
-		startTime = clock()/ (double)CLOCKS_PER_SEC;
+		startTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
 		initPhysics(bm);
-		endTime = clock()/ (double)CLOCKS_PER_SEC;
+		endTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
 
-		printf("initPhysics exec time = %f\n", endTime - startTime);
+		printf("initPhysics exec time = %e\n", endTime - startTime);
 
 		/* Set transport arrays for tracer and volume changes to zero */
 		dvol = AllocInit2DArrayDouble(bm->wcnz,bm->nbox, 0.0);
@@ -571,13 +563,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	bm->thisyear = -1;
 
 	/* Initialise the biology */
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before initBiology  = %f\n", execTime );
+	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+	printf("execTime before initBiology  = %e\n", execTime );
 
     if( do_biology ){
 		initBiology(bm, logfp);
 
-		/* Initialise management model */		
+		/* Initialise management model */
 		initManage(bm, logfp);
 
 		if(bm->need_pops)
@@ -755,7 +747,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	}
 	bm->ncOsumfid = fid3;
 	ncopts = NC_VERBOSE | NC_FATAL;
-    
+
 	/* Open the growth/consumption tracer output file */
 	printf("Create growth and consumption output file\n");
     ncopts = 0;
@@ -803,8 +795,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	ncopts = NC_VERBOSE | NC_FATAL;
 
 	/* Check for cryptic biomass */
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before boundary_check  = %f\n", execTime );
+	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+	printf("execTime before boundary_check  = %e\n", execTime );
 
 	boundary_check(bm, logfp);
 
@@ -885,17 +877,13 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Initialise MSEBoxModel arrays */
 
-	bm->pSPeat = AllocInit2DArrayDouble(bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
+	bm->pSPeat = AllocInit3DArrayDouble(3, bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
 	bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 	bm->pSPFCeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
 	bm->pSPVERTeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
 	bm->pFLEET = AllocInit2DArrayDouble(bm->K_num_fisheries,bm->K_num_tot_sp, 0.0);
 
-	//bm->distribVERT = AllocInit4DArrayDouble(bm->K_num_vert_sp, 2, 4, bm->nbox, 0.0);
 	bm->distrib = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
-	//bm->distribINVERT = AllocInit3DArrayDouble(bm->K_num_invmig, 4, bm->nbox, 0.0);
-	bm->INVERT_PREYeaten = AllocInit1DArrayDouble(nprey_id, 0.0);
-	bm->INVERT_PREYeatenGlobal = AllocInit2DArrayDouble(nprey_id,nlevel_id, 0.0);
 	bm->VERT_PREYeaten = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 	bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 	bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp,0.0);
@@ -913,7 +901,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->DetritusLost = AllocInit2DArrayDouble(K_num_global_nonliving,epi_id, 0.0);
 	bm->DetritusLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving,epi_id,nlevel_id, 0.0);
 
-	//bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types,2,bm->K_num_tot_sp, 0.0);
 	bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types,2,bm->K_num_tot_sp, 0);
 	bm->stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->nbox, 0);
 	bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->wcnz, 0);
@@ -960,9 +947,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->estBo = 0;						// Set this way here so read in correctly in readModelFCParameter(), which needs zeroed pointed to allocate correctly
 
 	bm->FishingResults = AllocInit2DArrayDouble(nid,bm->K_num_fisheries, 0.0);
-	bm->FCcaught = (double **)d_alloc2d(bm->K_num_cohorts,bm->K_num_vert_sp);
-	bm->FCdiscard = (double **)d_alloc2d(bm->K_num_cohorts,bm->K_num_vert_sp);
-	bm->FCcaughttemp = (double ***)d_alloc3d(bm->K_num_cohorts,bm->K_num_fisheries,bm->K_num_vert_sp);
+	bm->FCcaught = (FPTYPE **)alloc2d(bm->K_num_cohorts,bm->K_num_vert_sp);
+	bm->FCdiscard = (FPTYPE **)alloc2d(bm->K_num_cohorts,bm->K_num_vert_sp);
+	bm->FCcaughttemp = (FPTYPE ***)alloc3d(bm->K_num_cohorts,bm->K_num_fisheries,bm->K_num_vert_sp);
 	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_impacted_sp,bm->K_num_impacted_sp, 0.0);
 	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_impacted_sp, 2, bm->nbox+1+bm->K_num_stocks_per_sp, 0.0);
 
@@ -994,9 +981,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->Port_distance = AllocInit2DArrayDouble(bm->nbox, bm->K_num_ports, 0.0);
 
 	// Not initialised.
-	bm->RecCatch = (double **)d_alloc2d(bm->K_num_impacted_sp, bm->nbox);
+	bm->RecCatch = (FPTYPE **)alloc2d(bm->K_num_impacted_sp, bm->nbox);
 	bm->RegionalData = AllocInit3DArrayDouble(2,nreg,bm->K_num_impacted_sp, 1.0);
-	//bm->RegionalData = (double ***)d_alloc3d(2,nreg,bm->K_num_impacted_sp);
+	//bm->RegionalData = (FPTYPE ***)alloc3d(2,nreg,bm->K_num_impacted_sp);
 
 	// The following are used but never set.
 	bm->SizeCatch = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
@@ -1232,11 +1219,11 @@ void initHaltFile(MSEBoxModel *bm)
 	return;
 }
 
-int checkArray(double **p, int sized, int entry_type, char *key)
+int checkArray(FPTYPE **p, int sized, int entry_type, char *key)
 {
 	int returnValue = 0;
 	int i;
-	double sum, diff, base;
+	FPTYPE sum, diff, base;
 
 	switch(entry_type){
 	case no_checking:
@@ -1246,14 +1233,14 @@ int checkArray(double **p, int sized, int entry_type, char *key)
 		/* Flag values only (i.e. either 1 or 0 only) */
 		for(i=0; i<sized; i++){
 			if((*p)[i] != 0.0 && (*p)[i] != 1.0)
-				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %f\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	case proportion_check:
 		/* Values are between 0 and 1 */
 		for(i=0; i<sized; i++){
 			if((*p)[i] < 0.0 || (*p)[i] > 1.0)
-				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %f\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	case probability_check:
@@ -1263,16 +1250,16 @@ int checkArray(double **p, int sized, int entry_type, char *key)
 		sum = 0.0;
 		for(i=0; i<sized; i++){
 			if((*p)[i] < 0.0 && (*p)[i] > 1.0)
-				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %f\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
 			else{
 				sum += (*p)[i];
 				if(verbose > 2)
-					printf("%f (sum %f)\n", (*p)[i], sum);
+					printf("%e (sum %e)\n", (*p)[i], sum);
 			}
 		}
 		diff = fabs(sum - 1.0);
 		if(diff > buffer_rounding)
-			quit("Entries in %s are supposed to sum to 1.0, but current sum is %f (diff %e)\n", key, sum, diff);
+			quit("Entries in %s are supposed to sum to 1.0, but current sum is %e (diff %e)\n", key, sum, diff);
 		break;
 	case integer_check:
 		/* Check that integer values are integer */
@@ -1280,7 +1267,7 @@ int checkArray(double **p, int sized, int entry_type, char *key)
 			base = floor((*p)[i]);
 			diff = fabs((*p)[i] - base);
 			if(diff > 0)
-				quit("Entries in %s are supposed to be integer values, but %d entry is %f\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be integer values, but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	default:
@@ -1298,10 +1285,10 @@ entry_type indicates what parameter assertion checks have to be made
 2 = values are [0,1]
 3 = values are [0,1] and sum of values is 1.0
 */
-int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, int *size, int verifsize)
+int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, int *size, int verifsize)
 {
 	int i = 0, sized = 0;
-	double sum = 0, base = 0, diff = 0;
+	FPTYPE sum = 0, base = 0, diff = 0;
 	int ans = 1;
 
 	ans = readkeyprm_darray(fp, key, p, size);
@@ -1327,14 +1314,14 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, i
 		/* Flag values only (i.e. either 1 or 0 only) */
 		for(i=0; i<sized; i++){
 			if((*p)[i] != 0.0 && (*p)[i] != 1.0)
-				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %f\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	case proportion_check:
 		/* Values are between 0 and 1 */
 		for(i=0; i<sized; i++){
 			if((*p)[i] < 0.0 || (*p)[i] > 1.0)
-				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %f\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	case probability_check:
@@ -1344,16 +1331,16 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, i
 		sum = 0.0;
 		for(i=0; i<sized; i++){
 			if((*p)[i] < 0.0 && (*p)[i] > 1.0)
-				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %f\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
 			else{
 				sum += (*p)[i];
 				if(verbose > 2)
-					printf("%f (sum %f)\n", (*p)[i], sum);
+					printf("%e (sum %e)\n", (*p)[i], sum);
 			}
 		}
 		diff = fabs(sum - 1.0);
 		if(diff > buffer_rounding)
-			quit("Entries in %s are supposed to sum to 1.0, but current sum is %f (diff %e)\n", key, sum, diff);
+			quit("Entries in %s are supposed to sum to 1.0, but current sum is %e (diff %e)\n", key, sum, diff);
 		break;
 	case integer_check:
 		/* Check that integer values are integer */
@@ -1361,7 +1348,7 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, i
 			base = floor((*p)[i]);
 			diff = fabs((*p)[i] - base);
 			if(diff > 0)
-				quit("Entries in %s are supposed to be integer values, but %d entry is %f\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be integer values, but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	default:
@@ -1403,41 +1390,22 @@ void modelshutdown(MSEBoxModel *bm)
 	printf("Freeing general box arrays\n");
 
 	/* Free Memory for top level boxmodel arrays */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    f_free2d((float**)bm->nom_dz);
-	    f_free2d((float**)bm->dz);
-	    f_free3d((float***)bm->wctr);
-	    f_free3d((float***)bm->sedtr);
-	    f_free2d((float**)bm->epi);
-	    f_free2d((float**)bm->vol);
-	    f_free2d((float**)bm->por);
-	    f_free2d((float**)bm->hddrain);
-	    f_free2d((float**)bm->hdpool);
-	    f_free2d((float**)bm->efluxes);
-	    f_free2d((float**)bm->vfluxes);
-	    f_free4d((float****)bm->vvdistrib);
-	    break;
-	case sizeof(double):
-	    d_free2d((double**)bm->nom_dz);
-	    d_free2d((double**)bm->dz);
-	    d_free3d((double***)bm->wctr);
-	    d_free3d((double***)bm->sedtr);
-	    d_free2d((double**)bm->epi);
-	    d_free2d((double**)bm->vol);
-	    d_free2d((double**)bm->por);
-	    d_free2d((double**)bm->hddrain);
-	    d_free2d((double**)bm->hdpool);
-	    d_free2d((double**)bm->efluxes);
-	    d_free2d((double**)bm->vfluxes);
-	    d_free4d((double****)bm->vvdistrib);
-	    break;
-	default:
-	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
-    }
+	free2d((FPTYPE**)bm->nom_dz);
+	free2d((FPTYPE**)bm->dz);
+	free3d((FPTYPE***)bm->wctr);
+	free3d((FPTYPE***)bm->sedtr);
+	free2d((FPTYPE**)bm->epi);
+	free2d((FPTYPE**)bm->vol);
+	free2d((FPTYPE**)bm->por);
+	free2d((FPTYPE**)bm->hddrain);
+	free2d((FPTYPE**)bm->hdpool);
+	free2d((FPTYPE**)bm->efluxes);
+	free2d((FPTYPE**)bm->vfluxes);
+	free4d((FPTYPE****)bm->vvdistrib);
+
 	i_free2d(bm->checkedalready);
-	d_free2d(dvol);
-	d_free3d(dtr);
+	free2d(dvol);
+	free3d(dtr);
     i_free1d(bm->nsboxes);
 
 	/* Free memory allocated for model variable info */
@@ -1463,50 +1431,48 @@ void modelshutdown(MSEBoxModel *bm)
 	/* Free biological arrays */
 	printf("Freeing biological arrays\n");
 
-	d_free2d(bm->SP_prms);
-	d_free2d(bm->pSPeat);
-	d_free3d(bm->pSPageeat);
-	d_free4d(bm->pSPFCeat);
-	d_free4d(bm->pSPVERTeat);
-	d_free2d(bm->pFLEET);
-	d_free1d(bm->INVERT_PREYeaten);
-	d_free2d(bm->INVERT_PREYeatenGlobal);
-	d_free2d(bm->VERT_PREYeaten);
-	d_free2d(bm->FSPB);
-	d_free2d(bm->C_spVERT);
-	d_free2d(bm->mum_spVERT);
-	d_free3d(bm->mS);
-	d_free2d(bm->recruit_hdistrib);
-	d_free3d(bm->refuge_status);
-	d_free2d(bm->NutsProd);
-	d_free3d(bm->NutsProdGlobal);
-	d_free2d(bm->NutsLost);
-	d_free3d(bm->NutsLostGlobal);
-	d_free2d(bm->DetritusProd);
-	d_free3d(bm->DetritusProdGlobal);
-	d_free2d(bm->DetritusLost);
-	d_free3d(bm->DetritusLostGlobal);
+	free2d(bm->SP_prms);
+	free3d(bm->pSPeat);
+	free3d(bm->pSPageeat);
+	free4d(bm->pSPFCeat);
+	free4d(bm->pSPVERTeat);
+	free2d(bm->pFLEET);
+	free2d(bm->VERT_PREYeaten);
+	free2d(bm->FSPB);
+	free2d(bm->C_spVERT);
+	free2d(bm->mum_spVERT);
+	free3d(bm->mS);
+	free2d(bm->recruit_hdistrib);
+	free3d(bm->refuge_status);
+	free2d(bm->NutsProd);
+	free3d(bm->NutsProdGlobal);
+	free2d(bm->NutsLost);
+	free3d(bm->NutsLostGlobal);
+	free2d(bm->DetritusProd);
+	free3d(bm->DetritusProdGlobal);
+	free2d(bm->DetritusLost);
+	free3d(bm->DetritusLostGlobal);
 	i_free3d(bm->HABITATlike);
 	i_free2d(bm->stock_struct);
-	d_free3d(bm->stock_struct_prop);
+	free3d(bm->stock_struct_prop);
 	i_free2d(bm->v_stock_struct);
 	i_free1d(bm->SPnid2guild);
 	i_free1d(bm->SPmove2guild);
-	d_free2d(bm->coveramt);
-	d_free4d(bm->tempVERTpopratio);
-	d_free1d(bm->totinitpop);
-	d_free1d(bm->totfishpop);
-	d_free4d(bm->agingVERT);
-	d_free2d(bm->agingMIG);
-	d_free1d(bm->totbiom);
+	free2d(bm->coveramt);
+	free4d(bm->tempVERTpopratio);
+	free1d(bm->totinitpop);
+	free1d(bm->totfishpop);
+	free4d(bm->agingVERT);
+	free2d(bm->agingMIG);
+	free1d(bm->totbiom);
 	i_free1d(bm->regID);
-	d_free2d(bm->reg_prop);
-	d_free2d(bm->initreg_prop);
-	d_free2d(bm->lastreg_prop);
+	free2d(bm->reg_prop);
+	free2d(bm->initreg_prop);
+	free2d(bm->lastreg_prop);
 	i_free1d(bm->PREYid);
-	//d_free4d(bm->distribVERT);
-	//d_free3d(bm->distribINVERT);
-	d_free4d(bm->distrib);
+	//free4d(bm->distribVERT);
+	//free3d(bm->distribINVERT);
+	free4d(bm->distrib);
 
 	/* Free name arrays */
 	printf("Freeing names\n");
@@ -1517,127 +1483,127 @@ void modelshutdown(MSEBoxModel *bm)
 	/* Free fishery arrays  */
 	printf("Freeing fisheries arrays\n");
 
-	d_free2d(bm->calcMnum);
-	d_free2d(bm->calcFnum);
-	d_free2d(bm->calcNstart);
-	d_free2d(bm->FISHERYprms);
+	free2d(bm->calcMnum);
+	free2d(bm->calcFnum);
+	free2d(bm->calcNstart);
+	free2d(bm->FISHERYprms);
 	i_free2d(bm->FISHERYtarget);
-	d_free3d(bm->SP_FISHERYprms);
-	d_free2d(bm->FishingResults);
-	d_free2d(bm->FCcaught);
-	d_free2d(bm->FCdiscard);;
+	free3d(bm->SP_FISHERYprms);
+	free2d(bm->FishingResults);
+	free2d(bm->FCcaught);
+	free2d(bm->FCdiscard);;
 
-	d_free3d(bm->FCcaughttemp);
-	d_free2d(bm->FCcocatch);
-	d_free3d(bm->FCtsCarryOver);
-	d_free4d(bm->Catch);
-	d_free4d(bm->CumCatch);
-	d_free3d(bm->CumDiscards);
-	d_free2d(bm->CumEffort);
-	d_free3d(bm->CatchTS_agedistrib);
-	d_free3d(bm->CatchTS_agedistribOrig);
-	d_free3d(bm->DiscardTS_agedistrib);
-	d_free3d(bm->DiscardTS_agedistribOrig);
-	d_free3d(bm->Discards);
-	d_free2d(bm->Effort);
-	d_free3d(bm->Effort_hdistrib);
+	free3d(bm->FCcaughttemp);
+	free2d(bm->FCcocatch);
+	free3d(bm->FCtsCarryOver);
+	free4d(bm->Catch);
+	free4d(bm->CumCatch);
+	free3d(bm->CumDiscards);
+	free2d(bm->CumEffort);
+	free3d(bm->CatchTS_agedistrib);
+	free3d(bm->CatchTS_agedistribOrig);
+	free3d(bm->DiscardTS_agedistrib);
+	free3d(bm->DiscardTS_agedistribOrig);
+	free3d(bm->Discards);
+	free2d(bm->Effort);
+	free3d(bm->Effort_hdistrib);
 	i_free2d(bm->FC_HABITATlike);
 
 	/* These arrays are only allocated if the fisheries module is in use */
 	if(bm->flag_fisheries_on)
 	{
-		d_free2d(bm->MPA);
-		d_free4d(bm->MPAlist);
-		d_free3d(bm->MPAendangeredlist);
-		d_free2d(bm->MPAoverfishedlist);
-		d_free3d(bm->POPchange);
+		free2d(bm->MPA);
+		free4d(bm->MPAlist);
+		free3d(bm->MPAendangeredlist);
+		free2d(bm->MPAoverfishedlist);
+		free3d(bm->POPchange);
 	}
 
-	d_free2d(bm->OldCumEffort);
-	d_free2d(bm->OldEffort);
+	free2d(bm->OldCumEffort);
+	free2d(bm->OldEffort);
 	i_free2d(bm->Port_Fishery);
-	d_free2d(bm->Port_info);
-	d_free2d(bm->Port_distance);
-	d_free2d(bm->phased_out);
-	d_free2d(bm->RecCatch);
-	d_free3d(bm->RegionalData);
-	d_free4d(bm->SizeCatch);
-	d_free4d(bm->SizeDiscard);
-	d_free2d(bm->targetspbiom);
-	d_free2d(bm->TAC_trigger);
-	d_free2d(bm->TempCPUE);
-	d_free1d(bm->totcatch);
-	d_free1d(bm->totCPUE);
-	d_free1d(bm->TotOldCumEffort);
-	d_free1d(bm->totdiscards);
-	d_free1d(bm->totNewEffort);
-	d_free1d(bm->totOldEffort);
+	free2d(bm->Port_info);
+	free2d(bm->Port_distance);
+	free2d(bm->phased_out);
+	free2d(bm->RecCatch);
+	free3d(bm->RegionalData);
+	free4d(bm->SizeCatch);
+	free4d(bm->SizeDiscard);
+	free2d(bm->targetspbiom);
+	free2d(bm->TAC_trigger);
+	free2d(bm->TempCPUE);
+	free1d(bm->totcatch);
+	free1d(bm->totCPUE);
+	free1d(bm->TotOldCumEffort);
+	free1d(bm->totdiscards);
+	free1d(bm->totNewEffort);
+	free1d(bm->totOldEffort);
 	i_free1d(bm->tscatchid);
 	i_free1d(bm->tsdiscardid);
 	i_free1d(bm->tseffortid);
 	i_free1d(bm->tsMPAid);
 	i_free2d(bm->pSPcheck);
 	i_free2d(bm->sp_basket);
-	d_free3d(bm->TACamt);
-	d_free4d(bm->BiTACamt);
-	d_free4d(bm->BiTAC_sp);
+	free3d(bm->TACamt);
+	free4d(bm->BiTACamt);
+	free4d(bm->BiTAC_sp);
 	i_free3d(bm->TAC_over);
-	d_free1d(bm->TotCumRecCatch);
-	d_free2d(bm->TotCumCatch);
-	d_free2d(bm->TotCumBiCatch);
+	free1d(bm->TotCumRecCatch);
+	free2d(bm->TotCumCatch);
+	free2d(bm->TotCumBiCatch);
 	i_free2d(bm->inQuota);
 
 	/* Free market arrays */
 	printf("Freeing market arrays\n");
 
-	d_free3d(bm->MARKETprms);
-	d_free3d(bm->MARKETmonth);
+	free3d(bm->MARKETprms);
+	free3d(bm->MARKETmonth);
 
 	/* Free market arrays */
 	printf("Freeing fuel arrays\n");
 
-	d_free1d(bm->FUELprms);
-	d_free1d(bm->FUELmonth);
+	free1d(bm->FUELprms);
+	free1d(bm->FUELmonth);
 
 	/* Free economic arrays */
 	printf("Freeing economics arrays\n");
 
 	d_free5d(bm->BlackBook);
-	d_free4d(bm->BoxAlloc);
-	d_free3d(bm->ECON_INDprms);
+	free4d(bm->BoxAlloc);
+	free3d(bm->ECON_INDprms);
 	d_free5d(bm->ECONexprice);
-	d_free4d(bm->EffortSchedule);
-	d_free4d(bm->MargProfit);
-	d_free4d(bm->MargRent);
-	d_free4d(bm->MonthAlloc);
-	d_free4d(bm->QuotaAlloc);
+	free4d(bm->EffortSchedule);
+	free4d(bm->MargProfit);
+	free4d(bm->MargRent);
+	free4d(bm->MonthAlloc);
+	free4d(bm->QuotaAlloc);
 	d_free5d(bm->SpatialBlackBook);
-	d_free4d(bm->SpatialCPUE);
+	free4d(bm->SpatialCPUE);
 	i_free3d(bm->SUBFISHERYtarget);
-	d_free3d(bm->SUBFLEET_ECONprms);
+	free3d(bm->SUBFLEET_ECONprms);
 	i_free2d(bm->Trades);
 
 	/* Free assessment arrays */
 	printf("Freeing assessment arrays\n");
 
-	d_free3d(bm->EffortRecord);
-	d_free4d(bm->CatchRecord);
-	d_free2d(bm->NAssess);
+	free3d(bm->EffortRecord);
+	free4d(bm->CatchRecord);
+	free2d(bm->NAssess);
 	c_free2d(bm->NAssessNAME);
 
 	/* Free debugging arrays */
 	printf("Freeing calibration arrays\n");
 
-	d_free3d(bm->DebugInfo);
-	d_free2d(bm->DebugFluxInfo);
+	free3d(bm->DebugInfo);
+	free2d(bm->DebugFluxInfo);
 
 	/* Free performance measure arrays */
 	printf("Freeing performance measures\n");
 
-	d_free1d(bm->ecolindx);
-	d_free2d(bm->harvestindx);
-	d_free2d(bm->econindx);
-	d_free2d(bm->manageindx);
+	free1d(bm->ecolindx);
+	free2d(bm->harvestindx);
+	free2d(bm->econindx);
+	free2d(bm->manageindx);
 	c_free2d(bm->ecolindxNAME);
 	c_free2d(bm->harvestindxNAME);
 	c_free2d(bm->manageindxNAME);
@@ -1700,16 +1666,16 @@ int getArrayIndex(char **Array, int arrayLength, char *str)
 }
 
 // Will allocate memory for the array as well.
-int readArray(double **values, int size, char *valueStr, FILE *fp, int entry_type, char *key)
+int readArray(FPTYPE **values, int size, char *valueStr, FILE *fp, int entry_type, char *key)
 {
 	int i;
-	double val, lastval;
+	FPTYPE val, lastval;
 	int index = 0;
 	int statedSize;
 
 	lastval = 0;
 
-	*values = (double *)malloc(size * sizeof(double));
+	*values = (FPTYPE *)malloc(size * sizeof(FPTYPE));
 
 	statedSize = atoi(valueStr);
 	// Check that the file states the correct length array.
@@ -1732,7 +1698,7 @@ int readArray(double **values, int size, char *valueStr, FILE *fp, int entry_typ
 			}
 			else {
 				// not enough values - fill remainder with last value */
-                printf("readkeyprm_darray: Filling to end of array %s with last value, %f\n", key, lastval);
+                printf("readkeyprm_darray: Filling to end of array %s with last value, %e\n", key, lastval);
                 for(; i<size; ++i)
 					(*values)[i] = lastval;
 				 break;
@@ -1810,7 +1776,7 @@ int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName)
 
 	for(index = 0; index < bm->K_num_tot_sp; index++)
 	{
-		//printf("%s vs %s\n", FunctGroupArray[index].groupCode, speciesName);
+		printf("%s vs %s\n", FunctGroupArray[index].groupCode, speciesName);
 		if(strcmp(FunctGroupArray[index].groupCode, speciesName) == 0)
 		{
 			return index;
@@ -1820,9 +1786,9 @@ int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName)
 }
 
 
-int valueCheck(char *paramString, double value, int checkType)
+int valueCheck(char *paramString, FPTYPE value, int checkType)
 {
-	double	base, diff;
+	FPTYPE	base, diff;
 
 	switch(checkType){
 		case no_checking:
@@ -1836,7 +1802,7 @@ int valueCheck(char *paramString, double value, int checkType)
 		case proportion_check:
 			/* value must be between 0 and 1 */
 			if(value < 0.0 && value > 1.0)
-				quit("Error: flag %s must be between 0 and 1 (currently %f)\n",
+				quit("Error: flag %s must be between 0 and 1 (currently %e)\n",
 				paramString,
 				value);
 			break;
@@ -1845,7 +1811,7 @@ int valueCheck(char *paramString, double value, int checkType)
 			base = floor(value);
 			diff = fabs(base - value);
 			if(diff > 0)
-				quit("Error: value of %s must be an integer (currently %f)\n",
+				quit("Error: value of %s must be an integer (currently %e)\n",
 				paramString,
 				value);
 			break;
@@ -1931,11 +1897,11 @@ void outputTracerData(MSEBoxModel *bm, FILE *logfp)
 {
 	int b, k, i;
 
-	for(i=0; i<bm->ntracer; i++) {		
+	for(i=0; i<bm->ntracer; i++) {
 		/* Move water column data to model storage */
 		for(b=0; b<bm->nbox; b++){
 			for(k=0; k<bm->wcnz; k++){
-				printf("bm->wctr[%d][%d][%d] = %.14f\n", b, k, i, bm->wctr[b][k][i]);
+				printf("bm->wctr[%d][%d][%d] = %.14Lf\n", b, k, i, bm->wctr[b][k][i]);
 			}
 		}
 	}

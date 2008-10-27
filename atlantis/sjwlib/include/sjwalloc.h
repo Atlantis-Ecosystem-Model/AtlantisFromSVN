@@ -19,6 +19,13 @@
 extern "C" {
 #endif
 
+FPINPUTTYPE *d_alloc1Input(long int n1);  
+void free1dInput(FPINPUTTYPE *p);
+
+FPINPUTTYPE ** alloc2dInput(long int n1, long int n2);
+void free2dInput(FPINPUTTYPE **pp);
+
+
 double	*d_alloc1d(long n1);
 void	d_free1d(double *p);
 double	**d_alloc2d(long n1, long n2);
@@ -27,6 +34,18 @@ double	***d_alloc3d(long n1, long n2, long n3);
 void	d_free3d(double ***ppp);
 double	****d_alloc4d(long n1, long n2, long n3, long n4);
 void	d_free4d(double ****ppp);
+
+
+long double  *d_alloc1longd(long n1);
+void    d_free1longd(long double *p);
+long double  **d_alloc2longd(long n1, long n2);
+void    d_free2longd(long double **pp);
+long double  ***d_alloc3longd(long n1, long n2, long n3);
+void    d_free3longd(long double ***ppp);
+long double  ****d_alloc4longd(long n1, long n2, long n3, long n4);
+void    d_free4longd(long double ****ppp);
+
+
 float	*f_alloc1d(long n1);
 void	f_free1d(float *p);
 float	**f_alloc2d(long n1, long n2);

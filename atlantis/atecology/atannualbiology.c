@@ -52,15 +52,15 @@
  *	Find start and end dates of recruitment and the recruitment period.
  *	Populate the MigrateAway and MigrateReturn arrays.
  *	Inputs :
- *	double	t     :  current time  (seconds)
- *	double  dt    :  time range
+ *	FPTYPE	t     :  current time  (seconds)
+ *	FPTYPE  dt    :  time range
  *
  *  Outputs :
  *  New spawning and migration times
  *****************************************************************************/
-void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
+void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 {
-	double temp1 = 0, temp2 = 0, temp3 = 0, temp4 = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, 
+	FPTYPE temp1 = 0, temp2 = 0, temp3 = 0, temp4 = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, 
 		maxstock = 0, real_mig_length = 0, AgeClassSize_sp = 0;
 	int nboxes = bm->nbox;
 	int nlayers = bm->wcnz;

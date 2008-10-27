@@ -135,17 +135,17 @@ void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp)
  *
  */
 void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *tag ) {
-    double  numsechr = 3600.0;		/* number of seconds in a hour */
-    double  numsec = 86400.0;		/* number of seconds in a day */
+    FPTYPE  numsechr = 3600.0;		/* number of seconds in a hour */
+    FPTYPE  numsec = 86400.0;		/* number of seconds in a day */
     char    *speciesStr = NULL;
     int     speciesIndex;
     int		checkValue = 0;				/* The type of check that will be used to check each data value */
     int	    buflen = 500;
     char    ch,  buf[500], seps[] = " ,\t\n";
     char    *varStr, *valueStr;
-    double  value;
+    FPTYPE  value;
     char	strPtr[50];
-    double	divider = 1.0;			/* The divider value. Each data value is divided by this value
+    FPTYPE	divider = 1.0;			/* The divider value. Each data value is divided by this value
 									Most of the time this value will be 1.0 but some species parameters
 									are divider after they are loaded.
 									*/

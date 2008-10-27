@@ -3,18 +3,18 @@
 \brief Input and output routines for general box model geometry types
 
 	File:           atgeomIO.c
-    
+
     Created:        Mon Oct 10 11:16:07 EST 1994
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Input and output routines for general box model geometry types
-    
+
     Arguments:      See each routine below
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 EA Fulton
 					Ported across the code from the southeast (sephys) model
 
@@ -23,11 +23,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
-					
+					FPTYPE blahblah;
+
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 
 */
 
@@ -63,13 +63,13 @@ boxes and faces are each in order in the input file
 (ie, data for box0 comes before data for box1 etc). This
 minimises the number of times which the file has to be rewound
 and re-read.
-    
+
 	@param name   input file name
 	@param bm     box model pointer
 *********************************************************************/
 void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 {
-	double maxeast = 0, maxsouth = 0, maxwest = 0, maxnorth = 0, xdist = 0, ydist = 0;
+	FPTYPE maxeast = 0, maxsouth = 0, maxwest = 0, maxnorth = 0, xdist = 0, ydist = 0;
     dpoint p;
     int i = 0;
     FILE *fp;
@@ -92,7 +92,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     skipToKeyEnd(fp,"nface");
     if( fscanf(fp,"%d",&bm->nface) != 1 || bm->nface < 0 || bm->nface > 20000 )
 		quit("readMSEBoxModelGeom: Can't read nface\n");
-	
+
     /* allocate space for boundary polyline */
     bm->bnd = createpolyline();
 
@@ -111,7 +111,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     skipToKeyEnd(fp,"maxwcbotz");
     if(fscanf(fp,"%lf",&bm->maxwcbotz) != 1 || bm->maxwcbotz > 0.0 )
 		quit("readBoxGeom: Can't read maxwcbotz\n");
-    
+
     /* allocate box and face arrays */
     bm->boxes = (Box *)malloc(bm->nbox*sizeof(Box));
 
@@ -188,7 +188,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 
 
 
-/**//** 
+/**//**
 Free the memory associated with the geometry.
  ****/
 void freeMSEBoxModelGeom(MSEBoxModel *bm)
@@ -268,7 +268,7 @@ void writeMSEBoxModelGeom(FILE *fp, MSEBoxModel *bm)
     /* Write geometry for each box */
     for(i=0; i<bm->nbox; i++)
 		writeBoxGeom(fp,&bm->boxes[i]);
-    
+
     /* Write geometry for each face */
     for(i=0; i<bm->nface; i++)
 		writeFaceGeom(fp,&bm->faces[i]);
@@ -283,7 +283,7 @@ the data for the box requested. No file positioning
 is done here, apart from reading data. This means that
 my parameter library (in sjwlib) should not be used,
 as its routines do explicit file positioning.
-Input file format for data for 1 box is shown below, where 
+Input file format for data for 1 box is shown below, where
 boxnn means box followed by the integer box number nn
 (with the minimum number of digits needed). Here, S is
 a string (which must not contain whitespace),
@@ -344,7 +344,7 @@ void readBoxGeom(FILE *fp, Box *b)
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%s",b->label) != 1 )
 		quit("readBoxGeom: Can't read %s\n",key);
-    
+
     /* Read station location */
     sprintf(key,"box%d.inside",b->n);
     skipToKeyEnd(fp,key);
@@ -405,14 +405,15 @@ void readBoxGeom(FILE *fp, Box *b)
      * been allocated
      */
     b->bnd = createpolyline();
-    
+
 	sprintf(key,"box%d.vert",b->n);
     skipToKeyStart(fp,key);
 
     sprintf(key,"box%d.vert %%lf %%lf ",b->n);
-    
-	while( fscanf(fp,key,&p.x,&p.y) == 2 )
+
+	while( fscanf(fp,key,&p.x,&p.y) == 2 ){
 		addtoend(b->bnd, p);
+	}
 
     if( b->bnd->np < 3 )
 		quit("readBoxGeom: less than 3 points in boundary!\n");
@@ -421,7 +422,7 @@ void readBoxGeom(FILE *fp, Box *b)
 /*******************************************************************//**
 This routine writes a box geometry to an ascii file.
 Output file format for data for 1 box is as shown in the comments
-for readBoxGeom() above. 
+for readBoxGeom() above.
 
 
     Arguments:     fp   output file pointer
@@ -443,7 +444,7 @@ void writeBoxGeom(FILE *fp, Box *b)
 		fprintf(stderr,"writeBoxGeom: writing box %d\n",b->n);
 
     fprintf(fp,"# Geometry for box%d\n",b->n);
-    
+
     /* Write detailed comments for box number 0 only */
     writecomments = (b->n == 0);
 
@@ -587,7 +588,7 @@ void writeFaceGeom(FILE *fp, Face *f)
 	 fprintf(stderr,"writeFaceGeom: writing face %d\n",f->n);
 
     fprintf(fp,"# Geometry for face%d\n",f->n);
-    
+
     /* Write detailed comments for face number 0 only */
     writecomments = (f->n == 0);
 
@@ -610,6 +611,6 @@ void writeFaceGeom(FILE *fp, Face *f)
     if( writecomments )
         fprintf(fp,"# Indices of boxes to left and right of face\n");
     fprintf(fp,"face%d.lr  %d %d\n",f->n,f->ibl,f->ibr);
-    
+
     fprintf(fp,"\n");
 }

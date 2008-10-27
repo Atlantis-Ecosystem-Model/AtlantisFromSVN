@@ -247,7 +247,7 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
 	int	    buflen = 500;
     char *strPtr;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
 	hash *hash_pt;
 	char tempStr[50];
 
@@ -325,13 +325,13 @@ void read2DArrayFirst
 	char *prefixStr,
 	int check,
 	int size,
-	double **targetArray
+	FPTYPE **targetArray
 	)
 {
 	char tempStr[50];
     char *strPtr;
     int fisheryIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
 
     strcpy ( tempStr, str );
 
@@ -365,7 +365,7 @@ void read2DArrayIntFirst
 	char tempStr[50];
     char *strPtr;
     int fisheryIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
 
     strcpy ( tempStr, str );
 
@@ -451,7 +451,7 @@ void Effort_hdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE 
     char tempStr[50];
     char *strPtr;
     int fisheryIndex, i, index;
-    double *values = 0;
+    FPTYPE *values = 0;
     char *lastLetter;
 
     strcpy ( tempStr, str );
@@ -502,7 +502,7 @@ void origEffort_vdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, F
     char tempStr[50];
     char *strPtr;
     int fisheryIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
 
     strcpy ( tempStr, str );
 
@@ -574,7 +574,7 @@ void BiTAC_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr;
     int speciesIndex, i, index;
-    double *values = 0;
+    FPTYPE *values = 0;
 
     strcpy ( tempStr, str );
 
@@ -653,7 +653,7 @@ void co_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int b;
 
     strcpy ( tempStr, str );
@@ -732,10 +732,10 @@ void TS_agedistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
     char tempStr[50];
     char *strPtr;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int b;
     int size = bm->K_num_cohorts;
-    double ***arrayPtr = bm->CatchTS_agedistrib;
+    FPTYPE ***arrayPtr = bm->CatchTS_agedistrib;
 
     strcpy ( tempStr, str );
 
@@ -792,7 +792,7 @@ void RegTACFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
 
     strcpy ( tempStr, str );
 
@@ -839,7 +839,7 @@ void FC_caseFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
 
     strcpy ( tempStr, str );
 
@@ -913,7 +913,7 @@ void PortsFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr;
     int fisheryIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int index = -1;
 
     strcpy ( tempStr, str );
@@ -982,7 +982,7 @@ void groupSpecificFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
     char tempStr[50];
     char *strPtr = NULL;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int paramIndex = 0;
     int check = no_checking;
 
@@ -1065,7 +1065,7 @@ void QchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr = NULL;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int b;
     int index = -1;
     int check = no_checking;
@@ -1151,7 +1151,7 @@ void DISCRDchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp
     char tempStr[50];
     char *strPtr = NULL;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int b;
     int index = -1;
     int check = no_checking;
@@ -1232,7 +1232,7 @@ void EFFORTchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp
     char tempStr[50];
     char *strPtr = NULL;
     int fisheryIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int index = -1;
     int check = no_checking;
     int counter;
@@ -1293,7 +1293,7 @@ void mFCchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr = NULL;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int b;
     int index = -1;
     int check = no_checking;
@@ -1380,7 +1380,7 @@ void FFCDRFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int b;
     int isB = FALSE;
     int counter;
@@ -1464,7 +1464,7 @@ void sp_basketFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr;
     int speciesIndex, nreg;
-    double *values = 0;
+    FPTYPE *values = 0;
     int counter;
 
     strcpy ( tempStr, str );
@@ -1509,7 +1509,7 @@ void selectivityFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp 
     char tempStr[50];
     char *strPtr;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int adultIndex = 0;
     int checkType = proportion_check;
 
@@ -1570,7 +1570,7 @@ void SELchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr  = NULL;
     int fisheryIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int index = -1;
     int counter;
 
@@ -1613,12 +1613,12 @@ void SELchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 }
 
 void changeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp,
-                      char *startStr, double ***array, int paramID )
+                      char *startStr, FPTYPE ***array, int paramID )
 {
     char tempStr[50];
     char *strPtr  = NULL;
     int fisheryIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int index = -1;
     int counter;
 
@@ -1725,7 +1725,7 @@ void POPchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 {
     char tempStr[50];
     int i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int index = -1;
     int counter;
     int paramIndex = 0;
@@ -1776,7 +1776,7 @@ void TACchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr  = NULL;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
     int index = -1;
     int counter;
     int b;
@@ -1840,7 +1840,7 @@ void FCcocatchFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     char tempStr[50];
     char *strPtr;
     int speciesIndex, i;
-    double *values = 0;
+    FPTYPE *values = 0;
 
     if ( need_discard )
     {

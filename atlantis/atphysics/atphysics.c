@@ -20,11 +20,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 
 					24/4/2005 EA Fulton
 					Added constrain_wc
@@ -58,7 +58,7 @@ void    vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newwctr);
 void    vertical_mixing(MSEBoxModel *bm, FPTYPE ***newwctr);
 
 /* Pointers to functions for various processes */
-extern double (*decay)(double c, double k, double dt);
+extern FPTYPE (*decay)(FPTYPE c, FPTYPE k, FPTYPE dt);
 
 /*******************************************************************..**
 Physics initialisation routine. This routine should be called
@@ -81,8 +81,8 @@ void initPhysics(MSEBoxModel *bm)
 	char *eddy_S4 = "eddy_S4";
 
 	/* Create local vectors */
-	double *bnd_type = d_alloc1d(bm->nbox);
-	double *eddy_S = d_alloc1d(bm->nbox);
+	FPTYPE *bnd_type = alloc1d(bm->nbox);
+	FPTYPE *eddy_S = alloc1d(bm->nbox);
 
     /* Check that routine is only called once */
     if( called )
@@ -96,9 +96,9 @@ void initPhysics(MSEBoxModel *bm)
 			bm->max_nconn = bm->boxes[b].nconn;
 	}
 
-	bm->hc = d_alloc1d(bm->max_nconn);
-	bm->hx = d_alloc1d(bm->max_nconn);
-	bm->hk = d_alloc1d(bm->max_nconn);
+	bm->hc = alloc1d(bm->max_nconn);
+	bm->hx = alloc1d(bm->max_nconn);
+	bm->hk = alloc1d(bm->max_nconn);
 
     /* Open parameter file */
     if( (pfp=fopen(bm->physprmIfname,"r")) == NULL )
@@ -271,7 +271,7 @@ void initPhysics(MSEBoxModel *bm)
 		}
 
 		/* Get seasonal eddy info */
-		bm->eddy_seasonal = (double **)d_alloc2d(4,bm->nbox);
+		bm->eddy_seasonal = (FPTYPE **)alloc2d(4,bm->nbox);
 		readkeyprm_darray(pfp,eddy_S1,&eddy_S,&counter);
 		for(b=0; b<bm->nbox; b++){
 			bm->eddy_seasonal[b][0] = eddy_S[b];
@@ -373,8 +373,8 @@ void initPhysics(MSEBoxModel *bm)
 
 
 	/* Free local vectors */
-	d_free1d(bnd_type);
-	d_free1d(eddy_S);
+	free1d(bnd_type);
+	free1d(eddy_S);
 
 	/* close parameter file */
     fclose(pfp);
@@ -458,8 +458,10 @@ void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogf
      * This should be the last of the explicit physics processes
      * to be done.
      */
+
 	if (bm->advect_diffusion == 1)
 	    transportBM(bm,newwctr,llogfp);
+
 
 	/* Temperature forcing in the water column.
      */
@@ -491,7 +493,7 @@ void check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg)
 	for(k=0; k<nz; k++) {
 	    for(n=0; n<bm->ntracer; n++) {
 		if( isnan(val[b][k][n]) )
-		    fprintf(stderr,"%s NaN (%f) b=%d k=%d, %s\n",bm->tinfo[n].name,val[b][k][n],b,k,msg);
+		    fprintf(stderr,"%s NaN (%e) b=%d k=%d, %s\n",bm->tinfo[n].name,val[b][k][n],b,k,msg);
 
 		if( strcmp(bm->tinfo[n].name,"Oxygen") == 0 )
 		    continue;
@@ -499,7 +501,7 @@ void check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg)
 		    continue;
 
 		if( val[b][k][n] < 0 )
-		    fprintf(stderr,"%s negative (%f) b=%d k=%d, %s\n",bm->tinfo[n].name,val[b][k][n],b,k,msg);
+		    fprintf(stderr,"%s negative (%e) b=%d k=%d, %s\n",bm->tinfo[n].name,val[b][k][n],b,k,msg);
 	    }
 	}
     }

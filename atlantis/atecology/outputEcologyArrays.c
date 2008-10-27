@@ -27,18 +27,18 @@ void printTracer(MSEBoxModel *bm, FILE *fp, int index)
 	fprintf(fp, "bm->tinfo[%d].sumtype = %d\n", index, bm->tinfo[index].sumtype);
 	fprintf(fp, "bm->tinfo[%d].inwc = %d\n", index, bm->tinfo[index].inwc);
 	fprintf(fp, "bm->tinfo[%d].insed = %d\n", index, bm->tinfo[index].insed);
-	fprintf(fp, "bm->tinfo[%d].decay = %f\n", index, bm->tinfo[index].decay);
+	fprintf(fp, "bm->tinfo[%d].decay = %e\n", index, bm->tinfo[index].decay);
 	fprintf(fp, "bm->tinfo[%d].dissol = %d\n", index, bm->tinfo[index].dissol);
 	fprintf(fp, "bm->tinfo[%d].partic = %d\n", index, bm->tinfo[index].partic);
 	fprintf(fp, "bm->tinfo[%d].flagid = %d\n", index, bm->tinfo[index].flagid);
 	fprintf(fp, "bm->tinfo[%d].passive = %d\n", index, bm->tinfo[index].passive);
 
-	fprintf(fp, "bm->tinfo[%d].svel = %f\n", index, bm->tinfo[index].svel);
-	fprintf(fp, "bm->tinfo[%d].xvel = %f\n", index, bm->tinfo[index].xvel);
-	fprintf(fp, "bm->tinfo[%d].psize = %f\n", index, bm->tinfo[index].psize);
-	fprintf(fp, "bm->tinfo[%d].b_dens = %f\n", index, bm->tinfo[index].b_dens);
-	fprintf(fp, "bm->tinfo[%d].i_conc = %f\n", index, bm->tinfo[index].i_conc);
-	fprintf(fp, "bm->tinfo[%d].f_conc = %f\n", index, bm->tinfo[index].f_conc);
+	fprintf(fp, "bm->tinfo[%d].svel = %e\n", index, bm->tinfo[index].svel);
+	fprintf(fp, "bm->tinfo[%d].xvel = %e\n", index, bm->tinfo[index].xvel);
+	fprintf(fp, "bm->tinfo[%d].psize = %e\n", index, bm->tinfo[index].psize);
+	fprintf(fp, "bm->tinfo[%d].b_dens = %e\n", index, bm->tinfo[index].b_dens);
+	fprintf(fp, "bm->tinfo[%d].i_conc = %e\n", index, bm->tinfo[index].i_conc);
+	fprintf(fp, "bm->tinfo[%d].f_conc = %e\n", index, bm->tinfo[index].f_conc);
 }
 
 
@@ -87,28 +87,28 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	totalNumberVars = 2*numwcvar+numepivar+numdiagvar+numfstatvar;
 	totalNumberDynVars = 2*numwcvar+numepivar;
 	totalNumberDiagVars = numdiagvar+numfstatvar;
-	
+
 	ninvmig = bm->K_num_invmig;
 	ninvcohort = bm->K_num_invcohorts;
 	nummigsp = bm->K_num_vert_sp + K_num_migrating_inverts;
 	nprey = nprey_id;   // Number of Invertebrate prey + detritus and availfish
-	
-	
+
+
 	//write out the parameters bm->SP_prms values.
 	output2DArray( fp, bm->SP_prms, tot_prms, bm->K_num_tot_sp, "bm->SP_prms");
-		
-		
+
+
 	//bm->pSPVERTeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
-	output4DArray( fp, bm->pSPVERTeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPVERTeat");		
-	
+	output4DArray( fp, bm->pSPVERTeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPVERTeat");
+
 	//for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
 	for(speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++)
 		outputMigrateIOData(bm, fp, speciesIndex);
-		
-		
+
+
 	//distribVERT_VERTICAL = AllocInit4DArrayDouble(nvertsp, 2, bm->wcnz, 2, 0.0);
 	//output4DArray( fp, distribVERT_VERTICAL,nvertsp, 2, bm->wcnz, 2, "distribVERT_VERTICAL");
-	
+
 	//bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp,bm->nbox,0.0);
 	output2DArray( fp, bm->recruit_hdistrib,bm->K_num_vert_sp,bm->nbox, "bm->recruit_hdistrib");
 
@@ -151,7 +151,7 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	//boxVERTpopratio = AllocInit5DArrayDouble(maxspage,ncohorts,nvertsp, nlayer, ncells, 0.0);
 	output5DArray( fp, boxVERTpopratio,maxspage,ncohorts,nvertsp, nlayer, ncells, "boxVERTpopratio");
 
-	//bm->tempVERTpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
+	//bm->tempVERTpopratio = (FPTYPE ****)alloc4d(maxspage,ncohorts,nvertsp,nstock);
 	output4DArray( fp, bm->tempVERTpopratio,maxspage,ncohorts,nvertsp,nstock, "bm->tempVERTpopratio");
 
 	//KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 0.0);
@@ -202,7 +202,7 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	//Activeflag = (int *)i_alloc1d(totalNumberDynVars);
 	output1DArrayInt( fp, Activeflag, totalNumberDynVars, "Activeflag");
 
-	//BEDchange = (double ***)d_alloc3d(3, BEDchange_max_num, K_num_sed_type);
+	//BEDchange = (FPTYPE ***)alloc3d(3, BEDchange_max_num, K_num_sed_type);
 	output3DArray( fp, BEDchange, 3, BEDchange_max_num, K_num_sed_type, "BEDchange");
 
 	//cover2guild = (int *)i_alloc1d(K_num_cover_sp);
@@ -220,7 +220,7 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	//initVERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
 	output3DArray( fp, initVERTinfo, 3, ncohorts, nvertsp, "initVERTinfo");
 
-	//INVpopratio = (double ***)d_alloc3d(2,ninvcohort,K_num_inv_aging);
+	//INVpopratio = (FPTYPE ***)alloc3d(2,ninvcohort,K_num_inv_aging);
 	output3DArray( fp, INVpopratio, 2,ninvcohort,K_num_inv_aging, "INVpopratio");
 
 	//MOVEid = AllocInit1DArrayInt(K_num_inv_move, 0.0);
@@ -229,7 +229,7 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	//Migration = AllocInit4DArrayDouble(3, ncohorts, 3, nummigsp, 0.0);
 	//output4DArray( fp, Migration, 3, ncohorts, 3, bm->K_num_tot_sp, "Migration");
 
-	//Schange = (double **)d_alloc2d(3, Schange_max_num);
+	//Schange = (FPTYPE **)alloc2d(3, Schange_max_num);
 	output2DArray( fp, Schange, 3, Schange_max_num, "Schange");
 
 	//sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
@@ -238,22 +238,19 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	//spAGE_PREYid = (int *)i_alloc1d(nprey);
 	output1DArrayInt( fp, spAGE_PREYid, nprey, "spAGE_PREYid");
 
-	//spPREYid = (int *)i_alloc1d(nprey);
-	output1DArrayInt( fp, spPREYid, nprey, "spPREYid");
-
-	//Tchange = (double **)d_alloc2d(3, Tchange_max_num);
+	//Tchange = (FPTYPE **)alloc2d(3, Tchange_max_num);
 	output2DArray( fp, Tchange, 3, Tchange_max_num, "Tchange");
 
 	//totden = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
 	output2DArray( fp, totden, ncohorts, nvertsp, "totden");
 
-	//tot_SSB = (double *)d_alloc1d(ntotsp+1);
+	//tot_SSB = (FPTYPE *)alloc1d(ntotsp+1);
 	output1DArray( fp, tot_SSB, ntotsp+1, "tot_SSB");
 
-	//tot_yoy = (double **)d_alloc2d(nstock, nvertsp);
+	//tot_yoy = (FPTYPE **)alloc2d(nstock, nvertsp);
 	output2DArray( fp, tot_yoy, nstock, nvertsp, "tot_yoy");
 
-	//Vchange = (double ***)d_alloc3d(2, bm->wcnz, Vchange_max_num);
+	//Vchange = (FPTYPE ***)alloc3d(2, bm->wcnz, Vchange_max_num);
 	output3DArray( fp, Vchange, 2, bm->wcnz, Vchange_max_num, "Vchange");
 
 	//bm->pSPFCeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
@@ -267,7 +264,7 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 
 	//VERTabund_check = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
 	output2DArray( fp, VERTabund_check, ncohorts, nvertsp, "VERTabund_check");
-	
+
 	//bm->tinfo = bm->ntracer * TracerInfo
 	for(i = 0; i < bm->ntracer; i++)
 		printTracer(bm, fp, i);

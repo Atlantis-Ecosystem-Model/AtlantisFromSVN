@@ -138,7 +138,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 */
 {
 	int bb = 0, b = 0, i = 0, j = 0, z = 0, chrt = 0, flag = 0;
-	double raw = 0, sample = 0, k_avg = 0, k_var = 0, min = 0, correct_size = 0;
+	FPTYPE raw = 0, sample = 0, k_avg = 0, k_var = 0, min = 0, correct_size = 0;
 
 	/* Intialise CV arrays */
 	for(z=0; z<bm->nfzones; z++){
@@ -507,8 +507,8 @@ mammal groups (mammals and birds) */
 
 	int chrt = 0, b = 0, z = 0, i = 0, j = 0, k = 0, bb = 0, nsample = 0, samplen1 = 0,
 		samplen2 = 0, sp = 0, ltc = 0, cage = 0, fishery_id = 0;
-	double wgt = 0, lngth = 0, raw = 0, sample = 0, sampleN = 0, sampleW = 0, rawn = 0, sum = 0, vol = 0;
-	/* double correct_size = 0; Not used here as all vertebrates corrected at the end of FishEstimates() */
+	FPTYPE wgt = 0, lngth = 0, raw = 0, sample = 0, sampleN = 0, sampleW = 0, rawn = 0, sum = 0, vol = 0;
+	/* FPTYPE correct_size = 0; Not used here as all vertebrates corrected at the end of FishEstimates() */
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -788,7 +788,7 @@ mammal groups (mammals and birds) */
 					samplen1 = (int)(ceil(sample));
 					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplecatch_id]));
 
-                   // printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplecatch_id] = %f \n", samplen2, samplesize[sp], samplenums[chrt][samplecatch_id]);
+                   // printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplecatch_id] = %e \n", samplen2, samplesize[sp], samplenums[chrt][samplecatch_id]);
 
 
 					if(!samplen2 && (samplen1 > 0))
@@ -811,7 +811,7 @@ mammal groups (mammals and birds) */
 					samplen1 = (int)(ceil(sample));
 					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplediscard_id]));
 
-                    //printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplediscard_id] = %f \n", samplen2, samplesize[sp], samplenums[chrt][samplediscard_id]);
+                    //printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplediscard_id] = %e \n", samplen2, samplesize[sp], samplenums[chrt][samplediscard_id]);
 
 					if(!samplen2 && (samplen1 > 0))
 						samplen2 = 1;
@@ -911,7 +911,7 @@ as the collected records */
 {
 	int b = 0, i = 0, k = 0, z = 0, samplen1 = 0, samplen2 = 0, chrt = 0, j = 0, bb = 0, nsample = 0, sp = 0,
 		fishery_id = 0, sp_id = 0, done_already = 0, nf = 0, ltc = 0, ij = 0;
-	double raw = 0, sample = 0, rawwgt = 0, wgt = 0, lngth = 0, correct_size = 0;
+	FPTYPE raw = 0, sample = 0, rawwgt = 0, wgt = 0, lngth = 0, correct_size = 0;
 	int cmaxsize = bm->K_num_size - 1;
 
 	int Yr = (int)floor(ROUNDGUARD + ((bm->dt - bm->tassessstart)/(86400.0 * 365.0)));
@@ -1153,7 +1153,7 @@ as the collected records */
 					samplen1 = (int)(ceil(sample));
 					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplecatch_id]));
 
-                   // printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplecatch_id] = %f \n", samplen2, samplesize[sp], samplenums[chrt][samplecatch_id]);
+                   // printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplecatch_id] = %e \n", samplen2, samplesize[sp], samplenums[chrt][samplecatch_id]);
 
 
 					if(!samplen2 && (samplen1 > 0))
@@ -1301,7 +1301,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 {
 	int chrt = 0, z = 0, b = 0, bb = 0, i  = 0,j = 0, k = 0, samplen1 = 0, samplen2 = 0, nsample = 0, sp = 0, diffdz = 0, nzk = 0, relk = 0,
 		ltc = 0, cage = 0, matage = 0, fishery_id = 0, sp_AgeClassSize = 0, sp_stock_type = 0, stock_id = 0, ai = 0;
-	double rawn = 0, sample = 0, rawwgt = 0, q = 0, lngth = 0, avail = 0, bioms = 0, wgt = 0, rawlngth = 0, vol = 0,
+	FPTYPE rawn = 0, sample = 0, rawwgt = 0, q = 0, lngth = 0, avail = 0, bioms = 0, wgt = 0, rawlngth = 0, vol = 0,
 		raw = 0, sum = 0, step1 = 0, eaten = 0, min = 0, raw1 = 0, raw2 = 0, contrib1 = 0, contrib2 = 0, correct_size = 0;
 
 	int cmaxage = bm->maxage - 1;
@@ -1657,12 +1657,12 @@ flag = 2 want selectivity estimate for fish that size
 Also returns the size class the animal was sorted into so that condition factors can be stored
 for that animal in the entries for that size class
 */
-void SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishery_id, double l, double num, double w, int ci, int id,
+void SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishery_id, FPTYPE l, FPTYPE num, FPTYPE w, int ci, int id,
 					  int *lengthclass, FILE *ofp)
 
 {
 	int chk = 0, k = 0;
-	double val = 0, q = 0;
+	FPTYPE val = 0, q = 0;
 
 	while((chk == 0) && (k < ci)){
 		val = lwprm[3][i] + lwprm[2][i] * (k+1);
@@ -1705,11 +1705,11 @@ void SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishery_
 	}
 }
 
-void LengthAgeKey(int z, int i, int ni, double l, int c, int cmax, double n, int id)
+void LengthAgeKey(int z, int i, int ni, FPTYPE l, int c, int cmax, FPTYPE n, int id)
 /* Age sampled fish and create age length key */
 {
 	int chk = 0, k = 0, samplec = 0;
-	double val = 0, sample = 0;
+	FPTYPE val = 0, sample = 0;
 
 	sample = Add_Error(flagage, c, k_avgage, k_varage);
 	samplec = (int)(sample);
@@ -1729,9 +1729,9 @@ void LengthAgeKey(int z, int i, int ni, double l, int c, int cmax, double n, int
 	}
 }
 
-double Add_Error(int er_case, double true_val, double a, double v)
+FPTYPE Add_Error(int er_case, FPTYPE true_val, FPTYPE a, FPTYPE v)
 {
-	double rndnum = 0, ans = 0, step1 = 0, step2 = 0, step3 = 0;
+	FPTYPE rndnum = 0, ans = 0, step1 = 0, step2 = 0, step3 = 0;
 	int idum;
 
 	idum = -1;
@@ -1765,9 +1765,9 @@ double Add_Error(int er_case, double true_val, double a, double v)
 	return(ans);
 }
 
-double GetLength(double w, int i)
+FPTYPE GetLength(FPTYPE w, int i)
 {
-	double ans = 0, wgt = 0, w_on_a = 0, lt = 0, bpow = 0;
+	FPTYPE ans = 0, wgt = 0, w_on_a = 0, lt = 0, bpow = 0;
 
 	wgt = w * 5.7 * mg_2_g;
 	w_on_a = wgt / lwprm[0][i];
@@ -1779,9 +1779,9 @@ double GetLength(double w, int i)
 	return(ans);
 }
 
-double GetWeight(double l, int i)
+FPTYPE GetWeight(FPTYPE l, int i)
 {
-	double ans = 0, wgt = 0, bpow = 0;
+	FPTYPE ans = 0, wgt = 0, bpow = 0;
 
 	bpow = lwprm[1][i];
 	wgt = lwprm[0][i] * pow(l,bpow);
@@ -1790,11 +1790,11 @@ double GetWeight(double l, int i)
 	return(ans);
 }
 
-double Selectivity(double li, int i, double av, int err, FILE *ofp)
+FPTYPE Selectivity(FPTYPE li, int i, FPTYPE av, int err, FILE *ofp)
 {
 
 	int q_curve;
-	double ans = 0, q_lsm = 0, q_sigma = 0, step1 = 0, step2 = 0, step3 = 0, raw = 0, sample = 0, bpow = 0, apow = 0;
+	FPTYPE ans = 0, q_lsm = 0, q_sigma = 0, step1 = 0, step2 = 0, step3 = 0, raw = 0, sample = 0, bpow = 0, apow = 0;
 
 	q_curve = (int)(qprm[2][i]);
 	q_lsm = qprm[0][i];

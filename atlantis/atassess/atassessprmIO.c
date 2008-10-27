@@ -187,7 +187,7 @@ void readSpParamsAccess(MSEBoxModel *bm, FILE *fp, char *str, int paramID)
 {
 	int indx;
 	int b;
-	double *assessprms = d_alloc1d(bm->K_num_fished_sp);
+	FPTYPE *assessprms = alloc1d(bm->K_num_fished_sp);
 	int counter = bm->K_num_fished_sp;
 
 	readkeyprm_darray_checked(fp,no_checking,str,&assessprms,&counter,bm->K_num_fished_sp);
@@ -196,7 +196,7 @@ void readSpParamsAccess(MSEBoxModel *bm, FILE *fp, char *str, int paramID)
 		bm->SP_prms[indx][paramID] = assessprms[b];
 	}
 
-	d_free1d(assessprms);
+	free1d(assessprms);
 }
 
 
@@ -234,13 +234,13 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	char   *botpcnt = "bot_pcnt";
 
 	/* Create local vectors */
-	double *zsi = d_alloc1d(bm->nbox);
-	double *nsii = d_alloc1d(bm->nsbox_i);
-	double *nsoi = d_alloc1d(bm->nsbox_o);
-	double *llprms = d_alloc1d(bm->K_num_vert_sp);
-	double *ffprms = d_alloc1d(bm->K_num_fisheries);
-	double *ddprms = d_alloc1d(bm->nfzones);
-	double *assessprms = d_alloc1d(bm->K_num_fished_sp);
+	FPTYPE *zsi = alloc1d(bm->nbox);
+	FPTYPE *nsii = alloc1d(bm->nsbox_i);
+	FPTYPE *nsoi = alloc1d(bm->nsbox_o);
+	FPTYPE *llprms = alloc1d(bm->K_num_vert_sp);
+	FPTYPE *ffprms = alloc1d(bm->K_num_fisheries);
+	FPTYPE *ddprms = alloc1d(bm->nfzones);
+	FPTYPE *assessprms = alloc1d(bm->K_num_fished_sp);
 
 	/* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
@@ -556,13 +556,13 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 		printf("Free readin vectors\n");
 
 	/* Free local vectors */
-	d_free1d(zsi);
-	d_free1d(nsii);
-	d_free1d(nsoi);
-	d_free1d(llprms);
-	d_free1d(ffprms);
-	d_free1d(ddprms);
-	d_free1d(assessprms);
+	free1d(zsi);
+	free1d(nsii);
+	free1d(nsoi);
+	free1d(llprms);
+	free1d(ffprms);
+	free1d(ddprms);
+	free1d(assessprms);
 
 	if( verbose )
 		printf("Parameter readin complete\n");
@@ -581,8 +581,8 @@ void readRandParams(char *name, MSEBoxModel *bm, int numsamples, int numyr)
 	char   *patchy_diet_freq = "patchy_diet_freq";
 
 	/* Create local vectors */
-	double *sprandi = d_alloc1d(numyr);
-	double *patchrandi = d_alloc1d(numsamples);
+	FPTYPE *sprandi = alloc1d(numyr);
+	FPTYPE *patchrandi = alloc1d(numsamples);
 
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
@@ -644,8 +644,8 @@ void readRandParams(char *name, MSEBoxModel *bm, int numsamples, int numyr)
 		printf("Free readin vectors\n");
 
 	/* Free local vectors */
-	d_free1d(sprandi);
-	d_free1d(patchrandi);
+	free1d(sprandi);
+	free1d(patchrandi);
 
 	if( verbose )
 		printf("Random parameter readin complete\n");

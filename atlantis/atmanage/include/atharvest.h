@@ -5,7 +5,7 @@
  *
  *   Revisions: 8/8/2004 Created from the semanage.h file
  *
- *				16/8/2004 Cut back to include only those integers and doubles actually
+ *				16/8/2004 Cut back to include only those integers and FPTYPEs actually
  *                 used in atharvest.c
  */
 
@@ -15,24 +15,24 @@ Modelling variables for control of processes within the model
 
 extern int **catchind, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, ****TACchange,
+extern FPTYPE ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, ****TACchange,
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***MPAchange, ***SWEPTchange, **FC_hdistrib, **effort_scale,
 	***selectivity, ***Effort_hdistrib,***CAPchange,**origEffort_vdistrib;
 
 
-extern double H2Otemp, sec_in_tsz, tot_model_area;
-extern  double   wcLayerThick, smLayerThick;
+extern FPTYPE H2Otemp, sec_in_tsz, tot_model_area;
+extern  FPTYPE   wcLayerThick, smLayerThick;
 
 /*************************************************************************************
 Model  Parameters
 */
 /* From biological library */
-extern double k_wetdry, X_CN;
+extern FPTYPE k_wetdry, X_CN;
 
 /* From atmanage.h */
 extern int tsCatchwarned, tsDiscardwarned, first_data_done;
-extern double k_mismatch, k_pattern, k_patches, k_proprecfish, KDEP_fishery;
+extern FPTYPE k_mismatch, k_pattern, k_patches, k_proprecfish, KDEP_fishery;
 
 extern int
 	Tot_Effort_FC1_i,

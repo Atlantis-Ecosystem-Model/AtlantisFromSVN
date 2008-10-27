@@ -95,7 +95,7 @@ void ecol_setUpTagStruct(void) {
 void VERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char tempStr[50];
     char *speciesStr;
-    double *dayValues = 0;
+    FPTYPE *dayValues = 0;
     int b;
     int juvIndex = -1;
     char *lastLetter;
@@ -152,7 +152,7 @@ void VERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 void readDietAvailabilityFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     int i, j;
     char speciesStr[20];
-    double *values = 0;
+    FPTYPE *values = 0;
     int speciesIndex, prey;
 
     sscanf(str, "pPREY%d%s", &j, speciesStr);
@@ -186,7 +186,7 @@ void readDietAvailabilityFunction(MSEBoxModel *bm, char *str, char *valueStr, FI
 void distribVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     int adult = adult_id;
     char speciesStr[50];
-    double *values = 0;
+    FPTYPE *values = 0;
     int index;
     int speciesIndex;
     int b;
@@ -230,7 +230,7 @@ void distribVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *****************************************************************************/
 void recruit_hdistribFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char speciesStr[50];
-    double *values = 0;
+    FPTYPE *values = 0;
     int speciesIndex;
     int b;
     char *strPtr;
@@ -269,7 +269,7 @@ void recruit_hdistribFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
 void stock_structFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 
     char speciesStr[50];
-    double *values = 0;
+    FPTYPE *values = 0;
     int speciesIndex;
     int b;
     char *strPtr;
@@ -311,7 +311,7 @@ void ageDietAvailFuntion(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char tempStr[50];
     char *speciesStr;
     char *strPtr;
-    double *values = 0;
+    FPTYPE *values = 0;
     int speciesIndex, b, valueIndex = -1;
 
     // copy the key to the key string.
@@ -369,7 +369,7 @@ void ageDietAvailFuntion(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *****************************************************************************/
 void spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char *speciesStr;
-    double *values = 0;
+    FPTYPE *values = 0;
     int speciesIndex;
     int b;
 
@@ -400,7 +400,7 @@ void spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *****************************************************************************/
 void mum_spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr;
-    double	*values = 0;
+    FPTYPE	*values = 0;
     int		speciesIndex, b;
 
 	//printf("str = %s\n", str);
@@ -433,7 +433,7 @@ void mum_spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *****************************************************************************/
 void FSBSFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr;
-    double	*values = 0;
+    FPTYPE	*values = 0;
     int		speciesIndex, b;
 
     speciesStr = strchr(str, '_');
@@ -464,7 +464,7 @@ void FSBSFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  */
 void msSBFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char *speciesStr;
-    double *values = 0;
+    FPTYPE *values = 0;
     int speciesIndex, b;
 
     speciesStr = str + strlen("mS_SB");
@@ -492,7 +492,7 @@ void msSBFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *****************************************************************************/
 void msFDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char *speciesStr;
-    double *values = 0;
+    FPTYPE *values = 0;
     int speciesIndex, b;
 
     speciesStr = str + strlen("mS_FD");
@@ -529,7 +529,7 @@ void msFDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 void MigIOBoxFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char tempStr[50];
     char *strPtr, *speciesStr, *lastLetter;
-    double *values = 0;
+    FPTYPE *values = 0;
     int speciesIndex, b, index = 0;
     int adultIndex = juv_id; // default value.
 
@@ -600,7 +600,7 @@ void MigIOBoxFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *	The species index is found from the letters before the first '_' character.
  *****************************************************************************/
 void migrateIOFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
-    double *values = 0;
+    FPTYPE *values = 0;
     int adultIndex, i, counter, speciesIndex;
     char speciesStr[50];
     char *strPtr;
@@ -660,7 +660,7 @@ void migrateIOFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *****************************************************************************/
 void recruit_vdistriFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char speciesStr[50];
-    double *values = 0;
+    FPTYPE *values = 0;
     int speciesIndex, b;
     char *strPtr;
 
@@ -699,7 +699,7 @@ void recruit_vdistriFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *f
  *****************************************************************************/
 void KMIGa_Function(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char speciesStr[50];
-    double *values = 0;
+    FPTYPE *values = 0;
     int speciesIndex, b;
     char *strPtr;
     int paramIndex = DEN_id;
@@ -745,7 +745,7 @@ void KMIGa_Function(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *****************************************************************************/
 void habitatFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr, *temp;
-    double	*values = 0;
+    FPTYPE	*values = 0;
     int		speciesIndex, b, adultIndex = -1;
 
     if (strstr(str, "juv") != NULL) {
@@ -795,8 +795,8 @@ void habitatFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 void popratioStockFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     int ageIndex, vertIndex, speciesIndex, b, counter;
     char *lastLetter;
-    double *values = 0;
-    double stock_id;
+    FPTYPE *values = 0;
+    FPTYPE stock_id;
     char speciesStr[50];
     int i;
     char tempStr[50];
@@ -846,9 +846,9 @@ void popratioStockFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
  *****************************************************************************/
 void KDENRFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr;
-    double	*values = 0;
+    FPTYPE	*values = 0;
     int		speciesIndex, b, mstock;
-    double	sum = 0;
+    FPTYPE	sum = 0;
 
     if (strcmp(str, "KDENR_CEP") == 0)
         return;
@@ -886,7 +886,7 @@ void KDENRFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *****************************************************************************/
 void pSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr;
-    double	*values = 0;
+    FPTYPE	*values = 0;
     int		speciesIndex, b, mstock, juvIndex = adult_id;
 
     speciesStr = strchr(str, '_');
@@ -921,7 +921,7 @@ void pSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
  *****************************************************************************/
 void recSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char	*speciesStr;
-    double	*values = 0;
+    FPTYPE	*values = 0;
     int		speciesIndex, b, mstock;
 
     speciesStr = strchr(str, '_');

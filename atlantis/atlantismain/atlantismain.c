@@ -51,11 +51,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 
 					19/1/2005 EA Fulton
 					Added Microphytobenthos (MB)
@@ -107,14 +107,14 @@ Main run routine
 */
 int main(int argc, char *argv[]) {
     MSEBoxModel bm;
-	double dtscale = 0;
+	FPTYPE dtscale = 0;
     int b = 0, halt = 0;
-    double **biomass;
+    FPTYPE **biomass;
     int i, j;
 
-	double execTime;
+	FPTYPE execTime;
 
-	//double next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
+	//FPTYPE next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
 	int nummigsp;// = bm->K_num_vert_sp + K_num_migrating_inverts;
 
@@ -130,13 +130,13 @@ int main(int argc, char *argv[]) {
 	//_CrtSetDbgFlag( tmpFlag );
 
 //	biomass = AllocInit2DArrayDouble(10, 10, 0);
-//	
+//
 //	for(i = 0; i < 10; i++)
 //		for(j = 0; j < 10; j++)
 //			biomass[i][j] = i * j;
-//	
+//
 //	//TestLocal();
-//	setupEwECommunication();	
+//	setupEwECommunication();
 ////	setBiomass("PL", biomass, 10, 10);
 ////	runModel();
 ////	getBiomass("PL", biomass, 100, 100);
@@ -146,7 +146,6 @@ int main(int argc, char *argv[]) {
 	//quit("");
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
-    
 
 	nummigsp = bm.K_num_vert_sp + K_num_migrating_inverts;
 
@@ -163,19 +162,8 @@ int main(int argc, char *argv[]) {
 
     /* Allocate memory for new values at each time step */
     /* Need to keep these */
-    switch ( sizeof(FPTYPE) ) {
-    case sizeof(float):
-        newwctr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
-        newsedtr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.sednz,bm.nbox);
-        break;
-    case sizeof(double):
-        newwctr = (FPTYPE ***)d_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
-        newsedtr = (FPTYPE ***)d_alloc3d(bm.ntracer,bm.sednz,bm.nbox);
-        break;
-    default:
-        quit("main: Unknown size for FPTYPE\n");
-        break;
-    }
+    newwctr = (FPTYPE ***)alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
+    newsedtr = (FPTYPE ***)alloc3d(bm.ntracer,bm.sednz,bm.nbox);
 
     /* Store model start time */
     bm.tstart = bm.t;
@@ -190,6 +178,7 @@ int main(int argc, char *argv[]) {
         halt = 0;
         fclose(haltfp);
     }
+
 
     //killed = TRUE;
     /* Loop for each time step */
@@ -256,6 +245,7 @@ int main(int argc, char *argv[]) {
 			while( bm.tfishout < bm.t + bm.dt/2.0 )
 			bm.tfishout += bm.toutfinc;
 		}
+
 		/* Copy MSEBoxModel values to new values - I can use memcpy
 		* here as the arrays are allocated with my routines which
 		* guarantee contiguous memory
@@ -337,12 +327,11 @@ int main(int argc, char *argv[]) {
 			if(bm.fishmove)
 				Total_Verts_And_Migration(&bm, bm.dt, logfp);
 
-
 			if(fishtest){
 				TestFishTotal(&bm, newwctr, use_bm, "After vertebrate movement", logfp);
 			}
 
-			TotalAbundance(&bm, bm.dt, 0, logfp);      
+			TotalAbundance(&bm, bm.dt, 0, logfp);
 
 			if(verbose > 1)
 				printf("Call migration of invertebrates\n");
@@ -353,12 +342,14 @@ int main(int argc, char *argv[]) {
 			if(verbose > 1)
 				printf("Call ecology\n");
 
+
+
 			/* Do biological processes - step through biology for each box */
  			for(b=0; b<bm.nbox; b++) {
 				if( bm.boxes[b].type != BOUNDARY ) {
 
 					biology(&bm, &bm.boxes[b], bm.t, bm.dt, logfp);
-                    
+
 					/* Check fish abundance */
 					if(fishtest && bm.checkbox){
 						sprintf(keystrname,"After box %d", b);
@@ -379,10 +370,10 @@ int main(int argc, char *argv[]) {
 		if(verbose > 1)
 			printf("Call physics\n");
 
+
 		/* Step physics */
 		if( do_physics )
 			physics(&bm,newwctr,newsedtr, logfp);
-
 
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after physics\n");
@@ -400,14 +391,13 @@ int main(int argc, char *argv[]) {
 				sizeof(FPTYPE)*bm.nbox*bm.wcnz*bm.ntracer);
 		memcpy(bm.sedtr[0][0],newsedtr[0][0],
 				sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
-  
-		/* Perform any necessary vertical geometry adjustments */		
+
+		/* Perform any necessary vertical geometry adjustments */
 
 		vertgeom(&bm,logfp);
 
 		/* Calculate updated sediment properties */
 		sedprops(&bm);
-
 		/* Update time and step number */
 		bm.t += bm.dt;
 		bm.nt++;
@@ -469,8 +459,8 @@ int main(int argc, char *argv[]) {
     modelshutdown(&bm);
 
 
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime = %f\n", execTime );
+	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+	printf("execTime = %e\n", execTime );
 
     exit(0);
 

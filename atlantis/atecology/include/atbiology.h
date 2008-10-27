@@ -45,10 +45,10 @@
  *				13/7/2005 Added readkeyprm_darray_checked() and extended readValue()
  *					so that knows what data is expected so that can check on readin
  *					for obvious parameter errors
- * 
+ *
  *				16/04/2008 Bec Gorton
  * 				Removed the tracers from this file and moved them into atTracer.h
- *	
+ *
  *				18/05/2008 Bec Gorton
  *				Changed the Name char array from 30 to 50 to fix issues with tracer names over writing
  *				each other.
@@ -60,9 +60,9 @@
 	#define BOOL  UINT
 #endif
 
-#include "atecologyModule.h"
-#include <sjwlib.h>
+
 #include <atlantisboxmodel.h>
+#include "atecologyModule.h"
 #include <atTracer.h>
 
 #include <hash.h>
@@ -83,21 +83,21 @@ Name    *Varname;
 Name    *DiagVarname;
 char **paramStrings;
 
-double   predayt;
-double   sporosity;
-double   surf_stress;   /* stress on bottom */
-double   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
+FPTYPE   predayt;
+FPTYPE   sporosity;
+FPTYPE   surf_stress;   /* stress on bottom */
+FPTYPE   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
 
 extern int **spMinMax, **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age_Now,
 	***MigrateAway, ***MigrateBack, **nSTOCK, **initDATES, **DIET_check,
 	*COVERid, *MIGRATEid, *shiftVERTON, *Spawn_Now,
 	*Age_Now, *StartDay, *StartDayOld, *EndDay, *EndDayOld, *Wrap, *WrapOld, *epiPREYid,
-	*readytospawn, *RecruitPeriod, *RecruitPeriodOld, *spPREYid, *MOVEid, *spAGE_PREYid,
+	*readytospawn, *RecruitPeriod, *RecruitPeriodOld, *MOVEid, *spAGE_PREYid,
 	*epiSPnid2guild, *cover2guild;
 
 extern int **InvertMOVEID;
 
-extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio,
+extern FPTYPE	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio,
 	****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, ****currentden, ****newden,
 	 ***init_stock_struct_prop, ***AGE_stock_struct_prop,
 	***recVERTpopratio, ***tempINVpopratio, ***VERTinfo, ***shiftVERT, ***distribINVERT_VERTICAL,
@@ -108,11 +108,11 @@ extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio
 	**totrecruit, **VERTembryo, **VERTembryoOld, **KDENR, **VERTabund_check, **Schange, **tot_yoy,
 	**MIGrecruit, **totprop_mig, *adults_spawning, *tot_SSB,
 	*recover_help_set, *BED_scale, *totroc, *totboxden, *ratioA, *IndSpawn,
-	*PREYinfo, *GRAZEinfo, *EATINGinfo, *FEEDinfo, *TotVERT, *sp_amt, *tot_new_mat;
+	**PREYinfo, **GRAZEinfo, **EATINGinfo, **FEEDinfo, *TotVERT, *sp_amt, *tot_new_mat;
 
-extern double ****distrib_VERTICAL;
+extern FPTYPE ****distrib_VERTICAL;
 
-extern double  *Ylocal, /*Pointer to initial variables of the mixed cells */
+extern FPTYPE  *Ylocal, /*Pointer to initial variables of the mixed cells */
 	*DYlocal;/*Pointer to end variables of the mixed cells */
 
 extern int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
@@ -129,7 +129,7 @@ extern int     *DiagActiveflag; /* Diagnostics - Flag vector for active status (
  Modelling variables for control of processes within the model
 */
 
-double Susp_Sed, tot_model_area, yoy_cep, yoy_pwn,
+FPTYPE Susp_Sed, tot_model_area, yoy_cep, yoy_pwn,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
 	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,
 	H2Otemp, Bact_stim,	current_depth, sec_in_tsz, area_reef, area_flat,
@@ -143,11 +143,11 @@ int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num;
 Model  Parameters
 */
 
-double  
+FPTYPE
 	KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,
-	Fben_den, FDL_wc, 
+	Fben_den, FDL_wc,
 	MB_wc, mL_DF_T15, KN_BB,
-	FDL_benth, 
+	FDL_benth,
 	mS_MA_T15, mS_SG_T15,
 	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
 	recover_span, recover_trigger, recover_subseq, lognorm_mu, KLP_tuna, p_lineWHS,
@@ -168,16 +168,16 @@ double
 	XPB_DL, XPB_DR, XBB_DL, XBB_DR,
 	k_PB, k_BB,
 	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, BBdamp, BBthresh, KLP_BMS, KUP_BMS,
-	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, E_CEP, 
+	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, E_CEP,
 	k_pattern, k_patches, Bmaxdepth, Bmindepth, k_roc_food,
 	q_FC_CEP, q_FC_BMD, q_FC_BFD, k_refDL, k_refDR, k_refsDL,
 	hO_BFF, hO_BFF, KO2_BFF, KO2LIM_BFF,
-	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF,  
+	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF,
 	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KL_PWN, KU_PWN, E_PWN, mL_jPWN_T15,  mQ_jPWN_T15, mQ_BG_T15;
 
 
 /* Parameters after Q10 adjustments */
-double  KI_PL, KI_PS, KI_MA, KI_SG, KI_DF,
+FPTYPE  KI_PL, KI_PS, KI_MA, KI_SG, KI_DF,
 	 r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D,r_DL,
 	mL_MB;
 
@@ -191,7 +191,7 @@ int	flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim,
 - the names given are the same as the parameter
 names in the parameter file but with an i on the end.*/
 
-extern double *Box_degradedi, *Time_Age_PWNi, *Time_Age_CEPi, *Time_Spawn_CEPi, *Time_Spawn_PWNi;
+extern FPTYPE *Box_degradedi, *Time_Age_PWNi, *Time_Age_CEPi, *Time_Spawn_CEPi, *Time_Spawn_PWNi;
 
 
 /**************************************************************************
@@ -199,7 +199,7 @@ extern double *Box_degradedi, *Time_Age_PWNi, *Time_Age_CEPi, *Time_Spawn_CEPi, 
 */
 
 /* For setup */
-double  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, char *valueName);
+FPTYPE  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, char *valueName);
 int     readModelBioParameter(MSEBoxModel *bm, char *filename);
 int		trIndex(TracerInfo *tinfo, int n, char* name);
 
@@ -219,48 +219,48 @@ void  setEpibenIndex(MSEBoxModel *pbm, FILE *llogfp);
 void  setFisheriesStatIndex(MSEBoxModel* pbm, FILE *llogfp);
 void  setTracerIndex(MSEBoxModel *pbm, FILE *llogfp);
 
-/*  For main biology code and daily migration code */        
-void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp);
+/*  For main biology code and daily migration code */
+void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp);
 
 void  BioActive(MSEBoxModel *bm, FILE *llogfp);
-void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp);
+void  BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp);
 void  Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp);
 void  Check_Gape(MSEBoxModel *bm, FILE *llogfp);
 
-void  Irrig_and_Turb(double *Irrig, double *Turb);
+void  Irrig_and_Turb(FPTYPE *Irrig, FPTYPE *Turb);
 void  LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void  O2DepthProcess( MSEBoxModel *bm, Box *pBox );
 
-void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
-void  WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
-void  EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
+void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, FPTYPE dtsz, FILE *llogfp);
+void  WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE dtsz, FILE *llogfp);
+void  EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE dtsz, FILE *llogfp);
 
-void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep, 
-        int nz, double tracerValue, double *dead, double *globalDead, double divideValue, double multValue);
-void setFStat(MSEBoxModel *bm, double *FstatPool, int fgIndex); 
-double getAreaHab(MSEBoxModel *bm, int guild, int cohot);       
-        
+void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
+        int nz, FPTYPE tracerValue, FPTYPE *dead, FPTYPE *globalDead, FPTYPE divideValue, FPTYPE multValue);
+void setFStat(MSEBoxModel *bm, FPTYPE *FstatPool, int fgIndex);
+FPTYPE getAreaHab(MSEBoxModel *bm, int guild, int cohot);
+
 /* Vertebrate prototypes */
-void  Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *availcatch, double ***SP, FILE *llogfp);
-void  Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht);
-void  Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
-void  Fish_respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double Dens, double *respire);
-void  Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, 
+void  Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *availcatch, FPTYPE ***SP, FILE *llogfp);
+void  Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, FPTYPE SN, FPTYPE RN, FPTYPE *vl, FPTYPE *ht);
+void  Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, FPTYPE *remnant, FILE *llogfp);
+void  Fish_respiration(MSEBoxModel *bm, int guildcase, FPTYPE SN, FPTYPE RN, FPTYPE Dens, FPTYPE *respire);
+void  Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
                                int totaldeep, int nz, FILE *llogfp);
-                               
+
 void  Vertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, int maxdeep, int totaldeep, int nz,
                              FILE *llogfp);
-                                                            
-void  Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availcatch,
-							 double grazedcatch, double ***SP, FILE *llogfp);
-void  Partition_wgt(int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp);
+
+void  Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE availcatch,
+							 FPTYPE grazedcatch, FPTYPE ***SP, FILE *llogfp);
+void  Partition_wgt(int sp, FPTYPE pR_SP, FPTYPE SN, FPTYPE RN, FPTYPE *FRC_sp, FILE *llogfp);
 void  Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
-void  Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
-void  Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
-void  Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info,
-							   double cdepth, FILE *llogfp);
-void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens,
-					double Wgt, double *mort, double *waste, FILE *llogfp);
+void  Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FPTYPE ***SPinfo, FILE *llogfp);
+void  Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FPTYPE ***SPinfo, FILE *llogfp);
+void  Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE **cover_info,
+							   FPTYPE cdepth, FILE *llogfp);
+void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE Biom, FPTYPE Dens,
+					FPTYPE Wgt, FPTYPE *mort, FPTYPE *waste, FILE *llogfp);
 
 
 /* Record output prototypes */

@@ -57,13 +57,13 @@ int **spMinMax = 0, **recover_help = 0, **starve_vert = 0, **Inv_Spawn_Now = 0, 
 	***MigrateAway = 0, ***MigrateBack = 0, **nSTOCK = 0, **initDATES = 0, **DIET_check = 0,
 	*COVERid = 0, *MIGRATEid = 0, *shiftVERTON = 0, *Spawn_Now = 0,
 	*Age_Now = 0, *StartDay = 0, *StartDayOld = 0, *EndDay = 0, *EndDayOld = 0, *Wrap = 0, *WrapOld = 0, *epiPREYid = 0,
-	*readytospawn = 0, *RecruitPeriod = 0, *RecruitPeriodOld = 0, *spPREYid = 0, *MOVEid = 0, *spAGE_PREYid = 0,
+	*readytospawn = 0, *RecruitPeriod = 0, *RecruitPeriodOld = 0, *MOVEid = 0, *spAGE_PREYid = 0,
 	*epiSPnid2guild = 0, *cover2guild = 0;
 
-double ****distrib_VERTICAL;
+FPTYPE ****distrib_VERTICAL;
 int **InvertMOVEID;
 
-double	*****boxVERTpopratio = 0, ****distribVERT_VERTICAL = 0, ****currentden = 0,
+FPTYPE	*****boxVERTpopratio = 0, ****distribVERT_VERTICAL = 0, ****currentden = 0,
 	****Migration = 0, ****MigIOBox = 0, ****MigrateIO = 0, ****AGEnewden = 0, ****newden = 0,
 	***init_stock_struct_prop = 0, ***AGE_stock_struct_prop = 0,
 	***recVERTpopratio = 0, ***tempINVpopratio = 0, ***VERTinfo = 0, ***shiftVERT = 0, ***distribINVERT_VERTICAL = 0,
@@ -75,12 +75,12 @@ double	*****boxVERTpopratio = 0, ****distribVERT_VERTICAL = 0, ****currentden = 
 	**totrecruit = 0, **VERTembryo = 0, **VERTembryoOld = 0, **KDENR = 0, **VERTabund_check = 0, **Schange = 0,
 	**MIGrecruit = 0, **totprop_mig = 0, *adults_spawning = 0, *tot_SSB = 0,
 	*recover_help_set = 0, *BED_scale = 0, *totroc = 0, *totboxden = 0, *ratioA = 0, *IndSpawn = 0,
-	*PREYinfo = 0, *GRAZEinfo = 0, *EATINGinfo = 0, *FEEDinfo = 0, *TotVERT = 0, *sp_amt = 0, *tot_new_mat = 0;
+	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0, *TotVERT = 0, *sp_amt = 0, *tot_new_mat = 0;
 
-double  *Ylocal = 0, /*Pointer to initial variables of the mixed cells */
+FPTYPE  *Ylocal = 0, /*Pointer to initial variables of the mixed cells */
 	*DYlocal = 0;/*Pointer to end variables of the mixed cells */
 
-double ****readinpopratio = 0;
+FPTYPE ****readinpopratio = 0;
 /**************************************************************************************
 Defining pointers to arrays for preference and fish distribution
 - the names given are the same as the parameter
@@ -92,7 +92,7 @@ names in the parameter file but with an i on the end.
 // The readin code can then just loop through the bio enums and store the data in the array.
 // Can have an array for pSTOCK, recSTOCK, pjSTOCK etc.
 
-double
+FPTYPE
 
 	*pPREYCEP1i = 0, *pPREYCEP2i = 0, *pPREYBMLi =0,*pPREYBMSi =0,
 

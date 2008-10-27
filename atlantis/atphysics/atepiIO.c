@@ -23,11 +23,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 					
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 
 					8/3/2005 EA Fulton
 					Added flagid check added so only output active groups
@@ -63,7 +63,7 @@ format (roughly written in CDL).
   variables:
 
   // A typical tracer entry
-  double salt(t,b,z);            // Salinity values
+  FPTYPE salt(t,b,z);            // Salinity values
     salt:bmtype = "tracer";      // This is a tracer variable
     salt:units = "PSU";          // Units for salt
     salt:long_name = "Salinity"; // Long name of salt
@@ -76,7 +76,7 @@ format (roughly written in CDL).
     salt:svel = 0.0;             // Settling velocity
   
   // A typical epibenthos entry
-  double weed(t,b);                // Weed values
+  FPTYPE weed(t,b);                // Weed values
     weed:bmtype = "epibenthos";    // This is an epibenthos variable
     weed:units = "Percent";        // Units for weed
     weed:long_name = "Weed Cover"; // Long name of weed
@@ -174,13 +174,13 @@ readBMEpiInfo(int fid, MSEBoxModel *bm)
 
 		/* Data type */
 		ncattinq(fid,ncvarid(fid,bm->einfo[i].name),"dtype",&dt,&len);
-		if( nctypelen(dt) != sizeof(bm->einfo[i].dtype) )
+		if( nctypelen(dt) != sizeof(bm->einfo[i].dtype))
 			quit("readBMEpiInfo: dtype attribute wrong type (%s)\n",bm->einfo[i].name);
 		ncattget(fid,idlist[i],"dtype",&bm->einfo[i].dtype);
 
 		/* Sum type */
 		ncattinq(fid,ncvarid(fid,bm->einfo[i].name),"sumtype",&dt,&len);
-		if( nctypelen(dt) != sizeof(bm->einfo[i].sumtype) )
+		if( nctypelen(dt) != sizeof(bm->einfo[i].sumtype))
 			quit("readBMEpiInfo: sumtype attribute wrong type (%s)\n",bm->einfo[i].name);
 		ncattget(fid,idlist[i],"sumtype",&bm->einfo[i].sumtype);
 
@@ -219,10 +219,10 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype)
     int dim[2];
 
     /* set netCDF data type */
-    switch( sizeof(FPTYPE) ) {
+    switch( sizeof(FPINPUTTYPE) ) {
 	case sizeof(double): dt = NC_DOUBLE; break;
 	case sizeof(float): dt = NC_FLOAT; break;
-	default: quit("writeBMEpiInfo: unknown FPTYPE\n");
+	default: quit("writeBMEpiInfo: unknown FPINPUTTYPE\n");
     }
 
     /* Get dimension ids */
@@ -266,7 +266,7 @@ is done here.
 void readBMEpiData(int fid, int dump, MSEBoxModel *bm)
 {
     int i = 0;
-    FPTYPE *val;
+    FPINPUTTYPE *val;
     long start[2];
     long count[2];
     long n = 0;
@@ -280,18 +280,8 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm)
         quit("readBMEpiData: dump %d not in file (%ld records)\n",dump,n);
  
     /* Allocate temporary storage for one epi variable */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    val = (FPTYPE *)f_alloc1d(bm->nbox);
-	    break;
-	case sizeof(double):
-	    val = (FPTYPE *)d_alloc1d(bm->nbox);
-	    break;
-	default:
-	    quit("readBMEpiData: Unknown size for FPTYPE\n");
-		break;
-    }
-
+    val = (FPINPUTTYPE *)alloc1dInput(bm->nbox);
+   
     /* Set indices for reading variables */
     start[0] = dump;
     start[1] = 0;
@@ -303,24 +293,17 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm)
         int b;
         
 		/* Read data */
-        ncvarread(fid,bm->einfo[i].name,sizeof(FPTYPE),start,count,(void *)val);
+        ncvarread(fid,bm->einfo[i].name,sizeof(FPINPUTTYPE),start,count,(void *)val);
 
 		/* Move data to model storage */
-		for(b=0; b<bm->nbox; b++)
+		for(b=0; b<bm->nbox; b++){
 			bm->epi[b][i] = val[b];
+           // printf("bm->epi[%d][%d] = %e\n", b, i, bm->epi[b][i]);
+        }
     }
-    
     /* Free temporary storage */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    f_free1d((float *)val);
-	    break;
-	case sizeof(double):
-	    d_free1d((double *)val);
-	    break;
-	default:
-	    quit("readBMEpiData: Unknown size for FPTYPE\n");
-    }
+    free1dInput((FPINPUTTYPE *)val);
+   
 }
 
 
@@ -333,7 +316,7 @@ is done here.
 void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype)
 {
     int i = 0;
-    FPTYPE *val;
+    FPINPUTTYPE *val;
     long start[2];
     long count[2];
 
@@ -344,16 +327,8 @@ void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype)
     ncopts = NC_VERBOSE | NC_FATAL;
     
     /* Allocate temporary storage for one epi variable */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    val = (FPTYPE *)f_alloc1d(bm->nbox);
-	    break;
-	case sizeof(double):
-	    val = (FPTYPE *)d_alloc1d(bm->nbox);
-	    break;
-	default:
-	    quit("writeBMEpiData: Unknown size for FPTYPE\n");
-    }
+    val = (FPINPUTTYPE *)alloc1dInput(bm->nbox);
+  
 
     /* Set indices for writing epis */
     start[0] = dump;
@@ -372,12 +347,12 @@ void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype)
 			vid = ncvarid(fid,bm->einfo[i].name);
 
 			/* Check FPTYPE compatibility */
-			if( (n=ncvarsize(fid,vid)) != sizeof(FPTYPE) )
-			quit("writeBMEpiData: %s has %d bytes per value in file, code compiled with %d\n",bm->einfo[i].name,n,sizeof(FPTYPE));
+			if( (n=ncvarsize(fid,vid)) != sizeof(FPINPUTTYPE) )
+			quit("writeBMEpiData: %s has %d bytes per value in file, code compiled with %d\n",bm->einfo[i].name,n,sizeof(FPINPUTTYPE));
 
 			/* Get epi data from model storage */
 			for(b=0; b<bm->nbox; b++)
-				val[b] = bm->epi[b][i];
+				val[b] = (FPINPUTTYPE)bm->epi[b][i];
 
 			/* Write data */
 			ncvarput(fid,vid,start,count,val);
@@ -385,14 +360,6 @@ void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype)
     }
     
     /* Free temporary storage */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    f_free1d((float *)val);
-	    break;
-	case sizeof(double):
-	    d_free1d((double *)val);
-	    break;
-	default:
-	    quit("writeBMEpiData: Unknown size for FPTYPE\n");
-    }
+    free1dInput((FPINPUTTYPE *)val);
+    
 }

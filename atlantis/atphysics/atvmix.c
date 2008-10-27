@@ -23,11 +23,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 					
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 
 *********************************************************************/
 
@@ -44,11 +44,11 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval)
     int b = 0;
     int k = 0;
     int n = 0;
-	double eddy_scale = 0;
-    double *c = d_alloc1d(bm->wcnz);
-	double *mrate = d_alloc1d(bm->wcnz); /* Temporary storage of rates */
-	double cvol = 0, wvol = 0, lvol = 0, seasonal_scale = 0;
-	double nowtime = bm->t / 86400.0;
+	FPTYPE eddy_scale = 0;
+    FPTYPE *c = alloc1d(bm->wcnz);
+	FPTYPE *mrate = alloc1d(bm->wcnz); /* Temporary storage of rates */
+	FPTYPE cvol = 0, wvol = 0, lvol = 0, seasonal_scale = 0;
+	FPTYPE nowtime = bm->t / 86400.0;
 
 	if( verbose )
 		fprintf(stderr,"Entering vertical_mixing\n");
@@ -186,6 +186,6 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval)
 	}
     }
 
-    d_free1d(c);
-	d_free1d(mrate);
+    free1d(c);
+	free1d(mrate);
 }

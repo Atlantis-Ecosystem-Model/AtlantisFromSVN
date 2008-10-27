@@ -22,11 +22,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 					
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -40,7 +40,7 @@
 void  Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 {
 	int b = 0, n = 0, k = 0, do_break = 0;
-	double DIN = 0, NH = 0, NO = 0; 
+	FPTYPE DIN = 0, NH = 0, NO = 0; 
 
 	if( verbose )
 		fprintf(stderr,"Entering Saturation_Check\n");

@@ -31,7 +31,7 @@ void hdiffBMwc(MSEBoxModel *bm, FPTYPE ***newval)
     int k = 0;
     int n = 0;
 	int nnconn = 0;
-    double dt = bm->dt;
+    FPTYPE dt = bm->dt;
 
 	if( verbose )
 		fprintf(stderr,"Entering vdiffBMwc\n");

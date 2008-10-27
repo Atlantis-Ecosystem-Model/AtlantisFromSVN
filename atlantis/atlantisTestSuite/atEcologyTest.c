@@ -29,32 +29,23 @@ static MSEBoxModel bm;
 int init_EcologySuite(void)
 {
 	setupBoxModel(&bm);
-    
+
      /* Allocate memory for new values at each time step */
     /* Need to keep these */
-    switch ( sizeof(FPTYPE) ) {
-    case sizeof(float):
-        newwctr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
-        newsedtr = (FPTYPE ***)f_alloc3d(bm.ntracer,bm.sednz,bm.nbox);
-        break;
-    case sizeof(double):
-        newwctr = (FPTYPE ***)d_alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
-        newsedtr = (FPTYPE ***)d_alloc3d(bm.ntracer,bm.sednz,bm.nbox);
-        break;
-    default:
-        quit("main: Unknown size for FPTYPE\n");
-        break;
-    }
-    
-    
+
+	newwctr = (FPTYPE ***)alloc3d(bm.ntracer,bm.wcnz,bm.nbox);
+    newsedtr = (FPTYPE ***)alloc3d(bm.ntracer,bm.sednz,bm.nbox);
+
+
+
     printf("Call migration of vertebrates\n");
     bm.debug = debug_general;
     bm.move_check = 40;
     verbose = 2;
-    
+
     TimeCheck(&bm, bm.t, bm.dt, logfp);
-    
-    
+
+
     /* Copy MSEBoxModel values to new values - I can use memcpy
      * here as the arrays are allocated with my routines which
      * guarantee contiguous memory
@@ -63,7 +54,7 @@ int init_EcologySuite(void)
             sizeof(FPTYPE)*bm.nbox*bm.wcnz*bm.ntracer);
     memcpy(newsedtr[0][0],bm.sedtr[0][0],
             sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
-            
+
     return 0;
 }
 
@@ -79,13 +70,13 @@ int clean_EcologySuite(void)
 FILE *openOutputFile(char *filename)
 {
     FILE *inputFP;
-    
+
     if ( ( inputFP = fopen ( filename, "w" ) ) == NULL ) {
         fprintf ( stderr, "Cannot open test output file %s. \n", filename);
         quit("Cannot open test output file %s. \n", filename);
     }
     return inputFP;
-    
+
 }
 
 
@@ -93,13 +84,13 @@ FILE *openOutputFile(char *filename)
 
 void testUpdateInvertCohorts(void)
 {
-                 
+
     FILE *outputFile = openOutputFile("outputFiles/InvertCohorts.txt");
-                     
-             
+
+
     /* Do any maturity updating */
     Update_Invert_Cohorts(&bm, logfp);
-    
+
     if(INVpopratio == NULL)
     quit("INVpopratio is null\n");
    output3DArrayDouble(outputFile,  INVpopratio  , "INVpopratio");
@@ -107,16 +98,16 @@ void testUpdateInvertCohorts(void)
 
 
 /**
- *  This is used to test each chunk of the biology process code. 
+ *  This is used to test each chunk of the biology process code.
  *  Between each of the function calls the state is checked.
- * 
+ *
  */
 void testBiologyProcess(void)
 {
    int b;
    char keystrname[BMSLEN];
-  
-                 
+
+
 
     testUpdateInvertCohorts();
     /* Do any maturity updating */
@@ -132,7 +123,7 @@ void testBiologyProcess(void)
 //        TestFishTotal(&bm, newwctr, use_bm, "After vertebrate movement", logfp);
 //    }
 //
-//    TotalAbundance(&bm, bm.dt, 0, logfp);      
+//    TotalAbundance(&bm, bm.dt, 0, logfp);
 //
 //    printf("Call migration of invertebrates\n");
 //
@@ -146,7 +137,7 @@ void testBiologyProcess(void)
 //        if( bm.boxes[b].type != BOUNDARY ) {
 //
 //            biology(&bm, &bm.boxes[b], bm.t, bm.dt, logfp);
-//            
+//
 //            /* Check fish abundance */
 //            if(fishtest && bm.checkbox){
 //                sprintf(keystrname,"After box %d", b);
@@ -166,9 +157,9 @@ void testBiologyProcess(void)
 void testDoPrimaryProduction(void)
 {
 	FILE *outputFile = openOutputFile("outputFiles/primaryProduction.txt");
-    
+
     saveEcologyModule(em, outputFile);
-      
+
 	return;
 
 }

@@ -23,6 +23,269 @@
 #include <string.h>
 
 
+/** Allocate and clear a 1d array of FPTYPE values.
+  *
+  * @param n1 size of array.
+  * @return an array n1 of FPTYPE value.
+  */
+long double *
+d_alloc1longd(long int n1)
+{
+    long double *p;
+    size_t size;
+    long i;
+
+    /* allocate storage */
+    size = n1*sizeof(long double);
+    if( (p=(long double *)malloc(size)) == NULL )
+        quit("alloc1d: Not enough memory size = %d\n", size);
+    for(i=0; i<n1; i++)
+        p[i] = 0.0;
+    return((long double *)p);
+}
+
+/** Deallocates the memory for a 1d array of FPTYPEs.
+  * Was allocated using alloc1d.
+  *
+  * @param p pointer to aray of FPTYPEs.
+  */
+void
+d_free1longd(long double *p)
+{
+    if( p == NULL )
+        quit("free1d: attempt to free NULL pointer\n");
+    free((void *)p);
+}
+
+/** Allocate and clear a 2d array. Note that the storage for the values
+  * is one large piece of memory so that it can be read or written
+  * easily. The i,j value is accessed by saying array[j][i], because
+  * array[j] is a pointer to the jth row of the matrix.
+  * n1 is the number of columns, n2 is the number of rows.
+  *
+  * @param n1 size of first dimension of the array.
+  * @param n2 size of second dimension of the array.
+  * @return a 2d array n1*n2 FPTYPE values.
+  */
+long double **
+d_alloc2longd(long int n1, long int n2)
+{
+    long double *p;
+    long double **pp;
+    size_t size;
+    long i;
+
+    /* first allocate main storage */
+    size = n1*n2*sizeof(long double);
+    if( (p=(long double *)malloc(size)) == NULL )
+        quit("alloc2d: Not enough memory\n");
+    for(i=0; i<n1*n2; i++)
+        p[i] = 0.0;
+
+    /* now allocate row pointers */
+    size = n2*sizeof(long double *);
+    if( (pp=(long double **)malloc(size)) == NULL )
+        quit("alloc2d: Can't allocate row pointers\n");
+    /* point to the rows */
+    for(i=0; i<n2; i++)
+        pp[i] = p+i*n1;
+    return(pp);
+}
+
+/** Deallocates the memory for a 2d array of long double.
+  * Was allocated using alloc2d.
+  *
+  * @param p pointer to aray of long double.
+  */
+void
+d_free2longd(long double **pp)
+{
+    long double *p;
+
+        if( pp == NULL )
+        quit("free2d: attempt to free NULL pointer\n");
+    /* extract pointer to main storage */
+    p = pp[0];
+    /* free row pointer space */
+    free((void *)pp);
+
+    /* free main storage */
+    if( p == NULL )
+        quit("free2d: attempt to free NULL pointer\n");
+    free((void *)p);
+}
+
+
+/** Allocate a 3d array. Note that the storage for the values
+  * is one large piece of memory so that it can be read or written
+  * easily. The i,j,k value is accessed by saying array[k][j][i].
+  * array[k] is a pointer to the kth plane of the array. array[k][j]
+  * is a pointer to the jth row in the kth plane of the array.
+  *
+  * @param n1 size of first dimension of the array.
+  * @param n2 size of second dimension of the array.
+  * @param n3 size of third dimension of the array.
+  * @return a 3d array n1*n2*n3 long double values.
+  */
+long double ***
+d_alloc3longd(long int n1, long int n2, long int n3)
+{
+    long double *p;
+    long double **pp;
+    long double ***ppp;
+    size_t size;
+    long i;
+
+    /* first allocate main storage */
+    size = n1*n2*n3*sizeof(long double);
+    if( (p=(long double *)malloc(size)) == NULL )
+        quit("alloc3d: Not enough memory\n");
+    for(i=0; i<n1*n2*n3; i++)
+        p[i] = 0.0;
+
+    /* now allocate row pointers */
+    size = n2*n3*sizeof(long double *);
+    if( (pp=(long double **)malloc(size)) == NULL )
+        quit("alloc3d: Can't allocate row pointers\n");
+    /* point to the rows */
+    for(i=0; i<n2*n3; i++)
+        pp[i] = p+i*n1;
+
+    /* now allocate the plane pointers */
+    size = n3*sizeof(long double **);
+    if( (ppp=(long double ***)malloc(size)) == NULL )
+        quit("alloc3d: Can't allocate plane pointers\n");
+    /* point to the planes */
+    for(i=0; i<n3; i++)
+        ppp[i] = pp + i*n2;
+    return(ppp);
+}
+
+/** Deallocates the memory for a 3d array of long double.
+  * Was allocated using alloc3d.
+  *
+  * @param p pointer to aray of long double.
+  */
+void
+d_free3longd(long double ***ppp)
+{
+    long double **pp;
+    long double *p;
+
+        if( ppp == NULL )
+        quit("free3d: attempt to free NULL pointer\n");
+    /* extract pointer to main storage */
+    p = ppp[0][0];
+    /* extract pointer to row pointer storage */
+    pp = ppp[0];
+    /* free plane pointer space */
+    free((void *)ppp);
+
+    /* free row pointer space */
+    if( pp == NULL )
+        quit("free3d: attempt to free NULL pointer\n");
+    free((void *)pp);
+
+    /* free main storage */
+    if( p == NULL )
+        quit("free3d: attempt to free NULL pointer\n");
+    free((void *)p);
+}
+
+/** Allocate a 4d array. Note that the storage for the values
+  * is one large piece of memory so that it can be read or written
+  * easily. The i,j,k,l value is accessed by saying array[l][k][j][i].
+  *
+  * @param n1 size of first dimension of the array.
+  * @param n2 size of second dimension of the array.
+  * @param n3 size of third dimension of the array.
+  * @param n4 size of third dimension of the array.
+  * @return a 4d array n1*n2*n3*n4 long double values.
+  */
+long double ****
+d_alloc4longd(long int n1, long int n2, long int n3, long int n4)
+{
+    long double *p;
+    long double **pp;
+    long double ***ppp;
+    long double ****pppp;
+    size_t size;
+    long i;
+
+    /* first allocate main storage */
+    size = n1*n2*n3*n4*sizeof(long double);
+    if( (p=(long double *)malloc(size)) == NULL )
+        quit("alloc4d: Not enough memory\n");
+    for(i=0; i<n1*n2*n3*n4; i++)
+        p[i] = 0.0;
+
+    /* now allocate row pointers */
+    size = n2*n3*n4*sizeof(long double *);
+    if( (pp=(long double **)malloc(size)) == NULL )
+        quit("alloc4d: Can't allocate row pointers\n");
+    /* point to the rows */
+    for(i=0; i<n2*n3*n4; i++)
+        pp[i] = p+i*n1;
+
+    /* now allocate the plane pointers */
+    size = n3*n4*sizeof(long double **);
+    if( (ppp=(long double ***)malloc(size)) == NULL )
+        quit("alloc4d: Can't allocate plane pointers\n");
+    /* point to the planes */
+    for(i=0; i<n3*n4; i++)
+        ppp[i] = pp + i*n2;
+
+    /* now allocate the cube pointers */
+    size = n4*sizeof(long double *);
+    if( (pppp=(long double ****)malloc(size)) == NULL )
+        quit("alloc4d: Can't allocate cube pointers\n");
+    /* point to the cubes */
+    for(i=0; i<n4; i++)
+        pppp[i] = ppp + i*n3;
+
+    return(pppp);
+}
+
+/** Deallocates the memory for a 4d array of double.
+  * Was allocated using alloc4d.
+  *
+  * @param p pointer to aray of double.
+  */
+void
+d_free4longd(long double ****pppp)
+{
+    long double ***ppp;
+    long double **pp;
+    long double *p;
+
+        if( pppp == NULL )
+        quit("free4d: attempt to free NULL pointer\n");
+    /* extract pointer to main storage */
+    p = pppp[0][0][0];
+    /* extract pointer to row pointer storage */
+    pp = pppp[0][0];
+    /* extract pointer to plane pointer storage */
+    ppp = pppp[0];
+    /* free cube pointer space */
+    free((void *)pppp);
+
+    /* free plane pointer space */
+    if( ppp == NULL )
+        quit("free4d: attempt to free NULL pointer\n");
+    free((void *)ppp);
+
+    /* free row storage */
+    if( pp == NULL )
+        quit("free4d: attempt to free NULL pointer\n");
+    free((void *)pp);
+
+    /* free main storage */
+    if( p == NULL )
+        quit("free3d: attempt to free NULL pointer\n");
+    free((void *)p);
+}
+
+
 /** Allocate and clear a 1d array of double values.
   *
   * @param n1 size of array.
@@ -38,16 +301,16 @@ d_alloc1d(long int n1)
 	/* allocate storage */
 	size = n1*sizeof(double);
 	if( (p=(double *)malloc(size)) == NULL )
-		quit("d_alloc1d: Not enough memory size = %d\n", size);
+		quit("alloc1d: Not enough memory size = %d\n", size);
 	for(i=0; i<n1; i++)
 	    p[i] = 0.0;
 	return((double *)p);
 }
 
-/** Deallocates the memory for a 1d array of doubles.
-  * Was allocated using d_alloc1d.
+/** Deallocates the memory for a 1d array of double.
+  * Was allocated using alloc1d.
   *
-  * @param p pointer to aray of doubles.
+  * @param p pointer to aray of double.
   */
 void
 d_free1d(double *p)
@@ -65,7 +328,7 @@ d_free1d(double *p)
   *
   * @param n1 size of first dimension of the array.
   * @param n2 size of second dimension of the array.
-  * @return a 2d array n1*n2 double values.
+  * @return a 2d array n1*n2 FPTYPE values.
   */
 double **
 d_alloc2d(long int n1, long int n2)
@@ -78,24 +341,24 @@ d_alloc2d(long int n1, long int n2)
 	/* first allocate main storage */
 	size = n1*n2*sizeof(double);
 	if( (p=(double *)malloc(size)) == NULL )
-		quit("d_alloc2d: Not enough memory\n");
+		quit("alloc2d: Not enough memory\n");
 	for(i=0; i<n1*n2; i++)
 	    p[i] = 0.0;
 
 	/* now allocate row pointers */
 	size = n2*sizeof(double *);
 	if( (pp=(double **)malloc(size)) == NULL )
-		quit("d_alloc2d: Can't allocate row pointers\n");
+		quit("alloc2d: Can't allocate row pointers\n");
 	/* point to the rows */
 	for(i=0; i<n2; i++)
 		pp[i] = p+i*n1;
 	return(pp);
 }
 
-/** Deallocates the memory for a 2d array of doubles.
-  * Was allocated using d_alloc2d.
+/** Deallocates the memory for a 2d array of double.
+  * Was allocated using alloc2d.
   *
-  * @param p pointer to aray of doubles.
+  * @param p pointer to aray of double.
   */
 void
 d_free2d(double **pp)
@@ -139,14 +402,14 @@ d_alloc3d(long int n1, long int n2, long int n3)
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(double);
 	if( (p=(double *)malloc(size)) == NULL )
-		quit("d_alloc3d: Not enough memory\n");
+		quit("alloc3d: Not enough memory\n");
 	for(i=0; i<n1*n2*n3; i++)
 	    p[i] = 0.0;
 
 	/* now allocate row pointers */
 	size = n2*n3*sizeof(double *);
 	if( (pp=(double **)malloc(size)) == NULL )
-		quit("d_alloc3d: Can't allocate row pointers\n");
+		quit("alloc3d: Can't allocate row pointers\n");
 	/* point to the rows */
 	for(i=0; i<n2*n3; i++)
 		pp[i] = p+i*n1;
@@ -154,17 +417,17 @@ d_alloc3d(long int n1, long int n2, long int n3)
 	/* now allocate the plane pointers */
 	size = n3*sizeof(double **);
 	if( (ppp=(double ***)malloc(size)) == NULL )
-		quit("d_alloc3d: Can't allocate plane pointers\n");
+		quit("alloc3d: Can't allocate plane pointers\n");
 	/* point to the planes */
 	for(i=0; i<n3; i++)
 		ppp[i] = pp + i*n2;
 	return(ppp);
 }
 
-/** Deallocates the memory for a 3d array of doubles.
-  * Was allocated using d_alloc3d.
+/** Deallocates the memory for a 3d array of double.
+  * Was allocated using alloc3d.
   *
-  * @param p pointer to aray of doubles.
+  * @param p pointer to aray of double.
   */
 void
 d_free3d(double ***ppp)
@@ -215,14 +478,14 @@ d_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	/* first allocate main storage */
 	size = n1*n2*n3*n4*sizeof(double);
 	if( (p=(double *)malloc(size)) == NULL )
-		quit("d_alloc4d: Not enough memory\n");
+		quit("alloc4d: Not enough memory\n");
 	for(i=0; i<n1*n2*n3*n4; i++)
 	    p[i] = 0.0;
 
 	/* now allocate row pointers */
 	size = n2*n3*n4*sizeof(double *);
 	if( (pp=(double **)malloc(size)) == NULL )
-		quit("d_alloc4d: Can't allocate row pointers\n");
+		quit("alloc4d: Can't allocate row pointers\n");
 	/* point to the rows */
 	for(i=0; i<n2*n3*n4; i++)
 		pp[i] = p+i*n1;
@@ -230,7 +493,7 @@ d_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	/* now allocate the plane pointers */
 	size = n3*n4*sizeof(double **);
 	if( (ppp=(double ***)malloc(size)) == NULL )
-		quit("d_alloc4d: Can't allocate plane pointers\n");
+		quit("alloc4d: Can't allocate plane pointers\n");
 	/* point to the planes */
 	for(i=0; i<n3*n4; i++)
 		ppp[i] = pp + i*n2;
@@ -238,7 +501,7 @@ d_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	/* now allocate the cube pointers */
 	size = n4*sizeof(double *);
 	if( (pppp=(double ****)malloc(size)) == NULL )
-		quit("d_alloc4d: Can't allocate cube pointers\n");
+		quit("alloc4d: Can't allocate cube pointers\n");
 	/* point to the cubes */
 	for(i=0; i<n4; i++)
 		pppp[i] = ppp + i*n3;
@@ -246,10 +509,10 @@ d_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	return(pppp);
 }
 
-/** Deallocates the memory for a 4d array of doubles.
-  * Was allocated using d_alloc4d.
+/** Deallocates the memory for a 4d array of double.
+  * Was allocated using alloc4d.
   *
-  * @param p pointer to aray of doubles.
+  * @param p pointer to aray of double.
   */
 void
 d_free4d(double ****pppp)

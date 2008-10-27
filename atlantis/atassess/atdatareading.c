@@ -192,7 +192,7 @@ values are read in and averaged or totalled ignoring depth structure.
 */
 {
     int b = 0, k = 0, z = 0, smtopk = 0, ij = 0, nf = 0;
-    double sed_dz = 0;
+    FPTYPE sed_dz = 0;
     int sp, cohort;
 
     for (b=0; b<bm->nbox; b++) {
@@ -448,7 +448,7 @@ values are read in and averaged or totalled ignoring depth structure.
                 for (k=0; k<bm->K_num_vert_sp; k++)
                     for (z=0; z<bm->K_num_cohorts; z++)
                         for (ij=0; ij<7; ij++)
-                            fprintf(ofp,"biolVERT[%d][%d][%d][%d]: %f\n",
+                            fprintf(ofp,"biolVERT[%d][%d][%d][%d]: %e\n",
                                     ij, k, z, b, biolVERTinfo[ij][k][z][b]);
             }
 

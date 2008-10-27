@@ -1,18 +1,18 @@
 /*********************************************************************
 
     File:           atsettle.c
-    
+
     Created:        Mon Feb 20 16:58:01 EST 1995
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Implement settling for Box Model
-    
+
     Arguments:      See below
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 EA Fulton
 					Ported across the code from the southeast (sephys) model
 
@@ -21,11 +21,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
-					
+					FPTYPE blahblah;
+
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -34,8 +34,8 @@
 #include <atlantisboxmodel.h>
 
 /* Prototypes for routines used here */
-void    advect_up(Box *bp, double dist, int n, FPTYPE **newwc);
-double  advect_down(Box *bp, double dist, int n, FPTYPE **newwc);
+void    advect_up(Box *bp, FPTYPE dist, int n, FPTYPE **newwc);
+FPTYPE  advect_down(Box *bp, FPTYPE dist, int n, FPTYPE **newwc);
 
 void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp)
 {
@@ -50,18 +50,10 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
      * WARNING - this is only done once, so may fail
      * if several different MSEBoxModels are active
      */
-    if( masstosed == NULL )
-	switch(sizeof(FPTYPE) ) {
-	    case sizeof(float):
-		masstosed = (FPTYPE **)f_alloc2d(bm->ntracer,bm->nbox);
-		break;
-	    case sizeof(double):
-		masstosed = (FPTYPE **)d_alloc2d(bm->ntracer,bm->nbox);
-		break;
-	    default:
-		quit("settleBMwc: Unknown size for FPTYPE\n");
+    if( masstosed == NULL ){
+		masstosed = (FPTYPE **)alloc2d(bm->ntracer,bm->nbox);
 	}
-    
+
     /* Set mass to be deposited to sediments to zero */
     for(b=0; b<bm->nbox; b++)
 	for(n=0; n<bm->ntracer; n++)
@@ -69,12 +61,12 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
 
     /* Loop over each tracer */
     for(n=0; n<bm->ntracer; n++) {
-	double v = bm->tinfo[n].svel + bm->tinfo[n].xvel;
+	FPTYPE v = bm->tinfo[n].svel + bm->tinfo[n].xvel;
 
 	/* Skip diagnostic tracers */
 	if( !bm->tinfo[n].inwc && !bm->tinfo[n].insed )
 	    continue;
-	
+
 	/* Skip tracers with zero settling velocity */
         if( v == 0.0 )
 	    continue;
@@ -108,7 +100,7 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
 	    /* Loop over each box */
 	    for(b=0; b<bm->nbox; b++) {
 		if( bm->boxes[b].type != BOUNDARY ) {
-		    double m = advect_down(&bm->boxes[b],-v*bm->dt,n,newwc[b]);
+		    FPTYPE m = advect_down(&bm->boxes[b],-v*bm->dt,n,newwc[b]);
 			if( bm->tinfo[n].insed ){
 			/* Store mass to be deposited to sediment layer */
 			masstosed[b][n] = m;
@@ -125,7 +117,7 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
     for(b=0; b<bm->nbox; b++)
 		if( bm->boxes[b].type != BOUNDARY )
 	    deposit(bm,&bm->boxes[b],masstosed[b],newwc[b],newsed[b]);
-    
+
     /* Re-calculate layer coordinates */
     layer_coords(bm, llogfp);
 }
@@ -135,24 +127,24 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
  * distance traversed in a single time step may be greater
  * than a single layer thickness
  */
-void advect_up(Box *bp, double dist, int n, FPTYPE **newwc)
+void advect_up(Box *bp, FPTYPE dist, int n, FPTYPE **newwc)
 {
-    double tm = 0;    /* Total mass through top of each layer */
-    double bm = 0;    /* Total mass through bottom of each layer */
-    double botz = bp->botz;
+    FPTYPE tm = 0;    /* Total mass through top of each layer */
+    FPTYPE bm = 0;    /* Total mass through bottom of each layer */
+    FPTYPE botz = bp->botz;
     int k = 0;
 
     /* Loop down through water column */
     tm = 0.0;
     for(k=bp->nz-1; k>0; k--) {
 	/* Maximum distance from which particles can come */
-	double d = min(dist, bp->gridz[k]-botz);
+	FPTYPE d = min(dist, bp->gridz[k]-botz);
 	int kk;
 
 	/* Calculate total mass through bottom of this layer */
 	bm = 0.0;
 	for(kk=k-1; d>0.0 && kk>=0; kk--) {
-	    double dz = min(d, bp->gridz[kk+1]-bp->gridz[kk]);
+	    FPTYPE dz = min(d, bp->gridz[kk+1]-bp->gridz[kk]);
 	    bm += newwc[kk][n]*dz*bp->area;
 	    d -= dz;
 	}
@@ -172,21 +164,21 @@ void advect_up(Box *bp, double dist, int n, FPTYPE **newwc)
  * mass of tracer which should be deposited to the
  * uppermost sediment layer.
  */
-double advect_down(Box *bp, double dist, int n, FPTYPE **newwc)
+FPTYPE advect_down(Box *bp, FPTYPE dist, int n, FPTYPE **newwc)
 {
-    double tm = 0;    /* Total mass through top of each layer */
-    double bm = 0;    /* Total mass through bottom of each layer */
-    double topz = bp->gridz[bp->nz];
-    double botz = bp->gridz[0];
-    double masstosed = 0;
-    double d = 0;
+    FPTYPE tm = 0;    /* Total mass through top of each layer */
+    FPTYPE bm = 0;    /* Total mass through bottom of each layer */
+    FPTYPE topz = bp->gridz[bp->nz];
+    FPTYPE botz = bp->gridz[0];
+    FPTYPE masstosed = 0;
+    FPTYPE d = 0;
     int k = 0;
-    
+
     /* Calculate mass through bottom of water column */
     d = min(dist, topz-botz);
     bm = 0.0;
     for(k=0; d>0.0 && k<bp->nz; k++) {
-        double dz = min(d, bp->dz[k]);
+        FPTYPE dz = min(d, bp->dz[k]);
         bm -= newwc[k][n]*dz*bp->area;
         d -= dz;
     }
@@ -196,13 +188,13 @@ double advect_down(Box *bp, double dist, int n, FPTYPE **newwc)
     /* Loop up through water column */
     for(k=0; k<bp->nz; k++) {
 	/* Maximum distance from which particles can come */
-	double d = min(dist, topz-bp->gridz[k+1]);
+	FPTYPE d = min(dist, topz-bp->gridz[k+1]);
 	int kk;
 
 	/* Calculate total mass through top of this layer */
 	tm = 0.0;
 	for(kk=k+1; d>0.0 && kk<bp->nz; kk++) {
-	    double dz = min(d, bp->dz[kk]);
+	    FPTYPE dz = min(d, bp->dz[kk]);
 	    tm -= newwc[kk][n]*dz*bp->area;
 	    d -= dz;
 	}

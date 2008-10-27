@@ -27,21 +27,21 @@ main(void)
     int n;
     int nl;
     int k;
-    double d1;
-    double a;
-    double b;
-    double c;
-    double z;
+    FPTYPE d1;
+    FPTYPE a;
+    FPTYPE b;
+    FPTYPE c;
+    FPTYPE z;
 
 
     fprintf(stderr,"Number of layers > ");
     scanf("%d",&nl);
     n = nl-1;
     fprintf(stderr,"Max depth (+ve)> ");
-    scanf("%lf",&c);
+    scanf("%e",&c);
     c = -fabs(c);
     fprintf(stderr,"Depth of bottom of surface layer (+ve)> ");
-    scanf("%lf",&d1);
+    scanf("%e",&d1);
     d1 = fabs(d1);
 
 /*
@@ -53,7 +53,7 @@ main(void)
 
     for(k=0; k<=nl; k++) {
 	z = a*k*k + b*k + c;
-	printf("%d %f\n",k,z);
+	printf("%d %e\n",k,z);
     }
 }
 

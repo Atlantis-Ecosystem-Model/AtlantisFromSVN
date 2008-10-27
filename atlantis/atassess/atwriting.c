@@ -226,7 +226,7 @@ FILE * initStockNumFile(MSEBoxModel *bm)
 void writeStockNums(FILE *fid, MSEBoxModel *bm, int ij, int id)
 {
     int z = 0, k = 0;
-	double area_correct = 0.0;
+	FPTYPE area_correct = 0.0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write stock numbers\n");    
@@ -673,7 +673,7 @@ FILE * initBiomFile(MSEBoxModel *bm)
 void writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id)
 {
     int j = 0, z = 0;
-	double area_correct = 0.0;
+	FPTYPE area_correct = 0.0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write biomasses\n");    
@@ -713,7 +713,7 @@ void writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id)
  *****************************************************************************/
 FILE * initCatchFile(MSEBoxModel *bm)
 {
-	int i, sp;
+	int i;
     FILE *fid;
     char *fname = "catchinfo.txt";
 
@@ -924,7 +924,7 @@ FILE * initinDietFile(MSEBoxModel *bm)
  *	\brief Routine to write data to the Inshore Data Matrix information file
  *
  *****************************************************************************/
-void writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, double **indiet)
+void writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE **indiet)
 {
     int j = 0, i = 0;
 
@@ -986,7 +986,7 @@ FILE * initoffDietFile(MSEBoxModel *bm)
  *	\brief Routine to write data to the Offshore Data Matrix information file
  *
  *****************************************************************************/
-void writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, double **offdiet)
+void writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE **offdiet)
 {
     int j = 0, i = 0;
 
@@ -1048,7 +1048,7 @@ FILE * initTLFile(MSEBoxModel *bm)
  *	\brief Routine to write data to the Trophic level information file
  *
  *****************************************************************************/
-void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, double **tl)
+void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE **tl)
 {
     int j = 0;
 

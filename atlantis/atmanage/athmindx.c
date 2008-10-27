@@ -60,8 +60,8 @@ Routine to update harvest performance measures
 void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
 	int b = 0, sp = 0, nf = 0, k = 0, is_cute = 0, is_shark = 0, is_hab = 0, ij = 0, nid = 0;
-	double tot_sp_catch = 0, totconflict = 0, catch_ratio = 0, sp_catch = 0, max_ratio = 0;
-	double dtscale = 86400.0 / bm->dt;
+	FPTYPE tot_sp_catch = 0, totconflict = 0, catch_ratio = 0, sp_catch = 0, max_ratio = 0;
+	FPTYPE dtscale = 86400.0 / bm->dt;
 
 	if(verbose > 0)
 		printf("Updating harvest performance measures\n");
@@ -219,7 +219,7 @@ Routine to update management performance measures
 void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
 	int fishery_id = 0, flagseasonal = 0, ij = 0, first_indx = 0;
-	double season_impact = 0, TAC_impact = 0, MPA_impact = 0, TEP_impact = 0,
+	FPTYPE season_impact = 0, TAC_impact = 0, MPA_impact = 0, TEP_impact = 0,
 		newindx = 0, oldindx = 0, mpa_enforce = 0;
 
 	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){

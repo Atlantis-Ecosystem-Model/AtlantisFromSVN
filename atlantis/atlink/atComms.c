@@ -5,12 +5,12 @@
     File:		atComms.c
 	Created:	4/9/2008
 	Author:		Bec Gorton,   CSIRO Marine Laboratories,  2008
-	Purpose:	Establish 
+	Purpose:	Establish
     Note:
 
     Revisions:
 
-*************/ 
+*************/
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -82,8 +82,8 @@ herror_t err;
 
 /**
  * \brief Start the client.
- * 
- * 
+ *
+ *
  */
 int startClient(int argc, char **argv)
  {
@@ -96,7 +96,7 @@ int startClient(int argc, char **argv)
    	}
    	return 0;
  }
- 
+
 void endClient(SoapCtx *request, SoapCtx *response)
  {
  	//Request cleanup
@@ -104,17 +104,17 @@ void endClient(SoapCtx *request, SoapCtx *response)
    	soap_ctx_free(request);
 
 	//Client cleanup
-   	soap_client_destroy();   
+   	soap_client_destroy();
  }
- 
+
 
 void sayHello(int argc, char **argv)
 {
 	SoapCtx *request;
 	SoapCtx *response;
 	herror_t err;
-	char *str;
-	int i;
+	//char *str;
+	//int i;
 
 	if ((err = soap_client_init_args(argc, argv)) != H_OK)
 	{
@@ -161,28 +161,28 @@ void sayHello(int argc, char **argv)
 
 int checkResponse(SoapCtx *response)
 {
- 	char *str;
- 	xmlNodePtr node;
- 	
+ 	//char *str;
+ 	//xmlNodePtr node;
+
  	/* Check that the response was true */
 //	node = soap_xml_get_children(response->env->root);
-//	
+//
 //	str = (char *) xmlNodeListGetString(node->doc, node->xmlChildrenNode, 1);
 //
 //	if(strcmp(str, "FALSE") == 0)
 //		return FALSE;
-	
-	return TRUE;	
- 	
+
+	return TRUE;
+
  }
- 
+
  int callBooleanServerFunction(char *method)
  {
  	SoapCtx *request;
 	SoapCtx *response;
-	
- 	startClient(0, NULL);	
-  
+
+ 	startClient(0, NULL);
+
 	/* Create the XML Envelope */
    	if ((err = soap_ctx_new_with_method(EwEUrn, method, &request)) != H_OK)
    	{
@@ -191,9 +191,9 @@ int checkResponse(SoapCtx *response)
      	soap_client_destroy();
      	exit(1);
    	}
-   
+
    	xmlDocFormatDump(stdout, request->env->root->doc, 1);
-   	
+
 	/* Invoke the server function */
    	if ((err = soap_client_invoke(request, &response, EwEServerUrl, "")) != H_OK)
    	{
@@ -203,27 +203,27 @@ int checkResponse(SoapCtx *response)
      	soap_client_destroy();
      	exit(1);
    	}
-   	
+
    	/* TODO: Pass in box model so i can check for debug */
 	xmlDocFormatDump(stdout, response->env->root->doc, 1);
-	
+
 	/* Check that the response was true */
 	if(checkResponse(response) == FALSE){
 		printf("EwE model setup failed \n");
 		return FALSE;
 	}
-	
-	endClient(request, response);	
+
+	endClient(request, response);
 	return TRUE;
-	
+
  }
- 
+
  /**
   * \brief Setup the EwE model.
   *
-  * This must be called before any set methods are called. 
-  * 
-  * 
+  * This must be called before any set methods are called.
+  *
+  *
   */
 int setupEwECommunication(void)
 {
@@ -231,41 +231,41 @@ int setupEwECommunication(void)
  		return 1;
  	if(callBooleanServerFunction((char *)EwELoadModelMethod) == FALSE)
  		return 2;
- 	if(callBooleanServerFunction((char *)EwERunEcospaceMethod) == FALSE) 	
+ 	if(callBooleanServerFunction((char *)EwERunEcospaceMethod) == FALSE)
  		return 3;
- 		
+
  	return 0;
  }
- 
+
  int TestLocal(void)
 {
  	if(callBooleanServerFunction((char *)LocalTestMethod) == FALSE)
  		return 1;
  	return 0;
  }
- 
+
 /**
  * 	\brief Tell EwE to move to the next time step.
- * 
- * 
+ *
+ *
  */
 int runModel(void)
 {
 	if(callBooleanServerFunction((char *)EwERunNextTSMethod) == FALSE)
-		return FALSE;	
+		return FALSE;
 	return TRUE;
 }
 /**
  * \brief Build the data string to send to EwE.
- * 
+ *
  */
-char *buildDataString(double **dataArray, int numRows, int numColumns)
+char *buildDataString(FPTYPE **dataArray, int numRows, int numColumns)
 {
 	int rows, columns;
 	char *str;
 
 	str = (char *)malloc(sizeof(char) * numColumns * numRows * 50);
-   	
+
    	for(rows = 0; rows < numRows; rows++){
    		for(columns = 0; columns < numColumns; columns++){
    			if(rows == 0 && columns == 0)
@@ -278,15 +278,15 @@ char *buildDataString(double **dataArray, int numRows, int numColumns)
 }
 
 /**
- * \brief Get a parameter set back from EwE 
- * 
+ * \brief Get a parameter set back from EwE
+ *
  */
-int getParameter(char *method, char *species, double **dataArray, int numRows, int numColumns)
+int getParameter(char *method, char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	SoapCtx *request;
 	SoapCtx *response;
-	startClient(0, NULL);	
-	
+	startClient(0, NULL);
+
 	/* Create the XML Envelope */
    	if ((err = soap_ctx_new_with_method(EwEUrn, EwEGetBiomassMethod, &request)) != H_OK)
    	{
@@ -297,7 +297,7 @@ int getParameter(char *method, char *species, double **dataArray, int numRows, i
    	}
 
    	soap_env_add_item(request->env, "xsd:string", "name", "PL");
-	
+
 	/* Invoke the server function */
    	if ((err = soap_client_invoke(request, &response, EwEServerUrl, "")) != H_OK)
    	{
@@ -307,30 +307,30 @@ int getParameter(char *method, char *species, double **dataArray, int numRows, i
      	soap_client_destroy();
      	exit(1);
    	}
-	
-	xmlDocFormatDump(stdout, response->env->root->doc, 1);	
+
+	xmlDocFormatDump(stdout, response->env->root->doc, 1);
 
 	/* Get the parameter array output the returned XML document */
 	endClient(request, response);
-	
+
 	return TRUE;
 }
 
 /**
  * \brief Set an EwE parameter
- * 
+ *
  */
-int setParameter(char *method, char *species, double **dataArray, int numRows, int numColumns)
+int setParameter(char *method, char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	SoapCtx *request;
 	SoapCtx *response;
 	char *str;
-   
-	startClient(0, NULL);	
-   
+
+	startClient(0, NULL);
+
 	/* Build the parameter string */
     str = buildDataString(dataArray, numRows, numColumns);
-   	
+
 	/* Create the soap envelope */
    	if ((err = soap_ctx_new_with_method(EwEUrn, method, &request)) != H_OK)
    	{
@@ -339,13 +339,13 @@ int setParameter(char *method, char *species, double **dataArray, int numRows, i
      	soap_client_destroy();
      	exit(1);
    	}
-   	
+
    	xmlDocFormatDump(stdout, request->env->root->doc, 1);
 
 	/* Add the parameter string child */
    	soap_env_add_item(request->env, "xsd:string", "GroupName", species);
    	soap_env_add_item(request->env, "xsd:string", "Values", str);
-	
+
 	printf("Invoking %s service\n", method);
 	/* Invoke the service */
    	if ((err = soap_client_invoke(request, &response, EwEServerUrl, "")) != H_OK)
@@ -359,135 +359,135 @@ int setParameter(char *method, char *species, double **dataArray, int numRows, i
    	}
    	printf("%s service complete\n", method);
    	xmlDocFormatDump(stdout, response->env->root->doc, 1);
-	
+
 	free(str);
 	endClient(request, response);
-	return TRUE;	
+	return TRUE;
 }
 /**
  * \brief Call the EwE setBiomass function.
- * 
- * Will pass a set of biomass values via a string in the XML request. 
+ *
+ * Will pass a set of biomass values via a string in the XML request.
  * The format of the string will be:
  * 	parameter, [row 1 values], [row 2 values]
- * 
+ *
  * Where each row value is seperated by a comma.
- * 
+ *
  */
-int setBiomass(char *species, double **dataArray, int numRows, int numColumns)
+int setBiomass(char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	return setParameter((char *)EwESetBiomassMethod, species, dataArray, numRows, numColumns);
 }
 
 /**
  * \brief Call the EwE setProduction function.
- * 
- * Will pass a set of biomass values via a string in the XML request. 
+ *
+ * Will pass a set of biomass values via a string in the XML request.
  * The format of the string will be:
  * 	parameter, [row 1 values], [row 2 values]
- * 
+ *
  * Where each row value is seperated by a comma.
- * 
+ *
  */
-int setProduction(char *species, double **dataArray, int numRows, int numColumns)
+int setProduction(char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	return setParameter((char *)EwESetProductionMethod, species, dataArray, numRows, numColumns);
 }
 
 /**
  * \brief Call the EwE setMortality function.
- * 
- * Will pass a set of biomass values via a string in the XML request. 
+ *
+ * Will pass a set of biomass values via a string in the XML request.
  * The format of the string will be:
  * 	parameter, [row 1 values], [row 2 values]
- * 
+ *
  * Where each row value is seperated by a comma.
- * 
+ *
  */
-int setMortality(char *species, double **dataArray, int numRows, int numColumns)
+int setMortality(char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	return setParameter((char *)EwESetMortalityMethod, species, dataArray, numRows, numColumns);
 }
 
 /**
  * \brief Call the EwE setNutrient function.
- * 
- * Will pass a set of biomass values via a string in the XML request. 
+ *
+ * Will pass a set of biomass values via a string in the XML request.
  * The format of the string will be:
  * 	parameter, [row 1 values], [row 2 values]
- * 
+ *
  * Where each row value is seperated by a comma.
- * 
+ *
  */
-int setNutrients(char *species, double **dataArray, int numRows, int numColumns)
+int setNutrients(char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	return setParameter((char *)EwESetNutrientMethod, species, dataArray, numRows, numColumns);
 }
 
 /**
  * \brief Call the EwE setProperties function.
- * 
- * Will pass a set of biomass values via a string in the XML request. 
+ *
+ * Will pass a set of biomass values via a string in the XML request.
  * The format of the string will be:
  * 	parameter, [row 1 values], [row 2 values]
- * 
+ *
  * Where each row value is seperated by a comma.
- * 
+ *
  */
-int setProperties(char *species, double **dataArray, int numRows, int numColumns)
+int setProperties(char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	return setParameter((char *)EwESetPropertiesMethod, species, dataArray, numRows, numColumns);
 }
 /**
  * \brief Call the EwE getBiomass function.
- * 
+ *
  *	Will get the biomass data back from EwE.
- * 
+ *
  */
-int getBiomass(char *species, double **values, int numRows, int numColumns)
+int getBiomass(char *species, FPTYPE **values, int numRows, int numColumns)
 {
 	return getParameter((char *)EwEGetBiomassMethod, species, values, numRows, numColumns);
 }
 
 /**
  * \brief Call the EwE getProduction function.
- * 
+ *
  *	Will get the biomass data back from EwE.
- * 
+ *
  */
-int getProduction(char *species, double **values, int numRows, int numColumns)
+int getProduction(char *species, FPTYPE **values, int numRows, int numColumns)
 {
 	return getParameter((char *)EwEGetProductionMethod, species, values, numRows, numColumns);
 }
 
 /**
  * \brief Call the EwE getMortality function.
- * 
+ *
  *	Will get the biomass data back from EwE.
- * 
+ *
  */
-int getMortality(char *species, double **values, int numRows, int numColumns)
+int getMortality(char *species, FPTYPE **values, int numRows, int numColumns)
 {
 	return getParameter((char *)EwEGetMortalityMethod, species, values, numRows, numColumns);
 }
 
 /**
  * \brief Call the EwE getNutrients function.
- * 
+ *
  *	Will get the biomass data back from EwE.
- * 
+ *
  */
-int getNutrients(char *species, double **values, int numRows, int numColumns)
+int getNutrients(char *species, FPTYPE **values, int numRows, int numColumns)
 {
 	return getParameter((char *)EwEGetNutrientsMethod, species, values, numRows, numColumns);
 }
 /**
  * \brief Call the EwE getProperties function.
- * 
+ *
  *	Will get the biomass data back from EwE.
- * 
+ *
  */
-int getProperties(char *species, double **values, int numRows, int numColumns)
+int getProperties(char *species, FPTYPE **values, int numRows, int numColumns)
 {
 	return getParameter((char *)EwEGetPropertiesMethod, species, values, numRows, numColumns);
 }

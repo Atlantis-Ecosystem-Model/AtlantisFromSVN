@@ -1,17 +1,17 @@
 /*
 
     File:           keyfile.c
-    
+
     Created:        Tue Nov 8 13:28:29 EST 1994
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines to handle ascii keyword
 		    files. These files are commonly
 		    used by me to read key - parameter
 		    pairs in various programs
-    
+
     Arguments:      See each routine below.
 
     Revisions:      30/04/98 JRW
@@ -91,7 +91,7 @@ int skipToKeyStart(FILE *fp, char *key)
     /* seek to start of line */
     if( fseek(fp,fpos,0) < 0 )
 	return(0);
-    
+
     return(1);
 }
 
@@ -141,7 +141,7 @@ int skipToKeyEnd(FILE *fp, char *key)
     /* seek to character after key */
     if( fseek(fp,fpos+len,0) < 0 )
 	return(0);
-    
+
     return(1);
 }
 
@@ -165,19 +165,19 @@ int readkeyprm_i(FILE *fp, char *key, int *p)
     /* Echo to stdout if verbose enough */
     if( keyprm_verbose > 1 )
 	printf("%s  %d\n",key,*p);
-    
+
     return(1);
 }
 
-/** Read an double value following a key.
+/** Read an FPTYPE value following a key.
   *
   * @param fp pointer to stdio FILE structure.
   * @param key keyname to locate in file.
-  * @param p pointer to returned double value.
+  * @param p pointer to returned FPTYPE value.
   * @return non-zero if successful.
   */
 int
-readkeyprm_d(FILE *fp, char *key, double *p)
+readkeyprm_d(FILE *fp, char *key, FPTYPE *p)
 {
     /* Read parameter */
     if( !skipToKeyEnd(fp,key) )
@@ -194,16 +194,16 @@ readkeyprm_d(FILE *fp, char *key, double *p)
 }
 
 
-/** Read an array of double value following a key.
+/** Read an array of FPTYPE value following a key.
   *
   * @param fp pointer to stdio FILE structure.
   * @param key keyname to locate in file.
-  * @param p pointer to returned array of double value.
+  * @param p pointer to returned array of FPTYPE value.
   * @param size pointer to returned array size.
   * @return non-zero if successful.
   */
 int
-readkeyprm_darray(FILE *fp, char *key, double **p, int *size)
+readkeyprm_darray(FILE *fp, char *key, FPTYPE **p, int *size)
 {
 int i=0;
 
@@ -215,15 +215,18 @@ int i=0;
 	keyprm_errfn("readkeyprm_darray: Parameter %s array size format bad\n",
 			key);
 	return -1;
+
     }
 
+    printf("size = %d\n", *size);
+
     if (*size > 0) {
-       double val = 0.0;
-       double lastval = 0.0;
+       FPTYPE val = 0.0;
+       FPTYPE lastval = 0.0;
 
 /* allocate memory for the array if required */
 
-       if( *p==NULL && (*p=(double *)malloc((*size)*sizeof(double))) == NULL ) {
+       if( *p==NULL && (*p=(FPTYPE *)malloc((*size)*sizeof(FPTYPE))) == NULL ) {
            keyprm_errfn("readkeyprm_darray: %s: Can't read array value\n",key);
            return(-1);
        }
@@ -283,7 +286,7 @@ int readkeyprm_s(FILE *fp, char *key, char *p)
 
     if( fgets(line,MAXLINELEN,fp) != line )
 	quit("readkeyprm_s: Can't read %s\n",key);
-    
+
     /* Strip leading space */
     for(s=line; *s && isspace(*s); s++) /* loop */;
 
@@ -305,7 +308,7 @@ int readkeyprm_s(FILE *fp, char *key, char *p)
   * @param val pointer to returned time value.
   * @return non-zero if successful.
   */
-int time_sec_param(FILE *fp, char *key, double *val)
+int time_sec_param(FILE *fp, char *key, FPTYPE *val)
 {
     char buf[MAXLINELEN];
 

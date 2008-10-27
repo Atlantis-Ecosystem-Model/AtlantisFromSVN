@@ -30,7 +30,7 @@
  *				skates and rays, reptiles and dugongs) and their diagnostic variables
  *
  *              15/10/2004 Added BML and BFF.parameters
- *			   
+ *
  *			    19/10/2004 Added Prawn parameters
  *
  *			    24/10/2004 Added soft sediments
@@ -40,7 +40,7 @@
  *					aging and migration
  *
  *				9/4/2005 Added parameters needed for new generalised form of invertebrate
- *				   equations (using Invert_Activities()). Removed the "global" doubles no
+ *				   equations (using Invert_Activities()). Removed the "global" FPTYPEs no
  *                 longer needed as using Global arrays now.
  *
  *				16/04/2008 Bec Gorton
@@ -49,8 +49,7 @@
  */
 
 #include <atTracer.h>
-
-
+#include <atlantisMem.h>
 /**********************************************************************************
 Variables defined in main routine area
 */
@@ -60,69 +59,69 @@ extern int  verbose;
 Modelling variables for control of processes within the model
 */
 
-extern  double   sporosity, surf_stress;
-extern  double   wcLayerThick, smLayerThick;
+extern  FPTYPE   sporosity, surf_stress;
+extern  FPTYPE   wcLayerThick, smLayerThick;
 
-extern double ***VERTinfo, ***shiftVERT, ***BEDchange, ***tempINVpopratio,
+extern FPTYPE ***VERTinfo, ***shiftVERT, ***BEDchange, ***tempINVpopratio,
 	***INVpopratio, ***Vchange, ***pSTOCK, ***prop_mig,
 	**recruit_vdistrib, **tempdistrib, **VERTfoodDead, **roc, **Schange, **totprop_mig,
-	***num_recruits, ***num_recruits_old, **recruit_vdistrib, **Tchange, **KDENR, 
+	***num_recruits, ***num_recruits_old, **recruit_vdistrib, **Tchange, **KDENR,
 	 **VERTembryo, **VERTembryoOld, **totrecruit, **recSTOCK,
-	*ratioA, *recover_help_set, *recover_help_set, *PREYinfo, *GRAZEinfo,
-	*EATINGinfo, *FEEDinfo,*TotVERT, *IndSpawn, *BED_scale, *Box_degradedi, *sp_amt, **VERTabund_check;
+	*ratioA, *recover_help_set, *recover_help_set, **PREYinfo, **GRAZEinfo,
+	**EATINGinfo, **FEEDinfo,*TotVERT, *IndSpawn, *BED_scale, *Box_degradedi, *sp_amt, **VERTabund_check;
 
 extern int **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age_Now,
 	*shiftVERTON, *Spawn_Now, *Age_Now, *StartDay, *StartDayOld, *RecruitPeriodOld,
-	*EndDay, *EndDayOld, *Wrap, *WrapOld, *readytospawn, *RecruitPeriod, *spPREYid,
+	*EndDay, *EndDayOld, *Wrap, *WrapOld, *readytospawn, *RecruitPeriod,
 	*spAGE_PREYid,  **DIET_check;
 
-extern double Susp_Sed, FPSlarvae, FVSlarvae, FDSlarvae, cell_depth, 
-	DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs, 
-	H2Otemp, Bact_stim, current_depth, sec_in_tsz, area_reef, area_flat, 
+extern FPTYPE Susp_Sed, FPSlarvae, FVSlarvae, FDSlarvae, cell_depth,
+	DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs,
+	H2Otemp, Bact_stim, current_depth, sec_in_tsz, area_reef, area_flat,
 	area_canyon, area_box, area_soft, eddy_strength, yoy_cep, yoy_pwn;
 
 extern int numwcvar, numepivar, numdiagvar, numfstatvar, idum;
 
 /********************************************************************************
-Model  Parameters 
+Model  Parameters
 */
 
-extern double *FDM;
-extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num; 
+extern FPTYPE *FDM;
+extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num;
 
-extern double 
+extern FPTYPE
 	MB_wc, KN_BB,
 	Fben_den,
 	KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,
 	mS_MA_T15, mS_SG_T15,
-	p_DLBMS, E_BFD, EDL_BFD,  
-	mFC_max_CEP, mFC_max_BFS, mFC_max_BG, mFC_max_BMS, 
+	p_DLBMS, E_BFD, EDL_BFD,
+	mFC_max_CEP, mFC_max_BFS, mFC_max_BG, mFC_max_BMS,
 	mFC_a_CEP, mFC_a_BFS, mFC_a_BG, mFC_a_BMS, q_BFS, KLP_BMS, KUP_BMS,
 	adjust_feed_CEP, KLP_CEP, KUP_CEP,
 	FDGDR_ZL,
-	FDL_benth, KLP_ZG, KUP_ZG, 
+	FDL_benth, KLP_ZG, KUP_ZG,
 	EDL_ZG, KL_CEP, KU_CEP,
 	p_PBwc, p_BBben, p_PBben, p_BBfish,
 	lognorm_mu, lognorm_sigma, roc_wgt, ref_chl,
 	recover_span, recover_trigger, recover_subseq,
-	Kthresh1, Kthresh2, KHTD, KHTI, mStarve, Kthreshm, 
-	KDEP_Pelfish, KDEP_Demfish, KDEP_fishery, 
-	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15, 
+	Kthresh1, Kthresh2, KHTD, KHTI, mStarve, Kthreshm,
+	KDEP_Pelfish, KDEP_Demfish, KDEP_fishery,
+	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
 	FFDDR, FDR_DL, FDON_D, FDR_DC, EDR_BC,
 	R_0_T15, R_D_T15, X_RS, Q10, RelTol, Dmax, Enviro_turb, Flux_tol,
 	k_w, k_PN, k_DON, k_DL, k_IS, K_TUR_DEP, K_addepth, K_conc, K_nit_T15, k_wetdry,
 	KI_avail, KIOP_min, KIOP_shift, X_ON, X_CN, X_CHLN, X_SiN, X_FeN,
-	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR, 	
+	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR,
 	XPB_DL, XPB_DR, XBB_DL, XBB_DR, FDL_wc,
 	k_PB, k_BB, BBdamp, BBthresh,
-	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad,  
+	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad,
 	C_CEP_T15, rec_sigma, rec_m, k_trans,
-	E_CEP, FRC_SHD, FDL_top, FRC_PIN, 
+	E_CEP, FRC_SHD, FDL_top, FRC_PIN,
 	q_BMS, q_BG, Bmaxdepth, Bmindepth, q_FC_CEP, q_FC_BMD, q_FC_BFD,
-	k_refDL, k_refDR, k_refsDL, hO_BFF, 
+	k_refDL, k_refDR, k_refsDL, hO_BFF,
 	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF, KL_PWN, KU_PWN,  E_PWN;
 
-extern double  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
+extern FPTYPE  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 
 /* Flags and switches */
 extern int  flagresp, flagkdrop, gen_nut_case;
@@ -130,10 +129,8 @@ extern int  flagresp, flagkdrop, gen_nut_case;
 /****************************************************************************
 Tracking values for one step per day animals that impact on multi-dt per day groups
 */
-double RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3aglobal,
-	wcFlux4global, smFlux2global, epiFlux2global, BGgrazePSsedGlobal, BGgrazePLsedGlobal,
-	BGgrazeDFsedGlobal, /*BFSdeadglobal, BFFdeadglobal, BFDdeadglobal, MAdeadglobal,
-	SGdeadglobal,*/ wcFishingGlobal, epiFishingGlobal;
+FPTYPE RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3aglobal,
+	wcFlux4global, smFlux2global, epiFlux2global, wcFishingGlobal, epiFishingGlobal;
 /********************************************************************************/
 
 /****************************************************************************************
@@ -142,12 +139,12 @@ Prototypes for routines called from seecom that are elsewhere
 
 /* General ecological subroutine prototypes */
 
-double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr);
-double Nutrient_Lim(int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe,
-					double KN_sp, double KS_sp, double KF_sp);
-double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp);
+FPTYPE Light_Lim(int light_case, FPTYPE amt_irr, FPTYPE KI_sp, FPTYPE opt_irr);
+FPTYPE Nutrient_Lim(int nut_case, int micro_case, FPTYPE amt_din, FPTYPE amt_si, FPTYPE amt_fe,
+					FPTYPE KN_sp, FPTYPE KS_sp, FPTYPE KF_sp);
+FPTYPE Oxygen(int O2_case, FPTYPE oxy, FPTYPE lethal, FPTYPE lim, FPTYPE mD_sp);
 
-void Avail(int aerob_case, double sp, double Depth, double *avail_sp);
+void Avail(int aerob_case, FPTYPE sp, FPTYPE Depth, FPTYPE *avail_sp);
 
 
 

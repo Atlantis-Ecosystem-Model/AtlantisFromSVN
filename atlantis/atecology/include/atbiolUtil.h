@@ -1,6 +1,6 @@
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 
-void setInitalVertVectors(MSEBoxModel *bm);
+void setInitalVertVectors(MSEBoxModel *bm, FILE *llogfp);
 
 void buildTracerArray(MSEBoxModel *bm);
 void buildDdiagnamelist(MSEBoxModel *bm);
@@ -10,13 +10,13 @@ void InitInvertProperties(MSEBoxModel *bm, int guild);
 void setEcologyFunctionPointers(MSEBoxModel *bm);
 void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp);
 
-                 
+
 /* The biological process and change of equation function declarations */
-int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);         
+int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 
-int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);   
-int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);     
+int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
+int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 
 int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 int DinoFlagChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
@@ -30,9 +30,10 @@ int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, 
 int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 
-double *getTracerArray(MSEBoxModel *bm, int processType);
-double getAreaHab(MSEBoxModel *bm, int guild, int cohort);
+FPTYPE *getTracerArray(MSEBoxModel *bm, int processType);
+FPTYPE getAreaHab(MSEBoxModel *bm, int guild, int cohort);
 
-void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep, 
-        int nz, double tracerValue, double *dead, double *globalDead, double divideValue, double multValue);
-        
+void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
+        int nz, FPTYPE tracerValue, FPTYPE *dead, FPTYPE *globalDead, FPTYPE divideValue, FPTYPE multValue);
+
+void preProcessFunction(MSEBoxModel *bm, int processType, int guild, int cohort);

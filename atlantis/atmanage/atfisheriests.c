@@ -100,7 +100,7 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
 		/* Location */
         sprintf(key,"%sts%d.location",tsname,i);
 		readkeyprm_s(fp,key,buf);
-		if( sscanf(buf,"%lf %lf %d",&fts[i].x,&fts[i].y,&fts[i].b) != 3 )
+		if( sscanf(buf,"%e %e %d",&fts[i].x,&fts[i].y,&fts[i].b) != 3 )
 			quit("Incorrect information specified for %s, need x y box format", key);
 		
 		/* Data */
@@ -164,12 +164,12 @@ void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts)
  *	to that of more preferable age class under original distribution 
  *	(to reflect changing size preferences).  
 ******************************************************************************/
-void Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp)
+void Recalc_TsDistrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp)
 {
 	int ij = 0, ncum = 0, do_debug = 0;
 	int fishery_id = 0;
 	int flagimposecatch = (int)(bm->SP_prms[sp][flagimpose_id]);
-	double cumtot = 0, sumtotc = 0, sumtotd = 0;
+	FPTYPE cumtot = 0, sumtotc = 0, sumtotd = 0;
 
 	if((bm->which_check == sp) && (bm->debug == debug_fishing)){
 		do_debug = 1;

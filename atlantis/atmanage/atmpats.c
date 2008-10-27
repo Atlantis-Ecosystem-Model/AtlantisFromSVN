@@ -71,7 +71,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	/* Load simple species specific MPA info */
 	for(fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++)
 	{
-		double *values = 0;
+		FPTYPE *values = 0;
 		sprintf(str, "MPA%s", getFisheryName(bm, fisheryIndex));
 		readkeyprm_darray_checked(infile, proportion_check, str, &values, &ncells, bm->nbox);
 		for(b=0; b<bm->nbox; b++){
@@ -85,7 +85,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 		   endangered groups is set off */
 	for(fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++)
 	{
-		double *values =0;
+		FPTYPE *values =0;
 		sprintf(str, "MPAendangered%s", getFisheryName(bm, fisheryIndex));
 		readkeyprm_darray_checked(infile, proportion_check, str, &values, &ncells, bm->nbox);
 		for(b=0; b<bm->nbox; b++){
@@ -97,7 +97,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 		qoverfished groups is set off */
 	for(index = 0; index < 47; index++)
 	{
-		double *values =0;
+		FPTYPE *values =0;
 		speciesIndex = speciesList[index];
 		sprintf(str, "MPAoverfished%s", bm->spNAME[speciesIndex]);
 		readkeyprm_darray_checked(infile, proportion_check, str, &values, &ncells, bm->nbox);
@@ -220,7 +220,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	}
 
 	/* Free read-in MPA arrays that are no longer needed */
-	d_free2d(MPAendangered);
+	free2d(MPAendangered);
 
 	return;
 }
@@ -231,7 +231,7 @@ void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp)
 	int nfleets = bm->K_num_fisheries;
 	int ncells = bm->nbox;
 	int nyr = 0, ij = 0, b = 0, fishery_id = 0, list_needed = 0, nyears = 0, boxkey_id = 0, ts_id = 0;
-	double this_t = 0, tsEvaled = 0;
+	FPTYPE this_t = 0, tsEvaled = 0;
 
 	nyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
 

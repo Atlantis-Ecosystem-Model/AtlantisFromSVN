@@ -21,11 +21,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 					
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -34,7 +34,7 @@
 #include <atlantisboxmodel.h>
 
 /* Pointer to decay routine */
-double (*decay)(double c, double k, double dt);
+FPTYPE (*decay)(FPTYPE c, FPTYPE k, FPTYPE dt);
 
 void decayBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 {
@@ -43,15 +43,15 @@ void decayBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
     int n = 0;
 	int allowsed = bm->decay_sed;
     int allowwc = bm->decay_wc;
-	double dt = bm->dt;
+	FPTYPE dt = bm->dt;
 
 	if( verbose )
 		fprintf(stderr,"Entering decayBM\n");
 
     /* Loop over each tracer */
     for(n=0; n<bm->ntracer; n++) {
-		double dk = bm->tinfo[n].decay;
-		double seddk = bm->tinfo[n].decay * bm->decay_sed_scale;
+		FPTYPE dk = bm->tinfo[n].decay;
+		FPTYPE seddk = bm->tinfo[n].decay * bm->decay_sed_scale;
 		int inwc = bm->tinfo[n].inwc;
 		int insed = bm->tinfo[n].insed;
 

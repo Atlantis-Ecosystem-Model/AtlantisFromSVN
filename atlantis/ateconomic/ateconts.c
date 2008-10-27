@@ -3,18 +3,18 @@
 \brief Routines dealing with economic time series for use by numerical models
 
     File:           ateconts.c
-    
+
     Created:        Tue May 2 8:52:10 EST 2006
-    
+
     Author:         Beth Fulton
                     CSIRO Division of Marine and Atmospheric Research
-    
+
     Purpose:        Routines dealing with economic time series for use by numerical models
-    
+
     Arguments:      See routines below
 
     Returns:        See below
-    
+
     Revisions:      2/5/2006 Created using atfisheriests.c
 
 ******************************************************************************/
@@ -34,10 +34,10 @@
  *  Here, S is a string (which must not contain whitespace),
  *  N is an integer and X, Y, Z and A are floating point
  *  numbers.
- * 
+ *
  *  This routine depends on the existence of a global variable:
  *  verbose -   Sets level of messages printed
- * 
+ *
 \begin{verbatim
 # Parameters for each fisheries time series
 # Point source/sink name
@@ -51,7 +51,7 @@ econtsnn.location X Y
 # below assumes that the data is in an ascii or netCDF file.
 econtsnn.data  filename
 \end{verbatim}
-  * 
+  *
   * Input variables and parameters:
   * name:		Name of ascii file containing list of fisheries time series
   * tsname:		Name of times series (catch or effort) being read
@@ -66,7 +66,7 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
     int i = 0;
     char key[MAXLINELEN];
 	char buf[MAXLINELEN];
-    
+
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
         quit("readEconTimeSeries: Can't open %s\n",name);
@@ -75,7 +75,7 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
     if( verbose > 1)
 		fprintf(stderr, "Reading Economic Time Series %s\n", name);
 
-    /* Set the number of economic time series to one for purposes of creating the array 
+    /* Set the number of economic time series to one for purposes of creating the array
 	   (as only one economic time series file to load at present)
 	*/
 	nnts = 1;
@@ -84,16 +84,16 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
 	/* Allocate memory for list of time series */
     if( (fts=(FisheryTimeSeries *)malloc(nnts*sizeof(FisheryTimeSeries))) == NULL )
         quit("readEconTimeSeries: Can't allocate memory for economic %s time series list\n", tsname);
-    
+
     /** Read each economic time series input **/
 	/* Location */
     sprintf(key,"%sts%d.location",tsname,i);
 	readkeyprm_s(fp,key,buf);
 	if( sscanf(buf,"%lf %lf",&fts[i].x,&fts[i].y) != 2 )
 		quit("Incorrect information specified for %s, need x y format", key);
-	
+
 	/* Box entry for FisheryTimeSeries template not actually needed for economic time
-	   series as yet so set to default value of 0 
+	   series as yet so set to default value of 0
 	*/
 	fts[i].b = 0;
 
@@ -121,7 +121,7 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
 
     /* Close the file */
     fclose(fp);
-    
+
     /* Store pointer to list of point source/sinks */
     *ts = fts;
 

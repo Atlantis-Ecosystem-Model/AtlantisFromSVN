@@ -106,7 +106,7 @@ void CalcDiscards(MSEBoxModel *bm, int z, int id)
 */
 {
 	int j = 0, sp = 0;
-	double discards = 0, catches = 0;
+	FPTYPE discards = 0, catches = 0;
 
 	discards = 0.0;
 	catches = 0.0;
@@ -147,7 +147,7 @@ Also using average weight of each cephalopod = 1kg (1000g)
 */
 {
 	int j = 0;
-	double Fr = 0, Rmaxcep = 0, Totbiomcep = 0, Ncep = 0, Nmin = 0, PBR = 0, PBRcatcep = 0, step1 = 0;
+	FPTYPE Fr = 0, Rmaxcep = 0, Totbiomcep = 0, Ncep = 0, Nmin = 0, PBR = 0, PBRcatcep = 0, step1 = 0;
 
 	Fr = 0.5;
 	Rmaxcep = Rmax[CEPguild_id];
@@ -201,7 +201,7 @@ but based on the actual max size captured. Third method is simply weighted avera
 size of the animals caught.
 */
 {
-	double totcatch = 0, maxlngth = 0, wgt = 0, lmax = 0, maxwgt = 0, maxlngth1 = 0, maxlngth2 = 0, prop = 0;
+	FPTYPE totcatch = 0, maxlngth = 0, wgt = 0, lmax = 0, maxwgt = 0, maxlngth1 = 0, maxlngth2 = 0, prop = 0;
 	int i = 0, j = 0, sp = 0;
 
 	/* Method 1 */
@@ -287,7 +287,7 @@ for each vertebrate group
 */
 {
 	int j = 0, k = 0, indx = 0;
-	double step1 = 0, step2 = 0, wgt = 0, lngth = 0, coefft = 0, stepA = 0;
+	FPTYPE step1 = 0, step2 = 0, wgt = 0, lngth = 0, coefft = 0, stepA = 0;
 
 	for(indx=0; indx<bm->K_num_vert_sp; indx++){
 		/* Note: Using year classes so use agemat * age classsize */
@@ -386,7 +386,7 @@ sedbin[3] = Macrophytes
 	int j = 0, k = 0, bin = 0, sizeclass = 0, nextbin = 0, bincount = 0, startbin = 0,
 		sp = 0, nbin = 0, nbinbig = 0, nbinleft = 0, staysmall = 0, staybig = 0,
 		sizeclasstransit = 0, nextbinB = 0, startbinbig = 0;
-	double wgt = 0, prop_bin = 0, binbita = 0, numbin = 0, numbinB = 0, prop_binB = 0, 
+	FPTYPE wgt = 0, prop_bin = 0, binbita = 0, numbin = 0, numbinB = 0, prop_binB = 0, 
 		biK_num_sizeleft = 0, binsze = 0;
 	int pelbinbird = bm->K_num_pelbin-4;
 	int pelbinbig = bm->K_num_pelbin-11;
@@ -796,7 +796,7 @@ Note: omitting bacteria and microphytobenthos from infauna
 */
 {
 	int j = 0;
-	double step1 = 0, step2 = 0;
+	FPTYPE step1 = 0, step2 = 0;
 
 	step1 = 0.0;
 	step2 = 0.0;
@@ -830,7 +830,7 @@ fledge[2x][zone] = proportion reaching weaning
 */
 {
 	int j = 0, k = 0, chrt = 0, sp = 0, matage = 0, jj = 0, charindx = 0;
-	double step1 = 0, step2 = 0, step3 = 0, newnums = 0, scalarsum = 0;
+	FPTYPE step1 = 0, step2 = 0, step3 = 0, newnums = 0, scalarsum = 0;
 
 	charindx = 0;
 	for(j=0; j<bm->K_num_charis; j++){
@@ -938,7 +938,7 @@ P:D = pelagic fish : demersal fish
 */
 {
 	int sp = 0;
-	double step1 = 0, step2 = 0;
+	FPTYPE step1 = 0, step2 = 0;
 	
 	step1 = 0.0;
 	step2 = 0.0;
@@ -1051,7 +1051,7 @@ Net primary production / totbiomass (omitting detritus)
 */
 {
 	int j = 0;
-	double step1 = 0, step2 = 0, stepinv = 0, stepvert = 0;
+	FPTYPE step1 = 0, step2 = 0, stepinv = 0, stepvert = 0;
 
 	step1 = 0.0;
 	step2 = 0.0;
@@ -1098,7 +1098,7 @@ void CalcCV(MSEBoxModel *bm, int z)
 */
 {
 	int j = 0;
-	double mean = 0, step1 = 0, step2 = 0, sigma = 0, cv = 0;
+	FPTYPE mean = 0, step1 = 0, step2 = 0, sigma = 0, cv = 0;
 
 	cvt[z] = 0.0;
 	for(j=0; j<bm->K_num_invert+bm->K_num_vert_sp; j++){
@@ -1115,7 +1115,7 @@ void CalcCV(MSEBoxModel *bm, int z)
 		
 }
 
-void CalcAvgtl(MSEBoxModel *bm, double **tl, int id, FILE *ofp)
+void CalcAvgtl(MSEBoxModel *bm, FPTYPE **tl, int id, FILE *ofp)
 /* This calculates Average trophic level and assumes:
 avgtl[0][z] = mean trophic level of the catch
 avgtl[1][z] = mean trophic level of the system
@@ -1128,7 +1128,7 @@ avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level f
 */
 {
 	int z = 0, j = 0, bb = 0, b = 0, a = 0, sp = 0, indx = 0;
-	double catches = 0, sample = 0, d = 0, biom = 0, totcatch = 0, totbiom = 0,	catchesST = 0, biomST = 0, 
+	FPTYPE catches = 0, sample = 0, d = 0, biom = 0, totcatch = 0, totbiom = 0,	catchesST = 0, biomST = 0, 
 		totcatchA = 0, totcatchAST = 0, biomA = 0, biomAST = 0;
 
 	if(bm->dt == bm->tassessstart){
@@ -1277,13 +1277,13 @@ avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level f
 	return;
 }
 
-void CalcTrophicSpectra(MSEBoxModel *bm, double **tl, int id)
+void CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE **tl, int id)
 /* This calculates trophic spectra (bins catches based on trophic level rounded to halves e.g
 2, 2.5, 3, 3.5 etc)
 */
 {
 	int z = 0, j = 0, bb = 0, b = 0, a = 0, sp = 0, indx = 0, tlindx = 0;
-	double sample = 0, d = 0;
+	FPTYPE sample = 0, d = 0;
 
 	for(z=0; z<bm->nfzones+1; z++)
 		for(bb=0; bb<bm->K_num_trophbin; bb++)
@@ -1382,12 +1382,12 @@ void CalcTrophicSpectra(MSEBoxModel *bm, double **tl, int id)
 
 void CalcDiv(MSEBoxModel *bm, FILE *ofp)
 /* This calculates  Diversity indices 
-For functional diversity double count non-planktivorous 
+For functional diversity FPTYPE count non-planktivorous 
 fish and sharks as diet changes with age
 */
 {
 	int z = 0, j = 0, bb = 0, b = 0, chrt = 0, rank = 0, nagemat_sp = 0;
-	double sample = 0;
+	FPTYPE sample = 0;
 
 	for(z=0; z<bm->nfzones; z++){
 		for(j=0; j<2; j++)
@@ -1465,12 +1465,12 @@ fish and sharks as diet changes with age
 	return;
 }
 
-void CalcOI(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet, double **totdiet)
+void CalcOI(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPTYPE **totdiet)
 /* This calculates Ominivory Index for each group
 */
 {
 	int j = 0, k = 0;
-	double step1 = 0, step2 = 0;
+	FPTYPE step1 = 0, step2 = 0;
 
 	/* Calculate OI and avgOI */
 	for(j=0; j<bm->K_num_tot_assess; j++){	
@@ -1508,7 +1508,7 @@ Qj = total consumption by pred j
 */
 {
 	int j = 0, zz = 0;
-	double tot = 0, step3 = 0, step4 = 0, step5 = 0, sigma = 0,	d = 0, oij = 0, sysom = 0, sysdenom = 0, min = 0;
+	FPTYPE tot = 0, step3 = 0, step4 = 0, step5 = 0, sigma = 0,	d = 0, oij = 0, sysom = 0, sysdenom = 0, min = 0;
 
 	if(z == bm->nfzones){
 		/* Determine overall minimum consumption */

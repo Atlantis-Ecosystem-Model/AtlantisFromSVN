@@ -203,8 +203,8 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
 
     if( (n=ncvarsize(fid,vid)) != size )
         quit("ncvarread: %s has %d bytes per value in file, code expects %d\n",n,size);
-
     nc_inq_vartype(fid,vid,&datatype);
+   
     switch (datatype) {
     case NC_BYTE:
     case NC_CHAR:
@@ -224,7 +224,7 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
 	break;
 
     case NC_DOUBLE:
-        nc_get_vara_double(fid,vid,(size_t*)start, (size_t*)count,(double*)buf);
+        nc_get_vara_double(fid,vid,(size_t*)start, (size_t*)count,(double *)buf);
 	break;
 
     case NC_NAT:

@@ -1,5 +1,5 @@
 include ../Makefile.inc
-
+#WARN +=-Werror
 
 OBJECTS = atlantismain.o
 

@@ -29,17 +29,17 @@
  *	It is called by main() in the transport module.
  * 
  *	Inputs :
- *	double	t     :  current time  (seconds)
- *	double  dt    :  time range
+ *	FPTYPE	t     :  current time  (seconds)
+ *	FPTYPE  dt    :  time range
  *
  *  Outputs :
  *  time information for the MSEBoxModel (Time of year etc)
  *****************************************************************************/
-void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
+void  TimeCheck(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 {
-	double  ht=bm->t;	/* Was ht=bm->hd.t; but one now used gives peak	in summer when wanted */
-	double  thisday = bm->dayt;
-	double  lastday = bm->predayt;
+	FPTYPE  ht=bm->t;	/* Was ht=bm->hd.t; but one now used gives peak	in summer when wanted */
+	FPTYPE  thisday = bm->dayt;
+	FPTYPE  lastday = bm->predayt;
 	int newflagday = 0;
 	int totnz = bm->wcnz + bm->sednz;
 	int i = 0, j = 0;
@@ -86,7 +86,7 @@ void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
  *	purposes of seasonal activties (like spawning and migration)
  *
  *****************************************************************************/
-void TimeOYr(MSEBoxModel *bm, double thisday)
+void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
 {
 	int DaysInQ = 0;
 	int PointInYear = 0;
@@ -212,10 +212,10 @@ void TimeOYr(MSEBoxModel *bm, double thisday)
  *	present to ensure some daylight hours.
  *
  ******************************************************************************/
-int TimeODay(double modeldt, double startday, double nowday)
+int TimeODay(FPTYPE modeldt, FPTYPE startday, FPTYPE nowday)
 {
 	int daytime = 0, dayswitch = 0;
-	double timeleft = 0;
+	FPTYPE timeleft = 0;
 	
 	daytime = 1;
 	timeleft = nowday - startday;

@@ -65,7 +65,7 @@
 
 			   27/9/2005 Added catch and effort time series usage
 
-			   17/8/2006 Fixed bug with Fcocatch array where reading it in as int not double
+			   17/8/2006 Fixed bug with Fcocatch array where reading it in as int not FPTYPE
 			      so always effectively set to zero (in effect)
 
 				5/9/2006 Removed limitation on fisheries per group, so did away
@@ -227,7 +227,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	char convertedFileName[120];
 	char   fisheriesfile[120];
 	int *impose_classes;	// local array used in setting of flagimposeglobal
-	double Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0, 
+	FPTYPE Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0, 
 		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumnz1 = 0, sumnz2 = 0, vertdistrib = 0, sumBiTAC = 0;
 	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0,
 		nummigsp = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
@@ -260,7 +260,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         nbasket = 1;
         bm->phased_out = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 1.0 );
         bm->sp_basket = AllocInit2DArrayInt( nbasket,nimpactsp, Not_fished_id );
-        bm->BiTAC_sp = ( double **** ) d_alloc4d ( 2, bm->K_num_impacted_sp, totalreg_id+1, 6 );
+        bm->BiTAC_sp = ( FPTYPE **** ) alloc4d ( 2, bm->K_num_impacted_sp, totalreg_id+1, 6 );
         bm->BiTACamt = AllocInit4DArrayDouble ( 6, 2, nfleets, nfishedtacsp , 0.0);
         bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, nfishedtacsp, 0.0 );
         bm->TAC_over = AllocInit3DArrayInt( nbasket, nfleets, nfishedtacsp, 0);
@@ -281,7 +281,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     managePreLoadArrayAllocation ( bm );
 
     /* Build global vectors ******************************************************************
-    Using sjwlib routines for doubles and ints but spell it out in standard c for Name case */
+    Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
     strcpy ( fisheriesfile, bm->fishprmIfname );
 
 	// Build the converted filename
@@ -342,7 +342,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     POP_changes = 1;
     for ( i=0; i<bm->K_num_ports; i++ )
     {
-        POP_changes = (int)max ( (double) POP_changes, bm->Port_info[i][POP_num_changes_id] );
+        POP_changes = (int)max ( (FPTYPE) POP_changes, bm->Port_info[i][POP_num_changes_id] );
     }
 
     if ( POP_changes > 0 )
@@ -462,39 +462,39 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 
  //   /* Arrays - listed in alphabetical order for ease of access */
  //   BoxKeyMap = ( int ** ) i_alloc2d ( 2, ncells );
- //   //CAPchange = (double ***)d_alloc3d(4, CAP_max_num_changes, nfleets);
+ //   //CAPchange = (FPTYPE ***)alloc3d(4, CAP_max_num_changes, nfleets);
  //   catchind = AllocInit2DArrayInt( nfleets, nfishedsp, 0);
  //   CatchSum = AllocInit2DArrayDouble ( 3, nimpactsp , 0.0);
  //   checkedbox = ( int * ) i_alloc1d ( bm->nbox );
 
 
- //   //effort_scale = ( double ** ) d_alloc2d ( 4, nfleets );
- //   //Effort_vdistrib = ( double *** ) d_alloc3d ( nfleets, bm->wcnz, bm->nbox );
- //   //EFFORTchange = (double ***)d_alloc3d(4, Effort_max_num_changes, nfleets);
+ //   //effort_scale = ( FPTYPE ** ) alloc2d ( 4, nfleets );
+ //   //Effort_vdistrib = ( FPTYPE *** ) alloc3d ( nfleets, bm->wcnz, bm->nbox );
+ //   //EFFORTchange = (FPTYPE ***)alloc3d(4, Effort_max_num_changes, nfleets);
 
  //   flagdropeffort = AllocInit1DArrayInt(nfleets, 0);
  //   FC_hdistrib = AllocInit2DArrayDouble ( nfleets, ncells, 0.0 );
- //   //FFCDR = ( double *** ) d_alloc3d ( ncohorts, nfleets, nimpactsp );
+ //   //FFCDR = ( FPTYPE *** ) alloc3d ( ncohorts, nfleets, nimpactsp );
 
- //   //gear_conflict = (double **)d_alloc2d(nfleets, nfleets);
+ //   //gear_conflict = (FPTYPE **)alloc2d(nfleets, nfleets);
 
 	///* Initialise and allocate impose_classes */
  //   impose_classes = AllocInit1DArrayInt(K_num_impose_classes, 0 );
 	//bm->inQuota = AllocInit2DArrayInt(bm->K_num_impacted_sp, nfleets, 0);
 
- //   //k_cover = (double **)d_alloc2d(ncells, nfleets);
+ //   //k_cover = (FPTYPE **)alloc2d(ncells, nfleets);
 
- //   //mEff = (double **)d_alloc2d(4, nfleets);
- //   //mFCchange = (double ****)d_alloc4d(3, mFC_max_num_changes, nfleets, nimpactsp);
+ //   //mEff = (FPTYPE **)alloc2d(4, nfleets);
+ //   //mFCchange = (FPTYPE ****)alloc4d(3, mFC_max_num_changes, nfleets, nimpactsp);
 
  //   oldFishEndDay = AllocInit1DArrayDouble( nfleets, 0.0);
- //   //origEffort_vdistrib = (double **)d_alloc2d(nfleets, bm->wcnz);
+ //   //origEffort_vdistrib = (FPTYPE **)alloc2d(nfleets, bm->wcnz);
 
  //   p_fishi = AllocInit3DArrayDouble( nfleets, 2, nimpactsp, 0.0 );
  //   p_fish_origi = AllocInit4DArrayDouble(nfleets, 2, nimpactsp, ncells, 0.0);
  //   bm->phased_out = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 1.0 );
- //   //Pchange = (double ***)d_alloc3d(4, P_max_num_changes, nfleets);
- //   bm->POPchange = ( double *** ) d_alloc3d ( 3, POP_max_num_changes, nports );
+ //   //Pchange = (FPTYPE ***)alloc3d(4, P_max_num_changes, nfleets);
+ //   bm->POPchange = ( FPTYPE *** ) alloc3d ( 3, POP_max_num_changes, nports );
  //   prev_mult = AllocInit1DArrayDouble(nfleets, 1.0);
 
 
@@ -502,17 +502,17 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 
  //   scale_effort = AllocInit1DArrayDouble(nfleets, 0.0);
  //   SEASONAL = AllocInit2DArrayDouble(2, nfleets, 0.0 );
- //   //SELchange = (double ***)d_alloc3d(4, SEL_max_num_changes, nfleets);
- //   //selectivity = (double ***)d_alloc3d(2, nfleets, nimpactsp);
+ //   //SELchange = (FPTYPE ***)alloc3d(4, SEL_max_num_changes, nfleets);
+ //   //selectivity = (FPTYPE ***)alloc3d(2, nfleets, nimpactsp);
  //   SP_of_Concerni = ( int * ) i_alloc1d ( nimpactsp );
  //   SWEPTchange = AllocInit3DArrayDouble( 4, SWEPT_max_num_changes, nfleets, 0.0);
 
- //   TACchange = ( double **** ) d_alloc4d ( 3, TAC_max_num_changes, nfleets, nimpactsp );
+ //   TACchange = ( FPTYPE **** ) alloc4d ( 3, TAC_max_num_changes, nfleets, nimpactsp );
 
  //   /* Create basket quota management arrays */
  //   bm->sp_basket = AllocInit2DArrayInt( nbasket,nimpactsp, Not_fished_id );
  //   bm->BiTACamt = AllocInit4DArrayDouble ( 6, 2, nfleets, nfishedtacsp , 0.0);
- //   //bm->BiTAC_sp = (double ****)d_alloc4d(2, bm->K_num_impacted_sp, totalreg_id+1, 6);
+ //   //bm->BiTAC_sp = (FPTYPE ****)alloc4d(2, bm->K_num_impacted_sp, totalreg_id+1, 6);
  //   bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, nfishedtacsp, 0.0 );
  //   bm->TAC_over = AllocInit3DArrayInt( nbasket, nfleets, nfishedtacsp, 0);
  //   bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
@@ -596,7 +596,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
             }
         }
     }
-    d_free2d ( origEffort_vdistrib );
+    free2d ( origEffort_vdistrib );
 
     /* Set up initial BiTAC and regional scalars based on BiTACReg1 and BiTACReg2 */
 
@@ -756,7 +756,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
                 }
                 if ( totTAC < 0 )
                     totTAC = 0;
-                fprintf ( llogfp," TAC = %f (%e)", totTAC, totTAC );		/* No conversion necessary as already in tonnes */
+                fprintf ( llogfp," TAC = %e (%e)", totTAC, totTAC );		/* No conversion necessary as already in tonnes */
                 bm->SP_prms[spid][TACorig_id] = totTAC;
             }
             fprintf ( llogfp,"\n" );
@@ -1831,7 +1831,7 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
     /* Create basket quota management arrays */
     bm->sp_basket = AllocInit2DArrayInt( nbasket,nimpactsp, Not_fished_id );
     bm->BiTACamt = AllocInit4DArrayDouble ( 6, 2, nfleets, nfishedtacsp , 0.0);
-    //bm->BiTAC_sp = (double ****)d_alloc4d(2, bm->K_num_impacted_sp, totalreg_id+1, 6);
+    //bm->BiTAC_sp = (FPTYPE ****)alloc4d(2, bm->K_num_impacted_sp, totalreg_id+1, 6);
     bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, nfishedtacsp, 0.0 );
     bm->TAC_over = AllocInit3DArrayInt( nbasket, nfleets, nfishedtacsp, 0);
     bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
@@ -1863,7 +1863,7 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
     mFCchange =  AllocInit4DArrayDouble ( 3, mFC_max_num_changes, nfleets, nimpactsp, 0.0 );
 	oldFishEndDay = AllocInit1DArrayDouble( nfleets, 0.0);
 
-	bm->POPchange = ( double *** ) d_alloc3d ( 3, POP_max_num_changes, nports );
+	bm->POPchange = ( FPTYPE *** ) alloc3d ( 3, POP_max_num_changes, nports );
 	Pchange = AllocInit3DArrayDouble ( 4, P_max_num_changes, nfleets, 0.0 );
 	p_fishi = AllocInit3DArrayDouble( nfleets, 2, nimpactsp, 0.0 );
     p_fish_origi = AllocInit4DArrayDouble(nfleets, 2, nimpactsp, ncells, 0.0);
@@ -1908,16 +1908,16 @@ void FreeFCParamArrays ( MSEBoxModel *bm )
 to species/time/cohort specific entries of larger arrays in the main setup code) */
 {
 
-    d_free1d ( SP_of_Concernini );
-    d_free1d ( RegSeasoni );
-    d_free1d ( whichrefi );
+    free1d ( SP_of_Concernini );
+    free1d ( RegSeasoni );
+    free1d ( whichrefi );
 
     return;
 }
 
 /* Parameter reading **********************************************************************/
 
-double  readFCValue ( int localecotest, FILE *infile, int entry_type, char *valueName )
+FPTYPE  readFCValue ( int localecotest, FILE *infile, int entry_type, char *valueName )
 /*  This routine reads a parameter value of harvest and management models and
     modelling process according to its name, by searching from
     the begining of the file.
@@ -1927,7 +1927,7 @@ double  readFCValue ( int localecotest, FILE *infile, int entry_type, char *valu
     Output: returned value of the parameter, or 0.0 if it's not found.
  */
 {
-    double	value, base, diff;
+    FPTYPE	value, base, diff;
     char	ch,  buf[200], seps[] = " ,\t\n";
     char	*varstr, *valuestr;
     int		buflen = 200;
@@ -1949,7 +1949,7 @@ double  readFCValue ( int localecotest, FILE *infile, int entry_type, char *valu
                 valuestr = strtok ( NULL, seps );
                 if ( localecotest > 2 )
                     printf ( "Fisheries parameter: %s = %s\n", varstr, valuestr );
-                value = ( double ) atof ( valuestr );
+                value = ( FPTYPE ) atof ( valuestr );
                 if ( value < 0.0 )
                     quit ( "Error: Parameter %s with an invalid value: %e\n",varstr, value );
                 switch ( entry_type )
@@ -1965,14 +1965,14 @@ double  readFCValue ( int localecotest, FILE *infile, int entry_type, char *valu
                     case proportion_check:
                         /* value must be between 0 and 1 */
                         if ( value < 0.0 && value > 1.0 )
-                            quit ( "Error: flag %s must be between 0 and 1 (currently %f)\n", valueName, value );
+                            quit ( "Error: flag %s must be between 0 and 1 (currently %e)\n", valueName, value );
                         break;
                     case integer_check:
                         /* value must be an integer */
                         base = floor ( value );
                         diff = fabs ( base - value );
                         if ( diff > 0 )
-                            quit ( "Error: %s must be an integer value (currently %f)\n", valueName, value );
+                            quit ( "Error: %s must be an integer value (currently %e)\n", valueName, value );
                         break;
                     default:
                         quit ( "Error: entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (entry type 3 only makes sense for arrays as it is a sum check, no use for single values)\n", entry_type, valueName );
@@ -2134,8 +2134,8 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
     int fisheryIndex;
     int checkValue = 0;
     char fishStr[50];
-	double mult = 1.0;
-	double  numsec = 86400.0;		/* number of seconds in a day */
+	FPTYPE mult = 1.0;
+	FPTYPE  numsec = 86400.0;		/* number of seconds in a day */
 
     for ( fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++ )
     {
@@ -2253,7 +2253,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 {
     int index;
     FILE	*infile;
-    double  numsechr = 3600.0;		/* number of seconds in a hour */
+    FPTYPE  numsechr = 3600.0;		/* number of seconds in a hour */
     int  counter;					/* spare counter for use when reading in arrays */
     int  i, do_fish_prm,  nf, change2oneQ, change2oneF, change2oneD;
     int  nreg = bm->K_num_reg;
@@ -2917,36 +2917,36 @@ void freeFishery ( MSEBoxModel *bm )
     i_free2d ( BoxKeyMap );
     i_free1d ( MPAKeyMap );
     i_free2d ( catchind );
-    d_free2d ( CatchSum );
-    d_free4d ( DISCRDchange );
-    d_free4d ( mFCchange );
-    d_free2d ( effort_scale );
-    d_free3d ( Effort_vdistrib );
-    d_free3d ( EFFORTchange );
+    free2d ( CatchSum );
+    free4d ( DISCRDchange );
+    free4d ( mFCchange );
+    free2d ( effort_scale );
+    free3d ( Effort_vdistrib );
+    free3d ( EFFORTchange );
     i_free1d ( flagdropeffort );
-    d_free2d ( FC_hdistrib );
-    d_free3d ( FFCDR );
-    d_free2d ( gear_conflict );
-    d_free2d ( k_cover );
-    d_free2d ( mEff );
-    d_free1d ( oldFishEndDay );
-    d_free3d ( p_fishi );
-    d_free4d ( p_fish_origi );
-    d_free3d ( Pchange );
-    d_free1d ( prev_mult );
-    d_free4d ( Qchange );
-    d_free1d ( scale_effort );
-    d_free2d ( SEASONAL );
-    d_free3d ( SELchange );
-    d_free3d ( selectivity );
+    free2d ( FC_hdistrib );
+    free3d ( FFCDR );
+    free2d ( gear_conflict );
+    free2d ( k_cover );
+    free2d ( mEff );
+    free1d ( oldFishEndDay );
+    free3d ( p_fishi );
+    free4d ( p_fish_origi );
+    free3d ( Pchange );
+    free1d ( prev_mult );
+    free4d ( Qchange );
+    free1d ( scale_effort );
+    free2d ( SEASONAL );
+    free3d ( SELchange );
+    free3d ( selectivity );
     i_free1d ( SP_of_Concerni );
-    d_free3d ( SWEPTchange );
-    d_free4d ( TACchange );
+    free3d ( SWEPTchange );
+    free4d ( TACchange );
     i_free1d ( checkedbox );
     i_free1d ( bm->SPtoGUILD );
     i_free1d ( bm->GUILDtoSP );
     i_free1d ( bm->reg_season );
-    d_free2d ( FC_case );
+    free2d ( FC_case );
 
     return;
 }

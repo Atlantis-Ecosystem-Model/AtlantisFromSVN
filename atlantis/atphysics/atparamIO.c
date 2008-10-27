@@ -36,11 +36,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 
 
   					29/3/2004 Added bm->DIN_id so can track "stock size" of DIN,
@@ -62,7 +62,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	int counter = 0, sp = 0;
     FILE *fp;
 	char *init_scalars = "init_scalar";
-	double *init_scalari;
+	FPTYPE *init_scalari;
 
 	printf("Opening run time parameters file %s\n", name);
 	/* Open the file */
@@ -225,8 +225,8 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	/* In case of emergencies (such as emocc) have vertebrate density scalar
 	to bring values in cdf up to actual values intended */
 
-	bm->init_scalar = (double *)d_alloc1d(bm->K_num_vert_sp);
-	init_scalari = (double *)d_alloc1d(bm->K_num_vert_sp);
+	bm->init_scalar = (FPTYPE *)alloc1d(bm->K_num_vert_sp);
+	init_scalari = (FPTYPE *)alloc1d(bm->K_num_vert_sp);
 
 	readkeyprm_i(fp,"flagscaleinit",&bm->flagscaleinit);
 	if(bm->flagscaleinit){
@@ -244,7 +244,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	}
 
 	/* Free local vectors */
-	d_free1d(init_scalari);
+	free1d(init_scalari);
 
     /* Close the file */
     fclose(fp);

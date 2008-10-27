@@ -8,10 +8,10 @@
    Purpose:	C file for economic models for Atlantis
    Revisions: 28/9/2005 Created the file from ateconomic.c
 
-			  29/9/2005 Added Economic_Indicators(), 
+			  29/9/2005 Added Economic_Indicators(),
 			    Simple_Econ_Indicators() and EconIndCalc() routines
 
-			  21/11/2006 removed "- cost" from calculation of 
+			  21/11/2006 removed "- cost" from calculation of
 			    bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id]
 				in Dynamic_Econ_Indicators() as costs already
 				included in calculation of the revenue term.
@@ -67,7 +67,7 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 			case expect_func:
 				Expected_Indicators(bm, nf, ns, llogfp);
 				break;
-			default:			
+			default:
 				quit("This flag_econind option is not coded yet, reset to %d\n", simple_func);
 				break;
 			}
@@ -75,13 +75,8 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	fprintf(llogfp, "after Calculate economic indicators in Economic_Indicators  RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
-
-	
 	/* Calculate overall quota value */
 	Total_Quota_Price(bm, llogfp);
-
-	fprintf(llogfp, "after Total_Quota_Price in Economic_Indicators  RegCatch[9][0][0][23] = %e\n", RegCatch[9][0][0][23]);
 
 	/* If appropriate, calculate profit margin dependent indicators */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -103,8 +98,8 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 }
 
 /**************************************************************************//**
- *																			
- *	\brief Simple functional responses mapping economic response to ecological 
+ *
+ *	\brief Simple functional responses mapping economic response to ecological
  *	indicators changes - data (in delphic sense) from Gerry Geen and Tom Kompas (ABARE)
  *
  *	@return Returns relative (normalised) indicators
@@ -115,13 +110,13 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
 	int flageconindtype = 0, ne = 0, eind = 0, neh = 0, nehind = 0;
-	double ind_val = 0;
+	FPTYPE ind_val = 0;
 
 	flageconindtype = (int)bm->SUBFLEET_ECONprms[nf][ns][flag_indtype_id];
 
 	/******* Calculate indicators *******/
 	/* Assumes the following order for the economic indicators
-	GVP is gross value of the product - which is the landed catch value 
+	GVP is gross value of the product - which is the landed catch value
 	Revenue / ton landed
 	Revenue / day
 	Cost / day
@@ -133,16 +128,16 @@ void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	Quota trade levels
 	Cost / ton
 	*/
-	
+
 	ind_val = 0.0;
 	for(ne=0; ne<K_econ_indicators; ne++){
 		/* Initialise the economic indicator value */
 		switch(flageconindtype){
-		case add_funcs: 
-			ind_val = 0.0; 
+		case add_funcs:
+			ind_val = 0.0;
 			break;
 		case mult_funcs:
-			ind_val = 1.0; 
+			ind_val = 1.0;
 			break;
 		default:
 			quit("Only multiplicative and additive options for economic indicators thus far. Reset to %d or %d\n",
@@ -151,7 +146,7 @@ void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 		}
 		eind = ne + gvp_ind_id;
 
-		/* Calculate individual economic indicator terms based on following 
+		/* Calculate individual economic indicator terms based on following
 		ecological or harvest values
 		CPUE
 		Yield
@@ -167,10 +162,10 @@ void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			nehind = cpue_ind_id + neh;
 			switch(flageconindtype){
 			case add_funcs: /* Divide through by number of indicators so end with average result */
-				ind_val += EconIndCalc(bm, nf, ns, ne, neh, nehind) / (K_ecolharvest_indicators + small); 
+				ind_val += EconIndCalc(bm, nf, ns, ne, neh, nehind) / (K_ecolharvest_indicators + small);
 				break;
 			case mult_funcs:
-				ind_val *= EconIndCalc(bm, nf, ns, ne, neh, nehind); 
+				ind_val *= EconIndCalc(bm, nf, ns, ne, neh, nehind);
 				break;
 			default:
 				quit("Only multiplicative and additive options for economic indicators thus far. Reset to %d or %d\n",
@@ -178,43 +173,43 @@ void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 				break;
 			}
 		}
-		
+
 
 		/* Assign the final value */
-		bm->SUBFLEET_ECONprms[nf][ns][eind] = ind_val; 
+		bm->SUBFLEET_ECONprms[nf][ns][eind] = ind_val;
 	}
-			
+
 	return;
 }
 
 /**************************************************************************//**
- * \brief Indicator calculator that returns the final value. The general form 
- *	of functional response is implemented here and parameters stored in 
+ * \brief Indicator calculator that returns the final value. The general form
+ *	of functional response is implemented here and parameters stored in
  *	SUBFLEET_ECONprms and ECON_INDprms arrays
  *
  *****************************************************************************/
-double EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id)
+FPTYPE EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id)
 {
-	double ans = 0, val = 0, e_b = 0, e_m = 0;
+	FPTYPE ans = 0, val = 0, e_b = 0, e_m = 0;
 	int ind_type = 0;
-	
+
 	/* Initialise the ivalue of the term to be returned */
 	ans = 1.0;
 
 	val = bm->SUBFLEET_ECONprms[nf][ns][actharvind_id];
 	ind_type = (int)(bm->ECON_INDprms[econind_id][ecolharvind_id][eindtype_ind]);
-	
-	switch(ind_type){  
+
+	switch(ind_type){
 	case simple_linear:
-		ans = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind] 
+		ans = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind]
 			+ bm->ECON_INDprms[econind_id][ecolharvind_id][escale_ind] * val;
 		break;
 	case piecewise_linear:
 		if(val > bm->ECON_INDprms[econind_id][ecolharvind_id][ethresh_ind])
-			ans = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind] 
+			ans = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind]
 				+ bm->ECON_INDprms[econind_id][ecolharvind_id][escaleB_ind] * val;
 		else
-			ans = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind] 
+			ans = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind]
 				+ bm->ECON_INDprms[econind_id][ecolharvind_id][escale_ind] * val;
 	case asymptotic_curve:
 		e_b = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind];
@@ -222,7 +217,7 @@ double EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharv
 		ans = 1.0 / ( 1.0 + exp(-e_b * (val - e_m)));
 		break;
 	case humped_curve:
-		ans = val * bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind] 
+		ans = val * bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind]
 			* (1.0 - val / (bm->ECON_INDprms[econind_id][ecolharvind_id][escale_ind] + small));
 		break;
 	}
@@ -232,7 +227,7 @@ double EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharv
 
 
 /**************************************************************************//**
- *	\brief Dynamic economic indicator calculation based on simple equations 
+ *	\brief Dynamic economic indicator calculation based on simple equations
  *	relating costs and prices
  *
  *	@returns relative (normalised) indicators
@@ -241,15 +236,15 @@ double EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharv
 void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
 	int flagfcmpa = 0, ij = 0, flagchangeON = 0, Num_changes = 0, i = 0, nid = 0, tierid = 0, sp = 0, spp_id = 0, do_debug = 0;
-	double totMPA = 0, numMPA = 0, gear_change = 0, numTAC = 0, tier = 0, reswork = 0, fuel_cost_scalar = 0,
+	FPTYPE totMPA = 0, numMPA = 0, gear_change = 0, numTAC = 0, tier = 0, reswork = 0, fuel_cost_scalar = 0,
 		fuel_cost = 0, capital_cost = 0, gear_cost = 0, fixed_cost = 0, var_cost = 0, revenue = 0, gvp = 0,
 		current_catch = 0, cost = 0, trade_extent = 0,numexchange = 0, prop_olease = 0, prop_tlease = 0,
 		lease_cost = 0, quota_avail = 0, invest = 0, big_expenditure = 0, fuel_intercept = 0, in_quota = 0,
-		trend_coefft = 0, month_coefft = 0, auto_coefft = 0, resid = 0, unload_cost = 0, catch_in_hold = 0; 
+		trend_coefft = 0, month_coefft = 0, auto_coefft = 0, resid = 0, unload_cost = 0, catch_in_hold = 0;
 
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
-	double totcatch = bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id];
-	double saleprice = bm->SUBFLEET_ECONprms[nf][ns][totcatch_saleprice_id];
+	FPTYPE totcatch = bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id];
+	FPTYPE saleprice = bm->SUBFLEET_ECONprms[nf][ns][totcatch_saleprice_id];
 	FisheryTimeSeries *this_fuel = &bm->tsGDP[key_id];
 
 	if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
@@ -270,13 +265,13 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	auto_coefft = bm->FUELprms[auto_coefft_id];
 	resid = tsEval(&this_fuel->ts, bm->FuelCost_id, bm->t);
 	fuel_cost_scalar = bm->SUBFLEET_ECONprms[nf][ns][fuel_cost_id];
-	fuel_cost = (fuel_intercept + trend_coefft * bm->thisyear 
+	fuel_cost = (fuel_intercept + trend_coefft * bm->thisyear
 		+ month_coefft + auto_coefft * resid) * fuel_cost_scalar / 100.0;	/* Converting cents to $ */
 	capital_cost = bm->SUBFLEET_ECONprms[nf][ns][capital_cost_id];
 	gear_cost = bm->SUBFLEET_ECONprms[nf][ns][gear_cost_id];
-	fixed_cost = bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id] + (capital_cost * 30.0);	
+	fixed_cost = bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id] + (capital_cost * 30.0);
 	var_cost = (fuel_cost + gear_cost) * bm->EffortSchedule[nf][ns][bm->MofY][expect_id];
-	unload_cost = bm->SUBFLEET_ECONprms[nf][ns][unload_cost_id] * catch_in_hold;	
+	unload_cost = bm->SUBFLEET_ECONprms[nf][ns][unload_cost_id] * catch_in_hold;
 	bm->SUBFLEET_ECONprms[nf][ns][var_cost_id] = var_cost;
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = fixed_cost + var_cost + unload_cost;
 	cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
@@ -299,10 +294,10 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 
 	/* Average size of catch */
 	bm->SUBFLEET_ECONprms[nf][ns][size_ind_id] = Add_Error(flagcatch, bm->harvestindx[nf][avg_sze_id], k_avgcatch, k_varcatch);
-	
+
 	/* Composition of catch */
 	bm->SUBFLEET_ECONprms[nf][ns][comp_ind_id] = Add_Error(flagcatch, bm->harvestindx[nf][sp_comp_id], k_avgcatch, k_varcatch);
-	
+
 	/* Extent of spatial management */
 	flagfcmpa = (int)(bm->FISHERYprms[nf][flagmpa_id]);
 	if(flagfcmpa){
@@ -358,7 +353,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			}
 		}
 	}
-	
+
 	flagchangeON = (int)(bm->FISHERYprms[nf][flagchangeP_id]);
 	Num_changes = (int)(bm->FISHERYprms[nf][P_num_changes_id]);
 	for(i=0; i<Num_changes; i++){
@@ -403,9 +398,9 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
 
 		} else {
-			/* Dan Holland fleet revenue calculation - uses area specific 
+			/* Dan Holland fleet revenue calculation - uses area specific
 			   prices and catches, across all subfleets. Use proportional
-			   distribution stored in SpatialBlackBook to map overall 
+			   distribution stored in SpatialBlackBook to map overall
 			   monthly cumulative catch to box-level catch.
 			*/
 			for(ij=0; ij<bm->nbox; ij++){
@@ -413,7 +408,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 					/* Only increment gvp if quota price not set to high_price (as that is an artificial
 					   penalty imposed to condition the model not an actual economic fee to be paid.
 
-					   Do this increment using market value ignoring quota pirces, this is not 100% 
+					   Do this increment using market value ignoring quota pirces, this is not 100%
 					   correct, but was getting ridiculous values if used the expected value
 				     */
 					//if(bm->QuotaAlloc[nf][ns][sp][quotaprice_id] < bm->high_price)
@@ -435,19 +430,19 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 		numexchange++;
 
 		/* Total quota */
-		quota_avail = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id]; 
+		quota_avail = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id];
 		bm->SUBFLEET_ECONprms[nf][ns][totQuota_id] += quota_avail;
 	}
 
 
 	/* Gross value */
 	bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id] += gvp;
-	
+
 	/* Management costs */
 	if(bm->MultiPlanEffort){
-		/* Australian version - function of gear restrictions, number of TACs and boxes with MPAs 
-	   (as all must be enforced or regulated) 
-		
+		/* Australian version - function of gear restrictions, number of TACs and boxes with MPAs
+	   (as all must be enforced or regulated)
+
 		FIX - incorporate the model from xls sheet
 		*/
 		bm->SUBFLEET_ECONprms[nf][ns][mgmt_cost_ind_id] = gear_change + numTAC + numMPA;
@@ -459,12 +454,12 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	/* Research costs - number of TACs * (1 / tier used) - FIX - anything else needed? */
 	bm->SUBFLEET_ECONprms[nf][ns][res_cost_ind_id] = reswork;
 
-	
+
 	/* Revenue per day */
 	lease_cost = bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id];
 	revenue = gvp - lease_cost - cost;
 
-	
+
 	bm->SUBFLEET_ECONprms[nf][ns][revenue_ind_id] = revenue / (bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] + small);
 
 	if(revenue < -1000000000.0){
@@ -487,36 +482,36 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 
 	/* Capital utilisation - profit / capital dollars invested */
 	bm->SUBFLEET_ECONprms[nf][ns][cap_util_ind_id] = revenue / (big_expenditure + small);
-		
+
 	/* Quota trade levels */
 	if(numexchange > 0)
 		trade_extent /= numexchange;
 	bm->SUBFLEET_ECONprms[nf][ns][Q_trade_ind_id] = trade_extent;
-	
+
 	/* Cost / ton */
 	if(!totcatch)
 		bm->SUBFLEET_ECONprms[nf][ns][cost_ton_ind_id] = cost;
 	else
 		bm->SUBFLEET_ECONprms[nf][ns][cost_ton_ind_id] = cost /	(totcatch + small);
-	
+
 	/* Index of average marginal profit (boat cash income), also calc per species in quota model */
 	bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id] = revenue;
 	bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id] += revenue;
-	
+
 	if(do_debug){
-		fprintf(llogfp,"Time: %e %s-%d totcash: %e,	revenue: %e, gvp: %e, lease_cost: %e cost: %e\n", 
+		fprintf(llogfp,"Time: %e %s-%d totcash: %e,	revenue: %e, gvp: %e, lease_cost: %e cost: %e\n",
 			bm->dayt, bm->fisheryNAME[nf], ns, bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id], revenue, gvp, lease_cost, cost);
 	}
 
 	/* Sale value of quota (lease price calculated in Total_Quota_Price() so not repeated here) */
 	/* Discards - calculated in Allocate_Catch() */
-	
+
 	return;
 }
 
 /**************************************************************************//**
 *
-*	\brief Indicator calculations based on expected values rather than on going 
+*	\brief Indicator calculations based on expected values rather than on going
 *	values (as in model by Rich Little)
 *
 ******************************************************************************/
@@ -524,12 +519,12 @@ void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
 	int sp = 0;
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
-	double cost = 0, fuel_cost_scalar = 0, fuel_cost = 0, capital_cost = 0, gear_cost = 0, fixed_cost = 0, var_cost = 0,
+	FPTYPE cost = 0, fuel_cost_scalar = 0, fuel_cost = 0, capital_cost = 0, gear_cost = 0, fixed_cost = 0, var_cost = 0,
 		fuel_intercept = 0, trend_coefft = 0, month_coefft = 0, auto_coefft = 0, resid = 0, catch_in_hold = 0,
 		unload_cost = 0;
-	double CPUE = bm->SUBFLEET_ECONprms[nf][ns][ExpectCPUE_id];
-	double TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
-	double saleprice = bm->SUBFLEET_ECONprms[nf][ns][totcatch_saleprice_id];
+	FPTYPE CPUE = bm->SUBFLEET_ECONprms[nf][ns][ExpectCPUE_id];
+	FPTYPE TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
+	FPTYPE saleprice = bm->SUBFLEET_ECONprms[nf][ns][totcatch_saleprice_id];
 	FisheryTimeSeries *this_fuel = &bm->tsGDP[key_id];
 
 	catch_in_hold = 0;
@@ -548,16 +543,16 @@ void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	fuel_cost = (fuel_intercept + trend_coefft * bm->thisyear + month_coefft + auto_coefft * resid) * fuel_cost_scalar;
 	capital_cost = bm->SUBFLEET_ECONprms[nf][ns][capital_cost_id];
 	gear_cost = bm->SUBFLEET_ECONprms[nf][ns][gear_cost_id];
-	fixed_cost = bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id] + (capital_cost * 30.0);	
+	fixed_cost = bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id] + (capital_cost * 30.0);
 	var_cost = (fuel_cost + gear_cost) * bm->EffortSchedule[nf][ns][bm->MofY][expect_id];
-	unload_cost = bm->SUBFLEET_ECONprms[nf][ns][unload_cost_id] * catch_in_hold;	
+	unload_cost = bm->SUBFLEET_ECONprms[nf][ns][unload_cost_id] * catch_in_hold;
 	bm->SUBFLEET_ECONprms[nf][ns][var_cost_id] = var_cost;
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = fixed_cost + var_cost + unload_cost;
 	cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
 
 	/* Cost / ton */
-	bm->SUBFLEET_ECONprms[nf][ns][cost_ton_ind_id] = cost / (CPUE * TripLength + small); 
-	
+	bm->SUBFLEET_ECONprms[nf][ns][cost_ton_ind_id] = cost / (CPUE * TripLength + small);
+
 	/* Marginal profit (boat cash income) given as saleprice per ton - cost per ton*/
 	bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id] = saleprice	- bm->SUBFLEET_ECONprms[nf][ns][cost_ton_ind_id];
 	bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id] += bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id];
@@ -566,25 +561,25 @@ void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 }
 
 /**************************************************************************//**
- *	
+ *
  *	\brief Profit dependent indicator calculations
  *
  *****************************************************************************/
 void Profit_Dependent_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
-	double boat_cash = bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id];
-	double Quota_lease_value = bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id];
-	double effort = bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id];
-	double cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
-	double TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
-	double purchased_quota = bm->SUBFLEET_ECONprms[nf][ns][Q_trade_ind_id];
-	double crew_share = bm->SUBFLEET_ECONprms[nf][ns][crewshare_id];
+	FPTYPE boat_cash = bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id];
+	FPTYPE Quota_lease_value = bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id];
+	FPTYPE effort = bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id];
+	FPTYPE cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
+	FPTYPE TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
+	FPTYPE purchased_quota = bm->SUBFLEET_ECONprms[nf][ns][Q_trade_ind_id];
+	FPTYPE crew_share = bm->SUBFLEET_ECONprms[nf][ns][crewshare_id];
 
 	/* Marginal rent given as profit - tot lease price */
 	bm->SUBFLEET_ECONprms[nf][ns][marg_rent_id] = boat_cash - Quota_lease_value;
 
 	/* Utility */
-    bm->SUBFLEET_ECONprms[nf][ns][AnnualUtility_id] = boat_cash - effort * (cost / (TripLength + small)) 
+    bm->SUBFLEET_ECONprms[nf][ns][AnnualUtility_id] = boat_cash - effort * (cost / (TripLength + small))
 		- Quota_lease_value * purchased_quota;
 
 	/* Operator share */
@@ -601,7 +596,7 @@ void Profit_Dependent_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, ij = 0, flagrecfish = 0;
-	double numexchange = 0, totcatch = 0, prop_olease = 0, prop_tlease = 0, toteffort = 0;
+	FPTYPE numexchange = 0, totcatch = 0, prop_olease = 0, prop_tlease = 0, toteffort = 0;
 
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		/* Initialise for the first year */
@@ -634,7 +629,7 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 			bm->econindx[nf][fleet_switch_id] += boats_free[nf][ns];
 
 			/* Average boat size */
-			bm->econindx[nf][avgboatsze_id] += bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] 
+			bm->econindx[nf][avgboatsze_id] += bm->SUBFLEET_ECONprms[nf][ns][boat_size_id]
 				* bm->SUBFLEET_ECONprms[nf][ns][nboat_id] / (bm->FISHERYprms[nf][nvessel_id] + small);
 
 			/* Rent (profit) */
@@ -665,7 +660,7 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 
 				bm->econindx[nf][TradeExtent_id] += (prop_olease + prop_tlease);
 				numexchange++;
-			}						
+			}
 		}
 		if(!totcatch)
 			bm->econindx[nf][RevPerT_id] = 0;

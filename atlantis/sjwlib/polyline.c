@@ -1,19 +1,19 @@
 /*
 
     File:           polyline.c
-    
+
     Created:        Mon Aug 24 15:33:54 EST 1992
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Library routines for points, rectangles
 		    and polylines
-    
+
     Arguments:      See each routine
 
     Returns:        ditto
-    
+
     Revisions:      none
 
     $Id$
@@ -33,7 +33,7 @@
   * @param y Y coordinate.
   * @return pointer to a dpoint.
   */
-dpoint *createdpoint(double x, double y)
+dpoint *createdpoint(FPTYPE x, FPTYPE y)
 {
 	dpoint *p;
 
@@ -89,7 +89,7 @@ createpolyline(void)
   * @return pointer to a rect structure.
   */
 rect
-*createrect(double x1, double y1, double x2, double y2)
+*createrect(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2)
 {
 	rect *r;
 	if( (r=(rect *)malloc(sizeof(rect))) == NULL )
@@ -103,13 +103,13 @@ rect
 
 
 /** Creates a dpoint instance.
-  * 
+  *
   * @param x X coordinate.
   * @param y Y coordinate.
   * @return dpoint structure.
   */
 dpoint
-def_dpoint(double x, double y)
+def_dpoint(FPTYPE x, FPTYPE y)
 {
 	dpoint p;
 
@@ -120,7 +120,7 @@ def_dpoint(double x, double y)
 
 
 /** Creates a rect instance.
-  * 
+  *
   * @param x1 X coordinate of bottom left corner.
   * @param y1 Y coordinate of bottom left corner.
   * @param x2 X coordinate of top right corner.
@@ -128,7 +128,7 @@ def_dpoint(double x, double y)
   * @return rect structure.
   */
 rect
-def_rect(double x1, double y1, double x2, double y2)
+def_rect(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2)
 {
 	rect r;
 	r.botleft.x = x1;
@@ -149,7 +149,7 @@ def_rect(double x1, double y1, double x2, double y2)
   * @return non-zero if successful.
   */
 int
-samepoint(dpoint p1, dpoint p2, double dist)
+samepoint(dpoint p1, dpoint p2, FPTYPE dist)
 {
 	return( (fabs(p1.x-p2.x)<=dist) && (fabs(p1.y-p2.y)<=dist) );
 }
@@ -189,7 +189,7 @@ pointinpoly(dpoint p, polyline pl)
 	dpoint p1;
 	dpoint p2;
 	long cnum;
-	double x;
+	FPTYPE x;
 
 	if( pl.np <= 1 )
 	    return(0);
@@ -218,7 +218,7 @@ pointinpoly(dpoint p, polyline pl)
 	    p2.x = lp2->p.x - p.x;
 	    p2.y = lp2->p.y - p.y;
 	    if( p1.y == 0.0 && p2.y == 0.0 ) {
-		/* polygon segment is part of x axis - ignore it unless the 
+		/* polygon segment is part of x axis - ignore it unless the
 		 * point is within the segment
 		 */
 		if( (p1.x<=0.0 && p2.x>=0.0) ||
@@ -263,7 +263,7 @@ pointinpoly(dpoint p, polyline pl)
 	if( cnum%2 )
 	    warn("pointinpoly: Error in counting crossings\n");
 
-	/* divide by 2 to get the actual number of crossings - 
+	/* divide by 2 to get the actual number of crossings -
 	 * if odd, the point is inside
 	 */
         return( (cnum/2)%2 );
@@ -302,10 +302,10 @@ pointonpolyline(dpoint p, polyline pl)
 int
 sectrect(rect r1, rect r2)
 {
-	double x1;
-	double y1;
-	double x2;
-	double y2;
+	FPTYPE x1;
+	FPTYPE y1;
+	FPTYPE x2;
+	FPTYPE y2;
 
 	x1 = max(r1.botleft.x, r2.botleft.x);
 	y1 = max(r1.botleft.y, r2.botleft.y);
@@ -386,7 +386,7 @@ printpolyline(FILE *fp, polyline *pl)
 
 	if( pl == NULL || pl->np <= 0 )
 	    return;
-	
+
 	fprintf(fp,"# %ld\n",pl->np);
 	for(ptr=pl->start; ptr != NULL; ptr = ptr->next )
 	    fprintf(fp,"%.4f %.4f\n",ptr->p.x, ptr->p.y);
@@ -401,14 +401,14 @@ printpolyline(FILE *fp, polyline *pl)
   * @return a new resampled polyline.
   */
 polyline *
-resamplepolyline(polyline *pl, double res)
+resamplepolyline(polyline *pl, FPTYPE res)
 {
 	polyline *new;
 	linepoint *ptr;
 
 	if( pl == NULL || pl->np <= 0 )
 	    quit("resamplepolyline: NULL polyline\n");
-	
+
 	/* make new subsampled polyline */
 	new = createpolyline();
 	/* add original start point */
@@ -437,17 +437,17 @@ smoothpolyline(polyline *pl, long int ns)
 {
     polyline *new;
     linepoint *ptr;
-    double *x1;	/* original x values */
-    double *y1;	/* original y values */
-    double *d;	/* distance from start values */
-    double *ydd;	/* spline computed second derivatives */
-    double *x2;	/* smoothed x values */
-    double *y2;	/* smoothed y values */
-    double x;
-    double y;
-    double prevx;
-    double prevy;
-    double dist;
+    FPTYPE *x1;	/* original x values */
+    FPTYPE *y1;	/* original y values */
+    FPTYPE *d;	/* distance from start values */
+    FPTYPE *ydd;	/* spline computed second derivatives */
+    FPTYPE *x2;	/* smoothed x values */
+    FPTYPE *y2;	/* smoothed y values */
+    FPTYPE x;
+    FPTYPE y;
+    FPTYPE prevx;
+    FPTYPE prevy;
+    FPTYPE dist;
     long i;
     long np;
 
@@ -458,12 +458,12 @@ smoothpolyline(polyline *pl, long int ns)
         quit("smoothpolyline: polyline must have 3 or more points\n");
 
     /* allocate memory for x1, y1, dist, x2, y2 */
-    x1 = d_alloc1d(pl->np);
-    y1 = d_alloc1d(pl->np);
-    d = d_alloc1d(pl->np);
-    ydd = d_alloc1d(pl->np);
-    x2 = d_alloc1d(ns);
-    y2 = d_alloc1d(ns);
+    x1 = alloc1d(pl->np);
+    y1 = alloc1d(pl->np);
+    d = alloc1d(pl->np);
+    ydd = alloc1d(pl->np);
+    x2 = alloc1d(ns);
+    y2 = alloc1d(ns);
 
     /* load x1, y1, d */
     i = 0;
@@ -517,11 +517,11 @@ smoothpolyline(polyline *pl, long int ns)
 	addtoend(new,def_dpoint(x2[i],y2[i]));
 
     /* free memory for x1, y1, dist, x2, y2 */
-    d_free1d(x1);
-    d_free1d(y1);
-    d_free1d(d);
-    d_free1d(x2);
-    d_free1d(y2);
+    free1d(x1);
+    free1d(y1);
+    free1d(d);
+    free1d(x2);
+    free1d(y2);
 
     return(new);
 }
@@ -621,7 +621,7 @@ reverseline(polyline *pl)
 
 	if( pl == NULL || pl->np <= 0 )
 	    quit("reverseline: NULL polyline\n");
-	
+
 	/* make new polyline in reverse order */
 	rev = createpolyline();
 	for(ptr=pl->start; ptr!=NULL; ptr = ptr->next )
@@ -648,7 +648,7 @@ deletefromline(polyline *pl, dpoint p)
   * @return number of joins.
   */
 long
-joinsegments(polyline *list, long int n, double gap)
+joinsegments(polyline *list, long int n, FPTYPE gap)
 {
     long joins;
     long i, j;
@@ -729,7 +729,7 @@ plotpolyline(FILE *fp, polyline pl)
 	    fprintf(fp,"moredat\n");
 	    n = 0;
 	}
-	fprintf(fp,"%f %f DP\n",ptr->p.x, ptr->p.y);
+	fprintf(fp,"%e %e DP\n",ptr->p.x, ptr->p.y);
     }
 
     fprintf(fp,"enddat\n");
@@ -742,7 +742,7 @@ plotpolyline(FILE *fp, polyline pl)
   * @param tol maximum permitted jump distance.
   */
 void
-despike(polyline *pl, double tol)
+despike(polyline *pl, FPTYPE tol)
 {
     linepoint *before;
     linepoint *ptr;
@@ -792,12 +792,12 @@ despike(polyline *pl, double tol)
   * @param area of polygon (positive if polygon defined in
   * anticlockwise order).
   */
-double
+FPTYPE
 polyarea(polyline pl)
 {
     linepoint *lp1;
     linepoint *lp2;
-    double area = 0.0;
+    FPTYPE area = 0.0;
 
     for(lp1=pl.start; lp1!=NULL; lp1 = lp1->next) {
 	lp2 = lp1->next;

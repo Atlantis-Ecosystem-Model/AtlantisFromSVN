@@ -46,25 +46,25 @@
   */
 void
 rect_coord(
-double **x,	/* where to store grid x values */
-double **y,	/* where to store grid y values */
-double **h1,	/* where to store h1 metric values */
-double **h2,	/* where to store h2 metric values */
-double **a1,	/* where to store a1 angle values */
-double **a2,	/* where to store a2 angle values */
+FPTYPE **x,	/* where to store grid x values */
+FPTYPE **y,	/* where to store grid y values */
+FPTYPE **h1,	/* where to store h1 metric values */
+FPTYPE **h2,	/* where to store h2 metric values */
+FPTYPE **a1,	/* where to store a1 angle values */
+FPTYPE **a2,	/* where to store a2 angle values */
 long int nce1,	/* number of cells in e1 direction */
 long int nce2,	/* number of cells in e2 direction */
-double x00,	/* x origin offset */
-double y00,	/* y origin offset */
-double rotn,	/* angle (degrees) between East and e1 axis */
-double xinc,	/* cell size in x direction */
-double yinc	/* cell size in y direction */
+FPTYPE x00,	/* x origin offset */
+FPTYPE y00,	/* y origin offset */
+FPTYPE rotn,	/* angle (degrees) between East and e1 axis */
+FPTYPE xinc,	/* cell size in x direction */
+FPTYPE yinc	/* cell size in y direction */
 )
 {
     long i,j;
-    double xval,yval;
-    double sinth;
-    double costh;
+    FPTYPE xval,yval;
+    FPTYPE sinth;
+    FPTYPE costh;
 
     sinth = sin(rotn*DEG2RAD);
     costh = cos(rotn*DEG2RAD);

@@ -1,12 +1,12 @@
 /*
 
     File:           param.c
-    
+
     Created:        Tue Sep 24 14:30:26 EST 1991
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines to read parameter values
 		    from an ascii file. The file consists
 		    of a number of lines, each in the format
@@ -16,20 +16,20 @@
 		    where label is a string (containing no blanks)
 		    identifying the parameter which
 		    is assigned value. Different types of values
-		    are handled by different routines - 
+		    are handled by different routines -
 
-		    dparam() - read a double value
+		    dparam() - read a FPTYPE value
 		    fparam() - read a float value
 		    lparam() - read a long value
 		    iparam() - read an int value
 		    sparam() - read a short value
 		    cparam() - read a character value
 		    strparam() - read a string value
-		    dparamarray() - read an array of double values
+		    dparamarray() - read an array of FPTYPE values
 
 		    For cparam(), the value is taken to
 		    be the first non-space character after the label.
-		    For strparam, the value must be enclosed in double
+		    For strparam, the value must be enclosed in FPTYPE
 		    quotes, eg:
 
 		    label	"A silly value"
@@ -39,9 +39,9 @@
 
 		    Each routine except strparam() performs some suitable
 		    type of range checking.
-    
+
     Arguments:      All routines have the same first three arguments:
-		    
+
 		    fp        File from which to read
 
 		    label     String to match in file. For match
@@ -57,13 +57,13 @@
 
 		    dparam(), fparam(), lparam() and sparam() have
 		    forth and fifth arguments:
-		    
+
 		    min       minimum allowable value
-		    
+
 		    max       maximum allowable value
-		    
+
 		    cparam() has only a forth argument:
-		    
+
 		    chset     string containing allowable characters
 
 		    strparam also only has a forth argument:
@@ -85,7 +85,7 @@
 		    return -1 to the calling program).
 		    The behaviour of param_error() is controlled
 		    by param_fatal().
-    
+
     Revisions:      11 Nov 92:  dparamarray only allocates
 		    memory if *p == NULL
 
@@ -106,21 +106,21 @@ void	param_error( char *msg);
 void	param_fatal(int flag);
 
 
-/** Read a double value associated with a label from a stream.
+/** Read a FPTYPE value associated with a label from a stream.
   * The value is validated to ensure it within a permissible range.
   * @param fp pointer to a file stream.
   * @param label string label to search for.
-  * @param p pointer to returned double value.
+  * @param p pointer to returned FPTYPE value.
   * @param min minimum permissible value.
   * @param max maximum permissible value.
   * @return position in file where label was found, else -1.
   */
 long
-dparam(FILE *fp, char *label, double *p, double min, double max)
+dparam(FILE *fp, char *label, FPTYPE *p, FPTYPE min, FPTYPE max)
 {
 	char line[MAXLINELEN];
 	char msg[MAXLINELEN];
-	double val;
+	FPTYPE val;
 	short ll;
 	short assigned = 0;
 	long temppos;
@@ -131,7 +131,7 @@ dparam(FILE *fp, char *label, double *p, double min, double max)
 		param_error("dparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -179,11 +179,11 @@ dparam(FILE *fp, char *label, double *p, double min, double max)
   * @return position in file where label was found, else -1.
   */
 long
-fparam(FILE *fp, char *label, float *p, double min, double max)
+fparam(FILE *fp, char *label, float *p, FPTYPE min, FPTYPE max)
 {
 	char line[MAXLINELEN];
 	char msg[MAXLINELEN];
-	double val;
+	FPTYPE val;
 	short ll;
 	short assigned = 0;
 	long temppos;
@@ -194,7 +194,7 @@ fparam(FILE *fp, char *label, float *p, double min, double max)
 		param_error("fparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -257,7 +257,7 @@ lparam(FILE *fp, char *label, long int *p, long int min, long int max)
 		param_error("lparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -320,7 +320,7 @@ iparam(FILE *fp, char *label, int *p, int min, int max)
 		param_error("iparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -382,7 +382,7 @@ sparam(FILE *fp, char *label, short int *p, int min, int max)
 		param_error("sparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll =(int) strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -443,7 +443,7 @@ cparam(FILE *fp, char *label, char *p, char *chset)
 		param_error("cparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -509,7 +509,7 @@ strparam(FILE *fp, char *label, char *p, long int maxlen)
 		param_error("strparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -558,24 +558,24 @@ strparam(FILE *fp, char *label, char *p, long int maxlen)
 	return(fpos);
 }
 
-/** Read an array of double values associated with a label from a stream.
+/** Read an array of FPTYPE values associated with a label from a stream.
   * If the array is incomplete, it will be filled with the last value.
   * The values are validated to ensure it within a permissible range.
   * @param fp pointer to a file stream.
   * @param label string label to search for.
-  * @param p pointer to returned double value.
+  * @param p pointer to returned FPTYPE value.
   * @param min minimum permissible value.
   * @param max maximum permissible value.
   * @param size pointer to returned size of the array.
   * @return position in file where label was found, else -1.
   */
 long
-dparamarray(FILE *fp, char *label, double **p, double min, double max, long int *size)
+dparamarray(FILE *fp, char *label, FPTYPE **p, FPTYPE min, FPTYPE max, long int *size)
 {
     char line[MAXLINELEN];
     char msg[MAXLINELEN];
-    double val;
-    double lastval = 0;
+    FPTYPE val;
+    FPTYPE lastval = 0;
     int ll;
     int found = 0;
     long temppos;
@@ -618,7 +618,7 @@ dparamarray(FILE *fp, char *label, double **p, double min, double max, long int 
 
     if( (*size) > 0L ) {
     /* allocate memory for array if required */
-	if( *p==NULL && (*p=(double *)malloc((*size)*sizeof(double))) == NULL ) {
+	if( *p==NULL && (*p=(FPTYPE *)malloc((*size)*sizeof(FPTYPE))) == NULL ) {
 	    sprintf(msg,"dparamarray: %s: Can't read array value\n",label);
 	    param_error(msg);
 	    return(-1);
@@ -638,7 +638,7 @@ dparamarray(FILE *fp, char *label, double **p, double min, double max, long int 
 		}
 		else {
 		    /* not enough values - fill remainder with last value */
-		    sprintf(msg,"dparamarray: %s: Filling to end of array with last value, %f\n",label,lastval);
+		    sprintf(msg,"dparamarray: %s: Filling to end of array with last value, %e\n",label,lastval);
 		    warn(msg);
                     for(; i<(*size); i++)
 			(*p)[i] = lastval;

@@ -285,33 +285,33 @@
 #define CU_ASSERT_NSTRING_NOT_EQUAL_FATAL(actual, expected, count) \
   { CU_assertImplementation((strncmp((const char*)(actual), (const char*)(expected), (size_t)(count))), __LINE__, ("CU_ASSERT_NSTRING_NOT_EQUAL_FATAL(" #actual ","  #expected "," #count ")"), __FILE__, "", CU_TRUE); }
 
-/** Asserts that double actual == expected within the specified tolerance.
+/** Asserts that FPTYPE actual == expected within the specified tolerance.
  *  If actual is within granularity of expected, the assertion passes.
  *  Reports failure with no other action.
  */
 #define CU_ASSERT_DOUBLE_EQUAL(actual, expected, granularity) \
-  { CU_assertImplementation(((fabs((double)(actual) - (expected)) <= fabs((double)(granularity)))), __LINE__, ("CU_ASSERT_DOUBLE_EQUAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", CU_FALSE); }
+  { CU_assertImplementation(((fabs((FPTYPE)(actual) - (expected)) <= fabs((FPTYPE)(granularity)))), __LINE__, ("CU_ASSERT_DOUBLE_EQUAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", CU_FALSE); }
 
-/** Asserts that double actual == expected within the specified tolerance.
+/** Asserts that FPTYPE actual == expected within the specified tolerance.
  *  If actual is within granularity of expected, the assertion passes.
  *  Reports failure and causes test to abort.
  */
 #define CU_ASSERT_DOUBLE_EQUAL_FATAL(actual, expected, granularity) \
-  { CU_assertImplementation(((fabs((double)(actual) - (expected)) <= fabs((double)(granularity)))), __LINE__, ("CU_ASSERT_DOUBLE_EQUAL_FATAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", CU_TRUE); }
+  { CU_assertImplementation(((fabs((FPTYPE)(actual) - (expected)) <= fabs((FPTYPE)(granularity)))), __LINE__, ("CU_ASSERT_DOUBLE_EQUAL_FATAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", CU_TRUE); }
 
-/** Asserts that double actual != expected within the specified tolerance.
+/** Asserts that FPTYPE actual != expected within the specified tolerance.
  *  If actual is within granularity of expected, the assertion fails.
  *  Reports failure with no other action.
  */
 #define CU_ASSERT_DOUBLE_NOT_EQUAL(actual, expected, granularity) \
-  { CU_assertImplementation(((fabs((double)(actual) - (expected)) > fabs((double)(granularity)))), __LINE__, ("CU_ASSERT_DOUBLE_NOT_EQUAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", CU_FALSE); }
+  { CU_assertImplementation(((fabs((FPTYPE)(actual) - (expected)) > fabs((FPTYPE)(granularity)))), __LINE__, ("CU_ASSERT_DOUBLE_NOT_EQUAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", CU_FALSE); }
 
-/** Asserts that double actual != expected within the specified tolerance.
+/** Asserts that FPTYPE actual != expected within the specified tolerance.
  *  If actual is within granularity of expected, the assertion fails.
  *  Reports failure and causes test to abort.
  */
 #define CU_ASSERT_DOUBLE_NOT_EQUAL_FATAL(actual, expected, granularity) \
-  { CU_assertImplementation(((fabs((double)(actual) - (expected)) > fabs((double)(granularity)))), __LINE__, ("CU_ASSERT_DOUBLE_NOT_EQUAL_FATAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", CU_TRUE); }
+  { CU_assertImplementation(((fabs((FPTYPE)(actual) - (expected)) > fabs((FPTYPE)(granularity)))), __LINE__, ("CU_ASSERT_DOUBLE_NOT_EQUAL_FATAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", CU_TRUE); }
 
 #ifdef USE_DEPRECATED_CUNIT_NAMES
 
@@ -362,9 +362,9 @@
 /** Deprecated (version 1). @deprecated Use CU_ASSERT_NSTRING_NOT_EQUAL_FATAL. */
 #define ASSERT_NSTRING_NOT_EQUAL(actual, expected, count) { if (!strncmp((const char*)actual, (const char*)expected, (size_t)count)) { CU_assertImplementation(TRUE, __LINE__, ("ASSERT_NSTRING_NOT_EQUAL(" #actual ","  #expected "," #count ")"), __FILE__, "", FALSE); return; }}
 /** Deprecated (version 1). @deprecated Use CU_ASSERT_DOUBLE_EQUAL_FATAL. */
-#define ASSERT_DOUBLE_EQUAL(actual, expected, granularity) { if ((fabs((double)actual - expected) > fabs((double)granularity))) { CU_assertImplementation(FALSE, __LINE__, ("ASSERT_DOUBLE_EQUAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", FALSE); return; }}
+#define ASSERT_DOUBLE_EQUAL(actual, expected, granularity) { if ((fabs((FPTYPE)actual - expected) > fabs((FPTYPE)granularity))) { CU_assertImplementation(FALSE, __LINE__, ("ASSERT_DOUBLE_EQUAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", FALSE); return; }}
 /** Deprecated (version 1). @deprecated Use CU_ASSERT_DOUBLE_NOT_EQUAL_FATAL. */
-#define ASSERT_DOUBLE_NOT_EQUAL(actual, expected, granularity) { if ((fabs((double)actual - expected) <= fabs((double)granularity))) { CU_assertImplementation(TRUE, __LINE__, ("ASSERT_DOUBLE_NOT_EQUAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", FALSE); return; }}
+#define ASSERT_DOUBLE_NOT_EQUAL(actual, expected, granularity) { if ((fabs((FPTYPE)actual - expected) <= fabs((FPTYPE)granularity))) { CU_assertImplementation(TRUE, __LINE__, ("ASSERT_DOUBLE_NOT_EQUAL(" #actual ","  #expected "," #granularity ")"), __FILE__, "", FALSE); return; }}
 #endif  /* USE_DEPRECATED_CUNIT_NAMES */
 
 #endif  /*  CUNIT_CUNIT_H_SEEN  */

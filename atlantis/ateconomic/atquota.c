@@ -36,7 +36,7 @@
 void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 {
 	int sp = 0, nmarket = 0, ts_id = 0, nf = 0, spp_id = 0, do_debug = 0;
-	double market_wgt = 0, market_intercept = 0, trend_coefft = 0, month_coefft = 0,
+	FPTYPE market_wgt = 0, market_intercept = 0, trend_coefft = 0, month_coefft = 0,
 		auto_coefft = 0, resid = 0;
 
 	if(verbose > 1)
@@ -123,7 +123,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 {
 	int sp = 0, nf = 0, ns = 0, spp_id = 0, do_debug = 0;
-	double TAC = 0, TACdenom = 0, temp_correct = 0;
+	FPTYPE TAC = 0, TACdenom = 0, temp_correct = 0;
 
 	if((bm->debug == debug_econeffort) || (bm->debug == debug_econ) || (bm->debug == debug_quota)){
 		do_debug = 1;
@@ -261,7 +261,7 @@ void Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp)
 void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 { 
 	int nf = 0, ns = 0, sp = 0, mth = 0, spp_id = 0, in_quota = 0;
-	double totLeasePrice = 0, current_GDP = 0, price_coefft = 0, price_coefftsq = 0, cost_coefft = 0, 
+	FPTYPE totLeasePrice = 0, current_GDP = 0, price_coefft = 0, price_coefftsq = 0, cost_coefft = 0, 
 		prev_fill_coefft = 0, prev_fill_coefftsq = 0, part_fill_coefft = 0,	part_fill_coefftsq = 0, 
 		bind_coefft = 0, tac_trend_coefft = 0, const_coefft = 0, past_cum_catch = 0, this_cum_catch = 0,
 		price = 0, cost = 0, last_catch = 0, last_quota = 0, this_quota = 0, cumCatch = 0, last_totQuota = 0,
@@ -371,13 +371,13 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 
 					if((bm->debug == debug_quota) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
 						fprintf(llogfp,"%s-%d %s quotaprice: %e, price_coefft: %e, price: %e, log(price): %e, price_coefftsq: %e\n",
-							bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][quotaprice_id], price_coefft, price, log(price), price_coefftsq);
+							bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][quotaprice_id], price_coefft, price, (FPTYPE)log(price), price_coefftsq);
 						fprintf(llogfp,"%s-%d %s cost_coefft: %e, cost: %e, log(cost): %e, prev_fill_coefft: %e, last_catch: %e, last_quota: %e\n",
-							bm->fisheryNAME[nf], ns, bm->spNAME[sp], cost_coefft, cost, log(cost), prev_fill_coefft, last_catch, last_quota); 
+							bm->fisheryNAME[nf], ns, bm->spNAME[sp], cost_coefft, cost, (FPTYPE)log(cost), prev_fill_coefft, last_catch, last_quota); 
 						fprintf(llogfp,"%s-%d %s prev_fill_coefftsq: %e, part_fill_coefft: %e, this_cum_catch: %e, this_quota: %e, past_cum_catch: %e\n",
 							bm->fisheryNAME[nf], ns, bm->spNAME[sp], prev_fill_coefftsq, part_fill_coefft, this_cum_catch, this_quota, past_cum_catch);
 						fprintf(llogfp,"%s-%d %s part_fill_coefftsq: %e, bind_coefft: %e, log(p*lc/lq): %e, gdp_coefft: %e, GDP: %e, log(current_GDP): %e\n",
-							bm->fisheryNAME[nf], ns, bm->spNAME[sp], part_fill_coefftsq, bind_coefft, log(price * (last_catch / (last_quota + small))), gdp_coefft, current_GDP, log(current_GDP));
+							bm->fisheryNAME[nf], ns, bm->spNAME[sp], part_fill_coefftsq, bind_coefft, (FPTYPE)log(price * (last_catch / (last_quota + small))), gdp_coefft, current_GDP, (FPTYPE)log(current_GDP));
 						fprintf(llogfp,"%s-%d %s tac_trend_coefft: %e, const_coefft: %e, ownq: %e, propl: %e, popo: %e, leased: %e\n",
 							bm->fisheryNAME[nf], ns, bm->spNAME[sp], tac_trend_coefft, const_coefft, bm->QuotaAlloc[nf][ns][sp][owned_id], prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][leased_id]);
 					}
@@ -416,7 +416,7 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 void Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, spp_id = 0;
-	double catchval = 0;
+	FPTYPE catchval = 0;
 
 	if(verbose > 1)
 		printf("Calculating value of the catch\n");
@@ -463,7 +463,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 	int nm = maxmonth - bm->MofY;
 	int ascendflag = 0;
 	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
-	double scheduledEffort = 0, TripLength = 0, TripCost = 0, cumCatch = 0, expectedCatch = 0,
+	FPTYPE scheduledEffort = 0, TripLength = 0, TripCost = 0, cumCatch = 0, expectedCatch = 0,
 		ownQuota = 0, leaseQuota = 0, priceQuota = 0, fishprice = 0, expectedCPUE = 0,
 		aggDemand = 0, aggSupply = 0, demand = 0, supply = 0, ExpCatch = 0, ExpEffort = 0, 
 		expectedIncreasedCatch = 0, expectedDecreaseCatch = 0, remainderQ = 0, sp_wgt = 0,
@@ -1114,14 +1114,14 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
  *
  *****************************************************************************/ 
 void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, 
-		   double demand, double supply, int buyermonth, int sellermonth, double max_month_effort, 
-		   double *rdemand, double *rsupply, FILE *llogfp)
+		   FPTYPE demand, FPTYPE supply, int buyermonth, int sellermonth, FPTYPE max_month_effort, 
+		   FPTYPE *rdemand, FPTYPE *rsupply, FILE *llogfp)
 {
-	double scheduledEffort = 0, expectCPUE_b = 0, expectCPUE_s = 0, prop_olease = 0, prop_tlease = 0,
+	FPTYPE scheduledEffort = 0, expectCPUE_b = 0, expectCPUE_s = 0, prop_olease = 0, prop_tlease = 0,
 		ownQuota = 0, final_VNR = 0, final_VNRA = 0, p_buy = 0, p_perm = 0, rndnum = 0, old_perm = 0, new_perm = 0,
 		old_temp = 0, new_temp = 0, remain_demand = 0, remain_supply = 0, seller_scheduledEffort = 0,
 		orig_supply = 0, orig_demand = 0;
-	double keep_trading = 1000000000.0;		// IN HERE AS CLUDGE UNTIL SORT OUT QUOTA PRICES BETTER OTHERWISE ALL JUST SELL QUOTA
+	FPTYPE keep_trading = 1000000000.0;		// IN HERE AS CLUDGE UNTIL SORT OUT QUOTA PRICES BETTER OTHERWISE ALL JUST SELL QUOTA
 	int nosupply = 0, do_debug = 0;
 
 	if((bm->debug == debug_quota) && ((bm->which_fleet == buyernf) || (bm->which_fleet == sellernf) || (bm->which_fleet == No_such_fishery_id))){
@@ -1158,7 +1158,7 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 
 	if(do_debug){
 		fprintf(llogfp,"Time: %e %s-%d-%d selling %s to %s-%d-%d  (p: %e, p_buy: %e, p_perm: %e final_VNRA: %e expA: %e final_VNR: %e exp: %e, net_return: %e buy_coefft: %e quotaprice: %e perm_coefft: %e, demand: %e)\n", 
-				bm->dayt, bm->fisheryNAME[sellernf], sellerns, sellermonth, bm->spNAME[sp], bm->fisheryNAME[buyernf], buyerns, buyermonth, rndnum, p_buy, p_perm, final_VNRA, exp(-final_VNRA), final_VNR, exp(-final_VNR), net_return[buyernf][buyerns][fut_id], bm->buy_coefft, bm->QuotaAlloc[buyernf][buyerns][sp][quotaprice_id], bm->perm_coefft, demand);
+				bm->dayt, bm->fisheryNAME[sellernf], sellerns, sellermonth, bm->spNAME[sp], bm->fisheryNAME[buyernf], buyerns, buyermonth, rndnum, p_buy, p_perm, final_VNRA, (FPTYPE)exp(-final_VNRA), final_VNR, (FPTYPE)exp(-final_VNR), net_return[buyernf][buyerns][fut_id], bm->buy_coefft, bm->QuotaAlloc[buyernf][buyerns][sp][quotaprice_id], bm->perm_coefft, demand);
 	}
 
 	if(demand > supply){

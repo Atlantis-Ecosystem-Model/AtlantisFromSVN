@@ -18,13 +18,13 @@
 typedef struct
 {
 	int n;
-	double *v;
-	double *r;
-	double *g;
-	double *b;
+	FPTYPE *v;
+	FPTYPE *r;
+	FPTYPE *g;
+	FPTYPE *b;
 } colourtable;
 
 /* Prototypes */
 colourtable	*readCT(char *fname);
-void		valcolour(double v, colourtable ct,
-			  double *r, double *g, double *b);
+void		valcolour(FPTYPE v, colourtable ct,
+			  FPTYPE *r, FPTYPE *g, FPTYPE *b);

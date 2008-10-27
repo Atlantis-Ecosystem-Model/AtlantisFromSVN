@@ -46,7 +46,7 @@ format (roughly written in CDL).
   variables:
   
   // A typical fisheries statistic entry
-  double Effort(t,b);                      // Effort values
+  FPTYPE Effort(t,b);                      // Effort values
     Effort:bmtype = "statistics";          // This is a fisheries statistics variable
     Effort:units = "Hours";                // Units for Effort
     Effort:long_name = "Fisheries effort"; // Long name of Effort
@@ -138,12 +138,12 @@ readBMFisheriesInfo(int fid, MSEBoxModel *bm)
 		ncattget(fid,idlist[i],"long_name",bm->finfo[i].long_name);
 
 		ncattinq(fid,ncvarid(fid,bm->finfo[i].name),"dtype",&dt,&len);
-		if( nctypelen(dt) != sizeof(bm->finfo[i].dtype) )
+		if( nctypelen(dt) != sizeof(bm->finfo[i].dtype))
 			quit("readBMFisheriesInfo: dtype attribute wrong type (%s)\n",bm->finfo[i].name);
 		ncattget(fid,idlist[i],"dtype",&bm->finfo[i].dtype);
 
 		ncattinq(fid,ncvarid(fid,bm->finfo[i].name),"sumtype",&dt,&len);
-		if( nctypelen(dt) != sizeof(bm->finfo[i].sumtype) )
+		if( nctypelen(dt) != sizeof(bm->finfo[i].sumtype))
 			quit("readBMFisheriesInfo: sumtype attribute wrong type (%s)\n",bm->finfo[i].name);
 		ncattget(fid,idlist[i],"sumtype",&bm->finfo[i].sumtype);
 
@@ -162,16 +162,8 @@ readBMFisheriesInfo(int fid, MSEBoxModel *bm)
 	fprintf(stderr, "Read in %d fisheries statistics\n", bm->nfstat);
 
 	/* Allocate memory for fishstatics */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    bm->fishstat = (FPTYPE **)f_alloc2d(bm->nfstat,bm->nbox);
-	    break;
-	case sizeof(double):
-	    bm->fishstat = (FPTYPE **)d_alloc2d(bm->nfstat,bm->nbox);
-	    break;
-	default:
-	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
-    }
+    bm->fishstat = (FPTYPE **)alloc2d(bm->nfstat,bm->nbox);
+  
 
     /* Set up pointers to data from each box */
     for(b=0; b<bm->nbox; b++) {
@@ -206,10 +198,10 @@ void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype)
     int dim[2];
 
     /* set netCDF data type */
-    switch( sizeof(FPTYPE) ) {
+    switch( sizeof(FPINPUTTYPE) ) {
 	case sizeof(double): dt = NC_DOUBLE; break;
 	case sizeof(float): dt = NC_FLOAT; break;
-	default: quit("writeBMFisheriesInfo: unknown FPTYPE\n");
+	default: quit("writeBMFisheriesInfo: unknown FPINPUTTYPE\n");
     }
 
     /* Get dimension ids */
@@ -253,7 +245,7 @@ is done here.
 void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype)
 {
     int i = 0;
-    FPTYPE *val;
+    FPINPUTTYPE *val;
     long start[2];
     long count[2];
 
@@ -264,17 +256,8 @@ void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype)
     ncopts = NC_VERBOSE | NC_FATAL;
     
     /* Allocate temporary storage for one statistics */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    val = (FPTYPE *)f_alloc1d(bm->nbox);
-	    break;
-	case sizeof(double):
-	    val = (FPTYPE *)d_alloc1d(bm->nbox);
-	    break;
-	default:
-	    quit("writeBMFisheriesData: Unknown size for FPTYPE\n");
-    }
-
+    val = (FPINPUTTYPE *)alloc1dInput(bm->nbox);
+   
     /* Set indices for writing statistics */
     start[0] = dump;
     start[1] = 0;
@@ -292,8 +275,8 @@ void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype)
 			/* Get netCDF variable id */
 			vid = ncvarid(fid,bm->finfo[i].name);
 
-			/* Check FPTYPE compatibility */
-			if( (n=ncvarsize(fid,vid)) != sizeof(FPTYPE) )
+			/* Check FPINPUTTYPE compatibility */
+			if( (n=ncvarsize(fid,vid)) != sizeof(FPINPUTTYPE) )
 				quit("writeBMFisheriesData: %s has %d bytes per value in file, code compiled with %d\n",bm->finfo[i].name,n,sizeof(FPTYPE));
 
 			/* Get fisheries statistics from model storage */
@@ -307,14 +290,6 @@ void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype)
     }
     
     /* Free temporary storage */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    f_free1d((float *)val);
-	    break;
-	case sizeof(double):
-	    d_free1d((double *)val);
-	    break;
-	default:
-	    quit("writeBMFisheriesData: Unknown size for FPTYPE\n");
-    }
+    free1dInput((FPINPUTTYPE *)val);
+ 
 }

@@ -11,13 +11,13 @@
 
 
 
-void output1DArray(FILE *fp, double *array, int dim1, char *name)
+void output1DArray(FILE *fp, FPTYPE *array, int dim1, char *name)
 {
 	int param;
 
 	for(param = 0; param < dim1; param++)
 	{
-		fprintf(fp, "%s %d %.15e\n",
+		fprintf(fp, "%s %d %.10e\n",
 			name,
 			param,
 			array[param]);
@@ -37,14 +37,14 @@ void output1DArrayInt(FILE *fp, int *array, int dim1, char *name)
 	}
 }
 
-void output2DArray(FILE *fp, double **array, int dim1, int dim2, char *name)
+void output2DArray(FILE *fp, FPTYPE **array, int dim1, int dim2, char *name)
 {
 	int i, param;
 
 	for(i=0; i<dim2; i++){
 		for(param = 0; param < dim1; param++)
 		{
-			fprintf(fp, "%s %d %d %.15e\n",
+			fprintf(fp, "%s %d %d %.10e\n",
 
 				name,
 				i,
@@ -70,8 +70,8 @@ void output2DArrayInt(FILE *fp, int **array, int dim1, int dim2, char *name)
 	}
 }
 
-//bm->TACamt = (double ***)d_alloc3d(2, nfleets, nfishedtacsp);
-void output3DArray(FILE *fp, double ***array, int dim1, int dim2, int dim3, char *name)
+//bm->TACamt = (FPTYPE ***)alloc3d(2, nfleets, nfishedtacsp);
+void output3DArray(FILE *fp, FPTYPE ***array, int dim1, int dim2, int dim3, char *name)
 {
 	int index, param, i;
 
@@ -79,7 +79,7 @@ void output3DArray(FILE *fp, double ***array, int dim1, int dim2, int dim3, char
 		for(i=0; i<dim2; i++){
 			for(param = 0; param < dim1; param++)
 			{
-				fprintf(fp, "%s %d %d %d %.15e\n",
+				fprintf(fp, "%s %d %d %d %.10e\n",
 					name,
 					index,
 					i,
@@ -109,7 +109,7 @@ void output3DArrayInt(FILE *fp, int ***array, int dim1, int dim2, int dim3, char
 	}
 }
 
-void output4DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int dim4, char *name)
+void output4DArray(FILE *fp, FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, char *name)
 {
 	int index, param, i, j;
 
@@ -119,7 +119,7 @@ void output4DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int
 			for(i=0; i<dim2; i++){
 				for(param = 0; param < dim1; param++)
 				{
-					fprintf(fp, "%s %d %d %d %d %.15e\n",
+					fprintf(fp, "%s %d %d %d %d %.10e\n",
 						name,
 						j,
 						index,
@@ -132,7 +132,7 @@ void output4DArray(FILE *fp, double ****array, int dim1, int dim2, int dim3, int
 	}
 }
 
-void output5DArray(FILE *fp, double *****array, int dim1, int dim2, int dim3, int dim4, int dim5, char *name)
+void output5DArray(FILE *fp, FPTYPE *****array, int dim1, int dim2, int dim3, int dim4, int dim5, char *name)
 {
 	int index, param, i, j, h;
 
@@ -144,7 +144,7 @@ void output5DArray(FILE *fp, double *****array, int dim1, int dim2, int dim3, in
 			for(i=0; i<dim2; i++){
 				for(param = 0; param < dim1; param++)
 				{
-					fprintf(fp, "%s %d %d %d %d %d %.15e\n",
+					fprintf(fp, "%s %d %d %d %d %d %.10e\n",
 						name,
 						h,
 						j,
@@ -159,7 +159,7 @@ void output5DArray(FILE *fp, double *****array, int dim1, int dim2, int dim3, in
 	}
 }
 
-void Init5DArrayDouble(double *****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value)
+void Init5DArrayDouble(FPTYPE *****array, int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value)
 {
 	int i, j, k, l, m;
 
@@ -176,7 +176,7 @@ void Init5DArrayDouble(double *****array, int dim1, int dim2, int dim3, int dim4
 	}
 }
 
-void Init4DArrayDouble(double ****array, int dim1, int dim2, int dim3, int dim4, double value)
+void Init4DArrayDouble(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, FPTYPE value)
 {
 	int i, j, k, l;
 
@@ -191,7 +191,7 @@ void Init4DArrayDouble(double ****array, int dim1, int dim2, int dim3, int dim4,
 	}
 }
 
-void Init3DArrayDouble(double ***array, int dim1, int dim2, int dim3,  double value)
+void Init3DArrayDouble(FPTYPE ***array, int dim1, int dim2, int dim3,  FPTYPE value)
 {
 	int i,j, k;
 
@@ -204,7 +204,7 @@ void Init3DArrayDouble(double ***array, int dim1, int dim2, int dim3,  double va
 	}
 }
 
-void Init2DArrayDouble(double **array, int dim1, int dim2,  double value)
+void Init2DArrayDouble(FPTYPE **array, int dim1, int dim2,  FPTYPE value)
 {
 	int i, j;
 
@@ -215,7 +215,7 @@ void Init2DArrayDouble(double **array, int dim1, int dim2,  double value)
 	}
 }
 
-void Init1DArrayDouble(double *array, int dim1, double value)
+void Init1DArrayDouble(FPTYPE *array, int dim1, FPTYPE value)
 {
 	int i;
 
@@ -224,47 +224,47 @@ void Init1DArrayDouble(double *array, int dim1, double value)
 	}
 }
 
-double ***AllocInit3DArrayDouble(int dim1, int dim2, int dim3, double value)
+FPTYPE ***AllocInit3DArrayDouble(int dim1, int dim2, int dim3, FPTYPE value)
 {
-	double ***array;
+	FPTYPE ***array;
 
-	array = (double ***)d_alloc3d(dim1, dim2, dim3);
+	array = (FPTYPE ***)alloc3d(dim1, dim2, dim3);
 	Init3DArrayDouble(array, dim3, dim2, dim1, value);
 
 	return array;
 }
 
-double **AllocInit2DArrayDouble(int dim1, int dim2,  double value)
+FPTYPE **AllocInit2DArrayDouble(int dim1, int dim2,  FPTYPE value)
 {
-	double **array;
+	FPTYPE **array;
 
-	array = (double **)d_alloc2d(dim1, dim2);
+	array = (FPTYPE **)alloc2d(dim1, dim2);
 	Init2DArrayDouble(array, dim2, dim1, value);
 
 	return array;
 }
 
-double ****AllocInit4DArrayDouble(int dim1, int dim2, int dim3, int dim4, double value)
+FPTYPE ****AllocInit4DArrayDouble(int dim1, int dim2, int dim3, int dim4, FPTYPE value)
 {
-	double ****array;
+	FPTYPE ****array;
 
-	array = (double ****)d_alloc4d(dim1, dim2, dim3, dim4);
+	array = (FPTYPE ****)alloc4d(dim1, dim2, dim3, dim4);
 	Init4DArrayDouble(array, dim4, dim3, dim2, dim1, value);
 
 	return array;
 }
-double *****AllocInit5DArrayDouble(int dim1, int dim2, int dim3, int dim4, int dim5, double value)
+FPTYPE *****AllocInit5DArrayDouble(int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value)
 {
-	double *****array;
-	array = (double *****)d_alloc5d(dim1, dim2, dim3, dim4, dim5);
+	FPTYPE *****array;
+	array = (FPTYPE *****)d_alloc5d(dim1, dim2, dim3, dim4, dim5);
 	Init5DArrayDouble(array, dim5, dim4, dim3, dim2, dim1, value);
 	return array;
 }
-double *AllocInit1DArrayDouble(int dim1, double value)
+FPTYPE *AllocInit1DArrayDouble(int dim1, FPTYPE value)
 {
-	double *array;
+	FPTYPE *array;
 
-	array = (double *)d_alloc1d(dim1);
+	array = (FPTYPE *)alloc1d(dim1);
 	Init1DArrayDouble(array, dim1, value);
 
 	return array;
@@ -340,7 +340,7 @@ int ***AllocInit3DArrayInt(int dim1, int dim2, int dim3, int value)
 {
 	int ***array;
 
-	array = (int ***)d_alloc3d(dim1, dim2, dim3);
+	array = (int ***)alloc3d(dim1, dim2, dim3);
 	Init3DArrayInt(array, dim3, dim2, dim1, value);
 
 	return array;
@@ -350,7 +350,7 @@ int **AllocInit2DArrayInt(int dim1, int dim2,  int value)
 {
 	int **array;
 
-	array = (int **)d_alloc2d(dim1, dim2);
+	array = (int **)alloc2d(dim1, dim2);
 	Init2DArrayInt(array, dim2, dim1, value);
 
 	return array;
@@ -360,7 +360,7 @@ int ****AllocInit4DArrayInt(int dim1, int dim2, int dim3, int dim4, int value)
 {
 	int ****array;
 
-	array = (int ****)d_alloc4d(dim1, dim2, dim3, dim4);
+	array = (int ****)alloc4d(dim1, dim2, dim3, dim4);
 	Init4DArrayInt(array, dim4, dim3, dim2, dim1, value);
 
 	return array;
@@ -378,7 +378,7 @@ int *AllocInit1DArrayInt(int dim1, int value)
 {
 	int *array;
 
-	array = (int *)d_alloc1d(dim1);
+	array = (int *)alloc1d(dim1);
 	Init1DArrayInt(array, dim1, value);
 
 	return array;

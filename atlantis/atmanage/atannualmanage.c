@@ -147,7 +147,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	int sp = 0, nid = 0, sp_basket_mem = 0, tier = 0, nf = 0, spid = 0, flag_sp = 0, flagrecfish = 0,
 		co_sp = 0, co_sp2 = 0, co_TYPE = 0, dont_scale = 0, dont_scale2 = 0, do_assess = 0, assess_flag_sp = 0,
 		cue_spatial_closure = 0, bim = 0, in_quota = 0;
-	double RBC_scale = 0, BrefA = 0, BrefB = 0, BrefC = 0, BrefD = 0, Bcurr = 0, FrefA = 0, Fcurr = 0, M = 0, Ccurr = 0,
+	FPTYPE RBC_scale = 0, BrefA = 0, BrefB = 0, BrefC = 0, BrefD = 0, Bcurr = 0, FrefA = 0, Fcurr = 0, M = 0, Ccurr = 0,
 		Cslope = 0, Num_yr = 0, CPUE_now = 0, CPUE_start = 0, CPUE_ratio = 0, FTARG = 0, RBC = 0, Blim = 0, FrefC = 0,
 		totTAC = 0, TACorig = 0, TAC_prop = 0, TAC_scale = 0, RBC_alloc = 0, olddiff = 0, newdiff = 0,
 		FC_ratio = 0, FC2_ratio = 0, spA_TAC = 0, spB_TAC = 0, spC_TAC = 0, expect_spB = 0, expect_spC = 0,
@@ -610,7 +610,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				}
 				if(totTAC < 0)
 					totTAC = 0;
-				fprintf(llogfp," TAC = %f (%e)", totTAC / 1000.0, totTAC / 1000.0);		/* Convert kg to tonnes */
+				fprintf(llogfp," TAC = %e (%e)", totTAC / 1000.0, totTAC / 1000.0);		/* Convert kg to tonnes */
 			}
 			fprintf(llogfp,"\n");
 		}
@@ -641,7 +641,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		fished_chrt = 0, flag_sp = 0,	sn = 0, rn = 0, den = 0, pid = 0, sid = 0, pseudo_survey_trip = 0, 
 		in_quota = 0, spp_id = 0;
 
-	double FC_restrict = 0, FC_period = 0, FC_period2 = 0, EFF_scale = 0, FC_thresh = 0, startpop = 0, fishnowpop = 0,
+	FPTYPE FC_restrict = 0, FC_period = 0, FC_period2 = 0, EFF_scale = 0, FC_thresh = 0, startpop = 0, fishnowpop = 0,
 		step1 = 0, TACorig = 0, TAC_scale = 0, SEASON_scale = 0, tempendday = 0, newfishendday = 0, FC_high_thresh = 0,
 		end_date = 0, TACmultA = 0, TACmultB = 0, TACstart = 0, TACperiod = 0, regtot = 0;
 
@@ -679,7 +679,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 					if(!bm->do_assessing){
 						if(fishnowpop < FC_thresh * startpop){
 							trigger_tripped = 1;
-							fprintf(llogfp,"Time: %e, species %s (targeted by fishery %s) is at critical population levels (%.2f)\n",
+							fprintf(llogfp,"Time: %e, species %s (targeted by fishery %s) is at critical population levels (%.2Lf)\n",
 								bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 
 							break;
@@ -687,8 +687,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 							high_trigger_tripped = 0;
 							break;
 						} else {
-							if(verbose > 1 && bm->debug != debug_biology_process)
-								fprintf(llogfp,"Time: %e, species %s population (targeted by fishery %s) is larger than upper reference level (%.2f)\n",
+							if(verbose > 1 && bm->debug < debug_biology_process )
+								fprintf(llogfp,"Time: %e, species %s population (targeted by fishery %s) is larger than upper reference level (%f)\n",
 								 bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 						}
 					} else {
@@ -703,7 +703,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 					}
 					/*
 					if((sp == ZLcat_id) && (fishery_id == midwcZL_id)){
-						fprintf(llogfp, "time: %e, species: %s, trigger_tripped: %d, startpop: %f, fishnowpop: %f, FC_thresh: %e\n",
+						fprintf(llogfp, "time: %e, species: %s, trigger_tripped: %d, startpop: %e, fishnowpop: %e, FC_thresh: %e\n",
 							bm->dayt, bm->spNAME[nid], trigger_tripped, startpop, fishnowpop, FC_thresh);
 					}
 					*/
@@ -775,7 +775,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 						if(((sp < bm->K_num_fished_sp) && (bm->SP_prms[sp][assess_flag_id] < 0)) || (sp > (bm->K_num_fished_sp - 1))){
 							if(fishnowpop < FC_thresh * startpop){
 								end_trigger_tripped = 1;
-								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels (%.2f)\n",
+								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels (%.2Lf)\n",
 									bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 								break;
 							} else if(fishnowpop < FC_high_thresh * startpop) {
@@ -783,7 +783,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 								break;
 							} else {
 								if(verbose > 1)
-									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is larger than upper reference level (%.2f)\n",
+									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is larger than upper reference level (%f)\n",
 										bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 							}
 							pseudo_survey_trip = 1;
@@ -791,12 +791,12 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 							/* Use assessment model output */
 							if(bm->TAC_trigger[fishery_id][triggered_scalar_id] < 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
 								end_trigger_tripped = 1;
-								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels so fishery effort impacted (%.2f)\n",
+								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels so fishery effort impacted (%.2Lf)\n",
 									bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 								break;
 							} else if(bm->TAC_trigger[fishery_id][triggered_scalar_id] > 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
 								if(verbose > 1)
-									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is not endangered any more (%.2f)\n",
+									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is not endangered any more (%.2Lf)\n",
 										bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 							} else {
 								high_end_trigger_tripped = 0;
@@ -836,7 +836,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 			effort_scale[fishery_id][endangered_message_id] = 1;
 
 		/*if(bm->dayt > 1090 && (fishery_id == 14 || fishery_id == 13 || fishery_id == 17))
-			fprintf(llogfp, "time: %e, effort_scale[%d][0]: %f, effort_scale[%d][1]: %f, trigger_tripped: %d, end_trigger_tripped: %d\n",
+			fprintf(llogfp, "time: %e, effort_scale[%d][0]: %e, effort_scale[%d][1]: %e, trigger_tripped: %d, end_trigger_tripped: %d\n",
 				bm->dayt, fishery_id, effort_scale[fishery_id][target_tac_id], fishery_id, effort_scale[fishery_id][endangered_tac_id], trigger_tripped, end_trigger_tripped);
 
 		*/
@@ -1119,7 +1119,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 {
 	int k = 0, n = 0, b = 0, nf = 0, flagspeffortmodel = 0, sp = 0, ij = 0;
-	double effort_scale = 0, toteffort = 0, totcatch = 0, ann_CPUE = 0, newtoteffort = 0, reset_yrs = 0, lastEffort = 0;
+	FPTYPE effort_scale = 0, toteffort = 0, totcatch = 0, ann_CPUE = 0, newtoteffort = 0, reset_yrs = 0, lastEffort = 0;
 
 	/* If aqppropriate rescale effort based on past years CPUE */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){

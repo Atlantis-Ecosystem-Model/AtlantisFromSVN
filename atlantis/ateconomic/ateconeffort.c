@@ -64,13 +64,13 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 	int nf = 0, ns = 0, month = 0, sp = 0, checkmonth = 0, ij = 0, ntarg = 0, nt = 0, ntt = 0, newtarg = 0, nid = 0,
 		found_it = 0, itc = 0, spp_id = 0, last_sp = 0, do_extra = 0, not_bounded = 0, rescale_needed = 0,
 		do_debug = 0, do_debug_base = 0;
-	double totexpect_return = 0, TripLength = 0, TripCost = 0, ExpEffort = 0, ExpCatch = 0, ans = 0,
+	FPTYPE totexpect_return = 0, TripLength = 0, TripCost = 0, ExpEffort = 0, ExpCatch = 0, ans = 0,
 		quota_avail = 0, thiscatch = 0, rndnum = 0, expectedCatch = 0, max_month_effort = 0, rndmax = 0,
 		lost_pi = 0, cumcatch = 0, prop_olease = 0, prop_tlease = 0, expectedEffort = 0, pi_bound = 0,
 		totneweffort = 0, totoldeffort = 0, totallpi = 0, allocedeffort = 0, final_toteffort = 0,
 		remain_effort = 0, totpi = 0, totppi = 0, down_time = 0, rescale_ratio = 0, new_bound = 0,
 		cum_pi = 0, this_profit = 0, this_effort = 0, rescale_effort = 0;
-	double min_month_effort = 1;
+	FPTYPE min_month_effort = 1;
 
 	/* If no yearly effort plan write last years effort schedule and skip ahead */
 	if(!bm->MultiPlanEffort){
@@ -849,7 +849,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, month = 0, sp = 0, ij = 0, last_sp = 0, nt = 0, do_debug_base = 0, do_debug = 0, boats_tied_up = 0,
 		boats_semi_active = 0, spp_id = 0;
-	double max_eff_ratio = 0, max_month_effort = 0, cumcatch = 0, tolerable_debt = 0, ntarg = 0,
+	FPTYPE max_eff_ratio = 0, max_month_effort = 0, cumcatch = 0, tolerable_debt = 0, ntarg = 0,
 		expectedcatch = 0, eff_ratio = 0, effort_adjust = 0, down_time = 0, choice_buffer = 0,
 		effort_correction = 0, check_time = 0, step1 = 0;
 
@@ -1090,7 +1090,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 	int end_run = 0, nf = 0, ij = 0, ns = 0, any_quota = 0, sp = 0, all_done = 0, porti = 0, flagfishhere = 0, 
 		days_left = 0, do_debug_base = 0, do_debug = 0, regid = 0, trip_length = 0, do_biTAC = 0, mth = 0, 
 		sppid = 0, nss = 0, use_history = 0;
-	double max_month_effort = 0, cumcatch = 0, toteffort = 0, CPUEbased = 0, FCweight = 0, Costscale = 0,
+	FPTYPE max_month_effort = 0, cumcatch = 0, toteffort = 0, CPUEbased = 0, FCweight = 0, Costscale = 0,
 		tempEffort = 0, FCpressure = 0, prop_olease = 0, prop_tlease = 0, down_time = 0, this_effort = 0,
 		permisible_left = 0, old_realised = 0, totCPUE = 0, spbiom = 0, q = 0, tolerable_debt = 0,
 		use_minprob = 0, minprob = 0, maxprob = 0, totallowedcatch = 0, totscore = 0, max_hold = 0,

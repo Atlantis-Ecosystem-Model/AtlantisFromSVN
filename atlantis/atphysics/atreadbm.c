@@ -1,20 +1,20 @@
 /*********************************************************************
 
     File:           atreadBM.c
-    
+
     Created:        Mon Mar 06 18:22:48 EST 1995
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Subroutine to read all the data associated
                     with a box model output dump (geometry, variables
                     etc)
-    
+
     Arguments:      See below
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 EA Fulton
 					Ported across the code from the southeast (sephys) model
 
@@ -23,11 +23,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
-					
+					FPTYPE blahblah;
+
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -51,11 +51,11 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
      * be freed first by whoever is calling this routine.
      */
     memset(bm, 0, sizeof(MSEBoxModel));
-    
+
     /* Store input file name and dump number */
     strcpy(bm->ncIfname,name);
     bm->ncIfdump = dump;
-    
+
     /* Open input netCDF file */
     fid = ncopen(name,NC_NOWRITE);
 
@@ -80,26 +80,12 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
      * X = ...alloc3d(ni,nj,nk), where ni is the number of elements
      * in the i dimension etc.
      */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    bm->nom_dz = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->dz = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->wctr = (FPTYPE ***)f_alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
-	    bm->sedtr = (FPTYPE ***)f_alloc3d(bm->ntracer,bm->sednz,bm->nbox);
-	    bm->epi = (FPTYPE **)f_alloc2d(bm->nepi,bm->nbox);
-	    bm->vol = (FPTYPE **)f_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    break;
-	case sizeof(double):
-	    bm->nom_dz = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->dz = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    bm->wctr = (FPTYPE ***)d_alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
-	    bm->sedtr = (FPTYPE ***)d_alloc3d(bm->ntracer,bm->sednz,bm->nbox);
-	    bm->epi = (FPTYPE **)d_alloc2d(bm->nepi,bm->nbox);
-	    bm->vol = (FPTYPE **)d_alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	    break;
-	default:
-	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
-    }
+    bm->nom_dz = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+    bm->dz = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+    bm->wctr = (FPTYPE ***)alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
+    bm->sedtr = (FPTYPE ***)alloc3d(bm->ntracer,bm->sednz,bm->nbox);
+    bm->epi = (FPTYPE **)alloc2d(bm->nepi,bm->nbox);
+    bm->vol = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
 
     /* Set up pointers to data from each box */
     for(b=0; b<bm->nbox; b++) {
@@ -129,27 +115,12 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
  ****/
 void freeMSEBoxModel(MSEBoxModel *bm)
 {
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(float):
-	    f_free2d((float**)bm->nom_dz);
-	    f_free2d((float**)bm->dz);
-	    f_free3d((float***)bm->wctr);
-	    f_free3d((float***)bm->sedtr);
-	    f_free2d((float**)bm->epi);
-	    f_free2d((float**)bm->vol);
-	    break;
-	case sizeof(double):
-	    d_free2d((double**)bm->nom_dz);
-	    d_free2d((double**)bm->dz);
-	    d_free3d((double***)bm->wctr);
-	    d_free3d((double***)bm->sedtr);
-	    d_free2d((double**)bm->epi);
-	    d_free2d((double**)bm->vol);
-	    break;
-	default:
-	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
-    }
-
+	free2d((FPTYPE**)bm->nom_dz);
+	free2d((FPTYPE**)bm->dz);
+	free3d((FPTYPE***)bm->wctr);
+	free3d((FPTYPE***)bm->sedtr);
+	free2d((FPTYPE**)bm->epi);
+	free2d((FPTYPE**)bm->vol);
 
     /* Free memory allocated for model variable info */
     freeBMEpiInfo(bm);

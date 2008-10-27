@@ -80,7 +80,7 @@ void setUpEconTagStruct(MSEBoxModel *bm)
 */
 void marketFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
-	double *values = 0;
+	FPTYPE *values = 0;
 	int index, paramIndex;
 	char *lastLetter;
 	int sp;
@@ -124,7 +124,7 @@ void marketFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 */
 void marketMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
-	double *values = 0;
+	FPTYPE *values = 0;
 	int index;
 	char *lastLetter;
 	int sp;
@@ -159,7 +159,7 @@ readkeyprm_darray_checked(infile, no_checking, FuelMonthCoefft, &FUELmonthi, &co
 */
 void fuelMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
-	double *values = 0;
+	FPTYPE *values = 0;
 	int counter = 12;
 	int i;
 
@@ -183,7 +183,7 @@ void fuelMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
 void SUBFLEET_ECONprmsFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
-	double *values = 0;
+	FPTYPE *values = 0;
 	char *paramStr;
 	char fisheryStr[50];
 	char *strPtr;
@@ -255,7 +255,7 @@ void SUBFLEET_ECONprmsFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE 
 	*/
 void ECON_INDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
-	double *values = 0;
+	FPTYPE *values = 0;
 	char econStr[50];
 	char *entryStr, *strPtr;
 	int entryIndex, econIndex, i;
@@ -314,7 +314,7 @@ void ECON_INDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 */
 void QuotaAllocFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
-	double *values = 0;
+	FPTYPE *values = 0;
 	int index, speciesIndex, i;
 	char *lastLetter, *strPtr;
 	char speciesStr[50];
@@ -354,7 +354,7 @@ void QuotaAllocFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 void salePriceFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	char tempStr[50];
-	double *values = 0;
+	FPTYPE *values = 0;
 	int i, speciesIndex;
 	char *strPtr;
 
@@ -397,7 +397,7 @@ void salePriceFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 void BlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	char tempStr[50];
-	double *values = 0;
+	FPTYPE *values = 0;
 	int index,  monthIndex,  i, speciesIndex;
 	char *lastLetter, *speciesStr, *strPtr;
 	char monthStr[50];
@@ -449,7 +449,7 @@ void BlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	char tempStr[50];
-	double *values = 0;
+	FPTYPE *values = 0;
 	int index, monthIndex, i, fisheryIndex;
 	char *lastLetter, *fisheryStr, *strPtr;
 	char monthStr[50];
@@ -511,7 +511,7 @@ void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
 void SpatialCUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	char tempStr[50];
-	double *values = 0;
+	FPTYPE *values = 0;
 	int i, fisheryIndex, monthIndex, index;
 	char monthStr[50];
 	char *fisheryStr, *strPtr, *lastLetter;
@@ -557,7 +557,7 @@ void SpatialCUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 */
 void TowTimeFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
-	double *values = 0;
+	FPTYPE *values = 0;
 	char fisheryStr[50];
 	char *strPtr;
 	int fisheryIndex, i;

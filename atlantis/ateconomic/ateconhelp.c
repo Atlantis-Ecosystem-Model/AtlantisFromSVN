@@ -39,12 +39,12 @@
  *	(ascending or descending)
  *
  *****************************************************************************/
-void quicksort_dir(double *x, double *bbx, double *ccx, int n, int ascendflag)
+void quicksort_dir(FPTYPE *x, FPTYPE *bbx, FPTYPE *ccx, int n, int ascendflag)
 /* Modified from quicksort in numerical recipes so its base 0 (not 1 like in the book)
 and replaced l=1 with simple referral to zero without
 */
 {
-	double a = 0, b = 0, c = 0, temp = 0;
+	FPTYPE a = 0, b = 0, c = 0, temp = 0;
 	int i = 0, j = 0, k = 0;
 	int ir = n-1;
 	int jstack = 0;

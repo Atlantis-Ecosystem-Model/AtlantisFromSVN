@@ -1,5 +1,6 @@
 include ../Makefile.inc
 
+WARN +=-Werror
 OBJECTS = atbiolUtil.o atannualbiology.o atbiolmessage.o atbiology.o atbiolsetup.o \
 	atbiophysics.o atcalibtools.o atecology.o atecologyts.o \
 	atfluxbreakdown.o atmovement.o atprocess.o atq10.o attime.o \

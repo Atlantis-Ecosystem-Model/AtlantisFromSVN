@@ -66,13 +66,13 @@ void checkBMData(MSEBoxModel *bm)
 			nreg = bm->K_num_stocks_per_sp;
 
 
-		//bm->wctr = (FPTYPE ***)d_alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
+		//bm->wctr = (FPTYPE ***)alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
 		output3DArray(fp, bm->wctr, bm->ntracer,bm->wcnz,bm->nbox, "bm->wctr");
 
-		//bm->sedtr = (FPTYPE ***)d_alloc3d(bm->ntracer,bm->sednz,bm->nbox)
+		//bm->sedtr = (FPTYPE ***)alloc3d(bm->ntracer,bm->sednz,bm->nbox)
 		output3DArray(fp, bm->sedtr, bm->ntracer,bm->sednz,bm->nbox, "bm->sedtr");
 
-		//bm->epi = (FPTYPE **)d_alloc2d(bm->nepi,bm->nbox);
+		//bm->epi = (FPTYPE **)alloc2d(bm->nepi,bm->nbox);
 		output2DArray(fp, bm->epi, bm->nepi,bm->nbox, "bm->epi");
 
 		//bm->nsboxes = (int *)i_alloc1d(bm->nsbox); //number of sampling locations
@@ -83,13 +83,11 @@ void checkBMData(MSEBoxModel *bm)
 		//bm->VERTind = AllocInit3DArrayInt(3, ncohorts, nvertsp, 0.0);
 		//output3DArrayInt(fp, bm->VERTind, 3, ncohorts, nvertsp, "bm->VERTind");
 
-		//bm->pSPeat = AllocInit2DArrayDouble(bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
-		output2DArray(fp, bm->pSPeat, bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPeat");
-
+	
 		//bm->pFLEET = AllocInit2DArrayDouble(bm->K_num_fisheries,bm->K_num_tot_sp, 0.0);
 		output2DArray(fp, bm->pFLEET, bm->K_num_fisheries,bm->K_num_tot_sp, "bm->pFLEET");
 
-		//bm->stock_struct_prop = (double ***)d_alloc3d(nstock, ncohorts, nvertsp);
+		//bm->stock_struct_prop = (FPTYPE ***)alloc3d(nstock, ncohorts, nvertsp);
 		output3DArray(fp, bm->stock_struct_prop, nstock, ncohorts, nvertsp, "bm->stock_struct_prop");
 
 		//bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->wcnz, 0.0);
