@@ -2104,12 +2104,6 @@ Diagnostic variables and ecological indicators
                 }
             }
         }
-//        em->diagFlux[FunctGroupArray[CEPguild_id].prodnTracers[0] ]= FunctGroupArray[jCEPguild_id].processProps[0].growth + FunctGroupArray[CEPguild_id].processProps[0].growth;
-//        em->diagFlux[FunctGroupArray[PWNguild_id].prodnTracers[0]] = FunctGroupArray[jPWNguild_id].processProps[0].growth + FunctGroupArray[PWNguild_id].processProps[0].growth;
-//
-//        em->diagFlux[FunctGroupArray[CEPguild_id].GrazingTracers[0]] = FunctGroupArray[jCEPguild_id].invertProps->grazing + FunctGroupArray[CEPguild_id].invertProps->grazing;
-//        em->diagFlux[FunctGroupArray[PWNguild_id].GrazingTracers[0]] = FunctGroupArray[jPWNguild_id].invertProps->grazing + FunctGroupArray[PWNguild_id].invertProps->grazing;;
-//
 
         /* For bottom water column layer save this info in EpibenthicBox() */
         if(bm->current_layer){
@@ -2176,7 +2170,7 @@ Diagnostic variables and ecological indicators
     if(bm->checkbiom && bm->current_box == bm->checkbox)
         TotalAbundance(bm, bm->dt, 1, llogfp);
 
-/* test flux balance */
+    /* test flux balance */
     wcFlux = 0;
     wcFlux1 = 0;
     wcFlux2 = 0;
@@ -3306,7 +3300,6 @@ Use global surf_stress as proxy containing errosion rates.
 **/
 	guild = MAguild_id;
 	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
-
 
 /**
 Seagrass get nutrients from the top sediment layer:

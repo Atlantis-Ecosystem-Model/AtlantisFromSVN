@@ -631,7 +631,6 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 			FunctGroupArray[guild].processProps[cohort].GrazeLive += GRAZEinfo[DCguild_id][sed_id];
 
 		Invert_Activities(bm, llogfp, processGuild, guild, cohort, initialBiomass, bm->SP_prms[processGuild][E1_id],
-
 						bm->SP_prms[processGuild][E3_id], bm->SP_prms[processGuild][E4_id], bact_DL, bact_DR,
 						sedbact_DL, sedbact_DR, PB_scale, BB_scale,
 						mL_other, DL_DRSplit,

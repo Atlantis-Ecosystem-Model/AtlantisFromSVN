@@ -298,14 +298,16 @@ typedef struct {
  *
  *
  */
+//TODO Add units for all of these parameters. Need to make sure that the units are the same for all
+// uses of the variables. Worried that inverts and vert have different units.
 typedef struct {
 
     FPTYPE CLEAR;
     FPTYPE GrazeLive;
-    FPTYPE dead;
+    FPTYPE dead; /* Death due to fishing. Need to list units*/
     FPTYPE grow[2];
 
-    FPTYPE mortality;
+    FPTYPE mortality; /* More invert type deaths. */
     FPTYPE growth;
     FPTYPE grazing;
     FPTYPE lysis;
