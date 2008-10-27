@@ -1330,7 +1330,6 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
         }
     }
     
-
     return;
 
 }
@@ -1345,9 +1344,9 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 {
 
 	int spawnupdate = 0, ageupdate = 0, i = 0, sp = 0, chrt = 0, flagSP = 0, species = 0, seperate_sp = 0, 
-		done_something = 0;
+		done_something = 0, ij = 0, k = 0, n = 0, pid = 0;
 	double j_sp = 0, a_sp = 0, new_jratio = 0, old_jratio = 0, new_aratio = 0, old_aratio = 0, ratio_scalar = 0,
-		jtotsum = 0, atotsum = 0;
+		jtotsum = 0, atotsum = 0, biomass = 0;
 	
 	for(sp=0; sp<K_num_inv_aging; sp++){
 		done_something = 0;
@@ -1504,6 +1503,38 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			*/
 		}
 	}
+
+	/* Updating starting biomass for age structured invertebrate pools here */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS)){
+			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
+			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
+			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
+			bm->calcMnum[sp][expect_id] = 0;
+			bm->calcFnum[sp][expect_id] = 0;
+			bm->SP_prms[sp][calcupdate_date_id] = bm->dayt;
+
+			/* Calculate total biomass */
+			biomass = 0;
+	        for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+                pid = FunctGroupArray[sp].totNTracers[n];
+			    for (ij=0; ij<bm->nbox; ij++) {
+					// Loop through each pelagic layer
+					for (k=0; k<bm->boxes[ij].nz; k++) {
+		               biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+					}
+					// Loop through each sediment layer
+ 	                for(k=0; k<bm->boxes[ij].sm.nz; k++){ 
+						biomass +=  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+					}
+					// Loop over epibenthic layer
+ 	                biomass +=  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+				}
+			}
+			bm->calcNstart[sp][expect_id] = biomass;
+		}
+	}
+
 	return;
 }
 

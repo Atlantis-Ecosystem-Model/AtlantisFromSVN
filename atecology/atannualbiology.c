@@ -672,5 +672,37 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 	/* Write out annual stock size file */
 	TotalAbundance(bm, bm->dt, -1, llogfp);
 
+	/* Initialse mortality estimate arrays */
+	InitMortEst(bm, llogfp);
+
+	return;
+}
+
+/**************************************************************************//**
+ *	This routine resets any mortality arrays so can estimate natural 
+ *  mortality for output. (NB: in some cases some of these already reset 
+ *  in Psuedo_Estimate_Prm())
+ *  
+ *****************************************************************************/
+
+void InitMortEst(MSEBoxModel *bm, FILE *llogfp)
+{
+	int sp = 0;
+
+	/* Re-initialise mortality array for biomass pool invertebrates */
+    for(sp = 0; sp < bm->K_num_tot_sp; sp++)
+    {
+ 	/* For biomass pool invertebrates store starting biomass */
+		if((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupType == BIOMASS)){
+			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
+			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
+			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
+			bm->calcMnum[sp][expect_id] = 0;
+			bm->calcFnum[sp][expect_id] = 0;
+			bm->SP_prms[sp][calcupdate_date_id] = 0.0;
+			bm->calcNstart[sp][expect_id] = bm->totbiom[sp];
+		}
+    }
+
 	return;
 }

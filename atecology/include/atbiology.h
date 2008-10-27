@@ -210,6 +210,7 @@ void  getInvertIndex(MSEBoxModel *bm);
 void  getVertIndex(MSEBoxModel *bm);
 void  initBiology(MSEBoxModel *bm, FILE *llogfp);
 void  InitialiseArrays(MSEBoxModel *bm);
+void  InitMortEst(MSEBoxModel *bm, FILE *llogfp);
 void  Load_PopRatio(MSEBoxModel *bm, FILE *llogfp);
 void  Read_PopRatio(MSEBoxModel *bm, char *filename, FILE *llogfp);
 void  setActiveFlag(MSEBoxModel *bm, FILE *llogfp);
@@ -264,6 +265,7 @@ void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double
 
 
 /* Record output prototypes */
+void  writeMort(FILE *fid, MSEBoxModel *bm);
 void  writeSSB(FILE *fid, MSEBoxModel *bm);
 void  Write_VirginBiom(MSEBoxModel *bm);
 void  writeVBioms(FILE *fid, MSEBoxModel *bm);
@@ -271,6 +273,7 @@ void  writeVBiomsReg(FILE *fid, MSEBoxModel *bm);
 void  writeYOY(FILE *fid, MSEBoxModel *bm);
 
 /* Output files */
+FILE * initMortEstFile(MSEBoxModel *bm);
 FILE * initVBiomFile(MSEBoxModel *bm);
 FILE * initVBiomFileReg(MSEBoxModel *bm);
 FILE * initYOYFile(MSEBoxModel *bm);

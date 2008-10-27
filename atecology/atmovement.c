@@ -1589,7 +1589,7 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					spcat = bm->SPtoCATid[sp];
 
 
-				if(sp_ddepend_move > 1 && sp_ddepend_move != 4)
+				if((sp_ddepend_move > sedentary_move) && (sp_ddepend_move != no_move))
 					quit("No density- or forage- dependent movement for invertebrates yet, set ddepend_move flag to 0 or 1 for %s or set to 4 for no geographic movement\n", bm->spNAME[sp]);
 
 				if(flagsp){
@@ -1963,6 +1963,73 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			}
 		}
+	}
+
+	return;
+}
+
+/**************************************************************************//**
+ *	\brief This routine introduces invading species by scaling existing trophic group.
+ *
+ *	Incudes scaling for vertebrate and invertebrate groups
+ *
+ *****************************************************************************/
+void InvadingSpecies(MSEBoxModel *bm, double dt, FILE *llogfp)
+{
+	int ij = 0, k = 0, den = 0, n = 0, curr_ind = 0, last_ind = 0;
+	double InvadeScalar = 0.0, InvadeHowFar = 0.0, step1 = 0.0;
+
+	if((bm->dayt < bm->InvaderStartDay) || (bm->dayt > bm->InvaderEndDay))
+		return;
+
+	switch(bm->invading_sp_model){
+		case no_invader:		/* Nothing to do so continue */
+			break;
+		case simple_invader:	/* Simple invading species */
+			if(FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE){
+				/* Invading species is a vertebrate so scale numbers in
+				   appropriate cohorts. Do it only in first entry box as 
+				   explicit movement will move it from there
+				 */
+				for(n=bm->minInvaderAge; n<bm->maxInvaderAge; n++){
+					den = FunctGroupArray[bm->InvaderIndex].NumsTracers[n];
+
+					for(k=0; k<bm->boxes[bm->InvaderEntryBox].nz; k++){
+						bm->boxes[bm->InvaderEntryBox].tr[k][den] *= (1.0 + bm->InvaderScalar);
+					}
+				}
+			} else {
+				/* Invading species is an invertebrate so scale biomass in first cell
+				   and spill it to adjacent cells through time, if not explicitly
+				   migrating already (done via InvadingArray, which is set up on read-in).
+			     */
+				
+				step1 = (bm->dayt - bm->InvaderStartDay)/bm->Invadedt;
+				InvadeHowFar = (bm->dayt - bm->InvaderStartDay)/(bm->InvaderSatDay - bm->InvaderStartDay);
+				curr_ind = (int)(ceil(step1));
+				if(curr_ind > bm->Invadendt)
+					curr_ind = bm->Invadendt;
+				last_ind = (int)(floor(step1));
+				if(last_ind > bm->Invadendt)
+					last_ind = bm->Invadendt;
+
+				for(ij=0; ij<bm->nbox; ij++){
+					if(bm->dayt < bm->InvaderSatDay){ /* Still spreading - below saturation */
+						InvadeScalar = InvadeHowFar * (bm->InvadeArray[ij][curr_ind] - bm->InvadeArray[ij][last_ind]) + bm->InvadeArray[ij][curr_ind];
+					} else /* At saturation so all increasing at same rate as inflow point */
+						InvadeScalar = bm->InvaderScalar;
+					for(k=0; k<bm->boxes[ij].nz; k++){
+						bm->boxes[ij].tr[k][bm->InvaderPID] *= (1.0 + InvadeScalar);
+					}
+				}
+			}
+			break;
+		case complex_invader:	/* More complex invading species */
+			quit("No such code for this invader case - only simple case (flaginvade = 1) coded to date\n");
+			break;
+		default:
+			quit("No such code for this invader case - only simple case (flaginvade = 1) coded to date\n");
+			break;
 	}
 
 	return;

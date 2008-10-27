@@ -999,7 +999,7 @@ Returns fishing pressure in box ij
 double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel, 
 								 double prop_pop_fish, FILE *llogfp)
 {
-	int  flagfishhere = 0, porti = 0, chkbox = 0, adjacent_to_effort = 0, flagexplore = 0, do_debug = 0, sp = 0, spcat = 0;
+	int  flagfishhere = 0, porti = 0, chkbox = 0, adjacent_to_effort = 0, flagexplore = 0, do_debug = 0, sp = 0, spcat = 0, nb = 0;
 	double mEff_offset = 0, mEffscale = 0, mEff_max = 0, mEff_a = 0, FCweight = 0, tempFCpressure = 0, 
 		boxarea = 0, FCtestpressure = 0, das_effort = 0, depth_constraint = 0, ntarget = 0, totFCweight = 0;
 	double FCpressure = 0.0;
@@ -1377,7 +1377,8 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			if(((bm->TofY == 0) || (bm->newmonth)) && (!FCpressure)){
 				adjacent_to_effort = 0;
 				for(chkbox=0; chkbox<bm->boxes[ij].nconn; chkbox++){
-					if((bm->OldCumEffort[fishery_id][chkbox] / (bm->TotOldCumEffort[fishery_id] + small)) > bm->explore_thresh_effort){
+					nb = bm->boxes[ij].ibox[chkbox];
+					if((bm->OldCumEffort[fishery_id][nb] / (bm->TotOldCumEffort[fishery_id] + small)) > bm->explore_thresh_effort){
 						adjacent_to_effort = 1;
 					}
 				}	

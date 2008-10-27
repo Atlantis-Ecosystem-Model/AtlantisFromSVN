@@ -503,8 +503,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             }
         }
     }
-    
-    
+   
 
     return;
 }
@@ -919,6 +918,134 @@ void writeSSB(FILE *fid, MSEBoxModel *bm)
         flag_sp = (int)(bm->SP_prms[sp][flag_id]);
         if (flag_sp) {
             fprintf(fid," %f", tot_SSB[sp] * bm->X_CN * mg_2_tonne);
+        }
+    }
+    fprintf(fid,"\n");
+
+    return;
+}
+/**************************************************************************//**
+ *
+ *	\brief This routine calls routines to output mortality arrays
+ *
+ *****************************************************************************/
+void OutputMortEst(MSEBoxModel *bm, FILE *llogfp)
+{ 
+	static FILE *mortfp = NULL;
+
+   /* Spawning stock biomass for vertebrates */
+    if ( !mortfp )
+        mortfp = initMortEstFile(bm);
+
+	writeMort(mortfp, bm);
+
+	return;
+
+}
+
+/**************************************************************************//**
+ *																			  
+ *	\brief Routine to initialise the spawning stock files
+ *
+ *****************************************************************************/
+FILE * initMortEstFile(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+    int totnum = bm->K_num_tot_sp;
+    int sp, flag_sp;
+
+    /** Create filename **/
+    sprintf(fname,"%sMort.txt",bm->startfname);
+    printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if ( (fid=fopen(fname,"w")) == NULL )
+        quit("initMortFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time ");
+
+    /* Active group names for M and F */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        if (flag_sp) {
+            fprintf(fid, " %s-M", bm->spNAME[sp]);
+        }
+    }
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        if (flag_sp) {
+            fprintf(fid, " %s-F", bm->spNAME[sp]);
+        }
+    }
+    fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+
+/**************************************************************************//**
+ *																			  
+ *	\brief Routine to write out the data to the spawning stock files
+ *
+ *****************************************************************************/
+void writeMort(FILE *fid, MSEBoxModel *bm) 
+{
+    int sp = 0, flag_sp = 0, update_date = 0;
+    int totnum = bm->K_num_tot_sp;
+	double catch_N = 0.0, start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0,
+		Fest = 0.0, Mest = 0.0;
+
+    if ( verbose > 1)
+        fprintf(stderr,"Write mortality estimates\n");
+
+    /* Write time */
+    fprintf(fid,"%e", bm->dayt);
+
+	/* Write natural mortality values */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        if (flag_sp) {
+			update_date = (int)(bm->SP_prms[sp][calcupdate_date_id]);
+			if(update_date > 182){
+				/* If restarted records within last 6 months use previous
+				year's records as more complete */
+				start_N = bm->calcNstart[sp][hist_id];
+				natDead_N = bm->calcMnum[sp][hist_id];
+				mort_scale = 1.0;
+			} else {
+				/* If restart records early each year then current records should be sufficent */
+				start_N = bm->calcNstart[sp][expect_id];
+				natDead_N = bm->calcMnum[sp][expect_id];
+				mort_scale = 365.0 / (365.0 - update_date);
+			}
+
+			Mest = mort_scale * (natDead_N / (start_N + small));
+            fprintf(fid," %f", Mest);
+        }
+    }
+	/* Write F values */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        if (flag_sp) {
+			update_date = (int)(bm->SP_prms[sp][calcupdate_date_id]);
+			if(update_date > 182){
+				/* If restarted records within last 6 months use previous
+				year's records as more complete */
+				start_N = bm->calcNstart[sp][hist_id];
+				catch_N = bm->calcFnum[sp][hist_id];
+				mort_scale = 1.0;
+			} else {
+				/* If restart records early each year then current records should be sufficent */
+				start_N = bm->calcNstart[sp][expect_id];
+				catch_N = bm->calcFnum[sp][expect_id];
+				mort_scale = 365.0 / (365.0 - update_date);
+			}
+
+			Fest = mort_scale * (catch_N / (start_N + small));
+            fprintf(fid," %f", Fest);
         }
     }
     fprintf(fid,"\n");

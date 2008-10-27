@@ -292,9 +292,13 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 					} else
 						bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = max(0.0,bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] * (1.0 + 1.0 / (bm->interest_rate + small)));
 
-					totLeasePrice += bm->QuotaAlloc[nf][ns][sp][quotaprice_id];
+					totLeasePrice += bm->QuotaAlloc[nf][ns][sp][quotaprice_id] * bm->QuotaAlloc[nf][ns][sp][newleased_id];
+
+					/* Reset the oldlease value so can calculate what is newly leased in for next time */
+					bm->QuotaAlloc[nf][ns][sp][oldleased_id] = bm->QuotaAlloc[nf][ns][sp][leased_id];
 				}
-				bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id] = totLeasePrice;
+				/* So cumulative through time - with some quota being cheaper than others to buy - depending on scarcity */
+				bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id] += totLeasePrice;
 			}
 		}
 		break;
@@ -367,7 +371,7 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 					if(bm->QuotaAlloc[nf][ns][sp][quotaprice_id] < 0)
 						bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = small;
 					/* Note: ignored SOI and fixed effects as values not stated in the Newell et al paper */
-					totLeasePrice += bm->QuotaAlloc[nf][ns][sp][quotaprice_id];
+					totLeasePrice += bm->QuotaAlloc[nf][ns][sp][newleased_id] * bm->QuotaAlloc[nf][ns][sp][quotaprice_id];
 
 					if((bm->debug == debug_quota) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
 						fprintf(llogfp,"%s-%d %s quotaprice: %e, price_coefft: %e, price: %e, log(price): %e, price_coefftsq: %e\n",
@@ -381,8 +385,12 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 						fprintf(llogfp,"%s-%d %s tac_trend_coefft: %e, const_coefft: %e, ownq: %e, propl: %e, popo: %e, leased: %e\n",
 							bm->fisheryNAME[nf], ns, bm->spNAME[sp], tac_trend_coefft, const_coefft, bm->QuotaAlloc[nf][ns][sp][owned_id], prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][leased_id]);
 					}
+
+					/* Reset the oldlease value so can calculate what is newly leased in for next time */
+					bm->QuotaAlloc[nf][ns][sp][oldleased_id] = bm->QuotaAlloc[nf][ns][sp][leased_id];
 				}
-				bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id] = totLeasePrice;
+				/* So cumulative through time - with some quota being cheaper than others to buy - depending on scarcity */
+				bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id] += totLeasePrice;
 			}
 		}
 		break;
@@ -1098,6 +1106,17 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 
 			if(itc > 30)
 				still_trading = 0;
+		}
+	}
+
+	/** Update what is newly leased in (since last time calculated the lease prices) **/
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				if(bm->QuotaAlloc[nf][ns][sp][leased_id] > bm->QuotaAlloc[nf][ns][sp][oldleased_id]){
+					bm->QuotaAlloc[nf][ns][sp][newleased_id] = bm->QuotaAlloc[nf][ns][sp][leased_id] - bm->QuotaAlloc[nf][ns][sp][oldleased_id];
+				}
+			}
 		}
 	}
 

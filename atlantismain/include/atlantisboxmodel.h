@@ -811,7 +811,8 @@ find and replace everywhere
 #define sedentary_move 1
 #define weight_ddepend 2
 #define sticky_ddepend 3
-#define switch_ddepend 4
+#define no_move 4
+#define switch_ddepend 5
 
 /* Invertebrate spawning and aging ids */
 #define updatespawn_id 0
@@ -824,6 +825,11 @@ find and replace everywhere
 #define juvbiom_id 7
 
 #define invert_reprod_prm 8
+
+/* Invading species model ids */
+#define no_invader 0
+#define simple_invader 1
+#define complex_invader 2
 
 /******************************************************************************************
 Flux checking and global carry over of nutrient fluxes
@@ -1880,6 +1886,7 @@ Parameter IDS for parameter arrays
 /* changing conditions parameters */
 #define start_id 0
 #define period_id 1
+#define end_id 1
 #define selcurvechange_id 1
 #define thresh_mult_id 1
 #define mult_id 2
@@ -2000,7 +2007,7 @@ Parameter IDS for parameter arrays
 #define discards_ind_id 16
 #define gvp_ind_id 17
 #define rev_land_ind_id 18
-#define revenue_ind_id 19
+#define rev_effort_ind_id 19
 #define cost_ind_id 20				// equivalent of Rich's trip Cost
 #define boat_cash_ind_id 21			// equivalent of Rich's MP
 #define invest_return_ind_id 22
@@ -2046,25 +2053,28 @@ Parameter IDS for parameter arrays
 #define tot_cash_id 60
 #define tied_up_id 61
 #define mth_tiedup_id 62
-#define tol_debt_id 63
-#define last_pi_id 64				/* Previous years expected profitability */
-#define months_crippled_id 65		/* Number of months under crippling debt */
-#define cripples_lost_id 66			/* Number of extra cripples lost within the year */
-#define FCwgtscale_id 67
-#define flexweight_orig_id 68		/* So can restore flexweights once historical effort forcing period is over */
-#define choicebuffer_id 69			/* So can buffer effort reductions if catch exceeds expectations */
-#define lasttot_cash_id 70
-#define propbuyback_id 71
-#define fleet_thresh_id 72
-#define nboat_orig_id 73
-#define betarev_id 74
-#define minprob_id 75
-#define supp_cost_id 76				/* Cost of flexibly using gear type of choice */
-#define mgmt_cost_id 77
-#define hold_capacity_id 78			/* Capacity of hold of avaerge vessel in the subfleet */
+#define revenue_ind_id 63
+#define minrev_ind_id 64
+#define maxleased_Q_val_ind_id 65
+#define tol_debt_id 66
+#define last_pi_id 67				/* Previous years expected profitability */
+#define months_crippled_id 68		/* Number of months under crippling debt */
+#define cripples_lost_id 69			/* Number of extra cripples lost within the year */
+#define FCwgtscale_id 70
+#define flexweight_orig_id 71		/* So can restore flexweights once historical effort forcing period is over */
+#define choicebuffer_id 72			/* So can buffer effort reductions if catch exceeds expectations */
+#define lasttot_cash_id 73
+#define propbuyback_id 74
+#define fleet_thresh_id 75
+#define nboat_orig_id 76
+#define betarev_id 77
+#define minprob_id 78
+#define supp_cost_id 79				/* Cost of flexibly using gear type of choice */
+#define mgmt_cost_id 80
+#define hold_capacity_id 81			/* Capacity of hold of avaerge vessel in the subfleet */
 
-#define K_sub_fleet_params 79
-#define K_sub_fleet_reporting 63	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
+#define K_sub_fleet_params 82
+#define K_sub_fleet_reporting 66	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
 
 #define K_ecolharvest_indicators 9
 
@@ -2141,8 +2151,10 @@ discards_id
 #define oldcatch_id 17
 #define oldquota_id 18
 #define cummonthcatch_id 19
+#define newleased_id 20				/* Quota leased in since last lease price calculation */
+#define oldleased_id 21				/* So can track what is leased in since last lease price calculation */
 
-#define K_num_sp_econ_prms 20
+#define K_num_sp_econ_prms 22
 
 /* Black book ids */
 #define expect_id 0
@@ -3561,7 +3573,31 @@ typedef struct
 	char **spNAME;			    /**< Array of species names (as strings so meaningful codes
 								   output in error and log messages) */
 
+	/*@}*/
 
+	/**@name
+	 * Invading species parameters and flags
+	 */
+	/*@{*/
+
+	int invading_sp_model;		/**< Invading species model */
+	int InvaderIndex;			/**< Invading species guild index */
+	int minInvaderAge;			/**< Minimum cohort entering as invading species */
+	int maxInvaderAge;			/**< Maximum cohort entering as invading species */
+	int InvaderEntryBox;		/**< Entry box for invading species */
+	double InvaderStartDay;		/**< Day invading species enters the system */
+	double InvaderEndDay;		/**< Day invading species stops entering the system */
+	double InvaderSatDay;		/**< Day when entire area is covered with invading species */
+	double InvaderScalar;		/**< Increase per year of invading species */
+	double InvaderSpeed;		/**< Speed of spread of invading species */
+	double InvaderMinDepth;		/**< Minimum depth invading species tolerates */
+	double InvaderMaxDepth;		/**< Maximum depth invading species tolerates */
+	
+	int Invadendt;				/**< Number of entries in InvadeArray */
+	int InvaderPID;				/**< Invading species tracer index */
+	double Invadedt;			/**< Number of days marking time between invading species spreading distribution snapshots */
+	double **InvadeArray;		/**< Array mapping invading species spread */
+	
 	/*@}*/
 
 	/**@name
@@ -4220,6 +4256,7 @@ void    transfer_sed(SedModel *sm, int src_k, int dst_k, double a);
 void    vertgeom(MSEBoxModel *bm, FILE *llogfp);
 
 /* Migration prototypes */
+void    InvadingSpecies(MSEBoxModel *bm, double dt, FILE *llogfp);
 void    Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp);
 void	Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp);
 
@@ -4249,6 +4286,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
          double EDR_sp, double KDEP_sp, int sp_feed_while_spawn, int sp_spawn_now,
          double chrt_mat, double *spPREYinfo, double *spGRAZEinfo );
 
+void	OutputMortEst(MSEBoxModel *bm, FILE *llogfp);
 
 void	ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,
 				   int clayer, double midpoint, int flagmodel, FILE *llogfp);
