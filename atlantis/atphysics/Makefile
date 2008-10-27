@@ -1,4 +1,5 @@
 include ../Makefile.inc
+WARN +=-Werror
 
 OBJECTS = atbioirrig.o atbioturb.o atboundary.o atdecay.o atdeposition.o \
 	atdiagIO.o atepiIO.o atfishstatIO.o atgas.o atgeomIO.o \
