@@ -135,12 +135,12 @@ int main(int argc, char *argv[]) {
 //		for(j = 0; j < 10; j++)
 //			biomass[i][j] = i * j;
 //	
-//	//TestLocal();
-//	setupEwECommunication();	
-////	setBiomass("PL", biomass, 10, 10);
-////	runModel();
-////	getBiomass("PL", biomass, 100, 100);
-//	quit("");
+	//TestLocal();
+	//setupEwECommunication();	
+//	setBiomass("PL", biomass, 10, 10);
+//	runModel();
+//	getBiomass("PL", biomass, 100, 100);
+	//quit("");
 
 	//sayHello(0, NULL);
 	//quit("");
