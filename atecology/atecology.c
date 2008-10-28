@@ -954,10 +954,8 @@ to worry about (on advice of John Parslow) **/
 Reconcile global consumption, and detritus and nutrient flows for adaptive timestep
 */
     if(it_count != 1){
-        for(guild=0; guild<nprey_id; guild++){           
-
+        for(guild=0; guild<nprey_id; guild++){      
             bm->INVERT_PREYeaten[guild] += bm->INVERT_PREYeatenGlobal[wc_id][guild];
-
         }
         for(guild=0; guild<K_num_global_nonliving; guild++){
             for(kij=0; kij<epi_id; kij++){
@@ -965,11 +963,9 @@ Reconcile global consumption, and detritus and nutrient flows for adaptive times
                 bm->NutsLost[kij][guild] += bm->NutsLostGlobal[wc_id][kij][guild];
                 bm->DetritusProd[kij][guild] += bm->DetritusProdGlobal[wc_id][kij][guild];
                 bm->DetritusLost[kij][guild] += bm->DetritusLostGlobal[wc_id][kij][guild];
-
-            }
+			}
         }
     }
-
 	
 /*******************************************************************************************
 The equations for rate of change are therefore:

@@ -181,7 +181,7 @@ readkeyprm_d(FILE *fp, char *key, double *p)
 {
     /* Read parameter */
     if( !skipToKeyEnd(fp,key) )
-	return(0);
+		return(0);
 
     if( fscanf(fp,"%lf",p) != 1 )
 	quit("readkeyprm_d: Can't read %s\n",key);

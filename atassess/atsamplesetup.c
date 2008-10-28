@@ -873,6 +873,7 @@ void setConstantSampleID(MSEBoxModel *bm)
 /******************** Free assessment arrays ***************************/
 void freeAssess(MSEBoxModel *bm)
 {
+	int b;
     c_free2d(spNetName);
     c_free2d(spInvName);
     d_free2d(lwprm);

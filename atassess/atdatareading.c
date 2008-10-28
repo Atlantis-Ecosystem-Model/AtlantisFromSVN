@@ -208,6 +208,7 @@ values are read in and averaged or totalled ignoring depth structure.
             zonearea[z] += bm->boxes[b].area;
 
 
+
             /* Move physical data from storage to data arrays
             with assumed data structure of
 

@@ -2762,6 +2762,12 @@ double  readValue(int localecotest, int reg, FILE *infile, int entry_type, char 
 
 			if (strcmp(varstr, valueName) == 0) {
 				valuestr = strtok( NULL, seps);
+
+				if(valuestr == NULL)
+					quit("\n%s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
+				if(strlen(valuestr) == 0){
+					quit("\n%s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
+				}
 				if (localecotest > 2)
 					printf("Ecosystem parameter: %s = %s\n", varstr, valuestr);
  				value = (double) atof(valuestr);
@@ -3934,14 +3940,7 @@ and reference levels for omnivores supplementing on detritus) */
 	bm->SP_prms[PWNguild_id][log_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "PWN_log_mult");
 
 	readkeyprm_darray_checked(infile, integer_check, regids, &regIDi, &numbox, bm->nbox);
-	printf("* done \n");
-
-	printf("Checking the loaded biology data\n");
-
-
-	if(fclose(infile) != 0)
-		quit("Failed to close the biology input file\n");
-
+	
 	/** Invading species related ****************************************************************************************/
 
 	bm->invading_sp_model = (int) readValue(bm->ecotest, 1, infile, integer_check, "invading_sp_model");
@@ -3955,6 +3954,13 @@ and reference levels for omnivores supplementing on detritus) */
 	bm->InvaderEndDay = readValue(bm->ecotest, 1, infile, no_checking, "InvaderEndDay");
 	bm->InvaderScalar = readValue(bm->ecotest, 1, infile, no_checking, "InvaderScalar");
 	bm->InvaderSpeed = readValue(bm->ecotest, 1, infile, no_checking, "InvaderSpeed")/numsechr;
+
+	printf("* done \n");
+
+	printf("Checking the loaded biology data\n");
+
+	if(fclose(infile) != 0)
+		quit("Failed to close the biology input file\n");
 
 	return TRUE;
 }

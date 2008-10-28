@@ -25,7 +25,7 @@
 				PreprocessorDefinitions="WIN32;_DEBUG;_CONSOLE;E;LIBXML_STATIC"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
-				RuntimeLibrary="3"
+				RuntimeLibrary="2"
 				UsePrecompiledHeader="0"
 				WarningLevel="3"
 				Detect64BitPortabilityProblems="TRUE"
@@ -34,10 +34,9 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalOptions=" /out:&quot;Debug/atlantismain.exe&quot; 
-/nodefaultlib:&quot;libcmt.lib&quot; "
+				AdditionalOptions=" /out:&quot;Debug/atlantismain.exe&quot; /nodefaultlib:&quot;libcmt.lib&quot; "
 				AdditionalDependencies="WSock32.lib tre.lib msvcprt.lib $(SolutionDir)atphysics\Debug\atphysics.lib $(SolutionDir)atlantisUtil\Debug\atlantisUtil.lib $(SolutionDir)atmanage\Debug\atmanage.lib $(SolutionDir)ateconomic\Debug\ateconomic.lib $(SolutionDir)atecology\Debug\atecology.lib $(SolutionDir)atassess\Debug\atassess.lib $(SolutionDir)atFileConvert\Debug\atFileConvert.lib $(SolutionDir)sjwlib\Debug\sjwlib.lib $(SolutionDir)netcdf\lib\netcdfs.lib $(SolutionDir)atlink\Debug\atlink.lib $(SolutionDir)externalLibs\iconv.lib $(SolutionDir)externalLibs\libcsoap.lib $(SolutionDir)externalLibs\libxml2_a.lib $(SolutionDir)externalLibs\zlib.lib $(SolutionDir)externalLibs\nanohttp.lib"
-				ShowProgress="0"
+				ShowProgress="1"
 				OutputFile="$(OutDir)/atlantismain.exe"
 				LinkIncremental="2"
 				GenerateDebugInformation="TRUE"
