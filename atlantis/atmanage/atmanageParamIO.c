@@ -30,10 +30,6 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atmanage.h>
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
 #include "atmanageParamIO.h"
 
 int manageParamIndex  = 0;
@@ -643,7 +639,7 @@ void gear_conflictFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
  *	The values are read in from the input file and stored in the bm->SP_prms array.
  *
  *	b = co_sp_id + i;
- *	bm->SP_prms[FPS_id][b] = co_sp_FPSi[i];
+ *	FunctGroupArray[FPS_id].speciesParams[b] = co_sp_FPSi[i];
  *	readkeyprm_darray_checked(infile, integer_check, co_sp_FPS, &co_sp_FPSi, &verifcounter, max_co_sp);
  *	*co_sp_FPS = "co_sp_FPS",
  */
@@ -672,10 +668,10 @@ void co_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     readArray ( &values, max_co_sp, valueStr, fp, integer_check, str );
     for ( i=0; i < max_co_sp; i++ )
     {
-        b = co_sp_id + i;
-        bm->SP_prms[speciesIndex][b] = values[i];
+        b = co_sp_id + i;        
+        FunctGroupArray[speciesIndex].speciesParams[b] = values[i];
     }
-
+    
     // Free allocated memory
     free ( values );
 }
@@ -1449,11 +1445,11 @@ void FFCDRFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     free ( values );
 }
 /*
-	counter = (int)(bm->SP_prms[FPS_id][basket_size_id]);
+	counter = (int)(FunctGroupArray[FPS_id].speciesParams[basket_size_id]);
 	verifcounter = counter;
 	readkeyprm_darray_checked(infile, integer_check, basketTAC_FPS, &basketTAC_FPSi, &counter, verifcounter);
 
-	nstock = (int)(bm->SP_prms[guild][basket_size_id]);
+	nstock = (int)(FunctGroupArray[guild].speciesParams[basket_size_id]);
 		for(nreg=0; nreg<nstock; nreg++)
 			bm->sp_basket[guild][nreg] = (int)(basketTAC_FPSi[nreg]);
 
@@ -1481,7 +1477,7 @@ void sp_basketFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
             quit ( "sp_basketFunction - species is not found %s - %s\n", strPtr, str );
     }
 
-    counter = ( int ) ( bm->SP_prms[speciesIndex][basket_size_id] );
+    counter = ( int ) ( FunctGroupArray[speciesIndex].speciesParams[basket_size_id] );
     readArray ( &values, counter, valueStr, fp, integer_check, str );
 
     for ( nreg=0; nreg<counter; nreg++ )

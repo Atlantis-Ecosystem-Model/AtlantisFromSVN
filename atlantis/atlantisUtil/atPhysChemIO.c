@@ -19,10 +19,6 @@
 #include <netcdf.h>
 #include <atmanage.h>
 
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
 
 void addPhyioChemTracer(MSEBoxModel *bm, FILE *llogfp, int index, char *name, int *tracerIndex, int flux, int tol, int biol)
 {

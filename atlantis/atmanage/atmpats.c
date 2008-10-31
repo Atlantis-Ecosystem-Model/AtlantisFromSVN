@@ -31,10 +31,6 @@
 #include <attime.h>
 #include <atlog.h>
 #include "atmanage.h"
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
 #include "atmanageParamIO.h"
 
 /* Basic MPA list setup *************************************************************/
@@ -43,7 +39,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	int fisheryIndex;
 	char str[50];
 
-	int index, speciesIndex;
+	int index, speciesIndex, flagF;
 	int nfleets = bm->K_num_fisheries;
 	int ncells = bm->nbox;
 	int nfished = bm->K_num_fished_sp;
@@ -73,10 +69,21 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	{
 		FPTYPE *values = 0;
 		sprintf(str, "MPA%s", getFisheryName(bm, fisheryIndex));
-		readkeyprm_darray_checked(infile, proportion_check, str, &values, &ncells, bm->nbox);
+		flagF = 0;
+		for(index=0; index<bm->K_num_impacted_sp; index++){
+			flagF += (int)(bm->SP_FISHERYprms[index][fisheryIndex][flagF_id]);
+		}
+		if(flagF > 0)
+			readkeyprm_darray_checked(infile, no_checking, str, &values, &ncells, bm->nbox);
+		else
+			readkeyprm_darray_checked(infile, proportion_check, str, &values, &ncells, bm->nbox);
+
+		printf("str = %s\n", str);
 		for(b=0; b<bm->nbox; b++){
 			/* Zoning for each box per fishery */
 			bm->MPA[b][fisheryIndex] = values[b];
+			if(values[b] > 0)
+				warn("MAP value for %s in box %d > 1.0 (this is ok if *fishing the line*, but otherwise may want to reset <= 1.0)\n", getFisheryName(bm, fisheryIndex), b);
 		}
 		free(values);
 	}

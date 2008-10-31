@@ -1,19 +1,19 @@
 /***********************************************************************************//**
 
     File:           atfisheriests.c
-    
+
     Created:        Sat Dec 30 12:02:20 EST 1995
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines dealing with point sources/sinks
 		    for use by numerical models
-    
+
     Arguments:      See routines below
 
     Returns:        See below
-    
+
     Revisions:      28/9/2005 Created using pointsourcesink.c
 
 ****************************************************************************************/
@@ -32,10 +32,10 @@
  *	(with the minimum number of digits needed).
  *	Here, S is a string (which must not contain whitespace),
  *	N is an integer and X, Y, Z and A are floating point numbers.
- * 
+ *
  *	This routine depends on the existence of a global variable:
  *	verbose -   Sets level of messages printed
- * 
+ *
 \begin{verbatim
 # Number of fisheries time series (supposed to be one per box)
 nfishts     N
@@ -47,7 +47,7 @@ fishtsnn.name    S
 # Location ( x y )
 fishtsnn.location X Y
 
-# Box_location 
+# Box_location
 fishtsnn.boxid B
 
 # Data - the next line is a time series definition
@@ -55,7 +55,7 @@ fishtsnn.boxid B
 # below assumes that the data is in an ascii or netCDF file.
 fishtsnn.data  filename
 \end{verbatim}
- * 
+ *
  *	Input variables and parameters:
  *	@input name:		Name of ascii file containing list of fisheries time series
  *	@input tsname:		Name of times series (catch or effort) being read
@@ -71,7 +71,7 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
 	int typts = 0;
     FisheryTimeSeries *fts = NULL;
     int i = 0;
-    
+
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
         quit("read%sTimeSeries: Can't open %s\n", tsname, name);
@@ -87,11 +87,11 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
 	/* Get the type of time series */
 	sprintf(keyn, "type%sts",tsname);
     readkeyprm_i(fp,keyn,&typts);
-    
+
     /* Allocate memory for list of time series */
     if( (fts=(FisheryTimeSeries *)malloc(nnts*sizeof(FisheryTimeSeries))) == NULL )
         quit("read%sTimeSeries: Can't allocate memory for %s time series list\n", tsname);
-    
+
     /* Read each fisheries time series input */
     for(i=0; i<nnts; i++) {
         char key[MAXLINELEN];
@@ -100,9 +100,9 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
 		/* Location */
         sprintf(key,"%sts%d.location",tsname,i);
 		readkeyprm_s(fp,key,buf);
-		if( sscanf(buf,"%e %e %d",&fts[i].x,&fts[i].y,&fts[i].b) != 3 )
+		if( sscanf(buf,"%lf %lf %d",&fts[i].x,&fts[i].y,&fts[i].b) != 3 )
 			quit("Incorrect information specified for %s, need x y box format", key);
-		
+
 		/* Data */
         sprintf(key,"%sts%d.data",tsname,i);
 
@@ -128,7 +128,7 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
 
     /* Close the file */
     fclose(fp);
-    
+
     /* Store pointer to list of point source/sinks */
     *ts = fts;
     *nts = nnts;
@@ -138,7 +138,7 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
 }
 
 /**************************************************************************//**
- *	Free Fishery TS 
+ *	Free Fishery TS
  *****************************************************************************/
 void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts)
 {
@@ -156,20 +156,21 @@ void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts)
 }
 
 /**************************************************************************//**
- *	Routine to recalculate CatchTS_agedistrib and DiscardTS_agedistrib when 
+ *	Routine to recalculate CatchTS_agedistrib and DiscardTS_agedistrib when
  *	age classes are exhausted or reintroduced.
  *
- *	Essentially compact the distribution onto top most age class with any 
- *	individuals left. Reset discarding of this top age class to be fished 
- *	to that of more preferable age class under original distribution 
- *	(to reflect changing size preferences).  
+ *	Essentially compact the distribution onto top most age class with any
+ *	individuals left. Reset discarding of this top age class to be fished
+ *	to that of more preferable age class under original distribution
+ *	(to reflect changing size preferences).
 ******************************************************************************/
 void Recalc_TsDistrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp)
 {
 	int ij = 0, ncum = 0, do_debug = 0;
 	int fishery_id = 0;
-	int flagimposecatch = (int)(bm->SP_prms[sp][flagimpose_id]);
+	int flagimposecatch = (int)(FunctGroupArray[sp].speciesParams[flagimpose_id]);
 	FPTYPE cumtot = 0, sumtotc = 0, sumtotd = 0;
+
 
 	if((bm->which_check == sp) && (bm->debug == debug_fishing)){
 		do_debug = 1;
@@ -209,7 +210,7 @@ void Recalc_TsDistrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FI
 		}
 	} else {
 	/* Expanding the distribution - so use original distribution and squeeze it top down in case
-		some ages still depleted 
+		some ages still depleted
 	*/
 		cumtot = 0;
 		ncum = 0;
@@ -251,7 +252,7 @@ void Recalc_TsDistrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FI
 		}
 
 		if(do_debug){
-			fprintf(llogfp,"Time: %e, %s-%d new_catchTSdistrib: %e\n", 
+			fprintf(llogfp,"Time: %e, %s-%d new_catchTSdistrib: %e\n",
 				bm->dayt, bm->spNAME[sp], ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
 		}
 	}
@@ -271,7 +272,7 @@ void Recalc_TsDistrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FI
 				bm->CatchTS_agedistrib[fishery_id][sp][ij] = bm->CatchTS_agedistrib[0][sp][ij];
 				bm->DiscardTS_agedistrib[fishery_id][sp][ij] = bm->DiscardTS_agedistrib[0][sp][ij];
 			}
-		}		
+		}
 	}
 	return;
 }

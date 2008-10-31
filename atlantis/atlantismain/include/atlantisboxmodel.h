@@ -94,6 +94,17 @@
 					12/05/2008 Bec Gorton
 					Added declarations of _isnan, _isfinite and isspace for linux.
 
+                    29/09/2008 Bec Gorton
+                    Removed the bm->sp_parms array. These are now stored in speciesParams and cohortSpeciesParams in the
+                    FunctGroup structure.
+                    Changed the parameters indices to be an enum that excluded the cohort dep parameters.
+                    These have been moved into a seperate cohort.
+
+                    19/10/2008 Bec Gorton
+                    Removed the bm->INVERT_PREYeatenGlobal and bm->INVERT_PREYeaten arrays. This data
+                    has been moved into the function group structured and resized to store habitat (WC, SED, EPI)
+                    data.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -798,7 +809,8 @@ find and replace everywhere
 #define sedentary_move 1
 #define weight_ddepend 2
 #define sticky_ddepend 3
-#define switch_ddepend 4
+#define no_move 4
+#define switch_ddepend 5
 
 /* Invertebrate spawning and aging ids */
 #define updatespawn_id 0
@@ -811,6 +823,11 @@ find and replace everywhere
 #define juvbiom_id 7
 
 #define invert_reprod_prm 8
+
+/* Invading species model ids */
+#define no_invader 0
+#define simple_invader 1
+#define complex_invader 2
 
 /******************************************************************************************
 Flux checking and global carry over of nutrient fluxes
@@ -1867,6 +1884,7 @@ Parameter IDS for parameter arrays
 /* changing conditions parameters */
 #define start_id 0
 #define period_id 1
+#define end_id 1
 #define selcurvechange_id 1
 #define thresh_mult_id 1
 #define mult_id 2
@@ -1987,7 +2005,7 @@ Parameter IDS for parameter arrays
 #define discards_ind_id 16
 #define gvp_ind_id 17
 #define rev_land_ind_id 18
-#define revenue_ind_id 19
+#define rev_effort_ind_id 19
 #define cost_ind_id 20				// equivalent of Rich's trip Cost
 #define boat_cash_ind_id 21			// equivalent of Rich's MP
 #define invest_return_ind_id 22
@@ -2033,25 +2051,28 @@ Parameter IDS for parameter arrays
 #define tot_cash_id 60
 #define tied_up_id 61
 #define mth_tiedup_id 62
-#define tol_debt_id 63
-#define last_pi_id 64				/* Previous years expected profitability */
-#define months_crippled_id 65		/* Number of months under crippling debt */
-#define cripples_lost_id 66			/* Number of extra cripples lost within the year */
-#define FCwgtscale_id 67
-#define flexweight_orig_id 68		/* So can restore flexweights once historical effort forcing period is over */
-#define choicebuffer_id 69			/* So can buffer effort reductions if catch exceeds expectations */
-#define lasttot_cash_id 70
-#define propbuyback_id 71
-#define fleet_thresh_id 72
-#define nboat_orig_id 73
-#define betarev_id 74
-#define minprob_id 75
-#define supp_cost_id 76				/* Cost of flexibly using gear type of choice */
-#define mgmt_cost_id 77
-#define hold_capacity_id 78			/* Capacity of hold of avaerge vessel in the subfleet */
+#define revenue_ind_id 63
+#define minrev_ind_id 64
+#define maxleased_Q_val_ind_id 65
+#define tol_debt_id 66
+#define last_pi_id 67				/* Previous years expected profitability */
+#define months_crippled_id 68		/* Number of months under crippling debt */
+#define cripples_lost_id 69			/* Number of extra cripples lost within the year */
+#define FCwgtscale_id 70
+#define flexweight_orig_id 71		/* So can restore flexweights once historical effort forcing period is over */
+#define choicebuffer_id 72			/* So can buffer effort reductions if catch exceeds expectations */
+#define lasttot_cash_id 73
+#define propbuyback_id 74
+#define fleet_thresh_id 75
+#define nboat_orig_id 76
+#define betarev_id 77
+#define minprob_id 78
+#define supp_cost_id 79				/* Cost of flexibly using gear type of choice */
+#define mgmt_cost_id 80
+#define hold_capacity_id 81			/* Capacity of hold of avaerge vessel in the subfleet */
 
-#define K_sub_fleet_params 79
-#define K_sub_fleet_reporting 63	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
+#define K_sub_fleet_params 82
+#define K_sub_fleet_reporting 66	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
 
 #define K_ecolharvest_indicators 9
 
@@ -2128,8 +2149,10 @@ discards_id
 #define oldcatch_id 17
 #define oldquota_id 18
 #define cummonthcatch_id 19
+#define newleased_id 20				/* Quota leased in since last lease price calculation */
+#define oldleased_id 21				/* So can track what is leased in since last lease price calculation */
 
-#define K_num_sp_econ_prms 20
+#define K_num_sp_econ_prms 22
 
 /* Black book ids */
 #define expect_id 0
@@ -2145,142 +2168,151 @@ discards_id
 /******* Ecological parameter IDs *******/
 
 /* id numbers for parameters, groups and properties */
-#define active_id 0
-#define AgeClassSize_id 1
-#define age_mat_id 2
-#define	BHalpha_id 3
-#define BHbeta_id 4
-#define Bcov_juv_id 5
-#define Bcov_ad_id 6
-#define catcheater_id 7
-#define ddepend_move_id 8
-#define E1_id 9
-#define E2_id 10
-#define E3_id 11
-#define flag_id 12
-#define flagactive_id 13
-#define flagdem_id 14
-#define fisheater_id 15
-#define flagrecruit_id 16
-#define FDMort_id 17
-#define FDG_id 18
-#define FDL_id 19
-#define FSBDR_id 20
-#define FSP_id 21
-#define habitat_dependent_id 22
-#define hta_id 23
-#define htb_id 24
-#define KA_id 25
-#define KB_id 26
-#define Kcov_juv_id 27
-#define Kcov_ad_id 28
-#define KDENR_id 29
-#define KDEP_id 30
-#define KL_id 31
-#define KLP_id 32
-#define KSPA_id 33
-#define KST_id 34
-#define KWSR_id 35
-#define KWRR_id 36
-#define KU_id 37
-#define KUP_id 38
-#define Ktmp_id 39
-#define log_mult_id 40
-#define mL_id 41
-#define mQ_id 42
-#define PP_id 43
-#define pR_id 44
-#define recover_mult_id 45
-#define recover_start_id 46
-#define Speed_id 47
-#define vla_id 48
-#define vlb_id 49
-#define predcase_id 50
-#define mQ_T15_id 51
-#define mL_T15_id 52
-#define vla_T15_id 53
-#define Time_Spawn_id 54
-#define Recruit_Period_id 55
-#define Recruit_Time_id 56
-#define li_a_id 57
-#define li_b_id 58
-#define flagfish_id 59
-#define access_thru_wc_id 60
-#define	assess_flag_id 61
-#define assess_bootstrap_id 62
-#define assess_nat_mort_id 63
-#define flag_prod_model_id 64
-#define top_pcnt_id 65
-#define bot_pcnt_id 66
-#define flagtempsensitive_id 67
-#define temp_influence_id 68
-#define Ralpha_id 69
-#define Rbeta_id 70
-#define FDGDL_id 71
-#define FDGDR_id 72
-#define flagseperate_id 73
-#define min_move_temp_id 75
-#define max_move_temp_id 76
-#define min_spawn_temp_id 77
-#define max_spawn_temp_id 78
-#define num_migrate_id 79
-#define need_update_id 80
-#define E4_id 81
-#define PBscale_id 82
-#define BBscale_id 83
-#define flagq10eff_id 84
-#define flaglocalrecruit_id 85
-#define flagbearlive_id 86
-#define flagmother_id 87
-#define E1orig_id 88
-#define E2orig_id 89
-#define E3orig_id 90
-#define E4orig_id 91
-#define ismammal_id 92
-#define isbird_id 93
-#define isfish_id 94
-#define isshark_id 95
-#define isepiben_id 96
-#define flagplankfish_id 97
-#define numstock_id 98
-#define stockstruct_type_id 99
-#define hstockstruct_id 100
-#define vstockstruct_id 101
-#define basket_size_id 102
-#define envforce_id 103
-#define feed_while_spawn_id 104
-#define spawn_period_id 105
-#define jmL_id 106
-#define jmQ_id 107
-#define jmL_T15_id 108
-#define jmQ_T15_id 109
-#define tsrecruit_id 110
-#define need_recupdate_id 111
-#define need_matupdate_id 112
-#define firstrecday_id 113
-#define flagrecpeak_id 114
-#define flagimpose_id 115
-#define basketSP_id 116
-#define tier_id 117
-#define coType_id 118
-#define isbiogenhab_id 119
-#define Age50pcntV_id 120
-#define Age95pcntV_id 121
-#define regionalSP_id 122
-#define co_sp_id 123
-#define co_sp2_id 124
-#define calcupdate_date_id 125
-#define spawn_now_id 126
-#define TACorig_id 127
-#define BrefA_id 128
-#define BrefB_id 129
-#define BrefC_id 130
-#define BrefD_id 131
-#define Blim_id 132
-#define primary_fishery_id 133			/* Main fishery targeting a group - for use in assessment code */
+typedef enum {
+ active_id ,
+ AgeClassSize_id ,
+ age_mat_id ,
+ BHalpha_id ,
+ BHbeta_id ,
+ Bcov_juv_id ,
+ Bcov_ad_id ,
+ catcheater_id ,
+ ddepend_move_id ,
+ E1_id ,
+ E2_id ,
+ E3_id ,
+ flag_id ,
+ flagactive_id ,
+ flagdem_id ,
+ fisheater_id ,
+ flagrecruit_id ,
+ FDMort_id ,
+ FDG_id ,
+ FDL_id ,
+ FSBDR_id ,
+ FSP_id ,
+ habitat_dependent_id ,
+ hta_id ,
+ htb_id ,
+ KA_id ,
+ KB_id ,
+ Kcov_juv_id ,
+ Kcov_ad_id ,
+ KDENR_id ,
+ KDEP_id ,
+ KL_id ,
+ KLP_id ,
+ KSPA_id ,
+ KST_id ,
+ KWSR_id ,
+ KWRR_id ,
+ KU_id ,
+ KUP_id ,
+ Ktmp_id ,
+ log_mult_id ,
+ PP_id ,
+ pR_id ,
+ recover_mult_id ,
+ recover_start_id ,
+ Speed_id ,
+ vla_id ,
+ vlb_id ,
+ predcase_id ,
+ vla_T15_id ,
+ Recruit_Period_id ,
+ Recruit_Time_id ,
+ li_a_id ,
+ li_b_id ,
+ flagfish_id ,
+ access_thru_wc_id ,
+   assess_flag_id ,
+ assess_bootstrap_id ,
+ assess_nat_mort_id ,
+ flag_prod_model_id ,
+ top_pcnt_id ,
+ bot_pcnt_id ,
+ flagtempsensitive_id ,
+ temp_influence_id ,
+ Ralpha_id ,
+ Rbeta_id ,
+ FDGDL_id ,
+ FDGDR_id ,
+ flagseperate_id ,
+ min_move_temp_id ,
+ max_move_temp_id ,
+ min_spawn_temp_id ,
+ max_spawn_temp_id ,
+ need_update_id ,
+ E4_id ,
+ PBscale_id ,
+ BBscale_id ,
+ flagq10eff_id ,
+ flaglocalrecruit_id ,
+ flagbearlive_id ,
+ flagmother_id ,
+ E1orig_id ,
+ E2orig_id ,
+ E3orig_id ,
+ E4orig_id ,
+ ismammal_id ,
+ isbird_id ,
+ isfish_id ,
+ isshark_id ,
+ isepiben_id ,
+ flagplankfish_id ,
+ numstock_id ,
+ stockstruct_type_id ,
+ hstockstruct_id ,
+ vstockstruct_id ,
+ basket_size_id ,
+ envforce_id ,
+ feed_while_spawn_id ,
+ spawn_period_id ,
+ tsrecruit_id ,
+ need_recupdate_id ,
+ need_matupdate_id ,
+ firstrecday_id ,
+ flagrecpeak_id ,
+ flagimpose_id ,
+ basketSP_id ,
+ tier_id ,
+ coType_id ,
+ isbiogenhab_id ,
+ Age50pcntV_id ,
+ Age95pcntV_id ,
+ regionalSP_id ,
+ co_sp_id ,
+ co_sp2_id ,
+ calcupdate_date_id ,
+ spawn_now_id ,
+ TACorig_id ,
+ BrefA_id ,
+ BrefB_id ,
+ BrefC_id ,
+ BrefD_id ,
+ Blim_id ,
+ primary_fishery_id            /* Main fishery targeting a group - for use in assessment code */
+} SPECIES_PARAMS;
 
 
-#define tot_prms 134 // total params
+typedef enum {
+    mQ_T15_id,
+    mL_T15_id,
+    jmL_T15_id,
+    jmQ_T15_id,
+    mL_id ,
+ 	mQ_id ,
+    jmL_id,
+    jmQ_id,
+    num_migrate_id,
+    Time_Spawn_id ,
+     Time_Age_id
+
+} COHORT_SPECIES_PARAMS;
+
+//#define tot_prms 134 // total params
+#define tot_prms 123 // total params
+#define cohortDepParams 11
 
 
 /******* Management model indices *******/
@@ -3482,7 +3514,7 @@ typedef struct
 	int p_BMDsplit;			/**< Flag indicating whether to use lumped ontogentic diet connections or large pSPeat
 							   array when BMD is the prey */
 
-	FPTYPE **SP_prms;		/* Array of species specific parameters */
+	//FPTYPE **SP_prms;		/* Array of species specific parameters */
 	int	num_active_funcGroups;
 
 	FPTYPE ***stock_struct_prop;  /**< Array of proportional stock structure (here so fisheries code can
@@ -3493,10 +3525,10 @@ typedef struct
 							   (for finer scale ontogentic shifts in prey availability) */
 	FPTYPE ****pSPFCeat;	/**< Array of availability of catch as prey */
 	FPTYPE ****pSPVERTeat;	/**< Array of diet availabilty to vertebrates */
-	FPTYPE *INVERT_PREYeaten; /**< Array of consumed invertebrates in latest time-step */
-	FPTYPE **INVERT_PREYeatenGlobal; /**< Array of consumed invertebrates carried through
-										adaptive time-steps for those groups that only
-										act on it_count == 1 (from variable speed splitting) */
+//	FPTYPE *INVERT_PREYeaten; /**< Array of consumed invertebrates in latest time-step */
+//	FPTYPE **INVERT_PREYeatenGlobal; /**< Array of consumed invertebrates carried through
+//										adaptive time-steps for those groups that only
+//										act on it_count == 1 (from variable speed splitting) */
 
 	FPTYPE **VERT_PREYeaten;	 /* Array of consumed vertebrates in latest time-step */
 	//FPTYPE ***distribINVERT;	 /* Array of invertebrate distributions in each quarter */
@@ -3548,6 +3580,30 @@ typedef struct
 	char **spNAME;			    /**< Array of species names (as strings so meaningful codes
 								   output in error and log messages) */
 
+	/*@}*/
+
+	/**@name
+	 * Invading species parameters and flags
+	 */
+	/*@{*/
+
+	int invading_sp_model;		/**< Invading species model */
+	int InvaderIndex;			/**< Invading species guild index */
+	int minInvaderAge;			/**< Minimum cohort entering as invading species */
+	int maxInvaderAge;			/**< Maximum cohort entering as invading species */
+	int InvaderEntryBox;		/**< Entry box for invading species */
+	double InvaderStartDay;		/**< Day invading species enters the system */
+	double InvaderEndDay;		/**< Day invading species stops entering the system */
+	double InvaderSatDay;		/**< Day when entire area is covered with invading species */
+	double InvaderScalar;		/**< Increase per year of invading species */
+	double InvaderSpeed;		/**< Speed of spread of invading species */
+	double InvaderMinDepth;		/**< Minimum depth invading species tolerates */
+	double InvaderMaxDepth;		/**< Maximum depth invading species tolerates */
+
+	int Invadendt;				/**< Number of entries in InvadeArray */
+	int InvaderPID;				/**< Invading species tracer index */
+	double Invadedt;			/**< Number of days marking time between invading species spreading distribution snapshots */
+	double **InvadeArray;		/**< Array mapping invading species spread */
 
 	/*@}*/
 
@@ -4207,6 +4263,7 @@ void    transfer_sed(SedModel *sm, int src_k, int dst_k, FPTYPE a);
 void    vertgeom(MSEBoxModel *bm, FILE *llogfp);
 
 /* Migration prototypes */
+void    InvadingSpecies(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
 void    Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
 void	Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
 
@@ -4230,7 +4287,8 @@ void	Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 
 
 
-void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int cohort, FPTYPE sp,
+
+void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPTYPE sp,
          FPTYPE C_sp, FPTYPE mum_sp, FPTYPE KL_sp, FPTYPE KU_sp,
          FPTYPE vl_sp, FPTYPE ht_sp, FPTYPE E1_sp, FPTYPE E2_sp, FPTYPE EDL_sp,
          FPTYPE EDR_sp, FPTYPE KDEP_sp, int sp_feed_while_spawn, int sp_spawn_now,
@@ -4254,6 +4312,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 void    TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
 			int clayer, FPTYPE midpoint, int flagmodel, FPTYPE *ansH2Otemp, FILE *llogfp);
 void	TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp);
+
+
 void	Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp);
 void	Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp);
 void    Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE SC, FPTYPE RC,
@@ -4346,11 +4406,11 @@ void    freeEconomic(MSEBoxModel *bm);
 void    freeFishery(MSEBoxModel *bm);
 void    modelshutdown(MSEBoxModel *bm);
 
-void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int cohort, FPTYPE SP, FPTYPE E_SP,
+
+void Invert_Activities(MSEBoxModel *bm, FILE *llogfp,  int guild, int cohort, FPTYPE SP, FPTYPE E_SP,
                        FPTYPE EDL_SP, FPTYPE EDR_SP, FPTYPE bact_DL, FPTYPE bact_DR,
                        FPTYPE sedbact_DL, FPTYPE sedbact_DR, FPTYPE PB_scale, FPTYPE BB_scale,
                        FPTYPE mL_other, FPTYPE FDL_SP,
                        FPTYPE DL, FPTYPE DR, FPTYPE DLsed, FPTYPE DRsed, FPTYPE **spPREYinfo,
                        FPTYPE **spGRAZEinfo, FPTYPE KDEP_sp);
-
 

@@ -1,5 +1,5 @@
 include ../Makefile.inc
-WARN +=-Werror
+#WARN +=-Werror
 
 OBJECTS = cfft.o colourtable.o contour.o datafile.o decay.o dfcoords.o \
 	dfeval.o diffusion.o drandom.o ellipt_coord.o geodetic.o \

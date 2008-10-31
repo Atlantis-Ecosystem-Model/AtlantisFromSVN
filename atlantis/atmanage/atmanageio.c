@@ -101,7 +101,7 @@ FILE * initAnnCatchFile(MSEBoxModel *bm)
 	/* Species caught name */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		spid = bm->SPid[sp];
-		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 		if(flag_sp)
 			fprintf(fid," %s", bm->spNAME[spid]);
 	}
@@ -109,7 +109,7 @@ FILE * initAnnCatchFile(MSEBoxModel *bm)
 	/* Repeat species caught name for record of actual catch in ts files */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		spid = bm->SPid[sp];
-		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 		if(flag_sp)
 			fprintf(fid," TsAct%s", bm->spNAME[spid]);
 	}
@@ -140,7 +140,7 @@ FILE * initAnnRecCatchFile(MSEBoxModel *bm)
 	/* Species caught name */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		spid = bm->SPid[sp];
-		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 		if(flag_sp)
 			fprintf(fid," %s", bm->spNAME[spid]);
 	}
@@ -171,7 +171,7 @@ FILE * initAnnDiscardFile(MSEBoxModel *bm)
 	/* Species caught name */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		spid = bm->SPid[sp];
-		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 		if(flag_sp)
 			fprintf(fid," %s", bm->spNAME[spid]);
 	}
@@ -202,7 +202,7 @@ FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm)
 	/* Species caught name */
 	for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
 		spid = bm->SPid[sp];
-		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 		if(flag_sp)
 			fprintf(fid," %s", bm->spNAME[spid]);
 	}
@@ -261,7 +261,7 @@ FILE * initAnnTACFile(MSEBoxModel *bm)
 	/* Species caught name */
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		spid = bm->SPid[sp];
-		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 		if(flag_sp)
 			fprintf(fid," %s", bm->spNAME[spid]);
 	}
@@ -289,7 +289,7 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 	/* Write catch values */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		spid = bm->SPid[sp];
-		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 		if(flag_sp){
 			fprintf(fid," %f", CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne);
 		}
@@ -298,7 +298,7 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 	/* Write actual catch values from ts files */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		spid = bm->SPid[sp];
-		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 		if(flag_sp)
 			fprintf(fid," %f", CatchSum[sp][tsactcatch_id] * bm->X_CN * mg_2_tonne);
 	}
@@ -307,7 +307,7 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 	/* Write discard values */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		spid = bm->SPid[sp];
-		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 		if(flag_sp)
 			fprintf(fid2," %f", CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
 	}
@@ -317,7 +317,7 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 	/* Write recreational fisheries catches */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		spid = bm->SPid[sp];
-		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 		if(flag_sp)
 			fprintf(fid3," %f", bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne);
 	}
@@ -340,7 +340,7 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 		fprintf(fid,"%e %s", bm->dayt, bm->fisheryNAME[fishery_id]);
 		for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
 			spid = bm->SPid[sp];
-			flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+			flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 			if(flag_sp){
 				if(fishery_id != recfish_id){
 					catch_2_print = bm->TotCumCatch[sp][fishery_id] * bm->X_CN * mg_2_tonne;
@@ -395,7 +395,7 @@ void writeAnnTAC(FILE *fid, MSEBoxModel *bm)
 	/* Write TAC values */
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		spid = bm->SPid[sp];
-		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
 		if(flag_sp){
 			totTAC = 0;
 			for(nf=0; nf<bm->K_num_fisheries; nf++){

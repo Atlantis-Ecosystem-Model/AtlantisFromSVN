@@ -1,5 +1,5 @@
 /**************************************************************************//**
-\file 
+\file
 \brief C file for running the log writing routines for Atlantis ecosystem model
 
     File:		atbiomessage.c
@@ -38,7 +38,7 @@
 
 
 /**************************************************************************//**
- *	Starvation Notice 
+ *	Starvation Notice
  *	when vertebrate getting insufficient food to cover maintence costs
  *	This routine totals up the numbers in each cohort for each vertebrate group.
  *
@@ -47,7 +47,7 @@
  *   FILE:      log file
  *****************************************************************************/
 void  Starve_Notice(MSEBoxModel *bm, FILE *llogfp) {
- 
+
     int ij, k, starve_now;
 
     if (!bm->flagstarve)
@@ -95,7 +95,7 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
 
     if (verbose > 0)
         printf("Doing TotalAbundance\n");
-        
+
     if (call_type < -1)
         bm->coming_to_end = 1;
     else
@@ -121,13 +121,13 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
 
         /* Add in migrators if they exist */
         if (!call_type) {
-        	
+
         	/* Vertebrates */
             for (sp=0; sp<nvertsp; sp++) {
                 spmigin = 0;
-                if (bm->SP_prms[sp][num_migrate_id] > 0)
+                if (FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id] > 0)
                     spmigin = 1;
-	
+
                 for (n=0; n<ncohorts; n++) {
                     for (ij=0; ij<3; ij++) {
                         if (spmigin) {
@@ -138,13 +138,13 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                     }
                 }
             }
-            
+
             for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
                 if (FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isVerticalMigrator == TRUE) {
                     for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
                         if (FunctGroupArray[fgIndex].sp_geo_move == FALSE)
                             continue;
-                            
+
                         for (k=0; k<3; k++) {
                             bm->totbiom[fgIndex] += Migration[fgIndex][k][cohort][DEN_id];
 
@@ -155,7 +155,7 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
             }
         }
 
-		
+
 		/** Work out the total biomass in the model domain for all groups, the biomass
         per box for the groups targeted by fisheries and the ecological indicators **/
 
@@ -171,18 +171,21 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
             nreg = bm->regID[ij];
             if ((!call_type && bm->boxes[ij].type != BOUNDARY) || (call_type && ij == bm->current_box)) {
                 for (k=0; k<bm->boxes[ij].nz; k++) {
-                    
+
                      for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-              
+
                          switch(FunctGroupArray[sp].groupType){
                                 case AGE_STRUCTURED:
                                     for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
                                         sn = FunctGroupArray[sp].structNTracers[n];
                                         rn = FunctGroupArray[sp].resNTracers[n];
                                         den = FunctGroupArray[sp].NumsTracers[n];
-                                        
+
+
+                                        //fprintf(llogfp, "%d, %d, bm->boxes[%d].tr[%d][den] = %.20e\n", sp, den, ij, k,  bm->boxes[ij].tr[k][den]);
+
                                         biomass = (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
-                                        
+
                                         bm->totbiom[sp] += biomass;
                                         tot_SSB[sp] += bm->FSPB[sp][n]*biomass;
                                         bm->reg_prop[sp][nreg] += biomass;
@@ -192,7 +195,7 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                                     for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
                                         pid = FunctGroupArray[sp].totNTracers[n];
                                         biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-                                        
+
                                         bm->totbiom[sp] += biomass;
                                         bm->reg_prop[sp][nreg] += biomass;
                                     }
@@ -201,83 +204,15 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                                     pid = FunctGroupArray[sp].totNTracers[0];
                                     if(sp != DRguild_id && sp != DLguild_id){
                                         biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-                                    
+
                                         bm->totbiom[sp] += biomass;
                                         bm->reg_prop[sp][nreg] += biomass;
                                     }
                                     break;
                          }
                      }
-                
-                               
-                                
-                                    
-                                    
-//                    for (sp=0; sp<nvertsp; sp++) {  /* Vertebrates */
-//                        if (bm->SP_prms[sp][flag_id]) {
-//                            for (n=0; n<ncohorts; n++) {
-//                               
-//								sn = FunctGroupArray[sp].structNTracers[n];
-//								rn = FunctGroupArray[sp].resNTracers[n];
-//								den = FunctGroupArray[sp].NumsTracers[n];
-//                                bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
-//                                tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den]);
-//                                bm->reg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
-//                               
-//                            }
-//                        }
-//                    }
-//                    for (n=0; n<aCEP_id; n++) {	 /* Pelagic Invertebrates */
-//                        pid = bm->PREYid[n];
-//                        sid = 2*nvertsp + n;
-//                        nid = bm->SPnid2guild[sid];
-//                        bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                        bm->reg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                    }
-//                    pid = bm->PREYid[PS_id];
-//                    bm->totbiom[PSguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                    bm->reg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//                    pid = bm->PREYid[DF_id];
-//                    bm->totbiom[DFguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                    bm->reg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//                    pid = bm->PREYid[PB_id];
-//                    bm->totbiom[PBguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                    bm->reg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//                    flag_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-//                    if (flag_sp) {
-//                        pid = bm->PREYid[jCEP_id];
-//                        bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                        bm->reg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                    }
-//
-//                    flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
-//                    if (flag_sp) {
-//                        pid = bm->PREYid[aCEP_id];
-//                        bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                        bm->reg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                    }
-//
-//                    flag_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
-//                    if (flag_sp) {
-//                        pid = bm->PREYid[jPWN_id];
-//                        bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                        bm->reg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                    }
-//
-//                    flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
-//                    if (flag_sp) {
-//                        pid = bm->PREYid[aPWN_id];
-//                        bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                        bm->reg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                    }
-//
-//                    pid = bm->PREYid[DC_id];			/* Discards from fisheries */
-//                    bm->totbiom[DCguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//                    bm->reg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
+
+
                     pid = NH3_i;			/* Water column DIN - use hardwired references as above and
 										beyond dynamic numbers used for prey elsewhere in the code */
                     nid = bm->DIN_id;
@@ -290,10 +225,10 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                     bm->reg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
                 }
-                
+
                 for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
                     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-              
+
                      switch(FunctGroupArray[sp].groupType){
                             case AGE_STRUCTURED:
                                 /* Do nothing  - this is not yet supported.*/
@@ -306,18 +241,18 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
 									pid = FunctGroupArray[sp].totNTracers[0];
 									/* Calculate the biomass of this group in this cell */
 									biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
-	                                                                
+
 									bm->totbiom[sp] += biomass;
 									bm->reg_prop[sp][nreg] += biomass;
 								}
 
                                 break;
-                      
-                    }                    
+
+                    }
                 }
-            }     
+            }
                /* The eipbenthic layer */
-           for(sp = 0; sp < bm->K_num_tot_sp; sp++){          
+           for(sp = 0; sp < bm->K_num_tot_sp; sp++){
                  switch(FunctGroupArray[sp].groupType){
                         case AGE_STRUCTURED:
                             /* Do nothing  - this is not yet supported.*/
@@ -332,16 +267,16 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                                 biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
                             else
                                 biomass = 0.0;
-                            
+
                             bm->totbiom[sp] += biomass;
                             bm->reg_prop[sp][nreg] += biomass;
-                                
+
                             break;
-                  
-                }                    
-            }     
-            
-//            
+
+                }
+            }
+
+//
 //                for (k=0; k<bm->boxes[ij].sm.nz; k++) {
 //                    for (n=BO_id; n<BG_id; n++) {			/* Benthic Invertebrates */
 //                        pid = bm->PREYid[n];
@@ -386,7 +321,7 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                 for (k=0; k<MBcover_id+1; k++) {
                     sid = cover2guild[k];
                     pid = COVERid[k];
-                    flag_sp = (int)(bm->SP_prms[sid][flag_id]);
+                    flag_sp = (int)(FunctGroupArray[sid].speciesParams[flag_id]);
                     if (flag_sp)
                         coverindx += bm->boxes[ij].epi[pid];
                 }
@@ -400,8 +335,8 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                 */
             }
         }
-       
-     
+
+
         //output1DArray(llogfp, bm->totbiom, bm->K_num_tot_sp+1, "- after tracers added bm->totbiom");
 
         /* Only update the other arrays if a global call not a local debugging call */
@@ -453,7 +388,7 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
             }
         }
 
-            
+
         /* If annual call write to Biom.txt file */
         if (flagstockout == 2) {
             Write_VirginBiom(bm);
@@ -466,7 +401,7 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
 
             for (sp=0; sp<totnum; sp++) {
                 if (sp<DLguild_id)
-                    flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+                    flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
                 else
                     flag_sp = 1;
                 if ((sp < DLsedguild_id || sp > jPWNguild_id) && flag_sp) {
@@ -486,10 +421,10 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                 }
             }
         }
-        
+
         if (flagstockout)
             Check_Gape(bm,llogfp);
-            
+
         if (!call_type) {
             for (sp=0; sp<nvertsp; sp++) {
                 if ((bm->TofY == 0) && bm->flagday) {
@@ -506,8 +441,7 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
             }
         }
     }
-    
-    
+
 
     return;
 }
@@ -518,7 +452,7 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
  *****************************************************************************/
 
 /**************************************************************************//**
- *	This writes out all the perfect knowledge overall biomass 
+ *	This writes out all the perfect knowledge overall biomass
  *	and indicator output
  *
  *****************************************************************************/
@@ -570,7 +504,7 @@ void Write_VirginBiom(MSEBoxModel *bm)
 }
 
 /**************************************************************************//**
- *	\brief Routines to initialise the v Biomass information file 
+ *	\brief Routines to initialise the v Biomass information file
  *
  *****************************************************************************/
 FILE * initVBiomFile(MSEBoxModel *bm)
@@ -594,7 +528,7 @@ FILE * initVBiomFile(MSEBoxModel *bm)
     /* Absolute values */
     for (sp=0; sp<totnum; sp++) {
         if (sp<DLguild_id)
-            flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+            flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
         else
             flag_sp = 1;
         if ((sp < DLsedguild_id || sp > jPWNguild_id) && flag_sp) {
@@ -605,7 +539,7 @@ FILE * initVBiomFile(MSEBoxModel *bm)
     /* Relative values */
     for (sp=0; sp<totnum; sp++) {
         if (sp<DLguild_id)
-            flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+            flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
         else
             flag_sp = 1;
         if ((sp < DLsedguild_id || sp > jPWNguild_id) && flag_sp) {
@@ -626,10 +560,10 @@ FILE * initVBiomFile(MSEBoxModel *bm)
 
 
 /**************************************************************************//**
- *	\brief Routines to write data to the V Biomass information file 
+ *	\brief Routines to write data to the V Biomass information file
  *
  *****************************************************************************/
-void writeVBioms(FILE *fid, MSEBoxModel *bm) 
+void writeVBioms(FILE *fid, MSEBoxModel *bm)
 {
 
     int sp = 0, flag_sp = 0;
@@ -644,7 +578,7 @@ void writeVBioms(FILE *fid, MSEBoxModel *bm)
     /* Write absolute values */
     for (sp=0; sp<totnum; sp++) {
         if (sp<DLguild_id)
-            flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+            flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
         else
             flag_sp = 1;
 
@@ -656,7 +590,7 @@ void writeVBioms(FILE *fid, MSEBoxModel *bm)
     /* Write relative values */
     for (sp=0; sp<totnum; sp++) {
         if (sp<DLguild_id)
-            flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+            flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
         else
             flag_sp = 1;
 
@@ -680,7 +614,7 @@ void writeVBioms(FILE *fid, MSEBoxModel *bm)
 }
 
 /**************************************************************************//**
- *																			  
+ *
  *	\brief Routine to initialise the regional biomass file
  *
  *****************************************************************************/
@@ -705,7 +639,7 @@ FILE * initVBiomFileReg(MSEBoxModel *bm)
     /* Absolute values */
     for (sp=0; sp<totnum; sp++) {
         if (sp<DLguild_id)
-            flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+            flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
         else
             flag_sp = 1;
         if ((sp < DLsedguild_id || sp > jPWNguild_id) && flag_sp) {
@@ -716,7 +650,7 @@ FILE * initVBiomFileReg(MSEBoxModel *bm)
     /* Relative values */
     for (sp=0; sp<totnum; sp++) {
         if (sp<DLguild_id)
-            flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+            flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
         else
             flag_sp = 1;
         if ((sp < DLsedguild_id || sp > jPWNguild_id) && flag_sp) {
@@ -736,11 +670,11 @@ FILE * initVBiomFileReg(MSEBoxModel *bm)
 }
 
 /**************************************************************************//**
- *																			  
+ *
  *	\brief Routine to write out the data to the regional biomass file
  *
  *****************************************************************************/
-void writeVBiomsReg(FILE *fid, MSEBoxModel *bm) 
+void writeVBiomsReg(FILE *fid, MSEBoxModel *bm)
 {
 	int sp = 0, flag_sp = 0, nreg = 0;
     int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
@@ -759,7 +693,7 @@ void writeVBiomsReg(FILE *fid, MSEBoxModel *bm)
         /* Write absolute values */
         for (sp=0; sp<totnum; sp++) {
             if (sp<DLguild_id)
-                flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+                flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
             else
                 flag_sp = 1;
 
@@ -771,7 +705,7 @@ void writeVBiomsReg(FILE *fid, MSEBoxModel *bm)
         /* Write relative values */
         for (sp=0; sp<totnum; sp++) {
             if (sp<DLguild_id)
-                flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+                flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
             else
                 flag_sp = 1;
 
@@ -795,7 +729,7 @@ void writeVBiomsReg(FILE *fid, MSEBoxModel *bm)
 }
 
 /**************************************************************************//**
- *																			  
+ *
  *	\brief Routine to initialise the recruits per year files
  *
  *****************************************************************************/
@@ -819,9 +753,9 @@ FILE * initYOYFile(MSEBoxModel *bm)
 
     /* Active group names */
     for (sp=0; sp<totnum; sp++) {
-        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-            nstock = (int)(bm->SP_prms[sp][numstock_id]);
+            nstock = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
             for (stock=0; stock<nstock; stock++) {
                 /* Write stock */
                 fprintf(fid, " %s-%d", bm->spNAME[sp], stock);
@@ -834,11 +768,11 @@ FILE * initYOYFile(MSEBoxModel *bm)
     return(fid);
 }
 /**************************************************************************//**
- *																			  
+ *
  *	\brief Routine to write out the data to the recruits per year files
  *
  *****************************************************************************/
-void writeYOY(FILE *fid, MSEBoxModel *bm) 
+void writeYOY(FILE *fid, MSEBoxModel *bm)
 {
 	int sp = 0, flag_sp = 0, stock = 0, nstock = 0;
     int totnum = bm->K_num_vert_sp;
@@ -850,9 +784,9 @@ void writeYOY(FILE *fid, MSEBoxModel *bm)
     fprintf(fid,"%e", bm->dayt);
 
     for (sp=0; sp<totnum; sp++) {
-        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-            nstock = (int)(bm->SP_prms[sp][numstock_id]);
+            nstock = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
             for (stock=0; stock<nstock; stock++) {
                 /* Write YOY values */
                 fprintf(fid," %f", tot_yoy[sp][stock] * bm->X_CN * mg_2_tonne);
@@ -865,7 +799,7 @@ void writeYOY(FILE *fid, MSEBoxModel *bm)
 }
 
 /**************************************************************************//**
- *																			  
+ *
  *	\brief Routine to initialise the spawning stock files
  *
  *****************************************************************************/
@@ -889,7 +823,7 @@ FILE * initSSBFile(MSEBoxModel *bm)
 
     /* Active group names */
     for (sp=0; sp<totnum; sp++) {
-        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
             fprintf(fid, " %s", bm->spNAME[sp]);
         }
@@ -902,11 +836,11 @@ FILE * initSSBFile(MSEBoxModel *bm)
 
 
 /**************************************************************************//**
- *																			  
+ *
  *	\brief Routine to write out the data to the spawning stock files
  *
  *****************************************************************************/
-void writeSSB(FILE *fid, MSEBoxModel *bm) 
+void writeSSB(FILE *fid, MSEBoxModel *bm)
 {
     int sp = 0, flag_sp = 0;
     int totnum = bm->K_num_vert_sp;
@@ -919,9 +853,137 @@ void writeSSB(FILE *fid, MSEBoxModel *bm)
 
     for (sp=0; sp<totnum; sp++) {
         /* Write SSB values */
-        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
             fprintf(fid," %f", tot_SSB[sp] * bm->X_CN * mg_2_tonne);
+        }
+    }
+    fprintf(fid,"\n");
+
+    return;
+}
+/**************************************************************************//**
+ *
+ *	\brief This routine calls routines to output mortality arrays
+ *
+ *****************************************************************************/
+void OutputMortEst(MSEBoxModel *bm, FILE *llogfp)
+{
+	static FILE *mortfp = NULL;
+
+   /* Spawning stock biomass for vertebrates */
+    if ( !mortfp )
+        mortfp = initMortEstFile(bm);
+
+	writeMort(mortfp, bm);
+
+	return;
+
+}
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the spawning stock files
+ *
+ *****************************************************************************/
+FILE * initMortEstFile(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+    int totnum = bm->K_num_tot_sp;
+    int sp, flag_sp;
+
+    /** Create filename **/
+    sprintf(fname,"%sMort.txt",bm->startfname);
+    printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if ( (fid=fopen(fname,"w")) == NULL )
+        quit("initMortFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time ");
+
+    /* Active group names for M and F */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = FunctGroupArray[sp].speciesParams[flag_id];
+        if (flag_sp) {
+            fprintf(fid, " %s-M", bm->spNAME[sp]);
+        }
+    }
+    for (sp=0; sp<totnum; sp++) {
+    	flag_sp = FunctGroupArray[sp].speciesParams[flag_id];
+        if (flag_sp) {
+            fprintf(fid, " %s-F", bm->spNAME[sp]);
+        }
+    }
+    fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write out the data to the spawning stock files
+ *
+ *****************************************************************************/
+void writeMort(FILE *fid, MSEBoxModel *bm)
+{
+    int sp = 0, flag_sp = 0, update_date = 0;
+    int totnum = bm->K_num_tot_sp;
+	double catch_N = 0.0, start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0,
+		Fest = 0.0, Mest = 0.0;
+
+    if ( verbose > 1)
+        fprintf(stderr,"Write mortality estimates\n");
+
+    /* Write time */
+    fprintf(fid,"%e", bm->dayt);
+
+	/* Write natural mortality values */
+    for (sp=0; sp<totnum; sp++) {
+    	flag_sp = FunctGroupArray[sp].speciesParams[flag_id];
+        if (flag_sp) {
+        	update_date = FunctGroupArray[sp].speciesParams[calcupdate_date_id];
+			if(update_date > 182){
+				/* If restarted records within last 6 months use previous
+				year's records as more complete */
+				start_N = bm->calcNstart[sp][hist_id];
+				natDead_N = bm->calcMnum[sp][hist_id];
+				mort_scale = 1.0;
+			} else {
+				/* If restart records early each year then current records should be sufficent */
+				start_N = bm->calcNstart[sp][expect_id];
+				natDead_N = bm->calcMnum[sp][expect_id];
+				mort_scale = 365.0 / (365.0 - update_date);
+			}
+
+			Mest = mort_scale * (natDead_N / (start_N + small));
+            fprintf(fid," %f", Mest);
+        }
+    }
+	/* Write F values */
+    for (sp=0; sp<totnum; sp++) {
+    	flag_sp = FunctGroupArray[sp].speciesParams[flag_id];
+        if (flag_sp) {
+        	update_date = FunctGroupArray[sp].speciesParams[calcupdate_date_id];
+			if(update_date > 182){
+				/* If restarted records within last 6 months use previous
+				year's records as more complete */
+				start_N = bm->calcNstart[sp][hist_id];
+				catch_N = bm->calcFnum[sp][hist_id];
+				mort_scale = 1.0;
+			} else {
+				/* If restart records early each year then current records should be sufficent */
+				start_N = bm->calcNstart[sp][expect_id];
+				catch_N = bm->calcFnum[sp][expect_id];
+				mort_scale = 365.0 / (365.0 - update_date);
+			}
+
+			Fest = mort_scale * (catch_N / (start_N + small));
+            fprintf(fid," %f", Fest);
         }
     }
     fprintf(fid,"\n");

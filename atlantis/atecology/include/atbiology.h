@@ -82,6 +82,7 @@ typedef struct
 Name    *Varname;
 Name    *DiagVarname;
 char **paramStrings;
+char **cohortParamStrings;
 
 FPTYPE   predayt;
 FPTYPE   sporosity;
@@ -191,7 +192,7 @@ int	flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim,
 - the names given are the same as the parameter
 names in the parameter file but with an i on the end.*/
 
-extern FPTYPE *Box_degradedi, *Time_Age_PWNi, *Time_Age_CEPi, *Time_Spawn_CEPi, *Time_Spawn_PWNi;
+extern FPTYPE *Box_degradedi;
 
 
 /**************************************************************************
@@ -210,6 +211,7 @@ void  getInvertIndex(MSEBoxModel *bm);
 void  getVertIndex(MSEBoxModel *bm);
 void  initBiology(MSEBoxModel *bm, FILE *llogfp);
 void  InitialiseArrays(MSEBoxModel *bm);
+void  InitMortEst(MSEBoxModel *bm, FILE *llogfp);
 void  Load_PopRatio(MSEBoxModel *bm, FILE *llogfp);
 void  Read_PopRatio(MSEBoxModel *bm, char *filename, FILE *llogfp);
 void  setActiveFlag(MSEBoxModel *bm, FILE *llogfp);
@@ -264,6 +266,7 @@ void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE
 
 
 /* Record output prototypes */
+void  writeMort(FILE *fid, MSEBoxModel *bm);
 void  writeSSB(FILE *fid, MSEBoxModel *bm);
 void  Write_VirginBiom(MSEBoxModel *bm);
 void  writeVBioms(FILE *fid, MSEBoxModel *bm);
@@ -271,6 +274,7 @@ void  writeVBiomsReg(FILE *fid, MSEBoxModel *bm);
 void  writeYOY(FILE *fid, MSEBoxModel *bm);
 
 /* Output files */
+FILE * initMortEstFile(MSEBoxModel *bm);
 FILE * initVBiomFile(MSEBoxModel *bm);
 FILE * initVBiomFileReg(MSEBoxModel *bm);
 FILE * initYOYFile(MSEBoxModel *bm);

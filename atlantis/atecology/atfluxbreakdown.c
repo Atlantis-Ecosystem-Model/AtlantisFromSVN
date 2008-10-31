@@ -777,18 +777,18 @@ void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLU
 	switch(level_id){
 	case wc_id:
 		fprintf(llogfp,"\n");
-		fprintf(llogfp,"Diatom N flux: %.20e\n", NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Pico-phytoplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Dinoflagellates N flux: %.20e\n", NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Microphytobenthos N flux: %.20e\n", NETFLUX[FunctGroupArray[MBguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Microzooplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Pelagic Bacteria N flux: %.20e\n", NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Ammonium N flux: %.20e\n", NETFLUX[NH3_i]);
-		fprintf(llogfp,"Nitrate N flux: %.20e\n", NETFLUX[NO3_i]);
-		fprintf(llogfp,"Labile detritus N flux: %.20e\n", NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Refractory detritus N flux: %.20e\n", NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Carrion N flux: %.20e\n", NETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
-		fprintf(llogfp,"DON flux: %.20e\n", NETFLUX[DON_i]);
+		fprintf(llogfp,"Diatom N flux: %.14e\n", NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pico-phytoplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Dinoflagellates N flux: %.14e\n", NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microphytobenthos N flux: %.14e\n", NETFLUX[FunctGroupArray[MBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microzooplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pelagic Bacteria N flux: %.14e\n", NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Ammonium N flux: %.14e\n", NETFLUX[NH3_i]);
+		fprintf(llogfp,"Nitrate N flux: %.14e\n", NETFLUX[NO3_i]);
+		fprintf(llogfp,"Labile detritus N flux: %.14e\n", NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Refractory detritus N flux: %.14e\n", NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carrion N flux: %.14e\n", NETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
+		fprintf(llogfp,"DON flux: %.14e\n", NETFLUX[DON_i]);
 
 		fprintf(llogfp,"Cephalopod juv flux: %.14e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[0]]);
 		fprintf(llogfp,"Cephalopod adult flux: %.14e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[1]]);
@@ -966,8 +966,8 @@ void printGrazeInfoValues(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat,
     {
         case wc_id:
             fprintf(llogfp, "grazeInfo %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][habitat]);
-            fprintf(llogfp, "grazeInfo availfish_id (%d) wc %.14e\n", availfish_id, GRAZEinfo[availfish_id][habitat]);
-            fprintf(llogfp, "grazeInfo availcatch_id (%d) wc %.14e\n", availcatch_id, GRAZEinfo[availcatch_id][habitat]);
+            //fprintf(llogfp, "grazeInfo availfish_id (%d) wc %.14e\n", availfish_id, GRAZEinfo[availfish_id][habitat]);
+           // fprintf(llogfp, "grazeInfo availcatch_id (%d) wc %.14e\n", availcatch_id, GRAZEinfo[availcatch_id][habitat]);
             break;
         case sed_id:
             fprintf(llogfp, "grazeInfo %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][habitat]);
@@ -977,6 +977,45 @@ void printGrazeInfoValues(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat,
             break;
     }
 }
+
+/**
+ * Print the spEat values
+ *
+ *
+ */
+void printSPEATValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType)
+{
+	int prey;
+	int printGuild = guild;
+	int cohort;
+
+	for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+		printGuild = guild;
+		if(guild == PWNguild_id && cohort == juv_id)
+			printGuild = jPWNguild_id;
+
+		  if(guild == CEPguild_id && cohort == juv_id)
+			  printGuild = jCEPguild_id;
+
+
+		switch(habitat)
+		{
+			case wc_id:
+				for(prey = 0; prey <= DCguild_id; prey++)
+					fprintf(llogfp, "wc %s, %s, spEat[%d][%d] = %e\n", FunctGroupArray[printGuild].groupCode, FunctGroupArray[prey].groupCode, printGuild, prey, FunctGroupArray[guild].pSPEat[cohort][prey][wc_id]);
+				break;
+			case sed_id:
+				for(prey = 0; prey <= DCguild_id; prey++)
+					fprintf(llogfp, "sed %s, %s, spEat[%d][%d] = %e\n", FunctGroupArray[printGuild].groupCode, FunctGroupArray[prey].groupCode, printGuild, prey, FunctGroupArray[guild].pSPEat[cohort][prey][sed_id]);
+				break;
+			case epi_id:
+				for(prey = 0; prey <= DCguild_id; prey++)
+					fprintf(llogfp, "epi %s, %s, spEat[%d][%d] = %e\n", FunctGroupArray[printGuild].groupCode, FunctGroupArray[prey].groupCode, printGuild, prey, FunctGroupArray[guild].pSPEat[cohort][prey][epi_id]);
+				break;
+		}
+	}
+}
+
 /**
  * Print the preyEaten and preyEatenGlobal values.
  *
@@ -1025,6 +1064,86 @@ void printPreyInfoValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, i
     }
 }
 
+
+void printEatValues(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, int diagType)
+{
+	void       (*fp)(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType);        // Function pointer
+	fp = printSPEATValue;
+	fprintf(logfp, "spEat values\n");
+
+
+    switch(processType){
+        case wc_id:
+           fp(bm, llogfp, PLguild_id, wc_id, processType);
+           fp(bm, llogfp, PSguild_id, wc_id, processType);
+           fp(bm, llogfp, MBguild_id, wc_id, processType);
+           fp(bm, llogfp, DFguild_id, wc_id, processType);
+           fp(bm, llogfp, ZGguild_id, wc_id, processType);
+           fp(bm, llogfp, ZLguild_id, wc_id, processType);
+           fp(bm, llogfp, ZMguild_id, wc_id, processType);
+           fp(bm, llogfp, ZSguild_id, wc_id, processType);
+           fp(bm, llogfp, PBguild_id, wc_id, processType);
+           fp(bm, llogfp, CEPguild_id, wc_id, processType);
+           fp(bm, llogfp, PWNguild_id, wc_id, processType);
+           fp(bm, llogfp, DCguild_id, wc_id, processType);
+
+        break;
+
+        case sed_id:
+           fp(bm, llogfp, PLguild_id, sed_id, processType);
+           fp(bm, llogfp, PSguild_id, sed_id, processType);
+           fp(bm, llogfp, DFguild_id, sed_id, processType);
+           fp(bm, llogfp, MBguild_id, sed_id, processType);
+           fp(bm, llogfp, BBguild_id, sed_id, processType);
+           fp(bm, llogfp, BOguild_id, sed_id, processType);
+           fp(bm, llogfp, BDguild_id, sed_id, processType);
+           fp(bm, llogfp, BCguild_id, sed_id, processType);
+           fp(bm, llogfp, DLsedguild_id, sed_id, processType);
+           fp(bm, llogfp, DCsedguild_id, sed_id, processType);
+           fp(bm, llogfp, DRsedguild_id, sed_id, processType);
+        break;
+
+        case epi_id:
+            fp(bm, llogfp, PLguild_id, wc_id, processType);
+            fp(bm, llogfp, MBguild_id, sed_id, processType);
+           fp(bm, llogfp, MBguild_id, wc_id, processType);
+           fp(bm, llogfp, PSguild_id, wc_id, processType);
+           fp(bm, llogfp, DFguild_id, wc_id, processType);
+           fp(bm, llogfp, ZGguild_id, wc_id, processType);
+           fp(bm, llogfp, ZLguild_id, wc_id, processType);
+           fp(bm, llogfp, ZMguild_id, wc_id, processType);
+           fp(bm, llogfp, ZSguild_id, wc_id, processType);
+           fp(bm, llogfp, PBguild_id, wc_id, processType);
+           fp(bm, llogfp, CEPguild_id, wc_id, processType);
+           fp(bm, llogfp, PWNguild_id, wc_id, processType);
+
+           fp(bm, llogfp, BBguild_id, sed_id, processType);
+           fp(bm, llogfp, BOguild_id, sed_id, processType);
+           fp(bm, llogfp, BDguild_id, sed_id, processType);
+           fp(bm, llogfp, BCguild_id, sed_id, processType);
+           fp(bm, llogfp, SGguild_id, epi_id, processType);
+           fp(bm, llogfp, MAguild_id, epi_id, processType);
+           fp(bm, llogfp, BFSguild_id, epi_id, processType);
+           fp(bm, llogfp, BFFguild_id, epi_id, processType);
+           fp(bm, llogfp, BFDguild_id, epi_id, processType);
+           fp(bm, llogfp, BGguild_id, epi_id, processType);
+           fp(bm, llogfp, BMSguild_id, epi_id, processType);
+           fp(bm, llogfp, BMLguild_id, epi_id, processType);
+           fp(bm, llogfp, BMDguild_id, epi_id, processType);
+
+           fp(bm, llogfp, DCguild_id, wc_id, processType);
+           fp(bm, llogfp, DLguild_id, wc_id, processType);
+           fp(bm, llogfp, DRguild_id, wc_id, processType);
+
+           fp(bm, llogfp, DLsedguild_id, sed_id, processType);
+           fp(bm, llogfp, DRsedguild_id, sed_id, processType);
+           fp(bm, llogfp, DCsedguild_id, sed_id, processType);
+
+        break;
+    }
+}
+
+
 void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, int diagType)
 {
      void       (*fp)(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType);        // Function pointer
@@ -1039,22 +1158,26 @@ void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processTy
          fp = printGrazeInfoValues;
          fprintf(logfp, "GrazeInfo values after %d, %s\n", guild, FunctGroupArray[guild].groupCode);
      }
+     else if(diagType == 3){
+    	 fp = printSPEATValue;
+    	 fprintf(logfp, "spEat values\n");
+     }
 
      switch(processType){
             case wc_id:
-                   fp(bm, llogfp, PLguild_id, wc_id, processType);
-                   fp(bm, llogfp, PSguild_id, wc_id, processType);
-                   fp(bm, llogfp, MBguild_id, wc_id, processType);
-                   fp(bm, llogfp, DFguild_id, wc_id, processType);
-                   fp(bm, llogfp, ZGguild_id, wc_id, processType);
-                   fp(bm, llogfp, ZLguild_id, wc_id, processType);
-                   fp(bm, llogfp, ZMguild_id, wc_id, processType);
-                   fp(bm, llogfp, ZSguild_id, wc_id, processType);
-                   fp(bm, llogfp, PBguild_id, wc_id, processType);
-                   fp(bm, llogfp, CEPguild_id, wc_id, processType);
-                   fp(bm, llogfp, PWNguild_id, wc_id, processType);
-                   fp(bm, llogfp, DCguild_id, wc_id, processType);
-                break;
+			   fp(bm, llogfp, PLguild_id, wc_id, processType);
+			   fp(bm, llogfp, PSguild_id, wc_id, processType);
+			   fp(bm, llogfp, MBguild_id, wc_id, processType);
+			   fp(bm, llogfp, DFguild_id, wc_id, processType);
+			   fp(bm, llogfp, ZGguild_id, wc_id, processType);
+			   fp(bm, llogfp, ZLguild_id, wc_id, processType);
+			   fp(bm, llogfp, ZMguild_id, wc_id, processType);
+			   fp(bm, llogfp, ZSguild_id, wc_id, processType);
+			   fp(bm, llogfp, PBguild_id, wc_id, processType);
+			   fp(bm, llogfp, CEPguild_id, wc_id, processType);
+			   fp(bm, llogfp, PWNguild_id, wc_id, processType);
+			   fp(bm, llogfp, DCguild_id, wc_id, processType);
+			break;
 
             case sed_id:
                fp(bm, llogfp, PLguild_id, sed_id, processType);

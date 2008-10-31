@@ -36,8 +36,7 @@
  */
 void initialiseLinkModule(MSEBoxModel *bm)
 {
-	int group, row, column;
-
+	int group;
 	bm->eweLinkModule = (EwELinkStruct *)malloc(sizeof(EwELinkStruct));
 
 	/* The transport arrays */
@@ -50,11 +49,11 @@ void initialiseLinkModule(MSEBoxModel *bm)
 	bm->eweLinkModule->ExportArray = (LinkTransportStruct *)malloc(sizeof(LinkTransportStruct) * bm->eweLinkModule->convertPRMS.outgroup);
 
 	for(group=0; group<bm->eweLinkModule->convertPRMS.ingroup; group++){
-		bm->eweLinkModule->ImportArray[group].values = AllocInit2DArray(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow);
-		bm->eweLinkModule->ExportArray[group].values = AllocInit2DArray(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow);
+		bm->eweLinkModule->ImportArray[group].values = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
+		bm->eweLinkModule->ExportArray[group].values = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
 
-		bm->eweLinkModule->ImportArray[group].area = AllocInit2DArray(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow);
-		bm->eweLinkModule->ExportArray[group].area = AllocInit2DArray(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow);
+		bm->eweLinkModule->ImportArray[group].area = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
+		bm->eweLinkModule->ExportArray[group].area = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
 	}
 }
 
@@ -95,14 +94,13 @@ void LoadCoversionParameters(MSEBoxModel *bm)
 
 
 	/* Do loady stuff here */
-	//bm->ConvertPRM = AllocInit1DArrayDouble(k_num_linkparams, 0.0);
 
 	/* Hard wired code here */
 	bm->eweLinkModule->convertPRMS.refresh = TRUE;
 
 	bm->eweLinkModule->convertPRMS.numdt = 0.0;
-	bm->eweLinkModule->convertPRMS.ingroup = 1.0;
-	bm->eweLinkModule->convertPRMS.outgroup = 1.0;
+	bm->eweLinkModule->convertPRMS.ingroup = 1;
+	bm->eweLinkModule->convertPRMS.outgroup = 1;
 	bm->eweLinkModule->convertPRMS.io_nrow = 72;	// Get rid of this hardwiring for Cathy's ASAP
 	bm->eweLinkModule->convertPRMS.io_ncol = 60;    // Get rid of this hardwiring for Cathy's ASAP
 	bm->eweLinkModule->convertPRMS.cumday = 0.0;
@@ -115,23 +113,6 @@ void LoadCoversionParameters(MSEBoxModel *bm)
 	bm->eweLinkModule->convertPRMS.ullong = 1.0;
 	bm->eweLinkModule->convertPRMS.ulref = 0.0;		// Spatial referencing method (0=(x,y) or 1=(lat,long))
 	bm->eweLinkModule->convertPRMS.io_area = 5000;
-
-//	bm->ConvertPRM[refresh_id] = TRUE;
-//	bm->ConvertPRM[numdt_id] = 0.0;
-//	bm->eweLinkModule->convertPRMS.ingroup] = 1.0;
-//	bm->ConvertPRM[outgroup_id] = 1.0;
-//	bm->ConvertPRM[io_nrow_id] = 72;	// Get rid of this hardwiring for Cathy's ASAP
-//	bm->ConvertPRM[io_ncol_id] = 60;    // Get rid of this hardwiring for Cathy's ASAP
-//	bm->ConvertPRM[cumday_id] = 0.0;
-//	bm->ConvertPRM[EwEdt_id] = 30.0;    // How deal with fact not always 30 days a month??????
-//	bm->ConvertPRM[timehandling_id] = 0;
-//	bm->ConvertPRM[spacehandling_id] = 0;
-//	bm->ConvertPRM[ulx_id] = 1.0;
-//	bm->ConvertPRM[uly_id] = 1.0;
-//	bm->ConvertPRM[ullat_id] = 1.0;
-//	bm->ConvertPRM[ullong_id] = 1.0;
-//	bm->ConvertPRM[ulref_id] = 0.0;		// Spatial referencing method (0=(x,y) or 1=(lat,long))
-//	bm->ConvertPRM[io_area_id] = 5000;
 
 	/* Get number of cells per box being overlapped */
 	for(b=0; b<bm->nbox; b++){
@@ -162,10 +143,10 @@ void LoadCoversionParameters(MSEBoxModel *bm)
 
 		/* Readin in cell ids */
 		for(r=0; r<nr; r++){
-			bm->boxes[b].export->rows[r] = xxx;
+			bm->boxes[b].export->rows[r] = (int)xxx;
 		}
 		for(c=0; c<nc; c++){
-			bm->boxes[b].export->cols[c] = yyy;
+			bm->boxes[b].export->cols[c] = (int)yyy;
 		}
 
 		/* Readin cell areas */
@@ -178,8 +159,6 @@ void LoadCoversionParameters(MSEBoxModel *bm)
 	}
 
 	/* Set up Export and Import arrays */
-	//ExportArray = AllocInit4DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow,2, bm->eweLinkModule->convertPRMS.ingroup, 0.0);
-	//ImportArray = AllocInit4DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow,2, bm->eweLinkModule->convertPRMS.outgroup, 0.0);
 
 	//ExportName = define array here and then load in the names
 	/* The ararys are already initialised when they are allocated in initialiseLinkModule*/
@@ -226,32 +205,6 @@ int SendArrays(MSEBoxModel *bm)
 //		}
 
 		/* Call to EwE */
-//		switch((int)ExportArray[l][type_id][0][0]){ // Doesn't matter which row,col set called as should have identical type_id
-//			case TYPE_BIOMASS:
-//				setBiomass(ExportName[l], ExportArray[l][value_id], bm->eweLinkModule->convertPRMS.io_ncol, bm->eweLinkModule->convertPRMS.io_nrow);
-//                ans++;
-//                break;
-//			case TYPE_PRODUCTION:
-//				setProduction(ExportName[l], ExportArray[l][value_id], bm->eweLinkModule->convertPRMS.io_ncol, bm->eweLinkModule->convertPRMS.io_nrow);
-//                ans++;
-//                break;
-//			case TYPE_MORTALITY:
-//				setMortality(ExportName[l], ExportArray[l][value_id], bm->eweLinkModule->convertPRMS.io_ncol, bm->eweLinkModule->convertPRMS.io_nrow);
-//                ans++;
-//                break;
-//			case TYPE_NUTRIENTS:
-//				setNutrients(ExportName[l], ExportArray[l][value_id], bm->eweLinkModule->convertPRMS.io_ncol, bm->eweLinkModule->convertPRMS.io_nrow);
-//                ans++;
-//                break;
-//			case TYPE_PHYSCHEM:
-//				setProperties(ExportName[l], ExportArray[l][value_id], bm->eweLinkModule->convertPRMS.io_ncol, bm->eweLinkModule->convertPRMS.io_nrow);
-//                ans++;
-//                break;
-//			default:
-//				quit("WeightedAvg: This data type does not exist\n");
-//				break;
-//		}
-
 		switch(bm->eweLinkModule->ExportArray[l].dataType){
 			case TYPE_BIOMASS:
 				setBiomass(bm->eweLinkModule->ExportArray[l].parameterName, bm->eweLinkModule->ExportArray[l].values,
@@ -286,7 +239,6 @@ int SendArrays(MSEBoxModel *bm)
 		return 0;
 	}
 
-	//else
 	bm->eweLinkModule->convertPRMS.refresh = TRUE;
 	return 1;
 }

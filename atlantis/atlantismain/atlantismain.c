@@ -135,12 +135,12 @@ int main(int argc, char *argv[]) {
 //		for(j = 0; j < 10; j++)
 //			biomass[i][j] = i * j;
 //
-//	//TestLocal();
-//	setupEwECommunication();
-////	setBiomass("PL", biomass, 10, 10);
-////	runModel();
-////	getBiomass("PL", biomass, 100, 100);
-//	quit("");
+	//TestLocal();
+	//setupEwECommunication();
+//	setBiomass("PL", biomass, 10, 10);
+//	runModel();
+//	getBiomass("PL", biomass, 100, 100);
+	//quit("");
 
 	//sayHello(0, NULL);
 	//quit("");
@@ -260,6 +260,7 @@ int main(int argc, char *argv[]) {
 
 		/* Do assessments if required */
 		if( do_assess ){
+            printf("Call doing assessment \n");
 			if( (bm.TofY == 0) && bm.flagday)
 				Annual_Assess_Schedule(&bm, logfp);
 			Assess_resources(&bm, logfp);
@@ -276,7 +277,13 @@ int main(int argc, char *argv[]) {
 			if(verbose > 1)
 				printf("Call annual fisheries, management and economics related things (if appropriate)\n");
 
+			/* Output any natural mortality estimates before used and
+			   reset in assessment cycle of Annual_Fisheries_Mgmt()
+			 */
+			OutputMortEst(&bm, logfp);
+
 			if(bm.flag_fisheries_on){
+                printf("Call annual fisheries, management and economics related things (if appropriate)\n");
 				Annual_Fisheries_Mgmt(&bm, logfp);
 				if(bm.flagecon_on)
 					Annual_Economics(&bm, logfp);
@@ -289,12 +296,15 @@ int main(int argc, char *argv[]) {
 			printf("Call effort allocation and economics (if appropriate)\n");
 
 		if( do_manage && bm.flag_fisheries_on ){
+            printf("Call effort allocation and economics (if appropriate)\n");
 			/* Reset bimonthly effort if need be */
 			if(bm.Council_needed)
 				Visit_Council(&bm, logfp);
 
-			if( bm.flagecon_on )
+			if( bm.flagecon_on ){
+                printf("Call economics\n");
 				Economics(&bm, logfp);
+            }
 
 			Total_effort(&bm, logfp);
 
@@ -327,6 +337,8 @@ int main(int argc, char *argv[]) {
 			if(bm.fishmove)
 				Total_Verts_And_Migration(&bm, bm.dt, logfp);
 
+			InvadingSpecies(&bm, bm.dt, logfp);
+
 			if(fishtest){
 				TestFishTotal(&bm, newwctr, use_bm, "After vertebrate movement", logfp);
 			}
@@ -342,8 +354,6 @@ int main(int argc, char *argv[]) {
 			if(verbose > 1)
 				printf("Call ecology\n");
 
-
-
 			/* Do biological processes - step through biology for each box */
  			for(b=0; b<bm.nbox; b++) {
 				if( bm.boxes[b].type != BOUNDARY ) {
@@ -358,6 +368,7 @@ int main(int argc, char *argv[]) {
 					}
 				}
 			}
+
 			Starve_Notice(&bm, logfp);
 		}
 
@@ -373,6 +384,7 @@ int main(int argc, char *argv[]) {
 
 		/* Step physics */
 		if( do_physics )
+            printf("Call physics\n");
 			physics(&bm,newwctr,newsedtr, logfp);
 
 		/*

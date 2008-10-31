@@ -97,6 +97,10 @@
 			4/06/2008 Beth Fulton
 				Removed Fisheries_Indices and FisheriesID as redundant in the new fully flexible structure
 
+            30/09/2008 Bec Gorton
+                Removed the bm->sp_Prms array. These values are now stored in the speciesParams
+                and cohortSpeciesParams arrays in the FunctGroupArray structure.
+
 
 ************************************************************************************
 
@@ -191,10 +195,6 @@ Light							IRR	W m-2
 #include <atlog.h>
 #include "atmanage.h"
 #include "atmanagesetup.h"
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
 #include "atFileConvert.h"
 #include "atmanageParamIO.h"
 
@@ -227,7 +227,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	char convertedFileName[120];
 	char   fisheriesfile[120];
 	int *impose_classes;	// local array used in setting of flagimposeglobal
-	FPTYPE Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0, 
+	FPTYPE Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0,
 		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumnz1 = 0, sumnz2 = 0, vertdistrib = 0, sumBiTAC = 0;
 	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0,
 		nummigsp = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
@@ -301,7 +301,6 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         fprintf ( llogfp,"Error in fisheries parameter file !! \n" );
         quit ( "Error in fisheries parameter file !! \n" );
     }
-
 
     Q_max_num_changes = 1;
     if ( bm->flagchangeq )
@@ -384,7 +383,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     {
         for ( sp=0; sp<bm->K_num_vert_sp; sp++ )
         {
-            flagrecruit_sp = ( int ) ( bm->SP_prms[sp][flagrecruit_id] );
+            flagrecruit_sp = ( int ) ( FunctGroupArray[sp].speciesParams[flagrecruit_id] );
             if ( flagrecruit_sp == 3 || flagrecruit_sp > 5 )
                 bm->need_pops = 1;
         }
@@ -458,67 +457,6 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     nummigsp = 2*bm->K_num_migout+1;
     sp = 2*bm->K_num_migout+1;
 	impose_classes = AllocInit1DArrayInt(K_num_impose_classes, 0 );
-
-
- //   /* Arrays - listed in alphabetical order for ease of access */
- //   BoxKeyMap = ( int ** ) i_alloc2d ( 2, ncells );
- //   //CAPchange = (FPTYPE ***)alloc3d(4, CAP_max_num_changes, nfleets);
- //   catchind = AllocInit2DArrayInt( nfleets, nfishedsp, 0);
- //   CatchSum = AllocInit2DArrayDouble ( 3, nimpactsp , 0.0);
- //   checkedbox = ( int * ) i_alloc1d ( bm->nbox );
-
-
- //   //effort_scale = ( FPTYPE ** ) alloc2d ( 4, nfleets );
- //   //Effort_vdistrib = ( FPTYPE *** ) alloc3d ( nfleets, bm->wcnz, bm->nbox );
- //   //EFFORTchange = (FPTYPE ***)alloc3d(4, Effort_max_num_changes, nfleets);
-
- //   flagdropeffort = AllocInit1DArrayInt(nfleets, 0);
- //   FC_hdistrib = AllocInit2DArrayDouble ( nfleets, ncells, 0.0 );
- //   //FFCDR = ( FPTYPE *** ) alloc3d ( ncohorts, nfleets, nimpactsp );
-
- //   //gear_conflict = (FPTYPE **)alloc2d(nfleets, nfleets);
-
-	///* Initialise and allocate impose_classes */
- //   impose_classes = AllocInit1DArrayInt(K_num_impose_classes, 0 );
-	//bm->inQuota = AllocInit2DArrayInt(bm->K_num_impacted_sp, nfleets, 0);
-
- //   //k_cover = (FPTYPE **)alloc2d(ncells, nfleets);
-
- //   //mEff = (FPTYPE **)alloc2d(4, nfleets);
- //   //mFCchange = (FPTYPE ****)alloc4d(3, mFC_max_num_changes, nfleets, nimpactsp);
-
- //   oldFishEndDay = AllocInit1DArrayDouble( nfleets, 0.0);
- //   //origEffort_vdistrib = (FPTYPE **)alloc2d(nfleets, bm->wcnz);
-
- //   p_fishi = AllocInit3DArrayDouble( nfleets, 2, nimpactsp, 0.0 );
- //   p_fish_origi = AllocInit4DArrayDouble(nfleets, 2, nimpactsp, ncells, 0.0);
- //   bm->phased_out = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 1.0 );
- //   //Pchange = (FPTYPE ***)alloc3d(4, P_max_num_changes, nfleets);
- //   bm->POPchange = ( FPTYPE *** ) alloc3d ( 3, POP_max_num_changes, nports );
- //   prev_mult = AllocInit1DArrayDouble(nfleets, 1.0);
-
-
- //   bm->reg_season = ( int * ) i_alloc1d ( bm->K_num_reg );
-
- //   scale_effort = AllocInit1DArrayDouble(nfleets, 0.0);
- //   SEASONAL = AllocInit2DArrayDouble(2, nfleets, 0.0 );
- //   //SELchange = (FPTYPE ***)alloc3d(4, SEL_max_num_changes, nfleets);
- //   //selectivity = (FPTYPE ***)alloc3d(2, nfleets, nimpactsp);
- //   SP_of_Concerni = ( int * ) i_alloc1d ( nimpactsp );
- //   SWEPTchange = AllocInit3DArrayDouble( 4, SWEPT_max_num_changes, nfleets, 0.0);
-
- //   TACchange = ( FPTYPE **** ) alloc4d ( 3, TAC_max_num_changes, nfleets, nimpactsp );
-
- //   /* Create basket quota management arrays */
- //   bm->sp_basket = AllocInit2DArrayInt( nbasket,nimpactsp, Not_fished_id );
- //   bm->BiTACamt = AllocInit4DArrayDouble ( 6, 2, nfleets, nfishedtacsp , 0.0);
- //   //bm->BiTAC_sp = (FPTYPE ****)alloc4d(2, bm->K_num_impacted_sp, totalreg_id+1, 6);
- //   bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, nfishedtacsp, 0.0 );
- //   bm->TAC_over = AllocInit3DArrayInt( nbasket, nfleets, nfishedtacsp, 0);
- //   bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
- //   bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_fishedtac_sp, 0.0 );
- //   bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
- //   bm->TotCumBiCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
 
     /* Set indices of all tracers and variables */
     InitialiseFCArrays ( bm );
@@ -741,7 +679,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         for ( sp=0; sp<bm->K_num_fished_sp; sp++ )
         {
             spid = bm->SPid[sp];
-            flag_sp = ( int ) ( bm->SP_prms[spid][flag_id] );
+            flag_sp = ( int ) ( FunctGroupArray[spid].speciesParams[flag_id] );
             if ( flag_sp )
             {
                 totTAC = 0;
@@ -756,8 +694,8 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
                 }
                 if ( totTAC < 0 )
                     totTAC = 0;
-                fprintf ( llogfp," TAC = %e (%e)", totTAC, totTAC );		/* No conversion necessary as already in tonnes */
-                bm->SP_prms[spid][TACorig_id] = totTAC;
+                fprintf ( llogfp," TAC = %f (%e)", totTAC, totTAC );		/* No conversion necessary as already in tonnes */
+                FunctGroupArray[spid].speciesParams[TACorig_id] = totTAC;
             }
             fprintf ( llogfp,"\n" );
         }
@@ -783,7 +721,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
             /* Check if catch imposed */
             if ( bm->SP_FISHERYprms[sp][i][flagimposecatch_id] > 0 )
             {
-                bm->SP_prms[sp][flagimpose_id] = 1;
+                FunctGroupArray[sp].speciesParams[flagimpose_id] = 1;
                 /* Check for sensible discarding parameters */
                 if ( !bm->SP_FISHERYprms[sp][i][flagdiscard_id] && bm->SP_FISHERYprms[sp][i][FFCDR_id] > 0.1 )
                 {
@@ -796,20 +734,20 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         if ( whichrefi[sp] )
         {
             /* Target species reference points */
-            bm->SP_prms[sp][BrefA_id] = bm->targ_refA;
-            bm->SP_prms[sp][BrefB_id] = bm->targ_refB;
-            bm->SP_prms[sp][BrefC_id] = bm->targ_refC;
-            bm->SP_prms[sp][BrefD_id] = bm->targ_refD;
-            bm->SP_prms[sp][Blim_id] = bm->lim_ref;
+            FunctGroupArray[sp].speciesParams[BrefA_id] = bm->targ_refA;
+            FunctGroupArray[sp].speciesParams[BrefB_id] = bm->targ_refB;
+            FunctGroupArray[sp].speciesParams[BrefC_id] = bm->targ_refC;
+            FunctGroupArray[sp].speciesParams[BrefD_id] = bm->targ_refD;
+            FunctGroupArray[sp].speciesParams[Blim_id] = bm->lim_ref;
         }
         else
         {
             /* Forage species reference points */
-            bm->SP_prms[sp][BrefA_id] = bm->forage_refA;
-            bm->SP_prms[sp][BrefB_id] = bm->forage_refB;
-            bm->SP_prms[sp][BrefC_id] = bm->forage_refC;
-            bm->SP_prms[sp][BrefD_id] = bm->forage_refD;
-            bm->SP_prms[sp][Blim_id] = bm->forage_lim_ref;
+            FunctGroupArray[sp].speciesParams[BrefA_id] = bm->forage_refA;
+            FunctGroupArray[sp].speciesParams[BrefB_id] = bm->forage_refB;
+            FunctGroupArray[sp].speciesParams[BrefC_id] = bm->forage_refC;
+            FunctGroupArray[sp].speciesParams[BrefD_id] = bm->forage_refD;
+            FunctGroupArray[sp].speciesParams[Blim_id] = bm->forage_lim_ref;
         }
     }
 
@@ -1187,11 +1125,11 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     /* Calculate age of 50% and 95% capture defaults */
     for ( sp=0; sp<bm->K_num_vert_sp; sp++ )
     {
-        li_a = bm->SP_prms[sp][li_a_id];
-        li_b = 1.0 / ( bm->SP_prms[sp][li_b_id] + small );
+        li_a = FunctGroupArray[sp].speciesParams[li_a_id];
+        li_b = 1.0 / ( FunctGroupArray[sp].speciesParams[li_b_id] + small );
         age50 = bm->K_num_cohorts-1;
         age95 = bm->K_num_cohorts-1;
-        age_mat = ( int ) ( bm->SP_prms[sp][age_mat_id] );
+        age_mat = ( int ) ( FunctGroupArray[sp].speciesParams[age_mat_id] );
         for ( chrt=0; chrt<bm->K_num_cohorts; chrt++ )
         {
             if ( chrt < age_mat )
@@ -1287,13 +1225,13 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
                 /* 50% vulnerability to the fisheries */
                 if ( ( sel > 0.50 ) && ( chrt < age50 ) )
                 {
-                    bm->SP_prms[sp][Age50pcntV_id] = chrt;
+                    FunctGroupArray[sp].speciesParams[Age50pcntV_id] = chrt;
                     age50 = chrt;
                 }
                 /* 95% vulnerability to the fisheries */
                 if ( ( sel > 0.95 ) && ( chrt < age95 ) )
                 {
-                    bm->SP_prms[sp][Age95pcntV_id] = chrt;
+                    FunctGroupArray[sp].speciesParams[Age95pcntV_id] = chrt;
                     age95 = chrt;
                 }
             }
@@ -1301,7 +1239,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         if ( verbose )
         {
             fprintf ( llogfp, "For %s setting Vage50 = %e, Vage95 = %e\n",
-                      bm->spNAME[sp], bm->SP_prms[sp][Age50pcntV_id], bm->SP_prms[sp][Age95pcntV_id] );
+                      bm->spNAME[sp], FunctGroupArray[sp].speciesParams[Age50pcntV_id], FunctGroupArray[sp].speciesParams[Age95pcntV_id] );
         }
     }
 
@@ -2258,12 +2196,13 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     int  i, do_fish_prm,  nf, change2oneQ, change2oneF, change2oneD;
     int  nreg = bm->K_num_reg;
 	int paramID;
+    char str[100];
+    int sp;
 
     if ( ( infile = fopen ( filename, "rt" ) ) == NULL ){
         fprintf ( stderr, "Cannot open fisheries input file. \n" );
         return FALSE;
     }
-
     printf("filename = %s\n", filename);
 
     max_co_sp = ( int ) ( readFCValue ( bm->ecotest, infile, integer_check, "max_co_sp" ) );
@@ -2331,52 +2270,10 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 	}
 
     /* Groups specific fishing related flags */
-    bm->SP_prms[FPL_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFPL" );
-    bm->SP_prms[FPS_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFPS" );
-    bm->SP_prms[FPO_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFPO" );
-    bm->SP_prms[FVD_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFVD" );
-    bm->SP_prms[FVV_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFVV" );
-    bm->SP_prms[FVS_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFVS" );
-    bm->SP_prms[FVT_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFVT" );
-    bm->SP_prms[FVO_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFVO" );
-    bm->SP_prms[FVB_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFVB" );
-    bm->SP_prms[FMM_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFMM" );
-    bm->SP_prms[FMN_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFMN" );
-    bm->SP_prms[FBP_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFBP" );
-    bm->SP_prms[FDD_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFDD" );
-    bm->SP_prms[FDS_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFDS" );
-    bm->SP_prms[FDB_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFDB" );
-    bm->SP_prms[FDC_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFDC" );
-    bm->SP_prms[FDO_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFDO" );
-    bm->SP_prms[FDE_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFDE" );
-    bm->SP_prms[FDF_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFDF" );
-    bm->SP_prms[FDP_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFDP" );
-    bm->SP_prms[FDM_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishFDM" );
-    bm->SP_prms[SHB_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishSHB" );
-    bm->SP_prms[SHD_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishSHD" );
-    bm->SP_prms[SHC_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishSHC" );
-    bm->SP_prms[SHP_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishSHP" );
-    bm->SP_prms[SHR_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishSHR" );
-    bm->SP_prms[SSK_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishSSK" );
-    bm->SP_prms[SB_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishSB" );
-    bm->SP_prms[SP_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishSP" );
-    bm->SP_prms[REP_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishREP" );
-    bm->SP_prms[WDG_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishWDG" );
-    bm->SP_prms[PIN_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishPIN" );
-    bm->SP_prms[WHB_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishWHB" );
-    bm->SP_prms[WHS_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishWHS" );
-    bm->SP_prms[WHT_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishWHT" );
-    bm->SP_prms[ZLguild_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishZL" );
-    bm->SP_prms[ZGguild_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishZG" );
-    bm->SP_prms[BFSguild_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishBFS" );
-    bm->SP_prms[BFDguild_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishBFD" );
-    bm->SP_prms[BFFguild_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishBFF" );
-    bm->SP_prms[BGguild_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishBG" );
-    bm->SP_prms[BMSguild_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishBMS" );
-    bm->SP_prms[BMDguild_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishBMD" );
-    bm->SP_prms[BMLguild_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishBML" );
-    bm->SP_prms[CEPguild_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishCEP" );
-    bm->SP_prms[PWNguild_id][flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, "flagfishPWN" );
+    for(sp = 0; sp < bm->K_num_fished_sp; sp++){
+        sprintf(str, "flagfish%s", FunctGroupArray[sp].groupCode);
+        FunctGroupArray[sp].speciesParams[flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, str );
+    }
 
     /* Set flagfinfish and check it matches the flagfish settings above */
     bm->flagfinfish = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagfinfish" ) );
@@ -2384,7 +2281,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     do_fish_prm = 0;
     bm->flag_fisheries_on = 0;
     for ( i=0; i<bm->K_num_vert_sp; i++ ){
-        if ( bm->SP_prms[i][flagfish_id] ){
+        if ( FunctGroupArray[i].speciesParams[flagfish_id] ){
             do_fish_prm = 1;
             bm->flag_fisheries_on = 1;
         }
@@ -2394,7 +2291,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
         quit ( "flagfinfish and flagfish mismatch. If fishing any vertebrates (flagfish set to 1 above) then set flagfinfish = 1 otherwise set = 0\n" );
 
     for ( i=bm->K_num_vert_sp; i<bm->K_num_tot_sp; i++ ){
-        if ( bm->SP_prms[i][flagfish_id] ){
+        if ( FunctGroupArray[i].speciesParams[flagfish_id] ){
             bm->flag_fisheries_on = 1;
         }
     }
@@ -2414,52 +2311,11 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 
     /* Access identifier - whether a species can be accessed throughout	the water column
     	regardless of respective vertical distributions (1=yes, 0=no) */
-    bm->SP_prms[FPL_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FPL" );
-    bm->SP_prms[FPS_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FPS" );
-    bm->SP_prms[FPO_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FPO" );
-    bm->SP_prms[FVD_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FVD" );
-    bm->SP_prms[FVV_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FVV" );
-    bm->SP_prms[FVS_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FVS" );
-    bm->SP_prms[FVT_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FVT" );
-    bm->SP_prms[FVB_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FVB" );
-    bm->SP_prms[FVO_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FVO" );
-    bm->SP_prms[FMM_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FMM" );
-    bm->SP_prms[FMN_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FMN" );
-    bm->SP_prms[FBP_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FBP" );
-    bm->SP_prms[FDD_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FDD" );
-    bm->SP_prms[FDS_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FDS" );
-    bm->SP_prms[FDB_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FDB" );
-    bm->SP_prms[FDC_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FDC" );
-    bm->SP_prms[FDO_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FDO" );
-    bm->SP_prms[FDE_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FDE" );
-    bm->SP_prms[FDF_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FDF" );
-    bm->SP_prms[FDM_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FDM" );
-    bm->SP_prms[FDP_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_FDP" );
-    bm->SP_prms[SHD_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_SHD" );
-    bm->SP_prms[SHP_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_SHP" );
-    bm->SP_prms[SHB_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_SHB" );
-    bm->SP_prms[SHC_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_SHC" );
-    bm->SP_prms[SHR_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_SHR" );
-    bm->SP_prms[SSK_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_SSK" );
-    bm->SP_prms[SB_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_SB" );
-    bm->SP_prms[SP_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_SP" );
-    bm->SP_prms[REP_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_REP" );
-    bm->SP_prms[PIN_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_PIN" );
-    bm->SP_prms[WDG_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_WDG" );
-    bm->SP_prms[WHB_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_WHB" );
-    bm->SP_prms[WHS_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_WHS" );
-    bm->SP_prms[WHT_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_WHT" );
-    bm->SP_prms[ZLguild_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_ZL" );
-    bm->SP_prms[ZGguild_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_ZG" );
-    bm->SP_prms[BFSguild_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_BFS" );
-    bm->SP_prms[BFDguild_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_BFD" );
-    bm->SP_prms[BFFguild_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_BFF" );
-    bm->SP_prms[BGguild_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_BG" );
-    bm->SP_prms[BMSguild_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_BMS" );
-    bm->SP_prms[BMDguild_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_BMD" );
-    bm->SP_prms[BMLguild_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_BML" );
-    bm->SP_prms[CEPguild_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_CEP" );
-    bm->SP_prms[PWNguild_id][access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, "flag_access_thru_wc_PWN" );
+
+     for(sp = 0; sp < bm->K_num_fished_sp; sp++){
+        sprintf(str, "flag_access_thru_wc_%s", FunctGroupArray[sp].groupCode);
+        FunctGroupArray[sp].speciesParams[access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, str );
+    }
 
     printf ( "*****" );
     fflush ( stdout );
@@ -2495,6 +2351,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
             bm->flagchangeeffort = 1;
         }
     }
+
 
     printf ( "*****" );
     fflush ( stdout );
@@ -2563,255 +2420,46 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     readkeyprm_darray_checked ( infile, no_checking, estVirginBiom, &bm->estBo, &counter, bm->K_num_vert_sp );
 
     /* Harvest management assessment tire */
-    bm->SP_prms[FPS_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFPS" );
-    bm->SP_prms[FPL_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFPL" );
-    bm->SP_prms[FPO_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFPO" );
-    bm->SP_prms[FVS_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFVS" );
-    bm->SP_prms[FVD_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFVD" );
-    bm->SP_prms[FVV_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFVV" );
-    bm->SP_prms[FVT_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFVT" );
-    bm->SP_prms[FVO_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFVO" );
-    bm->SP_prms[FVB_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFVB" );
-    bm->SP_prms[FMM_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFMM" );
-    bm->SP_prms[FMN_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFMN" );
-    bm->SP_prms[FBP_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFBP" );
-    bm->SP_prms[FDD_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFDD" );
-    bm->SP_prms[FDS_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFDS" );
-    bm->SP_prms[FDB_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFDB" );
-    bm->SP_prms[FDC_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFDC" );
-    bm->SP_prms[FDO_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFDO" );
-    bm->SP_prms[FDE_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFDE" );
-    bm->SP_prms[FDF_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFDF" );
-    bm->SP_prms[FDP_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFDP" );
-    bm->SP_prms[FDM_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFDM" );
-    bm->SP_prms[SHD_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierSHD" );
-    bm->SP_prms[SHC_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierSHC" );
-    bm->SP_prms[SHP_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierSHP" );
-    bm->SP_prms[SHB_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierSHB" );
-    bm->SP_prms[SHR_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierSHR" );
-    bm->SP_prms[SSK_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierSSK" );
-    bm->SP_prms[SB_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierSB" );
-    bm->SP_prms[SP_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierSP" );
-    bm->SP_prms[REP_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierREP" );
-    bm->SP_prms[PIN_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierPIN" );
-    bm->SP_prms[WDG_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierWDG" );
-    bm->SP_prms[WHB_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierWHB" );
-    bm->SP_prms[WHT_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierWHT" );
-    bm->SP_prms[WHS_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierWHS" );
-    bm->SP_prms[BDguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierBD" );
-    bm->SP_prms[BFSguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierBFS" );
-    bm->SP_prms[BFDguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierBFD" );
-    bm->SP_prms[BFFguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierBFF" );
-    bm->SP_prms[BGguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierBG" );
-    bm->SP_prms[BMSguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierBMS" );
-    bm->SP_prms[BMLguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierBML" );
-    bm->SP_prms[BMDguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierBMD" );
-    bm->SP_prms[CEPguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierCEP" );
-    bm->SP_prms[PWNguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierPWN" );
-    bm->SP_prms[MAguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierMA" );
-    bm->SP_prms[ZLguild_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierZL" );
+     for(sp = 0; sp < bm->K_num_fished_sp; sp++){
+        sprintf(str, "tier%s", FunctGroupArray[sp].groupCode);
+        FunctGroupArray[sp].speciesParams[tier_id] = readFCValue ( bm->ecotest, infile, integer_check, str );
+    }
 
     /* Seasonal fishery parameters */
     readkeyprm_darray_checked ( infile, integer_check, RegSeason, &RegSeasoni, &nreg, bm->K_num_reg );
 
     /* Flag to indicate whether a regional quota member */
-    bm->SP_prms[FPL_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFPL" );
-    bm->SP_prms[FPS_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFPS" );
-    bm->SP_prms[FPO_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFPO" );
-    bm->SP_prms[FVD_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFVD" );
-    bm->SP_prms[FVV_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFVV" );
-    bm->SP_prms[FVS_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFVS" );
-    bm->SP_prms[FVT_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFVT" );
-    bm->SP_prms[FVO_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFVO" );
-    bm->SP_prms[FVB_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFVB" );
-    bm->SP_prms[FMM_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFMM" );
-    bm->SP_prms[FMN_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFMN" );
-    bm->SP_prms[FBP_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFBP" );
-    bm->SP_prms[FDD_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFDD" );
-    bm->SP_prms[FDS_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFDS" );
-    bm->SP_prms[FDB_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFDB" );
-    bm->SP_prms[FDC_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFDC" );
-    bm->SP_prms[FDO_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFDO" );
-    bm->SP_prms[FDE_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFDE" );
-    bm->SP_prms[FDF_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFDF" );
-    bm->SP_prms[FDP_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFDP" );
-    bm->SP_prms[FDM_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPFDM" );
-    bm->SP_prms[SHB_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPSHB" );
-    bm->SP_prms[SHD_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPSHD" );
-    bm->SP_prms[SHC_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPSHC" );
-    bm->SP_prms[SHP_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPSHP" );
-    bm->SP_prms[SHR_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPSHR" );
-    bm->SP_prms[SSK_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPSSK" );
-    bm->SP_prms[SB_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPSB" );
-    bm->SP_prms[SP_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPSP" );
-    bm->SP_prms[REP_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPREP" );
-    bm->SP_prms[WDG_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPWDG" );
-    bm->SP_prms[PIN_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPPIN" );
-    bm->SP_prms[WHB_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPWHB" );
-    bm->SP_prms[WHS_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPWHS" );
-    bm->SP_prms[WHT_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPWHT" );
-    bm->SP_prms[ZLguild_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPZL" );
-    bm->SP_prms[BFSguild_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPBFS" );
-    bm->SP_prms[BFDguild_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPBFD" );
-    bm->SP_prms[BFFguild_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPBFF" );
-    bm->SP_prms[BGguild_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPBG" );
-    bm->SP_prms[BMSguild_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPBMS" );
-    bm->SP_prms[BMDguild_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPBMD" );
-    bm->SP_prms[BMLguild_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPBML" );
-    bm->SP_prms[CEPguild_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPCEP" );
-    bm->SP_prms[PWNguild_id][regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "regionalSPPWN" );
+    for(sp = 0; sp < bm->K_num_fished_sp; sp++){
+        sprintf(str, "regionalSP%s", FunctGroupArray[sp].groupCode);
+        FunctGroupArray[sp].speciesParams[regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, str );
+    }
 
     bm->manage_reg = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "manage_reg" ) );
 
     /* Flag to indicate whether a basket quota member */
-    bm->SP_prms[FPL_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFPL" );
-    bm->SP_prms[FPS_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFPS" );
-    bm->SP_prms[FPO_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFPO" );
-    bm->SP_prms[FVD_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFVD" );
-    bm->SP_prms[FVV_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFVV" );
-    bm->SP_prms[FVS_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFVS" );
-    bm->SP_prms[FVT_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFVT" );
-    bm->SP_prms[FVO_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFVO" );
-    bm->SP_prms[FVB_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFVB" );
-    bm->SP_prms[FMM_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFMM" );
-    bm->SP_prms[FMN_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFMN" );
-    bm->SP_prms[FBP_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFBP" );
-    bm->SP_prms[FDD_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFDD" );
-    bm->SP_prms[FDS_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFDS" );
-    bm->SP_prms[FDB_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFDB" );
-    bm->SP_prms[FDC_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFDC" );
-    bm->SP_prms[FDO_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFDO" );
-    bm->SP_prms[FDE_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFDE" );
-    bm->SP_prms[FDF_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFDF" );
-    bm->SP_prms[FDP_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFDP" );
-    bm->SP_prms[FDM_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPFDM" );
-    bm->SP_prms[SHB_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPSHB" );
-    bm->SP_prms[SHD_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPSHD" );
-    bm->SP_prms[SHC_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPSHC" );
-    bm->SP_prms[SHP_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPSHP" );
-    bm->SP_prms[SHR_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPSHR" );
-    bm->SP_prms[SSK_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPSSK" );
-    bm->SP_prms[SB_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPSB" );
-    bm->SP_prms[SP_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPSP" );
-    bm->SP_prms[REP_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPREP" );
-    bm->SP_prms[WDG_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPWDG" );
-    bm->SP_prms[PIN_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPPIN" );
-    bm->SP_prms[WHB_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPWHB" );
-    bm->SP_prms[WHS_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPWHS" );
-    bm->SP_prms[WHT_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPWHT" );
-    bm->SP_prms[ZLguild_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPZL" );
-    bm->SP_prms[BFSguild_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPBFS" );
-    bm->SP_prms[BFDguild_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPBFD" );
-    bm->SP_prms[BFFguild_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPBFF" );
-    bm->SP_prms[BGguild_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPBG" );
-    bm->SP_prms[BMSguild_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPBMS" );
-    bm->SP_prms[BMDguild_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPBMD" );
-    bm->SP_prms[BMLguild_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPBML" );
-    bm->SP_prms[CEPguild_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPCEP" );
-    bm->SP_prms[PWNguild_id][basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, "basketSPPWN" );
+    for(sp = 0; sp < bm->K_num_fished_sp; sp++){
+        sprintf(str, "basketSP%s", FunctGroupArray[sp].groupCode);
+        FunctGroupArray[sp].speciesParams[basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, str );
+    }
 
     /* Basket quotas - FIX these may need to be SP_FISHERYprms not SP_prms */
-    bm->SP_prms[FPL_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFPL" );
-    bm->SP_prms[FPS_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFPS" );
-    bm->SP_prms[FPO_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFPO" );
-    bm->SP_prms[FVV_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFVV" );
-    bm->SP_prms[FVS_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFVS" );
-    bm->SP_prms[FVT_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFVT" );
-    bm->SP_prms[FVO_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFVO" );
-    bm->SP_prms[FVB_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFVB" );
-    bm->SP_prms[FMM_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFMM" );
-    bm->SP_prms[FMN_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFMN" );
-    bm->SP_prms[FBP_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFBP" );
-    bm->SP_prms[FDD_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFDD" );
-    bm->SP_prms[FDS_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFDS" );
-    bm->SP_prms[FDB_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFDB" );
-    bm->SP_prms[FDC_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFDC" );
-    bm->SP_prms[FDO_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFDO" );
-    bm->SP_prms[FDE_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFDE" );
-    bm->SP_prms[FDF_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFDF" );
-    bm->SP_prms[FDP_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFDP" );
-    bm->SP_prms[FDM_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeFDM" );
-    bm->SP_prms[SHD_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeSHD" );
-    bm->SP_prms[SHC_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeSHC" );
-    bm->SP_prms[SHB_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeSHB" );
-    bm->SP_prms[SHP_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeSHP" );
-    bm->SP_prms[SHR_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeSHR" );
-    bm->SP_prms[SSK_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeSSK" );
-    bm->SP_prms[SB_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeSB" );
-    bm->SP_prms[SP_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeSP" );
-    bm->SP_prms[REP_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeREP" );
-    bm->SP_prms[WDG_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeWDG" );
-    bm->SP_prms[PIN_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizePIN" );
-    bm->SP_prms[WHB_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeWHB" );
-    bm->SP_prms[WHS_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeWHS" );
-    bm->SP_prms[WHT_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeWHT" );
-    bm->SP_prms[ZLguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeZL" );
-    bm->SP_prms[BFSguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeBFS" );
-    bm->SP_prms[BFDguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeBFD" );
-    bm->SP_prms[BFFguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeBFF" );
-    bm->SP_prms[BGguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeBG" );
-    bm->SP_prms[BMSguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeBMS" );
-    bm->SP_prms[BMDguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeBMD" );
-    bm->SP_prms[BMLguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeBML" );
-    bm->SP_prms[CEPguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeCEP" );
-    bm->SP_prms[PWNguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizePWN" );
-    bm->SP_prms[BDguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeBD" );
-    bm->SP_prms[MAguild_id][basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, "basket_sizeMA" );
+    for(sp = 0; sp < bm->K_num_fished_sp; sp++){
+        sprintf(str, "basket_size%s", FunctGroupArray[sp].groupCode);
+        FunctGroupArray[sp].speciesParams[basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, str );
+    }
 
     bm->K_num_basket = 1;
     for ( i=0; i<bm->K_num_impacted_sp; i++ )
     {
 
-        if ( bm->SP_prms[i][basket_size_id] > bm->K_num_basket )
-            bm->K_num_basket = ( int ) ( bm->SP_prms[i][basket_size_id] );
+        if ( FunctGroupArray[i].speciesParams[basket_size_id] > bm->K_num_basket )
+            bm->K_num_basket = ( int ) ( FunctGroupArray[i].speciesParams[basket_size_id] );
     }
 
-    bm->SP_prms[FPL_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FPL" );
-    bm->SP_prms[FPS_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FPS" );
-    bm->SP_prms[FPO_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FPO" );
-    bm->SP_prms[FVV_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FVV" );
-    bm->SP_prms[FVS_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FVS" );
-    bm->SP_prms[FVT_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FVT" );
-    bm->SP_prms[FVO_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FVO" );
-    bm->SP_prms[FVB_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FVB" );
-    bm->SP_prms[FMM_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FMM" );
-    bm->SP_prms[FMN_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FMN" );
-    bm->SP_prms[FBP_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FBP" );
-    bm->SP_prms[FDD_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FDD" );
-    bm->SP_prms[FDS_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FDS" );
-    bm->SP_prms[FDB_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FDB" );
-    bm->SP_prms[FDC_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FDC" );
-    bm->SP_prms[FDO_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FDO" );
-    bm->SP_prms[FDE_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FDE" );
-    bm->SP_prms[FDF_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FDF" );
-    bm->SP_prms[FDP_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FDP" );
-    bm->SP_prms[FDM_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_FDM" );
-    bm->SP_prms[SHD_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_SHD" );
-    bm->SP_prms[SHC_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_SHC" );
-    bm->SP_prms[SHB_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_SHB" );
-    bm->SP_prms[SHP_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_SHP" );
-    bm->SP_prms[SHR_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_SHR" );
-    bm->SP_prms[SSK_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_SSK" );
-    bm->SP_prms[SB_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_SB" );
-    bm->SP_prms[SP_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_SP" );
-    bm->SP_prms[REP_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_REP" );
-    bm->SP_prms[WDG_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_WDG" );
-    bm->SP_prms[PIN_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_PIN" );
-    bm->SP_prms[WHB_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_WHB" );
-    bm->SP_prms[WHS_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_WHS" );
-    bm->SP_prms[WHT_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_WHT" );
-    bm->SP_prms[ZLguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_ZL" );
-    bm->SP_prms[BFSguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_BFS" );
-    bm->SP_prms[BFDguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_BFD" );
-    bm->SP_prms[BFFguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_BFF" );
-    bm->SP_prms[BGguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_BG" );
-    bm->SP_prms[BMSguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_BMS" );
-    bm->SP_prms[BMDguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_BMD" );
-    bm->SP_prms[BMLguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_BML" );
-    bm->SP_prms[CEPguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_CEP" );
-    bm->SP_prms[PWNguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_PWN" );
-    bm->SP_prms[BDguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_BD" );
-    bm->SP_prms[MAguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_MA" );
+     for(sp = 0; sp < bm->K_num_fished_sp; sp++){
+        sprintf(str, "coType_%s", FunctGroupArray[sp].groupCode);
+        FunctGroupArray[sp].speciesParams[coType_id] = readFCValue ( bm->ecotest, infile, integer_check, str );
+    }
 
 
     /* Identification of species of concern */
@@ -2977,7 +2625,7 @@ void postLoadFISHERYParams ( MSEBoxModel *bm, int guild, int i )
 		} else {
 	        for ( bim=0; bim<6; bim++ )
 		        bm->BiTACamt[bim][guild][i][now_id] = no_quota;
-		}		
+		}
     }
     else
     {

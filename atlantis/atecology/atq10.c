@@ -6,7 +6,7 @@ Temperature dependence
 All rate parameters p are assumed to depend on temperature T, according to a
 prescribed Q10. The prescribed value is assumed to apply at 15 C, so that
 the correction factor is
-	
+
 Tcorr = Q10**((T-15)/10.)
 
 The default Q10 for all parameters is 2.0. We only compute Tcorr once, and
@@ -18,14 +18,14 @@ not 2 as a special case.
    Created:	21/9/2004
    Purpose:	C file for process subroutines for south east ecological model
    Revisions: 8/8/2004 Created mseq10.c from the seecomproc.c file
-				
+
 			  21/9/2004 Created atq10.c from mseq10.c
 
 			  22/9/2004 Added calculation of temp_influence for temperature
 			  effects on spawning (particularly of invertebrates)
-			  
+
 			  15/10/2004 Added BML and BFF.
-		   
+
 		      19/10/2004 Added Prawns
 
 			  26/4/2005 Added Dinoflagellates
@@ -47,12 +47,13 @@ not 2 as a special case.
  *
  *****************************************************************************/
 
-void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, 
+void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
 				   int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp)
 {
 	int guild;
 	int sp = 0, sp_q10eff = 0;
     FPTYPE  current_temp = 0, Tcorr = 0, current_corr = 0;
+    int cohort;
 
 	current_temp = 15.0;
 	TemperatureAtDepth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, &current_temp, llogfp);
@@ -81,20 +82,20 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 //	KI_MA = KI_MA_T15 * Tcorr;
 //	KI_SG = KI_SG_T15 * Tcorr;
 //	KI_MB = KI_SG_T15 * Tcorr;
-    
-    
+
+
     for(guild = 0; guild < bm->K_num_tot_sp; guild++)   {
         if(FunctGroupArray[guild].isVertebrate == FALSE &&
-            (FunctGroupArray[guild].invert_type == PHYTOBEN ||  
-                FunctGroupArray[guild].invert_type == LG_PHY || 
+            (FunctGroupArray[guild].invert_type == PHYTOBEN ||
+                FunctGroupArray[guild].invert_type == LG_PHY ||
                 FunctGroupArray[guild].invert_type == SM_PHY
                 )
                 ){
                     FunctGroupArray[guild].invertProps->KI = FunctGroupArray[guild].invertProps->KI_T15 * Tcorr;
                 }
     }
-                    
-	
+
+
 	/*mum_ZM = mum_ZM_T15 * Tcorr;
 	mum_ZS = mum_ZS_T15 * Tcorr;
 	mum_ZL = mum_ZL_T15 * Tcorr;
@@ -114,7 +115,7 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 	mum_BML = mum_BML_T15 * Tcorr;
 	mum_BMD = mum_BMD_T15 * Tcorr;
 	mum_PB = mum_PB_T15 * Tcorr;
-	mum_BB = mum_BB_T15 * Tcorr; 
+	mum_BB = mum_BB_T15 * Tcorr;
 	mum_PL = mum_PL_T15 * Tcorr;
 	mum_PS = mum_PS_T15 * Tcorr;
 	mum_DF = mum_DF_T15 * Tcorr;
@@ -123,17 +124,11 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 	mum_SG = mum_SG_T15 * Tcorr;*/
 
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
-			if(FunctGroupArray[guild].isVertebrate == FALSE && 
-			(
-				FunctGroupArray[guild].isGrazer == TRUE || 
-				FunctGroupArray[guild].invert_type == PHYTOBEN ||  
-				FunctGroupArray[guild].invert_type == LG_PHY || 
-				FunctGroupArray[guild].invert_type == SM_PHY
-			)
-			)
-		{
-			FunctGroupArray[guild].invertProps->SP_C = FunctGroupArray[guild].invertProps->C_T15 * Tcorr;
-			FunctGroupArray[guild].invertProps->mum = FunctGroupArray[guild].invertProps->mum_T15 * Tcorr;
+		if(FunctGroupArray[guild].groupType != AGE_STRUCTURED){
+			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+				FunctGroupArray[guild].processProps[cohort].SP_C = FunctGroupArray[guild].processProps[cohort].C_T15 * Tcorr;
+				FunctGroupArray[guild].processProps[cohort].mum = FunctGroupArray[guild].processProps[cohort].mum_T15 * Tcorr;
+			}
 		}
 	}
 
@@ -162,39 +157,46 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 	FunctGroupArray[MAguild_id].invertProps->mS = mS_MA_T15 * Tcorr;
 	FunctGroupArray[SGguild_id].invertProps->mS = mS_SG_T15 * Tcorr;
 
-	for(sp=CEPguild_id; sp<DLguild_id; sp++){
-		bm->SP_prms[sp][mL_id] = bm->SP_prms[sp][mL_T15_id] * Tcorr; 
-		bm->SP_prms[sp][mQ_id] = bm->SP_prms[sp][mQ_T15_id] * Tcorr; 
-		bm->SP_prms[sp][jmL_id] = bm->SP_prms[sp][jmL_T15_id] * Tcorr; 
-		bm->SP_prms[sp][jmQ_id] = bm->SP_prms[sp][jmQ_T15_id] * Tcorr; 
-	}
+    for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+        switch(FunctGroupArray[sp].groupType){
+            case BIOMASS: /* Follow though */
+            case AGE_STRUCTURED:
+                FunctGroupArray[sp].cohortSpeciesParams[0][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mL_T15_id] * Tcorr;
+                FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_T15_id] * Tcorr;
+                FunctGroupArray[sp].cohortSpeciesParams[0][jmL_id] = FunctGroupArray[sp].cohortSpeciesParams[0][jmL_T15_id] * Tcorr;
+                FunctGroupArray[sp].cohortSpeciesParams[0][jmQ_id] = FunctGroupArray[sp].cohortSpeciesParams[0][jmQ_T15_id] * Tcorr;
 
-	/* Update juvenile prawns and cephalopods */
-	bm->SP_prms[jCEPguild_id][jmL_id] = bm->SP_prms[jCEPguild_id][jmL_T15_id] * Tcorr; 
-	bm->SP_prms[jCEPguild_id][jmQ_id] = bm->SP_prms[jCEPguild_id][jmQ_T15_id] * Tcorr; 
-	bm->SP_prms[jPWNguild_id][jmL_id] = bm->SP_prms[jPWNguild_id][jmL_T15_id] * Tcorr; 
-	bm->SP_prms[jPWNguild_id][jmQ_id] = bm->SP_prms[jPWNguild_id][jmQ_T15_id] * Tcorr; 
-	
+            	break;
+            case AGE_STRUCTURED_BIOMASS:
+
+                FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_T15_id] * Tcorr;
+                FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_T15_id] * Tcorr;
+                FunctGroupArray[sp].cohortSpeciesParams[juv_id][jmL_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][jmL_T15_id] * Tcorr;
+                FunctGroupArray[sp].cohortSpeciesParams[juv_id][jmQ_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][jmQ_T15_id] * Tcorr;
+
+                break;
+               }
+
+    }
+
 	/* Vertebrate parameters */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		bm->SP_prms[sp][mL_id] = bm->SP_prms[sp][mL_T15_id] * Tcorr; 
-		bm->SP_prms[sp][mQ_id] = bm->SP_prms[sp][mQ_T15_id] * Tcorr; 
-		bm->SP_prms[sp][jmL_id] = bm->SP_prms[sp][jmL_T15_id] * Tcorr; 
-		bm->SP_prms[sp][jmQ_id] = bm->SP_prms[sp][jmQ_T15_id] * Tcorr; 
-		bm->SP_prms[sp][vla_id] = bm->SP_prms[sp][vla_T15_id] * Tcorr; 
-		
-		sp_q10eff = (int)bm->SP_prms[sp][flagq10eff_id];
+
+
+		FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * Tcorr;
+
+		sp_q10eff = (int)FunctGroupArray[sp].speciesParams[flagq10eff_id];
 		if(sp_q10eff == 1){
-			bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id] * Tcorr; 
-			bm->SP_prms[sp][E2_id] = bm->SP_prms[sp][E2orig_id] * Tcorr; 
-			bm->SP_prms[sp][E3_id] = bm->SP_prms[sp][E3orig_id] * Tcorr; 
-			bm->SP_prms[sp][E4_id] = bm->SP_prms[sp][E4orig_id] * Tcorr; 
+			FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tcorr;
+			FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tcorr;
+			FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tcorr;
+			FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tcorr;
 		} else if(sp_q10eff == 2) {
-			bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id] / Tcorr; 
-			bm->SP_prms[sp][E2_id] = bm->SP_prms[sp][E2orig_id] / Tcorr; 
-			bm->SP_prms[sp][E3_id] = bm->SP_prms[sp][E3orig_id] / Tcorr; 
-			bm->SP_prms[sp][E4_id] = bm->SP_prms[sp][E4orig_id] / Tcorr; 
-		} 
+			FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] / Tcorr;
+			FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] / Tcorr;
+			FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] / Tcorr;
+			FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] / Tcorr;
+		}
 	}
 
 	/* Physical parameters */

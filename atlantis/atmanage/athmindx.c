@@ -91,17 +91,17 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 	for(k=0; k<bm->K_num_fished_sp; k++){
 		/* Identify is species is one the public cares about */
 		sp = bm->SPid[k];
-		if(bm->SP_prms[sp][isbird_id] || bm->SP_prms[sp][ismammal_id])
+		if(FunctGroupArray[sp].speciesParams[isbird_id] || FunctGroupArray[sp].speciesParams[ismammal_id])
 			is_cute = 1;
 		else
 			is_cute = 0;
 
-		if(bm->SP_prms[sp][isshark_id])
+		if(FunctGroupArray[sp].speciesParams[isshark_id])
 			is_shark = 1;
 		else
 			is_shark = 0;
 
-		if(bm->SP_prms[sp][isbiogenhab_id])
+		if(FunctGroupArray[sp].speciesParams[isbiogenhab_id])
 			is_hab = 1;
 		else
 			is_hab = 0;
@@ -136,17 +136,17 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 	for(k=bm->K_num_fished_sp; k<bm->K_num_impacted_sp; k++){
 		/* Identify is species is one the public cares about */
 		sp = bm->SPid[k];
-		if(bm->SP_prms[sp][isbird_id] || bm->SP_prms[sp][ismammal_id])
+		if(FunctGroupArray[sp].speciesParams[isbird_id] || FunctGroupArray[sp].speciesParams[ismammal_id])
 			is_cute = 1;
 		else
 			is_cute = 0;
 
-		if(bm->SP_prms[sp][isshark_id])
+		if(FunctGroupArray[sp].speciesParams[isshark_id])
 			is_shark = 1;
 		else
 			is_shark = 0;
 
-		if(bm->SP_prms[sp][isbiogenhab_id])
+		if(FunctGroupArray[sp].speciesParams[isbiogenhab_id])
 			is_hab = 1;
 		else
 			is_hab = 0;

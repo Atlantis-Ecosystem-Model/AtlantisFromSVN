@@ -42,10 +42,7 @@
 #include <attime.h>
 #include <atlog.h>
 #include "atmanage.h"
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
+
 
 /**************************************************************************//**
  *	Annual management model
@@ -179,13 +176,13 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		nid = bm->SPid[sp];
 		cue_spatial_closure = 0;
 
-		assess_flag_sp = (int)(bm->SP_prms[nid][assess_flag_id]);
+		assess_flag_sp = (int)(FunctGroupArray[nid].speciesParams[assess_flag_id]);
 		if(!assess_flag_sp)
 			continue;
 
 	/* Set Basket TACs - No changes at present so skip to next species */
 	/* FIX - in future make it dynamic too */
-		sp_basket_mem = (int)(bm->SP_prms[nid][basketSP_id]);
+		sp_basket_mem = (int)(FunctGroupArray[nid].speciesParams[basketSP_id]);
 		if(sp_basket_mem)
 			continue;
 
@@ -209,13 +206,13 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 	*/
 		RBC_scale = 1.0;
-		TACorig = bm->SP_prms[nid][TACorig_id];
-		tier = (int)(bm->SP_prms[nid][tier_id]);
-		BrefA = bm->SP_prms[nid][BrefA_id] * bm->estinitpop[nid];
-		BrefB = bm->SP_prms[nid][BrefB_id] * bm->estinitpop[nid];
-		BrefC = bm->SP_prms[nid][BrefC_id] * bm->estinitpop[nid];
-		BrefD = bm->SP_prms[nid][BrefD_id] * bm->estinitpop[nid];
-		Blim = bm->SP_prms[nid][Blim_id] * bm->estinitpop[nid];
+		TACorig = FunctGroupArray[nid].speciesParams[TACorig_id];
+		tier = (int)(FunctGroupArray[nid].speciesParams[tier_id]);
+		BrefA = FunctGroupArray[nid].speciesParams[BrefA_id] * bm->estinitpop[nid];
+		BrefB = FunctGroupArray[nid].speciesParams[BrefB_id] * bm->estinitpop[nid];
+		BrefC = FunctGroupArray[nid].speciesParams[BrefC_id] * bm->estinitpop[nid];
+		BrefD = FunctGroupArray[nid].speciesParams[BrefD_id] * bm->estinitpop[nid];
+		Blim = FunctGroupArray[nid].speciesParams[Blim_id] * bm->estinitpop[nid];
 		Bcurr = bm->NAssess[nid][est_med_stock_id];
 		FrefA = bm->NAssess[nid][est_FrefA_id];
 		FrefC = bm->NAssess[nid][est_FrefC_id];
@@ -456,9 +453,9 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 		nid = bm->SPid[sp];
 
-		co_sp = (int)(bm->SP_prms[nid][co_sp_id]);
-		co_sp2 = (int)(bm->SP_prms[nid][co_sp2_id]);
-		co_TYPE = (int)(bm->SP_prms[nid][coType_id]);
+		co_sp = (int)(FunctGroupArray[nid].speciesParams[co_sp_id]);
+		co_sp2 = (int)(FunctGroupArray[nid].speciesParams[co_sp2_id]);
+		co_TYPE = (int)(FunctGroupArray[nid].speciesParams[coType_id]);
 
 		if((co_sp != Not_fished_id) || (co_sp2 != Not_fished_id)){
 			/* Do nothing as want to continue */
@@ -593,7 +590,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	//if(bm->debug == debug_assess){
 		for(sp=0; sp<bm->K_num_fished_sp; sp++){
 			spid = bm->SPid[sp];
-			flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+			flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
 			if(flag_sp){
 				totTAC = 0;
 				fprintf(llogfp,"Time: %e %s", bm->dayt, bm->spNAME[spid]);
@@ -634,11 +631,12 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
 
-	int fishery_id = 0, flagmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0, 
+    int cohort;
+	int fishery_id = 0, flagmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0,
 		diff = 0, k = 0, relk = 0, end_trigger_tripped = 0, flagTACchange = 0, flagseasonal = 0, flagSEASONchange = 0,
-		fishstartday = 0, snid = 0,	fishendday = 0, season_length = 0, new_length = 0, high_trigger_tripped = 0, 
+		fishstartday = 0, snid = 0,	fishendday = 0, season_length = 0, new_length = 0, high_trigger_tripped = 0,
 		high_end_trigger_tripped = 0, chrt = 0, TAC_num_changes = 0, i = 0, past_change = 0, now_change = 0, n = 0,
-		fished_chrt = 0, flag_sp = 0,	sn = 0, rn = 0, den = 0, pid = 0, sid = 0, pseudo_survey_trip = 0, 
+		fished_chrt = 0, flag_sp = 0,	sn = 0, rn = 0, den = 0, pid = 0, sid = 0, pseudo_survey_trip = 0,
 		in_quota = 0, spp_id = 0;
 
 	FPTYPE FC_restrict = 0, FC_period = 0, FC_period2 = 0, EFF_scale = 0, FC_thresh = 0, startpop = 0, fishnowpop = 0,
@@ -679,7 +677,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 					if(!bm->do_assessing){
 						if(fishnowpop < FC_thresh * startpop){
 							trigger_tripped = 1;
-							fprintf(llogfp,"Time: %e, species %s (targeted by fishery %s) is at critical population levels (%.2Lf)\n",
+							fprintf(llogfp,"Time: %e, species %s (targeted by fishery %s) is at critical population levels (%.2f)\n",
 								bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 
 							break;
@@ -688,7 +686,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 							break;
 						} else {
 							if(verbose > 1 && bm->debug < debug_biology_process )
-								fprintf(llogfp,"Time: %e, species %s population (targeted by fishery %s) is larger than upper reference level (%f)\n",
+								fprintf(llogfp,"Time: %e, species %s population (targeted by fishery %s) is larger than upper reference level (%.2f)\n",
 								 bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 						}
 					} else {
@@ -772,10 +770,10 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 						fishnowpop = bm->totfishpop[snid];
 
 						/* Using original simple adaptive management with perfect knowledge model */
-						if(((sp < bm->K_num_fished_sp) && (bm->SP_prms[sp][assess_flag_id] < 0)) || (sp > (bm->K_num_fished_sp - 1))){
+						if(((sp < bm->K_num_fished_sp) && (FunctGroupArray[sp].speciesParams[assess_flag_id] < 0)) || (sp > (bm->K_num_fished_sp - 1))){
 							if(fishnowpop < FC_thresh * startpop){
 								end_trigger_tripped = 1;
-								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels (%.2Lf)\n",
+								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels (%.2f)\n",
 									bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 								break;
 							} else if(fishnowpop < FC_high_thresh * startpop) {
@@ -783,7 +781,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 								break;
 							} else {
 								if(verbose > 1)
-									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is larger than upper reference level (%f)\n",
+									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is larger than upper reference level (%.2f)\n",
 										bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 							}
 							pseudo_survey_trip = 1;
@@ -791,12 +789,12 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 							/* Use assessment model output */
 							if(bm->TAC_trigger[fishery_id][triggered_scalar_id] < 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
 								end_trigger_tripped = 1;
-								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels so fishery effort impacted (%.2Lf)\n",
+								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels so fishery effort impacted (%.2f)\n",
 									bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 								break;
 							} else if(bm->TAC_trigger[fishery_id][triggered_scalar_id] > 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
 								if(verbose > 1)
-									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is not endangered any more (%.2Lf)\n",
+									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is not endangered any more (%.2f)\n",
 										bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 							} else {
 								high_end_trigger_tripped = 0;
@@ -907,7 +905,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 						TACorig = bm->TACamt[sp][nf][old_id];
 					bm->TACamt[sp][nf][now_id] = TACorig * TAC_scale;
 
-					fprintf(llogfp,"%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n", 
+					fprintf(llogfp,"%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n",
 						bm->dayt, bm->spNAME[sp], bm->TACamt[sp][nf][now_id], TACorig, TAC_scale);
 				}
 			}
@@ -937,14 +935,14 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 								relk = k + diff;
 								for(n=0; n<ncohorts; n++){
 									for(sp=0; sp<bm->K_num_vert_sp; sp++){  /* Vertebrates */
-										fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
+										fished_chrt = (int)(FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
 										if(fished_chrt < (bm->K_num_cohorts/2))
 											fished_chrt = (bm->K_num_cohorts/2);
-										flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+										flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
 
 										sn = FunctGroupArray[sp].structNTracers[n];
 										rn = FunctGroupArray[sp].resNTracers[n];
-										den = FunctGroupArray[sp].NumsTracers[n];										
+										den = FunctGroupArray[sp].NumsTracers[n];
 
 										bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 									}
@@ -964,31 +962,12 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 								pid = bm->PREYid[PB_id];
 								bm->initreg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
-								/* Store cephalopod from each age groups of cephalopods as a single entry */
-								flag_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-								if(flag_sp){
-									pid = bm->PREYid[jCEP_id];
-									bm->initreg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-								}
-
-								flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
-								if(flag_sp){
-									pid = bm->PREYid[aCEP_id];
-									bm->initreg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-								}
-
-								/* Store prawn from each age groups of cephalopods as a single entry */
-								flag_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
-								if(flag_sp){
-									pid = bm->PREYid[jPWN_id];
-									bm->initreg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-								}
-
-								flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
-								if(flag_sp){
-									pid = bm->PREYid[aPWN_id];
-									bm->initreg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-								}
+                                for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+                                    if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
+                                        pid = FunctGroupArray[sp].totNTracers[cohort];
+                                        bm->initreg_prop[sp][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                                    }
+                                }
 
 								pid = bm->PREYid[DC_id];			/* Discards from fisheries */
 								bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
@@ -1042,7 +1021,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 					}
 
 				} else {
-					nstock = (int)(bm->SP_prms[sp][numstock_id]);
+					nstock = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
 					for(nreg=0; nreg<nstock; nreg++){
 						/* Get regional scaling */
 						for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
@@ -1077,7 +1056,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 				bm->manageindx[fishery_id][mgmtstability_id] = 0;
 
 			new_length = (int)floor(ROUNDGUARD + (season_length * SEASON_scale));
-        
+
 			newfishendday = fishstartday + new_length;
 			/* If season starts in one year and finish in the next */
 			if(newfishendday > 364)

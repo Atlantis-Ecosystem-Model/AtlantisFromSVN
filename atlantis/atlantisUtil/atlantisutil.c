@@ -262,6 +262,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	FunctGroupArray[CEPguild_id].ageGroupGuilds[adult_id] = CEPguild_id;
 	FunctGroupArray[CEPguild_id].ageGroupGuilds[juv_id] = jCEPguild_id;
 
+
     for(guild = 0; guild < bm->K_num_tot_sp; guild++){
         if(FunctGroupArray[guild].isVertebrate == TRUE)
             FunctGroupArray[guild].groupType = AGE_STRUCTURED;
@@ -569,6 +570,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     if( do_biology ){
 		initBiology(bm, logfp);
 
+
+
 		/* Initialise management model */
 		initManage(bm, logfp);
 
@@ -871,13 +874,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 {
 	int  prey = 0, i = 0, b = 0, nyr = 0, nid = 0, totout = 0, totfluxout = 0, nreg = 0;
 
-
-	/* First those for the biological parts of the model structure */
-	bm->SP_prms = AllocInit2DArrayDouble(tot_prms,bm->K_num_tot_sp, 0.0);
-
 	/* Initialise MSEBoxModel arrays */
 
-	bm->pSPeat = AllocInit3DArrayDouble(3, bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
 	bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 	bm->pSPFCeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
 	bm->pSPVERTeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
@@ -953,9 +951,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_impacted_sp,bm->K_num_impacted_sp, 0.0);
 	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_impacted_sp, 2, bm->nbox+1+bm->K_num_stocks_per_sp, 0.0);
 
-	bm->calcMnum = AllocInit2DArrayDouble(2, bm->K_num_vert_sp, 0.0);
-	bm->calcFnum = AllocInit2DArrayDouble(2, bm->K_num_vert_sp, 0.0);
-	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_vert_sp, 0.0);
+	bm->calcMnum = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
+	bm->calcFnum = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
+	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 
 	bm->Catch =  AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
 	bm->CumCatch = AllocInit4DArrayDouble(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
@@ -1431,8 +1429,7 @@ void modelshutdown(MSEBoxModel *bm)
 	/* Free biological arrays */
 	printf("Freeing biological arrays\n");
 
-	free2d(bm->SP_prms);
-	free3d(bm->pSPeat);
+
 	free3d(bm->pSPageeat);
 	free4d(bm->pSPFCeat);
 	free4d(bm->pSPVERTeat);
@@ -1452,6 +1449,7 @@ void modelshutdown(MSEBoxModel *bm)
 	free3d(bm->DetritusProdGlobal);
 	free2d(bm->DetritusLost);
 	free3d(bm->DetritusLostGlobal);
+
 	i_free3d(bm->HABITATlike);
 	i_free2d(bm->stock_struct);
 	free3d(bm->stock_struct_prop);

@@ -1,15 +1,15 @@
 /**************************************************************************//**
-\file 
+\file
 \brief Biological processes that need to be reset at start of each year
 
-    File:		atannualbiology.c 
+    File:		atannualbiology.c
 	Created:	5/10/2005
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2005
 	Purpose:	C file for annual biological event handling
-    Note: 
- 		Determines timing of annual events that will execute in main 
+    Note:
+ 		Determines timing of annual events that will execute in main
 		biological code
-		
+
     Revisions: 	5/10/2005 Created from atannualbiology.c
 
 				12/10/2005 Corrected code to do with first round of wrapping
@@ -29,6 +29,9 @@
 				Changed all references from bm->VERTind to the tracer arrays associated with
 				each functional group.
 
+                02-10-2008 Bec Gorton
+                   Removed references to jCEP and jPWN.
+
 
 **************************************************************************/
 
@@ -42,11 +45,11 @@
 #include "attime.h"
 #include "atbiology.h"
 
-  
+
 /**************************************************************************//**
  *	This routine resets any annual biological processes (done 1st day of the year)
  *	It is called by main() in the transport module.
- * 
+ *
  *	For each active vertebrate and imgrating invert:
  *	Find the spawning date
  *	Find start and end dates of recruitment and the recruitment period.
@@ -60,14 +63,14 @@
  *****************************************************************************/
 void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 {
-	FPTYPE temp1 = 0, temp2 = 0, temp3 = 0, temp4 = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, 
+	FPTYPE temp1 = 0, temp2 = 0, temp3 = 0, temp4 = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0,
 		maxstock = 0, real_mig_length = 0, AgeClassSize_sp = 0;
 	int nboxes = bm->nbox;
 	int nlayers = bm->wcnz;
 	int i = 0, j = 0, k = 0, b = 0, layerk = 0, sp = 0, Time_Spawn_sp = 0, Recruit_Period_sp = 0,
 		Recruit_Time_sp = 0, den = 0, migrate_sp = 0, migrate2_sp = 0, migrate3_sp = 0, spmig = 0,
 		VarTime1 = 0, VarTime2 = 0, stock_id = 0, VarTime3 = 0, VarTime4 = 0, sp_Migrate_Time = 0,
-		sp_Migrate_Return = 0, mig_window = 0, diffdeep = 0, Time_Age_sp = 0, spinv = 0, cohort = 0,
+		sp_Migrate_Return = 0, mig_window = 0, diffdeep = 0, Time_Age_sp = 0, cohort = 0,
 		flagdem = 0, recruit_sp = 0, do_debug = 0, sp_stock_type = 0, age_mat = 0, diff = 0, relk = 0, flag_sp;
 
 	if(bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit))){
@@ -77,9 +80,9 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 	if(verbose > 0)
 		printf("First day of year so annual events are done first\n");
-		
+
 	/* First day of the year stuff. Note years go from day 0 to day	364 NOT day 1 to day 365! */
-	
+
 	/* Setup new variable spawning and recruitment lengths and update old ones
 	if recruitment spans 1st day of the yr */
 	if(verbose > 0)
@@ -87,16 +90,18 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		/* Do spawning */
-		Time_Spawn_sp = (int)(bm->SP_prms[sp][Time_Spawn_id]);
-		Recruit_Period_sp = (int)(bm->SP_prms[sp][Recruit_Period_id]);
-		Recruit_Time_sp = (int)(bm->SP_prms[sp][Recruit_Time_id]);
-		AgeClassSize_sp = bm->SP_prms[sp][AgeClassSize_id];
-		flagdem = (int)(bm->SP_prms[sp][flagdem_id]);
-		recruit_sp = (int)(bm->SP_prms[sp][flagrecruit_id]);
-		sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
-		age_mat = (int)(bm->SP_prms[sp][age_mat_id]);
-		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
-	
+
+		Time_Spawn_sp = (int)(FunctGroupArray[sp].cohortSpeciesParams[0][Time_Spawn_id]);
+		Recruit_Period_sp = (int)(FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
+		Recruit_Time_sp = (int)(FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
+
+		AgeClassSize_sp = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+		flagdem = (int)(FunctGroupArray[sp].speciesParams[flagdem_id]);
+		recruit_sp = (int)(FunctGroupArray[sp].speciesParams[flagrecruit_id]);
+		sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
+		age_mat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
+		flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+
 		if(flag_sp){
 			if(bm->flagrandom){
 				temp1 = drandom(-14.0, 14.0);
@@ -113,17 +118,16 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 				VarTime1 = 0;
 				VarTime2 = 0;
 			}
-			
 			/* Find spawning date */
 			Spawn_Now[sp] = Time_Spawn_sp + VarTime1;
 			if( Spawn_Now[sp] <= 2 )
 				Spawn_Now[sp] = 2;
 			else if( Spawn_Now[sp] >= 364 )
 				Spawn_Now[sp] = 363;
-			
+
 			/* Find dates of recruitment (beginning and end) */
 			if(!first_year) // If not the first year of the run then take on previous values
-				StartDayOld[sp] = StartDay[sp];	
+				StartDayOld[sp] = StartDay[sp];
 			StartDay[sp] = Spawn_Now[sp] + Recruit_Time_sp + VarTime2;
 
 			if(bm->debug == debug_recruit){
@@ -166,7 +170,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 					EndDay[sp] = 363;
 			} else
 				Wrap[sp] = 0;
-			
+
 			if( StartDay[sp] > 364 )
 				StartDay[sp] -= 364;
 
@@ -174,15 +178,15 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 				StartDay[sp] = 0;
 
 			if(first_year) // If the first year of the run set to current values
-				StartDayOld[sp] = StartDay[sp];	
+				StartDayOld[sp] = StartDay[sp];
 
 			/* Get initial first year number of recruits */
-			if(first_year){  // If the first year of the run set to current values 
+			if(first_year){  // If the first year of the run set to current values
 				EndDayOld[sp] = EndDay[sp];
 				WrapOld[sp] = Wrap[sp];
 
 				if( WrapOld[sp] ){
-					/* If a vertebrate using fixed_linear_recruit need to get entire adult 
+					/* If a vertebrate using fixed_linear_recruit need to get entire adult
 					 population to see total recruits produced - can't base it on local
 					 population as adults and juveniles spatial disjunct */
 					if(recruit_sp != fixed_linear_recruit){
@@ -198,14 +202,14 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 							/* Start with Migrants */
 							if( cohort < age_mat )
 								i = 0;
-							else 
+							else
 								i = 1;
 
-							/* Assume from first migrant group only */ 
+							/* Assume from first migrant group only */
 							stock_id = (int)(MigrateIO[sp][i][0][returnstock_id]) - 1;
 							if(stock_id < 0){
 								/* Homogeneously spread across stocks */
-								maxstock = bm->SP_prms[sp][numstock_id];
+								maxstock = FunctGroupArray[sp].speciesParams[numstock_id];
 								for(j=0; j<maxstock; j++)
 									adults_spawning[j] += bm->FSPB[sp][cohort] * (KMIGa_i[sp][cohort][DEN_id] / maxstock);
 							} else /* Directed to a specific stock */
@@ -226,8 +230,8 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 										stock_id = bm->v_stock_struct[relk][sp] - 1;
 										break;
 									case mixed_stock:
-										stock_id = (bm->stock_struct[i][sp] - 1) + 
-											(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+										stock_id = (bm->stock_struct[i][sp] - 1) +
+											(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
 										break;
 									default:
 										quit("No such stock structure case (%d) defined. Recode\n");
@@ -272,7 +276,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 									layerk = j + diffdeep - 1;
 									vertdistrib = recruit_vdistrib[layerk][sp] / sumnzj1;
 								}
-							} else 
+							} else
 								vertdistrib = recruit_vdistrib[j][sp];
 
 							relk = j + diff;
@@ -284,8 +288,8 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 								stock_id = bm->v_stock_struct[relk][sp] - 1;
 								break;
 							case mixed_stock:
-								stock_id = (bm->stock_struct[i][sp] - 1) + 
-									(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+								stock_id = (bm->stock_struct[i][sp] - 1) +
+									(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
 								break;
 							default:
 								quit("No such stock structure case (%d) defined. Recode\n");
@@ -294,13 +298,13 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 							/* If not fixed_linear_recruit then adults_spawning = 1.0
 							so effectively just spreading recruits read-in voa KDENR
-							across the model domain (boxes and layers). If 
+							across the model domain (boxes and layers). If
 							fixed_linear_recruit is in use then adults_spawning
 							is the number spawning so scaling pups)per_adult by number
 							of adults to get the final numbers produced */
 							num_recruits_old[i][j][sp] = KDENR[sp][stock_id] * adults_spawning[stock_id] * vertdistrib * bm->recruit_hdistrib[i][sp];
 
-							/* Update total number of potential recruits 
+							/* Update total number of potential recruits
 							that were spawned last year (before model began)
 							and arriving this year (first year of model run).
 							All potential recruits spawned year one will
@@ -312,12 +316,12 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 								fprintf(llogfp,"%s, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e (old: %e), KDENR: %e, adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e\n",
 									bm->spNAME[sp], i, j, num_recruits_old[i][j][sp], bm->spNAME[sp], stock_id, VERTembryo[sp][stock_id], VERTembryoOld[sp][i], KDENR[sp][stock_id], adults_spawning[stock_id], vertdistrib, i, bm->spNAME[sp], bm->recruit_hdistrib[i][sp]);
 							}
-							
+
 						}
 					}
 				}
 
-				/* Reset all VERTembryo - if wrapped then covered by VERTembryoOld 
+				/* Reset all VERTembryo - if wrapped then covered by VERTembryoOld
 				   and if not wrapped then need to be calculated a fresh anyway
 				*/
 				for(b=0; b<bm->K_num_stocks_per_sp; b++){
@@ -346,7 +350,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 					Age_Now[sp] = StartDayOld[sp] - 1;
 				else
 					Age_Now[sp] = StartDay[sp] - 1;
-			} else 
+			} else
 				Age_Now[sp] = (int)floor(ROUNDGUARD + (364.0 * AgeClassSize_sp));
 
 			if(Age_Now[sp] < 1)
@@ -386,7 +390,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 					StartDay[sp] = initDATES[sp][startday_id];
 					EndDay[sp] = initDATES[sp][endday_id];
 					Age_Now[sp] = initDATES[sp][ageday_id];
-					RecruitPeriod[sp] = initDATES[sp][recdays_id];	
+					RecruitPeriod[sp] = initDATES[sp][recdays_id];
 					Wrap[sp] = initDATES[sp][wrapon_id];
 
 					fprintf(llogfp,"Time: %e, %s had recruitdate etc reset as had wrapping mismatch (not a problem just for info sake)\n",
@@ -402,14 +406,14 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 			/* Do migration */
 			spmig = sp;
-			for(cohort=0; cohort<2; cohort++){	
+			for(cohort=0; cohort<2; cohort++){
 				for(i=0; i<bm->K_num_migout; i++){
 					migrate_sp = 0;
 
 					MigrateAway[i][cohort][spmig] = 366;
 					MigrateBack[i][cohort][spmig] = 366;
-					
-					if((int)(bm->SP_prms[sp][num_migrate_id]) >= i && (MigrateIO[sp][cohort][i][Period_id] > 0))
+
+					if((int)(FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]) >= i && (MigrateIO[sp][cohort][i][Period_id] > 0))
 						migrate_sp = 1;
 
 					sp_Migrate_Time = (int)(MigrateIO[sp][cohort][i][Time_id]);
@@ -425,7 +429,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 					if(fabs(real_mig_length) <= 1)
 						migrate_sp = 0;
-					
+
 					/* Check for cases where not really migrating - especially when one age group
 					does and the other doesn't. Assumes these will be marked as Migrate_Time = 364
 					and Return_Time = 0. Used to be the reverse, but need to use that option for
@@ -434,7 +438,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 					*/
 					if(!sp_Migrate_Return && (sp_Migrate_Time == 364))
 						migrate_sp = 0;
-					
+
 					if(do_debug && (sp == bm->which_check)){
 						fprintf(llogfp, "%s-%d migrate_sp%d: %d, T%d: %d, R%d: %d, mig_length: %e\n",
 							bm->spNAME[sp], cohort, i, migrate_sp, i, sp_Migrate_Time, i, sp_Migrate_Return, real_mig_length);
@@ -444,7 +448,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 					if(migrate_sp){
 						/* If assuming migrants just emerge into the model domain at the correct size */
 						if(!bm->flagavgmig && !cohort){
-							for(b=0; b<bm->K_num_cohorts; b++){	
+							for(b=0; b<bm->K_num_cohorts; b++){
 								Migration[sp][i][b][SN_id] = KMIGa_i[sp][b][SN_id];
 								Migration[sp][i][b][RN_id] = KMIGa_i[sp][b][RN_id];
 
@@ -465,7 +469,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 								VarTime3 = (int)(ceil(temp3 - 0.5));
 							else
 								VarTime3 = (int)(floor(temp3 + 0.5));
-							
+
 							temp4 = drandom(-mig_window, mig_window);
 							if( temp4 < 0.0 )
 								VarTime4 = (int)(ceil(temp4 - 0.5));
@@ -478,7 +482,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 						MigrateAway[i][cohort][spmig] = sp_Migrate_Time + VarTime3;
 						MigrateBack[i][cohort][spmig] = sp_Migrate_Return + VarTime4;
-						
+
 						if(MigrateAway[i][cohort][spmig] > 364)
 							MigrateAway[i][cohort][spmig] = MigrateAway[i][cohort][spmig] - 364;
 						if(MigrateBack[i][cohort][spmig] > 364)
@@ -494,7 +498,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 						} else if((MigrateBack[i][cohort][spmig] > MigrateAway[i][cohort][spmig]) && (sp_Migrate_Return < sp_Migrate_Time)){
 							MigrateAway[i][cohort][spmig] = sp_Migrate_Time;
 							MigrateBack[i][cohort][spmig] = sp_Migrate_Return;
-						} 
+						}
 
 						if(do_debug && (sp == bm->which_check)){
 							fprintf(llogfp, "sp: %s-%d, MigrateAway%d: %d, MigrateBack%d: %d (migwindow%d: %d, VarTime3: %d, sp_Migrate%d_Time: %d, VarTime4: %d, sp_Migrate%d_Return: %d)\n",
@@ -514,14 +518,18 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 		for(i=0; i<bm->K_num_invcohorts; i++){
 
 			/* Get base parameter values */
+
 			switch(sp){
 			case CEPspawn_id: /* Cephalopods */
-				Time_Age_sp = (int)(Time_Age_CEPi[i]);
-				Time_Spawn_sp = (int)(Time_Spawn_CEPi[i]);
+				spmig = CEPguild_id;
+                Time_Age_sp = FunctGroupArray[CEPguild_id].cohortSpeciesParams[i][Time_Age_id];
+                Time_Spawn_sp = FunctGroupArray[CEPguild_id].cohortSpeciesParams[i][Time_Spawn_id];
 				break;
 			case PWNspawn_id: /* Prawns */
-				Time_Age_sp = (int)(Time_Age_PWNi[i]);
-				Time_Spawn_sp = (int)(Time_Spawn_PWNi[i]);
+				spmig = PWNguild_id;
+                Time_Age_sp = FunctGroupArray[PWNguild_id].cohortSpeciesParams[i][Time_Age_id];
+                Time_Spawn_sp = FunctGroupArray[PWNguild_id].cohortSpeciesParams[i][Time_Spawn_id];
+
 				break;
 			default:
 				quit("CEP and PWN are the only invertebrates that spawn explicitly thus far - how did it get here?\n");
@@ -549,37 +557,15 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 				Inv_Age_Now[sp][i] = 363;
 
 			/* Migration out of the model domain */
-			switch(sp){
-			case CEPspawn_id: /* Cephalopods */
-				if(!i){
-					spmig = CEPguild_id;
-					spinv = jCEPguild_id;
-				} else {
-					spmig = CEPguild_id;
-					spinv = CEPguild_id;
-				}
-				break;
-			case PWNspawn_id: /* Prawns */
-				spmig = PWNguild_id;
-				if(!i){
-					spinv = jPWNguild_id;
-				} else {
-					spinv = PWNguild_id;
-				}
-				break;
-			default:
-				quit("CEP and PWN are the only invertebrates that migrate explicitly thus far - how did it get here?\n");
-				break;
-			}
-			Time_Spawn_sp = (int)(bm->SP_prms[spinv][Time_Spawn_id]);
-			Recruit_Period_sp = (int)(bm->SP_prms[spinv][Recruit_Period_id]);
-			Recruit_Time_sp = (int)(bm->SP_prms[spinv][Recruit_Time_id]);
+
 			migrate_sp = 0;
 			migrate2_sp = 0;
 			migrate3_sp = 0;
-			if((int)(bm->SP_prms[spinv][num_migrate_id] == 1))
+
+
+			if((int)(FunctGroupArray[spmig].cohortSpeciesParams[i][num_migrate_id] == 1))
 				migrate_sp = 1;
-			
+
 			sp_Migrate_Time = (int)(MigrateIO[spmig][i][0][Time_id]);
 			sp_Migrate_Return = (int)(MigrateIO[spmig][i][0][Return_id]);
 
@@ -591,14 +577,14 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 				else
 					VarTime3 = (int)(floor(temp3 + 0.5));
 				MigrateAway[0][cohort][spmig] = sp_Migrate_Time + VarTime3;
-				
+
 				temp4 = drandom(-mig_window, mig_window);
 				if( temp4 < 0.0 )
 					VarTime4 = (int)(ceil(temp4 - 0.5));
 				else
 					VarTime4 = (int)(floor(temp4 + 0.5));
 				MigrateBack[0][cohort][spmig] = sp_Migrate_Return + VarTime4;
-				
+
 				if(MigrateAway[0][cohort][spmig] > 364)
 					MigrateAway[0][cohort][spmig] = MigrateAway[0][cohort][spmig] - 364;
 				if(MigrateBack[0][cohort][spmig] > 364)
@@ -631,9 +617,9 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 		migrate_sp = 0;
 		migrate2_sp = 0;
 		migrate3_sp = 0;
-		if((int)(bm->SP_prms[sp][num_migrate_id]) == 1)
+		if((int)(FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]) == 1)
 			migrate_sp = 1;
-		
+
 		sp_Migrate_Time = (int)(MigrateIO[spmig][0][0][Time_id]);
 		sp_Migrate_Return = (int)(MigrateIO[spmig][0][0][Return_id]);
 
@@ -649,14 +635,14 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 			else
 				VarTime3 = (int)(floor(temp3 + 0.5));
 			MigrateAway[0][0][spmig] = sp_Migrate_Time + VarTime3;
-			
+
 			temp4 = drandom(-mig_window, mig_window);
 			if( temp4 < 0.0 )
 				VarTime4 = (int)(ceil(temp4 - 0.5));
 			else
 				VarTime4 = (int)(floor(temp4 + 0.5));
 			MigrateBack[0][0][spmig] = sp_Migrate_Return + VarTime4;
-			
+
 			if(MigrateAway[0][0][spmig] > 364)
 				MigrateAway[0][0][spmig] = MigrateAway[0][0][spmig] - 364;
 			if(MigrateBack[0][0][spmig] > 364)
@@ -671,6 +657,38 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 	/* Write out annual stock size file */
 	TotalAbundance(bm, bm->dt, -1, llogfp);
+
+	/* Initialse mortality estimate arrays */
+	InitMortEst(bm, llogfp);
+
+	return;
+}
+
+/**************************************************************************//**
+ *	This routine resets any mortality arrays so can estimate natural
+ *  mortality for output. (NB: in some cases some of these already reset
+ *  in Psuedo_Estimate_Prm())
+ *
+ *****************************************************************************/
+
+void InitMortEst(MSEBoxModel *bm, FILE *llogfp)
+{
+	int sp = 0;
+
+	/* Re-initialise mortality array for biomass pool invertebrates */
+    for(sp = 0; sp < bm->K_num_tot_sp; sp++)
+    {
+ 	/* For biomass pool invertebrates store starting biomass */
+		if((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupType == BIOMASS)){
+			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
+			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
+			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
+			bm->calcMnum[sp][expect_id] = 0;
+			bm->calcFnum[sp][expect_id] = 0;
+			FunctGroupArray[sp].speciesParams[calcupdate_date_id] = 0.0;
+			bm->calcNstart[sp][expect_id] = bm->totbiom[sp];
+		}
+    }
 
 	return;
 }

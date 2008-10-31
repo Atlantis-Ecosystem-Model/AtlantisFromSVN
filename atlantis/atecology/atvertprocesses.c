@@ -235,11 +235,11 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE 
 
 	int habitat_dependent = 0;
 
-	habitat_dependent = (int)(bm->SP_prms[guildcase][habitat_dependent_id]);
-	Kcov_juv = bm->SP_prms[guildcase][Kcov_juv_id];
-	Bcov_juv = bm->SP_prms[guildcase][Bcov_juv_id];
-	Kcov_ad = bm->SP_prms[guildcase][Kcov_ad_id];
-	Bcov_ad = bm->SP_prms[guildcase][Bcov_ad_id];
+	habitat_dependent = (int)(FunctGroupArray[guildcase].speciesParams[habitat_dependent_id]);
+	Kcov_juv = FunctGroupArray[guildcase].speciesParams[Kcov_juv_id];
+	Bcov_juv = FunctGroupArray[guildcase].speciesParams[Bcov_juv_id];
+	Kcov_ad = FunctGroupArray[guildcase].speciesParams[Kcov_ad_id];
+	Bcov_ad = FunctGroupArray[guildcase].speciesParams[Bcov_ad_id];
 
 	if(bm->flaghabdepend && habitat_dependent) {
 
@@ -337,10 +337,10 @@ void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, FPTYPE SN, FPTY
 	FPTYPE Relative_reserve = 0, wgteffect = 0, vla = 0, vlb = 0, hta = 0, htb = 0;
 	FPTYPE numsec = 86400.0;		/* number of seconds a day */
 
-	vla = bm->SP_prms[guildcase][vla_id];
-	vlb = bm->SP_prms[guildcase][vlb_id];
-	hta = bm->SP_prms[guildcase][hta_id];
-	htb = bm->SP_prms[guildcase][htb_id];
+	vla = FunctGroupArray[guildcase].speciesParams[vla_id];
+	vlb = FunctGroupArray[guildcase].speciesParams[vlb_id];
+	hta = FunctGroupArray[guildcase].speciesParams[hta_id];
+	htb = FunctGroupArray[guildcase].speciesParams[htb_id];
 
 	/* Condition of fish/vertebrate and its effect on ability to handle and find food */
 	Relative_reserve = RN / (X_RS * SN);
@@ -370,11 +370,22 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 	FPTYPE eatthis = 0, step1 = 0, initavailfish = 0, initstep1 = 0, fish_available = 0;
 	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, maxstock_id = 0, prey_stock_type = 0,
 		preystock = 0, diff = 0, relk = 0;
+    int displayGuild = guildcase;
 
-	 if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+    if(guildcase == PWNguild_id && chrt == juv_id)
+        displayGuild = jPWNguild_id;
+
+      if(guildcase == CEPguild_id && chrt == juv_id)
+        displayGuild = jCEPguild_id;
+
+
+      if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 		fprintf(llogfp, "Avail_Fish parameters: guildcase = %d, chrt = %d, SN = %.20e, KUP_id = %e, KLP_id = %e\n",
-			guildcase, chrt, SN , bm->SP_prms[guildcase][KUP_id], bm->SP_prms[guildcase][KLP_id]);
-	}
+			displayGuild, chrt, SN , FunctGroupArray[guildcase].speciesParams[KUP_id],  FunctGroupArray[guildcase].speciesParams[KLP_id]);
+
+
+      }
+
 
 	boxin = bm->current_box;
 
@@ -382,7 +393,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 	step1 = 0;
 
 	if(guildcase < bm->K_num_vert_sp){
-		if(chrt < bm->SP_prms[guildcase][age_mat_id])
+		if(chrt < FunctGroupArray[guildcase].speciesParams[age_mat_id])
 			chrtstage = 0;
 		else
 			chrtstage = 1;
@@ -392,13 +403,13 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 	for(preychrt=0; preychrt<bm->K_num_cohorts; preychrt++){
 		for(prey=0; prey<bm->K_num_vert_sp; prey++){
 			if(SP[prey][preychrt][DEN_id] > 0){
-				if(preychrt < bm->SP_prms[prey][age_mat_id])
+				if(preychrt < FunctGroupArray[prey].speciesParams[age_mat_id])
 					preyage = 0;
 				else
 					preyage = 1;
 
-				maxstock_id = (int)(bm->SP_prms[prey][numstock_id]);
-				prey_stock_type = (int)(bm->SP_prms[prey][stockstruct_type_id]);
+				maxstock_id = (int)(FunctGroupArray[prey].speciesParams[numstock_id]);
+				prey_stock_type = (int)(FunctGroupArray[prey].speciesParams[stockstruct_type_id]);
 				diff = bm->wcnz - bm->boxes[bm->current_box].nz;
 				relk = bm->current_layer + diff;
 				switch(prey_stock_type){
@@ -410,16 +421,16 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 					break;
 				case mixed_stock:
 					preystock = (bm->stock_struct[bm->current_box][prey] - 1) +
-						(bm->v_stock_struct[relk][prey] - 1) * ((int)(bm->SP_prms[prey][hstockstruct_id]));
+						(bm->v_stock_struct[relk][prey] - 1) * ((int)(FunctGroupArray[prey].speciesParams[hstockstruct_id]));
 					break;
 				default:
 					quit("No such stock structure case (%d) defined. Recode\n", prey_stock_type);
 					break;
 				}
 
-				if(bm->SP_prms[prey][flag_id] && (SP[prey][preychrt][DEN_id] > 0) && (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0)){
-					if(SP[prey][preychrt][SN_id] >= bm->SP_prms[guildcase][KLP_id]*SN){
-						if(SP[prey][preychrt][SN_id] <= bm->SP_prms[guildcase][KUP_id]*SN){
+				if(FunctGroupArray[prey].speciesParams[flag_id] && (SP[prey][preychrt][DEN_id] > 0) && (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0)){
+					if(SP[prey][preychrt][SN_id] >= FunctGroupArray[guildcase].speciesParams[KLP_id]*SN){
+						if(SP[prey][preychrt][SN_id] <= FunctGroupArray[guildcase].speciesParams[KUP_id]*SN){
 
 							initavailfish = (fish_available);
 
@@ -429,15 +440,15 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 								step1 = 1.0;
 
 							initstep1 = step1;
-
-							/**
+/**
 							if(_isnan(step1)){
 								fprintf(llogfp, "pred: %s, availfish: %e, chrtstage: %d, prey: %s, preychrt: %d, step1: %e, p_SP: %e, pSTOCK[%s][%d][%d]: %e, refuge_status: %e, KLP: %e, KUP: %e\n",
-									bm->spNAME[guildcase], fish_available, chrtstage, bm->spNAME[prey], preychrt, step1, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], bm->spNAME[prey], preystock, preyage, pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], bm->SP_prms[guildcase][KLP_id], bm->SP_prms[guildcase][KUP_id]);
+									bm->spNAME[guildcase], fish_available, chrtstage, bm->spNAME[prey], preychrt, step1, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], bm->spNAME[prey], preystock, preyage, pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], FunctGroupArray[guildcase].speciesParams[KLP_id], FunctGroupArray[guildcase].speciesParams[KUP_id]);
 								fprintf(llogfp,"preySN: %e, predSN: %e, KLPpredSC: %e, KUPpredSN: %e\n",
-									SP[prey][preychrt][SN_id], SN, bm->SP_prms[guildcase][KLP_id]*SN, bm->SP_prms[guildcase][KUP_id]*SN);
+									SP[prey][preychrt][SN_id], SN, FunctGroupArray[guildcase].speciesParams[KLP_id]*SN, FunctGroupArray[guildcase].speciesParams[KUP_id]*SN);
 							}
 							**/
+
 
 							eatthis =  step1 * ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small));
 							fish_available += eatthis;
@@ -445,7 +456,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 							/**/
 							assert((_finite(fish_available)));
 
-							if(!(_finite(fish_available))){
+							if(!(_finite(fish_available)) || (guildcase == 5 && bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
 								fprintf(llogfp,"pred: %s, availfish: %e (%e), chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %e, preyRN: %e, preyDEN: %e, preyBiom: %e\n",
 									bm->spNAME[guildcase], fish_available, initavailfish, chrtstage, bm->spNAME[prey], preychrt, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small)));
 								fprintf(llogfp,"(%s-%d vs %s-%d) bm->pSPVERTeat[%d][%d][%d][%d]: %e, eatthis: %e, step1: %e (%e), pSTOCK[%d][%d][%d]: %e, refuge_status[%d][%d][%d]: %e\n",
@@ -459,11 +470,12 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 		}
 	}
 
+
 	(*availfish) = fish_available;
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 		fprintf(llogfp, "Avail_Fish outcomes: guildcase = %d, chrt = %d, fish_available = %.10e\n",
-			guildcase, chrt, fish_available );
+				displayGuild, chrt, fish_available );
 	}
 
 	return;
@@ -481,10 +493,16 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN,
 	FPTYPE ratio = 0, eatthis = 0, step1 = 0, initval_eaten = 0, initratio = 0, initeatthis = 0;
 	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, maxstock_id = 0, prey_stock_type = 0,
 		preystock = 0, diff = 0, relk = 0;
+     int displayGuild = guildcase;
+
+    if(guildcase == PWNguild_id && chrt == juv_id)
+        displayGuild = jPWNguild_id;
+
+      if(guildcase == CEPguild_id && chrt == juv_id)
+        displayGuild = jCEPguild_id;
 
 	 if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-
-		 fprintf(llogfp, "Partition_grazed_fish parameters: guildcase = %d, chrt = %d, SN = %.10e, availfish = %.10e, grazedfish = %.10e\n",  guildcase, chrt, SN, availfish, grazedfish);
+		 fprintf(llogfp, "Partition_grazed_fish parameters: guildcase = %d, chrt = %d, SN = %.10e, availfish = %.10e, grazedfish = %.10e\n",  displayGuild, chrt, SN, availfish, grazedfish);
 	 }
 	// If something has gone wrong with the grazing term don't go any further here
 	if(grazedfish < 0)
@@ -493,7 +511,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN,
 	boxin = bm->current_box;
 
 	if(guildcase < bm->K_num_vert_sp){
-		if(chrt < bm->SP_prms[guildcase][age_mat_id])
+		if(chrt < FunctGroupArray[guildcase].speciesParams[age_mat_id])
 			chrtstage = 0;
 		else
 			chrtstage = 1;
@@ -502,13 +520,13 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN,
 
 	for(preychrt=0; preychrt<bm->K_num_cohorts; preychrt++){
 		for(prey=0; prey<bm->K_num_vert_sp; prey++){
-			if(preychrt < bm->SP_prms[prey][age_mat_id])
+			if(preychrt < FunctGroupArray[prey].speciesParams[age_mat_id])
 				preyage = 0;
 			else
 				preyage = 1;
 
-			maxstock_id = (int)(bm->SP_prms[prey][numstock_id]);
-			prey_stock_type = (int)(bm->SP_prms[prey][stockstruct_type_id]);
+			maxstock_id = (int)(FunctGroupArray[prey].speciesParams[numstock_id]);
+			prey_stock_type = (int)(FunctGroupArray[prey].speciesParams[stockstruct_type_id]);
 			diff = bm->wcnz - bm->boxes[bm->current_box].nz;
 			relk = bm->current_layer + diff;
 			switch(prey_stock_type){
@@ -520,7 +538,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN,
 				break;
 			case mixed_stock:
 				preystock = (bm->stock_struct[bm->current_box][prey] - 1) +
-					(bm->v_stock_struct[relk][prey] - 1) * ((int)(bm->SP_prms[prey][hstockstruct_id]));
+					(bm->v_stock_struct[relk][prey] - 1) * ((int)(FunctGroupArray[prey].speciesParams[hstockstruct_id]));
 				break;
 			default:
 				quit("No such stock structure case (%d) defined. Recode\n", prey_stock_type);
@@ -528,9 +546,9 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN,
 			}
 
 
-			if(bm->SP_prms[prey][flag_id] && (SP[prey][preychrt][DEN_id] > 0.0) && (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0)){
-				if(SP[prey][preychrt][SN_id] >= bm->SP_prms[guildcase][KLP_id]*SN){
-					if(SP[prey][preychrt][SN_id] <= bm->SP_prms[guildcase][KUP_id]*SN){
+			if(FunctGroupArray[prey].speciesParams[flag_id] && (SP[prey][preychrt][DEN_id] > 0.0) && (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0)){
+				if(SP[prey][preychrt][SN_id] >= FunctGroupArray[guildcase].speciesParams[KLP_id]*SN){
+					if(SP[prey][preychrt][SN_id] <= FunctGroupArray[guildcase].speciesParams[KUP_id]*SN){
 
 						initval_eaten = bm->VERT_PREYeaten[prey][preychrt];
 
@@ -596,7 +614,7 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *av
 	catch_available = 0.0;
 
 	if(guildcase < bm->K_num_vert_sp){
-		if(chrt < bm->SP_prms[guildcase][age_mat_id])
+		if(chrt < FunctGroupArray[guildcase].speciesParams[age_mat_id])
 			chrtstage = 0;
 		else
 			chrtstage = 1;
@@ -605,13 +623,13 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *av
 
 	for(preychrt=0; preychrt<bm->K_num_cohorts; preychrt++){
 		for(prey=0; prey<bm->K_num_vert_sp; prey++){
-			if(preychrt < bm->SP_prms[prey][age_mat_id])
+			if(preychrt < FunctGroupArray[prey].speciesParams[age_mat_id])
 				preyage = 0;
 			else
 				preyage = 1;
-			if(bm->SP_prms[prey][flag_id] && (bm->pSPFCeat[guildcase][prey][chrtstage][preyage] > 0.0)){
-				if(SP[prey][preychrt][SN_id] >= bm->SP_prms[guildcase][KLP_id]*SN){
-					if(SP[prey][preychrt][SN_id] <= bm->SP_prms[guildcase][KUP_id]*SN){
+			if(FunctGroupArray[prey].speciesParams[flag_id] && (bm->pSPFCeat[guildcase][prey][chrtstage][preyage] > 0.0)){
+				if(SP[prey][preychrt][SN_id] >= FunctGroupArray[guildcase].speciesParams[KLP_id]*SN){
+					if(SP[prey][preychrt][SN_id] <= FunctGroupArray[guildcase].speciesParams[KUP_id]*SN){
 						step1 = 0;
 						for(fleet=0; fleet < bm->K_num_fisheries; fleet++){
 							step1 += bm->FCcaughttemp[prey][fleet][preychrt] * bm->pFLEET[guildcase][fleet];
@@ -669,7 +687,7 @@ void Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN,
 	boxin = bm->current_box;
 
 	if(guildcase < bm->K_num_vert_sp){
-		if(chrt < bm->SP_prms[guildcase][age_mat_id])
+		if(chrt < FunctGroupArray[guildcase].speciesParams[age_mat_id])
 			chrtstage = 0;
 		else
 			chrtstage = 1;
@@ -678,13 +696,13 @@ void Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN,
 
 	for(prey=0; prey<bm->K_num_vert_sp; prey++){
 		for(preychrt=0; preychrt<bm->K_num_cohorts; preychrt++){
-			if(preychrt < bm->SP_prms[prey][age_mat_id])
+			if(preychrt < FunctGroupArray[prey].speciesParams[age_mat_id])
 				preyage = 0;
 			else
 				preyage = 1;
-			if(bm->SP_prms[prey][flag_id] && (bm->pSPFCeat[guildcase][prey][chrtstage][preyage] > 0.0)){
-				if(SP[prey][preychrt][SN_id] >= bm->SP_prms[guildcase][KLP_id]*SN){
-					if(SP[prey][preychrt][SN_id] <= bm->SP_prms[guildcase][KUP_id]*SN){
+			if(FunctGroupArray[prey].speciesParams[flag_id] && (bm->pSPFCeat[guildcase][prey][chrtstage][preyage] > 0.0)){
+				if(SP[prey][preychrt][SN_id] >= FunctGroupArray[guildcase].speciesParams[KLP_id]*SN){
+					if(SP[prey][preychrt][SN_id] <= FunctGroupArray[guildcase].speciesParams[KUP_id]*SN){
 						step1 = 0;
 						for(fleet=0; fleet<bm->K_num_fisheries; fleet++){
 							step1 += bm->FCcaughttemp[prey][fleet][preychrt] * bm->pFLEET[guildcase][fleet];
@@ -715,10 +733,10 @@ void Fish_respiration(MSEBoxModel *bm, int guildcase, FPTYPE SN, FPTYPE RN, FPTY
 {
 	FPTYPE restresp = 0, KA = 0, KB = 0, KST = 0, relres = 0, Ktmp = 0;
 
-	KA = bm->SP_prms[guildcase][KA_id];
-	KB = bm->SP_prms[guildcase][KB_id];
-	KST = bm->SP_prms[guildcase][KST_id];
-	Ktmp = bm->SP_prms[guildcase][Ktmp_id];
+	KA = FunctGroupArray[guildcase].speciesParams[KA_id];
+	KB = FunctGroupArray[guildcase].speciesParams[KB_id];
+	KST = FunctGroupArray[guildcase].speciesParams[KST_id];
+	Ktmp = FunctGroupArray[guildcase].speciesParams[Ktmp_id];
 
 /* Calculate relative reserves */
 	relres = RN / (X_RS * SN);
@@ -773,16 +791,16 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 {
 	FPTYPE mL = 0, mQ = 0, FSBDR = 0, loadFSB = 0, loadFFDS = 0, SPtoSB = 0, SPtoFDS = 0, SBtoDR = 0, FDStoDR = 0,
 		opt_cond = 0, starving = 0, nat_mort = 0, pred_mort = 0, nums = 0;
-	int age_mat = (int)(bm->SP_prms[guildcase][age_mat_id]);
+	int age_mat = (int)(FunctGroupArray[guildcase].speciesParams[age_mat_id]);
 
-	FSBDR = bm->SP_prms[guildcase][FSBDR_id];
+	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
 	if(chrt < age_mat){
-		mL = bm->SP_prms[guildcase][jmL_id];
-		mQ = bm->SP_prms[guildcase][jmQ_id];
+		mL = FunctGroupArray[guildcase].cohortSpeciesParams[0][jmL_id];
+		mQ = FunctGroupArray[guildcase].cohortSpeciesParams[0][jmQ_id];
 	} else {
-		mL = bm->SP_prms[guildcase][mL_id];
-		mQ = bm->SP_prms[guildcase][mQ_id];
+		mL = FunctGroupArray[guildcase].cohortSpeciesParams[0][mL_id];
+		mQ = FunctGroupArray[guildcase].cohortSpeciesParams[0][mQ_id];
 	}
 
 	/* Pressures due to fish and seabirds not represented explicitly in the model*/
@@ -856,31 +874,26 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 		guildcase, level_id, PB_DL, PB_DR, BB_DL, BB_DR, sDLscale, sDRscale, sDCscale, BO, BD, BC, MBsed, DLsed, DRsed, DCsed);
 	}
 
-	 if(bm->debug >= debug_biology_process && bm->dayt > bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Do_Vertebrate_Living parameters: guildcase = %d, level_id = %d, PB_DL = %.10e, PB_DR = %.10e, BB_DL = %.10e, BB_DR = %.10e, sDLscale = %.10e, sDRscale = %.10e, sDCscale = %.10e, BO = %.10e, BD = %.10e, BC = %.10e, MBsed = %.10e, DLsed = %.10e, DRsed = %.10e, DCsed = %.10e\n",
-		guildcase, level_id, PB_DL, PB_DR, BB_DL, BB_DR, sDLscale, sDRscale, sDCscale, BO, BD, BC, MBsed, DLsed, DRsed, DCsed);
-	}
-
 	if(level_id == epi_id) do_level = 1;
 	else if((bm->current_layer != 0) || waterboundary) do_level = 1;
 
-	flag_sp = (int)(bm->SP_prms[guildcase][flag_id]);
-	active_sp = (int)(bm->SP_prms[guildcase][active_id]);
-	predcase_sp = (int)(bm->SP_prms[guildcase][predcase_id]);
+	flag_sp = (int)(FunctGroupArray[guildcase].speciesParams[flag_id]);
+	active_sp = (int)(FunctGroupArray[guildcase].speciesParams[active_id]);
+	predcase_sp = (int)(FunctGroupArray[guildcase].speciesParams[predcase_id]);
 
 	TotSP = 0.0;
 
 	if(flag_sp && active_sp && do_level){
 		/* Initialise cumulative quantities */
 
-		E1_sp = bm->SP_prms[guildcase][E1_id];
-		E2_sp = bm->SP_prms[guildcase][E2_id];
-		E3_sp = bm->SP_prms[guildcase][E3_id];
-		E4_sp = bm->SP_prms[guildcase][E4_id];
+		E1_sp = FunctGroupArray[guildcase].speciesParams[E1_id];
+		E2_sp = FunctGroupArray[guildcase].speciesParams[E2_id];
+		E3_sp = FunctGroupArray[guildcase].speciesParams[E3_id];
+		E4_sp = FunctGroupArray[guildcase].speciesParams[E4_id];
 
-		KDEP_sp = bm->SP_prms[guildcase][KDEP_id];
-		PB_scale = bm->SP_prms[guildcase][PBscale_id];
-		BB_scale = bm->SP_prms[guildcase][BBscale_id];
+		KDEP_sp = FunctGroupArray[guildcase].speciesParams[KDEP_id];
+		PB_scale = FunctGroupArray[guildcase].speciesParams[PBscale_id];
+		BB_scale = FunctGroupArray[guildcase].speciesParams[BBscale_id];
 
 		/* Diagnostic information storage */
 		bm->DebugInfo[guildcase][level_id][DiagnostNH_id] = 0.0;
@@ -915,6 +928,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 				FunctGroupArray[guildcase].processProps[cohort].dead += Vmortality;
 				TotSP += Vtotchrt;
 
+
 				bm->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
 				bm->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
 				bm->NutsProd[wc_id][NH_id] += VreleaseNHchrt;
@@ -929,7 +943,6 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
                         if(FunctGroupArray[sp].isPrey == TRUE){
                                 FunctGroupArray[sp].processProps[0].preyEaten[habitat] += GRAZEinfo[sp][habitat];
                                 FunctGroupArray[sp].processProps[0].preyEatenGlobal[level_id][habitat] += GRAZEinfo[sp][habitat];
-
                         }
                     }
                 }
@@ -1025,19 +1038,19 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 		mum_sp = (SN + RN) * bm->mum_spVERT[guildcase][chrt]/86400.0;
 	}
 
-	KL_sp = bm->SP_prms[guildcase][KL_id];
-	KU_sp = bm->SP_prms[guildcase][KU_id];
-	pR_sp = bm->SP_prms[guildcase][pR_id];
-	FDM_sp = bm->SP_prms[guildcase][FDMort_id];
-	FDL_sp = bm->SP_prms[guildcase][FDL_id];
-	FDG_sp = bm->SP_prms[guildcase][FDG_id];
-	FDGDL_sp = bm->SP_prms[guildcase][FDGDL_id];
-	FDGDR_sp = bm->SP_prms[guildcase][FDGDR_id];
-	flagdem = (int)(bm->SP_prms[guildcase][flagdem_id]);
-	fisheater = (int)(bm->SP_prms[guildcase][fisheater_id]);
-	catcheater = (int)(bm->SP_prms[guildcase][catcheater_id]);
-	sp_feed_while_spawn = (int)(bm->SP_prms[guildcase][feed_while_spawn_id]);
-	sp_spawn_now = (int)(bm->SP_prms[guildcase][spawn_now_id]);
+	KL_sp = FunctGroupArray[guildcase].speciesParams[KL_id];
+	KU_sp = FunctGroupArray[guildcase].speciesParams[KU_id];
+	pR_sp = FunctGroupArray[guildcase].speciesParams[pR_id];
+	FDM_sp = FunctGroupArray[guildcase].speciesParams[FDMort_id];
+	FDL_sp = FunctGroupArray[guildcase].speciesParams[FDL_id];
+	FDG_sp = FunctGroupArray[guildcase].speciesParams[FDG_id];
+	FDGDL_sp = FunctGroupArray[guildcase].speciesParams[FDGDL_id];
+	FDGDR_sp = FunctGroupArray[guildcase].speciesParams[FDGDR_id];
+	flagdem = (int)(FunctGroupArray[guildcase].speciesParams[flagdem_id]);
+	fisheater = (int)(FunctGroupArray[guildcase].speciesParams[fisheater_id]);
+	catcheater = (int)(FunctGroupArray[guildcase].speciesParams[catcheater_id]);
+	sp_feed_while_spawn = (int)(FunctGroupArray[guildcase].speciesParams[feed_while_spawn_id]);
+	sp_spawn_now = (int)(FunctGroupArray[guildcase].speciesParams[spawn_now_id]);
 
 	if(sp_spawn_now)
 		sp_mat_pcnt = bm->FSPB[guildcase][chrt];
@@ -1079,13 +1092,13 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 	PREYinfo[availfish_id][wc_id] = preyfish;
 	PREYinfo[availcatch_id][wc_id] = preycatch;
 
-	Eat(bm, llogfp, predcase, guildcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp,
+	Eat(bm, llogfp, predcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp,
 		vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now,
 		sp_mat_pcnt, spPREYinfo, spGRAZEinfo);
 
+
 	eatfish = spGRAZEinfo[availfish_id][wc_id];
 	eatcatch = spGRAZEinfo[availcatch_id][wc_id];
-
 
 	if(fisheater)
 		Partition_grazed_fish(bm, guildcase, chrt, SN, preyfish, eatfish, spSPinfo, llogfp);
@@ -1199,7 +1212,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 	/**/
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-        fprintf(llogfp, "Vertebrate_Activities outcomes: guildcase = %d, chrt = %d, eatBactPB = %.16e, eatBactBB = %.16e, GrazeLive = %.16e, Growth = %.16e, FRCsp = %.16e, Mort = %.16e, ReleaseNH = %.16e, ProdnDL = %.20e, ProdnDR = %.20e\n", guildcase, chrt, eatBactPB, eatBactBB, *GrazeLive, *Growth, *FRCsp, *Mort, *ReleaseNH, *ProdnDL, *ProdnDR);
+        fprintf(llogfp, "Vertebrate_Activities outcomes: guildcase = %d, chrt = %d, eatBactPB = %.10e, eatBactBB = %.10e, GrazeLive = %.10e, Growth = %.10e, FRCsp = %.10e, Mort = %.10e, ReleaseNH = %.10e, ProdnDL = %.10e, ProdnDR = %.10e\n", guildcase, chrt, eatBactPB, eatBactBB, *GrazeLive, *Growth, *FRCsp, *Mort, *ReleaseNH, *ProdnDL, *ProdnDR);
     }
 
 	return;
@@ -1284,6 +1297,7 @@ Get initial values for vertebrate vectors
     else
         do_debug = 0;
 
+
     if(do_debug && (bm->debug != debug_recruit) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))){
         fprintf(llogfp,"day: %e, box: %d, layer %d\n", bm->dayt, bm->current_box, bm->current_layer);
         for(species=0; species<bm->K_num_cohorts; species++){
@@ -1317,41 +1331,41 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 /* Parameter values */
         spmig = species;
 
-        spmigrate = (int)(bm->SP_prms[species][num_migrate_id]);
-        flagSP = (int)(bm->SP_prms[species][flag_id]);
-        sp_active = (int)(bm->SP_prms[species][flagactive_id]);
-        temp_sensitive_sp = (int)(bm->SP_prms[species][flagtempsensitive_id]);
-        sp_q10eff = (int)bm->SP_prms[species][flagq10eff_id];
-        min_spawntemp_sp = bm->SP_prms[species][min_spawn_temp_id];
-        max_spawntemp_sp = bm->SP_prms[species][max_spawn_temp_id];
-        KSPA_sp = bm->SP_prms[species][KSPA_id];
-        FSP_sp = bm->SP_prms[species][FSP_id];
-        recruit_sp = (int)(bm->SP_prms[species][flagrecruit_id]);
-        BHalpha_sp = bm->SP_prms[species][BHalpha_id];
-        BHbeta_sp = bm->SP_prms[species][BHbeta_id];
-        recover_mult_sp = bm->SP_prms[species][recover_mult_id];
-        recover_start_sp = bm->SP_prms[species][recover_start_id];
-        KWSR_sp = bm->SP_prms[species][KWSR_id];
-        KWRR_sp = bm->SP_prms[species][KWRR_id];
-        PP_sp = bm->SP_prms[species][PP_id];
-        sp_log_mult = bm->SP_prms[species][log_mult_id];
-        Ralpha_sp = bm->SP_prms[species][Ralpha_id];
-        Rbeta_sp = bm->SP_prms[species][Rbeta_id];
-        sp_AgeClassSize = bm->SP_prms[species][AgeClassSize_id];
-        sp_AgeSize = bm->SP_prms[species][AgeClassSize_id];
-        sp_need_update = (int)(bm->SP_prms[species][need_update_id]);
-        flagdem = (int)(bm->SP_prms[species][flagdem_id]);
-        localised_recruit = (int)(bm->SP_prms[species][flaglocalrecruit_id]);
-        flagmother = (int)(bm->SP_prms[species][flagmother_id]);
-        maxstock_id = (int)(bm->SP_prms[species][numstock_id]);
-        envforceid = (int)(bm->SP_prms[species][envforce_id]);
-        tsrecruitid = (int)(bm->SP_prms[species][tsrecruit_id]);
-        age_mat = (int)(bm->SP_prms[species][age_mat_id]);
-        sp_ddepend_move = (int)(bm->SP_prms[species][ddepend_move_id]);
+        spmigrate = (int)(FunctGroupArray[species].cohortSpeciesParams[0][num_migrate_id]);
+        flagSP = (int)(FunctGroupArray[species].speciesParams[flag_id]);
+        sp_active = (int)(FunctGroupArray[species].speciesParams[flagactive_id]);
+        temp_sensitive_sp = (int)(FunctGroupArray[species].speciesParams[flagtempsensitive_id]);
+        sp_q10eff = (int)FunctGroupArray[species].speciesParams[flagq10eff_id];
+        min_spawntemp_sp = FunctGroupArray[species].speciesParams[min_spawn_temp_id];
+        max_spawntemp_sp = FunctGroupArray[species].speciesParams[max_spawn_temp_id];
+        KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
+        FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
+        recruit_sp = (int)(FunctGroupArray[species].speciesParams[flagrecruit_id]);
+        BHalpha_sp = FunctGroupArray[species].speciesParams[BHalpha_id];
+        BHbeta_sp = FunctGroupArray[species].speciesParams[BHbeta_id];
+        recover_mult_sp = FunctGroupArray[species].speciesParams[recover_mult_id];
+        recover_start_sp = FunctGroupArray[species].speciesParams[recover_start_id];
+        KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
+        KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
+        PP_sp = FunctGroupArray[species].speciesParams[PP_id];
+        sp_log_mult = FunctGroupArray[species].speciesParams[log_mult_id];
+        Ralpha_sp = FunctGroupArray[species].speciesParams[Ralpha_id];
+        Rbeta_sp = FunctGroupArray[species].speciesParams[Rbeta_id];
+        sp_AgeClassSize = FunctGroupArray[species].speciesParams[AgeClassSize_id];
+        sp_AgeSize = FunctGroupArray[species].speciesParams[AgeClassSize_id];
+        sp_need_update = (int)(FunctGroupArray[species].speciesParams[need_update_id]);
+        flagdem = (int)(FunctGroupArray[species].speciesParams[flagdem_id]);
+        localised_recruit = (int)(FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
+        flagmother = (int)(FunctGroupArray[species].speciesParams[flagmother_id]);
+        maxstock_id = (int)(FunctGroupArray[species].speciesParams[numstock_id]);
+        envforceid = (int)(FunctGroupArray[species].speciesParams[envforce_id]);
+        tsrecruitid = (int)(FunctGroupArray[species].speciesParams[tsrecruit_id]);
+        age_mat = (int)(FunctGroupArray[species].speciesParams[age_mat_id]);
+        sp_ddepend_move = (int)(FunctGroupArray[species].speciesParams[ddepend_move_id]);
 
         /* ID stock recruits to enter - assume stock fidelity (i.e. add to adult stock
             that spawned them */
-        sp_stock_type = (int)(bm->SP_prms[species][stockstruct_type_id]);
+        sp_stock_type = (int)(FunctGroupArray[species].speciesParams[stockstruct_type_id]);
         diff = bm->wcnz - bm->boxes[bm->current_box].nz;
         relk = bm->current_layer + diff;
         switch(sp_stock_type){
@@ -1363,7 +1377,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
             break;
         case mixed_stock:
             stock_id = (bm->stock_struct[bm->current_box][species] - 1) +
-                (bm->v_stock_struct[relk][species] - 1) * ((int)(bm->SP_prms[species][hstockstruct_id]));
+                (bm->v_stock_struct[relk][species] - 1) * ((int)(FunctGroupArray[species].speciesParams[hstockstruct_id]));
             break;
         default:
             quit("No such stock structure case (%d) defined. Recode\n");
@@ -1769,7 +1783,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     fprintf(llogfp,"At %e species %s has %e YOY (biom = %e) which should arrive %d to %d (wrap? %d wrapold: %d)\n",
                         bm->dayt, bm->spNAME[species], yoysum, yoysum * (KWRR_sp+KWSR_sp) * bm->X_CN * mg_2_tonne, StartDay[species], EndDay[species], Wrap[species], WrapOld[species]);
 
-                    fished_chrt = (int)(bm->SP_prms[species][Age95pcntV_id]);
+                    fished_chrt = (int)(FunctGroupArray[species].speciesParams[Age95pcntV_id]);
                     if(fished_chrt < (bm->K_num_cohorts/2))
                         fished_chrt = (bm->K_num_cohorts/2);
 
@@ -1778,7 +1792,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                         bm->calcMnum[species][hist_id] = bm->calcMnum[species][expect_id];
                         bm->calcFnum[species][hist_id] = bm->calcFnum[species][expect_id];
                         bm->calcNstart[species][hist_id] = bm->calcNstart[species][expect_id];
-                        bm->SP_prms[species][calcupdate_date_id] = bm->TofY;
+                        FunctGroupArray[species].speciesParams[calcupdate_date_id] = bm->TofY;
 
                         /* Initialise mortality trackers for pseudo assessment */
                         bm->calcMnum[species][expect_id] = 0;
@@ -1827,10 +1841,10 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     }
                     /**/
 
-                    if(bm->SP_prms[species][firstrecday_id])
+                    if(FunctGroupArray[species].speciesParams[firstrecday_id])
                         recruiting_now = 1;
                 } else {
-                    bm->SP_prms[species][firstrecday_id] = 1;
+                    FunctGroupArray[species].speciesParams[firstrecday_id] = 1;
                 }
             }
 
@@ -1874,10 +1888,10 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     }
                     */
 
-                    if(bm->SP_prms[species][firstrecday_id])
+                    if(FunctGroupArray[species].speciesParams[firstrecday_id])
                         recruiting_now = 1;
                 } else {
-                    bm->SP_prms[species][firstrecday_id] = 1;
+                    FunctGroupArray[species].speciesParams[firstrecday_id] = 1;
                 }
             }
 
@@ -2208,15 +2222,15 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                 /* Set flag so know recruitment has been running sometime
                 so don't need to update age distribution */
                 if(bm->current_box == bm->last_box && !bm->current_layer)
-                    bm->SP_prms[species][firstrecday_id] = 0;
+                    FunctGroupArray[species].speciesParams[firstrecday_id] = 0;
 
             }
 
 
             /* Update flags */
-            bm->SP_prms[species][need_update_id] = need_update;
-            bm->SP_prms[species][need_recupdate_id] = need_recupdate;
-            bm->SP_prms[species][need_matupdate_id] = need_matupdate;
+            FunctGroupArray[species].speciesParams[need_update_id] = need_update;
+            FunctGroupArray[species].speciesParams[need_recupdate_id] = need_recupdate;
+            FunctGroupArray[species].speciesParams[need_matupdate_id] = need_matupdate;
 
             /* Update sizes of smallest age class - calculate new sn and rn */
             cohort = 0;
@@ -2260,12 +2274,9 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                 if( shiftVERTON[species] > 0 ){
                     em->localTracer[vidd] = shiftVERT[species][i][DEN_id];
 
-                    /*
-                    if(do_debug && (bm->which_check == species)){
-                        fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n",
-                            bm->dayt, bm->spNAME[species], cohort, Pool[vidd]);
-                    }
-                    */
+
+
+
                 }
 
                 /* For the youngest age class update all characteristics */
@@ -2281,6 +2292,10 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     }
                     */
                 }
+                if(do_debug && (bm->which_check == species)){
+					fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n",
+						bm->dayt, bm->spNAME[species], cohort, em->localTracer[vidd]);
+				}
             }
 
             /* Update age distributions - only do at end for typical group, but do it every box for site attached */
@@ -2294,7 +2309,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 
             /* If no general aging but only new recruits still do update but of more limited extent (if general
             aging occuring here too then skip this step as update already done */
-            need_update = (int)(bm->SP_prms[species][need_update_id]);
+            need_update = (int)(FunctGroupArray[species].speciesParams[need_update_id]);
             if(bm->flagagestruct && (need_update > -1) && need_recupdate && (((bm->current_box == bm->last_box) && !bm->current_layer) || ((sp_ddepend_move == 1) && !bm->current_layer))){
                 Update_RecAge_Distrib(bm, species, stock_id, sp_ddepend_move, VERTinfo, llogfp);
             }
@@ -2318,10 +2333,10 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 		sp_stock_type = 0, s_id = 0, b = 0, sp_recruitpeak = 0;
 	FPTYPE totsum = 0, totksum = 0, maxvalue = 0, sp_recruitRange = 0, sp_AgeClassSize = 0;
 
-	sp_AgeClassSize = bm->SP_prms[sp][AgeClassSize_id];
-	maxstock_id = (int)(bm->SP_prms[sp][numstock_id]);
-	need_recupdate = (int)(bm->SP_prms[sp][need_recupdate_id]);
-	sp_recruitpeak = (int)(bm->SP_prms[sp][flagrecpeak_id]);
+	sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+	maxstock_id = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
+	need_recupdate = (int)(FunctGroupArray[sp].speciesParams[need_recupdate_id]);
+	sp_recruitpeak = (int)(FunctGroupArray[sp].speciesParams[flagrecpeak_id]);
 
 	if(sp_recruitpeak)
 		sp_recruitRange = bm->recruitRange;
@@ -2428,7 +2443,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 								relk = k + diff;
 
 								/* Identify the stock under consideration */
-								sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+								sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
 								switch(sp_stock_type){
 								case horiz_only:
 									s_id = bm->stock_struct[ij][sp] - 1;
@@ -2438,7 +2453,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 									break;
 								case mixed_stock:
 									s_id = (bm->stock_struct[ij][sp] - 1) +
-										(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+										(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
 									break;
 								default:
 									quit("No such stock structure case (%d) defined. Recode\n");
@@ -2522,7 +2537,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 								relk = k + diff;
 
 								/* Identify the stock under consideration */
-								sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+								sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
 								switch(sp_stock_type){
 								case horiz_only:
 									s_id = bm->stock_struct[ij][sp] - 1;
@@ -2532,7 +2547,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 									break;
 								case mixed_stock:
 									s_id = (bm->stock_struct[ij][sp] - 1) +
-										(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+										(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
 									break;
 								default:
 									quit("No such stock structure case (%d) defined. Recode\n");
@@ -2557,9 +2572,9 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 	/* If aging alone then ended, if has to recruit also then set flag to -1 to signal already
 	done age distribution recalculation */
 	if(need_recupdate)
-		bm->SP_prms[sp][need_update_id] = -1;
+		FunctGroupArray[sp].speciesParams[need_update_id] = -1;
 	else
-		bm->SP_prms[sp][need_update_id] = 0;
+		FunctGroupArray[sp].speciesParams[need_update_id] = 0;
 
 	return;
 }
@@ -2582,9 +2597,9 @@ void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend
 	if(verbose > 1)
 		printf("Updating recage distribution for %s\n", bm->spNAME[sp]);
 
-	sp_AgeClassSize = bm->SP_prms[sp][AgeClassSize_id];
-	maxstock_id = (int)(bm->SP_prms[sp][numstock_id]);
-	sp_recruitpeak = (int)(bm->SP_prms[sp][flagrecpeak_id]);
+	sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+	maxstock_id = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
+	sp_recruitpeak = (int)(FunctGroupArray[sp].speciesParams[flagrecpeak_id]);
 
 	if(sp_recruitpeak)
 		sp_recruitRange = bm->recruitRange;
@@ -2688,7 +2703,7 @@ void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend
 							relk = k + diff;
 
 							/* Identify the stock under consideration */
-							sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+							sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
 							switch(sp_stock_type){
 							case horiz_only:
 								s_id = bm->stock_struct[ij][sp] - 1;
@@ -2698,7 +2713,7 @@ void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend
 								break;
 							case mixed_stock:
 								s_id = (bm->stock_struct[ij][sp] - 1) +
-									(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+									(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
 								break;
 							default:
 								quit("No such stock structure case (%d) defined. Recode\n");
@@ -2774,7 +2789,7 @@ void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend
 							relk = k + diff;
 
 							/* Identify the stock under consideration */
-							sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+							sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
 							switch(sp_stock_type){
 							case horiz_only:
 								s_id = bm->stock_struct[ij][sp] - 1;
@@ -2784,7 +2799,7 @@ void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend
 								break;
 							case mixed_stock:
 								s_id = (bm->stock_struct[ij][sp] - 1) +
-									(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+									(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
 								break;
 							default:
 								quit("No such stock structure case (%d) defined. Recode\n");
@@ -2806,8 +2821,8 @@ void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend
 	}
 
 	/* Reset the update flags */
-	bm->SP_prms[sp][need_update_id] = 0;
-	bm->SP_prms[sp][need_recupdate_id] = 0;
+	FunctGroupArray[sp].speciesParams[need_update_id] = 0;
+	FunctGroupArray[sp].speciesParams[need_recupdate_id] = 0;
 
 	return;
 }
@@ -2832,22 +2847,22 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 
-		need_update = (int)(bm->SP_prms[sp][need_matupdate_id]);
-		sp_AgeClassSize = bm->SP_prms[sp][AgeClassSize_id];
-		sp_AgeSize = bm->SP_prms[sp][AgeClassSize_id];
-		maxstock = (int)(bm->SP_prms[sp][numstock_id]);
-		sp_mignum = (int)(bm->SP_prms[sp][num_migrate_id]);
-		age_mat = (int)(bm->SP_prms[sp][age_mat_id]);
+		need_update = (int)(FunctGroupArray[sp].speciesParams[need_matupdate_id]);
+		sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+		sp_AgeSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+		maxstock = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
+		sp_mignum = (int)(FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]);
+		age_mat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
 
 		if(need_update){
 			/* Store last year's records in case they're needed in the assessment */
 			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
-			bm->SP_prms[sp][calcupdate_date_id] = bm->TofY;
+			FunctGroupArray[sp].speciesParams[calcupdate_date_id] = bm->TofY;
 
 			/* Get starting numbers for pseduo assessment */
-			fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
+			fished_chrt = (int)(FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
 			if(fished_chrt < (bm->K_num_cohorts/2))
 				fished_chrt = (bm->K_num_cohorts/2);
 
@@ -3025,7 +3040,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 
 							/* Identify the stock under consideration */
 							//TODO: Move this code into a function - performed often.
-							sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+							sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
 							switch(sp_stock_type){
 							case horiz_only:
 								stock_id = bm->stock_struct[ij][sp] - 1;
@@ -3035,7 +3050,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 								break;
 							case mixed_stock:
 								stock_id = (bm->stock_struct[ij][sp] - 1) +
-									(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+									(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
 								break;
 							default:
 								quit("No such stock structure case (%d) defined. Recode\n");
@@ -3092,7 +3107,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			}
 
 			/* Reset update */
-			bm->SP_prms[sp][need_matupdate_id] = 0;
+			FunctGroupArray[sp].speciesParams[need_matupdate_id] = 0;
 		}
 	}
 
@@ -3115,11 +3130,11 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp)
 		den = 0, maxstock = 0, sp_mignum = 0;
 	FPTYPE sp_AgeSize = 0, sp_AgeClassSize = 0;
 
-	sp_AgeClassSize = bm->SP_prms[sp][AgeClassSize_id];
-	sp_AgeSize = bm->SP_prms[sp][AgeClassSize_id];
-	maxstock = (int)(bm->SP_prms[sp][numstock_id]);
-	sp_mignum = (int)(bm->SP_prms[sp][num_migrate_id]);
-	age_mat = (int)(bm->SP_prms[sp][age_mat_id]);
+	sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+	sp_AgeSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+	maxstock = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
+	sp_mignum = (int)(FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]);
+	age_mat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
 
 	/* Initialise */
 	for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
@@ -3143,7 +3158,7 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp)
 				relk = k + diff;
 
 				/* Identify the stock under consideration */
-				sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+				sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
 				switch(sp_stock_type){
 				case horiz_only:
 					stock_id = bm->stock_struct[ij][sp] - 1;
@@ -3153,7 +3168,7 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp)
 					break;
 				case mixed_stock:
 					stock_id = (bm->stock_struct[ij][sp] - 1) +
-						(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+						(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
 					break;
 				default:
 					quit("No such stock structure case (%d) defined. Recode\n");

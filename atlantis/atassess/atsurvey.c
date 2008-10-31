@@ -541,13 +541,13 @@ mammal groups (mammals and birds) */
 		for(i=0; i<bm->K_num_size; i++)
 			for(b=0; b<bm->nfzones; b++)
 				for(k=0; k<bm->K_num_vert_sp; k++)
-					if((bm->SP_prms[k][isbird_id] > 0) || (bm->SP_prms[k][ismammal_id] > 0)){
+					if((FunctGroupArray[k].speciesParams[isbird_id] > 0) || (FunctGroupArray[k].speciesParams[ismammal_id] > 0)){
 						for(j=0; j<5; j++)
 							sizebins[j][k][b][i][0][sample_id] = 0.0;
 					}
 
 		for(k=0; k<bm->K_num_vert_sp; k++)
-			if((bm->SP_prms[k][isbird_id] > 0) || (bm->SP_prms[k][ismammal_id] > 0)){
+			if((FunctGroupArray[k].speciesParams[isbird_id] > 0) || (FunctGroupArray[k].speciesParams[ismammal_id] > 0)){
 				for(b=0; b<bm->nfzones; b++)
 					for(j=0; j<bm->maxage; j++)
 						for(i=0; i<bm->K_num_size; i++)
@@ -564,7 +564,7 @@ mammal groups (mammals and birds) */
 				vol = phys[vol_id][b];
 
 				for(sp=0; sp<bm->K_num_vert_sp; sp++){
-					if(bm->SP_prms[sp][isbird_id] > 0){
+					if(FunctGroupArray[sp].speciesParams[isbird_id] > 0){
 						for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 							if(chrt < 2){
 								/* Get information for nestlings and newly fledged seabirds */
@@ -639,7 +639,7 @@ mammal groups (mammals and birds) */
 
 		for(z=0; z<bm->nfzones; z++){
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
-				if(bm->SP_prms[sp][isbird_id] > 0){
+				if(FunctGroupArray[sp].speciesParams[isbird_id] > 0){
 					for(chrt=0; chrt<3; chrt++){
 						/* Bird stock biomass */
 						stockinfo[sbiomass_id][sp][z][sample_id] += individVERTinfo[ibiomass_id][chrt][sp][z][sample_id];
@@ -665,7 +665,7 @@ mammal groups (mammals and birds) */
 			vol = phys[vol_id][b];
 
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
-				if(bm->SP_prms[sp][isbird_id] > 0){
+				if(FunctGroupArray[sp].speciesParams[isbird_id] > 0){
 					for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 						/* Bird production */
 						raw = biolVERTinfo[bprod_id][sp][chrt][b];
@@ -693,7 +693,7 @@ mammal groups (mammals and birds) */
 
 			/* Total mammal stock numbers */
 			for(j=0; j<bm->K_num_vert_sp; j++){
-				if(bm->SP_prms[j][ismammal_id] > 0){
+				if(FunctGroupArray[j].speciesParams[ismammal_id] > 0){
 					for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 						raw = biolVERTinfo[bstocknums_id][j][chrt][b];
 						sample = Add_Error(flagcount, raw, k_avgcount, k_varcount);
@@ -710,7 +710,7 @@ mammal groups (mammals and birds) */
 		vol = phys[vol_id][b];
 
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			if(bm->SP_prms[sp][ismammal_id] > 0){
+			if(FunctGroupArray[sp].speciesParams[ismammal_id] > 0){
 				/* Determine subsample numbers
 				[0][time_yr] = sample from the stock
 				[1][time_yr] = sample from the catch
@@ -743,7 +743,7 @@ mammal groups (mammals and birds) */
 				}
 
 				/* Sampling mammal size structure per zone */
-				fishery_id = (int)(bm->SP_prms[sp][primary_fishery_id]);
+				fishery_id = (int)(FunctGroupArray[sp].speciesParams[primary_fishery_id]);
 				for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 					if( verbose > 1 )
 						fprintf(stderr,"Box: %d mammal sampling %s cohort: %d\n", b, bm->spNAME[sp], chrt);
@@ -769,7 +769,7 @@ mammal groups (mammals and birds) */
 						wgt = Add_Error(flagverts, raw, k_avgweight, k_varweight);
 						lngth = GetLength(wgt,sp);
 						SortLengthWeight(0,1,sizestocknums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
-						cage = (int)(floor((chrt + drandom(0.0, 1.0)) * bm->SP_prms[sp][AgeClassSize_id] + 0.5));
+						cage = (int)(floor((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
 
 						LengthAgeKey(z,sp,cmaxsize,lngth,cage,cmaxage,1,sample_id);
 
@@ -854,14 +854,14 @@ mammal groups (mammals and birds) */
 	/* Scaling size structure per zone so it sums to one - only do this annually (i.e. once sampling complete) */
 		for(z=0; z<bm->nfzones; z++){
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
-				if(bm->SP_prms[sp][ismammal_id] > 0){
+				if(FunctGroupArray[sp].speciesParams[ismammal_id] > 0){
 					for(i=0; i<bm->K_num_size; i++)
 						for(j=1; j<4; j++)
 							totnums[j][sp][z] += sizebins[j][sp][z][i][0][sample_id];
 				}
 			}
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
-				if(bm->SP_prms[sp][ismammal_id] > 0){
+				if(FunctGroupArray[sp].speciesParams[ismammal_id] > 0){
 					for(i=0; i<bm->K_num_size; i++){
 						/* Size distribution */
 						individVERTinfo[istocknums_id][i][sp][z][sample_id] = sizebins[sizestocknums_id][sp][z][i][0][sample_id] 
@@ -1113,7 +1113,7 @@ as the collected records */
 		z = bm->boxes[b].zone - 1;
 
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			if((bm->SP_prms[sp][isbird_id] < 1) && (bm->SP_prms[sp][ismammal_id] < 1)){
+			if((FunctGroupArray[sp].speciesParams[isbird_id] < 1) && (FunctGroupArray[sp].speciesParams[ismammal_id] < 1)){
 				/* Determine subsample numbers */
 				for(chrt=0; chrt<3; chrt++)
 					totn[chrt] = 0.0;
@@ -1143,7 +1143,7 @@ as the collected records */
 						samplenums[chrt][k] /= (totn[k] + TINY);
 					}
 				}
-				fishery_id = (int)(bm->SP_prms[sp][primary_fishery_id]);
+				fishery_id = (int)(FunctGroupArray[sp].speciesParams[primary_fishery_id]);
 				for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 					if( verbose > 1 )
 						fprintf(stderr,"Box: %d Fisheries sampling %s cohort: %d\n", b, bm->spNAME[sp], chrt);
@@ -1212,16 +1212,16 @@ as the collected records */
 		for(z=0; z<bm->nfzones; z++){
 			for(i=0; i<bm->K_num_size; i++){
 				for(b=0; b<bm->K_num_vert_sp; b++){
-					if((bm->SP_prms[b][isbird_id] < 1) && (bm->SP_prms[b][ismammal_id] < 1)){
+					if((FunctGroupArray[b].speciesParams[isbird_id] < 1) && (FunctGroupArray[b].speciesParams[ismammal_id] < 1)){
 						for(j=2; j<4; j++)
 							totnums[j][b][z] += sizebins[j][b][z][i][1][sample_id];
 					}
 				}
 			}
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
-				if(bm->SP_prms[sp][isbird_id] < 1){
+				if(FunctGroupArray[sp].speciesParams[isbird_id] < 1){
 					for(i=0; i<bm->K_num_size; i++){
-						if(bm->SP_prms[b][ismammal_id] < 1){
+						if(FunctGroupArray[b].speciesParams[ismammal_id] < 1){
 							/* Store fish info */
 							/* In case never get a fisheries independent estimate for this use
 							caught and discarded fish to give an average weight of individual
@@ -1319,13 +1319,13 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 		for(i=0; i<bm->K_num_size; i++)
 			for(b=0; b<bm->nfzones; b++)
 				for(k=0; k<bm->K_num_vert_sp; k++)
-					if((bm->SP_prms[k][isbird_id] < 1) && (bm->SP_prms[k][ismammal_id] < 1)){
+                    if((FunctGroupArray[k].speciesParams[isbird_id] < 1) && (FunctGroupArray[k].speciesParams[ismammal_id] < 1)){
 						for(j=0; j<2; j++)
 							sizebins[j][k][b][i][0][sample_id] = 0.0;
 					}
 
 		for(k=0; k<bm->K_num_vert_sp; k++)
-			if((bm->SP_prms[k][isbird_id] < 1) && (bm->SP_prms[k][ismammal_id] < 1)){
+			if((FunctGroupArray[k].speciesParams[isbird_id] < 1) && (FunctGroupArray[k].speciesParams[ismammal_id] < 1)){
 				for(b=0; b<bm->nfzones; b++)
 					for(j=0; j<bm->maxage; j++)
 						for(i=0; i<bm->K_num_size; i++)
@@ -1334,12 +1334,12 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 
 		for(j=0; j<bm->nfzones; j++)
 			for(b=0; b<bm->K_num_vert_sp; b++)
-				if((bm->SP_prms[b][isbird_id] < 1) && (bm->SP_prms[b][ismammal_id] < 1)){
+				if((FunctGroupArray[b].speciesParams[isbird_id] < 1) && (FunctGroupArray[b].speciesParams[ismammal_id] < 1)){
 					biom[b][j][sample_id] = 0.0;
 				}
 
 		for(i=0; i<bm->K_num_vert_sp; i++)
-			if((bm->SP_prms[i][isbird_id] < 1) && (bm->SP_prms[i][ismammal_id] < 1)){
+            if((FunctGroupArray[i].speciesParams[isbird_id] < 1) && (FunctGroupArray[i].speciesParams[ismammal_id] < 1)){
 				for(z=0; z<bm->nfzones; z++)
 					for(j=0; j<bm->K_num_size; j++)
 						nsq[i][z][j][sample_id] = 0;
@@ -1351,7 +1351,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 		for(z=0; z<bm->nfzones; z++)
 			checkedz[z] = 0;
 
-		sp_AgeClassSize = (int)(bm->SP_prms[sp][AgeClassSize_id]);
+		sp_AgeClassSize = (int)(FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 		for(bb=0; bb<bm->nsbox; bb++){
 			b = bm->nsboxes[bb];
 			z = bm->boxes[b].zone - 1;
@@ -1360,7 +1360,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 			/* If not already done this zone find current
 			   fine scale age distribution within each cohort
 			*/
-				sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+				sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
 				diffdz = bm->wcnz - bm->boxes[b].nz;
 				for(nzk=0; nzk<bm->boxes[b].nz; nzk++){
 					if(!checkedz[z]){
@@ -1376,7 +1376,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 							break;
 						case mixed_stock:
 							stock_id = (bm->stock_struct[b][sp] - 1) +
-								(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+								(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
 							break;
 						default:
 							quit("No such stock structure case (%d) defined. Recode\n");
@@ -1400,8 +1400,8 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 		vol = phys[vol_id][b];
 
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			if((bm->SP_prms[sp][isbird_id] < 1) && (bm->SP_prms[sp][ismammal_id] < 1)){
-				fishery_id = (int)(bm->SP_prms[sp][primary_fishery_id]);
+			if((FunctGroupArray[sp].speciesParams[isbird_id] < 1) && (FunctGroupArray[sp].speciesParams[ismammal_id] < 1)){
+				fishery_id = (int)(FunctGroupArray[sp].speciesParams[primary_fishery_id]);
 				/* Determine subsample numbers */
 				for(chrt=0; chrt<3; chrt++)
 					totn[chrt] = 0.0;
@@ -1450,7 +1450,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 						wgt = Add_Error(flagverts, rawwgt, k_avgweight, k_varweight);
 						lngth = GetLength(wgt,sp);
 						SortLengthWeight(0,1,sizestocknums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
-						cage = (int)(floor((chrt + drandom(0.0, 1.0)) * bm->SP_prms[sp][AgeClassSize_id] + 0.5));
+						cage = (int)(floor((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
 						LengthAgeKey(z,sp,cmaxsize,lngth,cage,cmaxage,1,sample_id);
 						/* Get estimate of catchability */
 						SortLengthWeight(0,2,sizeselectnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
@@ -1483,7 +1483,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 	if(bm->annual_sample == numsteps){
 		for(z=0; z<bm->nfzones; z++){
 			for(b=0; b<bm->K_num_vert_sp; b++){
-				if((bm->SP_prms[b][isbird_id] < 1) && (bm->SP_prms[b][ismammal_id] < 1)){
+				if((FunctGroupArray[b].speciesParams[isbird_id] < 1) && (FunctGroupArray[b].speciesParams[ismammal_id] < 1)){
 					totnums[totstocknums_id][b][z] = 0.0;
 					for(i=0; i<bm->K_num_size; i++){
 						totnums[totstocknums_id][b][z] += sizebins[sizestocknums_id][b][z][i][0][sample_id];
@@ -1492,7 +1492,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 			}
 			/* Assign final values */
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
-				if((bm->SP_prms[sp][isbird_id] < 1.0) && (bm->SP_prms[sp][ismammal_id] < 1.0)){
+				if((FunctGroupArray[sp].speciesParams[isbird_id] < 1.0) && (FunctGroupArray[sp].speciesParams[ismammal_id] < 1.0)){
 					/* Stock biomass */
 					stockinfo[sbiomass_id][sp][z][sample_id] = biom[sp][z][sample_id] / 2.0;
 
@@ -1559,14 +1559,14 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 			min = MAXDOUBLE;
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
 
-				if(bm->SP_prms[sp][isbird_id] < 1){
+				if(FunctGroupArray[sp].speciesParams[isbird_id] < 1){
 					/* Initialise */
 					raw1 = 0.0;
 					raw2 = 0.0;
 
 					/* Get data */
 					/* Note: Using year classes so use agemat * age classsize */
-					matage = (int)(bm->SP_prms[sp][age_mat_id] * bm->SP_prms[sp][AgeClassSize_id]);
+					matage = (int)(FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 					if(matage > bm->maxage)
 						matage = bm->maxage;
 					for(chrt=0; chrt<matage; chrt++){

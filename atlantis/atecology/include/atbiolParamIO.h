@@ -21,12 +21,18 @@ typedef struct
 }  SpeciesParamStruct;
 
 
-extern SpeciesParamStruct speciesParamStructArray[71];
+extern SpeciesParamStruct speciesParamStructArray[65];
 extern int numSpeciesParams;
+
+
+extern int numCohortSpeciesParams;
+extern SpeciesParamStruct cohortSpeciesParamStructArray[7];
+
 
 void ecol_setUpTagStruct(void);
 
 void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *fp, int paramID, char *tag );
+void ecol_readCohortSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *tag );
 void ecol_readVERTDay ( MSEBoxModel *bm, FILE *inputFP, char *tag );
 int *checkFlags;
 

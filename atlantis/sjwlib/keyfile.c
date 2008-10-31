@@ -16,8 +16,8 @@
 
     Revisions:      30/04/98 JRW
 		    Permit parameters to be independent of case.
-
     $Id$
+
 
 */
 
@@ -181,7 +181,7 @@ readkeyprm_d(FILE *fp, char *key, FPTYPE *p)
 {
     /* Read parameter */
     if( !skipToKeyEnd(fp,key) )
-	return(0);
+		return(0);
 
     if( fscanf(fp,"%lf",p) != 1 )
 	quit("readkeyprm_d: Can't read %s\n",key);

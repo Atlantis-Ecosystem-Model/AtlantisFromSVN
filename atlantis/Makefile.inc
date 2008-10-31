@@ -1,5 +1,5 @@
 
-BASEDIR = /home/bec/Atlantis_CVS/atlantis
+BASEDIR = /home/bec/Atlantis_CVS/atlantis-RMjCEP
 
 INCLUDES = -I/usr/include/libxml2  -I/usr/local/include/libcsoap-1.1 -I/usr/local/include/nanohttp-1.1 -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
@@ -33,7 +33,7 @@ LIBS =
 #OPT += -fguess-branch-probability
 #OPT += -fcprop-registers
 #OPT += -ftree-dce -ftree-ter -ftree-lrs
-#OPT+= ffloat-store
+#OPT += ffloat-store
 
 OPT += -msse2 -mfpmath=sse
 #OPT += -fp-model extended

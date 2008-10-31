@@ -240,7 +240,8 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 		fuel_cost = 0, capital_cost = 0, gear_cost = 0, fixed_cost = 0, var_cost = 0, revenue = 0, gvp = 0,
 		current_catch = 0, cost = 0, trade_extent = 0,numexchange = 0, prop_olease = 0, prop_tlease = 0,
 		lease_cost = 0, quota_avail = 0, invest = 0, big_expenditure = 0, fuel_intercept = 0, in_quota = 0,
-		trend_coefft = 0, month_coefft = 0, auto_coefft = 0, resid = 0, unload_cost = 0, catch_in_hold = 0;
+		trend_coefft = 0, month_coefft = 0, auto_coefft = 0, resid = 0, unload_cost = 0, catch_in_hold = 0,
+		maxlease_cost = 0, minrevenue =0;
 
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
 	FPTYPE totcatch = bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id];
@@ -372,14 +373,15 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	trade_extent = 0;
 	numexchange = 0;
 	bm->SUBFLEET_ECONprms[nf][ns][totQuota_id] = 0;
+	bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id] = 0;
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		/* Management costs */
 		nid = bm->SPid[sp];
-		tierid = (int)(bm->SP_prms[nid][tier_id]);
+		tierid = (int)(FunctGroupArray[nid].speciesParams[tier_id]);
 		if(tierid == tier_orig)
 			tier = tier4;
 		else
-			tier = bm->SP_prms[nid][tier_id];
+			tier = FunctGroupArray[nid].speciesParams[tier_id];
 		in_quota = bm->inQuota[nf][sp];
 		if(in_quota){
 			numTAC++;
@@ -432,6 +434,10 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 		/* Total quota */
 		quota_avail = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id];
 		bm->SUBFLEET_ECONprms[nf][ns][totQuota_id] += quota_avail;
+
+		/* Get max lease cost - (price_of_lease_per_kg * kg_leased) */
+		bm->SUBFLEET_ECONprms[nf][ns][maxleased_Q_val_ind_id] += bm->QuotaAlloc[nf][ns][sp][leased_id] * bm->QuotaAlloc[nf][ns][sp][quotaprice_id];
+		maxlease_cost = bm->SUBFLEET_ECONprms[nf][ns][maxleased_Q_val_ind_id];
 	}
 
 
@@ -458,6 +464,10 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	/* Revenue per day */
 	lease_cost = bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id];
 	revenue = gvp - lease_cost - cost;
+	bm->SUBFLEET_ECONprms[nf][ns][revenue_ind_id] = revenue;
+
+	minrevenue = gvp - maxlease_cost - cost;		// When assume all leased fish paid for at most recent rate
+	bm->SUBFLEET_ECONprms[nf][ns][minrev_ind_id] = minrevenue;
 
 
 	bm->SUBFLEET_ECONprms[nf][ns][revenue_ind_id] = revenue / (bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] + small);

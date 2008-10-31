@@ -1,5 +1,5 @@
 /*******************************************************************//**
-\file 
+\file
 \brief Functions to load parameters from the biology input file.
 
     File:			atbiolParamIO.c
@@ -27,8 +27,8 @@
 #include "atbiology.h"
 #include "atbiolParamIO.h"
 
-int numSpeciesParams = 71;
-SpeciesParamStruct speciesParamStructArray[71] = {
+int numSpeciesParams = 65;
+SpeciesParamStruct speciesParamStructArray[65] = {
 	{"FLAG_FUNCTIONAL",				flag_id},
     {"FLAG_PREFERRED_LOCATION_TREND",	flagdem_id},
     {"FLAG_PLANKTIVORE",			flagplankfish_id},
@@ -46,19 +46,19 @@ SpeciesParamStruct speciesParamStructArray[71] = {
     {"FLAG_Q10EFF",					flagq10eff_id},
     {"FLAG_PREDCASE",				predcase_id},
     {"FLAG_RECOVERSTART",			recover_start_id},
-    {"FLAG_RECRUIT_PERIOD",			Recruit_Period_id},
+    {"FLAG_RECRUIT_PERIOD",         Recruit_Period_id},
     {"FLAG_SEPERATE",				flagseperate_id},	//18
     {"FLAG_HABITATDEPENDENT",		habitat_dependent_id},	//19
 
     {"FLAG_DEPEND_MOVE",			ddepend_move_id},
-    {"FLAG_RECRUIT_TIME",			Recruit_Time_id},
-    {"FLAG_TIME_SPAWN",				Time_Spawn_id},
+    {"FLAG_RECRUIT_TIME",           Recruit_Time_id},
+
+
     {"FLAG_SPAWN_PERIOD",			spawn_period_id},
     {"FLAG_AGE_MAT",				age_mat_id},
     {"FLAG_CATCHEATE",				catcheater_id},	//25
 
     {"FLAG_ACTIVE",					flagactive_id},
-    {"FLAG_MIGRATE",				num_migrate_id},
     {"FLAG_VLA_T15",				vla_T15_id},		//28
 
     {"FLAG_KCOV_JUV",				Kcov_juv_id},
@@ -100,14 +100,35 @@ SpeciesParamStruct speciesParamStructArray[71] = {
     {"FLAG_FDM",					FDMort_id},
     {"FLAG_FDG",					FDG_id},	//64
 
-    {"FLAG_ML_T15",					mL_T15_id},
-    {"FLAG_JML_T15",				jmL_T15_id},
-    {"FLAG_MQ_T15",					mQ_T15_id},
-    {"FLAG_JMQ_T15",				jmQ_T15_id}, //68
-
     {"FLAG_SPEED",					Speed_id}, //69
 	{"FLAG_FDGDL",					FDGDL_id}, //70
 	{"FLAG_FDGDR",					FDGDR_id} //71
+
+};
+
+/*
+ * 	mQ_T15_id,
+    mL_T15_id,
+    jmL_T15_id,
+    jmQ_T15_id,
+    mL_id ,
+ 	mQ_id ,
+    jmL_id,
+    jmQ_id,
+    num_migrate_id,
+     Time_Spawn_id ,
+     Time_Age_id
+     */
+int numCohortSpeciesParams = 7;
+SpeciesParamStruct cohortSpeciesParamStructArray[7] = {
+
+    {"FLAG_MQ_T15",                mQ_T15_id},
+    {"FLAG_ML_T15",                 mL_T15_id},
+    {"FLAG_JMQ_T15",               jmQ_T15_id},
+    {"FLAG_JML_T15",                jmL_T15_id},
+    {"FLAG_MIGRATE",               num_migrate_id},
+    {"FLAG_TIME_SPAWN",         Time_Spawn_id},
+    {"FLAG_TIME_AGE",             Time_Age_id},
 
 
 };
@@ -116,7 +137,7 @@ void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp)
 {
 	int i;
 	for(i = 0;i < bm->K_num_tot_sp; i++){
-		bm->SP_prms[i][feed_while_spawn_id] = 1;
+		FunctGroupArray[i].speciesParams[feed_while_spawn_id] = 1;
 	}
 
 }
@@ -134,9 +155,9 @@ void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp)
  *	data in the input file.
  *
  */
+
 void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *tag ) {
     FPTYPE  numsechr = 3600.0;		/* number of seconds in a hour */
-    FPTYPE  numsec = 86400.0;		/* number of seconds in a day */
     char    *speciesStr = NULL;
     int     speciesIndex;
     int		checkValue = 0;				/* The type of check that will be used to check each data value */
@@ -150,8 +171,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 									are divider after they are loaded.
 									*/
 
-	
-	
 	printf("Read species paramer - reading in %s\n", tag);
     // Clear the check array.
     Init1DArrayInt(checkFlags, bm->K_num_tot_sp, FALSE);
@@ -174,13 +193,13 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             if ( (
                         ch == '#' ) || ( ch == ' ' ) ||
                     ( ch == '\n' ) || ( ch == '\t' ) || (ch == '(')
-					|| isdigit(ch)	
+					|| isdigit(ch)
 				)
                 continue;
 
 
             // Get the first token in the line.
-            varStr = strtok ( buf, seps );		
+            varStr = strtok ( buf, seps );
 
 			//printf("varStr = %s\n", varStr);
             /* Get the next token. */
@@ -228,7 +247,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 
             case ddepend_move_id:
             case Recruit_Time_id:
-            case Time_Spawn_id:
             case spawn_period_id:
             case age_mat_id:
             case catcheater_id:
@@ -243,13 +261,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
                 speciesStr = strPtr + strlen ("flag");
                 (*strstr(speciesStr, "day")) = '\0';
 
-                checkValue = integer_check;
-                break;
-
-            case num_migrate_id:
-                strcpy(strPtr, varStr);
-                speciesStr = strPtr + strlen ("flag");
-                (*strstr(speciesStr, "Migrate")) = '\0';
                 checkValue = integer_check;
                 break;
 
@@ -313,31 +324,11 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
                 checkValue = proportion_check;
                 break;
 
-
-            case mL_T15_id:
-            case mQ_T15_id:
-                speciesStr = varStr +  strlen("mL_");
-                strcpy(strPtr, speciesStr);
-                (*strstr(strPtr, "_T15")) = '\0';
-                speciesStr = strPtr;
-                checkValue = proportion_check;
-                divider = numsec;	// Data values are divided by the numsec value.
-                break;
-
-            case jmL_T15_id:
-            case jmQ_T15_id:
-                speciesStr = varStr +  strlen("jmL_");
-                strcpy(strPtr, speciesStr);
-                (*strstr(strPtr, "_T15")) = '\0';
-                speciesStr = strPtr;
-                checkValue = proportion_check;
-                divider = numsec;	// Data values are divided by the numsec value.
-                break;
-
             case Speed_id:
                 speciesStr = varStr + strlen ("Speed_");
                 checkValue = no_checking;
                 divider = numsechr;
+
                 break;
 
             default:
@@ -351,16 +342,180 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
                 speciesIndex = getGuildSpeciesIndex ( bm, speciesStr );
 
 			if(speciesIndex == -1)
-				quit("ecol_readSpeciesParam - species not found '%s', original parameter = %s, tag = %s\n", speciesStr, varStr, tag);
+				quit("ecol_readSpeciesParam - species not found '%s', original parameter = %s, tag = %s, paramName = %s\n", speciesStr, varStr, tag, paramStrings[paramID]);
 
             value = atof ( valueStr );
             value = value / divider;
             valueCheck(varStr, value, checkValue);
 
             // finally set the value.
-            bm->SP_prms[speciesIndex][paramID] = value;
+            FunctGroupArray[speciesIndex].speciesParams[paramID] = value;
 
             // Check that we have found this data chunk.
+            checkFlags[speciesIndex] = TRUE;
+        }
+    }
+
+    // Check that the data was loaded for this parameter.
+    if (paramID == flagmother_id)
+        for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
+            if (checkFlags[speciesIndex] == FALSE)
+                quit("atbiolsetup failed to load the flagmother parameter for the %s species\n", bm->spNAME[speciesIndex]);
+
+}
+
+
+void ecol_readCohortSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *tag ) {
+   // double  numsechr = 3600.0;      /* number of seconds in a hour */
+    double  numsec = 86400.0;       /* number of seconds in a day */
+    char    *speciesStr = NULL;
+    int     speciesIndex;
+    int     checkValue = 0;             /* The type of check that will be used to check each data value */
+    int     buflen = 500;
+    char    ch,  buf[500], seps[] = " ,\t\n";
+    char    *varStr, *valueStr;
+    int     cohort;
+    double  value;
+    char    strPtr[50];
+    double  divider = 1.0;          /* The divider value. Each data value is divided by this value
+                                                    Most of the time this value will be 1.0 but some species parameters
+                                                    are divider after they are loaded.
+                                                  */
+
+    printf("Read cohort species paramer - reading in %s\n", tag);
+
+    // Clear the check array.
+    Init1DArrayInt(checkFlags, bm->K_num_tot_sp, FALSE);
+
+    // Go to the start of the file.
+    fseek(inputFP, 0L, 0);
+
+    while (skipToKeyEndNoRewind ( inputFP, tag ) != 0) {
+        // Skip the rest of the line.
+        fgets ( buf, buflen, inputFP );
+
+        // Now deal with each line.
+        while ( fgets ( buf, buflen, inputFP ) != NULL ) {
+            if ( strstr ( buf, "TAG_END" ) != NULL )
+                break;
+
+           // printf("buf = '%s'\n", buf);
+            ch = buf[0];
+
+            if ( (
+                        ch == '#' ) || ( ch == ' ' ) ||
+                    ( ch == '\n' ) || ( ch == '\t' ) || (ch == '(')
+                    || isdigit(ch)
+                )
+                continue;
+
+
+            // Get the first token in the line.
+            varStr = strtok ( buf, seps );
+
+            //printf("varStr = %s\n", varStr);
+            /* Get the next token. */
+            valueStr = strtok ( NULL, seps );
+
+            /* Assume all the values are adult unless a 'j' is found*/
+            cohort = -1;
+
+            /* Get the speciesName. */
+            switch ( paramID ) {
+
+             case Time_Spawn_id:
+
+                strcpy(strPtr, varStr);
+                (*strchr(strPtr, '_')) = '\0';
+                speciesStr = strPtr;
+                checkValue = integer_check;
+                break;
+
+            case num_migrate_id:
+                strcpy(strPtr, varStr);
+                speciesStr = strPtr + strlen ("flag");
+
+                if(speciesStr[0] == 'j'){
+                    cohort = juv_id;
+                    speciesStr++;
+                }
+
+                (*strstr(speciesStr, "Migrate")) = '\0';
+                checkValue = integer_check;
+                break;
+
+            case vla_T15_id:
+                strcpy(strPtr, varStr);
+                speciesStr = strPtr + strlen ("vla_");
+                 if(speciesStr[0] == 'j'){
+                    cohort = juv_id;
+                    speciesStr++;
+                 }
+                (*strstr(speciesStr, "_T15")) = '\0';
+
+                checkValue = no_checking;
+                break;
+
+            case mL_T15_id:
+            case mQ_T15_id:
+                speciesStr = varStr +  strlen("mL_");
+
+                 if(speciesStr[0] == 'j'){
+                    cohort = juv_id;
+                    speciesStr++;
+                 }
+
+                strcpy(strPtr, speciesStr);
+                (*strstr(strPtr, "_T15")) = '\0';
+                speciesStr = strPtr;
+                checkValue = proportion_check;
+                divider = numsec;   // Data values are divided by the numsec value.
+                break;
+
+            case jmL_T15_id:
+            case jmQ_T15_id:
+                speciesStr = varStr +  strlen("jmL_");
+                if(speciesStr[0] == 'j'){
+                    cohort = juv_id;
+                    speciesStr++;
+                 }
+                strcpy(strPtr, speciesStr);
+                (*strstr(strPtr, "_T15")) = '\0';
+                speciesStr = strPtr;
+                checkValue = proportion_check;
+                divider = numsec;   // Data values are divided by the numsec value.
+                break;
+
+            default:
+                quit("paramID not found = %d\n", paramID);
+
+            }
+
+            // Get the speciesIndex;
+            speciesIndex = getSpeciesIndex ( bm, speciesStr );
+            if ( speciesIndex == -1 )
+                speciesIndex = getGuildSpeciesIndex ( bm, speciesStr );
+
+            /* Now we know what type of group it is. Check to see if a cohort should have been found */
+            if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS){
+                if(cohort == -1)
+                    cohort = adult_id;
+            }
+            else
+            {
+                cohort = 0;
+            }
+            if(speciesIndex == -1)
+                quit("ecol_readSpeciesParam - species not found '%s', original parameter = %s, tag = %s\n", speciesStr, varStr, tag);
+
+            value = atof ( valueStr );
+            value = value / divider;
+            valueCheck(varStr, value, checkValue);
+
+            // finally set the value.
+            FunctGroupArray[speciesIndex].cohortSpeciesParams[cohort][paramID] = value;
+
+           	// Check that we have found this data chunk.
             checkFlags[speciesIndex] = TRUE;
         }
     }

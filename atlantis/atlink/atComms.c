@@ -21,11 +21,6 @@
 #include <netcdf.h>
 #include <atmanage.h>
 #include "attime.h"
-#include <regex.h>
-#include <hash.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
-
 
 #include <libcsoap/soap-ctx.h>
 #include <libcsoap/soap-xml.h>

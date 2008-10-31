@@ -639,8 +639,12 @@ void migrateIOFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     } else if (strstr(str, "FSM") != NULL) {
         migrationIDValue = FSM_id;
     }
-
-    counter = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
+    
+    if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
+        counter = (int)(FunctGroupArray[speciesIndex].cohortSpeciesParams[adultIndex][num_migrate_id]);
+    else
+        counter = (int)(FunctGroupArray[speciesIndex].cohortSpeciesParams[0][num_migrate_id]);
+        
     readArray(&values, counter, valueStr, fp, no_checking, str);
     for (i=0; i<counter; i++) {
         MigrateIO[speciesIndex][adultIndex][i][migrationIDValue] = values[i];
@@ -823,10 +827,10 @@ void popratioStockFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
             quit("popratioStockFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
         }
 
-        stock_id = bm->SP_prms[speciesIndex][numstock_id];
+        stock_id = FunctGroupArray[speciesIndex].speciesParams[numstock_id];
 
         if (stock_id >= ageIndex) {
-            counter = (int)(bm->SP_prms[speciesIndex][AgeClassSize_id]);
+            counter = (int)(FunctGroupArray[speciesIndex].speciesParams[AgeClassSize_id]);
 
             readArray(&values, counter, valueStr, fp, proportion_check, str);
 
@@ -866,14 +870,14 @@ void KDENRFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
             quit("KDENRFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
     }
 
-    mstock = (int)bm->SP_prms[speciesIndex][numstock_id];
+    mstock = (int)FunctGroupArray[speciesIndex].speciesParams[numstock_id];
     readArray(&values, mstock, valueStr, fp, no_checking, str);
 
     for (b=0; b<mstock; b++) {
         KDENR[speciesIndex][b] = values[b];
         sum = sum + values[b];
     }
-    bm->SP_prms[speciesIndex][KDENR_id] = sum;
+    FunctGroupArray[speciesIndex].speciesParams[KDENR_id] = sum;
 
     // Free allocated memory
     free(values);
@@ -903,7 +907,7 @@ void pSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
         quit("pSTOCKFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
     }
 
-    mstock = (int)bm->SP_prms[speciesIndex][numstock_id];
+    mstock = (int)FunctGroupArray[speciesIndex].speciesParams[numstock_id];
     readArray(&values, mstock, valueStr, fp, no_checking, str);
 
     for (b=0; b<mstock; b++) {
@@ -931,7 +935,7 @@ void recSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     if (speciesIndex == -1) 
         quit("recSTOCKFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
-    mstock = (int)bm->SP_prms[speciesIndex][numstock_id];
+    mstock = (int)FunctGroupArray[speciesIndex].speciesParams[numstock_id];
     readArray(&values, mstock, valueStr, fp, no_checking, str);
 
     for (b=0; b<mstock; b++) 

@@ -99,7 +99,7 @@ void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
 	int DayofWeek = bm->DofW;
 	int NewWeek = 0;
 
-	if( thisday/365.0 < 1.0 )
+	if( (thisday/365.0) < 1.0 )
 		PointInYear = (int)(floor(thisday + 0.5));
 	else
 		PointInYear = (int)(floor((thisday/365.0 - floor(thisday/365.0))*365.0 + 0.5));

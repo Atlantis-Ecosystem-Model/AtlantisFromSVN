@@ -113,10 +113,8 @@ FPTYPE
 	*REEFchange_starti = 0, *REEFchange_periodi = 0,
 	*REEFchange_multi = 0, *FLATchange_starti = 0, *FLATchange_periodi = 0, *FLATchange_multi = 0,
 	*SOFTchange_periodi = 0, *SOFTchange_multi = 0, *SOFTchange_starti = 0,
-	*Box_degradedi = 0, *Time_Age_PWNi = 0, *Time_Age_CEPi = 0, *Time_Spawn_CEPi = 0, *Time_Spawn_PWNi = 0,
-	*regIDi = 0
+	*Box_degradedi = 0, *regIDi = 0
 ;
-
 
 int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
 int		*Tolflag;	/* Flag vector for tolerance checking variables, 1=yes, 0=no*/
@@ -126,7 +124,6 @@ int		*DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes
 int		*DiagTolflag;	/* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
 int		*DiagBioflag;   /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
 int		*DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
-
 
 /*******************************************************************
 Defining keys to arrays for preference and fish distribution parameters.
@@ -190,9 +187,6 @@ char
 	*SOFTchange_period = "SOFTchange_period",
 	*SOFTchange_mult = "SOFTchange_mult",
 	*Box_degraded = "Box_degraded",
-	*Time_Age_CEP = "Time_Age_CEP",
-	*Time_Age_PWN = "Time_Age_PWN",
-	*Time_Spawn_CEP = "Time_Spawn_CEP",
-	*Time_Spawn_PWN = "Time_Spawn_PWN",
+	
 	*regids = "regID"
 	;

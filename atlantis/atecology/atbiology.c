@@ -257,11 +257,11 @@ void BioActive(MSEBoxModel *bm, FILE *llogfp)
 		do_anyway = 1;
 
 	for(nsp=0; nsp<bm->K_num_tot_sp; nsp++){
-		flag_sp_day = (int)(bm->SP_prms[nsp][flagactive_id]);
+		flag_sp_day = (int)(FunctGroupArray[nsp].speciesParams[flagactive_id]);
 		if((flag_sp_day == 2) || (bm->flagday == flag_sp_day) || do_anyway)
-			bm->SP_prms[nsp][active_id] = 1;
+			FunctGroupArray[nsp].speciesParams[active_id] = 1;
 		else
-			bm->SP_prms[nsp][active_id] = 0;
+			FunctGroupArray[nsp].speciesParams[active_id] = 0;
 	}
 
 	return;
@@ -526,6 +526,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt,  FILE *llogfp)
 		 /* Spawning */
         Vertebrate_Reproduction(bm, em, 0, maxdeep, totaldeep, numwclayer, llogfp);
         Invertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, llogfp);
+
 
 		/* Transfer all values in DYlocal to the appropriate variables and
 		reset pointers Y1 and Y2 to newwctr and newsed tr pointing to returned value space

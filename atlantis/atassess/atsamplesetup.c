@@ -62,7 +62,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     printf("Create global assessment box arrays\n");
 	nsb = max(bm->nsbox_i, bm->nsbox_o);
     bm->nsboxes = (int *)i_alloc1d(nsb); //number of sampling locations
-	
+
 	bm->nsboxes_other = (int *)i_alloc1d(bm->nsbox_o); //number of sampling locations
 	bm->nsboxes_intense = (int *)i_alloc1d(bm->nsbox_i); //number of sampling locations
 
@@ -226,11 +226,11 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     /* Temporary data processing arrays */
     maxageclass = 0;
     for (nsp=0; nsp<bm->K_num_vert_sp; nsp++) {
-        if (!bm->SP_prms[nsp][AgeClassSize_id])
+        if (!FunctGroupArray[nsp].speciesParams[AgeClassSize_id])
             quit("%s ageclass size set to 0 in biology.prm correct this and restart (set to 1 if group not active)\n", bm->spNAME[nsp]);
 
-        if (bm->SP_prms[nsp][AgeClassSize_id] > maxageclass)
-            maxageclass = (int)(bm->SP_prms[nsp][AgeClassSize_id]);
+        if (FunctGroupArray[nsp].speciesParams[AgeClassSize_id] > maxageclass)
+            maxageclass = (int)(FunctGroupArray[nsp].speciesParams[AgeClassSize_id]);
     }
     numageclass = maxageclass * bm->K_num_cohorts;
 
@@ -333,8 +333,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     max_nbs = 0;
     for (i=0; i<bm->K_num_fished_sp; i++) {
         nk = bm->SPid[i];
-        if ((int)(bm->SP_prms[i][assess_bootstrap_id]) > max_nbs)
-            max_nbs = (int)(bm->SP_prms[i][assess_bootstrap_id]);
+        if ((int)(FunctGroupArray[i].speciesParams[assess_bootstrap_id]) > max_nbs)
+            max_nbs = (int)(FunctGroupArray[i].speciesParams[assess_bootstrap_id]);
     }
 
     nk = max_nbs+1;
@@ -346,7 +346,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     /* Determine maximum vertebrate ageclass size */
     maxspage = 0;
     for (i=0; i<bm->K_num_vert_sp; i++) {
-        spage = (int) (bm->SP_prms[i][AgeClassSize_id]);
+        spage = (int) (FunctGroupArray[i].speciesParams[AgeClassSize_id]);
         if (spage > maxspage)
             maxspage = spage;
     }
@@ -458,12 +458,12 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 		max_avail = 0;
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			if(aprm[sp][nf] > max_avail){
-				bm->SP_prms[sp][primary_fishery_id] = nf;
+				FunctGroupArray[sp].speciesParams[primary_fishery_id] = nf;
 				max_avail = aprm[sp][nf];
 			}
 		}
 	}
-	
+
     return;
 
 }

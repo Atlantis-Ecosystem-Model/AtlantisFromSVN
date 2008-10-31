@@ -192,8 +192,8 @@ void readSpParamsAccess(MSEBoxModel *bm, FILE *fp, char *str, int paramID)
 
 	readkeyprm_darray_checked(fp,no_checking,str,&assessprms,&counter,bm->K_num_fished_sp);
 	for(b=0; b<bm->K_num_fished_sp; b++){
-		indx = bm->SPid[b];
-		bm->SP_prms[indx][paramID] = assessprms[b];
+		indx = bm->SPid[b]; 
+        FunctGroupArray[indx].speciesParams[paramID] = assessprms[b];
 	}
 
 	free1d(assessprms);
@@ -536,14 +536,32 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	counter = bm->K_num_fished_sp;
 	readkeyprm_darray_checked(fp,integer_check,assessflag,&assessprms,&counter,bm->K_num_fished_sp);
 	for(b=0; b<bm->K_num_fished_sp; b++){
+        
 		indx = bm->SPid[b];
-		bm->SP_prms[indx][assess_flag_id] = assessprms[b];
-
-		if(assessprms[b] && (b >= bm->K_num_vert_sp)){
-			/* So far only doing estimates for vertebrate species */
-			bm->SP_prms[indx][assess_flag_id] = 0;
-			warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", bm->spNAME[b]);
-		}
+        
+        switch(FunctGroupArray[indx].groupType)
+        {
+            case AGE_STRUCTURED_BIOMASS:
+                /* So far only doing estimates for vertebrate species */
+                if(assessprms[b] == TRUE)
+                    warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", bm->spNAME[b]);
+                
+                FunctGroupArray[indx].speciesParams[assess_flag_id] = 0.0;
+                break;
+            case BIOMASS:
+                /* So far only doing estimates for vertebrate species */
+                if(assessprms[b] == TRUE)
+                    warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", bm->spNAME[b]);
+                
+                FunctGroupArray[indx].speciesParams[assess_flag_id] = 0.0;
+                
+                break;
+            
+            case AGE_STRUCTURED:  
+                FunctGroupArray[indx].speciesParams[assess_flag_id]  = assessprms[b]; 
+                break;
+            
+        }
 	}
 
 	readSpParamsAccess(bm, fp, assessbootstrap, assess_bootstrap_id);

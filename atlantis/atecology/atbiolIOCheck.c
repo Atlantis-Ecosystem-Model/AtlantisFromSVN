@@ -61,11 +61,11 @@ hash *addVERTChecks(MSEBoxModel *bm) {
     ecolArrayHashSize = 0;
     for (i = 0; i < 8; i++) {
         speciesIndex = inVertArray[i];
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE)
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE)
             ecolArrayHashSize +=2;
     }
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             if (speciesIndex == SB_id || speciesIndex == SP_id) {
                 continue;
             }
@@ -78,7 +78,7 @@ hash *addVERTChecks(MSEBoxModel *bm) {
 
     for (i = 0; i < 8; i++) {
         speciesIndex = inVertArray[i];
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             sprintf(str, "VERTday_%s", bm->spNAME[speciesIndex]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
             sprintf(str, "VERTnight_%s", bm->spNAME[speciesIndex]);
@@ -88,7 +88,7 @@ hash *addVERTChecks(MSEBoxModel *bm) {
 
     // (bm->K_num_vert_sp - 2)* 4
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             if (speciesIndex == SB_id || speciesIndex == SP_id) {
                 continue;
             }
@@ -119,7 +119,7 @@ hash *addSPVertChecks(MSEBoxModel *bm) {
 
     // bm->K_num_vert_sp * 4
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             for (i = 1; i < 3; i++) {
                 for (j = 1; j < 3; j++) {
                     sprintf(str, "pPREY%d%s%d", i, bm->spNAME[speciesIndex], j);
@@ -143,22 +143,22 @@ hash *adddistribVERTCheck(MSEBoxModel *bm) {
 
     ecolArrayHashSize = bm->num_active_funcGroups*8;
 
-    if (bm->SP_prms[CEPguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[CEPguild_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize +=8; // juv + ad
 
-    if (bm->SP_prms[PWNguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[PWNguild_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize +=8; // juv + ad
 
-    if (bm->SP_prms[ZLguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[ZLguild_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize +=4; // ad only
 
-    if (bm->SP_prms[BMLguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[BMLguild_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize +=4; // ad only
 
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             for (index = 1; index <= 4; index++) {
                 sprintf(str, "F%s_S%d", bm->spNAME[speciesIndex], index);
                 at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
@@ -169,24 +169,24 @@ hash *adddistribVERTCheck(MSEBoxModel *bm) {
     }
 
     for (i = 1; i <= 4; i++) {
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             sprintf(str, "FCEP_S%d", i);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
             sprintf(str, "FCEP_S%djuv", i);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
 
-        if (bm->SP_prms[PWNguild_id][flag_id] == TRUE) {
+        if (FunctGroupArray[PWNguild_id].speciesParams[flag_id] == TRUE) {
             sprintf(str, "FPWN_S%d", i);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
             sprintf(str, "FPWN_S%djuv", i);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
-        if (bm->SP_prms[ZLguild_id][flag_id] == TRUE) {
+        if (FunctGroupArray[ZLguild_id].speciesParams[flag_id] == TRUE) {
             sprintf(str, "FZL_S%d", i);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
-        if (bm->SP_prms[BMLguild_id][flag_id] == TRUE) {
+        if (FunctGroupArray[BMLguild_id].speciesParams[flag_id] == TRUE) {
             sprintf(str, "FBML_S%d", i);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
@@ -212,7 +212,7 @@ hash *addHDistribCheck(MSEBoxModel *bm) {
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             sprintf(str, "%s_recruit_hdistrib", bm->spNAME[speciesIndex]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
@@ -235,7 +235,7 @@ hash *addStockStructCheck(MSEBoxModel *bm) {
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             sprintf(str, "%s_stock_struct", bm->spNAME[speciesIndex]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
             sprintf(str, "%s_vert_stock_struct", bm->spNAME[speciesIndex]);
@@ -288,7 +288,7 @@ hash *addC_spVERTCheck(MSEBoxModel *bm) {
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             sprintf(str, "C_%s", bm->spNAME[speciesIndex]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
@@ -312,7 +312,7 @@ hash *addMum_spVERTCheck(MSEBoxModel *bm) {
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (i = 0; i < bm->K_num_vert_sp; i++) {
-        if (bm->SP_prms[i][flag_id] == TRUE) {
+        if (FunctGroupArray[i].speciesParams[flag_id] == TRUE) {
             sprintf(str, "mum_%s", bm->spNAME[i]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
@@ -336,7 +336,7 @@ hash *addFSPBCheck(MSEBoxModel *bm) {
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (i = 0; i < bm->K_num_vert_sp; i++) {
-        if (bm->SP_prms[i][flag_id] == TRUE) {
+        if (FunctGroupArray[i].speciesParams[flag_id] == TRUE) {
             sprintf(str, "FSPB_%s", bm->spNAME[i]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
@@ -359,7 +359,7 @@ hash *addMS_SBCheck(MSEBoxModel *bm) {
     ecolArrayHashSize = 0;
     for (i = 0; i < 10; i++) {
         speciesIndex = vertArray[i];
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE)
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE)
             ecolArrayHashSize++;
     }
 
@@ -368,7 +368,7 @@ hash *addMS_SBCheck(MSEBoxModel *bm) {
 
     for (i = 0; i < 10; i++) {
         speciesIndex = vertArray[i];
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             sprintf(str, "mS_SB%s", bm->spNAME[speciesIndex]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
@@ -392,7 +392,7 @@ hash *addMS_FDCheck(MSEBoxModel *bm) {
     ecolArrayHashSize = 0;
     for (i = 0; i < 22; i++) {
         speciesIndex = vertArray[i];
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE)
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE)
             ecolArrayHashSize++;
     }
 
@@ -401,7 +401,7 @@ hash *addMS_FDCheck(MSEBoxModel *bm) {
 
     for (i = 0; i < maxecolArrayHashSize; i++) {
         speciesIndex = vertArray[i];
-		if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+		if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             sprintf(str, "mS_FD%s", bm->spNAME[speciesIndex]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
 		}
@@ -421,49 +421,49 @@ hash *addMigIOBoxCheck(MSEBoxModel *bm) {
 
     ecolArrayHashSize = bm->num_active_funcGroups * 2;
 
-    if (bm->SP_prms[ZL_id][flag_id] == TRUE)
+    if (FunctGroupArray[ZL_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize++;
-    if (bm->SP_prms[BML_id][flag_id] == TRUE)
+    if (FunctGroupArray[BML_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize++;
-    if (bm->SP_prms[CEPguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[CEPguild_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=2;
-    if (bm->SP_prms[PWNguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[PWNguild_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=2;
 
-    if (bm->SP_prms[FVB_id][flag_id] == TRUE)
+    if (FunctGroupArray[FVB_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=2;
-    if (bm->SP_prms[FVT_id][flag_id] == TRUE)
+    if (FunctGroupArray[FVT_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=2;
-    if (bm->SP_prms[FVO_id][flag_id] == TRUE)
+    if (FunctGroupArray[FVO_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=4;
-    if (bm->SP_prms[SHP_id][flag_id] == TRUE)
+    if (FunctGroupArray[SHP_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=2;
-    if (bm->SP_prms[REP_id][flag_id] == TRUE)
+    if (FunctGroupArray[REP_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=2;
-    if (bm->SP_prms[PIN_id][flag_id] == TRUE)
+    if (FunctGroupArray[PIN_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=2;
-    if (bm->SP_prms[WHT_id][flag_id] == TRUE)
+    if (FunctGroupArray[WHT_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=2;
-    if (bm->SP_prms[WHB_id][flag_id] == TRUE)
+    if (FunctGroupArray[WHB_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=2;
 
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
-    if (bm->SP_prms[ZL_id][flag_id] == TRUE)
+    if (FunctGroupArray[ZL_id].speciesParams[flag_id] == TRUE)
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_ZL");
-    if (bm->SP_prms[BML_id][flag_id] == TRUE)
+    if (FunctGroupArray[BML_id].speciesParams[flag_id] == TRUE)
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_BML");
-    if (bm->SP_prms[CEPguild_id][flag_id] == TRUE) {
+    if (FunctGroupArray[CEPguild_id].speciesParams[flag_id] == TRUE) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_CEPad");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_CEPjuv");
     }
-    if (bm->SP_prms[PWNguild_id][flag_id] == TRUE) {
+    if (FunctGroupArray[PWNguild_id].speciesParams[flag_id] == TRUE) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_PWNad");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_PWNjuv");
     }
 
     for (i = 0; i < bm->K_num_vert_sp; i++) {
-        if (bm->SP_prms[i][flag_id] == TRUE) {
+        if (FunctGroupArray[i].speciesParams[flag_id] == TRUE) {
             sprintf(str, "MigIOBox_%sad", bm->spNAME[i]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
             sprintf(str, "MigIOBox_%sjuv", bm->spNAME[i]);
@@ -471,38 +471,38 @@ hash *addMigIOBoxCheck(MSEBoxModel *bm) {
         }
     }
 
-    if (bm->SP_prms[FVB_id][flag_id] == TRUE) {
+    if (FunctGroupArray[FVB_id].speciesParams[flag_id] == TRUE) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_FVB2juv");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_FVB2ad");
     }
-    if (bm->SP_prms[FVT_id][flag_id] == TRUE) {
+    if (FunctGroupArray[FVT_id].speciesParams[flag_id] == TRUE) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_FVT2juv");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_FVT2ad");
     }
-    if (bm->SP_prms[FVO_id][flag_id] == TRUE) {
+    if (FunctGroupArray[FVO_id].speciesParams[flag_id] == TRUE) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_FVO2juv");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_FVO3juv");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_FVO2ad");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_FVO3ad");
     }
 
-    if (bm->SP_prms[SHP_id][flag_id] == TRUE) {
+    if (FunctGroupArray[SHP_id].speciesParams[flag_id] == TRUE) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_SHP2juv");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_SHP2ad");
     }
-    if (bm->SP_prms[REP_id][flag_id] == TRUE) {
+    if (FunctGroupArray[REP_id].speciesParams[flag_id] == TRUE) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_REP2juv");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_REP2ad");
     }
-    if (bm->SP_prms[PIN_id][flag_id] == TRUE) {
+    if (FunctGroupArray[PIN_id].speciesParams[flag_id] == TRUE) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_PIN2juv");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_PIN2ad");
     }
-    if (bm->SP_prms[WHT_id][flag_id] == TRUE) {
+    if (FunctGroupArray[WHT_id].speciesParams[flag_id] == TRUE) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHT2juv");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHT2ad");
     }
-    if (bm->SP_prms[WHB_id][flag_id] == TRUE) {
+    if (FunctGroupArray[WHB_id].speciesParams[flag_id] == TRUE) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHB2juv"); 
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHB2ad"); 
     }
@@ -555,31 +555,31 @@ hash *addMigrateIOCheck(MSEBoxModel *bm, char *str) {
     ecolArrayHashSize = 2 * bm->num_active_funcGroups;
 
 	if (strcmp(str, "ReturnStock") != 0){
-		if (bm->SP_prms[ZLguild_id][flag_id] == TRUE)
+		if (FunctGroupArray[ZLguild_id].speciesParams[flag_id] == TRUE)
 			ecolArrayHashSize ++ ;
-		if (bm->SP_prms[BMLguild_id][flag_id] == TRUE)
+		if (FunctGroupArray[BMLguild_id].speciesParams[flag_id] == TRUE)
 			ecolArrayHashSize ++ ;
-		if (bm->SP_prms[CEPguild_id][flag_id] == TRUE)
+		if (FunctGroupArray[CEPguild_id].speciesParams[flag_id] == TRUE)
 			ecolArrayHashSize +=2;
-		if (bm->SP_prms[PWNguild_id][flag_id] == TRUE)
+		if (FunctGroupArray[PWNguild_id].speciesParams[flag_id] == TRUE)
 			ecolArrayHashSize +=2 ;
 	}
 
     //ecolArrayHashSize = 1 + 4 + 2*bm->K_num_vert_sp;
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
-    if (bm->SP_prms[ZLguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[ZLguild_id].speciesParams[flag_id] == TRUE)
         addMigrateIOSpeciesCheck(bm, ZLguild_id, str, FALSE);
-    if (bm->SP_prms[BMLguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[BMLguild_id].speciesParams[flag_id] == TRUE)
         addMigrateIOSpeciesCheck(bm, BMLguild_id, str, FALSE);
 
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE)
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE)
             addMigrateIOSpeciesCheck(bm, speciesIndex, str, TRUE);
     }
-    if (bm->SP_prms[CEPguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[CEPguild_id].speciesParams[flag_id] == TRUE)
         addMigrateIOSpeciesCheck(bm, CEPguild_id, str, TRUE);
-    if (bm->SP_prms[PWNguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[PWNguild_id].speciesParams[flag_id] == TRUE)
         addMigrateIOSpeciesCheck(bm, PWNguild_id, str, TRUE);
 
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addMigrateIOCheck");
@@ -624,7 +624,7 @@ hash *addVDistribCheck(MSEBoxModel *bm) {
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (i = 0; i < bm->K_num_vert_sp; i++) {
-        if (bm->SP_prms[i][flag_id] == TRUE) {
+        if (FunctGroupArray[i].speciesParams[flag_id] == TRUE) {
             sprintf(str, "%s_recruit_vdistrib", bm->spNAME[i]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
@@ -646,7 +646,7 @@ hash *addKMIGCheck(MSEBoxModel *bm) {
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             sprintf(str, "KMIGa_%s", bm->spNAME[speciesIndex]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
             sprintf(str, "KMIGa_%ssn", bm->spNAME[speciesIndex]);
@@ -687,34 +687,34 @@ hash *addHabitatCheck(MSEBoxModel *bm) {
     ecolArrayHashSize = bm->num_active_funcGroups * 2;
     for (index = 0; index < 13; index++) {
         speciesIndex = species[index];
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE)
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE)
             ecolArrayHashSize++;
     }
-    if (bm->SP_prms[CEPguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[CEPguild_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=2;
-    if (bm->SP_prms[PWNguild_id][flag_id] == TRUE)
+    if (FunctGroupArray[PWNguild_id].speciesParams[flag_id] == TRUE)
         ecolArrayHashSize+=2;
 
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (index = 0; index < 13; index++) {
         speciesIndex = species[index];
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             sprintf(str, "habitat_%s", bm->spNAME[speciesIndex]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
     }
-    if (bm->SP_prms[CEPguild_id][flag_id] == TRUE)  {
+    if (FunctGroupArray[CEPguild_id].speciesParams[flag_id] == TRUE)  {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "juv_habitat_CEP");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "ad_habitat_CEP");
     }
-    if (bm->SP_prms[PWNguild_id][flag_id] == TRUE)  {
+    if (FunctGroupArray[PWNguild_id].speciesParams[flag_id] == TRUE)  {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "juv_habitat_PWN");
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "ad_habitat_PWN");
     }
 
     for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-        if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
+        if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
             sprintf(str, "juv_habitat_%s", bm->spNAME[speciesIndex]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
             sprintf(str, "ad_habitat_%s", bm->spNAME[speciesIndex]);
@@ -739,14 +739,14 @@ hash *addPopratioStockCheck(MSEBoxModel *bm) {
 
         ecolArrayHashSize = 0;
         for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-            if (bm->SP_prms[speciesIndex][flag_id] == TRUE)
-                ecolArrayHashSize+= (int)bm->SP_prms[speciesIndex][numstock_id]*10;
+            if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE)
+                ecolArrayHashSize+= (int)FunctGroupArray[speciesIndex].speciesParams[numstock_id]*10;
         }
         hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
         for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++) {
-            if (bm->SP_prms[speciesIndex][flag_id] == TRUE) {
-                stock_id = (int)bm->SP_prms[speciesIndex][numstock_id];
+            if (FunctGroupArray[speciesIndex].speciesParams[flag_id] == TRUE) {
+                stock_id = (int)FunctGroupArray[speciesIndex].speciesParams[numstock_id];
 
                 for (index = 1; index <= stock_id; index++) {
                     for (i = 1; i <= 10; i++) {
@@ -775,7 +775,7 @@ hash *addPSTOCKCheck(MSEBoxModel *bm) {
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (i = 0; i < bm->K_num_vert_sp; i++) {
-        if (bm->SP_prms[i][flag_id] == TRUE) {
+        if (FunctGroupArray[i].speciesParams[flag_id] == TRUE) {
             sprintf(str, "pSTOCK_j%s", bm->spNAME[i]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
             sprintf(str, "pSTOCK_%s", bm->spNAME[i]);
@@ -798,7 +798,7 @@ hash *addKDENRCheck(MSEBoxModel *bm) {
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (i = 0; i < bm->K_num_vert_sp; i++) {
-        if (bm->SP_prms[i][flag_id] == TRUE) {
+        if (FunctGroupArray[i].speciesParams[flag_id] == TRUE) {
             sprintf(str, "KDENR_%s", bm->spNAME[i]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }
@@ -819,7 +819,7 @@ hash *addRECSTOCKCheck(MSEBoxModel *bm) {
     hash_fp = at_initHashTable(&ecolArrayHashIndex, ecolArrayHashSize, &ecolArrayStrings);
 
     for (i = 0; i < bm->K_num_vert_sp; i++) {
-        if (bm->SP_prms[i][flag_id] == TRUE) {
+        if (FunctGroupArray[i].speciesParams[flag_id] == TRUE) {
             sprintf(str, "recSTOCK_%s", bm->spNAME[i]);
             at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, str);
         }

@@ -42,39 +42,10 @@ void printTracer(MSEBoxModel *bm, FILE *fp, int index)
 }
 
 
-void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
-{
-	int b, i;
-	int param;
-
-	for(param = 0; param < num_mig_param; param++)
-	{
-		b = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
-		for(i=0; i<b; i++)
-		{
-			fprintf(fp, "%d %s %d %d %d %e\n",
-				speciesIndex,
-				bm->spNAME[speciesIndex],
-				param,
-				b,
-				adult_id,
-				MigrateIO[speciesIndex][adult_id][i][param]);
-
-
-			fprintf(fp, "%d %s %d %d %d %e\n",
-			speciesIndex,
-			bm->spNAME[speciesIndex],
-			param,
-			b,
-			juv_id,
-			MigrateIO[speciesIndex][juv_id][i][param]);
-		}
-	}
-}
-
 void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 {
-	int speciesIndex, i;
+	//int speciesIndex, i;
+	int i;
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
 	int ntotsp = bm->K_num_tot_sp;
@@ -92,18 +63,6 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	ninvcohort = bm->K_num_invcohorts;
 	nummigsp = bm->K_num_vert_sp + K_num_migrating_inverts;
 	nprey = nprey_id;   // Number of Invertebrate prey + detritus and availfish
-
-
-	//write out the parameters bm->SP_prms values.
-	output2DArray( fp, bm->SP_prms, tot_prms, bm->K_num_tot_sp, "bm->SP_prms");
-
-
-	//bm->pSPVERTeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
-	output4DArray( fp, bm->pSPVERTeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPVERTeat");
-
-	//for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
-	for(speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++)
-		outputMigrateIOData(bm, fp, speciesIndex);
 
 
 	//distribVERT_VERTICAL = AllocInit4DArrayDouble(nvertsp, 2, bm->wcnz, 2, 0.0);

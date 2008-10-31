@@ -6,6 +6,8 @@
  *   Revisions: 27/10/2004 Created the file
  *
  */
+
+
 #ifndef _WIN32
 	#define	UINT		unsigned int
 	#define BOOL  UINT
@@ -16,6 +18,11 @@
 
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 
 /***********************************************************************************
 Modelling variables for control of processes within the model

@@ -12,36 +12,6 @@
 #include "atlantisTest.h"
 
 
-void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
-{
-	int b, i;
-	int param;
-
-	for(param = 0; param < num_mig_param; param++)
-	{
-		b = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
-		for(i=0; i<b; i++)
-		{
-			fprintf(fp, "%d %s %d %d %d %e\n",
-				speciesIndex,
-				bm->spNAME[speciesIndex],
-				param,
-				b,
-				adult_id,
-				MigrateIO[speciesIndex][adult_id][i][param]);
-
-
-			fprintf(fp, "%d %s %d %d %d %e\n",
-			speciesIndex,
-			bm->spNAME[speciesIndex],
-			param,
-			b,
-			juv_id,
-			MigrateIO[speciesIndex][juv_id][i][param]);
-		}
-	}
-}
-
 void printTracer(MSEBoxModel *bm, FILE *fp, int index)
 {
 	fprintf(fp, "bm->tinfo[%d].n = %d\n", index, bm->tinfo[index].n);
@@ -125,9 +95,6 @@ void checkEcologyData(MSEBoxModel *bm){
 		return;
 		}
 
-		//write out the parameters bm->SP_prms values.
-		output2DArray( fp, bm->SP_prms, tot_prms, bm->K_num_tot_sp, "bm->SP_prms");
-
 
 		fclose(fp);
 	}
@@ -164,8 +131,6 @@ void checkEcologyData(MSEBoxModel *bm){
 		return;
 		}
 
-		//write out the parameters bm->SP_prms values.
-
 		//bm->pSPVERTeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
 		output4DArray( fp, bm->pSPVERTeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPVERTeat");
 
@@ -185,13 +150,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		return;
 		}
 
-		//for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
-		for(speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++)
-		{
-			outputMigrateIOData(bm, fp, speciesIndex);
-		}
-	//	outputMigrateIOData(bm, fp, CEPmigrate_id);
-		//outputMigrateIOData(bm, fp, PWNmigrate_id);
+		
 		fclose(fp);
 	}
 

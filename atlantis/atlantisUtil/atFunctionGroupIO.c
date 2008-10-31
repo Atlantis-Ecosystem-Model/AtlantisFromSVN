@@ -28,9 +28,10 @@
  *            Added preyID and spawnID to the FunctGroup array. These will eventually be removed.
  *            The values for each functional group are set in assignTracerArrays().
  *
- *
- *
- *
+ *            29-10-2008 Bec Gorton
+ *            Added the pSPeat array to the Funct Group structure. This has been resized to
+ *            include habitat data - thus allowing us to no longer need to DRsed_is index variables
+ *            in the atecology lib.
  *
 ***************************************************************************/
 /*  Open library routines */
@@ -43,10 +44,6 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atmanage.h>
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
 
 int numInvertTypes = 16;
 invertTypesStruct invertTypes[] =
@@ -118,8 +115,9 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	int numExpectedTokens = 21;
 	int count = 0;
     int habitatIndex;
+    int sp;
     int guild;
-    int eatIndex;
+    int eatIndex= 0;
 
 
 	printf("fileName = %s\n", fileName);
@@ -339,10 +337,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 
 
 	// Allocate the tracer array memory for each functional group.
-	for(i = 0; i < bm->K_num_tot_sp; i++)
-	{
-		if(FunctGroupArray[i].isVertebrate == TRUE)
-		{
+	for(i = 0; i < bm->K_num_tot_sp; i++){
+		if(FunctGroupArray[i].isVertebrate == TRUE){
 			FunctGroupArray[i].structNTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].resNTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].NumsTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
@@ -352,8 +348,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			FunctGroupArray[i].DiscardTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].totNTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 		}
-		else
-		{
+		else{
 			FunctGroupArray[i].totNTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].prodnTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].GrazingTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
@@ -361,17 +356,23 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 		}
 
        FunctGroupArray[i].processProps =  (ProcessProps *)malloc(sizeof(ProcessProps) * FunctGroupArray[i].numCohorts);
+       FunctGroupArray[i].speciesParams = AllocInit1DArrayDouble(tot_prms, 0.0);
+
 
        switch(FunctGroupArray[i].groupType){
             case AGE_STRUCTURED:
-                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, 1, 0.0);
+                FunctGroupArray[i].cohortSpeciesParams = AllocInit2DArrayDouble(cohortDepParams,  1,0.0);
+                FunctGroupArray[i].pSPEat = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, 1, 0.0);
                 break;
             case AGE_STRUCTURED_BIOMASS:
-                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, FunctGroupArray[i].numCohorts, 0.0);
+                FunctGroupArray[i].cohortSpeciesParams = AllocInit2DArrayDouble(cohortDepParams, FunctGroupArray[i].numCohorts,  0.0);
+                FunctGroupArray[i].pSPEat = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
                 break;
             case BIOMASS:
-                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, 1, 0.0);
+                FunctGroupArray[i].cohortSpeciesParams = AllocInit2DArrayDouble(cohortDepParams, 1, 0.0);
+                FunctGroupArray[i].pSPEat = AllocInit3DArrayDouble(3, bm->K_num_tot_sp,  1,0.0);
                 break;
+
        }
 	}
 
@@ -461,6 +462,7 @@ void assignTracerArrays(MSEBoxModel *bm)
 
     /*Set up conversion guilds to nids for Eat()
     Note no entry for availfish_id included */
+
 //
 //    FunctGroupArray[PLguild_id].preyID = PLinv_id;
 //    FunctGroupArray[DFguild_id].preyID = DFinv_id;

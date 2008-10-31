@@ -1568,12 +1568,12 @@ FILE * initFledgeFile(MSEBoxModel *bm)
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		if((bm->SP_prms[i][isbird_id] > 0) || (bm->SP_prms[i][ismammal_id] > 0)){
+		if((FunctGroupArray[i].speciesParams[isbird_id] > 0) || (FunctGroupArray[i].speciesParams[ismammal_id] > 0)){
 			fprintf(fid,"%smat ",bm->spNAME[i]);
 		}
 	}
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		if((bm->SP_prms[i][isbird_id] > 0) || (bm->SP_prms[i][ismammal_id] > 0)){
+		if((FunctGroupArray[i].speciesParams[isbird_id] > 0) || (FunctGroupArray[i].speciesParams[ismammal_id] > 0)){
 			fprintf(fid,"%swean ",bm->spNAME[i]);
 		}
 	}
@@ -2415,7 +2415,7 @@ void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij)
 		sp = bm->SPid[indx];
 
 		/* Only write assessment results if actually assessed */
-		assess_flag_sp = (int)(bm->SP_prms[sp][assess_flag_id]);
+		assess_flag_sp = (int)(FunctGroupArray[sp].speciesParams[assess_flag_id]);
 		if(!assess_flag_sp)
 			continue;
 

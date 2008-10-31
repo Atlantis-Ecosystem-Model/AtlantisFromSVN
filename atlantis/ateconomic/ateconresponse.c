@@ -786,6 +786,8 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 					/* Reset temporary leases */
 					bm->QuotaAlloc[nf][ns][sp][templease_id] = 0;			// Temporarily leased out
 					bm->QuotaAlloc[nf][ns][sp][leased_id] = 0;				// Temporarily leased in
+					bm->QuotaAlloc[nf][ns][sp][newleased_id] = 0;
+					bm->QuotaAlloc[nf][ns][sp][oldleased_id] = 0;
 
 					/* Find last year's total catch and reset it */
 					for(mth=0; mth<12; mth++){

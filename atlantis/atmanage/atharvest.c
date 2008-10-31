@@ -248,7 +248,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 							    still be zero as NUMS will be zero in this instance too	*/
 		Dens = NUMS / (bm->cell_vol + small);
 		Biom = Wgt * Dens;
-	} else if (bm->SP_prms[guildcase][isepiben_id]){
+	} else if (FunctGroupArray[guildcase].speciesParams[isepiben_id]){
 		Biom = SC / wcLayerThick;
 		Wgt = 1;
 	} else {
@@ -265,11 +265,11 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 	*numsdead = 0.0;
 	
 	spcat = bm->SPtoCATid[guildcase];
-	li_a = bm->SP_prms[guildcase][li_a_id];
-	li_b = 1.0 / (bm->SP_prms[guildcase][li_b_id] + small);	
-	age_mat = (int)(bm->SP_prms[guildcase][age_mat_id]);
-	flagspfish = (int)(bm->SP_prms[guildcase][flagfish_id]);
-	access_thru_wc = (int)(bm->SP_prms[guildcase][access_thru_wc_id]);
+	li_a = FunctGroupArray[guildcase].speciesParams[li_a_id];
+	li_b = 1.0 / (FunctGroupArray[guildcase].speciesParams[li_b_id] + small);	
+	age_mat = (int)(FunctGroupArray[guildcase].speciesParams[age_mat_id]);
+	flagspfish = (int)(FunctGroupArray[guildcase].speciesParams[flagfish_id]);
+	access_thru_wc = (int)(FunctGroupArray[guildcase].speciesParams[access_thru_wc_id]);
 
 	sp = guildcase;
 
@@ -301,7 +301,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 		this_stock = 0;
 	} else {
 		/* Vertebrates can have stock structure */
-		sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+		sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
 		diff = bm->wcnz - bm->boxes[bm->current_box].nz;
 		relk = bm->current_layer + diff;
 		switch(sp_stock_type){
@@ -313,7 +313,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			break;
 		case mixed_stock:
 			this_stock = (bm->stock_struct[bm->current_box][sp] - 1) + 
-				(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
+				(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
 			break;
 		default:
 			quit("No such stock structure case (%d) defined. Recode\n");
@@ -660,7 +660,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				*/
 				flagfcmpa = (int)(bm->FISHERYprms[nf][flagmpa_id]);
 				if(bm->SP_FISHERYprms[sp][nf][TACvsMPA_id] || (flagfcmpa > mix_fix_rolling_mpa)){
-					if(bm->SP_prms[sp][spawn_now_id]){
+					if(FunctGroupArray[sp].speciesParams[spawn_now_id]){
 						/* In the spawning season then adjust q if a reproductively mature adult age class */
 						if(sp < bm->K_num_vert_sp)
 							prop_spawn = bm->FSPB[sp][chrt];
@@ -678,7 +678,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				If the gear's position doesn't match the position of the vertebrates
 				then reduce the catch accordingly */
 				fishery_dempel = (int)(bm->FISHERYprms[nf][flagdempelfishery_id]);
-				sp_dempel = (int)(bm->SP_prms[sp][flagdem_id]);
+				sp_dempel = (int)(FunctGroupArray[sp].speciesParams[flagdem_id]);
 	 			if((sp_dempel != fishery_dempel) && (access_thru_wc < 1))
 					q_pos_scale = k_mismatch;
 				else
@@ -2595,7 +2595,7 @@ void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
 							den = FunctGroupArray[sp].NumsTracers[n];
 
 
-							age_mat = (int)(bm->SP_prms[sp][age_mat_id]);
+							age_mat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
 							if(n < age_mat)
 								stage = 0;
 							else 

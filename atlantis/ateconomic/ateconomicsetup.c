@@ -33,10 +33,6 @@
 #include <attime.h>
 #include "ateconomic.h"
 #include "ateconomicsetup.h"
-#include <regex.h>
-#include <hash.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
 #include "atFileConvert.h"
 #include "ateconParamIO.h"
 
@@ -246,7 +242,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 					/* Convert from tonnes to kg */
 					bm->QuotaAlloc[i][b][sp][owned_id] *= 1000.0;
 					bm->QuotaAlloc[i][b][sp][oldquota_id] = bm->QuotaAlloc[i][b][sp][owned_id];
-					bm->TACamt[sp][i][now_id] += (bm->QuotaAlloc[i][b][sp][owned_id] * (kg_2_mg / bm->X_CN));
+					bm->TACamt[sp][i][now_id] += bm->QuotaAlloc[i][b][sp][owned_id];
 				}
 
 				fprintf(llogfp,"Quota on %s is %e mg (%e kg) for %s\n", bm->spNAME[spp_id], bm->TACamt[sp][i][now_id], (bm->TACamt[sp][i][now_id] *  bm->X_CN * mg_2_kg), bm->fisheryNAME[i]);
@@ -595,7 +591,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 		fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", bm->spNAME[spp_id], (tot_TAC * mg_2_kg * bm->X_CN), tot_quota_owned);
-		bm->SP_prms[spp_id][TACorig_id] = tot_quota_owned;
+		FunctGroupArray[spp_id].speciesParams[TACorig_id] = tot_quota_owned;
 	}
 	for(sp=bm->K_num_fished_sp; sp<bm->K_num_impacted_sp; sp++){
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -655,12 +651,15 @@ void setEconIndxNameID(MSEBoxModel *bm)
 	sprintf(bm->SUBFLEETeconindxNAME[discards_ind_id], "%s", "DiscrdInd");
 	sprintf(bm->SUBFLEETeconindxNAME[gvp_ind_id], "%s", "GVPInd");
 	sprintf(bm->SUBFLEETeconindxNAME[rev_land_ind_id], "%s", "RevLandInd");
+	sprintf(bm->SUBFLEETeconindxNAME[rev_effort_ind_id], "%s", "RevEffortInd");
 	sprintf(bm->SUBFLEETeconindxNAME[revenue_ind_id], "%s", "RevenueInd");
+	sprintf(bm->SUBFLEETeconindxNAME[minrev_ind_id], "%s", "MinRevInd");
 	sprintf(bm->SUBFLEETeconindxNAME[cost_ind_id], "%s", "CostInd");
 	sprintf(bm->SUBFLEETeconindxNAME[boat_cash_ind_id], "%s", "BoatCashInd");
 	sprintf(bm->SUBFLEETeconindxNAME[invest_return_ind_id], "%s", "InvestReturn");
 	sprintf(bm->SUBFLEETeconindxNAME[cap_util_ind_id], "%s", "CapUtil");
 	sprintf(bm->SUBFLEETeconindxNAME[leased_Q_val_ind_id], "%s", "QuotaLeaseVal");
+	sprintf(bm->SUBFLEETeconindxNAME[maxleased_Q_val_ind_id], "%s", "MaxQuotaLeaseVal");
 	sprintf(bm->SUBFLEETeconindxNAME[sale_Q_val_ind_id], "%s", "QuotaSaleVal");
 	sprintf(bm->SUBFLEETeconindxNAME[Q_trade_ind_id], "%s", "QuotaTradeInd");
 	sprintf(bm->SUBFLEETeconindxNAME[cost_ton_ind_id], "%s", "CostPTon");

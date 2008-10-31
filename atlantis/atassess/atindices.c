@@ -166,7 +166,7 @@ Also using average weight of each cephalopod = 1kg (1000g)
 	for(j=0; j<bm->K_num_vert_sp; j++){
 		Nmin = stockinfo[sstocknums_id][j][z][id] / (exp(0.842 * sqrt(log(1.0 + 0.25 * 0.25))));
 		PBR = Nmin * 0.5 * Rmax[j] * Fr;
-		if((bm->SP_prms[j][isbird_id] < 1) && (bm->SP_prms[j][ismammal_id] < 1))
+		if((FunctGroupArray[j].speciesParams[isbird_id] < 1) && (FunctGroupArray[j].speciesParams[ismammal_id] < 1))
 			step1 = stockinfo[scatchnums_id][j][z][id];
 		else
 			step1 = stockinfo[scatchnums_id][j][z][id] + stockinfo[sdiscardnums_id][j][z][id];
@@ -235,7 +235,7 @@ size of the animals caught.
 	maxlngth1 = 0;
 	maxlngth2 = 0;
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		if(bm->SP_prms[i][isbird_id] > 0){
+		if(FunctGroupArray[i].speciesParams[isbird_id] > 0){
 			/* Treat seabirds a little differently to the rest */
 			maxlngth += (stockinfo[stotcatch_id][i][z][id] / (zonearea[z] + TINY)) * limaxi[i] / (totcatch + TINY);
 		} else {
@@ -291,13 +291,13 @@ for each vertebrate group
 
 	for(indx=0; indx<bm->K_num_vert_sp; indx++){
 		/* Note: Using year classes so use agemat * age classsize */
-		j = (int)(bm->SP_prms[indx][age_mat_id] * bm->SP_prms[indx][AgeClassSize_id]);
+		j = (int)(FunctGroupArray[indx].speciesParams[age_mat_id] * FunctGroupArray[indx].speciesParams[AgeClassSize_id]);
 		if(j > bm->maxage)
 			j = bm->maxage;
 		step1 = 0.0;
 		step2 = 0.0;
 		stepA = 0.0;
-		if(bm->SP_prms[indx][isbird_id] < 1){
+		if(FunctGroupArray[indx].speciesParams[isbird_id] < 1){
 			for(k=0; k<bm->K_num_size; k++){
 				coefft = agelengthkey[k][j][indx][z][id];
 				step1 += coefft;
@@ -439,7 +439,7 @@ sedbin[3] = Macrophytes
 	so smoothly it currently dumps, but may want to put thought into fixing
 	this */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(bm->SP_prms[sp][isbird_id] > 0){
+		if(FunctGroupArray[sp].speciesParams[isbird_id] > 0){
 			/* Birds */
 			for(sizeclass=0; sizeclass<3; sizeclass++){
 				wgt = individVERTinfo[iweight_id][sizeclass][sp][z][id] * mg_2_g * bm->X_CN;
@@ -509,9 +509,10 @@ sedbin[3] = Macrophytes
 				for(sizeclass=0; sizeclass<bm->K_num_size-1; sizeclass++);{
 					nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclass * numbin));  // 4 is the number of plankton bins
 					nextbinB = (int)floor(ROUNDGUARD + (4 + startbin + (sizeclass+1) * numbin));  
-					if(nextbin <= pelbinbig && nextbinB > pelbinbig)
+					if(nextbin <= pelbinbig && nextbinB > pelbinbig){
 						sizeclasstransit = sizeclass;
-					break;
+						break;
+					}
 				}
 
 				/* All 10cm cases */
@@ -835,18 +836,18 @@ fledge[2x][zone] = proportion reaching weaning
 	charindx = 0;
 	for(j=0; j<bm->K_num_charis; j++){
 		sp = j + SB_id;
-		if((bm->SP_prms[sp][isbird_id] > 0) || (bm->SP_prms[sp][ismammal_id] > 0)){
+		if((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)){
 			if(!firstdata){
 				step1 = oldbaby[charindx][z][id];
 			} else {
-				if(bm->SP_prms[sp][isbird_id] > 0){
+				if(FunctGroupArray[sp].speciesParams[isbird_id] > 0){
 					step1 = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][0][sp][z][id];
 					if(step1 == 0.0)
 						step1 = minpool;
 				} else {
 					step1 = 0.0;
 					/* Note: Using year classes so use agemat * age classsize */
-					matage = (int)floor(ROUNDGUARD + (bm->SP_prms[sp][age_mat_id] * bm->SP_prms[sp][AgeClassSize_id]));
+					matage = (int)floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
 					if(matage > bm->maxage)
 						matage = bm->maxage;
 					for(jj=0; jj<matage; jj++){
@@ -865,12 +866,12 @@ fledge[2x][zone] = proportion reaching weaning
 				}
 			}
 			/* Determine older groups */
-			if(bm->SP_prms[sp][isbird_id] > 0){
+			if(FunctGroupArray[sp].speciesParams[isbird_id] > 0){
 				step2 = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][1][sp][z][id];
 				step3 = step2;
 			} else {
 				step2 = 0.0;
-				chrt = (int)(bm->SP_prms[sp][age_mat_id] * bm->SP_prms[sp][AgeClassSize_id] - 1);			
+				chrt = (int)(FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id] - 1);			
 				if(chrt > bm->maxage)
 					chrt = bm->maxage;
 				for(k=0; k<bm->K_num_size; k++){
@@ -905,7 +906,7 @@ fledge[2x][zone] = proportion reaching weaning
 		charindx = 0;
 		for(j=0; j<bm->K_num_charis; j++){
 			sp = j + SB_id;
-			if((bm->SP_prms[sp][isbird_id] > 0) || (bm->SP_prms[sp][ismammal_id] > 0)){
+			if((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)){
 				fledge[charindx][z+1] = globalfledge[1][j] / (globalfledge[0][j] + TINY);
 				fledge[charindx+bm->K_num_charis][z+1] = globalfledge[2][j] / (globalfledge[0][j] + TINY);
 				charindx++;
@@ -943,7 +944,7 @@ P:D = pelagic fish : demersal fish
 	step1 = 0.0;
 	step2 = 0.0;
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(bm->SP_prms[sp][flagdem_id] < 1)
+		if(FunctGroupArray[sp].speciesParams[flagdem_id] < 1)
 			/* Pelagic fish biomass */
 			step1 += stockinfo[sbiomass_id][sp][z][id];
 		else
@@ -958,11 +959,11 @@ P:D = pelagic fish : demersal fish
 	step1 = 0.0;
 	step2 = 0.0;
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(bm->SP_prms[sp][flagdem_id] < 1){
-			if(bm->SP_prms[sp][flagplankfish_id] > 0)
+		if(FunctGroupArray[sp].speciesParams[flagdem_id] < 1){
+			if(FunctGroupArray[sp].speciesParams[flagplankfish_id] > 0)
 				/* Planktivorous surface fish biomass */
 				step1 += stockinfo[sbiomass_id][sp][z][id];
-			else if(bm->SP_prms[sp][isfish_id] > 0)
+			else if(FunctGroupArray[sp].speciesParams[isfish_id] > 0)
 				/* Pisivorous non-demersal fish biomass */
 				step2 += stockinfo[sbiomass_id][sp][z][id];
 		}
@@ -975,10 +976,10 @@ P:D = pelagic fish : demersal fish
 	step1 = 0.0;
 	step2 = 0.0;
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(bm->SP_prms[sp][flagplankfish_id] > 0)
+		if(FunctGroupArray[sp].speciesParams[flagplankfish_id] > 0)
 			/* Planktivorous fish biomass */
 			step1 += stockinfo[sbiomass_id][sp][z][id];
-		else if(bm->SP_prms[sp][isfish_id] > 0)
+		else if(FunctGroupArray[sp].speciesParams[isfish_id] > 0)
 			/* Piscivorous fish biomass */
 			step2 += stockinfo[sbiomass_id][sp][z][id];
 	}
@@ -990,7 +991,7 @@ P:D = pelagic fish : demersal fish
 	step1 = 0.0;
 	step2 = 0.0;
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(bm->SP_prms[sp][flagdem_id] < 1)
+		if(FunctGroupArray[sp].speciesParams[flagdem_id] < 1)
 			/* Pelagic fish catch */
 			step1 += stockinfo[stotcatch_id][sp][z][id];
 		else
@@ -1005,11 +1006,11 @@ P:D = pelagic fish : demersal fish
 	step1 = 0.0;
 	step2 = 0.0;
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(bm->SP_prms[sp][flagdem_id] < 1){
-			if(bm->SP_prms[sp][flagplankfish_id] > 0)
+		if(FunctGroupArray[sp].speciesParams[flagdem_id] < 1){
+			if(FunctGroupArray[sp].speciesParams[flagplankfish_id] > 0)
 				/* Planktivorous surface fish catch */
 				step1 += stockinfo[stotcatch_id][sp][z][id];
-			else if(bm->SP_prms[sp][isfish_id] > 0)
+			else if(FunctGroupArray[sp].speciesParams[isfish_id] > 0)
 				/* Pisivorous non-demersal fish catch */
 				step2 += stockinfo[stotcatch_id][sp][z][id];
 		}
@@ -1022,10 +1023,10 @@ P:D = pelagic fish : demersal fish
 	step1 = 0.0;
 	step2 = 0.0;
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(bm->SP_prms[sp][flagplankfish_id] > 0)
+		if(FunctGroupArray[sp].speciesParams[flagplankfish_id] > 0)
 			/* Planktivorous fish catch */
 			step1 += stockinfo[stotcatch_id][sp][z][id];
-		else if(bm->SP_prms[sp][isfish_id] > 0)
+		else if(FunctGroupArray[sp].speciesParams[isfish_id] > 0)
 			/* Piscivorous fish catch */
 			step2 += stockinfo[stotcatch_id][sp][z][id];
 	}
@@ -1407,7 +1408,7 @@ fish and sharks as diet changes with age
 		}
 		
 		for(j=0; j<bm->K_num_vert_sp; j++){
-			nagemat_sp = (int)(bm->SP_prms[j][age_mat_id]);
+			nagemat_sp = (int)(FunctGroupArray[j].speciesParams[age_mat_id]);
 			/* Note: Working with operating model-type age classes so use agemat */
 			for(chrt=0; chrt<nagemat_sp; chrt++){
 				sample = (biolVERTinfo[bstruct_id][j][chrt][b]

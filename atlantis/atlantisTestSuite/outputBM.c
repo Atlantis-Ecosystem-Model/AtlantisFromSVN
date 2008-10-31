@@ -4,10 +4,6 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include "atmanage.h"
-#include <regex.h>
-#include <hash.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
 #include "atlantisTest.h"
 #include "Cunit/Basic.h"
 
@@ -83,7 +79,6 @@ void checkBMData(MSEBoxModel *bm)
 		//bm->VERTind = AllocInit3DArrayInt(3, ncohorts, nvertsp, 0.0);
 		//output3DArrayInt(fp, bm->VERTind, 3, ncohorts, nvertsp, "bm->VERTind");
 
-	
 		//bm->pFLEET = AllocInit2DArrayDouble(bm->K_num_fisheries,bm->K_num_tot_sp, 0.0);
 		output2DArray(fp, bm->pFLEET, bm->K_num_fisheries,bm->K_num_tot_sp, "bm->pFLEET");
 

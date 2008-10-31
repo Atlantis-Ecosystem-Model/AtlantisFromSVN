@@ -243,10 +243,7 @@ typedef struct {
      *          These parameters are read in from the biology input file
      */
     /*@{*/
-	FPTYPE mum;                /**<Primary producer growth */
-	FPTYPE mum_T15;
 	FPTYPE SP_C;
-	FPTYPE C_T15;
 	FPTYPE vl;
 	FPTYPE ht;
 	FPTYPE KN;		             /**< Primary producer nutrient requirements */
@@ -272,10 +269,6 @@ typedef struct {
 	FPTYPE thresh;
 	FPTYPE sat;
 
-	/* Size of fish eating invertebrates (needed here as required in ecology
-	 * and assessment libraries
-	 */
-	FPTYPE sn;
 
     /* Primary Producer values */
     FPTYPE secondNutrient;
@@ -312,10 +305,23 @@ typedef struct {
     FPTYPE grazing;
     FPTYPE lysis;
 
+    FPTYPE prodnDR;
+    FPTYPE prodnDL;
+    FPTYPE releaseNH;
+
+    FPTYPE C_T15;
+    FPTYPE SP_C;
+    FPTYPE mum_T15;
+    FPTYPE mum;			 /**<Primary producer growth */
+
+	/* Size of fish eating invertebrates (needed here as required in ecology
+	 * and assessment libraries
+	 */
+    FPTYPE sn;
+
     FPTYPE preyEaten[3];
     FPTYPE preyEatenGlobal[3][3];
     FPTYPE grazeInfo;
-
 
 }ProcessProps;
 /**
@@ -323,7 +329,6 @@ typedef struct {
  *	in the model.
  */
 typedef struct {
-    FPTYPE **speciesParams;
     char groupCode[20];					/**< The code used to identify this functional group in the input files */
 	char name[200];						/**< The verbose name */
     char diagName[200];                 /**< The verbose name */
@@ -385,7 +390,16 @@ typedef struct {
 
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
-
+    /**
+     *  The species parameters
+     *  There are two seperate arrays here. The majority of parameters are cohort independant. These are stored in speciesParams.
+     *  The params that are dependant are stored in cohortSpeciesParams.  If the group is a age structured biomass group then there are values for adult and juv. Otherwise only one values is stored per group
+     *  and it is stored in the cohort = 0 position.
+     *
+     * */
+    FPTYPE *speciesParams;
+    FPTYPE **cohortSpeciesParams;
+    FPTYPE ***pSPEat;
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

@@ -1094,7 +1094,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 		tempEffort = 0, FCpressure = 0, prop_olease = 0, prop_tlease = 0, down_time = 0, this_effort = 0,
 		permisible_left = 0, old_realised = 0, totCPUE = 0, spbiom = 0, q = 0, tolerable_debt = 0,
 		use_minprob = 0, minprob = 0, maxprob = 0, totallowedcatch = 0, totscore = 0, max_hold = 0,
-		regTAC_scale = 0, totTAC = 0, catchleft = 0, totcatch = 0, regcatch_nf = 0, regcatch = 0,
+		regTAC_scale = 0, totTAC = 0, catchleft = 0, totcatch = 0, regcatch_nf = 0, regcatch = 0, diff_catch = 0,
 		max_quota_left = 0, totmaxland = 0, totland_overall = 0, maxland = 0, catch_here = 0, hold_size = 0;
 
 	if((bm->debug == debug_econeffort) || (bm->debug == debug_effort)){
@@ -1158,6 +1158,8 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							if(!bm->SP_FISHERYprms[sppid][nf][q_id])
 								continue;
 							cumcatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
+							
+
 							prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
 							prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
 							if(cumcatch > ((1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id])){
@@ -1395,8 +1397,8 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 						tot_cumcatch[sp][regid] += RegCatch[nf][ns][regid][sp];
 					}
-					/* Get total current TAC */
-					totTAC += (regTAC_scale * bm->TACamt[sp][nf][now_id]);
+					/* Get total current TAC - leave in kg as tot_cumcatch is in kg here */
+					totTAC += regTAC_scale * bm->TACamt[sp][nf][now_id];
 
 					if(do_debug){
 						fprintf(llogfp,"Time: %e, reg: %d, %s regTACscale: %e, %s TAC: %e kg\n",
@@ -1404,6 +1406,8 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 					}
 				}
 				quota_left[sp][regid] = totTAC - tot_cumcatch[sp][regid];
+				if(quota_left[sp][regid] < 0)
+					quota_left[sp][regid] = 0;
 
 				if(do_debug){
 					fprintf(llogfp,"Time: %e, reg: %d, %s quota_left: %e, totTAC: %e, cumcatch: %e\n",
@@ -1464,41 +1468,55 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							
 						}
 
+					for(ij=0; ij<bm->nbox; ij++){
+						/* More initialisation */
+						bm->Effort_hdistrib[ij][nf][today_effort] = 0;
+						bm->Effort_hdistrib[ij][nf][calc_effort] = 0;
+						bm->Effort_hdistrib[ij][nf][new_today_effort] = 0;
+						bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] = 0;
+						if(bm->boxes[ij].type != BOUNDARY){
+							regid = bm->regID[ij];
+
 					/* In case where using ITQ look at whether exhausted quota or not. If exhausted 
-					   set quota prices to an (aribtrary) high_price to prevent or deter fleets from
+					   set quota prices to an (arbitrary) high_price to prevent or deter fleets from
 					   sending effort to locations where a lot of that species has been traditionally caught. 
 
 						At present as Dan assumes quota allocated where needed then cover regional component
 						of total quota holding in the quota allocation step not here.
     				*/
-						if(!do_biTAC) {
-							for(sp=0; sp<bm->K_num_fished_sp; sp++){
-								cumcatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
-								prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
-								prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
-								if(cumcatch > ((1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id])){
-									bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = bm->high_price;
+								for(sp=0; sp<bm->K_num_fished_sp; sp++){
+									sppid = bm->SPid[sp];
+									if(!do_biTAC){
+										cumcatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
 
-									//fprintf(llogfp,"Time: %e, %s-%d on %s quotaprice set to %e\n",
-									//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
-								}
-							}
-						}
+										/* Update how much quota has been leased */
+										if(cumcatch > bm->QuotaAlloc[nf][ns][sp][owned_id]){
+											diff_catch = cumcatch - bm->QuotaAlloc[nf][ns][sp][owned_id];
+											if(diff_catch > bm->SP_FISHERYprms[sppid][nf][catch_allowed])
+												bm->QuotaAlloc[nf][ns][sp][leased_id] += (bm->SP_FISHERYprms[sppid][nf][catch_allowed] * bm->X_CN * mg_2_kg); 
+											else
+												bm->QuotaAlloc[nf][ns][sp][leased_id] += diff_catch;
+										}
+
+										/* Store amount of total leased quota that was leased in the last round of calculations - since calculating lease prices */
+										if(bm->QuotaAlloc[nf][ns][sp][leased_id] > bm->QuotaAlloc[nf][ns][sp][oldleased_id]){
+											bm->QuotaAlloc[nf][ns][sp][newleased_id] = bm->QuotaAlloc[nf][ns][sp][leased_id] - bm->QuotaAlloc[nf][ns][sp][oldleased_id];
+										}
+
+										/* See if any quota remaining anywhere - if not set quotaprice to high_price so try to avoid it */
+										if(quota_left[sp][regid] == 0){
+											bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = bm->high_price;
+
+											//fprintf(llogfp,"Time: %e, %s-%d on %s quotaprice set to %e\n",
+											//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
+										}
+									}
+									
 
 					/* Determine prices for each functional group and fleet/subfleet. These are
 					   set to zero if the cumulative trip limit has been reached for that 
 					   combination of fleet/subfleet and functional group.
 					*/
-						for(ij=0; ij<bm->nbox; ij++){
-							/* More initialisation */
-							bm->Effort_hdistrib[ij][nf][today_effort] = 0;
-							bm->Effort_hdistrib[ij][nf][calc_effort] = 0;
-							bm->Effort_hdistrib[ij][nf][new_today_effort] = 0;
-							bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] = 0;
-							if(bm->boxes[ij].type != BOUNDARY){
-								regid = bm->regID[ij];
-								for(sp=0; sp<bm->K_num_fished_sp; sp++){
-									sppid = bm->SPid[sp];
 									if(do_biTAC && ((bm->TotCumBiCatch[sp][nf] * bm->RegionalData[sp][regid][reg_catch_id]) > (bm->BiTAC_sp[bm->BiM][regid][sp][now_id] * kg_2_mg / bm->X_CN))){
 										/* When using cumulative trip limits set expected price to zero to discourage further targetting */
 										bm->ECONexprice[nf][ns][sp][ij][expect_id] = 0.0;
@@ -1628,6 +1646,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						   To do the calculation on a per species basis we need to multiply spatial total catch by:
 						   species price * proportion of the total catch made up by the species
 						*/
+								tot_marg_rent[nf][ns] = 0;
 								for(sp=0; sp<bm->K_num_fished_sp; sp++){
 									tot_marg_rent[nf][ns] += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] * bm->ECONexprice[nf][ns][sp][ij][expect_id] * (totland[sp][regid] / (totland_overall + small));
 
@@ -1649,9 +1668,10 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						   box if returns (profit) not expected to be high enough. 
 						*/
 								tolerable_debt = -1.0 * bm->SUBFLEET_ECONprms[nf][ns][tol_debt_id]; 
-								if(tot_marg_rent[nf][ns] < tolerable_debt)
+								if(tot_marg_rent[nf][ns] < tolerable_debt){
 									bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] = 0;
-
+									tot_marg_rent[nf][ns] = 0;
+								}
 						/* Calculate expected revenue per unit effort across areas for each fleet.
 						   Store the revenue map in the Effort_hdistrib as it is a draft effort
 						   allocation map. 
@@ -1837,7 +1857,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 									/* Distribute quota according to "relative need", based on proportion of catch they've taken */
 									max_quota_left = regcatch * quota_left[sp][regid];
 										
-									/* Make sure the fishery can't take in more than its share of the remaining quota */
+									/* Make sure the fishery can't take in more than its share of the remaining quota (in mg) */
 									bm->SP_FISHERYprms[sppid][nf][catch_allowed] = max_quota_left;
 
 									if(do_debug){
