@@ -446,7 +446,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 							/**/
 							assert((_finite(fish_available)));
 
-							if(!(_finite(fish_available))){
+							if(!(_finite(fish_available)) || (guildcase == 5 && bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
 								fprintf(llogfp,"pred: %s, availfish: %e (%e), chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %e, preyRN: %e, preyDEN: %e, preyBiom: %e\n",
 									bm->spNAME[guildcase], fish_available, initavailfish, chrtstage, bm->spNAME[prey], preychrt, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small)));
 								fprintf(llogfp,"(%s-%d vs %s-%d) bm->pSPVERTeat[%d][%d][%d][%d]: %e, eatthis: %e, step1: %e (%e), pSTOCK[%d][%d][%d]: %e, refuge_status[%d][%d][%d]: %e\n",
@@ -955,7 +955,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 					spSPinfo[guildcase][cohort][DEN_id] / bm->cell_vol;
 		}
 	}
-    if(bm->debug == debug_prey_biology_process){
+    if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
         fprintf(llogfp, "Do_Vertebrate_Living %d\n", guildcase);
         printEatDiagnostics(bm, logfp, guildcase, level_id, 2);
         printEatDiagnostics(bm, logfp, guildcase, level_id, 1);
@@ -1157,7 +1157,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-        fprintf(llogfp, "Vertebrate_Activities outcomes: guildcase = %d, chrt = %d, eatBactPB = %.10e, eatBactBB = %.10e, GrazeLive = %.10e, Growth = %.10e, FRCsp = %.10e, Mort = %.10e, ReleaseNH = %.10e, ProdnDL = %.10e, ProdnDR %.10e\n", guildcase, chrt, eatBactPB, eatBactBB, *GrazeLive, *Growth, *FRCsp, *Mort, *ReleaseNH, *ProdnDL, *ProdnDR);
+        fprintf(llogfp, "Vertebrate_Activities outcomes: guildcase = %d, chrt = %d, eatBactPB = %.10e, eatBactBB = %.10e, GrazeLive = %.10e, Growth = %.10e, FRCsp = %.10e, Mort = %.10e, ReleaseNH = %.10e, ProdnDL = %.10e, ProdnDR = %.10e\n", guildcase, chrt, eatBactPB, eatBactBB, *GrazeLive, *Growth, *FRCsp, *Mort, *ReleaseNH, *ProdnDL, *ProdnDR);
     }
 	return;
 }
@@ -2217,12 +2217,8 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                 if( shiftVERTON[species] > 0 ){
                     em->localTracer[vidd] = shiftVERT[species][i][DEN_id];
 
-                    /*
-                    if(do_debug && (bm->which_check == species)){
-                        fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n",
-                            bm->dayt, bm->spNAME[species], cohort, Pool[vidd]);
-                    }
-                    */
+
+
                 }
 
                 /* For the youngest age class update all characteristics */
@@ -2237,6 +2233,11 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                             bm->dayt, bm->spNAME[species], cohort, Pool[vidd], recruitSPden);
                     }
                     */
+                }
+
+                if(do_debug && (bm->which_check == species)){
+                    fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n",
+                        bm->dayt, bm->spNAME[species], cohort, em->localTracer[vidd]);
                 }
             }
 
