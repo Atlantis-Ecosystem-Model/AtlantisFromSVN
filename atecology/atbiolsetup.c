@@ -116,17 +116,17 @@
                 14-06-2008 Bec Gorton
                 Updated code to dynamically build the bm->dinfo array instead of
                 reading in a blank diagnostic file on start up.
-                
+
                 16/7/2008 Bec Gorton
                 Changed the BioProcess code to store the resulting tracer values straigh into
                 newwctr and newsedtr instead of Yp. This means Yp is no longer needed.
-                This also means that the values of Yp do not need to be copied back to newwctr and 
+                This also means that the values of Yp do not need to be copied back to newwctr and
                 newsedtr in the main loop.
 
 				12/08/2008 Bec Gorton
 				Moved some of the invert properties into the new invertProps structure in the
 				FunctGroup structure. Tyring to get a more OO approach to functional group properties.
-                
+
                 02/10/2008 Bec Gorton
                 bm->pSPVERTeat values for jPWN and jCEP are now set to the CEP and PWN values.
 
@@ -310,7 +310,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	initialiseSpeciesParams(bm, llogfp);
 
     em = (EcologyModule *)malloc(sizeof(EcologyModule));
-    
+
 	/** Allocate the preload arrays */
 	preLoadArrayAllocation(bm);
 
@@ -397,7 +397,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	ninvcohort = bm->K_num_invcohorts;
 
 	/* Allocate the rest of the biology arrays */
-	postLoadArrayAllocation(bm);    
+	postLoadArrayAllocation(bm);
 
 	/* Set indices of all tracers and variables */
 	InitialiseArrays(bm);
@@ -406,24 +406,24 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	 *	Build the tracer array
 	 *	This will build the trnamelist tracer array.
 	 */
-    buildTracerArray(bm);  
+    buildTracerArray(bm);
     buildEPInameList(bm);
 
 	/* Now set the index of each tracer based on the position in the initial condition netcdf file */
-	setTracerIndex(bm,llogfp);  
+	setTracerIndex(bm,llogfp);
 	setEpibenIndex(bm,llogfp);
-        
+
     /* Build the diagnostic bm->diag array */
-    buildDdiagnamelist(bm);  
-    
-	setFisheriesStatIndex(bm, llogfp);    
-    
-    assignTracerArrays(bm);        
+    buildDdiagnamelist(bm);
+
+	setFisheriesStatIndex(bm, llogfp);
+
+    assignTracerArrays(bm);
 
 	getVertIndex(bm);
 	getInvertIndex(bm);
-	setBiologyIDMatches(bm);  
-        
+	setBiologyIDMatches(bm);
+
 	setActiveFlag(bm,llogfp);
 
 	printf("Populate biological arrays\n");
@@ -578,8 +578,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->pSPeat[BFDguild_id][prey] = pPREYBFDi[prey];
 		bm->pSPeat[BGguild_id][prey] = pPREYBGi[prey];
 	}
-    
-	
+
+
 	/* Set up diet matrix */
 	for(pred=0; pred<bm->K_num_vert_sp; pred++){
 		for(prey=0; prey<bm->K_num_tot_sp; prey++){
@@ -592,6 +592,14 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
+
+//	printEatDiagnostics(bm, llogfp, 0, wc_id, 3);
+//	printEatDiagnostics(bm, llogfp, 0, sed_id, 3);
+//	printEatDiagnostics(bm, llogfp, 0, epi_id, 3);
+//	quit("");
+
+
+
 
 	/* Enter diet parameters for fish catch */
 	for(pred=0; pred<bm->K_num_vert_sp; pred++){
@@ -835,8 +843,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			quit("Can not load age distributions if have > 4 stocks (nstocks = %d here). Reset or recode Load_PopRatio\n", nstock);
 		}
 	}
-    
-    
+
+
 	/*	Read in the data from the input file
 		The ratios will only be read if readin_popratio is true.
 	*/
@@ -891,8 +899,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	/* Free memory for those parameter arrays no longer needed (as allocated
 	to species/time/cohort specific entries of larger arrays */
 	printf("Free unneeded memory\n");
-    
-    
+
+
 	FreeBiolParamArrays(bm);
 
 	for(b=0; b<bm->nbox; b++) {
@@ -941,7 +949,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Remove the converted biology input file*/
 	//sprintf(biologyfile, "del %s", biologyfile);
-	
+
 	//system(biologyfile);
 
 	return;
@@ -951,7 +959,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 void setEcologyFunctionPointers(MSEBoxModel *bm)
 {
     int guild;
-    
+
     for(guild = 0; guild < bm->K_num_tot_sp; guild++)
 	{
             if(FunctGroupArray[guild].isVertebrate == FALSE){
@@ -968,87 +976,87 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
 							FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
 						}
                         break;
-                        
-                        
+
+
                     case  SM_INF:
                     case  LG_INF:
                     case  SM_ZOO:
                     case  LG_ZOO:
                         FunctGroupArray[guild].biologicalChangeEqnFunction = ZooPlanktonChangeEqn;
 						FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
-                        
+
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
-                        
+
                         FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
                         FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
-                        FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 0.0;                        
-                                    
+                        FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 0.0;
+
                         FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
                         FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
-                                           
+
                         FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
                         FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
                         FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 0.0;
-                        
-                                                
+
+
                         break;
 
                     case  PHYTOBEN:
                         FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
                         FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
                         break;
-                        
+
                     case  CEP:
                         FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
-                        
+
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
-                        
+
                         FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
                         FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
                         FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 0.0;
-                        
+
                         FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
                         FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
                         FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 0.0;
-                                              
+
                         FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
                         FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
-                        
-                        
+
+
                         break;
-                        
+
                     case  PWN:
                         FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
-                         
+
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
-                        
+
                         FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
                         FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
                         FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 1.0;
-                        
+
                         FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
                         FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
                         FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 1.0;
-                                            
+
                         FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
                         FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
-                        
-                        
+
+
 						// FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
                          break;
                     case  PL_BACT:
 						FunctGroupArray[guild].biologicalProcessFunction = PelagicBactProcess;
 						FunctGroupArray[guild].biologicalChangeEqnFunction = PelagicBactChangeEqn;
-					
+
 						break;
                     case  SED_BACT:
 						FunctGroupArray[guild].biologicalProcessFunction = SedBactProcess;
@@ -1059,18 +1067,18 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
 						FunctGroupArray[guild].biologicalProcessFunction = FilterFeederProcess;
 						break;
                     case  SED_EP_OTHER:
-                        FunctGroupArray[guild].biologicalProcessFunction = SedEpOtherProcess;    
+                        FunctGroupArray[guild].biologicalProcessFunction = SedEpOtherProcess;
 						break;
                     case   LAB_DET:
-                    case  REF_DET: 
+                    case  REF_DET:
                     break;
                     default:
                     quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
-                }     
-            }      
-    }  
+                }
+            }
+    }
 }
-        
+
 
 /**************************************************************************//**
  *	This populates the name array
@@ -1381,7 +1389,7 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 
 	if( verbose > 0 )
 		printf("Set tracer ids\n");
-    
+
     for (id=0; id < numLayers; id++) {
 		Fluxflag[id] = 0;
 		Tolflag[id]  = 0;
@@ -1390,8 +1398,8 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		strcpy(Varname[id].name, "");
 		strcpy(Varname[id+numwcvar].name, "");
     }
-  
-   
+
+
 	for(ij=0; trnamelist[ij].name != NULL; ij++) {
         id = trIndex(bm->tinfo,bm->ntracer,trnamelist[ij].name);
 
@@ -1406,7 +1414,7 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		//	fprintf(llogfp, "Found %s, %d\n", Varname[id].name, id);
 
 		printf( "Found %s, %d\n", Varname[id].name, id);
-            
+
 		Fluxflag[id] = trnamelist[ij].Flux;
 		Tolflag[id]  = trnamelist[ij].Tol;
 		Bioflag[id] = trnamelist[ij].Bio;
@@ -1434,7 +1442,7 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 		printf("Set epibenthic ids\n");
 
 	for(ij=0; epinamelist[ij].name != NULL; ij++) {
-        
+
         printf("epinamelist[ij].name = %s\n", epinamelist[ij].name);
         id = epiIndex(bm->einfo, bm->nepi, epinamelist[ij].name);
         if( id < 0 )
@@ -1445,14 +1453,14 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		//if(verbose > 1)
 		//	fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar].name);
-            
-        printf("Found %s, %d\n", Varname[id+2*numwcvar].name, id);                    
+
+        printf("Found %s, %d\n", Varname[id+2*numwcvar].name, id);
 
 		Fluxflag[id+2*numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id+2*numwcvar] = epinamelist[ij].Tol;
 		Bioflag[id+2*numwcvar] = epinamelist[ij].Bio;
-             
-    }   
+
+    }
 
 
 	return;
@@ -1525,7 +1533,7 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		/* set flag values in wc and sm tracers */
 		sprintf(DiagVarname[id+numdiagvar].name, "%s", fstatnamelist[ij].name);
-        
+
        // fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
 
 		if(verbose > 1)
@@ -1762,7 +1770,7 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
         id = epiIndex(bm->einfo, bm->nepi, epinamelist[ij].name);
 
         printf("epinamelist[ij].name = %s\n",epinamelist[ij].name);
-        
+
 		if(Bioflag[id+2*numwcvar]){
 			/* Find out which groupis being checked */
 			guild = -1;
@@ -1863,26 +1871,26 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			diff = bm->wcnz - bm->boxes[ij].nz;
 			for(k=0; k<bm->boxes[ij].nz; k++){	// loop through each layer in this box.
 				relk = k + diff;
-                
+
                 for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-              
+
                      switch(FunctGroupArray[sp].groupType){
                             case AGE_STRUCTURED:
                                 for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
                                         fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
                                         if(fished_chrt < (bm->K_num_cohorts/2))
                                             fished_chrt = (bm->K_num_cohorts/2);
-                
+
                                         flag_sp = (int)(bm->SP_prms[sp][flag_id]);
-                
+
                                         sn = FunctGroupArray[sp].structNTracers[n];
                                         rn = FunctGroupArray[sp].resNTracers[n];
                                         den = FunctGroupArray[sp].NumsTracers[n];
-                
+
                                         bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
                                         tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den]);
                                         bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
-                
+
                                         /* Need to store target species biomass here so can be used in calculations for Dan Holland's
                                            economically based effort model (movement code not executed before Economics done, so need
                                            to do the first round of values here first, so don't just end up with zero values everywhere
@@ -1890,19 +1898,19 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                          */
                                         spt = bm->SPtoCATid[sp];
                                         bm->targetspbiom[spt][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
-                
+
                                         totden[sp][n] += bm->boxes[ij].tr[k][den];
                                         if(n == fished_chrt){
                                             bm->calcNstart[sp][hist_id] += bm->boxes[ij].tr[k][den];
                                         }
-                
+
                                         /**/
                                         if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
                                             fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
                                                 bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
                                         }
                                         /**/
-                
+
                                         /* Get initial young-of-the-year stock sizes - so can check
                                         for artifical reseeding */
                                         stock_id = -1;
@@ -1922,9 +1930,9 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                             quit("No such stock structure case (%d) defined. Recode\n");
                                             break;
                                         }
-                
+
                                         bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
-                
+
                                         if  (
                                                 bm->debug &&
                                                 (
@@ -1943,7 +1951,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                                     totden[sp][n]
                                                 );
                                         }
-                
+
                                         /* Starting YOY */
                                         if(!n)
                                             tot_yoy[sp][stock_id] +=
@@ -1952,17 +1960,17 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                                     (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) *
                                                     bm->boxes[ij].tr[k][den]
                                                 );
-                                                    
+
                                                 }
                                 break;
                             case AGE_STRUCTURED_BIOMASS:
                                 for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
                                     pid = FunctGroupArray[sp].totNTracers[n];
-                                    
-                                    /* Calculate the biomass of this group in this cell */                                   
-                                    
+
+                                    /* Calculate the biomass of this group in this cell */
+
                                     biomass =  bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-                                   
+
                                     bm->totbiom[sp] += biomass;
                                     bm->initreg_prop[sp][nreg] += biomass;
                                     bm->targetspbiom[sp][ij] += biomass;
@@ -1971,17 +1979,17 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                             case BIOMASS:
                                 pid = FunctGroupArray[sp].totNTracers[0];
                                  /* Calculate the biomass of this group in this cell */
-                                 
+
                                 if(sp != DRguild_id && sp != DLguild_id){
                                     biomass =  bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-                                
+
                                     bm->totbiom[sp] += biomass;
                                     bm->initreg_prop[sp][nreg] += biomass;
                                 }
-                                
+
                                 break;
-                      
-                    }                    
+
+                    }
                 }
 //				for(n=0; n<ncohorts; n++){		// loop though each cohort (age class)
 //					for(sp=0; sp<bm->K_num_vert_sp; sp++){  /* Vertebrates */
@@ -2163,10 +2171,10 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 			} // layer loop
 
-                 
+
             for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
                for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-              
+
                      switch(FunctGroupArray[sp].groupType){
                             case AGE_STRUCTURED:
                                 /* Do nothing  - this is not yet supported.*/
@@ -2179,23 +2187,23 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 									pid = FunctGroupArray[sp].totNTracers[0];
 									/* Calculate the biomass of this group in this cell */
 									biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
-	                                
+
 									bm->totbiom[sp] += biomass;
 									bm->initreg_prop[sp][nreg] += biomass;
-	                                
+
 									if(FunctGroupArray[sp].isHarvested == TRUE){
 										cid = bm->SPtoCATid[sp];
 										bm->targetspbiom[cid][ij] += biomass;
 									}
 								}
                                 break;
-                      
-                    }                    
+
+                    }
                 }
-            }            
-           
+            }
+
            /* The eipbenthic layer */
-           for(sp = 0; sp < bm->K_num_tot_sp; sp++){          
+           for(sp = 0; sp < bm->K_num_tot_sp; sp++){
                  switch(FunctGroupArray[sp].groupType){
                         case AGE_STRUCTURED:
                             /* Do nothing  - this is not yet supported.*/
@@ -2207,20 +2215,20 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                             pid = FunctGroupArray[sp].totNTracers[0];
                              /* Calculate the biomass of this group in this cell */
                             biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
-                            
+
                             bm->totbiom[sp] += biomass;
                             bm->initreg_prop[sp][nreg] += biomass;
-                            
+
                             if(FunctGroupArray[sp].isHarvested == TRUE){
                                 cid = bm->SPtoCATid[sp];
                                 bm->targetspbiom[cid][ij] += biomass;
                             }
                             break;
-                  
-                }                    
-            }       
-            
-//                
+
+                }
+            }
+
+//
 //			for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
 //				for(n=BO_id; n<BG_id; n++){			/* Benthic Invertebrates */
 //					pid = bm->PREYid[n];
@@ -2803,12 +2811,12 @@ double  readValue(int localecotest, int reg, FILE *infile, int entry_type, char 
 			}
 		}
 	}
-    
+
     if(reg)
 	    quit("Error: Cannot find ecological parameter %s.\n", valueName);
     else
         warn("Warning: Cannot find ecological parameter %s.\n", valueName);
-        
+
     return 0.0;
 }
 
@@ -3167,7 +3175,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
 		if(FunctGroupArray[guild].isVertebrate == FALSE){
-			
+
 			switch(FunctGroupArray[guild].invert_type){
 				case LG_PHY:
 				case SM_PHY:
@@ -3176,16 +3184,16 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 					sprintf(str, "KS_%s", FunctGroupArray[guild].groupCode);
 					FunctGroupArray[guild].invertProps->KS = readValue(bm->ecotest, 0, infile, no_checking, str);
-                    
+
                     sprintf(str, "KF_%s", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->KF = readValue(bm->ecotest, 0, infile, no_checking, str);
-                    
+
                     sprintf(str, "KI_%s_T15", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->KI_T15 = readValue(bm->ecotest, 0, infile, no_checking, str);
-                    
+
                     /* If not found a 0 value is fine */
                     sprintf(str, "KLYS_%s", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->KLYS = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;   
+                    FunctGroupArray[guild].invertProps->KLYS = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;
 
 					sprintf(str, "mD_%s", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->mD = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;
@@ -3197,7 +3205,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
                     FunctGroupArray[guild].invertProps->KO2 = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					sprintf(str, "KO2LIM_%s", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->KO2LIM = readValue(bm->ecotest, 0, infile, no_checking, str);		
+                    FunctGroupArray[guild].invertProps->KO2LIM = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					break;
 
@@ -3207,40 +3215,40 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 					sprintf(str, "KS_%s", FunctGroupArray[guild].groupCode);
 					FunctGroupArray[guild].invertProps->KS = readValue(bm->ecotest, 0, infile, no_checking, str);
-                    
+
                     sprintf(str, "KF_%s", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->KF = readValue(bm->ecotest, 0, infile, no_checking, str);
-                    
+
                     sprintf(str, "KI_%s_T15", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->KI_T15 = readValue(bm->ecotest, 0, infile, no_checking, str);
-                    
+
                     /* If not found a 0 value is fine */
                     sprintf(str, "KLYS_%s", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->KLYS = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;   
+                    FunctGroupArray[guild].invertProps->KLYS = readValue(bm->ecotest, 0, infile, proportion_check, str)/numsec;
 
 					sprintf(str, "%smax", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str); 
+                    FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					break;
 
 				case SED_EP_FF:
 					sprintf(str, "%s_low", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->low = readValue(bm->ecotest, 0, infile, no_checking, str); 
+                    FunctGroupArray[guild].invertProps->low = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					sprintf(str, "%s_sat", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->sat = readValue(bm->ecotest, 0, infile, no_checking, str); 
+                    FunctGroupArray[guild].invertProps->sat = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					sprintf(str, "%sthresh", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->thresh = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					/* Note - no break here on purpose */
-                    
+
 
 				case LG_INF:
 				case SM_INF:
-				case SED_EP_OTHER:	
+				case SED_EP_OTHER:
 					sprintf(str, "%smax", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str); 
+                    FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					//mD_BB = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BB")/numsec;
 					//KO2_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BFD");
@@ -3257,7 +3265,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
                     FunctGroupArray[guild].invertProps->KO2 = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					sprintf(str, "KO2LIM_%s", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->KO2LIM = readValue(bm->ecotest, 0, infile, no_checking, str);		
+                    FunctGroupArray[guild].invertProps->KO2LIM = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					break;
 				case SED_BACT:
@@ -3273,7 +3281,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
                     FunctGroupArray[guild].invertProps->KO2 = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					sprintf(str, "KO2LIM_%s", FunctGroupArray[guild].groupCode);
-                    FunctGroupArray[guild].invertProps->KO2LIM = readValue(bm->ecotest, 0, infile, no_checking, str);		
+                    FunctGroupArray[guild].invertProps->KO2LIM = readValue(bm->ecotest, 0, infile, no_checking, str);
 					break;
 				default:
                     //Not done yet;
@@ -3532,9 +3540,9 @@ and reference levels for omnivores supplementing on detritus) */
 
 			/* Set the default value to 0.0 */
 			FunctGroupArray[guild].invertProps->C_T15 = 0.0;
-			FunctGroupArray[guild].invertProps->mum_T15 = 0.0;          
+			FunctGroupArray[guild].invertProps->mum_T15 = 0.0;
            // FunctGroupArray[guild].invertProps->KDEP = 1.0;
-                
+
 
 			if(	FunctGroupArray[guild].isGrazer == TRUE){
 
@@ -3549,8 +3557,8 @@ and reference levels for omnivores supplementing on detritus) */
 				FunctGroupArray[guild].invertProps->mum_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
 
 			}
-			else if(FunctGroupArray[guild].invert_type == PHYTOBEN ||  
-				FunctGroupArray[guild].invert_type == LG_PHY || 
+			else if(FunctGroupArray[guild].invert_type == PHYTOBEN ||
+				FunctGroupArray[guild].invert_type == LG_PHY ||
 				FunctGroupArray[guild].invert_type == SM_PHY
 				){
 					/* Consumer growth */
@@ -3572,7 +3580,7 @@ and reference levels for omnivores supplementing on detritus) */
 		if(FunctGroupArray[guild].isVertebrate == FALSE){
 			if(	FunctGroupArray[guild].isGrazer == TRUE &&
 				FunctGroupArray[guild].invert_type != PL_BACT && FunctGroupArray[guild].invert_type != SED_BACT){
-				
+
 					if(FunctGroupArray[guild].invert_type != -1){
 						sprintf(str, "vl_%s", FunctGroupArray[guild].groupCode);
 						FunctGroupArray[guild].invertProps->vl = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
@@ -3589,7 +3597,7 @@ and reference levels for omnivores supplementing on detritus) */
 					}
 					/* Lots of these will be 9 but thats cool. 0 will be passed to Avail_Fish and Partition_grazed_fish */
 					sprintf(str, "%s_sn", FunctGroupArray[guild].groupCode);
-					FunctGroupArray[guild].invertProps->sn = readValue(bm->ecotest, 0, infile, no_checking, str);		
+					FunctGroupArray[guild].invertProps->sn = readValue(bm->ecotest, 0, infile, no_checking, str);
 			}
 		}
 	}
@@ -3808,7 +3816,7 @@ and reference levels for omnivores supplementing on detritus) */
 	KO2LIM_BG = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BG");
 	KO2LIM_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFS");
 	KO2LIM_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFF");
-	KO2LIM_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFD");*/	
+	KO2LIM_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFD");*/
 
 	printf("**");
 	fflush(stdout);
@@ -3940,7 +3948,7 @@ and reference levels for omnivores supplementing on detritus) */
 	bm->SP_prms[PWNguild_id][log_mult_id] = readValue(bm->ecotest, 1, infile, no_checking, "PWN_log_mult");
 
 	readkeyprm_darray_checked(infile, integer_check, regids, &regIDi, &numbox, bm->nbox);
-	
+
 	/** Invading species related ****************************************************************************************/
 
 	bm->invading_sp_model = (int) readValue(bm->ecotest, 1, infile, integer_check, "invading_sp_model");
@@ -4005,24 +4013,24 @@ void freeEcology(MSEBoxModel *bm)
 {
 	printf("Freeing biology specific arrays\n");
 
- 
-    d_free1d(em->localTracer);   
-    d_free1d(em->tracerFlux);    
-    d_free1d(em->localDiag);     
+
+    d_free1d(em->localTracer);
+    d_free1d(em->tracerFlux);
+    d_free1d(em->localDiag);
     d_free1d(em->diagFlux);
     d_free1d(em->localFish);
-    d_free1d(em->fishFlux);      
-    
-	i_free1d(Fluxflag);    
+    d_free1d(em->fishFlux);
+
+	i_free1d(Fluxflag);
    	i_free1d(Tolflag);
 	i_free1d(Bioflag);
-    
+
 	i_free1d(Activeflag);
 	i_free1d(DiagFluxflag);
 	i_free1d(DiagTolflag);
 	i_free1d(DiagBioflag);
 	i_free1d(DiagActiveflag);
-     
+
 	d_free1d(Ylocal);
 	d_free1d(DYlocal);
 	d_free1d(local_Pool);
@@ -4123,8 +4131,8 @@ void freeEcology(MSEBoxModel *bm)
 	d_free1d(TotVERT);
 	d_free3d(Vchange);
 	i_free1d(Wrap);
-	i_free1d(WrapOld);       
-  
+	i_free1d(WrapOld);
+
 	return;
 }
 
@@ -4323,26 +4331,26 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	DYlocal = (double *)d_alloc1d(totalNumberVars);
 	local_Pool = (double *)d_alloc1d(totalNumberVars);
 	Netflux = (double *)d_alloc1d(totalNumberVars);
-        
+
     em->localTracer = (double *)d_alloc1d(2*numwcvar+numepivar);
     em->tracerFlux = (double *)d_alloc1d(2*numwcvar+numepivar);
-  
+
 	em->localSed = (double *)d_alloc1d(numwcvar);
     em->sedFlux = (double *)d_alloc1d(numwcvar);
-  
+
 	em->localEpi = (double *)d_alloc1d(numwcvar);
 	em->epiFlux = (double *)d_alloc1d(numwcvar);
-  
+
 	em->localDiag = (double *)d_alloc1d(numdiagvar);
     em->diagFlux = (double *)d_alloc1d(numdiagvar);
-    
+
     em->localFish = (double *)d_alloc1d(numfstatvar);
-    em->fishFlux = (double *)d_alloc1d(numfstatvar);    
+    em->fishFlux = (double *)d_alloc1d(numfstatvar);
 
 	em->deadGlobal = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
-    
-  
-    
+
+
+
 	sizevar = (size_t) sizeof(Name)*(totalNumberDynVars);
 	Varname =  (Name*) malloc(sizevar);
 	if ( Varname == NULL )
@@ -4389,10 +4397,10 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	VERTfoodAnim = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 	VERTfoodPlant = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 	VERTfoodDead = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
-	
+
 	VERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
-    
-    
+
+
     em->GrazeLive = AllocInit2DArrayDouble(ncohorts, bm->K_num_tot_sp, 0.0);
 
 	/* Set up arrays for migration out of model domain; total system state;
@@ -4636,7 +4644,7 @@ void SetupInvade(MSEBoxModel *bm)
 	bm->InvaderScalar = (bm->InvaderScalar - 1.0)/numsteps;
 
 	/* Start with functional group tracer ID - get youngest cohort for all
-	   as actually only used for invertebrates, any vertebrates have a 
+	   as actually only used for invertebrates, any vertebrates have a
 	   cohort specific call to FunctGroupArray[].NumsTracers[] in
 	   the InvadingSpecies()
      */
@@ -4656,7 +4664,7 @@ void SetupInvade(MSEBoxModel *bm)
 			nb = bm->boxes[b].ibox[chkbox];
 			xdiff = bm->boxes[b].inside.x - bm->boxes[nb].inside.x;
 			ydiff = bm->boxes[b].inside.y - bm->boxes[nb].inside.y;
-			avgdist += sqrt(xdiff*xdiff + ydiff*ydiff); 
+			avgdist += sqrt(xdiff*xdiff + ydiff*ydiff);
 			ndist++;
 		}
 	}
@@ -4683,11 +4691,11 @@ void SetupInvade(MSEBoxModel *bm)
 	for(b=0; b<bm->nbox; b++){
 		xdiff = bm->boxes[b].inside.x - bm->boxes[nb].inside.x;
 		ydiff = bm->boxes[b].inside.y - bm->boxes[nb].inside.y;
-		dist_step1 += sqrt(xdiff*xdiff + ydiff*ydiff); 
+		dist_step1 += sqrt(xdiff*xdiff + ydiff*ydiff);
 		if(dist_step1 > maxdist)
 			maxdist = dist_step1;
 	}
-	
+
 	/* Find time to saturation - maximum distance from Entry box that is in the model domain */
 	basedt = (maxdist / bm->InvaderSpeed) / (86400.0);
 	bm->InvaderSatDay = basedt + bm->InvaderStartDay;
@@ -4708,7 +4716,7 @@ void SetupInvade(MSEBoxModel *bm)
 						nb = bm->boxes[b].ibox[chkbox];
 						xdiff = bm->boxes[b].inside.x - bm->boxes[nb].inside.x;
 						ydiff = bm->boxes[b].inside.y - bm->boxes[nb].inside.y;
-						dist_step1 += sqrt(xdiff*xdiff + ydiff*ydiff); 
+						dist_step1 += sqrt(xdiff*xdiff + ydiff*ydiff);
 						if(dist_step1 < (bm->InvaderSpeed * bm->Invadedt * 86400.0))
 							bm->InvadeArray[b][k] = bm->InvaderScalar;
 					}
@@ -4721,7 +4729,7 @@ void SetupInvade(MSEBoxModel *bm)
 		}
 	} else {
 		/* Movement explicit so just feed in via EntryBox - only set values
-		   in EntryBox as all rest initialised to zero anyway 
+		   in EntryBox as all rest initialised to zero anyway
 		 */
 		for(k=0; k<bm->Invadendt; k++){
 			bm->InvadeArray[bm->InvaderEntryBox][k] = bm->InvaderScalar;

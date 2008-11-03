@@ -634,11 +634,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
 
-	int fishery_id = 0, flagmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0, 
+	int fishery_id = 0, flagmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0,
 		diff = 0, k = 0, relk = 0, end_trigger_tripped = 0, flagTACchange = 0, flagseasonal = 0, flagSEASONchange = 0,
-		fishstartday = 0, snid = 0,	fishendday = 0, season_length = 0, new_length = 0, high_trigger_tripped = 0, 
+		fishstartday = 0, snid = 0,	fishendday = 0, season_length = 0, new_length = 0, high_trigger_tripped = 0,
 		high_end_trigger_tripped = 0, chrt = 0, TAC_num_changes = 0, i = 0, past_change = 0, now_change = 0, n = 0,
-		fished_chrt = 0, flag_sp = 0,	sn = 0, rn = 0, den = 0, pid = 0, sid = 0, pseudo_survey_trip = 0, 
+		fished_chrt = 0, flag_sp = 0,	sn = 0, rn = 0, den = 0, pid = 0, sid = 0, pseudo_survey_trip = 0,
 		in_quota = 0, spp_id = 0;
 
 	double FC_restrict = 0, FC_period = 0, FC_period2 = 0, EFF_scale = 0, FC_thresh = 0, startpop = 0, fishnowpop = 0,
@@ -687,7 +687,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 							high_trigger_tripped = 0;
 							break;
 						} else {
-							if(verbose > 1 && bm->debug != debug_biology_process)
+							if(verbose > 1 && bm->debug < debug_biology_process)
 								fprintf(llogfp,"Time: %e, species %s population (targeted by fishery %s) is larger than upper reference level (%.2f)\n",
 								 bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 						}
@@ -907,7 +907,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 						TACorig = bm->TACamt[sp][nf][old_id];
 					bm->TACamt[sp][nf][now_id] = TACorig * TAC_scale;
 
-					fprintf(llogfp,"%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n", 
+					fprintf(llogfp,"%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n",
 						bm->dayt, bm->spNAME[sp], bm->TACamt[sp][nf][now_id], TACorig, TAC_scale);
 				}
 			}
@@ -944,7 +944,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 
 										sn = FunctGroupArray[sp].structNTracers[n];
 										rn = FunctGroupArray[sp].resNTracers[n];
-										den = FunctGroupArray[sp].NumsTracers[n];										
+										den = FunctGroupArray[sp].NumsTracers[n];
 
 										bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 									}
@@ -1077,7 +1077,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 				bm->manageindx[fishery_id][mgmtstability_id] = 0;
 
 			new_length = (int)floor(ROUNDGUARD + (season_length * SEASON_scale));
-        
+
 			newfishendday = fishstartday + new_length;
 			/* If season starts in one year and finish in the next */
 			if(newfishendday > 364)

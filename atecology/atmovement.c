@@ -170,7 +170,7 @@ Light							IRR	W m-2
 
 
 /**************************************************************************//**
- *	\brief This routine calculates any movements by vertebrates 
+ *	\brief This routine calculates any movements by vertebrates
  *	(horizontal or vertical)
  *****************************************************************************/
 void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
@@ -298,7 +298,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						/* Vertebrate numbers */
 						sn = FunctGroupArray[sp].structNTracers[n];
 						rn = FunctGroupArray[sp].resNTracers[n];
-						den = FunctGroupArray[sp].NumsTracers[n];	
+						den = FunctGroupArray[sp].NumsTracers[n];
 
 						totden[sp][n] += bm->boxes[ij].tr[k][den];
 
@@ -320,9 +320,10 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								spamin = spMinMax[nid][2];
 								spamax = spMinMax[nid][3];
 								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spjmin])
-									&& (bm->boxes[ij].tr[k][sn] <= bm->SP_prms[nid][KUP_id] * bm->boxes[ij].tr[k][spjmax]) )
+									&& (bm->boxes[ij].tr[k][sn] <= bm->SP_prms[nid][KUP_id] * bm->boxes[ij].tr[k][spjmax]) ){
 									preyamt[sp][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])*bm->boxes[ij].tr[k][den];
 									counted[sp][n] = 1;
+								}
 								if( (bm->boxes[ij].tr[k][sn] >= bm->SP_prms[nid][KLP_id] * bm->boxes[ij].tr[k][spamin])
 									&& (bm->boxes[ij].tr[k][sn] <= bm->SP_prms[nid][KUP_id] * bm->boxes[ij].tr[k][spamax]) ){
 									nage = sp + nvertsp;
@@ -653,6 +654,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			for(n=0; n<ncohorts; n++){
 			/* Initialise totnumber being distributed */
 				totboxden[n] = 0.0;
+
 			}
 
 			/* Note that this use of growth rate and clearance parameters is based only
@@ -1285,7 +1287,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								break;
 							}
 							for(n=0; n<ncohorts; n++){
-					
+
 								sn = FunctGroupArray[sp].structNTracers[n];
 								rn = FunctGroupArray[sp].resNTracers[n];
 								den = FunctGroupArray[sp].NumsTracers[n];
@@ -1442,15 +1444,19 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										bm->dayt, ij, k, n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
 								}
 								*/
+							//	fprintf(llogfp, "before migration sp = %d, cohort = %d, bm->boxes[ij].tr[k][den] = %.20e\n", sp, n, bm->boxes[ij].tr[k][den]);
+								//fprintf(llogfp, "totden[sp][n] = %e, newden[sp][n][k][ij] = %e\n",totden[sp][n], newden[sp][n][k][ij]);
 								/* Allocate vertebrates based on preferred habitat, feed conditions
 								or known migration paths - that is update numbers in current cell */
 								bm->boxes[ij].tr[k][den] = totden[sp][n] * newden[sp][n][k][ij];
+								//fprintf(llogfp, "migration sp = %d, cohort = %d, bm->boxes[ij].tr[k][den] = %.20e\n", sp, n, bm->boxes[ij].tr[k][den]);
+
 								init_stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
 
 								/*if(den == 784)
 								{
 									fprintf(llogfp, "totden[%d][%d] = %f\n", sp, n, totden[sp][n]);
-									fprintf(llogfp, "newden[%d][%d][%d][%d] = %f\n", sp, n, k, ij, newden[sp][n][k][ij]);
+									fprintf(llogfp, "newden[%d][%d][%d][%d] = %f\n", sp, n, k, ij , newden[sp][n][k][ij]);
 
 								}*/
 
@@ -1510,11 +1516,11 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 }
 
 /**************************************************************************//**
- *	\brief This routine calculates any movements by invertebrates 
+ *	\brief This routine calculates any movements by invertebrates
  *	(horizontal or vertical).
  *
- *	Incudes vertical migration for pelagic groups and broader geographic 
- *	movements (currently on prescribed) for lobsters and age structured 
+ *	Incudes vertical migration for pelagic groups and broader geographic
+ *	movements (currently on prescribed) for lobsters and age structured
  *	vertebrates (cephalopods and prawns)
  *****************************************************************************/
 void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
@@ -1988,7 +1994,7 @@ void InvadingSpecies(MSEBoxModel *bm, double dt, FILE *llogfp)
 		case simple_invader:	/* Simple invading species */
 			if(FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE){
 				/* Invading species is a vertebrate so scale numbers in
-				   appropriate cohorts. Do it only in first entry box as 
+				   appropriate cohorts. Do it only in first entry box as
 				   explicit movement will move it from there
 				 */
 				for(n=bm->minInvaderAge; n<bm->maxInvaderAge; n++){
@@ -2003,7 +2009,7 @@ void InvadingSpecies(MSEBoxModel *bm, double dt, FILE *llogfp)
 				   and spill it to adjacent cells through time, if not explicitly
 				   migrating already (done via InvadingArray, which is set up on read-in).
 			     */
-				
+
 				step1 = (bm->dayt - bm->InvaderStartDay)/bm->Invadedt;
 				InvadeHowFar = (bm->dayt - bm->InvaderStartDay)/(bm->InvaderSatDay - bm->InvaderStartDay);
 				curr_ind = (int)(ceil(step1));

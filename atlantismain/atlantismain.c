@@ -130,13 +130,13 @@ int main(int argc, char *argv[]) {
 	//_CrtSetDbgFlag( tmpFlag );
 
 //	biomass = AllocInit2DArrayDouble(10, 10, 0);
-//	
+//
 //	for(i = 0; i < 10; i++)
 //		for(j = 0; j < 10; j++)
 //			biomass[i][j] = i * j;
-//	
+//
 	//TestLocal();
-	//setupEwECommunication();	
+	//setupEwECommunication();
 //	setBiomass("PL", biomass, 10, 10);
 //	runModel();
 //	getBiomass("PL", biomass, 100, 100);
@@ -146,7 +146,7 @@ int main(int argc, char *argv[]) {
 	//quit("");
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
-    
+
 
 	nummigsp = bm.K_num_vert_sp + K_num_migrating_inverts;
 
@@ -287,7 +287,7 @@ int main(int argc, char *argv[]) {
 				printf("Call annual fisheries, management and economics related things (if appropriate)\n");
 
 			/* Output any natural mortality estimates before used and
-			   reset in assessment cycle of Annual_Fisheries_Mgmt() 
+			   reset in assessment cycle of Annual_Fisheries_Mgmt()
 			 */
 			OutputMortEst(&bm, logfp);
 
@@ -348,7 +348,7 @@ int main(int argc, char *argv[]) {
 				TestFishTotal(&bm, newwctr, use_bm, "After vertebrate movement", logfp);
 			}
 
-			TotalAbundance(&bm, bm.dt, 0, logfp);      
+			TotalAbundance(&bm, bm.dt, 0, logfp);
 
 			if(verbose > 1)
 				printf("Call migration of invertebrates\n");
@@ -364,7 +364,7 @@ int main(int argc, char *argv[]) {
 				if( bm.boxes[b].type != BOUNDARY ) {
 
 					biology(&bm, &bm.boxes[b], bm.t, bm.dt, logfp);
-                    
+
 					/* Check fish abundance */
 					if(fishtest && bm.checkbox){
 						sprintf(keystrname,"After box %d", b);
@@ -373,6 +373,7 @@ int main(int argc, char *argv[]) {
 					}
 				}
 			}
+
 			Starve_Notice(&bm, logfp);
 		}
 
@@ -406,8 +407,8 @@ int main(int argc, char *argv[]) {
 				sizeof(FPTYPE)*bm.nbox*bm.wcnz*bm.ntracer);
 		memcpy(bm.sedtr[0][0],newsedtr[0][0],
 				sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
-  
-		/* Perform any necessary vertical geometry adjustments */		
+
+		/* Perform any necessary vertical geometry adjustments */
 
 		vertgeom(&bm,logfp);
 

@@ -258,6 +258,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			spGRAZEinfo[i] *= smLayerThick;
 	}
 
+
 	for(i=0; i<nprey_id; i++){
 		spGRAZEinfo[i] = 0;
 		if(i<nprey_id-2){
@@ -287,6 +288,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 					prey_avail = bm->pSPeat[jPWNguild_id][nid];
 			}
 
+
+
+
 			/* get vertebrate age structured prey availability terms */
 			if(pid != Not_age_specific_id && sppred_id){
 
@@ -302,6 +306,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 				if(do_it && (prey_avail > 0))
 					prey_avail = bm->pSPageeat[sp_id][cohort][pid];
 			}
+
 
 			/* determine biomass available */
 			prey_eat = spPREYinfo[i] * prey_avail * prey_active;
@@ -344,18 +349,29 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			**/
 
 		}
+		//fprintf(llogfp, "living_prey = %.20e\n", living_prey);
 	}
 
+
+
+	//fprintf(llogfp, "living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e\n", living_prey, plant_prey, labdet, refdet);
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small;
 	tot_prey_sq = living_prey_sq + plant_prey * plant_prey
 		+ labdet * labdet + refdet * refdet;
+
+
+//	fprintf(llogfp, "before switch EATINGinfo[availfish_id][wc_id] = %.20e\n",EATINGinfo[availfish_id]);
+//	fprintf(llogfp, "before switch EATINGinfo[availcatch_id][wc_id] = %.20e\n",EATINGinfo[availcatch_id]);
+
 
 	switch(flagcase)
 	{
 	case eat_holling2:
    		CLEAR  = sp * C_sp / (1.0 + (living_prey * E1_sp + plant_prey * E2_sp
 			+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp);
+
+   	//	fprintf(llogfp, "CLEAR = %.20e\n",CLEAR);
 
 		if(CLEAR < 0.0) CLEAR = 0.0;
 
@@ -371,6 +387,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			**/
 
 		}
+//		fprintf(llogfp, "in switch spGRAZEinfo[availfish_id][wc_id] = %.20e\n",spGRAZEinfo[availfish_id]);
+//		fprintf(llogfp, "in switch spGRAZEinfo[availcatch_id][wc_id] = %.20e\n",spGRAZEinfo[availcatch_id]);
+
 
         FunctGroupArray[guild].processProps[cohort].CLEAR = CLEAR;
 		//*sp_CLEAR = CLEAR;
@@ -526,6 +545,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
         fprintf(llogfp, "Eat outcomes: sp_id = %d, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20e, CLEAR = %.20e\n", sp_id, spGRAZEinfo[availfish_id], spGRAZEinfo[availcatch_id], FunctGroupArray[guild].processProps[cohort].GrazeLive, FunctGroupArray[guild].processProps[cohort].CLEAR);
     }
+//
+//    if(sp_id == 27 && bm->current_layer == 0 && bm->current_box == 5)
+//    	quit("");
 
 	return;
 
@@ -563,6 +585,8 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 	/* Start with grazing on bacteria - in m-3 */
 	SPgrazePB = (spGRAZEinfo[DLinv_id] * bact_DL / (DL + small)
 		+ spGRAZEinfo[DRinv_id] * bact_DR / (DR + small)) * PB_scale;
+
+
 	SPgrazeBB = (spGRAZEinfo[DLsedinv_id] * sedbact_DL / (DLsed + small)
 		+ spGRAZEinfo[DRsedinv_id] * sedbact_DR / (DRsed + small)) * BB_scale;
 
@@ -1672,6 +1696,11 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
     guildcat = bm->SPtoCATid[guild];
     flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 
+    if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(llogfp, "updateCatch parameters: sp_id = %d, cohort = %d, maxdeep = %d, totaldeep = %d, nz = %d, tracerValue = %.20e, divideValue = %.20e, multValue = %.20e\n",
+			guild ,cohort, maxdeep, totaldeep, nz, tracerValue, divideValue, multValue);
+	}
+
     if(flag_sp && ((tracerValue > bm->min_pool) || flagimposecatch)){
         Fishing_And_Bycatch(bm, llogfp, guild, cohort, tracerValue, 0.0, 1.0, bm->FishingResults,
             &dummy, &tracertoDL, maxdeep, totaldeep, nz);
@@ -1696,8 +1725,19 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
         *dead = 0.0;
     }
 
-    if(globalDead != NULL)
+    if(globalDead != NULL){
         *globalDead = *dead;
+    }
+//        if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+//			fprintf(llogfp, "updateCatch outcome: sp_id = %d, cohort = %d, dead = %.20e, globalDeal = %.20e\n",
+//					guild, cohort, *dead, *globalDead);
+//		}
+//    }else{
+//		if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+//			fprintf(llogfp, "updateCatch outcome: sp_id = %d, cohort = %d, dead = %.20e, globalDeal = %.20e\n",
+//					guild, cohort, *dead, 0);
+//		}
+//    }
 }
 
 
