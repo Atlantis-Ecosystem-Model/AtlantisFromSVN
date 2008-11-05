@@ -14,6 +14,8 @@
 	printed as seperate groups in the database output file that will be
 	used to load the model data into the database.
 
+	05-11-2008 Bec Gorton
+	Added the KDEP, KLP and KUP species parameters. These values are now read in for each functional group.
 ******************************************************************************/
 /*  Open library routines */
 #include <stdio.h>
@@ -31,7 +33,7 @@
 
 int ecolConvertParamIndex  = 0;
 
-int numEcologyParams = 96;
+int numEcologyParams = 99;
 FileConvertRegExStruct *EcologyConvertArray;
 
 void ecol_convertSetup(void)
@@ -115,6 +117,9 @@ if available food below this feeding slows/stops so can't
 eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KL",						"^KL_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KU",						"^KU_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KLP",						"^KLP_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KUP",						"^KUP_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KDEP",						"^KDEP_([A-Z]{2,3})$");
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KWSR",					"^KWSR_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KWRR",					"^KWRR_");

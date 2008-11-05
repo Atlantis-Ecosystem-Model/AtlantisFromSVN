@@ -371,12 +371,10 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, maxstock_id = 0, prey_stock_type = 0,
 		preystock = 0, diff = 0, relk = 0;
 
-
 	 if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 		fprintf(llogfp, "Avail_Fish parameters: guildcase = %d, chrt = %d, SN = %.20e, KUP_id = %e, KLP_id = %e\n",
 			guildcase, chrt, SN , bm->SP_prms[guildcase][KUP_id], bm->SP_prms[guildcase][KLP_id]);
 	}
-
 
 	boxin = bm->current_box;
 
@@ -923,7 +921,6 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 
 					bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 					bm->INVERT_PREYeatenGlobal[level_id][sp] += GRAZEinfo[sp];
-
 				}
 				//printf("GRAZEinfo[PBinv_id] = %.10e\n", GRAZEinfo[PBinv_id]);
 				//printf("bm->INVERT_PREYeaten[PBinv_id] = %.10e\n", bm->INVERT_PREYeaten[PBinv_id]);
