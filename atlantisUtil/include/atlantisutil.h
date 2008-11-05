@@ -263,7 +263,7 @@ typedef struct {
     double mD;                  /* Oxygen mortality (based on depth and the oxygen horizon) */
     double mO;                  /* Oxygen mortality based on ambient oxygen */
 	double mS;
-	double KDEP;
+	//double KDEP;
 	double KO2;
 	double KO2LIM;
 	int flagLim;

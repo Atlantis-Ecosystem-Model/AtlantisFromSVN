@@ -27,8 +27,8 @@
 #include "atbiology.h"
 #include "atbiolParamIO.h"
 
-int numSpeciesParams = 71;
-SpeciesParamStruct speciesParamStructArray[71] = {
+int numSpeciesParams = 74;
+SpeciesParamStruct speciesParamStructArray[74] = {
 	{"FLAG_FUNCTIONAL",				flag_id},
     {"FLAG_PREFERRED_LOCATION_TREND",	flagdem_id},
     {"FLAG_PLANKTIVORE",			flagplankfish_id},
@@ -67,6 +67,9 @@ SpeciesParamStruct speciesParamStructArray[71] = {
     {"FLAG_BCOV_AD",				Bcov_ad_id}	,
     {"FLAG_KL",						KL_id},
     {"FLAG_KU",						KU_id},
+	{"FLAG_KUP",					KUP_id},
+	{"FLAG_KLP",					KLP_id},
+	{"FLAG_KDEP",					KDEP_id},
     {"FLAG_KWSR",					KWSR_id},
     {"FLAG_KWRR",					KWRR_id},
     {"FLAG_RECOVER_MULT",			recover_mult_id},
@@ -267,6 +270,9 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case Bcov_ad_id:
             case KL_id:
             case KU_id:
+			case KUP_id:
+			case KLP_id:
+			case KDEP_id:
             case KWSR_id:
             case KWRR_id:
             case recover_mult_id:
@@ -359,6 +365,8 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 
             // finally set the value.
             bm->SP_prms[speciesIndex][paramID] = value;
+
+			//printf("bm->SP_prms[%d][%d] = %e\n", speciesIndex, paramID, bm->SP_prms[speciesIndex][paramID]);
 
             // Check that we have found this data chunk.
             checkFlags[speciesIndex] = TRUE;

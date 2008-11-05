@@ -276,6 +276,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			/* get general prey availabilty term */
 			prey_avail = bm->pSPeat[sp_id][nid];
 
+            
+
 			/* don't do bacteria here as handled elsewhere */
 			if(i == PBinv_id || i == BBinv_id) prey_avail = 0;
 
@@ -311,7 +313,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			/* determine biomass available */
 			prey_eat = spPREYinfo[i] * prey_avail * prey_active;
 			EATINGinfo[i] = prey_eat;
-
 			/**/
 			if(_isnan(EATINGinfo[i])){
 				fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %e, spPREYinfo: %e, prey_avail: %e, prey_active: %e, prey_eat: %e\n",
@@ -348,31 +349,28 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			}
 			**/
 
-		}
-		//fprintf(llogfp, "living_prey = %.20e\n", living_prey);
-	}
-
-
-
-	//fprintf(llogfp, "living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e\n", living_prey, plant_prey, labdet, refdet);
+		}   
+        //printf("living_prey = %.14e\n", living_prey);   
+	}   
+  
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small;
 	tot_prey_sq = living_prey_sq + plant_prey * plant_prey
 		+ labdet * labdet + refdet * refdet;
-
-
-//	fprintf(llogfp, "before switch EATINGinfo[availfish_id][wc_id] = %.20e\n",EATINGinfo[availfish_id]);
-//	fprintf(llogfp, "before switch EATINGinfo[availcatch_id][wc_id] = %.20e\n",EATINGinfo[availcatch_id]);
+ 
+   /* printf("living_prey = %.14e\n", living_prey);
+    printf("plant_prey = %.14e\n", plant_prey);
+    printf("labdet = %.14e\n", labdet);
+    printf("refdet = %.14e\n", refdet);
+    printf("tot_prey = %.14e\n", tot_prey);*/
 
 
 	switch(flagcase)
 	{
 	case eat_holling2:
-   		CLEAR  = sp * C_sp / (1.0 + (living_prey * E1_sp + plant_prey * E2_sp
-			+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp);
-
-   	//	fprintf(llogfp, "CLEAR = %.20e\n",CLEAR);
-
+   		CLEAR  = sp * C_sp / (1.0 + (living_prey * E1_sp + plant_prey * E2_sp 
+			+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp);     
+        
 		if(CLEAR < 0.0) CLEAR = 0.0;
 
 		for(i=0; i<nprey_id; i++){
@@ -387,10 +385,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			**/
 
 		}
-//		fprintf(llogfp, "in switch spGRAZEinfo[availfish_id][wc_id] = %.20e\n",spGRAZEinfo[availfish_id]);
-//		fprintf(llogfp, "in switch spGRAZEinfo[availcatch_id][wc_id] = %.20e\n",spGRAZEinfo[availcatch_id]);
-
-
         FunctGroupArray[guild].processProps[cohort].CLEAR = CLEAR;
 		//*sp_CLEAR = CLEAR;
 		break;
@@ -509,10 +503,11 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			graze_live += spGRAZEinfo[i];
         }
 
+       // fprintf(llogfp, "graze_live = %e, spGRAZEinfo[%d] = %e\n", graze_live, i,  spGRAZEinfo[i]);
 		if(spGRAZEinfo[i] > 0){
 			DIET_check[sp_id][spPREYid[i]] = 1;
 		}
-	}
+     }
 
 	/**/
 	if(!(_finite(graze_live))){
@@ -525,7 +520,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 
 	}
-
 	/**/
 
 	/**

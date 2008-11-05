@@ -126,9 +126,13 @@
 				12/08/2008 Bec Gorton
 				Moved some of the invert properties into the new invertProps structure in the
 				FunctGroup structure. Tyring to get a more OO approach to functional group properties.
-
+                
                 02/10/2008 Bec Gorton
                 bm->pSPVERTeat values for jPWN and jCEP are now set to the CEP and PWN values.
+
+                05/11/2008 Bec Gorton
+                Moved the KDEP values into the speciesParams. This is now read in via the atbiolSpeciesParamIO.c functions.
+				The KUP and KLP values are also set in the ecol_readSpeciesParam function.
 
 ************************************************************************************
 
@@ -578,7 +582,6 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->pSPeat[BFDguild_id][prey] = pPREYBFDi[prey];
 		bm->pSPeat[BGguild_id][prey] = pPREYBGi[prey];
 	}
-
 
 	/* Set up diet matrix */
 	for(pred=0; pred<bm->K_num_vert_sp; pred++){
@@ -1453,8 +1456,8 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		//if(verbose > 1)
 		//	fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar].name);
-
-        printf("Found %s, %d\n", Varname[id+2*numwcvar].name, id);
+            
+        printf("Found %s, %d\n", Varname[id+2*numwcvar].name, id);                    
 
 		Fluxflag[id+2*numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id+2*numwcvar] = epinamelist[ij].Tol;
@@ -3168,7 +3171,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 	/** Microfauna and primary producers *****************************************************************************/
 
-	MB_wc = readValue(bm->ecotest, 1, infile, no_checking, "MB_wc");;
+	MB_wc = readValue(bm->ecotest, 1, infile, no_checking, "MB_wc");
 
 	bm->eddy_scale = readValue(bm->ecotest, 1, infile, no_checking, "eddy_scale");
 /* Primary producer nutrient requirements */
@@ -3450,8 +3453,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	printf("**");
 	fflush(stdout);
 
-/* Gape size for vertebrates, to determine available prey fish groups */
-	KLP_fish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_fish");
+	/* Gape size for vertebrates, to determine available prey fish groups */
+	/*KLP_fish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_fish");
 	KLP_deepfish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_deepfish");
 	KLP_otherfish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_otherfish");
 	KLP_tuna = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_tuna");
@@ -3525,7 +3528,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[FDO_id][KUP_id] = KUP_deepfish;
 	bm->SP_prms[WHB_id][KUP_id] = KUP_baleen;
 	bm->SP_prms[WHT_id][KUP_id] = KUP_whale;
-	bm->SP_prms[WHS_id][KUP_id] = KUP_whale;
+	bm->SP_prms[WHS_id][KUP_id] = KUP_whale;*/
 
 /* Detritus handling parameters (transfer rates to sediment by filter feeders,
 and reference levels for omnivores supplementing on detritus) */
@@ -3541,9 +3544,7 @@ and reference levels for omnivores supplementing on detritus) */
 			/* Set the default value to 0.0 */
 			FunctGroupArray[guild].invertProps->C_T15 = 0.0;
 			FunctGroupArray[guild].invertProps->mum_T15 = 0.0;
-           // FunctGroupArray[guild].invertProps->KDEP = 1.0;
-
-
+          
 			if(	FunctGroupArray[guild].isGrazer == TRUE){
 
 				/* Set the default value to 0.0 */
@@ -3587,13 +3588,6 @@ and reference levels for omnivores supplementing on detritus) */
 
 						sprintf(str, "ht_%s", FunctGroupArray[guild].groupCode);
 						FunctGroupArray[guild].invertProps->ht = readValue(bm->ecotest, 1, infile, no_checking, str)*numsec;
-
-						/* Depth consumers can dig into, are found down to in the sediment */
-						if(FunctGroupArray[guild].invert_type != LG_PHY && FunctGroupArray[guild].invert_type != LG_ZOO && FunctGroupArray[guild].invert_type != SM_PHY ){
-							sprintf(str, "KDEP_%s", FunctGroupArray[guild].groupCode);
-							FunctGroupArray[guild].invertProps->KDEP = readValue(bm->ecotest, 0, infile, no_checking, str);
-						}
-
 					}
 					/* Lots of these will be 9 but thats cool. 0 will be passed to Avail_Fish and Partition_grazed_fish */
 					sprintf(str, "%s_sn", FunctGroupArray[guild].groupCode);
@@ -3606,8 +3600,6 @@ and reference levels for omnivores supplementing on detritus) */
 	FunctGroupArray[jPWNguild_id].invertProps->ht = FunctGroupArray[PWNguild_id].invertProps->ht;
 	FunctGroupArray[jCEPguild_id].invertProps->vl = FunctGroupArray[CEPguild_id].invertProps->vl;
 	FunctGroupArray[jPWNguild_id].invertProps->vl = FunctGroupArray[PWNguild_id].invertProps->vl;
-	FunctGroupArray[jCEPguild_id].invertProps->KDEP = FunctGroupArray[CEPguild_id].invertProps->KDEP;
-	FunctGroupArray[jPWNguild_id].invertProps->KDEP = FunctGroupArray[PWNguild_id].invertProps->KDEP;
 
 	printf("**");
 	fflush(stdout);
@@ -4169,6 +4161,9 @@ void setupParamStrings()
 	sprintf(paramStrings[Bcov_ad_id], "%s", "Bcov_ad_");
 	sprintf(paramStrings[KL_id], "%s", "KL_");
 	sprintf(paramStrings[KU_id], "%s", "KU_");
+	sprintf(paramStrings[KUP_id], "%s", "KUP_");
+	sprintf(paramStrings[KLP_id], "%s", "KLP_");
+	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
 	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
 	sprintf(paramStrings[KWRR_id], "%s", "KWRR_");
 	sprintf(paramStrings[recover_start_id], "%s", "recover_start_");

@@ -2200,15 +2200,15 @@ discards_id
 #define Kcov_juv_id 27
 #define Kcov_ad_id 28
 #define KDENR_id 29
-#define KDEP_id 30
+#define KDEP_id 30	/* Depth consumers can dig into, are found down to in the sediment */
 #define KL_id 31
-#define KLP_id 32
+#define KLP_id 32	/* Lower prey selection size limit*/
 #define KSPA_id 33
 #define KST_id 34
 #define KWSR_id 35
 #define KWRR_id 36
 #define KU_id 37
-#define KUP_id 38
+#define KUP_id 38	/* Upper prey selection size limit*/
 #define Ktmp_id 39
 #define log_mult_id 40
 #define mL_id 41
