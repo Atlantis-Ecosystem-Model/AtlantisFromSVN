@@ -375,6 +375,7 @@ int main(int argc, char *argv[]) {
 			}
 
 			Starve_Notice(&bm, logfp);
+			UpdateTempCatchArray(&bm, logfp);
 		}
 
 

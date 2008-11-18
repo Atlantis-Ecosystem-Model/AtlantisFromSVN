@@ -49,7 +49,8 @@ extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***SWEPTchange, ***selectivity, ***Effort_hdistrib,
 	**mEff, **FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale, ***CAPchange,
-	**CatchSum, **gear_conflict, *oldFishEndDay, *scale_effort, *prev_mult,**origEffort_vdistrib, **FC_case;
+	**CatchSum, **gear_conflict, *oldFishEndDay, *scale_effort, *prev_mult,**origEffort_vdistrib,
+	**FC_case, *DistPeak;
 
 /* External parameters */
 
@@ -80,6 +81,7 @@ int DISCRD_changes, Q_changes, POP_changes, tsCatchwarned, tsDiscardwarned, firs
 
 /* Harvesting routines */
 void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp);
+void CalcPortContrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
 void Check_CAP(MSEBoxModel *bm, FILE *llogfp);
 void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id, int trigger_tripped, int end_trigger_tripped);
 void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FCpressure,

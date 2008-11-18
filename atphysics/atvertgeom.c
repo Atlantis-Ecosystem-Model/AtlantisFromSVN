@@ -93,6 +93,8 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		Box *bp = &bm->boxes[b];
 		double z = bp->botz;
 		int k = 0;
+		double totdz = 0.0;
+		double totnomdz = 0.0;
 
 		/* Check if bottom depth greater than allowed */
 		if(z < bm->maxwcbotz)
@@ -103,6 +105,18 @@ void nz_from_nomdz(MSEBoxModel *bm)
 			k++;
 		}
 		bp->nz = k;
+
+		/* Check whether sum of dz > maxwcbotz */
+		for(k=0; k<bp->nz; k++){
+			totdz += bp->dz[k];
+			totnomdz += bm->nom_dz[b][k];
+		}
+		if(totdz > (- 1.0 * bp->botz))
+			quit("Sum of dz in box %d is greater than botz for that box in bgm file - correct and retry\n", b);
+
+		if(totnomdz > (- 1.0 * bp->botz))
+			quit("Sum of nominal_dz in box %d is greater than botz for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", b);
+
     }
 }
 

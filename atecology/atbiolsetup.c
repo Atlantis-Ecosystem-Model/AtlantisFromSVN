@@ -3502,6 +3502,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	KUP_whale = readValue(bm->ecotest, 1, infile, no_checking, "KUP_whale");
 	KUP_mammal = readValue(bm->ecotest, 1, infile, no_checking, "KUP_mammal");
 	KUP_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KUP_CEP");
+	KUP_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KUP_BMS");
 	KUP_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KUP_ZG");
 
 	bm->SP_prms[ZGguild_id][KUP_id] = KUP_ZG;
