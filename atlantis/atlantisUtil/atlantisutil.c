@@ -79,6 +79,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	double startTime = 0, endTime = 0;
 	char tempStr[100];
     int guild;
+	FILE *fp;
 
 
 	logfp = NULL;
@@ -273,6 +274,18 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	/* Get Physiochemcial properties */
 	assignPhysioChem(bm, logfp);
+
+	/**
+	 *	Open the file to check that it exists.
+	 *	The netcdf library should return an error if the file 
+	 *	does not exits but its spitting the dummy.
+	 *	
+	 */
+	if((fp = fopen(bm->ncIfname, "r")) == NULL)
+	{
+		quit("setupMSEBoxModel: Can't open initial conditions netcdf file %s\n",bm->ncIfname);
+	}
+	fclose(fp);
 
 	/* Open input netCDF file */
     fid = ncopen(bm->ncIfname,NC_NOWRITE);
