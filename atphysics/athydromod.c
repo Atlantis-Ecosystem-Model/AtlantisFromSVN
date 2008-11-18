@@ -205,9 +205,22 @@ void open_hydro(MSEBoxModel *bm, char *name)
     char hdu[BMSLEN];
     char bmu[BMSLEN];
     long bytes;
+	FILE *fp;
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE;
+
+	/**
+	 *	Open the file to check that it exists.
+	 *	The netcdf library should return an error if the file 
+	 *	does not exits but its spitting the dummy.
+	 *	
+	 */
+	if((fp = fopen(name, "r")) == NULL)
+	{
+		quit("open_hydro: Can't open hydrodynamic model input data file %s\n",name);
+	}
+	fclose(fp);
 
     /* Open the file */
     if( (bm->hd.fid=ncopen(name,NC_NOWRITE)) < 0 )
