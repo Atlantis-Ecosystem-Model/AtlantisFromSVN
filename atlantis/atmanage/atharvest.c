@@ -144,6 +144,78 @@ void  Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp)
 	return;
 }
 /**************************************************************************//**
+ *	This array is called from the main loop after the all the biology is done.
+ *	It updates the LastCatch array (for use in calculating recent CPUE) and 
+ *  manages the CatchQueue (so can do a running average for LastCatch)
+ *
+ *	Assumes all ids to be reset sit within the pBox->fstat vector
+ *****************************************************************************/
+void    UpdateTempCatchArray(MSEBoxModel *bm, FILE *llogfp)
+{
+	int k = 0, n = 0, ij = 0, nl = 0;
+	int d = bm->K_num_catchqueue-1;
+	double list_length = (double)(bm->K_num_catchqueue);
+
+	/* Obviously for the first k_length_catchqueue time steps you
+	   really not taking anything off the queue, just building it up,
+	   so fill it up initially with the first value over and over.
+
+	   Also setting up first value of LastCatch to work from.
+     */
+	if(bm->dayt < (2.0 * bm->dt)){
+		for(k=0; k<bm->K_num_fished_sp; k++){
+			for(n=0; n<bm->K_num_fisheries; n++){
+				for(ij=0; ij<bm->nbox; ij++){
+					
+					/* Set up the catch queue */
+					for(d=0; d<bm->K_num_catchqueue; d++){
+						bm->CatchQueue[k][n][ij][d] = 0;
+						for(nl=0; nl<bm->boxes[ij].nz; nl++){
+							bm->CatchQueue[k][n][ij][d] += (bm->Catch[ij][k][n][nl] / list_length);
+						}
+					}
+					
+					/* Store the first value of LastCatch (could simply sum over the catch
+					   too, but hard to guess which is faster when both numlayers and
+					   queue length can vary so stick with queue length here - once off
+					   calculation so not too expensive anyway).
+				     */
+					bm->LastCatch[k][n][ij] = 0.0;
+					for(d=0; d<bm->K_num_catchqueue; d++){	
+						bm->LastCatch[k][n][ij] += bm->CatchQueue[k][n][ij][d];
+					}
+				}
+			}
+		}
+
+	} else {
+		/* Standard case - once queue initialised */
+		for(k=0; k<bm->K_num_fished_sp; k++){
+			for(n=0; n<bm->K_num_fisheries; n++){
+				for(ij=0; ij<bm->nbox; ij++){
+					bm->LastCatch[k][n][ij] -= bm->CatchQueue[k][n][ij][d];
+
+					/* Shift everything along the CatchQueue one spot */
+					for(d=0; d<bm->K_num_catchqueue-1; d++){
+						bm->CatchQueue[k][n][ij][d+1]=bm->CatchQueue[k][n][ij][d];
+					}
+					/* Reinitialise first (most recent) spot in the queue as about to fill it */
+					bm->CatchQueue[k][n][ij][0] = 0;
+
+					for(nl=0; nl<bm->boxes[ij].nz; nl++){
+						bm->CatchQueue[k][n][ij][0] += (bm->Catch[ij][k][n][nl] / list_length);
+					}
+
+					/* Update LastCatch */
+					bm->LastCatch[k][n][ij] += bm->CatchQueue[k][n][ij][0];
+					
+				}
+			}
+		}
+	}
+	return;
+}
+/**************************************************************************//**
  *	This array is called from the main loop after the fisheries statistics have been output.
  *	It resets the pools so cumulative storage can be restarted. 
  *
@@ -217,7 +289,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 	int do_debug = 0, do_debug_dis = 0;
 
 	/* Comment out the debug flags for speed - only uncomment as needed */
-	if((bm->debug == debug_histfishing) && ((guildcase == bm->which_check) || (bm->which_check == not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)){
+	if(((bm->debug == debug_fishing) || (bm->debug == debug_histfishing)) && ((guildcase == bm->which_check) || (bm->which_check == not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)){
 		do_debug = 1;
 	} else 
 		do_debug = 0;
@@ -334,7 +406,14 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			SPtoFC = 0;
 			flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
 			flagmanage = (int)(bm->FISHERYprms[nf][flagmanage_id]);
-			
+
+			if(do_debug && (bm->which_fleet < bm->K_num_fisheries)){
+				if(bm->which_fleet == nf)
+					do_debug = 1;
+				else
+					do_debug = 0;
+			}
+
 			/* Check for imposed catch and dependent discards */
 			flagspdiscard = (int)(bm->SP_FISHERYprms[sp][nf][flagdiscard_id]);
 			if(flagspdiscard == depend_discard)
@@ -1566,7 +1645,6 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			maxsaleprice = bm->FISHERYprms[nf][maxsaleprice_id];
 			if(bm->flagmarketdiscard && !mustkeep && (saleprice < bm->salethresh * maxsaleprice) && (!flagimposecatch))
 			{
-
 				loadDetFC = 1.0;
 			}
 
@@ -1610,7 +1688,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			/* Number of dead */
 			deadnums += SPtoFC * bm->cell_vol / Wgt;
 			
-			/* Assign results - correcting forvolume and timestep size (as sampled once per timestep) */
+			/* Assign results - correcting for volume and timestep size (as sampled once per timestep) */
 			FishingRes[nf][Catch_result_id] = fishing * bm->dt * bm->cell_vol;
 			FishingRes[nf][CatchAtAge_result_id] = age_catch * bm->dt * bm->cell_vol;
 			FishingRes[nf][Discards_result_id] = discards * bm->dt  * bm->cell_vol;
@@ -1630,7 +1708,6 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 			/**/
 			if((do_debug || do_debug_dis) || ((bm->debug == debug_econeffort) || (bm->debug == debug_econ)) ){
-			//if((guildcase == FPO_id) && (chrt == 9) && (loadDetFC > loadDetFCorig)){
 				fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e, fishres: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e ,Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e (quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n", 
 					bm->dayt, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], bm->current_box, bm->current_layer, CatchSum[spcat][tscocatch_id], bm->TACamt[spcat][nf][now_id], CatchSum[spcat][tscodiscard_id], FishingRes[nf][Catch_result_id], SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape, quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TotCumCatch[sp][nf], bm->prop_within);
 			}

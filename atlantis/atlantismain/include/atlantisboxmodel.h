@@ -1792,43 +1792,50 @@ Parameter IDS for parameter arrays
 #define swept_area_id 37
 #define mEff_offset_id 38
 #define mEff_thresh_id 39
-#define mEff_testfish_id 40
-#define flagdropEFF_id 41
-#define fisheriesflagactive_id 42
-#define sel_bilsm1_id 43
-#define sel_bilsm2_id 44
-#define sel_bisigma_id 45
-#define flagdempelfishery_id 46
-#define nvessel_id 47
-#define flagconflict_id 48
-#define nsubfleets_id 49
-#define nlicence_id 50
-#define relconflict_id 51
-#define conflict_contrib_id 52
-#define maxsaleprice_id 53
-#define EffortLevel_id 54
-#define CPUE_effort_scale_id 55
-#define CPUE_effort_thresh_id 56
-#define flagcap_id 57
-#define flagchangeCAP_id 58
-#define CAP_num_changes_id 59
-#define cap_id 60
-#define ntargets_id 61
-#define reset_id 62
-#define closenotice_id 63
-#define maxFCdepth_id 64
-#define flagexplore_id 65
-#define flagrecfish_id 66
-#define flagMultiSpEffort_id 67
-#define landallTAC_sp_id 68
-#define buybackdate_id 69
-#define flagTACpartipcate_id 70
-#define flaguse_preveffort_id 71
-#define visitcouncil_id 72
-#define mpadepth_id 73
-#define depthoption_id 74
+#define mEff_thresh_top_id 40
+#define mEff_shift_id 41
+#define mEff_testfish_id 42
+#define flagdropEFF_id 43
+#define fisheriesflagactive_id 44
+#define sel_bilsm1_id 45
+#define sel_bilsm2_id 46
+#define sel_bisigma_id 47
+#define flagdempelfishery_id 48
+#define nvessel_id 49
+#define flagconflict_id 50
+#define nsubfleets_id 51
+#define nlicence_id 52
+#define relconflict_id 53
+#define conflict_contrib_id 54
+#define maxsaleprice_id 55
+#define EffortLevel_id 56
+#define CPUE_effort_scale_id 57
+#define CPUE_effort_thresh_id 58
+#define flagcap_id 59
+#define flagchangeCAP_id 60
+#define CAP_num_changes_id 61
+#define cap_id 62
+#define ntargets_id 63
+#define reset_id 64
+#define closenotice_id 65
+#define maxFCdepth_id 66
+#define flagexplore_id 67
+#define flagrecfish_id 68
+#define flagMultiSpEffort_id 69
+#define landallTAC_sp_id 70
+#define buybackdate_id 71
+#define flagTACpartipcate_id 72
+#define flaguse_preveffort_id 73
+#define visitcouncil_id 74
+#define mpadepth_id 75
+#define depthoption_id 76
+#define fisheries_need_port_id 77
 
-#define tot_fisheries_prms 75
+#define tot_fisheries_prms 78
+
+/* IDs identifying whether weighting is simple or compound */
+#define simple_id 0
+#define compound_id 1
 
 /* Quota storage ids */
 #define old_id 0
@@ -2303,7 +2310,6 @@ discards_id
 #define BrefD_id 131
 #define Blim_id 132
 #define primary_fishery_id 133			/* Main fishery targeting a group - for use in assessment code */
-
 
 #define tot_prms 134 // total params
 
@@ -3636,6 +3642,8 @@ typedef struct
 
 	double **Port_info;		/* Port information */
 	double **Port_distance;	/* Distance from each point to each box */
+	double **PortContrib;	/* Contribution of each port to effort of each fleet - taking into account distance as measure of cost */
+	double **totPortContrib; /* Sum of port contributions (totaled per fishery) so proportional allocation can be made) */
 
 	/** Fisheries and management model information **/
 	double invert_incidmort; /* Proportion of discarded iverts that survive */
@@ -3650,6 +3658,8 @@ typedef struct
 	int	K_num_fishedtac_sp; /* Maximum number of groups under a TAC in the model */
 	int K_max_num_zoning;   /* Maximum number of fisheries zonings in the model */
 	int K_num_basket;       /* Maximum number of groups in a basket or companion quota in the model */
+	int K_num_catchqueue;   /* Length of the catch queue in days for use in running average of 
+							   recent catch (typically a week or month) */
 
 	int need_pops;			/* Flag indicating populations need tracking for fisheries purposes */
 	int Council_needed;		/* Flag indicating whether need to visit management councils in US-like framework */
@@ -3759,6 +3769,9 @@ typedef struct
 	double ****Catch;		  /**< Current time-step fine scale (per box and age group)
 							     catch statistics for storage and model output */
 	double ****CumCatch;	  /**< Cumulative fine scale catch statistics */
+	double ***LastCatch;	  /**< Running average of the recent catch - for calculating recent
+							     CPUE for some effort models */
+	double ****CatchQueue;    /**< List fo recent catches - for use in LastCatch */
 	double ****MPAlist;		  /**< List of potential zoning (spatial management) */
 	double **MPA;			  /**< Active zoning (spatial management) */
 	double ***Discards;		  /**< Current time-step fine scale discard statistics */

@@ -59,7 +59,7 @@
 
 void readRunParams(char *name, MSEBoxModel *bm)
 {
-	int counter = 0, sp = 0;
+	int counter = 0, sp = 0, dt_scale = 0;
     FILE *fp;
 	char *init_scalars = "init_scalar";
 	double *init_scalari;
@@ -209,6 +209,12 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"K_max_num_zoning",&bm->K_max_num_zoning);
 	readkeyprm_i(fp,"K_num_reg",&bm->K_num_reg);
 	readkeyprm_i(fp,"K_num_markets",&bm->K_num_markets);
+	readkeyprm_i(fp,"K_num_catchqueue",&bm->K_num_catchqueue);
+
+	dt_scale = (int)(floor((86400/bm->dt)+0.5));
+	bm->K_num_catchqueue *= dt_scale;
+	if(bm->K_num_catchqueue < 1)
+		bm->K_num_catchqueue = 1;
 
 	if(bm->K_num_fisheries != No_such_fishery_id)
 		quit("The code assumes K_num_fisheries = %d. Please reset the parameters to match this assumption\n", No_such_fishery_id);

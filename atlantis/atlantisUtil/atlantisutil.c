@@ -984,6 +984,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 
 	bm->Catch =  AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
+	bm->CatchQueue =  AllocInit4DArrayDouble(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
 	bm->CumCatch = AllocInit4DArrayDouble(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
 	bm->CumDiscards = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
 	bm->CumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
@@ -995,7 +996,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->Effort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0);		// 12 months + one entry for today_effort and one entry for calc_effort
 	bm->estinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-
+	bm->LastCatch =  AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
+	
 	bm->FC_HABITATlike = AllocInit2DArrayInt(bm->K_num_cover_types, bm->K_num_fisheries, 0);
 
 	bm->FISHERYtarget = AllocInit2DArrayInt(bm->K_num_fished_sp, bm->K_num_fisheries, 0);
@@ -1005,6 +1007,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->Port_Fishery = AllocInit2DArrayInt(bm->K_num_ports, bm->K_num_fisheries, 0);
 	bm->Port_info = AllocInit2DArrayDouble(K_num_port_prm, bm->K_num_ports, 0.0);
 	bm->Port_distance = AllocInit2DArrayDouble(bm->nbox, bm->K_num_ports, 0.0);
+	bm->PortContrib = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
+	bm->totPortContrib = AllocInit2DArrayDouble(2, bm->K_num_fisheries, 0.0);
 
 	// Not initialised.
 	bm->RecCatch = (double **)d_alloc2d(bm->K_num_impacted_sp, bm->nbox);
@@ -1544,6 +1548,7 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free2d(bm->FCcocatch);
 	d_free3d(bm->FCtsCarryOver);
 	d_free4d(bm->Catch);
+	d_free4d(bm->CatchQueue);
 	d_free4d(bm->CumCatch);
 	d_free3d(bm->CumDiscards);
 	d_free2d(bm->CumEffort);
@@ -1554,6 +1559,8 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free3d(bm->Discards);
 	d_free2d(bm->Effort);
 	d_free3d(bm->Effort_hdistrib);
+	d_free3d(bm->LastCatch);
+	
 	i_free2d(bm->FC_HABITATlike);
 
 	/* These arrays are only allocated if the fisheries module is in use */
@@ -1571,6 +1578,8 @@ void modelshutdown(MSEBoxModel *bm)
 	i_free2d(bm->Port_Fishery);
 	d_free2d(bm->Port_info);
 	d_free2d(bm->Port_distance);
+	d_free2d(bm->PortContrib);
+	d_free2d(bm->totPortContrib);
 	d_free2d(bm->phased_out);
 	d_free2d(bm->RecCatch);
 	d_free3d(bm->RegionalData);
