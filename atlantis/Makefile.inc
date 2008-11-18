@@ -42,7 +42,7 @@ CC = gcc
 
 
 DGB =
-#DBG += -g
+DBG += -g
 
 WARN =
 #WARN += -Wnon-virtual-dtor

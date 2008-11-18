@@ -276,7 +276,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			/* get general prey availabilty term */
 			prey_avail = bm->pSPeat[sp_id][nid];
 
-            
+
 
 			/* don't do bacteria here as handled elsewhere */
 			if(i == PBinv_id || i == BBinv_id) prey_avail = 0;
@@ -349,15 +349,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			}
 			**/
 
-		}   
-        //printf("living_prey = %.14e\n", living_prey);   
-	}   
-  
+		}
+        //printf("living_prey = %.14e\n", living_prey);
+	}
+
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small;
 	tot_prey_sq = living_prey_sq + plant_prey * plant_prey
 		+ labdet * labdet + refdet * refdet;
- 
+
    /* printf("living_prey = %.14e\n", living_prey);
     printf("plant_prey = %.14e\n", plant_prey);
     printf("labdet = %.14e\n", labdet);
@@ -368,9 +368,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	switch(flagcase)
 	{
 	case eat_holling2:
-   		CLEAR  = sp * C_sp / (1.0 + (living_prey * E1_sp + plant_prey * E2_sp 
-			+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp);     
-        
+   		CLEAR  = sp * C_sp / (1.0 + (living_prey * E1_sp + plant_prey * E2_sp
+			+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp);
+
 		if(CLEAR < 0.0) CLEAR = 0.0;
 
 		for(i=0; i<nprey_id; i++){
@@ -664,7 +664,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 	**/
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-        fprintf(llogfp, "Invert_Activities outcomes: sp_id = %d, SPgrazePB = %.10e, SPgrazeBB = %.10e, GrazeLive = %.10e, mortality = %.10e, grazing = %.10e, growth = %.10e, releaseNH = %.10e, prodnDL = %.10e, prodnDR = %.10e\n",
+        fprintf(llogfp, "Invert_Activities outcomes: sp_id = %d, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20e, mortality = %.20e, grazing = %.20e, growth = %.20e, releaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n",
         sp_id, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].processProps[cohort].GrazeLive,  FunctGroupArray[guild].processProps[cohort].mortality,
         FunctGroupArray[guild].processProps[cohort].grazing, FunctGroupArray[guild].processProps[cohort].growth, FunctGroupArray[sp_id].invertProps->releaseNH,
         FunctGroupArray[sp_id].invertProps->prodnDL, FunctGroupArray[sp_id].invertProps->prodnDR);
@@ -1478,7 +1478,8 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 						biomass +=  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
 					}
 					// Loop over epibenthic layer
- 	                biomass +=  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+ 	                if(FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
+ 	                	biomass +=  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
 				}
 			}
 			bm->calcNstart[sp][expect_id] = biomass;

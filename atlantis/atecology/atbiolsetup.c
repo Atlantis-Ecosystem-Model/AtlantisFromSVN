@@ -126,7 +126,7 @@
 				12/08/2008 Bec Gorton
 				Moved some of the invert properties into the new invertProps structure in the
 				FunctGroup structure. Tyring to get a more OO approach to functional group properties.
-                
+
                 02/10/2008 Bec Gorton
                 bm->pSPVERTeat values for jPWN and jCEP are now set to the CEP and PWN values.
 
@@ -1398,8 +1398,8 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		Tolflag[id]  = 0;
 		Bioflag[id]  = 0;
 		Activeflag[id]  = 0;
-		strcpy(Varname[id].name, "");
-		strcpy(Varname[id+numwcvar].name, "");
+		//strcpy(Varname[id].name, "");
+		//strcpy(Varname[id+numwcvar].name, "");
     }
 
 
@@ -1456,8 +1456,8 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		//if(verbose > 1)
 		//	fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar].name);
-            
-        printf("Found %s, %d\n", Varname[id+2*numwcvar].name, id);                    
+
+        printf("Found %s, %d\n", Varname[id+2*numwcvar].name, id);
 
 		Fluxflag[id+2*numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id+2*numwcvar] = epinamelist[ij].Tol;
@@ -2217,7 +2217,10 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                         case BIOMASS:
                             pid = FunctGroupArray[sp].totNTracers[0];
                              /* Calculate the biomass of this group in this cell */
-                            biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+                            if(FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
+                            	biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+                            else
+                            	biomass = 0;
 
                             bm->totbiom[sp] += biomass;
                             bm->initreg_prop[sp][nreg] += biomass;
@@ -3545,7 +3548,7 @@ and reference levels for omnivores supplementing on detritus) */
 			/* Set the default value to 0.0 */
 			FunctGroupArray[guild].invertProps->C_T15 = 0.0;
 			FunctGroupArray[guild].invertProps->mum_T15 = 0.0;
-          
+
 			if(	FunctGroupArray[guild].isGrazer == TRUE){
 
 				/* Set the default value to 0.0 */

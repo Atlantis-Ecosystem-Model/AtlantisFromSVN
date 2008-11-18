@@ -1,39 +1,39 @@
 /**
- * 
- * 
- * 
- * 
- * 
- * 
- * 
- * 
- * 
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ *
  *  Revisions:
- * 
+ *
  *  06-06-2008 Bec Gorton
- * 
+ *
  *  Added isProducer, isGrazer, isPrey and isCover to the functional group structure.
- * 
+ *
  *  11-06-2008 Bec Gorton
  *  Added the functional group full name.
- * 
+ *
  *  19/08/2008 Bec Gorton
- *  Added preyID to the FunctGroup array. This will eventually be removed. 
- * 
+ *  Added preyID to the FunctGroup array. This will eventually be removed.
+ *
  *	09/09/2008 Bec Gorton/Beth Fulton
  *	Added the PhysioChemStruct to store information about the Physio/Chemical tracers/
- *	Changed the tracerIndex value to be a pointer to the orginal tracer index. Eventually 
- *	we will hopefully be able to get rid of the original tracer index values like NH_i 
- *  and just store the tracer in the PhysioChemStruct structure instead of a reference. But this 
+ *	Changed the tracerIndex value to be a pointer to the orginal tracer index. Eventually
+ *	we will hopefully be able to get rid of the original tracer index values like NH_i
+ *  and just store the tracer in the PhysioChemStruct structure instead of a reference. But this
  *	will work for now.
- *	
- *	
- * 
- * 
- * 
- * 
- * 
- * 
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ *
  */
 
 /*Global variables */
@@ -52,6 +52,8 @@ extern FILE *haltfp;
 /* Storage for new values at each time step */
 FPTYPE ***newwctr; /* new water column tracer */
 FPTYPE ***newsedtr; /* new sediment tracer */
+
+extern FPTYPE X_SiN;
 
 void    Usage(void);
 void    setkill(void);
@@ -199,14 +201,14 @@ typedef struct {
 
 /*********************************************************************\\**
  * \struct
- * 
+ *
  * \brief Structure to store the properties associated with invertebrate functional
  *	groups.
  *
- *	Most of these are read in from the biology input file or calculated during 
+ *	Most of these are read in from the biology input file or calculated during
  *	the bio process functions.
  *
- *	Any temporary properties should also be stored here instead of using global 
+ *	Any temporary properties should also be stored here instead of using global
  *	variables. This will mean we can reduce the number of parameters passed to
  *	and from functions and allow easy debugging as we can just dump states of
  *	functional groups before and after process functions to check that things are
@@ -214,9 +216,9 @@ typedef struct {
  *
  */
 typedef struct {
-    
+
     /* These are temporary variables that are calculated during the process functions */
-	//double growth;		
+	//double growth;
 	//double mortality;
 	//double lysis;
 	double uptakeNH;
@@ -225,12 +227,12 @@ typedef struct {
 	double uptakeFe;
     double uptakeDL;
     double uptakeDR;
-    
+
     double releaseNH;
     double prodnDR;
     double prodnDL;
     double prodnDON;
-    
+
 	double maxPhagotrophy;
 	double hN;
 	double chl;
@@ -243,7 +245,7 @@ typedef struct {
     double availBB;
 
     /**@name
-     *          These parameters are read in from the biology input file 
+     *          These parameters are read in from the biology input file
      */
     /*@{*/
 	double mum;                /**<Primary producer growth */
@@ -271,7 +273,7 @@ typedef struct {
 
 	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
 	double max;
-	double low;					
+	double low;
 	double thresh;
 	double sat;
 
@@ -279,38 +281,38 @@ typedef struct {
 	 * and assessment libraries
 	 */
 	double sn;
-    
+
     /* Primary Producer values */
     double secondNutrient;
     int         secondNutrientTracerIndex;
-    
+
     /* Co-efficents */
     double PelagicBactCoeff[3]; // There will be a value per habitat for each group.
     double SedBactCoeff[3]; // There will be a value per habitat for each group.
-    
-    double DetCoeff[3]; // There will be a value per habitat for each group. 
-  //  double LabDetCoeff[3]; // There will be a value per habitat for each group. 
+
+    double DetCoeff[3]; // There will be a value per habitat for each group.
+  //  double LabDetCoeff[3]; // There will be a value per habitat for each group.
     double sedDetCoeff[3]; // There will be a value per habitat for each group.
-   
-    
+
+
 }InvertProps;
 
 
 typedef struct {
-    
+
     double CLEAR;
     double GrazeLive;
     double dead;
     double grow[2];
-    
+
     double mortality;
     double growth;
     double grazing;
     double lysis;
-	double nat_mort_est;  
+	double nat_mort_est;
 	double mort_iterations;
 	double init_biomass;
-    
+
 }ProcessProps;
 /**
  *	The structure that is used to store information about each functional group
@@ -337,9 +339,9 @@ typedef struct {
 	int isConsumer;
     int isNitrogenDependant;    		/**< If True then nitrogen is traced for this group */
 	int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
-    int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */                
+    int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */
     int spawnID;
-    GROUP_TYPES groupType;    
+    GROUP_TYPES groupType;
 
     HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */
     INVERT_TYPES invert_type;		        /**< If this is a group if inverts then what type of invert is it.
@@ -354,25 +356,25 @@ typedef struct {
     int SpawnSizeTracer;
     int *totNTracers;		// Only used for inverts.
     int *prodnTracers;		// Only used for inverts.
-    int *GrazingTracers;	// Only used for inverts.    
+    int *GrazingTracers;	// Only used for inverts.
     int CoverTracer;
-                           
+
 	InvertProps *invertProps;
     ProcessProps *processProps;
-    
+
     int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,int cohort);
     int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int processType,  int guild, int cohort);
-    
+
     /* Parameters associated with linking to other models */
     int isExported;
     int isImported;
     DATA_TYPES exportType;
-    
+
     /* Not sure if this will work but hopefully i will be able to cast the group type structures to this pointer */
     void *groupTypeProperties;
-    
+
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
-    
+
     double **speciesParams;
 
 }FunctionalGroupStruct;
