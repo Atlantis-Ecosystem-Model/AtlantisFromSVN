@@ -414,6 +414,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 
 			sporosity = (double) pBox->sm.porosity[ij];
 
+			fprintf(llogfp, "sporosity = %.20e\n", sporosity);
 			/** Set benthos stimulation of bacteria - compound of current
 			 bioturbation levels and sediment porosity effect, the
 			 porosity effect is from Fig 7 (bottom plot) in
@@ -464,6 +465,10 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 		ij = pBox->sm.topk;
 		current_layer_sed = ij;
 		sporosity = (double) pBox->sm.porosity[ij];
+
+		fprintf(llogfp, "sporosity = %.20e, box = %d,  layer = %d\n", sporosity, bm->current_box, bm->current_layer);
+
+
 		if(!bm->supplied_stress)
 			surf_stress = (double) pBox->stress / 1000.0;
 		else

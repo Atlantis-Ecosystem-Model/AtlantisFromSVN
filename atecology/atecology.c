@@ -242,6 +242,11 @@ void initialiseEcologyArrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it
 			}
 		}
 	}
+	if(bm->which_check < not_tracking_flux){
+				bm->DebugFluxInfo[bm->which_check][gain_id] = 0;
+				bm->DebugFluxInfo[bm->which_check][loss_id] = 0;
+			}
+
 	if(habitat_type == wc_id){
 		/* Initialise diagnostic tracer */
 		if(it_count == 1){
@@ -750,7 +755,7 @@ Cephalopods (squid)
 
 			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
 				FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, cohort);
-            
+
 			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
 
                 em->tracerFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].processProps[cohort].growth  - FunctGroupArray[guild].processProps[cohort].mortality;
@@ -808,8 +813,8 @@ Prawns
 
             bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][gain_id] = FunctGroupArray[guild].processProps[cohort].growth;
             bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][loss_id] = FunctGroupArray[guild].processProps[cohort].mortality + dead[guild][cohort];
-                 
-        } 
+
+        }
 
 //		bm->DebugFluxInfo[PWNguild_id][loss_id] += dead[PWNguild_id][adult_id];
 //		bm->DebugFluxInfo[jPWNguild_id][loss_id] += dead[PWNguild_id][juv_id];
@@ -943,7 +948,7 @@ Reconcile global consumption, and detritus and nutrient flows for adaptive times
     if(it_count != 1){
         for(guild=0; guild<nprey_id; guild++){
 
-            
+
 
             bm->INVERT_PREYeaten[guild] += bm->INVERT_PREYeatenGlobal[wc_id][guild];
 
@@ -2113,13 +2118,6 @@ Diagnostic variables and ecological indicators
                 }
             }
         }
-//        em->diagFlux[FunctGroupArray[CEPguild_id].prodnTracers[0] ]= FunctGroupArray[jCEPguild_id].processProps[0].growth + FunctGroupArray[CEPguild_id].processProps[0].growth;
-//        em->diagFlux[FunctGroupArray[PWNguild_id].prodnTracers[0]] = FunctGroupArray[jPWNguild_id].processProps[0].growth + FunctGroupArray[PWNguild_id].processProps[0].growth;
-//
-//        em->diagFlux[FunctGroupArray[CEPguild_id].GrazingTracers[0]] = FunctGroupArray[jCEPguild_id].invertProps->grazing + FunctGroupArray[CEPguild_id].invertProps->grazing;
-//        em->diagFlux[FunctGroupArray[PWNguild_id].GrazingTracers[0]] = FunctGroupArray[jPWNguild_id].invertProps->grazing + FunctGroupArray[PWNguild_id].invertProps->grazing;;
-//
-
         /* For bottom water column layer save this info in EpibenthicBox() */
         if(bm->current_layer){
 
@@ -2148,11 +2146,16 @@ Diagnostic variables and ecological indicators
         }
 		/* Now do invertebrates */
         for(guild=bm->K_num_vert_sp; guild<bm->K_num_tot_sp; guild++){
-			fished_chrt = (FunctGroupArray[guild].numCohorts/2);
+			//fished_chrt = (FunctGroupArray[guild].numCohorts/2);
+			fished_chrt = 0;
             bm->calcFnum[guild][expect_id] += dead[guild][fished_chrt] * sec_in_tsz;
 
             /* For use in pseudo M estimate */
-            bm->calcMnum[guild][expect_id] += (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
+            if(FunctGroupArray[guild].isPrey == TRUE)
+            	bm->calcMnum[guild][expect_id] += (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
+            else
+            	 bm->calcMnum[guild][expect_id] += (FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
+
 
 		}
     }
@@ -2249,6 +2252,8 @@ Diagnostic variables and ecological indicators
        }
 
        wcFlux = wcFlux1 + wcFlux2 + wcFlux3 - wcFishing;
+
+     //  printf("Flux_tol = %e\n",Flux_tol);
 
        if (fabs(wcFlux) > Flux_tol){
             /* Figure out the culprit */
@@ -2696,7 +2701,6 @@ The equations for rate of change of tracers are:
 
 Large Phytoplankton in sediment
 **/
-
 	(*FunctGroupArray[PLguild_id].biologicalChangeEqnFunction)(bm, llogfp, SED, PLguild_id, 0);
     em->sedFlux[Diatom_S_i] = em->sedFlux[FunctGroupArray[PLguild_id].totNTracers[0]] * X_SiN;
 
@@ -2714,7 +2718,7 @@ Microphytobenthos in sediment
 **/
 	guild = MBguild_id;
 	(*FunctGroupArray[MBguild_id].biologicalChangeEqnFunction)(bm, llogfp, SED, MBguild_id, 0);
-
+	em->sedFlux[MicroPB_S_i] = em->sedFlux[FunctGroupArray[MBguild_id].totNTracers[0]] * X_SiN;
 /**
 Bacteria in the sediment
 **/
@@ -2742,8 +2746,14 @@ Infaunal carnivores in the sediment
 /**
 Ammonium in sediment
 **/
+    fprintf(llogfp, "Remin = %.20e, Nitrification = %.20e, FunctGroupArray[BBguild_id].processProps[0].releaseNH = %.20e, bm->NutsProd[sed_id][NH_id] = %.20e, bm->NutsLost[sed_id][NH_id] = %.20e\n", Remin, Nitrification, FunctGroupArray[BBguild_id].invertProps->releaseNH, bm->NutsProd[sed_id][NH_id], bm->NutsLost[sed_id][NH_id]);
+
+
+
     em->sedFlux[NH3_i] =  Remin - Nitrification + FunctGroupArray[BBguild_id].invertProps->releaseNH
         + bm->NutsProd[sed_id][NH_id] - bm->NutsLost[sed_id][NH_id];
+
+    fprintf(llogfp, "WC - em->sedFlux[NH3_i] = %.20e\n", em->sedFlux[NH3_i]);
 
     bm->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostNHsed_id] = Remin - Nitrification + FunctGroupArray[BBguild_id].invertProps->releaseNH;
     bm->DebugInfo[bm->K_num_tot_sp+1][sed_id][DiagnostNHsed_id] = em->sedFlux[NH3_i];
@@ -2850,6 +2860,7 @@ Detrital Silica in sediment
 /**
 Correct dissolved tracer fluxes for pore water volume:
 **/
+
     em->sedFlux[NH3_i] = em->sedFlux[NH3_i] / sporosity;
     em->sedFlux[NO3_i] = em->sedFlux[NO3_i] / sporosity;
     em->sedFlux[DON_i] = em->sedFlux[DON_i] / sporosity;
@@ -3724,7 +3735,6 @@ Ammonium in water column
 Ammonium in sediment
 **/
 	em->sedFlux[NH3_i] += bm->NutsProd[sed_id][NH_id] - bm->NutsLost[sed_id][NH_id];
-
 	bm->DebugInfo[bm->K_num_tot_sp+1][epi_id][DiagnostNHsed_id] = em->sedFlux[NH3_i];
 
 	bm->DebugFluxInfo[NHsedguild_id][gain_id] = bm->NutsProd[sed_id][NH_id];
@@ -3958,7 +3968,6 @@ Prawns
         bm->DebugFluxInfo[PWNguild_id][gain_id] = FunctGroupArray[PWNguild_id].processProps[1].growth;
         bm->DebugFluxInfo[PWNguild_id][loss_id] = FunctGroupArray[PWNguild_id].processProps[1].mortality + aPWNgraze_eaten;
 
-
 /**
 Benthic grazers (epifauna)
 **/
@@ -3974,6 +3983,7 @@ Benthic grazers (epifauna)
 Megazoobenthos (epifaunal carnivores)
 **/
 
+		guild = BMLguild_id;
 		em->epiFlux[FunctGroupArray[BMLguild_id].totNTracers[0]] = FunctGroupArray[BMLguild_id].processProps[0].growth - FunctGroupArray[BMLguild_id].processProps[0].mortality - dead[BMLguild_id][adult_id]
 			- bm->INVERT_PREYeaten[BMLinv_id];
 
@@ -4011,6 +4021,8 @@ Deep macrozoobenthos (epifaunal carnivores)
 /**
 Meiobenthos in the sediment
 **/
+		fprintf(llogfp, "FunctGroupArray[guild].processProps[0].preyEaten[sed_id] = %.20e\n",bm->INVERT_PREYeaten[BOinv_id]);
+
 		em->sedFlux[FunctGroupArray[BOguild_id].totNTracers[0]] += - bm->INVERT_PREYeaten[BOinv_id];
 
 		bm->DebugFluxInfo[BOguild_id][loss_id] = bm->INVERT_PREYeaten[BOinv_id];
@@ -4075,6 +4087,8 @@ Vertebrate biomasses
 				em->localTracer[FunctGroupArray[fgIndex].totNTracers[0]] = TotVERT[fgIndex];
 			}
 		}
+
+
 
 /*** Update total catch and discards - for sediment and epibenthic groups only ***/
 		if(bm->flag_fisheries_on && (it_count == 1)){
@@ -4484,6 +4498,13 @@ Diagnostic variables and ecological indicators
 
 		//epiFlux1 = em->epiFlux[Seagrass_N_i] + em->epiFlux[Macroalgae_N_i];
 
+
+
+				fprintf(llogfp, "em->sedFlux[NH3_i] = %.20e\n", em->sedFlux[NH3_i]);
+				fprintf(llogfp, "em->sedFlux[NO3_i] = %.20e\n", em->sedFlux[NO3_i]);
+				fprintf(llogfp, "em->sedFlux[DON_i] = %.20e\n", em->sedFlux[DON_i]);
+
+
         epiFlux1 = em->epiFlux[FunctGroupArray[SGguild_id].totNTracers[0]] + em->epiFlux[ FunctGroupArray[MAguild_id].totNTracers[0]];
 
 		epiFlux1 = epiFlux1 / smLayerThick;
@@ -4556,6 +4577,9 @@ Diagnostic variables and ecological indicators
 		epiFlux = epiFlux1 + epiFlux2 - epiFishingGlobal;
 
 		TotFlux = wcFlux + smFlux + epiFlux;
+
+		fprintf(llogfp, "epi - smFlux1 = %.20e, box = %d\n", smFlux1, bm->current_box);
+		fprintf(llogfp, "epi - smFlux2 = %.20e\n", smFlux2);
 
 		if ( fabs(TotFlux) > Flux_tol){
 

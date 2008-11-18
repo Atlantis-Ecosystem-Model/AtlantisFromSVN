@@ -1,12 +1,12 @@
 /*********************************************************************
 
     File:           atvertgeom.c
-    
+
     Created:        Wed Jun 14 12:40:34 EST 1995
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        This file contains routines which
 					calculate various values associated
 					with the model vertical geometry
@@ -14,7 +14,7 @@
     Arguments:      See below
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 EA Fulton
 					Ported across the code from the southeast (sephys) model
 
@@ -24,7 +24,7 @@
 					routine_name(blah,blahblah)
 					int blah;
 					double blahblah;
-					
+
 					to
 
 					void routine_name(int blah, double blahblah)
@@ -107,7 +107,7 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		bp->nz = k;
 
 		/* Check whether sum of dz > maxwcbotz */
-		for(k=0; k<bp->nz; k++){
+		/*for(k=0; k<bp->nz; k++){
 			totdz += bp->dz[k];
 			totnomdz += bm->nom_dz[b][k];
 		}
@@ -117,6 +117,7 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		if(totnomdz > (- 1.0 * bp->botz))
 			quit("Sum of nominal_dz in box %d is greater than botz for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", b);
 
+		*/
     }
 }
 
@@ -194,7 +195,7 @@ void check_wc_dz(MSEBoxModel *bm, FILE *llogfp)
 		for(k=0; k<bp->nz; k++) {
 			if( bp->dz[k] > bm->nom_dz[b][k]*(1.0+bm->wc_dz_tol) || bp->dz[k] < bm->nom_dz[b][k]*(1.0-bm->wc_dz_tol) ) {
 				if( verbose > 1 )
-					fprintf(stderr,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);			
+					fprintf(stderr,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);
 				bp->dz[k] = bm->nom_dz[b][k];
 			}
 		}
@@ -263,9 +264,9 @@ void check_sed_dz(MSEBoxModel *bm, FILE *llogfp)
  * layer are transferred, it is deleted.
  */
 void transfer_sed(SedModel *sm, int src_k, int dst_k, double a)
-/* SedModel *sm   pointer to sdiment model 
-   src_k          index of source layer 
-   dst_k          index of destination layer 
+/* SedModel *sm   pointer to sdiment model
+   src_k          index of source layer
+   dst_k          index of destination layer
    a              thickness of material to transfer */
 {
     int n = 0;
@@ -277,7 +278,7 @@ void transfer_sed(SedModel *sm, int src_k, int dst_k, double a)
 	quit("transfer_sed: Too much material to transfer\n");
     if( dst_k < 0 || dst_k >= sm->nz )
 	quit("transfer_sed: Invalid destination index (%d)\n",dst_k);
-    
+
     sm->dz[src_k] -= a;
     sm->dz[dst_k] += a;
     for(n=0; n<sm->ntr; n++)
@@ -322,7 +323,7 @@ void insert_sed_layer(SedModel *sm, int k)
 	quit("insert_sed_layer: invalid layer number (%d)\n",k);
     if( sm->topk == 0 )
 	quit("insert_sed_layer: too many layers\n");
-    
+
     /* Move overlying layers up */
     for(kk=sm->topk; kk<=k; kk++)
 	copy_sed_layer(sm,kk,kk-1);
@@ -350,7 +351,7 @@ void delete_sed_layer(SedModel *sm, int k)
 	quit("delete_sed_layer: invalid layer number (%d)\n",k);
     if( sm->dz[k] > 0.0 )
 	quit("delete_sed_layer: Cannot delete non-empty layer (%d)\n",k);
-    
+
     /* Layer is empty, so all we need to do is
      * shift overlying layers down
      */
@@ -372,7 +373,7 @@ void copy_sed_layer(SedModel *sm, int src_k, int dst_k)
     if( src_k < 0 || src_k >= sm->nz ||
 	dst_k < 0 || dst_k >= sm->nz )
 	quit("copy_sed_layer: Invalid index (src=%d, dst=%d)\n",src_k,dst_k);
-    
+
     for(n=0; n<sm->ntr; n++)
 	sm->tr[dst_k][n] = sm->tr[src_k][n];
     sm->volume[dst_k] = sm->volume[src_k];
@@ -395,7 +396,7 @@ void clear_sed_layer(SedModel *sm, int k)
 
     if( k < 0 || k >= sm->nz )
 	quit("clear_sed_layer: Invalid index (%d)\n",k);
-    
+
     for(n=0; n<sm->ntr; n++)
 	sm->tr[k][n] = 0.0;
     sm->volume[k] = 0.0;
