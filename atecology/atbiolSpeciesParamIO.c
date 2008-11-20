@@ -1,6 +1,7 @@
 /*******************************************************************//**
-\file 
-\brief Functions to load parameters from the biology input file.
+\file
+\brief Functions to load the functional group parameters from the biology input file.
+\ingroup atecology
 
     File:			atbiolParamIO.c
 
@@ -125,7 +126,7 @@ void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp)
 }
 
 /**
- *	This function is used to load data into the bm->SP_prms array from
+ *	\brief This function is used to load data into the bm->SP_prms array from
  *	the biology input file.
  *
  *
@@ -153,8 +154,8 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 									are divider after they are loaded.
 									*/
 
-	
-	
+
+
 	printf("Read species paramer - reading in %s\n", tag);
     // Clear the check array.
     Init1DArrayInt(checkFlags, bm->K_num_tot_sp, FALSE);
@@ -177,13 +178,13 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             if ( (
                         ch == '#' ) || ( ch == ' ' ) ||
                     ( ch == '\n' ) || ( ch == '\t' ) || (ch == '(')
-					|| isdigit(ch)	
+					|| isdigit(ch)
 				)
                 continue;
 
 
             // Get the first token in the line.
-            varStr = strtok ( buf, seps );		
+            varStr = strtok ( buf, seps );
 
 			//printf("varStr = %s\n", varStr);
             /* Get the next token. */

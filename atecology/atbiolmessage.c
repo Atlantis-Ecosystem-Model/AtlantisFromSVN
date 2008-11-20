@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for running the log writing routines for Atlantis ecosystem model
+\ingroup atecology
 
     File:		atbiomessage.c
 	Created:	5/10/2005

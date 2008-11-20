@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for vertebrate subroutines for south east ecological model
+\ingroup atecology
 
    File:	atvertprocesses.c
    Author:	Beth Fulton

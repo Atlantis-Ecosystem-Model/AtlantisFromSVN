@@ -1,3 +1,11 @@
+/**
+ *	\brief The process functions for each of the functional group types.
+ *	\ingroup atecology
+ *
+ *
+ *
+ *
+ */
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
@@ -59,7 +67,8 @@ double *getFluxArray(MSEBoxModel *bm, int processType) {
 
  */
 /***************************************************************************//*
- *
+ *	\brief The process function for group where the invertType is defined as
+ *	either LG_PHY or SM_PHY and its not a dinoflag group.
  *
  *
  *	Nutrient limitation allows for N or Si limitation, also calculate uptake of NO3,
@@ -233,18 +242,6 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	}
 }
 
-/*
- NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]] = PSgrowth - PSlysis - bm->INVERT_PREYeaten[PSinv_id];
-
- bm->DebugFluxInfo[PSguild_id][gain_id] = PSgrowth;
- bm->DebugFluxInfo[PSguild_id][loss_id] = PSlysis - bm->INVERT_PREYeaten[PSinv_id];
-
- NETFLUX[Diatom_N_i] = - PLmortality - bm->INVERT_PREYeaten[PLinv_id];
- NETFLUX[Diatom_S_i] = - (PLmortality + bm->INVERT_PREYeaten[PLinv_id]) * X_SiN;
-
- bm->DebugFluxInfo[PLguild_id][loss_id] = PLmortality + bm->INVERT_PREYeaten[PLinv_id];
-
- */
 /***************************************************************************//*
  *
  *
@@ -331,10 +328,8 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	int processGuild = guild;
 	double DL_DRSplit = FDL_wc;
 	int feed_while_spawn = 1;
-	//	int    globalEaten = TRUE;
 	int sp;
 	double avail_fishfood = 0;
-	//double		grazeFISH = 0.0;
 	int spawn_now = 0;
 	double PB_scale = p_PBwc;
 	double BB_scale = 0.0;
@@ -659,19 +654,6 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	return TRUE;
 }
 
-/*
- *  NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]] = ZSgrowth - ZSmortality - bm->INVERT_PREYeaten[ZSinv_id];
-
- bm->DebugFluxInfo[ZSguild_id][gain_id] = ZSgrowth;
- bm->DebugFluxInfo[ZSguild_id][loss_id] = ZSmortality - bm->INVERT_PREYeaten[ZSinv_id];
-
- NETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]] = ZLgrowth - ZLmortality - ZLdead
- - bm->INVERT_PREYeaten[ZLinv_id];
-
- bm->DebugFluxInfo[ZLguild_id][gain_id] = ZLgrowth;
- bm->DebugFluxInfo[ZLguild_id][loss_id] = ZLmortality + ZLdead + bm->INVERT_PREYeaten[ZLinv_id];
-
- */
 /***************************************************************************//*
  *
  *

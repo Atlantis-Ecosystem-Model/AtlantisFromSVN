@@ -1,6 +1,7 @@
 /*******************************************************************//**
 \file
 \brief Functions to load parameters from the biology input file.
+\ingroup atecology
 
     File:			atbiolParamIO.c
 

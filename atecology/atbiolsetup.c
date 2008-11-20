@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for running the setup of ecological models
+\ingroup atecology
 
     File:		atbiolsetup.c
 	Created:	21/9/2004
@@ -244,13 +245,6 @@ void postLoadArrayAllocation(MSEBoxModel *bm);
 void allocatePoprations(MSEBoxModel *bm);
 void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr);
 void SetupInvade(MSEBoxModel *bm);
-
-/**********************************************************************
-Global data
-*/
-
-double  *local_Pool, *Netflux;
-
 
 /********************************************************************//**
 Initialisation.
@@ -1413,8 +1407,8 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		/* set flag values in wc and sm tracers */
 		sprintf(Varname[id].name, "%s %s", trnamelist[ij].name, "in wc");
 
-		//if(verbose > 1)
-		//	fprintf(llogfp, "Found %s, %d\n", Varname[id].name, id);
+		if(verbose > 1)
+			fprintf(llogfp, "Found %s, %d\n", Varname[id].name, id);
 
 		printf( "Found %s, %d\n", Varname[id].name, id);
 
@@ -1454,8 +1448,8 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		sprintf(Varname[id+2*numwcvar].name, "%s %s", epinamelist[ij].name, "in epi");
 
-		//if(verbose > 1)
-		//	fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar].name);
+		if(verbose > 1)
+			fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar].name);
 
         printf("Found %s, %d\n", Varname[id+2*numwcvar].name, id);
 
@@ -1763,9 +1757,9 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 			}
 
 
-			//if(verbose > 1)
+			/*//if(verbose > 1)
 			//	fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, bm->spNAME[guild], Activeflag[id], id);
-		}
+*/		}
 	}
 
 	/* Then epibenthic variables */
@@ -4034,10 +4028,7 @@ void freeEcology(MSEBoxModel *bm)
 
 	d_free1d(Ylocal);
 	d_free1d(DYlocal);
-	d_free1d(local_Pool);
-	d_free1d(Netflux);
 	d_free2d(VERTabund_check);
-	//d_free2d(VERTdead);
 	d_free2d(VERTembryo);
 	d_free2d(VERTembryoOld);
 	d_free2d(VERTfoodAnim);
@@ -4333,8 +4324,6 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	DiagActiveflag = (int *)i_alloc1d(totalNumberDiagVars);
 	Ylocal = (double *)d_alloc1d(totalNumberVars);
 	DYlocal = (double *)d_alloc1d(totalNumberVars);
-	local_Pool = (double *)d_alloc1d(totalNumberVars);
-	Netflux = (double *)d_alloc1d(totalNumberVars);
 
     em->localTracer = (double *)d_alloc1d(2*numwcvar+numepivar);
     em->tracerFlux = (double *)d_alloc1d(2*numwcvar+numepivar);

@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for handling diagnostic printouts
+\ingroup atecology
 
    File:	atfluxbreakdown.c
    Author:	Beth Fulton

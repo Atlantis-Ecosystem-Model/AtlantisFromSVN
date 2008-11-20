@@ -3,6 +3,7 @@
 \brief The main routine calls a subroutine biology(...) with a pointer pBox
  to a C structure Box, which is defined in boxm.h.
  All tracer data are saved in the structure Box.
+ \ingroup atecology
 
     File:		atbiology.c
 	Created:	21/9/2004
@@ -188,12 +189,6 @@ Light							IRR	W m-2
 #include "attime.h"
 #include "atbiology.h"
 
-
-/**********************************************************************
-Global data
-*/
-
-extern double  *local_Pool, *Netflux;
 
 /**************************************************************************//**
  *

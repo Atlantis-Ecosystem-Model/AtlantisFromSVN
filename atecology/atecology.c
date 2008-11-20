@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for the main ecological subroutines
+\ingroup atecology
 
    File:	atecology.c
    Author:	Beth Fulton

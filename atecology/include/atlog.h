@@ -1,4 +1,4 @@
-/*
+/**
  *   atlog.h is a header file for lognormal distributions in south east ecological models
  *   Author: Beth Fulton
  *   CSIRO Marine Laboratories,  2003
