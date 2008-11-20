@@ -1,3 +1,13 @@
+/**
+ * \brief The biology util functions.
+ * \ingroup atecology
+ *
+ *
+ *
+ *
+ *
+ *
+ */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -9,16 +19,23 @@
 #include "atecologyModule.h"
 
 
-
+/**
+ * \brief Initialise the invertProps and processProps
+ * for the given functional group.
+ *
+ * This is called for each invertebrate in the model
+ * at the start of WaterColumnBox, SedimentBox and EpibenthicBox.
+ *
+ *
+ *
+ */
 void InitInvertProperties(MSEBoxModel *bm, int guild){
 
 	int cohort;
 
     /* Primary Production Properties */
 	FunctGroupArray[guild].invertProps->chl = 0.0;
-
 	FunctGroupArray[guild].invertProps->hN = 0.0;
-	//FunctGroupArray[guild].invertProps->lysis = 0.0;
 	FunctGroupArray[guild].invertProps->maxPhagotrophy = 0.0;
 
 	FunctGroupArray[guild].invertProps->uptakeFe = 0.0;
@@ -44,7 +61,6 @@ void InitInvertProperties(MSEBoxModel *bm, int guild){
     FunctGroupArray[guild].invertProps->prodnDL = 0.0;
     FunctGroupArray[guild].invertProps->prodnDR  = 0.0;
 	FunctGroupArray[guild].invertProps->transDR = 0.0;
-	//FunctGroupArray[guild].invertProps->BGgrazeSed = 0.0;
 }
 
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
@@ -74,7 +90,7 @@ int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 }
 
 /**
- *  Get initial values for vertebrate vectors
+ *  \brief Get initial values for vertebrate vectors
  *
  *
  */
@@ -82,12 +98,9 @@ void setInitalVertVectors(MSEBoxModel *bm)
 {
     int fgIndex, cohort;
 
-    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
-    {
-        if(FunctGroupArray[fgIndex].isVertebrate == TRUE)
-        {
-            for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
-            {
+    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+        if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
+            for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
                 VERTinfo[fgIndex][cohort][SN_id] = em->localTracer[FunctGroupArray[fgIndex].structNTracers[cohort]];
                 VERTinfo[fgIndex][cohort][RN_id] = em->localTracer[FunctGroupArray[fgIndex].resNTracers[cohort]];
                 VERTinfo[fgIndex][cohort][DEN_id] = em->localTracer[FunctGroupArray[fgIndex].NumsTracers[cohort]];

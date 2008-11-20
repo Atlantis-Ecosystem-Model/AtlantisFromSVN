@@ -2,6 +2,7 @@
 \file
 \brief  This file contains functions that are used to insert token strings into a hash table before a
 		parameter group is loaded from the biology input file.
+\ingroup atecology
 
     File:           atbiolIOCheck.h
 
@@ -272,7 +273,7 @@ hash *addpSPageeatCheck(MSEBoxModel *bm) {
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addpSPageeatCheck");
     return hash_fp;
 }
-/**************************************************************************//** 
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_C_SPVERT parameter tag data.
  *
  *****************************************************************************/
@@ -296,7 +297,7 @@ hash *addC_spVERTCheck(MSEBoxModel *bm) {
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addStockStructCheck");
     return hash_fp;
 }
-/**************************************************************************//** 
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_MUM_SPVERT parameter tag data.
  *
  ****************************************************************************/
@@ -376,7 +377,7 @@ hash *addMS_SBCheck(MSEBoxModel *bm) {
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addMS_SBCheck");
     return hash_fp;
 }
-/**************************************************************************//** 
+/**************************************************************************//**
  *	\brief Insert checks for the FLAG_MS_FD parameter tag data.
  *
  ****************************************************************************/
@@ -503,8 +504,8 @@ hash *addMigIOBoxCheck(MSEBoxModel *bm) {
         at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHT2ad");
     }
     if (bm->SP_prms[WHB_id][flag_id] == TRUE) {
-        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHB2juv"); 
-        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHB2ad"); 
+        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHB2juv");
+        at_buildArrayStruct(ecolArrayStrings, &ecolArrayHashIndex, "MigIOBox_WHB2ad");
     }
 
     at_addToHash(ecolArrayStrings, ecolArrayHashSize, ecolArrayHashIndex, hash_fp, "addMigIOBoxCheck");

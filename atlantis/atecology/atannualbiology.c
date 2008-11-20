@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Biological processes that need to be reset at start of each year
+\ingroup atecology
 
     File:		atannualbiology.c
 	Created:	5/10/2005
@@ -47,13 +48,15 @@
  *	This routine resets any annual biological processes (done 1st day of the year)
  *	It is called by main() in the transport module.
  *
- *	For each active vertebrate and imgrating invert:
- *	Find the spawning date
- *	Find start and end dates of recruitment and the recruitment period.
- *	Populate the MigrateAway and MigrateReturn arrays.
- *	Inputs :
- *	double	t     :  current time  (seconds)
- *	double  dt    :  time range
+ *	For each active vertebrate and immigrating invert:<br>
+ *	<ul>
+ *	<li>Find the spawning date</li>
+ *	<li>Find start and end dates of recruitment and the recruitment period.</li>
+ *	<li>Populate the MigrateAway and MigrateReturn arrays.</li>
+ *	</ul>
+ *	@param t  current time  (seconds)
+ *	@param dt time range
+ *	@param llogfp The model log file
  *
  *  Outputs :
  *  New spawning and migration times

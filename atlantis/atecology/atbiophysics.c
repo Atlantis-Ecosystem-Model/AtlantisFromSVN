@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for running the environmental conditions (light, temperature etc)
+\ingroup atecology
 
 	File:		atbiophysics.c
 	Created:	5/10/2005

@@ -1,13 +1,15 @@
 /**************************************************************************//**
 \file
+\brief:	Contains routines that are used to set up the tracer arrays before the
+initial values are read in.
+\ingroup atecology
 
     File:		atBuildTracer.c
 	Created:	26/5/2008
 	Author:		Bec Gorton,   CSIRO Marine Laboratories,  2008
 				Based on work by Beth Fulton.
 
-	\brief:	Contains routines that are used to set up the tracer arrays
-				before the initial values are read in.
+
 
 
     Revisions: 	14-06-3008 Bec Gorton

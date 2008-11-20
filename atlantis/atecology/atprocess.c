@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for process subroutines for south east ecological model
+ingroup atecology
 
    File:	atprocess.c
    Author:	Beth Fulton

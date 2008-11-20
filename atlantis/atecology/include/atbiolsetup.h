@@ -1,4 +1,4 @@
-/*
+/**
  *   atbiolsetup.h is a header file for parameter array read in information
  *   for the  ecological module in south east study
  *

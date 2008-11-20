@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Routines dealing with point sources/sinks for use by numerical models
+\ingroup atecology
 
     File:           pointsourcesink.c
 

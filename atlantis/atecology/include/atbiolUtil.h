@@ -1,3 +1,12 @@
+/**
+ *	\file Biology utility function definitions
+ *
+ *
+ *
+ *
+ *
+ */
+
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 
 void setInitalVertVectors(MSEBoxModel *bm);

@@ -1,7 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for running the movement routines in south east.
-
+\ingroup atecology
     File:		atmovement.c
 	Created:	21/9/2004
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004

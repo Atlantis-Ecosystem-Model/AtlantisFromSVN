@@ -1,4 +1,4 @@
-/*
+/**
  *   atbiology.h is a header file of ecological module in south east Study
  *
  *   Author: Beth Fulton
@@ -45,10 +45,10 @@
  *				13/7/2005 Added readkeyprm_darray_checked() and extended readValue()
  *					so that knows what data is expected so that can check on readin
  *					for obvious parameter errors
- * 
+ *
  *				16/04/2008 Bec Gorton
  * 				Removed the tracers from this file and moved them into atTracer.h
- *	
+ *
  *				18/05/2008 Bec Gorton
  *				Changed the Name char array from 30 to 50 to fix issues with tracer names over writing
  *				each other.
@@ -143,11 +143,11 @@ int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num;
 Model  Parameters
 */
 
-double  
+double
 	KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,
-	Fben_den, FDL_wc, 
+	Fben_den, FDL_wc,
 	MB_wc, mL_DF_T15, KN_BB,
-	FDL_benth, 
+	FDL_benth,
 	mS_MA_T15, mS_SG_T15,
 	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
 	recover_span, recover_trigger, recover_subseq, lognorm_mu, KLP_tuna, p_lineWHS,
@@ -168,11 +168,11 @@ double
 	XPB_DL, XPB_DR, XBB_DL, XBB_DR,
 	k_PB, k_BB,
 	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, BBdamp, BBthresh, KLP_BMS, KUP_BMS,
-	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, E_CEP, 
+	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, E_CEP,
 	k_pattern, k_patches, Bmaxdepth, Bmindepth, k_roc_food,
 	q_FC_CEP, q_FC_BMD, q_FC_BFD, k_refDL, k_refDR, k_refsDL,
 	hO_BFF, hO_BFF, KO2_BFF, KO2LIM_BFF,
-	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF,  
+	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF,
 	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KL_PWN, KU_PWN, E_PWN, mL_jPWN_T15,  mQ_jPWN_T15, mQ_BG_T15;
 
 
@@ -220,7 +220,7 @@ void  setEpibenIndex(MSEBoxModel *pbm, FILE *llogfp);
 void  setFisheriesStatIndex(MSEBoxModel* pbm, FILE *llogfp);
 void  setTracerIndex(MSEBoxModel *pbm, FILE *llogfp);
 
-/*  For main biology code and daily migration code */        
+/*  For main biology code and daily migration code */
 void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp);
 
 void  BioActive(MSEBoxModel *bm, FILE *llogfp);
@@ -236,22 +236,22 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double d
 void  WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
 void  EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
 
-void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep, 
+void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
         int nz, double tracerValue, double *dead, double *globalDead, double divideValue, double multValue);
-void setFStat(MSEBoxModel *bm, double *FstatPool, int fgIndex); 
-double getAreaHab(MSEBoxModel *bm, int guild, int cohot);       
-        
+void setFStat(MSEBoxModel *bm, double *FstatPool, int fgIndex);
+double getAreaHab(MSEBoxModel *bm, int guild, int cohot);
+
 /* Vertebrate prototypes */
 void  Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *availcatch, double ***SP, FILE *llogfp);
 void  Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht);
 void  Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
 void  Fish_respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double Dens, double *respire);
-void  Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, 
+void  Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
                                int totaldeep, int nz, FILE *llogfp);
-                               
+
 void  Vertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, int maxdeep, int totaldeep, int nz,
                              FILE *llogfp);
-                                                            
+
 void  Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availcatch,
 							 double grazedcatch, double ***SP, FILE *llogfp);
 void  Partition_wgt(int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp);
