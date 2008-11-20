@@ -579,12 +579,10 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 	/* Start with grazing on bacteria - in m-3 */
 	SPgrazePB = (spGRAZEinfo[DLinv_id] * bact_DL / (DL + small)
 		+ spGRAZEinfo[DRinv_id] * bact_DR / (DR + small)) * PB_scale;
-
-
 	SPgrazeBB = (spGRAZEinfo[DLsedinv_id] * sedbact_DL / (DLsed + small)
 		+ spGRAZEinfo[DRsedinv_id] * sedbact_DR / (DRsed + small)) * BB_scale;
 
-    FunctGroupArray[guild].processProps[cohort].GrazeLive += SPgrazePB + SPgrazeBB;
+	FunctGroupArray[guild].processProps[cohort].GrazeLive += SPgrazePB + SPgrazeBB;
 
 	/* Do mortality */
 	SPmort = (mL_SP + mQ_SP * SP) * SP;

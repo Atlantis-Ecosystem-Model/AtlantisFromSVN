@@ -36,7 +36,6 @@ void InitInvertProperties(MSEBoxModel *bm, int guild){
         FunctGroupArray[guild].processProps[cohort].growth= 0.0;
         FunctGroupArray[guild].processProps[cohort].mortality= 0.0;
         FunctGroupArray[guild].processProps[cohort].grazing= 0.0;
-
         FunctGroupArray[guild].processProps[cohort].lysis = 0.0;
     }
 

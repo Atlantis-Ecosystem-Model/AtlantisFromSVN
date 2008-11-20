@@ -1,7 +1,8 @@
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 
 void setInitalVertVectors(MSEBoxModel *bm);
-
+void freeTracerArray(MSEBoxModel *bm);
+void freeEpiTracerArray(MSEBoxModel *bm);
 void buildTracerArray(MSEBoxModel *bm);
 void buildDdiagnamelist(MSEBoxModel *bm);
 void buildEPInameList(MSEBoxModel *bm);
@@ -10,13 +11,13 @@ void InitInvertProperties(MSEBoxModel *bm, int guild);
 void setEcologyFunctionPointers(MSEBoxModel *bm);
 void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp);
 
-                 
+
 /* The biological process and change of equation function declarations */
-int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);         
+int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 
-int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);   
-int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);     
+int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
+int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 
 int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 int DinoFlagChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
@@ -33,6 +34,6 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 double *getTracerArray(MSEBoxModel *bm, int processType);
 double getAreaHab(MSEBoxModel *bm, int guild, int cohort);
 
-void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep, 
+void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
         int nz, double tracerValue, double *dead, double *globalDead, double divideValue, double multValue);
-        
+

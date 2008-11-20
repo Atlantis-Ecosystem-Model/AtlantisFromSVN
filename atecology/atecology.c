@@ -383,12 +383,14 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
 
 	em->PB_DL = 0.0;
 	em->PB_DR = 0.0;
-
+	em->BB_DL = 0.0;
+	em->BB_DR = 0.0;
     if(verbose > 1)
         fprintf(llogfp,"Water column processes running now (it_count = %d), t = %e\n", it_count, bm->dayt);
 
 	/* Initialise the arrays */
 	initialiseEcologyArrays(bm, wc_id, it_count);
+
 
 /*******************************************************************************
 Get initial values for fish vectors
@@ -698,6 +700,7 @@ the sediment
                 }
 	}
 
+
     /** Dinoflagellates **/
     guild = DFguild_id;
 	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
@@ -716,7 +719,6 @@ zooplankton, which feed on only one food type:
     /** Small zooplankton **/
     guild = ZSguild_id;
     FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
-
 /**
 Mesozooplankton. These feed on large phytoplankton, PL.
 **/
@@ -771,7 +773,6 @@ Cephalopods (squid)
             bm->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][loss_id] += dead[guild][cohort];
         }
 
-
 //
 //		em->tracerFlux[FunctGroupArray[CEPguild_id].totNTracers[0]] += -dead[CEPguild_id][juv_id];
 //		em->tracerFlux[FunctGroupArray[CEPguild_id].totNTracers[1]] += -dead[CEPguild_id][adult_id];
@@ -816,6 +817,7 @@ Prawns
 
         }
 
+
 //		bm->DebugFluxInfo[PWNguild_id][loss_id] += dead[PWNguild_id][adult_id];
 //		bm->DebugFluxInfo[jPWNguild_id][loss_id] += dead[PWNguild_id][juv_id];
 //
@@ -846,6 +848,7 @@ cohorts calling Vertebrate_Activities()
                     TotVERT, PREYinfo, GRAZEinfo, VERTinfo);
 
         }
+
     }
 
 /**
@@ -963,6 +966,7 @@ Reconcile global consumption, and detritus and nutrient flows for adaptive times
         }
     }
 
+
 /*******************************************************************************************
 The equations for rate of change are therefore:
 
@@ -1008,7 +1012,9 @@ Pelagic attached bacteria in the water column
 /**
 Ammonium in water column
 **/
-    em->tracerFlux[NH3_i] = DONremin + DLremin + DRremin + FunctGroupArray[PBguild_id].invertProps->releaseNH - FunctGroupArray[PBguild_id].invertProps->nitrif
+    em->tracerFlux[NH3_i] = DONremin + DLremin + DRremin
+		+ FunctGroupArray[PBguild_id].invertProps->releaseNH
+		- FunctGroupArray[PBguild_id].invertProps->nitrif
         + bm->NutsProd[wc_id][NH_id] - bm->NutsLost[wc_id][NH_id];
 
     bm->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostNH_id] = DONremin + DLremin + DRremin + FunctGroupArray[PBguild_id].invertProps->releaseNH - FunctGroupArray[PBguild_id].invertProps->nitrif;
@@ -2252,8 +2258,6 @@ Diagnostic variables and ecological indicators
        }
 
        wcFlux = wcFlux1 + wcFlux2 + wcFlux3 - wcFishing;
-
-     //  printf("Flux_tol = %e\n",Flux_tol);
 
        if (fabs(wcFlux) > Flux_tol){
             /* Figure out the culprit */
@@ -3593,6 +3597,7 @@ Small phytoplankton in the water column
 /**
 Small phytoplankton in the sediment
 **/
+
 	em->sedFlux[FunctGroupArray[PSguild_id].totNTracers[0]] += - FunctGroupArray[PSguild_id].invertProps->BGgrazeSed;
 
 	bm->DebugFluxInfo[PSguild_id][loss_id] += FunctGroupArray[PSguild_id].invertProps->BGgrazeSed;
@@ -4408,7 +4413,11 @@ Diagnostic variables
 			fished_chrt = (FunctGroupArray[guild].numCohorts/2);
 
             /* For use in pseudo M estimate */
-            bm->calcMnum[guild][expect_id] += (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
+			if(FunctGroupArray[guild].isPrey == TRUE)
+				bm->calcMnum[guild][expect_id] += (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
+			else
+				bm->calcMnum[guild][expect_id] += (FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
+
 		}
 
 	}
@@ -4495,8 +4504,6 @@ Diagnostic variables and ecological indicators
 			+ em->sedFlux[FunctGroupArray[DLguild_id].totNTracers[0]] + em->sedFlux[FunctGroupArray[DCguild_id].totNTracers[0]]
 			+ (em->sedFlux[NH3_i]+ em->sedFlux[NO3_i] + em->sedFlux[DON_i] ) * sporosity
 			+ em->sedFlux[FunctGroupArray[DRguild_id].totNTracers[0]] + em->sedFlux[Denitrification_i];
-
-		//epiFlux1 = em->epiFlux[Seagrass_N_i] + em->epiFlux[Macroalgae_N_i];
 
 
 

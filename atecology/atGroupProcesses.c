@@ -531,6 +531,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 					+= FunctGroupArray[processGuild].invertProps->prodnDL;
 			bm->DetritusProd[wc_id][DRdet_id]
 					+= FunctGroupArray[processGuild].invertProps->prodnDR;
+
 			bm->NutsProd[wc_id][NH_id]
 					+= FunctGroupArray[processGuild].invertProps->releaseNH;
 
@@ -1420,13 +1421,10 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	double depth_scalar;
 	int flag_sp, active_sp, predcase_sp;
 	double avail_BB = 0.0, avail_PS = 0.0, avail_DF = 0.0, avail_PL = 0.0;
-	double BGgrazePSsed = 0.0, BGgrazeDFsed = 0.0, BGgrazePLsed = 0.0;
 	double biomass, eatBiomass;
 	double hO_SP;
-	double BB = em->localSed[FunctGroupArray[BBguild_id].totNTracers[0]];
 	double BD = em->localSed[FunctGroupArray[BDguild_id].totNTracers[0]];
 	double BC = em->localSed[FunctGroupArray[BCguild_id].totNTracers[0]];
-	double Crwd_Effect = 1.0;
 	double O2 = em->localTracer[Oxygen_i];
 	double BO = em->localSed[FunctGroupArray[BOguild_id].totNTracers[0]];
 	double DL = em->localTracer[FunctGroupArray[DLguild_id].totNTracers[0]];
@@ -1435,13 +1433,10 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	double DLsed = em->localSed[FunctGroupArray[DLguild_id].totNTracers[0]];
 	double DRsed = em->localSed[FunctGroupArray[DRguild_id].totNTracers[0]];
 	double sDLscale = min(1,k_refsDL/(DLsed+small));
-	double sDCscale = 1.0;
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
 	int sp;
-	double avail_fishfood, grazeFISH;
-	double E2_sp = bm->SP_prms[guild][E1_id];
 	double PLsed = em->localSed[FunctGroupArray[PLguild_id].totNTracers[0]];
 	double PSsed = em->localSed[FunctGroupArray[PSguild_id].totNTracers[0]];
 	double DFsed = em->localSed[FunctGroupArray[DFguild_id].totNTracers[0]];
@@ -1572,9 +1567,9 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 						- GRAZEinfo[DRsedinv_id];
 
 	} else {
-		BGgrazePSsed = 0.0;
-		BGgrazeDFsed = 0.0;
-		BGgrazePLsed = 0.0;
+		FunctGroupArray[PSguild_id].invertProps->BGgrazeSed = 0.0;
+		FunctGroupArray[DFguild_id].invertProps->BGgrazeSed = 0.0;
+		FunctGroupArray[PLguild_id].invertProps->BGgrazeSed = 0.0;
 	}
 	if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart
 			&& bm->dayt < bm->checkstop) {

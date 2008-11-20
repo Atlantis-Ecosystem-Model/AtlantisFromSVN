@@ -379,6 +379,7 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 			i_free1d(FunctGroupArray[i].EatTracers);
 			i_free1d(FunctGroupArray[i].CatchTracers);
 			i_free1d(FunctGroupArray[i].DiscardTracers);
+			i_free1d(FunctGroupArray[i].totNTracers);
 		}
 		else{
 			i_free1d(FunctGroupArray[i].totNTracers);
@@ -387,7 +388,8 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 //            printf("freeing %s invertProps\n", bm->spNAME[i]);
 			free(FunctGroupArray[i].invertProps);
 		}
-        free(FunctGroupArray[i].processProps);
+		free(FunctGroupArray[i].processProps);
+        d_free2d(FunctGroupArray[i].speciesParams);
 	}
 
 	free(FunctGroupArray);
