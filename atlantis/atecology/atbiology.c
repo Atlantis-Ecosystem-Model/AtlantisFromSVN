@@ -404,7 +404,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 		if need be determine depth specific biological parameters */
 		cell_depth = cell_depth - pBox->dz[0];
 		if(numwclayer > 1)
-			ParameterQ10(bm,pBox,bm->dayt,numwclayer,current_depth,bm->current_layer,midpoint,sed_id,llogfp);
+			ParameterQ10(bm,pBox,bm->dayt,numwclayer,current_depth,0,midpoint,sed_id,llogfp);
 
 		/* From the second top cell to the last cell */
 		for(ij=pBox->sm.topk+1; ij<numsmlayer; ij++){
@@ -617,6 +617,10 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 	/* Check integration results */
     del = RelTol/ *dtsz;
     max_del = del;
+    maxTracer_del = max_del;
+    maxSed_del = max_del;
+    maxEpi_del = max_del;
+
 
 	if(doWC == TRUE){
 		/* Get the max change in the tracer variables */
@@ -772,6 +776,7 @@ void setTracerArray(MSEBoxModel *bm)
 			em->localTracer[i] = 0.0;
 		else
 			em->localTracer[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
+
 		em->tracerFlux[i] = 0;
     }
 }

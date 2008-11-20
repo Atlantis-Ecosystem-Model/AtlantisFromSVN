@@ -4017,15 +4017,20 @@ void freeEcology(MSEBoxModel *bm)
     d_free1d(em->localFish);
     d_free1d(em->fishFlux);
 
+    freeTracerArray(bm);
+    freeEpiTracerArray(bm);
+
 	i_free1d(Fluxflag);
    	i_free1d(Tolflag);
 	i_free1d(Bioflag);
 
 	i_free1d(Activeflag);
 	i_free1d(DiagFluxflag);
+
 	i_free1d(DiagTolflag);
 	i_free1d(DiagBioflag);
 	i_free1d(DiagActiveflag);
+
 
 	d_free1d(Ylocal);
 	d_free1d(DYlocal);

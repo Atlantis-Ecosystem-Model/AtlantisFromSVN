@@ -1,21 +1,21 @@
 /*******************************************************************//**
-\file 
+\file
 \brief Functions to load parameters from the biology input file.
 
     File:			atbiolParamIO.c
 
     Purpose:        Functions to load parameters from the biology input file.
 
-    Revisions:      
-	
+    Revisions:
+
 	20/05/2008 Bec Gorton
 
-	Made sure each function prints its name if the species index is not found. 
+	Made sure each function prints its name if the species index is not found.
 	Also deleted getMoveSpeciesFG() as its no longer needed.
 
 	20-07-2008 Bec Gorton
 
-	Split the MIGRATEIO flag into seperate tags so that these values are 
+	Split the MIGRATEIO flag into seperate tags so that these values are
 	printed as seperate groups in the database output file that will be
 	used to load the model data into the database.
 
@@ -44,10 +44,7 @@ int ecolParamIndex  = 0;
 int ecolNumParams;
 
 void ecol_setUpTagStruct(void) {
-    char *str;
     int size;
-
-    str = (char *)malloc(sizeof(char) * 5000);
 
     // Work out how many regular expressions there will be.
     size = numEcologyParams + numSpeciesParams;
@@ -214,7 +211,7 @@ void distribVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     readArray(&values, bm->nbox, valueStr, fp, probability_check, str);
     for (b=0; b<bm->nbox; b++)
         bm->distrib[b][index][adult][speciesIndex] = values[b];
-    
+
     // Free allocated memory
     free(values);
 }
@@ -279,16 +276,16 @@ void stock_structFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) 
     *strPtr = '\0';
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
-    if (speciesIndex == -1) 
+    if (speciesIndex == -1)
         quit("stock_structFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     if (strstr(str, "vert") != NULL) {
         readArray(&values, bm->wcnz, valueStr, fp, integer_check, str);
-        for (b=0; b<bm->wcnz; b++) 
+        for (b=0; b<bm->wcnz; b++)
             bm->v_stock_struct[b][speciesIndex] = (int)values[b];
     } else {
         readArray(&values, bm->nbox, valueStr, fp, integer_check, str);
-        for (b=0; b<bm->nbox; b++) 
+        for (b=0; b<bm->nbox; b++)
             bm->stock_struct[b][speciesIndex] = (int)values[b];
     }
 
@@ -319,7 +316,7 @@ void ageDietAvailFuntion(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     speciesStr = tempStr + strlen(tempStr) - 3;
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
-    if (speciesIndex == -1) 
+    if (speciesIndex == -1)
         quit("ageDietAvailFuntion - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     *speciesStr = '\0';
@@ -377,12 +374,12 @@ void spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     speciesStr++;
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
-    if (speciesIndex == -1) 
+    if (speciesIndex == -1)
         quit("spVERTFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     readArray(&values, bm->K_num_cohorts, valueStr, fp, no_checking, str);
 
-    for (b=0; b<bm->K_num_cohorts; b++) 
+    for (b=0; b<bm->K_num_cohorts; b++)
         bm->C_spVERT[speciesIndex][b] = values[b];
 
     // Free allocated memory
@@ -415,7 +412,7 @@ void mum_spVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
         quit("mum_spVERTFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     readArray(&values, bm->K_num_cohorts, valueStr, fp, no_checking, str);
-    for (b=0; b<bm->K_num_cohorts; b++) 
+    for (b=0; b<bm->K_num_cohorts; b++)
         bm->mum_spVERT[speciesIndex][b] = values[b];
 
     // Free allocated memory
@@ -786,9 +783,9 @@ void habitatFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 }
 
 /**************************************************************************//**
- *																			
- *	\brief Routine to readin the pre-existing age distributions from the 
- *	biol.prm file. This can't be done in the initial read as the number of 
+ *
+ *	\brief Routine to readin the pre-existing age distributions from the
+ *	biol.prm file. This can't be done in the initial read as the number of
  *	stocks per group isn't finalised at that point.
  *
  *****************************************************************************/
@@ -830,7 +827,7 @@ void popratioStockFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
             readArray(&values, counter, valueStr, fp, proportion_check, str);
 
-            for (b=0; b<counter; b++) 
+            for (b=0; b<counter; b++)
                 readinpopratio[ageIndex-1][speciesIndex][vertIndex-1][b] = values[b];
 
             // Free allocated memory
@@ -840,7 +837,7 @@ void popratioStockFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 }
 
 /**************************************************************************//**
- *	
+ *
  *
  *
  *****************************************************************************/
@@ -880,7 +877,7 @@ void KDENRFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 }
 
 /**************************************************************************//**
- *	
+ *
  *
  *
  *****************************************************************************/
@@ -915,7 +912,7 @@ void pSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
 }
 
 /**************************************************************************//**
- *	
+ *
  *
  *
  *****************************************************************************/
@@ -928,13 +925,13 @@ void recSTOCKFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     speciesStr++;
 
     speciesIndex = getSpeciesIndex(bm, speciesStr);
-    if (speciesIndex == -1) 
+    if (speciesIndex == -1)
         quit("recSTOCKFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 
     mstock = (int)bm->SP_prms[speciesIndex][numstock_id];
     readArray(&values, mstock, valueStr, fp, no_checking, str);
 
-    for (b=0; b<mstock; b++) 
+    for (b=0; b<mstock; b++)
         recSTOCK[speciesIndex][b] = values[b];
 
     // Free allocated memory

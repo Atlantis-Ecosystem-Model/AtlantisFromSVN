@@ -214,6 +214,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	about accidently calling a box that isn't in the geometry being used. */
 	midpoint = bm->boxes[1].inside.y;
 
+	printf("calling from movement\n");
 	ParameterQ10(bm,&bm->boxes[1],ldayt,1,0,bm->boxes[1].nz-1,midpoint,wc_id,llogfp);
 
 	day_part = bm->flagday;   // 1 = day time, 0 = night time

@@ -1,15 +1,15 @@
 /**************************************************************************//**
-\file 
+\file
 \brief C file for running the environmental conditions (light, temperature etc)
-	
-	File:		atbiophysics.c 
+
+	File:		atbiophysics.c
 	Created:	5/10/2005
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2005
 				Based on work by Ouyang and Fulton for Port Phillip Bay
 	Purpose:	C file for running the environmental conditions (light,
-				temperature etc) for use in the ecological models in south east. 
-    Note:  
-    Revisions: 	5/10/2005 Created from atbiology.c (moved biophysical routines 
+				temperature etc) for use in the ecological models in south east.
+    Note:
+    Revisions: 	5/10/2005 Created from atbiology.c (moved biophysical routines
 					to this file)
 
 **************************************************************************
@@ -61,7 +61,7 @@ Toothed whales                  WHT special
 Dugongs                         WDG special
 Prawns                          PWN mg N m-3
 Cephalopods                     CEP mg N m-3
-Gelatinous zooplankton			ZG	mg N m-3  
+Gelatinous zooplankton			ZG	mg N m-3
 Large carnivorous zooplankton	ZL	mg N m-3
 Mesozooplankton					ZM	mg N m-3
 Small zooplankton				ZS	mg N m-3
@@ -104,7 +104,7 @@ Light							IRR	W m-2
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
-  
+
 /**************************************************************************//**
  *
  *	\brief This subroutine calculates light intensity on surfaces of all
@@ -113,9 +113,9 @@ Light							IRR	W m-2
  *	Light falls off exponentially with depth.
  *	The light attenuation coefficient Kd is given by:
  *
- *	Kd = k_w + k_P * (PL + PS) + k_DON * DON + k_DL * (DL + DR) + k_IS	
+ *	Kd = k_w + k_P * (PL + PS) + k_DON * DON + k_DL * (DL + DR) + k_IS
  *
- *	In any given cell, with an upper light intensity Itop, and thickness dz, 
+ *	In any given cell, with an upper light intensity Itop, and thickness dz,
  *	the bottom light intensity is:
  *
  *	Ibot = Itop * exp(-Kd * dz)
@@ -129,9 +129,9 @@ Light							IRR	W m-2
  *****************************************************************************/
 void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 {
-	double  DepthBotm = 0;  /* Depth from water surface to the current cell bottom */ 
+	double  DepthBotm = 0;  /* Depth from water surface to the current cell bottom */
 	int     ij = 0;
-	double	*Y1 = 0;		/*Pointer to initial variables of a WC cell */ 
+	double	*Y1 = 0;		/*Pointer to initial variables of a WC cell */
 	double	Kd = 0;		/* Light Attenuation */
 	double  Io = 0;		/* Defult light depth - not used yet so set to zero */
 	double  dz = 0;			/* depth of a cell */
@@ -139,7 +139,7 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	double  MB = 0, PL = 0, PS = 0, DON = 0, DL = 0, DR = 0, DF = 0;
 	double totdepth = pBox->botz;
 	int	numwclayer = pBox->nz;		/* Number of cells in WC */
-	int	numsmlayer = pBox->sm.nz;	/* Number of cells in Sm */	
+	int	numsmlayer = pBox->sm.nz;	/* Number of cells in Sm */
 
 	double addepth = 0, adfactor = 0, derivative = 0, KI_PL_aint = 0, KI_PS_aint = 0, KI_MB_aint = 0,
 		KI_DF_aint = 0, ddepth = 0;
@@ -152,15 +152,15 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 
 /* 	Io and flagseason are global data */
 
-/*	Get light intensity on the surface of a box from transport module, 
-	or from a constant data Io.  
+/*	Get light intensity on the surface of a box from transport module,
+	or from a constant data Io.
  */
-	if (bm->flagseason == 1) 
+	if (bm->flagseason == 1)
 	   lighttop = pBox->swr;
 	else {
 		/* Default light level - FIX put this in if required by some one */
 		quit("No non-seasonal light options available as yet. Eitehr make the model seasonal (flagseason = 1 in biol.prm) or code in Io\n");
-		lighttop = Io;	
+		lighttop = Io;
 	}
 
 	if(!bm->flagday)
@@ -195,9 +195,9 @@ coastal k_w and open ocean k_w */
 
 		if(ij == numwclayer-1)
 			midwater_dz = DepthBotm / 2.0;
-		
+
 		if(bm->flaglight){
-/** 
+/**
 Optional - Light adaptation so that production is not so tightly bound
 irradiance and does capture algae's ability to adapt to a wide range of light
 conditions - adaptation calculated here.
@@ -242,7 +242,7 @@ conditions - adaptation calculated here.
 			break;
 		}
 
-		lighttop = lightbot;		
+		lighttop = lightbot;
 	}
 
 /* Save light intensity on surface of the first sediment cell. */
@@ -250,26 +250,26 @@ conditions - adaptation calculated here.
   	switch(bm->flaglightopt){
 	case light_orig:
 		lightbot = lightsurf*exp(-Kd*midwater_dz);
-	
-		/* For estuarine and deep water use the surface light levels, 
+
+		/* For estuarine and deep water use the surface light levels,
 		for the coastal water use the midwater light levels to reflect
 		fact some coastal reefs are in shallow enough water to recieve
 		some light. Thius is only really appropriate for use where
 		the shelf boxes are set quite deep with minimal layering */
-		
+
 		if(totdepth < k_w_cdepth)
 			Y1[Light_i] = max(small,lighttop);
 		else {
 			if(totdepth > k_w_depth)
 				Y1[Light_i] = max(small,lighttop);
 			else
-				Y1[Light_i] = max(small,lightbot);	
+				Y1[Light_i] = max(small,lightbot);
 		}
 		break;
 	case light_bott: /* Light from bottom of water column */
 		Y1[Light_i] = max(small,lightbot);
 		break;
-	case light_top: 
+	case light_top:
 	case light_mid:
 					/* Light at top of sediment (same as lightbot as
 					lighttop set = lightbot at end of watercolumn
@@ -280,7 +280,7 @@ conditions - adaptation calculated here.
 		quit("No such flaglightopt setting\n");
 		break;
 
-		assert((_finite(Y1[Light_i])));				
+		assert((_finite(Y1[Light_i])));
 	}
 
 	/* from the second sediment cell, LightIntensity is 0. */
@@ -293,7 +293,7 @@ conditions - adaptation calculated here.
 }
 
 /**************************************************************************//**
- *	\\brief Calculate O2depth 
+ *	\\brief Calculate O2depth
  *
  *	using
  *
@@ -305,11 +305,11 @@ conditions - adaptation calculated here.
 void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 {
 	int     ij = 0;
-	double  smLayerThick;	/* Thickness of sediment layer */ 
-	double	*Y1,			/* Pointer to initial variables of a water column cell */ 
-			*Y2;			/* Pointer to initial variables of a sediment cell */ 
+	double  smLayerThick;	/* Thickness of sediment layer */
+	double	*Y1,			/* Pointer to initial variables of a water column cell */
+			*Y2;			/* Pointer to initial variables of a sediment cell */
 	double  O2_bottomH2O = 0, O2_sed = 0, O2activity = 0, irrigenh = 0, turbenh = 0, newO2 = 0;
-	
+
 	if(verbose > 1)
 		printf("Oxygen levels are assessed\n");
 
@@ -353,11 +353,11 @@ void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 }
 
 /**************************************************************************//**
- *																			  
+ *
  *	\brief Calculate current temperature at current depth at curent time
  *
  *****************************************************************************/
-void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, 
+void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,
 						   int clayer, double midpoint, int flagmodel, double *ansH2Otemp, FILE *llogfp)
 {
 	int i = 0, now_change = 0, past_change = 0, checked_already = 0;
@@ -367,13 +367,14 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	double	*Y1;		/* Pointer to initial variables of a WC cell */
 
 	Y1 = (double*) pBox->tr[clayer];
+
 	checked_already = bm->checkedalready[pBox->n][clayer+flagmodel*bm->wcnz];
 	*ansH2Otemp = 15.0;
 
-	
+
 	if((bm->flagmodeltemp == 1) && !bm->flaghemisphere){
 		/* Determine sea surface temperature using linear regression
-		equations determined from CARS data. Assumes midpoint is 
+		equations determined from CARS data. Assumes midpoint is
 		the value in metres of the latitude (-ve metres as -ve latitude) */
 		if(cdepth < -250.0){
 			basetemp = 0.000005 * midpoint + 38.158;
@@ -388,7 +389,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 	if(!checked_already){		/* Only do calculations if haven't already */
 		/* If general change in average base temperature through time (gradual change) calculate
-		new levels here. Note don't need to correct end_date to seconds here as bm->dayt 
+		new levels here. Note don't need to correct end_date to seconds here as bm->dayt
 		is in days too */
 		if(bm->flagtempchange && (bm->dayt >= Tchange[0][start_id]) && (Tchange[0][start_id] != 0) ){
 			for(i=0; i<Tchange_max_num; i++){
@@ -405,7 +406,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 				TmultB = 1;
 			Tstart = Tchange[now_change][start_id];
 			Tperiod = Tchange[now_change][period_id] + small;
-			
+
 			if( end_date < bm->dayt ){
 				/* Change over */
 				T_scale = TmultA;
@@ -417,7 +418,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 				} else {
 					T_scale = TmultB - (TmultB - TmultA) * (bm->dayt - Tstart) / Tperiod;
 				}
-			} 
+			}
 
 			/* Correct for differential effects with depth */
 			T_scale *= Vmult;
@@ -435,7 +436,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		}
 
 		H2Otemp = surfH2Otemp;
-		
+
 		/* If need be determine correction for depth */
 		if(numwclayer > 1){
 			/* Shape of this depth temperature relationship is due to fitting trendline
@@ -450,7 +451,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		Y1[Temp_i] = H2Otemp;
 
 		/* Scale salinity to represent environmental change through time (gradual change).
-		Note don't need to correct end_date to seconds here as bm->dayt 
+		Note don't need to correct end_date to seconds here as bm->dayt
 		is in days too */
 
 		base_salt = Y1[Salinity_i];
@@ -470,7 +471,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 				SmultB = 1;
 			Sstart = Schange[now_change][start_id];
 			Speriod = Schange[now_change][period_id] + small;
-			
+
 			if( end_date < bm->dayt ){
 				/* Change over */
 				S_scale = SmultA;
@@ -482,7 +483,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 				} else {
 					S_scale = SmultB - (SmultB - SmultA) * (bm->dayt - Sstart) / Speriod;
 				}
-			} 
+			}
 
 			/* Correct for differential effects with depth */
 			S_scale *= Vmult;

@@ -314,6 +314,16 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
 			free ( values );
 		}
 	}
+
+	// Check that the all required tags have been found.
+	if (hash_pt != NULL) {
+		// now free up the hash table memory. Important or there will be a nasty memory leak.
+	//	free(hash_pt);
+		hash_destroy(hash_pt);
+
+		free(manageArrayStrings);
+	}
+
 }
 
 void read2DArrayFirst
@@ -1071,8 +1081,8 @@ void QchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     int check = no_checking;
     int counter;
 
-	/* TO DO - To allow for flexible q changes in different fisheries allow 
-	   Qchange be the number of changes per fishery and q_change be the rel 
+	/* TO DO - To allow for flexible q changes in different fisheries allow
+	   Qchange be the number of changes per fishery and q_change be the rel
 	   scalar for that particular fishery on the change multiplier
 	   e.g. mult = 10
 	   q_change for midwcCEP = 1, so end_result_mult = 10
