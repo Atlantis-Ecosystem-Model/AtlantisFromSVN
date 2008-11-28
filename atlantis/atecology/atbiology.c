@@ -461,8 +461,6 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 		current_layer_sed = ij;
 		sporosity = (double) pBox->sm.porosity[ij];
 
-		fprintf(llogfp, "sporosity = %.20e, box = %d,  layer = %d\n", sporosity, bm->current_box, bm->current_layer);
-
 
 		if(!bm->supplied_stress)
 			surf_stress = (double) pBox->stress / 1000.0;

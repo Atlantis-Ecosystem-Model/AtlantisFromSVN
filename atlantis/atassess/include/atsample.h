@@ -22,7 +22,7 @@
 					and definitions for the arrays needed in model minimisation routines
 
 					15/9/2004 added prototypes for Amoeba() and amotry(). Also added
-					"#define" definitions for alpha, beta and gamma
+					"#define" definitions for alpha, beta and gammaF
 
 					16/9/2004 added prototypes for BackCalc(), SolvePlus(),
 					SolveBack(), VPAFunkVal() and funk()

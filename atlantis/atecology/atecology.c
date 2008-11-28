@@ -2751,14 +2751,8 @@ Infaunal carnivores in the sediment
 /**
 Ammonium in sediment
 **/
-    fprintf(llogfp, "Remin = %.20e, Nitrification = %.20e, FunctGroupArray[BBguild_id].processProps[0].releaseNH = %.20e, bm->NutsProd[sed_id][NH_id] = %.20e, bm->NutsLost[sed_id][NH_id] = %.20e\n", Remin, Nitrification, FunctGroupArray[BBguild_id].invertProps->releaseNH, bm->NutsProd[sed_id][NH_id], bm->NutsLost[sed_id][NH_id]);
-
-
-
     em->sedFlux[NH3_i] =  Remin - Nitrification + FunctGroupArray[BBguild_id].invertProps->releaseNH
         + bm->NutsProd[sed_id][NH_id] - bm->NutsLost[sed_id][NH_id];
-
-    fprintf(llogfp, "WC - em->sedFlux[NH3_i] = %.20e\n", em->sedFlux[NH3_i]);
 
     bm->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostNHsed_id] = Remin - Nitrification + FunctGroupArray[BBguild_id].invertProps->releaseNH;
     bm->DebugInfo[bm->K_num_tot_sp+1][sed_id][DiagnostNHsed_id] = em->sedFlux[NH3_i];
@@ -4027,7 +4021,6 @@ Deep macrozoobenthos (epifaunal carnivores)
 /**
 Meiobenthos in the sediment
 **/
-		fprintf(llogfp, "FunctGroupArray[guild].processProps[0].preyEaten[sed_id] = %.20e\n",bm->INVERT_PREYeaten[BOinv_id]);
 
 		em->sedFlux[FunctGroupArray[BOguild_id].totNTracers[0]] += - bm->INVERT_PREYeaten[BOinv_id];
 
