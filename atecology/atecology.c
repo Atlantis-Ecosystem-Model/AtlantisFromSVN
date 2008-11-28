@@ -336,9 +336,6 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
       DR = 0, DON = 0, NH = 0, NO = 0, O2 = 0, IRR = 0, Si = 0, DSi = 0, jCEP = 0, aCEP = 0, CEP_biomass = 0,
       jPWN = 0, aPWN = 0, PWN_biomass = 0, Fe;
 
-  /* Define nutrient and primary producer names */
-  double chl_DF = 0;
-
   /* Define cephalopod names */
   double jCEPgraze_eaten = 0, aCEPgraze_eaten = 0;
 
@@ -2173,7 +2170,7 @@ Diagnostic variables and ecological indicators
 /* Chl_a  */
 
    em->localTracer[Chl_a_i] = (FunctGroupArray[PLguild_id].invertProps->chl + FunctGroupArray[PSguild_id].invertProps->chl
-	   + FunctGroupArray[MBguild_id].invertProps->chl + chl_DF)/X_CHLN;
+	   + FunctGroupArray[MBguild_id].invertProps->chl + FunctGroupArray[DFguild_id].invertProps->chl)/X_CHLN;
 
 
 /* Recyc_N */
