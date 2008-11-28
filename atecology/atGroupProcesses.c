@@ -296,17 +296,7 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 		bm->DebugFluxInfo[guild][loss_id]
 				+= FunctGroupArray[guild].invertProps->BGgrazeSed;
 
-		if (guild == PLguild_id) {
-			fprintf(
-					llogfp,
-					"FunctGroupArray[guild].processProps[0].preyEaten[wc_id] = %.20e\n",
-					bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]);
-			fprintf(
-					llogfp,
-					"em->tracerFlux[FunctGroupArray[guild].totNTracers[0]] =  %.20e\n",
-					em->tracerFlux[FunctGroupArray[guild].totNTracers[0]]);
-		}
-
+		
 		break;
 	}
 	return 0;
@@ -1296,10 +1286,6 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				DL, DR, DLsed * sDLscale, DRsed, PREYinfo, GRAZEinfo,
 				bm->SP_prms[guild][KDEP_id]);
 
-		fprintf(llogfp,
-				"before bm->DebugInfo[guild][epi_id][DiagnostNH_id] = %e\n",
-				bm->DebugInfo[guild][epi_id][DiagnostNH_id]);
-
 		if (FunctGroupArray[guild].diagTol == 2 && it_count == 1) {
 
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
@@ -1376,12 +1362,6 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 									/ wcLayerThick;
 		}
 
-		fprintf(llogfp, "FunctGroupArray[guild].invertProps->releaseNH = %e\n",
-				FunctGroupArray[guild].invertProps->releaseNH);
-
-		fprintf(llogfp,
-				"after bm->DebugInfo[guild][epi_id][DiagnostNH_id] = %e\n",
-				bm->DebugInfo[guild][epi_id][DiagnostNH_id]);
 
 	} else {
 
