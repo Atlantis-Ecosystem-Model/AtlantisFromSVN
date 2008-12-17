@@ -1,18 +1,20 @@
-/*********************************************************************
+/*******************************************************************//**
+
+\ingroup atecology
 
     File:           dump.c
-    
+
     Created         17/07/2000
-    
+
     Author:         Pavel Sakov
                     CSIRO Marine Research
-    
+
     Purpose:        to be added
 
     Description:    to be added
 
-    Revisions:      EAF 16/09/2003 modified to cope with alternative MECO 
-                    as available for the south-east (Scot Condie) runs
+    Revisions:      EAF 16/09/2003 modified to cope with alternative MECO
+                    as available for the south-east (Scott Condie) runs
 
 *********************************************************************/
 
@@ -195,7 +197,7 @@ void init_from_meco_dump(char* fname, tr2ex* e)
     if (quit_later)
 	exit(0);
 
-    /* fill the mapping 
+    /* fill the mapping
     note that the area used was given using the great circle method
     D = 60*acos(sin(L1*pi/180)*sin(L2*pi/180)+cos(L1*pi/180)*cos(L2*pi/180)*cos(DG*pi/180))*180/pi*1.852*1000
     with D distance in metres, L1 latitude point 1, L2 latitude point 2, DG differnece in longitude,
@@ -223,7 +225,7 @@ void init_from_meco_dump(char* fname, tr2ex* e)
 	    }
 	}
     }
-    
+
     if (verbose) {
 	printf("  bm mapping:\n");
 	for (i = 0; i < e->nb; ++i) {
@@ -401,7 +403,7 @@ void create_exchange_dump(FILE* f, tr2ex* e)
     /* dest_k */
     NC_def_var(fname, fid, "dest_k", NC_INT, 4, dims, &hd->kvid);
     NC_put_att_int(fname, fid, hd->kvid, "_FillValue", 1, &ifill);
-    
+
     NC_put_att_text(fname, fid, NC_GLOBAL, "description", DESCRIPTION);
     {
 	char uname[L_cuserid];
@@ -457,7 +459,7 @@ void write_exchange_dump(tr2ex* e)
     FPTYPE*** exchange = NULL;
     int*** dest_k = NULL;
     int*** dest_b = NULL;
-    
+
     if (hd == NULL || e->t < e->toutstart)
 	return;
 

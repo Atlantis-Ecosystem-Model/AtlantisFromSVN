@@ -469,7 +469,6 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	minrevenue = gvp - maxlease_cost - cost;		// When assume all leased fish paid for at most recent rate
 	bm->SUBFLEET_ECONprms[nf][ns][minrev_ind_id] = minrevenue;
 
-
 	bm->SUBFLEET_ECONprms[nf][ns][revenue_ind_id] = revenue / (bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] + small);
 
 	if(revenue < -1000000000.0){
@@ -480,7 +479,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	/* Revenue per ton landed - to avoid weirdness associated with small numbers assume minimum of one tonne
 	   landed - if nothing landed little difference anyway in reality.
 	*/
-	if(bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] < 1.0);
+	if(bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] < 1.0)
 		bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] = 1.0;
 	bm->SUBFLEET_ECONprms[nf][ns][rev_land_ind_id] = revenue / (bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] + small);;
 

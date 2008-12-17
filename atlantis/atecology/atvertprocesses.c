@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for vertebrate subroutines for south east ecological model
+\ingroup atecology
 
    File:	atvertprocesses.c
    Author:	Beth Fulton
@@ -1095,7 +1096,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 	Eat(bm, llogfp, predcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp,
 		vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now,
 		sp_mat_pcnt, spPREYinfo, spGRAZEinfo);
-
 
 	eatfish = spGRAZEinfo[availfish_id][wc_id];
 	eatcatch = spGRAZEinfo[availcatch_id][wc_id];
@@ -2273,10 +2273,6 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                 /* Update numbers remaining after aging up - numbers added occurs in update */
                 if( shiftVERTON[species] > 0 ){
                     em->localTracer[vidd] = shiftVERT[species][i][DEN_id];
-
-
-
-
                 }
 
                 /* For the youngest age class update all characteristics */

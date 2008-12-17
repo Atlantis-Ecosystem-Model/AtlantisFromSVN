@@ -86,8 +86,10 @@ void econ_convertSetup(void)
  */
 int econ_convertFile ( char *inputFileName, char *outputFileName )
 {
-    FILE *inputFP, *outputFP;
+    FILE *inputFP, *outputFP, *databaseOutput;
 	int i;
+	char databaseOutputStr[200];
+	sprintf(databaseOutputStr, "%s_%s", "dbOut", inputFileName);
 
 	econ_convertSetup();
 
@@ -103,8 +105,13 @@ int econ_convertFile ( char *inputFileName, char *outputFileName )
         return FALSE;
     }
 
+	// Open the file.
+	if ( ( databaseOutput = fopen ( databaseOutputStr, "w" ) ) == NULL ){
+		quit ("Cannot open biological database file %s. \n", databaseOutputStr);
+	}
+
 	// Convert the file
-    at_FCconvertInput ( inputFP, outputFP, EconomicConvertArray, numEconomicParams, NULL);
+    at_FCconvertInput ( inputFP, outputFP, EconomicConvertArray, numEconomicParams, databaseOutput);
 
 	fclose(inputFP);
 	fclose(outputFP);

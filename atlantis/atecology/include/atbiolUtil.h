@@ -1,7 +1,18 @@
+/**
+ *	\file Biology utility function definitions
+ *
+ *
+ *
+ *
+ *
+ */
+
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 
 void setInitalVertVectors(MSEBoxModel *bm, FILE *llogfp);
 
+void freeTracerArray(MSEBoxModel *bm);
+void freeEpiTracerArray(MSEBoxModel *bm);
 void buildTracerArray(MSEBoxModel *bm);
 void buildDdiagnamelist(MSEBoxModel *bm);
 void buildEPInameList(MSEBoxModel *bm);
@@ -34,6 +45,7 @@ FPTYPE *getTracerArray(MSEBoxModel *bm, int processType);
 FPTYPE getAreaHab(MSEBoxModel *bm, int guild, int cohort);
 
 void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
-        int nz, FPTYPE tracerValue, FPTYPE *dead, FPTYPE *globalDead, FPTYPE divideValue, FPTYPE multValue);
+        int nz, FPTYPE tracerValue, FPTYPE divideValue, FPTYPE multValue);
+
 
 void preProcessFunction(MSEBoxModel *bm, int processType, int guild, int cohort);

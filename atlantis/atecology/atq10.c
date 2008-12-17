@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for process subroutines for south east ecological model
+\ingroup atecology
 
 Temperature dependence
 All rate parameters p are assumed to depend on temperature T, according to a
@@ -46,7 +47,6 @@ not 2 as a special case.
  * \brief Computing temperature sensitive parameters based on time
  *
  *****************************************************************************/
-
 void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
 				   int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp)
 {
@@ -76,14 +76,6 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 
 	/** Parameter corrections **/
 	/* Invertebrate parameters */
-//	KI_PL = KI_PL_T15 * Tcorr;
-//	KI_PS = KI_PS_T15 * Tcorr;
-//	KI_DF = KI_DF_T15 * Tcorr;
-//	KI_MA = KI_MA_T15 * Tcorr;
-//	KI_SG = KI_SG_T15 * Tcorr;
-//	KI_MB = KI_SG_T15 * Tcorr;
-
-
     for(guild = 0; guild < bm->K_num_tot_sp; guild++)   {
         if(FunctGroupArray[guild].isVertebrate == FALSE &&
             (FunctGroupArray[guild].invert_type == PHYTOBEN ||
@@ -95,34 +87,6 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
                 }
     }
 
-
-	/*mum_ZM = mum_ZM_T15 * Tcorr;
-	mum_ZS = mum_ZS_T15 * Tcorr;
-	mum_ZL = mum_ZL_T15 * Tcorr;
-	mum_ZG = mum_ZG_T15 * Tcorr;
-	mum_CEP = mum_CEP_T15 * Tcorr;
-	mum_jCEP = mum_jCEP_T15 * Tcorr;
-	mum_PWN = mum_PWN_T15 * Tcorr;
-	mum_jPWN = mum_jPWN_T15 * Tcorr;
-	mum_BFS = mum_BFS_T15 * Tcorr;
-	mum_BFF = mum_BFF_T15 * Tcorr;
-	mum_BFD = mum_BFD_T15 * Tcorr;
-	mum_BO = mum_BO_T15 * Tcorr;
-	mum_BD = mum_BD_T15 * Tcorr;
-	mum_BC = mum_BC_T15 * Tcorr;
-	mum_BG = mum_BG_T15 * Tcorr;
-	mum_BMS = mum_BMS_T15 * Tcorr;
-	mum_BML = mum_BML_T15 * Tcorr;
-	mum_BMD = mum_BMD_T15 * Tcorr;
-	mum_PB = mum_PB_T15 * Tcorr;
-	mum_BB = mum_BB_T15 * Tcorr;
-	mum_PL = mum_PL_T15 * Tcorr;
-	mum_PS = mum_PS_T15 * Tcorr;
-	mum_DF = mum_DF_T15 * Tcorr;
-	mum_MB = mum_MB_T15 * Tcorr;
-	mum_MA = mum_MA_T15 * Tcorr;
-	mum_SG = mum_SG_T15 * Tcorr;*/
-
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
 		if(FunctGroupArray[guild].groupType != AGE_STRUCTURED){
 			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
@@ -131,27 +95,6 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 			}
 		}
 	}
-
-
-	/*C_DF = C_DF_T15 * Tcorr;
-	C_ZM = C_ZM_T15 * Tcorr;
-	C_ZS = C_ZS_T15 * Tcorr;
-	C_BFS = C_BFS_T15 * Tcorr;
-	C_BFF = C_BFF_T15 * Tcorr;
-	C_BFD = C_BFD_T15 * Tcorr;
-	C_ZL = C_ZL_T15 * Tcorr;
-	C_ZG = C_ZG_T15 * Tcorr;
-	C_BO = C_BO_T15 * Tcorr;
-	C_BD = C_BD_T15 * Tcorr;
-	C_BC = C_BC_T15 * Tcorr;
-	C_BG = C_BG_T15 * Tcorr;
-	C_BMS = C_BMS_T15 * Tcorr;
-	C_BML = C_BML_T15 * Tcorr;
-	C_BMD = C_BMD_T15 * Tcorr;
-	C_CEP = C_CEP_T15 * Tcorr;
-	C_jCEP = C_jCEP_T15 * Tcorr;
-	C_PWN = C_PWN_T15 * Tcorr;
-	C_jPWN = C_jPWN_T15 * Tcorr;*/
 
 	/* Invertebrate mortality */
 	FunctGroupArray[MAguild_id].invertProps->mS = mS_MA_T15 * Tcorr;
@@ -181,6 +124,7 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 
 	/* Vertebrate parameters */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
+
 
 
 		FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * Tcorr;

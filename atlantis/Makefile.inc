@@ -4,11 +4,13 @@ BASEDIR = /home/bec/Atlantis_CVS/atlantis-RMjCEP
 INCLUDES = -I/usr/include/libxml2  -I/usr/local/include/libcsoap-1.1 -I/usr/local/include/nanohttp-1.1 -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
 	-I$(BASEDIR)/atmanage/include -I$(BASEDIR)/atphysics/include -I$(BASEDIR)/atFileConvert/include \
+	-I$(BASEDIR)/ConvertAtlantis/include \
 	-I$(BASEDIR)/sjwlib/include -I$(BASEDIR)/atlink/include  -I. -I$(BASEDIR)/atlantismain \
 
 LIBDIRS = -L$(BASEDIR)/atassess -L$(BASEDIR)/atecology \
 	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantisUtil -L$(BASEDIR)/atlantismain \
 	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics -L$(BASEDIR)/atFileConvert \
+	-L$(BASEDIR)/ConvertAtlantis \
 	-L$(BASEDIR)/sjwlib  -L$(BASEDIR)/atlink -L$(BASEDIR)/externalLibs -I.
 
 
@@ -43,11 +45,12 @@ CC = gcc
 
 DGB =
 #DBG += -g
+#DBG += -fprofile-arcs -ftest-coverage
 
 WARN =
 #WARN += -Wnon-virtual-dtor
 #WARN += -fstrict-prototype
-WARN += -Wall
+WARN += -Wall -Wextra
 #WARN +=-Wuninitialized
 #WARN +=-Wfatal-errors
 #WARN +=-Werror

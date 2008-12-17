@@ -4,13 +4,13 @@ include ../Makefile.inc
 OBJECTS = atlantismain.o
 
 LIBS +=  -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage \
-	-latphysics -latlantisutil  -lsjwlib  -latfileconvert\
-	-lnetcdf -latlink -lcsoap -lnanohttp -lm
+	-latphysics -latlantisutil  -lsjwlib  -latfileconvert -latConvertAtlantis \
+	-lnetcdf -latlink -lcsoap -lnanohttp -lm -lgcov
 
 
 DEPLIBS = ../atassess/libatassess.a ../atphysics/libatphysics.a \
 	../atecology/libatecology.a ../ateconomic/libateconomic.a \
-	../atmanage/libatmanage.a  ../atFileConvert/libatfileconvert.a \
+	../atmanage/libatmanage.a  ../atFileConvert/libatfileconvert.a ../ConvertAtlantis/libatConvertAtlantis.a \
 	../atlantisUtil/libatlantisutil.a   ../sjwlib/libsjwlib.a  
 	
 

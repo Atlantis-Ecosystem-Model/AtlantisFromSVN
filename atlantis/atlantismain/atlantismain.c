@@ -111,6 +111,10 @@ int main(int argc, char *argv[]) {
     int b = 0, halt = 0;
     FPTYPE **biomass;
     int i, j;
+    int Soapargc = 2;
+    char *Soapargv[] = {
+    		"-NHTTPtimeout", "100"
+    	};
 
 	FPTYPE execTime;
 
@@ -143,10 +147,10 @@ int main(int argc, char *argv[]) {
 	//quit("");
 
 	//sayHello(0, NULL);
+	//sayEwEHello(Soapargc, Soapargv);
 	//quit("");
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
-
 	nummigsp = bm.K_num_vert_sp + K_num_migrating_inverts;
 
 	if(logfp == NULL)
@@ -370,6 +374,7 @@ int main(int argc, char *argv[]) {
 			}
 
 			Starve_Notice(&bm, logfp);
+			UpdateTempCatchArray(&bm, logfp);
 		}
 
 
@@ -408,8 +413,10 @@ int main(int argc, char *argv[]) {
 
 		vertgeom(&bm,logfp);
 
+
 		/* Calculate updated sediment properties */
 		sedprops(&bm);
+
 		/* Update time and step number */
 		bm.t += bm.dt;
 		bm.nt++;

@@ -358,7 +358,6 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
        FunctGroupArray[i].processProps =  (ProcessProps *)malloc(sizeof(ProcessProps) * FunctGroupArray[i].numCohorts);
        FunctGroupArray[i].speciesParams = AllocInit1DArrayDouble(tot_prms, 0.0);
 
-
        switch(FunctGroupArray[i].groupType){
             case AGE_STRUCTURED:
                 FunctGroupArray[i].cohortSpeciesParams = AllocInit2DArrayDouble(cohortDepParams,  1,0.0);
@@ -435,6 +434,7 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 			i_free1d(FunctGroupArray[i].EatTracers);
 			i_free1d(FunctGroupArray[i].CatchTracers);
 			i_free1d(FunctGroupArray[i].DiscardTracers);
+			i_free1d(FunctGroupArray[i].totNTracers);
 		}
 		else{
 			i_free1d(FunctGroupArray[i].totNTracers);
@@ -443,7 +443,8 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 //            printf("freeing %s invertProps\n", bm->spNAME[i]);
 			free(FunctGroupArray[i].invertProps);
 		}
-        free(FunctGroupArray[i].processProps);
+		free(FunctGroupArray[i].processProps);
+        d_free2d(FunctGroupArray[i].speciesParams);
 	}
 
 	free(FunctGroupArray);
@@ -453,12 +454,27 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 void assignTracerArrays(MSEBoxModel *bm)
 {
 
+	int guild;
+
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+		if(FunctGroupArray[guild].isVertebrate == FALSE)
+			FunctGroupArray[guild].invertProps->secondNutrientTracerIndex = -1;
+
 	FunctGroupArray[PLguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_PL_i;
 	FunctGroupArray[PSguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_PS_i;
 	FunctGroupArray[MBguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_MB_i;
 	FunctGroupArray[DFguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_DF_i;
 	FunctGroupArray[SGguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_SG_i;
 	FunctGroupArray[MAguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_MA_i;
+
+	FunctGroupArray[PLguild_id].invertProps->secondNutrientTracerIndex = Diatom_S_i;
+	FunctGroupArray[PLguild_id].invertProps->secondNutrient = X_SiN;
+
+	FunctGroupArray[MBguild_id].invertProps->secondNutrientTracerIndex = MicroPB_S_i;
+	FunctGroupArray[MBguild_id].invertProps->secondNutrient = X_SiN;
+
+
+
 
     /*Set up conversion guilds to nids for Eat()
     Note no entry for availfish_id included */

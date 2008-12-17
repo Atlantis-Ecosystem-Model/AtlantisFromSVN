@@ -1244,7 +1244,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     }
 
 
-    /* Check to see what recreational fishing model is im use - important for population updating */
+    /* Check to see what recreational fishing model is in use - important for population updating */
     bm->flagForceRec = 0;
     for ( fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++ )
     {
@@ -1262,6 +1262,30 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         {
             bm->FISHERYprms[fishery_id][flagrecfish_id] = 1;
         }
+
+	/* Also check if CPUE based efort model in use - so know if need port updating */
+		switch(flagspeffortmodel){
+		case const_effort:
+		case const_qrt_effort:
+		case cpue_effort:
+		case array_effort:
+		case wgt_effort:
+		case rec_effort:
+		case ideal_distrib_effort:
+		case cpue_dyneffort:
+		case readts_effort:
+		case rec_econ_model:
+		case econ_model_effort:
+			bm->FISHERYprms[fishery_id][fisheries_need_port_id] = 0;
+			break;
+		case dist_effort:
+		case alt_cpue_effort:
+		case alt_cpue_scale_effort:
+			bm->FISHERYprms[fishery_id][fisheries_need_port_id] = 1;
+			break;
+		default:
+			quit("No such effort model %d for fishery %s\n", flagspeffortmodel, bm->fisheryNAME[fishery_id]);
+		}
     }
 
     /* Free memory for those parameter arrays no longer needed (as allocated
@@ -1784,9 +1808,10 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
     CatchSum = AllocInit2DArrayDouble ( 3, nimpactsp , 0.0);
     checkedbox = ( int * ) i_alloc1d ( bm->nbox );
 
-
+	DistPeak = AllocInit1DArrayDouble(nfleets, 0.0);
 	DISCRDchange = AllocInit4DArrayDouble ( 4, DISCRD_max_num_changes, nfleets, nimpactsp, 0.0 );
-    EFFORTchange = AllocInit3DArrayDouble ( 4, Effort_max_num_changes, nfleets, 0.0 );
+
+	EFFORTchange = AllocInit3DArrayDouble ( 4, Effort_max_num_changes, nfleets, 0.0 );
 	effort_scale = AllocInit2DArrayDouble( 4, nfleets, 0.0 );
 	Effort_vdistrib = AllocInit3DArrayDouble(nfleets, bm->wcnz, bm->nbox , 0.0);
 
@@ -1795,8 +1820,6 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
     FC_hdistrib = AllocInit2DArrayDouble ( nfleets, ncells, 0.0 );
 
 	bm->inQuota = AllocInit2DArrayInt(bm->K_num_impacted_sp, nfleets, 0);
-
-
 
     mFCchange =  AllocInit4DArrayDouble ( 3, mFC_max_num_changes, nfleets, nimpactsp, 0.0 );
 	oldFishEndDay = AllocInit1DArrayDouble( nfleets, 0.0);
@@ -2032,6 +2055,8 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(fisheryPrmStrings[mEff_testfish_id], "%s", "_mEff_testfish");
 
 	sprintf(fisheryPrmStrings[mEff_thresh_id], "%s", "_mEff_thresh");
+	sprintf(fisheryPrmStrings[mEff_thresh_top_id], "%s", "_mEff_thresh_top");
+	sprintf(fisheryPrmStrings[mEff_shift_id], "%s", "_mEff_shift");
 	sprintf(fisheryPrmStrings[mFCscale_id], "%s", "_mFCscale");
 	sprintf(fisheryPrmStrings[EffortLevel_id], "%s", "_Effort");
 	sprintf(fisheryPrmStrings[CPUE_effort_thresh_id], "%s", "CPUEthresh");
@@ -2148,7 +2173,9 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 			case mEff_a_id:
 			case mEff_offset_id:
 			case mEff_testfish_id:		//Exploratory fishing effort
-			case mEff_thresh_id:		//Effort displacemen
+			case mEff_thresh_id:		//Effort threshold for reducing effort
+			case mEff_thresh_top_id:	//Effort threshold for increasing effort
+			case mEff_shift_id:		    //Effort shift once outside CPUE band
 			case mFCscale_id:			//Fuel cost penalty
 			case EffortLevel_id:		//Starting effort levels to go with effort spatial vectors
 			case CPUE_effort_thresh_id:	//CPUE threshold for effort shifts
@@ -2182,12 +2209,14 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 
 }
 
-int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
-/*  This routine reads all parameters of the fisheries models
+/**
+ *
+ * \brief This routine reads all parameters of the fisheries models
  *
  *  Input:  char *filename: pointer to constant filename
  *
  */
+int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 {
     int index;
     FILE	*infile;
@@ -2566,6 +2595,7 @@ void freeFishery ( MSEBoxModel *bm )
     i_free1d ( MPAKeyMap );
     i_free2d ( catchind );
     free2d ( CatchSum );
+	free1d ( DistPeak );
     free4d ( DISCRDchange );
     free4d ( mFCchange );
     free2d ( effort_scale );

@@ -630,7 +630,6 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
  *****************************************************************************/
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
-
     int cohort;
 	int fishery_id = 0, flagmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0,
 		diff = 0, k = 0, relk = 0, end_trigger_tripped = 0, flagTACchange = 0, flagseasonal = 0, flagSEASONchange = 0,
@@ -905,8 +904,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 						TACorig = bm->TACamt[sp][nf][old_id];
 					bm->TACamt[sp][nf][now_id] = TACorig * TAC_scale;
 
-					fprintf(llogfp,"%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n",
-						bm->dayt, bm->spNAME[sp], bm->TACamt[sp][nf][now_id], TACorig, TAC_scale);
+					//fprintf(llogfp,"%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n",
+					//	bm->dayt, bm->spNAME[sp], bm->TACamt[sp][nf][now_id], TACorig, TAC_scale);
 				}
 			}
 		}

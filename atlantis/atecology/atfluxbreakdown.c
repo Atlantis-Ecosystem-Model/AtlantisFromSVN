@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for handling diagnostic printouts
+\ingroup atecology
 
    File:	atfluxbreakdown.c
    Author:	Beth Fulton
@@ -777,49 +778,51 @@ void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLU
 	switch(level_id){
 	case wc_id:
 		fprintf(llogfp,"\n");
-		fprintf(llogfp,"Diatom N flux: %.14e\n", NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Pico-phytoplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Dinoflagellates N flux: %.14e\n", NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Microphytobenthos N flux: %.14e\n", NETFLUX[FunctGroupArray[MBguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Microzooplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Pelagic Bacteria N flux: %.14e\n", NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Ammonium N flux: %.14e\n", NETFLUX[NH3_i]);
-		fprintf(llogfp,"Nitrate N flux: %.14e\n", NETFLUX[NO3_i]);
-		fprintf(llogfp,"Labile detritus N flux: %.14e\n", NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Refractory detritus N flux: %.14e\n", NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Carrion N flux: %.14e\n", NETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
-		fprintf(llogfp,"DON flux: %.14e\n", NETFLUX[DON_i]);
+		fprintf(llogfp,"Diatom N flux: %.20e\n", NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Diatom S flux: %.20e\n", NETFLUX[FunctGroupArray[PLguild_id].invertProps->secondNutrientTracerIndex]);
+		fprintf(llogfp,"Pico-phytoplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Dinoflagellates N flux: %.20e\n", NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microphytobenthos N flux: %.20e\n", NETFLUX[FunctGroupArray[MBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microphytobenthos S flux: %.20e\n", NETFLUX[MicroPB_S_i]);
+		fprintf(llogfp,"Microzooplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pelagic Bacteria N flux: %.20e\n", NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Ammonium N flux: %.20e\n", NETFLUX[NH3_i]);
+		fprintf(llogfp,"Nitrate N flux: %.20e\n", NETFLUX[NO3_i]);
+		fprintf(llogfp,"Labile detritus N flux: %.20e\n", NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Refractory detritus N flux: %.20e\n", NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carrion N flux: %.20e\n", NETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
+		fprintf(llogfp,"DON flux: %.20e\n", NETFLUX[DON_i]);
 
-		fprintf(llogfp,"Cephalopod juv flux: %.14e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Cephalopod adult flux: %.14e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[1]]);
-		fprintf(llogfp,"Prawn juv flux: %.14e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Prawn adult flux: %.14e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[1]]);
-		fprintf(llogfp,"Gelatinous zooplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Carnivorous zooplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Mesozooplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Cephalopod juv flux: %.20e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Cephalopod adult flux: %.20e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[1]]);
+		fprintf(llogfp,"Prawn juv flux: %.20e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Prawn adult flux: %.20e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[1]]);
+		fprintf(llogfp,"Gelatinous zooplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carnivorous zooplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Mesozooplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
 		for(kij=0; kij<bm->K_num_cohorts; kij++){
 			for(fgIndex = 0; fgIndex < bm->K_num_vert_sp; fgIndex++)
 			{
-				fprintf(llogfp,"%s growth flux for cohort %d : %.14e\n", FunctGroupArray[fgIndex].fullName,
+				fprintf(llogfp,"%s growth flux for cohort %d : %.20e\n", FunctGroupArray[fgIndex].fullName,
 					kij, (FunctGroupArray[fgIndex].processProps[kij].grow[SN_id] + FunctGroupArray[fgIndex].processProps[kij].grow[RN_id])*VERTinfo[fgIndex][kij][DEN_id] / bm->cell_vol);
 			}
 
 			for(fgIndex = 0; fgIndex < bm->K_num_vert_sp; fgIndex++)
 			{
-				fprintf(llogfp,"%s mortality flux for cohort %d : %.14e (eaten: %.14e)\n", FunctGroupArray[fgIndex].fullName,
+				fprintf(llogfp,"%s mortality flux for cohort %d : %.20e (eaten: %.20e)\n", FunctGroupArray[fgIndex].fullName,
 					kij, (FunctGroupArray[fgIndex].processProps[kij].dead + bm->VERT_PREYeaten[fgIndex][kij])*(VERTinfo[fgIndex][kij][SN_id] + VERTinfo[fgIndex][kij][RN_id]) / bm->cell_vol,
 					bm->VERT_PREYeaten[fgIndex][kij]*(VERTinfo[fgIndex][kij][SN_id] + VERTinfo[fgIndex][kij][RN_id]) / bm->cell_vol);
 
 			}
 		}
 		if(qnancheck_id == qnancheck){
-			fprintf(llogfp,"Got an QNAN result box: %d, layer: %d, on day: %.14e, wcFlux: %.14e (wcFlux1: %.14e, wcFlux2: %.14e, wcFlux3: %.14e, wcFishing: %.14e)\n",
+			fprintf(llogfp,"Got an QNAN result box: %d, layer: %d, on day: %.20e, wcFlux: %.20e (wcFlux1: %.20e, wcFlux2: %.20e, wcFlux3: %.20e, wcFishing: %.20e)\n",
 				bm->current_box, bm->current_layer, bm->dayt, wcFlux, wcFlux1, wcFlux2, wcFlux3, FishingFlux);
 		} else if(qnancheck_id == noqnanverbose){
-			fprintf(llogfp,"box: %d, layer: %d, on day: %.14e, wcFlux: %.14e (wcFlux1: %.14e, wcFlux2: %.14e, wcFlux3: %.14e, wcFishing: %.14e)\n",
+			fprintf(llogfp,"box: %d, layer: %d, on day: %.20e, wcFlux: %.20e (wcFlux1: %.20e, wcFlux2: %.20e, wcFlux3: %.20e, wcFishing: %.20e)\n",
 				bm->current_box, bm->current_layer, bm->dayt, wcFlux, wcFlux1, wcFlux2, wcFlux3, FishingFlux);
 		} else {
-			fprintf(llogfp,"balance check fail box: %d, layer: %d, on day: %.14e, wcFlux: %.14e (wcFlux1: %.14e, wcFlux2: %.14e, wcFlux3: %.14e, wcFishing: %.14e)\n",
+			fprintf(llogfp,"balance check fail box: %d, layer: %d, on day: %.20e, wcFlux: %.20e (wcFlux1: %.20e, wcFlux2: %.20e, wcFlux3: %.20e, wcFishing: %.20e)\n",
 				bm->current_box, bm->current_layer, bm->dayt, wcFlux, wcFlux1, wcFlux2, wcFlux3, FishingFlux);
 		}
 		fprintf(llogfp,"where wcFlux1 is nutrients and small plankton, wcFlux2 is vertebrates and wcFlux3 is large zooplankton, cephalopods and prawns\n");
@@ -827,118 +830,127 @@ void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLU
 	case sed_id:
 
 		fprintf(llogfp,"\n");
-		fprintf(llogfp,"day: %.14e, box: %d\n", bm->dayt, bm->current_box);
-		fprintf(llogfp,"Diatom N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Pico-phytoplankton N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Dinoflagellates N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Gelatinous zooplankton N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Carnivorous zooplankton N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Mesozooplankton N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Microzooplankton N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Pelagic Bacteria N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Sediment Bacteria N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Meiobenthos N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Deposit Feeder N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Microphtybenthos N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[MBguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Benthic Carnivore N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Ammonium N sedflux: %.14e, NH*spor: %.14e\n", sedNETFLUX[NH3_i], sedNETFLUX[NH3_i]*sporosity);
-		fprintf(llogfp,"Nitrate N sedflux: %.14e, NO*spor: %.14e\n", sedNETFLUX[NO3_i], sedNETFLUX[NO3_i]*sporosity);
-		fprintf(llogfp,"Labile detritus N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Refractory detritus N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Carrion N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
-		fprintf(llogfp,"DON sedflux: %.14e, DON*spor: %.14e\n", sedNETFLUX[DON_i], sedNETFLUX[DON_i]*sporosity);
-		fprintf(llogfp,"sporosity: %.14e\n", sporosity);
-		fprintf(llogfp,"Denitrification flux: %.14e\n", sedNETFLUX[Denitrification_i]);
+		fprintf(llogfp,"day: %.20e, box: %d\n", bm->dayt, bm->current_box);
+		fprintf(llogfp,"Diatom N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Diatom S sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[PLguild_id].invertProps->secondNutrientTracerIndex]);
+		fprintf(llogfp,"Pico-phytoplankton N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Dinoflagellates N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Gelatinous zooplankton N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carnivorous zooplankton N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Mesozooplankton N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microzooplankton N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pelagic Bacteria N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Sediment Bacteria N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Meiobenthos N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Deposit Feeder N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microphtybenthos N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[MBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microphytobenthos S sedflux: %.20e\n", sedNETFLUX[MicroPB_S_i]);
+		fprintf(llogfp,"Benthic Carnivore N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Ammonium N sedflux: %.20e, NH*spor: %.20e\n", sedNETFLUX[NH3_i], sedNETFLUX[NH3_i]*sporosity);
+		fprintf(llogfp,"Nitrate N sedflux: %.20e, NO*spor: %.20e\n", sedNETFLUX[NO3_i], sedNETFLUX[NO3_i]*sporosity);
+		fprintf(llogfp,"Labile detritus N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Refractory detritus N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carrion N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
+		fprintf(llogfp,"DON sedflux: %.20e, DON*spor: %.20e\n", sedNETFLUX[DON_i], sedNETFLUX[DON_i]*sporosity);
+		fprintf(llogfp,"sporosity: %.20e\n", sporosity);
+		fprintf(llogfp,"Denitrification flux: %.20e\n", sedNETFLUX[Denitrification_i]);
 
 
 		if(qnancheck_id == qnancheck){
-			fprintf(llogfp,"Got an QNAN result box: %d, layer: %d on day: %.14e, smflux: %.14e\n",
+			fprintf(llogfp,"Got an QNAN result box: %d, layer: %d on day: %.20e, smflux: %.20e\n",
 				bm->current_box, bm->current_layer, bm->dayt, smFlux);
 		} else if(qnancheck_id == noqnanverbose){
-			fprintf(llogfp,"box: %d, layer: %d on day: %.14e, smflux: %.14e\n",
+			fprintf(llogfp,"box: %d, layer: %d on day: %.20e, smflux: %.20e\n",
 				bm->current_box, bm->current_layer, bm->dayt, smFlux);
 		} else {
-			fprintf(llogfp,"balance check fail box: %d, layer: %d on day: %.14e, smflux: %.14e\n",
+			fprintf(llogfp,"balance check fail box: %d, layer: %d on day: %.20e, smflux: %.20e\n",
 				bm->current_box, bm->current_layer, bm->dayt, smFlux);
 		}
 		break;
 	case epi_id:
 		fprintf(llogfp,"\n");
-		fprintf(llogfp,"Diatom N flux: %.14e\n", NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Pico-phytoplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Dinoflagellates N flux: %.14e\n", NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Gelatinous zooplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Carnivorous zooplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Mesozooplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Microzooplankton N flux: %.14e\n", NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Pelagic bacteria N flux: %.14e\n", NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Cephalopod juv flux: %.14e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Cephalopod adult flux: %.14e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[1]]);
-		fprintf(llogfp,"Prawn juv flux: %.14e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Prawn adult flux: %.14e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[1]]);
+		fprintf(llogfp,"Diatom N flux: %.20e\n", NETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Diatom S flux: %.20e\n", NETFLUX[FunctGroupArray[PLguild_id].invertProps->secondNutrientTracerIndex]);
+		fprintf(llogfp,"Pico-phytoplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Dinoflagellates N flux: %.20e\n", NETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Gelatinous zooplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carnivorous zooplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Mesozooplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microzooplankton N flux: %.20e\n", NETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pelagic bacteria N flux: %.20e\n", NETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Cephalopod juv flux: %.20e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Cephalopod adult flux: %.20e\n", NETFLUX[FunctGroupArray[CEPguild_id].totNTracers[1]]);
+		fprintf(llogfp,"Prawn juv flux: %.20e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Prawn adult flux: %.20e\n", NETFLUX[FunctGroupArray[PWNguild_id].totNTracers[1]]);
 
-		fprintf(llogfp,"Sediment bacteria N flux: %.14e\n", NETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Meiobenthos N flux: %.14e\n", NETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Deposit feeder N flux: %.14e\n", NETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Benthic carnivore N flux: %.14e\n", NETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Ammonium N flux: %.14e\n", NETFLUX[NH3_i]);
-		fprintf(llogfp,"Nitrate N flux: %.14e\n", NETFLUX[NO3_i]);
-		fprintf(llogfp,"Labile detritus N flux: %.14e\n", NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Refractory detritus N flux: %.14e\n", NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Carrion N flux: %.14e\n", NETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
-		fprintf(llogfp,"DON flux: %.14e\n", NETFLUX[DON_i]);
+		fprintf(llogfp,"Sediment bacteria N flux: %.20e\n", NETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Meiobenthos N flux: %.20e\n", NETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Deposit feeder N flux: %.20e\n", NETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Benthic carnivore N flux: %.20e\n", NETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microphytobenthos N flux: %.20e\n", NETFLUX[FunctGroupArray[MBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microphytobenthos S flux: %.20e\n", NETFLUX[MicroPB_S_i]);
+		fprintf(llogfp,"Ammonium N flux: %.20e\n", NETFLUX[NH3_i]);
+		fprintf(llogfp,"Nitrate N flux: %.20e\n", NETFLUX[NO3_i]);
+		fprintf(llogfp,"Labile detritus N flux: %.20e\n", NETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Refractory detritus N flux: %.20e\n", NETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carrion N flux: %.20e\n", NETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
+		fprintf(llogfp,"DON flux: %.20e\n", NETFLUX[DON_i]);
 
-		fprintf(llogfp,"Diatom N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Pico-phytoplankton N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Dinoflagellates N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Gelatinous zooplankton N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Carnivorous zooplankton N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Mesozooplankton N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Microzooplankton N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Pelagic bacteria N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Sediment bacteria N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Meiobenthos N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Deposit feeder N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Benthic carnivore N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Ammonium N sedflux: %.14e\n", sedNETFLUX[NH3_i]);
-		fprintf(llogfp,"Nitrate N sedflux: %.14e\n", sedNETFLUX[NO3_i]);
-		fprintf(llogfp,"Labile detritus N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Refractory detritus N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
-		fprintf(llogfp,"Carrion N sedflux: %.14e\n", sedNETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
-		fprintf(llogfp,"DON sedflux: %.14e\n", sedNETFLUX[DON_i]);
+		fprintf(llogfp,"Diatom N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[PLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Diatom S sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[PLguild_id].invertProps->secondNutrientTracerIndex]);
+		fprintf(llogfp,"Pico-phytoplankton N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[PSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Dinoflagellates N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[DFguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Gelatinous zooplankton N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[ZGguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carnivorous zooplankton N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[ZLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Mesozooplankton N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[ZMguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Microzooplankton N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[ZSguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Pelagic bacteria N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[PBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Sediment bacteria N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[BBguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Meiobenthos N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[BOguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Deposit feeder N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[BDguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Benthic carnivore N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[BCguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Ammonium N sedflux: %.20e\n", sedNETFLUX[NH3_i]);
+		fprintf(llogfp,"Nitrate N sedflux: %.20e\n", sedNETFLUX[NO3_i]);
+		fprintf(llogfp,"Labile detritus N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[DLguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Refractory detritus N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[DRguild_id].totNTracers[0]]);
+		fprintf(llogfp,"Carrion N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[DCguild_id].totNTracers[0]]);
+		fprintf(llogfp,"DON sedflux: %.20e\n", sedNETFLUX[DON_i]);
 
-        fprintf(llogfp,"Seagrass N epiflux: %.14e\n", epiNETFLUX[FunctGroupArray[SGguild_id].totNTracers[0]]);
-        fprintf(llogfp,"Macroalgae N epiflux: %.14e\n", epiNETFLUX[FunctGroupArray[MAguild_id].totNTracers[0]]);
-        fprintf(llogfp,"Shallow macrozoobenthos N epiflux: %.14e\n", epiNETFLUX[FunctGroupArray[BMSguild_id].totNTracers[0]]);
-        fprintf(llogfp,"Deep macrozoobenthos N epiflux: %.14e\n", epiNETFLUX[FunctGroupArray[BMDguild_id].totNTracers[0]]);
-        fprintf(llogfp,"Megazoobenthos N epiflux: %.14e\n", epiNETFLUX[FunctGroupArray[BMLguild_id].totNTracers[0]]);
-        fprintf(llogfp,"Benthic grazer N epiflux: %.14e\n", epiNETFLUX[FunctGroupArray[BGguild_id].totNTracers[0]]);
-        fprintf(llogfp,"Shallow benthic filter feeder: %.14e\n", epiNETFLUX[FunctGroupArray[BFSguild_id].totNTracers[0]]);
-        fprintf(llogfp,"Other benthic filter feeder: %.14e\n", epiNETFLUX[FunctGroupArray[BFFguild_id].totNTracers[0]]);
-        fprintf(llogfp,"Deep benthic filter feeder: %.14e\n", epiNETFLUX[FunctGroupArray[BFDguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Seagrass N epiflux: %.20e\n", epiNETFLUX[FunctGroupArray[SGguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Macroalgae N epiflux: %.20e\n", epiNETFLUX[FunctGroupArray[MAguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Shallow macrozoobenthos N epiflux: %.20e\n", epiNETFLUX[FunctGroupArray[BMSguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Deep macrozoobenthos N epiflux: %.20e\n", epiNETFLUX[FunctGroupArray[BMDguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Megazoobenthos N epiflux: %.20e\n", epiNETFLUX[FunctGroupArray[BMLguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Benthic grazer N epiflux: %.20e\n", epiNETFLUX[FunctGroupArray[BGguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Shallow benthic filter feeder: %.20e\n", epiNETFLUX[FunctGroupArray[BFSguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Other benthic filter feeder: %.20e\n", epiNETFLUX[FunctGroupArray[BFFguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Deep benthic filter feeder: %.20e\n", epiNETFLUX[FunctGroupArray[BFDguild_id].totNTracers[0]]);
+
+        fprintf(llogfp,"Microphtybenthos N sedflux: %.20e\n", sedNETFLUX[FunctGroupArray[MBguild_id].totNTracers[0]]);
+        fprintf(llogfp,"Microphytobenthos S sedflux: %.20e\n", sedNETFLUX[MicroPB_S_i]);
 
 
 		for(kij=0; kij<bm->K_num_cohorts; kij++){
 			for(fgIndex = 0; fgIndex < bm->K_num_vert_sp; fgIndex++){
-				fprintf(llogfp,"%s growth flux for cohort %d : %.14e\n", FunctGroupArray[fgIndex].fullName,
+				fprintf(llogfp,"%s growth flux for cohort %d : %.20e\n", FunctGroupArray[fgIndex].fullName,
 					kij, (FunctGroupArray[fgIndex].processProps[kij].grow[SN_id] + FunctGroupArray[fgIndex].processProps[kij].grow[RN_id])*VERTinfo[fgIndex][kij][DEN_id] / bm->cell_vol);
   			}
 
 			for(fgIndex = 0; fgIndex < bm->K_num_vert_sp; fgIndex++){
-				fprintf(llogfp,"%s mortality flux for cohort %d : %.14e (eaten: %.14e)\n", FunctGroupArray[fgIndex].fullName,
+				fprintf(llogfp,"%s mortality flux for cohort %d : %.20e (eaten: %.20e)\n", FunctGroupArray[fgIndex].fullName,
 					kij, (FunctGroupArray[fgIndex].processProps[kij].dead + bm->VERT_PREYeaten[fgIndex][kij])*(VERTinfo[fgIndex][kij][SN_id] + VERTinfo[fgIndex][kij][RN_id]) / bm->cell_vol,
 					bm->VERT_PREYeaten[fgIndex][kij]*(VERTinfo[fgIndex][kij][SN_id] + VERTinfo[fgIndex][kij][RN_id]) / bm->cell_vol);
 			}
 		}
 
 		if(qnancheck_id == qnancheck){
-			fprintf(llogfp,"Got an QNAN result box: %d, on day: %.14e, wcflux: %.14e, smflux: %.14e, epiflux: %.14e, Totflux: %.14e (with wcFishing: %.14e)\n",
+			fprintf(llogfp,"Got an QNAN result box: %d, on day: %.20e, wcflux: %.20e, smflux: %.20e, epiflux: %.20e, Totflux: %.20e (with wcFishing: %.20e)\n",
 					bm->current_box, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux, FishingFlux);
 		} else if(qnancheck_id == noqnanverbose){
-			fprintf(llogfp,"box: %d, on day: %.14e, wcflux: %.14e (wcFlux1: %.14e, wcFlux2: %.14e, wcFlux3: %.14e, wcFlux4: %.14e), smflux: %.14e, epiflux: %.14e (epiFishing: %.14e), Totflux: %.14e\n",
+			fprintf(llogfp,"box: %d, on day: %.20e, wcflux: %.20e (wcFlux1: %.20e, wcFlux2: %.20e, wcFlux3: %.20e, wcFlux4: %.20e), smflux: %.20e, epiflux: %.20e (epiFishing: %.20e), Totflux: %.20e\n",
 				bm->current_box, bm->dayt, wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, FishingFlux, TotFlux);
 		} else {
-			fprintf(llogfp,"balance check fail box: %d, on day: %.14e, wcflux: %.14e (wcFlux1: %.14e, wcFlux2: %.14e, wcFlux3: %.14e, wcFlux4: %.14e), smflux: %.14e, epiflux: %.14e (epiFishing: %.14e), Totflux: %.14e\n",
+			fprintf(llogfp,"balance check fail box: %d, on day: %.20e, wcflux: %.20e (wcFlux1: %.20e, wcFlux2: %.20e, wcFlux3: %.20e, wcFlux4: %.20e), smflux: %.20e, epiflux: %.20e (epiFishing: %.20e), Totflux: %.20e\n",
 				bm->current_box, bm->dayt, wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, FishingFlux, TotFlux);
 		}
 		fprintf(llogfp,"where wcFlux1 is nutrients and small plankton, wcFlux2 is vertebrates, wcFlux3 is cephalopods and prawns, wcFlux4 is large zooplankton\n");
@@ -1056,6 +1068,7 @@ void printPreyInfoValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, i
             fprintf(llogfp, "preyValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][habitat]);
             break;
         case sed_id:
+
             fprintf(llogfp, "preyValue %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][habitat]);
             break;
         case epi_id:
@@ -1088,6 +1101,7 @@ void printEatValues(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, i
            fp(bm, llogfp, DCguild_id, wc_id, processType);
 
         break;
+
 
         case sed_id:
            fp(bm, llogfp, PLguild_id, sed_id, processType);
@@ -1142,7 +1156,6 @@ void printEatValues(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, i
         break;
     }
 }
-
 
 void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, int diagType)
 {

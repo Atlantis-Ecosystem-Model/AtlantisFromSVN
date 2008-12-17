@@ -150,7 +150,7 @@ void checkEcologyData(MSEBoxModel *bm){
 		return;
 		}
 
-		
+
 		fclose(fp);
 	}
 
@@ -520,10 +520,6 @@ void checkEcologyData(MSEBoxModel *bm){
 
 		fprintf(fp, "%s %e\n", "k_PB", k_PB);
 		fprintf(fp, "%s %e\n", "k_BB", k_BB);
-
-		fprintf(fp, "%s %e\n", "BBthresh", BBthresh);
-		fprintf(fp, "%s %e\n", "BBdamp", BBdamp);
-
 
 		fprintf(fp, "%s %e\n", "Bmindepth", Bmindepth);
 		fprintf(fp, "%s %e\n", "Bmaxdepth", Bmaxdepth);

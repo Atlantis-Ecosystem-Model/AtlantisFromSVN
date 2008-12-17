@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for running the calibration tools
+\ingroup atecology
 
     File:		atcalibtools.c
 	Created:	5/10/2005
@@ -175,7 +176,6 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Set up biomasses to check against */
 	for(sp=0; sp<nvertsp; sp++){
-
 		flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
 		if(flag_sp){
 

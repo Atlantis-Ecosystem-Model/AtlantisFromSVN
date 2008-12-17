@@ -179,7 +179,8 @@ void at_readParams
             at_checkHashTable(*hashStringsArray, *hashArraySize, errorStr);
 
             // now free up the hash table memory. Important or there will be a nasty memory leak.
-            free(hash_pt);
+          //  free(hash_pt);
+            hash_destroy(hash_pt);
 
 
             //Free up the HashArrayStruct structures.

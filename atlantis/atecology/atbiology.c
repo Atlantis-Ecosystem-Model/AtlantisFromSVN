@@ -3,6 +3,7 @@
 \brief The main routine calls a subroutine biology(...) with a pointer pBox
  to a C structure Box, which is defined in boxm.h.
  All tracer data are saved in the structure Box.
+ \ingroup atecology
 
     File:		atbiology.c
 	Created:	21/9/2004
@@ -188,13 +189,6 @@ Light							IRR	W m-2
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
-
-
-/**********************************************************************
-Global data
-*/
-
-extern FPTYPE  *local_Pool, *Netflux;
 
 /**************************************************************************//**
  *
@@ -401,7 +395,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt,  FILE *llogfp)
 		if need be determine depth specific biological parameters */
 		cell_depth = cell_depth - pBox->dz[0];
 		if(numwclayer > 1)
-			ParameterQ10(bm,pBox,bm->dayt,numwclayer,current_depth,bm->current_layer,midpoint,sed_id,llogfp);
+			ParameterQ10(bm,pBox,bm->dayt,numwclayer,current_depth,0,midpoint,sed_id,llogfp);
 
 		/* From the second top cell to the last cell */
 		for(ij=pBox->sm.topk+1; ij<numsmlayer; ij++){
@@ -411,7 +405,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt,  FILE *llogfp)
 
 			sporosity = (FPTYPE) pBox->sm.porosity[ij];
 
-
+			fprintf(llogfp, "sporosity = %.20e\n", sporosity);
 			/** Set benthos stimulation of bacteria - compound of current
 			 bioturbation levels and sediment porosity effect, the
 			 porosity effect is from Fig 7 (bottom plot) in
@@ -525,6 +519,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt,  FILE *llogfp)
 
 		 /* Spawning */
         Vertebrate_Reproduction(bm, em, 0, maxdeep, totaldeep, numwclayer, llogfp);
+
         Invertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, llogfp);
 
 
@@ -618,6 +613,9 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 	/* Check integration results */
     del = RelTol/ *dtsz;
     max_del = del;
+    maxTracer_del = max_del;
+    maxSed_del = max_del;
+    maxEpi_del = max_del;
 
     maxTracer_del = max_del;
     maxSed_del = max_del;
@@ -779,6 +777,7 @@ void setTracerArray(MSEBoxModel *bm)
 			em->localTracer[i] = 0.0;
 		else
 			em->localTracer[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
+
 		em->tracerFlux[i] = 0;
     }
 }

@@ -159,7 +159,6 @@ void LoadCoversionParameters(MSEBoxModel *bm)
 	}
 
 	/* Set up Export and Import arrays */
-
 	//ExportName = define array here and then load in the names
 	/* The ararys are already initialised when they are allocated in initialiseLinkModule*/
 	for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){

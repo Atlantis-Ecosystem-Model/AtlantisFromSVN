@@ -1,5 +1,15 @@
-/*
- *   atecology.h is a header file for south east ecological models
+/**
+ * \defgroup atecology atecology
+ *
+ * The ecology module of Atlantis
+ *
+ *
+ */
+
+
+/**
+ *   \brief atecology.h is a header file for the ecology module
+ *	\ingroup atecology
  *   Author: Beth Fulton
  *   CSIRO Marine Laboratories,  2004
  *
@@ -53,7 +63,7 @@
 /**********************************************************************************
 Variables defined in main routine area
 */
-extern int  verbose;
+extern int  verbose;	/** \var If true then detailed debugging information is written to the log file */
 
 /******************************************************************************
 Modelling variables for control of processes within the model

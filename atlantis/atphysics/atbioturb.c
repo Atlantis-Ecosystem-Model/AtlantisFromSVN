@@ -1,19 +1,19 @@
 /*********************************************************************
 
     File:           atbioturb.c
-    
+
     Created:        Wed May 17 13:45:02 EST 1995
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        This file contains routines which represent the bioturbation processes.
 		            These processes primarily move particulate tracers within the sediments.
 
     Arguments:      See below
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 EA Fulton
 					Ported across the code from the southeast (sephys) model
 
@@ -23,7 +23,7 @@
 					routine_name(blah,blahblah)
 					int blah;
 					FPTYPE blahblah;
-					
+
 					to
 
 					void routine_name(int blah, FPTYPE blahblah)
@@ -63,7 +63,7 @@ void bioturb(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
         mix_in(bm,bp,sm,newwc[b],newsed[b]);
 	}
     }
-	
+
 }
 
 /* This routine implements particulate diffusion within the sediments, for one
@@ -78,29 +78,31 @@ void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE 
 											sed to transfer*/
 
 	/* Nothing to do if less than 2 layers */
-	if( tk >= sm->nz-1)
+	if( tk >= sm->nz-1){
+		d_free1d(thick);
 		return;
-	
+	}
+
 
 	/* Calculate the amount to 'diffuse' (move) between layers */
 	for(k=tk+1; k<sm->nz; k++) {
 		sm->partic_kz[k] = bm->bt_partic_kz * sm->biodens * sm->turbenh
 			* bioprofile(bm,sm->gridz[k],sm->biodepth);
-	/* To convert this rate to a thickness multiply by timestep (as then 
+	/* To convert this rate to a thickness multiply by timestep (as then
 	converted to seconds ensure that timestep is always in days) and divide
 	by cell thickness. This is because the diffusion coefficient is in m2 s-1
-	thus to get it to m must multiply by s m-1. 
+	thus to get it to m must multiply by s m-1.
 	*/
 		thick[k] = sm->partic_kz[k] * bm->dt * 86400.0 / sm->dz[k];
 	}
 
 	/* Loop over tracers */
-	for(n=0; n<bm->ntracer; n++) {	
-	  
+	for(n=0; n<bm->ntracer; n++) {
+
 	/* Skip tracers which are dissolved or not allowed in the sediment or
 	macrobenthos (indicated by particle size).
 	*/
-		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed) 
+		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed)
 			|| (bm->tinfo[n].psize >= 1.0) )
 			continue;
 
@@ -116,9 +118,9 @@ void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE 
 		}
 
 	}
-	
+
     free1d(thick);
-	
+
 }
 
 void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
@@ -130,8 +132,10 @@ void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **news
 											sed to transfer*/
 
 	/* Nothing to do if less than 2 layers */
-	if( tk >= sm->nz-1)
+	if( tk >= sm->nz-1){
+		d_free1d(thick);
 		return;
+	}
 
 	/* Calculate the amount to 'expel' (move to surface) */
 	for(k=tk+1; k<sm->nz; k++) {
@@ -143,25 +147,25 @@ void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **news
 	}
 
 	/* Loop over tracers */
-	for(n=0; n<bm->ntracer; n++) {	
-	  
+	for(n=0; n<bm->ntracer; n++) {
+
 	/* Skip tracers which are dissolved or not allowed in the sediment or
 	macrobenthos (indicated by particle size).
 	*/
-		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed) 
+		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed)
 			|| (bm->tinfo[n].psize >= 1.0) )
 			continue;
 
 	/* Do expulsion - using simplification of simply moving amounts in
 	the following way: x -> 0 (where -> means movement goes one way,
-	to the top most layer in this case). This is a simplification, but 
-	its OK wrt to the small amounts being moved between layers in 
+	to the top most layer in this case). This is a simplification, but
+	its OK wrt to the small amounts being moved between layers in
 	multi-layered cases. */
 		for(k=tk; k<sm->nz; k++)
 			if( k>tk )
 				transfer_sed(sm,k,tk,thick[k]);
 	}
-	
+
     free1d(thick);
 
 }
@@ -176,8 +180,10 @@ void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **new
 											sed to transfer*/
 
 	/* Nothing to do if less than 2 layers */
-	if( tk >= sm->nz-1)
+	if( tk >= sm->nz-1){
+		d_free1d(thick);
 		return;
+	}
 
 	/* Calculate the amount to 'exchange' (move to depth from surface and vice versa) */
 	for(k=tk+1; k<sm->nz; k++) {
@@ -189,12 +195,12 @@ void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **new
 	}
 
 	/* Loop over tracers */
-	for(n=0; n<bm->ntracer; n++) {	
-	  
+	for(n=0; n<bm->ntracer; n++) {
+
 	/* Skip tracers which are dissolved or not allowed in the sediment or
 	macrobenthos (indicated by particle size).
 	*/
-		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed) 
+		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed)
 			|| (bm->tinfo[n].psize >= 1.0) )
 			continue;
 
@@ -210,7 +216,7 @@ void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **new
 		}
 
 	}
-	
+
     free1d(thick);
 
 }

@@ -1,6 +1,6 @@
 include ../Makefile.inc
 
-WARN +=-Werror
+#WARN +=-Werror
 OBJECTS = atbiolUtil.o atannualbiology.o atbiolmessage.o atbiology.o atbiolsetup.o \
 	atbiophysics.o atcalibtools.o atecology.o atecologyts.o \
 	atfluxbreakdown.o atmovement.o atprocess.o atq10.o attime.o \
@@ -10,7 +10,7 @@ OBJECTS = atbiolUtil.o atannualbiology.o atbiolmessage.o atbiology.o atbiolsetup
 HEADERS = atbiology.h atbiolParamIO.h atbiosetup.h atecology.h atecologyModule.h atlog.h atnamelist.h attime.h
 SOURCES = $(OBJECTS:.o=.c)
 
-LIBS += -latlantisUtil -lsjwlib -lnetcdf -lm
+LIBS += -latlantisUtil -latConvertAtlantis -lsjwlib -lnetcdf -lm
 
 DEPLIBS = ../atlantisUtil/libatlantisUtil.a 
 

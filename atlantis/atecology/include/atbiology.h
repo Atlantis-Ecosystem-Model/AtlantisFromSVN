@@ -1,4 +1,4 @@
-/*
+/**
  *   atbiology.h is a header file of ecological module in south east Study
  *
  *   Author: Beth Fulton
@@ -143,7 +143,6 @@ int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num;
 /**************************************************************************
 Model  Parameters
 */
-
 FPTYPE
 	KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,
 	Fben_den, FDL_wc,
@@ -238,9 +237,10 @@ void  WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE
 void  EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE dtsz, FILE *llogfp);
 
 void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
-        int nz, FPTYPE tracerValue, FPTYPE *dead, FPTYPE *globalDead, FPTYPE divideValue, FPTYPE multValue);
+        int nz, FPTYPE tracerValue, FPTYPE divideValue, FPTYPE multValue);
 void setFStat(MSEBoxModel *bm, FPTYPE *FstatPool, int fgIndex);
 FPTYPE getAreaHab(MSEBoxModel *bm, int guild, int cohot);
+
 
 /* Vertebrate prototypes */
 void  Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *availcatch, FPTYPE ***SP, FILE *llogfp);
@@ -248,6 +248,7 @@ void  Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, FPTYPE SN, FPT
 void  Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, FPTYPE *remnant, FILE *llogfp);
 void  Fish_respiration(MSEBoxModel *bm, int guildcase, FPTYPE SN, FPTYPE RN, FPTYPE Dens, FPTYPE *respire);
 void  Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
+
                                int totaldeep, int nz, FILE *llogfp);
 
 void  Vertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, int maxdeep, int totaldeep, int nz,
@@ -256,6 +257,7 @@ void  Vertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, i
 void  Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE availcatch,
 							 FPTYPE grazedcatch, FPTYPE ***SP, FILE *llogfp);
 void  Partition_wgt(int sp, FPTYPE pR_SP, FPTYPE SN, FPTYPE RN, FPTYPE *FRC_sp, FILE *llogfp);
+
 void  Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
 void  Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FPTYPE ***SPinfo, FILE *llogfp);
 void  Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FPTYPE ***SPinfo, FILE *llogfp);

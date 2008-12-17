@@ -1,7 +1,7 @@
 //
 // C++ Interface: atecologyInputConvert
 //
-// Description: 
+// Description:
 //
 //
 // Author: Bec Gorton,,,, <gor171@C000445-HF-LIN>, (C) 2008
@@ -21,7 +21,7 @@ typedef struct
 }  SpeciesParamStruct;
 
 
-extern SpeciesParamStruct speciesParamStructArray[65];
+extern SpeciesParamStruct speciesParamStructArray[68];
 extern int numSpeciesParams;
 
 
@@ -35,8 +35,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *fp, int paramID, char *tag )
 void ecol_readCohortSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *tag );
 void ecol_readVERTDay ( MSEBoxModel *bm, FILE *inputFP, char *tag );
 int *checkFlags;
-
-//void ecol_readParams ( MSEBoxModel *bm, FILE *inputFP, int startIndex, int endIndex);
 
 void VERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
 

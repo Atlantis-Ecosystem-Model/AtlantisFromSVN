@@ -1,6 +1,7 @@
 /*******************************************************************//**
 \file
-\brief Functions to load parameters from the biology input file.
+\brief Functions to load the functional group parameters from the biology input file.
+\ingroup atecology
 
     File:			atbiolParamIO.c
 
@@ -27,8 +28,8 @@
 #include "atbiology.h"
 #include "atbiolParamIO.h"
 
-int numSpeciesParams = 65;
-SpeciesParamStruct speciesParamStructArray[65] = {
+int numSpeciesParams = 68;
+SpeciesParamStruct speciesParamStructArray[68] = {
 	{"FLAG_FUNCTIONAL",				flag_id},
     {"FLAG_PREFERRED_LOCATION_TREND",	flagdem_id},
     {"FLAG_PLANKTIVORE",			flagplankfish_id},
@@ -38,7 +39,6 @@ SpeciesParamStruct speciesParamStructArray[65] = {
     {"FLAG_BEARLIVE",				flagbearlive_id},
     {"FLAG_FEED_WHILE_SPAWN",		feed_while_spawn_id},
     {"FLAG_TEMPSENSITIVE",			flagtempsensitive_id},	//9
-
     {"FLAG_MOTHER",					flagmother_id},
     {"FLAG_RECRUIT",				flagrecruit_id},
     {"FLAG_RECPEAK",				flagrecpeak_id},
@@ -49,24 +49,22 @@ SpeciesParamStruct speciesParamStructArray[65] = {
     {"FLAG_RECRUIT_PERIOD",         Recruit_Period_id},
     {"FLAG_SEPERATE",				flagseperate_id},	//18
     {"FLAG_HABITATDEPENDENT",		habitat_dependent_id},	//19
-
     {"FLAG_DEPEND_MOVE",			ddepend_move_id},
     {"FLAG_RECRUIT_TIME",           Recruit_Time_id},
-
-
     {"FLAG_SPAWN_PERIOD",			spawn_period_id},
     {"FLAG_AGE_MAT",				age_mat_id},
     {"FLAG_CATCHEATE",				catcheater_id},	//25
-
     {"FLAG_ACTIVE",					flagactive_id},
     {"FLAG_VLA_T15",				vla_T15_id},		//28
-
     {"FLAG_KCOV_JUV",				Kcov_juv_id},
     {"FLAG_BCOV_JUV",				Bcov_juv_id},
     {"FLAG_KCOV_AD",				Kcov_ad_id},
     {"FLAG_BCOV_AD",				Bcov_ad_id}	,
     {"FLAG_KL",						KL_id},
     {"FLAG_KU",						KU_id},
+	{"FLAG_KUP",					KUP_id},
+	{"FLAG_KLP",					KLP_id},
+	{"FLAG_KDEP",					KDEP_id},
     {"FLAG_KWSR",					KWSR_id},
     {"FLAG_KWRR",					KWRR_id},
     {"FLAG_RECOVER_MULT",			recover_mult_id},
@@ -85,21 +83,18 @@ SpeciesParamStruct speciesParamStructArray[65] = {
     {"FLAG_KSPA",					KSPA_id},
     {"FLAG_FSP",					FSP_id},
     {"FLAG_VLB",					vlb_id},	//52
-
     {"FLAG_MAX_MOVE_TEMP",			max_move_temp_id},
     {"FLAG_MIN_MOVE_TEMP",			min_move_temp_id},
     {"FLAG_LOG_MULT",				log_mult_id},
     {"FLAG_MIN_SPAWN_TEMP",			min_spawn_temp_id},
     {"FLAG_MAX_SPAWN_TEMP",			max_spawn_temp_id},
     {"FLAG_AGECLASSSIZE",			AgeClassSize_id},	//58
-
     {"FLAG_E",						E1_id},
     {"FLAG_EPLANT",					E2_id},
     {"FLAG_EDL",					E3_id},
     {"FLAG_EDR",					E4_id},
     {"FLAG_FDM",					FDMort_id},
     {"FLAG_FDG",					FDG_id},	//64
-
     {"FLAG_SPEED",					Speed_id}, //69
 	{"FLAG_FDGDL",					FDGDL_id}, //70
 	{"FLAG_FDGDR",					FDGDR_id} //71
@@ -143,7 +138,7 @@ void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp)
 }
 
 /**
- *	This function is used to load data into the bm->SP_prms array from
+ *	\brief This function is used to load data into the bm->SP_prms array from
  *	the biology input file.
  *
  *
@@ -278,6 +273,9 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case Bcov_ad_id:
             case KL_id:
             case KU_id:
+			case KUP_id:
+			case KLP_id:
+			case KDEP_id:
             case KWSR_id:
             case KWRR_id:
             case recover_mult_id:
@@ -350,6 +348,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 
             // finally set the value.
             FunctGroupArray[speciesIndex].speciesParams[paramID] = value;
+            //printf("FunctGroupArray[%d].speciesParams[%d] = %e\n",speciesIndex, paramID, FunctGroupArray[speciesIndex].speciesParams[paramID]);
 
             // Check that we have found this data chunk.
             checkFlags[speciesIndex] = TRUE;

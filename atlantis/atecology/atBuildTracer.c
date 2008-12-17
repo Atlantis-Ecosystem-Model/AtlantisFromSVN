@@ -1,14 +1,13 @@
 /**************************************************************************//**
 \file
+\brief:	Contains routines that are used to set up the tracer arrays before the
+initial values are read in.
+\ingroup atecology
 
     File:		atBuildTracer.c
 	Created:	26/5/2008
 	Author:		Bec Gorton,   CSIRO Marine Laboratories,  2008
 				Based on work by Beth Fulton.
-
-	\brief:	Contains routines that are used to set up the tracer arrays
-				before the initial values are read in.
-
 
     Revisions: 	14-06-3008 Bec Gorton
 
@@ -73,14 +72,28 @@ void addTracerToArray(Namelist **tracerArray, int index, char *name, int *tracer
  *
  *
  */
-void freeTracerArray(void)
+void freeTracerArray(MSEBoxModel *bm)
 {
 	int index;
-	int size = sizeof(trnamelist) / sizeof(Namelist);
 
-	for(index = 0; index < size; index++)
+	for(index = 0; index < bm->ntracer + 1; index++)
 		free(trnamelist[index].name);
 	free(trnamelist);
+}
+
+
+/**
+ * \brief free the epinamelist tracer array including the name strings
+ * that were allocated
+ */
+
+void freeEpiTracerArray(MSEBoxModel *bm)
+{
+	int index;
+
+	for(index = 0; index <= bm->nepi; index++)
+		free(epinamelist[index].name);
+	free(epinamelist);
 }
 
 /*
@@ -504,7 +517,6 @@ void allocateDiagArrays(MSEBoxModel *bm)
     int size = 9; // Invertebrates.
     int totalNumberDiagVars;
 
-
     for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
         if(strcmp(FunctGroupArray[fgIndex].diagName, "")!=0){
             // add the totNTracers
@@ -692,4 +704,5 @@ void buildDdiagnamelist(MSEBoxModel *bm)
     addToDInfo(bm, diagIndex++, "PiscPlank_ratio", "Piscivorous vs planktivorous pelagic fish biomass", " ", 0, 2, &PiscPlank_ratio_i, 0, 2, 0);
     addToDInfo(bm, diagIndex++, "InfEpi_ratio", "Infauna vs Epifauna biomass", " ", 0, 2, &InfEpi_ratio_i, 0, 2, 0);
     addToDInfo(bm, diagIndex++, "DivCount", "Diversity index", " ", 0, 2, &DivCount_i, 0, 2, 0);
+
 }

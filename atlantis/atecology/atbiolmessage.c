@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for running the log writing routines for Atlantis ecosystem model
+\ingroup atecology
 
     File:		atbiomessage.c
 	Created:	5/10/2005
@@ -181,9 +182,6 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                                         rn = FunctGroupArray[sp].resNTracers[n];
                                         den = FunctGroupArray[sp].NumsTracers[n];
 
-
-                                        //fprintf(llogfp, "%d, %d, bm->boxes[%d].tr[%d][den] = %.20e\n", sp, den, ij, k,  bm->boxes[ij].tr[k][den]);
-
                                         biomass = (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
 
                                         bm->totbiom[sp] += biomass;
@@ -211,7 +209,6 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                                     break;
                          }
                      }
-
 
                     pid = NH3_i;			/* Water column DIN - use hardwired references as above and
 										beyond dynamic numbers used for prey elsewhere in the code */
@@ -245,8 +242,8 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
 									bm->totbiom[sp] += biomass;
 									bm->reg_prop[sp][nreg] += biomass;
 								}
-
                                 break;
+
 
                     }
                 }
@@ -990,3 +987,4 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
 
     return;
 }
+

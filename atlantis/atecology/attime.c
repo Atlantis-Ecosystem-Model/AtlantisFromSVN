@@ -1,13 +1,14 @@
 /**************************************************************************//**
-\file 
+\file
 \brief C file for process subroutines for south east ecological model
+\ingroup atecology
 
    File:	attime.c
    Author:	Beth Fulton
    Created:	21/9/2004
    Purpose:	C file for process subroutines for south east ecological model
    Revisions: 11/8/2004 Created msetime.c from time routines in mseecomproc.c
-			  
+
 			  21/9/2004 Created attime.c from msetime.c
 
 			  16/8/2005 Put in default case for all switch statements
@@ -27,7 +28,7 @@
 /*************************************************************************//**
  *	This routine is the main procedure in the ecological module.
  *	It is called by main() in the transport module.
- * 
+ *
  *	Inputs :
  *	FPTYPE	t     :  current time  (seconds)
  *	FPTYPE  dt    :  time range
@@ -43,14 +44,14 @@ void  TimeCheck(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 	int newflagday = 0;
 	int totnz = bm->wcnz + bm->sednz;
 	int i = 0, j = 0;
- 
+
 	if(verbose > 1)
 		printf("checking the time\n");
 
 
 	/* Calculate time of day, time of year and temperature sensitive parameters of models */
 	thisday = ht/86400.0;
-		
+
 	if (thisday >= (lastday + 1.0)) {
        lastday = thisday;
 	   TimeOYr(bm, thisday);
@@ -82,7 +83,7 @@ void  TimeCheck(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 /**************************************************************************//**
  * \brief Computing time of year
  *
- *	Converts current elapsed time into day of the year equivalent for the 
+ *	Converts current elapsed time into day of the year equivalent for the
  *	purposes of seasonal activties (like spawning and migration)
  *
  *****************************************************************************/
@@ -205,8 +206,8 @@ void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
 
 
 /**************************************************************************//**
- *\brief Time of Day																			
- *	Sets the diel flag by determining from elapsed time in the day 
+ *\brief Time of Day
+ *	Sets the diel flag by determining from elapsed time in the day
  *	whether it is day or night (based on the season), this allows for diel
  *	activities (such as feeding). Takes model timestep into account at
  *	present to ensure some daylight hours.
@@ -216,7 +217,7 @@ int TimeODay(FPTYPE modeldt, FPTYPE startday, FPTYPE nowday)
 {
 	int daytime = 0, dayswitch = 0;
 	FPTYPE timeleft = 0;
-	
+
 	daytime = 1;
 	timeleft = nowday - startday;
 

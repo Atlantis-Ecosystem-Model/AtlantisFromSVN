@@ -1,12 +1,12 @@
-/*********************************************************************
-
+/*******************************************************************//**
+\ingroup atecology
     File:           init.c
-    
+
     Created         17/07/2000
-    
+
     Author:         Pavel Sakov
                     CSIRO Marine Research
-    
+
     Purpose:        to be added
 
     Description:    to be added
@@ -336,7 +336,7 @@ static void check_boundary_cells(tr2ex* e)
     int done = FALSE;
 
     for (i = 0; i < e->ncells; ++i) {
-        if(done == TRUE)    
+        if(done == TRUE)
             break;
 	cell* c = e->cells[i];
 	if (!c->is_boundary)
@@ -429,7 +429,7 @@ static void add_links(FILE* f, tr2ex* e, int* n, link** links)
 	int b0, k0, b1, k1;
 	cell* cfrom;
 	cell* cto;
-	
+
 	sprintf(key, "addexchange%d", i);
 	readkeyprm_s(f, key, buf);
 	if (sscanf(buf, "(%d,%d)->(%d,%d)", &b0, &k0, &b1, &k1) != 4) {
@@ -449,7 +449,7 @@ static void add_links(FILE* f, tr2ex* e, int* n, link** links)
 	cto->nfrom++;
     }
 
-    set_keyprm_errfn(errfn_orig);    
+    set_keyprm_errfn(errfn_orig);
 }
 
 static void set_fixed_links(FILE* f, tr2ex* e)
@@ -772,7 +772,7 @@ static void read_weights(FILE* f, tr2ex* e)
     fflush(stdout);
 }
 
-static void set_time(FILE* f, tr2ex* e) 
+static void set_time(FILE* f, tr2ex* e)
 {
     char buf[512];
     FPTYPE dtscale;
@@ -790,7 +790,7 @@ static void set_time(FILE* f, tr2ex* e)
     readkeyprm_s(f, "dt", buf);
     dtscale = get_tscale(buf);
     e->dt /= dtscale;
-    readkeyprm_s(f, "OUTtunits", buf); /* model time units = BM hd time units 
+    readkeyprm_s(f, "OUTtunits", buf); /* model time units = BM hd time units
 					*/
     {
 	char hdu[512];

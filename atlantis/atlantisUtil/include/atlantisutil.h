@@ -54,6 +54,8 @@ extern FILE *haltfp;
 FPTYPE ***newwctr; /* new water column tracer */
 FPTYPE ***newsedtr; /* new sediment tracer */
 
+extern FPTYPE X_SiN;
+
 void    Usage(void);
 void    setkill(void);
 
@@ -224,9 +226,6 @@ typedef struct {
     FPTYPE uptakeDL;
     FPTYPE uptakeDR;
 
-    FPTYPE releaseNH;
-    FPTYPE prodnDR;
-    FPTYPE prodnDL;
     FPTYPE prodnDON;
 
 	FPTYPE maxPhagotrophy;
@@ -236,8 +235,8 @@ typedef struct {
     FPTYPE nitrif;
 
 	FPTYPE transDR;
-	FPTYPE BGgrazeSed;
     FPTYPE availBB;
+
 
     /**@name
      *          These parameters are read in from the biology input file
@@ -260,6 +259,7 @@ typedef struct {
 	FPTYPE KDEP;
 	FPTYPE KO2;
 	FPTYPE KO2LIM;
+
 	int flagLim;
 
 
@@ -269,10 +269,9 @@ typedef struct {
 	FPTYPE thresh;
 	FPTYPE sat;
 
-
     /* Primary Producer values */
     FPTYPE secondNutrient;
-    int         secondNutrientTracerIndex;
+    int    secondNutrientTracerIndex;
 
     /* Co-efficents */
     FPTYPE PelagicBactCoeff[3]; // There will be a value per habitat for each group.
@@ -298,12 +297,18 @@ typedef struct {
     FPTYPE CLEAR;
     FPTYPE GrazeLive;
     FPTYPE dead; /* Death due to fishing. Need to list units*/
+    FPTYPE deadGlobal;
     FPTYPE grow[2];
 
     FPTYPE mortality; /* More invert type deaths. */
     FPTYPE growth;
     FPTYPE grazing;
     FPTYPE lysis;
+    FPTYPE nat_mort_est;
+    FPTYPE mort_iterations;
+    FPTYPE init_biomass;
+
+
 
     FPTYPE prodnDR;
     FPTYPE prodnDL;
@@ -314,10 +319,12 @@ typedef struct {
     FPTYPE mum_T15;
     FPTYPE mum;			 /**<Primary producer growth */
 
+
 	/* Size of fish eating invertebrates (needed here as required in ecology
 	 * and assessment libraries
 	 */
     FPTYPE sn;
+
 
     FPTYPE preyEaten[3];
     FPTYPE preyEatenGlobal[3][3];
@@ -375,13 +382,15 @@ typedef struct {
     int CoverTracer;
 
     /* Additional properties */
+
 	InvertProps *invertProps;
 
     /* Cohort level properties */
     ProcessProps *processProps;
 
     int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,int cohort);
-    int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int processType,  int guild, int cohort);
+  //  int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int processType,  int guild, int cohort);
+
 
     /* Parameters associated with linking to other models */
     int isExported;
@@ -400,6 +409,7 @@ typedef struct {
     FPTYPE *speciesParams;
     FPTYPE **cohortSpeciesParams;
     FPTYPE ***pSPEat;
+
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

@@ -1,5 +1,5 @@
 include ../Makefile.inc
-WARN +=-Werror
+#WARN +=-Werror
 
 OBJECTS = ateconhelp.o  ateconindicator.o ateconomic.o ateconomicsetup.o \
 	ateconresponse.o ateconts.o atquota.o ateconeffort.o \

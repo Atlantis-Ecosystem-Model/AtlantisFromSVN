@@ -1,7 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for running the movement routines in south east.
-
+\ingroup atecology
     File:		atmovement.c
 	Created:	21/9/2004
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
@@ -214,6 +214,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 	about accidently calling a box that isn't in the geometry being used. */
 	midpoint = bm->boxes[1].inside.y;
 
+	printf("calling from movement\n");
 	ParameterQ10(bm,&bm->boxes[1],ldayt,1,0,bm->boxes[1].nz-1,midpoint,wc_id,llogfp);
 
 	day_part = bm->flagday;   // 1 = day time, 0 = night time
@@ -1455,14 +1456,11 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 										bm->dayt, ij, k, n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
 								}
 								*/
-
 								/* Allocate vertebrates based on preferred habitat, feed conditions
 								or known migration paths - that is update numbers in current cell */
 								//fprintf(llogfp, "before migration sp = %d, cohort = %d, bm->boxes[ij].tr[k][den] = %.20e\n", sp, n, bm->boxes[ij].tr[k][den]);
 								//fprintf(llogfp, "totden[sp][n] = %e, newden[sp][n][k][ij] = %e\n",totden[sp][n], newden[sp][n][k][ij]);
 								bm->boxes[ij].tr[k][den] = totden[sp][n] * newden[sp][n][k][ij];
-							//	fprintf(llogfp, "migration sp = %d, cohort = %d, bm->boxes[ij].tr[k][den] = %.20e\n", sp, n, bm->boxes[ij].tr[k][den]);
-
 								init_stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
 
 

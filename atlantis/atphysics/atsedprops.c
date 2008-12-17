@@ -1,19 +1,19 @@
 /*********************************************************************
 
     File:           atsedprops.c
-    
+
     Created:        Wed Jun 14 12:40:34 EST 1995
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        This file contains routines which
 					calculate physical sediment properties
 
     Arguments:      See below
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 EA Fulton
 					Ported across the code from the southeast (sephys) model
 
@@ -23,7 +23,7 @@
 					routine_name(blah,blahblah)
 					int blah;
 					FPTYPE blahblah;
-					
+
 					to
 
 					void routine_name(int blah, FPTYPE blahblah)
@@ -64,12 +64,13 @@ void sedprops(MSEBoxModel *bm)
 			/* FIX - base calculations below on those properties */
 			/* Porosity */
 			sm->porosity[k] = calc_por(bm,sm,k);
+
 			/* Critical shear stress */
 			sm->css[k] = calc_css(bm,sm,k);
 			/* Erosion rate constant - must come after css */
 			sm->er[k] = calc_er(bm,sm,k);
-			
-			  
+
+
 		}
     }
 }
@@ -89,10 +90,10 @@ FPTYPE calc_por(MSEBoxModel *bm, SedModel *sm, int k)
 	    bm->tinfo[n].b_dens <= 0 ||
 	    isnan(sm->tr[k][n]) )
 	    continue;
-	
-	/* Add volume of particles to solid volume */
-	solidvol += sm->tr[k][n]*sm->volume[k]/bm->tinfo[n].b_dens;
-     
+
+		/* Add volume of particles to solid volume */
+		solidvol += sm->tr[k][n]*sm->volume[k]/bm->tinfo[n].b_dens;
+
     }
 
     if( sm->volume[k] <= 0.0 || solidvol == 0.0 )
@@ -125,7 +126,7 @@ FPTYPE calc_css(MSEBoxModel *bm, SedModel *sm, int k)
  *
  * FIX - For the moment, the value returned assumes a deposit
  * density of 1000 kg m-3.
- * 
+ *
  */
 FPTYPE calc_er(MSEBoxModel *bm, SedModel *sm, int k)
 {

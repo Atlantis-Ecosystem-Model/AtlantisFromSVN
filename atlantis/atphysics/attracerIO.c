@@ -454,6 +454,7 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype)
     int i = 0;
     nc_type dt;
     int dim[3];
+    int vid;
     FPINPUTTYPE value;
 
     /* set netCDF data type */
@@ -470,12 +471,13 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype)
 
     /* Loop over the tracers */
     for(i=0; i<bm->ntracer; i++) {
-		int vid;
 
 		/* Check to see which output stream being dealt with */
 		if(dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid){
 
 			/* Define the variable */
+			printf("bm->tinfo[%d].name = %s\n", i, bm->tinfo[i].name);
+
 			vid = ncvardef(fid,bm->tinfo[i].name,dt,3,dim);
 
 			/* Set the attributes */

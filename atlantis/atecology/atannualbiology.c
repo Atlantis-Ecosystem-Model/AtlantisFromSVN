@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Biological processes that need to be reset at start of each year
+\ingroup atecology
 
     File:		atannualbiology.c
 	Created:	5/10/2005
@@ -50,13 +51,15 @@
  *	This routine resets any annual biological processes (done 1st day of the year)
  *	It is called by main() in the transport module.
  *
- *	For each active vertebrate and imgrating invert:
- *	Find the spawning date
- *	Find start and end dates of recruitment and the recruitment period.
- *	Populate the MigrateAway and MigrateReturn arrays.
- *	Inputs :
- *	FPTYPE	t     :  current time  (seconds)
- *	FPTYPE  dt    :  time range
+ *	For each active vertebrate and immigrating invert:<br>
+ *	<ul>
+ *	<li>Find the spawning date</li>
+ *	<li>Find start and end dates of recruitment and the recruitment period.</li>
+ *	<li>Populate the MigrateAway and MigrateReturn arrays.</li>
+ *	</ul>
+ *	@param t  current time  (seconds)
+ *	@param dt time range
+ *	@param llogfp The model log file
  *
  *  Outputs :
  *  New spawning and migration times
@@ -232,6 +235,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 									case mixed_stock:
 										stock_id = (bm->stock_struct[i][sp] - 1) +
 											(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
+
 										break;
 									default:
 										quit("No such stock structure case (%d) defined. Recode\n");
@@ -412,6 +416,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 					MigrateAway[i][cohort][spmig] = 366;
 					MigrateBack[i][cohort][spmig] = 366;
+
 
 					if((int)(FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]) >= i && (MigrateIO[sp][cohort][i][Period_id] > 0))
 						migrate_sp = 1;
@@ -689,6 +694,6 @@ void InitMortEst(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcNstart[sp][expect_id] = bm->totbiom[sp];
 		}
     }
-
 	return;
 }
+

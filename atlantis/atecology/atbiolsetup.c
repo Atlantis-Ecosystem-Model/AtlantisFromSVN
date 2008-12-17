@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for running the setup of ecological models
+\ingroup atecology
 
     File:		atbiolsetup.c
 	Created:	21/9/2004
@@ -137,6 +138,14 @@
                 24/10/2008 Bec Gorton
                 Removed the spPREYid array as no longer needed.
 
+                03/11/2008 Bec Gorton
+                Moved the BBthresh and BBdamp values into the speciesParam arrays so that
+                we can make this a generic feature.
+
+                05/11/2008 Bec Gorton
+                Moved the KDEP values into the speciesParams. This is now read in via the atbiolSpeciesParamIO.c functions.
+				The KUP and KLP values are also set in the ecol_readSpeciesParam function.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -235,6 +244,7 @@ Light							IRR	W m-2
 #include "atbiolParamIO.h"
 #include "atbiolUtil.h"
 #include "atFileConvert.h"
+#include "convertXML.h"
 
 
 char **paramStrings;
@@ -248,13 +258,6 @@ void postLoadArrayAllocation(MSEBoxModel *bm);
 void allocatePoprations(MSEBoxModel *bm);
 void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr);
 void SetupInvade(MSEBoxModel *bm);
-
-/**********************************************************************
-Global data
-*/
-
-FPTYPE  *local_Pool, *Netflux;
-
 
 /********************************************************************//**
 Initialisation.
@@ -299,6 +302,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	FILE *infile;
 	char convertedFileName[50];
+	char convertedXMLFileName[50];
 
 	sec_in_tsz = bm->dt;
 
@@ -317,6 +321,18 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	printf("Initialise biology\n");
 	initialiseSpeciesParams(bm, llogfp);
 
+	// Allocate the arrays.
+	printf("***\n");
+	AllocateArrays(bm);
+	printf("***\n");
+
+	// Set up the parameter string array.
+	// This is used to find parameters in the input file.
+
+	printf("Calling setupParamStrings\n");
+	setupParamStrings();
+
+
     em = (EcologyModule *)malloc(sizeof(EcologyModule));
 
 	/** Allocate the preload arrays */
@@ -327,6 +343,11 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Build the converted filename */
 	sprintf(convertedFileName, "con_%s", biologyfile);
+	sprintf(convertedXMLFileName, "Biology.xml");
+
+
+	convertBiolToXML(bm, biologyfile, convertedXMLFileName);
+	quit("");
 
 	/*
 	 *	Convert the file.
@@ -634,10 +655,6 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		FunctGroupArray[pred].pSPEat[0][DRguild_id][sed_id] = FunctGroupArray[pred].pSPEat[0][DRsedguild_id][wc_id];
 		FunctGroupArray[pred].pSPEat[0][DCguild_id][sed_id] = FunctGroupArray[pred].pSPEat[0][DCsedguild_id][wc_id];
 	}
-
-	FunctGroupArray[CEPguild_id].pSPEat[1][DCguild_id][sed_id] = FunctGroupArray[CEPguild_id].pSPEat[0][DCguild_id][sed_id];
-	FunctGroupArray[PWNguild_id].pSPEat[1][DCguild_id][sed_id] = FunctGroupArray[PWNguild_id].pSPEat[0][DCguild_id][sed_id];
-
 
 	/* Enter diet parameters for fish catch */
 	for(pred=0; pred<bm->K_num_vert_sp; pred++){
@@ -1023,9 +1040,9 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                     case  SM_PHY:
 						if(guild == DFguild_id){
 							FunctGroupArray[guild].biologicalProcessFunction = DinoFlagProcess;
-							FunctGroupArray[guild].biologicalChangeEqnFunction = DinoFlagChangeEqn;
+							//FunctGroupArray[guild].biologicalChangeEqnFunction = DinoFlagChangeEqn;
 						}else{
-							FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
+							//FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
 							FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
 						}
                         break;
@@ -1033,7 +1050,7 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                     case  LG_INF:
                     case  SM_ZOO:
                     case  LG_ZOO:
-                        FunctGroupArray[guild].biologicalChangeEqnFunction = ZooPlanktonChangeEqn;
+                       // FunctGroupArray[guild].biologicalChangeEqnFunction = ZooPlanktonChangeEqn;
 						FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
 
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
@@ -1054,7 +1071,7 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                         break;
 
                     case  PHYTOBEN:
-                        FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
+                        //FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
                         FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
                         break;
 
@@ -1076,7 +1093,6 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                         FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
                         FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
-
                         break;
 
                     case  PWN:
@@ -1103,12 +1119,10 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                          break;
                     case  PL_BACT:
 						FunctGroupArray[guild].biologicalProcessFunction = PelagicBactProcess;
-						FunctGroupArray[guild].biologicalChangeEqnFunction = PelagicBactChangeEqn;
-
 						break;
                     case  SED_BACT:
 						FunctGroupArray[guild].biologicalProcessFunction = SedBactProcess;
-						FunctGroupArray[guild].biologicalChangeEqnFunction = SedBactChangeEqn;
+						//FunctGroupArray[guild].biologicalChangeEqnFunction = SedBactChangeEqn;
 						break;
                     case   SED_EP_FF:
 					case  MOB_EP_OTHER:
@@ -1410,8 +1424,8 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		Tolflag[id]  = 0;
 		Bioflag[id]  = 0;
 		Activeflag[id]  = 0;
-		strcpy(Varname[id].name, "");
-		strcpy(Varname[id+numwcvar].name, "");
+		//strcpy(Varname[id].name, "");
+		//strcpy(Varname[id+numwcvar].name, "");
     }
 
 	for(ij=0; trnamelist[ij].name != NULL; ij++) {
@@ -1424,8 +1438,8 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		/* set flag values in wc and sm tracers */
 		sprintf(Varname[id].name, "%s %s", trnamelist[ij].name, "in wc");
 
-		//if(verbose > 1)
-		//	fprintf(llogfp, "Found %s, %d\n", Varname[id].name, id);
+		if(verbose > 1)
+			fprintf(llogfp, "Found %s, %d\n", Varname[id].name, id);
 
 		printf( "Found %s, %d\n", Varname[id].name, id);
 
@@ -1439,6 +1453,9 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		Tolflag[id+numwcvar]  = trnamelist[ij].Tol;
 		Bioflag[id+numwcvar] = trnamelist[ij].Bio;
 	}
+
+//	outputTracerArrays(bm, llogfp);
+//	quit("");
 	return;
 }
 
@@ -1460,13 +1477,13 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
         printf("epinamelist[ij].name = %s\n", epinamelist[ij].name);
         id = epiIndex(bm->einfo, bm->nepi, epinamelist[ij].name);
         if( id < 0 )
-            quit("setEpibenIndex: Can't find variable %s\n", epinamelist[ij].name);
+            quit("setEpibenIndex: Can't find variable '%s'\n", epinamelist[ij].name);
         *(epinamelist[ij].index) = id;
 
 		sprintf(Varname[id+2*numwcvar].name, "%s %s", epinamelist[ij].name, "in epi");
 
-		//if(verbose > 1)
-		//	fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar].name);
+		if(verbose > 1)
+			fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar].name);
 
         printf("Found %s, %d\n", Varname[id+2*numwcvar].name, id);
 
@@ -1476,8 +1493,6 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 		Bioflag[id+2*numwcvar] = epinamelist[ij].Bio;
 
     }
-
-
 	return;
 }
 
@@ -1773,7 +1788,11 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 					bm->tinfo[id].flagid = 1;
 				}
 			}
-		}
+
+			/*//if(verbose > 1)
+			//	fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, bm->spNAME[guild], Activeflag[id], id);
+*/		}
+
 	}
 
 	/* Then epibenthic variables */
@@ -1889,7 +1908,6 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                             fished_chrt = (bm->K_num_cohorts/2);
 
                                         flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
-
                                         sn = FunctGroupArray[sp].structNTracers[n];
                                         rn = FunctGroupArray[sp].resNTracers[n];
                                         den = FunctGroupArray[sp].NumsTracers[n];
@@ -2022,19 +2040,18 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                 break;
                             case BIOMASS:
                             	if(sp != PLguild_id && sp != PSguild_id){
-                                pid = FunctGroupArray[sp].totNTracers[0];
-                                 /* Calculate the biomass of this group in this cell */
-                                biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+									pid = FunctGroupArray[sp].totNTracers[0];
+									 /* Calculate the biomass of this group in this cell */
+									biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
 
-                                bm->totbiom[sp] += biomass;
-                                bm->initreg_prop[sp][nreg] += biomass;
+									bm->totbiom[sp] += biomass;
+									bm->initreg_prop[sp][nreg] += biomass;
 
-                                if(FunctGroupArray[sp].isHarvested == TRUE){
-                                    cid = bm->SPtoCATid[sp];
-                                    bm->targetspbiom[cid][ij] += biomass;
-                                }
+									if(FunctGroupArray[sp].isHarvested == TRUE){
+										cid = bm->SPtoCATid[sp];
+										bm->targetspbiom[cid][ij] += biomass;
+									}
                             	}
-
                                 break;
 
                     }
@@ -2072,6 +2089,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                 }
             }
   		}
+
 	}
 
 
@@ -2646,16 +2664,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
     int cohort;
     double *tempArray;
 
-	// Allocate the arrays.
-    printf("***\n");
-	AllocateArrays(bm);
-    printf("***\n");
 
-	// Set up the parameter string array.
-	// This is used to find parameters in the input file.
-
-    printf("Calling setupParamStrings\n");
-	setupParamStrings();
 
     printf("Calling ecol_setUpTagStruct\n");
 	ecol_setUpTagStruct();
@@ -2985,7 +2994,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 	/** Microfauna and primary producers *****************************************************************************/
 
-	MB_wc = readValue(bm->ecotest, 1, infile, no_checking, "MB_wc");;
+	MB_wc = readValue(bm->ecotest, 1, infile, no_checking, "MB_wc");
 
 	bm->eddy_scale = readValue(bm->ecotest, 1, infile, no_checking, "eddy_scale");
 /* Primary producer nutrient requirements */
@@ -3123,8 +3132,13 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	k_PB = readValue(bm->ecotest, 1, infile, no_checking, "k_PB");
 	k_BB = readValue(bm->ecotest, 1, infile, no_checking, "k_BB");
 
-	BBthresh = readValue(bm->ecotest, 1, infile, no_checking, "BBthresh");
-	BBdamp = readValue(bm->ecotest, 1, infile, no_checking, "BBdamp");
+//	BBthresh = readValue(bm->ecotest, 1, infile, no_checking, "BBthresh");
+//	BBdamp = readValue(bm->ecotest, 1, infile, no_checking, "BBdamp");
+
+	//TODO: Move this into a better location.
+	FunctGroupArray[BBguild_id].speciesParams[flux_thresh_id] = readValue(bm->ecotest, 1, infile, no_checking, "BBthresh");
+	FunctGroupArray[BBguild_id].speciesParams[flux_damp_id] = readValue(bm->ecotest, 1, infile, no_checking, "BBdamp");
+
 
 	/** Habitat **********************************************************************************************/
 
@@ -3267,8 +3281,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	printf("**");
 	fflush(stdout);
 
-/* Gape size for vertebrates, to determine available prey fish groups */
-	KLP_fish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_fish");
+	/* Gape size for vertebrates, to determine available prey fish groups */
+	/*KLP_fish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_fish");
 	KLP_deepfish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_deepfish");
 	KLP_otherfish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_otherfish");
 	KLP_tuna = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_tuna");
@@ -3316,6 +3330,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	KUP_whale = readValue(bm->ecotest, 1, infile, no_checking, "KUP_whale");
 	KUP_mammal = readValue(bm->ecotest, 1, infile, no_checking, "KUP_mammal");
 	KUP_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KUP_CEP");
+	KUP_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KUP_BMS");
 	KUP_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KUP_ZG");
 
 	FunctGroupArray[ZGguild_id].speciesParams[KUP_id] = KUP_ZG;
@@ -3335,14 +3350,6 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 		else
 			FunctGroupArray[sp].speciesParams[KUP_id] = KUP_mammal;
 	}
-
-	FunctGroupArray[FMM_id].speciesParams[KUP_id] = KUP_mesopelag;
-	FunctGroupArray[FMN_id].speciesParams[KUP_id] = KUP_mesopelag;
-	FunctGroupArray[FDD_id].speciesParams[KUP_id] = KUP_otherfish;
-	FunctGroupArray[FDO_id].speciesParams[KUP_id] = KUP_deepfish;
-	FunctGroupArray[WHB_id].speciesParams[KUP_id] = KUP_baleen;
-	FunctGroupArray[WHT_id].speciesParams[KUP_id] = KUP_whale;
-	FunctGroupArray[WHS_id].speciesParams[KUP_id] = KUP_whale;
 
 /* Detritus handling parameters (transfer rates to sediment by filter feeders,
 and reference levels for omnivores supplementing on detritus) */
@@ -3383,11 +3390,9 @@ and reference levels for omnivores supplementing on detritus) */
 
 					sprintf(str, "C_%s_T15", FunctGroupArray[guild].groupCode);
 					FunctGroupArray[guild].processProps[0].C_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
-
 					/* Consumer growth */
 					sprintf(str, "mum_%s_T15", FunctGroupArray[guild].groupCode);
 					FunctGroupArray[guild].processProps[0].mum_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
-
 				}
 				else if(FunctGroupArray[guild].invert_type == PHYTOBEN ||
 				FunctGroupArray[guild].invert_type == LG_PHY ||
@@ -3466,8 +3471,6 @@ and reference levels for omnivores supplementing on detritus) */
 	FunctGroupArray[jPWNguild_id].invertProps->ht = FunctGroupArray[PWNguild_id].invertProps->ht;
 	FunctGroupArray[jCEPguild_id].invertProps->vl = FunctGroupArray[CEPguild_id].invertProps->vl;
 	FunctGroupArray[jPWNguild_id].invertProps->vl = FunctGroupArray[PWNguild_id].invertProps->vl;
-	FunctGroupArray[jCEPguild_id].invertProps->KDEP = FunctGroupArray[CEPguild_id].invertProps->KDEP;
-	FunctGroupArray[jPWNguild_id].invertProps->KDEP = FunctGroupArray[PWNguild_id].invertProps->KDEP;
 
 	printf("**");
 	fflush(stdout);
@@ -3585,7 +3588,6 @@ and reference levels for omnivores supplementing on detritus) */
 /* Starvation mortality for fish (based on condition) */
 	mStarve = readValue(bm->ecotest, 1, infile, proportion_check, "mStarve")/numsec;
 	Kthreshm = readValue(bm->ecotest, 1, infile, proportion_check, "Kthreshm");
-
 
 	printf("**");
 	fflush(stdout);
@@ -3727,7 +3729,6 @@ and reference levels for omnivores supplementing on detritus) */
 
 	printf("Checking the loaded biology data\n");
 
-
 	if(fclose(infile) != 0)
 		quit("Failed to close the biology input file\n");
 
@@ -3790,19 +3791,22 @@ void freeEcology(MSEBoxModel *bm)
     free1d(em->fishFlux);
 
 	i_free1d(Fluxflag);
+
+    freeTracerArray(bm);
+    freeEpiTracerArray(bm);
+
    	i_free1d(Tolflag);
 	i_free1d(Bioflag);
 
 	i_free1d(Activeflag);
 	i_free1d(DiagFluxflag);
+
 	i_free1d(DiagTolflag);
 	i_free1d(DiagBioflag);
 	i_free1d(DiagActiveflag);
 
 	free1d(Ylocal);
 	free1d(DYlocal);
-	free1d(local_Pool);
-	free1d(Netflux);
 	free2d(VERTabund_check);
 	//free2d(VERTdead);
 	free2d(VERTembryo);
@@ -3854,6 +3858,7 @@ void freeEcology(MSEBoxModel *bm)
 	free2d(MIGrecruit);
 	free4d(newden);
 	i_free2d(nSTOCK);
+
 	free3d(num_recruits);
 	free3d(num_recruits_old);
 	free2d(preyamt);
@@ -3937,6 +3942,9 @@ void setupParamStrings()
 	sprintf(paramStrings[Bcov_ad_id], "%s", "Bcov_ad_");
 	sprintf(paramStrings[KL_id], "%s", "KL_");
 	sprintf(paramStrings[KU_id], "%s", "KU_");
+	sprintf(paramStrings[KUP_id], "%s", "KUP_");
+	sprintf(paramStrings[KLP_id], "%s", "KLP_");
+	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
 	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
 	sprintf(paramStrings[KWRR_id], "%s", "KWRR_");
 	sprintf(paramStrings[recover_start_id], "%s", "recover_start_");
@@ -4103,8 +4111,6 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	DiagActiveflag = (int *)i_alloc1d(totalNumberDiagVars);
 	Ylocal = (FPTYPE *)alloc1d(totalNumberVars);
 	DYlocal = (FPTYPE *)alloc1d(totalNumberVars);
-	local_Pool = (FPTYPE *)alloc1d(totalNumberVars);
-	Netflux = (FPTYPE *)alloc1d(totalNumberVars);
 
     em->localTracer = (FPTYPE *)alloc1d(2*numwcvar+numepivar);
     em->tracerFlux = (FPTYPE *)alloc1d(2*numwcvar+numepivar);
@@ -4120,6 +4126,7 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 
     em->localFish = (FPTYPE *)alloc1d(numfstatvar);
     em->fishFlux = (FPTYPE *)alloc1d(numfstatvar);
+
 
 	em->deadGlobal = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 
@@ -4402,6 +4409,7 @@ void allocatePoprations(MSEBoxModel *bm)
 		free4d(readinpopratio);
 	}
 }
+
 
 /**************************************************************************//**
  *	This function is called to allocate and setup invading species related arrays.

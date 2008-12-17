@@ -1,38 +1,38 @@
 /*********************************************************************
 
-    File:           atlantisutil.c
+ File:           atlantisutil.c
 
-    Created:        21/9/2004
+ Created:        21/9/2004
 
-    Author:         Beth Fulton
-                    CSIRO Division of Marine Resaech
+ Author:         Beth Fulton
+ CSIRO Division of Marine Resaech
 
-    Purpose:        Utility routines for atlantis mse box model
-
-
-    Revisions:      2/1/2008 Moved all code out of atlantismain except the main function.
+ Purpose:        Utility routines for atlantis mse box model
 
 
-					15-Feb_2008 Bec Gorton
+ Revisions:      2/1/2008 Moved all code out of atlantismain except the main function.
 
-					Fixed a bug in the initialisation of the bm->regionalData array.
-					It was indexing the array as
 
-					bm->RegionalData[i][b][sp] = 1.0;
+ 15-Feb_2008 Bec Gorton
 
-					and it should be
+ Fixed a bug in the initialisation of the bm->regionalData array.
+ It was indexing the array as
 
-					bm->RegionalData[sp][b][i] = 1.0;
+ bm->RegionalData[i][b][sp] = 1.0;
 
-					26-05-2008 Bec Gorton
-					Changed all references from bm->VERTind to the tracer arrays associated with
-					each functional group.
+ and it should be
 
-                    14-06-2008 Bec Gorton
-                    Updated code to dynamically build the bm->dinfo array instead of
-                    reading in a blank file on start up.
+ bm->RegionalData[sp][b][i] = 1.0;
 
-*********************************************************************/
+ 26-05-2008 Bec Gorton
+ Changed all references from bm->VERTind to the tracer arrays associated with
+ each functional group.
+
+ 14-06-2008 Bec Gorton
+ Updated code to dynamically build the bm->dinfo array instead of
+ reading in a blank file on start up.
+
+ *********************************************************************/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -64,22 +64,20 @@ int do_economics = 0;
 FILE *logfp;
 FILE *haltfp;
 
-
 /*************************************************************************************
-Basic model initialisation
-*/
-void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
-{
-    int fid = 0, fid2 = 0, fid3 = 0, fid4 = 0, fid5 = 0, b = 0, k = 0, totname = 0, totnz = 0;
-    long n = 0;
-    char *progname = argv[0];
+ Basic model initialisation
+ */
+void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
+	int fid = 0, fid2 = 0, fid3 = 0, fid4 = 0, fid5 = 0, b = 0, k = 0, totname = 0, totnz = 0;
+	long n = 0;
+	char *progname = argv[0];
 	char endname[] = ".nc";
 	char *pdest;
 	FPTYPE execTime = 0;
 	FPTYPE startTime = 0, endTime = 0;
 	char tempStr[100];
-    int guild;
-
+	int guild;
+	FILE *fp;
 
 	logfp = NULL;
 	haltfp = NULL;
@@ -88,171 +86,179 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	_CrtSetDbgFlag(_CRTDBG_CHECK_ALWAYS_DF);
 #endif
 
-    /* Clear the box model - this assumes that it doesn't
-     * already contain valid data. If so, allocated memory should
-     * be freed first by whoever is calling this routine.
-     */
-    memset(bm, 0, sizeof(MSEBoxModel));
-    bm->ncIfdump = -1;
+	/* Clear the box model - this assumes that it doesn't
+	 * already contain valid data. If so, allocated memory should
+	 * be freed first by whoever is calling this routine.
+	 */
+	memset(bm, 0, sizeof(MSEBoxModel));
+	bm->ncIfdump = -1;
 
 	printf("argc = %d\n", argc);
 	/* Process arguments - where specified output filename used as basis for all output netcdf file names */
-    if( argc < 12 ) Usage();
-    while( --argc > 0 ) {
-		if( (*++argv)[0] == '-' ) {
-			switch( (*argv)[1] ) {
+	if (argc < 12)
+		Usage();
+	while (--argc > 0) {
+		if ((*++argv)[0] == '-') {
+			switch ((*argv)[1]) {
 			case 'i':
-				if( argc < 3 ) Usage();
-				strncpy(bm->ncIfname,*++argv,BMSLEN);
+				if (argc < 3)
+					Usage();
+				strncpy(bm->ncIfname, *++argv, BMSLEN);
 				bm->ncIfdump = atoi(*++argv);
 				argc -= 2;
 				break;
 			case 'o':
-				if( argc < 2 ) Usage();
-				strncpy(bm->ncOfname,*++argv,BMSLEN);
+				if (argc < 2)
+					Usage();
+				strncpy(bm->ncOfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'r':
-				if( argc < 2 ) Usage();
-				strncpy(bm->runprmIfname,*++argv,BMSLEN);
+				if (argc < 2)
+					Usage();
+				strncpy(bm->runprmIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'f':
-				if( argc < 2 ) Usage();
-				strncpy(bm->forceIfname,*++argv,BMSLEN);
+				if (argc < 2)
+					Usage();
+				strncpy(bm->forceIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'p':
-				if( argc < 2 ) Usage();
-				strncpy(bm->physprmIfname,*++argv,BMSLEN);
+				if (argc < 2)
+					Usage();
+				strncpy(bm->physprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_physics = 1;
 				break;
 			case 'b':
-				if( argc < 2 ) Usage();
-				strncpy(bm->bioprmIfname,*++argv,BMSLEN);
+				if (argc < 2)
+					Usage();
+				strncpy(bm->bioprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_biology = 1;
 				break;
 			case 'h':
-				if( argc < 2 ) Usage();
-				strncpy(bm->fishprmIfname,*++argv,BMSLEN);
+				if (argc < 2)
+					Usage();
+				strncpy(bm->fishprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_biology = 1;
 				do_manage = 1;
 				break;
 			case 'a':
-				if( argc < 2 ) Usage();
-				strncpy(bm->assessprmIfname,*++argv,BMSLEN);
+				if (argc < 2)
+					Usage();
+				strncpy(bm->assessprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_assess = 1;
 				break;
 			case 'e':
-				if( argc < 2 ) Usage();
-				strncpy(bm->econprmIfname,*++argv,BMSLEN);
+				if (argc < 2)
+					Usage();
+				strncpy(bm->econprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_economics = 1;
 				break;
 			case 'c':
-				if( argc < 2 ) Usage();
-				strncpy(bm->cabspot, *++argv,BMSLEN);
+				if (argc < 2)
+					Usage();
+				strncpy(bm->cabspot, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 's':
-				if( argc < 2 ) Usage();
-				strncpy(bm->functionGroupIfname, *++argv,BMSLEN);
+				if (argc < 2)
+					Usage();
+				strncpy(bm->functionGroupIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			default:
-				Usage(); break;
+				Usage();
+				break;
 			}
-		} else
-		{
+		} else {
 			Usage();
 		}
-    }
+	}
 
-	if(strcmp(bm->functionGroupIfname, "") == 0)
-	{
+	//do_economics = 0;
+	if (strcmp(bm->functionGroupIfname, "") == 0) {
 		Usage();
 	}
 
-	if(strlen(bm->forceIfname) == 0)
-	{
+	if (strlen(bm->forceIfname) == 0) {
 		Usage();
 	}
 
-    printf("got to here\n");
+	printf("got to here\n");
 
 	/* Get core part of output netcdf filenames */
-	pdest = strstr( bm->ncOfname, endname );
-    totname = (int)strlen(bm->ncOfname) - (int)strlen(pdest);
+	pdest = strstr(bm->ncOfname, endname);
+	totname = (int) strlen(bm->ncOfname) - (int) strlen(pdest);
 
 	// Create a string that stores the filename without the .nc part.
 	strcpy(tempStr, bm->ncOfname);
-	pdest = strstr( tempStr, endname );
+	pdest = strstr(tempStr, endname);
 	*pdest = '\0';
 
-	strncpy(bm->ncOSumfname,bm->ncOfname,totname);
-	sprintf(bm->startfname,"%s",bm->ncOSumfname);
-	sprintf(bm->ncOSumfname,"%sTOT.nc",bm->ncOSumfname);
-	strncpy(bm->ncOPCfname,bm->ncOfname,totname);
-	sprintf(bm->ncOPCfname,"%sPROD.nc",bm->ncOPCfname);
-	strncpy(bm->ncOFishfname,bm->ncOfname,totname);
-	sprintf(bm->ncOFishfname,"%sTOTCATCH.nc",bm->ncOFishfname);
-	strncpy(bm->ncODetFishfname,bm->ncOfname,totname);
-	sprintf(bm->ncODetFishfname,"%sCATCH.nc",bm->ncODetFishfname);
+	strncpy(bm->ncOSumfname, bm->ncOfname, totname);
+	sprintf(bm->startfname, "%s", bm->ncOSumfname);
+	sprintf(bm->ncOSumfname, "%sTOT.nc", bm->ncOSumfname);
+	strncpy(bm->ncOPCfname, bm->ncOfname, totname);
+	sprintf(bm->ncOPCfname, "%sPROD.nc", bm->ncOPCfname);
+	strncpy(bm->ncOFishfname, bm->ncOfname, totname);
+	sprintf(bm->ncOFishfname, "%sTOTCATCH.nc", bm->ncOFishfname);
+	strncpy(bm->ncODetFishfname, bm->ncOfname, totname);
+	sprintf(bm->ncODetFishfname, "%sCATCH.nc", bm->ncODetFishfname);
 
 	/* Check that all required arguments were present */
-    if( !bm->ncIfname[0] || !bm->ncOfname[0] ||	!bm->runprmIfname[0] || !bm->forceIfname
-		|| !bm->fishprmIfname || !bm->assessprmIfname || !bm->econprmIfname
-		|| !bm->ncODetFishfname[0] || !bm->ncOFishfname[0] || !bm->ncOSumfname[0]
-		|| !bm->ncOPCfname[0] || bm->ncIfdump < 0 )
-	Usage();
+	if (!bm->ncIfname[0] || !bm->ncOfname[0] || !bm->runprmIfname[0] || !bm->forceIfname || !bm->fishprmIfname || !bm->assessprmIfname
+			|| !bm->econprmIfname || !bm->ncODetFishfname[0] || !bm->ncOFishfname[0] || !bm->ncOSumfname[0] || !bm->ncOPCfname[0] || bm->ncIfdump < 0)
+		Usage();
 
-    /* Write arguments to parameter string */
-    sprintf(bm->params,"%s -i %s %d -o %s -s %s -g %s -c %s -d %s -r %s -f %s",progname,
-	    bm->ncIfname,bm->ncIfdump,bm->ncOfname,bm->ncOSumfname,bm->ncOPCfname,
-		bm->ncOFishfname,bm->ncODetFishfname,bm->runprmIfname,bm->forceIfname);
-    if( do_biology ) {
+	/* Write arguments to parameter string */
+	sprintf(bm->params, "%s -i %s %d -o %s -s %s -g %s -c %s -d %s -r %s -f %s", progname, bm->ncIfname, bm->ncIfdump, bm->ncOfname, bm->ncOSumfname,
+			bm->ncOPCfname, bm->ncOFishfname, bm->ncODetFishfname, bm->runprmIfname, bm->forceIfname);
+	if (do_biology) {
 		char s[BMSLEN];
-		sprintf(s," -b %s",bm->bioprmIfname);
-		strcat(bm->params,s);
-		sprintf(s," -h %s",bm->fishprmIfname);
-		strcat(bm->params,s);
-		if( do_assess ) {
+		sprintf(s, " -b %s", bm->bioprmIfname);
+		strcat(bm->params, s);
+		sprintf(s, " -h %s", bm->fishprmIfname);
+		strcat(bm->params, s);
+		if (do_assess) {
 			char sa[BMSLEN];
-			sprintf(sa," -a %s",bm->assessprmIfname);
-			strcat(bm->params,sa);
+			sprintf(sa, " -a %s", bm->assessprmIfname);
+			strcat(bm->params, sa);
 		}
-		if( do_economics ) {
+		if (do_economics) {
 			char sa[BMSLEN];
-			sprintf(sa," -e %s",bm->econprmIfname);
-			strcat(bm->params,sa);
+			sprintf(sa, " -e %s", bm->econprmIfname);
+			strcat(bm->params, sa);
 		}
 	}
 
-    if( do_physics ) {
+	if (do_physics) {
 		char s[BMSLEN];
-		sprintf(s," -p %s",bm->physprmIfname);
-		strcat(bm->params,s);
-    }
+		sprintf(s, " -p %s", bm->physprmIfname);
+		strcat(bm->params, s);
+	}
 
 	/* Create log file */
-	if( !logfp )
+	if (!logfp)
 		logfp = initLogFile(bm);
 
 	/* Create halt file */
 	initHaltFile(bm);
 
-	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
-	printf("execTime before readRunParams  = %e\n", execTime );
+	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
+	printf("execTime before readRunParams  = %e\n", execTime);
 
 	/* Read the model run parameters */
-    readRunParams(bm->runprmIfname,bm);
+	readRunParams(bm->runprmIfname, bm);
 
 	/* Read in the functional group parameters */
-	if(readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
+	if (readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 
 	/*TODO: Fix so this isn't needed */
@@ -262,295 +268,299 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	FunctGroupArray[CEPguild_id].ageGroupGuilds[adult_id] = CEPguild_id;
 	FunctGroupArray[CEPguild_id].ageGroupGuilds[juv_id] = jCEPguild_id;
 
-
-    for(guild = 0; guild < bm->K_num_tot_sp; guild++){
-        if(FunctGroupArray[guild].isVertebrate == TRUE)
-            FunctGroupArray[guild].groupType = AGE_STRUCTURED;
-        else
-            FunctGroupArray[guild].groupType = BIOMASS;
-    }
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE)
+			FunctGroupArray[guild].groupType = AGE_STRUCTURED;
+		else
+			FunctGroupArray[guild].groupType = BIOMASS;
+	}
 	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 
 	/* Get Physiochemcial properties */
 	assignPhysioChem(bm, logfp);
 
+	/**
+	 *	Open the file to check that it exists.
+	 *	The netcdf library should return an error if the file
+	 *	does not exits but its spitting the dummy.
+	 *
+	 */
+	if ((fp = fopen(bm->ncIfname, "r")) == NULL) {
+		quit("setupMSEBoxModel: Can't open initial conditions netcdf file %s\n", bm->ncIfname);
+	}
+	fclose(fp);
+
 	/* Open input netCDF file */
-    fid = ncopen(bm->ncIfname,NC_NOWRITE);
+	fid = ncopen(bm->ncIfname, NC_NOWRITE);
 
-    /* Read the model geometry */
-    ncattget(fid,NC_GLOBAL,"geometry",bm->geomIfname);
+	/* Read the model geometry */
+	ncattget(fid, NC_GLOBAL, "geometry", bm->geomIfname);
 
-	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
-	printf("execTime before readMSEBoxModelGeom  = %e\n", execTime );
+	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
+	printf("execTime before readMSEBoxModelGeom  = %e\n", execTime);
 
-    readMSEBoxModelGeom(bm->geomIfname,bm);
-    /* Echo geometry to stdout if verbose */
-    if( verbose > 1 )
-	   writeMSEBoxModelGeom(stdout,bm);
+	readMSEBoxModelGeom(bm->geomIfname, bm);
+	/* Echo geometry to stdout if verbose */
+	if (verbose > 1)
+		writeMSEBoxModelGeom(stdout, bm);
 
 	printf("Read info on variables\n");
 
-
-    /* Read the model variable info. Physical info must be first,
-     * as it reads the number of water column and sediment layers
-     * from the input netCDF file
-     */
-	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
-	printf("execTime before readBMphysInfo  = %e\n", execTime );
-    readBMphysInfo(fid,bm);
-	readBMTracerInfo(fid,bm);
-	readBMEpiInfo(fid,bm);
+	/* Read the model variable info. Physical info must be first,
+	 * as it reads the number of water column and sediment layers
+	 * from the input netCDF file
+	 */
+	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
+	printf("execTime before readBMphysInfo  = %e\n", execTime);
+	readBMphysInfo(fid, bm);
+	readBMTracerInfo(fid, bm);
+	readBMEpiInfo(fid, bm);
 
 	/* Allocate memory for variables. Note that the casts (FPTYPE ***)
-     * are only needed to supress compiler warnings. Note also that the
-     * allocation routines used here have parameter ordering opposite
-     * to the way that the arrays are accessed. Thus if we want a
-     * 3d array X, accessed X[k][j][i] (i varies fastest), then we say
-     * X = ...alloc3d(ni,nj,nk), where ni is the number of elements
-     * in the i dimension etc.
-     */
-	bm->nom_dz = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	bm->dz = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	bm->wctr = (FPTYPE ***)alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
-	bm->sedtr = (FPTYPE ***)alloc3d(bm->ntracer,bm->sednz,bm->nbox);
-	bm->epi = (FPTYPE **)alloc2d(bm->nepi,bm->nbox);
-	bm->vol = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	bm->por = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	bm->hddrain = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	bm->hdpool = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	bm->efluxes = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	bm->vfluxes = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-	bm->vvdistrib = (FPTYPE ****)alloc4d(bm->wcnz,bm->K_num_cohorts,bm->K_num_impacted_sp,bm->nbox);
+	 * are only needed to supress compiler warnings. Note also that the
+	 * allocation routines used here have parameter ordering opposite
+	 * to the way that the arrays are accessed. Thus if we want a
+	 * 3d array X, accessed X[k][j][i] (i varies fastest), then we say
+	 * X = ...alloc3d(ni,nj,nk), where ni is the number of elements
+	 * in the i dimension etc.
+	 */
+	bm->nom_dz = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
+	bm->dz = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
+	bm->wctr = (FPTYPE ***) alloc3d(bm->ntracer, bm->wcnz, bm->nbox);
+	bm->sedtr = (FPTYPE ***) alloc3d(bm->ntracer, bm->sednz, bm->nbox);
+	bm->epi = (FPTYPE **) alloc2d(bm->nepi, bm->nbox);
+	bm->vol = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
+	bm->por = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
+	bm->hddrain = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
+	bm->hdpool = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
+	bm->efluxes = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
+	bm->vfluxes = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
+	bm->vvdistrib = (FPTYPE ****) alloc4d(bm->wcnz, bm->K_num_cohorts, bm->K_num_impacted_sp, bm->nbox);
 
-
-    /* Set up pointers to data from each box */
-    for(b=0; b<bm->nbox; b++) {
+	/* Set up pointers to data from each box */
+	for (b = 0; b < bm->nbox; b++) {
 		int k;
 		bm->boxes[b].tr = bm->wctr[b];
 		bm->boxes[b].sm.tr = bm->sedtr[b];
 		bm->boxes[b].epi = bm->epi[b];
 		bm->boxes[b].volume = bm->vol[b];
-		bm->boxes[b].sm.volume = bm->vol[b]+bm->wcnz;
+		bm->boxes[b].sm.volume = bm->vol[b] + bm->wcnz;
 		bm->boxes[b].dz = bm->dz[b];
-		bm->boxes[b].sm.dz = bm->dz[b]+bm->wcnz;
+		bm->boxes[b].sm.dz = bm->dz[b] + bm->wcnz;
 		bm->boxes[b].hdsource = bm->hddrain[b];
-		bm->boxes[b].sm.hdsource = bm->hddrain[b]+bm->wcnz;
+		bm->boxes[b].sm.hdsource = bm->hddrain[b] + bm->wcnz;
 		bm->boxes[b].hdsink = bm->hdpool[b];
-		bm->boxes[b].sm.hdsink = bm->hdpool[b]+bm->wcnz;
+		bm->boxes[b].sm.hdsink = bm->hdpool[b] + bm->wcnz;
 		bm->boxes[b].eflux = bm->efluxes[b];
 		bm->boxes[b].vflux = bm->vfluxes[b];
-		bm->boxes[b].sm.eflux = bm->efluxes[b]+bm->wcnz;
-		bm->boxes[b].sm.vflux = bm->vfluxes[b]+bm->wcnz;
+		bm->boxes[b].sm.eflux = bm->efluxes[b] + bm->wcnz;
+		bm->boxes[b].sm.vflux = bm->vfluxes[b] + bm->wcnz;
 		bm->boxes[b].vert_vdistrib = bm->vvdistrib[b];
-		for(k=0; k<bm->wcnz; k++){
+		for (k = 0; k < bm->wcnz; k++) {
 			/* Set water column porosity values to 1 */
 			bm->por[b][k] = 1.0;
 		}
 		/* Set sediment porosity */
 		k = bm->boxes[b].sm.topk;
-		bm->boxes[b].sm.porosity = bm->por[b]+bm->wcnz;
-
+		bm->boxes[b].sm.porosity = bm->por[b] + bm->wcnz;
 
 	}
 
-
 	totnz = bm->wcnz + bm->sednz;
 
-    /* Read data */
-    printf("Read in starting data\n");
+	/* Read data */
+	printf("Read in starting data\n");
 
-	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
-	printf("execTime before readBMphysData  = %e\n", execTime );
+	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
+	printf("execTime before readBMphysData  = %e\n", execTime);
 
-	readBMphysData(fid,bm->ncIfdump,bm,logfp);
-    readBMTracerData(fid,bm->ncIfdump,bm);
-    readBMEpiData(fid,bm->ncIfdump,bm);
+	readBMphysData(fid, bm->ncIfdump, bm, logfp);
+	readBMTracerData(fid, bm->ncIfdump, bm);
+	readBMEpiData(fid, bm->ncIfdump, bm);
 
-//     for(b=0; b<bm->nbox; b++) {
-//        int k;
-//        for(k = 0; k < bm->sednz; k++)
-//            printf("bm->boxes[%d].sm.porosity[%d] = %e\n", b, k, bm->boxes[b].sm.porosity[k]);
-//
-//     }
-//     quit("");
+	//     for(b=0; b<bm->nbox; b++) {
+	//        int k;
+	//        for(k = 0; k < bm->sednz; k++)
+	//            printf("bm->boxes[%d].sm.porosity[%d] = %e\n", b, k, bm->boxes[b].sm.porosity[k]);
+	//
+	//     }
+	//     quit("");
 
-    /* Close input netCDF file */
-    ncclose(fid);
+	/* Close input netCDF file */
+	ncclose(fid);
 
 	/* Initialise vert_vdistrib */
 	set_up_vvdistrib(bm);
 
 	/* Set-up fisheries statistics entries */
 	sprintf(bm->ncIDfsname, "%s", "fstatistic_blank.nc");
-	if(verbose > 1)
-	    printf("Open %s\n", bm->ncIDfsname);
-    fid = ncopen(bm->ncIDfsname,NC_NOWRITE);
+	if (verbose > 1)
+		printf("Open %s\n", bm->ncIDfsname);
+	fid = ncopen(bm->ncIDfsname, NC_NOWRITE);
 
-	if( fid == -1 )  /* Check if blank diagnostics file present */
+	if (fid == -1) /* Check if blank diagnostics file present */
 		quit("Can't find fstatistic_blank.nc in run directory, please put a copy there and try again\n");
 
-    /* Read data */
-    printf("Read in fisheries statistic place holders\n");
+	/* Read data */
+	printf("Read in fisheries statistic place holders\n");
 
-	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
-	printf("execTime before readBMFisheriesInfo  = %e\n", execTime );
+	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
+	printf("execTime before readBMFisheriesInfo  = %e\n", execTime);
 
-	readBMFisheriesInfo(fid,bm);
+	readBMFisheriesInfo(fid, bm);
 
 	/* Close input netCDF file */
-    ncclose(fid);
+	ncclose(fid);
 
-    /* Allocate the diagnostic arrays */
-    allocateDiagArrays(bm);
+	/* Allocate the diagnostic arrays */
+	allocateDiagArrays(bm);
 
 	/* Set output start time */
-    bm->tout = bm->toutstart;
+	bm->tout = bm->toutstart;
 	bm->tfishout = bm->toutstart;
 
 	/* Set starting conditions */
 	bm->dayt = 0.0;
-    bm->predayt = -1.0;
+	bm->predayt = -1.0;
 	bm->current_box = 0;
 	bm->current_layer = 0;
 
 	/* Test to see if can open output files */
-	    /* Open the general tracer output file */
+	/* Open the general tracer output file */
 	printf("Create general output file\n");
-    ncopts = 0;
-    fid = ncopen(bm->ncOfname,NC_WRITE);
-    if( fid == -1 ) {
+	ncopts = 0;
+	fid = ncopen(bm->ncOfname, NC_WRITE);
+	if (fid == -1) {
 		/* File doesn't exist so will have to create it later */
-    } else if(!bm->flagreusefile){
+	} else if (!bm->flagreusefile) {
 		/* File does exist and don't want to replace or re-use it */
-		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n",bm->ncOfname);
+		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOfname);
 	}
 
 	/* Open the fisheries output file */
-	if(bm->fishout){
+	if (bm->fishout) {
 		printf("Create fisheries output file\n");
 
 		/* Overall fisheries data */
 		ncopts = 0;
-		fid2 = ncopen(bm->ncOFishfname,NC_WRITE);
-		if( fid2 == -1) {
+		fid2 = ncopen(bm->ncOFishfname, NC_WRITE);
+		if (fid2 == -1) {
 			/* File doesn't exist so will have to create it later */
-		} else if(!bm->flagreusefile){
+		} else if (!bm->flagreusefile) {
 			/* File does exist and don't want to replace or re-use it */
-			quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n",bm->ncOFishfname);
+			quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOFishfname);
 		}
 
 		/* Detailed fisheries output file */
 		ncopts = 0;
-		fid5 = ncopen(bm->ncODetFishfname,NC_WRITE);
-		if( fid5 == -1) {
+		fid5 = ncopen(bm->ncODetFishfname, NC_WRITE);
+		if (fid5 == -1) {
 			/* File doesn't exist so will have to create it later */
-		} else if(!bm->flagreusefile){
+		} else if (!bm->flagreusefile) {
 			/* File does exist and don't want to replace or re-use it */
-			quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n",bm->ncODetFishfname);
+			quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncODetFishfname);
 		}
 	}
 
 	/* Open the summary output file */
 	printf("Create summary output file\n");
 	ncopts = 0;
-	fid3 = ncopen(bm->ncOSumfname,NC_WRITE);
-	if( fid3 == -1) {
+	fid3 = ncopen(bm->ncOSumfname, NC_WRITE);
+	if (fid3 == -1) {
 		/* File doesn't exist so will have to create it later */
-	} else if(!bm->flagreusefile){
+	} else if (!bm->flagreusefile) {
 		/* File does exist and don't want to replace or re-use it */
-		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n",bm->ncOSumfname);
+		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOSumfname);
 	}
 
-    /* Open the growth/consumption output file */
+	/* Open the growth/consumption output file */
 	printf("Create growth and consumption output file\n");
 	ncopts = 0;
-	fid4 = ncopen(bm->ncOPCfname,NC_WRITE);
-	if( fid4 == -1) {
+	fid4 = ncopen(bm->ncOPCfname, NC_WRITE);
+	if (fid4 == -1) {
 		/* File doesn't exist so will have to create it later */
-	} else if(!bm->flagreusefile){
+	} else if (!bm->flagreusefile) {
 		/* File does exist and don't want to replace or re-use it */
-		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n",bm->ncOPCfname);
+		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOPCfname);
 	}
 
-    /* Initialise the hydrodynamic inputs - this must be done before
-     * the source/sink inputs so that the hydrodynamic time units are known
-     */
-    printf("Initialise hydrodynamics\n");
-	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
-	printf("execTime before hydro_init  = %e\n", execTime );
+	/* Initialise the hydrodynamic inputs - this must be done before
+	 * the source/sink inputs so that the hydrodynamic time units are known
+	 */
+	printf("Initialise hydrodynamics\n");
+	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
+	printf("execTime before hydro_init  = %e\n", execTime);
 
-    hydro_init(bm);
+	hydro_init(bm);
 
-    /* Read the water and tracer source/sink data */
-    sourcesink_init(bm);
+	/* Read the water and tracer source/sink data */
+	sourcesink_init(bm);
 
-    /** Initialise the temperature and salinity inputs **/
-    printf("Initialise temperature and salinity forcing\n");
+	/** Initialise the temperature and salinity inputs **/
+	printf("Initialise temperature and salinity forcing\n");
 
 	/* Create checking array */
-	bm->checkedalready = (int **)i_alloc2d(totnz, bm->nbox);
-	for(b=0; b<bm->nbox; b++){
-		for(k=0; k<totnz; k++){
+	bm->checkedalready = (int **) i_alloc2d(totnz, bm->nbox);
+	for (b = 0; b < bm->nbox; b++) {
+		for (k = 0; k < totnz; k++) {
 			bm->checkedalready[b][k] = 0;
 		}
 	}
-    tempsalt_init(bm);
+	tempsalt_init(bm);
 	printf("Initialise physics\n");
-
 
 	/* Initialise the physics */
 	bm->HowFar = 0;
 	bm->QofY = 0;
 
-	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
-	printf("execTime before initPhysics  = %e\n", execTime );
+	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
+	printf("execTime before initPhysics  = %e\n", execTime);
 
-    if( do_physics ){
-		startTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+	if (do_physics) {
+		startTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
 		initPhysics(bm);
-		endTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
+		endTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
 
 		printf("initPhysics exec time = %e\n", endTime - startTime);
 
 		/* Set transport arrays for tracer and volume changes to zero */
-		dvol = AllocInit2DArrayDouble(bm->wcnz,bm->nbox, 0.0);
-	    dtr = AllocInit3DArrayDouble(bm->ntracer,bm->wcnz,bm->nbox, 0.0);
+		dvol = AllocInit2DArrayDouble(bm->wcnz, bm->nbox, 0.0);
+		dtr = AllocInit3DArrayDouble(bm->ntracer, bm->wcnz, bm->nbox, 0.0);
 	}
 
-
 	/* Read the bottom stress data, hydrodynamic time units, from timeseries unless supplied
-		initial conditons file */
-	if(!bm->supplied_stress){
-	    if(bm->resuspension)
-			read_bm_ts(bm,"BottomStress",&bm->stress,bm->hd.t_units,"nxsbs","1",&bm->stress_id,quit);
+	 initial conditons file */
+	if (!bm->supplied_stress) {
+		if (bm->resuspension)
+			read_bm_ts(bm, "BottomStress", &bm->stress, bm->hd.t_units, "nxsbs", "1", &bm->stress_id, quit);
 		else
-			read_bm_ts(bm,"BottomStress",&bm->stress,bm->hd.t_units,"nxsbs","1",&bm->stress_id,warn);
+			read_bm_ts(bm, "BottomStress", &bm->stress, bm->hd.t_units, "nxsbs", "1", &bm->stress_id, warn);
 	}
 	bm->first_box = -1;
 	bm->last_box = -1;
-	for(b=0; b<bm->nbox; b++){
+	for (b = 0; b < bm->nbox; b++) {
 		/* Store initial stress values if not already loaded */
 
-		if(!bm->supplied_stress){
+		if (!bm->supplied_stress) {
 			/* FIX - if not supplied in initial conditons file then
-			need to have it so that if stress file is there than
-			read in otherwise set to zero  i.e. need to base it on
-			outcome of above call. */
+			 need to have it so that if stress file is there than
+			 read in otherwise set to zero  i.e. need to base it on
+			 outcome of above call. */
 
-			if(bm->resuspension)
-				bm->boxes[b].stress = tsEvalXY(bm->stress,bm->stress_id,bm->hd.t,bm->boxes[b].inside.x,bm->boxes[b].inside.y);
+			if (bm->resuspension)
+				bm->boxes[b].stress = tsEvalXY(bm->stress, bm->stress_id, bm->hd.t, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
 			else
 				bm->boxes[b].stress = 0.0;
 		}
 
 		/* Get box id number for first non-boundasry box of the model */
-		if((bm->boxes[b].type != BOUNDARY) && (bm->first_box < 0)){
+		if ((bm->boxes[b].type != BOUNDARY) && (bm->first_box < 0)) {
 			bm->first_box = b;
 			bm->top_layer = bm->boxes[b].nz - 1;
 		}
 
-		if((bm->boxes[b].type != BOUNDARY) && (b > bm->last_box)){
+		if ((bm->boxes[b].type != BOUNDARY) && (b > bm->last_box)) {
 			bm->last_box = b;
 		}
 
@@ -564,30 +574,28 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	bm->thisyear = -1;
 
 	/* Initialise the biology */
-	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
-	printf("execTime before initBiology  = %e\n", execTime );
+	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
+	printf("execTime before initBiology  = %e\n", execTime);
 
-    if( do_biology ){
+	if (do_biology) {
 		initBiology(bm, logfp);
-
-
 
 		/* Initialise management model */
 		initManage(bm, logfp);
 
-		if(bm->need_pops)
+		if (bm->need_pops)
 			initPopulations(bm, logfp);
 
-		if(do_manage){
+		if (do_manage) {
 			/* Determine distance from fishing sites to ports */
 			Distance_to_Port(bm);
 		}
-		if( do_assess ){
+		if (do_assess) {
 			/* Initialise assessment model */
 			initAssess(bm, logfp);
 		}
 
-		if( do_economics ){
+		if (do_economics) {
 			/* Initialise economics model */
 			initEconomic(bm, logfp);
 		}
@@ -595,115 +603,115 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	/* Open the general tracer output file */
 	printf("Create general output file\n");
-    ncopts = 0;
-    if( fid == -1 ) {
+	ncopts = 0;
+	if (fid == -1) {
 		/* Create file */
-		fid = createBMDataFile(bm->ncOfname,bm,0);
+		fid = createBMDataFile(bm->ncOfname, bm, 0);
 		bm->ncOfdump = 0;
-    } else if(bm->flagreusefile == 2){
+	} else if (bm->flagreusefile == 2) {
 		/* Create file anew */
 		ncopts = NC_CLOBBER;
 		ncclose(fid);
-		fid = createBMDataFile(bm->ncOfname,bm,0);
+		fid = createBMDataFile(bm->ncOfname, bm, 0);
 		bm->ncOfdump = 0;
-	} else if (bm->flagreusefile == 1){
+	} else if (bm->flagreusefile == 1) {
 		/* File does exist - check dimension lengths */
 		ncopts = NC_VERBOSE;
-			ncdiminq(fid,ncdimid(fid,"b"),NULL,&n);
-		if( n != bm->nbox )
+		ncdiminq(fid, ncdimid(fid, "b"), NULL, &n);
+		if (n != bm->nbox)
 			quit("setupMSEBoxModel: general output file has wrong number of boxes\n");
-			ncdiminq(fid,ncdimid(fid,"z"),NULL,&n);
-		if( n != bm->wcnz + bm->sednz )
+		ncdiminq(fid, ncdimid(fid, "z"), NULL, &n);
+		if (n != bm->wcnz + bm->sednz)
 			quit("setupMSEBoxModel: general output file has wrong total number of layers\n");
 		/* Check all variables are present */
-		for(n=0; n<bm->ntracer; n++){
-			if(!bm->tinfo[n].dtype){
-				if( (ncvarid(fid,bm->tinfo[n].name) < 0) )
-				quit("setupMSEBoxModel: general output file doesn't have %s\n",bm->tinfo[n].name);
+		for (n = 0; n < bm->ntracer; n++) {
+			if (!bm->tinfo[n].dtype) {
+				if ((ncvarid(fid, bm->tinfo[n].name) < 0))
+					quit("setupMSEBoxModel: general output file doesn't have %s\n", bm->tinfo[n].name);
 			}
 		}
-		for(n=0; n<bm->nepi; n++) {
-			if(!bm->einfo[n].dtype){
-				if( ncvarid(fid,bm->einfo[n].name) < 0 )
-				quit("setupMSEBoxModel: general output file doesn't have %s\n",bm->einfo[n].name);
+		for (n = 0; n < bm->nepi; n++) {
+			if (!bm->einfo[n].dtype) {
+				if (ncvarid(fid, bm->einfo[n].name) < 0)
+					quit("setupMSEBoxModel: general output file doesn't have %s\n", bm->einfo[n].name);
 			}
 		}
 
 		/* Find out highest dump so far */
-		ncdiminq(fid,ncdimid(fid,"t"),NULL,&n);
+		ncdiminq(fid, ncdimid(fid, "t"), NULL, &n);
 		bm->ncOfdump = n;
 	} else {
-		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n",bm->ncOfname);
+		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOfname);
 	}
-    bm->ncOfid = fid;
+	bm->ncOfid = fid;
 
 	/* Open the fisheries output files */
-	if(bm->fishout){
+	if (bm->fishout) {
 		printf("Create fisheries output file\n");
 
 		/* Overall fisheries output file */
 		ncopts = 0;
-		if( fid2 == -1 ) {
-			fid2 = createBMDataFile(bm->ncOFishfname,bm,1);
+		if (fid2 == -1) {
+			fid2 = createBMDataFile(bm->ncOFishfname, bm, 1);
 			bm->ncOfishdump = 0;
-		} else if(bm->flagreusefile == 2){
+		} else if (bm->flagreusefile == 2) {
 			/* Create file anew */
 			ncopts = NC_CLOBBER;
 			ncclose(fid2);
-			fid2 = createBMDataFile(bm->ncOFishfname,bm,1);
+			fid2 = createBMDataFile(bm->ncOFishfname, bm, 1);
 			bm->ncOfishdump = 0;
-		} else if(bm->flagreusefile == 1){
+		} else if (bm->flagreusefile == 1) {
 			/* File does exist - check dimension lengths */
 			ncopts = NC_VERBOSE;
-			ncdiminq(fid2,ncdimid(fid2,"b"),NULL,&n);
-			if( n != bm->nbox )
+			ncdiminq(fid2, ncdimid(fid2, "b"), NULL, &n);
+			if (n != bm->nbox)
 				quit("setupMSEBoxModel: fisheries output file has wrong number of boxes\n");
 			/* Check all variables are present */
-			for(n=0; n<bm->nfstat; n++){
-				if(bm->finfo[n].dtype == 1){
-					if( ncvarid(fid2,bm->finfo[n].name) < 0 )
-					quit("setupMSEBoxModel: fisheries output file doesn't have %s\n",bm->finfo[n].name);
+			for (n = 0; n < bm->nfstat; n++) {
+				if (bm->finfo[n].dtype == 1) {
+					if (ncvarid(fid2, bm->finfo[n].name) < 0)
+						quit("setupMSEBoxModel: fisheries output file doesn't have %s\n", bm->finfo[n].name);
 				}
 			}
 
 			/* Find out highest dump so far */
-			ncdiminq(fid2,ncdimid(fid2,"t"),NULL,&n);
+			ncdiminq(fid2, ncdimid(fid2, "t"), NULL, &n);
 			bm->ncOfishdump = n;
 		} else {
-			quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n",bm->ncOFishfname);
+			quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOFishfname);
 		}
 		bm->ncOfishfid = fid2;
 		ncopts = NC_VERBOSE | NC_FATAL;
 
 		/* Detailed fisheries output file */
 		ncopts = 0;
-		if( fid5 == -1 ) {
-			fid5 = createBMDataFile(bm->ncODetFishfname,bm,3);
+		if (fid5 == -1) {
+			fid5 = createBMDataFile(bm->ncODetFishfname, bm, 3);
 			bm->ncOdetfishdump = 0;
-		} else if(bm->flagreusefile == 2){
+		} else if (bm->flagreusefile == 2) {
 			/* Create file anew */
 			ncopts = NC_CLOBBER;
 			ncclose(fid5);
-			fid5 = createBMDataFile(bm->ncODetFishfname,bm,3);
+			fid5 = createBMDataFile(bm->ncODetFishfname, bm, 3);
 			bm->ncOdetfishdump = 0;
-		} else if(bm->flagreusefile == 1){
+		} else if (bm->flagreusefile == 1) {
 			/* File does exist - check dimension lengths */
 			ncopts = NC_VERBOSE;
-			ncdiminq(fid5,ncdimid(fid5,"b"),NULL,&n);
-			if( n != bm->nbox )
+			ncdiminq(fid5, ncdimid(fid5, "b"), NULL, &n);
+			if (n != bm->nbox)
 				quit("setupMSEBoxModel: detailed fisheries output file has wrong number of boxes\n");
 			/* Check all variables are present */
-			for(n=0; n<bm->nfstat; n++){
-				if(bm->finfo[n].dtype == 3){
-					if( ncvarid(fid5,bm->finfo[n].name) < 0 )
-					quit("setupMSEBoxModel: detailed fisheries output file doesn't have %s\n",bm->finfo[n].name);
+			for (n = 0; n < bm->nfstat; n++) {
+				if (bm->finfo[n].dtype == 3) {
+					if (ncvarid(fid5, bm->finfo[n].name) < 0)
+						quit("setupMSEBoxModel: detailed fisheries output file doesn't have %s\n", bm->finfo[n].name);
 				}
 			}
 			/* Find out highest dump so far */
-			ncdiminq(fid5,ncdimid(fid5,"t"),NULL,&n);
+			ncdiminq(fid5, ncdimid(fid5, "t"), NULL, &n);
 			bm->ncOdetfishdump = n;
 		} else {
-			quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n",bm->ncODetFishfname);
+			quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncODetFishfname);
 		}
 		bm->ncOdetfishfid = fid5;
 		ncopts = NC_VERBOSE | NC_FATAL;
@@ -712,102 +720,102 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	/* Open the summary output file */
 	printf("Create summary output file\n");
 	ncopts = 0;
-	if( fid3 == -1 ) {
-		fid3 = createBMSummaryDataFile(bm->ncOSumfname,bm);
+	if (fid3 == -1) {
+		fid3 = createBMSummaryDataFile(bm->ncOSumfname, bm);
 		bm->ncOsumdump = 0;
-	} else if(bm->flagreusefile == 2){
+	} else if (bm->flagreusefile == 2) {
 		/* Create file anew */
 		ncopts = NC_CLOBBER;
 		ncclose(fid3);
-		fid3 = createBMSummaryDataFile(bm->ncOSumfname,bm);
+		fid3 = createBMSummaryDataFile(bm->ncOSumfname, bm);
 		bm->ncOsumdump = 0;
-	} else if(bm->flagreusefile){
+	} else if (bm->flagreusefile) {
 		/* File does exist - check dimension lengths */
 		ncopts = NC_VERBOSE;
-		ncdiminq(fid3,ncdimid(fid3,"b"),NULL,&n);
-		if( n != bm->nbox )
+		ncdiminq(fid3, ncdimid(fid3, "b"), NULL, &n);
+		if (n != bm->nbox)
 			quit("setupMSEBoxModel: summary output file has wrong number of boxes\n");
 
 		/* Check all variables are present */
-		for(n=0; n<bm->ntracer; n++){
-			if(bm->tinfo[n].sumtype){
-				if( ncvarid(fid3,bm->tinfo[n].name) < 0 )
-				quit("setupMSEBoxModel: summary output file doesn't have %s\n",bm->tinfo[n].name);
+		for (n = 0; n < bm->ntracer; n++) {
+			if (bm->tinfo[n].sumtype) {
+				if (ncvarid(fid3, bm->tinfo[n].name) < 0)
+					quit("setupMSEBoxModel: summary output file doesn't have %s\n", bm->tinfo[n].name);
 			}
 		}
-		for(n=0; n<bm->nepi; n++){
-			if(bm->einfo[n].sumtype){
-				if( ncvarid(fid3,bm->einfo[n].name) < 0 )
-				quit("setupMSEBoxModel: summary output file doesn't have %s\n",bm->einfo[n].name);
+		for (n = 0; n < bm->nepi; n++) {
+			if (bm->einfo[n].sumtype) {
+				if (ncvarid(fid3, bm->einfo[n].name) < 0)
+					quit("setupMSEBoxModel: summary output file doesn't have %s\n", bm->einfo[n].name);
 			}
 		}
 
 		/* Find out highest dump so far */
-		ncdiminq(fid3,ncdimid(fid3,"t"),NULL,&n);
+		ncdiminq(fid3, ncdimid(fid3, "t"), NULL, &n);
 		bm->ncOsumdump = n;
 	} else {
-		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n",bm->ncOSumfname);
+		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOSumfname);
 	}
 	bm->ncOsumfid = fid3;
 	ncopts = NC_VERBOSE | NC_FATAL;
 
 	/* Open the growth/consumption tracer output file */
 	printf("Create growth and consumption output file\n");
-    ncopts = 0;
-    if( fid4 == -1 ) {
+	ncopts = 0;
+	if (fid4 == -1) {
 		/* Create file */
-		fid4 = createBMDataFile(bm->ncOPCfname,bm,2);
+		fid4 = createBMDataFile(bm->ncOPCfname, bm, 2);
 		bm->ncOpcdump = 0;
 
-    } else if(bm->flagreusefile == 2){
+	} else if (bm->flagreusefile == 2) {
 		/* Create file anew */
 		ncopts = NC_CLOBBER;
 		ncclose(fid4);
-		fid4 = createBMDataFile(bm->ncOPCfname,bm,2);
+		fid4 = createBMDataFile(bm->ncOPCfname, bm, 2);
 		bm->ncOpcdump = 0;
-	} else if (bm->flagreusefile == 1){
+	} else if (bm->flagreusefile == 1) {
 		/* File does exist - check dimension lengths */
 		ncopts = NC_VERBOSE;
-			ncdiminq(fid4,ncdimid(fid4,"b"),NULL,&n);
-		if( n != bm->nbox )
+		ncdiminq(fid4, ncdimid(fid4, "b"), NULL, &n);
+		if (n != bm->nbox)
 			quit("setupMSEBoxModel: growth and consumption output file has wrong number of boxes\n");
-			ncdiminq(fid4,ncdimid(fid4,"z"),NULL,&n);
-		if( n != bm->wcnz + bm->sednz )
+		ncdiminq(fid4, ncdimid(fid4, "z"), NULL, &n);
+		if (n != bm->wcnz + bm->sednz)
 			quit("setupMSEBoxModel: growth and consumption output file has wrong total number of layers\n");
 		/* Check all variables are present */
-		for(n=0; n<bm->ntracer; n++){
-			if(bm->tinfo[n].dtype == 2){
-				if( (ncvarid(fid4,bm->tinfo[n].name) < 0) )
-				quit("setupMSEBoxModel: general output file doesn't have %s\n",bm->tinfo[n].name);
+		for (n = 0; n < bm->ntracer; n++) {
+			if (bm->tinfo[n].dtype == 2) {
+				if ((ncvarid(fid4, bm->tinfo[n].name) < 0))
+					quit("setupMSEBoxModel: general output file doesn't have %s\n", bm->tinfo[n].name);
 			}
 		}
-		for(n=0; n<bm->nepi; n++) {
-			if(bm->einfo[n].dtype == 2){
-				if( ncvarid(fid4,bm->einfo[n].name) < 0 )
-				quit("setupMSEBoxModel: general output file doesn't have %s\n",bm->einfo[n].name);
+		for (n = 0; n < bm->nepi; n++) {
+			if (bm->einfo[n].dtype == 2) {
+				if (ncvarid(fid4, bm->einfo[n].name) < 0)
+					quit("setupMSEBoxModel: general output file doesn't have %s\n", bm->einfo[n].name);
 			}
 		}
 
 		/* Find out highest dump so far */
-		ncdiminq(fid4,ncdimid(fid4,"t"),NULL,&n);
+		ncdiminq(fid4, ncdimid(fid4, "t"), NULL, &n);
 		bm->ncOpcdump = n;
 	} else {
-		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n",bm->ncOPCfname);
+		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOPCfname);
 	}
-    bm->ncOpcfid = fid4;
+	bm->ncOpcfid = fid4;
 	ncopts = NC_VERBOSE | NC_FATAL;
 
 	/* Check for cryptic biomass */
-	execTime = clock()/ (FPTYPE)CLOCKS_PER_SEC;
-	printf("execTime before boundary_check  = %e\n", execTime );
+	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
+	printf("execTime before boundary_check  = %e\n", execTime);
 
 	boundary_check(bm, logfp);
 
 	/* Now everything initialised if you skip biology set do_biology and do_physics == 0 */
-	if(bm->flag_skip_biol){
+	if (bm->flag_skip_biol) {
 		do_biology = 0;
 	}
-	if(bm->flag_skip_phys){
+	if (bm->flag_skip_phys) {
 		do_physics = 0;
 	}
 
@@ -815,18 +823,17 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 }
 
 /* Routine to initialise vert_vdistrib box properties ****************************************************/
-void set_up_vvdistrib(MSEBoxModel *bm)
-{
+void set_up_vvdistrib(MSEBoxModel *bm) {
 	int b = 0, k = 0, sp = 0, ij = 0;
 
 	/* Initialise vert_vdistrib */
-    for(b=0; b<bm->nbox; b++) {
-		for(k=0; k<bm->wcnz; k++){
+	for (b = 0; b < bm->nbox; b++) {
+		for (k = 0; k < bm->wcnz; k++) {
 			/* Set water column porosity values to 1 */
 			/* Vertebrate distribution */
-			for(sp=0; sp<bm->K_num_vert_sp; sp++){
-				for(ij=0; ij<bm->K_num_cohorts; ij++){
-					if(bm->boxes[b].type != BOUNDARY){
+			for (sp = 0; sp < bm->K_num_vert_sp; sp++) {
+				for (ij = 0; ij < bm->K_num_cohorts; ij++) {
+					if (bm->boxes[b].type != BOUNDARY) {
 
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1 / bm->boxes[b].nz;
 					} else {
@@ -836,29 +843,29 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 			}
 
 			/* Invertebrate distribution - for those groups that are fished */
-			for(sp=bm->K_num_vert_sp; sp<bm->K_num_impacted_sp; sp++){
+			for (sp = bm->K_num_vert_sp; sp < bm->K_num_impacted_sp; sp++) {
 
-				if((sp == CEPguild_id) || (sp == PWNguild_id) || (sp == ZLguild_id) || (sp == ZGguild_id)){
-					for(ij=0; ij<K_num_invageclass; ij++){
-						if(bm->boxes[b].type != BOUNDARY){
+				if ((sp == CEPguild_id) || (sp == PWNguild_id) || (sp == ZLguild_id) || (sp == ZGguild_id)) {
+					for (ij = 0; ij < K_num_invageclass; ij++) {
+						if (bm->boxes[b].type != BOUNDARY) {
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1 / bm->boxes[b].nz;
 						} else {
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
 						}
 					}
-					for(ij=K_num_invageclass; ij<bm->K_num_cohorts; ij++){
+					for (ij = K_num_invageclass; ij < bm->K_num_cohorts; ij++) {
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
 					}
 				} else {
 
-					for(ij=0; ij<K_num_invageclass; ij++){
+					for (ij = 0; ij < K_num_invageclass; ij++) {
 						/* Put everything else in bottom of the water column as sediment associated */
-						if(!k)
+						if (!k)
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
 						else
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 0.0;
 					}
-					for(ij=K_num_invageclass; ij<bm->K_num_cohorts; ij++){
+					for (ij = K_num_invageclass; ij < bm->K_num_cohorts; ij++) {
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
 					}
 				}
@@ -870,103 +877,105 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 }
 
 /* Routine to initialise box model arrays ****************************************************************/
-void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
-{
-	int  prey = 0, i = 0, b = 0, nyr = 0, nid = 0, totout = 0, totfluxout = 0, nreg = 0;
+void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
+	int prey = 0, i = 0, b = 0, nyr = 0, nid = 0, totout = 0, totfluxout = 0, nreg = 0;
 
 	/* Initialise MSEBoxModel arrays */
 
-	bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
-	bm->pSPFCeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
-	bm->pSPVERTeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
-	bm->pFLEET = AllocInit2DArrayDouble(bm->K_num_fisheries,bm->K_num_tot_sp, 0.0);
+	bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id, bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
+	bm->pSPFCeat = AllocInit4DArrayDouble(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->pSPVERTeat = AllocInit4DArrayDouble(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->pFLEET = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	bm->distrib = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
-	bm->VERT_PREYeaten = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
-	bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
-	bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp,0.0);
-	bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
-	bm->mS = AllocInit3DArrayDouble(2,4,bm->K_num_vert_sp, 0.0);
-	bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp,bm->nbox,0.0);
-	bm->refuge_status = AllocInit3DArrayDouble(2,bm->nbox,bm->K_num_vert_sp, 1.0);
+	bm->VERT_PREYeaten = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
+	bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
+	bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
+	bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
+	bm->mS = AllocInit3DArrayDouble(2, 4, bm->K_num_vert_sp, 0.0);
+	bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp, bm->nbox, 0.0);
+	bm->refuge_status = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_vert_sp, 1.0);
 
-	bm->NutsProd = AllocInit2DArrayDouble(K_num_global_nonliving,epi_id, 0.0);
-	bm->NutsProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving,epi_id,nlevel_id, 0.0);
-	bm->NutsLost = AllocInit2DArrayDouble(K_num_global_nonliving,epi_id, 0.0);
-	bm->NutsLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving,epi_id,nlevel_id, 0.0);
-	bm->DetritusProd = AllocInit2DArrayDouble(K_num_global_nonliving,epi_id, 0.0);
-	bm->DetritusProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving,epi_id,nlevel_id, 0.0);
-	bm->DetritusLost = AllocInit2DArrayDouble(K_num_global_nonliving,epi_id, 0.0);
-	bm->DetritusLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving,epi_id,nlevel_id, 0.0);
+	bm->NutsProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+	bm->NutsProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	bm->NutsLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+	bm->NutsLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	bm->DetritusProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+	bm->DetritusProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	bm->DetritusLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+	bm->DetritusLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
 
-	bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types,2,bm->K_num_tot_sp, 0);
-	bm->stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->nbox, 0);
-	bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp,bm->wcnz, 0);
+	bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
+	bm->stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp, bm->nbox, 0);
+	bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp, bm->wcnz, 0);
 
 	prey = bm->K_num_vert_sp + bm->K_num_tot_sp;
-	bm->SPnid2guild =  AllocInit1DArrayInt(prey, 0);
+	bm->SPnid2guild = AllocInit1DArrayInt(prey, 0);
 	bm->SPmove2guild = AllocInit1DArrayInt(K_num_inv_move, 0);
 
 	bm->coveramt = AllocInit2DArrayDouble(bm->nbox, bm->K_num_cover_types, 0.0);
 
-
-	bm->totinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp+1, 0.0);  // The +1 is for DIN
-	bm->totfishpop = AllocInit1DArrayDouble(bm->K_num_tot_sp+1, 0.0);  // The +1 is for DIN
+	bm->totinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
+	bm->totfishpop = AllocInit1DArrayDouble(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
 
 	bm->PREYid = AllocInit1DArrayInt(K_num_prey, 0);
 
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
-	need to be increased if the fisheries or group code ids increased in size */
-	bm->spNAME =  (char **)c_alloc2d(15, bm->K_num_tot_sp+1);	// The +1 is for DIN
-	bm->fisheryNAME =  (char **)c_alloc2d(15, bm->K_num_fisheries);
-	bm->fisheryParamNAME =  (char **)c_alloc2d(15, tot_fisheries_prms);
+	 need to be increased if the fisheries or group code ids increased in size */
+	bm->spNAME = (char **) c_alloc2d(15, bm->K_num_tot_sp + 1); // The +1 is for DIN
+	bm->fisheryNAME = (char **) c_alloc2d(15, bm->K_num_fisheries);
+	bm->fisheryParamNAME = (char **) c_alloc2d(15, tot_fisheries_prms);
 
 	setspNameID(bm);
 	setfisheryNameID(bm);
 
 	/* Overall fishery parameter arrays - values are passed to these directly
-	during parameter readin so can't be set further down with all the other
-	arrays (whose size is dependent on parameters, so can't do those until
-	after the parameter read */
+	 during parameter readin so can't be set further down with all the other
+	 arrays (whose size is dependent on parameters, so can't do those until
+	 after the parameter read */
 	/* Fishery specific parameters */
 	bm->FISHERYprms = AllocInit2DArrayDouble(tot_fisheries_prms, bm->K_num_fisheries, 0.0);
 	/* Species specific fishery parameters */
-	bm->SP_FISHERYprms = AllocInit3DArrayDouble(tot_sp_specif_fishing_prms,bm->K_num_fisheries,bm->K_num_tot_sp, 0.0);
+	bm->SP_FISHERYprms = AllocInit3DArrayDouble(tot_sp_specif_fishing_prms, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	//SP_FISHERYprmsName = (char **)c_alloc2d(15, tot_sp_specif_fishing_prms);
 
 	/* Set up arrays for fisheries processes and parameters. */
-	if(bm->K_num_reg > bm->K_num_stocks_per_sp)
+	if (bm->K_num_reg > bm->K_num_stocks_per_sp)
 		nreg = bm->K_num_reg;
 	else
 		nreg = bm->K_num_stocks_per_sp;
 
-	nid = DiscardsAtAge_result_id+1;
-	bm->estBo = 0;						// Set this way here so read in correctly in readModelFCParameter(), which needs zeroed pointed to allocate correctly
+	nid = DiscardsAtAge_result_id + 1;
+	bm->estBo = 0; // Set this way here so read in correctly in readModelFCParameter(), which needs zeroed pointed to allocate correctly
 
-	bm->FishingResults = AllocInit2DArrayDouble(nid,bm->K_num_fisheries, 0.0);
-	bm->FCcaught = (FPTYPE **)alloc2d(bm->K_num_cohorts,bm->K_num_vert_sp);
-	bm->FCdiscard = (FPTYPE **)alloc2d(bm->K_num_cohorts,bm->K_num_vert_sp);
-	bm->FCcaughttemp = (FPTYPE ***)alloc3d(bm->K_num_cohorts,bm->K_num_fisheries,bm->K_num_vert_sp);
-	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_impacted_sp,bm->K_num_impacted_sp, 0.0);
-	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_impacted_sp, 2, bm->nbox+1+bm->K_num_stocks_per_sp, 0.0);
+	bm->FishingResults = AllocInit2DArrayDouble(nid, bm->K_num_fisheries, 0.0);
+	bm->FCcaught = (FPTYPE **) alloc2d(bm->K_num_cohorts, bm->K_num_vert_sp);
+	bm->FCdiscard = (FPTYPE **) alloc2d(bm->K_num_cohorts, bm->K_num_vert_sp);
+	bm->FCcaughttemp = (FPTYPE ***) alloc3d(bm->K_num_cohorts, bm->K_num_fisheries, bm->K_num_vert_sp);
+	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_impacted_sp, bm->K_num_impacted_sp, 0.0);
+	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_impacted_sp, 2, bm->nbox + 1 + bm->K_num_stocks_per_sp, 0.0);
 
 	bm->calcMnum = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 	bm->calcFnum = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 
-	bm->Catch =  AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
+	bm->Catch = AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
+	bm->CatchQueue = AllocInit4DArrayDouble(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
+
 	bm->CumCatch = AllocInit4DArrayDouble(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
 	bm->CumDiscards = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
 	bm->CumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
-	bm->CatchTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_cohorts,bm->K_num_fished_sp,bm->K_num_fisheries, 0.0);
-	bm->CatchTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts,bm->K_num_fished_sp,bm->K_num_fisheries, 0.0);
-	bm->DiscardTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_cohorts,bm->K_num_fished_sp,bm->K_num_fisheries, 0.0);
-	bm->DiscardTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts,bm->K_num_fished_sp,bm->K_num_fisheries, 0.0);
+	bm->CatchTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
+	bm->CatchTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
+	bm->DiscardTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
+	bm->DiscardTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
 	bm->Discards = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
 	bm->Effort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
-	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0);		// 12 months + one entry for today_effort and one entry for calc_effort
+	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0); // 12 months + one entry for today_effort and one entry for calc_effort
 	bm->estinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+
+	bm->LastCatch = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
 
 	bm->FC_HABITATlike = AllocInit2DArrayInt(bm->K_num_cover_types, bm->K_num_fisheries, 0);
 
@@ -977,10 +986,12 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->Port_Fishery = AllocInit2DArrayInt(bm->K_num_ports, bm->K_num_fisheries, 0);
 	bm->Port_info = AllocInit2DArrayDouble(K_num_port_prm, bm->K_num_ports, 0.0);
 	bm->Port_distance = AllocInit2DArrayDouble(bm->nbox, bm->K_num_ports, 0.0);
+	bm->PortContrib = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
+	bm->totPortContrib = AllocInit2DArrayDouble(2, bm->K_num_fisheries, 0.0);
 
 	// Not initialised.
-	bm->RecCatch = (FPTYPE **)alloc2d(bm->K_num_impacted_sp, bm->nbox);
-	bm->RegionalData = AllocInit3DArrayDouble(2,nreg,bm->K_num_impacted_sp, 1.0);
+	bm->RecCatch = (FPTYPE **) alloc2d(bm->K_num_impacted_sp, bm->nbox);
+	bm->RegionalData = AllocInit3DArrayDouble(2, nreg, bm->K_num_impacted_sp, 1.0);
 	//bm->RegionalData = (FPTYPE ***)alloc3d(2,nreg,bm->K_num_impacted_sp);
 
 	// The following are used but never set.
@@ -1001,44 +1012,42 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->tsdiscardid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0);
 
 	// Not initialised.
-	bm->tseffortid = (int *)i_alloc1d(bm->K_num_fisheries);
-	bm->tseconid = (int *)i_alloc1d(bm->K_num_fished_sp);
-	bm->tsMPAid = (int *)i_alloc1d(bm->K_num_fisheries);
+	bm->tseffortid = (int *) i_alloc1d(bm->K_num_fisheries);
+	bm->tseconid = (int *) i_alloc1d(bm->K_num_fished_sp);
+	bm->tsMPAid = (int *) i_alloc1d(bm->K_num_fisheries);
 
-	bm->pSPcheck = AllocInit2DArrayInt(bm->K_num_cohorts,bm->K_num_vert_sp, 0);
+	bm->pSPcheck = AllocInit2DArrayInt(bm->K_num_cohorts, bm->K_num_vert_sp, 0);
 
 	/* Initialise fishery parameter arrays */
 
-	for(b=0; b<bm->K_num_fisheries; b++){
-		for(i=0; i<2; i++){
+	for (b = 0; b < bm->K_num_fisheries; b++) {
+		for (i = 0; i < 2; i++) {
 			bm->TAC_trigger[b][i] = 0;
 		}
 		bm->TAC_trigger[b][triggered_scalar_id] = 1.0;
 	}
 
 	/* Set-up market arrays */
-	bm->MARKETprms = AllocInit3DArrayDouble(K_num_market_prm,bm->K_num_fished_sp,bm->K_num_markets, 0.0);
-	bm->MARKETmonth = AllocInit3DArrayDouble(12,bm->K_num_fished_sp,bm->K_num_markets, 0.0);
+	bm->MARKETprms = AllocInit3DArrayDouble(K_num_market_prm, bm->K_num_fished_sp, bm->K_num_markets, 0.0);
+	bm->MARKETmonth = AllocInit3DArrayDouble(12, bm->K_num_fished_sp, bm->K_num_markets, 0.0);
 
 	/* Set-up fuel arrays */
 	bm->FUELprms = AllocInit1DArrayDouble(K_num_fuel_prm, 0.0);
 	bm->FUELmonth = AllocInit1DArrayDouble(12, 0.0);
 
-
 	/* Set-up assessment arrays */
-	if(bm->tassessstart > bm->tstop)
+	if (bm->tassessstart > bm->tstop)
 		nyr = 1;
 	else
-		nyr = (int)floor(ROUNDGUARD + ((bm->tstop - bm->tassessstart)/(86400.0 * 365.0) + 1));
+		nyr = (int) floor(ROUNDGUARD + ((bm->tstop - bm->tassessstart) / (86400.0 * 365.0) + 1));
 
 	/* Initialise assessment arrays */
-	bm->EffortRecord = AllocInit3DArrayDouble(2,bm->K_num_fished_sp,nyr, 0.0);
-	bm->CatchRecord = AllocInit4DArrayDouble(2,bm->K_num_cohorts,bm->K_num_fished_sp,nyr, 0.0);
-	bm->NAssess = AllocInit2DArrayDouble(K_num_assess_prms,bm->K_num_fished_sp, 0.0);
+	bm->EffortRecord = AllocInit3DArrayDouble(2, bm->K_num_fished_sp, nyr, 0.0);
+	bm->CatchRecord = AllocInit4DArrayDouble(2, bm->K_num_cohorts, bm->K_num_fished_sp, nyr, 0.0);
+	bm->NAssess = AllocInit2DArrayDouble(K_num_assess_prms, bm->K_num_fished_sp, 0.0);
 
-	bm->NAssessNAME = (char **)c_alloc2d(20, K_num_assess_prms);
+	bm->NAssessNAME = (char **) c_alloc2d(20, K_num_assess_prms);
 	setAssessNameID(bm);
-
 
 	bm->SPid = AllocInit1DArrayInt(bm->K_num_impacted_sp, 0);
 	bm->SPtoCATid = AllocInit1DArrayInt(bm->K_num_tot_sp, Not_fished_id);
@@ -1048,13 +1057,13 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
 
 
-	if(totfluxout != not_tracking_flux)
+	if (totfluxout != not_tracking_flux)
 		quit("Need to recode so that the defined value of not_tracking_flux (%d) equals K_num_tot_sp (%d) + num_nut_flux_id (%d)\n",
-			not_tracking_flux, bm->K_num_tot_sp, num_nut_flux_id);
+				not_tracking_flux, bm->K_num_tot_sp, num_nut_flux_id);
 
 	/* Initialise debug arrays */
-	bm->DebugInfo = AllocInit3DArrayDouble(Diagnostnlevel_id,nlevel_id,totout, 0.0);
-	bm->DebugFluxInfo = AllocInit2DArrayDouble(2,totfluxout, 0.0);
+	bm->DebugInfo = AllocInit3DArrayDouble(Diagnostnlevel_id, nlevel_id, totout, 0.0);
+	bm->DebugFluxInfo = AllocInit2DArrayDouble(2, totfluxout, 0.0);
 
 	/* Set up performance measure arrays */
 	bm->ecolindx = AllocInit1DArrayDouble(K_num_ecol_indx, 0.0);
@@ -1063,15 +1072,14 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->econindx = AllocInit2DArrayDouble(K_num_econ_indx, bm->K_num_fisheries, 0.0);
 	bm->portindx = AllocInit2DArrayDouble(K_num_port_indx, bm->K_num_ports, 0.0);
 
-
 	/* Set up performance measure name arrays - the 20 is the length of the string and would
-	need to be increased if the names of the code ids increased in size */
-	bm->ecolindxNAME = (char **)c_alloc2d(20, K_num_ecol_indx);
-	bm->harvestindxNAME = (char **)c_alloc2d(20, K_num_harvest_indx);
-	bm->manageindxNAME = (char **)c_alloc2d(20, K_num_manage_indx);
-	bm->econindxNAME = (char **)c_alloc2d(20, K_num_econ_indx);
-	bm->SUBFLEETeconindxNAME = (char **)c_alloc2d(20, K_sub_fleet_reporting);
-	bm->portindxNAME = (char **)c_alloc2d(20, K_num_port_indx);
+	 need to be increased if the names of the code ids increased in size */
+	bm->ecolindxNAME = (char **) c_alloc2d(20, K_num_ecol_indx);
+	bm->harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
+	bm->manageindxNAME = (char **) c_alloc2d(20, K_num_manage_indx);
+	bm->econindxNAME = (char **) c_alloc2d(20, K_num_econ_indx);
+	bm->SUBFLEETeconindxNAME = (char **) c_alloc2d(20, K_sub_fleet_reporting);
+	bm->portindxNAME = (char **) c_alloc2d(20, K_num_port_indx);
 
 	setEcolIndxNameID(bm);
 	setHarvestIndxNameID(bm);
@@ -1083,133 +1091,131 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 }
 
 /* Routine to initialise log file ****************************************************************/
-FILE * initLogFile(MSEBoxModel *bm)
-{
-    FILE *fp;
-    char *fname = "log.txt";
+FILE * initLogFile(MSEBoxModel *bm) {
+	FILE *fp;
+	char *fname = "log.txt";
 
-    /* Create file */
-    if( (fp=fopen(fname,"w")) == NULL )
-	quit("initLogFile: Can't open %s\n",fname);
+	/* Create file */
+	if ((fp = fopen(fname, "w")) == NULL)
+		quit("initLogFile: Can't open %s\n", fname);
 
-    /* File title */
-    fprintf(fp,"# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
-	fprintf(fp,"# Key to indices used in Atlantis, which may appear in logged errors here:\n");
-	fprintf(fp,"# For vertebrates:\n");
-	fprintf(fp,"# group   name\n");
-	fprintf(fp,"# FPL     Large planktivorous fish\n");
-	fprintf(fp,"# FPO     Other planktivorous fish\n");
-	fprintf(fp,"# FPS     Small planktivorous fish\n");
-	fprintf(fp,"# FVD     Deep piscivorous fish\n");
-	fprintf(fp,"# FVV     Vulnerable piscivorous fish\n");
-	fprintf(fp,"# FVS     Shallow piscivorous fish\n");
-	fprintf(fp,"# FVB     Other piscivorous fish\n");
-	fprintf(fp,"# FVT     Large piscivorous fish (tuna)\n");
-	fprintf(fp,"# FVO     Other tuna\n");
-	fprintf(fp,"# FMM     Migratory mesopelagics fish \n");
-	fprintf(fp,"# FMN     Non-migratory mesopelagics fish\n");
-	fprintf(fp,"# FBP     Benthopelagics\n");
-	fprintf(fp,"# FDD     Deep demersal fish\n");
-	fprintf(fp,"# FDS     Shallow demersal fish\n");
-	fprintf(fp,"# FDB     Other shallow demersal fish\n");
-	fprintf(fp,"# FDC     Other deep demersal fish\n");
-	fprintf(fp,"# FDE     Herbivorous demersal fish\n");
-	fprintf(fp,"# FDF     Flat deep demersal fish\n");
-	fprintf(fp,"# FDM     Miscellaneous demersal fish\n");
-	fprintf(fp,"# FDP     Protected demersal fish\n");
-	fprintf(fp,"# FDO     Longlived deep demersal fish\n");
-	fprintf(fp,"# SHD     Demersal sharks \n");
-	fprintf(fp,"# SHB     Other demersal sharks\n");
-	fprintf(fp,"# SHC     Dogfish\n");
-	fprintf(fp,"# SHP     Pelagic sharks\n");
-	fprintf(fp,"# SHR     Reef sharks\n");
-	fprintf(fp,"# SSK     Skates and rays\n");
-	fprintf(fp,"# SB      Seabirds\n");
-	fprintf(fp,"# SP      Penguins\n");
-	fprintf(fp,"# PIN     Pinnipeds\n");
-	fprintf(fp,"# REP     Reptiles\n");
-	fprintf(fp,"# WHB     Baleen whales\n");
-	fprintf(fp,"# WHS     Small toothed whales\n");
-	fprintf(fp,"# WHT     Toothed whales \n");
-	fprintf(fp,"# WDG     Dugongs\n");
-	fprintf(fp,"# BFS     Benthic filter feeders shallow\n");
-	fprintf(fp,"# BFF     Other benthic filter feeders\n");
-	fprintf(fp,"# BFD     Benthic filter feeders deep\n");
-	fprintf(fp,"# BG      Benthic grazers\n");
-	fprintf(fp,"# BMD     Macrozoobenthos deep\n");
-	fprintf(fp,"# BML     Megazoobenthos\n");
-	fprintf(fp,"# BMS     Macrozoobenthos shallow\n");
-	fprintf(fp,"# PWN     Prawns\n");
-	fprintf(fp,"# BO      Meiobenthos\n");
-	fprintf(fp,"# BD      Deposit feeders\n");
-	fprintf(fp,"# BC      Benthic infaunal carnivores\n");
-	fprintf(fp,"# MA      Macroalgae\n");
-	fprintf(fp,"# MB      Microphytobenthos\n");
-	fprintf(fp,"# SG      Seagrass\n");
-	fprintf(fp,"# CEP     Cephalopods\n");
-	fprintf(fp,"# ZG      Gelatinous zooplankton\n");
-	fprintf(fp,"# ZL      Large carnivorous zooplankton\n");
-	fprintf(fp,"# ZM      Mesozooplankton\n");
-	fprintf(fp,"# ZS      Small zooplankton\n");
-	fprintf(fp,"# PL      Large phytoplankton\n");
-	fprintf(fp,"# DF      Dinoflagellates\n");
-	fprintf(fp,"# PS      Small phytoplankton (pico)\n");
-	fprintf(fp,"# PB      Pelagic associated bacteria\n");
-	fprintf(fp,"# BB      Sedimentary bacteria\n");
-	fprintf(fp,"# DL      Labile detritus\n");
-	fprintf(fp,"# DR      Refractory detritus\n");
-	fprintf(fp,"# DC      Carrion\n");
-	fprintf(fp,"# DIN     Dissolved inorganic nitrogen\n");
-	fprintf(fp,"# DON     Dissolved organic nitrogen\n");
-	fprintf(fp,"#\n# For Fisheries: \n");
-	fprintf(fp,"# fishery      description\n");
-	fprintf(fp,"# midwcCEP     midwater trawl on cephalopods\n");
-	fprintf(fp,"# jigCEP       jig on cephalopods\n");
-	fprintf(fp,"# midwcFP      midwater trawl on planktivores\n");
-	fprintf(fp,"# dredgeBFS    dredge on filter feeders\n");
-	fprintf(fp,"# netFD        gillnet on demersal fish\n");
-	fprintf(fp,"# netSH        gillnet on demersal sharks\n");
-	fprintf(fp,"# plineFVO     pelagic line on large pelagics\n");
-	fprintf(fp,"# pseineFVO    purse seine on large pelagics\n");
-	fprintf(fp,"# pseineFP     purse seine on planktivores\n");
-	fprintf(fp,"# trapBMS      trap on macro- and megazoobenthos\n");
-	fprintf(fp,"# trapFD       trap on demersal fish\n");
-	fprintf(fp,"# dtrawlBMS    demersal trawl on macrozoobenthos\n");
-	fprintf(fp,"# dtrawlCEP    demersal trawl on cephalopds\n");
-	fprintf(fp,"# dtrawlFD     demersal trawl on demersal fish\n");
-	fprintf(fp,"# dtrawlFDB    demersal trawl on shallow demersal fish\n");
-	fprintf(fp,"# dtrawlFDO    demersal trawl on longlived deep demersal fish\n");
-	fprintf(fp,"# midwcFD      midwater trawl on demersal fish\n");
-	fprintf(fp,"# dseineFDB    danish seine on shallow demersal fish\n");
-	fprintf(fp,"# dlineFD      demersal line on demersal fish\n");
-	fprintf(fp,"# dlineFVS     demersal line on piscivorous fish\n");
-	fprintf(fp,"# dlineSH      demersal line on demersal sharks\n");
-	fprintf(fp,"# diveBG       dive on benthic invertebrates\n");
-	fprintf(fp,"# pseineFVS    purse seine on piscivores\n");
-	fprintf(fp,"# cullPIN      cull of pinnipeds\n");
-	fprintf(fp,"# recfish      recreational fishing\n");
-	fprintf(fp,"# ptrawlPWN    prawn trawl on prawns\n");
-	fprintf(fp,"# dtrawlFBP    demersal trawl on benthopelagics\n");
-	fprintf(fp,"# midwcZL      midwater trawl on large zooplankton (e.g. krill)\n");
-	fprintf(fp,"# trapFDE      trap on shallow demersals\n");
-	fprintf(fp,"# dlineFDE     line on shallow demersals\n");
-	fprintf(fp,"# netFDE       net on shallow demersals\n");
-	fprintf(fp,"# midwcPWN     midwater trawl on prawns\n");
-	fprintf(fp,"# mowMA        mowing macroalgae\n");
+	/* File title */
+	fprintf(fp, "# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
+	fprintf(fp, "# Key to indices used in Atlantis, which may appear in logged errors here:\n");
+	fprintf(fp, "# For vertebrates:\n");
+	fprintf(fp, "# group   name\n");
+	fprintf(fp, "# FPL     Large planktivorous fish\n");
+	fprintf(fp, "# FPO     Other planktivorous fish\n");
+	fprintf(fp, "# FPS     Small planktivorous fish\n");
+	fprintf(fp, "# FVD     Deep piscivorous fish\n");
+	fprintf(fp, "# FVV     Vulnerable piscivorous fish\n");
+	fprintf(fp, "# FVS     Shallow piscivorous fish\n");
+	fprintf(fp, "# FVB     Other piscivorous fish\n");
+	fprintf(fp, "# FVT     Large piscivorous fish (tuna)\n");
+	fprintf(fp, "# FVO     Other tuna\n");
+	fprintf(fp, "# FMM     Migratory mesopelagics fish \n");
+	fprintf(fp, "# FMN     Non-migratory mesopelagics fish\n");
+	fprintf(fp, "# FBP     Benthopelagics\n");
+	fprintf(fp, "# FDD     Deep demersal fish\n");
+	fprintf(fp, "# FDS     Shallow demersal fish\n");
+	fprintf(fp, "# FDB     Other shallow demersal fish\n");
+	fprintf(fp, "# FDC     Other deep demersal fish\n");
+	fprintf(fp, "# FDE     Herbivorous demersal fish\n");
+	fprintf(fp, "# FDF     Flat deep demersal fish\n");
+	fprintf(fp, "# FDM     Miscellaneous demersal fish\n");
+	fprintf(fp, "# FDP     Protected demersal fish\n");
+	fprintf(fp, "# FDO     Longlived deep demersal fish\n");
+	fprintf(fp, "# SHD     Demersal sharks \n");
+	fprintf(fp, "# SHB     Other demersal sharks\n");
+	fprintf(fp, "# SHC     Dogfish\n");
+	fprintf(fp, "# SHP     Pelagic sharks\n");
+	fprintf(fp, "# SHR     Reef sharks\n");
+	fprintf(fp, "# SSK     Skates and rays\n");
+	fprintf(fp, "# SB      Seabirds\n");
+	fprintf(fp, "# SP      Penguins\n");
+	fprintf(fp, "# PIN     Pinnipeds\n");
+	fprintf(fp, "# REP     Reptiles\n");
+	fprintf(fp, "# WHB     Baleen whales\n");
+	fprintf(fp, "# WHS     Small toothed whales\n");
+	fprintf(fp, "# WHT     Toothed whales \n");
+	fprintf(fp, "# WDG     Dugongs\n");
+	fprintf(fp, "# BFS     Benthic filter feeders shallow\n");
+	fprintf(fp, "# BFF     Other benthic filter feeders\n");
+	fprintf(fp, "# BFD     Benthic filter feeders deep\n");
+	fprintf(fp, "# BG      Benthic grazers\n");
+	fprintf(fp, "# BMD     Macrozoobenthos deep\n");
+	fprintf(fp, "# BML     Megazoobenthos\n");
+	fprintf(fp, "# BMS     Macrozoobenthos shallow\n");
+	fprintf(fp, "# PWN     Prawns\n");
+	fprintf(fp, "# BO      Meiobenthos\n");
+	fprintf(fp, "# BD      Deposit feeders\n");
+	fprintf(fp, "# BC      Benthic infaunal carnivores\n");
+	fprintf(fp, "# MA      Macroalgae\n");
+	fprintf(fp, "# MB      Microphytobenthos\n");
+	fprintf(fp, "# SG      Seagrass\n");
+	fprintf(fp, "# CEP     Cephalopods\n");
+	fprintf(fp, "# ZG      Gelatinous zooplankton\n");
+	fprintf(fp, "# ZL      Large carnivorous zooplankton\n");
+	fprintf(fp, "# ZM      Mesozooplankton\n");
+	fprintf(fp, "# ZS      Small zooplankton\n");
+	fprintf(fp, "# PL      Large phytoplankton\n");
+	fprintf(fp, "# DF      Dinoflagellates\n");
+	fprintf(fp, "# PS      Small phytoplankton (pico)\n");
+	fprintf(fp, "# PB      Pelagic associated bacteria\n");
+	fprintf(fp, "# BB      Sedimentary bacteria\n");
+	fprintf(fp, "# DL      Labile detritus\n");
+	fprintf(fp, "# DR      Refractory detritus\n");
+	fprintf(fp, "# DC      Carrion\n");
+	fprintf(fp, "# DIN     Dissolved inorganic nitrogen\n");
+	fprintf(fp, "# DON     Dissolved organic nitrogen\n");
+	fprintf(fp, "#\n# For Fisheries: \n");
+	fprintf(fp, "# fishery      description\n");
+	fprintf(fp, "# midwcCEP     midwater trawl on cephalopods\n");
+	fprintf(fp, "# jigCEP       jig on cephalopods\n");
+	fprintf(fp, "# midwcFP      midwater trawl on planktivores\n");
+	fprintf(fp, "# dredgeBFS    dredge on filter feeders\n");
+	fprintf(fp, "# netFD        gillnet on demersal fish\n");
+	fprintf(fp, "# netSH        gillnet on demersal sharks\n");
+	fprintf(fp, "# plineFVO     pelagic line on large pelagics\n");
+	fprintf(fp, "# pseineFVO    purse seine on large pelagics\n");
+	fprintf(fp, "# pseineFP     purse seine on planktivores\n");
+	fprintf(fp, "# trapBMS      trap on macro- and megazoobenthos\n");
+	fprintf(fp, "# trapFD       trap on demersal fish\n");
+	fprintf(fp, "# dtrawlBMS    demersal trawl on macrozoobenthos\n");
+	fprintf(fp, "# dtrawlCEP    demersal trawl on cephalopds\n");
+	fprintf(fp, "# dtrawlFD     demersal trawl on demersal fish\n");
+	fprintf(fp, "# dtrawlFDB    demersal trawl on shallow demersal fish\n");
+	fprintf(fp, "# dtrawlFDO    demersal trawl on longlived deep demersal fish\n");
+	fprintf(fp, "# midwcFD      midwater trawl on demersal fish\n");
+	fprintf(fp, "# dseineFDB    danish seine on shallow demersal fish\n");
+	fprintf(fp, "# dlineFD      demersal line on demersal fish\n");
+	fprintf(fp, "# dlineFVS     demersal line on piscivorous fish\n");
+	fprintf(fp, "# dlineSH      demersal line on demersal sharks\n");
+	fprintf(fp, "# diveBG       dive on benthic invertebrates\n");
+	fprintf(fp, "# pseineFVS    purse seine on piscivores\n");
+	fprintf(fp, "# cullPIN      cull of pinnipeds\n");
+	fprintf(fp, "# recfish      recreational fishing\n");
+	fprintf(fp, "# ptrawlPWN    prawn trawl on prawns\n");
+	fprintf(fp, "# dtrawlFBP    demersal trawl on benthopelagics\n");
+	fprintf(fp, "# midwcZL      midwater trawl on large zooplankton (e.g. krill)\n");
+	fprintf(fp, "# trapFDE      trap on shallow demersals\n");
+	fprintf(fp, "# dlineFDE     line on shallow demersals\n");
+	fprintf(fp, "# netFDE       net on shallow demersals\n");
+	fprintf(fp, "# midwcPWN     midwater trawl on prawns\n");
+	fprintf(fp, "# mowMA        mowing macroalgae\n");
 
-    /* Return file pointer */
-    return(fp);
+	/* Return file pointer */
+	return (fp);
 }
 
 /* Routine to initialise halt file *******************************************************/
-void initHaltFile(MSEBoxModel *bm)
-{
-    FILE *fp;
-    char *fname = "delete_to_halt_run";
+void initHaltFile(MSEBoxModel *bm) {
+	FILE *fp;
+	char *fname = "delete_to_halt_run";
 
-    /* Create file */
-    if( (fp=fopen(fname,"w")) == NULL )
-	quit("initHaltFile: Can't open %s\n",fname);
+	/* Create file */
+	if ((fp = fopen(fname, "w")) == NULL)
+		quit("initHaltFile: Can't open %s\n", fname);
 
 	/* Close file so can be used by main loop */
 	fclose(fp);
@@ -1217,54 +1223,53 @@ void initHaltFile(MSEBoxModel *bm)
 	return;
 }
 
-int checkArray(FPTYPE **p, int sized, int entry_type, char *key)
-{
+int checkArray(FPTYPE **p, int sized, int entry_type, char *key) {
 	int returnValue = 0;
 	int i;
 	FPTYPE sum, diff, base;
 
-	switch(entry_type){
+	switch (entry_type) {
 	case no_checking:
 		/* No checks needed */
 		break;
 	case binary_check:
 		/* Flag values only (i.e. either 1 or 0 only) */
-		for(i=0; i<sized; i++){
-			if((*p)[i] != 0.0 && (*p)[i] != 1.0)
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] != 0.0 && (*p)[i] != 1.0)
 				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	case proportion_check:
 		/* Values are between 0 and 1 */
-		for(i=0; i<sized; i++){
-			if((*p)[i] < 0.0 || (*p)[i] > 1.0)
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] < 0.0 || (*p)[i] > 1.0)
 				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	case probability_check:
 		/* Values are between 0 and 1, and sum is 1.0 */
-		if(verbose > 2)
-			printf("Checking %s\n",key);
+		if (verbose > 2)
+			printf("Checking %s\n", key);
 		sum = 0.0;
-		for(i=0; i<sized; i++){
-			if((*p)[i] < 0.0 && (*p)[i] > 1.0)
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] < 0.0 && (*p)[i] > 1.0)
 				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
-			else{
+			else {
 				sum += (*p)[i];
-				if(verbose > 2)
+				if (verbose > 2)
 					printf("%e (sum %e)\n", (*p)[i], sum);
 			}
 		}
 		diff = fabs(sum - 1.0);
-		if(diff > buffer_rounding)
+		if (diff > buffer_rounding)
 			quit("Entries in %s are supposed to sum to 1.0, but current sum is %e (diff %e)\n", key, sum, diff);
 		break;
 	case integer_check:
 		/* Check that integer values are integer */
-		for(i=0; i<sized; i++){
+		for (i = 0; i < sized; i++) {
 			base = floor((*p)[i]);
 			diff = fabs((*p)[i] - base);
-			if(diff > 0)
+			if (diff > 0)
 				quit("Entries in %s are supposed to be integer values, but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
@@ -1277,14 +1282,13 @@ int checkArray(FPTYPE **p, int sized, int entry_type, char *key)
 }
 
 /* Routine to error check size of array as its read in ***********************************
-entry_type indicates what parameter assertion checks have to be made
-0 = none
-1 = values are 1 or 0 only (as is a flag)
-2 = values are [0,1]
-3 = values are [0,1] and sum of values is 1.0
-*/
-int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, int *size, int verifsize)
-{
+ entry_type indicates what parameter assertion checks have to be made
+ 0 = none
+ 1 = values are 1 or 0 only (as is a flag)
+ 2 = values are [0,1]
+ 3 = values are [0,1] and sum of values is 1.0
+ */
+int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, int *size, int verifsize) {
 	int i = 0, sized = 0;
 	FPTYPE sum = 0, base = 0, diff = 0;
 	int ans = 1;
@@ -1292,60 +1296,59 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, i
 	ans = readkeyprm_darray(fp, key, p, size);
 	sized = *size;
 
-	if( verifsize > 0 && sized != verifsize ){
+	if (verifsize > 0 && sized != verifsize) {
 		quit("Array %s is wrong size (expecting %d and got %d as defined size from param file)\n", key, verifsize, sized);
 		ans = 0;
-	}
-	else if ((sized != 1) && (verifsize > -2) && (verifsize < 1)){
-		fprintf(stderr,"\n");
+	} else if ((sized != 1) && (verifsize > -2) && (verifsize < 1)) {
+		fprintf(stderr, "\n");
 		warn("No verification of size possible for %s\n", key);
 	}
 
-	if(!ans)
+	if (!ans)
 		quit("\n");
 
-	switch(entry_type){
+	switch (entry_type) {
 	case no_checking:
 		/* No checks needed */
 		break;
 	case binary_check:
 		/* Flag values only (i.e. either 1 or 0 only) */
-		for(i=0; i<sized; i++){
-			if((*p)[i] != 0.0 && (*p)[i] != 1.0)
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] != 0.0 && (*p)[i] != 1.0)
 				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	case proportion_check:
 		/* Values are between 0 and 1 */
-		for(i=0; i<sized; i++){
-			if((*p)[i] < 0.0 || (*p)[i] > 1.0)
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] < 0.0 || (*p)[i] > 1.0)
 				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	case probability_check:
 		/* Values are between 0 and 1, and sum is 1.0 */
-		if(verbose > 2)
-			printf("Checking %s\n",key);
+		if (verbose > 2)
+			printf("Checking %s\n", key);
 		sum = 0.0;
-		for(i=0; i<sized; i++){
-			if((*p)[i] < 0.0 && (*p)[i] > 1.0)
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] < 0.0 && (*p)[i] > 1.0)
 				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
-			else{
+			else {
 				sum += (*p)[i];
-				if(verbose > 2)
+				if (verbose > 2)
 					printf("%e (sum %e)\n", (*p)[i], sum);
 			}
 		}
 		diff = fabs(sum - 1.0);
-		if(diff > buffer_rounding)
+		if (diff > buffer_rounding)
 			quit("Entries in %s are supposed to sum to 1.0, but current sum is %e (diff %e)\n", key, sum, diff);
 		break;
 	case integer_check:
 		/* Check that integer values are integer */
-		for(i=0; i<sized; i++){
+		for (i = 0; i < sized; i++) {
 			base = floor((*p)[i]);
 			diff = fabs((*p)[i] - base);
-			if(diff > 0)
+			if (diff > 0)
 				quit("Entries in %s are supposed to be integer values, but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
@@ -1358,17 +1361,16 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, i
 }
 
 /*****************************************************************************************
-This routine makes one last call to textfiles before shutdown
-*/
-void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp)
-{
-	if(do_biology)
+ This routine makes one last call to textfiles before shutdown
+ */
+void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp) {
+	if (do_biology)
 		TotalAbundance(bm, bm->dt, -2, llogfp);
-	if( do_manage && bm->flag_fisheries_on ){
+	if (do_manage && bm->flag_fisheries_on) {
 		Report_Fisheries_Stats(bm, llogfp);
 		Report_Annual_Fisheries_Stats(bm, llogfp);
 
-		if( bm->flagecon_on ){
+		if (bm->flagecon_on) {
 			Output_Econ_Indx(bm);
 			Output_EffortSchedule(bm);
 			Output_Econ_Meas(bm);
@@ -1381,30 +1383,29 @@ void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp)
 }
 
 /*****************************************************************************************
-This routine calls the shutdown procedures
-*/
-void modelshutdown(MSEBoxModel *bm)
-{
+ This routine calls the shutdown procedures
+ */
+void modelshutdown(MSEBoxModel *bm) {
 	printf("Freeing general box arrays\n");
 
 	/* Free Memory for top level boxmodel arrays */
-	free2d((FPTYPE**)bm->nom_dz);
-	free2d((FPTYPE**)bm->dz);
-	free3d((FPTYPE***)bm->wctr);
-	free3d((FPTYPE***)bm->sedtr);
-	free2d((FPTYPE**)bm->epi);
-	free2d((FPTYPE**)bm->vol);
-	free2d((FPTYPE**)bm->por);
-	free2d((FPTYPE**)bm->hddrain);
-	free2d((FPTYPE**)bm->hdpool);
-	free2d((FPTYPE**)bm->efluxes);
-	free2d((FPTYPE**)bm->vfluxes);
-	free4d((FPTYPE****)bm->vvdistrib);
+	free2d((FPTYPE**) bm->nom_dz);
+	free2d((FPTYPE**) bm->dz);
+	free3d((FPTYPE***) bm->wctr);
+	free3d((FPTYPE***) bm->sedtr);
+	free2d((FPTYPE**) bm->epi);
+	free2d((FPTYPE**) bm->vol);
+	free2d((FPTYPE**) bm->por);
+	free2d((FPTYPE**) bm->hddrain);
+	free2d((FPTYPE**) bm->hdpool);
+	free2d((FPTYPE**) bm->efluxes);
+	free2d((FPTYPE**) bm->vfluxes);
+	free4d((FPTYPE****) bm->vvdistrib);
 
 	i_free2d(bm->checkedalready);
 	free2d(dvol);
 	free3d(dtr);
-    i_free1d(bm->nsboxes);
+	i_free1d(bm->nsboxes);
 
 	/* Free memory allocated for model variable info */
 	printf("Freeing model variables\n");
@@ -1415,10 +1416,9 @@ void modelshutdown(MSEBoxModel *bm)
 	freeBMEpiInfo(bm);
 	freeBMDiagInfo(bm);
 
-    /* Free memory allocated for the geometry. */
+	/* Free memory allocated for the geometry. */
 	printf("Freeing box geometry\n");
-    freeMSEBoxModelGeom(bm);
-
+	freeMSEBoxModelGeom(bm);
 
 	/* Free library specific arrays */
 	freeAssess(bm);
@@ -1428,7 +1428,6 @@ void modelshutdown(MSEBoxModel *bm)
 
 	/* Free biological arrays */
 	printf("Freeing biological arrays\n");
-
 
 	free3d(bm->pSPageeat);
 	free4d(bm->pSPFCeat);
@@ -1505,11 +1504,14 @@ void modelshutdown(MSEBoxModel *bm)
 	free3d(bm->Discards);
 	free2d(bm->Effort);
 	free3d(bm->Effort_hdistrib);
+
+	free4d(bm->CatchQueue);
+	free3d(bm->LastCatch);
+
 	i_free2d(bm->FC_HABITATlike);
 
 	/* These arrays are only allocated if the fisheries module is in use */
-	if(bm->flag_fisheries_on)
-	{
+	if (bm->flag_fisheries_on) {
 		free2d(bm->MPA);
 		free4d(bm->MPAlist);
 		free3d(bm->MPAendangeredlist);
@@ -1608,10 +1610,10 @@ void modelshutdown(MSEBoxModel *bm)
 	c_free2d(bm->econindxNAME);
 	c_free2d(bm->SUBFLEETeconindxNAME);
 
-    printf("Freeing functional group memory\n");
+	printf("Freeing functional group memory\n");
 	freeFunctionalGroupMemory(bm);
 
-    printf("Freeing physiochem property memory\n");
+	printf("Freeing physiochem property memory\n");
 	freePhysioChemMemory(bm);
 
 	return;
@@ -1620,52 +1622,46 @@ void modelshutdown(MSEBoxModel *bm)
 
 /*****************************************************************************************
  This is the error message given if the input command is incorrect it also shows the correct
-command line form
--i for input file (input.nc)
-dump indicates where in input file to start (spot zero)
--o for biological output file (output.nc)
--d for fisheries output file (fishing.nc)
--s for summary output file (fishing.nc)
--r for run definition parameter file (run.prm)
--f for forcing file with paths to forcing files listed (force.prm)
--p for physical parameter file (physics.prm)
--b for biological parameter file (biology.prm)
--h for harvest parameter file (harvest.prm)
--a for assessment model parameter file (assess.prm)
--e for economics model parameter file (assess.prm)
+ command line form
+ -i for input file (input.nc)
+ dump indicates where in input file to start (spot zero)
+ -o for biological output file (output.nc)
+ -d for fisheries output file (fishing.nc)
+ -s for summary output file (fishing.nc)
+ -r for run definition parameter file (run.prm)
+ -f for forcing file with paths to forcing files listed (force.prm)
+ -p for physical parameter file (physics.prm)
+ -b for biological parameter file (biology.prm)
+ -h for harvest parameter file (harvest.prm)
+ -a for assessment model parameter file (assess.prm)
+ -e for economics model parameter file (assess.prm)
 
-Square brackets indicate optional model components, without these files the model will run,
-but without that part of the model (biology or physics)
-*/
+ Square brackets indicate optional model components, without these files the model will run,
+ but without that part of the model (biology or physics)
+ */
 
-void Usage()
-{
-    // Old code quit("Usage: bm -i input.nc dump -o output.nc -s summary.nc -g grow_eat.nc -c fishing.nc -d detailed_fishing.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Also check diagnostic_blank.nc appropriate bgm file present\n");
-	quit("Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.prm \n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
+void Usage() {
+	// Old code quit("Usage: bm -i input.nc dump -o output.nc -s summary.nc -g grow_eat.nc -c fishing.nc -d detailed_fishing.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Also check diagnostic_blank.nc appropriate bgm file present\n");
+	quit(
+			"Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.prm \n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
 }
 
-void setkill()
-{
-    killed = 1;
+void setkill() {
+	killed = 1;
 }
 
-
-
-int getArrayIndex(char **Array, int arrayLength, char *str)
-{
+int getArrayIndex(char **Array, int arrayLength, char *str) {
 	int index;
 
-	for(index=0; index<arrayLength; index++)
-	{
-		if(strcmp(Array[index],str) == 0)
+	for (index = 0; index < arrayLength; index++) {
+		if (strcmp(Array[index], str) == 0)
 			return index;
 	}
 	return -1;
 }
 
 // Will allocate memory for the array as well.
-int readArray(FPTYPE **values, int size, char *valueStr, FILE *fp, int entry_type, char *key)
-{
+int readArray(FPTYPE **values, int size, char *valueStr, FILE *fp, int entry_type, char *key) {
 	int i;
 	FPTYPE val, lastval;
 	int index = 0;
@@ -1673,36 +1669,31 @@ int readArray(FPTYPE **values, int size, char *valueStr, FILE *fp, int entry_typ
 
 	lastval = 0;
 
-	*values = (FPTYPE *)malloc(size * sizeof(FPTYPE));
+	*values = (FPTYPE *) malloc(size * sizeof(FPTYPE));
 
 	statedSize = atoi(valueStr);
 	// Check that the file states the correct length array.
-	if( statedSize < 0)
-	{
+	if (statedSize < 0) {
 		printf("statedSize = %d\n", statedSize);
 		printf("readkeyprm_darray: Parameter array size format bad\n");
 		quit("");
 		return -1;
-    }
+	}
 
 	// Read in value until size is reached.
-	for (i=0; i<size; ++i)
-	{
-		if(fscanf(fp,"%lf",&val) != 1 )
-		{
-			if ( i == 0 ) {
+	for (i = 0; i < size; ++i) {
+		if (fscanf(fp, "%lf", &val) != 1) {
+			if (i == 0) {
 				printf("readkeyprm_darray: Can't read any array values for %s\n", key);
 				return -1;
-			}
-			else {
+			} else {
 				// not enough values - fill remainder with last value */
-                printf("readkeyprm_darray: Filling to end of array %s with last value, %e\n", key, lastval);
-                for(; i<size; ++i)
+				printf("readkeyprm_darray: Filling to end of array %s with last value, %e\n", key, lastval);
+				for (; i < size; ++i)
 					(*values)[i] = lastval;
-				 break;
+				break;
 			}
-		}
-		else {
+		} else {
 			// A single value was located, so populate the array */
 			(*values)[i] = val;
 			lastval = val;
@@ -1710,20 +1701,18 @@ int readArray(FPTYPE **values, int size, char *valueStr, FILE *fp, int entry_typ
 	}
 
 	// Check the data is of the correct type.
-	if(checkArray(values, size, entry_type, key))
+	if (checkArray(values, size, entry_type, key))
 		return index;
 
 	return -1;
 }
 
-int compileRegExpression(regex_t *regBuffer, char *str)
-{
+int compileRegExpression(regex_t *regBuffer, char *str) {
 	int returnValue;
 	regBuffer->re_nsub = 1;
 	returnValue = regcomp(regBuffer, str, REG_EXTENDED);
 
-	if(returnValue != 0)
-	{
+	if (returnValue != 0) {
 		printf("error compiling regular expression");
 		return -1;
 	}
@@ -1733,13 +1722,10 @@ int compileRegExpression(regex_t *regBuffer, char *str)
 /**
  *	This function will return guild id that matches the given name.
  */
-int getGuildSpeciesIndex(MSEBoxModel *bm, char *speciesName)
-{
+int getGuildSpeciesIndex(MSEBoxModel *bm, char *speciesName) {
 	int index = -1;
-	for(index = bm->K_num_vert_sp; index < bm->K_num_tot_sp; index++)
-	{
-		if(strcmp(bm->spNAME[index], speciesName) == 0)
-		{
+	for (index = bm->K_num_vert_sp; index < bm->K_num_tot_sp; index++) {
+		if (strcmp(bm->spNAME[index], speciesName) == 0) {
 			return index;
 		}
 	}
@@ -1750,14 +1736,11 @@ int getGuildSpeciesIndex(MSEBoxModel *bm, char *speciesName)
  *	This function will return the species id that matches the given speciesStr.
  */
 
-int getSpeciesIndex(MSEBoxModel *bm, char *speciesName)
-{
+int getSpeciesIndex(MSEBoxModel *bm, char *speciesName) {
 	int index;
 
-	for(index = 0; index < bm->K_num_vert_sp; index++)
-	{
-		if(strcmp(bm->spNAME[index], speciesName) == 0)
-		{
+	for (index = 0; index < bm->K_num_vert_sp; index++) {
+		if (strcmp(bm->spNAME[index], speciesName) == 0) {
 			return index;
 		}
 	}
@@ -1768,137 +1751,120 @@ int getSpeciesIndex(MSEBoxModel *bm, char *speciesName)
  *	This function will return the species id that matches the given speciesStr.
  */
 
-int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName)
-{
+int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName) {
 	int index;
 
-	for(index = 0; index < bm->K_num_tot_sp; index++)
-	{
+	for (index = 0; index < bm->K_num_tot_sp; index++) {
 		printf("%s vs %s\n", FunctGroupArray[index].groupCode, speciesName);
-		if(strcmp(FunctGroupArray[index].groupCode, speciesName) == 0)
-		{
+		if (strcmp(FunctGroupArray[index].groupCode, speciesName) == 0) {
 			return index;
 		}
 	}
 	return -1;
 }
 
+int valueCheck(char *paramString, FPTYPE value, int checkType) {
+	FPTYPE base, diff;
 
-int valueCheck(char *paramString, FPTYPE value, int checkType)
-{
-	FPTYPE	base, diff;
-
-	switch(checkType){
-		case no_checking:
-			/* No check necessary */
-			break;
-		case binary_check:
-			/* flag value so either 1 or 0 */
-			if(value != 0.0 && value != 1.0)
-				quit("Error: flag %s must be either 1 or 0\n", paramString);
-			break;
-		case proportion_check:
-			/* value must be between 0 and 1 */
-			if(value < 0.0 && value > 1.0)
-				quit("Error: flag %s must be between 0 and 1 (currently %e)\n",
-				paramString,
-				value);
-			break;
-		case integer_check:
-			/* value must be integer */
-			base = floor(value);
-			diff = fabs(base - value);
-			if(diff > 0)
-				quit("Error: value of %s must be an integer (currently %e)\n",
-				paramString,
-				value);
-			break;
-		default:
-			quit("Error: invalid entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (3 would indicate a sum which is of no use for single value entries)\n",
-				value,
-				paramString);
-			break;
+	switch (checkType) {
+	case no_checking:
+		/* No check necessary */
+		break;
+	case binary_check:
+		/* flag value so either 1 or 0 */
+		if (value != 0.0 && value != 1.0)
+			quit("Error: flag %s must be either 1 or 0\n", paramString);
+		break;
+	case proportion_check:
+		/* value must be between 0 and 1 */
+		if (value < 0.0 && value > 1.0)
+			quit("Error: flag %s must be between 0 and 1 (currently %e)\n", paramString, value);
+		break;
+	case integer_check:
+		/* value must be integer */
+		base = floor(value);
+		diff = fabs(base - value);
+		if (diff > 0)
+			quit("Error: value of %s must be an integer (currently %e)\n", paramString, value);
+		break;
+	default:
+		quit(
+				"Error: invalid entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (3 would indicate a sum which is of no use for single value entries)\n",
+				value, paramString);
+		break;
 	}
 	return 0;
 }
 
 /** Skip forward from the current file position to
-  * the next line beginning with key, positioned at the character
-  * immediately after the key.
-  *
-  * @param fp pointer to stdio FILE structure.
-  * @param key keyname to locate in file.
-  * @return non-zero if successful.
-  */
-int skipToKeyEndNoRewind(FILE *fp, char *key)
-{
-    int i;
-    int len = (int)strlen(key);
-    long fpos;
-    char *s;
-    char buf[MAXLINELEN];
+ * the next line beginning with key, positioned at the character
+ * immediately after the key.
+ *
+ * @param fp pointer to stdio FILE structure.
+ * @param key keyname to locate in file.
+ * @return non-zero if successful.
+ */
+int skipToKeyEndNoRewind(FILE *fp, char *key) {
+	int i;
+	int len = (int) strlen(key);
+	long fpos;
+	char *s;
+	char buf[MAXLINELEN];
 
-    do {
+	do {
 		fpos = ftell(fp);
-		s = fgets(buf,MAXLINELEN,fp);
+		s = fgets(buf, MAXLINELEN, fp);
 
 		// If we have got to the end of the file return no find.
-		if( s==NULL)
+		if (s == NULL)
 			return 0;
 
 		/* Truncate the string at the first space after the key length.
-		*/
-		for (i=len; s && i<((int)strlen(buf)); ++i)
+		 */
+		for (i = len; s && i < ((int) strlen(buf)); ++i)
 			if (isspace(buf[i])) {
-				buf[i]='\000';
+				buf[i] = '\000';
 				break;
-		}
+			}
+	} while (s && strcmp(key, buf) != 0);
+
+	if (s == NULL) {
+		quit("skipToKeyEnd: key %s not found\n", key);
+		return (0);
 	}
-    while( s && strcmp(key,buf) != 0 );
 
-    if( s == NULL ) {
-		quit("skipToKeyEnd: key %s not found\n",key);
-	return(0);
-    }
+	/* seek to character after key */
+	if (fseek(fp, fpos + len, 0) < 0)
+		return (0);
 
-    /* seek to character after key */
-    if( fseek(fp,fpos+len,0) < 0 )
-		return(0);
-
-    return(1);
+	return (1);
 }
-
-
 
 /**
-	These functions are to get around the issue that the economic input files
-	use 'recfish' for the recfish_id parameter but the manage input files use 'REC'.
-*/
+ These functions are to get around the issue that the economic input files
+ use 'recfish' for the recfish_id parameter but the manage input files use 'REC'.
+ */
 
-char *getFisheryName ( MSEBoxModel *bm, int fisheryIndex )
-{
-    if ( fisheryIndex == recfish_id )
-        return "REC";
-    return bm->fisheryNAME[fisheryIndex];
+char *getFisheryName(MSEBoxModel *bm, int fisheryIndex) {
+	if (fisheryIndex == recfish_id)
+		return "REC";
+	return bm->fisheryNAME[fisheryIndex];
 }
 
-int getFisheryIndex ( MSEBoxModel *bm, char *strPtr )
-{
-    if ( strcmp ( strPtr, "REC" ) == 0 )
-        return recfish_id;
-    else
-        return getArrayIndex ( bm->fisheryNAME, bm->K_num_fisheries, strPtr );
+int getFisheryIndex(MSEBoxModel *bm, char *strPtr) {
+	if (strcmp(strPtr, "REC") == 0)
+		return recfish_id;
+	else
+		return getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, strPtr);
 }
 
-
-void outputTracerData(MSEBoxModel *bm, FILE *logfp)
-{
+void outputTracerData(MSEBoxModel *bm, FILE *logfp) {
 	int b, k, i;
 
-	for(i=0; i<bm->ntracer; i++) {
+	for (i = 0; i < bm->ntracer; i++) {
 		/* Move water column data to model storage */
-		for(b=0; b<bm->nbox; b++){
-			for(k=0; k<bm->wcnz; k++){
+		for (b = 0; b < bm->nbox; b++) {
+			for (k = 0; k < bm->wcnz; k++) {
 				printf("bm->wctr[%d][%d][%d] = %.14Lf\n", b, k, i, bm->wctr[b][k][i]);
 			}
 		}
