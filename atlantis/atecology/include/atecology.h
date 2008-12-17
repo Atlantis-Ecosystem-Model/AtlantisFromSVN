@@ -88,7 +88,7 @@ extern int **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age_Now,
 
 extern double Susp_Sed, FPSlarvae, FVSlarvae, FDSlarvae, cell_depth,
 	DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs,
-	H2Otemp, Bact_stim, current_depth, sec_in_tsz, area_reef, area_flat,
+	H2Otemp, Bact_stim, current_depth, area_reef, area_flat,
 	area_canyon, area_box, area_soft, eddy_strength, yoy_cep, yoy_pwn;
 
 extern int numwcvar, numepivar, numdiagvar, numfstatvar, idum;

@@ -319,6 +319,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	double DL_DRSplit = FDL_wc;
 	int feed_while_spawn = 1;
 	int sp;
+	int prey = 0;
 	double avail_fishfood = 0;
 	int spawn_now = 0;
 	double PB_scale = p_PBwc;
@@ -474,7 +475,10 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		for (sp = 0; sp < nprey_id; sp++) {
 			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-
+			if(sp < availfish_id){
+				prey = spPREYid[sp];
+				bm->calcMnumPerPred[prey][guild][current_id] = GRAZEinfo[sp];
+			}
 			if (addGrazeInfo == TRUE) {
 				// printf(llogfp, "adding grazeInfo FunctGroupArray[guild].processProps[cohort].GrazeLive = %.10e\n", FunctGroupArray[guild].processProps[cohort].GrazeLive);
 				if (sp < DLinv_id || sp == MBwcinv_id)
@@ -485,7 +489,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 			}
 
-			if (FunctGroupArray[guild].diagTol == 2 && it_count == 1) {
+			if ((FunctGroupArray[guild].isOncePerDt == TRUE) && (it_count == 1)){
 				if (FunctGroupArray[guild].invert_type == CEP)
 					bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
 				else
@@ -510,6 +514,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		if (processType == WC || FunctGroupArray[guild].invert_type == CEP) {
 
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
+			bm->calcMnumPerPred[PBguild_id][guild][current_id] = GRAZEinfo[PBinv_id];
 			bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
 			bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
 			bm->DetritusProd[wc_id][DLdet_id]
@@ -546,6 +551,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		} else if (processType == SED) {
 			bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
+			bm->calcMnumPerPred[BBguild_id][guild][current_id] = GRAZEinfo[BBinv_id];
 			bm->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
 			bm->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[DLsedinv_id];
 			bm->DetritusProd[sed_id][DLdet_id]
@@ -583,6 +589,9 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		} else {
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
 			bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
+			bm->calcMnumPerPred[PBguild_id][guild][current_id] = GRAZEinfo[PBinv_id];
+			bm->calcMnumPerPred[BBguild_id][guild][current_id] = GRAZEinfo[BBinv_id];
+
 			bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
 			bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
 			bm->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
@@ -752,7 +761,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 	double NH, NO, Si, Fe, IRR, initialBiomass, DL, DR, DF;
 	double DFscale, DFphagotroph, DFgrazeTot;
 	double *tracerArray;
-	int sp, predcase_sp, inv_feed_while_spawn = 1, inv_spawn_now = 0;
+	int sp, predcase_sp, inv_feed_while_spawn = 1, inv_spawn_now = 0, prey = 0;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
 
 	if ((int) (bm->SP_prms[guild][flag_id])) {
@@ -837,6 +846,10 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 
 			for (sp = 0; sp < nprey_id; sp++) {
 				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp] * DFscale;
+				if(sp < availfish_id){
+					prey = spPREYid[sp];
+					bm->calcMnumPerPred[prey][guild][current_id] = (GRAZEinfo[sp] * DFscale);
+				}
 			}
 
 			DFgrazeTot = FunctGroupArray[guild].processProps[cohort].GrazeLive
@@ -1178,7 +1191,7 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
-	int sp;
+	int sp = 0, prey = 0;
 	double avail_fishfood = 0.0, grazeFISH;
 	double E2_sp = bm->SP_prms[guild][E1_id];
 
@@ -1256,7 +1269,11 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		for (sp = 0; sp < nprey_id; sp++) {
 			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
-			if (FunctGroupArray[guild].diagTol == 2 && it_count == 1)
+			if(sp < availfish_id){
+				prey = spPREYid[sp];
+				bm->calcMnumPerPred[prey][guild][current_id] = GRAZEinfo[sp];
+			}
+			if ((FunctGroupArray[guild].isOncePerDt == TRUE) && (it_count == 1))
 				bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 		}
 
@@ -1290,6 +1307,9 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
 			bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
+			bm->calcMnumPerPred[PBguild_id][guild][current_id] = GRAZEinfo[PBinv_id];
+			bm->calcMnumPerPred[BBguild_id][guild][current_id] = GRAZEinfo[BBinv_id];
+
 			bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
 			bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
 			bm->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
@@ -1334,6 +1354,9 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		} else {
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
 			bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
+			bm->calcMnumPerPred[PBguild_id][guild][current_id] = GRAZEinfo[PBinv_id];
+			bm->calcMnumPerPred[BBguild_id][guild][current_id] = GRAZEinfo[BBinv_id];
+
 			bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
 			bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
 			bm->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
@@ -1398,7 +1421,7 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
-	int sp;
+	int sp = 0, prey = 0;
 	double PLsed = em->localSed[FunctGroupArray[PLguild_id].totNTracers[0]];
 	double PSsed = em->localSed[FunctGroupArray[PSguild_id].totNTracers[0]];
 	double DFsed = em->localSed[FunctGroupArray[DFguild_id].totNTracers[0]];
@@ -1460,9 +1483,14 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 					inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo);
 
 		for (sp = 0; sp < nprey_id; sp++) {
-			if (sp != PSinv_id && sp != DFinv_id && sp != PLinv_id) {
+			if (FunctGroupArray[guild].isWCActiveOnly == FALSE) {
 				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 				bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
+
+				if(sp < availfish_id){
+					prey = spPREYid[sp];
+					bm->calcMnumPerPred[prey][guild][current_id] = GRAZEinfo[sp];
+				}
 			}
 		}
 
@@ -1488,6 +1516,8 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
 		bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
+		bm->calcMnumPerPred[PBguild_id][guild][current_id] = GRAZEinfo[PBinv_id];
+		bm->calcMnumPerPred[BBguild_id][guild][current_id] = GRAZEinfo[BBinv_id];
 
 		bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
 		bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];

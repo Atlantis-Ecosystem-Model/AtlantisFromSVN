@@ -28,8 +28,8 @@
 #include "atbiology.h"
 #include "atbiolParamIO.h"
 
-int numSpeciesParams = 74;
-SpeciesParamStruct speciesParamStructArray[74] = {
+int numSpeciesParams = 75;
+SpeciesParamStruct speciesParamStructArray[75] = {
 	{"FLAG_FUNCTIONAL",				flag_id},
     {"FLAG_PREFERRED_LOCATION_TREND",	flagdem_id},
     {"FLAG_PLANKTIVORE",			flagplankfish_id},
@@ -88,32 +88,33 @@ SpeciesParamStruct speciesParamStructArray[74] = {
     {"FLAG_KB",						KB_id},
     {"FLAG_KSPA",					KSPA_id},
     {"FLAG_FSP",					FSP_id},
-    {"FLAG_VLB",					vlb_id},	//52
+    {"FLAG_VLB",					vlb_id},	//55
 
     {"FLAG_MAX_MOVE_TEMP",			max_move_temp_id},
     {"FLAG_MIN_MOVE_TEMP",			min_move_temp_id},
     {"FLAG_LOG_MULT",				log_mult_id},
     {"FLAG_MIN_SPAWN_TEMP",			min_spawn_temp_id},
     {"FLAG_MAX_SPAWN_TEMP",			max_spawn_temp_id},
-    {"FLAG_AGECLASSSIZE",			AgeClassSize_id},	//58
+    {"FLAG_AGECLASSSIZE",			AgeClassSize_id},	//61
 
     {"FLAG_E",						E1_id},
     {"FLAG_EPLANT",					E2_id},
     {"FLAG_EDL",					E3_id},
     {"FLAG_EDR",					E4_id},
     {"FLAG_FDM",					FDMort_id},
-    {"FLAG_FDG",					FDG_id},	//64
+    {"FLAG_FDG",					FDG_id},	//67
 
     {"FLAG_ML_T15",					mL_T15_id},
     {"FLAG_JML_T15",				jmL_T15_id},
     {"FLAG_MQ_T15",					mQ_T15_id},
-    {"FLAG_JMQ_T15",				jmQ_T15_id}, //68
+    {"FLAG_JMQ_T15",				jmQ_T15_id}, //71
 
-    {"FLAG_SPEED",					Speed_id}, //69
-	{"FLAG_FDGDL",					FDGDL_id}, //70
-	{"FLAG_FDGDR",					FDGDR_id} //71
+    {"FLAG_SPEED",					Speed_id}, //72
+	{"FLAG_FDGDL",					FDGDL_id}, //73
+	{"FLAG_FDGDR",					FDGDR_id}, //74
 
-
+	{"FLAG_CHANNEL",				flagchannel_id} //75
+	
 };
 
 void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp)
@@ -201,6 +202,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case flagbearlive_id:
             case feed_while_spawn_id:
             case flagtempsensitive_id:
+			case flagchannel_id:
 
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = binary_check;

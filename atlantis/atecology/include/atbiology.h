@@ -132,7 +132,7 @@ extern int     *DiagActiveflag; /* Diagnostics - Flag vector for active status (
 double Susp_Sed, tot_model_area, yoy_cep, yoy_pwn,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
 	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,
-	H2Otemp, Bact_stim,	current_depth, sec_in_tsz, area_reef, area_flat,
+	H2Otemp, Bact_stim,	current_depth, area_reef, area_flat,
 	area_canyon, area_box, area_soft;
 
 int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum, maxspage;
@@ -228,7 +228,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp);
 void  Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp);
 void  Check_Gape(MSEBoxModel *bm, FILE *llogfp);
 
-void  Irrig_and_Turb(double *Irrig, double *Turb);
+void  Irrig_and_Turb(MSEBoxModel *bm, double *Irrig, double *Turb);
 void  LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void  O2DepthProcess( MSEBoxModel *bm, Box *pBox );
 
@@ -257,6 +257,7 @@ void  Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN
 void  Partition_wgt(int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp);
 void  Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
 void  Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
+void  UpdateMortEsts(MSEBoxModel *bm, double dtsz);
 void  Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
 void  Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info,
 							   double cdepth, FILE *llogfp);
@@ -266,6 +267,7 @@ void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double
 
 /* Record output prototypes */
 void  writeMort(FILE *fid, MSEBoxModel *bm);
+void  writeMortPerPred(FILE *fid, MSEBoxModel *bm);
 void  writeSSB(FILE *fid, MSEBoxModel *bm);
 void  Write_VirginBiom(MSEBoxModel *bm);
 void  writeVBioms(FILE *fid, MSEBoxModel *bm);
@@ -274,6 +276,7 @@ void  writeYOY(FILE *fid, MSEBoxModel *bm);
 
 /* Output files */
 FILE * initMortEstFile(MSEBoxModel *bm);
+FILE * initMortPerPredEstFile(MSEBoxModel *bm);
 FILE * initVBiomFile(MSEBoxModel *bm);
 FILE * initVBiomFileReg(MSEBoxModel *bm);
 FILE * initYOYFile(MSEBoxModel *bm);

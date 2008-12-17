@@ -21,7 +21,7 @@ extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, *
 	***selectivity, ***Effort_hdistrib,***CAPchange,**origEffort_vdistrib;
 
 
-extern double H2Otemp, sec_in_tsz, tot_model_area;
+extern double H2Otemp, tot_model_area;
 extern  double   wcLayerThick, smLayerThick;
 
 /*************************************************************************************

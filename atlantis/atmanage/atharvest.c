@@ -278,7 +278,8 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 		disCarryOver = 0, gear_change_scale = 0, discard_change_scale = 0, mFC = 0, mFCmultA = 0, survivors = 0,
 		mFCmultB = 0, mFCstart = 0, mFCperiod = 0, mFC_scale = 0, quota = 0, saleprice = 0, 
 		maxsaleprice = 0, prop_dis_dead = 0, report_scale = 0, flagrecfish = 0, prop_spawn = 0, loadDetFCorig = 0,
-		prop_adjust = 0, mpa_scale = 0, mpa_losses = 0, histcatch = 0, mpa_infringe = 0, mgmt_scale = 0;
+		prop_adjust = 0, mpa_scale = 0, mpa_losses = 0, histcatch = 0, mpa_infringe = 0, mgmt_scale = 0,
+		fishery_start = 0, fishery_end = 0;
 	int i = 0, j = 0, flagspescapement = 0, flagspdiscard = 0, spcat = 0, nf = 0, sp = 0, desired_chrt = 0, mustkeep = 0,
 		flagQchange = 0, flagsphabitat = 0, flagchangeSEL = 0, SEL_num_changes = 0, flagchangeDISCRD = 0,
 		DISCRD_num_changes = 0, Q_num_changes = 0, now_change = 0, sel_curve = 0, this_stock = 0, past_change = 0, 
@@ -286,13 +287,13 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 		flagmanage = 0, flagchangeSWEPT = 0, SWEPT_num_changes = 0, fishery_dempel = 0, sp_dempel = 0,
 		sp_stock_type = 0, diff = 0, relk = 0, flagimposecatch = 0, boxkey_id = 0, ts_id = 0, flagF = 0, mFC_num_changes = 0, 
 		depend_dis = 0, mFC_start_age = 0, adbox = 0, chkbox = 0, flagfcmpa = 0;
-	int do_debug = 0, do_debug_dis = 0;
+	int do_debug = 0, do_debug_dis = 0, do_debug_orig = 0;
 
 	/* Comment out the debug flags for speed - only uncomment as needed */
 	if(((bm->debug == debug_fishing) || (bm->debug == debug_histfishing)) && ((guildcase == bm->which_check) || (bm->which_check == not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)){
-		do_debug = 1;
+		do_debug_orig = 1;
 	} else 
-		do_debug = 0;
+		do_debug_orig = 0;
 
 	if((bm->debug == debug_discard) && ((guildcase == bm->which_check) || (bm->which_check == not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)){
 		do_debug_dis = 1;
@@ -406,8 +407,16 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			SPtoFC = 0;
 			flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
 			flagmanage = (int)(bm->FISHERYprms[nf][flagmanage_id]);
+			fishery_end = bm->FISHERYprms[nf][tEnd_id];
+			fishery_start = bm->FISHERYprms[nf][tStart_id];
 
-			if(do_debug && (bm->which_fleet < bm->K_num_fisheries)){
+			/* Check if fishery even allowed - fishery may not have started yet or may have been
+			   ended by legislation (e.g. international fisheries kicked out of EEZ
+		     */
+			if((bm->dayt < fishery_start) || (bm->dayt > fishery_end))
+				continue;
+
+			if(do_debug_orig && (bm->which_fleet < bm->K_num_fisheries)){
 				if(bm->which_fleet == nf)
 					do_debug = 1;
 				else
@@ -720,13 +729,12 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					q_scale = 1.0;
 				q = bm->SP_FISHERYprms[sp][nf][q_id] * q_scale;
 
-				/**/
-				//if(guildcase == FDD_id){
-				if((!chrt) && (q_scale != 1.0)){
+				/**
+				if(guildcase == FDD_id){
 					fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, q: %e, q_id: %e, q_scale: %e)\n", 
 						bm->dayt, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], bm->current_box, bm->current_layer, q, bm->SP_FISHERYprms[sp][nf][q_id], q_scale);
 				}
-				/**/
+				**/
 
 				/* If can't catch the group skip ahead */
 				if(!q){
@@ -1708,8 +1716,14 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 			/**/
 			if((do_debug || do_debug_dis) || ((bm->debug == debug_econeffort) || (bm->debug == debug_econ)) ){
-				fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e, fishres: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e ,Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e (quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n", 
-					bm->dayt, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], bm->current_box, bm->current_layer, CatchSum[spcat][tscocatch_id], bm->TACamt[spcat][nf][now_id], CatchSum[spcat][tscodiscard_id], FishingRes[nf][Catch_result_id], SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape, quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TotCumCatch[sp][nf], bm->prop_within);
+				fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n", 
+					bm->dayt, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], bm->current_box, bm->current_layer, CatchSum[spcat][tscocatch_id], bm->TACamt[spcat][nf][now_id] * kg_2_mg / bm->X_CN, CatchSum[spcat][tscodiscard_id]);
+				fprintf(llogfp,"fishres: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e\n", 
+					FishingRes[nf][Catch_result_id], SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead);
+				fprintf(llogfp,"Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e\n", 
+					 bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape);
+				fprintf(llogfp,"(quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n", 
+					quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TotCumCatch[sp][nf], bm->prop_within);
 			}
 			/**/
 				

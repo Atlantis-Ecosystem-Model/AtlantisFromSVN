@@ -290,6 +290,7 @@ int main(int argc, char *argv[]) {
 			   reset in assessment cycle of Annual_Fisheries_Mgmt()
 			 */
 			OutputMortEst(&bm, logfp);
+			OutputMortPerPredEst(&bm, logfp);
 
 			if(bm.flag_fisheries_on){
 				Annual_Fisheries_Mgmt(&bm, logfp);

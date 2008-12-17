@@ -310,6 +310,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		case tier5:		/* Tier 5 - ERA-like analysis only. FIX - Finish (using ecological indicators) */
 			quit("No actual code for this tier yet - %s tier5", bm->spNAME[nid]);
 			break;
+		case tier6:		/* US management system */
+			quit("Beth to finish this code\n");
 		default:
 			quit("No such management tier (%d) currently defined - species %s\n", tier, bm->spNAME[nid]);
 			break;

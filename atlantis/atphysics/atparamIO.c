@@ -158,10 +158,20 @@ void readRunParams(char *name, MSEBoxModel *bm)
 
 	/* Output of stock state summary  increment */
     time_sec_param(fp,"tsumout",&bm->tsumout);
+	
+	/* Flag indicating whether mortality estimates are output annually or not */
+	readkeyprm_i(fp,"flagannual_Mest",&bm->flagannual_Mest);
+	if(!bm->flagannual_Mest)
+		warn("flagannual_Mest set to %d, this means that estimates based on less than an annual cycle of the model will be included in the output file\n", bm->flagannual_Mest);
 
 	bm->tsumoutnext = 0;
 	/* Fisheries output switch, on = 1, off = 0*/
 	readkeyprm_i(fp,"fishout",&bm->fishout);
+
+	/* Check if tidal - if (dt < 43200) */
+	bm->tidal = 0;
+	if(bm->dt < 43200.0)
+		bm->tidal = 1;
 
 	/* Check to see if want to reuse output files, no = 0, yes = 1, replace = 2 */
 	readkeyprm_i(fp,"flagreusefile",&bm->flagreusefile);

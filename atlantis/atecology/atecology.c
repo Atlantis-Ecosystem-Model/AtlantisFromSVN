@@ -367,6 +367,8 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
 
   int      max_flux_id = -1;
   int      flux_model_id = -1;
+  int	   flux_sp = -1;
+  int      fluxnum = -1;
   int      ncohorts = bm->K_num_cohorts;
   int      nvertsp = bm->K_num_vert_sp;
    int fgIndex;
@@ -2085,8 +2087,8 @@ Size/age distributions for catch, discards (and bycatch)
             for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
                 if(FunctGroupArray[fgIndex].isVertebrate){
                     for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
-                        em->localFish[FunctGroupArray[fgIndex].CatchTracers[cohort]] += bm->FCcaught[fgIndex][cohort] * sec_in_tsz;
-                        em->localFish[FunctGroupArray[fgIndex].DiscardTracers[cohort]] += bm->FCdiscard[fgIndex][cohort] * sec_in_tsz;
+                        em->localFish[FunctGroupArray[fgIndex].CatchTracers[cohort]] += bm->FCcaught[fgIndex][cohort] * bm->dt;
+                        em->localFish[FunctGroupArray[fgIndex].DiscardTracers[cohort]] += bm->FCdiscard[fgIndex][cohort] * bm->dt;
                     }
                 }
             }
@@ -2136,33 +2138,31 @@ Diagnostic variables and ecological indicators
                 }
             }
         }
+	}
 
-		/* Update mortality estimates - Start with vertebrates */
-        for(guild=0; guild<bm->K_num_vert_sp; guild++){
-            /* For use in pseudo F estimate */
-            fished_chrt = (int)(bm->SP_prms[guild][Age95pcntV_id]);
-            if(fished_chrt < (bm->K_num_cohorts/2))
-                fished_chrt = (bm->K_num_cohorts/2);
-            bm->calcFnum[guild][expect_id] += FunctGroupArray[guild].processProps[fished_chrt].dead - bm->VERT_PREYeaten[guild][fished_chrt] * sec_in_tsz;
+	/* Update mortality estimates - these will be multipled by dt during the integration step of the code */
+    for(guild=0; guild<bm->K_num_vert_sp; guild++){
+        /* For use in pseudo F estimate */
+        fished_chrt = (int)(bm->SP_prms[guild][Age95pcntV_id]);
+        if(fished_chrt < (bm->K_num_cohorts/2))
+            fished_chrt = (bm->K_num_cohorts/2);
+        bm->calcFnum[guild][current_id] = (FunctGroupArray[guild].processProps[fished_chrt].dead - bm->VERT_PREYeaten[guild][fished_chrt]);
 
-            /* For use in pseudo M estimate */
-            bm->calcMnum[guild][expect_id] += bm->VERT_PREYeaten[guild][fished_chrt] * sec_in_tsz;
-        }
-		/* Now do invertebrates */
-        for(guild=bm->K_num_vert_sp; guild<bm->K_num_tot_sp; guild++){
-			//fished_chrt = (FunctGroupArray[guild].numCohorts/2);
-			fished_chrt = 0;
-            bm->calcFnum[guild][expect_id] += dead[guild][fished_chrt] * sec_in_tsz;
-
-            /* For use in pseudo M estimate */
-            if(FunctGroupArray[guild].isPrey == TRUE)
-            	bm->calcMnum[guild][expect_id] += (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
-            else
-            	 bm->calcMnum[guild][expect_id] += (FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
-
-
-		}
+        /* For use in pseudo M estimate */
+        bm->calcMnum[guild][current_id] = bm->VERT_PREYeaten[guild][fished_chrt];
     }
+	/* Now do invertebrates */
+    for(guild=bm->K_num_vert_sp; guild<bm->K_num_tot_sp; guild++){
+		//fished_chrt = (FunctGroupArray[guild].numCohorts/2);
+		fished_chrt = 0;
+        bm->calcFnum[guild][current_id] = dead[guild][fished_chrt];
+
+		/* For use in pseudo M estimate */
+		if(FunctGroupArray[guild].isPrey == TRUE)
+       		bm->calcMnum[guild][current_id] = (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality);
+		else
+	        bm->calcMnum[guild][current_id] = FunctGroupArray[guild].processProps[fished_chrt].mortality;	 
+	}
 
 /* Temperature */
    em->localTracer[Temp_i] = H2Otemp;
@@ -2259,33 +2259,28 @@ Diagnostic variables and ecological indicators
 
        if (fabs(wcFlux) > Flux_tol){
             /* Figure out the culprit */
-            MaxFluxCheck(bm, em->tracerFlux, 0, 0, 1, &max_flux_id, &flux_model_id, bm->K_num_cohorts);
-            if(flux_model_id > 0){
-                switch(flux_model_id){
-                case 1:
-                    fprintf(llogfp,"biggest watercolumn flux was em->tracerFlux[%d] = %e\n", max_flux_id, em->tracerFlux[max_flux_id]);
-                    break;
-                case 2:
-                    fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
-                    break;
-                case 3:
-                    fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
-                    break;
-                case 4:
-                    fprintf(llogfp,"biggest flux is due to the growth of id num %d\n", -max_flux_id);
-                    break;
-                case 5:
-                    fprintf(llogfp,"biggest flux is due to the death of id num %d\n", -max_flux_id);
-                    break;
-                case 6:
-                    fprintf(llogfp,"biggest flux is due to the preying on id num %d\n", -max_flux_id);
-                    break;
-                default:
-                    quit("No such flux_model defined - how did it get here in the WaterColumnBox calculations?\n");
-                    break;
-                }
-            } else
-                fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
+            MaxFluxCheck(bm, em->tracerFlux, 0, 0, wc_id, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum);
+			if(flux_model_id > 0){
+				switch(flux_model_id){
+				case wc_id:
+					fprintf(llogfp,"WaterColumnBox: biggest watercolumn flux was wcFlux[%s] = %e\n", bm->spNAME[flux_sp], em->tracerFlux[max_flux_id]);
+					break;
+				case sed_id:
+				case epi_id:
+					fprintf(llogfp,"WaterColumnBox: Can't give details of imbalance as flux location mis-set\n");
+					break;
+				case growth_id:
+					fprintf(llogfp,"WaterColumnBox: biggest flux is due to the growth of %s-%d\n", bm->spNAME[flux_sp], fluxnum);
+					break;
+				case death_id:
+					fprintf(llogfp,"WaterColumnBox: biggest flux is due to the death of %s-%d\n", bm->spNAME[flux_sp], fluxnum);
+					break;
+				default:
+					quit("No such flux_model defined - how did it get here in the EpibenthicBox calculations?\n");
+					break;
+				} 
+			} else
+				fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
 
             /* Check diagnostic terms */
             if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->current_box == bm->checkbox) || (bm->dayt >= bm->checkstart)))
@@ -2383,10 +2378,12 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double d
 
   double   flux_correct = 0, DivHere = 0;
 
-  int guild = 0, flag_sp = 0, kij = 0;
+  int guild = 0, flag_sp = 0, kij = 0, fished_chrt = 0;
 
-	int      max_flux_id = -1;
-	int      flux_model_id = -1;
+  int      max_flux_id = -1;
+  int      flux_model_id = -1;
+  int      flux_sp = -1;
+  int      fluxnum = -1;
 
   // Added by bec to stop run time errors.
   DCprodnDL = 0;
@@ -2887,6 +2884,18 @@ Diagnostic variables and ecological indicators
     em->sedFlux[Denitrification_i] = Denitrification;
     em->sedFlux[Nitrification_i] = Nitrification;
 
+	/* Update mortality estimates for sediment invertebrates */
+    for(guild=bm->K_num_vert_sp; guild<bm->K_num_tot_sp; guild++){
+		//fished_chrt = (FunctGroupArray[guild].numCohorts/2);
+		fished_chrt = 0;
+
+		/* For use in pseudo M estimate */
+		if(FunctGroupArray[guild].isPrey == TRUE)
+       		bm->calcMnum[guild][current_id] = (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality);
+		else
+	        bm->calcMnum[guild][current_id] = FunctGroupArray[guild].processProps[fished_chrt].mortality;	 
+	}
+
 /* check diagnostics */
     if((bm->which_check > DSiguild_id) && (bm->which_check < not_tracking_flux)){
         flux_correct = sporosity;  // Correct nutrient fluxes in the sediment for sediment porosity
@@ -2928,11 +2937,24 @@ Diagnostic variables and ecological indicators
        if (fabs(smFlux) > Flux_tol){
 
             /* Figure out the culprit */
-            MaxFluxCheck(bm, 0, em->sedFlux, 0, 2, &max_flux_id, &flux_model_id, bm->K_num_cohorts);
-            if(flux_model_id == 2){
-                fprintf(llogfp,"biggest sediment flux was NETFLUX[%d] = %e\n", max_flux_id, em->sedFlux[max_flux_id]);
-            } else
-                fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
+            MaxFluxCheck(bm, 0, em->sedFlux, 0, sed_id, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum);
+			if(flux_model_id > 0){
+				switch(flux_model_id){
+				case sed_id:
+					fprintf(llogfp,"SedimentBox: biggest sediment flux was sedFlux[%s] = %e\n", bm->spNAME[flux_sp], em->sedFlux[max_flux_id]);
+					break;
+				case wc_id:
+				case epi_id:
+				case growth_id:
+				case death_id:
+					fprintf(llogfp,"SedimentBox: Can't give details of imbalance as flux location mis-set\n");
+					break;
+				default:
+					quit("No such flux_model defined - how did it get here in the SedimentBox calculations?\n");
+					break;
+				}
+			} else 
+				fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
 
             /* Check diagnostic terms */
             if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->current_box == bm->checkbox) || (bm->dayt >= bm->checkstart)))
@@ -3035,6 +3057,8 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 
   int      max_flux_id = -1;
   int      flux_model_id = -1;
+  int	   flux_sp = -1;
+  int      fluxnum = -1;
   int	   ncohorts = bm->K_num_cohorts;
   int      nvertsp = bm->K_num_vert_sp;
 
@@ -4390,27 +4414,29 @@ Diagnostic variables
 //
 //
 //		}
+	}
 
-		for(guild=0; guild<bm->K_num_vert_sp; guild++){
-			/* For use in pseudo M estimate */
-			fished_chrt = (int)(bm->SP_prms[guild][Age95pcntV_id]);
-			if(fished_chrt < (bm->K_num_cohorts/2))
-				fished_chrt = (bm->K_num_cohorts/2);
-			bm->calcMnum[guild][expect_id] += bm->VERT_PREYeaten[guild][fished_chrt] * sec_in_tsz;
-		}
+	/* Do the mortality estimates */
+	for(guild=0; guild<bm->K_num_vert_sp; guild++){
+		/* For use in pseudo M estimate */
+		fished_chrt = (int)(bm->SP_prms[guild][Age95pcntV_id]);
+		if(fished_chrt < (bm->K_num_cohorts/2))
+			fished_chrt = (bm->K_num_cohorts/2);
+		bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][fished_chrt]; // Summation here as have already been through WaterColumn
+	}
 
-		/* Now do invertebrates */
-        for(guild=bm->K_num_vert_sp; guild<bm->K_num_tot_sp; guild++){
-			fished_chrt = (FunctGroupArray[guild].numCohorts/2);
+	/* Now do invertebrates */
+    for(guild=bm->K_num_vert_sp; guild<bm->K_num_tot_sp; guild++){
+		fished_chrt = (FunctGroupArray[guild].numCohorts/2);
 
-            /* For use in pseudo M estimate */
+        /* For use in pseudo M estimate */
+		if(FunctGroupArray[guild].habitat_type == EPIFAUNA){
 			if(FunctGroupArray[guild].isPrey == TRUE)
-				bm->calcMnum[guild][expect_id] += (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
+				bm->calcMnum[guild][current_id] = (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality);
 			else
-				bm->calcMnum[guild][expect_id] += (FunctGroupArray[guild].processProps[fished_chrt].mortality) * sec_in_tsz;
-
-		}
-
+				bm->calcMnum[guild][current_id] = FunctGroupArray[guild].processProps[fished_chrt].mortality;
+		} else // Summation here as have already been through WaterColumn and Sediment model calls
+			bm->calcMnum[guild][current_id] += bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 	}
 
 /**
@@ -4496,13 +4522,6 @@ Diagnostic variables and ecological indicators
 			+ (em->sedFlux[NH3_i]+ em->sedFlux[NO3_i] + em->sedFlux[DON_i] ) * sporosity
 			+ em->sedFlux[FunctGroupArray[DRguild_id].totNTracers[0]] + em->sedFlux[Denitrification_i];
 
-
-
-				fprintf(llogfp, "em->sedFlux[NH3_i] = %.20e\n", em->sedFlux[NH3_i]);
-				fprintf(llogfp, "em->sedFlux[NO3_i] = %.20e\n", em->sedFlux[NO3_i]);
-				fprintf(llogfp, "em->sedFlux[DON_i] = %.20e\n", em->sedFlux[DON_i]);
-
-
         epiFlux1 = em->epiFlux[FunctGroupArray[SGguild_id].totNTracers[0]] + em->epiFlux[ FunctGroupArray[MAguild_id].totNTracers[0]];
 
 		epiFlux1 = epiFlux1 / smLayerThick;
@@ -4576,32 +4595,27 @@ Diagnostic variables and ecological indicators
 
 		TotFlux = wcFlux + smFlux + epiFlux;
 
-		fprintf(llogfp, "epi - smFlux1 = %.20e, box = %d\n", smFlux1, bm->current_box);
-		fprintf(llogfp, "epi - smFlux2 = %.20e\n", smFlux2);
-
 		if ( fabs(TotFlux) > Flux_tol){
 
+			/**
 			/* Figure out the culprit */
-			MaxFluxCheck(bm, em->tracerFlux, em->sedFlux, em->epiFlux, 3, &max_flux_id, &flux_model_id, bm->K_num_cohorts);
+			MaxFluxCheck(bm, em->tracerFlux, em->sedFlux, em->epiFlux, epi_id, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum);
 			if(flux_model_id > 0){
 				switch(flux_model_id){
-				case 1:
-					fprintf(llogfp,"biggest watercolumn flux was NETFLUX[%d] = %e\n", max_flux_id, em->tracerFlux[max_flux_id]);
+				case wc_id:
+					fprintf(llogfp,"EpibenthicBox: biggest watercolumn flux was wcFlux[%s] = %e\n", bm->spNAME[flux_sp], em->tracerFlux[max_flux_id]);
 					break;
-				case 2:
-					fprintf(llogfp,"biggest sediment flux was em->sedFlux[%d] = %e\n", max_flux_id, em->sedFlux[max_flux_id]);
+				case sed_id:
+					fprintf(llogfp,"EpibenthicBox: biggest sediment flux was sedFlux[%s] = %e\n", bm->spNAME[flux_sp], em->sedFlux[max_flux_id]);
 					break;
-				case 3:
-					fprintf(llogfp,"biggest epibenthic flux was em->epiFlux[%d] = %e\n", max_flux_id, em->epiFlux[max_flux_id]);
+				case epi_id:
+					fprintf(llogfp,"EpibenthicBox: biggest epibenthic flux was epiFlux[%s] = %e\n", bm->spNAME[flux_sp], em->epiFlux[max_flux_id]);
 					break;
-				case 4:
-					fprintf(llogfp,"biggest flux is due to the growth of id num %d\n", -max_flux_id);
+				case growth_id:
+					fprintf(llogfp,"EpibenthicBox: biggest flux is due to the growth of %s-%d\n", bm->spNAME[flux_sp], fluxnum);
 					break;
-				case 5:
-					fprintf(llogfp,"biggest flux is due to the death of id num %d\n", -max_flux_id);
-					break;
-				case 6:
-					fprintf(llogfp,"biggest flux is due to the preying on id num %d\n", -max_flux_id);
+				case death_id:
+					fprintf(llogfp,"EpibenthicBox: biggest flux is due to the death of %s-%d\n", bm->spNAME[flux_sp], fluxnum);
 					break;
 				default:
 					quit("No such flux_model defined - how did it get here in the EpibenthicBox calculations?\n");

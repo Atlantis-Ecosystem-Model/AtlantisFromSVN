@@ -382,6 +382,7 @@ void readBoxGeom(FILE *fp, Box *b)
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->botz) != 1 || b->botz > 0.0 )
 		quit("readBoxGeom: Can't read %s\n",key);
+	b->current_botz = b->botz;
 
 	/* Read box area */
     sprintf(key,"box%d.area",b->n);
