@@ -690,7 +690,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 
 void InitMortEst(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp = 0;
+	int sp = 0, pred = 0;
 
 	/* Re-initialise mortality array for biomass pool invertebrates */
     for(sp = 0; sp < bm->K_num_tot_sp; sp++)
@@ -704,6 +704,10 @@ void InitMortEst(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcFnum[sp][expect_id] = 0;
 			bm->SP_prms[sp][calcupdate_date_id] = 0.0;
 			bm->calcNstart[sp][expect_id] = bm->totbiom[sp];
+			for(pred=0; pred < bm->K_num_tot_sp; pred++){
+				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
+				bm->calcMnumPerPred[sp][pred][expect_id] = 0;
+			}
 		}
     }
 

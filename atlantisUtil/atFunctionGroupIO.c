@@ -28,7 +28,8 @@
  *            Added preyID and spawnID to the FunctGroup array. These will eventually be removed.
  *            The values for each functional group are set in assignTracerArrays().
  *
- *
+ *			2-12-2008 Beth Fulton 
+ *			Replace isVerticalMigrator with isMobile (so clearly covers horizontal and vertical movements)
  *
 ***************************************************************************/
 /*  Open library routines */
@@ -198,6 +199,11 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
             if(debug)
                 fprintf(llogfp, "FunctGroupArray[%d].diagTol = %d\n", i, FunctGroupArray[i].diagTol);
 
+			// Set whether only executed once per timestep - for calculating total natural mortality (M) estimates
+			FunctGroupArray[i].isOncePerDt = 0;
+			if(FunctGroupArray[i].diagTol < 2)
+				FunctGroupArray[i].isOncePerDt = 1;
+
 
 			// Get the isVertebrate value.
 			varStr = strtok ( NULL, seps );
@@ -213,11 +219,11 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
                fprintf(llogfp, "FunctGroupArray[%d].numCohorts = %d\n", i, FunctGroupArray[i].numCohorts);
 
 
-			// get the isVerticalMigrator value.
+			// get the isMobile value.
 			varStr = strtok ( NULL, seps );
-			FunctGroupArray[i].isVerticalMigrator = atoi(varStr);
+			FunctGroupArray[i].isMobile = atoi(varStr);
             if(debug)
-               fprintf(llogfp, "FunctGroupArray[%d].isVerticalMigrator = %d\n", i, FunctGroupArray[i].isVerticalMigrator);
+               fprintf(llogfp, "FunctGroupArray[%d].isMobile = %d\n", i, FunctGroupArray[i].isMobile);
 
 
 			// get the sp_geo_move value.
@@ -303,6 +309,12 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 
             }
 
+			/* Check to see if phytoplankton - */
+			FunctGroupArray[i].isWCActiveOnly = FALSE;
+			if(FunctGroupArray[i].habitat_type == WC && (FunctGroupArray[i].invert_type == LG_PHY ||FunctGroupArray[i].invert_type == SM_PHY)){
+				FunctGroupArray[i].isWCActiveOnly = TRUE;
+			}
+           
 			i++;
 		}
 	}

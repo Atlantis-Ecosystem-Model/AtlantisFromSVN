@@ -29,7 +29,7 @@ extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
 
 /* External parameters */
 
-extern double H2Otemp, sec_in_tsz, tot_model_area, X_CN, k_avgcatch, k_varcatch;
+extern double H2Otemp, tot_model_area, X_CN, k_avgcatch, k_varcatch;
 
 extern int it_count, waterboundary, flagcatch, flaglbs;
 

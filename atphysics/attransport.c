@@ -1,19 +1,19 @@
 /*********************************************************************
 
     File:           attransport.c
-    
+
     Created:        Tue Feb 28 15:14:16 EST 1995
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines to implement transports
 					associated with the hydrodynamic exchange data.
-    
+
     Arguments:      See below
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 EA Fulton
 					Ported across the code from the southeast (sephys) model
 
@@ -23,12 +23,12 @@
 					routine_name(blah,blahblah)
 					int blah;
 					double blahblah;
-					
+
 					to
 
 					void routine_name(int blah, double blahblah)
 
-					28/3/2005 Added checks using bm->do_availflag (flag indicating 
+					28/3/2005 Added checks using bm->do_availflag (flag indicating
 					whether to do the check at all) and bm->tinfo[n].flagid (flag
 					saying whether the group is active) so that only active groups
 					are advected.
@@ -127,12 +127,12 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 
 			//printf("exchange_amt: %e (bm->hd.exch[%d][%d][%d]: %e), bm->hd.b[b][k][d]: %ld\n",
 			//	exchange_amt, b, k, d, bm->hd.exch[b][k][d], bm->hd.b[b][k][d]);
-			
+
 			if(bm->hd.b[b][k][d] >= 0)
 			    dv += dt*exchange_amt/bm->hd.dt;
 		}
 		/* Identify layer to consider - assume cascade happens in bottom water-layer*/
-		if( totnz > bp->nz ){ 
+		if( totnz > bp->nz ){
 			diffnz = totnz - bp->nz;
 			startk = k - diffnz;
 			if(startk < 0)
@@ -163,11 +163,11 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 	for(b=0; b<bm->nbox; b++) {
 	    Box *bp = &bm->boxes[b];
 
-		/* If area correcting exchanges to avoid hyperdiffusion problem and 
+		/* If area correcting exchanges to avoid hyperdiffusion problem and
 		scale appropriately */
 		if(bm->scale_transport == 2)
 			k_transcale = bm->ka_exchange / bp->area;
-		
+
 		/* Loop through water column */
 	    if(!bm->cascade_flows)
 			totnz = bp->nz;
@@ -176,7 +176,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 
 	    for(k=0; k<totnz; k++) {
 		/* Identify layer to consider - assume cascade happens in bottom water-layer*/
-		if( totnz > bp->nz ){ 
+		if( totnz > bp->nz ){
 			diffnz = totnz - bp->nz;
 			startk = k - diffnz;
 			if(startk < 0)
@@ -220,7 +220,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 
 			/*if(b == 10 || bb == 10)
 			printf("transport: exchange %f from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n",
-				e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);	
+				e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);
 			*/
 		    /* Add water to destination cell and subtract from source cell */
 			if((bb > bm->nbox) || (kk > bm->wcnz)){
@@ -239,14 +239,14 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 						dtr[bb][kk][n] += e*newwc[b][startk][n];
 						dtr[b][startk][n] -= e*newwc[b][startk][n];
 					}
-				
+
 				/**
 				//if((bb == 9 || b == 9) && (!strcmp(bm->tinfo[n].name, "Diatom_N")))
 				if(!strcmp(bm->tinfo[n].name, "NH3"))
 					printf("exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
 						e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
 				**/
-				
+
 				}
 			/* Update source and sink counter */
 				if(e != 0){
@@ -256,16 +256,16 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 					} else {
 						bm->boxes[bb].hdsource[kk]++;
 						bm->boxes[b].hdsink[startk]++;
-					} 
-				}	
+					}
+				}
 				if((bb == b) && (kk != k)){
 					/* Actually vertical fluxes */
 					bm->boxes[bb].vflux[kk] += e;
-					bm->boxes[b].vflux[startk] -= e;			
+					bm->boxes[b].vflux[startk] -= e;
 				} else {
 					/* Horizontal fluxes */
 					bm->boxes[bb].eflux[kk] += e;
-					bm->boxes[b].eflux[startk] -= e;			
+					bm->boxes[b].eflux[startk] -= e;
 				}
 			}
 		}
@@ -282,11 +282,13 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 	    if( bp->type == BOUNDARY )
 		continue;
 	    /* Otherwise loop over each water column layer */
+		if(bm->tidal)
+			bp->current_botz = 0.0;
 	    for(k=0; k<bp->nz; k++) {
 		/* Old and new volume values */
 		double oldvol = bp->volume[k];
 		double newvol = bp->volume[k]+dvol[b][k];
-		
+
 		/* New concentration for each water column tracer */
 		for(n=0; n<bm->ntracer; n++){
 		    if( bm->tinfo[n].inwc ) {
@@ -295,7 +297,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 
 				/* Check if flag sensitive and then if actually active */
 				if( (bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive))
-					can_be_moved = 0;		
+					can_be_moved = 0;
 
 				//if(strcmp(bm->tinfo[n].name, "MicroNut") == 0)
 				//	printf("trying to transport %s with flagid %d\n", bm->tinfo[n].name, bm->tinfo[n].flagid);
@@ -304,7 +306,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 					//if(strcmp(bm->tinfo[n].name, "MicroNut") == 0)
 					//	printf("transporting %s\n", bm->tinfo[n].name);
 
-					newwat = (newwc[b][k][n]*oldvol+dtr[b][k][n])/newvol; 
+					newwat = (newwc[b][k][n]*oldvol+dtr[b][k][n])/newvol;
 					if( newwat < 0 ){
 						//printf("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
 						warn("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
@@ -316,7 +318,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 							bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
 					**/
 				} else
-					newwat = newwc[b][k][n]; 
+					newwat = newwc[b][k][n];
 
 				newwc[b][k][n] = newwat;
 		    }
@@ -324,6 +326,13 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 		/* Store new volume and dz values */
 		bp->volume[k] = newvol;
 		bp->dz[k] = newvol/bp->area;
+
+		/* For tidal systems don't completely empty cell */
+		if(bm->tidal){
+			if(bp->dz[k] == 0)
+				bp->dz[k] = bm->min_pool;
+			bp->current_botz += bp->dz[k];
+		}
 	    }
 	}
 
@@ -349,7 +358,7 @@ FILE * initExportFile(MSEBoxModel *bm)
     /* Create file */
     if( (fp=fopen(fname,"w")) == NULL )
 	quit("initExportFile: Can't open %s\n",fname);
-    
+
     /* File title */
     fprintf(fp,"# Net mass changes for box 0, level 0 due to exchange\n#\n");
 

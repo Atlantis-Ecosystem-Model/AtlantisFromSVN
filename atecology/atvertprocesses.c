@@ -550,7 +550,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 						step1 = grazedfish * ratio * bm->cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id] + small);
 
 						bm->VERT_PREYeaten[prey][preychrt] += step1;
-
+						bm->calcMnumPerPred[prey][guildcase][current_id] += step1;  
 
 						/**/
 						if(!(_finite(bm->VERT_PREYeaten[prey][preychrt]))){
@@ -845,7 +845,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 	double TotSP = 0, E1_sp = 0, E2_sp = 0, E3_sp = 0, E4_sp = 0, avail_BB = 0, KDEP_sp = 0, PB_scale = 0, BB_scale = 0,
 		VGrowth = 0, VGrazelive = 0, FRC_V = 0, Vtotchrt = 0, Vmortality = 0, VreleaseNHchrt = 0, VprodDLchrt = 0,
 		VprodDRchrt = 0;
-	int flag_sp = 0, active_sp = 0, predcase_sp = 0, cohort = 0, sp;
+	int flag_sp = 0, active_sp = 0, predcase_sp = 0, cohort = 0, sp = 0, prey = 0;
 	int do_level = 0;
 	int	ncohorts = bm->K_num_cohorts;
 
@@ -919,9 +919,12 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 
 			//	printf("\nguildcase = %d, cohort = %d\n", guildcase, cohort);
 				for(sp=0; sp<nprey_id; sp++){
-
 					bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 					bm->INVERT_PREYeatenGlobal[level_id][sp] += GRAZEinfo[sp];
+					if(sp<availfish_id){
+						prey = spPREYid[sp];
+						bm->calcMnumPerPred[prey][guildcase][current_id] += GRAZEinfo[sp];
+					}
 				}
 				//printf("GRAZEinfo[PBinv_id] = %.10e\n", GRAZEinfo[PBinv_id]);
 				//printf("bm->INVERT_PREYeaten[PBinv_id] = %.10e\n", bm->INVERT_PREYeaten[PBinv_id]);
@@ -1213,7 +1216,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, in
         sp_stock_type = 0, this_none_left = 0, last_none_left = 0, diff = 0, relk = 0, pid = 0, recruit_outside = 0,
         envforceid = 0, tsrecruitid = 0, vids = 0, vidr = 0, vidd = 0, age_mat = 0, need_recupdate = 0, sp_ddepend_move = 0,
         senesce_on = 0, recruiting_now = 0, need_matupdate = 0, spmigrate = 0, ok_to_go_on = 0, sp_q10eff = 0,
-        juv_mig_status = 0, adult_mig_status = 0, update_as_normal = 0, migstock_id = 0, mxk = 0;
+        juv_mig_status = 0, adult_mig_status = 0, update_as_normal = 0, migstock_id = 0, mxk = 0, pred = 0;
     double TotSpawn = 0, lostden = 0, dennow = 0, CHLa = 0, KSPA_sp = 0, FSP_sp = 0, enviro_force = 0,coming_SPden = 0,
         BHalpha_sp = 0, temprec = 0, BHbeta_sp = 0, KWSR_sp = 0, KWRR_sp = 0, recover_mult_sp = 0, recover_start_sp = 0,
         PP_sp = 0, sp_log_mult = 0, p_ageup = 0, recruitSPden = 0, recruitSPsn = 0, recruitSPrn = 0, plankton = 0,
@@ -1738,6 +1741,11 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                         /* Initialise mortality trackers for pseudo assessment */
                         bm->calcMnum[species][expect_id] = 0;
                         bm->calcFnum[species][expect_id] = 0;
+
+						for(pred=0; pred < bm->K_num_tot_sp; pred++){
+							bm->calcMnumPerPred[species][pred][hist_id] = bm->calcMnumPerPred[species][pred][expect_id];
+							bm->calcMnumPerPred[species][pred][expect_id] = 0;
+						}
 
                         /* Set starting cohort size for pseduo assessment */
                         bm->calcNstart[species][expect_id] = yoysum;
@@ -2777,7 +2785,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 {
 	int ij = 0, k = 0, stock_id = 0, diff = 0, relk = 0, sp_stock_type = 0, sp = 0, cohort = 0, age_mat = 0,
 		sn = 0, rn = 0, den = 0, maxstock = 0, need_update = 0, sp_mignum = 0, fished_chrt = 0,
-		juv_mig_status = 0, adult_mig_status = 0, wk = 0, do_debug = 0;
+		juv_mig_status = 0, adult_mig_status = 0, wk = 0, do_debug = 0, pred = 0;
 	double dennow = 0, denup = 0, snnow = 0, rnnow = 0, totsum = 0, nextden = 0, sp_AgeSize = 0,
 		sp_AgeClassSize = 0, oldden = 0, oldSN = 0, oldRN = 0, finalmig = 0, avgsn = 0, avgrn = 0, totmig = 0;
 
@@ -2801,6 +2809,11 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
 			bm->SP_prms[sp][calcupdate_date_id] = bm->TofY;
+
+			for(pred=0; pred < bm->K_num_tot_sp; pred++){
+				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
+				bm->calcMnumPerPred[sp][pred][expect_id] = 0;
+			}
 
 			/* Get starting numbers for pseduo assessment */
 			fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);

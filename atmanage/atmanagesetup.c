@@ -97,6 +97,8 @@
 			4/06/2008 Beth Fulton
 				Removed Fisheries_Indices and FisheriesID as redundant in the new fully flexible structure
 
+			6/12/2008 Beth Fulton
+				Added tEnd_id and tStart_id so can have start and end date for dynamic fisheries
 
 ************************************************************************************
 
@@ -239,8 +241,6 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	int nimpactsp = bm->K_num_impacted_sp;
 	FILE *infile;
 
-
-    sec_in_tsz = bm->dt;
     first_data_done = 0;
     bm->flagimposeglobal = 0;
 
@@ -2080,6 +2080,9 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	}
 
 	sprintf(fisheryPrmStrings[flagdempelfishery_id], "%s", "_flagdempelfishery");
+	sprintf(fisheryPrmStrings[tStart_id], "%s", "_tStart");
+	sprintf(fisheryPrmStrings[tEnd_id], "%s", "_tEnd");
+	sprintf(fisheryPrmStrings[flageffortmodel_id], "%s", "_effortmodel");
 	sprintf(fisheryPrmStrings[flageffortmodel_id], "%s", "_effortmodel");
 	sprintf(fisheryPrmStrings[flagexplore_id], "%s", "_explore");
 	sprintf(fisheryPrmStrings[flagdropEFF_id], "%s", "_effortdrop");
@@ -2242,6 +2245,8 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 			case EffortLevel_id:		//Starting effort levels to go with effort spatial vectors
 			case CPUE_effort_thresh_id:	//CPUE threshold for effort shifts
 			case CPUE_effort_scale_id:	//CPUE scalar for effort shifts
+			case tStart_id:				//Start of fishery (e.g. if reproducing history and sequential start of some fisheries)
+			case tEnd_id:				//End of fishery (e.g. if closing an international fishery)
 			case seasonopen_id:			//Seasonal fishery parameter
 			case seasonclose_id:
 			case infringe_id:			//Spatial management

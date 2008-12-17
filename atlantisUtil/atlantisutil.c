@@ -979,8 +979,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_impacted_sp,bm->K_num_impacted_sp, 0.0);
 	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_impacted_sp, 2, bm->nbox+1+bm->K_num_stocks_per_sp, 0.0);
 
-	bm->calcMnum = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
-	bm->calcFnum = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
+	bm->calcMnum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
+	bm->calcMnumPerPred = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->calcFnum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
 	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 
 	bm->Catch =  AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
@@ -1535,6 +1536,7 @@ void modelshutdown(MSEBoxModel *bm)
 	printf("Freeing fisheries arrays\n");
 
 	d_free2d(bm->calcMnum);
+	d_free3d(bm->calcMnumPerPred);
 	d_free2d(bm->calcFnum);
 	d_free2d(bm->calcNstart);
 	d_free2d(bm->FISHERYprms);

@@ -290,8 +290,6 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	FILE *infile;
 	char convertedFileName[50];
 
-	sec_in_tsz = bm->dt;
-
 	/* Get and test number of tracers */
 	idum = -1;
 	first_year = 1;
@@ -654,13 +652,40 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	for(b=0; b<bm->nbox; b++) {
+	/* Do distribution reallocation - for groups with only one cohort move any distributions
+	   under "adult" into both slots just to be safe - otherwise can miss invertebrate
+	   distributions as read-in by default as adult but only execut juvenile as have only 1
+	   cohort.
+	 */
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isMobile == TRUE){
+			if(FunctGroupArray[sp].numCohorts < 2){
+				for(b=0; b<bm->nbox; b++) {
+					for(k=0; k<4; k++){
+							/* As read-in code stores values for adults and not juveniles slot,
+							   but migration and movement code executes upto ncohorts, which means
+							   only juveniles not adults executed.
+						     */
+							bm->distrib[b][k][juv_id][sp] = bm->distrib[b][k][adult_id][sp];  
+					}
+				}				
+			}
+		}
+	}
 
-		if(bm->debug && ((bm->debug == debug_age) || (bm->debug == debug_migrate))){
-			for(sp=0; sp<bm->K_num_vert_sp; sp++){
-				for(k=0; k<3; k++){
-					for(i=0; i<2; i++){
-						fprintf(llogfp, "MigIO%s-%d-%d-%d %e\n", bm->spNAME[sp], k, i, b, MigIOBox[b][k][i][sp]);
+	if(bm->debug && ((bm->debug == debug_age) || (bm->debug == debug_migrate))){
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if((sp == bm->move_check) && (FunctGroupArray[sp].isMobile == TRUE)){
+				for(b=0; b<bm->nbox; b++) {
+					for(k=0; k<3; k++){
+						for(i=0; i<2; i++){
+							fprintf(llogfp, "MigIO%s-%d-%d-%d %e\n", bm->spNAME[sp], k, i, b, MigIOBox[b][k][i][sp]);
+						}
+					}
+					for (k=0; k<4; k++){
+						for(i=0; i<2; i++){
+							fprintf(llogfp, "distrib%s-%d-%d-%d %e\n", bm->spNAME[sp], b, k, i, bm->distrib[b][k][i][sp]);
+						}
 					}
 				}
 			}
@@ -809,7 +834,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	 */
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
 	{
-		if(FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isVerticalMigrator == TRUE)
+		if(FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE)
 		{
 			for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
 			{
@@ -2462,7 +2487,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	spmig = -1;
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
 	{
-		if(FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isVerticalMigrator == TRUE)
+		if(FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE)
 		{
 			for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
 			{
@@ -4152,6 +4177,7 @@ void setupParamStrings()
 	sprintf(paramStrings[flagq10eff_id], "%s", "flagq10eff");
 	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
 	sprintf(paramStrings[flagseperate_id], "%s", "flagseperate");
+	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
 
@@ -4218,6 +4244,7 @@ void setupParamStrings()
 
 	sprintf(paramStrings[FDGDL_id], "%s", "FDGDL_");
 	sprintf(paramStrings[FDGDR_id], "%s", "FDGDR_");
+
 }
 
 /**************************************************************************//**

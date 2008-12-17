@@ -1296,7 +1296,6 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							   effort map, constrained by costs and trip length behaviour
 							*/
 							FCpressure = FCweight * (max(1.0,(bm->Speed_boat * bm->dt / bm->width)) * (tempEffort - bm->OldEffort[ij][nf]) + bm->OldEffort[ij][nf]);
-						
 
 							bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id] = FCpressure;
 							bm->Effort_hdistrib[ij][nf][calc_effort] += FCpressure;

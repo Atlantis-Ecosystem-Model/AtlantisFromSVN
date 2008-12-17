@@ -543,7 +543,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 	}
 
 	/* Calculate bioirrigation and bioturbation enhancements */
-	Irrig_and_Turb(&BioirrigEnh, &BioturbEnh);
+	Irrig_and_Turb(bm, &BioirrigEnh, &BioturbEnh);
 
 	/* Update bioirrigation and bioturbation enhancement */
 	bm->boxes[bm->current_box].sm.irrigenh = BioirrigEnh;
@@ -664,8 +664,12 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 
 		fflush(llogfp);
         Textfile_Dump(bm, llogfp);
-        quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
+
+        /* This quit is broken go for something simpler 
+		quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
             dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
+		*/
+		quit(" ");
     }
 
 	/* deduct the time left (if <0.1 second remaining include it also) */
@@ -1001,6 +1005,9 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
         if(verbose > 1)
             fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
 
+		/** Update mortality estimates */
+		UpdateMortEsts(bm, dtsz);
+
         /** Dynamic variable integration **/
 		switch(flagModel){
 			case 1:
@@ -1037,3 +1044,44 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
     return;
 }
 
+
+/***************************************************************************//*
+ *	\brief Updating of the predation per predator
+ *
+ *****************************************************************************/
+
+void UpdateMortEsts(MSEBoxModel *bm, double dtsz)
+{
+	int prey = 0, pred = 0;
+
+	for(prey=0; prey<bm->K_num_tot_sp; prey++){
+		if((FunctGroupArray[prey].isOncePerDt == TRUE) && (it_count == 1)){
+			for(pred=0; pred<bm->K_num_tot_sp; pred++){
+			/* Add the current entry to the cumulative total - correcting for the period of time
+			   the mortality has been calculated for (in most cases one time step, but in some it
+			   will be one adaptive time step) 
+
+			   Also reset for next iteration.
+			 */
+				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * bm->dt;
+				bm->calcMnumPerPred[prey][pred][current_id] = 0;
+			}
+			bm->calcMnum[prey][expect_id] += bm->calcMnum[prey][current_id] * bm->dt;
+			bm->calcMnum[prey][current_id] = 0;
+			bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
+			bm->calcFnum[prey][current_id] = 0;
+		} else {
+			for(pred=0; pred<bm->K_num_tot_sp; pred++){
+				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * dtsz;
+				bm->calcMnumPerPred[prey][pred][current_id] = 0;
+			}
+			bm->calcMnum[prey][expect_id] += bm->calcMnum[prey][current_id] * dtsz;
+			bm->calcMnum[prey][current_id] = 0;
+			if(it_count == 1){ /* Fishing only done once per timestep */
+				bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
+				bm->calcFnum[prey][current_id] = 0;
+			}
+		}
+	}
+	return;
+}

@@ -327,7 +327,7 @@ typedef struct {
     int index;							/**< The index of the functional group in arrays - might be able to get rid of this */
     int numCohorts;						/**< The number of age classes */
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
-    int isVerticalMigrator;				/**< TRUE if the group is a vertical migrator */
+    int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */
     int sp_geo_move;					/**< TODO: Find out what this is about */
     int moveID;							/**< This will be gone soon.*/
     int migrationID;					/**< */
@@ -337,6 +337,8 @@ typedef struct {
     int isCover;                        /**< True if this functional group is a cover species */
     int isGrazer;                       /**< True if this functional group is a grazer */
 	int isConsumer;
+	int isOncePerDt;					/**< True if this functional group is only executed once per time step */
+	int isWCActiveOnly;					/**< True if a phytoplankton group - so mortality in watercolumn not stored in diagnostics (as typically annoyed) */
     int isNitrogenDependant;    		/**< If True then nitrogen is traced for this group */
 	int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
     int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */

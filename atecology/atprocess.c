@@ -1293,7 +1293,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 {
 
 	int spawnupdate = 0, ageupdate = 0, i = 0, sp = 0, chrt = 0, flagSP = 0, species = 0, seperate_sp = 0,
-		done_something = 0, ij = 0, k = 0, n = 0, pid = 0;
+		done_something = 0, ij = 0, k = 0, n = 0, pid = 0, pred = 0;
 	double j_sp = 0, a_sp = 0, new_jratio = 0, old_jratio = 0, new_aratio = 0, old_aratio = 0, ratio_scalar = 0,
 		jtotsum = 0, atotsum = 0, biomass = 0;
 
@@ -1462,6 +1462,11 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcMnum[sp][expect_id] = 0;
 			bm->calcFnum[sp][expect_id] = 0;
 			bm->SP_prms[sp][calcupdate_date_id] = bm->dayt;
+
+			for(pred=0; pred < bm->K_num_tot_sp; pred++){
+				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
+				bm->calcMnumPerPred[sp][pred][expect_id] = 0;
+			}
 
 			/* Calculate total biomass */
 			biomass = 0;
@@ -1656,16 +1661,16 @@ double lognorm_distrib(double mu, double sigma, double x_b)
  *	\brief Biophysical activity in the sediment
  *
  *****************************************************************************/
-void Irrig_and_Turb(double *Irrig, double *Turb)
+void Irrig_and_Turb(MSEBoxModel *bm, double *Irrig, double *Turb)
 {
 	double Turb_enhance = 0, Irr_enhance = 0;
 
 	/* Must multiply by number in the day as only working it out once now not every iteration */
 
-	Turb_enhance = 1.0 + K_MAX_TUR*MichMent(Turbatn_contribs*sec_in_tsz, K_TUR);
+	Turb_enhance = 1.0 + K_MAX_TUR*MichMent(Turbatn_contribs*bm->dt, K_TUR);
 	*Turb = (*Turb + Turb_enhance) / 2.0;
 
-	Irr_enhance = K_MIN_IRR + K_MAX_IRR*MichMent(Irrig_contribs*sec_in_tsz, K_IRR);
+	Irr_enhance = K_MIN_IRR + K_MAX_IRR*MichMent(Irrig_contribs*bm->dt, K_IRR);
 	*Irrig = (*Irrig + Irr_enhance) / 2.0;
 
 	return;
@@ -1740,8 +1745,8 @@ void setFStat(MSEBoxModel *bm, double *FstatPool, int fgIndex)
     int cohort;
     for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
     {
-        FstatPool[FunctGroupArray[fgIndex].CatchTracers[cohort]] += bm->FCcaught[fgIndex][cohort] * sec_in_tsz;
-        FstatPool[FunctGroupArray[fgIndex].DiscardTracers[cohort]] += bm->FCdiscard[fgIndex][cohort] * sec_in_tsz;
+        FstatPool[FunctGroupArray[fgIndex].CatchTracers[cohort]] += bm->FCcaught[fgIndex][cohort] * bm->dt;
+        FstatPool[FunctGroupArray[fgIndex].DiscardTracers[cohort]] += bm->FCdiscard[fgIndex][cohort] * bm->dt;
     }
 }
 

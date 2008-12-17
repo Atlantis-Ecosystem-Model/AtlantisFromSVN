@@ -201,7 +201,6 @@ void distribVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     if (index < 0)
         quit("distribVERTFunction - Failed to get the index value %s\n", speciesStr);
 
-
     *(speciesStr + strlen(speciesStr) - 3) = '\0';
 
     speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
@@ -210,7 +209,7 @@ void distribVERTFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     }
 
     readArray(&values, bm->nbox, valueStr, fp, probability_check, str);
-    for (b=0; b<bm->nbox; b++)
+	for (b=0; b<bm->nbox; b++)
         bm->distrib[b][index][adult][speciesIndex] = values[b];
 
     // Free allocated memory

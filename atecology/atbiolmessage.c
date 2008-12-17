@@ -25,6 +25,9 @@
 				Changed all references from bm->VERTind to the tracer arrays associated with
 				each functional group.
 
+			  5-6-2008 Beth Fulton
+				Added MortPerPred write outs and file creation
+
 **************************************************************************/
 
 /*  Open library routines */
@@ -141,7 +144,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             }
 
             for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-                if (FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isVerticalMigrator == TRUE) {
+                if (FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE) {
                     for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
                         if (FunctGroupArray[fgIndex].sp_geo_move == FALSE)
                             continue;
@@ -488,6 +491,10 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                     }
                 }
             }
+
+			if(!bm->flagannual_Mest){
+				OutputMortPerPredEst(bm, llogfp);
+			}
         }
 
         if (flagstockout)
@@ -932,26 +939,43 @@ void writeSSB(FILE *fid, MSEBoxModel *bm)
 }
 /**************************************************************************//**
  *
- *	\brief This routine calls routines to output mortality arrays
+ *	\brief This routine calls routines to output simple mortality arrays
  *
  *****************************************************************************/
 void OutputMortEst(MSEBoxModel *bm, FILE *llogfp)
 {
-	static FILE *mortfp = NULL;
+	static FILE *mortestfp = NULL;
 
-   /* Spawning stock biomass for vertebrates */
-    if ( !mortfp )
-        mortfp = initMortEstFile(bm);
-
-	writeMort(mortfp, bm);
+   /* Mortality estimates - simple overall estimates */
+    if ( !mortestfp )
+        mortestfp = initMortEstFile(bm);
+	
+	writeMort(mortestfp, bm);
 
 	return;
 
 }
-
 /**************************************************************************//**
  *
- *	\brief Routine to initialise the spawning stock files
+ *	\brief This routine calls routines to output mortality per predator arrays
+ *
+ *****************************************************************************/
+void OutputMortPerPredEst(MSEBoxModel *bm, FILE *llogfp)
+{
+	static FILE *mortppfp = NULL;
+
+   /* Mortality estimates - per predator estimates */
+    if ( !mortppfp )
+        mortppfp = initMortPerPredEstFile(bm);
+	
+	writeMortPerPred(mortppfp, bm);
+
+	return;
+
+}
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the simple mortality files
  *
  *****************************************************************************/
 FILE * initMortEstFile(MSEBoxModel *bm)
@@ -994,7 +1018,7 @@ FILE * initMortEstFile(MSEBoxModel *bm)
 
 /**************************************************************************//**
  *
- *	\brief Routine to write out the data to the spawning stock files
+ *	\brief Routine to write out the data to the simple gross mortality files
  *
  *****************************************************************************/
 void writeMort(FILE *fid, MSEBoxModel *bm)
@@ -1015,14 +1039,15 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
         flag_sp = (int)(bm->SP_prms[sp][flag_id]);
         if (flag_sp) {
 			update_date = (int)(bm->SP_prms[sp][calcupdate_date_id]);
-			if(update_date > 182){
+			if((bm->dayt > 367.0) && (update_date > 182)){
 				/* If restarted records within last 6 months use previous
 				year's records as more complete */
 				start_N = bm->calcNstart[sp][hist_id];
 				natDead_N = bm->calcMnum[sp][hist_id];
 				mort_scale = 1.0;
 			} else {
-				/* If restart records early each year then current records should be sufficent */
+				/* If restart records early each year then current records should be sufficent
+				 Or if this is the first year then have no choice! */
 				start_N = bm->calcNstart[sp][expect_id];
 				natDead_N = bm->calcMnum[sp][expect_id];
 				mort_scale = 365.0 / (365.0 - update_date);
@@ -1037,14 +1062,15 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
         flag_sp = (int)(bm->SP_prms[sp][flag_id]);
         if (flag_sp) {
 			update_date = (int)(bm->SP_prms[sp][calcupdate_date_id]);
-			if(update_date > 182){
+			if((bm->dayt > 367.0) && (update_date > 182)){
 				/* If restarted records within last 6 months use previous
 				year's records as more complete */
 				start_N = bm->calcNstart[sp][hist_id];
 				catch_N = bm->calcFnum[sp][hist_id];
 				mort_scale = 1.0;
 			} else {
-				/* If restart records early each year then current records should be sufficent */
+				/* If restart records early each year then current records should be sufficent
+				 Or if this is the first year then have no choice! */
 				start_N = bm->calcNstart[sp][expect_id];
 				catch_N = bm->calcFnum[sp][expect_id];
 				mort_scale = 365.0 / (365.0 - update_date);
@@ -1053,6 +1079,99 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
 			Fest = mort_scale * (catch_N / (start_N + small));
             fprintf(fid," %f", Fest);
         }
+    }
+    fprintf(fid,"\n");
+
+    return;
+}
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the mortality per predator files
+ *
+ *****************************************************************************/
+FILE * initMortPerPredEstFile(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+    int totnum = bm->K_num_tot_sp;
+    int sp, flag_sp;
+
+    /** Create filename **/
+    sprintf(fname,"%sMortPerPred.txt",bm->startfname);
+    printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if ( (fid=fopen(fname,"w")) == NULL )
+        quit("initMortFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Note rows are prey, columns are predators - all groups printed out as predator and prey for convenience (if not a consumer)\n");
+	fprintf(fid,"Time ");
+
+    /* Active group names for M and F */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        if (flag_sp) {
+            fprintf(fid, " %s", bm->spNAME[sp]);
+        }
+    }
+    fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write out the data to the mortality per predator files
+ *
+ *****************************************************************************/
+void writeMortPerPred(FILE *fid, MSEBoxModel *bm)
+{
+    int sp = 0, flag_sp = 0, update_date = 0, caseid = 0, pred = 0;
+    int totnum = bm->K_num_tot_sp;
+	double catch_N = 0.0, start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0,
+		Fest = 0.0, Mest = 0.0;
+
+    if ( verbose > 1)
+        fprintf(stderr,"Write mortality estimates\n");
+
+    /* Write time */
+    fprintf(fid,"%e", bm->dayt);
+
+	/* Write natural mortality values */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        if (flag_sp) {
+            fprintf(fid, "%s", bm->spNAME[sp]);
+			update_date = (int)(bm->SP_prms[sp][calcupdate_date_id]);
+			if(bm->flagannual_Mest || ((bm->dayt > 367.0) && (update_date > 182))){
+				/* If restarted records within last 6 months use previous
+				year's records as more complete */
+				start_N = bm->calcNstart[sp][hist_id];
+				caseid = hist_id;
+				mort_scale = 1.0;
+			} else {
+				/* If restart records early each year then current records should be sufficent,
+				   or if this is the first year then have no choice (!),
+				   or this is actually coming out more frequently than annually (probably during model calibration)
+				*/
+				start_N = bm->calcNstart[sp][expect_id];
+				caseid = expect_id;
+				mort_scale = 365.0 / (365.0 - update_date);
+			}
+
+			for (pred=0; pred<totnum; pred++) {
+		       flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+				if (flag_sp) {
+					natDead_N = bm->calcMnumPerPred[sp][pred][caseid];
+					Mest = mort_scale * (natDead_N / (start_N + small));
+					fprintf(fid," %f", Mest);
+				}
+			}
+			fprintf(fid,"\n");
+		}
     }
     fprintf(fid,"\n");
 

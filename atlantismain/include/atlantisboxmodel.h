@@ -176,6 +176,7 @@
 
 #define one_dt 0
 #define two_dt 1
+#define other_dt 2
 
 /* read-in param type */
 enum checkTypes {no_checking, binary_check, proportion_check,probability_check, integer_check};
@@ -843,6 +844,9 @@ to later itcounts)
 #define sed_id 1
 #define epi_id 2
 #define nlevel_id 3
+
+#define growth_id 4  /* growth_id and death_id are used with wc_id, sed_id and epi_id in MaxFluxCheck */
+#define death_id 5
 
 #define DLdet_id 0
 #define DRdet_id 1
@@ -1830,8 +1834,10 @@ Parameter IDS for parameter arrays
 #define mpadepth_id 75
 #define depthoption_id 76
 #define fisheries_need_port_id 77
+#define tStart_id 78
+#define tEnd_id 79
 
-#define tot_fisheries_prms 78
+#define tot_fisheries_prms 80
 
 /* IDs identifying whether weighting is simple or compound */
 #define simple_id 0
@@ -1976,6 +1982,7 @@ Parameter IDS for parameter arrays
 #define tier3 3
 #define tier4 4
 #define tier5 5
+#define tier6 6
 
 /* Companion TAC ids */
 #define Weakest_Link 0
@@ -2310,8 +2317,9 @@ discards_id
 #define BrefD_id 131
 #define Blim_id 132
 #define primary_fishery_id 133			/* Main fishery targeting a group - for use in assessment code */
+#define flagchannel_id 134
 
-#define tot_prms 134 // total params
+#define tot_prms 135 // total params
 
 
 /******* Management model indices *******/
@@ -2810,6 +2818,8 @@ typedef struct
     int      *ibox;    	/**< array of neighbour box indices
 						   (same order as iface) */
     double    botz;		/**< z-coord of bottom (-depth) */
+	double    current_botz;  /**< Current bottom depth )only differs
+							      to botz if tidal */
     double   *gridz;	/**< nominal layer interface z-coords (nz+1
 						   values - includes eta) */
     double   *cellz;	/**< nominal layer centre z-coords */
@@ -3161,6 +3171,7 @@ typedef struct
     double      dt;         /* time step */
 
     /* Physical  parameters */
+	int       tidal;	  /* Whether model tidal or not - based on dt used (if dr < 43200) */
 	int		  max_nconn;  /* Maximum number of connections for any one box in the model domain */
 	double    *hc;        /* Concentrations to diffuse */
 	double    *hk;        /* Diffusion coefficients */
@@ -3274,6 +3285,8 @@ typedef struct
 	int		debug;			/**< Flag enabling lots of debugging output code
 								- different values of this flag indicate different debuging options.*/
 	int		debug_it;		/**< Flag checking for adaptive timestep bottlenecks */
+	int     flagannual_Mest; /**< Flag checking whether mortality per predator outputs only annually
+							      - its useful to do it less than annually if calibrating */
 	int		fishmove;		/**< Flag turning fish movement on/off */
 	int		which_fleet;	/**< Flag indicating which fleet to track fluxes for */
 	int		which_check;	/**< Flag indicating which group to track fluxes for */
@@ -3924,6 +3937,7 @@ typedef struct
 
 	double      **calcFnum;		   /* Array for storing pseudo fishing mortality estimates */
 	double      **calcMnum;		   /* Array for storing pseudo natural mortality estimates */
+	double      ***calcMnumPerPred;  /* Array for storing pseudo natural mortality estimates per predator */
 	double      **calcNstart;	   /* Array for storing pseudo recruit estimates */
 	double		***rand;		   /* Array of random numebrs used in pseudo assessment,
 								      either generate internally or load from previous file,
@@ -4300,6 +4314,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
          double chrt_mat, double *spPREYinfo, double *spGRAZEinfo );
 
 void	OutputMortEst(MSEBoxModel *bm, FILE *llogfp);
+void	OutputMortPerPredEst(MSEBoxModel *bm, FILE *llogfp);
 
 void	ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,
 				   int clayer, double midpoint, int flagmodel, FILE *llogfp);
@@ -4332,7 +4347,7 @@ void    Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, doub
 /* Error checking */
 void	Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall);
 void    MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *epiNETFLUX, int callerid,
-				  int *fluxid, int *fluxpool, int ncohorts);
+				  int *fluxsp, int *fluxid, int *fluxpool, int *fluxn);
 void	PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLUX,
 			   double *epiNETFLUX, int qnancheck_id, double wcFlux, double wcFlux1,
 			   double wcFlux2, double wcFlux3, double wcFlux4, double smFlux, double epiFlux,
