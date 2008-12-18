@@ -49,11 +49,11 @@ void SpeciesXMLFunction(xmlDocPtr doc, char *str, char *valueStr, char *prefix){
     char speciesStr[50];
 	char xpath[100];
 	char *strPtr;
-	
+
 	strcpy(speciesStr, str);
     strPtr = strchr(speciesStr, '_');
     *strPtr = '\0';
-    
+
 	/* Find the parent node in the tree*/
 	sprintf(xpath, "%s%s", prefix, speciesStr);
 
@@ -64,14 +64,14 @@ void SpeciesXMLFunction(xmlDocPtr doc, char *str, char *valueStr, char *prefix){
 
 /**
 */
-void SpeciesFirstXMLFunction(xmlDocPtr doc, char *str, char *valueStr, char *prefix){
+void SpeciesLastXMLFunction(xmlDocPtr doc, char *str, char *valueStr, char *prefix){
 
     char *speciesStr;
 	char xpath[100];
-	
+
 	speciesStr = strchr(str, '_');
     speciesStr++;
-    
+
 	/* Find the parent node in the tree*/
 	sprintf(xpath, "%s%s", prefix, speciesStr);
 
@@ -485,7 +485,7 @@ void spVERTEatXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 
 	/* Find the parent node in the tree*/
 	sprintf(xpath, "/AtlantisBiology/VertebrateFoodAvail/%s/%s/%sprey", speciesStr, cohortStrings[i], cohortStrings[j]);
-	
+
 	/* Now find the node and set the value */
 	setNodeValue(doc, xpath, valueStr);
 }
@@ -689,7 +689,7 @@ void VertSeasonalDistXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 	char xpath[100];
 	int cohort = adult_id;
 	int index;
-	
+
 	sscanf(str, "F%s", speciesStr);
 
 	if (strstr(speciesStr, "juv") != NULL) {
@@ -718,7 +718,7 @@ void VertSeasonalDistXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 	</RecruitDistribution>
 */
 void VertRecruitDistXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
-	
+
 	SpeciesXMLFunction(doc, str, valueStr, "/AtlantisBiology/RecruitDistribution/");
 }
 
@@ -765,14 +765,14 @@ void InitDietAvailXML(MSEBoxModel *bm, xmlNodePtr parent){
 
 			for(guild = 0; guild < bm->K_num_tot_sp; guild++){
 
-				if(FunctGroupArray[guild].invert_type == LG_ZOO 
+				if(FunctGroupArray[guild].invert_type == LG_ZOO
 					|| FunctGroupArray[guild].invert_type == SM_ZOO
 					|| FunctGroupArray[guild].invert_type == LG_INF
 					|| FunctGroupArray[guild].invert_type == SED_EP_FF
 					|| FunctGroupArray[guild].invert_type == SED_EP_OTHER
 					|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER
-				){	
-			
+				){
+
 					newnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
 					xmlAddChild(groupnode, newnode);
 				}
@@ -800,26 +800,26 @@ void AgeDietXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
     strcpy(tempStr, str);
     speciesStr = str + strlen(str) - 3;
 	strcpy(tempStr, speciesStr);
-	
+
     *speciesStr = '\0';
     strPtr = strchr(str, '_');
     strPtr++;
-   
-   	if(strcmp(strPtr, "BM") == 0){	
+
+   	if(strcmp(strPtr, "BM") == 0){
    		/* Find the parent node in the tree*/
 		sprintf(xpath, "/AtlantisBiology/AgeDietAvail/%s/BMS", tempStr);
 		setNodeValue(doc, xpath, valueStr);
-		
+
 		/* Find the parent node in the tree*/
 		sprintf(xpath, "/AtlantisBiology/AgeDietAvail/%s/BMD", tempStr, strPtr);
 		setNodeValue(doc, xpath, valueStr);
-	
+
    	}
-   	else if(strcmp(strPtr, "BF") == 0){	
+   	else if(strcmp(strPtr, "BF") == 0){
    		/* Find the parent node in the tree*/
 		sprintf(xpath, "/AtlantisBiology/AgeDietAvail/%s/BFF", tempStr);
 		setNodeValue(doc, xpath, valueStr);
-		
+
 		/* Find the parent node in the tree*/
 		sprintf(xpath, "/AtlantisBiology/AgeDietAvail/%s/BFD", tempStr, strPtr);
 		setNodeValue(doc, xpath, valueStr);
@@ -827,7 +827,7 @@ void AgeDietXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
    	else{
 		/* Find the parent node in the tree*/
 		sprintf(xpath, "/AtlantisBiology/AgeDietAvail/%s/%s", tempStr, strPtr);
-		
+
 		/* Now find the node and set the value */
 		setNodeValue(doc, xpath, valueStr);
    	}
@@ -843,9 +843,53 @@ void AgeDietXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 */
 void ClearanceRateXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 
-	printf("str = %s\n", str);
-	SpeciesFirstXMLFunction(doc, str, valueStr, "/AtlantisBiology/ClearanceRate/");
+	SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/ClearanceRate/");
 }
+
+
+/**
+	Want the XML for these parameter to be:
+	<VertebrateGrowthRate>
+		<FPL>
+		</FPL>
+	</VertebrateGrowthRate>
+*/
+void GrowthRateXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+
+	SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/VertebrateGrowthRate/");
+}
+
+/**
+	Want the XML for these parameter to be:
+	<SpawningProportion>
+		<FPL>
+		</FPL>
+	</SpawningProportion>
+*/
+void SpawningProportionXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+
+	SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/SpawningProportion/");
+}
+
+/**
+	Want the XML for these parameter to be:
+	<ImplicitMortalityRate>
+		<fish>
+			<FPL>
+			</FPL>
+		</fish>
+		<seabird>
+			<FPL>
+			</FPL>
+		</seabird>
+
+	</ImplicitMortalityRate>
+*/
+void SpawningProportionXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+
+	SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/SpawningProportion/");
+}
+
 
 void parseFile(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr cur, char *tag, char *regEx, char *comment,
 			   void (*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
@@ -929,7 +973,7 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName)
 	newNode = createNode(fp, rootnode, "ecotest", "Debugging option. This flag indicates the messages printed to the log file.");
 
 	/* Create the species param nodes */
-	createSpeciesParamXML(fp, rootnode, flag_id, "SPECIES_FLAG_FUNCTIONAL", "^flag(j[A-Z]{3}|[A-Z]{2,3})$", "Groups functioning");
+	//createSpeciesParamXML(fp, rootnode, flag_id, "SPECIES_FLAG_FUNCTIONAL", "^flag(j[A-Z]{3}|[A-Z]{2,3})$", "Groups functioning");
 
 	//parseFile(bm, fp, doc, rootnode, "VerticalDistribution", "^VERTday|^VERTnight", "Vertical Distribution", InitVertDistributionXML, VERTXMLFunction);
 	//parseFile(bm, fp, doc, rootnode, "VertebrateFoodAvail", "^pPREY[12]", "Vertebrate food availability", InitspVertEatXML, spVERTEatXMLFunction);
@@ -938,14 +982,18 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName)
 	//parseFile(bm, fp, doc, rootnode, "RecruitDistribution", "_recruit_hdistrib$", "Recruit distribution", InitSpeciesXML, VertRecruitDistXMLFunction);
 	//parseFile(bm, fp, doc, rootnode, "StockStructure", "[A-Z]{3}_stock_struct$", "Stock Structure", InitSpeciesXML, StockStructureXMLFunction);
 	//parseFile(bm, fp, doc, rootnode, "VerticalStockStructure", "[A-Z]{3}_vert_stock_struct$", "Vertical Stock Structure", InitSpeciesXML, VertStockStructureXMLFunction);
-	parseFile(bm, fp, doc, rootnode, "AgeDietAvail", "^p_(ZG|ZL|ZM|BC|BD|BF|BG|BM).*[^a-z]$", "Age Diet Avail", InitDietAvailXML, AgeDietXMLFunction);
+	//parseFile(bm, fp, doc, rootnode, "AgeDietAvail", "^p_(ZG|ZL|ZM|BC|BD|BF|BG|BM).*[^a-z]$", "Age Diet Avail", InitDietAvailXML, AgeDietXMLFunction);
 	//parseFile(bm, fp, doc, rootnode, "ClearanceRate", "^C_[A-Z]+[^_]$", "Clearance Rate", InitSpeciesXML, ClearanceRateXMLFunction);
-	
-	
-	
-	
-	
-	
+
+//	parseFile(bm, fp, doc, rootnode, "VertebrateGrowthRate", "^mum_[A-Z]+[^_]$", "Vertebrate Growth Rate", InitSpeciesXML, GrowthRateXMLFunction);
+//	parseFile(bm, fp, doc, rootnode, "SpawningProportion", "^FSPB_", "Proportion of the population (per age) spawning", InitSpeciesXML, SpawningProportionXMLFunction);
+
+
+
+
+
+
+
 	/* Save to the output file */
 	xmlSaveFile(outputFileName, doc);
 	xmlFreeDoc(doc);
