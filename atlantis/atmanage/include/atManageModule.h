@@ -25,7 +25,7 @@ typedef struct {
 	FILE *anntacfp;
 
 	/* File containing management and fisheries performance measures */
-	FILE *annhmindxfp
+	FILE *annhmindxfp;
 
 }atManageStructure;
 
