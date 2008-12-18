@@ -1,0 +1,77 @@
+/**
+ *	\file The C file containing the functions that allocation and free the atEcologyStructure.
+ *
+ *
+ *
+ *	@author Bec Gorton 28/Nov/2008
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+#include <math.h>
+#include <sjwlib.h>
+#include "atbiology.h"
+
+void allocateEcologyStruct(MSEBoxModel *bm){
+
+	bm->atEcologyModule = (atEcologyStructure *)malloc(sizeof(atEcologyStructure));
+
+	bm->atEcologyModule->vbiomfp = NULL;
+	bm->atEcologyModule->vbiomRfp = NULL;
+	bm->atEcologyModule->SSBfp = NULL;
+	bm->atEcologyModule->yoyfp = NULL;
+
+	bm->atEcologyModule->mortfp = NULL;
+	bm->atEcologyModule->mortppfp = NULL;
+
+
+	bm->atEcologyModule->localTracer = (double *)d_alloc1d(2*numwcvar+numepivar);
+	bm->atEcologyModule->tracerFlux = (double *)d_alloc1d(2*numwcvar+numepivar);
+
+	bm->atEcologyModule->localSed = (double *)d_alloc1d(numwcvar);
+	bm->atEcologyModule->sedFlux = (double *)d_alloc1d(numwcvar);
+
+	bm->atEcologyModule->localEpi = (double *)d_alloc1d(numwcvar);
+	bm->atEcologyModule->epiFlux = (double *)d_alloc1d(numwcvar);
+
+	bm->atEcologyModule->localDiag = (double *)d_alloc1d(numdiagvar);
+	bm->atEcologyModule->diagFlux = (double *)d_alloc1d(numdiagvar);
+
+	bm->atEcologyModule->localFish = (double *)d_alloc1d(numfstatvar);
+	bm->atEcologyModule->fishFlux = (double *)d_alloc1d(numfstatvar);
+
+	bm->atEcologyModule->deadGlobal = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+
+}
+
+void closeEcologyFile(FILE *fp)
+{
+	if(fp != NULL)
+		fclose(fp);
+
+}
+void freeEcologyStruct(MSEBoxModel *bm){
+
+	closeEcologyFile(bm->atEcologyModule->vbiomfp);
+	closeEcologyFile(bm->atEcologyModule->vbiomRfp);
+	closeEcologyFile(bm->atEcologyModule->SSBfp);
+	closeEcologyFile(bm->atEcologyModule->yoyfp);
+	closeEcologyFile(bm->atEcologyModule->mortfp);
+	closeEcologyFile(bm->atEcologyModule->mortppfp);
+
+	d_free1d(bm->atEcologyModule->localTracer);
+	d_free1d(bm->atEcologyModule->tracerFlux);
+	d_free1d(bm->atEcologyModule->localSed);
+	d_free1d(bm->atEcologyModule->sedFlux);
+	d_free1d(bm->atEcologyModule->localEpi);
+	d_free1d(bm->atEcologyModule->epiFlux);
+	d_free1d(bm->atEcologyModule->localDiag);
+	d_free1d(bm->atEcologyModule->diagFlux);
+	d_free1d(bm->atEcologyModule->localFish);
+	d_free1d(bm->atEcologyModule->fishFlux);
+	d_free2d(bm->atEcologyModule->deadGlobal);
+
+
+	free(bm->atEcologyModule);
+}
