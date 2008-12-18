@@ -99,7 +99,7 @@
 //TODO: dtype - chnage to enum.
 //TODO: Split box model into more structs - one struct per data type.
 
-#include <atLinkModule.h>
+
 
 #ifndef WIN32
 	int _isnan( double v );
@@ -121,6 +121,14 @@
 #endif
 #define TRUE		1
 #define FALSE		0
+
+
+#include <atLinkModule.h>
+#include <atAssessStructure.h>
+#include <atPhysicsModule.h>
+#include <atManageModule.h>
+#include <atecologyModule.h>
+#include <atEconomicModule.h>
 
 /* Useful macros */
 #if !defined(min)
@@ -166,7 +174,7 @@
 #define g_2_mg 50.0				 /* mg C converted to wet weight in kg == 1000 / 20 */
 
 #define s_2_yr 31536000			 /* seconds in a year */
-#define per_m2_from_per_km2 0.000001		
+#define per_m2_from_per_km2 0.000001
 #define per_km2_from_per_m2 1000000
 
 //TODO change to enum model_type (WATER_COLUMN, SEDIMENT, EPI_BENTHIC}
@@ -557,21 +565,6 @@ int _isnan(double);
 #define DRsedinv_id 29
 #define MBwcinv_id 30
 
-//#define ZGmove_id 0
-//#define ZLmove_id 1
-//#define ZMmove_id 2
-//#define ZSmove_id 3
-//#define jCEPmove_id 4
-//#define aCEPmove_id 5
-//#define jPWNmove_id 6
-//#define aPWNmove_id 7
-//#define BMLmove_id 8
-
-//#define ZLmigrate_id 32
-//#define CEPmigrate_id 33
-//#define PWNmigrate_id 34
-//#define BMLmigrate_id 35
-
 #define ZLmigrateout_id 0
 #define BMLmigrateout_id 1
 
@@ -907,7 +900,7 @@ to later itcounts)
 #define debug_biom 16		// debug biomass calcs
 #define debug_eat 17		// debug feeding
 #define debug_general 18	// debug everything
-#define debug_biology_process 20 //print the biology process function parameters 
+#define debug_biology_process 20 //print the biology process function parameters
 #define debug_prey_biology_process 21 //print the biology process function parameter
 
 /***************************************************************************************************
@@ -2580,6 +2573,8 @@ Performance Measure Ids
 #define K_num_port_indx 2
 
 
+//extern struct atAssessStructure;
+
 /**
  * Fisheries time series structure
  */
@@ -2797,6 +2792,7 @@ deepest layer.
 
 typedef struct
 {
+
     int       n;	       /**< box number (starts at 0) */
     int       type;        /**< box type (boundary or internal */
 	int		  edge_type;   /**< switch to show whether boundary box is standard,
@@ -2879,7 +2875,7 @@ typedef struct
 	/*@}*/
 
 	ExportInfo	 *export;   /**< Export structure for linking to other models like EwE */
-    
+
 } Box;
 
 
@@ -3359,6 +3355,7 @@ typedef struct
 	FPTYPE    **hdpool;     /**< Hydrodynamicc exchanges (transports) sinks */
 	FPTYPE    **efluxes;	/**< Hydrodynamic exchanges (transports) net horizontal exchange */
 	FPTYPE    **vfluxes;	/**< Hydrodynamic exchanges (transports) net vertical exchange */
+	atPhysicsStructure *atPhysicsModule;
 	/*@}*/
 
     /**@name
@@ -3480,6 +3477,7 @@ typedef struct
 	 * Ecosystem model parameters and flags
 	 */
 	/*@{*/
+	atEcologyStructure *atEcologyModule;
 	int O2case;				/**< Flag indicating oxygen limitation case */
 	int flagtrackpops;		/**< Flag indicating whether to store information on overall
 							   stock size */
@@ -3611,12 +3609,12 @@ typedef struct
 	double InvaderSpeed;		/**< Speed of spread of invading species */
 	double InvaderMinDepth;		/**< Minimum depth invading species tolerates */
 	double InvaderMaxDepth;		/**< Maximum depth invading species tolerates */
-	
+
 	int Invadendt;				/**< Number of entries in InvadeArray */
 	int InvaderPID;				/**< Invading species tracer index */
 	double Invadedt;			/**< Number of days marking time between invading species spreading distribution snapshots */
 	double **InvadeArray;		/**< Array mapping invading species spread */
-	
+
 	/*@}*/
 
 	/**@name
@@ -3659,6 +3657,7 @@ typedef struct
 	double **totPortContrib; /* Sum of port contributions (totaled per fishery) so proportional allocation can be made) */
 
 	/** Fisheries and management model information **/
+	atManageStructure *atManageModule; /* The management structure */
 	double invert_incidmort; /* Proportion of discarded iverts that survive */
 	double KDEP_fishery;  	/* Depth fishery gear penetrates into sediment */
 	double Speed_boat;		/* Speed of fishing boats */
@@ -3671,7 +3670,7 @@ typedef struct
 	int	K_num_fishedtac_sp; /* Maximum number of groups under a TAC in the model */
 	int K_max_num_zoning;   /* Maximum number of fisheries zonings in the model */
 	int K_num_basket;       /* Maximum number of groups in a basket or companion quota in the model */
-	int K_num_catchqueue;   /* Length of the catch queue in days for use in running average of 
+	int K_num_catchqueue;   /* Length of the catch queue in days for use in running average of
 							   recent catch (typically a week or month) */
 
 	int need_pops;			/* Flag indicating populations need tracking for fisheries purposes */
@@ -3953,6 +3952,7 @@ typedef struct
 	/*@{*/
 	double ****SizeCatch;		   /**< Sampled catch */
 	double ****SizeDiscard;		   /**< Sampled discards */
+	atAssessStructure *atAssessModule;
 
 
 
@@ -4003,6 +4003,7 @@ typedef struct
 	 * Economic model parameters
 	 */
 	/*@{*/
+	atEconomicStructure *atEconomicModule;
 	int		MultiPlanEffort;	   /**< Economic model in use - Fulton = 1, Holland = 0 */
 	int		reset_month_val;	   /**< Flag to indicate whether or not to reset monthly values - need to do this after indicators calculated */
 	int		econweekly;			   /**< Whether finest economically driven effort allocation is weekly or otherwise */
@@ -4153,6 +4154,7 @@ typedef struct
 	//double *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
 	EwELinkStruct *eweLinkModule;
 
+
 	/*@}*/
 
 } MSEBoxModel;
@@ -4241,6 +4243,9 @@ void    initBiology(MSEBoxModel *bm, FILE *llogfp);
 void    initEconomic(MSEBoxModel *bm, FILE *llogfp);
 void	initManage(MSEBoxModel *bm, FILE *llogfp);
 void    initPhysics(MSEBoxModel *bm);
+void 	freePhysics(MSEBoxModel *bm);
+void    closeHydroFinal(MSEBoxModel *bm);
+void    close_tempsalt(MSEBoxModel *bm, int index);
 void    initPopulations(MSEBoxModel *bm, FILE *llogfp);
 void    setAssessNameID(MSEBoxModel *bm);
 void    setEcolIndxNameID(MSEBoxModel *bm);
@@ -4252,6 +4257,7 @@ void    setManageIndxNameID(MSEBoxModel *bm);
 void    setPortIndxNameID(MSEBoxModel *bm);
 void	setspNameID(MSEBoxModel *bm);
 void    sourcesink_init(MSEBoxModel *bm);
+void 	freeSourceSink(MSEBoxModel *bm);
 
 /* Run time library call prototypes */
 void    biology(MSEBoxModel *bm, Box *bx, double t, double dt, FILE *llogfp);
@@ -4307,9 +4313,9 @@ void	Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 
 
 
-void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int cohort, double sp, 
-         double C_sp, double mum_sp, double KL_sp, double KU_sp, 
-         double vl_sp, double ht_sp, double E1_sp, double E2_sp, double EDL_sp, 
+void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int cohort, double sp,
+         double C_sp, double mum_sp, double KL_sp, double KU_sp,
+         double vl_sp, double ht_sp, double E1_sp, double E2_sp, double EDL_sp,
          double EDR_sp, double KDEP_sp, int sp_feed_while_spawn, int sp_spawn_now,
          double chrt_mat, double *spPREYinfo, double *spGRAZEinfo );
 
@@ -4323,10 +4329,10 @@ void    Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double S
 
 void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, double BO, double BD, double BC, double MBsed, double DLsed, double DRsed,
                 double DCsed, double KDEP_sp, double sDLscale, double sDRscale, double sDCscale,
-                double *spPREYinfo, double *avail_BB);                
+                double *spPREYinfo, double *avail_BB);
 
-void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, 
-                        int macro_producer, double sp, double DIN, double NH, double NO, 
+void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case,
+                        int macro_producer, double sp, double DIN, double NH, double NO,
                         double Si, double Fe, double IRR, double E_sp,
                         double mL_other, double SPmax, double area_hab);
 
@@ -4423,13 +4429,13 @@ void    freeEcology(MSEBoxModel *bm);
 void    freeEconomic(MSEBoxModel *bm);
 void    freeFishery(MSEBoxModel *bm);
 void    modelshutdown(MSEBoxModel *bm);
-   
-   void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int cohort, double SP, double E_SP, 
-                       double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, 
+
+   void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int cohort, double SP, double E_SP,
+                       double EDL_SP, double EDR_SP, double bact_DL, double bact_DR,
                        double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
-                       double mL_other, double FDL_SP, 
-                       double DL, double DR, double DLsed, double DRsed, double *spPREYinfo, 
+                       double mL_other, double FDL_SP,
+                       double DL, double DR, double DLsed, double DRsed, double *spPREYinfo,
                        double *spGRAZEinfo, double KDEP_sp);
-                       
-                       
-                       
+
+
+

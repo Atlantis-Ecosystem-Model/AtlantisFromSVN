@@ -48,8 +48,10 @@ void readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_
 	/** Get recruitment time series **/
     /* Find time series name in parameter file */
     set_keyprm_errfn(err);
-    if( !readkeyprm_s(fp,key,buf) )
+    if( !readkeyprm_s(fp,key,buf) ){
+    	fclose(fp);
 		return;
+    }
 
     if( verbose )
 		fprintf(stderr,"readRecruitTimeSeries: reading from %s\n",key);
@@ -87,15 +89,18 @@ void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 
     /* Find time series name in parameter file */
     set_keyprm_errfn(err);
-    if( !readkeyprm_s(fp,key,buf) )
-	return;
+    if( !readkeyprm_s(fp,key,buf) ){
+    	/* Close the file */
+    	fclose(fp);
+    	return;
+    }
 
     if( verbose )
 	fprintf(stderr,"EnviroForcing: reading from %s\n",key);
 
    /* Allocate space for time series */
     if( *ts == NULL && (*ts=(TimeSeries *)malloc(sizeof(TimeSeries))) == NULL )
-	quit("readEnviroForcing: Can't allocate memory for %s time series\n",key);
+    	quit("readEnviroForcing: Can't allocate memory for %s time series\n",key);
 
     /* Read forcing data */
     tsRead(buf,*ts);

@@ -255,7 +255,7 @@ conditions - adaptation calculated here.
 		/* For estuarine and deep water use the surface light levels,
 		for the coastal water use the midwater light levels to reflect
 		fact some coastal reefs are in shallow enough water to recieve
-		some light. Thius is only really appropriate for use where
+		some light. This is only really appropriate for use where
 		the shelf boxes are set quite deep with minimal layering */
 
 		if(totdepth < k_w_cdepth)
@@ -355,7 +355,7 @@ void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 
 /**************************************************************************//**
  *
- *	\brief Calculate current temperature at current depth at curent time
+ *	\brief Calculate current temperature at current depth at current time
  *
  *****************************************************************************/
 void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,
@@ -371,7 +371,6 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 	checked_already = bm->checkedalready[pBox->n][clayer+flagmodel*bm->wcnz];
 	*ansH2Otemp = 15.0;
-
 
 	if((bm->flagmodeltemp == 1) && !bm->flaghemisphere){
 		/* Determine sea surface temperature using linear regression

@@ -963,17 +963,17 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
     int k = bm->current_layer;
 
     /* Local biomass values */
-    jCEP = em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[0]];
-    aCEP = em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[1]];
+    jCEP = bm->atEcologyModule->localTracer[FunctGroupArray[CEPguild_id].totNTracers[0]];
+    aCEP = bm->atEcologyModule->localTracer[FunctGroupArray[CEPguild_id].totNTracers[1]];
 
-    jPWN = em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[0]];
-    aPWN = em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[1]];
+    jPWN = bm->atEcologyModule->localTracer[FunctGroupArray[PWNguild_id].totNTracers[0]];
+    aPWN = bm->atEcologyModule->localTracer[FunctGroupArray[PWNguild_id].totNTracers[1]];
 
-    CHLa = em->localTracer[Chl_a_i];
+    CHLa = bm->atEcologyModule->localTracer[Chl_a_i];
 
     /* Plankton in this sense represents the plankton groups that are really
     squid larvae or feed on by squid larvae */
-    plankton = em->localTracer[FunctGroupArray[ZSguild_id].totNTracers[0]] + em->localTracer[FunctGroupArray[ZMguild_id].totNTracers[0]] + em->localTracer[FunctGroupArray[ZLguild_id].totNTracers[0]];
+    plankton = bm->atEcologyModule->localTracer[FunctGroupArray[ZSguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZMguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZLguild_id].totNTracers[0]];
 
     for(sp=0; sp<K_num_inv_aging; sp++){
 
@@ -1236,16 +1236,16 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
         /* Update Pools  */
         switch(sp){
         case CEPspawn_id: /* Cephalopods */
-            em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
-            em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[1]] += age_mature_adjustment;
-            j_sp = em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[0]];
-            a_sp = em->localTracer[FunctGroupArray[CEPguild_id].totNTracers[1]];
+            bm->atEcologyModule->localTracer[FunctGroupArray[CEPguild_id].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
+            bm->atEcologyModule->localTracer[FunctGroupArray[CEPguild_id].totNTracers[1]] += age_mature_adjustment;
+            j_sp = bm->atEcologyModule->localTracer[FunctGroupArray[CEPguild_id].totNTracers[0]];
+            a_sp = bm->atEcologyModule->localTracer[FunctGroupArray[CEPguild_id].totNTracers[1]];
             break;
         case PWNspawn_id: /* Prawns */
-            em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
-            em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[1]] += age_mature_adjustment;
-            j_sp = em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[0]];
-            a_sp = em->localTracer[FunctGroupArray[PWNguild_id].totNTracers[1]];
+            bm->atEcologyModule->localTracer[FunctGroupArray[PWNguild_id].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
+            bm->atEcologyModule->localTracer[FunctGroupArray[PWNguild_id].totNTracers[1]] += age_mature_adjustment;
+            j_sp = bm->atEcologyModule->localTracer[FunctGroupArray[PWNguild_id].totNTracers[0]];
+            a_sp = bm->atEcologyModule->localTracer[FunctGroupArray[PWNguild_id].totNTracers[1]];
             break;
         default:
             quit("CEP and PWN are the only invertebrates explicitly spawning currently - how did it get here in update stage of invertebrate reproduction routine?");

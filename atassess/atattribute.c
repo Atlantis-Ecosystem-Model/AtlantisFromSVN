@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Routines to calculate true value of attributes.
+\ingroup atassess
 
     File:           atattribute.c
 
@@ -42,8 +43,14 @@
 
 					27/5/2008 Added sample_now so could allow for continuous sampling
 
-					29/5/2008 Added attrib_id entry to sampling arrays so that can allow 
+					29/5/2008 Added attrib_id entry to sampling arrays so that can allow
 					for continuous sampling rather than annual only
+
+					28/11/2008 Bec Gorton
+					Moved the attribute files into the atAssessStructure so they
+					can be correctly closed at the end of the model run. Functions associated with
+					the atAssessStrcture can be found in atAssessStrcuture.c
+
 
 *********************************************************************/
 
@@ -55,7 +62,7 @@
 
 void InitAttribArray(MSEBoxModel *bm, FILE *ofp)
 {
-	int b, k, j, sp; 
+	int b, k, j, sp;
 
 	/* Only initialise at the start of the year - otherwise skip ahead */
 	if(bm->annual_sample)
@@ -104,7 +111,7 @@ void InitAttribArray(MSEBoxModel *bm, FILE *ofp)
 void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
 /* Calculates true values of the attributes that the indices supposedly proxy */
 {
-	int b = 0, k = 0, j = 0, sp = 0, charindx = 0, jj = 0, matage = 0, nt = 0;
+	int b = 0, k = 0, sp = 0, charindx = 0, jj = 0, matage = 0, nt = 0;
 	double step1 = 0, newnums = 0, scalarsum = 0;
 
 	nt = (int)(bm->dt/86400.0);
@@ -118,7 +125,7 @@ void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
 			if(bm->SP_prms[sp][isbird_id] > 1){
 				/* Seabirds and penguins */
-				oldbaby[charindx][b][attrib_id] = stockinfo[sstocknums_id][sp][b][attrib_id] 
+				oldbaby[charindx][b][attrib_id] = stockinfo[sstocknums_id][sp][b][attrib_id]
 					* individVERTinfo[istocknums_id][0][sp][b][attrib_id];
 				charindx++;
 			}
@@ -133,10 +140,10 @@ void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
 				for(jj=0; jj<matage; jj++){
 					scalarsum = 0;
 					for(k=0; k<bm->K_num_size; k++){
-						newnums = stockinfo[sstocknums_id][sp][b][attrib_id] 
-							* individVERTinfo[istocknums_id][k][sp][b][attrib_id] 
+						newnums = stockinfo[sstocknums_id][sp][b][attrib_id]
+							* individVERTinfo[istocknums_id][k][sp][b][attrib_id]
 							* agelengthkey[k][jj][sp][b][attrib_id];
-						scalarsum += individVERTinfo[istocknums_id][k][sp][b][attrib_id] 
+						scalarsum += individVERTinfo[istocknums_id][k][sp][b][attrib_id]
 							* agelengthkey[k][jj][sp][b][attrib_id];
 						step1 += newnums;
 					}
@@ -306,7 +313,7 @@ mammal groups (mammals and birds) */
 							rawN = raw;
 							individVERTinfo[istocknums_id][chrt][SP_id][z][attrib_id] += raw;
 							if(chrt)
-								oldbaby[SPchar_id][z][attrib_id] += raw; 
+								oldbaby[SPchar_id][z][attrib_id] += raw;
 
 							/* Numbers in catch*/
 							raw = biolVERTinfo[bcatchnums_id][SP_id][chrt][b];
@@ -318,7 +325,7 @@ mammal groups (mammals and birds) */
 							/* Discards */
 							raw = biolVERTinfo[bdiscards_id][SP_id][chrt][b];
 							individVERTinfo[idiscards_id][chrt][SP_id][z][attrib_id] += raw;
-							
+
 						} else {
 							/* Get Adult bird information */
 							/* Weights */
@@ -341,7 +348,7 @@ mammal groups (mammals and birds) */
 							/* Discards */
 							raw = biolVERTinfo[bdiscards_id][SP_id][chrt][b];
 							individVERTinfo[idiscards_id][2][SP_id][z][attrib_id] += raw;
-						}	
+						}
 					}
 				}
 			}
@@ -362,7 +369,7 @@ mammal groups (mammals and birds) */
 				for(chrt=0; chrt<3; chrt++){
 					/* Bird stock biomasses */
 					stockinfo[sbiomass_id][sp][z][attrib_id] += individVERTinfo[ibiomass_id][chrt][sp][z][attrib_id];
-					
+
 					/* Bird stock numbers */
 					stockinfo[sstocknums_id][sp][z][attrib_id] += individVERTinfo[istocknums_id][chrt][sp][z][attrib_id];
 
@@ -414,13 +421,13 @@ mammal groups (mammals and birds) */
 					raw = biolVERTinfo[bdiscards_id][sp][chrt][b];
 					nraw = (int)(ceil(raw));
 					SortLengthWeight(0,1,sizediscardnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
-				
+
 					if(bm->sample_now){
 
 						/* Mammal Production */
 						raw = biolVERTinfo[bprod_id][sp][chrt][b];
 
-						stockinfo[sprod_id][sp][z][attrib_id] += raw * samplearea[bb] 
+						stockinfo[sprod_id][sp][z][attrib_id] += raw * samplearea[bb]
 							* ceil(biolVERTinfo[bstocknums_id][sp][chrt][b]) / (vol + TINY);
 
 						/* Mammal Consumption */
@@ -464,23 +471,23 @@ mammal groups (mammals and birds) */
 				indx = sp;
 				for(i=0; i<bm->K_num_size; i++){
 					/* Size distribution */
-					individVERTinfo[istocknums_id][i][sp][z][attrib_id] = sizebins[sizestocknums_id][indx][z][i][0][attrib_id] 
+					individVERTinfo[istocknums_id][i][sp][z][attrib_id] = sizebins[sizestocknums_id][indx][z][i][0][attrib_id]
 						/ (totnums[totstocknums_id][indx][z] + TINY);
 
 					/* Average weight of individual in that size bin */
-					individVERTinfo[iweight_id][i][sp][z][attrib_id] = sizebins[sizeweight_id][indx][z][i][0][attrib_id] 
+					individVERTinfo[iweight_id][i][sp][z][attrib_id] = sizebins[sizeweight_id][indx][z][i][0][attrib_id]
 						/ (totnums[totstocknums_id][indx][z] + totnums[totcatchnums_id][indx][z]
 						+ totnums[totdiscardnums_id][indx][z] + TINY);
 
 					/* Biomass */
 					individVERTinfo[ibiomass_id][i][sp][z][attrib_id] = stockinfo[sstocknums_id][indx][z][attrib_id]
 						* individVERTinfo[istocknums_id][i][sp][z][attrib_id] * individVERTinfo[iweight_id][i][sp][z][attrib_id];
-					
+
 					/* Stock biomass */
 					stockinfo[sbiomass_id][sp][z][attrib_id] += individVERTinfo[ibiomass_id][i][sp][z][attrib_id];
-					
+
 					/* Size distribution of catch */
-					individVERTinfo[icatchnums_id][i][sp][z][attrib_id] = sizebins[sizecatchnums_id][indx][z][i][0][attrib_id] 
+					individVERTinfo[icatchnums_id][i][sp][z][attrib_id] = sizebins[sizecatchnums_id][indx][z][i][0][attrib_id]
 						/ (totnums[totcatchnums_id][indx][z] + TINY);
 
 					/* Size distribution of discards */
@@ -717,7 +724,7 @@ as the collected records */
 
 							individVERTinfo[iweight_id][i][sp][z][attrib_id] = sizebins[sizeweight_id][sp][z][i][1][attrib_id]
 								/ (sizebins[sizecatchnums_id][sp][z][i][1][attrib_id] + sizebins[sizediscardnums_id][sp][z][i][1][attrib_id] + TINY);
-							
+
 
 							/* Size distribution of catch */
 							individVERTinfo[icatchnums_id][i][sp][z][attrib_id] = sizebins[sizecatchnums_id][sp][z][i][1][attrib_id]
@@ -742,7 +749,7 @@ as the collected records */
 						/* Total number of seabirds caught */
 						stockinfo[scatchnums_id][sp][z][attrib_id] += stockinfo[stotcatch_id][sp][z][attrib_id]
 							* individVERTinfo[icatchnums_id][i][sp][z][attrib_id] / (individVERTinfo[iweight_id][i][sp][z][attrib_id] + TINY);
-					
+
 						/* Total number of seabirds in discards */
 						stockinfo[sdiscardnums_id][sp][z][attrib_id] += stockinfo[sdiscards_id][sp][z][attrib_id]
 							* individVERTinfo[idiscards_id][i][sp][z][attrib_id] / (individVERTinfo[iweight_id][i][sp][z][attrib_id] + TINY);
@@ -842,7 +849,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 					if(bm->sample_now){
 						/* Production */
 						raw = biolVERTinfo[bprod_id][sp][chrt][b];
-						stockinfo[sprod_id][indx][z][attrib_id] += raw * samplearea[bb] 
+						stockinfo[sprod_id][indx][z][attrib_id] += raw * samplearea[bb]
 
 							* ceil(biolVERTinfo[bstocknums_id][sp][chrt][b]) / (vol + TINY);
 
@@ -863,7 +870,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 				for(b=0; b<bm->K_num_vert_sp; b++){
 					if((bm->SP_prms[b][isbird_id] < 1) && (bm->SP_prms[b][ismammal_id] < 1)){
 						totnums[totstocknums_id][b][z] += sizebins[sizestocknums_id][b][z][i][0][attrib_id];
-					}					
+					}
 				}
 			}
 
@@ -873,12 +880,12 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 
 					/* Stock biomass */
 					stockinfo[sbiomass_id][sp][z][attrib_id] = biom[sp][z][attrib_id] / 2.0;
-						
+
 					for(i=0; i<bm->K_num_size; i++){
 						/* Catchability */
 						individVERTinfo[iq_id][i][sp][z][attrib_id] = sizebins[sizeselectnums_id][sp][z][i][0][attrib_id]
 							/ (nsq[sp][z][i][attrib_id] + TINY);
-						
+
 						/* Size distribution of stock */
 						individVERTinfo[istocknums_id][i][sp][z][attrib_id] = sizebins[sizestocknums_id][sp][z][i][0][attrib_id]
 							/ (totnums[totstocknums_id][sp][z] + TINY);
@@ -887,7 +894,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 						step1 = sizebins[sizeweight_id][sp][z][i][0][attrib_id] / (sizebins[sizestocknums_id][sp][z][i][0][attrib_id] + TINY);
 						if( step1 > 0 )
 							individVERTinfo[iweight_id][i][sp][z][attrib_id] = step1;
-						
+
 						/* Numbers in the catch */
 						stockinfo[scatchnums_id][sp][z][attrib_id] += stockinfo[stotcatch_id][sp][z][attrib_id]
 							* individVERTinfo[icatchnums_id][sp][i][z][attrib_id] / (individVERTinfo[iweight_id][i][sp][z][attrib_id] + TINY);
@@ -895,7 +902,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 						/* Numbers in the discards */
 						stockinfo[sdiscardnums_id][sp][z][attrib_id] += stockinfo[sdiscards_id][sp][z][attrib_id]
 							* individVERTinfo[idiscards_id][i][sp][z][attrib_id] / (individVERTinfo[iweight_id][i][sp][z][attrib_id] + TINY);
-						
+
 						/* Age-length keys */
 						sum = 0.0;
 						for(j=0; j<bm->maxage; j++){
@@ -912,7 +919,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 
 					/* Rescale size distribution so it sums to one */
 					for(i=0; i<bm->K_num_size; i++){
-						individVERTinfo[istocknums_id][i][sp][z][attrib_id] = individVERTinfo[istocknums_id][i][sp][z][attrib_id] 
+						individVERTinfo[istocknums_id][i][sp][z][attrib_id] = individVERTinfo[istocknums_id][i][sp][z][attrib_id]
 							/ (totnums[totstocknums_id][sp][z] + TINY);
 
 						/* Do stuff that was dependent on rescaled size distribution */
@@ -1059,7 +1066,7 @@ void RealStomachs(MSEBoxModel *bm, FILE *ofp)
 			tottruediet[pred][j] *= CON[pred];
 		}
 	}
-	
+
 	CalculateTrophicLevels(bm, trueTL, intruediet, offtruediet, tottruediet, ofp);
 
 	return;
@@ -1095,7 +1102,7 @@ on real values not samples*/
 
 	CalcDiv(bm,ofp);
 
-	/* Calculate Diet based Indices */	
+	/* Calculate Diet based Indices */
 	CalcAvgtl(bm,trueTL,attrib_id,ofp);
 	CalcTrophicSpectra(bm,trueTL,attrib_id);
 
@@ -1115,100 +1122,77 @@ void TrueDietIndices(MSEBoxModel *bm)
 	return;
 
 }
-
-void WriteAttributes(MSEBoxModel *bm, int ij)
 /* This writes out all the attribute output
 */
+void WriteAttributes(MSEBoxModel *bm, int ij)
 {
-	static FILE *stnumsfp = NULL;
-	static FILE *stepfp = NULL;
-	static FILE *stszfp = NULL;
-	static FILE *stffp = NULL;
-	static FILE *ifp = NULL;
-	//static FILE *afp = NULL;
-	static FILE *bfp = NULL;
-	static FILE *cfp = NULL;
-	static FILE *pfp = NULL;
-	static FILE *efp = NULL;
-	static FILE *bbfp = NULL;
-	static FILE *bafp = NULL;
-	static FILE *dfp = NULL;
-	static FILE *atlfp = NULL;
-	static FILE *tlsfp = NULL;
-	//static FILE *rtfp = NULL;
-	static FILE *TL2fp = NULL;
-	static FILE *sofp = NULL;
-	static FILE *phfp = NULL;
-	static FILE *popfp = NULL;
-	static FILE *netfp = NULL;
-
 	if( verbose )
 		fprintf(stderr,"Writing attribute output\n");
 
 	/* Initialise files if necessary */
-    if( !stnumsfp )
-		stnumsfp = initStNumsFile(bm);
-	if( !stepfp )
-		stepfp = initStEPFile(bm);
-	if( !stszfp )
-		stszfp = initStSzFile(bm);
-	if( !stffp )
-		stffp = initStFFile(bm);
-	if( !ifp )
-		ifp = initIFile(bm);
+    if( !bm->atAssessModule->stnumsfp )
+    	bm->atAssessModule->stnumsfp = initStNumsFile(bm);
+	if( !bm->atAssessModule->stepfp )
+		bm->atAssessModule->stepfp = initStEPFile(bm);
+	if( !bm->atAssessModule->stszfp )
+		bm->atAssessModule->stszfp = initStSzFile(bm);
+	if( !bm->atAssessModule->stffp )
+		bm->atAssessModule->stffp = initStFFile(bm);
+	if( !bm->atAssessModule->ifp )
+		bm->atAssessModule->ifp = initIFile(bm);
 	//if( !afp )
 	//	afp = initAFile(bm);
-	if( !phfp )
-		phfp = initPhFile(bm);
-	if( !bfp )
-		bfp = initBFile(bm);
-	if( !cfp )
-		cfp = initCFile(bm);
-	if( !pfp )
-		pfp = initPFile(bm);
-	if( !efp )
-		efp = initEFile(bm);
-	if( !bbfp )
-		bbfp = initBbFile(bm);
-	if( !bafp )
-		bafp = initBaFile(bm);
-	if( !dfp )
-		dfp = initDFile(bm);
-	if( !atlfp )
-		atlfp = initAtlFile(bm);
-	if( !tlsfp )
-		tlsfp = initTLSFile(bm);
+	if( !bm->atAssessModule->phfp )
+		bm->atAssessModule->phfp = initPhFile(bm);
+	if( !bm->atAssessModule->bfp )
+		bm->atAssessModule->bfp = initBFile(bm);
+	if( !bm->atAssessModule->cfp )
+		bm->atAssessModule->cfp = initCFile(bm);
+	if( !bm->atAssessModule->pfp )
+		bm->atAssessModule->pfp = initPFile(bm);
+	if( !bm->atAssessModule->efp )
+		bm->atAssessModule->efp = initEFile(bm);
+	if( !bm->atAssessModule->bbfp )
+		bm->atAssessModule->bbfp = initBbFile(bm);
+	if( !bm->atAssessModule->bafp )
+		bm->atAssessModule->bafp = initBaFile(bm);
+	if( !bm->atAssessModule->dfp )
+		bm->atAssessModule->dfp = initDFile(bm);
+	if( !bm->atAssessModule->atlfp )
+		bm->atAssessModule->atlfp = initAtlFile(bm);
+	if( !bm->atAssessModule->tlsfp )
+		bm->atAssessModule->tlsfp = initTLSFile(bm);
 	//if( !rtfp )				Currently not calculating residence time
 	//	rtfp = initRtFile(bm);
-	if( !TL2fp )
-		TL2fp = initTFile(bm);
-	if( !sofp )
-		sofp = initSoFile(bm);
-	if( !popfp )
-		popfp = initPopFile(bm);
-	if( !netfp )
-		netfp = initNetFile(bm);
+	if( !bm->atAssessModule->TL2fp )
+		bm->atAssessModule->TL2fp = initTFile(bm);
+	if( !bm->atAssessModule->sofp )
+		bm->atAssessModule->sofp = initSoFile(bm);
+	if( !bm->atAssessModule->popfp )
+		bm->atAssessModule->popfp = initPopFile(bm);
+	if( !bm->atAssessModule->netfp )
+		bm->atAssessModule->netfp = initNetFile(bm);
 
 	/* Write files */
-	writeStockNums(stnumsfp,bm,ij,attrib_id);
-	writeStockEP(stepfp,bm,ij,attrib_id);
-	writeStockSize(stszfp,bm,ij,attrib_id);
-	writeStockF(stffp,bm,ij,attrib_id);
-	writeIndivids(ifp,bm,ij,attrib_id);
-	writePhyss(phfp,bm,ij,attrib_id);
-	writeBioms(bfp,bm,ij,attrib_id);
-	writeCatchs(cfp,bm,ij,attrib_id);
-	writeProds(pfp,bm,ij,attrib_id);
-	writeEats(efp,bm,ij,attrib_id);
-	writeBinbioms(bbfp,bm,ij);
-	writeBinabunds(bafp,bm,ij);
-	writeDivs(dfp,bm,ij);
-	writeAvgtls(atlfp,bm,ij);
-	writeTrophSpec(tlsfp,bm,ij);
-	writeTLs(TL2fp,bm,ij,trueTL);
-	writeSois(sofp,bm,ij);
-	writePopFracts(popfp,bm,ij);
-	writeNetwkInfos(netfp,bm,ij);
+	writeStockNums(bm->atAssessModule->stnumsfp,bm,ij,attrib_id);
+	writeStockEP(bm->atAssessModule->stepfp,bm,ij,attrib_id);
+	writeStockSize(bm->atAssessModule->stszfp,bm,ij,attrib_id);
+	writeStockF(bm->atAssessModule->stffp,bm,ij,attrib_id);
+	writeIndivids(bm->atAssessModule->ifp,bm,ij,attrib_id);
+	writePhyss(bm->atAssessModule->phfp,bm,ij,attrib_id);
+	writeBioms(bm->atAssessModule->bfp,bm,ij,attrib_id);
+	writeCatchs(bm->atAssessModule->cfp,bm,ij,attrib_id);
+	writeProds(bm->atAssessModule->pfp,bm,ij,attrib_id);
+	writeEats(bm->atAssessModule->efp,bm,ij,attrib_id);
+	writeBinbioms(bm->atAssessModule->bbfp,bm,ij);
+	writeBinabunds(bm->atAssessModule->bafp,bm,ij);
+	writeDivs(bm->atAssessModule->dfp,bm,ij);
+	writeAvgtls(bm->atAssessModule->atlfp,bm,ij);
+	writeTrophSpec(bm->atAssessModule->tlsfp,bm,ij);
+	writeTLs(bm->atAssessModule->TL2fp,bm,ij,trueTL);
+	writeSois(bm->atAssessModule->sofp,bm,ij);
+	writePopFracts(bm->atAssessModule->popfp,bm,ij);
+	writeNetwkInfos(bm->atAssessModule->netfp,bm,ij);
 
 	return;
 }
@@ -1217,25 +1201,25 @@ void WriteTrueDietOut(MSEBoxModel *bm, int ij)
 /* This writes out all the attribute output
 */
 {
-	static FILE *indfp = NULL;
-	static FILE *offdfp = NULL;
-	static FILE *oofp = NULL;
+//	static FILE *indfp = NULL;
+//	static FILE *offdfp = NULL;
+//	static FILE *oofp = NULL;
 
 	if( verbose )
 		fprintf(stderr,"Writing attribute diet output\n");
 
 	/* Initialise files if necessary */
-	if( !indfp )
-		indfp = initinDFile(bm);
-	if( !offdfp )
-		offdfp = initoffDFile(bm);
-	if( !oofp )
-		oofp = initOFile(bm);
+	if( !bm->atAssessModule->indfp )
+		bm->atAssessModule->indfp = initinDFile(bm);
+	if( !bm->atAssessModule->offdfp )
+		bm->atAssessModule->offdfp = initoffDFile(bm);
+	if( !bm->atAssessModule->oofp )
+		bm->atAssessModule->oofp = initOFile(bm);
 
 	/* Write files */
-	writeinDiets(indfp,bm,ij,intruediet);
-	writeoffDiets(offdfp,bm,ij,offtruediet);
-	writeOis(oofp,bm,ij);
+	writeinDiets(bm->atAssessModule->indfp,bm,ij,intruediet);
+	writeoffDiets(bm->atAssessModule->offdfp,bm,ij,offtruediet);
+	writeOis(bm->atAssessModule->oofp,bm,ij);
 
 	return;
 }
@@ -1250,7 +1234,7 @@ FILE * initStNumsFile(MSEBoxModel *bm)
 
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
-	quit("initStNumsFile: Can't open %s\n",fname);
+    	quit("initStNumsFile: Can't open %s\n",fname);
 
     /* Column definitions */
     fprintf(fid,"#Time Zone ");

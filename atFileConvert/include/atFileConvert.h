@@ -1,3 +1,18 @@
+/**
+ * \defgroup atFileConvert atFileConvert
+ *
+ * The input file conversion module of Atlantis
+ *
+ *
+ */
+
+/**
+ *	\brief The header file for the file conversion functions.
+ *
+ *
+ *
+ *
+ */
 #define elementsof(x)	(sizeof(x)/sizeof(x[0]))
 
 /* File conversion functions */

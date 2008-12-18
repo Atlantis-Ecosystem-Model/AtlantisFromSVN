@@ -1,16 +1,17 @@
 /**************************************************************************//**
 \file
 \brief Convert biology input files.
+\ingroup atFileConvert
 
 	Revisions:
 
 	24-06-2008 Bec Gorton
 
 	Changed the conversion code to always convert the input files.
-	
+
 	20-07-2008 Bec Gorton
 
-	Split the MIGRATEIO flag into seperate tags so that these values are 
+	Split the MIGRATEIO flag into seperate tags so that these values are
 	printed as seperate groups in the database output file that will be
 	used to load the model data into the database.
 
@@ -61,9 +62,9 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_PERIOD",			"_Migrate_Period$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_TIME",			"_Migrate_Time$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_STOCK_RETURN",	"_ReturnStock$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_FSMG",			"_FSMG$");	
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_FSM",				"_FSM$");	
-	
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_FSMG",			"_FSMG$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_FSM",				"_FSM$");
+
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT_VDISTRIB",		"_recruit_vdistrib");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KMIG",					"^KMIGa_[^I]");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HABITAT",					"habitat");
@@ -96,20 +97,20 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SEPERATE",				"^flagseperate");	//18
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HABITATDEPENDENT",		"_habdepend$");	//19
 
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_DEPEND_MOVE",				"_ddepend_move$");	
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_DEPEND_MOVE",				"_ddepend_move$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT_TIME",			"_Recruit_Time$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_TIME_SPAWN",				"_Time_Spawn$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SPAWN_PERIOD",			"_spawn_period$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_AGE_MAT",					"_age_mat$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_CATCHEATE",				"_catcheater$");	//25
 
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_ACTIVE",					"day$");	
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_ACTIVE",					"day$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE",					"Migrate$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_VLA_T15",					"vla_[A-Z]{2,3}_T15$");		//28
 
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KCOV_JUV",				"^Kcov_juv_");		
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BCOV_JUV",				"^Bcov_juv_");		
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KCOV_AD",					"^Kcov_ad_");	
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KCOV_JUV",				"^Kcov_juv_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BCOV_JUV",				"^Bcov_juv_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KCOV_AD",					"^Kcov_ad_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BCOV_AD",					"^Bcov_ad_");
 
 	/* Seed bank/population refuge based on consumer intake,
@@ -153,7 +154,7 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_EDR",						"^EDR_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDM",						"^FDM_([A-Z]{2,3}$)");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDG",						"^FDG_([A-Z]{2,3})$");	//64
-	
+
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_ML_T15",					"^mL_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_JML_T15",					"^jmL_");
@@ -163,12 +164,12 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SPEED",					"^Speed_"); //69
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDL",					"^FDGDL_"); //70
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDR",					"^FDGDR_"); //71
-	
+
 
 }
 
 /**
- *	\brief Convert the ecology input file. 
+ *	\brief Convert the ecology input file.
  *
  *	This function will convert the input biology file.z
  *
@@ -185,7 +186,7 @@ int convertEcologyFile ( char *inputFileName, char *outputFileName )
 	printf("inputFileName = %s\n",inputFileName);
 
 	sprintf(databaseOutputStr, "%s_%s", "dbOut", inputFileName);
-	
+
 	printf("databaseOutputStr = %s\n",databaseOutputStr);
 	ecol_convertSetup();
 

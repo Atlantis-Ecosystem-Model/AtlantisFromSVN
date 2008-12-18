@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Convert economic input files.
+\ingroup atFileConvert
 
 	Revisions:
 

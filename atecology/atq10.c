@@ -56,6 +56,8 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
     double  current_temp = 0, Tcorr = 0, current_corr = 0;
 
 	current_temp = 15.0;
+
+	/* get the temperature at this depth */
 	TemperatureAtDepth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, &current_temp, llogfp);
 
     if (bm->flagq10){

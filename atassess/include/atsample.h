@@ -1,3 +1,11 @@
+/**
+ * \defgroup atassess atassess
+ *
+ * The assessment module of Atlantis
+ *
+ *
+ */
+
 /*********************************************************************
 
     File:           atsample.h
@@ -70,6 +78,9 @@ extern int verbose;
 extern double ***initVERTinfo;
 
 
+
+
+
 /********************************************************************/
 //TODO: Why are these not stored in the box model?
 
@@ -95,78 +106,6 @@ extern double **dietpref;
 extern double *DiscardFate;
 extern double *limaxi;
 extern double **lwprm;
-
-//extern double *pZSi;
-//extern double *pZMi;
-//extern double *pZLi;
-//extern double *pZGi;
-//extern double *pCEPi;
-//extern double *pPWNi;
-//extern double *pBOi;
-//extern double *pBDi;
-//extern double *pBCi;
-//extern double *pBFSi;
-//extern double *pBFFi;
-//extern double *pBFDi;
-//extern double *pBMSi;
-//extern double *pBMLi;
-//extern double *pBMDi;
-//extern double *pBGi;
-//extern double *pFPLi;
-//extern double *pFPSi;
-//extern double *pFVDji;
-//extern double *pFVDai;
-//extern double *pFVSji;
-//extern double *pFVSai;
-//extern double *pFVTji;
-//extern double *pFVTai;
-//extern double *pFVOji;
-//extern double *pFVOai;
-//extern double *pFVBji;
-//extern double *pFVBai;
-//extern double *pFMMji;
-//extern double *pFMMai;
-//extern double *pFMNji;
-//extern double *pFMNai;
-//extern double *pFBPji;
-//extern double *pFBPai;
-//extern double *pFDDji;
-//extern double *pFDDai;
-//extern double *pFDSji;
-//extern double *pFDSai;
-//extern double *pFDBji;
-//extern double *pFDBai;
-//extern double *pFDCji;
-//extern double *pFDCai;
-//extern double *pFDOji;
-//extern double *pFDOai;
-//extern double *pFDEji;
-//extern double *pFDEai;
-//extern double *pFDFji;
-//extern double *pFDFai;
-//extern double *pSHBji;
-//extern double *pSHBai;
-//extern double *pSHDji;
-//extern double *pSHDai;
-//extern double *pSHPji;
-//extern double *pSHPai;
-//extern double *pSHRji;
-//extern double *pSHRai;
-//extern double *pSSKji;
-//extern double *pSSKai;
-//extern double *pSBji;
-//extern double *pSBai;
-//extern double *pSPji;
-//extern double *pSPai;
-//extern double *pREPji;
-//extern double *pREPai;
-//extern double *pPINji;
-//extern double *pPINai;
-//extern double *pWDGji;
-//extern double *pWDGai;
-//extern double *pWHTji;
-//extern double *pWHTai;
-//extern double *pWHBi;
 
 extern double **qprm;
 extern double *Rmax;
@@ -571,3 +510,6 @@ double	******d_alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
 void	d_free5d(double *****ppppp);
 void	d_free6d(double ******pppppp);
 
+/* Functions to deal with the allocation and freeing of the atAssessStructure */
+void allocateAssessStruct(MSEBoxModel *bm);
+void freeAssessStruct(MSEBoxModel *bm);

@@ -51,9 +51,6 @@ extern Namelist  *epinamelist;
  */
 void addTracerToArray(Namelist **tracerArray, int index, char *name, int *tracerIndex, int flux, int tol, int bio)
 {
-
-	(*tracerArray)[index].name = (char *)malloc(sizeof(char) * 50);
-
 	if(name == NULL)
 	{
 		(*tracerArray)[index].name = NULL;
@@ -61,6 +58,7 @@ void addTracerToArray(Namelist **tracerArray, int index, char *name, int *tracer
 	}
 	else
 	{
+		(*tracerArray)[index].name = (char *)malloc(sizeof(char) * 50);
 		strcpy((*tracerArray)[index].name, name);
 		(*tracerArray)[index].index = tracerIndex;
 	}
@@ -79,7 +77,7 @@ void freeTracerArray(MSEBoxModel *bm)
 {
 	int index;
 
-	for(index = 0; index < bm->ntracer + 1; index++)
+	for(index = 0; index < (bm->ntracer + 1); index++)
 		free(trnamelist[index].name);
 	free(trnamelist);
 }
@@ -158,9 +156,6 @@ void buildTracerArray(MSEBoxModel *bm)
 			}
 		}
 	}
-
-    printf("num normal tracers = %d\n", size);
-
 
 	trnamelist = (Namelist  *)malloc(size * sizeof(Namelist));
 
@@ -539,9 +534,9 @@ void allocateDiagArrays(MSEBoxModel *bm)
     bm->ndiag = size;
     totalNumberDiagVars = bm->ndiag + bm->nfstat;
 
-    DiagFluxflag = (int *)i_alloc1d(totalNumberDiagVars);
-    DiagTolflag = (int *)i_alloc1d(totalNumberDiagVars);
-    DiagBioflag = (int *)i_alloc1d(totalNumberDiagVars);
+    //DiagFluxflag = (int *)i_alloc1d(totalNumberDiagVars);
+   // DiagTolflag = (int *)i_alloc1d(totalNumberDiagVars);
+   // DiagBioflag = (int *)i_alloc1d(totalNumberDiagVars);
 
     /* Allocate memory for diagnostics */
     switch( sizeof(FPTYPE) ) {

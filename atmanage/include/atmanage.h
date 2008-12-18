@@ -1,3 +1,10 @@
+/**
+ * \defgroup atmanage atmanage
+ *
+ * The management module of Atlantis
+ *
+ *
+ */
 /*
  *   atmanage.h is a header file for managemment routines in south east ecological models
  *   Author: Beth Fulton
@@ -136,3 +143,7 @@ FILE * initAnnEffortFile(MSEBoxModel *bm);
 FILE * initAnnRecCatchFile(MSEBoxModel *bm);
 FILE * initAnnTACFile(MSEBoxModel *bm);
 FILE * initPMeasureFile(MSEBoxModel *bm);
+
+/* Functions to deal with allocated and freeing the management module data structure */
+void allocateManageStruct(MSEBoxModel *bm);
+void freeManageStruct(MSEBoxModel *bm);

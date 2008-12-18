@@ -474,6 +474,7 @@ int main(int argc, char *argv[]) {
 
     logfp = 0;
 
+
     /* Shutdown model */
     modelshutdown(&bm);
 

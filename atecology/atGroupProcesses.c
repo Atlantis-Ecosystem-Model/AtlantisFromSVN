@@ -34,13 +34,13 @@ double *getTracerArray(MSEBoxModel *bm, int processType) {
 
 	switch (processType) {
 	case WC:
-		tracerArray = em->localTracer;
+		tracerArray = bm->atEcologyModule->localTracer;
 		break;
 	case SED:
-		tracerArray = em->localSed;
+		tracerArray = bm->atEcologyModule->localSed;
 		break;
 	case EPIFAUNA:
-		tracerArray = em->localEpi;
+		tracerArray = bm->atEcologyModule->localEpi;
 		break;
 	}
 	return tracerArray;
@@ -52,13 +52,13 @@ double *getFluxArray(MSEBoxModel *bm, int processType) {
 
 	switch (processType) {
 	case WC:
-		fluxArray = em->tracerFlux;
+		fluxArray = bm->atEcologyModule->tracerFlux;
 		break;
 	case SED:
-		fluxArray = em->sedFlux;
+		fluxArray = bm->atEcologyModule->sedFlux;
 		break;
 	case EPIFAUNA:
-		fluxArray = em->epiFlux;
+		fluxArray = bm->atEcologyModule->epiFlux;
 		break;
 	}
 	return fluxArray;
@@ -106,7 +106,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				lim_case = bm->flagnut;
 
 			Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0,
-					initialBiomass, em->DIN, NH, NO, Si, Fe, IRR, 1.0, 0, 0, 0);
+					initialBiomass, bm->atEcologyModule->DIN, NH, NO, Si, Fe, IRR, 1.0, 0, 0, 0);
 
 			bm->NutsLost[processType][NH_id]
 					+= FunctGroupArray[guild].invertProps->uptakeNH;
@@ -134,7 +134,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			if ((int) (bm->SP_prms[guild][flag_id])) {
 				if (guild == MBguild_id) {
 					Primary_Production(bm, llogfp, guild, bm->flagmicro,
-							lim_case, 0, initialBiomass, em->DIN, NH, NO, Si,
+							lim_case, 0, initialBiomass, bm->atEcologyModule->DIN, NH, NO, Si,
 							Fe, IRR, 1.0, 0, 0, 0);
 
 					bm->NutsLost[processType][NH_id]
@@ -175,17 +175,17 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			}
 			break;
 		case EPIFAUNA:
-			IRR = em->localSed[Light_i];
+			IRR = bm->atEcologyModule->localSed[Light_i];
 
 			if (guild == SGguild_id) {
 
-				NH = em->localSed[NH3_i];
-				NO = em->localSed[NO3_i];
+				NH = bm->atEcologyModule->localSed[NH3_i];
+				NO = bm->atEcologyModule->localSed[NO3_i];
 
 				area_hab = getAreaHab(bm, guild, 0);
 				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1,
-						initialBiomass, em->DINs, NH, NO, 0, 0, IRR, 1.0,
-						FunctGroupArray[guild].invertProps->mS * em->DIN,
+						initialBiomass, bm->atEcologyModule->DINs, NH, NO, 0, 0, IRR, 1.0,
+						FunctGroupArray[guild].invertProps->mS * bm->atEcologyModule->DIN,
 						FunctGroupArray[guild].invertProps->max, area_hab);
 
 				bm->NutsLost[sed_id][NH_id]
@@ -207,11 +207,11 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 								/ smLayerThick;
 
 			} else {
-				NH = em->localTracer[NH3_i];
-				NO = em->localTracer[NO3_i];
+				NH = bm->atEcologyModule->localTracer[NH3_i];
+				NO = bm->atEcologyModule->localTracer[NO3_i];
 				area_hab = getAreaHab(bm, guild, 0);
 				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1,
-						initialBiomass, em->DIN, NH, NO, 0, 0, IRR, 1.0,
+						initialBiomass, bm->atEcologyModule->DIN, NH, NO, 0, 0, IRR, 1.0,
 						FunctGroupArray[guild].invertProps->mS * surf_stress,
 						FunctGroupArray[guild].invertProps->max, area_hab);
 
@@ -267,7 +267,7 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 		bm->DebugFluxInfo[guild][loss_id]
 				= FunctGroupArray[guild].processProps[cohort].lysis
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
-		em->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
+		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth;
 
 		break;
@@ -281,22 +281,21 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 				= FunctGroupArray[guild].processProps[cohort].mortality
 						+ bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
-		em->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
+		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth;
 		break;
 	case EPIFAUNA:
 
-		em->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
+		bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
 				+= -bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 		bm->DebugFluxInfo[guild][loss_id]
 				= bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
-		em->sedFlux[FunctGroupArray[guild].totNTracers[0]]
+		bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]]
 				+= -FunctGroupArray[guild].invertProps->BGgrazeSed;
 		bm->DebugFluxInfo[guild][loss_id]
 				+= FunctGroupArray[guild].invertProps->BGgrazeSed;
 
-		
 		break;
 	}
 	return 0;
@@ -345,24 +344,24 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	DC = tracerArray[FunctGroupArray[DCguild_id].totNTracers[0]];
 	MB = tracerArray[FunctGroupArray[MBguild_id].totNTracers[0]];
 
-	DL = em->localTracer[FunctGroupArray[DLguild_id].totNTracers[0]];
-	DR = em->localTracer[FunctGroupArray[DRguild_id].totNTracers[0]];
-	DLsed = em->localSed[FunctGroupArray[DLguild_id].totNTracers[0]];
-	DRsed = em->localSed[FunctGroupArray[DRguild_id].totNTracers[0]];
+	DL = bm->atEcologyModule->localTracer[FunctGroupArray[DLguild_id].totNTracers[0]];
+	DR = bm->atEcologyModule->localTracer[FunctGroupArray[DRguild_id].totNTracers[0]];
+	DLsed = bm->atEcologyModule->localSed[FunctGroupArray[DLguild_id].totNTracers[0]];
+	DRsed = bm->atEcologyModule->localSed[FunctGroupArray[DRguild_id].totNTracers[0]];
 
 	initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
 	E2_sp = bm->SP_prms[processGuild][E1_id];
 	E3_sp = bm->SP_prms[processGuild][E3_id];
 	E4_sp = bm->SP_prms[processGuild][E4_id];
 
-	bact_DL = em->PB_DL
+	bact_DL = bm->atEcologyModule->PB_DL
 			* FunctGroupArray[guild].invertProps->PelagicBactCoeff[processType];
-	bact_DR = em->PB_DR
+	bact_DR = bm->atEcologyModule->PB_DR
 			* FunctGroupArray[guild].invertProps->PelagicBactCoeff[processType];
 
-	sedbact_DL = em->BB_DL
+	sedbact_DL = bm->atEcologyModule->BB_DL
 			* FunctGroupArray[guild].invertProps->SedBactCoeff[processType];
-	sedbact_DR = em->BB_DR
+	sedbact_DR = bm->atEcologyModule->BB_DR
 			* FunctGroupArray[guild].invertProps->SedBactCoeff[processType];
 
 	DL = DL * FunctGroupArray[guild].invertProps->DetCoeff[processType];
@@ -416,11 +415,11 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		case EPIFAUNA:
 			initialBiomass
-					= em->localTracer[FunctGroupArray[guild].totNTracers[cohort]];
+					= bm->atEcologyModule->localTracer[FunctGroupArray[guild].totNTracers[cohort]];
 
-			BD = em->localSed[FunctGroupArray[BDguild_id].totNTracers[0]];
-			BC = em->localSed[FunctGroupArray[BCguild_id].totNTracers[0]];
-			BO = em->localSed[FunctGroupArray[BOguild_id].totNTracers[0]];
+			BD = bm->atEcologyModule->localSed[FunctGroupArray[BDguild_id].totNTracers[0]];
+			BC = bm->atEcologyModule->localSed[FunctGroupArray[BCguild_id].totNTracers[0]];
+			BO = bm->atEcologyModule->localSed[FunctGroupArray[BOguild_id].totNTracers[0]];
 
 			sDLscale = min(1,k_refsDL/(DLsed+small));
 
@@ -667,7 +666,7 @@ int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 	switch (processType) {
 	case WC:
-		em->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
+		bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth
 						- FunctGroupArray[guild].processProps[cohort].mortality
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
@@ -678,9 +677,9 @@ int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 				= FunctGroupArray[guild].processProps[cohort].mortality
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
-		em->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
+		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth;
-		em->diagFlux[FunctGroupArray[guild].GrazingTracers[0]]
+		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].grazing;
 		break;
 	case SED:
@@ -698,14 +697,14 @@ int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 					= FunctGroupArray[guild].processProps[cohort].mortality
 							+ bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
-			em->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
+			bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
 					= FunctGroupArray[guild].processProps[cohort].growth;
-			em->diagFlux[FunctGroupArray[guild].GrazingTracers[0]]
+			bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]]
 					= FunctGroupArray[guild].processProps[cohort].grazing;
 		}
 		break;
 	case EPIFAUNA:
-		em->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
+		bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
 				+= -bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 		bm->DebugFluxInfo[guild][loss_id]
 				= bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
@@ -721,7 +720,7 @@ int DinoFlagChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 	switch (processType) {
 	case WC:
-		em->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
+		bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth
 						- FunctGroupArray[guild].processProps[cohort].lysis
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
@@ -732,9 +731,9 @@ int DinoFlagChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 				= FunctGroupArray[guild].processProps[cohort].lysis
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
-		em->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
+		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth;
-		em->diagFlux[FunctGroupArray[guild].GrazingTracers[0]]
+		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]]
 				= FunctGroupArray[guild].invertProps->maxPhagotrophy;
 		break;
 	case SED:
@@ -797,7 +796,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 				FunctGroupArray[guild].invertProps->SP_IRR = IRR;
 
 			Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim,
-					0, initialBiomass, em->DIN, NH, NO, Si, Fe,
+					0, initialBiomass, bm->atEcologyModule->DIN, NH, NO, Si, Fe,
 					FunctGroupArray[guild].invertProps->SP_IRR,
 					bm->SP_prms[guild][E1_id], 0, 0, 0);
 
@@ -822,8 +821,8 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 						inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt,
 						PREYinfo, GRAZEinfo);
 
-			GRAZEinfo[PBinv_id] = (GRAZEinfo[DLinv_id] * em->PB_DL / (DL
-					+ small) + GRAZEinfo[DRinv_id] * em->PB_DR / (DR + small))
+			GRAZEinfo[PBinv_id] = (GRAZEinfo[DLinv_id] * bm->atEcologyModule->PB_DL / (DL
+					+ small) + GRAZEinfo[DRinv_id] * bm->atEcologyModule->PB_DR / (DR + small))
 					* p_PBwc;
 			FunctGroupArray[guild].processProps[cohort].GrazeLive
 					+= GRAZEinfo[PBinv_id] + GRAZEinfo[DLinv_id]
@@ -954,21 +953,21 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		potential_PB = FunctGroupArray[guild].invertProps->mum * PB * pow(max(0.0,(1.0 - PB / (XPB_DL * DL
 								+ XPB_DR * DR + small))), k_PB);
-		em->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small);
-		em->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small);
+		bm->atEcologyModule->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small);
+		bm->atEcologyModule->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small);
 
 		if (flagkdrop)
-			potential_PB = FunctGroupArray[guild].invertProps->mum * (em->PB_DL
-					* (1.0 - pow(em->PB_DL / (XPB_DL * DL), 3.0)) + em->PB_DR
-					* (1.0 - pow(em->PB_DR / (XPB_DR * DR), 3.0)));
+			potential_PB = FunctGroupArray[guild].invertProps->mum * (bm->atEcologyModule->PB_DL
+					* (1.0 - pow(bm->atEcologyModule->PB_DL / (XPB_DL * DL), 3.0)) + bm->atEcologyModule->PB_DR
+					* (1.0 - pow(bm->atEcologyModule->PB_DR / (XPB_DR * DR), 3.0)));
 		FunctGroupArray[guild].processProps[cohort].growth = max(0.0, potential_PB);
 		FunctGroupArray[guild].invertProps->uptakeDL
 				= FunctGroupArray[guild].processProps[cohort].growth
-						* em->PB_DL / (PB * bm->SP_prms[PBguild_id][E3_id]
+						* bm->atEcologyModule->PB_DL / (PB * bm->SP_prms[PBguild_id][E3_id]
 						+ small);
 		FunctGroupArray[guild].invertProps->uptakeDR
 				= FunctGroupArray[guild].processProps[cohort].growth
-						* em->PB_DR / (PB * bm->SP_prms[PBguild_id][E4_id]
+						* bm->atEcologyModule->PB_DR / (PB * bm->SP_prms[PBguild_id][E4_id]
 						+ small);
 		FunctGroupArray[guild].processProps[cohort].mortality = (mL_sp + (1.0
 				- hO_PB) * FunctGroupArray[guild].invertProps->mO) * PB;
@@ -1014,7 +1013,7 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				= FunctGroupArray[guild].invertProps->prodnDR
 						- FunctGroupArray[guild].invertProps->uptakeDR;
 
-		em->tracerFlux[FunctGroupArray[PBguild_id].totNTracers[0]]
+		bm->atEcologyModule->tracerFlux[FunctGroupArray[PBguild_id].totNTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth
 						- FunctGroupArray[guild].processProps[cohort].mortality;
 
@@ -1030,25 +1029,25 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
  *
  *  Relaces the following code:
  *
- *  em->tracerFlux[FunctGroupArray[PBguild_id].totNTracers[0]] += - bm->INVERT_PREYeaten[PBinv_id];
+ *  bm->atEcologyModule->tracerFlux[FunctGroupArray[PBguild_id].totNTracers[0]] += - bm->INVERT_PREYeaten[PBinv_id];
  *  bm->DebugFluxInfo[PBguild_id][loss_id] +=  - bm->INVERT_PREYeaten[PBinv_id];
  *
- *  em->diagFlux[FunctGroupArray[PBguild_id].prodnTracers[0]] = FunctGroupArray[PBguild_id].processProps[cohort].growth;
- *  em->diagFlux[FunctGroupArray[PBguild_id].GrazingTracers[0]] = FunctGroupArray[PBguild_id].invertProps->uptakeDL +
+ *  bm->atEcologyModule->diagFlux[FunctGroupArray[PBguild_id].prodnTracers[0]] = FunctGroupArray[PBguild_id].processProps[cohort].growth;
+ *  bm->atEcologyModule->diagFlux[FunctGroupArray[PBguild_id].GrazingTracers[0]] = FunctGroupArray[PBguild_id].invertProps->uptakeDL +
  *      FunctGroupArray[PBguild_id].invertProps->uptakeDR;
  *
  *****************************************************************************/
 int PelagicBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 		int guild, int cohort) {
-	em->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
+	bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
 			+= -bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
 	bm->DebugFluxInfo[guild][loss_id]
 			+= -bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
-	em->diagFlux[FunctGroupArray[PBguild_id].prodnTracers[0]]
+	bm->atEcologyModule->diagFlux[FunctGroupArray[PBguild_id].prodnTracers[0]]
 			= FunctGroupArray[PBguild_id].processProps[cohort].growth;
-	em->diagFlux[FunctGroupArray[PBguild_id].GrazingTracers[0]]
+	bm->atEcologyModule->diagFlux[FunctGroupArray[PBguild_id].GrazingTracers[0]]
 			= FunctGroupArray[PBguild_id].invertProps->uptakeDL
 					+ FunctGroupArray[PBguild_id].invertProps->uptakeDR;
 
@@ -1138,14 +1137,14 @@ int SedBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 }
 int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 		int cohort) {
-	em->sedFlux[FunctGroupArray[guild].totNTracers[0]]
+	bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]]
 			= FunctGroupArray[guild].processProps[cohort].growth
 					- FunctGroupArray[guild].processProps[cohort].mortality
 					- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
-	if (em->sedFlux[FunctGroupArray[guild].totNTracers[0]] > BBthresh)
-		em->sedFlux[FunctGroupArray[guild].totNTracers[0]]
-				= em->sedFlux[FunctGroupArray[guild].totNTracers[0]] * BBdamp;
+	if (bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] > BBthresh)
+		bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]]
+				= bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] * BBdamp;
 
 	bm->DebugFluxInfo[guild][gain_id]
 			= FunctGroupArray[guild].processProps[cohort].growth;
@@ -1153,14 +1152,14 @@ int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 			= FunctGroupArray[guild].processProps[cohort].mortality
 					+ bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
-	em->diagFlux[FunctGroupArray[BBguild_id].prodnTracers[0]]
+	bm->atEcologyModule->diagFlux[FunctGroupArray[BBguild_id].prodnTracers[0]]
 			= FunctGroupArray[BBguild_id].processProps[cohort].growth;
-	em->diagFlux[FunctGroupArray[BBguild_id].GrazingTracers[0]]
+	bm->atEcologyModule->diagFlux[FunctGroupArray[BBguild_id].GrazingTracers[0]]
 			= FunctGroupArray[BBguild_id].invertProps->uptakeDL
 					+ FunctGroupArray[BBguild_id].invertProps->uptakeDR;
 
 	//    if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-	//        fprintf(llogfp, "SedBactChangeEqn outcomes em->sedFlux[FunctGroupArray[guild].totNTracers[0]] = %.10e\n", em->sedFlux[FunctGroupArray[guild].totNTracers[0]]);
+	//        fprintf(llogfp, "SedBactChangeEqn outcomes bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] = %.10e\n", bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]]);
 	//    }
 }
 
@@ -1170,20 +1169,20 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	double biomass;
 	double eatBiomass;
 	double hO_SP;
-	double DR = em->localTracer[FunctGroupArray[DRguild_id].totNTracers[0]];
+	double DR = bm->atEcologyModule->localTracer[FunctGroupArray[DRguild_id].totNTracers[0]];
 	double area_hab;
 	double NumSp, x_Sp;
-	double BB = em->localSed[FunctGroupArray[BBguild_id].totNTracers[0]];
-	double BD = em->localSed[FunctGroupArray[BDguild_id].totNTracers[0]];
-	double BC = em->localSed[FunctGroupArray[BCguild_id].totNTracers[0]];
+	double BB = bm->atEcologyModule->localSed[FunctGroupArray[BBguild_id].totNTracers[0]];
+	double BD = bm->atEcologyModule->localSed[FunctGroupArray[BDguild_id].totNTracers[0]];
+	double BC = bm->atEcologyModule->localSed[FunctGroupArray[BCguild_id].totNTracers[0]];
 	double Crwd_Effect = 1.0;
-	double O2 = em->localTracer[Oxygen_i];
-	double BO = em->localSed[FunctGroupArray[BOguild_id].totNTracers[0]];
-	double DL = em->localTracer[FunctGroupArray[DLguild_id].totNTracers[0]];
-	double DCsed = em->localSed[FunctGroupArray[DCguild_id].totNTracers[0]];
-	double DLsed = em->localSed[FunctGroupArray[DLguild_id].totNTracers[0]];
-	double DRsed = em->localSed[FunctGroupArray[DRguild_id].totNTracers[0]];
-	double MBsed = em->localSed[FunctGroupArray[MBguild_id].totNTracers[0]];
+	double O2 = bm->atEcologyModule->localTracer[Oxygen_i];
+	double BO = bm->atEcologyModule->localSed[FunctGroupArray[BOguild_id].totNTracers[0]];
+	double DL = bm->atEcologyModule->localTracer[FunctGroupArray[DLguild_id].totNTracers[0]];
+	double DCsed = bm->atEcologyModule->localSed[FunctGroupArray[DCguild_id].totNTracers[0]];
+	double DLsed = bm->atEcologyModule->localSed[FunctGroupArray[DLguild_id].totNTracers[0]];
+	double DRsed = bm->atEcologyModule->localSed[FunctGroupArray[DRguild_id].totNTracers[0]];
+	double MBsed = bm->atEcologyModule->localSed[FunctGroupArray[MBguild_id].totNTracers[0]];
 	double sDLscale = min(1,k_refsDL/(DLsed+small));
 	double sDRscale = 1.0;
 	double sDCscale = 1.0;
@@ -1297,8 +1296,8 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		 **/
 		Invert_Activities(bm, llogfp, guild, guild, cohort, biomass,
 				bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id],
-				bm->SP_prms[guild][E4_id], em->PB_DL, em->PB_DR, em->BB_DL,
-				em->BB_DR, p_PBben, avail_BB * p_BBben, (1.0 - hO_SP)
+				bm->SP_prms[guild][E4_id], bm->atEcologyModule->PB_DL, bm->atEcologyModule->PB_DR, bm->atEcologyModule->BB_DL,
+				bm->atEcologyModule->BB_DR, p_PBben, avail_BB * p_BBben, (1.0 - hO_SP)
 						* FunctGroupArray[guild].invertProps->mO, FDL_benth,
 				DL, DR, DLsed * sDLscale, DRsed, PREYinfo, GRAZEinfo,
 				bm->SP_prms[guild][KDEP_id]);
@@ -1408,27 +1407,27 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	double avail_BB = 0.0, avail_PS = 0.0, avail_DF = 0.0, avail_PL = 0.0;
 	double biomass, eatBiomass;
 	double hO_SP;
-	double BD = em->localSed[FunctGroupArray[BDguild_id].totNTracers[0]];
-	double BC = em->localSed[FunctGroupArray[BCguild_id].totNTracers[0]];
-	double O2 = em->localTracer[Oxygen_i];
-	double BO = em->localSed[FunctGroupArray[BOguild_id].totNTracers[0]];
-	double DL = em->localTracer[FunctGroupArray[DLguild_id].totNTracers[0]];
-	double DR = em->localTracer[FunctGroupArray[DRguild_id].totNTracers[0]];
-	double DCsed = em->localSed[FunctGroupArray[DCguild_id].totNTracers[0]];
-	double DLsed = em->localSed[FunctGroupArray[DLguild_id].totNTracers[0]];
-	double DRsed = em->localSed[FunctGroupArray[DRguild_id].totNTracers[0]];
+	double BD = bm->atEcologyModule->localSed[FunctGroupArray[BDguild_id].totNTracers[0]];
+	double BC = bm->atEcologyModule->localSed[FunctGroupArray[BCguild_id].totNTracers[0]];
+	double O2 = bm->atEcologyModule->localTracer[Oxygen_i];
+	double BO = bm->atEcologyModule->localSed[FunctGroupArray[BOguild_id].totNTracers[0]];
+	double DL = bm->atEcologyModule->localTracer[FunctGroupArray[DLguild_id].totNTracers[0]];
+	double DR = bm->atEcologyModule->localTracer[FunctGroupArray[DRguild_id].totNTracers[0]];
+	double DCsed = bm->atEcologyModule->localSed[FunctGroupArray[DCguild_id].totNTracers[0]];
+	double DLsed = bm->atEcologyModule->localSed[FunctGroupArray[DLguild_id].totNTracers[0]];
+	double DRsed = bm->atEcologyModule->localSed[FunctGroupArray[DRguild_id].totNTracers[0]];
 	double sDLscale = min(1,k_refsDL/(DLsed+small));
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
-	int sp = 0, prey = 0;
-	double PLsed = em->localSed[FunctGroupArray[PLguild_id].totNTracers[0]];
-	double PSsed = em->localSed[FunctGroupArray[PSguild_id].totNTracers[0]];
-	double DFsed = em->localSed[FunctGroupArray[DFguild_id].totNTracers[0]];
-	double MBsed = em->localSed[FunctGroupArray[MBguild_id].totNTracers[0]];
+	int sp, prey = 0;
+	double PLsed = bm->atEcologyModule->localSed[FunctGroupArray[PLguild_id].totNTracers[0]];
+	double PSsed = bm->atEcologyModule->localSed[FunctGroupArray[PSguild_id].totNTracers[0]];
+	double DFsed = bm->atEcologyModule->localSed[FunctGroupArray[DFguild_id].totNTracers[0]];
+	double MBsed = bm->atEcologyModule->localSed[FunctGroupArray[MBguild_id].totNTracers[0]];
 
 	flag_sp = (int) (bm->SP_prms[guild][flag_id]);
-	biomass = em->localEpi[FunctGroupArray[guild].totNTracers[cohort]];
+	biomass = bm->atEcologyModule->localEpi[FunctGroupArray[guild].totNTracers[cohort]];
 	active_sp = (int) (bm->SP_prms[guild][active_id]);
 	predcase_sp = (int) (bm->SP_prms[guild][predcase_id]);
 	if (flag_sp && active_sp) {
@@ -1508,8 +1507,8 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		Invert_Activities(bm, llogfp, guild, guild, cohort, biomass,
 				bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id],
-				bm->SP_prms[guild][E4_id], em->PB_DL, em->PB_DR, em->BB_DL,
-				em->BB_DR, p_PBben, avail_BB * p_BBben, (1.0 - hO_SP)
+				bm->SP_prms[guild][E4_id], bm->atEcologyModule->PB_DL, bm->atEcologyModule->PB_DR, bm->atEcologyModule->BB_DL,
+				bm->atEcologyModule->BB_DR, p_PBben, avail_BB * p_BBben, (1.0 - hO_SP)
 						* FunctGroupArray[guild].invertProps->mO, FDL_benth,
 				DL, DR, DLsed * sDLscale, DRsed, PREYinfo, GRAZEinfo,
 				bm->SP_prms[guild][KDEP_id]);

@@ -1,6 +1,7 @@
 /*********************************************************************************//**
 \file
 \brief C file for running the setup of mangement modelsin south east.
+\ingroup atmanage
 
     File:		atmanagesetup.c
 	Created:	8/8/2004
@@ -246,6 +247,9 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 
     printf ( "Initialise fisheries\n" );
 
+    /* Allocate the management module */
+    allocateManageStruct(bm);
+
 	setupFisheryPrmStrings(bm);
 
     if ( !bm->flag_fisheries_on )
@@ -459,66 +463,6 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     sp = 2*bm->K_num_migout+1;
 	impose_classes = AllocInit1DArrayInt(K_num_impose_classes, 0 );
 
-
- //   /* Arrays - listed in alphabetical order for ease of access */
- //   BoxKeyMap = ( int ** ) i_alloc2d ( 2, ncells );
- //   //CAPchange = (double ***)d_alloc3d(4, CAP_max_num_changes, nfleets);
- //   catchind = AllocInit2DArrayInt( nfleets, nfishedsp, 0);
- //   CatchSum = AllocInit2DArrayDouble ( 3, nimpactsp , 0.0);
- //   checkedbox = ( int * ) i_alloc1d ( bm->nbox );
-
-
- //   //effort_scale = ( double ** ) d_alloc2d ( 4, nfleets );
- //   //Effort_vdistrib = ( double *** ) d_alloc3d ( nfleets, bm->wcnz, bm->nbox );
- //   //EFFORTchange = (double ***)d_alloc3d(4, Effort_max_num_changes, nfleets);
-
- //   flagdropeffort = AllocInit1DArrayInt(nfleets, 0);
- //   FC_hdistrib = AllocInit2DArrayDouble ( nfleets, ncells, 0.0 );
- //   //FFCDR = ( double *** ) d_alloc3d ( ncohorts, nfleets, nimpactsp );
-
- //   //gear_conflict = (double **)d_alloc2d(nfleets, nfleets);
-
-	///* Initialise and allocate impose_classes */
- //   impose_classes = AllocInit1DArrayInt(K_num_impose_classes, 0 );
-	//bm->inQuota = AllocInit2DArrayInt(bm->K_num_impacted_sp, nfleets, 0);
-
- //   //k_cover = (double **)d_alloc2d(ncells, nfleets);
-
- //   //mEff = (double **)d_alloc2d(4, nfleets);
- //   //mFCchange = (double ****)d_alloc4d(3, mFC_max_num_changes, nfleets, nimpactsp);
-
- //   oldFishEndDay = AllocInit1DArrayDouble( nfleets, 0.0);
- //   //origEffort_vdistrib = (double **)d_alloc2d(nfleets, bm->wcnz);
-
- //   p_fishi = AllocInit3DArrayDouble( nfleets, 2, nimpactsp, 0.0 );
- //   p_fish_origi = AllocInit4DArrayDouble(nfleets, 2, nimpactsp, ncells, 0.0);
- //   bm->phased_out = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 1.0 );
- //   //Pchange = (double ***)d_alloc3d(4, P_max_num_changes, nfleets);
- //   bm->POPchange = ( double *** ) d_alloc3d ( 3, POP_max_num_changes, nports );
- //   prev_mult = AllocInit1DArrayDouble(nfleets, 1.0);
-
-
- //   bm->reg_season = ( int * ) i_alloc1d ( bm->K_num_reg );
-
- //   scale_effort = AllocInit1DArrayDouble(nfleets, 0.0);
- //   SEASONAL = AllocInit2DArrayDouble(2, nfleets, 0.0 );
- //   //SELchange = (double ***)d_alloc3d(4, SEL_max_num_changes, nfleets);
- //   //selectivity = (double ***)d_alloc3d(2, nfleets, nimpactsp);
- //   SP_of_Concerni = ( int * ) i_alloc1d ( nimpactsp );
- //   SWEPTchange = AllocInit3DArrayDouble( 4, SWEPT_max_num_changes, nfleets, 0.0);
-
- //   TACchange = ( double **** ) d_alloc4d ( 3, TAC_max_num_changes, nfleets, nimpactsp );
-
- //   /* Create basket quota management arrays */
- //   bm->sp_basket = AllocInit2DArrayInt( nbasket,nimpactsp, Not_fished_id );
- //   bm->BiTACamt = AllocInit4DArrayDouble ( 6, 2, nfleets, nfishedtacsp , 0.0);
- //   //bm->BiTAC_sp = (double ****)d_alloc4d(2, bm->K_num_impacted_sp, totalreg_id+1, 6);
- //   bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, nfishedtacsp, 0.0 );
- //   bm->TAC_over = AllocInit3DArrayInt( nbasket, nfleets, nfishedtacsp, 0);
- //   bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
- //   bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_fishedtac_sp, 0.0 );
- //   bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
- //   bm->TotCumBiCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
 
     /* Set indices of all tracers and variables */
     InitialiseFCArrays ( bm );
@@ -2075,7 +2019,6 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 
 	for(i = 0; i < tot_fisheries_prms; i++)
 	{
-		//EconIndicatorInputNames[i] = "";
 		sprintf(fisheryPrmStrings[i], "%s", "");
 	}
 
@@ -2861,8 +2804,8 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     /* Fishing coverage changes */
     /* Changes in human population size for each port */
     counter = bm->K_num_ports;
-    readkeyprm_darray_checked ( infile, no_checking, ports_popchange, &ports_popchangei, &counter, bm->K_num_ports );
-    readkeyprm_darray_checked ( infile, integer_check, ports_popnumchange, &ports_popnumchangei, &counter, bm->K_num_ports );
+    //readkeyprm_darray_checked ( infile, no_checking, ports_popchange, &ports_popchangei, &counter, bm->K_num_ports );
+   // readkeyprm_darray_checked ( infile, integer_check, ports_popnumchange, &ports_popnumchangei, &counter, bm->K_num_ports );
 
     printf ( "****" );
     fflush ( stdout );
@@ -2942,7 +2885,7 @@ void freeFishery ( MSEBoxModel *bm )
 {
     if ( !bm->flag_fisheries_on )
     {
-        /* If not using fishing don't bother with any of theese arrays */
+        /* If not using fishing don't bother with any of these arrays */
         return;
     }
 
@@ -2950,6 +2893,7 @@ void freeFishery ( MSEBoxModel *bm )
 
     i_free2d ( BoxKeyMap );
     i_free1d ( MPAKeyMap );
+    d_free3d (CAPchange);
     i_free2d ( catchind );
     d_free2d ( CatchSum );
     d_free1d ( DistPeak );
@@ -2982,7 +2926,14 @@ void freeFishery ( MSEBoxModel *bm )
     i_free1d ( bm->GUILDtoSP );
     i_free1d ( bm->reg_season );
     d_free2d ( FC_case );
+    c_free2d(fisheryPrmStrings);
+    d_free2d(bm->TripCatch);
 
+    /** Free the fisheries time series memory */
+    tsFisheryTSFree(bm->tsResid, bm->ntsResid);
+
+    /* Free the management module */
+    freeManageStruct(bm);
     return;
 }
 

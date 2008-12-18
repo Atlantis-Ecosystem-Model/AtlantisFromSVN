@@ -6,7 +6,7 @@ OBJECTS = atbioirrig.o atbioturb.o atboundary.o atdecay.o atdeposition.o \
 	atprofile.o atreadbm.o atsaturation.o atsedprops.o atsettle.o \
 	atsourcesink.o atsummaryIO.o atsuspension.o attempsalt.o \
 	attracerIO.o attransport.o atvdiff.o atvertgeom.o atvmix.o \
-	athdiff.o
+	athdiff.o atPhysicsModule.o
 
 SOURCES = $(OBJECTS:.o=.c)
 

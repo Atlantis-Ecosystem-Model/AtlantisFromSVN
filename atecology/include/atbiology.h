@@ -249,7 +249,7 @@ void  Fish_respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, dou
 void  Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
                                int totaldeep, int nz, FILE *llogfp);
 
-void  Vertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, int maxdeep, int totaldeep, int nz,
+void  Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz,
                              FILE *llogfp);
 
 void  Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availcatch,
@@ -282,3 +282,6 @@ FILE * initVBiomFileReg(MSEBoxModel *bm);
 FILE * initYOYFile(MSEBoxModel *bm);
 FILE * initSSBFile(MSEBoxModel *bm);
 
+
+void allocateEcologyStruct(MSEBoxModel *bm);
+void freeEcologyStruct(MSEBoxModel *bm);

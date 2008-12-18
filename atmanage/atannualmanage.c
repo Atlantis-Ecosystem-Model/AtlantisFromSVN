@@ -1,5 +1,6 @@
 /**********************************************************************************//**
 \file Functions that are performed annually.
+\ingroup atmanage
 
    File:	atannualmanage.c
    Author:	Beth Fulton
@@ -30,6 +31,7 @@
 			26-05-2008 Bec Gorton
 				Changed all references from bm->VERTind to the tracer arrays associated with
 				each functional group.
+
 
 ******************************************************************************************/
 

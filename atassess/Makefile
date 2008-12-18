@@ -2,7 +2,7 @@ include ../Makefile.inc
 OBJECTS = atclassical.o atindices.o atsample.o atsurvey.o \
 	atassessprmIO.o atdatareading.o atmemory.o atsamplesetup.o \
 	atwriting.o atattribute.o atdiet.o atnetwork.o atsolve.o  \
-	outputAssessArrays.o
+	outputAssessArrays.o atAssessStructure.o
 	
 SOURCES = $(OBJECTS:.o=.c)
 
