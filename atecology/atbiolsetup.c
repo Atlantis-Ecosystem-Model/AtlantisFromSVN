@@ -303,6 +303,16 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	numfstatvar = bm->nfstat;
 
 	printf("Initialise biology\n");
+
+	// Allocate the arrays.
+	AllocateArrays(bm);
+
+	// Set up the parameter string array.
+	// This is used to find parameters in the input file.
+
+	setupParamStrings();
+
+
 	initialiseSpeciesParams(bm, llogfp);
 
 	allocateEcologyStruct(bm);
@@ -1438,7 +1448,7 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 		if(verbose > 1)
 			fprintf(llogfp, "Found %s, %d\n", Varname[id].name, id);
 
-		printf( "Found %s, %d\n", Varname[id].name, id);
+		//printf( "Found %s, %d\n", Varname[id].name, id);
 
 		Fluxflag[id] = trnamelist[ij].Flux;
 		Tolflag[id]  = trnamelist[ij].Tol;
@@ -2887,14 +2897,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	int guild;
 	char	str[100];
 
-	// Allocate the arrays.
-	AllocateArrays(bm);
-
-	// Set up the parameter string array.
-	// This is used to find parameters in the input file.
-
-	setupParamStrings();
-
+	
 	ecol_setUpTagStruct();
 
 	// Open the file.

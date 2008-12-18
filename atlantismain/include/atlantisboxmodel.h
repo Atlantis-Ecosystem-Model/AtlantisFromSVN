@@ -124,7 +124,7 @@
 
 
 #include <atLinkModule.h>
-#include <atAssessStructure.h>
+#include <atAssessModule.h>
 #include <atPhysicsModule.h>
 #include <atManageModule.h>
 #include <atecologyModule.h>

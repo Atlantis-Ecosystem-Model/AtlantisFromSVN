@@ -75,7 +75,7 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KDENR",					"^KDENR_([FSRW]|PIN)");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_REC_STOCK",				"^recSTOCK_");
 
-	//Species parameters
+	// Species parameters
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FUNCTIONAL",				"^flag(j[A-Z]{3}|[A-Z]{2,3})$");
     at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PREFERRED_LOCATION_TREND",		"^flagdem");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PLANKTIVORE",				"^flagplankfish");

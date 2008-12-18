@@ -101,12 +101,12 @@ void initPhysics(MSEBoxModel *bm)
 	char *eddy_S3 = "eddy_S3";
 	char *eddy_S4 = "eddy_S4";
 
-	/* Create the physics module structure */
-	allocatePhysicsModule(bm);
-
 	/* Create local vectors */
 	double *bnd_type = d_alloc1d(bm->nbox);
 	double *eddy_S = d_alloc1d(bm->nbox);
+
+	/* Create the physics module structure */
+	allocatePhysicsModule(bm);
 
     /* Check that routine is only called once */
     if( called )
