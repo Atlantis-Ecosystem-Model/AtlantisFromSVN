@@ -9,6 +9,8 @@
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
+
+
 /**
  * register_namespaces:
  * @xpathCtx:		the pointer to an XPath context.
@@ -166,4 +168,18 @@ void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment)
 			}
 		}
 	}
+}
+
+void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr)
+{
+	xmlXPathObjectPtr node;
+	
+	node = execute_xpath_expression(doc, xpath, NULL);
+
+	/* If the parent node is not NULL we can just create the new node and add to the parent */
+	if(node == NULL)
+		quit("%s node not found in XML\n", xpath);
+
+	if(node->nodesetval->nodeNr > 0)
+		xmlNodeSetContent(node->nodesetval->nodeTab[0], valueStr);
 }

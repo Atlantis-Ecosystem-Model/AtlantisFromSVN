@@ -345,6 +345,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	sprintf(convertedFileName, "con_%s", biologyfile);
 	sprintf(convertedXMLFileName, "Biology.xml");
 
+	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
 
 	convertBiolToXML(bm, biologyfile, convertedXMLFileName);
 	quit("");

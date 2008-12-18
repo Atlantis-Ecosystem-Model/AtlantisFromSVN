@@ -9,3 +9,5 @@ void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment);
 
 xmlXPathObjectPtr
 execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList);
+
+void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr);

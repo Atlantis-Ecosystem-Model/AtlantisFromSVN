@@ -1405,7 +1405,6 @@ void modelshutdown(MSEBoxModel *bm) {
 	i_free2d(bm->checkedalready);
 	free2d(dvol);
 	free3d(dtr);
-	i_free1d(bm->nsboxes);
 
 	/* Free memory allocated for model variable info */
 	printf("Freeing model variables\n");
@@ -1421,7 +1420,10 @@ void modelshutdown(MSEBoxModel *bm) {
 	freeMSEBoxModelGeom(bm);
 
 	/* Free library specific arrays */
-	freeAssess(bm);
+	if( do_assess ){
+    	i_free1d(bm->nsboxes);
+		freeAssess(bm);
+	}
 	freeEcology(bm);
 	freeEconomic(bm);
 	freeFishery(bm);
@@ -1568,20 +1570,22 @@ void modelshutdown(MSEBoxModel *bm) {
 	/* Free economic arrays */
 	printf("Freeing economics arrays\n");
 
-	d_free5d(bm->BlackBook);
-	free4d(bm->BoxAlloc);
-	free3d(bm->ECON_INDprms);
-	d_free5d(bm->ECONexprice);
-	free4d(bm->EffortSchedule);
-	free4d(bm->MargProfit);
-	free4d(bm->MargRent);
-	free4d(bm->MonthAlloc);
-	free4d(bm->QuotaAlloc);
-	d_free5d(bm->SpatialBlackBook);
-	free4d(bm->SpatialCPUE);
-	i_free3d(bm->SUBFISHERYtarget);
-	free3d(bm->SUBFLEET_ECONprms);
-	i_free2d(bm->Trades);
+	if(do_economics){
+		d_free5d(bm->BlackBook);
+		free4d(bm->BoxAlloc);
+		free3d(bm->ECON_INDprms);
+		d_free5d(bm->ECONexprice);
+		free4d(bm->EffortSchedule);
+		free4d(bm->MargProfit);
+		free4d(bm->MargRent);
+		free4d(bm->MonthAlloc);
+		free4d(bm->QuotaAlloc);
+		d_free5d(bm->SpatialBlackBook);
+		free4d(bm->SpatialCPUE);
+		i_free3d(bm->SUBFISHERYtarget);
+		free3d(bm->SUBFLEET_ECONprms);
+		i_free2d(bm->Trades);
+	}
 
 	/* Free assessment arrays */
 	printf("Freeing assessment arrays\n");
