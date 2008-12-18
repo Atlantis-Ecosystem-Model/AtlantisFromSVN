@@ -1,26 +1,27 @@
 /**************************************************************************//**
 \file
 \brief  Routine to calculate effects indices
+\ingroup atassess
 
     File:           atindices.c
-    
+
     Created:        8/8/2004
-    
+
     Author:         Beth Fulton
-    
+
     Purpose:        Routine to calculate effects indices
 					Modified from general bay version of sampling model
 
     Arguments:      bm    - Pointer to box model.
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 Created from southeast indices.c
 
 					11/9/2004 Removed indicators not required in MSE studies
 
 					7/10/2004 Added arrays and strong vectors additional bioloigcal groups
-					(PWN, BFF, BML, FBP, FDE, FDF, FVB, SHR, SSK, REP, SP, WDG). 
+					(PWN, BFF, BML, FBP, FDE, FDF, FVB, SHR, SSK, REP, SP, WDG).
 
 					22/10/2004 Replaced K_num_tot with K_num_tot_assess
 
@@ -52,7 +53,7 @@ For annual sampling size structure as index of true size structure - use size st
 	/* Initialise globals and bm->nfzones entries for index arrays */
 	InitGlobalsAndArrays(bm);
 
-	/* Calculate Indices */	
+	/* Calculate Indices */
 	for(z=0; z<bm->nfzones+1; z++){
 		/* Network based indices */
 		fprintf(stderr, "Calculating network indices for zone: %d\n", z);
@@ -95,7 +96,7 @@ void DietIndices(MSEBoxModel *bm)
 	if( verbose )
 		fprintf(stderr,"Calculating omnivory\n");
 
-	/* Calculate Indices */	
+	/* Calculate Indices */
 	CalcOI(bm,TL,inshorediet,offshorediet,totareadiet);
 
 	return;
@@ -131,7 +132,7 @@ void CalcDiscards(MSEBoxModel *bm, int z, int id)
 
 	/* For bay as a whole */
 	if(z == (bm->nfzones-1))
-		disrate[z+1] = bm->globaldiscards / (bm->globalcatches + TINY);	
+		disrate[z+1] = bm->globaldiscards / (bm->globalcatches + TINY);
 
 	return;
 }
@@ -139,9 +140,9 @@ void CalcDiscards(MSEBoxModel *bm, int z, int id)
 
 void CalcPBR(MSEBoxModel *bm, int z, int id, FILE *ofp)
 /* This calculates the discards Potential Biological Removals (PBR)
-Note: Using mammal method for all vertebrates, with recommended parameter 
+Note: Using mammal method for all vertebrates, with recommended parameter
 settings from Wade 1998. Only done for vertebrates and cephalopods
-For purposes of Nmin calculation the population at first data point 
+For purposes of Nmin calculation the population at first data point
 is taken as N (also summed across the entire bay)
 Also using average weight of each cephalopod = 1kg (1000g)
 */
@@ -219,7 +220,7 @@ size of the animals caught.
 	maxlngth = 0;
 	for(i=0; i<bm->K_num_vert_sp; i++)
 		maxlngth += (stockinfo[stotcatch_id][i][z][id] / (zonearea[z] + TINY)) * limaxi[i] / (totcatch + TINY);
-	
+
 	for(i=0; i<bm->K_num_invfished; i++){ // Targeted invertebrates only
 		sp = i + CEPguild_id;
 		if(sp > ZLguild_id)
@@ -243,7 +244,7 @@ size of the animals caught.
 			for(j=0; j<bm->K_num_size; j++){
 				prop = individVERTinfo[icatchnums_id][j][i][z][id];
  				wgt = individVERTinfo[iweight_id][j][i][z][id];
-				
+
 				if(prop > 0)
 					maxwgt = wgt;
 				lmax = GetLength(wgt,i);
@@ -261,7 +262,7 @@ size of the animals caught.
 
 		maxlngth =+ (invstockinfo[fcatch_id][i][z][id] / (zonearea[z] + TINY)) * limaxi[sp] / (totcatch + TINY);
 	}
-		
+
 	max_lngth[z][1] = maxlngth + maxlngth1;
 	max_lngth[z][2] = maxlngth + maxlngth2;
 
@@ -282,7 +283,7 @@ size of the animals caught.
 void CalcSizeMatureAndCondn(MSEBoxModel *bm, int z, int id, FILE *ofp)
 /*
 Calculate size at maturity indicator for each vertebrate group
-also calculates average condition (reserve:total weight ratio) 
+also calculates average condition (reserve:total weight ratio)
 for each vertebrate group
 */
 {
@@ -301,7 +302,7 @@ for each vertebrate group
 			for(k=0; k<bm->K_num_size; k++){
 				coefft = agelengthkey[k][j][indx][z][id];
 				step1 += coefft;
-			}			
+			}
 			for(k=0; k<bm->K_num_size; k++){
 				/* Size mature */
 				wgt = individVERTinfo[iweight_id][k][indx][z][id];
@@ -312,8 +313,8 @@ for each vertebrate group
 				else
 					step2 = 0.0;
 				/* Condition factor */
-				stepA += individVERTinfo[icondn_id][k][indx][z][id] 
-					* individVERTinfo[istocknums_id][k][indx][z][id];				
+				stepA += individVERTinfo[icondn_id][k][indx][z][id]
+					* individVERTinfo[istocknums_id][k][indx][z][id];
 			}
 		} else {
 			for(k=0; k<3; k++){
@@ -322,7 +323,7 @@ for each vertebrate group
 				lngth = GetLength(wgt,indx);
 				step2 += lngth;
 				/* Condition factor */
-				stepA += individVERTinfo[icondn_id][k][indx][z][id] 
+				stepA += individVERTinfo[icondn_id][k][indx][z][id]
 					* individVERTinfo[istocknums_id][k][indx][z][id];
 			}
 		}
@@ -334,7 +335,7 @@ for each vertebrate group
 }
 
 void CalcSizeSpectra(MSEBoxModel *bm, int z, int id)
-/* This calculates the 	size spectra 
+/* This calculates the 	size spectra
 Assumes setup of pelbin of
 pelbin[0][type] = Bacteria (biomass only)
 pelbin[1][type] = Phytoplankton (biomass only)
@@ -386,7 +387,7 @@ sedbin[3] = Macrophytes
 	int j = 0, k = 0, bin = 0, sizeclass = 0, nextbin = 0, bincount = 0, startbin = 0,
 		sp = 0, nbin = 0, nbinbig = 0, nbinleft = 0, staysmall = 0, staybig = 0,
 		sizeclasstransit = 0, nextbinB = 0, startbinbig = 0;
-	double wgt = 0, prop_bin = 0, binbita = 0, numbin = 0, numbinB = 0, prop_binB = 0, 
+	double wgt = 0, prop_bin = 0, binbita = 0, numbin = 0, numbinB = 0, prop_binB = 0,
 		biK_num_sizeleft = 0, binsze = 0;
 	int pelbinbird = bm->K_num_pelbin-4;
 	int pelbinbig = bm->K_num_pelbin-11;
@@ -401,7 +402,7 @@ sedbin[3] = Macrophytes
 	sp = PBinv_id;
 	pelbin[0][0][z] += samplebiom[sp][z][id];
 	pelbin[0][1][z] += samplebiom[sp][z][id] / (avginvsze[sp] + TINY);
-	
+
 	for(sp=PLinv_id; sp<ZSinv_id; sp++){
 		pelbin[1][0][z] += samplebiom[sp][z][id];
 		pelbin[1][1][z] += samplebiom[sp][z][id] / (avginvsze[sp] + TINY);
@@ -410,16 +411,16 @@ sedbin[3] = Macrophytes
 	sp = PSinv_id;
 	pelbin[2][0][z] += samplebiom[sp][z][id];
 	pelbin[2][1][z] += samplebiom[sp][z][id] / (avginvsze[sp] + TINY);
-	
+
 	for(sp=ZMinv_id; sp<ZGinv_id; sp++){
 		pelbin[3][0][z] += samplebiom[sp][z][id];
 		pelbin[3][1][z] += samplebiom[sp][z][id] / (avginvsze[sp] + TINY);
 	}
-	
+
 	sp = ZGinv_id;
 	pelbin[4][0][z] += samplebiom[sp][z][id];
 	pelbin[4][1][z] += samplebiom[sp][z][id] / (avginvsze[sp] + TINY);
-	
+
 	sp = CEPinv_id;
 	for(j=5; j<7; j++){
 		if(j == 5)
@@ -433,9 +434,9 @@ sedbin[3] = Macrophytes
 	sp = PWNinv_id;
 	pelbin[5][0][z] += samplebiom[sp][z][id];
 	pelbin[5][1][z] += samplebiom[sp][z][id] / (avginvsze[sp] + TINY);
-	
+
 	/* Vertebrates - FIX ---- due to lack of time had to hardwire assumption that
-	biomass bins = multiple of size bins (or vice versa). If they don't fit 
+	biomass bins = multiple of size bins (or vice versa). If they don't fit
 	so smoothly it currently dumps, but may want to put thought into fixing
 	this */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
@@ -467,7 +468,7 @@ sedbin[3] = Macrophytes
 				staysmall = 1;
 				if(lwprm[2][sp] * (bm->K_num_size-1) > 210.0)
 					staysmall = 0;
-			} else { 
+			} else {
 				startbin = (int)(floor((lwprm[3][sp] - 200.0) / 50.0)) + pelbinbig;
 				numbin = lwprm[2][sp] / 50.0;
 				staybig = 1;
@@ -479,7 +480,7 @@ sedbin[3] = Macrophytes
 				prop_bin = 1.0;
 			}
 			nbin = (int)(numbin);
-									
+
 			/* If all within either the 10cm or 50cm bins without overlapping the transition */
 			if(staysmall || staybig){
 				for(sizeclass=0; sizeclass<bm->K_num_size; sizeclass++);{
@@ -491,7 +492,7 @@ sedbin[3] = Macrophytes
 						if(bincount > pelbinbird - 1)
 							bincount = pelbinbird - 1;
 						pelbin[bincount][0][z] += prop_bin * individVERTinfo[ibiomass_id][sizeclass][sp][z][id];
-						pelbin[bincount][1][z] += prop_bin * individVERTinfo[istocknums_id][sizeclass][sp][z][id] 
+						pelbin[bincount][1][z] += prop_bin * individVERTinfo[istocknums_id][sizeclass][sp][z][id]
 								* stockinfo[sstocknums_id][sp][z][id];
 					}
 				}
@@ -508,7 +509,7 @@ sedbin[3] = Macrophytes
 				sizeclasstransit = 0;
 				for(sizeclass=0; sizeclass<bm->K_num_size-1; sizeclass++);{
 					nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclass * numbin));  // 4 is the number of plankton bins
-					nextbinB = (int)floor(ROUNDGUARD + (4 + startbin + (sizeclass+1) * numbin));  
+					nextbinB = (int)floor(ROUNDGUARD + (4 + startbin + (sizeclass+1) * numbin));
 					if(nextbin <= pelbinbig && nextbinB > pelbinbig){
 						sizeclasstransit = sizeclass;
 						break;
@@ -517,20 +518,20 @@ sedbin[3] = Macrophytes
 
 				/* All 10cm cases */
 				for(sizeclass=0; sizeclass<sizeclasstransit; sizeclass++);{
-					nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclass * numbin));  
+					nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclass * numbin));
 					for(k=0; k<nbin; k++){
 						bincount = nextbin + k;
 						if(bincount > pelbinbird - 1)
 							bincount = pelbinbird - 1;
 						pelbin[bincount][0][z] += prop_bin * individVERTinfo[ibiomass_id][sizeclass][sp][z][id];
-						pelbin[bincount][1][z] += prop_bin * individVERTinfo[istocknums_id][sizeclass][sp][z][id] 
+						pelbin[bincount][1][z] += prop_bin * individVERTinfo[istocknums_id][sizeclass][sp][z][id]
 								* stockinfo[sstocknums_id][sp][z][id];
 					}
 				}
-				
-				
+
+
 				/* Transition case */
-				nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclasstransit * numbin));  
+				nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclasstransit * numbin));
 				for(k=0; k<nbin; k++){
 					bincount = nextbin + k;
 					if(bincount > pelbinbig){
@@ -539,7 +540,7 @@ sedbin[3] = Macrophytes
 						break;
 					}
 					pelbin[bincount][0][z] += prop_bin * individVERTinfo[ibiomass_id][sizeclasstransit][sp][z][id];
-					pelbin[bincount][1][z] += prop_bin * individVERTinfo[istocknums_id][sizeclasstransit][sp][z][id] 
+					pelbin[bincount][1][z] += prop_bin * individVERTinfo[istocknums_id][sizeclasstransit][sp][z][id]
 							* stockinfo[sstocknums_id][sp][z][id];
 				}
 				biK_num_sizeleft = numbin * nbinleft / (nbin  + TINY);
@@ -556,28 +557,28 @@ sedbin[3] = Macrophytes
 					if(startbinbig > pelbinbird - 1)
 						bincount = pelbinbird - 1;
 					pelbin[bincount][0][z] += prop_bin * individVERTinfo[ibiomass_id][sizeclasstransit][sp][z][id];
-					pelbin[bincount][1][z] += prop_bin * individVERTinfo[istocknums_id][sizeclasstransit][sp][z][id] 
+					pelbin[bincount][1][z] += prop_bin * individVERTinfo[istocknums_id][sizeclasstransit][sp][z][id]
 							* stockinfo[sstocknums_id][sp][z][id];
 				}
 				startbinbig = bincount;
-				
+
 				/* All 50cm cases */
 				for(sizeclass=sizeclasstransit+1; sizeclass<bm->K_num_size; sizeclass++);{
-					nextbin = (int)floor(ROUNDGUARD + (4 + startbinbig + sizeclass * numbinB));  
+					nextbin = (int)floor(ROUNDGUARD + (4 + startbinbig + sizeclass * numbinB));
 					for(k=0; k<nbinbig; k++){
 						bincount = nextbin + k;
 						if(bincount > pelbinbird - 1)
 							bincount = pelbinbird - 1;
 						pelbin[bincount][0][z] += prop_binB * individVERTinfo[ibiomass_id][sizeclass][sp][z][id];
-						pelbin[bincount][1][z] += prop_binB * individVERTinfo[istocknums_id][sizeclass][sp][z][id] 
+						pelbin[bincount][1][z] += prop_binB * individVERTinfo[istocknums_id][sizeclass][sp][z][id]
 								* stockinfo[sstocknums_id][sp][z][id];
 					}
 				}
 			}
 		}
-			
+
 	}
-	
+
 	for(bin=0; bin<bm->K_num_pelbin; bin++)
 		for(j=0; j<2; j++)
 			pelbin[bin][j][bm->nfzones] += pelbin[bin][j][z];
@@ -599,7 +600,7 @@ sedbin[3] = Macrophytes
 }
 
 void CalcABC(MSEBoxModel *bm, int z, int id)
-/* This calculates the ABC curves 
+/* This calculates the ABC curves
 Note: omitting benthic primary producers and bacteria (so K_num_live = K_num_vert_sp + MAinv_id)
 assumes:
 nums[id][trait] where id is from setConstantID() in datareading.c
@@ -611,7 +612,7 @@ nums[rank][1] = biomass;
 {
 	int j = 0, chrt = 0, rank = 0;
 	// Total number of vertebrate groups + all invertebrate groups of interest in each case
-	int counter = bm->K_num_macrofauna - bm->K_num_bacteria; 
+	int counter = bm->K_num_macrofauna - bm->K_num_bacteria;
 	int counterB = bm->K_num_macrofauna - bm->K_num_microfauna;
 
 	/* Intialise arrays for local use */
@@ -633,7 +634,7 @@ nums[rank][1] = biomass;
 		nums[j][0] = stockinfo[sstocknums_id][j][z][id] / (zonearea[z] + TINY);
 		nums[j][1] = stockinfo[sbiomass_id][j][z][id] / (zonearea[z] + TINY);
 	}
-	
+
 	for(j=0; j<counter; j++)
 		for(chrt=0; chrt<2; chrt++)
 			globalnums[j][chrt][0] += nums[j][chrt];
@@ -654,7 +655,7 @@ nums[rank][1] = biomass;
 	/* Update final ranked values */
 	for(j=0; j<counter; j++)
 		endnums[numsort[j]][0][z] = nums[j][0];
-			
+
 	/* Now for biomass */
 	for(j=0; j<counter; j++)
 		numsort[j] = 0;
@@ -688,11 +689,11 @@ nums[rank][1] = biomass;
 		nums[j][0] = stockinfo[sstocknums_id][j][z][id] / (zonearea[z] + TINY);
 		nums[j][1] = stockinfo[sbiomass_id][j][z][id] / (zonearea[z] + TINY);
 	}
-	
+
 	for(j=0; j<counter; j++)
 		for(chrt=0; chrt<2; chrt++)
 			globalnums[j][chrt][1] += nums[j][chrt];
-	
+
 	/* Sort into descending order */
 	for(j=0; j<counter; j++)
 		numsort[j] = 0;
@@ -753,7 +754,7 @@ nums[rank][1] = biomass;
 		/* Update final ranked values */
 		for(j=0; j<counter; j++)
 			endnums[numsort[j]][1][bm->nfzones] = globalnums[j][1][0];
-		
+
 		/* Wihout microfauna sort into descending order */
 		for(j=0; j<counter; j++)
 			numsort[j] = 0;
@@ -822,10 +823,10 @@ Note: omitting bacteria and microphytobenthos from infauna
 }
 
 void CalcReprodSuccess(MSEBoxModel *bm, int z, int id, FILE *ofp)
-/* This calculates the reproductive success 
+/* This calculates the reproductive success
 As a proxy for now using age 1 / age 0 for birds
 For mammals use age mature / age 0 as well as age weaned / age 0
-fledge assumes x < bm->K_num_charis: 
+fledge assumes x < bm->K_num_charis:
 fledge[x][zone] = proportion reaching maturity
 fledge[2x][zone] = proportion reaching weaning
 */
@@ -853,10 +854,10 @@ fledge[2x][zone] = proportion reaching weaning
 					for(jj=0; jj<matage; jj++){
 						scalarsum = 0;
 						for(k=0; k<bm->K_num_size; k++){
-							newnums = stockinfo[sstocknums_id][sp][z][id] 
-								* individVERTinfo[istocknums_id][k][sp][z][id] 
+							newnums = stockinfo[sstocknums_id][sp][z][id]
+								* individVERTinfo[istocknums_id][k][sp][z][id]
 								* agelengthkey[k][jj][sp][z][id];
-							scalarsum += individVERTinfo[istocknums_id][k][sp][z][id] 
+							scalarsum += individVERTinfo[istocknums_id][k][sp][z][id]
 								* agelengthkey[k][jj][sp][z][id];
 							step1 += newnums;
 						}
@@ -871,11 +872,11 @@ fledge[2x][zone] = proportion reaching weaning
 				step3 = step2;
 			} else {
 				step2 = 0.0;
-				chrt = (int)(bm->SP_prms[sp][age_mat_id] * bm->SP_prms[sp][AgeClassSize_id] - 1);			
+				chrt = (int)(bm->SP_prms[sp][age_mat_id] * bm->SP_prms[sp][AgeClassSize_id] - 1);
 				if(chrt > bm->maxage)
 					chrt = bm->maxage;
 				for(k=0; k<bm->K_num_size; k++){
-					newnums = stockinfo[sstocknums_id][sp][z][id] 
+					newnums = stockinfo[sstocknums_id][sp][z][id]
 						* individVERTinfo[istocknums_id][k][sp][z][id]
 						* agelengthkey[k][chrt][sp][z][id];
 					step2 += newnums;
@@ -884,13 +885,13 @@ fledge[2x][zone] = proportion reaching weaning
 				step3 = 0.0;
 				chrt = 2;
 				for(k=0; k<bm->K_num_size; k++){
-					newnums = stockinfo[sstocknums_id][sp][z][id] 
+					newnums = stockinfo[sstocknums_id][sp][z][id]
 						* individVERTinfo[istocknums_id][k][sp][z][id]
 						* agelengthkey[k][chrt][sp][z][id];
 					step3 += newnums;
 				}
 			}
-		
+
 			fledge[charindx][z] = step2 / (step1 + TINY);
 			fledge[charindx+bm->K_num_charis][z] = step3 / (step1 + TINY);
 			globalfledge[0][j] += step1;
@@ -926,12 +927,12 @@ void CalcMonbet(MSEBoxModel *bm, int z, int id)
 	monbet[1][z] = samplephys[5][z][id];
 	monbet[0][bm->nfzones] += sampleprocess[2][z][id] * (zonearea[z] / (bm->totarea + TINY));
 	monbet[1][bm->nfzones] += samplephys[5][z][id] * (zonearea[z] / (bm->totarea + TINY));
-	
+
 	return;
 }
 
 void CalcPDratio(MSEBoxModel *bm, int z, int id)
-/* This calculates P:D and PS:ZP 
+/* This calculates P:D and PS:ZP
 These are ratios of differing function groups in the fish community
 P:D = pelagic fish : demersal fish
 1st PS:ZP = piscivorous fish : planktivorous fish (not counting demersal fish as piscivorous fish)
@@ -940,7 +941,7 @@ P:D = pelagic fish : demersal fish
 {
 	int sp = 0;
 	double step1 = 0, step2 = 0;
-	
+
 	step1 = 0.0;
 	step2 = 0.0;
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
@@ -968,7 +969,7 @@ P:D = pelagic fish : demersal fish
 				step2 += stockinfo[sbiomass_id][sp][z][id];
 		}
 	}
-	
+
 	pd[1][z] = step1 / (step2 + TINY);
 	globalpd[0][1] += step1;
 	globalpd[1][1] += step2;
@@ -1015,7 +1016,7 @@ P:D = pelagic fish : demersal fish
 				step2 += stockinfo[stotcatch_id][sp][z][id];
 		}
 	}
-	
+
 	pdcat[1][z] = step1 / (step2 + TINY);
 	globalpd[0][4] += step1;
 	globalpd[1][4] += step2;
@@ -1047,7 +1048,7 @@ P:D = pelagic fish : demersal fish
 }
 
 void CalcNppb(MSEBoxModel *bm, int z, int id)
-/* This calculates NPP/B 
+/* This calculates NPP/B
 Net primary production / totbiomass (omitting detritus)
 */
 {
@@ -1071,8 +1072,8 @@ Net primary production / totbiomass (omitting detritus)
 		stepvert += stockinfo[sbiomass_id][j][z][id] / (zonearea[z] + TINY);
 		step2 += stockinfo[sbiomass_id][j][z][id] / (zonearea[z] + TINY);
 	}
-	
-	nppb[z] = step1 / (step2 + TINY);	
+
+	nppb[z] = step1 / (step2 + TINY);
 	bm->globalstep1 += step1;
 	bm->globalstep2 += step2;
 
@@ -1086,7 +1087,7 @@ Net primary production / totbiomass (omitting detritus)
 
 	/* For bay as a whole */
 	if(z == (bm->nfzones-1)){
-		nppb[z+1] = bm->globalstep1 / (bm->globalstep2 + TINY);	
+		nppb[z+1] = bm->globalstep1 / (bm->globalstep2 + TINY);
 	}
 
 	return;
@@ -1113,7 +1114,7 @@ void CalcCV(MSEBoxModel *bm, int z)
 	}
 
 	return;
-		
+
 }
 
 void CalcAvgtl(MSEBoxModel *bm, double **tl, int id, FILE *ofp)
@@ -1129,7 +1130,7 @@ avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level f
 */
 {
 	int z = 0, j = 0, bb = 0, b = 0, a = 0, sp = 0, indx = 0;
-	double catches = 0, sample = 0, d = 0, biom = 0, totcatch = 0, totbiom = 0,	catchesST = 0, biomST = 0, 
+	double catches = 0, sample = 0, d = 0, biom = 0, totcatch = 0, totbiom = 0,	catchesST = 0, biomST = 0,
 		totcatchA = 0, totcatchAST = 0, biomA = 0, biomAST = 0;
 
 	if(bm->dt == bm->tassessstart){
@@ -1152,9 +1153,9 @@ avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level f
 		/* Inshore contribution */
 		if(d < bm->cdz)
 			a = 0;
-		else 
+		else
 			a = 1;
-		
+
 		/* Vertebrates */
 		catches = 0.0;
 		catchesST = 0.0;
@@ -1174,7 +1175,7 @@ avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level f
 			/* Overall case */
 			totcatchA += stockinfo[stotcatch_id][sp][z][id] * sample * tl[2][indx] / (zonearea[z] + TINY);
 			totcatchAST += stockinfo[stotcatch_id][sp][z][id] * sample * tl[5][indx] / (zonearea[z] + TINY);
-		}		
+		}
 
 		avgtl[4][z] += catches * samplearea[bb] / (totcatch + TINY);
 		avgtl[4][bm->nfzones] += catches * totalarea[bb] / (totcatch + TINY);
@@ -1222,7 +1223,7 @@ avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level f
 			/* Overall case */
 			biomA += stockinfo[sbiomass_id][sp][z][id] * sample * tl[2][indx] / (zonearea[z] + TINY);
 			biomAST += stockinfo[sbiomass_id][sp][z][id] * sample * tl[5][indx] / (zonearea[z] + TINY);
-		}		
+		}
 
 		avgtl[6][z] += biom * samplearea[bb] / (totbiom + TINY);
 		avgtl[6][bm->nfzones] += biom * totalarea[bb] / (totbiom + TINY);
@@ -1230,7 +1231,7 @@ avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level f
 		avgtl[7][z] += biomST * samplearea[bb] / (totbiom + TINY);
 		avgtl[7][bm->nfzones] += biomST * totalarea[bb] / (totbiom + TINY);
 		avgtl[7][bm->nfzones+1] += biomAST * samplearea[bb] / (totbiom + TINY);
-		
+
 		/* Invertebrates and primary producers */
 		for(j=0; j<PBinv_id; j++){
 			/* For these first cases their sampling ids and diet
@@ -1265,14 +1266,14 @@ avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level f
 			biomA += samplebiom[sp][z][id] * tl[2][j];
 			biomAST += samplebiom[sp][z][id] * tl[5][j];
 		}
-		
+
 		avgtl[1][z] += biom * samplearea[bb] / (totbiom + TINY);
 		avgtl[1][bm->nfzones] += biom * totalarea[bb] / (totbiom + TINY);
 		avgtl[1][bm->nfzones+1] += biomA * samplearea[bb] / (totbiom + TINY);
 		avgtl[3][z] += biomST * samplearea[bb] / (totbiom + TINY);
 		avgtl[3][bm->nfzones] += biomST * totalarea[bb] / (totbiom + TINY);
 		avgtl[3][bm->nfzones+1] += biomAST * samplearea[bb] / (totbiom + TINY);
-		
+
 	}
 
 	return;
@@ -1299,9 +1300,9 @@ void CalcTrophicSpectra(MSEBoxModel *bm, double **tl, int id)
 		/* Inshore contribution */
 		if(d < bm->cdz)
 			a = 0;
-		else 
+		else
 			a = 1;
-		
+
 		/* Vertebrates */
 		for(indx=FPLeatj_id; indx<DLpred_id; indx++){
 			sp = SPpreyid[indx];
@@ -1325,26 +1326,26 @@ void CalcTrophicSpectra(MSEBoxModel *bm, double **tl, int id)
 				tlindx = bm->K_num_trophbin - 1;
 			trophspect[tlindx][1][z] += stockinfo[stotcatch_id][sp][z][id] * sample;
 			trophspect[tlindx][1][bm->nfzones] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
-			
+
 			/* Overall area, dynamic trophic level through time */
 			tlindx = (int)(floor((tl[2][indx]-1.0)/0.5));
 			if(tlindx < 0) tlindx = 0;
 			if(tlindx >= bm->K_num_trophbin)
 				tlindx = bm->K_num_trophbin - 1;
 			trophspect[tlindx][0][bm->nfzones+1] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
-			
+
 			/* Overall area, static trophic level through time */
 			tlindx = (int)(floor((tl[5][indx]-1.0)/0.5));
 			if(tlindx < 0) tlindx = 0;
 			if(tlindx >= bm->K_num_trophbin)
 				tlindx = bm->K_num_trophbin - 1;
 			trophspect[tlindx][1][bm->nfzones+1] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
-		}		
+		}
 
 		/* Invertebrates */
 		for(j=0; j<bm->K_num_invfished; j++){
 			sp = SPfishedid[j];
-			
+
 			/* Zone specific and total, dynamic trophic level through time */
 			tlindx = (int)(floor((tl[a][sp]-1.0)/0.5));
 			if(tlindx < 0) tlindx = 0;
@@ -1352,7 +1353,7 @@ void CalcTrophicSpectra(MSEBoxModel *bm, double **tl, int id)
 				tlindx = bm->K_num_trophbin - 1;
 			trophspect[tlindx][0][z] += invstockinfo[fcatch_id][j][z][id];
 			trophspect[tlindx][0][bm->nfzones] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
-			
+
 			/* Zone specific and total, static trophic level through time */
 			tlindx = (int)(floor((tl[a+3][sp]-1.0)/0.5));
 			if(tlindx < 0) tlindx = 0;
@@ -1360,30 +1361,30 @@ void CalcTrophicSpectra(MSEBoxModel *bm, double **tl, int id)
 				tlindx = bm->K_num_trophbin - 1;
 			trophspect[tlindx][1][z] += invstockinfo[fcatch_id][j][z][id];
 			trophspect[tlindx][1][bm->nfzones] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
-			
+
 			/* Overall area, dynamic trophic level through time */
 			tlindx = (int)(floor((tl[2][sp]-1.0)/0.5));
 			if(tlindx < 0) tlindx = 0;
 			if(tlindx >= bm->K_num_trophbin)
 				tlindx = bm->K_num_trophbin - 1;
 			trophspect[tlindx][0][bm->nfzones+1] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
-			
+
 			/* Overall area, static trophic level through time */
 			tlindx = (int)(floor((tl[5][sp]-1.0)/0.5));
 			if(tlindx < 0) tlindx = 0;
 			if(tlindx >= bm->K_num_trophbin)
 				tlindx = bm->K_num_trophbin - 1;
 			trophspect[tlindx][1][bm->nfzones+1] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
-			
+
 		}
 	}
-		
+
 	return;
 }
 
 void CalcDiv(MSEBoxModel *bm, FILE *ofp)
-/* This calculates  Diversity indices 
-For functional diversity double count non-planktivorous 
+/* This calculates  Diversity indices
+For functional diversity double count non-planktivorous
 fish and sharks as diet changes with age
 */
 {
@@ -1406,7 +1407,7 @@ fish and sharks as diet changes with age
 			if((biolbiom[j][b] > minpool) && (divsp[j+bm->K_num_vert_sp][z] == 0))
 				divsp[j+bm->K_num_vert_sp][z]++;
 		}
-		
+
 		for(j=0; j<bm->K_num_vert_sp; j++){
 			nagemat_sp = (int)(bm->SP_prms[j][age_mat_id]);
 			/* Note: Working with operating model-type age classes so use agemat */
@@ -1474,7 +1475,7 @@ void CalcOI(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet, dou
 	double step1 = 0, step2 = 0;
 
 	/* Calculate OI and avgOI */
-	for(j=0; j<bm->K_num_tot_assess; j++){	
+	for(j=0; j<bm->K_num_tot_assess; j++){
 		step1 = 0.0;
 		for(k=0; k<bm->K_num_tot_assess; k++)
 			step1 += tl[0][k] * indiet[j][k];
@@ -1502,9 +1503,9 @@ void CalcOI(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet, dou
 }
 
 void CalcSOI(MSEBoxModel *bm, int z, int id, FILE *ofp)
-/* This calculates System Ominivory Index 
+/* This calculates System Ominivory Index
 Using SOI = sum_over_j(Qj * sum_over_i(Eij * (TLi - (TLj - 1))^2))
-where Eij = proportion of diet of pred j made up of prey i 
+where Eij = proportion of diet of pred j made up of prey i
 Qj = total consumption by pred j
 */
 {
@@ -1524,9 +1525,9 @@ Qj = total consumption by pred j
 	soi[z] = 0.0;
 	if(InOffshorei[z])
 		d = bm->cdz - 1;
-	else 
+	else
 		d = bm->cdz + 1;
-			
+
 	/* In contribution */
 	tot = 0.0;
 	sysom = 0.0;
@@ -1539,13 +1540,13 @@ Qj = total consumption by pred j
 			} else {
 				oij = oi[1][j];
 			}
-		} else 
+		} else
 			oij = oi[2][j];
 		step3 = sigma / (mineat[z][id] + TINY);
 		step4 = 0.0;
 		step5 = 0.0;
 		if(step3 > 0.0){
-			step4 = log(step3) * oij; 
+			step4 = log(step3) * oij;
 			step5 = log(step3);
 
 			sysom += step4;
@@ -1555,7 +1556,7 @@ Qj = total consumption by pred j
 	if(sysdenom > 0.0)
 		soi[z] = sysom / sysdenom;
 	else
-		soi[z] = sysom;	
+		soi[z] = sysom;
 
 	return;
 }
@@ -1602,10 +1603,10 @@ void InitGlobalsAndArrays(MSEBoxModel *bm)
 		netwkindx[i][bm->nfzones] = 0;
 	for(j=0; j<3; j++)
 		for(i=0; i<bm->K_num_charis; i++)
-			globalfledge[j][i] = 0; 
+			globalfledge[j][i] = 0;
 	for(j=0; j<2; j++)
 		for(i=0; i<6; i++)
-		globalpd[j][i] = 0;		
+		globalpd[j][i] = 0;
 	for(j=0; j<bm->K_num_vert_sp; j++)
 		for(i=0; i<2; i++)
 			PBRglobal[j][i] = 0;
@@ -1625,6 +1626,6 @@ void InitGlobalsAndArrays(MSEBoxModel *bm)
 			trophspect[i][j][bm->nfzones+1] = 0;
 		}
 	}
-	
+
 	return;
 }

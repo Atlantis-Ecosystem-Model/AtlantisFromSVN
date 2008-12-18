@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for economic models for Atlantis
+\ingroup ateconomic
 
    File:	ateconindicator.c
    Author:	Beth Fulton

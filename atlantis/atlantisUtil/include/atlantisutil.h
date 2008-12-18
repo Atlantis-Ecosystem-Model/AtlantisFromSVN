@@ -1,4 +1,11 @@
 /**
+ * \defgroup atUtil atUtil
+ *
+ * The utility module of Atlantis
+ *
+ *
+ */
+/**
  *
  *
  *

@@ -11,13 +11,12 @@ typedef struct
     double *tracerFlux;
 	double *sedFlux;
     double *diagFlux;
-    double *fishFlux;   
+    double *fishFlux;
 	double *epiFlux;
-    
-    double **GrazeLive; 
+
 
 	//double *FDM;
-	double *FDGDL;
+	//double *FDGDL;
 	double **deadGlobal;
 	double *KO2LIM;
 	double *KO2;
@@ -28,16 +27,34 @@ typedef struct
 	double BB_DR;
     double DIN;
 	double DINs;
-    
-} EcologyModule;
 
 
-EcologyModule *em;
+	/*
+	 * The biomass output files.
+	 */
+	FILE *vbiomfp;
+	FILE *vbiomRfp;
+	FILE *SSBfp;
+	FILE *yoyfp;
 
-void saveEcologyModule(EcologyModule *em, FILE *outputFile);
+
+	/* The mortality array output file*/
+	FILE *mortfp;
+	/* The mortality per predator array file*/
+	FILE *mortppfp;
+
+
+
+} atEcologyStructure;
+
+
+//EcologyModule *em;
+
+
 void output1DArrayDouble(FILE *outputFile, double *array, char *name);
 void output2DArrayDouble(FILE *outputFile, double **array, char *name);
 void output3DArrayDouble(FILE *outputFile, double ***array, char *name);
+
 
 #endif /*ATECOLOGYMODULE_H_*/
 

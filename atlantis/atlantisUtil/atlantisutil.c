@@ -1,4 +1,5 @@
-/*********************************************************************
+/*******************************************************************//**
+ \ingroup atUtil
 
     File:           atlantisutil.c
 
@@ -27,9 +28,9 @@
 					26-05-2008 Bec Gorton
 					Changed all references from bm->VERTind to the tracer arrays associated with
 					each functional group.
-                    
+
                     14-06-2008 Bec Gorton
-                    Updated code to dynamically build the bm->dinfo array instead of 
+                    Updated code to dynamically build the bm->dinfo array instead of
                     reading in a blank file on start up.
 
 *********************************************************************/
@@ -64,10 +65,10 @@ int do_economics = 0;
 FILE *logfp;
 FILE *haltfp;
 
-
-/*************************************************************************************
-Basic model initialisation
-*/
+/**
+ * \brief Basic model initialisation
+ *
+ */
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 {
     int fid = 0, fid2 = 0, fid3 = 0, fid4 = 0, fid5 = 0, b = 0, k = 0, totname = 0, totnz = 0;
@@ -182,7 +183,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	{
 		Usage();
 	}
-    
+
     printf("got to here\n");
 
 	/* Get core part of output netcdf filenames */
@@ -266,7 +267,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     for(guild = 0; guild < bm->K_num_tot_sp; guild++){
         if(FunctGroupArray[guild].isVertebrate == TRUE)
             FunctGroupArray[guild].groupType = AGE_STRUCTURED;
-        else 
+        else
             FunctGroupArray[guild].groupType = BIOMASS;
     }
 	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
@@ -277,9 +278,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	/**
 	 *	Open the file to check that it exists.
-	 *	The netcdf library should return an error if the file 
+	 *	The netcdf library should return an error if the file
 	 *	does not exits but its spitting the dummy.
-	 *	
+	 *
 	 */
 	if((fp = fopen(bm->ncIfname, "r")) == NULL)
 	{
@@ -397,10 +398,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
     /* Close input netCDF file */
     ncclose(fid);
-    
+
 	/* Initialise vert_vdistrib */
-	set_up_vvdistrib(bm);   
- 
+	set_up_vvdistrib(bm);
+
 	/* Set-up fisheries statistics entries */
 	sprintf(bm->ncIDfsname, "%s", "fstatistic_blank.nc");
 	if(verbose > 1)
@@ -420,10 +421,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	/* Close input netCDF file */
     ncclose(fid);
-    
+
     /* Allocate the diagnostic arrays */
     allocateDiagArrays(bm);
-  
+
 	/* Set output start time */
     bm->tout = bm->toutstart;
 	bm->tfishout = bm->toutstart;
@@ -504,7 +505,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
     /* Read the water and tracer source/sink data */
     sourcesink_init(bm);
-		
+
     /** Initialise the temperature and salinity inputs **/
     printf("Initialise temperature and salinity forcing\n");
 
@@ -590,7 +591,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     if( do_biology ){
 		initBiology(bm, logfp);
 
-		/* Initialise management model */		
+		/* Initialise management model */
 		initManage(bm, logfp);
 
 		if(bm->need_pops)
@@ -768,7 +769,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	}
 	bm->ncOsumfid = fid3;
 	ncopts = NC_VERBOSE | NC_FATAL;
-    
+
 	/* Open the growth/consumption tracer output file */
 	printf("Create growth and consumption output file\n");
     ncopts = 0;
@@ -832,7 +833,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	return;
 }
 
-/* Routine to initialise vert_vdistrib box properties ****************************************************/
+/**
+ *	\brief Routine to initialise vert_vdistrib box properties
+ */
 void set_up_vvdistrib(MSEBoxModel *bm)
 {
 	int b = 0, k = 0, sp = 0, ij = 0;
@@ -887,7 +890,9 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 	return;
 }
 
-/* Routine to initialise box model arrays ****************************************************************/
+/**
+ * \brief Routine to initialise box model arrays
+ */
 void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 {
 	int  prey = 0, i = 0, b = 0, nyr = 0, nid = 0, totout = 0, totfluxout = 0, nreg = 0;
@@ -947,7 +952,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	need to be increased if the fisheries or group code ids increased in size */
 	bm->spNAME =  (char **)c_alloc2d(15, bm->K_num_tot_sp+1);	// The +1 is for DIN
 	bm->fisheryNAME =  (char **)c_alloc2d(15, bm->K_num_fisheries);
-	bm->fisheryParamNAME =  (char **)c_alloc2d(15, tot_fisheries_prms);
+	//bm->fisheryParamNAME =  (char **)c_alloc2d(15, tot_fisheries_prms);
 
 	setspNameID(bm);
 	setfisheryNameID(bm);
@@ -998,7 +1003,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0);		// 12 months + one entry for today_effort and one entry for calc_effort
 	bm->estinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 	bm->LastCatch =  AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
-	
+
 	bm->FC_HABITATlike = AllocInit2DArrayInt(bm->K_num_cover_types, bm->K_num_fisheries, 0);
 
 	bm->FISHERYtarget = AllocInit2DArrayInt(bm->K_num_fished_sp, bm->K_num_fisheries, 0);
@@ -1115,7 +1120,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/* Routine to initialise log file ****************************************************************/
+/**
+ *
+ *	\brief Routine to initialise log file
+ */
 FILE * initLogFile(MSEBoxModel *bm)
 {
     FILE *fp;
@@ -1234,8 +1242,10 @@ FILE * initLogFile(MSEBoxModel *bm)
     return(fp);
 }
 
-/* Routine to initialise halt file *******************************************************/
-void initHaltFile(MSEBoxModel *bm)
+/**
+ * \brief Routine to initialise halt file
+ *
+ */void initHaltFile(MSEBoxModel *bm)
 {
     FILE *fp;
     char *fname = "delete_to_halt_run";
@@ -1309,13 +1319,15 @@ int checkArray(double **p, int sized, int entry_type, char *key)
 	return returnValue;
 }
 
-/* Routine to error check size of array as its read in ***********************************
-entry_type indicates what parameter assertion checks have to be made
-0 = none
-1 = values are 1 or 0 only (as is a flag)
-2 = values are [0,1]
-3 = values are [0,1] and sum of values is 1.0
-*/
+/**
+ * \brief Routine to error check size of array as its read in
+ *
+ *	entry_type indicates what parameter assertion checks have to be made
+ *	0 = none
+ *	1 = values are 1 or 0 only (as is a flag)
+ *	2 = values are [0,1]
+ *	3 = values are [0,1] and sum of values is 1.0
+ */
 int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, int *size, int verifsize)
 {
 	int i = 0, sized = 0;
@@ -1390,9 +1402,9 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, i
 	return ans;
 }
 
-/*****************************************************************************************
-This routine makes one last call to textfiles before shutdown
-*/
+/**
+ * \brief This routine makes one last call to textfiles before shutdown
+ */
 void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp)
 {
 	if(do_biology)
@@ -1413,9 +1425,10 @@ void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/*****************************************************************************************
-This routine calls the shutdown procedures
-*/
+/**
+ * \brief This routine calls the shutdown procedures
+ *
+ */
 void modelshutdown(MSEBoxModel *bm)
 {
 	printf("Freeing general box arrays\n");
@@ -1435,6 +1448,8 @@ void modelshutdown(MSEBoxModel *bm)
 	    f_free2d((float**)bm->efluxes);
 	    f_free2d((float**)bm->vfluxes);
 	    f_free4d((float****)bm->vvdistrib);
+	    f_free4d((float****)newwctr);
+	    f_free4d((float****)newsedtr);
 	    break;
 	case sizeof(double):
 	    d_free2d((double**)bm->nom_dz);
@@ -1449,6 +1464,8 @@ void modelshutdown(MSEBoxModel *bm)
 	    d_free2d((double**)bm->efluxes);
 	    d_free2d((double**)bm->vfluxes);
 	    d_free4d((double****)bm->vvdistrib);
+	    d_free4d((double****)newwctr);
+	   	d_free4d((double****)newsedtr);
 	    break;
 	default:
 	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
@@ -1457,6 +1474,21 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free2d(dvol);
 	d_free3d(dtr);
     i_free1d(bm->nsboxes);
+    i_free1d(bm->nsboxes_other);
+    i_free1d(bm->nsboxes_intense);
+    d_free3d(bm->rand);
+    d_free1d(bm->init_scalar);
+    d_free1d(bm->estBo);
+    d_free2d(bm->portindx);
+    c_free2d(bm->portindxNAME);
+    d_free2d(bm->tassPatchy);
+    d_free1d(bm->estinitpop);
+    d_free1d(bm->SPtoCATid);
+    d_free2d(bm->diagnost);
+    d_free1d(bm->SPid);
+
+
+    //c_free2d(bm->spSTRNAME);
 
 	/* Free memory allocated for model variable info */
 	printf("Freeing model variables\n");
@@ -1477,6 +1509,7 @@ void modelshutdown(MSEBoxModel *bm)
 	freeEcology(bm);
 	freeEconomic(bm);
 	freeFishery(bm);
+	freePhysics(bm);
 
 	/* Free biological arrays */
 	printf("Freeing biological arrays\n");
@@ -1525,6 +1558,7 @@ void modelshutdown(MSEBoxModel *bm)
 	//d_free4d(bm->distribVERT);
 	//d_free3d(bm->distribINVERT);
 	d_free4d(bm->distrib);
+	i_free1d(bm->tseconid);
 
 	/* Free name arrays */
 	printf("Freeing names\n");
@@ -1562,7 +1596,9 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free2d(bm->Effort);
 	d_free3d(bm->Effort_hdistrib);
 	d_free3d(bm->LastCatch);
-	
+	d_free2d(bm->fishstat);
+
+
 	i_free2d(bm->FC_HABITATlike);
 
 	/* These arrays are only allocated if the fisheries module is in use */
@@ -1641,6 +1677,7 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free3d(bm->SUBFLEET_ECONprms);
 	i_free2d(bm->Trades);
 
+
 	/* Free assessment arrays */
 	printf("Freeing assessment arrays\n");
 
@@ -1678,8 +1715,8 @@ void modelshutdown(MSEBoxModel *bm)
 
 }
 
-/*****************************************************************************************
- This is the error message given if the input command is incorrect it also shows the correct
+/**
+ \brief This is the error message given if the input command is incorrect it also shows the correct
 command line form
 -i for input file (input.nc)
 dump indicates where in input file to start (spot zero)
@@ -1791,7 +1828,7 @@ int compileRegExpression(regex_t *regBuffer, char *str)
 }
 
 /**
- *	This function will return guild id that matches the given name.
+ *	\brief This function will return guild id that matches the given name.
  */
 int getGuildSpeciesIndex(MSEBoxModel *bm, char *speciesName)
 {
@@ -1807,7 +1844,7 @@ int getGuildSpeciesIndex(MSEBoxModel *bm, char *speciesName)
 }
 
 /**
- *	This function will return the species id that matches the given speciesStr.
+ *	\brief This function will return the species id that matches the given speciesStr.
  */
 
 int getSpeciesIndex(MSEBoxModel *bm, char *speciesName)
@@ -1825,7 +1862,7 @@ int getSpeciesIndex(MSEBoxModel *bm, char *speciesName)
 }
 
 /**
- *	This function will return the species id that matches the given speciesStr.
+ *	\brief This function will return the species id that matches the given speciesStr.
  */
 
 int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName)
@@ -1931,9 +1968,10 @@ int skipToKeyEndNoRewind(FILE *fp, char *key)
 
 
 /**
-	These functions are to get around the issue that the economic input files
-	use 'recfish' for the recfish_id parameter but the manage input files use 'REC'.
-*/
+ *	\brief These functions are to get around the issue that the economic input files
+ *	use 'recfish' for the recfish_id parameter but the manage input files use 'REC'.
+ *
+ */
 
 char *getFisheryName ( MSEBoxModel *bm, int fisheryIndex )
 {
@@ -1955,7 +1993,7 @@ void outputTracerData(MSEBoxModel *bm, FILE *logfp)
 {
 	int b, k, i;
 
-	for(i=0; i<bm->ntracer; i++) {		
+	for(i=0; i<bm->ntracer; i++) {
 		/* Move water column data to model storage */
 		for(b=0; b<bm->nbox; b++){
 			for(k=0; k<bm->wcnz; k++){

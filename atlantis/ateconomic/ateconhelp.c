@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for helpful math routines for economic models for Atlantis
+\ingroup ateconomic
 
    File:	ateconhelp.c
    Author:	Beth Fulton
@@ -25,17 +26,17 @@
 #define NSTACK 50 /* The required auxiliary storage */
 
 /**************************************************************************//**
- * \brief Sorting algorithm to sort quota holders based on profitability 
+ * \brief Sorting algorithm to sort quota holders based on profitability
  *	- from numerical recipes for C
- * 
- *	Modified from quicksort in numerical recipes so its base 0 
+ *
+ *	Modified from quicksort in numerical recipes so its base 0
  *	(not 1 like in the book) and replaced l=1 with simple referral to zero without
  *
- *	@param x is the array to sort 
- *  @param bbx and 
+ *	@param x is the array to sort
+ *  @param bbx and
  *	@param ccx are the arrays to simultaneously rearrage based on the sort
- *	@param n is the dimension 
- *	@ param ascendflag is a binary flag defining kind of sort to perform 
+ *	@param n is the dimension
+ *	@ param ascendflag is a binary flag defining kind of sort to perform
  *	(ascending or descending)
  *
  *****************************************************************************/
@@ -54,7 +55,7 @@ and replaced l=1 with simple referral to zero without
 
 	istack = (int *)i_alloc1d(NSTACK);
 
-	/* Ascending sort - taken from page 333 of Numerical Recipes in C 
+	/* Ascending sort - taken from page 333 of Numerical Recipes in C
 	   Sorts an array x[0....n-1] into ascending numerical order
 	   using the Quicksort algorithm, while making the corresponding
 	   rearrangement of the arrays bbx[0....n-1] and ccx[0....n-1].
@@ -115,18 +116,18 @@ and replaced l=1 with simple referral to zero without
 			c = ccx[l+1];
 			for(;;){
 				/* Beginning of innermost loop */
-				do i++; while (x[i] < a);	/* Scan up for element > a */	
+				do i++; while (x[i] < a);	/* Scan up for element > a */
 				do j--; while (x[j] > a);	/* Scan down for element < a */
 				if(j < i) break;			/* Pointers crossed. Partitioning complete. */
 				SWAP(x[i],x[j]);			/* Exchange elements */
-				SWAP(bbx[i],bbx[j]);			
-				SWAP(ccx[i],ccx[j]);			
+				SWAP(bbx[i],bbx[j]);
+				SWAP(ccx[i],ccx[j]);
 				/* End of innermost loop */
 			}
 			x[l+1] = x[j];					/* Insert partitioning element */
 			bbx[l+1] = bbx[j];
 			ccx[l+1] = ccx[j];
-			x[j] = a; 
+			x[j] = a;
 			bbx[j] = b;
 			ccx[j] = c;
 			jstack += 2;
@@ -155,7 +156,7 @@ and replaced l=1 with simple referral to zero without
 			SWAP(ccx[i],ccx[ir-i]);
 		}
 	}
-	
+
 	/* Free local array */
 	i_free1d(istack);
 

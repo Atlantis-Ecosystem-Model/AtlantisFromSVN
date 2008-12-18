@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Convert management input files.
+\ingroup atFileConvert
 
 	Revisions:
 
@@ -49,9 +50,9 @@ void manage_convertSetup(void)
 	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_BITAC",			"^BiTAC_Reg");
 	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_FC_CASE",			"^FC_case");
 	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_PORTS",			"^ports_");
-	
+
 	// Add the group specific ones.
-	
+
     at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_GROUP_SEL",				"^sel_.*[^dv]$");
     at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_GROUP_FLAGQCHANGE",		"^flagQchange_");
     at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_GROUP_Q_CHANGES",			"_q_changes$");
@@ -89,30 +90,30 @@ void manage_convertSetup(void)
 
 	// Add the second pass parameters.
 	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_Q_CHANGE",		"^Qchange_");
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_DISCRD_CHANGE",	"^DISCRDchange_");													
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_DISCRD_CHANGE",	"^DISCRDchange_");
 	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_EFFORT_CHANGE",	"^EffortChange_start_|^EffortChange_period_|^Effort_mult_|^flagpulse");
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_MFC_CHANGE",		"^mFCchange_");													
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_FFCDR",			"^FFCDR_.*chrt");															
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_SELECTIVITY",		"^sel_.*[dv]$");													
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_SP_BASKET",		"^basketTAC_");															
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_SEL_CHANGE",		"^SELchange_");															
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_P_CHANGE",		"^Pchange_");															
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_CAP_CHANGE",		"^CAPchange_");															
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_SWEPT_CHANGE",	"^SWEPTchange_");															
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_TAC_CHANGE",		"^TACchange_");														
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_POP_CHANGE",		"^PortPopChange_");															
-	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_FCCOCATCH",		"^FCcocatch");														
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_MFC_CHANGE",		"^mFCchange_");
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_FFCDR",			"^FFCDR_.*chrt");
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_SELECTIVITY",		"^sel_.*[dv]$");
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_SP_BASKET",		"^basketTAC_");
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_SEL_CHANGE",		"^SELchange_");
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_P_CHANGE",		"^Pchange_");
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_CAP_CHANGE",		"^CAPchange_");
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_SWEPT_CHANGE",	"^SWEPTchange_");
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_TAC_CHANGE",		"^TACchange_");
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_POP_CHANGE",		"^PortPopChange_");
+	at_FCaddConvertTag(ManageConvertArray, &manageConvertParamIndex,	"FLAG_FCCOCATCH",		"^FCcocatch");
 }
 
 /**
- *	\brief Convert the manage input file. 
+ *	\brief Convert the manage input file.
  *
  */
 int manage_convertFile ( char *inputFileName, char *outputFileName )
 {
     FILE *inputFP, *outputFP;
 	int i;
-	
+
 	manage_convertSetup();
 
     // Open the file.
@@ -139,4 +140,4 @@ int manage_convertFile ( char *inputFileName, char *outputFileName )
 
 	free(ManageConvertArray);
 	return 1;
-}	
+}

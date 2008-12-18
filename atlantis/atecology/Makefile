@@ -4,7 +4,8 @@ OBJECTS = atbiolUtil.o atannualbiology.o atbiolmessage.o atbiology.o atbiolsetup
 	atbiophysics.o atcalibtools.o atecology.o atecologyts.o \
 	atfluxbreakdown.o atmovement.o atprocess.o atq10.o attime.o \
 	atvertprocesses.o atbiolParamIO.o atbiolIOCheck.o atbiolSpeciesParamIO.o \
-	outputEcologyArrays.o atBuildTracer.o saveEcologyModule.o atGroupProcesses.o
+	outputEcologyArrays.o atBuildTracer.o saveEcologyModule.o atGroupProcesses.o \
+	atEcologyModule.o
 
 HEADERS = atbiology.h atbiolParamIO.h atbiosetup.h atecology.h atecologyModule.h atlog.h atnamelist.h attime.h
 SOURCES = $(OBJECTS:.o=.c)

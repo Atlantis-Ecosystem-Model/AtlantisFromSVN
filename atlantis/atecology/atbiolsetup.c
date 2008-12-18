@@ -305,7 +305,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	printf("Initialise biology\n");
 	initialiseSpeciesParams(bm, llogfp);
 
-    em = (EcologyModule *)malloc(sizeof(EcologyModule));
+	allocateEcologyStruct(bm);
+
+  //  em = (EcologyModule *)malloc(sizeof(EcologyModule));
 
 	/** Allocate the preload arrays */
 	preLoadArrayAllocation(bm);
@@ -887,6 +889,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			"atEcolsetup"
 			);
 
+	fclose(infile);
 	/* Do the actual initial allocations. If no popratios readin then simply assign numbers
 	uniformly, otherwise assign	pre-loaded distributions readin above */
 
@@ -2710,6 +2713,7 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	d_free1d(pPREYZLi);
 	d_free1d(pPREYZMi);
 	d_free1d(pPREYZSi);
+	d_free1d(pPREYDFi);
 	d_free1d(pPREYBDi);
 	d_free1d(pPREYBOi);
 	d_free1d(pPREYBCi);
@@ -2724,6 +2728,10 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	d_free1d(pPREYBMSi);
 	d_free1d(pPREYBMLi);
 	d_free1d(pPREYBMDi);
+	d_free1d(KMIGa_INVERTi);
+
+
+
 
 	if( verbose > 1 )
 		printf("Freeing habitat for inverts\n");
@@ -2756,6 +2764,20 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	d_free1d(SOFTchange_starti);
 	d_free1d(SOFTchange_periodi);
 	d_free1d(SOFTchange_multi);
+
+	d_free1d(VERTday_CEPi);
+	d_free1d(VERTnight_CEPi);
+	d_free1d(VERTday_PWNi);
+	d_free1d(VERTnight_PWNi);
+	d_free1d(VERTday_ZGi);
+	d_free1d(VERTnight_ZGi);
+	d_free1d(VERTday_ZLi);
+	d_free1d(VERTnight_ZLi);
+	d_free1d(VERTday_ZMi);
+	d_free1d(VERTnight_ZMi);
+	d_free1d(VERTday_ZSi);
+	d_free1d(VERTnight_ZSi);
+
 
 	if(bm->K_num_stocks_per_sp > 1)
 		d_free1d(regIDi);
@@ -4029,12 +4051,9 @@ void freeEcology(MSEBoxModel *bm)
 	printf("Freeing biology specific arrays\n");
 
 
-    d_free1d(em->localTracer);
-    d_free1d(em->tracerFlux);
-    d_free1d(em->localDiag);
-    d_free1d(em->diagFlux);
-    d_free1d(em->localFish);
-    d_free1d(em->fishFlux);
+	c_free2d(paramStrings);
+
+
 
     freeTracerArray(bm);
     freeEpiTracerArray(bm);
@@ -4149,6 +4168,19 @@ void freeEcology(MSEBoxModel *bm)
 	d_free3d(Vchange);
 	i_free1d(Wrap);
 	i_free1d(WrapOld);
+	i_free2d(InvertMOVEID);
+	free(Varname);
+	free(DiagVarname);
+
+
+	d_free1d(Time_Age_CEPi);
+	d_free1d(Time_Age_PWNi);
+	d_free1d(Time_Spawn_CEPi);
+	d_free1d(Time_Spawn_PWNi);
+	d_free1d(Box_degradedi);
+	d_free2d(bm->InvadeArray);
+
+	freeEcologyStruct(bm);
 
 	return;
 }
@@ -4352,22 +4384,7 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	Ylocal = (double *)d_alloc1d(totalNumberVars);
 	DYlocal = (double *)d_alloc1d(totalNumberVars);
 
-    em->localTracer = (double *)d_alloc1d(2*numwcvar+numepivar);
-    em->tracerFlux = (double *)d_alloc1d(2*numwcvar+numepivar);
 
-	em->localSed = (double *)d_alloc1d(numwcvar);
-    em->sedFlux = (double *)d_alloc1d(numwcvar);
-
-	em->localEpi = (double *)d_alloc1d(numwcvar);
-	em->epiFlux = (double *)d_alloc1d(numwcvar);
-
-	em->localDiag = (double *)d_alloc1d(numdiagvar);
-    em->diagFlux = (double *)d_alloc1d(numdiagvar);
-
-    em->localFish = (double *)d_alloc1d(numfstatvar);
-    em->fishFlux = (double *)d_alloc1d(numfstatvar);
-
-	em->deadGlobal = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 
 
 
@@ -4381,8 +4398,8 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	if ( DiagVarname == NULL )
 	   quit("malloc DiagVarname(0x%X) failed.\n", sizevar);
 
-	//em->FDM = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	em->FDGDL = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+	//bm->atEcologyModuleFDM = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+	//bm->atEcologyModuleFDGDL = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 
 }
 
@@ -4419,9 +4436,6 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	VERTfoodDead = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 
 	VERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
-
-
-    em->GrazeLive = AllocInit2DArrayDouble(ncohorts, bm->K_num_tot_sp, 0.0);
 
 	/* Set up arrays for migration out of model domain; total system state;
 	other vertebrate state info, processes, and reproduction parameters.

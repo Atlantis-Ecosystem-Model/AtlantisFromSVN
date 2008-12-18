@@ -1,6 +1,7 @@
 /*******************************************************************//**
 \file
 \brief Utility functions to assist with input file IO.
+\brief \ingroup atUtil
 
     File:			atIOUtil.c
 
@@ -129,7 +130,6 @@ void at_readParams
     int		i, index;
     char	ch;
     hash	*hash_pt;
-
 
 
     // Loop through the tags.

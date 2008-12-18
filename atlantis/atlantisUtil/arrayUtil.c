@@ -1,3 +1,14 @@
+/**
+ * \file
+ * \brief Array utility functions. These functions output, initialise and allocate
+ * arrays.
+ *
+ * \ingroup atUtil
+ *
+ *
+ *
+ *
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
@@ -6,10 +17,6 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
-
-
-
-
 
 void output1DArray(FILE *fp, double *array, int dim1, char *name)
 {

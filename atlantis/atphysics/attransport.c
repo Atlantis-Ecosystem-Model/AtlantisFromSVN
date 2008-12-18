@@ -58,14 +58,14 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
     /* static FPTYPE **dvol; Volume of water added to each cell */
     /* static FPTYPE ***dtr; Mass of each tracer added to each cell */
     double tleft = bm->dt;
-    static FILE *expfp = NULL;
+   // static FILE *expfp = NULL;
 
 	if( verbose )
 		fprintf(stderr,"Entering transportBM\n");
 
     /* Initialise export file if necessary */
-    if( !expfp )
-	expfp = initExportFile(bm);
+    if( !bm->atPhysicsModule->expfp )
+    	bm->atPhysicsModule->expfp = initExportFile(bm);
 
     /* Loop while more time remains in this transport time step */
     while( tleft > 0 ) {
@@ -337,14 +337,15 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 	}
 
 	/* Write exports */
-	writeExports(expfp,bm,dtr);
+	writeExports(bm->atPhysicsModule->expfp,bm,dtr);
     }
+   // fclose(expfp);
 
     /* Get more hydro data if necessary, so that hydro time
      * is updated appropriately
      */
     if( bm->hd.tleft <= 0 )
-	get_hydro(bm);
+    	get_hydro(bm);
 
 }
 

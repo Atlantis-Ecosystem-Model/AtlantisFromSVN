@@ -1,12 +1,13 @@
-/****************************************************************************
-
+/**************************************************************************//**
+\brief File conversion utility functions.
+\ingroup atFileConvert
 
     Revisions: 	21/05/2008 Bec Gorton
     		Moved the declaration of pmatch into this file from atFileConvert.h
 
 			18/07/2008 Bec Gorton
 
-			Changed the file parsing code to spit out the biology data in a format that 
+			Changed the file parsing code to spit out the biology data in a format that
 			Mike fuller can parse into ths geodatabase. Intially all we want to parse out
 			is the name of the parameters and the comments. These will be spat into a csv format
 			file. To do this the fileConvert code is changed to store the file position of the
@@ -103,7 +104,7 @@ void writeDatabaseOutput(FILE *inputFP, FILE *databaseOutput, long commentFilePo
 		ptr = trimCommentChars(buf);
 		fprintf(databaseOutput, "%s", ptr);
 	}
-	
+
 	fprintf(databaseOutput, "\"\n");
 	fflush ( databaseOutput);
 	/* Just in case */
@@ -130,13 +131,12 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
         strcpy ( tempBuf, buf );
         ch = tempBuf[0];
 
-		if(ch == '#')
-		{
+		if(ch == '#'){
 			commentFilePosition = currentFilePosition;
 			continue;
 		}
 
-		if(!isalpha(ch)){	
+		if(!isalpha(ch)){
 			fprintf ( outputFP, "%s", buf );
 			fflush ( outputFP);
 			continue;
@@ -178,16 +178,13 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 				}
 			}
 		}
-		
+
 		// print line to the output file.
 		fprintf ( outputFP, "%s", buf );
 		fflush ( outputFP);
 		currentFilePosition = ftell(inputFP);
 
-		
     }
-
-
 	// At the end of the file.
 	if ( currentRegEx ){
 		// Write out the end tag.

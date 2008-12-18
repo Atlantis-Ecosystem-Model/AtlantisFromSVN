@@ -1,6 +1,7 @@
 /************************************************************************//**
  *	\file
  *	\brief This file contains function associated with loading the functional group information.
+ *	\brief \ingroup atUtil
  *
  * Revisions:
  *
@@ -85,9 +86,10 @@ void checkFGValue(char *code, int value, int min, int max)
 /*
  * /brief This function reads in the functional group definition input file.
  *
- *	The data from the functional group def file is read in the FunctGroupArray array.
+ *	The data from the functional group definition file is read in the FunctGroupArray array.
  *	This is an array of bm->K_num_tot_sp length of FunctionalGroupStruct structures.
- *
+ *	The arrays within the FunctionalGroupStruct structure are also allocated. Which arrays
+ *	are allocated depends on the properties of the functional group.
  *
  *
  */
@@ -366,6 +368,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
                 break;
        }
 	}
+	fclose(inputFP);
 
 	if(debug)
         quit("");

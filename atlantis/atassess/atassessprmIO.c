@@ -1,6 +1,7 @@
 /*******************************************************************//**
 \file
 \brief Routine to read sampling model parameters.
+\ingroup atassess
 
     File:           atassessprmIO.c
 

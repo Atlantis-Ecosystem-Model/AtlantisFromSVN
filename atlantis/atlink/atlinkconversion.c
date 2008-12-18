@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief The conversion code to take Atlantis variables to pass to EwE
+\ingroup atLink
 
     File:		atlinkconversion.c
 	Created:	4/9/2008
@@ -38,7 +39,7 @@ void LinkToModel(MSEBoxModel *bm)
 
 	/* Initialise the array if necessary */
 	if(	bm->eweLinkModule->convertPRMS.refresh == TRUE){
-		for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){ 
+		for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){
 			Init2DArrayDouble(bm->eweLinkModule->ExportArray[l].values, eweLinkModule->convertPRMS.io_nrow, bm->eweLinkModule->convertPRMS.io_ncol, 0.0);
 		}
 	}
@@ -112,7 +113,7 @@ void WeightedAvg(MSEBoxModel *bm)
 	switch(bm->eweLinkModule->convertPRMS.spacehandling){
 		case WEIGHTED_AVERAGE:
 			for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-				
+
 			/* Note only running for biomass pools for now.
 			   More consultation needed with Villy for age structured groups as will
 			   need to know about stanzas etc in EwE
@@ -122,9 +123,9 @@ void WeightedAvg(MSEBoxModel *bm)
 						switch(FunctGroupArray[fgIndex].exportType){
 							case TYPE_BIOMASS:  /* Create biomass array */
 								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
-									
+
 									bid = FunctGroupArray[fgIndex].totNTracers[cohort];
-									for(b=0; b<bm->nbox; b++){ 
+									for(b=0; b<bm->nbox; b++){
 										for(nr=0; nr<bm->boxes[b].export->numrows; nr++){
 											for(nc=0; nc<bm->boxes[b].export->numcols; nc++){
 												row = bm->boxes[b].export->rows[nr];
@@ -137,13 +138,13 @@ void WeightedAvg(MSEBoxModel *bm)
 													bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].epi[bid] * area * mg_2_tonne;
 													bm->eweLinkModule->ExportArray[layer].dataType = TYPE_BIOMASS;
 												} else {
-													if(FunctGroupArray[fgIndex].habitat_type == WC){	
+													if(FunctGroupArray[fgIndex].habitat_type == WC){
 														for(k=0; k<bm->boxes[b].nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].tr[k][bid] * area * mg_2_tonne * bm->boxes[b].dz[k];
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_BIOMASS;
 														}
 													}
-													if(FunctGroupArray[fgIndex].habitat_type == SED){	
+													if(FunctGroupArray[fgIndex].habitat_type == SED){
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].sm.tr[k][bid] * area * mg_2_tonne * bm->boxes[b].sm.dz[k];
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_BIOMASS;
@@ -160,8 +161,8 @@ void WeightedAvg(MSEBoxModel *bm)
 								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
 									bid = FunctGroupArray[fgIndex].totNTracers[cohort];
 									pid = FunctGroupArray[fgIndex].prodnTracers[cohort];
-								
-									for(b=0; b<bm->nbox; b++){ 
+
+									for(b=0; b<bm->nbox; b++){
 										for(nr=0; nr<bm->boxes[b].export->numrows; nr++){
 											for(nc=0; nc<bm->boxes[b].export->numcols; nc++){
 												row = bm->boxes[b].export->rows[nr];
@@ -173,18 +174,18 @@ void WeightedAvg(MSEBoxModel *bm)
 											     */
 												if(FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
 													bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].epi[pid] / (bm->boxes[b].epi[bid] + small));
-													bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;  
+													bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
 												} else {
-													if(FunctGroupArray[fgIndex].habitat_type == WC){	
+													if(FunctGroupArray[fgIndex].habitat_type == WC){
 														for(k=0; k<bm->boxes[b].nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].tr[k][pid] / (bm->boxes[b].tr[k][bid] + small));
-															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;  
+															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
 														}
 													}
-													if(FunctGroupArray[fgIndex].habitat_type == SED){	
+													if(FunctGroupArray[fgIndex].habitat_type == SED){
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].sm.tr[k][pid] / (bm->boxes[b].tr[k][bid] + small));
-															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;  
+															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
 														}
 													}
 												}
@@ -213,19 +214,19 @@ void WeightedAvg(MSEBoxModel *bm)
 					nid = *PhysioChemArray[fgIndex].totTracers; /* Get the tracer index pointed to by the totTracers pointer */
 					switch(PhysioChemArray[fgIndex].exportType){
 						case TYPE_NUTRIENTS:  /* Create nutrient array */
-							for(b=0; b<bm->nbox; b++){ 
+							for(b=0; b<bm->nbox; b++){
 								for(nr=0; nr<bm->boxes[b].export->numrows; nr++){
 									for(nc=0; nc<bm->boxes[b].export->numcols; nc++){
 										row = bm->boxes[b].export->rows[nr];
 										col	= bm->boxes[b].export->cols[nc];
 										area = bm->boxes[b].export->bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
-										if(PhysioChemArray[fgIndex].habitat_type == WC){	
+										if(PhysioChemArray[fgIndex].habitat_type == WC){
 											for(k=0; k<bm->boxes[b].nz; k++){
 												bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].tr[k][bid] * area * mg_2_tonne * dz;
 												bm->eweLinkModule->ExportArray[layer].dataType = TYPE_NUTRIENTS;
 											}
 										}
-										if(PhysioChemArray[fgIndex].habitat_type == SED){	
+										if(PhysioChemArray[fgIndex].habitat_type == SED){
 											for(k=0; k<bm->boxes[b].sm.nz; k++){
 												bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].sm.tr[k][bid] * area * mg_2_tonne * dz;
 												bm->eweLinkModule->ExportArray[layer].dataType = TYPE_NUTRIENTS;
@@ -237,14 +238,14 @@ void WeightedAvg(MSEBoxModel *bm)
 							layer++;
 							break;
 						case TYPE_PHYSCHEM: /* Create physical properties array */
-							for(b=0; b<bm->nbox; b++){ 
+							for(b=0; b<bm->nbox; b++){
 								k = bm->boxes[b].nz-1;
 								for(nr=0; nr<bm->boxes[b].export->numrows; nr++){
 									for(nc=0; nc<bm->boxes[b].export->numcols; nc++){
 										row = bm->boxes[b].export->rows[nr];
 										col	= bm->boxes[b].export->cols[nc];
 										area = bm->boxes[b].export->bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
-										
+
 										bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].tr[k][bid] * area;
 										bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PHYSCHEM;
 									}
@@ -261,9 +262,9 @@ void WeightedAvg(MSEBoxModel *bm)
 
 
 			/* Convert biomass, production, mortality and the like from tonnes in cell to t/km2 in cell */
-			for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){ 
+			for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){
 				for(r=0; r<bm->eweLinkModule->convertPRMS.io_nrow; r++){
-					for(c=0; c<bm->eweLinkModule->convertPRMS.io_ncol; c++){				
+					for(c=0; c<bm->eweLinkModule->convertPRMS.io_ncol; c++){
 						bm->eweLinkModule->ExportArray[l].values[r][c] /= bm->eweLinkModule->ExportArray[l].area[r][c]; // area created on readin
 					}
 				}

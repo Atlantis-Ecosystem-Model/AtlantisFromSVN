@@ -1,14 +1,14 @@
 /*
 
     File:           quit.c
-    
+
     Created:        Mon May 24 14:44:35 EST 1993
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Print an error message and exit.
-    
+
     Arguments:      Variable arguments, in the style of printf()
 
     Revisions:      none

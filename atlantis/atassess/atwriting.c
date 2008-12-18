@@ -1,24 +1,25 @@
 /**************************************************************************//**
-\file 
+\file
 \brief Routines to write output
+\ingroup atassess
 
     File:           atwriting.c
-    
+
     Created:        8/18/2004
-    
+
     Author:         Beth Fulton
-    
+
     Purpose:        Routines to write output
 					Modified from general bay version of sampling model
 
     Arguments:      bm    - Pointer to box model.
 
     Returns:        void
-    
+
     Revisions:		8/8/2004 Created from southeast writing.c
 
-					20/9/2004 Removed redundant file creations and 
-					added WriteAssessOut(), initAssessFile() and 
+					20/9/2004 Removed redundant file creations and
+					added WriteAssessOut(), initAssessFile() and
 					writeAssessResults()
 
 					7/10/2004 Added write out for additional bioloigcal groups
@@ -40,144 +41,144 @@
  *****************************************************************************/
 void WriteIndexOut(MSEBoxModel *bm, int ij)
 {
-    static FILE *stocknumfp = NULL;
-	static FILE *stockepfp = NULL;
-	static FILE *stockszfp = NULL;
-	static FILE *stockffp = NULL;
-	static FILE *individfp = NULL;
-	static FILE *agefp = NULL;
-	static FILE *physfp = NULL;
-	static FILE *biomfp = NULL;
-	static FILE *catchfp = NULL;
-	static FILE *prodfp = NULL;
-	static FILE *eatfp = NULL;
-	static FILE *discardfp = NULL;
-	static FILE *pbrfp = NULL;
-	static FILE *binbiomfp = NULL;
-	static FILE *binabundfp = NULL;
-	static FILE *abcfp = NULL;
-	static FILE *cvtfp = NULL;
-	static FILE *divfp = NULL;
-	static FILE *habfp = NULL;
-	static FILE *fledgefp = NULL;
-	static FILE *monbetfp = NULL;
-	static FILE *pdfp = NULL;
-	static FILE *nppbfp = NULL;
-	static FILE *avgtlfp = NULL;
-	static FILE *trophspectfp = NULL;
-	static FILE *popfractfp = NULL;
-	static FILE *nifp = NULL;
-	static FILE *TLfp = NULL;
-	static FILE *soifp = NULL;
-	static FILE *mortfp = NULL;
-	static FILE *totbiomfp = NULL;
-	static FILE *maxlfp = NULL;
+//    static FILE *stocknumfp = NULL;
+//	static FILE *stockepfp = NULL;
+//	static FILE *stockszfp = NULL;
+//	static FILE *stockffp = NULL;
+//	static FILE *individfp = NULL;
+//	static FILE *agefp = NULL;
+//	static FILE *physfp = NULL;
+//	static FILE *biomfp = NULL;
+//	static FILE *catchfp = NULL;
+//	static FILE *prodfp = NULL;
+//	static FILE *eatfp = NULL;
+//	static FILE *discardfp = NULL;
+//	static FILE *pbrfp = NULL;
+//	static FILE *binbiomfp = NULL;
+//	static FILE *binabundfp = NULL;
+//	static FILE *abcfp = NULL;
+//	static FILE *cvtfp = NULL;
+//	static FILE *divfp = NULL;
+//	static FILE *habfp = NULL;
+//	static FILE *fledgefp = NULL;
+//	static FILE *monbetfp = NULL;
+//	static FILE *pdfp = NULL;
+//	static FILE *nppbfp = NULL;
+//	static FILE *avgtlfp = NULL;
+//	static FILE *trophspectfp = NULL;
+//	static FILE *popfractfp = NULL;
+//	static FILE *nifp = NULL;
+//	static FILE *TLfp = NULL;
+//	static FILE *soifp = NULL;
+//	static FILE *mortfp = NULL;
+//	static FILE *totbiomfp = NULL;
+//	static FILE *maxlfp = NULL;
 
 	if( verbose )
-		fprintf(stderr,"Writing output\n");    
-	
+		fprintf(stderr,"Writing output\n");
+
 	/* Initialise files if necessary */
-    if( !stocknumfp )
-		stocknumfp = initStockNumFile(bm);
-    if( !stockepfp )
-		stockepfp = initStockEPFile(bm);
-    if( !stockszfp )
-		stockszfp = initStockSzFile(bm);
-    if( !stockffp )
-		stockffp = initStockFFile(bm);
-	if( !individfp )
-		individfp = initIndividFile(bm);
-	if( !agefp && bm->ageout)
-		agefp = initAgeFile(bm);
-	if( !physfp )
-		physfp = initPhysFile(bm);
-	if( !biomfp )
-		biomfp = initBiomFile(bm);
-	if( !catchfp )
-		catchfp = initCatchFile(bm);
-	if( !prodfp )
-		prodfp = initProdFile(bm);
-	if( !eatfp )
-		eatfp = initEatFile(bm);
-	if( !TLfp )
-		TLfp = initTLFile(bm);
-	if( !soifp )
-		soifp = initSoiFile(bm);
-	if( !discardfp )
-		discardfp = initDiscardFile(bm);
-	if( !pbrfp )
-		pbrfp = initPbrFile(bm);
-	if( !binbiomfp )
-		binbiomfp = initBinbiomFile(bm);
-	if( !binabundfp )
-		binabundfp = initBinabundFile(bm);
-	if( !abcfp )
-		abcfp = initAbcFile(bm);
-	if( !cvtfp )
-		cvtfp = initCvtFile(bm);
-	if( !divfp )
-		divfp = initDivFile(bm);
-	if( !habfp )
-		habfp = initHabFile(bm);
-	if( !fledgefp )
-		fledgefp = initFledgeFile(bm);
-	if( !monbetfp )
-		monbetfp = initMonbetFile(bm);
-	if( !pdfp )
-		pdfp = initPdFile(bm);
-	if( !nppbfp )
-		nppbfp = initNppbFile(bm);
-	if( !avgtlfp )
-		avgtlfp = initAvgtlFile(bm);
-	if( !trophspectfp )
-		trophspectfp = initTrophSpectraFile(bm);
-	if( !popfractfp )
-		popfractfp = initPopFractFile(bm);
-	if( !nifp )
-		nifp = initNetwkFile(bm);
-	if( !mortfp )
-		mortfp = initMortFile(bm);
-	if( !totbiomfp )
-		totbiomfp = initTotBiomFile(bm);
-	if( !maxlfp )
-		maxlfp = initMaxLFile(bm);
-	
+    if( !bm->atAssessModule->stocknumfp )
+    	bm->atAssessModule->stocknumfp = initStockNumFile(bm);
+    if( !bm->atAssessModule->stockepfp )
+    	bm->atAssessModule->stockepfp = initStockEPFile(bm);
+    if( !bm->atAssessModule->stockszfp )
+    	bm->atAssessModule->stockszfp = initStockSzFile(bm);
+    if( !bm->atAssessModule->stockffp )
+    	bm->atAssessModule->stockffp = initStockFFile(bm);
+	if( !bm->atAssessModule->individfp )
+		bm->atAssessModule->individfp = initIndividFile(bm);
+	if( !bm->atAssessModule->agefp && bm->ageout)
+		bm->atAssessModule->agefp = initAgeFile(bm);
+	if( !bm->atAssessModule->physfp )
+		bm->atAssessModule->physfp = initPhysFile(bm);
+	if( !bm->atAssessModule->biomfp )
+		bm->atAssessModule->biomfp = initBiomFile(bm);
+	if( !bm->atAssessModule->catchfp )
+		bm->atAssessModule->catchfp = initCatchFile(bm);
+	if( !bm->atAssessModule->prodfp )
+		bm->atAssessModule->prodfp = initProdFile(bm);
+	if( !bm->atAssessModule->eatfp )
+		bm->atAssessModule->eatfp = initEatFile(bm);
+	if( !bm->atAssessModule->TLfp )
+		bm->atAssessModule->TLfp = initTLFile(bm);
+	if( !bm->atAssessModule->soifp )
+		bm->atAssessModule->soifp = initSoiFile(bm);
+	if( !bm->atAssessModule->discardfp )
+		bm->atAssessModule->discardfp = initDiscardFile(bm);
+	if( !bm->atAssessModule->pbrfp )
+		bm->atAssessModule->pbrfp = initPbrFile(bm);
+	if( !bm->atAssessModule->binbiomfp )
+		bm->atAssessModule->binbiomfp = initBinbiomFile(bm);
+	if( !bm->atAssessModule->binabundfp )
+		bm->atAssessModule->binabundfp = initBinabundFile(bm);
+	if( !bm->atAssessModule->abcfp )
+		bm->atAssessModule->abcfp = initAbcFile(bm);
+	if( !bm->atAssessModule->cvtfp )
+		bm->atAssessModule->cvtfp = initCvtFile(bm);
+	if( !bm->atAssessModule->divfp )
+		bm->atAssessModule->divfp = initDivFile(bm);
+	if( !bm->atAssessModule->habfp )
+		bm->atAssessModule->habfp = initHabFile(bm);
+	if( !bm->atAssessModule->fledgefp )
+		bm->atAssessModule->fledgefp = initFledgeFile(bm);
+	if( !bm->atAssessModule->monbetfp )
+		bm->atAssessModule->monbetfp = initMonbetFile(bm);
+	if( !bm->atAssessModule->pdfp )
+		bm->atAssessModule->pdfp = initPdFile(bm);
+	if( !bm->atAssessModule->nppbfp )
+		bm->atAssessModule->nppbfp = initNppbFile(bm);
+	if( !bm->atAssessModule->avgtlfp )
+		bm->atAssessModule->avgtlfp = initAvgtlFile(bm);
+	if( !bm->atAssessModule->trophspectfp )
+		bm->atAssessModule->trophspectfp = initTrophSpectraFile(bm);
+	if( !bm->atAssessModule->popfractfp )
+		bm->atAssessModule->popfractfp = initPopFractFile(bm);
+	if( !bm->atAssessModule->nifp )
+		bm->atAssessModule->nifp = initNetwkFile(bm);
+	if( !bm->atAssessModule->mortfp )
+		bm->atAssessModule->mortfp = initMortFile(bm);
+	if( !bm->atAssessModule->totbiomfp )
+		bm->atAssessModule->totbiomfp = initTotBiomFile(bm);
+	if( !bm->atAssessModule->maxlfp )
+		bm->atAssessModule->maxlfp = initMaxLFile(bm);
+
 	/* Write files */
-	writeStockNums(stocknumfp,bm,ij,sample_id);
-	writeStockEP(stockepfp,bm,ij,sample_id);
-	writeStockSize(stockszfp,bm,ij,sample_id);
-	writeStockF(stockffp,bm,ij,sample_id);
-	writeIndivids(individfp,bm,ij,sample_id);
-	writePhyss(physfp,bm,ij,sample_id);
-	writeBioms(biomfp,bm,ij,sample_id);
-	writeCatchs(catchfp,bm,ij,sample_id);
-	writeProds(prodfp,bm,ij,sample_id);
-	writeEats(eatfp,bm,ij,sample_id);
-	writeDiscards(discardfp,bm,ij);
-	writePbrs(pbrfp,bm,ij);
-	writeBinbioms(binbiomfp,bm,ij);
-	writeBinabunds(binabundfp,bm,ij);
-	writeAbcs(abcfp,bm,ij);
-	writeCvts(cvtfp,bm,ij);
-	writeDivs(divfp,bm,ij);
-	writeHabs(habfp,bm,ij);
-	writeFledges(fledgefp,bm,ij);
-	writeMonbets(monbetfp,bm,ij);
-	writePds(pdfp,bm,ij);
-	writeNppbs(nppbfp,bm,ij);
-	writeAvgtls(avgtlfp,bm,ij);
-	writeTrophSpec(trophspectfp,bm,ij);
-	writePopFracts(popfractfp,bm,ij);
-	writeNetwkInfos(nifp,bm,ij);
-	writeTLs(TLfp,bm,ij,TL);
-	writeSois(soifp,bm,ij);
-	writeMorts(mortfp,bm,ij);
-	writeMaxLs(maxlfp,bm,ij);
-	writeTotBioms(totbiomfp,bm,ij);
+	writeStockNums(bm->atAssessModule->stocknumfp,bm,ij,sample_id);
+	writeStockEP(bm->atAssessModule->stockepfp,bm,ij,sample_id);
+	writeStockSize(bm->atAssessModule->stockszfp,bm,ij,sample_id);
+	writeStockF(bm->atAssessModule->stockffp,bm,ij,sample_id);
+	writeIndivids(bm->atAssessModule->individfp,bm,ij,sample_id);
+	writePhyss(bm->atAssessModule->physfp,bm,ij,sample_id);
+	writeBioms(bm->atAssessModule->biomfp,bm,ij,sample_id);
+	writeCatchs(bm->atAssessModule->catchfp,bm,ij,sample_id);
+	writeProds(bm->atAssessModule->prodfp,bm,ij,sample_id);
+	writeEats(bm->atAssessModule->eatfp,bm,ij,sample_id);
+	writeDiscards(bm->atAssessModule->discardfp,bm,ij);
+	writePbrs(bm->atAssessModule->pbrfp,bm,ij);
+	writeBinbioms(bm->atAssessModule->binbiomfp,bm,ij);
+	writeBinabunds(bm->atAssessModule->binabundfp,bm,ij);
+	writeAbcs(bm->atAssessModule->abcfp,bm,ij);
+	writeCvts(bm->atAssessModule->cvtfp,bm,ij);
+	writeDivs(bm->atAssessModule->divfp,bm,ij);
+	writeHabs(bm->atAssessModule->habfp,bm,ij);
+	writeFledges(bm->atAssessModule->fledgefp,bm,ij);
+	writeMonbets(bm->atAssessModule->monbetfp,bm,ij);
+	writePds(bm->atAssessModule->pdfp,bm,ij);
+	writeNppbs(bm->atAssessModule->nppbfp,bm,ij);
+	writeAvgtls(bm->atAssessModule->avgtlfp,bm,ij);
+	writeTrophSpec(bm->atAssessModule->trophspectfp,bm,ij);
+	writePopFracts(bm->atAssessModule->popfractfp,bm,ij);
+	writeNetwkInfos(bm->atAssessModule->nifp,bm,ij);
+	writeTLs(bm->atAssessModule->TLfp,bm,ij,TL);
+	writeSois(bm->atAssessModule->soifp,bm,ij);
+	writeMorts(bm->atAssessModule->mortfp,bm,ij);
+	writeMaxLs(bm->atAssessModule->maxlfp,bm,ij);
+	writeTotBioms(bm->atAssessModule->totbiomfp,bm,ij);
 
 	if(bm->ageout)
-		writeAges(agefp,bm,ij,sample_id);
-	
+		writeAges(bm->atAssessModule->agefp,bm,ij,sample_id);
+
 	return;
 }
 
@@ -196,7 +197,7 @@ FILE * initStockNumFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initStockNumsFile: Can't open %s\n",fname);
-    
+
      /* Column definitions */
     fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
@@ -212,7 +213,7 @@ FILE * initStockNumFile(MSEBoxModel *bm)
 		fprintf(fid,"%s_Discards ",bm->spNAME[i]);
 	}
 	fprintf(fid,"#\n");
-	
+
     /* Return file pointer */
     return(fid);
 }
@@ -229,7 +230,7 @@ void writeStockNums(FILE *fid, MSEBoxModel *bm, int ij, int id)
 	double area_correct = 0.0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write stock numbers\n");    
+		fprintf(stderr,"Write stock numbers\n");
 
 	for(z=0; z<bm->nfzones; z++){
 		/* Write Time */
@@ -246,16 +247,16 @@ void writeStockNums(FILE *fid, MSEBoxModel *bm, int ij, int id)
 
 		for(k=0; k<bm->K_num_vert_sp; k++)
 			fprintf(fid,"%.8g ", stockinfo[sbiomass_id][k][z][id] * mg_2_tonne / area_correct);
-		
+
 		for(k=0; k<bm->K_num_vert_sp; k++)
 			fprintf(fid,"%.8g ", stockinfo[sstocknums_id][k][z][id]);
-		
+
 		for(k=0; k<bm->K_num_vert_sp; k++)
 			fprintf(fid,"%.8g ", stockinfo[scatchnums_id][k][z][id]);
-		
+
 		for(k=0; k<bm->K_num_vert_sp; k++)
 			fprintf(fid,"%.8g ", stockinfo[sdiscardnums_id][k][z][id]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -276,7 +277,7 @@ FILE * initStockEPFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initStockEPFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
@@ -286,7 +287,7 @@ FILE * initStockEPFile(MSEBoxModel *bm)
 		fprintf(fid,"%s_Eat ",bm->spNAME[i]);
 	}
 	fprintf(fid,"#\n");
-	
+
     /* Return file pointer */
     return(fid);
 }
@@ -299,9 +300,9 @@ FILE * initStockEPFile(MSEBoxModel *bm)
 void writeStockEP(FILE *fid, MSEBoxModel *bm, int ij, int id)
 {
     int z = 0, k = 0;
-	
+
 	if( verbose > 1)
-		fprintf(stderr,"Write stock production\n");    
+		fprintf(stderr,"Write stock production\n");
 
 	for(z=0; z<bm->nfzones; z++){
 		/* Write Time */
@@ -313,10 +314,10 @@ void writeStockEP(FILE *fid, MSEBoxModel *bm, int ij, int id)
 		/* Write Info */
 		for(k=0; k<bm->K_num_vert_sp; k++)
 			fprintf(fid,"%.8g ", stockinfo[sprod_id][k][z][id]);
-		
+
 		for(k=0; k<bm->K_num_vert_sp; k++)
 			fprintf(fid,"%.8g ", stockinfo[seat_id][k][z][id]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -338,7 +339,7 @@ FILE * initStockSzFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initStockSZFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
@@ -348,7 +349,7 @@ FILE * initStockSzFile(MSEBoxModel *bm)
 		fprintf(fid,"%s_Condn ",bm->spNAME[i]);
 	}
 	fprintf(fid,"#\n");
-   
+
     /* Return file pointer */
     return(fid);
 }
@@ -361,9 +362,9 @@ FILE * initStockSzFile(MSEBoxModel *bm)
 void writeStockSize(FILE *fid, MSEBoxModel *bm, int ij, int id)
 {
     int z = 0, k = 0;
-	
+
 	if( verbose > 1)
-		fprintf(stderr,"Write stock condition info\n");    
+		fprintf(stderr,"Write stock condition info\n");
 
 	for(z=0; z<bm->nfzones; z++){
 		/* Write Time */
@@ -378,7 +379,7 @@ void writeStockSize(FILE *fid, MSEBoxModel *bm, int ij, int id)
 
 		for(k=0; k<bm->K_num_vert_sp; k++)
 			fprintf(fid,"%.8g ", stockinfo[scondn_id][k][z][id]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -400,7 +401,7 @@ FILE * initStockFFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initStockFFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
@@ -416,7 +417,7 @@ FILE * initStockFFile(MSEBoxModel *bm)
 		fprintf(fid,"%s_CPUE ",bm->spNAME[i]);
 	}
 	fprintf(fid,"#\n");
-    
+
     /* Return file pointer */
     return(fid);
 }
@@ -429,9 +430,9 @@ FILE * initStockFFile(MSEBoxModel *bm)
 void writeStockF(FILE *fid, MSEBoxModel *bm, int ij, int id)
 {
     int z = 0, k = 0;
-	
+
 	if( verbose > 1)
-		fprintf(stderr,"Stock catch info\n");    
+		fprintf(stderr,"Stock catch info\n");
 
 	for(z=0; z<bm->nfzones; z++){
 		/* Write Time */
@@ -443,16 +444,16 @@ void writeStockF(FILE *fid, MSEBoxModel *bm, int ij, int id)
 		/* Write Info */
 		for(k=0; k<bm->K_num_vert_sp; k++)
 			fprintf(fid,"%.8g ", stockinfo[stotcatch_id][k][z][id]);
-		
+
 		for(k=0; k<bm->K_num_vert_sp; k++)
 			fprintf(fid,"%.8g ", stockinfo[sdiscards_id][k][z][id]);
-		
+
 		for(k=0; k<bm->K_num_vert_sp; k++)
 			fprintf(fid,"%.8g ", stockinfo[stoteffort_id][k][z][id]);
 
 		for(k=0; k<bm->K_num_vert_sp; k++)
 			fprintf(fid,"%.8g ", stockinfo[stotcatch_id][k][z][id]/stockinfo[stoteffort_id][k][z][id]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -473,7 +474,7 @@ FILE *initIndividFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initIndividFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone Species Bin Weight NumStock NumCatch Biom Discards q condn #\n");
 
@@ -490,9 +491,9 @@ FILE *initIndividFile(MSEBoxModel *bm)
 void writeIndivids(FILE *fid, MSEBoxModel *bm, int ij, int id)
 {
     int j = 0, z = 0, k = 0, sp = 0;
-	
+
 	if( verbose > 1)
-		fprintf(stderr,"Write individual info\n");    
+		fprintf(stderr,"Write individual info\n");
 
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		for(k=0; k<bm->K_num_size; k++){
@@ -512,7 +513,7 @@ void writeIndivids(FILE *fid, MSEBoxModel *bm, int ij, int id)
 				/* Write Info */
 				for(j=0; j<7; j++)
 					fprintf(fid,"%.8g ",individVERTinfo[j][k][sp][z][id]);
-			
+
 				/* New line */
 				fprintf(fid,"\n");
 			}
@@ -535,7 +536,7 @@ FILE * initAgeFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initAgeFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone Species Age Bin0 Bin1 Bin2 Bin3 Bin4 Bin5 Bin6 Bin7 Bin8 Bin9 Bin10 #\n");
 
@@ -552,9 +553,9 @@ FILE * initAgeFile(MSEBoxModel *bm)
 void writeAges(FILE *fid, MSEBoxModel *bm, int ij, int id)
 {
     int j = 0, z = 0, k = 0, sp = 0;
-	
+
 	if( verbose > 1)
-		fprintf(stderr,"Write age info\n");    
+		fprintf(stderr,"Write age info\n");
 
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		for(k=0; k<bm->maxage; k++){
@@ -574,7 +575,7 @@ void writeAges(FILE *fid, MSEBoxModel *bm, int ij, int id)
 				/* Write Info */
 				for(j=0; j<bm->K_num_size; j++)
 					fprintf(fid,"%.8g ",agelengthkey[j][k][sp][z][id]);
-			
+
 				/* New line */
 				fprintf(fid,"\n");
 			}
@@ -597,7 +598,7 @@ FILE * initPhysFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initPhysFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone Salt LightWc LightSed O2 DON DIN Chla nitrif denitrif #\n");
 
@@ -613,25 +614,25 @@ FILE * initPhysFile(MSEBoxModel *bm)
 void writePhyss(FILE *fid, MSEBoxModel *bm, int ij, int id)
 {
     int j = 0, z = 0;
-	
-	if( verbose > 1)
-		fprintf(stderr,"Write physics\n");    
 
-	
+	if( verbose > 1)
+		fprintf(stderr,"Write physics\n");
+
+
 	for(z=0; z<bm->nfzones; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Info */
 		for(j=0; j<6; j++)
 			fprintf(fid,"%.8g ",samplephys[j][z][id]);
 		for(j=2; j>=0; j--)
 			fprintf(fid,"%.8g ",sampleprocess[j][z][id]);
-	
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -653,14 +654,14 @@ FILE * initBiomFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initBiomFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=PLinv_id; i<DRsedinv_id; i++){
 		fprintf(fid,"%s ",spInvName[i]);
 	}
 	fprintf(fid,"#\n");
-    
+
     /* Return file pointer */
     return(fid);
 }
@@ -676,17 +677,17 @@ void writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id)
 	double area_correct = 0.0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write biomasses\n");    
+		fprintf(stderr,"Write biomasses\n");
 
-	
+
 	for(z=0; z<bm->nfzones; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Info */
 		if(bm->flagareacorrect)
 			area_correct = (zonearea[z] / (1000.0*1000.0)) + small;			/* So can get output per km2 from m2 total areas*/
@@ -695,10 +696,10 @@ void writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id)
 
 		for(j=0; j<bm->K_num_invert; j++)
 			fprintf(fid,"%.8g ",samplebiom[j][z][id] * mg_2_tonne / area_correct);
-		
+
 		for(j=DLinv_id; j<bm->K_num_invert+bm->K_num_detritus; j++)
 			fprintf(fid,"%.8g ",samplebiom[j][z][id] * mg_2_tonne / area_correct);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -720,7 +721,7 @@ FILE * initCatchFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initCatchFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=CEPguild_id; i<MAguild_id; i++){
@@ -751,17 +752,17 @@ void writeCatchs(FILE *fid, MSEBoxModel *bm, int ij, int id)
     int j = 0, z = 0, sp = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write invertebrate catches\n");    
+		fprintf(stderr,"Write invertebrate catches\n");
 
-	
+
 	for(z=0; z<bm->nfzones; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-			
+
 		/* Write Info */
 		for(sp=0; sp<bm->K_num_invfished; sp++){
 			for(j=0; j<3; j++){
@@ -769,7 +770,7 @@ void writeCatchs(FILE *fid, MSEBoxModel *bm, int ij, int id)
 			}
 			fprintf(fid,"%.8g ",invstockinfo[0][sp][z][id]/(invstockinfo[1][sp][z][id] + small));
 		}
-			
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -791,14 +792,14 @@ FILE * initProdFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initProdFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=PLinv_id; i<DLinv_id; i++){
 		fprintf(fid,"%sp ",spInvName[i]);
 	}
 	fprintf(fid,"#\n");
-    
+
     /* Return file pointer */
     return(fid);
 }
@@ -813,21 +814,21 @@ void writeProds(FILE *fid, MSEBoxModel *bm, int ij, int id)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write production\n");    
+		fprintf(stderr,"Write production\n");
 
-	
+
 	for(z=0; z<bm->nfzones; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Info */
 		for(j=0; j<bm->K_num_prod; j++)
 			fprintf(fid,"%.8g ",sampleprod[j][z][id]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -849,7 +850,7 @@ FILE * initEatFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initEatFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=ZSinv_id; i<MAinv_id; i++){
@@ -869,23 +870,23 @@ FILE * initEatFile(MSEBoxModel *bm)
 void writeEats(FILE *fid, MSEBoxModel *bm, int ij, int id)
 {
     int j = 0, z = 0;
-	
-	if( verbose > 1)
-		fprintf(stderr,"Write consumption\n");    
 
-	
+	if( verbose > 1)
+		fprintf(stderr,"Write consumption\n");
+
+
 	for(z=0; z<bm->nfzones; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Info */
 		for(j=0; j<bm->K_num_eat; j++)
 			fprintf(fid,"%.8g ",sampleeat[j][z][id]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -907,7 +908,7 @@ FILE * initinDietFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initinDietFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Location ");
 	for(i=PLpred_id; i<DCsedpred_id+1; i++){
@@ -929,24 +930,24 @@ void writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, double **indiet)
     int j = 0, i = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write inshore diet information\n");    
+		fprintf(stderr,"Write inshore diet information\n");
 
 	if( verbose > 1)
-		fprintf(stderr,"Writing inshore diets\n");    
+		fprintf(stderr,"Writing inshore diets\n");
 
-	
+
 	for(i=0; i<bm->K_num_tot_assess; i++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Prey */
 		fprintf(fid,"%d ",i);
-		
+
 		/* Write Info */
 		for(j=0; j<bm->K_num_tot_assess; j++)
 			fprintf(fid,"%.8g ",indiet[j][i]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -968,7 +969,7 @@ FILE * initoffDietFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initoffDietFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Location ");
 	for(i=PLpred_id; i<DCsedpred_id+1; i++){
@@ -991,24 +992,24 @@ void writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, double **offdiet)
     int j = 0, i = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"offshore diet information\n");    
+		fprintf(stderr,"offshore diet information\n");
 
 	if( verbose > 1)
-		fprintf(stderr,"Writing offshore diets\n");    
+		fprintf(stderr,"Writing offshore diets\n");
 
-	
+
 	for(i=0; i<bm->K_num_tot_assess; i++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Prey */
 		fprintf(fid,"%d ",i);
-		
+
 		/* Write Info */
 		for(j=0; j<bm->K_num_tot_assess; j++)
 			fprintf(fid,"%.8g ",offdiet[j][i]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -1030,7 +1031,7 @@ FILE * initTLFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initTLFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Location ");
 	for(i=PLpred_id; i<DCsedpred_id+1; i++){
@@ -1053,7 +1054,7 @@ void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, double **tl)
     int j = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write trophic level information\n");    
+		fprintf(stderr,"Write trophic level information\n");
 
 	/* Write Time */
 	fprintf(fid,"%d ",ij);
@@ -1064,7 +1065,7 @@ void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, double **tl)
 	/* Write Inshore Info */
 	for(j=0; j<bm->K_num_tot_assess; j++)
 		fprintf(fid,"%.8g ",tl[0][j]);
-	
+
 	/* New line */
 	fprintf(fid,"\n");
 
@@ -1077,7 +1078,7 @@ void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, double **tl)
 	/* Write Offshore Info */
 	for(j=0; j<bm->K_num_tot_assess; j++)
 		fprintf(fid,"%.8g ",tl[1][j]);
-	
+
 	/* New line */
 	fprintf(fid,"\n");
 
@@ -1090,7 +1091,7 @@ void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, double **tl)
 	/* Write Offshore Info */
 	for(j=0; j<bm->K_num_tot_assess; j++)
 		fprintf(fid,"%.8g ",tl[2][j]);
-	
+
 	/* New line */
 	fprintf(fid,"\n");
 
@@ -1110,7 +1111,7 @@ FILE * initDiscardFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initDiscardFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone DiscardRate#\n");
 
@@ -1128,20 +1129,20 @@ void writeDiscards(FILE *fid, MSEBoxModel *bm, int ij)
     int z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write discards\n");    
+		fprintf(stderr,"Write discards\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Index */
 		fprintf(fid,"%.8g\n",disrate[z]);
-		
+
 	}
 
 	return;
@@ -1162,7 +1163,7 @@ FILE * initPbrFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initPbrFile: Can't open %s\n",fname);
-    
+
 	    /* Column definitions */
     fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
@@ -1185,26 +1186,26 @@ void writePbrs(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write PBR\n");    
+		fprintf(stderr,"Write PBR\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Info */
 		for(j=0; j<bm->K_num_vert_sp; j++)
 			fprintf(fid,"%.8g ",PBRcat[j][z]);
-		
+
 		fprintf(fid,"%.8g ",PBRcat[CEPguild_id][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -1223,7 +1224,7 @@ FILE * initBinbiomFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initBinbiomsFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p23 p24 p25 p26 p27 p28 p29 p30 p31 p32 p33 p34 s0 s1 s2 s3 #\n");
 
@@ -1241,26 +1242,26 @@ void writeBinbioms(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write biomass bins\n");    
+		fprintf(stderr,"Write biomass bins\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Biomass Bin Info */
 		for(j=0; j<bm->K_num_pelbin; j++)
 			fprintf(fid,"%.8g ",pelbin[j][0][z]);
 		for(j=0; j<bm->K_num_sedbin; j++)
 			fprintf(fid,"%.8g ",sedbin[j][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -1279,7 +1280,7 @@ FILE * initBinabundFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initBinabundFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p23 p24 p25 p26 p27 p28 p29 p30 p31 p32 p33 p34 #\n");
 
@@ -1298,24 +1299,24 @@ void writeBinabunds(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write avundance bins\n");    
+		fprintf(stderr,"Write avundance bins\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Abundance Bin Info */
 		for(j=0; j<bm->K_num_pelbin; j++)
 			fprintf(fid,"%.8g ",pelbin[j][1][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -1334,7 +1335,7 @@ FILE * initAbcFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initAbcFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B12 B13 B14 B15 B16 B17 B18 B19 B20 B21 B22 B23 B24 B25 B26 B27 B28 B29 B30 B31 B32 B33 B34");
 	fprintf(fid," A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A15 A16 A17 A18 A19 A20 A21 A22 A23 A24 A25 A26 A27 A28 A29 A30 A31 A32 A33 A34");
@@ -1355,11 +1356,11 @@ void writeAbcs(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write abc bins\n");    
+		fprintf(stderr,"Write abc bins\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
@@ -1402,7 +1403,7 @@ FILE * initCvtFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initCvtFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone CVt #\n");
 
@@ -1421,23 +1422,23 @@ void writeCvts(FILE *fid, MSEBoxModel *bm, int ij)
     int z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write CVt information\n");    
+		fprintf(stderr,"Write CVt information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Coefficient of Variation Info */
 		fprintf(fid,"%.8g ",cvt[z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -1456,7 +1457,7 @@ FILE * initDivFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initDivFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone GroupDiv FnDiv #\n");
 
@@ -1474,24 +1475,24 @@ void writeDivs(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write diversity information\n");    
+		fprintf(stderr,"Write diversity information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Diversity Info */
 		for(j=0; j<2; j++)
 			fprintf(fid,"%d ",divindx[j][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -1510,7 +1511,7 @@ FILE * initHabFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initHabFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone inf/epi totepi #\n");
 
@@ -1528,23 +1529,23 @@ void writeHabs(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write habitat information\n");    
+		fprintf(stderr,"Write habitat information\n");
 
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Habitat Complexity Info */
 		for(j=0; j<2; j++)
 			fprintf(fid,"%.8g ",habindx[j][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -1564,7 +1565,7 @@ FILE * initFledgeFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initFledgeFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
@@ -1594,26 +1595,26 @@ void writeFledges(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write fledge information\n");    
+		fprintf(stderr,"Write fledge information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Fledge Info */
 		for(j=0; j<bm->K_num_charis*2; j++)
 			fprintf(fid,"%.8g ",fledge[j][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
-	
+
 	return;
 }
 
@@ -1630,7 +1631,7 @@ FILE * initMonbetFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initMonbetFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone Chl DIN #\n");
 
@@ -1649,24 +1650,24 @@ void writeMonbets(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write monbet information\n");    
+		fprintf(stderr,"Write monbet information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Monbet Info */
 		for(j=0; j<2; j++)
 			fprintf(fid,"%.8g ",monbet[j][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -1686,7 +1687,7 @@ FILE * initPdFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initPdFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone pd fpfv fpfvfd pdcat fpfvcat fpfvfdcat #\n");
 
@@ -1704,26 +1705,26 @@ void writePds(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write p:d ratio information\n");    
+		fprintf(stderr,"Write p:d ratio information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Pd Info */
 		for(j=0; j<3; j++)
 			fprintf(fid,"%.8g ",pd[j][z]);
 		for(j=0; j<3; j++)
 			fprintf(fid,"%.8g ",pdcat[j][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -1742,7 +1743,7 @@ FILE * initNppbFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initNppbFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone NppB #\n");
 
@@ -1761,23 +1762,23 @@ void writeNppbs(FILE *fid, MSEBoxModel *bm, int ij)
     int z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write NPP/B information\n");    
+		fprintf(stderr,"Write NPP/B information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write NPP/B Info */
 		fprintf(fid,"%.8g ",nppb[z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -1796,7 +1797,7 @@ FILE * initAvgtlFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initAvgtlFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone avgtlcat avgtl avgtlcatstat avgtlstat avgtlcatvert avgtlcatvertstat avgtlvert avgtlvertstat #\n");
 
@@ -1815,24 +1816,24 @@ void writeAvgtls(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write average trophic level information\n");    
+		fprintf(stderr,"Write average trophic level information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Average Trophic Level Info */
 		for(j=0; j<8; j++)
 			fprintf(fid,"%.8g ",avgtl[j][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -1852,7 +1853,7 @@ FILE * initTrophSpectraFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initTrophSpectraFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone StaticTL bin1 bin15 bin2 bin25 bin3 bin35 bin4 bin45 bin5 bin55 bin6 bin65 bin7 bin75 bin8 bin85 bin9 bin95 bin10 #\n");
 
@@ -1871,12 +1872,12 @@ void writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0, k = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write average trophic level information\n");    
+		fprintf(stderr,"Write average trophic level information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+2; z++){
 		for(k=0; k<2; k++){
-			
+
 			/* Write Time */
 			fprintf(fid,"%d ",ij);
 
@@ -1885,14 +1886,14 @@ void writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij)
 
 			/* Write Static or Dynamic trophic levels used */
 			fprintf(fid,"%d ",k);
-			
+
 			/* Write Trophic Spectra Info */
 			for(j=0; j<bm->K_num_trophbin; j++)
 				fprintf(fid,"%.8g ",trophspect[j][k][z]);
-			
+
 			/* New line */
 			fprintf(fid,"\n");
-		}		
+		}
 	}
 
 	return;
@@ -1912,7 +1913,7 @@ FILE * initPopFractFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initPopFractFile: Can't open %s\n",fname);
-    
+
         /* Column definitions */
     fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
@@ -1935,25 +1936,25 @@ void writePopFracts(FILE *fid, MSEBoxModel *bm, int ij)
     int z = 0, i = 0, j = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write population fractions\n");    
+		fprintf(stderr,"Write population fractions\n");
 
-	
+
 	for(z=0; z<bm->nfzones; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Population fraction Info */
 		for(j=0; j<2; j++)
 			for(i=0; i<bm->K_num_vert_sp; i++)
 				fprintf(fid,"%.8g ", pop_fraction[j][i][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -1972,7 +1973,7 @@ FILE * initNetwkFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initNetwkFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone totcons totprod totbiom totex totresp totflowdet totpp totim #\n");
 
@@ -1990,24 +1991,24 @@ void writeNetwkInfos(FILE *fid, MSEBoxModel *bm, int ij)
     int z = 0, i = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write totalnetwork information\n");    
+		fprintf(stderr,"Write totalnetwork information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Network Info */
 		for(i=0; i<K_netwk_properties; i++)
 			fprintf(fid,"%.8g ", netwkindx[i][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -2026,7 +2027,7 @@ FILE * initSoiFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initSoiFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone soi #\n");
 
@@ -2045,23 +2046,23 @@ void writeSois(FILE *fid, MSEBoxModel *bm, int ij)
     int z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write SOI\n");    
+		fprintf(stderr,"Write SOI\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write SOI Info */
 		fprintf(fid,"%.8g ",soi[z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -2081,7 +2082,7 @@ FILE * initOiFile(MSEBoxModel *bm){
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initTLFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Location ");
 	for(i=PLinv_id; i<DLpred_id; i++){
@@ -2102,7 +2103,7 @@ void writeOis(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write OI\n");    
+		fprintf(stderr,"Write OI\n");
 
 	/* Write Time */
 	fprintf(fid,"%d ",ij);
@@ -2113,7 +2114,7 @@ void writeOis(FILE *fid, MSEBoxModel *bm, int ij)
 	/* Write Inshore Info */
 	for(j=0; j<DLpred_id; j++)
 		fprintf(fid,"%.8g ",oi[0][j]);
-	
+
 	/* New line */
 	fprintf(fid,"\n");
 
@@ -2126,7 +2127,7 @@ void writeOis(FILE *fid, MSEBoxModel *bm, int ij)
 	/* Write Offshore Info */
 	for(j=0; j<DLpred_id; j++)
 		fprintf(fid,"%.8g ",oi[1][j]);
-	
+
 	/* New line */
 	fprintf(fid,"\n");
 
@@ -2139,7 +2140,7 @@ void writeOis(FILE *fid, MSEBoxModel *bm, int ij)
 	/* Write Offshore Info */
 	for(j=0; j<DLpred_id; j++)
 		fprintf(fid,"%.8g ",oi[2][j]);
-	
+
 	/* New line */
 	fprintf(fid,"\n");
 
@@ -2161,7 +2162,7 @@ FILE * initMortFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initmortFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Location ");
 	for(i=PLinv_id; i<DLpred_id; i++){
@@ -2183,21 +2184,21 @@ void writeMorts(FILE *fid, MSEBoxModel *bm, int ij)
     int j = 0, z = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write mortality information\n");    
+		fprintf(stderr,"Write mortality information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Info */
 		for(j=1; j<bm->K_num_tot_assess+1; j++)
 			fprintf(fid,"%.8g ",mortnetwk[j][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -2218,7 +2219,7 @@ FILE * initTotBiomFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initTotBiomFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone inv_totbiom vert_totbiom tot_totbiom_nodetrit #\n");
 
@@ -2237,24 +2238,24 @@ void writeTotBioms(FILE *fid, MSEBoxModel *bm, int ij)
     int z = 0, j = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write total biomass information\n");    
+		fprintf(stderr,"Write total biomass information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Total Biomass Info */
 		for(j=0; j<3; j++)
 			fprintf(fid,"%.8g ",totsamplebiom[j][z]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
-		
+
 	}
 
 	return;
@@ -2274,7 +2275,7 @@ FILE * initMaxLFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initMaxLFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Time Zone fixed var avg #\n");
 
@@ -2292,21 +2293,21 @@ void writeMaxLs(FILE *fid, MSEBoxModel *bm, int ij)
     int z = 0, i = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write maximum length information\n");    
+		fprintf(stderr,"Write maximum length information\n");
 
-	
+
 	for(z=0; z<bm->nfzones+1; z++){
-		
+
 		/* Write Time */
 		fprintf(fid,"%d ",ij);
 
 		/* Write Zone */
 		fprintf(fid,"%d ",z);
-		
+
 		/* Write Info */
 		for(i=0; i<3; i++)
 			fprintf(fid,"%.8g ", max_lngth[z][i]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 
@@ -2325,27 +2326,27 @@ void writeMaxLs(FILE *fid, MSEBoxModel *bm, int ij)
  *****************************************************************************/
 void WriteDietOut(MSEBoxModel *bm, int ij)
 {
-	static FILE *indietfp = NULL;
-	static FILE *offdietfp = NULL;
-	static FILE *oifp = NULL;
-	
+	//static FILE *indietfp = NULL;
+	//static FILE *offdietfp = NULL;
+	//static FILE *oifp = NULL;
+
 	if( verbose )
-		fprintf(stderr,"Writing diet output\n");    
-	
+		fprintf(stderr,"Writing diet output\n");
+
 	/* Initialise files if necessary */
-    if( !indietfp && bm->samplediet)
-		indietfp = initinDietFile(bm);
-	if( !offdietfp && bm->samplediet)
-		offdietfp = initoffDietFile(bm);
-	if( !oifp )
-		oifp = initOiFile(bm);
-	
+    if( !bm->atAssessModule->indietfp && bm->samplediet)
+    	bm->atAssessModule->indietfp = initinDietFile(bm);
+	if( !bm->atAssessModule->offdietfp && bm->samplediet)
+		bm->atAssessModule->offdietfp = initoffDietFile(bm);
+	if( !bm->atAssessModule->oifp )
+		bm->atAssessModule->oifp = initOiFile(bm);
+
 	/* Write files */
 	if(bm->samplediet){
-		writeinDiets(indietfp,bm,ij,inshorediet);
-		writeoffDiets(offdietfp,bm,ij,offshorediet);
+		writeinDiets(bm->atAssessModule->indietfp,bm,ij,inshorediet);
+		writeoffDiets(bm->atAssessModule->offdietfp,bm,ij,offshorediet);
 	}
-	writeOis(oifp,bm,ij);
+	writeOis(bm->atAssessModule->oifp,bm,ij);
 
 	return;
 }
@@ -2357,17 +2358,17 @@ void WriteDietOut(MSEBoxModel *bm, int ij)
  ******************************************************************************/
 void WriteAssessOut(MSEBoxModel *bm, int ij)
 {
-    static FILE *assessfp = NULL;
+   // static FILE *assessfp = NULL;
 
 	if( verbose )
-		fprintf(stderr,"Writing assessment output\n");    
-	
+		fprintf(stderr,"Writing assessment output\n");
+
 	/* Initialise files if necessary */
-    if( !assessfp )
-		assessfp = initAssessFile(bm);
-    
+    if( !bm->atAssessModule->assessfp )
+    	bm->atAssessModule->assessfp = initAssessFile(bm);
+
 	/* Write files */
-	writeAssessResults(assessfp,bm,ij);
+	writeAssessResults(bm->atAssessModule->assessfp,bm,ij);
 
 	return;
 }
@@ -2385,7 +2386,7 @@ FILE * initAssessFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initAssessFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
 	fprintf(fid,"#Prm2 stands for different things in different models\n");
 	fprintf(fid,"#Schaefer production model: Prm2 = K\n");
@@ -2394,7 +2395,7 @@ FILE * initAssessFile(MSEBoxModel *bm)
 	for(i=0; i<K_num_assess_prms; i++)
 		fprintf(fid," %s", bm->NAssessNAME[i]);
 	fprintf(fid,"#\n");
-			
+
     /* Return file pointer */
     return(fid);
 }
@@ -2408,7 +2409,7 @@ void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij)
     int sp = 0, k = 0, indx = 0, assess_flag_sp = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write stock numbers\n");    
+		fprintf(stderr,"Write stock numbers\n");
 
 	for(indx=0; indx<bm->K_num_fished_sp; indx++){
 
@@ -2428,7 +2429,7 @@ void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij)
 		/* Write Info */
 		for(k=est_med_recruit_id; k<K_num_assess_prms; k++)
 			fprintf(fid,"%.8g ", bm->NAssess[sp][k]);
-		
+
 		/* New line */
 		fprintf(fid,"\n");
 	}
@@ -2444,17 +2445,17 @@ void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij)
  *****************************************************************************/
 void WriteRandom(MSEBoxModel *bm, int numyr, int numsamples)
 {
-    static FILE *randoutfp = NULL;
+   // static FILE *randoutfp = NULL;
 
 	if( verbose )
-		fprintf(stderr,"Writing random number log file\n");    
-	
+		fprintf(stderr,"Writing random number log file\n");
+
 	/* Initialise files if necessary */
-    if( !randoutfp )
-		randoutfp = initRandFile(bm);
-    
+    if( !bm->atAssessModule->randoutfp )
+    	bm->atAssessModule->randoutfp = initRandFile(bm);
+
 	/* Write files */
-	writeRandNum(randoutfp,bm,numyr,numsamples);
+	writeRandNum(bm->atAssessModule->randoutfp,bm,numyr,numsamples);
 
 	return;
 }
@@ -2472,10 +2473,10 @@ FILE * initRandFile(MSEBoxModel *bm)
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initRandFile: Can't open %s\n",fname);
-    
+
     /* Column definitions */
     fprintf(fid,"#Random numbers used in run of Atlantis");
-			
+
     /* Return file pointer */
     return(fid);
 }
@@ -2490,7 +2491,7 @@ void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples)
     int b = 0, i = 0, sp = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write rand number log file\n");    
+		fprintf(stderr,"Write rand number log file\n");
 
 	fprintf(fid,"# Frequency of sampling scalars (multiply tassessinc by these to get frequency of sampling)\n");
 	for(b=0; b<numsamples; b++){

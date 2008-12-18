@@ -1,4 +1,6 @@
-
+/**
+ * \ingroup atmanage
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
@@ -32,7 +34,7 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 	int nreg;
 	int nyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
 	int nfished = bm->K_num_fished_sp;
-	
+
 	//Pchange = (double ***)d_alloc3d(4, P_max_num_changes, nfleets);
 		for(index = 0; index < bm->K_num_fisheries; index++){
 			for(i=0; i<P_max_num_changes; i++){
@@ -203,5 +205,5 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 
 		//MPAKeyMap = (int *)i_alloc1d(ncells);
 		output1DArrayInt(fp, MPAKeyMap, ncells, "MPAKeyMap");
-	
+
 }

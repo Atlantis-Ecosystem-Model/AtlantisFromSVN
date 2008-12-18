@@ -108,7 +108,7 @@ void get_hydro(MSEBoxModel *bm)
     //int b, k, d;
 	long offset = 0;
     long stepnum = bm->hd.nextrec;
-	
+
     ncopts = NC_VERBOSE | NC_FATAL;
 
     /* Have we finished this file? */
@@ -185,7 +185,7 @@ void get_hydro(MSEBoxModel *bm)
 /* Maximum amount of memory to allocate for exchange values */
 #define MAXBUFMEM (2L*1024L*1024L)
 
-/** 
+/**
  *	/brief Routine to open a hydrodynamic input file and check
  * that it has appropriate structure.
  *
@@ -212,9 +212,9 @@ void open_hydro(MSEBoxModel *bm, char *name)
 
 	/**
 	 *	Open the file to check that it exists.
-	 *	The netcdf library should return an error if the file 
+	 *	The netcdf library should return an error if the file
 	 *	does not exits but its spitting the dummy.
-	 *	
+	 *
 	 */
 	if((fp = fopen(name, "r")) == NULL)
 	{
@@ -384,7 +384,7 @@ void close_hydro(MSEBoxModel *bm)
 {
     /* Close file */
     if( bm->hd.fid >= 0 )
-	ncclose(bm->hd.fid);
+    	ncclose(bm->hd.fid);
     bm->hd.fid = -1;
 
     /* Free buffers */
@@ -406,4 +406,11 @@ void close_hydro(MSEBoxModel *bm)
     bm->hd.ebuf = NULL;
     bm->hd.bbuf = NULL;
     bm->hd.kbuf = NULL;
+}
+
+void closeHydroFinal(MSEBoxModel *bm)
+{
+	close_hydro(bm);
+	c_free2d(bm->hd.fname);
+
 }

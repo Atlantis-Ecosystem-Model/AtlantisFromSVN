@@ -22,6 +22,8 @@
 #include "sjwlib.h"
 #include <string.h>
 
+int checkMemory = 0;
+
 
 /** Allocate and clear a 1d array of double values.
   *
@@ -52,8 +54,10 @@ d_alloc1d(long int n1)
 void
 d_free1d(double *p)
 {
-	if( p == NULL )
-		quit("free1d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( p == NULL )
+			quit("free1d: attempt to free NULL pointer\n");
+	}
 	free((void *)p);
 }
 
@@ -102,16 +106,20 @@ d_free2d(double **pp)
 {
 	double *p;
 
+	if(checkMemory){
         if( pp == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+        	quit("free2d: attempt to free NULL pointer\n");
+	}
 	/* extract pointer to main storage */
 	p = pp[0];
 	/* free row pointer space */
 	free((void *)pp);
 
 	/* free main storage */
-	if( p == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( p == NULL )
+			quit("free2d: attempt to free NULL pointer\n");
+	}
 	free((void *)p);
 }
 
@@ -172,8 +180,10 @@ d_free3d(double ***ppp)
 	double **pp;
 	double *p;
 
-        if( ppp == NULL )
-		quit("free3d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( ppp == NULL )
+			quit("free3d: attempt to free NULL pointer\n");
+	}
 	/* extract pointer to main storage */
 	p = ppp[0][0];
 	/* extract pointer to row pointer storage */
@@ -182,13 +192,17 @@ d_free3d(double ***ppp)
 	free((void *)ppp);
 
 	/* free row pointer space */
-	if( pp == NULL )
-		quit("free3d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( pp == NULL )
+			quit("free3d: attempt to free NULL pointer\n");
+	}
 	free((void *)pp);
 
 	/* free main storage */
-	if( p == NULL )
-		quit("free3d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( p == NULL )
+			quit("free3d: attempt to free NULL pointer\n");
+	}
 	free((void *)p);
 }
 
@@ -258,8 +272,10 @@ d_free4d(double ****pppp)
 	double **pp;
 	double *p;
 
+	if(checkMemory){
         if( pppp == NULL )
-		quit("free4d: attempt to free NULL pointer\n");
+        	quit("free4d: attempt to free NULL pointer\n");
+	}
 	/* extract pointer to main storage */
 	p = pppp[0][0][0];
 	/* extract pointer to row pointer storage */
@@ -270,18 +286,24 @@ d_free4d(double ****pppp)
 	free((void *)pppp);
 
 	/* free plane pointer space */
-	if( ppp == NULL )
-		quit("free4d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( ppp == NULL )
+			quit("free4d: attempt to free NULL pointer\n");
+	}
 	free((void *)ppp);
 
 	/* free row storage */
-	if( pp == NULL )
-		quit("free4d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( pp == NULL )
+			quit("free4d: attempt to free NULL pointer\n");
+	}
 	free((void *)pp);
 
 	/* free main storage */
-	if( p == NULL )
-		quit("free3d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( p == NULL )
+			quit("free4d: attempt to free NULL pointer\n");
+	}
 	free((void *)p);
 }
 
@@ -362,17 +384,20 @@ void
 f_free2d(float **pp)
 {
 	float *p;
-
+	if(checkMemory){
         if( pp == NULL )
 		quit("free2d: attempt to free NULL pointer\n");
+	}
 	/* extract pointer to main storage */
 	p = pp[0];
 	/* free row pointer space */
 	free((void *)pp);
 
 	/* free main storage */
-	if( p == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( p == NULL )
+			quit("free2d: attempt to free NULL pointer\n");
+	}
 	free((void *)p);
 }
 
@@ -542,7 +567,7 @@ f_free4d(float ****pppp)
 
 	/* free main storage */
 	if( p == NULL )
-		quit("free3d: attempt to free NULL pointer\n");
+		quit("free4d: attempt to free NULL pointer\n");
 	free((void *)p);
 }
 
@@ -624,17 +649,20 @@ void
 l_free2d(long int **pp)
 {
 	long *p;
-
+	if(checkMemory){
         if( pp == NULL )
 		quit("free2d: attempt to free NULL pointer\n");
+	}
 	/* extract pointer to main storage */
 	p = pp[0];
 	/* free row pointer space */
 	free((void *)pp);
 
 	/* free main storage */
-	if( p == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( p == NULL )
+			quit("free2d: attempt to free NULL pointer\n");
+	}
 	free((void *)p);
 }
 
@@ -793,17 +821,20 @@ void
 i_free2d(int **pp)
 {
 	int *p;
-
+	if(checkMemory){
         if( pp == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+        	quit("free2d: attempt to free NULL pointer\n");
+	}
 	/* extract pointer to main storage */
 	p = pp[0];
 	/* free row pointer space */
 	free((void *)pp);
 
 	/* free main storage */
-	if( p == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( p == NULL )
+			quit("free2d: attempt to free NULL pointer\n");
+	}
 	free((void *)p);
 }
 
@@ -973,7 +1004,7 @@ i_free4d(int ****pppp)
 
 	/* free main storage */
 	if( p == NULL )
-		quit("free3d: attempt to free NULL pointer\n");
+		quit("free4d: attempt to free NULL pointer\n");
 	free((void *)p);
 }
 
@@ -1055,17 +1086,20 @@ void
 s_free2d(short int **pp)
 {
 	short *p;
-
+	if(checkMemory){
         if( pp == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+        	quit("free2d: attempt to free NULL pointer\n");
+	}
 	/* extract pointer to main storage */
 	p = pp[0];
 	/* free row pointer space */
 	free((void *)pp);
 
 	/* free main storage */
-	if( p == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( p == NULL )
+			quit("free2d: attempt to free NULL pointer\n");
+	}
 	free((void *)p);
 }
 
@@ -1318,17 +1352,20 @@ void
 c_free2d(char **pp)
 {
 	char *p;
-
+	if(checkMemory){
         if( pp == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+        	quit("free2d: attempt to free NULL pointer\n");
+	}
 	/* extract pointer to main storage */
 	p = pp[0];
 	/* free row pointer space */
 	free((void *)pp);
 
 	/* free main storage */
-	if( p == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( p == NULL )
+			quit("free2d: attempt to free NULL pointer\n");
+	}
 	free((void *)p);
 }
 

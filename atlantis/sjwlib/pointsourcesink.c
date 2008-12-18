@@ -151,12 +151,12 @@ int (*trI) (void *, char *)
 		p[i].watertsid = -1;
 		for(n=0; n<p[i].ts.nv; n++) {
 			if( strcasecmp(p[i].ts.varname[n],"water") == 0 ||
-			strcasecmp(p[i].ts.varname[n],"flow") == 0 ) {
-			p[i].watertsid = n;
+					strcasecmp(p[i].ts.varname[n],"flow") == 0 ) {
+				p[i].watertsid = n;
 			}
 			p[i].vid[n] = (*trI)(model_data, p[i].ts.varname[n]);
 			if( p[i].vid[n] < 0 && n != p[i].ts.ti && n != p[i].watertsid )
-			warn("readPointSourceSink: %s in %s isn't a model tracer!\n",p[i].ts.varname[n],p[i].name);
+				warn("readPointSourceSink: %s in %s isn't a model tracer!\n",p[i].ts.varname[n],p[i].name);
 		}
     }
 

@@ -30,7 +30,7 @@
  *					entry for each group)
  *
  *				8/6/2005 Added mowMA and the 3 groups FDM, FDP, WHS.
- *			
+ *
  *				18/03/2008 Bec Gorton
  *				Removed all the now un-used variables.
  */
@@ -59,7 +59,7 @@ Defining keys to arrays for preference and fish distribution parameters.
 These are exactly the same as the names used in the parameter file.
 */
 
-char 
+char
 	*ports_popchange = "ports_popchange",
 	*ports_popnumchange = "ports_popnumchange",
 	*ports_markets = "ports_markets",
@@ -70,10 +70,10 @@ char
 
 /* Initialisation arrays - for paramater readins then they are freed */
 
-double  
+double
 		*flagpulseRECi = 0,
-		*ports_popnumchangei = 0,
+		//*ports_popnumchangei = 0,
 		*SP_of_Concernini = 0,
-		*ports_popchangei = 0,
+		//*ports_popchangei = 0,
 		*whichrefi = 0, *RegSeasoni = 0;
 

@@ -1,10 +1,11 @@
 /************************************************************************//**
  *	\file
  *	\brief This file contains function associated with loading the phyiochem group information.
+ * \ingroup atUtil
  *
  * Revisions:
  *		09/09/2008 Bec Gorton : Added the diagnostic flux and tolerance values to the PhysioChemStruct structure.
- *			Created a function to add each of the tracers to the PhysioChemStruct array. 
+ *			Created a function to add each of the tracers to the PhysioChemStruct array.
  *
  *
  ***************************************************************************/
@@ -26,7 +27,7 @@
 
 void addPhyioChemTracer(MSEBoxModel *bm, FILE *llogfp, int index, char *name, int *tracerIndex, int flux, int tol, int biol)
 {
-	strcpy(PhysioChemArray[index].name, name);		
+	strcpy(PhysioChemArray[index].name, name);
 	//(*tracerArray)[index].index = tracerIndex;
 
 	PhysioChemArray[index].totTracers = tracerIndex;
@@ -64,9 +65,9 @@ void addPhyioChemTracer(MSEBoxModel *bm, FILE *llogfp, int index, char *name, in
 void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp)
 {
 	int  i = 0;
-    
+
 	bm->K_num_physiochem = 16;
-	
+
 	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * bm->K_num_physiochem);
 
 	addPhyioChemTracer(bm, llogfp, i++, "NH3", &NH3_i, 0, 1, 0);

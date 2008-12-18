@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Routines to set-up namelists and read in netcdf file into data arrays.
+\ingroup atassess
 
     File:           atdatareading.c
 
@@ -388,7 +389,7 @@ values are read in and averaged or totalled ignoring depth structure.
             }
 
             /* Epibenthic biomass data */
-            
+
 //             if(bm->flagecosysassess){
 //                biolbiom[MAinv_id][b] += bm->epi[b][Macroalgae_N_i];
 //                biolbiom[SGinv_id][b] += bm->epi[b][Seagrass_N_i];
@@ -402,7 +403,7 @@ values are read in and averaged or totalled ignoring depth structure.
 //            biolbiom[BMSinv_id][b] += bm->epi[b][Macrobenth_Shallow_N_i];
 //            biolbiom[BMLinv_id][b] += bm->epi[b][Megazoobenthos_N_i];
 //            biolbiom[BMDinv_id][b] += bm->epi[b][Macrobenth_Deep_N_i];
-            
+
             if(bm->flagecosysassess){
             	biolbiom[MAinv_id][b] += bm->epi[b][FunctGroupArray[MAguild_id].totNTracers[0]];
             	biolbiom[SGinv_id][b] += bm->epi[b][FunctGroupArray[SGguild_id].totNTracers[0]];
@@ -569,7 +570,7 @@ values are read in and averaged or totalled ignoring depth structure.
             /** Observer data - use this to feed cumulative catch, discards etc size data,
             	for "by fishery" results use bm->SizeCatch and bm->SizeDiscard instead
             	(i.e. do data generation straight off them without going via biolVERTinfo)
-            **/ 
+            **/
             if (bm->flagobsdata) {
                 for (k=0; k<bm->K_num_vert_sp; k++) {
                     for (ij=0; ij<bm->K_num_cohorts; ij++) {

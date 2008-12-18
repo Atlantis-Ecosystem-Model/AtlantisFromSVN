@@ -1,4 +1,5 @@
 /*
+ * \ingroup atUtil
  Stuff possibly needed for atlantis conversion to unix.
  RAS 10/5/2006
 */

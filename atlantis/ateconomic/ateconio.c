@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief 	C file for output of economic indicators and information for Atlantis
+\ingroup ateconomic
 
    File:	ateconio.c
    Author:	Beth Fulton
@@ -22,30 +23,30 @@
 #include "ateconomic.h"
 
 /**************************************************************************//**
- *	
+ *
  *	\brief Write out economic indicators per subfleet
  *
  *****************************************************************************/
 
 void Output_Econ_Indx(MSEBoxModel *bm)
 {
-	static FILE *anneconindfp = NULL;
-	
+	//static FILE *anneconindfp = NULL;
+
 	if( verbose )
-		fprintf(stderr,"Writing annual economic indices\n");    
-	
+		fprintf(stderr,"Writing annual economic indices\n");
+
 	/* Initialise files if necessary */
-	if( !anneconindfp )
-		anneconindfp = initEconIndFile(bm);
+	if( !bm->atEconomicModule->anneconindfp )
+		bm->atEconomicModule->anneconindfp = initEconIndFile(bm);
 
 	/* Write output */
-	writeEconInd(anneconindfp, bm);
+	writeEconInd(bm->atEconomicModule->anneconindfp, bm);
 
 	return;
 }
 
 /**************************************************************************//**
- * \brief Routine to initialise fishery performance measure information file 
+ * \brief Routine to initialise fishery performance measure information file
  *
  *****************************************************************************/
 FILE * initEconIndFile(MSEBoxModel *bm)
@@ -53,7 +54,7 @@ FILE * initEconIndFile(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
 	int sp = 0;
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sEconSubIndx.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -61,10 +62,10 @@ FILE * initEconIndFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initEconMeasFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time Fishery Subfleet");
-	
+
 	/* Economic performance measures */
 	for(sp=0; sp<K_sub_fleet_reporting; sp++){
 		fprintf(fid," %s", bm->SUBFLEETeconindxNAME[sp]);
@@ -81,13 +82,13 @@ void writeEconInd(FILE *fid, MSEBoxModel *bm)
     int sp = 0, nf = 0, ns = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write subfleet economic indices\n");    
+		fprintf(stderr,"Write subfleet economic indices\n");
 
 	/* Write catch values */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 			/* Write time, fishery and subfleet */
-			fprintf(fid,"%e %s %d", bm->dayt, bm->fisheryNAME[nf], ns); 
+			fprintf(fid,"%e %s %d", bm->dayt, bm->fisheryNAME[nf], ns);
 
 			/* Economic indicators */
 			for(sp=0; sp<K_sub_fleet_reporting; sp++){
@@ -96,7 +97,7 @@ void writeEconInd(FILE *fid, MSEBoxModel *bm)
 			fprintf(fid,"\n");
 		}
 	}
-	
+
 
 	return;
 }
@@ -107,47 +108,47 @@ void writeEconInd(FILE *fid, MSEBoxModel *bm)
  *****************************************************************************/
 void Output_EffortSchedule(MSEBoxModel *bm)
 {
-	static FILE *efftschedfp = NULL;
-	
+	//static FILE *efftschedfp = NULL;
+
 	if( verbose )
-		fprintf(stderr,"Writing annual effort schedule\n");    
-	
+		fprintf(stderr,"Writing annual effort schedule\n");
+
 	/* Initialise files if necessary */
-	if( !efftschedfp)
-		efftschedfp = initEffortScheduleFile(bm);
+	if( !bm->atEconomicModule->efftschedfp)
+		bm->atEconomicModule->efftschedfp = initEffortScheduleFile(bm);
 
 	/* Write output */
-	writeEffortScehdule(efftschedfp, bm);
+	writeEffortScehdule(bm->atEconomicModule->efftschedfp, bm);
 
 	return;
 }
 
 void Output_RealisedSchedule(MSEBoxModel *bm)
 {
-	static FILE *realefftschedfp = NULL;
-	
+//	static FILE *realefftschedfp = NULL;
+
 	if( verbose )
-		fprintf(stderr,"Writing realised annual effort schedule\n");    
-	
+		fprintf(stderr,"Writing realised annual effort schedule\n");
+
 	/* Initialise files if necessary */
-	if( !realefftschedfp)
-		realefftschedfp = initRealEffortScheduleFile(bm);
+	if( !bm->atEconomicModule->realefftschedfp)
+		bm->atEconomicModule->realefftschedfp = initRealEffortScheduleFile(bm);
 
 	/* Write output */
-	writeRealEffortScehdule(realefftschedfp, bm);
+	writeRealEffortScehdule(bm->atEconomicModule->realefftschedfp, bm);
 
 	return;
 }
 
 /**************************************************************************//**
- *	\brief Routine to initialise effort schedule reporting file 
+ *	\brief Routine to initialise effort schedule reporting file
  *
  *****************************************************************************/
 FILE * initEffortScheduleFile(MSEBoxModel *bm)
 {
     FILE *fid;
     char fname[BMSLEN];
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sEffortSchedIndx.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -155,7 +156,7 @@ FILE * initEffortScheduleFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initEffortScheduleFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time Fishery Subfleet Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\n");
 
@@ -165,14 +166,14 @@ FILE * initEffortScheduleFile(MSEBoxModel *bm)
 
 /**************************************************************************//**
 *
-*	\brief Routine to initialise effort schedule reporting file 
+*	\brief Routine to initialise effort schedule reporting file
 *
 ******************************************************************************/
 FILE * initRealEffortScheduleFile(MSEBoxModel *bm)
 {
     FILE *fid;
     char fname[BMSLEN];
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sRealEffortSchedIndx.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -180,7 +181,7 @@ FILE * initRealEffortScheduleFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initRealEffortScheduleFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time Fishery Subfleet Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\n");
 
@@ -193,7 +194,7 @@ void writeEffortScehdule(FILE *fid, MSEBoxModel *bm)
     int nf = 0, ns = 0, month = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write gross effort schedule\n");    
+		fprintf(stderr,"Write gross effort schedule\n");
 
 	/* Write effort schedule values */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -218,7 +219,7 @@ void writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm)
     int nf = 0, ns = 0, month = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write realised gross effort schedule\n");    
+		fprintf(stderr,"Write realised gross effort schedule\n");
 
 	/* Write predicted effort schedule values */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -260,30 +261,31 @@ void writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm)
  *****************************************************************************/
 void Output_Trades(MSEBoxModel *bm)
 {
-	static FILE *tradefp = NULL;
-	
+	//static FILE *tradefp = NULL;
+
 	if( verbose )
-		fprintf(stderr,"Writing quota trading statistics\n");    
-	
+		fprintf(stderr,"Writing quota trading statistics\n");
+
 	/* Initialise files if necessary */
-	if(!tradefp)
-		tradefp = initTradesFile(bm);
+	if(!bm->atEconomicModule->tradefp)
+		bm->atEconomicModule->tradefp = initTradesFile(bm);
 
 	/* Write output */
-	writeTrades(tradefp, bm);
+	writeTrades(bm->atEconomicModule->tradefp, bm);
+
 
 	return;
 }
 
 /**************************************************************************//**
- *	\brief Routine to initialise effort schedule reporting file 
+ *	\brief Routine to initialise effort schedule reporting file
  *
  *****************************************************************************/
 FILE * initTradesFile(MSEBoxModel *bm)
 {
     FILE *fid;
     char fname[BMSLEN];
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sTradeIndx.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -291,7 +293,7 @@ FILE * initTradesFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initTradeFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time Group Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\n");
 
@@ -304,7 +306,7 @@ void writeTrades(FILE *fid, MSEBoxModel *bm)
     int sp = 0, month = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write gross trades\n");    
+		fprintf(stderr,"Write gross trades\n");
 
 	/* Write Trades */
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
@@ -322,28 +324,28 @@ void writeTrades(FILE *fid, MSEBoxModel *bm)
 }
 
 /**************************************************************************//**
- *	
+ *
  *	\brief Economic performance measures output
  *
  *****************************************************************************/
 void Output_Econ_Meas(MSEBoxModel *bm)
 {
-	static FILE *anneconfp = NULL;
-	
+	//static FILE *anneconfp = NULL;
+
 	if( verbose )
-		fprintf(stderr,"Writing annual economic indices\n");    
-	
+		fprintf(stderr,"Writing annual economic indices\n");
+
 	/* Initialise files if necessary */
-	if( !anneconfp )
-		anneconfp = initEconMeasFile(bm);
+	if( !bm->atEconomicModule->anneconfp )
+		bm->atEconomicModule->anneconfp = initEconMeasFile(bm);
 
 	/* Write output */
-	writeEconMeas(anneconfp, bm);
+	writeEconMeas(bm->atEconomicModule->anneconfp, bm);
 	return;
 }
 /**************************************************************************//**
- *	
- *	\brief Routine to initialise fishery performance measure information file 
+ *
+ *	\brief Routine to initialise fishery performance measure information file
  *
  *****************************************************************************/
 FILE * initEconMeasFile(MSEBoxModel *bm)
@@ -351,7 +353,7 @@ FILE * initEconMeasFile(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
 	int sp = 0;
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sEconIndx.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -359,10 +361,10 @@ FILE * initEconMeasFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initEconMeasFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time Fishery");
-	
+
 	/* Economic performance measures */
 	for(sp=0; sp<K_num_econ_indx; sp++){
 		fprintf(fid," %s", bm->econindxNAME[sp]);
@@ -379,7 +381,7 @@ void writeEconMeas(FILE *fid, MSEBoxModel *bm)
     int sp = 0, nf = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write economic indices\n");    
+		fprintf(stderr,"Write economic indices\n");
 
 	/* Write catch values */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -416,22 +418,22 @@ void Update_Port_Indx(MSEBoxModel *bm, FILE *llogfp)
 void Output_Port_Meas(MSEBoxModel *bm)
 {
 	static FILE *annportfp = NULL;
-	
+
 	if( verbose )
-		fprintf(stderr,"Writing annual port indices\n");    
-	
+		fprintf(stderr,"Writing annual port indices\n");
+
 	/* Initialise files if necessary */
-	if( !annportfp )
-		annportfp = initPortMeasFile(bm);
+	if( !bm->atEconomicModule->annportfp )
+		bm->atEconomicModule->annportfp = initPortMeasFile(bm);
 
 	/* Write output */
-	writePortMeas(annportfp, bm);
+	writePortMeas(bm->atEconomicModule->annportfp, bm);
 	return;
 }
 
 /**************************************************************************//**
  *
- *	\brief Routine to initialise fishery performance measure information file 
+ *	\brief Routine to initialise fishery performance measure information file
  *
  *****************************************************************************/
 FILE * initPortMeasFile(MSEBoxModel *bm)
@@ -439,7 +441,7 @@ FILE * initPortMeasFile(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
 	int sp = 0;
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sPortIndx.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -447,10 +449,10 @@ FILE * initPortMeasFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initPortMeasFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time Port");
-	
+
 	/* Economic performance measures */
 	for(sp=0; sp<K_num_port_indx; sp++){
 		fprintf(fid," %s", bm->portindxNAME[sp]);
@@ -467,7 +469,7 @@ void writePortMeas(FILE *fid, MSEBoxModel *bm)
     int sp = 0, nm = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write market performance measures\n");    
+		fprintf(stderr,"Write market performance measures\n");
 
 	/* Write catch values */
 	for(nm=0; nm<bm->K_num_ports; nm++){

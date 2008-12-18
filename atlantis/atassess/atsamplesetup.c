@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Initialises assessment model arrays and reads-in assessment parameters
+\ingroup atassess
 
     File:       atsamplesetup.c
 
@@ -52,6 +53,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     TINY = 1.0e-20;
     minpool = 1.0e-6;
 
+    /* Allocate memory for the assess structure */
+    allocateAssessStruct(bm);
+
     /* Read the model run parameters */
     readAssessParams1st(bm->assessprmIfname,bm);
 
@@ -62,7 +66,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     printf("Create global assessment box arrays\n");
 	nsb = max(bm->nsbox_i, bm->nsbox_o);
     bm->nsboxes = (int *)i_alloc1d(nsb); //number of sampling locations
-	
+
 	bm->nsboxes_other = (int *)i_alloc1d(bm->nsbox_o); //number of sampling locations
 	bm->nsboxes_intense = (int *)i_alloc1d(bm->nsbox_i); //number of sampling locations
 
@@ -463,7 +467,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-	
+
     return;
 
 }
@@ -874,6 +878,7 @@ void setConstantSampleID(MSEBoxModel *bm)
 void freeAssess(MSEBoxModel *bm)
 {
 	int b;
+	int i, j;
     c_free2d(spNetName);
     c_free2d(spInvName);
     d_free2d(lwprm);
@@ -990,6 +995,25 @@ void freeAssess(MSEBoxModel *bm)
     d_free1d(ResultToSort);
     d_free1d(ResultSorted);
     i_free1d(nbsSort);
+    d_free4d(zoneVERTpopratio);
+    i_free1d(SPmappreyid);
+    i_free1d(checkedz);
+    d_free2d(CPUEtrend);
+    d_free2d(num_nyr);
+    d_free1d(XX);
+    d_free1d(YY);
+
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		for (j = 0; j < bm->K_num_cohorts; j++) {
+			free(bioInfoArray[i][j]);
+		}
+		free(bioInfoArray[i]);
+	}
+	free(bioInfoArray);
+
+
+	freeAssessStruct(bm);
+
 
     return;
 }

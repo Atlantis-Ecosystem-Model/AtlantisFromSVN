@@ -25,8 +25,17 @@
 				Changed all references from bm->VERTind to the tracer arrays associated with
 				each functional group.
 
+			  01/12/2008 Bec Gorton
+
+				Moved all of the static output files into the atEcologyModule. These files are
+				opened the first time they are used and then closed when the model run is complete.
+
 			  5-6-2008 Beth Fulton
 				Added MortPerPred write outs and file creation
+
+			  5-6-2008 Bec Gorton
+				Moved the MortPerPred file into the atEcologyModule
+
 
 **************************************************************************/
 
@@ -533,47 +542,48 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
  *****************************************************************************/
 void Write_VirginBiom(MSEBoxModel *bm)
 {
-    static FILE *vbiomfp = NULL;
-    static FILE *vbiomRfp = NULL;
-    static FILE *SSBfp = NULL;
-    static FILE *yoyfp = NULL;
+//    static FILE *vbiomfp = NULL;
+//    static FILE *vbiomRfp = NULL;
+//    static FILE *SSBfp = NULL;
+//    static FILE *yoyfp = NULL;
 
     if ( verbose )
         fprintf(stderr,"Writing relative biomass output (instead of puting it in a logfile)\n");
 
     /** Initialise files if necessary **/
     /* Overall file */
-    if ( !vbiomfp )
-        vbiomfp = initVBiomFile(bm);
+    if ( !bm->atEcologyModule->vbiomfp )
+    	bm->atEcologyModule->vbiomfp = initVBiomFile(bm);
 
     /* Regional files */
     if ( bm->K_num_stocks_per_sp > 1) {
-        if ( !vbiomRfp )
-            vbiomRfp = initVBiomFileReg(bm);
+        if ( !bm->atEcologyModule->vbiomRfp )
+        	bm->atEcologyModule->vbiomRfp = initVBiomFileReg(bm);
     }
 
     /* Spawning stock biomass for vertebrates */
-    if ( !SSBfp )
-        SSBfp = initSSBFile(bm);
+    if ( !bm->atEcologyModule->SSBfp )
+    	bm->atEcologyModule->SSBfp = initSSBFile(bm);
 
     /* Recruits for vertebrate stocks */
-    if ( !yoyfp )
-        yoyfp = initYOYFile(bm);
+    if ( !bm->atEcologyModule->yoyfp )
+    	bm->atEcologyModule->yoyfp = initYOYFile(bm);
 
     /** Write output **/
     /* Overall file */
-    writeVBioms(vbiomfp,bm);
+    writeVBioms(bm->atEcologyModule->vbiomfp,bm);
 
     /* Regional files */
     if ( bm->K_num_stocks_per_sp > 1) {
-        writeVBiomsReg(vbiomRfp,bm);
+        writeVBiomsReg(bm->atEcologyModule->vbiomRfp,bm);
     }
 
     /* Spawning stock biomass for vertebrates */
-    writeSSB(SSBfp,bm);
+    writeSSB(bm->atEcologyModule->SSBfp,bm);
 
     /* Recruits for vertebrate stocks */
-    writeYOY(yoyfp,bm);
+    writeYOY(bm->atEcologyModule->yoyfp,bm);
+
 
     return;
 }
@@ -944,14 +954,12 @@ void writeSSB(FILE *fid, MSEBoxModel *bm)
  *****************************************************************************/
 void OutputMortEst(MSEBoxModel *bm, FILE *llogfp)
 {
-	static FILE *mortestfp = NULL;
 
-   /* Mortality estimates - simple overall estimates */
-    if ( !mortestfp )
-        mortestfp = initMortEstFile(bm);
-	
-	writeMort(mortestfp, bm);
+	/* Mortality estimates - simple overall estimates */
+    if ( !bm->atEcologyModule->mortfp )
+    	bm->atEcologyModule->mortfp = initMortEstFile(bm);
 
+	writeMort(bm->atEcologyModule->mortfp, bm);
 	return;
 
 }
@@ -962,13 +970,11 @@ void OutputMortEst(MSEBoxModel *bm, FILE *llogfp)
  *****************************************************************************/
 void OutputMortPerPredEst(MSEBoxModel *bm, FILE *llogfp)
 {
-	static FILE *mortppfp = NULL;
-
    /* Mortality estimates - per predator estimates */
-    if ( !mortppfp )
-        mortppfp = initMortPerPredEstFile(bm);
-	
-	writeMortPerPred(mortppfp, bm);
+    if ( !bm->atEcologyModule->mortppfp )
+    	bm->atEcologyModule->mortppfp = initMortPerPredEstFile(bm);
+
+	writeMortPerPred(bm->atEcologyModule->mortppfp, bm);
 
 	return;
 

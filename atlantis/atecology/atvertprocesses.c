@@ -1207,7 +1207,7 @@ double Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, d
  *	to Time_Spawn (+/-14days) and Recruit_Time (+/- 5 days)
  *
  *****************************************************************************/
-void Vertebrate_Reproduction(MSEBoxModel *bm, EcologyModule *em, int wclayer, int maxdeep, int totaldeep, int nz,
+void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz,
                              FILE *llogfp)
 {
     int Dayj = 0, cohort = 0, num_cohorts = 0, species = 0, flagSP = 0, recruit_sp = 0, spmig = 0, ij = 0, migi = 0,
@@ -1235,7 +1235,7 @@ Get initial values for vertebrate vectors
 */
     setInitalVertVectors(bm);
 
-    CHLa = em->localTracer[Chl_a_i];
+    CHLa = bm->atEcologyModule->localTracer[Chl_a_i];
 
     if(bm->debug && ((bm->which_check < bm->K_num_vert_sp) && ((bm->debug == debug_general) || ((bm->debug == debug_age) && (bm->TofY >= Age_Now[bm->which_check]-1) && (bm->TofY <= Age_Now[bm->which_check]+1)) || (bm->debug == debug_spawn) || (bm->debug == debug_recruit)) && (bm->dayt >= bm->checkstart)))
         do_debug = 1;
@@ -1252,7 +1252,7 @@ Get initial values for vertebrate vectors
 
     /* Plankton in this sense represents the plankton groups that are really
     fish larvae or feed on by fish larvae */
-    plankton = em->localTracer[FunctGroupArray[PLguild_id].totNTracers[0]] + em->localTracer[FunctGroupArray[ZSguild_id].totNTracers[0]] + em->localTracer[FunctGroupArray[ZMguild_id].totNTracers[0]];
+    plankton = bm->atEcologyModule->localTracer[FunctGroupArray[PLguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZSguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZMguild_id].totNTracers[0]];
 
     for(species=0; species<nvertsp; species++){
         for(cohort=0; cohort<ncohorts; cohort++){
@@ -2217,11 +2217,11 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                 vidd = FunctGroupArray[species].NumsTracers[i];
 
                 /* Update any loses due to spawning */
-                em->localTracer[vidr] -= IndSpawn[i];
+                bm->atEcologyModule->localTracer[vidr] -= IndSpawn[i];
 
                 /* Update numbers remaining after aging up - numbers added occurs in update */
                 if( shiftVERTON[species] > 0 ){
-                    em->localTracer[vidd] = shiftVERT[species][i][DEN_id];
+                    bm->atEcologyModule->localTracer[vidd] = shiftVERT[species][i][DEN_id];
 
 
 
@@ -2229,9 +2229,9 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 
                 /* For the youngest age class update all characteristics */
                 if(!i){
-                    em->localTracer[vids] = shiftVERT[species][i][SN_id];
-                    em->localTracer[vidr] = shiftVERT[species][i][RN_id];
-                    em->localTracer[vidd] += recruitSPden;
+                    bm->atEcologyModule->localTracer[vids] = shiftVERT[species][i][SN_id];
+                    bm->atEcologyModule->localTracer[vidr] = shiftVERT[species][i][RN_id];
+                    bm->atEcologyModule->localTracer[vidd] += recruitSPden;
 
                     /*
                     if((recruitSPden > 0) && do_debug && (species == bm->which_check)){
@@ -2243,7 +2243,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 
                 if(do_debug && (bm->which_check == species)){
                     fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n",
-                        bm->dayt, bm->spNAME[species], cohort, em->localTracer[vidd]);
+                        bm->dayt, bm->spNAME[species], cohort, bm->atEcologyModule->localTracer[vidd]);
                 }
             }
 
