@@ -872,6 +872,37 @@ void SpawningProportionXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 }
 
 /**
+ *	\brief Create the XML structure to hold the vertical distribution data.
+ */
+void InitImplicitMortalityRateXML(MSEBoxModel *bm, xmlNodePtr parent){
+
+	xmlNodePtr groupnode;
+	xmlNodePtr mortNode;
+	int guild;
+
+	mortNode = xmlNewNode( NULL, "fish");
+	xmlAddChild(parent, mortNode);
+	/* Create a node for each functional group*/
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].isVertebrate == TRUE){
+			groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
+			xmlAddChild(mortNode, groupnode);
+		}
+	}
+	
+	mortNode = xmlNewNode( NULL, "seabird");
+	xmlAddChild(parent, mortNode);
+	/* Create a node for each functional group*/
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].isVertebrate == TRUE){
+			groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
+			xmlAddChild(mortNode, groupnode);
+		}
+	}
+}
+
+
+/**
 	Want the XML for these parameter to be:
 	<ImplicitMortalityRate>
 		<fish>
@@ -885,9 +916,122 @@ void SpawningProportionXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 
 	</ImplicitMortalityRate>
 */
-void SpawningProportionXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void ImplicitMortalityRateXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 
-	SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/SpawningProportion/");
+	char *speciesStr;
+	char xpath[100];
+	
+	speciesStr = str + 5;
+	
+	if(strstr(str, "_SB"))
+		sprintf(xpath, "/AtlantisBiology/ImplicitMortalityRate/seabird/%s", speciesStr);
+	else
+		sprintf(xpath, "/AtlantisBiology/ImplicitMortalityRate/fish/%s", speciesStr);
+	
+	/* Now find the node and set the value */
+	setNodeValue(doc, xpath, valueStr);
+}
+
+
+/**
+ *	\brief Create the XML structure to hold the vertical distribution data.
+ */
+void InitMigrateIOBoxXML(MSEBoxModel *bm, xmlNodePtr parent){
+
+	xmlNodePtr groupnode, newnode, migratenode;
+	int guild, cohort, migrate;
+	char migrateString[20];
+	
+	printf("djaksj\n");
+
+	/* Create a node for each functional group*/
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
+		xmlAddChild(parent, groupnode);
+		switch(FunctGroupArray[guild].groupType){
+			case AGE_STRUCTURED_BIOMASS:
+				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+					newnode = xmlNewNode( NULL, cohortStrings[cohort]);
+					xmlAddChild(groupnode, newnode);
+					for(migrate = 0; migrate < FunctGroupArray[guild].cohortSpeciesParams[cohort][num_migrate_id]; migrate++){
+						sprintf(migrateString, "Migrate%d", migrate + 1);
+						migratenode = xmlNewNode( NULL, migrateString);
+						xmlAddChild(newnode, migratenode);
+					}
+				}
+				break;
+			case AGE_STRUCTURED:
+				for(cohort = 0; cohort <= adult_id; cohort++){
+					newnode = xmlNewNode( NULL, cohortStrings[cohort]);
+					xmlAddChild(groupnode, newnode);
+					for(migrate = 0; migrate < FunctGroupArray[guild].cohortSpeciesParams[0][num_migrate_id]; migrate++){
+						sprintf(migrateString, "Migrate%d", migrate + 1);
+						migratenode = xmlNewNode( NULL, migrateString);
+						xmlAddChild(newnode, migratenode);
+					}
+				}
+				break;
+			case BIOMASS:
+				/* Do nothing */
+				break;	
+		}
+	}
+}
+
+
+/**
+	Want the XML for these parameter to be:
+	<MigrateIOBox>
+		<ZL></ZL>		
+		<FPL>
+			<adult></adult>
+			<juv></juv>
+		</FPL>
+	</ImplicitMortalityRate>
+*/
+void MigrateIOBoxXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+
+	char tempStr[50];
+    char *strPtr, *speciesStr, *lastLetter;
+    FPTYPE *values = 0;
+    int speciesIndex, b, index = 0;
+    int adultIndex = juv_id; // default value.
+    char xpath[100];
+    
+    printf("str = %s\n", str);
+
+    // Copy the str into the key string.
+    strcpy(tempStr, str);
+
+    speciesStr = strchr(tempStr, '_');
+    speciesStr++;
+
+    strPtr = strstr(speciesStr, "ad");
+    if (strPtr != NULL) {
+        adultIndex = adult_id;
+        *strPtr = '\0';
+    }
+
+    strPtr = strstr(speciesStr, "juv");
+    if (strPtr != NULL) {
+        adultIndex = juv_id;
+        *strPtr = '\0';
+    }
+
+    // Check the last letter is not a number.
+    lastLetter = speciesStr + strlen(speciesStr)-1;
+    if (*lastLetter == '2') {
+        index = 1;
+        *lastLetter = '\0';
+    } else if (*lastLetter == '3') {
+        index = 2;
+        *lastLetter = '\0';
+    }
+    
+    sprintf(xpath, "/AtlantisBiology/MigrateIOBox/%s/%s/Migrate%d", speciesStr, cohortStrings[adultIndex], index + 1);
+	
+	/* Now find the node and set the value */
+	setNodeValue(doc, xpath, valueStr);
 }
 
 
@@ -987,11 +1131,11 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName)
 
 //	parseFile(bm, fp, doc, rootnode, "VertebrateGrowthRate", "^mum_[A-Z]+[^_]$", "Vertebrate Growth Rate", InitSpeciesXML, GrowthRateXMLFunction);
 //	parseFile(bm, fp, doc, rootnode, "SpawningProportion", "^FSPB_", "Proportion of the population (per age) spawning", InitSpeciesXML, SpawningProportionXMLFunction);
+//	parseFile(bm, fp, doc, rootnode, "ImplicitMortalityRate", "^mS_SB|^mS_FD", "Static seabird and mammal induced mortality of each fish group, per quarter, d-1", InitImplicitMortalityRateXML, ImplicitMortalityRateXMLFunction);
 
 
-
-
-
+	parseFile(bm, fp, doc, rootnode, "MigrateIOBox", "^MigIOBox_", "Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)", InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
+	
 
 
 	/* Save to the output file */

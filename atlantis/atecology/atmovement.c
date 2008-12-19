@@ -1608,7 +1608,7 @@ void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
 							amt = 0;
-							//if(n != BMLmove_id){
+				
 							if(sp!= BMLguild_id){
 								for(k=0; k<bm->boxes[ij].nz; k++){
 									amt += bm->boxes[ij].tr[k][pid];

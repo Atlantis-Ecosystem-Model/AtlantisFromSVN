@@ -4016,10 +4016,7 @@ void AllocateArrays(MSEBoxModel *bm)
 	int ncells = bm->nbox;
 	int ninvmig = bm->K_num_invmig;
 
-	//MigIOBox = AllocInit4DArrayDouble(nummigsp, 2, 3, ncells, 0.0);
 	MigIOBox = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 3, ncells, 0.0);
-	//MigrateIO = AllocInit4DArrayDouble(num_mig_param, 3, 2, nummigsp, 0.0);
-
 	MigrateIO = AllocInit4DArrayDouble(num_mig_param, 3, 2, bm->K_num_tot_sp, 0.0);
 
 	/* Set vertebrate array values (i.e. populate the array with values, which are
