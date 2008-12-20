@@ -36,6 +36,34 @@ void InitSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent){
 	}
 }
 
+/**
+ *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
+ */
+void InitAdJuvSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent){
+
+	xmlNodePtr groupnode;
+	xmlNodePtr cohortnode;
+	int guild;
+
+	/* Create a node for each functional group*/
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
+		xmlAddChild(parent, groupnode);
+
+		switch(FunctGroupArray[guild].groupType){
+		case BIOMASS: /* Do nothing */
+			break;
+		case AGE_STRUCTURED_BIOMASS:	/* Intentional follow through */
+		case AGE_STRUCTURED:
+			cohortnode = xmlNewNode( NULL, "adult");
+			xmlAddChild(groupnode, cohortnode);
+			cohortnode = xmlNewNode( NULL, "juv");
+			xmlAddChild(groupnode, cohortnode);
+			break;
+		}
+	}
+}
+
 
 /**
 	Want the XML for these parameter to be:
@@ -263,7 +291,7 @@ void createSpeciesCohortParamXML (MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur
     char    *varStr, *valuestr;
     char	strPtr[50];
 	char	tempBuf[500];
-    xmlNodePtr newnode;
+    xmlNodePtr newnode, groupnode, cohortnode;
 	regex_t regBuffer;
 	int cohort, speciesIndex;
 
@@ -390,7 +418,16 @@ void createSpeciesCohortParamXML (MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur
 
 				/* Get the next token. */
 				valuestr = strtok ( NULL, seps );
-				xmlNewTextChild(newnode, NULL, speciesStr, valuestr);
+
+				if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS){
+					groupnode = xmlNewNode(NULL, speciesStr);
+					xmlAddChild(newnode, groupnode);
+					cohortnode = xmlNewChild( groupnode, NULL, cohortStrings[cohort], valuestr);
+
+				}
+				else{
+					groupnode = xmlNewChild(newnode, NULL, speciesStr, valuestr);
+				}
 
 			}
 		}
@@ -432,7 +469,7 @@ void InitspInvertEatXML(MSEBoxModel *bm, xmlNodePtr parent){
 		</ZM>
 	</VertebrateFoodAvail>
 */
-void spInvertEatXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void spInvertEatXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
     char speciesStr[20];
 	char xpath[100];
@@ -470,7 +507,7 @@ void spInvertEatXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 		</FPL>
 	</VertebrateFoodAvail>
 */
-void spVERTEatXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void spVERTEatXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
     char speciesStr[20];
 	char xpath[100];
@@ -539,7 +576,7 @@ void InitspVertEatXML(MSEBoxModel *bm, xmlNodePtr parent){
 
 
 */
-void VERTXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void VERTXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 	char tempStr[50];
     char *speciesStr;
 	int juvIndex = -1;
@@ -683,7 +720,7 @@ void InitVertSeasonalDistXML(MSEBoxModel *bm, xmlNodePtr parent){
 		</ZM>
 	</SeasonalDistribution>
 */
-void VertSeasonalDistXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void VertSeasonalDistXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
     char speciesStr[20];
 	char xpath[100];
@@ -717,7 +754,7 @@ void VertSeasonalDistXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 		</FPL>
 	</RecruitDistribution>
 */
-void VertRecruitDistXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void VertRecruitDistXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
 	SpeciesXMLFunction(doc, str, valueStr, "/AtlantisBiology/RecruitDistribution/");
 }
@@ -729,7 +766,7 @@ void VertRecruitDistXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 		</FPL>
 	</StockStructure>
 */
-void StockStructureXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void StockStructureXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
 	SpeciesXMLFunction(doc, str, valueStr, "/AtlantisBiology/StockStructure/");
 }
@@ -741,7 +778,7 @@ void StockStructureXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 		</FPL>
 	</VerticalStockStructure>
 */
-void VertStockStructureXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void VertStockStructureXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
 	SpeciesXMLFunction(doc, str, valueStr, "/AtlantisBiology/VerticalStockStructure/");
 }
@@ -789,7 +826,7 @@ void InitDietAvailXML(MSEBoxModel *bm, xmlNodePtr parent){
 		</FPL>
 	</AgeDietAvail>
 */
-void AgeDietXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void AgeDietXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
 	char tempStr[50];
     char *speciesStr;
@@ -841,7 +878,7 @@ void AgeDietXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 		</FPL>
 	</ClearanceRate>
 */
-void ClearanceRateXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void ClearanceRateXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
 	SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/ClearanceRate/");
 }
@@ -854,7 +891,7 @@ void ClearanceRateXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 		</FPL>
 	</VertebrateGrowthRate>
 */
-void GrowthRateXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void GrowthRateXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
 	SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/VertebrateGrowthRate/");
 }
@@ -866,7 +903,7 @@ void GrowthRateXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
 		</FPL>
 	</SpawningProportion>
 */
-void SpawningProportionXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void SpawningProportionXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
 	SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/SpawningProportion/");
 }
@@ -889,7 +926,7 @@ void InitImplicitMortalityRateXML(MSEBoxModel *bm, xmlNodePtr parent){
 			xmlAddChild(mortNode, groupnode);
 		}
 	}
-	
+
 	mortNode = xmlNewNode( NULL, "seabird");
 	xmlAddChild(parent, mortNode);
 	/* Create a node for each functional group*/
@@ -916,18 +953,18 @@ void InitImplicitMortalityRateXML(MSEBoxModel *bm, xmlNodePtr parent){
 
 	</ImplicitMortalityRate>
 */
-void ImplicitMortalityRateXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void ImplicitMortalityRateXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
 	char *speciesStr;
 	char xpath[100];
-	
+
 	speciesStr = str + 5;
-	
+
 	if(strstr(str, "_SB"))
 		sprintf(xpath, "/AtlantisBiology/ImplicitMortalityRate/seabird/%s", speciesStr);
 	else
 		sprintf(xpath, "/AtlantisBiology/ImplicitMortalityRate/fish/%s", speciesStr);
-	
+
 	/* Now find the node and set the value */
 	setNodeValue(doc, xpath, valueStr);
 }
@@ -941,39 +978,33 @@ void InitMigrateIOBoxXML(MSEBoxModel *bm, xmlNodePtr parent){
 	xmlNodePtr groupnode, newnode, migratenode;
 	int guild, cohort, migrate;
 	char migrateString[20];
-	
-	printf("djaksj\n");
 
 	/* Create a node for each functional group*/
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
-		groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
-		xmlAddChild(parent, groupnode);
-		switch(FunctGroupArray[guild].groupType){
-			case AGE_STRUCTURED_BIOMASS:
-				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
-					newnode = xmlNewNode( NULL, cohortStrings[cohort]);
-					xmlAddChild(groupnode, newnode);
-					for(migrate = 0; migrate < FunctGroupArray[guild].cohortSpeciesParams[cohort][num_migrate_id]; migrate++){
+		if(FunctGroupArray[guild].sp_geo_move == TRUE){
+			groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
+			xmlAddChild(parent, groupnode);
+			switch(FunctGroupArray[guild].groupType){
+				case AGE_STRUCTURED_BIOMASS:
+				case AGE_STRUCTURED:
+					for(cohort = 0; cohort <2; cohort++){
+						newnode = xmlNewNode( NULL, cohortStrings[cohort]);
+						xmlAddChild(groupnode, newnode);
+						for(migrate = 0; migrate < 4; migrate++){
+							sprintf(migrateString, "Migrate%d", migrate + 1);
+							migratenode = xmlNewNode( NULL, migrateString);
+							xmlAddChild(newnode, migratenode);
+						}
+					}
+					break;
+				case BIOMASS:
+					for(migrate = 0; migrate < 4; migrate++){
 						sprintf(migrateString, "Migrate%d", migrate + 1);
 						migratenode = xmlNewNode( NULL, migrateString);
 						xmlAddChild(newnode, migratenode);
 					}
-				}
-				break;
-			case AGE_STRUCTURED:
-				for(cohort = 0; cohort <= adult_id; cohort++){
-					newnode = xmlNewNode( NULL, cohortStrings[cohort]);
-					xmlAddChild(groupnode, newnode);
-					for(migrate = 0; migrate < FunctGroupArray[guild].cohortSpeciesParams[0][num_migrate_id]; migrate++){
-						sprintf(migrateString, "Migrate%d", migrate + 1);
-						migratenode = xmlNewNode( NULL, migrateString);
-						xmlAddChild(newnode, migratenode);
-					}
-				}
-				break;
-			case BIOMASS:
-				/* Do nothing */
-				break;	
+					break;
+			}
 		}
 	}
 }
@@ -982,23 +1013,116 @@ void InitMigrateIOBoxXML(MSEBoxModel *bm, xmlNodePtr parent){
 /**
 	Want the XML for these parameter to be:
 	<MigrateIOBox>
-		<ZL></ZL>		
+		<ZL></ZL>
 		<FPL>
 			<adult></adult>
 			<juv></juv>
 		</FPL>
 	</ImplicitMortalityRate>
 */
-void MigrateIOBoxXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
+void MigrateReturnXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
+
+    char *strPtr;
+    char speciesStr[50];
+    int adultIndex = -1; // default value.
+    char xpath[100];
+    int speciesIndex;
+    char param[30];
+
+
+    strcpy(speciesStr, str);
+	strPtr = strchr(speciesStr, '_');
+	*strPtr = '\0';
+	// Point it back to the front.
+	strPtr = speciesStr;
+
+	// Check to see if there is a j present.
+	if (*strPtr == 'j') {
+		adultIndex = juv_id;
+		strPtr++;
+	} else {
+		adultIndex = adult_id;
+	}
+	speciesIndex = getFunctionalGroupIndex(bm, strPtr);
+	if(speciesIndex == -1)
+		quit("migrateIOFunction - species index not found %s\n", strPtr);
+
+	if (strstr(str, "Migrate_Time") != NULL) {
+		sprintf(param, "MigrateTime");
+	} else if (strstr(str, "Migrate_Return") != NULL) {
+		sprintf(param, "MigrateReturn");
+	} else if (strstr(str, "Period") != NULL) {
+		sprintf(param, "MigratePeriod");
+	} else if (strstr(str, "ReturnStock") != NULL) {
+		sprintf(param, "MigrateStockReturn");
+	} else if (strstr(str, "FSMG") != NULL) {
+		sprintf(param, "MigrateProportionIncrease");
+	} else if (strstr(str, "FSM") != NULL) {
+		sprintf(param, "MigrateSurvivorshipProportion");
+	}
+
+	if(FunctGroupArray[speciesIndex].groupType == BIOMASS){
+		sprintf(xpath, "/AtlantisBiology/%s/%s", param, strPtr);
+	}
+	else{
+		sprintf(xpath, "/AtlantisBiology/%s/%s/%s", param, strPtr, cohortStrings[adultIndex]);
+	}
+
+	/* Now find the node and set the value */
+	setNodeValue(doc, xpath, valueStr);
+}
+
+
+/**
+ * FLAG_MIGRATE_RETURN
+ */
+
+void InitMigrateXML(MSEBoxModel *bm, xmlNodePtr parent){
+
+	xmlNodePtr groupnode, newnode;
+	int guild, cohort;
+
+	/* Create a node for each functional group*/
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].sp_geo_move == TRUE){
+
+			groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
+			xmlAddChild(parent, groupnode);
+			switch(FunctGroupArray[guild].groupType){
+				case AGE_STRUCTURED_BIOMASS:
+				case AGE_STRUCTURED:
+					for(cohort = 0; cohort <= adult_id; cohort++){
+						newnode = xmlNewNode( NULL, cohortStrings[cohort]);
+						xmlAddChild(groupnode, newnode);
+					}
+					break;
+				case BIOMASS:
+					/* Do nothing */
+					break;
+			}
+		}
+	}
+}
+
+
+/**
+	Want the XML for these parameter to be:
+	<MigrateIOBox>
+		<ZL></ZL>
+		<FPL>
+			<adult></adult>
+			<juv></juv>
+		</FPL>
+	</ImplicitMortalityRate>
+*/
+void MigrateIOBoxXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
 
 	char tempStr[50];
     char *strPtr, *speciesStr, *lastLetter;
     FPTYPE *values = 0;
     int speciesIndex, b, index = 0;
-    int adultIndex = juv_id; // default value.
+    int adultIndex = -1; // default value.
     char xpath[100];
-    
-    printf("str = %s\n", str);
 
     // Copy the str into the key string.
     strcpy(tempStr, str);
@@ -1027,17 +1151,181 @@ void MigrateIOBoxXMLFunction(xmlDocPtr doc, char *str, char *valueStr){
         index = 2;
         *lastLetter = '\0';
     }
-    
-    sprintf(xpath, "/AtlantisBiology/MigrateIOBox/%s/%s/Migrate%d", speciesStr, cohortStrings[adultIndex], index + 1);
-	
+
+    if(adultIndex != -1)
+    	sprintf(xpath, "/AtlantisBiology/MigrateIOBox/%s/%s/Migrate%d", speciesStr, cohortStrings[adultIndex], index + 1);
+    else
+    	sprintf(xpath, "/AtlantisBiology/MigrateIOBox/%s/Migrate%d", speciesStr,  index + 1);
 	/* Now find the node and set the value */
 	setNodeValue(doc, xpath, valueStr);
 }
 
 
+/**
+	Want the XML for these parameter to be:
+	<VerticalRecruitLocation>
+		<FPL>
+		</FPL>
+	</VerticalRecruitLocation>
+*/
+void VerticalRecruitLocationXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
+
+	SpeciesXMLFunction(doc, str, valueStr, "/AtlantisBiology/VerticalRecruitLocation/");
+}
+
+/**
+ * FLAG_MIGRATE_RETURN
+ */
+void InitKMIGXML(MSEBoxModel *bm, xmlNodePtr parent){
+
+	xmlNodePtr groupnode;
+	int guild;
+	char xpath[50];
+	char *str;
+	int numMigrations;
+
+	/* Create a node for each functional group*/
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].sp_geo_move == TRUE){
+
+			sprintf(xpath, "/AtlantisBiology/FLAG_MIGRATE/%s", FunctGroupArray[guild].groupCode);
+			str = getNodeValue(parent, xpath);
+			numMigrations = atoi(str);
+
+			if(numMigrations > 0 && FunctGroupArray[guild].groupType == AGE_STRUCTURED){
+				groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
+				xmlAddChild(parent, groupnode);
+			}
+		}
+	}
+}
+
+/**
+	Want the XML for these parameter to be:
+	<KMIG_DEN>
+		<FPL>
+		</FPL>
+	</KMIG_DEN>
+*/
+void KMIGDENXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
+
+	SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/KMIG_DEN/");
+}
+
+/**
+	Want the XML for these parameter to be:
+	<KMIG_SN>
+		<FPL>
+		</FPL>
+	</KMIG_SN>
+*/
+void KMIGSNXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
+
+	char tempStr[20];
+
+	strcpy(tempStr, str);
+	tempStr[strlen(tempStr) - 2] = '\0';
+	SpeciesLastXMLFunction(doc, tempStr, valueStr, "/AtlantisBiology/KMIG_SN/");
+}
+
+/**
+	Want the XML for these parameter to be:
+	<KMIG_RN>
+		<FPL>
+		</FPL>
+	</KMIG_RN>
+*/
+void KMIGRNXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
+
+	char tempStr[20];
+
+	strcpy(tempStr, str);
+	tempStr[strlen(tempStr) - 2] = '\0';
+	printf("tempStr = %s\n", tempStr);
+	SpeciesLastXMLFunction(doc, tempStr, valueStr, "/AtlantisBiology/KMIG_RN/");
+}
+
+
+/**
+ *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
+ */
+void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent){
+
+	xmlNodePtr groupnode;
+	xmlNodePtr cohortnode;
+	int guild;
+
+	/* Create a node for each functional group*/
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		switch(FunctGroupArray[guild].groupType){
+		case BIOMASS: /* Do nothing */
+			if(FunctGroupArray[guild].invert_type == SED_EP_FF
+					|| FunctGroupArray[guild].invert_type == SED_EP_OTHER
+					|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER
+					|| FunctGroupArray[guild].invert_type == LG_ZOO
+					|| FunctGroupArray[guild].invert_type == LG_INF
+					|| FunctGroupArray[guild].invert_type == PHYTOBEN)
+				groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
+				xmlAddChild(parent, groupnode);
+			break;
+		case AGE_STRUCTURED_BIOMASS:	/* Intentional follow through */
+		case AGE_STRUCTURED:
+			groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
+			xmlAddChild(parent, groupnode);
+			cohortnode = xmlNewNode( NULL, "adult");
+			xmlAddChild(groupnode, cohortnode);
+			cohortnode = xmlNewNode( NULL, "juv");
+			xmlAddChild(groupnode, cohortnode);
+			break;
+		}
+	}
+}
+
+/**
+	Want the XML for these parameter to be:
+	<habitat>
+		<FPL>
+			<adult\>
+			<juv\>
+		</FPL>
+	</habitat>
+*/
+void HabitatXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
+
+	char	*speciesStr, *temp;
+	int		adultIndex = -1;
+	char xpath[50];
+
+	if (strstr(str, "juv") != NULL) {
+		adultIndex = juv_id;
+	} else if (strstr(str, "ad") != NULL) {
+		adultIndex = adult_id;
+	}
+	speciesStr = strchr(str, '_');
+	speciesStr++;
+
+	// Check to see if there is another '_' - if so get the string after that.
+	temp = strchr(speciesStr, '_');
+	if (temp != NULL) {
+		speciesStr = temp;
+		speciesStr++;
+	}
+
+	if(adultIndex == -1){
+		sprintf(xpath, "/AtlantisBiology/habitat/%s", speciesStr);
+	}
+	else{
+		sprintf(xpath, "/AtlantisBiology/habitat/%s/%s", speciesStr, cohortStrings[adultIndex]);
+	}
+	/* Now find the node and set the value */
+	setNodeValue(doc, xpath, valueStr);
+}
+
+
+
 void parseFile(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr cur, char *tag, char *regEx, char *comment,
 			   void (*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
-			   void (*fp)(xmlDocPtr doc, char *str, char *valueStr)) {
+			   void (*fp)(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr)) {
 
 	int	    buflen = 500;
     char    ch,  buf[500], seps[] = " ,\t\n";
@@ -1079,9 +1367,8 @@ void parseFile(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr cur, ch
 			fgets ( buf, buflen, inputFP );
            // valueStr = strtok ( NULL, seps );
 
-			//printf("varStr  = %s\n", varStr);
 			if ( regexec ( & ( regBuffer ), varStr, elementsof ( pmatch ), pmatch, 0 ) == 0 ){
-				fp(doc, varStr, buf);
+				fp(bm, doc, varStr, buf);
 			}
 		}
 	}
@@ -1118,6 +1405,8 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName)
 
 	/* Create the species param nodes */
 	//createSpeciesParamXML(fp, rootnode, flag_id, "SPECIES_FLAG_FUNCTIONAL", "^flag(j[A-Z]{3}|[A-Z]{2,3})$", "Groups functioning");
+	createSpeciesCohortParamXML(bm, fp, rootnode, num_migrate_id, "FLAG_MIGRATE", "Migrate$", "Flags for migration out of model domain (maximum number of times juvenile OR adult stages must leave the model domain). For example if juvenile FVT leave once, but adults leave 3 times then enter 3 here");
+
 
 	//parseFile(bm, fp, doc, rootnode, "VerticalDistribution", "^VERTday|^VERTnight", "Vertical Distribution", InitVertDistributionXML, VERTXMLFunction);
 	//parseFile(bm, fp, doc, rootnode, "VertebrateFoodAvail", "^pPREY[12]", "Vertebrate food availability", InitspVertEatXML, spVERTEatXMLFunction);
@@ -1135,7 +1424,24 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName)
 
 
 	parseFile(bm, fp, doc, rootnode, "MigrateIOBox", "^MigIOBox_", "Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)", InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
-	
+
+	parseFile(bm, fp, doc, rootnode, "MigrateReturn", "_Migrate_Return$", "Day of year the functional group returns to the model domain", InitMigrateXML, MigrateReturnXMLFunction);
+	parseFile(bm, fp, doc, rootnode, "MigratePeriod", "_Migrate_Period$", "Period of time migrating group exits/enters over", InitMigrateXML, MigrateReturnXMLFunction);
+	parseFile(bm, fp, doc, rootnode, "MigrateTime", "_Migrate_Time$", "Day of year the functional group leaves to the model domain", InitMigrateXML, MigrateReturnXMLFunction);
+	parseFile(bm, fp, doc, rootnode, "MigrateStockReturn", "_ReturnStock$", "Migration return stock - set value to the integer number identifiying the stock the immigrating individuals enter. If set to 0 then the returning individuals will be spread uniformly across all stocks.", InitMigrateXML, MigrateReturnXMLFunction);
+	parseFile(bm, fp, doc, rootnode, "MigrateProportionIncrease", "_FSMG$", "Proportional increases in size while outside model domain", InitMigrateXML, MigrateReturnXMLFunction);
+	parseFile(bm, fp, doc, rootnode, "MigrateSurvivorshipProportion", "_FSM$", "external/migration survivorship - proportion of migrating biomass that return to the model domain", InitMigrateXML, MigrateReturnXMLFunction);
+
+
+//	parseFile(bm, fp, doc, rootnode, "VerticalRecruitLocation", "_recruit_vdistrib", "Recruit location vertical distibutions - uses appropriate VERTday or VERTnight entry from movement parameters above", InitSpeciesXML, VerticalRecruitLocationXMLFunction);
+	parseFile(bm, fp, doc, rootnode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$", "Numbers of each group that begin outside the model domain and must migrate in during the first year", InitKMIGXML, KMIGDENXMLFunction);
+	parseFile(bm, fp, doc, rootnode, "KMIG_SN", "^KMIGa_[A-Z]{2,3}sn$", "Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", InitKMIGXML, KMIGSNXMLFunction);
+	parseFile(bm, fp, doc, rootnode, "KMIG_RN", "^KMIGa_[A-Z]{2,3}rn$", "Structural weights for each age group that begin outside the model domain and must migrate in during the first year", InitKMIGXML, KMIGRNXMLFunction);
+
+	parseFile(bm, fp, doc, rootnode, "habitat", "habitat", "Vectors indicating which habitats each group prefers. 1=group lives on the habitat, 0=not present. The list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon", InitHabitatXML, HabitatXMLFunction);
+
+
+
 
 
 	/* Save to the output file */

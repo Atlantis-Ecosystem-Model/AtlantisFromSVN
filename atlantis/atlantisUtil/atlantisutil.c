@@ -1759,7 +1759,7 @@ int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName) {
 	int index;
 
 	for (index = 0; index < bm->K_num_tot_sp; index++) {
-		printf("%s vs %s\n", FunctGroupArray[index].groupCode, speciesName);
+		//printf("%s vs %s\n", FunctGroupArray[index].groupCode, speciesName);
 		if (strcmp(FunctGroupArray[index].groupCode, speciesName) == 0) {
 			return index;
 		}
