@@ -354,6 +354,7 @@ typedef struct {
     int isCover;                        /**< True if this functional group is a cover species */
     int isGrazer;                       /**< True if this functional group is a grazer */
 	int isConsumer;
+	int isPredator;
     int isNitrogenDependant;    		/**< If True then nitrogen is traced for this group */
 	int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
     int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */

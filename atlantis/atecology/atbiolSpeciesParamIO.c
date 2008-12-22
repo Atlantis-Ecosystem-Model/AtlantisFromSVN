@@ -218,7 +218,7 @@ double getSpeciesNodeValue(xmlDocPtr doc, int paramID, int guild, SpeciesParamSt
 
 	sprintf(xpath, "/AtlantisBiology/%s/%s", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode);
 
-	printf("xpath = %s\n",xpath);
+	//printf("xpath = %s\n",xpath);
 	node = execute_xpath_expression(doc, xpath, NULL);
 
 	if(node->nodesetval->nodeNr > 0)
@@ -232,9 +232,8 @@ double getSpeciesNodeValue(xmlDocPtr doc, int paramID, int guild, SpeciesParamSt
 	valueCheck(valueStr, value, paramStruct[paramID].checkType);
 
 	return value;
-
-
 }
+
 void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 	int paramID;
 	int guild;
@@ -243,8 +242,16 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 
 	for(index = 0; index < numSpeciesParams; index++){
 		paramID = speciesParamStructArray[index].paramID;
+		
+		if(paramID == KLP_id  || paramID == KDEP_id)
+			continue;
 		printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
 		switch(paramID){
+			case catcheater_id:
+				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+					if(guild == PIN_id || guild == WHS_id || guild == WHT_id)
+						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
+				break;
 			/* Deal with all the vertebrate only params first */
 			case flagplankfish_id:
 			case isbird_id:
@@ -259,8 +266,7 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 			case Recruit_Period_id:
 			case habitat_dependent_id:
 			case Recruit_Time_id:
-			case age_mat_id:
-			case catcheater_id:
+			case age_mat_id:			
 			case vla_T15_id:
 			case Kcov_juv_id:
 			case Bcov_juv_id:
@@ -285,6 +291,7 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 			case max_spawn_temp_id:
 			case AgeClassSize_id:
 			case Speed_id:
+			case E2_id:
 				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
 					if(FunctGroupArray[guild].isVertebrate == TRUE)
 						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
@@ -308,34 +315,45 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 
 			/* All functional groups */
 			case flag_id:
+				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+					if(strlen(FunctGroupArray[guild].name) > 0)
+						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
+
+				break;
+				
 			case flagdem_id:
 			case flagactive_id:
 				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
+					if(strlen(FunctGroupArray[guild].name) > 0 && FunctGroupArray[guild].invert_type != REF_DET 
+						&& FunctGroupArray[guild].invert_type != LAB_DET 
+						&& FunctGroupArray[guild].invert_type != PHYTOBEN
+						&& FunctGroupArray[guild].invert_type != LG_PHY
+						&& FunctGroupArray[guild].invert_type != SM_PHY)
+						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
 
 				break;
 			/* Consumers */
-			case predcase_id:
+			case predcase_id:				
 			case KL_id:
 			case KU_id:
-			case KLP_id:
 			case KDEP_id:
 			case FDMort_id:
 			case FDG_id:
 				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-					if(FunctGroupArray[guild].isConsumer == TRUE)
+					if(FunctGroupArray[guild].isPredator == TRUE)
 						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
 				break;
 
 			/* Invert consumers */
 			case E1_id:
-			case E2_id:
+			
 			case E3_id:
 			case E4_id:
+			case KLP_id:
 			case FDGDL_id:
 			case FDGDR_id:
 				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-					if(FunctGroupArray[guild].isConsumer == TRUE && FunctGroupArray[guild].isVertebrate == FALSE)
+					if(FunctGroupArray[guild].isPredator == TRUE && FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].groupType == BIOMASS)
 						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
 				break;
 
@@ -352,16 +370,8 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 					if(FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS)
 						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
 				break;
-
-			default:
-				quit("paramID %d not in switch\n", paramID);
-				break;
-
 		}
-
 	}
-
-
 }
 /**
  *	\brief This function is used to load data into the bm->SP_prms array from

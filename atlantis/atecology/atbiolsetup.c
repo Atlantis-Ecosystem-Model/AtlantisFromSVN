@@ -2738,7 +2738,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 
 
 	readSpeciesParams(bm, doc);
-	quit("");
+	//quit("");
 	//for(i = 0; i < numSpeciesParams; i++)
 	//	ecol_readSpeciesParam(bm, infile, speciesParamStructArray[i].paramID, speciesParamStructArray[i].tag);
 
@@ -2755,6 +2755,9 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 			bm->num_active_funcGroups++;
 
 
+	VERTFunctionXMLParamIO(bm, doc);
+	quit("");
+	
 	at_readParams
 		(
 			bm,
@@ -3287,6 +3290,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 	printf("**");
 	fflush(stdout);
+	
 
 /* Detritus handling parameters (transfer rates to sediment by filter feeders,
 and reference levels for omnivores supplementing on detritus) */

@@ -1609,7 +1609,7 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName)
 	createSpeciesCohortParamXML(bm, fp, rootnode,jmQ_T15_id,"FLAG_JMQ_T15","^jmQ_","");
 
 
-	//parseFile(bm, fp, doc, rootnode, "VerticalDistribution", "^VERTday|^VERTnight", "Vertical Distribution", InitVertDistributionXML, VERTXMLFunction);
+	parseFile(bm, fp, doc, rootnode, "VerticalDistribution", "^VERTday|^VERTnight", "Vertical Distribution", InitVertDistributionXML, VERTXMLFunction);
 	//parseFile(bm, fp, doc, rootnode, "VertebrateFoodAvail", "^pPREY[12]", "Vertebrate food availability", InitspVertEatXML, spVERTEatXMLFunction);
 	//parseFile(bm, fp, doc, rootnode, "InvertebrateFoodAvail", "^pPREY[A-Z]", "Invertebrate food availability", InitspInvertEatXML, spInvertEatXMLFunction);
 	//parseFile(bm, fp, doc, rootnode, "SeasonalDistribution", "^F.*_S[1234]$|^F.*_S[1234]juv$", "Seasonal distribution", InitVertSeasonalDistXML, VertSeasonalDistXMLFunction);

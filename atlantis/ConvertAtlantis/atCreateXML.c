@@ -190,6 +190,8 @@ char *getNodeValue(xmlNodePtr parent, char *xpath){
 	xmlXPathObjectPtr node;
 	xmlDocPtr doc = parent->doc;
 	char *value;
+	
+	printf("xpath = %s\n", xpath);
 
 	node = execute_xpath_expression(doc, xpath, NULL);
 

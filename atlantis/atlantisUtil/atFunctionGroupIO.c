@@ -112,7 +112,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	FILE *inputFP;
 	int j;
     int debug = FALSE;
-	int numExpectedTokens = 21;
+	int numExpectedTokens = 22;
 	int count = 0;
     int habitatIndex;
     int sp;
@@ -312,6 +312,13 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
             if(debug)
                fprintf(llogfp, "FunctGroupArray[%d].isNitrogenDependant = %d\n\n", i, FunctGroupArray[i].isNitrogenDependant);
 
+			 /* Is predator */
+            varStr = strtok ( NULL, seps );
+            FunctGroupArray[i].isPredator = atoi(varStr);
+            if(debug)
+               fprintf(llogfp, "FunctGroupArray[%d].isPredator = %d\n\n", i, FunctGroupArray[i].isPredator);
+			
+			
             /* Is producer */
             FunctGroupArray[i].isProducer = FALSE;
             if(FunctGroupArray[i].isVertebrate == FALSE){

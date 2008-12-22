@@ -1102,19 +1102,10 @@ The equations for rate of change are therefore:
     		break;
     	}
     }
-    fprintf(llogfp, "em->tracerFlux[FunctGroupArray[MBguild_id].totNTracers[0]] = %e\n", em->tracerFlux[FunctGroupArray[MBguild_id].totNTracers[0]]);
-
+   
 /**
 Ammonium in water column
 **/
-	fprintf(llogfp, "DONremin = %.20e\n",DONremin);
-	fprintf(llogfp, "DLremin = %.20e\n",DLremin);
-	fprintf(llogfp, "DRremin = %.20e\n",DRremin);
-	fprintf(llogfp, "FunctGroupArray[PBguild_id].processProps[0].releaseNH = %.20e\n",FunctGroupArray[PBguild_id].processProps[0].releaseNH);
-	fprintf(llogfp, "FunctGroupArray[FunctGroupArray[PBguild_id].invertProps->nitrif].invertProps->nitrif = %.20e\n",DONremin);
-	fprintf(llogfp, "bm->NutsProd[wc_id][NH_id] = %.20e\n",bm->NutsProd[wc_id][NH_id]);
-	fprintf(llogfp, "bm->NutsLost[wc_id][NH_id] = %.20e\n",bm->NutsLost[wc_id][NH_id]);
-
 
     em->tracerFlux[NH3_i] = DONremin + DLremin + DRremin + FunctGroupArray[PBguild_id].processProps[0].releaseNH - FunctGroupArray[PBguild_id].invertProps->nitrif
         + bm->NutsProd[wc_id][NH_id] - bm->NutsLost[wc_id][NH_id];
@@ -2371,11 +2362,6 @@ Diagnostic variables and ecological indicators
             bm->current_box, bm->current_layer, bm->dayt, wcFlux);
 
    }
-
-
-   fprintf(llogfp, "em->tracerFlux[FunctGroupArray[MBguild_id].totNTracers[0]][FunctGroupArray[MBguild_id].totNTracers[0]] = %e\n", em->tracerFlux[FunctGroupArray[MBguild_id].totNTracers[0]]);
-   fprintf(llogfp, "em->sedFlux[FunctGroupArray[MBguild_id].totNTracers[0]][FunctGroupArray[MBguild_id].totNTracers[0]] = %e\n", em->sedFlux[FunctGroupArray[MBguild_id].totNTracers[0]]);
-   fprintf(llogfp, "em->epiFlux[FunctGroupArray[MBguild_id].totNTracers[0]][FunctGroupArray[MBguild_id].totNTracers[0]] = %e\n", em->epiFlux[FunctGroupArray[MBguild_id].totNTracers[0]]);
 
 	/* Free up the arrays used in this function */
 	free1d(initialBiomass);
@@ -4321,8 +4307,6 @@ Diagnostic variables and ecological indicators
 
 		TotFlux = wcFlux + smFlux + epiFlux;
 
-		fprintf(llogfp, "epi - smFlux1 = %.20e, box = %d\n", smFlux1, bm->current_box);
-		fprintf(llogfp, "epi - smFlux2 = %.20e\n", smFlux2);
 
 		if ( fabs(TotFlux) > Flux_tol){
 
@@ -4333,6 +4317,7 @@ Diagnostic variables and ecological indicators
 				case 1:
 					fprintf(llogfp,"biggest watercolumn flux was NETFLUX[%d] = %e\n", max_flux_id, em->tracerFlux[max_flux_id]);
 					break;
+					
 				case 2:
 					fprintf(llogfp,"biggest sediment flux was em->sedFlux[%d] = %e\n", max_flux_id, em->sedFlux[max_flux_id]);
 					break;
