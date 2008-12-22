@@ -567,8 +567,8 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %e\n", "KLP_baleen", KLP_baleen);
 		fprintf(fp, "%s %e\n", "KLP_whale", KLP_whale);
 		fprintf(fp, "%s %e\n", "KLP_mammal", KLP_mammal);
-		fprintf(fp, "%s %e\n", "KLP_CEP", KLP_CEP);
-		fprintf(fp, "%s %e\n", "KLP_ZG", KLP_ZG);
+		//fprintf(fp, "%s %e\n", "KLP_CEP", KLP_CEP);
+		//fprintf(fp, "%s %e\n", "KLP_ZG", KLP_ZG);
 
 		fprintf(fp, "%s %e\n", "KUP_fish", KUP_fish);
 		fprintf(fp, "%s %e\n", "KUP_deepfish", KUP_deepfish);
@@ -578,8 +578,8 @@ void checkEcologyData(MSEBoxModel *bm){
 		fprintf(fp, "%s %e\n", "KUP_baleen", KUP_baleen);
 		fprintf(fp, "%s %e\n", "KUP_whale", KUP_whale);
 		fprintf(fp, "%s %e\n", "KUP_mammal", KUP_mammal);
-		fprintf(fp, "%s %e\n", "KUP_CEP", KUP_CEP);
-		fprintf(fp, "%s %e\n", "KUP_ZG", KUP_ZG);
+		//fprintf(fp, "%s %e\n", "KUP_CEP", KUP_CEP);
+		//fprintf(fp, "%s %e\n", "KUP_ZG", KUP_ZG);
 
 		/*fprintf(fp, "%s %e\n", "bm->CEP_sn", bm->CEP_sn);
 		fprintf(fp, "%s %e\n", "bm->jCEP_sn", bm->jCEP_sn);

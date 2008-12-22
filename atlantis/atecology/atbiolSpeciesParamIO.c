@@ -27,77 +27,149 @@
 #include <atecology.h>
 #include "atbiology.h"
 #include "atbiolParamIO.h"
+#include <libxml/xmlmemory.h>
+#include <libxml/parser.h>
+#include <libxml/xpath.h>
 
 int numSpeciesParams = 68;
 SpeciesParamStruct speciesParamStructArray[68] = {
-	{"FLAG_FUNCTIONAL",				flag_id},
-    {"FLAG_PREFERRED_LOCATION_TREND",	flagdem_id},
-    {"FLAG_PLANKTIVORE",			flagplankfish_id},
-    {"FLAG_ISBIRD",					isbird_id},
-    {"FLAG_ISSHARK",				isshark_id},
-    {"FLAG_ISMAMMAL",				ismammal_id},
-    {"FLAG_BEARLIVE",				flagbearlive_id},
-    {"FLAG_FEED_WHILE_SPAWN",		feed_while_spawn_id},
-    {"FLAG_TEMPSENSITIVE",			flagtempsensitive_id},	//9
-    {"FLAG_MOTHER",					flagmother_id},
-    {"FLAG_RECRUIT",				flagrecruit_id},
-    {"FLAG_RECPEAK",				flagrecpeak_id},
-    {"FLAG_LOCALRECRUIT",			flaglocalrecruit_id},
-    {"FLAG_Q10EFF",					flagq10eff_id},
-    {"FLAG_PREDCASE",				predcase_id},
-    {"FLAG_RECOVERSTART",			recover_start_id},
-    {"FLAG_RECRUIT_PERIOD",         Recruit_Period_id},
-    {"FLAG_SEPERATE",				flagseperate_id},	//18
-    {"FLAG_HABITATDEPENDENT",		habitat_dependent_id},	//19
-    {"FLAG_DEPEND_MOVE",			ddepend_move_id},
-    {"FLAG_RECRUIT_TIME",           Recruit_Time_id},
-    {"FLAG_SPAWN_PERIOD",			spawn_period_id},
-    {"FLAG_AGE_MAT",				age_mat_id},
-    {"FLAG_CATCHEATE",				catcheater_id},	//25
-    {"FLAG_ACTIVE",					flagactive_id},
-    {"FLAG_VLA_T15",				vla_T15_id},		//28
-    {"FLAG_KCOV_JUV",				Kcov_juv_id},
-    {"FLAG_BCOV_JUV",				Bcov_juv_id},
-    {"FLAG_KCOV_AD",				Kcov_ad_id},
-    {"FLAG_BCOV_AD",				Bcov_ad_id}	,
-    {"FLAG_KL",						KL_id},
-    {"FLAG_KU",						KU_id},
-	{"FLAG_KUP",					KUP_id},
-	{"FLAG_KLP",					KLP_id},
-	{"FLAG_KDEP",					KDEP_id},
-    {"FLAG_KWSR",					KWSR_id},
-    {"FLAG_KWRR",					KWRR_id},
-    {"FLAG_RECOVER_MULT",			recover_mult_id},
-    {"FLAG_BHBETA",					BHbeta_id},
-    {"FLAG_BHALPHA",				BHalpha_id},
-    {"FLAG_RBETA",					Rbeta_id},
-    {"FLAG_RALPHA",					Ralpha_id},
-    {"FLAG_PP",						PP_id},
-    {"FLAG_HTA",					hta_id},
-    {"FLAG_HTB",					htb_id},
-    {"FLAG_PR",						pR_id},
-    {"FLAG_LI_A",					li_a_id},
-    {"FLAG_LI_B",					li_b_id},
-    {"FLAG_KA",						KA_id},
-    {"FLAG_KB",						KB_id},
-    {"FLAG_KSPA",					KSPA_id},
-    {"FLAG_FSP",					FSP_id},
-    {"FLAG_VLB",					vlb_id},	//52
-    {"FLAG_MAX_MOVE_TEMP",			max_move_temp_id},
-    {"FLAG_MIN_MOVE_TEMP",			min_move_temp_id},
-    {"FLAG_LOG_MULT",				log_mult_id},
-    {"FLAG_MIN_SPAWN_TEMP",			min_spawn_temp_id},
-    {"FLAG_MAX_SPAWN_TEMP",			max_spawn_temp_id},
-    {"FLAG_AGECLASSSIZE",			AgeClassSize_id},	//58
-    {"FLAG_E",						E1_id},
-    {"FLAG_EPLANT",					E2_id},
-    {"FLAG_EDL",					E3_id},
-    {"FLAG_EDR",					E4_id},
-    {"FLAG_FDM",					FDMort_id},
-    {"FLAG_FDG",					FDG_id},	//64
-    {"FLAG_SPEED",					Speed_id}, //69
-	{"FLAG_FDGDL",					FDGDL_id}, //70
-	{"FLAG_FDGDR",					FDGDR_id} //71
+//	{"FLAG_FUNCTIONAL",				flag_id},
+//    {"FLAG_PREFERRED_LOCATION_TREND",	flagdem_id},
+//    {"FLAG_PLANKTIVORE",			flagplankfish_id},
+//    {"FLAG_ISBIRD",					isbird_id},
+//    {"FLAG_ISSHARK",				isshark_id},
+//    {"FLAG_ISMAMMAL",				ismammal_id},
+//    {"FLAG_BEARLIVE",				flagbearlive_id},
+//    {"FLAG_FEED_WHILE_SPAWN",		feed_while_spawn_id},
+//    {"FLAG_TEMPSENSITIVE",			flagtempsensitive_id},	//9
+//    {"FLAG_MOTHER",					flagmother_id},
+//    {"FLAG_RECRUIT",				flagrecruit_id},
+//    {"FLAG_RECPEAK",				flagrecpeak_id},
+//    {"FLAG_LOCALRECRUIT",			flaglocalrecruit_id},
+//    {"FLAG_Q10EFF",					flagq10eff_id},
+//    {"FLAG_PREDCASE",				predcase_id},
+//    {"FLAG_RECOVERSTART",			recover_start_id},
+//    {"FLAG_RECRUIT_PERIOD",         Recruit_Period_id},
+//    {"FLAG_SEPERATE",				flagseperate_id},	//18
+//    {"FLAG_HABITATDEPENDENT",		habitat_dependent_id},	//19
+//    {"FLAG_DEPEND_MOVE",			ddepend_move_id},
+//    {"FLAG_RECRUIT_TIME",           Recruit_Time_id},
+//    {"FLAG_SPAWN_PERIOD",			spawn_period_id},
+//    {"FLAG_AGE_MAT",				age_mat_id},
+//    {"FLAG_CATCHEATE",				catcheater_id},	//25
+//    {"FLAG_ACTIVE",					flagactive_id},
+//    {"FLAG_VLA_T15",				vla_T15_id},		//28
+//    {"FLAG_KCOV_JUV",				Kcov_juv_id},
+//    {"FLAG_BCOV_JUV",				Bcov_juv_id},
+//    {"FLAG_KCOV_AD",				Kcov_ad_id},
+//    {"FLAG_BCOV_AD",				Bcov_ad_id}	,
+//    {"FLAG_KL",						KL_id},
+//    {"FLAG_KU",						KU_id},
+//	{"FLAG_KUP",					KUP_id},
+//	{"FLAG_KLP",					KLP_id},
+//	{"FLAG_KDEP",					KDEP_id},
+//    {"FLAG_KWSR",					KWSR_id},
+//    {"FLAG_KWRR",					KWRR_id},
+//    {"FLAG_RECOVER_MULT",			recover_mult_id},
+//    {"FLAG_BHBETA",					BHbeta_id},
+//    {"FLAG_BHALPHA",				BHalpha_id},
+//    {"FLAG_RBETA",					Rbeta_id},
+//    {"FLAG_RALPHA",					Ralpha_id},
+//    {"FLAG_PP",						PP_id},
+//    {"FLAG_HTA",					hta_id},
+//    {"FLAG_HTB",					htb_id},
+//    {"FLAG_PR",						pR_id},
+//    {"FLAG_LI_A",					li_a_id},
+//    {"FLAG_LI_B",					li_b_id},
+//    {"FLAG_KA",						KA_id},
+//    {"FLAG_KB",						KB_id},
+//    {"FLAG_KSPA",					KSPA_id},
+//    {"FLAG_FSP",					FSP_id},
+//    {"FLAG_VLB",					vlb_id},	//52
+//    {"FLAG_MAX_MOVE_TEMP",			max_move_temp_id},
+//    {"FLAG_MIN_MOVE_TEMP",			min_move_temp_id},
+//    {"FLAG_LOG_MULT",				log_mult_id},
+//    {"FLAG_MIN_SPAWN_TEMP",			min_spawn_temp_id},
+//    {"FLAG_MAX_SPAWN_TEMP",			max_spawn_temp_id},
+//    {"FLAG_AGECLASSSIZE",			AgeClassSize_id},	//58
+//    {"FLAG_E",						E1_id},
+//    {"FLAG_EPLANT",					E2_id},
+//    {"FLAG_EDL",					E3_id},
+//    {"FLAG_EDR",					E4_id},
+//    {"FLAG_FDM",					FDMort_id},
+//    {"FLAG_FDG",					FDG_id},	//64
+//    {"FLAG_SPEED",					Speed_id}, //69
+//	{"FLAG_FDGDL",					FDGDL_id}, //70
+//	{"FLAG_FDGDR",					FDGDR_id} //71
+		{"FLAG_FUNCTIONAL",flag_id,binary_check,1},
+			{"FLAG_PREFERRED_LOCATION_TREND",flagdem_id,binary_check,1},
+			{"FLAG_PLANKTIVORE",flagplankfish_id,binary_check,1},
+			{"FLAG_ISBIRD",isbird_id,binary_check,1},
+			{"FLAG_ISSHARK",isshark_id,binary_check,1},
+			{"FLAG_ISMAMMAL",ismammal_id,binary_check,1},
+			{"FLAG_BEARLIVE",flagbearlive_id,binary_check,1},
+			{"FLAG_FEED_WHILE_SPAWN",feed_while_spawn_id,binary_check,1},
+			{"FLAG_TEMPSENSITIVE",flagtempsensitive_id,binary_check,1},
+			{"FLAG_MOTHER",flagmother_id,integer_check,1},
+			{"FLAG_RECRUIT",flagrecruit_id,integer_check,1},
+			{"FLAG_RECPEAK",flagrecpeak_id,integer_check,1},
+			{"FLAG_LOCALRECRUIT",flaglocalrecruit_id,integer_check,1},
+			{"FLAG_Q10EFF",flagq10eff_id,integer_check,1},
+			{"FLAG_PREDCASE",predcase_id,integer_check,1},
+			{"FLAG_RECOVERSTART",recover_start_id,integer_check,1},
+			{"FLAG_RECRUIT_PERIOD",Recruit_Period_id,integer_check,1},
+			{"FLAG_SEPERATE",flagseperate_id,integer_check,1},
+			{"FLAG_HABITATDEPENDENT",habitat_dependent_id,binary_check,1},
+			{"FLAG_DEPEND_MOVE",ddepend_move_id,integer_check,1},
+			{"FLAG_RECRUIT_TIME",   Recruit_Time_id,integer_check,1},
+			{"FLAG_SPAWN_PERIOD",spawn_period_id,integer_check,1},
+			{"FLAG_AGE_MAT",age_mat_id,integer_check,1},
+			{"FLAG_CATCHEATE",catcheater_id,integer_check,1},
+			{"FLAG_ACTIVE",flagactive_id,integer_check,1},
+			{"FLAG_VLA_T15",vla_T15_id,no_checking,1},
+			{"FLAG_KCOV_JUV",Kcov_juv_id,no_checking,1},
+			{"FLAG_BCOV_JUV",Bcov_juv_id,no_checking,1},
+			{"FLAG_KCOV_AD",Kcov_ad_id,no_checking,1},
+			{"FLAG_BCOV_AD",Bcov_ad_id,no_checking,1},
+			{"FLAG_KL",KL_id,no_checking,1},
+			{"FLAG_KU",KU_id,no_checking,1},
+			{"FLAG_KUP",KUP_id,no_checking,1},
+			{"FLAG_KLP",KLP_id,no_checking,1},
+			{"FLAG_KDEP",KDEP_id,no_checking,1},
+			{"FLAG_KWSR",KWSR_id,no_checking,1},
+			{"FLAG_KWRR",KWRR_id,no_checking,1},
+			{"FLAG_RECOVER_MULT",recover_mult_id,no_checking,1},
+			{"FLAG_BHBETA",BHbeta_id,no_checking,1},
+			{"FLAG_BHALPHA",BHalpha_id,no_checking,1},
+			{"FLAG_RBETA",Rbeta_id,no_checking,1},
+			{"FLAG_RALPHA",Ralpha_id,no_checking,1},
+			{"FLAG_PP",PP_id,no_checking,1},
+			{"FLAG_HTA",hta_id,no_checking,1},
+			{"FLAG_HTB",htb_id,no_checking,1},
+			{"FLAG_PR",pR_id,no_checking,1},
+			{"FLAG_LI_A",li_a_id,no_checking,1},
+			{"FLAG_LI_B",li_b_id,no_checking,1},
+			{"FLAG_KA",KA_id,no_checking,1},
+			{"FLAG_KB",KB_id,no_checking,1},
+			{"FLAG_KSPA",KSPA_id,no_checking,1},
+			{"FLAG_FSP",FSP_id,no_checking,1},
+			{"FLAG_VLB",vlb_id,no_checking,1},
+			{"FLAG_MAX_MOVE_TEMP",max_move_temp_id,no_checking,1},
+			{"FLAG_MIN_MOVE_TEMP",min_move_temp_id,no_checking,1},
+			{"FLAG_LOG_MULT",log_mult_id,no_checking,1},
+			{"FLAG_MIN_SPAWN_TEMP",min_spawn_temp_id,no_checking,1},
+			{"FLAG_MAX_SPAWN_TEMP",max_spawn_temp_id,no_checking,1},
+			{"FLAG_AGECLASSSIZE",AgeClassSize_id,no_checking,1},
+			{"FLAG_E",E1_id,no_checking,1},
+			{"FLAG_EPLANT",E2_id,no_checking,1},
+			{"FLAG_EDL",E3_id,no_checking,1},
+			{"FLAG_EDR",E4_id,no_checking,1},
+			{"FLAG_FDM",FDMort_id,no_checking,1},
+			{"FLAG_FDG",FDG_id,no_checking,1},
+			{"FLAG_SPEED",Speed_id,no_checking,3600},
+			{"FLAG_FDGDL",FDGDL_id,no_checking,1},
+			{"FLAG_FDGDR",FDGDR_id,no_checking,1}
+
 
 };
 
@@ -137,6 +209,160 @@ void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp)
 
 }
 
+double getSpeciesNodeValue(xmlDocPtr doc, int paramID, int guild, SpeciesParamStruct *paramStruct){
+
+	char *valueStr;
+	double value;
+	char xpath[100];
+	xmlXPathObjectPtr node;
+
+	sprintf(xpath, "/AtlantisBiology/%s/%s", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode);
+
+	printf("xpath = %s\n",xpath);
+	node = execute_xpath_expression(doc, xpath, NULL);
+
+	if(node->nodesetval->nodeNr > 0)
+		valueStr = xmlNodeGetContent(node->nodesetval->nodeTab[0]);
+	else
+		quit("ERROR: %s not found\n", xpath);
+
+
+	value = atof ( valueStr );
+	value = value / paramStruct[paramID].divider;
+	valueCheck(valueStr, value, paramStruct[paramID].checkType);
+
+	return value;
+
+
+}
+void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
+	int paramID;
+	int guild;
+	int index;
+
+
+	for(index = 0; index < numSpeciesParams; index++){
+		paramID = speciesParamStructArray[index].paramID;
+		printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
+		switch(paramID){
+			/* Deal with all the vertebrate only params first */
+			case flagplankfish_id:
+			case isbird_id:
+			case isshark_id:
+			case ismammal_id:
+			case flagbearlive_id:
+			case flagmother_id:
+			case flagrecpeak_id:
+			case flaglocalrecruit_id:
+			case flagq10eff_id:
+			case recover_start_id:
+			case Recruit_Period_id:
+			case habitat_dependent_id:
+			case Recruit_Time_id:
+			case age_mat_id:
+			case catcheater_id:
+			case vla_T15_id:
+			case Kcov_juv_id:
+			case Bcov_juv_id:
+			case Kcov_ad_id:
+			case Bcov_ad_id:
+			case KWSR_id:
+			case KWRR_id:
+			case recover_mult_id:
+			case hta_id:
+			case htb_id:
+			case pR_id:
+			case li_a_id:
+			case li_b_id:
+			case KA_id:
+			case KB_id:
+			case KSPA_id:
+			case FSP_id:
+			case vlb_id:
+			case max_move_temp_id:
+			case min_move_temp_id:
+			case min_spawn_temp_id:
+			case max_spawn_temp_id:
+			case AgeClassSize_id:
+			case Speed_id:
+				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+					if(FunctGroupArray[guild].isVertebrate == TRUE)
+						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
+				break;
+
+			/* Vertebrates and age structured biomass groups */
+			case feed_while_spawn_id:
+			case flagtempsensitive_id:
+			case flagrecruit_id:
+			case spawn_period_id:
+			case BHbeta_id:
+			case BHalpha_id:
+			case Rbeta_id:
+			case Ralpha_id:
+			case PP_id:
+			case log_mult_id:
+				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+					if(FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS)
+						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
+				break;
+
+			/* All functional groups */
+			case flag_id:
+			case flagdem_id:
+			case flagactive_id:
+				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
+
+				break;
+			/* Consumers */
+			case predcase_id:
+			case KL_id:
+			case KU_id:
+			case KLP_id:
+			case KDEP_id:
+			case FDMort_id:
+			case FDG_id:
+				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+					if(FunctGroupArray[guild].isConsumer == TRUE)
+						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
+				break;
+
+			/* Invert consumers */
+			case E1_id:
+			case E2_id:
+			case E3_id:
+			case E4_id:
+			case FDGDL_id:
+			case FDGDR_id:
+				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+					if(FunctGroupArray[guild].isConsumer == TRUE && FunctGroupArray[guild].isVertebrate == FALSE)
+						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
+				break;
+
+			case ddepend_move_id:
+				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+					if(FunctGroupArray[guild].sp_geo_move == TRUE)
+						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
+				break;
+
+
+			/* Age structured biomass only */
+			case flagseperate_id:
+				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+					if(FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS)
+						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
+				break;
+
+			default:
+				quit("paramID %d not in switch\n", paramID);
+				break;
+
+		}
+
+	}
+
+
+}
 /**
  *	\brief This function is used to load data into the bm->SP_prms array from
  *	the biology input file.

@@ -251,7 +251,7 @@ char **paramStrings;
 char **cohortParamStrings;
 void AllocateArrays(MSEBoxModel *bm);
 void setupParamStrings(void);
-void readSpeciesParams(MSEBoxModel *bm, FILE *fp, int paramID);
+void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc);
 void readStockAvaliability(MSEBoxModel *bm, FILE *infile, int species);
 void preLoadArrayAllocation(MSEBoxModel *bm);
 void postLoadArrayAllocation(MSEBoxModel *bm);
@@ -348,7 +348,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
 
 	convertBiolToXML(bm, biologyfile, convertedXMLFileName);
-	quit("");
+	//quit("");
 
 	/*
 	 *	Convert the file.
@@ -2664,8 +2664,10 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	char	str[100];
     int cohort;
     double *tempArray;
+    xmlDocPtr doc;
 
 
+    doc = xmlReadFile("Biology.xml", NULL, 0);
 
     printf("Calling ecol_setUpTagStruct\n");
 	ecol_setUpTagStruct();
@@ -2700,6 +2702,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 		if(FunctGroupArray[guild].isVertebrate == FALSE)
 			FunctGroupArray[guild].invertProps->flagLim = FALSE;
 
+	//TODO: Convert to XML - one value per biomass grouptype.
 	FunctGroupArray[BOguild_id].invertProps->flagLim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBOlim");
 	FunctGroupArray[BDguild_id].invertProps->flagLim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBDlim");
 	FunctGroupArray[BGguild_id].invertProps->flagLim = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagBGlim");
@@ -2733,8 +2736,11 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	*/
 	checkFlags = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 
-	for(i = 0; i < numSpeciesParams; i++)
-		ecol_readSpeciesParam(bm, infile, speciesParamStructArray[i].paramID, speciesParamStructArray[i].tag);
+
+	readSpeciesParams(bm, doc);
+	quit("");
+	//for(i = 0; i < numSpeciesParams; i++)
+	//	ecol_readSpeciesParam(bm, infile, speciesParamStructArray[i].paramID, speciesParamStructArray[i].tag);
 
     for(i = 0; i < numCohortSpeciesParams; i++)
         ecol_readCohortSpeciesParam(bm, infile, cohortSpeciesParamStructArray[i].paramID, cohortSpeciesParamStructArray[i].tag);
@@ -3281,76 +3287,6 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 	printf("**");
 	fflush(stdout);
-
-	/* Gape size for vertebrates, to determine available prey fish groups */
-	/*KLP_fish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_fish");
-	KLP_deepfish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_deepfish");
-	KLP_otherfish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_otherfish");
-	KLP_tuna = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_tuna");
-	KLP_shark = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_shark");
-	KLP_bird = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_bird");
-	KLP_baleen = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_baleen");
-	KLP_whale = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_whale");
-	KLP_mammal = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_mammal");
-	KLP_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_CEP");
-	KLP_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_ZG");
-
-	FunctGroupArray[ZGguild_id].speciesParams[KLP_id] = KLP_ZG;
-	FunctGroupArray[PWNguild_id].speciesParams[KLP_id] = KLP_BMS;
-	FunctGroupArray[BMDguild_id].speciesParams[KLP_id] = KLP_BMS;
-	FunctGroupArray[BMLguild_id].speciesParams[KLP_id] = KLP_BMS;
-	FunctGroupArray[BMSguild_id].speciesParams[KLP_id] = KLP_BMS;
-	FunctGroupArray[CEPguild_id].speciesParams[KLP_id] = KLP_CEP;
-
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(FunctGroupArray[sp].speciesParams[isfish_id] > 0)
-			FunctGroupArray[sp].speciesParams[KLP_id] = KLP_fish;
-		else if(FunctGroupArray[sp].speciesParams[isshark_id] > 0)
-			FunctGroupArray[sp].speciesParams[KLP_id] = KLP_shark;
-		else if(FunctGroupArray[sp].speciesParams[isbird_id] > 0)
-			FunctGroupArray[sp].speciesParams[KLP_id] = KLP_bird;
-		else
-			FunctGroupArray[sp].speciesParams[KLP_id] = KLP_mammal;
-	}
-	FunctGroupArray[FVT_id].speciesParams[KLP_id] = KLP_tuna;
-	FunctGroupArray[FVO_id].speciesParams[KLP_id] = KLP_tuna;
-	FunctGroupArray[FDD_id].speciesParams[KLP_id] = KLP_otherfish;
-	FunctGroupArray[FMN_id].speciesParams[KLP_id] = KLP_deepfish;
-	FunctGroupArray[FDO_id].speciesParams[KLP_id] = KLP_deepfish;
-	FunctGroupArray[WHB_id].speciesParams[KLP_id] = KLP_baleen;
-	FunctGroupArray[WHT_id].speciesParams[KLP_id] = KLP_whale;
-	FunctGroupArray[WHS_id].speciesParams[KLP_id] = KLP_whale;
-
-	KUP_fish = readValue(bm->ecotest, 1, infile, no_checking, "KUP_fish");
-	KUP_deepfish = readValue(bm->ecotest, 1, infile, no_checking, "KUP_deepfish");
-	KUP_otherfish = readValue(bm->ecotest, 1, infile, no_checking, "KUP_otherfish");
-	KUP_mesopelag = readValue(bm->ecotest, 1, infile, no_checking, "KUP_mesopelag");
-	KUP_shark = readValue(bm->ecotest, 1, infile, no_checking, "KUP_shark");
-	KUP_bird = readValue(bm->ecotest, 1, infile, no_checking, "KUP_bird");
-	KUP_baleen = readValue(bm->ecotest, 1, infile, no_checking, "KUP_baleen");
-	KUP_whale = readValue(bm->ecotest, 1, infile, no_checking, "KUP_whale");
-	KUP_mammal = readValue(bm->ecotest, 1, infile, no_checking, "KUP_mammal");
-	KUP_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KUP_CEP");
-	KUP_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KUP_BMS");
-	KUP_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KUP_ZG");
-
-	FunctGroupArray[ZGguild_id].speciesParams[KUP_id] = KUP_ZG;
-	FunctGroupArray[PWNguild_id].speciesParams[KUP_id] = KUP_BMS;
-	FunctGroupArray[BMDguild_id].speciesParams[KUP_id] = KUP_BMS;
-	FunctGroupArray[BMLguild_id].speciesParams[KUP_id] = KUP_BMS;
-	FunctGroupArray[BMSguild_id].speciesParams[KUP_id] = KUP_BMS;
-	FunctGroupArray[CEPguild_id].speciesParams[KUP_id] = KUP_CEP;
-
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(FunctGroupArray[sp].speciesParams[isfish_id] > 0)
-			FunctGroupArray[sp].speciesParams[KUP_id] = KUP_fish;
-		else if(FunctGroupArray[sp].speciesParams[isshark_id] > 0)
-			FunctGroupArray[sp].speciesParams[KUP_id] = KUP_shark;
-		else if(FunctGroupArray[sp].speciesParams[isbird_id] > 0)
-			FunctGroupArray[sp].speciesParams[KUP_id] = KUP_bird;
-		else
-			FunctGroupArray[sp].speciesParams[KUP_id] = KUP_mammal;
-	}
 
 /* Detritus handling parameters (transfer rates to sediment by filter feeders,
 and reference levels for omnivores supplementing on detritus) */

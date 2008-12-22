@@ -187,8 +187,8 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	bm->K_num_bacteria = BOinv_id - PBinv_id; /* As all bacteria fall between these groups */
 
 	/* Check essential parameters of correct size, otherwise arrays not correct size */
-	if(bm->K_num_tot_sp != jPWNguild_id+1)
-		quit("Model code currently assumes %d types of total flora and fauna. Reset K_num_tot_sp.\n", jPWNguild_id+1);
+	///if(bm->K_num_tot_sp != jPWNguild_id+1)
+	//	quit("Model code currently assumes %d types of total flora and fauna. Reset K_num_tot_sp.\n", jPWNguild_id+1);
 	if(bm->K_num_vert_sp != WDG_id+1)
 		quit("Model code currently assumes %d types of vertebrate. Reset K_num_vert_sp.\n", WDG_id+1);
 	if(bm->K_num_invert != MBinv_id+1)

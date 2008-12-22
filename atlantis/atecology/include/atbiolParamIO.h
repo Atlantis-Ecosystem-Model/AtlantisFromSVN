@@ -18,6 +18,8 @@ typedef struct
 {
     char        tag[50];        // The tag to insert
     int         paramID;
+    int			checkType;
+    double		divider;
 }  SpeciesParamStruct;
 
 

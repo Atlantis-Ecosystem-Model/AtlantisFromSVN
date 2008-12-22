@@ -64,6 +64,30 @@ void InitAdJuvSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent){
 	}
 }
 
+/**
+ *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
+ */
+void InitAdJuvVertSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent){
+
+	xmlNodePtr groupnode;
+	xmlNodePtr cohortnode;
+	int guild;
+
+	/* Create a node for each functional group*/
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].isVertebrate == TRUE){
+			groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
+			xmlAddChild(parent, groupnode);
+
+			cohortnode = xmlNewNode( NULL, "adult");
+			xmlAddChild(groupnode, cohortnode);
+			cohortnode = xmlNewNode( NULL, "juv");
+			xmlAddChild(groupnode, cohortnode);
+		}
+	}
+}
+
+
 
 /**
 	Want the XML for these parameter to be:
@@ -111,7 +135,7 @@ void SpeciesLastXMLFunction(xmlDocPtr doc, char *str, char *valueStr, char *pref
 
 /**
  */
-void createSpeciesParamXML (FILE *inputFP, xmlNodePtr cur, int paramID, char *tag, char *regEx, char *comment) {
+void createSpeciesParamXML (MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, int paramID, char *tag, char *regEx, char *comment) {
     char    *speciesStr = NULL;
     int	    buflen = 500;
     char    ch,  buf[500], seps[] = " ,\t\n";
@@ -275,7 +299,6 @@ void createSpeciesParamXML (FILE *inputFP, xmlNodePtr cur, int paramID, char *ta
 				/* Get the next token. */
 				valuestr = strtok ( NULL, seps );
 				xmlNewTextChild(newnode, NULL, speciesStr, valuestr);
-
 			}
 		}
     }
@@ -1323,6 +1346,109 @@ void HabitatXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueSt
 
 
 
+/**
+ *	\brief Create the XML structure to hold the popratio stock data.
+ *
+ *
+ *	<popratioStock>
+ *		<FPL>
+ *			<cohort1>
+ *				<stock1>
+ *				</stock1>
+ *			</cohor1>
+ *		</FPL>
+ *
+ *	</popratioStock>
+ *
+ */
+void InitPopRatioStockXML(MSEBoxModel *bm, xmlNodePtr parent){
+
+	xmlNodePtr groupnode;
+	xmlNodePtr cohortnode, stocknode;
+	int guild, cohort, stock;
+	char str[50];
+
+	/* Create a node for each functional group*/
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].isVertebrate == TRUE){
+			groupnode = xmlNewNode( NULL, FunctGroupArray[guild].groupCode);
+			xmlAddChild(parent, groupnode);
+			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+				sprintf(str, "cohort%d", cohort + 1);
+				cohortnode = xmlNewNode( NULL, str);
+				xmlAddChild(groupnode, cohortnode);
+				for(stock = 0; stock < bm->K_num_stocks_per_sp; stock++){
+					sprintf(str, "stock%d", stock + 1);
+					stocknode = xmlNewNode( NULL, str);
+					xmlAddChild(cohortnode, stocknode);
+				}
+			}
+		}
+	}
+}
+
+void PopRatioStockXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
+
+	int cohortIndex, stockIndex;
+	char *lastLetter;
+	char speciesStr[50];
+	int i;
+	char tempStr[50];
+	char xpath[50];
+
+    strcpy(tempStr, str);
+    lastLetter = tempStr + strlen(tempStr)-1;
+    stockIndex = atoi(lastLetter);
+
+    tempStr[strlen(tempStr) - strlen("popratioStock")-1] = '\0';
+
+    // Get the species string section of the string.
+    for (i = 0; isalpha(tempStr[i]); i++) {
+        speciesStr[i] = tempStr[i];
+    }
+    speciesStr[i] = '\0';
+    cohortIndex = atoi(tempStr + i);
+
+    sprintf(xpath, "/AtlantisBiology/popratioStock/%s/cohort%d/stock%d", speciesStr, cohortIndex , stockIndex);
+    /* Now find the node and set the value */
+    setNodeValue(doc, xpath, valueStr);
+
+}
+
+
+void pStockXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
+
+	char *speciesStr;
+	char xpath[100];
+	int juvIndex = adult_id;
+
+	speciesStr = strchr(str, '_');
+	speciesStr++;
+
+	// Check to see if this is a juv value.
+	if (*speciesStr == 'j') {
+		juvIndex = juv_id;
+		speciesStr++;
+	}
+	sprintf(xpath, "/AtlantisBiology/pStock/%s/%s", speciesStr, cohortStrings[juvIndex]);
+
+	/* Now find the node and set the value */
+	setNodeValue(doc, xpath, valueStr);
+}
+
+
+
+void KDENRXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
+
+	SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/KDENR/");
+}
+
+
+void recStockXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
+
+	SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/recSTOCK/");
+}
+
 void parseFile(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr cur, char *tag, char *regEx, char *comment,
 			   void (*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
 			   void (*fp)(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr)) {
@@ -1404,8 +1530,83 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName)
 	newNode = createNode(fp, rootnode, "ecotest", "Debugging option. This flag indicates the messages printed to the log file.");
 
 	/* Create the species param nodes */
-	//createSpeciesParamXML(fp, rootnode, flag_id, "SPECIES_FLAG_FUNCTIONAL", "^flag(j[A-Z]{3}|[A-Z]{2,3})$", "Groups functioning");
-	createSpeciesCohortParamXML(bm, fp, rootnode, num_migrate_id, "FLAG_MIGRATE", "Migrate$", "Flags for migration out of model domain (maximum number of times juvenile OR adult stages must leave the model domain). For example if juvenile FVT leave once, but adults leave 3 times then enter 3 here");
+	createSpeciesParamXML(bm, fp, rootnode,flag_id,"FLAG_FUNCTIONAL","^flag(j[A-Z]{3}|[A-Z]{2,3})$","");
+	createSpeciesParamXML(bm, fp, rootnode,flagdem_id,"FLAG_PREFERRED_LOCATION_TREND","^flagdem","");
+	createSpeciesParamXML(bm, fp, rootnode,flagplankfish_id,"FLAG_PLANKTIVORE","^flagplankfish","");
+	createSpeciesParamXML(bm, fp, rootnode,isbird_id,"FLAG_ISBIRD","^isbird","");
+	createSpeciesParamXML(bm, fp, rootnode,isshark_id,"FLAG_ISSHARK","^isshark","");
+	createSpeciesParamXML(bm, fp, rootnode,ismammal_id,"FLAG_ISMAMMAL","^ismammal","");
+	createSpeciesParamXML(bm, fp, rootnode,flagbearlive_id,"FLAG_BEARLIVE","^flagbearlive","");
+	createSpeciesParamXML(bm, fp, rootnode,feed_while_spawn_id,"FLAG_FEED_WHILE_SPAWN","^feed_while_spawn","");
+	createSpeciesParamXML(bm, fp, rootnode,flagtempsensitive_id,"FLAG_TEMPSENSITIVE","^flagtempsensitive","");
+	createSpeciesParamXML(bm, fp, rootnode,flagmother_id,"FLAG_MOTHER","^flagmother","");
+	createSpeciesParamXML(bm, fp, rootnode,flagrecruit_id,"FLAG_RECRUIT","^flagrecruit","");
+	createSpeciesParamXML(bm, fp, rootnode,flagrecpeak_id,"FLAG_RECPEAK","^flagrecpeak","");
+	createSpeciesParamXML(bm, fp, rootnode,flaglocalrecruit_id,"FLAG_LOCALRECRUIT","^flaglocalrecruit","");
+	createSpeciesParamXML(bm, fp, rootnode,flagq10eff_id,"FLAG_Q10EFF","^flagq10eff","");
+	createSpeciesParamXML(bm, fp, rootnode,predcase_id,"FLAG_PREDCASE","^predcase","");
+	createSpeciesParamXML(bm, fp, rootnode,recover_start_id,"FLAG_RECOVERSTART","^recover_start","");
+	createSpeciesParamXML(bm, fp, rootnode,Recruit_Period_id,"FLAG_RECRUIT_PERIOD","^Recruit_Period","");
+	createSpeciesParamXML(bm, fp, rootnode,flagseperate_id,"FLAG_SEPERATE","^flagseperate","");
+	createSpeciesParamXML(bm, fp, rootnode,habitat_dependent_id,"FLAG_HABITATDEPENDENT","_habdepend$","");
+	createSpeciesParamXML(bm, fp, rootnode,ddepend_move_id,"FLAG_DEPEND_MOVE","_ddepend_move$","");
+	createSpeciesParamXML(bm, fp, rootnode,Recruit_Time_id,"FLAG_RECRUIT_TIME","_Recruit_Time$","");
+
+	createSpeciesParamXML(bm, fp, rootnode,spawn_period_id,"FLAG_SPAWN_PERIOD","_spawn_period$","");
+	createSpeciesParamXML(bm, fp, rootnode,age_mat_id,"FLAG_AGE_MAT","_age_mat$","");
+	createSpeciesParamXML(bm, fp, rootnode,catcheater_id,"FLAG_CATCHEATE","_catcheater$","");
+	createSpeciesParamXML(bm, fp, rootnode,flagactive_id,"FLAG_ACTIVE","day$","");
+
+	createSpeciesParamXML(bm, fp, rootnode,vla_T15_id,"FLAG_VLA_T15","vla_[A-Z]{2,3}_T15$","");
+	createSpeciesParamXML(bm, fp, rootnode,Kcov_juv_id,"FLAG_KCOV_JUV","^Kcov_juv_","");
+	createSpeciesParamXML(bm, fp, rootnode,Bcov_juv_id,"FLAG_BCOV_JUV","^Bcov_juv_","");
+	createSpeciesParamXML(bm, fp, rootnode,Kcov_ad_id,"FLAG_KCOV_AD","^Kcov_ad_","");
+	createSpeciesParamXML(bm, fp, rootnode,Bcov_ad_id,"FLAG_BCOV_AD","^Bcov_ad_","");
+	createSpeciesParamXML(bm, fp, rootnode,KL_id,"FLAG_KL","^KL_([A-Z]{2,3})$","");
+	createSpeciesParamXML(bm, fp, rootnode,KU_id,"FLAG_KU","^KU_([A-Z]{2,3})$","");
+	createSpeciesParamXML(bm, fp, rootnode,KUP_id,"FLAG_KLP","^KLP_([A-Z]{2,3})$","");
+	createSpeciesParamXML(bm, fp, rootnode,KLP_id,"FLAG_KUP","^KUP_([A-Z]{2,3})$","");
+	createSpeciesParamXML(bm, fp, rootnode,KDEP_id,"FLAG_KDEP","^KDEP_([A-Z]{2,3})$","");
+	createSpeciesParamXML(bm, fp, rootnode,KWSR_id,"FLAG_KWSR","^KWSR_","");
+	createSpeciesParamXML(bm, fp, rootnode,KWRR_id,"FLAG_KWRR","^KWRR_","");
+	createSpeciesParamXML(bm, fp, rootnode,recover_mult_id,"FLAG_RECOVER_MULT","^recover_mult_","");
+	createSpeciesParamXML(bm, fp, rootnode,BHbeta_id,"FLAG_BHBETA","^BHbeta_","");
+	createSpeciesParamXML(bm, fp, rootnode,BHalpha_id,"FLAG_BHALPHA","^BHalpha_","");
+	createSpeciesParamXML(bm, fp, rootnode,Rbeta_id,"FLAG_RBETA","^Rbeta_","");
+	createSpeciesParamXML(bm, fp, rootnode,Ralpha_id,"FLAG_RALPHA","^Ralpha_","");
+	createSpeciesParamXML(bm, fp, rootnode,PP_id,"FLAG_PP","^PP_","");
+	createSpeciesParamXML(bm, fp, rootnode,hta_id,"FLAG_HTA","^hta_","");
+	createSpeciesParamXML(bm, fp, rootnode,htb_id,"FLAG_HTB","^htb_","");
+	createSpeciesParamXML(bm, fp, rootnode,pR_id,"FLAG_PR","^pR_","");
+	createSpeciesParamXML(bm, fp, rootnode,li_a_id,"FLAG_LI_A","^li_a_","");
+	createSpeciesParamXML(bm, fp, rootnode,li_b_id,"FLAG_LI_B","^li_b_","");
+	createSpeciesParamXML(bm, fp, rootnode,KA_id,"FLAG_KA","^KA_","");
+	createSpeciesParamXML(bm, fp, rootnode,KB_id,"FLAG_KB","^KB_","");
+	createSpeciesParamXML(bm, fp, rootnode,KSPA_id,"FLAG_KSPA","^KSPA_","");
+	createSpeciesParamXML(bm, fp, rootnode,FSP_id,"FLAG_FSP","^FSP_[A-Z]{2,3}$","");
+	createSpeciesParamXML(bm, fp, rootnode,vlb_id,"FLAG_VLB","^vlb_","");
+	createSpeciesParamXML(bm, fp, rootnode,max_move_temp_id,"FLAG_MAX_MOVE_TEMP","_max_move_temp$","");
+	createSpeciesParamXML(bm, fp, rootnode,min_move_temp_id,"FLAG_MIN_MOVE_TEMP","_min_move_temp$","");
+	createSpeciesParamXML(bm, fp, rootnode,log_mult_id,"FLAG_LOG_MULT","_log_mult$","");
+	createSpeciesParamXML(bm, fp, rootnode,min_spawn_temp_id,"FLAG_MIN_SPAWN_TEMP","_min_spawn_temp$","");
+	createSpeciesParamXML(bm, fp, rootnode,max_spawn_temp_id,"FLAG_MAX_SPAWN_TEMP","_max_spawn_temp$","");
+	createSpeciesParamXML(bm, fp, rootnode,AgeClassSize_id,"FLAG_AGECLASSSIZE","_AgeClassSize$","");
+	createSpeciesParamXML(bm, fp, rootnode,E1_id,"FLAG_E","^E_([A-Z]{2,3})$","");
+	createSpeciesParamXML(bm, fp, rootnode,E2_id,"FLAG_EPLANT","^EPlant_","");
+	createSpeciesParamXML(bm, fp, rootnode,E3_id,"FLAG_EDL","^EDL_([A-Z]{2,3})$","");
+	createSpeciesParamXML(bm, fp, rootnode,E4_id,"FLAG_EDR","^EDR_([A-Z]{2,3})$","");
+	createSpeciesParamXML(bm, fp, rootnode,FDMort_id,"FLAG_FDM","^FDM_([A-Z]{2,3}$)","");
+	createSpeciesParamXML(bm, fp, rootnode,FDG_id,"FLAG_FDG","^FDG_([A-Z]{2,3})$","");
+	createSpeciesParamXML(bm, fp, rootnode,Speed_id ,"FLAG_SPEED","^Speed_","");
+	createSpeciesParamXML(bm, fp, rootnode,FDGDL_id ,"FLAG_FDGDL","^FDGDL_","");
+	createSpeciesParamXML(bm, fp, rootnode,FDGDR_id,"FLAG_FDGDR","^FDGDR_","");
+
+	createSpeciesCohortParamXML(bm, fp, rootnode,num_migrate_id,"FLAG_MIGRATE","Migrate$","");
+	createSpeciesCohortParamXML(bm, fp, rootnode,Time_Spawn_id,"FLAG_TIME_SPAWN","_Time_Spawn$","");
+	createSpeciesCohortParamXML(bm, fp, rootnode,mQ_T15_id,"FLAG_ML_T15","^mL_","");
+	createSpeciesCohortParamXML(bm, fp, rootnode,jmL_T15_id,"FLAG_JML_T15","^jmL_","");
+	createSpeciesCohortParamXML(bm, fp, rootnode,mL_T15_id,"FLAG_MQ_T15","^mQ_","");
+	createSpeciesCohortParamXML(bm, fp, rootnode,jmQ_T15_id,"FLAG_JMQ_T15","^jmQ_","");
 
 
 	//parseFile(bm, fp, doc, rootnode, "VerticalDistribution", "^VERTday|^VERTnight", "Vertical Distribution", InitVertDistributionXML, VERTXMLFunction);
@@ -1423,23 +1624,32 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName)
 //	parseFile(bm, fp, doc, rootnode, "ImplicitMortalityRate", "^mS_SB|^mS_FD", "Static seabird and mammal induced mortality of each fish group, per quarter, d-1", InitImplicitMortalityRateXML, ImplicitMortalityRateXMLFunction);
 
 
-	parseFile(bm, fp, doc, rootnode, "MigrateIOBox", "^MigIOBox_", "Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)", InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
+//	parseFile(bm, fp, doc, rootnode, "MigrateIOBox", "^MigIOBox_", "Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)", InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
+//
+//	parseFile(bm, fp, doc, rootnode, "MigrateReturn", "_Migrate_Return$", "Day of year the functional group returns to the model domain", InitMigrateXML, MigrateReturnXMLFunction);
+//	parseFile(bm, fp, doc, rootnode, "MigratePeriod", "_Migrate_Period$", "Period of time migrating group exits/enters over", InitMigrateXML, MigrateReturnXMLFunction);
+//	parseFile(bm, fp, doc, rootnode, "MigrateTime", "_Migrate_Time$", "Day of year the functional group leaves to the model domain", InitMigrateXML, MigrateReturnXMLFunction);
+//	parseFile(bm, fp, doc, rootnode, "MigrateStockReturn", "_ReturnStock$", "Migration return stock - set value to the integer number identifiying the stock the immigrating individuals enter. If set to 0 then the returning individuals will be spread uniformly across all stocks.", InitMigrateXML, MigrateReturnXMLFunction);
+//	parseFile(bm, fp, doc, rootnode, "MigrateProportionIncrease", "_FSMG$", "Proportional increases in size while outside model domain", InitMigrateXML, MigrateReturnXMLFunction);
+//	parseFile(bm, fp, doc, rootnode, "MigrateSurvivorshipProportion", "_FSM$", "external/migration survivorship - proportion of migrating biomass that return to the model domain", InitMigrateXML, MigrateReturnXMLFunction);
+//
+//
+////	parseFile(bm, fp, doc, rootnode, "VerticalRecruitLocation", "_recruit_vdistrib", "Recruit location vertical distibutions - uses appropriate VERTday or VERTnight entry from movement parameters above", InitSpeciesXML, VerticalRecruitLocationXMLFunction);
+//	parseFile(bm, fp, doc, rootnode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$", "Numbers of each group that begin outside the model domain and must migrate in during the first year", InitKMIGXML, KMIGDENXMLFunction);
+//	parseFile(bm, fp, doc, rootnode, "KMIG_SN", "^KMIGa_[A-Z]{2,3}sn$", "Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", InitKMIGXML, KMIGSNXMLFunction);
+//	parseFile(bm, fp, doc, rootnode, "KMIG_RN", "^KMIGa_[A-Z]{2,3}rn$", "Structural weights for each age group that begin outside the model domain and must migrate in during the first year", InitKMIGXML, KMIGRNXMLFunction);
 
-	parseFile(bm, fp, doc, rootnode, "MigrateReturn", "_Migrate_Return$", "Day of year the functional group returns to the model domain", InitMigrateXML, MigrateReturnXMLFunction);
-	parseFile(bm, fp, doc, rootnode, "MigratePeriod", "_Migrate_Period$", "Period of time migrating group exits/enters over", InitMigrateXML, MigrateReturnXMLFunction);
-	parseFile(bm, fp, doc, rootnode, "MigrateTime", "_Migrate_Time$", "Day of year the functional group leaves to the model domain", InitMigrateXML, MigrateReturnXMLFunction);
-	parseFile(bm, fp, doc, rootnode, "MigrateStockReturn", "_ReturnStock$", "Migration return stock - set value to the integer number identifiying the stock the immigrating individuals enter. If set to 0 then the returning individuals will be spread uniformly across all stocks.", InitMigrateXML, MigrateReturnXMLFunction);
-	parseFile(bm, fp, doc, rootnode, "MigrateProportionIncrease", "_FSMG$", "Proportional increases in size while outside model domain", InitMigrateXML, MigrateReturnXMLFunction);
-	parseFile(bm, fp, doc, rootnode, "MigrateSurvivorshipProportion", "_FSM$", "external/migration survivorship - proportion of migrating biomass that return to the model domain", InitMigrateXML, MigrateReturnXMLFunction);
+	//parseFile(bm, fp, doc, rootnode, "habitat", "habitat", "Vectors indicating which habitats each group prefers. 1=group lives on the habitat, 0=not present. The list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon", InitHabitatXML, HabitatXMLFunction);
+	//parseFile(bm, fp, doc, rootnode, "popratioStock", "popratioStock[1234]$", "Vectors of pre-existing age distirbutions (how numbers within age class are split up by years in that class)", InitPopRatioStockXML, PopRatioStockXMLFunction);
+	//parseFile(bm, fp, doc, rootnode, "popratioStock", "popratioStock[1234]$", "Vectors of pre-existing age distirbutions (how numbers within age class are split up by years in that class)", InitPopRatioStockXML, PopRatioStockXMLFunction);
 
 
-//	parseFile(bm, fp, doc, rootnode, "VerticalRecruitLocation", "_recruit_vdistrib", "Recruit location vertical distibutions - uses appropriate VERTday or VERTnight entry from movement parameters above", InitSpeciesXML, VerticalRecruitLocationXMLFunction);
-	parseFile(bm, fp, doc, rootnode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$", "Numbers of each group that begin outside the model domain and must migrate in during the first year", InitKMIGXML, KMIGDENXMLFunction);
-	parseFile(bm, fp, doc, rootnode, "KMIG_SN", "^KMIGa_[A-Z]{2,3}sn$", "Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", InitKMIGXML, KMIGSNXMLFunction);
-	parseFile(bm, fp, doc, rootnode, "KMIG_RN", "^KMIGa_[A-Z]{2,3}rn$", "Structural weights for each age group that begin outside the model domain and must migrate in during the first year", InitKMIGXML, KMIGRNXMLFunction);
 
-	parseFile(bm, fp, doc, rootnode, "habitat", "habitat", "Vectors indicating which habitats each group prefers. 1=group lives on the habitat, 0=not present. The list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon", InitHabitatXML, HabitatXMLFunction);
+	//parseFile(bm, fp, doc, rootnode, "pStock", "^pSTOCK_","Variable availability per stock", InitAdJuvVertSpeciesXML, pStockXMLFunction);
 
+	//parseFile(bm, fp, doc, rootnode, "KDENR", "^KDENR_([FSRW]|PIN)","Total number of new recruits for the year (used if recruit flag is set to 1)  or number produced per adult (used if recruit flag is set to 12)", InitSpeciesXML, KDENRXMLFunction);
+
+	parseFile(bm, fp, doc, rootnode, "recSTOCK", "^recSTOCK_","Stock specific recruitment scalars - to represent differential recruitment effectiveness for different stocks. Maybe contributing factor for regional differences in stock size, but required in calibration occassionally. If don't believe there is stock specific differences set array cell contents to 1.0", InitSpeciesXML, recStockXMLFunction);
 
 
 

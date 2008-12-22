@@ -184,7 +184,8 @@ void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr, int doQuit)
 		xmlNodeSetContent(node->nodesetval->nodeTab[0], valueStr);
 }
 
-void getNodeValue(xmlNodePtr parent, char *xpath){
+
+char *getNodeValue(xmlNodePtr parent, char *xpath){
 
 	xmlXPathObjectPtr node;
 	xmlDocPtr doc = parent->doc;
