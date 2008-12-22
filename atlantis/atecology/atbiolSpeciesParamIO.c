@@ -114,7 +114,7 @@ SpeciesParamStruct speciesParamStructArray[75] = {
 	{"FLAG_FDGDR",					FDGDR_id}, //74
 
 	{"FLAG_CHANNEL",				flagchannel_id} //75
-	
+
 };
 
 void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp)
@@ -381,5 +381,16 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
         for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
             if (checkFlags[speciesIndex] == FALSE)
                 quit("atbiolsetup failed to load the flagmother parameter for the %s species\n", bm->spNAME[speciesIndex]);
+
+
+    /* Check that the KUP and KLP values were read in */
+    if (paramID == KUP_id || paramID == KLP_id || paramID == KDEP_id){
+           for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++){
+        	   if(FunctGroupArray[speciesIndex].isConsumer == TRUE){
+        		   if (checkFlags[speciesIndex] == FALSE)
+        			   quit("atbiolsetup failed to load the %s parameter for the %s species\n", bm->spNAME[speciesIndex], tag);
+        	   }
+           }
+    }
 
 }
