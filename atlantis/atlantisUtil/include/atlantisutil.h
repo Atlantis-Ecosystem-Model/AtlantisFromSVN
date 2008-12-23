@@ -343,7 +343,7 @@ typedef struct {
     int isPrey;                         /**< True if this functional group is prey */
     int isCover;                        /**< True if this functional group is a cover species */
     int isGrazer;                       /**< True if this functional group is a grazer */
-	int isConsumer;
+	//int isConsumer;
 	int isOncePerDt;					/**< True if this functional group is only executed once per time step */
 	int isWCActiveOnly;					/**< True if a phytoplankton group - so mortality in watercolumn not stored in diagnostics (as typically annoyed) */
     int isNitrogenDependant;    		/**< If True then nitrogen is traced for this group */
