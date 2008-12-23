@@ -149,13 +149,12 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
     char    ch,  buf[500], seps[] = " ,\t\n";
     char    *varStr, *valueStr;
     double  value;
+    int guild;
     char	strPtr[50];
     double	divider = 1.0;			/* The divider value. Each data value is divided by this value
 									Most of the time this value will be 1.0 but some species parameters
 									are divider after they are loaded.
 									*/
-
-
 
 	printf("Read species paramer - reading in %s\n", tag);
     // Clear the check array.
@@ -372,25 +371,10 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 			//printf("bm->SP_prms[%d][%d] = %e\n", speciesIndex, paramID, bm->SP_prms[speciesIndex][paramID]);
 
             // Check that we have found this data chunk.
+            if(checkFlags[speciesIndex] != -1)
+            	quit("not checking for %s, %s\n", tag, FunctGroupArray[speciesIndex].groupCode);
             checkFlags[speciesIndex] = TRUE;
         }
-    }
-
-    // Check that the data was loaded for this parameter.
-    if (paramID == flagmother_id)
-        for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
-            if (checkFlags[speciesIndex] == FALSE)
-                quit("atbiolsetup failed to load the flagmother parameter for the %s species\n", bm->spNAME[speciesIndex]);
-
-
-    /* Check that the KUP and KLP values were read in */
-    if (paramID == KUP_id || paramID == KLP_id || paramID == KDEP_id){
-           for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++){
-        	   if(FunctGroupArray[speciesIndex].isConsumer == TRUE){
-        		   if (checkFlags[speciesIndex] == FALSE)
-        			   quit("atbiolsetup failed to load the %s parameter for the %s species\n", bm->spNAME[speciesIndex], tag);
-        	   }
-           }
     }
 
 }

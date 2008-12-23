@@ -242,7 +242,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	default:
 		sppred_id = 0;
 		break;
-	}    if(sp_id == 54  && bm->current_box == 1 && it_count == 1 && bm->current_layer == 2)
+	}
 
 	/* Corrections when dealing with epibenthic predators or prey */
 	for(i=0; i<nprey_id; i++){

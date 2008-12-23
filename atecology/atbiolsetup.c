@@ -309,15 +309,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	// Set up the parameter string array.
 	// This is used to find parameters in the input file.
-
 	setupParamStrings();
-
-
 	initialiseSpeciesParams(bm, llogfp);
-
 	allocateEcologyStruct(bm);
-
-  //  em = (EcologyModule *)malloc(sizeof(EcologyModule));
 
 	/** Allocate the preload arrays */
 	preLoadArrayAllocation(bm);
@@ -678,9 +672,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 							   but migration and movement code executes upto ncohorts, which means
 							   only juveniles not adults executed.
 						     */
-							bm->distrib[b][k][juv_id][sp] = bm->distrib[b][k][adult_id][sp];  
+							bm->distrib[b][k][juv_id][sp] = bm->distrib[b][k][adult_id][sp];
 					}
-				}				
+				}
 			}
 		}
 	}
@@ -1502,47 +1496,6 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 }
 
 /**************************************************************************//**
- *	This routine set indices of diagnostic variables
- *	according to the order of their names in file needout.nc.
- *  The structure diagnamelist is defined in biology.h
- *****************************************************************************/
-//void setDiagnosticIndex(MSEBoxModel* bm, FILE *llogfp)
-//{
-//    int ij = 0, id = 0;
-//
-//	if( verbose > 0 )
-//		printf("Set diagnostic ids\n");
-//
-//    for (id=0; id<numdiagvar+numfstatvar; id++) {
-//		DiagFluxflag[id] = 0;
-//		DiagTolflag[id]  = 0;
-//		DiagBioflag[id]  = 0;
-//		DiagActiveflag[id]  = 0;
-//    }
-//
-//	for(ij=0; diagnamelist[ij].name != NULL; ij++) {
-//
-//        id = diagIndex(bm->dinfo, bm->ndiag, diagnamelist[ij].name);
-//        if( id < 0 )
-//            quit("setDiagnosticIndex: Can't find variable %s (ij: %d)\n", diagnamelist[ij].name, ij);
-//        *(diagnamelist[ij].index) = id;
-//
-//		sprintf(DiagVarname[id].name, "%s", diagnamelist[ij].name);
-//
-//		if(verbose > 1)
-//			fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id].name, ij, id);
-//
-//		DiagFluxflag[id] = diagnamelist[ij].Flux;
-//		DiagTolflag[id] = diagnamelist[ij].Tol;
-//		DiagBioflag[id] = diagnamelist[ij].Bio;
-//
-//    }
-//
-//
-//	return;
-//}
-
-/**************************************************************************//**
  * This routine set indices of cell tracers/variables
  * according to the order of their names in input
  * file neededout.nc. The structure fstatnamelist is defined
@@ -2026,173 +1979,6 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
                     }
                 }
-//				for(n=0; n<ncohorts; n++){		// loop though each cohort (age class)
-//					for(sp=0; sp<bm->K_num_vert_sp; sp++){  /* Vertebrates */
-//
-//						fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
-//						if(fished_chrt < (bm->K_num_cohorts/2))
-//							fished_chrt = (bm->K_num_cohorts/2);
-//
-//						flag_sp = (int)(bm->SP_prms[sp][flag_id]);
-//
-//						sn = FunctGroupArray[sp].structNTracers[n];
-//						rn = FunctGroupArray[sp].resNTracers[n];
-//						den = FunctGroupArray[sp].NumsTracers[n];
-//
-//						//fprintf(llogfp, "sn = %d, rn = %d, den = %d\n", sn, rn, den);
-//
-//						bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
-//						tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den]);
-//						bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
-//
-//					/*	if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-//							fprintf(llogfp,"bm->boxes[%d].tr[k][sn] =  %.14f\n",
-//								ij, bm->boxes[ij].tr[k][sn]);
-//							fprintf(llogfp,"bm->boxes[%d].tr[k][rn] =  %.14f\n",
-//								ij, bm->boxes[ij].tr[k][rn]);
-//							fprintf(llogfp,"bm->boxes[%d].tr[k][den] =  %.14f\n",
-//								ij, bm->boxes[ij].tr[k][den]);
-//
-//							fprintf(logfp, "bm->totbiom[sp] = %.14f\n",bm->totbiom[sp]);
-//						}*/
-//
-//
-//						/* Need to store target species biomass here so can be used in calculations for Dan Holland's
-//						   economically based effort model (movement code not executed before Economics done, so need
-//						   to do the first round of values here first, so don't just end up with zero values everywhere
-//						   and no valid effort allocation).
-//					     */
-//						spt = bm->SPtoCATid[sp];
-//						bm->targetspbiom[spt][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
-//
-//						totden[sp][n] += bm->boxes[ij].tr[k][den];
-//						if(n == fished_chrt){
-//							bm->calcNstart[sp][hist_id] += bm->boxes[ij].tr[k][den];
-//						}
-//
-//						/**/
-//						if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-//							fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
-//								bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
-//						}
-//						/**/
-//
-//						/* Get initial young-of-the-year stock sizes - so can check
-//						for artifical reseeding */
-//						stock_id = -1;
-//						sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
-//						switch(sp_stock_type){
-//						case horiz_only:
-//							stock_id = bm->stock_struct[ij][sp] - 1;
-//							break;
-//						case vert_only:
-//							stock_id = bm->v_stock_struct[relk][sp] - 1;
-//							break;
-//						case mixed_stock:
-//							stock_id = (bm->stock_struct[ij][sp] - 1) +
-//								(bm->v_stock_struct[relk][sp] - 1) * ((int)(bm->SP_prms[sp][hstockstruct_id]));
-//							break;
-//						default:
-//							quit("No such stock structure case (%d) defined. Recode\n");
-//							break;
-//						}
-//
-//						bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
-//
-//						if	(
-//								bm->debug &&
-//								(
-//									(bm->debug == debug_stock) &&
-//									((sp == bm->which_check) || (sp == bm->move_check))
-//								)
-//							){
-//							fprintf
-//								(
-//									llogfp,
-//									"sp: %s, adding: %e, stock-%d: %e, totden: %e\n",
-//									bm->spNAME[sp],
-//									bm->boxes[ij].tr[k][den],
-//									stock_id,
-//									bm->stock_struct_prop[sp][n][stock_id],
-//									totden[sp][n]
-//								);
-//						}
-//
-//						/* Starting YOY */
-//						if(!n)
-//							tot_yoy[sp][stock_id] +=
-//								(
-//									boxVERTpopratio[ij][k][sp][0][0] *
-//									(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) *
-//									bm->boxes[ij].tr[k][den]
-//								);
-//					}
-//				} // cohort loop
-
-//
-//				for(n=0; n<aCEP_id; n++){			   /* Pelagic Invertebrates */
-//					pid = bm->PREYid[n];
-//					sid = 2*nvertsp + n;
-//					nid = bm->SPnid2guild[sid];
-//					bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//					bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//				}
-//
-//				/* Target species biomasses for pelagic invertebrates - so can be used in Dan Holland code */
-//				pid = bm->PREYid[ZL_id];
-//				bm->targetspbiom[ZLcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//				pid = bm->PREYid[ZG_id];
-//				bm->targetspbiom[ZGcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//				pid = bm->PREYid[PS_id];
-//				bm->totbiom[PSguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//				bm->initreg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//				pid = bm->PREYid[DF_id];
-//				bm->totbiom[DFguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//				bm->initreg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//				pid = bm->PREYid[PB_id];
-//				bm->totbiom[PBguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//				bm->initreg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//				/* Store cephalopod from each age groups of cephalopods as a single entry */
-//				flag_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
-//				if(flag_sp){
-//					pid = bm->PREYid[jCEP_id];
-//					bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//					bm->initreg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//					bm->targetspbiom[CEPcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//				}
-//
-//				flag_sp = (int)(bm->SP_prms[CEPguild_id][flag_id]);
-//				if(flag_sp){
-//					pid = bm->PREYid[aCEP_id];
-//					bm->totbiom[CEPguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//					bm->initreg_prop[CEPguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//					bm->targetspbiom[CEPcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//				}
-//
-//				/* Store prawn from each age groups of cephalopods as a single entry */
-//				flag_sp = (int)(bm->SP_prms[jPWNguild_id][flag_id]);
-//				if(flag_sp){
-//					pid = bm->PREYid[jPWN_id];
-//					bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//					bm->initreg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//					bm->targetspbiom[PWNcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//				}
-//
-//				flag_sp = (int)(bm->SP_prms[PWNguild_id][flag_id]);
-//				if(flag_sp){
-//					pid = bm->PREYid[aPWN_id];
-//					bm->totbiom[PWNguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//					bm->initreg_prop[PWNguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//					bm->targetspbiom[PWNcat_id][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//				}
-//
-//				pid = bm->PREYid[DC_id];			/* Discards from fisheries */
-//				bm->totbiom[DCguild_id] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//				bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
 				pid = NH3_i;			/* Water column DIN - use hardwired references as above and
 									beyond dynamic numbers used for prey elsewhere in the code */
@@ -2265,47 +2051,6 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
                 }
             }
-
-//
-//			for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
-//				for(n=BO_id; n<BG_id; n++){			/* Benthic Invertebrates */
-//					pid = bm->PREYid[n];
-//					sid = 2*nvertsp + n;
-//					nid = bm->SPnid2guild[sid];
-//					cid = bm->SPtoCATid[nid];
-//
-//					bm->totbiom[nid] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//					bm->initreg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//					if( cid != Not_fished_id)
-//						bm->targetspbiom[cid][ij] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//				}
-//				pid = bm->PREYid[BB_id];
-//				bm->totbiom[BBguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//				bm->initreg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//
-//				pid = bm->PREYid[DL_id];			/* Sediment labile detritus */
-//				bm->totbiom[DLguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//				bm->initreg_prop[DLguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//
-//				pid = bm->PREYid[DR_id];			/* Sediment refractory detritus */
-//				bm->totbiom[DRguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//				bm->initreg_prop[DRguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//
-//				pid = bm->PREYid[DC_id];			/* Sediment carrion */
-//				bm->totbiom[DCguild_id] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//				bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//			} // Sediment layers
-//			for(n=BG_id; n<DL_id; n++){				/* Epibenthos */
-//				pid = bm->PREYid[n];
-//				sid = 2*nvertsp + n;
-//				nid = bm->SPnid2guild[sid];
-//				cid = bm->SPtoCATid[nid];
-//
-//				bm->totbiom[nid] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-//				bm->initreg_prop[nid][nreg] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-//				if( cid != Not_fished_id)
-//					bm->targetspbiom[cid][ij] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-//			} //Epibenthos layers
 		}
 	}
 
@@ -2897,7 +2642,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	int guild;
 	char	str[100];
 
-	
+
 	ecol_setUpTagStruct();
 
 	// Open the file.
@@ -3674,70 +3419,6 @@ and reference levels for omnivores supplementing on detritus) */
 		else
 			bm->SP_prms[sp][KDEP_id] = bm->SP_prms[PIN_id][KDEP_id];
 	}
-
-
-/* Assimilation efficiency of invertebrate consumers on live food */
-	/*E_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "E_ZG");
-	E_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "E_ZL");
-	E_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "E_ZM");
-	E_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "E_ZS");
-	E_DF = readValue(bm->ecotest, 1, infile, proportion_check, "E_DF");
-	E_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "E_BFS");
-	E_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "E_BFF");
-	E_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "E_BFD");
-	E_BD = readValue(bm->ecotest, 1, infile, proportion_check, "E_BD");
-	E_BC = readValue(bm->ecotest, 1, infile, proportion_check, "E_BC");
-	E_BG = readValue(bm->ecotest, 1, infile, proportion_check, "E_BG");
-	E_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "E_BMS");
-	E_BML = readValue(bm->ecotest, 1, infile, proportion_check, "E_BML");
-	E_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "E_BMD");
-	E_BO = readValue(bm->ecotest, 1, infile, proportion_check, "E_BO");
-	E_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "E_CEP");
-	E_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "E_PWN");*/
-
-/* Assimilation efficiency of invertebrate consumers on labile detritus */
-//	EDL_BB = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BB");
-//	EDL_BD = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BD");
-//	EDL_BC = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BC");
-//	EDL_BO = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BO");
-//	EDL_BG = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BG");
-//	EDL_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BMS");
-//	EDL_BML = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BML");
-//	EDL_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BMD");
-//	EDL_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BFS");
-//	EDL_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BFF");
-//	EDL_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BFD");
-//	EDL_BO = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_BO");
-//	EDL_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZS");
-//	EDL_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZM");
-//	EDL_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZL");
-//	EDL_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_ZG");
-//	EDL_PB = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_PB");
-//	EDL_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_CEP");
-//	EDL_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "EDL_PWN");
-//
-///* Assimilation efficiency of invertebrate consumers on refractory detritus */
-//	EDR_ZS = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZS");
-//	EDR_ZM = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZM");
-//	EDR_ZL = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZL");
-//	EDR_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_ZG");
-//	EDR_PB = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_PB");
-//	EDR_BB = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BB");
-//	EDR_BD = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BD");
-//	EDR_BC = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BC");
-//	EDR_BO = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BO");
-//	EDR_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_CEP");
-//	EDR_PWN = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_PWN");
-//	EDR_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BFS");
-//	EDR_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BFD");
-//	EDR_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BFF");
-//	EDR_BML = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BML");
-//	EDR_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BMD");
-//	EDR_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BMS");
-//	EDR_BG = readValue(bm->ecotest, 1, infile, proportion_check, "EDR_BG");
-
-
-
 	/* In case need temperature dependent efficiencies store original values */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		bm->SP_prms[sp][E1orig_id] = bm->SP_prms[sp][E1_id];
@@ -3807,56 +3488,6 @@ and reference levels for omnivores supplementing on detritus) */
 /* Starvation mortality for fish (based on condition) */
 	mStarve = readValue(bm->ecotest, 1, infile, proportion_check, "mStarve")/numsec;
 	Kthreshm = readValue(bm->ecotest, 1, infile, proportion_check, "Kthreshm");
-
-/* Oxygen mortality (based on depth and the oxygen horizon) */
-	/*mD_BB = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BB")/numsec;
-	mD_BO = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BO")/numsec;
-	mD_BD = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BD")/numsec;
-	mD_BC = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BC")/numsec;
-	mD_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BMS")/numsec;
-	mD_BML = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BML")/numsec;
-	mD_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BMD")/numsec;
-	mD_BG = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BG")/numsec;
-	mD_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BFS")/numsec;
-	mD_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BFF")/numsec;
-	mD_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "mD_BFD")/numsec;*/
-
-/* Oxygen mortality based on ambient oxygen */
-	/*mO_PB = readValue(bm->ecotest, 1, infile, proportion_check, "mO_PB")/numsec;
-	mO_BB = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BB")/numsec;
-	mO_BO = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BO")/numsec;
-	mO_BD = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BD")/numsec;
-	mO_BC = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BC")/numsec;
-	mO_BMS = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BMS")/numsec;
-	mO_BML = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BML")/numsec;
-	mO_BMD = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BMD")/numsec;
-	mO_BG = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BG")/numsec;
-	mO_BFS = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BFS")/numsec;
-	mO_BFF = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BFF")/numsec;
-	mO_BFD = readValue(bm->ecotest, 1, infile, proportion_check, "mO_BFD")/numsec;*/
-
-	/*KO2_PB = readValue(bm->ecotest, 1, infile, no_checking, "KO2_PB");
-	KO2_BO = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BO");
-	KO2_BD = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BD");
-	KO2_BC = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BC");
-	KO2_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BMS");
-	KO2_BML = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BML");
-	KO2_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BMD");
-	KO2_BG = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BG");
-	KO2_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BFS");
-	KO2_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BFF");
-	KO2_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2_BFD");*/
-
-	/*KO2LIM_BO = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BO");
-	KO2LIM_BD = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BD");
-	KO2LIM_BC = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BC");
-	KO2LIM_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BMS");
-	KO2LIM_BML = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BML");
-	KO2LIM_BMD = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BMD");
-	KO2LIM_BG = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BG");
-	KO2LIM_BFS = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFS");
-	KO2LIM_BFF = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFF");
-	KO2LIM_BFD = readValue(bm->ecotest, 1, infile, no_checking, "KO2LIM_BFD");*/
 
 	printf("**");
 	fflush(stdout);
