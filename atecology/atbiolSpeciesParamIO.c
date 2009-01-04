@@ -370,11 +370,24 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 
 			//printf("bm->SP_prms[%d][%d] = %e\n", speciesIndex, paramID, bm->SP_prms[speciesIndex][paramID]);
 
-            // Check that we have found this data chunk.
-            if(checkFlags[speciesIndex] != -1)
-            	quit("not checking for %s, %s\n", tag, FunctGroupArray[speciesIndex].groupCode);
             checkFlags[speciesIndex] = TRUE;
         }
     }
 
+    // Check that the data was loaded for this parameter.
+	if (paramID == flagmother_id)
+		for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
+			if (checkFlags[speciesIndex] == FALSE)
+				quit("atbiolsetup failed to load the flagmother parameter for the %s species\n", bm->spNAME[speciesIndex]);
+
+
+	/* Check that the KDEP, KUP and KLP values were read in */
+	if (paramID == KUP_id || paramID == KLP_id || paramID == KDEP_id){
+		for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++){
+			if(FunctGroupArray[speciesIndex].isGrazer == TRUE && strlen(FunctGroupArray[speciesIndex].name) > 0){
+				if (checkFlags[speciesIndex] == FALSE)
+					quit("atbiolsetup failed to load the %s parameter for the %s species\n", tag, bm->spNAME[speciesIndex]);
+			}
+		}
+	}
 }
