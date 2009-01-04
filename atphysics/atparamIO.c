@@ -158,7 +158,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 
 	/* Output of stock state summary  increment */
     time_sec_param(fp,"tsumout",&bm->tsumout);
-	
+
 	/* Flag indicating whether mortality estimates are output annually or not */
 	readkeyprm_i(fp,"flagannual_Mest",&bm->flagannual_Mest);
 	if(!bm->flagannual_Mest)
@@ -184,6 +184,8 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"K_num_invert",&bm->K_num_invert);
 	readkeyprm_i(fp,"K_num_invcohorts",&bm->K_num_invcohorts);
 	readkeyprm_i(fp,"K_num_invmig",&bm->K_num_invmig);
+	readkeyprm_i(fp, "K_num_detritus", &bm->K_num_detritus);
+
 	if(bm->K_num_invmig > K_num_inv_move)
 		quit("Code currently assumes %d as maximum size of K_num_invmig. Reset or recode\n", K_num_inv_move);
 	if(bm->K_num_invmig != K_num_inv_move)
