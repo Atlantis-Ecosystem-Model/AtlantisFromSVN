@@ -46,12 +46,12 @@ PWN,43,Prawn,Prawn,Prawn,2,0,2,1,1,7,0,1,0,0,1,PWN,1,0,1,1
 ZL,44,Carniv_Zoo,Carniv_Zoo,Carnivorous zooplankton,2,0,1,1,1,1,0,1,0,0,1,LG_ZOO,1,0,1,1
 BD,45,Deposit_Feeder,Deposit_Feeder,Deposit Feeder,2,0,1,0,0,-1,1,0,1,0,1,LG_INF,1,0,1,1
 MA,46,Macroalgae,Macroalgae,Macroalgae,1,0,1,0,0,-1,2,0,0,1,1,PHYTOBEN,1,1,0,0
-MB,47,MicoPB,MicroPB,Microphtybenthos,1,0,1,0,0,-1,1,0,1,1,1,PHYTOBEN,1,1,0,0
+MB,47,MicoPB,MicroPB,Microphtybenthos,1,0,1,0,0,-1,1,1,1,1,1,PHYTOBEN,1,1,0,0
 SG,48,Seagrass,Seagrass,Seagrass,1,0,1,0,0,-1,2,0,0,1,1,PHYTOBEN,1,1,0,0
 BC,49,Benthic_carniv,Benthic_Carniv,Benthic Carnivore,2,0,1,0,0,-1,1,0,1,0,1,LG_INF,1,0,1,1
 ZG,50,Gelat_Zoo,Gelat_Zoo,Gelatinous zooplankton,2,0,1,1,0,0,0,1,0,0,1,LG_ZOO,1,0,1,1
 PL,51,Diatom,Diatom,Diatom,1,0,1,0,0,-1,0,1,1,0,0,LG_PHY,1,0,0,1
-DF,52,DinoFlag,DinoFlag,Dinoflagellates,1,0,1,0,0,-1,0,1,0,0,0,LG_PHY,1,0,1,1
+DF,52,DinoFlag,DinoFlag,Dinoflagellates,1,0,1,0,0,-1,0,1,1,0,0,LG_PHY,1,0,1,1
 PS,53,PicoPhytopl,PicoPhytopl,Pico-phytoplankton,1,0,1,0,0,-1,0,1,1,0,0,SM_PHY,1,0,0,1
 ZM,54,Zoo,Zoo,Mesozooplankton,1,0,1,1,0,2,0,1,0,0,0,LG_ZOO,1,0,1,1
 ZS,55,MicroZoo,MicroZoo,Microzooplankton,1,0,1,1,0,3,0,1,0,0,0,SM_ZOO,1,0,1,1
@@ -61,8 +61,8 @@ BO,58,Meiobenth,Meiobenth,Meiobenthos,1,0,1,0,0,-1,1,0,1,0,0,SM_INF,1,0,1,1
 DL,59,Lab_Det,Lab_Det,Labile detritus,1,0,1,0,0,-1,0,1,1,0,0,LAB_DET,1,0,0,1
 DR,60,Ref_Det,Ref_Det,Refractory detritus,1,0,1,0,0,-1,0,1,1,0,0,REF_DET,1,0,0,1
 DC,61,Carrion,Carrion,Carrion,3,0,1,0,0,-1,0,1,1,0,0,LAB_DET,1,0,0,1
-Dlsed,62,-1,-1,-1,0,0,1,0,0,-1,1,0,0,0,0,REF_DET,1,0,0,0
-Drsed,63,-1,-1,-1,0,0,1,0,0,-1,1,0,0,0,0,REF_DET,1,0,0,0
-Dcsed,64,-1,-1,-1,0,0,1,0,0,-1,1,0,0,0,0,REF_DET,1,0,0,0
+Dlsed,62,-1,-1,-1,0,0,1,0,0,-1,1,0,0,0,0,REF_DET,0,0,0,0
+Drsed,63,-1,-1,-1,0,0,1,0,0,-1,1,0,0,0,0,REF_DET,0,0,0,0
+Dcsed,64,-1,-1,-1,0,0,1,0,0,-1,1,0,0,0,0,REF_DET,0,0,0,0
 jCEP,65,-1,-1,-1,2,0,1,0,0,4,-1,0,0,0,0,-1,0,0,1,0
 jPWN,66,-1,-1,-1,2,0,1,0,0,6,-1,0,0,0,0,-1,0,0,1,0

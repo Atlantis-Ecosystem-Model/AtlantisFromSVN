@@ -135,7 +135,6 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
 	/* Number of groups in the model */
 	readkeyprm_i(fp,"K_num_tot_assess",&bm->K_num_tot_assess);
 	readkeyprm_i(fp,"K_num_live",&bm->K_num_live);
-	readkeyprm_i(fp,"K_num_detritus",&bm->K_num_detritus);
 	readkeyprm_i(fp,"K_num_eweinvert",&bm->K_num_eweinvert);
 	readkeyprm_i(fp,"K_num_charis",&bm->K_num_charis);
 
