@@ -665,9 +665,9 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 		fflush(llogfp);
         Textfile_Dump(bm, llogfp);
 
-        /* This quit is broken go for something simpler 
+        /* This quit is broken go for something simpler
 		quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
-            dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
+            *dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
 		*/
 		quit(" ");
     }
@@ -1059,7 +1059,7 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz)
 			for(pred=0; pred<bm->K_num_tot_sp; pred++){
 			/* Add the current entry to the cumulative total - correcting for the period of time
 			   the mortality has been calculated for (in most cases one time step, but in some it
-			   will be one adaptive time step) 
+			   will be one adaptive time step)
 
 			   Also reset for next iteration.
 			 */
