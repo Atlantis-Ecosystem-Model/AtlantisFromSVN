@@ -29,7 +29,7 @@
  *            Added preyID and spawnID to the FunctGroup array. These will eventually be removed.
  *            The values for each functional group are set in assignTracerArrays().
  *
- *			2-12-2008 Beth Fulton 
+ *			2-12-2008 Beth Fulton
  *			Replace isVerticalMigrator with isMobile (so clearly covers horizontal and vertical movements)
  *
 ***************************************************************************/
@@ -316,7 +316,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			if(FunctGroupArray[i].habitat_type == WC && (FunctGroupArray[i].invert_type == LG_PHY ||FunctGroupArray[i].invert_type == SM_PHY)){
 				FunctGroupArray[i].isWCActiveOnly = TRUE;
 			}
-           
+
 			i++;
 		}
 	}
@@ -514,9 +514,9 @@ void assignTracerArrays(MSEBoxModel *bm)
     FunctGroupArray[MBguild_id].preyID = MBwcinv_id;
 
     FunctGroupArray[PWNguild_id].spawnID = PWNspawn_id;
-    FunctGroupArray[PWNguild_id].preyID = PWNspawn_id;
-    FunctGroupArray[CEPguild_id].preyID = CEPspawn_id;
-    FunctGroupArray[CEPguild_id].preyID = CEPspawn_id;
+    FunctGroupArray[PWNguild_id].spawnID = PWNspawn_id;
+    FunctGroupArray[CEPguild_id].spawnID = CEPspawn_id;
+    FunctGroupArray[CEPguild_id].spawnID = CEPspawn_id;
 
 	//int fgIndex, cohort;
 			FunctGroupArray[FPL_id].CatchTracers[0] = Planktiv_L_Fish1_Catch_i ;
