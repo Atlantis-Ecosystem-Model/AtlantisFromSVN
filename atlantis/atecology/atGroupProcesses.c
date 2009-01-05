@@ -240,6 +240,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		}
 	}
+	return TRUE;
 }
 
 /***************************************************************************//*
@@ -746,7 +747,7 @@ int DinoFlagChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		break;
 	}
-
+	return TRUE;
 }
 /***************************************************************************//*
  *
@@ -917,6 +918,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 				bm->DetritusProd[sed_id][DLdet_id]);
 		printEatDiagnostics(bm, logfp, guild, processType, 1);
 	}
+	return TRUE;
 }
 /***************************************************************************//*
  *  \brief The process function for the PelagicBacteria functional group.
@@ -1023,6 +1025,7 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				= FunctGroupArray[guild].processProps[cohort].mortality;
 
 	}
+	return TRUE;
 }
 /****************************************************************************//*
  *  \brief The change equations function for the PelagicBacteria functional group.
@@ -1050,6 +1053,7 @@ int PelagicBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 	bm->atEcologyModule->diagFlux[FunctGroupArray[PBguild_id].GrazingTracers[0]]
 			= FunctGroupArray[PBguild_id].invertProps->uptakeDL
 					+ FunctGroupArray[PBguild_id].invertProps->uptakeDR;
+	return TRUE;
 
 }
 /***************************************************************************//*
@@ -1134,6 +1138,7 @@ int SedBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 						- FunctGroupArray[guild].invertProps->uptakeDR;
 
 	}
+	return TRUE;
 }
 int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 		int cohort) {
@@ -1161,6 +1166,8 @@ int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 	//    if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 	//        fprintf(llogfp, "SedBactChangeEqn outcomes bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] = %.10e\n", bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]]);
 	//    }
+
+	return TRUE;
 }
 
 int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
@@ -1172,7 +1179,6 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	double DR = bm->atEcologyModule->localTracer[FunctGroupArray[DRguild_id].totNTracers[0]];
 	double area_hab;
 	double NumSp, x_Sp;
-	double BB = bm->atEcologyModule->localSed[FunctGroupArray[BBguild_id].totNTracers[0]];
 	double BD = bm->atEcologyModule->localSed[FunctGroupArray[BDguild_id].totNTracers[0]];
 	double BC = bm->atEcologyModule->localSed[FunctGroupArray[BCguild_id].totNTracers[0]];
 	double Crwd_Effect = 1.0;
@@ -1184,8 +1190,6 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	double DRsed = bm->atEcologyModule->localSed[FunctGroupArray[DRguild_id].totNTracers[0]];
 	double MBsed = bm->atEcologyModule->localSed[FunctGroupArray[MBguild_id].totNTracers[0]];
 	double sDLscale = min(1,k_refsDL/(DLsed+small));
-	double sDRscale = 1.0;
-	double sDCscale = 1.0;
 	double avail_BB = 0.0;
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
@@ -1397,6 +1401,7 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				"FilterFeederProcess outcome bm->DetritusProd[sed_id][DLdet_id = %.10e\n",
 				bm->DetritusProd[sed_id][DLdet_id]);
 	}
+	return TRUE;
 
 }
 
@@ -1570,4 +1575,5 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				"SedEpOtherProcess outcome bm->DetritusProd[sed_id][DLdet_id = %.10e\n",
 				bm->DetritusProd[sed_id][DLdet_id]);
 	}
+	return TRUE;
 }

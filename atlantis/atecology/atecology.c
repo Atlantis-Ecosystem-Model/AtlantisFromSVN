@@ -2302,7 +2302,7 @@ Diagnostic variables and ecological indicators
                 bm->dayt, bm->current_box, bm->current_layer, wcFlux);
 
        }
-       	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+       	if ( ((verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop))){
             /* List all figures */
 		   fprintf(llogfp, "debug WaterColumnBox, bm->current_box = %d, currentLayer = %d, it_count = %d\n", bm->current_box, bm->current_layer, it_count);
            PrintFlux(bm, wc_id, bm->atEcologyModule->tracerFlux, 0, 0, noqnanverbose, wcFlux, wcFlux1, wcFlux2,
@@ -2972,7 +2972,7 @@ Diagnostic variables and ecological indicators
                 bm->current_box, bm->dayt, smFlux);
        }
 
-       	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || bm->debug == debug_prey_biology_process&& bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+       	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process&& bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) ){
             /* List all figures */
 		   fprintf(llogfp, "debug SedimentBox\n");
             PrintFlux(bm, sed_id, 0, bm->atEcologyModule->sedFlux, 0, noqnanverbose, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
@@ -4593,8 +4593,7 @@ Diagnostic variables and ecological indicators
 
 		if ( fabs(TotFlux) > Flux_tol){
 
-			/**
-			/* Figure out the culprit */
+			/*Figure out the culprit */
 			MaxFluxCheck(bm, bm->atEcologyModule->tracerFlux, bm->atEcologyModule->sedFlux, bm->atEcologyModule->epiFlux, epi_id, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum);
 			if(flux_model_id > 0){
 				switch(flux_model_id){
@@ -4635,7 +4634,7 @@ Diagnostic variables and ecological indicators
 		}
 	}
 
-	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
 		/* Print out each flux */
         fprintf(llogfp, "debug EpibenthicBox\n");
 		PrintFlux(bm, epi_id, bm->atEcologyModule->tracerFlux, bm->atEcologyModule->sedFlux, bm->atEcologyModule->epiFlux, noqnanverbose, wcFlux, wcFlux1,

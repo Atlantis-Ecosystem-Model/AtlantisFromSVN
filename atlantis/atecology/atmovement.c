@@ -1206,7 +1206,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										quit("No such stock structure case (%d) defined. Recode\n");
 										break;
 									}
-			
+
 									/* Total up the new proportions just to make sure */
 									totboxden[n] += newden[sp][n][k][ij];
 									/* Get new allocation per stock */
@@ -1413,7 +1413,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 													fprintf(llogfp, "Time: %e, sp %s (cohort %d), num leaving: %e (%e of %e) - migration: %e (avgsn: %e, avgrn: %e)\n",
 														bm->dayt, bm->spNAME[sp], n, mignum * totden[sp][n], mignum, totden[sp][n], Migration[spmig][i][n][DEN_id], Migration[spmig][i][n][SN_id], Migration[spmig][i][n][RN_id]);
 												}
-												/**/
+												*/
 
 												mig_done++;
 											} else if(bm->TofY == (MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id]+1)){
@@ -1457,7 +1457,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								*/
 							//	fprintf(llogfp, "before migration sp = %d, cohort = %d, bm->boxes[ij].tr[k][den] = %.20e\n", sp, n, bm->boxes[ij].tr[k][den]);
 								//fprintf(llogfp, "totden[sp][n] = %e, newden[sp][n][k][ij] = %e\n",totden[sp][n], newden[sp][n][k][ij]);
-								
+
 								/* Allocate vertebrates based on preferred habitat, feed conditions
 								or known migration paths - that is update numbers in current cell */
 								bm->boxes[ij].tr[k][den] = totden[sp][n] * newden[sp][n][k][ij];
@@ -1961,7 +1961,7 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										amt += bm->boxes[ij].tr[k][pid];
 										totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 										fprintf(llogfp,"sp %s in box: %d layer: %d, ends with %e (%e, dz: %e, area: %e)\n",
-											bm->spNAME[sp], ij, k, amt, bm->boxes[ij].tr[k][pid], bm->boxes[ij].dz[k], bm->boxes[ij].area);						
+											bm->spNAME[sp], ij, k, amt, bm->boxes[ij].tr[k][pid], bm->boxes[ij].dz[k], bm->boxes[ij].area);
 									}
 								} else {
 									amt += bm->boxes[ij].epi[pid];

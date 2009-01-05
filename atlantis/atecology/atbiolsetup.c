@@ -1799,7 +1799,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 {
 	int ij = 0, k = 0, n = 0, sp = 0, age_mat = 0, spmig = 0, flag_sp = 0, sp_stock_type = 0,
 		stock_id = 0, diff = 0, nreg = 0, ns = 0, sn = 0, rn = 0, den = 0, pid = 0, nid = 0,
-		mid = 0, sid = 0, relk = 0, maxij = 0, give_warn = 0, alert_msg = 0, fished_chrt = 0,
+		mid = 0, relk = 0, maxij = 0, give_warn = 0, alert_msg = 0, fished_chrt = 0,
 		cid = 0, spt = 0;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
