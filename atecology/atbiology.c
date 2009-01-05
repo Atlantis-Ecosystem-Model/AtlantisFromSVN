@@ -269,20 +269,13 @@ void BioActive(MSEBoxModel *bm, FILE *llogfp)
  *****************************************************************************/
 void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 {
-	int     ij = 0, FlagModel = 0, k = 0, oceanic_only = 0, totnumvar = 0, diagstatvar = 0, stopij = 0;
-	//double	*Y1 = 0,	 /*Pointer to initial variables of a WC cell */
-	//		*Y2 = 0,	 /*Pointer to initial variables of a Sm cell */
-	//		*Y3 = 0,	 /*Pointer to initial variables of epibenthos */
-	//		*Y4 = 0,	 /*Pointer to initial variables of diagnostics */
-	//		*Y5 = 0;	 /*Pointer to initial variables of fisheries statistics */
+	int     ij = 0, FlagModel = 0, k = 0, oceanic_only = 0, stopij = 0;
 	double midpoint = pBox->inside.y;
 	double sedC = 0, ratioC = 0, next_cell_depth = 0;
 	int maxdeep = bm->wcnz;
 	int totaldeep = pBox->nz;
 	int  numwclayer = pBox->nz;	/* Number of cells in WC */
 	int  numsmlayer = pBox->sm.nz; 	/* Number of cells in Sm */
-	double  dzz = 0, numsec = 86400.0;
-  //  int i;
 
 //	int den, cohort;
 	bm->max_depth = bm->maxwcbotz;
@@ -405,7 +398,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 		for(ij=pBox->sm.topk+1; ij<numsmlayer; ij++){
 
 			if(verbose > 1)
-				fprintf(llogfp, "processing sediment layer ij\n", ij);
+				fprintf(llogfp, "processing sediment layer ij %d\n", ij);
 
 			sporosity = (double) pBox->sm.porosity[ij];
 
@@ -932,7 +925,6 @@ void IntegrateDynamicVariables(MSEBoxModel *bm, double *tracerArray, double *flu
  *****************************************************************************/
 void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp)
 {
-    int     pre_index = 0,kij = 0;
     double  dtsz = 0, time_left = 0, old_time_left = 0;
 	double  dzz = 0, numsec = 86400.0;
 

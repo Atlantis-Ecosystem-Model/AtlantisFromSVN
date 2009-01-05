@@ -149,7 +149,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
     char    ch,  buf[500], seps[] = " ,\t\n";
     char    *varStr, *valueStr;
     double  value;
-    int guild;
     char	strPtr[50];
     double	divider = 1.0;			/* The divider value. Each data value is divided by this value
 									Most of the time this value will be 1.0 but some species parameters
