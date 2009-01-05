@@ -637,6 +637,10 @@ void migrateIOFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
         migrationIDValue = FSM_id;
     }
 
+    /* If this is an invertebrate then store the values in the juv_id slot */
+    if(FunctGroupArray[speciesIndex].groupType == BIOMASS)
+    	adultIndex = juv_id;
+
     counter = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
     readArray(&values, counter, valueStr, fp, no_checking, str);
     for (i=0; i<counter; i++) {
