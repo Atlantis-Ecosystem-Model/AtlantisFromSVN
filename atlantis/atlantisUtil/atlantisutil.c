@@ -849,7 +849,7 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 				for(ij=0; ij<bm->K_num_cohorts; ij++){
 					if(bm->boxes[b].type != BOUNDARY){
 
-						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1 / bm->boxes[b].nz;
+						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
 					} else {
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
 					}
@@ -862,7 +862,7 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 				if((sp == CEPguild_id) || (sp == PWNguild_id) || (sp == ZLguild_id) || (sp == ZGguild_id)){
 					for(ij=0; ij<K_num_invageclass; ij++){
 						if(bm->boxes[b].type != BOUNDARY){
-							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1 / bm->boxes[b].nz;
+							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
 						} else {
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
 						}
