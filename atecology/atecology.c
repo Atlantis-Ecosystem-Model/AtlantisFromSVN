@@ -3181,7 +3181,6 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 
 	initialiseEcologyArrays(bm, epi_id, it_count);
     for(guild = 0; guild < bm->K_num_tot_sp; guild++){
-
         if(FunctGroupArray[guild].isVertebrate == FALSE)
             InitInvertProperties(bm, guild);
     }
@@ -4438,25 +4437,19 @@ Diagnostic variables
 				bm->calcMnum[guild][current_id] = (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality);
 			else
 				bm->calcMnum[guild][current_id] = FunctGroupArray[guild].processProps[fished_chrt].mortality;
-		} else // Summation here as have already been through WaterColumn and Sediment model calls
-			bm->calcMnum[guild][current_id] += bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+		} else{
+			// Summation here as have already been through WaterColumn and Sediment model calls
+			if(FunctGroupArray[guild].isPrey == TRUE)
+				bm->calcMnum[guild][current_id] += bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+			else
+				bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[fished_chrt].mortality;
+
+		}
 	}
 
 /**
 Determine habitat coverage
 **/
-//	bm->atEcologyModule->localEpi[Macroalgae_Cover_i] = min(1.0, MA / FunctGroupArray[MAguild_id].invertProps->max);
-//	bm->atEcologyModule->localEpi[Seagrass_Cover_i] = min(1.0, SG / FunctGroupArray[SGguild_id].invertProps->max);
-//	bm->atEcologyModule->localEpi[MicroPB_Cover_i] = min(1.0, MBsed / FunctGroupArray[MBguild_id].invertProps->max);
-//	if(!FunctGroupArray[BFSguild_id].invertProps->flagLim){
-//		bm->atEcologyModule->localEpi[Filter_Shallow_Cover_i] = min(1.0, BFS / FunctGroupArray[BFSguild_id].invertProps->max);
-//		bm->atEcologyModule->localEpi[Filter_Deep_Cover_i] = min(1.0, BFD / FunctGroupArray[BFDguild_id].invertProps->max);
-//		bm->atEcologyModule->localEpi[Filter_Other_Cover_i] = min(1.0, BFF / FunctGroupArray[BFFguild_id].invertProps->max);
-//	} else {
-//		bm->atEcologyModule->localEpi[Filter_Shallow_Cover_i] = min(1.0, BFS / (50.0 * FunctGroupArray[BFSguild_id].invertProps->thresh));
-//		bm->atEcologyModule->localEpi[Filter_Deep_Cover_i] = min(1.0, BFD / (50.0 * FunctGroupArray[BFDguild_id].invertProps->thresh));
-//		bm->atEcologyModule->localEpi[Filter_Other_Cover_i] = min(1.0, BFF / (50.0 * FunctGroupArray[BFFguild_id].invertProps->thresh));
-//	}
 
     bm->atEcologyModule->localEpi[FunctGroupArray[MAguild_id].CoverTracer] = min(1.0, MA / FunctGroupArray[MAguild_id].invertProps->max);
     bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].CoverTracer] = min(1.0, SG / FunctGroupArray[SGguild_id].invertProps->max);
