@@ -240,11 +240,11 @@ Light							IRR	W m-2
 #include "atecologyModule.h"
 #include "atbiolsetup.h"
 #include "atnamelist.h"
-
+#include "convertXML.h"
 #include "atbiolParamIO.h"
 #include "atbiolUtil.h"
 #include "atFileConvert.h"
-#include "convertXML.h"
+
 
 
 char **paramStrings;
@@ -363,7 +363,6 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		fprintf(llogfp, "Error in biological parameter file !! \n");
 		quit("Error in biological parameter file !! \n");
 	}
-
 	if( verbose > 1)
 		printf("Determine maximum biological settings\n");
 
@@ -540,6 +539,16 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	//TODO: Change code so the values are dealt with in function call.
 	for(prey=0; prey<bm->K_num_tot_sp; prey++){
 
+		bm->pSPVERTeat[jCEPguild_id][prey][0][0] = bm->pSPVERTeat[CEPguild_id][prey][0][0];
+		bm->pSPVERTeat[jCEPguild_id][prey][0][1] = bm->pSPVERTeat[CEPguild_id][prey][0][1];
+		bm->pSPVERTeat[jCEPguild_id][prey][1][0] = bm->pSPVERTeat[CEPguild_id][prey][1][0];
+		bm->pSPVERTeat[jCEPguild_id][prey][1][1] = bm->pSPVERTeat[CEPguild_id][prey][1][1];
+
+		bm->pSPVERTeat[jPWNguild_id][prey][0][0] = bm->pSPVERTeat[PWNguild_id][prey][0][0];
+		bm->pSPVERTeat[jPWNguild_id][prey][0][1] = bm->pSPVERTeat[PWNguild_id][prey][0][1];
+		bm->pSPVERTeat[jPWNguild_id][prey][1][0] = bm->pSPVERTeat[PWNguild_id][prey][1][0];
+		bm->pSPVERTeat[jPWNguild_id][prey][1][1] = bm->pSPVERTeat[PWNguild_id][prey][1][1];
+
 		/* vertebrate prey feeding preference array for gelatinous zooplankton */
 		bm->pSPVERTeat[ZGguild_id][prey][0][0] = pPREYZGi[prey];
 		bm->pSPVERTeat[ZGguild_id][prey][0][1] = pPREYZGi[prey];
@@ -628,6 +637,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
         FunctGroupArray[sp].pSPEat[0][DLguild_id][sed_id] = FunctGroupArray[sp].pSPEat[0][DLsedguild_id][wc_id];
         FunctGroupArray[sp].pSPEat[0][DRguild_id][sed_id] = FunctGroupArray[sp].pSPEat[0][DRsedguild_id][wc_id];
         FunctGroupArray[sp].pSPEat[0][DCguild_id][sed_id] = FunctGroupArray[sp].pSPEat[0][DCsedguild_id][wc_id];
+
 //        FunctGroupArray[sp].pSPEat[0][DLsedguild_id][wc_id] = 0;
 //        FunctGroupArray[sp].pSPEat[0][DCsedguild_id][wc_id] = 0;
 //        FunctGroupArray[sp].pSPEat[0][DRsedguild_id][wc_id] = 0;
@@ -667,6 +677,13 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
+
+//	fprintf(llogfp, "FunctGroupArray[pred].pSPEat[0][prey][epi_id] = %e\n",FunctGroupArray[BFSguild_id].pSPEat[0][DLguild_id][epi_id]);
+//
+//		printEatDiagnostics(bm, llogfp, 0, wc_id, 3);
+//		printEatDiagnostics(bm, llogfp, 0, sed_id, 3);
+//		printEatDiagnostics(bm, llogfp, 0, epi_id, 3);
+//		quit("");
 
 
 	for(prey=0; prey<bm->K_num_vert_sp; prey++){
@@ -1376,26 +1393,6 @@ void setBiologyIDMatches(MSEBoxModel *bm)
 	bm->SPnid2guild[DL_id+counter] = DLguild_id;
 	bm->SPnid2guild[DC_id+counter] = DCguild_id;
 	bm->SPnid2guild[DR_id+counter] = DRguild_id;
-
-	/* MB in the water column are treated as identical to PL */
-
-	/* Set up conversion guilds to pids for age specific feeding
-	in Eat() */
-	for(counter=0; counter<bm->K_num_tot_sp; counter++)
-		spAGE_PREYid[counter] = Not_age_specific_id;
-
-	spAGE_PREYid[ZGguild_id] = ZGageAGE_PREY_id;
-	spAGE_PREYid[ZLguild_id] = ZLageAGE_PREY_id;
-	spAGE_PREYid[ZMguild_id] = ZMageAGE_PREY_id;
-	spAGE_PREYid[BDguild_id] = BDageAGE_PREY_id;
-	spAGE_PREYid[BCguild_id] = BCageAGE_PREY_id;
-	spAGE_PREYid[BFSguild_id] = BFSageAGE_PREY_id;
-	spAGE_PREYid[BFFguild_id] = BFageAGE_PREY_id;
-	spAGE_PREYid[BFDguild_id] = BFageAGE_PREY_id;
-	spAGE_PREYid[BGguild_id] = BGageAGE_PREY_id;
-	spAGE_PREYid[BMSguild_id] = BMageAGE_PREY_id;
-	spAGE_PREYid[BMDguild_id] = BMageAGE_PREY_id;
-	spAGE_PREYid[BMLguild_id] = BMLageAGE_PREY_id;
 
 	return;
 }
@@ -2737,10 +2734,10 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	checkFlags = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 
 
-	readSpeciesParams(bm, doc);
+	//readSpeciesParams(bm, doc);
 	//quit("");
-	//for(i = 0; i < numSpeciesParams; i++)
-	//	ecol_readSpeciesParam(bm, infile, speciesParamStructArray[i].paramID, speciesParamStructArray[i].tag);
+	for(i = 0; i < numSpeciesParams; i++)
+		ecol_readSpeciesParam(bm, infile, speciesParamStructArray[i].paramID, speciesParamStructArray[i].tag);
 
     for(i = 0; i < numCohortSpeciesParams; i++)
         ecol_readCohortSpeciesParam(bm, infile, cohortSpeciesParamStructArray[i].paramID, cohortSpeciesParamStructArray[i].tag);
@@ -2755,9 +2752,30 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 			bm->num_active_funcGroups++;
 
 
-	VERTFunctionXMLParamIO(bm, doc);
-	quit("");
-	
+//	ReadVERTFunction(bm, doc);
+//	ReadVertebrateFoodAvail(bm, doc);
+//	ReadInvertebrateFoodAvail(bm, doc);
+//	ReadSesonalDistXML(bm, doc);
+//	ReadVertSpeciesXML(bm, doc, "RecruitDistribution", bm->recruit_hdistrib, bm->nbox, proportion_check);
+//	ReadVertSpeciesIntegerXML(bm, doc, "StockStructure", bm->stock_struct, bm->nbox, integer_check);
+//	ReadVertSpeciesIntegerXML(bm, doc, "VerticalStockStructure", bm->v_stock_struct, bm->wcnz, integer_check);
+//	ReadAgeDietAvailXML(bm, doc);
+//
+//	ReadClearanceRatesXML(bm, doc);
+//	ReadVertebrateGrowthRateXML(bm, doc);
+//
+//	ReadVertSpeciesFirstXML(bm, doc, "ImplicitMortalityRate", bm->mS, 4, no_checking);
+//	ReadMigrateIOBoxXML(bm, doc);
+//	ReadMigrateIOXML(bm, doc, "MigrateTime",  Time_id);
+//	ReadMigrateIOXML(bm, doc, "MigrateReturn",  Return_id);
+//	ReadMigrateIOXML(bm, doc, "MigratePeriod",  Period_id);
+//	ReadMigrateIOXML(bm, doc, "MigrateStockReturn",  returnstock_id);
+//	ReadMigrateIOXML(bm, doc, "MigrateProportionIncrease",  FSMG_id);
+//	ReadMigrateIOXML(bm, doc, "MigrateSurvivorshipProportion",  FSM_id);
+//
+//
+//	quit("");
+
 	at_readParams
 		(
 			bm,
@@ -3254,8 +3272,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, pPREYPWN1, &pPREYPWN1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREYPWN2, &pPREYPWN2i, &counter, bm->K_num_tot_sp);
 
-	bm->p_BFDsplit = (int) readValue(bm->ecotest, 1, infile, no_checking, "p_BFDsplit");
-	bm->p_BMDsplit = (int) readValue(bm->ecotest, 1, infile, no_checking, "p_BMDsplit");
+	//bm->p_BFDsplit = (int) readValue(bm->ecotest, 1, infile, no_checking, "p_BFDsplit");
+	//bm->p_BMDsplit = (int) readValue(bm->ecotest, 1, infile, no_checking, "p_BMDsplit");
 
 
 	printf("**");
@@ -3290,7 +3308,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 	printf("**");
 	fflush(stdout);
-	
+
 
 /* Detritus handling parameters (transfer rates to sediment by filter feeders,
 and reference levels for omnivores supplementing on detritus) */
@@ -3971,7 +3989,7 @@ void AllocateArrays(MSEBoxModel *bm)
 
 	distribINVERT_VERTICAL = AllocInit3DArrayDouble(ninvmig, bm->wcnz, 2, 0.0);
 
-	Init3DArrayDouble(bm->pSPageeat, bm->K_num_vert_sp, bm->K_num_cohorts, Not_age_specific_id, 0.0);
+	Init3DArrayDouble(bm->pSPageeat, bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 
 	KMIGa_i = AllocInit3DArrayDouble(3,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 

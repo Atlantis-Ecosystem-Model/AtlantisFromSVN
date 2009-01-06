@@ -196,9 +196,6 @@ void checkEcologyData(MSEBoxModel *bm){
 		//	bm->distribINVERT = AllocInit3DArrayDouble(bm->K_num_invmig, 4, bm->nbox, 0.0);
 		//output3DArray( fp, bm->distribINVERT, bm->K_num_invmig, 4, bm->nbox, "bm->distribINVERT");
 
-		//bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
-		output3DArray( fp, bm->pSPageeat, Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->pSPageeat");
-
 		//bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp,0.0);
 		output2DArray( fp, bm->C_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->C_spVERT");
 

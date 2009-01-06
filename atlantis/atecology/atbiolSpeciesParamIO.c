@@ -27,9 +27,6 @@
 #include <atecology.h>
 #include "atbiology.h"
 #include "atbiolParamIO.h"
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
 
 int numSpeciesParams = 68;
 SpeciesParamStruct speciesParamStructArray[68] = {
@@ -242,7 +239,7 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 
 	for(index = 0; index < numSpeciesParams; index++){
 		paramID = speciesParamStructArray[index].paramID;
-		
+
 		if(paramID == KLP_id  || paramID == KDEP_id)
 			continue;
 		printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
@@ -266,7 +263,7 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 			case Recruit_Period_id:
 			case habitat_dependent_id:
 			case Recruit_Time_id:
-			case age_mat_id:			
+			case age_mat_id:
 			case vla_T15_id:
 			case Kcov_juv_id:
 			case Bcov_juv_id:
@@ -320,12 +317,12 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
 
 				break;
-				
+
 			case flagdem_id:
 			case flagactive_id:
 				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-					if(strlen(FunctGroupArray[guild].name) > 0 && FunctGroupArray[guild].invert_type != REF_DET 
-						&& FunctGroupArray[guild].invert_type != LAB_DET 
+					if(strlen(FunctGroupArray[guild].name) > 0 && FunctGroupArray[guild].invert_type != REF_DET
+						&& FunctGroupArray[guild].invert_type != LAB_DET
 						&& FunctGroupArray[guild].invert_type != PHYTOBEN
 						&& FunctGroupArray[guild].invert_type != LG_PHY
 						&& FunctGroupArray[guild].invert_type != SM_PHY)
@@ -333,7 +330,7 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 
 				break;
 			/* Consumers */
-			case predcase_id:				
+			case predcase_id:
 			case KL_id:
 			case KU_id:
 			case KDEP_id:
@@ -346,7 +343,6 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 
 			/* Invert consumers */
 			case E1_id:
-			
 			case E3_id:
 			case E4_id:
 			case KLP_id:

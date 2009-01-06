@@ -978,8 +978,6 @@ void printGrazeInfoValues(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat,
     {
         case wc_id:
             fprintf(llogfp, "grazeInfo %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][habitat]);
-            //fprintf(llogfp, "grazeInfo availfish_id (%d) wc %.14e\n", availfish_id, GRAZEinfo[availfish_id][habitat]);
-           // fprintf(llogfp, "grazeInfo availcatch_id (%d) wc %.14e\n", availcatch_id, GRAZEinfo[availcatch_id][habitat]);
             break;
         case sed_id:
             fprintf(llogfp, "grazeInfo %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][habitat]);
@@ -1038,18 +1036,15 @@ void printPreyEatenValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, 
     switch(habitat)
     {
         case wc_id:
-           // fprintf(llogfp, "grazeInfo %s (%d) wc %.10e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][habitat]);
-            fprintf(llogfp, "preyEaten %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEaten[habitat]);
+        	fprintf(llogfp, "preyEaten %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEaten[habitat]);
             fprintf(llogfp, "preyEatenGlobal %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEatenGlobal[processType][habitat]);
             break;
         case sed_id:
-          //  fprintf(llogfp, "grazeInfo %s (%d) sed %.10e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][habitat]);
-            fprintf(llogfp, "preyEaten %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEaten[habitat]);
+        	fprintf(llogfp, "preyEaten %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEaten[habitat]);
             fprintf(llogfp, "preyEatenGlobal %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEatenGlobal[processType][habitat]);
             break;
         case epi_id:
-         //   fprintf(llogfp, "grazeInfo %s (%d) epi %.10e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][habitat]);
-            fprintf(llogfp, "preyEaten %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEaten[habitat]);
+        	fprintf(llogfp, "preyEaten %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEaten[habitat]);
             fprintf(llogfp, "preyEatenGlobal %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEatenGlobal[processType][habitat]);
             break;
     }

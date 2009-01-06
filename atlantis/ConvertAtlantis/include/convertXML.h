@@ -11,4 +11,7 @@ xmlXPathObjectPtr
 execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList);
 
 void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr);
-char *getNodeValue(xmlNodePtr parent, char *xpath);
+char *getNodeValue(xmlDocPtr doc, char *xpath);
+
+
+int readXMLArray(FPTYPE **values, int size, char *valueStr, int entry_type);

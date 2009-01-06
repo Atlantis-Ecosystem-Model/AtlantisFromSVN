@@ -219,8 +219,6 @@ int i=0;
 
     }
 
-    printf("size = %d\n", *size);
-
     if (*size > 0) {
        FPTYPE val = 0.0;
        FPTYPE lastval = 0.0;

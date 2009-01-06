@@ -42,6 +42,10 @@
 #include <netcdf.h>
 #include <atecology.h>
 #include "atbiology.h"
+#include <libxml/xmlmemory.h>
+#include <libxml/parser.h>
+#include <libxml/xpath.h>
+
 #include "atbiolParamIO.h"
 
 int ecolArrayHashIndex;

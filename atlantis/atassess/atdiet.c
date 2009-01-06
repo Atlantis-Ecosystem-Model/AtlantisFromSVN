@@ -591,8 +591,7 @@ is a diet entry for adults and another for juveniles
 			dietpref[WHTeata_id][j] = bm->pSPVERTeat[WHT_id][prey][1][stage];
 		} else {
             //TODO: there must be a better way of doing this.
-            for(sp = FPLeatj_id; sp <= WDGeata_id; sp++)
-            {
+            for(sp = FPLeatj_id; sp <= WDGeata_id; sp++)            {
                 dietpref[sp][j] = FunctGroupArray[SPpreyid[sp]].pSPEat[0][prey][wc_id];
             }
 

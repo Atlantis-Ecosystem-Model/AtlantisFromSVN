@@ -317,8 +317,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
             FunctGroupArray[i].isPredator = atoi(varStr);
             if(debug)
                fprintf(llogfp, "FunctGroupArray[%d].isPredator = %d\n\n", i, FunctGroupArray[i].isPredator);
-			
-			
+
+
             /* Is producer */
             FunctGroupArray[i].isProducer = FALSE;
             if(FunctGroupArray[i].isVertebrate == FALSE){

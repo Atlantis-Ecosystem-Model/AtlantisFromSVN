@@ -185,12 +185,11 @@ void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr, int doQuit)
 }
 
 
-char *getNodeValue(xmlNodePtr parent, char *xpath){
+char *getNodeValue(xmlDocPtr doc, char *xpath){
 
 	xmlXPathObjectPtr node;
-	xmlDocPtr doc = parent->doc;
 	char *value;
-	
+
 	printf("xpath = %s\n", xpath);
 
 	node = execute_xpath_expression(doc, xpath, NULL);

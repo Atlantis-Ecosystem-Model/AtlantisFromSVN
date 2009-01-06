@@ -169,91 +169,95 @@ FPTYPE Light_Lim(int light_case, FPTYPE amt_irr, FPTYPE KI_sp, FPTYPE opt_irr)
 	return(hI);
 }
 
-void getPreyAvail(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int i, int sppred_id,
-		FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo,
-		FPTYPE *plant_prey, FPTYPE *living_prey, FPTYPE *living_prey_sq, FPTYPE *refdet, FPTYPE *labdet)
+/**
+ * Calculate the actual biomass that can be eaten of each group by this species/cohort.
+ * Also calculates how much of the prey available is plant, living, ref detritus and lab detritus.
+ *
+ *
+ */
+void getPreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuildID, int cohort, int preyGuildID, int sppred_id,
+		FPTYPE **spPREYinfo, FPTYPE *plant_prey, FPTYPE *living_prey, FPTYPE *living_prey_sq, FPTYPE *refdet, FPTYPE *labdet)
 {
-	int habitat, pid;
-	int do_it = 0;
+	int habitat;
 	FPTYPE prey_eat, prey_active, prey_avail;
 
 	for(habitat = wc_id; habitat <= epi_id; habitat++){
-		pid = spAGE_PREYid[i];
-		spGRAZEinfo[i][habitat] = 0.0;
 
 		/* for invertebrates and detritus need to include availability term */
-		prey_active = FunctGroupArray[i].speciesParams[flag_id];
+		prey_active = FunctGroupArray[preyGuildID].speciesParams[flag_id];
 
-		if(FunctGroupArray[i].invert_type == LAB_DET || FunctGroupArray[i].invert_type == REF_DET)
+		if(FunctGroupArray[preyGuildID].invert_type == LAB_DET || FunctGroupArray[preyGuildID].invert_type == REF_DET)
 			prey_active = 1;
 
 		/* get general prey availabilty term */
-		if(FunctGroupArray[sp_id].groupType == AGE_STRUCTURED_BIOMASS)
-			prey_avail =  FunctGroupArray[sp_id].pSPEat[cohort][i][habitat];
+		if(FunctGroupArray[predatorGuildID].groupType == AGE_STRUCTURED_BIOMASS)
+			prey_avail =  FunctGroupArray[predatorGuildID].pSPEat[cohort][preyGuildID][habitat];
 		else
-			prey_avail =  FunctGroupArray[sp_id].pSPEat[0][i][habitat];
+			prey_avail =  FunctGroupArray[predatorGuildID].pSPEat[0][preyGuildID][habitat];
+
+//		if(preyGuildID == CEPguild_id && habitat == WC)
+//			fprintf(llogfp, "prey_avail = %e\n", prey_avail);
 
 		/* don't do bacteria here as handled elsewhere */
-		if(FunctGroupArray[i].invert_type == PL_BACT || FunctGroupArray[i].invert_type == SED_BACT){
+		if(FunctGroupArray[preyGuildID].invert_type == PL_BACT || FunctGroupArray[preyGuildID].invert_type == SED_BACT){
 			prey_avail = 0.0;
 		}
 
 		/* get vertebrate age structured prey availability terms */
-		if(pid != Not_age_specific_id && sppred_id){
-
-			/* Check for BMD and BFD splits (where chose not to use ontogenetic lumping with BMS and BFF) */
-			do_it = 1;
-			if(bm->p_BFDsplit && (pid == BFageAGE_PREY_id))
-				do_it = 0;
-
-			if(bm->p_BMDsplit && (pid == BMageAGE_PREY_id))
-				do_it = 0;
-
+		if(sppred_id && (FunctGroupArray[preyGuildID].invert_type == LG_ZOO
+							|| FunctGroupArray[preyGuildID].invert_type == SM_ZOO
+							|| FunctGroupArray[preyGuildID].invert_type == LG_INF
+							|| FunctGroupArray[preyGuildID].invert_type == SED_EP_FF
+							|| FunctGroupArray[preyGuildID].invert_type == SED_EP_OTHER
+							|| FunctGroupArray[preyGuildID].invert_type == MOB_EP_OTHER
+						)){
+	//	if(sppred_id){
 			/* Only use ontogenetic shift if possible link identified in general array */
-			if(do_it && (prey_avail > 0))
-				prey_avail = bm->pSPageeat[sp_id][cohort][pid];
+			if(prey_avail > 0)
+				prey_avail = bm->pSPageeat[predatorGuildID][cohort][preyGuildID];
 		}
-
 
 		/* determine biomass available */
-		prey_eat = spPREYinfo[i][habitat] * prey_avail * prey_active;
-		EATINGinfo[i][habitat] = prey_eat;
+		prey_eat = spPREYinfo[preyGuildID][habitat] * prey_avail * prey_active;
+		EATINGinfo[preyGuildID][habitat] = prey_eat;
+
+//		if(preyGuildID == CEPguild_id && habitat == WC)
+//			fprintf(llogfp, "prey_avail = %e, prey_eat = %e\n", prey_avail, prey_eat);
 
 		/**/
-		if(_isnan(EATINGinfo[i][habitat])){
+		if(_isnan(EATINGinfo[preyGuildID][habitat])){
 			fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %e, spPREYinfo: %e, prey_avail: %e, prey_active: %e, prey_eat: %e\n",
-				bm->spNAME[sp_id], cohort, bm->spNAME[i], EATINGinfo[i][habitat], spPREYinfo[i][habitat], prey_avail, prey_active, prey_eat);
+				bm->spNAME[predatorGuildID], cohort, bm->spNAME[preyGuildID], EATINGinfo[preyGuildID][habitat], spPREYinfo[preyGuildID][habitat], prey_avail, prey_active, prey_eat);
 		}
 
-		switch(FunctGroupArray[i].invert_type){
+		/* Check on the type of prey to work out if its plant/living etc */
+		switch(FunctGroupArray[preyGuildID].invert_type){
 			case LG_PHY:
 			case SM_PHY:
-				*plant_prey += EATINGinfo[i][habitat];
+				*plant_prey += EATINGinfo[preyGuildID][habitat];
 				break;
-
 			case PHYTOBEN:
-				*plant_prey += EATINGinfo[i][habitat];
+				*plant_prey += EATINGinfo[preyGuildID][habitat];
 				break;
 			case LAB_DET:
-				if(i == DCguild_id){
-					*living_prey +=  EATINGinfo[i][habitat];
-					*living_prey_sq +=  EATINGinfo[i][habitat] * EATINGinfo[i][habitat];
+				if(preyGuildID == DCguild_id){
+					*living_prey +=  EATINGinfo[preyGuildID][habitat];
+					*living_prey_sq +=  EATINGinfo[preyGuildID][habitat] * EATINGinfo[preyGuildID][habitat];
 				}
 				else{
-					 *labdet += EATINGinfo[i][habitat];
+					 *labdet += EATINGinfo[preyGuildID][habitat];
 				}
 				break;
 			case REF_DET:
-				*refdet += EATINGinfo[i][habitat];
+				*refdet += EATINGinfo[preyGuildID][habitat];
 				break;
 			default: /* All the rest */
-				*living_prey += EATINGinfo[i][habitat];
-				*living_prey_sq += (EATINGinfo[i][habitat] * EATINGinfo[i][habitat]);
+				*living_prey += EATINGinfo[preyGuildID][habitat];
+				*living_prey_sq += (EATINGinfo[preyGuildID][habitat] * EATINGinfo[preyGuildID][habitat]);
 
 		}
 		//fprintf(llogfp, "living_prey = %.20e\n", *living_prey);
 	}
-
 
 }
 
@@ -269,11 +273,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 
 {
 	int preyID;
-		//int becDebug = FALSE;
-
-		int i = 0, /*pid = 0, */sppred_id = 0/*, do_it = 0*/;
-	    int habitat;
-		FPTYPE living_prey = 0, tot_prey = 0, living_prey_sq = 0, tot_prey_sq = 0, labdet = 0, refdet = 0,
+	int i = 0, sppred_id = 0;
+    int habitat;
+	FPTYPE living_prey = 0, tot_prey = 0, living_prey_sq = 0, tot_prey_sq = 0, labdet = 0, refdet = 0,
 			CLEAR = 0, step1 = 0, plant_prey = 0, /*prey_avail = 0, prey_active = 0, */graze_live = 0;//, prey_eat = 0;
 
 	int displayGuild = sp_id;
@@ -281,7 +283,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 	if(sp_id == PWNguild_id && cohort == juv_id)
 	   displayGuild = jPWNguild_id;
 
-	  if(sp_id == CEPguild_id && cohort == juv_id)
+	if(sp_id == CEPguild_id && cohort == juv_id)
 		displayGuild = jCEPguild_id;
 
 
@@ -347,62 +349,69 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 		break;
 	}
 
+	fprintf(llogfp, "sppred_id = %d\n", sppred_id);
+
+
     for(i = 0; i < bm->K_num_tot_sp; i++){
     	preyID = groupEatOrder[i];
         if(FunctGroupArray[preyID].isPrey == TRUE){
-        	getPreyAvail(bm, llogfp, sp_id, cohort, preyID, sppred_id, spPREYinfo, spGRAZEinfo,
+        	for(habitat = wc_id; habitat <= epi_id; habitat++)
+        		spGRAZEinfo[preyID][habitat] = 0.0;
+
+        	/* Calculate how much of each possible prey biomass is actually available for consumption by this group/cohort
+        	 * The results of these calculations are stored in the EATINGinfo array.
+           	 */
+        	getPreyAvail(bm, llogfp, sp_id, cohort, preyID, sppred_id, spPREYinfo,
         			&plant_prey, &living_prey, &living_prey_sq, &refdet,&labdet);
+
+        	//fprintf(llogfp, "prey = %s, living_prey = %.20e\n", FunctGroupArray[preyID].groupCode, living_prey);
+
         }
     }
 
-        /*
+    /*
 	 * Now do availcatch_id and availfish_id.
 	 */
 	 EATINGinfo[availfish_id][wc_id] = spPREYinfo[availfish_id][wc_id];
 	 living_prey += EATINGinfo[availfish_id][wc_id];
-	 living_prey_sq += EATINGinfo[availfish_id][wc_id]  * EATINGinfo[availfish_id][wc_id];
+	 living_prey_sq += EATINGinfo[availfish_id][wc_id] * EATINGinfo[availfish_id][wc_id];
 
 	// fprintf(llogfp, "living_prey = %.20e\n", living_prey);
 
 	 EATINGinfo[availcatch_id][wc_id] = spPREYinfo[availcatch_id][wc_id];
 	 living_prey += EATINGinfo[availcatch_id][wc_id];
 	 living_prey_sq += EATINGinfo[availcatch_id][wc_id]  * EATINGinfo[availcatch_id][wc_id];
-//
-//	 fprintf(llogfp, "living_prey = %.20e\n", living_prey);
-//	 fprintf(llogfp, "living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e\n", living_prey, plant_prey, labdet, refdet);
+
+	 fprintf(llogfp, "living_prey = %.20e\n", living_prey);
+	 fprintf(llogfp, "living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e\n", living_prey, plant_prey, labdet, refdet);
 
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small;
-	tot_prey_sq = living_prey_sq + plant_prey * plant_prey
-		+ labdet * labdet + refdet * refdet;
+	tot_prey_sq = living_prey_sq + (plant_prey * plant_prey)
+		+ (labdet * labdet) + (refdet * refdet);
 
 	switch(flagcase)
 	{
 	case eat_holling2:
+		/* Calculate the clearance rate */
    		CLEAR  = sp * C_sp / (1.0 + (living_prey * E1_sp + plant_prey * E2_sp
 			+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp);
 
-   		//fprintf(llogfp, "CLEAR = %.20e\n",CLEAR);
+   		fprintf(llogfp, "CLEAR = %.20e\n",CLEAR);
 
    		if(CLEAR < 0.0) CLEAR = 0.0;
 
-        /* calculate the amount actually eaten of each prey group */
+        /* calculate the biomass actually eaten of each prey group */
 		for(i = 0; i < bm->K_num_tot_sp; i++){
 			for(habitat = wc_id; habitat <= epi_id; habitat++){
 				if(FunctGroupArray[i].isPrey == TRUE){
 					spGRAZEinfo[i][habitat] = EATINGinfo[i][habitat] * CLEAR;
-
 				}
 			}
-
 		}
 
 		spGRAZEinfo[availfish_id][wc_id] = EATINGinfo[availfish_id][wc_id] * CLEAR;
 		spGRAZEinfo[availcatch_id][wc_id] = EATINGinfo[availcatch_id][wc_id] * CLEAR;
-
-//		fprintf(llogfp, "in switch spGRAZEinfo[availfish_id][wc_id] = %.20e\n",spGRAZEinfo[availfish_id][wc_id]);
-//		fprintf(llogfp, "in switch spGRAZEinfo[availcatch_id][wc_id] = %.20e\n",spGRAZEinfo[availcatch_id][wc_id]);
-
 
         FunctGroupArray[sp_id].processProps[cohort].CLEAR = CLEAR;
 		break;
@@ -414,7 +423,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 			if(CLEAR < 0.0) CLEAR = 0.0;
 
             /* calculate the amount actually eaten of each prey group */
-
 			for(i = 0; i < bm->K_num_tot_sp; i++){
 				for(habitat = wc_id; habitat <= epi_id; habitat++){
 					if(FunctGroupArray[i].isPrey == TRUE){
@@ -543,8 +551,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 	}
 
 	graze_live = 0.0;
-	/* Corrections when dealing with epibenthic predators or prey */
 
+	/* Corrections when dealing with epibenthic predators or prey */
    for(preyID = 0; preyID < bm->K_num_tot_sp; preyID++){
 		i = groupEatOrder[preyID];
 
@@ -569,7 +577,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 
             /* Update GrazeLive - units in m-3 */
 
-             /* Add the epibenthic prey  to graze_live in m-3 */
+             /* Add the epibenthic prey to graze_live in m-3 */
             if( i != MBguild_id){
                 graze_live += spGRAZEinfo[i][epi_id] / smLayerThick;
             }

@@ -493,6 +493,8 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
     int hab;
     int preyID;
 
+    printEatDiagnostics(bm, logfp, guild, processType, 1);
+
 	hO_BO = 1.0;
 
 	BO = tracerArray[FunctGroupArray[BOguild_id].totNTracers[0]];
@@ -546,8 +548,8 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 	}
     if((int)(FunctGroupArray[guild].speciesParams[flag_id]) == TRUE  && (int)(FunctGroupArray[guild].speciesParams[active_id]) == TRUE){
         if( (int)(FunctGroupArray[guild].speciesParams[predcase_id]) == 3 )
-
             quit("Invalid predcase for %s\n", bm->spNAME[guild]);
+
 
         /* All other feeding regimes */
 		switch(processType)
@@ -622,6 +624,9 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 
 	    Partition_grazed_fish(bm, guild, cohort, FunctGroupArray[guild].processProps[cohort].sn, avail_fishfood, GRAZEinfo[availfish_id][wc_id], VERTinfo, llogfp);
 
+	    if(FunctGroupArray[guild].diagTol == 2 && it_count == 1)
+	    	fprintf(llogfp, "setting globaleaten\n");
+
 	    /**
 	     * Add up the grazeLive values in the eat order.
 	     */
@@ -633,7 +638,6 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 				for(hab = wc_id; hab <= epi_id; hab++){
 					FunctGroupArray[sp].processProps[0].preyEaten[hab] += GRAZEinfo[sp][hab];
 
-
 					if(addGrazeInfo == TRUE){
 						if(FunctGroupArray[sp].invert_type != LAB_DET && FunctGroupArray[sp].invert_type != REF_DET){
 							FunctGroupArray[guild].processProps[cohort].GrazeLive += GRAZEinfo[sp][hab];
@@ -641,13 +645,13 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 					}
 
 					if(FunctGroupArray[guild].diagTol == 2 && it_count == 1){
+
 						if(FunctGroupArray[guild].invert_type == CEP)
 							FunctGroupArray[sp].processProps[0].preyEatenGlobal[wc_id][hab] += GRAZEinfo[sp][hab];
 						else
 							FunctGroupArray[sp].processProps[0].preyEatenGlobal[processType][hab] += GRAZEinfo[sp][hab];
 					}
 				}
-
             }
 		}
 

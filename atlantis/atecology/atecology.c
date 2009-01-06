@@ -328,6 +328,7 @@ void initialiseEcologyArrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it
 
       	for(hab = 0; hab <= epi_id; hab++){
             FunctGroupArray[guild].processProps[0].preyEaten[hab] = 0.0;
+            /* Set the global value to zero on the first iteration in this time step */
             if(it_count == 1)
                 FunctGroupArray[guild].processProps[0].preyEatenGlobal[habitat_type][hab] = 0.0;
         }
@@ -501,6 +502,8 @@ Transfer tracer values from array argument to local variables
 
 /**
 Construct PREYinfo vector (for use in Eat()
+
+The PreyInfo array stores the biomass of each prey group.
 **/
    for(guild = 0; guild < bm->K_num_tot_sp; guild++){
         if(FunctGroupArray[guild].isPrey == TRUE){
@@ -522,7 +525,6 @@ Construct PREYinfo vector (for use in Eat()
 
     /* Check that they prey values are finite */
     checkPreyIsFinite(bm, llogfp, habitat_type);
-
 
 /***
 Determine detritus availability scaling
@@ -785,7 +787,6 @@ the sediment
     guild = DFguild_id;
 	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
 
-
     /** Small zooplankton **/
     guild = ZSguild_id;
     FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
@@ -847,9 +848,6 @@ Cephalopods (squid)
 				FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, cohort);
 
         }
-
-
-
 /**
 Prawns
 **/
@@ -1001,7 +999,7 @@ Reconcile global consumption, and detritus and nutrient flows for adaptive times
         for(guild = 0; guild < bm->K_num_tot_sp; guild++){
             if(FunctGroupArray[guild].isPrey == TRUE){
                 for(hab = wc_id; hab <= epi_id; hab++){
-                        FunctGroupArray[guild].processProps[0].preyEaten[hab] += FunctGroupArray[guild].processProps[0].preyEatenGlobal[habitat_type][hab];
+                	FunctGroupArray[guild].processProps[0].preyEaten[hab] += FunctGroupArray[guild].processProps[0].preyEatenGlobal[habitat_type][hab];
                 }
             }
         }
@@ -1102,7 +1100,7 @@ The equations for rate of change are therefore:
     		break;
     	}
     }
-   
+
 /**
 Ammonium in water column
 **/
@@ -2365,6 +2363,7 @@ Diagnostic variables and ecological indicators
 
 	/* Free up the arrays used in this function */
 	free1d(initialBiomass);
+	quit("");
 
     return;
 }
@@ -4317,7 +4316,7 @@ Diagnostic variables and ecological indicators
 				case 1:
 					fprintf(llogfp,"biggest watercolumn flux was NETFLUX[%d] = %e\n", max_flux_id, em->tracerFlux[max_flux_id]);
 					break;
-					
+
 				case 2:
 					fprintf(llogfp,"biggest sediment flux was em->sedFlux[%d] = %e\n", max_flux_id, em->sedFlux[max_flux_id]);
 					break;

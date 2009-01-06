@@ -33,6 +33,7 @@
 #include <netcdf.h>
 #include <atecology.h>
 #include "atbiology.h"
+
 #include "atbiolParamIO.h"
 
 #ifdef _WIN32
@@ -310,7 +311,8 @@ void ageDietAvailFuntion(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     char *speciesStr;
     char *strPtr;
     FPTYPE *values = 0;
-    int speciesIndex, b, valueIndex = -1;
+    int speciesIndex, b;
+    int preyIndex;
 
     // copy the key to the key string.
     strcpy(tempStr, str);
@@ -324,33 +326,60 @@ void ageDietAvailFuntion(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     strPtr = strchr(tempStr, '_');
     strPtr++;
 
-	//TODO: Get rid of this.
-    if (strcmp(strPtr, "ZG") == 0) {
-        valueIndex = ZGageAGE_PREY_id;
-    } else if (strcmp(strPtr, "ZL") == 0) {
-        valueIndex = ZLageAGE_PREY_id;
-    } else if (strcmp(strPtr, "ZM") == 0) {
-        valueIndex = ZMageAGE_PREY_id;
-    } else if (strcmp(strPtr, "BC") == 0) {
-        valueIndex = BCageAGE_PREY_id;
-    } else if (strcmp(strPtr, "BD") == 0) {
-        valueIndex = BDageAGE_PREY_id;
-    } else if (strcmp(strPtr, "BFS")  == 0) {
-        valueIndex = BFSageAGE_PREY_id;
-    } else if (strcmp(strPtr, "BF") == 0) {
-        valueIndex = BFageAGE_PREY_id;
-    } else if (strcmp(strPtr, "BG") == 0) {
-        valueIndex = BGageAGE_PREY_id;
-    } else if (strcmp(strPtr, "BML") == 0) {
-        valueIndex = BMLageAGE_PREY_id;
-    } else if (strcmp(strPtr, "BM") == 0) {
-        valueIndex = BMageAGE_PREY_id;
-    }
+    if (strcmp(strPtr, "BM") == 0) {
+    	readArray(&values, bm->K_num_cohorts, valueStr, fp, proportion_check, str);
+		for (b=0; b<bm->K_num_cohorts; b++) {
+			bm->pSPageeat[speciesIndex][b][BMSguild_id] = values[b];
+			bm->pSPageeat[speciesIndex][b][BMDguild_id] = values[b];
+		}
+    }else if (strcmp(strPtr, "BF") == 0) {
+    	readArray(&values, bm->K_num_cohorts, valueStr, fp, proportion_check, str);
+		for (b=0; b<bm->K_num_cohorts; b++) {
+			bm->pSPageeat[speciesIndex][b][BFDguild_id] = values[b];
+			bm->pSPageeat[speciesIndex][b][BFFguild_id] = values[b];
+		}
+    }else{
+    	preyIndex = getGuildSpeciesIndex(bm, strPtr);
+        if (preyIndex == -1)
+            quit("ageDietAvailFuntion - Failed to find a match for the species name %s, original parameter = %s\n", strPtr, str);
 
-    readArray(&values, bm->K_num_cohorts, valueStr, fp, proportion_check, str);
-    for (b=0; b<bm->K_num_cohorts; b++) {
-        bm->pSPageeat[speciesIndex][b][valueIndex] = values[b];
+        readArray(&values, bm->K_num_cohorts, valueStr, fp, proportion_check, str);
+        for (b=0; b<bm->K_num_cohorts; b++) {
+        	bm->pSPageeat[speciesIndex][b][preyIndex] = values[b];
+        }
     }
+    printf("str = %s, speciesIndex = %d, preyIndex = %d\n", str, speciesIndex, preyIndex);
+
+
+//    }
+//
+//	//TODO: Get rid of this.
+//    if (strcmp(strPtr, "ZG") == 0) {
+//        valueIndex = ZGageAGE_PREY_id;
+//    } else if (strcmp(strPtr, "ZL") == 0) {
+//        valueIndex = ZLageAGE_PREY_id;
+//    } else if (strcmp(strPtr, "ZM") == 0) {
+//        valueIndex = ZMageAGE_PREY_id;
+//    } else if (strcmp(strPtr, "BC") == 0) {
+//        valueIndex = BCageAGE_PREY_id;
+//    } else if (strcmp(strPtr, "BD") == 0) {
+//        valueIndex = BDageAGE_PREY_id;
+//    } else if (strcmp(strPtr, "BFS")  == 0) {
+//        valueIndex = BFSageAGE_PREY_id;
+//    } else if (strcmp(strPtr, "BF") == 0) {
+//        valueIndex = BFageAGE_PREY_id;
+//    } else if (strcmp(strPtr, "BG") == 0) {
+//        valueIndex = BGageAGE_PREY_id;
+//    } else if (strcmp(strPtr, "BML") == 0) {
+//        valueIndex = BMLageAGE_PREY_id;
+//    } else if (strcmp(strPtr, "BM") == 0) {
+//        valueIndex = BMageAGE_PREY_id;
+//    }
+//
+//    readArray(&values, bm->K_num_cohorts, valueStr, fp, proportion_check, str);
+//    for (b=0; b<bm->K_num_cohorts; b++) {
+//        bm->pSPageeat[speciesIndex][b][valueIndex] = values[b];
+//    }
 
     // Free allocated memory
     free(values);
@@ -637,12 +666,12 @@ void migrateIOFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     } else if (strstr(str, "FSM") != NULL) {
         migrationIDValue = FSM_id;
     }
-    
+
     if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
         counter = (int)(FunctGroupArray[speciesIndex].cohortSpeciesParams[adultIndex][num_migrate_id]);
     else
         counter = (int)(FunctGroupArray[speciesIndex].cohortSpeciesParams[0][num_migrate_id]);
-        
+
     readArray(&values, counter, valueStr, fp, no_checking, str);
     for (i=0; i<counter; i++) {
         MigrateIO[speciesIndex][adultIndex][i][migrationIDValue] = values[i];

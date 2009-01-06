@@ -793,6 +793,8 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 	FPTYPE mL = 0, mQ = 0, FSBDR = 0, loadFSB = 0, loadFFDS = 0, SPtoSB = 0, SPtoFDS = 0, SBtoDR = 0, FDStoDR = 0,
 		opt_cond = 0, starving = 0, nat_mort = 0, pred_mort = 0, nums = 0;
 	int age_mat = (int)(FunctGroupArray[guildcase].speciesParams[age_mat_id]);
+	FPTYPE ImplicitMortality, SPtoImplicitMortality, ImplicitMortalitytoDR;
+
 
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
@@ -805,19 +807,27 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 	}
 
 	/* Pressures due to fish and seabirds not represented explicitly in the model*/
+//	loadImplicitMortality = bm->HowFar * (bm->mS[guildcase][bm->NextQofY] - bm->mS[guildcase][bm->QofY])
+//	+ bm->mS[guildcase][bm->QofY];
+
 	loadFSB = bm->HowFar * (bm->mS[guildcase][bm->NextQofY][0] - bm->mS[guildcase][bm->QofY][0])
 		+ bm->mS[guildcase][bm->QofY][0];
 	loadFFDS = bm->HowFar * (bm->mS[guildcase][bm->NextQofY][1] - bm->mS[guildcase][bm->QofY][1])
 		+ bm->mS[guildcase][bm->QofY][1];
 
+	//loadImplicitMortality = loadImplicitMortality/86400.0;
+
 	loadFSB = loadFSB / 86400.0;
 	loadFFDS = loadFFDS / 86400.0;
 
 	/* Fluxes to implicit birds, mammals */
+//	SPtoImplicitMortality = loadImplicitMortality * Biom;
+
 	SPtoSB = loadFSB * Biom;
 	SPtoFDS = loadFFDS * Biom;
 
 	/* Returns from predators to detritus through sloppy eating, and other waste */
+	//ImplicitMortalitytoDR =
 	SBtoDR = FSBDR * SPtoSB;
 	FDStoDR = FFDDR * SPtoFDS;
 
@@ -875,8 +885,10 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 		guildcase, level_id, PB_DL, PB_DR, BB_DL, BB_DR, sDLscale, sDRscale, sDCscale, BO, BD, BC, MBsed, DLsed, DRsed, DCsed);
 	}
 
-	if(level_id == epi_id) do_level = 1;
-	else if((bm->current_layer != 0) || waterboundary) do_level = 1;
+	if(level_id == epi_id)
+		do_level = 1;
+	else if((bm->current_layer != 0) || waterboundary)
+		do_level = 1;
 
 	flag_sp = (int)(FunctGroupArray[guildcase].speciesParams[flag_id]);
 	active_sp = (int)(FunctGroupArray[guildcase].speciesParams[active_id]);

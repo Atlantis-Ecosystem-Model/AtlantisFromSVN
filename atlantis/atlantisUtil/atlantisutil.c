@@ -32,6 +32,19 @@
  Updated code to dynamically build the bm->dinfo array instead of
  reading in a blank file on start up.
 
+ 23-12-2008 Resized the following arrays:
+
+bm->mS = AllocInit3DArrayDouble(2, 4, bm->K_num_vert_sp, 0.0); to
+
+bm->mS = AllocInit2DArrayDouble(4, bm->K_num_vert_sp, 0.0); As the implicit
+mortality due to seabirds and fishing is now being combined into a single parameter.
+
+The age diet availability of invertebrates for consumption by vertebrates
+bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id, bm->K_num_cohorts, bm->K_num_vert_sp, 0.0); to:
+bm->pSPageeat = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+This means this array can be referenced by the groupCode instead of the AGE_PREY_id values.
+
+
  *********************************************************************/
 
 #include <stdio.h>
@@ -835,7 +848,7 @@ void set_up_vvdistrib(MSEBoxModel *bm) {
 				for (ij = 0; ij < bm->K_num_cohorts; ij++) {
 					if (bm->boxes[b].type != BOUNDARY) {
 
-						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1 / bm->boxes[b].nz;
+						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
 					} else {
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
 					}
@@ -848,7 +861,8 @@ void set_up_vvdistrib(MSEBoxModel *bm) {
 				if ((sp == CEPguild_id) || (sp == PWNguild_id) || (sp == ZLguild_id) || (sp == ZGguild_id)) {
 					for (ij = 0; ij < K_num_invageclass; ij++) {
 						if (bm->boxes[b].type != BOUNDARY) {
-							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1 / bm->boxes[b].nz;
+							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
+
 						} else {
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
 						}
@@ -882,7 +896,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Initialise MSEBoxModel arrays */
 
-	bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id, bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
+	bm->pSPageeat = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 	bm->pSPFCeat = AllocInit4DArrayDouble(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->pSPVERTeat = AllocInit4DArrayDouble(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->pFLEET = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
@@ -1439,6 +1453,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->FSPB);
 	free2d(bm->C_spVERT);
 	free2d(bm->mum_spVERT);
+	//free2d(bm->mS);
 	free3d(bm->mS);
 	free2d(bm->recruit_hdistrib);
 	free3d(bm->refuge_status);

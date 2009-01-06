@@ -737,16 +737,15 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 
 										/* Vertebrate prey - juvenile */
 										for(nid=0; nid<nvertsp; nid++){
-											step1 = min(1.0, bm->pSPVERTeat[sp][nid][chrtstage][SN_id] / (bm->refuge_status[nid][ij][0] + small));
+											step1 = min(1.0, bm->pSPVERTeat[sp][nid][chrtstage][juv_id] / (bm->refuge_status[nid][ij][0] + small));
 											VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
 
 										}
 										/* Vertebrate prey - adult */
 										for(nid=nvertsp; nid<2*nvertsp; nid++){
 											pid = nid - nvertsp;
-											step1 = min(1.0, bm->pSPVERTeat[sp][pid][chrtstage][1] / (bm->refuge_status[pid][ij][1] + small));
+											step1 = min(1.0, bm->pSPVERTeat[sp][pid][chrtstage][adult_id] / (bm->refuge_status[pid][ij][1] + small));
 											VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
-
 										}
 
 										/* Phytoplankton */
@@ -1608,7 +1607,7 @@ void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
 							amt = 0;
-				
+
 							if(sp!= BMLguild_id){
 								for(k=0; k<bm->boxes[ij].nz; k++){
 									amt += bm->boxes[ij].tr[k][pid];
@@ -1803,7 +1802,6 @@ void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 					*/
 
 					/** For animals in the water column do any vertical movement necessary **/
-					//if(n != BMLmove_id){
 					if(sp != BMLguild_id){
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){

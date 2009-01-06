@@ -9,6 +9,10 @@
 // Copyright: See COPYING file that comes with this distribution
 //
 //
+#include <libxml/xmlmemory.h>
+#include <libxml/parser.h>
+#include <libxml/xpath.h>
+
 
 #define numEcologyParams 25
 #define numEcologyStockParams 4
@@ -103,3 +107,20 @@ hash *addMigrateReturnStockCheck(MSEBoxModel *bm);
 
 void checkEcolHashTable(MSEBoxModel *bm, hash *hash_pt);
 
+
+
+/*
+ * The functions to read in the data from the input XML file.
+ */
+void ReadVERTFunction(MSEBoxModel *bm,  xmlDocPtr doc);
+void ReadVertebrateFoodAvail(MSEBoxModel *bm,  xmlDocPtr doc);
+void ReadInvertebrateFoodAvail(MSEBoxModel *bm,  xmlDocPtr doc);
+void ReadSesonalDistXML(MSEBoxModel *bm, xmlDocPtr doc);
+void ReadVertSpeciesXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, FPTYPE **array, int size, int checkType);
+void ReadVertSpeciesIntegerXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, int **array, int size, int checkType);
+void ReadVertSpeciesFirstXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, FPTYPE **array, int size, int checkType);
+void ReadAgeDietAvailXML(MSEBoxModel *bm, xmlDocPtr doc);
+void ReadClearanceRatesXML(MSEBoxModel *bm, xmlDocPtr doc);
+void ReadVertebrateGrowthRateXML(MSEBoxModel *bm, xmlDocPtr doc);
+void ReadMigrateIOBoxXML(MSEBoxModel *bm, xmlDocPtr doc);
+void ReadMigrateIOXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, int parameterIndex);
