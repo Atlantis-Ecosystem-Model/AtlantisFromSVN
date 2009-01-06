@@ -439,7 +439,6 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
         }
     }
 
-
     return;
 }
 
@@ -865,7 +864,7 @@ void writeSSB(FILE *fid, MSEBoxModel *bm)
  *
  *****************************************************************************/
 void OutputMortEst(MSEBoxModel *bm, FILE *llogfp)
-{
+{ 
 	static FILE *mortfp = NULL;
 
    /* Spawning stock biomass for vertebrates */
@@ -877,7 +876,6 @@ void OutputMortEst(MSEBoxModel *bm, FILE *llogfp)
 	return;
 
 }
-
 /**************************************************************************//**
  *
  *	\brief Routine to initialise the spawning stock files
@@ -987,4 +985,5 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
 
     return;
 }
+
 

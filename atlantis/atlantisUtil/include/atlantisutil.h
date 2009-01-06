@@ -330,6 +330,10 @@ typedef struct {
     FPTYPE preyEatenGlobal[3][3];
     FPTYPE grazeInfo;
 
+    FPTYPE nat_mort_est;
+    FPTYPE mort_iterations;
+    FPTYPE init_biomass;
+
 }ProcessProps;
 /**
  *	The structure that is used to store information about each functional group

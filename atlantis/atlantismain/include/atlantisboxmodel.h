@@ -3617,24 +3617,7 @@ typedef struct
 	double Invadedt;			/**< Number of days marking time between invading species spreading distribution snapshots */
 	double **InvadeArray;		/**< Array mapping invading species spread */
 
-
 	/*@}*/
-
-	/**@name
-	 * Size of fish eating invertebrates (needed here as required in ecology
-	 * and assessment libraries
-	 */
-	/*@{*/
-	//FPTYPE CEP_sn;				/**< Structural size equivalent for adult Cephalopods */
-	//FPTYPE jCEP_sn;				/**< Structural size equivalent for juvenile Cephalopods */
-	//FPTYPE ZG_sn;				/**< Structural size equivalent for gelatinous zooplankton */
-	//FPTYPE BMS_sn;				/**< Structural size equivalent for shallow macrozoobenthos */
-	//FPTYPE BML_sn;				/**< Structural size equivalent for megabenthos */
-	//FPTYPE BMD_sn;				/**< Structural size equivalent for deep macrozoobenthos */
-	//FPTYPE PWN_sn;				/**< Structural size equivalent for adult Prawns */
-	//FPTYPE jPWN_sn;				/**< Structural size equivalent for juvenile Prawns */
-	/*@}*/
-
 
 	FPTYPE temp_influence;	/** Temperature correction for recruitment  */
 
@@ -4289,6 +4272,11 @@ void    InvadingSpecies(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
 void    Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
 void	Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
 
+void    InvadingSpecies(MSEBoxModel *bm, double dt, FILE *llogfp);
+void    Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp);
+void	Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp);
+
+
 /* Warning and testing prototypes */
 void	boundary_check(MSEBoxModel *bm, FILE *llogfp);
 void    check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg);
@@ -4306,8 +4294,6 @@ void	Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 						  FPTYPE BO, FPTYPE BD, FPTYPE BC, FPTYPE MBsed,
 						  FPTYPE DLsed, FPTYPE DRsed, FPTYPE DCsed, FPTYPE *totSP,
 						  FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo, FPTYPE ***spSPinfo);
-
-
 
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPTYPE sp,
          FPTYPE C_sp, FPTYPE mum_sp, FPTYPE KL_sp, FPTYPE KU_sp,
@@ -4333,8 +4319,6 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 void    TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
 			int clayer, FPTYPE midpoint, int flagmodel, FPTYPE *ansH2Otemp, FILE *llogfp);
 void	TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp);
-
-
 
 void	Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp);
 void	Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp);

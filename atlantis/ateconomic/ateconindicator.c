@@ -469,6 +469,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	minrevenue = gvp - maxlease_cost - cost;		// When assume all leased fish paid for at most recent rate
 	bm->SUBFLEET_ECONprms[nf][ns][minrev_ind_id] = minrevenue;
 
+	/* Revenue per day */
 	bm->SUBFLEET_ECONprms[nf][ns][revenue_ind_id] = revenue / (bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] + small);
 
 	if(revenue < -1000000000.0){

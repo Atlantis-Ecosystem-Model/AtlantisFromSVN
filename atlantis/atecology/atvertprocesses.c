@@ -388,6 +388,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
       }
 
 
+
 	boxin = bm->current_box;
 
 	fish_available = 0.0;
@@ -1169,7 +1170,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 
         /* Print the diagnostic grazing information to the log file */
         printDiagnosticGrazing(bm, llogfp, guildcase, spGRAZEinfo);
-
 	}
 	/**/
 

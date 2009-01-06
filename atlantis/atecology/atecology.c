@@ -3846,6 +3846,7 @@ deposited here as sink quickly.
         bm->DebugFluxInfo[DCguild_id][gain_id] = bm->DetritusProd[sed_id][DCdet_id];
         bm->DebugFluxInfo[DCguild_id][loss_id] = bm->DetritusLost[sed_id][DCdet_id]
             + FunctGroupArray[DCguild_id].processProps[0].preyEaten[sed_id];
+
 /**
 Vertebrate fluxes
 **/
@@ -4159,13 +4160,13 @@ Diagnostic variables
         for(guild=bm->K_num_vert_sp; guild<bm->K_num_tot_sp; guild++){
 			fished_chrt = (FunctGroupArray[guild].numCohorts/2);
 
-			/* For use in pseudo M estimate */
+            /* For use in pseudo M estimate */
 			for(hab = wc_id; hab <= epi_id; hab++){
-				bm->calcMnum[guild][expect_id] += FunctGroupArray[guild].processProps[0].preyEaten[hab]  * sec_in_tsz;
+            	bm->calcMnum[guild][expect_id] += FunctGroupArray[guild].processProps[0].preyEaten[hab]  * sec_in_tsz;
 			}
 			bm->calcMnum[guild][expect_id] += FunctGroupArray[guild].processProps[fished_chrt].mortality * sec_in_tsz;
-
 		}
+
 	}
 
 /**

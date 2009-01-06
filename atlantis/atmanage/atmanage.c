@@ -179,6 +179,8 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 						}
 						localcell_vol *= bm->boxes[ij].area;
 
+						bm->TempCPUE[ij][nf] += ((bm->boxes[ij].fishstat[catid] / (localcell_vol + small)) / record_period) / (bm->OldEffort[ij][nf] + small);
+
 						//step1_cpue += ((bm->boxes[ij].fishstat[catid] / (localcell_vol + small)) / record_period);
 						step1_cpue += bm->LastCatch[sp][nf][ij];
 
@@ -601,6 +603,7 @@ FPTYPE TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 				basketCatch = bm->TotCumCatch[sp][fishery_id];
 				/* All other groups */
 				nstock = (int)(FunctGroupArray[sp].speciesParams[basket_size_id]);
+
 				for(nreg=0; nreg<nstock; nreg++){
 					co_basket_sp = bm->sp_basket[sp][nreg];
 					/* Don't try and do anything for groups that aren't fished

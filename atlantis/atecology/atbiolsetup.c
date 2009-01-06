@@ -4366,7 +4366,6 @@ void allocatePoprations(MSEBoxModel *bm)
 	}
 }
 
-
 /**************************************************************************//**
  *	This function is called to allocate and setup invading species related arrays.
  *

@@ -48,6 +48,7 @@ void initialiseLinkModule(MSEBoxModel *bm)
 	bm->eweLinkModule->ImportArray = (LinkTransportStruct *)malloc(sizeof(LinkTransportStruct) * bm->eweLinkModule->convertPRMS.ingroup);
 	bm->eweLinkModule->ExportArray = (LinkTransportStruct *)malloc(sizeof(LinkTransportStruct) * bm->eweLinkModule->convertPRMS.outgroup);
 
+
 	for(group=0; group<bm->eweLinkModule->convertPRMS.ingroup; group++){
 		bm->eweLinkModule->ImportArray[group].values = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
 		bm->eweLinkModule->ExportArray[group].values = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
@@ -159,6 +160,7 @@ void LoadCoversionParameters(MSEBoxModel *bm)
 	}
 
 	/* Set up Export and Import arrays */
+
 	//ExportName = define array here and then load in the names
 	/* The ararys are already initialised when they are allocated in initialiseLinkModule*/
 	for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){

@@ -152,6 +152,7 @@ FPTYPE Nutrient_Lim(int nut_case, int micro_case, FPTYPE amt_din, FPTYPE amt_si,
  *****************************************************************************/
 FPTYPE Light_Lim(int light_case, FPTYPE amt_irr, FPTYPE KI_sp, FPTYPE opt_irr)
 {
+
 	FPTYPE hI = 0;
 	switch(light_case)
 	{
@@ -292,7 +293,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 			flagcase, displayGuild ,cohort, sp,C_sp,mum_sp,KL_sp,KU_sp,vl_sp, ht_sp,E1_sp, E2_sp, EDL_sp,
 			EDR_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now , chrt_mat);
 	}
-
 	/* Initialise grazing terms and determine available biomass of each prey item */
 	living_prey = 0.0;
 	living_prey_sq = 0.0;
@@ -306,6 +306,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 			/* Adjust biomass down according to proportion of the population currently spawning */
 			sp *= (1.0 - chrt_mat);
 		} else if(chrt_mat == 1.0){
+
 			for(i = 0; i < bm->K_num_tot_sp; i++){
 				spGRAZEinfo[i][wc_id] = 0.0;
 				spGRAZEinfo[i][sed_id] = 0.0;
@@ -598,6 +599,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
     graze_live += spGRAZEinfo[availfish_id][wc_id];
     graze_live += spGRAZEinfo[availcatch_id][wc_id];
 
+
 	/**/
 	if(!(_finite(graze_live))){
         for(i = 0; i < bm->K_num_tot_sp; i++){
@@ -648,6 +650,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 
 	  if(guild == CEPguild_id && cohort == juv_id)
 		displayGuild = jCEPguild_id;
+
 
 	 if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 		fprintf(llogfp, "Invert_Activities, sp_id = %d, sp = %.20e, E_SP = %.20e, EDL_SP = %.20e, EDR_SP = %.20e, bact_DL = %.20e, bact_DR = %.20e, sedbact_DL = %.20e, sedbact_DR = %.20e, PB_scale = %.20e, BB_scale = %.20e, mL_other = %.20e, SPgrazeLive = %.20e, FDL_SP = %.20e, DL = %.20e, DR = %.20e, DLsed = %.20e, DRsed = %.20e\n\n ",
@@ -761,6 +764,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 						int macro_producer, FPTYPE sp, FPTYPE DIN, FPTYPE NH, FPTYPE NO,
 						FPTYPE Si, FPTYPE Fe, FPTYPE IRR, FPTYPE E_sp,
 						FPTYPE mL_other, FPTYPE SPmax, FPTYPE area_hab)
+
 {
 	FPTYPE hN_sp = 0, hI_sp = 0, sp_grow = 0, scale_uptake = 0, uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0;
 	FPTYPE mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
@@ -1555,8 +1559,6 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcNstart[sp][expect_id] = biomass;
 		}
 	}
-
-
 	return;
 }
 
