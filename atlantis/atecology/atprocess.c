@@ -310,9 +310,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 					prey_avail = bm->pSPageeat[sp_id][cohort][pid];
 			}
 
-
-			fprintf(llogfp, "prey_avail = %f\n", prey_avail);
-
 			/* determine biomass available */
 			prey_eat = spPREYinfo[i] * prey_avail * prey_active;
 			EATINGinfo[i] = prey_eat;

@@ -88,6 +88,10 @@
 					instead of a final assignment after all boxes) and also needed to move the
 					intialisation of avgsn etc accordingly
 
+				29-01-2009 Bec Gorton
+					Changed the storage of migrators in box0 to not stomp on the seabird biomass.
+					Still not sur eif this is working correctly.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -1465,13 +1469,6 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 								init_stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
 
-								/*if(den == 784)
-								{
-									fprintf(llogfp, "totden[%d][%d] = %f\n", sp, n, totden[sp][n]);
-									fprintf(llogfp, "newden[%d][%d][%d][%d] = %f\n", sp, n, k, ij , newden[sp][n][k][ij]);
-
-								}*/
-
 								bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den];
 								spt = bm->SPtoCATid[sp];
 								bm->targetspbiom[spt][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
@@ -1494,40 +1491,41 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						/* If assuming migrants just emerge into the model domain at the correct size */
 						if(!bm->flagavgmig && spupdatemig){
-							for(b=0; b<bm->K_num_cohorts; b++){
-								avgsn = 0;
-								avgrn = 0;
-								for(i=0; i<3; i++){
-									Migration[sp][i][b][SN_id] = KMIGa_i[sp][b][SN_id];
-									Migration[sp][i][b][RN_id] = KMIGa_i[sp][b][RN_id];
-								}
-								for(i=0; i<3; i++){
-									if(Migration[sp][i][b][DEN_id] > 0){
-										avgsn = Migration[spmig][0][n][SN_id];
-										avgrn = Migration[spmig][0][n][RN_id];
-										break;
-									}
-								}
-								/*
-								if(do_debug2){
-									fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
-										bm->spNAME[sp], b, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id]);
-								}
-								*/
+							avgsn = 0;
+							avgrn = 0;
+							for(i=0; i<3; i++){
+								Migration[sp][i][n][SN_id] = KMIGa_i[sp][n][SN_id];
+								Migration[sp][i][n][RN_id] = KMIGa_i[sp][n][RN_id];
 							}
+							for(i=0; i<3; i++){
+								if(Migration[sp][i][n][DEN_id] > 0){
+									avgsn = Migration[spmig][0][n][SN_id];
+									avgrn = Migration[spmig][0][n][RN_id];
+									break;
+								}
+							}
+							/*
+							if(do_debug2){
+								fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
+									bm->spNAME[sp], b, KMIGa_i[sp][n][SN_id], KMIGa_i[sp][n][RN_id]);
+							}
+							*/
 						}
-
-						/* Store migrants in box 0 so can look at it in netcdf output file
+						/* Store migrants in box 0 layer 0 so can look at it in netcdf output file
 						- initialised above and then give average values for size and total numbers */
-						bm->boxes[0].tr[k][sn] = avgsn;
-						bm->boxes[0].tr[k][rn] = avgrn;
-						bm->boxes[0].tr[k][den] += finalmig;
+						sn = FunctGroupArray[sp].structNTracers[n];
+						rn = FunctGroupArray[sp].resNTracers[n];
+						den = FunctGroupArray[sp].NumsTracers[n];
+
+						bm->boxes[0].tr[0][sn] = avgsn;
+						bm->boxes[0].tr[0][rn] = avgrn;
+						bm->boxes[0].tr[0][den] += finalmig;
 
 						/*
-						if(do_debug2){
-							fprintf(llogfp,"Time: %e setting %s-%d-mig sn = %e, rn = %e, den = %e\n",
+						//if(do_debug2){
+							fprintf(llogfp,"Time: %e setting %s-%d-mig sn = %e, rn = %e, finalmig = %e\n",
 								bm->dayt, bm->spNAME[sp], n, avgsn, avgrn, finalmig);
-						}
+						//}
 						*/
 					}
 				}
