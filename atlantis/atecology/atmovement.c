@@ -90,6 +90,8 @@
 
 				29-01-2009 Bec Gorton
 
+					Changed the storgage of migrators in box0 - hopefully this is fixed now.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
