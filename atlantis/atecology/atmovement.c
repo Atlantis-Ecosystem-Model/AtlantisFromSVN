@@ -89,8 +89,6 @@
 					intialisation of avgsn etc accordingly
 
 				29-01-2009 Bec Gorton
-					Changed the storage of migrators in box0 to not stomp on the seabird biomass.
-					Still not sur eif this is working correctly.
 
 ************************************************************************************
 
