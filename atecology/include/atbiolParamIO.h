@@ -1,17 +1,18 @@
-//
-// C++ Interface: atecologyInputConvert
-//
-// Description:
-//
-//
-// Author: Bec Gorton,,,, <gor171@C000445-HF-LIN>, (C) 2008
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+/**
+ *
+ * Revisions:
+ * 03-02-2009 Bec Gorton
+ * Simplified the species parameters code. The number of species parameters read in is now defined in
+ * the atlantisboxmodel.h header file
+ *
+ *
+ *
+ *
+ *
+ *
+ */
 
-#define numEcologyParams 25
-#define numEcologyStockParams 4
+
 TagParamStruct *EcologyParamStructArray;
 
 typedef struct
@@ -20,9 +21,8 @@ typedef struct
     int         paramID;
 }  SpeciesParamStruct;
 
+extern SpeciesParamStruct speciesParamStructArray[numSpeciesParams];
 
-extern SpeciesParamStruct speciesParamStructArray[79];
-extern int numSpeciesParams;
 
 void ecol_setUpTagStruct(void);
 
