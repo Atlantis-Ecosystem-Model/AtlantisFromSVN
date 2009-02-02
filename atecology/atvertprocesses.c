@@ -121,6 +121,9 @@
                 Changing the code within and called by BioProcess to use the temporary data
                 stores in the EcologyModule instead of Pool and NetFLUX.
 
+                03-02-2009 Bec Gorton
+                Added additional debugging messages in Vert_mortality.
+
 ***************************************************************************************
 
 Table 1. Summary of Model State Variables.
@@ -445,7 +448,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 							/**/
 							assert((_finite(fish_available)));
 
-							if(!(_finite(fish_available)) || (guildcase == 5 && bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
+							if(!(_finite(fish_available)) || (guildcase == 50 && bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
 								fprintf(llogfp,"pred: %s, availfish: %e (%e), chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %e, preyRN: %e, preyDEN: %e, preyBiom: %e\n",
 									bm->spNAME[guildcase], fish_available, initavailfish, chrtstage, bm->spNAME[prey], preychrt, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num)));
 								fprintf(llogfp,"(%s-%d vs %s-%d) bm->pSPVERTeat[%d][%d][%d][%d]: %e, eatthis: %e, step1: %e (%e), pSTOCK[%d][%d][%d]: %e, refuge_status[%d][%d][%d]: %e\n",
@@ -549,7 +552,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 						step1 = grazedfish * ratio * bm->cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id] + small_num);
 
 						bm->VERT_PREYeaten[prey][preychrt] += step1;
-						bm->calcMnumPerPred[prey][guildcase][current_id] += step1;  
+						bm->calcMnumPerPred[prey][guildcase][current_id] += step1;
 
 						/**/
 						if(!(_finite(bm->VERT_PREYeaten[prey][preychrt]))){
@@ -789,6 +792,7 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	loadFFDS = bm->HowFar * (bm->mS[guildcase][bm->NextQofY][1] - bm->mS[guildcase][bm->QofY][1])
 		+ bm->mS[guildcase][bm->QofY][1];
 
+
 	loadFSB = loadFSB / 86400.0;
 	loadFFDS = loadFFDS / 86400.0;
 
@@ -825,6 +829,18 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 		fprintf(llogfp, "time: %e, sp: %d, nat_mort (st: %e, mL: %e, mQ: %e): %e, pred_mort: %e\n",
 			bm->dayt, guildcase, starving* nums, mL*nums, mQ*nums*nums, nat_mort, pred_mort);
 	*/
+
+	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(llogfp, "Vert_mortality outcomes: guildcase = %d, chrt = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e\n",
+			guildcase,
+			chrt,
+			mL,
+			mQ,
+			pred_mort,
+			nat_mort,
+			*mort);
+	}
+
 	return;
 
 }
@@ -1018,6 +1034,16 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	catcheater = (int)(bm->SP_prms[guildcase][catcheater_id]);
 	sp_feed_while_spawn = (int)(bm->SP_prms[guildcase][feed_while_spawn_id]);
 	sp_spawn_now = (int)(bm->SP_prms[guildcase][spawn_now_id]);
+
+	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(llogfp, "Vertebrate_Activities: guildcase = %d, chrt = %d, C_sp = %e, mum_sp = %e, sp_spawn_now = %d\n",
+			guildcase,
+			chrt,
+			C_sp,
+			mum_sp,
+			sp_spawn_now);
+	}
+
 
 	if(sp_spawn_now)
 		sp_mat_pcnt = bm->FSPB[guildcase][chrt];
