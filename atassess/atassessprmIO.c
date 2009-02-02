@@ -112,6 +112,8 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
 
 	if(bm->minfreq < bm->tassessinc)
 		bm->minfreq = bm->tassessinc;
+	if(bm->minfreq > bm->tassessinc)
+		bm->minfreq = bm->tassessinc;
 
 	/* Maximum patchy sampling record increment */
     readkeyprm_d(fp,"maxfreq",&bm->maxfreq);
