@@ -257,7 +257,7 @@ void  Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN
 void  Partition_wgt(int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp);
 void  Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
 void  Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
-void  UpdateMortEsts(MSEBoxModel *bm, double dtsz);
+void  UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp);
 void  Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
 void  Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info,
 							   double cdepth, FILE *llogfp);
@@ -267,7 +267,7 @@ void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double
 
 /* Record output prototypes */
 void  writeMort(FILE *fid, MSEBoxModel *bm);
-void  writeMortPerPred(FILE *fid, MSEBoxModel *bm);
+void  writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void  writeSSB(FILE *fid, MSEBoxModel *bm);
 void  Write_VirginBiom(MSEBoxModel *bm);
 void  writeVBioms(FILE *fid, MSEBoxModel *bm);
