@@ -21,7 +21,7 @@ typedef struct
 }  SpeciesParamStruct;
 
 
-extern SpeciesParamStruct speciesParamStructArray[75];
+extern SpeciesParamStruct speciesParamStructArray[79];
 extern int numSpeciesParams;
 
 void ecol_setUpTagStruct(void);
