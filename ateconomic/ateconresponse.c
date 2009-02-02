@@ -823,10 +823,10 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 	} else
 		do_debug_base = 0;
 
-	if(verbose > 1)
+	if(verbose > 1){
 		printf("Allocating catch to subfleets\n");
-
-	fprintf(llogfp,"Time: %e allocating catch to subfleets\n", bm->dayt);
+		fprintf(llogfp,"Time: %e allocating catch to subfleets\n", bm->dayt);
+	}
 
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
