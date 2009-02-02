@@ -241,8 +241,8 @@ void Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FI
 
 	/* Normalise resulting distributions and determine desired size/age classes (for high grading) */
 	for(ij=bm->K_num_cohorts-1; ij>=0; ij--){
-		bm->CatchTS_agedistrib[fishery_id][sp][ij] /= (sumtotc + small);
-		bm->DiscardTS_agedistrib[fishery_id][sp][ij] /= (sumtotd + small);
+		bm->CatchTS_agedistrib[fishery_id][sp][ij] /= (sumtotc + small_num);
+		bm->DiscardTS_agedistrib[fishery_id][sp][ij] /= (sumtotd + small_num);
 
 		/* Do the for loop in descending order so last entry in desired_chrt_id is smallest acceptable */
 		if(bm->CatchTS_agedistrib[fishery_id][sp][ij] > bm->highgrade_thresh){
