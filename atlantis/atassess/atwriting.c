@@ -241,7 +241,7 @@ void writeStockNums(FILE *fid, MSEBoxModel *bm, int ij, int id)
 
 		/* Write Info */
 		if(bm->flagareacorrect)
-			area_correct = (zonearea[z] / (1000.0*1000.0)) + small;			/* So can get output per km2 from m2 total areas*/
+			area_correct = (zonearea[z] / (1000.0*1000.0)) + small_num;			/* So can get output per km2 from m2 total areas*/
 		else
 			area_correct = 1.0;
 
@@ -690,7 +690,7 @@ void writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id)
 
 		/* Write Info */
 		if(bm->flagareacorrect)
-			area_correct = (zonearea[z] / (1000.0*1000.0)) + small;			/* So can get output per km2 from m2 total areas*/
+			area_correct = (zonearea[z] / (1000.0*1000.0)) + small_num;			/* So can get output per km2 from m2 total areas*/
 		else
 			area_correct = 1.0;
 
@@ -768,7 +768,7 @@ void writeCatchs(FILE *fid, MSEBoxModel *bm, int ij, int id)
 			for(j=0; j<3; j++){
 				fprintf(fid,"%.8g ",invstockinfo[j][sp][z][id]);
 			}
-			fprintf(fid,"%.8g ",invstockinfo[0][sp][z][id]/(invstockinfo[1][sp][z][id] + small));
+			fprintf(fid,"%.8g ",invstockinfo[0][sp][z][id]/(invstockinfo[1][sp][z][id] + small_num));
 		}
 
 		/* New line */
