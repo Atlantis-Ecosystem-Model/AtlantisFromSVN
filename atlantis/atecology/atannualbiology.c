@@ -30,6 +30,11 @@
 				Changed all references from bm->VERTind to the tracer arrays associated with
 				each functional group.
 
+				16-01-2009 Bec Gorton
+				Added code to check the flagrandom flag in the invertegrate
+				migration date code. Previously this was not checked and a random
+				value was always added.
+
 
 **************************************************************************/
 
@@ -133,7 +138,6 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 				fprintf(llogfp,"%s StartDay: %d, SpawnNow: %d, RecTime: %d, VarTime: %d\n",
 					bm->spNAME[sp], StartDay[sp], Spawn_Now[sp], Recruit_Time_sp, VarTime2);
 			}
-
 			if( StartDay[sp] < Spawn_Now[sp] )
 				StartDay[sp] = Spawn_Now[sp];
 
@@ -462,6 +466,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 
 						/* Timing of migration out of model domain */
 						mig_window = (int)floor(ROUNDGUARD + (min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0))));
+
 						if(bm->flagrandom){
 							temp3 = drandom(-mig_window, mig_window);
 							if( temp3 < 0.0 )
@@ -499,7 +504,8 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 							MigrateBack[i][cohort][spmig] = sp_Migrate_Return;
 						}
 
-						if(do_debug && (sp == bm->which_check)){
+						if((do_debug && (sp == bm->which_check)) ||
+									(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
 							fprintf(llogfp, "sp: %s-%d, MigrateAway%d: %d, MigrateBack%d: %d (migwindow%d: %d, VarTime3: %d, sp_Migrate%d_Time: %d, VarTime4: %d, sp_Migrate%d_Return: %d)\n",
 								bm->spNAME[spmig], cohort, i, MigrateAway[i][cohort][spmig], i, MigrateBack[i][cohort][spmig], i, mig_window, VarTime3, i, sp_Migrate_Time, VarTime4, i, sp_Migrate_Return);
 						}
@@ -514,22 +520,23 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 
 	/* Invertebrate spawning and aging dates */
 	for(sp=0; sp<K_num_inv_aging; sp++){
-		for(i=0; i<bm->K_num_invcohorts; i++){
+		for(cohort=0; cohort<bm->K_num_invcohorts; cohort++){
 
 			/* Get base parameter values */
 			switch(sp){
 			case CEPspawn_id: /* Cephalopods */
-				Time_Age_sp = (int)(Time_Age_CEPi[i]);
-				Time_Spawn_sp = (int)(Time_Spawn_CEPi[i]);
+				Time_Age_sp = (int)(Time_Age_CEPi[cohort]);
+				Time_Spawn_sp = (int)(Time_Spawn_CEPi[cohort]);
 				break;
 			case PWNspawn_id: /* Prawns */
-				Time_Age_sp = (int)(Time_Age_PWNi[i]);
-				Time_Spawn_sp = (int)(Time_Spawn_PWNi[i]);
+				Time_Age_sp = (int)(Time_Age_PWNi[cohort]);
+				Time_Spawn_sp = (int)(Time_Spawn_PWNi[cohort]);
 				break;
 			default:
 				quit("CEP and PWN are the only invertebrates that spawn explicitly thus far - how did it get here?\n");
 				break;
 			}
+
 
 			temp1 = drandom(-14.0, 14.0);
 			if( temp1 < 0.0 )
@@ -537,24 +544,24 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 			else
 				VarTime1 = (int)(floor(temp1 + 0.5));
 
-			Inv_Spawn_Now[sp][i] = Time_Spawn_sp + VarTime1;
-			if( Inv_Spawn_Now[sp][i] <= 2 )
-				Inv_Spawn_Now[sp][i] = 2;
-			else if( Inv_Spawn_Now[sp][i] >= 364 )
-				Inv_Spawn_Now[sp][i] = 363;
+			Inv_Spawn_Now[sp][cohort] = Time_Spawn_sp + VarTime1;
+			if( Inv_Spawn_Now[sp][cohort] <= 2 )
+				Inv_Spawn_Now[sp][cohort] = 2;
+			else if( Inv_Spawn_Now[sp][cohort] >= 364 )
+				Inv_Spawn_Now[sp][cohort] = 363;
 
 			/* Use same random variation so "simultaneous" aging and spawning
 			don't get out of step (which is a problem for biomass pool groups */
-			Inv_Age_Now[sp][i] = Time_Age_sp + VarTime1;
-			if( Inv_Age_Now[sp][i] <= 2 )
-				Inv_Age_Now[sp][i] = 2;
-			else if( Inv_Age_Now[sp][i] >= 364 )
-				Inv_Age_Now[sp][i] = 363;
+			Inv_Age_Now[sp][cohort] = Time_Age_sp + VarTime1;
+			if( Inv_Age_Now[sp][cohort] <= 2 )
+				Inv_Age_Now[sp][cohort] = 2;
+			else if( Inv_Age_Now[sp][cohort] >= 364 )
+				Inv_Age_Now[sp][cohort] = 363;
 
 			/* Migration out of the model domain */
 			switch(sp){
 			case CEPspawn_id: /* Cephalopods */
-				if(!i){
+				if(!cohort){
 					spmig = CEPguild_id;
 					spinv = jCEPguild_id;
 				} else {
@@ -564,7 +571,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 				break;
 			case PWNspawn_id: /* Prawns */
 				spmig = PWNguild_id;
-				if(!i){
+				if(!cohort){
 					spinv = jPWNguild_id;
 				} else {
 					spinv = PWNguild_id;
@@ -583,23 +590,31 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 			if((int)(bm->SP_prms[spinv][num_migrate_id] == 1))
 				migrate_sp = 1;
 
-			sp_Migrate_Time = (int)(MigrateIO[spmig][i][0][Time_id]);
-			sp_Migrate_Return = (int)(MigrateIO[spmig][i][0][Return_id]);
+			sp_Migrate_Time = (int)(MigrateIO[spmig][cohort][0][Time_id]);
+			sp_Migrate_Return = (int)(MigrateIO[spmig][cohort][0][Return_id]);
 
 			if(migrate_sp){
 				mig_window = (int)floor(ROUNDGUARD + (min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0))));
-				temp3 = drandom(-mig_window, mig_window);
-				if( temp3 < 0.0 )
-					VarTime3 = (int)(ceil(temp3 - 0.5));
-				else
-					VarTime3 = (int)(floor(temp3 + 0.5));
-				MigrateAway[0][cohort][spmig] = sp_Migrate_Time + VarTime3;
 
-				temp4 = drandom(-mig_window, mig_window);
-				if( temp4 < 0.0 )
-					VarTime4 = (int)(ceil(temp4 - 0.5));
-				else
-					VarTime4 = (int)(floor(temp4 + 0.5));
+				if(bm->flagrandom){
+					temp3 = drandom(-mig_window, mig_window);
+					if( temp3 < 0.0 )
+						VarTime3 = (int)(ceil(temp3 - 0.5));
+					else
+						VarTime3 = (int)(floor(temp3 + 0.5));
+
+					temp4 = drandom(-mig_window, mig_window);
+					if( temp4 < 0.0 )
+						VarTime4 = (int)(ceil(temp4 - 0.5));
+					else
+						VarTime4 = (int)(floor(temp4 + 0.5));
+				}
+				else{
+					VarTime3 = 0;
+					VarTime4 = 0.;
+				}
+
+				MigrateAway[0][cohort][spmig] = sp_Migrate_Time + VarTime3;
 				MigrateBack[0][cohort][spmig] = sp_Migrate_Return + VarTime4;
 
 				if(MigrateAway[0][cohort][spmig] > 364)
@@ -610,7 +625,14 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 					MigrateAway[0][cohort][spmig] = 1;
 				if(MigrateBack[0][cohort][spmig] < 1)
 					MigrateBack[0][cohort][spmig] = 1;
+
+				if((do_debug && (spmig == bm->which_check)) ||
+					(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
+						fprintf(llogfp, "sp: %s-%d, MigrateAway%d: %d, MigrateBack%d: %d (migwindow%d: %d, VarTime3: %d, sp_Migrate%d_Time: %d, VarTime4: %d, sp_Migrate%d_Return: %d)\n",
+						bm->spNAME[spmig], cohort, 0, MigrateAway[0][cohort][spmig], 0, MigrateBack[0][cohort][spmig], 0, mig_window, VarTime3, 0, sp_Migrate_Time, VarTime4, 0, sp_Migrate_Return);
+				}
 			}
+
 		}
 	}
 
@@ -646,18 +668,26 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 
 		if(migrate_sp){
 			mig_window = (int)floor(ROUNDGUARD + (min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0))));
-			temp3 = drandom(-mig_window, mig_window);
-			if( temp3 < 0.0 )
-				VarTime3 = (int)(ceil(temp3 - 0.5));
-			else
-				VarTime3 = (int)(floor(temp3 + 0.5));
-			MigrateAway[0][0][spmig] = sp_Migrate_Time + VarTime3;
 
-			temp4 = drandom(-mig_window, mig_window);
-			if( temp4 < 0.0 )
-				VarTime4 = (int)(ceil(temp4 - 0.5));
-			else
-				VarTime4 = (int)(floor(temp4 + 0.5));
+			if(bm->flagrandom){
+				temp3 = drandom(-mig_window, mig_window);
+				if( temp3 < 0.0 )
+					VarTime3 = (int)(ceil(temp3 - 0.5));
+				else
+					VarTime3 = (int)(floor(temp3 + 0.5));
+
+				temp4 = drandom(-mig_window, mig_window);
+				if( temp4 < 0.0 )
+					VarTime4 = (int)(ceil(temp4 - 0.5));
+				else
+					VarTime4 = (int)(floor(temp4 + 0.5));
+			}
+			else{
+				VarTime3 = 0;
+				VarTime4 = 0.;
+			}
+
+			MigrateAway[0][0][spmig] = sp_Migrate_Time + VarTime3;
 			MigrateBack[0][0][spmig] = sp_Migrate_Return + VarTime4;
 
 			if(MigrateAway[0][0][spmig] > 364)
@@ -668,6 +698,12 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 				MigrateAway[0][0][spmig] = 1;
 			if(MigrateBack[0][0][spmig] < 1)
 				MigrateBack[0][0][spmig] = 1;
+
+			if((do_debug && (sp == bm->which_check)) ||
+					(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
+				fprintf(llogfp, "sp: %s-%d, MigrateAway%d: %d, MigrateBack%d: %d (migwindow%d: %d, VarTime3: %d, sp_Migrate%d_Time: %d, VarTime4: %d, sp_Migrate%d_Return: %d)\n",
+				bm->spNAME[spmig], 0, 0, MigrateAway[0][0][spmig], 0, MigrateBack[0][0][spmig], 0, mig_window, VarTime3, 0, sp_Migrate_Time, VarTime4, 0, sp_Migrate_Return);
+			}
 		}
 	}
 	first_year = 0;
