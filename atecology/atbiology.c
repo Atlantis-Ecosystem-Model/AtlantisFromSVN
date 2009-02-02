@@ -97,6 +97,10 @@
                 Changing the code within and called by BioProcess to use the temporary data
                 stores in the EcologyModule instead of Pool and NetFLUX.
 
+				02-02-2009 Beth Fulton
+				Changed the getTimeChange to try to fix the issue of not showing the
+				epibenthic or sediment tracer issues.
+				Also change the small value to now be called small_num.
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -348,7 +352,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 		if(!wcLayerThick){
 			fprintf(llogfp,"WARNING box %d layer %d has water depth of %e\n",
 				bm->current_box, bm->current_layer, wcLayerThick);
-			wcLayerThick += small;
+			wcLayerThick += small_num;
 		}
 
 		/* If need be determine depth specific biological parameters */
@@ -502,13 +506,13 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 		if(!wcLayerThick){
 			fprintf(llogfp,"WARNING box %d layer %d has water depth of %e\n",
 				bm->current_box, bm->current_layer, wcLayerThick);
-			wcLayerThick += small;
+			wcLayerThick += small_num;
 		}
 
 		if(!smLayerThick){
 			fprintf(llogfp,"WARNING box %d layer %d has sediment depth of %e\n",
 				bm->current_box, bm->current_layer, smLayerThick);
-			smLayerThick += small;
+			smLayerThick += small_num;
 		}
 
 		/* Run Adaptive Difference Method */
@@ -544,7 +548,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 
 	/* Calculate new detrital depth */
 	bm->boxes[bm->current_box].sm.detdepth = bm->boxes[bm->current_box].sm.detdepth +
-		Enviro_turb*BioturbEnh/DRdepth*( 1.0 - exp(-K_TUR_DEP/(DRdepth + small)) );
+		Enviro_turb*BioturbEnh/DRdepth*( 1.0 - exp(-K_TUR_DEP/(DRdepth + small_num)) );
 
 	return;
 }
@@ -560,9 +564,9 @@ void getMaxChange(MSEBoxModel *bm, double *tracerArray, double *fluxArray, int n
 	for (ij = 0; ij< numVariables; ij++) {
 
         /* List fluxs and pools of every variable */
-        if( bm->ecotest == 5 )
-            printf("ij: %d, Netflux for %s is %e and local pool is %e\n", ij, Varname[ij + offset].name, fluxArray[ij],
-                    tracerArray[ij]);
+        if(bm->ecotest == 5)
+			fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n",
+				bm->current_box, bm->current_layer, it_count, ij, Varname[ij + offset].name, fluxArray[ij], tracerArray[ij]);
 
         /* Find the most unstable variable and its maximum change rate */
         if ( ( Tolflag[ij + offset] == 1 ) && ( tracerArray[ij] > 0.01) )
@@ -599,6 +603,7 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 	double del, max_del;
 	double old_time_left;
 	int ind_unstable_var;
+	int offset_int;
 
 	/* Check integration results */
     del = RelTol/ *dtsz;
@@ -611,6 +616,7 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 	if(doWC == TRUE){
 		/* Get the max change in the tracer variables */
 		getMaxChange(bm, bm->atEcologyModule->localTracer, bm->atEcologyModule->tracerFlux, bm->ntracer, 0, del, &maxTracer_del, &tracer_ind_unstable_var, llogfp);
+		offset_int = 0;
 		if(maxTracer_del > max_del){
 			max_del = maxTracer_del;
 			ind_unstable_var = tracer_ind_unstable_var;
@@ -621,6 +627,7 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 	if(doSed == TRUE){
 		/* Get the max change in the sediment variables */
 		getMaxChange(bm, bm->atEcologyModule->localSed, bm->atEcologyModule->sedFlux, bm->ntracer, bm->ntracer, del, &maxSed_del, &sed_ind_unstable_var, llogfp);
+		offset_int = bm->ntracer;
 		if(maxSed_del > max_del){
 			max_del = maxSed_del;
 			ind_unstable_var = sed_ind_unstable_var;
@@ -632,6 +639,7 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 	if(doEpi == TRUE){
 		/* Get the max change in the epibenthic variables */
 		getMaxChange(bm, bm->atEcologyModule->localEpi, bm->atEcologyModule->epiFlux, bm->nepi, 2* bm->ntracer, del, &maxEpi_del, &epi_ind_unstable_var, llogfp);
+		offset_int = 2 * bm->ntracer;
 		if(maxEpi_del > max_del){
 			max_del = maxEpi_del;
 			ind_unstable_var = epi_ind_unstable_var;
@@ -648,12 +656,11 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
     if (*dtsz < 0.1) {
         fprintf(llogfp,"Time step size %e (seconds) is too small.\n", *dtsz);
 
-        fprintf(llogfp,"The UNstable vari. %d is %s, its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
-            ind_unstable_var, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
+		fprintf(llogfp,"Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
+            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+offset_int].name, offset_int, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
 
-
-		printf("The UNstable vari. %d is %s, its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
-            ind_unstable_var, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
+		printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
+            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+offset_int].name, offset_int, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
 
 		fflush(llogfp);
         Textfile_Dump(bm, llogfp);
@@ -998,7 +1005,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
             fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
 
 		/** Update mortality estimates */
-		UpdateMortEsts(bm, dtsz);
+		UpdateMortEsts(bm, dtsz, llogfp);
 
         /** Dynamic variable integration **/
 		switch(flagModel){
@@ -1042,7 +1049,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
  *
  *****************************************************************************/
 
-void UpdateMortEsts(MSEBoxModel *bm, double dtsz)
+void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 {
 	int prey = 0, pred = 0;
 
@@ -1075,5 +1082,13 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz)
 			}
 		}
 	}
+
+	/*
+	fprintf(llogfp,"Time: %e ", bm->dayt);
+	for(pred=0; pred<bm->K_num_tot_sp; pred++){
+		fprintf(llogfp,"%e ", bm->calcMnumPerPred[PLguild_id][pred][expect_id]);
+	}
+	fprintf(llogfp,"\n");
+	*/
 	return;
 }
