@@ -36,7 +36,7 @@
                     02-02-2009 Bec Gorton
                     Moved the freeing of the economic arrays in the bm structure into the freeEconomic
 					function in this file instead of them being freed in the shutdownmodel function. This
-					means that we can check to see if the conomic module is on - if not these
+					means that we can check to see if the economic module is on - if not these
 					arrays should not be freed.
 					Also added checks before calling freeassess and freeeconomic so these are
 					only called if these modules are on in the model.
