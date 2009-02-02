@@ -11,6 +11,10 @@
 		amount grazed to the current calcMnumPerPred value.
 		Also change the variable called small to small_num.
 
+		03-02-2009 Bec Gorton
+		Added debugging output to the PelagicBactProcess function.
+		Also change the use of the diagflux tracer to always use += as these are reset to zero at the start
+		of each iteration through the water column.
 
  */
 /*  Open library routines */
@@ -290,7 +294,7 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 						+ bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
 		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
-				= FunctGroupArray[guild].processProps[cohort].growth;
+				+= FunctGroupArray[guild].processProps[cohort].growth;
 		break;
 	case EPIFAUNA:
 
@@ -343,6 +347,8 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	double bact_DL, bact_DR, sedbact_DL, sedbact_DR;
 	double eatBiomass = -1;
 	double sDLscale;
+
+	//printEatDiagnostics(bm, logfp, guild, processType, 1);
 
 	hO_BO = 1.0;
 	BO = tracerArray[FunctGroupArray[BOguild_id].totNTracers[0]];
@@ -480,6 +486,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				FunctGroupArray[processGuild].invertProps->sn, avail_fishfood,
 				GRAZEinfo[availfish_id], VERTinfo, llogfp);
 
+
 		for (sp = 0; sp < nprey_id; sp++) {
 			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 			if(sp < availfish_id){
@@ -494,13 +501,9 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				*/
 			}
 			if (addGrazeInfo == TRUE) {
-				// printf(llogfp, "adding grazeInfo FunctGroupArray[guild].processProps[cohort].GrazeLive = %.10e\n", FunctGroupArray[guild].processProps[cohort].GrazeLive);
 				if (sp < DLinv_id || sp == MBwcinv_id)
 					FunctGroupArray[guild].processProps[cohort].GrazeLive
 							+= GRAZEinfo[sp];
-
-				//fprintf(llogfp, "after adding grazeInfo FunctGroupArray[guild].processProps[cohort].GrazeLive = %.10e\n", FunctGroupArray[guild].processProps[cohort].GrazeLive);
-
 			}
 
 			if ((FunctGroupArray[guild].isOncePerDt == TRUE) && (it_count == 1)){
@@ -509,6 +512,8 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				else
 					bm->INVERT_PREYeatenGlobal[processType][sp]
 							+= GRAZEinfo[sp];
+
+
 
 			}
 		}
@@ -614,6 +619,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 					+= FunctGroupArray[processGuild].invertProps->prodnDL;
 			bm->DetritusProd[wc_id][DRdet_id]
 					+= FunctGroupArray[processGuild].invertProps->prodnDR;
+
 			bm->NutsProd[wc_id][NH_id]
 					+= FunctGroupArray[processGuild].invertProps->releaseNH;
 
@@ -970,7 +976,19 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		DF = tracerArray[FunctGroupArray[DFguild_id].totNTracers[0]];
 		PB = tracerArray[FunctGroupArray[guild].totNTracers[0]];
 
-		hO_PB = Oxygen(2, O2, FunctGroupArray[guild].invertProps->KO2, 0.0,	0.0);
+		if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+			fprintf(llogfp, "PelagicBactProcess parameters: mL_sp = %e, FunctGroupArray[guild].speciesParams[mO_id] = %e, FunctGroupArray[PBguild_id].speciesParams[E3_id] = %e, FunctGroupArray[PBguild_id].speciesParams[FDMort_id] = %e\n",
+				mL_sp,
+				FunctGroupArray[guild].invertProps->mO,
+				bm->SP_prms[PBguild_id][E3_id],
+				bm->SP_prms[PBguild_id][FDMort_id]
+			);
+		}
+
+
+		hO_PB
+				= Oxygen(2, O2, FunctGroupArray[guild].invertProps->KO2, 0.0,
+						0.0);
 
 		potential_PB = FunctGroupArray[guild].invertProps->mum * PB * pow(max(0.0,(1.0 - PB / (XPB_DL * DL
 								+ XPB_DR * DR + small_num))), k_PB);
@@ -1043,6 +1061,19 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		bm->DebugFluxInfo[PBguild_id][loss_id]
 				= FunctGroupArray[guild].processProps[cohort].mortality;
 
+		if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+			fprintf(llogfp, "PelagicBactProcess outcomes: growth = %e, uptakeDL = %e, uptakeDR = %e, mortality = %e, prodnDR = %e, prodnDON = %e, releaseNH = %e, nitrif = %e \n",
+					FunctGroupArray[guild].processProps[cohort].growth,
+					FunctGroupArray[guild].invertProps->uptakeDL,
+					FunctGroupArray[guild].invertProps->uptakeDR,
+					FunctGroupArray[guild].processProps[cohort].mortality,
+					FunctGroupArray[guild].invertProps->prodnDR,
+					FunctGroupArray[guild].invertProps->prodnDON,
+					FunctGroupArray[guild].invertProps->releaseNH,
+					FunctGroupArray[guild].invertProps->nitrif
+					);		}
+
+
 	}
 	return TRUE;
 }
@@ -1104,6 +1135,8 @@ int SedBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 						* pow(
 								max(0.0,(1.0 - biomass / (Bact_stim * XBB_DL * DL * hO_BB + Bact_stim * XBB_DR * DR * hO_BB + small_num))),
 								k_BB);
+
+
 		BB_DL = biomass * Bact_stim * XBB_DL * DL * hO_BB / (Bact_stim * XBB_DL
 				* DL * hO_BB + Bact_stim * XBB_DR * DR * hO_BB + small_num);
 		BB_DR = biomass * Bact_stim * XBB_DR * DR * hO_BB / (Bact_stim * XBB_DL
@@ -1113,6 +1146,7 @@ int SedBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 					* (1.0 - pow(BB_DL / (XBB_DL * DL), 3.0)) + BB_DR * (1.0
 					- pow(BB_DR / (XBB_DR * DR), 3.0)));
 		FunctGroupArray[guild].processProps[cohort].growth = max(0.0, potential_BB);
+
 		FunctGroupArray[guild].invertProps->uptakeDL
 				= FunctGroupArray[guild].processProps[cohort].growth * BB_DL
 						/ (biomass * bm->SP_prms[BBguild_id][E3_id]);
@@ -1165,6 +1199,13 @@ int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 			= FunctGroupArray[guild].processProps[cohort].growth
 					- FunctGroupArray[guild].processProps[cohort].mortality
 					- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+
+	if(bm->t/86400.0 > 190)
+	{
+		fprintf(llogfp, "FunctGroupArray[guild].processProps[cohort].growth = %e\n", FunctGroupArray[guild].processProps[cohort].growth);
+		fprintf(llogfp, "FunctGroupArray[guild].processProps[cohort].mortality = %e\n", FunctGroupArray[guild].processProps[cohort].mortality);
+		fprintf(llogfp, "bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] = %e\n", bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]);
+	}
 
 	if (bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] > BBthresh)
 		bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]]
