@@ -120,6 +120,10 @@
 				Moved the invert properties that are calculated in Primary_Production into the
 				FuntGroup structure. This represents a more OO approach.
 
+				02-02-2009 Beth Fulton
+				Got rid of the use of wc_id, sed_id and epi_id - these have been replaced with WC,
+				SED and EPIFAUNA. Also change the variable called small to small_num.
+
 
 **************************************************************************************
 
@@ -232,7 +236,7 @@ void initialiseEcologyArrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it
 
 	int guild, kij, k;
 
-	if(habitat_type == wc_id || habitat_type == epi_id){
+	if(habitat_type == WC || habitat_type == EPIFAUNA){
 		/* Set amount grown, dead or eaten to zero */
 		for(guild=0; guild<bm->K_num_vert_sp; guild++){
 			for(kij=0; kij< bm->K_num_cohorts; kij++){
@@ -248,7 +252,7 @@ void initialiseEcologyArrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it
 				bm->DebugFluxInfo[bm->which_check][loss_id] = 0;
 			}
 
-	if(habitat_type == wc_id){
+	if(habitat_type == WC){
 		/* Initialise diagnostic tracer */
 		if(it_count == 1){
 			bm->atEcologyModule->localTracer[DiagNGain_i] = 0;
@@ -274,7 +278,7 @@ void initialiseEcologyArrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it
 			}
 		}
 	}
-	if(habitat_type == sed_id){
+	if(habitat_type == SED){
 		 if(it_count == 1){
 			bm->atEcologyModule->localSed[DiagNGain_i] = 0;
 			bm->atEcologyModule->localSed[DiagNLoss_i] = 0;
@@ -292,7 +296,7 @@ void initialiseEcologyArrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it
     if(it_count == 1){
         RecycledNHglobal = 0;
         for(guild=0; guild<K_num_global_nonliving; guild++){
-            for(kij=0; kij<epi_id; kij++){
+            for(kij=0; kij<EPIFAUNA; kij++){
                 bm->NutsProdGlobal[habitat_type][kij][guild] = 0.0;
                 bm->NutsLostGlobal[habitat_type][kij][guild] = 0.0;
                 bm->DetritusProdGlobal[habitat_type][kij][guild] = 0.0;
@@ -302,7 +306,7 @@ void initialiseEcologyArrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it
     }
 
     for(guild=0; guild<K_num_global_nonliving; guild++){
-        for(kij=0; kij<epi_id; kij++){
+        for(kij=0; kij<EPIFAUNA; kij++){
             bm->NutsProd[kij][guild] = 0.0;
             bm->NutsLost[kij][guild] = 0.0;
             bm->DetritusProd[kij][guild] = 0.0;
@@ -389,7 +393,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
         fprintf(llogfp,"Water column processes running now (it_count = %d), t = %e\n", it_count, bm->dayt);
 
 	/* Initialise the arrays */
-	initialiseEcologyArrays(bm, wc_id, it_count);
+	initialiseEcologyArrays(bm, WC, it_count);
 
 
 /*******************************************************************************
@@ -477,8 +481,8 @@ Construct PREYinfo vector (for use in Eat()
     PREYinfo[DCinv_id] = DC;
 
     if( bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-        printEatDiagnostics(bm, llogfp, 0, wc_id, 0);
-        printEatDiagnostics(bm, llogfp, 0, wc_id, 1);
+        printEatDiagnostics(bm, llogfp, 0, WC, 0);
+        printEatDiagnostics(bm, llogfp, 0, WC, 1);
     }
 
     for(guild=0; guild<availfish_id; guild++){
@@ -491,8 +495,8 @@ Construct PREYinfo vector (for use in Eat()
 /***
 Determine detritus availability scaling
 ***/
-    DLscale = min(1,k_refDL/(DL+small));
-    DRscale = min(1,k_refDR/(DR+small));
+    DLscale = min(1,k_refDL/(DL+small_num));
+    DRscale = min(1,k_refDR/(DR+small_num));
     DCscale = 1.0;
 
     PREYinfo[DRinv_id] = DR * DRscale;
@@ -570,7 +574,7 @@ EpibenthicBox().
                             bm->FCdiscard[guild][cohort] += bm->FishingResults[nf][DiscardsAtAge_result_id];
 
                             FunctGroupArray[guild].processProps[cohort].dead = Vmortality;
-                            bm->DetritusProd[wc_id][DCdet_id] += ProdDCchrt;
+                            bm->DetritusProd[WC][DCdet_id] += ProdDCchrt;
 
                         }
                     }
@@ -621,8 +625,8 @@ EpibenthicBox().
             }
             DivHere += present_here;
         }
-        PDratio = PDnum / (PDdenom + small);
-        FVFPratio = FVFPnum / (FVFPdenom + small);
+        PDratio = PDnum / (PDdenom + small_num);
+        FVFPratio = FVFPnum / (FVFPdenom + small_num);
 
         /* Local diversity proxy */
 		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
@@ -652,8 +656,8 @@ Pelagic Bacteria partitioning
 
 
     if(flag_sp){
-        bm->atEcologyModule->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small);
-        bm->atEcologyModule->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small);
+        bm->atEcologyModule->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small_num);
+        bm->atEcologyModule->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small_num);
     } else {
         bm->atEcologyModule->PB_DL = 0.0;
         bm->atEcologyModule->PB_DR = 0.0;
@@ -843,7 +847,7 @@ cohorts calling Vertebrate_Activities()
 **/
         for(guild=0; guild<bm->K_num_vert_sp; guild++){
 
-            Do_Vertebrate_Living(bm, llogfp, guild, wc_id, bm->atEcologyModule->PB_DL, bm->atEcologyModule->PB_DR, 0.0, 0.0,
+            Do_Vertebrate_Living(bm, llogfp, guild, WC, bm->atEcologyModule->PB_DL, bm->atEcologyModule->PB_DR, 0.0, 0.0,
                     DLscale, DRscale, DCscale, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
                     TotVERT, PREYinfo, GRAZEinfo, VERTinfo);
 
@@ -904,10 +908,10 @@ detritus, DR, with the remainder released as ammonia, NH. Thus:
         DRsolDON = r_DR * DR * FDON_D;
 
         /* Diagnostic information storage */
-        bm->DebugInfo[DRguild_id][wc_id][DiagnostNH_id] = DRremin;
-        bm->DebugInfo[DLguild_id][wc_id][DiagnostNH_id] = DLremin;
-        bm->DebugInfo[DLguild_id][wc_id][DiagnostDL_id] = - DLbreak;
-        bm->DebugInfo[DLguild_id][wc_id][DiagnostDR_id] = DLprodnDR;
+        bm->DebugInfo[DRguild_id][WC][DiagnostNH_id] = DRremin;
+        bm->DebugInfo[DLguild_id][WC][DiagnostNH_id] = DLremin;
+        bm->DebugInfo[DLguild_id][WC][DiagnostDL_id] = - DLbreak;
+        bm->DebugInfo[DLguild_id][WC][DiagnostDR_id] = DLprodnDR;
 
     }
 
@@ -923,16 +927,16 @@ detritus, DR, with the remainder released as ammonia, NH. Thus:
         DCprodnDR = DCbreak * FDR_DC;
         DCprodnDL = DCbreak * (1.0 - FDR_DC);
 
-        bm->DetritusProd[wc_id][DRdet_id] += DCprodnDR;
-        bm->DetritusProd[wc_id][DLdet_id] += DCprodnDL;
+        bm->DetritusProd[WC][DRdet_id] += DCprodnDR;
+        bm->DetritusProd[WC][DLdet_id] += DCprodnDL;
 
         /* Update global fluxes */
-        bm->DetritusProdGlobal[wc_id][wc_id][DRdet_id] += DCprodnDR;
-        bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += DCprodnDL;
+        bm->DetritusProdGlobal[WC][WC][DRdet_id] += DCprodnDR;
+        bm->DetritusProdGlobal[WC][WC][DLdet_id] += DCprodnDL;
 
         /* Diagnostic information storage */
-        bm->DebugInfo[DCguild_id][wc_id][DiagnostDL_id] = DCprodnDL;
-        bm->DebugInfo[DCguild_id][wc_id][DiagnostDR_id] = DCprodnDR;
+        bm->DebugInfo[DCguild_id][WC][DiagnostDL_id] = DCprodnDL;
+        bm->DebugInfo[DCguild_id][WC][DiagnostDR_id] = DCprodnDR;
 
     }
 
@@ -953,15 +957,15 @@ Reconcile global consumption, and detritus and nutrient flows for adaptive times
 
 
 
-            bm->INVERT_PREYeaten[guild] += bm->INVERT_PREYeatenGlobal[wc_id][guild];
+            bm->INVERT_PREYeaten[guild] += bm->INVERT_PREYeatenGlobal[WC][guild];
 
         }
         for(guild=0; guild<K_num_global_nonliving; guild++){
-            for(kij=0; kij<epi_id; kij++){
-                bm->NutsProd[kij][guild] += bm->NutsProdGlobal[wc_id][kij][guild];
-                bm->NutsLost[kij][guild] += bm->NutsLostGlobal[wc_id][kij][guild];
-                bm->DetritusProd[kij][guild] += bm->DetritusProdGlobal[wc_id][kij][guild];
-                bm->DetritusLost[kij][guild] += bm->DetritusLostGlobal[wc_id][kij][guild];
+            for(kij=0; kij<EPIFAUNA; kij++){
+                bm->NutsProd[kij][guild] += bm->NutsProdGlobal[WC][kij][guild];
+                bm->NutsLost[kij][guild] += bm->NutsLostGlobal[WC][kij][guild];
+                bm->DetritusProd[kij][guild] += bm->DetritusProdGlobal[WC][kij][guild];
+                bm->DetritusLost[kij][guild] += bm->DetritusLostGlobal[WC][kij][guild];
 			}
         }
     }
@@ -1015,29 +1019,29 @@ Ammonium in water column
     bm->atEcologyModule->tracerFlux[NH3_i] = DONremin + DLremin + DRremin
 		+ FunctGroupArray[PBguild_id].invertProps->releaseNH
 		- FunctGroupArray[PBguild_id].invertProps->nitrif
-        + bm->NutsProd[wc_id][NH_id] - bm->NutsLost[wc_id][NH_id];
+        + bm->NutsProd[WC][NH_id] - bm->NutsLost[WC][NH_id];
 
-    bm->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostNH_id] = DONremin + DLremin + DRremin + FunctGroupArray[PBguild_id].invertProps->releaseNH - FunctGroupArray[PBguild_id].invertProps->nitrif;
-    bm->DebugInfo[bm->K_num_tot_sp+1][wc_id][DiagnostNH_id] = bm->atEcologyModule->tracerFlux[NH3_i];
+    bm->DebugInfo[bm->K_num_tot_sp][WC][DiagnostNH_id] = DONremin + DLremin + DRremin + FunctGroupArray[PBguild_id].invertProps->releaseNH - FunctGroupArray[PBguild_id].invertProps->nitrif;
+    bm->DebugInfo[bm->K_num_tot_sp+1][WC][DiagnostNH_id] = bm->atEcologyModule->tracerFlux[NH3_i];
 
-    bm->DebugFluxInfo[NHwcguild_id][gain_id] = DONremin + DLremin + DRremin + FunctGroupArray[PBguild_id].invertProps->releaseNH + bm->NutsProd[wc_id][NH_id];
-    bm->DebugFluxInfo[NHwcguild_id][loss_id] = FunctGroupArray[PBguild_id].invertProps->nitrif + bm->NutsLost[wc_id][NH_id];
+    bm->DebugFluxInfo[NHwcguild_id][gain_id] = DONremin + DLremin + DRremin + FunctGroupArray[PBguild_id].invertProps->releaseNH + bm->NutsProd[WC][NH_id];
+    bm->DebugFluxInfo[NHwcguild_id][loss_id] = FunctGroupArray[PBguild_id].invertProps->nitrif + bm->NutsLost[WC][NH_id];
 /**
 Nitrate in water column
 **/
-    bm->atEcologyModule->tracerFlux[NO3_i] = FunctGroupArray[PBguild_id].invertProps->nitrif - bm->NutsLost[wc_id][NO_id];
+    bm->atEcologyModule->tracerFlux[NO3_i] = FunctGroupArray[PBguild_id].invertProps->nitrif - bm->NutsLost[WC][NO_id];
 
     bm->DebugFluxInfo[NOwcguild_id][gain_id] = FunctGroupArray[PBguild_id].invertProps->nitrif;
-    bm->DebugFluxInfo[NOwcguild_id][loss_id] = bm->NutsLost[wc_id][NO_id];
+    bm->DebugFluxInfo[NOwcguild_id][loss_id] = bm->NutsLost[WC][NO_id];
 /**
 Micronutrient in water column - dependent on N flux minus takeup due to primary production
 **/
     if(bm->flagmicro){
-        bm->atEcologyModule->tracerFlux[MicroNut_i] = (bm->atEcologyModule->tracerFlux[NH3_i] + FunctGroupArray[PBguild_id].invertProps->nitrif + bm->NutsLost[wc_id][NH_id]) * X_FeN
-            - bm->NutsLost[wc_id][Fe_id];
+        bm->atEcologyModule->tracerFlux[MicroNut_i] = (bm->atEcologyModule->tracerFlux[NH3_i] + FunctGroupArray[PBguild_id].invertProps->nitrif + bm->NutsLost[WC][NH_id]) * X_FeN
+            - bm->NutsLost[WC][Fe_id];
 
-        bm->DebugFluxInfo[Fewcguild_id][gain_id] = (bm->atEcologyModule->tracerFlux[NH3_i] + FunctGroupArray[PBguild_id].invertProps->nitrif + bm->NutsLost[wc_id][NH_id]) * X_FeN;
-        bm->DebugFluxInfo[Fewcguild_id][loss_id] = bm->NutsLost[wc_id][Fe_id];
+        bm->DebugFluxInfo[Fewcguild_id][gain_id] = (bm->atEcologyModule->tracerFlux[NH3_i] + FunctGroupArray[PBguild_id].invertProps->nitrif + bm->NutsLost[WC][NH_id]) * X_FeN;
+        bm->DebugFluxInfo[Fewcguild_id][loss_id] = bm->NutsLost[WC][Fe_id];
     } else {
         bm->atEcologyModule->tracerFlux[MicroNut_i] = 0.0;
 
@@ -1048,25 +1052,25 @@ Micronutrient in water column - dependent on N flux minus takeup due to primary 
 Labile detritus in the water column
 **/
 
-    bm->atEcologyModule->tracerFlux[FunctGroupArray[DLguild_id].totNTracers[0]] = bm->DetritusProd[wc_id][DLdet_id] - bm->DetritusLost[wc_id][DLdet_id]
+    bm->atEcologyModule->tracerFlux[FunctGroupArray[DLguild_id].totNTracers[0]] = bm->DetritusProd[WC][DLdet_id] - bm->DetritusLost[WC][DLdet_id]
         - DLbreak - FunctGroupArray[PBguild_id].invertProps->uptakeDL;
 
-    bm->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostDL_id] = - DLbreak - FunctGroupArray[PBguild_id].invertProps->uptakeDL;
-    bm->DebugInfo[bm->K_num_tot_sp+1][wc_id][DiagnostDL_id] = bm->atEcologyModule->tracerFlux[FunctGroupArray[DLguild_id].totNTracers[0]];
+    bm->DebugInfo[bm->K_num_tot_sp][WC][DiagnostDL_id] = - DLbreak - FunctGroupArray[PBguild_id].invertProps->uptakeDL;
+    bm->DebugInfo[bm->K_num_tot_sp+1][WC][DiagnostDL_id] = bm->atEcologyModule->tracerFlux[FunctGroupArray[DLguild_id].totNTracers[0]];
 
-    bm->DebugFluxInfo[DLguild_id][gain_id] = bm->DetritusProd[wc_id][DLdet_id];
-    bm->DebugFluxInfo[DLguild_id][loss_id] = bm->DetritusLost[wc_id][DLdet_id] + DLbreak + FunctGroupArray[PBguild_id].invertProps->uptakeDL;
+    bm->DebugFluxInfo[DLguild_id][gain_id] = bm->DetritusProd[WC][DLdet_id];
+    bm->DebugFluxInfo[DLguild_id][loss_id] = bm->DetritusLost[WC][DLdet_id] + DLbreak + FunctGroupArray[PBguild_id].invertProps->uptakeDL;
 /**
 Refractory detritus in water column
 **/
     bm->atEcologyModule->tracerFlux[FunctGroupArray[DRguild_id].totNTracers[0]] = DLprodnDR - DRremin - DRsolDON - FunctGroupArray[PBguild_id].invertProps->uptakeDR
-        + FunctGroupArray[PBguild_id].invertProps->prodnDR + bm->DetritusProd[wc_id][DRdet_id] - bm->DetritusLost[wc_id][DRdet_id];
+        + FunctGroupArray[PBguild_id].invertProps->prodnDR + bm->DetritusProd[WC][DRdet_id] - bm->DetritusLost[WC][DRdet_id];
 
-    bm->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostDR_id] = DLprodnDR - DRremin - DRsolDON - FunctGroupArray[PBguild_id].invertProps->uptakeDR + FunctGroupArray[PBguild_id].invertProps->prodnDR;
-    bm->DebugInfo[bm->K_num_tot_sp+1][wc_id][DiagnostDR_id] = bm->atEcologyModule->tracerFlux[FunctGroupArray[DRguild_id].totNTracers[0]];
+    bm->DebugInfo[bm->K_num_tot_sp][WC][DiagnostDR_id] = DLprodnDR - DRremin - DRsolDON - FunctGroupArray[PBguild_id].invertProps->uptakeDR + FunctGroupArray[PBguild_id].invertProps->prodnDR;
+    bm->DebugInfo[bm->K_num_tot_sp+1][WC][DiagnostDR_id] = bm->atEcologyModule->tracerFlux[FunctGroupArray[DRguild_id].totNTracers[0]];
 
-    bm->DebugFluxInfo[DRguild_id][gain_id] = DLprodnDR + FunctGroupArray[PBguild_id].invertProps->prodnDR + bm->DetritusProd[wc_id][DRdet_id];
-    bm->DebugFluxInfo[DRguild_id][loss_id] = DRremin + DRsolDON + FunctGroupArray[PBguild_id].invertProps->uptakeDR + bm->DetritusLost[wc_id][DRdet_id];
+    bm->DebugFluxInfo[DRguild_id][gain_id] = DLprodnDR + FunctGroupArray[PBguild_id].invertProps->prodnDR + bm->DetritusProd[WC][DRdet_id];
+    bm->DebugFluxInfo[DRguild_id][loss_id] = DRremin + DRsolDON + FunctGroupArray[PBguild_id].invertProps->uptakeDR + bm->DetritusLost[WC][DRdet_id];
 /**
 DON in water column
 **/
@@ -1083,10 +1087,10 @@ Oxygen in water column
 /**
 Dissolved Silica in water column
 **/
-    bm->atEcologyModule->tracerFlux[Si_i] = r_DSi * DSi - bm->NutsLost[wc_id][Si_id];
+    bm->atEcologyModule->tracerFlux[Si_i] = r_DSi * DSi - bm->NutsLost[WC][Si_id];
 
     bm->DebugFluxInfo[Siwcguild_id][gain_id] = r_DSi * DSi;
-    bm->DebugFluxInfo[Siwcguild_id][loss_id] = bm->NutsLost[wc_id][Si_id];
+    bm->DebugFluxInfo[Siwcguild_id][loss_id] = bm->NutsLost[WC][Si_id];
 /**
 Detrital Silica in water colun
 **/
@@ -1110,9 +1114,9 @@ Detrital Silica in water colun
 /**
 Carcasses in the water column
 **/
-        bm->atEcologyModule->tracerFlux[FunctGroupArray[DCguild_id].totNTracers[0]] = bm->DetritusProd[wc_id][DCdet_id] - DCbreak - bm->INVERT_PREYeaten[DCinv_id];
+        bm->atEcologyModule->tracerFlux[FunctGroupArray[DCguild_id].totNTracers[0]] = bm->DetritusProd[WC][DCdet_id] - DCbreak - bm->INVERT_PREYeaten[DCinv_id];
 
-        bm->DebugFluxInfo[DCguild_id][gain_id] = bm->DetritusProd[wc_id][DCdet_id];
+        bm->DebugFluxInfo[DCguild_id][gain_id] = bm->DetritusProd[WC][DCdet_id];
         bm->DebugFluxInfo[DCguild_id][loss_id] = DCbreak + bm->INVERT_PREYeaten[DCinv_id];
 /**
 Gelatinous Zooplankton in the water column
@@ -1139,8 +1143,8 @@ Cephalopods
             aCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id];
             jCEPgraze_eaten = 0;
         } else {
-            jCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * jCEP / (jCEP + aCEP + small);
-            aCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * aCEP / (jCEP + aCEP + small);
+            jCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * jCEP / (jCEP + aCEP + small_num);
+            aCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * aCEP / (jCEP + aCEP + small_num);
         }
 
         guild = CEPguild_id;
@@ -1165,8 +1169,8 @@ Prawns
             aPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id];
             jPWNgraze_eaten = 0;
         } else {
-            jPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * jPWN / (jPWN + aPWN + small);
-            aPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * aPWN / (jPWN + aPWN + small);
+            jPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * jPWN / (jPWN + aPWN + small_num);
+            aPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * aPWN / (jPWN + aPWN + small_num);
         }
 
         guild = PWNguild_id;
@@ -2149,7 +2153,7 @@ Diagnostic variables and ecological indicators
         bm->calcFnum[guild][current_id] = (FunctGroupArray[guild].processProps[fished_chrt].dead - bm->VERT_PREYeaten[guild][fished_chrt]);
 
         /* For use in pseudo M estimate */
-        bm->calcMnum[guild][current_id] = bm->VERT_PREYeaten[guild][fished_chrt];
+        bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][fished_chrt];
     }
 	/* Now do invertebrates */
     for(guild=bm->K_num_vert_sp; guild<bm->K_num_tot_sp; guild++){
@@ -2159,9 +2163,9 @@ Diagnostic variables and ecological indicators
 
 		/* For use in pseudo M estimate */
 		if(FunctGroupArray[guild].isPrey == TRUE)
-       		bm->calcMnum[guild][current_id] = (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality);
+       		bm->calcMnum[guild][current_id] += (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality);
 		else
-	        bm->calcMnum[guild][current_id] = FunctGroupArray[guild].processProps[fished_chrt].mortality;
+	        bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[fished_chrt].mortality;
 	}
 
 /* Temperature */
@@ -2197,10 +2201,10 @@ Diagnostic variables and ecological indicators
         }
     }
 
-    if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->dayt >= bm->checkstart) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox))))
-        Call_Diagnostics(bm,wc_id,llogfp,0);
+    if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
+        Call_Diagnostics(bm,WC,llogfp,0);
 
-    if(bm->checkbiom && bm->current_box == bm->checkbox)
+    if(bm->checkbiom && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
         TotalAbundance(bm, bm->dt, 1, llogfp);
 
 /* test flux balance */
@@ -2242,9 +2246,9 @@ Diagnostic variables and ecological indicators
                 guildcat = bm->SPtoCATid[guild];
                 for(nf=0; nf<bm->K_num_fisheries; nf++){
                     if(nf != recfish_id){
-                        wcFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small);
+                        wcFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
                     } else {
-                        wcFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small);
+                        wcFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small_num);
                     }
                 }
             }
@@ -2261,14 +2265,14 @@ Diagnostic variables and ecological indicators
        if (fabs(wcFlux) > Flux_tol){
             /* Figure out the culprit */
 
-            MaxFluxCheck(bm, bm->atEcologyModule->tracerFlux, 0, 0, wc_id, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum);
-			if(flux_model_id > 0){
+            MaxFluxCheck(bm, VERTinfo, WC, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum, llogfp);
+			if(flux_model_id > -1){
 				switch(flux_model_id){
-				case wc_id:
+				case WC:
 					fprintf(llogfp,"WaterColumnBox: biggest watercolumn flux was wcFlux[%s] = %e\n", bm->spNAME[flux_sp], bm->atEcologyModule->tracerFlux[max_flux_id]);
 					break;
-				case sed_id:
-				case epi_id:
+				case SED:
+				case EPIFAUNA:
 					fprintf(llogfp,"WaterColumnBox: Can't give details of imbalance as flux location mis-set\n");
 					break;
 				case growth_id:
@@ -2285,14 +2289,13 @@ Diagnostic variables and ecological indicators
 				fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
 
             /* Check diagnostic terms */
-            if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->current_box == bm->checkbox) || (bm->dayt >= bm->checkstart)))
-                Call_Diagnostics(bm,epi_id,llogfp,0);
+            if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
+                Call_Diagnostics(bm,WC,llogfp,0);
 
             /* List all figures */
 			fprintf(llogfp, "WaterColumnBox\n");
 
-            PrintFlux(bm, wc_id, bm->atEcologyModule->tracerFlux, 0, 0, noqnan_n_fail, wcFlux, wcFlux1, wcFlux2, wcFlux3,
-                0, 0, 0, wcFlux, wcFishing, llogfp);
+            PrintFlux(bm, WC, VERTinfo, noqnan_n_fail, wcFlux, wcFlux1, wcFlux2, wcFlux3, 0, 0, 0, wcFlux, wcFishing, llogfp);
 
             printf("\nbox: %d, layer: %d, on day: %e, wcFlux: %e (wcFlux1: %e, wcFlux2: %e, wcFlux3: %e)\n",
                 bm->current_box, bm->current_layer, bm->dayt, wcFlux, wcFlux1, wcFlux2, wcFlux3);
@@ -2305,22 +2308,20 @@ Diagnostic variables and ecological indicators
        	if ( ((verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop))){
             /* List all figures */
 		   fprintf(llogfp, "debug WaterColumnBox, bm->current_box = %d, currentLayer = %d, it_count = %d\n", bm->current_box, bm->current_layer, it_count);
-           PrintFlux(bm, wc_id, bm->atEcologyModule->tracerFlux, 0, 0, noqnanverbose, wcFlux, wcFlux1, wcFlux2,
-               wcFlux3, 0, 0, 0, wcFlux, wcFishing, llogfp);
+           PrintFlux(bm, WC, VERTinfo, noqnanverbose, wcFlux, wcFlux1, wcFlux2, wcFlux3, 0, 0, 0, wcFlux, wcFishing, llogfp);
             if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
                 fprintf(llogfp, "Prey eaten values at end of water column box \n");
-                printEatDiagnostics(bm, llogfp, 0, wc_id, 1);
+                printEatDiagnostics(bm, llogfp, 0, WC, 1);
             }
        }
     }
 
    if(!(_finite( bm->atEcologyModule->tracerFlux[NH3_i] ))){
         /* Check diagnostic terms */
-        Call_Diagnostics(bm,wc_id,llogfp,1);
+        Call_Diagnostics(bm,WC,llogfp,1);
 
         /* List all figures */
-        PrintFlux(bm, wc_id, bm->atEcologyModule->tracerFlux, 0, 0, qnancheck, wcFlux, wcFlux1, wcFlux2, wcFlux3,
-                0, 0, 0, wcFlux, wcFishing, llogfp);
+        PrintFlux(bm, WC, VERTinfo, qnancheck, wcFlux, wcFlux1, wcFlux2, wcFlux3, 0, 0, 0, wcFlux, wcFishing, llogfp);
 
         Textfile_Dump(bm, llogfp);
         quit("Got an QNAN result box: %d, layer: %d on day: %e wcFlux: %e\n",
@@ -2393,7 +2394,7 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double d
   DCprodnDR = 0;
 
   /* Initialise diagnostic tracer */
-  initialiseEcologyArrays(bm, sed_id, it_count);
+  initialiseEcologyArrays(bm, SED, it_count);
 
 
   if(verbose > 1)
@@ -2452,8 +2453,8 @@ Construct PREYinfo vector (for use in Eat()
     PREYinfo[DRsedinv_id] = DR;
 
     if( bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-        printEatDiagnostics(bm, llogfp, 0, sed_id, 0);
-        printEatDiagnostics(bm, llogfp, 0, sed_id, 1);
+        printEatDiagnostics(bm, llogfp, 0, SED, 0);
+        printEatDiagnostics(bm, llogfp, 0, SED, 1);
     }
 
     for(guild=0; guild<availfish_id; guild++){
@@ -2540,9 +2541,9 @@ depth or oxygen is too low.
     if(flag_sp){
         hO_BB = Oxygen(1, O2, 0.0, 0.0, FunctGroupArray[guild].invertProps->mD);
         bm->atEcologyModule->BB_DL = BB * Bact_stim * XBB_DL * hO_BB
-            / (Bact_stim * XBB_DL * hO_BB + Bact_stim * XBB_DR * hO_BB + small);
+            / (Bact_stim * XBB_DL * hO_BB + Bact_stim * XBB_DR * hO_BB + small_num);
         bm->atEcologyModule->BB_DR = BB * Bact_stim * XBB_DR * hO_BB
-            / (Bact_stim * XBB_DL * hO_BB + Bact_stim * XBB_DR * hO_BB + small);
+            / (Bact_stim * XBB_DL * hO_BB + Bact_stim * XBB_DR * hO_BB + small_num);
     } else {
         bm->atEcologyModule->BB_DL = 0.0;
         bm->atEcologyModule->BB_DR = 0.0;
@@ -2612,10 +2613,10 @@ solubilised to DON, so:
         DRsolDON = r_DR * DR * FDON_D;
 
         /* Diagnostic information storage */
-        bm->DebugInfo[DRsedguild_id][sed_id][DiagnostNHsed_id] = DRremin;
-        bm->DebugInfo[DLsedguild_id][sed_id][DiagnostNHsed_id] = DLremin;
-        bm->DebugInfo[DLsedguild_id][sed_id][DiagnostDLsed_id] = - DLbreak;
-        bm->DebugInfo[DLsedguild_id][sed_id][DiagnostDRsed_id] = DLprodnDR;
+        bm->DebugInfo[DRsedguild_id][SED][DiagnostNHsed_id] = DRremin;
+        bm->DebugInfo[DLsedguild_id][SED][DiagnostNHsed_id] = DLremin;
+        bm->DebugInfo[DLsedguild_id][SED][DiagnostDLsed_id] = - DLbreak;
+        bm->DebugInfo[DLsedguild_id][SED][DiagnostDRsed_id] = DLprodnDR;
 
     }
 /**
@@ -2630,14 +2631,14 @@ to labile and refractory detritus.
         DCprodnDR = DCbreak * FDR_DC;
         DCprodnDL = DCbreak * (1.0 - FDR_DC);
 
-        bm->DetritusProd[sed_id][DRdet_id] += DCprodnDR;
-        bm->DetritusProd[sed_id][DLdet_id] += DCprodnDL;
-        bm->DetritusProdGlobal[sed_id][sed_id][DRdet_id] += DCprodnDR;
-        bm->DetritusProdGlobal[sed_id][sed_id][DLdet_id] += DCprodnDL;
+        bm->DetritusProd[SED][DRdet_id] += DCprodnDR;
+        bm->DetritusProd[SED][DLdet_id] += DCprodnDL;
+        bm->DetritusProdGlobal[SED][SED][DRdet_id] += DCprodnDR;
+        bm->DetritusProdGlobal[SED][SED][DLdet_id] += DCprodnDL;
 
         /* Diagnostic information storage */
-        bm->DebugInfo[DCsedguild_id][sed_id][DiagnostDRsed_id] = DCprodnDR;
-        bm->DebugInfo[DCsedguild_id][sed_id][DiagnostDLsed_id] = DCprodnDL;
+        bm->DebugInfo[DCsedguild_id][SED][DiagnostDRsed_id] = DCprodnDR;
+        bm->DebugInfo[DCsedguild_id][SED][DiagnostDLsed_id] = DCprodnDL;
 
     }
 /**
@@ -2678,21 +2679,21 @@ depth. Thus, in the sediment:
 
 
     /* Diagnostic information storage */
-    bm->DebugInfo[DRsedguild_id][sed_id][DiagnostNHsed_id] = Remin - Nitrification;
+    bm->DebugInfo[DRsedguild_id][SED][DiagnostNHsed_id] = Remin - Nitrification;
 
 /*******************************************************************************************
 Reconcile global consumption for adaptive timestep
 */
     if(it_count != 1){
         for(guild=0; guild<nprey_id; guild++){
-            bm->INVERT_PREYeaten[guild] += bm->INVERT_PREYeatenGlobal[sed_id][guild];
+            bm->INVERT_PREYeaten[guild] += bm->INVERT_PREYeatenGlobal[SED][guild];
         }
         for(guild=0; guild<K_num_global_nonliving; guild++){
-            for(kij=0; kij<epi_id; kij++){
-                bm->NutsProd[kij][guild] += bm->NutsProdGlobal[sed_id][kij][guild];
-                bm->NutsLost[kij][guild] += bm->NutsLostGlobal[sed_id][kij][guild];
-                bm->DetritusProd[kij][guild] += bm->DetritusProdGlobal[sed_id][kij][guild];
-                bm->DetritusLost[kij][guild] += bm->DetritusLostGlobal[sed_id][kij][guild];
+            for(kij=0; kij<EPIFAUNA; kij++){
+                bm->NutsProd[kij][guild] += bm->NutsProdGlobal[SED][kij][guild];
+                bm->NutsLost[kij][guild] += bm->NutsLostGlobal[SED][kij][guild];
+                bm->DetritusProd[kij][guild] += bm->DetritusProdGlobal[SED][kij][guild];
+                bm->DetritusLost[kij][guild] += bm->DetritusLostGlobal[SED][kij][guild];
             }
         }
     }
@@ -2749,31 +2750,31 @@ Ammonium in sediment
 **/
 
     bm->atEcologyModule->sedFlux[NH3_i] =  Remin - Nitrification + FunctGroupArray[BBguild_id].invertProps->releaseNH
-        + bm->NutsProd[sed_id][NH_id] - bm->NutsLost[sed_id][NH_id];
+        + bm->NutsProd[SED][NH_id] - bm->NutsLost[SED][NH_id];
 
-    bm->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostNHsed_id] = Remin - Nitrification + FunctGroupArray[BBguild_id].invertProps->releaseNH;
-    bm->DebugInfo[bm->K_num_tot_sp+1][sed_id][DiagnostNHsed_id] = bm->atEcologyModule->sedFlux[NH3_i];
+    bm->DebugInfo[bm->K_num_tot_sp][SED][DiagnostNHsed_id] = Remin - Nitrification + FunctGroupArray[BBguild_id].invertProps->releaseNH;
+    bm->DebugInfo[bm->K_num_tot_sp+1][SED][DiagnostNHsed_id] = bm->atEcologyModule->sedFlux[NH3_i];
 
-    bm->DebugFluxInfo[NHsedguild_id][gain_id] = Remin + FunctGroupArray[BBguild_id].invertProps->releaseNH + bm->NutsProd[sed_id][NH_id];
-    bm->DebugFluxInfo[NHsedguild_id][loss_id] = Nitrification + bm->NutsLost[sed_id][NH_id];
+    bm->DebugFluxInfo[NHsedguild_id][gain_id] = Remin + FunctGroupArray[BBguild_id].invertProps->releaseNH + bm->NutsProd[SED][NH_id];
+    bm->DebugFluxInfo[NHsedguild_id][loss_id] = Nitrification + bm->NutsLost[SED][NH_id];
 
 /**
 Nitrate in sediment
 **/
-    bm->atEcologyModule->sedFlux[NO3_i] = Nitrification - Denitrification - bm->NutsLost[sed_id][NO_id];
+    bm->atEcologyModule->sedFlux[NO3_i] = Nitrification - Denitrification - bm->NutsLost[SED][NO_id];
 
     bm->DebugFluxInfo[NOsedguild_id][gain_id] = Nitrification;
-    bm->DebugFluxInfo[NOsedguild_id][loss_id] = Denitrification + bm->NutsLost[sed_id][NO_id];
+    bm->DebugFluxInfo[NOsedguild_id][loss_id] = Denitrification + bm->NutsLost[SED][NO_id];
 
 /**
 Micronutrient in sediment - dependent on N flux minus takeup due to primary production
 **/
     if(bm->flagmicro){
-        bm->atEcologyModule->sedFlux[MicroNut_i] = (bm->atEcologyModule->sedFlux[NH3_i] + Nitrification + bm->NutsLost[sed_id][NH_id]) * X_FeN
-            - bm->NutsLost[sed_id][Fe_id];
+        bm->atEcologyModule->sedFlux[MicroNut_i] = (bm->atEcologyModule->sedFlux[NH3_i] + Nitrification + bm->NutsLost[SED][NH_id]) * X_FeN
+            - bm->NutsLost[SED][Fe_id];
 
-        bm->DebugFluxInfo[Fesedguild_id][gain_id] = (bm->atEcologyModule->sedFlux[NH3_i] + Nitrification + bm->NutsLost[sed_id][NH_id]) * X_FeN;
-        bm->DebugFluxInfo[Fesedguild_id][loss_id] = bm->NutsLost[sed_id][Fe_id];
+        bm->DebugFluxInfo[Fesedguild_id][gain_id] = (bm->atEcologyModule->sedFlux[NH3_i] + Nitrification + bm->NutsLost[SED][NH_id]) * X_FeN;
+        bm->DebugFluxInfo[Fesedguild_id][loss_id] = bm->NutsLost[SED][Fe_id];
     } else {
         bm->atEcologyModule->sedFlux[MicroNut_i] = 0.0;
 
@@ -2784,14 +2785,14 @@ Micronutrient in sediment - dependent on N flux minus takeup due to primary prod
 /**
 Labile detritus in sediment
 **/
-    bm->atEcologyModule->sedFlux[FunctGroupArray[DLguild_id].totNTracers[0]] =  bm->DetritusProd[sed_id][DLdet_id]
-        - bm->DetritusLost[sed_id][DLdet_id] - DLbreak - FunctGroupArray[BBguild_id].invertProps->uptakeDL;
+    bm->atEcologyModule->sedFlux[FunctGroupArray[DLguild_id].totNTracers[0]] =  bm->DetritusProd[SED][DLdet_id]
+        - bm->DetritusLost[SED][DLdet_id] - DLbreak - FunctGroupArray[BBguild_id].invertProps->uptakeDL;
 
-    bm->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostDLsed_id] = - DLbreak - FunctGroupArray[BBguild_id].invertProps->uptakeDL;
-    bm->DebugInfo[bm->K_num_tot_sp+1][sed_id][DiagnostDLsed_id] = bm->atEcologyModule->sedFlux[FunctGroupArray[DLguild_id].totNTracers[0]];
+    bm->DebugInfo[bm->K_num_tot_sp][SED][DiagnostDLsed_id] = - DLbreak - FunctGroupArray[BBguild_id].invertProps->uptakeDL;
+    bm->DebugInfo[bm->K_num_tot_sp+1][SED][DiagnostDLsed_id] = bm->atEcologyModule->sedFlux[FunctGroupArray[DLguild_id].totNTracers[0]];
 
-    bm->DebugFluxInfo[DLsedguild_id][gain_id] = bm->DetritusProd[sed_id][DLdet_id];
-    bm->DebugFluxInfo[DLsedguild_id][loss_id] = bm->DetritusLost[sed_id][DLdet_id] + DLbreak + FunctGroupArray[BBguild_id].invertProps->uptakeDL;
+    bm->DebugFluxInfo[DLsedguild_id][gain_id] = bm->DetritusProd[SED][DLdet_id];
+    bm->DebugFluxInfo[DLsedguild_id][loss_id] = bm->DetritusLost[SED][DLdet_id] + DLbreak + FunctGroupArray[BBguild_id].invertProps->uptakeDL;
 
 /**
 Carrion in sediment
@@ -2804,13 +2805,13 @@ Carrion in sediment
 Refractory detritus in sediment
 **/
     bm->atEcologyModule->sedFlux[FunctGroupArray[DRguild_id].totNTracers[0]] = DLprodnDR - DRremin - DRsolDON - FunctGroupArray[BBguild_id].invertProps->uptakeDR
-        + FunctGroupArray[BBguild_id].invertProps->prodnDR + bm->DetritusProd[sed_id][DRdet_id] - bm->DetritusLost[sed_id][DRdet_id];
+        + FunctGroupArray[BBguild_id].invertProps->prodnDR + bm->DetritusProd[SED][DRdet_id] - bm->DetritusLost[SED][DRdet_id];
 
-    bm->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostDRsed_id] = DLprodnDR - DRremin - DRsolDON - FunctGroupArray[BBguild_id].invertProps->uptakeDR + FunctGroupArray[BBguild_id].invertProps->prodnDR;
-    bm->DebugInfo[bm->K_num_tot_sp+1][sed_id][DiagnostDRsed_id] = bm->atEcologyModule->sedFlux[FunctGroupArray[DRguild_id].totNTracers[0]];
+    bm->DebugInfo[bm->K_num_tot_sp][SED][DiagnostDRsed_id] = DLprodnDR - DRremin - DRsolDON - FunctGroupArray[BBguild_id].invertProps->uptakeDR + FunctGroupArray[BBguild_id].invertProps->prodnDR;
+    bm->DebugInfo[bm->K_num_tot_sp+1][SED][DiagnostDRsed_id] = bm->atEcologyModule->sedFlux[FunctGroupArray[DRguild_id].totNTracers[0]];
 
-    bm->DebugFluxInfo[DRsedguild_id][gain_id] = DLprodnDR + FunctGroupArray[BBguild_id].invertProps->prodnDR + bm->DetritusProd[sed_id][DRdet_id];
-    bm->DebugFluxInfo[DRsedguild_id][loss_id] = DRremin + DRsolDON + FunctGroupArray[BBguild_id].invertProps->uptakeDR + bm->DetritusLost[sed_id][DRdet_id];
+    bm->DebugFluxInfo[DRsedguild_id][gain_id] = DLprodnDR + FunctGroupArray[BBguild_id].invertProps->prodnDR + bm->DetritusProd[SED][DRdet_id];
+    bm->DebugFluxInfo[DRsedguild_id][loss_id] = DRremin + DRsolDON + FunctGroupArray[BBguild_id].invertProps->uptakeDR + bm->DetritusLost[SED][DRdet_id];
 
 /**
 DON in water or sediment
@@ -2830,10 +2831,10 @@ Oxygen in sediment
 /**
 Dissolved silica in sediment
 **/
-    bm->atEcologyModule->sedFlux[Si_i] = r_DSi*DSi - bm->NutsLost[sed_id][Si_id];
+    bm->atEcologyModule->sedFlux[Si_i] = r_DSi*DSi - bm->NutsLost[SED][Si_id];
 
     bm->DebugFluxInfo[Sisedguild_id][gain_id] = r_DSi * DSi;
-    bm->DebugFluxInfo[Sisedguild_id][loss_id] = bm->NutsLost[sed_id][Si_id];
+    bm->DebugFluxInfo[Sisedguild_id][loss_id] = bm->NutsLost[SED][Si_id];
 
 /**
 Detrital Silica in sediment
@@ -2894,9 +2895,9 @@ Diagnostic variables and ecological indicators
 
 		/* For use in pseudo M estimate */
 		if(FunctGroupArray[guild].isPrey == TRUE)
-       		bm->calcMnum[guild][current_id] = (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality);
+       		bm->calcMnum[guild][current_id] += (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality);
 		else
-	        bm->calcMnum[guild][current_id] = FunctGroupArray[guild].processProps[fished_chrt].mortality;
+	        bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[fished_chrt].mortality;
 	}
 
 /* check diagnostics */
@@ -2918,10 +2919,10 @@ Diagnostic variables and ecological indicators
         }
     }
 
-    if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->dayt >= bm->checkstart) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox))))
-        Call_Diagnostics(bm,sed_id,llogfp,0);
+    if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
+        Call_Diagnostics(bm,SED,llogfp,0);
 
-    if(bm->checkbiom && bm->current_box == bm->checkbox)
+    if(bm->checkbiom && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
         TotalAbundance(bm, bm->dt, 1, llogfp);
 
 
@@ -2940,14 +2941,14 @@ Diagnostic variables and ecological indicators
        if (fabs(smFlux) > Flux_tol){
 
             /* Figure out the culprit */
-            MaxFluxCheck(bm, 0, bm->atEcologyModule->sedFlux, 0, sed_id, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum);
-			if(flux_model_id > 0){
+            MaxFluxCheck(bm, VERTinfo, SED, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum, llogfp);
+			if(flux_model_id > -1){
 				switch(flux_model_id){
-				case sed_id:
+				case SED:
 					fprintf(llogfp,"SedimentBox: biggest sediment flux was sedFlux[%s] = %e\n", bm->spNAME[flux_sp], bm->atEcologyModule->sedFlux[max_flux_id]);
 					break;
-				case wc_id:
-				case epi_id:
+				case WC:
+				case EPIFAUNA:
 				case growth_id:
 				case death_id:
 					fprintf(llogfp,"SedimentBox: Can't give details of imbalance as flux location mis-set\n");
@@ -2960,13 +2961,13 @@ Diagnostic variables and ecological indicators
 				fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
 
             /* Check diagnostic terms */
-            if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->current_box == bm->checkbox) || (bm->dayt >= bm->checkstart)))
-                Call_Diagnostics(bm,epi_id,llogfp,0);
+            if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
+                Call_Diagnostics(bm,SED,llogfp,0);
 
             /* List all figures */
 			fprintf(llogfp, "SedimentBox\n");
 
-            PrintFlux(bm, sed_id, 0, bm->atEcologyModule->sedFlux, 0, noqnan_n_fail, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
+            PrintFlux(bm, SED, VERTinfo, noqnan_n_fail, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
             Textfile_Dump(bm, llogfp);
             quit("Error of flux balance in sediment box: %d on day: %e, smflux: %e\n",
                 bm->current_box, bm->dayt, smFlux);
@@ -2975,22 +2976,22 @@ Diagnostic variables and ecological indicators
        	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process&& bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) ){
             /* List all figures */
 		   fprintf(llogfp, "debug SedimentBox\n");
-            PrintFlux(bm, sed_id, 0, bm->atEcologyModule->sedFlux, 0, noqnanverbose, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
+            PrintFlux(bm, SED, VERTinfo, noqnanverbose, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
 
              fprintf(llogfp, "Prey eaten values at end of sedimentr column box \n");
-           // printEatDiagnostics(bm, llogfp, 0, wc_id, 1);
-            printEatDiagnostics(bm, llogfp, 0, sed_id, 1);
-            //printEatDiagnostics(bm, llogfp, 0, epi_id, 1);
+           // printEatDiagnostics(bm, llogfp, 0, WC, 1);
+            printEatDiagnostics(bm, llogfp, 0, SED, 1);
+            //printEatDiagnostics(bm, llogfp, 0, EPIFAUNA, 1);
        }
     }
 
 
    if(!(_finite( bm->atEcologyModule->sedFlux[NH3_i] ))){
         /* Check diagnostic terms */
-        Call_Diagnostics(bm,sed_id,llogfp,1);
+        Call_Diagnostics(bm,SED,llogfp,1);
 
         /* List all figures */
-        PrintFlux(bm, sed_id, 0, bm->atEcologyModule->sedFlux,  0, qnancheck, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
+        PrintFlux(bm, SED, VERTinfo, qnancheck, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
 
         Textfile_Dump(bm, llogfp);
         quit("Got an QNAN result box: %d, layer: %d on day: %e, smflux: %e\n",
@@ -3179,7 +3180,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 	if(verbose > 1)
 		fprintf(llogfp,"Epibenthic processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer, bm->dayt);
 
-	initialiseEcologyArrays(bm, epi_id, it_count);
+	initialiseEcologyArrays(bm, EPIFAUNA, it_count);
     for(guild = 0; guild < bm->K_num_tot_sp; guild++){
         if(FunctGroupArray[guild].isVertebrate == FALSE)
             InitInvertProperties(bm, guild);
@@ -3197,9 +3198,9 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 /**************************************************************************
 Determine detritus availability scaling
 ***/
-	DLscale = min(1,k_refDL/(DL+small));
-	DRscale = min(1,k_refDR/(DR+small));
-	sDLscale = min(1,k_refsDL/(DLsed+small));
+	DLscale = min(1,k_refDL/(DL+small_num));
+	DRscale = min(1,k_refDR/(DR+small_num));
+	sDLscale = min(1,k_refsDL/(DLsed+small_num));
 	sDRscale = 1.0;
 	sDCscale = 1.0;
 
@@ -3238,8 +3239,8 @@ Construct PREYinfo vector (for use in Eat()
 	PREYinfo[DCsedinv_id] = DCsed;
 
 	 if( bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-        printEatDiagnostics(bm, llogfp, 0, epi_id, 0);
-        printEatDiagnostics(bm, llogfp, 0, epi_id, 1);
+        printEatDiagnostics(bm, llogfp, 0, EPIFAUNA, 0);
+        printEatDiagnostics(bm, llogfp, 0, EPIFAUNA, 1);
 	 }
 
 
@@ -3320,7 +3321,7 @@ with in WaterColumn().
 		/* Infauna vs Epifauna ratio - convert infauna to m-2 from m-3 first.
 		   Note that MB count as epifauna here as live on sediment surface
 		*/
-		InfEpiRatio = (BD + BO + BC) * smLayerThick / (MA + SG + BFS + BFF + BFD + BG + BMS + BMD + BML + MB * smLayerThick + small);
+		InfEpiRatio = (BD + BO + BC) * smLayerThick / (MA + SG + BFS + BFF + BFD + BG + BMS + BMD + BML + MB * smLayerThick + small_num);
 	}
 
 /****************************** ECOLOGICAL PROCESSES *********************************/
@@ -3343,7 +3344,7 @@ constituents such as the macrophytes and filter feeders.
 			else
 				BEDmultB = 1;
 			BEDstart = BEDchange[kij][now_change][start_id];
-			BEDperiod = BEDchange[kij][now_change][period_id] + small;
+			BEDperiod = BEDchange[kij][now_change][period_id] + small_num;
 
 			if( end_date < bm->dayt ){
 				/* Change over */
@@ -3370,7 +3371,7 @@ the light intensity at the sediment water interface.
 
 Macroalgae get nutrients from water column:
 **/
-	bm->atEcologyModule->DIN = NO + NH + small;	// Note add small so as notm dividing by zero at any point
+	bm->atEcologyModule->DIN = NO + NH + small_num;	// Note add small_num so as notm dividing by zero at any point
 
 	if(!bm->atEcologyModule->DIN){
 		bm->atEcologyModule->DIN = bm->min_pool;
@@ -3399,7 +3400,7 @@ Use global surf_stress as proxy containing errosion rates.
 /**
 Seagrass get nutrients from the top sediment layer:
 **/
-	bm->atEcologyModule->DINs = NOs + NHs + small; // Note add small so as not dividing by zero at any point
+	bm->atEcologyModule->DINs = NOs + NHs + small_num; // Note add small_num so as not dividing by zero at any point
 /**
 Nutrient limitation allows for N limitation and calculate uptake of NO3, NH4.
 Seagrasses are thought to be adversely affected by high nutrient levels,
@@ -3423,8 +3424,8 @@ efficiency on detritus. It follows that:
 	guild = PBguild_id;
 	flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 	if(flag_sp){
-		bm->atEcologyModule->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small);
-		bm->atEcologyModule->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small);
+		bm->atEcologyModule->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small_num);
+		bm->atEcologyModule->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small_num);
 	} else {
 		bm->atEcologyModule->PB_DL = 0.0;
 		bm->atEcologyModule->PB_DR = 0.0;
@@ -3434,9 +3435,9 @@ efficiency on detritus. It follows that:
 	if(flag_sp){
 		hO_BB = Oxygen(1, O2, 0.0, 0.0, FunctGroupArray[guild].invertProps->mD);
 		bm->atEcologyModule->BB_DL = BB * Bact_stim * XBB_DL * hO_BB
-			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small);
+			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small_num);
 		bm->atEcologyModule->BB_DR = BB * Bact_stim * XBB_DR * hO_BB
-			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small);
+			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small_num);
 	} else {
 		bm->atEcologyModule->BB_DL = 0.0;
 		bm->atEcologyModule->BB_DR = 0.0;
@@ -3559,7 +3560,7 @@ cohorts calling Vertebrate_Activities()
 
 		for(guild=0; guild<bm->K_num_vert_sp; guild++){
 
-			Do_Vertebrate_Living(bm, llogfp, guild, epi_id, bm->atEcologyModule->PB_DL, bm->atEcologyModule->PB_DR,
+			Do_Vertebrate_Living(bm, llogfp, guild, EPIFAUNA, bm->atEcologyModule->PB_DL, bm->atEcologyModule->PB_DR,
 						  bm->atEcologyModule->BB_DL, bm->atEcologyModule->BB_DR, sDLscale, sDRscale, sDCscale,
 						  BO, BD, BC, MBsed, DLsed, DRsed, DCsed,
 						  TotVERT, PREYinfo, GRAZEinfo, VERTinfo);
@@ -3572,14 +3573,14 @@ Reconcile global consumption for adaptive timestep
 */
 	if(it_count != 1){
 		for(guild=0; guild<nprey_id; guild++){
-			bm->INVERT_PREYeaten[guild] += bm->INVERT_PREYeatenGlobal[epi_id][guild];
+			bm->INVERT_PREYeaten[guild] += bm->INVERT_PREYeatenGlobal[EPIFAUNA][guild];
 		}
 		for(guild=0; guild<K_num_global_nonliving; guild++){
-			for(kij=0; kij<epi_id; kij++){
-				bm->NutsProd[kij][guild] += bm->NutsProdGlobal[epi_id][kij][guild];
-				bm->NutsLost[kij][guild] += bm->NutsLostGlobal[epi_id][kij][guild];
-				bm->DetritusProd[kij][guild] += bm->DetritusProdGlobal[epi_id][kij][guild];
-				bm->DetritusLost[kij][guild] += bm->DetritusLostGlobal[epi_id][kij][guild];
+			for(kij=0; kij<EPIFAUNA; kij++){
+				bm->NutsProd[kij][guild] += bm->NutsProdGlobal[EPIFAUNA][kij][guild];
+				bm->NutsLost[kij][guild] += bm->NutsLostGlobal[EPIFAUNA][kij][guild];
+				bm->DetritusProd[kij][guild] += bm->DetritusProdGlobal[EPIFAUNA][kij][guild];
+				bm->DetritusLost[kij][guild] += bm->DetritusLostGlobal[EPIFAUNA][kij][guild];
 			}
 		}
 
@@ -3747,50 +3748,50 @@ Deep benthic filter feeders
 /**
 Ammonium in water column
 **/
-	bm->atEcologyModule->tracerFlux[NH3_i] += bm->NutsProd[wc_id][NH_id] - bm->NutsLost[wc_id][NH_id];
+	bm->atEcologyModule->tracerFlux[NH3_i] += bm->NutsProd[WC][NH_id] - bm->NutsLost[WC][NH_id];
 
-	bm->DebugInfo[bm->K_num_tot_sp+1][epi_id][DiagnostNH_id] = bm->atEcologyModule->tracerFlux[NH3_i];
+	bm->DebugInfo[bm->K_num_tot_sp+1][EPIFAUNA][DiagnostNH_id] = bm->atEcologyModule->tracerFlux[NH3_i];
 
-	bm->DebugFluxInfo[NHwcguild_id][gain_id] = bm->NutsProd[wc_id][NH_id];
-	bm->DebugFluxInfo[NHwcguild_id][loss_id] = bm->NutsLost[wc_id][NH_id];
+	bm->DebugFluxInfo[NHwcguild_id][gain_id] = bm->NutsProd[WC][NH_id];
+	bm->DebugFluxInfo[NHwcguild_id][loss_id] = bm->NutsLost[WC][NH_id];
 
 /**
 Ammonium in sediment
 **/
-	bm->atEcologyModule->sedFlux[NH3_i] += bm->NutsProd[sed_id][NH_id] - bm->NutsLost[sed_id][NH_id];
-	bm->DebugInfo[bm->K_num_tot_sp+1][epi_id][DiagnostNHsed_id] = bm->atEcologyModule->sedFlux[NH3_i];
+	bm->atEcologyModule->sedFlux[NH3_i] += bm->NutsProd[SED][NH_id] - bm->NutsLost[SED][NH_id];
+	bm->DebugInfo[bm->K_num_tot_sp+1][EPIFAUNA][DiagnostNHsed_id] = bm->atEcologyModule->sedFlux[NH3_i];
 
-	bm->DebugFluxInfo[NHsedguild_id][gain_id] = bm->NutsProd[sed_id][NH_id];
-	bm->DebugFluxInfo[NHsedguild_id][loss_id] = bm->NutsLost[sed_id][NH_id];
+	bm->DebugFluxInfo[NHsedguild_id][gain_id] = bm->NutsProd[SED][NH_id];
+	bm->DebugFluxInfo[NHsedguild_id][loss_id] = bm->NutsLost[SED][NH_id];
 
 /**
 Nitrate in water column
 **/
-	bm->atEcologyModule->tracerFlux[NO3_i] += - bm->NutsLost[wc_id][NO_id];
-	bm->DebugFluxInfo[NOwcguild_id][loss_id] = bm->NutsLost[wc_id][NO_id];
+	bm->atEcologyModule->tracerFlux[NO3_i] += - bm->NutsLost[WC][NO_id];
+	bm->DebugFluxInfo[NOwcguild_id][loss_id] = bm->NutsLost[WC][NO_id];
 
 /**
 Nitrate in sediment
 **/
-	bm->atEcologyModule->sedFlux[NO3_i] += - bm->NutsLost[sed_id][NO_id];
-	bm->DebugFluxInfo[NOsedguild_id][loss_id] = bm->NutsLost[sed_id][NO_id];
+	bm->atEcologyModule->sedFlux[NO3_i] += - bm->NutsLost[SED][NO_id];
+	bm->DebugFluxInfo[NOsedguild_id][loss_id] = bm->NutsLost[SED][NO_id];
 
 /**
 Micronutrient in water column - dependent on N flux minus takeup due to primary production
 **/
 	if(bm->flagmicro){
-		bm->atEcologyModule->tracerFlux[MicroNut_i] += bm->NutsProd[wc_id][NH_id] * X_FeN - bm->NutsLost[wc_id][Fe_id];
+		bm->atEcologyModule->tracerFlux[MicroNut_i] += bm->NutsProd[WC][NH_id] * X_FeN - bm->NutsLost[WC][Fe_id];
 
-		bm->DebugFluxInfo[Fewcguild_id][gain_id] = bm->NutsProd[wc_id][NH_id] * X_FeN;
-		bm->DebugFluxInfo[Fewcguild_id][loss_id] = bm->NutsLost[wc_id][Fe_id];
+		bm->DebugFluxInfo[Fewcguild_id][gain_id] = bm->NutsProd[WC][NH_id] * X_FeN;
+		bm->DebugFluxInfo[Fewcguild_id][loss_id] = bm->NutsLost[WC][Fe_id];
 
 /**
 Micronutrient in sediment - dependent on N flux minus takeup due to primary production
 **/
-		bm->atEcologyModule->sedFlux[MicroNut_i] += bm->NutsProd[sed_id][NH_id] * X_FeN - bm->NutsLost[sed_id][Fe_id];
+		bm->atEcologyModule->sedFlux[MicroNut_i] += bm->NutsProd[SED][NH_id] * X_FeN - bm->NutsLost[SED][Fe_id];
 
-		bm->DebugFluxInfo[Fesedguild_id][gain_id] = bm->NutsProd[sed_id][NH_id] * X_FeN;
-		bm->DebugFluxInfo[Fesedguild_id][loss_id] = bm->NutsLost[sed_id][Fe_id];
+		bm->DebugFluxInfo[Fesedguild_id][gain_id] = bm->NutsProd[SED][NH_id] * X_FeN;
+		bm->DebugFluxInfo[Fesedguild_id][loss_id] = bm->NutsLost[SED][Fe_id];
 	} else {
 		bm->DebugFluxInfo[Fewcguild_id][gain_id] = 0.0;
 		bm->DebugFluxInfo[Fewcguild_id][loss_id] = 0.0;
@@ -3801,36 +3802,36 @@ Micronutrient in sediment - dependent on N flux minus takeup due to primary prod
 Labile detritus in the water column
 **/
 
-	bm->atEcologyModule->tracerFlux[FunctGroupArray[DLguild_id].totNTracers[0]] += bm->DetritusProd[wc_id][DLdet_id]
-		- bm->DetritusLost[wc_id][DLdet_id];
+	bm->atEcologyModule->tracerFlux[FunctGroupArray[DLguild_id].totNTracers[0]] += bm->DetritusProd[WC][DLdet_id]
+		- bm->DetritusLost[WC][DLdet_id];
 
-	bm->DebugInfo[bm->K_num_tot_sp+1][epi_id][DiagnostDL_id] = bm->atEcologyModule->tracerFlux[FunctGroupArray[DLguild_id].totNTracers[0]];
+	bm->DebugInfo[bm->K_num_tot_sp+1][EPIFAUNA][DiagnostDL_id] = bm->atEcologyModule->tracerFlux[FunctGroupArray[DLguild_id].totNTracers[0]];
 
-	bm->DebugFluxInfo[DLguild_id][gain_id] = bm->DetritusProd[wc_id][DLdet_id];
-	bm->DebugFluxInfo[DLguild_id][loss_id] = bm->DetritusLost[wc_id][DLdet_id];
+	bm->DebugFluxInfo[DLguild_id][gain_id] = bm->DetritusProd[WC][DLdet_id];
+	bm->DebugFluxInfo[DLguild_id][loss_id] = bm->DetritusLost[WC][DLdet_id];
 
 /**
 Labile detritus in sediment.
 **/
-	bm->atEcologyModule->sedFlux[FunctGroupArray[DLguild_id].totNTracers[0]] += bm->DetritusProd[sed_id][DLdet_id]
-		- bm->DetritusLost[sed_id][DLdet_id];
+	bm->atEcologyModule->sedFlux[FunctGroupArray[DLguild_id].totNTracers[0]] += bm->DetritusProd[SED][DLdet_id]
+		- bm->DetritusLost[SED][DLdet_id];
 
-	bm->DebugInfo[bm->K_num_tot_sp+1][epi_id][DiagnostDLsed_id] = bm->atEcologyModule->sedFlux[FunctGroupArray[DLguild_id].totNTracers[0]];
+	bm->DebugInfo[bm->K_num_tot_sp+1][EPIFAUNA][DiagnostDLsed_id] = bm->atEcologyModule->sedFlux[FunctGroupArray[DLguild_id].totNTracers[0]];
 
-	bm->DebugFluxInfo[DLsedguild_id][gain_id] = bm->DetritusProd[sed_id][DLdet_id];
-	bm->DebugFluxInfo[DLsedguild_id][loss_id] = bm->DetritusLost[sed_id][DLdet_id];
+	bm->DebugFluxInfo[DLsedguild_id][gain_id] = bm->DetritusProd[SED][DLdet_id];
+	bm->DebugFluxInfo[DLsedguild_id][loss_id] = bm->DetritusLost[SED][DLdet_id];
 
 /**
 Refractory Detritus in the water column
 **/
-	bm->atEcologyModule->tracerFlux[FunctGroupArray[DRguild_id].totNTracers[0]] += bm->DetritusProd[wc_id][DRdet_id] - bm->DetritusLost[wc_id][DRdet_id]
+	bm->atEcologyModule->tracerFlux[FunctGroupArray[DRguild_id].totNTracers[0]] += bm->DetritusProd[WC][DRdet_id] - bm->DetritusLost[WC][DRdet_id]
 	- (FunctGroupArray[BFFguild_id].invertProps->transDR + FunctGroupArray[BFSguild_id].invertProps->transDR + FunctGroupArray[BFDguild_id].invertProps->transDR) / wcLayerThick;
 
-	bm->DebugInfo[bm->K_num_tot_sp][epi_id][DiagnostDR_id] = - (FunctGroupArray[BFFguild_id].invertProps->transDR + FunctGroupArray[BFSguild_id].invertProps->transDR + FunctGroupArray[BFDguild_id].invertProps->transDR) / wcLayerThick;
-	bm->DebugInfo[bm->K_num_tot_sp+1][epi_id][DiagnostDR_id] = bm->atEcologyModule->tracerFlux[FunctGroupArray[DRguild_id].totNTracers[0]];
+	bm->DebugInfo[bm->K_num_tot_sp][EPIFAUNA][DiagnostDR_id] = - (FunctGroupArray[BFFguild_id].invertProps->transDR + FunctGroupArray[BFSguild_id].invertProps->transDR + FunctGroupArray[BFDguild_id].invertProps->transDR) / wcLayerThick;
+	bm->DebugInfo[bm->K_num_tot_sp+1][EPIFAUNA][DiagnostDR_id] = bm->atEcologyModule->tracerFlux[FunctGroupArray[DRguild_id].totNTracers[0]];
 
-	bm->DebugFluxInfo[DRguild_id][gain_id] = bm->DetritusProd[wc_id][DRdet_id];
-	bm->DebugFluxInfo[DRguild_id][loss_id] = bm->DetritusLost[wc_id][DRdet_id]
+	bm->DebugFluxInfo[DRguild_id][gain_id] = bm->DetritusProd[WC][DRdet_id];
+	bm->DebugFluxInfo[DRguild_id][loss_id] = bm->DetritusLost[WC][DRdet_id]
 		+ (FunctGroupArray[BFFguild_id].invertProps->transDR + FunctGroupArray[BFSguild_id].invertProps->transDR + FunctGroupArray[BFDguild_id].invertProps->transDR) / wcLayerThick;
 
 /**
@@ -3838,14 +3839,14 @@ Refractory Detritus in the sediment. Material from discarded benthic invertebrat
 producer bycatch is deposited in refractory detritus as little available biomass involved.
 **/
 	bm->atEcologyModule->sedFlux[FunctGroupArray[DRguild_id].totNTracers[0]] += (FunctGroupArray[BFFguild_id].invertProps->transDR + FunctGroupArray[BFSguild_id].invertProps->transDR + FunctGroupArray[BFDguild_id].invertProps->transDR) / smLayerThick
-		+ bm->DetritusProd[sed_id][DRdet_id] - bm->DetritusLost[sed_id][DRdet_id];
+		+ bm->DetritusProd[SED][DRdet_id] - bm->DetritusLost[SED][DRdet_id];
 
-	bm->DebugInfo[bm->K_num_tot_sp][epi_id][DiagnostDRsed_id] = (FunctGroupArray[BFFguild_id].invertProps->transDR + FunctGroupArray[BFSguild_id].invertProps->transDR + FunctGroupArray[BFDguild_id].invertProps->transDR) / smLayerThick;
-	bm->DebugInfo[bm->K_num_tot_sp+1][epi_id][DiagnostDRsed_id] = bm->atEcologyModule->sedFlux[FunctGroupArray[DRguild_id].totNTracers[0]];
+	bm->DebugInfo[bm->K_num_tot_sp][EPIFAUNA][DiagnostDRsed_id] = (FunctGroupArray[BFFguild_id].invertProps->transDR + FunctGroupArray[BFSguild_id].invertProps->transDR + FunctGroupArray[BFDguild_id].invertProps->transDR) / smLayerThick;
+	bm->DebugInfo[bm->K_num_tot_sp+1][EPIFAUNA][DiagnostDRsed_id] = bm->atEcologyModule->sedFlux[FunctGroupArray[DRguild_id].totNTracers[0]];
 
-	bm->DebugFluxInfo[DRsedguild_id][gain_id] = bm->DetritusProd[sed_id][DRdet_id]
+	bm->DebugFluxInfo[DRsedguild_id][gain_id] = bm->DetritusProd[SED][DRdet_id]
 		+ (FunctGroupArray[BFFguild_id].invertProps->transDR + FunctGroupArray[BFSguild_id].invertProps->transDR + FunctGroupArray[BFDguild_id].invertProps->transDR) / smLayerThick;
-	bm->DebugFluxInfo[DRsedguild_id][loss_id] = bm->DetritusLost[sed_id][DRdet_id];
+	bm->DebugFluxInfo[DRsedguild_id][loss_id] = bm->DetritusLost[SED][DRdet_id];
 
 /*	if(bm->current_box == bm->checkbox){
 		fprintf(llogfp," DetritusProdDR: %e, BFFtransDR: %e, BFStransDR: %e, BFDtransDR: %e, smLayerThick: %e\n",
@@ -3881,22 +3882,20 @@ Detrital Si in Sediment
 Carrion in the water column (settling from above usually)
 **/
 		bm->atEcologyModule->tracerFlux[FunctGroupArray[DCguild_id].totNTracers[0]] += - bm->INVERT_PREYeaten[DCinv_id]
-			+ bm->DetritusProd[wc_id][DCdet_id] - bm->DetritusLost[wc_id][DCdet_id];
+			+ bm->DetritusProd[WC][DCdet_id] - bm->DetritusLost[WC][DCdet_id];
 
-		bm->DebugFluxInfo[DCguild_id][gain_id] = bm->DetritusProd[wc_id][DCdet_id];
-		bm->DebugFluxInfo[DCguild_id][loss_id] = bm->DetritusLost[wc_id][DCdet_id]
-			+ bm->INVERT_PREYeaten[DCinv_id];
+		bm->DebugFluxInfo[DCguild_id][gain_id] = bm->DetritusProd[WC][DCdet_id];
+		bm->DebugFluxInfo[DCguild_id][loss_id] = bm->DetritusLost[WC][DCdet_id]	+ bm->INVERT_PREYeaten[DCinv_id];
 
 /**
 Carrion in the sediments carcasses of discarded vertebrate and cephalopod bycatch is
 deposited here as sink quickly.
 **/
 		bm->atEcologyModule->sedFlux[FunctGroupArray[DCguild_id].totNTracers[0]] += - bm->INVERT_PREYeaten[DCsedinv_id]
-			+ bm->DetritusProd[sed_id][DCdet_id] - bm->DetritusLost[sed_id][DCdet_id];;
+			+ bm->DetritusProd[SED][DCdet_id] - bm->DetritusLost[SED][DCdet_id];;
 
-		bm->DebugFluxInfo[DCguild_id][gain_id] = bm->DetritusProd[sed_id][DCdet_id];
-		bm->DebugFluxInfo[DCguild_id][loss_id] = bm->DetritusLost[sed_id][DCdet_id]
-			+ bm->INVERT_PREYeaten[DCsedinv_id];
+		bm->DebugFluxInfo[DCguild_id][gain_id] = bm->DetritusProd[SED][DCdet_id];
+		bm->DebugFluxInfo[DCguild_id][loss_id] = bm->DetritusLost[SED][DCdet_id] + bm->INVERT_PREYeaten[DCsedinv_id];
 
 /**
 Large carnivorous zooplankton in the water column
@@ -3926,8 +3925,8 @@ Cephalopods
 			aCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id];
 			jCEPgraze_eaten = 0;
 		} else {
-			jCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * jCEP / (jCEP + aCEP + small);
-			aCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * aCEP / (jCEP + aCEP + small);
+			jCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * jCEP / (jCEP + aCEP + small_num);
+			aCEPgraze_eaten = bm->INVERT_PREYeaten[CEPinv_id] * aCEP / (jCEP + aCEP + small_num);
 		}
 
 //        for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
@@ -3969,8 +3968,8 @@ Prawns
 			aPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id];
 			jPWNgraze_eaten = 0;
 		} else {
-			jPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * jPWN / (jPWN + aPWN + small);
-			aPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * aPWN / (jPWN + aPWN + small);
+			jPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * jPWN / (jPWN + aPWN + small_num);
+			aPWNgraze_eaten = bm->INVERT_PREYeaten[PWNinv_id] * aPWN / (jPWN + aPWN + small_num);
 		}
 
 //		bm->atEcologyModule->tracerFlux[FunctGroupArray[PWNguild_id].totNTracers[0]] += FunctGroupArray[jPWNguild_id].processProps[0].growth - FunctGroupArray[jPWNguild_id].processProps[0].mortality - jPWNgraze_eaten;
@@ -4434,17 +4433,11 @@ Diagnostic variables
         /* For use in pseudo M estimate */
 		if(FunctGroupArray[guild].habitat_type == EPIFAUNA){
 			if(FunctGroupArray[guild].isPrey == TRUE)
-				bm->calcMnum[guild][current_id] = (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality);
-			else
-				bm->calcMnum[guild][current_id] = FunctGroupArray[guild].processProps[fished_chrt].mortality;
-		} else{
-			// Summation here as have already been through WaterColumn and Sediment model calls
-			if(FunctGroupArray[guild].isPrey == TRUE)
-				bm->calcMnum[guild][current_id] += bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+				bm->calcMnum[guild][current_id] += (bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] + FunctGroupArray[guild].processProps[fished_chrt].mortality);
 			else
 				bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[fished_chrt].mortality;
-
-		}
+		} else // Summation here as have already been through WaterColumn and Sediment model calls
+			bm->calcMnum[guild][current_id] += bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 	}
 
 /**
@@ -4495,10 +4488,10 @@ Diagnostic variables and ecological indicators
 		bm->atEcologyModule->localTracer[DiagNFlux_i] += (bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) * dtsz;
 	}
 
-	if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->dayt >= bm->checkstart) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox))))
-		Call_Diagnostics(bm,epi_id,llogfp,0);
+	if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
+		Call_Diagnostics(bm,EPIFAUNA,llogfp,0);
 
-	if(bm->checkbiom && bm->current_box == bm->checkbox)
+	if(bm->checkbiom && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
 		TotalAbundance(bm, bm->dt, 1, llogfp);
 
 /** test balance **/
@@ -4562,9 +4555,9 @@ Diagnostic variables and ecological indicators
 				guildcat = bm->SPtoCATid[guild];
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
 					if(nf != recfish_id){
-						epiFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small);
+						epiFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
 					} else {
-						epiFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small);
+						epiFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small_num);
 					}
 				}
 			}
@@ -4597,13 +4590,13 @@ Diagnostic variables and ecological indicators
 			MaxFluxCheck(bm, bm->atEcologyModule->tracerFlux, bm->atEcologyModule->sedFlux, bm->atEcologyModule->epiFlux, epi_id, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum);
 			if(flux_model_id > 0){
 				switch(flux_model_id){
-				case wc_id:
+				case WC:
 					fprintf(llogfp,"EpibenthicBox: biggest watercolumn flux was wcFlux[%s] = %e\n", bm->spNAME[flux_sp], bm->atEcologyModule->tracerFlux[max_flux_id]);
 					break;
-				case sed_id:
+				case SED:
 					fprintf(llogfp,"EpibenthicBox: biggest sediment flux was sedFlux[%s] = %e\n", bm->spNAME[flux_sp], bm->atEcologyModule->sedFlux[max_flux_id]);
 					break;
-				case epi_id:
+				case EPIFAUNA:
 					fprintf(llogfp,"EpibenthicBox: biggest epibenthic flux was epiFlux[%s] = %e\n", bm->spNAME[flux_sp], bm->atEcologyModule->epiFlux[max_flux_id]);
 					break;
 				case growth_id:
@@ -4620,13 +4613,12 @@ Diagnostic variables and ecological indicators
 				fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
 
 		  	/* Check diagnostic terms */
-   			if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->current_box == bm->checkbox) || (bm->dayt >= bm->checkstart)))
-				Call_Diagnostics(bm,epi_id,llogfp,0);
+   			if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
+				Call_Diagnostics(bm,EPIFAUNA,llogfp,0);
 
 			/* List all figures */
 			fprintf(llogfp, "EpibenthicBox\n");
-			PrintFlux(bm, epi_id, bm->atEcologyModule->tracerFlux, bm->atEcologyModule->sedFlux, bm->atEcologyModule->epiFlux, noqnan_n_fail, wcFlux, wcFlux1,
-				wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
+			PrintFlux(bm, EPIFAUNA, VERTinfo, noqnan_n_fail, wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
 
 			Textfile_Dump(bm, llogfp);
 			quit("Error of flux balance in Epibenthic box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n",
@@ -4637,8 +4629,7 @@ Diagnostic variables and ecological indicators
 	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
 		/* Print out each flux */
         fprintf(llogfp, "debug EpibenthicBox\n");
-		PrintFlux(bm, epi_id, bm->atEcologyModule->tracerFlux, bm->atEcologyModule->sedFlux, bm->atEcologyModule->epiFlux, noqnanverbose, wcFlux, wcFlux1,
-				wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
+		PrintFlux(bm, EPIFAUNA, VERTinfo, noqnanverbose, wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
 
 		fprintf(llogfp,"Flux results box: %d, layer: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n",
 				bm->current_box, bm->current_layer, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux);
@@ -4646,16 +4637,15 @@ Diagnostic variables and ecological indicators
 
          fprintf(llogfp, "Prey eaten values at end of epibenthicr column box \n");
 
-        printEatDiagnostics(bm, llogfp, 0, epi_id, 1);
+        printEatDiagnostics(bm, llogfp, 0, EPIFAUNA, 1);
 	}
 
 	if(!(_finite( bm->atEcologyModule->tracerFlux[NH3_i] )) || !(_finite( bm->atEcologyModule->sedFlux[NH3_i] )) || !(_finite( bm->atEcologyModule->sedFlux[FunctGroupArray[BBguild_id].totNTracers[0]] ))){
 		/* Check diagnostic terms */
-   		Call_Diagnostics(bm,epi_id,llogfp,1);
+   		Call_Diagnostics(bm,EPIFAUNA,llogfp,1);
 
 		/* Print out each flux */
-		PrintFlux(bm, epi_id, bm->atEcologyModule->tracerFlux, bm->atEcologyModule->sedFlux, bm->atEcologyModule->epiFlux, qnancheck, wcFlux, wcFlux1,
-				wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
+		PrintFlux(bm, EPIFAUNA, VERTinfo, qnancheck, wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
 
 		Textfile_Dump(bm, llogfp);
 		quit("Got an QNAN result box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n",
