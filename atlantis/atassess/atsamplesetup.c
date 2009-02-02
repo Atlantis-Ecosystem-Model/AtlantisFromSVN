@@ -409,7 +409,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
     bm->rand = (double ***)d_alloc3d(numyears,nrand_id,bm->K_num_fished_sp);
 
-	printf("bm->K_num_fished_sp = %d\n", bm->K_num_fished_sp);
+	//if(numsamples <= 1)
+	//	quit("The length of your model run does not match the assessment parameters. The model will crash when assessing resources.");
 
     bm->tassPatchy = (double **)d_alloc2d(2, numsamples + 1);
 
@@ -877,7 +878,6 @@ void setConstantSampleID(MSEBoxModel *bm)
 /******************** Free assessment arrays ***************************/
 void freeAssess(MSEBoxModel *bm)
 {
-	int b;
 	int i, j;
     c_free2d(spNetName);
     c_free2d(spInvName);
@@ -1002,6 +1002,8 @@ void freeAssess(MSEBoxModel *bm)
     d_free2d(num_nyr);
     d_free1d(XX);
     d_free1d(YY);
+    d_free3d(bm->rand);
+    d_free2d(bm->tassPatchy);
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		for (j = 0; j < bm->K_num_cohorts; j++) {
