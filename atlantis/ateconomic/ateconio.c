@@ -11,6 +11,9 @@
 
 			  19/10/2006 Added output of bm->Trades[][]
 
+			  02-02-2009 Bec Gorton
+			  Removed all references to static input files. These have been moved into the atEconomicModule.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -30,7 +33,6 @@
 
 void Output_Econ_Indx(MSEBoxModel *bm)
 {
-	//static FILE *anneconindfp = NULL;
 
 	if( verbose )
 		fprintf(stderr,"Writing annual economic indices\n");
@@ -108,8 +110,6 @@ void writeEconInd(FILE *fid, MSEBoxModel *bm)
  *****************************************************************************/
 void Output_EffortSchedule(MSEBoxModel *bm)
 {
-	//static FILE *efftschedfp = NULL;
-
 	if( verbose )
 		fprintf(stderr,"Writing annual effort schedule\n");
 
@@ -125,7 +125,6 @@ void Output_EffortSchedule(MSEBoxModel *bm)
 
 void Output_RealisedSchedule(MSEBoxModel *bm)
 {
-//	static FILE *realefftschedfp = NULL;
 
 	if( verbose )
 		fprintf(stderr,"Writing realised annual effort schedule\n");
@@ -261,8 +260,6 @@ void writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm)
  *****************************************************************************/
 void Output_Trades(MSEBoxModel *bm)
 {
-	//static FILE *tradefp = NULL;
-
 	if( verbose )
 		fprintf(stderr,"Writing quota trading statistics\n");
 
@@ -330,8 +327,6 @@ void writeTrades(FILE *fid, MSEBoxModel *bm)
  *****************************************************************************/
 void Output_Econ_Meas(MSEBoxModel *bm)
 {
-	//static FILE *anneconfp = NULL;
-
 	if( verbose )
 		fprintf(stderr,"Writing annual economic indices\n");
 
@@ -417,8 +412,6 @@ void Update_Port_Indx(MSEBoxModel *bm, FILE *llogfp)
 
 void Output_Port_Meas(MSEBoxModel *bm)
 {
-	static FILE *annportfp = NULL;
-
 	if( verbose )
 		fprintf(stderr,"Writing annual port indices\n");
 
