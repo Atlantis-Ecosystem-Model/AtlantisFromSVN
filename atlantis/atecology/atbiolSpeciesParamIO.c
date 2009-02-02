@@ -13,6 +13,10 @@
 					Changed the buflen from 200 to 500 to allow for Issacs input file to be read.
 					Also ignoring lines that start with a digit or ).
 
+					02-02-2009 Beth Fulton
+					Added the home range species parameters. Also added a new value called
+					must_have so that we can set check the species params that must be loaded.
+
 *********************************************************************/
 
 /*  Open library routines */
@@ -28,8 +32,8 @@
 #include "atbiology.h"
 #include "atbiolParamIO.h"
 
-int numSpeciesParams = 75;
-SpeciesParamStruct speciesParamStructArray[75] = {
+int numSpeciesParams = 79;
+SpeciesParamStruct speciesParamStructArray[79] = {
 	{"FLAG_FUNCTIONAL",				flag_id},
     {"FLAG_PREFERRED_LOCATION_TREND",	flagdem_id},
     {"FLAG_PLANKTIVORE",			flagplankfish_id},
@@ -113,7 +117,11 @@ SpeciesParamStruct speciesParamStructArray[75] = {
 	{"FLAG_FDGDL",					FDGDL_id}, //73
 	{"FLAG_FDGDR",					FDGDR_id}, //74
 
-	{"FLAG_CHANNEL",				flagchannel_id} //75
+	{"FLAG_CHANNEL",				flagchannel_id}, //75
+	{"FLAG_MINDEPTH",				mindepth_id},
+	{"FLAG_MAXDEPTH",				maxdepth_id},
+	{"FLAG_HOMERANGE",				homerangerad_id},
+	{"FLAG_OVERLAP",				rangeoverlap_id}
 
 };
 
@@ -146,6 +154,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
     int     speciesIndex;
     int		checkValue = 0;				/* The type of check that will be used to check each data value */
     int	    buflen = 500;
+	int     must_have = FALSE;
     char    ch,  buf[500], seps[] = " ,\t\n";
     char    *varStr, *valueStr;
     double  value;
@@ -190,6 +199,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             valueStr = strtok ( NULL, seps );
 
             /* Get the speciesName. */
+			must_have = TRUE;
             switch ( paramID ) {
             case flag_id:
             case flagdem_id:
@@ -214,9 +224,17 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case predcase_id:
             case recover_start_id:
             case Recruit_Period_id:
+                speciesStr = varStr + strlen ( paramStrings[paramID] );
+                checkValue = integer_check;
+                break;
+
             case flagseperate_id:
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = integer_check;
+				must_have = FALSE;
+				/* Only this param needne't be included for each group as not needed for all groups as its
+				  only needed to show whether age structured biomass pools representing two separate groups or not
+			     */
                 break;
 
             case habitat_dependent_id:
@@ -236,6 +254,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case spawn_period_id:
             case age_mat_id:
             case catcheater_id:
+            case rangeoverlap_id:
                 strcpy(strPtr, varStr);
                 (*strchr(strPtr, '_')) = '\0';
                 speciesStr = strPtr;
@@ -296,7 +315,10 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
                 checkValue = no_checking;
                 break;
 
-            case min_move_temp_id:
+            case mindepth_id:
+			case maxdepth_id:
+			case homerangerad_id:
+			case min_move_temp_id:
             case max_move_temp_id:
             case log_mult_id:
             case min_spawn_temp_id:
@@ -374,11 +396,17 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
     }
 
     // Check that the data was loaded for this parameter.
-	if (paramID == flagmother_id)
-		for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
-			if (checkFlags[speciesIndex] == FALSE)
-				quit("atbiolsetup failed to load the flagmother parameter for the %s species\n", bm->spNAME[speciesIndex]);
-
+    //if (paramID == flagmother_id)
+	if(must_have == TRUE){
+		for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++){
+			if (checkFlags[speciesIndex] == FALSE){
+				if((paramID == KLP_id) || (paramID == KUP_id))
+					quit("atbiolsetup failed to load the %s parameter for the %s species\n", tag, bm->spNAME[speciesIndex]);
+				else
+					warn("atbiolsetup failed to load the %s parameter for the %s species\n", tag, bm->spNAME[speciesIndex]);
+			}
+		}
+	}
 
 	/* Check that the KDEP, KUP and KLP values were read in */
 	if (paramID == KUP_id || paramID == KLP_id || paramID == KDEP_id){
