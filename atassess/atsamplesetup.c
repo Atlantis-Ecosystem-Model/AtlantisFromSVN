@@ -27,6 +27,13 @@
 
 				19/1/2005 Added Microphytobenthos
 
+				02-02-2009 Bec Gorton
+				Added code to free up the bm->rand and bm->tassPatchy arrays.
+				Also added some code to check that the numsamples will be greater than one.
+				If not the code will quit with an error message.
+				This check is currently commented out for debugging purposes as its often
+				useful to run short models.
+
 *************************************************************************/
 
 
