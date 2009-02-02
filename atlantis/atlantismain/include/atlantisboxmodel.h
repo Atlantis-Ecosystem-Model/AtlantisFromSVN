@@ -98,7 +98,8 @@
 					Added new home range code.
 
 					02-02-2009 Bec Gorton
-					Simplified the code to add new species parameters.
+					Simplified the code to add new species parameters. Also increased the number of species params
+					to allow for the home range parameters.
 
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
@@ -124,7 +125,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 74
+#define numSpeciesParams 79
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
