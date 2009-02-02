@@ -17,6 +17,9 @@
 				in Dynamic_Econ_Indicators() as costs already
 				included in calculation of the revenue term.
 
+			02-02-2009 Bec Gorton
+			Removed a stray semicolon in Dynamic_Econ_Indicators.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -480,7 +483,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	/* Revenue per ton landed - to avoid weirdness associated with small numbers assume minimum of one tonne
 	   landed - if nothing landed little difference anyway in reality.
 	*/
-	if(bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] < 1.0);
+	if(bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] < 1.0)
 		bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] = 1.0;
 	bm->SUBFLEET_ECONprms[nf][ns][rev_land_ind_id] = revenue / (bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] + small);;
 
