@@ -380,7 +380,7 @@ void sourcesink_init(MSEBoxModel *bm)
     read_bm_ts(bm,"Tracer_area_inputs",&bm->tr_areainp,bm->hd.t_units,NULL,NULL,NULL,warn);
 
     /* Read short wave radiation input */
-	read_bm_ts_rewind(bm,"Solar_radiation",&bm->swr,bm->hd.t_units,"swr","W m-2",&bm->swr_id,&bm->swr_rewindid, error);
+	read_bm_ts_rewind(bm,"Solar_radiation",&bm->swr,bm->hd.t_units,"swr","W m-2",&bm->swr_id,&bm->swr_rewindid, quit);
 
 	/* Read recruitment forcing timeseries */
 	readRecruitTimeSeries(bm,"Recruitment_time_series",&bm->tsRecruit,bm->hd.t_units,warn);
