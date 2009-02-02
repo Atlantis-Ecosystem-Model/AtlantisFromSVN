@@ -13,6 +13,10 @@
     Revisions: 	5/10/2005 Created from atbiology.c (moved biophysical routines
 					to this file)
 
+
+				02-02-2009 Beth Fulton
+				Changed the variable called small to small_num.
+
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -226,17 +230,17 @@ conditions - adaptation calculated here.
 		case light_orig:
 		case light_mid:
 			if (dz != 0){
-			   Y1[Light_i] = max(small,(lighttop-lightbot)/(Kd*dz));
+			   Y1[Light_i] = max(small_num,(lighttop-lightbot)/(Kd*dz));
 			}
 			else
-			   Y1[Light_i] = max(small,lighttop);
+			   Y1[Light_i] = max(small_num,lighttop);
 
 			break;
 		case light_bott:
-			Y1[Light_i] = max(small,lightbot);
+			Y1[Light_i] = max(small_num,lightbot);
 			break;
 		case light_top:
-			Y1[Light_i] = max(small,lighttop);
+			Y1[Light_i] = max(small_num,lighttop);
 			break;
 		default:
 			quit("No such flaglightopt setting\n");
@@ -259,23 +263,23 @@ conditions - adaptation calculated here.
 		the shelf boxes are set quite deep with minimal layering */
 
 		if(totdepth < k_w_cdepth)
-			Y1[Light_i] = max(small,lighttop);
+			Y1[Light_i] = max(small_num,lighttop);
 		else {
 			if(totdepth > k_w_depth)
-				Y1[Light_i] = max(small,lighttop);
+				Y1[Light_i] = max(small_num,lighttop);
 			else
-				Y1[Light_i] = max(small,lightbot);
+				Y1[Light_i] = max(small_num,lightbot);
 		}
 		break;
 	case light_bott: /* Light from bottom of water column */
-		Y1[Light_i] = max(small,lightbot);
+		Y1[Light_i] = max(small_num,lightbot);
 		break;
 	case light_top:
 	case light_mid:
 					/* Light at top of sediment (same as lightbot as
 					lighttop set = lightbot at end of watercolumn
 					layer calcs */
-		Y1[Light_i] = max(small,lighttop);
+		Y1[Light_i] = max(small_num,lighttop);
 		break;
 	default:
 		quit("No such flaglightopt setting\n");
@@ -337,7 +341,7 @@ void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 	newO2 = (O2_sed * O2activity + O2_bottomH2O) / 2.0;
 	O2_sed = newO2;
 
-	O2depth = 2.0 * O2_sed * smLayerThick / (O2_bottomH2O + small);
+	O2depth = 2.0 * O2_sed * smLayerThick / (O2_bottomH2O + small_num);
 
 	if( O2depth < 0.0 )
 		O2depth = 0.0;
@@ -405,7 +409,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 			else
 				TmultB = 1;
 			Tstart = Tchange[now_change][start_id];
-			Tperiod = Tchange[now_change][period_id] + small;
+			Tperiod = Tchange[now_change][period_id] + small_num;
 
 			if( end_date < bm->dayt ){
 				/* Change over */
@@ -470,7 +474,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 			else
 				SmultB = 1;
 			Sstart = Schange[now_change][start_id];
-			Speriod = Schange[now_change][period_id] + small;
+			Speriod = Schange[now_change][period_id] + small_num;
 
 			if( end_date < bm->dayt ){
 				/* Change over */
