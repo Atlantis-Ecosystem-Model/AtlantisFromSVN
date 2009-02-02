@@ -33,6 +33,14 @@
                     Updated code to dynamically build the bm->dinfo array instead of
                     reading in a blank file on start up.
 
+                    02-02-2009 Bec Gorton
+                    Moved the freeing of the economic arrays in the bm structure into the freeEconomic
+					function in this file instead of them being freed in the shutdownmodel function. This
+					means that we can check to see if the conomic module is on - if not these
+					arrays should not be freed.
+					Also added checks before calling freeassess and freeeconomic so these are
+					only called if these modules are on in the model.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -1476,16 +1484,16 @@ void modelshutdown(MSEBoxModel *bm)
     i_free1d(bm->nsboxes);
     i_free1d(bm->nsboxes_other);
     i_free1d(bm->nsboxes_intense);
-    d_free3d(bm->rand);
+
     d_free1d(bm->init_scalar);
     d_free1d(bm->estBo);
     d_free2d(bm->portindx);
     c_free2d(bm->portindxNAME);
-    d_free2d(bm->tassPatchy);
+
     d_free1d(bm->estinitpop);
-    d_free1d(bm->SPtoCATid);
+    i_free1d(bm->SPtoCATid);
     d_free2d(bm->diagnost);
-    d_free1d(bm->SPid);
+    i_free1d(bm->SPid);
 
 
     //c_free2d(bm->spSTRNAME);
@@ -1505,9 +1513,11 @@ void modelshutdown(MSEBoxModel *bm)
 
 
 	/* Free library specific arrays */
-	freeAssess(bm);
+    if(do_assess)
+    	freeAssess(bm);
 	freeEcology(bm);
-	freeEconomic(bm);
+	if(do_economics)
+		freeEconomic(bm);
 	freeFishery(bm);
 	freePhysics(bm);
 
@@ -1662,20 +1672,7 @@ void modelshutdown(MSEBoxModel *bm)
 	/* Free economic arrays */
 	printf("Freeing economics arrays\n");
 
-	d_free5d(bm->BlackBook);
-	d_free4d(bm->BoxAlloc);
-	d_free3d(bm->ECON_INDprms);
-	d_free5d(bm->ECONexprice);
-	d_free4d(bm->EffortSchedule);
-	d_free4d(bm->MargProfit);
-	d_free4d(bm->MargRent);
-	d_free4d(bm->MonthAlloc);
-	d_free4d(bm->QuotaAlloc);
-	d_free5d(bm->SpatialBlackBook);
-	d_free4d(bm->SpatialCPUE);
-	i_free3d(bm->SUBFISHERYtarget);
-	d_free3d(bm->SUBFLEET_ECONprms);
-	i_free2d(bm->Trades);
+
 
 
 	/* Free assessment arrays */
