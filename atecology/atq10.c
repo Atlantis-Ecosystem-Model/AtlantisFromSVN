@@ -66,7 +66,6 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	} else
 		Tcorr = 1.0;
 
-
 	/*
 	if(verbose)
 		fprintf(llogfp,"Checking for temperature corrections in box: %d, (day: %e) with temp %e\n",
@@ -115,11 +114,14 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		bm->SP_prms[sp][jmQ_id] = bm->SP_prms[sp][jmQ_T15_id] * Tcorr;
 	}
 
+
+
 	/* Update juvenile prawns and cephalopods */
 	bm->SP_prms[jCEPguild_id][jmL_id] = bm->SP_prms[jCEPguild_id][jmL_T15_id] * Tcorr;
 	bm->SP_prms[jCEPguild_id][jmQ_id] = bm->SP_prms[jCEPguild_id][jmQ_T15_id] * Tcorr;
 	bm->SP_prms[jPWNguild_id][jmL_id] = bm->SP_prms[jPWNguild_id][jmL_T15_id] * Tcorr;
 	bm->SP_prms[jPWNguild_id][jmQ_id] = bm->SP_prms[jPWNguild_id][jmQ_T15_id] * Tcorr;
+
 
 	/* Vertebrate parameters */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
