@@ -38,7 +38,7 @@
 
 int ecolConvertParamIndex  = 0;
 
-FileConvertRegExStruct *EcologyConvertArray;
+int numEcologyParams = 104;
 
 void ecol_convertSetup(void)
 {
@@ -168,6 +168,11 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDL",					"^FDGDL_"); //70
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDR",					"^FDGDR_"); //71
 
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_CHANNEL",					"^channel");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MINDEPTH",				"_mindepth$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAXDEPTH",				"_maxdepth$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HOMERANGE",				"_homerangerad$");	
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_OVERLAP",					"_overlap$");	
 
 }
 
