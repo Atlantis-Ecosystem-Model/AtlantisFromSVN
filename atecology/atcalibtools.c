@@ -21,6 +21,8 @@
             old tracer indices that were defined seperately for each vertebrate gourp
             (e.g. Planktiv_S_Fish_N_i)
 
+		02-02-2009 Beth Fulton
+		Change the variable called small to small_num.
 **************************************************************************/
 
 /*  Open library routines */
@@ -126,8 +128,8 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 		}
 
 		diff = totnew - totold;
-		buffsize = small * totold;
-		if((diff > buffsize) && (diff > small))
+		buffsize = small_num * totold;
+		if((diff > buffsize) && (diff > small_num))
 			fprintf(llogfp,"time: %e, %s %s gained in size (%e vs now %e so gained %e individuals)\n",
 				bm->dayt, spotcall, bm->spNAME[sp], totold, totnew, diff);
 	}
@@ -280,7 +282,7 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 				VERTinfo[sp][n][SN_id] = (sizeMinMax[min_SN_id] + sizeMinMax[max_SN_id]) / 2.0;
 				VERTinfo[sp][n][RN_id] = (sizeMinMax[min_RN_id] + sizeMinMax[max_RN_id]) / 2.0;
 				if(!bm->SP_prms[sp][flag_id])
-					VERTinfo[sp][n][DEN_id] = initVERTinfo[sp][n][DEN_id] + small;
+					VERTinfo[sp][n][DEN_id] = initVERTinfo[sp][n][DEN_id] + small_num;
 				else
 					VERTinfo[sp][n][DEN_id] = sp_abund;
 			}
@@ -324,7 +326,7 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 
 					/* Size structure */
 					fprintf(llogfp,"%s-%d sn-%d %e, rn-%d %e, den-%d %e (SN: %e, RN: %e, DEN: %e vs initSN: %e, initRN: %e, initDEN: %e)\n",
-						bm->spNAME[sp], n, n, VERTinfo[sp][n][SN_id] / (initVERTinfo[sp][n][SN_id] + small), n, VERTinfo[sp][n][RN_id] / (initVERTinfo[sp][n][RN_id] + small), n, VERTinfo[sp][n][DEN_id] / (initVERTinfo[sp][n][DEN_id] + small), VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], VERTinfo[sp][n][DEN_id], initVERTinfo[sp][n][SN_id], initVERTinfo[sp][n][RN_id], initVERTinfo[sp][n][DEN_id]);
+						bm->spNAME[sp], n, n, VERTinfo[sp][n][SN_id] / (initVERTinfo[sp][n][SN_id] + small_num), n, VERTinfo[sp][n][RN_id] / (initVERTinfo[sp][n][RN_id] + small_num), n, VERTinfo[sp][n][DEN_id] / (initVERTinfo[sp][n][DEN_id] + small_num), VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], VERTinfo[sp][n][DEN_id], initVERTinfo[sp][n][SN_id], initVERTinfo[sp][n][RN_id], initVERTinfo[sp][n][DEN_id]);
 				}
 
 				/* Age distribution summary */
