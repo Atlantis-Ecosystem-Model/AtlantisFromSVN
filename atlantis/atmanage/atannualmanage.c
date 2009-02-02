@@ -405,7 +405,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				TACorig = bm->TACamt[sp][nf][old_id];
 				TAC_prop =TACorig * bm->phased_out[nid][nf] / totTAC;
 				bm->TACamt[sp][nf][now_id] = TAC_prop * RBC;
-				TAC_scale = bm->TACamt[sp][nf][now_id] / (bm->TACamt[nid][nf][old_id] + small);
+				TAC_scale = bm->TACamt[sp][nf][now_id] / (bm->TACamt[nid][nf][old_id] + small_num);
 				RBC_alloc += bm->TACamt[sp][nf][now_id];
 
 			/* Check for magnitude of TAC change */
@@ -431,7 +431,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 					/* Don't include recfishing in quota allocation for now (as often not quota-ed)
 					FIX - may have to change this if recfishing becomes quota allocated group
 					*/
-					bm->TACamt[sp][nf][now_id] *= RBC / (RBC_alloc + small);
+					bm->TACamt[sp][nf][now_id] *= RBC / (RBC_alloc + small_num);
 
 					/* Output simple list of new TACs */
 					fprintf(llogfp,"Time: %e, sp %s in %s new updated TAC = %e (RBC: %e, RBC_alloc: %e)\n",
@@ -475,11 +475,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			if(bm->flagdyn_coupdate){
 				/* Update catch ratios */
 				if(co_sp != Not_fished_id){
-					FC_ratio = bm->TotCumCatch[co_sp][nf] / (bm->TotCumCatch[sp][nf] + small);
+					FC_ratio = bm->TotCumCatch[co_sp][nf] / (bm->TotCumCatch[sp][nf] + small_num);
 				} else
 					FC_ratio = 1.0;
 				if(co_sp2 != Not_fished_id){
-					FC2_ratio = bm->TotCumCatch[co_sp2][nf] / (bm->TotCumCatch[sp][nf] + small);
+					FC2_ratio = bm->TotCumCatch[co_sp2][nf] / (bm->TotCumCatch[sp][nf] + small_num);
 				} else
 					FC2_ratio = 1.0;
 			} else {
@@ -508,30 +508,30 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			case Weakest_Link:		/* Set TAC based on weakest link in the pair */
 				if(!dont_scale && (spB_TAC > expect_spB)){
 					bm->TACamt[co_sp][nf][now_id] = expect_spB;
-					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small);
+					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
 
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small));
+					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num));
 
 				}
 				if(!dont_scale2 && (spC_TAC > expect_spC)){
 					bm->TACamt[co_sp2][nf][now_id] = expect_spC;
-					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small);
+					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small_num);
 
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small));
+					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small_num));
 				}
 				break;
 			case Strongest_link:	/* Set TAC based on strongest link in the pair */
 				if(!dont_scale && (spB_TAC < expect_spB)){
 					bm->TACamt[co_sp][nf][now_id] = expect_spB;
-					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small);
+					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
 
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small));
+					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num));
 				}
 				if(!dont_scale2 && (spC_TAC < expect_spC)){
 					bm->TACamt[co_sp2][nf][now_id] = expect_spC;
-					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small);
+					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small_num);
 
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small));
+					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small_num));
 				}
 				break;
 			default:
@@ -662,7 +662,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 
 		/* If using stock based management, determine if any group trips the trigger */
 		FC_restrict = bm->FISHERYprms[fishery_id][FC_restrict_id];
-		FC_period = bm->FISHERYprms[fishery_id][FC_period_id] + small;
+		FC_period = bm->FISHERYprms[fishery_id][FC_period_id] + small_num;
 		FC_period2 = bm->FISHERYprms[fishery_id][FC_period2_id];
 		EFF_scale = 1.0;
 		high_trigger_tripped = 1;
@@ -759,7 +759,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		/* If using stock management that is sensitive to the population levels of
 		endangered groups, determine if any group trips the trigger */
 		FC_restrict = bm->FISHERYprms[fishery_id][FC_restrict_endangered_id];
-		FC_period = bm->FISHERYprms[fishery_id][FC_endanger_period_id] + small;
+		FC_period = bm->FISHERYprms[fishery_id][FC_endanger_period_id] + small_num;
 		FC_period2 = bm->FISHERYprms[fishery_id][FC_period2_id];
 		EFF_scale = 1.0;
 		high_end_trigger_tripped = 1;
@@ -887,7 +887,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 						else
 							TACmultB = 1.0;
 						TACstart = TACchange[sp][fishery_id][now_change][start_id];
-						TACperiod = TACchange[sp][fishery_id][now_change][period_id] + small;
+						TACperiod = TACchange[sp][fishery_id][now_change][period_id] + small_num;
 
 						if( end_date < bm->dayt )
 							TAC_scale = TACmultA;
@@ -1041,7 +1041,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 					/* Make reg_prop trully proportions */
 					for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
 						if(bm->lastreg_prop[sp][nreg] < no_quota){		// So can have regions where no TAC used
-							bm->RegionalData[nid][nreg][reg_tac_id] = bm->initreg_prop[sp][nreg] / (regtot + small);
+							bm->RegionalData[nid][nreg][reg_tac_id] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
 						}
 					}
 
@@ -1146,7 +1146,7 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Convert catch to tonnes (effort already in days) */
 			totcatch *= (bm->X_CN * mg_2_tonne);
-			ann_CPUE = totcatch / (toteffort + small);
+			ann_CPUE = totcatch / (toteffort + small_num);
 
 			/* Adjust effort based on CPUE - scale up or down and then dependence on
 			   totOldEffort will see it filter through the fishery
@@ -1184,7 +1184,7 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 			if(fabs(1 - (newtoteffort / ((1.0 - effort_scale) * toteffort))) > buffer_rounding){
 				for(b=0; b<bm->nbox; b++){
 					lastEffort = bm->Effort[b][nf];
-					bm->Effort[b][nf] *= (((1.0 - effort_scale) * toteffort) / (newtoteffort + small));
+					bm->Effort[b][nf] *= (((1.0 - effort_scale) * toteffort) / (newtoteffort + small_num));
 
 					if((bm->debug == debug_effort) && (bm->which_fleet == nf)){
 						fprintf(llogfp, "Time: %e  %s in %d newEffort = %e (effort_scale: %e, toteffort: %e, newtoteffort: %e, lastEffort: %e)\n",
