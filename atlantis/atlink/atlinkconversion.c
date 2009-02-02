@@ -10,7 +10,8 @@
 				structure for passing to EwE model via link server message
     Note:
 
-    Revisions:
+    Revisions:	02-02-2009 Beth Fulton
+    			Changed the variable called small to small_num.
 
 *************/
 #include <stdio.h>
@@ -173,18 +174,18 @@ void WeightedAvg(MSEBoxModel *bm)
 												   of the cells
 											     */
 												if(FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
-													bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].epi[pid] / (bm->boxes[b].epi[bid] + small));
+													bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].epi[pid] / (bm->boxes[b].epi[bid] + small_num));
 													bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
 												} else {
 													if(FunctGroupArray[fgIndex].habitat_type == WC){
 														for(k=0; k<bm->boxes[b].nz; k++){
-															bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].tr[k][pid] / (bm->boxes[b].tr[k][bid] + small));
+															bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].tr[k][pid] / (bm->boxes[b].tr[k][bid] + small_num));
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
 														}
 													}
 													if(FunctGroupArray[fgIndex].habitat_type == SED){
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
-															bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].sm.tr[k][pid] / (bm->boxes[b].tr[k][bid] + small));
+															bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].sm.tr[k][pid] / (bm->boxes[b].tr[k][bid] + small_num));
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
 														}
 													}
