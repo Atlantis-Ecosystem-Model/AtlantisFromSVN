@@ -97,6 +97,9 @@
 					02-02-2009 Beth Fulton
 					Added new home range code.
 
+					02-02-2009 Bec Gorton
+					Simplified the code to add new species parameters.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -116,6 +119,15 @@
 #define FALSE		0
 #define INT_NAN -123456
 #define DOUBLE_NAN -123456.00
+
+/* Note if you add an additional species parameter make sure you
+ * add the line in the conversion code (in ecol_convertSetup()) to
+ * tag the parameters.
+ */
+#define numSpeciesParams 74
+#define numEcologyParams 25
+#define numEcologyStockParams 4
+
 
 /* Type of floating point values for tracers, epi variables */
 #define FPTYPE  double
@@ -4455,6 +4467,8 @@ void    freeEcology(MSEBoxModel *bm);
 void    freeEconomic(MSEBoxModel *bm);
 void    freeFishery(MSEBoxModel *bm);
 void    modelshutdown(MSEBoxModel *bm);
+
+
 
    void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int cohort, double SP, double E_SP,
                        double EDL_SP, double EDR_SP, double bact_DL, double bact_DR,
