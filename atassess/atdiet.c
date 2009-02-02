@@ -494,7 +494,6 @@ vertebrate group and then the detritus groups. Note: for vertebrates there
 is a diet entry for adults and another for juveniles
 */
 {
-    int sp;
     int i = 0, j = 0, prey = 0, stage = 0, ix = 0;
 
 	/* Initialise */
