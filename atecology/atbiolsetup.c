@@ -136,6 +136,9 @@
                 Moved the KDEP values into the speciesParams. This is now read in via the atbiolSpeciesParamIO.c functions.
 				The KUP and KLP values are also set in the ecol_readSpeciesParam function.
 
+				30-01-2009 Bec Gorton
+				Added a check on Schange_max_num value before freeing the SChange array.
+
 				02-20-2009 Beth Fulton
 				Added the new HomeRange code. Also change the small variable to be called small_num.
 ************************************************************************************
@@ -339,6 +342,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		fprintf(llogfp, "Error in biological parameter file !! \n");
 		quit("Error in biological parameter file !! \n");
 	}
+
 
 	if( verbose > 1)
 		printf("Determine maximum biological settings\n");
@@ -615,8 +619,6 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 //	quit("");
 
 
-
-
 	/* Enter diet parameters for fish catch */
 	for(pred=0; pred<bm->K_num_vert_sp; pred++){
 		for(prey=0; prey<bm->K_num_vert_sp; prey++){
@@ -627,6 +629,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
+
 
 	for(prey=0; prey<bm->K_num_vert_sp; prey++){
 		for(chrtstage=0; chrtstage<2; chrtstage++){
@@ -3422,28 +3425,30 @@ and reference levels for omnivores supplementing on detritus) */
 	printf("**");
 	fflush(stdout);
 
-	/* Depth consumers can dig into, are found down to in the sediment */
-	KDEP_Demfish = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_Demfish");
-	KDEP_Pelfish = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_Pelfish");
+//	/* Depth consumers can dig into, are found down to in the sediment */
+//	KDEP_Demfish = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_Demfish");
+//	KDEP_Pelfish = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_Pelfish");
+//
+//	bm->SP_prms[SB_id][KDEP_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_SB");
+//	bm->SP_prms[SHD_id][KDEP_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_SHD");
+//	bm->SP_prms[PIN_id][KDEP_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_PIN");
+//
+//	for(sp=0; sp<bm->K_num_vert_sp; sp++){
+//		if(bm->SP_prms[sp][isfish_id] > 0){
+//			if(bm->SP_prms[sp][flagdem_id] > 0)
+//				bm->SP_prms[sp][KDEP_id] = KDEP_Demfish;
+//			else
+//				bm->SP_prms[sp][KDEP_id] = KDEP_Pelfish;
+//		}
+//		else if(bm->SP_prms[sp][isshark_id] > 0)
+//			bm->SP_prms[sp][KDEP_id] = bm->SP_prms[SHD_id][KDEP_id];
+//		else if(bm->SP_prms[sp][isbird_id] > 0)
+//			bm->SP_prms[sp][KDEP_id] = bm->SP_prms[SB_id][KDEP_id];
+//		else
+//			bm->SP_prms[sp][KDEP_id] = bm->SP_prms[PIN_id][KDEP_id];
+//	}
 
-	bm->SP_prms[SB_id][KDEP_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_SB");
-	bm->SP_prms[SHD_id][KDEP_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_SHD");
-	bm->SP_prms[PIN_id][KDEP_id] = readValue(bm->ecotest, 1, infile, no_checking, "KDEP_PIN");
 
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(bm->SP_prms[sp][isfish_id] > 0){
-			if(bm->SP_prms[sp][flagdem_id] > 0)
-				bm->SP_prms[sp][KDEP_id] = KDEP_Demfish;
-			else
-				bm->SP_prms[sp][KDEP_id] = KDEP_Pelfish;
-		}
-		else if(bm->SP_prms[sp][isshark_id] > 0)
-			bm->SP_prms[sp][KDEP_id] = bm->SP_prms[SHD_id][KDEP_id];
-		else if(bm->SP_prms[sp][isbird_id] > 0)
-			bm->SP_prms[sp][KDEP_id] = bm->SP_prms[SB_id][KDEP_id];
-		else
-			bm->SP_prms[sp][KDEP_id] = bm->SP_prms[PIN_id][KDEP_id];
-	}
 	/* In case need temperature dependent efficiencies store original values */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		bm->SP_prms[sp][E1orig_id] = bm->SP_prms[sp][E1_id];
@@ -3713,9 +3718,15 @@ void freeEcology(MSEBoxModel *bm)
 	c_free2d(paramStrings);
 
 
-
+	if(verbose > 0)
+		printf("freeEcology: freeing the tracer array\n");
     freeTracerArray(bm);
+    if(verbose > 0)
+    	printf("freeEcology: freeing the epi tracer array\n");
     freeEpiTracerArray(bm);
+
+    if(verbose > 0)
+        printf("freeEcology: freeing the biology arrays\n");
 
 	i_free1d(Fluxflag);
    	i_free1d(Tolflag);
@@ -3728,7 +3739,6 @@ void freeEcology(MSEBoxModel *bm)
 	i_free1d(DiagBioflag);
 	i_free1d(DiagActiveflag);
 
-
 	d_free1d(Ylocal);
 	d_free1d(DYlocal);
 	d_free2d(VERTabund_check);
@@ -3737,6 +3747,7 @@ void freeEcology(MSEBoxModel *bm)
 	d_free2d(VERTfoodAnim);
 	d_free2d(VERTfoodPlant);
 	d_free2d(VERTfoodDead);
+
 
 	d_free3d(VERTinfo);
 	d_free1d(adults_spawning);
@@ -3751,6 +3762,7 @@ void freeEcology(MSEBoxModel *bm)
 	i_free1d(cover2guild);
 	d_free4d(currentden);
 	i_free2d(DIET_check);
+
 	d_free4d(distribVERT_VERTICAL);
 	d_free3d(distribINVERT_VERTICAL);
 	d_free4d(distrib_VERTICAL);
@@ -3797,15 +3809,19 @@ void freeEcology(MSEBoxModel *bm)
 	i_free1d(RecruitPeriodOld);
 	d_free3d(recVERTpopratio);
 	d_free2d(roc);
-	d_free2d(Schange);
+
+	if(Schange_max_num > 0)
+		d_free2d(Schange);
 	d_free3d(shiftVERT);
 	i_free1d(shiftVERTON);
 	d_free1d(sizeMinMax);
+
 	d_free1d(sp_amt);
 	i_free1d(Spawn_Now);
 	i_free2d(spMinMax);
 	i_free1d(spAGE_PREYid);
 	i_free1d(spPREYid);
+
 	d_free2d(spSTOCKprop);
 	i_free1d(StartDay);
 	i_free1d(StartDayOld);
@@ -3837,8 +3853,16 @@ void freeEcology(MSEBoxModel *bm)
 	d_free1d(Time_Spawn_CEPi);
 	d_free1d(Time_Spawn_PWNi);
 	d_free1d(Box_degradedi);
+
+	//bm->Invadendt,bm->nbox
+
 	d_free2d(bm->InvadeArray);
 
+
+    if(verbose > 0)
+        printf("freeEcology: freeing the ecology structured\n");
+
+    fflush(stdout);
 	freeEcologyStruct(bm);
 
 	return;
@@ -3955,7 +3979,6 @@ void AllocateArrays(MSEBoxModel *bm)
 
 	//MigIOBox = AllocInit4DArrayDouble(nummigsp, 2, 3, ncells, 0.0);
 	MigIOBox = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 3, ncells, 0.0);
-	//MigrateIO = AllocInit4DArrayDouble(num_mig_param, 3, 2, nummigsp, 0.0);
 
 	MigrateIO = AllocInit4DArrayDouble(num_mig_param, 3, 2, bm->K_num_tot_sp, 0.0);
 
@@ -4398,8 +4421,10 @@ void SetupInvade(MSEBoxModel *bm)
 	bm->InvaderSatDay = basedt + bm->InvaderStartDay;
 	bm->Invadendt = (int)ceil(basedt/bm->Invadedt);
 
+
 	/* Set up InvadeArray */
 	bm->InvadeArray = AllocInit2DArrayDouble(bm->Invadendt,bm->nbox,0.0);
+
 
 	/* Populate InvadeArray */
 	sp_move = (int)(bm->SP_prms[bm->InvaderIndex][ddepend_move_id]);
