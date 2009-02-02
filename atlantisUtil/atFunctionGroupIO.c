@@ -32,6 +32,10 @@
  *			2-12-2008 Beth Fulton
  *			Replace isVerticalMigrator with isMobile (so clearly covers horizontal and vertical movements)
  *
+ *			02-20-2009 Bec Gorton
+ *			Fixed a bug in the new code that sets the functional group isOncePerDT value. This was being
+ *			set the wrong way around. Also removed a heap of commented out code.
+ *
 ***************************************************************************/
 /*  Open library routines */
 #include <stdio.h>
@@ -202,9 +206,9 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
                 fprintf(llogfp, "FunctGroupArray[%d].diagTol = %d\n", i, FunctGroupArray[i].diagTol);
 
 			// Set whether only executed once per timestep - for calculating total natural mortality (M) estimates
-			FunctGroupArray[i].isOncePerDt = 0;
+			FunctGroupArray[i].isOncePerDt = TRUE;
 			if(FunctGroupArray[i].diagTol < 2)
-				FunctGroupArray[i].isOncePerDt = 1;
+				FunctGroupArray[i].isOncePerDt = FALSE;
 
 
 			// Get the isVertebrate value.
@@ -413,7 +417,6 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 
 void assignTracerArrays(MSEBoxModel *bm)
 {
-
 	FunctGroupArray[PLguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_PL_i;
 	FunctGroupArray[PSguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_PS_i;
 	FunctGroupArray[MBguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_MB_i;
@@ -426,57 +429,6 @@ void assignTracerArrays(MSEBoxModel *bm)
 
 	FunctGroupArray[MBguild_id].invertProps->secondNutrientTracerIndex = MicroPB_S_i;
 	FunctGroupArray[MBguild_id].invertProps->secondNutrient = X_SiN;
-
-//	FunctGroupArray[PLguild_id].totNTracers[0] = Diatom_N_i;
-//	FunctGroupArray[MBguild_id].totNTracers[0] = MicroPB_N_i;
-//	FunctGroupArray[PSguild_id].totNTracers[0] = FunctGroupArray[PSguild_id].totNTracers[0];
-//	FunctGroupArray[DFguild_id].totNTracers[0] = FunctGroupArray[DFguild_id].totNTracers[0];
-//
-//	FunctGroupArray[ZGguild_id].totNTracers[0] = FunctGroupArray[ZGguild_id].totNTracers[0];
-//	FunctGroupArray[DFguild_id].totNTracers[0] = FunctGroupArray[DFguild_id].totNTracers[0];
-//	FunctGroupArray[ZLguild_id].totNTracers[0] = FunctGroupArray[ZLguild_id].totNTracers[0];
-//	FunctGroupArray[ZMguild_id].totNTracers[0] = FunctGroupArray[ZMguild_id].totNTracers[0];
-//	FunctGroupArray[ZSguild_id].totNTracers[0] = FunctGroupArray[ZSguild_id].totNTracers[0];
-//	FunctGroupArray[PWNguild_id].totNTracers[0] = FunctGroupArray[PWNguild_id].totNTracers[0];
-//	FunctGroupArray[PWNguild_id].totNTracers[1] = FunctGroupArray[PWNguild_id].totNTracers[1];
-//
-//	FunctGroupArray[CEPguild_id].totNTracers[0] = FunctGroupArray[CEPguild_id].totNTracers[0];
-//	FunctGroupArray[CEPguild_id].totNTracers[1] = FunctGroupArray[CEPguild_id].totNTracers[1];
-//
-//	FunctGroupArray[PBguild_id].totNTracers[0] = FunctGroupArray[PBguild_id].totNTracers[0];
-//	FunctGroupArray[BBguild_id].totNTracers[0] = FunctGroupArray[BBguild_id].totNTracers[0];
-//	FunctGroupArray[BDguild_id].totNTracers[0] = FunctGroupArray[BDguild_id].totNTracers[0];
-//	FunctGroupArray[BOguild_id].totNTracers[0] = FunctGroupArray[BOguild_id].totNTracers[0];
-//	FunctGroupArray[BCguild_id].totNTracers[0] = FunctGroupArray[BCguild_id].totNTracers[0];
-//
-//
-//	FunctGroupArray[SGguild_id].totNTracers[0] = Seagrass_N_i;
-//	FunctGroupArray[MAguild_id].totNTracers[0] = Macroalgae_N_i;
-//	FunctGroupArray[BFSguild_id].totNTracers[0] = Filter_Shallow_N_i;
-//	FunctGroupArray[BFFguild_id].totNTracers[0] = Filter_Other_N_i;
-//	FunctGroupArray[BFDguild_id].totNTracers[0] = Filter_Deep_N_i;
-//	FunctGroupArray[BGguild_id].totNTracers[0] = Benthic_grazer_N_i;
-//	FunctGroupArray[BMSguild_id].totNTracers[0] = Macrobenth_Shallow_N_i;
-//	FunctGroupArray[BMLguild_id].totNTracers[0] = Megazoobenthos_N_i;
-//	FunctGroupArray[BMDguild_id].totNTracers[0] = Macrobenth_Deep_N_i;
-//
-//
-//    FunctGroupArray[MAguild_id].CoverTracer = Macroalgae_Cover_i;
-//    FunctGroupArray[SGguild_id].CoverTracer = Seagrass_Cover_i;
-//    FunctGroupArray[MBguild_id].CoverTracer = MicroPB_Cover_i;
-//    FunctGroupArray[BFSguild_id].CoverTracer = Filter_Shallow_Cover_i;
-//    FunctGroupArray[BFDguild_id].CoverTracer = Filter_Deep_Cover_i;
-//    FunctGroupArray[BFFguild_id].CoverTracer = Filter_Other_Cover_i;
-
-    printf("FunctGroupArray[SGguild_id].totNTracers[0] = %d\n", FunctGroupArray[SGguild_id].totNTracers[0]);
-
-
-
-//
-//	FunctGroupArray[BBguild_id].totNTracers[0] = FunctGroupArray[BBguild_id].totNTracers[0];
-//	FunctGroupArray[BDguild_id].totNTracers[0] = FunctGroupArray[BDguild_id].totNTracers[0];
-//	FunctGroupArray[BCguild_id].totNTracers[0] = FunctGroupArray[BCguild_id].totNTracers[0];
-//	FunctGroupArray[BOguild_id].totNTracers[0] = FunctGroupArray[BOguild_id].totNTracers[0];
 
     /*Set up conversion guilds to nids for Eat()
     Note no entry for availfish_id included */
