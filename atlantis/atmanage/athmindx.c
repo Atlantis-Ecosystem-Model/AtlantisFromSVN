@@ -79,7 +79,7 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 		bm->harvestindx[nf][habkill_id] = 0;
 
 		/* Average size of catch */
-		bm->harvestindx[nf][avg_sze_id] /= (bm->harvestindx[nf][tot_num_caught_id] + small);
+		bm->harvestindx[nf][avg_sze_id] /= (bm->harvestindx[nf][tot_num_caught_id] + small_num);
 
 		/* Total effort */
 		bm->harvestindx[nf][tot_dayfishing_id] = 0;
@@ -181,10 +181,10 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		/* Total CPUE */
-		bm->harvestindx[nf][overallcpue_id] = bm->harvestindx[nf][tot_land_id] / (bm->harvestindx[nf][tot_dayfishing_id] + small);
+		bm->harvestindx[nf][overallcpue_id] = bm->harvestindx[nf][tot_land_id] / (bm->harvestindx[nf][tot_dayfishing_id] + small_num);
 
 		/* Final social acceptance */
-		bm->harvestindx[nf][sociallike_id] = 1.0 / (bm->harvestindx[nf][tepkill_id] + bm->habcoefft * bm->harvestindx[nf][habkill_id] + small);
+		bm->harvestindx[nf][sociallike_id] = 1.0 / (bm->harvestindx[nf][tepkill_id] + bm->habcoefft * bm->harvestindx[nf][habkill_id] + small_num);
 
 		/* Gear conflict */
 		bm->harvestindx[nf][realconflict_id] = bm->FISHERYprms[nf][relconflict_id] * totconflict;
@@ -201,7 +201,7 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 					sp_catch += bm->CumCatch[k][nf][b][ij] * bm->X_CN * mg_2_tonne;
 				}
 			}
-			catch_ratio = sp_catch / (bm->harvestindx[nf][tot_land_id] + small);
+			catch_ratio = sp_catch / (bm->harvestindx[nf][tot_land_id] + small_num);
 			if(catch_ratio > max_ratio)
 				max_ratio = catch_ratio;
 
