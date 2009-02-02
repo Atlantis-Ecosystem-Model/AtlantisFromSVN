@@ -18,6 +18,9 @@
 
     Revisions:      2/5/2006 Created using atfisheriests.c
 
+    02-02-2009 Bec Gorton
+    Removed the unused freeEconTimeSeries function.
+
 ******************************************************************************/
 
 #include <stdio.h>
@@ -127,10 +130,5 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
     *ts = fts;
 
 	return;
-}
-
-void freeEconTimeSeries(FisheryTimeSeries **ts)
-{
-	tsFisheryTSFree(ts, 1);
 }
 
