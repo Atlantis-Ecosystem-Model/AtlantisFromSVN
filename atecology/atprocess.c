@@ -58,6 +58,10 @@ ingroup atecology
 
 				02-02-2009 Beth Fulton
 				Changed the variable called small to small_num.
+
+				03-02-2009 Bec Gorton
+				Added additional debug statements to Eat and PrimaryProduction to
+				allow easy testing of the species parameters input code.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -188,7 +192,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 		CLEAR = 0, step1 = 0, plant_prey = 0, prey_avail = 0, prey_active = 0, graze_live = 0, prey_eat = 0;
 
 	 if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "EAT parameters: flagcase = %d, sp_id = %d, cohort = %d, sp = %.10e, C_sp = %.10e, mum_sp = %.10e, KL_sp = %.10e, KU_sp = %.10e, vl_sp = %.10e, ht_sp = %.10e, E1_sp = %.10e, E2_sp = %.10e, EDL_sp = %.10e, EDR_sp = %.10e, KDEP_sp = %.10e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.10e\n",
+		fprintf(llogfp, "EAT parameters: flagcase = %d, sp_id = %d, cohort = %d, sp = %.20e, C_sp = %.20e, mum_sp = %.20e, KL_sp = %.20e, KU_sp = %.20e, vl_sp = %.20e, ht_sp = %.20e, E1_sp = %.20e, E2_sp = %.20e, EDL_sp = %.20e, EDR_sp = %.20e, KDEP_sp = %.20e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20e\n",
 			flagcase, sp_id ,cohort,sp,C_sp,mum_sp,KL_sp,KU_sp,vl_sp, ht_sp,E1_sp, E2_sp, EDL_sp,
 			EDR_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now , chrt_mat);
 
@@ -350,16 +354,16 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			**/
 
 		}
-        //printf("living_prey = %.14e\n", living_prey);
 	}
 
+	// fprintf(llogfp, "living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e\n", living_prey, plant_prey, labdet, refdet);
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small_num;
 	tot_prey_sq = living_prey_sq + plant_prey * plant_prey
 		+ labdet * labdet + refdet * refdet;
 
-   /* printf("living_prey = %.14e\n", living_prey);
-    printf("plant_prey = %.14e\n", plant_prey);
+   // fprintf(llogfp, "living_prey = %.20e\n", living_prey);
+   /* printf("plant_prey = %.14e\n", plant_prey);
     printf("labdet = %.14e\n", labdet);
     printf("refdet = %.14e\n", refdet);
     printf("tot_prey = %.14e\n", tot_prey);*/
@@ -370,6 +374,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	case eat_holling2:
    		CLEAR  = sp * C_sp / (1.0 + (living_prey * E1_sp + plant_prey * E2_sp
 			+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp);
+
+   		//fprintf(llogfp, "CLEAR = %.20e\n",CLEAR);
+
 
 		if(CLEAR < 0.0) CLEAR = 0.0;
 
@@ -471,8 +478,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 	}
 
-   // if(sp_id == 3 && bm->current_layer == 2 && bm->current_box == 1)
-  //      quit("");
 
 	graze_live = 0.0;
 	/* Corrections when dealing with epibenthic predators or prey */
@@ -510,7 +515,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 				bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp_id], bm->spNAME[spPREYid[i]], graze_live, spGRAZEinfo[i]);
 		**/
 
-		if(spGRAZEinfo[i] > 0){
+		if(spGRAZEinfo[i] > 0 && i < availfish_id){
 			DIET_check[sp_id][spPREYid[i]] = 1;
 		}
      }
@@ -545,12 +550,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
         fprintf(llogfp, "Eat outcomes: sp_id = %d, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20e, CLEAR = %.20e\n", sp_id, spGRAZEinfo[availfish_id], spGRAZEinfo[availcatch_id], FunctGroupArray[guild].processProps[cohort].GrazeLive, FunctGroupArray[guild].processProps[cohort].CLEAR);
     }
-//
-//    if(sp_id == 27 && bm->current_layer == 0 && bm->current_box == 5)
-//    	quit("");
 
 	return;
-
 }
 
 /**************************************************************************//**
@@ -573,10 +574,12 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 	double FDGDR_SP = bm->SP_prms[sp_id][FDGDR_id];
 
 	 if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Invert_Activities, sp_id = %d, sp = %.20e, E_SP = %.20e, EDL_SP = %.20e, EDR_SP = %.20e, bact_DL = %.20e, bact_DR = %.20e, sedbact_DL = %.20e, sedbact_DR = %.20e, PB_scale = %.20e, BB_scale = %.20e, mL_other = %.20e, SPgrazeLive = %.20e, FDL_SP = %.20e, DL = %.20e, DR = %.20e, DLsed = %.20e, DRsed = %.20e\n\n ",
+		fprintf(llogfp, "Invert_Activities, sp_id = %d, sp = %.20e, E_SP = %.20e, EDL_SP = %.20e, EDR_SP = %.20e, bact_DL = %.20e, bact_DR = %.20e, sedbact_DL = %.20e, sedbact_DR = %.20e, PB_scale = %.20e, BB_scale = %.20e, mL_other = %.20e, SPgrazeLive = %.20e, FDL_SP = %.20e, DL = %.20e, DR = %.20e, DLsed = %.20e, DRsed = %.20e, mL_SP = %e, mQ_SP = %e\n\n ",
 					   sp_id, SP, E_SP, EDL_SP, EDR_SP, bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale,BB_scale,
 					   mL_other,  FunctGroupArray[guild].processProps[cohort].GrazeLive, FDL_SP,
-					   DL, DR, DLsed, DRsed);
+					   DL, DR, DLsed, DRsed,
+					   mL_SP,
+					   mQ_SP);
 	}
 
 	SPgrazeDR = spGRAZEinfo[DRinv_id] + spGRAZEinfo[DRsedinv_id];
@@ -690,10 +693,13 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	double mL_sp = bm->SP_prms[sp_id][mL_id] + mL_other;
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %e, DIN = %e, NH = %e, NO = %e, Si = %e, Fe = %e, KN_sp = %e, KS_sp = %e, KF_sp = %e, IRR = %e, KI_sp = %e, OPT_IRR_sp = %e, mum_sp = %e, E_sp = %e, KLYS_sp = %e, mL_other = %e, SPmax = %e, area_hab = %e\n",
+		fprintf(llogfp, "Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %e, DIN = %e, NH = %e, NO = %e, Si = %e, Fe = %e, KN_sp = %e, KS_sp = %e, KF_sp = %e, IRR = %e, KI_sp = %e, OPT_IRR_sp = %e, mum_sp = %e, E_sp = %e, KLYS_sp = %e, mL_other = %e, SPmax = %e, area_hab = %e, mL_sp = %e\n",
 			sp_id, micro_case, lim_case,
-					 macro_producer, sp, DIN, NH, NO, Si, Fe, FunctGroupArray[sp_id].invertProps->KN, FunctGroupArray[sp_id].invertProps->KS, FunctGroupArray[sp_id].invertProps->KF,
-					 IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR, FunctGroupArray[sp_id].invertProps->mum, E_sp, FunctGroupArray[sp_id].invertProps->KLYS, mL_other, SPmax, area_hab);
+			macro_producer, sp, DIN, NH, NO, Si, Fe, FunctGroupArray[sp_id].invertProps->KN,
+			FunctGroupArray[sp_id].invertProps->KS, FunctGroupArray[sp_id].invertProps->KF,
+			IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR,
+			FunctGroupArray[sp_id].invertProps->mum, E_sp, FunctGroupArray[sp_id].invertProps->KLYS,
+			mL_other, SPmax, area_hab, mL_sp);
 
 
 	}
@@ -1732,6 +1738,11 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
     if(globalDead != NULL){
         *globalDead = *dead;
     }
+
+	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(llogfp, "updateCatch outcomes: sp_id = %d, cohort = %d, FunctGroupArray[guild].processProps[cohort].dead = %.20e\n", guild, cohort, FunctGroupArray[guild].processProps[cohort].dead);
+	}
+
 //        if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 //			fprintf(llogfp, "updateCatch outcome: sp_id = %d, cohort = %d, dead = %.20e, globalDeal = %.20e\n",
 //					guild, cohort, *dead, *globalDead);
