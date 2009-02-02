@@ -87,28 +87,29 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	totalNumberVars = 2*numwcvar+numepivar+numdiagvar+numfstatvar;
 	totalNumberDynVars = 2*numwcvar+numepivar;
 	totalNumberDiagVars = numdiagvar+numfstatvar;
-	
+
 	ninvmig = bm->K_num_invmig;
 	ninvcohort = bm->K_num_invcohorts;
 	nummigsp = bm->K_num_vert_sp + K_num_migrating_inverts;
 	nprey = nprey_id;   // Number of Invertebrate prey + detritus and availfish
-	
-	
+
+
 	//write out the parameters bm->SP_prms values.
-	output2DArray( fp, bm->SP_prms, tot_prms, bm->K_num_tot_sp, "bm->SP_prms");
-		
-		
+	//output2DArray( fp, bm->SP_prms, tot_prms, bm->K_num_tot_sp, "bm->SP_prms");
+
+
 	//bm->pSPVERTeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
-	output4DArray( fp, bm->pSPVERTeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPVERTeat");		
-	
+	output4DArray( fp, bm->pSPVERTeat, 2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, "bm->pSPVERTeat");
+
 	//for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++)
 	for(speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++)
-		outputMigrateIOData(bm, fp, speciesIndex);
-		
-		
+		if(strlen(FunctGroupArray[speciesIndex].name) > 0)
+			outputMigrateIOData(bm, fp, speciesIndex);
+
+
 	//distribVERT_VERTICAL = AllocInit4DArrayDouble(nvertsp, 2, bm->wcnz, 2, 0.0);
 	//output4DArray( fp, distribVERT_VERTICAL,nvertsp, 2, bm->wcnz, 2, "distribVERT_VERTICAL");
-	
+
 	//bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp,bm->nbox,0.0);
 	output2DArray( fp, bm->recruit_hdistrib,bm->K_num_vert_sp,bm->nbox, "bm->recruit_hdistrib");
 
@@ -125,10 +126,10 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	output3DArray( fp, bm->pSPageeat, Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->pSPageeat");
 
 	//bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp,0.0);
-	output2DArray( fp, bm->C_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->C_spVERT");
+	//output2DArray( fp, bm->C_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->C_spVERT");
 
 	//bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
-	output2DArray( fp, bm->mum_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->mum_spVERT");
+	//output2DArray( fp, bm->mum_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->mum_spVERT");
 
 	//bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 	output2DArray( fp, bm->FSPB,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->FSPB");
@@ -267,7 +268,10 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 
 	//VERTabund_check = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
 	output2DArray( fp, VERTabund_check, ncohorts, nvertsp, "VERTabund_check");
-	
+
+	//distrib_VERTICAL = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, bm->wcnz, 2, 0.0);
+	output4DArray( fp, distrib_VERTICAL, bm->K_num_tot_sp, 2, bm->wcnz, 2, "distrib_VERTICAL");
+
 	//bm->tinfo = bm->ntracer * TracerInfo
 	for(i = 0; i < bm->ntracer; i++)
 		printTracer(bm, fp, i);
