@@ -17,6 +17,10 @@
 					Added the home range species parameters. Also added a new value called
 					must_have so that we can set check the species params that must be loaded.
 
+					03-02-2009 Bec Gorton
+					Simplified how the number of species parameters is set. This is all now set in the
+					atlantisboxmodel.h header file.
+
 *********************************************************************/
 
 /*  Open library routines */
@@ -32,8 +36,7 @@
 #include "atbiology.h"
 #include "atbiolParamIO.h"
 
-int numSpeciesParams = 79;
-SpeciesParamStruct speciesParamStructArray[79] = {
+SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 	{"FLAG_FUNCTIONAL",				flag_id},
     {"FLAG_PREFERRED_LOCATION_TREND",	flagdem_id},
     {"FLAG_PLANKTIVORE",			flagplankfish_id},
@@ -115,7 +118,7 @@ SpeciesParamStruct speciesParamStructArray[79] = {
 
     {"FLAG_SPEED",					Speed_id}, //72
 	{"FLAG_FDGDL",					FDGDL_id}, //73
-	{"FLAG_FDGDR",					FDGDR_id}, //74
+	{"FLAG_FDGDR",					FDGDR_id}//, //74
 
 	{"FLAG_CHANNEL",				flagchannel_id}, //75
 	{"FLAG_MINDEPTH",				mindepth_id},
