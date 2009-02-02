@@ -102,6 +102,7 @@
 
 				3/4/2006 Moved handling of first year carry over recruits from
 					initBiology() to AnnualBiology()
+
 				29/01/2008 Bec Gorton
 				 Changed the file input code to use the new file io algorithm. Files are first
 				 parsed to put start and end tags around parameter groups. The file is then
@@ -135,6 +136,8 @@
                 Moved the KDEP values into the speciesParams. This is now read in via the atbiolSpeciesParamIO.c functions.
 				The KUP and KLP values are also set in the ecol_readSpeciesParam function.
 
+				02-20-2009 Beth Fulton
+				Added the new HomeRange code. Also change the small varaibale to be called small_num.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -245,6 +248,7 @@ void postLoadArrayAllocation(MSEBoxModel *bm);
 void allocatePoprations(MSEBoxModel *bm);
 void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr);
 void SetupInvade(MSEBoxModel *bm);
+void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp);
 
 /********************************************************************//**
 Initialisation.
@@ -594,6 +598,17 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
+	fprintf(llogfp,"Check pred-prey\n");
+
+	for(pred=0; pred<bm->K_num_tot_sp; pred++){
+		fprintf(llogfp,"%s ", bm->spNAME[pred]);
+		for(prey=0; prey<bm->K_num_tot_sp; prey++){
+			fprintf(llogfp,"%e ", bm->pSPeat[pred][prey]);
+		}
+		fprintf(llogfp,"\n");
+	}
+
+
 //	printEatDiagnostics(bm, llogfp, 0, wc_id, 3);
 //	printEatDiagnostics(bm, llogfp, 0, sed_id, 3);
 //	printEatDiagnostics(bm, llogfp, 0, epi_id, 3);
@@ -900,7 +915,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	allocatePoprations(bm);
 
 	/* Initialise invertebrate cohort sizes */
-	Init3DArrayDouble(INVpopratio, K_num_inv_aging, ninvcohort, 2, 1.0 / (ninvcohort + small));
+	Init3DArrayDouble(INVpopratio, K_num_inv_aging, ninvcohort, 2, 1.0 / (ninvcohort + small_num));
 
 	/* Allocate values from general vertical distributions to the recruit distibutions
 	for the vertebrates and initiate the number of larvae in the water for those groups
@@ -972,6 +987,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	/*** Set up Invading species arrays and index ***/
 	SetupInvade(bm);
+
+	/*** Set up any home ranges ***/
+	SetupHomeRanges(bm, llogfp);
 
 	// Free up the tag structure array.
 	free(EcologyParamStructArray);
@@ -2201,7 +2219,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				/* Also normalise stock structure for recruitment reseeding check below */
 				maxij = (int)(bm->SP_prms[sp][numstock_id]);
 				for(ij=0; ij<maxij; ij++){
-					bm->stock_struct_prop[sp][n][ij] = bm->stock_struct_prop[sp][n][ij] / (totden[sp][n] + small);
+					bm->stock_struct_prop[sp][n][ij] = bm->stock_struct_prop[sp][n][ij] / (totden[sp][n] + small_num);
 				}
 			}
 		}
@@ -2213,7 +2231,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->largeID < 0)
 		quit("No suitable large vertebrate found for size spectra (largeID: %d)\n", bm->largeID);
 	if(!bm->smallsize)
-		quit("Smallest vertebrate (%s) has zero size\n", bm->spNAME[bm->smallID]);
+		quit("smallest vertebrate (%s) has zero size\n", bm->spNAME[bm->smallID]);
 	if(!bm->largesize)
 		quit("Largest vertebrate (%s) has zero size\n", bm->spNAME[bm->largeID]);
 
@@ -2288,12 +2306,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		}
 		/* Make reg_prop trully proportions */
 		for(nreg=0; nreg<bm->K_num_reg; nreg++){
-			bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small);
+			bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
 		}
 		if(bm->manage_reg){
 			if(bm->lastreg_prop[sp][nreg] < no_quota){		// So can have regions where no TAC used
 				for(nreg=0; nreg<bm->K_num_reg; nreg++){
-					bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small);
+					bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
 				}
 			}
 		}
@@ -2340,7 +2358,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				sumstock += bm->stock_struct_prop[sp][0][ij];
 			}
 
-			if(sumstock < small){
+			if(sumstock < small_num){
 				give_warn = 0;
 				alert_msg = 1;
 			}
@@ -2357,7 +2375,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				for(ij=0; ij<bm->nbox; ij++){
 					if(bm->boxes[ij].type != BOUNDARY){
 						stock_id = bm->stock_struct[ij][sp] - 1;
-						bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] * bm->stock_struct_prop[sp][0][stock_id] / (init_stock_struct_prop[sp][0][stock_id] + small);
+						bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] * bm->stock_struct_prop[sp][0][stock_id] / (init_stock_struct_prop[sp][0][stock_id] + small_num);
 					}
 				}
 			}
@@ -2389,12 +2407,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				*/
 				diffs = fabs(sumstock - 1);
 				if(diffs > buffer_rounding){
-					reScaleValue = 1.0 / (sumstock + small);
+					reScaleValue = 1.0 / (sumstock + small_num);
 					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
 							stock_id = bm->stock_struct[ij][sp] - 1;
 							if(stock_id == ns){
-								bm->recruit_hdistrib[ij][sp] = (1.0 / (sumstock + small)) * bm->recruit_hdistrib[ij][sp];
+								bm->recruit_hdistrib[ij][sp] = (1.0 / (sumstock + small_num)) * bm->recruit_hdistrib[ij][sp];
 							}
 						}
 					}
@@ -2961,6 +2979,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->min_pool = readValue(bm->ecotest, 1, infile, no_checking, "min_pool");
 	bm->min_dens = readValue(bm->ecotest, 1, infile, no_checking, "min_dens");
 
+	bm->min_channel_depth = readValue(bm->ecotest, 1, infile, no_checking, "min_channel_depth");
+
 	/** Microfauna and primary producers *****************************************************************************/
 
 	MB_wc = readValue(bm->ecotest, 1, infile, no_checking, "MB_wc");
@@ -3245,8 +3265,11 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	printf("**");
 	fflush(stdout);
 
-	/* Gape size for vertebrates, to determine available prey fish groups */
-	/*KLP_fish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_fish");
+	/* Gape size for vertebrates, to determine available prey fish groups
+
+	Now read in per group
+
+	KLP_fish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_fish");
 	KLP_deepfish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_deepfish");
 	KLP_otherfish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_otherfish");
 	KLP_tuna = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_tuna");
@@ -3321,7 +3344,9 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	bm->SP_prms[FDO_id][KUP_id] = KUP_deepfish;
 	bm->SP_prms[WHB_id][KUP_id] = KUP_baleen;
 	bm->SP_prms[WHT_id][KUP_id] = KUP_whale;
-	bm->SP_prms[WHS_id][KUP_id] = KUP_whale;*/
+	bm->SP_prms[WHS_id][KUP_id] = KUP_whale;
+
+	*/
 
 /* Detritus handling parameters (transfer rates to sediment by filter feeders,
 and reference levels for omnivores supplementing on detritus) */
@@ -3911,6 +3936,10 @@ void setupParamStrings()
 	sprintf(paramStrings[FDGDL_id], "%s", "FDGDL_");
 	sprintf(paramStrings[FDGDR_id], "%s", "FDGDR_");
 
+	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
+	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
+	sprintf(paramStrings[homerangerad_id], "%s", "_homerangerad");
+	sprintf(paramStrings[rangeoverlap_id], "%s", "_rangeoverlap");
 }
 
 /**************************************************************************//**
@@ -4403,5 +4432,244 @@ void SetupInvade(MSEBoxModel *bm)
 			bm->InvadeArray[bm->InvaderEntryBox][k] = bm->InvaderScalar;
 		}
 	}
+	return;
+}
+
+/**************************************************************************//**
+ *	This function is called to allocate and setup invading species related arrays.
+ *
+ *****************************************************************************/
+void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
+{
+	int b = 0, sp = 0, sp_ddepend_move, n = 0, den = 0, k = 0, bb = 0, chkbox = 0, idnum = 0,
+		ij = 0, nij = 0, rij = 0, last_checked = 0, new_checked = 0, more_to_do = 0,
+		sides_covered = 0, start_box = 0, surrounded = 0;
+	double totarea = 0.0, dist = 0.0;
+	int *connected;
+	connected = AllocInit1DArrayInt(bm->nbox, 0);
+
+	/* Initialise home range related counters */
+	bm->K_num_homerange = 0;
+	for(b=0; b<bm->nbox; b++){
+		if( (bm->boxes[b].HomeRangeInfo = (HomeRange *)malloc(bm->K_num_tot_sp*sizeof(HomeRange))) == NULL )
+			quit("SetupHomeRanges: Can't allocate memory for HomeRangeInfo in box %d\n",b);
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			bm->boxes[b].HomeRangeInfo[sp].n = 0;
+			bm->boxes[b].HomeRangeInfo[sp].ids = (int *)i_alloc1d(bm->nbox); // As should never be more home ranges than there are boxes
+			for(rij = 0; rij<bm->nbox; rij++){
+				bm->boxes[b].HomeRangeInfo[sp].ids[rij] = -1;
+			}
+		}
+	}
+
+	printf("Constructing home ranges\n");
+
+	/* Find max number of home ranges */
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
+
+		fprintf(llogfp,"%s has move %d vs %d\n", bm->spNAME[sp], sp_ddepend_move, homerange_move);
+
+		if(sp_ddepend_move == homerange_move){
+			for(ij=0; ij<bm->nbox; ij++){
+				if(bm->boxes[ij].type != BOUNDARY){
+
+					fprintf(llogfp,"%s depth: %e vs mindepth: %e, maxdepth: %e\n", bm->spNAME[sp], -1.0*bm->boxes[ij].botz, bm->SP_prms[sp][mindepth_id], bm->SP_prms[sp][maxdepth_id]);
+
+					if(((-1.0*bm->boxes[ij].botz) > bm->SP_prms[sp][mindepth_id]) && ((-1.0*bm->boxes[ij].botz) < bm->SP_prms[sp][maxdepth_id])){
+						/* Need to calculate a home range so calculate connection network */
+						for(b=0; b<bm->nbox; b++){
+							connected[b] = 0;
+						}
+						connected[ij] = 1;
+
+						/* Find connections */
+						start_box = ij;
+						more_to_do = TRUE;
+						while(more_to_do == TRUE){
+							last_checked = 0;
+							new_checked = 0;
+							for(b=0; b<bm->nbox; b++){
+								/* Already identified as connected to start_box ? */
+								if(connected[b]){
+								/* Cycle through nconn and see what other cells fit the bill */
+									for(nij=0; nij<bm->boxes[b].nconn; nij++){
+										chkbox = bm->boxes[b].ibox[nij];
+
+										fprintf(llogfp,"In %d checking %d\n", ij, chkbox);
+
+								/* Check if a boundary box */
+										if(bm->boxes[chkbox].type != BOUNDARY){
+								/* Check if already connected */
+											if(connected[chkbox] < 1){
+								/* Check if within range of start_box */
+												dist = sqrt((bm->boxes[start_box].inside.x - bm->boxes[chkbox].inside.x)*(bm->boxes[start_box].inside.x - bm->boxes[chkbox].inside.x)
+													+ (bm->boxes[start_box].inside.y - bm->boxes[chkbox].inside.y)*(bm->boxes[start_box].inside.y - bm->boxes[chkbox].inside.y));
+
+												fprintf(llogfp,"%s dist: %e vs rad: %e\n", bm->spNAME[sp], dist, bm->SP_prms[sp][homerangerad_id]);
+
+												if(dist < bm->SP_prms[sp][homerangerad_id]){
+								/* Check if in appropriate depth range */
+
+													fprintf(llogfp,"botz: %e vs mindepth: %e, maxdepth: %e\n", -1.0*bm->boxes[chkbox].botz, bm->SP_prms[sp][mindepth_id], bm->SP_prms[sp][maxdepth_id]);
+
+													if(((-1.0*bm->boxes[chkbox].botz) > bm->SP_prms[sp][mindepth_id]) && ((-1.0*bm->boxes[chkbox].botz) < bm->SP_prms[sp][maxdepth_id])){
+													/* For no-overlap case check whether home-range already exists in this cell */
+
+														fprintf(llogfp,"%s overlap: %e and chkbox-homrange-n: %d\n", bm->spNAME[sp], bm->SP_prms[sp][rangeoverlap_id], bm->boxes[chkbox].HomeRangeInfo[sp].n);
+
+														if(bm->SP_prms[sp][rangeoverlap_id] == 0){
+															if(bm->boxes[chkbox].HomeRangeInfo[sp].n == 0){
+																connected[chkbox] = 1;
+																new_checked++;
+															}
+
+															fprintf(llogfp,"new_checked: %d\n", new_checked);
+
+														} else {
+													/* For overlapping case then connection fine regardless */
+															connected[chkbox] = 1;
+															new_checked++;
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+							/* If no new ones to add to the list then break */
+							if(last_checked == new_checked)
+								more_to_do = FALSE;
+						}
+
+						/** Now create home ranges - Start with case where no existing home range **/
+						if(bm->boxes[ij].HomeRangeInfo[sp].n == 0){
+							/* Add new home range starting in this box and checking network of neighbours */
+							for(nij=0; nij<bm->nbox; nij++){
+								/* No over-lap then add to home range */
+								if(connected[nij] > 0){
+									idnum = bm->boxes[nij].HomeRangeInfo[sp].n;
+									bm->boxes[nij].HomeRangeInfo[sp].ids[idnum] = bm->K_num_homerange;
+									bm->boxes[nij].HomeRangeInfo[sp].n++;
+
+									fprintf(llogfp,"Created home range for %s in box %d-to-box%d\n", bm->spNAME[sp], ij, nij);
+								}
+							}
+							bm->K_num_homerange++;
+						} else if(bm->SP_prms[sp][rangeoverlap_id] > 0){
+							/* Check if in centre of existing home range or whether
+							   need to create a new overlapping home range
+
+							   Cycle through list of existing home ranges and see if surrounded by
+							   boxes under the same home range
+							 */
+							surrounded = FALSE;
+							for(b=0; b<bm->boxes[ij].HomeRangeInfo[sp].n; b++){
+								start_box = bm->boxes[ij].HomeRangeInfo[sp].ids[b];
+								sides_covered = 0;
+								for(nij=0; nij<bm->boxes[ij].nconn; nij++){
+									chkbox = bm->boxes[ij].ibox[nij];
+									if(bm->boxes[chkbox].type != BOUNDARY){
+										for(bb=0; bb<bm->boxes[chkbox].HomeRangeInfo[sp].n; bb++){
+											idnum = bm->boxes[chkbox].HomeRangeInfo[sp].ids[bb];
+											if(start_box == idnum)
+												sides_covered++;
+										}
+									} else {
+										/* If a boundary box count it as being the same home range type so
+										   that can count boxes on edge as surrounded if all active boxes
+										   around them share a home range designation
+									     */
+										sides_covered++;
+									}
+								}
+								if(sides_covered == bm->boxes[ij].nconn)
+									surrounded = TRUE;
+							}
+
+							/* If not surrounded create a new ov erlapping home range */
+							if(surrounded == FALSE){
+								for(nij=0; nij<bm->nbox; nij++){
+									/* No over-lap then add to home range */
+									if(connected[nij] > 0){
+										idnum = bm->boxes[nij].HomeRangeInfo[sp].n;
+										bm->boxes[nij].HomeRangeInfo[sp].ids[idnum] = bm->K_num_homerange;
+										bm->boxes[nij].HomeRangeInfo[sp].n++;
+										if(bm->boxes[nij].HomeRangeInfo[sp].n > bm->nbox)
+											quit("Trying to create more home ranges than there are boxes - this will cause a memory stomp\n");
+									}
+								}
+								bm->K_num_homerange++;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	/* Set up the rest of the home range arrays - and populate them */
+	bm->HomeRangeTotal = AllocInit3DArrayDouble( bm->K_num_homerange, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		for(n=0; n<bm->K_num_cohorts; n++){
+			for(rij=0; rij<bm->K_num_homerange; rij++){
+				bm->HomeRangeTotal[sp][n][rij] = 0;
+			}
+		}
+	}
+
+	for(b=0; b<bm->nbox; b++){
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			bm->boxes[b].HomeRangeInfo[sp].rangewgt = (double *)d_alloc1d(bm->boxes[b].HomeRangeInfo[sp].n);
+			bm->boxes[b].HomeRangeInfo[sp].rangenum = (double **)d_alloc2d(bm->boxes[b].HomeRangeInfo[sp].n, bm->K_num_cohorts);
+
+
+			if(bm->boxes[b].type != BOUNDARY){
+				/* Work out relative weights for cells in the home range */
+
+				fprintf(llogfp,"Box: %d %s has %d home ranges\n", b, bm->spNAME[sp], bm->boxes[b].HomeRangeInfo[sp].n);
+
+				for(rij = 0; rij<bm->boxes[b].HomeRangeInfo[sp].n; rij++){
+					idnum = bm->boxes[b].HomeRangeInfo[sp].ids[rij];
+
+					totarea = 0;
+					for(ij=0; ij<bm->nbox; ij++){
+						for(nij=0; nij<bm->boxes[ij].HomeRangeInfo[sp].n; nij++){
+							if(bm->boxes[ij].HomeRangeInfo[sp].ids[rij] == idnum)
+								totarea += bm->boxes[ij].area;
+
+							fprintf(llogfp,"Box-%d (vs Box-%d) - homerange: %d (vs %d), boxarea: %e, totarea: %e\n",
+								b, ij, idnum, bm->boxes[ij].HomeRangeInfo[sp].ids[rij], bm->boxes[ij].area, totarea);
+						}
+					}
+					bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij] = bm->boxes[b].area / totarea;
+					for(n=0; n<bm->K_num_cohorts; n++){
+						bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] = 0.0;
+					}
+					fprintf(llogfp, "Box: %d homerange-%d (%d) has wgt: %e\n", b, rij, idnum, bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij]);
+				}
+
+				/* Work out numbers in each home range */
+				sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
+				if(sp_ddepend_move == homerange_move){
+					for(n=0; n<bm->K_num_cohorts; n++){
+						den = FunctGroupArray[sp].NumsTracers[n];
+						for(k=0; k<bm->boxes[b].nz; k++){
+							for(rij=0; rij<bm->boxes[b].HomeRangeInfo[sp].n; rij++){
+								/* Distribute individuals in the box evenly over the starting home ranges */
+								bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] += bm->boxes[b].tr[k][den] / bm->boxes[b].HomeRangeInfo[sp].n;
+
+								fprintf(llogfp, "Box: %d homerange-%d %s-%d has num: %e (den: %e, n: %d)\n", b, rij, bm->spNAME[sp], n, bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij], bm->boxes[b].tr[k][den], bm->boxes[b].HomeRangeInfo[sp].n);
+
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	//quit("End home range check so quit test\n");
 	return;
 }
