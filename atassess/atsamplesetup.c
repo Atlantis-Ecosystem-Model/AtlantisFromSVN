@@ -416,10 +416,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
     bm->rand = (double ***)d_alloc3d(numyears,nrand_id,bm->K_num_fished_sp);
 
-	//if(numsamples <= 1)
-	//	quit("The length of your model run does not match the assessment parameters. The model will crash when assessing resources.");
-
-    bm->tassPatchy = (double **)d_alloc2d(2, numsamples + 1);
+	fprintf(llogfp,"numsamples: %d, stop: %e, start: %e, minfreq: %e, denom: %e\n", 		numsamples, bm->tstop, bm->tstart, bm->minfreq, bm->minfreq * 86400.0);
+	/* Numsamples +1 for time 0 and extra +1 for time after tstop (never executed but so don't trip nextij++) */ 
+    bm->tassPatchy = (double **)d_alloc2d(2, numsamples + 2);
 
     if (bm->flagrandom == 1) {
         if (bm->flaggen == 1) {
