@@ -137,7 +137,7 @@
 				The KUP and KLP values are also set in the ecol_readSpeciesParam function.
 
 				02-20-2009 Beth Fulton
-				Added the new HomeRange code. Also change the small varaibale to be called small_num.
+				Added the new HomeRange code. Also change the small variable to be called small_num.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
