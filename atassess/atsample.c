@@ -157,7 +157,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 /**************************** Annual sampling schedule creation *****************************************/
 void Annual_Assess_Schedule(MSEBoxModel *bm, FILE *llogfp)
 {
-	int b = 0, bb = 0, z = 0, intense_sampling = 0;
+	int bb = 0, intense_sampling = 0;
 	double time_since_last_snapshot = 0;
 
 	/* Is this a case of punctuated snapshots with low level in between (if not skip ahead) */
