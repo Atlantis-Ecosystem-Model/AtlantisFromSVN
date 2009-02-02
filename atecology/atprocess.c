@@ -55,6 +55,9 @@ ingroup atecology
                 Changed Eat, PrimaryProduction and InvertActivites functions
                 to store returned values in the invertProps structure.
 
+
+				02-02-2009 Beth Fulton
+				Changed the variable called small to small_num.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -277,8 +280,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			/* get general prey availabilty term */
 			prey_avail = bm->pSPeat[sp_id][nid];
 
-
-
 			/* don't do bacteria here as handled elsewhere */
 			if(i == PBinv_id || i == BBinv_id) prey_avail = 0;
 
@@ -290,9 +291,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 				if(!cohort)
 					prey_avail = bm->pSPeat[jPWNguild_id][nid];
 			}
-
-
-
 
 			/* get vertebrate age structured prey availability terms */
 			if(pid != Not_age_specific_id && sppred_id){
@@ -310,15 +308,17 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 					prey_avail = bm->pSPageeat[sp_id][cohort][pid];
 			}
 
+
 			/* determine biomass available */
 			prey_eat = spPREYinfo[i] * prey_avail * prey_active;
 			EATINGinfo[i] = prey_eat;
-			/**/
+
+			/**
 			if(_isnan(EATINGinfo[i])){
 				fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %e, spPREYinfo: %e, prey_avail: %e, prey_active: %e, prey_eat: %e\n",
 					bm->spNAME[sp_id], cohort, bm->spNAME[nid], EATINGinfo[i], spPREYinfo[i], prey_avail, prey_active, prey_eat);
 			}
-			/**/
+			**/
 
 			if(i < ZSinv_id){
 				plant_prey += EATINGinfo[i];
@@ -354,7 +354,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	}
 
 
-	tot_prey = living_prey + plant_prey + labdet + refdet + small;
+	tot_prey = living_prey + plant_prey + labdet + refdet + small_num;
 	tot_prey_sq = living_prey_sq + plant_prey * plant_prey
 		+ labdet * labdet + refdet * refdet;
 
@@ -377,10 +377,11 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			spGRAZEinfo[i] = EATINGinfo[i] * CLEAR;
 
 			/**
-			if((_isnan(CLEAR)) || (_isnan(EATINGinfo[i]))){
-				if((sp_id == bm->which_check) || (bm->which_check == not_tracking_flux)){
-					fprintf(llogfp,"after pred %s eats %e %s of %e\n", bm->spNAME[sp_id], spGRAZEinfo[i], bm->spNAME[spPREYid[i]], EATINGinfo[i]);
-				}
+			if((spGRAZEinfo[i] > 0.0 ) && (i == MAinv_id) && (bm->dayt > 190) && (bm->current_box == 61)){
+				fprintf(llogfp,"Pred %s eats %e %s (of EATINGinfo: %e)\n", bm->spNAME[sp_id], spGRAZEinfo[i], bm->spNAME[spPREYid[i]], EATINGinfo[i]);
+				fprintf(llogfp,"CLEAR: %e, sp: %e, C_sp: %e, living_prey: %e, E1_sp: %e, plant_prey: %e, E2_sp: %e, labdet: %e, EDL_sp: %e, refdet: %e, EDR_sp: %e, mum_sp: %e\n",
+					CLEAR, sp, C_sp, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, mum_sp);
+
 			}
 			**/
 
@@ -503,7 +504,12 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			graze_live += spGRAZEinfo[i];
         }
 
-       // fprintf(llogfp, "graze_live = %e, spGRAZEinfo[%d] = %e\n", graze_live, i,  spGRAZEinfo[i]);
+		/**
+		if((spGRAZEinfo[i] > 0.0 ) && (i == ZLinv_id) && (bm->dayt > 183))
+			fprintf(llogfp, "Time: %e box%d-%d %s on %s graze_live = %e, spGRAZEinfo = %e\n",
+				bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp_id], bm->spNAME[spPREYid[i]], graze_live, spGRAZEinfo[i]);
+		**/
+
 		if(spGRAZEinfo[i] > 0){
 			DIET_check[sp_id][spPREYid[i]] = 1;
 		}
@@ -577,10 +583,10 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 	SPgrazeDL = spGRAZEinfo[DLinv_id] + spGRAZEinfo[DLsedinv_id];
 
 	/* Start with grazing on bacteria - in m-3 */
-	SPgrazePB = (spGRAZEinfo[DLinv_id] * bact_DL / (DL + small)
-		+ spGRAZEinfo[DRinv_id] * bact_DR / (DR + small)) * PB_scale;
-	SPgrazeBB = (spGRAZEinfo[DLsedinv_id] * sedbact_DL / (DLsed + small)
-		+ spGRAZEinfo[DRsedinv_id] * sedbact_DR / (DRsed + small)) * BB_scale;
+	SPgrazePB = (spGRAZEinfo[DLinv_id] * bact_DL / (DL + small_num)
+		+ spGRAZEinfo[DRinv_id] * bact_DR / (DR + small_num)) * PB_scale;
+	SPgrazeBB = (spGRAZEinfo[DLsedinv_id] * sedbact_DL / (DLsed + small_num)
+		+ spGRAZEinfo[DRsedinv_id] * sedbact_DR / (DRsed + small_num)) * BB_scale;
 
 	FunctGroupArray[guild].processProps[cohort].GrazeLive += SPgrazePB + SPgrazeBB;
 
@@ -633,7 +639,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 	associated nitrogen as ammonia. The fraction allocated to detritus is
 	denoted by FDG. In the model, only one size class of labile detritus is
 	used, and this sinks comparatively rapidly. However, the particulate
-	material produced by small phytoplankton and microzooplankton is very small,
+	material produced by small_num phytoplankton and microzooplankton is very small,
 	and should remain in the water column. To correct for this, a larger
 	fraction of the losses from microzooplankton are directly recycled as ammonia.
 	The other losses which occur from the grazer pool are due to mortality.
@@ -702,7 +708,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	if(!macro_producer)
 		sp_grow = sp * FunctGroupArray[sp_id].invertProps->mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
 	else
-		sp_grow = sp * FunctGroupArray[sp_id].invertProps->mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * min(1.0,max(0.0,(1.0 - sp / (SPmax * area_hab + small))));
+		sp_grow = sp * FunctGroupArray[sp_id].invertProps->mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * min(1.0,max(0.0,(1.0 - sp / (SPmax * area_hab + small_num))));
 
 	//*sp_growth = sp_grow;
 	FunctGroupArray[sp_id].processProps[0].growth = sp_grow;
@@ -767,9 +773,9 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 			*sp_uptakeFe, *sp_growth, *sp_mortality, *sp_lysis, scale_uptake);
 	}
 	**/
-    if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-        fprintf(llogfp, "Primary_Production outcomes: sp_id = %d, growth = %.10e, uptakeNH = %.10e, uptakeNO = %.10e, uptakeSi = %.10e, uptakeFe = %.10e, mortality = %.10e, lysis = %.10e, maxPhagotrophy = %.10e\n",
-                 sp_id, FunctGroupArray[sp_id].processProps[0].growth, FunctGroupArray[sp_id].invertProps->uptakeNH, FunctGroupArray[sp_id].invertProps->uptakeNO, FunctGroupArray[sp_id].invertProps->uptakeSi, FunctGroupArray[sp_id].invertProps->uptakeFe,
+    if((bm->debug >= debug_biology_process) && ((bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
+		fprintf(llogfp, "Primary_Production outcomes: time: %e, box%d-%d sp_id = %s, growth = %.10e, uptakeNH = %.10e, uptakeNO = %.10e, uptakeSi = %.10e, uptakeFe = %.10e, mortality = %.10e, lysis = %.10e, maxPhagotrophy = %.10e\n",
+                 bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp_id], FunctGroupArray[sp_id].processProps[0].growth, FunctGroupArray[sp_id].invertProps->uptakeNH, FunctGroupArray[sp_id].invertProps->uptakeNO, FunctGroupArray[sp_id].invertProps->uptakeSi, FunctGroupArray[sp_id].invertProps->uptakeFe,
                  FunctGroupArray[sp_id].processProps[0].mortality,FunctGroupArray[sp_id].processProps[0].lysis, FunctGroupArray[sp_id].invertProps->maxPhagotrophy);
 
     }
@@ -816,7 +822,7 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, double BO, double BD, 
 
 	/* Depth correct */
 	if(KDEP_sp < O2depth){
-		depth_scalar = (O2depth - KDEP_sp)/(O2depth + small);
+		depth_scalar = (O2depth - KDEP_sp)/(O2depth + small_num);
 		*avail_BB = depth_scalar;
 		avail_BO = avail_BO * depth_scalar;
 		avail_BD = avail_BD * depth_scalar;
@@ -1186,7 +1192,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 
         /* Total biomasses - was used to find new INVpopratio, that is now found below.
            These values still calculated here in case of future need */
-        maturebiomass = ad_sp + age_mature_adjustment + small;
+        maturebiomass = ad_sp + age_mature_adjustment + small_num;
         newjuvbiomass = juv_sp + spawned_biomass - biomass_newly_mature;
 
         /* Get absolute biomasses for updating cohort biomass ratios
@@ -1352,8 +1358,8 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			/* First if age and spawn simultaneously - juvenile and adult stages need updating */
 			if(spawnupdate && ageupdate){
 
-				INVpopratio[sp][i][juv_id] = tempINVpopratio[sp][i][spawnbiom_id] / (j_sp + small);
-				INVpopratio[sp][i][adult_id] = tempINVpopratio[sp][i][newadult_id] / (a_sp + small);
+				INVpopratio[sp][i][juv_id] = tempINVpopratio[sp][i][spawnbiom_id] / (j_sp + small_num);
+				INVpopratio[sp][i][adult_id] = tempINVpopratio[sp][i][newadult_id] / (a_sp + small_num);
 				done_something++;
 
 			} else if(spawnupdate){
@@ -1361,14 +1367,14 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 				as added spawn to youngest class but aging flag shows not also aging here
 				so unchanged) */
 
-				INVpopratio[sp][i][juv_id] = tempINVpopratio[sp][i][spawnbiom_id] / (j_sp + small);
+				INVpopratio[sp][i][juv_id] = tempINVpopratio[sp][i][spawnbiom_id] / (j_sp + small_num);
 				done_something++;
 
 			} else if(ageupdate){
 			/* Aging only - juvenile and adult stages need updating (as no spawning flag then
 				no new spawn yet so juvenile class is emptied) */
 
-				INVpopratio[sp][i][adult_id] = tempINVpopratio[sp][i][newadult_id] / (a_sp + small);
+				INVpopratio[sp][i][adult_id] = tempINVpopratio[sp][i][newadult_id] / (a_sp + small_num);
 				INVpopratio[sp][i][juv_id] = 0.0;
 				done_something++;
 
@@ -1389,7 +1395,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			new_jratio = INVpopratio[sp][i][juv_id];
 			old_jratio = tempINVpopratio[sp][i][oldj_id];
 			if(new_jratio != old_jratio){
-				ratio_scalar = (1.0 - new_jratio) / ((1.0 - old_jratio) + small);
+				ratio_scalar = (1.0 - new_jratio) / ((1.0 - old_jratio) + small_num);
 
 				for(chrt=0; chrt<bm->K_num_invcohorts; chrt++){
 					if(chrt != i)
@@ -1400,7 +1406,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			new_aratio = INVpopratio[sp][i][adult_id];
 			old_aratio = tempINVpopratio[sp][i][olda_id];
 			if(new_aratio != old_aratio){
-				ratio_scalar = (1.0 - new_aratio) / ((1.0 - old_aratio) + small);
+				ratio_scalar = (1.0 - new_aratio) / ((1.0 - old_aratio) + small_num);
 
 				for(chrt=0; chrt<bm->K_num_invcohorts; chrt++){
 					if(chrt != i)
@@ -1432,13 +1438,13 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 
 			if(jtotsum != 1.0){
 				for(i=0; i<bm->K_num_invcohorts; i++){
-					INVpopratio[sp][i][juv_id] /= (jtotsum + small);
+					INVpopratio[sp][i][juv_id] /= (jtotsum + small_num);
 				}
 			}
 
 			if(atotsum != 1.0){
 				for(i=0; i<bm->K_num_invcohorts; i++){
-					INVpopratio[sp][i][adult_id] /= (atotsum + small);
+					INVpopratio[sp][i][adult_id] /= (atotsum + small_num);
 				}
 			}
 
