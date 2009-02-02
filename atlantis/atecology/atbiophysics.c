@@ -376,6 +376,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	checked_already = bm->checkedalready[pBox->n][clayer+flagmodel*bm->wcnz];
 	*ansH2Otemp = 15.0;
 
+	/* Regression and southern hemisphere */
 	if((bm->flagmodeltemp == 1) && !bm->flaghemisphere){
 		/* Determine sea surface temperature using linear regression
 		equations determined from CARS data. Assumes midpoint is
@@ -385,6 +386,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		} else {
 			basetemp = 0.000006 * midpoint + 38.365;
 		}
+
 	} else if(bm->flagmodeltemp == 2){
 		basetemp = bm->baseline_temp;
 	} else {
@@ -430,6 +432,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 			T_scale = 1.0;
 		}
 
+
 		if (bm->flagseason && bm->flagmodeltemp > 0){
 			if(!bm->flaghemisphere) // Southern hemisphere
 				surfH2Otemp = (bm->temp_amplitude*cos(2.0*3.1415926*(dayt-31.0)/365.0) + basetemp) * T_scale;
@@ -438,6 +441,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		} else{ // From data
 			surfH2Otemp = basetemp * T_scale;
 		}
+
 
 		H2Otemp = surfH2Otemp;
 
