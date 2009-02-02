@@ -32,6 +32,16 @@
 					to
 
 					void routine_name(int blah, double blahblah)
+
+
+					2-02-2009 Bec Gorton
+					Added a check before tsFree is called for bm->precip
+					and bm->eval. The init code prints a warning if these
+					input values are not found so we should check if they
+					were read before we try to free them.
+					Also changed the call to read in the Solar_radiation to produce an
+					error if these parameters are not found.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -311,14 +321,21 @@ double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, FPTY
 void freeSourceSink(MSEBoxModel *bm)
 {
 	int s;
-	tsFree(bm->precip);
-	free(bm->precip);
 
-	tsFree(bm->evap);
-	free(bm->evap);
+	if(bm->precip != NULL){
+		tsFree(bm->precip);
+		free(bm->precip);
+	}
+
+	if(bm->evap != NULL){
+		tsFree(bm->evap);
+		free(bm->evap);
+	}
 	//tsFree(bm->tr_areainp);
+
 	tsFree(bm->swr);
 	free(bm->swr);
+
 //	tsFree(bm->env_force);
 
 	 for(s=0; s<bm->npss; s++) {
@@ -363,7 +380,7 @@ void sourcesink_init(MSEBoxModel *bm)
     read_bm_ts(bm,"Tracer_area_inputs",&bm->tr_areainp,bm->hd.t_units,NULL,NULL,NULL,warn);
 
     /* Read short wave radiation input */
-	read_bm_ts_rewind(bm,"Solar_radiation",&bm->swr,bm->hd.t_units,"swr","W m-2",&bm->swr_id,&bm->swr_rewindid,warn);
+	read_bm_ts_rewind(bm,"Solar_radiation",&bm->swr,bm->hd.t_units,"swr","W m-2",&bm->swr_id,&bm->swr_rewindid, error);
 
 	/* Read recruitment forcing timeseries */
 	readRecruitTimeSeries(bm,"Recruitment_time_series",&bm->tsRecruit,bm->hd.t_units,warn);
