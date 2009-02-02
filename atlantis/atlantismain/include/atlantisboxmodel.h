@@ -94,6 +94,9 @@
 					12/05/2008 Bec Gorton
 					Added declarations of _isnan, _isfinite and isspace for linux.
 
+					02-02-2009 Beth Fulton
+					Added new home range code.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -164,7 +167,7 @@
 #endif
 
 #define no_quota 1000000000000.0
-#define small 0.0000000000000001
+#define small_num 0.0000000000000001
 #define buffer_rounding 0.000001
 #define mg_2_tonne 0.00000002    /* mg C converted to wet weight in tonnes == 20 / 1000000000 */
 #define mg_2_kg 0.00002 		 /* mg C converted to wet weight in kg == 20 / 1000000 */
@@ -807,6 +810,7 @@ find and replace everywhere
 #define sticky_ddepend 3
 #define no_move 4
 #define switch_ddepend 5
+#define homerange_move 6
 
 /* Invertebrate spawning and aging ids */
 #define updatespawn_id 0
@@ -2311,8 +2315,12 @@ discards_id
 #define Blim_id 132
 #define primary_fishery_id 133			/* Main fishery targeting a group - for use in assessment code */
 #define flagchannel_id 134
+#define mindepth_id 135
+#define maxdepth_id 136
+#define homerangerad_id 137
+#define rangeoverlap_id 138
 
-#define tot_prms 135 // total params
+#define tot_prms 139 // total params
 
 
 /******* Management model indices *******/
@@ -2714,6 +2722,19 @@ typedef struct
 
 } ExportInfo;
 
+/*****************************************************************
+ * Home range data structure - to be hung off boxes data structure
+ *****************************************************************/
+typedef struct
+{
+    int        n;         /**< Number of homeranges */
+	int        *ids;      /**< ID of homeranges in the box */
+	double     **rangenum; /**< Numbers of cohort j in home range i */
+	double     *rangewgt; /**< Weighting contribution of this box in home range i */
+
+} HomeRange;
+
+
 /*******************************************************************//**
 The sediment model structure
 
@@ -2854,7 +2875,8 @@ typedef struct
 								data is stored */
 	FPTYPE ***vert_vdistrib; /**< distribution of vertebrates per box
 									- so can condition time series of catch */
-    double erosion_rate;	/**< Erosion rate (m s-1) */
+
+	double erosion_rate;	/**< Erosion rate (m s-1) */
     double swr;             /**< Short-wave radiation input */
 	double stress;			/**< Bottom stress input*/
 	double reef;            /**< Percent rocky bottom */
@@ -2872,6 +2894,8 @@ typedef struct
 							   layer in open ocean boxes */
 
 	int    zone;            /**< Fishing zone the box is in */
+
+	HomeRange    *HomeRangeInfo;  /**< Information on home ranges for groups in this box */
 	/*@}*/
 
 	ExportInfo	 *export;   /**< Export structure for linking to other models like EwE */
@@ -3224,6 +3248,7 @@ typedef struct
 
 	int	   supplied_stress;  /**< Flag showing whether stress values must be read from
 							   time series file or supplied in initial conditions netcdf file */
+	double min_channel_depth; /**< Minimum channel depth when still counted as flowing vs dry (as tidally emptied) */
 
 	/**@name
 	 * Run Time variables
@@ -3464,6 +3489,7 @@ typedef struct
 	int K_num_invcohorts;  /**< Total number of invertebrate cohorts for age structured
 						      invertebrates like cephalopods and prawns */
 	int K_num_physiochem;  /**<Total number of physiochemical properties */
+	int K_num_homerange;   /**< Total number of home ranges */
 
 	int K_num_reg;          /* Number of biomass reporting regions */
 	int K_num_active_reg;	/* Number of active managment or biomass reporting regions (rather than max number needed for read-in */
@@ -3589,6 +3615,8 @@ typedef struct
 
 	char **spNAME;			    /**< Array of species names (as strings so meaningful codes
 								   output in error and log messages) */
+
+	double ***HomeRangeTotal;    /**< Array of total numbers of each species in each home range */
 
 	/*@}*/
 
@@ -4352,10 +4380,8 @@ void    Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, doub
 
 /* Error checking */
 void	Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall);
-void    MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *epiNETFLUX, int callerid,
-				  int *fluxsp, int *fluxid, int *fluxpool, int *fluxn);
-void	PrintFlux(MSEBoxModel *bm, int level_id, double *NETFLUX, double *sedNETFLUX,
-			   double *epiNETFLUX, int qnancheck_id, double wcFlux, double wcFlux1,
+void    MaxFluxCheck(MSEBoxModel *bm, double ***spSPinfo, int callerid, int *fluxsp, int *fluxid, int *fluxpool, int *fluxn, FILE *llogfp);
+void	PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_id, double wcFlux, double wcFlux1,
 			   double wcFlux2, double wcFlux3, double wcFlux4, double smFlux, double epiFlux,
 			   double TotFlux, double FishingFlux, FILE *llogfp);
 
