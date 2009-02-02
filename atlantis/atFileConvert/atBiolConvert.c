@@ -17,6 +17,10 @@
 
 	05-11-2008 Bec Gorton
 	Added the KDEP, KLP and KUP species parameters. These values are now read in for each functional group.
+
+	02-02-2009 Bec Gorton
+	Simplified the setting of the number of species params. This is now set as a #define in the
+	atlantisboxmodel.h file.
 ******************************************************************************/
 /*  Open library routines */
 #include <stdio.h>
@@ -34,7 +38,6 @@
 
 int ecolConvertParamIndex  = 0;
 
-int numEcologyParams = 99;
 FileConvertRegExStruct *EcologyConvertArray;
 
 void ecol_convertSetup(void)
@@ -42,7 +45,7 @@ void ecol_convertSetup(void)
 	int size;
 
 	// Work out how many regular expressions there will be.
-	size = numEcologyParams;
+	size = numSpeciesParams + numEcologyParams;
 
 	EcologyConvertArray = (FileConvertRegExStruct *)malloc(sizeof(FileConvertRegExStruct) * size);
 
@@ -120,7 +123,7 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KU",						"^KU_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KLP",						"^KLP_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KUP",						"^KUP_([A-Z]{2,3})$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KDEP",						"^KDEP_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KDEP",					"^KDEP_([A-Z]{2,3})$");
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KWSR",					"^KWSR_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KWRR",					"^KWRR_");
@@ -209,7 +212,7 @@ int convertEcologyFile ( char *inputFileName, char *outputFileName )
     }
 
 	// Convert the file.
-    at_FCconvertInput ( inputFP, outputFP, EcologyConvertArray, numEcologyParams, databaseOutput);
+    at_FCconvertInput ( inputFP, outputFP, EcologyConvertArray, (numSpeciesParams + numEcologyParams), databaseOutput);
 
 	fclose(databaseOutput);
 	fclose(inputFP);
