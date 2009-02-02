@@ -52,6 +52,9 @@
 			  when the totCumCatch was being summed k=5 was being used. I have added a loop to
 			  sum over the wc layers.
 
+			  02-02-2009 Bec Gorton
+			  Fixed a fprintf statement in Fishing_and_Bycatch that was generating a warning.
+
 ***************************************************************************************/
 
 /*  Open library routines */
@@ -869,7 +872,8 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				/**/
 				if(do_debug){
 					fprintf(llogfp,"guildcase: %s, by %s in box%d, q_pos_scale: %e, FCpressure: %e, q: %e, p_fished: %e, swept_area: %e\n",
-						bm->spNAME[guildcase], bm->fisheryNAME[nf], bm->current_box, q_pos_scale, FCpressure, q, p_fished, swept_area, bm->spNAME[sp], p_fishi[guildcase][stage][nf]);
+						bm->spNAME[guildcase], bm->fisheryNAME[nf], bm->current_box,
+						q_pos_scale, FCpressure, q, p_fished, swept_area);
 				}
 				/**/
 
