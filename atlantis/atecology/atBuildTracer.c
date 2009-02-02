@@ -19,6 +19,10 @@ initial values are read in.
 				This means that the diagnamelist array is no longer used, also the
 				diagnostic indeices are also no longer used and have been deleted.
 
+				03-02-2009 Bec Gorton
+				Added a is not NULL check in the freeTracerArray code before the memory allocated
+				for the tracer string is freed.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -77,8 +81,10 @@ void freeTracerArray(MSEBoxModel *bm)
 {
 	int index;
 
-	for(index = 0; index < (bm->ntracer + 1); index++)
-		free(trnamelist[index].name);
+	for(index = 0; index < bm->ntracer; index++)
+		if(trnamelist[index].name != NULL){
+			free(trnamelist[index].name);
+		}
 	free(trnamelist);
 }
 
