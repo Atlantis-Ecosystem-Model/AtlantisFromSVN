@@ -714,7 +714,7 @@ void writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id)
  *****************************************************************************/
 FILE * initCatchFile(MSEBoxModel *bm)
 {
-	int i, sp;
+	int i;
     FILE *fid;
     char *fname = "catchinfo.txt";
 
