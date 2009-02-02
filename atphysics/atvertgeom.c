@@ -93,8 +93,6 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		Box *bp = &bm->boxes[b];
 		double z = bp->botz;
 		int k = 0;
-		double totdz = 0.0;
-		double totnomdz = 0.0;
 
 		/* Check if bottom depth greater than allowed */
 		if(z < bm->maxwcbotz)
