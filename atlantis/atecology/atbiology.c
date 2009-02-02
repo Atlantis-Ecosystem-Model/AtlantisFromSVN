@@ -101,6 +101,10 @@
 				Changed the getTimeChange to try to fix the issue of not showing the
 				epibenthic or sediment tracer issues.
 				Also change the small value to now be called small_num.
+
+				03-02-3009 Bec Gorton
+				Added code in AdaptDiffMethod to reset the fishFlux and diagFlux tracer values to zero.
+				This means we can always use += when using these tracers.
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -218,6 +222,7 @@ void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, FILE *llogfp)
 
 /* Calculate temperature sensitive parameters of models */
 	ParameterQ10(bm,pBox,bm->dayt,1,0,pBox->nz-1,midpoint,wc_id,llogfp);
+
 
 /* Calculate  light intensity on surfaces or bottoms of water column cells */
 	LightProcess(bm, pBox, llogfp);
@@ -934,11 +939,13 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
 {
     double  dtsz = 0, time_left = 0, old_time_left = 0;
 	double  dzz = 0, numsec = 86400.0;
+	int i;
 
 	if(verbose > 1){
         printf("Doing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->current_box, bm->current_layer);
 		fprintf(llogfp, "\nDoing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->current_box, bm->current_layer);
 	}
+
 
     /* Initialize adaptive time step dtsz, time_left*/
     dtsz = tsz;
@@ -975,7 +982,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
     {
         it_count = it_count + 1;
 
-		/* Check the tracer values */
+        /* Check the tracer values */
 		checkTracerValues(bm, llogfp);
 		if(flagModel > 1)
 			checkSedimentValues(bm, llogfp);
@@ -1034,6 +1041,11 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
         if( bm->ecotest == 5 ){
             quit("One iteration done. Current time_left is %e\n", time_left);
         }
+        /* Reset the fishFlux and diagFlux tracer values to zero */
+		for(i = 0; i < numdiagvar; i++)
+			bm->atEcologyModule->diagFlux[i] = 0.0;
+		for(i = 0; i < numfstatvar; i++)
+			bm->atEcologyModule->fishFlux[i] = 0.0;
 
     } /* End of while loop */
 
