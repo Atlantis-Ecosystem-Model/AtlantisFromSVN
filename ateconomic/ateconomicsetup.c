@@ -22,6 +22,13 @@
 					Fixed inQuota readin (in initEonomic) so ignores inactive subfleets and species
 					with no quota restrictions
 
+
+				02-02-2009 Bec Gorton
+				Moved the freeing of the economic arrays in the bm structure into the freeEconomic
+				function in this file instead of them being freed in the shutdownmodel function. This
+				means that we can check to see if the conomic module is on - if not these
+				arrays should not be freed.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -1550,7 +1557,21 @@ void freeEconomic(MSEBoxModel *bm)
 	d_free2d(quota_left);
 	d_free2d(totland);
 
-//	freeEconTimeSeries(&bm->tsGDP);
+	d_free5d(bm->BlackBook);
+	d_free4d(bm->BoxAlloc);
+	d_free3d(bm->ECON_INDprms);
+	d_free5d(bm->ECONexprice);
+	d_free4d(bm->EffortSchedule);
+	d_free4d(bm->MargProfit);
+	d_free4d(bm->MargRent);
+	d_free4d(bm->MonthAlloc);
+	d_free4d(bm->QuotaAlloc);
+	d_free5d(bm->SpatialBlackBook);
+	d_free4d(bm->SpatialCPUE);
+	i_free3d(bm->SUBFISHERYtarget);
+	d_free3d(bm->SUBFLEET_ECONprms);
+	i_free2d(bm->Trades);
+
 	/* Free the bm->tsGDP time series. Tried to call freeEconTimeSeries
 	 * but it dumped core so do it by hand.
 	 */
@@ -1568,15 +1589,9 @@ void freeEconomic(MSEBoxModel *bm)
 		free(bm->tsGDP->ts.varname);
 		free(bm->tsGDP->ts.varunit);
 	}
-	//free(bm->tsGDP->ts);
-	//dfFree(ts->df);
 
 	dfFree(bm->tsGDP->ts.df);
-//	free(bm->tsGDP->varname);
-//
-//	for (i = 0; i < bm->tsGDP.df->nv; ++i) {
-//		free(bm->tsGDP->varname[i]);
-//	}
+
 	free(bm->tsGDP);
 
 	/* Free the economic structure*/
