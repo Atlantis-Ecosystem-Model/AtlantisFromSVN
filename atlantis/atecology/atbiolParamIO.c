@@ -20,6 +20,11 @@
 	printed as seperate groups in the database output file that will be
 	used to load the model data into the database.
 
+	03-20-2009 Bec Gorton
+	Fixed a bug in the migrateIOFunction function. Previously the
+	value for the counter which is the number of migrations done by the group
+	was wrong. This code had never been tested.
+
 *********************************************************************/
 
 /*  Open library routines */
@@ -45,12 +50,8 @@ int ecolParamIndex  = 0;
 int ecolNumParams;
 
 void ecol_setUpTagStruct(void) {
-    int size;
 
-    // Work out how many regular expressions there will be.
-    size = numEcologyParams + numSpeciesParams;
-
-    EcologyParamStructArray = (TagParamStruct *)malloc(sizeof(TagParamStruct) * size);
+	EcologyParamStructArray = (TagParamStruct *)malloc(sizeof(TagParamStruct) * numEcologyParams);
 
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_VERTDAY",			VERTFunction,					addVERTChecks);
     at_addTag(EcologyParamStructArray, &ecolParamIndex, "FLAG_FOOD_AVAIL",		readDietAvailabilityFunction,	addSPVertChecks);
@@ -536,6 +537,7 @@ void MigIOBoxFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     speciesStr = strchr(tempStr, '_');
     speciesStr++;
 
+
     strPtr = strstr(speciesStr, "ad");
     if (strPtr != NULL) {
         adultIndex = adult_id;
@@ -641,12 +643,18 @@ void migrateIOFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp) {
     if(FunctGroupArray[speciesIndex].groupType == BIOMASS)
     	adultIndex = juv_id;
 
-    counter = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
+	if(speciesIndex == CEPguild_id && adultIndex == juv_id)
+		counter = (int)(bm->SP_prms[jCEPguild_id][num_migrate_id]);
+	else if(speciesIndex == PWNguild_id && adultIndex == juv_id)
+		counter = (int)(bm->SP_prms[jPWNguild_id][num_migrate_id]);
+	else
+    	counter = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
     readArray(&values, counter, valueStr, fp, no_checking, str);
     for (i=0; i<counter; i++) {
         MigrateIO[speciesIndex][adultIndex][i][migrationIDValue] = values[i];
     }
-    free(values);
+
+   	free(values);
 }
 
 /**************************************************************************//**
