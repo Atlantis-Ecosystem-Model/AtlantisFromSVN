@@ -181,7 +181,7 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 				(as was case for PhD work) must be corrected if more than one layer used.
 				The 0.00000000001 was added so that pvol was never exactly equal to
 				zero as you must divide by it*/
-				double pvol = sm->porosity[k]*(oxvol/sm->volume[k]) + small;
+				double pvol = sm->porosity[k]*(oxvol/sm->volume[k]) + small_num;
 				/* Constants in exponential formula */
 				double ek = rate[k]*(1.0/wvol + 1.0/pvol);
 				double ce = (newwc[0][n]*wvol + newsed[k][n]*pvol)/(wvol+pvol);
@@ -212,7 +212,7 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 				 * effort which does not seem warranted here.
 				 */
 				/* Volume of pore water */
-				double pvol = sm->porosity[k]*sm->volume[k] + small;
+				double pvol = sm->porosity[k]*sm->volume[k] + small_num;
 				/* Constants in exponential formula */
 				double ek = rate[k]*(1.0/wvol + 1.0/pvol);
 				double ce = (newwc[0][n]*wvol + newsed[k][n]*pvol)/(wvol+pvol);
