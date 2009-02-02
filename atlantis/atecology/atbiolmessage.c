@@ -36,6 +36,9 @@
 			  5-6-2008 Bec Gorton
 				Moved the MortPerPred file into the atEcologyModule
 
+			02-02-2009 Beth Fulton
+			Changed the writeMortPerPred function to take the log file.
+
 
 **************************************************************************/
 
@@ -437,11 +440,11 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                 }
                 /* Make reg_prop trully proportions */
                 for (nreg=0; nreg<bm->K_num_active_reg; nreg++) {
-                    bm->reg_prop[sp][nreg] = bm->reg_prop[sp][nreg] / (regtot + small);
+                    bm->reg_prop[sp][nreg] = bm->reg_prop[sp][nreg] / (regtot + small_num);
                 }
             }
             /* Find BSS - numerator and denominator to be all in kg in calculation */
-            bm->ecolindx[BSSslope_id] = ((bm->totfishpop[bm->smallID] - bm->totfishpop[bm->largeID]) * bm->X_CN * mg_2_tonne) / (log(bm->smallsize) - log(bm->largesize) + small);
+            bm->ecolindx[BSSslope_id] = ((bm->totfishpop[bm->smallID] - bm->totfishpop[bm->largeID]) * bm->X_CN * mg_2_tonne) / (log(bm->smallsize) - log(bm->largesize) + small_num);
 
             //fprintf(llogfp,"BSSslope: %e, fishpop[small-%s]: %e, fishpop[large-%s]: %e, log(smallsize): %e, smallsize: %e, log(largesize): %e, largesize: %e\n",
             //	bm->econindx[BSSslope_id], bm->spNAME[bm->smallID], bm->totfishpop[bm->smallID], bm->spNAME[bm->largeID], bm->totfishpop[bm->largeID], log(bm->smallsize), bm->smallsize, log(bm->largesize), bm->largesize);
@@ -501,7 +504,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                 }
             }
 
-			if(!bm->flagannual_Mest){
+			if((!bm->flagannual_Mest) && (call_type != 1)){
 				OutputMortPerPredEst(bm, llogfp);
 			}
         }
@@ -974,7 +977,7 @@ void OutputMortPerPredEst(MSEBoxModel *bm, FILE *llogfp)
     if ( !bm->atEcologyModule->mortppfp )
     	bm->atEcologyModule->mortppfp = initMortPerPredEstFile(bm);
 
-	writeMortPerPred(bm->atEcologyModule->mortppfp, bm);
+	writeMortPerPred(bm->atEcologyModule->mortppfp, bm, llogfp);
 
 	return;
 
@@ -1059,8 +1062,8 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
 				mort_scale = 365.0 / (365.0 - update_date);
 			}
 
-			Mest = mort_scale * (natDead_N / (start_N + small));
-            fprintf(fid," %f", Mest);
+			Mest = mort_scale * (natDead_N / (start_N + small_num));
+            fprintf(fid," %e", Mest);
         }
     }
 	/* Write F values */
@@ -1082,8 +1085,8 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
 				mort_scale = 365.0 / (365.0 - update_date);
 			}
 
-			Fest = mort_scale * (catch_N / (start_N + small));
-            fprintf(fid," %f", Fest);
+			Fest = mort_scale * (catch_N / (start_N + small_num));
+            fprintf(fid," %e", Fest);
         }
     }
     fprintf(fid,"\n");
@@ -1113,7 +1116,7 @@ FILE * initMortPerPredEstFile(MSEBoxModel *bm)
 
     /** Column definitions **/
     fprintf(fid,"Note rows are prey, columns are predators - all groups printed out as predator and prey for convenience (if not a consumer)\n");
-	fprintf(fid,"Time ");
+	fprintf(fid,"Prey ");
 
     /* Active group names for M and F */
     for (sp=0; sp<totnum; sp++) {
@@ -1133,17 +1136,18 @@ FILE * initMortPerPredEstFile(MSEBoxModel *bm)
  *	\brief Routine to write out the data to the mortality per predator files
  *
  *****************************************************************************/
-void writeMortPerPred(FILE *fid, MSEBoxModel *bm)
+void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 {
     int sp = 0, flag_sp = 0, update_date = 0, caseid = 0, pred = 0;
     int totnum = bm->K_num_tot_sp;
-	double start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0, Mest = 0.0;
+	double catch_N = 0.0, start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0,
+		Fest = 0.0, Mest = 0.0, scale_denom = 0.0;
 
     if ( verbose > 1)
         fprintf(stderr,"Write mortality estimates\n");
 
     /* Write time */
-    fprintf(fid,"%e", bm->dayt);
+	fprintf(fid,"Time: %e\n", bm->dayt);
 
 	/* Write natural mortality values */
     for (sp=0; sp<totnum; sp++) {
@@ -1162,17 +1166,27 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm)
 				   or if this is the first year then have no choice (!),
 				   or this is actually coming out more frequently than annually (probably during model calibration)
 				*/
+				if(bm->dayt < 364.0){
+					scale_denom = bm->dayt - update_date;
+				} else {
+					scale_denom = 365.0 - update_date;
+				}
+
+				if(scale_denom == 0)
+					scale_denom = 1.0;
+
 				start_N = bm->calcNstart[sp][expect_id];
 				caseid = expect_id;
-				mort_scale = 365.0 / (365.0 - update_date);
+				mort_scale = 365.0 / scale_denom;
 			}
 
 			for (pred=0; pred<totnum; pred++) {
-		       flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+		       flag_sp = (int)(bm->SP_prms[pred][flag_id]);
+
 				if (flag_sp) {
 					natDead_N = bm->calcMnumPerPred[sp][pred][caseid];
-					Mest = mort_scale * (natDead_N / (start_N + small));
-					fprintf(fid," %f", Mest);
+					Mest = mort_scale * (natDead_N / (start_N + small_num));
+					fprintf(fid," %e", Mest);
 				}
 			}
 			fprintf(fid,"\n");
