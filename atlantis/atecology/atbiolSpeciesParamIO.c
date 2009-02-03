@@ -118,7 +118,7 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 
     {"FLAG_SPEED",					Speed_id}, //72
 	{"FLAG_FDGDL",					FDGDL_id}, //73
-	{"FLAG_FDGDR",					FDGDR_id}//, //74
+	{"FLAG_FDGDR",					FDGDR_id},//, //74
 
 	{"FLAG_CHANNEL",				flagchannel_id}, //75
 	{"FLAG_MINDEPTH",				mindepth_id},
