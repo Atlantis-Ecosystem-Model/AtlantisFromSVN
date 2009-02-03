@@ -2730,6 +2730,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	for(i = 0; i < numSpeciesParams; i++)
 		ecol_readSpeciesParam(bm, infile, speciesParamStructArray[i].paramID, speciesParamStructArray[i].tag);
 
+
 	free(checkFlags);
 
 	// Calculate the number of active functional groups.
