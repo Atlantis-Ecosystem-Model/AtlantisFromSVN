@@ -831,7 +831,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											prey = bm->SPnid2guild[nid];
 											flagprey = bm->SP_prms[prey][flag_id];
 											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small_num);
-											InvertSum +=  flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+											InvertSum +=  flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small_num);
 
 										}
 										/* Detritus */
