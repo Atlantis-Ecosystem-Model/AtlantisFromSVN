@@ -2332,7 +2332,7 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double d
 
 
   /* Define benthic bacteria names */
-  double   hO_BB = 0;
+  double   hO_BB = 0,Adsorp_NH = 0;
 
   /* Define detritus names */
   double   DLbreak = 0, DLremin = 0, DLsolDON = 0, DLprodnDR = 0, DRremin = 0, DONremin = 0, DCbreak = 0,
@@ -2893,7 +2893,7 @@ Diagnostic variables and ecological indicators
         Call_Diagnostics(bm,SED,llogfp,0);
 
     if(bm->checkbiom && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart)){
-		fprintf(llogfp, "SedimentBox\n")
+		fprintf(llogfp, "SedimentBox\n");
         TotalAbundance(bm, bm->dt, 1, llogfp);
     }
 
@@ -4520,7 +4520,7 @@ Diagnostic variables and ecological indicators
 		if ( fabs(TotFlux) > Flux_tol){
 
 			/*Figure out the culprit */
-			MaxFluxCheck(bm, bm->atEcologyModule->tracerFlux, bm->atEcologyModule->sedFlux, bm->atEcologyModule->epiFlux, epi_id, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum);
+			MaxFluxCheck(bm, VERTinfo, epi_id, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum, llogfp);
 			if(flux_model_id > 0){
 				switch(flux_model_id){
 				case WC:
