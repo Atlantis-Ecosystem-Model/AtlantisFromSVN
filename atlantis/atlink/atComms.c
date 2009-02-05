@@ -37,17 +37,18 @@
 #define SIZE 20000
 
 
-static char *url = "http://140.79.22.193/WebService1/Service1.asmx";
-static char *urn = "http://tempuri.org/WebService1/Service1";
-static char *method = "HelloWorld";
+//static char *url = "http://140.79.22.193/WebService1/Service1.asmx";
+//static char *urn = "http://tempuri.org/WebService1/Service1";
+//static char *method = "HelloWorld";
 
 /* The EwE Settings */
 //static char *EwEServerUrl = "http://140.79.22.154:10001/EwESoapserver";
 //static const char const *EwEUrn = "urn:EwE";
 
 //static char *EwEServerUrl = "http://150.229.227.92:80/EwEWebService/Service.asmx";
-static char *EwEServerUrl = "http://profiler.ecopath.org/EwEWebService/Service1.asmx";
-static const char *EwEUrn = "http://150.229.227.92:80/EwE";
+static char *EwEServerUrl = "http://profiler.ecopath.org/service/EwEService.asmx";
+static const char *EwEUrn = "http://tempuri.org/";
+
 
 
 /* The set methods */
@@ -108,58 +109,58 @@ void endClient(SoapCtx *request, SoapCtx *response)
 	//Client cleanup
    	soap_client_destroy();
  }
-
-
-void sayHello(int argc, char **argv)
-{
-	SoapCtx *request;
-	SoapCtx *response;
-	herror_t err;
-	char *str;
-	int i;
-
-	if ((err = soap_client_init_args(argc, argv)) != H_OK)
-	{
-		printf("%s():%s [%d]\n", herror_func(err), herror_message(err), herror_code(err));
-		herror_release(err);
-		exit(1);
-	}
-
-	//Envelope creation
-	if ((err = soap_ctx_new_with_method(urn, method, &request)) != H_OK)
-	{
-		printf("%s():%s [%d]\n", herror_func(err), herror_message(err), herror_code(err));
-		herror_release(err);
-		soap_client_destroy();
-		exit(1);
-	}
-
-	soap_env_add_item(request->env, "xsd:string", "name", "bec");
-	xmlDocFormatDump(stdout, request->env->root->doc, 1);
-
-	//Invocation
-	printf("Sending request \n");
-	if ((err = soap_client_invoke(request, &response, url, "http://tempuri.org/WebService1/Service1/HelloWorld")) != H_OK)
-	{
-		printf("[%d] %s(): %s\n", herror_code(err), herror_func(err), herror_message(err));
-		herror_release(err);
-		soap_ctx_free(request);
-		soap_client_destroy();
-		exit(1);
-	}
-
-	//Printout result
-	printf("**** received ****\n");
-	xmlDocFormatDump(stdout, response->env->root->doc, 1);
-
-	//Request cleanup
-
-	soap_ctx_free(response);
-	soap_ctx_free(request);
-
-	//Client cleanup
-	soap_client_destroy();
-}
+//
+//
+//void sayHello(int argc, char **argv)
+//{
+//	SoapCtx *request;
+//	SoapCtx *response;
+//	herror_t err;
+//	char *str;
+//	int i;
+//
+//	if ((err = soap_client_init_args(argc, argv)) != H_OK)
+//	{
+//		printf("%s():%s [%d]\n", herror_func(err), herror_message(err), herror_code(err));
+//		herror_release(err);
+//		exit(1);
+//	}
+//
+//	//Envelope creation
+//	if ((err = soap_ctx_new_with_method(urn, method, &request)) != H_OK)
+//	{
+//		printf("%s():%s [%d]\n", herror_func(err), herror_message(err), herror_code(err));
+//		herror_release(err);
+//		soap_client_destroy();
+//		exit(1);
+//	}
+//
+//	soap_env_add_item(request->env, "xsd:string", "name", "bec");
+//	xmlDocFormatDump(stdout, request->env->root->doc, 1);
+//
+//	//Invocation
+//	printf("Sending request \n");
+//	if ((err = soap_client_invoke(request, &response, url, "http://tempuri.org/WebService1/Service1/HelloWorld")) != H_OK)
+//	{
+//		printf("[%d] %s(): %s\n", herror_code(err), herror_func(err), herror_message(err));
+//		herror_release(err);
+//		soap_ctx_free(request);
+//		soap_client_destroy();
+//		exit(1);
+//	}
+//
+//	//Printout result
+//	printf("**** received ****\n");
+//	xmlDocFormatDump(stdout, response->env->root->doc, 1);
+//
+//	//Request cleanup
+//
+//	soap_ctx_free(response);
+//	soap_ctx_free(request);
+//
+//	//Client cleanup
+//	soap_client_destroy();
+//}
 
 int checkResponse(SoapCtx *response)
 {
@@ -197,7 +198,7 @@ int checkResponse(SoapCtx *response)
    	xmlDocFormatDump(stdout, request->env->root->doc, 1);
 
 	/* Invoke the server function */
-   	if ((err = soap_client_invoke(request, &response, EwEServerUrl, "")) != H_OK)
+   	if ((err = soap_client_invoke(request, &response, EwEServerUrl, "http://tempuri.org/Init")) != H_OK)
    	{
      	printf("[%d] %s(): %s\n", herror_code(err), herror_func(err), herror_message(err));
      	herror_release(err);
