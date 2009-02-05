@@ -135,6 +135,8 @@ int main(int argc, char *argv[]) {
 //		for(j = 0; j < 10; j++)
 //			biomass[i][j] = i * j;
 //
+
+	/* Please ignore this code. Its used ot test the EwE linkage code. Should always be commented out.
 	//TestLocal();
 	//setupEwECommunication();
 //	setBiomass("PL", biomass, 10, 10);
@@ -142,7 +144,7 @@ int main(int argc, char *argv[]) {
 //	getBiomass("PL", biomass, 100, 100);
 	//quit("");
 
-	//sayHello(0, NULL);
+//	sayHello(0, NULL);
 	//quit("");
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
