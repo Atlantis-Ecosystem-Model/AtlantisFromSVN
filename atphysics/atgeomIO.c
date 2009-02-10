@@ -154,6 +154,14 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 		}
 	}
 
+	/* Check box 0 is a boundary box and box 1 isn't */
+	if(bm->boxes[0].type != BOUNDARY)
+		quit("Box 0 must be a BOUNDARY box, yours is not so please redo the bgm file\n");
+
+	if(bm->boxes[1].type != INTERNAL)
+		quit("Box 1 must be an INTERNAL box, yours is not so please redo the bgm file\n");
+
+
     printf("%d of %d boxes are boundary boxes\n", bm->nboundary, bm->nbox);
 
     /* Set up faces */
