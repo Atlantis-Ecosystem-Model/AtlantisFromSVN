@@ -115,6 +115,12 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	}
 
 
+	bm->SP_prms[jCEPguild_id][mL_id] = bm->SP_prms[jCEPguild_id][mL_T15_id] * Tcorr;
+	bm->SP_prms[jCEPguild_id][mQ_id] = bm->SP_prms[jCEPguild_id][mQ_T15_id] * Tcorr;
+
+	bm->SP_prms[jPWNguild_id][mL_id] = bm->SP_prms[jPWNguild_id][mL_T15_id] * Tcorr;
+	bm->SP_prms[jPWNguild_id][mQ_id] = bm->SP_prms[jPWNguild_id][mQ_T15_id] * Tcorr;
+
 
 	/* Update juvenile prawns and cephalopods */
 	bm->SP_prms[jCEPguild_id][jmL_id] = bm->SP_prms[jCEPguild_id][jmL_T15_id] * Tcorr;
