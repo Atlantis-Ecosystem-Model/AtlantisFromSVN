@@ -21,11 +21,17 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+
+					double blahblah;
 
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
+
+
+					28/Nov/2008 Bec Gorton
+					Moved the static variable masstosed into the atPhysicsModule
+					so it can be freed at the end of the model run.
 *********************************************************************/
 
 #include <stdio.h>
@@ -41,7 +47,6 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
 {
     int b = 0;
     int n = 0;
-    static FPTYPE **masstosed = NULL;
 
 	if( verbose )
 		fprintf(stderr,"Entering settleBMk\n");
@@ -50,73 +55,74 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
      * WARNING - this is only done once, so may fail
      * if several different MSEBoxModels are active
      */
-    if( masstosed == NULL ){
-		masstosed = (FPTYPE **)alloc2d(bm->ntracer,bm->nbox);
+    if( bm->atPhysicsModule->masstosed == NULL ){
+    	bm->atPhysicsModule->masstosed = (FPTYPE **)alloc2d(bm->ntracer,bm->nbox);
 	}
 
     /* Set mass to be deposited to sediments to zero */
     for(b=0; b<bm->nbox; b++)
-	for(n=0; n<bm->ntracer; n++)
-	    masstosed[b][n] = 0.0;
+    	for(n=0; n<bm->ntracer; n++)
+    		bm->atPhysicsModule->masstosed[b][n] = 0.0;
 
     /* Loop over each tracer */
     for(n=0; n<bm->ntracer; n++) {
-	FPTYPE v = bm->tinfo[n].svel + bm->tinfo[n].xvel;
+		FPTYPE v = bm->tinfo[n].svel + bm->tinfo[n].xvel;
 
-	/* Skip diagnostic tracers */
-	if( !bm->tinfo[n].inwc && !bm->tinfo[n].insed )
-	    continue;
 
-	/* Skip tracers with zero settling velocity */
-        if( v == 0.0 )
-	    continue;
+		/* Skip diagnostic tracers */
+		if( !bm->tinfo[n].inwc && !bm->tinfo[n].insed )
+			continue;
 
-        /* If settling velocity is positive,
-         * particles are buoyant and rise up through
-         * the water column. There is no exchange with
-         * the sediments in this case
-         */
-	else if( v > 0.0 ) {
-	    /* Loop over each box */
-	    for(b=0; b<bm->nbox; b++)
-		if( bm->boxes[b].type != BOUNDARY )
-		    advect_up(&bm->boxes[b],v*bm->dt,n,newwc[b]);
-	}
+		/* Skip tracers with zero settling velocity */
+			if( v == 0.0 )
+			continue;
 
-        /* If settling velocity is negative,
-         * particles sink towards the bottom.
-         * The flux of tracer through the bottom
-         * in the lowest water column layer is added to the
-         * uppermost sediment layer if the tracer is allowed
-	 * to exist in the sediments. Otherwise it is retained
-	 * in the lowest water column layer.
-	 *
-	 * FIX - may need to be some weighted average of both
-	 * these outcomes if we implement a shear dependent
-	 * deposition probability - see Teisson (1991)
-	 * J Hydraulic Res.
-         */
-	else if( v < 0.0 ) {  /* Sinking particles */
-	    /* Loop over each box */
-	    for(b=0; b<bm->nbox; b++) {
-		if( bm->boxes[b].type != BOUNDARY ) {
-		    FPTYPE m = advect_down(&bm->boxes[b],-v*bm->dt,n,newwc[b]);
-			if( bm->tinfo[n].insed ){
-			/* Store mass to be deposited to sediment layer */
-			masstosed[b][n] = m;
-			}
-		    else
-			/* Retain in lowest water column layer */
-			newwc[b][0][n] += m/bm->boxes[b].volume[0];
+			/* If settling velocity is positive,
+			 * particles are buoyant and rise up through
+			 * the water column. There is no exchange with
+			 * the sediments in this case
+			 */
+		else if( v > 0.0 ) {
+			/* Loop over each box */
+			for(b=0; b<bm->nbox; b++)
+			if( bm->boxes[b].type != BOUNDARY )
+				advect_up(&bm->boxes[b],v*bm->dt,n,newwc[b]);
 		}
-	    }
-	}
+
+			/* If settling velocity is negative,
+			 * particles sink towards the bottom.
+			 * The flux of tracer through the bottom
+			 * in the lowest water column layer is added to the
+			 * uppermost sediment layer if the tracer is allowed
+		 * to exist in the sediments. Otherwise it is retained
+		 * in the lowest water column layer.
+		 *
+		 * FIX - may need to be some weighted average of both
+		 * these outcomes if we implement a shear dependent
+		 * deposition probability - see Teisson (1991)
+		 * J Hydraulic Res.
+			 */
+		else if( v < 0.0 ) {  /* Sinking particles */
+			/* Loop over each box */
+			for(b=0; b<bm->nbox; b++) {
+			if( bm->boxes[b].type != BOUNDARY ) {
+				FPTYPE m = advect_down(&bm->boxes[b],-v*bm->dt,n,newwc[b]);
+				if( bm->tinfo[n].insed ){
+					/* Store mass to be deposited to sediment layer */
+					bm->atPhysicsModule->masstosed[b][n] = m;
+				}
+				else
+				/* Retain in lowest water column layer */
+				newwc[b][0][n] += m/bm->boxes[b].volume[0];
+			}
+			}
+		}
     }
 
 	 /* Loop over each box, depositing material to sediments */
     for(b=0; b<bm->nbox; b++)
 		if( bm->boxes[b].type != BOUNDARY )
-	    deposit(bm,&bm->boxes[b],masstosed[b],newwc[b],newsed[b]);
+			deposit(bm,&bm->boxes[b],bm->atPhysicsModule->masstosed[b],newwc[b],newsed[b]);
 
     /* Re-calculate layer coordinates */
     layer_coords(bm, llogfp);
