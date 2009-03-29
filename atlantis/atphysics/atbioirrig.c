@@ -23,7 +23,7 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 
 					to
 
@@ -314,8 +314,8 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **
 	 */
 	/* DEBUGGING  check volumes */
 	if( fabs(irate*bm->dt/bvol - 1.0) > 1e-10 )
-	    quit("injection: Injected and returned volumes don't match\n"
-		 "(%s t=%e injected=%e returned=%e\n",bp->label,bm->t,irate*bm->dt,bvol);
+	    quit("injection: Injected and returned volumes don't match\n",
+		 "(%s t=%f injected=%f returned=%f\n",bp->label,bm->t,irate*bm->dt,bvol);
 
 	newwc[0][n] += (bconc*bvol-newwc[0][n]*irate*bm->dt)/bp->volume[0];
 
@@ -326,4 +326,5 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **
     }
 
     free1d(rate);
+
 }
