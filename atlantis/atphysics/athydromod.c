@@ -396,7 +396,7 @@ void close_hydro(MSEBoxModel *bm)
 {
     /* Close file */
     if( bm->hd.fid >= 0 )
-	ncclose(bm->hd.fid);
+    	ncclose(bm->hd.fid);
     bm->hd.fid = -1;
 
     /* Free buffers */
@@ -410,4 +410,16 @@ void close_hydro(MSEBoxModel *bm)
     bm->hd.ebuf = NULL;
     bm->hd.bbuf = NULL;
     bm->hd.kbuf = NULL;
+}
+
+/**
+ * This function is called at the end of the model run to close the hydro files and
+ * free the bm->hd.fname array.
+ *
+ */
+void closeHydroFinal(MSEBoxModel *bm)
+{
+	close_hydro(bm);
+	c_free2d(bm->hd.fname);
+
 }
