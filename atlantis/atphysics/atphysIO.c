@@ -31,6 +31,9 @@
 					to
 
 					void routine_name(int blah, FPTYPE blahblah)
+
+					30-03-2009 Bec Gorton
+					Added code to initialise the start and count arrays in writeBMphysData.
 *********************************************************************/
 
 #include <stdio.h>
@@ -703,7 +706,11 @@ void writeBMphysData(int fid, int dump, MSEBoxModel *bm, int dtype)
 
     /* Write time value */
     start[0] = dump;
+    start[1] = 0;
+    start[2] = 0;
     count[0] = 1L;
+    count[1] = 1L;
+    count[2] = 1L;
     value = (FPINPUTTYPE)bm->t;
     ncvarput(fid,ncvarid(fid,"t"),start,count,&value);
 
