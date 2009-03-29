@@ -22,7 +22,7 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 
 					to
 
@@ -116,7 +116,6 @@ void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE 
 			if( k>tk )
 				transfer_sed(sm,k,k-1,thick[k]);
 		}
-
 	}
 
     free1d(thick);
@@ -165,7 +164,6 @@ void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **news
 			if( k>tk )
 				transfer_sed(sm,k,tk,thick[k]);
 	}
-
     free1d(thick);
 
 }
@@ -216,7 +214,6 @@ void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **new
 		}
 
 	}
-
     free1d(thick);
 
 }
