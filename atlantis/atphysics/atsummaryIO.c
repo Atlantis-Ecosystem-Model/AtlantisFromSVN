@@ -21,6 +21,9 @@
 		Changed the order of the volume values written to the output netCDF file. The
 		values in the water column are reversed, but the sediment is read in as is
 
+		30-03-2009 Bec Gorton
+		Added code to initialise the start and count arrays in writeBMphysData.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -190,7 +193,6 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm)
 
     int n = 0, b = 0, k =0, kdiff = 0;
 
-
 	if( verbose > 0)
 		fprintf(stderr,"Entering writeBMSummaryData\n");
 
@@ -207,7 +209,12 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm)
 
     /* Write time value */
     start[0] = dump;
+    start[1] = 0;
+    start[2] = 0;
     count[0] = 1L;
+    count[1] = 1L;
+    count[2] = 1L;
+
     value = (FPINPUTTYPE)bm->t;
     ncvarput(fid,ncvarid(fid,"t"),start,count,&value);
 
