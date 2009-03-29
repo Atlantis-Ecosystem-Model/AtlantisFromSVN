@@ -289,7 +289,7 @@ void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype)
 
 			/* Check double compatibility */
 			if( (n=ncvarsize(fid,vid)) != sizeof(FPINPUTTYPE) )
-			 quit("writeBMDiagData: %s has %d bytes per value in file, code compiled with %d\n",bm->dinfo[i].name,n,sizeof(FPTYPE));
+				quit("writeBMDiagData: %s has %d bytes per value in file, code compiled with %d\n",bm->dinfo[i].name,n,sizeof(FPTYPE));
 
 			/* Get diagnostic from model storage */
 			for(b=0; b<bm->nbox; b++)
