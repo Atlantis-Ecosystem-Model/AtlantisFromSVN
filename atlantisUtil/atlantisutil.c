@@ -41,6 +41,13 @@
 					Also added checks before calling freeassess and freeeconomic so these are
 					only called if these modules are on in the model.
 
+					02-04-2009 Bec Gorton
+					Moved the function call that frees up the box geometry to after the call
+					that frees up the eoclogy structure. The ecology structure now needs to
+					free up the home range memory allocated in setupHomeRanges. A new function
+					has been added to atbiolsetup.c that will free this up. This needs to be
+					called before the code to free up the boxes.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -1507,9 +1514,7 @@ void modelshutdown(MSEBoxModel *bm)
 	freeBMEpiInfo(bm);
 	freeBMDiagInfo(bm);
 
-    /* Free memory allocated for the geometry. */
-	printf("Freeing box geometry\n");
-    freeMSEBoxModelGeom(bm);
+
 
 
 	/* Free library specific arrays */
@@ -1520,6 +1525,10 @@ void modelshutdown(MSEBoxModel *bm)
 		freeEconomic(bm);
 	freeFishery(bm);
 	freePhysics(bm);
+
+	/* Free memory allocated for the geometry. */
+	printf("Freeing box geometry\n");
+	freeMSEBoxModelGeom(bm);
 
 	/* Free biological arrays */
 	printf("Freeing biological arrays\n");
