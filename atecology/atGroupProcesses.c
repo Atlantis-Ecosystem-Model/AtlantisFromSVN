@@ -16,6 +16,9 @@
 		Also change the use of the diagflux tracer to always use += as these are reset to zero at the start
 		of each iteration through the water column.
 
+		10-03-2009 Bec Gorton
+		Changed the FilterFeederProcess to EpibenthicInvertProcess.
+
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -113,7 +116,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		switch (processType) {
 		case WC:
-			if (FunctGroupArray[guild].invert_type == LG_PHY)
+			if (FunctGroupArray[guild].invert_type == LG_PHY || guild == MBguild_id)
 				lim_case = bm->flagnut;
 
 			Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0,
@@ -145,7 +148,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			if ((int) (bm->SP_prms[guild][flag_id])) {
 				if (guild == MBguild_id) {
 					Primary_Production(bm, llogfp, guild, bm->flagmicro,
-							lim_case, 0, initialBiomass, bm->atEcologyModule->DIN, NH, NO, Si,
+							bm->flagnut, 0, initialBiomass, bm->atEcologyModule->DIN, NH, NO, Si,
 							Fe, IRR, 1.0, 0, 0, 0);
 
 					bm->NutsLost[processType][NH_id]
@@ -655,6 +658,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			bm->DebugInfo[processGuild][epi_id][DiagnostDRsed_id]
 					= -GRAZEinfo[DRsedinv_id];
 
+
 		}
 
 		if (FunctGroupArray[guild].diagTol == 2 && it_count == 1
@@ -664,11 +668,13 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	}
 	if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart
 			&& bm->dayt < bm->checkstop) {
-		printEatDiagnostics(bm, logfp, guild, processType, 1);
+		printEatDiagnostics(bm, llogfp, guild, processType, 1);
+		/* Print out diagnostic values */
+		printEatDiagnostics(bm, llogfp, guild, processType, 4);
 		fprintf(
 				llogfp,
-				"ZooPlanktonProcess outcome bm->DetritusProd[sed_id][DLdet_id = %.10e\n",
-				bm->DetritusProd[sed_id][DLdet_id]);
+				"ZooPlanktonProcess outcome bm->DetritusProd[sed_id][DLdet_id = %.10e, bm->NutsProd[sed_id][NH_id] = %.10e\n",
+				bm->DetritusProd[sed_id][DLdet_id], bm->NutsProd[sed_id][NH_id]);
 	}
 	return TRUE;
 }
@@ -923,12 +929,13 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 
 			break;
 		case SED:
+
 			FunctGroupArray[guild].processProps[cohort].mortality
 					= bm->SP_prms[guild][mL_id] * initialBiomass;
+
 			bm->DetritusProd[sed_id][DLdet_id]
 					+= FunctGroupArray[guild].processProps[cohort].mortality;
 			FunctGroupArray[guild].invertProps->chl = initialBiomass;
-
 			/* Diagnostic information storage */
 			bm->DebugInfo[guild][sed_id][DiagnostDLsed_id]
 					= FunctGroupArray[guild].processProps[cohort].mortality;
@@ -1200,13 +1207,6 @@ int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 					- FunctGroupArray[guild].processProps[cohort].mortality
 					- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
-	if(bm->t/86400.0 > 190)
-	{
-		fprintf(llogfp, "FunctGroupArray[guild].processProps[cohort].growth = %e\n", FunctGroupArray[guild].processProps[cohort].growth);
-		fprintf(llogfp, "FunctGroupArray[guild].processProps[cohort].mortality = %e\n", FunctGroupArray[guild].processProps[cohort].mortality);
-		fprintf(llogfp, "bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID] = %e\n", bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]);
-	}
-
 	if (bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] > BBthresh)
 		bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]]
 				= bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] * BBdamp;
@@ -1230,7 +1230,7 @@ int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 	return TRUE;
 }
 
-int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
+int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		int guild, int cohort) {
 	double *tracerArray = getTracerArray(bm, processType);
 	double biomass;
@@ -1299,6 +1299,12 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		hO_SP = Oxygen(bm->O2case, O2, FunctGroupArray[guild].invertProps->KO2,
 				FunctGroupArray[guild].invertProps->KO2LIM,
 				FunctGroupArray[guild].invertProps->mD);
+		if( bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+					fprintf(llogfp, "EpibenthicInvert process: hO_SP = %e, Crwd_Effect = %e, low = %e, area_hab = %e, sat = %e, thresh = %e\n",
+							hO_SP, Crwd_Effect, FunctGroupArray[guild].invertProps->low, area_hab,
+							FunctGroupArray[guild].invertProps->sat,
+							FunctGroupArray[guild].invertProps->thresh);
+				}
 
 		Prey_Avail(bm, llogfp, guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed,
 				bm->SP_prms[guild][KDEP_id], sDLscale, 1.0, 1.0, PREYinfo,
@@ -1460,8 +1466,8 @@ int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		printEatDiagnostics(bm, logfp, guild, processType, 1);
 		fprintf(
 				llogfp,
-				"FilterFeederProcess outcome bm->DetritusProd[sed_id][DLdet_id = %.10e\n",
-				bm->DetritusProd[sed_id][DLdet_id]);
+				"EpibenthicInvertProcess outcome bm->DetritusProd[sed_id][DLdet_id = %.10e, bm->NutsProd[sed_id][NH_id] = %.10e\n",
+				bm->DetritusProd[sed_id][DLdet_id], bm->NutsProd[sed_id][NH_id]);
 	}
 	return TRUE;
 
@@ -1641,8 +1647,8 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		printEatDiagnostics(bm, logfp, guild, processType, 1);
 		fprintf(
 				llogfp,
-				"SedEpOtherProcess outcome bm->DetritusProd[sed_id][DLdet_id = %.10e\n",
-				bm->DetritusProd[sed_id][DLdet_id]);
+				"SedEpOtherProcess outcome bm->DetritusProd[sed_id][DLdet_id = %.10e, bm->NutsProd[sed_id][NH_id] = %.10e\n",
+				bm->DetritusProd[sed_id][DLdet_id], bm->NutsProd[sed_id][NH_id]);
 	}
 	return TRUE;
 }
