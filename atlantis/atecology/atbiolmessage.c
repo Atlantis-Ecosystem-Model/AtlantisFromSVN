@@ -39,6 +39,10 @@
 			02-02-2009 Beth Fulton
 			Changed the writeMortPerPred function to take the log file.
 
+			03-04-2009 Bec Gorton
+			Added a debug state check around the debugging code that prints out the BSSslope
+			 values to the log file in TotalAbundance.
+
 
 **************************************************************************/
 
@@ -341,9 +345,10 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             /* Find BSS - numerator and denominator to be all in kg in calculation */
             bm->ecolindx[BSSslope_id] = ((bm->totfishpop[bm->smallID] - bm->totfishpop[bm->largeID]) * bm->X_CN * mg_2_tonne) / (log(bm->smallsize) - log(bm->largesize) + small_num);
 
-            //fprintf(llogfp,"BSSslope: %e, fishpop[small-%s]: %e, fishpop[large-%s]: %e, log(smallsize): %e, smallsize: %e, log(largesize): %e, largesize: %e\n",
-            //	bm->econindx[BSSslope_id], bm->spNAME[bm->smallID], bm->totfishpop[bm->smallID], bm->spNAME[bm->largeID], bm->totfishpop[bm->largeID], log(bm->smallsize), bm->smallsize, log(bm->largesize), bm->largesize);
-
+            if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+            	fprintf(llogfp,"BSSslope: %e, fishpop[small-%s]: %e, fishpop[large-%s]: %e, log(smallsize): %e, smallsize: %e, log(largesize): %e, largesize: %e\n",
+            			bm->ecolindx[BSSslope_id], bm->spNAME[bm->smallID], bm->totfishpop[bm->smallID], bm->spNAME[bm->largeID], bm->totfishpop[bm->largeID], log(bm->smallsize), bm->smallsize, log(bm->largesize), bm->largesize);
+            }
             /* If not an annual call then do all other necessary checks */
             if (!flagstockout) {
                 /* If need to reinitialise populations do so now */
