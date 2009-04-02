@@ -21,6 +21,11 @@
 	02-02-2009 Bec Gorton
 	Simplified the setting of the number of species params. This is now set as a #define in the
 	atlantisboxmodel.h file.
+
+	02-04-2009 Bec Gorton
+	Changed the code that frees up the regular expressions in convertEcologyFile to also free up the
+	speciesParam regular expressions. This was generating an error when valgrind was used.
+
 ******************************************************************************/
 /*  Open library routines */
 #include <stdio.h>
@@ -223,7 +228,7 @@ int convertEcologyFile ( char *inputFileName, char *outputFileName )
 	fclose(outputFP);
 
 	// Now free up the memory
-	for(i = 0; i < numEcologyParams; i++)
+	for(i = 0; i < (numSpeciesParams + numEcologyParams); i++)
 		regfree(&(EcologyConvertArray[i].regBuffer));
 
 	free(EcologyConvertArray);
