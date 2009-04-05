@@ -1516,7 +1516,6 @@ void modelshutdown(MSEBoxModel *bm)
 
 
 
-
 	/* Free library specific arrays */
     if(do_assess)
     	freeAssess(bm);
