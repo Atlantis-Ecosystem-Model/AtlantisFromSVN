@@ -3,13 +3,17 @@
  *
  *
  *
+ *	Revisions:
  *
+ *	06-05-2009 Bec Gorton
+ *
+ *	Changed the FilterFeeder function to be called the EpibenthicInvertProcess function.
  *
  */
 
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 
-void setInitalVertVectors(MSEBoxModel *bm);
+void setInitalVertVectors(MSEBoxModel *bm, FILE *llogfp);
 void freeTracerArray(MSEBoxModel *bm);
 void freeEpiTracerArray(MSEBoxModel *bm);
 void buildTracerArray(MSEBoxModel *bm);
@@ -37,7 +41,7 @@ int PelagicBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int gui
 int SedBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 
-int FilterFeederProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
+int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 
 double *getTracerArray(MSEBoxModel *bm, int processType);
