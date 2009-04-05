@@ -62,6 +62,10 @@ ingroup atecology
 				03-02-2009 Bec Gorton
 				Added additional debug statements to Eat and PrimaryProduction to
 				allow easy testing of the species parameters input code.
+
+				06-04-2009 Bec Gorton
+				Changed the eat function to correct for the CEP and PWN (non epibenthic prey) groups.
+				This was a bug that i discussed with Beth.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -192,9 +196,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 		CLEAR = 0, step1 = 0, plant_prey = 0, prey_avail = 0, prey_active = 0, graze_live = 0, prey_eat = 0;
 
 	 if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "EAT parameters: flagcase = %d, sp_id = %d, cohort = %d, sp = %.20e, C_sp = %.20e, mum_sp = %.20e, KL_sp = %.20e, KU_sp = %.20e, vl_sp = %.20e, ht_sp = %.20e, E1_sp = %.20e, E2_sp = %.20e, EDL_sp = %.20e, EDR_sp = %.20e, KDEP_sp = %.20e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20e\n",
+		fprintf(llogfp, "EAT parameters: flagcase = %d, sp_id = %d, cohort = %d, sp = %.20e, C_sp = %.20e, mum_sp = %.20e, KL_sp = %.20e, KU_sp = %.20e, vl_sp = %.20e, ht_sp = %.20e, E1_sp = %.20e, E2_sp = %.20e, EDL_sp = %.20e, EDR_sp = %.20e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20e\n",
 			flagcase, sp_id ,cohort,sp,C_sp,mum_sp,KL_sp,KU_sp,vl_sp, ht_sp,E1_sp, E2_sp, EDL_sp,
-			EDR_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now , chrt_mat);
+			EDR_sp, sp_feed_while_spawn, sp_spawn_now , chrt_mat);
 
 	}
 
@@ -250,6 +254,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 		sppred_id = 0;
 		break;
 	}
+
 
 	/* Corrections when dealing with epibenthic predators or prey */
 	for(i=0; i<nprey_id; i++){
@@ -312,7 +317,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 					prey_avail = bm->pSPageeat[sp_id][cohort][pid];
 			}
 
-
 			/* determine biomass available */
 			prey_eat = spPREYinfo[i] * prey_avail * prey_active;
 			EATINGinfo[i] = prey_eat;
@@ -339,6 +343,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
    			} else {
 				refdet += EATINGinfo[i];
 			}
+
 		} else {
 
 			/* availfish and availcatch as availability already accounted for */
@@ -356,7 +361,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 		}
 	}
 
-	// fprintf(llogfp, "living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e\n", living_prey, plant_prey, labdet, refdet);
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small_num;
 	tot_prey_sq = living_prey_sq + plant_prey * plant_prey
@@ -484,7 +488,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	for(i=0; i<nprey_id; i++){
 
   		/* if not epibenthic predator convert epibenthic prey back to m-2 */
-		if((sp_id<CEPguild_id || sp_id>PWNguild_id) && (i>=BFSinv_id && i<=SGinv_id)){
+  		//BEC CHANGE _ CHECK WITH BETH BEFORE COMMITING.
+		if((sp_id<=CEPguild_id || sp_id>=PWNguild_id) && (i>=BFSinv_id && i<=SGinv_id)){
 			spGRAZEinfo[i] *= smLayerThick;
 			//printf("scaling epi prey \n");
 		}
@@ -548,7 +553,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
     FunctGroupArray[guild].processProps[cohort].GrazeLive = graze_live;
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-        fprintf(llogfp, "Eat outcomes: sp_id = %d, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20e, CLEAR = %.20e\n", sp_id, spGRAZEinfo[availfish_id], spGRAZEinfo[availcatch_id], FunctGroupArray[guild].processProps[cohort].GrazeLive, FunctGroupArray[guild].processProps[cohort].CLEAR);
+        fprintf(llogfp, "Eat outcomes: sp_id = %d, tot_prey = %e, living_prey = %e, plant_prey = %e, labdet = %e, refdet = %e, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20e, CLEAR = %.20e\n",
+        		sp_id, tot_prey, living_prey, plant_prey, labdet, refdet,  spGRAZEinfo[availfish_id], spGRAZEinfo[availcatch_id], FunctGroupArray[guild].processProps[cohort].GrazeLive, FunctGroupArray[guild].processProps[cohort].CLEAR);
     }
 
 	return;
@@ -693,7 +699,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	double mL_sp = bm->SP_prms[sp_id][mL_id] + mL_other;
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %e, DIN = %e, NH = %e, NO = %e, Si = %e, Fe = %e, KN_sp = %e, KS_sp = %e, KF_sp = %e, IRR = %e, KI_sp = %e, OPT_IRR_sp = %e, mum_sp = %e, E_sp = %e, KLYS_sp = %e, mL_other = %e, SPmax = %e, area_hab = %e, mL_sp = %e\n",
+		fprintf(llogfp, "Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20e, DIN = %.20e, NH = %.20e, NO = %.20e, Si = %.20e, Fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e, IRR = %.20e, KI_sp = %.20e, OPT_IRR_sp = %.20e, mum_sp = %.20e, E_sp = %.20e, KLYS_sp = %.20e, mL_other = %.20e, SPmax = %.20e, area_hab = %.20e, mL_sp = %.20e\n",
 			sp_id, micro_case, lim_case,
 			macro_producer, sp, DIN, NH, NO, Si, Fe, FunctGroupArray[sp_id].invertProps->KN,
 			FunctGroupArray[sp_id].invertProps->KS, FunctGroupArray[sp_id].invertProps->KF,
@@ -780,8 +786,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	}
 	**/
     if((bm->debug >= debug_biology_process) && ((bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
-		fprintf(llogfp, "Primary_Production outcomes: time: %e, box%d-%d sp_id = %s, growth = %.10e, uptakeNH = %.10e, uptakeNO = %.10e, uptakeSi = %.10e, uptakeFe = %.10e, mortality = %.10e, lysis = %.10e, maxPhagotrophy = %.10e\n",
-                 bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp_id], FunctGroupArray[sp_id].processProps[0].growth, FunctGroupArray[sp_id].invertProps->uptakeNH, FunctGroupArray[sp_id].invertProps->uptakeNO, FunctGroupArray[sp_id].invertProps->uptakeSi, FunctGroupArray[sp_id].invertProps->uptakeFe,
+		fprintf(llogfp, "Primary_Production outcomes: sp_id = %d, growth = %.20e, uptakeNH = %.20e, uptakeNO = %.20e, uptakeSi = %.20e, uptakeFe = %.20e, mortality = %.20e, lysis = %.20e, maxPhagotrophy = %.20e\n",
+                 sp_id, FunctGroupArray[sp_id].processProps[0].growth, FunctGroupArray[sp_id].invertProps->uptakeNH, FunctGroupArray[sp_id].invertProps->uptakeNO, FunctGroupArray[sp_id].invertProps->uptakeSi, FunctGroupArray[sp_id].invertProps->uptakeFe,
                  FunctGroupArray[sp_id].processProps[0].mortality,FunctGroupArray[sp_id].processProps[0].lysis, FunctGroupArray[sp_id].invertProps->maxPhagotrophy);
 
     }
@@ -791,7 +797,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 
 /**************************************************************************//**
- *	\brief Availability ofsediment fauna to epibenthos and pelagos
+ *	\brief Availability of sediment fauna to epibenthos and pelagos
  *
  *****************************************************************************/
 void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, double BO, double BD, double BC, double MBsed, double DLsed, double DRsed,
@@ -801,9 +807,14 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, double BO, double BD, 
 	double avail_BO = 0, avail_BD = 0, avail_BC = 0, avail_MB = 0, avail_DLsed = 0, avail_DRsed = 0, avail_DCsed = 0,
 		depth_scalar = 0;
 
+	if(KDEP_sp < O2depth){
+		depth_scalar = (O2depth - KDEP_sp)/(O2depth + small_num);
+	}
+
+
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-        fprintf(llogfp, "Prey_Avail parameters: guild = %d, BO = %e, BD = %e, BC = %e, MBsed = %e, DLsed = %e, DRsed = %e, DCsed = %e, KDEP_sp = %e, sDLscale = %e, sDRscale = %e, sDCscale = %e\n",
-        guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, KDEP_sp, sDLscale, sDRscale, sDCscale);
+        fprintf(llogfp, "Prey_Avail parameters: guild = %d, KDEP_sp = %e, sDLscale = %e, sDRscale = %e, sDCscale = %e, depth_scalar = %e\n",
+        guild, KDEP_sp, sDLscale, sDRscale, sDCscale, depth_scalar );
 
     }
 
@@ -815,7 +826,6 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, double BO, double BD, 
 	avail_DLsed = 1.0;
 	avail_DRsed = 1.0;
 	avail_DCsed = 1.0;
-	depth_scalar = 1.0;
 
 	/* Find avalability */
 	Avail(0, BO, KDEP_sp, &avail_BO);
@@ -828,7 +838,7 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, double BO, double BD, 
 
 	/* Depth correct */
 	if(KDEP_sp < O2depth){
-		depth_scalar = (O2depth - KDEP_sp)/(O2depth + small_num);
+		//depth_scalar = (O2depth - KDEP_sp)/(O2depth + small_num);
 		*avail_BB = depth_scalar;
 		avail_BO = avail_BO * depth_scalar;
 		avail_BD = avail_BD * depth_scalar;
@@ -846,6 +856,16 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, double BO, double BD, 
 	spPREYinfo[BCinv_id] = avail_BC;
 	spPREYinfo[MBinv_id] = avail_MB;
 
+	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", BDguild_id, BD, avail_BD);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", MBguild_id, MBsed, avail_MB);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", BCguild_id, BC, avail_BC);
+	    fprintf(llogfp, "Prey_Avail avail_BB = %e\n", *avail_BB);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", BOguild_id, BO, avail_BO);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", DLguild_id, DLsed, avail_DLsed * sDLscale);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", DRguild_id, DRsed, avail_DRsed * sDRscale);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", DCguild_id, DCsed, avail_DCsed * sDCscale);
+	}
 	return;
 }
 /**************************************************************************//**
