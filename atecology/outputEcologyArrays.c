@@ -72,9 +72,34 @@ void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 	}
 }
 
+
+void outputspPreyEatValues(MSEBoxModel *bm, FILE *fp, int vertGuild, int b, int guild, int preyID)
+{
+	int ageGuild;
+
+	if(preyID == -1)
+		ageGuild = Not_age_specific_id;
+	else
+		ageGuild = spAGE_PREYid[preyID];
+
+	if(vertGuild < bm->K_num_vert_sp && guild >= bm->K_num_vert_sp && ageGuild != Not_age_specific_id)
+	{
+		fprintf(fp, "bm->pSPageeat %d %d %d %.15e\n", vertGuild, b, guild, bm->pSPageeat[vertGuild][b][ageGuild]);
+//		printf("ageGuild = %d\n", ageGuild);
+//		printf("preyID = %d\n", preyID);
+//		printf("guild = %d\n", guild);
+//
+//		quit("");
+	}
+	else
+	{
+		fprintf(fp, "bm->pSPageeat %d %d %d %.15e\n", vertGuild, b, guild, 0.0);
+	}
+
+}
 void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 {
-	int speciesIndex, i;
+	int speciesIndex, i, cohort;
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
 	int ntotsp = bm->K_num_tot_sp;
@@ -83,6 +108,7 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	int nstock = bm->K_num_stocks_per_sp;
 	int ninvmig, ninvcohort, nummigsp, nprey;
 	int totalNumberVars,  totalNumberDiagVars,  totalNumberDynVars;
+	int vertGuild, b, guild;
 
 	totalNumberVars = 2*numwcvar+numepivar+numdiagvar+numfstatvar;
 	totalNumberDynVars = 2*numwcvar+numepivar;
@@ -122,8 +148,67 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	//	bm->distribINVERT = AllocInit3DArrayDouble(bm->K_num_invmig, 4, bm->nbox, 0.0);
 	//output3DArray( fp, bm->distribINVERT, bm->K_num_invmig, 4, bm->nbox, "bm->distribINVERT");
 
+	/** The eating values */
+
 	//bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
-	output3DArray( fp, bm->pSPageeat, Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->pSPageeat");
+	for(vertGuild = 0; vertGuild < bm->K_num_tot_sp; vertGuild++){
+
+		for(b = 0; b < bm->K_num_cohorts; b++){
+			for(guild = 0; guild < bm->K_num_vert_sp; guild++)
+				outputspPreyEatValues(bm, fp, vertGuild, b, guild, 0);
+
+			/* Now for the inverts */
+			outputspPreyEatValues(bm, fp, vertGuild, b, CEPguild_id, CEPinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, BFSguild_id, BFSinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, BFFguild_id, BFFinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, BFDguild_id, BFDinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, BGguild_id, BGinv_id);
+
+			outputspPreyEatValues(bm, fp, vertGuild, b, BMDguild_id, BMDinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, BMLguild_id, BMLinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, BMSguild_id, BMSinv_id);
+
+			outputspPreyEatValues(bm, fp, vertGuild, b, PWNguild_id, PWNinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, ZLguild_id, ZLinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, BDguild_id, BDinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, MAguild_id, MAinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, MBguild_id, MBinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, SGguild_id, SGinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, BCguild_id, BCinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, ZGguild_id, ZGinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, PLguild_id, PLinv_id);
+
+			outputspPreyEatValues(bm, fp, vertGuild, b, DFguild_id, DFinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, PSguild_id, PSinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, ZMguild_id, ZMinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, ZSguild_id, ZSinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, PBguild_id, PBinv_id);
+
+			outputspPreyEatValues(bm, fp, vertGuild, b, BBguild_id, BBinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, BOguild_id, BOinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, DLguild_id, DLinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, DRguild_id, DRinv_id);
+
+			outputspPreyEatValues(bm, fp, vertGuild, b, DCguild_id, BBinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, DLsedguild_id, DLsedinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, DRsedguild_id, DRsedinv_id);
+			outputspPreyEatValues(bm, fp, vertGuild, b, DCsedguild_id, DCsedinv_id);
+
+			outputspPreyEatValues(bm, fp, vertGuild, b, jCEPguild_id, -1);
+			outputspPreyEatValues(bm, fp, vertGuild, b, jPWNguild_id, -1);
+		}
+
+	}
+
+	printEatDiagnostics(bm, fp, 0, WC, 3);
+	printEatDiagnostics(bm, fp, 0, SED, 3);
+	printEatDiagnostics(bm, fp, 0, EPIFAUNA, 3);
+	
+	//bm->distrib = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
+	output4DArray(fp, bm->distrib , bm->K_num_tot_sp, 2, 4, bm->nbox, "bm->distrib");
+	
+
+	//output3DArray( fp, bm->pSPageeat, Not_age_specific_id,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->pSPageeat");
 
 	//bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp,0.0);
 	//output2DArray( fp, bm->C_spVERT,bm->K_num_cohorts,bm->K_num_vert_sp, "bm->C_spVERT");
@@ -222,7 +307,17 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	output3DArray( fp, initVERTinfo, 3, ncohorts, nvertsp, "initVERTinfo");
 
 	//INVpopratio = (double ***)d_alloc3d(2,ninvcohort,K_num_inv_aging);
-	output3DArray( fp, INVpopratio, 2,ninvcohort,K_num_inv_aging, "INVpopratio");
+	//output3DArray( fp, INVpopratio, 2,ninvcohort,K_num_inv_aging, "INVpopratio");
+
+	for(speciesIndex=0; speciesIndex<bm->K_num_tot_sp; speciesIndex++){
+		if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS){
+			for(cohort = 0; cohort < FunctGroupArray[speciesIndex].numCohorts; cohort++)
+				for(i = 0; i < 2; i++)
+					fprintf(fp, "INVpopratio %d %d %d %.15e\n", speciesIndex, cohort, i, INVpopratio[FunctGroupArray[speciesIndex].spawnID][cohort][i]);
+		}
+	}
+
+
 
 	//MOVEid = AllocInit1DArrayInt(K_num_inv_move, 0.0);
 	//output1DArrayInt( fp, MOVEid, K_num_inv_move, "MOVEid");
@@ -237,10 +332,10 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	output1DArray( fp, sizeMinMax, 4, "sizeMinMax");
 
 	//spAGE_PREYid = (int *)i_alloc1d(nprey);
-	output1DArrayInt( fp, spAGE_PREYid, nprey, "spAGE_PREYid");
+	//output1DArrayInt( fp, spAGE_PREYid, nprey, "spAGE_PREYid");
 
 	//spPREYid = (int *)i_alloc1d(nprey);
-	output1DArrayInt( fp, spPREYid, nprey, "spPREYid");
+	//output1DArrayInt( fp, spPREYid, nprey, "spPREYid");
 
 	//Tchange = (double **)d_alloc2d(3, Tchange_max_num);
 	output2DArray( fp, Tchange, 3, Tchange_max_num, "Tchange");
