@@ -141,6 +141,9 @@
 
 				02-20-2009 Beth Fulton
 				Added the new HomeRange code. Also change the small variable to be called small_num.
+
+				06-04-2009 Bec Gorton
+				Added code to free up the homerange data structures at the end of the model run.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -252,7 +255,16 @@ void allocatePoprations(MSEBoxModel *bm);
 void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr);
 void SetupInvade(MSEBoxModel *bm);
 void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp);
+void FreeHomeRangeStructures(MSEBoxModel *bm, FILE *llogfp);
 
+
+void setpSPVERTeat(MSEBoxModel *bm,int guild, int prey, double *array)
+{
+	bm->pSPVERTeat[guild][prey][0][0] = array[prey];
+	bm->pSPVERTeat[guild][prey][0][1] = array[prey];
+	bm->pSPVERTeat[guild][prey][1][0] = array[prey];
+	bm->pSPVERTeat[guild][prey][1][1] = array[prey];
+}
 /********************************************************************//**
 Initialisation.
 
@@ -556,37 +568,59 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->pSPeat[PWNguild_id][prey] = pPREYPWN2i[prey];
 
 		/* vertebrate prey feeding preference array for shallow macrozoobenthos */
-		bm->pSPVERTeat[BMSguild_id][prey][0][0] = pPREYBMSi[prey];
-		bm->pSPVERTeat[BMSguild_id][prey][0][1] = pPREYBMSi[prey];
-		bm->pSPVERTeat[BMSguild_id][prey][1][0] = pPREYBMSi[prey];
-		bm->pSPVERTeat[BMSguild_id][prey][1][1] = pPREYBMSi[prey];
+//		bm->pSPVERTeat[BMSguild_id][prey][0][0] = pPREYBMSi[prey];
+//		bm->pSPVERTeat[BMSguild_id][prey][0][1] = pPREYBMSi[prey];
+//		bm->pSPVERTeat[BMSguild_id][prey][1][0] = pPREYBMSi[prey];
+//		bm->pSPVERTeat[BMSguild_id][prey][1][1] = pPREYBMSi[prey];
 		bm->pSPeat[BMSguild_id][prey] = pPREYBMSi[prey];
+		setpSPVERTeat(bm, BMSguild_id, prey, pPREYBMSi);
 
 		/* vertebrate prey feeding preference array for megazoobenthos */
-		bm->pSPVERTeat[BMLguild_id][prey][0][0] = pPREYBMLi[prey];
-		bm->pSPVERTeat[BMLguild_id][prey][0][1] = pPREYBMLi[prey];
-		bm->pSPVERTeat[BMLguild_id][prey][1][0] = pPREYBMLi[prey];
-		bm->pSPVERTeat[BMLguild_id][prey][1][1] = pPREYBMLi[prey];
+//		bm->pSPVERTeat[BMLguild_id][prey][0][0] = pPREYBMLi[prey];
+//		bm->pSPVERTeat[BMLguild_id][prey][0][1] = pPREYBMLi[prey];
+//		bm->pSPVERTeat[BMLguild_id][prey][1][0] = pPREYBMLi[prey];
+//		bm->pSPVERTeat[BMLguild_id][prey][1][1] = pPREYBMLi[prey];
 		bm->pSPeat[BMLguild_id][prey] = pPREYBMLi[prey];
+		setpSPVERTeat(bm, BMLguild_id, prey, pPREYBMLi);
 
 		/* vertebrate prey feeding preference array for deep macrozoobenthos */
-		bm->pSPVERTeat[BMDguild_id][prey][0][0] = pPREYBMDi[prey];
-		bm->pSPVERTeat[BMDguild_id][prey][0][1] = pPREYBMDi[prey];
-		bm->pSPVERTeat[BMDguild_id][prey][1][0] = pPREYBMDi[prey];
-		bm->pSPVERTeat[BMDguild_id][prey][1][1] = pPREYBMDi[prey];
+//		bm->pSPVERTeat[BMDguild_id][prey][0][0] = pPREYBMDi[prey];
+//		bm->pSPVERTeat[BMDguild_id][prey][0][1] = pPREYBMDi[prey];
+//		bm->pSPVERTeat[BMDguild_id][prey][1][0] = pPREYBMDi[prey];
+//		bm->pSPVERTeat[BMDguild_id][prey][1][1] = pPREYBMDi[prey];
 		bm->pSPeat[BMDguild_id][prey] = pPREYBMDi[prey];
+		setpSPVERTeat(bm, BMDguild_id, prey, pPREYBMDi);
 
 		/* invertebrate prey feeding preferences */
 		bm->pSPeat[ZLguild_id][prey] = pPREYZLi[prey];
+		setpSPVERTeat(bm, ZLguild_id, prey, pPREYZLi);
+
 		bm->pSPeat[ZMguild_id][prey] = pPREYZMi[prey];
+		setpSPVERTeat(bm, ZMguild_id, prey, pPREYZMi);
+
 		bm->pSPeat[ZSguild_id][prey] = pPREYZSi[prey];
+		setpSPVERTeat(bm, ZSguild_id, prey, pPREYZSi);
+
 		bm->pSPeat[BDguild_id][prey] = pPREYBDi[prey];
+		setpSPVERTeat(bm, BDguild_id, prey, pPREYBDi);
+
 		bm->pSPeat[BOguild_id][prey] = pPREYBOi[prey];
+		setpSPVERTeat(bm, BOguild_id, prey, pPREYBOi);
+
 		bm->pSPeat[BCguild_id][prey] = pPREYBCi[prey];
+		setpSPVERTeat(bm, BCguild_id, prey, pPREYBCi);
+
 		bm->pSPeat[BFSguild_id][prey] = pPREYBFSi[prey];
+		setpSPVERTeat(bm, BFSguild_id, prey, pPREYBFSi);
+
 		bm->pSPeat[BFFguild_id][prey] = pPREYBFFi[prey];
+		setpSPVERTeat(bm, BFFguild_id, prey, pPREYBFFi);
+
 		bm->pSPeat[BFDguild_id][prey] = pPREYBFDi[prey];
+		setpSPVERTeat(bm, BFDguild_id, prey, pPREYBFDi);
+
 		bm->pSPeat[BGguild_id][prey] = pPREYBGi[prey];
+		setpSPVERTeat(bm, BGguild_id, prey, pPREYBGi);
 	}
 
 	/* Set up diet matrix */
@@ -602,22 +636,20 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	fprintf(llogfp,"Check pred-prey\n");
-
-	for(pred=0; pred<bm->K_num_tot_sp; pred++){
-		fprintf(llogfp,"%s ", bm->spNAME[pred]);
-		for(prey=0; prey<bm->K_num_tot_sp; prey++){
-			fprintf(llogfp,"%e ", bm->pSPeat[pred][prey]);
-		}
-		fprintf(llogfp,"\n");
+//	fprintf(llogfp,"Check pred-prey\n");
+//
+//	for(pred=0; pred<bm->K_num_tot_sp; pred++){
+//		fprintf(llogfp,"%s ", bm->spNAME[pred]);
+//		for(prey=0; prey<bm->K_num_tot_sp; prey++){
+//			fprintf(llogfp,"%e ", bm->pSPeat[pred][prey]);
+//		}
+//		fprintf(llogfp,"\n");
+//	}
+	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+		printEatDiagnostics(bm, llogfp, 0, wc_id, 3);
+		printEatDiagnostics(bm, llogfp, 0, sed_id, 3);
+		printEatDiagnostics(bm, llogfp, 0, epi_id, 3);
 	}
-
-
-//	printEatDiagnostics(bm, llogfp, 0, wc_id, 3);
-//	printEatDiagnostics(bm, llogfp, 0, sed_id, 3);
-//	printEatDiagnostics(bm, llogfp, 0, epi_id, 3);
-//	quit("");
-
 
 	/* Enter diet parameters for fish catch */
 	for(pred=0; pred<bm->K_num_vert_sp; pred++){
@@ -793,6 +825,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->SP_prms[jPWNguild_id][i] = bm->SP_prms[PWNguild_id][i];
 	}
 
+
 	/* Set up Migration matrices for those starting outside model domain */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		done_it = 0;
@@ -912,6 +945,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			);
 
 	fclose(infile);
+
 	/* Do the actual initial allocations. If no popratios readin then simply assign numbers
 	uniformly, otherwise assign	pre-loaded distributions readin above */
 
@@ -1002,6 +1036,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	//system(biologyfile);
 
+	//outputEcologyData(bm, llogfp);
+	//quit("");
 	return;
 }
 
@@ -1100,8 +1136,6 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                         FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
 
-
-						// FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
                          break;
                     case  PL_BACT:
 						FunctGroupArray[guild].biologicalProcessFunction = PelagicBactProcess;
@@ -1114,7 +1148,7 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
 						break;
                     case   SED_EP_FF:
 					case  MOB_EP_OTHER:
-						FunctGroupArray[guild].biologicalProcessFunction = FilterFeederProcess;
+						FunctGroupArray[guild].biologicalProcessFunction = EpibenthicInvertProcess;
 						break;
                     case  SED_EP_OTHER:
                         FunctGroupArray[guild].biologicalProcessFunction = SedEpOtherProcess;
@@ -1994,6 +2028,8 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
                                     bm->totbiom[sp] += biomass;
                                     bm->initreg_prop[sp][nreg] += biomass;
+                                   // fprintf(llogfp, "ij = %d, k = %d, bm->initreg_prop[%d][nreg] = %.20e\n", ij, k, sp, bm->initreg_prop[sp][nreg]);
+
                                 }
 
                                 break;
@@ -2012,6 +2048,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 				bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 			} // layer loop
+
 
 
             for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
@@ -2037,14 +2074,17 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 										cid = bm->SPtoCATid[sp];
 										bm->targetspbiom[cid][ij] += biomass;
 									}
+									//fprintf(llogfp, "sm ij = %d, k = %d, bm->initreg_prop[%d][nreg] = %.20e\n", ij, k, sp, bm->initreg_prop[sp][nreg]);
+
 								}
+
                                 break;
 
                     }
                 }
             }
 
-           /* The eipbenthic layer */
+            /* The eipbenthic layer */
            for(sp = 0; sp < bm->K_num_tot_sp; sp++){
                  switch(FunctGroupArray[sp].groupType){
                         case AGE_STRUCTURED:
@@ -3269,89 +3309,6 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	printf("**");
 	fflush(stdout);
 
-	/* Gape size for vertebrates, to determine available prey fish groups
-
-	Now read in per group
-
-	KLP_fish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_fish");
-	KLP_deepfish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_deepfish");
-	KLP_otherfish = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_otherfish");
-	KLP_tuna = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_tuna");
-	KLP_shark = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_shark");
-	KLP_bird = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_bird");
-	KLP_baleen = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_baleen");
-	KLP_whale = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_whale");
-	KLP_mammal = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_mammal");
-	KLP_CEP = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_CEP");
-	KLP_ZG = readValue(bm->ecotest, 1, infile, proportion_check, "KLP_ZG");
-
-	bm->SP_prms[ZGguild_id][KLP_id] = KLP_ZG;
-	bm->SP_prms[PWNguild_id][KLP_id] = KLP_BMS;
-	bm->SP_prms[BMDguild_id][KLP_id] = KLP_BMS;
-	bm->SP_prms[BMLguild_id][KLP_id] = KLP_BMS;
-	bm->SP_prms[BMSguild_id][KLP_id] = KLP_BMS;
-	bm->SP_prms[CEPguild_id][KLP_id] = KLP_CEP;
-
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(bm->SP_prms[sp][isfish_id] > 0)
-			bm->SP_prms[sp][KLP_id] = KLP_fish;
-		else if(bm->SP_prms[sp][isshark_id] > 0)
-			bm->SP_prms[sp][KLP_id] = KLP_shark;
-		else if(bm->SP_prms[sp][isbird_id] > 0)
-			bm->SP_prms[sp][KLP_id] = KLP_bird;
-		else
-			bm->SP_prms[sp][KLP_id] = KLP_mammal;
-	}
-	bm->SP_prms[FVT_id][KLP_id] = KLP_tuna;
-	bm->SP_prms[FVO_id][KLP_id] = KLP_tuna;
-	bm->SP_prms[FDD_id][KLP_id] = KLP_otherfish;
-	bm->SP_prms[FMN_id][KLP_id] = KLP_deepfish;
-	bm->SP_prms[FDO_id][KLP_id] = KLP_deepfish;
-	bm->SP_prms[WHB_id][KLP_id] = KLP_baleen;
-	bm->SP_prms[WHT_id][KLP_id] = KLP_whale;
-	bm->SP_prms[WHS_id][KLP_id] = KLP_whale;
-
-	KUP_fish = readValue(bm->ecotest, 1, infile, no_checking, "KUP_fish");
-	KUP_deepfish = readValue(bm->ecotest, 1, infile, no_checking, "KUP_deepfish");
-	KUP_otherfish = readValue(bm->ecotest, 1, infile, no_checking, "KUP_otherfish");
-	KUP_mesopelag = readValue(bm->ecotest, 1, infile, no_checking, "KUP_mesopelag");
-	KUP_shark = readValue(bm->ecotest, 1, infile, no_checking, "KUP_shark");
-	KUP_bird = readValue(bm->ecotest, 1, infile, no_checking, "KUP_bird");
-	KUP_baleen = readValue(bm->ecotest, 1, infile, no_checking, "KUP_baleen");
-	KUP_whale = readValue(bm->ecotest, 1, infile, no_checking, "KUP_whale");
-	KUP_mammal = readValue(bm->ecotest, 1, infile, no_checking, "KUP_mammal");
-	KUP_CEP = readValue(bm->ecotest, 1, infile, no_checking, "KUP_CEP");
-	KUP_BMS = readValue(bm->ecotest, 1, infile, no_checking, "KUP_BMS");
-	KUP_ZG = readValue(bm->ecotest, 1, infile, no_checking, "KUP_ZG");
-
-	bm->SP_prms[ZGguild_id][KUP_id] = KUP_ZG;
-	bm->SP_prms[PWNguild_id][KUP_id] = KUP_BMS;
-	bm->SP_prms[BMDguild_id][KUP_id] = KUP_BMS;
-	bm->SP_prms[BMLguild_id][KUP_id] = KUP_BMS;
-	bm->SP_prms[BMSguild_id][KUP_id] = KUP_BMS;
-	bm->SP_prms[CEPguild_id][KUP_id] = KUP_CEP;
-
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(bm->SP_prms[sp][isfish_id] > 0)
-			bm->SP_prms[sp][KUP_id] = KUP_fish;
-		else if(bm->SP_prms[sp][isshark_id] > 0)
-			bm->SP_prms[sp][KUP_id] = KUP_shark;
-		else if(bm->SP_prms[sp][isbird_id] > 0)
-			bm->SP_prms[sp][KUP_id] = KUP_bird;
-		else
-			bm->SP_prms[sp][KUP_id] = KUP_mammal;
-	}
-
-	bm->SP_prms[FMM_id][KUP_id] = KUP_mesopelag;
-	bm->SP_prms[FMN_id][KUP_id] = KUP_mesopelag;
-	bm->SP_prms[FDD_id][KUP_id] = KUP_otherfish;
-	bm->SP_prms[FDO_id][KUP_id] = KUP_deepfish;
-	bm->SP_prms[WHB_id][KUP_id] = KUP_baleen;
-	bm->SP_prms[WHT_id][KUP_id] = KUP_whale;
-	bm->SP_prms[WHS_id][KUP_id] = KUP_whale;
-
-	*/
-
 /* Detritus handling parameters (transfer rates to sediment by filter feeders,
 and reference levels for omnivores supplementing on detritus) */
 	k_trans = readValue(bm->ecotest, 1, infile, no_checking, "k_trans");
@@ -3716,6 +3673,8 @@ void freeEcology(MSEBoxModel *bm)
 	printf("Freeing biology specific arrays\n");
 
 
+	printf("Freeing the home range structures */");
+	FreeHomeRangeStructures(bm, logfp);
 	c_free2d(paramStrings);
 
 
@@ -4462,6 +4421,30 @@ void SetupInvade(MSEBoxModel *bm)
 }
 
 /**************************************************************************//**
+ *	This function is called to free up the home range memory.
+ *
+ *****************************************************************************/
+void FreeHomeRangeStructures(MSEBoxModel *bm, FILE *llogfp)
+{
+	int sp,b;
+
+	/* Free home range related counters */
+	for(b=0; b<bm->nbox; b++){
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			i_free1d(bm->boxes[b].HomeRangeInfo[sp].ids);
+
+			d_free1d(bm->boxes[b].HomeRangeInfo[sp].rangewgt);
+			d_free2d(bm->boxes[b].HomeRangeInfo[sp].rangenum);
+
+		}
+		free(bm->boxes[b].HomeRangeInfo);
+	}
+
+	d_free3d(bm->HomeRangeTotal);
+
+}
+
+/**************************************************************************//**
  *	This function is called to allocate and setup invading species related arrays.
  *
  *****************************************************************************/
@@ -4494,9 +4477,11 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
 		sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
 
-		fprintf(llogfp,"%s has move %d vs %d\n", bm->spNAME[sp], sp_ddepend_move, homerange_move);
+		//fprintf(llogfp,"%s has move %d vs %d\n", bm->spNAME[sp], sp_ddepend_move, homerange_move);
 
 		if(sp_ddepend_move == homerange_move){
+
+
 			for(ij=0; ij<bm->nbox; ij++){
 				if(bm->boxes[ij].type != BOUNDARY){
 
@@ -4654,7 +4639,7 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 			if(bm->boxes[b].type != BOUNDARY){
 				/* Work out relative weights for cells in the home range */
 
-				fprintf(llogfp,"Box: %d %s has %d home ranges\n", b, bm->spNAME[sp], bm->boxes[b].HomeRangeInfo[sp].n);
+				//fprintf(llogfp,"Box: %d %s has %d home ranges\n", b, bm->spNAME[sp], bm->boxes[b].HomeRangeInfo[sp].n);
 
 				for(rij = 0; rij<bm->boxes[b].HomeRangeInfo[sp].n; rij++){
 					idnum = bm->boxes[b].HomeRangeInfo[sp].ids[rij];
@@ -4695,7 +4680,7 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
-
+	i_free1d(connected);
 	//quit("End home range check so quit test\n");
 	return;
 }
