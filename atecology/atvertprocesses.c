@@ -421,6 +421,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 					break;
 				}
 
+				/* Check to see if the prey will fit inside the mouth of the predator */
 				if(bm->SP_prms[prey][flag_id] && (SP[prey][preychrt][DEN_id] > 0) && (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0)){
 					if(SP[prey][preychrt][SN_id] >= bm->SP_prms[guildcase][KLP_id]*SN){
 						if(SP[prey][preychrt][SN_id] <= bm->SP_prms[guildcase][KUP_id]*SN){
@@ -448,7 +449,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 							/**/
 							assert((_finite(fish_available)));
 
-							if(!(_finite(fish_available)) || (guildcase == 50 && bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
+							if(!(_finite(fish_available)) || (guildcase == 5 && bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
 								fprintf(llogfp,"pred: %s, availfish: %e (%e), chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %e, preyRN: %e, preyDEN: %e, preyBiom: %e\n",
 									bm->spNAME[guildcase], fish_available, initavailfish, chrtstage, bm->spNAME[prey], preychrt, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num)));
 								fprintf(llogfp,"(%s-%d vs %s-%d) bm->pSPVERTeat[%d][%d][%d][%d]: %e, eatthis: %e, step1: %e (%e), pSTOCK[%d][%d][%d]: %e, refuge_status[%d][%d][%d]: %e\n",
@@ -465,7 +466,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 	(*availfish) = fish_available;
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Avail_Fish outcomes: guildcase = %d, chrt = %d, fish_available = %.10e\n",
+		fprintf(llogfp, "Avail_Fish outcomes: guildcase = %d, chrt = %d, fish_available = %.20e\n",
 			guildcase, chrt, fish_available );
 	}
 
@@ -643,7 +644,7 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 	(*availcatch) = catch_available;
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-        fprintf(llogfp, "Avail_Catch outcomes: guildcase = %d, chrt = %d,  catch_available = %.10e\n",
+        fprintf(llogfp, "Avail_Catch outcomes: guildcase = %d, chrt = %d,  catch_available = %.20e\n",
             guildcase, chrt, catch_available);
     }
 
@@ -865,8 +866,8 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 	int	ncohorts = bm->K_num_cohorts;
 
 	 if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Do_Vertebrate_Living parameters: guildcase = %d, level_id = %d, PB_DL = %.10e, PB_DR = %.10e, BB_DL = %.10e, BB_DR = %.10e, sDLscale = %.10e, sDRscale = %.10e, sDCscale = %.10e, BO = %.10e, BD = %.10e, BC = %.10e, MBsed = %.10e, DLsed = %.10e, DRsed = %.10e, DCsed = %.10e\n",
-		guildcase, level_id, PB_DL, PB_DR, BB_DL, BB_DR, sDLscale, sDRscale, sDCscale, BO, BD, BC, MBsed, DLsed, DRsed, DCsed);
+		fprintf(llogfp, "Do_Vertebrate_Living parameters: guildcase = %d, level_id = %d, PB_DL = %.10e, PB_DR = %.10e, BB_DL = %.10e, BB_DR = %.10e, sDLscale = %.10e, sDRscale = %.10e, sDCscale = %.10e, DLsed = %.10e, DRsed = %.10e, DCsed = %.10e\n",
+		guildcase, level_id, PB_DL, PB_DR, BB_DL, BB_DR, sDLscale, sDRscale, sDCscale, DLsed, DRsed, DCsed);
 	}
 
 	if(level_id == epi_id) do_level = 1;
@@ -922,6 +923,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 				FunctGroupArray[guildcase].processProps[cohort].grow[RN_id] = VGrowth - FRC_V * VGrowth;
 				FunctGroupArray[guildcase].processProps[cohort].dead += Vmortality;
 				TotSP += Vtotchrt;
+
 
 				bm->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
 				bm->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
@@ -1258,7 +1260,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 /*******************************************************************************
 Get initial values for vertebrate vectors
 */
-    setInitalVertVectors(bm);
+    setInitalVertVectors(bm, llogfp);
 
     CHLa = bm->atEcologyModule->localTracer[Chl_a_i];
 
@@ -1808,12 +1810,12 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     if(VERTembryo[species][stock_id] < 0.0)
                         VERTembryo[species][stock_id] = 0.0;
 
-                    /**/
+                    /*
                     if(do_debug && (bm->which_check == species)){
                         fprintf(llogfp,"Time: %e, %s nowrap recruitSPden: %e, num_recruits%d-%d: %e, temprec: %e, RecruitPeriod: %d\n",
                             bm->dayt, bm->spNAME[species], recruitSPden, bm->current_box, wclayer, num_recruits[bm->current_box][wclayer][species], temprec, RecruitPeriod[species]);
                     }
-                    /**/
+                    */
 
                     if(bm->SP_prms[species][firstrecday_id])
                         recruiting_now = 1;
@@ -1827,6 +1829,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                 if(do_debug && (bm->which_check == species)){
                     fprintf(llogfp,"Time: %e, %s startdayold: %d, enddayold: %d, tofy: %d\n",
                         bm->dayt, bm->spNAME[species], StartDayOld[species], EndDayOld[species], bm->TofY);
+                       fprintf(llogfp, "num_recruits_old[bm->current_box][wclayer][species] = %e\n", num_recruits_old[bm->current_box][wclayer][species]);
                 }
                 if( ((StartDayOld[species] > EndDayOld[species]) && ((bm->TofY >= StartDayOld[species]) || (bm->TofY < EndDayOld[species]))) || ((StartDayOld[species] < EndDayOld[species]) && (bm->TofY >= StartDayOld[species]) && (bm->TofY < EndDayOld[species])) ){
 
@@ -1855,12 +1858,12 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                             VERTembryoOld[species][stock_id] = 0.0;
                     }
 
-                    /*
+                    /**/
                     if(do_debug && (bm->which_check == species)){
                         fprintf(llogfp,"Time: %e, %s wrap recruitSPden: %e, num_recruits_old%d-%d: %e, temprec: %e, RecruitPeriodOld: %d, flagtrecruit: %d\n",
                             bm->dayt, bm->spNAME[species], recruitSPden, bm->current_box, wclayer, num_recruits_old[bm->current_box][wclayer][species], temprec, RecruitPeriodOld[species], flagtrecruitdistrib);
                     }
-                    */
+                    /**/
 
                     if(bm->SP_prms[species][firstrecday_id])
                         recruiting_now = 1;
@@ -2230,7 +2233,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                 }
                 if(recruitSPden > 0){
                     fprintf(llogfp,"recruitSPden: %e\n", recruitSPden);
-                }
+              	}
             }
             /**/
 
