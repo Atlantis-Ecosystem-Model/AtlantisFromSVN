@@ -17,6 +17,11 @@
 				02-02-2009 Beth Fulton
 				Changed the variable called small to small_num.
 
+				06-04-2009 Bec Gorton
+				Changed the Kd calculation in LightProcess to add the biomass of the
+				phytoplankton in the same order as the 'new' code so that floating point adding
+				issues are not obvious.
+
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -186,12 +191,18 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	    DL  = Y1[FunctGroupArray[DLguild_id].totNTracers[0]];
 	    DR  = Y1[FunctGroupArray[DRguild_id].totNTracers[0]];
 
+
+
 /* Depth related water absorption of light to reflect difference between
 coastal k_w and open ocean k_w */
 		if(totdepth < k_w_depth)
-		    Kd = k_w_deep + k_PN*(PL + PS + MB + DF)+ k_DON*DON + k_DL*(DL+DR) + k_IS;
+		    Kd = k_w_deep + k_PN*(MB + PL + DF + PS)+ k_DON*DON + k_DL*(DL+DR) + k_IS;
 		else
-			Kd = k_w_shallow + k_PN*(PL + PS + MB + DF)+ k_DON*DON + k_DL*(DL+DR) + k_IS;
+			Kd = k_w_shallow + k_PN*(MB + PL + DF + PS)+ k_DON*DON + k_DL*(DL+DR) + k_IS;
+
+		if( bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+			fprintf(llogfp, "phytoBiomass = %.20e, Kd = %.20e\n", (MB + PL + DF + PS), Kd);
+		}
 /* Water-column overloading of unused diagnostic  */
 	    Y1[PercentDenitri_i] = Kd;
 
