@@ -269,6 +269,7 @@ int main(int argc, char *argv[]) {
 		memcpy(newsedtr[0][0],bm.sedtr[0][0],
 				sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
 
+
 		if(verbose > 1)
 			printf("Call doing assessment \n");
 
@@ -356,6 +357,7 @@ int main(int argc, char *argv[]) {
 
 			TotalAbundance(&bm, bm.dt, 0, logfp);
 
+
 			if(verbose > 1)
 				printf("Call migration of invertebrates\n");
 
@@ -383,8 +385,6 @@ int main(int argc, char *argv[]) {
 			Starve_Notice(&bm, logfp);
 			UpdateTempCatchArray(&bm, logfp);
 		}
-
-
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after biology\n");
 		check_vals(&bm,newsedtr,bm.sednz,"sediment, after biology\n");
