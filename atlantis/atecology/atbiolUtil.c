@@ -3,6 +3,10 @@
  * \ingroup atecology
  *
  *
+ *	Revisions:
+ *
+ *		06-04-2009 Bec Gorton
+ *		Added a line in the InitInvertProperties that will set the dead value to 0.
  *
  *
  *
@@ -54,6 +58,7 @@ void InitInvertProperties(MSEBoxModel *bm, int guild){
         FunctGroupArray[guild].processProps[cohort].mortality= 0.0;
         FunctGroupArray[guild].processProps[cohort].grazing= 0.0;
         FunctGroupArray[guild].processProps[cohort].lysis = 0.0;
+        FunctGroupArray[guild].processProps[cohort].dead = 0.0;
     }
 
     /* Invert Activities properties */
@@ -94,7 +99,7 @@ int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
  *
  *
  */
-void setInitalVertVectors(MSEBoxModel *bm)
+void setInitalVertVectors(MSEBoxModel *bm, FILE *llogfp)
 {
     int fgIndex, cohort;
 
@@ -104,6 +109,12 @@ void setInitalVertVectors(MSEBoxModel *bm)
                 VERTinfo[fgIndex][cohort][SN_id] = bm->atEcologyModule->localTracer[FunctGroupArray[fgIndex].structNTracers[cohort]];
                 VERTinfo[fgIndex][cohort][RN_id] = bm->atEcologyModule->localTracer[FunctGroupArray[fgIndex].resNTracers[cohort]];
                 VERTinfo[fgIndex][cohort][DEN_id] = bm->atEcologyModule->localTracer[FunctGroupArray[fgIndex].NumsTracers[cohort]];
+
+				if(it_count == 1 && bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+					fprintf(llogfp, "VERTinfo[%d][%d][SN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][SN_id]);
+	                fprintf(llogfp, "VERTinfo[%d][%d][RN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][RN_id]);
+    	            fprintf(llogfp, "VERTinfo[%d][%d][DEN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][DEN_id]);
+				}
             }
         }
     }
