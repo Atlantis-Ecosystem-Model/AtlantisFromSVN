@@ -29,7 +29,11 @@
 				means that we can check to see if the conomic module is on - if not these
 				arrays should not be freed.
 
+				03-04-2009 Bec Gorton
+				Changed the initEconomic function to not allocate any memory unless bm->flagecon_on is true.
+
 ******************************************************************************/
+
 
 /*  Open library routines */
 #include <stdio.h>
@@ -47,7 +51,6 @@
 #include <atlantisutil.h>
 #include "atFileConvert.h"
 #include "ateconParamIO.h"
-
 
 void economicPreLoadArrayAllocation(MSEBoxModel *bm);
 void economicPostLoadArrayAllocation(MSEBoxModel *bm);
@@ -162,6 +165,13 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 	printf("Initialise economics\n");
 
+
+	if(!bm->flagecon_on){
+		/* Not using economics so skip it, set the arrays and leave */
+		printf("Skipping economics as not active\n");
+		return;
+	}
+
 	allocateEconomicStruct(bm);
 
 	setUpInputnames(bm);
@@ -169,14 +179,6 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 	// Allocate memory for the box model arrays.
 	economicPreLoadArrayAllocation(bm);
-
-	if(!bm->flagecon_on){
-		/* Not using economics so skip it, set the arrays and leave */
-		printf("Skipping economics as not active\n");
-
-		return;
-	}
-
 
 	/* Build global vectors ******************************************************************
 	Using sjwlib routines for doubles and ints but spell it out in standard c for Name case */
@@ -1515,19 +1517,20 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
  *****************************************************************************/
 void freeEconomic(MSEBoxModel *bm)
 {
-	/* These are always allocated */
 
-	c_free2d(entryInputNames);
-	c_free2d(EconIndicatorInputNames);
-	c_free2d(econInputNames);
 
 	if(!bm->flagecon_on){
 		/* Not using economics so skip it */
-		printf("Skip freeing assessment specific arrays\n");
+		printf("Skip freeing economic specific arrays\n");
 		return;
 	}
 
 	printf("Freeing assessment specific arrays\n");
+
+	/* These are always allocated */
+	c_free2d(entryInputNames);
+	c_free2d(EconIndicatorInputNames);
+	c_free2d(econInputNames);
 
 	d_free1d(all_pi);
 	d_free1d(any2spare);
