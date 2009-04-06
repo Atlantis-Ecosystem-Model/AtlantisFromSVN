@@ -152,7 +152,7 @@ Prototypes for routines called from seecom that are elsewhere
 
 /* General ecological subroutine prototypes */
 
-double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr);
+double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, double prop_daylight);
 double Nutrient_Lim(int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe,
 					double KN_sp, double KS_sp, double KF_sp);
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp);

@@ -739,10 +739,12 @@ void InitMortEst(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
+			bm->calcNstartPerPred[sp][hist_id] = bm->calcNstartPerPred[sp][expect_id];
 			bm->calcMnum[sp][expect_id] = 0;
 			bm->calcFnum[sp][expect_id] = 0;
 			bm->SP_prms[sp][calcupdate_date_id] = 0.0;
 			bm->calcNstart[sp][expect_id] = bm->totbiom[sp];
+			bm->calcNstartPerPred[sp][expect_id] = bm->totbiom[sp];
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
 				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
 				bm->calcMnumPerPred[sp][pred][expect_id] = 0;

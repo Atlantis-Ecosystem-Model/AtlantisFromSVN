@@ -173,8 +173,14 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 		lighttop = Io;
 	}
 
-	if(!bm->flagday)
+	/* If just using blanket night-day settings then set night time irradiance to low value */
+	if((!bm->flagday) && (!bm->lim_sun_hours)){
 		lighttop = 0.00000001;
+	} else {
+		/* Do nothing here and calculate light as if daytme
+		   as prop_light_time will handle truncation of light
+		   hours for purposes of primary production */
+	}
 
 	lightsurf = lighttop;
 

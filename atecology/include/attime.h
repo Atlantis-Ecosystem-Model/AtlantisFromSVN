@@ -11,6 +11,6 @@
 /***********************************************************************************/
 
 /* General useage subroutine prototypes */
-int	    TimeODay(double modeldt, double startday, double nowday);
-
+//int	    TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
+//double	Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
 
