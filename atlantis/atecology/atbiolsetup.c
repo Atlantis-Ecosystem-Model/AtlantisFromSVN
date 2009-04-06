@@ -990,6 +990,19 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->coveramt[FLATcover_id][b] = bm->boxes[b].flat;
 		bm->coveramt[SOFTcover_id][b] = bm->boxes[b].soft;
 		bm->coveramt[CANYONcover_id][b] = bm->boxes[b].canyon;
+
+		/* Also initialise light per box - set to 1.0 in case don't want changing daylengths
+		  (so in that case then it has no impact on light limitation calculations)
+		*/
+		bm->boxes[b].prop_light_time = 1.0;
+	}
+
+	/* Error trapping on daylight hours flag 
+	
+		TODO Bec to finish
+	*/
+	if(bm->lim_sun_hours){
+		//Check_Projection(); - if no projection quit
 	}
 
 	/* Identify recruitment environmental forcing time series ids for each vertebrate group */
@@ -1894,6 +1907,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	for(sp=0; sp<nvertsp; sp++){
 		for(ij=0; ij<2; ij++){
 			bm->calcNstart[sp][ij] = 0;			//Array for storing pseudo recruit estimates
+			bm->calcNstartPerPred[sp][ij] = 0;	//Array for storing total number estimates
 		}
 
 		totden[sp][0] = 0;
@@ -1946,6 +1960,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                         if(n == fished_chrt){
                                             bm->calcNstart[sp][hist_id] += bm->boxes[ij].tr[k][den];
                                         }
+										bm->calcNstartPerPred[sp][hist_id] += bm->boxes[ij].tr[k][den];
 
                                         /**/
                                         if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
@@ -2185,6 +2200,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					if(n == fished_chrt){
 						bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
 					}
+					bm->calcNstartPerPred[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
 
 					if(Migration[spmig][k][n][DEN_id] > bm->min_dens){
 
@@ -2280,6 +2296,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
 	for(sp=0; sp<nvertsp; sp++){
 		bm->calcNstart[sp][expect_id] = bm->calcNstart[sp][hist_id];
+		bm->calcNstartPerPred[sp][expect_id] = bm->calcNstartPerPred[sp][hist_id];
 
 		if(verbose)
 			fprintf(llogfp,"%s has startN = %e\n", bm->spNAME[sp], bm->calcNstart[sp][hist_id]);
@@ -2747,6 +2764,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagseason = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagseason");
 	bm->flaglight = (int) readValue(bm->ecotest, 1, infile, binary_check, "flaglight");
 	bm->flaglightopt = (int) readValue(bm->ecotest, 1, infile, integer_check, "flaglightopt");
+	bm->lim_sun_hours = (int) readValue(bm->ecotest, 1, infile, integer_check, "lim_sun_hours");
 	bm->flagmodeltemp = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagmodeltemp");
 	bm->flagq10 = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagq10");
 	bm->O2case = (int) readValue(bm->ecotest, 1, infile, integer_check, "O2case");
@@ -4650,8 +4668,8 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 							if(bm->boxes[ij].HomeRangeInfo[sp].ids[rij] == idnum)
 								totarea += bm->boxes[ij].area;
 
-							fprintf(llogfp,"Box-%d (vs Box-%d) - homerange: %d (vs %d), boxarea: %e, totarea: %e\n",
-								b, ij, idnum, bm->boxes[ij].HomeRangeInfo[sp].ids[rij], bm->boxes[ij].area, totarea);
+							//fprintf(llogfp,"Box-%d (vs Box-%d) - homerange: %d (vs %d), boxarea: %e, totarea: %e\n",
+							//	b, ij, idnum, bm->boxes[ij].HomeRangeInfo[sp].ids[rij], bm->boxes[ij].area, totarea);
 						}
 					}
 					bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij] = bm->boxes[b].area / totarea;

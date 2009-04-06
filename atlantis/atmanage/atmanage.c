@@ -891,7 +891,7 @@ double ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel
 				flagpulsefish = (int)(EFFORTchange[fishery_id][now_change][pulse_id]);
 				if( flagpulsefish){
 					/* If only pulse of change, divide by level of change to return to
-					normal for fisheries dependent on previosu effort levels */
+					normal for fisheries dependent on previous effort levels */
 					EFF_scale3 = 1.0 / EFFmultA;
 				} else {
 					/* Otherwise change is complete no more scaling necessary */

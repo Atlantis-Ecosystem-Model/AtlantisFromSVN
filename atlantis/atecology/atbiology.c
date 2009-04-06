@@ -1075,7 +1075,15 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 			   Also reset for next iteration.
 			 */
 				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * bm->dt;
+				
+				/*
+				if(pred == BMSguild_id)
+					fprintf(llogfp,"Time: %e, box: %d-%d, it_count: %d, calcM-%s by %s expect: %e, adding %e (current: %e, dt: %e)\n",
+						bm->dayt, bm->current_box, bm->current_layer, it_count, bm->spNAME[prey], bm->spNAME[pred], bm->calcMnumPerPred[prey][pred][expect_id], bm->calcMnumPerPred[prey][pred][current_id] * bm->dt, bm->calcMnumPerPred[prey][pred][current_id], bm->dt);
+				*/
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
+
+
 			}
 			bm->calcMnum[prey][expect_id] += bm->calcMnum[prey][current_id] * bm->dt;
 			bm->calcMnum[prey][current_id] = 0;
@@ -1085,6 +1093,12 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 			for(pred=0; pred<bm->K_num_tot_sp; pred++){
 				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * dtsz;
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
+
+				/*
+				if(pred == BMSguild_id)
+					fprintf(llogfp,"Time: %e, box: %d-%d, it_count: %d, calcM-%s by %s expect: %e, adding %e (current: %e, dt: %e)\n",
+						bm->dayt, bm->current_box, bm->current_layer, it_count, bm->spNAME[prey], bm->spNAME[pred], bm->calcMnumPerPred[prey][pred][expect_id], bm->calcMnumPerPred[prey][pred][current_id] * dtsz, bm->calcMnumPerPred[prey][pred][current_id], dtsz);
+				*/
 			}
 			bm->calcMnum[prey][expect_id] += bm->calcMnum[prey][current_id] * dtsz;
 			bm->calcMnum[prey][current_id] = 0;
@@ -1095,12 +1109,20 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 		}
 	}
 
-	/*
+	/**
 	fprintf(llogfp,"Time: %e ", bm->dayt);
 	for(pred=0; pred<bm->K_num_tot_sp; pred++){
-		fprintf(llogfp,"%e ", bm->calcMnumPerPred[PLguild_id][pred][expect_id]);
+		fprintf(llogfp,"%s ",bm->spNAME[pred]);
 	}
 	fprintf(llogfp,"\n");
-	*/
+	for(prey=0; prey<bm->K_num_tot_sp; prey++){
+		fprintf(llogfp,"%s ",bm->spNAME[prey]);
+		for(pred=0; pred<bm->K_num_tot_sp; pred++){
+			fprintf(llogfp,"%e ", bm->calcMnumPerPred[prey][pred][expect_id]);
+		}
+		fprintf(llogfp,"\n");
+	}
+	fprintf(llogfp,"\n");
+	**/
 	return;
 }

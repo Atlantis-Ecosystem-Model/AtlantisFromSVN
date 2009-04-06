@@ -1058,7 +1058,7 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 			if(bm->flagannual_Mest || ((bm->dayt > 367.0) && (update_date > 182))){
 				/* If restarted records within last 6 months use previous
 				year's records as more complete */
-				start_N = bm->calcNstart[sp][hist_id];
+				start_N = bm->calcNstartPerPred[sp][hist_id];
 				caseid = hist_id;
 				mort_scale = 1.0;
 			} else {
@@ -1075,7 +1075,7 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 				if(scale_denom == 0)
 					scale_denom = 1.0;
 
-				start_N = bm->calcNstart[sp][expect_id];
+				start_N = bm->calcNstartPerPred[sp][expect_id];
 				caseid = expect_id;
 				mort_scale = 365.0 / scale_denom;
 			}

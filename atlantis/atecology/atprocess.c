@@ -62,7 +62,7 @@ ingroup atecology
 				03-02-2009 Bec Gorton
 				Added additional debug statements to Eat and PrimaryProduction to
 				allow easy testing of the species parameters input code.
-
+				06-04-2009 Beth Fulton				Changed irr_adapt_on case so actually get values < 1 as output				(appears bug inherited from original ERSEM code on this one)
 				06-04-2009 Bec Gorton
 				Changed the eat function to correct for the CEP and PWN (non epibenthic prey) groups.
 				This was a bug that i discussed with Beth.
@@ -161,7 +161,7 @@ double Nutrient_Lim(int nut_case, int micro_case, double amt_din, double amt_si,
  *	\brief Light Limitation
  *
  *****************************************************************************/
-double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr)
+double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, double prop_daylight)
 {
 	double hI = 0;
 
@@ -171,12 +171,17 @@ double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr)
 		hI = min(amt_irr/KI_sp, 1.0);
 		break;
 	case irr_adapt_on:
-		hI = min(amt_irr/(KI_sp*amt_irr/opt_irr), 1.0);
+		hI = min(amt_irr/(KI_sp+opt_irr), 1.0);
 		break;
 	default:
 		quit("No such light_case defined (%d) - value must be between 0 and 1 currently\n", light_case);
 		break;
 	}
+
+	/* Assume worrying about hours of daylight in the timestep,
+		if not prop_light_time setp = 1 when figuring out TimeODay()	
+	*/
+	hI *= prop_daylight;
 
 	return(hI);
 }
@@ -488,9 +493,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	for(i=0; i<nprey_id; i++){
 
   		/* if not epibenthic predator convert epibenthic prey back to m-2 */
-  		//BEC CHANGE _ CHECK WITH BETH BEFORE COMMITING.
-		if((sp_id<=CEPguild_id || sp_id>=PWNguild_id) && (i>=BFSinv_id && i<=SGinv_id)){
-			spGRAZEinfo[i] *= smLayerThick;
+		if((sp_id<=CEPguild_id || sp_id>=PWNguild_id) && (i>=BFSinv_id && i<=SGinv_id)){			spGRAZEinfo[i] *= smLayerThick;
 			//printf("scaling epi prey \n");
 		}
 
@@ -515,7 +518,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
         }
 
 		/**
-		if((spGRAZEinfo[i] > 0.0 ) && (i == ZLinv_id) && (bm->dayt > 183))
+		//if((spGRAZEinfo[i] > 0.0 ) && (i == ZLinv_id) && (bm->dayt > 183))
 			fprintf(llogfp, "Time: %e box%d-%d %s on %s graze_live = %e, spGRAZEinfo = %e\n",
 				bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp_id], bm->spNAME[spPREYid[i]], graze_live, spGRAZEinfo[i]);
 		**/
@@ -695,7 +698,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 						double Si, double Fe, double IRR, double E_sp,
 						double mL_other, double SPmax, double area_hab)
 {
-	double hN_sp = 0, hI_sp = 0, sp_grow = 0, scale_uptake = 0, uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0;
+	double hN_sp = 0, hI_sp = 0, sp_grow = 0, scale_uptake = 0, uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0,
+		prop_daylight = 0;
 	double mL_sp = bm->SP_prms[sp_id][mL_id] + mL_other;
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
@@ -714,7 +718,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	hN_sp = Nutrient_Lim(lim_case, micro_case, DIN, Si, Fe, FunctGroupArray[sp_id].invertProps->KN, FunctGroupArray[sp_id].invertProps->KS, FunctGroupArray[sp_id].invertProps->KF);
 	FunctGroupArray[sp_id].invertProps->hN = hN_sp;
 
-	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR);
+	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
+	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
 
 	/* Calculate resulting growth */
 	if(!macro_producer)
@@ -1490,6 +1495,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
+			bm->calcNstartPerPred[sp][hist_id] = bm->calcNstartPerPred[sp][expect_id];
 			bm->calcMnum[sp][expect_id] = 0;
 			bm->calcFnum[sp][expect_id] = 0;
 			bm->SP_prms[sp][calcupdate_date_id] = bm->dayt;
@@ -1518,6 +1524,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 			bm->calcNstart[sp][expect_id] = biomass;
+			bm->calcNstartPerPred[sp][expect_id] = biomass;
 		}
 	}
 

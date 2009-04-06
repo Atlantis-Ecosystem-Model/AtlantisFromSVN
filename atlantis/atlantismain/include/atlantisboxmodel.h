@@ -2319,21 +2319,22 @@ discards_id
 #define co_sp_id 123
 #define co_sp2_id 124
 #define calcupdate_date_id 125
-#define spawn_now_id 126
-#define TACorig_id 127
-#define BrefA_id 128
-#define BrefB_id 129
-#define BrefC_id 130
-#define BrefD_id 131
-#define Blim_id 132
-#define primary_fishery_id 133			/* Main fishery targeting a group - for use in assessment code */
-#define flagchannel_id 134
-#define mindepth_id 135
-#define maxdepth_id 136
-#define homerangerad_id 137
-#define rangeoverlap_id 138
+#define calcPerPredupdate_date_id 126
+#define spawn_now_id 127
+#define TACorig_id 128
+#define BrefA_id 129
+#define BrefB_id 130
+#define BrefC_id 131
+#define BrefD_id 132
+#define Blim_id 133
+#define primary_fishery_id 134			/* Main fishery targeting a group - for use in assessment code */
+#define flagchannel_id 135
+#define mindepth_id 136
+#define maxdepth_id 137
+#define homerangerad_id 138
+#define rangeoverlap_id 139
 
-#define tot_prms 139 // total params
+#define tot_prms 140 // total params
 
 
 /******* Management model indices *******/
@@ -2908,6 +2909,8 @@ typedef struct
 
 	int    zone;            /**< Fishing zone the box is in */
 
+	double  prop_light_time;  /**< proportion of the time step that is daylight in this box */
+
 	HomeRange    *HomeRangeInfo;  /**< Information on home ranges for groups in this box */
 	/*@}*/
 
@@ -3308,6 +3311,7 @@ typedef struct
 	int		LastBiM;		/**< previous bimonthly period of the year */
 	int     flagday;        /**< flag identifying whether day or night: 0 = night, 1 = day */
 	int		thisyear;		/**< year in model time */
+
 	/*@}*/
 
 	/**@name
@@ -3523,6 +3527,7 @@ typedef struct
 	int flagseason;			/**< Flag indicating whether use seasonal variation */
 	int flaglight;			/**< Flag indicating whether using light adaption formulations */
 	int flaglightopt;		/**< Flag indicating which light model to use */
+	int lim_sun_hours;    /**< whether to worry about finely resolved daylight hours */
 	int flagmodeltemp;		/**< Flag indicating which seasonal temperature variation
 							   formulation to use */
 	int flagq10;			/**< Flag indicating whether q10 considerations on */
@@ -3979,6 +3984,7 @@ typedef struct
 	double      **calcMnum;		   /* Array for storing pseudo natural mortality estimates */
 	double      ***calcMnumPerPred;  /* Array for storing pseudo natural mortality estimates per predator */
 	double      **calcNstart;	   /* Array for storing pseudo recruit estimates */
+	double      **calcNstartPerPred; /* Array for storing pseudo number estimates - for population level M estimates */
 	double		***rand;		   /* Array of random numebrs used in pseudo assessment,
 								      either generate internally or load from previous file,
 									  so can be sure of consistency between runs */

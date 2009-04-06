@@ -489,19 +489,18 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				FunctGroupArray[processGuild].invertProps->sn, avail_fishfood,
 				GRAZEinfo[availfish_id], VERTinfo, llogfp);
 
-
 		for (sp = 0; sp < nprey_id; sp++) {
 			bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 			if(sp < availfish_id){
 				prey = spPREYid[sp];
 				bm->calcMnumPerPred[prey][guild][current_id] += GRAZEinfo[sp];
 
-				/*
+				/**
 				if(sp == PLinv_id){
 					fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e\n",
 						bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], GRAZEinfo[sp]);
 				}
-				*/
+				**/
 			}
 			if (addGrazeInfo == TRUE) {
 				if (sp < DLinv_id || sp == MBwcinv_id)
@@ -834,7 +833,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 
 			if (predcase_sp == 3)
 				quit("Invalid predcase for DF\n");
-			else
+			else {
 				/* All other feeding regimes */
 
 				Eat(bm, llogfp, predcase_sp, guild, guild, 0, initialBiomass,
@@ -847,6 +846,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 						0.0, bm->SP_prms[guild][E1_id], 1.0,
 						inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt,
 						PREYinfo, GRAZEinfo);
+			}
 
 			GRAZEinfo[PBinv_id] = (GRAZEinfo[DLinv_id] * bm->atEcologyModule->PB_DL / (DL
 					+ small_num) + GRAZEinfo[DRinv_id] * bm->atEcologyModule->PB_DR / (DR + small_num))
@@ -876,12 +876,12 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 					prey = spPREYid[sp];
 					bm->calcMnumPerPred[prey][guild][current_id] += (GRAZEinfo[sp] * DFscale);
 
-					/*
+					/**
 					if(sp == PLinv_id){
 						fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e\n",
 							bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], GRAZEinfo[sp]);
 					}
-					*/
+					**/
 				}
 			}
 
@@ -1344,6 +1344,14 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				prey = spPREYid[sp];
 				bm->calcMnumPerPred[prey][guild][current_id] += GRAZEinfo[sp];
 			}
+
+			/**
+			if(sp == PLinv_id){
+				fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e\n",
+					bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], GRAZEinfo[sp]);
+			}
+			**/
+
 			if ((FunctGroupArray[guild].isOncePerDt == TRUE) && (it_count == 1))
 				bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 		}
@@ -1539,7 +1547,7 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		if (predcase_sp == 3)
 			quit("Invalid predcase for %s\n", bm->spNAME[guild]);
-		else
+		else {
 			/* All other feeding regimes. The term (1. - BO / BOmax) is a crowding term to limit
 			 the total population size that benthic deposit feeders can grow to, as they are
 			 restricted to the oxygenated zone and so have a limited habitat  */
@@ -1553,6 +1561,7 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 					bm->SP_prms[guild][E1_id], bm->SP_prms[guild][E3_id], 0.0,
 					bm->SP_prms[guild][KDEP_id], inv_feed_while_spawn,
 					inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo);
+		}
 
 		for (sp = 0; sp < nprey_id; sp++) {
 			if (FunctGroupArray[guild].isWCActiveOnly == FALSE) {
@@ -1563,12 +1572,12 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 					prey = spPREYid[sp];
 					bm->calcMnumPerPred[prey][guild][current_id] += GRAZEinfo[sp];
 
-					/*
+					/**
 					if(sp == PLinv_id){
 						fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e\n",
 							bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], GRAZEinfo[sp]);
 					}
-					*/
+					**/
 				}
 			}
 		}

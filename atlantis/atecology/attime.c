@@ -27,6 +27,10 @@
 #include "atlog.h"
 #include "atbiology.h"
 
+/* General useage subroutine prototypes */
+int	    TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
+void	Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
+double	Projection_GetLatitude(double y_coord);
 
 /*************************************************************************//**
  *	This routine is the main procedure in the ecological module.
@@ -68,7 +72,7 @@ void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 
 	}
 
-	newflagday = TimeODay(dt, lastday, thisday);
+	newflagday = TimeODay(bm, dt, lastday, thisday);
 
 	/* Reset MSEBoxModel values */
 	bm->dayt = thisday;
@@ -213,12 +217,11 @@ void TimeOYr(MSEBoxModel *bm, double thisday)
  *	Sets the diel flag by determining from elapsed time in the day
  *	whether it is day or night (based on the season), this allows for diel
  *	activities (such as feeding). Takes model timestep into account at
- *	present to ensure some daylight hours.
- *
- *  FIX - In future could include more sophisticated or subtle daylength model
+ *	present to ensure some daylight hours. Also sets proportion of the time
+ *  step when it will be light (for those who worry about such things)
  *
  ******************************************************************************/
-int TimeODay(double modeldt, double startday, double nowday)
+int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday)
 {
 	int daytime = 0, dayswitch = 0;
 	double timeleft = 0;
@@ -252,12 +255,84 @@ int TimeODay(double modeldt, double startday, double nowday)
 			daytime = 0;
 		else
 			daytime = 1;
-
 		break;
 	default:
 		quit("No such dayswitch defined (%d) - value must be between 0 and 2 currently\n", dayswitch);
 		break;
 	}
 
+	/* If worrying about exact daylength then set prop_ligh_time 
+	   to proportion of the day length that the sky is light
+     */
+	if(bm->lim_sun_hours)
+		Calculate_Prop_Light_Time(bm, timeleft, modeldt);
+
 	return daytime;
+}
+/**************************************************************************//**
+ *\brief Calculate Proportion of Timestep that Sun is Up
+ *	Calculates the proportion of the time step that has daylight. This is 
+ *  for the purposes of correcting any primary production if people
+ *  want to resolve daylight hours more than 12 hours light, 12 hours dark.
+ *
+ * Equations used to get P and D are off internet site on calculating daylength given latitude
+ *
+ ******************************************************************************/
+void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
+{
+	double prop_light = 1.0;
+	double prop_done = 1.0 - timeleft;
+	double latitude = 0.0, calendar_day = 0.0, P = 0.0, D = 0.0, D_in_sec = 0.0, prop_day_light = 0.0,
+		min_prop_day = 0.0, max_prop_day = 0.0, diff_to_max = 0.0, diff_to_min = 0.0;
+	int b = 0;
+
+	/* First calculate P */
+	calendar_day = (double)(bm->TofY);
+	P = asin(0.39795 * cos(0.2163108 + 2 * atan(0.9671396 * tan(0.00680 * (calendar_day - 186.0)))));
+
+	/* Now use that and current latitude to calculate day length */
+	for(b=0; b<bm->nbox; b++){
+		latitude = Projection_GetLatitude(bm->boxes[b].inside.y);
+		D = 24.0 - (24.0/3.1415926) * acos((sin(0.8333*3.1415926/180.0) + sin(latitude * 3.1415926/180.0)*sin(P))/cos(latitude*3.1415926/180.0)*cos(P));
+		D_in_sec = D * 3600.0;
+
+		prop_day_light = D_in_sec / 86400.0;
+		min_prop_day = 0.5 - 0.5 * prop_day_light;  // Subrise
+		max_prop_day = 0.5 + 0.5 * prop_day_light;  // Sunset
+
+		if(prop_done > max_prop_day){
+			/* Daylight already expired for this 24 hr period */
+			bm->boxes[b].prop_light_time = 0.0;
+		} else if(prop_done >= min_prop_day) {
+			/* Starting within daylight hours */
+			diff_to_max = max_prop_day - prop_done;
+			bm->boxes[b].prop_light_time = min(1.0,(modeldt / 86400.0));
+		} else {
+			/* Starting before daybreak - add on one timstep and then see 
+			   how much of that is happening after daybreak 
+			*/
+			diff_to_min = prop_done + (modeldt / 86400.0) - min_prop_day;
+			if(min_prop_day < 0)
+				bm->boxes[b].prop_light_time = 0.0;
+			else {
+				prop_light = diff_to_min / (modeldt / 86400.0);
+				bm->boxes[b].prop_light_time = prop_light;
+			}
+		}
+	}
+	return;
+}
+/**************************************************************************//**
+ *\brief Get latitude off y coordinate
+ *	Calculates the latitude from the y coordinate and projection information
+ *  included in the bgm file
+ *
+ ******************************************************************************/
+double Projection_GetLatitude(double y_coord)
+{
+	double ans_latitude = 0.0;
+
+	// TODO: Bec to get a projection going
+
+	return ans_latitude;
 }

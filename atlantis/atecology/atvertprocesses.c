@@ -1733,8 +1733,6 @@ value from vector have already corrected for the fact index starts at 0 not 1.
             }
 
             if(bm->TofY == Spawn_Now[species] + 2) {
-
-
                 VERTembryo[species][stock_id] = totrecruit[species][stock_id];
 
                 if(recover_help[species][0] && (recover_help_set[species] <= bm->dayt - (recover_span * recover_subseq))){
@@ -1746,14 +1744,21 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     yoysum = 0;
                     for(i=0; i<maxstock_id; i++){
                         yoysum += VERTembryo[species][i];
-
-
-
                         tot_yoy[species][i] = VERTembryo[species][i];
                     }
                     fprintf(llogfp,"At %e species %s has %e YOY (biom = %e) which should arrive %d to %d (wrap? %d wrapold: %d)\n",
                         bm->dayt, bm->spNAME[species], yoysum, yoysum * (KWRR_sp+KWSR_sp) * bm->X_CN * mg_2_tonne, StartDay[species], EndDay[species], Wrap[species], WrapOld[species]);
 
+					/* Update numbers to use for per pred calculations */
+					bm->calcNstartPerPred[species][hist_id] = bm->calcNstartPerPred[species][expect_id];
+					bm->calcNstartPerPred[species][expect_id] = yoysum;
+					for(pred=0; pred < bm->K_num_tot_sp; pred++){
+						bm->calcMnumPerPred[species][pred][hist_id] = bm->calcMnumPerPred[species][pred][expect_id];
+						bm->calcMnumPerPred[species][pred][expect_id] = 0;
+					}
+					bm->SP_prms[species][calcPerPredupdate_date_id] = bm->TofY;
+
+					/* Update Pseudo assessment estimates */
                     fished_chrt = (int)(bm->SP_prms[species][Age95pcntV_id]);
                     if(fished_chrt < (bm->K_num_cohorts/2))
                         fished_chrt = (bm->K_num_cohorts/2);
@@ -1763,16 +1768,11 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                         bm->calcMnum[species][hist_id] = bm->calcMnum[species][expect_id];
                         bm->calcFnum[species][hist_id] = bm->calcFnum[species][expect_id];
                         bm->calcNstart[species][hist_id] = bm->calcNstart[species][expect_id];
-                        bm->SP_prms[species][calcupdate_date_id] = bm->TofY;
+						bm->SP_prms[species][calcupdate_date_id] = bm->TofY;
 
                         /* Initialise mortality trackers for pseudo assessment */
                         bm->calcMnum[species][expect_id] = 0;
                         bm->calcFnum[species][expect_id] = 0;
-
-						for(pred=0; pred < bm->K_num_tot_sp; pred++){
-							bm->calcMnumPerPred[species][pred][hist_id] = bm->calcMnumPerPred[species][pred][expect_id];
-							bm->calcMnumPerPred[species][pred][expect_id] = 0;
-						}
 
                         /* Set starting cohort size for pseduo assessment */
                         bm->calcNstart[species][expect_id] = yoysum;
@@ -2838,10 +2838,12 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
 			bm->SP_prms[sp][calcupdate_date_id] = bm->TofY;
 
+			/* Done once at point of reproduction so no need for an update here 
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
 				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
 				bm->calcMnumPerPred[sp][pred][expect_id] = 0;
 			}
+			*/
 
 			/* Get starting numbers for pseduo assessment */
 			fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
@@ -2854,6 +2856,11 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 					bm->calcNstart[sp][expect_id] += bm->agingVERT[sp][fished_chrt][k][DEN_id];
 				}
 				fprintf(llogfp,"%s has startN = %e\n", bm->spNAME[sp], bm->calcNstart[sp][expect_id]);
+			}
+
+			/* For purposes of PerPred calculations sum on all these new individuals too */
+			for(k=0; k<maxstock; k++){
+				bm->calcNstartPerPred[sp][expect_id] += bm->agingVERT[sp][fished_chrt][k][DEN_id];
 			}
 
 			/* Initialise mortality trackers for pseudo assessment */

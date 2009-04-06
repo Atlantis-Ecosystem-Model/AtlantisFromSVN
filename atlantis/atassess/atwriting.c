@@ -1331,17 +1331,23 @@ FILE * initAbcFile(MSEBoxModel *bm)
 {
     FILE *fid;
     char *fname = "abcindex.txt";
+	int j = 0;
 
     /* Create file */
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initAbcFile: Can't open %s\n",fname);
 
     /* Column definitions */
-    fprintf(fid,"#Time Zone B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B12 B13 B14 B15 B16 B17 B18 B19 B20 B21 B22 B23 B24 B25 B26 B27 B28 B29 B30 B31 B32 B33 B34");
-	fprintf(fid," A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A15 A16 A17 A18 A19 A20 A21 A22 A23 A24 A25 A26 A27 A28 A29 A30 A31 A32 A33 A34");
-	fprintf(fid," BB1 BB2 BB3 BB4 BB5 BB6 BB7 BB8 BB9 BB10 BB11 BB12 BB13 BB14 BB15 BB16 BB17 BB18 BB19 BB20 BB21 BB22 BB23 BB24 BB25");
-	fprintf(fid," BA1 BA2 BA3 BA4 BA5 BA6 BA7 BA8 BA9 BA10 BA11 BA12 BA13 BA14 BA15 BA16 BA17 BA18 BA19 BA20 BA21 BA22 BA23 BA24 BA25 #\n");
-
+    fprintf(fid,"#Time Zone");
+	for(j=0; j<bm->K_num_abcbin; j++)
+		fprintf(fid," B%d", j+1);
+	for(j=0; j<bm->K_num_abcbin; j++)
+		fprintf(fid," A%d", j+1);
+	for(j=0; j<bm->K_num_abcbin-bm->K_num_microfauna; j++)
+		fprintf(fid," BB%d", j+1);
+	for(j=0; j<bm->K_num_abcbin-bm->K_num_microfauna; j++)
+		fprintf(fid," BA%d", j+1);
+	
     /* Return file pointer */
     return(fid);
 }
