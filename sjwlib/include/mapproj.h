@@ -1,14 +1,14 @@
 /*********************************************************************
 
     File:           mapproj.h
-    
+
     Created:        Thu Aug 27 08:55:52 EST 1998
-    
+
     Author:         Jason R. Waring
                     CSIRO Marine Research
-    
+
     Purpose:        Include file for map projection routines.
-    
+
     Revisions:      none
 
     $Id$
