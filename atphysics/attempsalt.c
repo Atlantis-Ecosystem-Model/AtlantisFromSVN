@@ -251,9 +251,9 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 
 		/**
 		*	Open the file to check that it exists.
-		*	The netcdf library should return an error if the file 
+		*	The netcdf library should return an error if the file
 		*	does not exits but its spitting the dummy.
-		*	
+		*
 		*/
 		if((fp = fopen(namet, "r")) == NULL)
 		{
@@ -365,9 +365,9 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 
 		/**
 		*	Open the file to check that it exists.
-		*	The netcdf library should return an error if the file 
+		*	The netcdf library should return an error if the file
 		*	does not exits but its spitting the dummy.
-		*	
+		*
 		*/
 		if((fp = fopen(names, "r")) == NULL)
 		{
