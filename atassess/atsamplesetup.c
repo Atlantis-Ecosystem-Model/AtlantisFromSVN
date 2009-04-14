@@ -34,6 +34,11 @@
 				This check is currently commented out for debugging purposes as its often
 				useful to run short models.
 
+				14-04-2009 Bec Gorton
+				Changed the code that allocated the CPUETrend array. If pseudo_assess is true
+				then space is allocated for each year of the model run regardless of the
+				tassessstart value.
+
 *************************************************************************/
 
 
@@ -310,10 +315,14 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     max_lngth = (double **)d_alloc2d(3,bm->nfzones+1);
 
     /* Stock assessment arrays */
-    if (bm->tassessstart > bm->tstop)
-        nyr = 1;
-    else
+    if (bm->tassessstart > bm->tstop){
+    	if(bm->pseudo_assess == TRUE){
+    		nyr = (int)floor(ROUNDGUARD + ((bm->tstop - bm->tstart)/(86400.0 * 365.0) + 1.0));
+    	}else
+    		nyr = 1;
+    }else{
         nyr = (int)floor(ROUNDGUARD + ((bm->tstop - bm->tassessstart)/(86400.0 * 365.0) + 1.0));
+    }
 
     CPUEtrend = (double **)d_alloc2d(nyr,bm->K_num_fished_sp);
 
@@ -417,7 +426,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     bm->rand = (double ***)d_alloc3d(numyears,nrand_id,bm->K_num_fished_sp);
 
 	fprintf(llogfp,"numsamples: %d, stop: %e, start: %e, minfreq: %e, denom: %e\n", 		numsamples, bm->tstop, bm->tstart, bm->minfreq, bm->minfreq * 86400.0);
-	/* Numsamples +1 for time 0 and extra +1 for time after tstop (never executed but so don't trip nextij++) */ 
+	/* Numsamples +1 for time 0 and extra +1 for time after tstop (never executed but so don't trip nextij++) */
     bm->tassPatchy = (double **)d_alloc2d(2, numsamples + 2);
 
     if (bm->flagrandom == 1) {
