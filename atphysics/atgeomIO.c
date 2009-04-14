@@ -697,37 +697,12 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 	 count = parseline(buf, str, 20);
 	 printf("count = %d\n",count);
 
-
 	 for(i = 0; i < count; i++)
 		 printf("buf[%d] = %s\n", i, str[i]);
 	 bm->projection = mpInitialise(count, str);
 
+	 if( bm->projection == NULL)
+		 quit("Projection initialisation failed\n");
 
-
-//	 /* Get the proj string */
-//	 varStr = strtok( buf, seps);
-//	 /* get the bit of the string after the '=' char */
-//	 valueStr = strstr(varStr, "=");
-//	 printf("varStr = %s\n",varStr);
-//
-//	 if(strcmp(valueStr, "alb")){
-//		 bm->projection->modelProjection = ALBERS;
-//	 }else{
-//		 quit("Unrecognised box model projection %s\n. The only supported projection is Albers.", valueStr);
-//	 }
-//
-//	 /* Get the lon_0 value */
-//	 bm->projection->ref_lon = getProjectionValue(strtok( NULL, seps));
-//
-//	/* Get the lat_1 value */
-//	 bm->projection->lat_1 = getProjectionValue(strtok( NULL, seps));
-//
-//	/* Get the lat_2 value */
-//	 bm->projection->lat_2 = getProjectionValue(strtok( NULL, seps));
-//
-//	/* Get the x_0 value */
-//	 bm->projection->x_0 = getProjectionValue(strtok( NULL, seps));
-//
-//	/* Get the x_1 value */
-//	 bm->projection->x_1 = getProjectionValue(strtok( NULL, seps));
+	// quit("");
 }
