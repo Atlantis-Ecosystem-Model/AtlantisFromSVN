@@ -144,6 +144,11 @@
 
 				06-04-2009 Bec Gorton
 				Added code to free up the homerange data structures at the end of the model run.
+
+				14-04-2009 Bec Gorton
+				Added code to check that the projection has been set in the bgm file is the
+				lim_sun_flag is set to true. If there is no projection in the bgm file
+				then the model will quit with an error message.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -997,12 +1002,14 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->boxes[b].prop_light_time = 1.0;
 	}
 
-	/* Error trapping on daylight hours flag 
-	
-		TODO Bec to finish
-	*/
+	/*
+	 * Error trapping on daylight hours flag
+	 */
 	if(bm->lim_sun_hours){
 		//Check_Projection(); - if no projection quit
+		if(bm->projection == NULL)		{
+			quit("ERROR: If you have the lim_sun_hours flag set to true (1) your bgm box model file must have a projection.\n The projection format shoudl be like: \nprojection proj=alb, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000\n");
+		}
 	}
 
 	/* Identify recruitment environmental forcing time series ids for each vertebrate group */
@@ -1032,7 +1039,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	predayt = -2.0;
+	bm->predayt = -2.0;
 	bm->DofW = 6;		/* So that newweek flag tripped for first step of run */
 
 	/*** Set up Invading species arrays and index ***/
@@ -1049,8 +1056,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	//system(biologyfile);
 
-	//outputEcologyData(bm, llogfp);
-	//quit("");
+//	outputEcologyData(bm, llogfp);
+//	quit("");
 	return;
 }
 
