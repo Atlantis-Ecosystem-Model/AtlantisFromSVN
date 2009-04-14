@@ -101,6 +101,13 @@
 					Simplified the code to add new species parameters. Also increased the number of species params
 					to allow for the home range parameters.
 
+					07-04-2009 Bec Gorton
+					Added the map projection parameter to the box model to handle the projection of the box model.
+					This will allow us to calculate the number of day hours in a time step to accurately adjust the
+					primary producer light limitation.
+
+					The new lim_sun_hours has also be added. This is read in from the biology input file.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -137,6 +144,13 @@
 #endif
 #define TRUE		1
 #define FALSE		0
+/**
+ * The possible model projections - used to calculate the proportaion of a timesteps day light.
+ */
+typedef enum
+{
+	ALBERS
+}PROJECTION;
 
 
 #include <atLinkModule.h>
@@ -3198,6 +3212,7 @@ typedef struct
     polyline    *bnd;	    /* boundary of the model */
     Box         *boxes;	    /* array of boxes */
     Face        *faces;	    /* array of open faces */
+    MapProjection *projection; /* Information about the model projection */
 
     /* Run parameters */
     double      tstop;      /* stop time */
