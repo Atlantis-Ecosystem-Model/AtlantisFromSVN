@@ -29,13 +29,21 @@
 
 					void routine_name(int blah, double blahblah)
 
-*/
 
+					14-04-2009 Bec Gorton
+					Added support for projections in the input bgm file. These projections use the proj4
+					projection library. The projections are used to accurately calculate the number
+					of hours of sunlight for primary production light limitation.
+
+*/
+#include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+
+void parseProjectionString(MSEBoxModel *bm, FILE *fp);
 
 /*******************************************************************//**
  * \brief Read in the model box geometry.
@@ -76,6 +84,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     int i = 0;
     FILE *fp;
 
+
     /* open the file */
     if( (fp=fopen(name,"r")) == NULL )
 		quit("readMSEBoxModelGeom: Can't open %s\n",name);
@@ -94,6 +103,21 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     skipToKeyEnd(fp,"nface");
     if( fscanf(fp,"%d",&bm->nface) != 1 || bm->nface < 0 || bm->nface > 20000 )
 		quit("readMSEBoxModelGeom: Can't read nface\n");
+
+    /* If the lim_sum_hours flag is true then read in the projection information. */
+    /* read in the projection string - use to calculate the number of sun hours in a day */
+
+    /* Set the error function to warn so that we don't quit here if not projection is specified */
+    set_keyprm_errfn(warn);
+    if(skipToKeyEnd(fp,"projection") > 0){
+    	parseProjectionString(bm, fp);
+    }
+    else{
+    	bm->projection = NULL;
+    }
+
+    set_keyprm_errfn(quit);
+    //quit("");
 
     /* allocate space for boundary polyline */
     bm->bnd = createpolyline();
@@ -623,4 +647,87 @@ void writeFaceGeom(FILE *fp, Face *f)
     fprintf(fp,"face%d.lr  %d %d\n",f->n,f->ibl,f->ibr);
 
     fprintf(fp,"\n");
+}
+
+/**
+ * \brief Get the projection value from the given string.
+ *
+ * The string will be of the format lat_0=-36. This is parsed and the double value is passed back.
+ * If the string format is not correct an error message is printed and Atlantis will quit.
+ *
+ *
+ */
+double getProjectionValue(char *str)
+{
+	char *valueStr;
+	printf("str = %s\n", str);
+	valueStr = strstr(str, "=");
+
+	if(valueStr == NULL){
+		quit("Box Model Projection format is incorrect.\n The format must be like: \nprojection proj=alb, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000\n");
+	}
+	return atof(valueStr);
+
+}
+/*******************************************************************//*
+ *
+ * \brief Parse the projection string into the box model variables.
+ *
+ * The projection string must be in the following format:
+ *
+ * 	projection proj=alb, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000
+ *
+ * 	Tokenise the string based on ','
+ */
+void parseProjectionString(MSEBoxModel *bm, FILE *fp)
+{
+	 char buf[200], seps[] = ",";
+	 int  buflen = 200;
+	 char *varStr, *valueStr;
+	 char **str = c_alloc2d(10, 100);
+	 int count = 0;
+	 int i;
+
+	 /* read in the line from the input file */
+	 fgets(buf, buflen, fp);
+	 printf("buf= %s\n",buf);
+	 if(buf == NULL)
+		 quit("Box Model Projection format is incorrect.\n The format must be like: \nprojection proj=alb, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000\n");
+
+	 count = parseline(buf, str, 20);
+	 printf("count = %d\n",count);
+
+
+	 for(i = 0; i < count; i++)
+		 printf("buf[%d] = %s\n", i, str[i]);
+	 bm->projection = mpInitialise(count, str);
+
+
+
+//	 /* Get the proj string */
+//	 varStr = strtok( buf, seps);
+//	 /* get the bit of the string after the '=' char */
+//	 valueStr = strstr(varStr, "=");
+//	 printf("varStr = %s\n",varStr);
+//
+//	 if(strcmp(valueStr, "alb")){
+//		 bm->projection->modelProjection = ALBERS;
+//	 }else{
+//		 quit("Unrecognised box model projection %s\n. The only supported projection is Albers.", valueStr);
+//	 }
+//
+//	 /* Get the lon_0 value */
+//	 bm->projection->ref_lon = getProjectionValue(strtok( NULL, seps));
+//
+//	/* Get the lat_1 value */
+//	 bm->projection->lat_1 = getProjectionValue(strtok( NULL, seps));
+//
+//	/* Get the lat_2 value */
+//	 bm->projection->lat_2 = getProjectionValue(strtok( NULL, seps));
+//
+//	/* Get the x_0 value */
+//	 bm->projection->x_0 = getProjectionValue(strtok( NULL, seps));
+//
+//	/* Get the x_1 value */
+//	 bm->projection->x_1 = getProjectionValue(strtok( NULL, seps));
 }
