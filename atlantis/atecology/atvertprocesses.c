@@ -832,14 +832,15 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	*/
 
 	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Vert_mortality outcomes: guildcase = %d, chrt = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e\n",
+		fprintf(llogfp, "Vert_mortality outcomes: guildcase = %d, chrt = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, waste = %e\n",
 			guildcase,
 			chrt,
 			mL,
 			mQ,
 			pred_mort,
 			nat_mort,
-			*mort);
+			*mort,
+			*waste);
 	}
 
 	return;
@@ -1155,6 +1156,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 			fprintf(llogfp,"%s grazes on %s = %e\n", bm->spNAME[guildcase], bm->spNAME[i], spGRAZEinfo[i]);
 	}
 	/**/
+
 
 	Vert_mortality(bm, guildcase, chrt, SN, Biomass, Density, Weight, &sp_Mortality, &sp_Wastes, llogfp);
 	Mort_biomass = sp_Mortality * Weight / bm->cell_vol;
@@ -2838,7 +2840,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
 			bm->SP_prms[sp][calcupdate_date_id] = bm->TofY;
 
-			/* Done once at point of reproduction so no need for an update here 
+			/* Done once at point of reproduction so no need for an update here
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
 				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
 				bm->calcMnumPerPred[sp][pred][expect_id] = 0;
