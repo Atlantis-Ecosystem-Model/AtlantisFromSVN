@@ -1,5 +1,5 @@
 
-BASEDIR = /home/bec/AtlantisOriginal/atlantis
+BASEDIR = /home/bec/Code/AtlantisTrunk/Atlantis
 
 INCLUDES = -I/usr/include/libxml2  -I/usr/local/include/libcsoap-1.1 -I/usr/local/include/nanohttp-1.1 -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
@@ -42,7 +42,8 @@ CC = gcc
 
 
 DGB =
-#DBG += -g
+DBG += -g
+DEFINES = -D PROJ4
 
 WARN =
 #WARN += -Wnon-virtual-dtor
