@@ -53,6 +53,8 @@
  *				Changed the Name char array from 30 to 50 to fix issues with tracer names over writing
  *				each other.
  *
+ *				14-04-3009 Bec Gorton
+ *				Removed the predayt variable.
  */
 
 #ifndef _WIN32
@@ -83,7 +85,6 @@ Name    *Varname;
 Name    *DiagVarname;
 char **paramStrings;
 
-double   predayt;
 double   sporosity;
 double   surf_stress;   /* stress on bottom */
 double   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
