@@ -439,6 +439,9 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 								fprintf(llogfp,"%s-%d mortality flux: %.20e (eaten: %.20e)\n", FunctGroupArray[fgIndex].fullName, n,
 									(FunctGroupArray[fgIndex].processProps[n].dead + bm->VERT_PREYeaten[fgIndex][n])*(spSPinfo[fgIndex][n][SN_id] + spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol,
 									bm->VERT_PREYeaten[fgIndex][n]*(spSPinfo[fgIndex][n][SN_id] + spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol);
+
+								fprintf(llogfp,"%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
+
 							}
 						} else {
 							vert_note = 1;
@@ -530,6 +533,9 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 								fprintf(llogfp,"%s-%d mortality epiflux: %.20e (eaten: %.20e)\n", FunctGroupArray[fgIndex].fullName, n,
 									(FunctGroupArray[fgIndex].processProps[n].dead + bm->VERT_PREYeaten[fgIndex][n])*(spSPinfo[fgIndex][n][SN_id] + spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol,
 									bm->VERT_PREYeaten[fgIndex][n]*(spSPinfo[fgIndex][n][SN_id] + spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol);
+
+								fprintf(llogfp,"%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
+
 							}
 						} else {
 							vert_note = 1;
@@ -618,7 +624,7 @@ void printSPEATValue(MSEBoxModel *bm, FILE *llogfp, int oldguild, int habitat, i
 {
 	int prey;
 	int cohort;
-	int value;	
+	int value;
 	int guild = spPREYid[oldguild];
 	int printGuild = guild;
 	int valueGuild = guild;
@@ -644,7 +650,7 @@ void printSPEATValue(MSEBoxModel *bm, FILE *llogfp, int oldguild, int habitat, i
 			printGuild = guild;
 			valueGuild = guild;
 		}
-			
+
 		switch(habitat)
 		{
 			case WC:
@@ -884,7 +890,7 @@ void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processTy
                fp(bm, llogfp, ZGinv_id, wc_id, processType);
                fp(bm, llogfp, PLinv_id, wc_id, processType);
                fp(bm, llogfp, DFinv_id, wc_id, processType);
-               fp(bm, llogfp, PSinv_id, wc_id, processType);       
+               fp(bm, llogfp, PSinv_id, wc_id, processType);
                fp(bm, llogfp, ZMinv_id, wc_id, processType);
                fp(bm, llogfp, ZSinv_id, wc_id, processType);
                fp(bm, llogfp, PBinv_id, wc_id, processType);
@@ -896,13 +902,13 @@ void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processTy
             case SED:
              	fp(bm, llogfp, BDinv_id, sed_id, processType);
              	fp(bm, llogfp, MBinv_id, sed_id, processType);
-             	fp(bm, llogfp, BCinv_id, sed_id, processType);             
+             	fp(bm, llogfp, BCinv_id, sed_id, processType);
                 fp(bm, llogfp, PLinv_id, sed_id, processType);
                 fp(bm, llogfp, DFinv_id, sed_id, processType);
-                fp(bm, llogfp, PSinv_id, sed_id, processType);          
+                fp(bm, llogfp, PSinv_id, sed_id, processType);
                	fp(bm, llogfp, BBinv_id, sed_id, processType);
-               	fp(bm, llogfp, BOinv_id, sed_id, processType);              
-               	fp(bm, llogfp, DLsedinv_id, sed_id, processType);               
+               	fp(bm, llogfp, BOinv_id, sed_id, processType);
+               	fp(bm, llogfp, DLsedinv_id, sed_id, processType);
                	fp(bm, llogfp, DRsedinv_id, sed_id, processType);
                	fp(bm, llogfp, DCsedinv_id, sed_id, processType);
             	break;
@@ -916,7 +922,7 @@ void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processTy
 			    fp(bm, llogfp, ZGinv_id, wc_id, processType);
 			    fp(bm, llogfp, PLinv_id, wc_id, processType);
 			    fp(bm, llogfp, DFinv_id, wc_id, processType);
-			    fp(bm, llogfp, PSinv_id, wc_id, processType);       
+			    fp(bm, llogfp, PSinv_id, wc_id, processType);
 			    fp(bm, llogfp, ZMinv_id, wc_id, processType);
 			    fp(bm, llogfp, ZSinv_id, wc_id, processType);
 			    fp(bm, llogfp, PBinv_id, wc_id, processType);
@@ -926,52 +932,52 @@ void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processTy
 
 				fp(bm, llogfp, BDinv_id, sed_id, processType);
              	fp(bm, llogfp, MBinv_id, sed_id, processType);
-             	fp(bm, llogfp, BCinv_id, sed_id, processType);             
+             	fp(bm, llogfp, BCinv_id, sed_id, processType);
                 //fp(bm, llogfp, PLinv_id, sed_id, processType);
                 //fp(bm, llogfp, DFinv_id, sed_id, processType);
-                //fp(bm, llogfp, PSinv_id, sed_id, processType);          
+                //fp(bm, llogfp, PSinv_id, sed_id, processType);
                	fp(bm, llogfp, BBinv_id, sed_id, processType);
-               	fp(bm, llogfp, BOinv_id, sed_id, processType);              
-               	fp(bm, llogfp, DLsedinv_id, sed_id, processType);               
+               	fp(bm, llogfp, BOinv_id, sed_id, processType);
+               	fp(bm, llogfp, DLsedinv_id, sed_id, processType);
                	fp(bm, llogfp, DRsedinv_id, sed_id, processType);
                	fp(bm, llogfp, DCsedinv_id, sed_id, processType);
-               	
-				
-				
+
+
+
 				fp(bm, llogfp, BFSinv_id, epi_id, processType);
                 fp(bm, llogfp, BFFinv_id, epi_id, processType);
                 fp(bm, llogfp, BFDinv_id, epi_id, processType);
 				fp(bm, llogfp, BGinv_id, epi_id, processType);
 				fp(bm, llogfp, BMDinv_id, epi_id, processType);
                 fp(bm, llogfp, BMLinv_id, epi_id, processType);
-                fp(bm, llogfp, BMSinv_id, epi_id, processType);                
+                fp(bm, llogfp, BMSinv_id, epi_id, processType);
                 fp(bm, llogfp, MAinv_id, epi_id, processType);
                // fp(bm, llogfp, MBinv_id, epi_id, processType);
                 fp(bm, llogfp, SGinv_id, epi_id, processType);
-//               
+//
 //                fp(bm, llogfp, PWNinv_id, wc_id, processType);
-//                
-//				
+//
+//
 //            	fp(bm, llogfp, PLinv_id, wc_id, processType);
 //                fp(bm, llogfp, MBinv_id, sed_id, processType);
 //               fp(bm, llogfp, MBwcinv_id, wc_id, processType);
 //               fp(bm, llogfp, PSinv_id, wc_id, processType);
 //               fp(bm, llogfp, DFinv_id, wc_id, processType);
 //               fp(bm, llogfp, ZGinv_id, wc_id, processType);
-//               
+//
 //               fp(bm, llogfp, ZMinv_id, wc_id, processType);
 //               fp(bm, llogfp, ZSinv_id, wc_id, processType);
 //               fp(bm, llogfp, PBinv_id, wc_id, processType);
-//               
-//               
+//
+//
 //
 //               fp(bm, llogfp, BBinv_id, sed_id, processType);
 //               fp(bm, llogfp, BOinv_id, sed_id, processType);
 //               fp(bm, llogfp, BDinv_id, sed_id, processType);
 //               fp(bm, llogfp, BCinv_id, sed_id, processType);
-//               
-//               
-//               
+//
+//
+//
 //
 //               fp(bm, llogfp, DCinv_id, wc_id, processType);
 //               fp(bm, llogfp, DLinv_id, wc_id, processType);
