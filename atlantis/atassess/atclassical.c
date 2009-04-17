@@ -1205,7 +1205,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 			if(_isnan(tempF2)){
 				tempF = Fcurr;
 				tempF2 = 0.5 * Fcurr;
-				fprintf(ofp,"Time: %e, %s was assessed as needing INF F - clearly wrong! - so used tempF = Fcurr, tempF2 = 0.5 * Fcurr\n", 
+				fprintf(ofp,"Time: %e, %s was assessed as needing INF F - clearly wrong! - so used tempF = Fcurr, tempF2 = 0.5 * Fcurr\n",
 					bm->dayt, bm->spNAME[sp]);
 				//quit("Time: %e, %s was assessed as needing INF F - clearly wrong!\n", bm->dayt, bm->spNAME[sp]);
 			} else
@@ -1750,7 +1750,7 @@ void Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp)
 				if(_isnan(tempF2)){
 					tempF = Fcurr;
 					tempF2 = 0.5 * Fcurr;
-					fprintf(ofp,"Time: %e, %s was assessed as needing INF F - clearly wrong! - so used tempF = Fcurr, tempF2 = 0.5 * Fcurr\n", 
+					fprintf(ofp,"Time: %e, %s was assessed as needing INF F - clearly wrong! - so used tempF = Fcurr, tempF2 = 0.5 * Fcurr\n",
 						bm->dayt, bm->spNAME[sp]);
 					//quit("Time: %e, %s was assessed as needing INF F - clearly wrong!\n", bm->dayt, bm->spNAME[sp]);
 				} else
