@@ -16,6 +16,11 @@
 			  29/11/2008 Beth Fulton
 			     Allowed for a wider range of timesteps (when defining night and day)
 
+			  08-04-2009 Bec Gorton
+			  Finished off code that Beth wrote to calculate the proportion of the current day
+			  that is in sunlight for each box. This means the primary producer light limitation
+			  calculations should be more accurate. The timeODay function has also been rewritten.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -30,11 +35,11 @@
 /* General useage subroutine prototypes */
 int	    TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
 void	Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
-double	Projection_GetLatitude(double y_coord);
+double 	Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord);
 
 /*************************************************************************//**
- *	This routine is the main procedure in the ecological module.
- *	It is called by main() in the transport module.
+ *	This routine is the main time procedure in the ecological module.
+ *	It is called by the main() function.
  *
  *	Inputs :
  *	double	t     :  current time  (seconds)
@@ -54,7 +59,6 @@ void  TimeCheck(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 
 	if(verbose > 1)
 		printf("checking the time\n");
-
 
 	/* Calculate time of day, time of year and temperature sensitive parameters of models */
 	thisday = ht/86400.0;
@@ -221,57 +225,70 @@ void TimeOYr(MSEBoxModel *bm, double thisday)
  *  step when it will be light (for those who worry about such things)
  *
  ******************************************************************************/
+
 int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday)
+
 {
-	int daytime = 0, dayswitch = 0;
-	double timeleft = 0;
 
-	daytime = 1;
-	timeleft = nowday - startday;
+      int daytime = 0, dayswitch = 0;
+      double timeleft = 0;
 
-	if( modeldt == 86400.0)
-		dayswitch = 0;
-	else if(modeldt == (86400.0 / 2.0))
-		dayswitch = 1;
-	else
-		dayswitch = 2;
+      daytime = 1;
 
-	switch(dayswitch){
-	case one_dt: /* One timestep per day, assume always day */
-		daytime = 1;
-		break;
-	case two_dt: /* Two timesteps per day, assume 12 hours each
-			of day and night, starting with day */
-		if(timeleft >= 0.5)
-			daytime = 0;
-		else
-			daytime = 1;
-		break;
-	case other_dt:
-		/* For any other timestep size assume first 6 hours is night,
-		   then 12 hours day and then 6 hours of night 
-		 */
-		if((timeleft > 0.75) || (timeleft < 0.25))
-			daytime = 0;
-		else
-			daytime = 1;
-		break;
-	default:
-		quit("No such dayswitch defined (%d) - value must be between 0 and 2 currently\n", dayswitch);
-		break;
-	}
 
-	/* If worrying about exact daylength then set prop_ligh_time 
-	   to proportion of the day length that the sky is light
+      /* As nowday and startday passed after lastday updated on new days you start with
+         startday == nowday and then they get out of step after that so need the "1 - ()"
+         to get actual time left for the purposes of varying daylength calcs (doesn't
+         matter for fixed daylengths as do get day/night eventually anyway)
+       */
+
+      timeleft = 1 - (nowday - startday);
+
+      if( modeldt == 86400.0)
+            dayswitch = 0;
+      else if(modeldt == (86400.0 / 2.0))
+            dayswitch = 1;
+      else
+            dayswitch = 2;
+
+      switch(dayswitch){
+      case one_dt: /* One timestep per day, assume always day */
+            daytime = 1;
+            break;
+      case two_dt: /* Two timesteps per day, assume 12 hours each
+                  of day and night, starting with day */
+            if(timeleft > 0.5)
+                  daytime = 1;
+            else
+                  daytime = 0;
+            break;
+      case other_dt:
+            /* For any other timestep size assume first 6 hours is night,
+               then 12 hours day and then 6 hours of night
+             */
+            if((timeleft > 0.75) || (timeleft < 0.25))
+                  daytime = 0;
+            else
+                  daytime = 1;
+            break;
+      default:
+            quit("No such dayswitch defined (%d) - value must be between 0 and 2 currently\n", dayswitch);
+            break;
+      }
+
+      /* If worrying about exact daylength then set prop_ligh_time
+         to proportion of the day length that the sky is light
      */
-	if(bm->lim_sun_hours)
-		Calculate_Prop_Light_Time(bm, timeleft, modeldt);
+      if(bm->lim_sun_hours)
+            Calculate_Prop_Light_Time(bm, timeleft, modeldt);
 
-	return daytime;
+     // quit("");
+      return daytime;
 }
+
 /**************************************************************************//**
  *\brief Calculate Proportion of Timestep that Sun is Up
- *	Calculates the proportion of the time step that has daylight. This is 
+ *	Calculates the proportion of the time step that has daylight. This is
  *  for the purposes of correcting any primary production if people
  *  want to resolve daylight hours more than 12 hours light, 12 hours dark.
  *
@@ -292,12 +309,13 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 
 	/* Now use that and current latitude to calculate day length */
 	for(b=0; b<bm->nbox; b++){
-		latitude = Projection_GetLatitude(bm->boxes[b].inside.y);
-		D = 24.0 - (24.0/3.1415926) * acos((sin(0.8333*3.1415926/180.0) + sin(latitude * 3.1415926/180.0)*sin(P))/cos(latitude*3.1415926/180.0)*cos(P));
+		latitude = Projection_GetLatitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
+
+		D = 24.0 - (24.0/PI) * acos((sin(0.8333*3.1415926/180.0) + sin(latitude * PI/180.0)*sin(P))/cos(latitude*PI/180.0)*cos(P));
 		D_in_sec = D * 3600.0;
 
 		prop_day_light = D_in_sec / 86400.0;
-		min_prop_day = 0.5 - 0.5 * prop_day_light;  // Subrise
+		min_prop_day = 0.5 - 0.5 * prop_day_light;  // Sunrise
 		max_prop_day = 0.5 + 0.5 * prop_day_light;  // Sunset
 
 		if(prop_done > max_prop_day){
@@ -308,8 +326,8 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 			diff_to_max = max_prop_day - prop_done;
 			bm->boxes[b].prop_light_time = min(1.0,(modeldt / 86400.0));
 		} else {
-			/* Starting before daybreak - add on one timstep and then see 
-			   how much of that is happening after daybreak 
+			/* Starting before daybreak - add on one timstep and then see
+			   how much of that is happening after daybreak
 			*/
 			diff_to_min = prop_done + (modeldt / 86400.0) - min_prop_day;
 			if(min_prop_day < 0)
@@ -328,11 +346,13 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
  *  included in the bgm file
  *
  ******************************************************************************/
-double Projection_GetLatitude(double y_coord)
+double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord)
 {
-	double ans_latitude = 0.0;
+	double lon = 0.0, lat = 0.0;
 
-	// TODO: Bec to get a projection going
+	/* Use the proj4 or sjwlib code to do the tranformation */
+	mpInverse(bm->projection, x_coord, y_coord, &lat, &lon);
 
-	return ans_latitude;
+
+	return lat;
 }
