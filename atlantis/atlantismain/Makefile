@@ -5,7 +5,7 @@ OBJECTS = atlantismain.o
 
 LIBS +=  -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage \
 	-latphysics -latlantisutil  -lsjwlib  -latfileconvert\
-	-lnetcdf -latlink -lcsoap -lnanohttp -lm
+	-lnetcdf -latlink -lcsoap -lnanohttp -lm -lproj
 
 
 DEPLIBS = ../atassess/libatassess.a ../atphysics/libatphysics.a \
