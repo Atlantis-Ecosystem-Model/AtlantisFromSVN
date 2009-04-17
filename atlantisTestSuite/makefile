@@ -6,7 +6,7 @@ OBJECTS = atlantisTest.o outputEcologyData.o outputEconomicData.o  \
 
 LIBS +=  -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage \
 	-latphysics -latlantisutil  -lcunit -lsjwlib   -latfileconvert\
-	-lnetcdf -lm
+	-lnetcdf -lm -lproj
 
 
 DEPLIBS = ../atassess/libatassess.a ../atphysics/libatphysics.a \
