@@ -12,60 +12,6 @@
 #include "atlantisTest.h"
 
 
-void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
-{
-	int b, i;
-	int param;
-
-	for(param = 0; param < num_mig_param; param++)
-	{
-		b = (int)(bm->SP_prms[speciesIndex][num_migrate_id]);
-		for(i=0; i<b; i++)
-		{
-			fprintf(fp, "%d %s %d %d %d %e\n",
-				speciesIndex,
-				bm->spNAME[speciesIndex],
-				param,
-				b,
-				adult_id,
-				MigrateIO[speciesIndex][adult_id][i][param]);
-
-
-			fprintf(fp, "%d %s %d %d %d %e\n",
-			speciesIndex,
-			bm->spNAME[speciesIndex],
-			param,
-			b,
-			juv_id,
-			MigrateIO[speciesIndex][juv_id][i][param]);
-		}
-	}
-}
-
-void printTracer(MSEBoxModel *bm, FILE *fp, int index)
-{
-	fprintf(fp, "bm->tinfo[%d].n = %d\n", index, bm->tinfo[index].n);
-	fprintf(fp, "bm->tinfo[%d].name = %s\n", index, bm->tinfo[index].name);
-	fprintf(fp, "bm->tinfo[%d].units = %s\n", index, bm->tinfo[index].units);
-	fprintf(fp, "bm->tinfo[%d].long_name = %s\n", index, bm->tinfo[index].long_name);
-	fprintf(fp, "bm->tinfo[%d].dtype = %d\n", index, bm->tinfo[index].dtype);
-	fprintf(fp, "bm->tinfo[%d].sumtype = %d\n", index, bm->tinfo[index].sumtype);
-	fprintf(fp, "bm->tinfo[%d].inwc = %d\n", index, bm->tinfo[index].inwc);
-	fprintf(fp, "bm->tinfo[%d].insed = %d\n", index, bm->tinfo[index].insed);
-	fprintf(fp, "bm->tinfo[%d].decay = %f\n", index, bm->tinfo[index].decay);
-	fprintf(fp, "bm->tinfo[%d].dissol = %d\n", index, bm->tinfo[index].dissol);
-	fprintf(fp, "bm->tinfo[%d].partic = %d\n", index, bm->tinfo[index].partic);
-	fprintf(fp, "bm->tinfo[%d].flagid = %d\n", index, bm->tinfo[index].flagid);
-	fprintf(fp, "bm->tinfo[%d].passive = %d\n", index, bm->tinfo[index].passive);
-
-	fprintf(fp, "bm->tinfo[%d].svel = %f\n", index, bm->tinfo[index].svel);
-	fprintf(fp, "bm->tinfo[%d].xvel = %f\n", index, bm->tinfo[index].xvel);
-	fprintf(fp, "bm->tinfo[%d].psize = %f\n", index, bm->tinfo[index].psize);
-	fprintf(fp, "bm->tinfo[%d].b_dens = %f\n", index, bm->tinfo[index].b_dens);
-	fprintf(fp, "bm->tinfo[%d].i_conc = %f\n", index, bm->tinfo[index].i_conc);
-	fprintf(fp, "bm->tinfo[%d].f_conc = %f\n", index, bm->tinfo[index].f_conc);
-}
-
 void checkEcologyData(MSEBoxModel *bm){
 
 	int recreateFiles = TRUE;
@@ -709,7 +655,7 @@ void checkEcologyData(MSEBoxModel *bm){
 	fclose(fp);
 
 
-	
+
 
 	// Output the tracer data.
 
