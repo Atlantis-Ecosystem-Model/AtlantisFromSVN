@@ -66,3 +66,5 @@ long	joinsegments(polyline list[], long n, double gap);
 void	plotpolyline(FILE *fp, polyline pl);
 void	despike(polyline *pl, double tol);
 double  polyarea(polyline pl);
+double  dist(dpoint p, dpoint q);
+int     polyclip(rect *clipWindow, polyline *pl, polyline ***outputList);
