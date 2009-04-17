@@ -7,3 +7,8 @@ sudo apt-get install astyle
 sudo apt-get install tofrodos
 sudo apt-get install doxygen
 sudo apt-get install graphviz
+sudo apt-get install proj
+sudo apt-get install libxml2-dev
+sudo apt-get install libnanohttp-dev
+sudo apt-get install libcsoap-dev
+sudo apt-get install libzlib1g-dev
