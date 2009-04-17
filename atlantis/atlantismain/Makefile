@@ -5,14 +5,14 @@ OBJECTS = atlantismain.o
 
 LIBS +=  -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage \
 	-latphysics -latlantisutil  -lsjwlib  -latfileconvert\
-	-lnetcdf -latlink -lcsoap -lnanohttp -lm -lproj
+	-lnetcdf -latlink -lm $(shell pkg-config --libs libcsoap) -lproj
 
 
 DEPLIBS = ../atassess/libatassess.a ../atphysics/libatphysics.a \
 	../atecology/libatecology.a ../ateconomic/libateconomic.a \
 	../atmanage/libatmanage.a  ../atFileConvert/libatfileconvert.a \
 	../atlantisUtil/libatlantisutil.a   ../sjwlib/libsjwlib.a  
-	
+
 
 SOURCES = $(OBJECTS:.o=.c)
 
@@ -22,7 +22,7 @@ atlantis: $(OBJECTS) $(DEPLIBS)
 	$(CC) $(LDFLAGS) -o atlantis $(OBJECTS) $(LIBS)
 	# get rid of the .o files.
 	#rm -f *.o
-	
+
 atlantis-ef: atlantismain.o unix.o $(DEPLIBS)
 	$(CC) $(LDFLAGS) -o atlantis-ef atlantismain.o  $(LIBS) -lefence
 

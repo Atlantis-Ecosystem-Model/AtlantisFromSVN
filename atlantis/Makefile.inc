@@ -1,10 +1,11 @@
 
 BASEDIR = /home/bec/Code/AtlantisTrunk/Atlantis
 
-INCLUDES = -I/usr/include/libxml2  -I/usr/include/libcsoap-1.0 -I/usr/include/nanohttp-1.0 -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
+INCLUDES = $(shell pkg-config --cflags libcsoap) \
+	-I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
 	-I$(BASEDIR)/atmanage/include -I$(BASEDIR)/atphysics/include -I$(BASEDIR)/atFileConvert/include \
-	-I$(BASEDIR)/sjwlib/include -I$(BASEDIR)/atlink/include  -I. -I$(BASEDIR)/atlantismain \
+	-I$(BASEDIR)/sjwlib/include -I$(BASEDIR)/atlink/include  -I. -I$(BASEDIR)/atlantismain
 
 LIBDIRS = -L$(BASEDIR)/atassess -L$(BASEDIR)/atecology \
 	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantisUtil -L$(BASEDIR)/atlantismain \
