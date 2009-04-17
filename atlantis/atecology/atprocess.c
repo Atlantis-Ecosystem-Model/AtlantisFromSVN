@@ -62,10 +62,17 @@ ingroup atecology
 				03-02-2009 Bec Gorton
 				Added additional debug statements to Eat and PrimaryProduction to
 				allow easy testing of the species parameters input code.
-				06-04-2009 Beth Fulton				Changed irr_adapt_on case so actually get values < 1 as output				(appears bug inherited from original ERSEM code on this one)
+				06-04-2009 Beth Fulton
+
+				Changed irr_adapt_on case so actually get values < 1 as output
+				(appears bug inherited from original ERSEM code on this one)
+
 				06-04-2009 Bec Gorton
 				Changed the eat function to correct for the CEP and PWN (non epibenthic prey) groups.
 				This was a bug that i discussed with Beth.
+
+				17-04-2009 Bec Gorton
+				Changed the order of the plankton calculation.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -179,7 +186,7 @@ double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, d
 	}
 
 	/* Assume worrying about hours of daylight in the timestep,
-		if not prop_light_time setp = 1 when figuring out TimeODay()	
+		if not prop_light_time setp = 1 when figuring out TimeODay()
 	*/
 	hI *= prop_daylight;
 
@@ -556,7 +563,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
     FunctGroupArray[guild].processProps[cohort].GrazeLive = graze_live;
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-        fprintf(llogfp, "Eat outcomes: sp_id = %d, tot_prey = %e, living_prey = %e, plant_prey = %e, labdet = %e, refdet = %e, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20e, CLEAR = %.20e\n",
+        fprintf(llogfp, "Eat outcomes: sp_id = %d, tot_prey = %.20e, living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20e, CLEAR = %.20e\n",
         		sp_id, tot_prey, living_prey, plant_prey, labdet, refdet,  spGRAZEinfo[availfish_id], spGRAZEinfo[availcatch_id], FunctGroupArray[guild].processProps[cohort].GrazeLive, FunctGroupArray[guild].processProps[cohort].CLEAR);
     }
 
@@ -1009,7 +1016,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 
     /* Plankton in this sense represents the plankton groups that are really
     squid larvae or feed on by squid larvae */
-    plankton = bm->atEcologyModule->localTracer[FunctGroupArray[ZSguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZMguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZLguild_id].totNTracers[0]];
+    plankton = bm->atEcologyModule->localTracer[FunctGroupArray[ZLguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZMguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZSguild_id].totNTracers[0]];
 
     for(sp=0; sp<K_num_inv_aging; sp++){
 
