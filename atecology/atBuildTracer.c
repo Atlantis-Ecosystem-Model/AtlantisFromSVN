@@ -23,6 +23,9 @@ initial values are read in.
 				Added a is not NULL check in the freeTracerArray code before the memory allocated
 				for the tracer string is freed.
 
+				14-04-2009 Bec Gorton
+				Changed the order that they silicon tracers are set so they are in the same order as the new code.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -248,45 +251,8 @@ void buildTracerArray(MSEBoxModel *bm)
         }
     }
 
-	//addTracerToArray(&trnamelist, index++, "Diatom_N", &Diatom_N_i, 0, 1, 1);
+    addTracerToArray(&trnamelist, index++, "MicroPB_S", &MicroPB_S_i, 0, 1, 1);
 	addTracerToArray(&trnamelist, index++, "Diatom_S", &Diatom_S_i, 0, 1, 1);
-	//addTracerToArray(&trnamelist, index++, "MicroPB_N", &MicroPB_N_i, 0, 1, 1);
-	addTracerToArray(&trnamelist, index++, "MicroPB_S", &MicroPB_S_i, 0, 1, 1);
-//	addTracerToArray(&trnamelist, index++, "PicoPhytopl_N", &FunctGroupArray[PSguild_id].totNTracers[0], 0, 1, 1);
-//	addTracerToArray(&trnamelist, index++, "DinoFlag_N", &FunctGroupArray[DFguild_id].totNTracers[0], 0, 1, 1);
-//	addTracerToArray(&trnamelist, index++, "Gelat_Zoo_N", &FunctGroupArray[ZGguild_id].totNTracers[0], 0, 2, 1);
-//	addTracerToArray(&trnamelist, index++, "Carniv_Zoo_N", &FunctGroupArray[ZLguild_id].totNTracers[0], 0, 2, 1);
-//	addTracerToArray(&trnamelist, index++, "Zoo_N", &FunctGroupArray[ZMguild_id].totNTracers[0], 0, 1, 1);
-//	addTracerToArray(&trnamelist, index++, "MicroZoo_N", &FunctGroupArray[ZSguild_id].totNTracers[0], 0, 1, 1);
-//	addTracerToArray(&trnamelist, index++, "Cephalopod_N1", &FunctGroupArray[CEPguild_id].totNTracers[0], 0, 2, 1);
-//	addTracerToArray(&trnamelist, index++, "Cephalopod_N2", &FunctGroupArray[CEPguild_id].totNTracers[1], 0, 2, 1);
-//	addTracerToArray(&trnamelist, index++, "Prawn_N1", &FunctGroupArray[PWNguild_id].totNTracers[0], 0, 2, 1);
-//	addTracerToArray(&trnamelist, index++, "Prawn_N2", &FunctGroupArray[PWNguild_id].totNTracers[1], 0, 2, 1);
-//	addTracerToArray(&trnamelist, index++, "Pelag_Bact_N", &FunctGroupArray[PBguild_id].totNTracers[0], 0, 1, 1);
-//	addTracerToArray(&trnamelist, index++, "Sed_Bact_N", &FunctGroupArray[BBguild_id].totNTracers[0], 0, 1, 1);
-//	addTracerToArray(&trnamelist, index++, "Deposit_Feeder_N", &FunctGroupArray[BDguild_id].totNTracers[0], 0, 2, 1);
-//	addTracerToArray(&trnamelist, index++, "Meiobenth_N", &FunctGroupArray[BOguild_id].totNTracers[0], 0, 1, 1);
-//	addTracerToArray(&trnamelist, index++, "Benthic_Carniv_N", &FunctGroupArray[BCguild_id].totNTracers[0], 0, 2, 1);
-
-//	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-//		if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
-//			// add the totNTracers
-//			if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
-//				sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
-//
-//				addTracerToArray(&trnamelist,
-//					index++,
-//					str,
-//					&FunctGroupArray[fgIndex].totNTracers[0],
-//					0,
-//					FunctGroupArray[guild].diagTol,
-//					0
-//					);
-//			}
-//		}
-//	}
-//
-
 
 
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
