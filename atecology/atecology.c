@@ -133,6 +133,10 @@
 				Changed the order of the flux calculations at the end of each function to add the
 				flux values in the same order as the 'new' code.
 
+				17-04-2009 Bec Gorton
+				Changed the order of the ReminNet and Turbatn_contribs calculations so that the order is
+				the same as the new code.
+
 **************************************************************************************
 
   General Notes:
@@ -2555,7 +2559,7 @@ Bioturbation and Bioiirigation effects of feeding
         Turbatn_contribs = KTUR_BC * FunctGroupArray[BCguild_id].processProps[0].grazing + KTUR_BD * FunctGroupArray[BDguild_id].processProps[0].grazing;
         Irrig_contribs = KIRR_BD * FunctGroupArray[BDguild_id].processProps[0].grazing + KIRR_BC * FunctGroupArray[BCguild_id].processProps[0].grazing + KIRR_BO * FunctGroupArray[BOguild_id].processProps[0].grazing;
 
-    }
+	}
 /**
 Sedimentary bacteria
 
@@ -3525,11 +3529,7 @@ efficiency on detritus. It follows that:
 		PREYinfo[PSinv_id] = PS;
 		PREYinfo[DFinv_id] = DF;
 
-/* Bioturbation effects of feeding*/
-		Turbatn_contribs = Turbatn_contribs + KTUR_BMS * FunctGroupArray[BMSguild_id].processProps[0].grazing +
-        KTUR_BMD * FunctGroupArray[BMDguild_id].processProps[0].grazing
-			+ KTUR_BML * FunctGroupArray[BMLguild_id].processProps[0].grazing
-            + KTUR_BG *FunctGroupArray[BGguild_id].processProps[0].grazing;
+
 
 
 /**
@@ -3582,7 +3582,18 @@ cohorts calling Vertebrate_Activities()
 						  TotVERT, PREYinfo, GRAZEinfo, VERTinfo);
 
 		}
+
+        /* Bioturbation effects of feeding*/
+         Turbatn_contribs = Turbatn_contribs + KTUR_BG *FunctGroupArray[BGguild_id].processProps[0].grazing +
+            KTUR_BMD * FunctGroupArray[BMDguild_id].processProps[0].grazing +
+            KTUR_BML * FunctGroupArray[BMLguild_id].processProps[0].grazing
+            + KTUR_BMS * FunctGroupArray[BMSguild_id].processProps[0].grazing;
+
+         if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+        	 fprintf(llogfp, "Turbatn_contribs = %.20e\n", Turbatn_contribs);
+         }
 	}
+
 
 /*******************************************************************************************
 Reconcile global consumption for adaptive timestep
