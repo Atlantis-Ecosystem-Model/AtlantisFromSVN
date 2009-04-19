@@ -158,7 +158,7 @@ int GetArrays(MSEBoxModel *bm)
 		}
 	}
 
-	UnpackArray(bm);
+	UnpackArrays(bm);
 
 	if(ans < bm->eweLinkModule->convertPRMS.ingroup)
 		return 0;
