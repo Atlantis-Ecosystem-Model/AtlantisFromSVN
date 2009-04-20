@@ -45,6 +45,7 @@ typedef struct
 dpoint 	*createdpoint(double x, double y);
 linepoint 	*createlinepoint(dpoint p);
 polyline *createpolyline(void);
+void freepolyline(polyline *pl);
 rect 	*createrect(double x1, double y1, double x2, double y2);
 dpoint 	def_dpoint(double x, double y);
 rect	def_rect(double left, double bot, double right, double top);

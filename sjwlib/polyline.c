@@ -80,6 +80,21 @@ createpolyline(void)
 	return(pl);
 }
 
+/**
+ * Free the memory associated with a dynamically-allocated polyline
+ * (such as one created via createpolyline).
+ */
+void
+freepolyline(polyline *pl)
+{
+    linepoint *lp = pl->start, *hold;
+    while ((hold = lp)) {
+        lp = lp->next;
+        free(hold);
+    }
+    free(pl);
+}
+
 /** Create a rectangle.
   *
   * @param x1 X coordinate of bottom left corner.
