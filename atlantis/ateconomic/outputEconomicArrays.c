@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Functions used to output the economic data arrays to given output files
+\ingroup ateconomic
 
 
 
@@ -73,7 +74,7 @@ void outputEconomicData(MSEBoxModel *bm, FILE *fp)
 		output4DArray( fp, bm->MargRent, 12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, "bm->MargRent");
 
 		//portweight = (FPTYPE *)alloc1d(bm->K_num_ports);
-		output1DArray( fp, portweight, bm->K_num_ports, "portweight");	
+		output1DArray( fp, portweight, bm->K_num_ports, "portweight");
 
 		//bm->Port_info = (FPTYPE **)alloc2d(K_num_port_prm, bm->K_num_ports);
 		output2DArray( fp, bm->Port_info, K_num_port_prm, bm->K_num_ports, "bm->Port_info");
