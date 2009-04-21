@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for effort allocation for economic models for Atlantis
+\ingroup ateconomic
 
    File:	ateconeffort.c
    Author:	Beth Fulton
@@ -147,7 +148,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				do_debug = 1;
 			} else
 				do_debug = 0;
-	
+
 			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 				not_bounded = 1;
 
@@ -165,7 +166,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				if(do_debug){
 					fprintf(llogfp,"Time: %e %s-%d max_effort %e, down_time: %e, nboat: %e\n",
 						bm->dayt, bm->fisheryNAME[nf], ns, max_month_effort, down_time, bm->SUBFLEET_ECONprms[nf][ns][nboat_id]);
-				}							
+				}
 
 
 				if(max_month_effort < min_month_effort){
@@ -207,18 +208,18 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							ans = 0;
 						else {
 							/* Put ntargets in as trip cost not born by one species individually */
-							ans = (bm->SP_FISHERYprms[spp_id][nf][saleprice_id] 
+							ans = (bm->SP_FISHERYprms[spp_id][nf][saleprice_id]
 								* ExpCatch / (ExpEffort + small)) - TripCost / ntarg;
 						}
 
 						if(do_debug){
 							fprintf(llogfp,"Time: %e %s %s ExpCatch: %e, TripLength: %e price: %e, ExpEffort: %e, TripCost: %e, ans %e\n",
 								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], ExpCatch, TripLength, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], ExpEffort, TripCost, ans);
-						}							
+						}
 
 						if(ans < 0)
 							ans = 0;
-						pi[nf][ns][month][sp] = ans; 
+						pi[nf][ns][month][sp] = ans;
 						totexpect_return += ans;
 
 						if(do_debug){
@@ -248,7 +249,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						thiscatch = 0;
 						all_pi[sp] = 0;
 						orig_pi[sp] = 1;
-						for(month=0; month<12; month++){							
+						for(month=0; month<12; month++){
 							if(bm->stochastic_effort)
 								pi[nf][ns][month][sp] /= (totexpect_return + small);
 							all_pi[sp] += pi[nf][ns][month][sp];
@@ -264,7 +265,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						if(bm->stochastic_effort)
 							raw_pi[sp] = all_pi[sp] / (totexpect_return + small);
 					}
-				} 
+				}
 
 				/** Identify species to target **/
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
@@ -293,7 +294,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							ntarg++;
 							/* As started from zero and checking in descending order
 							   (as sorted in that order) then should be ok to bail
-							   as soon as enter the new value 
+							   as soon as enter the new value
 							*/
 							break;
 						}
@@ -310,7 +311,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					if(newtarg != Not_fished_id){
 						if(!bm->SUBFISHERYtarget[nf][ns][newtarg]){
 							nid = bm->SPid[newtarg];
-							fprintf(llogfp,"Time: %e, %s subfleet %d switching to target %s\n", 
+							fprintf(llogfp,"Time: %e, %s subfleet %d switching to target %s\n",
 								bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[nid]);
 						}
 						bm->SUBFISHERYtarget[nf][ns][newtarg] = nt;
@@ -325,7 +326,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					}
 					if(!found_it && (bm->SUBFISHERYtarget[nf][ns][sp] > 0)){
 						nid = bm->SPid[sp];
-						fprintf(llogfp,"Time: %e, %s subfleet %d switching away from %s\n", 
+						fprintf(llogfp,"Time: %e, %s subfleet %d switching away from %s\n",
 							bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[nid]);
 						bm->SUBFISHERYtarget[nf][ns][sp] = 0;
 					}
@@ -343,7 +344,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					if(sp == last_sp)
 						break;
 					last_sp = sp;
-					
+
 					/* If current species actually set to be beyond fished group list then let it go the
 						first time by skipping ahead as if happens again will be caught by the last_sp check */
 					if(sp > (bm->K_num_fished_sp - 1))
@@ -376,7 +377,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						if(sp == last_sp)
 							break;
 						last_sp = sp;
-						
+
 						/* If current species actually set to be beyond fished group list then let it go the
 							first time by skipping ahead as if happens again will be caught by the last_sp check */
 						if(sp > (bm->K_num_fished_sp - 1))
@@ -386,11 +387,11 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						spp_id = bm->SPid[sp];
 						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 							continue;
-						
+
 						/* Find pi_bound for use later on */
 						if(not_bounded){
 							pi_bound = 0;
-							for(month=0; month<12; month++){							
+							for(month=0; month<12; month++){
 								pi_bound += pi[nf][ns][month][sp];
 							}
 							not_bounded = 0;
@@ -399,12 +400,12 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						// As no quota used caught yet available quota is currently held quota
 						prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
 						prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
-						quota_avail = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id]; 
+						quota_avail = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id];
 						quota_avail *= 0.01;  // Converted from kg to 100kg
 						quota_avail = floor(quota_avail + 0.5);	   // So will not bother chasing final 50kg of quota
 
 						if(do_debug){
-							fprintf(llogfp, "Setup annual effort allocation for %s-%d sp: %s - quota_avail: %e prop_olease: %e, prop_tlease: %e, owned: %e, leased: %e, all_pi: %e, pi_bound: %e)\n", 
+							fprintf(llogfp, "Setup annual effort allocation for %s-%d sp: %s - quota_avail: %e prop_olease: %e, prop_tlease: %e, owned: %e, leased: %e, all_pi: %e, pi_bound: %e)\n",
 								bm->fisheryNAME[nf], ns, bm->spNAME[sp], quota_avail, prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][owned_id], bm->QuotaAlloc[nf][ns][sp][leased_id], all_pi[sp], pi_bound);
 						}
 
@@ -420,20 +421,20 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							   of targets with about even catch composition aren't stuck with range (0,1) and missing
 							   small pi values in rndnum comparison.
 							*/
-							rndmax = min(1.0, pi_bound);		
+							rndmax = min(1.0, pi_bound);
 							rndnum = drandom(0.0, rndmax);
 							checkmonth = -1;
 							cum_pi = 0;
 							for(month=0; month<12; month++){
 								/* Find first month where can expect to catch this proportion of the annual catch */
 								cum_pi += pi[nf][ns][month][sp];
-								
+
 								if(do_debug){
-									fprintf(llogfp, "Allocating effort for %s-%d sp: %s - checking month %d (rndnum: %e vs pi: %e)\n", 
+									fprintf(llogfp, "Allocating effort for %s-%d sp: %s - checking month %d (rndnum: %e vs pi: %e)\n",
 										bm->fisheryNAME[nf], ns, bm->spNAME[sp], month, rndnum, cum_pi);
 								}
 
-								if(rndnum < cum_pi){ 
+								if(rndnum < cum_pi){
 									checkmonth = month;
 
 									if(do_debug){
@@ -455,9 +456,9 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 							/* Calculate in effort days and then correct to units used in the harvest library */
 							bm->EffortSchedule[nf][ns][checkmonth][expect_id] += min(TripLength, max_month_effort - bm->EffortSchedule[nf][ns][checkmonth][expect_id]);
-						
+
 							if((bm->EffortSchedule[nf][ns][checkmonth][expect_id] > 1e10) || (bm->EffortSchedule[nf][ns][checkmonth][expect_id] < 0) || (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id)))){
-								fprintf(llogfp,"Allocating effort for %s-%d sp: %s month: %d (pi: %e) - expect_effort %e vs max_effort: %e\n", 
+								fprintf(llogfp,"Allocating effort for %s-%d sp: %s month: %d (pi: %e) - expect_effort %e vs max_effort: %e\n",
 										bm->fisheryNAME[nf], ns, bm->spNAME[sp], checkmonth, pi[nf][ns][month][sp], bm->EffortSchedule[nf][ns][checkmonth][expect_id], max_month_effort);
 							}
 
@@ -488,14 +489,14 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							expectedCatch = bm->EffortSchedule[nf][ns][checkmonth][expect_id] * bm->BlackBook[nf][ns][sp][checkmonth][expect_id]
 									/ (bm->EffortSchedule[nf][ns][checkmonth][hist_id] + small);
 							cumcatch += expectedCatch;
-							
+
 							/* Update quota_avail - take away new expected catch to see amount remaining */
 							quota_avail = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id] - cumcatch;
 							quota_avail *= 0.01;  // Converted from kg to 100kg
 							quota_avail = floor(quota_avail + 0.5);	   // So will not bother chasing final 50kg of quota
 
 							if(do_debug){
-								fprintf(llogfp,"Allocating effort for %s-%d sp: %s - new_cum: %e, (EffortSchedule[checkmonth - %d][expect]: %e, BlackBook: %e, EffortSchedule[hist]: %e, quota_avail: %e, prop_olease: %e, prop_tlease: %e, QuotaAlloc[owned]: %e, QuotaAlloc[leased_id]: %e\n", 
+								fprintf(llogfp,"Allocating effort for %s-%d sp: %s - new_cum: %e, (EffortSchedule[checkmonth - %d][expect]: %e, BlackBook: %e, EffortSchedule[hist]: %e, quota_avail: %e, prop_olease: %e, prop_tlease: %e, QuotaAlloc[owned]: %e, QuotaAlloc[leased_id]: %e\n",
 										bm->fisheryNAME[nf], ns, bm->spNAME[sp], cumcatch, checkmonth, bm->EffortSchedule[nf][ns][checkmonth][expect_id], bm->BlackBook[nf][ns][sp][checkmonth][expect_id], bm->EffortSchedule[nf][ns][checkmonth][hist_id], quota_avail, prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][owned_id], bm->QuotaAlloc[nf][ns][sp][leased_id]);
 							}
 
@@ -522,7 +523,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 						if(do_debug){
 							fprintf(llogfp, "Time: %e, %s-%d month %d start EffortSchedule: %e (vs old: %e - old/max: %e)\n",
-								bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], bm->EffortSchedule[nf][ns][month][hist_id], bm->EffortSchedule[nf][ns][month][hist_id] / max_month_effort); 
+								bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], bm->EffortSchedule[nf][ns][month][hist_id], bm->EffortSchedule[nf][ns][month][hist_id] / max_month_effort);
 						}
 
 					}
@@ -535,7 +536,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						if((sp == last_sp) || (!bm->FISHERYprms[nf][flagMultiSpEffort_id] && nt))
 							break;
 						last_sp = sp;
-						
+
 						/* If current species actually set to be beyond fished group list then let it go the
 							first time by skipping ahead as if happens again will be caught by the last_sp check */
 						if(sp > (bm->K_num_fished_sp - 1))
@@ -556,9 +557,9 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							totppi += (pi[nf][ns][month][sp] * raw_pi[sp]);
 						}
 					}
-					
+
 					/* If not primary target and no effort yet allocated for this lower order spp just skip
-					   ahead unless specifically interested 
+					   ahead unless specifically interested
 					*/
 					do_extra = 1;
 					if(!totallpi){
@@ -572,7 +573,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 						/* So that numerics don't get enormous (as dividing by very small numbers) below
 						   assume at least 1% of the pi related effort already allocated.
-						*/ 
+						*/
 						if(totallpi > 0.99)
 							totallpi = 0.99;
 
@@ -604,7 +605,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 										first time by skipping ahead as if happens again will be caught by the last_sp check */
 									if(sp > (bm->K_num_fished_sp - 1))
 										continue;
-							
+
 									/* If can't catch the group skip ahead */
 									spp_id = bm->SPid[sp];
 									if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
@@ -618,19 +619,19 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 								if(bm->EffortSchedule[nf][ns][month][expect_id] < 0){
 									fprintf(llogfp, "Time: %e, %s-%d month %d EffortSchedule: %e, totpi: %e, totppi: %e, totallpi: %e, remain_effort: %e (ratio: %e, final_toteffort: %e, allocedeffort: %e)\n",
-										bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], totpi, totppi, totallpi, remain_effort, (totpi / (totppi + small)), final_toteffort, allocedeffort); 
+										bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], totpi, totppi, totallpi, remain_effort, (totpi / (totppi + small)), final_toteffort, allocedeffort);
 									bm->EffortSchedule[nf][ns][month][expect_id] = 0;
 								}
 
 								if(bm->EffortSchedule[nf][ns][month][expect_id] > 1e10){
 									fprintf(llogfp, "Time: %e, %s-%d month %d EffortSchedule: %e, totpi: %e, totppi: %e, totallpi: %e, remain_effort: %e (ratio: %e, final_toteffort: %e, allocedeffort: %e)\n",
-										bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], totpi, totppi, totallpi, remain_effort, (totpi / (totppi + small)), final_toteffort, allocedeffort); 
+										bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], totpi, totppi, totallpi, remain_effort, (totpi / (totppi + small)), final_toteffort, allocedeffort);
 									quit("EffortSchedule muckup in pi alloc\n");
 								}
 
 								if(do_debug){
 									fprintf(llogfp, "Time: %e, %s-%d month %d final EffortSchedule: %e, totpi: %e, totppi: %e, totallpi: %e, remain_effort: %e (ratio: %e, final_toteffort: %e, allocedeffort: %e)\n",
-										bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], totpi, totppi, totallpi, remain_effort, (totpi / (totppi + small)), final_toteffort, allocedeffort); 
+										bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], totpi, totppi, totallpi, remain_effort, (totpi / (totppi + small)), final_toteffort, allocedeffort);
 								}
 							}
 						}
@@ -653,7 +654,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 								first time by skipping ahead as if happens again will be caught by the last_sp check */
 							if(sp > (bm->K_num_fished_sp - 1))
 								continue;
-					
+
 							/* If can't catch the group skip ahead */
 							spp_id = bm->SPid[sp];
 							if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
@@ -666,19 +667,19 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					/* Initialise last_pi if at model start */
 					if(bm->dayt < 1)
 						bm->SUBFLEET_ECONprms[nf][ns][last_pi_id] = totppi;
-					
+
 					/* Allocate effort in proportion to gross profitability of fishing in this month */
 					for(month=0; month<12; month++){
 						/* Look at this year expected profitability vs last years and scale effort accordingly */
 						this_profit = totppi / (bm->SUBFLEET_ECONprms[nf][ns][last_pi_id] + small);
-						this_effort = bm->EffortSchedule[nf][ns][month][hist_id] * this_profit; 
-					
+						this_effort = bm->EffortSchedule[nf][ns][month][hist_id] * this_profit;
+
 						/* Do initial allocation  */
 						bm->EffortSchedule[nf][ns][month][expect_id] = min(max_month_effort, this_effort);
 
 						if(do_debug){
 							fprintf(llogfp, "Time: %e, %s-%d month %d EffortSchedule: %e, this_profit: %e (totppi: %e, lastpi: %e), this_effort: %e, hist_effort: %e\n",
-								bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], this_profit, totppi, bm->SUBFLEET_ECONprms[nf][ns][last_pi_id], this_effort, bm->EffortSchedule[nf][ns][month][hist_id]); 
+								bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], this_profit, totppi, bm->SUBFLEET_ECONprms[nf][ns][last_pi_id], this_effort, bm->EffortSchedule[nf][ns][month][hist_id]);
 						}
 					}
 					/* Check whether this level of effort makes sense given current size of quotas */
@@ -696,7 +697,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							first time by skipping ahead as if happens again will be caught by the last_sp check */
 						if(sp > (bm->K_num_fished_sp - 1))
 							continue;
-				
+
 						/* If can't catch the group skip ahead */
 						spp_id = bm->SPid[sp];
 						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
@@ -720,7 +721,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						quota_avail *= 0.01;  // Converted from kg to 100kg
 						quota_avail = floor(quota_avail + 0.5);	   // So will not bother chasing final 50kg of quota
 
-						/* If a target species and excess effort given the quota then scale back - in proportion 
+						/* If a target species and excess effort given the quota then scale back - in proportion
 						   to the percieved value of that species to the fleet.
 						*/
 						if(!bm->fish_withoutQ && (quota_avail < 0)){
@@ -728,8 +729,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							rescale_needed = 1;
 
 							if(do_debug){
-								fprintf(llogfp, "Time: %e, %s-%d rescale_effort: %e, all_pi[%s]: %e, totppi: %e, quota: %e, cumcatch: %e, prop_olease: %e, prop_tlease: %e, bm->QuotaAlloc[owned_id]: %e, bm->QuotaAlloc[leased_id]: %e, tradeable_quota: %e\n", 
-									bm->dayt, bm->fisheryNAME[nf], ns, rescale_effort, bm->spNAME[sp], all_pi[sp], totppi, ((1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id]), cumcatch, prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][owned_id], bm->QuotaAlloc[nf][ns][sp][leased_id], tradeable_quota[sp]); 
+								fprintf(llogfp, "Time: %e, %s-%d rescale_effort: %e, all_pi[%s]: %e, totppi: %e, quota: %e, cumcatch: %e, prop_olease: %e, prop_tlease: %e, bm->QuotaAlloc[owned_id]: %e, bm->QuotaAlloc[leased_id]: %e, tradeable_quota: %e\n",
+									bm->dayt, bm->fisheryNAME[nf], ns, rescale_effort, bm->spNAME[sp], all_pi[sp], totppi, ((1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id]), cumcatch, prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][owned_id], bm->QuotaAlloc[nf][ns][sp][leased_id], tradeable_quota[sp]);
 							}
 
 						} else {
@@ -740,7 +741,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					if(rescale_needed){
 
 						if(do_debug){
-							fprintf(llogfp, "Time: %e, %s-%d rescale_effort: %e\n", bm->dayt, bm->fisheryNAME[nf], ns, rescale_effort); 
+							fprintf(llogfp, "Time: %e, %s-%d rescale_effort: %e\n", bm->dayt, bm->fisheryNAME[nf], ns, rescale_effort);
 						}
 
 						for(month=0; month<12; month++){
@@ -755,7 +756,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				expectedEffort = 0;
 				expectedCatch = 0;
 				for(month=0; month<12; month++){
-					/** Determine general effort location. Interpolate between historical map of CPUE and 
+					/** Determine general effort location. Interpolate between historical map of CPUE and
 						last years map of CPUE - recorded at monthly level. Do this by finding difference
 						between historical and last years total CPUE map for this subfleet, weighting
 						it based on strength of memory (or flexibility to change) and add that weighted
@@ -763,17 +764,17 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					**/
 
 					if(do_debug){
-						fprintf(llogfp,"%s-%d month %d expectedeffort = %e hist: %e flexweight: %e\n", 
+						fprintf(llogfp,"%s-%d month %d expectedeffort = %e hist: %e flexweight: %e\n",
 							bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], bm->BoxAlloc[nf][ns][month][hist_id], bm->SUBFLEET_ECONprms[nf][ns][flexweight_id]);
 					}
 
 
 					bm->BoxAlloc[nf][ns][month][expect_id] = bm->EffortSchedule[nf][ns][month][expect_id];
-					bm->BoxAlloc[nf][ns][month][current_id] = bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] * (bm->BoxAlloc[nf][ns][month][expect_id] - bm->BoxAlloc[nf][ns][month][hist_id]) 
+					bm->BoxAlloc[nf][ns][month][current_id] = bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] * (bm->BoxAlloc[nf][ns][month][expect_id] - bm->BoxAlloc[nf][ns][month][hist_id])
 						+ bm->BoxAlloc[nf][ns][month][hist_id];
 					if(bm->BoxAlloc[nf][ns][month][current_id] < 0)
 						bm->BoxAlloc[nf][ns][month][current_id] = 0;
-					bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id] += bm->EffortSchedule[nf][ns][month][expect_id]; 
+					bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id] += bm->EffortSchedule[nf][ns][month][expect_id];
 
 					/* Consolidate effort allocation */
 					for(ij=0; ij<bm->nbox; ij++){
@@ -781,7 +782,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							bm->Effort_hdistrib[ij][nf][month] += bm->BoxAlloc[nf][ns][month][current_id] * bm->SpatialBlackBook[nf][ns][month][ij][hist_id];
 
 							if(do_debug){
-								fprintf(llogfp,"%s-%d month: %d Effort_hdistrib-%d = %e (Boxalloc: %e, SpatialBlackBook: %e)\n", 
+								fprintf(llogfp,"%s-%d month: %d Effort_hdistrib-%d = %e (Boxalloc: %e, SpatialBlackBook: %e)\n",
 									bm->fisheryNAME[nf], ns, month, ij, bm->Effort_hdistrib[ij][nf][month], bm->BoxAlloc[nf][ns][month][current_id], bm->SpatialBlackBook[nf][ns][month][ij][hist_id]);
 							}
 						}
@@ -790,9 +791,9 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					/* Update expected effort - expectation is always toward larger value */
 					if(bm->BoxAlloc[nf][ns][month][current_id] > bm->EffortSchedule[nf][ns][month][expect_id])
 						bm->EffortSchedule[nf][ns][month][expect_id] = bm->BoxAlloc[nf][ns][month][current_id];
-					
+
 					if(do_debug){
-						fprintf(llogfp,"Time: %e %s-%d month %d totexpectedeffort = %e (vs current: %e vs hist: %e and aggregate: %e)\n", 
+						fprintf(llogfp,"Time: %e %s-%d month %d totexpectedeffort = %e (vs current: %e vs hist: %e and aggregate: %e)\n",
 							bm->dayt, bm->fisheryNAME[nf], ns, month, expectedEffort, bm->BoxAlloc[nf][ns][month][current_id], bm->BoxAlloc[nf][ns][month][hist_id], bm->FISHERYprms[nf][EffortLevel_id]);
 					}
 
@@ -809,12 +810,12 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							first time by skipping ahead as if happens again will be caught by the last_sp check */
 						if(sp > (bm->K_num_fished_sp - 1))
 							continue;
-				
+
 						/* If can't catch the group skip ahead */
 						spp_id = bm->SPid[sp];
 						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 							continue;
-						
+
 						expectedCatch += bm->EffortSchedule[nf][ns][month][expect_id] * bm->BlackBook[nf][ns][sp][month][expect_id]
 							/ (bm->EffortSchedule[nf][ns][bm->MofY][hist_id] + small);
 
@@ -824,7 +825,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							bm->MonthAlloc[nf][ns][sp][month] *= rescale_ratio;
 					}
 				}
-				
+
 				/* Calculate total scheduled effort and expected catch */
 				bm->SUBFLEET_ECONprms[nf][ns][Expectedeffort_id] = expectedEffort;
 				bm->SUBFLEET_ECONprms[nf][ns][ExpectedCatch_id] = expectedCatch;
@@ -840,9 +841,9 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 }
 
 
-/**************************************************************************//** 
- *	
- *	\brief Monthly Effort Allocation 
+/**************************************************************************//**
+ *
+ *	\brief Monthly Effort Allocation
  *
  *****************************************************************************/
 void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
@@ -856,7 +857,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 	/* If no monthly effort plan skip ahead */
 	if(!bm->MultiPlanEffort)
 		return;
-	
+
 	if((bm->debug == debug_econeffort) || (bm->debug == debug_effort)){
 		do_debug_base = 1;
 	} else
@@ -866,7 +867,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 		printf("Calculating monthly effort allocation\n");
 
 	/* Updated effort expectations - beginning in second month of the year.
-	   If start in first month there is nothing to update 
+	   If start in first month there is nothing to update
 	*/
 	if((bm->dayt > 1) && (!bm->hist_only)){
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -901,7 +902,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						if(sp == last_sp)
 							break;
 						last_sp = sp;
-						
+
 						/* If current species actually set to be beyond fished group list then let it go the
 							first time by skipping ahead as if happens again will be caught by the last_sp check */
 						if(sp > (bm->K_num_fished_sp - 1))
@@ -911,7 +912,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						spp_id = bm->SPid[sp];
 						if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 							continue;
-						
+
 						/** First to see where expected catch and rent is sitting **/
 						/* Actually caught */
 						cumcatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
@@ -929,7 +930,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							eff_ratio = expectedcatch / (cumcatch + small);
 
 						/* Correct for targeting priority - primary target weighted highly, bycatch (groups lower on target
-						   list have very low weighting 
+						   list have very low weighting
 						*/
 						eff_ratio *= (1 / ((nt + 1.0) * (nt + 1.0)));
 
@@ -947,7 +948,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					   assume fishers will always fish their hardest (max_eff_ratio > 1 always - set choice_buffer = 1),
 					   or at least only reduce their effort to a certain degree (max_eff_ratio > choice_buffer),
 					   rather than reduce their effort to fully compensate for any observed catch > expected catch.
-					   
+
 					*/
 					choice_buffer = (int)(bm->SUBFLEET_ECONprms[nf][ns][choicebuffer_id]);
 					if(max_eff_ratio < (1 - choice_buffer))
@@ -960,10 +961,10 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							break;
 
 						old_effort[month] += bm->EffortSchedule[nf][ns][month][expect_id];
-			
+
 						if(do_debug){
 							fprintf(llogfp, "Time: %e, %s-%d month %d EffortSchedule: %e, max_effort_ratio: %e, max_month_effort: %e (downtime: %e nboat: %e)\n",
-								bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], max_eff_ratio, max_month_effort, down_time, bm->SUBFLEET_ECONprms[nf][ns][nboat_id]); 
+								bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], max_eff_ratio, max_month_effort, down_time, bm->SUBFLEET_ECONprms[nf][ns][nboat_id]);
 						}
 
 						/* Future effort increase to compensate for current under achievement - if appropriate  */
@@ -974,13 +975,13 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 							if(bm->EffortSchedule[nf][ns][month][expect_id] < 0){
 								fprintf(llogfp, "Time: %e, %s-%d month %d zeroed EffortSchedule: %e, max_effort_ratio: %e\n",
-									bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], max_eff_ratio); 
+									bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], max_eff_ratio);
 								bm->EffortSchedule[nf][ns][month][expect_id] = 0;
 							}
 
 							if(max_eff_ratio < 1){
 								fprintf(llogfp, "Time: %e, %s-%d month %d lowering EffortSchedule: %e, max_effort_ratio: %e\n",
-									bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], max_eff_ratio); 
+									bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], max_eff_ratio);
 							}
 
 
@@ -999,7 +1000,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					}
 
 					/** If profit less than tolerable loss (i.e. negative rent) then don't fish this month */
-					tolerable_debt = -1.0 * bm->SUBFLEET_ECONprms[nf][ns][tol_debt_id]; 
+					tolerable_debt = -1.0 * bm->SUBFLEET_ECONprms[nf][ns][tol_debt_id];
 					if(tot_marg_rent[nf][ns] < tolerable_debt){
 
 						if(do_debug){
@@ -1023,7 +1024,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] = (7.0 / 30.0) * bm->EffortSchedule[nf][ns][bm->MofY][expect_id];
 
 
-					/** Rescale so final spatial effort reset based on trying to play catch up while being 
+					/** Rescale so final spatial effort reset based on trying to play catch up while being
 					  constrained to one day fished per boat per day in the fishery **/
 					for(month=bm->MofY; month<12; month++){
 						/* If only rescaling current month skip ahead once that has been done */
@@ -1082,13 +1083,13 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 /**************************************************************************//**
  *
- *	Daily Effort Allocation 
+ *	Daily Effort Allocation
  *
  *****************************************************************************/
 void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 {
-	int end_run = 0, nf = 0, ij = 0, ns = 0, any_quota = 0, sp = 0, all_done = 0, porti = 0, flagfishhere = 0, 
-		days_left = 0, do_debug_base = 0, do_debug = 0, regid = 0, trip_length = 0, do_biTAC = 0, mth = 0, 
+	int end_run = 0, nf = 0, ij = 0, ns = 0, any_quota = 0, sp = 0, all_done = 0, porti = 0, flagfishhere = 0,
+		days_left = 0, do_debug_base = 0, do_debug = 0, regid = 0, trip_length = 0, do_biTAC = 0, mth = 0,
 		sppid = 0, nss = 0, use_history = 0;
 	FPTYPE max_month_effort = 0, cumcatch = 0, toteffort = 0, CPUEbased = 0, FCweight = 0, Costscale = 0,
 		tempEffort = 0, FCpressure = 0, prop_olease = 0, prop_tlease = 0, down_time = 0, this_effort = 0,
@@ -1147,7 +1148,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 					   check if the subfleet has any remaining quota available.
 					   If no quota is available it can't target that group and if
 					   there is no available quota for any group then they will
-					   not fish. 
+					   not fish.
 					*/
 
 					any_quota = 0;
@@ -1158,7 +1159,6 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							if(!bm->SP_FISHERYprms[sppid][nf][q_id])
 								continue;
 							cumcatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
-							
 
 							prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
 							prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
@@ -1171,10 +1171,10 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						}
 					} else
 						any_quota = 1;
-					
-					/* Check if effort scheduled for the current month and if it is 
+
+					/* Check if effort scheduled for the current month and if it is
 					   whether the effort scheduled for the month has already been exhausted.
-					   If scheduled effort remains continue allocating it. 
+					   If scheduled effort remains continue allocating it.
 					   Also if expected return less than fixed rate tie up y% of the subfleet.
 					*/
 					if(bm->EffortSchedule[nf][ns][bm->MofY][expect_id] < bm->EffortSchedule[nf][ns][bm->MofY][current_id]){
@@ -1222,7 +1222,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 
 					/* Determine effort location - dependent on trip length, costs,
 					   catch plans at higher temporal steps, spatial distribution
-					   of target groups 
+					   of target groups
 					*/
 					toteffort = 0;
 					for(ij=0; ij<bm->nbox; ij++){
@@ -1254,13 +1254,13 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 
 								/* See if ever an active port for this fishery */
 								flagfishhere = bm->Port_Fishery[nf][porti];
-								
+
 								/* Check if currently active */
 								if((bm->dayt < bm->Port_info[porti][port_start_id]) || (bm->dayt > bm->Port_info[porti][port_end_id])){
 									flagfishhere = 0;
 								}
 
-								/* If an active port than determine contribution to effort from that port 
+								/* If an active port than determine contribution to effort from that port
 								use the scalar Costscale to heighten or lessen effects of distance
 								- so can also capture social and economic forces which may push
 								fishers to either stay close to home or go far out to sea even when
@@ -1272,7 +1272,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 									fprintf(llogfp,"Time: %e %s-%d port %d  FCweight: %e Costscale: %e Speed_boat: %e dt: %e Port_dist: %e\n",
 										bm->dayt, bm->fisheryNAME[nf], ns, porti, FCweight, Costscale, bm->Speed_boat, bm->dt, bm->Port_distance[porti][ij]);
 									*/
-									
+
 								}
 							}
 							FCweight *= bm->SUBFLEET_ECONprms[nf][ns][FCwgtscale_id];
@@ -1291,17 +1291,16 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 									bm->dayt, bm->fisheryNAME[nf], ns, ij, tempEffort, bm->SUBFLEET_ECONprms[nf][ns][flexweight_id], CPUEbased, bm->MofY, bm->Effort_hdistrib[ij][nf][bm->MofY]);
 							}
 
-							/* For final effort distribution take distribution based on plan update by immediate CPUE 
-							   results (the ideal distribution effectively) and interpolate it with the current 
+							/* For final effort distribution take distribution based on plan update by immediate CPUE
+							   results (the ideal distribution effectively) and interpolate it with the current
 							   effort map, constrained by costs and trip length behaviour
 							*/
 							FCpressure = FCweight * (max(1.0,(bm->Speed_boat * bm->dt / bm->width)) * (tempEffort - bm->OldEffort[ij][nf]) + bm->OldEffort[ij][nf]);
-						
 
 							bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id] = FCpressure;
 							bm->Effort_hdistrib[ij][nf][calc_effort] += FCpressure;
 							toteffort += bm->Effort_hdistrib[ij][nf][calc_effort];
-							
+
 							if(do_debug){
 								fprintf(llogfp,"Time: %e %s-%d in %d bm->Effort_hdistrib[calc_effort]: %e, FCpressure: %e, FCweight: %e, max: %e, Speed_boat: %e, dt/width: %e, tempEffort: %e, OldEffort: %e, toteffort: %e\n",
 									bm->dayt, bm->fisheryNAME[nf], ns, ij, bm->Effort_hdistrib[ij][nf][calc_effort], FCpressure, FCweight, (max(1.0,(bm->Speed_boat * bm->dt / bm->width))), bm->Speed_boat, (bm->dt / bm->width), tempEffort, bm->OldEffort[ij][nf], toteffort);
@@ -1309,8 +1308,8 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						}
 					}
 
-					/* Normalise calc_effort and calculate final realised effort per day per 
-					   fishery. Multiply by shot length per day to get final realised effort for 
+					/* Normalise calc_effort and calculate final realised effort per day per
+					   fishery. Multiply by shot length per day to get final realised effort for
 					   use in Allocate_Immediate_Effort() in atmanage.lib
 					*/
 					if(do_debug){
@@ -1322,7 +1321,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
 								FCpressure = bm->SUBFLEET_ECONprms[nf][ns][ShotLength_id] *
-									(bm->EffortSchedule[nf][ns][bm->MofY][expect_id] / 30.0) * 
+									(bm->EffortSchedule[nf][ns][bm->MofY][expect_id] / 30.0) *
 									(bm->Effort_hdistrib[ij][nf][calc_effort] / (toteffort + small));
 								bm->Effort_hdistrib[ij][nf][new_today_effort] += FCpressure;
 								this_effort += FCpressure;
@@ -1351,7 +1350,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
 								bm->Effort_hdistrib[ij][nf][today_effort] += bm->SUBFLEET_ECONprms[nf][ns][ShotLength_id] *
-									(bm->EffortSchedule[nf][ns][bm->MofY][expect_id] / 30.0) * 
+									(bm->EffortSchedule[nf][ns][bm->MofY][expect_id] / 30.0) *
 									(bm->Effort_hdistrib[ij][nf][calc_effort] / (toteffort + small)) *
 									permisible_left / (this_effort + small);
 
@@ -1367,7 +1366,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						/* Update final effort distribution */
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
-								bm->Effort_hdistrib[ij][nf][today_effort] = bm->Effort_hdistrib[ij][nf][new_today_effort]; 
+								bm->Effort_hdistrib[ij][nf][today_effort] = bm->Effort_hdistrib[ij][nf][new_today_effort];
 
 								if(do_debug){
 									fprintf(llogfp,"Time: %e %s-%d new setting Effort_hdistrib-%d: %e\n",
@@ -1414,7 +1413,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 		}
-		
+
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
 				if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
@@ -1437,7 +1436,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 					if(bm->newmonth)
 						bm->EffortSchedule[nf][ns][bm->MofY][current_id] = 0;
 
-					/* Check time to update (check to make sure just happens once per day is done back 
+					/* Check time to update (check to make sure just happens once per day is done back
 					   in Economics()
 					*/
 					trip_length = (int)(bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id]);
@@ -1464,7 +1463,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 									totland[sp][ij] = 0;
 								}
 							}
-							
+
 						}
 
 					for(ij=0; ij<bm->nbox; ij++){
@@ -1476,9 +1475,9 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						if(bm->boxes[ij].type != BOUNDARY){
 							regid = bm->regID[ij];
 
-					/* In case where using ITQ look at whether exhausted quota or not. If exhausted 
+					/* In case where using ITQ look at whether exhausted quota or not. If exhausted
 					   set quota prices to an (arbitrary) high_price to prevent or deter fleets from
-					   sending effort to locations where a lot of that species has been traditionally caught. 
+					   sending effort to locations where a lot of that species has been traditionally caught.
 
 						At present as Dan assumes quota allocated where needed then cover regional component
 						of total quota holding in the quota allocation step not here.
@@ -1492,7 +1491,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 										if(cumcatch > bm->QuotaAlloc[nf][ns][sp][owned_id]){
 											diff_catch = cumcatch - bm->QuotaAlloc[nf][ns][sp][owned_id];
 											if(diff_catch > bm->SP_FISHERYprms[sppid][nf][catch_allowed])
-												bm->QuotaAlloc[nf][ns][sp][leased_id] += (bm->SP_FISHERYprms[sppid][nf][catch_allowed] * bm->X_CN * mg_2_kg); 
+												bm->QuotaAlloc[nf][ns][sp][leased_id] += (bm->SP_FISHERYprms[sppid][nf][catch_allowed] * bm->X_CN * mg_2_kg);
 											else
 												bm->QuotaAlloc[nf][ns][sp][leased_id] += diff_catch;
 										}
@@ -1510,17 +1509,16 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 											//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
 										}
 									}
-									
 
 					/* Determine prices for each functional group and fleet/subfleet. These are
-					   set to zero if the cumulative trip limit has been reached for that 
+					   set to zero if the cumulative trip limit has been reached for that
 					   combination of fleet/subfleet and functional group.
 					*/
 									if(do_biTAC && ((bm->TotCumBiCatch[sp][nf] * bm->RegionalData[sp][regid][reg_catch_id]) > (bm->BiTAC_sp[bm->BiM][regid][sp][now_id] * kg_2_mg / bm->X_CN))){
 										/* When using cumulative trip limits set expected price to zero to discourage further targetting */
 										bm->ECONexprice[nf][ns][sp][ij][expect_id] = 0.0;
 									} else {
-										/* When using ITQ get net price as market price - quota price for each species 
+										/* When using ITQ get net price as market price - quota price for each species
 										   NB if just took quotaprice from expected price then that may happen muliple times in
 										   bimonth period (between resets) and would have compounding losses, which is not
 										   appropriate
@@ -1534,22 +1532,22 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 
 						CPUE_for_area * expected_total_tow_time
 
-						with tow_time calculated as 
-						
+						with tow_time calculated as
+
 						prop_day_fishing * trip_length
-						
+
 						For now, these are calculated using the true CPUE given the current state
 						of the stock and the cathability coefficient(i.e., fleet has perfect information).
 						It would be possible to add noise to this, or build an expectation based on
-						previous catch history. In Dan Holland's opinion the latter is problematic because 
-						of holes in the data (specifically: what is the expectation for areas not fished 
+						previous catch history. In Dan Holland's opinion the latter is problematic because
+						of holes in the data (specifically: what is the expectation for areas not fished
 						during period used to model expectations?)
 
 						*/
 									spbiom = bm->targetspbiom[sp][ij] * bm->X_CN * mg_2_kg;
 									q = bm->SP_FISHERYprms[sppid][nf][q_id];
-									/* Get expected catches - store in SpatialBlackBook as 
-									   it will become the basis of the effort distribution 
+									/* Get expected catches - store in SpatialBlackBook as
+									   it will become the basis of the effort distribution
 
 									   Accumulate over species so not just set by the final
 									   species considered (which could zero it again).
@@ -1563,7 +1561,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 								}
 							}
 						}
-						
+
 						/* Get the maximum catch possible for the trip */
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
@@ -1573,7 +1571,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 								for(sp=0; sp<bm->K_num_fished_sp; sp++){
 									/* Used to be if(do_biTAC && (totland[sp][regid] > maxland)) */
 									if(do_biTAC){
-										/* If using cumulative trip limits, expected landings can not exceed the difference 
+										/* If using cumulative trip limits, expected landings can not exceed the difference
 										   between cumulative landings and the bimonthly trip limit.
 										*/
 										catchleft = (bm->BiTAC_sp[bm->BiM][regid][sp][now_id] * kg_2_mg / bm->X_CN) - (bm->TotCumBiCatch[sp][nf] * bm->RegionalData[sp][regid][reg_catch_id]);
@@ -1594,8 +1592,8 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 											}
 											maxland = min(totland[sp][regid],(quota_left[sp][regid] * bm->BlackBook[nf][ns][sp][bm->MofY][expect_id] / (catchleft + small)));
 
-											/* Cap based on hold capacity - using full hold for every boat every day as maximum bound physically possible 
-											   Converting from tonnes to kg as we go (totland etc has been calculated in kg). 
+											/* Cap based on hold capacity - using full hold for every boat every day as maximum bound physically possible
+											   Converting from tonnes to kg as we go (totland etc has been calculated in kg).
 											*/
 											hold_size = bm->SUBFLEET_ECONprms[nf][ns][hold_capacity_id] * 1000.0;
 											max_hold = hold_size * bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * 30.0;
@@ -1608,8 +1606,8 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 											/* In the case with no forethought then the only check on catch is quota left */
 											maxland = min(totland[sp][regid],quota_left[sp][regid]);
 
-											/* Cap based on hold capacity - using full hold for every boat every day as maximum bound physically possible 
-											   Converting from tonnes to kg as we go (totland etc has been calculated in kg). 
+											/* Cap based on hold capacity - using full hold for every boat every day as maximum bound physically possible
+											   Converting from tonnes to kg as we go (totland etc has been calculated in kg).
 											*/
 											hold_size = bm->SUBFLEET_ECONprms[nf][ns][hold_capacity_id] * 1000.0;
 											max_hold = hold_size * bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * 30.0;
@@ -1634,12 +1632,12 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 
 								//fprintf(llogfp,"ends: %e, totland: %e, totmaxland: %e\n", bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id], totland_overall, totmaxland);
 
-						/* Calculate expected revenue for all areas and subfleets by multiplying 
-						   the expected catch by prices and summing over groups. 
+						/* Calculate expected revenue for all areas and subfleets by multiplying
+						   the expected catch by prices and summing over groups.
 						   Prices are zero if trip limits have been met.
 
  						   Stored the value in total marginal rent array here as effectively the same thing and
-						   plays the same role in the alternate economics model so rather than duplicate arrays used 
+						   plays the same role in the alternate economics model so rather than duplicate arrays used
 						   the old name here.
 
 						   To do the calculation on a per species basis we need to multiply spatial total catch by:
@@ -1654,26 +1652,26 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 								}
 						/* Create net expected revenue for each choice by subtracting costs from total expected revenue
 						   Note that: Observer costs are included in fixed costs of trip and mgmt_cost_id is the % of
-						   revenue taken as recovered costs of management. 
+						   revenue taken as recovered costs of management.
 						*/
-								tot_marg_rent[nf][ns] *= (1 - bm->SUBFLEET_ECONprms[nf][ns][mgmt_cost_id]); 
-								tot_marg_rent[nf][ns] -= bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id]; 
+								tot_marg_rent[nf][ns] *= (1 - bm->SUBFLEET_ECONprms[nf][ns][mgmt_cost_id]);
+								tot_marg_rent[nf][ns] -= bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id];
 
 								//fprintf(llogfp, "Time: %e, %s (%d) mgmt_cost_correction: %e, fixed_cost: %e\n",
 								//	bm->dayt, bm->fisheryNAME[nf], ns, (1 - bm->SUBFLEET_ECONprms[nf][ns][mgmt_cost_id]), bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id]);
 
-						/* Determine for each potential fishing choice whether the expected 
+						/* Determine for each potential fishing choice whether the expected
 						   profits are high enough to justify the trip. Effort reset to zero for that
-						   box if returns (profit) not expected to be high enough. 
+						   box if returns (profit) not expected to be high enough.
 						*/
-								tolerable_debt = -1.0 * bm->SUBFLEET_ECONprms[nf][ns][tol_debt_id]; 
+								tolerable_debt = -1.0 * bm->SUBFLEET_ECONprms[nf][ns][tol_debt_id];
 								if(tot_marg_rent[nf][ns] < tolerable_debt){
 									bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] = 0;
 									tot_marg_rent[nf][ns] = 0;
 								}
 						/* Calculate expected revenue per unit effort across areas for each fleet.
 						   Store the revenue map in the Effort_hdistrib as it is a draft effort
-						   allocation map. 
+						   allocation map.
 						*/
 								bm->Effort_hdistrib[ij][nf][new_today_effort] = tot_marg_rent[nf][ns] / (bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id] + small);
 								toteffort += bm->Effort_hdistrib[ij][nf][new_today_effort];
@@ -1685,22 +1683,22 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 
 						/* Normalise the effort distribution */
 								bm->Effort_hdistrib[ij][nf][new_today_effort] /= (toteffort + small);
-    
+
 						/* Calculate a score for each area based on expected revenue and spatial closures */
-								bm->Effort_hdistrib[ij][nf][calc_effort] = bm->MPA[ij][nf] 
-									* exp(bm->SUBFLEET_ECONprms[nf][ns][betarev_id] * bm->Effort_hdistrib[ij][nf][new_today_effort]); 
+								bm->Effort_hdistrib[ij][nf][calc_effort] = bm->MPA[ij][nf]
+									* exp(bm->SUBFLEET_ECONprms[nf][ns][betarev_id] * bm->Effort_hdistrib[ij][nf][new_today_effort]);
 								totscore += bm->Effort_hdistrib[ij][nf][calc_effort];
 
-								//fprintf(llogfp,"Time: %e, %s-%d box-%d calceffort: %e, MPA: %e, exprev: %e, betarev: %e, newtodayeffort: %e\n", 
+								//fprintf(llogfp,"Time: %e, %s-%d box-%d calceffort: %e, MPA: %e, exprev: %e, betarev: %e, newtodayeffort: %e\n",
 								//	bm->dayt, bm->fisheryNAME[nf], ns, ij, bm->Effort_hdistrib[ij][nf][calc_effort], bm->MPA[ij][nf], exp(bm->SUBFLEET_ECONprms[nf][ns][betarev_id] * bm->Effort_hdistrib[ij][nf][new_today_effort]), bm->SUBFLEET_ECONprms[nf][ns][betarev_id], bm->Effort_hdistrib[ij][nf][new_today_effort]);
 							}
 						}
-						
+
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
 						/* Calculates probabilities for each location by normalising scores stored in Effort_hdistrib */
 								bm->Effort_hdistrib[ij][nf][calc_effort] /= (totscore + small);
-    
+
 						/* Find maximum and minimum realised probabilities */
 								if( maxprob < bm->Effort_hdistrib[ij][nf][calc_effort])
 									maxprob = bm->Effort_hdistrib[ij][nf][calc_effort];
@@ -1737,15 +1735,15 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 								} else {
 						/* Calculate last draft of location choices bringing in expected profit,
 						   distribution of probabilitis vs minimum threshold and pattern of closed areas
-						*/   
+						*/
 									bm->Effort_hdistrib[ij][nf][calc_effort] *= bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id] * bm->MPA[ij][nf];
 
-									//fprintf(llogfp, "%e %s-%d in %d newcalceffort: %e (expect: %e, MPA: %e)\n", 
+									//fprintf(llogfp, "%e %s-%d in %d newcalceffort: %e (expect: %e, MPA: %e)\n",
 									//	bm->dayt, bm->fisheryNAME[nf], ns, ij, bm->Effort_hdistrib[ij][nf][calc_effort], bm->SpatialBlackBook[nf][ns][bm->MofY][ij][expect_id], bm->MPA[ij][nf]);
 								}
 								totscore += bm->Effort_hdistrib[ij][nf][calc_effort];
 							}
-						}					
+						}
 
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
@@ -1754,14 +1752,14 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						   in proportion to choice scores that total 1 unless no areas are fished
 						*/
 								bm->Effort_hdistrib[ij][nf][calc_effort] /= (totscore + small);
-      
+
 						/* Calculate applied effort as
-						
+
 						   prop_fleet_in_area * fleet_size * prop_time_towing * prob_fleet_not_layover
 
 						   Note all calculations above lead to final proportional distribution, which is
 						   stored in bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id]
-						*/						
+						*/
 								FCpressure = bm->Effort_hdistrib[ij][nf][calc_effort] * bm->SUBFLEET_ECONprms[nf][ns][nboat_id]
 									* prop_tow_time[nf][ns][ij] * ( 1 - bm->SUBFLEET_ECONprms[nf][ns][down_time_id]);
 
@@ -1773,15 +1771,15 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 									fprintf(llogfp,"%e %s-%d final effort-%d: %e (calc_effort: %e, nboat: %e, prop_tow_time: %e, down_time: %e\n",
 										bm->dayt, bm->fisheryNAME[nf], ns, ij, FCpressure, bm->Effort_hdistrib[ij][nf][calc_effort], bm->SUBFLEET_ECONprms[nf][ns][nboat_id], prop_tow_time[nf][ns][ij], bm->SUBFLEET_ECONprms[nf][ns][down_time_id]);
 								}
-								
-								
+
+
 						/* Store realised final overall effort */
 								bm->EffortSchedule[nf][ns][bm->MofY][current_id] += FCpressure;
 							}
 						}
-						
+
 						/* Consolidate allowed catch per fleet so can't land fish above limits */
-						
+
 						if(do_biTAC){
 						/* Consolidation such that don't exceed	bimonthly trip limit - will discard any over catch */
 							for(sp=0; sp<bm->K_num_fished_sp; sp++){
@@ -1796,7 +1794,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 
 									if(do_debug){
 										fprintf(llogfp,"Time: %e, reg: %d, %s on %s totallowedcatch: %e, BiTAC_sp: %e, TotCumBiCatch: %e, RegionalData: %e\n",
-											bm->dayt, regid, bm->fisheryNAME[nf], bm->spNAME[sppid], totallowedcatch, (bm->BiTAC_sp[bm->BiM][regid][sp][now_id] * kg_2_mg / bm->X_CN), bm->TotCumBiCatch[sp][nf], bm->RegionalData[sp][regid][reg_catch_id]); 
+											bm->dayt, regid, bm->fisheryNAME[nf], bm->spNAME[sppid], totallowedcatch, (bm->BiTAC_sp[bm->BiM][regid][sp][now_id] * kg_2_mg / bm->X_CN), bm->TotCumBiCatch[sp][nf], bm->RegionalData[sp][regid][reg_catch_id]);
 									}
 								}
 							}
@@ -1812,7 +1810,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 
 								if(!totcatch){
 									/* No catch taken from any of the regions could be because its before statistics
-									   are stored for the year (i.e. early in first quarter) or there has been a 
+									   are stored for the year (i.e. early in first quarter) or there has been a
 									   closure previously. To reset the calculations try historical catch distribution
 									   instead.
 									*/
@@ -1824,8 +1822,8 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 									}
 								}
 								for(regid=0; regid<bm->K_num_active_reg; regid++){
-									/* In each region find proportion of catch taken by the current fleet 
-									   (summing across all its subfleets) 
+									/* In each region find proportion of catch taken by the current fleet
+									   (summing across all its subfleets)
 									 */
 									regcatch_nf = 0;
 									if(use_history){
@@ -1840,7 +1838,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 													if(do_debug){
 													//if(sppid == FPO_id){
 														fprintf(llogfp,"Time: %e, reg: %d (box: %d), %s-%d on %s in month %d regcatch: %e, SpatialBB: %e, BB: %e)\n",
-															bm->dayt, regid, ij, bm->fisheryNAME[nf], ns, bm->spNAME[sppid], bm->MofY, regcatch_nf, bm->SpatialBlackBook[nf][ns][bm->MofY][ij][hist_id], bm->BlackBook[nf][ns][sp][bm->MofY][hist_id]); 
+															bm->dayt, regid, ij, bm->fisheryNAME[nf], ns, bm->spNAME[sppid], bm->MofY, regcatch_nf, bm->SpatialBlackBook[nf][ns][bm->MofY][ij][hist_id], bm->BlackBook[nf][ns][sp][bm->MofY][hist_id]);
 													}
 												}
 											}
@@ -1852,17 +1850,17 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 										}
 									}
 									regcatch = regcatch_nf / (totcatch + small);
-									
+
 									/* Distribute quota according to "relative need", based on proportion of catch they've taken */
 									max_quota_left = regcatch * quota_left[sp][regid];
-										
+
 									/* Make sure the fishery can't take in more than its share of the remaining quota (in mg) */
 									bm->SP_FISHERYprms[sppid][nf][catch_allowed] = max_quota_left;
 
 									if(do_debug){
 									//if(sppid == FPO_id){
 										fprintf(llogfp,"Time: %e, reg: %d, %s on %s totallowedcatch: %e, max_quota_left: %e (regcatch: %e, quota_left: %e, use_history: %d)\n",
-											bm->dayt, regid, bm->fisheryNAME[nf], bm->spNAME[sppid], bm->SP_FISHERYprms[sppid][nf][catch_allowed], max_quota_left, regcatch, quota_left[sp][regid], use_history); 
+											bm->dayt, regid, bm->fisheryNAME[nf], bm->spNAME[sppid], bm->SP_FISHERYprms[sppid][nf][catch_allowed], max_quota_left, regcatch, quota_left[sp][regid], use_history);
 									}
 								}
 							}
@@ -1892,7 +1890,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						//	bm->dayt, ij, bm->fisheryNAME[nf], ns, bm->MofY, toteffort, bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id]);
 
 					}
-		
+
 					/* Normalise relative effort per subfleet in each box (for use in Allocate_Catch()) */
 					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 						bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id] /= (toteffort + small);
@@ -1901,7 +1899,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							fprintf(llogfp,"Time: %e, ij: %d, %s-%d, mth: %d, bm->SpatialBlackBook[current_id: %e, toteffort: %e\n",
 								bm->dayt, ij, bm->fisheryNAME[nf], ns, bm->MofY, bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id], toteffort);
 						}
-						
+
 						if(bm->MultiPlanEffort){
 							/* Do nothing as current effort updated continuously without discontinutiy */
 						} else {
