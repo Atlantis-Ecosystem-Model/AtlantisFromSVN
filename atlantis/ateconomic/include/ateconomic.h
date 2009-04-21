@@ -1,5 +1,12 @@
-/*
- *   ateconomic.h is a header file for managemment routines in south east ecological models
+/**
+ * \defgroup ateconomic ateconomic
+ *
+ * The economic module of Atlantis
+ *
+ *
+ */
+/**
+ *   ateconomic.h is a header file for management routines in south east ecological models
  *   Author: Beth Fulton
  *   CSIRO Marine Laboratories,  2004
  *
@@ -18,10 +25,6 @@
 
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
 #include <atlantisutil.h>
 
 /***********************************************************************************
@@ -35,8 +38,7 @@ extern FPTYPE ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_t
 extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
 
 /* External parameters */
-
-extern FPTYPE H2Otemp, sec_in_tsz, tot_model_area, X_CN, k_avgcatch, k_varcatch;
+extern FPTYPE H2Otemp, tot_model_area, X_CN, k_avgcatch, k_varcatch;
 
 extern int it_count, waterboundary, flagcatch, flaglbs;
 
@@ -65,6 +67,7 @@ FPTYPE	readEconValue(int localecotest, FILE *infile, int entry_type, char *value
 void	FreeEconParamArrays(MSEBoxModel *bm);
 void	InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp);
 void	readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts);
+void 	freeEconTimeSeries(FisheryTimeSeries **ts);
 
 /* Economic model routines */
 void	Allocate_Catch(MSEBoxModel *bm, FILE *llogfp);
@@ -111,3 +114,7 @@ FILE * initTradesFile(MSEBoxModel *bm);
 
 /* Numerical routines */
 void	quicksort_dir(FPTYPE *x, FPTYPE *bbx, FPTYPE *ccx, int n, int ascendflag);
+
+void allocateEconomicStruct(MSEBoxModel *bm);
+void freeEconomicStruct(MSEBoxModel *bm);
+

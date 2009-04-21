@@ -1,0 +1,32 @@
+/**
+ *	\file The C header file containing the atEconomicStructure definition.
+ *
+ *
+ *
+ *
+ */
+typedef struct {
+	/**
+	 * @name Economic indicators per subfleet output file
+	 */
+	//@{
+	FILE *anneconindfp;
+
+	/* Effort schedule reporting output file*/
+	FILE *efftschedfp;
+
+	/* Realised annual effort schedule output file */
+	FILE *realefftschedfp;
+
+	/* Quota trade reporting output file */
+	FILE *tradefp;
+
+	/* Economic performance measures output file */
+	FILE *anneconfp;
+
+	/* Port Indicies output file*/
+	FILE *annportfp;
+
+}atEconomicStructure;
+
+
