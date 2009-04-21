@@ -1,11 +1,12 @@
 /**************************************************************************//**
 \file
 \brief The code to get variables from EwE to pass to Atlantis
+\ingroup atLink
 
     File:		atlinkimport.c
 	Created:	4/9/2008
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2008
-	Purpose:	C file for pulling EwE variables to format into 
+	Purpose:	C file for pulling EwE variables to format into
 				Atlantis via link server message
     Note:
 
@@ -22,9 +23,6 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
 #include <atlantisutil.h>
 #include <atlink.h>
 #include <atComms.h>
@@ -35,7 +33,7 @@ Routine to unpack EwE array to Atlantis state variables
 */
 
 void UnpackArrays(MSEBoxModel *bm)
-{	
+{
 	int fgIndex, layer=0, b=0, nr=0, nc=0, row=0, col=0, k=0;
 	FPTYPE area=0, totval=0, origval;
 	int cohort, bid;
@@ -52,11 +50,11 @@ void UnpackArrays(MSEBoxModel *bm)
 			*/
 				if(FunctGroupArray[fgIndex].isImported == TRUE){
 					if(FunctGroupArray[fgIndex].groupType == BIOMASS){
-						switch(bm->eweLinkModule->ImportArray[layer].dataType){ 
+						switch(bm->eweLinkModule->ImportArray[layer].dataType){
 							case TYPE_BIOMASS:  /* Create biomass array */
 								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
 									bid = FunctGroupArray[fgIndex].totNTracers[cohort];
-									for(b=0; b<bm->nbox; b++){ 
+									for(b=0; b<bm->nbox; b++){
 										for(nr=0; nr<bm->boxes[b].export->numrows; nr++){
 											for(nc=0; nc<bm->boxes[b].export->numcols; nc++){
 												row = bm->boxes[b].export->rows[nr];
@@ -65,7 +63,7 @@ void UnpackArrays(MSEBoxModel *bm)
 												if(FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
 													bm->boxes[b].epi[bid] = bm->eweLinkModule->ImportArray[layer].values[row][col] * tonnes_2_mg * (area /  bm->eweLinkModule->ExportArray[layer].area[nr][nc]) * per_m2_from_per_km2;
 												} else {
-													if(FunctGroupArray[fgIndex].habitat_type == WC){	
+													if(FunctGroupArray[fgIndex].habitat_type == WC){
 														totval = 0;
 														for(k=0; k<bm->boxes[b].nz; k++){
 															totval += bm->boxes[b].tr[k][bid] * bm->boxes[b].dz[k];
@@ -75,7 +73,7 @@ void UnpackArrays(MSEBoxModel *bm)
 															bm->boxes[b].tr[k][bid] = bm->eweLinkModule->ImportArray[layer].values[row][col] * tonnes_2_mg * (area / bm->eweLinkModule->ExportArray[layer].area[nr][nc]) * per_m2_from_per_km2 * (origval / totval) / bm->boxes[b].dz[k];
 														}
 													}
-													if(FunctGroupArray[fgIndex].habitat_type == SED){	
+													if(FunctGroupArray[fgIndex].habitat_type == SED){
 														totval = 0;
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
 															totval += bm->boxes[b].sm.tr[k][bid] * bm->boxes[b].sm.dz[k];
@@ -107,7 +105,7 @@ void UnpackArrays(MSEBoxModel *bm)
 					}
 				}
 			}
-			
+
 			/* Assuming not importing nutrient or physical properties from EwE as yet - may need to rethink later on */
 
 			break;
@@ -122,7 +120,6 @@ void UnpackArrays(MSEBoxModel *bm)
 	return;
 }
 
-
 /************************************************************************************
 Routine where Atlantis calls EwE and gets state variables from EwE
 */
@@ -132,10 +129,10 @@ int GetArrays(MSEBoxModel *bm)
 	int ans = 0, l=0;
 
 	/* Get data from EwE */
-	for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){ 
+	for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){
 
 		/* Call to EwE */
-		switch(bm->eweLinkModule->ImportArray[l].dataType){ 
+		switch(bm->eweLinkModule->ImportArray[l].dataType){
 			case TYPE_BIOMASS:
 				ans += getBiomass(bm->eweLinkModule->ImportArray[l].parameterName, bm->eweLinkModule->ImportArray[l].values, bm->eweLinkModule->convertPRMS.io_ncol, bm->eweLinkModule->convertPRMS.io_nrow);
 				break;
