@@ -1,5 +1,6 @@
 /**********************************************************************************//**
 \file Functions that are performed annually.
+\ingroup atmanage
 
    File:	atannualmanage.c
    Author:	Beth Fulton
@@ -30,6 +31,10 @@
 			26-05-2008 Bec Gorton
 				Changed all references from bm->VERTind to the tracer arrays associated with
 				each functional group.
+
+			22-04-2009 Bec Gorton
+			Got rid of the bm->SPid array. The isImpacted variable in the FunctGroupArray is not used to determine
+			if a group is impacted by fishing.
 
 ******************************************************************************************/
 
@@ -122,13 +127,14 @@ void Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
  *****************************************************************************/
 void Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp = 0, spid = 0;
+	int sp = 0;
 
 	/* Report catch statistics for current year to date */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		spid = bm->SPid[sp];
-		fprintf(llogfp,"Time: %e, %s catch %e t discards %e t\n",
-			bm->dayt, bm->spNAME[spid], CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne, CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
+		if(FunctGroupArray[sp].isImpacted == TRUE){
+			fprintf(llogfp,"Time: %e, %s catch %e t discards %e t\n",
+					bm->dayt, bm->spNAME[sp], CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne, CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
+		}
 	}
 
 }
@@ -307,6 +313,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		case tier5:		/* Tier 5 - ERA-like analysis only. FIX - Finish (using ecological indicators) */
 			quit("No actual code for this tier yet - %s tier5", bm->spNAME[nid]);
 			break;
+		case tier6:		/* US management system */
+			quit("Beth to finish this code\n");
 		default:
 			quit("No such management tier (%d) currently defined - species %s\n", tier, bm->spNAME[nid]);
 			break;
