@@ -1,11 +1,16 @@
 /************************************************************************************
-
+\ingroup atmanage
    File:	athmindx.c
    Author:	Beth Fulton
    Created:	16/5/2006
    Purpose:	C file for fisheries and management performance measures
    Revisions:
 
+
+	01/12/2008 Bec Gorton
+	Moved the management and fisheries performance measures output file into the
+	atManageModule structure so that it can be correctly closed at the end of the
+	model run.
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -101,6 +106,7 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 		else
 			is_shark = 0;
 
+//TODO: Replace with a simple check of the invert type
 		if(FunctGroupArray[sp].speciesParams[isbiogenhab_id])
 			is_hab = 1;
 		else
@@ -146,6 +152,7 @@ void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp)
 		else
 			is_shark = 0;
 
+//TODO: Replace with a simple check of the invert type
 		if(FunctGroupArray[sp].speciesParams[isbiogenhab_id])
 			is_hab = 1;
 		else
@@ -265,17 +272,17 @@ Routines to report the management and fisheries performance measures.
 
 void Output_Indices(MSEBoxModel *bm)
 {
-	static FILE *annhmindxfp = NULL;
+	//static FILE *annhmindxfp = NULL;
 
 	if( verbose )
 		fprintf(stderr,"Writing annual catch output (instead of puting it in a logfile)\n");
 
 	/* Initialise files if necessary */
-	if( !annhmindxfp )
-		annhmindxfp = initPMeasureFile(bm);
+	if( !bm->atManageModule->annhmindxfp )
+		bm->atManageModule->annhmindxfp = initPMeasureFile(bm);
 
 	/* Write output */
-	writePMeasure(annhmindxfp, bm);
+	writePMeasure(bm->atManageModule->annhmindxfp, bm);
 	return;
 }
 
