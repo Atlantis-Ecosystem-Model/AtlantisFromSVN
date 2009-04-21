@@ -3,7 +3,8 @@ include ../Makefile.inc
 
 OBJECTS = ateconhelp.o  ateconindicator.o ateconomic.o ateconomicsetup.o \
 	ateconresponse.o ateconts.o atquota.o ateconeffort.o \
-	ateconio.o ateconParamIO.o ateconIOCheck.o outputEconomicArrays.o
+	ateconio.o ateconParamIO.o ateconIOCheck.o outputEconomicArrays.o \
+	atEconomicModule.o
 
 SOURCES = $(OBJECTS:.o=.c)
 
