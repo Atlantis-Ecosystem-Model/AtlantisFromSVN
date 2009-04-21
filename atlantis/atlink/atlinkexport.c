@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief The code for Atlantis to call to EwE - and do iniitalisation of params for that
+\ingroup atLink
 
     File:		atlinkexport.c
 	Created:	4/9/2008
@@ -22,9 +23,6 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
 #include <atlantisutil.h>
 #include <atlink.h>
 #include "atComms.h"
@@ -47,7 +45,6 @@ void initialiseLinkModule(MSEBoxModel *bm)
 
 	bm->eweLinkModule->ImportArray = (LinkTransportStruct *)malloc(sizeof(LinkTransportStruct) * bm->eweLinkModule->convertPRMS.ingroup);
 	bm->eweLinkModule->ExportArray = (LinkTransportStruct *)malloc(sizeof(LinkTransportStruct) * bm->eweLinkModule->convertPRMS.outgroup);
-
 
 	for(group=0; group<bm->eweLinkModule->convertPRMS.ingroup; group++){
 		bm->eweLinkModule->ImportArray[group].values = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
