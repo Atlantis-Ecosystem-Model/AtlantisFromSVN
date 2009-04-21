@@ -1,5 +1,5 @@
 /***********************************************************************************//**
-
+\ingroup atmanage
     File:           atfisheriests.c
 
     Created:        Sat Dec 30 12:02:20 EST 1995
@@ -150,8 +150,7 @@ void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts)
 		fts[i].b = -1;
 		tsFree(&fts[i].ts);
 	}
-
-
+    free(fts);
 	return;
 }
 
