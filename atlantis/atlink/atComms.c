@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief The code that establishes the SOAP communication with EwE.
+\ingroup atLink
 
     File:		atComms.c
 	Created:	4/9/2008
