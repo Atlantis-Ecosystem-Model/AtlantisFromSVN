@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for economic models for Atlantis
+\ingroup ateconomic
 
    File:	ateconindicator.c
    Author:	Beth Fulton
@@ -460,8 +461,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	/* Research costs - number of TACs * (1 / tier used) - FIX - anything else needed? */
 	bm->SUBFLEET_ECONprms[nf][ns][res_cost_ind_id] = reswork;
 
-
-	/* Revenue per day */
+	/* Revenue */
 	lease_cost = bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id];
 	revenue = gvp - lease_cost - cost;
 	bm->SUBFLEET_ECONprms[nf][ns][revenue_ind_id] = revenue;
