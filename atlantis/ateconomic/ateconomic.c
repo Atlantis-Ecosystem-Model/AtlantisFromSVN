@@ -1,6 +1,7 @@
 /**************************************************************************//**
  \file
  \brief C file for economic models for Atlantis
+ \ingroup ateconomic
 
    File:	ateconomic.c
    Author:	Beth Fulton
@@ -66,12 +67,12 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Initialise regional cumulative catch */
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-			
+
 			if(!bm->MultiPlanEffort){
 				/* Only do this for Dan Holland code here, all else do it in Update_Vessel_Numbers() */
 				bm->SUBFLEET_ECONprms[nf][ns][lasttot_cash_id] = bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id];
 				bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id] = 0;
-			}					
+			}
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				for(regid=0; regid<bm->K_num_active_reg; regid++){
 					RegCatch[nf][ns][regid][sp] = 0;
@@ -79,13 +80,13 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
-		
+
 
 	return;
 }
 
 /**************************************************************************//**
- *	
+ *
  *	\brief Boxmodel economic routines
  *
  *****************************************************************************/
@@ -102,7 +103,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->dayt > 0)
 		Allocate_Catch(bm, llogfp);
 
-	/** Coarse scale economic decisions 
+	/** Coarse scale economic decisions
 	 Roughly monthly level calculations, some part of quota calulations, but
 	 also seasonal-level effort allocation decisions
 	**/
@@ -124,8 +125,8 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->newmonth && bm->flagday)
 		Monthly_Effort_Schedule(bm, llogfp);
 
-	/** Fine scale economic decisions 
-	 Quota trading happens at this scale, time scale is typically about one week 
+	/** Fine scale economic decisions
+	 Quota trading happens at this scale, time scale is typically about one week
 	**/
 	if(!bm->econweekly){
 		/* If effort allocation has non-weekly update (e.g. as per Dan Holland)
@@ -146,7 +147,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 		Allocate_Final_Effort(bm, llogfp);
 	}
 
-	/* Initialise weekly catch records if necessary - do this after done all other calculations so 
+	/* Initialise weekly catch records if necessary - do this after done all other calculations so
 	  always working with a week of fisheries data in the economics (if did it at the start
 	  would only have one days worth, which throws all the cost calculations out as they're based around
 	  trips, which are typically a week or more
