@@ -1,5 +1,5 @@
 /************************************************************************************
-
+\ingroup atmanage
    File:	atmanage.c
    Author:	Beth Fulton
    Created:	8/8/2004
@@ -24,6 +24,10 @@
 			  14-04-2008 Beth Fulton
 				 Added Kreg check in Visit_Council. Also corrected bim to bm->BiM.
 				 Also moved "Redo regional ratios" into sp loop given it needs sp index.
+
+			  22-04-2009 Bec Gorton
+			  Added the ingroup atmanage doxygen tag and replaced the code that calculated the
+			  currentStockID with a call to getCurrentStockID().
 
 ******************************************************************************************/
 
@@ -52,7 +56,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 		conflict_contrib = 0, active_scale = 0, step1_cpue = 0;
 	int ij = 0, k = 0, sp = 0, catid = 0, nf = 0, flagspeffortmodel = 0, fishery_id = 0, do_debug = 0,
 		trigger_tripped = 0, nid = 0, flagmanage = 0, end_trigger_tripped = 0, diff = 0, relk = 0,
-		new_fish_loc = 0, nstock = 0, sp_stock_type = 0, crunch_id = 0, do_debug_nf = 0;
+		new_fish_loc = 0, nstock = 0, crunch_id = 0, do_debug_nf = 0;
 	int ncells = bm->nbox;
 	FPTYPE  record_period = (bm->t - (bm->tfishout - bm->toutfinc)) + 1;
 
@@ -95,7 +99,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 	/* Find distribution of catch across regions (for regional TAC based management).*/
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		nid = bm->SPid[sp];
-		sp_stock_type = (int)(FunctGroupArray[nid].speciesParams[stockstruct_type_id]);
+
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			for(ij=0; ij<bm->nbox; ij++){
 				if(bm->boxes[ij].type != BOUNDARY){
@@ -111,21 +115,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 								/* No stock structure for invert stocks yet */
 								nstock = 0;
 							} else {
-								switch(sp_stock_type){
-								case horiz_only:
-									nstock = bm->stock_struct[ij][sp] - 1;
-									break;
-								case vert_only:
-									nstock = bm->v_stock_struct[relk][sp] - 1;
-									break;
-								case mixed_stock:
-									nstock = (bm->stock_struct[ij][sp] - 1) +
-										(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
-									break;
-								default:
-									quit("No such stock structure case (%d) defined. Recode\n");
-									break;
-								}
+								nstock = getCurrentStockID(bm, sp, ij, relk);
 							}
 						} else {
 							/* Dan Holland's model where regional management areas needn't match stocks and is
@@ -1226,6 +1216,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 				/* Get speed weighting so can't teleport from one distribution to the next,
 				   based around distance between peaks of old and new distributions
+
 				   Trying to capture steaming time - in crude way admittedly
 				 */
 				FCweight = bm->Speed_boat * bm->dt / (DistPeak[fishery_id] + small);
