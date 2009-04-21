@@ -1,4 +1,13 @@
- #include <stdio.h>
+/**
+ * \brief The functions to check that all of the required economic parameters are
+ * read in from the input files.
+ *	\ingroup ateconomic
+ *
+ *
+ *
+ *
+ */
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
