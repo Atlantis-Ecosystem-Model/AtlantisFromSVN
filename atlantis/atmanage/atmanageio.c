@@ -1,11 +1,15 @@
 /************************************************************************************
-
+\ingroup atmanage
    File:	atmanageio.c
    Author:	Beth Fulton
    Created:	20/7/2006
    Purpose:	C file for fisheries management summary output
    Revisions: 20/7/2006 Created from the write routines once stored in atannualmanage.c file
 
+
+	28/11/2008 Bec Gorton
+	Moved the static files into the manageModule so that they can be freed at the
+	end of the model run.
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -26,31 +30,27 @@ as only called from Annual_Fisheries_Mgmt()
 
 void Report_Annual_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
 {
-    static FILE *anncatchfp = NULL;
-	static FILE *annreccatchfp = NULL;
-	static FILE *anncpffp = NULL;
-	static FILE *anndiscardfp = NULL;
-	static FILE *anneffortfp = NULL;
-	
+
 	if( verbose )
-		fprintf(stderr,"Writing annual catch and effort output (instead of puting it in a logfile)\n");    
-	
+		fprintf(stderr,"Writing annual catch and effort output (instead of puting it in a logfile)\n");
+
 	/* Initialise files if necessary */
-	if( !anncatchfp )
-		anncatchfp = initAnnCatchFile(bm);
-	if( !annreccatchfp )
-		annreccatchfp = initAnnRecCatchFile(bm);
-	if( !anndiscardfp )
-		anndiscardfp = initAnnDiscardFile(bm);
-	if( !anncpffp )
-		anncpffp = initAnnCatchPerFisheryFile(bm);
-	if( !anneffortfp )
-		anneffortfp = initAnnEffortFile(bm);
+	if( !bm->atManageModule->anncatchfp )
+		bm->atManageModule->anncatchfp = initAnnCatchFile(bm);
+	if( !bm->atManageModule->annreccatchfp )
+		bm->atManageModule->annreccatchfp = initAnnRecCatchFile(bm);
+	if( !bm->atManageModule->anndiscardfp )
+		bm->atManageModule->anndiscardfp = initAnnDiscardFile(bm);
+	if( !bm->atManageModule->anncpffp )
+		bm->atManageModule->anncpffp = initAnnCatchPerFisheryFile(bm);
+	if( !bm->atManageModule->anneffortfp )
+		bm->atManageModule->anneffortfp = initAnnEffortFile(bm);
 
 	/* Write output */
-	writeAnnCatch(anncatchfp,anndiscardfp,annreccatchfp,bm,llogfp);
-	writeAnnCatchPerFishery(anncpffp,bm,llogfp);
-	writeAnnEffort(anneffortfp,bm,llogfp);	
+	writeAnnCatch(bm->atManageModule->anncatchfp,bm->atManageModule->anndiscardfp,
+			bm->atManageModule->annreccatchfp,bm,llogfp);
+	writeAnnCatchPerFishery(bm->atManageModule->anncpffp,bm,llogfp);
+	writeAnnEffort(bm->atManageModule->anneffortfp,bm,llogfp);
 
 	return;
 }
@@ -60,17 +60,17 @@ A routine to report the annual TACs set
 */
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp)
 {
-	static FILE *anntacfp = NULL;
+	//static FILE *anntacfp = NULL;
 
 	if( verbose )
-		fprintf(stderr,"Writing annual TACs as output (instead of puting it in a logfile)\n");    
-	
+		fprintf(stderr,"Writing annual TACs as output (instead of puting it in a logfile)\n");
+
 	/* Initialise files if necessary */
-	if( !anntacfp )
-		anntacfp = initAnnTACFile(bm);
+	if( !bm->atManageModule->anntacfp )
+		bm->atManageModule->anntacfp = initAnnTACFile(bm);
 
 	/* Write output */
-	writeAnnTAC(anntacfp,bm);	
+	writeAnnTAC(bm->atManageModule->anntacfp,bm);
 
 	return;
 
@@ -86,18 +86,18 @@ FILE * initAnnCatchFile(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
 	int sp = 0, flag_sp = 0, spid = 0;
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sCatch.txt",bm->startfname);
 	printf("Creating %s\n",fname);
 
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
-	quit("initAnnCatchFile: Can't open %s\n",fname);
-    
+    	quit("initAnnCatchFile: Can't open %s\n",fname);
+
     /** Column definitions **/
     fprintf(fid,"Time ");
-	
+
 	/* Species caught name */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		spid = bm->SPid[sp];
@@ -125,7 +125,7 @@ FILE * initAnnRecCatchFile(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
 	int sp = 0, flag_sp = 0, spid = 0;
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sRecCatch.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -133,10 +133,10 @@ FILE * initAnnRecCatchFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initAnnRecCatchFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time ");
-	
+
 	/* Species caught name */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		spid = bm->SPid[sp];
@@ -156,7 +156,7 @@ FILE * initAnnDiscardFile(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
 	int sp, flag_sp, spid;
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sDiscard.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -164,10 +164,10 @@ FILE * initAnnDiscardFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initAnnDiscardFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time ");
-	
+
 	/* Species caught name */
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 		spid = bm->SPid[sp];
@@ -187,7 +187,7 @@ FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
 	int sp, flag_sp, spid;
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sCatchPerFishery.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -195,10 +195,10 @@ FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initAnnCatchFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time Fishery ");
-	
+
 	/* Species caught name */
 	for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
 		spid = bm->SPid[sp];
@@ -218,7 +218,7 @@ FILE * initAnnEffortFile(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
 	int nf;
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sEffort.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -226,16 +226,16 @@ FILE * initAnnEffortFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initAnnEffortFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time ");
-	
+
 	/* Fisheries name */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		fprintf(fid," %s", bm->fisheryNAME[nf]);
 	}
 	fprintf(fid,"\n");
-    
+
 	/* Return file pointer */
     return(fid);
 }
@@ -246,7 +246,7 @@ FILE * initAnnTACFile(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
 	int sp, flag_sp, spid;
-	
+
 	/** Create filename **/
 	sprintf(fname,"%sTAC.txt",bm->startfname);
 	printf("Creating %s\n",fname);
@@ -254,10 +254,10 @@ FILE * initAnnTACFile(MSEBoxModel *bm)
     /** Create file **/
     if( (fid=fopen(fname,"w")) == NULL )
 	quit("initAnnTACFile: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid,"Time ");
-	
+
 	/* Species caught name */
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		spid = bm->SPid[sp];
@@ -279,7 +279,7 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
     int sp = 0, flag_sp = 0, spid = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write total catch information\n");    
+		fprintf(stderr,"Write total catch information\n");
 
 	/* Write time */
 	fprintf(fid,"%e", bm->dayt);
@@ -332,8 +332,8 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 	FPTYPE catch_2_print = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write catch per fishery information\n");    
-	fprintf(llogfp,"Write catch per fishery information\n");    
+		fprintf(stderr,"Write catch per fishery information\n");
+	fprintf(llogfp,"Write catch per fishery information\n");
 
 	/* Write catch values */
 	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
@@ -363,7 +363,7 @@ void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 	FPTYPE toteffort = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write total effort information\n");    
+		fprintf(stderr,"Write total effort information\n");
 
 	/* Write time */
 	fprintf(fid,"%e", bm->dayt);
@@ -387,7 +387,7 @@ void writeAnnTAC(FILE *fid, MSEBoxModel *bm)
 	FPTYPE totTAC = 0;
 
 	if( verbose > 1)
-		fprintf(stderr,"Write tac information\n");    
+		fprintf(stderr,"Write tac information\n");
 
 	/* Write time */
 	fprintf(fid,"%e", bm->dayt);
@@ -403,7 +403,7 @@ void writeAnnTAC(FILE *fid, MSEBoxModel *bm)
 				in_quota = bm->inQuota[nf][sp];
 				if(!flagrecfish && in_quota){
 					/* Don't include recfishing in quota allocation for now (as often not quota-ed)
-					FIX - may have to change this if recfishing becomes quota allocated group 
+					FIX - may have to change this if recfishing becomes quota allocated group
 					*/
 					/* Convert kg to tonnes */
 					totTAC += bm->TACamt[sp][nf][now_id] / 1000.0;
