@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief C file for running the setup of economic models in Atlantis.
+\ingroup ateconomic
 
     File:		ateconomicsetup.c
 	Created:	27/10/2004
@@ -37,20 +38,12 @@
 #include "ateconParamIO.h"
 
 
-
 void economicPreLoadArrayAllocation(MSEBoxModel *bm);
 void economicPostLoadArrayAllocation(MSEBoxModel *bm);
 
 void setUpInputnames(MSEBoxModel *bm)
 {
-	int i;
 	EconIndicatorInputNames =  (char **)c_alloc2d(15, K_sub_fleet_params);
-
-	for(i = 0; i < K_sub_fleet_params; i++)
-	{
-		//EconIndicatorInputNames[i] = "";
-		sprintf(EconIndicatorInputNames[i], "%s", "");
-	}
 
 	sprintf(EconIndicatorInputNames[nboat_id], "%s", "nboat");
 	sprintf(EconIndicatorInputNames[boat_size_id], "%s", "boat_size");
@@ -89,14 +82,7 @@ void setUpInputnames(MSEBoxModel *bm)
 
 void setUpEntryNames(MSEBoxModel *bm)
 {
-
-	int i;
 	entryInputNames =  (char **)c_alloc2d(15, K_num_entry_indabc);
-
-	for(i = 0; i < K_num_entry_indabc; i++)
-	{
-		sprintf(entryInputNames[i], "%s", "");
-	}
 
 	sprintf(entryInputNames[ecoefft_ind], "%s", "ecoefft");
 	sprintf(entryInputNames[escale_ind], "%s", "escale");
@@ -105,11 +91,6 @@ void setUpEntryNames(MSEBoxModel *bm)
 	sprintf(entryInputNames[eindtype_ind], "%s", "eindtype");
 
 	econInputNames =  (char **)c_alloc2d(15, K_econ_indicators);
-
-	for(i = 0; i < K_econ_indicators; i++)
-	{
-		sprintf(econInputNames[i], "%s", "");
-	}
 
 	sprintf(econInputNames[igvp_id], "%s", "GVP");
 	sprintf(econInputNames[irevland_id], "%s", "RevLand");
@@ -151,6 +132,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 	printf("Initialise economics\n");
 
+	allocateEconomicStruct(bm);
 
 	setUpInputnames(bm);
 	setUpEntryNames(bm);
@@ -164,7 +146,6 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 		return;
 	}
-
 
 
 	/* Build global vectors ******************************************************************
@@ -255,7 +236,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 					quit("How can the species be under quota but not tradeable? There must be a mismatch between TAC_F?? in harvest.prm and OwnQuotaF?? in econ.prm\n");
 				}
 				*/
-				
+
 				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->TACamt[sp][i][now_id] * kg_2_mg / bm->X_CN;;
 				if(bm->SP_FISHERYprms[spp_id][i][catch_allowed] > bm->SP_FISHERYprms[spp_id][i][trip_lim_id])
 					bm->SP_FISHERYprms[spp_id][i][catch_allowed] = bm->SP_FISHERYprms[spp_id][i][trip_lim_id];
@@ -1504,8 +1485,15 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
  *****************************************************************************/
 void freeEconomic(MSEBoxModel *bm)
 {
+	/* These are always allocated */
+
+	c_free2d(entryInputNames);
+	c_free2d(EconIndicatorInputNames);
+	c_free2d(econInputNames);
+
 	if(!bm->flagecon_on){
 		/* Not using economics so skip it */
+		printf("Skip freeing assessment specific arrays\n");
 		return;
 	}
 
@@ -1516,9 +1504,12 @@ void freeEconomic(MSEBoxModel *bm)
 	free1d(ax);
 	i_free1d(best_subfleet);
 	i_free2d(boats_free);
+
+	i_free2d(boats_new);
 	free1d(bx);
 	free1d(cx);
 	free1d(maxTargetCatch);
+	free4d(friendship_netwk);
 	free1d(max_demand);
 	free3d(net_return);
 	free1d(new_effort);
@@ -1532,7 +1523,51 @@ void freeEconomic(MSEBoxModel *bm)
 	i_free1d(tempTarget);
 	free1d(tradeable_quota);
 	free2d(tot_marg_rent);
+	free4d(RegCatch);
+	free2d(tot_cumcatch);
+	free2d(quota_left);
+	free2d(totland);
 
+	printf("Freeing economics arrays\n");
+	d_free5d(bm->BlackBook);
+	free4d(bm->BoxAlloc);
+	free3d(bm->ECON_INDprms);
+	d_free5d(bm->ECONexprice);
+	free4d(bm->EffortSchedule);
+	free4d(bm->MargProfit);
+	free4d(bm->MargRent);
+	free4d(bm->MonthAlloc);
+	free4d(bm->QuotaAlloc);
+	d_free5d(bm->SpatialBlackBook);
+	free4d(bm->SpatialCPUE);
+	i_free3d(bm->SUBFISHERYtarget);
+	free3d(bm->SUBFLEET_ECONprms);
+	i_free2d(bm->Trades);
+
+//	freeEconTimeSeries(&bm->tsGDP);
+	/* Free the bm->tsGDP time series. Tried to call freeEconTimeSeries
+	 * but it dumped core so do it by hand.
+	 */
+	//tsFree(&bm->tsGDP->ts);
+	if (bm->tsGDP->ts.varname != NULL) {
+		int i;
+		for (i = 0; i < bm->tsGDP->ts.nv; ++i) {
+
+			if (bm->tsGDP->ts.varname[i] != NULL)
+				free(bm->tsGDP->ts.varname[i]);
+			if (bm->tsGDP->ts.varunit[i] != NULL)
+				free(bm->tsGDP->ts.varunit[i]);
+
+		}
+		free(bm->tsGDP->ts.varname);
+		free(bm->tsGDP->ts.varunit);
+	}
+
+	dfFree(bm->tsGDP->ts.df);
+	free(bm->tsGDP);
+
+	/* Free the economic structure*/
+	freeEconomicStruct(bm);
 	return;
 }
 
