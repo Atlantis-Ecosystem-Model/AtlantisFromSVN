@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Routines dealing with economic time series for use by numerical models
+\ingroup ateconomic
 
     File:           ateconts.c
 
@@ -128,4 +129,8 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
 	return;
 }
 
+void freeEconTimeSeries(FisheryTimeSeries **ts)
+{
+	tsFisheryTSFree(ts, 1);
+}
 
