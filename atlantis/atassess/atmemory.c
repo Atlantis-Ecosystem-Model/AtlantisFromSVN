@@ -1,17 +1,18 @@
 /**************************************************************************//**
 \file
 \brief Routines for allocation of 5 dimensional arrays of various types
+\ingroup atassess
 
     File:           atmemory.c
-    
+
     Created:        8/8/2004
-    
+
     Author:         Beth Fulton
                     CSIRO Division of Marine Research
-    
+
     Purpose:        Routines for allocation of 5
 	                dimensional arrays of various types
-    
+
     Revisions:      8/8/2004 Created from southeast memory.c
 
 **************************************************************/
