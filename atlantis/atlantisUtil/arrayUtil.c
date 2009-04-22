@@ -1,3 +1,15 @@
+/**
+ * \file
+ * \brief Array utility functions. These functions output, initialise and allocate
+ * arrays.
+ *
+ * \ingroup atUtil
+ *
+ *
+ *	Revisions:
+ *	Changed the fprintf statements to use 20 dp precision.
+ *
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
@@ -7,17 +19,13 @@
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
 
-
-
-
-
 void output1DArray(FILE *fp, FPTYPE *array, int dim1, char *name)
 {
 	int param;
 
 	for(param = 0; param < dim1; param++)
 	{
-		fprintf(fp, "%s %d %.10e\n",
+		fprintf(fp, "%s %d %.15e\n",
 			name,
 			param,
 			array[param]);
@@ -44,7 +52,7 @@ void output2DArray(FILE *fp, FPTYPE **array, int dim1, int dim2, char *name)
 	for(i=0; i<dim2; i++){
 		for(param = 0; param < dim1; param++)
 		{
-			fprintf(fp, "%s %d %d %.10e\n",
+			fprintf(fp, "%s %d %d %.15e\n",
 
 				name,
 				i,
@@ -79,7 +87,7 @@ void output3DArray(FILE *fp, FPTYPE ***array, int dim1, int dim2, int dim3, char
 		for(i=0; i<dim2; i++){
 			for(param = 0; param < dim1; param++)
 			{
-				fprintf(fp, "%s %d %d %d %.10e\n",
+				fprintf(fp, "%s %d %d %d %.15e\n",
 					name,
 					index,
 					i,
@@ -119,7 +127,7 @@ void output4DArray(FILE *fp, FPTYPE ****array, int dim1, int dim2, int dim3, int
 			for(i=0; i<dim2; i++){
 				for(param = 0; param < dim1; param++)
 				{
-					fprintf(fp, "%s %d %d %d %d %.10e\n",
+					fprintf(fp, "%s %d %d %d %d %.15e\n",
 						name,
 						j,
 						index,
@@ -144,7 +152,7 @@ void output5DArray(FILE *fp, FPTYPE *****array, int dim1, int dim2, int dim3, in
 			for(i=0; i<dim2; i++){
 				for(param = 0; param < dim1; param++)
 				{
-					fprintf(fp, "%s %d %d %d %d %d %.10e\n",
+					fprintf(fp, "%s %d %d %d %d %d %.15e\n",
 						name,
 						h,
 						j,
