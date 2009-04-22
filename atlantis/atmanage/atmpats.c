@@ -1,4 +1,5 @@
-/************************************************************************************
+/**********************************************************************************//**
+ * \ingroup atmanage
     File:		atmanagesetup.c
 	Created:	8/8/2004
 	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
@@ -82,8 +83,8 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 		for(b=0; b<bm->nbox; b++){
 			/* Zoning for each box per fishery */
 			bm->MPA[b][fisheryIndex] = values[b];
-			if(values[b] > 0)
-				warn("MAP value for %s in box %d > 1.0 (this is ok if *fishing the line*, but otherwise may want to reset <= 1.0)\n", getFisheryName(bm, fisheryIndex), b);
+			if(values[b] > 1.0)
+				warn("MPA value for %s in box %d > 1.0 (this is ok if *fishing the line*, but otherwise may want to reset <= 1.0)\n", getFisheryName(bm, fisheryIndex), b);
 		}
 		free(values);
 	}
