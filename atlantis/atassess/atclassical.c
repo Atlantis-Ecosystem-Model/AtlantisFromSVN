@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Routine to calculate classical assessment models
+\ingroup atassess
 
     File:           atclassical.c
 
@@ -29,6 +30,9 @@
 					regression routines LinearRegression() and RegressionFunkVal().
 
 					16/8/2005 Put in default case for all switch statements
+
+					27-01-2009 Bec gorton
+					Moved the vertebrate clearance and growth values into the processProps structure.
 
 *********************************************************************/
 
@@ -911,6 +915,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 		min_remain = 0, maxnc = 0, max_remain = 0, thisai = 0, oldest_age = 0,
 		youngest_age = 0, testai = 0, all_done = 0, pred = 0, counter = 0;
 
+	FPTYPE  numsec = 86400.0;		/* number of seconds in a day */
 	FPTYPE Balpha = bm->NAssess[sp][est_balpha_id];
 	FPTYPE Bbeta = bm->NAssess[sp][est_bbeta_id];
 	FPTYPE KWSR_sp = FunctGroupArray[sp].speciesParams[KWSR_id];
@@ -1035,14 +1040,6 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 			calcM = (1.0 / yrs_included) * (log(start_N / (start_N - totDead_N + small)));
 			calcF = calcZ - calcM;
 
-            if(sp == FPO_id){
-                printf("start_N = %e\n",start_N);
-                printf("calcM = %e\n", calcM);
-                printf("totDead_N = %e\n", totDead_N);
-
-
-            }
-
 		} else {
 			/* All else fails use perfect knowledge */
 			fprintf(ofp,"Time: %e, had to cheat for %s M estimation\n",	bm->dayt, bm->spNAME[sp]);
@@ -1063,7 +1060,9 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 					/* Predation mortality */
 					E1_sp = FunctGroupArray[pred].speciesParams[E1_id];
 					step1 = bm->pSPVERTeat[pred][sp][adult_id][adult_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
-					clear = bm->C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->mum_spVERT[sp][nagemat]);
+				//	clear = bm->C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->mum_spVERT[sp][nagemat]);
+					/* Don't worry about the numsec in the later part of the equation as they will cancel out */
+					clear = FunctGroupArray[sp].processProps[nagemat].SP_C * numsec / (1.0 + step1 * E1_sp * FunctGroupArray[sp].processProps[nagemat].SP_C / FunctGroupArray[sp].processProps[nagemat].mum);
 					calcE += clear * step1;
 				}
 			}
