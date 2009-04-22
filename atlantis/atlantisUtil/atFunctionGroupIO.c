@@ -44,6 +44,10 @@
  * 			Changed the size of the cohortSpeciesParams for AGE_STRUCTURED groups from 1 to 2 to allow
  * 			for storage of the adult and juv linear and quatratic mortality values.
  *
+ *			02-20-2009 Bec Gorton
+ *			Fixed a bug in the new code that sets the functional group isOncePerDT value. This was being
+ *			set the wrong way around. Also removed a heap of commented out code.
+ *
  *			22-04-2009 Bec Gorton
  *			Added the isSiliconDependant functional group variable. This is currently used by PL and MB
  *			to track the groups silicon tracer.

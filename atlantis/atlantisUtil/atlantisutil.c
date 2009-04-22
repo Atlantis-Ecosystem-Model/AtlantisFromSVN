@@ -45,10 +45,28 @@ bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id, bm->K_num_cohorts, b
 bm->pSPageeat = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 This means this array can be referenced by the groupCode instead of the AGE_PREY_id values.
 
+	02-02-2009 Bec Gorton
+	Moved the freeing of the economic arrays in the bm structure into the freeEconomic
+					function in this file instead of them being freed in the shutdownmodel function. This
+					means that we can check to see if the economic module is on - if not these
+					arrays should not be freed.
+					Also added checks before calling freeassess and freeeconomic so these are
+					only called if these modules are on in the model.
+
+					02-04-2009 Bec Gorton
+					Moved the function call that frees up the box geometry to after the call
+					that frees up the eoclogy structure. The ecology structure now needs to
+					free up the home range memory allocated in setupHomeRanges. A new function
+					has been added to atbiolsetup.c that will free this up. This needs to be
+					called before the code to free up the boxes.
+	
+	
 	22-04-2009 Bec Gorton
 	Removed the bm->fisheryParamNAME and SP_FISHERYprmsName arrays.
 	Moved all the IO related functions to atIOUtil.c
  *********************************************************************/
+                    
+*********************************************************************/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -971,6 +989,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->calcMnumPerPred = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->calcFnum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
 	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
+	bm->calcNstartPerPred = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 
 	bm->Catch =  AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
 	bm->CatchQueue =  AllocInit4DArrayDouble(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
@@ -1359,12 +1378,13 @@ void modelshutdown(MSEBoxModel *bm)
 	/* Free fishery arrays  */
 	printf("Freeing fisheries arrays\n");
 
-	free2d(bm->calcMnum);
-	free3d(bm->calcMnumPerPred);
-	free2d(bm->calcFnum);
-	free2d(bm->calcNstart);
-	free2d(bm->FISHERYprms);
 
+	d_free2d(bm->calcMnum);
+	d_free3d(bm->calcMnumPerPred);
+	d_free2d(bm->calcFnum);
+	d_free2d(bm->calcNstart);
+	d_free2d(bm->calcNstartPerPred);
+	d_free2d(bm->FISHERYprms);
 	i_free2d(bm->FISHERYtarget);
 
 	free3d(bm->SP_FISHERYprms);
