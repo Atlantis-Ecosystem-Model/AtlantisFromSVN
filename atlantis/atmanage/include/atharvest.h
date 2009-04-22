@@ -7,7 +7,12 @@
  *
  *				16/8/2004 Cut back to include only those integers and FPTYPEs actually
  *                 used in atharvest.c
+ *
+ *
+ *              22-04-2009 Bec Gorton
+ *              Removed the sec_in_tsz variable.
  */
+
 
 /***********************************************************************************
 Modelling variables for control of processes within the model
@@ -20,8 +25,7 @@ extern FPTYPE ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, *
 	***EFFORTchange, ***Pchange, ***MPAchange, ***SWEPTchange, **FC_hdistrib, **effort_scale,
 	***selectivity, ***Effort_hdistrib,***CAPchange,**origEffort_vdistrib;
 
-
-extern FPTYPE H2Otemp, sec_in_tsz, tot_model_area;
+extern FPTYPE H2Otemp, tot_model_area;
 extern  FPTYPE   wcLayerThick, smLayerThick;
 
 /*************************************************************************************
