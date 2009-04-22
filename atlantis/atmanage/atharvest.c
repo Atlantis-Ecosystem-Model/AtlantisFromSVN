@@ -52,6 +52,9 @@
 			  when the totCumCatch was being summed k=5 was being used. I have added a loop to
 			  sum over the wc layers.
 
+			  02-02-2009 Bec Gorton
+			  Fixed a fprintf statement in Fishing_and_Bycatch that was generating a warning.
+
 ***************************************************************************************/
 
 /*  Open library routines */

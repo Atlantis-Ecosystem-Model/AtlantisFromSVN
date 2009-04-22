@@ -1136,7 +1136,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     for ( sp=0; sp<bm->K_num_vert_sp; sp++ )
     {
         li_a = FunctGroupArray[sp].speciesParams[li_a_id];
-        li_b = 1.0 / ( FunctGroupArray[sp].speciesParams[li_b_id] + small );
+        li_b = 1.0 / ( FunctGroupArray[sp].speciesParams[li_b_id] + small_num );
         age50 = bm->K_num_cohorts-1;
         age95 = bm->K_num_cohorts-1;
         age_mat = ( int ) ( FunctGroupArray[sp].speciesParams[age_mat_id] );
@@ -2579,7 +2579,8 @@ void freeFishery ( MSEBoxModel *bm )
     free3d ( SWEPTchange );
     free4d ( TACchange );
     i_free1d ( checkedbox );
-
+	c_free2d(fisheryPrmStrings);
+    d_free2d(bm->TripCatch);
     free2d ( FC_case );
 
     /** Free the fisheries time series memory */

@@ -1201,15 +1201,16 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 				/** Relic code of some original steps involved - now use compound step calculated in CalcPortContrib
 				tempFCpressure *= bm->Effort_hdistrib[ij][fishery_id][bm->QofY];
-				tempFCpressure = (bm->TempCPUE[ij][fishery_id]/(bm->totCPUE[fishery_id] + small)) * bm->totOldEffort[fishery_id] * active_scale;
-				FCweight = bm->PortContrib[ij][fishery_id] / (bm->totPortContrib[fishery_id][simple_id] + small);
+				tempFCpressure = (bm->TempCPUE[ij][fishery_id]/(bm->totCPUE[fishery_id] + small_num)) * bm->totOldEffort[fishery_id] * active_scale;
+				FCweight = bm->PortContrib[ij][fishery_id] / (bm->totPortContrib[fishery_id][simple_id] + small_num);
 				**/
 
 				/* Get relative port and CPUE contributions */
-				port_bit = bm->PortContrib[ij][fishery_id] / (bm->totPortContrib[fishery_id][simple_id] + small);
-				cpue_bit = bm->TempCPUE[ij][fishery_id] / (bm->totCPUE[fishery_id] + small);
+				port_bit = bm->PortContrib[ij][fishery_id] / (bm->totPortContrib[fishery_id][simple_id] + small_num);
+				cpue_bit = bm->TempCPUE[ij][fishery_id] / (bm->totCPUE[fishery_id] + small_num);
 
 				CPUE_and_port = port_bit * cpue_bit;
+
 
 				/* Calculate new potential effort distribution */
 				tempFCpressure = (CPUE_and_port / (bm->totPortContrib[fishery_id][compound_id] + small)) * bm->totOldEffort[fishery_id];
@@ -1225,7 +1226,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 				/* Take distance based weights and use these to interpolate from the old to the new effort allocations */
 				FCpressure = FCweight * (tempFCpressure - bm->OldEffort[ij][fishery_id]) + bm->OldEffort[ij][fishery_id];
-
+			
 				/* Multiply by active_scale so that get it in terms of whole days as will rescale to dt level later */
 				FCpressure *= active_scale;
 
@@ -1264,7 +1265,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 				}
 				if(do_debug){
 					fprintf(llogfp, "time: %e, %s %d FCpressure: %e, scalar: %e, FCweight: %e, tempFCpressure: %e, bm->OldEffort: %e, grow_effort: %e, CPUE_and_port: %e, totPortContrib: %e, totOldEffort: %e, active_scale: %e\n",
-						bm->dayt, bm->fisheryNAME[fishery_id], ij, FCpressure, (grow_effort * port_bit * cpue_bit / (bm->totPortContrib[fishery_id][compound_id] + small)), FCweight, tempFCpressure, bm->OldEffort[ij][fishery_id], grow_effort, CPUE_and_port, bm->totPortContrib[fishery_id][compound_id], bm->totOldEffort[fishery_id], active_scale);
+						bm->dayt, bm->fisheryNAME[fishery_id], ij, FCpressure, (grow_effort * port_bit * cpue_bit / (bm->totPortContrib[fishery_id][compound_id] + small_num)), FCweight, tempFCpressure, bm->OldEffort[ij][fishery_id], grow_effort, CPUE_and_port, bm->totPortContrib[fishery_id][compound_id], bm->totOldEffort[fishery_id], active_scale);
 				}
 			}
 		}
@@ -1362,7 +1363,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 				adjacent_to_effort = 0;
 				for(chkbox=0; chkbox<bm->boxes[ij].nconn; chkbox++){
 					nb = bm->boxes[ij].ibox[chkbox];
-					if((bm->OldCumEffort[fishery_id][nb] / (bm->TotOldCumEffort[fishery_id] + small)) > bm->explore_thresh_effort){
+					if((bm->OldCumEffort[fishery_id][nb] / (bm->TotOldCumEffort[fishery_id] + small_num)) > bm->explore_thresh_effort){
 						adjacent_to_effort = 1;
 					}
 				}
@@ -1769,8 +1770,8 @@ void CalcPortContrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FIL
 		peak_effort = 0;
 		peak_cpue_port = 0;
 		for(ij=0; ij<bm->nbox; ij++){
-			port_bit = bm->PortContrib[ij][fishery_id] / (bm->totPortContrib[fishery_id][simple_id] + small);
-			cpue_bit = bm->TempCPUE[ij][fishery_id] / (bm->totCPUE[fishery_id] + small);
+			port_bit = bm->PortContrib[ij][fishery_id] / (bm->totPortContrib[fishery_id][simple_id] + small_num);
+			cpue_bit = bm->TempCPUE[ij][fishery_id] / (bm->totCPUE[fishery_id] + small_num);
 			CPUE_and_port += (port_bit * cpue_bit);
 
 			/* Find peak sites - for distance calculation */

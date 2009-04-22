@@ -278,6 +278,12 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
 			// Get the next token.
 			valueStr = strtok ( NULL, seps );
 
+			if(valueStr == NULL){
+				fprintf(stderr, "ERROR: Reading in the fishery parameters. You must specify the number of values to be read in. Atlantis was trying to read in %s\n", varStr);
+				fprintf(stderr, "Parameters format must be \n parameter_name N\n Then a line containing a value for each fishery.\n");
+				quit("");
+			}
+
 			// Get a temp copy to stuff around with.
 			strcpy ( tempStr, varStr );
 
