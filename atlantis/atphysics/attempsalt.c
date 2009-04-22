@@ -11,7 +11,8 @@
 
     Arguments:
 
-    Revisions:
+    Revisions:		22/04/2009 Bec Gorton
+					Added code to free the array and value arrays in the get_temp function.
 
 *********************************************************************/
 
@@ -247,6 +248,10 @@ void get_salt(MSEBoxModel *bm)
 			bm->checkedalready[i][j] = 0;
 		}
 	}
+
+	 free3dInput(array);
+	 free1dInput(value);
+
 }
 
 /* Routine to open a hydrodynamic input file and check
