@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Convert biology input files.
+\ingroup atFileConvert
 
 	Revisions:
 
@@ -16,6 +17,9 @@
 
 	05-11-2008 Bec Gorton
 	Added the KDEP, KLP and KUP species parameters. These values are now read in for each functional group.
+
+	22-04-2009 Bec Gorton
+	Added the FLAG_AGE_STRUCTURED_PREY species param.
 ******************************************************************************/
 /*  Open library routines */
 #include <stdio.h>
@@ -33,7 +37,7 @@
 
 int ecolConvertParamIndex  = 0;
 
-int numEcologyParams = 99;
+int numEcologyParams = 100;
 FileConvertRegExStruct *EcologyConvertArray;
 
 void ecol_convertSetup(void)
@@ -74,7 +78,7 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KDENR",					"^KDENR_([FSRW]|PIN)");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_REC_STOCK",				"^recSTOCK_");
 
-	//Species parameters
+	// Species parameters
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FUNCTIONAL",				"^flag(j[A-Z]{3}|[A-Z]{2,3})$");
     at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PREFERRED_LOCATION_TREND",		"^flagdem");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PLANKTIVORE",				"^flagplankfish");
@@ -163,6 +167,8 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SPEED",					"^Speed_"); //69
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDL",					"^FDGDL_"); //70
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDR",					"^FDGDR_"); //71
+
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_AGE_STRUCTURED_PREY",		"^age_structured_prey_"); //71
 
 }
 
