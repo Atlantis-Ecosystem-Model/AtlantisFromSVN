@@ -1,3 +1,11 @@
+/**
+ * \defgroup atassess atassess
+ *
+ * The assessment module of Atlantis
+ *
+ *
+ */
+
 /*********************************************************************
 
     File:           atsample.h
@@ -47,13 +55,14 @@
 					16/04/2008 Bec Gorton
  					Removed the tracers from this file and moved them into atTracer.h
 
+ 					22-04-2009 Bec Gorton
+
+ 					Added the definitions of the functions dealing with the allocation and freeing
+ 					of the atAssessModule. Also removed old commented out variable definitions.
+
 *********************************************************************/
 #include <atTracer.h>
 #include <atlantisboxmodel.h>
-
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
 #include <atlantisutil.h>
 
 #define alpha 1.0
@@ -68,6 +77,9 @@ Global variables
 extern int verbose;
 
 extern FPTYPE ***initVERTinfo;
+
+
+
 
 
 /********************************************************************/
@@ -96,80 +108,9 @@ extern FPTYPE *DiscardFate;
 extern FPTYPE *limaxi;
 extern FPTYPE **lwprm;
 
-//extern FPTYPE *pZSi;
-//extern FPTYPE *pZMi;
-//extern FPTYPE *pZLi;
-//extern FPTYPE *pZGi;
-//extern FPTYPE *pCEPi;
-//extern FPTYPE *pPWNi;
-//extern FPTYPE *pBOi;
-//extern FPTYPE *pBDi;
-//extern FPTYPE *pBCi;
-//extern FPTYPE *pBFSi;
-//extern FPTYPE *pBFFi;
-//extern FPTYPE *pBFDi;
-//extern FPTYPE *pBMSi;
-//extern FPTYPE *pBMLi;
-//extern FPTYPE *pBMDi;
-//extern FPTYPE *pBGi;
-//extern FPTYPE *pFPLi;
-//extern FPTYPE *pFPSi;
-//extern FPTYPE *pFVDji;
-//extern FPTYPE *pFVDai;
-//extern FPTYPE *pFVSji;
-//extern FPTYPE *pFVSai;
-//extern FPTYPE *pFVTji;
-//extern FPTYPE *pFVTai;
-//extern FPTYPE *pFVOji;
-//extern FPTYPE *pFVOai;
-//extern FPTYPE *pFVBji;
-//extern FPTYPE *pFVBai;
-//extern FPTYPE *pFMMji;
-//extern FPTYPE *pFMMai;
-//extern FPTYPE *pFMNji;
-//extern FPTYPE *pFMNai;
-//extern FPTYPE *pFBPji;
-//extern FPTYPE *pFBPai;
-//extern FPTYPE *pFDDji;
-//extern FPTYPE *pFDDai;
-//extern FPTYPE *pFDSji;
-//extern FPTYPE *pFDSai;
-//extern FPTYPE *pFDBji;
-//extern FPTYPE *pFDBai;
-//extern FPTYPE *pFDCji;
-//extern FPTYPE *pFDCai;
-//extern FPTYPE *pFDOji;
-//extern FPTYPE *pFDOai;
-//extern FPTYPE *pFDEji;
-//extern FPTYPE *pFDEai;
-//extern FPTYPE *pFDFji;
-//extern FPTYPE *pFDFai;
-//extern FPTYPE *pSHBji;
-//extern FPTYPE *pSHBai;
-//extern FPTYPE *pSHDji;
-//extern FPTYPE *pSHDai;
-//extern FPTYPE *pSHPji;
-//extern FPTYPE *pSHPai;
-//extern FPTYPE *pSHRji;
-//extern FPTYPE *pSHRai;
-//extern FPTYPE *pSSKji;
-//extern FPTYPE *pSSKai;
-//extern FPTYPE *pSBji;
-//extern FPTYPE *pSBai;
-//extern FPTYPE *pSPji;
-//extern FPTYPE *pSPai;
-//extern FPTYPE *pREPji;
-//extern FPTYPE *pREPai;
-//extern FPTYPE *pPINji;
-//extern FPTYPE *pPINai;
-//extern FPTYPE *pWDGji;
-//extern FPTYPE *pWDGai;
-//extern FPTYPE *pWHTji;
-//extern FPTYPE *pWHTai;
-//extern FPTYPE *pWHBi;
-
 extern FPTYPE **qprm;
 extern FPTYPE *Rmax;
+
 
 /* Data storage arrays */
 extern FPTYPE *samplearea;
@@ -571,3 +512,6 @@ FPTYPE	******d_alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
 void	d_free5d(FPTYPE *****ppppp);
 void	d_free6d(FPTYPE ******pppppp);
 
+/* Functions to deal with the allocation and freeing of the atAssessStructure */
+void allocateAssessStruct(MSEBoxModel *bm);
+void freeAssessStruct(MSEBoxModel *bm);
