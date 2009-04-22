@@ -3,11 +3,14 @@ include ../Makefile.inc
 
 OBJECTS = atlantismain.o
 
+#LIBS +=  -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage \
+#	-latphysics -latlantisutil  -lsjwlib  -latfileconvert -latConvertAtlantis \
+#	-lnetcdf -latlink $(shell pkg-config --libs libcsoap)-lnanohttp -lm -lgcov
+
 LIBS +=  -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage \
 	-latphysics -latlantisutil  -lsjwlib  -latfileconvert -latConvertAtlantis \
-	-lnetcdf -latlink -lcsoap -lnanohttp -lm -lgcov
-
-
+	-lnetcdf -latlink $(shell pkg-config --libs libcsoap) -lnanohttp -lproj -lm 
+	
 DEPLIBS = ../atassess/libatassess.a ../atphysics/libatphysics.a \
 	../atecology/libatecology.a ../ateconomic/libateconomic.a \
 	../atmanage/libatmanage.a  ../atFileConvert/libatfileconvert.a ../ConvertAtlantis/libatConvertAtlantis.a \
@@ -28,3 +31,4 @@ atlantis-ef: atlantismain.o unix.o $(DEPLIBS)
 
 clean:
 	rm -f *.o *.a
+	rm atlantis
