@@ -1,13 +1,14 @@
 /**************************************************************************//**
 \file
 \brief Routine to calculate network based indices
+\ingroup atassess
 
     File:           atnetwork.c
-    
+
     Created:        20/12/2003
-    
+
     Author:         Beth Fulton
-    
+
     Purpose:        Routine to calculate network based indices. Much of	the code is adapted
 					from Villy Christensen's Ecopath with Ecosim visual basic code
 					Modified from general bay version of sampling model
@@ -15,7 +16,7 @@
     Arguments:      bm - Pointer to box model.
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 Created from southeast network.c
 
 					11/9/2004 Removed Ecopath routines
@@ -26,7 +27,7 @@
 					22/10/2004 Replaced K_num_tot with K_num_tot_assess
 
 					16/8/2005 Put in default case for all switch statements
-					
+
 
 *********************************************************************/
 
@@ -40,11 +41,11 @@ void CalcNetworkInfo(MSEBoxModel *bm, int z, int id)
 /* This calculates the network information for use by network indices
 Assumes no immigration, emigration for all groups despite the fact fish move around
 and plankton are advected as the production, consumption etc estimates come from within
-the main biological calculations in Atlantis and the advection etc terms aren't recorded there.		
+the main biological calculations in Atlantis and the advection etc terms aren't recorded there.
 */
 {
 	int j = 0, k = 0, sp = 0;
-	FPTYPE  eatsum = 0, exsum = 0, imsum = 0, prodsum = 0, biomsum = 0, respsum = 0, 
+	FPTYPE  eatsum = 0, exsum = 0, imsum = 0, prodsum = 0, biomsum = 0, respsum = 0,
 		u = 0, pcalc = 0, ge = 0, aprop = 0, afprop = 0;
 
 	for(j=0; j<K_netwk_properties; j++)
@@ -63,12 +64,12 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 	for(j=0; j<bm->K_num_tot_assess; j++){
 		if(z != bm->nfzones){
 			sp = SPpreyid[j];
-			
+
 			switch(j)
 				{
-				case PLinv_id:  
-				case DFinv_id:  
-				case PSinv_id:  
+				case PLinv_id:
+				case DFinv_id:
+				case PSinv_id:
 				case MBpred_id:  /* Phytoplankton and Microphytobenthos */
 					eatnetwk[j+1][z] = 0;
 					prodnetwk[j+1][z] = sampleprod[sp][z][id];
@@ -90,7 +91,7 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 					biomnetwk[j+1][z] = samplebiom[sp][z][id];
 					exportnetwk[j+1][z] = 0;
 					importnetwk[j+1][z] = 0.0;
-					break;	
+					break;
 				case CEPinv_id:
 				case PWNinv_id:
 				case BDpred_id:
@@ -113,7 +114,7 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 					sp = SPAguildid[j] - CEPguild_id;
 					exportnetwk[j+1][z] = invstockinfo[fcatch_id][sp][z][id] / (zonearea[z] + TINY);
 					importnetwk[j+1][z] = 0.0;
-					break;	
+					break;
 				case MApred_id:
 				case SGpred_id:  /* Macrophytes */
 					eatnetwk[j+1][z] = 0;
@@ -270,9 +271,9 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 			/* For ECOPATH calculation purposes, make sure there is an entry
 			for each group in each zone. Where a group is missing set the
 			biomass to minpool and the production etc estimates to the level
-			matching the average per biomass unit from the areas with the 
-			group present. Assume no export or import for these "missing" 
-			groups in the zone they're missing from */		
+			matching the average per biomass unit from the areas with the
+			group present. Assume no export or import for these "missing"
+			groups in the zone they're missing from */
 			for(k=0; k<bm->nfzones; k++){
 				if(!biomnetwk[j+1][k]){
 					biomnetwk[j+1][k] = minpool;
@@ -295,7 +296,7 @@ void CalcTotalPP(MSEBoxModel *bm, int z)
 {
 	int i = 0;
     FPTYPE totPP = 0;
-    
+
 	for(i=0; i<bm->K_num_live+1; i++)
         if(!CON[i])
 			totPP += prodnetwk[i][z];
