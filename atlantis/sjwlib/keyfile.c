@@ -18,8 +18,6 @@
 		    Permit parameters to be independent of case.
     $Id$
 
-
-    $Id$
 */
 
 #include <ctype.h>
