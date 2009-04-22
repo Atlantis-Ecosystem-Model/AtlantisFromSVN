@@ -1,3 +1,10 @@
+/**
+ * \defgroup atmanage atmanage
+ *
+ * The management module of Atlantis
+ *
+ *
+ */
 /*
  *   atmanage.h is a header file for managemment routines in south east ecological models
  *   Author: Beth Fulton
@@ -38,9 +45,6 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atTracer.h>
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
 #include <atlantisutil.h>
 
 /***********************************************************************************
@@ -57,8 +61,7 @@ extern FPTYPE ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange
 	**FC_case, *DistPeak;
 
 /* External parameters */
-
-extern FPTYPE H2Otemp, sec_in_tsz, tot_model_area;
+extern FPTYPE H2Otemp, tot_model_area;
 
 extern int it_count, waterboundary;
 
@@ -140,3 +143,7 @@ FILE * initAnnEffortFile(MSEBoxModel *bm);
 FILE * initAnnRecCatchFile(MSEBoxModel *bm);
 FILE * initAnnTACFile(MSEBoxModel *bm);
 FILE * initPMeasureFile(MSEBoxModel *bm);
+
+/* Functions to deal with allocated and freeing the management module data structure */
+void allocateManageStruct(MSEBoxModel *bm);
+void freeManageStruct(MSEBoxModel *bm);
