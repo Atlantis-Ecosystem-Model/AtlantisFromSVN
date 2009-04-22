@@ -15,13 +15,13 @@
 
     $Id$
 
+
 */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include "sjwlib.h"
 #include <string.h>
-
 
 int checkMemory = 0;
 
@@ -462,8 +462,8 @@ d_free3d(double ***ppp)
 	double *p;
 
 	if(checkMemory){
-        if( ppp == NULL )
-        	quit("free3d: attempt to free NULL pointer\n");
+		if( ppp == NULL )
+			quit("free3d: attempt to free NULL pointer\n");
 	}
 	/* extract pointer to main storage */
 	p = ppp[0][0];
@@ -672,6 +672,7 @@ f_free2d(float **pp)
         if( pp == NULL )
         	quit("free2d: attempt to free NULL pointer\n");
 	}
+
 	/* extract pointer to main storage */
 	p = pp[0];
 	/* free row pointer space */
@@ -1327,6 +1328,7 @@ i_free4d(int ****pppp)
 		if( p == NULL )
 			quit("free3d: attempt to free NULL pointer\n");
 	}
+
 	free((void *)p);
 }
 
@@ -1408,17 +1410,20 @@ void
 s_free2d(short int **pp)
 {
 	short *p;
-
+	if(checkMemory){
         if( pp == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+        	quit("free2d: attempt to free NULL pointer\n");
+	}
 	/* extract pointer to main storage */
 	p = pp[0];
 	/* free row pointer space */
 	free((void *)pp);
 
 	/* free main storage */
-	if( p == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( p == NULL )
+			quit("free2d: attempt to free NULL pointer\n");
+	}
 	free((void *)p);
 }
 
@@ -1671,17 +1676,20 @@ void
 c_free2d(char **pp)
 {
 	char *p;
-
+	if(checkMemory){
         if( pp == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+        	quit("free2d: attempt to free NULL pointer\n");
+	}
 	/* extract pointer to main storage */
 	p = pp[0];
 	/* free row pointer space */
 	free((void *)pp);
 
 	/* free main storage */
-	if( p == NULL )
-		quit("free2d: attempt to free NULL pointer\n");
+	if(checkMemory){
+		if( p == NULL )
+			quit("free2d: attempt to free NULL pointer\n");
+	}
 	free((void *)p);
 }
 
