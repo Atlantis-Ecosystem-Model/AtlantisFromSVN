@@ -1,0 +1,1143 @@
+.:
+total 168
+drwxr-xr-x  4 bec bec  4096 2008-11-10 15:36 atassess
+drwxr-xr-x  4 bec bec  4096 2008-11-10 15:36 atecology
+drwxr-xr-x  4 bec bec  4096 2008-11-10 15:36 ateconomic
+drwxr-xr-x  4 bec bec  4096 2008-11-10 15:36 atFileConvert
+-rw-r--r--  1 bec bec   418 2008-10-31 16:08 atlantisCEP.cpp
+drwxr-xr-x  5 bec bec  4096 2008-11-10 15:36 atlantismain
+-rw-r--r--  1 bec bec  6188 2008-10-30 11:36 atlantis.sln
+-rw-r--r--  1 bec bec 36864 2008-10-30 11:36 atlantis.suo
+drwxr-xr-x  5 bec bec  4096 2008-11-10 15:36 atlantisTestSuite
+drwxr-xr-x  5 bec bec  4096 2008-11-10 15:36 atlantisUtil
+drwxr-xr-x  6 bec bec  4096 2008-11-10 15:36 atlink
+drwxr-xr-x  4 bec bec  4096 2008-11-10 15:36 atmanage
+drwxr-xr-x  3 bec bec  4096 2008-11-10 15:36 atphysics
+-rwxr--r--  1 bec bec  8429 2008-10-02 09:07 ChangeLog.txt
+-rwxr--r--  1 bec bec   864 2008-10-02 09:01 cleanCode
+drwxr-xr-x  2 bec bec  4096 2008-10-31 16:12 CVS
+drwxr-xr-x 13 bec bec  4096 2008-10-28 16:34 Debug
+-rwxr--r--  1 bec bec  1135 2008-10-02 09:07 environment_variables.bat
+drwxr-xr-x  9 bec bec  4096 2008-10-02 09:07 externalLibs
+-rw-r--r--  1 bec bec  5828 2008-10-27 13:33 functionalGroups.csv
+-rwxr--r--  1 bec bec  4358 2008-10-02 09:07 functionalGroupsNew.prm
+-rwxr--r--  1 bec bec   376 2008-10-02 09:07 installAtlantisDep
+-rwxr--r--  1 bec bec   585 2008-10-02 09:07 Makefile
+-rwxr--r--  1 bec bec  1976 2008-11-10 15:36 Makefile.inc
+-rwxr--r--  1 bec bec  1941 2008-10-02 09:01 Makefile.inc~
+drwxr-xr-x  5 bec bec  4096 2008-09-30 11:53 netcdf
+drwxr-xr-x  4 bec bec  4096 2008-11-10 15:36 sjwlib
+-rwxr--r--  1 bec bec  6886 2008-10-02 09:07 Visual_stdio_readme.txt
+-rw-r--r--  1 bec bec     0 2008-11-10 15:47 wc
+
+./atassess:
+total 1448
+-rwxr--r-- 1 bec bec  23032 2008-10-28 13:38 atassessprmIO.c
+-rw-r--r-- 1 bec bec  23900 2008-11-10 15:36 atassessprmIO.o
+-rwxr--r-- 1 bec bec   1281 2008-10-02 09:01 atassess.rc
+-rw-r--r-- 1 bec bec   4379 2008-10-30 11:36 atassess.vcproj
+-rwxr--r-- 1 bec bec  51659 2008-10-28 13:38 atattribute.c
+-rw-r--r-- 1 bec bec  52948 2008-11-10 15:36 atattribute.o
+-rwxr--r-- 1 bec bec  58019 2008-10-28 13:39 atclassical.c
+-rw-r--r-- 1 bec bec  53072 2008-11-10 15:36 atclassical.o
+-rwxr-xr-x 1 bec bec  32981 2008-10-30 11:36 atdatareading.c
+-rwxr--r-- 1 bec bec  32016 2008-10-02 09:01 atdatareading.c~
+-rw-r--r-- 1 bec bec  21936 2008-11-10 15:36 atdatareading.o
+-rwxr--r-- 1 bec bec  22466 2008-10-28 16:36 atdiet.c
+-rw-r--r-- 1 bec bec  24080 2008-11-10 15:36 atdiet.o
+-rwxr--r-- 1 bec bec  50932 2008-10-30 11:36 atindices.c
+-rw-r--r-- 1 bec bec  54668 2008-11-10 15:36 atindices.o
+-rwxr-xr-x 1 bec bec   7364 2008-10-28 13:38 atmemory.c
+-rw-r--r-- 1 bec bec   3588 2008-11-10 15:36 atmemory.o
+-rwxr-xr-x 1 bec bec   8962 2008-10-28 13:38 atnetwork.c
+-rw-r--r-- 1 bec bec  13404 2008-11-10 15:36 atnetwork.o
+-rwxr-xr-x 1 bec bec   5068 2008-10-28 13:38 atsample.c
+-rw-r--r-- 1 bec bec   6900 2008-11-10 15:36 atsample.o
+-rwxr--r-- 1 bec bec  38619 2008-10-30 11:46 atsamplesetup.c
+-rw-r--r-- 1 bec bec  39152 2008-11-10 15:36 atsamplesetup.o
+-rwxr-xr-x 1 bec bec   9838 2008-10-28 13:38 atsolve.c
+-rw-r--r-- 1 bec bec   8772 2008-11-10 15:36 atsolve.o
+-rwxr--r-- 1 bec bec  66370 2008-10-28 13:38 atsurvey.c
+-rw-r--r-- 1 bec bec  73368 2008-11-10 15:36 atsurvey.o
+-rwxr--r-- 1 bec bec  61733 2008-10-28 13:38 atwriting.c
+-rw-r--r-- 1 bec bec  45140 2008-11-10 15:36 atwriting.o
+drwxr-xr-x 2 bec bec   4096 2008-10-31 16:12 CVS
+drwxr-xr-x 3 bec bec   4096 2008-10-28 13:38 include
+-rw-r--r-- 1 bec bec 458102 2008-11-10 15:36 libatassess.a
+-rw-r--r-- 1 bec bec    439 2008-10-28 13:38 Makefile
+-rw-r--r-- 1 bec bec    846 2008-10-28 13:38 outputAssessArrays.c
+-rw-r--r-- 1 bec bec   4728 2008-11-10 15:36 outputAssessArrays.o
+
+./atassess/CVS:
+total 16
+-rw-r--r-- 1 bec bec 989 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  18 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atassess/include:
+total 36
+-rwxr-xr-x 1 bec bec 20727 2008-10-28 13:38 atsample.h
+-rw-r--r-- 1 bec bec  5312 2008-10-28 13:38 atsamplesetup.h
+drwxr-xr-x 2 bec bec  4096 2008-10-28 13:38 CVS
+
+./atassess/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 118 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec  26 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atecology:
+total 3668
+-rwxr--r-- 1 bec bec   25884 2008-10-31 14:18 atannualbiology.c
+-rw-r--r-- 1 bec bec   26808 2008-11-10 15:36 atannualbiology.o
+-rwxr--r-- 1 bec bec   33999 2008-10-02 09:07 atbiolIOCheck.c
+-rw-r--r-- 1 bec bec   27736 2008-11-10 15:36 atbiolIOCheck.o
+-rwxr--r-- 1 bec bec   36182 2008-10-31 14:14 atbiolmessage.c
+-rw-r--r-- 1 bec bec   24136 2008-11-10 15:36 atbiolmessage.o
+-rwxr--r-- 1 bec bec   38297 2008-11-06 10:08 atbiology.c
+-rw-r--r-- 1 bec bec   24736 2008-11-10 15:36 atbiology.o
+-rwxr--r-- 1 bec bec   33509 2008-10-28 13:38 atbiolParamIO.c
+-rw-r--r-- 1 bec bec   24032 2008-11-10 15:36 atbiolParamIO.o
+-rwxr--r-- 1 bec bec  184060 2008-11-10 15:28 atbiolsetup.c
+-rw-r--r-- 1 bec bec  303260 2008-11-10 15:36 atbiolsetup.o
+-rwxr--r-- 1 bec bec   17151 2008-10-28 17:54 atbiolSpeciesParamIO.c
+-rw-r--r-- 1 bec bec   18172 2008-11-10 15:36 atbiolSpeciesParamIO.o
+-rwxr--r-- 1 bec bec    3191 2008-11-10 14:32 atbiolUtil.c
+-rw-r--r-- 1 bec bec    9216 2008-11-10 15:36 atbiolUtil.o
+-rwxr-xr-x 1 bec bec   16591 2008-10-28 13:38 atbiophysics.c
+-rw-r--r-- 1 bec bec   15824 2008-11-10 15:36 atbiophysics.o
+-rwxr-xr-x 1 bec bec   24258 2008-11-10 10:48 atBuildTracer.c
+-rw-r--r-- 1 bec bec   18520 2008-11-10 15:36 atBuildTracer.o
+-rwxr--r-- 1 bec bec   22477 2008-10-30 15:15 atcalibtools.c
+-rw-r--r-- 1 bec bec   22708 2008-11-10 15:36 atcalibtools.o
+-rwxr--r-- 1 bec bec  262041 2008-11-10 15:28 atecology.c
+-rw-r--r-- 1 bec bec  277056 2008-11-10 15:36 atecology.o
+-rwxr--r-- 1 bec bec    3407 2008-10-02 09:07 atecologyts.c
+-rw-r--r-- 1 bec bec    3312 2008-11-10 15:36 atecologyts.o
+-rw-r--r-- 1 bec bec    5331 2008-10-30 11:36 atecology.vcproj
+-rwxr-xr-x 1 bec bec   60865 2008-11-10 14:47 atfluxbreakdown.c
+-rw-r--r-- 1 bec bec   48048 2008-11-10 15:36 atfluxbreakdown.o
+-rwxr--r-- 1 bec bec   59844 2008-11-10 15:36 atGroupProcesses.c
+-rw-r--r-- 1 bec bec   49176 2008-11-10 15:36 atGroupProcesses.o
+-rwxr--r-- 1 bec bec   80752 2008-10-31 14:15 atmovement.c
+-rw-r--r-- 1 bec bec   66976 2008-11-10 15:36 atmovement.o
+-rwxr--r-- 1 bec bec   71702 2008-11-05 14:37 atprocess.c
+-rw-r--r-- 1 bec bec   44340 2008-11-10 15:36 atprocess.o
+-rwxr--r-- 1 bec bec    7679 2008-10-28 17:52 atq10.c
+-rw-r--r-- 1 bec bec   10376 2008-11-10 15:36 atq10.o
+-rwxr-xr-x 1 bec bec    6020 2008-10-30 11:36 attime.c
+-rw-r--r-- 1 bec bec    9700 2008-11-10 15:36 attime.o
+-rwxr--r-- 1 bec bec  148593 2008-10-31 14:16 atvertprocesses.c
+-rw-r--r-- 1 bec bec   99880 2008-11-10 15:36 atvertprocesses.o
+drwxr-xr-x 2 bec bec    4096 2008-10-31 16:12 CVS
+-rw-r--r-- 1 bec bec   14657 2008-10-28 13:38 dump.c
+drwxr-xr-x 3 bec bec    4096 2008-10-30 11:36 include
+-rw-r--r-- 1 bec bec   23603 2008-10-28 13:38 init.c
+-rw-r--r-- 1 bec bec 1260320 2008-11-10 15:36 libatecology.a
+-rw-r--r-- 1 bec bec     801 2008-10-28 13:38 Makefile
+-rwxr--r-- 1 bec bec     855 2008-10-02 09:07 old_sn_code.txt
+-rwxr--r-- 1 bec bec   10410 2008-10-28 17:54 outputEcologyArrays.c
+-rw-r--r-- 1 bec bec   14868 2008-11-10 15:36 outputEcologyArrays.o
+-rw-r--r-- 1 bec bec    1440 2008-10-28 13:38 saveEcologyModule.c
+-rw-r--r-- 1 bec bec    7680 2008-11-10 15:36 saveEcologyModule.o
+
+./atecology/CVS:
+total 16
+-rw-r--r-- 1 bec bec 1602 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec   19 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec   58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec    9 2008-10-28 13:38 Tag
+
+./atecology/include:
+total 204
+-rwxr--r-- 1 bec bec  12710 2008-11-03 11:34 atbiology.h
+-rwxr--r-- 1 bec bec   4188 2008-10-02 09:07 atbiolParamIO.h
+-rwxr--r-- 1 bec bec   8134 2008-10-28 13:38 atbiolsetup.h
+-rwxr-xr-x 1 bec bec   2060 2008-11-03 11:35 atbiolUtil.h
+-rwxr-xr-x 1 bec bec   6243 2008-10-28 13:38 atecology.h
+-rw-r--r-- 1 bec bec    881 2008-10-28 13:38 atecologyModule.h
+-rwxr-xr-x 1 bec bec    594 2008-10-28 13:38 atlog.h
+-rwxr--r-- 1 bec bec 139380 2008-10-02 09:07 atnamelist.h
+-rwxr-xr-x 1 bec bec    526 2008-10-28 13:38 attime.h
+drwxr-xr-x 2 bec bec   4096 2008-10-31 16:12 CVS
+
+./atecology/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 513 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  27 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./ateconomic:
+total 968
+-rw-r--r-- 1 bec bec  86054 2008-10-30 11:36 ateconeffort.c
+-rw-r--r-- 1 bec bec  60704 2008-11-10 15:36 ateconeffort.o
+-rwxr-xr-x 1 bec bec   4825 2008-10-28 13:38 ateconhelp.c
+-rw-r--r-- 1 bec bec   3612 2008-11-10 15:36 ateconhelp.o
+-rwxr--r-- 1 bec bec  26818 2008-10-31 16:05 ateconindicator.c
+-rw-r--r-- 1 bec bec  18064 2008-11-10 15:36 ateconindicator.o
+-rwxr--r-- 1 bec bec  12093 2008-10-02 09:07 ateconio.c
+-rwxr--r-- 1 bec bec   9394 2008-10-02 09:07 ateconIOCheck.c
+-rw-r--r-- 1 bec bec   6980 2008-11-10 15:36 ateconIOCheck.o
+-rw-r--r-- 1 bec bec   8752 2008-11-10 15:36 ateconio.o
+-rwxr--r-- 1 bec bec   5552 2008-10-02 09:07 ateconomic.c
+-rw-r--r-- 1 bec bec   3576 2008-11-10 15:36 ateconomic.o
+-rwxr--r-- 1 bec bec  73489 2008-10-30 11:36 ateconomicsetup.c
+-rw-r--r-- 1 bec bec  73420 2008-11-10 15:36 ateconomicsetup.o
+-rw-r--r-- 1 bec bec   4284 2008-10-30 11:36 ateconomic.vcproj
+-rwxr--r-- 1 bec bec  18205 2008-10-28 13:38 ateconParamIO.c
+-rw-r--r-- 1 bec bec   9628 2008-11-10 15:36 ateconParamIO.o
+-rwxr-xr-x 1 bec bec  43681 2008-10-30 11:36 ateconresponse.c
+-rw-r--r-- 1 bec bec  31856 2008-11-10 15:36 ateconresponse.o
+-rwxr-xr-x 1 bec bec   4018 2008-10-28 13:38 ateconts.c
+-rw-r--r-- 1 bec bec   2940 2008-11-10 15:36 ateconts.o
+-rwxr-xr-x 1 bec bec  62099 2008-10-30 11:36 atquota.c
+-rw-r--r-- 1 bec bec  47356 2008-11-10 15:36 atquota.o
+drwxr-xr-x 2 bec bec   4096 2008-10-31 16:12 CVS
+drwxr-xr-x 3 bec bec   4096 2008-10-28 13:38 include
+-rw-r--r-- 1 bec bec 281608 2008-11-10 15:36 libateconomic.a
+-rw-r--r-- 1 bec bec    438 2008-10-28 13:38 Makefile
+-rwxr--r-- 1 bec bec   4265 2008-10-28 13:38 outputEconomicArrays.c
+-rw-r--r-- 1 bec bec   3148 2008-11-10 15:36 outputEconomicArrays.o
+
+./ateconomic/CVS:
+total 16
+-rw-r--r-- 1 bec bec 835 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  20 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./ateconomic/include:
+total 32
+-rwxr--r-- 1 bec bec  4376 2008-10-28 13:38 ateconomic.h
+-rwxr-xr-x 1 bec bec 16384 2008-10-28 13:38 ateconomicsetup.h
+-rwxr--r-- 1 bec bec  1823 2008-10-02 09:07 ateconParamIO.h
+drwxr-xr-x 2 bec bec  4096 2008-10-31 16:12 CVS
+
+./ateconomic/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 177 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  28 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atFileConvert:
+total 124
+-rwxr--r-- 1 bec bec 12676 2008-10-02 09:01 atBiolConvert.c
+-rw-r--r-- 1 bec bec 12360 2008-11-10 15:36 atBiolConvert.o
+-rwxr--r-- 1 bec bec  3460 2008-10-02 09:01 atEconConvert.c
+-rw-r--r-- 1 bec bec  3832 2008-11-10 15:36 atEconConvert.o
+-rwxr--r-- 1 bec bec  4983 2008-10-02 09:01 atFileConvert.c
+-rw-r--r-- 1 bec bec  3156 2008-11-10 15:36 atFileConvert.o
+-rw-r--r-- 1 bec bec  3711 2008-10-30 11:36 atFileConvert.vcproj
+-rwxr--r-- 1 bec bec  8779 2008-10-02 09:01 atManageConvert.c
+-rw-r--r-- 1 bec bec  8880 2008-11-10 15:36 atManageConvert.o
+drwxr-xr-x 2 bec bec  4096 2008-10-31 16:12 CVS
+drwxr-xr-x 3 bec bec  4096 2008-10-02 09:01 include
+-rw-r--r-- 1 bec bec 29516 2008-11-10 15:36 libatfileconvert.a
+-rwxr-xr-x 1 bec bec   328 2008-10-28 13:38 Makefile
+
+./atFileConvert/CVS:
+total 16
+-rw-r--r-- 1 bec bec 359 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  23 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atFileConvert/include:
+total 8
+-rwxr--r-- 1 bec bec  764 2008-10-02 09:01 atFileConvert.h
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./atFileConvert/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 58 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec 31 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlantismain:
+total 3156
+-rwxr-xr-x 1 bec bec 2938441 2008-11-10 15:36 atlantis
+-rwxr--r-- 1 bec bec   13890 2008-11-06 10:18 atlantismain.c
+-rw-r--r-- 1 bec bec   15352 2008-11-10 15:36 atlantismain.o
+-rw-r--r-- 1 bec bec    4964 2008-10-30 11:36 atlantismain.vcproj
+drwxr-xr-x 2 bec bec    4096 2008-10-31 16:12 CVS
+drwxr-xr-x 3 bec bec    4096 2008-09-30 11:53 Debug
+drwxr-xr-x 3 bec bec    4096 2008-10-30 11:36 include
+-rw-r--r-- 1 bec bec     823 2008-10-28 13:38 Makefile
+-rwxr--r-- 1 bec bec     123 2008-10-02 09:07 process.h
+-rwxr--r-- 1 bec bec  218770 2008-10-02 09:07 tre.lib
+
+./atlantismain/CVS:
+total 16
+-rw-r--r-- 1 bec bec 304 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  22 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atlantismain/Debug:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./atlantismain/Debug/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:07 Entries
+-rwxr--r-- 1 bec bec 28 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlantismain/include:
+total 160
+-rwxr--r-- 1 bec bec 155636 2008-11-03 16:54 atlantisboxmodel.h
+drwxr-xr-x 2 bec bec   4096 2008-10-31 16:12 CVS
+
+./atlantismain/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 66 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec 30 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlantisTestSuite:
+total 2784
+-rw-r--r-- 1 bec bec    3857 2008-10-28 13:38 atEcologyTest.c
+-rw-r--r-- 1 bec bec    3180 2008-11-10 15:36 atEcologyTest.o
+-rwxr--r-- 1 bec bec    2958 2008-10-02 09:01 atlantisTest.c
+-rwxr--r-- 1 bec bec     643 2008-10-02 09:01 atlantisTest.h
+-rw-r--r-- 1 bec bec    1896 2008-11-10 15:36 atlantisTest.o
+-rwxr-xr-x 1 bec bec 2645097 2008-11-10 15:36 atlantisTestSuite
+-rwxr--r-- 1 bec bec    1053 2008-10-02 09:01 atlantisTestUtil.c
+-rw-r--r-- 1 bec bec    8044 2008-11-10 15:36 atlantisTestUtil.o
+drwxr-xr-x 3 bec bec    4096 2008-10-28 13:38 Cunit
+drwxr-xr-x 2 bec bec    4096 2008-10-31 16:12 CVS
+drwxr-xr-x 3 bec bec    4096 2008-09-30 11:53 debug_temp
+-rwxr--r-- 1 bec bec     802 2008-10-02 09:01 makefile
+-rw-r--r-- 1 bec bec    1146 2008-10-28 13:38 outputAssessData.c
+-rw-r--r-- 1 bec bec    5420 2008-11-10 15:36 outputAssessData.o
+-rwxr--r-- 1 bec bec    6626 2008-10-29 09:30 outputBM.c
+-rw-r--r-- 1 bec bec    5192 2008-11-10 15:36 outputBM.o
+-rwxr--r-- 1 bec bec   26049 2008-11-03 16:52 outputEcologyData.c
+-rw-r--r-- 1 bec bec   31028 2008-11-10 15:36 outputEcologyData.o
+-rwxr--r-- 1 bec bec    4833 2008-10-28 13:38 outputEconomicData.c
+-rw-r--r-- 1 bec bec    3784 2008-11-10 15:36 outputEconomicData.o
+-rwxr--r-- 1 bec bec     845 2008-10-02 09:01 outputFunctionalGroups.c
+-rwxr--r-- 1 bec bec    9371 2008-10-28 13:38 outputManageData.c
+-rw-r--r-- 1 bec bec    8396 2008-11-10 15:36 outputManageData.o
+-rwxr--r-- 1 bec bec    3560 2008-10-02 09:01 test.c
+-rwxr--r-- 1 bec bec    3025 2008-10-02 09:01 testReadRunParams.c
+-rw-r--r-- 1 bec bec    9568 2008-11-10 15:36 testReadRunParams.o
+
+./atlantisTestSuite/Cunit:
+total 244
+-rwxr--r-- 1 bec bec   2048 2008-10-02 09:01 Automated.h
+-rwxr--r-- 1 bec bec   2022 2008-10-02 09:01 Basic.h
+-rwxr--r-- 1 bec bec   1714 2008-10-02 09:01 Console.h
+-rwxr--r-- 1 bec bec   1745 2008-10-02 09:01 CUCurses.h
+-rwxr--r-- 1 bec bec   5102 2008-10-02 09:01 CUError.h
+-rw-r--r-- 1 bec bec  18765 2008-10-28 13:38 CUnit.h
+drwxr-xr-x 2 bec bec   4096 2008-10-28 13:38 CVS
+-rwxr--r-- 1 bec bec 148378 2008-10-02 09:01 libcunit.lib
+-rwxr--r-- 1 bec bec   4097 2008-10-02 09:01 MyMem.h
+-rwxr--r-- 1 bec bec  15825 2008-10-02 09:01 TestDB.h
+-rwxr--r-- 1 bec bec   8674 2008-10-02 09:01 TestRun.h
+-rwxr--r-- 1 bec bec   2947 2008-10-02 09:01 Util.h
+-rwxr--r-- 1 bec bec   1505 2008-10-02 09:01 Win.h
+
+./atlantisTestSuite/Cunit/CVS:
+total 16
+-rw-r--r-- 1 bec bec 601 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec  33 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atlantisTestSuite/CVS:
+total 16
+-rw-r--r-- 1 bec bec 794 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  27 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atlantisTestSuite/debug_temp:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./atlantisTestSuite/debug_temp/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:01 Entries
+-rwxr--r-- 1 bec bec 38 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlantisUtil:
+total 508
+-rw-r--r-- 1 bec bec   7113 2008-10-28 13:38 arrayUtil.c
+-rw-r--r-- 1 bec bec   5636 2008-11-10 15:36 arrayUtil.o
+-rwxr--r-- 1 bec bec  70799 2008-11-03 12:22 atFunctionGroupIO.c
+-rw-r--r-- 1 bec bec  71908 2008-11-10 15:36 atFunctionGroupIO.o
+-rwxr--r-- 1 bec bec   6265 2008-10-02 09:01 atIOUtil.c
+-rw-r--r-- 1 bec bec   3676 2008-11-10 15:36 atIOUtil.o
+-rwxr--r-- 1 bec bec  61437 2008-10-30 11:36 atlantisutil.c
+-rw-r--r-- 1 bec bec  50064 2008-11-10 15:36 atlantisutil.o
+-rw-r--r-- 1 bec bec   4149 2008-10-30 11:36 atlantisUtil.vcproj
+-rwxr--r-- 1 bec bec   4165 2008-10-02 09:01 atPhysChemIO.c
+-rw-r--r-- 1 bec bec   4304 2008-11-10 15:36 atPhysChemIO.o
+drwxr-xr-x 2 bec bec   4096 2008-10-31 16:12 CVS
+-rwxr--r-- 1 bec bec   4254 2008-10-02 09:01 hash.c
+-rw-r--r-- 1 bec bec   3228 2008-11-10 15:36 hash.o
+drwxr-xr-x 7 bec bec   4096 2008-10-30 11:36 include
+-rw-r--r-- 1 bec bec 144592 2008-11-10 15:36 libatlantisutil.a
+-rw-r--r-- 1 bec bec    345 2008-10-28 13:38 Makefile
+drwxr-xr-x 3 bec bec   4096 2008-09-30 11:53 treLib
+-rw-r--r-- 1 bec bec    389 2008-10-28 13:38 unix.c
+-rw-r--r-- 1 bec bec   1128 2008-11-10 15:36 unix.o
+
+./atlantisUtil/CVS:
+total 16
+-rw-r--r-- 1 bec bec 537 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  22 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atlantisUtil/include:
+total 96
+-rw-r--r-- 1 bec bec  1476 2008-10-27 12:20 atlantisMem.h
+-rwxr--r-- 1 bec bec 15383 2008-11-10 15:29 atlantisutil.h
+-rwxr--r-- 1 bec bec 46530 2008-10-02 09:01 atTracer.h
+drwxr-xr-x 2 bec bec  4096 2008-10-31 16:12 CVS
+-rwxr--r-- 1 bec bec   754 2008-10-02 09:01 hash.h
+drwxr-xr-x 4 bec bec  4096 2008-09-30 11:53 libcsoap-1.1
+drwxr-xr-x 4 bec bec  4096 2008-09-30 11:53 libxml2
+drwxr-xr-x 4 bec bec  4096 2008-09-30 11:53 nanohttp-1.1
+-rw-r--r-- 1 bec bec  1091 2008-10-28 13:38 regExUtil.h
+drwxr-xr-x 3 bec bec  4096 2008-09-30 11:53 treIncludes
+
+./atlantisUtil/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 342 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  30 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atlantisUtil/include/libcsoap-1.1:
+total 8
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+drwxr-xr-x 3 bec bec 4096 2008-09-30 11:53 libcsoap
+
+./atlantisUtil/include/libcsoap-1.1/CVS:
+total 16
+-rwxr--r-- 1 bec bec 15 2008-10-02 09:01 Entries
+-rwxr--r-- 1 bec bec 43 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlantisUtil/include/libcsoap-1.1/libcsoap:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./atlantisUtil/include/libcsoap-1.1/libcsoap/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:01 Entries
+-rwxr--r-- 1 bec bec 52 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlantisUtil/include/libxml2:
+total 8
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+drwxr-xr-x 3 bec bec 4096 2008-09-30 11:53 libxml
+
+./atlantisUtil/include/libxml2/CVS:
+total 16
+-rwxr--r-- 1 bec bec 13 2008-10-02 09:01 Entries
+-rwxr--r-- 1 bec bec 38 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlantisUtil/include/libxml2/libxml:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./atlantisUtil/include/libxml2/libxml/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:01 Entries
+-rwxr--r-- 1 bec bec 45 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlantisUtil/include/nanohttp-1.1:
+total 8
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+drwxr-xr-x 3 bec bec 4096 2008-09-30 11:53 nanohttp
+
+./atlantisUtil/include/nanohttp-1.1/CVS:
+total 16
+-rwxr--r-- 1 bec bec 15 2008-10-02 09:01 Entries
+-rwxr--r-- 1 bec bec 43 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlantisUtil/include/nanohttp-1.1/nanohttp:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./atlantisUtil/include/nanohttp-1.1/nanohttp/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:01 Entries
+-rwxr--r-- 1 bec bec 52 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlantisUtil/include/treIncludes:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./atlantisUtil/include/treIncludes/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:01 Entries
+-rwxr--r-- 1 bec bec 42 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlantisUtil/treLib:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./atlantisUtil/treLib/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:01 Entries
+-rwxr--r-- 1 bec bec 29 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atlink:
+total 176
+-rwxr--r-- 1 bec bec 12867 2008-10-28 13:38 atComms.c
+-rw-r--r-- 1 bec bec  9980 2008-11-10 15:36 atComms.o
+-rw-r--r-- 1 bec bec 10714 2008-10-30 11:36 atlinkconversion.c
+-rw-r--r-- 1 bec bec  7664 2008-11-10 15:36 atlinkconversion.o
+-rwxr--r-- 1 bec bec 10172 2008-10-02 09:01 atlinkconversion_old.c
+-rw-r--r-- 1 bec bec  8336 2008-10-30 12:01 atlinkexport.c
+-rw-r--r-- 1 bec bec  4392 2008-11-10 15:36 atlinkexport.o
+-rwxr--r-- 1 bec bec  5724 2008-10-02 09:01 atlinkexport_old.c
+-rwxr--r-- 1 bec bec  1064 2008-10-02 09:01 atlink.h
+-rw-r--r-- 1 bec bec  6383 2008-10-30 11:36 atlinkimport.c
+-rw-r--r-- 1 bec bec  4872 2008-11-10 15:36 atlinkimport.o
+-rwxr--r-- 1 bec bec  5910 2008-10-02 09:01 atlinkimport_old.c
+-rw-r--r-- 1 bec bec  3891 2008-10-30 11:36 atlink.vcproj
+drwxr-xr-x 2 bec bec  4096 2008-10-31 16:12 CVS
+drwxr-xr-x 3 bec bec  4096 2008-10-30 11:36 Debug
+drwxr-xr-x 3 bec bec  4096 2008-10-28 13:38 include
+-rw-r--r-- 1 bec bec 29200 2008-11-10 15:36 libatlink.a
+drwxr-xr-x 3 bec bec  4096 2008-09-30 11:53 libs
+-rwxr--r-- 1 bec bec   278 2008-10-02 09:01 Makefile
+-rwxr--r-- 1 bec bec   893 2008-10-02 09:01 ReadMe.txt
+
+./atlink/CVS:
+total 16
+-rw-r--r-- 1 bec bec 479 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  16 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atlink/Debug:
+total 352
+-rw-r--r-- 1 bec bec    829 2008-10-27 13:33 BuildLog.htm
+drwxr-xr-x 2 bec bec   4096 2008-10-31 16:12 CVS
+-rw-r--r-- 1 bec bec 240640 2008-10-30 11:36 vc70.idb
+-rw-r--r-- 1 bec bec 102400 2008-10-30 11:36 vc70.pdb
+
+./atlink/Debug/CVS:
+total 16
+-rw-r--r-- 1 bec bec 167 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  22 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atlink/include:
+total 16
+-rw-r--r-- 1 bec bec 1444 2008-10-28 13:38 atComms.h
+-rw-r--r-- 1 bec bec 1460 2008-10-28 13:38 atlink.h
+-rw-r--r-- 1 bec bec  767 2008-10-28 13:38 atLinkModule.h
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./atlink/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 168 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec  24 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atlink/libs:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./atlink/libs/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:01 Entries
+-rwxr--r-- 1 bec bec 21 2008-10-02 09:01 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:01 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./atmanage:
+total 1292
+-rwxr--r-- 1 bec bec  49426 2008-10-31 13:55 atannualmanage.c
+-rw-r--r-- 1 bec bec  36232 2008-11-10 15:36 atannualmanage.o
+-rwxr--r-- 1 bec bec   9149 2008-10-29 09:33 atfisheriests.c
+-rw-r--r-- 1 bec bec   7240 2008-11-10 15:36 atfisheriests.o
+-rwxr--r-- 1 bec bec 120082 2008-10-31 16:20 atharvest.c
+-rw-r--r-- 1 bec bec  86608 2008-11-10 15:36 atharvest.o
+-rwxr--r-- 1 bec bec  10923 2008-10-28 13:38 athmindx.c
+-rw-r--r-- 1 bec bec  10292 2008-11-10 15:36 athmindx.o
+-rwxr--r-- 1 bec bec  81115 2008-10-30 12:00 atmanage.c
+-rwxr--r-- 1 bec bec  10917 2008-10-28 13:38 atmanageio.c
+-rwxr--r-- 1 bec bec  42827 2008-10-02 09:07 atmanageIOCheck.c
+-rw-r--r-- 1 bec bec  24292 2008-11-10 15:36 atmanageIOCheck.o
+-rw-r--r-- 1 bec bec   9420 2008-11-10 15:36 atmanageio.o
+-rw-r--r-- 1 bec bec  46684 2008-11-10 15:36 atmanage.o
+-rwxr--r-- 1 bec bec  71509 2008-10-28 13:38 atmanageParamIO.c
+-rw-r--r-- 1 bec bec  29552 2008-11-10 15:36 atmanageParamIO.o
+-rwxr--r-- 1 bec bec 110651 2008-10-28 18:10 atmanagesetup.c
+-rw-r--r-- 1 bec bec  74752 2008-11-10 15:36 atmanagesetup.o
+-rw-r--r-- 1 bec bec   4322 2008-10-30 11:36 atmanage.vcproj
+-rwxr--r-- 1 bec bec  12544 2008-10-30 11:36 atmpats.c
+-rw-r--r-- 1 bec bec   7600 2008-11-10 15:36 atmpats.o
+drwxr-xr-x 2 bec bec   4096 2008-10-31 16:12 CVS
+drwxr-xr-x 3 bec bec   4096 2008-10-28 13:38 include
+-rw-r--r-- 1 bec bec 352120 2008-11-10 15:36 libatmanage.a
+-rw-r--r-- 1 bec bec    412 2008-10-29 09:31 Makefile
+-rwxr--r-- 1 bec bec   8897 2008-10-28 13:38 outputManageArrays.c
+-rw-r--r-- 1 bec bec   7684 2008-11-10 15:36 outputManageArrays.o
+
+./atmanage/CVS:
+total 16
+-rw-r--r-- 1 bec bec 778 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  18 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atmanage/include:
+total 36
+-rw-r--r-- 1 bec bec 1983 2008-10-28 13:38 atharvest.h
+-rwxr--r-- 1 bec bec 5975 2008-10-28 13:38 atmanage.h
+-rwxr--r-- 1 bec bec 5085 2008-10-02 09:07 atmanageParamIO.h
+-rwxr-xr-x 1 bec bec 2957 2008-10-28 13:38 atmanagesetup.h
+-rw-r--r-- 1 bec bec 8157 2008-10-28 13:38 atmpasetup.h
+drwxr-xr-x 2 bec bec 4096 2008-10-31 16:12 CVS
+
+./atmanage/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 289 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec  26 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./atphysics:
+total 784
+-rwxr-xr-x 1 bec bec  10215 2008-10-28 13:38 atbioirrig.c
+-rw-r--r-- 1 bec bec   5488 2008-11-10 15:36 atbioirrig.o
+-rwxr-xr-x 1 bec bec   6571 2008-10-28 13:38 atbioturb.c
+-rw-r--r-- 1 bec bec   3356 2008-11-10 15:36 atbioturb.o
+-rwxr-xr-x 1 bec bec   1831 2008-10-28 13:38 atboundary.c
+-rw-r--r-- 1 bec bec   1143 2008-11-10 15:36 atboundary.o
+-rwxr-xr-x 1 bec bec   1953 2008-10-28 13:38 atdecay.c
+-rw-r--r-- 1 bec bec   1756 2008-11-10 15:36 atdecay.o
+-rwxr-xr-x 1 bec bec   7899 2008-10-28 13:38 atdeposition.c
+-rw-r--r-- 1 bec bec   3024 2008-11-10 15:36 atdeposition.o
+-rwxr-xr-x 1 bec bec   9583 2008-10-28 13:38 atdiagIO.c
+-rw-r--r-- 1 bec bec   5968 2008-11-10 15:36 atdiagIO.o
+-rwxr-xr-x 1 bec bec  11357 2008-10-28 13:38 atepiIO.c
+-rw-r--r-- 1 bec bec   6440 2008-11-10 15:36 atepiIO.o
+-rwxr-xr-x 1 bec bec   9313 2008-10-28 13:38 atfishstatIO.c
+-rw-r--r-- 1 bec bec   6316 2008-11-10 15:36 atfishstatIO.o
+-rwxr-xr-x 1 bec bec   3576 2008-10-28 13:38 atgas.c
+-rw-r--r-- 1 bec bec   2192 2008-11-10 15:36 atgas.o
+-rwxr-xr-x 1 bec bec  17891 2008-10-28 13:38 atgeomIO.c
+-rw-r--r-- 1 bec bec  13360 2008-11-10 15:36 atgeomIO.o
+-rw-r--r-- 1 bec bec   1796 2008-10-28 13:38 athdiff.c
+-rw-r--r-- 1 bec bec   1824 2008-11-10 15:36 athdiff.o
+-rwxr-xr-x 1 bec bec  12175 2008-10-28 13:38 athydromod.c
+-rw-r--r-- 1 bec bec   8460 2008-11-10 15:36 athydromod.o
+-rwxr-xr-x 1 bec bec   7417 2008-10-28 13:38 atindex.c
+-rw-r--r-- 1 bec bec   3088 2008-11-10 15:36 atindex.o
+-rwxr-xr-x 1 bec bec  11547 2008-10-28 13:38 atparamIO.c
+-rw-r--r-- 1 bec bec   9988 2008-11-10 15:36 atparamIO.o
+-rwxr-xr-x 1 bec bec  16534 2008-10-28 13:38 atphysics.c
+-rw-r--r-- 1 bec bec   9952 2008-11-10 15:36 atphysics.o
+-rw-r--r-- 1 bec bec   5023 2008-10-30 11:36 atphysics.vcproj
+-rwxr-xr-x 1 bec bec  29646 2008-10-28 13:38 atphysIO.c
+-rw-r--r-- 1 bec bec  21656 2008-11-10 15:36 atphysIO.o
+-rwxr-xr-x 1 bec bec   1501 2008-10-28 13:38 atprofile.c
+-rw-r--r-- 1 bec bec   1352 2008-11-10 15:36 atprofile.o
+-rwxr-xr-x 1 bec bec   3962 2008-10-28 13:38 atreadbm.c
+-rw-r--r-- 1 bec bec   3052 2008-11-10 15:36 atreadbm.o
+-rwxr-xr-x 1 bec bec   3764 2008-10-28 13:38 atsaturation.c
+-rw-r--r-- 1 bec bec   3040 2008-11-10 15:36 atsaturation.o
+-rwxr-xr-x 1 bec bec   3559 2008-11-06 10:46 atsedprops.c
+-rw-r--r-- 1 bec bec   1908 2008-11-10 15:36 atsedprops.o
+-rwxr-xr-x 1 bec bec   6293 2008-10-28 13:38 atsettle.c
+-rw-r--r-- 1 bec bec   3980 2008-11-10 15:36 atsettle.o
+-rwxr-xr-x 1 bec bec  16150 2008-10-28 13:38 atsourcesink.c
+-rw-r--r-- 1 bec bec  11276 2008-11-10 15:36 atsourcesink.o
+-rwxr-xr-x 1 bec bec  12186 2008-10-28 13:38 atsummaryIO.c
+-rw-r--r-- 1 bec bec   9156 2008-11-10 15:36 atsummaryIO.o
+-rwxr-xr-x 1 bec bec   4648 2008-10-28 13:38 atsuspension.c
+-rw-r--r-- 1 bec bec   2792 2008-11-10 15:36 atsuspension.o
+-rwxr-xr-x 1 bec bec  18198 2008-10-28 13:38 attempsalt.c
+-rw-r--r-- 1 bec bec  12016 2008-11-10 15:36 attempsalt.o
+-rwxr-xr-x 1 bec bec  23417 2008-10-28 13:38 attracerIO.c
+-rw-r--r-- 1 bec bec  17420 2008-11-10 15:36 attracerIO.o
+-rwxr-xr-x 1 bec bec  12172 2008-10-28 13:38 attransport.c
+-rw-r--r-- 1 bec bec   8436 2008-11-10 15:36 attransport.o
+-rwxr-xr-x 1 bec bec   2605 2008-10-28 13:38 atvdiff.c
+-rw-r--r-- 1 bec bec   2108 2008-11-10 15:36 atvdiff.o
+-rwxr-xr-x 1 bec bec  10981 2008-10-28 13:38 atvertgeom.c
+-rw-r--r-- 1 bec bec   6704 2008-11-10 15:36 atvertgeom.o
+-rwxr-xr-x 1 bec bec   5772 2008-10-28 13:38 atvmix.c
+-rw-r--r-- 1 bec bec   3936 2008-11-10 15:36 atvmix.o
+drwxr-xr-x 2 bec bec   4096 2008-10-31 16:12 CVS
+-rw-r--r-- 1 bec bec 197090 2008-11-10 15:36 libatphysics.a
+-rw-r--r-- 1 bec bec    626 2008-10-28 13:38 Makefile
+
+./atphysics/CVS:
+total 16
+-rw-r--r-- 1 bec bec 1857 2008-11-10 15:36 Entries
+-rwxr--r-- 1 bec bec   19 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec   58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec    9 2008-10-28 13:38 Tag
+
+./CVS:
+total 16
+-rw-r--r-- 1 bec bec 878 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec   9 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./Debug:
+total 56
+drwxr-xr-x 2 bec bec 4096 2008-10-28 16:34 atassess
+drwxr-xr-x 2 bec bec 4096 2008-10-28 16:34 atecology
+drwxr-xr-x 2 bec bec 4096 2008-10-28 16:34 ateconomic
+drwxr-xr-x 2 bec bec 4096 2008-10-28 16:34 atFileConvert
+drwxr-xr-x 2 bec bec 4096 2008-10-28 16:34 atlantismain
+drwxr-xr-x 2 bec bec 4096 2008-10-28 16:34 atlantisTestSuite
+drwxr-xr-x 2 bec bec 4096 2008-10-28 16:34 atlantisUtil
+drwxr-xr-x 2 bec bec 4096 2008-10-28 16:34 atlink
+drwxr-xr-x 2 bec bec 4096 2008-10-28 16:34 atmanage
+drwxr-xr-x 2 bec bec 4096 2008-10-28 16:34 atphysics
+-rw-r--r-- 1 bec bec 1409 2008-10-31 16:08 makefile
+-rw-r--r-- 1 bec bec  230 2008-10-29 13:55 objects.mk
+drwxr-xr-x 2 bec bec 4096 2008-10-29 13:18 sjwlib
+-rw-r--r-- 1 bec bec  523 2008-10-31 16:08 sources.mk
+
+./Debug/atassess:
+total 4
+-rw-r--r-- 1 bec bec 2135 2008-10-31 16:08 subdir.mk
+
+./Debug/atecology:
+total 4
+-rw-r--r-- 1 bec bec 3401 2008-10-31 16:08 subdir.mk
+
+./Debug/ateconomic:
+total 4
+-rw-r--r-- 1 bec bec 2111 2008-10-31 16:08 subdir.mk
+
+./Debug/atFileConvert:
+total 4
+-rw-r--r-- 1 bec bec 1209 2008-10-31 16:08 subdir.mk
+
+./Debug/atlantismain:
+total 4
+-rw-r--r-- 1 bec bec 777 2008-10-31 16:08 subdir.mk
+
+./Debug/atlantisTestSuite:
+total 4
+-rw-r--r-- 1 bec bec 2337 2008-10-31 16:08 subdir.mk
+
+./Debug/atlantisUtil:
+total 4
+-rw-r--r-- 1 bec bec 1485 2008-10-31 16:08 subdir.mk
+
+./Debug/atlink:
+total 4
+-rw-r--r-- 1 bec bec 1340 2008-10-31 16:08 subdir.mk
+
+./Debug/atmanage:
+total 4
+-rw-r--r-- 1 bec bec 1885 2008-10-31 16:08 subdir.mk
+
+./Debug/atphysics:
+total 4
+-rw-r--r-- 1 bec bec 3837 2008-10-31 16:08 subdir.mk
+
+./Debug/sjwlib:
+total 4
+-rw-r--r-- 1 bec bec    0 2008-10-31 16:08 cfft.d
+-rw-r--r-- 1 bec bec 3795 2008-10-31 16:08 subdir.mk
+
+./externalLibs:
+total 4612
+drwxr-xr-x 2 bec bec    4096 2008-10-28 13:38 CVS
+drwxr-xr-x 6 bec bec    4096 2008-09-30 11:53 iconv-1.9.2.win32
+-rwxr--r-- 1 bec bec    3090 2008-10-02 09:07 iconv.lib
+drwxr-xr-x 3 bec bec    4096 2008-10-02 09:07 include
+drwxr-xr-x 3 bec bec    4096 2008-10-27 13:33 libcsoap
+-rwxr--r-- 1 bec bec  117924 2008-10-02 09:07 libcsoap-1.1.so.1
+-rwxr--r-- 1 bec bec  117924 2008-10-02 09:07 libcsoap-1.1.so.1.1.0
+-rwxr--r-- 1 bec bec     854 2008-10-02 09:07 libcsoap.la
+-rwxr--r-- 1 bec bec  558746 2008-10-02 09:07 libcsoap.lib
+-rwxr--r-- 1 bec bec  166425 2008-10-02 09:07 libnanohttp-1.1.so.1
+-rwxr--r-- 1 bec bec  166425 2008-10-02 09:07 libnanohttp-1.1.so.1.1.0
+-rwxr--r-- 1 bec bec     875 2008-10-02 09:07 libnanohttp.la
+drwxr-xr-x 6 bec bec    4096 2008-09-30 11:53 libxml2-2.6.32+.win32
+-rwxr--r-- 1 bec bec 3054864 2008-10-02 09:07 libxml2_a.lib
+drwxr-xr-x 3 bec bec    4096 2008-10-27 13:33 nanohttp
+-rwxr--r-- 1 bec bec  354642 2008-10-02 09:07 nanohttp.lib
+drwxr-xr-x 4 bec bec    4096 2008-10-02 09:07 tre
+-rwxr--r-- 1 bec bec  101416 2008-10-02 09:07 zlib.lib
+
+./externalLibs/CVS:
+total 16
+-rw-r--r-- 1 bec bec 745 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec  22 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./externalLibs/iconv-1.9.2.win32:
+total 16
+drwxr-xr-x 3 bec bec 4096 2008-09-30 11:53 bin
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+drwxr-xr-x 3 bec bec 4096 2008-09-30 11:53 include
+drwxr-xr-x 3 bec bec 4096 2008-09-30 11:53 lib
+
+./externalLibs/iconv-1.9.2.win32/bin:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./externalLibs/iconv-1.9.2.win32/bin/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:07 Entries
+-rwxr--r-- 1 bec bec 44 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./externalLibs/iconv-1.9.2.win32/CVS:
+total 16
+-rwxr--r-- 1 bec bec 34 2008-10-02 09:07 Entries
+-rwxr--r-- 1 bec bec 40 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./externalLibs/iconv-1.9.2.win32/include:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./externalLibs/iconv-1.9.2.win32/include/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:07 Entries
+-rwxr--r-- 1 bec bec 48 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./externalLibs/iconv-1.9.2.win32/lib:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./externalLibs/iconv-1.9.2.win32/lib/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:07 Entries
+-rwxr--r-- 1 bec bec 44 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./externalLibs/include:
+total 96
+drwxr-xr-x 2 bec bec  4096 2008-10-28 13:38 CVS
+-rwxr--r-- 1 bec bec  4902 2008-10-02 09:07 iconv.h
+-rwxr--r-- 1 bec bec  9588 2008-10-02 09:07 zconf.h
+-rwxr--r-- 1 bec bec 66188 2008-10-02 09:07 zlib.h
+
+./externalLibs/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 145 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec  30 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./externalLibs/libcsoap:
+total 48
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+-rw-r--r-- 1 bec bec 1481 2008-10-16 10:57 soap-admin.h
+-rw-r--r-- 1 bec bec 2200 2008-10-16 10:57 soap-client.h
+-rw-r--r-- 1 bec bec 2492 2008-10-16 10:57 soap-ctx.h
+-rw-r--r-- 1 bec bec 8776 2008-10-16 10:57 soap-env.h
+-rw-r--r-- 1 bec bec 1521 2008-10-16 10:57 soap-fault.h
+-rw-r--r-- 1 bec bec 3034 2008-10-16 10:57 soap-router.h
+-rw-r--r-- 1 bec bec 2622 2008-10-16 10:57 soap-server.h
+-rw-r--r-- 1 bec bec 1798 2008-10-16 10:57 soap-service.h
+-rw-r--r-- 1 bec bec 2050 2008-10-16 10:57 soap-xml.h
+
+./externalLibs/libcsoap/CVS:
+total 16
+-rw-r--r-- 1 bec bec 478 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec  31 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./externalLibs/libxml2-2.6.32+.win32:
+total 16
+drwxr-xr-x 3 bec bec 4096 2008-09-30 11:53 bin
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+drwxr-xr-x 4 bec bec 4096 2008-09-30 11:53 include
+drwxr-xr-x 3 bec bec 4096 2008-09-30 11:53 lib
+
+./externalLibs/libxml2-2.6.32+.win32/bin:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./externalLibs/libxml2-2.6.32+.win32/bin/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:07 Entries
+-rwxr--r-- 1 bec bec 48 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./externalLibs/libxml2-2.6.32+.win32/CVS:
+total 16
+-rwxr--r-- 1 bec bec 34 2008-10-02 09:07 Entries
+-rwxr--r-- 1 bec bec 44 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./externalLibs/libxml2-2.6.32+.win32/include:
+total 8
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+drwxr-xr-x 3 bec bec 4096 2008-09-30 11:53 libxml
+
+./externalLibs/libxml2-2.6.32+.win32/include/CVS:
+total 16
+-rwxr--r-- 1 bec bec 13 2008-10-02 09:07 Entries
+-rwxr--r-- 1 bec bec 52 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./externalLibs/libxml2-2.6.32+.win32/include/libxml:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./externalLibs/libxml2-2.6.32+.win32/include/libxml/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:07 Entries
+-rwxr--r-- 1 bec bec 59 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./externalLibs/libxml2-2.6.32+.win32/lib:
+total 4
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+
+./externalLibs/libxml2-2.6.32+.win32/lib/CVS:
+total 16
+-rwxr--r-- 1 bec bec  2 2008-10-02 09:07 Entries
+-rwxr--r-- 1 bec bec 48 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./externalLibs/nanohttp:
+total 76
+drwxr-xr-x 2 bec bec  4096 2008-10-28 13:38 CVS
+-rw-r--r-- 1 bec bec  1725 2008-10-16 10:57 nanohttp-base64.h
+-rw-r--r-- 1 bec bec  6154 2008-10-16 10:57 nanohttp-client.h
+-rw-r--r-- 1 bec bec 14345 2008-10-16 10:57 nanohttp-common.h
+-rw-r--r-- 1 bec bec  3992 2008-10-16 10:57 nanohttp-logging.h
+-rw-r--r-- 1 bec bec  1706 2008-10-16 10:57 nanohttp-mime.h
+-rw-r--r-- 1 bec bec  1700 2008-10-16 10:57 nanohttp-request.h
+-rw-r--r-- 1 bec bec  1719 2008-10-16 10:57 nanohttp-response.h
+-rw-r--r-- 1 bec bec  4478 2008-10-16 10:57 nanohttp-server.h
+-rw-r--r-- 1 bec bec  5710 2008-10-16 10:57 nanohttp-socket.h
+-rw-r--r-- 1 bec bec  3059 2008-10-16 10:57 nanohttp-ssl.h
+-rw-r--r-- 1 bec bec  7455 2008-10-16 10:57 nanohttp-stream.h
+
+./externalLibs/nanohttp/CVS:
+total 16
+-rw-r--r-- 1 bec bec 639 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec  31 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./externalLibs/tre:
+total 228
+drwxr-xr-x 2 bec bec   4096 2008-10-28 13:38 CVS
+drwxr-xr-x 3 bec bec   4096 2008-10-02 09:07 include
+-rwxr--r-- 1 bec bec 218770 2008-10-02 09:07 tre.lib
+
+./externalLibs/tre/CVS:
+total 16
+-rw-r--r-- 1 bec bec 65 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec 26 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./externalLibs/tre/include:
+total 20
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+-rwxr--r-- 1 bec bec 8266 2008-10-02 09:07 regex.h
+-rwxr--r-- 1 bec bec 1459 2008-10-02 09:07 tre-config.h
+
+./externalLibs/tre/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 103 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec  34 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./netcdf:
+total 12
+drwxr-xr-x 2 bec bec 4096 2008-10-28 13:38 CVS
+drwxr-xr-x 3 bec bec 4096 2008-10-02 09:07 include
+drwxr-xr-x 3 bec bec 4096 2008-10-02 09:07 lib
+
+./netcdf/CVS:
+total 16
+-rwxr--r-- 1 bec bec 24 2008-10-02 09:07 Entries
+-rwxr--r-- 1 bec bec 16 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec 58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec  9 2008-10-28 13:38 Tag
+
+./netcdf/include:
+total 80
+drwxr-xr-x 2 bec bec  4096 2008-10-28 13:38 CVS
+-rwxr--r-- 1 bec bec 26584 2008-10-02 09:07 netcdf.h
+-rwxr--r-- 1 bec bec 47626 2008-10-02 09:07 netcdf.inc
+
+./netcdf/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 102 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec  24 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./netcdf/lib:
+total 368
+drwxr-xr-x 2 bec bec   4096 2008-10-28 13:38 CVS
+-rwxr--r-- 1 bec bec  37562 2008-10-02 09:07 netcdf.lib
+-rwxr--r-- 1 bec bec 325226 2008-10-02 09:07 netcdfs.lib
+
+./netcdf/lib/CVS:
+total 16
+-rw-r--r-- 1 bec bec 111 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec  20 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag
+
+./sjwlib:
+total 964
+-rwxr-xr-x 1 bec bec   2397 2008-10-28 13:38 cfft.c
+-rw-r--r-- 1 bec bec   1900 2008-11-10 15:36 cfft.o
+-rwxr-xr-x 1 bec bec   3601 2008-10-28 13:38 colourtable.c
+-rw-r--r-- 1 bec bec   2708 2008-11-10 15:36 colourtable.o
+-rwxr-xr-x 1 bec bec   8725 2008-10-28 13:38 contour.c
+-rw-r--r-- 1 bec bec   7492 2008-11-10 15:36 contour.o
+drwxr-xr-x 2 bec bec   4096 2008-10-31 16:12 CVS
+-rwxr-xr-x 1 bec bec  44484 2008-10-28 13:38 datafile.c
+-rw-r--r-- 1 bec bec  25312 2008-11-10 15:36 datafile.o
+-rwxr-xr-x 1 bec bec   1991 2008-10-28 13:38 decay.c
+-rw-r--r-- 1 bec bec   1496 2008-11-10 15:36 decay.o
+-rwxr-xr-x 1 bec bec  49780 2008-10-28 13:38 dfcoords.c
+-rw-r--r-- 1 bec bec  22260 2008-11-10 15:36 dfcoords.o
+-rwxr-xr-x 1 bec bec   9408 2008-10-28 13:38 dfeval.c
+-rw-r--r-- 1 bec bec   5476 2008-11-10 15:36 dfeval.o
+-rwxr-xr-x 1 bec bec   4788 2008-10-28 13:38 diffusion.c
+-rw-r--r-- 1 bec bec   4120 2008-11-10 15:36 diffusion.o
+-rwxr-xr-x 1 bec bec   3890 2008-10-28 13:38 drandom.c
+-rw-r--r-- 1 bec bec   4180 2008-11-10 15:36 drandom.o
+-rwxr-xr-x 1 bec bec   3750 2008-10-28 13:38 ellipt_coord.c
+-rw-r--r-- 1 bec bec   2348 2008-11-10 15:36 ellipt_coord.o
+-rwxr-xr-x 1 bec bec  12303 2008-10-28 13:38 geodetic.c
+-rw-r--r-- 1 bec bec  10764 2008-11-10 15:36 geodetic.o
+-rwxr-xr-x 1 bec bec   4047 2008-10-28 13:38 gridangle.c
+-rw-r--r-- 1 bec bec   4132 2008-11-10 15:36 gridangle.o
+-rwxr-xr-x 1 bec bec   4276 2008-10-28 13:38 gridmetric.c
+-rw-r--r-- 1 bec bec   4744 2008-11-10 15:36 gridmetric.o
+-rwxr-xr-x 1 bec bec   2016 2008-10-28 13:38 gridmisc.c
+-rw-r--r-- 1 bec bec   3112 2008-11-10 15:36 gridmisc.o
+drwxr-xr-x 3 bec bec   4096 2008-10-28 13:38 include
+-rwxr-xr-x 1 bec bec   7980 2008-10-31 16:12 keyfile.c
+-rw-r--r-- 1 bec bec   4656 2008-11-10 15:36 keyfile.o
+-rw-r--r-- 1 bec bec 222826 2008-11-10 15:36 libsjwlib.a
+-rw-r--r-- 1 bec bec    583 2008-10-29 13:52 Makefile
+-rwxr-xr-x 1 bec bec  37564 2008-10-28 13:38 mapproj.c
+-rw-r--r-- 1 bec bec  20044 2008-11-10 15:36 mapproj.o
+-rwxr-xr-x 1 bec bec  44555 2008-10-28 13:38 memory.c
+-rw-r--r-- 1 bec bec  16516 2008-11-10 15:36 memory.o
+-rwxr-xr-x 1 bec bec   5592 2008-10-28 13:38 netcdf.c
+-rw-r--r-- 1 bec bec   2856 2008-11-10 15:36 netcdf.o
+-rwxr-xr-x 1 bec bec   7545 2008-10-28 13:38 pointsourcesink.c
+-rw-r--r-- 1 bec bec   6068 2008-11-10 15:36 pointsourcesink.o
+-rwxr-xr-x 1 bec bec   2910 2008-10-28 13:38 polar_coord.c
+-rw-r--r-- 1 bec bec   1616 2008-11-10 15:36 polar_coord.o
+-rwxr-xr-x 1 bec bec  18866 2008-10-28 13:38 polyline.c
+-rw-r--r-- 1 bec bec  10956 2008-11-10 15:36 polyline.o
+-rwxr-xr-x 1 bec bec   1388 2008-10-28 13:38 ppbfetch.c
+-rw-r--r-- 1 bec bec   1648 2008-11-10 15:36 ppbfetch.o
+-rwxr-xr-x 1 bec bec   8504 2008-10-28 13:38 ptrack.c
+-rw-r--r-- 1 bec bec   6852 2008-11-10 15:36 ptrack.o
+-rwxr--r-- 1 bec bec    814 2008-10-02 09:07 quit.c
+-rw-r--r-- 1 bec bec    832 2008-11-10 15:36 quit.o
+-rwxr-xr-x 1 bec bec   2709 2008-10-28 13:38 rect_coord.c
+-rw-r--r-- 1 bec bec   1372 2008-11-10 15:36 rect_coord.o
+-rw-r--r-- 1 bec bec   6103 2008-10-30 11:36 sjwlib.vcproj
+-rwxr-xr-x 1 bec bec   3570 2008-10-28 13:38 spline.c
+-rw-r--r-- 1 bec bec   3128 2008-11-10 15:36 spline.o
+-rwxr--r-- 1 bec bec   2727 2008-10-02 09:07 text_input.c
+-rw-r--r-- 1 bec bec   1524 2008-11-10 15:36 text_input.o
+-rwxr-xr-x 1 bec bec   8875 2008-10-28 13:38 time.c
+-rw-r--r-- 1 bec bec   5932 2008-11-10 15:36 time.o
+-rwxr-xr-x 1 bec bec  20012 2008-10-28 13:38 timeseries.c
+-rw-r--r-- 1 bec bec  11204 2008-11-10 15:36 timeseries.o
+-rwxr-xr-x 1 bec bec  17724 2008-10-28 13:38 txt_param.c
+-rw-r--r-- 1 bec bec   9188 2008-11-10 15:36 txt_param.o
+-rwxr-xr-x 1 bec bec   1012 2008-10-28 13:38 vgrid.c
+-rwxr--r-- 1 bec bec    795 2008-10-02 09:07 warn.c
+-rw-r--r-- 1 bec bec    952 2008-11-10 15:36 warn.o
+-rwxr-xr-x 1 bec bec   2453 2008-10-28 13:38 waterprops.c
+-rw-r--r-- 1 bec bec   1992 2008-11-10 15:36 waterprops.o
+-rwxr-xr-x 1 bec bec   2201 2008-10-28 13:38 weight_fn.c
+-rw-r--r-- 1 bec bec   1416 2008-11-10 15:36 weight_fn.o
+-rwxr--r-- 1 bec bec    873 2008-10-02 09:07 win32.c
+-rwxr-xr-x 1 bec bec   9992 2008-10-28 13:38 xytoij.c
+-rw-r--r-- 1 bec bec   7020 2008-11-10 15:36 xytoij.o
+
+./sjwlib/CVS:
+total 16
+-rw-r--r-- 1 bec bec 2079 2008-10-31 16:12 Entries
+-rwxr--r-- 1 bec bec   16 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec   58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec    9 2008-10-28 13:38 Tag
+
+./sjwlib/include:
+total 76
+-rwxr-xr-x 1 bec bec   709 2008-10-28 13:38 colourtable.h
+drwxr-xr-x 2 bec bec  4096 2008-10-28 13:38 CVS
+-rwxr-xr-x 1 bec bec 13590 2008-10-28 13:38 datafile.h
+-rwxr-xr-x 1 bec bec  1827 2008-10-28 13:38 gridlib.h
+-rwxr-xr-x 1 bec bec  1820 2008-10-28 13:38 mapproj.h
+-rwxr-xr-x 1 bec bec  2572 2008-10-28 13:38 pointsourcesink.h
+-rwxr-xr-x 1 bec bec  1911 2008-10-28 13:38 polyline.h
+-rwxr-xr-x 1 bec bec   921 2008-10-28 13:38 ptrack.h
+-rwxr-xr-x 1 bec bec  2676 2008-10-28 13:38 sjwalloc.h
+-rwxr--r-- 1 bec bec   301 2008-10-02 09:07 sjwconfig.h
+-rwxr-xr-x 1 bec bec  4663 2008-10-28 13:38 sjwlib.h
+-rwxr-xr-x 1 bec bec  2994 2008-10-28 13:38 timeseries.h
+-rwxr-xr-x 1 bec bec  1045 2008-10-28 13:38 txt_param.h
+-rwxr--r-- 1 bec bec   579 2008-10-02 09:07 win32.h
+-rwxr-xr-x 1 bec bec  2005 2008-10-28 13:38 xytoij.h
+
+./sjwlib/include/CVS:
+total 16
+-rw-r--r-- 1 bec bec 767 2008-10-28 13:38 Entries
+-rwxr--r-- 1 bec bec  24 2008-10-02 09:07 Repository
+-rwxr--r-- 1 bec bec  58 2008-10-02 09:07 Root
+-rw-r--r-- 1 bec bec   9 2008-10-28 13:38 Tag

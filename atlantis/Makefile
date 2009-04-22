@@ -10,7 +10,6 @@ all:
 	$(MAKE) -C atlink
 	$(MAKE) -C ConvertAtlantis
 	$(MAKE) -C atlantismain
-	$(MAKE) -C atlantisTestSuite
 
 clean:
 	$(MAKE) -C atassess clean
@@ -24,4 +23,3 @@ clean:
 	$(MAKE) -C atlink clean
 	$(MAKE) -C ConvertAtlantis clean
 	$(MAKE) -C atlantismain clean
-	$(MAKE) -C atlantisTestSuite clean

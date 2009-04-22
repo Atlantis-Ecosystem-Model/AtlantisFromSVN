@@ -1,16 +1,15 @@
-BASEDIR = /home/bec/Atlantis_CVS/atlantis-RMjCEP
+BASEDIR = /home/bec/Code/AtlantisBecDev/atlantis
 
-INCLUDES = -I/usr/include/libxml2  -I/usr/local/include/libcsoap-1.1 -I/usr/local/include/nanohttp-1.1 -I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
+INCLUDES = $(shell pkg-config --cflags libcsoap) \
+	-I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
 	-I$(BASEDIR)/ateconomic/include -I$(BASEDIR)/atlantisUtil/include -I$(BASEDIR)/atlantismain/include \
 	-I$(BASEDIR)/atmanage/include -I$(BASEDIR)/atphysics/include -I$(BASEDIR)/atFileConvert/include \
-	-I$(BASEDIR)/ConvertAtlantis/include \
-	-I$(BASEDIR)/sjwlib/include -I$(BASEDIR)/atlink/include  -I. -I$(BASEDIR)/atlantismain \
+	-I$(BASEDIR)/sjwlib/include -I$(BASEDIR)/atlink/include -I$(BASEDIR)/ConvertAtlantis/include  -I. -I$(BASEDIR)/atlantismain
 
 LIBDIRS = -L$(BASEDIR)/atassess -L$(BASEDIR)/atecology \
 	-L$(BASEDIR)/ateconomic -L$(BASEDIR)/atlantisUtil -L$(BASEDIR)/atlantismain \
-	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics -L$(BASEDIR)/atFileConvert \
-	-L$(BASEDIR)/ConvertAtlantis \
-	-L$(BASEDIR)/sjwlib  -L$(BASEDIR)/atlink -L$(BASEDIR)/externalLibs -I.
+	-L$(BASEDIR)/atmanage -L$(BASEDIR)/atphysics -L$(BASEDIR)/atFileConvert -L$(BASEDIR)/ConvertAtlantis \
+	-L$(BASEDIR)/sjwlib  -L$(BASEDIR)/atlink  -I.
 
 
 LIBS =
@@ -23,7 +22,7 @@ LIBS =
 #OPT+= -fdefer-pop
 #OPT+= -fguess-branch-probability -fcprop-registers
 #OPT+= -ftree-dce  -ftree-dce -ftree-dominator-opts -ftree-dse -ftree-ter -ftree-lrs
-#OPT+= -ftree-sra -ftree-copyrename -ftree-fre -ftree-ch -funit-at-a-time
+#OPT+= -ftree-sra -ftree-copyrenamefreeFishery -ftree-fre -ftree-ch -funit-at-a-time
 #OPT+= -fmerge-constants -fomit-frame-pointer -fstrength-reduce
 #OPT+= -O1 -pipe #-ffloat-store
 #OPT+= -frounding-math
@@ -34,16 +33,17 @@ LIBS =
 #OPT += -fguess-branch-probability
 #OPT += -fcprop-registers
 #OPT += -ftree-dce -ftree-ter -ftree-lrs
-#OPT += ffloat-store
+#OPT+= ffloat-store
+
 
 OPT += -msse2 -mfpmath=sse
-#OPT += -fp-model extended
 
 CC = gcc
 
 
 DGB =
-#DBG += -g
+DBG += -g
+DEFINES = -D PROJ4
 #DBG += -fprofile-arcs -ftest-coverage
 
 WARN =
@@ -67,5 +67,7 @@ LDFLAGS = $(LIBDIRS) $(EF) $(LIBS)
 
 %.o:    %.cxx %.h
 	$(XC) -c $< $(XFLAGS) 
+
+
 
 
