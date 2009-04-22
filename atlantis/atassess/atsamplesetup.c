@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Initialises assessment model arrays and reads-in assessment parameters
+\ingroup atassess
 
     File:       atsamplesetup.c
 
@@ -25,6 +26,10 @@
 				22/10/2004 Replaced K_num_tot with K_num_tot_assess
 
 				19/1/2005 Added Microphytobenthos
+
+				22-04-2009 Bec Gorton
+				Added the atassesssModule code. This structure is used to contain the
+				assessment arrays and state data.
 
 *************************************************************************/
 
@@ -51,6 +56,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
     TINY = 1.0e-20;
     minpool = 1.0e-6;
+
+    /* Allocate memory for the assess structure */
+    allocateAssessStruct(bm);
 
     /* Read the model run parameters */
     readAssessParams1st(bm->assessprmIfname,bm);
@@ -873,6 +881,8 @@ void setConstantSampleID(MSEBoxModel *bm)
 /******************** Free assessment arrays ***************************/
 void freeAssess(MSEBoxModel *bm)
 {
+	int b;
+	int i, j;
     c_free2d(spNetName);
     c_free2d(spInvName);
     free2d(lwprm);
@@ -989,6 +999,28 @@ void freeAssess(MSEBoxModel *bm)
     free1d(ResultToSort);
     free1d(ResultSorted);
     i_free1d(nbsSort);
+    d_free4d(zoneVERTpopratio);
+    i_free1d(SPmappreyid);
+    i_free1d(checkedz);
+    d_free2d(CPUEtrend);
+    d_free2d(num_nyr);
+    d_free1d(XX);
+    d_free1d(YY);
+
+    free3d(bm->rand);
+    free2d(bm->tassPatchy);
+
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		for (j = 0; j < bm->K_num_cohorts; j++) {
+			free(bioInfoArray[i][j]);
+		}
+		free(bioInfoArray[i]);
+	}
+	free(bioInfoArray);
+
+
+	freeAssessStruct(bm);
+
 
     return;
 }
