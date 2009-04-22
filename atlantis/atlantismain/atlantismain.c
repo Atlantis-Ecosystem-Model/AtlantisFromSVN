@@ -95,15 +95,22 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include "atecologyModule.h"
 
-//#include <atlantisboxmodel.h>
-#include <atecology.h>
-#include <atbiology.h>
+
+#include <atlantisboxmodel.h>
+#include <atlantisutil.h>
+#include <atecologylib.h>
+#include <atecologyModule.h>
 #include <atComms.h>
 
 /****************************************************************************
 Main run routine
+
+
+	At the start of each time step the tracers are copied into a temporary array called newwctr.
+	The values
+
+
 */
 int main(int argc, char *argv[]) {
     MSEBoxModel bm;
@@ -111,12 +118,15 @@ int main(int argc, char *argv[]) {
     int b = 0, halt = 0;
     FPTYPE **biomass;
     int i, j;
+    FPTYPE value;
     int Soapargc = 2;
     char *Soapargv[] = {
     		"-NHTTPtimeout", "100"
     	};
 
 	FPTYPE execTime;
+	int sn, rn, den, n, k;
+
 
 	//FPTYPE next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
@@ -152,6 +162,9 @@ int main(int argc, char *argv[]) {
 	//quit("");
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
+//    createTableOutput(&bm);
+//    quit("");
+
 	nummigsp = bm.K_num_vert_sp + K_num_migrating_inverts;
 
 	if(logfp == NULL)
@@ -184,6 +197,72 @@ int main(int argc, char *argv[]) {
         fclose(haltfp);
     }
 
+//    value = 0.0;
+//
+//    value += 1.78879788740319023432e+00;
+//    value += 1.93714718270245311871e+00;
+//    value += 1.35479627883276210198e+00;
+//    value += 5.64585791525700625426e-03;
+//    value += 2.12735813760239716254e-10;
+//    value += 6.38903863657806048160e-01;
+//    value += 4.77984978854600894849e-02;
+//    value += 1.18205955214368998822e-03;
+//    value += 9.50109901367058029553e-02;
+//    value += 1.44892220757531886566e-01;
+//    value += 5.70814361217099053292e-01;
+//    value += 1.00000000000000003643e-10;
+//
+//	printf("value = %.20e\n", value);
+//
+//    value = 0.0;
+//    value += 1.78879788740319023432e+00;
+//    value += 1.93714718270245311871e+00;
+//    value += 1.35479627883276210198e+00;
+//    value += 5.64585791525700625426e-03;
+//    value += 2.12735813760239716254e-10;
+//    value += 6.38903863657806048160e-01;
+//    value += 4.77984978854600894849e-02;
+//
+//    value += 1.18205955214368998822e-03;
+//    value += 9.50109901367058029553e-02;
+//    value += 1.44892220757531886566e-01;
+//    value += 5.70814361217099053292e-01;
+//    value += 1.00000000000000003643e-10;
+//
+//    printf("value = %.20e\n", value);
+//
+//    value = 0.0;
+//	value += 5.64585791525700625426e-03;
+//	value += 1.18205955214368998822e-03;
+//	value += 9.50109901367058029553e-02;
+//	value += 4.77984978854600894849e-02;
+//	value += 1.00000000000000003643e-10;
+//	value += 5.70814361217099053292e-01;
+//	value += 1.44892220757531886566e-01;
+//	value += 1.93714718270245311871e+00;
+//	value += 2.12735813760239716254e-10;
+//	value += 6.38903863657806048160e-01;
+//	value += 1.78879788740319023432e+00;
+//	value += 1.35479627883276210198e+00;
+//
+//	printf("value = %.20e\n", value);
+//
+//    quit("");
+
+//    for(b=0; b<bm.nbox; b++) {
+//    	if( bm.boxes[b].type != BOUNDARY ) {
+//    		k = bm.boxes[b].nz -1;
+//    		n = 9;
+//			sn = FunctGroupArray[SB_id].structNTracers[n];
+//			rn = FunctGroupArray[SB_id].resNTracers[n];
+//			den = FunctGroupArray[SB_id].NumsTracers[n];
+//			SBbiomass += (bm.boxes[b].tr[k][sn]+bm.boxes[b].tr[k][rn]) * bm.boxes[b].tr[k][den];
+//
+//    	}
+//    }
+//
+//    printf("biomass = %e\n", SBbiomass);
+//    quit("");
 
     //killed = TRUE;
     /* Loop for each time step */
@@ -197,6 +276,7 @@ int main(int argc, char *argv[]) {
 
 		/* Print current time */
 		printf("t = %.10g, hd.t = %.10g, TofY: %d\n",bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
+		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n",bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
 
 		dtscale = bm.dt/86400.0; /* So that always output in daytime (so light has non-zero entry value) */
 
@@ -286,6 +366,7 @@ int main(int argc, char *argv[]) {
 			   reset in assessment cycle of Annual_Fisheries_Mgmt()
 			 */
 			OutputMortEst(&bm, logfp);
+			OutputMortPerPredEst(&bm, logfp);
 
 			if(bm.flag_fisheries_on){
                 printf("Call annual fisheries, management and economics related things (if appropriate)\n");
@@ -322,7 +403,8 @@ int main(int argc, char *argv[]) {
 		}
 
 		if( do_biology ) {
-		/* Annual biological events such as spawning and migration dates set */
+
+			/* Annual biological events such as spawning and migration dates set */
 			if( (bm.TofY == 0) && bm.flagday){
 
 				if(verbose > 1)
@@ -355,7 +437,6 @@ int main(int argc, char *argv[]) {
 
 			/* Perform invertebrate migrations */
 			Invert_Migration(&bm, bm.dt, logfp);
-
 			if(verbose > 1)
 				printf("Call ecology\n");
 
@@ -369,7 +450,6 @@ int main(int argc, char *argv[]) {
 					if(fishtest && bm.checkbox){
 						sprintf(keystrname,"After box %d", b);
 						TestFishTotal(&bm, newwctr, use_tr, keystrname, logfp);
-
 					}
 				}
 			}
@@ -390,7 +470,6 @@ int main(int argc, char *argv[]) {
 
 		/* Step physics */
 		if( do_physics )
-            printf("Call physics\n");
 			physics(&bm,newwctr,newsedtr, logfp);
 
 		/*
@@ -411,7 +490,6 @@ int main(int argc, char *argv[]) {
 				sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
 
 		/* Perform any necessary vertical geometry adjustments */
-
 		vertgeom(&bm,logfp);
 
 
@@ -474,6 +552,7 @@ int main(int argc, char *argv[]) {
     fclose(logfp);
 
     logfp = 0;
+
 
     /* Shutdown model */
     modelshutdown(&bm);
