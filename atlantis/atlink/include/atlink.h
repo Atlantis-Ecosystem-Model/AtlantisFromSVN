@@ -39,15 +39,3 @@ void LinkToModel(MSEBoxModel *bm);
 void LoadCoversionParameters(MSEBoxModel *bm);
 void UnpackArrays(MSEBoxModel *bm);
 void WeightedAvg(MSEBoxModel *bm);
-
-
-t;
-
-
-
-
-
-
-
-
-
