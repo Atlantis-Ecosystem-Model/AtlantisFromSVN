@@ -1,28 +1,29 @@
 /**************************************************************************//**
 \file
 \brief Routines to do LU decomposition and Simplex method.
+\ingroup atassess
 
     File:           atsolve.c
-    
+
     Created:        8/8/2004
-    
+
     Author:         Beth Fulton
-    
+
     Purpose:        Routines to do LU decomposition and Simplex method.
-	
-					LU decomposition of a matrix makes its 
-					possible to solve simultaneous equations 
-					using X = A.inv(B). If A.X = B and A is square (nxn) 
-					and B is a column vector with n components, then 
-					X = A\B = Ainv(B) is the solution to the equation 
+
+					LU decomposition of a matrix makes its
+					possible to solve simultaneous equations
+					using X = A.inv(B). If A.X = B and A is square (nxn)
+					and B is a column vector with n components, then
+					X = A\B = Ainv(B) is the solution to the equation
 					A.X = B computed by LU decomposition
-					
+
 					Simplex method = amoeba (= minimisation or model fitting tool)
 
-    Arguments:      
+    Arguments:
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 Created from southeast solve.c
 
 					15/9/2004 Added Amoeba code and amotry
@@ -54,7 +55,7 @@ linear equations or invert a matrix.
 {
 	int i = 0, imax = 0, j = 0, k = 0;
 	FPTYPE big = 0, dum = 0, sum = 0, temp = 0;
-	
+
 	/* Create local vectors */
 	FPTYPE *vv = alloc1d(n);			// vv stores the implicit scaling of each row
 
@@ -63,7 +64,7 @@ linear equations or invert a matrix.
 		big = 0.0;
 		for(j=0; j<n; j++)
 			if((temp=fabs(a[i][j]))> big) big = temp;
-			if (big == 0.0) quit("Singular matrix in routine Ludecomp"); 
+			if (big == 0.0) quit("Singular matrix in routine Ludecomp");
 			// No nonzero largest element
 			vv[i] = 1.0 / big;			// save the scaling
 	}
@@ -98,7 +99,7 @@ linear equations or invert a matrix.
 		if(a[j][j] == 0.0)
 			a[j][j] = TINY;				// if the pivot element is zero the matrix is singular (at least
 										// to the precision of the algorithm. For some applications on singular
-										// matrices, it is desirable to substitute TINY for zero 
+										// matrices, it is desirable to substitute TINY for zero
 		if(j != n){						// now divide by the pivot element
 			dum = 1.0 / (a[j][j]);
 			for(i=j+1; i<n; i++)
@@ -106,7 +107,7 @@ linear equations or invert a matrix.
 		}
 	}
 
-			
+
 	/* Free local vectors */
 	free1d(vv);
 
@@ -116,10 +117,10 @@ linear equations or invert a matrix.
 
 void Lubacksub(FPTYPE **a, int n, int *indx, FPTYPE b[])
 /* Solves the set of n linear equations A.X = b. Here a[1..n][1..n] is input, not as the
-matrix A, but rather as its LU decomposition, determined by the routine Ludecomp. 
+matrix A, but rather as its LU decomposition, determined by the routine Ludecomp.
 indx[1..n] is input as the permutation vector returned by Ludecomp. b[1..n] is input
 as the right-hand side vector and returns with the solution vector X. a, n and indx are
-not modified by this routine and can be left in place for successive calls with different 
+not modified by this routine and can be left in place for successive calls with different
 right-hand side b. This routine takes into account the possibility that b will begin with
 many zero elements, so it is efficent for use in matrix inversion.
 */
@@ -136,7 +137,7 @@ many zero elements, so it is efficent for use in matrix inversion.
 		if(ii)
 			for(j=ii-1; j<i-1; j++)
 				sum -= a[i][j] * b[j];
-		else if (sum) ii = i;			// a nonzero element was encountered, so from now on 
+		else if (sum) ii = i;			// a nonzero element was encountered, so from now on
 		b[i] = sum;						// have to do the sums in the loop above
 	}
 	for(i=n-1; i>=0; i--){				// now do the backsubstitution
@@ -148,8 +149,7 @@ many zero elements, so it is efficent for use in matrix inversion.
 
 	return;
 }
-
-void AmoebaL(FPTYPE **p, FPTYPE *y, int ndim, FPTYPE ftol, int itmax, int funkflag, int nchrt, 
+void AmoebaL(FPTYPE **p, FPTYPE *y, int ndim, FPTYPE ftol, int itmax, int funkflag, int nchrt,
 			 int YrMax, FPTYPE prm_sp, int sp, int *nfunk, int *ilow, FILE *ofp)
 {
 	/* Not all calls to Amoeba will have the extra info needed by the Assessment model calls
@@ -157,15 +157,14 @@ void AmoebaL(FPTYPE **p, FPTYPE *y, int ndim, FPTYPE ftol, int itmax, int funkfl
 
 	char *dummyname = "blank";
 
-	Amoeba(0, sp, 1.0, dummyname, p, y, ndim, ftol, itmax, funkflag, nchrt, YrMax, prm_sp, 
+	Amoeba(0, sp, 1.0, dummyname, p, y, ndim, ftol, itmax, funkflag, nchrt, YrMax, prm_sp,
 		nfunk, ilow, ofp);
 
 	return;
 }
 
-
-void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, FPTYPE *y, int ndim, 
-			FPTYPE ftol, int itmax, int funkflag, int nchrt, int YrMax, FPTYPE prm_sp, 
+void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, FPTYPE *y, int ndim,
+			FPTYPE ftol, int itmax, int funkflag, int nchrt, int YrMax, FPTYPE prm_sp,
 			int *nfunk, int *ilow, FILE *ofp)
 /* Downhill Simplex (amoeba) routine from Numerical Recipes second edition pg 308 */
 {
@@ -176,7 +175,7 @@ void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, F
 	components must be pre-initialised to the values of funk() evaluated at the ndim+1
 	vetrices of P; and ftol the fractional convergence tolerance to be achieved in the
 	function value. On output p and y will have been reset to ndim+1 new points all
-	within ftol of a minimum function value, and nfunk gives the number of function 
+	within ftol of a minimum function value, and nfunk gives the number of function
 	evaluations taken.
 	*/
 
@@ -216,7 +215,7 @@ void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, F
 
 		/* Compute the fractional range from the highest to lowest
 		and return if satisfactory */
-		if(rtol < ftol) 
+		if(rtol < ftol)
 			break;
 		if(*nfunk >= itmax){
 			*ilow = ilo;
