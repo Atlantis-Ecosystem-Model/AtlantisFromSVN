@@ -45,22 +45,24 @@
  *              are no longer used. The index values are stored directly into the
  *              tracer arrays associated with each functional group in the FunctionalGroupStruct
  *              structure.
- * 
+ *
  *              13/06/2008 Bec Gorton
- *              Fixed a bug in the diagnamelist. The GelatZooProd and GelatZooGrazer were 
+ *              Fixed a bug in the diagnamelist. The GelatZooProd and GelatZooGrazer were
  *              using the CarnivZoo index pointers.
  *                  Changeed:
  *                  {"GelatZooProdn",   &CarnivZooProdn_i, 0, 2, 0},
  *                  to
  *                  {"GelatZooProdn",   &GelatZooProdn_i, 0, 2, 0},
  *              and the same for Grazing.
- * 
- * 
+ *
+ *
  *              12/08/2008 Bec Gorton
  *              Added Light_Adaptn_SG_i and Light_Adaptn_MA_i. These will just be 0 but it will mean i can
  *              loop the call to PrimaryProduction.
- * 
- * 
+ *
+ *				22-04-2009 Bec Gorton
+ *				Removed many tracer definitions that were no longer required.
+ *
  */
 
 Namelist  *trnamelist;
@@ -69,47 +71,11 @@ Namelist  *epinamelist;
 /*******************************************************************************
 Tracer indices
 */
-int Diatom_N_i,
-    Diatom_S_i,
- //   MicroPB_N_i,
-    MicroPB_S_i,
-  //  FunctGroupArray[PSguild_id].totNTracers[0],
-//	FunctGroupArray[DFguild_id].totNTracers[0],
-//	FunctGroupArray[ZGguild_id].totNTracers[0],
-//	FunctGroupArray[ZLguild_id].totNTracers[0],
-//	FunctGroupArray[ZMguild_id].totNTracers[0],
-//	FunctGroupArray[ZSguild_id].totNTracers[0],
-//	FunctGroupArray[CEPguild_id].totNTracers[0],
-//	FunctGroupArray[CEPguild_id].totNTracers[1],
-//	FunctGroupArray[PWNguild_id].totNTracers[0],
-//	FunctGroupArray[PWNguild_id].totNTracers[1],
-//	FunctGroupArray[PBguild_id].totNTracers[0],
-//	FunctGroupArray[BBguild_id].totNTracers[0],
-//	FunctGroupArray[BDguild_id].totNTracers[0],
-//	FunctGroupArray[BOguild_id].totNTracers[0],
-//	FunctGroupArray[BCguild_id].totNTracers[0],
-	NO3_i,
+
+int 	NO3_i,
 	NH3_i,
 	MicroNut_i,
 	DON_i,
-//	FunctGroupArray[DRguild_id].totNTracers[0],
-//	FunctGroupArray[DLguild_id].totNTracers[0],
-//	FunctGroupArray[DCguild_id].totNTracers[0],
-//	Macrobenth_Shallow_N_i,
-//	Macrobenth_Deep_N_i,
-//	Megazoobenthos_N_i,
-//	Benthic_grazer_N_i,
-//	Filter_Shallow_N_i,
-//	Filter_Deep_N_i,
-//	Filter_Other_N_i,
-//	Macroalgae_N_i,
-//	Seagrass_N_i,
-//	Filter_Shallow_Cover_i,
-//	Filter_Other_Cover_i,
-//	Filter_Deep_Cover_i,
-//	Seagrass_Cover_i,
-//	MicroPB_Cover_i,
-//	Macroalgae_Cover_i,
 	Oxygen_i,
 	Si_i,
 	Det_Si_i,
@@ -834,7 +800,7 @@ int Diatom_N_i,
 	Whale_Small8_Discards_i,
 	Whale_Small9_Discards_i,
 	Whale_Small10_Discards_i,
-    
+
 	BD_Catch_FC4_i,
 	BD_Catch_FC22_i,
 	BFS_Catch_FC4_i,
