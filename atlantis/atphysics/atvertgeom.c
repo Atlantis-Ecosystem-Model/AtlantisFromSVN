@@ -23,7 +23,7 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 
 					to
 
