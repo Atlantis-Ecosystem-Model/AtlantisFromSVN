@@ -18,6 +18,14 @@
 	05-11-2008 Bec Gorton
 	Added the KDEP, KLP and KUP species parameters. These values are now read in for each functional group.
 
+	02-02-2009 Bec Gorton
+	Simplified the setting of the number of species params. This is now set as a #define in the
+	atlantisboxmodel.h file.
+
+	02-04-2009 Bec Gorton
+	Changed the code that frees up the regular expressions in convertEcologyFile to also free up the
+	speciesParam regular expressions. This was generating an error when valgrind was used.
+
 	22-04-2009 Bec Gorton
 	Added the FLAG_AGE_STRUCTURED_PREY species param.
 ******************************************************************************/
@@ -168,7 +176,11 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDL",					"^FDGDL_"); //70
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDR",					"^FDGDR_"); //71
 
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_AGE_STRUCTURED_PREY",		"^age_structured_prey_"); //71
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_CHANNEL",					"^channel");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MINDEPTH",				"_mindepth$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAXDEPTH",				"_maxdepth$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HOMERANGE",				"_homerangerad$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_OVERLAP",					"_overlap$");
 
 }
 
