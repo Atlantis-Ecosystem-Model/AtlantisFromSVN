@@ -34,9 +34,22 @@
 					void routine_name(int blah, FPTYPE blahblah)
 
 
+					2-02-2009 Bec Gorton
+					Added a check before tsFree is called for bm->precip
+					and bm->eval. The init code prints a warning if these
+					input values are not found so we should check if they
+					were read before we try to free them.
+					Also changed the call to read in the Solar_radiation to produce an
+					error if these parameters are not found.
+					
+					
 					22-04-2009 Bec Gorton
 					Moved the static output files in the atPhysicsModule
 					so they can be freed at the end of the model run.
+					void routine_name(int blah, double blahblah)
+
+
+					
 *********************************************************************/
 
 #include <stdio.h>
@@ -314,14 +327,21 @@ FPTYPE fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, FPTYPE scale, FPTY
 void freeSourceSink(MSEBoxModel *bm)
 {
 	int s;
-	tsFree(bm->precip);
-	free(bm->precip);
 
-	tsFree(bm->evap);
-	free(bm->evap);
+	if(bm->precip != NULL){
+		tsFree(bm->precip);
+		free(bm->precip);
+	}
+
+	if(bm->evap != NULL){
+		tsFree(bm->evap);
+		free(bm->evap);
+	}
 	//tsFree(bm->tr_areainp);
+
 	tsFree(bm->swr);
 	free(bm->swr);
+
 //	tsFree(bm->env_force);
 
 	 for(s=0; s<bm->npss; s++) {

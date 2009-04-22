@@ -69,6 +69,18 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
 	}
 	fclose(fp);
 
+	/**
+	 *	Open the file to check that it exists.
+	 *	The netcdf library should return an error if the file 
+	 *	does not exits but its spitting the dummy.
+	 *	
+	 */
+	if((fp = fopen(name, "r")) == NULL)
+	{
+		quit("readMSEBoxModel: Can't open box model input file %s\n",name);
+	}
+	fclose(fp);
+
     /* Open input netCDF file */
     fid = ncopen(name,NC_NOWRITE);
 

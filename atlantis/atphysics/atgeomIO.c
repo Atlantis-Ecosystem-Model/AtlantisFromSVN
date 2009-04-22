@@ -93,6 +93,21 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     if( fscanf(fp,"%d",&bm->nface) != 1 || bm->nface < 0 || bm->nface > 20000 )
 		quit("readMSEBoxModelGeom: Can't read nface\n");
 
+    /* If the lim_sum_hours flag is true then read in the projection information. */
+    /* read in the projection string - use to calculate the number of sun hours in a day */
+
+    /* Set the error function to warn so that we don't quit here if not projection is specified */
+    set_keyprm_errfn(warn);
+    if(skipToKeyEnd(fp,"projection") > 0){
+    	parseProjectionString(bm, fp);
+    }
+    else{
+    	bm->projection = NULL;
+    }
+
+    set_keyprm_errfn(quit);
+    //quit("");
+
     /* allocate space for boundary polyline */
     bm->bnd = createpolyline();
 
@@ -188,9 +203,9 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 
 
 
-/**//**
-Free the memory associated with the geometry.
- ****/
+/**
+ * /brief Free the memory associated with the geometry.
+ **/
 void freeMSEBoxModelGeom(MSEBoxModel *bm)
 {
 	int i = 0;

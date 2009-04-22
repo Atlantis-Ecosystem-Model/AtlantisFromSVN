@@ -128,7 +128,7 @@ void gasExchange(MSEBoxModel *bm, FPTYPE ***newwc)
 		    sat = gaslist[i].sat;
 		    dz = gaslist[i].dz;
 		    diff = gaslist[i].K;
-		    r = diff/(dz*layerdz + small);
+		    r = diff/(dz*layerdz + small_num);
 
 		    /* Calculate new gas concentration */
 		    newwc[b][bp->nz-1][n] = sat +

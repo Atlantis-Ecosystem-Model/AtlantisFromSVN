@@ -108,17 +108,17 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval)
 			if((strcmp(bm->tinfo[n].name, "Oxygen") == 0) && (c[k] > c[k-1])){
 				/* Check amount to exchange is not more than in the cells */
 				if(wvol < cvol)
-					cvol = wvol - small;
+					cvol = wvol - small_num;
 				if(lvol < cvol)
-					cvol = lvol - small;
+					cvol = lvol - small_num;
 
 				/* New concentration in current cell 
 				(average of what's there and what's mixed back) */
-				c[k] = ((wvol - cvol) * c[k] + c[k-1] * cvol) / (wvol + small);
+				c[k] = ((wvol - cvol) * c[k] + c[k-1] * cvol) / (wvol + small_num);
 				
 				/* New concentration in sink cell 
 				(average of what's there and what's transferred amount added) */
-				c[k-1] = ((lvol - cvol) * c[k-1] + cvol * c[k]) / (lvol + small);
+				c[k-1] = ((lvol - cvol) * c[k-1] + cvol * c[k]) / (lvol + small_num);
 
 				/* Update vertical flux trackers */
 				bp->vflux[k-1] += cvol;
@@ -131,17 +131,17 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval)
 			} else {	
 				/* Check amount to exchange is not more than in the cells */
 				if(lvol < cvol)
-					cvol = lvol - small;
+					cvol = lvol - small_num;
 				if(wvol < cvol)
-					cvol = wvol - small;
+					cvol = wvol - small_num;
 				
 				/* New concentration in current cell 
 				(average of what's there and what's mixed back) */
-				c[k] = (cvol * c[k-1] + (wvol - cvol) * c[k]) / (wvol + small);
+				c[k] = (cvol * c[k-1] + (wvol - cvol) * c[k]) / (wvol + small_num);
 				
 				/* New concentration in sink cell 
 				(average of what's there and what's transferred amount added) */
-				c[k-1] = ((lvol - cvol) * c[k-1] + cvol * c[k]) / (lvol + small);
+				c[k-1] = ((lvol - cvol) * c[k-1] + cvol * c[k]) / (lvol + small_num);
 
 				/* Update vertical flux trackers */
 				bp->vflux[k] += cvol;

@@ -177,7 +177,9 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	bm->tsumoutnext = 0;
 	/* Fisheries output switch, on = 1, off = 0*/
 	readkeyprm_i(fp,"fishout",&bm->fishout);
-	//TODOl Think if fisheries are off then this should be forced off.
+	if(!bm->flag_fisheries_on && bm->fishout== TRUE )
+		quit("\n\nYou have set the fishout flag to 1 but the fisheries model is not activated.\n");
+
 
 	/* Check if tidal - if (dt < 43200) */
 	bm->tidal = 0;
@@ -231,7 +233,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"K_num_reg",&bm->K_num_reg);
 	readkeyprm_i(fp,"K_num_markets",&bm->K_num_markets);
 	readkeyprm_i(fp,"K_num_catchqueue",&bm->K_num_catchqueue);
-
+	
 	dt_scale = (int)(floor((86400/bm->dt)+0.5));
 	bm->K_num_catchqueue *= dt_scale;
 	if(bm->K_num_catchqueue < 1)
