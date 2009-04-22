@@ -13,6 +13,9 @@
 
 			  16/8/2005 Put in default case for all switch statements
 
+			  29/11/2008 Beth Fulton
+			     Allowed for a wider range of timesteps (when defining night and day)
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -22,7 +25,7 @@
 #include <sjwlib.h>
 #include "attime.h"
 #include "atlog.h"
-#include "atbiology.h"
+#include "atecology.h"
 
 
 /*************************************************************************//**
@@ -212,6 +215,8 @@ void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
  *	activities (such as feeding). Takes model timestep into account at
  *	present to ensure some daylight hours.
  *
+ *  FIX - In future could include more sophisticated or subtle daylength model
+ *
  ******************************************************************************/
 int TimeODay(FPTYPE modeldt, FPTYPE startday, FPTYPE nowday)
 {
@@ -226,7 +231,7 @@ int TimeODay(FPTYPE modeldt, FPTYPE startday, FPTYPE nowday)
 	else if(modeldt == (86400.0 / 2.0))
 		dayswitch = 1;
 	else
-		quit("No TimeODay code implemented for this timestep as yet, try daily, or 12hourly or fix TimeODay\n");
+		dayswitch = 2;
 
 	switch(dayswitch){
 	case one_dt: /* One timestep per day, assume always day */
@@ -239,8 +244,18 @@ int TimeODay(FPTYPE modeldt, FPTYPE startday, FPTYPE nowday)
 		else
 			daytime = 1;
 		break;
+	case other_dt:
+		/* For any other timestep size assume first 6 hours is night,
+		   then 12 hours day and then 6 hours of night
+		 */
+		if((timeleft > 0.75) || (timeleft < 0.25))
+			daytime = 0;
+		else
+			daytime = 1;
+
+		break;
 	default:
-		quit("No such dayswitch defined (%d) - value must be between 0 and 1 currently\n", dayswitch);
+		quit("No such dayswitch defined (%d) - value must be between 0 and 2 currently\n", dayswitch);
 		break;
 	}
 

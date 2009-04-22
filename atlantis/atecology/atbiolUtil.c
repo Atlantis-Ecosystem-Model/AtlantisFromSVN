@@ -3,7 +3,13 @@
  * \ingroup atecology
  *
  *
+ *	Changes:
  *
+ *	01-04-2009 Bec Gorton
+ *
+ *	Added code to intialise the FunctGroupArray[guild].processProps[cohort].dead value in InitInvertProperties.
+ *	Also added code to set FunctGroupArray[guild].processProps[cohort].deadGlobal to 0 if it_count ==1. valgrind
+ *	was spitting the dummy as these values were not intialised if fishing is not turned on.
  *
  *
  *
@@ -15,7 +21,7 @@
 #include <malloc.h>
 #include <sjwlib.h>
 #include "attime.h"
-#include "atbiology.h"
+#include "atecology.h"
 #include "atecologyModule.h"
 
 
@@ -40,31 +46,46 @@ void InitInvertProperties(MSEBoxModel *bm, int guild){
 
 	FunctGroupArray[guild].invertProps->uptakeFe = 0.0;
 	FunctGroupArray[guild].invertProps->uptakeNH = 0.0;
+	FunctGroupArray[guild].invertProps->uptakeDR = 0.0;
+	FunctGroupArray[guild].invertProps->uptakeDL = 0.0;
 
 	FunctGroupArray[guild].invertProps->uptakeNO = 0.0;
 	FunctGroupArray[guild].invertProps->uptakeSi = 0.0;
 	FunctGroupArray[guild].invertProps->grazeTot = 0.0;
 	FunctGroupArray[guild].invertProps->nitrif = 0.0;
+	FunctGroupArray[guild].invertProps->remin = 0.0;
+	FunctGroupArray[guild].invertProps->brokenDown = 0.0;
+	FunctGroupArray[guild].invertProps->solDON = 0.0;
+    FunctGroupArray[guild].invertProps->SP_IRR = 1.0;
 
     /* Cohort dependant properties */
     for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
     	FunctGroupArray[guild].processProps[cohort].CLEAR = 0.0;
+    	FunctGroupArray[guild].processProps[cohort].dead = 0.0;
     	FunctGroupArray[guild].processProps[cohort].GrazeLive= 0.0;
         FunctGroupArray[guild].processProps[cohort].growth= 0.0;
         FunctGroupArray[guild].processProps[cohort].mortality= 0.0;
         FunctGroupArray[guild].processProps[cohort].grazing= 0.0;
-
         FunctGroupArray[guild].processProps[cohort].lysis = 0.0;
         FunctGroupArray[guild].processProps[cohort].prodnDR  = 0.0;
         FunctGroupArray[guild].processProps[cohort].prodnDL  = 0.0;
         FunctGroupArray[guild].processProps[cohort].releaseNH = 0.0;
+
+        if(it_count == 1){
+        	FunctGroupArray[guild].processProps[cohort].deadGlobal = 0.0;
+        }
     }
 
     /* Invert Activities properties */
-
 	FunctGroupArray[guild].invertProps->transDR = 0.0;
 }
-
+/**
+ * \brief Get the current stock id for this species in the given box and depth.
+ *
+ *
+ *
+ *
+ */
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 {
 	int sp_stock_type;
@@ -93,7 +114,7 @@ int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 }
 
 /**
- *  \brief Get initial values for vertebrate vectors
+ *  \brief Get initial values for vertebrate vectors.
  *
  *
  */
@@ -104,12 +125,16 @@ void setInitalVertVectors(MSEBoxModel *bm, FILE *llogfp)
     for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
         if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
             for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
-                VERTinfo[fgIndex][cohort][SN_id] = em->localTracer[FunctGroupArray[fgIndex].structNTracers[cohort]];
-                VERTinfo[fgIndex][cohort][RN_id] = em->localTracer[FunctGroupArray[fgIndex].resNTracers[cohort]];
-                VERTinfo[fgIndex][cohort][DEN_id] = em->localTracer[FunctGroupArray[fgIndex].NumsTracers[cohort]];
-
-                //fprintf(llogfp, "VERTinfo[%d][%d][DEN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][DEN_id]);
+                VERTinfo[fgIndex][cohort][SN_id] = bm->atEcologyModule->localTracer[FunctGroupArray[fgIndex].structNTracers[cohort]];
+                VERTinfo[fgIndex][cohort][RN_id] = bm->atEcologyModule->localTracer[FunctGroupArray[fgIndex].resNTracers[cohort]];
+                VERTinfo[fgIndex][cohort][DEN_id] = bm->atEcologyModule->localTracer[FunctGroupArray[fgIndex].NumsTracers[cohort]];
+				if(it_count == 1 && bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+               	 	fprintf(llogfp, "VERTinfo[%d][%d][SN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][SN_id]);
+	                fprintf(llogfp, "VERTinfo[%d][%d][RN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][RN_id]);
+                	fprintf(llogfp, "VERTinfo[%d][%d][DEN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][DEN_id]);
+				}
             }
         }
     }
 }
+

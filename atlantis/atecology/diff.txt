@@ -1,0 +1,193 @@
+Index: atmovement.c
+===================================================================
+RCS file: /home/cvs/Repository/atlantis/atecology/atmovement.c,v
+retrieving revision 1.17
+diff -r1.17 atmovement.c
+176c176
+< void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
+---
+> void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
+185,186c185,186
+< 	double ldayt = bm->t / 86400.0;
+< 	double migtemp = 86400.0 / dt;
+---
+> 	FPTYPE ldayt = bm->t / 86400.0;
+> 	FPTYPE migtemp = 86400.0 / dt;
+191c191
+< 	double clear = 0, E1_sp = 0, E2_sp = 0, E3_sp = 0, spSpeed = 0, vertdistrib = 0, KDEP_sp = 0,
+---
+> 	FPTYPE clear = 0, E1_sp = 0, E2_sp = 0, E3_sp = 0, spSpeed = 0, vertdistrib = 0, KDEP_sp = 0,
+409c409
+< 				fprintf(llogfp,"guild: %s, time: %e, ", bm->spNAME[sp], bm->dayt);
+---
+> 				fprintf(llogfp,"guild: %s, time: %Le, ", bm->spNAME[sp], bm->dayt);
+411c411
+< 					fprintf(llogfp,"stotden[%s][%d]: %e, ", bm->spNAME[sp], n, totden[sp][n]);
+---
+> 					fprintf(llogfp,"stotden[%s][%d]: %Le, ", bm->spNAME[sp], n, totden[sp][n]);
+491c491
+< 						fprintf(llogfp,"Time: %e, %s-%d mig-%d, TofY: %d, MigBack: %d, MigPeriod: %e, FinalMigBack: %e\n",
+---
+> 						fprintf(llogfp,"Time: %Le, %s-%d mig-%d, TofY: %d, MigBack: %d, MigPeriod: %Le, FinalMigBack: %Le\n",
+507c507
+< 						fprintf(llogfp, "sp %s, spmigrate: %d, MigrateBack: %d, period: %e\n",
+---
+> 						fprintf(llogfp, "sp %s, spmigrate: %d, MigrateBack: %d, period: %Le\n",
+526c526
+< 						fprintf(llogfp, "Time: %e, sp %s (cohort %d), migration: %e, FSM: %e, mignum: %e\n",
+---
+> 						fprintf(llogfp, "Time: %Le, sp %s (cohort %d), migration: %Le, FSM: %Le, mignum: %Le\n",
+543c543
+< 						fprintf(llogfp, "Time: %e, sp %s (cohort %d), num returning: %e\n",
+---
+> 						fprintf(llogfp, "Time: %Le, sp %s (cohort %d), num returning: %Le\n",
+557c557
+< 						fprintf(llogfp,"Time: %e, oldSN: %e ", bm->dayt, VERTinfo[sp][n][SN_id]);
+---
+> 						fprintf(llogfp,"Time: %Le, oldSN: %Le ", bm->dayt, VERTinfo[sp][n][SN_id]);
+569c569
+< 						fprintf(llogfp,"Time: %e, %s-%d newSN: %e (oldden: %e, MigSN: %e, FSMG: %e, mignum: %e, totden: %e)\n",
+---
+> 						fprintf(llogfp,"Time: %Le, %s-%d newSN: %Le (oldden: %Le, MigSN: %Le, FSMG: %Le, mignum: %Le, totden: %Le)\n",
+614c614
+< 					fprintf(llogfp,"%s-%d, stock: %d (of %e), prop_stock: %e\n",
+---
+> 					fprintf(llogfp,"%s-%d, stock: %d (of %Le), prop_stock: %Le\n",
+649c649
+< 					fprintf(llogfp,"No %s present so skipping ahead (%e)\n", bm->spNAME[sp], sp_amt[sp]);
+---
+> 					fprintf(llogfp,"No %s present so skipping ahead (%Le)\n", bm->spNAME[sp], sp_amt[sp]);
+748c748
+< 										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+---
+> 										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij];
+754c754
+< 											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+---
+> 											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij];
+760c760
+< 											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+---
+> 											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij] / (KDEP_sp + small);
+766c766
+< 										VERTfoodDead[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+---
+> 										VERTfoodDead[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij];
+772c772
+< 											VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+---
+> 											VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij] / (KDEP_sp + small);
+779c779
+< 										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small);
+---
+> 										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij] / (KDEP_sp + small);
+785c785
+< 										VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+---
+> 										VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey][wc_id] * preyamt[nid][ij];
+1152c1152
+< 									fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, boxden-%d: %e, totboxden-%d: %e, vertdistrib: %e, HowFar: %e, bm->distribVERT[%d][%d]: %e, bm->distribVERT[%d][%d]: %e\n",
+---
+> 									fprintf(llogfp,"day: %Le, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %Le, boxden-%d: %Le, totboxden-%d: %Le, vertdistrib: %Le, HowFar: %Le, bm->distribVERT[%d][%d]: %Le, bm->distribVERT[%d][%d]: %Le\n",
+1317c1317
+< 											fprintf(llogfp,"Time: %e, %s-%d spmig: %d, (i: %d), MigAway%d: %d, MigAwayFin%d: %e, MigBack%d: %d\n",
+---
+> 											fprintf(llogfp,"Time: %Le, %s-%d spmig: %d, (i: %d), MigAway%d: %d, MigAwayFin%d: %Le, MigBack%d: %d\n",
+1324c1324
+< 												fprintf(llogfp,"Time: %e, TofY: %d, MigAway: %d, MigAwayFin: %e (Period: %e)\n",
+---
+> 												fprintf(llogfp,"Time: %Le, TofY: %d, MigAway: %d, MigAwayFin: %Le (Period: %Le)\n",
+1336c1336
+< 													fprintf(llogfp,"%s MigIOBox-%d-%d-%d: %e, newden: %e, scale: %e\n",
+---
+> 													fprintf(llogfp,"%s MigIOBox-%d-%d-%d: %Le, newden: %Le, scale: %Le\n",
+1355c1355
+< 													fprintf(llogfp, "Time: %e, sp %s (cohort %d), num leaving: %e (%e of %e) - migration: %e (avgsn: %e, avgrn: %e)\n",
+---
+> 													fprintf(llogfp, "Time: %Le, sp %s (cohort %d), num leaving: %Le (%Le of %Le) - migration: %Le (avgsn: %Le, avgrn: %Le)\n",
+1392c1392
+< 												fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
+---
+> 												fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%Le and %Le)\n",
+1407c1407
+< 										fprintf(llogfp,"Time: %e setting %s-%d-mig sn = %e, rn = %e, den = %e\n",
+---
+> 										fprintf(llogfp,"Time: %Le setting %s-%d-mig sn = %Le, rn = %Le, den = %Le\n",
+1441c1441
+< 									fprintf(llogfp,"day: %e, box: %d, layer: %d, SN-%d: %e, RN-%d: %e (vs SNinit %e, RNinit %e)\n",
+---
+> 									fprintf(llogfp,"day: %Le, box: %d, layer: %d, SN-%d: %Le, RN-%d: %Le (vs SNinit %Le, RNinit %Le)\n",
+1452,1453c1452,1453
+< 									fprintf(llogfp, "totden[%d][%d] = %f\n", sp, n, totden[sp][n]);
+< 									fprintf(llogfp, "newden[%d][%d][%d][%d] = %f\n", sp, n, k, ij, newden[sp][n][k][ij]);
+---
+> 									fprintf(llogfp, "totden[%d][%d] = %Le\n", sp, n, totden[sp][n]);
+> 									fprintf(llogfp, "newden[%d][%d][%d][%d] = %Le\n", sp, n, k, ij, newden[sp][n][k][ij]);
+1468c1468
+< 						fprintf(llogfp,"guild: %s, time: %e, ", bm->spNAME[sp], bm->dayt);
+---
+> 						fprintf(llogfp,"guild: %s, time: %Le, ", bm->spNAME[sp], bm->dayt);
+1470c1470
+< 							fprintf(llogfp,"etotden[%s][%d]: %e, ", bm->spNAME[sp], n, totden[sp][n]);
+---
+> 							fprintf(llogfp,"etotden[%s][%d]: %Le, ", bm->spNAME[sp], n, totden[sp][n]);
+1484c1484
+< 							fprintf(llogfp,"sp: %s, cohort: %d, stock: %d (of %e), prop_stock: %e\n",
+---
+> 							fprintf(llogfp,"sp: %s, cohort: %d, stock: %d (of %Le), prop_stock: %Le\n",
+1500c1500
+< 				fprintf(llogfp,"box %d, %s-%d (%s) in layer %d %e\n",
+---
+> 				fprintf(llogfp,"box %d, %s-%d (%s) in layer %d %Le\n",
+1520c1520
+< void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
+---
+> void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
+1526c1526
+< 	double amt = 0, spSpeed = 0, sumnz1 = 0, sumnz2 = 0, current_temp = 0, min_temp_sp = 0, max_temp_sp = 0,
+---
+> 	FPTYPE amt = 0, spSpeed = 0, sumnz1 = 0, sumnz2 = 0, current_temp = 0, min_temp_sp = 0, max_temp_sp = 0,
+1529c1529
+< 	double migtemp = 86400.0 / dt;
+---
+> 	FPTYPE migtemp = 86400.0 / dt;
+1608c1608
+< 										fprintf(llogfp,"sp %s in box: %d layer: %d, starts with %e (%e)\n", bm->spNAME[sp], ij, k, amt, bm->boxes[ij].tr[k][pid]);
+---
+> 										fprintf(llogfp,"sp %s in box: %d layer: %d, starts with %Le (%Le)\n", bm->spNAME[sp], ij, k, amt, bm->boxes[ij].tr[k][pid]);
+1617c1617
+< 									fprintf(llogfp,"sp %s in box: %d epilayer starts with %e\n", bm->spNAME[sp], ij, amt);
+---
+> 									fprintf(llogfp,"sp %s in box: %d epilayer starts with %Le\n", bm->spNAME[sp], ij, amt);
+1626c1626
+< 						fprintf(llogfp,"%s total starting amt: %e\n", bm->spNAME[sp], totamt);
+---
+> 						fprintf(llogfp,"%s total starting amt: %Le\n", bm->spNAME[sp], totamt);
+1710c1710
+< 									fprintf(llogfp,"%s-newden[%d][%d]: %e, HowFar: %e, bm->distribINVERT[%d][%d]: %e, bm->distribINVERT[%d][%d]: %e\n",
+---
+> 									fprintf(llogfp,"%s-newden[%d][%d]: %Le, HowFar: %Le, bm->distribINVERT[%d][%d]: %Le, bm->distribINVERT[%d][%d]: %Le\n",
+1757c1757
+< 										fprintf(llogfp,"%s has totboxden: %e, newden[%d][%d]: %e\n",
+---
+> 										fprintf(llogfp,"%s has totboxden: %Le, newden[%d][%d]: %Le\n",
+1785c1785
+< 									fprintf(llogfp,"sp %s in box: %d layer: %d, ends ddepend with %e (%e)\n",
+---
+> 									fprintf(llogfp,"sp %s in box: %d layer: %d, ends ddepend with %Le (%Le)\n",
+1790c1790
+< 						fprintf(llogfp,"%s total end biom: %e (%e of orig)\n", bm->spNAME[sp], totamt, totamt / origamt);
+---
+> 						fprintf(llogfp,"%s total end biom: %Le (%Le of orig)\n", bm->spNAME[sp], totamt, totamt / origamt);
+1870c1870
+< 										fprintf(llogfp,"sp %s in box: %d layer: %d, ends redistrib with %e (amt: %e tempdistrib: %e)\n",
+---
+> 										fprintf(llogfp,"sp %s in box: %d layer: %d, ends redistrib with %Le (amt: %Le tempdistrib: %Le)\n",
+1889c1889
+< 									fprintf(llogfp,"sp %s in box: %d layer: %d, ends with %e (%e, dz: %e, area: %e)\n",
+---
+> 									fprintf(llogfp,"sp %s in box: %d layer: %d, ends with %Le (%Le, dz: %Le, area: %Le)\n",
+1893c1893
+< 						fprintf(llogfp,"%s total end biom: %e (%e of orig)\n", bm->spNAME[sp], totamt, totamt / origamt);
+---
+> 						fprintf(llogfp,"%s total end biom: %Le (%Le of orig)\n", bm->spNAME[sp], totamt, totamt / origamt);

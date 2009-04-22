@@ -104,7 +104,7 @@ Light							IRR	W m-2
 #include <malloc.h>
 #include <sjwlib.h>
 #include "attime.h"
-#include "atbiology.h"
+#include "atecology.h"
 
 /**************************************************************************//**
  *
@@ -133,12 +133,15 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	FPTYPE  DepthBotm = 0;  /* Depth from water surface to the current cell bottom */
 	int     ij = 0;
 	FPTYPE	*Y1 = 0;		/*Pointer to initial variables of a WC cell */
-	FPTYPE	Kd = 0;		/* Light Attenuation */
-	FPTYPE  Io = 0;		/* Defult light depth - not used yet so set to zero */
+	FPTYPE	Kd = 0;			/* Light Attenuation */
+	FPTYPE  Io = 0;			/* Defult light depth - not used yet so set to zero */
 	FPTYPE  dz = 0;			/* depth of a cell */
 	FPTYPE  lighttop = 0, lightbot = 0, lightsurf = 0, midwater_dz = 0;
-	FPTYPE  MB = 0, PL = 0, PS = 0, DON = 0, DL = 0, DR = 0, DF = 0;
+	FPTYPE  DON = 0, DL = 0, DR = 0;
 	FPTYPE totdepth = pBox->botz;
+	FPTYPE phytoBiomass = 0.0;
+	int guild;
+
 
 	int	numwclayer = pBox->nz;		/* Number of cells in WC */
 	int	numsmlayer = pBox->sm.nz;	/* Number of cells in Sm */
@@ -175,20 +178,33 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	for (ij=numwclayer-1; ij>-1; ij--)  	{
 	    Y1 = (FPTYPE*) pBox->tr[ij];
 
-	    MB = Y1[FunctGroupArray[MBguild_id].totNTracers[0]];
-	    PL = Y1[FunctGroupArray[PLguild_id].totNTracers[0]];
-	    PS = Y1[FunctGroupArray[PSguild_id].totNTracers[0]];
-	    DF = Y1[FunctGroupArray[DFguild_id].totNTracers[0]];
 	    DON = Y1[DON_i];
-	    DL  = Y1[FunctGroupArray[DLguild_id].totNTracers[0]];
-	    DR  = Y1[FunctGroupArray[DRguild_id].totNTracers[0]];
+	    DL  = Y1[FunctGroupArray[bm->atEcologyModule->LabDetIndex].totNTracers[0]];
+	    DR  = Y1[FunctGroupArray[bm->atEcologyModule->RefDetIndex].totNTracers[0]];
+
+	    phytoBiomass = 0.0;
+	    for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+	    	if(FunctGroupArray[guild].invert_type == LG_PHY ||
+	    		FunctGroupArray[guild].invert_type == SM_PHY ||
+	    		FunctGroupArray[guild].invert_type == DINOFLAG ||
+	    		FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS){
+	    			phytoBiomass += Y1[FunctGroupArray[guild].totNTracers[0]];
+	    			//printf("guild = %d\n", guild);
+	    		}
+	    }
+
 
 /* Depth related water absorption of light to reflect difference between
 coastal k_w and open ocean k_w */
 		if(totdepth < k_w_depth)
-		    Kd = k_w_deep + k_PN*(PL + PS + MB + DF)+ k_DON*DON + k_DL*(DL+DR) + k_IS;
+		    Kd = k_w_deep + k_PN* phytoBiomass + k_DON*DON + k_DL*(DL+DR) + k_IS;
 		else
-			Kd = k_w_shallow + k_PN*(PL + PS + MB + DF)+ k_DON*DON + k_DL*(DL+DR) + k_IS;
+			Kd = k_w_shallow + k_PN* phytoBiomass + k_DON*DON + k_DL*(DL+DR) + k_IS;
+
+		if( bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+			fprintf(llogfp, "phytoBiomass = %.20e, Kd = %.20e\n", phytoBiomass, Kd);
+		}
+
 /* Water-column overloading of unused diagnostic  */
 	    Y1[PercentDenitri_i] = Kd;
 
@@ -256,7 +272,7 @@ conditions - adaptation calculated here.
 		/* For estuarine and deep water use the surface light levels,
 		for the coastal water use the midwater light levels to reflect
 		fact some coastal reefs are in shallow enough water to recieve
-		some light. Thius is only really appropriate for use where
+		some light. This is only really appropriate for use where
 		the shelf boxes are set quite deep with minimal layering */
 
 		if(totdepth < k_w_cdepth)
@@ -372,7 +388,6 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer
 
 	checked_already = bm->checkedalready[pBox->n][clayer+flagmodel*bm->wcnz];
 	*ansH2Otemp = 15.0;
-
 
 	if((bm->flagmodeltemp == 1) && !bm->flaghemisphere){
 		/* Determine sea surface temperature using linear regression

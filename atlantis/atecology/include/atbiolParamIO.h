@@ -1,14 +1,16 @@
-//
-// C++ Interface: atecologyInputConvert
-//
-// Description:
-//
-//
-// Author: Bec Gorton,,,, <gor171@C000445-HF-LIN>, (C) 2008
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+/**
+ *   atbiolParamIO.h is a header file in the atEcolohuModuel of Atlantis. This is used to define the
+ *   functions and variables associated with the IO interface of the atEcologyModule.
+ *
+ *   Author: Bec Gorton
+ *   CSIRO Marine Laboratories
+ *   2009
+ *
+ *   Revisions:
+ *
+ *   	22-04-2009 Bec Gorton
+ *   	Added the functions that are used to load the input variables from the XML input file.
+ */
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
@@ -20,19 +22,19 @@ TagParamStruct *EcologyParamStructArray;
 
 typedef struct
 {
-    char        tag[50];        // The tag to insert
+    char        tag[100];        // The tag to insert
     int         paramID;
     int			checkType;
     double		divider;
 }  SpeciesParamStruct;
 
 
-extern SpeciesParamStruct speciesParamStructArray[68];
+extern SpeciesParamStruct speciesParamStructArray[91];
 extern int numSpeciesParams;
 
 
 extern int numCohortSpeciesParams;
-extern SpeciesParamStruct cohortSpeciesParamStructArray[7];
+extern SpeciesParamStruct cohortSpeciesParamStructArray[5];
 
 
 void ecol_setUpTagStruct(void);
@@ -71,7 +73,7 @@ void habitatFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
 
 /* Read in the stock parameters */
 void setStockRegularExpressions(MSEBoxModel *bm);
-void readStockParameters(FILE *fp, MSEBoxModel *bm, hash *arrayHash);
+//void readStockParameters(FILE *fp, MSEBoxModel *bm, hash *arrayHash);
 void popratioStockFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
 
 
@@ -112,15 +114,31 @@ void checkEcolHashTable(MSEBoxModel *bm, hash *hash_pt);
 /*
  * The functions to read in the data from the input XML file.
  */
-void ReadVERTFunction(MSEBoxModel *bm,  xmlDocPtr doc);
-void ReadVertebrateFoodAvail(MSEBoxModel *bm,  xmlDocPtr doc);
-void ReadInvertebrateFoodAvail(MSEBoxModel *bm,  xmlDocPtr doc);
-void ReadSesonalDistXML(MSEBoxModel *bm, xmlDocPtr doc);
-void ReadVertSpeciesXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, FPTYPE **array, int size, int checkType);
-void ReadVertSpeciesIntegerXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, int **array, int size, int checkType);
-void ReadVertSpeciesFirstXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, FPTYPE **array, int size, int checkType);
-void ReadAgeDietAvailXML(MSEBoxModel *bm, xmlDocPtr doc);
-void ReadClearanceRatesXML(MSEBoxModel *bm, xmlDocPtr doc);
-void ReadVertebrateGrowthRateXML(MSEBoxModel *bm, xmlDocPtr doc);
-void ReadMigrateIOBoxXML(MSEBoxModel *bm, xmlDocPtr doc);
-void ReadMigrateIOXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, int parameterIndex);
+int readModelBioParameter(MSEBoxModel *bm, char *filename);
+
+//void ReadVERTFunction(MSEBoxModel *bm,  xmlDocPtr doc);
+//void ReadVertebrateFoodAvail(MSEBoxModel *bm,  xmlDocPtr doc);
+//void ReadInvertebrateFoodAvail(MSEBoxModel *bm,  xmlDocPtr doc);
+//void ReadSesonalDistXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadVertSpeciesXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, FPTYPE **array, int size, int checkType);
+//void ReadVertSpeciesIntegerXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, int **array, int size, int checkType);
+//void ReadVertSpeciesFirstXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, FPTYPE **array, int size, int checkType);
+//void ReadAgeDietAvailXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadClearanceRatesXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadVertebrateGrowthRateXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadMigrateIOBoxXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadMigrateIOXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterName, int parameterIndex);
+//void ReadVerticalRecruitLocationXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadKMIG_DENXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadKMIG_RNXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadKMIG_SNXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadHabitatXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadpopratioStockXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadpStockXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadrecSTOCKXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadKDENRXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadInvertebrateClearanceRatesXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadInvertebrateGrowthRatesXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadInvertebrateSNXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadImplicitMortalityRateXML(MSEBoxModel *bm, xmlDocPtr doc);
+//void ReadSpawningProportion(MSEBoxModel *bm, xmlDocPtr doc);

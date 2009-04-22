@@ -1,0 +1,32 @@
+/**
+ * This header file contains the definitions of functions that are used outside the
+ * ecology lib.
+ * 
+ * 
+ */
+#ifndef ATECOLOGYLIB_H_
+#define ATECOLOGYLIB_H_
+
+#include "atNutrient.h"
+
+void  initBiology(MSEBoxModel *bm, FILE *llogfp);
+void  biology(MSEBoxModel *bm, Box *bx, FPTYPE t, FPTYPE dt, FILE *llogfp);
+void    Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp);
+void	TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp);
+
+
+void	Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp);
+void	Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp);
+
+/* Migration prototypes */
+void	Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
+void    InvadingSpecies(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
+void    Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
+
+/* Warning and testing prototypes */
+void    TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp);
+void    Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
+
+//TODO: will remove.
+extern char **paramStrings;
+#endif /*ATECOLOGYLIB_H_*/
