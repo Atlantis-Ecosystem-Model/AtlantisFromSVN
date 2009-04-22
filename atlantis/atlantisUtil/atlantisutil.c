@@ -1,4 +1,5 @@
-/*********************************************************************
+/*******************************************************************//**
+ \ingroup atUtil
 
  File:           atlantisutil.c
 
@@ -24,9 +25,9 @@
 
  bm->RegionalData[sp][b][i] = 1.0;
 
- 26-05-2008 Bec Gorton
- Changed all references from bm->VERTind to the tracer arrays associated with
- each functional group.
+26-05-2008 Bec Gorton
+Changed all references from bm->VERTind to the tracer arrays associated with
+each functional group.
 
  14-06-2008 Bec Gorton
  Updated code to dynamically build the bm->dinfo array instead of
@@ -44,7 +45,9 @@ bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id, bm->K_num_cohorts, b
 bm->pSPageeat = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 This means this array can be referenced by the groupCode instead of the AGE_PREY_id values.
 
-
+	22-04-2009 Bec Gorton
+	Removed the bm->fisheryParamNAME and SP_FISHERYprmsName arrays.
+	Moved all the IO related functions to atIOUtil.c
  *********************************************************************/
 
 #include <stdio.h>
@@ -56,14 +59,12 @@ This means this array can be referenced by the groupCode instead of the AGE_PREY
 #include <string.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include <atecology.h>
 #include <atlantisboxmodel.h>
-#include <regex.h>
-#include <hash.h>
-#include <regExUtil.h>
 #include <atlantisutil.h>
-#include "atecologyModule.h"
-#include "atbiolUtil.h"
+#include <atecologylib.h>
+#include <libxml/xmlmemory.h>
+#include <libxml/parser.h>
+#include <libxml/xpath.h>
 
 int verbose = 0;
 int fishtest = 0;
@@ -73,6 +74,7 @@ int do_physics = 0;
 int do_assess = 0;
 int do_manage = 0;
 int do_economics = 0;
+int not_tracking_flux;
 
 FILE *logfp;
 FILE *haltfp;
@@ -203,8 +205,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	if (strlen(bm->forceIfname) == 0) {
 		Usage();
 	}
-
-	printf("got to here\n");
 
 	/* Get core part of output netcdf filenames */
 	pdest = strstr(bm->ncOfname, endname);
@@ -392,14 +392,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	readBMTracerData(fid, bm->ncIfdump, bm);
 	readBMEpiData(fid, bm->ncIfdump, bm);
 
-	//     for(b=0; b<bm->nbox; b++) {
-	//        int k;
-	//        for(k = 0; k < bm->sednz; k++)
-	//            printf("bm->boxes[%d].sm.porosity[%d] = %e\n", b, k, bm->boxes[b].sm.porosity[k]);
-	//
-	//     }
-	//     quit("");
-
 	/* Close input netCDF file */
 	ncclose(fid);
 
@@ -498,20 +490,20 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOPCfname);
 	}
 
-	/* Initialise the hydrodynamic inputs - this must be done before
-	 * the source/sink inputs so that the hydrodynamic time units are known
-	 */
-	printf("Initialise hydrodynamics\n");
-	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-	printf("execTime before hydro_init  = %e\n", execTime);
+    /* Initialise the hydrodynamic inputs - this must be done before
+     * the source/sink inputs so that the hydrodynamic time units are known
+     */
+    printf("Initialise hydrodynamics\n");
+	execTime = clock()/ (double)CLOCKS_PER_SEC;
+	printf("execTime before hydro_init  = %f\n", execTime );
 
-	hydro_init(bm);
+    hydro_init(bm);
 
-	/* Read the water and tracer source/sink data */
-	sourcesink_init(bm);
+    /* Read the water and tracer source/sink data */
+    sourcesink_init(bm);
 
-	/** Initialise the temperature and salinity inputs **/
-	printf("Initialise temperature and salinity forcing\n");
+    /** Initialise the temperature and salinity inputs **/
+    printf("Initialise temperature and salinity forcing\n");
 
 	/* Create checking array */
 	bm->checkedalready = (int **) i_alloc2d(totnz, bm->nbox);
@@ -592,6 +584,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	if (do_biology) {
 		initBiology(bm, logfp);
+
 
 		/* Initialise management model */
 		initManage(bm, logfp);
@@ -835,8 +828,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	return;
 }
 
-/* Routine to initialise vert_vdistrib box properties ****************************************************/
-void set_up_vvdistrib(MSEBoxModel *bm) {
+/**
+ *	\brief Routine to initialise vert_vdistrib box properties
+ */
+void set_up_vvdistrib(MSEBoxModel *bm)
+{
 	int b = 0, k = 0, sp = 0, ij = 0;
 
 	/* Initialise vert_vdistrib */
@@ -862,7 +858,6 @@ void set_up_vvdistrib(MSEBoxModel *bm) {
 					for (ij = 0; ij < K_num_invageclass; ij++) {
 						if (bm->boxes[b].type != BOUNDARY) {
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
-
 						} else {
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
 						}
@@ -890,7 +885,9 @@ void set_up_vvdistrib(MSEBoxModel *bm) {
 	return;
 }
 
-/* Routine to initialise box model arrays ****************************************************************/
+/**
+ * \brief Routine to initialise box model arrays
+ */
 void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	int prey = 0, i = 0, b = 0, nyr = 0, nid = 0, totout = 0, totfluxout = 0, nreg = 0;
 
@@ -904,8 +901,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->distrib = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
 	bm->VERT_PREYeaten = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
 	bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
-	bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
-	bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
+//	bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
+	//bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
 	bm->mS = AllocInit3DArrayDouble(2, 4, bm->K_num_vert_sp, 0.0);
 	bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp, bm->nbox, 0.0);
 	bm->refuge_status = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_vert_sp, 1.0);
@@ -935,10 +932,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->PREYid = AllocInit1DArrayInt(K_num_prey, 0);
 
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
-	 need to be increased if the fisheries or group code ids increased in size */
-	bm->spNAME = (char **) c_alloc2d(15, bm->K_num_tot_sp + 1); // The +1 is for DIN
-	bm->fisheryNAME = (char **) c_alloc2d(15, bm->K_num_fisheries);
-	bm->fisheryParamNAME = (char **) c_alloc2d(15, tot_fisheries_prms);
+	need to be increased if the fisheries or group code ids increased in size */
+	bm->spNAME =  (char **)c_alloc2d(15, bm->K_num_tot_sp+1);	// The +1 is for DIN
+	bm->fisheryNAME =  (char **)c_alloc2d(15, bm->K_num_fisheries);
+	//bm->fisheryParamNAME =  (char **)c_alloc2d(15, tot_fisheries_prms);
 
 	setspNameID(bm);
 	setfisheryNameID(bm);
@@ -963,19 +960,21 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	nid = DiscardsAtAge_result_id + 1;
 	bm->estBo = 0; // Set this way here so read in correctly in readModelFCParameter(), which needs zeroed pointed to allocate correctly
 
-	bm->FishingResults = AllocInit2DArrayDouble(nid, bm->K_num_fisheries, 0.0);
-	bm->FCcaught = (FPTYPE **) alloc2d(bm->K_num_cohorts, bm->K_num_vert_sp);
-	bm->FCdiscard = (FPTYPE **) alloc2d(bm->K_num_cohorts, bm->K_num_vert_sp);
-	bm->FCcaughttemp = (FPTYPE ***) alloc3d(bm->K_num_cohorts, bm->K_num_fisheries, bm->K_num_vert_sp);
-	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_impacted_sp, bm->K_num_impacted_sp, 0.0);
-	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_impacted_sp, 2, bm->nbox + 1 + bm->K_num_stocks_per_sp, 0.0);
+	bm->FishingResults = AllocInit2DArrayDouble(nid,bm->K_num_fisheries, 0.0);
+	bm->FCcaught = (double **)d_alloc2d(bm->K_num_cohorts,bm->K_num_vert_sp);
+	bm->FCdiscard = (double **)d_alloc2d(bm->K_num_cohorts,bm->K_num_vert_sp);
+	bm->FCcaughttemp = (double ***)d_alloc3d(bm->K_num_cohorts,bm->K_num_fisheries,bm->K_num_vert_sp);
+	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_impacted_sp,bm->K_num_impacted_sp, 0.0);
+	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_impacted_sp, 2, bm->nbox+1+bm->K_num_stocks_per_sp, 0.0);
 
-	bm->calcMnum = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
-	bm->calcFnum = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
+	bm->calcMnum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
+	bm->calcMnumPerPred = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->calcFnum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
 	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 
-	bm->Catch = AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
-	bm->CatchQueue = AllocInit4DArrayDouble(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
+	bm->Catch =  AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
+	bm->CatchQueue =  AllocInit4DArrayDouble(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
+
 
 	bm->CumCatch = AllocInit4DArrayDouble(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
 	bm->CumDiscards = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
@@ -988,7 +987,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->Effort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0); // 12 months + one entry for today_effort and one entry for calc_effort
 	bm->estinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-
 	bm->LastCatch = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
 
 	bm->FC_HABITATlike = AllocInit2DArrayInt(bm->K_num_cover_types, bm->K_num_fisheries, 0);
@@ -1012,7 +1010,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->SizeCatch = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
 	bm->SizeDiscard = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
 
-	bm->targetspbiom = AllocInit2DArrayDouble(bm->nbox, bm->K_num_impacted_sp, 0.0);
+	bm->targetspbiom = AllocInit2DArrayDouble(bm->nbox, bm->K_num_tot_sp, 0.0);
 	bm->TAC_trigger = AllocInit2DArrayDouble(3, bm->K_num_fisheries, 0.0);
 	bm->TempCPUE = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->totcatch = AllocInit1DArrayDouble(bm->K_num_fished_sp, 0.0);
@@ -1069,15 +1067,11 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	/* Set-up debugging arrays */
 	totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
 	totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
-
+	not_tracking_flux = totfluxout;
 
 	if (totfluxout != not_tracking_flux)
 		quit("Need to recode so that the defined value of not_tracking_flux (%d) equals K_num_tot_sp (%d) + num_nut_flux_id (%d)\n",
 				not_tracking_flux, bm->K_num_tot_sp, num_nut_flux_id);
-
-	/* Initialise debug arrays */
-	bm->DebugInfo = AllocInit3DArrayDouble(Diagnostnlevel_id, nlevel_id, totout, 0.0);
-	bm->DebugFluxInfo = AllocInit2DArrayDouble(2, totfluxout, 0.0);
 
 	/* Set up performance measure arrays */
 	bm->ecolindx = AllocInit1DArrayDouble(K_num_ecol_indx, 0.0);
@@ -1103,133 +1097,140 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	return;
 }
+/**
+ *
+ *	\brief Routine to initialise log file
+ */
+FILE * initLogFile(MSEBoxModel *bm)
+{
+    FILE *fp;
+    char *fname = "log.txt";
 
-/* Routine to initialise log file ****************************************************************/
-FILE * initLogFile(MSEBoxModel *bm) {
-	FILE *fp;
-	char *fname = "log.txt";
+    /* Create file */
+    if( (fp=fopen(fname,"w")) == NULL )
+	quit("initLogFile: Can't open %s\n",fname);
 
-	/* Create file */
-	if ((fp = fopen(fname, "w")) == NULL)
-		quit("initLogFile: Can't open %s\n", fname);
-
-	/* File title */
-	fprintf(fp, "# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
-	fprintf(fp, "# Key to indices used in Atlantis, which may appear in logged errors here:\n");
-	fprintf(fp, "# For vertebrates:\n");
-	fprintf(fp, "# group   name\n");
-	fprintf(fp, "# FPL     Large planktivorous fish\n");
-	fprintf(fp, "# FPO     Other planktivorous fish\n");
-	fprintf(fp, "# FPS     Small planktivorous fish\n");
-	fprintf(fp, "# FVD     Deep piscivorous fish\n");
-	fprintf(fp, "# FVV     Vulnerable piscivorous fish\n");
-	fprintf(fp, "# FVS     Shallow piscivorous fish\n");
-	fprintf(fp, "# FVB     Other piscivorous fish\n");
-	fprintf(fp, "# FVT     Large piscivorous fish (tuna)\n");
-	fprintf(fp, "# FVO     Other tuna\n");
-	fprintf(fp, "# FMM     Migratory mesopelagics fish \n");
-	fprintf(fp, "# FMN     Non-migratory mesopelagics fish\n");
-	fprintf(fp, "# FBP     Benthopelagics\n");
-	fprintf(fp, "# FDD     Deep demersal fish\n");
-	fprintf(fp, "# FDS     Shallow demersal fish\n");
-	fprintf(fp, "# FDB     Other shallow demersal fish\n");
-	fprintf(fp, "# FDC     Other deep demersal fish\n");
-	fprintf(fp, "# FDE     Herbivorous demersal fish\n");
-	fprintf(fp, "# FDF     Flat deep demersal fish\n");
-	fprintf(fp, "# FDM     Miscellaneous demersal fish\n");
-	fprintf(fp, "# FDP     Protected demersal fish\n");
-	fprintf(fp, "# FDO     Longlived deep demersal fish\n");
-	fprintf(fp, "# SHD     Demersal sharks \n");
-	fprintf(fp, "# SHB     Other demersal sharks\n");
-	fprintf(fp, "# SHC     Dogfish\n");
-	fprintf(fp, "# SHP     Pelagic sharks\n");
-	fprintf(fp, "# SHR     Reef sharks\n");
-	fprintf(fp, "# SSK     Skates and rays\n");
-	fprintf(fp, "# SB      Seabirds\n");
-	fprintf(fp, "# SP      Penguins\n");
-	fprintf(fp, "# PIN     Pinnipeds\n");
-	fprintf(fp, "# REP     Reptiles\n");
-	fprintf(fp, "# WHB     Baleen whales\n");
-	fprintf(fp, "# WHS     Small toothed whales\n");
-	fprintf(fp, "# WHT     Toothed whales \n");
-	fprintf(fp, "# WDG     Dugongs\n");
-	fprintf(fp, "# BFS     Benthic filter feeders shallow\n");
-	fprintf(fp, "# BFF     Other benthic filter feeders\n");
-	fprintf(fp, "# BFD     Benthic filter feeders deep\n");
-	fprintf(fp, "# BG      Benthic grazers\n");
-	fprintf(fp, "# BMD     Macrozoobenthos deep\n");
-	fprintf(fp, "# BML     Megazoobenthos\n");
-	fprintf(fp, "# BMS     Macrozoobenthos shallow\n");
-	fprintf(fp, "# PWN     Prawns\n");
-	fprintf(fp, "# BO      Meiobenthos\n");
-	fprintf(fp, "# BD      Deposit feeders\n");
-	fprintf(fp, "# BC      Benthic infaunal carnivores\n");
-	fprintf(fp, "# MA      Macroalgae\n");
-	fprintf(fp, "# MB      Microphytobenthos\n");
-	fprintf(fp, "# SG      Seagrass\n");
-	fprintf(fp, "# CEP     Cephalopods\n");
-	fprintf(fp, "# ZG      Gelatinous zooplankton\n");
-	fprintf(fp, "# ZL      Large carnivorous zooplankton\n");
-	fprintf(fp, "# ZM      Mesozooplankton\n");
-	fprintf(fp, "# ZS      Small zooplankton\n");
-	fprintf(fp, "# PL      Large phytoplankton\n");
-	fprintf(fp, "# DF      Dinoflagellates\n");
-	fprintf(fp, "# PS      Small phytoplankton (pico)\n");
-	fprintf(fp, "# PB      Pelagic associated bacteria\n");
-	fprintf(fp, "# BB      Sedimentary bacteria\n");
-	fprintf(fp, "# DL      Labile detritus\n");
-	fprintf(fp, "# DR      Refractory detritus\n");
-	fprintf(fp, "# DC      Carrion\n");
-	fprintf(fp, "# DIN     Dissolved inorganic nitrogen\n");
-	fprintf(fp, "# DON     Dissolved organic nitrogen\n");
-	fprintf(fp, "#\n# For Fisheries: \n");
-	fprintf(fp, "# fishery      description\n");
-	fprintf(fp, "# midwcCEP     midwater trawl on cephalopods\n");
-	fprintf(fp, "# jigCEP       jig on cephalopods\n");
-	fprintf(fp, "# midwcFP      midwater trawl on planktivores\n");
-	fprintf(fp, "# dredgeBFS    dredge on filter feeders\n");
-	fprintf(fp, "# netFD        gillnet on demersal fish\n");
-	fprintf(fp, "# netSH        gillnet on demersal sharks\n");
-	fprintf(fp, "# plineFVO     pelagic line on large pelagics\n");
-	fprintf(fp, "# pseineFVO    purse seine on large pelagics\n");
-	fprintf(fp, "# pseineFP     purse seine on planktivores\n");
-	fprintf(fp, "# trapBMS      trap on macro- and megazoobenthos\n");
-	fprintf(fp, "# trapFD       trap on demersal fish\n");
-	fprintf(fp, "# dtrawlBMS    demersal trawl on macrozoobenthos\n");
-	fprintf(fp, "# dtrawlCEP    demersal trawl on cephalopds\n");
-	fprintf(fp, "# dtrawlFD     demersal trawl on demersal fish\n");
-	fprintf(fp, "# dtrawlFDB    demersal trawl on shallow demersal fish\n");
-	fprintf(fp, "# dtrawlFDO    demersal trawl on longlived deep demersal fish\n");
-	fprintf(fp, "# midwcFD      midwater trawl on demersal fish\n");
-	fprintf(fp, "# dseineFDB    danish seine on shallow demersal fish\n");
-	fprintf(fp, "# dlineFD      demersal line on demersal fish\n");
-	fprintf(fp, "# dlineFVS     demersal line on piscivorous fish\n");
-	fprintf(fp, "# dlineSH      demersal line on demersal sharks\n");
-	fprintf(fp, "# diveBG       dive on benthic invertebrates\n");
-	fprintf(fp, "# pseineFVS    purse seine on piscivores\n");
-	fprintf(fp, "# cullPIN      cull of pinnipeds\n");
-	fprintf(fp, "# recfish      recreational fishing\n");
-	fprintf(fp, "# ptrawlPWN    prawn trawl on prawns\n");
-	fprintf(fp, "# dtrawlFBP    demersal trawl on benthopelagics\n");
-	fprintf(fp, "# midwcZL      midwater trawl on large zooplankton (e.g. krill)\n");
-	fprintf(fp, "# trapFDE      trap on shallow demersals\n");
-	fprintf(fp, "# dlineFDE     line on shallow demersals\n");
-	fprintf(fp, "# netFDE       net on shallow demersals\n");
-	fprintf(fp, "# midwcPWN     midwater trawl on prawns\n");
-	fprintf(fp, "# mowMA        mowing macroalgae\n");
+    /* File title */
+    fprintf(fp,"# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
+	fprintf(fp,"# Key to indices used in Atlantis, which may appear in logged errors here:\n");
+	fprintf(fp,"# For vertebrates:\n");
+	fprintf(fp,"# group   name\n");
+	fprintf(fp,"# FPL     Large planktivorous fish\n");
+	fprintf(fp,"# FPO     Other planktivorous fish\n");
+	fprintf(fp,"# FPS     Small planktivorous fish\n");
+	fprintf(fp,"# FVD     Deep piscivorous fish\n");
+	fprintf(fp,"# FVV     Vulnerable piscivorous fish\n");
+	fprintf(fp,"# FVS     Shallow piscivorous fish\n");
+	fprintf(fp,"# FVB     Other piscivorous fish\n");
+	fprintf(fp,"# FVT     Large piscivorous fish (tuna)\n");
+	fprintf(fp,"# FVO     Other tuna\n");
+	fprintf(fp,"# FMM     Migratory mesopelagics fish \n");
+	fprintf(fp,"# FMN     Non-migratory mesopelagics fish\n");
+	fprintf(fp,"# FBP     Benthopelagics\n");
+	fprintf(fp,"# FDD     Deep demersal fish\n");
+	fprintf(fp,"# FDS     Shallow demersal fish\n");
+	fprintf(fp,"# FDB     Other shallow demersal fish\n");
+	fprintf(fp,"# FDC     Other deep demersal fish\n");
+	fprintf(fp,"# FDE     Herbivorous demersal fish\n");
+	fprintf(fp,"# FDF     Flat deep demersal fish\n");
+	fprintf(fp,"# FDM     Miscellaneous demersal fish\n");
+	fprintf(fp,"# FDP     Protected demersal fish\n");
+	fprintf(fp,"# FDO     Longlived deep demersal fish\n");
+	fprintf(fp,"# SHD     Demersal sharks \n");
+	fprintf(fp,"# SHB     Other demersal sharks\n");
+	fprintf(fp,"# SHC     Dogfish\n");
+	fprintf(fp,"# SHP     Pelagic sharks\n");
+	fprintf(fp,"# SHR     Reef sharks\n");
+	fprintf(fp,"# SSK     Skates and rays\n");
+	fprintf(fp,"# SB      Seabirds\n");
+	fprintf(fp,"# SP      Penguins\n");
+	fprintf(fp,"# PIN     Pinnipeds\n");
+	fprintf(fp,"# REP     Reptiles\n");
+	fprintf(fp,"# WHB     Baleen whales\n");
+	fprintf(fp,"# WHS     Small toothed whales\n");
+	fprintf(fp,"# WHT     Toothed whales \n");
+	fprintf(fp,"# WDG     Dugongs\n");
+	fprintf(fp,"# BFS     Benthic filter feeders shallow\n");
+	fprintf(fp,"# BFF     Other benthic filter feeders\n");
+	fprintf(fp,"# BFD     Benthic filter feeders deep\n");
+	fprintf(fp,"# BG      Benthic grazers\n");
+	fprintf(fp,"# BMD     Macrozoobenthos deep\n");
+	fprintf(fp,"# BML     Megazoobenthos\n");
+	fprintf(fp,"# BMS     Macrozoobenthos shallow\n");
+	fprintf(fp,"# PWN     Prawns\n");
+	fprintf(fp,"# BO      Meiobenthos\n");
+	fprintf(fp,"# BD      Deposit feeders\n");
+	fprintf(fp,"# BC      Benthic infaunal carnivores\n");
+	fprintf(fp,"# MA      Macroalgae\n");
+	fprintf(fp,"# MB      Microphytobenthos\n");
+	fprintf(fp,"# SG      Seagrass\n");
+	fprintf(fp,"# CEP     Cephalopods\n");
+	fprintf(fp,"# ZG      Gelatinous zooplankton\n");
+	fprintf(fp,"# ZL      Large carnivorous zooplankton\n");
+	fprintf(fp,"# ZM      Mesozooplankton\n");
+	fprintf(fp,"# ZS      Small zooplankton\n");
+	fprintf(fp,"# PL      Large phytoplankton\n");
+	fprintf(fp,"# DF      Dinoflagellates\n");
+	fprintf(fp,"# PS      Small phytoplankton (pico)\n");
+	fprintf(fp,"# PB      Pelagic associated bacteria\n");
+	fprintf(fp,"# BB      Sedimentary bacteria\n");
+	fprintf(fp,"# DL      Labile detritus\n");
+	fprintf(fp,"# DR      Refractory detritus\n");
+	fprintf(fp,"# DC      Carrion\n");
+	fprintf(fp,"# DIN     Dissolved inorganic nitrogen\n");
+	fprintf(fp,"# DON     Dissolved organic nitrogen\n");
+	fprintf(fp,"#\n# For Fisheries: \n");
+	fprintf(fp,"# fishery      description\n");
+	fprintf(fp,"# midwcCEP     midwater trawl on cephalopods\n");
+	fprintf(fp,"# jigCEP       jig on cephalopods\n");
+	fprintf(fp,"# midwcFP      midwater trawl on planktivores\n");
+	fprintf(fp,"# dredgeBFS    dredge on filter feeders\n");
+	fprintf(fp,"# netFD        gillnet on demersal fish\n");
+	fprintf(fp,"# netSH        gillnet on demersal sharks\n");
+	fprintf(fp,"# plineFVO     pelagic line on large pelagics\n");
+	fprintf(fp,"# pseineFVO    purse seine on large pelagics\n");
+	fprintf(fp,"# pseineFP     purse seine on planktivores\n");
+	fprintf(fp,"# trapBMS      trap on macro- and megazoobenthos\n");
+	fprintf(fp,"# trapFD       trap on demersal fish\n");
+	fprintf(fp,"# dtrawlBMS    demersal trawl on macrozoobenthos\n");
+	fprintf(fp,"# dtrawlCEP    demersal trawl on cephalopds\n");
+	fprintf(fp,"# dtrawlFD     demersal trawl on demersal fish\n");
+	fprintf(fp,"# dtrawlFDB    demersal trawl on shallow demersal fish\n");
+	fprintf(fp,"# dtrawlFDO    demersal trawl on longlived deep demersal fish\n");
+	fprintf(fp,"# midwcFD      midwater trawl on demersal fish\n");
+	fprintf(fp,"# dseineFDB    danish seine on shallow demersal fish\n");
+	fprintf(fp,"# dlineFD      demersal line on demersal fish\n");
+	fprintf(fp,"# dlineFVS     demersal line on piscivorous fish\n");
+	fprintf(fp,"# dlineSH      demersal line on demersal sharks\n");
+	fprintf(fp,"# diveBG       dive on benthic invertebrates\n");
+	fprintf(fp,"# pseineFVS    purse seine on piscivores\n");
+	fprintf(fp,"# cullPIN      cull of pinnipeds\n");
+	fprintf(fp,"# recfish      recreational fishing\n");
+	fprintf(fp,"# ptrawlPWN    prawn trawl on prawns\n");
+	fprintf(fp,"# dtrawlFBP    demersal trawl on benthopelagics\n");
+	fprintf(fp,"# midwcZL      midwater trawl on large zooplankton (e.g. krill)\n");
+	fprintf(fp,"# trapFDE      trap on shallow demersals\n");
+	fprintf(fp,"# dlineFDE     line on shallow demersals\n");
+	fprintf(fp,"# netFDE       net on shallow demersals\n");
+	fprintf(fp,"# midwcPWN     midwater trawl on prawns\n");
+	fprintf(fp,"# mowMA        mowing macroalgae\n");
 
 	/* Return file pointer */
 	return (fp);
 }
 
-/* Routine to initialise halt file *******************************************************/
-void initHaltFile(MSEBoxModel *bm) {
-	FILE *fp;
-	char *fname = "delete_to_halt_run";
+/**
+ * \brief Routine to initialise halt file
+ *
+ */
+	void initHaltFile(MSEBoxModel *bm)
+{
+    FILE *fp;
+    char *fname = "delete_to_halt_run";
 
-	/* Create file */
-	if ((fp = fopen(fname, "w")) == NULL)
-		quit("initHaltFile: Can't open %s\n", fname);
+    /* Create file */
+    if( (fp=fopen(fname,"w")) == NULL )
+    	quit("initHaltFile: Can't open %s\n",fname);
 
 	/* Close file so can be used by main loop */
 	fclose(fp);
@@ -1237,169 +1238,13 @@ void initHaltFile(MSEBoxModel *bm) {
 	return;
 }
 
-int checkArray(FPTYPE **p, int sized, int entry_type, char *key) {
-	int returnValue = 0;
-	int i;
-	FPTYPE sum, diff, base;
 
-	switch (entry_type) {
-	case no_checking:
-		/* No checks needed */
-		break;
-	case binary_check:
-		/* Flag values only (i.e. either 1 or 0 only) */
-		for (i = 0; i < sized; i++) {
-			if ((*p)[i] != 0.0 && (*p)[i] != 1.0)
-				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %e\n", key, i, (*p)[i]);
-		}
-		break;
-	case proportion_check:
-		/* Values are between 0 and 1 */
-		for (i = 0; i < sized; i++) {
-			if ((*p)[i] < 0.0 || (*p)[i] > 1.0)
-				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
-		}
-		break;
-	case probability_check:
-		/* Values are between 0 and 1, and sum is 1.0 */
-		if (verbose > 2)
-			printf("Checking %s\n", key);
-		sum = 0.0;
-		for (i = 0; i < sized; i++) {
-			if ((*p)[i] < 0.0 && (*p)[i] > 1.0)
-				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
-			else {
-				sum += (*p)[i];
-				if (verbose > 2)
-					printf("%e (sum %e)\n", (*p)[i], sum);
-			}
-		}
-		diff = fabs(sum - 1.0);
-		if (diff > buffer_rounding)
-			quit("Entries in %s are supposed to sum to 1.0, but current sum is %e (diff %e)\n", key, sum, diff);
-		break;
-	case integer_check:
-		/* Check that integer values are integer */
-		for (i = 0; i < sized; i++) {
-			base = floor((*p)[i]);
-			diff = fabs((*p)[i] - base);
-			if (diff > 0)
-				quit("Entries in %s are supposed to be integer values, but %d entry is %e\n", key, i, (*p)[i]);
-		}
-		break;
-	default:
-		quit("Check id for array check must be 0, 1, 2 or 3. You have set %d, so recode\n", entry_type);
-		break;
-	}
-
-	return returnValue;
-}
-
-/* Routine to error check size of array as its read in ***********************************
- entry_type indicates what parameter assertion checks have to be made
- 0 = none
- 1 = values are 1 or 0 only (as is a flag)
- 2 = values are [0,1]
- 3 = values are [0,1] and sum of values is 1.0
+/**
+ * \brief This routine calls the shutdown procedures
+ *
  */
-int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, int *size, int verifsize) {
-	int i = 0, sized = 0;
-	FPTYPE sum = 0, base = 0, diff = 0;
-	int ans = 1;
-
-	ans = readkeyprm_darray(fp, key, p, size);
-	sized = *size;
-
-	if (verifsize > 0 && sized != verifsize) {
-		quit("Array %s is wrong size (expecting %d and got %d as defined size from param file)\n", key, verifsize, sized);
-		ans = 0;
-	} else if ((sized != 1) && (verifsize > -2) && (verifsize < 1)) {
-		fprintf(stderr, "\n");
-		warn("No verification of size possible for %s\n", key);
-	}
-
-	if (!ans)
-		quit("\n");
-
-	switch (entry_type) {
-	case no_checking:
-		/* No checks needed */
-		break;
-	case binary_check:
-		/* Flag values only (i.e. either 1 or 0 only) */
-		for (i = 0; i < sized; i++) {
-			if ((*p)[i] != 0.0 && (*p)[i] != 1.0)
-				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %e\n", key, i, (*p)[i]);
-		}
-		break;
-	case proportion_check:
-		/* Values are between 0 and 1 */
-		for (i = 0; i < sized; i++) {
-			if ((*p)[i] < 0.0 || (*p)[i] > 1.0)
-				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
-		}
-		break;
-	case probability_check:
-		/* Values are between 0 and 1, and sum is 1.0 */
-		if (verbose > 2)
-			printf("Checking %s\n", key);
-		sum = 0.0;
-		for (i = 0; i < sized; i++) {
-			if ((*p)[i] < 0.0 && (*p)[i] > 1.0)
-				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
-			else {
-				sum += (*p)[i];
-				if (verbose > 2)
-					printf("%e (sum %e)\n", (*p)[i], sum);
-			}
-		}
-		diff = fabs(sum - 1.0);
-		if (diff > buffer_rounding)
-			quit("Entries in %s are supposed to sum to 1.0, but current sum is %e (diff %e)\n", key, sum, diff);
-		break;
-	case integer_check:
-		/* Check that integer values are integer */
-		for (i = 0; i < sized; i++) {
-			base = floor((*p)[i]);
-			diff = fabs((*p)[i] - base);
-			if (diff > 0)
-				quit("Entries in %s are supposed to be integer values, but %d entry is %e\n", key, i, (*p)[i]);
-		}
-		break;
-	default:
-		quit("Check id for array check must be 0, 1, 2 or 3. You have set %d, so recode\n", entry_type);
-		break;
-	}
-
-	return ans;
-}
-
-/*****************************************************************************************
- This routine makes one last call to textfiles before shutdown
- */
-void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp) {
-	if (do_biology)
-		TotalAbundance(bm, bm->dt, -2, llogfp);
-	if (do_manage && bm->flag_fisheries_on) {
-		Report_Fisheries_Stats(bm, llogfp);
-		Report_Annual_Fisheries_Stats(bm, llogfp);
-
-		if (bm->flagecon_on) {
-			Output_Econ_Indx(bm);
-			Output_EffortSchedule(bm);
-			Output_Econ_Meas(bm);
-			Output_Port_Meas(bm);
-			Output_Trades(bm);
-		}
-	}
-
-	return;
-}
-
-/*****************************************************************************************
- This routine calls the shutdown procedures
- */
-void modelshutdown(MSEBoxModel *bm) {
+void modelshutdown(MSEBoxModel *bm)
+{
 	printf("Freeing general box arrays\n");
 
 	/* Free Memory for top level boxmodel arrays */
@@ -1415,10 +1260,26 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d((FPTYPE**) bm->efluxes);
 	free2d((FPTYPE**) bm->vfluxes);
 	free4d((FPTYPE****) bm->vvdistrib);
+	free4d((FPTYPE****)newwctr);
+	free4d((FPTYPE****)newsedtr);
 
 	i_free2d(bm->checkedalready);
 	free2d(dvol);
 	free3d(dtr);
+    i_free1d(bm->nsboxes);
+    i_free1d(bm->nsboxes_other);
+    i_free1d(bm->nsboxes_intense);
+
+    free1d(bm->init_scalar);
+    free1d(bm->estBo);
+    free2d(bm->portindx);
+    c_free2d(bm->portindxNAME);
+
+    free1d(bm->estinitpop);
+    i_free1d(bm->SPtoCATid);
+    free2d(bm->diagnost);
+    i_free1d(bm->SPid);
+
 
 	/* Free memory allocated for model variable info */
 	printf("Freeing model variables\n");
@@ -1434,13 +1295,14 @@ void modelshutdown(MSEBoxModel *bm) {
 	freeMSEBoxModelGeom(bm);
 
 	/* Free library specific arrays */
-	if( do_assess ){
-    	i_free1d(bm->nsboxes);
+	if (do_assess)
 		freeAssess(bm);
-	}
+
 	freeEcology(bm);
-	freeEconomic(bm);
+	if(do_economics)
+		freeEconomic(bm);
 	freeFishery(bm);
+	freePhysics(bm);
 
 	/* Free biological arrays */
 	printf("Freeing biological arrays\n");
@@ -1451,9 +1313,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->pFLEET);
 	free2d(bm->VERT_PREYeaten);
 	free2d(bm->FSPB);
-	free2d(bm->C_spVERT);
-	free2d(bm->mum_spVERT);
-	//free2d(bm->mS);
+
 	free3d(bm->mS);
 	free2d(bm->recruit_hdistrib);
 	free3d(bm->refuge_status);
@@ -1484,9 +1344,11 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->initreg_prop);
 	free2d(bm->lastreg_prop);
 	i_free1d(bm->PREYid);
-	//free4d(bm->distribVERT);
-	//free3d(bm->distribINVERT);
+
+	//d_free4d(bm->distribVERT);
+	//d_free3d(bm->distribINVERT);
 	free4d(bm->distrib);
+	i_free1d(bm->tseconid);
 
 	/* Free name arrays */
 	printf("Freeing names\n");
@@ -1498,10 +1360,13 @@ void modelshutdown(MSEBoxModel *bm) {
 	printf("Freeing fisheries arrays\n");
 
 	free2d(bm->calcMnum);
+	free3d(bm->calcMnumPerPred);
 	free2d(bm->calcFnum);
 	free2d(bm->calcNstart);
 	free2d(bm->FISHERYprms);
+
 	i_free2d(bm->FISHERYtarget);
+
 	free3d(bm->SP_FISHERYprms);
 	free2d(bm->FishingResults);
 	free2d(bm->FCcaught);
@@ -1511,6 +1376,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->FCcocatch);
 	free3d(bm->FCtsCarryOver);
 	free4d(bm->Catch);
+	free4d(bm->CatchQueue);
 	free4d(bm->CumCatch);
 	free3d(bm->CumDiscards);
 	free2d(bm->CumEffort);
@@ -1521,9 +1387,8 @@ void modelshutdown(MSEBoxModel *bm) {
 	free3d(bm->Discards);
 	free2d(bm->Effort);
 	free3d(bm->Effort_hdistrib);
-
-	free4d(bm->CatchQueue);
 	free3d(bm->LastCatch);
+	free2d(bm->fishstat);
 
 	i_free2d(bm->FC_HABITATlike);
 
@@ -1539,8 +1404,13 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->OldCumEffort);
 	free2d(bm->OldEffort);
 	i_free2d(bm->Port_Fishery);
+
 	free2d(bm->Port_info);
 	free2d(bm->Port_distance);
+	free2d(bm->PortContrib);
+	free2d(bm->totPortContrib);
+    i_free1d(bm->reg_season);
+    free2d(bm->TripCatch);
 	free2d(bm->phased_out);
 	free2d(bm->RecCatch);
 	free3d(bm->RegionalData);
@@ -1582,26 +1452,6 @@ void modelshutdown(MSEBoxModel *bm) {
 	free1d(bm->FUELprms);
 	free1d(bm->FUELmonth);
 
-	/* Free economic arrays */
-	printf("Freeing economics arrays\n");
-
-	if(do_economics){
-		d_free5d(bm->BlackBook);
-		free4d(bm->BoxAlloc);
-		free3d(bm->ECON_INDprms);
-		d_free5d(bm->ECONexprice);
-		free4d(bm->EffortSchedule);
-		free4d(bm->MargProfit);
-		free4d(bm->MargRent);
-		free4d(bm->MonthAlloc);
-		free4d(bm->QuotaAlloc);
-		d_free5d(bm->SpatialBlackBook);
-		free4d(bm->SpatialCPUE);
-		i_free3d(bm->SUBFISHERYtarget);
-		free3d(bm->SUBFLEET_ECONprms);
-		i_free2d(bm->Trades);
-	}
-
 	/* Free assessment arrays */
 	printf("Freeing assessment arrays\n");
 
@@ -1609,12 +1459,6 @@ void modelshutdown(MSEBoxModel *bm) {
 	free4d(bm->CatchRecord);
 	free2d(bm->NAssess);
 	c_free2d(bm->NAssessNAME);
-
-	/* Free debugging arrays */
-	printf("Freeing calibration arrays\n");
-
-	free3d(bm->DebugInfo);
-	free2d(bm->DebugFluxInfo);
 
 	/* Free performance measure arrays */
 	printf("Freeing performance measures\n");
@@ -1638,35 +1482,35 @@ void modelshutdown(MSEBoxModel *bm) {
 	return;
 
 }
+/**
+ \brief This is the error message given if the input command is incorrect it also shows the correct
+command line form
+-i for input file (input.nc)
+dump indicates where in input file to start (spot zero)
+-o for biological output file (output.nc)
+-d for fisheries output file (fishing.nc)
+-s for summary output file (fishing.nc)
+-r for run definition parameter file (run.prm)
+-f for forcing file with paths to forcing files listed (force.prm)
+-p for physical parameter file (physics.prm)
+-b for biological parameter file (biology.prm)
+-h for harvest parameter file (harvest.prm)
+-a for assessment model parameter file (assess.prm)
+-e for economics model parameter file (assess.prm)
 
-/*****************************************************************************************
- This is the error message given if the input command is incorrect it also shows the correct
- command line form
- -i for input file (input.nc)
- dump indicates where in input file to start (spot zero)
- -o for biological output file (output.nc)
- -d for fisheries output file (fishing.nc)
- -s for summary output file (fishing.nc)
- -r for run definition parameter file (run.prm)
- -f for forcing file with paths to forcing files listed (force.prm)
- -p for physical parameter file (physics.prm)
- -b for biological parameter file (biology.prm)
- -h for harvest parameter file (harvest.prm)
- -a for assessment model parameter file (assess.prm)
- -e for economics model parameter file (assess.prm)
+Square brackets indicate optional model components, without these files the model will run,
+but without that part of the model (biology or physics)
+*/
 
- Square brackets indicate optional model components, without these files the model will run,
- but without that part of the model (biology or physics)
- */
-
-void Usage() {
-	// Old code quit("Usage: bm -i input.nc dump -o output.nc -s summary.nc -g grow_eat.nc -c fishing.nc -d detailed_fishing.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Also check diagnostic_blank.nc appropriate bgm file present\n");
-	quit(
-			"Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.prm \n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
+void Usage()
+{
+    // Old code quit("Usage: bm -i input.nc dump -o output.nc -s summary.nc -g grow_eat.nc -c fishing.nc -d detailed_fishing.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Also check diagnostic_blank.nc appropriate bgm file present\n");
+	quit("Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.prm \n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
 }
 
-void setkill() {
-	killed = 1;
+void setkill()
+{
+    killed = 1;
 }
 
 int getArrayIndex(char **Array, int arrayLength, char *str) {
@@ -1679,189 +1523,11 @@ int getArrayIndex(char **Array, int arrayLength, char *str) {
 	return -1;
 }
 
-// Will allocate memory for the array as well.
-int readArray(FPTYPE **values, int size, char *valueStr, FILE *fp, int entry_type, char *key) {
-	int i;
-	FPTYPE val, lastval;
-	int index = 0;
-	int statedSize;
-
-	lastval = 0;
-
-	*values = (FPTYPE *) malloc(size * sizeof(FPTYPE));
-
-	statedSize = atoi(valueStr);
-	// Check that the file states the correct length array.
-	if (statedSize < 0) {
-		printf("statedSize = %d\n", statedSize);
-		printf("readkeyprm_darray: Parameter array size format bad\n");
-		quit("");
-		return -1;
-	}
-
-	// Read in value until size is reached.
-	for (i = 0; i < size; ++i) {
-		if (fscanf(fp, "%lf", &val) != 1) {
-			if (i == 0) {
-				printf("readkeyprm_darray: Can't read any array values for %s\n", key);
-				return -1;
-			} else {
-				// not enough values - fill remainder with last value */
-				printf("readkeyprm_darray: Filling to end of array %s with last value, %e\n", key, lastval);
-				for (; i < size; ++i)
-					(*values)[i] = lastval;
-				break;
-			}
-		} else {
-			// A single value was located, so populate the array */
-			(*values)[i] = val;
-			lastval = val;
-		}
-	}
-
-	// Check the data is of the correct type.
-	if (checkArray(values, size, entry_type, key))
-		return index;
-
-	return -1;
-}
-
-int compileRegExpression(regex_t *regBuffer, char *str) {
-	int returnValue;
-	regBuffer->re_nsub = 1;
-	returnValue = regcomp(regBuffer, str, REG_EXTENDED);
-
-	if (returnValue != 0) {
-		printf("error compiling regular expression");
-		return -1;
-	}
-	return 0;
-}
 
 /**
- *	This function will return guild id that matches the given name.
- */
-int getGuildSpeciesIndex(MSEBoxModel *bm, char *speciesName) {
-	int index = -1;
-	for (index = bm->K_num_vert_sp; index < bm->K_num_tot_sp; index++) {
-		if (strcmp(bm->spNAME[index], speciesName) == 0) {
-			return index;
-		}
-	}
-	return -1;
-}
-
-/**
- *	This function will return the species id that matches the given speciesStr.
- */
-
-int getSpeciesIndex(MSEBoxModel *bm, char *speciesName) {
-	int index;
-
-	for (index = 0; index < bm->K_num_vert_sp; index++) {
-		if (strcmp(bm->spNAME[index], speciesName) == 0) {
-			return index;
-		}
-	}
-	return -1;
-}
-
-/**
- *	This function will return the species id that matches the given speciesStr.
- */
-
-int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName) {
-	int index;
-
-	for (index = 0; index < bm->K_num_tot_sp; index++) {
-		//printf("%s vs %s\n", FunctGroupArray[index].groupCode, speciesName);
-		if (strcmp(FunctGroupArray[index].groupCode, speciesName) == 0) {
-			return index;
-		}
-	}
-	return -1;
-}
-
-int valueCheck(char *paramString, FPTYPE value, int checkType) {
-	FPTYPE base, diff;
-
-	switch (checkType) {
-	case no_checking:
-		/* No check necessary */
-		break;
-	case binary_check:
-		/* flag value so either 1 or 0 */
-		if (value != 0.0 && value != 1.0)
-			quit("Error: flag %s must be either 1 or 0\n", paramString);
-		break;
-	case proportion_check:
-		/* value must be between 0 and 1 */
-		if (value < 0.0 && value > 1.0)
-			quit("Error: flag %s must be between 0 and 1 (currently %e)\n", paramString, value);
-		break;
-	case integer_check:
-		/* value must be integer */
-		base = floor(value);
-		diff = fabs(base - value);
-		if (diff > 0)
-			quit("Error: value of %s must be an integer (currently %e)\n", paramString, value);
-		break;
-	default:
-		quit(
-				"Error: invalid entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (3 would indicate a sum which is of no use for single value entries)\n",
-				value, paramString);
-		break;
-	}
-	return 0;
-}
-
-/** Skip forward from the current file position to
- * the next line beginning with key, positioned at the character
- * immediately after the key.
+ *	\brief These functions are to get around the issue that the economic input files
+ *	use 'recfish' for the recfish_id parameter but the manage input files use 'REC'.
  *
- * @param fp pointer to stdio FILE structure.
- * @param key keyname to locate in file.
- * @return non-zero if successful.
- */
-int skipToKeyEndNoRewind(FILE *fp, char *key) {
-	int i;
-	int len = (int) strlen(key);
-	long fpos;
-	char *s;
-	char buf[MAXLINELEN];
-
-	do {
-		fpos = ftell(fp);
-		s = fgets(buf, MAXLINELEN, fp);
-
-		// If we have got to the end of the file return no find.
-		if (s == NULL)
-			return 0;
-
-		/* Truncate the string at the first space after the key length.
-		 */
-		for (i = len; s && i < ((int) strlen(buf)); ++i)
-			if (isspace(buf[i])) {
-				buf[i] = '\000';
-				break;
-			}
-	} while (s && strcmp(key, buf) != 0);
-
-	if (s == NULL) {
-		quit("skipToKeyEnd: key %s not found\n", key);
-		return (0);
-	}
-
-	/* seek to character after key */
-	if (fseek(fp, fpos + len, 0) < 0)
-		return (0);
-
-	return (1);
-}
-
-/**
- These functions are to get around the issue that the economic input files
- use 'recfish' for the recfish_id parameter but the manage input files use 'REC'.
  */
 
 char *getFisheryName(MSEBoxModel *bm, int fisheryIndex) {
@@ -1875,17 +1541,4 @@ int getFisheryIndex(MSEBoxModel *bm, char *strPtr) {
 		return recfish_id;
 	else
 		return getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, strPtr);
-}
-
-void outputTracerData(MSEBoxModel *bm, FILE *logfp) {
-	int b, k, i;
-
-	for (i = 0; i < bm->ntracer; i++) {
-		/* Move water column data to model storage */
-		for (b = 0; b < bm->nbox; b++) {
-			for (k = 0; k < bm->wcnz; k++) {
-				printf("bm->wctr[%d][%d][%d] = %.14Lf\n", b, k, i, bm->wctr[b][k][i]);
-			}
-		}
-	}
 }
