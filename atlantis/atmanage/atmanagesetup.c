@@ -1,6 +1,7 @@
 /*********************************************************************************//**
 \file
 \brief C file for running the setup of mangement modelsin south east.
+\ingroup atmanage
 
     File:		atmanagesetup.c
 	Created:	8/8/2004
@@ -101,6 +102,13 @@
                 Removed the bm->sp_Prms array. These values are now stored in the speciesParams
                 and cohortSpeciesParams arrays in the FunctGroupArray structure.
 
+			6/12/2008 Beth Fulton
+				Added tEnd_id and tStart_id so can have start and end date for dynamic fisheries
+
+			22-04-2009 Bec Gorton
+			Removed the  bm->SPtoGUILD and bm->GUILDtoSP arrays. Also fixed some memory freeing
+			code that was not freeing the memory arrays allocated when the management module is
+			not turned on.
 
 ************************************************************************************
 
@@ -227,6 +235,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	char convertedFileName[120];
 	char   fisheriesfile[120];
 	int *impose_classes;	// local array used in setting of flagimposeglobal
+
 	FPTYPE Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0,
 		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumnz1 = 0, sumnz2 = 0, vertdistrib = 0, sumBiTAC = 0;
 	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0,
@@ -239,12 +248,13 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	int nimpactsp = bm->K_num_impacted_sp;
 	FILE *infile;
 
-
-    sec_in_tsz = bm->dt;
     first_data_done = 0;
     bm->flagimposeglobal = 0;
 
     printf ( "Initialise fisheries\n" );
+
+    /* Allocate the management module */
+    allocateManageStruct(bm);
 
 	setupFisheryPrmStrings(bm);
 
@@ -252,8 +262,8 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     {
         /* If not using fishing don't bother with any of the parameters, set the ID match and leave */
         printf ( "Skipping fisheries as not active\n" );
-        bm->SPtoGUILD = ( int * ) i_alloc1d ( K_num_prey );
-        bm->GUILDtoSP = ( int * ) i_alloc1d ( bm->K_num_tot_sp );
+      //  bm->SPtoGUILD = ( int * ) i_alloc1d ( K_num_prey );
+      //  bm->GUILDtoSP = ( int * ) i_alloc1d ( bm->K_num_tot_sp );
         bm->reg_season = ( int * ) i_alloc1d ( bm->K_num_reg );
         setSPid ( bm );
         /* Create basket quota management arrays */
@@ -273,8 +283,8 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     }
 
     /* Initialise ID array */
-    bm->SPtoGUILD = ( int * ) i_alloc1d ( K_num_prey );
-    bm->GUILDtoSP = ( int * ) i_alloc1d ( bm->K_num_tot_sp );
+   // bm->SPtoGUILD = ( int * ) i_alloc1d ( K_num_prey );
+  //  bm->GUILDtoSP = ( int * ) i_alloc1d ( bm->K_num_tot_sp );
     setSPid ( bm );
 
     /* Init arrays */
@@ -1450,68 +1460,6 @@ void setSPid ( MSEBoxModel *bm )
     bm->SPtoCATid[BCguild_id] = BCcat_id;
     bm->SPtoCATid[MBguild_id] = MBcat_id;
 
-    /* Match guild and prey IDs for use in fake fisheries data generation */
-    bm->SPtoGUILD[PL_id] = PLguild_id;
-    bm->SPtoGUILD[PS_id] = PSguild_id;
-    bm->SPtoGUILD[DF_id] = DFguild_id;
-    bm->SPtoGUILD[ZG_id] = ZGguild_id;
-    bm->SPtoGUILD[ZL_id] = ZLguild_id;
-    bm->SPtoGUILD[ZM_id] = ZMguild_id;
-    bm->SPtoGUILD[ZS_id] = ZSguild_id;
-    bm->SPtoGUILD[aCEP_id] = CEPguild_id;
-    bm->SPtoGUILD[jCEP_id] = CEPguild_id;
-    bm->SPtoGUILD[aPWN_id] = PWNguild_id;
-    bm->SPtoGUILD[jPWN_id] = PWNguild_id;
-    bm->SPtoGUILD[BO_id] = BOguild_id;
-    bm->SPtoGUILD[BD_id] = BDguild_id;
-    bm->SPtoGUILD[BC_id] = BCguild_id;
-    bm->SPtoGUILD[MB_id] = MBguild_id;
-    bm->SPtoGUILD[BG_id] = BGguild_id;
-    bm->SPtoGUILD[BFS_id] = BFSguild_id;
-    bm->SPtoGUILD[BFF_id] = BFFguild_id;
-    bm->SPtoGUILD[BFD_id] = BFDguild_id;
-    bm->SPtoGUILD[BMS_id] = BMSguild_id;
-    bm->SPtoGUILD[BML_id] = BMLguild_id;
-    bm->SPtoGUILD[BMD_id] = BMDguild_id;
-    bm->SPtoGUILD[SG_id] = SGguild_id;
-    bm->SPtoGUILD[MA_id] = MAguild_id;
-    bm->SPtoGUILD[DC_id] = DCguild_id;
-    bm->SPtoGUILD[DL_id] = DLguild_id;
-    bm->SPtoGUILD[DR_id] = DRguild_id;
-    bm->SPtoGUILD[PB_id] = PBguild_id;
-    bm->SPtoGUILD[BB_id] = BBguild_id;
-
-    /* Match prey and guild IDs for use in fake fisheries data generation */
-    bm->GUILDtoSP[PLguild_id] = PL_id;
-    bm->GUILDtoSP[PSguild_id] = PS_id;
-    bm->GUILDtoSP[DFguild_id] = DF_id;
-    bm->GUILDtoSP[ZGguild_id] = ZG_id;
-    bm->GUILDtoSP[ZLguild_id] = ZL_id;
-    bm->GUILDtoSP[ZMguild_id] = ZM_id;
-    bm->GUILDtoSP[ZSguild_id] = ZS_id;
-    bm->GUILDtoSP[CEPguild_id] = aCEP_id;
-    bm->GUILDtoSP[jCEPguild_id] = jCEP_id;
-    bm->GUILDtoSP[PWNguild_id] = aPWN_id;
-    bm->GUILDtoSP[jPWNguild_id] = jPWN_id;
-    bm->GUILDtoSP[BOguild_id] = BO_id;
-    bm->GUILDtoSP[BDguild_id] = BD_id;
-    bm->GUILDtoSP[BCguild_id] = BC_id;
-    bm->GUILDtoSP[MBguild_id] = MB_id;
-    bm->GUILDtoSP[BGguild_id] = BG_id;
-    bm->GUILDtoSP[BFSguild_id] = BFS_id;
-    bm->GUILDtoSP[BFFguild_id] = BFF_id;
-    bm->GUILDtoSP[BFDguild_id] = BFD_id;
-    bm->GUILDtoSP[BMSguild_id] = BMS_id;
-    bm->GUILDtoSP[BMLguild_id] = BML_id;
-    bm->GUILDtoSP[BMDguild_id] = BMD_id;
-    bm->GUILDtoSP[SGguild_id] = SG_id;
-    bm->GUILDtoSP[MAguild_id] = MA_id;
-    bm->GUILDtoSP[DCguild_id] = DC_id;
-    bm->GUILDtoSP[DLguild_id] = DL_id;
-    bm->GUILDtoSP[DRguild_id] = DR_id;
-    bm->GUILDtoSP[PBguild_id] = PB_id;
-    bm->GUILDtoSP[BBguild_id] = BB_id;
-
     return;
 }
 
@@ -2013,11 +1961,13 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 
 	for(i = 0; i < tot_fisheries_prms; i++)
 	{
-		//EconIndicatorInputNames[i] = "";
 		sprintf(fisheryPrmStrings[i], "%s", "");
 	}
 
 	sprintf(fisheryPrmStrings[flagdempelfishery_id], "%s", "_flagdempelfishery");
+	sprintf(fisheryPrmStrings[tStart_id], "%s", "_tStart");
+	sprintf(fisheryPrmStrings[tEnd_id], "%s", "_tEnd");
+	sprintf(fisheryPrmStrings[flageffortmodel_id], "%s", "_effortmodel");
 	sprintf(fisheryPrmStrings[flageffortmodel_id], "%s", "_effortmodel");
 	sprintf(fisheryPrmStrings[flagexplore_id], "%s", "_explore");
 	sprintf(fisheryPrmStrings[flagdropEFF_id], "%s", "_effortdrop");
@@ -2180,6 +2130,8 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 			case EffortLevel_id:		//Starting effort levels to go with effort spatial vectors
 			case CPUE_effort_thresh_id:	//CPUE threshold for effort shifts
 			case CPUE_effort_scale_id:	//CPUE scalar for effort shifts
+			case tStart_id:				//Start of fishery (e.g. if reproducing history and sequential start of some fisheries)
+			case tEnd_id:				//End of fishery (e.g. if closing an international fishery)
 			case seasonopen_id:			//Seasonal fishery parameter
 			case seasonclose_id:
 			case infringe_id:			//Spatial management
@@ -2504,8 +2456,8 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     /* Fishing coverage changes */
     /* Changes in human population size for each port */
     counter = bm->K_num_ports;
-    readkeyprm_darray_checked ( infile, no_checking, ports_popchange, &ports_popchangei, &counter, bm->K_num_ports );
-    readkeyprm_darray_checked ( infile, integer_check, ports_popnumchange, &ports_popnumchangei, &counter, bm->K_num_ports );
+    //readkeyprm_darray_checked ( infile, no_checking, ports_popchange, &ports_popchangei, &counter, bm->K_num_ports );
+   // readkeyprm_darray_checked ( infile, integer_check, ports_popnumchange, &ports_popnumchangei, &counter, bm->K_num_ports );
 
     printf ( "****" );
     fflush ( stdout );
@@ -2583,9 +2535,13 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 */
 void freeFishery ( MSEBoxModel *bm )
 {
+    c_free2d(fisheryPrmStrings);
+    freeManageStruct(bm);
+
     if ( !bm->flag_fisheries_on )
     {
-        /* If not using fishing don't bother with any of theese arrays */
+        /* If not using fishing don't bother with any of these arrays */
+
         return;
     }
 
@@ -2593,6 +2549,7 @@ void freeFishery ( MSEBoxModel *bm )
 
     i_free2d ( BoxKeyMap );
     i_free1d ( MPAKeyMap );
+    d_free3d (CAPchange);
     i_free2d ( catchind );
     free2d ( CatchSum );
 	free1d ( DistPeak );
@@ -2601,6 +2558,7 @@ void freeFishery ( MSEBoxModel *bm )
     free2d ( effort_scale );
     free3d ( Effort_vdistrib );
     free3d ( EFFORTchange );
+
     i_free1d ( flagdropeffort );
     free2d ( FC_hdistrib );
     free3d ( FFCDR );
@@ -2621,10 +2579,11 @@ void freeFishery ( MSEBoxModel *bm )
     free3d ( SWEPTchange );
     free4d ( TACchange );
     i_free1d ( checkedbox );
-    i_free1d ( bm->SPtoGUILD );
-    i_free1d ( bm->GUILDtoSP );
-    i_free1d ( bm->reg_season );
+
     free2d ( FC_case );
+
+    /** Free the fisheries time series memory */
+    tsFisheryTSFree(bm->tsResid, bm->ntsResid);
 
     return;
 }
