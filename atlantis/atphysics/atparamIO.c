@@ -48,6 +48,13 @@
 						constant as always want tit to be the highest/last entry
 						in the totbiom, totfishpop, totinitpop arrays.
 
+
+					22-04-2009 Bec Gorton
+					Added the habitat check so the user can specify the habitat that
+					they want the which_check species diagnostic output for. So from now in
+					if you want the DR values in the sediment use the habitat_check value of 1 and
+					a which_check value of the index of DR.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -123,6 +130,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"checkbiom",&bm->checkbiom);
 	readkeyprm_i(fp,"which_fleet",&bm->which_fleet);
 	readkeyprm_i(fp,"which_check",&bm->which_check);
+	readkeyprm_i(fp,"habitat_check",&bm->habitat_check);
 	readkeyprm_i(fp,"move_check",&bm->move_check);
 	readkeyprm_i(fp,"fishmove",&bm->fishmove);
 
@@ -159,9 +167,20 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	/* Output of stock state summary  increment */
     time_sec_param(fp,"tsumout",&bm->tsumout);
 
+	/* Flag indicating whether mortality estimates are output annually or not */
+	readkeyprm_i(fp,"flagannual_Mest",&bm->flagannual_Mest);
+	if(!bm->flagannual_Mest)
+		warn("flagannual_Mest set to %d, this means that estimates based on less than an annual cycle of the model will be included in the output file\n", bm->flagannual_Mest);
+
 	bm->tsumoutnext = 0;
 	/* Fisheries output switch, on = 1, off = 0*/
 	readkeyprm_i(fp,"fishout",&bm->fishout);
+	//TODOl Think if fisheries are off then this should be forced off.
+
+	/* Check if tidal - if (dt < 43200) */
+	bm->tidal = 0;
+	if(bm->dt < 43200.0)
+		bm->tidal = 1;
 
 	/* Check to see if want to reuse output files, no = 0, yes = 1, replace = 2 */
 	readkeyprm_i(fp,"flagreusefile",&bm->flagreusefile);
@@ -174,6 +193,8 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"K_num_invert",&bm->K_num_invert);
 	readkeyprm_i(fp,"K_num_invcohorts",&bm->K_num_invcohorts);
 	readkeyprm_i(fp,"K_num_invmig",&bm->K_num_invmig);
+	readkeyprm_i(fp, "K_num_detritus", &bm->K_num_detritus);
+
 	if(bm->K_num_invmig > K_num_inv_move)
 		quit("Code currently assumes %d as maximum size of K_num_invmig. Reset or recode\n", K_num_inv_move);
 	if(bm->K_num_invmig != K_num_inv_move)
@@ -187,8 +208,6 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	bm->K_num_bacteria = BOinv_id - PBinv_id; /* As all bacteria fall between these groups */
 
 	/* Check essential parameters of correct size, otherwise arrays not correct size */
-	///if(bm->K_num_tot_sp != jPWNguild_id+1)
-	//	quit("Model code currently assumes %d types of total flora and fauna. Reset K_num_tot_sp.\n", jPWNguild_id+1);
 	if(bm->K_num_vert_sp != WDG_id+1)
 		quit("Model code currently assumes %d types of vertebrate. Reset K_num_vert_sp.\n", WDG_id+1);
 	if(bm->K_num_invert != MBinv_id+1)
@@ -225,6 +244,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 		warn("Increasing K_num_fishedtac_sp to %d\n", bm->K_num_fishedtac_sp);
 	}
 
+
 	/* Identify hemisphere model is in */
 	readkeyprm_i(fp,"flaghemisphere",&bm->flaghemisphere);
 
@@ -243,11 +263,12 @@ void readRunParams(char *name, MSEBoxModel *bm)
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
 			bm->init_scalar[sp] = init_scalari[sp];
 		}
-
-		alloc_names(bm);
-	} else {
-		bm->spSTRNAME = 0;
 	}
+
+		//alloc_names(bm);
+//	} else {
+//		bm->spSTRNAME = 0;
+//	}
 
 	/* Free local vectors */
 	free1d(init_scalari);
@@ -261,48 +282,48 @@ void readRunParams(char *name, MSEBoxModel *bm)
  *	This populates the longname string array for vertebrates so can
  *  find appropriate values when scaling initial conditions - only used in emergencies
  */
-void alloc_names(MSEBoxModel *bm)
-{
-	/* Allocate the array */
-	bm->spSTRNAME =  (char **)c_alloc2d(15, bm->K_num_vert_sp);
-
-	/* Fill the array - pair up groups and their long names as strings */
-	sprintf(bm->spSTRNAME[FPL_id], "%s", "Planktiv_L");
-	sprintf(bm->spSTRNAME[FPS_id], "%s", "Planktiv_S");
-	sprintf(bm->spSTRNAME[FPO_id], "%s", "Planktiv_O");
-	sprintf(bm->spSTRNAME[FVD_id], "%s", "Pisciv_D");
-	sprintf(bm->spSTRNAME[FVV_id], "%s", "Pisciv_V");
-	sprintf(bm->spSTRNAME[FVS_id], "%s", "Pisciv_S");
-	sprintf(bm->spSTRNAME[FVT_id], "%s", "Pisciv_T");
-	sprintf(bm->spSTRNAME[FVO_id], "%s", "Pisciv_O");
-	sprintf(bm->spSTRNAME[FVB_id], "%s", "Pisciv_B");
-	sprintf(bm->spSTRNAME[FMM_id], "%s", "Mesopel_M");
-	sprintf(bm->spSTRNAME[FMN_id], "%s", "Mesopel_N");
-	sprintf(bm->spSTRNAME[FBP_id], "%s", "Benthopel");
-	sprintf(bm->spSTRNAME[FDD_id], "%s", "Demersal_D");
-	sprintf(bm->spSTRNAME[FDS_id], "%s", "Demersal_S");
-	sprintf(bm->spSTRNAME[FDB_id], "%s", "Demersal_B");
-	sprintf(bm->spSTRNAME[FDC_id], "%s", "Demersal_DC");
-	sprintf(bm->spSTRNAME[FDO_id], "%s", "Demersal_O");
-	sprintf(bm->spSTRNAME[FDE_id], "%s", "Demersal_E");
-	sprintf(bm->spSTRNAME[FDF_id], "%s", "Demersal_F");
-	sprintf(bm->spSTRNAME[FDM_id], "%s", "Demersal_M");
-	sprintf(bm->spSTRNAME[FDP_id], "%s", "Demersal_P");
-	sprintf(bm->spSTRNAME[SHD_id], "%s", "Shark_D");
-	sprintf(bm->spSTRNAME[SHC_id], "%s", "Shark_C");
-	sprintf(bm->spSTRNAME[SHB_id], "%s", "Shark_B");
-	sprintf(bm->spSTRNAME[SHP_id], "%s", "Shark_P");
-	sprintf(bm->spSTRNAME[SHR_id], "%s", "Shark_R");
-	sprintf(bm->spSTRNAME[SSK_id], "%s", "SkateRay");
-	sprintf(bm->spSTRNAME[SB_id], "%s", "Seabird");
-	sprintf(bm->spSTRNAME[SP_id], "%s", "Penguin");
-	sprintf(bm->spSTRNAME[REP_id], "%s", "Reptile");
-	sprintf(bm->spSTRNAME[PIN_id], "%s", "Pinniped");
-	sprintf(bm->spSTRNAME[WDG_id], "%s", "Dugong");
-	sprintf(bm->spSTRNAME[WHB_id], "%s", "Whale_Baleen");
-	sprintf(bm->spSTRNAME[WHS_id], "%s", "Whale_Small");
-	sprintf(bm->spSTRNAME[WHT_id], "%s", "Whale_Tooth");
-
-	return;
-}
+//void alloc_names(MSEBoxModel *bm)
+//{
+//	/* Allocate the array */
+//	bm->spSTRNAME =  (char **)c_alloc2d(15, bm->K_num_vert_sp);
+//
+//	/* Fill the array - pair up groups and their long names as strings */
+//	sprintf(bm->spSTRNAME[FPL_id], "%s", "Planktiv_L");
+//	sprintf(bm->spSTRNAME[FPS_id], "%s", "Planktiv_S");
+//	sprintf(bm->spSTRNAME[FPO_id], "%s", "Planktiv_O");
+//	sprintf(bm->spSTRNAME[FVD_id], "%s", "Pisciv_D");
+//	sprintf(bm->spSTRNAME[FVV_id], "%s", "Pisciv_V");
+//	sprintf(bm->spSTRNAME[FVS_id], "%s", "Pisciv_S");
+//	sprintf(bm->spSTRNAME[FVT_id], "%s", "Pisciv_T");
+//	sprintf(bm->spSTRNAME[FVO_id], "%s", "Pisciv_O");
+//	sprintf(bm->spSTRNAME[FVB_id], "%s", "Pisciv_B");
+//	sprintf(bm->spSTRNAME[FMM_id], "%s", "Mesopel_M");
+//	sprintf(bm->spSTRNAME[FMN_id], "%s", "Mesopel_N");
+//	sprintf(bm->spSTRNAME[FBP_id], "%s", "Benthopel");
+//	sprintf(bm->spSTRNAME[FDD_id], "%s", "Demersal_D");
+//	sprintf(bm->spSTRNAME[FDS_id], "%s", "Demersal_S");
+//	sprintf(bm->spSTRNAME[FDB_id], "%s", "Demersal_B");
+//	sprintf(bm->spSTRNAME[FDC_id], "%s", "Demersal_DC");
+//	sprintf(bm->spSTRNAME[FDO_id], "%s", "Demersal_O");
+//	sprintf(bm->spSTRNAME[FDE_id], "%s", "Demersal_E");
+//	sprintf(bm->spSTRNAME[FDF_id], "%s", "Demersal_F");
+//	sprintf(bm->spSTRNAME[FDM_id], "%s", "Demersal_M");
+//	sprintf(bm->spSTRNAME[FDP_id], "%s", "Demersal_P");
+//	sprintf(bm->spSTRNAME[SHD_id], "%s", "Shark_D");
+//	sprintf(bm->spSTRNAME[SHC_id], "%s", "Shark_C");
+//	sprintf(bm->spSTRNAME[SHB_id], "%s", "Shark_B");
+//	sprintf(bm->spSTRNAME[SHP_id], "%s", "Shark_P");
+//	sprintf(bm->spSTRNAME[SHR_id], "%s", "Shark_R");
+//	sprintf(bm->spSTRNAME[SSK_id], "%s", "SkateRay");
+//	sprintf(bm->spSTRNAME[SB_id], "%s", "Seabird");
+//	sprintf(bm->spSTRNAME[SP_id], "%s", "Penguin");
+//	sprintf(bm->spSTRNAME[REP_id], "%s", "Reptile");
+//	sprintf(bm->spSTRNAME[PIN_id], "%s", "Pinniped");
+//	sprintf(bm->spSTRNAME[WDG_id], "%s", "Dugong");
+//	sprintf(bm->spSTRNAME[WHB_id], "%s", "Whale_Baleen");
+//	sprintf(bm->spSTRNAME[WHS_id], "%s", "Whale_Small");
+//	sprintf(bm->spSTRNAME[WHT_id], "%s", "Whale_Tooth");
+//
+//	return;
+//}
 
