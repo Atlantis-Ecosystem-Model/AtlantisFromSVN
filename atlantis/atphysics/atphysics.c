@@ -38,6 +38,7 @@
 #include <sjwlib.h>
 #include <ctype.h>
 #include <atlantisboxmodel.h>
+#include <atPhysics.h>
 
 /* Prototypes for physical routines */
 void    bioturb(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
@@ -60,6 +61,28 @@ void    vertical_mixing(MSEBoxModel *bm, FPTYPE ***newwctr);
 /* Pointers to functions for various processes */
 extern FPTYPE (*decay)(FPTYPE c, FPTYPE k, FPTYPE dt);
 
+void freePhysics(MSEBoxModel *bm)
+{
+	printf("Freeing physics specific arrays\n");
+
+	freeSourceSink(bm);
+	free(bm->psschange);
+	d_free2d(bm->eddy_seasonal);
+
+    /* Close the hydro file */
+    closeHydroFinal(bm);
+    /* Close the temperature file */
+    close_tempsalt(bm, 0);
+    /* Close the salinity file */
+    close_tempsalt(bm, 1);
+
+    d_free1d(bm->hc);
+    d_free1d(bm->hx);
+    d_free1d(bm->hk);
+
+    freePhysicsStruct(bm);
+
+}
 /*******************************************************************..**
 Physics initialisation routine. This routine should be called
 once, after the box model structure has been set up.
@@ -83,6 +106,9 @@ void initPhysics(MSEBoxModel *bm)
 	/* Create local vectors */
 	FPTYPE *bnd_type = alloc1d(bm->nbox);
 	FPTYPE *eddy_S = alloc1d(bm->nbox);
+
+	/* Create the physics module structure */
+	allocatePhysicsModule(bm);
 
     /* Check that routine is only called once */
     if( called )
