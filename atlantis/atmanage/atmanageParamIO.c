@@ -1,6 +1,7 @@
 /*******************************************************************//**
 \file
 \brief Functions to load parameters from the management input file.
+\ingroup atmanage
 
     File:			atmanageParamIO.c
 
