@@ -15,6 +15,7 @@
 
 					22-04-2009 Bec Gorton
 					Added the readXMLValue function to read in XML values from the new XML input file.
+					Also moved all the the function that are IO related into here from atlantisUtil.c.
 *********************************************************************/
 
 /*  Open library routines */
@@ -27,6 +28,8 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atmanage.h>
+
+int checkArray(FPTYPE **p, int sized, int entry_type, char *key);
 
 /**
  *	/brief Set the index'th value in the paramStructArray with the given values.
@@ -242,3 +245,508 @@ FPTYPE  readXMLValue(int localecotest, int isRequired, xmlDocPtr doc, int entry_
 	xmlXPathFreeObject(node);
 	return value;
 }
+
+
+// Will allocate memory for the array as well.
+int readArray(FPTYPE **values, int size, char *valueStr, FILE *fp, int entry_type, char *key) {
+	int i;
+	FPTYPE val, lastval;
+	int index = 0;
+	int statedSize;
+
+	lastval = 0;
+
+	*values = (FPTYPE *) malloc(size * sizeof(FPTYPE));
+
+	statedSize = atoi(valueStr);
+	// Check that the file states the correct length array.
+	if (statedSize < 0) {
+		printf("statedSize = %d\n", statedSize);
+		printf("readArray: Parameter array size format bad\n");
+		quit("");
+		return -1;
+	}
+
+	// Read in value until size is reached.
+	for (i = 0; i < size; ++i) {
+		if (fscanf(fp, "%lf", &val) != 1) {
+			if (i == 0) {
+				printf("readArray: Can't read any array values for %s\n", key);
+				return -1;
+			} else {
+				// not enough values - fill remainder with last value */
+				printf("readArray: Filling to end of array %s with last value, %e\n", key, lastval);
+				for (; i < size; ++i)
+					(*values)[i] = lastval;
+				break;
+			}
+		} else {
+			// A single value was located, so populate the array */
+			(*values)[i] = val;
+			lastval = val;
+		}
+	}
+
+	// Check the data is of the correct type.
+	if (checkArray(values, size, entry_type, key))
+		return index;
+
+	return -1;
+}
+
+int compileRegExpression(regex_t *regBuffer, char *str) {
+	int returnValue;
+	regBuffer->re_nsub = 1;
+	returnValue = regcomp(regBuffer, str, REG_EXTENDED);
+
+	if (returnValue != 0) {
+		printf("error compiling regular expression");
+		return -1;
+	}
+	return 0;
+}
+
+/**
+ *	\brief This function will return guild id that matches the given name.
+ */
+int getGuildSpeciesIndex(MSEBoxModel *bm, char *speciesName) {
+	int index = -1;
+	for (index = bm->K_num_vert_sp; index < bm->K_num_tot_sp; index++) {
+		if (strcmp(bm->spNAME[index], speciesName) == 0) {
+			return index;
+		}
+	}
+	return -1;
+}
+
+/**
+ *	\brief This function will return the species id that matches the given speciesStr.
+ */
+
+int getSpeciesIndex(MSEBoxModel *bm, char *speciesName) {
+	int index;
+
+	for (index = 0; index < bm->K_num_vert_sp; index++) {
+		if (strcmp(bm->spNAME[index], speciesName) == 0) {
+			return index;
+		}
+	}
+	return -1;
+}
+
+/**
+ *	\brief This function will return the species id that matches the given speciesStr.
+ */
+
+int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName) {
+	int index;
+
+	for (index = 0; index < bm->K_num_tot_sp; index++) {
+		//printf("%s vs %s\n", FunctGroupArray[index].groupCode, speciesName);
+		if (strcmp(FunctGroupArray[index].groupCode, speciesName) == 0) {
+			return index;
+		}
+	}
+	return -1;
+}
+
+int valueCheck(char *paramString, FPTYPE value, int checkType) {
+	FPTYPE base, diff;
+
+	switch (checkType) {
+	case no_checking:
+		/* No check necessary */
+		break;
+	case binary_check:
+		/* flag value so either 1 or 0 */
+		if (value != 0.0 && value != 1.0)
+			quit("Error: flag %s must be either 1 or 0\n", paramString);
+		break;
+	case proportion_check:
+		/* value must be between 0 and 1 */
+		if (value < 0.0 && value > 1.0)
+			quit("Error: flag %s must be between 0 and 1 (currently %e)\n", paramString, value);
+		break;
+	case integer_check:
+		/* value must be integer */
+		base = floor(value);
+		diff = fabs(base - value);
+		if (diff > 0)
+			quit("Error: value of %s must be an integer (currently %e)\n", paramString, value);
+		break;
+	default:
+		quit(
+				"Error: invalid entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (3 would indicate a sum which is of no use for single value entries)\n",
+				value, paramString);
+		break;
+	}
+	return 0;
+}
+
+/** Skip forward from the current file position to
+ * the next line beginning with key, positioned at the character
+ * immediately after the key.
+ *
+ * @param fp pointer to stdio FILE structure.
+ * @param key keyname to locate in file.
+ * @return non-zero if successful.
+ */
+int skipToKeyEndNoRewind(FILE *fp, char *key) {
+	int i;
+	int len = (int) strlen(key);
+	long fpos;
+	char *s;
+	char buf[MAXLINELEN];
+
+	do {
+		fpos = ftell(fp);
+		s = fgets(buf, MAXLINELEN, fp);
+
+		// If we have got to the end of the file return no find.
+		if (s == NULL)
+			return 0;
+
+		/* Truncate the string at the first space after the key length.
+		 */
+		for (i = len; s && i < ((int) strlen(buf)); ++i)
+			if (isspace(buf[i])) {
+				buf[i] = '\000';
+				break;
+			}
+	} while (s && strcmp(key, buf) != 0);
+
+	if (s == NULL) {
+		quit("skipToKeyEnd: key %s not found\n", key);
+		return (0);
+	}
+
+	/* seek to character after key */
+	if (fseek(fp, fpos + len, 0) < 0)
+		return (0);
+
+	return (1);
+}
+
+
+
+void outputTracerData(MSEBoxModel *bm, FILE *logfp) {
+	int b, k, i;
+
+	for (i = 0; i < bm->ntracer; i++) {
+		/* Move water column data to model storage */
+		for (b = 0; b < bm->nbox; b++) {
+			for (k = 0; k < bm->wcnz; k++) {
+				printf("bm->wctr[%d][%d][%d] = %.14Lf\n", b, k, i, bm->wctr[b][k][i]);
+			}
+		}
+	}
+}
+
+/**
+ *	This function will generate output as requested by Rob Gamble.
+ *
+ *for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+ */
+void createTableOutput(MSEBoxModel *bm){
+
+	char robsFileName[50];
+	FILE *fp;
+	int guild, prey;
+
+	sprintf(robsFileName, "TableOutput4.csv");
+
+	if ((fp = fopen(robsFileName, "w")) == NULL){
+	  quit("Cannot open %s output file. \n", robsFileName);
+	}
+
+	fprintf(fp, "Code, Group, Species, C, g, ML(Linear Mortality), Mquad (Quadratic Mortality)\n");
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].isVertebrate == FALSE && strlen(FunctGroupArray[guild].name) > 0){
+			fprintf(fp, "%s, %s, , %e, %e, %e, %e\n", FunctGroupArray[guild].groupCode,
+					FunctGroupArray[guild].fullName, FunctGroupArray[guild].processProps[0].C_T15,
+					FunctGroupArray[guild].processProps[0].mum,
+					FunctGroupArray[guild].cohortSpeciesParams[0][mL_T15_id],
+					FunctGroupArray[guild].cohortSpeciesParams[0][mQ_T15_id]
+					);
+		}
+	}
+	fclose(fp);
+
+
+	sprintf(robsFileName, "TableOutput3.csv");
+
+	if ((fp = fopen(robsFileName, "w")) == NULL){
+	  quit("Cannot open %s output file. \n", robsFileName);
+	}
+
+	fprintf(fp, "Code, Group, Linf, K, Mortality, Age mature(years), Initial biomass (mt), a, b, Steepness, Bev-Holt alpha, Bev-Holt beta, Max age, Adult Mlin (linear mortality), Juvenile Mlin (Linear mortality), Adult Mquad (Quadratic mortality), Juv Mquad (Quadratic mortality)\n");
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].isVertebrate == TRUE){
+			fprintf(fp, "%s, %s, %d, %d, %e, %f, %e, %f, %f, %d, %e, %e, %f, %g, %g, %g, %g\n",
+					FunctGroupArray[guild].fullName,
+					FunctGroupArray[guild].groupCode,
+					0,//linf
+					0,// K
+					0.0,//mortality
+					(int)FunctGroupArray[guild].speciesParams[age_mat_id] * FunctGroupArray[guild].speciesParams[AgeClassSize_id],//age mature
+					0.0, //initial biomass
+					FunctGroupArray[guild].speciesParams[li_a_id], //a
+					FunctGroupArray[guild].speciesParams[li_b_id],// b
+					0,//steepness
+					FunctGroupArray[guild].speciesParams[BHalpha_id],
+					FunctGroupArray[guild].speciesParams[BHbeta_id],
+					FunctGroupArray[guild].speciesParams[AgeClassSize_id] * FunctGroupArray[guild].numCohorts,//maxAge
+					FunctGroupArray[guild].cohortSpeciesParams[adult_id][mL_T15_id] * 86400,
+					FunctGroupArray[guild].cohortSpeciesParams[juv_id][mL_T15_id] * 86400,
+					FunctGroupArray[guild].cohortSpeciesParams[adult_id][mQ_T15_id] * 86400,
+					FunctGroupArray[guild].cohortSpeciesParams[juv_id][mQ_T15_id] * 86400
+					);
+
+		}
+	}
+	fclose(fp);
+
+
+
+	sprintf(robsFileName, "TableOutputB1.csv");
+
+	if ((fp = fopen(robsFileName, "w")) == NULL){
+	  quit("Cannot open %s output file. \n", robsFileName);
+	}
+
+	fprintf(fp, "Stages, Code, Group");
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].isVertebrate == TRUE || FunctGroupArray[guild].isPrey == TRUE){
+			fprintf(fp, ",%s", FunctGroupArray[guild].groupCode);
+		}
+	}
+	fprintf(fp, "\n");
+
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].isVertebrate == TRUE){
+
+			fprintf(fp, "j-->j, %s, %s", FunctGroupArray[guild].groupCode, FunctGroupArray[guild].fullName);
+			for(prey = 0; prey < bm->K_num_tot_sp; prey++){
+				if(FunctGroupArray[prey].isVertebrate == TRUE || FunctGroupArray[prey].isPrey == TRUE){
+					fprintf(fp, ",%e", bm->pSPVERTeat[guild][prey][juv_id][juv_id]);
+				}
+			}
+			fprintf(fp, "\n");
+
+			fprintf(fp, "a-->j, %s, %s", FunctGroupArray[guild].groupCode, FunctGroupArray[guild].fullName);
+			for(prey = 0; prey < bm->K_num_tot_sp; prey++){
+				if(FunctGroupArray[prey].isVertebrate == TRUE || FunctGroupArray[prey].isPrey == TRUE){
+					fprintf(fp, ",%e", bm->pSPVERTeat[guild][prey][adult_id][juv_id]);
+				}
+			}
+			fprintf(fp, "\n");
+
+
+			fprintf(fp, "j-->a, %s, %s", FunctGroupArray[guild].groupCode, FunctGroupArray[guild].fullName);
+			for(prey = 0; prey < bm->K_num_tot_sp; prey++){
+				if(FunctGroupArray[prey].isVertebrate == TRUE || FunctGroupArray[prey].isPrey == TRUE){
+					fprintf(fp, ",%e", bm->pSPVERTeat[guild][prey][juv_id][adult_id]);
+				}
+			}
+			fprintf(fp, "\n");
+
+			fprintf(fp, "a-->a, %s, %s", FunctGroupArray[guild].groupCode, FunctGroupArray[guild].fullName);
+			for(prey = 0; prey < bm->K_num_tot_sp; prey++){
+				if(FunctGroupArray[prey].isVertebrate == TRUE || FunctGroupArray[prey].isPrey == TRUE){
+					fprintf(fp, ",%e", bm->pSPVERTeat[guild][prey][adult_id][adult_id]);
+				}
+			}
+			fprintf(fp, "\n");
+
+		}
+	}
+	fclose(fp);
+}
+
+
+
+/**
+ * \brief Routine to error check size of array as its read in
+ *
+ *	entry_type indicates what parameter assertion checks have to be made
+ *	0 = none
+ *	1 = values are 1 or 0 only (as is a flag)
+ *	2 = values are [0,1]
+ *	3 = values are [0,1] and sum of values is 1.0
+ */
+int readXMLArrayChecked(xmlDocPtr doc, int entry_type, char *key, double **p, int *size, int verifsize)
+{
+	char xpath[100];
+
+	sprintf(xpath, "/AtlantisBiology/%s", key);
+
+	// Read the data into a temp array.
+	readXMLArray(doc, xpath, TRUE, p, *size, entry_type);
+
+	return TRUE;
+}
+
+
+/**
+ * \brief This routine makes one last call to textfiles before shutdown
+ */
+void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp)
+{
+	if(do_biology)
+		TotalAbundance(bm, bm->dt, -2, llogfp);
+	if (do_manage && bm->flag_fisheries_on) {
+		Report_Fisheries_Stats(bm, llogfp);
+		Report_Annual_Fisheries_Stats(bm, llogfp);
+
+		if (bm->flagecon_on) {
+			Output_Econ_Indx(bm);
+			Output_EffortSchedule(bm);
+			Output_Econ_Meas(bm);
+			Output_Port_Meas(bm);
+			Output_Trades(bm);
+		}
+	}
+
+	return;
+}
+
+/**
+ * \brief Routine to error check size of array as its read in
+ *
+ *	entry_type indicates what parameter assertion checks have to be made
+ *	0 = none
+ *	1 = values are 1 or 0 only (as is a flag)
+ *	2 = values are [0,1]
+ *	3 = values are [0,1] and sum of values is 1.0
+ */
+int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, int *size, int verifsize)
+{
+	int i = 0, sized = 0;
+	FPTYPE sum = 0, base = 0, diff = 0;
+	int ans = 1;
+
+	ans = readkeyprm_darray(fp, key, p, size);
+	sized = *size;
+
+	if (verifsize > 0 && sized != verifsize) {
+		quit("Array %s is wrong size (expecting %d and got %d as defined size from param file)\n", key, verifsize, sized);
+		ans = 0;
+	} else if ((sized != 1) && (verifsize > -2) && (verifsize < 1)) {
+		fprintf(stderr, "\n");
+		warn("No verification of size possible for %s\n", key);
+	}
+
+	if (!ans)
+		quit("\n");
+
+	switch (entry_type) {
+	case no_checking:
+		/* No checks needed */
+		break;
+	case binary_check:
+		/* Flag values only (i.e. either 1 or 0 only) */
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] != 0.0 && (*p)[i] != 1.0)
+				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %e\n", key, i, (*p)[i]);
+		}
+		break;
+	case proportion_check:
+		/* Values are between 0 and 1 */
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] < 0.0 || (*p)[i] > 1.0)
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
+		}
+		break;
+	case probability_check:
+		/* Values are between 0 and 1, and sum is 1.0 */
+		if (verbose > 2)
+			printf("Checking %s\n", key);
+		sum = 0.0;
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] < 0.0 && (*p)[i] > 1.0)
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
+			else {
+				sum += (*p)[i];
+				if (verbose > 2)
+					printf("%e (sum %e)\n", (*p)[i], sum);
+			}
+		}
+		diff = fabs(sum - 1.0);
+		if (diff > buffer_rounding)
+			quit("Entries in %s are supposed to sum to 1.0, but current sum is %e (diff %e)\n", key, sum, diff);
+		break;
+	case integer_check:
+		/* Check that integer values are integer */
+		for (i = 0; i < sized; i++) {
+			base = floor((*p)[i]);
+			diff = fabs((*p)[i] - base);
+			if (diff > 0)
+				quit("Entries in %s are supposed to be integer values, but %d entry is %e\n", key, i, (*p)[i]);
+		}
+		break;
+	default:
+		quit("Check id for array check must be 0, 1, 2 or 3. You have set %d, so recode\n", entry_type);
+		break;
+	}
+
+	return ans;
+}
+
+int checkArray(FPTYPE **p, int sized, int entry_type, char *key) {
+	int returnValue = 0;
+	int i;
+	FPTYPE sum, diff, base;
+
+	switch (entry_type) {
+	case no_checking:
+		/* No checks needed */
+		break;
+	case binary_check:
+		/* Flag values only (i.e. either 1 or 0 only) */
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] != 0.0 && (*p)[i] != 1.0)
+				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %e\n", key, i, (*p)[i]);
+		}
+		break;
+	case proportion_check:
+		/* Values are between 0 and 1 */
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] < 0.0 || (*p)[i] > 1.0)
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
+		}
+		break;
+	case probability_check:
+		/* Values are between 0 and 1, and sum is 1.0 */
+		if (verbose > 2)
+			printf("Checking %s\n", key);
+		sum = 0.0;
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] < 0.0 && (*p)[i] > 1.0)
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
+			else {
+				sum += (*p)[i];
+				if (verbose > 2)
+					printf("%e (sum %e)\n", (*p)[i], sum);
+			}
+		}
+		diff = fabs(sum - 1.0);
+		if (diff > buffer_rounding)
+			quit("Entries in %s are supposed to sum to 1.0, but current sum is %e (diff %e)\n", key, sum, diff);
+		break;
+	case integer_check:
+		/* Check that integer values are integer */
+		for (i = 0; i < sized; i++) {
+			base = floor((*p)[i]);
+			diff = fabs((*p)[i] - base);
+			if (diff > 0)
+				quit("Entries in %s are supposed to be integer values, but %d entry is %e\n", key, i, (*p)[i]);
+		}
+		break;
+	default:
+		quit("Check id for array check must be 0, 1, 2 or 3. You have set %d, so recode\n", entry_type);
+		break;
+	}
+
+	return returnValue;
+}
+
