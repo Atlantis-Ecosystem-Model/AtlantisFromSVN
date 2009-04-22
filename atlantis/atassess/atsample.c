@@ -1,13 +1,14 @@
 /**************************************************************************//**
 \file
 \brief Routines to for sampling and assessment model calls
+\ingroup atassess
 
     File:           atsample.c
-    
+
     Created:        8/8/2004
-    
+
     Author:         Beth Fulton
-    
+
     Purpose:        Routines to for sampling and assessment model calls.
 		            All raw biomass (stock, catch, discard) are in mg N m-2
                     Calls for sampling, attribute calculation and assessment.
@@ -15,7 +16,7 @@
     Arguments:      bm - Pointer to box model.
 
     Returns:        void
-    
+
     Revisions:      8/8/2004 Created from southeast sample.c
 
 		            26/8/2004 Moved initialisation code to msesamplesetup.c
@@ -34,7 +35,7 @@
 
 					27/5/2008 Added sample_now so can have mid year sampling of
 					fisheries surveys that were originally annual.
-		
+
 *************************************************************************/
 
 #include <stdarg.h>
@@ -60,7 +61,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 	if( !bm->do_assessing ) {
 		if(verbose)
 			fprintf(stderr,"Not assessing resources as nothing to do (do_assessing = 0)\n");
-		
+
 		return;
 	}
 
@@ -76,7 +77,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 
 	if(bm->flagecosysassess){
 
-		/* Do diet sampling if appropriate */			
+		/* Do diet sampling if appropriate */
 		if((bm->dayt == bm->teatassess) && datain){
 			YearOfStomach(bm,llogfp);
 
@@ -93,8 +94,8 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 			WriteIndexOut(bm,nt);
 
 		}
-		
-		/* Do true diet sampling if appropriate */			
+
+		/* Do true diet sampling if appropriate */
 		if((bm->dayt == bm->teatassess) && datain){
 			RealStomachs(bm,llogfp);
 
@@ -103,12 +104,12 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Write diet output files */
 			WriteTrueDietOut(bm,nt);
-			
+
 			bm->teatassess += bm->teatassessinc  * bm->tassPatchy[nexteatij][tasseat_id];
 			nexteatij++;
 
 		}
-		
+
 		/* Calculate Attributes and Write output */
 		if(bm->dayt == bm->tassess){
 			/* True Values recorded */
@@ -119,7 +120,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 	/**** Other forms of assessment ****/
 	if((bm->dayt == bm->tassess) && bm->annual_assess){
 		Classical_Assessment(bm,llogfp);
-		WriteAssessOut(bm,nt);	
+		WriteAssessOut(bm,nt);
 	}
 
 	/* Update sample counter and next assessment data */
@@ -142,7 +143,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 				bm->sample_now = 1;
 				if(bm->annual_sample == numsteps)
 					bm->annual_assess = 1;
-			} 	
+			}
 		}
 		if(numsteps < 1){
 			bm->sample_now = 1;
