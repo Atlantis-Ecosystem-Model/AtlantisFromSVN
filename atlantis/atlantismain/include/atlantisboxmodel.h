@@ -108,12 +108,28 @@
 					03/11/2008 Bec Gorton
 					Added the flux_thresh_id and flux_damp_id species params.
 
+					02-02-2009 Beth Fulton
+					Added new home range code.
+
+					02-02-2009 Bec Gorton
+					Simplified the code to add new species parameters. Also increased the number of species params
+					to allow for the home range parameters.
+					
+					
 					23-03-2009 Bec Gorton
 					Moved the following arrays into the EcologyModule:
 
 						FPTYPE	***DebugInfo;	//< Array to store debug variable term values
 						FPTYPE **DebugFluxInfo; //< Array to store debug flux values
 
+					07-04-2009 Bec Gorton
+					Added the map projection parameter to the box model to handle the projection of the box model.
+					This will allow us to calculate the number of day hours in a time step to accurately adjust the
+					primary producer light limitation.
+
+					The new lim_sun_hours has also be added. This is read in from the biology input file.
+					
+					
 					22-04-3009 Bec Gorton
 					Added each of the module header files to this file.
 					Added the definitions:
@@ -160,11 +176,30 @@
 #define DOUBLE_NAN -123456.00
 
 
+/* Note if you add an additional species parameter make sure you
+ * add the line in the conversion code (in ecol_convertSetup()) to
+ * tag the parameters.
+ */
+#define numSpeciesParams 79
+#define numEcologyParams 25
+#define numEcologyStockParams 4
+
+
+/* Type of floating point values for tracers, epi variables */
+#define FPTYPE  double
 #ifndef NAN
 #define NAN		-123456
 #endif
 #define TRUE		1
 #define FALSE		0
+/**
+ * The possible model projections - used to calculate the proportaion of a timesteps day light.
+ */
+typedef enum
+{
+	ALBERS
+}PROJECTION;
+
 
 
 
@@ -209,7 +244,7 @@ typedef enum
 #endif
 
 #define no_quota 1000000000000.0
-#define small 0.0000000000000001
+#define small_num 0.0000000000000001
 #define buffer_rounding 0.000001
 #define mg_2_tonne 0.00000002    /* mg C converted to wet weight in tonnes == 20 / 1000000000 */
 #define mg_2_kg 0.00002 		 /* mg C converted to wet weight in kg == 20 / 1000000 */
@@ -841,6 +876,7 @@ find and replace everywhere
 #define sticky_ddepend 3
 #define no_move 4
 #define switch_ddepend 5
+#define homerange_move 6
 
 /* Invertebrate spawning and aging ids */
 #define updatespawn_id 0
@@ -2211,7 +2247,7 @@ discards_id
 #define K_num_effort_entries 15
 
 /******* Ecological parameter IDs *******/
-#define tot_prms 148 // total params
+#define tot_prms 150 // total params
 #define cohortDepParams 11
 
 /* id numbers for parameters, groups and properties */
@@ -2330,6 +2366,7 @@ typedef enum {
  co_sp_id ,
  co_sp2_id ,
  calcupdate_date_id ,
+ calcPerPredupdate_date_id,
  spawn_now_id ,
  TACorig_id ,
  BrefA_id ,
@@ -2364,8 +2401,11 @@ typedef enum {
  sat_id,
  min_depth_id,
  max_depth_id,
- flagchannel_id
+ flagchannel_id,
+ homerangerad_id,
+ rangeoverlap_id
 } SPECIES_PARAMS;
+
 
 
 typedef enum {
@@ -3993,6 +4033,7 @@ typedef struct
 	FPTYPE      **calcMnum;		   /* Array for storing pseudo natural mortality estimates */
 	FPTYPE      ***calcMnumPerPred;  /* Array for storing pseudo natural mortality estimates per predator */
 	FPTYPE      **calcNstart;	   /* Array for storing pseudo recruit estimates */
+	FPTYPE      **calcNstartPerPred; /* Array for storing pseudo number estimates - for population level M estimates */
 	FPTYPE		***rand;		   /* Array of random numebrs used in pseudo assessment,
 								      either generate internally or load from previous file,
 									  so can be sure of consistency between runs */
