@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Routines to calculate diet matrices
+\ingroup atassess
 
     File:           atdiet.c
 
@@ -263,6 +264,7 @@ altavailfood = probability of encountering rare prey is increased
 			if(biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[BMSguild_id].processProps[0].sn * FunctGroupArray[BMSguild_id].speciesParams[KLP_id]){
 				if(biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[BMSguild_id].processProps[0].sn * FunctGroupArray[BMSguild_id].speciesParams[KUP_id]){
 					availfood[BMSpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b]
+
 						+ biolVERTinfo[bres_id][j][chrt][b])
 						* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[BMSpred_id][prey] / (thisarea + TINY);
 				}
