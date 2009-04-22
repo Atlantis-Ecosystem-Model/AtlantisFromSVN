@@ -32,6 +32,11 @@
 					to
 
 					void routine_name(int blah, FPTYPE blahblah)
+
+
+					22-04-2009 Bec Gorton
+					Moved the static output files in the atPhysicsModule
+					so they can be freed at the end of the model run.
 *********************************************************************/
 
 #include <stdio.h>
@@ -54,22 +59,20 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
     int n = 0;
     FPTYPE vol = 0;
 	FPTYPE nut_scale, end_date;
-    static FILE *inpfp = NULL;
-    static FPTYPE *totinp;
 
 	if( verbose )
 		fprintf(stderr,"Entering sourceSink\n");
 
 
     /* Initialise Inputs totals file if necessary */
-    if( !inpfp ) {
-		inpfp = initInputsFile(bm);
-		totinp =alloc1d(bm->ntracer);
+    if( !bm->atPhysicsModule->inpfp ) {
+    	bm->atPhysicsModule->inpfp = initInputsFile(bm);
+    	bm->atPhysicsModule->totinp = d_alloc1d(bm->ntracer);
     }
 
     /* Set total inputs to zero */
     for(n=0; n<bm->ntracer; n++)
-		totinp[n] = 0;
+    	bm->atPhysicsModule->totinp[n] = 0;
 
 	/* Loop over point source/sinks */
     for(s=0; s<bm->npss; s++) {
@@ -105,7 +108,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 					/* Add mass if it is a valid index */
 					if( n >= 0 && bm->tinfo[n].inwc && n != bm->waterid ) {
 						FPTYPE mass = wvol*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
-						totinp[n] += mass;
+						bm->atPhysicsModule->totinp[n] += mass;
 						newwattr[b][k][n] += mass/vol;
 					}
 				}
@@ -125,7 +128,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 
 			/* Add water volume to total inputs */
 			if( bm->waterid >= 0 )
-				totinp[bm->waterid] += wvol;
+				bm->atPhysicsModule->totinp[bm->waterid] += wvol;
 		}
 		else {
 			/* No water associated with this source/sink */
@@ -166,7 +169,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 
 					} //if
 
-					totinp[n] += mass;
+					bm->atPhysicsModule->totinp[n] += mass;
 
 		//			printf("starting conc %e (%s) in box %d ",newwattr[b][k][n], bm->tinfo[n].name, b);
 
@@ -187,12 +190,12 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
     /* Precipitation */
     vol = fw_area_input(bm,bm->precip,bm->precip_id,1.0/(1000.0*86400.0),newwattr);
     if( bm->waterid >= 0 )
-		totinp[bm->waterid] += vol;
+    	bm->atPhysicsModule->totinp[bm->waterid] += vol;
 
     /* Evaporation - note negative scale factor */
     vol = fw_area_input(bm,bm->evap,bm->evap_id,-1.0/(1000.0*86400.0),newwattr);
     if( bm->waterid >= 0 )
-		totinp[bm->waterid] += vol;
+    	bm->atPhysicsModule->totinp[bm->waterid] += vol;
 
     /* Area tracer inputs in to surface water column layer.
      * It is assumed that no water is associated with these
@@ -229,7 +232,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 			{
 				if( tsid[n] >= 0 ) {
 					FPTYPE mass = a*bm->dt*tsEvalXY(bm->tr_areainp,tsid[n],bm->hd.t,x,y);
-					totinp[n] += mass;
+					bm->atPhysicsModule->totinp[n] += mass;
 					newwattr[b][k][n] += mass/vol;
 				}
 			}
@@ -259,7 +262,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
     layer_coords(bm,llogfp);
 
     /* Write total inputs */
-    writeInputs(inpfp,bm,totinp);
+    writeInputs(bm->atPhysicsModule->inpfp,bm,bm->atPhysicsModule->totinp);
 }
 
 /** Area inputs of fresh water - precipitation and evaporation
@@ -308,6 +311,28 @@ FPTYPE fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, FPTYPE scale, FPTY
     return(total);
 }
 
+void freeSourceSink(MSEBoxModel *bm)
+{
+	int s;
+	tsFree(bm->precip);
+	free(bm->precip);
+
+	tsFree(bm->evap);
+	free(bm->evap);
+	//tsFree(bm->tr_areainp);
+	tsFree(bm->swr);
+	free(bm->swr);
+//	tsFree(bm->env_force);
+
+	 for(s=0; s<bm->npss; s++) {
+		PointSourceSink *ps = &bm->pss[s];
+		i_free1d(ps->vid);
+		tsFree(&ps->ts);
+	 }
+	 free(bm->pss);
+
+
+}
 /*******************************************************************//**
 Initialisation routines for sources/sinks
 *********************************************************************/
@@ -391,8 +416,11 @@ void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char
 
     /* Find time series name in parameter file */
     set_keyprm_errfn(err);
-    if( !readkeyprm_s(fp,key,buf) )
+    if( !readkeyprm_s(fp,key,buf) ){
+    	/* Close parameter file */
+    	fclose(fp);
 		return;
+    }
 
     /* Allocate space for time series */
     if( *ts == NULL && (*ts=(TimeSeries *)malloc(sizeof(TimeSeries))) == NULL )
@@ -455,7 +483,11 @@ void read_bm_ts_rewind
     /* Find time series name in parameter file */
     set_keyprm_errfn(err);
     if( !readkeyprm_s(fp,key,buf) )
+    {
+    	/* Close parameter file */
+    	fclose(fp);
 		return;
+    }
 
     /* Allocate space for time series */
     if( *ts == NULL && (*ts=(TimeSeries *)malloc(sizeof(TimeSeries))) == NULL )
