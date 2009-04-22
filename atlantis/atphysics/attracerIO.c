@@ -27,8 +27,7 @@ and should be read, written and created using the routines below.
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
-
+					double blahblah;
 					to
 
 					void routine_name(int blah, FPTYPE blahblah)
@@ -50,6 +49,8 @@ and should be read, written and created using the routines below.
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
+#include <atlantisutil.h>
+
 
 /*****************************************************************************************//**
 Routine to create general data summary file
@@ -322,7 +323,6 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
             printf("bm->tinfo[i].decay = %e\n",bm->tinfo[i].decay);
 
 
-
 		/* dissolved flag */
 		if( verbose > 2)
 			fprintf(stderr,"readBMTracerInfo: reading dissol\n");
@@ -471,12 +471,12 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype)
 
     /* Loop over the tracers */
     for(i=0; i<bm->ntracer; i++) {
-
 		/* Check to see which output stream being dealt with */
 		if(dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid){
 
 			/* Define the variable */
-			printf("bm->tinfo[%d].name = %s\n", i, bm->tinfo[i].name);
+			if( verbose > 1 )
+				printf("bm->tinfo[%d].name = %s\n", i, bm->tinfo[i].name);
 
 			vid = ncvardef(fid,bm->tinfo[i].name,dt,3,dim);
 
@@ -569,9 +569,12 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
 				found_partial_match = 1;
 				/* Had a match now figure out what species it was */
 				for(sp=0; sp<bm->K_num_vert_sp; sp++){
-					 pdestsp = strstr(bm->tinfo[i].name, bm->spSTRNAME[sp]);
-					 if( pdestsp != NULL )
-						 this_sp = sp; //TODO: Found the species - should break here...? Check with Beth.
+					 pdestsp = strstr(bm->tinfo[i].name, FunctGroupArray[sp].name);//bm->spSTRNAME[sp]);
+					 if( pdestsp != NULL ){
+						 this_sp = sp;
+						 break;
+					 }
+
 				}
 			}
 
