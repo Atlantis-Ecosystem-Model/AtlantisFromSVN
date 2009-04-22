@@ -292,8 +292,9 @@ void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype)
 				quit("writeBMDiagData: %s has %d bytes per value in file, code compiled with %d\n",bm->dinfo[i].name,n,sizeof(FPTYPE));
 
 			/* Get diagnostic from model storage */
-			for(b=0; b<bm->nbox; b++)
+			for(b=0; b<bm->nbox; b++){
                 val[b] = (FPINPUTTYPE)bm->diagnost[b][i];
+			}
 
 
 			/* Write data */
