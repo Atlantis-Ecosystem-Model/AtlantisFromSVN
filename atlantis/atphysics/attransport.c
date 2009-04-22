@@ -22,16 +22,20 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 
 					28/3/2005 Added checks using bm->do_availflag (flag indicating
 					whether to do the check at all) and bm->tinfo[n].flagid (flag
 					saying whether the group is active) so that only active groups
 					are advected.
+
+					22-04-2009 Bec Gorton
+					Moved the static file pointers and arrays into the atPhysicsModule
+					structure so they can be freed at the end of the model run.
 
 *********************************************************************/
 
@@ -54,22 +58,19 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
     int k = 0, startk = 0;
     long d = 0;
     int n = 0;
-	FPTYPE k_transcale = 0, k_transcale_final = 0, exchange_amt = 0, e = 0;
-    /* static FPTYPE **dvol; Volume of water added to each cell */
-    /* static FPTYPE ***dtr; Mass of each tracer added to each cell */
-    FPTYPE tleft = bm->dt;
-    static FILE *expfp = NULL;
+	double k_transcale = 0, k_transcale_final = 0, exchange_amt = 0, e = 0;
+    double tleft = bm->dt;
 
 	if( verbose )
 		fprintf(stderr,"Entering transportBM\n");
 
     /* Initialise export file if necessary */
-    if( !expfp )
-	expfp = initExportFile(bm);
+    if( !bm->atPhysicsModule->expfp )
+    	bm->atPhysicsModule->expfp = initExportFile(bm);
 
     /* Loop while more time remains in this transport time step */
     while( tleft > 0 ) {
-	FPTYPE dt;
+	double dt;
 
 	/* Get more hydro data if necessary */
 	if( bm->hd.tleft <= 0 )
@@ -115,7 +116,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 			totnz = bm->wcnz;
 
 	    for(k=0; k<totnz; k++) {
-		FPTYPE dv = 0.0;
+		double dv = 0.0;
 		/* Loop over destination cells */
 		for(d=0; d<bm->hd.dsize; d++){
 			if((bp->edge_type == 2) && (bm->hd.exch[b][k][d] < 0)) // Reflective
@@ -142,7 +143,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 		if( dv > bp->volume[startk] ) {
 		    /* More water going out of box than was in it!! */
 		    if( verbose > 1 )
-			fprintf(stderr,"transport: Exchange %e greater than volume %e at box %d k = %d\n",
+			fprintf(stderr,"transport: Exchange %f greater than volume %f at box %d k = %d\n",
 				dv, bp->volume[startk], b, startk);
 		    /* Scale the exchanges to correct the problem. */
 			for(d=0; d<bm->hd.dsize; d++){
@@ -175,104 +176,101 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 			totnz = bm->wcnz;
 
 	    for(k=0; k<totnz; k++) {
-			/* Identify layer to consider - assume cascade happens in bottom water-layer*/
-			if( totnz > bp->nz ){
-				diffnz = totnz - bp->nz;
-				startk = k - diffnz;
-				if(startk < 0)
-					startk = 0;
+		/* Identify layer to consider - assume cascade happens in bottom water-layer*/
+		if( totnz > bp->nz ){
+			diffnz = totnz - bp->nz;
+			startk = k - diffnz;
+			if(startk < 0)
+				startk = 0;
+		}
+		else startk = k;
+		/* Loop over destination cells */
+		for(d=0; d<bm->hd.dsize; d++) {
+
+			/*
+			if ((bm->dayt < 10) || (bm->dayt > 580)){
+				fprintf(llogfp,"Time: %e, amt: %e, b: %d, k: %d, d: %d, bb: %d, kk: %d\n",
+					bm->dayt, bm->hd.exch[b][k][d], b, k, d, bm->hd.b[b][k][d], bm->hd.k[b][k][d]);
 			}
-			else{
-				startk = k;
+			*/
+
+			if(bm->hd.b[b][k][d] >= 0){
+		    /* Indices for destination cell */
+		    int bb = bm->hd.b[b][k][d];
+		    int kk = bm->hd.k[b][k][d];
+		    /* FIX - maybe should check bb and kk for validity here */
+		    /* Exchange volume */
+			if((bp->edge_type == 3) && (bm->hd.exch[b][k][d] < 0)){
+				/* If negative base on the cell its leaving from if flow fields not symmetrical */
+				k_transcale_final = bm->boxes[bb].horizmix * k_transcale;
 			}
-			/* Loop over destination cells */
-			for(d=0; d<bm->hd.dsize; d++) {
+			else {
+				/* Otherwise assume symmetrical scaling of flows */
+				k_transcale_final = bp->horizmix * k_transcale;
+			}
 
-				/*
-				if ((bm->dayt < 10) || (bm->dayt > 580)){
-					fprintf(llogfp,"Time: %e, amt: %e, b: %d, k: %d, d: %d, bb: %d, kk: %d\n",
-						bm->dayt, bm->hd.exch[b][k][d], b, k, d, bm->hd.b[b][k][d], bm->hd.k[b][k][d]);
-				}
-				*/
+			/* Deal with reflective and absorptive boundaries */
+			if((bp->edge_type == 2) && (bm->hd.exch[b][k][d] < 0)) // Reflective
+				exchange_amt = -bm->hd.exch[b][k][d];
+			else if((bp->edge_type == 1) && (bm->hd.exch[b][k][d] > 0)) // Absorptive
+				exchange_amt = -bm->hd.exch[b][k][d];
+			else
+				exchange_amt = bm->hd.exch[b][k][d]; // Standard (everything else)
 
-				if(bm->hd.b[b][k][d] >= 0){
-					/* Indices for destination cell */
-					int bb = bm->hd.b[b][k][d];
-					int kk = bm->hd.k[b][k][d];
-					/* FIX - maybe should check bb and kk for validity here */
-					/* Exchange volume */
-					if((bp->edge_type == 3) && (bm->hd.exch[b][k][d] < 0)){
-						/* If negative base on the cell its leaving from if flow fields not symmetrical */
-						k_transcale_final = bm->boxes[bb].horizmix * k_transcale;
-					}
-					else {
-						/* Otherwise assume symmetrical scaling of flows */
-						k_transcale_final = bp->horizmix * k_transcale;
-					}
+		    e = k_transcale_final*dt*exchange_amt/bm->hd.dt;
 
-					/* Deal with reflective and absorptive boundaries */
-					if((bp->edge_type == 2) && (bm->hd.exch[b][k][d] < 0)) // Reflective
-						exchange_amt = -bm->hd.exch[b][k][d];
-					else if((bp->edge_type == 1) && (bm->hd.exch[b][k][d] > 0)) // Absorptive
-						exchange_amt = -bm->hd.exch[b][k][d];
-					else
-						exchange_amt = bm->hd.exch[b][k][d]; // Standard (everything else)
+			/*if(b == 10 || bb == 10)
+			printf("transport: exchange %f from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n",
+				e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);
+			*/
+		    /* Add water to destination cell and subtract from source cell */
+			if((bb > bm->nbox) || (kk > bm->wcnz)){
+				/* This destination cell doesn't exist - log an error and continue */
+				fprintf(llogfp,"WARNING - trying to advect water (amt: %e) to nonexistent box-layer combination (%d, %d) from box-layer (%d, %d) at time: %e (TofY: %d)\n",
+					exchange_amt, bb, kk, b, k, bm->dayt, bm->TofY);
+			} else {
+				dvol[bb][kk] += e;
+				dvol[b][startk] -= e;
 
-					e = k_transcale_final*dt*exchange_amt/bm->hd.dt;
-
-
-					/*if(b == 10 || bb == 10)
-					printf("transport: exchange %e from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n",
-						e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);
-					*/
-					/* Add water to destination cell and subtract from source cell */
-					if((bb > bm->nbox) || (kk > bm->wcnz)){
-						/* This destination cell doesn't exist - log an error and continue */
-						fprintf(llogfp,"WARNING - trying to advect water (amt: %e) to nonexistent box-layer combination (%d, %d) from box-layer (%d, %d) at time: %e (TofY: %d)\n",
-							exchange_amt, bb, kk, b, k, bm->dayt, bm->TofY);
+		    /* Do the same for each tracer */
+				for(n=0; n<bm->ntracer; n++) {
+					if(bm->tinfo[n].partic && !bm->tinfo[n].passive){
+						/* Do nothng */
 					} else {
-						dvol[bb][kk] += e;
-						dvol[b][startk] -= e;
+						dtr[bb][kk][n] += e*newwc[b][startk][n];
+						dtr[b][startk][n] -= e*newwc[b][startk][n];
+					}
 
-					/* Do the same for each tracer */
-						for(n=0; n<bm->ntracer; n++) {
-							if(bm->tinfo[n].partic && !bm->tinfo[n].passive){
-								/* Do nothng */
-							} else {
-								dtr[bb][kk][n] += e*newwc[b][startk][n];
-								dtr[b][startk][n] -= e*newwc[b][startk][n];
-							}
+				/**
+				//if((bb == 9 || b == 9) && (!strcmp(bm->tinfo[n].name, "Diatom_N")))
+				if(!strcmp(bm->tinfo[n].name, "NH3"))
+					printf("exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
+						e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
+				**/
 
-						/**
-						//if((bb == 9 || b == 9) && (!strcmp(bm->tinfo[n].name, "Diatom_N")))
-						if(!strcmp(bm->tinfo[n].name, "NH3"))
-							printf("exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
-								e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
-						**/
-
-						}
-					/* Update source and sink counter */
-						if(e != 0){
-							if(e > 0){
-								bm->boxes[b].hdsource[startk]++;
-								bm->boxes[bb].hdsink[kk]++;
-							} else {
-								bm->boxes[bb].hdsource[kk]++;
-								bm->boxes[b].hdsink[startk]++;
-							}
-						}
-						if((bb == b) && (kk != k)){
-							/* Actually vertical fluxes */
-							bm->boxes[bb].vflux[kk] += e;
-							bm->boxes[b].vflux[startk] -= e;
-						} else {
-							/* Horizontal fluxes */
-							bm->boxes[bb].eflux[kk] += e;
-							bm->boxes[b].eflux[startk] -= e;
-						}
+				}
+			/* Update source and sink counter */
+				if(e != 0){
+					if(e > 0){
+						bm->boxes[b].hdsource[startk]++;
+						bm->boxes[bb].hdsink[kk]++;
+					} else {
+						bm->boxes[bb].hdsource[kk]++;
+						bm->boxes[b].hdsink[startk]++;
 					}
 				}
+				if((bb == b) && (kk != k)){
+					/* Actually vertical fluxes */
+					bm->boxes[bb].vflux[kk] += e;
+					bm->boxes[b].vflux[startk] -= e;
+				} else {
+					/* Horizontal fluxes */
+					bm->boxes[bb].eflux[kk] += e;
+					bm->boxes[b].eflux[startk] -= e;
+				}
 			}
+		}
+		}
 	    }
 	}
 	bm->hd.tleft -= dt;
@@ -285,16 +283,18 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 	    if( bp->type == BOUNDARY )
 		continue;
 	    /* Otherwise loop over each water column layer */
+		if(bm->tidal)
+			bp->current_botz = 0.0;
 	    for(k=0; k<bp->nz; k++) {
 		/* Old and new volume values */
-		FPTYPE oldvol = bp->volume[k];
-		FPTYPE newvol = bp->volume[k]+dvol[b][k];
+		double oldvol = bp->volume[k];
+		double newvol = bp->volume[k]+dvol[b][k];
 
 		/* New concentration for each water column tracer */
 		for(n=0; n<bm->ntracer; n++){
 		    if( bm->tinfo[n].inwc ) {
 				int can_be_moved = 1;
-				FPTYPE newwat = 0;
+				double newwat = 0;
 
 				/* Check if flag sensitive and then if actually active */
 				if( (bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive))
@@ -327,12 +327,20 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 		/* Store new volume and dz values */
 		bp->volume[k] = newvol;
 		bp->dz[k] = newvol/bp->area;
+
+		/* For tidal systems don't completely empty cell */
+		if(bm->tidal){
+			if(bp->dz[k] == 0)
+				bp->dz[k] = bm->min_pool;
+			bp->current_botz += bp->dz[k];
+		}
 	    }
 	}
 
 	/* Write exports */
-	writeExports(expfp,bm,dtr);
+	writeExports(bm->atPhysicsModule->expfp,bm,dtr);
     }
+   // fclose(expfp);
 
     /* Get more hydro data if necessary, so that hydro time
      * is updated appropriately
