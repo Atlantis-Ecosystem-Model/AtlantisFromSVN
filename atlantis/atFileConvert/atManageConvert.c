@@ -1,6 +1,7 @@
 /**************************************************************************//**
 \file
 \brief Convert management input files.
+\ingroup atFileConvert
 
 	Revisions:
 
