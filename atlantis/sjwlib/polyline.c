@@ -80,6 +80,21 @@ createpolyline(void)
 	return(pl);
 }
 
+/**
+ * Free the memory associated with a dynamically-allocated polyline
+ * (such as one created via createpolyline).
+ */
+void
+freepolyline(polyline *pl)
+{
+    linepoint *lp = pl->start, *hold;
+    while ((hold = lp)) {
+        lp = lp->next;
+        free(hold);
+    }
+    free(pl);
+}
+
 /** Create a rectangle.
   *
   * @param x1 X coordinate of bottom left corner.
@@ -807,4 +822,327 @@ polyarea(polyline pl)
     }
 
     return(area);
+}
+
+/**
+ * Calculate the Euclidian distance between two dpoints.
+ */
+double
+dist(dpoint p, dpoint q) {
+    return sqrt((p.x-q.x)*(p.x-q.x) + (p.y-q.y)*(p.y-q.y));
+}
+
+/***************************************************************************/
+/* The implementation of polyclip below needs some auxiliary data
+ * structures and functions; note that these are not declared in the
+ * header file.
+ */
+
+typedef struct _waNode {
+    dpoint          p;
+    struct _waNode *next;
+    struct _waNode *prev;
+    struct _waNode *nextPoly;   /* pointer to the next polygon */
+    struct _waNode *neighbor;   /* the coresponding intersection point */
+    int             intersect;  /* 1 if an intersection point, 0 otherwise */
+    int             entry;      /* 1 if an entry point, 0 otherwise */
+    int             visited;    /* 1 if the node has been visited, 0 otherwise */
+    double          alpha;      /* intersection point placemet */
+} waNode;
+
+void
+wa_delete(waNode *p) {
+    waNode *aux, *hold;
+    if ((hold=p))                 /* note side-effecting assignment */
+        do {
+            aux = p;
+            p = p->next;
+            free(aux);
+        } while(p && p!=hold);
+}
+
+/* Insert ins between first and last, using alpha to resolve ordering
+ * of other waNodes inbetween */
+void
+wa_insert(waNode *ins, waNode *first, waNode *last) {
+    waNode *aux = first;
+    while (aux != last && aux->alpha < ins->alpha) aux = aux->next;
+    ins->next = aux;
+    ins->prev = aux->prev;
+    ins->prev->next = ins;
+    ins->next->prev = ins;
+}
+
+waNode *
+wa_create(dpoint p, waNode *next, waNode *prev, waNode *nextPoly,
+       waNode *neighbor, int intersect, int entry, int visited, double alpha) {
+    waNode *new          = malloc(sizeof(waNode));
+    new->p               = p;
+    new->next            = next;
+    new->prev            = prev;
+    if (prev) prev->next = new;
+    if (next) next->prev = new;
+    new->nextPoly        = nextPoly;
+    new->neighbor        = neighbor;
+    new->intersect       = intersect;
+    new->entry           = entry;
+    new->visited         = visited;
+    new->alpha           = alpha;
+    return new;
+}
+
+/* Next non-intersecting node: */
+waNode *
+next_waNode(waNode *p) {
+    waNode *aux = p;
+    while (aux && aux->intersect) aux = aux->next;
+    return aux;
+}
+
+/* Last node in the list */
+waNode *
+last_waNode(waNode *p) {
+    waNode *aux = p;
+    if (aux) while(aux->next) aux = aux->next;
+    return aux;
+}
+
+/*
+ * Find the starting node; first non-visited intersection (if there
+ * are no intersections, it returns the first node)
+ */
+waNode *
+wa_first(waNode *p) {
+    waNode *aux = p;
+    if (aux)
+        do aux = aux->next;
+        while (aux!=p && (!aux->intersect || (aux->intersect && aux->visited)));
+    return aux;
+}
+
+void
+wa_circle(waNode *p) {
+    waNode *aux = last_waNode(p);
+    aux->prev->next = p;
+    p->prev = aux->prev;
+    free(aux);
+}
+
+/* Calculate intersection point, and alpha coefficient for ordering.
+ * Returns 1 if an intersection is found, 0 otherwise. */
+int
+wa_I(waNode *p1, waNode *p2, waNode *q1, waNode *q2,
+     double *alpha_p, double *alpha_q, dpoint *pout) {
+    double tp, tq, par;
+    dpoint pi;
+
+    par = (double) ((p2->p.x - p1->p.x)*(q2->p.y - q1->p.y) -
+                    (p2->p.y - p1->p.y)*(q2->p.x - q1->p.x));
+
+    if (!par) return 0;         /* parallel lines */
+
+    tp = ((q1->p.x - p1->p.x)*(q2->p.y - q1->p.y) - (q1->p.y - p1->p.y)*(q2->p.x - q1->p.x))/par;
+    tq = ((p2->p.y - p1->p.y)*(q1->p.x - p1->p.x) - (p2->p.x - p1->p.x)*(q1->p.y - p1->p.y))/par;
+
+    if(tp<0 || tp>1 || tq<0 || tq>1) return 0;
+
+    pi.x = p1->p.x + tp*(p2->p.x - p1->p.x);
+    pi.y = p1->p.y + tp*(p2->p.y - p1->p.y);
+
+    *alpha_p = dist(p1->p, pi) / dist(p1->p, p2->p);
+    *alpha_q = dist(q1->p, pi) / dist(q1->p, q2->p);
+    *pout = pi;
+
+    return 1;
+}
+
+/* Entry or exit?  (This just toggles with each intersection node) */
+int
+wa_test(waNode *point, waNode *p) {
+    waNode *aux, *left, i;
+    dpoint pt = point->p;
+    int type = 0;
+
+    pt.x = 0;
+    left = wa_create(pt, 0, 0, 0, 0, 0, 0, 0, 0.);
+    for (aux=p; aux->next; aux=aux->next)
+        if (wa_I(left, point, aux, aux->next, &i.alpha, &i.alpha, &i.p)) type++;
+    return type%2;
+}
+
+polyline *
+polylineFromWaNode(waNode *node) {
+    polyline *pl  = createpolyline();
+    waNode   *aux = node;
+    if (aux) do {
+            addtoend(pl, aux->p);
+            aux = aux->next;
+        } while (aux && aux != node);
+    return pl;
+}
+
+/**
+ * Clip a polygon using the given rectangle as a clipping window.
+ * Returns the number of distinct polygons in the clip (or 0 if there
+ * is no intersection), and an array of polylines constituting the
+ * polygons making up the intersection (the caller is responsible for
+ * freeing this array and its contents) as an output parameter.  Uses
+ * the Weiler-Atherton algorithm which is a little more complex than
+ * some of the alternatives, but will handle cases involve concave
+ * polygons better.
+ *
+ * @param clipWindow The clipping rectangle
+ * @param pl The polygon to clip
+ * @param outputList An array of polyline pointers as an output
+ *   parameter; memory will be allocated by the procedure and must be
+ *   freed by the caller (both the array and its contents).
+ * @return The number of polygons making up the clip region (that is,
+ * the size of the outputList array after calling).
+ */
+int
+polyclip(rect *clipWindow, polyline *pl, polyline ***outputList) {
+    waNode *c, *s;
+    waNode *auxs, *auxc, *is, *ic, *root = 0;
+    dpoint pi;
+    int e;
+    double alpha_s, alpha_c;
+
+    waNode *crt, *new, *old, *aux;
+    linepoint *lp;
+    int forward, i;
+
+    int numPolys = 0;
+
+    /* Convert clip and polyline into the richer structures needed for
+     * the algorithm. */
+    /* The clip window: */
+    auxc = wa_create(clipWindow->botleft,                                       0,0,    0,0,0,0,0,0);
+    aux  = wa_create(def_dpoint(clipWindow->botleft.x, clipWindow->topright.y), 0,auxc, 0,0,0,0,0,0);
+    aux  = wa_create(clipWindow->topright,                                      0,aux,  0,0,0,0,0,0);
+    aux  = wa_create(def_dpoint(clipWindow->topright.x, clipWindow->botleft.y), 0,aux,  0,0,0,0,0,0);
+    c    = auxc;
+    /* The polygon: */
+    lp = pl->start;
+    auxs = aux = wa_create(lp->p, 0,0, 0,0,0,0,0,0);
+    for (lp = lp->next; lp && lp != pl->start; lp = lp->next)
+        aux = wa_create(lp->p, 0,aux, 0,0,0,0,0,0);
+    s = auxs;
+
+    auxs = last_waNode(s);
+    wa_create(s->p, 0, auxs, 0, 0, 0, 0, 0, 0.);
+    auxc = last_waNode(c);
+    wa_create(c->p, 0, auxc, 0, 0, 0, 0, 0, 0.);
+
+    /* Calculate intersections: */
+    for (auxs = s; auxs->next; auxs = auxs->next)
+        if (!auxs->intersect)
+            for (auxc = c; auxc->next; auxc = auxc->next)
+                if (!auxc->intersect)
+                    if (wa_I(auxs, next_waNode(auxs->next), auxc, next_waNode(auxc->next),
+                             &alpha_s, &alpha_c, &pi)) {
+                        is = wa_create(pi, 0, 0, 0, 0, 1, 0, 0, alpha_s);
+                        ic = wa_create(pi, 0, 0, 0, 0, 1, 0, 0, alpha_c);
+                        is->neighbor = ic;
+                        ic->neighbor = is;
+                        wa_insert(is, auxs, next_waNode(auxs->next));
+                        wa_insert(ic, auxc, next_waNode(auxc->next));
+                    }
+
+    /* set entry/exit flags for the two polygons (These are toggled to
+     * begin with; if you skip this step you will get the union, not
+     * intersection): */
+    e = 1-wa_test(s, c);
+    for (auxs = s; auxs->next; auxs = auxs->next)
+        if (auxs->intersect) {
+            auxs->entry = e;
+            e = 1-e;
+        }
+
+    e = 1-wa_test(c, s);
+    for (auxc = c; auxc->next; auxc = auxc->next)
+        if (auxc->intersect) {
+            auxc->entry = e;
+            e = 1-e;
+        }
+
+    /* close polygons: */
+    wa_circle(s);
+    wa_circle(c);
+
+    /* The actual clipping: */
+    while ((crt = wa_first(s)) != s) {
+        /* Points to the chain of output polygons: */
+        old = 0;
+        for (; !crt->visited; crt = crt->neighbor) /* Jump to the neighbouring poly for traversal each time we hit an intersection */
+            for (forward = crt->entry ;; ) {
+                /* For each waNode visited, add it to the chain (only bother with forward links): */
+                new = wa_create(crt->p, old, 0, 0, 0, 0, 0, 0, 0.);
+                old = new;
+                crt->visited = 1;
+                /* always go clockwise; direction through list
+                 * depends on whether we have entered or exited: */
+                crt = forward ? crt->next : crt->prev;
+                if (crt->intersect) {
+                    crt->visited = 1;
+                    break;
+                }
+            }
+
+        old->nextPoly = root;
+        root = old;
+        numPolys++;
+    }
+
+    if (numPolys) {
+        /* We've found at least one intersection polygon; package
+         * it/them up into outputList and we're done. */
+        *outputList = malloc(numPolys * sizeof(polyline *));
+        for (i = 0, aux = root; i < numPolys; i++, aux = aux->nextPoly)
+            (*outputList)[i] = polylineFromWaNode(aux);
+    }
+    else {
+        /* If we have no insersection polygons there are three
+         * possibilities: the polygon completely contains the clipping
+         * window, the clipping window completely contains the
+         * polygon, or they are completely distinct.  We check the
+         * first two scenarios by single point-in-polygon tests; the
+         * third then follows by elimination (note that with no
+         * intersections, if one point is contained they all must be).
+         * Note that we can just use the original rect/polyline
+         * arguments for extra convenience, but must return copies so
+         * the user doesn't free the same memory twice. */
+
+        if (pointinpoly(clipWindow->botleft, *pl)) {
+            /* The clip window is contained by the polygon; return the
+             * clip region as a polygon: */
+            *outputList  = malloc(sizeof(polyline *));
+            **outputList = createpolyline();
+            addtoend(**outputList, clipWindow->botleft);
+            addtoend(**outputList, def_dpoint(clipWindow->botleft.x, clipWindow->topright.y));
+            addtoend(**outputList, clipWindow->topright);
+            addtoend(**outputList, def_dpoint(clipWindow->topright.x, clipWindow->botleft.y));
+            numPolys = 1;
+        }
+        else if (pointinrect(pl->start->p, *clipWindow)) {
+            /* The polygon is completely contained by the clip window;
+             * return a copy of the polygon: */
+            *outputList  = malloc(sizeof(polyline *));
+            **outputList = createpolyline();
+            for (lp = pl->start; lp; lp = lp->next)
+                addtoend(**outputList, lp->p);
+            numPolys = 1;
+        }
+        /* Otherwise, we just leave outputList as NULL and numPolys as 0. */
+    }
+
+    /* Clean up: */
+    wa_delete(s);
+    wa_delete(c);
+    if (root) do {
+            aux = root;
+            root = root->nextPoly;
+            wa_delete(aux);
+        } while (root);
+
+    return numPolys;
 }

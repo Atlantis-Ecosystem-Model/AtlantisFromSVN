@@ -1,18 +1,26 @@
 /*********************************************************************
 
     File:           mapproj.h
-    
+
     Created:        Thu Aug 27 08:55:52 EST 1998
-    
+
     Author:         Jason R. Waring
                     CSIRO Marine Research
-    
+
     Purpose:        Map projection routines.
 		    If specified the PROJ4 library maybe specified.
-    
+
     Revisions:      none
 
     $Id$
+
+
+
+    Changes:
+
+		14-04-2009 Bec Gorton
+		Added support for projections in the bgm input file. These projections are
+		used to accurately calculate the number of sun light hours.
 
 *********************************************************************/
 
@@ -270,7 +278,7 @@ sphere    a=6370997.0 es=0.0            - Sphere of 6370997 m.
 \end{verbatim}
   *
   * warn, quit maybe called if invalid arguments are passed.
-  * 
+  *
   * @param nargs Number of parameter arguements.
   * @param args Array of parameter arguments as strings. The
   * arguments conform to the proj conventions.
@@ -434,11 +442,15 @@ char *projname= PROJECTION_NAME(nargs, args);
       mp->forward = proj_forward;
       mp->inverse = proj_inverse;
       mp->private_data = mp->init(mp, nargs, args);
+
+      if(mp->private_data == NULL)
+    	  quit("mp->private_data is NULL");
+
    }
 
 #else
 
-   else 
+   else
       quit("The projection '%s' is not supported.", projname);
 
 #endif
@@ -540,7 +552,7 @@ int i;
     new_args = (char**)malloc(sizeof(char*)*(*new_nargs));
     new_args[0] = (char *)malloc(sizeof(char *)*strlen(arg)+1);
     strcpy(new_args[0], arg);
-    
+
     for (i=0; i<nargs; ++i)
        new_args[i+1] = args[i];
 
@@ -704,7 +716,7 @@ static void *tcc_init(struct MapProjection *mp, int nargs, char *args[])
 	      - (3.0/64.0)*data->e4 - (5.0/256.0)*data->e6);
    data->mdF1 = 1.0 - data->e2/4.0 - (3.0/64.0)*data->e4
 	      - (5.0/256.0)*data->e6;
-   data->mdF2 = (3.0/8.0)*data->e2 + (3.0/32.0)*data->e4 
+   data->mdF2 = (3.0/8.0)*data->e2 + (3.0/32.0)*data->e4
 	      + (45.0/1024.0)*data->e6;
    data->mdF3 = (15.0/256.0)*data->e4 + (45.0/1024.0)*data->e6;
    data->mdF4 = (35.0/3072.0) * data->e6;
@@ -1105,6 +1117,11 @@ static void *proj_init(struct MapProjection *mp, int nargs, char *args[])
    return pj_init(nargs, args);
 }
 
+static void *proj_init_plus(struct MapProjection *mp, char *str)
+{
+   return pj_init_plus(str);
+}
+
 /* Free the private memory associated with PROJ 4.
  */
 static void proj_free(void *data)
@@ -1146,12 +1163,28 @@ static void proj_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
 static void proj_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
              FPTYPE *lat, FPTYPE *lon)
 {
-   XY xy;
-   LP lp;
-   xy.u = east;
-   xy.v = north;
-   lp = pj_inv(xy, (PJ *)mp->private_data);
-   *lon = RAD2DEG(lp.u);
-   *lat = RAD2DEG(lp.v);
+   double x, y;
+   int returnValue;
+   projPJ pj_latlong;
+
+   pj_latlong = pj_latlong_from_proj(mp->private_data);
+
+   if(pj_latlong == NULL)
+	   quit("Unable to set up lat/long projection parameters");
+
+   x = east;
+   y = north;
+
+   if((returnValue = pj_transform(mp->private_data, pj_latlong, 1, 1, &x, &y, NULL)) != 0){
+	   printf("east = %f\n", east);
+	   printf("north = %f\n", north);
+
+	   printf("pj_get_def(pj_latlong) = %s\n", pj_get_def(pj_latlong, 0));
+	   printf("pj_get_def(mp->private_data) = %s\n", pj_get_def(mp->private_data, 0));
+	   quit("pj_transform did not return a sucess\n");
+   }
+
+   *lon = RAD2DEG(x);
+   *lat = RAD2DEG(y);
 }
 #endif

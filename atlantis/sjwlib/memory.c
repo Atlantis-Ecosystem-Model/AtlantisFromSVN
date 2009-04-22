@@ -16,6 +16,13 @@
     $Id$
 
 
+
+	02-02-2009 Bec Gorton
+	Added a new checkMemory variable. This is used to check if memory is NULL before its freed.
+	If set to TRUE it will not quit with an error message before trying to free null memory - the porgram running
+	will throw an exception which can then be used to find the offending array. Unless debugging the model
+	shutdown code this should be set to FALSE.
+
 */
 
 #include <stdio.h>
