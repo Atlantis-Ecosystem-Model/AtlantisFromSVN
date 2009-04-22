@@ -1,6 +1,7 @@
 /*******************************************************************//**
 \file
 \brief Utility functions to assist with input file IO.
+\brief \ingroup atUtil
 
     File:			atIOUtil.c
 
@@ -11,6 +12,9 @@
 
 					Changed the buflen from 500 to 1200 to allow for Issacs input file to be read.
 
+
+					22-04-2009 Bec Gorton
+					Added the readXMLValue function to read in XML values from the new XML input file.
 *********************************************************************/
 
 /*  Open library routines */
@@ -127,7 +131,6 @@ void at_readParams
     hash	*hash_pt;
 
 
-
     // Loop through the tags.
     for (i = startIndex; i < endIndex; i++) {
         printf("reading %s\n", paramStructArray[i].tag);
@@ -187,4 +190,55 @@ void at_readParams
             free(*hashStringsArray);
         }
     }
+}
+
+
+/**************************************************************************//**
+ *	Parameter reading
+ *	This routine reads a parameter value of ecological models and
+ *	modelling process according to its name, by searching from
+ *	the begining of the file.
+ *
+ *	Inputs: FILE  *infile:  handle of input file,
+ *	    char  *valueName: parameter name.
+ *	Output: returned value of the parameter, or 0.0 if it's not found.
+ *
+ *****************************************************************************/
+FPTYPE  readXMLValue(int localecotest, int isRequired, xmlDocPtr doc, int entry_type, char *valueName)
+{
+    char *valueStr;
+    FPTYPE value;
+	char xpath[100];
+	xmlXPathObjectPtr node;
+
+	sprintf(xpath, "/AtlantisBiology/%s", valueName);
+
+	if(verbose > 1)
+		printf("readXMLValue: xpath = %s\n",xpath);
+	node = execute_xpath_expression(doc, xpath, NULL);
+
+	if(node->nodesetval->nodeNr > 0){
+		valueStr = xmlNodeGetContent(node->nodesetval->nodeTab[0]);
+		if(verbose > 1)
+			printf("valueStr = %s\n",valueStr);
+	}
+	else{
+		if(isRequired == TRUE)
+			quit("Error: Cannot find ecological parameter %s.\n", valueName);
+
+		printf("node not found\n");
+		return 0.0;
+	}
+
+	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
+	value = (FPTYPE) atof ( valueStr );
+	if(verbose > 1)
+		printf("value = %e\n",value);
+	valueCheck(valueStr, value, entry_type);
+	if (localecotest > 2)
+		printf("Ecosystem parameter: %s = %s\n", valueName, valueStr);
+
+	free(valueStr);
+	xmlXPathFreeObject(node);
+	return value;
 }
