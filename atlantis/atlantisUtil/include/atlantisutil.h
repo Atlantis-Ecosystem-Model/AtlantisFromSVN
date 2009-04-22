@@ -89,7 +89,6 @@ void 	createTableOutput(MSEBoxModel *bm);
 /* Prototypes for routines used in this file */
 
 void    set_up_vvdistrib(MSEBoxModel *bm);
-int checkArray(FPTYPE **p, int sized, int entry_type, char *key);
 int valueCheck(char *paramString, FPTYPE value, int checkType);
 int skipToKeyEndNoRewind(FILE *fp, char *key);
 char *getFisheryName(MSEBoxModel *bm, int fisheryIndex);
