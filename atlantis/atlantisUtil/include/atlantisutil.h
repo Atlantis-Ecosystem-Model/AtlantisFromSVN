@@ -1,13 +1,11 @@
 /**
+ * \defgroup atUtil atUtil
+ *
+ * The utility module of Atlantis
  *
  *
- *
- *
- *
- *
- *
- *
- *
+ */
+/**
  *  Revisions:
  *
  *  06-06-2008 Bec Gorton
@@ -27,15 +25,33 @@
  *  and just store the tracer in the PhysioChemStruct structure instead of a reference. But this
  *	will work for now.
  *
+ *	15/01/2009 Bec Gorton
+ *	Moved the spawning and aging parameters into the functional group structure. It might be good
+ *	to move these into a better place later.
  *
+ * 	05/03/2009 Bec Gorton
+ * 	Added the remin, brokenDown and solDON variables to the InvertProps structure. These are used by the
+ * 	DR, DC and DL groups.
+ *  Added the FunctGroupArray[guild].isDetritus flag to simplify code where we want to exclude detritus groups.
  *
- *
- *
- *
- *
+ *  22-04-2009 Bec Gorton
+ *  Added the following new invert_types:
+ *	CARRION,
+ * 	MICROPHTYBENTHOS,
+ *  DINOFLAG
+ *  Changed the isvertical to isMobile. Split the isharvested into isimpacted and isfished.
+ *  Added the isSiliconDependant, silicon tracer second tracer and second tracer index to the FunctGroupArray structure.
+ *  Added the debugIndex to the PhysioChem structure so that it can be used to reference the tracer value in the debug values array.
+ *  This mean i can almost get rid of the nutrient tracer guild values defined in AtlantisBoxModel.h
  *
  */
+#include <libxml/xmlmemory.h>
+#include <libxml/parser.h>
+#include <libxml/xpath.h>
 
+#include <regex.h>
+#include <hash.h>
+#include <regExUtil.h>
 
 /*Global variables */
 extern int verbose;
@@ -46,9 +62,17 @@ extern int do_physics;
 extern int do_assess;
 extern int do_manage;
 extern int do_economics;
+extern int not_tracking_flux;
 
 extern FILE *logfp;
 extern FILE *haltfp;
+
+
+int *groupEatOrder;
+int *groupMovementOrder;
+int *wcOrder;
+int *sedOrder;
+int *epiOrder;
 
 /* Storage for new values at each time step */
 FPTYPE ***newwctr; /* new water column tracer */
@@ -60,6 +84,7 @@ void    Usage(void);
 void    setkill(void);
 
 void    setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
+void 	createTableOutput(MSEBoxModel *bm);
 
 /* Prototypes for routines used in this file */
 
@@ -104,6 +129,11 @@ void output3DArrayInt(FILE *fp, int ***array, int dim1, int dim2, int dim3, char
 void output4DArray(FILE *fp, FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, char *name);
 void output5DArray(FILE *fp, FPTYPE *****array, int dim1, int dim2, int dim3, int dim4, int dim5, char *name);
 
+/**
+ *
+ * XML IO functions
+ */
+int readXMLArrayChecked(xmlDocPtr doc, int entry_type, char *key, double **p, int *size, int verifsize);
 
 /*********************************************************************\\**
 \struct
@@ -159,12 +189,8 @@ void at_readParams
 /**************************************************************************
 Functional group ********************************************************/
 
-typedef enum
-{
-	WC,
-	SED,
-	EPIFAUNA
-}HABITAT_TYPES;
+
+
 
 
 typedef enum
@@ -174,6 +200,7 @@ typedef enum
 	BIOMASS
 }GROUP_TYPES;
 
+//TODO: Add a dinoflag group.
 typedef enum {
     LG_PHY,
     SM_PHY,
@@ -190,7 +217,10 @@ typedef enum {
     MOB_EP_OTHER,
     PHYTOBEN,
     LAB_DET,
-    REF_DET
+    REF_DET,
+    CARRION,
+    MICROPHTYBENTHOS,
+    DINOFLAG
 }INVERT_TYPES;
 
 typedef struct {
@@ -236,49 +266,29 @@ typedef struct {
 
 	FPTYPE transDR;
     FPTYPE availBB;
-
+    FPTYPE brokenDown;
+    FPTYPE remin;
+    FPTYPE solDON;
 
     /**@name
      *          These parameters are read in from the biology input file
      */
     /*@{*/
-	FPTYPE SP_C;
-	FPTYPE vl;
-	FPTYPE ht;
-	FPTYPE KN;		             /**< Primary producer nutrient requirements */
-	FPTYPE KS;
-    FPTYPE KF;
-    FPTYPE KI_T15;	         /**< Primary producer light requirements */
-    FPTYPE KI;
-    FPTYPE KLYS;				/* Lysis rate of microalgaes */
 	int Light_Adaptn_TracerID;
 	FPTYPE SP_IRR;
-    FPTYPE mD;                  /* Oxygen mortality (based on depth and the oxygen horizon) */
-    FPTYPE mO;                  /* Oxygen mortality based on ambient oxygen */
-	FPTYPE mS;
-	FPTYPE KDEP;
-	FPTYPE KO2;
-	FPTYPE KO2LIM;
+
 
 	int flagLim;
 
-
-	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
-	FPTYPE max;
-	FPTYPE low;
-	FPTYPE thresh;
-	FPTYPE sat;
-
     /* Primary Producer values */
-    FPTYPE secondNutrient;
-    int    secondNutrientTracerIndex;
+//    FPTYPE secondNutrient;
+//    int    secondNutrientTracerIndex;
 
     /* Co-efficents */
     FPTYPE PelagicBactCoeff[3]; // There will be a value per habitat for each group.
     FPTYPE SedBactCoeff[3]; // There will be a value per habitat for each group.
 
     FPTYPE DetCoeff[3]; // There will be a value per habitat for each group.
-  //  FPTYPE LabDetCoeff[3]; // There will be a value per habitat for each group.
     FPTYPE sedDetCoeff[3]; // There will be a value per habitat for each group.
 
 
@@ -308,16 +318,28 @@ typedef struct {
     FPTYPE mort_iterations;
     FPTYPE init_biomass;
 
-
-
     FPTYPE prodnDR;
     FPTYPE prodnDL;
     FPTYPE releaseNH;
 
+	//note: These can't be loaded into the cohort species params as there are 10 cohort values for the verts.
     FPTYPE C_T15;
     FPTYPE SP_C;
     FPTYPE mum_T15;
     FPTYPE mum;			 /**<Primary producer growth */
+
+    //* These are per day values like those in the original code for the vertebrates.
+    /* The original code stored the invert values per second and the verts in per day values
+     * Then in the Eat code the verts were converted to values per second but the movement and Estimate_Other_AssessPrm
+     * code uses the clearance and max growth rate values in growth per day!
+     * I was getting rounding issues when i changed the code to just store in values per second and then
+     * multiple by number of seconds in a day in the movement and Estimate_Other_AssessPrm code. So to fix this for now
+     * i'll store the values in value per second and value per day.
+     */
+	FPTYPE C_T15_per_day;
+	FPTYPE SP_C_per_day;
+	FPTYPE mum_T15_per_day;
+	FPTYPE mum_per_day;			 /**<Primary producer growth */
 
 
 	/* Size of fish eating invertebrates (needed here as required in ecology
@@ -325,14 +347,10 @@ typedef struct {
 	 */
     FPTYPE sn;
 
-
     FPTYPE preyEaten[3];
     FPTYPE preyEatenGlobal[3][3];
     FPTYPE grazeInfo;
 
-    FPTYPE nat_mort_est;
-    FPTYPE mort_iterations;
-    FPTYPE init_biomass;
 
 }ProcessProps;
 /**
@@ -348,19 +366,27 @@ typedef struct {
     int index;							/**< The index of the functional group in arrays - might be able to get rid of this */
     int numCohorts;						/**< The number of age classes */
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
-    int isVerticalMigrator;				/**< TRUE if the group is a vertical migrator */
+    int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */
     int sp_geo_move;					/**< TODO: Find out what this is about */
     int moveID;							/**< This will be gone soon.*/
     int migrationID;					/**< */
-    int isHarvested;					/**< True if the functional group is harvested.*/
+    int isImpacted;						/**< True if the functional group is impacted by fishing.*/
+    int isFished;						/**< True if the functional group is fished.*/
     int isProducer;                     /**< True if this functional group produces */
     int isPrey;                         /**< True if this functional group is prey */
     int isCover;                        /**< True if this functional group is a cover species */
     int isGrazer;                       /**< True if this functional group is a grazer */
 	int isConsumer;
 	int isPredator;
+	//int isConsumer;
+	int isOncePerDt;					/**< True if this functional group is only executed once per time step */
+	int isWCActiveOnly;					/**< True if a phytoplankton group - so mortality in watercolumn not stored in diagnostics (as typically annoyed) */
+	int isDetritus;						/**< true if the group is either DR. DL or DC*/
     int isNitrogenDependant;    		/**< If True then nitrogen is traced for this group */
-	int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
+    int isSiliconDependant;            /**< If True then silicon is traced for this group */
+	FPTYPE secondNutrient;
+    int    secondNutrientTracerIndex;
+    int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
     int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */
     int spawnID;
     GROUP_TYPES groupType;
@@ -387,15 +413,12 @@ typedef struct {
     int CoverTracer;
 
     /* Additional properties */
-
-	InvertProps *invertProps;
+    InvertProps *invertProps;
 
     /* Cohort level properties */
     ProcessProps *processProps;
 
-    int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,int cohort);
-  //  int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int processType,  int guild, int cohort);
-
+    int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort);
 
     /* Parameters associated with linking to other models */
     int isExported;
@@ -407,22 +430,44 @@ typedef struct {
     /**
      *  The species parameters
      *  There are two seperate arrays here. The majority of parameters are cohort independant. These are stored in speciesParams.
-     *  The params that are dependant are stored in cohortSpeciesParams.  If the group is a age structured biomass group then there are values for adult and juv. Otherwise only one values is stored per group
-     *  and it is stored in the cohort = 0 position.
+     *  The params that are dependant are stored in cohortSpeciesParams.  If the group is a age structured biomass group then there are values for adult and juv.
+     *  Otherwise (age structured and biomass groups) only one value is stored per group and it is stored in the cohort = 0 position.
      *
      * */
     FPTYPE *speciesParams;
     FPTYPE **cohortSpeciesParams;
+
+    /**
+     * The array that is used to store information about which groups eat what and where.
+     * The dimensions of this array are [cohort][prey][habitat]
+     * Unlike the bm->spSPVERTeat array no information about the prey age is stored.
+     *
+     *
+     */
     FPTYPE ***pSPEat;
 
+    /**
+	 * Migration parameters. These are stored per cohort for each of the groups that migrate.
+	 * These replace the orginal Inv_Spawn_Now and Inv_Age_Now
+	 */
+    int *SpawnNow;
+    int *AgeNow;
+
+    //TODO: There might be a better place for this.
+    FPTYPE **INVpopratio;
+    FPTYPE **tempINVpopratio; /* This might be better as a structure instead of an array */
+
+    /* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
+	bounds on structural weight) so can determine which grey groups can fit through
+	their gapes. */
+    int spMinMax[4];
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;
 
-int *groupEatOrder;
 
 /**
- *	The structure that is used to store information about each functional group
+ *	The structure that is used to store information about each physioChem tracer
  *	in the model.
  */
 typedef struct {
@@ -430,17 +475,26 @@ typedef struct {
 	int isExported;					/**< If TRUE then the tracer can be exported to another model */
     DATA_TYPES exportType;			/**< The tracer export type. Only valid if isExported is TRUE */
 
-    int *totTracers;				    /**< The array of tracer indices.*/
+    int *tracerIndex;				/**< The tracer index.*/
 	int diagTol;					/**< flag of tolerance checking variable, 1=yes, 0=no,
 										2=do only once a timestep, 3=do once a timestep
 										and don't reset to minpool */
 	int diagFlux;					/**< flag of diagonostic variable, 1=yes, 0=no */
 	int diagBiol;					/**< flag indicating whether flag_id sensitive, 1=yes, 0=no */
+	int debugIndex;					/**< The index of this tracer in the debugFluxInfo array
+									 * This is set in addPhyioChemTracer.
+									 */
+
 
     HABITAT_TYPES habitat_type;
 
+    /** The rate of change function - this is used to calculate the flux of the tracer */
+    void (*ROCFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int index);
+
 }PhysioChemStruct;
 PhysioChemStruct *PhysioChemArray;
+
+//int NHguild_id, NOguild_id, Siguild_id, Feguild_id, O2guild_id, DSiguild_id, DONguild_id;
 
 void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp);
 void freePhysioChemMemory(MSEBoxModel *bm);
@@ -461,4 +515,5 @@ void outputTracer(MSEBoxModel *bm, FILE *llogfp);
 void outputTracerArrays(MSEBoxModel *bm, FILE *llogfp);
 void assignTracerArrays(MSEBoxModel *bm);
 void outputTracerData(MSEBoxModel *bm, FILE *logfp);
+FPTYPE  readXMLValue(int localecotest, int isRequired, xmlDocPtr doc, int entry_type, char *valueName);
 
