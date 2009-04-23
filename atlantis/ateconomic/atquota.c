@@ -165,7 +165,7 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 				**/
 				if(bm->QuotaAlloc[nf][ns][sp][boatcatch_id]){
 					bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] = bm->SP_FISHERYprms[spp_id][nf][saleprice_id]
-							- bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] / (bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] + small);
+							- bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] / (bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] + small_num);
 				} else {
 					bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] = 0;
 				}
@@ -181,9 +181,9 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 				TAC = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
 				TACdenom = TAC - bm->TotCumCatch[sp][nf];
 				if(!TACdenom)
-					TACdenom = small;
+					TACdenom = small_num;
 				temp_correct =  (TAC / TACdenom) * ((364.0 - bm->TofY) / 365.0);
-				bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] += temp_correct * bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] / (bm->FISHERYprms[nf][nvessel_id] + small);
+				bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] += temp_correct * bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] / (bm->FISHERYprms[nf][nvessel_id] + small_num);
 
 				if(do_debug && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
 					fprintf(llogfp,"Time: %e, %s-%d bm->QuotaAlloc[%s][spmarg_rent_id]: %e temp_correct: %e, bm->QuotaAlloc[spmarg_profit_id]: %e, nvessel: %e\n",
@@ -291,7 +291,7 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 						/* If not a participant in quota pool for this species don't include it in the calculations */
 						bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = 0;
 					} else
-						bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = max(0.0,bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] * (1.0 + 1.0 / (bm->interest_rate + small)));
+						bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = max(0.0,bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] * (1.0 + 1.0 / (bm->interest_rate + small_num)));
 
 					totLeasePrice += bm->QuotaAlloc[nf][ns][sp][quotaprice_id] * bm->QuotaAlloc[nf][ns][sp][newleased_id];
 
@@ -307,7 +307,7 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 	/* Lease price calculation from Newell et al 2005 - NZ quota market paper */
 		current_GDP = tsEval(&this_GDP->ts, bm->GDP_id, bm->t);
 		if(!current_GDP)
-			current_GDP = small;
+			current_GDP = small_num;
 
 		/* Coefficients set - FIX may need to make these subfleet specific,
 		   for now just use single set from Newell et al
@@ -349,11 +349,11 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 						this_cum_catch += bm->BlackBook[nf][ns][sp][mth][current_id];
 					}
 
-					/* Add small to anything that will be logged so that don't run the risk of trying to log zero */
+					/* Add small_num to anything that will be logged so that don't run the risk of trying to log zero */
 
-					price = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] + small;
-					cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] + small;
-					last_catch = bm->QuotaAlloc[nf][ns][sp][oldcatch_id] + small;
+					price = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] + small_num;
+					cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] + small_num;
+					last_catch = bm->QuotaAlloc[nf][ns][sp][oldcatch_id] + small_num;
 					prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
 					prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
 					last_quota = bm->QuotaAlloc[nf][ns][sp][oldquota_id];
@@ -363,14 +363,14 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 					this_totQuota = bm->TACamt[sp][nf][now_id];
 
 					bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = price_coefft * log(price) + price_coefftsq * log(price) * log(price)
-						+ cost_coefft * log(cost) + prev_fill_coefft * last_catch / (last_quota + small)
-						+ prev_fill_coefftsq * (last_catch / (last_quota + small)) * (last_catch / (last_quota + small))
-						+ part_fill_coefft * (this_cum_catch / (this_quota + small) - past_cum_catch / (last_quota + small))
-						+ part_fill_coefftsq * (this_cum_catch / (this_quota + small) - past_cum_catch / (last_quota + small)) * (this_cum_catch / (this_quota + small) - past_cum_catch / (last_quota + small))
-						+ bind_coefft * log(price * (last_catch / (last_quota + small))) + gdp_coefft * log(current_GDP)
-						+ tac_trend_coefft * last_totQuota / (this_totQuota + small) + const_coefft;
+						+ cost_coefft * log(cost) + prev_fill_coefft * last_catch / (last_quota + small_num)
+						+ prev_fill_coefftsq * (last_catch / (last_quota + small_num)) * (last_catch / (last_quota + small_num))
+						+ part_fill_coefft * (this_cum_catch / (this_quota + small_num) - past_cum_catch / (last_quota + small_num))
+						+ part_fill_coefftsq * (this_cum_catch / (this_quota + small_num) - past_cum_catch / (last_quota + small_num)) * (this_cum_catch / (this_quota + small_num) - past_cum_catch / (last_quota + small_num))
+						+ bind_coefft * log(price * (last_catch / (last_quota + small_num))) + gdp_coefft * log(current_GDP)
+						+ tac_trend_coefft * last_totQuota / (this_totQuota + small_num) + const_coefft;
 					if(bm->QuotaAlloc[nf][ns][sp][quotaprice_id] < 0)
-						bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = small;
+						bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = small_num;
 					/* Note: ignored SOI and fixed effects as values not stated in the Newell et al paper */
 					totLeasePrice += bm->QuotaAlloc[nf][ns][sp][newleased_id] * bm->QuotaAlloc[nf][ns][sp][quotaprice_id];
 
@@ -382,7 +382,7 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 						fprintf(llogfp,"%s-%d %s prev_fill_coefftsq: %e, part_fill_coefft: %e, this_cum_catch: %e, this_quota: %e, past_cum_catch: %e\n",
 							bm->fisheryNAME[nf], ns, bm->spNAME[sp], prev_fill_coefftsq, part_fill_coefft, this_cum_catch, this_quota, past_cum_catch);
 						fprintf(llogfp,"%s-%d %s part_fill_coefftsq: %e, bind_coefft: %e, log(p*lc/lq): %e, gdp_coefft: %e, GDP: %e, log(current_GDP): %e\n",
-							bm->fisheryNAME[nf], ns, bm->spNAME[sp], part_fill_coefftsq, bind_coefft, (FPTYPE)log(price * (last_catch / (last_quota + small))), gdp_coefft, current_GDP, (FPTYPE)log(current_GDP));
+							bm->fisheryNAME[nf], ns, bm->spNAME[sp], part_fill_coefftsq, bind_coefft, (FPTYPE)log(price * (last_catch / (last_quota + small_num))), gdp_coefft, current_GDP, (FPTYPE)log(current_GDP));
 						fprintf(llogfp,"%s-%d %s tac_trend_coefft: %e, const_coefft: %e, ownq: %e, propl: %e, popo: %e, leased: %e\n",
 							bm->fisheryNAME[nf], ns, bm->spNAME[sp], tac_trend_coefft, const_coefft, bm->QuotaAlloc[nf][ns][sp][owned_id], prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][leased_id]);
 					}
@@ -448,7 +448,7 @@ void Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp)
 				bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id] += bm->QuotaAlloc[nf][ns][sp][boatcatch_id];
 			}
 			/* Get final average value of price of catch per kilo by dividing by total catch */
-			bm->SUBFLEET_ECONprms[nf][ns][totcatch_saleprice_id] = catchval / (bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id] + small);
+			bm->SUBFLEET_ECONprms[nf][ns][totcatch_saleprice_id] = catchval / (bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id] + small_num);
 			bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id] = catchval;
 		}
 	}
@@ -551,13 +551,13 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 							prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
 							ownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id];
 							leaseQuota = bm->QuotaAlloc[nf][ns][sp][leased_id];
-							priceQuota = bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] * (1.0 + 1.0 / (bm->interest_rate + small));
+							priceQuota = bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] * (1.0 + 1.0 / (bm->interest_rate + small_num));
 							for(month=bm->MofY; month<12; month++){
 								expectedCatch = bm->MonthAlloc[nf][ns][sp][month];
 								scheduledEffort = bm->EffortSchedule[nf][ns][month][expect_id];
 								fishprice = bm->SP_FISHERYprms[spp_id][nf][saleprice_id];
-								expectedCPUE = bm->BlackBook[nf][ns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[nf][ns][bm->MofY][hist_id] + small);
-								pi[nf][ns][month][sp] = scheduledEffort	* ((fishprice * expectedCPUE) - (TripCost / (TripLength + small)));
+								expectedCPUE = bm->BlackBook[nf][ns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[nf][ns][bm->MofY][hist_id] + small_num);
+								pi[nf][ns][month][sp] = scheduledEffort	* ((fishprice * expectedCPUE) - (TripCost / (TripLength + small_num)));
 								pi[nf][ns][month][sp] -= priceQuota * (cumCatch + expectedCatch - ownQuota - leaseQuota);
 
 								idd = ns*tnf*nm + nm*nf + month - bm->MofY;
@@ -616,8 +616,8 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 					demand = 0;
 					/* Deconstructing ids from single sorted array - assuming ids in
 					the sorted array are of the form ns*tnf*(12 - month) + (12 - month)*nf + month - bm->MofY */
-					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b] / (nm + small)));	/* First step in finding fishery_id and subfleet_id */
-					buyerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small)));				/* Finding subfleet_id */
+					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b] / (nm + small_num)));	/* First step in finding fishery_id and subfleet_id */
+					buyerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small_num)));				/* Finding subfleet_id */
 					buyernf = step1 % tnf;								/* Finding the fishery_id */
 					buyermonth = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b])) % nm;		/* Finding the month_id */
 					down_time = bm->SUBFLEET_ECONprms[buyernf][buyerns][down_time_id];
@@ -628,7 +628,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 						scheduledEffort = bm->EffortSchedule[buyernf][buyerns][buyermonth][expect_id];
 						ExpCatch = bm->BlackBook[buyernf][buyerns][sp][buyermonth][expect_id];
 						ExpEffort = bm->EffortSchedule[buyernf][buyerns][buyermonth][hist_id];
-						expectedIncreasedCatch = (max_month_effort - scheduledEffort) * ExpCatch / (ExpEffort + small);
+						expectedIncreasedCatch = (max_month_effort - scheduledEffort) * ExpCatch / (ExpEffort + small_num);
 						expectedCatch = 0;
 						prop_olease = bm->QuotaAlloc[buyernf][buyerns][sp][permolease_id];
 						prop_tlease = bm->QuotaAlloc[buyernf][buyerns][sp][templease_id];
@@ -639,7 +639,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 							scheduledEffort = bm->EffortSchedule[buyernf][buyerns][m][expect_id];
 							ExpCatch = bm->BlackBook[buyernf][buyerns][sp][m][expect_id];
 							ExpEffort = bm->EffortSchedule[buyernf][buyerns][m][hist_id];
-							expectedCatch += scheduledEffort * ExpCatch / (ExpEffort + small);
+							expectedCatch += scheduledEffort * ExpCatch / (ExpEffort + small_num);
 						}
 						demand = cumCatch + expectedCatch + expectedIncreasedCatch - ownQuota - leaseQuota;
 					}
@@ -652,8 +652,8 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 				while(supply <= 0 && s >= 0){
 					/* Deconstructing ids from single sorted array - assuming ids in
 					the sorted array are of the form ns*tnf*(12 - month) + (12 - month)*nf + month - bm->MofY */
-					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][s] / (nm + small)));	/* First step in finding fishery_id and subfleet_id */
-					sellerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small)));			/* Finding subfleet_id */
+					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][s] / (nm + small_num)));	/* First step in finding fishery_id and subfleet_id */
+					sellerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small_num)));			/* Finding subfleet_id */
 					sellernf = step1 % tnf;								/* Finding the fishery_id */
 					sellermonth = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][s])) % nm;	/* Finding the month_id */
 
@@ -662,7 +662,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 						scheduledEffort = bm->EffortSchedule[sellernf][sellerns][sellermonth][expect_id];
 						ExpCatch = bm->BlackBook[sellernf][sellerns][sp][sellermonth][expect_id];
 						ExpEffort = bm->EffortSchedule[sellernf][sellerns][sellermonth][hist_id];
-						expectedDecreaseCatch = scheduledEffort * ExpCatch / (ExpEffort + small);
+						expectedDecreaseCatch = scheduledEffort * ExpCatch / (ExpEffort + small_num);
 						prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
 						prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
 						ownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
@@ -674,7 +674,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 							scheduledEffort = bm->EffortSchedule[sellernf][sellerns][m][expect_id];
 							ExpCatch = bm->BlackBook[sellernf][sellerns][sp][m][expect_id];
 							ExpEffort = bm->EffortSchedule[sellernf][sellerns][m][hist_id];
-							expectedCatch += scheduledEffort * ExpCatch / (ExpEffort + small);
+							expectedCatch += scheduledEffort * ExpCatch / (ExpEffort + small_num);
 						}
 						remainderQ = ownQuota + leaseQuota - cumCatch - (expectedCatch - expectedDecreaseCatch);
 						supply = min(expectedDecreaseCatch, remainderQ);
@@ -750,8 +750,8 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 				while((supply <= 0) && (s >= 0)){
 					/* Deconstructing ids from single sorted array - assuming ids in
 					the sorted array are of the form ns*tnf*(12 - month) + (12 - month)*nf + month - bm->MofY */
-					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][s] / (nm + small)));	/* First step in finding fishery_id and subfleet_id */
-					sellerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small)));			/* Finding subfleet_id */
+					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][s] / (nm + small_num)));	/* First step in finding fishery_id and subfleet_id */
+					sellerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small_num)));			/* Finding subfleet_id */
 					sellernf = step1 % tnf;								/* Finding the fishery_id */
 
 					/* Use totPlanEffort and totPlanCatch calculated elsewhere */
@@ -781,8 +781,8 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 					demand = 0;
 					/* Deconstructing ids from single sorted array - assuming ids in
 					the sorted array are of the form ns*tnf*(12 - month) + (12 - month)*nf + month - bm->MofY */
-					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b] / (nm + small)));	/* First step in finding fishery_id and subfleet_id */
-					buyerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small)));				/* Finding subfleet_id */
+					step1 = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b] / (nm + small_num)));	/* First step in finding fishery_id and subfleet_id */
+					buyerns = (int)floor(ROUNDGUARD + (step1 / (tnf + small_num)));				/* Finding subfleet_id */
 					buyernf = step1 % tnf;								/* Finding the fishery_id */
 					buyermonth = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b])) % nm;	/* Finding the month_id */
 
@@ -796,13 +796,13 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 						ownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[buyernf][buyerns][sp][owned_id];
 						leaseQuota = bm->QuotaAlloc[buyernf][buyerns][sp][leased_id];
 						cumCatch = bm->QuotaAlloc[buyernf][buyerns][sp][cumboatcatch_id];
-						expectedIncreasedCatch = (max_month_effort - scheduledEffort) * ExpCatch / (ExpEffort + small);
+						expectedIncreasedCatch = (max_month_effort - scheduledEffort) * ExpCatch / (ExpEffort + small_num);
 						expectedCatch = 0;
 						for(m=bm->MofY; m<12; m++){
 							scheduledEffort = bm->EffortSchedule[buyernf][buyerns][m][expect_id];
 							ExpCatch = bm->BlackBook[buyernf][buyerns][sp][m][expect_id];
 							ExpEffort = bm->EffortSchedule[buyernf][buyerns][m][hist_id];
-			                expectedCatch += scheduledEffort * ExpCatch / (ExpEffort + small);
+			                expectedCatch += scheduledEffort * ExpCatch / (ExpEffort + small_num);
 						}
 						demand = cumCatch + expectedCatch + expectedIncreasedCatch - ownQuota - leaseQuota;
 
@@ -885,14 +885,14 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 									this_max_demand = 0;
 									for(sp=0; sp<bm->K_num_fished_sp; sp++){
 										/* Weight based on inverse to targeting preference (as want to minimise
-										   final result so smaller is more desirable */
+										   final result so small_numer is more desirable */
 										sp_wgt = 1.0;
 										if(bm->FISHERYtarget[buyernf][sp])
-											sp_wgt = 1.0 / (bm->targetscale + small);
+											sp_wgt = 1.0 / (bm->targetscale + small_num);
 
 										/* Buyer needs */
 										BUYEReffortschedule = bm->EffortSchedule[buyernf][buyerns][bm->MofY][expect_id];
-										BUYERexpectedCPUE = bm->BlackBook[buyernf][buyerns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[buyernf][buyerns][bm->MofY][hist_id] + small);
+										BUYERexpectedCPUE = bm->BlackBook[buyernf][buyerns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[buyernf][buyerns][bm->MofY][hist_id] + small_num);
 										BUYERexpectedCatch = BUYERexpectedCPUE * BUYEReffortschedule;
 										BUYERcumCatch = bm->QuotaAlloc[buyernf][buyerns][sp][cumboatcatch_id];
 										prop_olease = bm->QuotaAlloc[buyernf][buyerns][sp][permolease_id];
@@ -920,7 +920,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 
 										/* Seller extra holdings */
 										SELLEReffortschedule = bm->EffortSchedule[sellernf][sellerns][bm->MofY][expect_id];
-										SELLERexpectedCPUE = bm->BlackBook[sellernf][sellerns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[sellernf][sellerns][bm->MofY][hist_id] + small);
+										SELLERexpectedCPUE = bm->BlackBook[sellernf][sellerns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[sellernf][sellerns][bm->MofY][hist_id] + small_num);
 										SELLERexpectedCatch = SELLERexpectedCPUE * SELLEReffortschedule;
 										SELLERcumCatch = bm->QuotaAlloc[sellernf][sellerns][sp][cumboatcatch_id];
 										prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
@@ -957,7 +957,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 										   desire or friendship network (so more desirable get smaller scalar so picked
 										   out preferentially in the minimisation
 										*/
-										tot_match += sp_wgt * (sp_needed - sp_avail) / (friend_weight + small);
+										tot_match += sp_wgt * (sp_needed - sp_avail) / (friend_weight + small_num);
 
 										if(do_debug){
 											fprintf(llogfp,"Time: %e, itc: %d, %s, tot_match = %e, sp_wgt: %e, sp_needed: %e, sp_avail: %e, friend_weight: %e (buyernf: %d, buyerns: %d, sellernf: %d, sellerns: %d, idp: %d)\n",
@@ -1013,7 +1013,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 
 					/* Find remaing supply and demand */
 					BUYEReffortschedule = bm->EffortSchedule[buyernf][buyerns][bm->MofY][expect_id];
-					BUYERexpectedCPUE = bm->BlackBook[buyernf][buyerns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[buyernf][buyerns][bm->MofY][hist_id] + small);
+					BUYERexpectedCPUE = bm->BlackBook[buyernf][buyerns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[buyernf][buyerns][bm->MofY][hist_id] + small_num);
 					BUYERexpectedCatch = BUYERexpectedCPUE * BUYEReffortschedule;
 					BUYERcumCatch = bm->QuotaAlloc[buyernf][buyerns][sp][cumboatcatch_id];
 					prop_olease = bm->QuotaAlloc[buyernf][buyerns][sp][permolease_id];
@@ -1035,7 +1035,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 
 					/* Seller extra holdings */
 					SELLEReffortschedule = bm->EffortSchedule[sellernf][sellerns][bm->MofY][expect_id];
-					SELLERexpectedCPUE = bm->BlackBook[sellernf][sellerns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[sellernf][sellerns][bm->MofY][hist_id] + small);
+					SELLERexpectedCPUE = bm->BlackBook[sellernf][sellerns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[sellernf][sellerns][bm->MofY][hist_id] + small_num);
 					SELLERexpectedCatch = SELLERexpectedCPUE * SELLEReffortschedule;
 					SELLERcumCatch = bm->QuotaAlloc[sellernf][sellerns][sp][cumboatcatch_id];
 					prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
@@ -1151,8 +1151,8 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 
 	scheduledEffort = bm->EffortSchedule[buyernf][buyerns][buyermonth][expect_id];
 	seller_scheduledEffort = bm->EffortSchedule[sellernf][sellerns][sellermonth][expect_id];
-	expectCPUE_b = bm->BlackBook[buyernf][buyerns][sp][buyermonth][expect_id] / (bm->EffortSchedule[buyernf][buyerns][buyermonth][hist_id] + small);
-	expectCPUE_s = bm->BlackBook[sellernf][sellerns][sp][sellermonth][expect_id] / (bm->EffortSchedule[sellernf][sellerns][sellermonth][hist_id] + small);
+	expectCPUE_b = bm->BlackBook[buyernf][buyerns][sp][buyermonth][expect_id] / (bm->EffortSchedule[buyernf][buyerns][buyermonth][hist_id] + small_num);
+	expectCPUE_s = bm->BlackBook[sellernf][sellerns][sp][sellermonth][expect_id] / (bm->EffortSchedule[sellernf][sellerns][sellermonth][hist_id] + small_num);
 
 	orig_supply = supply;
 	orig_demand = demand;
@@ -1183,7 +1183,7 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 
 	if(demand > supply){
 
-        if((scheduledEffort + supply / (expectCPUE_b + small)) > max_month_effort){  // CHECK THAT THIS IS WHAT RICH MEANT
+        if((scheduledEffort + supply / (expectCPUE_b + small_num)) > max_month_effort){  // CHECK THAT THIS IS WHAT RICH MEANT
 			supply = (max_month_effort - scheduledEffort) * expectCPUE_b;
 			nosupply = 1;
 		}
@@ -1208,7 +1208,7 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 				bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] -= supply - (1.0 - old_perm) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
 			} else {
 				/* All covered by owned quota */
-				new_perm = (supply + old_perm) / (bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] + small);
+				new_perm = (supply + old_perm) / (bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] + small_num);
 				bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id] = new_perm;
 			}
 		} else {
@@ -1239,7 +1239,7 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
     } else {
 		/* supply > demand */
 
-        if((scheduledEffort + demand / (expectCPUE_b + small)) > max_month_effort){
+        if((scheduledEffort + demand / (expectCPUE_b + small_num)) > max_month_effort){
             demand = (max_month_effort - scheduledEffort) * expectCPUE_b;
 		}
 
@@ -1263,7 +1263,7 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 				bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] -= demand - (1.0 - old_perm) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
 			} else {
 				/* All covered by owned quota */
-				new_perm = (demand + old_perm) / (bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] + small);
+				new_perm = (demand + old_perm) / (bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] + small_num);
 				bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id] = new_perm;
 			}
 		} else {

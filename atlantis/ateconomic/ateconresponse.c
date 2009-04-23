@@ -125,7 +125,7 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 		/* Update activity index */
 		bm->Port_info[porti][old_act_id] = bm->Port_info[porti][new_act_id];
 		bm->Port_info[porti][new_act_id] = portweight[porti];
-		POP_active_scale = bm->Port_info[porti][new_act_id] / (bm->Port_info[porti][old_act_id] + small);
+		POP_active_scale = bm->Port_info[porti][new_act_id] / (bm->Port_info[porti][old_act_id] + small_num);
 
 		/* Basic Population Growth */
 		pop_num = bm->Port_info[porti][population_id];
@@ -144,7 +144,7 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 			else
 				POPmultB = 1;
 			POPstart = bm->POPchange[porti][now_change][start_id];
-			POPperiod = bm->POPchange[porti][now_change][period_id] + small;
+			POPperiod = bm->POPchange[porti][now_change][period_id] + small_num;
 
 			if( end_date < bm->dayt ){
 				POP_scale = POPmultA;
@@ -249,8 +249,8 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 				net_return[nf][ns][immed_id] = 0;
 				net_return[nf][ns][fut_id] = 0;
 				for(nyr=0; nyr<bm->yr_horizon; nyr++){
-					net_return[nf][ns][fut_id] += ((tot_marg_rent[nf][ns] / (pow((1.0 + bm->interest_rate),nyr) + small)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small));
-					net_return[nf][ns][immed_id] += ((tot_marg_rent[nf][ns] / (pow((1.0 + bm->interest_rate),0) + small)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small));
+					net_return[nf][ns][fut_id] += ((tot_marg_rent[nf][ns] / (pow((1.0 + bm->interest_rate),nyr) + small_num)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small_num));
+					net_return[nf][ns][immed_id] += ((tot_marg_rent[nf][ns] / (pow((1.0 + bm->interest_rate),0) + small_num)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small_num));
 				}
 				tot_net_return1 += net_return[nf][ns][fut_id];
 				tot_net_return0 += net_return[nf][ns][immed_id];
@@ -260,8 +260,8 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 					best_subfleet[nf] = ns;
 			}
 
-			avg_net_return1 = tot_net_return1 / (bm->FISHERYprms[nf][nsubfleets_id] + small);
-			avg_net_return0 = tot_net_return0 / (bm->FISHERYprms[nf][nsubfleets_id] + small);
+			avg_net_return1 = tot_net_return1 / (bm->FISHERYprms[nf][nsubfleets_id] + small_num);
+			avg_net_return0 = tot_net_return0 / (bm->FISHERYprms[nf][nsubfleets_id] + small_num);
 			prop_buyback = 0;
 
 			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
@@ -271,10 +271,10 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 				}
 
 				/** Find relative probabilities of decomissioning and switching of fleets **/
-				final_net_return1 = net_return[nf][ns][fut_id] / (avg_net_return1 + small);
-				resale1 = log((bm->SUBFLEET_ECONprms[nf][ns][resale_id] / (pow((1.0 + bm->interest_rate),bm->yr_horizon) + small)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small));
-				final_net_return0 = net_return[nf][ns][immed_id] / (avg_net_return0 + small);
-				resale0 = log((bm->SUBFLEET_ECONprms[nf][ns][resale_id] / (pow((1.0 + bm->interest_rate),0) + small)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small));
+				final_net_return1 = net_return[nf][ns][fut_id] / (avg_net_return1 + small_num);
+				resale1 = log((bm->SUBFLEET_ECONprms[nf][ns][resale_id] / (pow((1.0 + bm->interest_rate),bm->yr_horizon) + small_num)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small_num));
+				final_net_return0 = net_return[nf][ns][immed_id] / (avg_net_return0 + small_num);
+				resale0 = log((bm->SUBFLEET_ECONprms[nf][ns][resale_id] / (pow((1.0 + bm->interest_rate),0) + small_num)) / (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] + small_num));
 				crew_size = log(bm->SUBFLEET_ECONprms[nf][ns][crew_size_id]);
 
 				/* Decomissioning probabilty */
@@ -306,14 +306,14 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 							if(tot_marg_rent[nf][ns] < (tot_marg_rent[fishery_id][subf_id] - supp_cost)){
 								/* Only allowed to swap with other dynamic fisheries */
 								if(bm->FISHERYprms[fishery_id][flageffortmodel_id] > rec_econ_model){
-									rent_ratio = tot_marg_rent[fishery_id][subf_id] / (tot_marg_rent[nf][ns] - supp_cost + small);
+									rent_ratio = tot_marg_rent[fishery_id][subf_id] / (tot_marg_rent[nf][ns] - supp_cost + small_num);
 									if(rent_ratio > max_rent_ratio){
 										max_rent_ratio = rent_ratio;
 									}
 
 									/* Case when opt for any more profitable than the current one */
 									if(rent_ratio > 1.0)
-										p_flexgear += (1.0 - 1.0 / (rent_ratio + small));
+										p_flexgear += (1.0 - 1.0 / (rent_ratio + small_num));
 								} else {
 									fprintf(llogfp, "Time: %e, %s-%d eyeing off %s-%d\n", bm->dayt, bm->fisheryNAME[nf], ns, bm->fisheryNAME[fishery_id], subf_id);
 								}
@@ -321,7 +321,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 						}
 					}
 					/* Case when all opt for the most profitable */
-					p_supp = 1.0 - 1.0 / (max_rent_ratio + small);
+					p_supp = 1.0 - 1.0 / (max_rent_ratio + small_num);
 				} else
 					p_supp = 0.0;
 
@@ -494,9 +494,9 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 							if((bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] > bm->min_size_buffer * bm->SUBFLEET_ECONprms[fishery_id][subf_id][boat_size_id]) && (bm->SUBFLEET_ECONprms[nf][ns][boat_size_id] < bm->max_size_buffer * bm->SUBFLEET_ECONprms[fishery_id][subf_id][boat_size_id])){
 								/* Only allowed to swap with other dynamic fisheries */
 								if(bm->FISHERYprms[fishery_id][flageffortmodel_id] > rec_econ_model){
-									rent_ratio = tot_marg_rent[fishery_id][subf_id] / (tot_marg_rent[nf][ns] - supp_cost + small);
+									rent_ratio = tot_marg_rent[fishery_id][subf_id] / (tot_marg_rent[nf][ns] - supp_cost + small_num);
 									if(rent_ratio > 1.0){
-										p_flexgear = ((1.0 - 1.0 / (rent_ratio + small)) / (maxp_flexgear + small));
+										p_flexgear = ((1.0 - 1.0 / (rent_ratio + small_num)) / (maxp_flexgear + small_num));
 										boats_switching = floor(p_flexgear * boats_free[nf][ns] + 0.5);  // 0.5 so rounding to nearest
 										bm->SUBFLEET_ECONprms[fishery_id][subf_id][nboat_id] += boats_switching;
 										bm->FISHERYprms[fishery_id][nvessel_id] += boats_switching;
@@ -577,7 +577,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 						overshot = (tot_new + bm->FISHERYprms[nf][nvessel_id]) - bm->FISHERYprms[nf][nlicence_id];
 					}
 					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-						boats_new[nf][ns] -= (int)(ceil(overshot * boats_new[nf][ns] / (tot_new + small)));
+						boats_new[nf][ns] -= (int)(ceil(overshot * boats_new[nf][ns] / (tot_new + small_num)));
 						new_boats = boats_new[nf][ns];
 						bm->FISHERYprms[nf][nvessel_id] += new_boats;
 						bm->SUBFLEET_ECONprms[nf][ns][nboat_id] += new_boats;
@@ -632,7 +632,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 					for(month=0; month<maxmonth; month++){
 						for(i=0; i<bm->nbox; i++){
 							/* Rescale to maximum humanly possible */
-							bm->SpatialBlackBook[nf][ns][month][i][hist_id] *= (new_boats / (old_boats + small));
+							bm->SpatialBlackBook[nf][ns][month][i][hist_id] *= (new_boats / (old_boats + small_num));
 						}
 					}
 				}
@@ -680,7 +680,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 				marketwgt = 0;
 			else
 				marketwgt = 1;
-			totmarketwgt += marketwgt * (portweight[porti] / (totportweight + small));
+			totmarketwgt += marketwgt * (portweight[porti] / (totportweight + small_num));
 
 			if(do_debug){
 				fprintf(llogfp,"Time: %e, %s porti: %d, totmarketwgt: %e, marketwgt: %e, portweight: %e, totportweight: %e\n",
@@ -770,7 +770,7 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 					bm->SUBFLEET_ECONprms[nf][ns][OldQuota_id] += bm->QuotaAlloc[nf][ns][sp][owned_id];
 
 					/* Find old proportion */
-					last_owned_prop = bm->QuotaAlloc[nf][ns][sp][owned_id] / (last_totQuota + small);
+					last_owned_prop = bm->QuotaAlloc[nf][ns][sp][owned_id] / (last_totQuota + small_num);
 
 					/* Set new allocations - assume that permanent leases scale up and down
 					   with owned quota (for now don't worry about fixed tonage leases, instead
@@ -898,7 +898,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 
 							bm->BlackBook[nf][ns][sp][bm->MofY][current_id] += totthisspcatch;
 							oldcpue = bm->SpatialCPUE[nf][ns][bm->MofY][b];
-							newcpue = totcatch / (bm->Effort_hdistrib[b][nf][today_effort] + small);
+							newcpue = totcatch / (bm->Effort_hdistrib[b][nf][today_effort] + small_num);
 							bm->SpatialCPUE[nf][ns][bm->MofY][b] = bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] * (newcpue - oldcpue) + oldcpue;
 						}
 					}
@@ -932,7 +932,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 					else
 						bm->QuotaAlloc[nf][ns][sp][spare2sell_id] = 0;
 				}
-				bm->SUBFLEET_ECONprms[nf][ns][discards_ind_id] += totdiscard * (bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] / (tottotcatch + small));
+				bm->SUBFLEET_ECONprms[nf][ns][discards_ind_id] += totdiscard * (bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] / (tottotcatch + small_num));
 
 				/* If a new month update values */
 				if(bm->newmonth){

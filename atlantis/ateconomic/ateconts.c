@@ -18,6 +18,9 @@
 
     Revisions:      2/5/2006 Created using atfisheriests.c
 
+    02-02-2009 Bec Gorton
+    Removed the unused freeEconTimeSeries function.
+
 ******************************************************************************/
 
 #include <stdio.h>

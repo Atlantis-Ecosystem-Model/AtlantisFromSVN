@@ -115,6 +115,6 @@ FILE * initTradesFile(MSEBoxModel *bm);
 /* Numerical routines */
 void	quicksort_dir(FPTYPE *x, FPTYPE *bbx, FPTYPE *ccx, int n, int ascendflag);
 
+
 void allocateEconomicStruct(MSEBoxModel *bm);
 void freeEconomicStruct(MSEBoxModel *bm);
-

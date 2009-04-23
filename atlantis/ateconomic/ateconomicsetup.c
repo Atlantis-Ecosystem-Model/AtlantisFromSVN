@@ -22,6 +22,16 @@
 					Fixed inQuota readin (in initEonomic) so ignores inactive subfleets and species
 					with no quota restrictions
 
+
+				02-02-2009 Bec Gorton
+				Moved the freeing of the economic arrays in the bm structure into the freeEconomic
+				function in this file instead of them being freed in the shutdownmodel function. This
+				means that we can check to see if the conomic module is on - if not these
+				arrays should not be freed.
+
+				03-04-2009 Bec Gorton
+				Changed the initEconomic function to not allocate any memory unless bm->flagecon_on is true.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -134,12 +144,6 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 	allocateEconomicStruct(bm);
 
-	setUpInputnames(bm);
-	setUpEntryNames(bm);
-
-	// Allocate memory for the box model arrays.
-	economicPreLoadArrayAllocation(bm);
-
 	if(!bm->flagecon_on){
 		/* Not using economics so skip it, set the arrays and leave */
 		printf("Skipping economics as not active\n");
@@ -147,6 +151,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		return;
 	}
 
+	allocateEconomicStruct(bm);
+
+	setUpInputnames(bm);
+	setUpEntryNames(bm);
+	// Allocate memory for the box model arrays.
+	economicPreLoadArrayAllocation(bm);
 
 	/* Build global vectors ******************************************************************
 	Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
@@ -226,7 +236,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 					bm->TACamt[sp][i][now_id] += bm->QuotaAlloc[i][b][sp][owned_id];
 				}
 
-				fprintf(llogfp,"Quota on %s is %e mg (%e kg) for %s\n", bm->spNAME[spp_id], bm->TACamt[sp][i][now_id], (bm->TACamt[sp][i][now_id] *  bm->X_CN * mg_2_kg), bm->fisheryNAME[i]);
+				//fprintf(llogfp,"Quota on %s is %e mg (%e kg) for %s\n", bm->spNAME[spp_id], bm->TACamt[sp][i][now_id], (bm->TACamt[sp][i][now_id] *  bm->X_CN * mg_2_kg), bm->fisheryNAME[i]);
 
 				trade_sp = (int)(bm->SP_FISHERYprms[sp][i][flagquota_id]);
 				/*if(trade_sp != bm->inQuota[i][sp]){
@@ -446,7 +456,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				if(this_effort > max_month_effort){
 					for(i=0; i<bm->nbox; i++){
 						/* Rescale to maximum humanly possible */
-						bm->SpatialBlackBook[nf][ns][mth][i][hist_id] *= (max_month_effort / (this_effort + small));
+						bm->SpatialBlackBook[nf][ns][mth][i][hist_id] *= (max_month_effort / (this_effort + small_num));
 					}
 				}
 			}
@@ -474,7 +484,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				}
 				/* Now normalise historical spatial effort to make it relative */
 				for(i=0; i<bm->nbox; i++){
-					bm->SpatialBlackBook[nf][ns][mth][i][hist_id] /= (bm->EffortSchedule[nf][ns][mth][hist_id] + small);
+					bm->SpatialBlackBook[nf][ns][mth][i][hist_id] /= (bm->EffortSchedule[nf][ns][mth][hist_id] + small_num);
 				}
 			}
 		}
@@ -547,8 +557,8 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	if(bm->hist_only){
-		warn("Using historical forcing of economic effort only with timeout %e", bm->hist_only_timeout);
-		fprintf(llogfp,"Using historical forcing of economic effort only with timeout %e", bm->hist_only_timeout);
+		warn("Using historical forcing of economic effort only with timeout %e\n", bm->hist_only_timeout);
+		fprintf(llogfp,"Using historical forcing of economic effort only with timeout %e\n", bm->hist_only_timeout);
 	}
 
 	/* Printout starting quotas in effect */
@@ -562,16 +572,16 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				/* Don't count recfishing in this as only want commercial quota */
 				tot_TAC += bm->TACamt[sp][nf][now_id];
 
-				fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", bm->spNAME[sp], bm->fisheryNAME[nf], (bm->TACamt[sp][nf][now_id] * mg_2_kg * bm->X_CN), (tot_TAC * mg_2_kg * bm->X_CN));
+				//fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", bm->spNAME[sp], bm->fisheryNAME[nf], (bm->TACamt[sp][nf][now_id] * mg_2_kg * bm->X_CN), (tot_TAC * mg_2_kg * bm->X_CN));
 
 				for(i=0; i<bm->FISHERYprms[nf][nsubfleets_id]; i++){
 					tot_quota_owned += bm->QuotaAlloc[nf][i][sp][owned_id];
 
-					fprintf(llogfp,"%s by %s-%d owned: %e\n", bm->spNAME[sp], bm->fisheryNAME[nf], i, bm->QuotaAlloc[nf][i][sp][owned_id]);
+					//fprintf(llogfp,"%s by %s-%d owned: %e\n", bm->spNAME[sp], bm->fisheryNAME[nf], i, bm->QuotaAlloc[nf][i][sp][owned_id]);
 				}
 			}
 		}
-		fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", bm->spNAME[spp_id], (tot_TAC * mg_2_kg * bm->X_CN), tot_quota_owned);
+		//fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", bm->spNAME[spp_id], (tot_TAC * mg_2_kg * bm->X_CN), tot_quota_owned);
 		FunctGroupArray[spp_id].speciesParams[TACorig_id] = tot_quota_owned;
 	}
 	for(sp=bm->K_num_fished_sp; sp<bm->K_num_impacted_sp; sp++){
@@ -728,7 +738,7 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 						catches or end of historical catches so little impact on projection
 						dynamics. FIX - is this true or need to read in season catch for all? */
 						bm->MargProfit[nf][ns][sp][month] = bm->SP_FISHERYprms[spp_id][nf][saleprice_id]
-							- bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] / (bm->QuotaAlloc[nf][ns][sp][boatcatch_id] + small);
+							- bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] / (bm->QuotaAlloc[nf][ns][sp][boatcatch_id] + small_num);
 						tot_cash += bm->MargProfit[nf][ns][sp][month] * bm->BlackBook[nf][ns][sp][month][hist_id];
 					}
 					bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id] = tot_cash;
@@ -747,7 +757,7 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 						continue;
 					/* Initial marginal rent */
 					for(month=0; month<12; month++){
-						bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] += bm->MargProfit[nf][ns][sp][month] / (bm->FISHERYprms[nf][nvessel_id] + small);
+						bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] += bm->MargProfit[nf][ns][sp][month] / (bm->FISHERYprms[nf][nvessel_id] + small_num);
 					}
 					/* If single vessel fleet then rescale so some rent left from profit */
 					rent_scale = 1.0;
@@ -755,7 +765,7 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 						rent_scale = 0.9;
 
 					for(month=0; month<12; month++){
-						bm->MargRent[nf][ns][sp][month] = bm->MargProfit[nf][ns][sp][month] - rent_scale * bm->MargProfit[nf][ns][sp][month] / (bm->FISHERYprms[nf][nvessel_id] + small);
+						bm->MargRent[nf][ns][sp][month] = bm->MargProfit[nf][ns][sp][month] - rent_scale * bm->MargProfit[nf][ns][sp][month] / (bm->FISHERYprms[nf][nvessel_id] + small_num);
 
 						//fprintf(llogfp,"Time: %e, %s (%d) %s, mth: %d, MargProfit: %e, rent_scale: %e, nvessel: %e\n",
 						//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], month, bm->MargProfit[nf][ns][sp][month], rent_scale, bm->FISHERYprms[nf][nvessel_id]);
