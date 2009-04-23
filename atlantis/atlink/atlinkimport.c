@@ -120,6 +120,7 @@ void UnpackArrays(MSEBoxModel *bm)
 	return;
 }
 
+
 /************************************************************************************
 Routine where Atlantis calls EwE and gets state variables from EwE
 */
@@ -154,7 +155,7 @@ int GetArrays(MSEBoxModel *bm)
 		}
 	}
 
-	UnpackArray(bm);
+	UnpackArrays(bm);
 
 	if(ans < bm->eweLinkModule->convertPRMS.ingroup)
 		return 0;

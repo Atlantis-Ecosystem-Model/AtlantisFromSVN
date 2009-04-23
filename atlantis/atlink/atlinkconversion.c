@@ -10,7 +10,8 @@
 				structure for passing to EwE model via link server message
     Note:
 
-    Revisions:
+    Revisions:	02-02-2009 Beth Fulton
+    			Changed the variable called small to small_num.
 
 *************/
 #include <stdio.h>
