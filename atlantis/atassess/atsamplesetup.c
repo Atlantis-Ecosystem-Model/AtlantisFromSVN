@@ -27,6 +27,19 @@
 
 				19/1/2005 Added Microphytobenthos
 
+
+				02-02-2009 Bec Gorton
+				Added code to free up the bm->rand and bm->tassPatchy arrays.
+				Also added some code to check that the numsamples will be greater than one.
+				If not the code will quit with an error message.
+				This check is currently commented out for debugging purposes as its often
+				useful to run short models.
+
+				14-04-2009 Bec Gorton
+				Changed the code that allocated the CPUETrend array. If pseudo_assess is true
+				then space is allocated for each year of the model run regardless of the
+				tassessstart value.
+				
 				22-04-2009 Bec Gorton
 				Added the atassesssModule code. This structure is used to contain the
 				assessment arrays and state data.
@@ -307,10 +320,14 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     max_lngth = (FPTYPE **)alloc2d(3,bm->nfzones+1);
 
     /* Stock assessment arrays */
-    if (bm->tassessstart > bm->tstop)
+    if (bm->tassessstart > bm->tstop){
+    	if(bm->pseudo_assess == TRUE){
+    		nyr = (int)floor(ROUNDGUARD + ((bm->tstop - bm->tstart)/(86400.0 * 365.0) + 1.0));
+    	}else
         nyr = 1;
-    else
+    }else{
         nyr = (int)floor(ROUNDGUARD + ((bm->tstop - bm->tassessstart)/(86400.0 * 365.0) + 1.0));
+    }
 
     CPUEtrend = (FPTYPE **)alloc2d(nyr,bm->K_num_fished_sp);
 
@@ -413,9 +430,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
     bm->rand = (FPTYPE ***)alloc3d(numyears,nrand_id,bm->K_num_fished_sp);
 
-	printf("bm->K_num_fished_sp = %d\n", bm->K_num_fished_sp);
-
-    bm->tassPatchy = (FPTYPE **)alloc2d(2, numsamples + 1);
+	fprintf(llogfp,"numsamples: %d, stop: %e, start: %e, minfreq: %e, denom: %e\n", 		numsamples, bm->tstop, bm->tstart, bm->minfreq, bm->minfreq * 86400.0);
+	/* Numsamples +1 for time 0 and extra +1 for time after tstop (never executed but so don't trip nextij++) */
+    bm->tassPatchy = (FPTYPE **)d_alloc2d(2, numsamples + 2);
 
     if (bm->flagrandom == 1) {
         if (bm->flaggen == 1) {

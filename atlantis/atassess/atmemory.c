@@ -15,6 +15,15 @@
 
     Revisions:      8/8/2004 Created from southeast memory.c
 
+				 02-02-2009 Bec Gorton
+				 Added a checkMemory flag to check that an array is not NULL
+				 before it is freed. This was added to help find arrays that
+				 were being freed when they were NULL. Before the check was added
+				 a rather useless quit message was being generated that a 2 d array
+				 was being freed but it was NULL. Its better for the developer
+				 to get a core dump so they can work out what array is NULL. For normal
+				 users we do still want the nice quit message so the checks have been left in.
+
 **************************************************************/
 
 #include <stdio.h>
@@ -100,6 +109,7 @@ d_free5d(FPTYPE *****ppppp)
 	FPTYPE **pp;
 	FPTYPE *p;
 
+	if (checkMemory)
     if( ppppp == NULL )
 		quit("free5d: attempt to free NULL pointer\n");
 	/* extract pointer to main storage */
@@ -114,21 +124,25 @@ d_free5d(FPTYPE *****ppppp)
 	free((void *)ppppp);
 
 	/* free cube pointer space */
+	if (checkMemory)
 	if( pppp == NULL)
 		quit("free5d: attempt to free NULL pointer\n");
 	free((void *)pppp);
 
 	/* free plane pointer space */
+	if (checkMemory)
 	if( ppp == NULL )
 		quit("free5d: attempt to free NULL pointer\n");
 	free((void *)ppp);
 
 	/* free row storage */
+	if (checkMemory)
 	if( pp == NULL )
 		quit("free5d: attempt to free NULL pointer\n");
 	free((void *)pp);
 
 	/* free main storage */
+	if (checkMemory)
 	if( p == NULL )
 		quit("free5d: attempt to free NULL pointer\n");
 	free((void *)p);
