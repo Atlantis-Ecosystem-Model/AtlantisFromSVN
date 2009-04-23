@@ -16,6 +16,14 @@
 					20-01-2009 Bec Gorton
 					Added the age_structured_prey flag to the species parameters.
 
+					02-02-2009 Beth Fulton
+					Added the home range species parameters. Also added a new value called
+					must_have so that we can set check the species params that must be loaded.
+
+					03-02-2009 Bec Gorton
+					Simplified how the number of species parameters is set. This is all now set in the
+					atlantisboxmodel.h header file.
+
 *********************************************************************/
 
 /*  Open library routines */
@@ -130,6 +138,10 @@ SpeciesParamStruct speciesParamStructArray[91] = {
             {"Movement/MIN_DEPTH", min_depth_id, no_checking, -1.0},
             {"Movement/MAX_DEPTH", max_depth_id, no_checking, -1.0},            
 			{"FLAG_CHANNEL", flagchannel_id},
+			{"FLAG_MINDEPTH",				mindepth_id},
+			{"FLAG_MAXDEPTH",				maxdepth_id},
+			{"FLAG_HOMERANGE",				homerangerad_id},
+			{"FLAG_OVERLAP",				rangeoverlap_id}
 
 };
 
@@ -274,6 +286,7 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 			case min_move_temp_id:
 			case min_spawn_temp_id:
 			case max_spawn_temp_id:
+			case homerangerad_id
 			case AgeClassSize_id:
 			case Speed_id:
 			case E2_id:

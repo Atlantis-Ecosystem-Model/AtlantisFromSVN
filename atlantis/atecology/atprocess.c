@@ -63,6 +63,14 @@ ingroup atecology
 				Added the age_structure_prey species param. If this is true then the prey availability
 				value in the bm->pSPageeat array is used instead of the more generic pSPEat value.
 
+				02-02-2009 Beth Fulton
+				Changed the variable called small to small_num.
+
+				03-02-2009 Bec Gorton
+				Added additional debug statements to Eat and PrimaryProduction to
+				allow easy testing of the species parameters input code.
+				
+				
 				10-03-2009 Bec Gorton
 				Re-wrote the prey_avail function to make it more generic. This also changed the diagnostic output.
 
@@ -81,6 +89,12 @@ ingroup atecology
 				Changed Nutrient_lim to expect the box model so that we can get rid of the gen_nut_case parameter.
 				This was just set to bm->flagnut anyway.
 
+				06-04-2009 Beth Fulton
+
+				Changed irr_adapt_on case so actually get values < 1 as output
+				(appears bug inherited from original ERSEM code on this one)
+				
+				
 ******************************************************************************/
 
 /*  Open library routines */
@@ -185,12 +199,17 @@ FPTYPE Light_Lim(int light_case, FPTYPE amt_irr, FPTYPE KI_sp, FPTYPE opt_irr)
 		break;
 	//TODO: Ask beth.
 	case irr_adapt_on:
-		hI = min(amt_irr/(KI_sp*amt_irr/opt_irr), 1.0);
+		hI = min(amt_irr/(KI_sp+opt_irr), 1.0);
 		break;
 	default:
 		quit("No such light_case defined (%d) - value must be between 0 and 1 currently\n", light_case);
 		break;
 	}
+
+	/* Assume worrying about hours of daylight in the timestep,
+		if not prop_light_time setp = 1 when figuring out TimeODay()
+	*/
+	hI *= prop_daylight;
 
 	return(hI);
 }
@@ -697,7 +716,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 	associated nitrogen as ammonia. The fraction allocated to detritus is
 	denoted by FDG. In the model, only one size class of labile detritus is
 	used, and this sinks comparatively rapidly. However, the particulate
-	material produced by small phytoplankton and microzooplankton is very small,
+	material produced by small_num phytoplankton and microzooplankton is very small,
 	and should remain in the water column. To correct for this, a larger
 	fraction of the losses from microzooplankton are directly recycled as ammonia.
 	The other losses which occur from the grazer pool are due to mortality.
@@ -756,7 +775,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id], FunctGroupArray[sp_id].speciesParams[KF_id]);
 	FunctGroupArray[sp_id].invertProps->hN = hN_sp;
 
-	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].invertProps->SP_IRR);
+	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
+	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
 
 	/* Calculate resulting growth */
 	if(!macro_producer)
@@ -895,6 +915,16 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp, FPTYPE
     	}
     }
 
+	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", BDguild_id, BD, avail_BD);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", MBguild_id, MBsed, avail_MB);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", BCguild_id, BC, avail_BC);
+	    fprintf(llogfp, "Prey_Avail avail_BB = %e\n", *avail_BB);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", BOguild_id, BO, avail_BO);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", DLguild_id, DLsed, avail_DLsed * sDLscale);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", DRguild_id, DRsed, avail_DRsed * sDRscale);
+	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", DCguild_id, DCsed, avail_DCsed * sDCscale);
+	}
 	return;
 }
 /**************************************************************************//**
@@ -1214,7 +1244,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 
 			/* Total biomasses - was used to find new INVpopratio, that is now found below.
 			   These values still calculated here in case of future need */
-			maturebiomass = ad_sp + age_mature_adjustment + small;
+        maturebiomass = ad_sp + age_mature_adjustment + small_num;
 			newjuvbiomass = juv_sp + spawned_biomass - biomass_newly_mature;
 
 			/* Get absolute biomasses for updating cohort biomass ratios
@@ -1383,7 +1413,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 					new_jratio = FunctGroupArray[sp].INVpopratio[cohort][juv_id];
 					old_jratio = FunctGroupArray[sp].tempINVpopratio[cohort][oldj_id];
 					if(new_jratio != old_jratio){
-						ratio_scalar = (1.0 - new_jratio) / ((1.0 - old_jratio) + small);
+				ratio_scalar = (1.0 - new_jratio) / ((1.0 - old_jratio) + small_num);
 
 						for(chrt=0; chrt< FunctGroupArray[sp].numCohorts; chrt++){
 							if(chrt != cohort)
@@ -1394,7 +1424,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 					new_aratio = FunctGroupArray[sp].INVpopratio[cohort][adult_id];
 					old_aratio = FunctGroupArray[sp].tempINVpopratio[cohort][olda_id];
 					if(new_aratio != old_aratio){
-						ratio_scalar = (1.0 - new_aratio) / ((1.0 - old_aratio) + small);
+				ratio_scalar = (1.0 - new_aratio) / ((1.0 - old_aratio) + small_num);
 
 						for(chrt=0; chrt< FunctGroupArray[sp].numCohorts; chrt++){
 							if(chrt != cohort)
@@ -1452,9 +1482,10 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
+			bm->calcNstartPerPred[sp][hist_id] = bm->calcNstartPerPred[sp][expect_id];
 			bm->calcMnum[sp][expect_id] = 0;
 			bm->calcFnum[sp][expect_id] = 0;
-			FunctGroupArray[sp].speciesParams[calcupdate_date_id] = bm->dayt;
+			bm->SP_prms[sp][calcupdate_date_id] = bm->dayt;
 
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
 				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
@@ -1480,8 +1511,10 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 			bm->calcNstart[sp][expect_id] = biomass;
+			bm->calcNstartPerPred[sp][expect_id] = biomass;
 		}
 	}
+
 	return;
 }
 
@@ -1662,6 +1695,11 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
    			guild ,cohort, maxdeep, totaldeep, nz, tracerValue, divideValue, multValue);
     }
 
+    if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(llogfp, "updateCatch parameters: sp_id = %d, cohort = %d, maxdeep = %d, totaldeep = %d, nz = %d, tracerValue = %.20e, divideValue = %.20e, multValue = %.20e\n",
+			guild ,cohort, maxdeep, totaldeep, nz, tracerValue, divideValue, multValue);
+	}
+
     if(flag_sp && ((tracerValue > bm->min_pool) || flagimposecatch)){
         Fishing_And_Bycatch(bm, llogfp, guild, cohort, tracerValue, 0.0, 1.0, bm->FishingResults,
             &dummy, &tracertoDL, maxdeep, totaldeep, nz);
@@ -1692,6 +1730,9 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
 
 }
 
+	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(llogfp, "updateCatch outcomes: sp_id = %d, cohort = %d, FunctGroupArray[guild].processProps[cohort].dead = %.20e\n", guild, cohort, FunctGroupArray[guild].processProps[cohort].dead);
+	}
 
 void setFStat(MSEBoxModel *bm, FPTYPE *FstatPool, int fgIndex)
 {

@@ -44,6 +44,14 @@
 			  initDietCheckFile and writeDietCheck. OutputDietCheck is called from Check_Gape when the
 			  bm->dietCheckFlag is true.
 
+				02-02-2009 Beth Fulton
+				Changed the writeMortPerPred function to take the log file.
+
+			03-04-2009 Bec Gorton
+			Added a debug state check around the debugging code that prints out the BSSslope
+			 values to the log file in TotalAbundance.
+				
+				
 			  19-03-2009 Bec Gorton
 			  Got rid of the cover2guild array. The coverTracer is now checked.
 			  Added the calculateBoxBiomass function to calculate the biomass of each group

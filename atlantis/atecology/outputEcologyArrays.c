@@ -73,6 +73,31 @@ void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 	}
 }
 
+
+void outputspPreyEatValues(MSEBoxModel *bm, FILE *fp, int vertGuild, int b, int guild, int preyID)
+{
+	int ageGuild;
+
+	if(preyID == -1)
+		ageGuild = Not_age_specific_id;
+	else
+		ageGuild = spAGE_PREYid[preyID];
+
+	if(vertGuild < bm->K_num_vert_sp && guild >= bm->K_num_vert_sp && ageGuild != Not_age_specific_id)
+	{
+		fprintf(fp, "bm->pSPageeat %d %d %d %.15e\n", vertGuild, b, guild, bm->pSPageeat[vertGuild][b][ageGuild]);
+//		printf("ageGuild = %d\n", ageGuild);
+//		printf("preyID = %d\n", preyID);
+//		printf("guild = %d\n", guild);
+//
+//		quit("");
+	}
+	else
+	{
+		fprintf(fp, "bm->pSPageeat %d %d %d %.15e\n", vertGuild, b, guild, 0.0);
+	}
+
+}
 void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 {
 	//int speciesIndex, i;

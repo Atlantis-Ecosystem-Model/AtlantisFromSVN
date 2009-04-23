@@ -12,6 +12,14 @@
 		5/12/2008 Beth Fulton
 			Tried to bring the flux printouts into line with the new FunctGroupArray usage and loops
 
+		02-02-2009 Beth Fulton
+		Changed all use of wc_id, sed_id and epi_id to WC, SED and EPIFAUNA.
+		Changed the MaxFluxCheck and PrintFlux functions to no longer expect the NETflux, Sedflux and epiflux arrays
+		and to use the bm->atEcologyModule tracer arrays instead.
+
+		03-02-2009 Bec Gorton
+		Changed the age structured biomass tracer output to show the adult and juv tracer values.
+		
 ******************************************************************************/
 
 /*  Open library routines */
@@ -24,18 +32,17 @@
 #include "atlog.h"
 #include "atecology.h"
 
+
 /**************************************************************************//**
  *	\brief Flux checking routines
  *
  *	Routine to check for largest flux
  *	- FIX need to update this so it really works
  *****************************************************************************/
-void MaxFluxCheck(MSEBoxModel *bm, FPTYPE *NETFLUX, FPTYPE *sedNETFLUX, FPTYPE *epiNETFLUX, int callerid,
-		 int *fluxsp, int *fluxid, int *fluxpool, int *fluxn)
+void MaxFluxCheck(MSEBoxModel *bm, double ***spSPinfo, int callerid, int *fluxsp, int *fluxid, int *fluxpool, int *fluxn, FILE *llogfp)
 {
-
 	int ans = 0, fluxnum = 0, fcnum = 0, flux_sp = 0, flagsp = 0;
-	FPTYPE maxflux = -MAXDOUBLE, valcheck = 0;
+	double maxflux = -MAXDOUBLE, valcheck = 0;
 	int fgIndex, n;
 
 	ans = -1;
@@ -43,20 +50,21 @@ void MaxFluxCheck(MSEBoxModel *bm, FPTYPE *NETFLUX, FPTYPE *sedNETFLUX, FPTYPE *
 	fcnum = 0;
 
 	switch(callerid){
-	case wc_id:		/* Watercolumn box */
+	case WC:		/* Watercolumn box */
 
 		/* Check to see if ecological group responsible for maxflux */
 		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
+			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
 			if(flagsp && FunctGroupArray[fgIndex].habitatCoeffs[WC] > 0){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-                			if(fabs(NETFLUX[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
+							valcheck = (FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])*VERTinfo[fgIndex][n][DEN_id] / bm->cell_vol;
+                			if(fabs(valcheck) > maxflux) {
 								ans = FunctGroupArray[fgIndex].totNTracers[n];
-								maxflux = NETFLUX[FunctGroupArray[fgIndex].totNTracers[n]];
+								maxflux = valcheck;
 								flux_sp = fgIndex;
-								fluxnum = wc_id;
+								fluxnum = WC;
 								fcnum = n;
 							}
 							valcheck = (FunctGroupArray[fgIndex].processProps[n].dead + bm->VERT_PREYeaten[fgIndex][n])*(VERTinfo[fgIndex][n][SN_id] + VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol;
@@ -79,49 +87,49 @@ void MaxFluxCheck(MSEBoxModel *bm, FPTYPE *NETFLUX, FPTYPE *sedNETFLUX, FPTYPE *
 						break;
 					case AGE_STRUCTURED_BIOMASS:
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-                			if(fabs(NETFLUX[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
+                			if(fabs(bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
 								ans = FunctGroupArray[fgIndex].totNTracers[n];
-								maxflux = NETFLUX[FunctGroupArray[fgIndex].totNTracers[n]];
+								maxflux = bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[n]];
 								flux_sp = fgIndex;
-								fluxnum = wc_id;
+								fluxnum = WC;
 								fcnum = n;
 							}
 						}
 						break;
 					case BIOMASS:
-						if(fabs(NETFLUX[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
+						if(fabs(bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
 							ans = FunctGroupArray[fgIndex].totNTracers[0];
-							maxflux = NETFLUX[FunctGroupArray[fgIndex].totNTracers[0]];
+							maxflux = bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[0]];
 							flux_sp = fgIndex;
-							fluxnum = wc_id;
+							fluxnum = WC;
 						}
 						break;
 				}
 			}
 		}
 		/* If it wasn't one of those then it'll be a nutrient - base it on N, but may need to include Si */
-		if(fabs(NETFLUX[NH3_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->tracerFlux[NH3_i]) > maxflux) {
 			ans = NH3_i;
-			maxflux = NETFLUX[NH3_i];
-			fluxnum = wc_id;
+			maxflux = bm->atEcologyModule->tracerFlux[NH3_i];
+			fluxnum = WC;
 			flux_sp = bm->K_num_tot_sp;
 		}
-		if(fabs(NETFLUX[NO3_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->tracerFlux[NO3_i]) > maxflux) {
 			ans = NO3_i;
-			maxflux = NETFLUX[NO3_i];
+			maxflux = bm->atEcologyModule->tracerFlux[NO3_i];
 			flux_sp = bm->K_num_tot_sp;
 		}
-		if(fabs(NETFLUX[DON_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->tracerFlux[DON_i]) > maxflux) {
 			ans = DON_i;
-			maxflux = NETFLUX[DON_i];
+			maxflux = bm->atEcologyModule->tracerFlux[DON_i];
 			flux_sp = bm->K_num_tot_sp;
 		}
 		break;
-	case sed_id:		/* Sediment box */
+	case SED:		/* Sediment box */
 
 		/* Check to see if ecological group responsible for maxflux */
 		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
+			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
 			if(flagsp && FunctGroupArray[fgIndex].habitatCoeffs[SED] > 0){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
@@ -129,50 +137,50 @@ void MaxFluxCheck(MSEBoxModel *bm, FPTYPE *NETFLUX, FPTYPE *sedNETFLUX, FPTYPE *
 						break;
 					case AGE_STRUCTURED_BIOMASS:
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-                			if(fabs(sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
+                			if(fabs(bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
 								ans = FunctGroupArray[fgIndex].totNTracers[n];
-								maxflux = sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[n]];
+								maxflux = bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[n]];
 								flux_sp = fgIndex;
-								fluxnum = sed_id;
+								fluxnum = SED;
 								fcnum = n;
 							}
 						}
 						break;
 					case BIOMASS:
-						if(fabs(sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
+						if(fabs(bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
 							ans = FunctGroupArray[fgIndex].totNTracers[0];
-							maxflux = sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[0]];
+							maxflux = bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[0]];
 							flux_sp = fgIndex;
-							fluxnum = sed_id;
+							fluxnum = SED;
 						}
 						break;
 				}
 			}
 		}
 		/* If it wasn't one of those then it'll be a nutrient - base it on N, but may need to include Si  */
-		if(fabs(sedNETFLUX[NH3_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->sedFlux[NH3_i]) > maxflux) {
 			ans = NH3_i;
-			maxflux = sedNETFLUX[NH3_i];
-			fluxnum = sed_id;
+			maxflux = bm->atEcologyModule->sedFlux[NH3_i];
+			fluxnum = SED;
 			flux_sp = bm->K_num_tot_sp;
 		}
-		if(fabs(sedNETFLUX[NO3_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->sedFlux[NO3_i]) > maxflux) {
 			ans = NO3_i;
-			maxflux = sedNETFLUX[NO3_i];
-			fluxnum = sed_id;
+			maxflux = bm->atEcologyModule->sedFlux[NO3_i];
+			fluxnum = SED;
 			flux_sp = bm->K_num_tot_sp;
 		}
-		if(fabs(sedNETFLUX[DON_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->sedFlux[DON_i]) > maxflux) {
 			ans = DON_i;
-			maxflux = sedNETFLUX[DON_i];
-			fluxnum = sed_id;
+			maxflux = bm->atEcologyModule->sedFlux[DON_i];
+			fluxnum = SED;
 			flux_sp = bm->K_num_tot_sp;
 		}
 		break;
-	case epi_id:		/* Epibenthic box */
+	case EPIFAUNA:		/* Epibenthic box */
 
 		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
+			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
 			if(flagsp){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
@@ -181,14 +189,15 @@ void MaxFluxCheck(MSEBoxModel *bm, FPTYPE *NETFLUX, FPTYPE *sedNETFLUX, FPTYPE *
 						} else if(flagsp && FunctGroupArray[fgIndex].habitatCoeffs[SED] > 0){
 							quit("Currently no age structured groups allowed inside the sediments (at least in maxflux) - if this is allowed now recode this fluxcheck\n");
 						} else {
-                			if(fabs(NETFLUX[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
-								ans = FunctGroupArray[fgIndex].totNTracers[0];
-								maxflux = NETFLUX[FunctGroupArray[fgIndex].totNTracers[0]];
-								flux_sp = fgIndex;
-								fluxnum = epi_id;
-								fcnum = 0;
-							}
-							for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
+                			for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
+								valcheck = (FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])*VERTinfo[fgIndex][n][DEN_id] / bm->cell_vol;
+								if(fabs(valcheck) > maxflux) {
+									ans = FunctGroupArray[fgIndex].totNTracers[0];
+									maxflux = valcheck;
+									flux_sp = fgIndex;
+									fluxnum = WC;
+									fcnum = 0;
+								}
 								valcheck = (FunctGroupArray[fgIndex].processProps[n].dead + bm->VERT_PREYeaten[fgIndex][n])*(VERTinfo[fgIndex][n][SN_id] + VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol;
 								if(fabs(valcheck) > maxflux) {
 									ans = -fgIndex;
@@ -211,24 +220,24 @@ void MaxFluxCheck(MSEBoxModel *bm, FPTYPE *NETFLUX, FPTYPE *sedNETFLUX, FPTYPE *
 					case AGE_STRUCTURED_BIOMASS:
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
 							if(FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0){
-								if(fabs(epiNETFLUX[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
+								if(fabs(bm->atEcologyModule->epiFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
 									ans = FunctGroupArray[fgIndex].totNTracers[n];
-									maxflux = epiNETFLUX[FunctGroupArray[fgIndex].totNTracers[n]];
+									maxflux = bm->atEcologyModule->epiFlux[FunctGroupArray[fgIndex].totNTracers[n]];
 									flux_sp = fgIndex;
-									fluxnum = epi_id;
+									fluxnum = EPIFAUNA;
 								}
 							} else {
-                				if(fabs(NETFLUX[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
+                				if(fabs(bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
 									ans = FunctGroupArray[fgIndex].totNTracers[n];
-									maxflux = NETFLUX[FunctGroupArray[fgIndex].totNTracers[n]];
-									fluxnum = epi_id;
+									maxflux = bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[n]];
+									fluxnum = WC;
 									flux_sp = fgIndex;
 									fcnum = n;
 								}
-                				if(fabs(sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
+                				if(fabs(bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
 									ans = FunctGroupArray[fgIndex].totNTracers[n];
-									maxflux = sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[n]];
-									fluxnum = epi_id;
+									maxflux = bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[n]];
+									fluxnum = SED;
 									flux_sp = fgIndex;
 									fcnum = n;
 								}
@@ -237,23 +246,23 @@ void MaxFluxCheck(MSEBoxModel *bm, FPTYPE *NETFLUX, FPTYPE *sedNETFLUX, FPTYPE *
 						break;
 					case BIOMASS:
 						if(FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0){
-							if(fabs(epiNETFLUX[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
+							if(fabs(bm->atEcologyModule->epiFlux[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
 								ans = FunctGroupArray[fgIndex].totNTracers[0];
-								maxflux = epiNETFLUX[FunctGroupArray[fgIndex].totNTracers[0]];
+								maxflux = bm->atEcologyModule->epiFlux[FunctGroupArray[fgIndex].totNTracers[0]];
 								flux_sp = fgIndex;
-								fluxnum = epi_id;
+								fluxnum = EPIFAUNA;
 							}
 						} else {
-							if(fabs(NETFLUX[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
+							if(fabs(bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
 								ans = FunctGroupArray[fgIndex].totNTracers[0];
-								maxflux = NETFLUX[FunctGroupArray[fgIndex].totNTracers[0]];
-								fluxnum = epi_id;
+								maxflux = bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[0]];
+								fluxnum = WC;
 								flux_sp = fgIndex;
 							}
-							if(fabs(sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
+							if(fabs(bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
 								ans = FunctGroupArray[fgIndex].totNTracers[0];
-								maxflux = sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[0]];
-								fluxnum = epi_id;
+								maxflux = bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[0]];
+								fluxnum = SED;
 								flux_sp = fgIndex;
 							}
 						}
@@ -261,41 +270,42 @@ void MaxFluxCheck(MSEBoxModel *bm, FPTYPE *NETFLUX, FPTYPE *sedNETFLUX, FPTYPE *
 				}
 			}
 		}
+
 		/* If it wasn't one of those then it'll be a nutrient - base it on N, but may need to include Si */
-		if(fabs(NETFLUX[NH3_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->tracerFlux[NH3_i]) > maxflux) {
 			ans = NH3_i;
-			maxflux = NETFLUX[NH3_i];
-			fluxnum = epi_id;
+			maxflux = bm->atEcologyModule->tracerFlux[NH3_i];
+			fluxnum = WC;
 			flux_sp = bm->K_num_tot_sp;
 		}
-		if(fabs(NETFLUX[NO3_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->tracerFlux[NO3_i]) > maxflux) {
 			ans = NO3_i;
-			maxflux = NETFLUX[NO3_i];
-			fluxnum = epi_id;
+			maxflux = bm->atEcologyModule->tracerFlux[NO3_i];
+			fluxnum = WC;
 			flux_sp = bm->K_num_tot_sp;
 		}
-		if(fabs(NETFLUX[DON_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->tracerFlux[DON_i]) > maxflux) {
 			ans = DON_i;
-			maxflux = NETFLUX[DON_i];
-			fluxnum = epi_id;
+			maxflux = bm->atEcologyModule->tracerFlux[DON_i];
+			fluxnum = WC;
 			flux_sp = bm->K_num_tot_sp;
 		}
-		if(fabs(sedNETFLUX[NH3_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->sedFlux[NH3_i]) > maxflux) {
 			ans = NH3_i;
-			maxflux = sedNETFLUX[NH3_i];
-			fluxnum = epi_id;
+			maxflux = bm->atEcologyModule->sedFlux[NH3_i];
+			fluxnum = SED;
 			flux_sp = bm->K_num_tot_sp;
 		}
-		if(fabs(sedNETFLUX[NO3_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->sedFlux[NO3_i]) > maxflux) {
 			ans = NO3_i;
-			maxflux = sedNETFLUX[NO3_i];
-			fluxnum = epi_id;
+			maxflux = bm->atEcologyModule->sedFlux[NO3_i];
+			fluxnum = SED;
 			flux_sp = bm->K_num_tot_sp;
 		}
-		if(fabs(sedNETFLUX[DON_i]) > maxflux) {
+		if(fabs(bm->atEcologyModule->sedFlux[DON_i]) > maxflux) {
 			ans = DON_i;
-			maxflux = sedNETFLUX[DON_i];
-			fluxnum = epi_id;
+			maxflux = bm->atEcologyModule->sedFlux[DON_i];
+			fluxnum = SED;
 			flux_sp = bm->K_num_tot_sp;
 		}
 		break;
@@ -399,39 +409,38 @@ void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
 	return;
 }
 
+
 /**************************************************************************//**
  * \brief Routine to print out fluxes to log file
  *
  *****************************************************************************/
-void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLUX,
-			   FPTYPE *epiNETFLUX, int qnancheck_id, FPTYPE wcFlux, FPTYPE wcFlux1,
-			   FPTYPE wcFlux2, FPTYPE wcFlux3, FPTYPE wcFlux4, FPTYPE smFlux, FPTYPE epiFlux,
-			   FPTYPE TotFlux, FPTYPE FishingFlux, FILE *llogfp)
+void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_id, double wcFlux, double wcFlux1,
+			   double wcFlux2, double wcFlux3, double wcFlux4, double smFlux, double epiFlux,
+			   double TotFlux, double FishingFlux, FILE *llogfp)
 {
 	int n = 0;
 	int fgIndex;
 	int flagsp;
 	int vert_note = 0;
-    int index;
 
 	switch(level_id){
-	case wc_id:
+	case WC:
 		fprintf(llogfp,"\n");
 		fprintf(llogfp,"day: %.6e, box: %d, layer: %d\n", bm->dayt, bm->current_box, bm->current_layer);
 
 		for(fgIndex = bm->K_num_tot_sp-1; fgIndex > -1; fgIndex--){
-			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
+			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
 			if(flagsp && FunctGroupArray[fgIndex].habitatCoeffs[WC] > 0){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
 						if(it_count == 1){
 							for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-								fprintf(llogfp,"%s-%d growth flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, (FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])*VERTinfo[fgIndex][n][DEN_id] / bm->cell_vol);
+								fprintf(llogfp,"%s-%d growth flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, (FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])*spSPinfo[fgIndex][n][DEN_id] / bm->cell_vol);
 								fprintf(llogfp,"%s-%d mortality flux: %.20e (eaten: %.20e)\n", FunctGroupArray[fgIndex].fullName, n,
-									(FunctGroupArray[fgIndex].processProps[n].dead + bm->VERT_PREYeaten[fgIndex][n])*(VERTinfo[fgIndex][n][SN_id] + VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol,
-									bm->VERT_PREYeaten[fgIndex][n]*(VERTinfo[fgIndex][n][SN_id] + VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol);
+									(FunctGroupArray[fgIndex].processProps[n].dead + bm->VERT_PREYeaten[fgIndex][n])*(spSPinfo[fgIndex][n][SN_id] + spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol,
+									bm->VERT_PREYeaten[fgIndex][n]*(spSPinfo[fgIndex][n][SN_id] + spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol);
 
-								fprintf(llogfp,"%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, NETFLUX[FunctGroupArray[fgIndex].NumsTracers[n]]);
+								fprintf(llogfp,"%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
 
 							}
 						} else {
@@ -441,23 +450,19 @@ void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLU
 					case AGE_STRUCTURED_BIOMASS:
 
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-							fprintf(llogfp,"%s-%d (%s-%d) N flux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, NETFLUX[FunctGroupArray[fgIndex].totNTracers[n]]);
+							fprintf(llogfp,"%s-%d (%s-%d) N flux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
  						}
-
 						break;
 					case BIOMASS:
-						fprintf(llogfp,"%s (%s) N flux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], NETFLUX[FunctGroupArray[fgIndex].totNTracers[0]]);
+						fprintf(llogfp,"%s (%s) N flux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 						break;
 				}
 			}
 		}
+		
         for(index = 0; index < bm->K_num_physiochem; index++){
             fprintf(llogfp,"%s N flux: %.20e\n", PhysioChemArray[index].name,  NETFLUX[*PhysioChemArray[index].tracerIndex]);
         }
-//		fprintf(llogfp,"Ammonium N flux: %.6e\n", NETFLUX[NH3_i]);
-//		fprintf(llogfp,"Nitrate N flux: %.6e\n", NETFLUX[NO3_i]);
-//		fprintf(llogfp,"DON flux: %.6e\n", NETFLUX[DON_i]);
-
 		if(qnancheck_id == qnancheck){
 			fprintf(llogfp,"Got an QNAN result box: %d, layer: %d, on day: %.6e, wcFlux: %.6e (wcFlux1: %.6e, wcFlux2: %.6e, wcFlux3: %.6e, wcFishing: %.6e)\n",
 				bm->current_box, bm->current_layer, bm->dayt, wcFlux, wcFlux1, wcFlux2, wcFlux3, FishingFlux);
@@ -470,42 +475,38 @@ void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLU
 		}
 		fprintf(llogfp,"where wcFlux1 is nutrients and small plankton, wcFlux2 is vertebrates and wcFlux3 is large zooplankton, cephalopods and prawns\n");
 		break;
-	case sed_id:
+	case SED:
 
 		fprintf(llogfp,"\n");
 		fprintf(llogfp,"day: %.6e, box: %d\n", bm->dayt, bm->current_box);
 
 		for(fgIndex = bm->K_num_tot_sp-1; fgIndex > -1; fgIndex--){
-			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
+			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
 			if(flagsp && FunctGroupArray[fgIndex].habitatCoeffs[SED] > 0){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
 						/* Nothing to do here as yet */
 						break;
 					case AGE_STRUCTURED_BIOMASS:
-
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-							fprintf(llogfp,"sed%s-%d (%s-%d) N sedflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[n]]);
+							fprintf(llogfp,"sed%s-%d (%s-%d) N sedflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
  						}
-
+						printf(llogfp,"WARNING: Could be any of the %d cohorts doing this\n",FunctGroupArray[fgIndex].numCohorts);
 						break;
 					case BIOMASS:
-						fprintf(llogfp,"sed%s (%s) N sedflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[0]]);
+						fprintf(llogfp,"sed%s (%s) N sedflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 						break;
 				}
 			}
 		}
 
+		
         for(index = 0; index < bm->K_num_physiochem; index++){
             fprintf(llogfp,"%s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name,  sedNETFLUX[*PhysioChemArray[index].tracerIndex], PhysioChemArray[index].name, sedNETFLUX[*PhysioChemArray[index].tracerIndex]*sporosity);
         }
         
-//		fprintf(llogfp,"Ammonium N sedflux: %.20e, NH*spor: %.20e\n", sedNETFLUX[NH3_i], sedNETFLUX[NH3_i]*sporosity);
-//		fprintf(llogfp,"Nitrate N sedflux: %.20e, NO*spor: %.20e\n", sedNETFLUX[NO3_i], sedNETFLUX[NO3_i]*sporosity);
-//		fprintf(llogfp,"DON sedflux: %.20e, DON*spor: %.20e\n", sedNETFLUX[DON_i], sedNETFLUX[DON_i]*sporosity);
 		fprintf(llogfp,"sporosity: %.20e\n", sporosity);
-		fprintf(llogfp,"Denitrification flux: %.20e\n", sedNETFLUX[Denitrification_i]);
-		//fprintf(llogfp,"Silicon sedflux: %.20e\n", sedNETFLUX[Det_Si_i]);
+		fprintf(llogfp,"Denitrification flux: %.20e\n", bm->atEcologyModule->sedFlux[Denitrification_i]);
 
 		if(qnancheck_id == qnancheck){
 			fprintf(llogfp,"Got an QNAN result box: %d, layer: %d on day: %.6e, smflux: %.6e\n",
@@ -518,23 +519,24 @@ void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLU
 				bm->current_box, bm->current_layer, bm->dayt, smFlux);
 		}
 		break;
-	case epi_id:
+	case EPIFAUNA:
 		fprintf(llogfp,"\n");
 		fprintf(llogfp,"day: %.6e, box: %d\n", bm->dayt, bm->current_box);
 
 		for(fgIndex = bm->K_num_tot_sp-1; fgIndex > -1; fgIndex--){
-			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
+			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
 			if(flagsp && FunctGroupArray[fgIndex].habitatCoeffs[WC] > 0){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
+
 						if(it_count == 1){
 							for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-								fprintf(llogfp,"%s-%d growth epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, (FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])*VERTinfo[fgIndex][n][DEN_id] / bm->cell_vol);
+								fprintf(llogfp,"%s-%d growth epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, (FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])*spSPinfo[fgIndex][n][DEN_id] / bm->cell_vol);
 								fprintf(llogfp,"%s-%d mortality epiflux: %.20e (eaten: %.20e)\n", FunctGroupArray[fgIndex].fullName, n,
-									(FunctGroupArray[fgIndex].processProps[n].dead + bm->VERT_PREYeaten[fgIndex][n])*(VERTinfo[fgIndex][n][SN_id] + VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol,
-									bm->VERT_PREYeaten[fgIndex][n]*(VERTinfo[fgIndex][n][SN_id] + VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol);
+									(FunctGroupArray[fgIndex].processProps[n].dead + bm->VERT_PREYeaten[fgIndex][n])*(spSPinfo[fgIndex][n][SN_id] + spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol,
+									bm->VERT_PREYeaten[fgIndex][n]*(spSPinfo[fgIndex][n][SN_id] + spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol);
 
-								fprintf(llogfp,"%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, NETFLUX[FunctGroupArray[fgIndex].NumsTracers[n]]);
+								fprintf(llogfp,"%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
 
 							}
 						} else {
@@ -542,14 +544,14 @@ void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLU
 						}
 						break;
 					case AGE_STRUCTURED_BIOMASS:
-
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-							fprintf(llogfp,"%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, NETFLUX[FunctGroupArray[fgIndex].totNTracers[n]]);
+							fprintf(llogfp,"%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
  						}
 
 						break;
 					case BIOMASS:
-						fprintf(llogfp,"%s (%s) N epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], NETFLUX[FunctGroupArray[fgIndex].totNTracers[0]]);
+
+						fprintf(llogfp,"%s (%s) N epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 						break;
 				}
 			} else if(FunctGroupArray[fgIndex].habitatCoeffs[SED] > 0){
@@ -558,13 +560,14 @@ void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLU
 						/* Nothing to do here as yet */
 						break;
 					case AGE_STRUCTURED_BIOMASS:
-
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-							fprintf(llogfp,"sed%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[n]]);
+							fprintf(llogfp,"sed%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
  						}
+
 						break;
 					case BIOMASS:
-						fprintf(llogfp,"sed%s (%s) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], sedNETFLUX[FunctGroupArray[fgIndex].totNTracers[0]]);
+
+						fprintf(llogfp,"sed%s (%s) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 						break;
 				}
 			} else if(FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0){
@@ -575,17 +578,17 @@ void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLU
 						break;
 					case AGE_STRUCTURED_BIOMASS:
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-							fprintf(llogfp,"sed%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, epiNETFLUX[FunctGroupArray[fgIndex].totNTracers[n]]);
+							fprintf(llogfp,"sed%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, bm->atEcologyModule->epiFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
  						}
 						break;
 					case BIOMASS:
-						fprintf(llogfp,"sed%s (%s) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], epiNETFLUX[FunctGroupArray[fgIndex].totNTracers[0]]);
+						fprintf(llogfp,"sed%s (%s) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], bm->atEcologyModule->epiFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 						break;
 				}
 			}
 		}
-
-        for(index = 0; index < bm->K_num_physiochem; index++){
+		
+		 for(index = 0; index < bm->K_num_physiochem; index++){
             fprintf(llogfp,"epi %s N flux: %.20e\n", PhysioChemArray[index].name,  NETFLUX[*PhysioChemArray[index].tracerIndex]);
         }
         
@@ -593,8 +596,6 @@ void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLU
             fprintf(llogfp,"epi %s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name,  sedNETFLUX[*PhysioChemArray[index].tracerIndex], PhysioChemArray[index].name, sedNETFLUX[*PhysioChemArray[index].tracerIndex]*sporosity);
         }
         
-		//fprintf(llogfp,"Silicon sedflux: %.20e\n", bm->atEcologyModule->sedFlux[Det_Si_i]);
-		//fprintf(llogfp,"Silicon wcflux: %.20e\n", bm->atEcologyModule->tracerFlux[Det_Si_i]);
 
 		if(vert_note){
 			fprintf(llogfp,"Imbalance did not include vertebrates in this case\n");
@@ -623,6 +624,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLU
 
 	return;
 }
+
 /**
  *  Print the GRAZEInfo values for diagnostic purposes.
  *

@@ -150,6 +150,9 @@
 				Changed bm->targetspbiom to store values for each species - then we just check the isImpacted flag
 				for each functional group.
 
+				30-01-2009 Bec Gorton
+				Added a check on Schange_max_num value before freeing the SChange array.
+				
 				20-01-2009 Bec Gorton
 				Added the age_structure_prey species param. If this is true then the prey availability
 				value in the bm->pSPageeat array is used instead of the more generic pSPEat value.
@@ -171,6 +174,9 @@
 				vl, ht, KN, KS, KF, KI_T15, KI, KLYS, SP_IRR, mD, mO, mS, KDEP. KO2, KO2LIM, max, low, thresh
 				and sat.
 
+				02-20-2009 Beth Fulton
+				Added the new HomeRange code. Also change the small variable to be called small_num.
+				
 				19-03-2009 Bec Gorton
 				Got rid of the cover2guild array - the coverTrace values in the FunctGroupArray is now used.
 				Got rid of the epiPREYid and epiSPnid2guild arrays. We can now just use the habitat type to pick
@@ -178,6 +184,14 @@
 				Removed MOVEid - no longer used.
 				Removed InvertMOVEID - just use the tracer values in the FunctGroupArray.
 
+				06-04-2009 Bec Gorton
+				Added code to free up the homerange data structures at the end of the model run.
+				
+				14-04-2009 Bec Gorton
+				Added code to check that the projection has been set in the bgm file is the
+				lim_sun_flag is set to true. If there is no projection in the bgm file
+				then the model will quit with an error message.
+				
                 16-04-2009 Bec Gorton
                 Moved the mS_SG_T15 and mS_MA_T15 values into the species params array.
 
@@ -299,7 +313,17 @@ void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr);
 void SetupInvade(MSEBoxModel *bm);
 void setupPreyAvail(MSEBoxModel *bm, FILE *llogfp);
 int readStockParameters(MSEBoxModel *bm, char *filename);
+void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp);
+void FreeHomeRangeStructures(MSEBoxModel *bm, FILE *llogfp);
 
+
+void setpSPVERTeat(MSEBoxModel *bm,int guild, int prey, double *array)
+{
+	bm->pSPVERTeat[guild][prey][0][0] = array[prey];
+	bm->pSPVERTeat[guild][prey][0][1] = array[prey];
+	bm->pSPVERTeat[guild][prey][1][0] = array[prey];
+	bm->pSPVERTeat[guild][prey][1][1] = array[prey];
+}
 /********************************************************************//**
 Initialisation.
 
@@ -730,6 +754,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 		}
+				}
+			}
+		}
 	}
 
 
@@ -963,6 +990,21 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->coveramt[FLATcover_id][b] = bm->boxes[b].flat;
 		bm->coveramt[SOFTcover_id][b] = bm->boxes[b].soft;
 		bm->coveramt[CANYONcover_id][b] = bm->boxes[b].canyon;
+
+		/* Also initialise light per box - set to 1.0 in case don't want changing daylengths
+		  (so in that case then it has no impact on light limitation calculations)
+		*/
+		bm->boxes[b].prop_light_time = 1.0;
+	}
+
+	/*
+	 * Error trapping on daylight hours flag
+	 */
+	if(bm->lim_sun_hours){
+		//Check_Projection(); - if no projection quit
+		if(bm->projection == NULL)		{
+			quit("ERROR: If you have the lim_sun_hours flag set to true (1) your bgm box model file must have a projection.\n The projection format shoudl be like: \nprojection proj=alb, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000\n");
+		}
 	}
 
 	/* Identify recruitment environmental forcing time series ids for each vertebrate group */
@@ -998,7 +1040,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	predayt = -2.0;
+	bm->predayt = -2.0;
 	bm->DofW = 6;		/* So that newweek flag tripped for first step of run */
 
 	/*** Set up Invading species arrays and index ***/
@@ -1006,6 +1048,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Set up the prey availability array for use in eat */
 	setupPreyAvail(bm, llogfp);
+
+	/*** Set up any home ranges ***/
+	SetupHomeRanges(bm, llogfp);
 
 	// Free up the tag structure array.
 	free(EcologyParamStructArray);
@@ -1015,9 +1060,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	//system(biologyfile);
 
-	//outputEcologyData(bm, llogfp);
-	//quit("");
-
+//	outputEcologyData(bm, llogfp);
+//	quit("");
 	return;
 }
 
@@ -1712,8 +1756,8 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 
 			//if(verbose > 1)
 			//	fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, bm->spNAME[guild], Activeflag[id], id);
+*/		}
 		}
-	}
 
 	/* Then epibenthic variables */
 	for(ij=0; epinamelist[ij].name != NULL; ij++) {
@@ -1798,6 +1842,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	for(sp=0; sp<nvertsp; sp++){
 		for(ij=0; ij<2; ij++){
 			bm->calcNstart[sp][ij] = 0;			//Array for storing pseudo recruit estimates
+			bm->calcNstartPerPred[sp][ij] = 0;	//Array for storing total number estimates
 		}
 
 		totden[sp][0] = 0;
@@ -2039,6 +2084,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				bm->dayt, bm->spNAME[sp], bm->totinitpop[sp] * bm->X_CN * mg_2_tonne);
 			}
 
+/* Age class of maturity */
 
 		/** Regional contributions **/
 		/* As no migrators considered for the regional proportions - as yet - then
@@ -2054,7 +2100,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		}
 		if(bm->manage_reg){
 			if(bm->lastreg_prop[sp][nreg] < no_quota){		// So can have regions where no TAC used
-				for(nreg=0; nreg<bm->K_num_reg; nreg++){
+				forbm->recruitRange(nreg=0; nreg<bm->K_num_reg; nreg++){
 					bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small);
 				}
 			}
@@ -2165,6 +2211,21 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
+	/** Invading species related ****************************************************************************************/
+
+	bm->invading_sp_model = (int) readValue(bm->ecotest, 1, infile, integer_check, "invading_sp_model");
+	bm->InvaderIndex = (int) readValue(bm->ecotest, 1, infile, integer_check, "InvaderIndex");
+	bm->minInvaderAge = (int) readValue(bm->ecotest, 1, infile, integer_check, "minInvaderAge");
+	bm->maxInvaderAge = (int) readValue(bm->ecotest, 1, infile, integer_check, "maxInvaderAge");
+	bm->InvaderEntryBox = (int) readValue(bm->ecotest, 1, infile, integer_check, "InvaderEntryBox");
+	bm->InvaderMinDepth = readValue(bm->ecotest, 1, infile, no_checking, "InvaderMinDepth");
+	bm->InvaderMaxDepth = readValue(bm->ecotest, 1, infile, no_checking, "InvaderMaxDepth");
+	bm->InvaderStartDay = readValue(bm->ecotest, 1, infile, no_checking, "InvaderStartDay");
+	bm->InvaderEndDay = readValue(bm->ecotest, 1, infile, no_checking, "InvaderEndDay");
+	bm->InvaderScalar = readValue(bm->ecotest, 1, infile, no_checking, "InvaderScalar");
+	bm->InvaderSpeed = readValue(bm->ecotest, 1, infile, no_checking, "InvaderSpeed")/numsechr;
+
+
 	return;
 }
 
@@ -2196,6 +2257,8 @@ void InitialiseArrays(MSEBoxModel *bm)
 			BEDchange[sp][i][2] = 1.0;
 		}
 	}
+	
+	
 
 	return;
 }
@@ -2388,10 +2451,11 @@ void freeEcology(MSEBoxModel *bm)
 
     freeTracerArray(bm);
     freeEpiTracerArray(bm);
+	
+	printf("Freeing the home range structures */");
+	FreeHomeRangeStructures(bm, logfp);
+	
 
-	i_free1d(Fluxflag);
-   	i_free1d(Tolflag);
-	i_free1d(Bioflag);
 
 	i_free1d(Activeflag);
 	i_free1d(DiagFluxflag);
@@ -2471,8 +2535,13 @@ void freeEcology(MSEBoxModel *bm)
 	i_free1d(RecruitPeriodOld);
 	free3d(recVERTpopratio);
 	free2d(roc);
-	free2d(Schange);
 	free3d(shiftVERT);
+	d_free3d(recVERTpopratio);
+	d_free2d(roc);
+
+	if(Schange_max_num > 0)
+		d_free2d(Schange);
+	d_free3d(shiftVERT);
 	i_free1d(shiftVERTON);
 	free1d(sizeMinMax);
 	free1d(sp_amt);
@@ -2503,6 +2572,7 @@ void freeEcology(MSEBoxModel *bm)
 	c_free2d(DiagVarname);
 
 	d_free1d(Box_degradedi);
+	d_free2d(bm->InvadeArray);
 	d_free2d(bm->InvadeArray);
 
 	freeEcologyStruct(bm);
@@ -2536,7 +2606,10 @@ void setupParamStrings()
 	sprintf(paramStrings[flagseperate_id], "%s", "flagseperate");
 	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
 
-	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
+	newden = AllocInit4DArrayDouble(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
+	nSTOCK = (int **)i_alloc2d(maxspage, nstock);
+	num_recruits = AllocInit3DArrayDouble(nvertsp, bm->wcnz, bm->nbox, 0.0);
+	num_recruits_old = AllocInit3DArrayDouble(nvertsp, bm->wcnz, bm->nbox, 0.0);
 
 	sprintf(paramStrings[Kcov_juv_id], "%s", "Kcov_juv_");
 	sprintf(paramStrings[Bcov_juv_id], "%s", "Bcov_juv_");
@@ -2560,20 +2633,18 @@ void setupParamStrings()
 	sprintf(paramStrings[htb_id], "%s", "htb_");
 	sprintf(paramStrings[pR_id], "%s", "pR_");
 
-	sprintf(paramStrings[li_a_id], "%s", "li_a_");
-	sprintf(paramStrings[li_b_id], "%s", "li_b_");
-	sprintf(paramStrings[KA_id], "%s", "KA_");
-	sprintf(paramStrings[KB_id], "%s", "KB_");
+	ratioA = (double *)d_alloc1d(bm->K_num_fisheries);
+	readytospawn = AllocInit1DArrayInt(nvertsp, 0);
+	recover_help = AllocInit2DArrayInt(2,nvertsp, 0);
+	recover_help_set = AllocInit1DArrayDouble(nvertsp, 0.0);
 
-	sprintf(paramStrings[E1_id], "%s", "E_");
-	sprintf(paramStrings[E2_id], "%s", "EPlant_");
-	sprintf(paramStrings[E3_id], "%s", "EDL_");
-	sprintf(paramStrings[E4_id], "%s", "EDR_");
+	RecruitPeriod = AllocInit1DArrayInt(nvertsp, 0);
+	RecruitPeriodOld = AllocInit1DArrayInt(nvertsp, 0);
 
-	sprintf(paramStrings[KSPA_id], "%s", "KSPA_");
-	sprintf(paramStrings[FSP_id], "%s", "FSP_");
-	sprintf(paramStrings[AgeClassSize_id], "%s", "_AgeClassSize");
-	sprintf(paramStrings[Recruit_Time_id], "%s", "_Recruit_Time");
+	recVERTpopratio = (double ***)d_alloc3d(maxspage,nvertsp,nstock);
+	bm->regID = AllocInit1DArrayInt(bm->nbox, 0);
+	bm->reg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
+	roc = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 
 	sprintf(paramStrings[Recruit_Period_id], "%s", "Recruit_Period_");
 
@@ -2633,12 +2704,8 @@ void setupParamStrings()
 
 }
 
-/**************************************************************************//**
- *	Allocate arrays.
- *
- *
- *****************************************************************************/
-void AllocateArrays(MSEBoxModel *bm)
+
+void allocatePoprations(MSEBoxModel *bm)
 {
 	int nvertsp = bm->K_num_vert_sp;
 	int ncells = bm->nbox;
@@ -2745,6 +2812,8 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 
 }
 
+
+
 /**************************************************************************//**
  *	This function is called to allocate arrays after the input file is read.
  *
@@ -2775,6 +2844,145 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	VERTfoodAnim = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 	VERTfoodPlant = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 	VERTfoodDead = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
+
+	VERTinfo = AllocInit3DArrayDouble(3, ncohorts, bm->K_num_tot_sp, 0.0);
+
+	//bm->atEcologyModule->GrazeLive = AllocInit2DArrayDouble(ncohorts, bm->K_num_tot_sp, 0.0);
+
+
+	/* Set up arrays for migration out of model domain; total system state;
+	other vertebrate state info, processes, and reproduction parameters.
+	*/
+
+	/* Arrays - listed in alphabetical order for ease of access */
+	adults_spawning = (FPTYPE *)alloc1d(nstock);
+
+	Age_Now = AllocInit1DArrayInt(nvertsp, 0);
+	AGEnewden = AllocInit4DArrayDouble(ncells, nlayer, ncohorts, nvertsp, 0.0);
+	AGE_stock_struct_prop = (FPTYPE ***)alloc3d(nstock, ncohorts, nvertsp);
+
+	bm->agingVERT = AllocInit4DArrayDouble(3, nstock, ncohorts, nvertsp, 0.0);
+	bm->agingMIG = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
+
+	// No initial values are set. These are set in InitiliseArrays.
+	BEDchange = (FPTYPE ***)alloc3d(3, BEDchange_max_num, K_num_sed_type);
+	BED_scale = AllocInit1DArrayDouble(K_num_sed_type, 1.0);
+	boxden = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
+	boxVERTpopratio = AllocInit5DArrayDouble(maxspage,ncohorts,nvertsp, nlayer, ncells, 0.0);
+
+	COVERid = (int *)i_alloc1d(K_num_cover_sp);
+	currentden = AllocInit4DArrayDouble(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
+
+	EndDay = AllocInit1DArrayInt(nvertsp, 0);
+	EndDayOld = AllocInit1DArrayInt(nvertsp, 0);
+	EATINGinfo = (FPTYPE **)alloc2d(3, bm->K_num_tot_sp + 2);
+
+	FEEDinfo = (FPTYPE **)alloc2d(3, bm->K_num_tot_sp + 2);
+	GRAZEinfo = (FPTYPE **)alloc2d(3, bm->K_num_tot_sp + 2);
+	IndSpawn = AllocInit1DArrayDouble(ncohorts, 0.0);
+
+	init_stock_struct_prop = AllocInit3DArrayDouble(nstock, ncohorts, bm->K_num_tot_sp, 0.0);
+	initDATES = (int **)i_alloc2d(K_num_agecheck_id, bm->K_num_vert_sp);
+
+	bm->initreg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
+	initVERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
+
+	bm->lastreg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
+	leftden = AllocInit2DArrayDouble(ncohorts,bm->K_num_tot_sp, 0.0);
+
+	MigrateAway = AllocInit3DArrayInt(bm->K_num_tot_sp, 2, 3, 0);
+	MigrateBack = AllocInit3DArrayInt(bm->K_num_tot_sp, 2, 3, 0);
+
+	Migration = AllocInit4DArrayDouble(3, ncohorts, 3, bm->K_num_tot_sp, 0.0);
+	MIGrecruit = AllocInit2DArrayDouble(3, nvertsp, 0.0);
+
+	newden = AllocInit4DArrayDouble(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
+	nSTOCK = (int **)i_alloc2d(maxspage, nstock);
+	num_recruits = AllocInit3DArrayDouble(nvertsp, bm->wcnz, bm->nbox, 0.0);
+	num_recruits_old = AllocInit3DArrayDouble(nvertsp, bm->wcnz, bm->nbox, 0.0);
+
+    PREYinfo = (FPTYPE **)alloc2d(3, bm->K_num_tot_sp + 2);
+	prop_mig = AllocInit3DArrayDouble(3,ncohorts,nvertsp, 0.0);
+
+	ratioA = (FPTYPE *)alloc1d(bm->K_num_fisheries);
+	readytospawn = AllocInit1DArrayInt(nvertsp, 0);
+	recover_help = AllocInit2DArrayInt(2,nvertsp, 0);
+	recover_help_set = AllocInit1DArrayDouble(nvertsp, 0.0);
+
+	RecruitPeriod = AllocInit1DArrayInt(nvertsp, 0);
+	RecruitPeriodOld = AllocInit1DArrayInt(nvertsp, 0);
+
+	recVERTpopratio = (FPTYPE ***)alloc3d(maxspage,nvertsp,nstock);
+	bm->regID = AllocInit1DArrayInt(bm->nbox, 0);
+	bm->reg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
+	roc = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
+
+	Schange = (FPTYPE **)alloc2d(3, Schange_max_num);
+	shiftVERT = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
+	shiftVERTON = AllocInit1DArrayInt(nvertsp, 0);
+	sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
+	sp_amt = AllocInit1DArrayDouble(nvertsp, 0.0);
+	Spawn_Now = AllocInit1DArrayInt(nvertsp, 0);
+	//spAGE_PREYid = (int *)i_alloc1d(bm->K_num_tot_sp);
+
+	spSTOCKprop = (FPTYPE **)alloc2d(ncohorts, nstock);
+	StartDay = AllocInit1DArrayInt(nvertsp, 0);
+	StartDayOld = AllocInit1DArrayInt(nvertsp, 0);
+	starve_vert = AllocInit2DArrayInt(ncells, nvertsp, 0);
+	bm->stock_struct_prop = (FPTYPE ***)alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
+	stock_prop = (FPTYPE **)alloc2d(nstock, nvertsp);
+	sumSTOCK = (FPTYPE **)alloc2d(maxspage, nstock);
+
+	Tchange = (FPTYPE **)alloc2d(3, Tchange_max_num);
+	tempdistrib = (FPTYPE **)alloc2d(2, bm->wcnz);
+	bm->tempVERTpopratio = (FPTYPE ****)alloc4d(maxspage,ncohorts,nvertsp,nstock);
+	bm->totbiom = AllocInit1DArrayDouble(ntotsp+1, 0.0);
+	//bm->totbiom = (FPTYPE *)alloc1d(ntotsp+1);	// The +1 is for DIN
+	tot_SSB = (FPTYPE *)alloc1d(ntotsp+1);	// Use same size as totbiom as can initialise it quickly
+	totboxden = AllocInit1DArrayDouble(ncohorts, 0.0);
+	totden = AllocInit2DArrayDouble(ncohorts, bm->K_num_tot_sp, 0.0);
+	tot_new_mat = (FPTYPE *)alloc1d(ncohorts);
+	totprop_mig = AllocInit2DArrayDouble(ncohorts,nvertsp, 0.0);
+	totrecruit = AllocInit2DArrayDouble(nstock,nvertsp, 0.0);
+	tot_yoy = (FPTYPE **)alloc2d(nstock, bm->K_num_tot_sp);
+	totroc = AllocInit1DArrayDouble(ncohorts, 0.0);
+	TotVERT = AllocInit1DArrayDouble(nvertsp, 0.0);
+
+	Vchange = (FPTYPE ***)alloc3d(2, bm->wcnz, Vchange_max_num);
+
+	Wrap = AllocInit1DArrayInt(nvertsp, 0);
+	WrapOld = AllocInit1DArrayInt(nvertsp, 0);
+
+}
+
+
+
+/**************************************************************************//**
+ *	This function is called to free up the home range memory.
+ *
+ *****************************************************************************/
+void FreeHomeRangeStructures(MSEBoxModel *bm, FILE *llogfp)
+{
+	int nlayer = bm->wcnz;
+	int ncells = bm->nbox;
+	int ntotsp = bm->K_num_tot_sp;
+	int nvertsp = bm->K_num_vert_sp;
+	int ncohorts = bm->K_num_cohorts;
+	int nstock = bm->K_num_stocks_per_sp;
+	int i, ninvmig, nummigsp, nprey;
+
+	/* Indices needed to define array size */
+	i = 2*bm->K_num_vert_sp + K_num_prey;
+	ninvmig = bm->K_num_invmig;
+	nummigsp = bm->K_num_vert_sp + K_num_migrating_inverts;
+	nprey = nprey_id;   // Number of Invertebrate prey + detritus and availfish
+
+			d_free1d(bm->boxes[b].HomeRangeInfo[sp].rangewgt);
+			d_free2d(bm->boxes[b].HomeRangeInfo[sp].rangenum);
+
+		}
+		free(bm->boxes[b].HomeRangeInfo);
+	}
 
 	VERTinfo = AllocInit3DArrayDouble(3, ncohorts, bm->K_num_tot_sp, 0.0);
 
@@ -2974,6 +3182,7 @@ void allocatePoprations(MSEBoxModel *bm)
 	}
 }
 
+
 /**************************************************************************//**
  *	This function is called to allocate and setup invading species related arrays.
  *
@@ -3046,11 +3255,13 @@ void SetupInvade(MSEBoxModel *bm)
 	bm->InvaderSatDay = basedt + bm->InvaderStartDay;
 	bm->Invadendt = (int)ceil(basedt/bm->Invadedt);
 
+
 	/* Set up InvadeArray */
 	bm->InvadeArray = AllocInit2DArrayDouble(bm->Invadendt,bm->nbox,0.0);
 
+
 	/* Populate InvadeArray */
-	sp_move = (int)(FunctGroupArray[bm->InvaderIndex].speciesParams[ddepend_move_id]);
+	sp_move = (int)(bm->SP_prms[bm->InvaderIndex][ddepend_move_id]);
 	if(sp_move == no_move){
 		/* No explicit movement so have to do invasion spread here */
 		bm->InvadeArray[bm->InvaderEntryBox][0] = bm->InvaderScalar;
@@ -3082,6 +3293,273 @@ void SetupInvade(MSEBoxModel *bm)
 	}
 	return;
 }
+
+/**************************************************************************//**
+ *	This function is called to free up the home range memory.
+ *
+ *****************************************************************************/
+void FreeHomeRangeStructures(MSEBoxModel *bm, FILE *llogfp)
+{
+	int sp,b;
+
+	/* Free home range related counters */
+	for(b=0; b<bm->nbox; b++){
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			i_free1d(bm->boxes[b].HomeRangeInfo[sp].ids);
+
+			d_free1d(bm->boxes[b].HomeRangeInfo[sp].rangewgt);
+			d_free2d(bm->boxes[b].HomeRangeInfo[sp].rangenum);
+
+		}
+		free(bm->boxes[b].HomeRangeInfo);
+	}
+
+	d_free3d(bm->HomeRangeTotal);
+
+}
+
+/**************************************************************************//**
+ *	This function is called to allocate and setup invading species related arrays.
+ *
+ *****************************************************************************/
+void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
+{
+	int b = 0, sp = 0, sp_ddepend_move, n = 0, den = 0, k = 0, bb = 0, chkbox = 0, idnum = 0,
+		ij = 0, nij = 0, rij = 0, last_checked = 0, new_checked = 0, more_to_do = 0,
+		sides_covered = 0, start_box = 0, surrounded = 0;
+	double totarea = 0.0, dist = 0.0;
+	int *connected;
+	connected = AllocInit1DArrayInt(bm->nbox, 0);
+
+	/* Initialise home range related counters */
+	bm->K_num_homerange = 0;
+	for(b=0; b<bm->nbox; b++){
+		if( (bm->boxes[b].HomeRangeInfo = (HomeRange *)malloc(bm->K_num_tot_sp*sizeof(HomeRange))) == NULL )
+			quit("SetupHomeRanges: Can't allocate memory for HomeRangeInfo in box %d\n",b);
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			bm->boxes[b].HomeRangeInfo[sp].n = 0;
+			bm->boxes[b].HomeRangeInfo[sp].ids = (int *)i_alloc1d(bm->nbox); // As should never be more home ranges than there are boxes
+			for(rij = 0; rij<bm->nbox; rij++){
+				bm->boxes[b].HomeRangeInfo[sp].ids[rij] = -1;
+			}
+		}
+	}
+
+	printf("Constructing home ranges\n");
+
+	/* Find max number of home ranges */
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
+
+		//fprintf(llogfp,"%s has move %d vs %d\n", bm->spNAME[sp], sp_ddepend_move, homerange_move);
+
+		if(sp_ddepend_move == homerange_move){
+
+
+			for(ij=0; ij<bm->nbox; ij++){
+				if(bm->boxes[ij].type != BOUNDARY){
+
+					fprintf(llogfp,"%s depth: %e vs mindepth: %e, maxdepth: %e\n", bm->spNAME[sp], -1.0*bm->boxes[ij].botz, bm->SP_prms[sp][mindepth_id], bm->SP_prms[sp][maxdepth_id]);
+
+					if(((-1.0*bm->boxes[ij].botz) > bm->SP_prms[sp][mindepth_id]) && ((-1.0*bm->boxes[ij].botz) < bm->SP_prms[sp][maxdepth_id])){
+						/* Need to calculate a home range so calculate connection network */
+						for(b=0; b<bm->nbox; b++){
+							connected[b] = 0;
+						}
+						connected[ij] = 1;
+
+						/* Find connections */
+						start_box = ij;
+						more_to_do = TRUE;
+						while(more_to_do == TRUE){
+							last_checked = 0;
+							new_checked = 0;
+							for(b=0; b<bm->nbox; b++){
+								/* Already identified as connected to start_box ? */
+								if(connected[b]){
+								/* Cycle through nconn and see what other cells fit the bill */
+									for(nij=0; nij<bm->boxes[b].nconn; nij++){
+										chkbox = bm->boxes[b].ibox[nij];
+
+										fprintf(llogfp,"In %d checking %d\n", ij, chkbox);
+
+								/* Check if a boundary box */
+										if(bm->boxes[chkbox].type != BOUNDARY){
+								/* Check if already connected */
+											if(connected[chkbox] < 1){
+								/* Check if within range of start_box */
+												dist = sqrt((bm->boxes[start_box].inside.x - bm->boxes[chkbox].inside.x)*(bm->boxes[start_box].inside.x - bm->boxes[chkbox].inside.x)
+													+ (bm->boxes[start_box].inside.y - bm->boxes[chkbox].inside.y)*(bm->boxes[start_box].inside.y - bm->boxes[chkbox].inside.y));
+
+												fprintf(llogfp,"%s dist: %e vs rad: %e\n", bm->spNAME[sp], dist, bm->SP_prms[sp][homerangerad_id]);
+
+												if(dist < bm->SP_prms[sp][homerangerad_id]){
+								/* Check if in appropriate depth range */
+
+													fprintf(llogfp,"botz: %e vs mindepth: %e, maxdepth: %e\n", -1.0*bm->boxes[chkbox].botz, bm->SP_prms[sp][mindepth_id], bm->SP_prms[sp][maxdepth_id]);
+
+													if(((-1.0*bm->boxes[chkbox].botz) > bm->SP_prms[sp][mindepth_id]) && ((-1.0*bm->boxes[chkbox].botz) < bm->SP_prms[sp][maxdepth_id])){
+													/* For no-overlap case check whether home-range already exists in this cell */
+
+														fprintf(llogfp,"%s overlap: %e and chkbox-homrange-n: %d\n", bm->spNAME[sp], bm->SP_prms[sp][rangeoverlap_id], bm->boxes[chkbox].HomeRangeInfo[sp].n);
+
+														if(bm->SP_prms[sp][rangeoverlap_id] == 0){
+															if(bm->boxes[chkbox].HomeRangeInfo[sp].n == 0){
+																connected[chkbox] = 1;
+																new_checked++;
+															}
+
+															fprintf(llogfp,"new_checked: %d\n", new_checked);
+
+														} else {
+													/* For overlapping case then connection fine regardless */
+															connected[chkbox] = 1;
+															new_checked++;
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+							/* If no new ones to add to the list then break */
+							if(last_checked == new_checked)
+								more_to_do = FALSE;
+						}
+
+						/** Now create home ranges - Start with case where no existing home range **/
+						if(bm->boxes[ij].HomeRangeInfo[sp].n == 0){
+							/* Add new home range starting in this box and checking network of neighbours */
+							for(nij=0; nij<bm->nbox; nij++){
+								/* No over-lap then add to home range */
+								if(connected[nij] > 0){
+									idnum = bm->boxes[nij].HomeRangeInfo[sp].n;
+									bm->boxes[nij].HomeRangeInfo[sp].ids[idnum] = bm->K_num_homerange;
+									bm->boxes[nij].HomeRangeInfo[sp].n++;
+
+									fprintf(llogfp,"Created home range for %s in box %d-to-box%d\n", bm->spNAME[sp], ij, nij);
+								}
+							}
+							bm->K_num_homerange++;
+						} else if(bm->SP_prms[sp][rangeoverlap_id] > 0){
+							/* Check if in centre of existing home range or whether
+							   need to create a new overlapping home range
+
+							   Cycle through list of existing home ranges and see if surrounded by
+							   boxes under the same home range
+							 */
+							surrounded = FALSE;
+							for(b=0; b<bm->boxes[ij].HomeRangeInfo[sp].n; b++){
+								start_box = bm->boxes[ij].HomeRangeInfo[sp].ids[b];
+								sides_covered = 0;
+								for(nij=0; nij<bm->boxes[ij].nconn; nij++){
+									chkbox = bm->boxes[ij].ibox[nij];
+									if(bm->boxes[chkbox].type != BOUNDARY){
+										for(bb=0; bb<bm->boxes[chkbox].HomeRangeInfo[sp].n; bb++){
+											idnum = bm->boxes[chkbox].HomeRangeInfo[sp].ids[bb];
+											if(start_box == idnum)
+												sides_covered++;
+										}
+									} else {
+										/* If a boundary box count it as being the same home range type so
+										   that can count boxes on edge as surrounded if all active boxes
+										   around them share a home range designation
+									     */
+										sides_covered++;
+									}
+								}
+								if(sides_covered == bm->boxes[ij].nconn)
+									surrounded = TRUE;
+							}
+
+							/* If not surrounded create a new ov erlapping home range */
+							if(surrounded == FALSE){
+								for(nij=0; nij<bm->nbox; nij++){
+									/* No over-lap then add to home range */
+									if(connected[nij] > 0){
+										idnum = bm->boxes[nij].HomeRangeInfo[sp].n;
+										bm->boxes[nij].HomeRangeInfo[sp].ids[idnum] = bm->K_num_homerange;
+										bm->boxes[nij].HomeRangeInfo[sp].n++;
+										if(bm->boxes[nij].HomeRangeInfo[sp].n > bm->nbox)
+											quit("Trying to create more home ranges than there are boxes - this will cause a memory stomp\n");
+									}
+								}
+								bm->K_num_homerange++;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	/* Set up the rest of the home range arrays - and populate them */
+	bm->HomeRangeTotal = AllocInit3DArrayDouble( bm->K_num_homerange, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		for(n=0; n<bm->K_num_cohorts; n++){
+			for(rij=0; rij<bm->K_num_homerange; rij++){
+				bm->HomeRangeTotal[sp][n][rij] = 0;
+			}
+		}
+	}
+
+	for(b=0; b<bm->nbox; b++){
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			bm->boxes[b].HomeRangeInfo[sp].rangewgt = (double *)d_alloc1d(bm->boxes[b].HomeRangeInfo[sp].n);
+			bm->boxes[b].HomeRangeInfo[sp].rangenum = (double **)d_alloc2d(bm->boxes[b].HomeRangeInfo[sp].n, bm->K_num_cohorts);
+
+
+			if(bm->boxes[b].type != BOUNDARY){
+				/* Work out relative weights for cells in the home range */
+
+				//fprintf(llogfp,"Box: %d %s has %d home ranges\n", b, bm->spNAME[sp], bm->boxes[b].HomeRangeInfo[sp].n);
+
+				for(rij = 0; rij<bm->boxes[b].HomeRangeInfo[sp].n; rij++){
+					idnum = bm->boxes[b].HomeRangeInfo[sp].ids[rij];
+
+					totarea = 0;
+					for(ij=0; ij<bm->nbox; ij++){
+						for(nij=0; nij<bm->boxes[ij].HomeRangeInfo[sp].n; nij++){
+							if(bm->boxes[ij].HomeRangeInfo[sp].ids[rij] == idnum)
+								totarea += bm->boxes[ij].area;
+
+							//fprintf(llogfp,"Box-%d (vs Box-%d) - homerange: %d (vs %d), boxarea: %e, totarea: %e\n",
+							//	b, ij, idnum, bm->boxes[ij].HomeRangeInfo[sp].ids[rij], bm->boxes[ij].area, totarea);
+						}
+					}
+					bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij] = bm->boxes[b].area / totarea;
+					for(n=0; n<bm->K_num_cohorts; n++){
+						bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] = 0.0;
+					}
+					fprintf(llogfp, "Box: %d homerange-%d (%d) has wgt: %e\n", b, rij, idnum, bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij]);
+				}
+
+				/* Work out numbers in each home range */
+				sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
+				if(sp_ddepend_move == homerange_move){
+					for(n=0; n<bm->K_num_cohorts; n++){
+						den = FunctGroupArray[sp].NumsTracers[n];
+						for(k=0; k<bm->boxes[b].nz; k++){
+							for(rij=0; rij<bm->boxes[b].HomeRangeInfo[sp].n; rij++){
+								/* Distribute individuals in the box evenly over the starting home ranges */
+								bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] += bm->boxes[b].tr[k][den] / bm->boxes[b].HomeRangeInfo[sp].n;
+
+								fprintf(llogfp, "Box: %d homerange-%d %s-%d has num: %e (den: %e, n: %d)\n", b, rij, bm->spNAME[sp], n, bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij], bm->boxes[b].tr[k][den], bm->boxes[b].HomeRangeInfo[sp].n);
+
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	i_free1d(connected);
+	//quit("End home range check so quit test\n");
+	return;
+}
+
+
 
 /**
  * \brief This function will initialise the bm->atEcologyModule->spPreyAvail array for use in the Eat function.
@@ -3133,14 +3611,4 @@ void setupPreyAvail(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
-
-//	predatorGuildID = 14;
-//	preyGuildID = 54;
-//	cohort = 1;
-//	habitat = wc_id;
-//	printf("bm->atEcologyModule->spPreyAvail[%d][%d][%d][%d] = %e\n", predatorGuildID, cohort, preyGuildID, habitat, bm->atEcologyModule->spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat]);
-//
-//
-//
-//	quit("");
 }

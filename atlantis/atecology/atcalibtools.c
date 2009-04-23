@@ -25,6 +25,8 @@
             Changed the Check_Gape code to use bm_>K_num_to_sp instead of bm->K_num_vert_sp.
             The DietCheck values are now written to a separate output file instead of the log file.
 
+			02-02-2009 Beth Fulton
+			Change the variable called small to small_num.
 **************************************************************************/
 
 /*  Open library routines */
@@ -137,8 +139,8 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 			}
 
 			diff = totnew - totold;
-			buffsize = small * totold;
-			if((diff > buffsize) && (diff > small))
+		buffsize = small_num * totold;
+		if((diff > buffsize) && (diff > small_num))
 				fprintf(llogfp,"time: %e, %s %s gained in size (%e vs now %e so gained %e individuals)\n",
 					bm->dayt, spotcall, bm->spNAME[sp], totold, totnew, diff);
 
@@ -337,7 +339,7 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 
 						/* Size structure */
 						fprintf(llogfp,"%s-%d sn-%d %e, rn-%d %e, den-%d %e (SN: %e, RN: %e, DEN: %e vs initSN: %e, initRN: %e, initDEN: %e)\n",
-							bm->spNAME[sp], n, n, VERTinfo[sp][n][SN_id] / (initVERTinfo[sp][n][SN_id] + small), n, VERTinfo[sp][n][RN_id] / (initVERTinfo[sp][n][RN_id] + small), n, VERTinfo[sp][n][DEN_id] / (initVERTinfo[sp][n][DEN_id] + small), VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], VERTinfo[sp][n][DEN_id], initVERTinfo[sp][n][SN_id], initVERTinfo[sp][n][RN_id], initVERTinfo[sp][n][DEN_id]);
+						bm->spNAME[sp], n, n, VERTinfo[sp][n][SN_id] / (initVERTinfo[sp][n][SN_id] + small_num), n, VERTinfo[sp][n][RN_id] / (initVERTinfo[sp][n][RN_id] + small_num), n, VERTinfo[sp][n][DEN_id] / (initVERTinfo[sp][n][DEN_id] + small_num), VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], VERTinfo[sp][n][DEN_id], initVERTinfo[sp][n][SN_id], initVERTinfo[sp][n][RN_id], initVERTinfo[sp][n][DEN_id]);
 					}
 
 					/* Age distribution summary */

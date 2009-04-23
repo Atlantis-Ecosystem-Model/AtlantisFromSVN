@@ -9,6 +9,11 @@
  *	Conversion to XML code sets values to 0 for all relevant groups before overwriting with values found in the
  *	original input file. The results should be the same just more generic.
  *
+ * 	02-02-2009 Beth Fulton
+ *	Changed the calcMnumPerPred calculations in the FilterFeeder process function to add the
+ *	amount grazed to the current calcMnumPerPred value.
+ *	Also change the variable called small to small_num.
+ * 
  * 	03-03-2009 Bec Gorton
  * 	Added the process function for the DR, DL and DC groups.
  *

@@ -8,6 +8,10 @@
  *
  *   Revisions:
  *
+ *		03-02-2009 Bec Gorton
+ * 		Simplified the species parameters code. The number of species parameters read in is now defined in
+ * 		the atlantisboxmodel.h header file
+ * 
  *   	22-04-2009 Bec Gorton
  *   	Added the functions that are used to load the input variables from the XML input file.
  */
@@ -16,8 +20,6 @@
 #include <libxml/xpath.h>
 
 
-#define numEcologyParams 25
-#define numEcologyStockParams 4
 TagParamStruct *EcologyParamStructArray;
 
 typedef struct
@@ -28,9 +30,7 @@ typedef struct
     double		divider;
 }  SpeciesParamStruct;
 
-
-extern SpeciesParamStruct speciesParamStructArray[91];
-extern int numSpeciesParams;
+extern SpeciesParamStruct speciesParamStructArray[numSpeciesParams];
 
 
 extern int numCohortSpeciesParams;

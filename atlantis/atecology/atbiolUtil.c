@@ -12,6 +12,8 @@
  *	was spitting the dummy as these values were not intialised if fishing is not turned on.
  *
  *
+ *	06-04-2009 Bec Gorton
+ *	Added a line in the InitInvertProperties that will set the dead value to 0.
  *
  */
 #include <stdio.h>

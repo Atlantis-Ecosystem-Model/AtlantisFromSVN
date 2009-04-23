@@ -58,8 +58,13 @@
  *				file now contains the functions that are used outside the ecology library. This header contains the
  *				variables that are global within the ecology library. These will be moved into the atEcologyModule.
  *
+ *				14-04-2009 Bec Gorton
+ *				Removed the predayt variable.
+ *				
  *				22-04-2009 Bec Gorton
  *				Got rid of the Name structure as it was just contained a string.
+ *
+ *				
  */
 
 #ifndef _WIN32
@@ -80,7 +85,6 @@ char **DiagVarname;
 char **paramStrings;
 char **cohortParamStrings;
 
-FPTYPE   predayt;
 FPTYPE   sporosity;
 FPTYPE   surf_stress;   /* stress on bottom */
 FPTYPE   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
@@ -163,3 +167,7 @@ FPTYPE RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3ag
 
 
 
+void allocateEcologyStruct(MSEBoxModel *bm);
+void freeEcologyStruct(MSEBoxModel *bm);
+void allocateEcologyStruct(MSEBoxModel *bm);
+void freeEcologyStruct(MSEBoxModel *bm);

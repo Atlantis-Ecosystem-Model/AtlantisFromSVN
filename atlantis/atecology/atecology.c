@@ -128,7 +128,12 @@
                 Removed the dead arrays from WaterColumnBox and EpibenthicBox. These dead values
                 are now stored in the processProps structure. This has also removed the need to store
                 the global dead values.
-
+			
+				02-02-2009 Beth Fulton
+				Got rid of the use of wc_id, sed_id and epi_id - these have been replaced with WC,
+				SED and EPIFAUNA. Also change the variable called small to small_num.
+				
+				
                 04-03-2009 Bec Gorton
                 Added the following variables to the atEcologyModule:
 
@@ -535,7 +540,8 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
         fprintf(llogfp,"Water column processes running now (it_count = %d), t = %e\n", it_count, bm->dayt);
 
 	/* Initialise the arrays */
-	initialiseEcologyArrays(bm, wc_id, it_count);
+	initialiseEcologyArrays(bm, WC, it_count);
+
 
 /*******************************************************************************
 Get initial values for fish vectors
@@ -623,8 +629,8 @@ The PreyInfo array stores the biomass of each prey group.
 /***
 Determine detritus availability scaling
 ***/
-    DLscale = min(1,k_refDL/(DL+small));
-    DRscale = min(1,k_refDR/(DR+small));
+    DLscale = min(1,k_refDL/(DL+small_num));
+    DRscale = min(1,k_refDR/(DR+small_num));
     DCscale = 1.0;
 
     PREYinfo[bm->atEcologyModule->RefDetIndex][wc_id] = DR * DRscale;
@@ -702,8 +708,7 @@ EpibenthicBox().
 								bm->FCdiscard[guild][cohort] += bm->FishingResults[nf][DiscardsAtAge_result_id];
 
 								FunctGroupArray[guild].processProps[cohort].dead = Vmortality;
-								bm->DetritusProd[wc_id][DCdet_id] += ProdDCchrt;
-
+                            bm->DetritusProd[WC][DCdet_id] += ProdDCchrt;
 							}
 						}
 					}
@@ -759,8 +764,8 @@ EpibenthicBox().
         	}
         }
 
-        PDratio = PDnum / (PDdenom + small);
-        FVFPratio = FVFPnum / (FVFPdenom + small);
+        PDratio = PDnum / (PDdenom + small_num);
+        FVFPratio = FVFPnum / (FVFPdenom + small_num);
 
         /* Local diversity proxy */
 		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
@@ -989,7 +994,6 @@ The equations for rate of change are therefore:
     		}
     		break;
     	}
-    }
 
 /**
 Labile detritus in the water column
@@ -2139,9 +2143,11 @@ Diagnostic variables and ecological indicators
         Call_Diagnostics(bm,wc_id,llogfp,1);
 
         /* List all figures */
-        PrintFlux(bm, wc_id, bm->atEcologyModule->tracerFlux, 0, 0, qnancheck, wcFlux, wcFlux1, wcFlux2, wcFlux3,
-                0, 0, 0, wcFlux, wcFishing, llogfp);
+        //PrintFlux(bm, wc_id, bm->atEcologyModule->tracerFlux, 0, 0, qnancheck, wcFlux, wcFlux1, wcFlux2, wcFlux3,
+         //       0, 0, 0, wcFlux, wcFishing, llogfp);
 
+		PrintFlux(bm, WC, VERTinfo, noqnan_n_fail, wcFlux, wcFlux1, wcFlux2, wcFlux3, 0, 0, 0, wcFlux, wcFishing, llogfp);
+		
         Textfile_Dump(bm, llogfp);
         quit("Got an QNAN result box: %d, layer: %d on day: %e wcFlux: %e\n",
             bm->current_box, bm->current_layer, bm->dayt, wcFlux);
@@ -2640,7 +2646,11 @@ Diagnostic variables and ecological indicators
        	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) ){
             /* List all figures */
 		   fprintf(llogfp, "debug SedimentBox\n");
-            PrintFlux(bm, sed_id, 0, bm->atEcologyModule->sedFlux, 0, noqnanverbose, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
+            //PrintFlux(bm, sed_id, 0, bm->atEcologyModule->sedFlux, 0, noqnanverbose, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
+
+   			/* List all figures */
+        	PrintFlux(bm, SED, VERTinfo, qnancheck, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
+
 
             fprintf(llogfp, "Prey eaten values at end of sediment column box \n");
             printEatDiagnostics(bm, llogfp, 0, sed_id, 1);
@@ -3568,8 +3578,8 @@ Diagnostic variables and ecological indicators
 
 	}
 
-	if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->dayt >= bm->checkstart) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox))))
-		Call_Diagnostics(bm,epi_id,llogfp,0);
+	if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
+		Call_Diagnostics(bm,EPIFAUNA,llogfp,0);
 
 	if(bm->checkbiom && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart)){
 		fprintf(llogfp, "EpibenthicBox\n");
@@ -3664,9 +3674,9 @@ Diagnostic variables and ecological indicators
 						guildcat = bm->SPtoCATid[guild];
 						for(nf=0; nf<bm->K_num_fisheries; nf++){
 							if(nf != recfish_id){
-								epiFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small);
+						epiFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
 							} else {
-								epiFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small);
+						epiFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small_num);
 							}
 						}
 					 }
@@ -3728,13 +3738,12 @@ Diagnostic variables and ecological indicators
 				fprintf(llogfp,"Can't give details of imbalance as flux location mis-set\n");
 
 		  	/* Check diagnostic terms */
-   			if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->current_box == bm->checkbox) || (bm->dayt >= bm->checkstart)))
-				Call_Diagnostics(bm,epi_id,llogfp,0);
+   			if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
+				Call_Diagnostics(bm,EPIFAUNA,llogfp,0);
 
 			/* List all figures */
 			fprintf(llogfp, "EpibenthicBox\n");
-			PrintFlux(bm, epi_id, bm->atEcologyModule->tracerFlux, bm->atEcologyModule->sedFlux, bm->atEcologyModule->epiFlux, noqnan_n_fail, wcFlux, wcFlux1,
-				wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
+			PrintFlux(bm, EPIFAUNA, VERTinfo, noqnan_n_fail, wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
 
 			Textfile_Dump(bm, llogfp);
 			quit("Error of flux balance in Epibenthic box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n",
@@ -3758,7 +3767,7 @@ Diagnostic variables and ecological indicators
 
 	if(!(_finite( bm->atEcologyModule->tracerFlux[NH3_i] )) || !(_finite( bm->atEcologyModule->sedFlux[NH3_i] )) || !(_finite( bm->atEcologyModule->sedFlux[FunctGroupArray[bm->atEcologyModule->sedBactIndex].totNTracers[0]] ))){
 		/* Check diagnostic terms */
-   		Call_Diagnostics(bm,epi_id,llogfp,1);
+   		Call_Diagnostics(bm,EPIFAUNA,llogfp,1);
 
 		/* Print out each flux */
 		PrintFlux(bm, epi_id, bm->atEcologyModule->tracerFlux, bm->atEcologyModule->sedFlux, bm->atEcologyModule->epiFlux, qnancheck, wcFlux, wcFlux1,

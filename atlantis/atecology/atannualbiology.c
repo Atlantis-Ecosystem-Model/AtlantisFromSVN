@@ -32,6 +32,15 @@
 
                 02-10-2008 Bec Gorton
                    Removed references to jCEP and jPWN.
+				
+				16-01-2009 Bec Gorton
+				Added code to check the flagrandom flag in the invertegrate
+				migration date code. Previously this was not checked and a random
+				value was always added.
+
+				03-04-2009 Bec Gorton
+				Fixed a bug in a fprintf statement in Annual_biology.
+
 
                 15/01/2009 Bec Gorton
                 Rewrote all code to loop over all the functional groups.
@@ -633,10 +642,12 @@ void InitMortEst(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
+			bm->calcNstartPerPred[sp][hist_id] = bm->calcNstartPerPred[sp][expect_id];
 			bm->calcMnum[sp][expect_id] = 0;
 			bm->calcFnum[sp][expect_id] = 0;
 			FunctGroupArray[sp].speciesParams[calcupdate_date_id] = 0.0;
 			bm->calcNstart[sp][expect_id] = bm->totbiom[sp];
+			bm->calcNstartPerPred[sp][expect_id] = bm->totbiom[sp];
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
 				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
 				bm->calcMnumPerPred[sp][pred][expect_id] = 0;

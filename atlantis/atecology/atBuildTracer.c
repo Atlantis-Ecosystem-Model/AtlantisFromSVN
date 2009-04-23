@@ -9,12 +9,23 @@ initial values are read in.
 	Author:		Bec Gorton,   CSIRO Marine Laboratories,  2008
 				Based on work by Beth Fulton.
 
+
+
+
+
     Revisions: 	14-06-3008 Bec Gorton
 
 				Added code to build the bm->dinfo array from the functional groups
 				as specified in the functional group input file.
 				This means that the diagnamelist array is no longer used, also the
 				diagnostic indeices are also no longer used and have been deleted.
+
+				03-02-2009 Bec Gorton
+				Added a is not NULL check in the freeTracerArray code before the memory allocated
+				for the tracer string is freed.
+
+				14-04-2009 Bec Gorton
+				Changed the order that they silicon tracers are set so they are in the same order as the new code.
 
 ******************************************************************************/
 
@@ -73,8 +84,10 @@ void freeTracerArray(MSEBoxModel *bm)
 {
 	int index;
 
-	for(index = 0; index < (bm->ntracer + 1); index++)
-		free(trnamelist[index].name);
+	for(index = 0; index < bm->ntracer + 1; index++)
+		if(trnamelist[index].name != NULL){
+			free(trnamelist[index].name);
+		}
 	free(trnamelist);
 }
 
