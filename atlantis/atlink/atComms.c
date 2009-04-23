@@ -32,9 +32,9 @@
 #define SIZE 20000
 
 
-static char *url = "http://140.79.22.193/WebService1/Service1.asmx";
-static char *urn = "http://tempuri.org/WebService1/Service1";
-static char *method = "HelloWorld";
+//static char *url = "http://140.79.22.193/WebService1/Service1.asmx";
+//static char *urn = "http://tempuri.org/WebService1/Service1";
+//static char *method = "HelloWorld";
 
 static char *SoapAction = "http://tempuri.org/WebService1/Service1/HelloWorld";
 
@@ -251,7 +251,7 @@ int checkResponse(SoapCtx *response)
    	xmlDocFormatDump(stdout, request->env->root->doc, 1);
 
 	/* Invoke the server function */
-   	if ((err = soap_client_invoke(request, &response, EwEServerUrl, "")) != H_OK)
+   	if ((err = soap_client_invoke(request, &response, EwEServerUrl, "http://tempuri.org/Init")) != H_OK)
    	{
      	printf("[%d] %s(): %s\n", herror_code(err), herror_func(err), herror_message(err));
      	herror_release(err);
