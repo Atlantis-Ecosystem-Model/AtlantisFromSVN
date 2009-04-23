@@ -468,6 +468,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     sp = 2*bm->K_num_migout+1;
 	impose_classes = AllocInit1DArrayInt(K_num_impose_classes, 0 );
 
+
     /* Set indices of all tracers and variables */
     InitialiseFCArrays ( bm );
     getCatchIndex ( bm );
@@ -573,7 +574,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				if(bm->FISHERYprms[nf][flagmanage_id] == cumTACclosure_mgmt){
 					for(nreg=0; nreg<Kreg; nreg++){
-						bm->RegionalData[sp][nreg][reg_tac_id] = bm->BiTAC_sp[bim][nreg][sp][now_id] / (bm->BiTAC_sp[bim][totalreg_id][sp][now_id] + small);
+						bm->RegionalData[sp][nreg][reg_tac_id] = bm->BiTAC_sp[bim][nreg][sp][now_id] / (bm->BiTAC_sp[bim][totalreg_id][sp][now_id] + small_num);
 					}
 				}
 			}
@@ -1152,7 +1153,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 
             Wgt = bm->boxes[0].tr[0][sn] + bm->boxes[0].tr[0][rn];
             wi = ( Wgt * k_wetdry * bm->X_CN ) / 1000.0;
-            w_on_a = wi / ( li_a + small );
+            w_on_a = wi / ( li_a + small_num );
             li = pow ( w_on_a, li_b );
             for ( nf=0; nf<bm->K_num_fisheries; nf++ )
             {
@@ -1174,7 +1175,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
                         sel_lsm = bm->FISHERYprms[nf][sel_normlsm_id];
                         sel_sigma = bm->FISHERYprms[nf][sel_normsigma_id];
                         step1 = li - sel_lsm;
-                        step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small );
+                        step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
                         sel = exp ( step2 );
                         break;
                     case q_lognorm_id:	/* Dynamic so selectivity based on size, lognormal */
@@ -1183,10 +1184,10 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
                         sel = lognorm_distrib ( sel_lsm, sel_sigma, li );
                         break;
                     case q_gamma_id:	/* Dynamic so selectivity based on size, gamma */
-                        sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + small;
+                        sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + small_num;
                         sel_sigma = bm->FISHERYprms[nf][sel_gammasigma_id];
                         step1 = sel_lsm * sel_lsm + 4.0 * sel_sigma * sel_sigma;
-                        step2 = ( sqrt ( step1 ) - sel_lsm ) / 2.0 + small;
+                        step2 = ( sqrt ( step1 ) - sel_lsm ) / 2.0 + small_num;
                         sel = pow ( ( li / sel_lsm ), ( sel_lsm / step2 ) ) * exp ( ( sel_lsm - li ) / step2 );
                         break;
                     case q_knife_id: /* Knife edged */
@@ -1209,11 +1210,11 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
                         sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
                         sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
                         step1 = li - sel_lsm;
-                        step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small );
+                        step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
                         sel1 = exp ( step2 );
                         sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id];
                         step1 = li - sel_lsm;
-                        step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small );
+                        step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
                         sel2 = exp ( step2 );
                         sel = max ( sel1, sel2 );
                         break;

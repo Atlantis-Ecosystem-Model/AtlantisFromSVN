@@ -46,6 +46,7 @@
 			  To make fisheries code simpler to carry about moved all dt and cell_vol
 			  corrections on Catch and Discards moved to here (atharvest.c)
 
+
 			  24/11/2008 Bec Gorton
 			  Fixed a bug in Catch_Skip_Biology. The bm->Catch array was being updated
 			  in the epibenthic layer using the layer index of 5. I have changed this to 0. Also
@@ -322,10 +323,10 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 	/* Determine local biomass for vertebrates (invertebrates assume SC entry = Biomass */
 	if(guildcase < bm->K_num_vert_sp){
 		Wgt = SC + RC;
-		if(Wgt < small)
-			Wgt = small;     /* To avoid divide by zero problems - Biom will
+		if(Wgt < small_num)
+			Wgt = small_num;     /* To avoid divide by zero problems - Biom will
 							    still be zero as NUMS will be zero in this instance too	*/
-		Dens = NUMS / (bm->cell_vol + small);
+		Dens = NUMS / (bm->cell_vol + small_num);
 		Biom = Wgt * Dens;
 	} else if (FunctGroupArray[guildcase].habitat_type == EPIFAUNA){
 		Biom = SC / wcLayerThick;
@@ -345,7 +346,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 	spcat = bm->SPtoCATid[guildcase];
 	li_a = FunctGroupArray[guildcase].speciesParams[li_a_id];
-	li_b = 1.0 / (FunctGroupArray[guildcase].speciesParams[li_b_id] + small);
+	li_b = 1.0 / (FunctGroupArray[guildcase].speciesParams[li_b_id] + small_num);
 	age_mat = (int)(FunctGroupArray[guildcase].speciesParams[age_mat_id]);
 	flagspfish = (int)(FunctGroupArray[guildcase].speciesParams[flagfish_id]);
 	access_thru_wc = (int)(FunctGroupArray[guildcase].speciesParams[access_thru_wc_id]);
@@ -360,7 +361,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 	/* Convert model weight (mg AFDSW) into g wet weight and then length in cm */
 	if(guildcase < bm->K_num_vert_sp){
 		wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
-		w_on_a = wi / (li_a + small);
+		w_on_a = wi / (li_a + small_num);
 		li = pow(w_on_a, li_b);
 
 		vert_scale = bm->boxes[bm->current_box].vert_vdistrib[spcat][stage][bm->current_layer];
@@ -406,6 +407,13 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 		     */
 			if((bm->dayt < fishery_start) || (bm->dayt > fishery_end))
 				continue;
+
+			if(do_debug_orig && (bm->which_fleet < bm->K_num_fisheries)){
+				if(bm->which_fleet == nf)
+					do_debug = 1;
+				else
+					do_debug = 0;
+			}
 
 			if(do_debug_orig && (bm->which_fleet < bm->K_num_fisheries)){
 				if(bm->which_fleet == nf)
@@ -533,12 +541,12 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 							sel_lsm = bm->FISHERYprms[nf][sel_normlsm_id];
 							sel_sigma = bm->FISHERYprms[nf][sel_normsigma_id];
 							step1 = li - sel_lsm;
-							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small);
+							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
 							sel_temp = exp(step2);
 							sel_lsm = bm->FISHERYprms[nf][sel_normlsm_id] + addlsm;
 							sel_sigma = bm->FISHERYprms[nf][sel_normsigma_id] + addsigma;
 							step1 = li - sel_lsm;
-							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small);
+							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
 							sel = exp(step2);
 							addlsm = sel - sel_temp;
 							break;
@@ -552,15 +560,15 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 							addlsm = sel - sel_temp;
 							break;
 						case q_gamma_id:	/* Dynamic so selectivity based on size, gamma */
-							sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + small;
+							sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + small_num;
 							sel_sigma = bm->FISHERYprms[nf][sel_gammasigma_id];
 							step1 = sel_lsm * sel_lsm + 4.0 * sel_sigma * sel_sigma;
-							step2 = (sqrt(step1) - sel_lsm) / 2.0 + small;
+							step2 = (sqrt(step1) - sel_lsm) / 2.0 + small_num;
 							sel_temp = pow((li / sel_lsm), (sel_lsm / step2)) * exp((sel_lsm - li) / step2);
-							sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + addlsm + small;
+							sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + addlsm + small_num;
 							sel_sigma = bm->FISHERYprms[nf][sel_gammasigma_id] + addsigma;
 							step1 = sel_lsm * sel_lsm + 4.0 * sel_sigma * sel_sigma;
-							step2 = (sqrt(step1) - sel_lsm) / 2.0 + small;
+							step2 = (sqrt(step1) - sel_lsm) / 2.0 + small_num;
 							sel = pow((li / sel_lsm), (sel_lsm / step2)) * exp((sel_lsm - li) / step2);
 							addlsm = sel - sel_temp;
 							break;
@@ -568,21 +576,21 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 							sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
 							sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
 							step1 = li - sel_lsm;
-							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small);
+							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
 							sel_temp1 = exp(step2);
 							sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id] + addlsm;
 							step1 = li - sel_lsm;
-							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small);
+							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
 							sel_temp2 = exp(step2);
 							sel_temp = max(sel_temp1, sel_temp2);
 							sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id] + addlsm;
 							sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id] + addsigma;
 							step1 = li - sel_lsm;
-							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small);
+							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
 							sel1 = exp(step2);
 							sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id] + addlsm;
 							step1 = li - sel_lsm;
-							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small);
+							step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
 							sel2 = exp(step2);
 							sel = max(sel1, sel2);
 							addlsm = sel - sel_temp;
@@ -621,7 +629,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					sel_lsm = bm->FISHERYprms[nf][sel_normlsm_id] + addlsm;
 					sel_sigma = bm->FISHERYprms[nf][sel_normsigma_id] + addsigma;
 					step1 = li - sel_lsm;
-					step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small);
+					step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
 					sel = exp(step2);
 					break;
 				case q_lognorm_id:	/* Dynamic so selectivity based on size, lognormal */
@@ -630,10 +638,10 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					sel = lognorm_distrib(sel_lsm, sel_sigma, li);
 					break;
 				case q_gamma_id:	/* Dynamic so selectivity based on size, gamma */
-					sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + addlsm + small;
+					sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + addlsm + small_num;
 					sel_sigma = bm->FISHERYprms[nf][sel_gammasigma_id] + addsigma;
 					step1 = sel_lsm * sel_lsm + 4.0 * sel_sigma * sel_sigma;
-					step2 = (sqrt(step1) - sel_lsm) / 2.0 + small;
+					step2 = (sqrt(step1) - sel_lsm) / 2.0 + small_num;
 					sel = pow((li / sel_lsm), (sel_lsm / step2)) * exp((sel_lsm - li) / step2);
 					break;
 				case q_knife_id: /* Knife edged */
@@ -653,11 +661,11 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id] + addlsm;
 					sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id] + addsigma;
 					step1 = li - sel_lsm;
-					step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small);
+					step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
 					sel1 = exp(step2);
 					sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id] + addlsm;
 					step1 = li - sel_lsm;
-					step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small);
+					step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
 					sel2 = exp(step2);
 					sel = max(sel1, sel2);
 					break;
@@ -666,7 +674,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					break;
 				}
 				if(addlsm != 0)
-					gear_change_scale *= 1.0 / (fabs(addlsm) + small);
+					gear_change_scale *= 1.0 / (fabs(addlsm) + small_num);
 
 				/* Ensure selecitivity is bounded between zero and one */
 				if(sel > 1.0)
@@ -706,7 +714,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					else
 						QmultB = 1.0;
 					Qstart = Qchange[spcat][nf][now_change][start_id];
-					Qperiod = Qchange[spcat][nf][now_change][period_id] + small;
+					Qperiod = Qchange[spcat][nf][now_change][period_id] + small_num;
 
 					if( end_date < bm->dayt )
 						q_scale = QmultA;
@@ -790,9 +798,9 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 						k_patches = total number of patches per box. Currently assumed to = 2
 						   (fished and not fished)
 						pop_prop = proportion untouched by fishing (i.e. 1 - availability) */
-					k_patchcover = k_cover[nf][bm->current_box] / (p_fished + small);
+					k_patchcover = k_cover[nf][bm->current_box] / (p_fished + small_num);
 					pop_prop = p_fished * exp(-k_patchcover * log(1.0 + q * k_pattern)
-						/ (k_pattern + small)) + 1.0 - p_fished;
+						/ (k_pattern + small_num)) + 1.0 - p_fished;
 					FCpressure = FCpressure * (1.0 - min(1.0, pow(pop_prop, k_patches)));
 					break;
 				default:
@@ -831,7 +839,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					else
 						SWEPTmultB = 1.0;
 					SWEPTstart = SWEPTchange[nf][past_change][start_id];
-					SWEPTperiod = SWEPTchange[nf][past_change][period_id] + small;
+					SWEPTperiod = SWEPTchange[nf][past_change][period_id] + small_num;
 
 					if( end_date < bm->dayt )
 						SWEPT_scale = SWEPTmultA;
@@ -849,7 +857,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 				/* Scale fishing pressure by area fished vs entire area that could be fished */
 				FCvol = bm->cell_vol * FC_hdistrib[bm->current_box][nf];
-				FCpressure *= swept_area / (FCvol + small);
+				FCpressure *= swept_area / (FCvol + small_num);
 
 				/**/
 				if(do_debug){
@@ -965,7 +973,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 						break;
 					case global_impose:
 						/* Global time series loaded and then corrected by current spatial distribution */
-						distrib_scale = bm->targetspbiom[sp][bm->current_box] / (bm->totbiom[sp] + small);
+						distrib_scale = bm->targetspbiom[spcat][bm->current_box] / (bm->totbiom[sp] + small_num);
 
 						/* Load catch - assumed to be in mgs-1 */
 						tsEvaled = 0;
@@ -1012,7 +1020,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					else
 						mpa_scale = 1.0;
 
-					loadFC = mgmt_scale * report_scale * distrib_scale * active_scale * vert_scale * age_scale_catch * tsEvaled / (bm->cell_vol + small);
+					loadFC = mgmt_scale * report_scale * distrib_scale * active_scale * vert_scale * age_scale_catch * tsEvaled / (bm->cell_vol + small_num);
 
 					/* Find any losses (displaced catch) due to MPAs */
 					mpa_losses = (1 - mpa_scale) * loadFC;
@@ -1026,7 +1034,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					/**/
 					if(do_debug){
 						fprintf(llogfp,"Time: %e, %s-%d (%d) box%d-%d (%d), biom: %e, histcatch: %e (totscale: %e, tsEval: %e, mpa_scale: %e, active_scale: %e, vert_scale: %e (vert_vdistrib[%d-%d]: %e), age_scale_catch: %e, distrib_scale: %e, mgmt_scale: %e, report_scale: %e, ts_dtscale: %e, bm->cell_vol: %e)\n",
-							bm->dayt, bm->spNAME[sp], chrt, bm->tscatchid[spcat], bm->current_box, bm->current_layer, boxkey_id, Biom, loadFC, (loadFC * bm->cell_vol / (tsEvaled + small)), tsEvaled, mpa_scale, active_scale, vert_scale, bm->current_box, bm->current_layer, bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer], age_scale_catch, distrib_scale, mgmt_scale, report_scale, ts_dtscale, bm->cell_vol);
+							bm->dayt, bm->spNAME[sp], chrt, bm->tscatchid[spcat], bm->current_box, bm->current_layer, boxkey_id, Biom, loadFC, (loadFC * bm->cell_vol / (tsEvaled + small_num)), tsEvaled, mpa_scale, active_scale, vert_scale, bm->current_box, bm->current_layer, bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer], age_scale_catch, distrib_scale, mgmt_scale, report_scale, ts_dtscale, bm->cell_vol);
 					}
 					/**/
 
@@ -1075,7 +1083,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					else
 						mFCmultB = 1.0;
 					mFCstart = mFCchange[spcat][nf][now_change][start_id];
-					mFCperiod = mFCchange[spcat][nf][now_change][period_id] + small;
+					mFCperiod = mFCchange[spcat][nf][now_change][period_id] + small_num;
 
 					if( end_date < bm->dayt )
 						mFC_scale = mFCmultA;
@@ -1193,7 +1201,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 						tsEvaled = tsEval(&this_tsDiscard->ts, ts_id, bm->t);
 					else
 						tsEvaled = tsEvalEx(&this_tsDiscard->ts, ts_id, bm->t);
-					tsDetFC = active_scale * vert_scale * age_scale_catch * tsEvaled / (bm->cell_vol + small);
+					tsDetFC = active_scale * vert_scale * age_scale_catch * tsEvaled / (bm->cell_vol + small_num);
 					loadDetFC = tsDetFC / (tsDetFC + loadFC);
 				} else {
 					if(!tsDiscardwarned){
@@ -1257,17 +1265,17 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 									break;
 								case global_impose:
 									/* Global time series loaded and then corrected by current spatial distribution */
-									distrib_scale = bm->targetspbiom[i][bm->current_box] / (bm->totbiom[i] + small);
+								distrib_scale = bm->targetspbiom[i][bm->current_box] / (bm->totbiom[i] + small_num);
 									break;
 								default:
 									quit("Fishing for %s, no such case (%d) for flagimposeglobal - reset to 0 to 4\n", bm->spNAME[i], bm->flagimposeglobal);
 								}
-								SPtoFC += bm->FCcocatch[spcat][i] * distrib_scale * active_scale * age_scale_catch * vert_scale * tsEvaled / (bm->cell_vol + small);
+							SPtoFC += bm->FCcocatch[spcat][i] * distrib_scale * active_scale * age_scale_catch * vert_scale * tsEvaled / (bm->cell_vol + small_num);
 
 								/**/
 								if(!(_finite(SPtoFC))){
 									fprintf(llogfp,"Time: %e %s SPtoFC %e (FCcocatch-%s %e, distrib_scale: %e, active_scale: %e, age_scale_catch: %e, vert_scale: %e, tsEvaled: %e\n",
-										bm->dayt, bm->spNAME[guildcase], SPtoFC, bm->spNAME[i], bm->FCcocatch[spcat][i], distrib_scale, active_scale, age_scale_catch, vert_scale, tsEvaled / (bm->cell_vol + small));
+									bm->dayt, bm->spNAME[guildcase], SPtoFC, bm->spNAME[i], bm->FCcocatch[spcat][i], distrib_scale, active_scale, age_scale_catch, vert_scale, tsEvaled / (bm->cell_vol + small_num));
 								}
 								/**/
 
@@ -1330,7 +1338,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				if(flagspdiscard == impose_discard){
 					SPtoFC = loadFC + tsDetFC;
 				} else {
-					SPtoFC = loadFC / (1.0 - loadDetFC + small);
+					SPtoFC = loadFC / (1.0 - loadDetFC + small_num);
 				}
 
 				if(!(_finite(SPtoFC))){
@@ -1371,7 +1379,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 						/* Reset discards */
 						step1 = loadDetFC * SPtoFC - FCdiff;
 						SPtoFC = Biom;
-						loadDetFC = step1 / (SPtoFC + small);
+						loadDetFC = step1 / (SPtoFC + small_num);
 
 						/**/
 						if(do_debug || do_debug_dis){
@@ -1395,22 +1403,22 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				/* Check to see whether there is any carry over to deal with */
 				switch(flagimposecatch){
 				case spatial_impose:
-					biomCarryOver = bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] / (bm->cell_vol + small);
-					disCarryOver = bm->FCtsCarryOver[bm->current_box][tscodiscard_id][spcat] / (bm->cell_vol + small);
+					biomCarryOver = bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] / (bm->cell_vol + small_num);
+					disCarryOver = bm->FCtsCarryOver[bm->current_box][tscodiscard_id][spcat] / (bm->cell_vol + small_num);
 					break;
 				case global_impose:
-					biomCarryOver = bm->FCtsCarryOver[bm->nbox][tscocatch_id][spcat] / (bm->cell_vol + small);
-					disCarryOver = bm->FCtsCarryOver[bm->nbox][tscodiscard_id][spcat] / (bm->cell_vol + small);
+					biomCarryOver = bm->FCtsCarryOver[bm->nbox][tscocatch_id][spcat] / (bm->cell_vol + small_num);
+					disCarryOver = bm->FCtsCarryOver[bm->nbox][tscodiscard_id][spcat] / (bm->cell_vol + small_num);
 					break;
 				case stock_impose:
-					biomCarryOver = bm->FCtsCarryOver[bm->nbox+this_stock+1][tscocatch_id][spcat] / (bm->cell_vol + small);
-					disCarryOver = bm->FCtsCarryOver[bm->nbox+this_stock+1][tscodiscard_id][spcat] / (bm->cell_vol + small);
+					biomCarryOver = bm->FCtsCarryOver[bm->nbox+this_stock+1][tscocatch_id][spcat] / (bm->cell_vol + small_num);
+					disCarryOver = bm->FCtsCarryOver[bm->nbox+this_stock+1][tscodiscard_id][spcat] / (bm->cell_vol + small_num);
 					break;
 				case adjacent_impose:
 					biomCarryOver = 0;
 					disCarryOver = 0;
-					biomCarryOver += bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] / (bm->cell_vol + small);
-					disCarryOver += bm->FCtsCarryOver[bm->current_box][tscodiscard_id][spcat] / (bm->cell_vol + small);
+					biomCarryOver += bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] / (bm->cell_vol + small_num);
+					disCarryOver += bm->FCtsCarryOver[bm->current_box][tscodiscard_id][spcat] / (bm->cell_vol + small_num);
 					for(adbox=0; adbox<bm->boxes[bm->current_box].nconn; adbox++){
 						chkbox = bm->boxes[bm->current_box].ibox[adbox];
 						checkedbox[chkbox] = 0;
@@ -1419,8 +1427,8 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 						chkbox = bm->boxes[bm->current_box].ibox[adbox];
 						if(!checkedbox[chkbox]){
 							if(bm->boxes[chkbox].type != BOUNDARY){
-								biomCarryOver += bm->FCtsCarryOver[chkbox][tscocatch_id][spcat] / (bm->cell_vol + small);
-								disCarryOver += bm->FCtsCarryOver[chkbox][tscodiscard_id][spcat] / (bm->cell_vol + small);
+								biomCarryOver += bm->FCtsCarryOver[chkbox][tscocatch_id][spcat] / (bm->cell_vol + small_num);
+								disCarryOver += bm->FCtsCarryOver[chkbox][tscodiscard_id][spcat] / (bm->cell_vol + small_num);
 							}
 							checkedbox[chkbox] = 1;
 						}
@@ -1454,7 +1462,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 							loadFC += step1;
 							step2 = loadDetFC * SPtoFC;
 							SPtoFC += step1;
-							loadDetFC = step2 / (SPtoFC + small);
+							loadDetFC = step2 / (SPtoFC + small_num);
 							/* Reset stored values of extra catch */
 							if(flagimposecatch != adjacent_impose){
 								/** Update local, global or stock level cases **/
@@ -1482,7 +1490,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 								bm->FCtsCarryOver[bm->nbox][tscocatch_id][spcat] -= step1 * bm->cell_vol;
 
 								/* Update current cell */
-								bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] -= step1 * bm->cell_vol * bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] / (biomCarryOver + small);
+								bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] -= step1 * bm->cell_vol * bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] / (biomCarryOver + small_num);
 								if(bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] < 0)
 									bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] = 0;
 								/* Update adjacent cells */
@@ -1493,7 +1501,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 								for(adbox=0; adbox<bm->boxes[bm->current_box].nconn; adbox++){
 									chkbox = bm->boxes[bm->current_box].ibox[adbox];
 									if(!checkedbox[chkbox]){
-										bm->FCtsCarryOver[chkbox][tscocatch_id][spcat] -= step1 * bm->cell_vol * bm->FCtsCarryOver[chkbox][tscocatch_id][spcat] / (biomCarryOver + small);
+										bm->FCtsCarryOver[chkbox][tscocatch_id][spcat] -= step1 * bm->cell_vol * bm->FCtsCarryOver[chkbox][tscocatch_id][spcat] / (biomCarryOver + small_num);
 										if(bm->FCtsCarryOver[chkbox][tscocatch_id][spcat] < 0)
 											bm->FCtsCarryOver[chkbox][tscocatch_id][spcat] = 0;
 										checkedbox[chkbox] = 1;
@@ -1525,7 +1533,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 							tsDetFC += step3;
 							step1 = loadDetFC * SPtoFC + step3;
 							SPtoFC += biomCarryOver + step3;
-							loadDetFC = step1 / (SPtoFC + small);
+							loadDetFC = step1 / (SPtoFC + small_num);
 							/* Reset stored values of extra catch and discards */
 
 							if(flagimposecatch != adjacent_impose){
@@ -1579,7 +1587,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 								/* Update current cell */
 								bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] = 0;
-								bm->FCtsCarryOver[bm->current_box][tscodiscard_id][spcat] -= step3 * bm->cell_vol * bm->FCtsCarryOver[bm->current_box][tscodiscard_id][spcat] / (disCarryOver + small);
+								bm->FCtsCarryOver[bm->current_box][tscodiscard_id][spcat] -= step3 * bm->cell_vol * bm->FCtsCarryOver[bm->current_box][tscodiscard_id][spcat] / (disCarryOver + small_num);
 								if(bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] < 0)
 									bm->FCtsCarryOver[bm->current_box][tscocatch_id][spcat] = 0;
 								if(bm->FCtsCarryOver[bm->current_box][tscodiscard_id][spcat] < 0)
@@ -1593,7 +1601,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 									chkbox = bm->boxes[bm->current_box].ibox[adbox];
 									if(!checkedbox[chkbox]){
 										bm->FCtsCarryOver[chkbox][tscocatch_id][spcat] = 0;
-										bm->FCtsCarryOver[chkbox][tscodiscard_id][spcat] -= step3 * bm->cell_vol * bm->FCtsCarryOver[chkbox][tscodiscard_id][spcat] / (disCarryOver + small);
+										bm->FCtsCarryOver[chkbox][tscodiscard_id][spcat] -= step3 * bm->cell_vol * bm->FCtsCarryOver[chkbox][tscodiscard_id][spcat] / (disCarryOver + small_num);
 										if(bm->FCtsCarryOver[chkbox][tscocatch_id][spcat] < 0)
 											bm->FCtsCarryOver[chkbox][tscocatch_id][spcat] = 0;
 										if(bm->FCtsCarryOver[chkbox][tscodiscard_id][spcat] < 0)
@@ -2603,7 +2611,7 @@ void Update_Habitat_Overlap(MSEBoxModel *bm, int b)
 					else
 						PmultB = 1.0;
 					Pstart = Pchange[nf][now_change][start_id];
-					Pperiod = Pchange[nf][now_change][period_id] + small;
+					Pperiod = Pchange[nf][now_change][period_id] + small_num;
 					if( end_date < bm->dayt ){
 						P_scale = PmultA;
 					} else {
@@ -2662,7 +2670,7 @@ void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
 
 				/* Get total biomass - summing over each cohort */
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
-					swept_area = bm->FISHERYprms[nf][swept_area_id] / (bm->cell_vol * FC_hdistrib[ij][nf] + small);
+					swept_area = bm->FISHERYprms[nf][swept_area_id] / (bm->cell_vol * FC_hdistrib[ij][nf] + small_num);
 					vertdistrib = Effort_vdistrib[ij][k][nf];
 					FCpressure =  bm->Effort[ij][nf] * vertdistrib / 86400.0;
 
@@ -2732,7 +2740,7 @@ void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
 			/* Epibenthos */
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				bm->cell_vol = bm->boxes[ij].area * bm->boxes[ij].dz[0];
-				swept_area = bm->FISHERYprms[nf][swept_area_id] / (bm->cell_vol * FC_hdistrib[ij][nf] + small);
+				swept_area = bm->FISHERYprms[nf][swept_area_id] / (bm->cell_vol * FC_hdistrib[ij][nf] + small_num);
 				vertdistrib = Effort_vdistrib[ij][0][nf];
 				FCpressure =  bm->Effort[ij][nf] * vertdistrib / 86400.0;
 
