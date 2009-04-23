@@ -25,7 +25,8 @@
 	02-04-2009 Bec Gorton
 	Changed the code that frees up the regular expressions in convertEcologyFile to also free up the
 	speciesParam regular expressions. This was generating an error when valgrind was used.
-
+	
+	
 	22-04-2009 Bec Gorton
 	Added the FLAG_AGE_STRUCTURED_PREY species param.
 ******************************************************************************/
@@ -53,7 +54,7 @@ void ecol_convertSetup(void)
 	int size;
 
 	// Work out how many regular expressions there will be.
-	size = numEcologyParams;
+	size = numSpeciesParams + numEcologyParams;
 
 	EcologyConvertArray = (FileConvertRegExStruct *)malloc(sizeof(FileConvertRegExStruct) * size);
 
@@ -225,14 +226,14 @@ int convertEcologyFile ( char *inputFileName, char *outputFileName )
     }
 
 	// Convert the file.
-    at_FCconvertInput ( inputFP, outputFP, EcologyConvertArray, numEcologyParams, databaseOutput);
+    at_FCconvertInput ( inputFP, outputFP, EcologyConvertArray, (numSpeciesParams + numEcologyParams), databaseOutput);
 
 	fclose(databaseOutput);
 	fclose(inputFP);
 	fclose(outputFP);
 
 	// Now free up the memory
-	for(i = 0; i < numEcologyParams; i++)
+	for(i = 0; i < (numSpeciesParams + numEcologyParams); i++)
 		regfree(&(EcologyConvertArray[i].regBuffer));
 
 	free(EcologyConvertArray);
