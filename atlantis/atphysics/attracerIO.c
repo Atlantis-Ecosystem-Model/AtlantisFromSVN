@@ -52,6 +52,7 @@ and should be read, written and created using the routines below.
 #include <atlantisutil.h>
 
 
+
 /*****************************************************************************************//**
 Routine to create general data summary file
 ********************************************************************************************/
@@ -321,6 +322,8 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 
         if(bm->tinfo[i].decay > 0)
             printf("bm->tinfo[i].decay = %e\n",bm->tinfo[i].decay);
+
+
 
 
 		/* dissolved flag */

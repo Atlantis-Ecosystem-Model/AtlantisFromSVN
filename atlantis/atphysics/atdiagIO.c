@@ -297,6 +297,7 @@ void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype)
 			}
 
 
+
 			/* Write data */
 			ncvarput(fid,vid,start,count,val);
 		}

@@ -42,14 +42,10 @@
 					Also changed the call to read in the Solar_radiation to produce an
 					error if these parameters are not found.
 					
-					
 					22-04-2009 Bec Gorton
 					Moved the static output files in the atPhysicsModule
 					so they can be freed at the end of the model run.
 					void routine_name(int blah, double blahblah)
-
-
-					
 *********************************************************************/
 
 #include <stdio.h>
@@ -386,7 +382,7 @@ void sourcesink_init(MSEBoxModel *bm)
     read_bm_ts(bm,"Tracer_area_inputs",&bm->tr_areainp,bm->hd.t_units,NULL,NULL,NULL,warn);
 
     /* Read short wave radiation input */
-	read_bm_ts_rewind(bm,"Solar_radiation",&bm->swr,bm->hd.t_units,"swr","W m-2",&bm->swr_id,&bm->swr_rewindid,warn);
+	read_bm_ts_rewind(bm,"Solar_radiation",&bm->swr,bm->hd.t_units,"swr","W m-2",&bm->swr_id,&bm->swr_rewindid, quit);
 
 	/* Read recruitment forcing timeseries */
 	readRecruitTimeSeries(bm,"Recruitment_time_series",&bm->tsRecruit,bm->hd.t_units,warn);

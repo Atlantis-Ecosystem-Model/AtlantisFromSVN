@@ -29,15 +29,24 @@
 
 					void routine_name(int blah, FPTYPE blahblah)
 
-*/
+					14-04-2009 Bec Gorton
+					Added support for projections in the input bgm file. These projections use the proj4
+					projection library. The projections are used to accurately calculate the number
+					of hours of sunlight for primary production light limitation.
 
+*/
+#include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 
+void parseProjectionString(MSEBoxModel *bm, FILE *fp);
+
 /*******************************************************************//**
+ * \brief Read in the model box geometry.
+ *
 This routine reads a box model geometry
 from an ascii file. It does not return if an error is encountered.
 Input file format for this part is shown below, where N is an integer
@@ -73,6 +82,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     dpoint p;
     int i = 0;
     FILE *fp;
+
 
     /* open the file */
     if( (fp=fopen(name,"r")) == NULL )
@@ -167,6 +177,14 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 		}
 	}
 
+	/* Check box 0 is a boundary box and box 1 isn't */
+	if(bm->boxes[0].type != BOUNDARY)
+		quit("Box 0 must be a BOUNDARY box, yours is not so please redo the bgm file\n");
+
+	if(bm->boxes[1].type != INTERNAL)
+		quit("Box 1 must be an INTERNAL box, yours is not so please redo the bgm file\n");
+
+
     printf("%d of %d boxes are boundary boxes\n", bm->nboundary, bm->nbox);
 
     /* Set up faces */
@@ -203,9 +221,9 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 
 
 
-/**
- * /brief Free the memory associated with the geometry.
- **/
+/**//**
+ /brief Free the memory associated with the geometry.
+ ****/
 void freeMSEBoxModelGeom(MSEBoxModel *bm)
 {
 	int i = 0;
@@ -629,4 +647,62 @@ void writeFaceGeom(FILE *fp, Face *f)
     fprintf(fp,"face%d.lr  %d %d\n",f->n,f->ibl,f->ibr);
 
     fprintf(fp,"\n");
+}
+
+/**
+ * \brief Get the projection value from the given string.
+ *
+ * The string will be of the format lat_0=-36. This is parsed and the double value is passed back.
+ * If the string format is not correct an error message is printed and Atlantis will quit.
+ *
+ *
+ */
+double getProjectionValue(char *str)
+{
+	char *valueStr;
+	printf("str = %s\n", str);
+	valueStr = strstr(str, "=");
+
+	if(valueStr == NULL){
+		quit("Box Model Projection format is incorrect.\n The format must be like: \nprojection proj=alb, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000\n");
+	}
+	return atof(valueStr);
+
+}
+/*******************************************************************//*
+ *
+ * \brief Parse the projection string into the box model variables.
+ *
+ * The projection string must be in the following format:
+ *
+ * 	projection proj=alb, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000
+ *
+ * 	Tokenise the string based on ','
+ */
+void parseProjectionString(MSEBoxModel *bm, FILE *fp)
+{
+	 char buf[200], seps[] = ",";
+	 int  buflen = 200;
+	 char *varStr, *valueStr;
+	 char **str = c_alloc2d(10, 100);
+	 int count = 0;
+	 int i;
+
+	 /* read in the line from the input file */
+	 fgets(buf, buflen, fp);
+	 printf("buf= %s\n",buf);
+	 if(buf == NULL)
+		 quit("Box Model Projection format is incorrect.\n The format must be like: \nprojection proj=alb, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000\n");
+
+	 count = parseline(buf, str, 20);
+	 printf("count = %d\n",count);
+
+	 for(i = 0; i < count; i++)
+		 printf("buf[%d] = %s\n", i, str[i]);
+	 bm->projection = mpInitialise(count, str);
+
+	 if( bm->projection == NULL)
+		 quit("Projection initialisation failed\n");
+
+	// quit("");
 }

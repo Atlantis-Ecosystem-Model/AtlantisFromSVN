@@ -123,8 +123,8 @@ void get_hydro(MSEBoxModel *bm)
 		bm->hd.curfile = (bm->hd.curfile+1)%bm->hd.nfiles;
 		open_hydro(bm,bm->hd.fname[bm->hd.curfile]);
 		stepnum = bm->hd.nextrec;
-
-    }
+	
+	 }
 
 	/* Is the requested data already in the memory buffers? */
     if( stepnum < bm->hd.bufstart || stepnum > bm->hd.bufend ) {

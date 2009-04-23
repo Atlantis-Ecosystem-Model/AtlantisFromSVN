@@ -239,6 +239,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	if(bm->K_num_catchqueue < 1)
 		bm->K_num_catchqueue = 1;
 
+
 	if(bm->K_num_fisheries != No_such_fishery_id)
 		quit("The code assumes K_num_fisheries = %d. Please reset the parameters to match this assumption\n", No_such_fishery_id);
 

@@ -27,7 +27,7 @@
 
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 
 
 *********************************************************************/
