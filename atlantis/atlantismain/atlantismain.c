@@ -149,6 +149,8 @@ int main(int argc, char *argv[]) {
 //		for(j = 0; j < 10; j++)
 //			biomass[i][j] = i * j;
 //
+
+	/* Please ignore this code. Its used ot test the EwE linkage code. Should always be commented out.
 	//TestLocal();
 	//setupEwECommunication();
 //	setBiomass("PL", biomass, 10, 10);
@@ -164,6 +166,9 @@ int main(int argc, char *argv[]) {
     setupMSEBoxModel(argc,argv,&bm);
 //    createTableOutput(&bm);
 //    quit("");
+
+
+
 
 	nummigsp = bm.K_num_vert_sp + K_num_migrating_inverts;
 
@@ -276,7 +281,8 @@ int main(int argc, char *argv[]) {
 
 		/* Print current time */
 		printf("t = %.10g, hd.t = %.10g, TofY: %d\n",bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
-		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n",bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
+		//if(verbose > 1)
+			fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n",bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
 
 		dtscale = bm.dt/86400.0; /* So that always output in daytime (so light has non-zero entry value) */
 
@@ -339,6 +345,7 @@ int main(int argc, char *argv[]) {
 				sizeof(FPTYPE)*bm.nbox*bm.wcnz*bm.ntracer);
 		memcpy(newsedtr[0][0],bm.sedtr[0][0],
 				sizeof(FPTYPE)*bm.nbox*bm.sednz*bm.ntracer);
+
 
 		if(verbose > 1)
 			printf("Call doing assessment \n");
@@ -457,8 +464,6 @@ int main(int argc, char *argv[]) {
 			Starve_Notice(&bm, logfp);
 			UpdateTempCatchArray(&bm, logfp);
 		}
-
-
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after biology\n");
 		check_vals(&bm,newsedtr,bm.sednz,"sediment, after biology\n");

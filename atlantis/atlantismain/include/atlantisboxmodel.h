@@ -108,7 +108,7 @@
 					03/11/2008 Bec Gorton
 					Added the flux_thresh_id and flux_damp_id species params.
 
-					02-02-2009 Beth Fulton
+					2-02-2009 Beth Fulton
 					Added new home range code.
 
 					02-02-2009 Bec Gorton
@@ -160,6 +160,7 @@
 #include <atecologyModule.h>
 #include <atEconomicModule.h>
 
+
 #ifndef WIN32
 	int _isnan( FPTYPE v );
 	int _finite( FPTYPE v );
@@ -199,6 +200,7 @@ typedef enum
 {
 	ALBERS
 }PROJECTION;
+
 
 
 
@@ -2816,6 +2818,19 @@ typedef struct
 
 } ExportInfo;
 
+/*****************************************************************
+ * Home range data structure - to be hung off boxes data structure
+ *****************************************************************/
+typedef struct
+{
+    int        n;         /**< Number of homeranges */
+	int        *ids;      /**< ID of homeranges in the box */
+	double     **rangenum; /**< Numbers of cohort j in home range i */
+	double     *rangewgt; /**< Weighting contribution of this box in home range i */
+
+} HomeRange;
+
+
 /*******************************************************************//**
 The sediment model structure
 
@@ -2974,6 +2989,10 @@ typedef struct
 							   layer in open ocean boxes */
 
 	int    zone;            /**< Fishing zone the box is in */
+
+	double  prop_light_time;  /**< proportion of the time step that is daylight in this box */
+
+	HomeRange    *HomeRangeInfo;  /**< Information on home ranges for groups in this box */
 	/*@}*/
 
 	ExportInfo	 *export;   /**< Export structure for linking to other models like EwE */
@@ -3260,6 +3279,7 @@ typedef struct
     polyline    *bnd;	    /* boundary of the model */
     Box         *boxes;	    /* array of boxes */
     Face        *faces;	    /* array of open faces */
+    MapProjection *projection; /* Information about the model projection */
 
     /* Run parameters */
     FPTYPE      tstop;      /* stop time */
@@ -3326,6 +3346,7 @@ typedef struct
 
 	int	   supplied_stress;  /**< Flag showing whether stress values must be read from
 							   time series file or supplied in initial conditions netcdf file */
+	double min_channel_depth; /**< Minimum channel depth when still counted as flowing vs dry (as tidally emptied) */
 
 	/**@name
 	 * Run Time variables
@@ -3372,6 +3393,7 @@ typedef struct
 	int		LastBiM;		/**< previous bimonthly period of the year */
 	int     flagday;        /**< flag identifying whether day or night: 0 = night, 1 = day */
 	int		thisyear;		/**< year in model time */
+
 	/*@}*/
 
 	/**@name
@@ -3566,6 +3588,7 @@ typedef struct
 	int K_num_invcohorts;  /**< Total number of invertebrate cohorts for age structured
 						      invertebrates like cephalopods and prawns */
 	int K_num_physiochem;  /**<Total number of physiochemical properties */
+	int K_num_homerange;   /**< Total number of home ranges */
 
 	int K_num_reg;          /* Number of biomass reporting regions */
 	int K_num_active_reg;	/* Number of active managment or biomass reporting regions (rather than max number needed for read-in */
@@ -3586,6 +3609,7 @@ typedef struct
 	int flagseason;			/**< Flag indicating whether use seasonal variation */
 	int flaglight;			/**< Flag indicating whether using light adaption formulations */
 	int flaglightopt;		/**< Flag indicating which light model to use */
+	int lim_sun_hours;    /**< whether to worry about finely resolved daylight hours */
 	int flagmodeltemp;		/**< Flag indicating which seasonal temperature variation
 							   formulation to use */
 	int flagq10;			/**< Flag indicating whether q10 considerations on */
@@ -3700,6 +3724,33 @@ typedef struct
 
 	char **spNAME;			    /**< Array of species names (as strings so meaningful codes
 								   output in error and log messages) */
+
+	double ***HomeRangeTotal;    /**< Array of total numbers of each species in each home range */
+
+	/*@}*/
+
+	/**@name
+	 * Invading species parameters and flags
+	 */
+	/*@{*/
+
+	int invading_sp_model;		/**< Invading species model */
+	int InvaderIndex;			/**< Invading species guild index */
+	int minInvaderAge;			/**< Minimum cohort entering as invading species */
+	int maxInvaderAge;			/**< Maximum cohort entering as invading species */
+	int InvaderEntryBox;		/**< Entry box for invading species */
+	double InvaderStartDay;		/**< Day invading species enters the system */
+	double InvaderEndDay;		/**< Day invading species stops entering the system */
+	double InvaderSatDay;		/**< Day when entire area is covered with invading species */
+	double InvaderScalar;		/**< Increase per year of invading species */
+	double InvaderSpeed;		/**< Speed of spread of invading species */
+	double InvaderMinDepth;		/**< Minimum depth invading species tolerates */
+	double InvaderMaxDepth;		/**< Maximum depth invading species tolerates */
+
+	int Invadendt;				/**< Number of entries in InvadeArray */
+	int InvaderPID;				/**< Invading species tracer index */
+	double Invadedt;			/**< Number of days marking time between invading species spreading distribution snapshots */
+	double **InvadeArray;		/**< Array mapping invading species spread */
 
 	/*@}*/
 
