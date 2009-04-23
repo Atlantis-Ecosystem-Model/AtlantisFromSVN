@@ -45,8 +45,8 @@ bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id, bm->K_num_cohorts, b
 bm->pSPageeat = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 This means this array can be referenced by the groupCode instead of the AGE_PREY_id values.
 
-	02-02-2009 Bec Gorton
-	Moved the freeing of the economic arrays in the bm structure into the freeEconomic
+	                02-02-2009 Bec Gorton
+                    Moved the freeing of the economic arrays in the bm structure into the freeEconomic
 					function in this file instead of them being freed in the shutdownmodel function. This
 					means that we can check to see if the economic module is on - if not these
 					arrays should not be freed.
@@ -1323,6 +1323,10 @@ void modelshutdown(MSEBoxModel *bm)
 	freeFishery(bm);
 	freePhysics(bm);
 
+	/* Free memory allocated for the geometry. */
+	printf("Freeing box geometry\n");
+	freeMSEBoxModelGeom(bm);
+
 	/* Free biological arrays */
 	printf("Freeing biological arrays\n");
 
@@ -1471,6 +1475,8 @@ void modelshutdown(MSEBoxModel *bm)
 
 	free1d(bm->FUELprms);
 	free1d(bm->FUELmonth);
+
+
 
 	/* Free assessment arrays */
 	printf("Freeing assessment arrays\n");
