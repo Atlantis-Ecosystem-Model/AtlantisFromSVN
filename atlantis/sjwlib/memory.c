@@ -16,7 +16,6 @@
     $Id$
 
 
-
 	02-02-2009 Bec Gorton
 	Added a new checkMemory variable. This is used to check if memory is NULL before its freed.
 	If set to TRUE it will not quit with an error message before trying to free null memory - the porgram running
@@ -590,7 +589,7 @@ d_free4d(double ****pppp)
 	/* free main storage */
 	if(checkMemory){
 		if( p == NULL )
-			quit("free3d: attempt to free NULL pointer\n");
+			quit("free4d: attempt to free NULL pointer\n");
 	}
 	free((void *)p);
 }
@@ -871,7 +870,7 @@ f_free4d(float ****pppp)
 	/* free main storage */
 	if(checkMemory){
 		if( p == NULL )
-			quit("free3d: attempt to free NULL pointer\n");
+			quit("free4d: attempt to free NULL pointer\n");
 	}
 	free((void *)p);
 }
@@ -1369,7 +1368,7 @@ void
 s_free1d(short int *p)
 {
 	if( p == NULL )
-		quit("free1d: attempt to free NULL pointer\n");
+		quit("s_free1d: attempt to free NULL pointer\n");
 	free((void *)p);
 }
 
@@ -1492,7 +1491,7 @@ s_free3d(short int ***ppp)
 	short *p;
 
         if( ppp == NULL )
-		quit("free3d: attempt to free NULL pointer\n");
+		quit("s_free3d: attempt to free NULL pointer\n");
 	/* extract pointer to main storage */
 	p = ppp[0][0];
 	/* extract pointer to row pointer storage */
@@ -1502,12 +1501,12 @@ s_free3d(short int ***ppp)
 
 	/* free row pointer space */
 	if( pp == NULL )
-		quit("free3d: attempt to free NULL pointer\n");
+		quit("s_free3d: attempt to free NULL pointer\n");
 	free((void *)pp);
 
 	/* free main storage */
 	if( p == NULL )
-		quit("free3d: attempt to free NULL pointer\n");
+		quit("s_free3d: attempt to free NULL pointer\n");
 	free((void *)p);
 }
 
@@ -1866,7 +1865,7 @@ c_free4d(char ****pppp)
 
 	/* free main storage */
 	if( p == NULL )
-		quit("free3d: attempt to free NULL pointer\n");
+		quit("free4d: attempt to free NULL pointer\n");
 	free((void *)p);
 }
 

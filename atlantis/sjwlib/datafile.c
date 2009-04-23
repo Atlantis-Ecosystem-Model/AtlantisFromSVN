@@ -169,7 +169,8 @@ void dfSetRecord(Datafile *df, int varid) {
 	if ((rv->nd == 1) && (df->dimensions[rv->dimids[0]].size > 0))
 		recdimid = rv->dimids[0];
 	else
-		quit("dfSetRecord: Record variable must contain single non-zero dimension.\n");
+		quit(
+				"dfSetRecord: Record variable must contain single non-zero dimension.\n");
 
 	/* Read in the record data and populate the record info.
 	 * and record variable in the Datafile structure. */
@@ -355,7 +356,9 @@ void dfReadRecords(Datafile *df, Variable *v, int start_rec, int nrecs) {
 	if (start_rec >= 0) {
 		if (v->dim_as_record) {
 			if (start_rec >= df->nrecords)
-				quit("dfReadRecords: Start buffer record (%d) out of bounds for variable '%s'.\n", start_rec, v->name);
+				quit(
+						"dfReadRecords: Start buffer record (%d) out of bounds for variable '%s'.\n",
+						start_rec, v->name);
 
 			if ((start_rec + nrecs - 1) >= df->nrecords)
 				quit("dfReadRecords: End buffer record (%d) out of bounds for variable '%s'.\n", start_rec + nrecs - 1, v->name);
@@ -780,8 +783,10 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level) {
 				fprintf(fp, "ID:           %d\n", n);
 
 			fprintf(fp, "Variable:     %s\n", v->name);
-			fprintf(fp, "Long name:    %s\n", (v->longname) ? v->longname : v->name);
-			fprintf(fp, "Units:        %s\n", (v->units) ? v->units : "no units");
+			fprintf(fp, "Long name:    %s\n", (v->longname) ? v->longname
+					: v->name);
+			fprintf(fp, "Units:        %s\n", (v->units) ? v->units
+					: "no units");
 			fprintf(fp, "Missing:      %g\n", v->missing);
 			fprintf(fp, "Fill value:   %g\n", v->fillvalue);
 			if (level > 2) {
@@ -823,7 +828,10 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level) {
 			if (level > 1) {
 				fprintf(fp, "Dimensions:  ");
 				if (v->dim_as_record) {
-					fprintf(fp, " %s", df->dimensions[df->variables[df->ri].dimids[0]].name);
+					fprintf(
+							fp,
+							" %s",
+							df->dimensions[df->variables[df->ri].dimids[0]].name);
 
 				}
 				for (i = 0; i < v->nd; ++i)
@@ -953,7 +961,8 @@ void df_netcdf_read(int fid, Datafile *df) {
 		for (i = 0; i < df->nd; ++i) {
 			df->dimensions[i].dimid = i;
 			nc_inq_dim(df->ncid, i, line, &df->dimensions[i].size);
-			df->dimensions[i].name = (char *) malloc(sizeof(char) * (strlen(line) + 1));
+			df->dimensions[i].name = (char *) malloc(sizeof(char) * (strlen(
+					line) + 1));
 			strcpy(df->dimensions[i].name, line);
 		}
 
@@ -1131,14 +1140,16 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 		/* Variable long name */
 		sprintf(key, "## COLUMN%d.long_name", i + 1);
 		readkeyprm_s(fp, key, line);
-		if ((df->variables[i].longname = (char *) malloc(strlen(line) + 1)) == NULL)
+		if ((df->variables[i].longname = (char *) malloc(strlen(line) + 1))
+				== NULL)
 			quit("df_ascii_read: No memory for long variable names\n");
 		strcpy(df->variables[i].longname, line);
 
 		/* Variable units */
 		sprintf(key, "## COLUMN%d.units", i + 1);
 		readkeyprm_s(fp, key, line);
-		if ((df->variables[i].units = (char *) malloc(strlen(line) + 1)) == NULL)
+		if ((df->variables[i].units = (char *) malloc(strlen(line) + 1))
+				== NULL)
 			quit("df_ascii_read: No memory for variable units\n");
 		strcpy(df->variables[i].units, line);
 
@@ -1173,7 +1184,8 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 		df->variables[i].start_record = 0;
 		df->variables[i].nrecords = 1;
 		df->variables[i].dim_as_record = 0;
-		df->variables[i].data = (double*) malloc(df->dimensions[0].size * sizeof(double));
+		df->variables[i].data = (double*) malloc(df->dimensions[0].size
+				* sizeof(double));
 	}
 
 	/* Read data */
@@ -1185,7 +1197,9 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 		/* Loop over each value */
 		for (i = 0; i < df->nv; i++) {
 			if (sscanf(str[i], "%lf", &df->variables[i].data[n]) != 1)
-				quit("df_ascii_read: Can't read data value for column %d, line %d\n", i + 1, n);
+				quit(
+						"df_ascii_read: Can't read data value for column %d, line %d\n",
+						i + 1, n);
 		}
 	}
 
@@ -1199,9 +1213,11 @@ void df_ascii_write(FILE *fp, Datafile *df) {
 	fprintf(fp, "## COLUMNS %d\n##\n", df->nv);
 	for (i = 0; i < df->nv; i++) {
 		fprintf(fp, "## COLUMN%d.name  %s\n", i + 1, df->variables[i].name);
-		fprintf(fp, "## COLUMN%d.long_name  %s\n", i + 1, df->variables[i].longname);
+		fprintf(fp, "## COLUMN%d.long_name  %s\n", i + 1,
+				df->variables[i].longname);
 		fprintf(fp, "## COLUMN%d.units  %s\n", i + 1, df->variables[i].units);
-		fprintf(fp, "## COLUMN%d.missing_value  %g\n", i + 1, df->variables[i].missing);
+		fprintf(fp, "## COLUMN%d.missing_value  %g\n", i + 1,
+				df->variables[i].missing);
 		/*fprintf(fp,"## COLUMN%d.fill_value  %g\n",i+1,df->variables[i].fillvalue);*/
 		fprintf(fp, "##\n");
 	}
@@ -1328,7 +1344,9 @@ void df_alloc_data_record(Datafile *df, Variable *v, int r) {
 		break;
 
 	default:
-		quit("df_alloc_data_record: Unable to allocate memory for '%d' dimensional array.\n", v->nd);
+		quit(
+				"df_alloc_data_record: Unable to allocate memory for '%d' dimensional array.\n",
+				v->nd);
 	}
 }
 
@@ -1348,7 +1366,9 @@ double* df_alloc_data(Datafile *df, Variable *v) {
 		break;
 
 	default:
-		quit("df_alloc_data: Unable to allocate memory for '%d' dimensional array.\n", v->nd);
+		quit(
+				"df_alloc_data: Unable to allocate memory for '%d' dimensional array.\n",
+				v->nd);
 	}
 
 	return data;
@@ -1424,7 +1444,9 @@ void df_read_data(Datafile *df, Variable *v, int r) {
 	int index = r - v->start_record;
 
 	if ((r < 0) || (r >= df->nrecords))
-		quit("df_read_data: Attempt to read an invalid record for variable '%s'.\n", v->name);
+		quit(
+				"df_read_data: Attempt to read an invalid record for variable '%s'.\n",
+				v->name);
 
 	if (v->dim_as_record) {
 		start[i] = r;
