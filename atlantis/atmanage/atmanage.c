@@ -155,8 +155,9 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 	for(ij=0; ij<bm->nbox; ij++){
 		if(bm->boxes[ij].type != BOUNDARY){
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				if(!bm->totOldEffort[nf])
+				if(!bm->totOldEffort[nf]){
 					bm->TempCPUE[ij][nf] = 0.0;
+				}
 				else {
 					step1_cpue = 0.0;
 					for(sp=0; sp<bm->K_num_fished_sp; sp++){
@@ -174,18 +175,19 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 
 					}
 					/* Get recent CPUE based on last week of Catch */
-					bm->TempCPUE[ij][nf] += step1_cpue / (bm->OldEffort[ij][nf] + small);
+					bm->TempCPUE[ij][nf] += step1_cpue / (bm->OldEffort[ij][nf] + small_num);
 
 					if(do_debug && (bm->which_fleet == nf)){
 						fprintf(llogfp, "Time: %e, sp: %s %s tempCPUE-%d in %d = %e catch: %e, OldEffort: %e\n",
 							bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], ij, k, bm->TempCPUE[ij][nf], step1_cpue, bm->OldEffort[ij][nf]);
 					}
 
-				bm->totCPUE[nf] += bm->TempCPUE[ij][nf];
+					bm->totCPUE[nf] += bm->TempCPUE[ij][nf];
 
-				if(do_debug && (bm->which_fleet == nf)){
-					fprintf(llogfp, "Time: %e, %s totCPUE %e tempCPUE-%d %e\n",
-						bm->dayt, bm->fisheryNAME[nf], bm->totCPUE[nf], ij, bm->TempCPUE[ij][nf]);
+					if(do_debug && (bm->which_fleet == nf)){
+						fprintf(llogfp, "Time: %e, %s totCPUE %e tempCPUE-%d %e\n",
+							bm->dayt, bm->fisheryNAME[nf], bm->totCPUE[nf], ij, bm->TempCPUE[ij][nf]);
+					}
 				}
 			}
 		}
@@ -1216,14 +1218,14 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 				   Trying to capture steaming time - in crude way admittedly
 				 */
-				FCweight = bm->Speed_boat * bm->dt / (DistPeak[fishery_id] + small);
+				FCweight = bm->Speed_boat * bm->dt / (DistPeak[fishery_id] + small_num);
 				if(FCweight > 1.0)
 					FCweight = 1.0;
 
 				/* Take distance based weights and use these to interpolate from the old to the new effort allocations */
 				FCpressure = FCweight * (tempFCpressure - bm->OldEffort[ij][fishery_id]) + bm->OldEffort[ij][fishery_id];
 				FCweight = bm->Speed_boat * bm->dt / (DistPeak[fishery_id] + small_num);
-				
+
 				/* Multiply by active_scale so that get it in terms of whole days as will rescale to dt level later */
 				FCpressure *= active_scale;
 
@@ -1291,7 +1293,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 					/*
 					if(do_debug){
-						fprintf(llogfp,"Time %e %s in %d - sp %s contrib: %e, ntarget %e\n", bm->dayt, bm->fisheryNAME[fishery_id], ij, bm->spNAME[spcat], bm->targetspbiom[sp][ij] / (bm->totbiom[spcat] + small), ntarget);
+						fprintf(llogfp,"Time %e %s in %d - sp %s contrib: %e, ntarget %e\n", bm->dayt, bm->fisheryNAME[fishery_id], ij, bm->spNAME[spcat], bm->targetspbiom[sp][ij] / (bm->totbiom[spcat] + small_num), ntarget);
 					}
 					*/
 				}

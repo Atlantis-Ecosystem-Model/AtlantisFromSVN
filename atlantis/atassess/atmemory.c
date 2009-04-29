@@ -31,7 +31,7 @@
 #include "sjwlib.h"
 #include <string.h>
 #include <atlantisMem.h>
-
+extern int checkMemory;
 /** Allocate a 5d array. Note that the storage for the values
   * is one large piece of memory so that it can be read or written
   * easily. The h,i,j,k,l value is accessed by saying array[l][k][j][i][h].

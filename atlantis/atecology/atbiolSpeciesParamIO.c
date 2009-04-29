@@ -40,8 +40,7 @@
 #include "atbiolParamIO.h"
 
 
-int numSpeciesParams = 91;
-SpeciesParamStruct speciesParamStructArray[91] = {
+SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 			{"Functional_Group_Flags/FLAG_FUNCTIONAL",flag_id,binary_check,1},
 			{"Functional_Group_Flags/FLAG_PREFERRED_LOCATION_TREND",flagdem_id,binary_check,1},
 			{"Functional_Group_Flags/FLAG_PLANKTIVORE",flagplankfish_id,binary_check,1},
@@ -136,12 +135,12 @@ SpeciesParamStruct speciesParamStructArray[91] = {
 			{"Mortality/FLAG_FSBDR", FSBDR_id, no_checking, 1.0},
 			{"Mortality/FLAG_mS_T15", mS_T15_id, proportion_check, 86400.0},
             {"Movement/MIN_DEPTH", min_depth_id, no_checking, -1.0},
-            {"Movement/MAX_DEPTH", max_depth_id, no_checking, -1.0},            
-			{"FLAG_CHANNEL", flagchannel_id},
-			{"FLAG_MINDEPTH",				mindepth_id},
-			{"FLAG_MAXDEPTH",				maxdepth_id},
-			{"FLAG_HOMERANGE",				homerangerad_id},
-			{"FLAG_OVERLAP",				rangeoverlap_id}
+            {"Movement/MAX_DEPTH", max_depth_id, no_checking, -1.0}//,
+//			{"FLAG_CHANNEL", flagchannel_id},
+//			{"FLAG_MINDEPTH",				mindepth_id},
+//			{"FLAG_MAXDEPTH",				maxdepth_id},
+//			{"FLAG_HOMERANGE",				homerangerad_id},
+//			{"FLAG_OVERLAP",				rangeoverlap_id}
 
 };
 
@@ -185,6 +184,7 @@ double getSpeciesNodeValue(xmlDocPtr doc, int paramID, int guild, SpeciesParamSt
 
 	sprintf(xpath, "/AtlantisBiology/%s/%s", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode);
 
+	printf("xpath = %s\n", xpath);
 	node = execute_xpath_expression(doc, xpath, NULL);
 
 	if(node->nodesetval->nodeNr > 0)
@@ -192,7 +192,7 @@ double getSpeciesNodeValue(xmlDocPtr doc, int paramID, int guild, SpeciesParamSt
 	else
 		quit("ERROR: getSpeciesNodeValue %s not found\n", xpath);
 
-
+	printf("valueStr = %s\n",valueStr);
 	value = atof ( valueStr );
 	value = value / paramStruct[paramID].divider;
 	valueCheck(valueStr, value, paramStruct[paramID].checkType);
@@ -217,13 +217,13 @@ FPTYPE *getSpeciesCohortNodeValue(xmlDocPtr doc, int paramID, int guild, int num
 
 /**
  *  \brief Read in the species parameters from the input biology XML file.
- * 
+ *
  *  This code is still quite complicated. For many parameters we check to see the group is
  *  and certain type of invertebrate before we try to load. It would be much simpler to
  *  always have a value for each group and then just to the load - the only
- *  problem with this is that the input file would be very large. 
- * 
- * 
+ *  problem with this is that the input file would be very large.
+ *
+ *
  */
 void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 	int paramID;
@@ -286,7 +286,7 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 			case min_move_temp_id:
 			case min_spawn_temp_id:
 			case max_spawn_temp_id:
-			case homerangerad_id
+			case homerangerad_id:
 			case AgeClassSize_id:
 			case Speed_id:
 			case E2_id:
@@ -576,8 +576,8 @@ void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
                     }
                 }
                 break;
-               
-          
+
+
 			default:
 				quit("readSpeciesParams: paramID %s is not found \n", speciesParamStructArray[index].tag);
 		}
@@ -599,10 +599,11 @@ void readCohortSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 
 	printf("in here\n");
 
+	printf("numCohortSpeciesParams = %d\n", numCohortSpeciesParams);
 	for(index = 0; index < numCohortSpeciesParams; index++){
 		paramID = cohortSpeciesParamStructArray[index].paramID;
 
-		printf("Read species parameters %s\n", cohortSpeciesParamStructArray[index].tag);
+		printf("Read species cohort parameters %s\n", cohortSpeciesParamStructArray[index].tag);
 		switch(paramID){
 			 case mL_T15_id:
 			 case mQ_T15_id:
@@ -622,7 +623,7 @@ void readCohortSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
 								break;
 							case BIOMASS:
 								FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = getSpeciesNodeValue(doc, index, guild ,cohortSpeciesParamStructArray);
-								//printf("FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = %e\n", FunctGroupArray[guild].cohortSpeciesParams[0][paramID]);
+								printf("FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = %e\n", FunctGroupArray[guild].cohortSpeciesParams[0][paramID]);
 								break;
 							case AGE_STRUCTURED_BIOMASS:
 								/* We need to read in the array of values and then store then in the cohort slots*/

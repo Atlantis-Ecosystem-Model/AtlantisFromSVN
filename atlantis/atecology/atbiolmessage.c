@@ -50,8 +50,8 @@
 			03-04-2009 Bec Gorton
 			Added a debug state check around the debugging code that prints out the BSSslope
 			 values to the log file in TotalAbundance.
-				
-				
+
+
 			  19-03-2009 Bec Gorton
 			  Got rid of the cover2guild array. The coverTracer is now checked.
 			  Added the calculateBoxBiomass function to calculate the biomass of each group
@@ -524,11 +524,11 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                 }
                 /* Make reg_prop trully proportions */
                 for (nreg=0; nreg<bm->K_num_active_reg; nreg++) {
-                    bm->reg_prop[sp][nreg] = bm->reg_prop[sp][nreg] / (regtot + small);
+                    bm->reg_prop[sp][nreg] = bm->reg_prop[sp][nreg] / (regtot + small_num);
                 }
             }
             /* Find BSS - numerator and denominator to be all in kg in calculation */
-            bm->ecolindx[BSSslope_id] = ((bm->totfishpop[bm->smallID] - bm->totfishpop[bm->largeID]) * bm->X_CN * mg_2_tonne) / (log(bm->smallsize) - log(bm->largesize) + small);
+            bm->ecolindx[BSSslope_id] = ((bm->totfishpop[bm->smallID] - bm->totfishpop[bm->largeID]) * bm->X_CN * mg_2_tonne) / (log(bm->smallsize) - log(bm->largesize) + small_num);
 
             if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 				fprintf(llogfp,"BSSslope: %e, fishpop[small-%s]: %e, fishpop[large-%s]: %e, log(smallsize): %e, smallsize: %e, log(largesize): %e, largesize: %e\n",
@@ -1136,7 +1136,7 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
 				mort_scale = 365.0 / (365.0 - update_date);
 			}
 
-			Mest = mort_scale * (natDead_N / (start_N + small));
+			Mest = mort_scale * (natDead_N / (start_N + small_num));
             fprintf(fid," %e", Mest);
         }
     }
@@ -1159,7 +1159,7 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
 				mort_scale = 365.0 / (365.0 - update_date);
 			}
 
-			Fest = mort_scale * (catch_N / (start_N + small));
+			Fest = mort_scale * (catch_N / (start_N + small_num));
             fprintf(fid," %e", Fest);
         }
     }
@@ -1248,7 +1248,7 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm)
 		       flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					natDead_N = bm->calcMnumPerPred[sp][pred][caseid];
-					Mest = mort_scale * (natDead_N / (start_N + small));
+					Mest = mort_scale * (natDead_N / (start_N + small_num));
 					fprintf(fid," %e", Mest);
 				}
 			}

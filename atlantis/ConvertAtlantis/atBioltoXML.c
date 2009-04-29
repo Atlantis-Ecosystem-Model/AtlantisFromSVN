@@ -936,7 +936,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 				if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED) {
 					/* Get the current value of the node*/
 
-					currentPath = xmlGetNodePath(cur);
+					currentPath = xmlGetNodePath(newnode);
 					sprintf(xpath, "%s/%s", currentPath, speciesStr);
 					free(currentPath);
 
@@ -961,11 +961,11 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 						groupnode = xmlNewChild(newnode, NULL, speciesStr, valuestr);
 					}
 				} else {
-					currentPath = xmlGetNodePath(cur);
+					currentPath = xmlGetNodePath(newnode);
 					sprintf(xpath, "%s/%s", currentPath, speciesStr);
 					free(currentPath);
 					//sprintf(xpath, "/AtlantisBiology/%s/%s", (unsigned char *)tag, speciesStr);
-					printf("xpath = %s\n", xpath);
+					printf("in here xpath = %s\n", xpath);
 
 					/*
 					 * As we have prefilled some of these values we want to overwrite that value.
@@ -2948,7 +2948,7 @@ void createSpatialThresholdXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 	createSpeciesParamXML(bm, fp, groupingNode, max_id, "FLAG_MAX", "[A-Z]{2,3}max$", "", "");
 	createSpeciesParamXML(bm, fp, groupingNode, sat_id, "FLAG_SAT", "_sat$", "Interference to uptake due to shading", "mg.N.m-2");
 	createSpeciesParamXML(bm, fp, groupingNode, thresh_id, "FLAG_THRESH", "[A-Z]{3}thresh$", "", "mg.N.m-2");
-	createSpeciesParamXML(bm, fp, groupingNode, low_id, "FLAG_LOW", "_low$", "Little space limitation (pop too small)", "mg.N.m-2");
+	createSpeciesParamXML(bm, fp, groupingNode, low_id, "FLAG_LOW", "_low$", "Little space limitation (pop too small_num)", "mg.N.m-2");
 
 }
 
@@ -3038,7 +3038,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 
 	// Predator species parameters
 	newnode = InitPredatorXML(bm, groupingNode, "FLAG_PREDCASE", "Predation formulation switches", "");
-	createSpeciesParamXML(bm, fp, newnode, predcase_id, "FLAG_PREDCASE", "^predcase", "Predation formulation switches", "");
+	createSpeciesParamXML(bm, fp, groupingNode, predcase_id, "FLAG_PREDCASE", "^predcase", "Predation formulation switches", "");
 
 	createSpeciesParamXML(bm, fp, groupingNode, catcheater_id, "FLAG_CATCHEATE", "_catcheater$",
 			"Flags indicating whether large mammals steal from fisheries catches", "");

@@ -1,18 +1,18 @@
 /*
 
     File:           netcdf.c
-    
+
     Created:        Fri Nov 25 10:16:56 EST 1994
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Useful netCDF related routines
-    
+
     Arguments:      See each routine below
 
     Returns:        void
-    
+
     Revisions:      none
 
     $Id$
@@ -63,7 +63,7 @@ int id = -1;
 /** Finds which variables in a netCDF file have a certain
   * set of dimensions and a particular attribute with a particular
   * value. Arguments are as follows:
-  * 
+  *
   * @param fid file descriptor of an open netcdf file.
   * @param nvdims number of dimensions for matching variables. Only
   *               checked if > 0.
@@ -104,17 +104,17 @@ ncvarfind(int fid, int nvdims, int *vdims, char *attr, char *attval, int *list)
 		char aval[MAXLINELEN];
 		int attnum;
 		int match;
-	
+
 		match = 1;
 		memset(aval,0,MAXLINELEN);
 		/* Check number of dimensions */
 	        nc_inq_var(fid,id,name,&dt,&nd,d,&na);
 		if( (nvdims>0) && (nd!=nvdims) ) match = 0;
-		
+
 		/* Check each dimension */
 		for(i=0; vdims!=NULL && match && i<nd; i++)
 		    if( (vdims[i]>=0) && (d[i]!=vdims[i]) ) match = 0;
-	
+
 		/* Check attribute existence */
 		if( match && (attr != NULL) &&
 		    (nc_inq_attid(fid,id,attr, &attnum) != NC_NOERR) )
@@ -129,7 +129,7 @@ ncvarfind(int fid, int nvdims, int *vdims, char *attr, char *attval, int *list)
 		    else
 		       match = 0;
 		}
-		    
+
 	        /* Store id if we have a match */
 		if( match ) {
 		    list[n] = id;
@@ -191,7 +191,7 @@ int ncvarsize(int fid, int vid)
   * @param fid file descriptor of an open netcdf file.
   * @param name netcdf variable name.
   * @param size variable size.
-  * @param start pointer to array of hyperslab start positions. 
+  * @param start pointer to array of hyperslab start positions.
   * @param count pointer to array of hyperslab sizes.
   * @param buf pointer to the array in which the values will be read.
   */
@@ -204,7 +204,7 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
     if( (n=ncvarsize(fid,vid)) != size )
         quit("ncvarread: %s has %d bytes per value in file, code expects %d\n",n,size);
     nc_inq_vartype(fid,vid,&datatype);
-   
+
     switch (datatype) {
     case NC_BYTE:
     case NC_CHAR:
@@ -228,8 +228,8 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
 	break;
 
     case NC_NAT:
-	abort();
+    	abort();
     }
 }
 
- 
+

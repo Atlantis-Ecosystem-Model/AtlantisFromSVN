@@ -343,7 +343,7 @@ clearpolyline(polyline *pl)
     linepoint *next;
 
     if( pl == NULL || pl->np <= 0 )
-	quit("clearpolyline: NULL or empty line\n");
+    	quit("clearpolyline: NULL or empty line\n");
 
     pl->np = 0;
     pl->bound = def_rect(0.0,0.0,0.0,0.0);

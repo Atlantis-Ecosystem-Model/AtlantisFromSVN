@@ -14,59 +14,57 @@
  Revisions:      2/1/2008 Moved all code out of atlantismain except the main function.
 
 
- 15-Feb_2008 Bec Gorton
+	15-Feb_2008 Bec Gorton
 
- Fixed a bug in the initialisation of the bm->regionalData array.
- It was indexing the array as
+	Fixed a bug in the initialisation of the bm->regionalData array.
+	It was indexing the array as
 
- bm->RegionalData[i][b][sp] = 1.0;
+	bm->RegionalData[i][b][sp] = 1.0;
 
- and it should be
+	and it should be
 
- bm->RegionalData[sp][b][i] = 1.0;
+	bm->RegionalData[sp][b][i] = 1.0;
 
-26-05-2008 Bec Gorton
-Changed all references from bm->VERTind to the tracer arrays associated with
-each functional group.
+	26-05-2008 Bec Gorton
+	Changed all references from bm->VERTind to the tracer arrays associated with
+	each functional group.
 
- 14-06-2008 Bec Gorton
- Updated code to dynamically build the bm->dinfo array instead of
- reading in a blank file on start up.
+	14-06-2008 Bec Gorton
+	Updated code to dynamically build the bm->dinfo array instead of
+	reading in a blank file on start up.
 
- 23-12-2008 Resized the following arrays:
+	23-12-2008 Resized the following arrays:
 
-bm->mS = AllocInit3DArrayDouble(2, 4, bm->K_num_vert_sp, 0.0); to
+	bm->mS = AllocInit3DArrayDouble(2, 4, bm->K_num_vert_sp, 0.0); to
 
-bm->mS = AllocInit2DArrayDouble(4, bm->K_num_vert_sp, 0.0); As the implicit
-mortality due to seabirds and fishing is now being combined into a single parameter.
+	bm->mS = AllocInit2DArrayDouble(4, bm->K_num_vert_sp, 0.0); As the implicit
+	mortality due to seabirds and fishing is now being combined into a single parameter.
 
-The age diet availability of invertebrates for consumption by vertebrates
-bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id, bm->K_num_cohorts, bm->K_num_vert_sp, 0.0); to:
-bm->pSPageeat = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
-This means this array can be referenced by the groupCode instead of the AGE_PREY_id values.
+	The age diet availability of invertebrates for consumption by vertebrates
+	bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id, bm->K_num_cohorts, bm->K_num_vert_sp, 0.0); to:
+	bm->pSPageeat = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	This means this array can be referenced by the groupCode instead of the AGE_PREY_id values.
 
-	                02-02-2009 Bec Gorton
-                    Moved the freeing of the economic arrays in the bm structure into the freeEconomic
-					function in this file instead of them being freed in the shutdownmodel function. This
-					means that we can check to see if the economic module is on - if not these
-					arrays should not be freed.
-					Also added checks before calling freeassess and freeeconomic so these are
-					only called if these modules are on in the model.
+	02-02-2009 Bec Gorton
+	Moved the freeing of the economic arrays in the bm structure into the freeEconomic
+	function in this file instead of them being freed in the shutdownmodel function. This
+	means that we can check to see if the economic module is on - if not these
+	arrays should not be freed.
+	Also added checks before calling freeassess and freeeconomic so these are
+	only called if these modules are on in the model.
 
-					02-04-2009 Bec Gorton
-					Moved the function call that frees up the box geometry to after the call
-					that frees up the eoclogy structure. The ecology structure now needs to
-					free up the home range memory allocated in setupHomeRanges. A new function
-					has been added to atbiolsetup.c that will free this up. This needs to be
-					called before the code to free up the boxes.
-	
-	
+	02-04-2009 Bec Gorton
+	Moved the function call that frees up the box geometry to after the call
+	that frees up the eoclogy structure. The ecology structure now needs to
+	free up the home range memory allocated in setupHomeRanges. A new function
+	has been added to atbiolsetup.c that will free this up. This needs to be
+	called before the code to free up the boxes.
+
+
 	22-04-2009 Bec Gorton
 	Removed the bm->fisheryParamNAME and SP_FISHERYprmsName arrays.
 	Moved all the IO related functions to atIOUtil.c
  *********************************************************************/
-                    
-*********************************************************************/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1299,7 +1297,6 @@ void modelshutdown(MSEBoxModel *bm)
     free2d(bm->diagnost);
     i_free1d(bm->SPid);
 
-
 	/* Free memory allocated for model variable info */
 	printf("Freeing model variables\n");
 
@@ -1308,10 +1305,6 @@ void modelshutdown(MSEBoxModel *bm)
 	freeBMFisheriesInfo(bm);
 	freeBMEpiInfo(bm);
 	freeBMDiagInfo(bm);
-
-	/* Free memory allocated for the geometry. */
-	printf("Freeing box geometry\n");
-	freeMSEBoxModelGeom(bm);
 
 	/* Free library specific arrays */
 	if (do_assess)
@@ -1326,6 +1319,7 @@ void modelshutdown(MSEBoxModel *bm)
 	/* Free memory allocated for the geometry. */
 	printf("Freeing box geometry\n");
 	freeMSEBoxModelGeom(bm);
+
 
 	/* Free biological arrays */
 	printf("Freeing biological arrays\n");

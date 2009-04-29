@@ -293,7 +293,7 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 
 					//TODO: Check this - will never get here is the group is not active.
 					if(!FunctGroupArray[sp].speciesParams[flag_id])
-						VERTinfo[sp][n][DEN_id] = initVERTinfo[sp][n][DEN_id] + small;
+						VERTinfo[sp][n][DEN_id] = initVERTinfo[sp][n][DEN_id] + small_num;
 					else
 						VERTinfo[sp][n][DEN_id] = sp_abund;
 				}

@@ -429,6 +429,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			FunctGroupArray[i].prodnTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].GrazingTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].invertProps = (InvertProps *)malloc(sizeof(InvertProps));
+			FunctGroupArray[i].invertProps->SP_IRR = 0.0;
 		}
 
        FunctGroupArray[i].processProps =  (ProcessProps *)malloc(sizeof(ProcessProps) * FunctGroupArray[i].numCohorts);
@@ -443,7 +444,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
                 FunctGroupArray[i].cohortSpeciesParams = AllocInit2DArrayDouble(cohortDepParams, FunctGroupArray[i].numCohorts,  0.0);
                 FunctGroupArray[i].pSPEat = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
                 /* Initialise invertebrate cohort sizes */
-                FunctGroupArray[i].INVpopratio = AllocInit2DArrayDouble(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts, 1.0 / (FunctGroupArray[i].numCohorts + small));
+                FunctGroupArray[i].INVpopratio = AllocInit2DArrayDouble(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts, 1.0 / (FunctGroupArray[i].numCohorts + small_num));
                 FunctGroupArray[i].tempINVpopratio = AllocInit2DArrayDouble(invert_reprod_prm, FunctGroupArray[i].numCohorts, 0.0);
                 FunctGroupArray[i].SpawnNow = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0.0);
                 FunctGroupArray[i].AgeNow = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0.0);

@@ -57,75 +57,9 @@
 char *dayStrings[] = {"night", "day"};
 char *cohortString[] = {"juv", "adult"};
 
-
-
-// Will allocate memory for the array as well.
-int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type) {
-	int i;
-	FPTYPE val, lastval;
-	int index = 0;
-	char	seps[] = " ";
-	char *varStr;
-	char *valueStr;
-
-	xmlXPathObjectPtr node;
-	char *value;
-
-	node = execute_xpath_expression(doc, xpath, NULL);
-
-	if(node->nodesetval->nodeNr > 0){
-		valueStr = xmlNodeGetContent(node->nodesetval->nodeTab[0]);
-	}else{
-		if(doQuit)
-			quit("ERROR: %s not found\n", xpath);
-	}
-
-
-	if(values == NULL)
-		quit("readXMLArray values is NULL");
-
-	lastval = 0;
-	*values = (FPTYPE *) malloc(size * sizeof(FPTYPE));
-
-	// Read in value until size is reached.
-	for (i = 0; i < size; ++i) {
-
-		if(i == 0)
-			// Get the first token in the line.
-			varStr = strtok ( valueStr, seps );
-		else
-			// Get the first token in the line.
-			varStr = strtok ( NULL, seps );
-
-		if(varStr == NULL){
-			if (i == 0) {
-				quit("readXMLArray: Can't read any array values for %s\n", xpath);
-				return -1;
-			} else {
-				// not enough values - fill remainder with last value */
-				printf("readXMLArray: Filling to end of array %s with last value, %e\n", xpath, lastval);
-				for (; i < size; ++i)
-					(*values)[i] = lastval;
-				break;
-			}
-		}
-		else{
-			val = atof(varStr);
-			// A single value was located, so populate the array */
-			(*values)[i] = val;
-			lastval = val;
-		}
-	}
-
-	free(valueStr);
-	xmlXPathFreeObject(node);
-	// Check the data is of the correct type.
-	if (checkArray(values, size, entry_type, xpath))
-		return index;
-
-	return -1;
-}
-
+void setupParamStrings(void);
+void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc);
+void readCohortSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc);
 
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
@@ -1157,11 +1091,11 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
     xmlDocPtr inputDoc;
     char xpath[100];
     int b;
-    FPTYPE *Tchange_periodi = 0, *Tchange_multi = 0, *Tchange_starti = 0, *vertTchange_multi = 0,
-	*Schange_periodi = 0, *Schange_multi = 0, *Schange_starti = 0, *vertSchange_multi = 0,
-	*REEFchange_starti = 0, *REEFchange_periodi = 0,
-	*REEFchange_multi = 0, *FLATchange_starti = 0, *FLATchange_periodi = 0, *FLATchange_multi = 0,
-	*SOFTchange_periodi = 0, *SOFTchange_multi = 0, *SOFTchange_starti = 0;
+//    FPTYPE *Tchange_periodi = 0, *Tchange_multi = 0, *Tchange_starti = 0, *vertTchange_multi = 0,
+//	*Schange_periodi = 0, *Schange_multi = 0, *Schange_starti = 0, *vertSchange_multi = 0,
+//	*REEFchange_starti = 0, *REEFchange_periodi = 0,
+//	*REEFchange_multi = 0, *FLATchange_starti = 0, *FLATchange_periodi = 0, *FLATchange_multi = 0,
+//	*SOFTchange_periodi = 0, *SOFTchange_multi = 0, *SOFTchange_starti = 0;
 
     inputDoc = xmlReadFile(filename, NULL, 0);
 
@@ -1697,6 +1631,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->InvaderEndDay = readXMLValue(bm->ecotest, 1, inputDoc, no_checking, "Invading_Species/InvaderEndDay");
 	bm->InvaderScalar = readXMLValue(bm->ecotest, 1, inputDoc, no_checking, "Invading_Species/InvaderScalar");
 	bm->InvaderSpeed = readXMLValue(bm->ecotest, 1, inputDoc, no_checking, "Invading_Species/InvaderSpeed")/numsechr;
+
 
 	printf("* done \n");
 

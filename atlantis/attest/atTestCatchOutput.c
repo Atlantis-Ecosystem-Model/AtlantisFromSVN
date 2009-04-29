@@ -163,11 +163,11 @@ void testCatchOutput(MSEBoxModel *bm)
                     discardCohortTotal += summedCohortDiscard[t][b];
 
 
-//                    if(fabs(summedCohortCatch[t][b] - totalCatch[t][b]) > small)
+//                    if(fabs(summedCohortCatch[t][b] - totalCatch[t][b]) > small_num)
 //                        printf("testCatchOutput-catch- TOTCATCH.nc (%e) != the sum of the cohort values in CATCH.nc (%e) for (%d) %s, t = %d, b = %d\n", totalCatch[t][b], summedCohortCatch[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
 //
 //
-//                    if(fabs(summedCohortDiscard[t][b] - totalDiscard[t][b]) > small)
+//                    if(fabs(summedCohortDiscard[t][b] - totalDiscard[t][b]) > small_num)
 //                        printf("testCatchOutput-discard- TOTCATCH.nc (%e) != the sum of the cohort values in CATCH.nc (%e) for (%d) %s, t = %d, b = %d\n", totalDiscard[t][b], summedCohortDiscard[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
 //
 

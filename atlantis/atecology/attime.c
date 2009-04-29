@@ -20,7 +20,7 @@
 			  Finished off code that Beth wrote to calculate the proportion of the current day
 			  that is in sunlight for each box. This means the primary producer light limitation
 			  calculations should be more accurate. The timeODay function has also been rewritten.
-			
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -31,11 +31,6 @@
 #include "attime.h"
 #include "atlog.h"
 #include "atecology.h"
-
-/* General useage subroutine prototypes */
-int	    TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
-void	Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
-double 	Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord);
 
 /*************************************************************************//**
  *	This routine is the main time procedure in the ecological module.
@@ -225,15 +220,16 @@ void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
  *	present to ensure some daylight hours. Also sets proportion of the time
  *  step when it will be light (for those who worry about such things)
  *
- *  FIX - In future could include more sophisticated or subtle daylength model
- *
  ******************************************************************************/
-int TimeODay(FPTYPE modeldt, FPTYPE startday, FPTYPE nowday)
-{
-	int daytime = 0, dayswitch = 0;
-	FPTYPE timeleft = 0;
 
-	daytime = 1;
+int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday)
+
+{
+
+      int daytime = 0, dayswitch = 0;
+      double timeleft = 0;
+
+      daytime = 1;
 
 
       /* As nowday and startday passed after lastday updated on new days you start with
@@ -244,18 +240,18 @@ int TimeODay(FPTYPE modeldt, FPTYPE startday, FPTYPE nowday)
 
       timeleft = 1 - (nowday - startday);
 
-	if( modeldt == 86400.0)
-		dayswitch = 0;
-	else if(modeldt == (86400.0 / 2.0))
-		dayswitch = 1;
-	else
-		dayswitch = 2;
+      if( modeldt == 86400.0)
+            dayswitch = 0;
+      else if(modeldt == (86400.0 / 2.0))
+            dayswitch = 1;
+      else
+            dayswitch = 2;
 
-	switch(dayswitch){
-	case one_dt: /* One timestep per day, assume always day */
-		daytime = 1;
-		break;
-	case two_dt: /* Two timesteps per day, assume 12 hours each
+      switch(dayswitch){
+      case one_dt: /* One timestep per day, assume always day */
+            daytime = 1;
+            break;
+      case two_dt: /* Two timesteps per day, assume 12 hours each
                   of day and night, starting with day */
             if(timeleft > 0.5)
                   daytime = 1;
@@ -283,8 +279,26 @@ int TimeODay(FPTYPE modeldt, FPTYPE startday, FPTYPE nowday)
             Calculate_Prop_Light_Time(bm, timeleft, modeldt);
 
      // quit("");
-	return daytime;
+      return daytime;
 }
+
+/**************************************************************************//**
+ *\brief Get latitude off y coordinate
+ *	Calculates the latitude from the y coordinate and projection information
+ *  included in the bgm file
+ *
+ ******************************************************************************/
+double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord)
+{
+	double lon = 0.0, lat = 0.0;
+
+	/* Use the proj4 or sjwlib code to do the tranformation */
+	mpInverse(bm->projection, x_coord, y_coord, &lat, &lon);
+
+
+	return lat;
+}
+
 /**************************************************************************//**
  *\brief Calculate Proportion of Timestep that Sun is Up
  *	Calculates the proportion of the time step that has daylight. This is
@@ -339,19 +353,4 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 	}
 	return;
 }
-/**************************************************************************//**
- *\brief Get latitude off y coordinate
- *	Calculates the latitude from the y coordinate and projection information
- *  included in the bgm file
- *
- ******************************************************************************/
-double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord)
-{
-	double lon = 0.0, lat = 0.0;
 
-	/* Use the proj4 or sjwlib code to do the tranformation */
-	mpInverse(bm->projection, x_coord, y_coord, &lat, &lon);
-
-
-	return lat;
-}

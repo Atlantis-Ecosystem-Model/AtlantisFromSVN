@@ -196,8 +196,9 @@ Light							IRR	W m-2
 #include <malloc.h>
 #include <sjwlib.h>
 #include "attime.h"
-#include "atbiology.h"
 #include "atecology.h"
+#include "atbiology.h"
+
 
 
 /**************************************************************************//**
@@ -575,7 +576,7 @@ void getMaxChange(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray, int n
         /* List fluxs and pools of every variable */
         if( bm->ecotest == 5 )
 			fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n",
-				bm->current_box, bm->current_layer, it_count, ij, Varname[ij + offset].name, fluxArray[ij], tracerArray[ij]);
+				bm->current_box, bm->current_layer, it_count, ij, Varname[ij + offset], fluxArray[ij], tracerArray[ij]);
 
         /* Find the most unstable variable and its maximum change rate */
         if ( ( Tolflag[ij + offset] == 1 ) && ( tracerArray[ij] > 0.01) )
@@ -661,16 +662,16 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
     /* Set a new time step size */
     *dtsz = RelTol/max_del;
 
-    /* Check if the new step size (unit: second) is too small, or not. */
+    /* Check if the new step size (unit: second) is too small_num, or not. */
         /* minimum time step reduced */
     if (*dtsz < 0.1) {
         fprintf(llogfp,"Time step size %e (seconds) is too small.\n", *dtsz);
 
        	fprintf(llogfp,"Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
-            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+offset_int].name, offset_int, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
+            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+offset_int], offset_int, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
 
 		printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
-            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+offset_int].name, offset_int, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
+            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+offset_int], offset_int, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
 
 		fflush(llogfp);
         Textfile_Dump(bm, llogfp);

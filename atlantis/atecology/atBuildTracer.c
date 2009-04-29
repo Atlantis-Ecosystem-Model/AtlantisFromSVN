@@ -170,6 +170,7 @@ void buildTracerArray(MSEBoxModel *bm)
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_PL", &Light_Adaptn_PL_i, 0, 0, 0);
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_PS", &Light_Adaptn_PS_i, 0, 0, 0);
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_MB", &Light_Adaptn_MB_i, 0, 0, 0);
+
    // addTracerToArray(&trnamelist, index++, "Light_Adaptn_DF", &Light_Adaptn_DF_i, 0, 0, 0);
 
     for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
@@ -343,7 +344,7 @@ void buildTracerArray(MSEBoxModel *bm)
 		}
 	}
 
-    
+
 //
 //
 //	addTracerToArray(&trnamelist, index++, "NH3", &NH3_i, 0, 1, 0);

@@ -60,11 +60,11 @@
  *
  *				14-04-2009 Bec Gorton
  *				Removed the predayt variable.
- *				
+ *
  *				22-04-2009 Bec Gorton
  *				Got rid of the Name structure as it was just contained a string.
  *
- *				
+ *
  */
 
 #ifndef _WIN32
@@ -163,8 +163,6 @@ Tracking values for one step per day animals that impact on multi-dt per day gro
 */
 FPTYPE RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3aglobal,
 	wcFlux4global, smFlux2global, epiFlux2global, wcFishingGlobal, epiFishingGlobal;
-
-
 
 
 void allocateEcologyStruct(MSEBoxModel *bm);

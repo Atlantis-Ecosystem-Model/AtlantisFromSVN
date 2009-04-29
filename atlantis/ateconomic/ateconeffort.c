@@ -511,7 +511,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						bm->QuotaAlloc[nf][ns][sp][spexpectcatch_id] = expectedCatch;
 					}
 
-					/** Do deterministic allocation of remaining effort - for the pi missed above as too small, but
+					/** Do deterministic allocation of remaining effort - for the pi missed above as too small_num, but
 						can sum to weighty percentages
 					**/
 					/* Start with determining magnitude of effort to play with */

@@ -69,8 +69,8 @@ ingroup atecology
 				03-02-2009 Bec Gorton
 				Added additional debug statements to Eat and PrimaryProduction to
 				allow easy testing of the species parameters input code.
-				
-				
+
+
 				10-03-2009 Bec Gorton
 				Re-wrote the prey_avail function to make it more generic. This also changed the diagnostic output.
 
@@ -93,8 +93,8 @@ ingroup atecology
 
 				Changed irr_adapt_on case so actually get values < 1 as output
 				(appears bug inherited from original ERSEM code on this one)
-				
-				
+
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -188,8 +188,8 @@ FPTYPE Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, FPTYPE amt_di
  *	\brief Light Limitation
  *
  *****************************************************************************/
-FPTYPE Light_Lim(int light_case, FPTYPE amt_irr, FPTYPE KI_sp, FPTYPE opt_irr)
-{
+
+double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, double prop_daylight){
 	FPTYPE hI = 0;
 
 	switch(light_case)
@@ -276,10 +276,10 @@ void getPreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuildID, int cohort
 				*living_prey_sq += (EATINGinfo[preyGuildID][habitat] * EATINGinfo[preyGuildID][habitat]);
 
 		}
-        
+
 //        if(predatorGuildID == 18 && cohort == 0){
-//            printf("preyGuildID = %d, prey_avail = %e, *labdet = %.20e\n", preyGuildID, prey_avail, *labdet);          
-//        }                           
+//            printf("preyGuildID = %d, prey_avail = %e, *labdet = %.20e\n", preyGuildID, prey_avail, *labdet);
+//        }
 	}
 }
 
@@ -376,7 +376,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
     printf("refdet = %.14e\n", refdet);
     printf("tot_prey = %.14e\n", tot_prey);*/
 
-	tot_prey = living_prey + plant_prey + labdet + refdet + small;
+	tot_prey = living_prey + plant_prey + labdet + refdet + small_num;
 	tot_prey_sq = living_prey_sq + (plant_prey * plant_prey)
 		+ (labdet * labdet) + (refdet * refdet);
 
@@ -660,12 +660,12 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
     }
 
     /* Start with grazing on bacteria - in m-3 */
-	SPgrazePB = (spGRAZEinfo[bm->atEcologyModule->LabDetIndex][wc_id] * bact_DL / (DL + small)
-		+ spGRAZEinfo[bm->atEcologyModule->RefDetIndex][wc_id] * bact_DR / (DR + small)) * PB_scale;
+	SPgrazePB = (spGRAZEinfo[bm->atEcologyModule->LabDetIndex][wc_id] * bact_DL / (DL + small_num)
+		+ spGRAZEinfo[bm->atEcologyModule->RefDetIndex][wc_id] * bact_DR / (DR + small_num)) * PB_scale;
 
 
-	SPgrazeBB = (spGRAZEinfo[bm->atEcologyModule->LabDetIndex][sed_id] * sedbact_DL / (DLsed + small)
-		+ spGRAZEinfo[bm->atEcologyModule->RefDetIndex][sed_id] * sedbact_DR / (DRsed + small)) * BB_scale;
+	SPgrazeBB = (spGRAZEinfo[bm->atEcologyModule->LabDetIndex][sed_id] * sedbact_DL / (DLsed + small_num)
+		+ spGRAZEinfo[bm->atEcologyModule->RefDetIndex][sed_id] * sedbact_DR / (DRsed + small_num)) * BB_scale;
 
 
 	FunctGroupArray[guild].processProps[cohort].GrazeLive += SPgrazePB + SPgrazeBB;
@@ -716,7 +716,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 	associated nitrogen as ammonia. The fraction allocated to detritus is
 	denoted by FDG. In the model, only one size class of labile detritus is
 	used, and this sinks comparatively rapidly. However, the particulate
-	material produced by small_num phytoplankton and microzooplankton is very small,
+	material produced by small_num phytoplankton and microzooplankton is very small_num,
 	and should remain in the water column. To correct for this, a larger
 	fraction of the losses from microzooplankton are directly recycled as ammonia.
 	The other losses which occur from the grazer pool are due to mortality.
@@ -758,6 +758,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 {
 	FPTYPE hN_sp = 0, hI_sp = 0, sp_grow = 0, scale_uptake = 0, uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0;
 	FPTYPE mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
+	FPTYPE prop_daylight;
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 		fprintf(llogfp, "Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20e, DIN = %.20e, NH = %.20e, NO = %.20e, Si = %.20e, Fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e, IRR = %.20e, KI_sp = %.20e, OPT_IRR_sp = %.20e, mum_sp = %.20e, E_sp = %.20e, KLYS_sp = %.20e, mL_other = %.20e, SPmax = %.20e, area_hab = %.20e, mL_sp = %.20e\n",
@@ -768,7 +769,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 			FunctGroupArray[sp_id].processProps[0].mum, E_sp, FunctGroupArray[sp_id].speciesParams[KLYS_id],
 			mL_other, SPmax, area_hab,
 			mL_sp);
-           
+
 	}
 
 	/* Calculate limitation factors */
@@ -776,13 +777,13 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	FunctGroupArray[sp_id].invertProps->hN = hN_sp;
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
-	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
+	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
 
 	/* Calculate resulting growth */
 	if(!macro_producer)
 		sp_grow = sp * FunctGroupArray[sp_id].processProps[0].mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
 	else
-		sp_grow = sp * FunctGroupArray[sp_id].processProps[0].mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * min(1.0,max(0.0,(1.0 - sp / (SPmax * area_hab + small))));
+		sp_grow = sp * FunctGroupArray[sp_id].processProps[0].mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * min(1.0,max(0.0,(1.0 - sp / (SPmax * area_hab + small_num))));
 
 	//*sp_growth = sp_grow;
 	FunctGroupArray[sp_id].processProps[0].growth = sp_grow;
@@ -861,7 +862,7 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp, FPTYPE
 	int prey;
 
     if(KDEP_sp < O2depth)
-		depth_scalar = (O2depth - KDEP_sp)/(O2depth + small);
+		depth_scalar = (O2depth - KDEP_sp)/(O2depth + small_num);
 	else
 		depth_scalar = 1.0;
 
@@ -914,17 +915,6 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp, FPTYPE
 
     	}
     }
-
-	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", BDguild_id, BD, avail_BD);
-	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", MBguild_id, MBsed, avail_MB);
-	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", BCguild_id, BC, avail_BC);
-	    fprintf(llogfp, "Prey_Avail avail_BB = %e\n", *avail_BB);
-	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", BOguild_id, BO, avail_BO);
-	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", DLguild_id, DLsed, avail_DLsed * sDLscale);
-	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", DRguild_id, DRsed, avail_DRsed * sDRscale);
-	    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", DCguild_id, DCsed, avail_DCsed * sDCscale);
-	}
 	return;
 }
 /**************************************************************************//**
@@ -1063,7 +1053,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
         if(FunctGroupArray[sp].invert_type == LG_ZOO || FunctGroupArray[sp].invert_type == SM_ZOO)
             plankton += bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[0]];
     }
-       
+
     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
     	if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
     		 if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))){
@@ -1376,8 +1366,8 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 					/* First if age and spawn simultaneously - juvenile and adult stages need updating */
 					if(spawnupdate && ageupdate){
 
-						FunctGroupArray[sp].INVpopratio[cohort][juv_id] = FunctGroupArray[sp].tempINVpopratio[cohort][spawnbiom_id] / (j_sp + small);
-						FunctGroupArray[sp].INVpopratio[cohort][adult_id] = FunctGroupArray[sp].tempINVpopratio[cohort][newadult_id] / (a_sp + small);
+						FunctGroupArray[sp].INVpopratio[cohort][juv_id] = FunctGroupArray[sp].tempINVpopratio[cohort][spawnbiom_id] / (j_sp + small_num);
+						FunctGroupArray[sp].INVpopratio[cohort][adult_id] = FunctGroupArray[sp].tempINVpopratio[cohort][newadult_id] / (a_sp + small_num);
 						done_something++;
 
 					} else if(spawnupdate){
@@ -1385,14 +1375,14 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 						as added spawn to youngest class but aging flag shows not also aging here
 						so unchanged) */
 
-						FunctGroupArray[sp].INVpopratio[cohort][juv_id] = FunctGroupArray[sp].tempINVpopratio[cohort][spawnbiom_id] / (j_sp + small);
+						FunctGroupArray[sp].INVpopratio[cohort][juv_id] = FunctGroupArray[sp].tempINVpopratio[cohort][spawnbiom_id] / (j_sp + small_num);
 						done_something++;
 
 					} else if(ageupdate){
 					/* Aging only - juvenile and adult stages need updating (as no spawning flag then
 						no new spawn yet so juvenile class is emptied) */
 
-						FunctGroupArray[sp].INVpopratio[cohort][adult_id] = FunctGroupArray[sp].tempINVpopratio[cohort][newadult_id] / (a_sp + small);
+						FunctGroupArray[sp].INVpopratio[cohort][adult_id] = FunctGroupArray[sp].tempINVpopratio[cohort][newadult_id] / (a_sp + small_num);
 						FunctGroupArray[sp].INVpopratio[cohort][juv_id] = 0.0;
 						done_something++;
 
@@ -1456,13 +1446,13 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 
 					if(jtotsum != 1.0){
 						for(cohort=0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-							FunctGroupArray[sp].INVpopratio[cohort][juv_id] /= (jtotsum + small);
+							FunctGroupArray[sp].INVpopratio[cohort][juv_id] /= (jtotsum + small_num);
 						}
 					}
 
 					if(atotsum != 1.0){
 						for(cohort=0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-							FunctGroupArray[sp].INVpopratio[cohort][adult_id] /= (atotsum + small);
+							FunctGroupArray[sp].INVpopratio[cohort][adult_id] /= (atotsum + small_num);
 						}
 					}
 					/*
@@ -1485,7 +1475,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			bm->calcNstartPerPred[sp][hist_id] = bm->calcNstartPerPred[sp][expect_id];
 			bm->calcMnum[sp][expect_id] = 0;
 			bm->calcFnum[sp][expect_id] = 0;
-			bm->SP_prms[sp][calcupdate_date_id] = bm->dayt;
+			FunctGroupArray[sp].speciesParams[calcupdate_date_id] = bm->dayt;
 
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
 				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
@@ -1730,10 +1720,6 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
 
 }
 
-	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "updateCatch outcomes: sp_id = %d, cohort = %d, FunctGroupArray[guild].processProps[cohort].dead = %.20e\n", guild, cohort, FunctGroupArray[guild].processProps[cohort].dead);
-	}
-
 void setFStat(MSEBoxModel *bm, FPTYPE *FstatPool, int fgIndex)
 {
     int cohort;
@@ -1777,8 +1763,8 @@ void calculatePelagicBactScale(MSEBoxModel *bm)
 	PB = bm->atEcologyModule->localTracer[FunctGroupArray[bm->atEcologyModule->pelagicBactIndex].totNTracers[0]];
 
 	if(flag_sp){
-		bm->atEcologyModule->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small);
-		bm->atEcologyModule->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small);
+		bm->atEcologyModule->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small_num);
+		bm->atEcologyModule->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small_num);
 	} else {
 		bm->atEcologyModule->PB_DL = 0.0;
 		bm->atEcologyModule->PB_DR = 0.0;
@@ -1805,9 +1791,9 @@ void calculateSedBactScale(MSEBoxModel *bm, int processType)
 	if(flag_sp){
 		hO_BB = Oxygen(1, O2, 0.0, 0.0, FunctGroupArray[bm->atEcologyModule->sedBactIndex].speciesParams[mD_id]);
 		bm->atEcologyModule->BB_DL = BB * Bact_stim * XBB_DL * hO_BB
-			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small);
+			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small_num);
 		bm->atEcologyModule->BB_DR = BB * Bact_stim * XBB_DR * hO_BB
-			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small);
+			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small_num);
 	} else {
 		bm->atEcologyModule->BB_DL = 0.0;
 		bm->atEcologyModule->BB_DR = 0.0;

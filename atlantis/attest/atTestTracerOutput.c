@@ -139,7 +139,7 @@ void testTracerOutput
                     cohortTotal += summedCohortVals[t][b];
 
 
-                    if(fabs(summedCohortVals[t][b] - totalVals[t][b]) > small)
+                    if(fabs(summedCohortVals[t][b] - totalVals[t][b]) > small_num)
                         printf("testTracerOutput - %s (%e) != the sum of the cohort values in %s (%e) for (%d) %s, t = %d, b = %d\n", totalFileName, totalVals[t][b], cohortFileName, summedCohortVals[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
 
                 }

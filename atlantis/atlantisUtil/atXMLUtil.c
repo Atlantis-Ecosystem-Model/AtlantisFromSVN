@@ -11,20 +11,29 @@
  *	Added the doesNodeExist function to replace calls made to getNodeValue that were just used to check if a node
  *	with the given xpath exists in the dom. doesNodeExist will return true is the given xpath exits in the dom. getNodeValue
  *	was leaking memory so this was changed to no longer return a pointer to a string - instead a destination string is passed
- *	to teh function as a parameter. This means the call to execute_xpath_expression can be cleaned up by calling xmlXPathFreeObject to
+ *	to the function as a parameter. This means the call to execute_xpath_expression can be cleaned up by calling xmlXPathFreeObject to
  *	free up any memory allocated.
+ *
+ *	28-04-2009 Bec Gorton
+ *	Moved the readXMLArray function into this file from the atecology code. This is a useful generic function that could be used
+ *	by other modules to load xml data.
  *
  */
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <signal.h>
 #include <math.h>
 #include <ctype.h>
-#include <malloc.h>
+#include <time.h>
+#include <string.h>
+#include <sjwlib.h>
+#include <netcdf.h>
 #include <assert.h>
+#include <atlantisboxmodel.h>
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
+#include <atXMLUtil.h>
 
 /**
  * register_namespaces:
@@ -313,5 +322,83 @@ xmlNodePtr createGroupingNode(xmlNodePtr cur, char *valueName, char *comment)
 	newnode = xmlNewChild(cur, NULL, valueName, "");
 	return newnode;
 }
+
+
+/**
+ *	\brief Read in an array of size from the given XML document at location xpath.
+ *
+ *	Will allocate memory for the array as well. Caller is responsible for freeing this memory.
+ *	If doQuit is TRUE then the function will quit if no data is found at the specified location.
+ *	checkArray is called with the given entry_type to ensure the read in value is the correct type.
+ *	Possible entry_type values are:
+ *
+ *
+ */
+int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type) {
+	int i;
+	FPTYPE val, lastval;
+	int index = 0;
+	char	seps[] = " ";
+	char *varStr;
+	char *valueStr;
+
+	xmlXPathObjectPtr node;
+	char *value;
+
+	node = execute_xpath_expression(doc, xpath, NULL);
+
+	if(node->nodesetval->nodeNr > 0){
+		valueStr = xmlNodeGetContent(node->nodesetval->nodeTab[0]);
+	}else{
+		if(doQuit)
+			quit("ERROR: %s not found\n", xpath);
+	}
+
+
+	if(values == NULL)
+		quit("readXMLArray values is NULL");
+
+	lastval = 0;
+	*values = (FPTYPE *) malloc(size * sizeof(FPTYPE));
+
+	// Read in value until size is reached.
+	for (i = 0; i < size; ++i) {
+
+		if(i == 0)
+			// Get the first token in the line.
+			varStr = strtok ( valueStr, seps );
+		else
+			// Get the first token in the line.
+			varStr = strtok ( NULL, seps );
+
+		if(varStr == NULL){
+			if (i == 0) {
+				quit("readXMLArray: Can't read any array values for %s\n", xpath);
+				return -1;
+			} else {
+				// not enough values - fill remainder with last value */
+				printf("readXMLArray: Filling to end of array %s with last value, %e\n", xpath, lastval);
+				for (; i < size; ++i)
+					(*values)[i] = lastval;
+				break;
+			}
+		}
+		else{
+			val = atof(varStr);
+			// A single value was located, so populate the array */
+			(*values)[i] = val;
+			lastval = val;
+		}
+	}
+
+	free(valueStr);
+	xmlXPathFreeObject(node);
+	// Check the data is of the correct type.
+	if (checkArray(values, size, entry_type, xpath))
+		return index;
+
+	return -1;
+}
+
 
 

@@ -95,13 +95,12 @@ FPTYPE
 	*pPREYCEP1i = 0, *pPREYCEP2i = 0, *pPREYBMLi =0,*pPREYBMSi =0,
 	*pFCPINi = 0, *pFCWHTi = 0, *pFCWHSi = 0,
 	*KMIGa_INVERTi = 0,
-	*Tchange_periodi = 0, *Tchange_multi = 0, *Tchange_starti = 0, *vertTchange_multi = 0,
-	*Schange_periodi = 0, *Schange_multi = 0, *Schange_starti = 0, *vertSchange_multi = 0,
-	*REEFchange_starti = 0, *REEFchange_periodi = 0,
-	*REEFchange_multi = 0, *FLATchange_starti = 0, *FLATchange_periodi = 0, *FLATchange_multi = 0,
-	*SOFTchange_periodi = 0, *SOFTchange_multi = 0, *SOFTchange_starti = 0,
-	*Box_degradedi = 0, *regIDi = 0
-;
+	*Tchange_periodi, *Tchange_multi, *Tchange_starti, *vertTchange_multi,
+	*Schange_periodi, *Schange_multi, *Schange_starti, *vertSchange_multi,
+	*REEFchange_starti, *REEFchange_periodi,
+	*REEFchange_multi, *FLATchange_starti, *FLATchange_periodi, *FLATchange_multi,
+	*SOFTchange_periodi, *SOFTchange_multi, *SOFTchange_starti,
+	*Box_degradedi, *regIDi;
 
 int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
 int		*Tolflag;	/* Flag vector for tolerance checking variables, 1=yes, 0=no*/

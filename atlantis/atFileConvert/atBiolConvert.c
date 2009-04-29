@@ -25,8 +25,8 @@
 	02-04-2009 Bec Gorton
 	Changed the code that frees up the regular expressions in convertEcologyFile to also free up the
 	speciesParam regular expressions. This was generating an error when valgrind was used.
-	
-	
+
+
 	22-04-2009 Bec Gorton
 	Added the FLAG_AGE_STRUCTURED_PREY species param.
 ******************************************************************************/
@@ -45,8 +45,6 @@
 #include <atlantisboxmodel.h>
 
 int ecolConvertParamIndex  = 0;
-
-int numEcologyParams = 100;
 FileConvertRegExStruct *EcologyConvertArray;
 
 void ecol_convertSetup(void)

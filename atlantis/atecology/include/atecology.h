@@ -229,6 +229,15 @@ extern FPTYPE
 
 extern FPTYPE  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 
+extern FPTYPE
+
+*Tchange_periodi, *Tchange_multi, *Tchange_starti, *vertTchange_multi,
+*Schange_periodi, *Schange_multi, *Schange_starti, *vertSchange_multi,
+*REEFchange_starti, *REEFchange_periodi,
+*REEFchange_multi, *FLATchange_starti, *FLATchange_periodi, *FLATchange_multi,
+*SOFTchange_periodi, *SOFTchange_multi, *SOFTchange_starti,
+*Box_degradedi, *regIDi;
+
 /* Flags and switches */
 extern int  flagresp, flagkdrop;
 
@@ -376,12 +385,13 @@ void    Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTY
 
 /* Error checking */
 void	Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall);
-void    MaxFluxCheck(MSEBoxModel *bm, double *NETFLUX, double *sedNETFLUX, double *epiNETFLUX, int callerid,
-				  int *fluxsp, int *fluxid, int *fluxpool, int *fluxn);
-void	PrintFlux(MSEBoxModel *bm, int level_id, FPTYPE *NETFLUX, FPTYPE *sedNETFLUX,
-			   FPTYPE *epiNETFLUX, int qnancheck_id, FPTYPE wcFlux, FPTYPE wcFlux1,
-			   FPTYPE wcFlux2, FPTYPE wcFlux3, FPTYPE wcFlux4, FPTYPE smFlux, FPTYPE epiFlux,
-			   FPTYPE TotFlux, FPTYPE FishingFlux, FILE *llogfp);
+void 	MaxFluxCheck(MSEBoxModel *bm, double ***spSPinfo, int callerid, int *fluxsp, int *fluxid,
+		int *fluxpool, int *fluxn, FILE *llogfp)
+;
+
+void	PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_id, double wcFlux, double wcFlux1,
+			   double wcFlux2, double wcFlux3, double wcFlux4, double smFlux, double epiFlux,
+			   double TotFlux, double FishingFlux, FILE *llogfp);
 void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, int diagType);
 
 /* Record output prototypes */

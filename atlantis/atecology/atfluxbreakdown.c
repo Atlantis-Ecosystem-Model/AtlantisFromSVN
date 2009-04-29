@@ -19,7 +19,7 @@
 
 		03-02-2009 Bec Gorton
 		Changed the age structured biomass tracer output to show the adult and juv tracer values.
-		
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -54,7 +54,7 @@ void MaxFluxCheck(MSEBoxModel *bm, double ***spSPinfo, int callerid, int *fluxsp
 
 		/* Check to see if ecological group responsible for maxflux */
 		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
+			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
 			if(flagsp && FunctGroupArray[fgIndex].habitatCoeffs[WC] > 0){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
@@ -129,7 +129,7 @@ void MaxFluxCheck(MSEBoxModel *bm, double ***spSPinfo, int callerid, int *fluxsp
 
 		/* Check to see if ecological group responsible for maxflux */
 		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
+			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
 			if(flagsp && FunctGroupArray[fgIndex].habitatCoeffs[SED] > 0){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
@@ -180,7 +180,7 @@ void MaxFluxCheck(MSEBoxModel *bm, double ***spSPinfo, int callerid, int *fluxsp
 	case EPIFAUNA:		/* Epibenthic box */
 
 		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
+			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
 			if(flagsp){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
@@ -419,7 +419,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 			   double TotFlux, double FishingFlux, FILE *llogfp)
 {
 	int n = 0;
-	int fgIndex;
+	int fgIndex, index;
 	int flagsp;
 	int vert_note = 0;
 
@@ -429,7 +429,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 		fprintf(llogfp,"day: %.6e, box: %d, layer: %d\n", bm->dayt, bm->current_box, bm->current_layer);
 
 		for(fgIndex = bm->K_num_tot_sp-1; fgIndex > -1; fgIndex--){
-			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
+			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
 			if(flagsp && FunctGroupArray[fgIndex].habitatCoeffs[WC] > 0){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
@@ -459,9 +459,9 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 				}
 			}
 		}
-		
+
         for(index = 0; index < bm->K_num_physiochem; index++){
-            fprintf(llogfp,"%s N flux: %.20e\n", PhysioChemArray[index].name,  NETFLUX[*PhysioChemArray[index].tracerIndex]);
+            fprintf(llogfp,"%s N flux: %.20e\n", PhysioChemArray[index].name,  bm->atEcologyModule->tracerFlux[*PhysioChemArray[index].tracerIndex]);
         }
 		if(qnancheck_id == qnancheck){
 			fprintf(llogfp,"Got an QNAN result box: %d, layer: %d, on day: %.6e, wcFlux: %.6e (wcFlux1: %.6e, wcFlux2: %.6e, wcFlux3: %.6e, wcFishing: %.6e)\n",
@@ -481,7 +481,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 		fprintf(llogfp,"day: %.6e, box: %d\n", bm->dayt, bm->current_box);
 
 		for(fgIndex = bm->K_num_tot_sp-1; fgIndex > -1; fgIndex--){
-			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
+			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
 			if(flagsp && FunctGroupArray[fgIndex].habitatCoeffs[SED] > 0){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
@@ -500,11 +500,11 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 			}
 		}
 
-		
+
         for(index = 0; index < bm->K_num_physiochem; index++){
-            fprintf(llogfp,"%s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name,  sedNETFLUX[*PhysioChemArray[index].tracerIndex], PhysioChemArray[index].name, sedNETFLUX[*PhysioChemArray[index].tracerIndex]*sporosity);
+            fprintf(llogfp,"%s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name,  bm->atEcologyModule->sedFlux[*PhysioChemArray[index].tracerIndex], PhysioChemArray[index].name, bm->atEcologyModule->sedFlux[*PhysioChemArray[index].tracerIndex]*sporosity);
         }
-        
+
 		fprintf(llogfp,"sporosity: %.20e\n", sporosity);
 		fprintf(llogfp,"Denitrification flux: %.20e\n", bm->atEcologyModule->sedFlux[Denitrification_i]);
 
@@ -524,7 +524,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 		fprintf(llogfp,"day: %.6e, box: %d\n", bm->dayt, bm->current_box);
 
 		for(fgIndex = bm->K_num_tot_sp-1; fgIndex > -1; fgIndex--){
-			flagsp = (int)(bm->SP_prms[fgIndex][flag_id]);
+			flagsp = (int)(FunctGroupArray[fgIndex].speciesParams[flag_id]);
 			if(flagsp && FunctGroupArray[fgIndex].habitatCoeffs[WC] > 0){
 				switch(FunctGroupArray[fgIndex].groupType){
 					case AGE_STRUCTURED:
@@ -587,15 +587,15 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 				}
 			}
 		}
-		
+
 		 for(index = 0; index < bm->K_num_physiochem; index++){
-            fprintf(llogfp,"epi %s N flux: %.20e\n", PhysioChemArray[index].name,  NETFLUX[*PhysioChemArray[index].tracerIndex]);
+            fprintf(llogfp,"epi %s N flux: %.20e\n", PhysioChemArray[index].name,  bm->atEcologyModule->tracerFlux[*PhysioChemArray[index].tracerIndex]);
         }
-        
+
         for(index = 0; index < bm->K_num_physiochem; index++){
-            fprintf(llogfp,"epi %s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name,  sedNETFLUX[*PhysioChemArray[index].tracerIndex], PhysioChemArray[index].name, sedNETFLUX[*PhysioChemArray[index].tracerIndex]*sporosity);
+            fprintf(llogfp,"epi %s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name,  bm->atEcologyModule->sedFlux[*PhysioChemArray[index].tracerIndex], PhysioChemArray[index].name, bm->atEcologyModule->sedFlux[*PhysioChemArray[index].tracerIndex]*sporosity);
         }
-        
+
 
 		if(vert_note){
 			fprintf(llogfp,"Imbalance did not include vertebrates in this case\n");

@@ -114,8 +114,8 @@
 					02-02-2009 Bec Gorton
 					Simplified the code to add new species parameters. Also increased the number of species params
 					to allow for the home range parameters.
-					
-					
+
+
 					23-03-2009 Bec Gorton
 					Moved the following arrays into the EcologyModule:
 
@@ -128,8 +128,8 @@
 					primary producer light limitation.
 
 					The new lim_sun_hours has also be added. This is read in from the biology input file.
-					
-					
+
+
 					22-04-3009 Bec Gorton
 					Added each of the module header files to this file.
 					Added the definitions:
@@ -181,7 +181,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 79
+#define numSpeciesParams 91
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -2249,7 +2249,7 @@ discards_id
 #define K_num_effort_entries 15
 
 /******* Ecological parameter IDs *******/
-#define tot_prms 150 // total params
+#define tot_prms 154 // total params
 #define cohortDepParams 11
 
 /* id numbers for parameters, groups and properties */
@@ -2404,6 +2404,8 @@ typedef enum {
  min_depth_id,
  max_depth_id,
  flagchannel_id,
+ mindepth_id,
+ maxdepth_id,
  homerangerad_id,
  rangeoverlap_id
 } SPECIES_PARAMS;
@@ -3752,30 +3754,6 @@ typedef struct
 	double Invadedt;			/**< Number of days marking time between invading species spreading distribution snapshots */
 	double **InvadeArray;		/**< Array mapping invading species spread */
 
-	/*@}*/
-
-	/**@name
-	 * Invading species parameters and flags
-	 */
-	/*@{*/
-
-	int invading_sp_model;		/**< Invading species model */
-	int InvaderIndex;			/**< Invading species guild index */
-	int minInvaderAge;			/**< Minimum cohort entering as invading species */
-	int maxInvaderAge;			/**< Maximum cohort entering as invading species */
-	int InvaderEntryBox;		/**< Entry box for invading species */
-	FPTYPE InvaderStartDay;		/**< Day invading species enters the system */
-	FPTYPE InvaderEndDay;		/**< Day invading species stops entering the system */
-	FPTYPE InvaderSatDay;		/**< Day when entire area is covered with invading species */
-	FPTYPE InvaderScalar;		/**< Increase per year of invading species */
-	FPTYPE InvaderSpeed;		/**< Speed of spread of invading species */
-	FPTYPE InvaderMinDepth;		/**< Minimum depth invading species tolerates */
-	FPTYPE InvaderMaxDepth;		/**< Maximum depth invading species tolerates */
-
-	int Invadendt;				/**< Number of entries in InvadeArray */
-	int InvaderPID;				/**< Invading species tracer index */
-	FPTYPE Invadedt;			/**< Number of days marking time between invading species spreading distribution snapshots */
-	FPTYPE **InvadeArray;		/**< Array mapping invading species spread */
 	/*@}*/
 
 	FPTYPE temp_influence;	/** Temperature correction for recruitment  */

@@ -132,7 +132,7 @@
 
                03-02-2009 Bec Gorton
                Added additional debugging messages in Vert_mortality.
-               
+
                19-03-2009 Bec Gorton
                Changed the definition of the Do_Vertebrate_Living function to no longer
                expect the biomass of BO, BD, BC and MBsed - these were nor used anymore.
@@ -446,7 +446,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 							**/
 
 
-							eatthis =  step1 * ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small));
+							eatthis =  step1 * ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num));
 							fish_available += eatthis;
 
 							/**/
@@ -551,7 +551,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN,
 
 						if(!(_finite(eatthis))){
 							printf("Time: %e, box-%d-%d %s-%d eating %e %s-%d (pEAT: %e, pSTOCK: %e, refuge_status: %e, sn: %e, rn: %e, den: %e, vol: %e, small: %e\n",
-								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrtstage, eatthis, bm->spNAME[prey], preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], bm->cell_vol, (FPTYPE)small);
+								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrtstage, eatthis, bm->spNAME[prey], preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], bm->cell_vol, (FPTYPE)small_num);
 						}
 						assert((_finite(eatthis)));
 
@@ -821,8 +821,6 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 	SPtoFDS = loadFFDS * Biom;
 
 
-
-
 	/* Returns from predators to detritus through sloppy eating, and other waste */
 	//ImplicitMortalitytoDR =
 	SBtoDR = FSBDR * SPtoSB;
@@ -850,7 +848,7 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 	*mort = nat_mort + pred_mort;
 
 	 if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Vert_mortality outcomes: guildcase = %d, chrt = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, waste = %e\n",
+		fprintf(llogfp, "Vert_mortality outcomes: guildcase = %d, chrt = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
 				guildcase,
 				chrt,
 				mL,
@@ -858,6 +856,8 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 				pred_mort,
 				nat_mort,
 				*mort,
+				SBtoDR,
+				FDStoDR,
 				*waste);
 	 }
 	return;
@@ -1081,17 +1081,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 			sp_spawn_now);
 	 }
 
-
-	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Vertebrate_Activities: guildcase = %d, chrt = %d, C_sp = %e, mum_sp = %e, sp_spawn_now = %d\n",
-			guildcase,
-			chrt,
-			C_sp,
-			mum_sp,
-			sp_spawn_now);
-	}
-
-
 	if(sp_spawn_now)
 		sp_mat_pcnt = bm->FSPB[guildcase][chrt];
 	else
@@ -1148,12 +1137,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
     eatBactBB = 0.0;
 
     /* Add labile det */
-    eatBactPB += spGRAZEinfo[bm->atEcologyModule->LabDetIndex][wc_id] * bact_DL / (spPREYinfo[bm->atEcologyModule->LabDetIndex][wc_id] + small);
-    eatBactBB +=  spGRAZEinfo[bm->atEcologyModule->LabDetIndex][sed_id] * sedbact_DL / (spPREYinfo[bm->atEcologyModule->LabDetIndex][sed_id] + small);
+    eatBactPB += spGRAZEinfo[bm->atEcologyModule->LabDetIndex][wc_id] * bact_DL / (spPREYinfo[bm->atEcologyModule->LabDetIndex][wc_id] + small_num);
+    eatBactBB +=  spGRAZEinfo[bm->atEcologyModule->LabDetIndex][sed_id] * sedbact_DL / (spPREYinfo[bm->atEcologyModule->LabDetIndex][sed_id] + small_num);
 
     /* Add ref det */
-    eatBactPB += spGRAZEinfo[bm->atEcologyModule->RefDetIndex][wc_id] * bact_DR / (spPREYinfo[bm->atEcologyModule->RefDetIndex][wc_id] + small);
-    eatBactBB +=  spGRAZEinfo[bm->atEcologyModule->RefDetIndex][sed_id] * sedbact_DR / (spPREYinfo[bm->atEcologyModule->RefDetIndex][sed_id] + small);
+    eatBactPB += spGRAZEinfo[bm->atEcologyModule->RefDetIndex][wc_id] * bact_DR / (spPREYinfo[bm->atEcologyModule->RefDetIndex][wc_id] + small_num);
+    eatBactBB +=  spGRAZEinfo[bm->atEcologyModule->RefDetIndex][sed_id] * sedbact_DR / (spPREYinfo[bm->atEcologyModule->RefDetIndex][sed_id] + small_num);
 
     eatBactPB = eatBactPB * PB_scale;
     eatBactBB = eatBactBB * BB_scale;
@@ -2335,7 +2324,6 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 					fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n",
 						bm->dayt, bm->spNAME[species], cohort, bm->atEcologyModule->localTracer[vidd]);
 				}
-            }
             }
 
             /* Update age distributions - only do at end for typical group, but do it every box for site attached */

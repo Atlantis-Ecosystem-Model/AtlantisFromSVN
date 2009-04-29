@@ -10,7 +10,7 @@
  *	Changed the FilterFeeder function to be called the EpibenthicInvertProcess function.
  *
  */
-
+void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 
 void setInitalVertVectors(MSEBoxModel *bm, FILE *llogfp);

@@ -109,59 +109,59 @@ void endClient(SoapCtx *request, SoapCtx *response)
 	//Client cleanup
    	soap_client_destroy();
  }
-
-
-void sayHello(int argc, char **argv)
-{
-	SoapCtx *request;
-	SoapCtx *response;
-	herror_t err;
-	//char *str;
-	//int i;
-
-	if ((err = soap_client_init_args(argc, argv)) != H_OK)
-	{
-		printf("%s():%s [%d]\n", herror_func(err), herror_message(err), herror_code(err));
-		herror_release(err);
-		exit(1);
-	}
-
-	//Envelope creation
-	if ((err = soap_ctx_new_with_method(urn, method, &request)) != H_OK)
-	{
-		printf("%s():%s [%d]\n", herror_func(err), herror_message(err), herror_code(err));
-		herror_release(err);
-		soap_client_destroy();
-		exit(1);
-	}
-
-	soap_env_add_item(request->env, "xsd:string", "name", "bec");
-	xmlDocFormatDump(stdout, request->env->root->doc, 1);
-
-	//Invocation
-	printf("Sending request \n");
-	if ((err = soap_client_invoke(request, &response, url, SoapAction)) != H_OK)
-	{
-		printf("[%d] %s(): %s\n", herror_code(err), herror_func(err), herror_message(err));
-		herror_release(err);
-		soap_ctx_free(request);
-		soap_client_destroy();
-		exit(1);
-	}
-
-	//Printout result
-	printf("**** received ****\n");
-	xmlDocFormatDump(stdout, response->env->root->doc, 1);
-
-	//Request cleanup
-
-	soap_ctx_free(response);
-	soap_ctx_free(request);
-
-	//Client cleanup
-	soap_client_destroy();
-}
-
+//
+//
+//void sayHello(int argc, char **argv)
+//{
+//	SoapCtx *request;
+//	SoapCtx *response;
+//	herror_t err;
+//	//char *str;
+//	//int i;
+//
+//	if ((err = soap_client_init_args(argc, argv)) != H_OK)
+//	{
+//		printf("%s():%s [%d]\n", herror_func(err), herror_message(err), herror_code(err));
+//		herror_release(err);
+//		exit(1);
+//	}
+//
+//	//Envelope creation
+//	if ((err = soap_ctx_new_with_method(urn, method, &request)) != H_OK)
+//	{
+//		printf("%s():%s [%d]\n", herror_func(err), herror_message(err), herror_code(err));
+//		herror_release(err);
+//		soap_client_destroy();
+//		exit(1);
+//	}
+//
+//	soap_env_add_item(request->env, "xsd:string", "name", "bec");
+//	xmlDocFormatDump(stdout, request->env->root->doc, 1);
+//
+//	//Invocation
+//	printf("Sending request \n");
+//	if ((err = soap_client_invoke(request, &response, url, SoapAction)) != H_OK)
+//	{
+//		printf("[%d] %s(): %s\n", herror_code(err), herror_func(err), herror_message(err));
+//		herror_release(err);
+//		soap_ctx_free(request);
+//		soap_client_destroy();
+//		exit(1);
+//	}
+//
+//	//Printout result
+//	printf("**** received ****\n");
+//	xmlDocFormatDump(stdout, response->env->root->doc, 1);
+//
+//	//Request cleanup
+//
+//	soap_ctx_free(response);
+//	soap_ctx_free(request);
+//
+//	//Client cleanup
+//	soap_client_destroy();
+//}
+//
 
 void sayEwEHello(int argc, char **argv)
 {

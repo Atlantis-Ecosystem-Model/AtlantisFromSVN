@@ -58,7 +58,7 @@ void InitInvertProperties(MSEBoxModel *bm, int guild){
 	FunctGroupArray[guild].invertProps->remin = 0.0;
 	FunctGroupArray[guild].invertProps->brokenDown = 0.0;
 	FunctGroupArray[guild].invertProps->solDON = 0.0;
-    FunctGroupArray[guild].invertProps->SP_IRR = 1.0;
+   // FunctGroupArray[guild].invertProps->SP_IRR = 0;
 
     /* Cohort dependant properties */
     for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
