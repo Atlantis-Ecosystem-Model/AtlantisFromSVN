@@ -13,5 +13,4 @@ int getNodeValue(xmlDocPtr doc, char *xpath, int doQuit, char *value);
 
 
 int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
-xmlNodePtr createGroupingNode(xmlNodePtr cur, char *valueName, char *comment);
 void addCommentNode(xmlNodePtr rootNode, char *comment, char *units);

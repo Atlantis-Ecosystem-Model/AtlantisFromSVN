@@ -54,6 +54,7 @@
 #include <regex.h>
 #include <hash.h>
 #include <regExUtil.h>
+#include <atXMLUtil.h>
 
 /*Global variables */
 extern int verbose;

@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdarg.h>
 #include <math.h>
 #include <ctype.h>
 #include <malloc.h>
@@ -42,52 +43,32 @@ static regmatch_t pmatch[32];
 char *cohortStrings[] = { "juv", "adult" };
 
 extern int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
-/**
- *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
- */
-void InitSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
-	int guild;
-
-	/* Create a node for each functional group*/
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			xmlNewChild(parent, NULL, (unsigned char *) FunctGroupArray[guild].groupCode, "");
-		}
-	}
-}
+//
+//void addNewGroupCodeNode(xmlNodePtr parent, int guild, char *value){
+//	xmlNodePtr newNode;
+//
+//	newNode = xmlNewChild(parent, NULL, (unsigned char *)"GroupValue", (unsigned char *)"");
+//	xmlNewChild(newNode, NULL, (unsigned char *)"GroupCode", (unsigned char *) FunctGroupArray[guild].groupCode);
+//	xmlNewChild(newNode, NULL, (unsigned char *)"Value", (unsigned char *)value);
+//}
 
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
  */
 void InitAgeStructuredSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-			groupnode = xmlNewNode(NULL, (unsigned char *) FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
-		}
-	}
-}
 
-/**
- *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
- */
-void InitAllSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
-
-	xmlNodePtr groupnode;
-	int guild;
-
-	/* Create a node for each functional group*/
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (strlen(FunctGroupArray[guild].name) > 0) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+			createGroupAttribute(parent, guild, "");
+//
+//			groupnode = xmlNewNode(NULL, (unsigned char *) FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
 		}
 	}
 }
@@ -97,14 +78,16 @@ void InitAllSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitInvertSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && strlen(FunctGroupArray[guild].name) > 0) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+			createGroupAttribute(parent, guild, "");
+
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
 		}
 	}
 }
@@ -113,14 +96,15 @@ void InitInvertSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitAGESTRUCTUREDBIOMASSSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+			createGroupAttribute(parent, guild, "");
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
 		}
 	}
 }
@@ -130,15 +114,17 @@ void InitAGESTRUCTUREDBIOMASSSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitInvertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && strlen(FunctGroupArray[guild].name) > 0) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
-			xmlNodeSetContent(groupnode, "0");
+			createGroupAttribute(parent, guild, "0");
+//
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
+//			xmlNodeSetContent(groupnode, "0");
 		}
 	}
 }
@@ -148,18 +134,20 @@ void InitInvertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitInvertEfficiencyXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && strlen(FunctGroupArray[guild].name) > 0) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+			//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+			//xmlAddChild(parent, groupnode);
 			if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS)
-				xmlNodeSetContent(groupnode, "1.0");
+				createGroupAttribute(parent, guild, "1.0");
+				//xmlNodeSetContent(groupnode, "1.0");
 			else
-				xmlNodeSetContent(groupnode, "0.0");
+				createGroupAttribute(parent, guild, "0.0");
+				//xmlNodeSetContent(groupnode, "0.0");
 		}
 	}
 }
@@ -167,16 +155,19 @@ void InitInvertEfficiencyXML(MSEBoxModel *bm, xmlNodePtr parent) {
 /**
  *	\brief Create the XML structure to hold the predator data.
  */
-xmlNodePtr InitOxygenXML(MSEBoxModel *bm, xmlNodePtr rootnode, char *tag, char *comment, char *units) {
+xmlNodePtr InitOxygenXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
-	xmlNodePtr newnode;
+	xmlNodePtr newNode;
 
-	addCommentNode(rootnode, comment, units);
+	newNode = createAttribute(parent, tag, comment, units, "");
 
-	newnode = xmlNewNode(NULL, tag);
-	xmlAddChild(rootnode, newnode);
+//	addCommentNode(parent, comment, units);
+//
+//	xmlNewChild(parent, NULL, (unsigned char *)tag, (unsigned char *)"");
+//	newnode = xmlNewNode(NULL, tag);
+//	xmlAddChild(parent, newnode);
 	//xmlSetProp(newnode, "comment", comment);
 	//xmlSetProp(newnode, "units", units);
 
@@ -186,97 +177,103 @@ xmlNodePtr InitOxygenXML(MSEBoxModel *bm, xmlNodePtr rootnode, char *tag, char *
 			if (FunctGroupArray[guild].invert_type == PL_BACT || FunctGroupArray[guild].invert_type == SED_BACT || FunctGroupArray[guild].invert_type
 					== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF
 					|| FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == SED_EP_FF) {
-				groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-				xmlAddChild(newnode, groupnode);
-				xmlNodeSetContent(groupnode, "0.0");
+				createGroupAttribute(newNode, guild, "0.0");
+
+				//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+				//xmlAddChild(newnode, groupnode);
+				//xmlNodeSetContent(groupnode, "0.0");
 			}
 		}
-	return newnode;
+	return newNode;
 }
 
 /**
  *	\brief Create the XML structure to hold the predator data.
  */
-xmlNodePtr InitPredatorXML(MSEBoxModel *bm, xmlNodePtr rootnode, char *tag, char *comment, char *units) {
+xmlNodePtr InitPredatorXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
-	xmlNodePtr newnode;
+	xmlNodePtr newNode;
 
-	addCommentNode(rootnode, comment, units);
-
-	newnode = xmlNewNode(NULL, tag);
-	xmlAddChild(rootnode, newnode);
-	//	xmlSetProp(newnode, "comment", comment);
-	//	if(strlen(units) > 0)
-	//		xmlSetProp(newnode, "units", units);
-
+	newNode = createAttribute(parent, tag, comment, units, "");
+//	addCommentNode(parent, comment, units);
+//	xmlNewChild(parent, NULL, (unsigned char *)tag, (unsigned char *)"");
+//	newnode = xmlNewNode(NULL, tag);
+//	xmlAddChild(rootnode, newnode);
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isPredator == TRUE) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(newnode, groupnode);
-			xmlNodeSetContent(groupnode, "0.0");
+			createGroupAttribute(newNode, guild, "0.0");
+//
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(newnode, groupnode);
+//			xmlNodeSetContent(groupnode, "0.0");
 		}
 	}
-	return newnode;
+	return newNode;
 }
 
 /**
  *	\brief Create the XML structure to hold the invertebrate predator data.
  */
-xmlNodePtr InitInvertPredatorXML(MSEBoxModel *bm, xmlNodePtr rootnode, char *tag, char *comment, char *units) {
+xmlNodePtr InitInvertPredatorXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
-	xmlNodePtr newnode;
+	xmlNodePtr newNode;
 
-	addCommentNode(rootnode, comment, units);
-
-	newnode = xmlNewNode(NULL, tag);
-	xmlAddChild(rootnode, newnode);
-	//	xmlSetProp(newnode, "comment", comment);
-	//	if(strlen(units) > 0)
-	//	xmlSetProp(newnode, "units", units);
+	newNode = createAttribute(parent, tag, comment, units, "");
+//	addCommentNode(parent, comment, units);
+//	xmlNewChild(parent, NULL, (unsigned char *)tag, (unsigned char *)"");
+//	newnode = xmlNewNode(NULL, tag);
+//	xmlAddChild(parent, newnode);
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(newnode, groupnode);
-			xmlNodeSetContent(groupnode, "0.0");
+			createGroupAttribute(newNode, guild, "0.0");
+
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(newnode, groupnode);
+//			xmlNodeSetContent(groupnode, "0.0");
 		}
 	}
-	return newnode;
+	return newNode;
 }
 
 /**
  *	\brief Create the XML structure to hold the invertebrate consumer data.
  */
-xmlNodePtr InitInvertConsumerXML(MSEBoxModel *bm, xmlNodePtr rootnode, char *tag, char *comment, char *units, int value) {
+xmlNodePtr InitInvertConsumerXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units, int value) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
-	xmlNodePtr newnode;
+	xmlNodePtr newNode;
 	char valueStr[20];
 	sprintf(valueStr, "%d", value);
 
-	addCommentNode(rootnode, comment, units);
+	newNode = createAttribute(parent, tag, comment, units, "");
 
-	newnode = xmlNewNode(NULL, tag);
-	xmlAddChild(rootnode, newnode);
+//	addCommentNode(parent, comment, units);
+//
+//	xmlNewChild(parent, NULL, (unsigned char *)tag, (unsigned char *)"");
+//	newnode = xmlNewNode(NULL, tag);
+//	xmlAddChild(rootnode, newnode);
 	//xmlSetProp(newnode, "comment", comment);
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isConsumer == TRUE) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(newnode, groupnode);
-			xmlNodeSetContent(groupnode, valueStr);
+			createGroupAttribute(newNode, guild, valueStr);
+
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(newnode, groupnode);
+//			xmlNodeSetContent(groupnode, valueStr);
 		}
 	}
-	return newnode;
+	return newNode;
 }
 
 /**
@@ -284,16 +281,17 @@ xmlNodePtr InitInvertConsumerXML(MSEBoxModel *bm, xmlNodePtr rootnode, char *tag
  */
 void InitBiomassSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (strlen(FunctGroupArray[guild].name) > 0) {
 			if (FunctGroupArray[guild].groupType == BIOMASS) {
-				groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-				xmlAddChild(parent, groupnode);
-				xmlNodeSetContent(groupnode, "0");
+				createGroupAttribute(parent, guild, "0.0");
+//				groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//				xmlAddChild(parent, groupnode);
+//				xmlNodeSetContent(groupnode, "0");
 			}
 		}
 	}
@@ -302,17 +300,19 @@ void InitBiomassSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
  */
-void InitPrimaryProducerSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr rootnode, char *tag, char *comment, char *units) {
+void InitPrimaryProducerSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
-	xmlNodePtr newnode;
-	char valueStr[20];
+	xmlNodePtr newNode;
+	//char valueStr[20];
 
-	addCommentNode(rootnode, comment, units);
-
-	newnode = xmlNewNode(NULL, tag);
-	xmlAddChild(rootnode, newnode);
+	newNode = createAttribute(parent, tag, comment, units, "");
+//	addCommentNode(parent, comment, units);
+//
+//	xmlNewChild(parent, NULL, (unsigned char *)tag, (unsigned char *)"");
+//	newnode = xmlNewNode(NULL, tag);
+//	xmlAddChild(rootnode, newnode);
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -321,10 +321,10 @@ void InitPrimaryProducerSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr rootnod
 					== SM_PHY || FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type == PHYTOBEN
 					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS)) {
 
-				printf(" FunctGroupArray[guild].groupCode = %s\n", FunctGroupArray[guild].groupCode);
-				groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-				xmlAddChild(newnode, groupnode);
-				xmlNodeSetContent(groupnode, "0");
+				createGroupAttribute(newNode, guild, "0.0");
+//				groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//				xmlAddChild(newnode, groupnode);
+//				xmlNodeSetContent(groupnode, "0");
 			}
 		}
 	}
@@ -335,15 +335,16 @@ void InitPrimaryProducerSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr rootnod
  */
 void InitVertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
-			xmlNodeSetContent(groupnode, "0");
+			createGroupAttribute(parent, guild, "0.0");
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
+//			xmlNodeSetContent(groupnode, "0");
 		}
 	}
 }
@@ -353,15 +354,16 @@ void InitVertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (strlen(FunctGroupArray[guild].name) > 0) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
-			xmlNodeSetContent(groupnode, "0");
+			createGroupAttribute(parent, guild, "0.0");
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
+//			xmlNodeSetContent(groupnode, "0");
 		}
 	}
 }
@@ -371,24 +373,28 @@ void InitSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitAdJuvSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
-	xmlNodePtr cohortnode;
+	xmlNodePtr groupNode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-		xmlAddChild(parent, groupnode);
+	//	groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+	//	xmlAddChild(parent, groupnode);
+		groupNode = createGroupAttribute(parent, guild, "");
+		//groupNode = addNewGroupCodeNode(parent, guild);
 
 		switch (FunctGroupArray[guild].groupType) {
 		case BIOMASS: /* Do nothing */
 			break;
 		case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
 		case AGE_STRUCTURED:
-			cohortnode = xmlNewNode(NULL, "adult");
-			xmlAddChild(groupnode, cohortnode);
-			cohortnode = xmlNewNode(NULL, "juv");
-			xmlAddChild(groupnode, cohortnode);
+			createAgeClassAttribute(groupNode, "adult", "");
+			createAgeClassAttribute(groupNode, "juv", "");
+
+//			cohortnode = xmlNewNode(NULL, "adult");
+//			xmlAddChild(groupnode, cohortnode);
+//			cohortnode = xmlNewNode(NULL, "juv");
+//			xmlAddChild(groupnode, cohortnode);
 			break;
 		}
 	}
@@ -399,20 +405,22 @@ void InitAdJuvSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitAdJuvVertSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
-	xmlNodePtr cohortnode;
+	xmlNodePtr groupNode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+			groupNode = createGroupAttribute(parent, guild, "");
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
 
-			cohortnode = xmlNewNode(NULL, "adult");
-			xmlAddChild(groupnode, cohortnode);
-			cohortnode = xmlNewNode(NULL, "juv");
-			xmlAddChild(groupnode, cohortnode);
+			createAgeClassAttribute(groupNode, "adult", "");
+			createAgeClassAttribute(groupNode, "juv", "");
+//			cohortnode = xmlNewNode(NULL, "adult");
+//			xmlAddChild(groupnode, cohortnode);
+//			cohortnode = xmlNewNode(NULL, "juv");
+//			xmlAddChild(groupnode, cohortnode);
 		}
 	}
 }
@@ -424,22 +432,30 @@ void InitAdJuvVertSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  </FPL>
  </StockStructure>
  */
-void SpeciesXMLFunction(xmlDocPtr doc, char *str, char *valueStr, char *prefix) {
+void SpeciesXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr, char *prefix) {
 
 	char speciesStr[50];
 	char xpath[100];
 	char *strPtr;
+	xmlNodePtr parent;
+	int speciesIndex;
 
 	strcpy(speciesStr, str);
 	strPtr = strchr(speciesStr, '_');
 	*strPtr = '\0';
+	speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
 
-	/* Find the parent node in the tree*/
-	sprintf(xpath, "%s%s", prefix, speciesStr);
-
-	/* Now find the node and set the value */
-	setNodeValue(doc, xpath, valueStr);
+	parent = getAttributeFromXPath(doc, prefix);
+	setGroupAttribute(parent, speciesIndex, valueStr);
+//
+//
+//	/* Find the parent node in the tree*/
+//	sprintf(xpath, "%s[%s", prefix, speciesStr);
+//
+//	/* Now find the node and set the value */
+//	setNodeValue(doc, xpath, valueStr);
 }
+
 
 /**
  */
@@ -447,6 +463,7 @@ void SpeciesLastXMLFunction(xmlDocPtr doc, char *str, char *valueStr, char *pref
 
 	char *speciesStr;
 	char xpath[100];
+
 
 	speciesStr = strchr(str, '_');
 	speciesStr++;
@@ -464,43 +481,45 @@ void SpeciesLastXMLFunction(xmlDocPtr doc, char *str, char *valueStr, char *pref
 
 void InitMinDepthXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
-
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
-			xmlNodeSetContent(groupnode, "0");
+			//addNewGroupCodeNode(parent, guild, "0.0");
+			createGroupAttribute(parent, guild, "0.0");
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
+//			xmlNodeSetContent(groupnode, "0");
 		}
 	}
 }
 
 void InitMaxDepthXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
 
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
-			xmlNodeSetContent(groupnode, MAXSEDIMENTDEPTHSTR);
+			createGroupAttribute(parent, guild, MAXSEDIMENTDEPTHSTR);
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
+//			xmlNodeSetContent(groupnode, MAXSEDIMENTDEPTHSTR);
 		}
 	}
 }
 void MinDepthXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
 	int guild;
-	char xpath[100];
+	char xpath[1000];
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (guild == BFFguild_id || guild == BFDguild_id || guild == BMDguild_id) {
-			sprintf(xpath, "/AtlantisBiology/Movement/MIN_DEPTH/%s", FunctGroupArray[guild].groupCode);
+			sprintf(xpath, "/AtlantisBiology/AttributeGroup[AttributeGroupName=Movement]/Attribute[AttributeName=MIN_DEPTH]/GroupAttribute[GroupCode=%s]", FunctGroupArray[guild].groupCode);
 			setNodeValue(doc, xpath, valueStr);
 		}
 	}
@@ -508,7 +527,7 @@ void MinDepthXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueS
 
 void MaxDepthXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
 	int guild;
-	char xpath[100];
+	char xpath[1000];
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (guild == BFSguild_id || guild == BMLguild_id || guild == BMSguild_id) {
@@ -520,40 +539,28 @@ void MaxDepthXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueS
 	}
 }
 
-void setNodeUnits(xmlDocPtr doc, char *xpath, char *units) {
-	xmlXPathObjectPtr node;
-
-	printf("xpath = %s\n", xpath);
-	node = execute_xpath_expression(doc, xpath, NULL);
-
-	if (node->nodesetval->nodeNr <= 0)
-		quit("setNodeUnits - could not find %s\n", xpath);
-
-	xmlSetProp(node->nodesetval->nodeTab[0], (unsigned char *) "units", (unsigned char *) units);
-
-	xmlXPathFreeObject(node);
-}
-
 /**
  */
-xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, int paramID, char *tag, char *regEx, char *comment, char *units) {
+xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units) {
 	char *speciesStr = NULL;
 	int buflen = 500;
 	char ch, buf[500], seps[] = " ,\t\n";
 	char *varStr, *valuestr;
 	char strPtr[50];
 	char tempBuf[500];
-	xmlNodePtr newnode, commentNode;
+	xmlNodePtr newNode;
 	regex_t regBuffer;
-	char xpath[100];
-	xmlXPathObjectPtr node;
+//	char xpath[100];
+	//xmlXPathObjectPtr node;
 	char commentString[200];
-	char *currentPath;
+	//char *currentPath;
+	int guild;
 	strcpy(commentString, comment);
 	strcat(commentString, ". Units = ");
 	strcat(commentString, units);
 
 	at_compileRegExpression(&regBuffer, regEx);
+	printf("Reading in %s values\n", tag);
 
 	fseek(inputFP, 0L, 0);
 
@@ -562,27 +569,37 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur,
 	 * This allows for cases when we want to pre fill have values in the tree.
 	 * */
 
-	currentPath = xmlGetNodePath(cur);
-	sprintf(xpath, "%s/%s", currentPath, (unsigned char *) tag);
-	free(currentPath);
-
-	/**
-	 * See if the node already exists.
-	 */
-	node = execute_xpath_expression(cur->doc, xpath, NULL);
-
-	if (node->nodesetval->nodeNr > 0) {
-		newnode = node->nodesetval->nodeTab[0];
-	} else {
-		commentNode = xmlNewComment(commentString);
-		xmlAddChild(cur, commentNode);
-
-		newnode = xmlNewNode(NULL, (unsigned char *) tag);
-		xmlAddChild(cur, newnode);
-		//xmlSetProp(newnode, (unsigned char *) "comment", (unsigned char *)comment);
-		//if(strlen(units) > 0)
-		//	xmlSetProp(newnode, (unsigned char *) "units", (unsigned char *)units);
-	}
+	newNode = getAttribute(parent, tag);
+	if(newNode == NULL)
+		newNode = createAttribute(parent, tag, comment, units, "");
+//	currentPath = xmlGetNodePath(parent);
+//	sprintf(xpath, "%s/%s", currentPath, (unsigned char *) tag);
+//	printf("xpath = %s\n",xpath);
+//	free(currentPath);
+//
+//	/**
+//	 * See if the node already exists.
+//	 */
+//	node = execute_xpath_expression(parent->doc, xpath, NULL);
+//
+//	if (node->nodesetval->nodeNr > 0) {
+//		newNode = node->nodesetval->nodeTab[0];
+//	} else {
+//
+//		newNode = createAttribute(parent, tag, comment, units, "");
+//
+////		addCommentNode(cur, commentString, units);
+////
+//////		commentNode = xmlNewComment(commentString);
+//////		xmlAddChild(cur, commentNode);
+////
+////		//addNewGroupCodeNode(parent, guild);
+////		newnode = xmlNewNode(NULL, (unsigned char *) tag);
+////		xmlAddChild(cur, newnode);
+//		//xmlSetProp(newnode, (unsigned char *) "comment", (unsigned char *)comment);
+//		//if(strlen(units) > 0)
+//		//	xmlSetProp(newnode, (unsigned char *) "units", (unsigned char *)units);
+//	}
 
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
@@ -754,31 +771,26 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur,
 
 				}
 
-				/* Get the next token. */
-				valuestr = strtok(NULL, seps);
-				/* See if the child node already exists
-				 * If so just set the node value else create a new node.
-				 * */
-				currentPath = xmlGetNodePath(newnode);
-				sprintf(xpath, "%s/%s", currentPath, speciesStr);
-				free(currentPath);
+				/* Get the groupCode */
+				guild = getFunctionalGroupIndex(bm, speciesStr);
+				if(guild != -1){
 
-				if (doesNodeExist(cur->doc, xpath) == FALSE) {
-					xmlNewTextChild(newnode, NULL, speciesStr, valuestr);
-				} else {
-					setNodeValue(cur->doc, xpath, valuestr);
+					/* Get the next token. */
+					valuestr = strtok(NULL, seps);
+					/* Set the group attribute - if the node does not already exist it will be created */
+					setGroupAttribute(newNode, guild, valuestr);
 				}
 			}
 		}
 	}
-	xmlXPathFreeObject(node);
+	//xmlXPathFreeObject(node);
 	regfree(&(regBuffer));
-	return newnode;
+	return newNode;
 }
 
 /**
  */
-xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr cur, int paramID, char *tag, char *regEx,
+xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr parent, int paramID, char *tag, char *regEx,
 		char *comment, char *units) {
 	char *speciesStr = NULL;
 	int buflen = 500;
@@ -786,7 +798,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 	char *varStr, *valuestr;
 	char strPtr[50];
 	char tempBuf[500];
-	xmlNodePtr newnode, groupnode;
+	xmlNodePtr newNode, groupnode;
 	xmlXPathObjectPtr node;
 	regex_t regBuffer;
 	int cohort, speciesIndex;
@@ -805,30 +817,10 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 
 	fseek(inputFP, 0L, 0);
 
-	/* Check to see if the node already exists
-	 * If not create the new node.
-	 * This allows for cases when we want to pre fill have values in the tree.
-	 * */
-	currentPath = xmlGetNodePath(cur);
-	sprintf(xpath, "%s/%s", currentPath, (unsigned char *) tag);
-	free(currentPath);
-	/**
-	 * See if the node already exists.
-	 */
-	node = execute_xpath_expression(cur->doc, xpath, NULL);
-
-	if (node->nodesetval->nodeNr > 0) {
-		newnode = node->nodesetval->nodeTab[0];
-	} else {
-		commentNode = xmlNewComment(commentString);
-		xmlAddChild(cur, commentNode);
-
-		newnode = xmlNewNode(NULL, (unsigned char *) tag);
-		xmlAddChild(cur, newnode);
-
-	}
-
-	xmlXPathFreeObject(node);
+	/* Does the attribute node already exist? If not create it */
+	newNode = getAttribute(parent, tag);
+	if(newNode == NULL)
+		newNode = createAttribute(parent, tag, comment, units, "");
 
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
@@ -915,9 +907,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 				}
 
 				// Get the speciesIndex;
-				speciesIndex = getSpeciesIndex(bm, speciesStr);
-				if (speciesIndex == -1)
-					speciesIndex = getGuildSpeciesIndex(bm, speciesStr);
+				speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
 
 				/* Now we know what type of group it is. Check to see if a cohort should have been found */
 				if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED) {
@@ -931,61 +921,69 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 
 				/* Get the next token. */
 				valuestr = strtok(NULL, seps);
-
-				/* If the group is age structured then we want to append the value to the node */
-				if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED) {
-					/* Get the current value of the node*/
-
-					currentPath = xmlGetNodePath(newnode);
-					sprintf(xpath, "%s/%s", currentPath, speciesStr);
-					free(currentPath);
-
-					//sprintf(xpath, "/AtlantisBiology/%s/%s", (unsigned char *)tag, speciesStr);
-					printf("xpath = %s\n", xpath);
-
-					/* If the current node value is null then we can just set the node value. If the
-					 * node value is not NULL then we need to either insert the new value in front if
-					 * this is a juv value or append it to the end. There should be a space added
-					 * between values.
-					 */
-					if (getNodeValue(doc, xpath, FALSE, currentValue)) {
-
-						if (cohort == juv_id)
-							sprintf(newNodeValue, "%s %s", valuestr, currentValue);
-						else
-							sprintf(newNodeValue, "%s %s", currentValue, valuestr);
-
-						setNodeValue(doc, xpath, newNodeValue);
-					} else {
-						/* Adding new node */
-						groupnode = xmlNewChild(newnode, NULL, speciesStr, valuestr);
-					}
-				} else {
-					currentPath = xmlGetNodePath(newnode);
-					sprintf(xpath, "%s/%s", currentPath, speciesStr);
-					free(currentPath);
-					//sprintf(xpath, "/AtlantisBiology/%s/%s", (unsigned char *)tag, speciesStr);
-					printf("in here xpath = %s\n", xpath);
-
-					/*
-					 * As we have prefilled some of these values we want to overwrite that value.
-					 * If the node is found then set it else create a new node.
-					 */
-					if (doesNodeExist(doc, xpath)) {
-						setNodeValue(doc, xpath, valuestr);
-					} else {
-						/* Adding new node */
-						groupnode = xmlNewChild(newnode, NULL, speciesStr, valuestr);
-
-					}
-				}
+				if (cohort == juv_id)
+					setGroupAttributeAppend(newNode, speciesIndex, valuestr, TRUE);
+				else
+					setGroupAttributeAppend(newNode, speciesIndex, valuestr, FALSE);
+//
+//
+//				/* If the group is age structured then we want to append the value to the node */
+//				if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED) {
+//					/* Get the current value of the node*/
+//
+//					setGroupAttributeAppend(newNode, speciesIndex, valueStr);
+//
+//					currentPath = (char *)xmlGetNodePath(newNode);
+//					sprintf(xpath, "%s/%s", currentPath, speciesStr);
+//					free(currentPath);
+//
+//
+//					/* If the current node value is null then we can just set the node value. If the
+//					 * node value is not NULL then we need to either insert the new value in front if
+//					 * this is a juv value or append it to the end. There should be a space added
+//					 * between values.
+//					 */
+//					if (getNodeValue(doc, xpath, FALSE, currentValue)) {
+//
+//						if (cohort == juv_id)
+//							sprintf(newNodeValue, "%s %s", valuestr, currentValue);
+//						else
+//							sprintf(newNodeValue, "%s %s", currentValue, valuestr);
+//
+//						setNodeValue(doc, xpath, newNodeValue);
+//					} else {
+//						/* Adding new node */
+//						createGroupAttribute(newNode, speciesIndex, valuestr);
+//
+//						//groupnode = xmlNewChild(newnode, NULL, speciesStr, valuestr);
+//					}
+//				} else {
+//					currentPath = xmlGetNodePath(newNode);
+//					sprintf(xpath, "%s/%s", currentPath, speciesStr);
+//					free(currentPath);
+//					//sprintf(xpath, "/AtlantisBiology/%s/%s", (unsigned char *)tag, speciesStr);
+//					printf("in here xpath = %s\n", xpath);
+//
+//					/*
+//					 * As we have prefilled some of these values we want to overwrite that value.
+//					 * If the node is found then set it else create a new node.
+//					 */
+//					if (doesNodeExist(doc, xpath)) {
+//						setNodeValue(doc, xpath, valuestr);
+//					} else {
+//						/* Adding new node */
+//						createGroupAttribute(newNode, speciesIndex, valuestr);
+//						//groupnode = xmlNewChild(newnode, NULL, speciesStr, valuestr);
+//
+//					}
+//				}
 			}
 		}
 	}
 	//xmlXPathFreeObject(node);
 	regfree(&(regBuffer));
 	//c_free1d(currentValue);
-	return newnode;
+	return newNode;
 }
 
 /**
@@ -993,21 +991,24 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
  */
 void InitspInvertEatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
-	xmlNodePtr newnode;
+	xmlNodePtr groupNode;
 	int guild;
-	char xpath[100];
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+
+			groupNode = createGroupAttribute(parent, guild, "");
+
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
 			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-				newnode = xmlNewNode(NULL, "juv");
-				xmlAddChild(groupnode, newnode);
-				newnode = xmlNewNode(NULL, "adult");
-				xmlAddChild(groupnode, newnode);
+				createAgeClassAttribute(groupNode, "adult", "");
+				createAgeClassAttribute(groupNode, "juv", "");
+//				newnode = xmlNewNode(NULL, "juv");
+//				xmlAddChild(groupnode, newnode);
+//				newnode = xmlNewNode(NULL, "adult");
+//				xmlAddChild(groupnode, newnode);
 			}
 		}
 	}
@@ -1148,10 +1149,6 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *value
 	printf("xpath = %s\n", xpath);
 	/* See if there are already some values - if not use these one */
 	getNodeValue(doc, xpath, FALSE, tempValues);
-	//    if(j == juv_id  && strcmp(sedimentValues, "0 0 0") != 0 || (j == adult_id && strcmp(tempValues, "0 0 0") == 0)){
-	//        sprintf(xpath, "/AtlantisBiology/Diet_Information/DetritusSedimentFoodAvail/%s/%s", speciesStr, cohortStrings[i]);
-	//	   setNodeValue(doc, xpath, sedimentValues);
-	//    }
 
 	if (strcmp(sedimentValues, " 0 0 0") != 0) {
 		// printf("in here\n");
@@ -1167,14 +1164,15 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *value
  */
 void InitSedimentFoodAvailXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units) {
 
-	xmlNodePtr groupnode;
 	int guild;
-	xmlNodePtr newnode;
-	xmlNodePtr tagNode;
+	xmlNodePtr newNode;
+	xmlNodePtr groupNode;
 
-	addCommentNode(parent, comment, units);
+	newNode = createAttribute(parent, tag, comment, units, FALSE);
 
-	tagNode = xmlNewChild(parent, NULL, tag, "");
+//	addCommentNode(parent, comment, units);
+//
+//	tagNode = xmlNewChild(parent, NULL, tag, "");
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < (bm->K_num_tot_sp + bm->K_num_detritus); guild++) {
@@ -1182,13 +1180,18 @@ void InitSedimentFoodAvailXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, cha
 		if (FunctGroupArray[guild].isVertebrate == TRUE
 				|| (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE)) {
 
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(tagNode, groupnode);
+			groupNode = createGroupAttribute(newNode, guild, "");
+
+			//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+		//	xmlAddChild(tagNode, groupnode);
 			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
-				newnode = xmlNewChild(groupnode, NULL, "juv", "");
-				xmlNodeSetContent(newnode, " 0 0 0");
-				newnode = xmlNewChild(groupnode, NULL, "adult", "");
-				xmlNodeSetContent(newnode, " 0 0 0");
+				createAgeClassAttribute(groupNode, "adult", "0 0 0");
+				createAgeClassAttribute(groupNode, "juv", "0 0 0");
+
+//				newnode = xmlNewChild(groupnode, NULL, "juv", "");
+//				xmlNodeSetContent(newnode, " 0 0 0");
+//				newnode = xmlNewChild(groupnode, NULL, "adult", "");
+//				xmlNodeSetContent(newnode, " 0 0 0");
 			}
 		}
 	}
@@ -1197,32 +1200,49 @@ void InitSedimentFoodAvailXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, cha
 /**
  *	\brief Create the XML structure to hold the vertical distribution data.
  */
+
+//TODO: This XML structure might need to change.
 void InitspVertEatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	xmlNodePtr groupNode;
 	xmlNodePtr newnode;
-	xmlNodePtr eatnode;
+	xmlNodePtr cohortNode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_vert_sp; guild++) {
 
-		groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-		xmlAddChild(parent, groupnode);
+		groupNode = createGroupAttribute(parent, guild, "");
+//
+//		groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//		xmlAddChild(parent, groupnode);
 
-		newnode = xmlNewNode(NULL, "juv");
-		xmlAddChild(groupnode, newnode);
-		eatnode = xmlNewNode(NULL, "juvprey");
-		xmlAddChild(newnode, eatnode);
-		eatnode = xmlNewNode(NULL, "adultprey");
-		xmlAddChild(newnode, eatnode);
+		cohortNode = createAgeClassAttribute(groupNode, "adult", "");
+		createAgeClassAttribute(cohortNode, "adult", "");
+		createAgeClassAttribute(cohortNode, "juv", "");
 
-		newnode = xmlNewNode(NULL, "adult");
-		xmlAddChild(groupnode, newnode);
-		eatnode = xmlNewNode(NULL, "juvprey");
-		xmlAddChild(newnode, eatnode);
-		eatnode = xmlNewNode(NULL, "adultprey");
-		xmlAddChild(newnode, eatnode);
+		cohortNode = createAgeClassAttribute(groupNode, "juv", "");
+		createAgeClassAttribute(cohortNode, "adult", "");
+		createAgeClassAttribute(cohortNode, "juv", "");
+
+
+
+//		addNewAgeClassNode(groupNode, "adult");
+//		addNewAgeClassNode(groupNode, "juv");
+
+//		newnode = xmlNewNode(NULL, "juv");
+//		xmlAddChild(groupnode, newnode);
+//		eatnode = xmlNewNode(NULL, "juvprey");
+//		xmlAddChild(newnode, eatnode);
+//		eatnode = xmlNewNode(NULL, "adultprey");
+//		xmlAddChild(newnode, eatnode);
+//
+//		newnode = xmlNewNode(NULL, "adult");
+//		xmlAddChild(groupnode, newnode);
+//		eatnode = xmlNewNode(NULL, "juvprey");
+//		xmlAddChild(newnode, eatnode);
+//		eatnode = xmlNewNode(NULL, "adultprey");
+//		xmlAddChild(newnode, eatnode);
 	}
 }
 
@@ -1243,7 +1263,7 @@ void InitspVertEatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 
  */
-void VERTXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
+void VERTXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
 	char tempStr[50];
 	char *speciesStr;
 	int juvIndex = -1;
@@ -1252,6 +1272,8 @@ void VERTXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) 
 	xmlNodePtr newnode;
 	char xpath[100];
 	char dayStr[10];
+	xmlNodePtr speciesNode, cohortNode, tempNode;
+	int speciesIndex;
 
 	strcpy(tempStr, str);
 	// Find out if this is day or night.
@@ -1273,28 +1295,45 @@ void VERTXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) 
 		*lastLetter = '\0';
 	}
 
+
+	// Get the speciesIndex;
+	speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
+	speciesNode = getGroupAttribute(parent, speciesIndex);
+
 	if (strcmp(speciesStr, "SB") == 0 || strcmp(speciesStr, "SP") == 0) {
+		tempNode = getTemporalAttribute(speciesNode, dayStr);
+
 		/* Set the adult and juv values*/
-		sprintf(xpath, "/AtlantisBiology/Movement/VerticalDistribution/%s/%s/juv", speciesStr, dayStr);
-		setNodeValue(doc, xpath, valueStr);
-		sprintf(xpath, "/AtlantisBiology/Movement/VerticalDistribution/%s/%s/adult", speciesStr, dayStr);
-		setNodeValue(doc, xpath, valueStr);
+		setAgeClassAttribute(tempNode, "juv", valueStr);
+		setAgeClassAttribute(tempNode, "adult", valueStr);
+
+
+		/* Set the adult and juv values*/
+//		sprintf(xpath, "/AtlantisBiology/Movement/VerticalDistribution/%s/%s/juv", speciesStr, dayStr);
+//		setNodeValue(doc, xpath, valueStr);
+//		sprintf(xpath, "/AtlantisBiology/Movement/VerticalDistribution/%s/%s/adult", speciesStr, dayStr);
+//		setNodeValue(doc, xpath, valueStr);
 
 	} else {
 		/* Find the parent node in the tree*/
 		switch (juvIndex) {
 		case -1:
-			sprintf(xpath, "/AtlantisBiology/Movement/VerticalDistribution/%s/%s", speciesStr, dayStr);
+			setTemporalAttribute(tempNode, dayStr, valueStr);
+			//sprintf(xpath, "/AtlantisBiology/Movement/VerticalDistribution/%s/%s", speciesStr, dayStr);
 			break;
 		case 1:
-			sprintf(xpath, "/AtlantisBiology/Movement/VerticalDistribution/%s/%s/juv", speciesStr, dayStr);
+			tempNode = getTemporalAttribute(speciesNode, dayStr);
+			setAgeClassAttribute(tempNode, "juv", valueStr);
+			//sprintf(xpath, "/AtlantisBiology/Movement/VerticalDistribution/%s/%s/juv", speciesStr, dayStr);
 			break;
 		case 2:
-			sprintf(xpath, "/AtlantisBiology/Movement/VerticalDistribution/%s/%s/adult", speciesStr, dayStr);
+			tempNode = getTemporalAttribute(speciesNode, dayStr);
+			setAgeClassAttribute(tempNode, "adult", valueStr);
+			//sprintf(xpath, "/AtlantisBiology/Movement/VerticalDistribution/%s/%s/adult", speciesStr, dayStr);
 			break;
 		}
 		/* Now find the node and set the value */
-		setNodeValue(doc, xpath, valueStr);
+		//setNodeValue(doc, xpath, valueStr);
 	}
 }
 
@@ -1303,9 +1342,9 @@ void VERTXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) 
  */
 void InitVertDistributionXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	xmlNodePtr groupNode;
 	xmlNodePtr newnode;
-	xmlNodePtr daynode;
+	xmlNodePtr tempNode;
 	int guild;
 
 	/* Create a node for each functional group*/
@@ -1313,27 +1352,39 @@ void InitVertDistributionXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 		if (FunctGroupArray[guild].isVertebrate || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].invert_type
 				== LG_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
 
-			daynode = xmlNewNode(NULL, "day");
-			xmlAddChild(groupnode, daynode);
+			groupNode = createGroupAttribute(parent, guild, "");
+
+			//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+			//xmlAddChild(parent, groupnode);
+
+			tempNode = createTemporalAttribute(groupNode, "day", "");
+
+			//daynode = xmlNewNode(NULL, "day");
+			//xmlAddChild(groupnode, daynode);
 			/* If this is a vertebrate group add the adult and juv nodes*/
 			if (FunctGroupArray[guild].isVertebrate) {
-				newnode = xmlNewNode(NULL, "adult");
-				xmlAddChild(daynode, newnode);
-				newnode = xmlNewNode(NULL, "juv");
-				xmlAddChild(daynode, newnode);
+				createAgeClassAttribute(tempNode, "adult", "");
+				createAgeClassAttribute(tempNode, "juv", "");
+
+//				newnode = xmlNewNode(NULL, "adult");
+//				xmlAddChild(daynode, newnode);
+//				newnode = xmlNewNode(NULL, "juv");
+//				xmlAddChild(daynode, newnode);
 			}
 
-			daynode = xmlNewNode(NULL, "night");
-			xmlAddChild(groupnode, daynode);
+			tempNode = createTemporalAttribute(groupNode, "night", "");
+			//daynode = xmlNewNode(NULL, "night");
+			//xmlAddChild(groupnode, daynode);
 			/* If this is a vertebrate group add the adult and juv nodes*/
 			if (FunctGroupArray[guild].isVertebrate) {
-				newnode = xmlNewNode(NULL, "adult");
-				xmlAddChild(daynode, newnode);
-				newnode = xmlNewNode(NULL, "juv");
-				xmlAddChild(daynode, newnode);
+				createAgeClassAttribute(tempNode, "adult", "");
+				createAgeClassAttribute(tempNode, "juv", "");
+
+//				newnode = xmlNewNode(NULL, "adult");
+//				xmlAddChild(daynode, newnode);
+//				newnode = xmlNewNode(NULL, "juv");
+//				xmlAddChild(daynode, newnode);
 			}
 		}
 	}
@@ -1344,9 +1395,9 @@ void InitVertDistributionXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitVertSeasonalDistXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
+	xmlNodePtr groupNode;
 	xmlNodePtr newnode;
-	xmlNodePtr cohortnode;
+	xmlNodePtr cohortNode;
 	int guild;
 	int cohort;
 	int season;
@@ -1355,28 +1406,42 @@ void InitVertSeasonalDistXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+			groupNode = createGroupAttribute(parent, guild, "");
+
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
 
 			for (cohort = 0; cohort <= 1; cohort++) {
-				cohortnode = xmlNewNode(NULL, cohortStrings[cohort]);
-				xmlAddChild(groupnode, cohortnode);
+				cohortNode = createAgeClassAttribute(groupNode, cohortStrings[cohort], "");
+
+				//cohortnode = xmlNewNode(NULL, cohortStrings[cohort]);
+				//xmlAddChild(groupnode, cohortnode);
 				for (season = 1; season <= 4; season++) {
 					sprintf(str, "season%d", season);
-					newnode = xmlNewNode(NULL, str);
-					xmlAddChild(cohortnode, newnode);
+					createTemporalAttribute(cohortNode, str, "");
+
+//					sprintf(str, "season%d", season);
+//					newnode = xmlNewNode(NULL, str);
+//					xmlAddChild(cohortnode, newnode);
 				}
 			}
 		} else if (guild == BMLguild_id || guild == ZLguild_id) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+			groupNode = createGroupAttribute(parent, guild, "");
 
-			cohortnode = xmlNewNode(NULL, cohortStrings[adult_id]);
-			xmlAddChild(groupnode, cohortnode);
+
+			//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+			//xmlAddChild(parent, groupnode);
+
+			cohortNode = createAgeClassAttribute(groupNode, "adult", "");
+
+			//cohortnode = xmlNewNode(NULL, cohortStrings[adult_id]);
+			//xmlAddChild(groupnode, cohortnode);
 			for (season = 1; season <= 4; season++) {
 				sprintf(str, "season%d", season);
-				newnode = xmlNewNode(NULL, str);
-				xmlAddChild(cohortnode, newnode);
+				createTemporalAttribute(cohortNode, str, "");
+//				sprintf(str, "season%d", season);
+//				newnode = xmlNewNode(NULL, str);
+//				xmlAddChild(cohortnode, newnode);
 			}
 		}
 	}
@@ -1397,7 +1462,7 @@ void InitVertSeasonalDistXML(MSEBoxModel *bm, xmlNodePtr parent) {
 void VertSeasonalDistXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
 
 	char speciesStr[20];
-	char xpath[100];
+	char xpath[1000];
 	int cohort = adult_id;
 	int index;
 
@@ -1415,10 +1480,15 @@ void VertSeasonalDistXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char
 
 	*(speciesStr + strlen(speciesStr) - 3) = '\0';
 	/* Find the parent node in the tree*/
-	sprintf(xpath, "/AtlantisBiology/Movement/SeasonalDistribution/%s/%s/season%d", speciesStr, cohortStrings[cohort], index);
+	//sprintf(xpath, "/AtlantisBiology/AttributeGroup[AttributeGroupName=Movement]/Attribute[AttributeName=SeasonalDistribution]/GroupAttribute[GroupName = %s]/AgeClassAttribute[AgeClassName=%s]/TemporalAttribute[AttributeName=season%d]", speciesStr, cohortStrings[cohort], index);
+	sprintf(xpath, "/AtlantisBiology/AttributeGroup[AttributeGroupName=Movement]/Attribute[AttributeName=SeasonalDistribution]");
+
+
+	printf("xpath = %s\n", xpath);
 
 	/* Now find the node and set the value */
 	setNodeValue(doc, xpath, valueStr);
+	quit("");
 }
 
 /**
@@ -1430,7 +1500,7 @@ void VertSeasonalDistXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char
  */
 void VertRecruitDistXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
 
-	SpeciesXMLFunction(doc, str, valueStr, "/AtlantisBiology/Reproduction/RecruitDistribution/");
+	SpeciesXMLFunction(bm, doc, str, valueStr, "/AtlantisBiology/Reproduction/RecruitDistribution/");
 }
 
 /**
@@ -1442,7 +1512,7 @@ void VertRecruitDistXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char 
  */
 void StockStructureXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
 
-	SpeciesXMLFunction(doc, str, valueStr, "/AtlantisBiology/Stock_Structure/StockStructure/");
+	SpeciesXMLFunction(bm, doc, str, valueStr, "/AtlantisBiology/Stock_Structure/StockStructure/");
 }
 
 /**
@@ -1454,7 +1524,7 @@ void StockStructureXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *
  */
 void VertStockStructureXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
 
-	SpeciesXMLFunction(doc, str, valueStr, "/AtlantisBiology/Stock_Structure/VerticalStockStructure/");
+	SpeciesXMLFunction(bm, doc, str, valueStr, "/AtlantisBiology/Stock_Structure/VerticalStockStructure/");
 }
 
 /**
@@ -1462,17 +1532,19 @@ void VertStockStructureXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, ch
  */
 void InitDietAvailXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
-	xmlNodePtr newnode;
-	xmlNodePtr daynode;
+	xmlNodePtr groupNode;
+	xmlNodePtr newNode;
+	//xmlNodePtr daynode;
 	int guild;
 	int vertGuild;
 
 	/* Create a node for each functional group */
 	for (vertGuild = 0; vertGuild < bm->K_num_tot_sp; vertGuild++) {
 		if (FunctGroupArray[vertGuild].isVertebrate) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[vertGuild].groupCode);
-			xmlAddChild(parent, groupnode);
+			groupNode = createGroupAttribute(parent, vertGuild, "");
+
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[vertGuild].groupCode);
+//			xmlAddChild(parent, groupnode);
 
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 
@@ -1480,9 +1552,10 @@ void InitDietAvailXML(MSEBoxModel *bm, xmlNodePtr parent) {
 						|| FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SED_EP_FF
 						|| FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
 
-					newnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-					xmlAddChild(groupnode, newnode);
-					xmlNodeSetContent(newnode, "0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
+					newNode = createGroupAttribute(parent, guild, "0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
+					//newnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+					//xmlAddChild(groupnode, newnode);
+					//xmlNodeSetContent(newnode, "0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
 				}
 			}
 		}
@@ -1698,89 +1771,54 @@ void SpawningProportionXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, ch
  */
 void InitImplicitMortalityRateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
-	xmlNodePtr mortNode;
+	//xmlNodePtr groupnode;
+	//xmlNodePtr mortNode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
-			xmlNodeSetContent(groupnode, "0.0 0.0 0.0 0.0");
+			createGroupAttribute(parent, guild, "0.0 0.0 0.0 0.0");
+
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
+//			xmlNodeSetContent(groupnode, "0.0 0.0 0.0 0.0");
 
 		}
 	}
 }
 
-/**
- Want the XML for these parameter to be:
- <ImplicitMortalityRate>
- <FPL>
- </FPL>
- </ImplicitMortalityRate>
 
- Need to add the seabird and fish values to the values in the dom.
- */
-//void ImplicitMortalityRateXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr){
-//
-//	char *speciesStr;
-//	char xpath[100];
-//	xmlXPathObjectPtr node;
-//	FPTYPE *values = 0;
-//	FPTYPE *newvalues = 0;
-//	FPTYPE finalValues[4];
-//	char finalStr[50];
-//	int i;
-//
-//	printf("str = %s\n", str);
-//	speciesStr = str + 5;
-//	printf("speciesStr = %s\n", speciesStr);
-//	sprintf(xpath, "/AtlantisBiology/ImplicitMortalityRate/%s", speciesStr);
-//
-//	node = execute_xpath_expression(doc, xpath, NULL);
-//
-//	printf("\n\nvalues = %s\n",xmlNodeGetContent(node->nodesetval->nodeTab[0]));
-//	printf("newValues = %s\n", valueStr);
-//
-//	readXMLArray(&values, 4, xmlNodeGetContent(node->nodesetval->nodeTab[0]), no_checking);
-//	readXMLArray(&newvalues, 4, valueStr, no_checking);
-//
-//	for(i = 0; i < 4; i++){
-//		finalValues[i] = values[i] + newvalues[i];
-//		printf("finalValues[i] = %lf, values = %lf, newValues = %lf\n", finalValues[i], values[i], newvalues[i]);
-//	}
-//
-//	sprintf(finalStr, "%lf %lf %lf %lf", finalValues[0],finalValues[1],finalValues[2],finalValues[3] );
-//
-//	printf("finalStr = %s\n",finalStr);
-//	xmlNodeSetContent(node->nodesetval->nodeTab[0], finalStr);
-//	printf("Node value set\n");
-//
-//}
-
-void ImplicitFishMortalityRateXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
+void ImplicitFishMortalityRateXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
 
 	char *speciesStr;
-	char xpath[100];
+	//char xpath[100];
+	int speciesIndex;
 
 	speciesStr = str + 5;
-	printf("speciesStr = %s\n", speciesStr);
-	sprintf(xpath, "/AtlantisBiology/Mortality/ImplicitFishMortalityRate/%s", speciesStr);
 
-	setNodeValue(doc, xpath, valueStr);
+	speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
+	setGroupAttribute(parent, speciesIndex, valueStr);
+
+//	printf("speciesStr = %s\n", speciesStr);
+//	sprintf(xpath, "/AtlantisBiology/Mortality/ImplicitFishMortalityRate/%s", speciesStr);
+
+	//setNodeValue(doc, xpath, valueStr);
 }
 
-void ImplicitSeabirdMortalityRateXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
+void ImplicitSeabirdMortalityRateXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
 
 	char *speciesStr;
-	char xpath[100];
+	int speciesIndex;
 
 	speciesStr = str + 5;
-	printf("speciesStr = %s\n", speciesStr);
-	sprintf(xpath, "/AtlantisBiology/Mortality/ImplicitSeabirdMortalityRate/%s", speciesStr);
+	speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
+	setGroupAttribute(parent, speciesIndex, valueStr);
 
-	setNodeValue(doc, xpath, valueStr);
+
+	//sprintf(xpath, "/AtlantisBiology/Mortality/ImplicitSeabirdMortalityRate/%s", speciesStr);
+
+	//setNodeValue(doc, xpath, valueStr);
 
 }
 
@@ -1789,39 +1827,51 @@ void ImplicitSeabirdMortalityRateXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, cha
  */
 void InitMigrateIOBoxXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode, newnode, migratenode;
+	xmlNodePtr groupNode, newnode, migratenode, cohortNode;
 	int guild, cohort, migrate;
 	char migrateString[20];
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].sp_geo_move == TRUE) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+			groupNode = createGroupAttribute(parent, guild, "");
+
+			//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+			//xmlAddChild(parent, groupnode);
+
 			switch (FunctGroupArray[guild].groupType) {
 			case AGE_STRUCTURED_BIOMASS:
 			case AGE_STRUCTURED:
 				for (cohort = 0; cohort < 2; cohort++) {
-					newnode = xmlNewNode(NULL, cohortStrings[cohort]);
-					xmlAddChild(groupnode, newnode);
+					cohortNode = createAgeClassAttribute(groupNode, cohortStrings[cohort], "");
+
+					//newnode = xmlNewNode(NULL, cohortStrings[cohort]);
+					//xmlAddChild(groupnode, newnode);
 					for (migrate = 0; migrate < K_max_num_mig; migrate++) {
 						sprintf(migrateString, "Migrate%d", migrate + 1);
-						migratenode = xmlNewNode(NULL, migrateString);
-						xmlAddChild(newnode, migratenode);
-						xmlNodeSetContent(
-								migratenode,
-								"0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
+						createAttribute(cohortNode, migrateString, "", "", "0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
+
+//						sprintf(migrateString, "Migrate%d", migrate + 1);
+//						migratenode = xmlNewNode(NULL, migrateString);
+//						xmlAddChild(newnode, migratenode);
+//						xmlNodeSetContent(
+//								migratenode,
+//								"0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
 					}
 				}
 				break;
 			case BIOMASS:
 				for (migrate = 0; migrate < K_max_num_mig; migrate++) {
 					sprintf(migrateString, "Migrate%d", migrate + 1);
-					migratenode = xmlNewNode(NULL, migrateString);
-					xmlAddChild(groupnode, migratenode);
-					xmlNodeSetContent(
-							migratenode,
-							"0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
+					createAttribute(groupNode, migrateString, "", "", "0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
+
+
+//					sprintf(migrateString, "Migrate%d", migrate + 1);
+//					migratenode = xmlNewNode(NULL, migrateString);
+//					xmlAddChild(groupnode, migratenode);
+//					xmlNodeSetContent(
+//							migratenode,
+//							"0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
 				}
 
 				break;
@@ -1896,22 +1946,26 @@ void MigrateReturnXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *v
 
 void InitMigrateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode, newnode;
+	xmlNodePtr groupNode, newnode;
 	int guild, cohort;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].sp_geo_move == TRUE) {
 
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+			groupNode = createGroupAttribute(parent, guild, "");
+
+			//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+			//xmlAddChild(parent, groupnode);
 			switch (FunctGroupArray[guild].groupType) {
 			case AGE_STRUCTURED_BIOMASS:
 			case AGE_STRUCTURED:
-				for (cohort = 0; cohort <= adult_id; cohort++) {
-					newnode = xmlNewNode(NULL, cohortStrings[cohort]);
-					xmlAddChild(groupnode, newnode);
-				}
+				createAgeClassAttribute(groupNode, "adult", "");
+				createAgeClassAttribute(groupNode, "juv", "");
+//				for (cohort = 0; cohort <= adult_id; cohort++) {
+//					newnode = xmlNewNode(NULL, cohortStrings[cohort]);
+//					xmlAddChild(groupnode, newnode);
+//				}
 				break;
 			case BIOMASS:
 				/* Do nothing */
@@ -1927,21 +1981,24 @@ void InitMigrateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 void InitStockMigrateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode, newnode;
-	int guild, cohort;
+	xmlNodePtr groupNode;
+	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].sp_geo_move == TRUE) {
-
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+			groupNode = createGroupAttribute(parent, guild, "");
+			//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+			//xmlAddChild(parent, groupnode);
 			switch (FunctGroupArray[guild].groupType) {
 			case AGE_STRUCTURED:
-				for (cohort = 0; cohort <= adult_id; cohort++) {
-					newnode = xmlNewNode(NULL, cohortStrings[cohort]);
-					xmlAddChild(groupnode, newnode);
-				}
+				createAgeClassAttribute(groupNode, "adult", "");
+				createAgeClassAttribute(groupNode, "juv", "");
+
+//				for (cohort = 0; cohort <= adult_id; cohort++) {
+//					newnode = xmlNewNode(NULL, cohortStrings[cohort]);
+//					xmlAddChild(groupnode, newnode);
+//				}
 				break;
 			case BIOMASS:
 			case AGE_STRUCTURED_BIOMASS:
@@ -2016,27 +2073,7 @@ void MigrateIOBoxXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *va
  */
 void VerticalRecruitLocationXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
 
-	SpeciesXMLFunction(doc, str, valueStr, "/AtlantisBiology/Recruitment/VerticalRecruitLocation/");
-}
-
-/**
- * FLAG_MIGRATE_RETURN
- */
-void InitKMIGXML(MSEBoxModel *bm, xmlNodePtr parent) {
-
-	xmlNodePtr groupnode;
-	int guild;
-	char xpath[50];
-	char *str;
-	int numMigrations;
-
-	/* Create a node for each functional group*/
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
-		}
-	}
+	SpeciesXMLFunction(bm, doc, str, valueStr, "/AtlantisBiology/Recruitment/VerticalRecruitLocation/");
 }
 
 /**
@@ -2089,8 +2126,7 @@ void KMIGRNXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr
  */
 void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
-	xmlNodePtr cohortnode;
+	xmlNodePtr groupNode;
 	int guild;
 
 	/* Create a node for each functional group*/
@@ -2100,21 +2136,28 @@ void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
 					|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].invert_type == LG_ZOO
 					|| FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == PHYTOBEN
-					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS)
-				groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
-			xmlNodeSetContent(groupnode, "0 0 0 0 0 0 0 0 0 0");
+					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS){
+				createGroupAttribute(parent, guild, "0 0 0 0 0 0 0 0 0 0");
+			}
+				//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+			//xmlAddChild(parent, groupnode);
+			//xmlNodeSetContent(groupnode, "0 0 0 0 0 0 0 0 0 0");
 			break;
 		case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
 		case AGE_STRUCTURED:
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
-			cohortnode = xmlNewNode(NULL, "adult");
-			xmlNodeSetContent(cohortnode, "0 0 0 0 0 0 0 0 0 0");
-			xmlAddChild(groupnode, cohortnode);
-			cohortnode = xmlNewNode(NULL, "juv");
-			xmlAddChild(groupnode, cohortnode);
-			xmlNodeSetContent(cohortnode, "0 0 0 0 0 0 0 0 0 0");
+			groupNode = createGroupAttribute(parent, guild, "");
+			createAgeClassAttribute(groupNode, "adult", "0 0 0 0 0 0 0 0 0 0");
+			createAgeClassAttribute(groupNode, "juv", "0 0 0 0 0 0 0 0 0 0");
+
+			//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+
+//			xmlAddChild(parent, groupnode);
+//			cohortnode = xmlNewNode(NULL, "adult");
+//			xmlNodeSetContent(cohortnode, "0 0 0 0 0 0 0 0 0 0");
+//			xmlAddChild(groupnode, cohortnode);
+//			cohortnode = xmlNewNode(NULL, "juv");
+//			xmlAddChild(groupnode, cohortnode);
+//			xmlNodeSetContent(cohortnode, "0 0 0 0 0 0 0 0 0 0");
 			break;
 		}
 	}
@@ -2129,11 +2172,12 @@ void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
  </FPL>
  </habitat>
  */
-void HabitatXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
+void HabitatXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
 
 	char *speciesStr, *temp;
 	int adultIndex = -1;
 	char xpath[50];
+	int speciesIndex;
 
 	if (strstr(str, "juv") != NULL) {
 		adultIndex = juv_id;
@@ -2149,6 +2193,8 @@ void HabitatXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueSt
 		speciesStr = temp;
 		speciesStr++;
 	}
+
+	speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
 
 	if (adultIndex == -1) {
 		sprintf(xpath, "/AtlantisBiology/Habitat/habitat/%s", speciesStr);
@@ -2176,24 +2222,31 @@ void HabitatXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueSt
  */
 void InitPopRatioStockXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupnode;
-	xmlNodePtr cohortnode, stocknode;
+	xmlNodePtr groupNode;
+	xmlNodePtr cohortNode;
 	int guild, cohort, stock;
 	char str[50];
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
+			groupNode = createGroupAttribute(parent, guild, "");
+
+			//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+			//xmlAddChild(parent, groupnode);
 			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+
 				sprintf(str, "cohort%d", cohort + 1);
-				cohortnode = xmlNewNode(NULL, str);
-				xmlAddChild(groupnode, cohortnode);
+				cohortNode = createCohortAttribute(groupNode, str, "");
+
+				//cohortnode = xmlNewNode(NULL, str);
+				//xmlAddChild(groupNode, cohortnode);
 				for (stock = 0; stock < bm->K_num_stocks_per_sp; stock++) {
 					sprintf(str, "stock%d", stock + 1);
-					stocknode = xmlNewNode(NULL, str);
-					xmlAddChild(cohortnode, stocknode);
+					createAttribute(cohortNode, str, "", "", "");
+
+//					stocknode = xmlNewNode(NULL, str);
+//					xmlAddChild(cohortnode, stocknode);
 				}
 			}
 		}
@@ -2264,7 +2317,7 @@ void TimeAgeXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueSt
 }
 
 void parseFile(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, void(*initFP)(
-		MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr)) {
+		MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)) {
 
 	int buflen = 500;
 	char ch, buf[500], seps[] = " ,\t\n";
@@ -2281,11 +2334,13 @@ void parseFile(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr cur, ch
 	fseek(inputFP, 0L, 0);
 
 	if (initFP != NULL) {
-		addCommentNode(cur, comment, units);
+		newnode = createAttribute(cur, tag, comment, units, FALSE);
 
-		/* Create the new node */
-		newnode = xmlNewNode(NULL, tag);
-		xmlAddChild(cur, newnode);
+//		addCommentNode(cur, comment, units);
+//
+//		/* Create the new node */
+//		newnode = xmlNewNode(NULL, tag);
+//		xmlAddChild(cur, newnode);
 
 		initFP(bm, newnode);
 	}
@@ -2309,7 +2364,7 @@ void parseFile(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr cur, ch
 			// valueStr = strtok ( NULL, seps );
 
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
-				fp(bm, doc, varStr, buf);
+				fp(bm, cur, varStr, buf);
 
 				found = TRUE;
 			}
@@ -2321,12 +2376,13 @@ void parseFile(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr cur, ch
 		quit("ParseFile %s not found. Regex = %s\n", tag, regEx);
 }
 
-void PopulationLimitationXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
+void PopulationLimitationXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
 
 	char *strPtr;
 	char *speciesStr;
 	char tempStr[50];
 	char xpath[50];
+	int speciesIndex;
 
 	strcpy(tempStr, str);
 	speciesStr = tempStr + strlen("flag");
@@ -2336,36 +2392,45 @@ void PopulationLimitationXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, 
 
 	/* Check to see if the value is for all BF groups */
 	if (strcmp(speciesStr, "BF") == 0) {
-		sprintf(xpath, "/AtlantisBiology/Functional_Group_Flags/flaglim/BFS");
-		;
-		/* Now find the node and set the value */
-		setNodeValue(doc, xpath, valueStr);
-		sprintf(xpath, "/AtlantisBiology/Functional_Group_Flags/flaglim/BFD");
-		/* Now find the node and set the value */
-		setNodeValue(doc, xpath, valueStr);
-		sprintf(xpath, "/AtlantisBiology/Functional_Group_Flags/flaglim/BFF");
-		/* Now find the node and set the value */
-		setNodeValue(doc, xpath, valueStr);
+		//TODO: Fix.
+		setGroupAttribute(parent, BFSguild_id, valueStr);
+		setGroupAttribute(parent, BFDguild_id, valueStr);
+		setGroupAttribute(parent, BFFguild_id, valueStr);
+
+//		sprintf(xpath, "/AtlantisBiology/Functional_Group_Flags/flaglim/BFS");
+//		/* Now find the node and set the value */
+//		setNodeValue(doc, xpath, valueStr);
+//		sprintf(xpath, "/AtlantisBiology/Functional_Group_Flags/flaglim/BFD");
+//		/* Now find the node and set the value */
+//		setNodeValue(doc, xpath, valueStr);
+//		sprintf(xpath, "/AtlantisBiology/Functional_Group_Flags/flaglim/BFF");
+//		/* Now find the node and set the value */
+//		setNodeValue(doc, xpath, valueStr);
 	} else {
-		sprintf(xpath, "/AtlantisBiology/Functional_Group_Flags/flaglim/%s", speciesStr);
+		speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
+
+		setGroupAttribute(parent, BFSguild_id, valueStr);
+		//sprintf(xpath, "/AtlantisBiology/Functional_Group_Flags/flaglim/%s", speciesStr);
 		/* Now find the node and set the value */
-		setNodeValue(doc, xpath, valueStr);
+		//setNodeValue(doc, xpath, valueStr);
 	}
 }
 
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
  */
-xmlNodePtr InitMaxLimitationSpeciesXML(MSEBoxModel *bm, xmlNodePtr rootnode, char *tag, char *comment, char *units) {
+xmlNodePtr InitMaxLimitationSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units) {
 
 	xmlNodePtr groupnode;
 	int guild;
 	xmlNodePtr newnode;
 
-	addCommentNode(rootnode, comment, units);
+	newnode = createAttribute(parent, tag, comment, units, FALSE);
 
-	newnode = xmlNewNode(NULL, tag);
-	xmlAddChild(rootnode, newnode);
+//	newnode = addCommentNode(parent, comment, units);
+
+//	newnode = xmlNewNode(NULL, tag);
+//	xmlAddChild(rootnode, newnode);
 	//	xmlSetProp(newnode, "comment", comment);
 	//	xmlSetProp(newnode, "units", units);
 
@@ -2375,28 +2440,30 @@ xmlNodePtr InitMaxLimitationSpeciesXML(MSEBoxModel *bm, xmlNodePtr rootnode, cha
 			if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
 					|| FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
 					|| FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF) {
-				groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-				xmlAddChild(newnode, groupnode);
-				xmlNodeSetContent(groupnode, "0.0");
+				createGroupAttribute(parent, guild, "0.0");
+
+//				groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//				xmlAddChild(newnode, groupnode);
+//				xmlNodeSetContent(groupnode, "0.0");
 			}
 		}
 	}
 	return newnode;
 }
 
-void CreateInvertSpawnNodes(MSEBoxModel *bm, xmlNodePtr parent) {
-
-	xmlNodePtr groupnode;
-	int guild, cohort;
-
-	/* Create a node for each functional group*/
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			xmlAddChild(parent, groupnode);
-		}
-	}
-}
+//void CreateInvertSpawnNodes(MSEBoxModel *bm, xmlNodePtr parent) {
+//
+//	xmlNodePtr groupnode;
+//	int guild, cohort;
+//
+//	/* Create a node for each functional group*/
+//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+//		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
+//			xmlAddChild(parent, groupnode);
+//		}
+//	}
+//}
 
 void TimeSpawnFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
 
@@ -2414,8 +2481,9 @@ void TimeSpawnFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr
 
 }
 
-void parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units,
-		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr)) {
+void parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units,
+		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
+		void(*fp)(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr)) {
 
 	int buflen = 500;
 	char ch, buf[500], seps[] = " ,\t\n";
@@ -2429,11 +2497,13 @@ void parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodeP
 	at_compileRegExpression(&regBuffer, regEx);
 
 	if (initFP != NULL) {
-		addCommentNode(cur, comment, units);
+	//	addCommentNode(cur, comment, units);
 
 		/* Create the new node */
-		newnode = xmlNewNode(NULL, tag);
-		xmlAddChild(cur, newnode);
+		newnode = createAttribute(parent, tag, comment, units, FALSE);
+
+//		newnode = xmlNewNode(NULL, tag);
+//		xmlAddChild(cur, newnode);
 		//	xmlSetProp(newnode, "comment", comment);
 		//	xmlSetProp(newnode, "units", units);
 
@@ -2516,7 +2586,7 @@ void createSetupXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 	xmlNodePtr groupingNode;
 	xmlNodePtr newnode;
 
-	groupingNode = createGroupingNode(rootnode, "Setup", "Those determining set-up and recording");
+	groupingNode = createAttributeGroup(rootnode, "Setup", "Those determining set-up and recording");
 
 	createNode(fp, groupingNode, "ecotest", "Debugging option. This flag indicates the messages printed to the log file.", "");
 	createNode(fp, groupingNode, "availflag", "Switch to filter flows based on active groups", "");
@@ -2535,7 +2605,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 	xmlNodePtr groupingNode;
 	xmlNodePtr newnode;
 
-	groupingNode = createGroupingNode(rootnode, "Physical_Limitation",
+	groupingNode = createAttributeGroup(rootnode, "Physical_Limitation",
 			"Those determining which temperature, light, oxygen and nutrient limitation formulations are used ");
 
 	createNode(fp, groupingNode, "flagtrackpops", "Flag to indicate whether yearly stock value required", "");
@@ -2568,7 +2638,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 void speciesXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 
-	groupingNode = createGroupingNode(rootnode, "Functional_Group_Flags", "");
+	groupingNode = createAttributeGroup(rootnode, "Functional_Group_Flags", "");
 
 	/* Create the species param nodes */
 	createSpeciesParamXML(bm, fp, groupingNode, flag_id, "FLAG_FUNCTIONAL", "^flag(j[A-Z]{3}|[A-Z]{2,3})$", "Groups functioning",
@@ -2608,21 +2678,21 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 	xmlNodePtr childGoupingNode, groupingNode;
 	xmlNodePtr newnode;
 
-	groupingNode = createGroupingNode(rootnode, "Physical_Chemical", "Physical and chemical parameters");
-	childGoupingNode = createGroupingNode(groupingNode, "Bioturbation", "Bioturbation");
+	groupingNode = createAttributeGroup(rootnode, "Physical_Chemical", "Physical and chemical parameters");
+	childGoupingNode = createAttributeGroup(groupingNode, "Bioturbation", "Bioturbation");
 
 	createNode(fp, childGoupingNode, "Enviro_turb", "Background level of bioturbation (physcial mixing)", "");
 	createNode(fp, childGoupingNode, "K_TUR", "Half saturation of bioturbation", "");
 	createNode(fp, childGoupingNode, "K_TUR_DEP", "Bioturbation depth", "m");
 	createNode(fp, childGoupingNode, "K_MAX_TUR", "Maximum contributions to bioturbation", "");
 
-	childGoupingNode = createGroupingNode(groupingNode, "Bioirrigation", "Bioirrigation");
+	childGoupingNode = createAttributeGroup(groupingNode, "Bioirrigation", "Bioirrigation");
 	createNode(fp, childGoupingNode, "K_IRR", "Half saturation of bioirrigation", "");
 	createNode(fp, childGoupingNode, "K_MAX_IRR", "Maximum contributions to bioirrigation", "");
 	createNode(fp, childGoupingNode, "K_MIN_IRR", "Minimum contributions to bioirrigation ", "");
 
 	//TODO: Work out what to do about DR , DL and DC.
-	childGoupingNode = createGroupingNode(groupingNode, "Detritus_Breakdown",
+	childGoupingNode = createAttributeGroup(groupingNode, "Detritus_Breakdown",
 			"Detrital breakdown (DL and DR breakdown not used if bacteria groups are on)");
 
 	createNode(fp, childGoupingNode, "r_DC_T15", "Rate of carrion breakdown to detritus at 15 deg C ", "d-1");
@@ -2635,7 +2705,7 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 	createNode(fp, childGoupingNode, "FDR_DL", "Fraction of lab detrit that breaks down to refractory detritus", "");
 	createNode(fp, childGoupingNode, "FDON_D", "Fraction of DON breakdown that becomes detritus", "");
 
-	childGoupingNode = createGroupingNode(groupingNode, "Nitrification_And_Denitrification", "Nitrification and denitrification");
+	childGoupingNode = createAttributeGroup(groupingNode, "Nitrification_And_Denitrification", "Nitrification and denitrification");
 
 	createNode(fp, childGoupingNode, "R_0_T15", "Minimum rate of sediment respiration that supports nitrification", "");
 	createNode(fp, childGoupingNode, "R_D_T15", "Peak of nitrification-denitrification curve ", "");
@@ -2645,7 +2715,7 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 
 	createNode(fp, groupingNode, "p_NH_anad", "Proportion of NH4 adsorped to NH4 dissolved", "");
 
-	childGoupingNode = createGroupingNode(groupingNode, "Redfield", "Redfield parameters");
+	childGoupingNode = createAttributeGroup(groupingNode, "Redfield", "Redfield parameters");
 
 	createNode(fp, childGoupingNode, "X_ON", "Redfield ratio of O:N", "");
 	createNode(fp, childGoupingNode, "X_CN", "Redfield ratio of C:N", "");
@@ -2655,7 +2725,7 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 
 	createNode(fp, groupingNode, "k_wetdry", "Ratio of Wet weight to AFDW", "");
 
-	childGoupingNode = createGroupingNode(groupingNode, "Light_Penetration", "Light penetration through the water column");
+	childGoupingNode = createAttributeGroup(groupingNode, "Light_Penetration", "Light penetration through the water column");
 
 	createNode(fp, childGoupingNode, "k_w_depth", "Bottom depth marking estuarine vs oceanic water (for light absorp)", "m");
 	createNode(fp, childGoupingNode, "k_w_cdepth", "Bottom depth marking coastal from oceanic water (for light absorp)", "m");
@@ -2670,7 +2740,7 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 	createNode(fp, childGoupingNode, "KI_avail", "Available light", "");
 	createNode(fp, childGoupingNode, "K_addepth", "Depth down to which adaptation occurs", "");
 
-	childGoupingNode = createGroupingNode(groupingNode, "Temperature_Effects", "Temperature effects");
+	childGoupingNode = createAttributeGroup(groupingNode, "Temperature_Effects", "Temperature effects");
 
 	createNode(fp, childGoupingNode, "Q10", "Exponent in temperature effect on rate parameters", "");
 
@@ -2684,7 +2754,7 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 	createNodeValueNextLine(fp, childGoupingNode, "vertTchange_mult",
 			"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "");
 
-	childGoupingNode = createGroupingNode(groupingNode, "Salinity_Effects", "Salinity effects");
+	childGoupingNode = createAttributeGroup(groupingNode, "Salinity_Effects", "Salinity effects");
 	createNode(fp, childGoupingNode, "Schange_max_num", "Number of changes in average base salinity", "");
 	createNodeValueNextLine(fp, childGoupingNode, "Schange_start",
 			"Day changes in base salinity begins (must have same number of entries as given by Schange_num)", "");
@@ -2700,7 +2770,7 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 void createMovementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 
-	groupingNode = createGroupingNode(rootnode, "Movement", "Group movement options");
+	groupingNode = createAttributeGroup(rootnode, "Movement", "Group movement options");
 
 	createNode(fp, groupingNode, "roc_wgt", "Wgt factor for density dependent fish move", "");
 	createNode(fp, groupingNode, "k_roc_food", "Percent of body mass needed as food before disperse (ddepend move on)", "");
@@ -2729,7 +2799,7 @@ void createMortalityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr gro
 	xmlNodePtr childGoupingNode, newChildGoupingNode;
 	xmlNodePtr newnode;
 
-	childGoupingNode = createGroupingNode(groupingNode, "Mortality", "Mortality Parameters");
+	childGoupingNode = createAttributeGroup(groupingNode, "Mortality", "Mortality Parameters");
 
 	InitPrimaryProducerSpeciesZeroValuesXML(bm, childGoupingNode, "FLAG_LYSIS_RATE", "Mircoalgae groups lysis rate", "mg O2 m-3");
 	createSpeciesParamXML(bm, fp, childGoupingNode, KLYS_id, "FLAG_LYSIS_RATE", "^KLYS_", "Mircoalgae groups lysis rate", "");
@@ -2740,20 +2810,23 @@ void createMortalityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr gro
 	//	createNode(fp, childGoupingNode, "mS_MA_T15", "Scour (bottom stress) macroalgae mortality", "d-1");
 	//	createNode(fp, childGoupingNode, "mS_SG_T15", "Excessive DIN seagrass mortality", "d-1");
 
-	addCommentNode(childGoupingNode, "Linear mortality rate", "d-1");
+	//addCommentNode(childGoupingNode, "Linear mortality rate", "d-1");
 
-	newnode = xmlNewNode(NULL, "FLAG_ML_T15");
-	xmlAddChild(childGoupingNode, newnode);
+	newnode = createAttribute(childGoupingNode, "FLAG_ML_T15", "Linear mortality rate", "d-1", FALSE);
+	//newnode = xmlNewNode(NULL, "FLAG_ML_T15");
+	//xmlAddChild(childGoupingNode, newnode);
 	//xmlSetProp(newnode, "comment", "Linear mortality rate");
 	InitBiomassSpeciesZeroValuesXML(bm, newnode);
 
 	createSpeciesCohortParamXML(bm, fp, doc, childGoupingNode, mQ_T15_id, "FLAG_ML_T15", "^mL_|^jmL_", "Linear mortality rate", "d-1");
 	//createSpeciesCohortParamXML(bm, fp,  doc, rootnode,jmL_T15_id,"FLAG_JML_T15","^jmL_","Linear mortality for adults for juveniles");
 
-	addCommentNode(childGoupingNode, "Quadratic mortality rate", "d-1");
+	newnode = createAttribute(childGoupingNode, "FLAG_MQ_T15", "Quadratic mortality rate", "d-1", FALSE);
+	//addCommentNode(childGoupingNode, "Quadratic mortality rate", "d-1");
 
-	newnode = xmlNewNode(NULL, "FLAG_MQ_T15");
-	xmlAddChild(childGoupingNode, newnode);
+	//newnode = createAttribute(childGoupingNode, "FLAG_MQ_T15", "", "");
+	//newnode = xmlNewNode(NULL, "FLAG_MQ_T15");
+	//xmlAddChild(childGoupingNode, newnode);
 	//xmlSetProp(newnode, "comment", "Quadratic mortality rate");
 	InitBiomassSpeciesZeroValuesXML(bm, newnode);
 	createSpeciesCohortParamXML(bm, fp, doc, childGoupingNode, mL_T15_id, "FLAG_MQ_T15", "^mQ_|^jmQ_", "Quadratic mortality rate", "d-1");
@@ -2769,7 +2842,7 @@ void createMortalityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr gro
 	createNode(fp, childGoupingNode, "Kthreshm", "Threshold starvation level when mort starts ", "");
 
 	/* Oxygen species parameters */
-	newChildGoupingNode = createGroupingNode(childGoupingNode, "Oxygen_Mortality", "Oxygen Mortality Parameters");
+	newChildGoupingNode = createAttributeGroup(childGoupingNode, "Oxygen_Mortality", "Oxygen Mortality Parameters");
 
 	newnode = InitOxygenXML(bm, newChildGoupingNode, "FLAG_DEPTH_OXYGEN_MORTALITY",
 			"Half oxygen mortality depth for groups - based on depth and oxygen horizon", "m");
@@ -2787,22 +2860,24 @@ void createMortalityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr gro
 
 	/* Init the FSBDR values to 0 for all verts */
 	/* Create the new node */
-	addCommentNode(childGoupingNode, "Seabird sloppy feeding - Proportion of seabird catch of each group lost", "");
-	newnode = xmlNewNode(NULL, "FLAG_FSBDR");
-	xmlAddChild(childGoupingNode, newnode);
+	newnode = createAttribute(childGoupingNode, "FLAG_FSBDR", "Seabird sloppy feeding - Proportion of seabird catch of each group lost", "", "");
+
+//	addCommentNode(childGoupingNode, "Seabird sloppy feeding - Proportion of seabird catch of each group lost", "");
+	//newnode = xmlNewNode(NULL, "FLAG_FSBDR");
+	//xmlAddChild(childGoupingNode, newnode);
 	//xmlSetProp(newnode, "comment", "Seabird sloppy feeding");
 	InitVertSpeciesZeroValuesXML(bm, newnode);
 	createSpeciesParamXML(bm, fp, childGoupingNode, FSBDR_id, "FLAG_FSBDR", "^FSBDR_", "Seabird sloppy feedin", "");
 
 	//# Demersal fish sloppy feeding
-	createNode(fp, childGoupingNode, "FFDDR", "Proportion of static demersal fish's planktivore prey that's lost, " "");
+	createNode(fp, childGoupingNode, "FFDDR", "Proportion of static demersal fish's planktivore prey that's lost", "");
 }
 
 void createToleranceXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 	xmlNodePtr newnode;
 
-	groupingNode = createGroupingNode(rootnode, "Tolerance", "Tolerances and boundaries");
+	groupingNode = createAttributeGroup(rootnode, "Tolerance", "Tolerances and boundaries");
 
 	createNode(fp, groupingNode, "RelTol", "Relative tolerance,Relative tolerance of the adaptive differentiation scheme", "mg N m-3");
 	createNode(fp, groupingNode, "Flux_tol", "Mass balence tolerence,Tolerance of mass balance assumption per cell", "");
@@ -2814,7 +2889,7 @@ void createFishRespirationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodeP
 	xmlNodePtr groupingNode;
 	xmlNodePtr newnode;
 
-	groupingNode = createGroupingNode(rootnode, "Fish_Respiration", "Fish Respiration");
+	groupingNode = createAttributeGroup(rootnode, "Fish_Respiration", "Fish Respiration");
 
 	createNode(fp, groupingNode, "KST_fish", "Factor respiration reduced by when fish are starved", "");
 	createNode(fp, groupingNode, "KST_shark", "Factor respiration reduced by when sharks are starved", "");
@@ -2834,7 +2909,7 @@ void createPrimaryProduceXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePt
 	xmlNodePtr childGoupingNode;
 	xmlNodePtr newnode;
 
-	childGoupingNode = createGroupingNode(groupingNode, "Primary_Producer_Parameters", "Primary Producer Parameters");
+	childGoupingNode = createAttributeGroup(groupingNode, "Primary_Producer_Parameters", "Primary Producer Parameters");
 
 	createNode(fp, childGoupingNode, "MB_wc", "Scalar for microphytoben. growth in wc (reduced as not on substrate)", "");
 	createNode(fp, childGoupingNode, "eddy_scale", "Coefficient scaling eddy strength impact on phytoplankton growth", "");
@@ -2851,7 +2926,7 @@ void createBacteriaXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr grou
 	xmlNodePtr childGoupingNode;
 	xmlNodePtr newnode;
 
-	childGoupingNode = createGroupingNode(groupingNode, "Bacteria", "Bacteria Parameters");
+	childGoupingNode = createAttributeGroup(groupingNode, "Bacteria", "Bacteria Parameters");
 	createNode(fp, childGoupingNode, "XPB_DL", "Maximum ratio of PB to DL biomass", "");
 	createNode(fp, childGoupingNode, "XBB_DL", "Maximum ratio of BB to DL biomass", "");
 	createNode(fp, childGoupingNode, "XPB_DR", "Maximum ratio of PB to DR biomass", "");
@@ -2871,11 +2946,11 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 	xmlNodePtr childGoupingNode;
 	;
 
-	groupingNode = createGroupingNode(rootnode, "Habitat", "Habitat parameters");
+	groupingNode = createAttributeGroup(rootnode, "Habitat", "Habitat parameters");
 	createNode(fp, groupingNode, "flaghabdepend", "general vertebrate demersal habitat dependency: 0 = no, 1 = yes", "Boolean: 0 = false, 1 = true");
 
 	childGoupingNode
-			= createGroupingNode(
+			= createAttributeGroup(
 					groupingNode,
 					"Habitat_Degradation",
 					"This represents effects on suitable bottom types used by macroalgae, seagrass and benthic filter feeders due to human activities (e.g. reef removal, dredging)");
@@ -2884,32 +2959,32 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 	createNode(fp, childGoupingNode, "SOFTchange_max_num", "Number of changes in area of available soft bottom per coastal cell", "");
 
 	childGoupingNode
-			= createGroupingNode(
+			= createAttributeGroup(
 					groupingNode,
 					"Habitat_Change_Start",
 					"Arrays to indicate start of change in available habitat for each bed type. There must be as many entries in this array as there are number of changes in area for that bed type.");
-	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_start", "");
-	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_start", "");
-	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_start", "");
+	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_start", "", "");
+	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_start", "",  "");
+	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_start", "",  "");
 
 	childGoupingNode
-			= createGroupingNode(
+			= createAttributeGroup(
 					groupingNode,
 					"Habitat_Change_Period",
 					"Arrays to indicate period of change in available habitat for each bed type. Number of entries is equal to the number of changes in area for this bed type.");
 
-	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_period", "");
-	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_period", "");
-	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_period", "");
+	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_period", "",  "");
+	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_period", "",  "");
+	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_period", "",  "");
 
 	childGoupingNode
-			= createGroupingNode(
+			= createAttributeGroup(
 					groupingNode,
 					"Habitat_Change_Mult",
 					"Arrays to indicate proportional of change in available habitat for each bed type. Number of entries is equal to the number of changes in area for this bed type.");
-	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_mult", "");
-	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_mult", "");
-	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_mult", "");
+	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_mult", "",  "");
+	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_mult", "",  "");
+	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_mult", "",  "");
 
 	createNodeValueNextLine(fp, rootnode, "Box_degraded", "Array indicating cells effected by coastal degradation", "");
 
@@ -2942,7 +3017,7 @@ void createSpatialThresholdXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 	xmlNodePtr groupingNode;
 	xmlNodePtr newnode;
 
-	groupingNode = createGroupingNode(rootnode, "Spatial_Threshold", "Threshold spatial factors for filter feeders if using ERSEM formulation");
+	groupingNode = createAttributeGroup(rootnode, "Spatial_Threshold", "Threshold spatial factors for filter feeders if using ERSEM formulation");
 
 	newnode = InitMaxLimitationSpeciesXML(bm, groupingNode, "FLAG_MAX", "Maximum Biomass", "mg.N.m-2");
 	createSpeciesParamXML(bm, fp, groupingNode, max_id, "FLAG_MAX", "[A-Z]{2,3}max$", "", "");
@@ -2957,7 +3032,7 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr roo
 	xmlNodePtr newnode;
 
 	/* migration information */
-	groupingNode = createGroupingNode(rootnode, "Migration_Information", "The migration information");
+	groupingNode = createAttributeGroup(rootnode, "Migration_Information", "The migration information");
 
 	createSpeciesCohortParamXML(
 			bm,
@@ -3004,13 +3079,13 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr roo
 			MigrateReturnXMLFunction);
 
 	parseFile(bm, fp, doc, groupingNode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$",
-			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "", InitKMIGXML,
+			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
 			KMIGDENXMLFunction);
 	parseFile(bm, fp, doc, groupingNode, "KMIG_SN", "^KMIGa_[A-Z]{2,3}sn$",
-			"Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "", InitKMIGXML,
+			"Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
 			KMIGSNXMLFunction);
 	parseFile(bm, fp, doc, groupingNode, "KMIG_RN", "^KMIGa_[A-Z]{2,3}rn$",
-			"Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "", InitKMIGXML,
+			"Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
 			KMIGRNXMLFunction);
 
 	createNodeValueNextLine(fp, groupingNode, "KMIGa_INVERT", "Invertebrate migration parameters - biomass beginning outside model domain", "");
@@ -3021,7 +3096,7 @@ void createVertBodyXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr root
 	xmlNodePtr newnode;
 
 	/* migration information */
-	groupingNode = createGroupingNode(rootnode, "Vert_Body", "Vertebrate body form and aging detail");
+	groupingNode = createAttributeGroup(rootnode, "Vert_Body", "Vertebrate body form and aging detail");
 
 	createNode(fp, groupingNode, "X_RS", "Ratio reserve to structure tissue in well fed vertebrates", "");
 	createNode(fp, groupingNode, "Kthresh1", "Threshhold rel. reserve when handling time is reduced", "");
@@ -3034,7 +3109,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	xmlNodePtr groupingNode, childGroupingNode;
 	xmlNodePtr newnode;
 
-	groupingNode = createGroupingNode(rootnode, "Diet_Information", "The group diet information");
+	groupingNode = createAttributeGroup(rootnode, "Diet_Information", "The group diet information");
 
 	// Predator species parameters
 	newnode = InitPredatorXML(bm, groupingNode, "FLAG_PREDCASE", "Predation formulation switches", "");
@@ -3054,9 +3129,8 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	parseFile(bm, fp, doc, groupingNode, "InvertebrateFoodAvail", "^pPREY[A-Z]", "Invertebrate food availability", "", InitspInvertEatXML,
 			spInvertEatXMLFunction);
 
-	addCommentNode(groupingNode, "Flag to indicate that the group uses age structured prey.", "");
-	newnode = xmlNewNode(NULL, "FLAG_AGE_STRUCTURED_PREY");
-	xmlAddChild(groupingNode, newnode);
+	newnode = createAttribute(groupingNode, "FLAG_AGE_STRUCTURED_PREY",  "Flag to indicate that the group uses age structured prey.", "", "");
+
 	//xmlSetProp(newnode, "comment", "Flag to indicate that the group uses age structured prey.");
 	InitVertSpeciesZeroValuesXML(bm, newnode);
 	createSpeciesParamXML(bm, fp, groupingNode, age_structured_prey_id, "FLAG_AGE_STRUCTURED_PREY", "^age_structured_prey_",
@@ -3067,7 +3141,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 
 	parseFile(bm, fp, doc, groupingNode, "pStock", "^pSTOCK_", "Variable availability per stock", "", InitAdJuvVertSpeciesXML, pStockXMLFunction);
 
-	childGroupingNode = createGroupingNode(groupingNode, "Catch_Opportunity", "Availability of catch to opportunistic catch grazers (thieves)");
+	childGroupingNode = createAttributeGroup(groupingNode, "Catch_Opportunity", "Availability of catch to opportunistic catch grazers (thieves)");
 
 	createNodeValueNextLine(fp, childGroupingNode, "pFCPIN", "", "");
 	createNodeValueNextLine(fp, childGroupingNode, "pFCWHT", "", "");
@@ -3081,12 +3155,12 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	createNode(fp, childGroupingNode, "p_lineWHS", "Prop. of line catch exploitable by toothed whales", "");
 
 	//Availability of bacteria being cleaned from ingested detritus
-	childGroupingNode = createGroupingNode(groupingNode, "Bacteria_availability", "Availability of bacteria being cleaned from ingested detritus");
+	childGroupingNode = createAttributeGroup(groupingNode, "Bacteria_availability", "Availability of bacteria being cleaned from ingested detritus");
 
 	createNode(fp, childGroupingNode, "p_BBfish", "Prop. of sed. bacteria taken when detrit eaten by verts.", "");
 	createNode(fp, childGroupingNode, "p_BBben", "Prop. of sed. bacteria taken when detrit eaten by benthos", "");
 	createNode(fp, childGroupingNode, "p_PBwc", "Prop. of pelag. bacteria taken when detrit eaten in wc", "");
-	createNode(fp, childGroupingNode, "p_PBben", "Prop. of pelag. bact. taken when detrit eaten by benthos");
+	createNode(fp, childGroupingNode, "p_PBben", "Prop. of pelag. bact. taken when detrit eaten by benthos", "");
 
 	createSpeciesParamXML(bm, fp, groupingNode, KDEP_id, "FLAG_KDEP", "^KDEP_([A-Z]{2,3})$", "Sediment penetration depth", "m");
 
@@ -3100,7 +3174,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 			InvertebrateSNXMLFunction);
 
 	//
-	childGroupingNode = createGroupingNode(groupingNode, "Detritus_Handover", "Detritus handother deep demersal parameters");
+	childGroupingNode = createAttributeGroup(groupingNode, "Detritus_Handover", "Detritus handother deep demersal parameters");
 
 	createNode(fp, childGroupingNode, "k_trans", "Damping coefficient on rate of detritus transferral by benthic filter feeders", "");
 	createNode(fp, childGroupingNode, "k_refDL", "Reference labile detrit. level in water column (if higher availability to omnivores reduced)", "");
@@ -3111,14 +3185,14 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	createNode(fp, groupingNode, "flagfishrates",
 			"Switch to show whether vertebrate clearance and growth rates are absolute=0, or as proportion of body mass=1 ", "");
 
-	parseFile(bm, fp, doc, groupingNode, "ClearanceRate", "^C_[A-Z]{2,3}$", "Clearance Rate", "mg3(mg N)-1 d-1", InitSpeciesXML,
+	parseFile(bm, fp, doc, groupingNode, "ClearanceRate", "^C_[A-Z]{2,3}$", "Clearance Rate", "mg3(mg N)-1 d-1", InitVertSpeciesZeroValuesXML,
 			ClearanceRateXMLFunction);
 	parseFileSingleLine(bm, fp, doc, groupingNode, "InvertebrateClearanceRate", "^C_.*_T15$", "Invertebrate Clearance Rate", "mg3(mg N)-1 d-1",
 			InitInvertSpeciesXML, InvertebrateClearanceRateXMLFunction);
 
-	childGroupingNode = createGroupingNode(groupingNode, "Growth_Rates", "Consumer growth - this is used by Holling type feeding (predcase 0, 1, 2)");
+	childGroupingNode = createAttributeGroup(groupingNode, "Growth_Rates", "Consumer growth - this is used by Holling type feeding (predcase 0, 1, 2)");
 	parseFile(bm, fp, doc, childGroupingNode, "VertebrateGrowthRate", "^mum_[A-Z]{2,3}$",
-			"Vertebrate Growth Rate. These are not corrected for temperature before use.", "mg N d-1", InitSpeciesXML, GrowthRateXMLFunction);
+			"Vertebrate Growth Rate. These are not corrected for temperature before use.", "mg N d-1", InitVertSpeciesZeroValuesXML, GrowthRateXMLFunction);
 	parseFileSingleLine(bm, fp, doc, childGroupingNode, "InvertebrateGrowthRate", "^mum.*_T15$",
 			"Invertebrate Growth Rate. These are corrected for temperature before use.", "mg N d-1", InitInvertSpeciesXML,
 			InvertebrateGrowthRateXMLFunction);
@@ -3154,30 +3228,33 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	createSpeciesParamXML(bm, fp, groupingNode, li_a_id, "FLAG_LI_A", "^li_a_", "Coefficient of allometic length-weight relation", "");
 	createSpeciesParamXML(bm, fp, groupingNode, li_b_id, "FLAG_LI_B", "^li_b_", "Exponent in allometic length-weight relation", "");
 
-	//	groupingNode = createGroupingNode(rootnode, "CONSUMPTION", "Consumption Values");
+	//	groupingNode = createAttributeGroup(rootnode, "CONSUMPTION", "Consumption Values");
 
-	childGroupingNode = createGroupingNode(groupingNode, "Assimilation_Efficiency", "Assimilation efficiency values");
+	childGroupingNode = createAttributeGroup(groupingNode, "Assimilation_Efficiency", "Assimilation efficiency values");
 
 	createSpeciesParamXML(bm, fp, childGroupingNode, E1_id, "FLAG_E", "^E_([A-Z]{2,3})$",
 			"Assimilation efficiency of consumers on live food and carrion", "");
 
-	addCommentNode(childGroupingNode, "Assimilation efficiency of consumers on labile detritus", "");
+	newnode = createAttribute(childGroupingNode, "FLAG_EDL", "Assimilation efficiency of consumers on labile detritus", "", "");
 
-	newnode = xmlNewNode(NULL, "FLAG_EDL");
-	xmlAddChild(childGroupingNode, newnode);
+
+	//addCommentNode(childGroupingNode, "Assimilation efficiency of consumers on labile detritus", "");
+
+	//newnode = xmlNewNode(NULL, "FLAG_EDL");
+	//xmlAddChild(childGroupingNode, newnode);
 	//xmlSetProp(newnode, "comment", "Assimilation efficiency of consumers on labile detritus");
 	InitInvertSpeciesZeroValuesXML(bm, newnode);
 
-	createSpeciesParamXML(bm, fp, childGroupingNode, E3_id, "FLAG_EDL", "^EDL_([A-Z]{2,3})$",
-			"Assimilation efficiency of consumers on labile detritus", "");
+	createSpeciesParamXML(bm, fp, childGroupingNode, E3_id, "FLAG_EDL", "^EDL_([A-Z]{2,3})$","", "");
 
-	addCommentNode(childGroupingNode, "Assimilation efficiency of consumers on refractory detritus", "");
-	newnode = xmlNewNode(NULL, "FLAG_EDR");
-	xmlAddChild(childGroupingNode, newnode);
+	newnode = createAttribute(childGroupingNode, "FLAG_EDR", "Assimilation efficiency of consumers on refractory detritus", "", "");
+
+	//addCommentNode(childGroupingNode, "Assimilation efficiency of consumers on refractory detritus", "");
+	//newnode = xmlNewNode(NULL, "FLAG_EDR");
+	//xmlAddChild(childGroupingNode, newnode);
 	//xmlSetProp(newnode, "comment", "Assimilation efficiency of consumers on refractory detritus");
 	InitInvertSpeciesZeroValuesXML(bm, newnode);
-	createSpeciesParamXML(bm, fp, childGroupingNode, E4_id, "FLAG_EDR", "^EDR_([A-Z]{2,3})$",
-			"Assimilation efficiency of consumers on refractory detritus", "");
+	createSpeciesParamXML(bm, fp, childGroupingNode, E4_id, "FLAG_EDR", "^EDR_([A-Z]{2,3})$", "", "");
 
 	createSpeciesParamXML(bm, fp, childGroupingNode, E2_id, "FLAG_EPLANT", "^EPlant_", "Assimilation efficiencies of consumers on plants", "");
 
@@ -3191,7 +3268,7 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 	xmlNodePtr newnode;
 	int readinPopratioFlag;
 
-	groupingNode = createGroupingNode(rootnode, "Recruitment", "Recruitment options");
+	groupingNode = createAttributeGroup(rootnode, "Recruitment", "Recruitment options");
 
 	createNode(fp, groupingNode, "flagtrecruitdistrib", "0=humped recruit arrival distrib, 1=flat distrib of recruits", "");
 
@@ -3222,7 +3299,7 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"recSTOCK",
 			"^recSTOCK_",
 			"Stock specific recruitment scalars - to represent differential recruitment effectiveness for different stocks. Maybe contributing factor for regional differences in stock size, but required in calibration occassionally. If don't believe there is stock specific differences set array cell contents to 1.0",
-			"", InitSpeciesXML, recStockXMLFunction);
+			"", InitVertSpeciesZeroValuesXML, recStockXMLFunction);
 	createSpeciesParamXML(bm, fp, groupingNode, recover_mult_id, "FLAG_RECOVER_MULT", "^recover_mult_",
 			"Recruitment modifiers to 'encourage recovery' of stocks", "");
 
@@ -3262,13 +3339,13 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 
 	parseFile(bm, fp, doc, groupingNode, "VerticalRecruitLocation", "_recruit_vdistrib",
 			"Recruit location vertical distibutions - uses appropriate VERTday or VERTnight entry from movement parameters above", "",
-			InitSpeciesXML, VerticalRecruitLocationXMLFunction);
+			InitVertSpeciesZeroValuesXML, VerticalRecruitLocationXMLFunction);
 }
 
 void createReproductionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, parentNode;
 
-	groupingNode = createGroupingNode(rootnode, "Reproduction", "Reproduction variables");
+	groupingNode = createAttributeGroup(rootnode, "Reproduction", "Reproduction variables");
 
 	createSpeciesParamXML(
 			bm,
@@ -3295,7 +3372,8 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr 
 			"Day of year the group spawns", "day");
 
 	/* Add the age structured biomass values*/
-	CreateInvertSpawnNodes(bm, parentNode);
+	//CreateInvertSpawnNodes(bm, parentNode);
+	InitAGESTRUCTUREDBIOMASSSpeciesXML(bm, parentNode);
 	parseFile(bm, fp, doc, parentNode, "FLAG_TIME_SPAWN", "^Time_Spawn_", "day", NULL, NULL, TimeSpawnFunction);
 
 	createSpeciesParamXML(bm, fp, groupingNode, spawn_period_id, "FLAG_SPAWN_PERIOD", "_spawn_period$", "Period of spawning in days", "days");
@@ -3306,10 +3384,10 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr 
 	createSpeciesParamXML(bm, fp, groupingNode, KSPA_id, "FLAG_KSPA", "^KSPA_", "Constant in spawning formulation", "");
 	createSpeciesParamXML(bm, fp, groupingNode, FSP_id, "FLAG_FSP", "^FSP_[A-Z]{2,3}$", "Fraction used in spawning formulation", "");
 
-	parseFile(bm, fp, doc, groupingNode, "SpawningProportion", "^FSPB_", "Proportion of the population (per age) spawning", "", InitSpeciesXML,
+	parseFile(bm, fp, doc, groupingNode, "SpawningProportion", "^FSPB_", "Proportion of the population (per age) spawning", "", InitVertSpeciesZeroValuesXML,
 			SpawningProportionXMLFunction);
 
-	parseFile(bm, fp, doc, groupingNode, "RecruitDistribution", "_recruit_hdistrib$", "Recruit location spatial distibutions", "", InitSpeciesXML,
+	parseFile(bm, fp, doc, groupingNode, "RecruitDistribution", "_recruit_hdistrib$", "Recruit location spatial distibutions", "", InitVertSpeciesZeroValuesXML,
 			VertRecruitDistXMLFunction);
 
 	//# Distribution of recruits within recruitment period
@@ -3324,8 +3402,8 @@ void createStockStructureXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePt
 	xmlNodePtr newnode;
 	int readinPopratioFlag;
 
-	groupingNode = createGroupingNode(rootnode, "Stock_Structure", "Stock Structure");
-	parseFile(bm, fp, doc, groupingNode, "StockStructure", "[A-Z]{2,3}_stock_struct$", "Stock Structure", "", InitSpeciesXML,
+	groupingNode = createAttributeGroup(rootnode, "Stock_Structure", "Stock Structure");
+	parseFile(bm, fp, doc, groupingNode, "StockStructure", "[A-Z]{2,3}_stock_struct$", "Stock Structure", "", InitVertSpeciesZeroValuesXML,
 			StockStructureXMLFunction);
 	parseFile(
 			bm,
@@ -3335,24 +3413,27 @@ void createStockStructureXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePt
 			"VerticalStockStructure",
 			"[A-Z]{2,3}_vert_stock_struct$",
 			"Vertical Stock Structure First entry for each vector refers to water column layer closest to the sediment and then up through the watercolumn to surface most layer on the extreme right",
-			"", InitSpeciesXML, VertStockStructureXMLFunction);
+			"", InitVertSpeciesZeroValuesXML, VertStockStructureXMLFunction);
 
 }
 void createDetritusConversionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 	xmlNodePtr newnode;
 
-	groupingNode = createGroupingNode(rootnode, "Detritus_Conversion", "Conversion to detritus");
+	groupingNode = createAttributeGroup(rootnode, "Detritus_Conversion", "Conversion to detritus");
 
-	addCommentNode(groupingNode, "Fraction of non-assimilate lost to detritus  - Detrit contrib from unassim material ingested by group", "");
+	newnode = createAttribute(groupingNode, "FLAG_FDG", "Fraction of non-assimilate lost to detritus  - Detrit contrib from unassim material ingested by group", "", "");
 
-	newnode = xmlNewNode(NULL, "FLAG_FDG");
-	xmlAddChild(groupingNode, newnode);
+
+	//addCommentNode(groupingNode, "Fraction of non-assimilate lost to detritus  - Detrit contrib from unassim material ingested by group", "");
+
+	//newnode = xmlNewNode(NULL, "FLAG_FDG");
+	//xmlAddChild(groupingNode, newnode);
 	//xmlSetProp(newnode, "comment", "Fraction of non-assimilate lost to detritus  - Detrit contrib from unassim material ingested by group");
 	InitInvertSpeciesZeroValuesXML(bm, newnode);
 
-	//newnode = InitPredatorXML(bm, groupingNode, "FLAG_FDG", "Fraction of non-assimilate lost to detritus  - Detrit contrib from unassim material ingested by group", "");
 	createSpeciesParamXML(bm, fp, groupingNode, FDG_id, "FLAG_FDG", "^FDG_([A-Z]{2,3})$", "", "");
+
 
 	newnode = InitPredatorXML(bm, groupingNode, "FLAG_FDGDL",
 			"Fraction of non-assimilate from labile detrital food lost to detritus  - Detrit contrib from unassim lab detrit ingested by group", "");
@@ -3362,10 +3443,12 @@ void createDetritusConversionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNo
 	createSpeciesParamXML(bm, fp, groupingNode, FDGDR_id, "FLAG_FDGDR", "^FDGDR_", "", "");
 
 	//InitInvertSpeciesXML(bm, groupingNode, "FLAG_FDM", "Fraction of mortality products lost to detritus - Detrit contrib from mortality of group", "");
-	addCommentNode(groupingNode, "Fraction of mortality products lost to detritus - Detrit contrib from mortality of group", "");
+	newnode = createAttribute(groupingNode, "FLAG_FDM", "Fraction of mortality products lost to detritus - Detrit contrib from mortality of group", "", "");
 
-	newnode = xmlNewNode(NULL, "FLAG_FDM");
-	xmlAddChild(groupingNode, newnode);
+	//addCommentNode(groupingNode, "Fraction of mortality products lost to detritus - Detrit contrib from mortality of group", "");
+
+	//newnode = xmlNewNode(NULL, "FLAG_FDM");
+	//xmlAddChild(groupingNode, newnode);
 	//xmlSetProp(newnode, "comment", "Fraction of mortality products lost to detritus - Detrit contrib from mortality of group");
 	InitInvertSpeciesZeroValuesXML(bm, newnode);
 	createSpeciesParamXML(bm, fp, groupingNode, FDMort_id, "FLAG_FDM", "^FDM_([A-Z]{2,3}$)", "", "");
@@ -3419,8 +3502,6 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	createPhysicalChemicalXML(bm, fp, doc, rootnode);
 	createToleranceXML(bm, fp, doc, rootnode);
 
-	//groupingNode = createGroupingNode(rootnode, "Biological", "Biological parameters");
-
 	createPrimaryProduceXML(bm, fp, doc, rootnode);
 	createBacteriaXML(bm, fp, doc, rootnode);
 
@@ -3433,46 +3514,42 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	createMovementXML(bm, fp, doc, rootnode);
 
 	/* migration information */
-	createMigrationXML(bm, fp, doc, rootnode);
-	createVertBodyXML(bm, fp, doc, rootnode);
+//	createMigrationXML(bm, fp, doc, rootnode);
+//	createVertBodyXML(bm, fp, doc, rootnode);
+//
+//	createDietXML(bm, fp, doc, rootnode);
+//
+//	/* Fish Resperation */
+//	createFishRespirationXML(bm, fp, doc, rootnode);
+//
+//	createMortalityXML(bm, fp, doc, rootnode);
+//	createDetritusConversionXML(bm, fp, doc, rootnode);
+//
+//	createRecruitmentXML(bm, fp, doc, rootnode);
+//	createStockStructureXML(bm, fp, doc, rootnode);
+//	createReproductionXML(bm, fp, doc, rootnode);
+//
+//	createNode(fp, rootnode, "ref_chl", "Reference level of chla", "");
+//
+//	createNodeValueNextLine(
+//			fp,
+//			rootnode,
+//			"regID",
+//			"Regional output information - when want overall Biom.txt file split by region too Biomass reporting regions - give the region each box will be counted in (so if two regions each box must be either in region 0 or 1 etc)",
+//			"");
+//
+//	groupingNode = createAttributeGroup(rootnode, "Invading_Species", "Parameters associated with invading species");
+//	createAttribute(groupingNode, "invading_sp_model", "", "", "");
+//	createAttribute(groupingNode, "InvaderIndex", "", "", "");
+//	createAttribute(groupingNode, "minInvaderAge", "", "", "");
+//	createAttribute(groupingNode, "maxInvaderAge", "", "", "");
+//	createAttribute(groupingNode, "InvaderEntryBox", "", "", "");
+//	createAttribute(groupingNode, "InvaderMinDepth", "", "", "");
+//	createAttribute(groupingNode, "InvaderMaxDepth", "", "", "");
+//	createAttribute(groupingNode, "InvaderStartDay", "", "", "");
+//	createAttribute(groupingNode, "InvaderScalar", "", "", "");
+//	createAttribute(groupingNode, "InvaderSpeed", "", "", "");
 
-	createDietXML(bm, fp, doc, rootnode);
-
-	/* Fish Resperation */
-	createFishRespirationXML(bm, fp, doc, rootnode);
-
-	createMortalityXML(bm, fp, doc, rootnode);
-	createDetritusConversionXML(bm, fp, doc, rootnode);
-
-	createRecruitmentXML(bm, fp, doc, rootnode);
-	createStockStructureXML(bm, fp, doc, rootnode);
-	createReproductionXML(bm, fp, doc, rootnode);
-
-	//createSpeciesParamXML(bm, fp, rootnode,flagseperate_id,"FLAG_SEPERATE","^flagseperate","CEP, CEPj are: 1 = seperate groups (or single pool), 0 = age structured single group");
-
-	//createSpeciesParamXML(bm, fp, rootnode,age_structured_prey_id,"FLAG_AGE_STRUCTURED_PREY","^age_structured_prey_","Flag to indicate that the group uses age structured prey.");
-
-	createNode(fp, rootnode, "ref_chl", "Reference level of chla", "");
-
-	createNodeValueNextLine(
-			fp,
-			rootnode,
-			"regID",
-			"Regional output information - when want overall Biom.txt file split by region too Biomass reporting regions - give the region each box will be counted in (so if two regions each box must be either in region 0 or 1 etc)",
-			"");
-
-	groupingNode = createGroupingNode(rootnode, "Invading_Species", "Parameters associated with invading species");
-	createNode(fp, groupingNode, "invading_sp_model", "");
-	createNode(fp, groupingNode, "InvaderIndex", "");
-	createNode(fp, groupingNode, "minInvaderAge", "");
-	createNode(fp, groupingNode, "maxInvaderAge", "");
-	createNode(fp, groupingNode, "InvaderEntryBox", "");
-	createNode(fp, groupingNode, "InvaderMinDepth", "");
-	createNode(fp, groupingNode, "InvaderMaxDepth", "");
-	createNode(fp, groupingNode, "InvaderStartDay", "");
-	createNode(fp, groupingNode, "InvaderEndDay", "");
-	createNode(fp, groupingNode, "InvaderScalar", "");
-	createNode(fp, groupingNode, "InvaderSpeed", "");
 
 	/* Save to the output file */
 	xmlSaveFile(outputFileName, doc);

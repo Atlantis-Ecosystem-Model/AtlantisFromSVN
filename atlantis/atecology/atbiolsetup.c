@@ -398,7 +398,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
 
 	convertBiolToXML(bm, biologyfile, convertedXMLFileName);
-	//quit("");
+	quit("");
 
 	/*
 	 *	Convert the file.
