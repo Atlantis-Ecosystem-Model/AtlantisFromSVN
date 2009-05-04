@@ -13,7 +13,7 @@
  *	Changed the calcMnumPerPred calculations in the FilterFeeder process function to add the
  *	amount grazed to the current calcMnumPerPred value.
  *	Also change the variable called small to small_num.
- * 
+ *
  * 	03-03-2009 Bec Gorton
  * 	Added the process function for the DR, DL and DC groups.
  *
@@ -480,6 +480,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int gui
  *	here by including a mortality term proportional to water column DIN.
  *
  *****************************************************************************/
+// InvertConsumers - change name.
 int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort)
 {
     FPTYPE DL = 0.0;
@@ -587,11 +588,13 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 				}
 				eatBiomass = initialBiomass;
 
+				// Get rid of the special case - will change output but differnences shoudl eb small.
 				if(guild == PWNguild_id){
 					DLsed = DLsed * sDLscale;
 
 					PB_scale = p_PBben;
 					BB_scale = FunctGroupArray[guild].invertProps->availBB * p_BBben;
+					// get rid of this.
 					mL_other = 0;
 
 				}
@@ -638,6 +641,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 
 					if(FunctGroupArray[guild].diagTol == 2 && it_count == 1){
 
+						//TODO: Get rid of the special case - value should just be added to the process type - might change output.
 						if(FunctGroupArray[guild].invert_type == CEP)
 							FunctGroupArray[sp].processProps[0].preyEatenGlobal[wc_id][hab] += GRAZEinfo[sp][hab];
 						else
@@ -657,6 +661,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 						mL_other, DL_DRSplit,
 						DL, DR, DLsed, DRsed, GRAZEinfo);
 
+		// TODO: Get rid of the special case.
         if(processType == WC || FunctGroupArray[guild].invert_type == CEP){
         	updateDetritus(bm, WC, guild, guild, cohort);
         	updateDebugInfo(bm, WC, guild, cohort);
@@ -1052,7 +1057,7 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int 
     if((int)(FunctGroupArray[guild].speciesParams[flag_id]) && (int)(FunctGroupArray[guild].speciesParams[active_id])
         && (current_depth <= FunctGroupArray[guild].speciesParams[min_depth_id]
         && current_depth >= FunctGroupArray[guild].speciesParams[max_depth_id])){
-            
+
 		if( predcase_sp == 3 )
 			quit("Invalid predcase for %s\n", bm->spNAME[guild]);
 
@@ -1098,6 +1103,7 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int 
 		}
 
 		//TODO: Suspect this is a bug in the orginal code.
+		//TODO: Checl that XML E2 value is 0.
 		if (guild == BMLguild_id)
 			E2_sp = 0.0;
 
@@ -1130,6 +1136,7 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int 
 
 		if (FunctGroupArray[guild].diagTol < 2) {
 			/** BFS also take up DR, leading to transfer to the bay bed  **/
+			// TODO: This should be any BF values - make k_trans species specific. Add to the species param input stuff.
 			if (guild == BFFguild_id || guild == BFDguild_id)
 				FunctGroupArray[guild].invertProps->transDR = DR
 						* FunctGroupArray[guild].processProps[cohort].CLEAR;

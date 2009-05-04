@@ -2994,6 +2994,7 @@ Macroalgae get nutrients from water column:
 					active_sp = (int)(FunctGroupArray[guild].speciesParams[active_id]);
 					if(active_sp){
 
+						// TODO: get rid of this special case - FunctGroupArray[guild].invertProps->availBB shoudl default to 1.0
 						if(FunctGroupArray[guild].invert_type == PWN)
 							Prey_Avail(bm, llogfp, guild, FunctGroupArray[guild].speciesParams[KDEP_id], sDLscale, 1.0, 1.0,
 											 PREYinfo, &FunctGroupArray[guild].invertProps->availBB);
@@ -3490,13 +3491,14 @@ Diagnostic variables
 					break;
 				case AGE_STRUCTURED_BIOMASS:
                     //TODO: Check with beth why this is ignored here.
-					if(fgIndex != CEPguild_id){
+					//BEC CHECK - THIS WILL CHANGE OUTPUT.
+					//if(fgIndex != CEPguild_id){
 						 for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
 						{
 							bm->atEcologyModule->diagFlux[FunctGroupArray[fgIndex].GrazingTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].grazing;
 							bm->atEcologyModule->diagFlux[FunctGroupArray[fgIndex].prodnTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].growth;
 						}
-					}
+					//}
 
 					break;
 				case BIOMASS:
