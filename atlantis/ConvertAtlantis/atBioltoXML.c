@@ -3475,7 +3475,7 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 	readinPopratioFlag = getAtlantisNodeValueInt(ATLANTIS_ATTRIBUTE, attributeNode);
 
 	printf("readinPopratioFlag = %d\n", readinPopratioFlag);
-quit("");
+//quit("");
 //	readinPopratioFlag = (int) readXMLValue(bm->ecotest, 1, doc, no_checking, "Setup/readin_popratio");
 	if (readinPopratioFlag == TRUE)
 		parseFile(bm, fp, groupingNode, "popratioStock", "popratioStock[1234]$",

@@ -37,6 +37,7 @@ xmlNodePtr getNode(xmlDocPtr doc, char *xpath);
 
 int checkArray(FPTYPE **p, int sized, int entry_type, char *key);
 int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
+int readAtlantisXMLArrayChecked(int type, xmlNodePtr parent, int entry_type, char *key, double **p, int *size, int verifsize);
 
 char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName);
 

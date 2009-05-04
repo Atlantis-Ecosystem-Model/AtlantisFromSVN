@@ -215,33 +215,54 @@ void at_readParams
  *	Output: returned value of the parameter, or 0.0 if it's not found.
  *
  *****************************************************************************/
-FPTYPE  readXMLValue(int localecotest, int isRequired, xmlDocPtr doc, int entry_type, char *valueName)
+FPTYPE  readXMLValue(int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName)
 {
     char *valueStr;
     FPTYPE value;
-	char xpath[100];
 	xmlXPathObjectPtr node;
+	xmlNodePtr attributeNode;
 
-	sprintf(xpath, "/AtlantisBiology/%s", valueName);
+	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, valueName);
 
-	if(verbose > 1)
-		printf("readXMLValue: xpath = %s\n",xpath);
-	node = execute_xpath_expression(doc, xpath, NULL);
-
-	if(node->nodesetval->nodeNr > 0){
-		valueStr = xmlNodeGetContent(node->nodesetval->nodeTab[0]);
-		if(verbose > 1)
-			printf("valueStr = %s\n",valueStr);
-	}
-	else{
+	if(attributeNode == NULL){
 		if(isRequired == TRUE)
 			quit("Error: Cannot find ecological parameter %s.\n", valueName);
-
 		return 0.0;
 	}
 
 	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
-	value = (FPTYPE) atof ( valueStr );
+	value = getAtlantisNodeValueDouble(ATLANTIS_ATTRIBUTE, attributeNode);
+
+	if(verbose > 1)
+		printf("value = %e\n",value);
+	valueCheck(valueStr, value, entry_type);
+	if (localecotest > 2)
+		printf("Ecosystem parameter: %s = %s\n", valueName, valueStr);
+
+	free(valueStr);
+	xmlXPathFreeObject(node);
+	return value;
+}
+
+FPTYPE  readXMLValueDivided(int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, FPTYPE divider)
+{
+    char *valueStr;
+    FPTYPE value;
+	xmlXPathObjectPtr node;
+	xmlNodePtr attributeNode;
+
+	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, valueName);
+
+	if(attributeNode == NULL){
+		if(isRequired == TRUE)
+			quit("Error: Cannot find ecological parameter %s.\n", valueName);
+		return 0.0;
+	}
+
+
+	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
+	value = getAtlantisNodeValueDouble(ATLANTIS_ATTRIBUTE, attributeNode) / divider;
+
 	if(verbose > 1)
 		printf("value = %e\n",value);
 	valueCheck(valueStr, value, entry_type);

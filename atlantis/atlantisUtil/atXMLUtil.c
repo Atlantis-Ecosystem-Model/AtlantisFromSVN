@@ -294,7 +294,8 @@ xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) 
 	 * See if the node already exists.
 	 */
 	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
-	printf("xpath = %s\n", xpath);
+	if(verbose > 0)
+		printf("xpath = %s\n", xpath);
 	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
 
 	if (attributeNode->nodesetval->nodeNr > 0) {
@@ -554,6 +555,75 @@ xmlNodePtr getNode(xmlDocPtr doc, char *xpath) {
 //	newnode = xmlNewChild(cur, NULL, valueName, "");
 //	return newnode;
 //}
+
+FPTYPE *parseIntoArray(char *paramName, char *valueStr, int size, int entry_type)
+{
+	int i;
+	FPTYPE *values = (FPTYPE *) malloc(size * sizeof(FPTYPE));
+	char *varStr;
+	char seps[] = " ";
+	FPTYPE val;
+	FPTYPE 	lastval = 0;
+
+
+	// Read in value until size is reached.
+	for (i = 0; i < size; ++i) {
+
+		if (i == 0)
+			// Get the first token in the line.
+			varStr = strtok(valueStr, seps);
+		else
+			// Get the first token in the line.
+			varStr = strtok(NULL, seps);
+
+		if (varStr == NULL) {
+			if (i == 0) {
+				quit("readXMLArray: Can't read any array values for %s\n", paramName);
+			} else {
+				// not enough values - fill remainder with last value */
+				printf("readXMLArray: Filling to end of array %s with last value, %e\n", paramName, lastval);
+				for (; i < size; ++i)
+					values[i] = lastval;
+				break;
+			}
+		} else {
+			val = atof(varStr);
+			// A single value was located, so populate the array */
+			values[i] = val;
+			lastval = val;
+		}
+	}
+
+	free(valueStr);
+	// Check the data is of the correct type.
+	if (checkArray(&values, size, entry_type, paramName))
+		return values;
+
+	return NULL;
+
+}
+/**
+ * \brief Routine to error check size of array as its read in
+ *
+ *	entry_type indicates what parameter assertion checks have to be made
+ *	0 = none
+ *	1 = values are 1 or 0 only (as is a flag)
+ *	2 = values are [0,1]
+ *	3 = values are [0,1] and sum of values is 1.0
+ */
+int readAtlantisXMLArrayChecked(int type, xmlNodePtr parent, int entry_type, char *key, double **p, int *size, int verifsize)
+{
+	xmlNodePtr attributeNode;
+	char *values;
+
+	attributeNode = getAtlantisXMLNode(type, parent, key);
+	values = getAtlantisNodeValueString(type, attributeNode);
+
+
+	// Read the data into a temp array.
+	*p = parseIntoArray(type, values, size, entry_type);
+	return TRUE;
+}
 
 /**
  *	\brief Read in an array of size from the given XML document at location xpath.
