@@ -18,6 +18,9 @@
  *	Moved the readXMLArray function into this file from the atecology code. This is a useful generic function that could be used
  *	by other modules to load xml data.
  *
+ *	02-05-209 Bec Gorton
+ *	Added the more generic XMl functions.
+ *
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,6 +39,12 @@
 #include <libxml/xpath.h>
 #include <atXMLUtil.h>
 #include <atlantisutil.h>
+
+char AtlantisXMLObjectNAMES[6][3][100] = {
+		{ "AttributeGroup", "AttributeGroupName", "" },
+		{ "Attribute", "AttributeName", "AttributeValue" }, {
+		"GroupAttribute", "GroupName", "AttributeValue" }, { "AgeClassAttribute", "AgeClassName", "AttributeValue" }, { "TemporalAttribute",
+		"AttributeName", "AttributeValue" }, { "CohortAttribute", "CohortName", "AttributeValue" } };
 
 /* Comment out if attributes should be added as attributes not elements */
 //#define ELEMENT_ATTRIBUTE
@@ -92,10 +101,7 @@ int register_namespaces(xmlXPathContextPtr xpathCtx, const xmlChar* nsList) {
 
 		/* do register namespace */
 		if (xmlXPathRegisterNs(xpathCtx, prefix, href) != 0) {
-			fprintf(
-					stderr,
-					"Error: unable to register NS with prefix=\"%s\" and href=\"%s\"\n",
-					prefix, href);
+			fprintf(stderr, "Error: unable to register NS with prefix=\"%s\" and href=\"%s\"\n", prefix, href);
 			xmlFree(nsListDup);
 			return (-1);
 		}
@@ -116,8 +122,7 @@ int register_namespaces(xmlXPathContextPtr xpathCtx, const xmlChar* nsList) {
  *
  * Returns 0 on success and a negative value otherwise.
  */
-xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc,
-		const xmlChar* xpathExpr, const xmlChar* nsList) {
+xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList) {
 	xmlXPathContextPtr xpathCtx;
 	xmlXPathObjectPtr xpathObj;
 
@@ -133,8 +138,7 @@ xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc,
 
 	/* Register namespaces from list (if any) */
 	if ((nsList != NULL) && (register_namespaces(xpathCtx, nsList) < 0)) {
-		fprintf(stderr, "Error: failed to register namespaces list \"%s\"\n",
-				nsList);
+		fprintf(stderr, "Error: failed to register namespaces list \"%s\"\n", nsList);
 		xmlXPathFreeContext(xpathCtx);
 		//xmlFreeDoc(doc);
 		return (NULL);
@@ -143,8 +147,7 @@ xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc,
 	/* Evaluate xpath expression */
 	xpathObj = xmlXPathEvalExpression(xpathExpr, xpathCtx);
 	if (xpathObj == NULL) {
-		fprintf(stderr, "Error: unable to evaluate xpath expression \"%s\"\n",
-				xpathExpr);
+		fprintf(stderr, "Error: unable to evaluate xpath expression \"%s\"\n", xpathExpr);
 		xmlXPathFreeContext(xpathCtx);
 		//xmlFreeDoc(doc);
 		return (NULL);
@@ -158,8 +161,16 @@ xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc,
 	return xpathObj;
 }
 
-void addCommentNode(xmlNodePtr rootNode, char *comment, char *units)
-{
+void printNode(xmlNodePtr node) {
+
+	xmlBufferPtr buff = xmlBufferCreate();
+	xmlNodeDump(buff, node->doc, node->doc->children, 1, 1);
+
+	printf("buff = %s\n", (char *)buff->content);
+	xmlBufferFree(buff);
+
+}
+void addCommentNode(xmlNodePtr rootNode, char *comment, char *units) {
 	xmlNodePtr commentNode;
 	char commentString[2000];
 
@@ -177,12 +188,12 @@ void addCommentNode(xmlNodePtr rootNode, char *comment, char *units)
  * This will either be done using an attribute or creating a new text child node.
  */
 
-void addNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attributeValue){
+void addNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attributeValue) {
 
 #ifdef ELEMENT_ATTRIBUTE
 	xmlNewTextChild(attributeNode, NULL, (unsigned char *)attributeName, (unsigned char *)attributeValue);
 #else
-	xmlNewProp(attributeNode, (unsigned char *)attributeName, (unsigned char *)attributeValue);
+	xmlNewProp(attributeNode, (unsigned char *) attributeName, (unsigned char *) attributeValue);
 #endif
 
 }
@@ -193,7 +204,7 @@ void addNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attrib
  * This will either be done using an attribute or creating a new text child node.
  */
 
-void setNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attributeValue){
+void setNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attributeValue) {
 
 #ifdef ELEMENT_ATTRIBUTE
 	xmlXPathObjectPtr attributeValueNode;
@@ -206,13 +217,13 @@ void setNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attrib
 	/* Need to see if the given attributeNode has a child called attributeName - if so then set its value */
 	attributeValueNode = execute_xpath_expression(attributeNode->doc, (unsigned char *)xpath, NULL);
 	if(attributeValueNode->nodesetval->nodeNr > 0)
-		xmlSetProp(attributeValueNode->nodesetval->nodeTab[0], (unsigned char *)attributeName, (unsigned char *)attributeValue);
+	xmlSetProp(attributeValueNode->nodesetval->nodeTab[0], (unsigned char *)attributeName, (unsigned char *)attributeValue);
 	else
-		xmlNewTextChild(attributeNode, NULL, (unsigned char *)attributeName, (unsigned char *)attributeValue);
+	xmlNewTextChild(attributeNode, NULL, (unsigned char *)attributeName, (unsigned char *)attributeValue);
 
 	xmlXPathFreeObject(attributeNode);
 #else
-	xmlSetProp(attributeNode, (unsigned char *)attributeName, (unsigned char *)attributeValue);
+	xmlSetProp(attributeNode, (unsigned char *) attributeName, (unsigned char *) attributeValue);
 #endif
 
 }
@@ -223,7 +234,7 @@ void setNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attrib
  * This will either be done using an attribute or creating a new text child node.
  */
 
-char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName){
+char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName) {
 
 #ifdef ELEMENT_ATTRIBUTE
 	xmlXPathObjectPtr attributeValueNode;
@@ -236,174 +247,60 @@ char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName){
 	/* Need to see if the given attributeNode has a child called attributeName - if so then set its value */
 	attributeValueNode = execute_xpath_expression(attributeNode->doc, (unsigned char *)xpath, NULL);
 	if(attributeValueNode->nodesetval->nodeNr > 0)
-		returnValue = (char *)xmlGetProp(attributeValueNode->nodesetval->nodeTab[0], (unsigned char *)attributeName);
+	returnValue = (char *)xmlGetProp(attributeValueNode->nodesetval->nodeTab[0], (unsigned char *)attributeName);
 	else
-		returnValue = "";
+	returnValue = "";
 
 	xmlXPathFreeObject(attributeNode);
 	return returnValue;
 #else
-	return (char *)xmlGetProp(attributeNode, (unsigned char *)attributeName);
+	return (char *) xmlGetProp(attributeNode, (unsigned char *) attributeName);
 #endif
 
 }
 
+void buildNodeXPath(xmlNodePtr parent, char *xpath, char *nodeName, char *attributeName, char *attributeValue) {
 
-xmlNodePtr createAttributeGroup(xmlNodePtr parent, char *attributeName, char *commentString) {
-	xmlNodePtr attributeNode;
+	char *currentPath = (char *) xmlGetNodePath(parent);
 
-	addCommentNode(parent, commentString, "");
-	attributeNode = xmlNewChild(parent, NULL, (unsigned char *)"AttributeGroup", (unsigned char *)"");
-	addNodeProperty(attributeNode,  "AttributeGroupName", attributeName);
-
-	return attributeNode;
+#ifdef ELEMENT_ATTRIBUTE
+	sprintf(xpath, "%s/%s[%s='%s']", currentPath, (unsigned char *)nodeName, (unsigned char *)attributeName, (unsigned char *) attributeValue);
+#else
+	sprintf(xpath, "%s/%s[@%s='%s']", currentPath, (unsigned char *) nodeName, (unsigned char *) attributeName, (unsigned char *) attributeValue);
+#endif
+	free(currentPath);
 }
 
-/**
- *
- *
- *
- *
- */
-xmlNodePtr createAttribute(xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value) {
-
+xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value) {
 	xmlNodePtr attributeNode;
 
 	addCommentNode(parent, commentString, units);
-	attributeNode = xmlNewChild(parent, NULL, (unsigned char *)"Attribute", (unsigned char *)"");
-	addNodeProperty(attributeNode,  "AttributeName", attributeName);
-	printf("attributeName = %s\n", attributeName);
+	attributeNode = xmlNewChild(parent, NULL, (unsigned char *) AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], (unsigned char *) "");
+	addNodeProperty(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 
-	addNodeProperty(attributeNode, "AttributeValue", value);
+	if (strlen(value) > 0){
+		printf("set prop\n");
+		addNodeProperty(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], value);
+	}
 
 	return attributeNode;
 }
 
-xmlNodePtr getAttributeFromXPath(xmlDocPtr doc, char *xpath){
-
-	xmlXPathObjectPtr attributeNode;
-	char *returnValue;
-	/**
-	 * See if the node already exists.
-	 */
-	attributeNode = execute_xpath_expression(doc, (unsigned char *)xpath, NULL);
-
-	if (attributeNode->nodesetval->nodeNr > 0) {
-		returnValue = attributeNode->nodesetval->nodeTab[0];
-	} else {
-		returnValue = NULL;
-	}
-
-	xmlXPathFreeObject(attributeNode);
-	return returnValue;
-}
-
-
-xmlNodePtr getAttribute(xmlNodePtr parent, char *attributeName){
-
-	xmlXPathObjectPtr attributeNode;
-	char xpath[1000];
-	char *currentPath = (char *)xmlGetNodePath(parent);
-	char *returnValue;
-
-	sprintf(xpath, "%s/Attribute[AttributeName = %s]", currentPath, (unsigned char *) attributeName);
-	printf("xpath = %s\n",xpath);
-	free(currentPath);
-
-	/**
-	 * See if the node already exists.
-	 */
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *)xpath, NULL);
-
-	if (attributeNode->nodesetval->nodeNr > 0) {
-		returnValue = attributeNode->nodesetval->nodeTab[0];
-	} else {
-		returnValue = NULL;
-	}
-	xmlXPathFreeObject(attributeNode);
-	return returnValue;
-}
-
-/**
- *
- *
- *
- *
- */
-void setAttributeValue(xmlNodePtr parent, char *attributeName, char *value) {
-
-	xmlXPathObjectPtr attributeNode;
-	char xpath[1000];
-	char *currentPath = (char *)xmlGetNodePath(parent);
-
-	sprintf(xpath, "%s/Attribute[AttributeName = %s]", currentPath, (unsigned char *) attributeName);
-	free(currentPath);
-
-	setAttributeValueFromXPath(parent->doc, xpath,  value);
-}
-
-/**
- *
- *
- *
- *
- */
-void setAttributeValueFromXPath(xmlDocPtr doc, char *xpath, char *value) {
-
-	xmlXPathObjectPtr attributeNode;
-
-	attributeNode = execute_xpath_expression(doc, (unsigned char *)xpath, NULL);
-	if(attributeNode->nodesetval->nodeNr > 0){
-		setNodeProperty(attributeNode->nodesetval->nodeTab[0], "AttributeValue", value);
-	}
-	xmlXPathFreeObject(attributeNode);
-}
-
-
-
-xmlNodePtr createGroupAttribute(xmlNodePtr parent, int groupCode, char *value) {
-	xmlNodePtr attributeNode;
-
-	attributeNode = xmlNewChild(parent, NULL, (unsigned char *)"GroupAttribute", (unsigned char *)"");
-	addNodeProperty(attributeNode,  "GroupName", FunctGroupArray[groupCode].groupCode);
-
-	addNodeProperty(attributeNode, "GroupValue", value);
-	return attributeNode;
-}
-
-void setGroupAttribute(xmlNodePtr parent, int groupCode, char *value) {
-	xmlXPathObjectPtr attributeNode;
-	char xpath[1000];
-	char *currentPath = (char *)xmlGetNodePath(parent);
-
-	sprintf(xpath, "%s/GroupAttribute[GroupName=%s]", currentPath, (unsigned char *) FunctGroupArray[groupCode].groupCode);
-	printf("setGroupAttribute - xpath = %s\n",xpath);
-	free(currentPath);
-
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *)xpath, NULL);
-	if(attributeNode->nodesetval->nodeNr > 0){
-			setNodeProperty(attributeNode->nodesetval->nodeTab[0], "GroupValue", value);
-	}else{
-		createGroupAttribute(parent, groupCode, value);
-	}
-	xmlXPathFreeObject(attributeNode);
-}
-
-xmlNodePtr getGroupAttribute(xmlNodePtr parent, int groupCode) {
-	xmlXPathObjectPtr attributeNode;
+xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) {
 	char xpath[1000];
 	xmlNodePtr returnValue;
-	char *currentPath = (char *)xmlGetNodePath(parent);
+	xmlXPathObjectPtr attributeNode;
+	/**
+	 * See if the node already exists.
+	 */
+	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
+	printf("xpath = %s\n", xpath);
+	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
 
-	sprintf(xpath, "%s/GroupAttribute[GroupName=%s]", currentPath, (unsigned char *) FunctGroupArray[groupCode].groupCode);
-	printf("setGroupAttribute - xpath = %s\n",xpath);
-	free(currentPath);
-
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *)xpath, NULL);
-	if(attributeNode->nodesetval->nodeNr > 0){
-		returnValue =  attributeNode->nodesetval->nodeTab[0];
-	}else{
-		returnValue = NULL;
+	if (attributeNode->nodesetval->nodeNr > 0) {
+		returnValue = attributeNode->nodesetval->nodeTab[0];
+	} else {
+		return NULL;
 	}
 	xmlXPathFreeObject(attributeNode);
 	return returnValue;
@@ -411,146 +308,105 @@ xmlNodePtr getGroupAttribute(xmlNodePtr parent, int groupCode) {
 
 
 
-void setGroupAttributeAppend(xmlNodePtr parent, int groupCode, char *value, int append) {
+xmlNodePtr getOrCreateAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) {
+
+	xmlNodePtr returnValue;
+
+	returnValue = getAtlantisXMLNode(type, parent, attributeName);
+	if(returnValue == NULL)
+		returnValue = createAtlantisXMLNode(type, parent, attributeName, "", "", "");
+	return returnValue;
+
+}
+
+/**
+ *
+ *
+ *
+ *
+ */
+void setAtlantisXMLNodeValue(int type, xmlNodePtr parent, char *attributeName, char *value) {
+
 	xmlXPathObjectPtr attributeNode;
 	char xpath[1000];
-	char *currentPath = (char *)xmlGetNodePath(parent);
+
+	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
+	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
+	if (attributeNode->nodesetval->nodeNr > 0) {
+		setNodeProperty(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], value);
+	}
+	xmlXPathFreeObject(attributeNode);
+}
+
+void setAtlantisXMLNodeValueAppend(int type, xmlNodePtr parent, char *attributeName, char *value, int append) {
+	xmlXPathObjectPtr attributeNode;
+	char xpath[1000];
 	char *currentValue;
 	char newNodeValue[200];
 
-	sprintf(xpath, "%s/GroupAttribute[GroupName=%s]", currentPath, (unsigned char *) FunctGroupArray[groupCode].groupCode);
-	printf("setGroupAttribute - xpath = %s\n",xpath);
-	free(currentPath);
+	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *)xpath, NULL);
-	if(attributeNode->nodesetval->nodeNr > 0){
-			currentValue = getNodeProperty(attributeNode->nodesetval->nodeTab[0], "GroupValue");
-			if(append == TRUE)
-				sprintf(newNodeValue, "%s %s", value, currentValue);
-			else
-				sprintf(newNodeValue, "%s %s", currentValue, value);
+	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
+	if (attributeNode->nodesetval->nodeNr > 0) {
+		currentValue = getNodeProperty(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
+		if (append == TRUE)
+			sprintf(newNodeValue, "%s %s", value, currentValue);
+		else
+			sprintf(newNodeValue, "%s %s", currentValue, value);
 
-			setNodeProperty(attributeNode->nodesetval->nodeTab[0], "GroupValue", newNodeValue);
-	}else{
-		createGroupAttribute(parent, groupCode, value);
+		setNodeProperty(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], newNodeValue);
+		free(currentValue);
+	} else {
+		createAtlantisXMLNode(type, parent, attributeName, "", "", value);
 	}
 	xmlXPathFreeObject(attributeNode);
 }
 
+FPTYPE getAtlantisNodeValueDouble(int type, xmlNodePtr node) {
 
-xmlNodePtr createAgeClassAttribute(xmlNodePtr parent, char *attributeName, char *value) {
-	xmlNodePtr attributeNode;
+	char *value = getNodeProperty(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
+	FPTYPE returnValue;
 
-	attributeNode = xmlNewChild(parent, NULL, (unsigned char *)"AgeClassAttribute", (unsigned char *)"");
-	addNodeProperty(attributeNode,  "AgeClassName", attributeName);
+	returnValue = atof(value);
 
-	addNodeProperty(attributeNode, "AttributeValue", value);
-	return attributeNode;
-}
-
-
-
-void setAgeClassAttribute(xmlNodePtr parent, char *attributeName, char *value) {
-	xmlXPathObjectPtr attributeNode;
-	char xpath[1000];
-	char *currentPath = (char *)xmlGetNodePath(parent);
-
-	sprintf(xpath, "%s/AgeClassAttribute[AgeClassName=%s]", currentPath, (unsigned char *) attributeName);
-	printf("setGroupAttribute - xpath = %s\n",xpath);
-	free(currentPath);
-
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *)xpath, NULL);
-	if(attributeNode->nodesetval->nodeNr > 0){
-			setNodeProperty(attributeNode->nodesetval->nodeTab[0], "AttributeValue", value);
-	}else{
-		createAgeClassAttribute(parent, attributeName, value);
-	}
-	xmlXPathFreeObject(attributeNode);
-}
-
-xmlNodePtr getAgeClassAttribute(xmlNodePtr parent, char *attributeName) {
-	xmlXPathObjectPtr attributeNode;
-	char xpath[1000];
-	xmlNodePtr returnValue;
-	char *currentPath = (char *)xmlGetNodePath(parent);
-
-	sprintf(xpath, "%s/AgeClassAttribute[AgeClassName=%s]", currentPath, (unsigned char *) attributeName);
-	printf("getAgeClassAttribute - xpath = %s\n",xpath);
-	free(currentPath);
-
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *)xpath, NULL);
-	if(attributeNode->nodesetval->nodeNr > 0){
-		returnValue =  attributeNode->nodesetval->nodeTab[0];
-	}else{
-		returnValue = NULL;
-	}
-	xmlXPathFreeObject(attributeNode);
+	free(value);
 	return returnValue;
+
 }
+int getAtlantisNodeValueInt(int type, xmlNodePtr node) {
 
-xmlNodePtr createCohortAttribute(xmlNodePtr parent, char *attributeName, char *value) {
-	xmlNodePtr attributeNode;
+	char *value;
+	int returnValue;
 
-	attributeNode = xmlNewChild(parent, NULL, (unsigned char *)"CohortAttribute", (unsigned char *)"");
-	addNodeProperty(attributeNode,  "CohortName", attributeName);
-
-	addNodeProperty(attributeNode, "AttributeValue", value);
-	return attributeNode;
-}
-
-
-
-xmlNodePtr createTemporalAttribute(xmlNodePtr parent, char *attributeName, char *value) {
-	xmlNodePtr attributeNode;
-
-	attributeNode = xmlNewChild(parent, NULL, (unsigned char *)"TemporalAttribute", (unsigned char *)"");
-	addNodeProperty(attributeNode,  "AttributeName", attributeName);
-
-	addNodeProperty(attributeNode, "AttributeValue", value);
-	return attributeNode;
-}
-
-
-void setTemporalAttribute(xmlNodePtr parent, char *attributeName, char *value) {
-	xmlXPathObjectPtr attributeNode;
-	char xpath[1000];
-	char *currentPath = (char *)xmlGetNodePath(parent);
-
-	sprintf(xpath, "%s/TemporalAttribute[AgeClassName=%s]", currentPath, (unsigned char *) attributeName);
-	printf("setTemporalAttribute - xpath = %s\n",xpath);
-	free(currentPath);
-
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *)xpath, NULL);
-	if(attributeNode->nodesetval->nodeNr > 0){
-			setNodeProperty(attributeNode->nodesetval->nodeTab[0], "AttributeValue", value);
-	}else{
-		createTemporalAttribute(parent, attributeName, value);
+	if (node == NULL) {
+		quit("getAtlantisNodeValueInt given node is null\n");
 	}
-	xmlXPathFreeObject(attributeNode);
-}
+	value = getNodeProperty(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 
-
-xmlNodePtr getTemporalAttribute(xmlNodePtr parent, char *attributeName) {
-	xmlXPathObjectPtr attributeNode;
-	char xpath[1000];
-	xmlNodePtr returnValue;
-	char *currentPath = (char *)xmlGetNodePath(parent);
-
-	sprintf(xpath, "%s/TemporalAttribute[AgeClassName=%s]", currentPath, (unsigned char *) attributeName);
-	printf("getTemporalAttribute - xpath = %s\n",xpath);
-	free(currentPath);
-
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *)xpath, NULL);
-	if(attributeNode->nodesetval->nodeNr > 0){
-		returnValue =  attributeNode->nodesetval->nodeTab[0];
-	}else{
-		returnValue = NULL;
+	if (value == NULL) {
+		printNode(node);
+		printf("AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE] = %s\n",AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
+		quit("getAtlantisNodeValueInt %s not found\n", getNodeProperty(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME]));
 	}
-	xmlXPathFreeObject(attributeNode);
+	if (strlen(value) == 0)
+		quit("getAtlantisNodeValueInt %s not found\n", node->name);
+	returnValue = atoi(value);
+
+	free(value);
 	return returnValue;
+
 }
+/**
+ * \brief Get the value string of the given node.
+ * NOTE: the returned string must be freed by the caller.
+ *
+ *
+ */
+char *getAtlantisNodeValueString(int type, xmlNodePtr node) {
 
-
+	char *value = getNodeProperty(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
+	return value;
+}
 
 /**
  * \brief Create a new node appended to the cur node.
@@ -559,14 +415,13 @@ xmlNodePtr getTemporalAttribute(xmlNodePtr parent, char *attributeName) {
  * and create a replacement node in the XML document.
  *
  */
-void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment,
-		char *units) {
+void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units) {
 	double value = 0;
 	char ch, buf[200], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
 	int buflen = 200;
-	xmlNodePtr newnode;
-	xmlNodePtr commentNode;
+	//xmlNodePtr newnode;
+//	xmlNodePtr commentNode;
 	char commentString[200];
 
 	strcpy(commentString, comment);
@@ -586,28 +441,17 @@ void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment,
 				valuestr = strtok(NULL, seps);
 
 				if (valuestr == NULL)
-					quit(
-							"\ncreateNode: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n",
-							valueName, valueName);
+					quit("\ncreateNode: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
 				if (strlen(valuestr) == 0) {
-					quit(
-							"\ncreateNode: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n",
-							valueName, valueName);
+					quit("\ncreateNode: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
 				}
 
 				value = (double) atof(valuestr);
+				printf("valuestr = %s\n",valuestr);
+
 
 				/* Create the new node */
-
-				createAttribute(cur, valueName, commentString, units, valuestr);
-				//				commentNode = xmlNewComment(commentString);
-				//				xmlAddChild(cur, commentNode);
-			//	addCommentNode(cur, commentString, units);
-			//	newnode = xmlNewTextChild(cur, NULL, valueName, valuestr);
-				//xmlSetProp(newnode, "comment", comment);
-				//xmlSetProp(newnode, "RecommendedValue", getRecommendedValue(buf));
-				//if(strlen(units) > 0)
-				//		xmlSetProp(newnode, "units", units);
+				createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
 				return;
 
 			}
@@ -616,8 +460,7 @@ void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment,
 	quit("createNode: Could not find %s\n", valueName);
 }
 
-void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName,
-		char *comment, char *units) {
+void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units) {
 	char ch, buf[200], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
 	int buflen = 200;
@@ -641,30 +484,17 @@ void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName,
 				valuestr = strtok(NULL, seps);
 
 				if (valuestr == NULL)
-					quit(
-							"\n%s parameter not found. Please ensure the format for this parameter is: \n%s value \n",
-							valueName, valueName);
+					quit("\n%s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
 				if (strlen(valuestr) == 0) {
-					quit(
-							"\n%s parameter not found. Please ensure the format for this parameter is: \n%s value \n",
-							valueName, valueName);
+					quit("\n%s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
 				}
 
 				// Get the next line.
 				fgets(buf, buflen, infile);
 
 				/* Create the new node */
-				createAttribute(cur, valueName, commentString, units, valuestr);
+				createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, commentString, units, valuestr);
 
-				//newnode = xmlNewNode( NULL, valueName);
-				//xmlAddChild(cur, newnode);
-				/* Create the new node */
-				//addCommentNode(cur, commentString, units);
-				//				commentNode = xmlNewComment(commentString);
-				//				xmlAddChild(cur, commentNode);
-
-				//newnode = xmlNewTextChild(cur, NULL, valueName, buf);
-				//	xmlSetProp(newnode, "comment", comment);
 				return;
 
 			}
@@ -735,8 +565,7 @@ xmlNodePtr getNode(xmlDocPtr doc, char *xpath) {
  *
  *
  */
-int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values,
-		int size, int entry_type) {
+int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type) {
 	int i;
 	FPTYPE val, lastval;
 	int index = 0;
@@ -774,14 +603,11 @@ int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values,
 
 		if (varStr == NULL) {
 			if (i == 0) {
-				quit("readXMLArray: Can't read any array values for %s\n",
-						xpath);
+				quit("readXMLArray: Can't read any array values for %s\n", xpath);
 				return -1;
 			} else {
 				// not enough values - fill remainder with last value */
-				printf(
-						"readXMLArray: Filling to end of array %s with last value, %e\n",
-						xpath, lastval);
+				printf("readXMLArray: Filling to end of array %s with last value, %e\n", xpath, lastval);
 				for (; i < size; ++i)
 					(*values)[i] = lastval;
 				break;

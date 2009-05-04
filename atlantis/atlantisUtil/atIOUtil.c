@@ -237,7 +237,6 @@ FPTYPE  readXMLValue(int localecotest, int isRequired, xmlDocPtr doc, int entry_
 		if(isRequired == TRUE)
 			quit("Error: Cannot find ecological parameter %s.\n", valueName);
 
-		printf("node not found\n");
 		return 0.0;
 	}
 
