@@ -75,7 +75,8 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 		{ "Recruitment/FLAG_MAX_SPAWN_TEMP", max_spawn_temp_id, no_checking, 1 },
 		{ "Recruitment/FLAG_AGECLASSSIZE", AgeClassSize_id, no_checking, 1 },
 
-		{ "Fish_Respiration/FLAG_KA", KA_id, no_checking, 1 }, { "Fish_Respiration/FLAG_KB", KB_id, no_checking, 1 },
+		{ "FLAG_KA", KA_id, no_checking, 1 },
+		{ "FLAG_KB", KB_id, no_checking, 1 },
 
 		{ "Detritus_Conversion/FLAG_FDM", FDMort_id, no_checking, 1 }, { "Detritus_Conversion/FLAG_FDG", FDG_id, no_checking, 1 }, {
 				"Detritus_Conversion/FLAG_FDGDL", FDGDL_id, no_checking, 1 }, { "Detritus_Conversion/FLAG_FDGDR", FDGDR_id, no_checking, 1 },
@@ -100,11 +101,12 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 		{ "FLAG_SEARCH_VOLUME", vl_id, no_checking, 86400.0 },
 		{ "FLAG_HANDOVER_TIME", ht_id, no_checking, 1.0 },
 
-		{ "Assimilation_Efficiency/FLAG_E", E1_id, no_checking, 1 },
-		{ "Assimilation_Efficiency/FLAG_EPLANT", E2_id, no_checking, 1 },
-		{ "Assimilation_Efficiency/FLAG_EDL", E3_id, no_checking, 1 },
-		{ "Assimilation_Efficiency/FLAG_EDR", E4_id, no_checking, 1 },
-		{ "Assimilation_Efficiency/FLAG_Q10EFF", flagq10eff_id, integer_check, 1 },
+		/* Assimilation_Efficiency Diet_Information parameters */
+		{ "FLAG_E", E1_id, no_checking, 1 },
+		{ "FLAG_EPLANT", E2_id, no_checking, 1 },
+		{ "FLAG_EDL", E3_id, no_checking, 1 },
+		{ "FLAG_EDR", E4_id, no_checking, 1 },
+		{ "FLAG_Q10EFF", flagq10eff_id, integer_check, 1 },
 
 				// Primary producer values
 		{ "FLAG_KTUR", KTUR_id, no_checking, 1 },
@@ -114,13 +116,14 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 		{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, no_checking, 1.0 },
 		{ "FLAG_KI_T15", KI_T15_id, no_checking, 1.0 },
 
-		{ "Mortality/FLAG_LYSIS_RATE", KLYS_id, proportion_check, 86400.0 }, { "Mortality/FLAG_FSBDR", FSBDR_id, no_checking, 1.0 }, {
-				"Mortality/FLAG_mS_T15", mS_T15_id, proportion_check, 86400.0 },
+		{ "Mortality/FLAG_LYSIS_RATE", KLYS_id, proportion_check, 86400.0 },
+		{ "Mortality/FLAG_FSBDR", FSBDR_id, no_checking, 1.0 },
+		{ "Mortality/FLAG_mS_T15", mS_T15_id, proportion_check, 86400.0 },
 
-		{ "Mortality/Oxygen_Mortality/FLAG_DEPTH_OXYGEN_MORTALITY", mD_id, proportion_check, 86400.0 }, {
-				"Mortality/Oxygen_Mortality/FLAG_OXYGEN_DEP_MORTALITY", mO_id, proportion_check, 86400.0 }, {
-				"Mortality/Oxygen_Mortality/FLAG_LETHAL_OXYGEN", KO2_id, no_checking, 1.0 }, { "Mortality/Oxygen_Mortality/FLAG_LIMITING_OXYGEN",
-				KO2LIM_id, no_checking, 1.0 },
+		{ "Mortality/Oxygen_Mortality/FLAG_DEPTH_OXYGEN_MORTALITY", mD_id, proportion_check, 86400.0 },
+		{ "Mortality/Oxygen_Mortality/FLAG_OXYGEN_DEP_MORTALITY", mO_id, proportion_check, 86400.0 },
+		{ "Mortality/Oxygen_Mortality/FLAG_LETHAL_OXYGEN", KO2_id, no_checking, 1.0 },
+		{ "Mortality/Oxygen_Mortality/FLAG_LIMITING_OXYGEN", KO2LIM_id, no_checking, 1.0 },
 
 				/** Spatial_Threshold values */
 		{ "FLAG_LOW", low_id, no_checking, 1.0 },

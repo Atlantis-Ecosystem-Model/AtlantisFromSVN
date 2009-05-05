@@ -1397,6 +1397,7 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	if(verbose)
 		printf("Reading the Diet_Information values\n");
+
 	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Diet_Information");
 	if (attributeGroupNode == NULL)
 		quit("Diet_Information attribute group not found.\n");
@@ -1489,31 +1490,144 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	readSpeciesParamValues(bm, attributeGroupNode, KU_id);
 	readSpeciesParamValues(bm, attributeGroupNode, vl_id);
 	readSpeciesParamValues(bm, attributeGroupNode, vla_T15_id);
+	readSpeciesParamValues(bm, attributeGroupNode, vlb_id);
+	readSpeciesParamValues(bm, attributeGroupNode, ht_id);
+	readSpeciesParamValues(bm, attributeGroupNode, hta_id);
+	readSpeciesParamValues(bm, attributeGroupNode, htb_id);
+	readSpeciesParamValues(bm, attributeGroupNode, pR_id);
+	readSpeciesParamValues(bm, attributeGroupNode, li_a_id);
+	readSpeciesParamValues(bm, attributeGroupNode, li_b_id);
 
 
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Assimilation_Efficiency");
+	if (attributeGroup == NULL)
+		quit("Diet_Information/Assimilation_Efficiency attribute group not found.\n");
 
+	readSpeciesParamValues(bm, attributeGroup, E1_id);
+	readSpeciesParamValues(bm, attributeGroup, E1_id);
+	readSpeciesParamValues(bm, attributeGroup, E3_id);
+	readSpeciesParamValues(bm, attributeGroup, E4_id);
+	readSpeciesParamValues(bm, attributeGroup, flagq10eff_id);
 
-
-
-
-//	printf("**");
-//	fflush(stdout);
-//	printf("\n\n");
-//
-//	/* In case need temperature dependent efficiencies store original values */
-//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-//		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-//			FunctGroupArray[sp].speciesParams[E1orig_id] = FunctGroupArray[sp].speciesParams[E1_id];
-//			FunctGroupArray[sp].speciesParams[E2orig_id] = FunctGroupArray[sp].speciesParams[E2_id];
-//			FunctGroupArray[sp].speciesParams[E3orig_id] = FunctGroupArray[sp].speciesParams[E3_id];
-//			FunctGroupArray[sp].speciesParams[E4orig_id] = FunctGroupArray[sp].speciesParams[E4_id];
-//		}
-//	}
-
-
+	/* In case need temperature dependent efficiencies store original values */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			FunctGroupArray[sp].speciesParams[E1orig_id] = FunctGroupArray[sp].speciesParams[E1_id];
+			FunctGroupArray[sp].speciesParams[E2orig_id] = FunctGroupArray[sp].speciesParams[E2_id];
+			FunctGroupArray[sp].speciesParams[E3orig_id] = FunctGroupArray[sp].speciesParams[E3_id];
+			FunctGroupArray[sp].speciesParams[E4orig_id] = FunctGroupArray[sp].speciesParams[E4_id];
+		}
+	}
 
 }
 
+void readFishRespirationValues(MSEBoxModel *bm, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+	int sp;
+
+	if(verbose)
+		printf("Reading the Fish_Respiration values\n");
+
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Fish_Respiration");
+	if (attributeGroupNode == NULL)
+		quit("Fish_Respiration attribute group not found.\n");
+
+	KST_fish = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KST_fish");
+	KST_shark = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KST_shark");
+	KST_bird = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KST_bird");
+	KST_mammal = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KST_mammal");
+
+	for (sp = 0; sp < bm->K_num_vert_sp; sp++) {
+		if (FunctGroupArray[sp].speciesParams[isfish_id] > 0)
+			FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
+		else if (FunctGroupArray[sp].speciesParams[isshark_id] > 0)
+			FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
+		else if (FunctGroupArray[sp].speciesParams[isbird_id] > 0)
+			FunctGroupArray[sp].speciesParams[KST_id] = KST_bird;
+		else
+			FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
+	}
+
+	Ktmp_fish = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ktmp_fish");
+	Ktmp_shark = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ktmp_shark");
+	Ktmp_bird = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ktmp_bird");
+	Ktmp_mammal = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ktmp_mammal");
+
+	readSpeciesParamValues(bm, attributeGroupNode, KA_id);
+	readSpeciesParamValues(bm, attributeGroupNode, KB_id);
+}
+
+/**
+ *	\brief Read data into the 2 d Array. Assumes the guild is the first index in the array.
+ */
+void ReadImplicitMortalityRateXML(MSEBoxModel *bm, xmlNodePtr parent) {
+
+	FPTYPE *values = 0;
+	//char xpath[100];
+	int guild, b;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading ImplicitSeabirdMortalityRate values\n");
+
+	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, "ImplicitSeabirdMortalityRate");
+	if (attributeNode == NULL)
+		quit("Mortality/ImplicitSeabirdMortalityRate attribute group not found.\n");
+
+	/* Read in the seabird data first */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, 4);
+			for (b = 0; b < 4; b++)
+				bm->mS[guild][b][0] = values[b];
+
+			free(values);
+		}
+	}
+
+	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, "ImplicitFishMortalityRate");
+	if (attributeNode == NULL)
+		quit("Mortality/ImplicitFishMortalityRate attribute group not found.\n");
+
+	/* Read in the seabird data first */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, 4);
+
+			for (b = 0; b < 4; b++)
+				bm->mS[guild][b][1] = values[b];
+			free(values);
+
+		}
+	}
+
+}
+
+
+void readMortalityValues(MSEBoxModel *bm, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+	FPTYPE numsec = 86400.0; /* number of seconds in a day */
+
+	if(verbose)
+		printf("Reading the Mortality values\n");
+
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Mortality");
+	if (attributeGroupNode == NULL)
+		quit("Mortality attribute group not found.\n");
+
+
+	readSpeciesParamValues(bm, attributeGroupNode, KLYS_id);
+	readCohortSpeciesParamValues(bm, attributeGroupNode, mL_T15_id);
+	readCohortSpeciesParamValues(bm, attributeGroupNode, mQ_T15_id);
+
+	ReadImplicitMortalityRateXML(bm, attributeGroupNode);
+
+	/* Starvation mortality for fish (based on condition) */
+	mStarve = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Mortality/mStarve") / numsec;
+	Kthreshm = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Mortality/Kthreshm");
+}
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
  */
@@ -1614,40 +1728,6 @@ void ReadVertSpeciesIntegerXML(MSEBoxModel *bm, xmlDocPtr doc, char *parameterNa
 //}
 
 
-/**
- *	\brief Read data into the 2 d Array. Assumes the guild is the first index in the array.
- */
-void ReadImplicitMortalityRateXML(MSEBoxModel *bm, xmlDocPtr doc) {
-
-	FPTYPE *values = 0;
-	char xpath[100];
-	int guild, b;
-
-	if (verbose)
-		printf("Reading ImplicitSeabirdMortalityRate values\n");
-
-	/* Read in the seabird data first */
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			sprintf(xpath, "/AtlantisBiology/Mortality/ImplicitSeabirdMortalityRate/%s", FunctGroupArray[guild].groupCode);
-			// Read the data into a temp array.
-			readXMLArray(doc, xpath, TRUE, &values, 4, no_checking);
-
-			for (b = 0; b < 4; b++)
-				bm->mS[guild][b][0] = values[b];
-
-			free(values);
-			sprintf(xpath, "/AtlantisBiology/Mortality/ImplicitFishMortalityRate/%s", FunctGroupArray[guild].groupCode);
-			// Read the data into a temp array.
-			readXMLArray(doc, xpath, TRUE, &values, 4, no_checking);
-
-			for (b = 0; b < 4; b++)
-				bm->mS[guild][b][1] = values[b];
-			free(values);
-
-		}
-	}
-}
 
 
 /**
@@ -1899,6 +1979,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 	readMigrationInformation(bm, inputDoc->children);
 	readVertBodyValues(bm, inputDoc->children);
 	readDietInformationValues(bm, inputDoc->children);
+	readFishRespirationValues(bm, inputDoc->children);
+	readMortalityValues(bm, inputDoc->children);
 	quit("");
 
 //	/* Initalise the min and max depth values for each group - this is only used for the shallow and deep benthic groups.*/
