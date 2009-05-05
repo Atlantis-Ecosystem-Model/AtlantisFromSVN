@@ -298,6 +298,9 @@ xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) 
 		printf("xpath = %s\n", xpath);
 	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
 
+	if(attributeNode == NULL)
+		return NULL;
+
 	if (attributeNode->nodesetval->nodeNr > 0) {
 		returnValue = attributeNode->nodesetval->nodeTab[0];
 	} else {
@@ -335,6 +338,9 @@ void setAtlantisXMLNodeValue(int type, xmlNodePtr parent, char *attributeName, c
 	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
 	if (attributeNode->nodesetval->nodeNr > 0) {
 		setNodeProperty(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], value);
+	}else{
+		/* Create the node */
+		createAtlantisXMLNode(type, parent, attributeName, "", "", value);
 	}
 	xmlXPathFreeObject(attributeNode);
 }
@@ -565,7 +571,6 @@ FPTYPE *parseIntoArray(char *paramName, char *valueStr, int size, int entry_type
 	FPTYPE val;
 	FPTYPE 	lastval = 0;
 
-
 	// Read in value until size is reached.
 	for (i = 0; i < size; ++i) {
 
@@ -611,7 +616,7 @@ FPTYPE *parseIntoArray(char *paramName, char *valueStr, int size, int entry_type
  *	2 = values are [0,1]
  *	3 = values are [0,1] and sum of values is 1.0
  */
-int readAtlantisXMLArrayChecked(int type, xmlNodePtr parent, int entry_type, char *key, double **p, int *size, int verifsize)
+int readAtlantisXMLArrayChecked(int type, xmlNodePtr parent, int entry_type, char *key, double **p, int size)
 {
 	xmlNodePtr attributeNode;
 	char *values;
@@ -619,9 +624,8 @@ int readAtlantisXMLArrayChecked(int type, xmlNodePtr parent, int entry_type, cha
 	attributeNode = getAtlantisXMLNode(type, parent, key);
 	values = getAtlantisNodeValueString(type, attributeNode);
 
-
 	// Read the data into a temp array.
-	*p = parseIntoArray(type, values, size, entry_type);
+	*p = parseIntoArray(key, values, size, entry_type);
 	return TRUE;
 }
 

@@ -215,14 +215,14 @@ void at_readParams
  *	Output: returned value of the parameter, or 0.0 if it's not found.
  *
  *****************************************************************************/
-FPTYPE  readXMLValue(int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName)
+FPTYPE  readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName)
 {
-    char *valueStr;
+   // char *valueStr;
     FPTYPE value;
-	xmlXPathObjectPtr node;
+	//xmlXPathObjectPtr node;
 	xmlNodePtr attributeNode;
 
-	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, valueName);
+	attributeNode = getAtlantisXMLNode(type, parent, valueName);
 
 	if(attributeNode == NULL){
 		if(isRequired == TRUE)
@@ -235,12 +235,12 @@ FPTYPE  readXMLValue(int localecotest, int isRequired, xmlNodePtr parent, int en
 
 	if(verbose > 1)
 		printf("value = %e\n",value);
-	valueCheck(valueStr, value, entry_type);
+	valueCheck(valueName, value, entry_type);
 	if (localecotest > 2)
-		printf("Ecosystem parameter: %s = %s\n", valueName, valueStr);
+		printf("Ecosystem parameter: %s = %f\n", valueName, value);
 
-	free(valueStr);
-	xmlXPathFreeObject(node);
+	//free(valueStr);
+	//xmlXPathFreeObject(node);
 	return value;
 }
 
@@ -721,7 +721,7 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, i
 }
 
 int checkArray(FPTYPE **p, int sized, int entry_type, char *key) {
-	int returnValue = 0;
+	int returnValue = TRUE;
 	int i;
 	FPTYPE sum, diff, base;
 

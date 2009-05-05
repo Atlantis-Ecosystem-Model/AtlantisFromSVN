@@ -2566,7 +2566,7 @@ xmlNodePtr InitMaxLimitationSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent, char 
 			if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
 					|| FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
 					|| FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF) {
-				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, newnode, FunctGroupArray[guild].groupCode, "0.0", "", "");
+				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, newnode, FunctGroupArray[guild].groupCode, "", "", "0.0");
 
 //				groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
 //				xmlAddChild(newnode, groupnode);
@@ -2853,7 +2853,7 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 	createNode(fp, childGoupingNode, "K_nit_T15", "Rate of nitrification by free bacteria", "");
 	createNode(fp, childGoupingNode, "K_conc", "Half concentration level for nitrification by PFB", "mg N m-3");
 
-	createNode(fp, groupingNode, "p_NH_anad", "Proportion of NH4 adsorped to NH4 dissolved", "");
+	createNode(fp, childGoupingNode, "p_NH_anad", "Proportion of NH4 adsorped to NH4 dissolved", "");
 
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Redfield", "Redfield parameters", "", "");
 
@@ -3073,12 +3073,6 @@ void createBacteriaXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr grou
 	createNode(fp, childGoupingNode, "XBB_DR", "Maximum ratio of BB to DR biomass", "");
 	createNode(fp, childGoupingNode, "k_PB", "Shape of PB growth eq'n, 1 = linear, 3 = drop before max, 5 = drop at max", "");
 	createNode(fp, childGoupingNode, "k_BB", "Shape of BB growth eq'n, 1 = linear, 3 = drop before max, 5 = drop at max", "");
-
-	createNode(fp, childGoupingNode, "BBthresh", "Threshold BB flux level where damping starts", "mg N m-2 s-1");
-	createNode(fp, childGoupingNode, "BBdamp", "Damping coefficient for BB fluxes", "");
-
-	createNode(fp, childGoupingNode, "Bmindepth", "Minimum depth deep benthic groups found at", "m");
-	createNode(fp, childGoupingNode, "Bmaxdepth", "Maximum depth shallow benthic groups fount at", "m");
 }
 
 void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {

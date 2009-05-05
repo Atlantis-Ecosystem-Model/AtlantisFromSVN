@@ -1,4 +1,4 @@
-BASEDIR = /home/bec/Code/AtlantisBecDev
+BASEDIR = /home/bec/Code/AtlantisBecDev/atlantis
 
 INCLUDES = $(shell pkg-config --cflags libcsoap) \
 	-I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \

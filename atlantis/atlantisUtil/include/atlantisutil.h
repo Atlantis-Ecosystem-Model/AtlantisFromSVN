@@ -517,5 +517,5 @@ void outputTracer(MSEBoxModel *bm, FILE *llogfp);
 void outputTracerArrays(MSEBoxModel *bm, FILE *llogfp);
 void assignTracerArrays(MSEBoxModel *bm);
 void outputTracerData(MSEBoxModel *bm, FILE *logfp);
-FPTYPE  readXMLValue(int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
+FPTYPE  readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
 
