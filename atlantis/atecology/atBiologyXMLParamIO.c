@@ -1602,13 +1602,13 @@ void ReadImplicitMortalityRateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 		}
 	}
-
 }
 
 
 void readMortalityValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode, attributeGroup;
 	FPTYPE numsec = 86400.0; /* number of seconds in a day */
+	int sp;
 
 	if(verbose)
 		printf("Reading the Mortality values\n");
@@ -1625,8 +1625,8 @@ void readMortalityValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	ReadImplicitMortalityRateXML(bm, attributeGroupNode);
 
 	/* Starvation mortality for fish (based on condition) */
-	mStarve = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Mortality/mStarve") / numsec;
-	Kthreshm = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Mortality/Kthreshm");
+	mStarve = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "mStarve") / numsec;
+	Kthreshm = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Kthreshm");
 
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Oxygen_Mortality");
 	if (attributeGroup == NULL)
@@ -1638,6 +1638,120 @@ void readMortalityValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	readSpeciesParamValues(bm, attributeGroup, KO2LIM_id);
 
 
+	readSpeciesParamValues(bm, attributeGroupNode, FSBDR_id);
+	/* Demersal fish sloppy feeding */
+	FFDDR = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "FFDDR");
+
+}
+void readDetritusConversionValues(MSEBoxModel *bm, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode, attributeGroup;
+	FPTYPE numsec = 86400.0; /* number of seconds in a day */
+	int sp;
+
+	if(verbose)
+		printf("Reading the Detritus_Conversion values\n");
+
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Detritus_Conversion");
+	if (attributeGroupNode == NULL)
+		quit("Detritus_Conversion attribute group not found.\n");
+
+	readSpeciesParamValues(bm, attributeGroupNode, FDG_id);
+	readSpeciesParamValues(bm, attributeGroupNode, FDGDL_id);
+	readSpeciesParamValues(bm, attributeGroupNode, FDGDR_id);
+	readSpeciesParamValues(bm, attributeGroupNode, FDMort_id);
+
+	/* Split up of losses to detritus between labile and refractory detritus */
+	FDL_fish = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_fish");
+	FDL_benth = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_benth");
+	FDL_top = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_top");
+	FDL_wc = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_wc");
+
+	for (sp = 0; sp < bm->K_num_vert_sp; sp++) {
+		if ((FunctGroupArray[sp].speciesParams[isfish_id] > 0) || (FunctGroupArray[sp].speciesParams[isshark_id] > 0))
+			FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
+		else
+			FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;
+	}
+
+	/* Fraction of bacterial losses sent to detritus */
+	FPB_DR = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FPB_DR");
+	FBB_DR = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FBB_DR");
+
+	/* Fraction of bacterial losses sent to DON */
+	FPB_DON = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FPB_DON");
+	FBB_DON = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FBB_DON");
+
+	/* Fraction of infaunal NH involved in denitrification */
+	Fben_den = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Fben_den");
+
+
+}
+
+
+/**
+ *	\brief Read the data into the recruit_vdistrib array from the input XML file.
+ */
+void ReadKDENRXML(MSEBoxModel *bm, xmlNodePtr parent) {
+
+	FPTYPE *values = 0;
+	//char xpath[100];
+	int guild, b;
+	int counter;
+	FPTYPE sum;
+
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading KDENR values\n");
+
+	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, "KDENR");
+	if (attributeNode == NULL)
+		quit("KDENR attribute group not found.\n");
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			counter = (int) FunctGroupArray[guild].speciesParams[numstock_id];
+
+			readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, counter);
+
+
+//
+//			sprintf(xpath, "/AtlantisBiology/Recruitment/KDENR/%s", FunctGroupArray[guild].groupCode);
+//
+//			// Read the data into a temp array.
+//			readXMLArray(doc, xpath, TRUE, &values, counter, no_checking);
+			sum = 0.0;
+
+			for (b = 0; b < counter; b++) {
+				KDENR[guild][b] = values[b];
+				sum = sum + values[b];
+			}
+			FunctGroupArray[guild].speciesParams[KDENR_id] = sum;
+
+			free(values);
+
+		}
+	}
+}
+
+void readRecruitmentValues(MSEBoxModel *bm, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode, attributeGroup;
+	FPTYPE numsec = 86400.0; /* number of seconds in a day */
+	int sp;
+
+	if(verbose)
+		printf("Reading the Recruitment values\n");
+
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Recruitment");
+	if (attributeGroupNode == NULL)
+		quit("Recruitment attribute group not found.\n");
+
+
+
+		/* Spawning related */
+	flagtrecruitdistrib = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "Recruitment/flagtrecruitdistrib");
+	ReadKDENRXML(bm, attributeGroupNode);
 }
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
@@ -1858,42 +1972,6 @@ void ReadrecSTOCKXML(MSEBoxModel *bm, xmlDocPtr doc) {
 	}
 }
 
-/**
- *	\brief Read the data into the recruit_vdistrib array from the input XML file.
- */
-void ReadKDENRXML(MSEBoxModel *bm, xmlDocPtr doc) {
-
-	FPTYPE *values = 0;
-	char xpath[100];
-	int guild, b;
-	int counter;
-	FPTYPE sum;
-
-	if (verbose)
-		printf("Reading KDENR values\n");
-
-	/* Create a node for each functional group*/
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			counter = (int) FunctGroupArray[guild].speciesParams[numstock_id];
-
-			sprintf(xpath, "/AtlantisBiology/Recruitment/KDENR/%s", FunctGroupArray[guild].groupCode);
-
-			// Read the data into a temp array.
-			readXMLArray(doc, xpath, TRUE, &values, counter, no_checking);
-			sum = 0.0;
-
-			for (b = 0; b < counter; b++) {
-				KDENR[guild][b] = values[b];
-				sum = sum + values[b];
-			}
-			FunctGroupArray[guild].speciesParams[KDENR_id] = sum;
-
-			free(values);
-
-		}
-	}
-}
 
 /* Read in the SpawningProportion data.
  * */
@@ -1992,6 +2070,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 	readDietInformationValues(bm, inputDoc->children);
 	readFishRespirationValues(bm, inputDoc->children);
 	readMortalityValues(bm, inputDoc->children);
+	readDetritusConversionValues(bm, inputDoc->children);
+	readRecruitmentValues(bm, inputDoc->children);
 	quit("");
 
 //	/* Initalise the min and max depth values for each group - this is only used for the shallow and deep benthic groups.*/

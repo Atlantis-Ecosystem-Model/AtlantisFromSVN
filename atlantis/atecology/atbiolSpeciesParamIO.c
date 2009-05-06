@@ -78,8 +78,11 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 		{ "FLAG_KA", KA_id, no_checking, 1 },
 		{ "FLAG_KB", KB_id, no_checking, 1 },
 
-		{ "Detritus_Conversion/FLAG_FDM", FDMort_id, no_checking, 1 }, { "Detritus_Conversion/FLAG_FDG", FDG_id, no_checking, 1 }, {
-				"Detritus_Conversion/FLAG_FDGDL", FDGDL_id, no_checking, 1 }, { "Detritus_Conversion/FLAG_FDGDR", FDGDR_id, no_checking, 1 },
+		/** Detritus_Conversion parameters */
+		{ "FLAG_FDM", FDMort_id, no_checking, 1 },
+		{ "FLAG_FDG", FDG_id, no_checking, 1 },
+		{ "FLAG_FDGDL", FDGDL_id, no_checking, 1 },
+		{ "FLAG_FDGDR", FDGDR_id, no_checking, 1 },
 
 				/**Diet_Information parameters */
 		{ "FLAG_CATCHEATE", catcheater_id, integer_check, 1 },
@@ -279,8 +282,11 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 int numCohortSpeciesParams = 5;
 SpeciesParamStruct cohortSpeciesParamStructArray[5] = {
 
-{ "Mortality/FLAG_MQ_T15", mQ_T15_id, proportion_check, 86400.0 }, /* Divide by the number of seconds in a day*/
-{ "Mortality/FLAG_ML_T15", mL_T15_id, proportion_check, 86400.0 },
+		/** Mortality values */
+{ "FLAG_MQ_T15", mQ_T15_id, proportion_check, 86400.0 }, /* Divide by the number of seconds in a day*/
+{ "FLAG_ML_T15", mL_T15_id, proportion_check, 86400.0 },
+
+	/** Migration Values */
 { "FLAG_MIGRATE", num_migrate_id, integer_check, 1 },
 
 { "Reproduction/FLAG_TIME_SPAWN", Time_Spawn_id, integer_check, 1 },
