@@ -116,16 +116,18 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 		{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, no_checking, 1.0 },
 		{ "FLAG_KI_T15", KI_T15_id, no_checking, 1.0 },
 
-		{ "Mortality/FLAG_LYSIS_RATE", KLYS_id, proportion_check, 86400.0 },
-		{ "Mortality/FLAG_FSBDR", FSBDR_id, no_checking, 1.0 },
-		{ "Mortality/FLAG_mS_T15", mS_T15_id, proportion_check, 86400.0 },
+		/** Mortality parameters */
+		{ "FLAG_LYSIS_RATE", KLYS_id, proportion_check, 86400.0 },
+		{ "FLAG_FSBDR", FSBDR_id, no_checking, 1.0 },
+		{ "FLAG_mS_T15", mS_T15_id, proportion_check, 86400.0 },
 
-		{ "Mortality/Oxygen_Mortality/FLAG_DEPTH_OXYGEN_MORTALITY", mD_id, proportion_check, 86400.0 },
-		{ "Mortality/Oxygen_Mortality/FLAG_OXYGEN_DEP_MORTALITY", mO_id, proportion_check, 86400.0 },
-		{ "Mortality/Oxygen_Mortality/FLAG_LETHAL_OXYGEN", KO2_id, no_checking, 1.0 },
-		{ "Mortality/Oxygen_Mortality/FLAG_LIMITING_OXYGEN", KO2LIM_id, no_checking, 1.0 },
+		/** Oxygen_Mortality parameters */
+		{ "FLAG_DEPTH_OXYGEN_MORTALITY", mD_id, proportion_check, 86400.0 },
+		{ "FLAG_OXYGEN_DEP_MORTALITY", mO_id, proportion_check, 86400.0 },
+		{ "FLAG_LETHAL_OXYGEN", KO2_id, no_checking, 1.0 },
+		{ "FLAG_LIMITING_OXYGEN", KO2LIM_id, no_checking, 1.0 },
 
-				/** Spatial_Threshold values */
+		/** Spatial_Threshold values */
 		{ "FLAG_LOW", low_id, no_checking, 1.0 },
 		{ "FLAG_MAX", max_id, no_checking, 1.0 },
 		{ "FLAG_SAT", sat_id, no_checking, 1.0 },

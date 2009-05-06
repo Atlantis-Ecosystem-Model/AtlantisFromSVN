@@ -1607,7 +1607,7 @@ void ReadImplicitMortalityRateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 
 void readMortalityValues(MSEBoxModel *bm, xmlNodePtr parent) {
-	xmlNodePtr attributeGroupNode;
+	xmlNodePtr attributeGroupNode, attributeGroup;
 	FPTYPE numsec = 86400.0; /* number of seconds in a day */
 
 	if(verbose)
@@ -1627,6 +1627,17 @@ void readMortalityValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Starvation mortality for fish (based on condition) */
 	mStarve = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Mortality/mStarve") / numsec;
 	Kthreshm = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Mortality/Kthreshm");
+
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Oxygen_Mortality");
+	if (attributeGroup == NULL)
+		quit("Mortality/Oxygen_Mortality attribute group not found.\n");
+
+	readSpeciesParamValues(bm, attributeGroup, mD_id);
+	readSpeciesParamValues(bm, attributeGroup, mO_id);
+	readSpeciesParamValues(bm, attributeGroup, KO2_id);
+	readSpeciesParamValues(bm, attributeGroup, KO2LIM_id);
+
+
 }
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
