@@ -46,7 +46,7 @@ xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeNam
 xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName);
 xmlNodePtr getOrCreateAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName);
 void setAtlantisXMLNodeValue(int type, xmlNodePtr parent, char *attributeName, char *value);
-void setAtlantisXMLNodeValueAppend(int type, xmlNodePtr parent, char *attributeName, char *value, int append);
+void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex);
 FPTYPE getAtlantisNodeValueDouble(int type, xmlNodePtr node);
 int getAtlantisNodeValueInt(int type, xmlNodePtr node);
 char *getAtlantisNodeValueString(int type, xmlNodePtr node);
