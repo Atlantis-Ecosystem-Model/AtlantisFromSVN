@@ -27,6 +27,10 @@
 
 			02-02-2009 Beth Fulton
 			Change the variable called small to small_num.
+
+			11-05-2009 Bec Gorton
+			Moved the num_migrate_id parameter from the cohort species parameters to the normal species
+			parameters.
 **************************************************************************/
 
 /*  Open library routines */
@@ -307,7 +311,7 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 				flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
 				sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
 				maxstock_id = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
-				spmigrate = (int)(FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]);
+				spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
 				age_mat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
 
 				if(flag_sp){
