@@ -32,7 +32,7 @@
 
                 02-10-2008 Bec Gorton
                    Removed references to jCEP and jPWN.
-				
+
 				16-01-2009 Bec Gorton
 				Added code to check the flagrandom flag in the invertegrate
 				migration date code. Previously this was not checked and a random
@@ -479,7 +479,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 				for(cohort=0; cohort<2; cohort++){
 					/* Loop through each possible migration and calcule the migration dates */
-					for(migrationID = 0; migrationID < FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]; migrationID++){
+					for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
 
 						sp_migrate  = FALSE;
 						MigrateAway[migrationID][cohort][sp] = 366;
@@ -581,7 +581,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 						FunctGroupArray[sp].AgeNow[cohort] = 363;
 
 					/* Loop through each possible migration and calcule the migration dates */
-					for(migrationID = 0; migrationID < FunctGroupArray[sp].cohortSpeciesParams[cohort][num_migrate_id]; migrationID++)
+					for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
 						CalculateMigrationDates(bm, llogfp, sp, cohort, migrationID, do_debug);
 
 				}
@@ -600,7 +600,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 				break;
 			case BIOMASS:
 				/* Loop through each possible migration and calcule the migration dates */
-				for(migrationID = 0; migrationID < FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]; migrationID++)
+				for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
 					CalculateMigrationDates(bm, llogfp, sp, 0, migrationID, do_debug);
 
 				break;
