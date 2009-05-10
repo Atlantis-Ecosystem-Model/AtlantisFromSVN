@@ -202,7 +202,7 @@ typedef enum
 	BIOMASS
 }GROUP_TYPES;
 
-//TODO: Add a dinoflag group.
+//TODO: Add a Seagrass group.
 typedef enum {
     LG_PHY,
     SM_PHY,
