@@ -428,7 +428,7 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
             for (sp=0; sp< bm->K_num_tot_sp; sp++) {
             	if(FunctGroupArray[sp].isVertebrate == TRUE){
             		spmigin = 0;
-            		if (FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id] > 0)
+            		if (FunctGroupArray[sp].speciesParams[num_migrate_id] > 0)
             			spmigin = 1;
 
             		for (n=0; n<FunctGroupArray[sp].numCohorts; n++) {
