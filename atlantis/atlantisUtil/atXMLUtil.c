@@ -21,6 +21,9 @@
  *	02-05-209 Bec Gorton
  *	Added the more generic XMl functions.
  *
+ *	11-05-2009 Bec Gorton
+ *	Added the setAtlantisXMLNodeValueReplace function and got rid of the append function.
+ *
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,11 +43,12 @@
 #include <atXMLUtil.h>
 #include <atlantisutil.h>
 
-char AtlantisXMLObjectNAMES[6][3][100] = {
-		{ "AttributeGroup", "AttributeGroupName", "" },
-		{ "Attribute", "AttributeName", "AttributeValue" }, {
-		"GroupAttribute", "GroupName", "AttributeValue" }, { "AgeClassAttribute", "AgeClassName", "AttributeValue" }, { "TemporalAttribute",
-		"AttributeName", "AttributeValue" }, { "CohortAttribute", "CohortName", "AttributeValue" } };
+char *writeIntoArray(char *paramName, FPTYPE *valueArray, int size);
+FPTYPE *parseIntoArray(char *paramName, char *valueStr, int size, int entry_type);
+char *replaceStringEntry(char *valueStr, char *replaceStr, int size, int replaceIndex);
+
+char AtlantisXMLObjectNAMES[6][3][100] = { { "AttributeGroup", "AttributeGroupName", "" }, { "Attribute", "AttributeName", "AttributeValue" }, { "GroupAttribute", "GroupName", "AttributeValue" }, {
+		"AgeClassAttribute", "AgeClassName", "AttributeValue" }, { "TemporalAttribute", "AttributeName", "AttributeValue" }, { "CohortAttribute", "CohortName", "AttributeValue" } };
 
 /* Comment out if attributes should be added as attributes not elements */
 //#define ELEMENT_ATTRIBUTE
@@ -166,7 +170,7 @@ void printNode(xmlNodePtr node) {
 	xmlBufferPtr buff = xmlBufferCreate();
 	xmlNodeDump(buff, node->doc, node->doc->children, 1, 1);
 
-	printf("buff = %s\n", (char *)buff->content);
+	printf("buff = %s\n", (char *) buff->content);
 	xmlBufferFree(buff);
 
 }
@@ -278,8 +282,8 @@ xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeNam
 	attributeNode = xmlNewChild(parent, NULL, (unsigned char *) AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], (unsigned char *) "");
 	addNodeProperty(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 
-	if (strlen(value) > 0){
-		printf("set prop\n");
+	if (strlen(value) > 0) {
+		//printf("set prop %s = %s\n", attributeName, value);
 		addNodeProperty(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], value);
 	}
 
@@ -294,11 +298,12 @@ xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) 
 	 * See if the node already exists.
 	 */
 	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
-	if(verbose > 0)
-		printf("xpath = %s\n", xpath);
+	//	if (verbose > 0)
+	//		printf("xpath = %s\n", xpath);
+
 	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
 
-	if(attributeNode == NULL)
+	if (attributeNode == NULL)
 		return NULL;
 
 	if (attributeNode->nodesetval->nodeNr > 0) {
@@ -310,14 +315,12 @@ xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) 
 	return returnValue;
 }
 
-
-
 xmlNodePtr getOrCreateAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) {
 
 	xmlNodePtr returnValue;
 
 	returnValue = getAtlantisXMLNode(type, parent, attributeName);
-	if(returnValue == NULL)
+	if (returnValue == NULL)
 		returnValue = createAtlantisXMLNode(type, parent, attributeName, "", "", "");
 	return returnValue;
 
@@ -338,34 +341,44 @@ void setAtlantisXMLNodeValue(int type, xmlNodePtr parent, char *attributeName, c
 	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
 	if (attributeNode->nodesetval->nodeNr > 0) {
 		setNodeProperty(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], value);
-	}else{
+	} else {
 		/* Create the node */
 		createAtlantisXMLNode(type, parent, attributeName, "", "", value);
 	}
 	xmlXPathFreeObject(attributeNode);
 }
 
-void setAtlantisXMLNodeValueAppend(int type, xmlNodePtr parent, char *attributeName, char *value, int append) {
+void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex) {
 	xmlXPathObjectPtr attributeNode;
 	char xpath[1000];
 	char *currentValue;
-	char newNodeValue[200];
+	char *newNodeValue; /* Hoping this is long enough */
+	//FPTYPE *valueArray;
+	int i;
 
 	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 
 	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
 	if (attributeNode->nodesetval->nodeNr > 0) {
 		currentValue = getNodeProperty(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
-		if (append == TRUE)
-			sprintf(newNodeValue, "%s %s", value, currentValue);
-		else
-			sprintf(newNodeValue, "%s %s", currentValue, value);
-
+		printf("currentValue  = %s\n",currentValue);
+		newNodeValue = replaceStringEntry(currentValue, value, size, replaceIndex);
 		setNodeProperty(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], newNodeValue);
-		free(currentValue);
-	} else {
-		createAtlantisXMLNode(type, parent, attributeName, "", "", value);
+
+
+	}else{
+		printf("creating a new node value = %s\n", value);
+		currentValue = (char *)malloc(sizeof(char) * size * 10);
+		strcpy(currentValue, "0.0");
+		for(i = 1; i < size; i++)
+			strcat(currentValue, " 0.0");
+
+		newNodeValue = replaceStringEntry(currentValue, value, size, replaceIndex);
+		printf("newNodeValue = %s\n",newNodeValue);
+		createAtlantisXMLNode(type, parent, attributeName, "", "", newNodeValue);
+
 	}
+
 	xmlXPathFreeObject(attributeNode);
 }
 
@@ -392,7 +405,7 @@ int getAtlantisNodeValueInt(int type, xmlNodePtr node) {
 
 	if (value == NULL) {
 		printNode(node);
-		printf("AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE] = %s\n",AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
+		printf("AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE] = %s\n", AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 		quit("getAtlantisNodeValueInt %s not found\n", getNodeProperty(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME]));
 	}
 	if (strlen(value) == 0)
@@ -427,8 +440,6 @@ void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, ch
 	char ch, buf[200], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
 	int buflen = 200;
-	//xmlNodePtr newnode;
-//	xmlNodePtr commentNode;
 	char commentString[200];
 
 	strcpy(commentString, comment);
@@ -454,7 +465,7 @@ void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, ch
 				}
 
 				value = (double) atof(valuestr);
-				printf("valuestr = %s\n",valuestr);
+				//printf("valuestr = %s\n",valuestr);
 
 
 				/* Create the new node */
@@ -471,7 +482,6 @@ void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char
 	char ch, buf[200], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
 	int buflen = 200;
-	xmlNodePtr newnode, commentNode;
 	char commentString[2000];
 
 	strcpy(commentString, comment);
@@ -514,7 +524,7 @@ int doesNodeExist(xmlDocPtr doc, char *xpath) {
 	xmlXPathObjectPtr node;
 	int returnValue = 0;
 
-	node = execute_xpath_expression(doc, xpath, NULL);
+	node = execute_xpath_expression(doc, (unsigned char *) xpath, NULL);
 
 	if (node->nodesetval->nodeNr > 0)
 		returnValue = 1;
@@ -527,7 +537,7 @@ xmlNodePtr getNode(xmlDocPtr doc, char *xpath) {
 	xmlXPathObjectPtr node;
 	xmlNodePtr childNode = NULL;
 
-	node = execute_xpath_expression(doc, xpath, NULL);
+	node = execute_xpath_expression(doc, (unsigned char *) xpath, NULL);
 
 	if (node->nodesetval->nodeNr > 0)
 		childNode = node->nodesetval->nodeTab[0];
@@ -538,38 +548,84 @@ xmlNodePtr getNode(xmlDocPtr doc, char *xpath) {
 	//	quit("");
 	return childNode;
 }
-
 /**
- * \brief Create a new node appended to the cur node.
  *
- * This function will search through the original input file
- * and create a replacement node in the XML document.
+ * \brief  Allocates memory that must be freed by the called.
+ *
+ *
  *
  */
-//xmlNodePtr createGroupingNode(xmlNodePtr cur, char *valueName, char *comment) {
-//	xmlNodePtr newnode, commentNode;
-//	char commentString[200];
-//
-//	strcpy(commentString, comment);
-//	strcat(commentString, ".");
-//
-//	/* Create the new node */
-//	addCommentNode(cur, comment, "");
-//	//	commentNode = xmlNewComment(commentString);
-//	//	xmlAddChild(cur, commentNode);
-//
-//	newnode = xmlNewChild(cur, NULL, valueName, "");
-//	return newnode;
-//}
+char *writeIntoArray(char *paramName, FPTYPE *valueArray, int size) {
+	int index = 0;
+	;
+	char *valueStr;
 
-FPTYPE *parseIntoArray(char *paramName, char *valueStr, int size, int entry_type)
-{
+	/* Check that the array valueStr is long enough to hold the size number of values */
+	valueStr = (char *) malloc(sizeof(char) * size * 10);
+	sprintf(valueStr, "%e", valueArray[0]);
+	for (index = 1; index < size; index++) {
+		sprintf(valueStr, "%s %f", valueStr, valueArray[index]);
+	}
+	return valueStr;
+}
+
+char *replaceStringEntry(char *valueStr, char *replaceStr, int size, int replaceIndex) {
+	char *varStr;
+	char seps[] = " ";
+	char *returnString = (char *) malloc(sizeof(char) * size * 10);
+
+	int i;
+	char tempStr[100];
+	char dummyString[100] = "0.0";
+	//returnString = "";
+	printf("currentValue = %s\n", valueStr);
+	printf("Replace string %d with %s\n", replaceIndex, replaceStr);
+	printf("size = %d\n", size);
+	//strcpy(returnString, "");
+
+	// Read in value until size is reached.
+	for (i = 0; i < size; ++i) {
+
+		if (i == 0)
+			// Get the first token in the line.
+			varStr = strtok(valueStr, seps);
+		else
+			// Get the first token in the line.
+			varStr = strtok(NULL, seps);
+
+		if (varStr == NULL)
+			varStr = dummyString;
+
+		if (i == replaceIndex) {
+
+			//returnString = strcat(returnString, " ");
+			//returnString = strcat(returnString, replaceStr);
+			if (i == 0)
+				strcpy(tempStr, replaceStr);
+			else
+				sprintf(tempStr, "%s %s", returnString, replaceStr);
+			printf("tempStr = %s\n", tempStr);
+			strcpy(returnString, tempStr);
+		} else {
+			if (i == 0)
+				strcpy(tempStr, varStr);
+			else
+				sprintf(tempStr, "%s %s", returnString, varStr);
+			strcpy(returnString, tempStr);
+			//returnString = strcat(returnString, varStr);
+			//sprintf(returnString, "%s %s", returnString, varStr);
+		}
+		printf("returnString = %s\n", returnString);
+	}
+	return returnString;
+}
+FPTYPE *parseIntoArray(char *paramName, char *valueStr, int size, int entry_type) {
 	int i;
 	FPTYPE *values = (FPTYPE *) malloc(size * sizeof(FPTYPE));
 	char *varStr;
 	char seps[] = " ";
 	FPTYPE val;
-	FPTYPE 	lastval = 0;
+	FPTYPE lastval = 0;
 
 	// Read in value until size is reached.
 	for (i = 0; i < size; ++i) {
@@ -616,8 +672,7 @@ FPTYPE *parseIntoArray(char *paramName, char *valueStr, int size, int entry_type
  *	2 = values are [0,1]
  *	3 = values are [0,1] and sum of values is 1.0
  */
-int readAtlantisXMLArrayChecked(int type, xmlNodePtr parent, int entry_type, char *key, double **p, int size)
-{
+int readAtlantisXMLArrayChecked(int type, xmlNodePtr parent, int entry_type, char *key, double **p, int size) {
 	xmlNodePtr attributeNode;
 	char *values;
 
@@ -648,12 +703,11 @@ int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int si
 	char *valueStr;
 
 	xmlXPathObjectPtr node;
-	char *value;
 
-	node = execute_xpath_expression(doc, xpath, NULL);
+	node = execute_xpath_expression(doc, (unsigned char *) xpath, NULL);
 
 	if (node->nodesetval->nodeNr > 0) {
-		valueStr = xmlNodeGetContent(node->nodesetval->nodeTab[0]);
+		valueStr = (unsigned char *) xmlNodeGetContent(node->nodesetval->nodeTab[0]);
 	} else {
 		if (doQuit)
 			quit("ERROR: %s not found\n", xpath);
