@@ -103,6 +103,10 @@
  We could change the code to loop over all groups and check the habitat_type but this results in
  a different result due to differences in the adding order. So will leave it as it is for now.
 
+ 11-05-2009 Bec Gorton
+Moved the num_migrate_id parameter from the cohort species parameters to the normal species
+parameters.
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -652,7 +656,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 
 			/* Update information to take into account returning migrants (if any) */
 			age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-			spmigrate = (int) (FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]);
+			spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
 
 			/* Loop over each of the migrations for this group */
 			for (ij = 0; ij < spmigrate; ij++) {
@@ -862,7 +866,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 
 			spupdatemig = 0;
 
-			spmigrate = (int) (FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]);
+			spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
 
 			/* For forage and density dependent movement determine ideal forage locations */
 			if (sp_ddepend_move > perscribed_move) {
@@ -1804,7 +1808,7 @@ void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 				min_spawntemp_sp = FunctGroupArray[sp].speciesParams[min_spawn_temp_id];
 				max_spawntemp_sp = FunctGroupArray[sp].speciesParams[max_spawn_temp_id];
 
-				spmigrate = (int)(FunctGroupArray[fgIndex].cohortSpeciesParams[cohort][num_migrate_id]);
+				spmigrate = (int)(FunctGroupArray[fgIndex].speciesParams[num_migrate_id]);
 
 				sp_geo_move = FunctGroupArray[fgIndex].sp_geo_move;
 
