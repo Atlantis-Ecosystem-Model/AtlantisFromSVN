@@ -44,31 +44,17 @@ char *cohortStrings[] = { "juv", "adult" };
 
 extern int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
 
-//
-//void addNewGroupCodeNode(xmlNodePtr parent, int guild, char *value){
-//	xmlNodePtr newNode;
-//
-//	newNode = xmlNewChild(parent, NULL, (unsigned char *)"GroupValue", (unsigned char *)"");
-//	xmlNewChild(newNode, NULL, (unsigned char *)"GroupCode", (unsigned char *) FunctGroupArray[guild].groupCode);
-//	xmlNewChild(newNode, NULL, (unsigned char *)"Value", (unsigned char *)value);
-//}
-
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
  */
 void InitAgeStructuredSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-
 			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
-//
-//			groupnode = xmlNewNode(NULL, (unsigned char *) FunctGroupArray[guild].groupCode);
-//			xmlAddChild(parent, groupnode);
 		}
 	}
 }
@@ -78,16 +64,12 @@ void InitAgeStructuredSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitInvertSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && strlen(FunctGroupArray[guild].name) > 0) {
 			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
-
-//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-//			xmlAddChild(parent, groupnode);
 		}
 	}
 }
@@ -96,15 +78,12 @@ void InitInvertSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitAGESTRUCTUREDBIOMASSSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
 			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
-//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-//			xmlAddChild(parent, groupnode);
 		}
 	}
 }
@@ -114,17 +93,12 @@ void InitAGESTRUCTUREDBIOMASSSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitInvertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && strlen(FunctGroupArray[guild].name) > 0) {
 			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode,  "", "", "0");
-//
-//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-//			xmlAddChild(parent, groupnode);
-//			xmlNodeSetContent(groupnode, "0");
 		}
 	}
 }
@@ -134,20 +108,15 @@ void InitInvertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitInvertEfficiencyXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && strlen(FunctGroupArray[guild].name) > 0) {
-			//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-			//xmlAddChild(parent, groupnode);
 			if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS)
 				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "1.0");
-				//xmlNodeSetContent(groupnode, "1.0");
 			else
 				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
-				//xmlNodeSetContent(groupnode, "0.0");
 		}
 	}
 }
@@ -157,19 +126,10 @@ void InitInvertEfficiencyXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 xmlNodePtr InitOxygenXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 	xmlNodePtr newNode;
 
 	newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
-
-//	addCommentNode(parent, comment, units);
-//
-//	xmlNewChild(parent, NULL, (unsigned char *)tag, (unsigned char *)"");
-//	newnode = xmlNewNode(NULL, tag);
-//	xmlAddChild(parent, newnode);
-	//xmlSetProp(newnode, "comment", comment);
-	//xmlSetProp(newnode, "units", units);
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -179,9 +139,6 @@ xmlNodePtr InitOxygenXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *co
 					|| FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == SED_EP_FF) {
 				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, newNode,FunctGroupArray[guild].groupCode, "", "", "0.0");
 
-				//groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-				//xmlAddChild(newnode, groupnode);
-				//xmlNodeSetContent(groupnode, "0.0");
 			}
 		}
 	return newNode;
@@ -192,24 +149,15 @@ xmlNodePtr InitOxygenXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *co
  */
 xmlNodePtr InitPredatorXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 	xmlNodePtr newNode;
 
 	newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
-//	addCommentNode(parent, comment, units);
-//	xmlNewChild(parent, NULL, (unsigned char *)tag, (unsigned char *)"");
-//	newnode = xmlNewNode(NULL, tag);
-//	xmlAddChild(rootnode, newnode);
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isPredator == TRUE) {
 			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, newNode,FunctGroupArray[guild].groupCode, "", "", "0.0");
-//
-//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-//			xmlAddChild(newnode, groupnode);
-//			xmlNodeSetContent(groupnode, "0.0");
 		}
 	}
 	return newNode;
@@ -220,24 +168,15 @@ xmlNodePtr InitPredatorXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *
  */
 xmlNodePtr InitInvertPredatorXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 	xmlNodePtr newNode;
 
 	newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
-//	addCommentNode(parent, comment, units);
-//	xmlNewChild(parent, NULL, (unsigned char *)tag, (unsigned char *)"");
-//	newnode = xmlNewNode(NULL, tag);
-//	xmlAddChild(parent, newnode);
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE) {
 			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, "", "", "0.0");
-
-//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-//			xmlAddChild(newnode, groupnode);
-//			xmlNodeSetContent(groupnode, "0.0");
 		}
 	}
 	return newNode;
@@ -248,7 +187,6 @@ xmlNodePtr InitInvertPredatorXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, 
  */
 xmlNodePtr InitInvertConsumerXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units, int value) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 	xmlNodePtr newNode;
 	char valueStr[20];
@@ -256,21 +194,10 @@ xmlNodePtr InitInvertConsumerXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, 
 
 	newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
 
-//	addCommentNode(parent, comment, units);
-//
-//	xmlNewChild(parent, NULL, (unsigned char *)tag, (unsigned char *)"");
-//	newnode = xmlNewNode(NULL, tag);
-//	xmlAddChild(rootnode, newnode);
-	//xmlSetProp(newnode, "comment", comment);
-
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isConsumer == TRUE) {
 			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, newNode,FunctGroupArray[guild].groupCode, "", "", valueStr);
-
-//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-//			xmlAddChild(newnode, groupnode);
-//			xmlNodeSetContent(groupnode, valueStr);
 		}
 	}
 	return newNode;
@@ -281,7 +208,6 @@ xmlNodePtr InitInvertConsumerXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, 
  */
 void InitBiomassSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
@@ -289,9 +215,6 @@ void InitBiomassSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 		if (strlen(FunctGroupArray[guild].name) > 0) {
 			if (FunctGroupArray[guild].groupType == BIOMASS) {
 				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
-//				groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-//				xmlAddChild(parent, groupnode);
-//				xmlNodeSetContent(groupnode, "0");
 			}
 		}
 	}
@@ -302,17 +225,10 @@ void InitBiomassSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitPrimaryProducerSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 	xmlNodePtr newNode;
-	//char valueStr[20];
 
 	newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
-//	addCommentNode(parent, comment, units);
-//
-//	xmlNewChild(parent, NULL, (unsigned char *)tag, (unsigned char *)"");
-//	newnode = xmlNewNode(NULL, tag);
-//	xmlAddChild(rootnode, newnode);
 
 
 	/* Create a node for each functional group*/
@@ -436,9 +352,7 @@ void InitAdJuvVertSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 void SpeciesXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
 
 	char speciesStr[50];
-//	char xpath[100];
 	char *strPtr;
-	//xmlNodePtr parent;
 	int speciesIndex;
 
 	strcpy(speciesStr, str);
@@ -447,27 +361,14 @@ void SpeciesXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *val
 	speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
 
 	setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode,  valueStr);
-//
-//	parent = getAttributeFromXPath(doc, prefix);
-//	setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode,  valueStr);
-//
-//
-//	/* Find the parent node in the tree*/
-//	sprintf(xpath, "%s[%s", prefix, speciesStr);
-//
-//	/* Now find the node and set the value */
-//	setNodeValue(doc, xpath, valueStr);
 }
-
 
 /**
  */
 void SpeciesLastXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
 
 	char *speciesStr;
-//	char xpath[100];
 	int speciesIndex;
-
 
 	speciesStr = strchr(str, '_');
 	speciesStr++;
@@ -477,35 +378,21 @@ void SpeciesLastXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char 
 	}
 	speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
 	setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode,  valueStr);
-
-
-//	/* Find the parent node in the tree*/
-//	sprintf(xpath, "%s%s", prefix, speciesStr);
-//
-//	/* Now find the node and set the value */
-//	setNodeValue(doc, xpath, valueStr);
 }
 
 void InitMinDepthXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
-			//addNewGroupCodeNode(parent, guild, "0.0");
 			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
-//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-//			xmlAddChild(parent, groupnode);
-//			xmlNodeSetContent(groupnode, "0");
 		}
 	}
 }
 
 void InitMaxDepthXML(MSEBoxModel *bm, xmlNodePtr parent) {
-
-	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
@@ -513,9 +400,6 @@ void InitMaxDepthXML(MSEBoxModel *bm, xmlNodePtr parent) {
 		if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
 
 			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", MAXSEDIMENTDEPTHSTR);
-//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-//			xmlAddChild(parent, groupnode);
-//			xmlNodeSetContent(groupnode, MAXSEDIMENTDEPTHSTR);
 		}
 	}
 }
@@ -540,10 +424,6 @@ void MaxDepthXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *va
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (guild == BFSguild_id || guild == BMLguild_id || guild == BMSguild_id) {
 			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode,  valueStr);
-//			sprintf(xpath, "/AtlantisBiology/Movement/MAX_DEPTH/%s", FunctGroupArray[guild].groupCode);
-//			printf("xpath = %s\n", xpath);
-//
-//			setNodeValue(doc, xpath, valueStr);
 		}
 	}
 }
@@ -581,34 +461,6 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag);
 	if(newNode == NULL)
 		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
-//	currentPath = xmlGetNodePath(parent);
-//	sprintf(xpath, "%s/%s", currentPath, (unsigned char *) tag);
-//	printf("xpath = %s\n",xpath);
-//	free(currentPath);
-//
-//	/**
-//	 * See if the node already exists.
-//	 */
-//	node = execute_xpath_expression(parent->doc, xpath, NULL);
-//
-//	if (node->nodesetval->nodeNr > 0) {
-//		newNode = node->nodesetval->nodeTab[0];
-//	} else {
-//
-//		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
-//
-////		addCommentNode(cur, commentString, units);
-////
-//////		commentNode = xmlNewComment(commentString);
-//////		xmlAddChild(cur, commentNode);
-////
-////		//addNewGroupCodeNode(parent, guild);
-////		newnode = xmlNewNode(NULL, (unsigned char *) tag);
-////		xmlAddChild(cur, newnode);
-//		//xmlSetProp(newnode, (unsigned char *) "comment", (unsigned char *)comment);
-//		//if(strlen(units) > 0)
-//		//	xmlSetProp(newnode, (unsigned char *) "units", (unsigned char *)units);
-//	}
 
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
@@ -774,6 +626,16 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 					speciesStr = strPtr + strlen("mS_");
 					(*strstr(speciesStr, "_T15")) = '\0';
 					break;
+				case num_migrate_id:
+					strcpy(strPtr, varStr);
+					speciesStr = strPtr + strlen("flag");
+
+					if (speciesStr[0] == 'j') {
+						speciesStr++;
+					}
+
+					(*strstr(speciesStr, "Migrate")) = '\0';
+					break;
 
 				default:
 					quit("createSpeciesParamXML: paramID not found = %d\n", paramID);
@@ -817,6 +679,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 	char commentString[200];
 	xmlNodePtr commentNode;
 	char *currentPath;
+	int size = 0;
 
 	strcpy(commentString, comment);
 	strcat(commentString, ". Units = ");
@@ -825,6 +688,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 	at_compileRegExpression(&regBuffer, regEx);
 
 	fseek(inputFP, 0L, 0);
+	printf("tag = %s\n", tag);
 
 	/* Does the attribute node already exist? If not create it */
 	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent,  tag);
@@ -853,7 +717,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 			//printf("varStr  = %s\n", varStr);
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 
-				//printf("varStr = %s\n", varStr);
+				printf("varStr = %s\n", varStr);
 
 				/* Assume all the values are adult unless a 'j' is found*/
 				cohort = -1;
@@ -866,30 +730,20 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
-					break;
-
-				case num_migrate_id:
-					strcpy(strPtr, varStr);
-					speciesStr = strPtr + strlen("flag");
-
-					if (speciesStr[0] == 'j') {
-						cohort = juv_id;
-						speciesStr++;
-					}
-
-					(*strstr(speciesStr, "Migrate")) = '\0';
-					break;
-
-				case vla_T15_id:
-					strcpy(strPtr, varStr);
-					speciesStr = strPtr + strlen("vla_");
-					if (speciesStr[0] == 'j') {
-						cohort = juv_id;
-						speciesStr++;
-					}
-					(*strstr(speciesStr, "_T15")) = '\0';
 
 					break;
+
+//				case num_migrate_id:
+//					strcpy(strPtr, varStr);
+//					speciesStr = strPtr + strlen("flag");
+//
+//					if (speciesStr[0] == 'j') {
+//						cohort = juv_id;
+//						speciesStr++;
+//					}
+//
+//					(*strstr(speciesStr, "Migrate")) = '\0';
+//					break;
 
 				case mL_T15_id:
 				case mQ_T15_id:
@@ -922,22 +776,33 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 				if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED) {
 					if (cohort == -1)
 						cohort = adult_id;
+
+					if(paramID == Time_Spawn_id ){
+						if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
+							size = 2;
+						else
+							size = 1;
+					}else{
+						size = 2;
+					}
 				} else {
 					cohort = juv_id;
+					size = 1;
 				}
+
 				if (speciesIndex == -1)
 					quit("ecol_readSpeciesParam - species not found '%s', original parameter = %s, tag = %s\n", speciesStr, varStr, tag);
 
 				/* Get the next token. */
 				valuestr = strtok(NULL, seps);
-				if (cohort == juv_id)
-					setAtlantisXMLNodeValueAppend(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr, TRUE);
+				if(size > 1)
+					setAtlantisXMLNodeValueReplace(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr, size, cohort);
+
 				else
-					setAtlantisXMLNodeValueAppend(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr, FALSE);
-//
-//
+					setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr);
+
 //				/* If the group is age structured then we want to append the value to the node */
-//				if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED) {
+//				if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndexx].groupType == AGE_STRUCTURED) {
 //					/* Get the current value of the node*/
 //
 //					setGroupAttributeAppend(newNode, speciesIndex, valueStr);
@@ -1177,8 +1042,6 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *v
 	/* Now find the node and set the value */
 	setAtlantisXMLNodeValue(ATLANTIS_AGE_CLASS_ATTRIBUTE, cohortNode, cohortStrings[j], finalValues);
 
-	//setNodeValue(doc, xpath, finalValues);
-
 	/* Now set the sediment detritus values.*/
 	//TODO: Check that this is correct - seems strange to always be using the juv values.
 
@@ -1187,18 +1050,12 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *v
 	speciesNode = getOrCreateAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[speciesIndex].groupCode);
 	ageClassNode = getOrCreateAtlantisXMLNode(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[i]);
 
-
-	//sprintf(xpath, "/AtlantisBiology/Diet_Information/DetritusSedimentFoodAvail/%s/%s", speciesStr, cohortStrings[i]);
-	//printf("xpath = %s\n", xpath);
 	/* See if there are already some values - if not use these one */
 	tempValues = getNodeProperty(ageClassNode, "AgeClassAttributeValue");
 
 	if (strcmp(sedimentValues, " 0 0 0") != 0) {
-		// printf("in here\n");
 		if (tempValues == NULL || strcmp(tempValues, " 0 0 0") == 0 || strlen(tempValues) == 0) {
-			//setNodeValue(doc, xpath, sedimentValues);
 			setAtlantisXMLNodeValue(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[i], sedimentValues);
-			//   printf("setting values \n");
 		}
 	}
 }
@@ -1213,10 +1070,6 @@ void InitSedimentFoodAvailXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, cha
 	xmlNodePtr groupNode;
 
 	newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
-
-//	addCommentNode(parent, comment, units);
-//
-//	tagNode = xmlNewChild(parent, NULL, tag, "");
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < (bm->K_num_tot_sp + bm->K_num_detritus); guild++) {
@@ -1535,54 +1388,7 @@ void VertSeasonalDistXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, 
 	ageClassNode = getOrCreateAtlantisXMLNode(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[cohort]);
 	sprintf(stockStr, "season%d", index);
 	setAtlantisXMLNodeValue(ATLANTIS_TEMPORAL_ATTRIBUTE, ageClassNode, stockStr, valueStr);
-
-	/* Find the parent node in the tree*/
-	//sprintf(xpath, "/AtlantisBiology/AttributeGroup[AttributeGroupName=Movement]/Attribute[AttributeName=SeasonalDistribution]/GroupAttribute[GroupName = %s]/AgeClassAttribute[AgeClassName=%s]/TemporalAttribute[AttributeName=season%d]", speciesStr, cohortStrings[cohort], index);
-//	sprintf(xpath, "/AtlantisBiology/AttributeGroup[AttributeGroupName=Movement]/Attribute[AttributeName=SeasonalDistribution]");
-//
-//
-//	printf("xpath = %s\n", xpath);
-//
-//	/* Now find the node and set the value */
-//	setNodeValue(doc, xpath, valueStr);
-//	quit("");
 }
-//
-///**
-// Want the XML for these parameter to be:
-// <RecruitDistribution>
-// <FPL>
-// </FPL>
-// </RecruitDistribution>
-// */
-//void VertRecruitDistXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
-//
-//	SpeciesXMLFunction(bm, str, valueStr, parent);
-//}
-//
-///**
-// Want the XML for these parameter to be:
-// <StockStructure>
-// <FPL>
-// </FPL>
-// </StockStructure>
-// */
-//void StockStructureXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
-//
-//	SpeciesXMLFunction(bm, doc, str, valueStr, "/AtlantisBiology/Stock_Structure/StockStructure/");
-//}
-//
-///**
-// Want the XML for these parameter to be:
-// <VerticalStockStructure>
-// <FPL>
-// </FPL>
-// </VerticalStockStructure>
-// */
-//void VertStockStructureXMLFunction(MSEBoxModel *bm, xmlDocPtr doc, char *str, char *valueStr) {
-//
-//	SpeciesXMLFunction(bm, doc, str, valueStr, "/AtlantisBiology/Stock_Structure/VerticalStockStructure/");
-//}
 
 /**
  *	\brief Create the XML structure to hold the vertical distribution data.
@@ -1600,19 +1406,13 @@ void InitDietAvailXML(MSEBoxModel *bm, xmlNodePtr parent) {
 		if (FunctGroupArray[vertGuild].isVertebrate) {
 			groupNode = createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[vertGuild].groupCode, "", "", "");
 
-//			groupnode = xmlNewNode(NULL, FunctGroupArray[vertGuild].groupCode);
-//			xmlAddChild(parent, groupnode);
-
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 
 				if (FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO
 						|| FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SED_EP_FF
 						|| FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
 
-					newNode = createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
-					//newnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-					//xmlAddChild(groupnode, newnode);
-					//xmlNodeSetContent(newnode, "0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
+					newNode = createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, groupNode, FunctGroupArray[guild].groupCode, "", "", "0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
 				}
 			}
 		}
@@ -1644,55 +1444,19 @@ void AgeDietXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *val
 	strPtr = strchr(str, '_');
 	strPtr++;
 
+	/* Find the parent node in the tree*/
 	speciesNode = getOrCreateAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, tempStr);
-
 
 	if (strcmp(strPtr, "BM") == 0) {
 		setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, speciesNode, "BMS", valueStr);
 		setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, speciesNode, "BMD", valueStr);
-		/* Find the parent node in the tree*/
-		//sprintf(xpath, "/AtlantisBiology/Diet_Information/AgeDietAvail/%s/BMS", tempStr);
-		//setNodeValue(doc, xpath, valueStr);
-
-		/* Find the parent node in the tree*/
-		//sprintf(xpath, "/AtlantisBiology/Diet_Information/AgeDietAvail/%s/BMD", tempStr, strPtr);
-		//setNodeValue(doc, xpath, valueStr);
-
 	} else if (strcmp(strPtr, "BF") == 0) {
 		setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, speciesNode, "BFF", valueStr);
 		setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, speciesNode, "BFD", valueStr);
-		/* Find the parent node in the tree*/
-		//sprintf(xpath, "/AtlantisBiology/Diet_Information/AgeDietAvail/%s/BFF", tempStr);
-		//setNodeValue(doc, xpath, valueStr);
-
-		/* Find the parent node in the tree*/
-		//sprintf(xpath, "/AtlantisBiology/Diet_Information/AgeDietAvail/%s/BFD", tempStr, strPtr);
-		//setNodeValue(doc, xpath, valueStr);
 	} else {
-		/* Find the parent node in the tree*/
 		setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, speciesNode,strPtr , valueStr);
-		//sprintf(xpath, "/AtlantisBiology/Diet_Information/AgeDietAvail/%s/%s", tempStr, strPtr);
-
-		/* Now find the node and set the value */
-		//setNodeValue(doc, xpath, valueStr);
 	}
 }
-
-/**
- Want the XML for these parameter to be:
- <ClearanceRate>
- <FPL>
- </FPL>
- </ClearanceRate>
-
- NOTE: This will only work if the adult values for CEP and PWN are before the j values.
- */
-//void ClearanceRateXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
-//
-//	//SpeciesLastXMLFunction(doc, str, valueStr, "/AtlantisBiology/Diet_Information/ClearanceRate/");
-//	SpeciesLastXMLFunction(bm, str, valueStr, parent);
-//
-//}
 /**
  Want the XML for these parameter to be:
  <ClearanceRate>
@@ -1726,34 +1490,12 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, ch
 		append = TRUE;
 	}
 	speciesIndex = getFunctionalGroupIndex(bm, strPtr);
-	setAtlantisXMLNodeValueAppend(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, append);
 
-//	/* Check to see if this group already has a value */
-//	sprintf(xpath, "/AtlantisBiology/Diet_Information/InvertebrateClearanceRate/%s", strPtr);
-//	printf("xpath = %s\n", xpath);
-//
-//	//currentValueStr = c_alloc1d(200);
-//
-//	getNodeValue(doc, xpath, TRUE, currentValueStr);
-//	/* If the current node value is null then we can just set the node value. If the
-//	 * node value is not NULL then we need to either insert the new value in front if
-//	 * this is a juv value or append it to the end. There should be a space added
-//	 * between values.
-//	 */
-//	if (currentValueStr != NULL && strcmp(currentValueStr, "0") != 0) {
-//		if (cohort == juv_id)
-//			sprintf(newNodeValue, "%s %s", valueStr, currentValueStr);
-//		else
-//			sprintf(newNodeValue, "%s %s", currentValueStr, valueStr);
-//
-//		setNodeValue(doc, xpath, newNodeValue);
-//	} else {
-//		//* Now find the node and set the value */
-//		setNodeValue(doc, xpath, valueStr);
-//
-//	}
-
-	//c_free1d(currentValueStr);
+	/** if this group is an age structured biomass group then we want to either replace the juv or adult value with the new value */
+	if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
+		setAtlantisXMLNodeValueReplace(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, 2, cohort);
+	else
+		setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 
 /**
@@ -2382,7 +2124,7 @@ void PopRatioStockXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, cha
 	speciesNode = getOrCreateAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 
 	sprintf(cohortString, "cohort%d", cohortIndex);
-	cohortNode = getOrCreateAtlantisXMLNode(ATLANTIS_ATTRIBUTE, speciesNode, cohortString);
+	cohortNode = getOrCreateAtlantisXMLNode(ATLANTIS_COHORT_ATTRIBUTE, speciesNode, cohortString);
 
 	sprintf(attributeName, "stock%d", stockIndex);
 	setAtlantisXMLNodeValue(ATLANTIS_ATTRIBUTE, cohortNode, attributeName, valueStr);
@@ -2440,7 +2182,7 @@ void pStockXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valu
 //	SpeciesLastXMLFunction(bm, str, valueStr, parent);
 //}
 
-void parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, void(*initFP)(
+xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, void(*initFP)(
 		MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)) {
 
 	int buflen = 500;
@@ -2500,6 +2242,8 @@ void parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, char *
 
 	if (!found)
 		quit("ParseFile %s not found. Regex = %s\n", tag, regEx);
+
+	return newnode;
 }
 
 void PopulationLimitationXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
@@ -2698,7 +2442,12 @@ void InvertebrateSNXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, ch
 
 	speciesIndex = getFunctionalGroupIndex(bm, strPtr);
 
-	setAtlantisXMLNodeValueAppend(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, append);
+
+	speciesIndex = getFunctionalGroupIndex(bm, strPtr);
+	if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
+		setAtlantisXMLNodeValueReplace(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, 2, cohort);
+	else
+		setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 
 
 //	/* Check to see if this group already has a value */
@@ -3168,10 +2917,12 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr roo
 	/* migration information */
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Migration_Information", "The migration information", "", "");
 
-	createSpeciesCohortParamXML(
+//	createSpeciesParamXML(bm, fp, groupingNode, flag_id, "FLAG_FUNCTIONAL", "^flag(j[A-Z]{3}|[A-Z]{2,3})$", "Groups functioning",
+//				"Boolean: 0 = false, 1 = true");
+
+	createSpeciesParamXML(
 			bm,
 			fp,
-			doc,
 			groupingNode,
 			num_migrate_id,
 			"FLAG_MIGRATE",
@@ -3405,7 +3156,7 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 
 	createNode(fp, groupingNode, "flagtrecruitdistrib", "0=humped recruit arrival distrib, 1=flat distrib of recruits", "");
 
-	parseFile(
+	groupAttribute = parseFile(
 			bm,
 			fp,
 			groupingNode,
@@ -3413,7 +3164,7 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"^KDENR_([FSRW]|PIN)",
 			"Total number of new recruits for the year (used if recruit flag is set to 1)  or number produced per adult (used if recruit flag is set to 12)",
 			"", InitAgeStructuredSpeciesXML, SpeciesLastXMLFunction);
-	parseFileSingleLine(bm, fp, groupingNode, "KDENR", "^KDENR_(CEP|PWN)", "", NULL, NULL, SpeciesLastXMLFunction);
+	parseFileSingleLine(bm, fp, groupAttribute, "KDENR", "^KDENR_(CEP|PWN)", "", NULL, NULL, SpeciesLastXMLFunction);
 
 	createSpeciesParamXML(bm, fp, groupingNode, PP_id, "FLAG_PP", "^PP_", "Primary production dependent recruitment", "");
 
@@ -3456,7 +3207,7 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 	createSpeciesParamXML(bm, fp, groupingNode, AgeClassSize_id, "FLAG_AGECLASSSIZE", "_AgeClassSize$",
 			"Number of years represented in each age class", "years");
 
-	parseFile(bm, fp, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day",
+	groupAttribute = parseFile(bm, fp, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day",
 			InitAGESTRUCTUREDBIOMASSSpeciesXML, SpeciesLastXMLFunction);
 
 	createSpeciesParamXML(bm, fp, groupingNode, age_mat_id, "FLAG_AGE_MAT", "_age_mat$", "First mature age class", "");
@@ -3578,7 +3329,6 @@ void createDetritusConversionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNo
 	newnode = InitInvertPredatorXML(bm, groupingNode, "FLAG_FDGDR", "Fraction of non-assimilate from refractory detrital food lost to detritus ", "");
 	createSpeciesParamXML(bm, fp, groupingNode, FDGDR_id, "FLAG_FDGDR", "^FDGDR_", "", "");
 
-	//InitInvertSpeciesXML(bm, groupingNode, "FLAG_FDM", "Fraction of mortality products lost to detritus - Detrit contrib from mortality of group", "");
 	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "FLAG_FDM", "Fraction of mortality products lost to detritus - Detrit contrib from mortality of group", "", "");
 
 	//addCommentNode(groupingNode, "Fraction of mortality products lost to detritus - Detrit contrib from mortality of group", "");
@@ -3675,16 +3425,29 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 			"");
 
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Invading_Species", "Parameters associated with invading species", "", "");
-	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "invading_sp_model", "", "", "");
-	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderIndex", "", "", "");
-	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "minInvaderAge", "", "", "");
-	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "maxInvaderAge", "", "", "");
-	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderEntryBox", "", "", "");
-	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderMinDepth", "", "", "");
-	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderMaxDepth", "", "", "");
-	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderStartDay", "", "", "");
-	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderScalar", "", "", "");
-	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderSpeed", "", "", "");
+	createNode(fp, groupingNode, "invading_sp_model", "", "");
+	createNode(fp, groupingNode, "InvaderIndex", "", "");
+	createNode(fp, groupingNode, "minInvaderAge", "", "");
+	createNode(fp, groupingNode, "maxInvaderAge", "", "");
+	createNode(fp, groupingNode, "InvaderEntryBox", "", "");
+	createNode(fp, groupingNode, "InvaderMinDepth", "", "");
+	createNode(fp, groupingNode, "InvaderMaxDepth", "", "");
+	createNode(fp, groupingNode, "InvaderStartDay", "", "");
+	createNode(fp, groupingNode, "InvaderEndDay", "", "");
+	createNode(fp, groupingNode, "InvaderScalar", "", "");
+	createNode(fp, groupingNode, "InvaderSpeed", "", "");
+
+
+//	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "invading_sp_model", "", "", "");
+//	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderIndex", "", "", "");
+//	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "minInvaderAge", "", "", "");
+//	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "maxInvaderAge", "", "", "");
+//	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderEntryBox", "", "", "");
+//	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderMinDepth", "", "", "");
+//	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderMaxDepth", "", "", "");
+//	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderStartDay", "", "", "");
+//	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderScalar", "", "", "");
+//	createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "InvaderSpeed", "", "", "");
 
 
 	/* Save to the output file */

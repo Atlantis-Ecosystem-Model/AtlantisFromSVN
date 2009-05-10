@@ -197,7 +197,6 @@ double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, d
 	case irr_adapt_off:
 		hI = min(amt_irr/KI_sp, 1.0);
 		break;
-	//TODO: Ask beth.
 	case irr_adapt_on:
 		hI = min(amt_irr/(KI_sp+opt_irr), 1.0);
 		break;
@@ -276,10 +275,6 @@ void getPreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuildID, int cohort
 				*living_prey_sq += (EATINGinfo[preyGuildID][habitat] * EATINGinfo[preyGuildID][habitat]);
 
 		}
-
-//        if(predatorGuildID == 18 && cohort == 0){
-//            printf("preyGuildID = %d, prey_avail = %e, *labdet = %.20e\n", preyGuildID, prey_avail, *labdet);
-//        }
 	}
 }
 

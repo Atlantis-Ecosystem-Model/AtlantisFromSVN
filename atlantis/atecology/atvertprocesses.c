@@ -1086,6 +1086,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 	else
 		sp_mat_pcnt = 0.0;
 
+	fprintf(llogfp, "sp_mat_pcnt = %e\n", sp_mat_pcnt);
+
 	/* Local biomass for the cohort */
 	Weight = SN + RN;
 	Density = NUMS / bm->cell_vol;
@@ -1363,7 +1365,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 /* Parameter values */
         spmig = species;
 
-        spmigrate = (int)(FunctGroupArray[species].cohortSpeciesParams[0][num_migrate_id]);
+        spmigrate = (int)(FunctGroupArray[species].speciesParams[num_migrate_id]);
         flagSP = (int)(FunctGroupArray[species].speciesParams[flag_id]);
         sp_active = (int)(FunctGroupArray[species].speciesParams[flagactive_id]);
         temp_sensitive_sp = (int)(FunctGroupArray[species].speciesParams[flagtempsensitive_id]);
@@ -2820,7 +2822,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 		sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
 		sp_AgeSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
 		maxstock = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
-		sp_mignum = (int)(FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]);
+		sp_mignum = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
 		age_mat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
 
 		if(need_update){
@@ -3103,7 +3105,7 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp)
 	sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
 	sp_AgeSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
 	maxstock = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
-	sp_mignum = (int)(FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]);
+	sp_mignum = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
 	age_mat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
 
 	/* Initialise */

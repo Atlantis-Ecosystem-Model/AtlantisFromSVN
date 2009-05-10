@@ -11,7 +11,7 @@
  *		03-02-2009 Bec Gorton
  * 		Simplified the species parameters code. The number of species parameters read in is now defined in
  * 		the atlantisboxmodel.h header file
- * 
+ *
  *   	22-04-2009 Bec Gorton
  *   	Added the functions that are used to load the input variables from the XML input file.
  */
@@ -34,7 +34,7 @@ extern SpeciesParamStruct speciesParamStructArray[numSpeciesParams];
 
 
 extern int numCohortSpeciesParams;
-extern SpeciesParamStruct cohortSpeciesParamStructArray[5];
+extern SpeciesParamStruct cohortSpeciesParamStructArray[4];
 
 
 void ecol_setUpTagStruct(void);
@@ -76,28 +76,6 @@ void setStockRegularExpressions(MSEBoxModel *bm);
 //void readStockParameters(FILE *fp, MSEBoxModel *bm, hash *arrayHash);
 void popratioStockFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
 
-
-// The checking functions.
-hash *addVERTChecks(MSEBoxModel *bm);
-hash *addSPVertChecks(MSEBoxModel *bm);
-hash *adddistribVERTCheck(MSEBoxModel *bm);
-hash *addHDistribCheck(MSEBoxModel *bm);
-hash *addStockStructCheck(MSEBoxModel *bm);
-hash *addpSPageeatCheck(MSEBoxModel *bm);
-hash *addC_spVERTCheck(MSEBoxModel *bm);
-hash *addMum_spVERTCheck(MSEBoxModel *bm);
-hash *addFSPBCheck(MSEBoxModel *bm);
-hash *addMS_SBCheck(MSEBoxModel *bm);
-hash *addMS_FDCheck(MSEBoxModel *bm);
-hash *addMigIOBoxCheck(MSEBoxModel *bm);
-hash *addMigrateIOCheck(MSEBoxModel *bm, char *str);
-hash *addVDistribCheck(MSEBoxModel *bm);
-hash *addKMIGCheck(MSEBoxModel *bm);
-hash *addHabitatCheck(MSEBoxModel *bm);
-hash *addPopratioStockCheck(MSEBoxModel *bm);
-hash *addPSTOCKCheck(MSEBoxModel *bm);
-hash *addKDENRCheck(MSEBoxModel *bm);
-hash *addRECSTOCKCheck(MSEBoxModel *bm);
 
 hash *addMigrateReturnCheck(MSEBoxModel *bm);
 hash *addMigrateTimeCheck(MSEBoxModel *bm);

@@ -812,7 +812,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	// Leave in - loggin data.
 	sp = FVB_id;
-    b = (int)(FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]);
+    b = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
 
 	for(i=0; i<b; i++){
 
@@ -827,7 +827,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		if(FunctGroupArray[sp].isVertebrate == TRUE){
 			done_it = 0;
 			spmig = sp;
-			spmigrate = (int)(FunctGroupArray[sp].cohortSpeciesParams[0][num_migrate_id]);
+			spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
 			age_mat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
 
 			for(b=0; b<FunctGroupArray[sp].numCohorts; b++){
@@ -887,13 +887,14 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			 *	Set up the Migration array for the migrating invertebrates.
 			 */
 			if(FunctGroupArray[sp].isMobile == TRUE){
+				spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
+
 				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++)
 				{
 					if(FunctGroupArray[sp].sp_geo_move == FALSE)
 						continue;
 
 					for(i=0; i<3; i++){
-						spmigrate = (int)(FunctGroupArray[sp].cohortSpeciesParams[cohort][num_migrate_id]);
 
 						if(spmigrate && (MigrateIO[sp][pid][i][Time_id] > MigrateIO[sp][pid][i][Return_id])){
 							Migration[sp][i][cohort][DEN_id] = KMIGa_INVERTi[cohort];
@@ -1929,6 +1930,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 						sp_abund += Migration[sp][k][n][DEN_id];
 
 						if(n == fished_chrt){
+							fprintf(llogfp, "sp = %d\n", sp);
+							fprintf(llogfp, "MigrateIO[sp][mid][k][FSM_id] = %e\n", MigrateIO[sp][mid][k][FSM_id]);
+							fprintf(llogfp, "Migration[sp][k][n][DEN_id] = %e\n", Migration[sp][k][n][DEN_id]);
+							fprintf(llogfp, "(Migration[sp][k][n][SN_id] = %e\n", Migration[sp][k][n][SN_id]);
+							fprintf(llogfp, "Migration[sp][k][n][RN_id] = %e\n", Migration[sp][k][n][RN_id]);
+
 							bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
 						}
 
@@ -2722,10 +2729,12 @@ void checkMigraionData(MSEBoxModel *bm, int speciesIndex, int param, int adultIn
 	int counter;
 	char str[200];
 
-    if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
-        counter = (int)(FunctGroupArray[speciesIndex].cohortSpeciesParams[adultIndex][num_migrate_id]);
-    else
-        counter = (int)(FunctGroupArray[speciesIndex].cohortSpeciesParams[0][num_migrate_id]);
+	counter = (int)(FunctGroupArray[speciesIndex].speciesParams[num_migrate_id]);
+
+//
+//    if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
+//        counter = (int)(FunctGroupArray[speciesIndex].cohortSpeciesParams[adultIndex][num_migrate_id]);
+//    else
 
 	// Check thge migration information.
 	for(sp=0; sp<counter; sp++){
@@ -2934,6 +2943,7 @@ void allocatePoprations(MSEBoxModel *bm)
 	int sp, update_popratio;
 	FPTYPE totsum;
 	int sp_stock_type, stock_id, diff, relk;
+	printf("readin_popratio = %d\n", readin_popratio);
 
 /* Do the actual initial allocations. If no popratios readin then simply assign numbers
 	uniformly, otherwise assign	pre-loaded distributions readin above */

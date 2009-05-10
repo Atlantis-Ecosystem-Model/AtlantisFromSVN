@@ -181,7 +181,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 91
+#define numSpeciesParams 92
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -2379,6 +2379,7 @@ typedef enum {
  primary_fishery_id,            /* Main fishery targeting a group - for use in assessment code */
  flux_thresh_id,
  flux_damp_id,
+ num_migrate_id,
  age_structured_prey_id,
  KTUR_id,
  KIRR_id,
@@ -2415,7 +2416,7 @@ typedef enum {
 typedef enum {
     mQ_T15_id,
     mL_T15_id,
-    num_migrate_id,
+   // num_migrate_id,
     Time_Spawn_id ,
     Time_Age_id,
     mL_id ,
