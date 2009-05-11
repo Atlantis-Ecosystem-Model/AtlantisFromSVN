@@ -646,6 +646,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		printEatDiagnostics(bm, llogfp, 0, epi_id, 3);
 	}
 
+	//quit("");
 	/* Enter diet parameters for fish catch */
 	for(pred=0; pred<bm->K_num_tot_sp; pred++){
 			if(FunctGroupArray[pred].isVertebrate == TRUE){
@@ -1930,11 +1931,11 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 						sp_abund += Migration[sp][k][n][DEN_id];
 
 						if(n == fished_chrt){
-							fprintf(llogfp, "sp = %d\n", sp);
-							fprintf(llogfp, "MigrateIO[sp][mid][k][FSM_id] = %e\n", MigrateIO[sp][mid][k][FSM_id]);
-							fprintf(llogfp, "Migration[sp][k][n][DEN_id] = %e\n", Migration[sp][k][n][DEN_id]);
-							fprintf(llogfp, "(Migration[sp][k][n][SN_id] = %e\n", Migration[sp][k][n][SN_id]);
-							fprintf(llogfp, "Migration[sp][k][n][RN_id] = %e\n", Migration[sp][k][n][RN_id]);
+//							fprintf(llogfp, "sp = %d\n", sp);
+//							fprintf(llogfp, "MigrateIO[sp][mid][k][FSM_id] = %e\n", MigrateIO[sp][mid][k][FSM_id]);
+//							fprintf(llogfp, "Migration[sp][k][n][DEN_id] = %e\n", Migration[sp][k][n][DEN_id]);
+//							fprintf(llogfp, "(Migration[sp][k][n][SN_id] = %e\n", Migration[sp][k][n][SN_id]);
+//							fprintf(llogfp, "Migration[sp][k][n][RN_id] = %e\n", Migration[sp][k][n][RN_id]);
 
 							bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
 						}

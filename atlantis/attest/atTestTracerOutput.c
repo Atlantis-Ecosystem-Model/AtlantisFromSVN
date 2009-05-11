@@ -10,11 +10,11 @@
 
 
 /**
- *  Want to read in the total catch per box from TOTCATCH and also read in the value per cohort
- *  from CATCH.nc and make sure the values add up.
+ *  Want to read in the total catch per box from TOT and also read in the value per cohort
+ *  from the main output .nc file and make sure the values add up.
  *
- * Want to loop over the functional groups and check each CATCH value first.
- * The TOTCATCH tracers have different names.
+ * Want to loop over the functional groups and check each main.nc value first.
+ * The TOT tracers have different names.
  *
  *
  *

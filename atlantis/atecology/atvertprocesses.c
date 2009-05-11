@@ -1086,7 +1086,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 	else
 		sp_mat_pcnt = 0.0;
 
-	fprintf(llogfp, "sp_mat_pcnt = %e\n", sp_mat_pcnt);
+//	/fprintf(llogfp, "sp_mat_pcnt = %e\n", sp_mat_pcnt);
 
 	/* Local biomass for the cohort */
 	Weight = SN + RN;

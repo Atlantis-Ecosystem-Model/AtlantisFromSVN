@@ -1608,6 +1608,7 @@ void readMortalityValues(MSEBoxModel *bm, xmlNodePtr parent) {
 
 
 	readSpeciesParamValues(bm, attributeGroupNode, KLYS_id);
+	readSpeciesParamValues(bm, attributeGroupNode, mS_T15_id);
 	readCohortSpeciesParamValues(bm, attributeGroupNode, mL_T15_id);
 	readCohortSpeciesParamValues(bm, attributeGroupNode, mQ_T15_id);
 

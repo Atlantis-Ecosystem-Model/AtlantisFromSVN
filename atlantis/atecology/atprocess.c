@@ -242,6 +242,8 @@ void getPreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuildID, int cohort
 		EATINGinfo[preyGuildID][habitat] = prey_eat;
 
 		//fprintf(llogfp, "prey = %d, prey_eat = %.20e, spPREYinfo[preyGuildID][habitat] = %.20e,prey_active = %e, prey_avail = %e\n", preyGuildID, prey_eat, spPREYinfo[preyGuildID][habitat], prey_active, prey_avail);
+		//printf("prey = %d, prey_eat = %.20e, spPREYinfo[preyGuildID][habitat] = %.20e,prey_active = %e, prey_avail = %e\n", preyGuildID, prey_eat, spPREYinfo[preyGuildID][habitat], prey_active, prey_avail);
+
 
 		/**/
 		if(_isnan(EATINGinfo[preyGuildID][habitat])){
@@ -275,7 +277,10 @@ void getPreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuildID, int cohort
 				*living_prey_sq += (EATINGinfo[preyGuildID][habitat] * EATINGinfo[preyGuildID][habitat]);
 
 		}
+		//printf("labdet = %.20e\n", *labdet);
 	}
+//	if(predatorGuildID == 18 && cohort == 0 && preyGuildID == 59 && bm->current_box == 1 && bm->current_layer == 0)
+//		quit("");
 }
 
 /**************************************************************************//**
