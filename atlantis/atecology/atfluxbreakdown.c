@@ -20,6 +20,10 @@
 		03-02-2009 Bec Gorton
 		Changed the age structured biomass tracer output to show the adult and juv tracer values.
 
+		11-04-5009 Bec Gorton
+		Changed the printFlux code to use the PhysioChem tracer array to print
+		out the physic chem tracer information to the log file.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -422,6 +426,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 	int fgIndex;
 	int flagsp;
 	int vert_note = 0;
+    int index;
 
 	switch(level_id){
 	case WC:
@@ -459,9 +464,14 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 				}
 			}
 		}
-		fprintf(llogfp,"Ammonium N flux: %.6e\n", bm->atEcologyModule->tracerFlux[NH3_i]);
-		fprintf(llogfp,"Nitrate N flux: %.6e\n", bm->atEcologyModule->tracerFlux[NO3_i]);
-		fprintf(llogfp,"DON flux: %.6e\n", bm->atEcologyModule->tracerFlux[DON_i]);
+
+        for(index = 0; index < bm->K_num_physiochem; index++){
+            fprintf(llogfp,"%s N flux: %.20e\n", PhysioChemArray[index].name,  bm->atEcologyModule->tracerFlux[*PhysioChemArray[index].totTracers]);
+        }
+
+//		fprintf(llogfp,"Ammonium N flux: %.6e\n", bm->atEcologyModule->tracerFlux[NH3_i]);
+//		fprintf(llogfp,"Nitrate N flux: %.6e\n", bm->atEcologyModule->tracerFlux[NO3_i]);
+//		fprintf(llogfp,"DON flux: %.6e\n", bm->atEcologyModule->tracerFlux[DON_i]);
 
 		if(qnancheck_id == qnancheck){
 			fprintf(llogfp,"Got an QNAN result box: %d, layer: %d, on day: %.6e, wcFlux: %.6e (wcFlux1: %.6e, wcFlux2: %.6e, wcFlux3: %.6e, wcFishing: %.6e)\n",
@@ -500,11 +510,16 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 			}
 		}
 
-		fprintf(llogfp,"Ammonium N sedflux: %.20e, NH*spor: %.20e\n", bm->atEcologyModule->sedFlux[NH3_i], bm->atEcologyModule->sedFlux[NH3_i]*sporosity);
-		fprintf(llogfp,"Nitrate N sedflux: %.20e, NO*spor: %.20e\n", bm->atEcologyModule->sedFlux[NO3_i], bm->atEcologyModule->sedFlux[NO3_i]*sporosity);
-		fprintf(llogfp,"DON sedflux: %.20e, DON*spor: %.20e\n", bm->atEcologyModule->sedFlux[DON_i], bm->atEcologyModule->sedFlux[DON_i]*sporosity);
+        for(index = 0; index < bm->K_num_physiochem; index++){
+            fprintf(llogfp,"%s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name,  bm->atEcologyModule->sedFlux[*PhysioChemArray[index].totTracers], PhysioChemArray[index].name, bm->atEcologyModule->sedFlux[*PhysioChemArray[index].totTracers]*sporosity);
+        }
+
+		//fprintf(llogfp,"Ammonium N sedflux: %.20e, NH*spor: %.20e\n", bm->atEcologyModule->sedFlux[NH3_i], bm->atEcologyModule->sedFlux[NH3_i]*sporosity);
+		//fprintf(llogfp,"Nitrate N sedflux: %.20e, NO*spor: %.20e\n", bm->atEcologyModule->sedFlux[NO3_i], bm->atEcologyModule->sedFlux[NO3_i]*sporosity);
+		//fprintf(llogfp,"DON sedflux: %.20e, DON*spor: %.20e\n", bm->atEcologyModule->sedFlux[DON_i], bm->atEcologyModule->sedFlux[DON_i]*sporosity);
 		fprintf(llogfp,"sporosity: %.20e\n", sporosity);
 		fprintf(llogfp,"Denitrification flux: %.20e\n", bm->atEcologyModule->sedFlux[Denitrification_i]);
+		//fprintf(llogfp,"Silicon sedflux: %.20e\n", bm->atEcologyModule->sedFlux[Det_Si_i]);
 
 		if(qnancheck_id == qnancheck){
 			fprintf(llogfp,"Got an QNAN result box: %d, layer: %d on day: %.6e, smflux: %.6e\n",
@@ -585,6 +600,17 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 				}
 			}
 		}
+
+        for(index = 0; index < bm->K_num_physiochem; index++){
+            fprintf(llogfp,"epi %s N flux: %.20e\n", PhysioChemArray[index].name,  bm->atEcologyModule->tracerFlux[*PhysioChemArray[index].totTracers]);
+        }
+
+        for(index = 0; index < bm->K_num_physiochem; index++){
+            fprintf(llogfp,"epi %s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name,  bm->atEcologyModule->sedFlux[*PhysioChemArray[index].totTracers], PhysioChemArray[index].name, bm->atEcologyModule->sedFlux[*PhysioChemArray[index].totTracers]*sporosity);
+        }
+
+		//fprintf(llogfp,"Silicon sedflux: %.20e\n", bm->atEcologyModule->sedFlux[Det_Si_i]);
+		//fprintf(llogfp,"Silicon wcflux: %.20e\n", bm->atEcologyModule->tracerFlux[Det_Si_i]);
 
 		if(vert_note){
 			fprintf(llogfp,"Imbalance did not include vertebrates in this case\n");
