@@ -1911,6 +1911,7 @@ void readReproductionValues(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	readSpeciesParamValues(bm, attributeGroupNode, flagmother_id);
 	readSpeciesParamValues(bm, attributeGroupNode, Recruit_Time_id);
+	readSpeciesParamValues(bm, attributeGroupNode, flagrecruit_id);
 	readSpeciesParamValues(bm, attributeGroupNode, flagrecpeak_id);
 	readSpeciesParamValues(bm, attributeGroupNode, flaglocalrecruit_id);
 	readSpeciesParamValues(bm, attributeGroupNode, flagbearlive_id);
