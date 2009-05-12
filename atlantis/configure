@@ -5,6 +5,3 @@ chmod 777 installAtlantisDep
 echo BASEDIR = $PWD > start.txt
 cat Makefile.inc | sed s/"^BASEDIR.*$"// > newMakefile.inc
 cat start.txt newMakefile.inc > Makefile.inc
-
-make clean
-make all
