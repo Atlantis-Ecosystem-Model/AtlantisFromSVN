@@ -1,7 +1,7 @@
 include ../Makefile.inc
 WARN +=-Werror
 
-OBJECTS = atManageConvert.o atFileConvert.o atEconConvert.o atBiolConvert.o
+OBJECTS = atManageConvert.o atFileConvert.o atEconConvert.o
 SOURCES = $(OBJECTS:.o=.c)
 
 all: libatfileconvert.a

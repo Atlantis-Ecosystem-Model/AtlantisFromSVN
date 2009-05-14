@@ -412,10 +412,6 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int gui
 
 				area_hab = getAreaHab(bm, guild, 0);
 
-				fprintf(llogfp, "FunctGroupArray[guild].invertProps->mS = %e\n",  FunctGroupArray[guild].speciesParams[mS_id]);
-				fprintf(llogfp, "bm->atEcologyModule->DIN = %e\n", bm->atEcologyModule->DIN);
-
-
 				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass,
 					bm->atEcologyModule->DINs, NH, NO, 0, 0,
 					IRR, 1.0, FunctGroupArray[guild].speciesParams[mS_id] * bm->atEcologyModule->DIN,

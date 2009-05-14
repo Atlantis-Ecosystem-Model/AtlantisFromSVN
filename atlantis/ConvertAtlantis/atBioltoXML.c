@@ -19,6 +19,12 @@
  Added code to split the normal prey avail and the detritus prey avail. These values are now stored in the DetritusSedimentFoodAvail
  xml element.
 
+ 15-05-2009 Bec Gorton
+ Changed the structure of the XML document to use a more generic Attribute structure.
+ Also started changing the names of the species attributes to get rid of the
+ constant use of the word flag - this will now only be used when
+ the attribute is a boolean.
+
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -1982,32 +1988,32 @@ void speciesXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Functional_Group_Flags", "", "", "");
 
 	/* Create the species param nodes */
-	createSpeciesParamXML(bm, fp, groupingNode, flag_id, "FLAG_FUNCTIONAL", "^flag(j[A-Z]{3}|[A-Z]{2,3})$", "Groups functioning",
+	createSpeciesParamXML(bm, fp, groupingNode, flag_id, "Group_Functioning_Flag", "^flag(j[A-Z]{3}|[A-Z]{2,3})$", "Groups functioning",
 			"Boolean: 0 = false, 1 = true");
 	createSpeciesParamXML(
 			bm,
 			fp,
 			groupingNode,
 			flagdem_id,
-			"FLAG_PREFERRED_LOCATION_TREND",
+			"Preferred_Location_Trend_Flag",
 			"^flagdem",
 			"Preferred location trend (whether to weight vertical distributions towards surface or bottom layers when in depths where there were less than complete set of depth layers)",
 			"Boolean: 0 = false, 1 = true");
-	createSpeciesParamXML(bm, fp, groupingNode, flagplankfish_id, "FLAG_PLANKTIVORE", "^flagplankfish",
+	createSpeciesParamXML(bm, fp, groupingNode, flagplankfish_id, "IsPlanktivore_Flag", "^flagplankfish",
 			"Flag indicating whether or not the vertebrate is a planktivore", "Boolean: 0 = false, 1 = true");
-	createSpeciesParamXML(bm, fp, groupingNode, isbird_id, "FLAG_ISBIRD", "^isbird",
+	createSpeciesParamXML(bm, fp, groupingNode, isbird_id, "IsBird_Flag", "^isbird",
 			"Identifier indicating whether vertebrate group is parameterised as a bird (1 = yes, 0 = no)", "Boolean: 0 = false, 1 = true");
-	createSpeciesParamXML(bm, fp, groupingNode, isshark_id, "FLAG_ISSHARK", "^isshark",
+	createSpeciesParamXML(bm, fp, groupingNode, isshark_id, "IsShark_Flag", "^isshark",
 			"Identifier indicating whether vertebrate group is parameterised as a shark", "Boolean: 0 = false, 1 = true");
-	createSpeciesParamXML(bm, fp, groupingNode, ismammal_id, "FLAG_ISMAMMAL", "^ismammal",
+	createSpeciesParamXML(bm, fp, groupingNode, ismammal_id, "IsMammal_Flag", "^ismammal",
 			"Identifier indicating whether vertebrate group is parameterised as a mammal", "Boolean: 0 = false, 1 = true");
 
 	parseFileSingleLine(bm, fp, groupingNode, "flaglim", "^flag.*lim$", "Flag to turn on population limitation for biomass groups.",
 			"Boolean 0 = false, 1 = true", InitInvertSpeciesZeroValuesXML, PopulationLimitationXMLFunction);
 
-	createSpeciesParamXML(bm, fp, groupingNode, flux_thresh_id, "FLUX_THRESHHOLD", "BBthresh$", "Threshold BB flux level where damping starts",
+	createSpeciesParamXML(bm, fp, groupingNode, flux_thresh_id, "Flux_Threshhold", "BBthresh$", "Threshold BB flux level where damping starts",
 			"mg N m-2 s-1");
-	createSpeciesParamXML(bm, fp, groupingNode, flux_damp_id, "FLUX_DAMP", "BBdamp$", "Damping coefficient for group fluxes", "");
+	createSpeciesParamXML(bm, fp, groupingNode, flux_damp_id, "Flux_Damp", "BBdamp$", "Damping coefficient for group fluxes", "");
 
 }
 void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -2305,7 +2311,7 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 	createSpeciesParamXML(bm, fp, groupingNode, Bcov_ad_id, "FLAG_BCOV_AD", "^Bcov_ad_",
 			"Coefft of refuge relationship with biogenic habitat - adult value", "");
 
-	createSpeciesParamXML(bm, fp, groupingNode, habitat_dependent_id, "FLAG_HABITATDEPENDENT", "_habdepend$",
+	createSpeciesParamXML(bm, fp, groupingNode, habitat_dependent_id, "IsHabitat_Dependent_Flag", "_habdepend$",
 			"This flag specifies whether the presence of any species is linked to presence of a geologic or biogenic habitat type",
 			"Boolean: 0 = false, 1 = true");
 
@@ -2431,10 +2437,10 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	parseFile(bm, fp, groupingNode, "InvertebrateFoodAvail", "^pPREY[A-Z]", "Invertebrate food availability", "", InitspInvertEatXML,
 			spInvertEatXMLFunction);
 
-	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "FLAG_AGE_STRUCTURED_PREY",  "Flag to indicate that the group uses age structured prey.", "", "");
+	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
 
 	InitVertSpeciesZeroValuesXML(bm, newnode);
-	createSpeciesParamXML(bm, fp, groupingNode, age_structured_prey_id, "FLAG_AGE_STRUCTURED_PREY", "^age_structured_prey_",
+	createSpeciesParamXML(bm, fp, groupingNode, age_structured_prey_id, "Cohort_Prey_Avail_Flag", "^age_structured_prey_",
 			"Flag to indicate that the group uses age structured prey.", "Boolean: 0 = false, 1 = true");
 
 	parseFile(bm, fp, groupingNode, "AgeDietAvail", "^p_(ZG|ZL|ZM|BC|BD|BF|BG|BM).*[^a-z]$", "Age Diet Avail", "", InitDietAvailXML,
@@ -2652,11 +2658,11 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr 
 	createSpeciesParamXML(bm, fp, groupingNode, flagrecpeak_id, "FLAG_RECPEAK", "^flagrecpeak", "Vertebrate reproduction strength flags", "");
 	createSpeciesParamXML(bm, fp, groupingNode, flaglocalrecruit_id, "FLAG_LOCALRECRUIT", "^flaglocalrecruit", "Local recruitment", "");
 
-	createSpeciesParamXML(bm, fp, groupingNode, flagbearlive_id, "FLAG_BEARLIVE", "^flagbearlive",
+	createSpeciesParamXML(bm, fp, groupingNode, flagbearlive_id, "Bearlive_Flag", "^flagbearlive",
 			"Flag indicating whether the vertebrate group bears live young", "");
-	createSpeciesParamXML(bm, fp, groupingNode, feed_while_spawn_id, "FLAG_FEED_WHILE_SPAWN", "^feed_while_spawn",
+	createSpeciesParamXML(bm, fp, groupingNode, feed_while_spawn_id, "Feed_While_Spawn_Flag", "^feed_while_spawn",
 			"Flag indicating whether feed during the spawning period", "");
-	createSpeciesParamXML(bm, fp, groupingNode, flagtempsensitive_id, "FLAG_TEMPSENSITIVE", "^flagtempsensitive",
+	createSpeciesParamXML(bm, fp, groupingNode, flagtempsensitive_id, "Temp_Sensitive_Flag", "^flagtempsensitive",
 			"Temperature sensitivty of vertebrates and age structured biomass groups", "");
 
 	parentNode = createSpeciesCohortParamXML(bm, fp, doc, groupingNode, Time_Spawn_id, "FLAG_TIME_SPAWN", "_Time_Spawn$",
