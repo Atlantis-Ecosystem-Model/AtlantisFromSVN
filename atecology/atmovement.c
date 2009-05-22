@@ -320,12 +320,12 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						totden[sp][n] += bm->boxes[ij].tr[k][den];
 
-						/**
-						if(bm->which_check == sp){
-							fprintf(llogfp,"Time: %e, %s-%d box%d-%d totden: %e, den: %e\n",
+						/**/
+						if((bm->which_check == sp) && (bm->newmonth)){
+							fprintf(llogfp,"START Time: %e, %s-%d box%d-%d totden: %e, den: %e\n",
 								bm->dayt, bm->spNAME[sp], n, ij, k, totden[sp][n], bm->boxes[ij].tr[k][den]);
 						}
-						**/
+						/**/
 
 
 						/* Update home range information for those species using home ranges
@@ -1265,12 +1265,12 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									/* Get new allocation per stock */
 									init_stock_struct_prop[sp][n][stock_id] += newden[sp][n][k][ij];
 
-									/**
-									if(do_debug && (sp == bm->which_check) && ((ij == bm->checkbox) || (bm->checkbox > bm->nbox))){
-										fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, boxden-%d: %e, totboxden-%d: %e, vertdistrib: %e, HowFar: %e, bm->distribVERT[%d][%d]: %e, bm->distribVERT[%d][%d]: %e\n",
-											bm->dayt, ij, k, sp_ddepend_move, n, newden[sp][n][k][ij], n, boxden[ij][n], n, totboxden[n], vertdistrib, bm->HowFar, qrt+1, stage, bm->distribVERT[ij][qrt+1][stage][sp], qrt, stage, bm->distribVERT[ij][qrt][stage][sp]);
+									/**/
+									if(do_debug  && (bm->newmonth) && (sp == bm->which_check) && ((ij == bm->checkbox) || (bm->checkbox > bm->nbox))){
+										fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, boxden-%d: %e, totboxden-%d: %e, vertdistrib: %e, HowFar: %e, bm->distrib[%d][%d]: %e, bm->distrib[%d][%d]: %e\n",
+											bm->dayt, ij, k, sp_ddepend_move, n, newden[sp][n][k][ij], n, boxden[ij][n], n, totboxden[n], vertdistrib, bm->HowFar, qrt+1, stage, bm->distrib[ij][qrt+1][stage][sp], qrt, stage, bm->distrib[ij][qrt][stage][sp]);
 									}
-									**/
+									/**/
 								}
 							}
 						}
@@ -1628,6 +1628,11 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								or known migration paths - that is update numbers in current cell */
 								bm->boxes[ij].tr[k][den] = totden[sp][n] * newden[sp][n][k][ij];
 
+								if(do_debug  && (bm->newmonth) && (bm->which_check == sp)){
+									fprintf(llogfp,"END Time: %e %s-%d box%d-%d den: %e, totden: %e, newden: %e\n",
+										bm->dayt, bm->spNAME[sp], n, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n], newden[sp][n][k][ij]);
+								}
+
 								/* Update home range information for those species using home ranges */
 								if(sp_ddepend_move == homerange_move){
 									for(rij=0; rij<bm->boxes[ij].HomeRangeInfo[sp].n; rij++){
@@ -1731,13 +1736,14 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					}
 				}
 
-				if(do_debug && (bm->move_check < no_move_check) && (bm->move_check < bm->K_num_vert_sp)){
-					if(sp == bm->move_check){
-						fprintf(llogfp,"guild: %s, time: %e, ", bm->spNAME[sp], bm->dayt);
-						for(n=0; n<ncohorts; n++){
-							fprintf(llogfp,"totden[%s][%d]: %e, ", bm->spNAME[sp], n, totden[sp][n]);
+				if(do_debug && bm->newmonth && ((sp == bm->which_check) || (sp == bm->move_check))){
+					for(ij=0; ij<bm->nbox; ij++){
+						if(bm->boxes[ij].type != BOUNDARY){
+							for(k=0; k<bm->boxes[ij].nz; k++){
+								fprintf(llogfp,"END Time: %e, %s-%d box%d-%d totden: %e, den: %e (newden: %e)\n",
+									bm->dayt, bm->spNAME[sp], n, ij, k, totden[sp][n], bm->boxes[ij].tr[k][den], newden[sp][n][k][ij]);
+							}
 						}
-						fprintf(llogfp,"\n");
 					}
 				}
 
@@ -1760,16 +1766,19 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 	}
 
-	if(do_debug && (bm->which_check < bm->K_num_vert_sp) && (bm->checkbox < bm->nbox)){
+	/*
+	if(do_debug && bm->newmonth && (bm->which_check < bm->K_num_vert_sp) && (bm->checkbox < bm->nbox)){
 		for (ij=0; ij<bm->boxes[bm->checkbox].nz; ij++){
 			for(n=0; n<bm->K_num_cohorts; n++){
 				den = FunctGroupArray[bm->which_check].NumsTracers[n];
 
-				fprintf(llogfp,"box %d, %s-%d (%s) in layer %d %e\n",
-					bm->checkbox, bm->spNAME[bm->which_check], n, bm->tinfo[den].name, ij, bm->boxes[bm->checkbox].tr[ij][den]);
+				fprintf(llogfp,"Time: %e, end box %d, %s-%d (%s) in layer %d %e\n",
+					bm->dayt, bm->checkbox, bm->spNAME[bm->which_check], n, bm->tinfo[den].name, ij, bm->boxes[bm->checkbox].tr[ij][den]);
 			}
 		}
 	}
+
+	*/
 	i_free2d(counted);
 
 	if(bm->debug && (mig_done && ((bm->debug == debug_migrate) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart)))
