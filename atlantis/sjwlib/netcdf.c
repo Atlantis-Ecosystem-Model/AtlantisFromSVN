@@ -13,9 +13,12 @@
 
     Returns:        void
     
-    Revisions:      none
+    Revisions:      22-May-2009 Bec Gorton
+					Added the sjw_ncopen function to warp the ncopen function. This calls fopen
+					to check that the file exists before ncopen is called. The ncopen function
+					now crashes if we try to open a file that does not exist. It should just return NULL.
 
-    $Id$
+	
 
 */
 
@@ -232,4 +235,34 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
     }
 }
 
- 
+/**
+ *	\brief - Wrapper around the ncopen function to check that a file with the given filename
+ *	exists before ncopen is call.
+ *
+ *	@returns The FILE * pointer to the opened file.
+ *
+ *	@param name The name of the file to open
+ *	@param mode The netcdf mode to use when opening the file. See the ncopen documentation
+ *	for more information.
+ *
+ *
+ */
+int sjw_ncopen(const char* name ,int mode){
+	FILE *fp;
+
+	/**
+	 *	Open the file to check that it exists.
+	 *	The netcdf library should return an error if the file
+	 *	does not exits but its spitting the dummy.
+	 *
+	 */
+	if((fp = fopen(name, "r")) == NULL)
+		quit("sjw_ncopen: Can't open netcdf model input data file %s\n",name);
+	fclose(fp);
+
+    /* Open the file */
+    if( (fp=ncopen(name,mode)) < 0 )
+	   quit("sjw_ncopen: Can't open netcdf model input data file %s\n",name);
+
+	return fp;
+}
