@@ -11,7 +11,10 @@
 
     Arguments:
 
-    Revisions:
+    Revisions:		22-May-2009 Bec Gorton
+					Changed the ncopen calls to use sjw_ncopen. This function checks that the
+					netcdf file exits before calling ncopen which will crash if the file is not
+					found.
 
 *********************************************************************/
 
@@ -239,7 +242,6 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
     char hdu[BMSLEN];
     char bmu[BMSLEN];
     long bytes = 0;
-	FILE *fp;
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE;
@@ -249,19 +251,7 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 		/* Nothing to do */
 	} else if(bm->use_tempfiles){
 
-		/**
-		*	Open the file to check that it exists.
-		*	The netcdf library should return an error if the file
-		*	does not exits but its spitting the dummy.
-		*
-		*/
-		if((fp = fopen(namet, "r")) == NULL)
-		{
-			quit("open_tempsalt: Can't open temperature input data file %s\n",namet);
-		}
-		fclose(fp);
-
-		if( (bm->tsinput.tempfid=ncopen(namet,NC_NOWRITE)) < 0 )
+		if( (bm->tsinput.tempfid=sjw_ncopen(namet,NC_NOWRITE)) < 0 )
 		   quit("open_tempsalt: Can't open temperature input data file %s\n",namet);
 
 		/* Inquire about this file */
@@ -363,19 +353,7 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 		/* Nothing to do */
 	} else if(bm->use_saltfiles){
 
-		/**
-		*	Open the file to check that it exists.
-		*	The netcdf library should return an error if the file
-		*	does not exits but its spitting the dummy.
-		*
-		*/
-		if((fp = fopen(names, "r")) == NULL)
-		{
-			quit("open_tempsalt: Can't open temperature input data file %s\n",names);
-		}
-		fclose(fp);
-
-		if( (bm->tsinput.saltfid=ncopen(names,NC_NOWRITE)) < 0 )
+		if( (bm->tsinput.saltfid=sjw_ncopen(names,NC_NOWRITE)) < 0 )
 		   quit("open_tempsalt: Can't open salinity input data file %s\n",namet);
 
 		/* Inquire about this file */
