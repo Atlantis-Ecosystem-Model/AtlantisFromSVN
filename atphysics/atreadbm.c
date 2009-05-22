@@ -28,6 +28,12 @@
 					to
 
 					void routine_name(int blah, double blahblah)
+
+					22-May-2009 Bec Gorton
+					Changed the ncopen calls to use sjw_ncopen. This function checks that the
+					netcdf file exits before calling ncopen which will crash if the file is not
+					found.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -45,7 +51,6 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
 {
     int fid = 0;
     int b = 0;
-	FILE *fp;
 
     /* Clear the box model - this assumes that it doesn't
      * already contain valid data. If so, allocated memory should
@@ -56,21 +61,9 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
     /* Store input file name and dump number */
     strcpy(bm->ncIfname,name);
     bm->ncIfdump = dump;
-    
-	/**
-	 *	Open the file to check that it exists.
-	 *	The netcdf library should return an error if the file 
-	 *	does not exits but its spitting the dummy.
-	 *	
-	 */
-	if((fp = fopen(name, "r")) == NULL)
-	{
-		quit("readMSEBoxModel: Can't open box model input file %s\n",name);
-	}
-	fclose(fp);
-
+   
     /* Open input netCDF file */
-    fid = ncopen(name,NC_NOWRITE);
+    fid = sjw_ncopen(name,NC_NOWRITE);
 
     /* Get global attribute strings */
     ncattget(fid,NC_GLOBAL,"title",bm->title);
