@@ -269,10 +269,15 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType){
 						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].structNTracers[cohort]] = FunctGroupArray[guild].processProps[cohort].grow[SN_id];
 						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].resNTracers[cohort]] = FunctGroupArray[guild].processProps[cohort].grow[RN_id];
 
-						if(processType == WC)
+						if(processType == WC){
 							bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] = -(FunctGroupArray[guild].processProps[cohort].dead + bm->VERT_PREYeaten[guild][cohort]);
-						else
+							fprintf(llogfp, "bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] = %e\n", bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]]);
+
+						}
+						else{
 							bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] += -(FunctGroupArray[guild].processProps[cohort].dead + bm->VERT_PREYeaten[guild][cohort]);
+						}
+
 					}
 				}
 			}
@@ -299,6 +304,9 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType){
 
 						/* Set the TracerFlux values */
 						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] =  -(FunctGroupArray[guild].processProps[cohort].dead + bm->VERT_PREYeaten[guild][cohort]);
+
+						fprintf(llogfp, "bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] = %e\n", bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]]);
+
 					}
 				}
 			}
@@ -736,6 +744,9 @@ EpibenthicBox().
 				spdem = (int)(FunctGroupArray[guild].speciesParams[flagdem_id]);
 				spplank = (int)(FunctGroupArray[guild].speciesParams[flagplankfish_id]);
 				spfish = (int)(FunctGroupArray[guild].speciesParams[isfish_id]);
+
+				fprintf(llogfp, "spfish = %d\n",spfish);
+
 				for(cohort=0; cohort<FunctGroupArray[guild].numCohorts; cohort++){
 					if( flag_sp && (VERTinfo[guild][cohort][SN_id] > bm->min_pool) && (VERTinfo[guild][cohort][DEN_id] > bm->min_dens) ) {
 						/* Pelagic / Demersal Biomass ratio */
@@ -765,6 +776,7 @@ EpibenthicBox().
         }
 
         PDratio = PDnum / (PDdenom + small_num);
+
         FVFPratio = FVFPnum / (FVFPdenom + small_num);
 
         /* Local diversity proxy */
@@ -979,6 +991,7 @@ The equations for rate of change are therefore:
 					bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].processProps[0].mortality
 						+ FunctGroupArray[guild].processProps[0].lysis
 						- FunctGroupArray[guild].processProps[0].preyEaten[habitat_type];
+
 
 					bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[0].growth;
 					bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].invertProps->uptakeDL
@@ -3492,13 +3505,13 @@ Diagnostic variables
 				case AGE_STRUCTURED_BIOMASS:
                     //TODO: Check with beth why this is ignored here.
 					//BEC CHECK - THIS WILL CHANGE OUTPUT.
-					//if(fgIndex != CEPguild_id){
+					if(fgIndex != CEPguild_id){
 						 for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
 						{
 							bm->atEcologyModule->diagFlux[FunctGroupArray[fgIndex].GrazingTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].grazing;
 							bm->atEcologyModule->diagFlux[FunctGroupArray[fgIndex].prodnTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].growth;
 						}
-					//}
+					}
 
 					break;
 				case BIOMASS:

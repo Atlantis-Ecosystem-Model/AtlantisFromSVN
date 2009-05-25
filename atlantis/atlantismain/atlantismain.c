@@ -526,6 +526,8 @@ int main(int argc, char *argv[]) {
 			rit++;
 		}
 		*/
+
+		logfp = checkLogFileSize(logfp, &bm);
     }
 
 

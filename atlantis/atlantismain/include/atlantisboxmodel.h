@@ -171,6 +171,13 @@
 #define MAXSEDIMENTDEPTHSTR "100000"
 #define MAXSEDIMENTDEPTH 100000
 
+/** This allows for setting at compilation */
+#ifndef SMALL_LOG_FILE_SIZE
+	#define MAX_LOG_FILE_SIZE 1.024e9
+#else
+	#define MAX_LOG_FILE_SIZE 1.024e3
+#endif
+
 #define TRUE		1
 #define FALSE		0
 #define INT_NAN -123456
@@ -3214,7 +3221,11 @@ typedef struct
     /** Command line arguments/parameter file names */
     char        params[6*BMSLEN];
 
-	/**@name
+    /**@Logging */
+    char logFileName[100];
+    int logFileIndex;
+
+    /**@name
 	 * Flags indicating which libraries are in active use - biology and physics are
 	 * always assumed to be in use
 	 */
@@ -3679,8 +3690,6 @@ typedef struct
 //										act on it_count == 1 (from variable speed splitting) */
 
 	FPTYPE **VERT_PREYeaten;	 /* Array of consumed vertebrates in latest time-step */
-	//FPTYPE ***distribINVERT;	 /* Array of invertebrate distributions in each quarter */
-	//FPTYPE ****distribVERT;		 /* Array of vertebrate distributions in each quarter */
 	FPTYPE ****distrib;		 /* Array of vertebrate distributions in each quarter */
 	FPTYPE **NutsProd;			 /* Array of nutrients produced in current time-step */
 	FPTYPE **NutsLost;			 /* Array of nutrients lost in current time-step */
@@ -4456,6 +4465,7 @@ void	Port_Growth(MSEBoxModel *bm, FILE *llogfp);
 
 /* Log file definition */
 FILE * initLogFile(MSEBoxModel *bm);
+FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm);
 
 /* Halt file creation */
 void	initHaltFile(MSEBoxModel *bm);

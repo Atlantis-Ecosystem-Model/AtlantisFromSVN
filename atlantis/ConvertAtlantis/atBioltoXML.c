@@ -2649,11 +2649,11 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr 
 			fp,
 			groupingNode,
 			flagmother_id,
-			"FLAG_MOTHER",
+			"Provided_Parental_Care",
 			"^flagmother",
 			"Flag indicating whether the vertebrate group provides parental care for young until maturity (0 = no, 1 = yes, -1 = semelparous so die after reproduction)",
 			"");
-	createSpeciesParamXML(bm, fp, groupingNode, flagrecruit_id, "FLAG_RECRUIT", "^flagrecruit",
+	createSpeciesParamXML(bm, fp, groupingNode, flagrecruit_id, "Recruitment_Function", "^flagrecruit",
 			"Vertebrate reproduction related flags. The flagrecruit entries refer to the recruitment function used.", "");
 	createSpeciesParamXML(bm, fp, groupingNode, flagrecpeak_id, "FLAG_RECPEAK", "^flagrecpeak", "Vertebrate reproduction strength flags", "");
 	createSpeciesParamXML(bm, fp, groupingNode, flaglocalrecruit_id, "FLAG_LOCALRECRUIT", "^flaglocalrecruit", "Local recruitment", "");
@@ -2673,8 +2673,8 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr 
 	parseFile(bm, fp, parentNode, "FLAG_TIME_SPAWN", "^Time_Spawn_", "day", NULL, NULL, TimeSpawnFunction);
 
 	createSpeciesParamXML(bm, fp, groupingNode, spawn_period_id, "FLAG_SPAWN_PERIOD", "_spawn_period$", "Period of spawning in days", "days");
-	createSpeciesParamXML(bm, fp, groupingNode, Recruit_Time_id, "FLAG_RECRUIT_TIME", "_Recruit_Time$", "Length of larval period in days", "days");
-	createSpeciesParamXML(bm, fp, groupingNode, Recruit_Period_id, "FLAG_RECRUIT_PERIOD", "^Recruit_Period", "Length of time recruits arrive over",
+	createSpeciesParamXML(bm, fp, groupingNode, Recruit_Time_id, "Recruitment_Function_TIME", "_Recruit_Time$", "Length of larval period in days", "days");
+	createSpeciesParamXML(bm, fp, groupingNode, Recruit_Period_id, "Recruitment_Function_PERIOD", "^Recruit_Period", "Length of time recruits arrive over",
 			"days");
 
 	createSpeciesParamXML(bm, fp, groupingNode, KSPA_id, "FLAG_KSPA", "^KSPA_", "Constant in spawning formulation", "");

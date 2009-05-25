@@ -1,4 +1,4 @@
-BASEDIR = /home/bec/Code/AtlantisBecDev
+BASEDIR = /home/bec/Code/AtlantisBecDev/atlantis
 
 INCLUDES = $(shell pkg-config --cflags libcsoap) \
 	-I$(BASEDIR)/atassess/include -I$(BASEDIR)/atecology/include \
@@ -43,7 +43,7 @@ CC = gcc
 
 DGB =
 DBG += -g
-DEFINES = -D PROJ4
+DEFINES = -D PROJ4 -D SMALL_LOG_FILE_SIZE
 #DBG += -fprofile-arcs -ftest-coverage
 
 WARN =

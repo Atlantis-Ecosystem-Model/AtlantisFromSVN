@@ -75,6 +75,7 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <netcdf.h>
+#include <sys/stat.h>
 #include <atlantisboxmodel.h>
 #include <atlantisutil.h>
 #include <atecologylib.h>
@@ -1123,9 +1124,12 @@ FILE * initLogFile(MSEBoxModel *bm)
     FILE *fp;
     char *fname = "log.txt";
 
+    strcpy(bm->logFileName, "log.txt");
+    bm->logFileIndex = 1;
+
     /* Create file */
     if( (fp=fopen(fname,"w")) == NULL )
-	quit("initLogFile: Can't open %s\n",fname);
+    	quit("initLogFile: Can't open %s\n",fname);
 
     /* File title */
     fprintf(fp,"# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
@@ -1237,10 +1241,44 @@ FILE * initLogFile(MSEBoxModel *bm)
 }
 
 /**
+ *
+ * \brief Check the size of the log file. If its too big create a now one.
+ *
+ *	This is critical code - can't be multithreaded.
+ *
+ */
+FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm){
+
+	struct stat buffer;
+	FILE *fp;
+
+	/* Might need to close the file and then open it after we have checked its size */
+	/* Check the size of the diff file. */
+	stat(bm->logFileName, &buffer);
+	printf("buffer.st_size = %d\n",buffer.st_size);
+	if (buffer.st_size > MAX_LOG_FILE_SIZE) {
+
+		fflush(llogfp);
+		fclose(llogfp);
+
+		bm->logFileIndex++;
+
+		sprintf(bm->logFileName, "log%d.txt", bm->logFileIndex);
+		printf("bm->logFileNam = %s\n",bm->logFileName);
+
+		if( (fp=fopen(bm->logFileName,"w")) == NULL )
+			quit("initLogFile: Can't open %s\n",bm->logFileName);
+
+		return fp;
+	}
+	return llogfp;
+}
+
+/**
  * \brief Routine to initialise halt file
  *
  */
-	void initHaltFile(MSEBoxModel *bm)
+void initHaltFile(MSEBoxModel *bm)
 {
     FILE *fp;
     char *fname = "delete_to_halt_run";
