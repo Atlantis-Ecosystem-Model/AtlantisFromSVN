@@ -1415,6 +1415,10 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                 }
             }
 
+            if(do_debug && (bm->which_check == species)){
+            	fprintf(llogfp, "Spawn_Now[%d] = %d, Wrap[%d] = %d\n", species, Spawn_Now[species], species, Wrap[species]);
+            }
+
             if( bm->TofY == Spawn_Now[species]) {
                 TotSpawn = 0.0;
 
