@@ -187,10 +187,12 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
         bm->ecolindx[coverindx_id] = 0;
         coverindx = 0;
 
+
         for (ij=0; ij<ncells; ij++) {
             nreg = bm->regID[ij];
+
             if ((!call_type && bm->boxes[ij].type != BOUNDARY) || (call_type && ij == bm->current_box)) {
-                for (k=0; k<bm->boxes[ij].nz; k++) {
+            	for (k=0; k<bm->boxes[ij].nz; k++) {
 
                      for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 
@@ -242,6 +244,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
                 }
 
+
                 for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
                     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 
@@ -266,6 +269,8 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                      }
                     }
                 }
+
+
                /* The eipbenthic layer */
                 for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 					 switch(FunctGroupArray[sp].groupType){
@@ -317,9 +322,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                 */
             }
         }
-
-
-        //output1DArray(llogfp, bm->totbiom, bm->K_num_tot_sp+1, "- after tracers added bm->totbiom");
 
         /* Only update the other arrays if a global call not a local debugging call */
         if (!call_type) {
