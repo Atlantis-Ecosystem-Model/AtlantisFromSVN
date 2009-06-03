@@ -67,6 +67,7 @@ void    setkill(void);
 
 void    setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
 
+
 /* Prototypes for routines used in this file */
 
 void    set_up_vvdistrib(MSEBoxModel *bm);
