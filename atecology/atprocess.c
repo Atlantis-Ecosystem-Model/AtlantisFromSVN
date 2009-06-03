@@ -300,6 +300,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 			/* get general prey availabilty term */
 			prey_avail = bm->pSPeat[sp_id][nid];
+			//printf("\n bm->pSPeat[%d][%d] = %e\n", sp_id, nid, bm->pSPeat[sp_id][nid]);
 
 			/* don't do bacteria here as handled elsewhere */
 			if(i == PBinv_id || i == BBinv_id) prey_avail = 0;
@@ -325,14 +326,17 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 					do_it = 0;
 
 				/* Only use ontogenetic shift if possible link identified in general array */
-				if(do_it && (prey_avail > 0))
+				if(do_it && (prey_avail > 0)){
+					//printf("pSPageeat \n");
 					prey_avail = bm->pSPageeat[sp_id][cohort][pid];
+				}
 			}
 
 			/* determine biomass available */
 			prey_eat = spPREYinfo[i] * prey_avail * prey_active;
 			EATINGinfo[i] = prey_eat;
 
+			//printf("spPREYinfo[i] = %e, prey_avail = %e\n",spPREYinfo[i], prey_avail);
 			/**
 			if(_isnan(EATINGinfo[i])){
 				fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %e, spPREYinfo: %e, prey_avail: %e, prey_active: %e, prey_eat: %e\n",
@@ -371,6 +375,11 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			**/
 
 		}
+//
+//		printf("labdet = %.20e\n", labdet);
+//		if(sp_id == 18 && cohort == 0 && i == DLsedinv_id && bm->current_box == 1 && bm->current_layer == 0)
+//			quit("");
+
 	}
 
 
@@ -1105,6 +1114,10 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
             }
         }
 
+        if(do_debug)
+        	fprintf(llogfp, "sp_Spawn_Now = %d, spawnchrt = %d\n", sp_Spawn_Now, spawnchrt);
+
+
         if (!sp_Spawn_Now && !sp_Age_Now){
             /* Not spawning or aging now so don't do anything */
             continue;
@@ -1133,6 +1146,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
             tempINVpopratio[sp][agechrt][oldj_id] = juv_active;
 
         }
+
 
         /* Spawn */
         if(sp_Spawn_Now && spawnchrt > -1){
