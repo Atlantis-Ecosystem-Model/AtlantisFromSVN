@@ -3633,7 +3633,7 @@ and reference levels for omnivores supplementing on detritus) */
 
 	readkeyprm_darray_checked(infile, integer_check, regids, &regIDi, &numbox, bm->nbox);
 
-	/** Invading species related ****************************************************************************************/
+	/** Invading species related ***************************************************************************************/
 
 	bm->invading_sp_model = (int) readValue(bm->ecotest, 1, infile, integer_check, "invading_sp_model");
 	bm->InvaderIndex = (int) readValue(bm->ecotest, 1, infile, integer_check, "InvaderIndex");
@@ -4334,6 +4334,7 @@ void allocatePoprations(MSEBoxModel *bm)
 	}
 }
 
+
 /**************************************************************************//**
  *	This function is called to allocate and setup invading species related arrays.
  *
@@ -4545,7 +4546,7 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 												fprintf(llogfp,"%s dist: %e vs rad: %e\n", bm->spNAME[sp], dist, bm->SP_prms[sp][homerangerad_id]);
 
 												if(dist < bm->SP_prms[sp][homerangerad_id]){
-								/* Check if in appropriate depth range */
+													/* Check if in appropriate depth range */
 
 													fprintf(llogfp,"botz: %e vs mindepth: %e, maxdepth: %e\n", -1.0*bm->boxes[chkbox].botz, bm->SP_prms[sp][mindepth_id], bm->SP_prms[sp][maxdepth_id]);
 
