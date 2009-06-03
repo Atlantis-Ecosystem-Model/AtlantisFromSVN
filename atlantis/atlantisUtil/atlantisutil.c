@@ -53,6 +53,13 @@
 					netcdf file exits before calling ncopen which will crash if the file is not
 					found.
 
+					03-06-2009 Bec Gorton
+					Added support for log files to be rolled over when they get to a default size.
+					By default the max size is MAX_LOG_FILE_SIZE 1.024e9. If the code is compiled
+					with -D SMALL_LOG_FILE_SIZE then the max log file size is  MAX_LOG_FILE_SIZE 1.024e3.
+					It was done this way to make for quicker testing - its easier to compare lots of small
+					files instead of many really big files.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -65,6 +72,7 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atecology.h>
+#include <sys/stat.h>
 #include <atlantisboxmodel.h>
 #include <regex.h>
 #include <hash.h>
@@ -100,6 +108,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	double startTime = 0, endTime = 0;
 	char tempStr[100];
     int guild;
+	FILE *fp;
+
 
 	logfp = NULL;
 	haltfp = NULL;
@@ -202,7 +212,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		Usage();
 	}
 
-    printf("got to here\n");
 
 	/* Get core part of output netcdf filenames */
 	pdest = strstr( bm->ncOfname, endname );
@@ -1128,6 +1137,43 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
+
+/**
+ *
+ * \brief Check the size of the log file. If its too big create a now one.
+ *
+ *	This is critical code - can't be multithreaded.
+ *
+ */
+FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm){
+
+	struct stat buffer;
+	FILE *fp;
+
+	/* Might need to close the file and then open it after we have checked its size */
+	/* Check the size of the diff file. */
+	stat(bm->logFileName, &buffer);
+	printf("buffer.st_size = %d\n",buffer.st_size);
+	if (buffer.st_size > MAX_LOG_FILE_SIZE) {
+
+		fflush(llogfp);
+		fclose(llogfp);
+
+		bm->logFileIndex++;
+
+		sprintf(bm->logFileName, "log%d.txt", bm->logFileIndex);
+
+		if( (fp=fopen(bm->logFileName,"w")) == NULL )
+			quit("initLogFile: Can't open %s\n",bm->logFileName);
+
+		return fp;
+
+	}
+	bm->logFile = llogfp;
+	return llogfp;
+
+}
+
 /**
  *
  *	\brief Routine to initialise log file
@@ -1137,9 +1183,14 @@ FILE * initLogFile(MSEBoxModel *bm)
     FILE *fp;
     char *fname = "log.txt";
 
+    strcpy(bm->logFileName, "log.txt");
+    bm->logFileIndex = 1;
+
+
     /* Create file */
     if( (fp=fopen(fname,"w")) == NULL )
-	quit("initLogFile: Can't open %s\n",fname);
+    	quit("initLogFile: Can't open %s\n",fname);
+    bm->logFile = fp;
 
     /* File title */
     fprintf(fp,"# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
