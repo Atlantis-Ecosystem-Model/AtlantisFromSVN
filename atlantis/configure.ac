@@ -1,0 +1,140 @@
+#                                               -*- Autoconf -*-
+# Process this file with autoconf to produce a configure script.
+
+AC_PREREQ(2.61)
+AC_INIT(Atlantis, 1.0, bec.gorton@csiro.au)
+
+AC_CONFIG_SRCDIR([atlantismain/include/atlantisboxmodel.h])
+AC_CONFIG_HEADER([config.h])
+AM_INIT_AUTOMAKE
+
+dnl -----------------------------------------------
+dnl Package name and version number (user defined)
+dnl -----------------------------------------------
+
+GENERIC_LIBRARY_NAME=atlantis
+
+#release versioning
+GENERIC_MAJOR_VERSION=1
+GENERIC_MINOR_VERSION=0
+GENERIC_MICRO_VERSION=0
+
+
+
+#API version (often = GENERIC_MAJOR_VERSION.GENERIC_MINOR_VERSION)
+GENERIC_API_VERSION=1.0
+AC_SUBST(GENERIC_API_VERSION)
+
+
+#shared library versioning
+GENERIC_LIBRARY_VERSION=1:2:0
+#                       | | |
+#                +------+ | +---+
+#                |        |     |
+#             current:revision:age
+#                |        |     |
+#                |        |     +- increment if interfaces have been added
+#                |        |        set to zero if interfaces have been removed
+#                                  or changed
+#                |        +- increment if source code has changed
+#                |           set to zero if current is incremented
+#                +- increment if interfaces have been added, removed or changed
+
+
+dnl --------------------------------
+dnl Package name and version number
+dnl --------------------------------
+
+AC_SUBST(GENERIC_LIBRARY_VERSION)
+
+PACKAGE=$GENERIC_LIBRARY_NAME
+AC_SUBST(GENERIC_LIBRARY_NAME)
+
+GENERIC_VERSION=$GENERIC_MAJOR_VERSION.$GENERIC_MINOR_VERSION.$GENERIC_MICRO_VERSION
+GENERIC_RELEASE=$GENERIC_MAJOR_VERSION.$GENERIC_MINOR_VERSION
+AC_SUBST(GENERIC_RELEASE)
+AC_SUBST(GENERIC_VERSION)
+
+VERSION=$GENERIC_VERSION
+
+# Checks for programs.
+AC_PROG_CC
+AC_PROG_RANLIB
+#AM_PROG_CC_C_O
+CFLAGS=-g
+# Checks for libraries.
+# FIXME: Replace `main' with a function in `-lcunit':
+AC_CHECK_LIB([cunit], [CU_initialize_registry], [],[
+           echo "cunit library is required for this program. Install package libcunit1-dev"
+           exit -1])
+
+# FIXME: Replace `main' with a function in `-lm':
+AC_CHECK_LIB([m], [abs], [],[
+           echo "Maths library is required for Atlantis"
+           exit -1])
+
+#not sure why this is not working.
+# Check the csoap lib has been found:
+#AC_CHECK_LIB([csoap], [soap_ctx_new], [], [
+#           exit -1])
+
+# FIXME: Replace `main' with a function in `-lnanohttp':
+AC_CHECK_LIB([nanohttp], [herror_code], [], [
+           echo "nanohttp library is required for Atlantis. Install package libnanohttp-dev"
+           exit -1])
+
+
+# FIXME: Replace `main' with a function in `-lnanohttp':
+AC_CHECK_LIB([xml2], [xmlXPathFreeObject], [], [
+           echo "nanohttp library is required for Atlantis. Install package libxml2-dev"
+           exit -1])
+
+# FIXME: Replace `main' with a function in `-lnetcdf':
+AC_CHECK_LIB([netcdf], [ncopen], [],[
+           echo "NetCDF library is required for Atlantis. Install package netcdfg-dev"
+           exit -1])
+
+# FIXME: Replace `main' with a function in `-lproj':
+AC_CHECK_LIB([proj], [pj_init], [],[
+           echo "Proj4 library is required for Atlantis. Install package proj"
+           exit -1])
+
+
+
+# Checks for header files.
+AC_HEADER_STDC
+AC_CHECK_HEADERS([float.h malloc.h netinet/in.h stddef.h stdlib.h string.h sys/socket.h unistd.h values.h wchar.h])
+
+# Checks for typedefs, structures, and compiler characteristics.
+
+AC_PROG_CC
+AC_PROG_CXX
+#AM_PROG_LIBTOOL
+AM_SANITY_CHECK
+
+#AC_C_CONST
+#AC_HEADER_STDBOOL
+#AC_C_INLINE
+#AC_TYPE_SIZE_T
+#AC_STRUCT_TM
+#AC_CHECK_TYPES([ptrdiff_t])
+
+# Checks for library functions.
+AC_FUNC_MALLOC
+AC_FUNC_REALLOC
+AC_TYPE_SIGNAL
+AC_FUNC_VPRINTF
+AC_CHECK_FUNCS([floor localtime_r memset pow regcomp sqrt strcasecmp strchr strdup strerror strncasecmp strstr])
+
+AC_CONFIG_FILES([Makefile
+                 atFileConvert/Makefile
+                 atassess/Makefile
+                 atecology/Makefile
+                 ateconomic/Makefile
+                 atlantisUtil/Makefile
+                 atlantismain/Makefile
+                 atlink/Makefile
+                 atmanage/Makefile
+                 atphysics/Makefile
+                 sjwlib/Makefile])
+AC_OUTPUT
