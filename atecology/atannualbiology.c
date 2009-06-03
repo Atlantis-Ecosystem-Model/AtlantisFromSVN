@@ -38,6 +38,10 @@
 				03-04-2009 Bec Gorton
 				Fixed a bug in a fprintf statement in Annual_biology.
 
+				03-06-2009 Bec Gorton
+				Added a additional debugging option to the Annual_biology function. When
+				bm->debug == debug_prey_biology_process is true do_debug will be set to true.
+
 
 **************************************************************************/
 
@@ -81,7 +85,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 		sp_Migrate_Return = 0, mig_window = 0, diffdeep = 0, Time_Age_sp = 0, spinv = 0, cohort = 0,
 		flagdem = 0, recruit_sp = 0, do_debug = 0, sp_stock_type = 0, age_mat = 0, diff = 0, relk = 0, flag_sp;
 
-	if(bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit))){
+	if(bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit) || (bm->debug == debug_prey_biology_process))){
 		do_debug = 1;
 	} else
 		do_debug = 0;
@@ -552,6 +556,7 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 				Inv_Spawn_Now[sp][cohort] = 2;
 			else if( Inv_Spawn_Now[sp][cohort] >= 364 )
 				Inv_Spawn_Now[sp][cohort] = 363;
+
 
 			/* Use same random variation so "simultaneous" aging and spawning
 			don't get out of step (which is a problem for biomass pool groups */
