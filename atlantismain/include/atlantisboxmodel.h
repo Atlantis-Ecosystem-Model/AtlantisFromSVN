@@ -128,6 +128,15 @@
 #define INT_NAN -123456
 #define DOUBLE_NAN -123456.00
 
+
+/** This allows for setting at compilation */
+#ifndef SMALL_LOG_FILE_SIZE
+	#define MAX_LOG_FILE_SIZE 1.024e9
+#else
+	#define MAX_LOG_FILE_SIZE 1.024e3
+#endif
+
+
 /* Note if you add an additional species parameter make sure you
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
@@ -3144,6 +3153,11 @@ typedef struct
     /** Command line arguments/parameter file names */
     char        params[6*BMSLEN];
 
+    /**@Logging */
+    char logFileName[100];
+    int logFileIndex;
+    FILE *logFile;
+
 	/**@name
 	 * Flags indicating which libraries are in active use - biology and physics are
 	 * always assumed to be in use
@@ -4460,6 +4474,7 @@ void	Port_Growth(MSEBoxModel *bm, FILE *llogfp);
 
 /* Log file definition */
 FILE * initLogFile(MSEBoxModel *bm);
+FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm);
 
 /* Halt file creation */
 void	initHaltFile(MSEBoxModel *bm);
