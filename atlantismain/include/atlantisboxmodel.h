@@ -108,6 +108,13 @@
 
 					The new lim_sun_hours has also be added. This is read in from the biology input file.
 
+					02-06-2009 Bec Gorton
+					Added support for log files to be rolled over when they get to a default size.
+					By default the max size is MAX_LOG_FILE_SIZE 1.024e9. If the code is compiled
+					with -D SMALL_LOG_FILE_SIZE then the max log file size is  MAX_LOG_FILE_SIZE 1.024e3.
+					It was done this way to make for quicker testing - its easier to compare lots of small
+					files instead of many really big files.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
