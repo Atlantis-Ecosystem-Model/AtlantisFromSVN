@@ -1,14 +1,14 @@
 /*********************************************************************
 
     File:           pointsourcesink.h
-    
+
     Created:        Tue Jan 2 08:35:49 EST 1996
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Include file for point source/sink code
-    
+
     Revisions:      none
 
     $Id$
@@ -19,12 +19,12 @@
 #ifndef _POINTSOURCESINK_H
 #define _POINTSOURCESINK_H
 
-#include <timeseries.h>
+#include "timeseries.h"
 
 /*********************************************************************
 The point source/sink structure
 *********************************************************************/
-typedef struct 
+typedef struct
 {
     char       name[MAXLINELEN]; /* Name of source/sink */
     double     x;            /* Location x coordinate */
@@ -43,7 +43,7 @@ typedef struct
     int (*xyzijk) (void *, double, double, double, int *, int *, int *);
                              /* Pointer to index routine */
     void       *model_data;  /* Pointer to data needed by index routines */
-    TimeSeries ts;          /* Data for this source/sink */    
+    TimeSeries ts;          /* Data for this source/sink */
     int       *vid;         /* Box model indices for each time series
 			     * variable
 			     */
