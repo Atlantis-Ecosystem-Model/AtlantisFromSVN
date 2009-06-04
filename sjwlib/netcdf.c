@@ -1,24 +1,24 @@
 /*
 
     File:           netcdf.c
-    
+
     Created:        Fri Nov 25 10:16:56 EST 1994
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Useful netCDF related routines
-    
+
     Arguments:      See each routine below
 
     Returns:        void
-    
+
     Revisions:      22-May-2009 Bec Gorton
 					Added the sjw_ncopen function to warp the ncopen function. This calls fopen
 					to check that the file exists before ncopen is called. The ncopen function
 					now crashes if we try to open a file that does not exist. It should just return NULL.
 
-	
+
 
 */
 
@@ -66,7 +66,7 @@ int id = -1;
 /** Finds which variables in a netCDF file have a certain
   * set of dimensions and a particular attribute with a particular
   * value. Arguments are as follows:
-  * 
+  *
   * @param fid file descriptor of an open netcdf file.
   * @param nvdims number of dimensions for matching variables. Only
   *               checked if > 0.
@@ -107,17 +107,17 @@ ncvarfind(int fid, int nvdims, int *vdims, char *attr, char *attval, int *list)
 		char aval[MAXLINELEN];
 		int attnum;
 		int match;
-	
+
 		match = 1;
 		memset(aval,0,MAXLINELEN);
 		/* Check number of dimensions */
 	        nc_inq_var(fid,id,name,&dt,&nd,d,&na);
 		if( (nvdims>0) && (nd!=nvdims) ) match = 0;
-		
+
 		/* Check each dimension */
 		for(i=0; vdims!=NULL && match && i<nd; i++)
 		    if( (vdims[i]>=0) && (d[i]!=vdims[i]) ) match = 0;
-	
+
 		/* Check attribute existence */
 		if( match && (attr != NULL) &&
 		    (nc_inq_attid(fid,id,attr, &attnum) != NC_NOERR) )
@@ -132,7 +132,7 @@ ncvarfind(int fid, int nvdims, int *vdims, char *attr, char *attval, int *list)
 		    else
 		       match = 0;
 		}
-		    
+
 	        /* Store id if we have a match */
 		if( match ) {
 		    list[n] = id;
@@ -194,7 +194,7 @@ int ncvarsize(int fid, int vid)
   * @param fid file descriptor of an open netcdf file.
   * @param name netcdf variable name.
   * @param size variable size.
-  * @param start pointer to array of hyperslab start positions. 
+  * @param start pointer to array of hyperslab start positions.
   * @param count pointer to array of hyperslab sizes.
   * @param buf pointer to the array in which the values will be read.
   */
@@ -251,14 +251,16 @@ int sjw_ncopen(const char* name ,int mode){
 	FILE *fp;
 
 	/**
-	 *	Open the file to check that it exists.
+	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
 	 *	The netcdf library should return an error if the file
 	 *	does not exits but its spitting the dummy.
 	 *
 	 */
-	if((fp = fopen(name, "r")) == NULL)
-		quit("sjw_ncopen: Can't open netcdf model input data file %s\n",name);
-	fclose(fp);
+	if(mode == NC_NOWRITE){
+		if((fp = fopen(name, "r")) == NULL)
+			quit("sjw_ncopen: Can't open netcdf model input data file %s\n",name);
+		fclose(fp);
+	}
 
     /* Open the file */
     if( (fp=ncopen(name,mode)) < 0 )
