@@ -30,7 +30,8 @@ atlantis_INCLUDES = $(shell pkg-config --cflags libcsoap) \
 	-I$(top_srcdir)/sjwlib/include -I$(top_srcdir)/atlink/include  -I. -I$(top_srcdir)/atlantismain
 
 
-library_includedir=$(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NAME)
+#library_includedir=$(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NAME)
+library_includedir=$(includedir)/
 library_include_HEADERS = include/atlantisboxmodel.h
 
 # overide the -O2 flag
