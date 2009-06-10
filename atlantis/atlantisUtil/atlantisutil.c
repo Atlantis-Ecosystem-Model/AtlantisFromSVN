@@ -64,6 +64,11 @@
 	22-04-2009 Bec Gorton
 	Removed the bm->fisheryParamNAME and SP_FISHERYprmsName arrays.
 	Moved all the IO related functions to atIOUtil.c
+
+	10-06-2009 Bec Gorton
+	Added support for rolling log files. The log file will be closed when it gets larger
+	than MAX_LOG_FILE_SIZE and a new one will be opened. The log file names are simply logD where D
+	starts at 1 and is incremented when a new log file is opened.
  *********************************************************************/
 
 #include <stdio.h>
@@ -1131,6 +1136,7 @@ FILE * initLogFile(MSEBoxModel *bm)
     if( (fp=fopen(fname,"w")) == NULL )
     	quit("initLogFile: Can't open %s\n",fname);
 
+    bm->logFile = fp;
     /* File title */
     fprintf(fp,"# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
 	fprintf(fp,"# Key to indices used in Atlantis, which may appear in logged errors here:\n");
@@ -1271,6 +1277,7 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm){
 
 		return fp;
 	}
+	bm->logFile = llogfp;
 	return llogfp;
 }
 
