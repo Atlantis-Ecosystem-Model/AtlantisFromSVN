@@ -103,7 +103,7 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 		{ "FLAG_FDGDL", FDGDL_id, no_checking, 1 },
 		{ "FLAG_FDGDR", FDGDR_id, no_checking, 1 },
 
-				/**Diet_Information parameters */
+				/**Diet parameters */
 		{ "FLAG_CATCHEATE", catcheater_id, integer_check, 1 },
 		{ "FLAG_ACTIVE", flagactive_id, integer_check, 1 },
 		{ "FLAG_VLA_T15", vla_T15_id, no_checking, 1 },
@@ -123,7 +123,7 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 		{ "FLAG_SEARCH_VOLUME", vl_id, no_checking, 86400.0 },
 		{ "FLAG_HANDOVER_TIME", ht_id, no_checking, 1.0 },
 
-		/* Assimilation_Efficiency Diet_Information parameters */
+		/* Assimilation_Efficiency Diet parameters */
 		{ "FLAG_E", E1_id, no_checking, 1 },
 		{ "FLAG_EPLANT", E2_id, no_checking, 1 },
 		{ "FLAG_EDL", E3_id, no_checking, 1 },
@@ -163,7 +163,7 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 		{ "MIN_DEPTH", min_depth_id, no_checking, -1.0 },
 		{ "MAX_DEPTH", max_depth_id, no_checking, -1.0 },
 
-		/** Migration paremeters */
+		/** Migration parameters */
 		{ "FLAG_MIGRATE", num_migrate_id, integer_check, 1 },
 
 		//,
