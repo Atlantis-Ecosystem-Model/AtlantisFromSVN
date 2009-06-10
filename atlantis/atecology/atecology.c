@@ -271,7 +271,6 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType){
 
 						if(processType == WC){
 							bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] = -(FunctGroupArray[guild].processProps[cohort].dead + bm->VERT_PREYeaten[guild][cohort]);
-							fprintf(llogfp, "bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] = %e\n", bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]]);
 
 						}
 						else{
@@ -304,8 +303,6 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType){
 
 						/* Set the TracerFlux values */
 						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] =  -(FunctGroupArray[guild].processProps[cohort].dead + bm->VERT_PREYeaten[guild][cohort]);
-
-						fprintf(llogfp, "bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] = %e\n", bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]]);
 
 					}
 				}
@@ -744,8 +741,6 @@ EpibenthicBox().
 				spdem = (int)(FunctGroupArray[guild].speciesParams[flagdem_id]);
 				spplank = (int)(FunctGroupArray[guild].speciesParams[flagplankfish_id]);
 				spfish = (int)(FunctGroupArray[guild].speciesParams[isfish_id]);
-
-				fprintf(llogfp, "spfish = %d\n",spfish);
 
 				for(cohort=0; cohort<FunctGroupArray[guild].numCohorts; cohort++){
 					if( flag_sp && (VERTinfo[guild][cohort][SN_id] > bm->min_pool) && (VERTinfo[guild][cohort][DEN_id] > bm->min_dens) ) {
@@ -2172,8 +2167,6 @@ Diagnostic variables and ecological indicators
 	free1d(initialBiomass);
 	//quit("");
 
-
-
 	return;
 }
 
@@ -2670,7 +2663,6 @@ Diagnostic variables and ecological indicators
 
        }
     }
-
     if(!(_finite( bm->atEcologyModule->sedFlux[NH3_i] ))){
         /* Check diagnostic terms */
         Call_Diagnostics(bm,sed_id,llogfp,1);
