@@ -94,6 +94,9 @@ ingroup atecology
 				Changed irr_adapt_on case so actually get values < 1 as output
 				(appears bug inherited from original ERSEM code on this one)
 
+				10-06-2009 Bec Gorton
+				Fixed a bug in the invertegrate_reproduction code.
+				The j_sp and a_sp value were not being calculated when they should be.
 
 ******************************************************************************/
 
@@ -1056,7 +1059,11 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 
     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
     	if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
-    		 if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))){
+
+    		j_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[0]];
+    		a_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[1]];
+
+    		if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))){
 				do_debug = 1;
 			} else
 				do_debug = 0;
