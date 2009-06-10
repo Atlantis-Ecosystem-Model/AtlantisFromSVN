@@ -120,10 +120,6 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
                 break;
         }
     }
-//    printf("FunctGroupArray[PLguild_id].cohortSpeciesParams[0][mL_T15_id] = %e\n", FunctGroupArray[PLguild_id].cohortSpeciesParams[0][mL_T15_id]);
-//
-//    printf("FunctGroupArray[PLguild_id].cohortSpeciesParams[0][mL_id] = %e\n", FunctGroupArray[PLguild_id].cohortSpeciesParams[0][mL_id]);
-//    	quit("");
 	/* Vertebrate parameters */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 
