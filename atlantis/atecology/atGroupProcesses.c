@@ -17,6 +17,8 @@
  * 	03-03-2009 Bec Gorton
  * 	Added the process function for the DR, DL and DC groups.
  *
+ *	10-06-2009 Bec Gorton
+ *	Added the seagrass invertebrate group.
  *
  */
 
@@ -405,7 +407,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int gui
 			IRR = bm->atEcologyModule->localSed[Light_i];
 
 			//TODO: Need to find out why this is so different/.
-			if (guild == SGguild_id) {
+			if(FunctGroupArray[guild].invert_type == SEAGRASS){
 
 				NH = bm->atEcologyModule->localSed[NH3_i];
 				NO = bm->atEcologyModule->localSed[NO3_i];
@@ -1104,7 +1106,7 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int 
 		}
 
 		//TODO: Suspect this is a bug in the orginal code.
-		//TODO: Checl that XML E2 value is 0.
+		//TODO: Check that XML E2 value is 0.
 		if (guild == BMLguild_id)
 			E2_sp = 0.0;
 
