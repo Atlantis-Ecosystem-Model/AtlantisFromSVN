@@ -46,6 +46,9 @@
  *  Added the debugIndex to the PhysioChem structure so that it can be used to reference the tracer value in the debug values array.
  *  This mean i can almost get rid of the nutrient tracer guild values defined in AtlantisBoxModel.h
  *
+ *
+ *	10-06-2009 Bec Gorton
+ *	Added the SEAGRASS invertebrate group.
  */
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
@@ -222,7 +225,8 @@ typedef enum {
     REF_DET,
     CARRION,
     MICROPHTYBENTHOS,
-    DINOFLAG
+    DINOFLAG,
+    SEAGRASS
 }INVERT_TYPES;
 
 typedef struct {
