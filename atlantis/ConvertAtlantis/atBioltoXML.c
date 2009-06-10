@@ -25,6 +25,9 @@
  constant use of the word flag - this will now only be used when
  the attribute is a boolean.
 
+ 10-06-2009 Bec Gorton
+ Change the names of many of the attributes to try and have a simular structure throughout the document.
+
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -1952,7 +1955,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 
 	xmlNodePtr groupingNode;
 
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Physical_Limitation",
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "PhysicalLimitation",
 			"Those determining which temperature, light, oxygen and nutrient limitation formulations are used ", "", "");
 
 	createNode(fp, groupingNode, "flagtrackpops", "Flag to indicate whether yearly stock value required", "");
@@ -1985,7 +1988,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 void speciesXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Functional_Group_Flags", "", "", "");
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "FunctionalGroupFlags", "", "", "");
 
 	/* Create the species param nodes */
 	createSpeciesParamXML(bm, fp, groupingNode, flag_id, "Group_Functioning_Flag", "^flag(j[A-Z]{3}|[A-Z]{2,3})$", "Groups functioning",
@@ -2020,7 +2023,7 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 
 	xmlNodePtr childGoupingNode, groupingNode;
 
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Physical_Chemical", "Physical and chemical parameters", "", "");
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "PhysicalChemical", "Physical and chemical parameters", "", "");
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Bioturbation", "Bioturbation", "", "");
 
 	createNode(fp, childGoupingNode, "Enviro_turb", "Background level of bioturbation (physcial mixing)", "");
@@ -2034,7 +2037,7 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 	createNode(fp, childGoupingNode, "K_MIN_IRR", "Minimum contributions to bioirrigation ", "");
 
 	//TODO: Work out what to do about DR , DL and DC.
-	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Detritus_Breakdown",
+	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "DetritusBreakdown",
 			"Detrital breakdown (DL and DR breakdown not used if bacteria groups are on)", "", "");
 
 	createNode(fp, childGoupingNode, "r_DC_T15", "Rate of carrion breakdown to detritus at 15 deg C ", "d-1");
@@ -2231,7 +2234,7 @@ void createFishRespirationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodeP
 void createPrimaryProduceXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr groupingNode) {
 	xmlNodePtr childGoupingNode;
 
-	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Primary_Producer_Parameters", "Primary Producer Parameters", "", "");
+	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "PrimaryProduction", "Primary Producer Parameters", "", "");
 
 	createNode(fp, childGoupingNode, "MB_wc", "Scalar for microphytoben. growth in wc (reduced as not on substrate)", "");
 	createNode(fp, childGoupingNode, "eddy_scale", "Coefficient scaling eddy strength impact on phytoplankton growth", "");
@@ -2300,7 +2303,7 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_mult", "",  "");
 	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_mult", "",  "");
 
-	createNodeValueNextLine(fp, rootnode, "Box_degraded", "Array indicating cells effected by coastal degradation", "");
+	createNodeValueNextLine(fp, groupingNode, "Box_degraded", "Array indicating cells effected by coastal degradation", "");
 
 	createSpeciesParamXML(bm, fp, groupingNode, Kcov_juv_id, "FLAG_KCOV_JUV", "^Kcov_juv_",
 			"Exponent of refuge relationship with biogenic habitat - juv value", "");
@@ -2345,7 +2348,7 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr roo
 
 
 	/* migration information */
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Migration_Information", "The migration information", "", "");
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Migration", "The migration information", "", "");
 
 	createSpeciesParamXML(
 			bm,
@@ -2405,7 +2408,7 @@ void createVertBodyXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr root
 	xmlNodePtr groupingNode;
 
 	/* migration information */
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Vert_Body", "Vertebrate body form and aging detail", "", "");
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "VertebrateBody", "Vertebrate body form and aging detail", "", "");
 
 	createNode(fp, groupingNode, "X_RS", "Ratio reserve to structure tissue in well fed vertebrates", "");
 	createNode(fp, groupingNode, "Kthresh1", "Threshhold rel. reserve when handling time is reduced", "");
@@ -2418,7 +2421,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	xmlNodePtr groupingNode, childGroupingNode;
 	xmlNodePtr newnode;
 
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Diet_Information", "The group diet information", "", "");
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Diet", "The group diet information", "", "");
 
 	// Predator species parameters
 	newnode = InitPredatorXML(bm, groupingNode, "FLAG_PREDCASE", "Predation formulation switches", "");
@@ -2785,8 +2788,6 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	createHabitatXML(bm, fp, doc, rootnode);
 
 	createSpatialThresholdXML(bm, fp, doc, rootnode);
-
-	createNodeValueNextLine(fp, rootnode, "Box_degraded", "Array indicating cells effected by coastal degradation", "");
 
 	createMovementXML(bm, fp, doc, rootnode);
 
