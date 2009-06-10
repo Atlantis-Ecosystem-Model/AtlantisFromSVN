@@ -152,119 +152,116 @@ void calculateBoxBiomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int is
 	for(k=0; k<bm->boxes[ij].nz; k++){	// loop through each layer in this box.
 		relk = k + diff;
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			 switch(FunctGroupArray[sp].groupType){
+					case AGE_STRUCTURED:
+						for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+							sn = FunctGroupArray[sp].structNTracers[n];
+							rn = FunctGroupArray[sp].resNTracers[n];
+							den = FunctGroupArray[sp].NumsTracers[n];
+							biomass = (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
 
+							bm->totbiom[sp] += biomass;
+							tot_SSB[sp] += bm->FSPB[sp][n]*biomass;
 
-				 switch(FunctGroupArray[sp].groupType){
-						case AGE_STRUCTURED:
-							for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-								sn = FunctGroupArray[sp].structNTracers[n];
-								rn = FunctGroupArray[sp].resNTracers[n];
-								den = FunctGroupArray[sp].NumsTracers[n];
-								biomass = (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
+							/* If this is the initPopulations call then do the extra steps */
+							if(isInitPops == FALSE){
+								bm->reg_prop[sp][nreg] += biomass;
+							}else{
+								bm->initreg_prop[sp][nreg] += biomass;
+								fished_chrt = (int)(FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
+								if(fished_chrt < (bm->K_num_cohorts/2))
+									fished_chrt = (bm->K_num_cohorts/2);
 
-								bm->totbiom[sp] += biomass;
-								tot_SSB[sp] += bm->FSPB[sp][n]*biomass;
+								/* Need to store target species biomass here so can be used in calculations for Dan Holland's
+								   economically based effort model (movement code not executed before Economics done, so need
+								   to do the first round of values here first, so don't just end up with zero values everywhere
+								   and no valid effort allocation).
+								 */
+								bm->targetspbiom[sp][ij] += biomass;
 
-								/* If this is the initPopulations call then do the extra steps */
-								if(isInitPops == FALSE){
-									bm->reg_prop[sp][nreg] += biomass;
-								}else{
-									bm->initreg_prop[sp][nreg] += biomass;
-									fished_chrt = (int)(FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-									if(fished_chrt < (bm->K_num_cohorts/2))
-										fished_chrt = (bm->K_num_cohorts/2);
-
-									/* Need to store target species biomass here so can be used in calculations for Dan Holland's
-									   economically based effort model (movement code not executed before Economics done, so need
-									   to do the first round of values here first, so don't just end up with zero values everywhere
-									   and no valid effort allocation).
-									 */
-									bm->targetspbiom[sp][ij] += biomass;
-
-									totden[sp][n] += bm->boxes[ij].tr[k][den];
-									if(n == fished_chrt){
-										bm->calcNstart[sp][hist_id] += bm->boxes[ij].tr[k][den];
-									}
-
-									/**/
-									if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-										fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
-											bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
-									}
-									/**/
-
-									/* Get initial young-of-the-year stock sizes - so can check
-									for artifical reseeding */
-									stock_id = getCurrentStockID(bm, sp, ij, relk);
-
-									bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
-
-									if  (
-											bm->debug &&
-											(
-												(bm->debug == debug_stock) &&
-												((sp == bm->which_check) || (sp == bm->move_check))
-											)
-										){
-										fprintf
-											(
-												llogfp,
-												"sp: %s, adding: %e, stock-%d: %e, totden: %e\n",
-												bm->spNAME[sp],
-												bm->boxes[ij].tr[k][den],
-												stock_id,
-												bm->stock_struct_prop[sp][n][stock_id],
-												totden[sp][n]
-											);
-									}
-
-									/* Starting YOY */
-									if(n == 0)
-										tot_yoy[sp][stock_id] +=
-											(
-												boxVERTpopratio[ij][k][sp][0][0] *
-												(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) *
-												bm->boxes[ij].tr[k][den]
-											);
-
-								 }
-							}
-							break;
-						case AGE_STRUCTURED_BIOMASS:
-							for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-								pid = FunctGroupArray[sp].totNTracers[n];
-								biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-
-								bm->totbiom[sp] += biomass;
-								if(isInitPops == TRUE){
-									bm->targetspbiom[sp][nreg] += biomass;
-									bm->initreg_prop[sp][nreg] += biomass;
-								}
-								else{
-									bm->reg_prop[sp][nreg] += biomass;
-								}
-							}
-							break;
-						 case BIOMASS:
-
-							if(FunctGroupArray[sp].invert_type != REF_DET  && FunctGroupArray[sp].invert_type != LAB_DET){
-								pid = FunctGroupArray[sp].totNTracers[0];
-								biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-
-								bm->totbiom[sp] += biomass;
-
-								if(isInitPops == TRUE){
-									bm->initreg_prop[sp][nreg] += biomass;
-								}else{
-									bm->reg_prop[sp][nreg] += biomass;
+								totden[sp][n] += bm->boxes[ij].tr[k][den];
+								if(n == fished_chrt){
+									bm->calcNstart[sp][hist_id] += bm->boxes[ij].tr[k][den];
 								}
 
-								//fprintf(llogfp, "ij = %d, k = %d, bm->initreg_prop[%d][nreg] = %.20e\n", ij, k, sp, bm->initreg_prop[sp][nreg]);
+								/**/
+								if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
+									fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
+										bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
+								}
+								/**/
 
+								/* Get initial young-of-the-year stock sizes - so can check
+								for artifical reseeding */
+								stock_id = getCurrentStockID(bm, sp, ij, relk);
+
+								bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
+
+								if  (
+										bm->debug &&
+										(
+											(bm->debug == debug_stock) &&
+											((sp == bm->which_check) || (sp == bm->move_check))
+										)
+									){
+									fprintf
+										(
+											llogfp,
+											"sp: %s, adding: %e, stock-%d: %e, totden: %e\n",
+											bm->spNAME[sp],
+											bm->boxes[ij].tr[k][den],
+											stock_id,
+											bm->stock_struct_prop[sp][n][stock_id],
+											totden[sp][n]
+										);
+								}
+
+								/* Starting YOY */
+								if(n == 0)
+									tot_yoy[sp][stock_id] +=
+										(
+											boxVERTpopratio[ij][k][sp][0][0] *
+											(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) *
+											bm->boxes[ij].tr[k][den]
+										);
+
+							 }
+						}
+						break;
+					case AGE_STRUCTURED_BIOMASS:
+						for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+							pid = FunctGroupArray[sp].totNTracers[n];
+							biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+
+							bm->totbiom[sp] += biomass;
+							if(isInitPops == TRUE){
+								bm->targetspbiom[sp][nreg] += biomass;
+								bm->initreg_prop[sp][nreg] += biomass;
 							}
-							break;
-				 }
+							else{
+								bm->reg_prop[sp][nreg] += biomass;
+							}
+						}
+						break;
+					 case BIOMASS:
 
+						if(FunctGroupArray[sp].invert_type != REF_DET  && FunctGroupArray[sp].invert_type != LAB_DET){
+							pid = FunctGroupArray[sp].totNTracers[0];
+							biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+
+							bm->totbiom[sp] += biomass;
+
+							if(isInitPops == TRUE){
+								bm->initreg_prop[sp][nreg] += biomass;
+							}else{
+								bm->reg_prop[sp][nreg] += biomass;
+							}
+
+							//fprintf(llogfp, "ij = %d, k = %d, bm->initreg_prop[%d][nreg] = %.20e\n", ij, k, sp, bm->initreg_prop[sp][nreg]);
+
+						}
+						break;
+			 }
          }
 
         pid = NH3_i;			/* Water column DIN - use hardwired references as above and
@@ -314,9 +311,6 @@ void calculateBoxBiomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int is
 						}else{
 							bm->reg_prop[sp][nreg] += biomass;
 						}
-
-					//	fprintf(llogfp, "sm ij = %d, k = %d, bm->initreg_prop[%d][nreg] = %.20e\n", ij, k, sp, bm->initreg_prop[sp][nreg]);
-
 					}
 					break;
 
@@ -472,6 +466,7 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
 
         for (ij=0; ij<ncells; ij++) {
             nreg = bm->regID[ij];
+
             if ((!call_type && bm->boxes[ij].type != BOUNDARY) || (call_type && ij == bm->current_box)) {
 
             	/* Calculate the biomass of each functional group in this box */
@@ -501,6 +496,11 @@ void TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
                 */
             }
         }
+
+       // output1DArray(llogfp, bm->totbiom, bm->K_num_tot_sp+1, "- after tracers added bm->totbiom");
+//        output2DArray(llogfp, bm->reg_prop, bm->K_num_reg, bm->K_num_tot_sp+1, "bm->reg_prop");
+//        quit("");
+
 
         //output1DArray(llogfp, bm->totbiom, bm->K_num_tot_sp+1, "- after tracers added bm->totbiom");
        // output2DArray(llogfp, bm->reg_prop, bm->K_num_reg, bm->K_num_tot_sp+1, "bm->reg_prop");
