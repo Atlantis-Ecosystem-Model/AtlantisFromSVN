@@ -137,6 +137,9 @@
                Changed the definition of the Do_Vertebrate_Living function to no longer
                expect the biomass of BO, BD, BC and MBsed - these were nor used anymore.
 
+				10-06-2009 Bec Gorton
+				Added some new debugging code to print out the spawning information for the
+				which_check species if debugging is activated.
 ***************************************************************************************
 
 Table 1. Summary of Model State Variables.
@@ -1459,6 +1462,10 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                 }
             }
 
+            if(do_debug && (bm->which_check == species)){
+            	fprintf(llogfp, "Spawn_Now[%d] = %d, Wrap[%d] = %d\n", species, Spawn_Now[species], species, Wrap[species]);
+            }
+
             if( bm->TofY == Spawn_Now[species]) {
                 TotSpawn = 0.0;
 
@@ -1781,7 +1788,6 @@ value from vector have already corrected for the fact index starts at 0 not 1.
             }
 
             if(bm->TofY == Spawn_Now[species] + 2) {
-
 
                 VERTembryo[species][stock_id] = totrecruit[species][stock_id];
 
@@ -2287,9 +2293,9 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                             bm->dayt, bm->current_box, wclayer, i, shiftVERT[species][i][DEN_id]);
                     }
                 }
-               // if(recruitSPden > 0){
+                if(recruitSPden > 0){
                     fprintf(llogfp,"recruitSPden: %e\n", recruitSPden);
-               // }
+                }
             }
             /**/
 
