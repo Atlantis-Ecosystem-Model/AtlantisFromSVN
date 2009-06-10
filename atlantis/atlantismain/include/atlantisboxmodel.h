@@ -147,6 +147,9 @@
 					Moved the definitions to the ecology functions that don't need to be globally defined such as Eat
 					inte the atEcology module.
 
+
+					10-06-2009 Bec Gorton
+					Added the SEAGRASS invertebrate group.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -3224,6 +3227,7 @@ typedef struct
     /**@Logging */
     char logFileName[100];
     int logFileIndex;
+    FILE *logFile;
 
     /**@name
 	 * Flags indicating which libraries are in active use - biology and physics are
