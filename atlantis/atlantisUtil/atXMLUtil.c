@@ -263,6 +263,14 @@ char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName) {
 
 }
 
+/**
+ * \brief Build the path string for the given node.
+ *
+ * The value will be stored in the given xpath string. It is assumed that the xpath string is already allocated and does
+ * not do any checking to see that this is the case.
+ *
+ *
+ */
 void buildNodeXPath(xmlNodePtr parent, char *xpath, char *nodeName, char *attributeName, char *attributeValue) {
 
 	char *currentPath = (char *) xmlGetNodePath(parent);
@@ -275,6 +283,12 @@ void buildNodeXPath(xmlNodePtr parent, char *xpath, char *nodeName, char *attrib
 	free(currentPath);
 }
 
+/**
+ * \brief Create and return a new atlantis Attribute node of the given type.
+ *
+ *
+ *
+ */
 xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value) {
 	xmlNodePtr attributeNode;
 
@@ -479,14 +493,18 @@ void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, ch
 }
 
 void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units) {
-	char ch, buf[200], seps[] = " ,\t\n";
+	char ch, buf[2000], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
-	int buflen = 200;
+	int buflen = 2000;
 	char commentString[2000];
 
 	strcpy(commentString, comment);
-	strcat(commentString, ". Units = ");
-	strcat(commentString, units);
+	if(units != NULL){
+		if(strcmp(units, "") > 0){
+			strcat(commentString, ". Units = ");
+			strcat(commentString, units);
+		}
+	}
 
 	/* Loop for all lines */
 	fseek(infile, 0L, 0);
@@ -510,7 +528,7 @@ void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char
 				fgets(buf, buflen, infile);
 
 				/* Create the new node */
-				createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, commentString, units, valuestr);
+				createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, commentString, units, buf);
 
 				return;
 
