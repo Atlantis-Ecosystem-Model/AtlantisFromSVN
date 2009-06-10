@@ -453,7 +453,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 		sp_Migrate_Return = 0, Time_Age_sp = 0, cohort = 0, do_debug = 0, migrationID;
 	int sp_migrate;
 
-	if(bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit))){
+	if(bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit) || (bm->debug == debug_prey_biology_process))){
 		do_debug = 1;
 	} else
 		do_debug = 0;
@@ -479,7 +479,8 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 				for(cohort=0; cohort<2; cohort++){
 					/* Loop through each possible migration and calcule the migration dates */
-					for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
+					//for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
+						for(migrationID = 0; migrationID < bm->K_num_migout; migrationID++){
 
 						sp_migrate  = FALSE;
 						MigrateAway[migrationID][cohort][sp] = 366;
