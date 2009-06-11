@@ -26,7 +26,11 @@
  the attribute is a boolean.
 
  10-06-2009 Bec Gorton
- Change the names of many of the attributes to try and have a simular structure throughout the document.
+ Change the names of many of the attributes to try and have a similar structure throughout the document.
+
+
+10-06-2009 Bec Gorton
+Added the SEAGRASS invertebrate type.
 
  */
 /*  Open library routines */
@@ -122,7 +126,9 @@ void InitInvertEfficiencyXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && strlen(FunctGroupArray[guild].name) > 0) {
-			if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS)
+			if (	FunctGroupArray[guild].invert_type == PHYTOBEN
+					|| FunctGroupArray[guild].invert_type == SEAGRASS
+					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS)
 				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "1.0");
 			else
 				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
@@ -143,9 +149,13 @@ xmlNodePtr InitOxygenXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *co
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 		if (FunctGroupArray[guild].isVertebrate == FALSE) {
-			if (FunctGroupArray[guild].invert_type == PL_BACT || FunctGroupArray[guild].invert_type == SED_BACT || FunctGroupArray[guild].invert_type
-					== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF
-					|| FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == SED_EP_FF) {
+			if (	FunctGroupArray[guild].invert_type == PL_BACT
+					|| FunctGroupArray[guild].invert_type == SED_BACT
+					|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER
+					|| FunctGroupArray[guild].invert_type == LG_INF
+					|| FunctGroupArray[guild].invert_type == SM_INF
+					|| FunctGroupArray[guild].invert_type == SED_EP_OTHER
+					|| FunctGroupArray[guild].invert_type == SED_EP_FF) {
 				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, newNode,FunctGroupArray[guild].groupCode, "", "", "0.0");
 
 			}
@@ -242,9 +252,14 @@ void InitPrimaryProducerSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent,
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (strlen(FunctGroupArray[guild].name) > 0) {
-			if (FunctGroupArray[guild].groupType == BIOMASS && (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type
-					== SM_PHY || FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type == PHYTOBEN
-					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS)) {
+			if (FunctGroupArray[guild].groupType == BIOMASS &&
+					(
+							FunctGroupArray[guild].invert_type == LG_PHY
+							|| FunctGroupArray[guild].invert_type == SM_PHY
+							|| FunctGroupArray[guild].invert_type == DINOFLAG
+							|| FunctGroupArray[guild].invert_type == PHYTOBEN
+							|| FunctGroupArray[guild].invert_type == SEAGRASS
+							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS)) {
 
 				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, newNode,FunctGroupArray[guild].groupCode, "", "", "0.0");
 			}
@@ -1578,9 +1593,13 @@ void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		switch (FunctGroupArray[guild].groupType) {
 		case BIOMASS: /* Do nothing */
-			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
-					|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].invert_type == LG_ZOO
-					|| FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == PHYTOBEN
+			if (	FunctGroupArray[guild].invert_type == SED_EP_FF
+					|| FunctGroupArray[guild].invert_type == SED_EP_OTHER
+					|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER
+					|| FunctGroupArray[guild].invert_type == LG_ZOO
+					|| FunctGroupArray[guild].invert_type == LG_INF
+					|| FunctGroupArray[guild].invert_type == PHYTOBEN
+					|| FunctGroupArray[guild].invert_type == SEAGRASS
 					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS){
 				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0 0 0 0 0 0 0 0 0 0");
 			}
@@ -1828,9 +1847,13 @@ xmlNodePtr InitMaxLimitationSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent, char 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE) {
-			if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
-					|| FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
-					|| FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF) {
+			if (	FunctGroupArray[guild].invert_type == PHYTOBEN
+					|| FunctGroupArray[guild].invert_type == SEAGRASS
+					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
+					|| FunctGroupArray[guild].invert_type == SED_EP_FF
+					|| FunctGroupArray[guild].invert_type == SED_EP_OTHER
+					|| FunctGroupArray[guild].invert_type == LG_INF
+					|| FunctGroupArray[guild].invert_type == SM_INF) {
 				createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, newnode, FunctGroupArray[guild].groupCode, "", "", "0.0");
 			}
 		}

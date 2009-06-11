@@ -107,6 +107,8 @@
 Moved the num_migrate_id parameter from the cohort species parameters to the normal species
 parameters.
 
+10-06-2009 Bec Gorton
+Added the SEAGRASS invertebrate type.
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -274,6 +276,7 @@ FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort
 				case SM_PHY:
 				case DINOFLAG:
 				case PHYTOBEN:
+				case SEAGRASS:
 				case MICROPHTYBENTHOS:
 					VERTfoodPlant[ij][cohort] += invertPreyAmount;
 					break;

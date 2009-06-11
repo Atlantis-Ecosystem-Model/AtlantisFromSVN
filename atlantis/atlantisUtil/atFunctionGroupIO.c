@@ -52,6 +52,10 @@
  *			22-04-2009 Bec Gorton
  *			Added the isSiliconDependant functional group variable. This is currently used by PL and MB
  *			to track the groups silicon tracer.
+ *
+ *			10-06-2009 Bec Gorton
+ *			Added the SEAGRASS invertebrate type.
+
 ***************************************************************************/
 /*  Open library routines */
 #include <stdio.h>
@@ -84,7 +88,8 @@ invertTypesStruct invertTypes[] =
     {LAB_DET, "LAB_DET"},
     {REF_DET, "REF_DET"},
     {CARRION, "CARRION"},
-    {DINOFLAG, "DINOFLAG"}
+    {DINOFLAG, "DINOFLAG"},
+    {SEAGRASS, "SEAGRASS"}
 };
 
 
@@ -374,6 +379,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
             if(	strlen(FunctGroupArray[i].name ) > 0 && FunctGroupArray[i].invert_type != LAB_DET
             	&& FunctGroupArray[i].invert_type != REF_DET
             	&& FunctGroupArray[i].invert_type != PHYTOBEN
+            	&& FunctGroupArray[i].invert_type != SEAGRASS
             	&& FunctGroupArray[i].invert_type != MICROPHTYBENTHOS
             	&& FunctGroupArray[i].invert_type != LG_PHY
             	&& FunctGroupArray[i].invert_type != SM_PHY

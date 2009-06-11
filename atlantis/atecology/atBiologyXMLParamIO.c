@@ -33,6 +33,9 @@
 10-06-2009 Bec Gorton
 Changed the structure of the XML document. The structure is not using the attributeNode concept.
 See Jira task around this for more information.
+
+10-06-2009 Bec Gorton
+Added the SEAGRASS invertebrate type.
  *********************************************************************/
 
 /*  Open library routines */
@@ -470,9 +473,14 @@ void ReadHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		switch (FunctGroupArray[guild].groupType) {
 		case BIOMASS:
-			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == MOB_EP_OTHER
-					|| FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == PHYTOBEN
-					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
+			if (FunctGroupArray[guild].invert_type == SED_EP_FF
+					|| FunctGroupArray[guild].invert_type == SED_EP_OTHER
+					|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER
+					|| FunctGroupArray[guild].invert_type == LG_ZOO
+					|| FunctGroupArray[guild].invert_type == LG_INF
+					|| FunctGroupArray[guild].invert_type == PHYTOBEN
+					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
+					|| FunctGroupArray[guild].invert_type == SEAGRASS) {
 
 				// Read the data into a temp array.
 				readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values, bm->K_num_cover_types);
@@ -1242,8 +1250,13 @@ void ReadInvertebrateSNXML(MSEBoxModel *bm, xmlNodePtr parent) {
 		//TODO: Get rid of once functional groups are cleaned up.
 		if (strlen(FunctGroupArray[guild].name) > 0) {
 			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == BIOMASS) {
-				if (FunctGroupArray[guild].isGrazer == TRUE || FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
-						|| FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type == SM_PHY) {
+				if (FunctGroupArray[guild].isGrazer == TRUE
+						|| FunctGroupArray[guild].invert_type == PHYTOBEN
+						|| FunctGroupArray[guild].invert_type == SEAGRASS
+						|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
+						|| FunctGroupArray[guild].invert_type == LG_PHY
+						|| FunctGroupArray[guild].invert_type == DINOFLAG
+						|| FunctGroupArray[guild].invert_type == SM_PHY) {
 
 					readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts);
 					for (b = 0; b < FunctGroupArray[guild].numCohorts; b++)
@@ -1345,8 +1358,16 @@ void ReadInvertebrateGrowthRatesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Clearance rates for invertevrate consumers */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == BIOMASS) {
-			if (strlen(FunctGroupArray[guild].name) > 0 && (FunctGroupArray[guild].isGrazer == TRUE || FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type
-					== MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type == SM_PHY)) {
+			if (strlen(FunctGroupArray[guild].name) > 0 &&
+					(
+							FunctGroupArray[guild].isGrazer == TRUE
+							|| FunctGroupArray[guild].invert_type == PHYTOBEN
+							|| FunctGroupArray[guild].invert_type == SEAGRASS
+							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
+							|| FunctGroupArray[guild].invert_type == LG_PHY
+							|| FunctGroupArray[guild].invert_type == DINOFLAG
+							|| FunctGroupArray[guild].invert_type == SM_PHY)
+					) {
 
 				readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts);
 
@@ -2067,9 +2088,10 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 
 	/* Record habitat defining groups */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].invert_type == MICROPHTYBENTHOS ||
-		FunctGroupArray[sp].invert_type == SED_EP_FF ||
-		FunctGroupArray[sp].invert_type == PHYTOBEN)
+		if(FunctGroupArray[sp].invert_type == MICROPHTYBENTHOS
+				|| FunctGroupArray[sp].invert_type == SED_EP_FF
+				|| FunctGroupArray[sp].invert_type == SEAGRASS
+				|| FunctGroupArray[sp].invert_type == PHYTOBEN)
 		 FunctGroupArray[sp].speciesParams[isbiogenhab_id] = TRUE;
 	}
 

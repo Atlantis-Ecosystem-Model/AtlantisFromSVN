@@ -198,6 +198,8 @@
                 22-04-2009 Bec Gorton
                 Moved many of the IO functions into the atBiologyXMLParamIO file.
 
+				10-06-2009 Bec Gorton
+				Added the SEAGRASS invertbrate type.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -391,7 +393,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Build the converted filename */
 	sprintf(convertedFileName, "con_%s", biologyfile);
-	sprintf(convertedXMLFileName, biologyfile);
+	sprintf(convertedXMLFileName, "%s", biologyfile);
 	*(strstr(convertedXMLFileName, ".prm")) = '\0';
 	strcat(convertedXMLFileName, ".xml");
 
@@ -1091,6 +1093,7 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
 				case LG_PHY:
 				case SM_PHY:
 				case PHYTOBEN:
+				case SEAGRASS:
 				case MICROPHTYBENTHOS:
 					FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
 					break;
@@ -2566,7 +2569,7 @@ void freeEcology(MSEBoxModel *bm)
  *	Routines to free pre-existing age distribution arrays
  *
  *****************************************************************************/
-void setupParamStrings()
+void setupParamStrings(void)
 {
 	// Need to move this into a seperate function.
 	paramStrings = (char **)c_alloc2d(25, tot_prms);

@@ -140,6 +140,9 @@
 				10-06-2009 Bec Gorton
 				Added some new debugging code to print out the spawning information for the
 				which_check species if debugging is activated.
+
+				10-06-2009 Bec Gorton
+				Added the SEAGRASS invertebrate type.
 ***************************************************************************************
 
 Table 1. Summary of Model State Variables.
@@ -1169,6 +1172,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
     for(habitat = wc_id; habitat <= epi_id; habitat++){
         for(i = 0; i < bm->K_num_tot_sp; i++){
             if(FunctGroupArray[i].invert_type == PHYTOBEN ||
+            	FunctGroupArray[i].invert_type == SEAGRASS ||
             	FunctGroupArray[i].invert_type == MICROPHTYBENTHOS ||
             	FunctGroupArray[i].invert_type == LG_PHY ||
             	FunctGroupArray[i].invert_type == DINOFLAG ||

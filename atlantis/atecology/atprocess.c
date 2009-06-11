@@ -98,6 +98,8 @@ ingroup atecology
 				Fixed a bug in the invertegrate_reproduction code.
 				The j_sp and a_sp value were not being calculated when they should be.
 
+				10-06-2009 Bec Gorton
+				Added the SEAGRASS invertebrate type.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -262,6 +264,7 @@ void getPreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuildID, int cohort
 				*plant_prey += EATINGinfo[preyGuildID][habitat];
 				break;
 			case PHYTOBEN:
+			case SEAGRASS:
 			case MICROPHTYBENTHOS:
 				*plant_prey += EATINGinfo[preyGuildID][habitat];
 				break;
@@ -782,6 +785,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
 	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
 
+	fprintf(llogfp, "hN_sp = %e, hI_sp = %e\n",hN_sp, hI_sp);
 	/* Calculate resulting growth */
 	if(!macro_producer)
 		sp_grow = sp * FunctGroupArray[sp_id].processProps[0].mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;

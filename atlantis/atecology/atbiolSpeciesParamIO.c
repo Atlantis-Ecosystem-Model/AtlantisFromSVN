@@ -30,6 +30,8 @@
  constant use of the word flag - this will now only be used when
  the attribute is a boolean.
 
+10-06-2009 Bec Gorton
+Added the SEAGRASS invertebrate type.
  *********************************************************************/
 
 /*  Open library routines */
@@ -246,375 +248,6 @@ FPTYPE *getSpeciesCohortNodeValue(xmlNodePtr parent, int paramID, int guild, int
 	return values;
 }
 
-/**
- *  \brief Read in the species parameters from the input biology XML file.
- *
- *  This code is still quite complicated. For many parameters we check to see the group is
- *  and certain type of invertebrate before we try to load. It would be much simpler to
- *  always have a value for each group and then just to the load - the only
- *  problem with this is that the input file would be very large.
- *
- *
- */
-//
-//void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc){
-//	int paramID;
-//	int guild;
-//	int index;
-//
-//	for(index = 0; index < numSpeciesParams; index++){
-//		paramID = speciesParamStructArray[index].paramID;
-//
-//		printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
-//		switch(paramID){
-//
-//		/* All functional groups */
-//			case flag_id: /* No check to see if the group is active  - all others check this.*/
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//						if(strlen(FunctGroupArray[guild].name) > 0)
-//							FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//
-//				break;
-//
-//			case catcheater_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(guild == PIN_id || guild == WHS_id || guild == WHT_id)
-//						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//				break;
-//			/* Deal with all the vertebrate only params first */
-//			case flagplankfish_id:
-//			case isbird_id:
-//			case isshark_id:
-//			case ismammal_id:
-//			case flagbearlive_id:
-//			case flagmother_id:
-//			case flagrecpeak_id:
-//			case flaglocalrecruit_id:
-//			case flagq10eff_id:
-//			case recover_start_id:
-//			case Recruit_Period_id:
-//			case habitat_dependent_id:
-//			case Recruit_Time_id:
-//			case age_mat_id:
-//			case vla_T15_id:
-//			case Kcov_juv_id:
-//			case Bcov_juv_id:
-//			case Kcov_ad_id:
-//			case Bcov_ad_id:
-//			case KWSR_id:
-//			case KWRR_id:
-//			case recover_mult_id:
-//			case hta_id:
-//			case htb_id:
-//			case pR_id:
-//			case li_a_id:
-//			case li_b_id:
-//			case KA_id:
-//			case KB_id:
-//			case KSPA_id:
-//			case FSP_id:
-//			case vlb_id:
-//			case max_ove_temp_id:
-//			case min_move_temp_id:
-//			case min_spawn_temp_id:
-//			case max_spawn_temp_id:
-//			case homerangerad_id:
-//			case AgeClassSize_id:
-//			case Speed_id:
-//			case E2_id:
-//			case age_structured_prey_id:
-//			case FSBDR_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE &&  FunctGroupArray[guild].isVertebrate == TRUE)
-//						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//				break;
-//
-//			/* Vertebrates and age structured biomass groups */
-//			case feed_while_spawn_id:
-//			case flagtempsensitive_id:
-//			case flagrecruit_id:
-//			case spawn_period_id:
-//			case BHbeta_id:			/* Beverton-Holt recruitment beta*/
-//			case BHalpha_id:		/* Beverton-Holt recruitment alpha*/
-//			case Rbeta_id:			/* Ricker recruitment beta*/
-//			case Ralpha_id:			/* Ricker recruitment alpha*/
-//			case PP_id:				/* Primary production dependent recruitment */
-//			case log_mult_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS)
-//							FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//					}
-//				break;
-//
-//			/* All functional groups */
-//			case FDMort_id:
-//			case FDG_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(strlen(FunctGroupArray[guild].name) > 0)
-//							FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//					}
-//
-//				break;
-//
-//			/* All consumers */
-//			case flagactive_id:
-//			case KL_id:
-//			case KU_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].isConsumer == TRUE){
-//							FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//						}
-//					}
-//				break;
-//
-//			/* Everything but detritus - which is everywhere */
-//			case flagdem_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(strlen(FunctGroupArray[guild].name) > 0
-//							&& FunctGroupArray[guild].invert_type != REF_DET
-//							&& FunctGroupArray[guild].invert_type != LAB_DET
-//							&& FunctGroupArray[guild].invert_type != CARRION){
-//								FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//						}
-//					}
-//				break;
-//
-//			/* Predators paramaters*/
-//			case predcase_id:
-//			case KUP_id:
-//			case KLP_id:
-//			case FDGDL_id:	/* There is a value for FDS  - so load values for all vertebrates */
-//			case E1_id:
-//			case KDEP_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].isPredator == TRUE){
-//							FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//						}
-//					}
-//				break;
-//
-//
-//			/* Invertebrate predators paramaters*/
-//			case vl_id:
-//			case FDGDR_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE){
-//							FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//						}
-//					}
-//				break;
-//
-//				/* Invertebrate predators paramaters*/
-//				case ht_id:
-//					for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//						if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//							if(FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE){
-//								FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray)* 86400.0;
-//							}
-//						}
-//
-//					break;
-//
-//				/* Invert consumers */
-//				case E3_id:
-//				case E4_id:
-//					for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//						if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//							if(strlen(FunctGroupArray[guild].name) > 0){
-//								if(FunctGroupArray[guild].invert_type != LAB_DET
-//								&& FunctGroupArray[guild].invert_type != REF_DET
-//								&& FunctGroupArray[guild].invert_type != CARRION){
-//									FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//								}
-//							}
-//						}
-//					break;
-//
-//			case ddepend_move_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].sp_geo_move == TRUE)
-//							FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//					}
-//				break;
-//
-//
-//			/* Age structured biomass only */
-//			case flagseperate_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS)
-//							FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//					}
-//				break;
-//
-//			case KTUR_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].invert_type == LG_INF
-//							|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER
-//							|| FunctGroupArray[guild].invert_type == SED_EP_OTHER)
-//							FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//					}
-//				break;
-//			case KIRR_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].invert_type == LG_INF
-//							|| FunctGroupArray[guild].invert_type == SM_INF)
-//							FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//					}
-//				break;
-//
-//			case KS_id:
-//			case KF_id:
-//			case KI_T15_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].isVertebrate == FALSE){
-//							if(FunctGroupArray[guild].invert_type == LG_PHY
-//							|| FunctGroupArray[guild].invert_type == SM_PHY
-//							|| FunctGroupArray[guild].invert_type == DINOFLAG
-//							|| FunctGroupArray[guild].invert_type == PHYTOBEN
-//							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS){
-//								FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//
-//							}
-//						}
-//					}
-//
-//				break;
-//
-//			case KN_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].isVertebrate == FALSE){
-//							if(FunctGroupArray[guild].invert_type == LG_PHY
-//							|| FunctGroupArray[guild].invert_type == SM_PHY
-//							|| FunctGroupArray[guild].invert_type == PHYTOBEN
-//							|| FunctGroupArray[guild].invert_type == DINOFLAG
-//							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
-//							|| FunctGroupArray[guild].invert_type == SED_BACT){
-//								FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//
-//							}
-//						}
-//					}
-//
-//				break;
-//
-//			case KLYS_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].isVertebrate == FALSE){
-//							if(FunctGroupArray[guild].invert_type == LG_PHY
-//							|| FunctGroupArray[guild].invert_type == DINOFLAG
-//							|| FunctGroupArray[guild].invert_type == SM_PHY
-//							|| (FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS)){
-//								FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//
-//							}
-//						}
-//					}
-//
-//				break;
-//
-//			/* Read in the oxygen values */
-//			case mO_id:
-//			case mD_id:
-//			case KO2_id:
-//			case KO2LIM_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//					if(FunctGroupArray[guild].isVertebrate == FALSE){
-//							if(FunctGroupArray[guild].invert_type == SED_BACT
-//							|| FunctGroupArray[guild].invert_type == PL_BACT
-//							|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER
-//							|| FunctGroupArray[guild].invert_type == LG_INF
-//							|| FunctGroupArray[guild].invert_type == SM_INF
-//							|| FunctGroupArray[guild].invert_type == SED_EP_OTHER
-//							|| FunctGroupArray[guild].invert_type == SED_EP_FF){
-//								FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//							}
-//						}
-//					}
-//
-//
-//				break;
-//
-//			case low_id:
-//			case sat_id:
-//			case thresh_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].isVertebrate == FALSE){
-//							if(FunctGroupArray[guild].invert_type == SED_EP_FF){
-//								FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//
-//							}
-//						}
-//					}
-//
-//				break;
-//			case max_id:
-//				for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//					if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//						if(FunctGroupArray[guild].isVertebrate == FALSE){
-//							if(FunctGroupArray[guild].invert_type == PHYTOBEN
-//									|| FunctGroupArray[guild].invert_type ==  MICROPHTYBENTHOS
-//									|| FunctGroupArray[guild].invert_type == SED_EP_FF
-//									|| FunctGroupArray[guild].invert_type == SED_EP_OTHER
-//									|| FunctGroupArray[guild].invert_type == LG_INF
-//									|| FunctGroupArray[guild].invert_type ==  SM_INF){
-//								FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//							}
-//						}
-//					}
-//				break;
-//			case flagchannel_id:
-//				/* Do nothing for now */
-//				break;
-//
-//            case mS_T15_id:
-//                for(guild = 0; guild < bm->K_num_tot_sp; guild++){
-//                    if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE ){
-//                        if(FunctGroupArray[guild].invert_type == PHYTOBEN){
-//                            FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//                        }
-//                    }
-//                }
-//                break;
-//            case min_depth_id:  /*Benthic depth stratification markers.*/
-//            case max_depth_id:
-//                for(guild = 0; guild < bm->K_num_tot_sp; guild++){
-//                    if(FunctGroupArray[guild].invert_type == SED_EP_FF ||
-//                        FunctGroupArray[guild].invert_type == MOB_EP_OTHER){
-//                            FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//                        }
-//                }
-//                break;
-//            /* Biomass groups threshhold and damping values - for now just present for BB but could be added for other groups */
-//            case flux_thresh_id:
-//            case flux_damp_id:
-//                for(guild = 0; guild < bm->K_num_tot_sp; guild++){
-//                    if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].invert_type == SED_BACT){
-//                        FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(doc, index, guild ,speciesParamStructArray);
-//                    }
-//                }
-//                break;
-//
-//
-//			default:
-//				quit("readSpeciesParams: paramID %s is not found \n", speciesParamStructArray[index].tag);
-//		}
-//	}
-//}
 
 int getSpeciesParamIndex(SpeciesParamStruct array[], int size, int paramID){
 	int index;
@@ -846,8 +479,11 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY
-							|| FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type == PHYTOBEN
+					if (FunctGroupArray[guild].invert_type == LG_PHY
+							|| FunctGroupArray[guild].invert_type == SM_PHY
+							|| FunctGroupArray[guild].invert_type == DINOFLAG
+							|| FunctGroupArray[guild].invert_type == PHYTOBEN
+							|| FunctGroupArray[guild].invert_type == SEAGRASS
 							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
 						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
 
@@ -861,9 +497,13 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY
-							|| FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == DINOFLAG
-							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == SED_BACT) {
+					if (	FunctGroupArray[guild].invert_type == LG_PHY
+							|| FunctGroupArray[guild].invert_type == SM_PHY
+							|| FunctGroupArray[guild].invert_type == PHYTOBEN
+							|| FunctGroupArray[guild].invert_type == SEAGRASS
+							|| FunctGroupArray[guild].invert_type == DINOFLAG
+							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
+							|| FunctGroupArray[guild].invert_type == SED_BACT) {
 						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
 
 					}
@@ -923,9 +563,13 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
-							|| FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
-							|| FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF) {
+					if (	FunctGroupArray[guild].invert_type == PHYTOBEN
+							|| FunctGroupArray[guild].invert_type == SEAGRASS
+							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
+							|| FunctGroupArray[guild].invert_type == SED_EP_FF
+							|| FunctGroupArray[guild].invert_type == SED_EP_OTHER
+							|| FunctGroupArray[guild].invert_type == LG_INF
+							|| FunctGroupArray[guild].invert_type == SM_INF) {
 						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
 					}
 				}
@@ -938,7 +582,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 	case mS_T15_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].invert_type == PHYTOBEN) {
+				if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS) {
 					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}

@@ -31,6 +31,8 @@ not 2 as a special case.
 
 			  26/4/2005 Added Dinoflagellates
 
+			10-06-2009 Bec Gorton
+			Added the SEAGRASS invertebrate type.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -82,6 +84,7 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
         if(FunctGroupArray[guild].isVertebrate == FALSE &&
             (FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS ||
             	FunctGroupArray[guild].invert_type == PHYTOBEN ||
+            	FunctGroupArray[guild].invert_type == SEAGRASS ||
                 FunctGroupArray[guild].invert_type == LG_PHY ||
                 FunctGroupArray[guild].invert_type == DINOFLAG ||
                 FunctGroupArray[guild].invert_type == SM_PHY

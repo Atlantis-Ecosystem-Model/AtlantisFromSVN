@@ -151,6 +151,9 @@
 				Rewrote the ReminNet calculations. Removed many of the local variables from the
 				SedimentBox code.
 
+				10-06-2009 Bec Gorton
+				Added the SEAGRASS invertebrate type.
+
 **************************************************************************************
 
   General Notes:
@@ -590,6 +593,7 @@ Transfer tracer values from array argument to local variables
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
 		if(FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type == WC &&
 			(FunctGroupArray[guild].invert_type == PHYTOBEN ||
+				FunctGroupArray[guild].invert_type ==  SEAGRASS ||
 				FunctGroupArray[guild].invert_type ==  MICROPHTYBENTHOS ||
 				FunctGroupArray[guild].invert_type == LG_PHY ||
 				FunctGroupArray[guild].invert_type == DINOFLAG ||
@@ -840,6 +844,7 @@ the sediment
 				case BIOMASS:
 					if(FunctGroupArray[guild].habitatCoeffs[WC] > 0 &&
 							(FunctGroupArray[guild].invert_type == PHYTOBEN ||
+							FunctGroupArray[guild].invert_type == SEAGRASS ||
 							FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS ||
 							FunctGroupArray[guild].invert_type == LG_PHY ||
 							FunctGroupArray[guild].invert_type == DINOFLAG ||
@@ -2749,6 +2754,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
 		if(FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type == EPIFAUNA &&
 			(FunctGroupArray[guild].invert_type == PHYTOBEN ||
+				FunctGroupArray[guild].invert_type ==  SEAGRASS ||
 				FunctGroupArray[guild].invert_type ==  MICROPHTYBENTHOS ||
 				FunctGroupArray[guild].invert_type == LG_PHY ||
 				FunctGroupArray[guild].invert_type == DINOFLAG ||
@@ -2828,7 +2834,8 @@ Construct PREYinfo vector (for use in Eat()
 							FunctGroupArray[guild].invert_type != LG_PHY &&
 							FunctGroupArray[guild].invert_type != SM_PHY &&
 							FunctGroupArray[guild].invert_type != DINOFLAG &&
-							guild != BOguild_id)
+							FunctGroupArray[guild].invert_type != SM_INF)// &&
+							//guild != BOguild_id)
                     PREYinfo[guild][sed_id] += bm->atEcologyModule->localSed[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].habitatCoeffs[sed_id];
 					PREYinfo[guild][epi_id] += bm->atEcologyModule->localEpi[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].habitatCoeffs[epi_id];
 
@@ -3098,13 +3105,14 @@ been calculated for this box/layer when it_count == 1.
 
         		if(FunctGroupArray[guild].invert_type != LAB_DET && FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type != CARRION)
         		{
+        			//TODO: Check with Beth about this - BO values are only updated when it_count ==1 but the diagTol value is 1 so it
+        			// should be updated for each adaptive timestep - perhaps a bug in the original code.
 					if((FunctGroupArray[guild].diagTol < 2 || (it_count == 1 && FunctGroupArray[guild].diagTol == 2))
 							&& (!(guild == BOguild_id && it_count > 1))){
 
 						bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] = 0;
 
 						if(FunctGroupArray[guild].habitatCoeffs[WC] > 0){
-
 
 							bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]] += - FunctGroupArray[guild].processProps[0].preyEaten[wc_id];
 							if(FunctGroupArray[guild].secondNutrientTracerIndex > 0){
@@ -3121,7 +3129,6 @@ been calculated for this box/layer when it_count == 1.
 						}
 
 						if(FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 && FunctGroupArray[guild].invert_type != MICROPHTYBENTHOS){
-
 							FPTYPE dead;
 
 							/* Get the dead due to fishing - If this is a finer scale group - use the global values else use the values that were calculated in this time step. */
@@ -3147,8 +3154,6 @@ been calculated for this box/layer when it_count == 1.
         		break;
         	}
     }
-
-
 
 /**
  *  Nutrients in the water column
@@ -3497,13 +3502,13 @@ Diagnostic variables
 				case AGE_STRUCTURED_BIOMASS:
                     //TODO: Check with beth why this is ignored here.
 					//BEC CHECK - THIS WILL CHANGE OUTPUT.
-					if(fgIndex != CEPguild_id){
+					//if(fgIndex != CEPguild_id){
 						 for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
 						{
 							bm->atEcologyModule->diagFlux[FunctGroupArray[fgIndex].GrazingTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].grazing;
 							bm->atEcologyModule->diagFlux[FunctGroupArray[fgIndex].prodnTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].growth;
 						}
-					}
+					//}
 
 					break;
 				case BIOMASS:
