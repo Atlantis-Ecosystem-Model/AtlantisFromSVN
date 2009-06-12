@@ -113,7 +113,7 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 		{ "FLAG_KU", KU_id, no_checking, 1 },
 		{ "FLAG_KUP", KUP_id, no_checking, 1 },
 		{ "FLAG_KLP", KLP_id, no_checking, 1 },
-		{ "FLAG_KDEP", KDEP_id, no_checking, 1 },
+		{ "FLAG_KDEP", KDEP_id, no_checking, 1 }, //Sediment penetration depth
 		{ "FLAG_VLB", vlb_id, no_checking, 1 },
 		{ "FLAG_HTA", hta_id, no_checking, 1 },
 		{ "FLAG_HTB", htb_id, no_checking, 1 },
@@ -534,9 +534,12 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == SED_BACT || FunctGroupArray[guild].invert_type == PL_BACT
-							|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].invert_type == LG_INF
-							|| FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
+					if (FunctGroupArray[guild].invert_type == SED_BACT
+							|| FunctGroupArray[guild].invert_type == PL_BACT
+							|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER
+							|| FunctGroupArray[guild].invert_type == LG_INF
+							|| FunctGroupArray[guild].invert_type == SM_INF
+							|| FunctGroupArray[guild].invert_type == SED_EP_OTHER
 							|| FunctGroupArray[guild].invert_type == SED_EP_FF) {
 						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
 					}
