@@ -30,6 +30,12 @@
 					void routine_name(int blah, double blahblah)
 
 
+					Changes:
+
+					17-06-2009 Bec Gorton
+					Uncommented a check to see if the number of layers calculated makes sense.
+
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -87,6 +93,7 @@ void dz_from_volume(MSEBoxModel *bm)
 void nz_from_nomdz(MSEBoxModel *bm)
 {
     int b = 0;
+    FPTYPE totdz, totnomdz;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -97,6 +104,8 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		/* Check if bottom depth greater than allowed */
 		if(z < bm->maxwcbotz)
 			z = bm->maxwcbotz;
+
+
 		/* Loop over the nominal_dz values until we reach the surface */
 		while( z < -0.001 && k < bm->wcnz ) {
 			z += bm->nom_dz[b][k];
@@ -105,17 +114,18 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		bp->nz = k;
 
 		/* Check whether sum of dz > maxwcbotz */
-		/*for(k=0; k<bp->nz; k++){
+		for(k=0; k<bp->nz; k++){
 			totdz += bp->dz[k];
 			totnomdz += bm->nom_dz[b][k];
 		}
 		if(totdz > (- 1.0 * bp->botz))
-			quit("Sum of dz in box %d is greater than botz for that box in bgm file - correct and retry\n", b);
+			warn("Sum of dz in box %d is greater than botz for that box in bgm file - correct and retry\n", b);
 
 		if(totnomdz > (- 1.0 * bp->botz))
-			quit("Sum of nominal_dz in box %d is greater than botz for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", b);
+			warn("Sum of nominal_dz in box %d is greater than botz for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", b);
 
-		*/
+		if(bp->nz != bp->numlayers)
+			warn("The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
     }
 }
 
