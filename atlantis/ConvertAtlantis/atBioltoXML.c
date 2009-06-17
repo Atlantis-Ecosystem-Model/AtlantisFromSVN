@@ -32,6 +32,14 @@
 10-06-2009 Bec Gorton
 Added the SEAGRASS invertebrate type.
 
+
+10-06-2009 Bec Gorton
+Added the SEAGRASS invertebrate type.
+
+15-06-2009 Bec Gorton
+Changed the k_trans value to be a species parameter. The k_trans value is now used for the
+BFS, BFF and BFD values. For the rest of the groups 1.0 is used. parseFileSingleLine is used in convertAtlantis
+to create the new XML.
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -272,16 +280,28 @@ void InitPrimaryProducerSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent,
  */
 void InitVertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	//xmlNodePtr groupnode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
 			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
-//			groupnode = xmlNewNode(NULL, FunctGroupArray[guild].groupCode);
-//			xmlAddChild(parent, groupnode);
-//			xmlNodeSetContent(groupnode, "0");
+		}
+	}
+}
+
+
+/**
+ *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
+ */
+void InitSpeciesValuesXML(MSEBoxModel *bm, xmlNodePtr parent, char *valueStr) {
+
+	int guild;
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (strlen(FunctGroupArray[guild].name) > 0) {
+			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode,"", "", valueStr);
 		}
 	}
 }
@@ -291,15 +311,19 @@ void InitVertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void InitSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	int guild;
-
-	/* Create a node for each functional group*/
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (strlen(FunctGroupArray[guild].name) > 0) {
-			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode,"", "", "0.0");
-		}
-	}
+	InitSpeciesValuesXML(bm, parent, "0.0");
 }
+
+/**
+ *	\brief Create a node for all groups with a value of 1.0
+ */
+void InitSpeciesOneValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
+
+	InitSpeciesValuesXML(bm, parent, "1.0");
+}
+
+
+
 
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
@@ -405,7 +429,6 @@ void InitMaxDepthXML(MSEBoxModel *bm, xmlNodePtr parent) {
 }
 void MinDepthXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
 	int guild;
-	char xpath[1000];
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -417,10 +440,22 @@ void MinDepthXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *va
 
 void MaxDepthXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
 	int guild;
-	char xpath[1000];
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (guild == BFSguild_id || guild == BMLguild_id || guild == BMSguild_id) {
+			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode,  valueStr);
+		}
+	}
+}
+
+void KTransXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+	int guild;
+	char xpath[1000];
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		//if (guild == BFFguild_id || guild == BFSguild_id || guild == BFDguild_id) {
+		if (guild == BFSguild_id) {
 			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode,  valueStr);
 		}
 	}
@@ -2509,7 +2544,10 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	//
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Detritus_Handover", "Detritus handother deep demersal parameters", "", "");
 
-	createNode(fp, childGroupingNode, "k_trans", "Damping coefficient on rate of detritus transferral by benthic filter feeders", "");
+	parseFileSingleLine(bm, fp, childGroupingNode, "K_TRANS", "k_trans", "Damping coefficient on rate of detritus transferral by benthic filter feeders", "", InitSpeciesOneValuesXML,
+			KTransXMLFunction);
+
+	//createNode(fp, childGroupingNode, "k_trans", "Damping coefficient on rate of detritus transferral by benthic filter feeders", "");
 	createNode(fp, childGroupingNode, "k_refDL", "Reference labile detrit. level in water column (if higher availability to omnivores reduced)", "");
 	createNode(fp, childGroupingNode, "k_refDR", "Reference refract. detrit. level in water column (if higher availability to omnivores reduced)", "");
 	createNode(fp, childGroupingNode, "k_refsDL", "Reference labile detrit. level in sediments (if higher availability to omnivores reduced)", "");
@@ -2564,6 +2602,9 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 
 	/* Assimilation_Efficiency parameters */
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Assimilation_Efficiency", "Assimilation efficiency values", "", "");
+
+
+	//reateSpeciesParamXML(bm, fp, childGroupingNode, E2_id, "FLAG_EPLANT", "^EPlant_", "Assimilation efficiencies of consumers on plants", "");
 
 	createSpeciesParamXML(bm, fp, childGroupingNode, E1_id, "FLAG_E", "^E_([A-Z]{2,3})$",
 			"Assimilation efficiency of consumers on live food and carrion", "");

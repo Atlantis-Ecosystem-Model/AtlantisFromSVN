@@ -565,24 +565,25 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
 		/* Check if need to scale inital vertebrate numbers */
 		if(bm->flagscaleinit){
 			found_partial_match = 0;
-			this_sp = bm->K_num_vert_sp;
+			this_sp = bm->K_num_tot_sp;
 			/* Identify scalar to use */
 		    pdest = strstr(bm->tinfo[i].name, denstr );
 			if( pdest != NULL ){
 				found_partial_match = 1;
 				/* Had a match now figure out what species it was */
-				for(sp=0; sp<bm->K_num_vert_sp; sp++){
-					 pdestsp = strstr(bm->tinfo[i].name, FunctGroupArray[sp].name);//bm->spSTRNAME[sp]);
-					 if( pdestsp != NULL ){
-						 this_sp = sp;
-						 break;
-					 }
-
+				for(sp=0; sp<bm->K_num_tot_sp; sp++){
+					if(FunctGroupArray[sp].isVertebrate == TRUE){
+						pdestsp = strstr(bm->tinfo[i].name, FunctGroupArray[sp].name);
+						if( pdestsp != NULL ){
+							this_sp = sp;
+							break;
+						}
+					}
 				}
 			}
 
 			/* If a species was found scale */
-			if(this_sp < bm->K_num_vert_sp){
+			if(this_sp < bm->K_num_tot_sp){
 				printf("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
 				warn("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
 				for(b=0; b<bm->nbox; b++){

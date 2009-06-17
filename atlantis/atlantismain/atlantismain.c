@@ -127,10 +127,8 @@ int main(int argc, char *argv[]) {
 	FPTYPE execTime;
 	int sn, rn, den, n, k;
 
-
 	//FPTYPE next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
-	int nummigsp;// = bm->K_num_vert_sp + K_num_migrating_inverts;
 
 
 	/** Set up heap check **/
@@ -167,10 +165,6 @@ int main(int argc, char *argv[]) {
 //    createTableOutput(&bm);
 //    quit("");
 
-
-
-
-	nummigsp = bm.K_num_vert_sp + K_num_migrating_inverts;
 
 	if(logfp == NULL)
 	{

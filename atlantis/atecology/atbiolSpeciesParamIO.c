@@ -44,7 +44,6 @@ Added the SEAGRASS invertebrate type.
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atecology.h>
-//#include "atbiology.h"
 #include "atbiolParamIO.h"
 
 SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
@@ -158,15 +157,19 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 		{ "FLAG_THRESH", thresh_id, no_checking, 1.0 },
 
 		/** Movement values */
-		{ "FLAG_DEPEND_MOVE", ddepend_move_id, integer_check, 1 },
-		{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, no_checking, 1 },
-		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, no_checking, 1 },
+		{ "FLAG_DEPEND_MOVE", ddepend_move_id, integer_check, 1.0 },
+		{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, no_checking, 1.0 },
+		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, no_checking, 1.0 },
 		{ "FLAG_SPEED", Speed_id, no_checking, 3600 },
 		{ "MIN_DEPTH", min_depth_id, no_checking, -1.0 },
 		{ "MAX_DEPTH", max_depth_id, no_checking, -1.0 },
 
 		/** Migration parameters */
-		{ "FLAG_MIGRATE", num_migrate_id, integer_check, 1 },
+		{ "FLAG_MIGRATE", num_migrate_id, integer_check, 1.0 },
+
+		/** Detritus_Handover parameters */
+		{ "K_TRANS", k_trans_id, no_checking, 1.0 },
+
 
 		//,
 		//			{"FLAG_CHANNEL", flagchannel_id},
@@ -277,6 +280,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 
 	/* All functional groups */
 	case flag_id: /* No check to see if the group is active  - all others check this.*/
+	case k_trans_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (strlen(FunctGroupArray[guild].name) > 0)
 				FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
@@ -328,7 +332,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 	case homerangerad_id:
 	case AgeClassSize_id:
 	case Speed_id:
-	case E2_id:
+
 	case age_structured_prey_id:
 	case FSBDR_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -394,6 +398,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 	case KLP_id:
 	case FDGDL_id: /* There is a value for FDS  - so load values for all vertebrates */
 	case E1_id:
+	case E2_id:
 	case KDEP_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -620,7 +625,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		break;
 
 	default:
-		quit("readSpeciesParams: paramID %s is not found \n", speciesParamStructArray[index].tag);
+		quit("readSpeciesParams: paramID %s is not found. Add to the switch statement in readSpeciesParamValues.\n", speciesParamStructArray[index].tag);
 	}
 }
 

@@ -312,8 +312,8 @@ xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) 
 	 * See if the node already exists.
 	 */
 	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
-	//	if (verbose > 0)
-	//		printf("xpath = %s\n", xpath);
+//		if (verbose > 0)
+//			printf("xpath = %s\n", xpath);
 
 	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
 

@@ -371,7 +371,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	bm->hdpool = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->efluxes = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->vfluxes = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
-	bm->vvdistrib = (FPTYPE ****) alloc4d(bm->wcnz, bm->K_num_cohorts, bm->K_num_impacted_sp, bm->nbox);
+	bm->vvdistrib = (FPTYPE ****) alloc4d(bm->wcnz, bm->K_num_cohorts, bm->K_num_tot_sp, bm->nbox);
 
 	/* Set up pointers to data from each box */
 	for (b = 0; b < bm->nbox; b++) {
@@ -861,35 +861,24 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 	for (b = 0; b < bm->nbox; b++) {
 		for (k = 0; k < bm->wcnz; k++) {
 			/* Set water column porosity values to 1 */
-			/* Vertebrate distribution */
-			for (sp = 0; sp < bm->K_num_vert_sp; sp++) {
-				for (ij = 0; ij < bm->K_num_cohorts; ij++) {
-					if (bm->boxes[b].type != BOUNDARY) {
 
-						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
-					} else {
-						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
-					}
-				}
-			}
-
-			/* Invertebrate distribution - for those groups that are fished */
-			for (sp = bm->K_num_vert_sp; sp < bm->K_num_impacted_sp; sp++) {
-
-				if ((sp == CEPguild_id) || (sp == PWNguild_id) || (sp == ZLguild_id) || (sp == ZGguild_id)) {
-					for (ij = 0; ij < K_num_invageclass; ij++) {
+			for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+				/* The mobile groups */
+				if(FunctGroupArray[sp].isMobile == TRUE){
+					for(ij = 0; ij < FunctGroupArray[sp].numCohorts; ij++){
 						if (bm->boxes[b].type != BOUNDARY) {
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
 						} else {
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
 						}
 					}
-					for (ij = K_num_invageclass; ij < bm->K_num_cohorts; ij++) {
+					/* Now the rest of the cohort slots are set to 0 just in case */
+					for(ij = FunctGroupArray[sp].numCohorts; ij < bm->K_num_cohorts; ij++){
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
 					}
-				} else {
-
-					for (ij = 0; ij < K_num_invageclass; ij++) {
+				}
+				else{
+					for (ij = 0; ij < FunctGroupArray[sp].numCohorts; ij++) {
 						/* Put everything else in bottom of the water column as sediment associated */
 						if (!k)
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
@@ -901,6 +890,48 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 					}
 				}
 			}
+
+//
+//			/* Vertebrate distribution */
+//			for (sp = 0; sp < bm->K_num_vert_sp; sp++) {
+//				for (ij = 0; ij < bm->K_num_cohorts; ij++) {
+//					if (bm->boxes[b].type != BOUNDARY) {
+//
+//						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
+//					} else {
+//						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
+//					}
+//				}
+//			}
+//
+//			/* Invertebrate distribution - for those groups that are fished */
+//			for (sp = bm->K_num_vert_sp; sp < bm->K_num_impacted_sp; sp++) {
+//
+//				if ((sp == CEPguild_id) || (sp == PWNguild_id) || (sp == ZLguild_id) || (sp == ZGguild_id)) {
+//					for (ij = 0; ij < K_num_invageclass; ij++) {
+//						if (bm->boxes[b].type != BOUNDARY) {
+//							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
+//						} else {
+//							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
+//						}
+//					}
+//					for (ij = K_num_invageclass; ij < bm->K_num_cohorts; ij++) {
+//						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
+//					}
+//				} else {
+//
+//					for (ij = 0; ij < K_num_invageclass; ij++) {
+//						/* Put everything else in bottom of the water column as sediment associated */
+//						if (!k)
+//							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
+//						else
+//							bm->boxes[b].vert_vdistrib[sp][ij][k] = 0.0;
+//					}
+//					for (ij = K_num_invageclass; ij < bm->K_num_cohorts; ij++) {
+//						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
+//					}
+//				}
+//			}
 		}
 	}
 
@@ -921,13 +952,11 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->pFLEET = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	bm->distrib = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
-	bm->VERT_PREYeaten = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
-	bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
-//	bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
-	//bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
-	bm->mS = AllocInit3DArrayDouble(2, 4, bm->K_num_vert_sp, 0.0);
-	bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp, bm->nbox, 0.0);
-	bm->refuge_status = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_vert_sp, 1.0);
+	bm->VERT_PREYeaten = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	bm->mS = AllocInit3DArrayDouble(2, 4, bm->K_num_tot_sp, 0.0);
+	bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->nbox, 0.0);
+	bm->refuge_status = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_tot_sp, 1.0);
 
 	bm->NutsProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
 	bm->NutsProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
@@ -939,8 +968,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->DetritusLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
 
 	bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
-	bm->stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp, bm->nbox, 0);
-	bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_vert_sp, bm->wcnz, 0);
+	bm->stock_struct = AllocInit2DArrayInt(bm->K_num_tot_sp, bm->nbox, 0);
+	bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_tot_sp, bm->wcnz, 0);
 
 	prey = bm->K_num_vert_sp + bm->K_num_tot_sp;
 	bm->SPnid2guild = AllocInit1DArrayInt(prey, 0);
@@ -983,9 +1012,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->estBo = 0; // Set this way here so read in correctly in readModelFCParameter(), which needs zeroed pointed to allocate correctly
 
 	bm->FishingResults = AllocInit2DArrayDouble(nid,bm->K_num_fisheries, 0.0);
-	bm->FCcaught = (double **)d_alloc2d(bm->K_num_cohorts,bm->K_num_vert_sp);
-	bm->FCdiscard = (double **)d_alloc2d(bm->K_num_cohorts,bm->K_num_vert_sp);
-	bm->FCcaughttemp = (double ***)d_alloc3d(bm->K_num_cohorts,bm->K_num_fisheries,bm->K_num_vert_sp);
+	bm->FCcaught = (double **)d_alloc2d(bm->K_num_cohorts,bm->K_num_tot_sp);
+	bm->FCdiscard = (double **)d_alloc2d(bm->K_num_cohorts,bm->K_num_tot_sp);
+	bm->FCcaughttemp = (double ***)d_alloc3d(bm->K_num_cohorts,bm->K_num_fisheries,bm->K_num_tot_sp);
 	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_impacted_sp,bm->K_num_impacted_sp, 0.0);
 	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_impacted_sp, 2, bm->nbox+1+bm->K_num_stocks_per_sp, 0.0);
 
@@ -1030,8 +1059,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	//bm->RegionalData = (FPTYPE ***)alloc3d(2,nreg,bm->K_num_impacted_sp);
 
 	// The following are used but never set.
-	bm->SizeCatch = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
-	bm->SizeDiscard = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_vert_sp, 0.0);
+	bm->SizeCatch = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	bm->SizeDiscard = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 
 	bm->targetspbiom = AllocInit2DArrayDouble(bm->nbox, bm->K_num_tot_sp, 0.0);
 	bm->TAC_trigger = AllocInit2DArrayDouble(3, bm->K_num_fisheries, 0.0);
@@ -1051,7 +1080,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->tseconid = (int *) i_alloc1d(bm->K_num_fished_sp);
 	bm->tsMPAid = (int *) i_alloc1d(bm->K_num_fisheries);
 
-	bm->pSPcheck = AllocInit2DArrayInt(bm->K_num_cohorts, bm->K_num_vert_sp, 0);
+	bm->pSPcheck = AllocInit2DArrayInt(bm->K_num_cohorts, bm->K_num_tot_sp, 0);
 
 	/* Initialise fishery parameter arrays */
 

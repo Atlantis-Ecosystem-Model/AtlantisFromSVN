@@ -334,18 +334,6 @@ int compileRegExpression(regex_t *regBuffer, char *str) {
 	return 0;
 }
 
-/**
- *	\brief This function will return guild id that matches the given name.
- */
-int getGuildSpeciesIndex(MSEBoxModel *bm, char *speciesName) {
-	int index = -1;
-	for (index = bm->K_num_vert_sp; index < bm->K_num_tot_sp; index++) {
-		if (strcmp(bm->spNAME[index], speciesName) == 0) {
-			return index;
-		}
-	}
-	return -1;
-}
 
 /**
  *	\brief This function will return the species id that matches the given speciesStr.
@@ -354,7 +342,7 @@ int getGuildSpeciesIndex(MSEBoxModel *bm, char *speciesName) {
 int getSpeciesIndex(MSEBoxModel *bm, char *speciesName) {
 	int index;
 
-	for (index = 0; index < bm->K_num_vert_sp; index++) {
+	for (index = 0; index < bm->K_num_tot_sp; index++) {
 		if (strcmp(bm->spNAME[index], speciesName) == 0) {
 			return index;
 		}

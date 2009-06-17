@@ -200,6 +200,13 @@
 
 				10-06-2009 Bec Gorton
 				Added the SEAGRASS invertbrate type.
+
+				15-06-2009 Bec Gorton
+				Resize the readinpopratio array to tot_num_species.
+
+				16-06-2009 Bec Gorton
+				Removed the distribINVERT_VERTICAL array - its no longer used. All the invert values are stored
+ 				in the same array as the vertebrates.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -915,8 +922,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 		//stockHash_pt = initBiolStockArrayHashTable(bm);
 		// Allocate and init array.
-		//TODO: Resize this array
-		readinpopratio = AllocInit4DArrayDouble(maxspage,bm->K_num_cohorts,bm->K_num_vert_sp,nstock, NAN);
+		readinpopratio = AllocInit4DArrayDouble(maxspage,bm->K_num_cohorts,bm->K_num_tot_sp,nstock, NAN);
 
 		if(nstock > 4){
 			quit("Can not load age distributions if have > 4 stocks (nstocks = %d here). Reset or recode Load_PopRatio\n", nstock);
@@ -1805,7 +1811,6 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		mid = 0, relk = 0, maxij = 0, give_warn = 0, alert_msg = 0, fished_chrt = 0;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1;	// The +1 is for DIN
-	int nvertsp = bm->K_num_vert_sp;
 	int ncohorts = bm->K_num_cohorts;
 	int nstock = bm->K_num_stocks_per_sp;
 	FPTYPE sp_abund = 0, diffs = 0, sumstock = 0, regtot = 0;
@@ -1831,25 +1836,28 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			bm->lastreg_prop[sp][nreg] = 0.0;	//Inital split of biomasses between reporting regions for biomass output.
 		}
 
-		if(sp<bm->K_num_vert_sp){
-			for(stock_id=0; stock_id<nstock; stock_id++)
-				tot_yoy[sp][stock_id] = 0.0;
+		if(sp<bm->K_num_tot_sp){
+			if(FunctGroupArray[sp].isVertebrate == TRUE)
+				for(stock_id=0; stock_id<nstock; stock_id++)
+					tot_yoy[sp][stock_id] = 0.0;
 		}
 	}
 
 	/* Initialise VERTinfo array */
-	for(sp=0; sp<nvertsp; sp++){
-		for(ij=0; ij<2; ij++){
-			bm->calcNstart[sp][ij] = 0;			//Array for storing pseudo recruit estimates
-			bm->calcNstartPerPred[sp][ij] = 0;	//Array for storing total number estimates
-		}
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			for(ij=0; ij<2; ij++){
+				bm->calcNstart[sp][ij] = 0;			//Array for storing pseudo recruit estimates
+				bm->calcNstartPerPred[sp][ij] = 0;	//Array for storing total number estimates
+			}
 
-		totden[sp][0] = 0;
+			totden[sp][0] = 0;
 
-		/* Initialise stock sums */
-		for(n=0; n<ncohorts; n++){
-			for(ij=0; ij<bm->K_num_stocks_per_sp; ij++){
-				bm->stock_struct_prop[sp][n][ij] = 0.0; //Array of proportional stock structure (here so fisheries code can access for use in setting regional TACs.
+			/* Initialise stock sums */
+			for(n=0; n<ncohorts; n++){
+				for(ij=0; ij<bm->K_num_stocks_per_sp; ij++){
+					bm->stock_struct_prop[sp][n][ij] = 0.0; //Array of proportional stock structure (here so fisheries code can access for use in setting regional TACs.
+				}
 			}
 		}
 	}
@@ -2036,20 +2044,22 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	if(!bm->largesize)
 		quit("Largest vertebrate (%s) has zero size\n", bm->spNAME[bm->largeID]);
 
-	for(sp=0; sp<nvertsp; sp++){
-		bm->calcNstart[sp][expect_id] = bm->calcNstart[sp][hist_id];
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			bm->calcNstart[sp][expect_id] = bm->calcNstart[sp][hist_id];
 
-		if(verbose)
-			fprintf(llogfp,"%s has startN = %e\n", bm->spNAME[sp], bm->calcNstart[sp][hist_id]);
+			if(verbose)
+				fprintf(llogfp,"%s has startN = %e\n", bm->spNAME[sp], bm->calcNstart[sp][hist_id]);
 
-		/* If going to skip biology while debugging fisheries */
-		if(bm->flag_skip_biol){
-			FunctGroupArray[sp].speciesParams[calcupdate_date_id] = 0;
-			bm->calcFnum[sp][hist_id] = 0.2 * bm->calcNstart[sp][hist_id];
-			bm->calcFnum[sp][expect_id] = bm->calcFnum[sp][hist_id];
+			/* If going to skip biology while debugging fisheries */
+			if(bm->flag_skip_biol){
+				FunctGroupArray[sp].speciesParams[calcupdate_date_id] = 0;
+				bm->calcFnum[sp][hist_id] = 0.2 * bm->calcNstart[sp][hist_id];
+				bm->calcFnum[sp][expect_id] = bm->calcFnum[sp][hist_id];
 
-			bm->calcMnum[sp][hist_id] = 0.2 * bm->calcNstart[sp][hist_id];
-			bm->calcMnum[sp][expect_id] = bm->calcMnum[sp][hist_id];
+				bm->calcMnum[sp][hist_id] = 0.2 * bm->calcNstart[sp][hist_id];
+
+			}
 		}
 	}
 
@@ -2112,100 +2122,102 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Check for artifical stock reseeding in horizontal recruitment distributions */
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
 
-		/* Get allocation per stock */
-		sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
-		switch(sp_stock_type){
-		case horiz_only:
-			for(ij=0; ij<bm->nbox; ij++){
-				if(bm->boxes[ij].type != BOUNDARY){
-					stock_id = bm->stock_struct[ij][sp] - 1;
-					init_stock_struct_prop[sp][0][stock_id] += bm->recruit_hdistrib[ij][sp];
+			/* Get allocation per stock */
+			sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
+			switch(sp_stock_type){
+			case horiz_only:
+				for(ij=0; ij<bm->nbox; ij++){
+					if(bm->boxes[ij].type != BOUNDARY){
+						stock_id = bm->stock_struct[ij][sp] - 1;
+						init_stock_struct_prop[sp][0][stock_id] += bm->recruit_hdistrib[ij][sp];
+					}
 				}
-			}
-			break;
-		case vert_only:
-		case mixed_stock:
-			warn("initBiology: %s has vertical or mixed stock definition so isn't currently checked for artifical stock reseeding\n", bm->spNAME[sp]);
-			break;
-		default:
-			quit("No such stock structure case (%d) defined for %s. Recode\n", sp_stock_type, bm->spNAME[sp]);
-			break;
-		}
-
-
-		/* If horizontal stocks, normalise if sum doesn't match what it needs to */
-		if(sp_stock_type == horiz_only){
-			give_warn = 0;
-			alert_msg = 0;
-			sumstock = 0;
-			maxij = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
-			for(ij=0; ij<maxij; ij++){
-				diffs = fabs(init_stock_struct_prop[sp][0][ij] - bm->stock_struct_prop[sp][0][ij]);
-				if(diffs > buffer_rounding){
-					give_warn = 1;
-					warn("initBiology: %s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n",
-						bm->spNAME[sp], ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
-				}
-				sumstock += bm->stock_struct_prop[sp][0][ij];
+				break;
+			case vert_only:
+			case mixed_stock:
+				warn("initBiology: %s has vertical or mixed stock definition so isn't currently checked for artifical stock reseeding\n", bm->spNAME[sp]);
+				break;
+			default:
+				quit("No such stock structure case (%d) defined for %s. Recode\n", sp_stock_type, bm->spNAME[sp]);
+				break;
 			}
 
-			if(sumstock < small_num){
+
+			/* If horizontal stocks, normalise if sum doesn't match what it needs to */
+			if(sp_stock_type == horiz_only){
 				give_warn = 0;
-				alert_msg = 1;
-			}
-			for(k=0; k<3; k++){
-				if(Migration[sp][k][0][DEN_id] > 1.0){
+				alert_msg = 0;
+				sumstock = 0;
+				maxij = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
+				for(ij=0; ij<maxij; ij++){
+					diffs = fabs(init_stock_struct_prop[sp][0][ij] - bm->stock_struct_prop[sp][0][ij]);
+					if(diffs > buffer_rounding){
+						give_warn = 1;
+						warn("initBiology: %s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n",
+							bm->spNAME[sp], ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
+					}
+					sumstock += bm->stock_struct_prop[sp][0][ij];
+				}
+
+				if(sumstock < small_num){
 					give_warn = 0;
 					alert_msg = 1;
 				}
-			}
-
-
-			if(give_warn){
-				warn("initBiology: Renormalising %s recruit_hdistrib as entered values would cause artifical reseeding of stocks\n", bm->spNAME[sp]);
-				for(ij=0; ij<bm->nbox; ij++){
-					if(bm->boxes[ij].type != BOUNDARY){
-						stock_id = bm->stock_struct[ij][sp] - 1;
-						bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] * bm->stock_struct_prop[sp][0][stock_id] / (init_stock_struct_prop[sp][0][stock_id] + small_num);
+				for(k=0; k<3; k++){
+					if(Migration[sp][k][0][DEN_id] > 1.0){
+						give_warn = 0;
+						alert_msg = 1;
 					}
 				}
-			}
 
 
-			if(alert_msg){
-				warn("initBiology: %s has migrants outside model domain at model start so can't perform artifical reseeding preventative check.\n", bm->spNAME[sp]);
-				warn("initBiology: This is probably not an issue, but if you are having troubles with %s check recruit_hdistrib.\n", bm->spNAME[sp]);
-			}
-
-
-			/** Recaste recruit_hdistrib so that can assume that internal sum of proportions for boxes
-			   covered by the stock sums to 1
-			**/
-			maxij = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
-			for(ns=0; ns<maxij; ns++){
-				sumstock = 0.0;
-				/* Get current total across internal boxes */
-				for(ij=0; ij<bm->nbox; ij++){
-					if(bm->boxes[ij].type != BOUNDARY){
-						stock_id = bm->stock_struct[ij][sp] - 1;
-						if(stock_id == ns){
-							sumstock += bm->recruit_hdistrib[ij][sp];
+				if(give_warn){
+					warn("initBiology: Renormalising %s recruit_hdistrib as entered values would cause artifical reseeding of stocks\n", bm->spNAME[sp]);
+					for(ij=0; ij<bm->nbox; ij++){
+						if(bm->boxes[ij].type != BOUNDARY){
+							stock_id = bm->stock_struct[ij][sp] - 1;
+							bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] * bm->stock_struct_prop[sp][0][stock_id] / (init_stock_struct_prop[sp][0][stock_id] + small_num);
 						}
 					}
 				}
-				/* Rescale if necessary - only deal with < 1 case as can't
-				   sum > 1 as overall sum = 1 checked on read-in
-				*/
-				diffs = fabs(sumstock - 1);
-				if(diffs > buffer_rounding){
-					reScaleValue = 1.0 / (sumstock + small_num);
+
+
+				if(alert_msg){
+					warn("initBiology: %s has migrants outside model domain at model start so can't perform artifical reseeding preventative check.\n", bm->spNAME[sp]);
+					warn("initBiology: This is probably not an issue, but if you are having troubles with %s check recruit_hdistrib.\n", bm->spNAME[sp]);
+				}
+
+
+				/** Recaste recruit_hdistrib so that can assume that internal sum of proportions for boxes
+				   covered by the stock sums to 1
+				**/
+				maxij = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
+				for(ns=0; ns<maxij; ns++){
+					sumstock = 0.0;
+					/* Get current total across internal boxes */
 					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
 							stock_id = bm->stock_struct[ij][sp] - 1;
 							if(stock_id == ns){
-								bm->recruit_hdistrib[ij][sp] = (1.0 / (sumstock + small_num)) * bm->recruit_hdistrib[ij][sp];
+								sumstock += bm->recruit_hdistrib[ij][sp];
+							}
+						}
+					}
+					/* Rescale if necessary - only deal with < 1 case as can't
+					   sum > 1 as overall sum = 1 checked on read-in
+					*/
+					diffs = fabs(sumstock - 1);
+					if(diffs > buffer_rounding){
+						reScaleValue = 1.0 / (sumstock + small_num);
+						for(ij=0; ij<bm->nbox; ij++){
+							if(bm->boxes[ij].type != BOUNDARY){
+								stock_id = bm->stock_struct[ij][sp] - 1;
+								if(stock_id == ns){
+									bm->recruit_hdistrib[ij][sp] = (1.0 / (sumstock + small_num)) * bm->recruit_hdistrib[ij][sp];
+								}
 							}
 						}
 					}
@@ -2226,12 +2238,11 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
  *****************************************************************************/
 void InitialiseArrays(MSEBoxModel *bm)
 {
-	int sp, i, b, nummigsp;
+	int sp, i, b;
 
 	if( verbose > 0)
 		printf("Initialise biological arrays\n");
 
-	nummigsp = bm->K_num_vert_sp + K_num_migrating_inverts;
 
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
 		for(b=0; b<bm->K_num_reg; b++){
@@ -2481,7 +2492,6 @@ void freeEcology(MSEBoxModel *bm)
 		printf("freeing distribution arrays\n");
 
 	free4d(distribVERT_VERTICAL);
-	free3d(distribINVERT_VERTICAL);
 	free4d(distrib_VERTICAL);
 	i_free1d(EndDay);
 	i_free1d(EndDayOld);
@@ -2695,9 +2705,7 @@ void setupParamStrings(void)
  *****************************************************************************/
 void AllocateArrays(MSEBoxModel *bm)
 {
-	int nvertsp = bm->K_num_vert_sp;
 	int ncells = bm->nbox;
-	int ninvmig = bm->K_num_invmig;
 
 	MigIOBox = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 3, ncells, 0.0);
 	MigrateIO = AllocInit4DArrayDouble(num_mig_param, 3, 2, bm->K_num_tot_sp, 0.0);
@@ -2705,22 +2713,20 @@ void AllocateArrays(MSEBoxModel *bm)
 	/* Set vertebrate array values (i.e. populate the array with values, which are
 	actual parameter values read in previously or defaults to be used if no
 	parameters exist) */
-	Init4DArrayDouble(bm->pSPVERTeat, bm->K_num_vert_sp, bm->K_num_vert_sp, 2, 2, 0.0);
+	Init4DArrayDouble(bm->pSPVERTeat, bm->K_num_tot_sp, bm->K_num_tot_sp, 2, 2, 0.0);
 
-	distribVERT_VERTICAL = AllocInit4DArrayDouble(nvertsp, 2, bm->wcnz, 2, 0.0);
+	distribVERT_VERTICAL = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, bm->wcnz, 2, 0.0);
 	distrib_VERTICAL = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, bm->wcnz, 2, 0.0);
 
-	recruit_vdistrib = AllocInit2DArrayDouble(nvertsp, bm->wcnz, 0.0);
-
-	distribINVERT_VERTICAL = AllocInit3DArrayDouble(ninvmig, bm->wcnz, 2, 0.0);
+	recruit_vdistrib = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->wcnz, 0.0);
 
 	Init3DArrayDouble(bm->pSPageeat, bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 
-	KMIGa_i = AllocInit3DArrayDouble(3,bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+	KMIGa_i = AllocInit3DArrayDouble(3,bm->K_num_cohorts,bm->K_num_tot_sp, 0.0);
 
-	pSTOCK = AllocInit3DArrayDouble(2, bm->K_num_stocks_per_sp, nvertsp, 1.0);
-	KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 0.0);
-	recSTOCK  = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 1.0);
+	pSTOCK = AllocInit3DArrayDouble(2, bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
+	KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 0.0);
+	recSTOCK  = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
 }
 
 /**************************************************************************//**
@@ -2809,24 +2815,15 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
 	int ntotsp = bm->K_num_tot_sp;
-	int nvertsp = bm->K_num_vert_sp;
 	int ncohorts = bm->K_num_cohorts;
 	int nstock = bm->K_num_stocks_per_sp;
-	int i, ninvmig, nummigsp, nprey;
-
-	/* Indices needed to define array size */
-	i = 2*bm->K_num_vert_sp + K_num_prey;
-	ninvmig = bm->K_num_invmig;
-	nummigsp = bm->K_num_vert_sp + K_num_migrating_inverts;
-	nprey = nprey_id;   // Number of Invertebrate prey + detritus and availfish
 
 	/* Allocate memory for vertebrate parameter arrays */
 	/* Setup all arrays for vertebrate processes */
-	VERTabund_check = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
-	//VERTdead = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
+	VERTabund_check = AllocInit2DArrayDouble(ncohorts, bm->K_num_tot_sp, 0.0);
 
-	VERTembryo = AllocInit2DArrayDouble(nstock,nvertsp, 0.0);
-	VERTembryoOld = AllocInit2DArrayDouble(nstock,nvertsp, 0.0);
+	VERTembryo = AllocInit2DArrayDouble(nstock,bm->K_num_tot_sp, 0.0);
+	VERTembryoOld = AllocInit2DArrayDouble(nstock,bm->K_num_tot_sp, 0.0);
 	VERTfoodAnim = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 	VERTfoodPlant = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 	VERTfoodDead = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
@@ -2843,24 +2840,24 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	/* Arrays - listed in alphabetical order for ease of access */
 	adults_spawning = (FPTYPE *)alloc1d(nstock);
 
-	Age_Now = AllocInit1DArrayInt(nvertsp, 0);
-	AGEnewden = AllocInit4DArrayDouble(ncells, nlayer, ncohorts, nvertsp, 0.0);
-	AGE_stock_struct_prop = (FPTYPE ***)alloc3d(nstock, ncohorts, nvertsp);
+	Age_Now = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	AGEnewden = AllocInit4DArrayDouble(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
+	AGE_stock_struct_prop = (FPTYPE ***)alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
 
-	bm->agingVERT = AllocInit4DArrayDouble(3, nstock, ncohorts, nvertsp, 0.0);
-	bm->agingMIG = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
+	bm->agingVERT = AllocInit4DArrayDouble(3, nstock, ncohorts, bm->K_num_tot_sp, 0.0);
+	bm->agingMIG = AllocInit2DArrayDouble(ncohorts, bm->K_num_tot_sp, 0.0);
 
 	// No initial values are set. These are set in InitiliseArrays.
 	BEDchange = (FPTYPE ***)alloc3d(3, BEDchange_max_num, K_num_sed_type);
 	BED_scale = AllocInit1DArrayDouble(K_num_sed_type, 1.0);
 	boxden = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
-	boxVERTpopratio = AllocInit5DArrayDouble(maxspage,ncohorts,nvertsp, nlayer, ncells, 0.0);
+	boxVERTpopratio = AllocInit5DArrayDouble(maxspage,ncohorts,bm->K_num_tot_sp, nlayer, ncells, 0.0);
 
 	COVERid = (int *)i_alloc1d(K_num_cover_sp);
 	currentden = AllocInit4DArrayDouble(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
 
-	EndDay = AllocInit1DArrayInt(nvertsp, 0);
-	EndDayOld = AllocInit1DArrayInt(nvertsp, 0);
+	EndDay = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	EndDayOld = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	EATINGinfo = (FPTYPE **)alloc2d(3, bm->K_num_tot_sp + 2);
 
 	FEEDinfo = (FPTYPE **)alloc2d(3, bm->K_num_tot_sp + 2);
@@ -2868,10 +2865,10 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	IndSpawn = AllocInit1DArrayDouble(ncohorts, 0.0);
 
 	init_stock_struct_prop = AllocInit3DArrayDouble(nstock, ncohorts, bm->K_num_tot_sp, 0.0);
-	initDATES = (int **)i_alloc2d(K_num_agecheck_id, bm->K_num_vert_sp);
+	initDATES = (int **)i_alloc2d(K_num_agecheck_id, bm->K_num_tot_sp);
 
 	bm->initreg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
-	initVERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
+	initVERTinfo = AllocInit3DArrayDouble(3, ncohorts, bm->K_num_tot_sp, 0.0);
 
 	bm->lastreg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
 	leftden = AllocInit2DArrayDouble(ncohorts,bm->K_num_tot_sp, 0.0);
@@ -2880,64 +2877,64 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	MigrateBack = AllocInit3DArrayInt(bm->K_num_tot_sp, 2, 3, 0);
 
 	Migration = AllocInit4DArrayDouble(3, ncohorts, 3, bm->K_num_tot_sp, 0.0);
-	MIGrecruit = AllocInit2DArrayDouble(3, nvertsp, 0.0);
+	MIGrecruit = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
 
 	newden = AllocInit4DArrayDouble(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
 	nSTOCK = (int **)i_alloc2d(maxspage, nstock);
-	num_recruits = AllocInit3DArrayDouble(nvertsp, bm->wcnz, bm->nbox, 0.0);
-	num_recruits_old = AllocInit3DArrayDouble(nvertsp, bm->wcnz, bm->nbox, 0.0);
+	num_recruits = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
+	num_recruits_old = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
 
     PREYinfo = (FPTYPE **)alloc2d(3, bm->K_num_tot_sp + 2);
-	prop_mig = AllocInit3DArrayDouble(3,ncohorts,nvertsp, 0.0);
+	prop_mig = AllocInit3DArrayDouble(3,ncohorts,bm->K_num_tot_sp, 0.0);
 
 	ratioA = (FPTYPE *)alloc1d(bm->K_num_fisheries);
-	readytospawn = AllocInit1DArrayInt(nvertsp, 0);
-	recover_help = AllocInit2DArrayInt(2,nvertsp, 0);
-	recover_help_set = AllocInit1DArrayDouble(nvertsp, 0.0);
+	readytospawn = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	recover_help = AllocInit2DArrayInt(2,bm->K_num_tot_sp, 0);
+	recover_help_set = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 
-	RecruitPeriod = AllocInit1DArrayInt(nvertsp, 0);
-	RecruitPeriodOld = AllocInit1DArrayInt(nvertsp, 0);
+	RecruitPeriod = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	RecruitPeriodOld = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 
-	recVERTpopratio = (FPTYPE ***)alloc3d(maxspage,nvertsp,nstock);
+	recVERTpopratio = (FPTYPE ***)alloc3d(maxspage,bm->K_num_tot_sp,nstock);
 	bm->regID = AllocInit1DArrayInt(bm->nbox, 0);
 	bm->reg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
 	roc = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 
 	Schange = (FPTYPE **)alloc2d(3, Schange_max_num);
-	shiftVERT = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
-	shiftVERTON = AllocInit1DArrayInt(nvertsp, 0);
+	shiftVERT = AllocInit3DArrayDouble(3, ncohorts, bm->K_num_tot_sp, 0.0);
+	shiftVERTON = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
-	sp_amt = AllocInit1DArrayDouble(nvertsp, 0.0);
-	Spawn_Now = AllocInit1DArrayInt(nvertsp, 0);
+	sp_amt = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+	Spawn_Now = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	//spAGE_PREYid = (int *)i_alloc1d(bm->K_num_tot_sp);
 
 	spSTOCKprop = (FPTYPE **)alloc2d(ncohorts, nstock);
-	StartDay = AllocInit1DArrayInt(nvertsp, 0);
-	StartDayOld = AllocInit1DArrayInt(nvertsp, 0);
-	starve_vert = AllocInit2DArrayInt(ncells, nvertsp, 0);
+	StartDay = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	StartDayOld = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	starve_vert = AllocInit2DArrayInt(ncells, bm->K_num_tot_sp, 0);
 	bm->stock_struct_prop = (FPTYPE ***)alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
-	stock_prop = (FPTYPE **)alloc2d(nstock, nvertsp);
+	stock_prop = (FPTYPE **)alloc2d(nstock, bm->K_num_tot_sp);
 	sumSTOCK = (FPTYPE **)alloc2d(maxspage, nstock);
 
 	Tchange = (FPTYPE **)alloc2d(3, Tchange_max_num);
 	tempdistrib = (FPTYPE **)alloc2d(2, bm->wcnz);
-	bm->tempVERTpopratio = (FPTYPE ****)alloc4d(maxspage,ncohorts,nvertsp,nstock);
+	bm->tempVERTpopratio = (FPTYPE ****)alloc4d(maxspage,ncohorts,bm->K_num_tot_sp,nstock);
 	bm->totbiom = AllocInit1DArrayDouble(ntotsp+1, 0.0);
 	//bm->totbiom = (FPTYPE *)alloc1d(ntotsp+1);	// The +1 is for DIN
 	tot_SSB = (FPTYPE *)alloc1d(ntotsp+1);	// Use same size as totbiom as can initialise it quickly
 	totboxden = AllocInit1DArrayDouble(ncohorts, 0.0);
 	totden = AllocInit2DArrayDouble(ncohorts, bm->K_num_tot_sp, 0.0);
 	tot_new_mat = (FPTYPE *)alloc1d(ncohorts);
-	totprop_mig = AllocInit2DArrayDouble(ncohorts,nvertsp, 0.0);
-	totrecruit = AllocInit2DArrayDouble(nstock,nvertsp, 0.0);
+	totprop_mig = AllocInit2DArrayDouble(ncohorts,bm->K_num_tot_sp, 0.0);
+	totrecruit = AllocInit2DArrayDouble(nstock,bm->K_num_tot_sp, 0.0);
 	tot_yoy = (FPTYPE **)alloc2d(nstock, bm->K_num_tot_sp);
 	totroc = AllocInit1DArrayDouble(ncohorts, 0.0);
-	TotVERT = AllocInit1DArrayDouble(nvertsp, 0.0);
+	TotVERT = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 
 	Vchange = (FPTYPE ***)alloc3d(2, bm->wcnz, Vchange_max_num);
 
-	Wrap = AllocInit1DArrayInt(nvertsp, 0);
-	WrapOld = AllocInit1DArrayInt(nvertsp, 0);
+	Wrap = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	WrapOld = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 
 }
 
@@ -2953,43 +2950,45 @@ void allocatePoprations(MSEBoxModel *bm)
 	uniformly, otherwise assign	pre-loaded distributions readin above */
 	if(!readin_popratio){
 		/* Case where no pre-existing distributions are loaded then uniform distibution assumed*/
-		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			for(b=0; b<bm->K_num_cohorts; b++){
-				for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
-					/* Population age distributions */
-					for(ij=0; ij<bm->nbox; ij++){
-						for(k=0; k<bm->wcnz; k++){
-							boxVERTpopratio[ij][k][sp][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
-						}
-					}
-
-					/* Initialise stock summaries of age distributions */
-					for(ij=0; ij<FunctGroupArray[sp].speciesParams[numstock_id]; ij++){
-						bm->tempVERTpopratio[ij][sp][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
-					}
-				}
-
-				/* Make sure the props sum to one */
-				update_popratio = 0;
-				totsum = 0;
-				for(ij=0; ij<FunctGroupArray[sp].speciesParams[numstock_id]; ij++){
-					totsum = 0;
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isVertebrate == TRUE){
+				for(b=0; b<bm->K_num_cohorts; b++){
 					for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
-						totsum += bm->tempVERTpopratio[ij][sp][b][i];
-					}
-					if(totsum != 1.0){
-						for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
-							bm->tempVERTpopratio[ij][sp][b][i] /= totsum;
+						/* Population age distributions */
+						for(ij=0; ij<bm->nbox; ij++){
+							for(k=0; k<bm->wcnz; k++){
+								boxVERTpopratio[ij][k][sp][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+							}
 						}
-						update_popratio++;
-					}
-				}
 
-				if(update_popratio){
-					for(ij=0; ij<bm->nbox; ij++){
-						for(k=0; k<bm->wcnz; k++){
+						/* Initialise stock summaries of age distributions */
+						for(ij=0; ij<FunctGroupArray[sp].speciesParams[numstock_id]; ij++){
+							bm->tempVERTpopratio[ij][sp][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+						}
+					}
+
+					/* Make sure the props sum to one */
+					update_popratio = 0;
+					totsum = 0;
+					for(ij=0; ij<FunctGroupArray[sp].speciesParams[numstock_id]; ij++){
+						totsum = 0;
+						for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
+							totsum += bm->tempVERTpopratio[ij][sp][b][i];
+						}
+						if(totsum != 1.0){
 							for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
-								boxVERTpopratio[ij][k][sp][b][i] = bm->tempVERTpopratio[0][sp][b][i];
+								bm->tempVERTpopratio[ij][sp][b][i] /= totsum;
+							}
+							update_popratio++;
+						}
+					}
+
+					if(update_popratio){
+						for(ij=0; ij<bm->nbox; ij++){
+							for(k=0; k<bm->wcnz; k++){
+								for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
+									boxVERTpopratio[ij][k][sp][b][i] = bm->tempVERTpopratio[0][sp][b][i];
+								}
 							}
 						}
 					}
@@ -2999,26 +2998,28 @@ void allocatePoprations(MSEBoxModel *bm)
 	} else {
 		/* Loading pre-existing distributions */
 		stock_id = -1;
-		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			for(ij=0; ij<bm->nbox; ij++){
-				for(k=0; k<bm->boxes[ij].nz; k++){
-					diff = bm->wcnz - bm->boxes[ij].nz;
-					relk = k + diff;
-					stock_id = getCurrentStockID(bm, sp, ij, relk);
-					/* Local population age distributions */
-					for(b=0; b<bm->K_num_cohorts; b++){
-						for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
-							boxVERTpopratio[ij][k][sp][b][i] = readinpopratio[stock_id][sp][b][i];
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isVertebrate == TRUE){
+				for(ij=0; ij<bm->nbox; ij++){
+					for(k=0; k<bm->boxes[ij].nz; k++){
+						diff = bm->wcnz - bm->boxes[ij].nz;
+						relk = k + diff;
+						stock_id = getCurrentStockID(bm, sp, ij, relk);
+						/* Local population age distributions */
+						for(b=0; b<bm->K_num_cohorts; b++){
+							for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
+								boxVERTpopratio[ij][k][sp][b][i] = readinpopratio[stock_id][sp][b][i];
+							}
 						}
 					}
 				}
-			}
 
-			/* Initialise stock summaries of age distributions */
-			for(stock_id=0; stock_id<FunctGroupArray[sp].speciesParams[numstock_id]; stock_id++){
-				for(b=0; b<bm->K_num_cohorts; b++){
-					for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
-						bm->tempVERTpopratio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
+				/* Initialise stock summaries of age distributions */
+				for(stock_id=0; stock_id<FunctGroupArray[sp].speciesParams[numstock_id]; stock_id++){
+					for(b=0; b<bm->K_num_cohorts; b++){
+						for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
+							bm->tempVERTpopratio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
+						}
 					}
 				}
 			}
@@ -3410,6 +3411,8 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 
 /**
  * \brief This function will initialise the bm->atEcologyModule->spPreyAvail array for use in the Eat function.
+ *
+ * It will also set the isDetritusEater flag to true if the group eats detrius.
  */
 void setupPreyAvail(MSEBoxModel *bm, FILE *llogfp)
 {
@@ -3417,6 +3420,9 @@ void setupPreyAvail(MSEBoxModel *bm, FILE *llogfp)
 	FPTYPE prey_avail;
 
 	for(predatorGuildID = 0; predatorGuildID < bm->K_num_tot_sp; predatorGuildID++){
+
+		/* Assume that the group does not eat detritus */
+		FunctGroupArray[predatorGuildID].isDetritusEater = FALSE;
 
 		/* Determine if use age structured prey availability to represent ontogenetic feeding
 			shifts for this group */
@@ -3454,8 +3460,20 @@ void setupPreyAvail(MSEBoxModel *bm, FILE *llogfp)
 
 					bm->atEcologyModule->spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
 
+
+					/* If the group eats detritus then set the isDetritusEater flag to true */
+					if(prey_avail > 0.0 && (FunctGroupArray[preyGuildID].invert_type == LAB_DET || FunctGroupArray[preyGuildID].invert_type == REF_DET)){
+						FunctGroupArray[predatorGuildID].isDetritusEater = TRUE;
+					}
+					//printf("prey_avail = %e\n", prey_avail);
+					//printf("FunctGroupArray[%d].isDetritusEater = %d\n", predatorGuildID, FunctGroupArray[predatorGuildID].isDetritusEater);
 				}
 			}
 		}
+		//printf("FunctGroupArray[%d].isDetritusEater = %d\n", predatorGuildID, FunctGroupArray[predatorGuildID].isDetritusEater);
 	}
+	//quit("");
+
+	if(FunctGroupArray[BCguild_id].isDetritusEater == TRUE)
+		quit("BD should not be eating detritus\n");
 }

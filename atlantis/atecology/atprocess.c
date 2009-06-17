@@ -730,8 +730,10 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 	production, with a fraction FDM going to detritus. It follows that:
 	**/
 
-	FunctGroupArray[guild].processProps[cohort].releaseNH = SPmortNH * (1.0 - FDM_SP) + FunctGroupArray[guild].processProps[cohort].GrazeLive * (1.0 - E_SP) * (1.0 - FDG_SP)
-		+ SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
+	FunctGroupArray[guild].processProps[cohort].releaseNH = SPmortNH * (1.0 - FDM_SP)
+		+ FunctGroupArray[guild].processProps[cohort].GrazeLive * (1.0 - E_SP) * (1.0 - FDG_SP)
+		+ SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP)
+		+ SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
 
 	FunctGroupArray[guild].processProps[cohort].prodnDL = SPprodnDET * FDL_SP;
 	FunctGroupArray[guild].processProps[cohort].prodnDR = SPprodnDET * (1.0 - FDL_SP);
@@ -785,7 +787,6 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
 	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
 
-	fprintf(llogfp, "hN_sp = %e, hI_sp = %e\n",hN_sp, hI_sp);
 	/* Calculate resulting growth */
 	if(!macro_producer)
 		sp_grow = sp * FunctGroupArray[sp_id].processProps[0].mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
@@ -861,7 +862,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
  *	\brief Availability of sediment fauna to epibenthos and pelagos
  *
  *****************************************************************************/
-void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp, FPTYPE sDLscale, FPTYPE sDRscale, FPTYPE sDCscale,
+void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp,
+				FPTYPE sDLscale, FPTYPE sDRscale, FPTYPE sDCscale,
 				FPTYPE **spPREYinfo, FPTYPE *avail_BB)
 {
 	FPTYPE depth_scalar = 1.0;
@@ -894,26 +896,52 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp, FPTYPE
     			/* Find avalability */
 				Avail(0, biomass, KDEP_sp, &avail);
 
-				if(prey == bm->atEcologyModule->sedBactIndex){
+				switch(FunctGroupArray[prey].invert_type){
+				case SED_BACT:
 					*avail_BB = depth_scalar;
 					if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-			    		fprintf(llogfp, "Prey_Avail avail_BB = %e\n", *avail_BB);
+						fprintf(llogfp, "Prey_Avail avail_BB = %e\n", *avail_BB);
 					}
 					continue;
-				}
-				else if(prey == bm->atEcologyModule->LabDetIndex){
-					spPREYinfo[prey][sed_id] =  avail * sDLscale;
-				}else if(prey == bm->atEcologyModule->RefDetIndex){
-					spPREYinfo[prey][sed_id] =  avail * sDRscale;
-				}else if(prey ==  bm->atEcologyModule->CarrionIndex){
+					break;
+				case CARRION:
 					spPREYinfo[prey][sed_id] =  avail * sDCscale;
-				}else{
+					break;
+				case LAB_DET:
+					spPREYinfo[prey][sed_id] =  avail * sDLscale;
+					break;
+				case REF_DET:
+					spPREYinfo[prey][sed_id] =  avail * sDRscale;
+					break;
+				default:
+
 					/* Depth correct */
 					corrected_avail = avail * depth_scalar;
 
 					/* Update prey availability */
 					spPREYinfo[prey][sed_id] = corrected_avail;
+					break;
 				}
+//				if(prey == bm->atEcologyModule->sedBactIndex){
+//					*avail_BB = depth_scalar;
+//					if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+//			    		fprintf(llogfp, "Prey_Avail avail_BB = %e\n", *avail_BB);
+//					}
+//					continue;
+//				}
+//				else if(prey == bm->atEcologyModule->LabDetIndex){
+//					spPREYinfo[prey][sed_id] =  avail * sDLscale;
+//				}else if(prey == bm->atEcologyModule->RefDetIndex){
+//					spPREYinfo[prey][sed_id] =  avail * sDRscale;
+//				}else if(prey ==  bm->atEcologyModule->CarrionIndex){
+//					spPREYinfo[prey][sed_id] =  avail * sDCscale;
+//				}else{
+//					/* Depth correct */
+//					corrected_avail = avail * depth_scalar;
+//
+//					/* Update prey availability */
+//					spPREYinfo[prey][sed_id] = corrected_avail;
+//				}
 
 				if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 				    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", prey, biomass, spPREYinfo[prey][sed_id]);
@@ -932,6 +960,7 @@ void Avail(int aerob_case, FPTYPE sp, FPTYPE Depth, FPTYPE *avail_sp)
 {
 	FPTYPE BotDpth = 0, TopDpth = 0, PercentDpth = 0;
 
+	/* Get the top and bottom depth*/
 	BotDpth = current_layer_sed*smLayerThick + smLayerThick;
 	TopDpth = current_layer_sed*smLayerThick;
 	if( TopDpth < 0.0 )
@@ -1809,4 +1838,25 @@ void calculateSedBactScale(MSEBoxModel *bm, int processType)
 		bm->atEcologyModule->BB_DL = 0.0;
 		bm->atEcologyModule->BB_DR = 0.0;
 	}
+}
+/**
+ * \brief Calculate the BB_scale value to pass to the Eat() function.
+ *
+ *
+ */
+FPTYPE calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild){
+
+	FPTYPE avail_BB, BB_scale;
+
+	Prey_Avail(bm, llogfp, guild,
+			FunctGroupArray[guild].speciesParams[KDEP_id],
+			bm->atEcologyModule->sDLscale,
+			bm->atEcologyModule->sDRscale,
+			bm->atEcologyModule->sDCscale, PREYinfo,
+			&avail_BB);
+
+
+	BB_scale = avail_BB * p_BBben;
+	return BB_scale;
+
 }

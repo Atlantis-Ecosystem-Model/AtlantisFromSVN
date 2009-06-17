@@ -558,7 +558,7 @@ void readHabitatValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "SOFTchange_mult", &SOFTchange_multi, SOFTchange_max_num);
 
 
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, binary_check, "Box_degraded", &Box_degradedi, bm->nbox);
+	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroupNode, binary_check, "Box_degraded", &Box_degradedi, bm->nbox);
 
 	readSpeciesParamValues(bm, attributeGroupNode, habitat_dependent_id);
 	readSpeciesParamValues(bm, attributeGroupNode, Kcov_juv_id);
@@ -1464,12 +1464,14 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	p_PBwc = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, proportion_check, "p_PBwc");
 	p_PBben = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, proportion_check, "p_PBben");
 
-	for (sp = 0; sp < bm->K_num_vert_sp; sp++) {
-		if (FunctGroupArray[sp].speciesParams[flagdem_id])
-			FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBben;
-		else
-			FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBwc;
-		FunctGroupArray[sp].speciesParams[BBscale_id] = p_BBfish;
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			if (FunctGroupArray[sp].speciesParams[flagdem_id])
+				FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBben;
+			else
+				FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBwc;
+			FunctGroupArray[sp].speciesParams[BBscale_id] = p_BBfish;
+		}
 	}
 
 	readSpeciesParamValues(bm, attributeGroupNode, KDEP_id);
@@ -1485,7 +1487,7 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 		quit("Diet/Detritus_Handover attribute group not found.\n");
 
 	//TODO: Change this to a species param - the BFS group should have this value, all other groups it should be set to 1.
-	k_trans = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_trans");
+	readSpeciesParamValues(bm, attributeGroup, k_trans_id);
 	k_refDL = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_refDL");
 	k_refDR = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_refDR");
 	k_refsDL = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_refsDL");
@@ -1553,15 +1555,17 @@ void readFishRespirationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	KST_bird = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KST_bird");
 	KST_mammal = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KST_mammal");
 
-	for (sp = 0; sp < bm->K_num_vert_sp; sp++) {
-		if (FunctGroupArray[sp].speciesParams[isfish_id] > 0)
-			FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
-		else if (FunctGroupArray[sp].speciesParams[isshark_id] > 0)
-			FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
-		else if (FunctGroupArray[sp].speciesParams[isbird_id] > 0)
-			FunctGroupArray[sp].speciesParams[KST_id] = KST_bird;
-		else
-			FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			if (FunctGroupArray[sp].speciesParams[isfish_id] > 0)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
+			else if (FunctGroupArray[sp].speciesParams[isshark_id] > 0)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
+			else if (FunctGroupArray[sp].speciesParams[isbird_id] > 0)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_bird;
+			else
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
+			}
 	}
 
 	Ktmp_fish = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ktmp_fish");
@@ -1681,11 +1685,13 @@ void readDetritusConversionValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	FDL_top = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_top");
 	FDL_wc = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_wc");
 
-	for (sp = 0; sp < bm->K_num_vert_sp; sp++) {
-		if ((FunctGroupArray[sp].speciesParams[isfish_id] > 0) || (FunctGroupArray[sp].speciesParams[isshark_id] > 0))
-			FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
-		else
-			FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			if ((FunctGroupArray[sp].speciesParams[isfish_id] > 0) || (FunctGroupArray[sp].speciesParams[isshark_id] > 0))
+				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
+			else
+				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;
+		}
 	}
 
 	/* Fraction of bacterial losses sent to detritus */
@@ -2073,17 +2079,22 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 
 	// Calculate the number of active functional groups.
 	bm->num_active_funcGroups = 0;
-	for(i = 0; i < bm->K_num_vert_sp; i++)
-		if(FunctGroupArray[i].speciesParams[flag_id] == TRUE)
-			bm->num_active_funcGroups++;
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE)
+				bm->num_active_funcGroups++;
+		}
+	}
 
 
 	/* Check for fish based on ismammal, isbird and isshark - assume if not one of these then isfish */
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if(FunctGroupArray[sp].isVertebrate == TRUE){
 		if((FunctGroupArray[sp].speciesParams[ismammal_id] < 1) && (FunctGroupArray[sp].speciesParams[isshark_id] < 1) && (FunctGroupArray[sp].speciesParams[isbird_id] < 1))
 			FunctGroupArray[sp].speciesParams[isfish_id] = 1;
 		else
 			FunctGroupArray[sp].speciesParams[isfish_id] = 0;
+			}
 	}
 
 	/* Record habitat defining groups */
@@ -2106,12 +2117,14 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 	printf("**");
 	fflush(stdout);
 
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(FunctGroupArray[sp].speciesParams[flagdem_id])
-			FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBben;
-		else
-			FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBwc;
-		FunctGroupArray[sp].speciesParams[BBscale_id] = p_BBfish;
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			if(FunctGroupArray[sp].speciesParams[flagdem_id])
+				FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBben;
+			else
+				FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBwc;
+			FunctGroupArray[sp].speciesParams[BBscale_id] = p_BBfish;
+		}
 	}
 
 	/* In case need temperature dependent efficiencies store original values */
@@ -2125,43 +2138,38 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 	}
 
 
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(FunctGroupArray[sp].speciesParams[isfish_id] > 0)
-			FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
-		else if(FunctGroupArray[sp].speciesParams[isshark_id] > 0)
-			FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
-		else if(FunctGroupArray[sp].speciesParams[isbird_id] > 0)
-			FunctGroupArray[sp].speciesParams[KST_id] = KST_bird;
-		else
-			FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
-	}
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			if(FunctGroupArray[sp].speciesParams[isfish_id] > 0)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
+			else if(FunctGroupArray[sp].speciesParams[isshark_id] > 0)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
+			else if(FunctGroupArray[sp].speciesParams[isbird_id] > 0)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_bird;
+			else
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
+
+			if(FunctGroupArray[sp].speciesParams[isfish_id] > 0)
+				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_fish;
+			else if(FunctGroupArray[sp].speciesParams[isshark_id] > 0)
+				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_shark;
+			else if(FunctGroupArray[sp].speciesParams[isbird_id] > 0)
+				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_bird;
+			else
+				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_mammal;
 
 
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if(FunctGroupArray[sp].speciesParams[isfish_id] > 0)
-			FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_fish;
-		else if(FunctGroupArray[sp].speciesParams[isshark_id] > 0)
-			FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_shark;
-		else if(FunctGroupArray[sp].speciesParams[isbird_id] > 0)
-			FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_bird;
-		else
-			FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_mammal;
-	}
+			if((FunctGroupArray[sp].speciesParams[isfish_id] > 0) || (FunctGroupArray[sp].speciesParams[isshark_id] > 0))
+				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
+			else
+				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;
 
 
 
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		if((FunctGroupArray[sp].speciesParams[isfish_id] > 0) || (FunctGroupArray[sp].speciesParams[isshark_id] > 0))
-			FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
-		else
-			FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;
-	}
-
-
-	/* Age class of maturity */
-	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isVertebrate == FALSE)
+		}else{
+			/* Age class of maturity */
 			FunctGroupArray[sp].speciesParams[age_mat_id]  = 1;
+		}
 	}
 
 

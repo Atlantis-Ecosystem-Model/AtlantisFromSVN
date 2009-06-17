@@ -150,6 +150,11 @@
 
 					10-06-2009 Bec Gorton
 					Added the SEAGRASS invertebrate group.
+
+					15-06-2009 Bec Gorton
+					Changed the k_trans value to be a species parameter. The k_trans value is now used for the
+					BFS, BFF and BFD values. For the rest of the groups 1.0 is used. parseFileSingleLine is used in convertAtlantis
+					to create the new XML.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -191,7 +196,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 92
+#define numSpeciesParams 93
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -2259,7 +2264,7 @@ discards_id
 #define K_num_effort_entries 15
 
 /******* Ecological parameter IDs *******/
-#define tot_prms 154 // total params
+#define tot_prms 155 // total params
 #define cohortDepParams 11
 
 /* id numbers for parameters, groups and properties */
@@ -2390,6 +2395,7 @@ typedef enum {
  flux_thresh_id,
  flux_damp_id,
  num_migrate_id,
+ k_trans_id,
  age_structured_prey_id,
  KTUR_id,
  KIRR_id,

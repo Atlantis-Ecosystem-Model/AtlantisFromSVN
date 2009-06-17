@@ -59,6 +59,8 @@
  * 				18/02/2009
  * 					Changed the varname and DiagVarname arrays to string.
  *
+ *				12-06-2009 Bec Gorton
+ *				Added the calculateBBScale function.
  */
 
 #include <atTracer.h>
@@ -87,7 +89,7 @@ extern int  **recover_help, **starve_vert,
 extern FPTYPE	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio,
 	****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, ****currentden, ****newden,
 	 ***init_stock_struct_prop, ***AGE_stock_struct_prop,
-	***recVERTpopratio, ***VERTinfo, ***shiftVERT, ***distribINVERT_VERTICAL,
+	***recVERTpopratio, ***VERTinfo, ***shiftVERT,
 	***initVERTinfo, ***prop_mig, ***num_recruits, ***num_recruits_old, ***KMIGa_i,
 	***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc, **spSTOCKprop,
 	*sizeMinMax, **stock_prop, **recSTOCK,
@@ -325,7 +327,8 @@ void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE
 
 
 void calculatePelagicBactScale(MSEBoxModel *bm);
-void calculateSedBactScale(MSEBoxModel *bm, int processType);;
+void calculateSedBactScale(MSEBoxModel *bm, int processType);
+FPTYPE calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild);
 
 /* Biological prototypes */
 FPTYPE Spawn(int species, FPTYPE KSPA_SP, FPTYPE FSP_SP, FPTYPE SN, FPTYPE RN, FPTYPE FSPB_SP, FILE *llogfp);

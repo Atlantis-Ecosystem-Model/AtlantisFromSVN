@@ -301,10 +301,7 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
 
 			// Get the speciesIndex
 			speciesIndex = getSpeciesIndex ( bm, strPtr );
-			if ( speciesIndex == -1 )
-			{
-				speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-				if ( speciesIndex == -1 )
+			if ( speciesIndex == -1 ){
 					quit ( "manage_readGroupParams - species is not found %s, varStr = %s, index = %d\n", strPtr, varStr, index);
 			}
 
@@ -601,11 +598,7 @@ void BiTAC_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 
     speciesIndex = getSpeciesIndex ( bm, strPtr );
     if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        if ( speciesIndex == -1 )
-            quit ( "BiTAC_spFunction - species Index is not found %s, original parameter = %s\n", strPtr, str);
-    }
+    	quit ( "BiTAC_spFunction - species Index is not found %s, original parameter = %s\n", strPtr, str);
 
     readArray ( &values, 6, valueStr, fp, proportion_check, str );
     for ( i=0; i < 6; i++ )
@@ -651,7 +644,7 @@ void gear_conflictFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
  *		co_sp_FPS
  *
  *	where the string after "co_sp_" is the name of the functional group. The group index
- *	is found using the getSpeciesIndex and getGuildSpeciesIndex functions.
+ *	is found using the getSpeciesIndex function.
  *
  *	The values are read in from the input file and stored in the bm->SP_prms array.
  *
@@ -674,21 +667,16 @@ void co_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     // Get the fisheryIndex
     strPtr = tempStr + strlen ( "co_sp_" );
     speciesIndex = getSpeciesIndex ( bm, strPtr );
-
-    if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
         if ( speciesIndex == -1 )
             quit ( "co_spFunction - species is not found %s, original parameter = %s\n", strPtr, str);
-    }
 
     readArray ( &values, max_co_sp, valueStr, fp, integer_check, str );
     for ( i=0; i < max_co_sp; i++ )
     {
-        b = co_sp_id + i;        
+        b = co_sp_id + i;
         FunctGroupArray[speciesIndex].speciesParams[b] = values[i];
     }
-    
+
     // Free allocated memory
     free ( values );
 }
@@ -729,8 +717,7 @@ void targetFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
  *		DiscardTS_agedistribFPS or CatchTS_agedistribFPS
  *
  *	where the string after "DiscardTS_agedistrib" or "CatchTS_agedistrib" is the name of the
- *	functional group. The group index is found using the getSpeciesIndex and getGuildSpeciesIndex
- *	functions.
+ *	functional group. The group index is found using the getSpeciesIndex function.
  *
  *	If the str string contains "DiscardTS_agedistrib" the values are stored in the bm->DiscardTS_agedistrib
  *	array, else they are stored in the bm->CatchTS_agedistrib array.
@@ -764,14 +751,9 @@ void TS_agedistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
 
     // Get the fisheryIndex
     speciesIndex = getSpeciesIndex ( bm, strPtr );
-
     if ( speciesIndex == -1 )
-    {
-        size = K_num_invageclass;
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        if ( speciesIndex == -1 )
-            quit ( "TS_agedistribFunction - species is not found %s, original parameter = %s\n", strPtr, str);
-    }
+    	quit ( "TS_agedistribFunction - species is not found %s, original parameter = %s\n", strPtr, str);
+
 
     readArray ( &values, size, valueStr, fp, proportion_check, str );
     for ( i=0; i<bm->K_num_fisheries; i++ )
@@ -792,7 +774,7 @@ void TS_agedistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
  *		RegTAC_FPS
  *
  *	where the string after the "target_" string is the name of the functional group. The group index
- *	is found using the getSpeciesIndex and getGuildSpeciesIndex functions.
+ *	is found using the getSpeciesIndex function.
  *
  *	The values are read in from the input file and stored in the bm->RegionalData array. No checking
  *	is performed on the values read in.
@@ -815,11 +797,7 @@ void RegTACFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     speciesIndex = getSpeciesIndex ( bm, strPtr );
 
     if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        if ( speciesIndex == -1 )
-            quit ( "RegTACFunction - species is not found %s, original parameter = %s\n", strPtr, str);
-    }
+    	quit ( "RegTACFunction - species is not found %s, original parameter = %s\n", strPtr, str);
 
     readArray ( &values, bm->K_num_reg, valueStr, fp, no_checking, str );
     for ( i=0; i < bm->K_num_reg; i++ )
@@ -839,7 +817,7 @@ void RegTACFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
  *		FC_caseFPL
  *
  *	where the string after the "FC_case" string is the name of the functional group. The group index
- *	is found using the getSpeciesIndex and getGuildSpeciesIndex functions.
+ *	is found using the getSpeciesIndex function.
  *
  *	The values are read in from the input file and stored in the bFC_case array. Integer checking
  *	is performed on the values read in.
@@ -861,11 +839,7 @@ void FC_caseFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 
     speciesIndex = getSpeciesIndex ( bm, strPtr );
     if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        if ( speciesIndex == -1 )
-            quit ( "FCcocatchFunction - species is not found %s, original parameter = %s\n", strPtr, str);
-    }
+    	quit ( "FCcocatchFunction - species is not found %s, original parameter = %s\n", strPtr, str);
 
     readArray ( &values, bm->K_num_fisheries, valueStr, fp, integer_check, str );
 
@@ -1024,12 +998,9 @@ void groupSpecificFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *f
 
     // Get the speciesIndex
     speciesIndex = getSpeciesIndex ( bm, strPtr );
-    if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        if ( speciesIndex == -1 )
-            quit ( "groupSpecificFunction - species is not found %s. original parameter = %s\n", strPtr, str );
-    }
+	if ( speciesIndex == -1 )
+		quit ( "groupSpecificFunction - species is not found %s. original parameter = %s\n", strPtr, str );
+
 
     readArray ( &values, bm->K_num_fisheries, valueStr, fp, check, str );
     for ( i=0; i<bm->K_num_fisheries; i++ )
@@ -1113,13 +1084,9 @@ void QchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     }
     // Get the fisheryIndex
     speciesIndex = getSpeciesIndex ( bm, strPtr );
-
     if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        if ( speciesIndex == -1 )
-            quit ( "QChangeFunction - species is not found %s\n", strPtr );
-    }
+    	quit ( "QChangeFunction - species is not found %s\n", strPtr );
+
     counter = 1;
     for ( i=0; i<bm->K_num_fisheries; i++ )
     {
@@ -1196,13 +1163,9 @@ void DISCRDchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp
 
     // Get the speciesIndex
     speciesIndex = getSpeciesIndex ( bm, strPtr );
-
     if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        if ( speciesIndex == -1 )
-            quit ( "DISCRDchangeFunction - species is not found %s - %s\n", strPtr, str );
-    }
+    	quit ( "DISCRDchangeFunction - species is not found %s - %s\n", strPtr, str );
+
     counter = 1;
     for ( i=0; i<bm->K_num_fisheries; i++ )
     {
@@ -1333,12 +1296,8 @@ void mFCchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 
     // Get the speciesIndex
     speciesIndex = getSpeciesIndex ( bm, strPtr );
-    if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        if ( speciesIndex == -1 )
-            quit ( "mFCchangeFunction - species is not found %s - %s\n", strPtr, str );
-    }
+	if ( speciesIndex == -1 )
+		quit ( "mFCchangeFunction - species is not found %s - %s\n", strPtr, str );
 
     counter = 1;
     for ( i=0; i<bm->K_num_fisheries; i++ )
@@ -1414,14 +1373,10 @@ void FFCDRFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
 
     // Get the speciesIndex
     speciesIndex = getSpeciesIndex ( bm, strPtr );
-    counter = bm->K_num_cohorts;
-    if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        counter = K_num_invageclass;
-        if ( speciesIndex == -1 )
-            quit ( "FFCDRFunction - species is not found %s - %s\n", strPtr, str );
-    }
+	if ( speciesIndex == -1 )
+		quit ( "FFCDRFunction - species is not found %s - %s\n", strPtr, str );
+
+    counter = FunctGroupArray[speciesIndex].numCohorts;
 
     readArray ( &values, counter, valueStr, fp, proportion_check, str );
 
@@ -1488,11 +1443,7 @@ void sp_basketFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     // Get the speciesIndex
     speciesIndex = getSpeciesIndex ( bm, strPtr );
     if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        if ( speciesIndex == -1 )
-            quit ( "sp_basketFunction - species is not found %s - %s\n", strPtr, str );
-    }
+    	quit ( "sp_basketFunction - species is not found %s - %s\n", strPtr, str );
 
     counter = ( int ) ( FunctGroupArray[speciesIndex].speciesParams[basket_size_id] );
     readArray ( &values, counter, valueStr, fp, integer_check, str );
@@ -1547,11 +1498,7 @@ void selectivityFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp 
 
     speciesIndex = getSpeciesIndex ( bm, strPtr );
     if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        if ( speciesIndex == -1 )
-            quit ( "selectivityFunction - species is not found %s\n", strPtr );
-    }
+    	quit ( "selectivityFunction - species is not found %s\n", strPtr );
 
     readArray ( &values, bm->K_num_fisheries, valueStr, fp, checkType, str );
     for ( i=0; i < bm->K_num_fisheries; i++ )
@@ -1823,11 +1770,8 @@ void TACchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     speciesIndex = getSpeciesIndex ( bm, strPtr );
 
     if ( speciesIndex == -1 )
-    {
-        speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-        if ( speciesIndex == -1 )
-            quit ( "RegTACFunction - species is not found %s\n", strPtr );
-    }
+    	quit ( "RegTACFunction - species is not found %s\n", strPtr );
+
     counter = 1;
     for ( i=0; i<bm->K_num_fisheries; i++ )
     {
@@ -1864,11 +1808,7 @@ void FCcocatchFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
         speciesIndex = getSpeciesIndex ( bm, strPtr );
 
         if ( speciesIndex == -1 )
-        {
-            speciesIndex = getGuildSpeciesIndex ( bm, strPtr );
-            if ( speciesIndex == -1 )
-                quit ( "FCcocatchFunction - species is not found %s\n", strPtr );
-        }
+        	quit ( "FCcocatchFunction - species is not found %s\n", strPtr );
 
         readArray ( &values, bm->K_num_impacted_sp, valueStr, fp, no_checking, str );
         for ( i=0; i < bm->K_num_impacted_sp; i++ )

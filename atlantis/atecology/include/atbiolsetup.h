@@ -36,6 +36,10 @@
  *			    26/10/2004 Added FBP, FVB, SP, FDE, FDF, SHR, SSK, REP, WDG parameters.
  *				    Also removed juvCEP as now handled explicitly via cephalopod
  *					aging and migration
+ *
+ *				16-06-2009 Bec Gorton
+ *				Removed the distribINVERT_VERTICAL array - its no longer used. All the invert values are stored
+ *				in the same array as the vertebrates.
  */
 
 
@@ -64,7 +68,7 @@ FPTYPE ****distrib_VERTICAL;
 FPTYPE	*****boxVERTpopratio = 0, ****distribVERT_VERTICAL = 0, ****currentden = 0,
 	****Migration = 0, ****MigIOBox = 0, ****MigrateIO = 0, ****AGEnewden = 0, ****newden = 0,
 	***init_stock_struct_prop = 0, ***AGE_stock_struct_prop = 0,
-	***recVERTpopratio = 0,  ***VERTinfo = 0, ***shiftVERT = 0, ***distribINVERT_VERTICAL = 0,
+	***recVERTpopratio = 0,  ***VERTinfo = 0, ***shiftVERT = 0,
 	***initVERTinfo = 0, ***prop_mig = 0,***num_recruits = 0, ***num_recruits_old = 0, ***KMIGa_i = 0,
 	***BEDchange = 0, ***Vchange = 0, ***pSTOCK = 0,
 	**sumSTOCK = 0, **Tchange = 0, **roc = 0, **spSTOCKprop = 0, **recSTOCK = 0, **tot_yoy = 0,

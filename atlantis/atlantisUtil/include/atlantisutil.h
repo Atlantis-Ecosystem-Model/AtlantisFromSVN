@@ -49,6 +49,10 @@
  *
  *	10-06-2009 Bec Gorton
  *	Added the SEAGRASS invertebrate group.
+ *
+ *	16-06-2009 Bec Gorton
+ *	Added a flag to the FunctGroupArray that is used to indicate if the group eats detritis. This is used in the atecology code
+ *	in the reminNet calculations.
  */
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
@@ -388,6 +392,7 @@ typedef struct {
 	int isOncePerDt;					/**< True if this functional group is only executed once per time step */
 	int isWCActiveOnly;					/**< True if a phytoplankton group - so mortality in watercolumn not stored in diagnostics (as typically annoyed) */
 	int isDetritus;						/**< true if the group is either DR. DL or DC*/
+	int isDetritusEater;				/**< true if the group eats DR or DL*/
     int isNitrogenDependant;    		/**< If True then nitrogen is traced for this group */
     int isSiliconDependant;            /**< If True then silicon is traced for this group */
 	FPTYPE secondNutrient;

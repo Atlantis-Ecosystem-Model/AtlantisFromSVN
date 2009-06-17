@@ -99,12 +99,17 @@ typedef struct
 
 	FPTYPE	***DebugInfo;	/**< Array to store debug variable term values */
 	FPTYPE  ***DebugFluxInfo; /**< Array to store debug flux values */
-    
+
     /* Nitrification values */
     FPTYPE Remin;
     FPTYPE Nitrification;
     FPTYPE DONremin;
     FPTYPE Denitrification;
+
+
+    FPTYPE sDLscale, sDRscale, sDCscale;
+    FPTYPE DLscale, DRscale, DCscale;
+
 
 } atEcologyStructure;
 

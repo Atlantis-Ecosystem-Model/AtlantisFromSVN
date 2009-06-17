@@ -323,13 +323,10 @@ void QuotaAllocFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
 	strPtr = strchr(speciesStr, '_');
 	*strPtr = '\0';
-	speciesIndex = getGuildSpeciesIndex(bm, speciesStr);
+	speciesIndex = getSpeciesIndex(bm, speciesStr);
 	if(speciesIndex == -1)
-	{
-		speciesIndex = getSpeciesIndex(bm, speciesStr);
-		if(speciesIndex == -1)
-			quit("QuotaAllocFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
-	}
+		quit("QuotaAllocFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
+
 
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
 	for(i=0; i < bm->K_num_fisheries; i++)
@@ -359,12 +356,10 @@ void salePriceFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	strPtr = strstr(tempStr, "saleprice");
 	*strPtr = '\0';
 
-	speciesIndex = getGuildSpeciesIndex(bm, tempStr);
+	speciesIndex = getSpeciesIndex(bm, tempStr);
 	if(speciesIndex == -1)
 	{
-		speciesIndex = getSpeciesIndex(bm, tempStr);
-		if(speciesIndex == -1)
-			quit("salePriceFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
+		quit("salePriceFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
 	}
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
 
@@ -417,15 +412,12 @@ void BlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	strPtr = strchr(speciesStr, '_');
 	*strPtr = '\0';
 
-	speciesIndex = getGuildSpeciesIndex(bm, speciesStr);
+	speciesIndex = getSpeciesIndex(bm, speciesStr);
 	if(speciesIndex == -1)
 	{
-		speciesIndex = getSpeciesIndex(bm, speciesStr);
-		if(speciesIndex == -1)
-		{
-			quit("BlackBookFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
-		}
+		quit("BlackBookFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 	}
+
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
 	for(i=0; i < bm->K_num_fisheries; i++)
 		bm->BlackBook[i][index][speciesIndex][monthIndex][hist_id] = values[i];

@@ -233,7 +233,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"K_num_reg",&bm->K_num_reg);
 	readkeyprm_i(fp,"K_num_markets",&bm->K_num_markets);
 	readkeyprm_i(fp,"K_num_catchqueue",&bm->K_num_catchqueue);
-	
+
 	dt_scale = (int)(floor((86400/bm->dt)+0.5));
 	bm->K_num_catchqueue *= dt_scale;
 	if(bm->K_num_catchqueue < 1)
@@ -256,22 +256,22 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	/* In case of emergencies (such as emocc) have vertebrate density scalar
 	to bring values in cdf up to actual values intended */
 
-	bm->init_scalar = (FPTYPE *)alloc1d(bm->K_num_vert_sp);
-	init_scalari = (FPTYPE *)alloc1d(bm->K_num_vert_sp);
+	bm->init_scalar = (FPTYPE *)alloc1d(bm->K_num_tot_sp);
+	//init_scalari = (FPTYPE *)alloc1d(bm->K_num_tot_sp);
 
 	readkeyprm_i(fp,"flagscaleinit",&bm->flagscaleinit);
 	if(bm->flagscaleinit){
-		counter = bm->K_num_vert_sp;
-		readkeyprm_darray_checked(fp, no_checking, init_scalars, &init_scalari, &counter, bm->K_num_vert_sp);
+		counter = bm->K_num_tot_sp;
+		readkeyprm_darray_checked(fp, no_checking, init_scalars, &bm->init_scalar, &counter, bm->K_num_tot_sp);
 
-		/* Allocate values to the scalar array */
-		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			bm->init_scalar[sp] = init_scalari[sp];
-		}
+//		/* Allocate values to the scalar array */
+//		for(sp=0; sp<bm->K_num_vert_sp; sp++){
+//			bm->init_scalar[sp] = init_scalari[sp];
+//		}
 	}
 
 	/* Free local vectors */
-	free1d(init_scalari);
+	//free1d(init_scalari);
 
     /* Close the file */
     fclose(fp);
