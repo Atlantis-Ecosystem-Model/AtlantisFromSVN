@@ -93,7 +93,7 @@ void dz_from_volume(MSEBoxModel *bm)
 void nz_from_nomdz(MSEBoxModel *bm)
 {
     int b = 0;
-    FPTYPE totdz, totnomdz;
+    FPTYPE totdz = 0, totnomdz = 0;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -114,6 +114,9 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		bp->nz = k;
 
 		/* Check whether sum of dz > maxwcbotz */
+		totdz = 0.0;
+		totnomdz = 0.0;
+
 		for(k=0; k<bp->nz; k++){
 			totdz += bp->dz[k];
 			totnomdz += bm->nom_dz[b][k];
