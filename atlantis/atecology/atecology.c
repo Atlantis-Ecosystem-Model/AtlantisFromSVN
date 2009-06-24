@@ -601,7 +601,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 			InitInvertProperties(bm, guild);
 		}
 	}
-
+	
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type == WC && (FunctGroupArray[guild].invert_type == PHYTOBEN
 				|| FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
@@ -611,12 +611,12 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 				FunctGroupArray[guild].invertProps->SP_IRR = bm->atEcologyModule->localTracer[FunctGroupArray[guild].invertProps->Light_Adaptn_TracerID];
 			else
 				FunctGroupArray[guild].invertProps->SP_IRR = 0;
-
 		}
 	}
 
 	/**
 	 Construct PREYinfo vector (for use in Eat()
+
 
 	 The PreyInfo array stores the biomass of each prey group.
 	 **/
@@ -1070,6 +1070,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 
 			 All weights converted from mg N to t.
 			 */
+
 
 			/* Store catch - FIX Need to do this generically and dump the hardwired version of reporting done here
 			 (so can dump all the CEPmidwc_id etc as only used here now) */
@@ -2086,6 +2087,8 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 
 		}
 
+
+
 		if (((verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt
 				>= bm->checkstart && bm->dayt < bm->checkstop))) {
 			/* List all figures */
@@ -2099,6 +2102,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 			}
 		}
 	}
+
 
 	if (!(_finite(bm->atEcologyModule->tracerFlux[NH3_i]))) {
 		/* Check diagnostic terms */
@@ -2155,7 +2159,9 @@ void SedimentBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE dts
 
 	FPTYPE flux_correct = 0, DivHere = 0;
 
+
 	int guild = 0, flag_sp = 0, fished_chrt = 0, index = 0;
+
 
 	int max_flux_id = -1;
 	int flux_model_id = -1;
@@ -2357,6 +2363,7 @@ void SedimentBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE dts
 				ReminNet += FunctGroupArray[guild].processProps[0].releaseNH;
 			ReminNet -= FunctGroupArray[guild].invertProps->uptakeNH;
 		}
+
 	}
 
 	ReminNet = max(ReminNet, 0.0 );
@@ -2501,6 +2508,7 @@ void SedimentBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE dts
 	bm->atEcologyModule->diagFlux[Recyc_N_i] += ReminNet;
 	bm->atEcologyModule->sedFlux[Denitrification_i] = bm->atEcologyModule->Denitrification;
 	bm->atEcologyModule->sedFlux[Nitrification_i] = bm->atEcologyModule->Nitrification;
+
 
 	/* Update mortality estimates for sediment invertebrates */
 	for (guild = bm->K_num_tot_sp; guild < bm->K_num_tot_sp; guild++) {
@@ -3073,6 +3081,8 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 					}
 					for (hab = wc_id; hab <= epi_id; hab++)
 						bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] += FunctGroupArray[guild].processProps[0].preyEaten[hab];
+
+
 				}
 			}
 			break;
@@ -3093,6 +3103,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 	 * Labile detritis in the water column and sediment.
 	 **/
 	LabileDetritusROC(bm, llogfp, EPIFAUNA);
+
 
 	/**
 	 Refractory Detritus in the water column
