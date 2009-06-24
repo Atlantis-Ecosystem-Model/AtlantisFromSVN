@@ -3113,7 +3113,7 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 												fprintf(llogfp,"%s dist: %e vs rad: %e\n", FunctGroupArray[sp].groupCode, dist, FunctGroupArray[sp].speciesParams[homerangerad_id]);
 
 												if(dist < FunctGroupArray[sp].speciesParams[homerangerad_id]){
-								/* Check if in appropriate depth range */
+													/* Check if in appropriate depth range */
 
 													fprintf(llogfp,"botz: %e vs mindepth: %e, maxdepth: %e\n", -1.0*bm->boxes[chkbox].botz, FunctGroupArray[sp].speciesParams[mindepth_id], FunctGroupArray[sp].speciesParams[maxdepth_id]);
 
