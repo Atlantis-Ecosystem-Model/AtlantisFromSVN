@@ -55,6 +55,10 @@
  *
  *			10-06-2009 Bec Gorton
  *			Added the SEAGRASS invertebrate type.
+ *
+ *			24-06-2009 Bec Gorton
+ *			Changed the size of the FunctGroupArray to bm->K_tot_num_sp + 1
+ *			to allow for DIN.
 
 ***************************************************************************/
 /*  Open library routines */
@@ -145,9 +149,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
     int guild;
     int eatIndex= 0;
 
-
 	printf("fileName = %s\n", fileName);
-	FunctGroupArray = (FunctionalGroupStruct *)malloc(sizeof(FunctionalGroupStruct) * bm->K_num_tot_sp);
+	FunctGroupArray = (FunctionalGroupStruct *)malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
 	groupEatOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	groupMovementOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	wcOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
@@ -175,7 +178,6 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 
 	if(count != numExpectedTokens){
 		quit("\n\nERROR: The functionalGroup input file does not have the correct number of columns %d it has %d columns\n\n", numExpectedTokens, count);
-
 	}
 
     while ( fgets ( buf, buflen, inputFP ) != NULL )
@@ -463,6 +465,9 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
        }
 	}
 	fclose(inputFP);
+
+	/* Add the DIN groupCode */
+	strcpy(FunctGroupArray[bm->K_num_tot_sp].groupCode, "DIN");
 
 	eatIndex = bm->K_num_vert_sp;
 	groupMovementOrder[eatIndex++] = PLguild_id;
