@@ -116,7 +116,7 @@ void InitialiseVertebrateSpawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, i
 
 	if(bm->debug == debug_recruit){
 		fprintf(llogfp,"%s StartDay: %d, SpawnNow: %d, RecTime: %d, VarTime: %d\n",
-			bm->spNAME[sp], StartDay[sp], Spawn_Now[sp], Recruit_Time_sp, VarTime2);
+			FunctGroupArray[sp].groupCode, StartDay[sp], Spawn_Now[sp], Recruit_Time_sp, VarTime2);
 	}
 
 	if( StartDay[sp] < Spawn_Now[sp] )
@@ -138,7 +138,7 @@ void InitialiseVertebrateSpawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, i
 
 	if(bm->debug == debug_recruit){
 		fprintf(llogfp,"%s EndDay: %d, StartDay: %d, RecPeriod: %d\n",
-			bm->spNAME[sp], EndDay[sp], StartDay[sp], Recruit_Period_sp);
+			FunctGroupArray[sp].groupCode, EndDay[sp], StartDay[sp], Recruit_Period_sp);
 	}
 
 	if( EndDay[sp] > 364 ){
@@ -271,7 +271,7 @@ void InitialiseVertebrateSpawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, i
 
 					if(do_debug && (sp == bm->which_check)){
 						fprintf(llogfp,"%s, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e (old: %e), KDENR: %e, adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e\n",
-							bm->spNAME[sp], i, j, num_recruits_old[i][j][sp], bm->spNAME[sp], stock_id, VERTembryo[sp][stock_id], VERTembryoOld[sp][stock_id], KDENR[sp][stock_id], adults_spawning[stock_id], vertdistrib, i, bm->spNAME[sp], bm->recruit_hdistrib[i][sp]);
+							FunctGroupArray[sp].groupCode, i, j, num_recruits_old[i][j][sp], FunctGroupArray[sp].groupCode, stock_id, VERTembryo[sp][stock_id], VERTembryoOld[sp][stock_id], KDENR[sp][stock_id], adults_spawning[stock_id], vertdistrib, i, FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[i][sp]);
 					}
 
 				}
@@ -316,17 +316,17 @@ void InitialiseVertebrateSpawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, i
 	/* Check dates sensible */
 	if((Age_Now[sp] > 364) || (StartDay[sp] > 364) || (StartDayOld[sp] > 364) || (EndDay[sp] > 364) || (EndDayOld[sp] > 364)){
 		fprintf(llogfp,"%s Spawn_Now: %d, StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d\n",
-			bm->spNAME[sp], Spawn_Now[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp], WrapOld[sp]);
-		quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details\n", bm->spNAME[sp]);
+			FunctGroupArray[sp].groupCode, Spawn_Now[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp], WrapOld[sp]);
+		quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details\n", FunctGroupArray[sp].groupCode);
 	}
 
 	/* Calibration helper messages */
 	if(do_debug && (bm->which_check == sp)){
 		fprintf(llogfp,"%s StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d\n",
-			bm->spNAME[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp], WrapOld[sp]);
+			FunctGroupArray[sp].groupCode, StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp], WrapOld[sp]);
 		for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
 			fprintf(llogfp,"%s stock: %d VERTembryo: %e VERTembryoOld: %e\n",
-				bm->spNAME[sp], stock_id, VERTembryo[sp][stock_id], VERTembryoOld[sp][stock_id]);
+				FunctGroupArray[sp].groupCode, stock_id, VERTembryo[sp][stock_id], VERTembryoOld[sp][stock_id]);
 		}
 	}
 
@@ -351,7 +351,7 @@ void InitialiseVertebrateSpawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, i
 			Wrap[sp] = initDATES[sp][wrapon_id];
 
 			fprintf(llogfp,"Time: %e, %s had recruitdate etc reset as had wrapping mismatch (not a problem just for info sake)\n",
-				bm->dayt, bm->spNAME[sp]);
+				bm->dayt, FunctGroupArray[sp].groupCode);
 			fprintf(llogfp,"Now AgeDate: %d, SpawnDate: %d, RecruitDate:%d, EndDate: %d, (Wrap: %d, WrapOld: %d) RecruitPeriod: %d\n",
 					Age_Now[sp], Spawn_Now[sp], StartDay[sp], EndDay[sp], Wrap[sp], WrapOld[sp], RecruitPeriod[sp]);
 		}
@@ -359,7 +359,7 @@ void InitialiseVertebrateSpawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, i
 
 	/* Final check on consistency */
 	if(Wrap[sp] != WrapOld[sp])
-		quit("Time: %e, %s had wrap mismatch even after reallocation\n", bm->dayt, bm->spNAME[sp]);
+		quit("Time: %e, %s had wrap mismatch even after reallocation\n", bm->dayt, FunctGroupArray[sp].groupCode);
 
 }
 
@@ -421,7 +421,7 @@ void CalculateMigrationDates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, 
 	if((do_debug && (sp == bm->which_check)) ||
 			(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
 		fprintf(llogfp, "sp: %s-%d, MigrateAway%d: %d, MigrateBack%d: %d (migwindow%d: %d, VarTime3: %d, sp_Migrate%d_Time: %d, VarTime4: %d, sp_Migrate%d_Return: %d)\n",
-			bm->spNAME[sp], cohort, migrationID, MigrateAway[migrationID][cohort][sp],
+			FunctGroupArray[sp].groupCode, cohort, migrationID, MigrateAway[migrationID][cohort][sp],
 			migrationID, MigrateBack[migrationID][cohort][sp],
 			migrationID, mig_window, VarTime3,
 			migrationID, sp_Migrate_Time, VarTime4,
@@ -507,7 +507,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 						if(do_debug && (sp == bm->which_check)){
 								fprintf(llogfp, "%s-%d migrate_sp%d: %d, T%d: %d, R%d: %d, mig_length: %e\n",
-									bm->spNAME[sp], cohort, migrationID, sp_migrate, migrationID, sp_Migrate_Time, migrationID, sp_Migrate_Return, real_mig_length);
+									FunctGroupArray[sp].groupCode, cohort, migrationID, sp_migrate, migrationID, sp_Migrate_Time, migrationID, sp_Migrate_Return, real_mig_length);
 							}
 
 						/* If assuming migrants just emerge into the model domain at the correct size */
@@ -519,7 +519,7 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 								/*
 								if(do_debug && (sp == bm->which_check)){
 									fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
-										bm->spNAME[sp], b, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id]);
+										FunctGroupArray[sp].groupCode, b, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id]);
 								}
 								*/
 							}

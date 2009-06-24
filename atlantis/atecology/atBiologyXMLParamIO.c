@@ -63,7 +63,6 @@ Added the SEAGRASS invertebrate type.
 char *dayStrings[] = { "night", "day" };
 char *cohortString[] = { "juv", "adult" };
 
-void setupParamStrings(void);
 void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc);
 void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
 void readCohortSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc);

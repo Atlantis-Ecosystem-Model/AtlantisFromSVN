@@ -20,8 +20,6 @@
 #include <libxml/xpath.h>
 
 
-TagParamStruct *EcologyParamStructArray;
-
 typedef struct
 {
     char        tag[100];        // The tag to insert

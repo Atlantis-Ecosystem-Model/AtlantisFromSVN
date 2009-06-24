@@ -259,7 +259,6 @@ extern FPTYPE   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
 */
 
 /* For setup */
-FPTYPE  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, char *valueName);
 int     readModelBioParameter(MSEBoxModel *bm, char *filename);
 //int		trIndex(TracerInfo *tinfo, int n, char* name);
 
@@ -418,6 +417,7 @@ FILE * initYOYFile(MSEBoxModel *bm);
 FILE * initSSBFile(MSEBoxModel *bm);
 
 
+void calculateBoxBiomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops);
 void allocateEcologyStruct(MSEBoxModel *bm);
 void freeEcologyStruct(MSEBoxModel *bm);
 

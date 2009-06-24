@@ -352,7 +352,7 @@ void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
 
 		for(i=0; i<bm->K_num_tot_sp; i++){
 			fprintf(llogfp,"%s%s_wcFluxNH: %e\n",
-				location, bm->spNAME[i], bm->atEcologyModule->DebugInfo[i][level_id][DiagnostNH_id]);
+				location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostNH_id]);
 		}
 		fprintf(llogfp,"%sRemin_wcFluxNH: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostNH_id]);
 
@@ -361,7 +361,7 @@ void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
 
 		for(i=0; i<bm->K_num_tot_sp; i++){
 			fprintf(llogfp,"%s%s_sedFluxNH: %e\n",
-				location, bm->spNAME[i], bm->atEcologyModule->DebugInfo[i][level_id][DiagnostNHsed_id]);
+				location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostNHsed_id]);
 		}
 		fprintf(llogfp,"%sRemin_sedFluxNH: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostNHsed_id]);
 
@@ -373,7 +373,7 @@ void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
 			bm->dayt, bm->current_box, bm->current_layer, location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp+1][level_id][DiagnostDL_id], it_count);
 		for(i=0; i<bm->K_num_tot_sp; i++){
 			fprintf(llogfp,"%s%s_wcFluxDL: %e\n",
-				location, bm->spNAME[i], bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDL_id]);
+				location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDL_id]);
 		}
 		fprintf(llogfp,"%sRemin_wcFluxDL: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDL_id]);
 
@@ -381,7 +381,7 @@ void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
 			bm->dayt, bm->current_box, bm->current_layer, location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp+1][level_id][DiagnostDLsed_id], it_count);
 		for(i=0; i<bm->K_num_tot_sp; i++){
 			fprintf(llogfp,"%s%s_sedFluxDL: %e\n",
-				location, bm->spNAME[i], bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDLsed_id]);
+				location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDLsed_id]);
 		}
 		fprintf(llogfp,"%sRemin_sedFluxDL: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDLsed_id]);
 
@@ -393,7 +393,7 @@ void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
 			bm->dayt, bm->current_box, bm->current_layer, location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp+1][level_id][DiagnostDR_id], it_count);
 		for(i=0; i<bm->K_num_tot_sp; i++){
 			fprintf(llogfp,"%s%s_wcFluxDR: %e\n",
-				location, bm->spNAME[i], bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDR_id]);
+				location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDR_id]);
 		}
 		fprintf(llogfp,"%sRemin_wcFluxDR: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDR_id]);
 
@@ -401,7 +401,7 @@ void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
 			bm->dayt, bm->current_box, bm->current_layer, location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp+1][level_id][DiagnostDRsed_id], it_count);
 		for(i=0; i<bm->K_num_tot_sp; i++){
 			fprintf(llogfp,"%s%s_sedFluxDR: %e\n",
-				location, bm->spNAME[i], bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDRsed_id]);
+				location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDRsed_id]);
 		}
 		fprintf(llogfp,"%sRemin_sedFluxDR: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDRsed_id]);
 	}
@@ -450,11 +450,11 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 					case AGE_STRUCTURED_BIOMASS:
 
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-							fprintf(llogfp,"%s-%d (%s-%d) N flux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
+							fprintf(llogfp,"%s-%d (%s-%d) N flux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
  						}
 						break;
 					case BIOMASS:
-						fprintf(llogfp,"%s (%s) N flux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
+						fprintf(llogfp,"%s (%s) N flux: %.20e\n",  FunctGroupArray[fgIndex].fullName, FunctGroupArray[fgIndex].groupCode, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 						break;
 				}
 			}
@@ -489,12 +489,12 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 						break;
 					case AGE_STRUCTURED_BIOMASS:
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-							fprintf(llogfp,"sed%s-%d (%s-%d) N sedflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
+							fprintf(llogfp,"sed%s-%d (%s-%d) N sedflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n, bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
  						}
 						printf(llogfp,"WARNING: Could be any of the %d cohorts doing this\n",FunctGroupArray[fgIndex].numCohorts);
 						break;
 					case BIOMASS:
-						fprintf(llogfp,"sed%s (%s) N sedflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
+						fprintf(llogfp,"sed%s (%s) N sedflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, FunctGroupArray[fgIndex].groupCode, bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 						break;
 				}
 			}
@@ -545,13 +545,13 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 						break;
 					case AGE_STRUCTURED_BIOMASS:
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-							fprintf(llogfp,"%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
+							fprintf(llogfp,"%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
  						}
 
 						break;
 					case BIOMASS:
 
-						fprintf(llogfp,"%s (%s) N epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
+						fprintf(llogfp,"%s (%s) N epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, FunctGroupArray[fgIndex].groupCode, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 						break;
 				}
 			} else if(FunctGroupArray[fgIndex].habitatCoeffs[SED] > 0){
@@ -561,13 +561,13 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 						break;
 					case AGE_STRUCTURED_BIOMASS:
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-							fprintf(llogfp,"sed%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
+							fprintf(llogfp,"sed%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n, bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
  						}
 
 						break;
 					case BIOMASS:
 
-						fprintf(llogfp,"sed%s (%s) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
+						fprintf(llogfp,"sed%s (%s) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, FunctGroupArray[fgIndex].groupCode, bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 						break;
 				}
 			} else if(FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0){
@@ -578,11 +578,11 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 						break;
 					case AGE_STRUCTURED_BIOMASS:
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
-							fprintf(llogfp,"sed%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, bm->spNAME[fgIndex], n, bm->atEcologyModule->epiFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
+							fprintf(llogfp,"sed%s-%d (%s-%d) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n, bm->atEcologyModule->epiFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
  						}
 						break;
 					case BIOMASS:
-						fprintf(llogfp,"sed%s (%s) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, bm->spNAME[fgIndex], bm->atEcologyModule->epiFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
+						fprintf(llogfp,"sed%s (%s) N epiflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, FunctGroupArray[fgIndex].groupCode, bm->atEcologyModule->epiFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 						break;
 				}
 			}

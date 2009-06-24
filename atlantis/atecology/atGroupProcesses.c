@@ -563,7 +563,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 		feed_while_spawn = (int)(FunctGroupArray[guild].speciesParams[feed_while_spawn_id]);
 
 		/* Getting rid of this results in a huge change to output - worried this is a big bug in the original code.
-		 * Turning this on effectively add the grazeLive values twice - the are added once in
+		 * Turning this on effectively add the grazeLive values twice - the are added once in vertebrate activities.
 		 *
 		 * */
 		if(guild == PWNguild_id && cohort == adult_id && processType != EPIFAUNA)
@@ -571,7 +571,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 	}
     if((int)(FunctGroupArray[guild].speciesParams[flag_id]) == TRUE  && (int)(FunctGroupArray[guild].speciesParams[active_id]) == TRUE){
         if( (int)(FunctGroupArray[guild].speciesParams[predcase_id]) == 3 )
-            quit("Invalid predcase for %s\n", bm->spNAME[guild]);
+            quit("Invalid predcase for %s\n", FunctGroupArray[guild].groupCode);
 
 
         if( FunctGroupArray[guild].invertProps->flagLim)
@@ -787,7 +787,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, i
 			case WC:
 				predcase_sp = (int)(FunctGroupArray[guild].speciesParams[predcase_id]);
 				if( predcase_sp == 3 )
-					quit("Invalid predcase for %s\n", bm->spNAME[guild]);
+					quit("Invalid predcase for %s\n", FunctGroupArray[guild].groupCode);
 
 				NH = tracerArray[NH3_i];
 				NO = tracerArray[NO3_i];
@@ -1144,7 +1144,7 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int 
         && current_depth >= FunctGroupArray[guild].speciesParams[max_depth_id])){
 
 		if( predcase_sp == 3 )
-			quit("Invalid predcase for %s\n", bm->spNAME[guild]);
+			quit("Invalid predcase for %s\n", FunctGroupArray[guild].groupCode);
 
 		biomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
 		eatBiomass = biomass;
@@ -1346,7 +1346,7 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 
 
 		if( predcase_sp == 3 )
-			quit("Invalid predcase for %s\n", bm->spNAME[guild]);
+			quit("Invalid predcase for %s\n", FunctGroupArray[guild].groupCode);
 
 		/* All other feeding regimes. The term (1. - BO / BOmax) is a crowding term to limit
 		the total population size that benthic deposit feeders can grow to, as they are

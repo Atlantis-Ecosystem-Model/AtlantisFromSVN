@@ -55,7 +55,7 @@ void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 		{
 			fprintf(fp, "%d %s %d %d %d %e\n",
 				speciesIndex,
-				bm->spNAME[speciesIndex],
+				FunctGroupArray[speciesIndex].groupCode,
 				param,
 				b,
 				adult_id,
@@ -64,7 +64,7 @@ void outputMigrateIOData(MSEBoxModel *bm, FILE *fp, int speciesIndex)
 
 			fprintf(fp, "%d %s %d %d %d %e\n",
 			speciesIndex,
-			bm->spNAME[speciesIndex],
+			FunctGroupArray[speciesIndex].groupCode,
 			param,
 			b,
 			juv_id,

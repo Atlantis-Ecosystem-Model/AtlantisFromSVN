@@ -531,7 +531,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt,  FILE *llogfp)
         Vertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, llogfp);
         Invertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, llogfp);
 
-        /* Transfer all values in DYlocal to the appropriate variables and
+        /* Transfer all values in bm->atEcologyModule->localTracer and bm->atEcologyModule->localSed to the appropriate variables and
 		reset pointers Y1 and Y2 to newwctr and newsed tr pointing to returned value space
 		(rest straight update stored values) */
 
@@ -1123,11 +1123,11 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 	/**
 	fprintf(llogfp,"Time: %e ", bm->dayt);
 	for(pred=0; pred<bm->K_num_tot_sp; pred++){
-		fprintf(llogfp,"%s ",bm->spNAME[pred]);
+		fprintf(llogfp,"%s ",FunctGroupArray[pred].groupCode);
 	}
 	fprintf(llogfp,"\n");
 	for(prey=0; prey<bm->K_num_tot_sp; prey++){
-		fprintf(llogfp,"%s ",bm->spNAME[prey]);
+		fprintf(llogfp,"%s ",FunctGroupArray[prey].groupCode);
 		for(pred=0; pred<bm->K_num_tot_sp; pred++){
 			fprintf(llogfp,"%e ", bm->calcMnumPerPred[prey][pred][expect_id]);
 		}
