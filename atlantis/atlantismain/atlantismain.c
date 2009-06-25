@@ -103,6 +103,11 @@
 #include <atecologyModule.h>
 #include <atComms.h>
 
+#ifdef _WIN32
+#include "atCLAMLink.h"
+
+#endif
+
 /****************************************************************************
 Main run routine
 
@@ -156,10 +161,17 @@ int main(int argc, char *argv[]) {
 //	getBiomass("PL", biomass, 100, 100);
 	//quit("");
 
-
 	//sayHello(0, NULL);
 	//sayEwEHello(Soapargc, Soapargv);
 	//quit("");
+
+
+
+
+	/* Again this is code used to link to the CLAM model - it should also always be commented out */
+	/*startCLAM(&bm, "clam.prm");
+	quit("");*/
+
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
 //    createTableOutput(&bm);
