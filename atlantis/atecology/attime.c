@@ -299,6 +299,7 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord)
 	/* Use the proj4 or sjwlib code to do the tranformation */
 	mpInverse(bm->projection, x_coord, y_coord, &lat, &lon);
 
+	//printf("x_coord = %e, y_coord = %e, lat - %e, lon = %e\n", x_coord, y_coord, lat, lon);
 
 	return lat;
 }
@@ -329,7 +330,7 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 		latitude = Projection_GetLatitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
 		//printf("latitude = %e\n", latitude);
 
-		D = 24.0 - (24.0/PI) * acos((sin(0.8333*3.1415926/180.0) + sin(latitude * PI/180.0)*sin(P))/cos(latitude*PI/180.0)*cos(P));
+		D = 24.0 - (24.0/PI) * acos((sin(0.8333*PI/180.0) + sin(latitude * PI/180.0)*sin(P))/cos(latitude*PI/180.0)*cos(P));
 		D_in_sec = D * 3600.0;
 
 		prop_day_light = D_in_sec / 86400.0;

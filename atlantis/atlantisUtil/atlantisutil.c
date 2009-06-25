@@ -69,6 +69,12 @@
 	Added support for rolling log files. The log file will be closed when it gets larger
 	than MAX_LOG_FILE_SIZE and a new one will be opened. The log file names are simply logD where D
 	starts at 1 and is incremented when a new log file is opened.
+
+
+	22-May-2009 Bec Gorton
+	Changed the ncopen calls to use sjw_ncopen. This function checks that the
+	netcdf file exits before calling ncopen which will crash if the file is not
+	found.
  *********************************************************************/
 
 #include <stdio.h>
@@ -315,19 +321,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Get Physiochemcial properties */
 	assignPhysioChem(bm, logfp);
 
-	/**
-	 *	Open the file to check that it exists.
-	 *	The netcdf library should return an error if the file
-	 *	does not exits but its spitting the dummy.
-	 *
-	 */
-	if ((fp = fopen(bm->ncIfname, "r")) == NULL) {
-		quit("setupMSEBoxModel: Can't open initial conditions netcdf file %s\n", bm->ncIfname);
-	}
-	fclose(fp);
-
 	/* Open input netCDF file */
-	fid = ncopen(bm->ncIfname, NC_NOWRITE);
+	fid = sjw_ncopen(bm->ncIfname,NC_NOWRITE);
 
 	/* Read the model geometry */
 	ncattget(fid, NC_GLOBAL, "geometry", bm->geomIfname);
@@ -424,7 +419,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	sprintf(bm->ncIDfsname, "%s", "fstatistic_blank.nc");
 	if (verbose > 1)
 		printf("Open %s\n", bm->ncIDfsname);
-	fid = ncopen(bm->ncIDfsname, NC_NOWRITE);
+
+	fid = sjw_ncopen(bm->ncIDfsname,NC_NOWRITE);
 
 	if (fid == -1) /* Check if blank diagnostics file present */
 		quit("Can't find fstatistic_blank.nc in run directory, please put a copy there and try again\n");
@@ -457,7 +453,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Open the general tracer output file */
 	printf("Create general output file\n");
 	ncopts = 0;
-	fid = ncopen(bm->ncOfname, NC_WRITE);
+	fid = sjw_ncopen(bm->ncOfname,NC_WRITE);
 	if (fid == -1) {
 		/* File doesn't exist so will have to create it later */
 	} else if (!bm->flagreusefile) {
@@ -471,7 +467,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 		/* Overall fisheries data */
 		ncopts = 0;
-		fid2 = ncopen(bm->ncOFishfname, NC_WRITE);
+		fid2 = sjw_ncopen(bm->ncOFishfname,NC_WRITE);
 		if (fid2 == -1) {
 			/* File doesn't exist so will have to create it later */
 		} else if (!bm->flagreusefile) {
@@ -481,7 +477,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 		/* Detailed fisheries output file */
 		ncopts = 0;
-		fid5 = ncopen(bm->ncODetFishfname, NC_WRITE);
+		fid5 = sjw_ncopen(bm->ncODetFishfname,NC_WRITE);
 		if (fid5 == -1) {
 			/* File doesn't exist so will have to create it later */
 		} else if (!bm->flagreusefile) {
@@ -493,7 +489,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Open the summary output file */
 	printf("Create summary output file\n");
 	ncopts = 0;
-	fid3 = ncopen(bm->ncOSumfname, NC_WRITE);
+	fid3 = sjw_ncopen(bm->ncOSumfname,NC_WRITE);
 	if (fid3 == -1) {
 		/* File doesn't exist so will have to create it later */
 	} else if (!bm->flagreusefile) {
@@ -504,7 +500,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Open the growth/consumption output file */
 	printf("Create growth and consumption output file\n");
 	ncopts = 0;
-	fid4 = ncopen(bm->ncOPCfname, NC_WRITE);
+	fid4 = sjw_ncopen(bm->ncOPCfname,NC_WRITE);
 	if (fid4 == -1) {
 		/* File doesn't exist so will have to create it later */
 	} else if (!bm->flagreusefile) {

@@ -96,6 +96,7 @@ int	    nc_varid(int cdfid, const char* name);
 int     ncvarfind(int fid, int nvdims, int *vdims, char *attr, char *attval, int *list);
 int     ncvarsize(int fid, int vid);
 void    ncvarread(int fid, char *name, int size, long *start, long *count, void *buf);
+int		sjw_ncopen(const char* name ,int mode);
 FPTYPE  decay_forward(FPTYPE c,FPTYPE k,FPTYPE dt);
 FPTYPE  decay_centered(FPTYPE c,FPTYPE k,FPTYPE dt);
 FPTYPE  decay_backward(FPTYPE c,FPTYPE k,FPTYPE dt);

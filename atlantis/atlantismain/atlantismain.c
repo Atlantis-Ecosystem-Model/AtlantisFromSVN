@@ -275,7 +275,7 @@ int main(int argc, char *argv[]) {
 
 		/* Print current time */
 		printf("t = %.10g, hd.t = %.10g, TofY: %d\n",bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
-		//if(verbose > 1)
+		if(verbose > 1)
 			fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n",bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
 
 		dtscale = bm.dt/86400.0; /* So that always output in daytime (so light has non-zero entry value) */

@@ -283,10 +283,7 @@ void getPreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuildID, int cohort
 				*living_prey_sq += (EATINGinfo[preyGuildID][habitat] * EATINGinfo[preyGuildID][habitat]);
 
 		}
-		//printf("labdet = %.20e\n", *labdet);
 	}
-//	if(predatorGuildID == 18 && cohort == 0 && preyGuildID == 59 && bm->current_box == 1 && bm->current_layer == 0)
-//		quit("");
 }
 
 /**************************************************************************//**

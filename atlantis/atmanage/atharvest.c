@@ -420,6 +420,9 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					do_debug = 1;
 				else
 					do_debug = 0;
+			} else if(do_debug_orig){
+				/* As must mean which fleet >= K_num_fisheries */
+				do_debug = 1;
 			}
 
 			/* Check for imposed catch and dependent discards */
@@ -478,7 +481,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				FCpressure =  bm->Effort[bm->current_box][nf] * vertdistrib;
 
 				/**/
-				if(do_debug){
+				if(do_debug && bm->newweek){
 					fprintf(llogfp,"guildcase: %s, nf: %s, Effort[%d][%s]: %e, FCpressure: %e, vertdistrib: %e, current_layer: %d\n",
 						bm->spNAME[guildcase], bm->fisheryNAME[nf], bm->current_box, bm->fisheryNAME[nf], bm->Effort[bm->current_box][nf], FCpressure, vertdistrib, bm->current_layer);
 				}
@@ -687,7 +690,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				FCpressure = FCpressure * sel;
 
 				/**/
-				if(do_debug){
+				if(do_debug && bm->newweek){
 					fprintf(llogfp,"guildcase: %s-%d, box%d FCpressure: %e, sel: %e, sel_curve: %d, sel[%s][%d]: %e\n",
 						bm->spNAME[guildcase], chrt, bm->current_box, FCpressure, sel, sel_curve, bm->fisheryNAME[nf], selcurve_id, bm->FISHERYprms[nf][selcurve_id]);
 				}
@@ -772,7 +775,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				FCpressure = FCpressure * q_pos_scale;
 
 				/**/
-				if(do_debug){
+				if(do_debug && bm->newweek){
 					fprintf(llogfp,"%s by %s in %d FCpressure: %e, fishery_dempel: %d, access_thru_wc: %d, k_mismatch: %e, q_pos_scale: %e\n",
 						bm->spNAME[sp], bm->fisheryNAME[nf], bm->current_box, FCpressure, fishery_dempel, access_thru_wc, k_mismatch, q_pos_scale);
 				}
@@ -810,7 +813,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				}
 
 				/**/
-				if(do_debug){
+				if(do_debug && bm->newweek){
 					fprintf(llogfp,"%s by %s in %d FCpressure: %e, fishery_dempel: %d, access_thru_wc: %d, k_mismatch: %e, q_pos_scale: %e\n",
 						bm->spNAME[sp], bm->fisheryNAME[nf], bm->current_box, FCpressure, fishery_dempel, access_thru_wc, k_mismatch, q_pos_scale);
 				}
@@ -860,7 +863,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				FCpressure *= swept_area / (FCvol + small_num);
 
 				/**/
-				if(do_debug){
+				if(do_debug && bm->newweek){
 					fprintf(llogfp,"guildcase: %s, by %s in box%d, q_pos_scale: %e, FCpressure: %e, q: %e, p_fished: %e, swept_area: %e\n",
 						bm->spNAME[guildcase], bm->fisheryNAME[nf], bm->current_box, q_pos_scale, FCpressure, q, p_fished, swept_area);
 				}
@@ -899,7 +902,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				/* Check if pressure is now zero, if it is skip to next fishery */
 
 				/**/
-				if(do_debug){
+				if(do_debug && bm->newweek){
 					fprintf(llogfp,"guildcase: %s, by %s in box%d FCpressure: %e, FCescape: %e, flagspescapement: %d\n",
 						bm->spNAME[guildcase], bm->fisheryNAME[nf], bm->current_box, FCpressure, FCescape, flagspescapement);
 				}
@@ -1616,7 +1619,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			}
 
 			/**/
-			if(do_debug || do_debug_dis){
+			if((do_debug || do_debug_dis) && bm->newweek){
 				fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC after carry-over: %e, SPtoFC: %e\n",
 					bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], loadDetFC, SPtoFC);
 			}
@@ -1629,7 +1632,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				loadDetFC = 1.0;
 
 			/**/
-			if(do_debug_dis){
+			if((do_debug || do_debug_dis) && bm->newweek){
 				fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC after high grading: %e\n",
 					bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], loadDetFC);
 			}
@@ -1643,7 +1646,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			}
 
 			/**/
-			if(do_debug_dis){
+			if((do_debug || do_debug_dis) && bm->newweek){
 				fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC after trip limits: %e (tripcatch: %e, catch_allowed: %e)\n",
 					bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], loadDetFC, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed]);
 			}
@@ -1716,7 +1719,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			**/
 
 			/**/
-			if((do_debug || do_debug_dis) || ((bm->debug == debug_econeffort) || (bm->debug == debug_econ)) ){
+			if(((do_debug || do_debug_dis) || ((bm->debug == debug_econeffort) || (bm->debug == debug_econ))) && bm->newweek){
 				fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n",
 					bm->dayt, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], bm->current_box, bm->current_layer, CatchSum[spcat][tscocatch_id], bm->TACamt[spcat][nf][now_id] * kg_2_mg / bm->X_CN, CatchSum[spcat][tscodiscard_id]);
 				fprintf(llogfp,"fishres: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e\n",
@@ -2679,26 +2682,26 @@ void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
                         if(FunctGroupArray[sp].isVertebrate == TRUE){
     						spcat = bm->SPtoCATid[sp];
     						for(n=0; n<bm->K_num_cohorts; n++){
-    
+
     							sn = FunctGroupArray[sp].structNTracers[n];
     							rn = FunctGroupArray[sp].resNTracers[n];
     							den = FunctGroupArray[sp].NumsTracers[n];
-    
-    
+
+
     							age_mat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
     							if(n < age_mat)
     								stage = 0;
     							else
     								stage = 1;
-    
+
     							spbiom = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
-    
+
     							/* Get catch per fishery */
     							sel = selectivity[sp][nf][stage];
     							q = bm->SP_FISHERYprms[sp][nf][q_id];
     							loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id];
     							spfishing = FCpressure * sel* q * spbiom * (1.0 - loadDetFC) * swept_area;
-    
+
     							bm->Catch[ij][spcat][nf][k] += spfishing * bm->cell_vol * bm->dt;
     							CatchSum[spcat][tscocatch_id] += spfishing * bm->cell_vol * bm->dt;
     						}

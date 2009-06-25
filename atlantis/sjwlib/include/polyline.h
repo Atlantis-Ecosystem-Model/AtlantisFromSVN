@@ -1,14 +1,14 @@
 /*********************************************************************
 
     File:           polyline.h
-    
+
     Created:        Mon Aug 24 13:53:08 EST 1992
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Include file for polyline data structures
-    
+
     Revisions:      none
 
     $Id$
@@ -67,3 +67,5 @@ long	joinsegments(polyline list[], long n, FPTYPE gap);
 void	plotpolyline(FILE *fp, polyline pl);
 void	despike(polyline *pl, FPTYPE tol);
 FPTYPE  polyarea(polyline pl);
+double  dist(dpoint p, dpoint q);
+int     polyclip(rect *clipWindow, polyline *pl, polyline ***outputList);

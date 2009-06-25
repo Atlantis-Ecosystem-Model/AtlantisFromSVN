@@ -11,41 +11,45 @@
  		Determines timing of annual events that will execute in main
 		biological code
 
-    Revisions: 	5/10/2005 Created from atannualbiology.c
+    Revisions:
 
-				12/10/2005 Corrected code to do with first round of wrapping
-				  of reproduction (recruits in the pipeline), particularly
-				  to do with those groups that have linear relationship
-				  between pupping and adult abundance
+    5/10/2005 Created from atannualbiology.c
 
-				24/2/2006 Rewrote vertebrate date determination in Annual_biology().
-				  Added flagrandom so could switch off random factors. Added
-				  initDATES and consistency checks to make sure don't have
-				  artificial recruitment failure due to Wrap, WrapOld value mismatch.
+	12/10/2005 Corrected code to do with first round of wrapping
+	  of reproduction (recruits in the pipeline), particularly
+	  to do with those groups that have linear relationship
+	  between pupping and adult abundance
 
-				3/4/2006 Moved handling of first year carry over recruits from
-					initBiology() to AnnualBiology()
+	24/2/2006 Rewrote vertebrate date determination in Annual_biology().
+	  Added flagrandom so could switch off random factors. Added
+	  initDATES and consistency checks to make sure don't have
+	  artificial recruitment failure due to Wrap, WrapOld value mismatch.
 
-				26-05-2008 Bec Gorton
-				Changed all references from bm->VERTind to the tracer arrays associated with
-				each functional group.
+	3/4/2006 Moved handling of first year carry over recruits from
+		initBiology() to AnnualBiology()
 
-                02-10-2008 Bec Gorton
-                   Removed references to jCEP and jPWN.
+	26-05-2008 Bec Gorton
+	Changed all references from bm->VERTind to the tracer arrays associated with
+	each functional group.
 
-				16-01-2009 Bec Gorton
-				Added code to check the flagrandom flag in the invertegrate
-				migration date code. Previously this was not checked and a random
-				value was always added.
+	02-10-2008 Bec Gorton
+	   Removed references to jCEP and jPWN.
 
-				03-04-2009 Bec Gorton
-				Fixed a bug in a fprintf statement in Annual_biology.
+	15/01/2009 Bec Gorton
+	Rewrote all code to loop over all the functional groups.
+	Created the InitialiseVertebrateSpawning and CalculateMigrationDates functions.
 
+	16-01-2009 Bec Gorton
+	Added code to check the flagrandom flag in the invertegrate
+	migration date code. Previously this was not checked and a random
+	value was always added.
 
-                15/01/2009 Bec Gorton
-                Rewrote all code to loop over all the functional groups.
-                Created the InitialiseVertebrateSpawning and CalculateMigrationDates functions.
+	03-04-2009 Bec Gorton
+	Fixed a bug in a fprintf statement in Annual_biology.
 
+	03-06-2009 Bec Gorton
+	Added a additional debugging option to the Annual_biology function. When
+	bm->debug == debug_prey_biology_process is true do_debug will be set to true.
 
 **************************************************************************/
 

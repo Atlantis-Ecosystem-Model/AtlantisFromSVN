@@ -20,6 +20,10 @@
 		03-02-2009 Bec Gorton
 		Changed the age structured biomass tracer output to show the adult and juv tracer values.
 
+		11-04-5009 Bec Gorton
+		Changed the printFlux code to use the PhysioChem tracer array to print
+		out the physic chem tracer information to the log file.
+
 ******************************************************************************/
 
 /*  Open library routines */

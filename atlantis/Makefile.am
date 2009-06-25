@@ -1,0 +1,11 @@
+AUTOMAKE_OPTIONS = foreign
+SUBDIRS = ConvertAtlantis atassess atecology ateconomic atFileConvert atlantisUtil atlink atmanage atphysics sjwlib atlantismain 
+
+ 
+INCLUDES = $(shell pkg-config --cflags libcsoap) \
+	-I$(top_srcdir)/atassess/include -I$(top_srcdir)/atecology/include \
+	-I$(top_srcdir)/ateconomic/include -I$(top_srcdir)/atlantisUtil/include -I$(top_srcdir)/atlantismain/include \
+	-I$(top_srcdir)/atmanage/include -I$(top_srcdir)/atphysics/include -I$(top_srcdir)/atFileConvert/include \
+	-I$(top_srcdir)/sjwlib/include -I$(top_srcdir)/atlink/include  -I. -I$(top_srcdir)/atlantismain
+
+

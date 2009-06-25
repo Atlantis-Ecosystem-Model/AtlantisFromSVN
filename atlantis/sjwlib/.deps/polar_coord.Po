@@ -1,0 +1,81 @@
+polar_coord.o: polar_coord.c /usr/include/math.h /usr/include/features.h \
+  /usr/include/sys/cdefs.h /usr/include/bits/wordsize.h \
+  /usr/include/gnu/stubs.h /usr/include/gnu/stubs-32.h \
+  /usr/include/bits/huge_val.h /usr/include/bits/mathdef.h \
+  /usr/include/bits/mathcalls.h /usr/include/stdio.h \
+  /usr/lib/gcc/i486-linux-gnu/4.3.3/include/stddef.h \
+  /usr/include/bits/types.h /usr/include/bits/typesizes.h \
+  /usr/include/libio.h /usr/include/_G_config.h /usr/include/wchar.h \
+  /usr/lib/gcc/i486-linux-gnu/4.3.3/include/stdarg.h \
+  /usr/include/bits/stdio_lim.h /usr/include/bits/sys_errlist.h \
+  ../sjwlib/include/sjwlib.h ../atlantisUtil/include/atlantisMem.h \
+  ../sjwlib/include/sjwalloc.h ../sjwlib/include/txt_param.h \
+  ../sjwlib/include/polyline.h ../sjwlib/include/colourtable.h \
+  ../sjwlib/include/mapproj.h ../sjwlib/include/datafile.h \
+  ../sjwlib/include/timeseries.h ../sjwlib/include/pointsourcesink.h \
+  ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
+  ../sjwlib/include/gridlib.h
+
+/usr/include/math.h:
+
+/usr/include/features.h:
+
+/usr/include/sys/cdefs.h:
+
+/usr/include/bits/wordsize.h:
+
+/usr/include/gnu/stubs.h:
+
+/usr/include/gnu/stubs-32.h:
+
+/usr/include/bits/huge_val.h:
+
+/usr/include/bits/mathdef.h:
+
+/usr/include/bits/mathcalls.h:
+
+/usr/include/stdio.h:
+
+/usr/lib/gcc/i486-linux-gnu/4.3.3/include/stddef.h:
+
+/usr/include/bits/types.h:
+
+/usr/include/bits/typesizes.h:
+
+/usr/include/libio.h:
+
+/usr/include/_G_config.h:
+
+/usr/include/wchar.h:
+
+/usr/lib/gcc/i486-linux-gnu/4.3.3/include/stdarg.h:
+
+/usr/include/bits/stdio_lim.h:
+
+/usr/include/bits/sys_errlist.h:
+
+../sjwlib/include/sjwlib.h:
+
+../atlantisUtil/include/atlantisMem.h:
+
+../sjwlib/include/sjwalloc.h:
+
+../sjwlib/include/txt_param.h:
+
+../sjwlib/include/polyline.h:
+
+../sjwlib/include/colourtable.h:
+
+../sjwlib/include/mapproj.h:
+
+../sjwlib/include/datafile.h:
+
+../sjwlib/include/timeseries.h:
+
+../sjwlib/include/pointsourcesink.h:
+
+../sjwlib/include/ptrack.h:
+
+../sjwlib/include/xytoij.h:
+
+../sjwlib/include/gridlib.h:

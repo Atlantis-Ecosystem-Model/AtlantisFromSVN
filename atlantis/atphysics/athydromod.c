@@ -27,6 +27,11 @@
 					to
 
 					void routine_name(int blah, FPTYPE blahblah)
+
+					22-May-2009 Bec Gorton
+					Changed the ncopen calls to use sjw_ncopen. This function checks that the
+					netcdf file exits before calling ncopen which will crash if the file is not
+					found.
 *********************************************************************/
 
 #include <stdio.h>
@@ -123,7 +128,7 @@ void get_hydro(MSEBoxModel *bm)
 		bm->hd.curfile = (bm->hd.curfile+1)%bm->hd.nfiles;
 		open_hydro(bm,bm->hd.fname[bm->hd.curfile]);
 		stepnum = bm->hd.nextrec;
-	
+
 	 }
 
 	/* Is the requested data already in the memory buffers? */
@@ -229,20 +234,8 @@ void open_hydro(MSEBoxModel *bm, char *name)
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE;
 
-	/**
-	 *	Open the file to check that it exists.
-	 *	The netcdf library should return an error if the file
-	 *	does not exits but its spitting the dummy.
-	 *
-	 */
-	if((fp = fopen(name, "r")) == NULL)
-	{
-		quit("open_hydro: Can't open hydrodynamic model input data file %s\n",name);
-	}
-	fclose(fp);
-
     /* Open the file */
-    if( (bm->hd.fid=ncopen(name,NC_NOWRITE)) < 0 )
+    if( (bm->hd.fid=sjw_ncopen(name,NC_NOWRITE)) < 0 )
 	   quit("open_hydro: Can't open hydrodynamic model input data file %s\n",name);
 
     /* Inquire about this file */
