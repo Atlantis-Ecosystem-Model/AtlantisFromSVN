@@ -1,0 +1,125 @@
+
+
+/*  Open library routines */
+/*  Open library routines */
+#include <stdio.h>
+#include <stdlib.h>
+#include <assert.h>
+#include <math.h>
+#include <sjwlib.h>
+#include <attime.h>
+#include <atlog.h>
+#include <atHarvest.h>
+#include <convertXML.h>
+#include "atHarvestParamIO.h"
+
+
+void setupFisheryPrmStrings(MSEBoxModel *bm);
+
+
+void initHarvest(MSEBoxModel *bm, FILE *llogfp){
+
+	char convertedXMLFileName[50];
+
+	setupFisheryPrmStrings(bm);
+
+	printf("bm->fishprmIfname = %s\n",bm->fishprmIfname);
+	/* Build the converted filename */
+	sprintf(convertedXMLFileName, "%s", bm->fishprmIfname);
+	*(strstr(convertedXMLFileName, ".prm")) = '\0';
+	strcat(convertedXMLFileName, ".xml");
+
+	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
+
+	/* Convert the input file to XML */
+	convertHarvestToXML(bm, bm->fishprmIfname, convertedXMLFileName);
+
+	readModelHarvestParameters(bm, convertedXMLFileName);
+
+}
+
+
+
+
+
+void setupFisheryPrmStrings(MSEBoxModel *bm)
+{
+	int i;
+
+
+	for(i = 0; i < tot_fisheries_prms; i++)
+	{
+		sprintf(bm->fisheryParamNAME[i], "%s", "");
+	}
+
+	sprintf(bm->fisheryParamNAME[flagdempelfishery_id], "%s", "_flagdempelfishery");
+	sprintf(bm->fisheryParamNAME[tStart_id], "%s", "_tStart");
+	sprintf(bm->fisheryParamNAME[tEnd_id], "%s", "_tEnd");
+	sprintf(bm->fisheryParamNAME[flageffortmodel_id], "%s", "_effortmodel");
+	sprintf(bm->fisheryParamNAME[flagexplore_id], "%s", "_explore");
+	sprintf(bm->fisheryParamNAME[flagdropEFF_id], "%s", "_effortdrop");
+	sprintf(bm->fisheryParamNAME[selcurve_id], "%s", "_selcurve");
+	sprintf(bm->fisheryParamNAME[flagmanage_id], "%s", "_flagmanage");
+	sprintf(bm->fisheryParamNAME[flagTACpartipcate_id], "%s", "flagTACparticipate_");
+
+	sprintf(bm->fisheryParamNAME[flagcap_id], "%s", "_flagcap");
+	sprintf(bm->fisheryParamNAME[flagseasonal_id], "%s", "_flagseasonal");
+	sprintf(bm->fisheryParamNAME[flagmpa_id], "%s", "_flagmpa");
+	sprintf(bm->fisheryParamNAME[flagchangeSEL_id], "%s", "_changeSEL");
+
+	sprintf(bm->fisheryParamNAME[flagchangeP_id], "%s", "_changeP");
+	sprintf(bm->fisheryParamNAME[flagchangeSWEPT_id], "%s", "_changeSWEPT");
+	sprintf(bm->fisheryParamNAME[flagchangeEFF_id], "%s", "_changeEFF");
+	sprintf(bm->fisheryParamNAME[flagchangeseason_id], "%s", "_changeseason");
+	sprintf(bm->fisheryParamNAME[TACchange_id], "%s", "_TACchange");
+	sprintf(bm->fisheryParamNAME[maxFCdepth_id], "%s", "_maxdepth");
+	sprintf(bm->fisheryParamNAME[sel_b_id], "%s", "sel_b");
+
+	sprintf(bm->fisheryParamNAME[sel_lsm_id], "%s", "sel_lsm");
+	sprintf(bm->fisheryParamNAME[sel_normsigma_id], "%s", "sel_normsigma");
+	sprintf(bm->fisheryParamNAME[sel_normlsm_id], "%s", "sel_normlsm");
+	sprintf(bm->fisheryParamNAME[sel_lognormlsm_id], "%s", "sel_lognormlsm");
+	sprintf(bm->fisheryParamNAME[sel_lognormsigma_id], "%s", "sel_lognormsigma");
+	sprintf(bm->fisheryParamNAME[sel_gammasigma_id], "%s", "sel_gammasigma");
+	sprintf(bm->fisheryParamNAME[sel_gammalsm_id], "%s", "sel_gammalsm");
+	sprintf(bm->fisheryParamNAME[sel_bisigma_id], "%s", "sel_bisigma");
+
+	sprintf(bm->fisheryParamNAME[sel_bilsm1_id], "%s", "sel_bilsm1");
+	sprintf(bm->fisheryParamNAME[sel_bilsm2_id], "%s", "sel_bilsm2");
+	sprintf(bm->fisheryParamNAME[swept_area_id], "%s", "_sweptarea");
+	sprintf(bm->fisheryParamNAME[maxsaleprice_id], "%s", "_maxsaleprice");
+	sprintf(bm->fisheryParamNAME[mEff_max_id], "%s", "_mEff_max");
+	sprintf(bm->fisheryParamNAME[mEff_a_id], "%s", "_mEff_a");
+	sprintf(bm->fisheryParamNAME[mEff_offset_id], "%s", "_mEff_offset");
+	sprintf(bm->fisheryParamNAME[mEff_testfish_id], "%s", "_mEff_testfish");
+
+	sprintf(bm->fisheryParamNAME[mEff_thresh_id], "%s", "_mEff_thresh");
+	sprintf(bm->fisheryParamNAME[mEff_thresh_top_id], "%s", "_mEff_thresh_top");
+	sprintf(bm->fisheryParamNAME[mEff_shift_id], "%s", "_mEff_shift");
+	sprintf(bm->fisheryParamNAME[mFCscale_id], "%s", "_mFCscale");
+	sprintf(bm->fisheryParamNAME[EffortLevel_id], "%s", "_Effort");
+	sprintf(bm->fisheryParamNAME[CPUE_effort_thresh_id], "%s", "CPUEthresh");
+	sprintf(bm->fisheryParamNAME[CPUE_effort_scale_id], "%s", "CPUEscale");
+	sprintf(bm->fisheryParamNAME[cap_id], "%s", "_cap");
+	sprintf(bm->fisheryParamNAME[seasonopen_id], "%s", "_seasonopen");
+	sprintf(bm->fisheryParamNAME[seasonclose_id], "%s", "_seasonclose");
+
+	sprintf(bm->fisheryParamNAME[landallTAC_sp_id], "%s", "_landallTAC_sp");
+	sprintf(bm->fisheryParamNAME[max_num_sp_id], "%s", "_max_num_sp");
+	sprintf(bm->fisheryParamNAME[infringe_id], "%s", "_infringe");
+	sprintf(bm->fisheryParamNAME[FC_restrict_id], "%s", "_FC_restrict");
+	sprintf(bm->fisheryParamNAME[FC_period_id], "%s", "_FC_period");
+	sprintf(bm->fisheryParamNAME[FC_period2_id], "%s", "_FC_period2");
+
+	sprintf(bm->fisheryParamNAME[FC_restrict_endangered_id], "%s", "_FC_restrict_endangered");
+	sprintf(bm->fisheryParamNAME[FC_endanger_period_id], "%s", "_FC_endanger_period");
+	sprintf(bm->fisheryParamNAME[EFF_num_changes_id], "%s", "_num_changes");
+	sprintf(bm->fisheryParamNAME[CAP_num_changes_id], "%s", "_cap_changes");
+	sprintf(bm->fisheryParamNAME[SEL_num_changes_id], "%s", "_sel_changes");
+	sprintf(bm->fisheryParamNAME[SWEPT_num_changes_id], "%s", "_swept_changes");
+
+	sprintf(bm->fisheryParamNAME[P_num_changes_id], "%s", "_p_changes");
+	sprintf(bm->fisheryParamNAME[fisheriesflagactive_id], "%s", "flag");
+
+}
+
