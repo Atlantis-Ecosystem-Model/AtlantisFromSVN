@@ -83,6 +83,8 @@
 					that knows what data is expected so that can check on readin for
 					obvious parameter errors
 
+					06-07-2009 Bec Gorton
+					First attempt to split the atmanage code into atharvest, atmanage and atImplementation.
 
 *********************************************************************/
 
@@ -100,6 +102,8 @@
 #include <atlantisboxmodel.h>
 #include <atlantisutil.h>
 #include <atecologylib.h>
+#include <atHarvestLib.h>
+#include <atManageLib.h>
 #include <atecologyModule.h>
 #include <atComms.h>
 
@@ -383,7 +387,11 @@ int main(int argc, char *argv[]) {
 
 			if(bm.flag_fisheries_on){
                 printf("Call annual fisheries, management and economics related things (if appropriate)\n");
-				Annual_Fisheries_Mgmt(&bm, logfp);
+
+                Annual_Harvest(&bm, logfp);
+                Annual_Management(&bm, logfp);
+
+				//Annual_Fisheries_Mgmt(&bm, logfp);
 				if(bm.flagecon_on)
 					Annual_Economics(&bm, logfp);
 				Annual_Fisheries_Reset(&bm, logfp);
