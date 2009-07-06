@@ -163,6 +163,10 @@
 					BFS, BFF and BFD values. For the rest of the groups 1.0 is used. parseFileSingleLine is used in convertAtlantis
 					to create the new XML.
 
+					02-07-2009 Bec Gorton
+					Added the FC_case_id fishery parameters - the FC_case values will now be stored in bm->SP_FISHERYprms array.
+					Added the harvestModuel structure to the box model structure.
+
 
 
 *********************************************************************/
@@ -175,6 +179,7 @@
 #include <atAssessModule.h>
 #include <atPhysicsModule.h>
 #include <atManageModule.h>
+#include <atHarvestModule.h>
 #include <atecologyModule.h>
 #include <atEconomicModule.h>
 
@@ -188,6 +193,8 @@
 #define ROUNDGUARD (FPTYPE)0.00000000000001
 #define MAXSEDIMENTDEPTHSTR "100000"
 #define MAXSEDIMENTDEPTH 100000
+#define MAX_GROUPCODE_LENGTH 50 /* The max length of the group code to be read in from the functional group input file */
+#define MAX_FISHERYCODE_LENGTH 50 /* The max length of the group code to be read in from the functional group input file */
 
 /** This allows for setting at compilation */
 #ifndef SMALL_LOG_FILE_SIZE
@@ -206,7 +213,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 93
+//#define numSpeciesParams 93
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -1839,8 +1846,8 @@ Parameter IDS for parameter arrays
 #define trip_lim_id 40
 #define phase_out_id 41					/* Day of run when TAC should be phased out completely */
 #define phase_start_id 42				/* Day of run when TAC phase out begins */
-
-#define tot_sp_specif_fishing_prms 43
+#define FC_case_id 43
+#define tot_sp_specif_fishing_prms 44
 
 /* id numbers for fisheries parameters */
 #define fisheriesactive_id 0
@@ -3231,6 +3238,9 @@ The Box Model structure
 *********************************************************************/
 typedef struct
 {
+
+
+
     /**Description of this model */
     char        title[BMSLEN];
 
@@ -3283,6 +3293,7 @@ typedef struct
     char    forceIfname[BMSLEN];     /**< forcing file */
 	char    econprmIfname[BMSLEN];   /**< economics model parameter file */
 	char    functionGroupIfname[BMSLEN];   /**< functional group parameter file */
+	char    fisheryIfname[BMSLEN];   /**< Fishery parameter file */
 
 	char    startfname[BMSLEN];		 /**< output base name - readin from command line and
 									    stored here so can create other files with this
@@ -3479,6 +3490,7 @@ typedef struct
     EpiInfo    *einfo;      /**< array of epibenthos variable info */
     FPTYPE    **epi;        /**< epibenthos values */
 	/*@}*/
+
 
     /**@name
 	 * Diagnostic info and data storage
@@ -3806,6 +3818,9 @@ typedef struct
 	FPTYPE **PortContrib;	/* Contribution of each port to effort of each fleet - taking into account distance as measure of cost */
 	FPTYPE **totPortContrib; /* Sum of port contributions (totaled per fishery) so proportional allocation can be made) */
 
+	/* Harvest Information */
+	atHarvestStructure *atHarvestModule; /* The harvest structure */
+
 	/** Fisheries and management model information **/
 	atManageStructure *atManageModule; /* The management structure */
 	FPTYPE invert_incidmort; /* Proportion of discarded iverts that survive */
@@ -3908,7 +3923,7 @@ typedef struct
 
 	FPTYPE **FISHERYprms;	  /**< Array of fisheries specific parameters */
 	FPTYPE ***SP_FISHERYprms; /**< Array of species specific fisheries parameters */
-	//char **SP_FISHERYprmsName;	  /**< Array of species specific fisheries parameters names*/
+	char **SP_FISHERYprmsName;	  /**< Array of species specific fisheries parameters names*/
 	int	*SPid;				  /**< ID mapping of species ids to fisheries species ids */
 	int *SPtoCATid;			  /**< ID mapping of fisheries species ids to species ids */
 	int **sp_basket;		  /**< ID of species in basket */
@@ -4451,8 +4466,8 @@ void    TimeOYr(MSEBoxModel *bm, FPTYPE thisday);
 void	Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp);
 
 /* Fisheries related prototypes */
-void    Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
-void    Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp);
+//void    Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
+//void    Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp);
 void	Annual_Assess_Schedule(MSEBoxModel *bm, FILE *llogfp);
 void	Assess_resources(MSEBoxModel *bm, FILE *llogfp);
 void    FisheryActive(MSEBoxModel *bm, FILE *llogfp);
@@ -4462,7 +4477,7 @@ void    Init_Fisheries_Arrays(MSEBoxModel *bm, int ij);
 void	Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp);
 void	Recalc_TsDistrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp);
 void	refresh_FC(MSEBoxModel *bm);
-void	Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp);
+//void	Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp);
 void	setSPid(MSEBoxModel *bm);
 void	Total_effort(MSEBoxModel *bm, FILE *llogfp);
 void	Visit_Council(MSEBoxModel *bm, FILE *llogfp);
