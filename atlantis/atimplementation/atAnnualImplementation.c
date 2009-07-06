@@ -1,0 +1,507 @@
+/**********************************************************************************//**
+\file Management Implementation functions that are performed annually.
+\ingroup atimplementation
+
+	File:	atAnnualImplementation.c
+	Author:	Beth Fulton
+	Created:	25/06/2009
+	Purpose:	C file for management implementation.
+	Revisions:
+
+	25-06-2009 Bec Gorton
+	Split the management module into management, harvest and management implementation.
+
+
+******************************************************************************************/
+
+/*  Open library routines */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <sjwlib.h>
+#include <attime.h>
+#include <atlog.h>
+#include "atImplementation.h"
+
+void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
+
+/**************************************************************************//**
+ *	Annual management implementation model
+ *****************************************************************************/
+void Annual_Mgmt_Implementation(MSEBoxModel *bm, FILE *llogfp){
+
+	Apply_Annual_Fisheries_Mgmt(bm, llogfp);
+}
+
+
+/**************************************************************************//**
+ *	Apply annual management decisions to get final form of management for the coming year of
+ *	the model - concerned with setting TACS, dates for seasonal closures
+ *	(currently only one closure per year implemented) and spatial closures for current year
+ *
+ *	Any management associated with perfect knowledge case is calculated and implemented in here
+ *	(rather than having calculation steps in Make_Mgmt_Decisions() routine above
+ *****************************************************************************/
+void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
+{
+    int cohort;
+	int fishery_id = 0, flagmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0,
+		diff = 0, k = 0, relk = 0, end_trigger_tripped = 0, flagTACchange = 0, flagseasonal = 0, flagSEASONchange = 0,
+		fishstartday = 0, snid = 0,	fishendday = 0, season_length = 0, new_length = 0, high_trigger_tripped = 0,
+		high_end_trigger_tripped = 0, chrt = 0, TAC_num_changes = 0, i = 0, past_change = 0, now_change = 0, n = 0,
+		fished_chrt = 0, flag_sp = 0,	sn = 0, rn = 0, den = 0, pid = 0, sid = 0, pseudo_survey_trip = 0,
+		in_quota = 0, spp_id = 0;
+
+	FPTYPE FC_restrict = 0, FC_period = 0, FC_period2 = 0, EFF_scale = 0, FC_thresh = 0, startpop = 0, fishnowpop = 0,
+		step1 = 0, TACorig = 0, TAC_scale = 0, SEASON_scale = 0, tempendday = 0, newfishendday = 0, FC_high_thresh = 0,
+		end_date = 0, TACmultA = 0, TACmultB = 0, TACstart = 0, TACperiod = 0, regtot = 0;
+
+
+	int nvertsp = bm->K_num_vert_sp;
+	int ncohorts = bm->K_num_cohorts;
+
+	if(verbose)
+		printf("Annual fisheries management\n");
+
+	/* Apply management decisions */
+	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
+		flagmanage = (int)(bm->FISHERYprms[fishery_id][flagmanage_id]);
+
+		/* If using stock based management, determine if any group trips the trigger */
+		FC_restrict = bm->FISHERYprms[fishery_id][FC_restrict_id];
+		FC_period = bm->FISHERYprms[fishery_id][FC_period_id] + small_num;
+		FC_period2 = bm->FISHERYprms[fishery_id][FC_period2_id];
+		EFF_scale = 1.0;
+		high_trigger_tripped = 1;
+		if(flagmanage > 0){
+			trigger_tripped = 0;
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				nid = bm->SPid[sp];
+				snid = nid;
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					FC_thresh = bm->SP_FISHERYprms[nid][fishery_id][FC_thresh_id];
+					FC_high_thresh = bm->SP_FISHERYprms[nid][fishery_id][FC_high_thresh_id];
+					startpop = bm->totinitpop[snid];
+					fishnowpop = bm->totfishpop[snid];
+
+					/* Using original simple adaptive management with perfect knowledge model
+					   (explicit TAC model handed in Make_Mgmt_Decisions())
+					*/
+					if(!bm->do_assessing){
+						if(fishnowpop < FC_thresh * startpop){
+							trigger_tripped = 1;
+							fprintf(llogfp,"Time: %e, species %s (targeted by fishery %s) is at critical population levels (%.2f)\n",
+								bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+
+							break;
+						} else if(fishnowpop < FC_high_thresh * startpop) {
+							high_trigger_tripped = 0;
+							break;
+						} else {
+							if(verbose > 1 && bm->debug < debug_biology_process )
+								fprintf(llogfp,"Time: %e, species %s population (targeted by fishery %s) is larger than upper reference level (%.2f)\n",
+								 bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+						}
+					} else {
+						/* Use assessment model output */
+						if(bm->TAC_trigger[fishery_id][triggered_scalar_id] < 1.0){
+							trigger_tripped = 1;
+						} else if(bm->TAC_trigger[fishery_id][triggered_scalar_id] > 1.0){
+							/* Nothing to do here */
+						} else {
+							high_trigger_tripped = 0;
+						}
+					}
+					/*
+					if((sp == ZLcat_id) && (fishery_id == midwcZL_id)){
+						fprintf(llogfp, "time: %e, species: %s, trigger_tripped: %d, startpop: %e, fishnowpop: %e, FC_thresh: %e\n",
+							bm->dayt, bm->spNAME[nid], trigger_tripped, startpop, fishnowpop, FC_thresh);
+					}
+					*/
+				}
+			}
+
+			/* If trigger tripped by low reference value, there is a reduction in effort,
+			but that reduction is re-evaluated after the period FC_period2. So the
+			trigger system is reset, if the system is still poor the trigger will go off again */
+			if(trigger_tripped){
+				bm->manageindx[fishery_id][mgmtstability_id] = 0;
+
+				if( (bm->TAC_trigger[fishery_id][target_day_id] > 0.0) && ((bm->dayt > (bm->TAC_trigger[fishery_id][target_day_id] + FC_period2) || (bm->TAC_trigger[fishery_id][triggered_scalar_id] != 1.0))))
+					bm->TAC_trigger[fishery_id][target_day_id] = 0.0;
+				if( bm->TAC_trigger[fishery_id][target_day_id] == 0.0)
+					bm->TAC_trigger[fishery_id][target_day_id] = bm->dayt;
+
+				if(!bm->do_assessing){
+				/* Using original simple adaptive management with perfect knowledge model */
+					if( bm->dayt < (bm->TAC_trigger[fishery_id][target_day_id] + FC_period))
+						step1 = (bm->dayt + 1.0 - bm->TAC_trigger[fishery_id][target_day_id]) / FC_period;
+					else
+						step1 = 1.0;
+					EFF_scale = 1.0 - ( step1 * (1 - FC_restrict));
+				} else
+				/* Use assessment model output */
+					EFF_scale = bm->TAC_trigger[fishery_id][triggered_scalar_id];
+
+				/*
+				if(fishery_id == midwcZL_id){
+					fprintf(llogfp,"%e %s bm->TAC_trigger[target_day_i]: %e (trigger_tripped: %d), step1: %e, FC_restrict: %e, EFF_scale: %e\n",
+						bm->dayt, bm->fisheryNAME[fishery_id], bm->TAC_trigger[fishery_id][target_day_id], trigger_tripped, step1, FC_restrict, EFF_scale);
+				}
+				*/
+			} else {
+				bm->TAC_trigger[fishery_id][target_day_id] = 0.0;
+				EFF_scale = 1.0;
+			}
+		}
+		effort_scale[fishery_id][target_tac_id] = EFF_scale;
+
+		/* Set flag so management action recorded */
+		if(effort_scale[fishery_id][target_tac_id] != 1.0)
+			effort_scale[fishery_id][target_message_id] = 1;
+
+		//fprintf(llogfp, "time: %e, effort_scale[%d][0]: %e\n",
+		//	bm->dayt, fishery_id, effort_scale[fishery_id][target_tac_id]);
+
+		/* If using stock management that is sensitive to the population levels of
+		endangered groups, determine if any group trips the trigger */
+		FC_restrict = bm->FISHERYprms[fishery_id][FC_restrict_endangered_id];
+		FC_period = bm->FISHERYprms[fishery_id][FC_endanger_period_id] + small_num;
+		FC_period2 = bm->FISHERYprms[fishery_id][FC_period2_id];
+		EFF_scale = 1.0;
+		high_end_trigger_tripped = 1;
+		pseudo_survey_trip = 0;
+		if(bm->flagendangered){
+			end_trigger_tripped = 0;
+			for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+				if(SP_of_Concerni[sp]){
+					snid = sp;
+					for(nf=0; nf<bm->K_num_fisheries; nf++){
+						FC_thresh = bm->SP_FISHERYprms[sp][fishery_id][FC_thresh_id];
+						FC_high_thresh = bm->SP_FISHERYprms[sp][fishery_id][FC_high_thresh_id];
+						startpop = bm->totinitpop[snid];
+						fishnowpop = bm->totfishpop[snid];
+
+						/* Using original simple adaptive management with perfect knowledge model */
+						if(((sp < bm->K_num_fished_sp) && (FunctGroupArray[sp].speciesParams[assess_flag_id] < 0)) || (sp > (bm->K_num_fished_sp - 1))){
+							if(fishnowpop < FC_thresh * startpop){
+								end_trigger_tripped = 1;
+								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels (%.2f)\n",
+									bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+								break;
+							} else if(fishnowpop < FC_high_thresh * startpop) {
+								high_end_trigger_tripped = 0;
+								break;
+							} else {
+								if(verbose > 1)
+									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is larger than upper reference level (%.2f)\n",
+										bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+							}
+							pseudo_survey_trip = 1;
+						} else {
+							/* Use assessment model output */
+							if(bm->TAC_trigger[fishery_id][triggered_scalar_id] < 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
+								end_trigger_tripped = 1;
+								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels so fishery effort impacted (%.2f)\n",
+									bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+								break;
+							} else if(bm->TAC_trigger[fishery_id][triggered_scalar_id] > 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
+								if(verbose > 1)
+									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is not endangered any more (%.2f)\n",
+										bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+							} else {
+								high_end_trigger_tripped = 0;
+							}
+
+						}
+					}
+				}
+			}
+			if(end_trigger_tripped){
+				bm->manageindx[fishery_id][mgmtstability_id] = 0;
+
+				if( (bm->TAC_trigger[fishery_id][endangered_day_id] > 0.0) && (bm->dayt > (bm->TAC_trigger[fishery_id][endangered_day_id] + FC_period2)))
+					bm->TAC_trigger[fishery_id][endangered_day_id] = 0.0;
+				if( bm->TAC_trigger[fishery_id][endangered_day_id] == 0.0)
+					bm->TAC_trigger[fishery_id][endangered_day_id] = bm->dayt;
+
+				if(pseudo_survey_trip){
+				/* Using original simple adaptive management with perfect knowledge model */
+					if( bm->dayt < (bm->TAC_trigger[fishery_id][endangered_day_id] + FC_period))
+						step1 = (bm->dayt - bm->TAC_trigger[fishery_id][endangered_day_id]) / FC_period;
+					else
+						step1 = 1.0;
+					EFF_scale = 1.0 - ( step1 * (1 - FC_restrict));
+				} else
+				/* Use assessment model output */
+					EFF_scale = bm->TAC_trigger[fishery_id][triggered_scalar_id];
+			} else {
+				bm->TAC_trigger[fishery_id][endangered_day_id] = 0.0;
+				EFF_scale = 1.0;
+			}
+		}
+
+		effort_scale[fishery_id][endangered_tac_id] = EFF_scale;
+		/* Set flag so management action recorded */
+		if(effort_scale[fishery_id][endangered_tac_id] != 1.0)
+			effort_scale[fishery_id][endangered_message_id] = 1;
+
+		/*if(bm->dayt > 1090 && (fishery_id == 14 || fishery_id == 13 || fishery_id == 17))
+			fprintf(llogfp, "time: %e, effort_scale[%d][0]: %e, effort_scale[%d][1]: %e, trigger_tripped: %d, end_trigger_tripped: %d\n",
+				bm->dayt, fishery_id, effort_scale[fishery_id][target_tac_id], fishery_id, effort_scale[fishery_id][endangered_tac_id], trigger_tripped, end_trigger_tripped);
+
+		*/
+		/* If using scenario painting (i.e. not using assessments) then set new TACs if need be */
+		flagTACchange = (int)(bm->FISHERYprms[fishery_id][TACchange_id]);
+		if(!bm->do_assessing && (((flagmanage > stock_adapt_mgmt) && (flagTACchange == 1)) || (flagTACchange == 2))){
+			bm->manageindx[fishery_id][mgmtstability_id] = 0;
+
+		/* Check to see which scalar (one based on stock or one based on endangered groups)
+			is required to calculate the new TAC adjustment */
+			if( effort_scale[fishery_id][target_tac_id] < effort_scale[fishery_id][endangered_tac_id] ){
+				TAC_scale = effort_scale[fishery_id][target_tac_id];
+			} else
+				TAC_scale = effort_scale[fishery_id][endangered_tac_id];
+
+		/* Apply TAC adjustment to give the new TAC */
+			for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
+				spp_id = bm->SPid[sp];
+
+				/* Update annual reporting and storage of old quotas */
+
+				in_quota = bm->inQuota[fishery_id][sp];
+				if(!in_quota){
+					/* If not participating in the quota pool skip on */
+					continue;
+
+				}
+				bm->TACamt[sp][fishery_id][old_id] = bm->TACamt[sp][fishery_id][now_id];
+
+				/* Get forced species specific TAC scaling */
+				if(flagTACchange == 2){
+					TAC_num_changes = (int)(bm->SP_FISHERYprms[sp][fishery_id][TAC_num_changes_id]);
+					if((bm->dayt >= TACchange[sp][fishery_id][0][start_id]) && (TACchange[sp][fishery_id][0][start_id] != 0)){
+						for(i=0; i<TAC_num_changes; i++){
+							if( bm->dayt >= TACchange[sp][fishery_id][i][start_id])
+								now_change = i;
+						}
+						end_date = (TACchange[sp][fishery_id][now_change][start_id]
+							+ TACchange[sp][fishery_id][now_change][period_id]);
+						past_change = now_change - 1;
+						TACmultA = TACchange[sp][fishery_id][now_change][mult_id];
+						if(now_change > 0)
+							TACmultB = TACchange[sp][fishery_id][past_change][mult_id];
+						else
+							TACmultB = 1.0;
+						TACstart = TACchange[sp][fishery_id][now_change][start_id];
+						TACperiod = TACchange[sp][fishery_id][now_change][period_id] + small_num;
+
+						if( end_date < bm->dayt )
+							TAC_scale = TACmultA;
+						else {
+							if( TACmultA > TACmultB )
+								TAC_scale = TACmultB + (TACmultA - TACmultB) * (bm->dayt - TACstart) / TACperiod;
+							else
+								TAC_scale = TACmultB - (TACmultB - TACmultA) * (bm->dayt - TACstart) / TACperiod;
+						}
+						effort_scale[fishery_id][target_message_id] = 1;
+					} else
+						TAC_scale = 1.0;
+				}
+
+				/* Get new TAC */
+				nid = bm->SPid[sp];
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					if(bm->dayt < 366 || (high_trigger_tripped && high_end_trigger_tripped))
+						TACorig = bm->SP_FISHERYprms[nid][nf][TAC_id];
+					else
+						TACorig = bm->TACamt[sp][nf][old_id];
+					bm->TACamt[sp][nf][now_id] = TACorig * TAC_scale;
+
+					//fprintf(llogfp,"%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n",
+					//	bm->dayt, bm->spNAME[sp], bm->TACamt[sp][nf][now_id], TACorig, TAC_scale);
+				}
+			}
+		}
+
+		/* Set regional TAC - can't have regional TACs or stocks for invertebrates as yet
+		   FIX - allow multiple stocks and regional TACs for all groups
+		*/
+		for(sp=0; sp<bm->K_num_vert_sp; sp++){
+			if(!bm->flagecon_on || bm->MultiPlanEffort){
+				nid = bm->SPid[sp];
+
+				if(bm->manage_reg){
+					/* As not using stocks figure out relative biomass in each area so can put in relative proportion of TAC */
+					nstock = bm->K_num_active_reg;
+
+					for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
+						bm->lastreg_prop[sp][nreg] = bm->RegionalData[nid][nreg][reg_tac_id];
+						bm->initreg_prop[sp][nreg] = 0.0;
+					}
+
+					for(ij=0; ij<bm->nbox; ij++){
+						nreg = bm->regID[ij];
+						if(bm->boxes[ij].type != BOUNDARY){
+							diff = bm->wcnz - bm->boxes[ij].nz;
+							for(k=0; k<bm->boxes[ij].nz; k++){
+								relk = k + diff;
+								for(n=0; n<ncohorts; n++){
+									for(sp=0; sp<bm->K_num_vert_sp; sp++){  /* Vertebrates */
+										fished_chrt = (int)(FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
+										if(fished_chrt < (bm->K_num_cohorts/2))
+											fished_chrt = (bm->K_num_cohorts/2);
+										flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+
+										sn = FunctGroupArray[sp].structNTracers[n];
+										rn = FunctGroupArray[sp].resNTracers[n];
+										den = FunctGroupArray[sp].NumsTracers[n];
+
+										bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
+									}
+								}
+								for(n=0; n<aCEP_id; n++){			   /* Pelagic Invertebrates */
+									pid = bm->PREYid[n];
+									sid = 2*nvertsp + n;
+									nid = bm->SPnid2guild[sid];
+									bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+								}
+								pid = bm->PREYid[PS_id];
+								bm->initreg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+								pid = bm->PREYid[DF_id];
+								bm->initreg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+								pid = bm->PREYid[PB_id];
+								bm->initreg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+                                for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+                                    if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
+                                        pid = FunctGroupArray[sp].totNTracers[cohort];
+                                        bm->initreg_prop[sp][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                                    }
+                                }
+
+								pid = bm->PREYid[DC_id];			/* Discards from fisheries */
+								bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+								pid = NH3_i;			/* Water column DIN - use hardwired references as above and
+													beyond dynamic numbers used for prey elsewhere in the code */
+								nid = bm->DIN_id;
+								bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+								pid = NO3_i;
+								nid = bm->DIN_id;
+								bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+							}
+							for(k=0; k<bm->boxes[ij].sm.nz; k++){
+								for(n=BO_id; n<BG_id; n++){			/* Benthic Invertebrates */
+									pid = bm->PREYid[n];
+									sid = 2*nvertsp + n;
+									nid = bm->SPnid2guild[sid];
+									bm->initreg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+								}
+								pid = bm->PREYid[BB_id];
+								bm->initreg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+
+								pid = bm->PREYid[DL_id];			/* Sediment labile detritus */
+								bm->initreg_prop[DLguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+
+								pid = bm->PREYid[DR_id];			/* Sediment refractory detritus */
+								bm->initreg_prop[DRguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+
+								pid = bm->PREYid[DC_id];			/* Sediment carrion */
+								bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+							}
+							for(n=BG_id; n<DL_id; n++){				/* Epibenthos */
+								pid = bm->PREYid[n];
+								sid = 2*nvertsp + n;
+								nid = bm->SPnid2guild[sid];
+								bm->initreg_prop[nid][nreg] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+							}
+						}
+					}
+
+					regtot = 0;
+					for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
+						regtot += bm->initreg_prop[sp][nreg];
+					}
+					/* Make reg_prop trully proportions */
+					for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
+						if(bm->lastreg_prop[sp][nreg] < no_quota){		// So can have regions where no TAC used
+							bm->RegionalData[nid][nreg][reg_tac_id] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
+						}
+					}
+
+				} else {
+					nstock = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
+					for(nreg=0; nreg<nstock; nreg++){
+						/* Get regional scaling */
+						for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
+							bm->RegionalData[nid][nreg][reg_tac_id] += bm->stock_struct_prop[nid][chrt][nreg] / bm->K_num_cohorts;
+						}
+					}
+				}
+			} else {
+				/* Dan Holland's model currently assumes US system, which this caricatures */
+				Visit_Council(bm, llogfp);
+			}
+		}
+
+		/* Adjust seasonal closures if need be */
+		flagseasonal = (int)(bm->FISHERYprms[fishery_id][flagseasonal_id]);
+		flagSEASONchange = (int)(bm->FISHERYprms[fishery_id][flagchangeseason_id]);
+		fishstartday = (int)(bm->FISHERYprms[fishery_id][seasonopen_id]);
+		fishendday = (int)(bm->FISHERYprms[fishery_id][seasonclose_id]);
+		SEASONAL[fishery_id][0] = fishstartday;
+		if(fishstartday < fishendday)
+			season_length = fishendday - fishstartday;
+		else
+			season_length = fishendday + 364 - fishstartday;
+		if(flagSEASONchange){
+			/* Check to see whether the season length is changing */
+			if( effort_scale[fishery_id][target_tac_id] < effort_scale[fishery_id][endangered_tac_id] ){
+				SEASON_scale = effort_scale[fishery_id][target_tac_id];
+			} else
+				SEASON_scale = effort_scale[fishery_id][endangered_tac_id];
+
+			if(SEASON_scale != 1.0)
+				bm->manageindx[fishery_id][mgmtstability_id] = 0;
+
+			new_length = (int)floor(ROUNDGUARD + (season_length * SEASON_scale));
+
+			newfishendday = fishstartday + new_length;
+			/* If season starts in one year and finish in the next */
+			if(newfishendday > 364)
+				newfishendday = newfishendday - 364;
+			tempendday = oldFishEndDay[fishery_id];
+			if(tempendday > 0){
+				SEASONAL[fishery_id][1] = tempendday;
+				oldFishEndDay[fishery_id] = newfishendday;
+			} else {
+			/* If season all in one year */
+				SEASONAL[fishery_id][1] = newfishendday;
+				oldFishEndDay[fishery_id] = 0;
+			}
+		} else {
+			/* If it isn't just sort out whether the season starts in one
+			year and finish in the next... */
+			if(fishendday > 364)
+				fishendday = fishendday - 364;
+			tempendday = oldFishEndDay[fishery_id];
+			if(tempendday > 0){
+				SEASONAL[fishery_id][1] = tempendday;
+				oldFishEndDay[fishery_id] = fishendday;
+			} else {
+			/*... or if season all in one year */
+				SEASONAL[fishery_id][1] = fishendday;
+				oldFishEndDay[fishery_id] = 0;
+			}
+		}
+
+		/* Reset notice switches */
+		bm->FISHERYprms[fishery_id][closenotice_id] = 0;
+	}
+	return;
+}
