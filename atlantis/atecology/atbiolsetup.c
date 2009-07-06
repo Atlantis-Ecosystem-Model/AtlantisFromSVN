@@ -212,6 +212,9 @@
  				Removed all references to bm->SPName in atecology.
  				Removed the readValue function.
 
+ 				06-07-2009 Bec Gorton
+ 				Moved the code that sets up the species param strings into the atlantisUtil lib.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -315,7 +318,7 @@ Light							IRR	W m-2
 
 char **paramStrings;
 char **cohortParamStrings;
-void setupParamStrings(void);
+//void setupParamStrings(void);
 void AllocateArrays(MSEBoxModel *bm);
 void readStockAvaliability(MSEBoxModel *bm, FILE *infile, int species);
 void preLoadArrayAllocation(MSEBoxModel *bm);
@@ -2322,8 +2325,8 @@ void freeEcology(MSEBoxModel *bm)
 {
 	printf("Freeing biology specific arrays\n");
 
-	c_free2d(paramStrings);
-    c_free2d(cohortParamStrings);
+//	c_free2d(paramStrings);
+//    c_free2d(cohortParamStrings);
 
     freeTracerArray(bm);
     freeEpiTracerArray(bm);
@@ -2448,127 +2451,6 @@ void freeEcology(MSEBoxModel *bm)
 
 	freeEcologyStruct(bm);
 	return;
-}
-
-/**************************************************************************//**
- *	Routines to free pre-existing age distribution arrays
- *
- *****************************************************************************/
-void setupParamStrings(void)
-{
-	// Need to move this into a seperate function.
-	paramStrings = (char **)c_alloc2d(25, tot_prms);
-    cohortParamStrings = (char **)c_alloc2d(25, cohortDepParams);
-
-	sprintf(paramStrings[flag_id], "%s", "flag");
-	sprintf(paramStrings[flagdem_id], "%s", "flagdem");
-	sprintf(paramStrings[flagplankfish_id], "%s", "flagplankfish");
-	sprintf(paramStrings[isbird_id], "%s", "isbird");
-	sprintf(paramStrings[isshark_id], "%s", "isshark");
-	sprintf(paramStrings[ismammal_id], "%s", "ismammal");
-	sprintf(paramStrings[flagrecruit_id], "%s", "flagrecruit");
-	sprintf(paramStrings[flagrecpeak_id], "%s", "flagrecpeak");
-	sprintf(paramStrings[flaglocalrecruit_id], "%s", "flaglocalrecruit");
-	sprintf(paramStrings[flagbearlive_id], "%s", "flagbearlive");
-	sprintf(paramStrings[flagmother_id], "%s", "flagmother");
-	sprintf(paramStrings[feed_while_spawn_id], "%s", "feed_while_spawn");
-	sprintf(paramStrings[flagq10eff_id], "%s", "flagq10eff");
-	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
-	sprintf(paramStrings[flagseperate_id], "%s", "flagseperate");
-	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
-
-	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
-
-	sprintf(paramStrings[Kcov_juv_id], "%s", "Kcov_juv_");
-	sprintf(paramStrings[Bcov_juv_id], "%s", "Bcov_juv_");
-	sprintf(paramStrings[Kcov_ad_id], "%s", "Kcov_ad_");
-	sprintf(paramStrings[Bcov_ad_id], "%s", "Bcov_ad_");
-	sprintf(paramStrings[KL_id], "%s", "KL_");
-	sprintf(paramStrings[KU_id], "%s", "KU_");
-	sprintf(paramStrings[KUP_id], "%s", "KUP_");
-	sprintf(paramStrings[KLP_id], "%s", "KLP_");
-	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
-	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
-	sprintf(paramStrings[KWRR_id], "%s", "KWRR_");
-	sprintf(paramStrings[recover_start_id], "%s", "recover_start_");
-	sprintf(paramStrings[recover_mult_id], "%s", "recover_mult_");
-	sprintf(paramStrings[BHbeta_id], "%s", "BHbeta_");
-	sprintf(paramStrings[BHalpha_id], "%s", "BHalpha_");
-	sprintf(paramStrings[Rbeta_id], "%s", "Rbeta_");
-	sprintf(paramStrings[Ralpha_id], "%s", "Ralpha_");
-	sprintf(paramStrings[PP_id], "%s", "PP_");
-	sprintf(paramStrings[hta_id], "%s", "hta_");
-	sprintf(paramStrings[htb_id], "%s", "htb_");
-	sprintf(paramStrings[pR_id], "%s", "pR_");
-
-	sprintf(paramStrings[li_a_id], "%s", "li_a_");
-	sprintf(paramStrings[li_b_id], "%s", "li_b_");
-	sprintf(paramStrings[KA_id], "%s", "KA_");
-	sprintf(paramStrings[KB_id], "%s", "KB_");
-
-	sprintf(paramStrings[E1_id], "%s", "E_");
-	sprintf(paramStrings[E2_id], "%s", "EPlant_");
-	sprintf(paramStrings[E3_id], "%s", "EDL_");
-	sprintf(paramStrings[E4_id], "%s", "EDR_");
-
-	sprintf(paramStrings[KSPA_id], "%s", "KSPA_");
-	sprintf(paramStrings[FSP_id], "%s", "FSP_");
-	sprintf(paramStrings[AgeClassSize_id], "%s", "_AgeClassSize");
-	sprintf(paramStrings[Recruit_Time_id], "%s", "_Recruit_Time");
-
-	sprintf(paramStrings[Recruit_Period_id], "%s", "Recruit_Period_");
-
-	sprintf(paramStrings[spawn_period_id], "%s", "_spawn_period");
-	sprintf(paramStrings[age_mat_id], "%s", "_age_mat");
-	sprintf(paramStrings[FDMort_id], "%s", "FDM_");
-	sprintf(paramStrings[FDG_id], "%s", "FDG_");
-
-	sprintf(paramStrings[log_mult_id], "%s", "_log_mult");
-	sprintf(paramStrings[min_spawn_temp_id], "%s", "_min_spawn_temp");
-	sprintf(paramStrings[max_spawn_temp_id], "%s", "_max_spawn_temp");
-	sprintf(paramStrings[min_move_temp_id], "%s", "_min_move_temp");
-	sprintf(paramStrings[max_move_temp_id], "%s", "_max_move_temp");
-	sprintf(paramStrings[predcase_id], "%s", "predcase_");
-
-	sprintf(paramStrings[habitat_dependent_id], "%s", "_habdepend");
-	sprintf(paramStrings[ddepend_move_id], "%s", "_ddepend_move");
-
-	sprintf(paramStrings[vlb_id], "%s", "vlb_");
-
-	sprintf(paramStrings[FDGDL_id], "%s", "FDGDL_");
-	sprintf(paramStrings[FDGDR_id], "%s", "FDGDR_");
-	sprintf(paramStrings[age_structured_prey_id], "%s", "age_structured_prey_");
-	sprintf(paramStrings[KTUR_id], "%s", "KTUR_");
-	sprintf(paramStrings[KIRR_id], "%s", "KIRR_");
-	sprintf(paramStrings[vl_id], "%s", "vl_");
-	sprintf(paramStrings[ht_id], "%s", "ht_");
-	sprintf(paramStrings[KN_id], "%s", "KN_");
-	sprintf(paramStrings[KS_id], "%s", "KS_");
-	sprintf(paramStrings[KF_id], "%s", "KF_");
-	sprintf(paramStrings[KLYS_id], "%s", "KLYS_");
-	sprintf(paramStrings[mD_id], "%s", "mD_");
-	sprintf(paramStrings[mO_id], "%s", "mO_");
-	sprintf(paramStrings[mS_id], "%s", "mS_");
-	sprintf(paramStrings[KO2_id], "%s", "KO2_");
-	sprintf(paramStrings[KO2LIM_id], "%s", "KO2LIM_");
-
-	sprintf(paramStrings[max_id], "%s", "max");
-	sprintf(paramStrings[low_id], "%s", "_low");
-	sprintf(paramStrings[thresh_id], "%s", "thresh");
-	sprintf(paramStrings[sat_id], "%s", "_sat");
-	sprintf(paramStrings[FSBDR_id], "%s", "FSBDR_");
-
-    sprintf(paramStrings[flux_thresh_id], "%s", "thresh");
-    sprintf(paramStrings[flux_damp_id], "%s", "damp");
-
-    sprintf(cohortParamStrings[mL_T15_id], "%s", "mL_");
-    sprintf(cohortParamStrings[mQ_T15_id], "%s", "mQ_");
-    sprintf(cohortParamStrings[Time_Spawn_id], "%s", "_Time_Spawn");
-
-	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
-	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
-	sprintf(paramStrings[homerangerad_id], "%s", "_homerangerad");
-	sprintf(paramStrings[rangeoverlap_id], "%s", "_rangeoverlap");
 }
 
 /**************************************************************************//**
