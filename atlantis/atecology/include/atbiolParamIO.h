@@ -14,21 +14,17 @@
  *
  *   	22-04-2009 Bec Gorton
  *   	Added the functions that are used to load the input variables from the XML input file.
+ *
+ *   	06-07-2009 Bec Gorton
+ *  	Moved the definition of the FunctGroupStructure into the atlantisUtil lib.
  */
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
 
-typedef struct
-{
-    char        tag[100];        // The tag to insert
-    int         paramID;
-    int			checkType;
-    double		divider;
-}  SpeciesParamStruct;
 
-extern SpeciesParamStruct speciesParamStructArray[numSpeciesParams];
+extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 
 
 extern int numCohortSpeciesParams;

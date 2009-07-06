@@ -64,6 +64,8 @@
  *				22-04-2009 Bec Gorton
  *				Got rid of the Name structure as it was just contained a string.
  *
+ *				06-07-2009 Bec Gorton
+ *				Moved the paramstrings and cohortParamStrings into the atlantisUtil lib.
  *
  */
 
@@ -82,8 +84,8 @@ Local Modelling variables
 
 char **Varname;
 char **DiagVarname;
-char **paramStrings;
-char **cohortParamStrings;
+//char **paramStrings;
+//char **cohortParamStrings;
 
 FPTYPE   sporosity;
 FPTYPE   surf_stress;   /* stress on bottom */

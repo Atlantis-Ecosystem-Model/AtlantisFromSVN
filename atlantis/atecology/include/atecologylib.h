@@ -1,12 +1,13 @@
 /**
  * This header file contains the definitions of functions that are used outside the
  * ecology lib.
- * 
- * 
+ *
+ *
  */
 #ifndef ATECOLOGYLIB_H_
 #define ATECOLOGYLIB_H_
 
+#include <atecologyModule.h>
 #include "atNutrient.h"
 
 void  initBiology(MSEBoxModel *bm, FILE *llogfp);
@@ -28,5 +29,5 @@ void    TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spot
 void    Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 
 //TODO: will remove.
-extern char **paramStrings;
+//extern char **paramStrings;
 #endif /*ATECOLOGYLIB_H_*/
