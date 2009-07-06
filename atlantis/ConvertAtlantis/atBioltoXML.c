@@ -323,8 +323,6 @@ void InitSpeciesOneValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 }
 
 
-
-
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
  */
@@ -397,10 +395,16 @@ void SpeciesLastXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char 
 
 	speciesStr = strchr(str, '_');
 	speciesStr++;
-	if (strchr(speciesStr, '_') != NULL) {
+	while (strchr(speciesStr, '_') != NULL) {
 		speciesStr = strchr(speciesStr, '_');
 		speciesStr++;
 	}
+//	speciesStr = strchr(str, '_');
+//	speciesStr++;
+//	if (strchr(speciesStr, '_') != NULL) {
+//		speciesStr = strchr(speciesStr, '_');
+//		speciesStr++;
+//	}
 	speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
 	setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode,  valueStr);
 }
@@ -692,7 +696,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 /**
  */
 xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr parent, int paramID, char *tag, char *regEx,
-		char *comment, char *units) {
+	char *comment, char *units) {
 	char *speciesStr = NULL;
 	int buflen = 500;
 	char ch, buf[500], seps[] = " ,\t\n";

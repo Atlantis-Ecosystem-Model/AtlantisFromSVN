@@ -28,6 +28,7 @@ atBioltoXML.o: atBioltoXML.c /usr/include/stdio.h /usr/include/features.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
   ../atmanage/include/atManageModule.h \
+  ../atharvest/include/atHarvestModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atlantisUtil/include/atlantisutil.h \
@@ -50,8 +51,9 @@ atBioltoXML.o: atBioltoXML.c /usr/include/stdio.h /usr/include/features.h \
   /usr/include/libxml2/libxml/xlink.h /usr/include/libxml2/libxml/SAX2.h \
   /usr/include/libxml2/libxml/xpath.h /usr/include/regex.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
-  ../atlantisUtil/include/atXMLUtil.h ../atecology/include/atecologylib.h \
-  ../atecology/include/atNutrient.h \
+  ../atlantisUtil/include/atXMLUtil.h \
+  ../atlantisUtil/include/atFisheryStructure.h \
+  ../atecology/include/atecologylib.h ../atecology/include/atNutrient.h \
   ../ConvertAtlantis/include/convertXML.h
 
 /usr/include/stdio.h:
@@ -176,6 +178,8 @@ atBioltoXML.o: atBioltoXML.c /usr/include/stdio.h /usr/include/features.h \
 
 ../atmanage/include/atManageModule.h:
 
+../atharvest/include/atHarvestModule.h:
+
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
@@ -235,6 +239,8 @@ atBioltoXML.o: atBioltoXML.c /usr/include/stdio.h /usr/include/features.h \
 ../atlantisUtil/include/regExUtil.h:
 
 ../atlantisUtil/include/atXMLUtil.h:
+
+../atlantisUtil/include/atFisheryStructure.h:
 
 ../atecology/include/atecologylib.h:
 

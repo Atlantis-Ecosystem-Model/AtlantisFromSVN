@@ -3,6 +3,8 @@
 #include <libxml/xpath.h>
 
 void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
+void convertHarvestToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
+void convertManagementToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 
 xmlXPathObjectPtr
 execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList);
@@ -14,3 +16,30 @@ int getNodeValue(xmlDocPtr doc, char *xpath, int doQuit, char *value);
 
 int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
 void addCommentNode(xmlNodePtr rootNode, char *comment, char *units);
+
+
+/* Useful functions in the atBiolConvert code that are used by the other files */
+void parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units,
+		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
+		void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr));
+
+xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, void(*initFP)(
+		MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr));
+
+void InitInvertSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent);
+void InitAgeStructuredSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent);
+void InitAdJuvSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent);
+void InitVertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent);
+
+extern char *cohortStrings[];
+void SpeciesLastXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr);
+
+
+/* useful functions in the harvest file */
+void SpeciesNodeXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr, char *paramStr);
+void createFishedSpeciesXMLNodes(MSEBoxModel *bm, xmlNodePtr parent);
+void FisheryLastXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr);
+void FisheriesNodeXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr, char *paramStr);
+void createFisheryXMLNodes(MSEBoxModel *bm, xmlNodePtr parent);
+xmlNodePtr createHarvestGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units);
+xmlNodePtr createHarvestFisheryGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units);
