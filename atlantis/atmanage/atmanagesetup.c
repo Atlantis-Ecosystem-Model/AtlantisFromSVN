@@ -110,6 +110,10 @@
 			code that was not freeing the memory arrays allocated when the management module is
 			not turned on.
 
+			29-06-2009 Bec Gorton
+			Moved the setupFisheryPrmStrings function into the new atHarvest module. These values
+			are need when reading in the harvest input parameters.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -205,6 +209,7 @@ Light							IRR	W m-2
 #include "atmanagesetup.h"
 #include "atFileConvert.h"
 #include "atmanageParamIO.h"
+#include <convertXML.h>
 
 
 void managePreLoadArrayAllocation ( MSEBoxModel *bm );
@@ -212,7 +217,7 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm );
 void postLoadFISHERYParams ( MSEBoxModel *bm, int guild, int i );
 int  getMaxFISHERYParmValue ( MSEBoxModel *bm, int paramIndex );
 int  getMaxSP_FISHERYParmValue ( MSEBoxModel *bm, int paramIndex );
-void setupFisheryPrmStrings(MSEBoxModel *bm);
+//void setupFisheryPrmStrings(MSEBoxModel *bm);
 
 
 /********************************************************************//**
@@ -234,6 +239,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 {
 	char convertedFileName[120];
 	char   fisheriesfile[120];
+	char convertedXMLFileName[50];
 	int *impose_classes;	// local array used in setting of flagimposeglobal
 
 	FPTYPE Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0,
@@ -256,7 +262,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     /* Allocate the management module */
     allocateManageStruct(bm);
 
-	setupFisheryPrmStrings(bm);
+	//setupFisheryPrmStrings(bm);
 
     if ( !bm->flag_fisheries_on )
     {
@@ -279,6 +285,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
         bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_fishedtac_sp, 0.0 );
 		bm->inQuota = AllocInit2DArrayInt(bm->K_num_impacted_sp, nfleets, 0);
+		quit("returing");
         return;
     }
 
@@ -297,6 +304,15 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	// Build the converted filename
 	sprintf(convertedFileName, "con_%s", fisheriesfile);
 	// Convert the file.
+
+
+	/* Build the converted filename */
+	sprintf(convertedXMLFileName, "%s", "management.xml");
+
+	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
+
+	/* Convert the input file to XML */
+	convertManagementToXML(bm, bm->fishprmIfname, convertedXMLFileName);
 
 	// 0 is return is the file is already converted, else 1 is returned.
 	if(manage_convertFile(fisheriesfile, convertedFileName) == 1)
@@ -1954,87 +1970,6 @@ int readFCTargetValue ( MSEBoxModel *bm, int localecotest, FILE *infile, char *v
     quit ( "Error: Cannot find matching target group info for\n", valueName );
     return failed_id;
 }
-
-void setupFisheryPrmStrings(MSEBoxModel *bm)
-{
-	int i;
-	fisheryPrmStrings = (char **)c_alloc2d(25, tot_fisheries_prms);
-
-	for(i = 0; i < tot_fisheries_prms; i++)
-	{
-		sprintf(fisheryPrmStrings[i], "%s", "");
-	}
-
-	sprintf(fisheryPrmStrings[flagdempelfishery_id], "%s", "_flagdempelfishery");
-	sprintf(fisheryPrmStrings[tStart_id], "%s", "_tStart");
-	sprintf(fisheryPrmStrings[tEnd_id], "%s", "_tEnd");
-	sprintf(fisheryPrmStrings[flageffortmodel_id], "%s", "_effortmodel");
-	sprintf(fisheryPrmStrings[flageffortmodel_id], "%s", "_effortmodel");
-	sprintf(fisheryPrmStrings[flagexplore_id], "%s", "_explore");
-	sprintf(fisheryPrmStrings[flagdropEFF_id], "%s", "_effortdrop");
-	sprintf(fisheryPrmStrings[selcurve_id], "%s", "_selcurve");
-	sprintf(fisheryPrmStrings[flagmanage_id], "%s", "_flagmanage");
-	sprintf(fisheryPrmStrings[flagTACpartipcate_id], "%s", "flagTACparticipate_");
-
-	sprintf(fisheryPrmStrings[flagcap_id], "%s", "_flagcap");
-	sprintf(fisheryPrmStrings[flagseasonal_id], "%s", "_flagseasonal");
-	sprintf(fisheryPrmStrings[flagmpa_id], "%s", "_flagmpa");
-	sprintf(fisheryPrmStrings[flagchangeSEL_id], "%s", "_changeSEL");
-
-	sprintf(fisheryPrmStrings[flagchangeP_id], "%s", "_changeP");
-	sprintf(fisheryPrmStrings[flagchangeSWEPT_id], "%s", "_changeSWEPT");
-	sprintf(fisheryPrmStrings[flagchangeEFF_id], "%s", "_changeEFF");
-	sprintf(fisheryPrmStrings[flagchangeseason_id], "%s", "_changeseason");
-	sprintf(fisheryPrmStrings[TACchange_id], "%s", "_TACchange");
-	sprintf(fisheryPrmStrings[maxFCdepth_id], "%s", "_maxdepth");
-	sprintf(fisheryPrmStrings[sel_b_id], "%s", "sel_b");
-
-	sprintf(fisheryPrmStrings[sel_lsm_id], "%s", "sel_lsm");
-	sprintf(fisheryPrmStrings[sel_normsigma_id], "%s", "sel_normsigma");
-	sprintf(fisheryPrmStrings[sel_normlsm_id], "%s", "sel_normlsm");
-	sprintf(fisheryPrmStrings[sel_gammasigma_id], "%s", "sel_gammasigma");
-	sprintf(fisheryPrmStrings[sel_gammalsm_id], "%s", "sel_gammalsm");
-	sprintf(fisheryPrmStrings[sel_bisigma_id], "%s", "sel_bisigma");
-
-	sprintf(fisheryPrmStrings[sel_bilsm1_id], "%s", "sel_bilsm1");
-	sprintf(fisheryPrmStrings[sel_bilsm2_id], "%s", "sel_bilsm2");
-	sprintf(fisheryPrmStrings[swept_area_id], "%s", "_sweptarea");
-	sprintf(fisheryPrmStrings[maxsaleprice_id], "%s", "_maxsaleprice");
-	sprintf(fisheryPrmStrings[mEff_max_id], "%s", "_mEff_max");
-	sprintf(fisheryPrmStrings[mEff_a_id], "%s", "_mEff_a");
-	sprintf(fisheryPrmStrings[mEff_offset_id], "%s", "_mEff_offset");
-	sprintf(fisheryPrmStrings[mEff_testfish_id], "%s", "_mEff_testfish");
-
-	sprintf(fisheryPrmStrings[mEff_thresh_id], "%s", "_mEff_thresh");
-	sprintf(fisheryPrmStrings[mEff_thresh_top_id], "%s", "_mEff_thresh_top");
-	sprintf(fisheryPrmStrings[mEff_shift_id], "%s", "_mEff_shift");
-	sprintf(fisheryPrmStrings[mFCscale_id], "%s", "_mFCscale");
-	sprintf(fisheryPrmStrings[EffortLevel_id], "%s", "_Effort");
-	sprintf(fisheryPrmStrings[CPUE_effort_thresh_id], "%s", "CPUEthresh");
-	sprintf(fisheryPrmStrings[CPUE_effort_scale_id], "%s", "CPUEscale");
-	sprintf(fisheryPrmStrings[cap_id], "%s", "_cap");
-	sprintf(fisheryPrmStrings[seasonopen_id], "%s", "_seasonopen");
-	sprintf(fisheryPrmStrings[seasonclose_id], "%s", "_seasonclose");
-
-	sprintf(fisheryPrmStrings[landallTAC_sp_id], "%s", "_landallTAC_sp");
-	sprintf(fisheryPrmStrings[max_num_sp_id], "%s", "_max_num_sp");
-	sprintf(fisheryPrmStrings[infringe_id], "%s", "_infringe");
-	sprintf(fisheryPrmStrings[FC_restrict_id], "%s", "_FC_restrict");
-	sprintf(fisheryPrmStrings[FC_period_id], "%s", "_FC_period");
-	sprintf(fisheryPrmStrings[FC_period2_id], "%s", "_FC_period2");
-
-	sprintf(fisheryPrmStrings[FC_restrict_endangered_id], "%s", "_FC_restrict_endangered");
-	sprintf(fisheryPrmStrings[FC_endanger_period_id], "%s", "_FC_endanger_period");
-	sprintf(fisheryPrmStrings[EFF_num_changes_id], "%s", "_num_changes");
-	sprintf(fisheryPrmStrings[CAP_num_changes_id], "%s", "_cap_changes");
-	sprintf(fisheryPrmStrings[SEL_num_changes_id], "%s", "_sel_changes");
-	sprintf(fisheryPrmStrings[SWEPT_num_changes_id], "%s", "_swept_changes");
-
-	sprintf(fisheryPrmStrings[P_num_changes_id], "%s", "_p_changes");
-	sprintf(fisheryPrmStrings[fisheriesflagactive_id], "%s", "flag");
-
-}
-
 /**
  *
  * @param bm
@@ -2070,12 +2005,12 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
             case flagdempelfishery_id:	/* This sets the flag for each group and fishery to show whether it is benthic or pelagic.
 											0 = pelagic, 1 = demersal */
                 // bm->FISHERYprms[midwcCEP_id][flagdempelfishery_id] = readFCValue ( bm->ecotest, infile, binary_check, "midwcCEP_flagdempelfishery" );
-                sprintf ( str, "%s%s", fishStr, fisheryPrmStrings[paramID]);
+                sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
                 checkValue = binary_check;
                 break;
 
 			case flagTACpartipcate_id:	//Whether fishery particpating in common pool TAC
-				sprintf ( str, "%s%s", fisheryPrmStrings[paramID], fishStr);
+				sprintf ( str, "%s%s", bm->fisheryParamNAME[paramID], fishStr);
                 checkValue = integer_check;
                 break;
 
@@ -2105,7 +2040,7 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 			case P_num_changes_id:		//Fishing coverage changes
 			case SWEPT_num_changes_id:
                 //bm->FISHERYprms[midwcCEP_id][flageffortmodel_id] = readFCValue ( bm->ecotest, infile, integer_check, "midwcCEP_effortmodel" );
-                sprintf ( str, "%s%s", fishStr, fisheryPrmStrings[paramID]);
+                sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
                 checkValue = integer_check;
                 break;
 
@@ -2138,12 +2073,12 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 			case infringe_id:			//Spatial management
 			case FC_restrict_id:
 			case FC_restrict_endangered_id:
-				sprintf ( str, "%s%s", fishStr, fisheryPrmStrings[paramID]);
+				sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
                 checkValue = no_checking;
                 break;
 
 			case cap_id:				//Effort caps
-				sprintf ( str, "%s%s", fishStr, fisheryPrmStrings[paramID]);
+				sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
                 checkValue = integer_check;
 				mult = numsec;
                 break;
@@ -2246,7 +2181,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 
     /** Fisheries flags **/
 	for(paramID = 0; paramID < tot_fisheries_prms; paramID++){
-		if(strcmp(fisheryPrmStrings[paramID], "") != 0){
+		if(strcmp(bm->fisheryParamNAME[paramID], "") != 0){
 			readFISHERYprmsData(bm, infile, paramID);
 		}
 	}
@@ -2536,7 +2471,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 */
 void freeFishery ( MSEBoxModel *bm )
 {
-    c_free2d(fisheryPrmStrings);
+    //c_free2d(fisheryPrmStrings);
     freeManageStruct(bm);
 
     if ( !bm->flag_fisheries_on )
@@ -2580,7 +2515,7 @@ void freeFishery ( MSEBoxModel *bm )
     free3d ( SWEPTchange );
     free4d ( TACchange );
     i_free1d ( checkedbox );
-	c_free2d(fisheryPrmStrings);
+	//c_free2d(fisheryPrmStrings);
     d_free2d(bm->TripCatch);
     free2d ( FC_case );
 

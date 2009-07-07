@@ -23,37 +23,40 @@
 #include "atmanage.h"
 
 
+void writeAnnTAC(FILE *fid, MSEBoxModel *bm);
+
+
 /*******************************************************************************************
 Routines to report the aggregate fisheries statistics to date - done on an annual basis,
 as only called from Annual_Fisheries_Mgmt()
 */
 
-void Report_Annual_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
-{
-
-	if( verbose )
-		fprintf(stderr,"Writing annual catch and effort output (instead of puting it in a logfile)\n");
-
-	/* Initialise files if necessary */
-	if( !bm->atManageModule->anncatchfp )
-		bm->atManageModule->anncatchfp = initAnnCatchFile(bm);
-	if( !bm->atManageModule->annreccatchfp )
-		bm->atManageModule->annreccatchfp = initAnnRecCatchFile(bm);
-	if( !bm->atManageModule->anndiscardfp )
-		bm->atManageModule->anndiscardfp = initAnnDiscardFile(bm);
-	if( !bm->atManageModule->anncpffp )
-		bm->atManageModule->anncpffp = initAnnCatchPerFisheryFile(bm);
-	if( !bm->atManageModule->anneffortfp )
-		bm->atManageModule->anneffortfp = initAnnEffortFile(bm);
-
-	/* Write output */
-	writeAnnCatch(bm->atManageModule->anncatchfp,bm->atManageModule->anndiscardfp,
-			bm->atManageModule->annreccatchfp,bm,llogfp);
-	writeAnnCatchPerFishery(bm->atManageModule->anncpffp,bm,llogfp);
-	writeAnnEffort(bm->atManageModule->anneffortfp,bm,llogfp);
-
-	return;
-}
+//void Report_Annual_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
+//{
+//
+//	if( verbose )
+//		fprintf(stderr,"Writing annual catch and effort output (instead of puting it in a logfile)\n");
+//
+//	/* Initialise files if necessary */
+////	if( !bm->atManageModule->anncatchfp )
+////		bm->atManageModule->anncatchfp = initAnnCatchFile(bm);
+////	if( !bm->atManageModule->annreccatchfp )
+////		bm->atManageModule->annreccatchfp = initAnnRecCatchFile(bm);
+////	if( !bm->atManageModule->anndiscardfp )
+////		bm->atManageModule->anndiscardfp = initAnnDiscardFile(bm);
+////	if( !bm->atManageModule->anncpffp )
+////		bm->atManageModule->anncpffp = initAnnCatchPerFisheryFile(bm);
+////	if( !bm->atManageModule->anneffortfp )
+////		bm->atManageModule->anneffortfp = initAnnEffortFile(bm);
+//
+//	/* Write output */
+//	writeAnnCatch(bm->atManageModule->anncatchfp,bm->atManageModule->anndiscardfp,
+//			bm->atManageModule->annreccatchfp,bm,llogfp);
+//	writeAnnCatchPerFishery(bm->atManageModule->anncpffp,bm,llogfp);
+//	writeAnnEffort(bm->atManageModule->anneffortfp,bm,llogfp);
+//
+//	return;
+//}
 
 /*******************************************************************************************
 A routine to report the annual TACs set
@@ -75,311 +78,311 @@ void Report_TACs(MSEBoxModel *bm, FILE *llogfp)
 	return;
 
 }
-
-/******************************************************************************************
-File initialisation routines
-*/
-
-FILE * initAnnCatchFile(MSEBoxModel *bm)
-/* Routine to initialise catch information file */
-{
-    FILE *fid;
-    char fname[BMSLEN];
-	int sp = 0, flag_sp = 0, spid = 0;
-
-	/** Create filename **/
-	sprintf(fname,"%sCatch.txt",bm->startfname);
-	printf("Creating %s\n",fname);
-
-    /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
-    	quit("initAnnCatchFile: Can't open %s\n",fname);
-
-    /** Column definitions **/
-    fprintf(fid,"Time ");
-
-	/* Species caught name */
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp)
-			fprintf(fid," %s", bm->spNAME[spid]);
-	}
-
-	/* Repeat species caught name for record of actual catch in ts files */
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp)
-			fprintf(fid," TsAct%s", bm->spNAME[spid]);
-	}
-
-	fprintf(fid,"\n");
-    /* Return file pointer */
-    return(fid);
-}
-
-FILE * initAnnRecCatchFile(MSEBoxModel *bm)
-/* Routine to initialise recreational catch information file */
-{
-    FILE *fid;
-    char fname[BMSLEN];
-	int sp = 0, flag_sp = 0, spid = 0;
-
-	/** Create filename **/
-	sprintf(fname,"%sRecCatch.txt",bm->startfname);
-	printf("Creating %s\n",fname);
-
-    /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
-	quit("initAnnRecCatchFile: Can't open %s\n",fname);
-
-    /** Column definitions **/
-    fprintf(fid,"Time ");
-
-	/* Species caught name */
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp)
-			fprintf(fid," %s", bm->spNAME[spid]);
-	}
-
-	fprintf(fid,"\n");
-    /* Return file pointer */
-    return(fid);
-}
-
-FILE * initAnnDiscardFile(MSEBoxModel *bm)
-/* Routine to initialise discard information file */
-{
-    FILE *fid;
-    char fname[BMSLEN];
-	int sp, flag_sp, spid;
-
-	/** Create filename **/
-	sprintf(fname,"%sDiscard.txt",bm->startfname);
-	printf("Creating %s\n",fname);
-
-    /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
-	quit("initAnnDiscardFile: Can't open %s\n",fname);
-
-    /** Column definitions **/
-    fprintf(fid,"Time ");
-
-	/* Species caught name */
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp)
-			fprintf(fid," %s", bm->spNAME[spid]);
-	}
-	fprintf(fid,"\n");
-
-    /* Return file pointer */
-    return(fid);
-}
-
-FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm)
-/* Routine to initialise catch information file */
-{
-    FILE *fid;
-    char fname[BMSLEN];
-	int sp, flag_sp, spid;
-
-	/** Create filename **/
-	sprintf(fname,"%sCatchPerFishery.txt",bm->startfname);
-	printf("Creating %s\n",fname);
-
-    /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
-	quit("initAnnCatchFile: Can't open %s\n",fname);
-
-    /** Column definitions **/
-    fprintf(fid,"Time Fishery ");
-
-	/* Species caught name */
-	for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp)
-			fprintf(fid," %s", bm->spNAME[spid]);
-	}
-
-	fprintf(fid,"\n");
-    /* Return file pointer */
-    return(fid);
-}
-
-FILE * initAnnEffortFile(MSEBoxModel *bm)
-/* Routine to initialise catch information file */
-{
-    FILE *fid;
-    char fname[BMSLEN];
-	int nf;
-
-	/** Create filename **/
-	sprintf(fname,"%sEffort.txt",bm->startfname);
-	printf("Creating %s\n",fname);
-
-    /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
-	quit("initAnnEffortFile: Can't open %s\n",fname);
-
-    /** Column definitions **/
-    fprintf(fid,"Time ");
-
-	/* Fisheries name */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		fprintf(fid," %s", bm->fisheryNAME[nf]);
-	}
-	fprintf(fid,"\n");
-
-	/* Return file pointer */
-    return(fid);
-}
-
-FILE * initAnnTACFile(MSEBoxModel *bm)
-/* Routine to initialise catch information file */
-{
-    FILE *fid;
-    char fname[BMSLEN];
-	int sp, flag_sp, spid;
-
-	/** Create filename **/
-	sprintf(fname,"%sTAC.txt",bm->startfname);
-	printf("Creating %s\n",fname);
-
-    /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
-	quit("initAnnTACFile: Can't open %s\n",fname);
-
-    /** Column definitions **/
-    fprintf(fid,"Time ");
-
-	/* Species caught name */
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp)
-			fprintf(fid," %s", bm->spNAME[spid]);
-	}
-
-	fprintf(fid,"\n");
-    /* Return file pointer */
-    return(fid);
-}
-
-/******************************************************************************************
-File writing routines
-*/
-void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llogfp)
-{
-    int sp = 0, flag_sp = 0, spid = 0;
-
-	if( verbose > 1)
-		fprintf(stderr,"Write total catch information\n");
-
-	/* Write time */
-	fprintf(fid,"%e", bm->dayt);
-	fprintf(fid2,"%e", bm->dayt);
-	fprintf(fid3,"%e", bm->dayt);
-
-	/* Write catch values */
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp){
-			fprintf(fid," %f", CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne);
-		}
-	}
-
-	/* Write actual catch values from ts files */
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp)
-			fprintf(fid," %f", CatchSum[sp][tsactcatch_id] * bm->X_CN * mg_2_tonne);
-	}
-	fprintf(fid,"\n");
-
-	/* Write discard values */
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp)
-			fprintf(fid2," %f", CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
-	}
-
-	fprintf(fid2,"\n");
-
-	/* Write recreational fisheries catches */
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp)
-			fprintf(fid3," %f", bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne);
-	}
-	fprintf(fid3,"\n");
-
-	return;
-}
-
-void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
-{
-    int sp = 0, flag_sp = 0, spid = 0, fishery_id = 0;
-	FPTYPE catch_2_print = 0;
-
-	if( verbose > 1)
-		fprintf(stderr,"Write catch per fishery information\n");
-	fprintf(llogfp,"Write catch per fishery information\n");
-
-	/* Write catch values */
-	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
-		fprintf(fid,"%e %s", bm->dayt, bm->fisheryNAME[fishery_id]);
-		for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
-			spid = bm->SPid[sp];
-			flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-			if(flag_sp){
-				if(fishery_id != recfish_id){
-					catch_2_print = bm->TotCumCatch[sp][fishery_id] * bm->X_CN * mg_2_tonne;
-					fprintf(fid," %f", catch_2_print);
-				} else {
-					catch_2_print = bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne;
-					fprintf(fid," %f", catch_2_print);
-				}
-			}
-		}
-		fprintf(fid,"\n");
-	}
-
-	return;
-}
-
-void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
-{
-    int nf = 0, b = 0;
-	FPTYPE toteffort = 0;
-
-	if( verbose > 1)
-		fprintf(stderr,"Write total effort information\n");
-
-	/* Write time */
-	fprintf(fid,"%e", bm->dayt);
-
-	/* Write effort values */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		toteffort = 0;
-		for(b=0; b<bm->nbox; b++){
-			toteffort += bm->CumEffort[nf][b];
-		}
-		fprintf(fid," %f", toteffort);
-	}
-	fprintf(fid,"\n");
-
-	return;
-}
+//
+///******************************************************************************************
+//File initialisation routines
+//*/
+//
+//FILE * initAnnCatchFile(MSEBoxModel *bm)
+///* Routine to initialise catch information file */
+//{
+//    FILE *fid;
+//    char fname[BMSLEN];
+//	int sp = 0, flag_sp = 0, spid = 0;
+//
+//	/** Create filename **/
+//	sprintf(fname,"%sCatch.txt",bm->startfname);
+//	printf("Creating %s\n",fname);
+//
+//    /** Create file **/
+//    if( (fid=fopen(fname,"w")) == NULL )
+//    	quit("initAnnCatchFile: Can't open %s\n",fname);
+//
+//    /** Column definitions **/
+//    fprintf(fid,"Time ");
+//
+//	/* Species caught name */
+//	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+//		spid = bm->SPid[sp];
+//		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
+//		if(flag_sp)
+//			fprintf(fid," %s", bm->spNAME[spid]);
+//	}
+//
+//	/* Repeat species caught name for record of actual catch in ts files */
+//	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+//		spid = bm->SPid[sp];
+//		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
+//		if(flag_sp)
+//			fprintf(fid," TsAct%s", bm->spNAME[spid]);
+//	}
+//
+//	fprintf(fid,"\n");
+//    /* Return file pointer */
+//    return(fid);
+//}
+//
+//FILE * initAnnRecCatchFile(MSEBoxModel *bm)
+///* Routine to initialise recreational catch information file */
+//{
+//    FILE *fid;
+//    char fname[BMSLEN];
+//	int sp = 0, flag_sp = 0, spid = 0;
+//
+//	/** Create filename **/
+//	sprintf(fname,"%sRecCatch.txt",bm->startfname);
+//	printf("Creating %s\n",fname);
+//
+//    /** Create file **/
+//    if( (fid=fopen(fname,"w")) == NULL )
+//	quit("initAnnRecCatchFile: Can't open %s\n",fname);
+//
+//    /** Column definitions **/
+//    fprintf(fid,"Time ");
+//
+//	/* Species caught name */
+//	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+//		spid = bm->SPid[sp];
+//		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
+//		if(flag_sp)
+//			fprintf(fid," %s", bm->spNAME[spid]);
+//	}
+//
+//	fprintf(fid,"\n");
+//    /* Return file pointer */
+//    return(fid);
+//}
+//
+//FILE * initAnnDiscardFile(MSEBoxModel *bm)
+///* Routine to initialise discard information file */
+//{
+//    FILE *fid;
+//    char fname[BMSLEN];
+//	int sp, flag_sp, spid;
+//
+//	/** Create filename **/
+//	sprintf(fname,"%sDiscard.txt",bm->startfname);
+//	printf("Creating %s\n",fname);
+//
+//    /** Create file **/
+//    if( (fid=fopen(fname,"w")) == NULL )
+//	quit("initAnnDiscardFile: Can't open %s\n",fname);
+//
+//    /** Column definitions **/
+//    fprintf(fid,"Time ");
+//
+//	/* Species caught name */
+//	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+//		spid = bm->SPid[sp];
+//		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
+//		if(flag_sp)
+//			fprintf(fid," %s", bm->spNAME[spid]);
+//	}
+//	fprintf(fid,"\n");
+//
+//    /* Return file pointer */
+//    return(fid);
+//}
+//
+//FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm)
+///* Routine to initialise catch information file */
+//{
+//    FILE *fid;
+//    char fname[BMSLEN];
+//	int sp, flag_sp, spid;
+//
+//	/** Create filename **/
+//	sprintf(fname,"%sCatchPerFishery.txt",bm->startfname);
+//	printf("Creating %s\n",fname);
+//
+//    /** Create file **/
+//    if( (fid=fopen(fname,"w")) == NULL )
+//	quit("initAnnCatchFile: Can't open %s\n",fname);
+//
+//    /** Column definitions **/
+//    fprintf(fid,"Time Fishery ");
+//
+//	/* Species caught name */
+//	for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
+//		spid = bm->SPid[sp];
+//		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
+//		if(flag_sp)
+//			fprintf(fid," %s", bm->spNAME[spid]);
+//	}
+//
+//	fprintf(fid,"\n");
+//    /* Return file pointer */
+//    return(fid);
+//}
+//
+//FILE * initAnnEffortFile(MSEBoxModel *bm)
+///* Routine to initialise catch information file */
+//{
+//    FILE *fid;
+//    char fname[BMSLEN];
+//	int nf;
+//
+//	/** Create filename **/
+//	sprintf(fname,"%sEffort.txt",bm->startfname);
+//	printf("Creating %s\n",fname);
+//
+//    /** Create file **/
+//    if( (fid=fopen(fname,"w")) == NULL )
+//	quit("initAnnEffortFile: Can't open %s\n",fname);
+//
+//    /** Column definitions **/
+//    fprintf(fid,"Time ");
+//
+//	/* Fisheries name */
+//	for(nf=0; nf<bm->K_num_fisheries; nf++){
+//		fprintf(fid," %s", bm->fisheryNAME[nf]);
+//	}
+//	fprintf(fid,"\n");
+//
+//	/* Return file pointer */
+//    return(fid);
+//}
+//
+//FILE * initAnnTACFile(MSEBoxModel *bm)
+///* Routine to initialise catch information file */
+//{
+//    FILE *fid;
+//    char fname[BMSLEN];
+//	int sp, flag_sp, spid;
+//
+//	/** Create filename **/
+//	sprintf(fname,"%sTAC.txt",bm->startfname);
+//	printf("Creating %s\n",fname);
+//
+//    /** Create file **/
+//    if( (fid=fopen(fname,"w")) == NULL )
+//	quit("initAnnTACFile: Can't open %s\n",fname);
+//
+//    /** Column definitions **/
+//    fprintf(fid,"Time ");
+//
+//	/* Species caught name */
+//	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+//		spid = bm->SPid[sp];
+//		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
+//		if(flag_sp)
+//			fprintf(fid," %s", bm->spNAME[spid]);
+//	}
+//
+//	fprintf(fid,"\n");
+//    /* Return file pointer */
+//    return(fid);
+//}
+//
+///******************************************************************************************
+//File writing routines
+//*/
+//void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llogfp)
+//{
+//    int sp = 0, flag_sp = 0, spid = 0;
+//
+//	if( verbose > 1)
+//		fprintf(stderr,"Write total catch information\n");
+//
+//	/* Write time */
+//	fprintf(fid,"%e", bm->dayt);
+//	fprintf(fid2,"%e", bm->dayt);
+//	fprintf(fid3,"%e", bm->dayt);
+//
+//	/* Write catch values */
+//	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+//		spid = bm->SPid[sp];
+//		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
+//		if(flag_sp){
+//			fprintf(fid," %f", CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne);
+//		}
+//	}
+//
+//	/* Write actual catch values from ts files */
+//	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+//		spid = bm->SPid[sp];
+//		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
+//		if(flag_sp)
+//			fprintf(fid," %f", CatchSum[sp][tsactcatch_id] * bm->X_CN * mg_2_tonne);
+//	}
+//	fprintf(fid,"\n");
+//
+//	/* Write discard values */
+//	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+//		spid = bm->SPid[sp];
+//		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
+//		if(flag_sp)
+//			fprintf(fid2," %f", CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
+//	}
+//
+//	fprintf(fid2,"\n");
+//
+//	/* Write recreational fisheries catches */
+//	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+//		spid = bm->SPid[sp];
+//		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
+//		if(flag_sp)
+//			fprintf(fid3," %f", bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne);
+//	}
+//	fprintf(fid3,"\n");
+//
+//	return;
+//}
+//
+//void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
+//{
+//    int sp = 0, flag_sp = 0, spid = 0, fishery_id = 0;
+//	FPTYPE catch_2_print = 0;
+//
+//	if( verbose > 1)
+//		fprintf(stderr,"Write catch per fishery information\n");
+//	fprintf(llogfp,"Write catch per fishery information\n");
+//
+//	/* Write catch values */
+//	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
+//		fprintf(fid,"%e %s", bm->dayt, bm->fisheryNAME[fishery_id]);
+//		for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
+//			spid = bm->SPid[sp];
+//			flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
+//			if(flag_sp){
+//				if(fishery_id != recfish_id){
+//					catch_2_print = bm->TotCumCatch[sp][fishery_id] * bm->X_CN * mg_2_tonne;
+//					fprintf(fid," %f", catch_2_print);
+//				} else {
+//					catch_2_print = bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne;
+//					fprintf(fid," %f", catch_2_print);
+//				}
+//			}
+//		}
+//		fprintf(fid,"\n");
+//	}
+//
+//	return;
+//}
+//
+//void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
+//{
+//    int nf = 0, b = 0;
+//	FPTYPE toteffort = 0;
+//
+//	if( verbose > 1)
+//		fprintf(stderr,"Write total effort information\n");
+//
+//	/* Write time */
+//	fprintf(fid,"%e", bm->dayt);
+//
+//	/* Write effort values */
+//	for(nf=0; nf<bm->K_num_fisheries; nf++){
+//		toteffort = 0;
+//		for(b=0; b<bm->nbox; b++){
+//			toteffort += bm->CumEffort[nf][b];
+//		}
+//		fprintf(fid," %f", toteffort);
+//	}
+//	fprintf(fid,"\n");
+//
+//	return;
+//}
 
 void writeAnnTAC(FILE *fid, MSEBoxModel *bm)
 {

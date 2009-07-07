@@ -295,6 +295,7 @@ hash *addFgear_conflictChecks ( MSEBoxModel *bm )
 	return hash_fp;
 }
 
+
 /**
  *	Setup the manageArrayStrings array and hash table for the co_sp species parameters.
  *	A parameter string is created for each vert species and a number if invertebrates
@@ -355,6 +356,7 @@ hash *addTargetChecks ( MSEBoxModel *bm )
 	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addTargetChecks");
 	return hash_fp;
 }
+
 /**
  *	Setup the manageArrayStrings array and hash table for the bm->DiscardTS_agedistrib
  *  and bm->CatchTS_agedistrib parameters.
@@ -466,6 +468,7 @@ hash *addBiTAC_RegChecks ( MSEBoxModel *bm )
 	at_addToHash(manageArrayStrings, manageArrayHashSize, manageArrayHashIndex, hash_fp, "addBiTAC_RegChecks");
 	return hash_fp;
 }
+
 /**
  *	Setup the manageArrayStrings array and hash table for the FC_case parameters.
  *	A parameter string is created for each vert species and a number of invertebrate species

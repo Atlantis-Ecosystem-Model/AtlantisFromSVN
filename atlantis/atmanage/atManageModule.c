@@ -17,11 +17,11 @@ void allocateManageStruct(MSEBoxModel *bm){
 
 	bm->atManageModule = (atManageStructure *)malloc(sizeof(atManageStructure));
 
-	bm->atManageModule->anncatchfp = NULL;
-	bm->atManageModule->annreccatchfp = NULL;
-	bm->atManageModule->anncpffp = NULL;
-	bm->atManageModule->anndiscardfp = NULL;
-	bm->atManageModule->anneffortfp = NULL;
+//	bm->atManageModule->anncatchfp = NULL;
+//	bm->atManageModule->annreccatchfp = NULL;
+//	bm->atManageModule->anncpffp = NULL;
+//	bm->atManageModule->anndiscardfp = NULL;
+//	bm->atManageModule->anneffortfp = NULL;
 
 	bm->atManageModule->anntacfp = NULL;
 
@@ -36,12 +36,12 @@ void closeManageFile(FILE *fp)
 
 }
 void freeManageStruct(MSEBoxModel *bm){
-
-	closeManageFile(bm->atManageModule->anncatchfp);
-	closeManageFile(bm->atManageModule->annreccatchfp);
-	closeManageFile(bm->atManageModule->anncpffp);
-	closeManageFile(bm->atManageModule->anndiscardfp);
-	closeManageFile(bm->atManageModule->anneffortfp);
+//
+//	closeManageFile(bm->atManageModule->anncatchfp);
+//	closeManageFile(bm->atManageModule->annreccatchfp);
+//	closeManageFile(bm->atManageModule->anncpffp);
+//	closeManageFile(bm->atManageModule->anndiscardfp);
+//	closeManageFile(bm->atManageModule->anneffortfp);
 
 	/* Close the annual TAC reporting file */
 	closeManageFile(bm->atManageModule->anntacfp);

@@ -14,11 +14,11 @@ typedef struct {
 	 * and closed in freeManageStruct
 	 */
 	//@{
-	FILE *anncatchfp;
-	FILE *annreccatchfp;
-	FILE *anncpffp;
-	FILE *anndiscardfp;
-	FILE *anneffortfp;
+//	FILE *anncatchfp;
+//	FILE *annreccatchfp;
+//	FILE *anncpffp;
+//	FILE *anndiscardfp;
+//	FILE *anneffortfp;
 
 
 	/* The file to report annual TAC set */

@@ -39,6 +39,22 @@
 #include <attime.h>
 #include <atlog.h>
 #include "atmanage.h"
+//#include "atManageLib.h"
+
+FPTYPE 	TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp);
+FPTYPE 	Endangered_check(MSEBoxModel *bm, int fishery_id, FPTYPE EFF_scale1, int *end_trigger_tripped, FILE *llogfp);
+void 	Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id, int trigger_tripped, int end_trigger_tripped);
+FPTYPE 	ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
+FPTYPE 	Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp);
+FPTYPE 	Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel,
+			FPTYPE prop_pop_fish, FILE *llogfp);
+
+void 	Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, FPTYPE orig_FCpressure,
+			FPTYPE *FCpressure, FPTYPE *FCdisplaced, int *new_fish_loc, FILE *llogfp);
+
+void 	Check_CAP(MSEBoxModel *bm, FILE *llogfp);
+void 	CalcPortContrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
+void	UpdatePortPopulation(MSEBoxModel *bm, FILE *llogfp);
 
 /******************************************************************************************
 bm->Effort and management model - this is run at each model timestep to determine what is the

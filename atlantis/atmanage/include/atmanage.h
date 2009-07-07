@@ -35,7 +35,13 @@
  *
  *				16/04/2008 Bec Gorton
  *					Removed the tracers from this file and moved them into atTracer.h
+ *
+ *				29-06-2009 Bec Gorton
+ *				Changed references to fisheryPrmStrings with bm->fisheryParamNAME. This means these
+ *				names can be refenced from the XML code.
+ *
  */
+
 
 #ifndef _WIN32
 	#define	UINT		unsigned int
@@ -46,26 +52,27 @@
 #include <atlantisboxmodel.h>
 #include <atTracer.h>
 #include <atlantisutil.h>
+#include "atManageLib.h"
 
 /***********************************************************************************
 Modelling variables for control of processes within the model
 */
 extern int knife_curve, need_discard;
-extern int **catchind, *flagdropeffort, *SP_of_Concerni, **BoxKeyMap, *MPAKeyMap, *checkedbox;
+extern int **catchind, *flagdropeffort, /**SP_of_Concerni,*/ **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-extern FPTYPE ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
-	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
-	***EFFORTchange, ***Pchange, ***SWEPTchange, ***selectivity, ***Effort_hdistrib,
-	**mEff, **FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale, ***CAPchange,
-	**CatchSum, **gear_conflict, *oldFishEndDay, *scale_effort, *prev_mult,**origEffort_vdistrib,
-	**FC_case, *DistPeak;
+//extern FPTYPE ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
+//	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
+//	***EFFORTchange, ***Pchange, ***SWEPTchange, ***selectivity, ***Effort_hdistrib,
+//	**mEff, **FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale, ***CAPchange,
+//	**CatchSum, **gear_conflict, *oldFishEndDay, *scale_effort, *prev_mult,**origEffort_vdistrib,
+//	**FC_case, *DistPeak;
 
 /* External parameters */
 extern FPTYPE H2Otemp, tot_model_area;
 
 extern int it_count, waterboundary;
 
-char **fisheryPrmStrings;
+//char **fisheryPrmStrings;
 
 
 
@@ -88,22 +95,22 @@ int DISCRD_changes, Q_changes, POP_changes, tsCatchwarned, tsDiscardwarned, firs
 
 /* Harvesting routines */
 void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp);
-void CalcPortContrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
-void Check_CAP(MSEBoxModel *bm, FILE *llogfp);
-void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id, int trigger_tripped, int end_trigger_tripped);
-void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, FPTYPE orig_FCpressure,
-       FPTYPE *FCpressure, FPTYPE *FCdisplaced, int *new_fish_loc, FILE *llogfp);
+//void CalcPortContrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
+//void Check_CAP(MSEBoxModel *bm, FILE *llogfp);
+//void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id, int trigger_tripped, int end_trigger_tripped);
+//void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, FPTYPE orig_FCpressure,
+//       FPTYPE *FCpressure, FPTYPE *FCdisplaced, int *new_fish_loc, FILE *llogfp);
 void UpdatePortPopulation(MSEBoxModel *bm, FILE *llogfp);
 
-FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel,
-          FPTYPE prop_pop_fish, FILE *llogfp);
-FPTYPE Endangered_check(MSEBoxModel *bm, int fishery_id, FPTYPE EFF_scale1, int *end_trigger_tripped, FILE *llogfp);
-FPTYPE ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
-FPTYPE Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp);
-FPTYPE TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp);
+//FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel,
+//          FPTYPE prop_pop_fish, FILE *llogfp);
+//FPTYPE Endangered_check(MSEBoxModel *bm, int fishery_id, FPTYPE EFF_scale1, int *end_trigger_tripped, FILE *llogfp);
+//FPTYPE ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
+//FPTYPE Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp);
+//FPTYPE TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp);
 
 /* Management routines */
-void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
+//void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
 
 /* Initialisation routines */
@@ -129,18 +136,18 @@ void Output_Indices(MSEBoxModel *bm);
 
 /* Record output prototypes */
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
-void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llogfp);
-void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
-void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
-void writeAnnTAC(FILE *fid, MSEBoxModel *bm);
+//void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llogfp);
+//void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
+//void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
+//void writeAnnTAC(FILE *fid, MSEBoxModel *bm);
 void writePMeasure(FILE *fid, MSEBoxModel *bm);
 
 /* Output files */
-FILE * initAnnCatchFile(MSEBoxModel *bm);
-FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm);
-FILE * initAnnDiscardFile(MSEBoxModel *bm);
-FILE * initAnnEffortFile(MSEBoxModel *bm);
-FILE * initAnnRecCatchFile(MSEBoxModel *bm);
+//FILE * initAnnCatchFile(MSEBoxModel *bm);
+//FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm);
+//FILE * initAnnDiscardFile(MSEBoxModel *bm);
+//FILE * initAnnEffortFile(MSEBoxModel *bm);
+//FILE * initAnnRecCatchFile(MSEBoxModel *bm);
 FILE * initAnnTACFile(MSEBoxModel *bm);
 FILE * initPMeasureFile(MSEBoxModel *bm);
 
