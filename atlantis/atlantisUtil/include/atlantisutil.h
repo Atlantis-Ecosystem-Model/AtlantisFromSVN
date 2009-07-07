@@ -53,6 +53,9 @@
  *	16-06-2009 Bec Gorton
  *	Added a flag to the FunctGroupArray that is used to indicate if the group eats detritis. This is used in the atecology code
  *	in the reminNet calculations.
+ *
+ *	30-06-2009 Bec Gorton
+ *	Moved the SpeciesParamStruct structure into this header so it can be used to read in the fishery parameters.
  */
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
@@ -62,6 +65,7 @@
 #include <hash.h>
 #include <regExUtil.h>
 #include <atXMLUtil.h>
+#include "atFisheryStructure.h"
 
 /*Global variables */
 extern int verbose;
@@ -87,6 +91,8 @@ int *epiOrder;
 /* Storage for new values at each time step */
 FPTYPE ***newwctr; /* new water column tracer */
 FPTYPE ***newsedtr; /* new sediment tracer */
+extern char **paramStrings;
+extern char **cohortParamStrings;
 
 extern FPTYPE X_SiN;
 
@@ -363,6 +369,7 @@ typedef struct {
 
 
 }ProcessProps;
+
 /**
  *	The structure that is used to store information about each functional group
  *	in the model.
@@ -528,3 +535,13 @@ void assignTracerArrays(MSEBoxModel *bm);
 void outputTracerData(MSEBoxModel *bm, FILE *logfp);
 FPTYPE  readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
 
+
+
+
+typedef struct
+{
+    char        tag[100];        // The tag to insert
+    int         paramID;
+    int			checkType;
+    double		divider;
+}  SpeciesParamStruct;
