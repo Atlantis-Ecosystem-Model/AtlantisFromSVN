@@ -24,6 +24,11 @@
  *	11-05-2009 Bec Gorton
  *	Added the setAtlantisXMLNodeValueReplace function and got rid of the append function.
  *
+ *	07-07-2009 Bec Gorton
+ *	Changed the AtlantisXMLObjectNAMES to include information about the fishery nodes.
+ *	Also cleanup some of the generic XML functions - these were dying if the length of the comment got too long so i have allowed extra space.
+ *	I have moved the code that concats the comment and the units into  addCommentNode only - this was happening all over the place.
+ *
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,8 +52,15 @@ char *writeIntoArray(char *paramName, FPTYPE *valueArray, int size);
 FPTYPE *parseIntoArray(char *paramName, char *valueStr, int size, int entry_type);
 char *replaceStringEntry(char *valueStr, char *replaceStr, int size, int replaceIndex);
 
-char AtlantisXMLObjectNAMES[6][3][100] = { { "AttributeGroup", "AttributeGroupName", "" }, { "Attribute", "AttributeName", "AttributeValue" }, { "GroupAttribute", "GroupName", "AttributeValue" }, {
-		"AgeClassAttribute", "AgeClassName", "AttributeValue" }, { "TemporalAttribute", "AttributeName", "AttributeValue" }, { "CohortAttribute", "CohortName", "AttributeValue" } };
+char AtlantisXMLObjectNAMES[8][3][100] = {
+		{ "AttributeGroup", "AttributeGroupName", "" },
+		{ "Attribute", "AttributeName", "AttributeValue" },
+		{ "GroupAttribute", "GroupName", "AttributeValue" },
+		{"AgeClassAttribute", "AgeClassName", "AttributeValue" },
+		{ "TemporalAttribute", "AttributeName", "AttributeValue" },
+		{ "CohortAttribute", "CohortName", "AttributeValue" },
+		{ "FisheryArribute", "FisheyName", "AttributeValue" },
+		{"FisheyGroupAttribute", "GroupName", "AttributeValue"}};
 
 /* Comment out if attributes should be added as attributes not elements */
 //#define ELEMENT_ATTRIBUTE
@@ -176,11 +188,17 @@ void printNode(xmlNodePtr node) {
 }
 void addCommentNode(xmlNodePtr rootNode, char *comment, char *units) {
 	xmlNodePtr commentNode;
-	char commentString[2000];
+	char commentString[20000];
 
+
+	if(strlen(comment) > 2000){
+		quit("Comment is too long length = %d\n", strlen(comment));
+	}
 	strcpy(commentString, comment);
-	strcat(commentString, ". Units = ");
-	strcat(commentString, units);
+	if(strlen(units) > 0){
+		strcat(commentString, ". Units = ");
+		strcat(commentString, units);
+	}
 	commentNode = xmlNewComment((unsigned char *) commentString);
 	xmlAddChild(rootNode, commentNode);
 
@@ -366,8 +384,7 @@ void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attribute
 	xmlXPathObjectPtr attributeNode;
 	char xpath[1000];
 	char *currentValue;
-	char *newNodeValue; /* Hoping this is long enough */
-	//FPTYPE *valueArray;
+	char *newNodeValue;
 	int i;
 
 	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
@@ -454,11 +471,6 @@ void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, ch
 	char ch, buf[200], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
 	int buflen = 200;
-	char commentString[200];
-
-	strcpy(commentString, comment);
-	strcat(commentString, ". Units = ");
-	strcat(commentString, units);
 
 	/* Loop for all lines */
 	fseek(infile, 0L, 0);
@@ -496,15 +508,6 @@ void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char
 	char ch, buf[2000], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
 	int buflen = 2000;
-	char commentString[2000];
-
-	strcpy(commentString, comment);
-	if(units != NULL){
-		if(strcmp(units, "") > 0){
-			strcat(commentString, ". Units = ");
-			strcat(commentString, units);
-		}
-	}
 
 	/* Loop for all lines */
 	fseek(infile, 0L, 0);
@@ -528,7 +531,7 @@ void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char
 				fgets(buf, buflen, infile);
 
 				/* Create the new node */
-				createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, commentString, units, buf);
+				createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, buf);
 
 				return;
 
