@@ -1,4 +1,14 @@
-#ifndef ATXMLUTIL_H_
+/**
+ *  Revisions:
+ *
+ *  07-07-2009 Bec Gorton
+ *  Added the fishery node types to the AtlantisXMLObjectType enum definition.
+ *
+ *
+ */
+
+
+ #ifndef ATXMLUTIL_H_
 #define ATXMLUTIL_H_
 
 #include <libxml/xmlmemory.h>
@@ -12,7 +22,9 @@ typedef enum {
     ATLANTIS_GROUP_ATTRIBUTE = 2,
     ATLANTIS_AGE_CLASS_ATTRIBUTE = 3,
     ATLANTIS_TEMPORAL_ATTRIBUTE = 4,
-    ATLANTIS_COHORT_ATTRIBUTE = 5
+    ATLANTIS_COHORT_ATTRIBUTE = 5,
+    ATLANTIS_FISHERY_ATTRIBUTE = 6,
+    ATLANTIS_FISHERY_GROUP_ATTRIBUTE = 7
 } AtlantisXMLObjectType;
 
 typedef enum {
@@ -22,7 +34,7 @@ typedef enum {
 } AtlantisXMLATTRIBUTES;
 
 
-extern char AtlantisXMLObjectNAMES[6][3][100];
+extern char AtlantisXMLObjectNAMES[8][3][100];
 
 /* General purpose functions */
 void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units);
