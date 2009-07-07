@@ -137,6 +137,8 @@ AC_CONFIG_FILES([Makefile
                  atlantismain/Makefile
                  atlink/Makefile
                  atmanage/Makefile
+                 atharvest/Makefile
+                 atimplementation/Makefile
                  atphysics/Makefile
                  sjwlib/Makefile])
 AC_OUTPUT
