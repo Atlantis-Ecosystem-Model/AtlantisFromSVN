@@ -75,6 +75,16 @@
 	Changed the ncopen calls to use sjw_ncopen. This function checks that the
 	netcdf file exits before calling ncopen which will crash if the file is not
 	found.
+
+
+	07-07-2009 Bec Gorton
+	Moved the speciesParamStrings into this file - these are now setup in the atlantisUtil
+	lib so they can be used in the fishery and management libs.
+	Also started adding support for the fishery definition file to be read in. So there is now
+	an additional command line argument - the fishery definition file. Useage now includes:
+		-p fisheries.csv
+
+
  *********************************************************************/
 
 #include <stdio.h>
@@ -90,6 +100,7 @@
 #include <atlantisboxmodel.h>
 #include <atlantisutil.h>
 #include <atecologylib.h>
+#include <atHarvestLib.h>
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
@@ -106,6 +117,9 @@ int not_tracking_flux;
 
 FILE *logfp;
 FILE *haltfp;
+
+char **paramStrings;
+char **cohortParamStrings;
 
 /*************************************************************************************
  Basic model initialisation
@@ -138,7 +152,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	printf("argc = %d\n", argc);
 	/* Process arguments - where specified output filename used as basis for all output netcdf file names */
-	if (argc < 12)
+	if (argc < 14)
 		Usage();
 	while (--argc > 0) {
 		if ((*++argv)[0] == '-') {
@@ -214,6 +228,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 				if (argc < 2)
 					Usage();
 				strncpy(bm->functionGroupIfname, *++argv, BMSLEN);
+				argc--;
+				break;
+
+			case 'q':
+				if (argc < 2)
+					Usage();
+				strncpy(bm->fisheryIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			default:
@@ -301,6 +322,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Read in the functional group parameters */
 	if (readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
+
+
+
+	/* Read in theFishery parameters */
+	if (readFisheryInput(bm, bm->fisheryIfname, logfp) == FALSE)
+		quit("Failed to find Fishery file\n");
+
 
 	/*TODO: Fix so this isn't needed */
 	FunctGroupArray[PWNguild_id].ageGroupGuilds[adult_id] = PWNguild_id;
@@ -603,6 +631,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	if (do_biology) {
 		initBiology(bm, logfp);
 
+		/* Setup the harvest model */
+		initHarvest(bm, logfp);
 
 		/* Initialise management model */
 		initManage(bm, logfp);
@@ -982,7 +1012,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	need to be increased if the fisheries or group code ids increased in size */
 	bm->spNAME =  (char **)c_alloc2d(15, bm->K_num_tot_sp+1);	// The +1 is for DIN
 	bm->fisheryNAME =  (char **)c_alloc2d(15, bm->K_num_fisheries);
-	//bm->fisheryParamNAME =  (char **)c_alloc2d(15, tot_fisheries_prms);
+	bm->fisheryParamNAME =  (char **)c_alloc2d(25, tot_fisheries_prms);
 
 	setspNameID(bm);
 	setfisheryNameID(bm);
@@ -996,7 +1026,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	/* Species specific fishery parameters */
 	bm->SP_FISHERYprms = AllocInit3DArrayDouble(tot_sp_specif_fishing_prms, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
-	//SP_FISHERYprmsName = (char **)c_alloc2d(15, tot_sp_specif_fishing_prms);
+
 
 	/* Set up arrays for fisheries processes and parameters. */
 	if (bm->K_num_reg > bm->K_num_stocks_per_sp)
@@ -1370,6 +1400,9 @@ void modelshutdown(MSEBoxModel *bm)
 	/* Free memory allocated for model variable info */
 	printf("Freeing model variables\n");
 
+	c_free2d(paramStrings);
+    c_free2d(cohortParamStrings);
+
 	freeBMTracerInfo(bm);
 	freeBMphysInfo(bm);
 	freeBMFisheriesInfo(bm);
@@ -1442,6 +1475,7 @@ void modelshutdown(MSEBoxModel *bm)
 
 	c_free2d(bm->spNAME);
 	c_free2d(bm->fisheryNAME);
+	c_free2d(bm->fisheryParamNAME);
 
 	/* Free fishery arrays  */
 	printf("Freeing fisheries arrays\n");
@@ -1595,7 +1629,7 @@ but without that part of the model (biology or physics)
 void Usage()
 {
     // Old code quit("Usage: bm -i input.nc dump -o output.nc -s summary.nc -g grow_eat.nc -c fishing.nc -d detailed_fishing.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Also check diagnostic_blank.nc appropriate bgm file present\n");
-	quit("Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.prm \n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
+	quit("Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.prm -p fisheries.csv\n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
 }
 
 void setkill()
@@ -1627,8 +1661,233 @@ char *getFisheryName(MSEBoxModel *bm, int fisheryIndex) {
 }
 
 int getFisheryIndex(MSEBoxModel *bm, char *strPtr) {
+	int returnValue;
+
 	if (strcmp(strPtr, "REC") == 0)
 		return recfish_id;
 	else
-		return getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, strPtr);
+		returnValue = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, strPtr);
+
+	if(returnValue == -1)
+		quit("getFisheryName - fishery code %s not recognised", strPtr);
 }
+
+
+
+/**************************************************************************//**
+ *	Routines to free pre-existing age distribution arrays
+ *
+ *****************************************************************************/
+void setupParamStrings(MSEBoxModel *bm)
+{
+	// Need to move this into a seperate function.
+	paramStrings = (char **)c_alloc2d(25, tot_prms);
+    cohortParamStrings = (char **)c_alloc2d(25, cohortDepParams);
+
+	sprintf(paramStrings[flag_id], "%s", "flag");
+	sprintf(paramStrings[flagdem_id], "%s", "flagdem");
+	sprintf(paramStrings[flagplankfish_id], "%s", "flagplankfish");
+	sprintf(paramStrings[isbird_id], "%s", "isbird");
+	sprintf(paramStrings[isshark_id], "%s", "isshark");
+	sprintf(paramStrings[ismammal_id], "%s", "ismammal");
+	sprintf(paramStrings[flagrecruit_id], "%s", "flagrecruit");
+	sprintf(paramStrings[flagrecpeak_id], "%s", "flagrecpeak");
+	sprintf(paramStrings[flaglocalrecruit_id], "%s", "flaglocalrecruit");
+	sprintf(paramStrings[flagbearlive_id], "%s", "flagbearlive");
+	sprintf(paramStrings[flagmother_id], "%s", "flagmother");
+	sprintf(paramStrings[feed_while_spawn_id], "%s", "feed_while_spawn");
+	sprintf(paramStrings[flagq10eff_id], "%s", "flagq10eff");
+	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
+	sprintf(paramStrings[flagseperate_id], "%s", "flagseperate");
+	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
+
+	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
+
+	sprintf(paramStrings[Kcov_juv_id], "%s", "Kcov_juv_");
+	sprintf(paramStrings[Bcov_juv_id], "%s", "Bcov_juv_");
+	sprintf(paramStrings[Kcov_ad_id], "%s", "Kcov_ad_");
+	sprintf(paramStrings[Bcov_ad_id], "%s", "Bcov_ad_");
+	sprintf(paramStrings[KL_id], "%s", "KL_");
+	sprintf(paramStrings[KU_id], "%s", "KU_");
+	sprintf(paramStrings[KUP_id], "%s", "KUP_");
+	sprintf(paramStrings[KLP_id], "%s", "KLP_");
+	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
+	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
+	sprintf(paramStrings[KWRR_id], "%s", "KWRR_");
+	sprintf(paramStrings[recover_start_id], "%s", "recover_start_");
+	sprintf(paramStrings[recover_mult_id], "%s", "recover_mult_");
+	sprintf(paramStrings[BHbeta_id], "%s", "BHbeta_");
+	sprintf(paramStrings[BHalpha_id], "%s", "BHalpha_");
+	sprintf(paramStrings[Rbeta_id], "%s", "Rbeta_");
+	sprintf(paramStrings[Ralpha_id], "%s", "Ralpha_");
+	sprintf(paramStrings[PP_id], "%s", "PP_");
+	sprintf(paramStrings[hta_id], "%s", "hta_");
+	sprintf(paramStrings[htb_id], "%s", "htb_");
+	sprintf(paramStrings[pR_id], "%s", "pR_");
+
+	sprintf(paramStrings[li_a_id], "%s", "li_a_");
+	sprintf(paramStrings[li_b_id], "%s", "li_b_");
+	sprintf(paramStrings[KA_id], "%s", "KA_");
+	sprintf(paramStrings[KB_id], "%s", "KB_");
+
+	sprintf(paramStrings[E1_id], "%s", "E_");
+	sprintf(paramStrings[E2_id], "%s", "EPlant_");
+	sprintf(paramStrings[E3_id], "%s", "EDL_");
+	sprintf(paramStrings[E4_id], "%s", "EDR_");
+
+	sprintf(paramStrings[KSPA_id], "%s", "KSPA_");
+	sprintf(paramStrings[FSP_id], "%s", "FSP_");
+	sprintf(paramStrings[AgeClassSize_id], "%s", "_AgeClassSize");
+	sprintf(paramStrings[Recruit_Time_id], "%s", "_Recruit_Time");
+
+	sprintf(paramStrings[Recruit_Period_id], "%s", "Recruit_Period_");
+
+	sprintf(paramStrings[spawn_period_id], "%s", "_spawn_period");
+	sprintf(paramStrings[age_mat_id], "%s", "_age_mat");
+	sprintf(paramStrings[FDMort_id], "%s", "FDM_");
+	sprintf(paramStrings[FDG_id], "%s", "FDG_");
+
+	sprintf(paramStrings[log_mult_id], "%s", "_log_mult");
+	sprintf(paramStrings[min_spawn_temp_id], "%s", "_min_spawn_temp");
+	sprintf(paramStrings[max_spawn_temp_id], "%s", "_max_spawn_temp");
+	sprintf(paramStrings[min_move_temp_id], "%s", "_min_move_temp");
+	sprintf(paramStrings[max_move_temp_id], "%s", "_max_move_temp");
+	sprintf(paramStrings[predcase_id], "%s", "predcase_");
+
+	sprintf(paramStrings[habitat_dependent_id], "%s", "_habdepend");
+	sprintf(paramStrings[ddepend_move_id], "%s", "_ddepend_move");
+
+	sprintf(paramStrings[vlb_id], "%s", "vlb_");
+
+	sprintf(paramStrings[FDGDL_id], "%s", "FDGDL_");
+	sprintf(paramStrings[FDGDR_id], "%s", "FDGDR_");
+	sprintf(paramStrings[age_structured_prey_id], "%s", "age_structured_prey_");
+	sprintf(paramStrings[KTUR_id], "%s", "KTUR_");
+	sprintf(paramStrings[KIRR_id], "%s", "KIRR_");
+	sprintf(paramStrings[vl_id], "%s", "vl_");
+	sprintf(paramStrings[ht_id], "%s", "ht_");
+	sprintf(paramStrings[KN_id], "%s", "KN_");
+	sprintf(paramStrings[KS_id], "%s", "KS_");
+	sprintf(paramStrings[KF_id], "%s", "KF_");
+	sprintf(paramStrings[KLYS_id], "%s", "KLYS_");
+	sprintf(paramStrings[mD_id], "%s", "mD_");
+	sprintf(paramStrings[mO_id], "%s", "mO_");
+	sprintf(paramStrings[mS_id], "%s", "mS_");
+	sprintf(paramStrings[KO2_id], "%s", "KO2_");
+	sprintf(paramStrings[KO2LIM_id], "%s", "KO2LIM_");
+
+	sprintf(paramStrings[max_id], "%s", "max");
+	sprintf(paramStrings[low_id], "%s", "_low");
+	sprintf(paramStrings[thresh_id], "%s", "thresh");
+	sprintf(paramStrings[sat_id], "%s", "_sat");
+	sprintf(paramStrings[FSBDR_id], "%s", "FSBDR_");
+
+    sprintf(paramStrings[flux_thresh_id], "%s", "thresh");
+    sprintf(paramStrings[flux_damp_id], "%s", "damp");
+
+    sprintf(cohortParamStrings[mL_T15_id], "%s", "mL_");
+    sprintf(cohortParamStrings[mQ_T15_id], "%s", "mQ_");
+    sprintf(cohortParamStrings[Time_Spawn_id], "%s", "_Time_Spawn");
+
+	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
+	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
+	sprintf(paramStrings[homerangerad_id], "%s", "_homerangerad");
+	sprintf(paramStrings[rangeoverlap_id], "%s", "_rangeoverlap");
+
+	/* The fisheries params */
+	sprintf(paramStrings[flagfish_id], "%s", "flagfish");
+	sprintf(paramStrings[access_thru_wc_id], "%s", "flag_access_thru_wc_" );
+	sprintf(paramStrings[tier_id], "%s", "tier");
+	sprintf(paramStrings[regionalSP_id], "%s", "regionalSP");
+	sprintf(paramStrings[basketSP_id], "%s", "basketSP");
+	sprintf(paramStrings[basket_size_id], "%s", "basket_size");
+	sprintf(paramStrings[coType_id], "%s", "coType_");
+
+
+
+
+	bm->SP_FISHERYprmsName = (char **)c_alloc2d(100, tot_sp_specif_fishing_prms);
+	sprintf(bm->SP_FISHERYprmsName[sel_id],"%s", "sel_");
+	sprintf(bm->SP_FISHERYprmsName[flagQchange_id],"%s","flagQchange_");
+	sprintf(bm->SP_FISHERYprmsName[Q_num_changes_id],"%s","_q_changes");
+	sprintf(bm->SP_FISHERYprmsName[q_id],"%s", "q_");
+	sprintf(bm->SP_FISHERYprmsName[mFC_start_age_id],"%s","_mFC_startage");
+	sprintf(bm->SP_FISHERYprmsName[mFC_num_changes_id],"%s","_mFC_changes");
+	sprintf(bm->SP_FISHERYprmsName[mFC_id],"%s", "mFC_");
+	sprintf(bm->SP_FISHERYprmsName[flagFchange_id],"%s","flagFchange_");
+	sprintf(bm->SP_FISHERYprmsName[flaghabitat_id],"%s","flaghabitat_");
+	sprintf(bm->SP_FISHERYprmsName[flagescapement_id],"%s","flagescapement_");
+	sprintf(bm->SP_FISHERYprmsName[flagF_id],"%s","flagF_");
+	sprintf(bm->SP_FISHERYprmsName[Ka_escape_id],"%s","Ka_escape_");
+	sprintf(bm->SP_FISHERYprmsName[Kb_escape_id],"%s","Kb_escape_");
+	sprintf(bm->SP_FISHERYprmsName[flagdiscard_id],"%s","flagdiscard_");
+	sprintf(bm->SP_FISHERYprmsName[flagchangeDISCRD_id],"%s","flagchangeDISCRD_");
+	sprintf(bm->SP_FISHERYprmsName[DISCRD_num_changes_id],"%s","_discard_changes");
+	sprintf(bm->SP_FISHERYprmsName[FFCDR_id],"%s","FFCDR_");
+	sprintf(bm->SP_FISHERYprmsName[FC_thresh_id],"%s","FC_thresh_");
+	sprintf(bm->SP_FISHERYprmsName[FC_high_thresh_id],"%s","FC_high_thresh_");
+	sprintf(bm->SP_FISHERYprmsName[FCthreshli_id],"%s","FCthreshli_");
+	sprintf(bm->SP_FISHERYprmsName[k_retain_id],"%s","k_retain_");
+	sprintf(bm->SP_FISHERYprmsName[incidmort_id],"%s","incidmort_");
+	sprintf(bm->SP_FISHERYprmsName[k_waste_id],"%s","k_waste_");
+	sprintf(bm->SP_FISHERYprmsName[p_escape_id],"%s","p_escape_");
+	sprintf(bm->SP_FISHERYprmsName[TAC_num_changes_id],"%s","_TAC_changes");
+	sprintf(bm->SP_FISHERYprmsName[flagimposecatch_id],"%s","flagimposecatch_");
+	sprintf(bm->SP_FISHERYprmsName[imposecatchstart_id],"%s","imposecatchstart_");
+	sprintf(bm->SP_FISHERYprmsName[imposecatchend_id],"%s","imposecatchend_");
+	sprintf(bm->SP_FISHERYprmsName[FC_reportscale_id],"%s","reportscale_");
+	sprintf(bm->SP_FISHERYprmsName[trip_lim_id],"%s","TripLimit_");
+	sprintf(bm->SP_FISHERYprmsName[co_sp_catch_id],"%s","co_sp_catch_");
+	sprintf(bm->SP_FISHERYprmsName[co_sp_catch2_id],"%s","co_sp_catch2_");
+	sprintf(bm->SP_FISHERYprmsName[prop_spawn_close_id],"%s","prop_spawn_close_");
+	sprintf(bm->SP_FISHERYprmsName[TAC_id],"%s", "TAC_");
+	sprintf(bm->SP_FISHERYprmsName[FC_case_id],"%s", "FC_case");
+
+
+
+//#define sel_id 0
+//#define flagQchange_id 1
+//#define Q_num_changes_id 2
+//#define q_id 3
+//#define flaghabitat_id 4
+//#define flagescapement_id 5
+//#define p_escape_id 6
+//#define Ka_escape_id 7
+//#define Kb_escape_id 8
+//#define flagdiscard_id 9
+//#define flagchangeDISCRD_id 10
+//#define DISCRD_num_changes_id 11
+//#define FFCDR_id 12
+//#define FCthreshli_id 13
+//#define k_retain_id 14
+//#define k_waste_id 15
+//#define FC_thresh_id 16
+//#define TAC_id 17
+//#define FC_high_thresh_id 18
+//#define flagimposecatch_id 19
+//#define imposecatchstart_id 20
+//#define imposecatchend_id 21
+//#define saleprice_id 22
+//#define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */
+//#define flagquota_id 24
+//#define marketwgt_id 25					/* Market weighting for amount of fish feed to each market */
+//#define co_sp_catch_id 26			    /* ID of companion in companion TAC */
+//#define flagF_id 27					    /* flag indicating whether fishing mortalities being used instead of effort model */
+//#define mFC_id 28
+//#define mFC_num_changes_id 29
+//#define flagFchange_id 30
+//#define desired_chrt_id 31
+//#define origprice_id 32
+//#define co_sp_catch2_id 33			    /* ID of companion in companion TAC */
+//#define incidmort_id 34
+//#define TAC_num_changes_id 35
+//#define mFC_start_age_id 36
+//#define FC_reportscale_id 37
+//#define TACvsMPA_id 38					/* Whether to reduce q to reflect effects of seasonal spawning season closures */
+//#define prop_spawn_close_id 39
+//#define trip_lim_id 40
+//#define phase_out_id 41					/* Day of run when TAC should be phased out completely */
+//#define phase_start_id 42				/* Day of run when TAC phase out begins */
+
+}
+
