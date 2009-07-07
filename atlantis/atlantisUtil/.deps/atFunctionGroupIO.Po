@@ -30,6 +30,7 @@ atFunctionGroupIO.o: atFunctionGroupIO.c /usr/include/stdio.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
   ../atmanage/include/atManageModule.h \
+  ../atharvest/include/atHarvestModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atlantisUtil/include/atTracer.h \
@@ -53,7 +54,9 @@ atFunctionGroupIO.o: atFunctionGroupIO.c /usr/include/stdio.h \
   /usr/include/libxml2/libxml/xlink.h /usr/include/libxml2/libxml/SAX2.h \
   /usr/include/libxml2/libxml/xpath.h /usr/include/regex.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
-  ../atlantisUtil/include/atXMLUtil.h
+  ../atlantisUtil/include/atXMLUtil.h \
+  ../atlantisUtil/include/atFisheryStructure.h \
+  ../atmanage/include/atManageLib.h
 
 /usr/include/stdio.h:
 
@@ -177,6 +180,8 @@ atFunctionGroupIO.o: atFunctionGroupIO.c /usr/include/stdio.h \
 
 ../atmanage/include/atManageModule.h:
 
+../atharvest/include/atHarvestModule.h:
+
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
@@ -238,3 +243,7 @@ atFunctionGroupIO.o: atFunctionGroupIO.c /usr/include/stdio.h \
 ../atlantisUtil/include/regExUtil.h:
 
 ../atlantisUtil/include/atXMLUtil.h:
+
+../atlantisUtil/include/atFisheryStructure.h:
+
+../atmanage/include/atManageLib.h:

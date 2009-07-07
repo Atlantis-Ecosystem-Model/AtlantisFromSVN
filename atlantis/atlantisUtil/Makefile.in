@@ -56,7 +56,7 @@ libatlantisutil_a_LIBADD =
 am_libatlantisutil_a_OBJECTS = atlantisutil.$(OBJEXT) \
 	arrayUtil.$(OBJEXT) hash.$(OBJEXT) unix.$(OBJEXT) \
 	atIOUtil.$(OBJEXT) atFunctionGroupIO.$(OBJEXT) \
-	atXMLUtil.$(OBJEXT)
+	atXMLUtil.$(OBJEXT) atFisheryIO.$(OBJEXT)
 libatlantisutil_a_OBJECTS = $(am_libatlantisutil_a_OBJECTS)
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
@@ -79,7 +79,7 @@ AWK = @AWK@
 CC = gcc
 CCDEPMODE = @CCDEPMODE@
 
-#libatlantisutill_a_HEADERS= atFileConvert.h
+#libatlantisutill_a_HEADERS= atFileConvert.h atFisheryIO.h
 
 # overide the -O2 flag
 CFLAGS = 
@@ -172,6 +172,7 @@ top_srcdir = @top_srcdir@
 INCLUDES = $(shell pkg-config --cflags libcsoap) \
 	-I$(top_srcdir)/atassess/include -I$(top_srcdir)/atecology/include \
 	-I$(top_srcdir)/ateconomic/include -I$(top_srcdir)/atlantisUtil/include -I$(top_srcdir)/atlantismain/include \
+	-I$(top_srcdir)/atharvest/include -I$(top_srcdir)/atimplementation/include \
 	-I$(top_srcdir)/atmanage/include -I$(top_srcdir)/atphysics/include -I$(top_srcdir)/atFileConvert/include \
 	-I$(top_srcdir)/sjwlib/include -I$(top_srcdir)/atlink/include  -I. -I$(top_srcdir)/atlantismain \
 	-I$(top_srcdir)/ConvertAtlantis/include
@@ -184,7 +185,7 @@ WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatlantisutil.a
 libatlantisutil_adir = $(includedir)/atlantisUtil
-libatlantisutil_a_SOURCES = atlantisutil.c arrayUtil.c hash.c unix.c atIOUtil.c atFunctionGroupIO.c atXMLUtil.c
+libatlantisutil_a_SOURCES = atlantisutil.c arrayUtil.c hash.c unix.c atIOUtil.c atFunctionGroupIO.c atXMLUtil.c atFisheryIO.c
 all: all-am
 
 .SUFFIXES:
@@ -259,6 +260,7 @@ distclean-compile:
 	-rm -f *.tab.c
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/arrayUtil.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atFisheryIO.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atFunctionGroupIO.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atIOUtil.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atXMLUtil.Po@am__quote@

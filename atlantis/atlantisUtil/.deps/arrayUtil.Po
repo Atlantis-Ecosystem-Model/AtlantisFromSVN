@@ -32,6 +32,7 @@ arrayUtil.o: arrayUtil.c /usr/include/stdio.h /usr/include/features.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
   ../atmanage/include/atManageModule.h \
+  ../atharvest/include/atHarvestModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h
 
@@ -164,6 +165,8 @@ arrayUtil.o: arrayUtil.c /usr/include/stdio.h /usr/include/features.h \
 ../atphysics/include/atPhysicsModule.h:
 
 ../atmanage/include/atManageModule.h:
+
+../atharvest/include/atHarvestModule.h:
 
 ../atecology/include/atecologyModule.h:
 
