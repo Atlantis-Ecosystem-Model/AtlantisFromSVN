@@ -29,6 +29,9 @@
  *	Also cleanup some of the generic XML functions - these were dying if the length of the comment got too long so i have allowed extra space.
  *	I have moved the code that concats the comment and the units into  addCommentNode only - this was happening all over the place.
  *
+ *	09-07-2009 Bec Gorton
+ *	Added the AtlantisXMLAttributeTypeStrings array to store information about the possible attribute types.
+ *
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -79,7 +82,8 @@ char AtlantisXMLAttributeTypeStrings[5][100] = {
 		{"Boolean" },
 		{"FloatArray" },
 		{"IntegerArray" },
-		{"Lookup"}
+		{"Lookup"},
+		{"BooleanArray"}
 };
 
 
