@@ -19,7 +19,7 @@ void addCommentNode(xmlNodePtr rootNode, char *comment, char *units);
 
 
 /* Useful functions in the atBiolConvert code that are used by the other files */
-void parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units,
+xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units,
 		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
 		void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr));
 
