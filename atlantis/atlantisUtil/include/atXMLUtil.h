@@ -5,6 +5,8 @@
  *  Added the fishery node types to the AtlantisXMLObjectType enum definition.
  *
  *
+ *	09-07-2009 Bec Gorton
+ *	Added the AtlantisXMLATTRIBUTETYPES enum to define the possible attribute types.
  */
 
 
@@ -41,7 +43,8 @@ typedef enum {
     BOOLEAN = 2,
     FLOATARRAY = 3,
     INTEGERARRAY = 4,
-    LOOKUP = 5
+    LOOKUP = 5,
+    BOOLEANARRAY = 6
 } AtlantisXMLATTRIBUTETYPES;
 
 extern char AtlantisXMLObjectNAMES[8][3][100];
