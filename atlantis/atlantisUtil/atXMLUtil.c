@@ -53,14 +53,15 @@ FPTYPE *parseIntoArray(char *paramName, char *valueStr, int size, int entry_type
 char *replaceStringEntry(char *valueStr, char *replaceStr, int size, int replaceIndex);
 
 char AtlantisXMLObjectNAMES[8][3][100] = {
-		{ "AttributeGroup", "AttributeGroupName", "" },
-		{ "Attribute", "AttributeName", "AttributeValue" },
-		{ "GroupAttribute", "GroupName", "AttributeValue" },
+		{"AttributeGroup", "AttributeGroupName", "" },
+		{"Attribute", "AttributeName", "AttributeValue" },
+		{"GroupAttribute", "GroupName", "AttributeValue" },
 		{"AgeClassAttribute", "AgeClassName", "AttributeValue" },
-		{ "TemporalAttribute", "AttributeName", "AttributeValue" },
-		{ "CohortAttribute", "CohortName", "AttributeValue" },
-		{ "FisheryArribute", "FisheyName", "AttributeValue" },
-		{"FisheyGroupAttribute", "GroupName", "AttributeValue"}};
+		{"TemporalAttribute", "AttributeName", "AttributeValue" },
+		{"CohortAttribute", "CohortName", "AttributeValue" },
+		{"FisheryArribute", "FisheyName", "AttributeValue" },
+		{"FisheyGroupAttribute", "GroupName", "AttributeValue"}
+};
 
 /* Comment out if attributes should be added as attributes not elements */
 //#define ELEMENT_ATTRIBUTE
@@ -186,23 +187,7 @@ void printNode(xmlNodePtr node) {
 	xmlBufferFree(buff);
 
 }
-void addCommentNode(xmlNodePtr rootNode, char *comment, char *units) {
-	xmlNodePtr commentNode;
-	char commentString[20000];
 
-
-	if(strlen(comment) > 2000){
-		quit("Comment is too long length = %d\n", strlen(comment));
-	}
-	strcpy(commentString, comment);
-	if(strlen(units) > 0){
-		strcat(commentString, ". Units = ");
-		strcat(commentString, units);
-	}
-	commentNode = xmlNewComment((unsigned char *) commentString);
-	xmlAddChild(rootNode, commentNode);
-
-}
 
 /**
  * \Add a property to the given node.
@@ -219,6 +204,32 @@ void addNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attrib
 #endif
 
 }
+
+void addCommentNode(xmlNodePtr rootNode, char *comment, char *units) {
+	xmlNodePtr commentNode;
+	char commentString[20000];
+
+
+	if(strlen(comment) > 2000){
+		quit("Comment is too long length = %d\n", strlen(comment));
+	}
+	strcpy(commentString, comment);
+	if(strlen(units) > 0){
+		strcat(commentString, ". Units = ");
+		strcat(commentString, units);
+	}
+	//commentNode = xmlNewComment((unsigned char *) commentString);
+	//xmlAddChild(rootNode, commentNode);
+
+	if(strlen(units) > 0){
+		addNodeProperty(rootNode, "AttributeUnits", units);
+	}
+
+	if(strlen(comment) > 0){
+		addNodeProperty(rootNode, "AttributeDescription", comment);
+	}
+}
+
 
 /**
  * \Add a property to the given node.
@@ -307,12 +318,47 @@ void buildNodeXPath(xmlNodePtr parent, char *xpath, char *nodeName, char *attrib
  *
  *
  */
+xmlNodePtr createAtlantisLookupXMLNode(xmlNodePtr parent) {
+	xmlNodePtr attributeNode;
+
+	//addCommentNode(parent, commentString, units);
+	attributeNode = xmlNewChild(parent, NULL, (unsigned char *) "Lookup", (unsigned char *) "");
+	//addNodeProperty(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
+
+	return attributeNode;
+}
+
+/**
+ * \brief Create and return a new atlantis Attribute node of the given type.
+ *
+ *
+ *
+ */
+xmlNodePtr createAtlantisLookupValueXML(xmlNodePtr parent, char *value, char *description) {
+	xmlNodePtr lookupNode;
+
+	//addCommentNode(parent, commentString, units);
+	lookupNode = xmlNewChild(parent, NULL, (unsigned char *) "LookupValue", (unsigned char *) "");
+	addNodeProperty(lookupNode, "LookupValue", value);
+	addNodeProperty(lookupNode, "LookupDescription", description);
+
+	return lookupNode;
+}
+
+/**
+ * \brief Create and return a new atlantis Attribute node of the given type.
+ *
+ *
+ *
+ */
 xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value) {
 	xmlNodePtr attributeNode;
 
-	addCommentNode(parent, commentString, units);
+	//addCommentNode(parent, commentString, units);
 	attributeNode = xmlNewChild(parent, NULL, (unsigned char *) AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], (unsigned char *) "");
+
 	addNodeProperty(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
+	addCommentNode(attributeNode, commentString, units);
 
 	if (strlen(value) > 0) {
 		//printf("set prop %s = %s\n", attributeName, value);
@@ -458,6 +504,52 @@ char *getAtlantisNodeValueString(int type, xmlNodePtr node) {
 	char *value = getNodeProperty(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 	return value;
 }
+//
+///**
+// * \brief Create a new node appended to the cur node.
+// *
+// * This function will search through the original input file
+// * and create a replacement node in the XML document.
+// *
+// */
+//void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units) {
+//	double value = 0;
+//	char ch, buf[200], seps[] = " ,\t\n";
+//	char *varstr, *valuestr;
+//	int buflen = 200;
+//
+//	/* Loop for all lines */
+//	fseek(infile, 0L, 0);
+//	while (fgets(buf, buflen, infile) != NULL) {
+//		ch = buf[0];
+//		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
+//			/* it's a parameter line */
+//			varstr = strtok(buf, seps);
+//
+//			if (strcmp(varstr, valueName) == 0) {
+//
+//				valuestr = strtok(NULL, seps);
+//
+//				if (valuestr == NULL)
+//					quit("\ncreateNode: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
+//				if (strlen(valuestr) == 0) {
+//					quit("\ncreateNode: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
+//				}
+//
+//				value = (double) atof(valuestr);
+//				//printf("valuestr = %s\n",valuestr);
+//
+//
+//				/* Create the new node */
+//				createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
+//				//createAtlantisAttributeXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
+//				return;
+//
+//			}
+//		}
+//	}
+//	quit("createNode: Could not find %s\n", valueName);
+//}
 
 /**
  * \brief Create a new node appended to the cur node.
@@ -466,11 +558,12 @@ char *getAtlantisNodeValueString(int type, xmlNodePtr node) {
  * and create a replacement node in the XML document.
  *
  */
-void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units) {
+xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, char *type, char *recommendedValue) {
 	double value = 0;
 	char ch, buf[200], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
 	int buflen = 200;
+	xmlNodePtr returnNode;
 
 	/* Loop for all lines */
 	fseek(infile, 0L, 0);
@@ -495,14 +588,22 @@ void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, ch
 
 
 				/* Create the new node */
-				createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
-				return;
+				returnNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
+				//createAtlantisAttributeXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
+
+
+				addNodeProperty(returnNode, "AttributeType", type);
+				addNodeProperty(returnNode, "AttributeRecommendedValue", recommendedValue);
+
+
+				return returnNode;;
 
 			}
 		}
 	}
 	quit("createNode: Could not find %s\n", valueName);
 }
+
 
 void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units) {
 	char ch, buf[2000], seps[] = " ,\t\n";

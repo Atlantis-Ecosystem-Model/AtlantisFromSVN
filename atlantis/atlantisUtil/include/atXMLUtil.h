@@ -37,7 +37,7 @@ typedef enum {
 extern char AtlantisXMLObjectNAMES[8][3][100];
 
 /* General purpose functions */
-void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units);
+xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, char *type, char *recommendedValue);
 void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units);
 
 xmlXPathObjectPtr
@@ -53,6 +53,8 @@ int readAtlantisXMLArrayChecked(int type, xmlNodePtr parent, int entry_type, cha
 
 char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName);
 
+xmlNodePtr createAtlantisLookupXMLNode(xmlNodePtr parent);
+xmlNodePtr createAtlantisLookupValueXML(xmlNodePtr parent, char *value, char *description);
 
 xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value);
 xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName);
