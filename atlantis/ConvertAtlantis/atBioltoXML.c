@@ -40,6 +40,12 @@ Added the SEAGRASS invertebrate type.
 Changed the k_trans value to be a species parameter. The k_trans value is now used for the
 BFS, BFF and BFD values. For the rest of the groups 1.0 is used. parseFileSingleLine is used in convertAtlantis
 to create the new XML.
+
+09-07-2009 Bec Gorton
+Change the biology XML to contain a number of additional values:
+	- the type of the parameters are stored. The possible types are defined in AtlantisXMLAttributeTypeStrings.
+	- the possible value are also added with the LOOKUP attribute type.
+	- the recommended values
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -2452,15 +2458,15 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 	createSpeciesParamXML(bm, fp, groupingNode, Kcov_juv_id, "FLAG_KCOV_JUV", "^Kcov_juv_",
 			"Exponent of refuge relationship with biogenic habitat - juv value", "", FLOAT, "3.0");
 	createSpeciesParamXML(bm, fp, groupingNode, Bcov_juv_id, "FLAG_BCOV_JUV", "^Bcov_juv_",
-			"Coefft of refuge relationship with biogenic habitat - juv value", "", FLOAT);
+			"Coefft of refuge relationship with biogenic habitat - juv value", "", FLOAT, "0.5 - 0.6");
 	createSpeciesParamXML(bm, fp, groupingNode, Kcov_ad_id, "FLAG_KCOV_AD", "^Kcov_ad_",
-			"Exponent of refuge relationship with biogenic habitat - adult value", "", FLOAT);
+			"Exponent of refuge relationship with biogenic habitat - adult value", "", FLOAT, "2.1 - 3.0");
 	createSpeciesParamXML(bm, fp, groupingNode, Bcov_ad_id, "FLAG_BCOV_AD", "^Bcov_ad_",
-			"Coefft of refuge relationship with biogenic habitat - adult value", "", FLOAT);
+			"Coefft of refuge relationship with biogenic habitat - adult value", "", FLOAT, "0.01 - 0.6");
 
 	createSpeciesParamXML(bm, fp, groupingNode, habitat_dependent_id, "IsHabitat_Dependent_Flag", "_habdepend$",
 			"This flag specifies whether the presence of any species is linked to presence of a geologic or biogenic habitat type",
-			"", BOOLEAN);
+			"", BOOLEAN, "0");
 
 	parseFile(
 			bm,
@@ -2469,97 +2475,102 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 			"Group_Habitat_Preference",
 			"habitat",
 			"Vectors indicating which habitats each group prefers. 1=group lives on the habitat, 0=not present. The list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon",
-			"", InitHabitatXML, HabitatXMLFunction);
+			"",
+			BOOLEANARRAY, 10, InitHabitatXML, HabitatXMLFunction);
 
 }
-//
-//void createSpatialThresholdXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-//	xmlNodePtr groupingNode;
-//	xmlNodePtr newnode;
-//
-//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Spatial_Threshold", "Threshold spatial factors for filter feeders if using ERSEM formulation", "", "");
-//
-//	newnode = InitMaxLimitationSpeciesXML(bm, groupingNode, "FLAG_MAX", "Maximum Biomass", "mg.N.m-2");
-//	createSpeciesParamXML(bm, fp, groupingNode, max_id, "FLAG_MAX", "[A-Z]{2,3}max$", "", "");
-//	createSpeciesParamXML(bm, fp, groupingNode, sat_id, "FLAG_SAT", "_sat$", "Interference to uptake due to shading", "mg.N.m-2");
-//	createSpeciesParamXML(bm, fp, groupingNode, thresh_id, "FLAG_THRESH", "[A-Z]{3}thresh$", "", "mg.N.m-2");
-//	createSpeciesParamXML(bm, fp, groupingNode, low_id, "FLAG_LOW", "_low$", "Little space limitation (pop too small_num)", "mg.N.m-2");
-//
-//}
-//
-//void createMigrationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-//	xmlNodePtr groupingNode;
-//
-//
-//	/* migration information */
-//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Migration", "The migration information", "", "");
-//
-//	createSpeciesParamXML(
-//			bm,
-//			fp,
-//			groupingNode,
-//			num_migrate_id,
-//			"FLAG_MIGRATE",
-//			"Migrate$",
-//			"Flags for invertebrate migration out of model domain (enter juveniles and adults separately for CEP and PWN - as may be separate groups, rather than age groups), 0=always remain within the model domain, 1+=migrate in/out of the model",
-//			"");
-//
-//	parseFile(
-//			bm,
-//			fp,
-//			groupingNode,
-//			"MigrateIOBox",
-//			"^MigIOBox_",
-//			"Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)",
-//			"", InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
-//	parseFile(bm, fp, groupingNode, "MigrateReturn", "_Migrate_Return$", "Day of year the functional group returns to the model domain", "day",
-//			InitMigrateXML, MigrateReturnXMLFunction);
-//	parseFile(bm, fp, groupingNode, "MigratePeriod", "_Migrate_Period$", "Period of time migrating group exits/enters over", "days",
-//			InitMigrateXML, MigrateReturnXMLFunction);
-//	parseFile(bm, fp, groupingNode, "MigrateTime", "_Migrate_Time$", "Day of year the functional group leaves to the model domain", "day",
-//			InitMigrateXML, MigrateReturnXMLFunction);
-//
-//	createNode(fp, groupingNode, "k_migslow", "0 = all migrators leave at once, 1 = migrators leave gradually", "");
-//
-//	parseFile(
-//			bm,
-//			fp,
-//			groupingNode,
-//			"MigrateStockReturn",
-//			"_ReturnStock$",
-//			"Migration return stock - set value to the integer number identifiying the stock the immigrating individuals enter. If set to 0 then the returning individuals will be spread uniformly across all stocks.",
-//			"", InitStockMigrateXML, MigrateReturnXMLFunction);
-//	parseFile(bm, fp, groupingNode, "MigrateProportionIncrease", "_FSMG$", "Proportional increases in size while outside model domain", "",
-//			InitMigrateXML, MigrateReturnXMLFunction);
-//	parseFile(bm, fp, groupingNode, "MigrateSurvivorshipProportion", "_FSM$",
-//			"external/migration survivorship - proportion of migrating biomass that return to the model domain", "", InitMigrateXML,
-//			MigrateReturnXMLFunction);
-//
-//	parseFile(bm, fp, groupingNode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$",
-//			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
-//			SpeciesLastXMLFunction);
-//	parseFile(bm, fp, groupingNode, "KMIG_SN", "^KMIGa_[A-Z]{2,3}sn$",
-//			"Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
-//			KMIGXMLFunction);
-//	parseFile(bm, fp, groupingNode, "KMIG_RN", "^KMIGa_[A-Z]{2,3}rn$",
-//			"Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
-//			KMIGXMLFunction);
-//
-//	createNodeValueNextLine(fp, groupingNode, "KMIGa_INVERT", "Invertebrate migration parameters - biomass beginning outside model domain", "");
-//}
-//
-//void createVertBodyXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-//	xmlNodePtr groupingNode;
-//
-//	/* migration information */
-//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "VertebrateBody", "Vertebrate body form and aging detail", "", "");
-//
-//	createNode(fp, groupingNode, "X_RS", "Ratio reserve to structure tissue in well fed vertebrates", "");
-//	createNode(fp, groupingNode, "Kthresh1", "Threshhold rel. reserve when handling time is reduced", "");
-//	createNode(fp, groupingNode, "Kthresh2", "Threshhold rel. reserve when costs reduce + handling time inc", "");
-//	createNode(fp, groupingNode, "KHTD", "Factor handling time reduced by for thresh2<relres<thesh1", "");
-//	createNode(fp, groupingNode, "KHTI", "Factor handling time increased by for relres<thresh2", "");
-//}
+
+void createSpatialThresholdXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode;
+	xmlNodePtr newnode;
+
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Spatial_Threshold", "Threshold spatial factors for filter feeders if using ERSEM formulation", "", "");
+
+	newnode = InitMaxLimitationSpeciesXML(bm, groupingNode, "FLAG_MAX", "Maximum Biomass", "mg.N.m-2");
+	createSpeciesParamXML(bm, fp, groupingNode, max_id, "FLAG_MAX", "[A-Z]{2,3}max$", "", "", FLOAT, "1000 - 50000");
+	createSpeciesParamXML(bm, fp, groupingNode, sat_id, "FLAG_SAT", "_sat$", "Interference to uptake due to shading", "mg.N.m-2", FLOAT, "2500 - 3000");
+	createSpeciesParamXML(bm, fp, groupingNode, thresh_id, "FLAG_THRESH", "[A-Z]{3}thresh$", "", "mg.N.m-2", FLOAT, "1000");
+	createSpeciesParamXML(bm, fp, groupingNode, low_id, "FLAG_LOW", "_low$", "Little space limitation (pop too small_num)", "mg.N.m-2", FLOAT, "2000 - 3000");
+
+}
+
+void createMigrationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode;
+
+
+	/* migration information */
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Migration", "The migration information", "", "");
+
+	createSpeciesParamXML(
+			bm,
+			fp,
+			groupingNode,
+			num_migrate_id,
+			"NUM_MIGRATIONS",
+			"Migrate$",
+			"Flags for species migration out of model domain (enter juveniles and adults separately for age structured groups), 0=always remain within the model domain, 1+=migrate in/out of the model",
+			"", INTEGER, "0");
+
+	parseFile(
+			bm,
+			fp,
+			groupingNode,
+			"MigrateIOBox",
+			"^MigIOBox_",
+			"Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)",
+			"", FLOATARRAY, bm->nbox, InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
+	parseFile(bm, fp, groupingNode, "MigrateReturn", "_Migrate_Return$", "Day of year the functional group returns to the model domain", "day",
+			INTEGERARRAY, "Array of size NUM_MIGRATIONS for each migrating group.", InitMigrateXML, MigrateReturnXMLFunction);
+	parseFile(bm, fp, groupingNode, "MigratePeriod", "_Migrate_Period$", "Period of time migrating group exits/enters over", "days",
+			INTEGERARRAY, "Array of size NUM_MIGRATIONS for each migrating group.", InitMigrateXML, MigrateReturnXMLFunction);
+	parseFile(bm, fp, groupingNode, "MigrateTime", "_Migrate_Time$", "Day of year the functional group leaves to the model domain", "day",
+			INTEGERARRAY,"Array of size NUM_MIGRATIONS for each migrating group.", InitMigrateXML, MigrateReturnXMLFunction);
+
+	createNode(fp, groupingNode, "k_migslow", "0 = all migrators leave at once, 1 = migrators leave gradually", "", BOOLEAN, "0");
+
+	parseFile(
+			bm,
+			fp,
+			groupingNode,
+			"MigrateStockReturn",
+			"_ReturnStock$",
+			"Migration return stock - set value to the integer number identifying the stock the immigrating individuals enter. If set to 0 then the returning individuals will be spread uniformly across all stocks.",
+			"", INTEGERARRAY,"Array of size NUM_MIGRATIONS for each migrating group.", InitStockMigrateXML, MigrateReturnXMLFunction);
+	parseFile(bm, fp, groupingNode, "MigrateProportionIncrease", "_FSMG$", "Proportional increases in size while outside model domain", "",
+			INTEGERARRAY,"Array of size NUM_MIGRATIONS for each migrating group.", InitMigrateXML, MigrateReturnXMLFunction);
+	parseFile(bm, fp, groupingNode, "MigrateSurvivorshipProportion", "_FSM$",
+			"external/migration survivorship - proportion of migrating biomass that return to the model domain", "",
+			INTEGERARRAY,"Array of size NUM_MIGRATIONS for each migrating group.", InitMigrateXML,
+			MigrateReturnXMLFunction);
+
+	parseFile(bm, fp, groupingNode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$",
+			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "",
+			FLOATARRAY, bm->K_num_cohorts, InitVertSpeciesZeroValuesXML,
+			SpeciesLastXMLFunction);
+	parseFile(bm, fp, groupingNode, "KMIG_SN", "^KMIGa_[A-Z]{2,3}sn$",
+			"Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "",
+			FLOATARRAY, bm->K_num_cohorts, InitVertSpeciesZeroValuesXML,
+			KMIGXMLFunction);
+	parseFile(bm, fp, groupingNode, "KMIG_RN", "^KMIGa_[A-Z]{2,3}rn$",
+			"Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "",
+			FLOATARRAY, bm->K_num_cohorts, InitVertSpeciesZeroValuesXML,
+			KMIGXMLFunction);
+
+	createNodeValueNextLine(fp, groupingNode, "KMIGa_INVERT", "Invertebrate migration parameters - biomass beginning outside model domain", "", FLOATARRAY);
+}
+
+void createVertBodyXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode;
+
+	/* migration information */
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "VertebrateBody", "Vertebrate body form and aging detail", "", "");
+
+	createNode(fp, groupingNode, "X_RS", "Ratio reserve to structure tissue in well fed vertebrates", "", FLOAT, "2.2 - 2.7");
+	createNode(fp, groupingNode, "Kthresh1", "Threshhold rel. reserve when handling time is reduced", "", FLOAT, "0.99");
+	createNode(fp, groupingNode, "Kthresh2", "Threshhold rel. reserve when costs reduce + handling time inc", "", FLOAT, "0.92");
+	createNode(fp, groupingNode, "KHTD", "Factor handling time reduced by for thresh2<relres<thesh1", "", FLOAT, "0.5");
+	createNode(fp, groupingNode, "KHTI", "Factor handling time increased by for relres<thresh2", "", FLOAT, "1.5");
+}
 //
 //void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 //	xmlNodePtr groupingNode, childGroupingNode;
