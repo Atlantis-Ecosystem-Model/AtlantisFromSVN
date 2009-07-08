@@ -14,10 +14,8 @@ void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr) {
 
 	node = execute_xpath_expression(doc, xpath, NULL);
 
-	//if (node != NULL)
-	//	if (node->nodesetval != NULL)
-			if (node->nodesetval->nodeNr > 0)
-				xmlNodeSetContent(node->nodesetval->nodeTab[0], valueStr);
+	if (node->nodesetval->nodeNr > 0)
+		xmlNodeSetContent(node->nodesetval->nodeTab[0], valueStr);
 
 	xmlXPathFreeObject(node);
 }

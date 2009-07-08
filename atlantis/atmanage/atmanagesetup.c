@@ -305,14 +305,13 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	sprintf(convertedFileName, "con_%s", fisheriesfile);
 	// Convert the file.
 
-
 	/* Build the converted filename */
 	sprintf(convertedXMLFileName, "%s", "management.xml");
 
 	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
 
 	/* Convert the input file to XML */
-	convertManagementToXML(bm, bm->fishprmIfname, convertedXMLFileName);
+	//convertManagementToXML(bm, bm->fishprmIfname, convertedXMLFileName);
 
 	// 0 is return is the file is already converted, else 1 is returned.
 	if(manage_convertFile(fisheriesfile, convertedFileName) == 1)

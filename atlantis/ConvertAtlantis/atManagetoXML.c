@@ -278,6 +278,11 @@ void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 	createHarvestParamXML(bm, fp, groupingNode, mEff_testfish_id, "ExploratortEffort", "_mEff_testfish$", "Exploratory fishing effort in dynamic effort model", "");
 
 	createHarvestParamXML(bm, fp, groupingNode, mEff_thresh_id, "EffortThreshold", "_mEff_thresh$", "Threshold CPUE for effort displacement (below this and fishery will try and displace effort to best stocked neighbouring cells)", "mg N m-3 d-1");
+	createHarvestParamXML(bm, fp, groupingNode, mEff_thresh_top_id, "EffortTopThreshold", "_mEff_thresh_top$", "CPUE threshold", "");
+	createHarvestParamXML(bm, fp, groupingNode, mEff_shift_id, "EffortShift", "_mEff_shift$", "Effort decrease will be (1-mEff_prop) and increase will be (1+mEff_prop)", "");
+
+
+
 	createHarvestParamXML(bm, fp, groupingNode, mFCscale_id, "DistanceScaler", "_mFCscale$", "Distance scalar for each fishery (this scales impact of travel on effort allocation)", "");
 
 	createHarvestParamXML(bm, fp, groupingNode, EffortLevel_id, "EffortCoefficient", "_Effort$", "Effort per day for each fishery (so this is effort in total days per day fished by the fishery)", "");
@@ -346,29 +351,7 @@ void PortIndexXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode)
 	createNodeValueNextLine(fp, childGroupingNode, "ports_markets", "which market is feed by each port (for economic model)", "");
 	createNode(fp, childGroupingNode, "k_proprecfish", "The proportion of the population who fish recreationally", "");
 
-	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Population_Changes", "Human population size changes (results in changes weight of recreation fishing pressure)", "", "");
 
-	createNode(fp, childGroupingNode, "ports_popchange", "Does population of port change (1=yes, 0=no)", "");
-	createNode(fp, childGroupingNode, "ports_popnumchange", "number of changes in population for each port (1 is default as = minimum array size)", "");
-
-	parseFile(
-		bm,
-		fp,
-		childGroupingNode,
-		"PortPopulationChangeStart",
-		"^PortPopChange_start_",
-		"Start time of any changes in population size for each port. This must have the same number of entries as given by ports_pop",
-		"",
-		InitPortChangeXML,
-		PortChangeXML);
-
-	parseFile(
-			bm,			fp,			childGroupingNode,
-			"PortPopulationChangePeriod",
-			"^PortPopChange_period_",
-			"Arrays to indicate time period over which change in port population occurs (days). This must have the same number of entries as given by ports_pop",
-			"d",
-			InitPortChangeXML,			PortChangeXML);
 
 }
 
@@ -608,6 +591,73 @@ void EffortChangedXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 
 }
 
+
+/**
+ * changes in management over time
+ *
+ */
+
+void ManagementChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode, childGroupingNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Management_Changes", "Scenario specification - changes in management conditions over time.", "", "");
+
+
+	EffortChangedXML(bm, fp, doc, groupingNode);
+
+	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Population_Changes", "Human population size changes (results in changes weight of recreation fishing pressure)", "", "");
+
+	createNode(fp, childGroupingNode, "ports_popchange", "Does population of port change (1=yes, 0=no)", "");
+	createNode(fp, childGroupingNode, "ports_popnumchange", "number of changes in population for each port (1 is default as = minimum array size)", "");
+
+	parseFile(
+		bm,
+		fp,
+		childGroupingNode,
+		"PortPopulationChangeStart",
+		"^PortPopChange_start_",
+		"Start time of any changes in population size for each port. This must have the same number of entries as given by ports_pop",
+		"",
+		InitPortChangeXML,
+		PortChangeXML);
+
+	parseFile(
+			bm,			fp,			childGroupingNode,
+			"PortPopulationChangePeriod",
+			"^PortPopChange_period_",
+			"Arrays to indicate time period over which change in port population occurs (days). This must have the same number of entries as given by ports_pop",
+			"d",
+			InitPortChangeXML,			PortChangeXML);
+
+	parseFile(
+			bm,			fp,			childGroupingNode,
+			"PortPopulationChangeMult",
+			"^PortPopChange_mult_",
+			"Start time of any changes in population size for each port. This must have the same number of entries as given by ports_pop",
+			"",
+			InitPortChangeXML,			PortChangeXML);
+
+}
+
+
+/**
+ * Management performance indicators.
+ *
+ */
+
+void ManagementPerformanceIndicatorsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Management_Performance_Indicators", "Management performance indicators.", "", "");
+
+
+	createNode(fp, groupingNode, "enforce_coefft", "Coefficient for  management enforcement performance measure", "");
+	createNode(fp, groupingNode, "habcoefft", "Coefficient for habitat impacts performance measure", "");
+	createNode(fp, groupingNode, "tepcoefft", "Coefficient for interactions with TEP groups performance measure", "");
+	createNode(fp, groupingNode, "sharkcoefft", "Coefficient for interactions with shark groups performance measure", "");
+
+}
+
 void convertManagementToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlDocPtr doc;
 	xmlNodePtr rootnode;
@@ -640,6 +690,7 @@ void convertManagementToXML(MSEBoxModel *bm, char *fileName, char *outputFileNam
 	RuleBasedFisheryManagementXML(bm, fp, doc, rootnode);
 	RestricturedXML(bm, fp, doc, rootnode);
 	EffortChangedXML(bm, fp, doc, rootnode);
+	ManagementPerformanceIndicatorsXML(bm, fp, doc, rootnode);
 
 	/* Save to the output file */
 	xmlSaveFile(outputFileName, doc);

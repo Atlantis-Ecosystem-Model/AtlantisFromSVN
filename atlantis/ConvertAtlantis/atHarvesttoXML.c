@@ -403,12 +403,13 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 					case flagTACpartipcate_id:
 
 
-					case tStart_id:				//Start of fishery (e.g. if reproducing history and sequential start of some fisheries)
-					case tEnd_id:				//End of fishery (e.g. if closing an international fishery)
+
 
 						strcpy(strPtr, varStr);
 						fisheryStr = strPtr + strlen(bm->fisheryParamNAME[paramID]);
 						break;
+					case tStart_id:				//Start of fishery (e.g. if reproducing history and sequential start of some fisheries)
+					case tEnd_id:				//End of fishery (e.g. if closing an international fishery)
 					case FC_restrict_id:
 					case FC_restrict_endangered_id:
 					case seasonopen_id:			//Seasonal fishery parameter
@@ -709,12 +710,88 @@ xmlNodePtr createHarvestFisheryGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xml
 	return newNode;
 }
 
+
+void createFishedGroupsChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr parent, char *paramName, char *comment) {
+
+	char commentStr[MAX_XML_COMMENT_LENGTH];
+	char parameterName[200];
+
+	sprintf(parameterName, "^%s_start", paramName);
+	sprintf(commentStr, "Arrays to indicate when each change in %s begins (days from run start).\nThere must be as many entries in this array as the MAXIMUM number of changes in %s across all groups (e.g. if the highest number of changes for a single fishery by a single group is 6 then there must be 6 entries etc).", comment, comment);
+
+	parseFile(
+		bm, fp, parent,
+		"ChangeStart", parameterName,
+		commentStr,
+		"d",
+		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
+
+	sprintf(parameterName, "^%s_period", paramName);
+	sprintf(commentStr, "Arrays to indicate period over which change in %s occurs (days). \nThere must be as many entries in this array as the MAXIMUM number of changes in %s across all groups.", comment, comment);
+
+	parseFile(
+		bm, fp, parent,
+		"ChangePeriod", parameterName,
+		commentStr,
+		"d",
+		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
+
+	sprintf(parameterName, "^%s_mult", paramName);
+	sprintf(commentStr, "Arrays to indicate new level of %s for that group. \nIt a a multiplication factor relative to the original level of %s. There must be as many entries in this array as the MAXIMUM number of changes in %s across all groups.", comment, comment, comment);
+	parseFile(
+		bm, fp, parent,
+		"ChangeMult", parameterName,
+		commentStr,
+		"",
+		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
+
+}
+
+
+void createFisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr parent, char *paramName, char *comment, char *multParam) {
+
+	char commentStr[MAX_XML_COMMENT_LENGTH];
+	char parameterName[200];
+
+	sprintf(parameterName, "^%s_start", paramName);
+	sprintf(commentStr, "Arrays to indicate when each change in %s begins (days from run start).\n There must be as many entries in this array as there are number of changes in %s for that fishery.", comment, comment);
+
+	parseFile(
+		bm, fp, parent,
+		"ChangeStart", parameterName,
+		commentStr,
+		"d",
+		createFisheryXMLNodes,FisheryLastXMLFunction);
+
+	sprintf(parameterName, "^%s_period", paramName);
+	sprintf(commentStr, "Arrays to indicate time period over which change in %s occurs (days). \nThere must be as many entries in this array as there are number of changes in %s for that fishery.", comment, comment);
+	parseFile(
+		bm, fp, parent,
+		"ChangePeriod", parameterName,
+		commentStr,
+		"d",
+		createFisheryXMLNodes,FisheryLastXMLFunction);
+
+	sprintf(parameterName, "^%s_mult", paramName);
+	sprintf(commentStr, "Arrays to indicate proportional change in %s (relative to %s entered above). \nThere must be as many entries in this array as there are number of changes in %s for that fishery.", comment, multParam, comment);
+	parseFile(
+		bm, fp, parent,
+		"ChangeMult", parameterName,
+		commentStr,
+		"",
+		createFisheryXMLNodes,FisheryLastXMLFunction);
+
+}
+
 void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Fishing_Flags", "Fishing Flags", "", "");
 
 	createHarvestParamXML(bm, fp, groupingNode, fisheriesflagactive_id, "FisheryActive", "^flag.*day$", "Period of activity for fisheries.  Active: 2 = no preference, 1 = day, 0 = night", "");
+	createHarvestParamXML(bm, fp, groupingNode, tStart_id, "FisheryStart", "_tStart$", "This sets the start date of a fishery in days after the start of the run", "d");
+	createHarvestParamXML(bm, fp, groupingNode, tEnd_id, "FisheryEnd", "_tEnd$", "This sets the end date of a fishery in days after the start of the run", "d");
+
 	createHarvestGroupParamXML(bm, fp, groupingNode, flagfish_id, "GroupTargettingOptions", "^flagfish", "Fisheries targeting options - If true then the group is fished.", "");
 	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, flaghabitat_id, "GroupHabitat", "^flaghabitat_", "Fisheries habitat related - the vectors indicate which habitat patchiness equation to use when applying fishing mortality related mortality. 0=standard % overlap, 1=Ellis and Pantus based subgrid scale model", "");
 
@@ -732,6 +809,7 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 
 	createHarvestGroupParamXML(bm, fp, groupingNode, access_thru_wc_id, "GroupWCAccess", "^flag_access_thru_wc_", "Access identifier - whether a species can be accessed throughout the water column regardless of respective vertical distributions of fishery and group (1=yes, 0=no) ", "");
 
+
 }
 
 //createHarvestFisheryGroupParamXML(bm, fp, groupingNode, flagimposecatch_id, "GroupImposeCatch", "^flagimposecatch_", "", "");
@@ -747,20 +825,6 @@ void FisheryCatchTimeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 }
 
 
-//createHarvestFisheryGroupParamXML(bm, fp, groupingNode, flagimposecatch_id, "GroupImposeCatch", "^flagimposecatch_", "", "");
-/**
- *\brief Fishing Mortality
- *
- *
- */
-void FisheryMortalityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-
-	xmlNodePtr groupingNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Fishing_Mortality", "Fishing Mortality", "", "");
-
-	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, flagF_id, "GroupCatchTimeSeries", "^flagF_", "The vectors indicate whether a catch time series is used for catch rather than fleet dynamics model (0=no, 1=yes)", "");
-}
-
 /**
  * bm->FISHERYtarget = AllocInit2DArrayInt(bm->K_num_fished_sp, bm->K_num_fisheries, 0);
  */
@@ -773,7 +837,11 @@ void createFisheryXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	for (index = 0; index < bm->K_num_fisheries; index++)
 		groupNode = createAtlantisXMLNode(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[index].fisheryCode, "", "", "");
 }
-
+/**
+ * \brief Creates the fishing scenario xml.
+ *
+ *
+ */
 void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Fishing_Scenario_Flags", "Scenario specification flags", "", "");
@@ -781,51 +849,38 @@ void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 
 	createHarvestParamXML(bm, fp, groupingNode, flagchangeSEL_id, "SelectivityChangeFlag", "_changeSEL$", "Flag indicating whether the selectivity for the specific fishery changes through time. 0=no, 1=yes. If any of these are set flagchangesel to 1 then set to 1 too", "");
 	createHarvestParamXML(bm, fp, groupingNode, flagchangeP_id, "CoverageChangeFlag", "_changeP$", " Flag indicating whether the coverage of a specific fishery changes through time. 0=no, 1=yes If any of these are set flagchangep to 1 then set to 1 too", "");
-
 	createHarvestParamXML(bm, fp, groupingNode, flagchangeSWEPT_id, "SweptAreaChangeFlag", "_changeSWEPT$", "Flag indicating whether the swept area of the gear used by a specific fishery changes through time. 0=no, 1=yes. If any of these are set to 1 then set flagchangeswept to 1 too", "");
 
 	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, flagQchange_id, "GroupCatchabilityChangesFlag", "^flagQchange_", "Flag indicating whether catchabiity of a group to a fishery changes through time. 0=no, 1=yes,", "");
-
 	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, flagFchange_id, "GroupMortalityChangesFlag", "^flagFchange_", "Flag indicating whether fishing mortality value of a group (if being used to force the model) changes for a fishery changes through time. 0=no, 1=yes", "");
 	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, flagchangeDISCRD_id, "GroupDiscardingChangesFlag", "^flagchangeDISCRD_", "Flag indicating whether discarding of a group by a fishery changes through time. 0=no, 1=yes", "");
-
 
 	createNode(fp, groupingNode, "k_mismatch", "Reduction in effectiveness of gear due to mismatch in watercolumn of gear and vertebrates","");
 
 	/* Might need a new sub-group here */
-	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, flagchangeDISCRD_id, "GroupDiscardingChangesFlag", "^flagchangeDISCRD_", "Flag indicating whether discarding of a group by a fishery changes through time. 0=no, 1=yes", "");
 
 
 	parseFile(
-				bm,
-				fp,
-				groupingNode,
-				"FisheryTargetSpecies",
-				"^target_",
+				bm,	fp,	groupingNode,
+				"FisheryTargetSpecies",	"^target_",
 				" Identify chief target species for each fishery - when determining effort allocation, the expected CPUE of these species is used to select (or weight) potential fishing sites",
 				"",
 				createFisheryXMLNodes, TargetSpeciesXML);
 
 
 	parseFile(
-			bm,
-			fp,
-			groupingNode,
-			"CatchAgeDistributions",
-			"^CatchTS_agedistrib",
+			bm, fp, groupingNode,
+			"CatchAgeDistributions", "^CatchTS_agedistrib",
 			"Catch by age distribution for conditioning time series of catch (if used)",
 			"",
-			InitAgeStructuredSpeciesXML,
-			AgeCatchDistributionXML);
+			InitAgeStructuredSpeciesXML, AgeCatchDistributionXML);
 
 
 	createNode(fp, groupingNode, "highgrade_thresh", "Proportion of catch which defines perferred target size (so if CatchTS value > highgrade_thresh this is preferred cohort)","");
 
 	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, q_id, "GroupCatchability", "^q_", "Catchability per fished group per fishery", "");
-
-
-
 }
+
 /**
  * General Vessel Characteristics
  *
@@ -947,6 +1002,7 @@ void FishingSelectivityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr 
 	createHarvestParamXML(bm, fp, selGroupNode, sel_bisigma_id, "biModalCurveSpread", "sel_bisigma$", "Measure of spread of bi-modal 'normal' selectivity curve", "");
 	createHarvestParamXML(bm, fp, selGroupNode, sel_bilsm1_id, "BimodalCurveLeftModalLength", "sel_bilsm1$", "Leftside modal length of the bimodal 'normal' selectivity curve", "");
 	createHarvestParamXML(bm, fp, selGroupNode, sel_bilsm2_id, "BimodalCurveRightModalLength", "sel_bilsm2$", "Rightside modal length of the bimodal 'normal' selectivity curve", "");
+
 
 }
 /*
@@ -1112,7 +1168,140 @@ void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 		createFishedSpeciesXMLNodes, MPAoverfishedXML);
 
 }
+/*
+ * Changes in fisheries over time.
+ */
+void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 
+	xmlNodePtr groupingNode, selGroupNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Fishery_Change", "Scenario specification - changing fisheries conditions over time", "", "");
+
+	/* not sure about the grouping of these nodes */
+	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Selectivity_Change", "Selectivity curve change parameters", "", "");
+	createHarvestParamXML(bm, fp, selGroupNode, SEL_num_changes_id, "SelectivityChange", "_sel_changes$", "Changes in selectivity through time", "");
+
+
+	parseFile(
+		bm, fp, selGroupNode,
+		"Start", "^SELchange_start_",
+		"Arrays to indicate when each change in selectivity begins (days from run start). \nThere must be as many entries in this array as there are number of changes in selectivity for that fishery",
+		"",
+		createFisheryXMLNodes,FisheryLastXMLFunction);
+
+	parseFile(
+		bm, fp,	selGroupNode,
+		"NewCurve", "^SELchange_curve_",
+		"Arrays to indicate new form of the selectivity for that group. select curve: \n0=const, \n1=logistic, \n2=norm, \n3=lognorm, \n4=gamma. \nThere must be as many entries in this array as there are number of changes in selectivity for that group.",
+		"",
+		createFisheryXMLNodes, FisheryLastXMLFunction);
+
+	parseFile(
+		bm, fp,	selGroupNode,
+		"ConstantValueAddition", "^SELchange_addlsm_",
+		"Arrays to indicate change in lsm of selectivity curve for each change in selectivity for the fishery. If a constant selectivity is being used than this parameter indicates the change in this constant value. There must be as many entries in this array as there are number of changes in selectivity for that group.",
+		"",
+		createFisheryXMLNodes, FisheryLastXMLFunction);
+
+	parseFile(
+		bm, fp,	selGroupNode,
+		"SigmaValueAddition", "^SELchange_addsigma_",
+		"Arrays to indicate change in sigma of selectivity curve for each change in selectivity for the fishery. There must be as many entries in this array as there are number of changes in selectivity for that group.",
+		"",
+		createFisheryXMLNodes, FisheryLastXMLFunction);
+
+	/* */
+	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Coverage_Change", "Changes in fishery coverage.", "", "");
+	createHarvestParamXML(bm, fp, selGroupNode, P_num_changes_id, "NumCoverageChanges", "_p_changes$", "Change in fisheries coverage through time", "");
+
+	createFisheryChangeXML(bm, fp, doc, selGroupNode, "Pchange", "fishing coverage", "K_cover");
+
+
+
+	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Swept_change", "Changes in fishing gear swept area.", "", "");
+	createHarvestParamXML(bm, fp, selGroupNode, SWEPT_num_changes_id, "NumSweptAreaChanges", "_swept_changes$", "number of changes in fishing gear swept area", "");
+
+	createFisheryChangeXML(bm, fp, doc, selGroupNode, "SWEPTchange", "swept area", "swept_area");
+
+
+	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Discard_Changes", "Changes in discarding through time.", "", "");
+
+	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, DISCRD_num_changes_id, "DiscardingChanges", "^_discard_changes", "Number of changes in discarding", "");
+
+	parseFile(
+		bm, fp, selGroupNode,
+		"Start", "^DISCRDchange_start_",
+		"Arrays to indicate when each change in discarding begins (days from run start). \nThere must be as many entries in this array as the MAXIMUM number of changes in discarding across all groups (e.g. if the highest number of changes in a single fishery by a single group is 6 then there must be 6 entries etc).",
+		"d",
+		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
+
+
+	parseFile(
+		bm, fp, selGroupNode,
+		"ChangeThreshMult", "^DISCRDchange_threshmult_",
+		"Arrays to indicate new minimum legal size limit for fishery. \nIts a multiplication factor relative to the original minimum size. There must be as many entries in this array as the MAXIMUM number of changes in discarding for any group.",
+		"d",
+		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
+
+	parseFile(
+		bm, fp, selGroupNode,
+		"RetainMult", "^DISCRDchange_retainmult_",
+		"Arrays to indicate new proportion of undersize fish retained. \nIts a multiplication factor relative to the original proportion retained. There must be as many entries in this array as the MAXIMUM number of changes in discarding for any group.",
+		"d",
+		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
+
+
+	parseFile(
+		bm, fp, selGroupNode,
+		"DiscardMult", "^DISCRDchange_discardmult_",
+		"Arrays to indicate new level of discarding for that group. \nThere must be as many entries in this array as the MAXIMUM number of changes in discarding for any group. It a a multiplcation factor relative to the original level of discarding (if using constant rates) or wastes (guts/skin) disposed of (if using size based discarding).",
+		"d",
+		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
+
+
+	/* not sure about the grouping of these nodes */
+	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Catchability_Change", "Changes in catchability through time", "", "");
+
+	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, Q_num_changes_id, "CatchabilityChanges", "^_q_changes", "Number of changes of catchability", "");
+
+	createFishedGroupsChangeXML(bm, fp, doc, selGroupNode, "Qchange", "catchability");
+
+//
+//	parseFile(
+//			bm, fp, selGroupNode,
+//			"ChangeStart", "^Qchange_start_",
+//			"Arrays to indicate when each change in catchability begins (days from run start).\nThere must be as many entries in this array as the MAXIMUM number of changes in catchability across all groups (e.g. if the highest number of changes for a single fishery by a single group is 6 then there must be 6 entries etc).",
+//			"d",
+//			createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
+//
+//	parseFile(
+//		bm, fp, selGroupNode,
+//		"ChangePeriod", "^Qchange_period_",
+//		"Arrays to indicate period over which change in catchability occurs (days). \nThere must be as many entries in this array as the MAXIMUM number of changes in catchability across all groups.",
+//		"d",
+//		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
+//
+//
+//	parseFile(
+//			bm, fp, selGroupNode,
+//			"ChangeMult", "^Qchange_mult_",
+//			"Arrays to indicate new level of catchability for that group. \nIt a a multiplication factor relative to the original level of catchability. There must be as many entries in this array as the MAXIMUM number of changes in catchability across all groups.",
+//			"d",
+//			createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
+
+
+	/* not sure about the grouping of these nodes */
+	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Fishing_Mortality_Change", "Changes in fishing mortality through time", "", "");
+
+	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, mFC_num_changes_id, "FishingMortalityChanges", "^_mFC_changes", "Number of changes of fishing mortality", "");
+
+	createFishedGroupsChangeXML(bm, fp, doc, selGroupNode, "mFCchange", "fishing mortality");
+
+
+
+
+
+
+}
 
 void convertHarvestToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlDocPtr doc;
@@ -1150,6 +1339,7 @@ void convertHarvestToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	FishingDiscardingXML(bm, fp, doc, rootnode);
 	FishingGearXML(bm, fp, doc, rootnode);
 	SpatialManagementXML(bm, fp, doc, rootnode);
+	FisheryChangeXML(bm, fp, doc, rootnode);
 
 	/* Save to the output file */
 	xmlSaveFile(outputFileName, doc);

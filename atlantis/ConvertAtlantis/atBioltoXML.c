@@ -466,7 +466,8 @@ void KTransXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valu
 
 /**
  */
-xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units) {
+xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent,
+		int paramID, char *tag, char *regEx, char *comment, char *units, int type, char *recommendedValue) {
 	char *speciesStr = NULL;
 	int buflen = 500;
 	char ch, buf[500], seps[] = " ,\t\n";
@@ -689,22 +690,15 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 		}
 	}
 	regfree(&(regBuffer));
+	addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);
 	return newNode;
-}
-
-xmlNodePtr createSpeciesParamTypeXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units, char *type) {
-
-	xmlNodePtr node = createSpeciesParamXML(bm, inputFP, parent, paramID, tag, regEx, comment, units);
-
-	addNodeProperty(node, "AttributeType", type);
-	return node;
-
 }
 
 /**
  */
 xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr parent, int paramID, char *tag, char *regEx,
-	char *comment, char *units) {
+	char *comment, char *units, int type, char *recommendedValue) {
 	char *speciesStr = NULL;
 	int buflen = 500;
 	char ch, buf[500], seps[] = " ,\t\n";
@@ -835,6 +829,8 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 		}
 	}
 	regfree(&(regBuffer));
+	addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);
 	return newNode;
 }
 
@@ -1797,19 +1793,22 @@ void pStockXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valu
 }
 
 
-xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, void(*initFP)(
-		MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)) {
+xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, int type, int length,
+		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
+		void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)) {
 
 	int buflen = 500;
 	char ch, buf[500], seps[] = " ,\t\n";
 	char *varStr;
 	char tempBuf[500];
 	int found = FALSE;
+	char lengthStr[100];
 
 	xmlNodePtr newnode;
 	regex_t regBuffer;
 
 	at_compileRegExpression(&regBuffer, regEx);
+	sprintf(lengthStr, "%d", length);
 
 	printf("Searching for %s\n", tag);
 	fseek(inputFP, 0L, 0);
@@ -1841,7 +1840,6 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, 
 
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 				fp(bm, newnode, varStr, buf);
-
 				found = TRUE;
 			}
 		}
@@ -1850,6 +1848,9 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, 
 
 	if (!found)
 		quit("ParseFile %s not found. Regex = %s\n", tag, regEx);
+
+	addNodeProperty(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	addNodeProperty(newnode, "ArrayLength", lengthStr);
 
 	return newnode;
 }
@@ -1921,7 +1922,7 @@ void TimeSpawnFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valu
 	setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode,  valueStr);
 }
 
-xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units,
+xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units, int type, char *recommendedValue,
 		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
 		void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)) {
 
@@ -1972,16 +1973,12 @@ xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent
 		quit("Could not find any lines to match tag %s, regEx = %s\n", tag, regEx);
 
 	regfree(&(regBuffer));
+	addNodeProperty(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	addNodeProperty(newnode, "AttributeRecommendedValue", recommendedValue);
+
 	return newnode;
 }
 
-void parseFileSingleLineType(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units, char *type,
-		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
-		void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)){
-
-	xmlNodePtr node = parseFileSingleLine(bm, inputFP, parent, tag, regEx, comment, units, initFP, fp);
-	addNodeProperty(node, "AttributeType", type);
-}
 
 /**
  */
@@ -2021,7 +2018,7 @@ void createSetupXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Setup", "Those determining set-up and recording", "", "");
 
-	node = createNode(fp, groupingNode, "ecotest", "Debugging option. This flag indicates the messages printed to the log file.", "", "Lookup", "2");
+	node = createNode(fp, groupingNode, "ecotest", "Debugging option. This flag indicates the messages printed to the log file.", "", LOOKUP, "2");
 	lookupNode = createAtlantisLookupXMLNode(node);
 	createAtlantisLookupValueXML(lookupNode, "0", "No additional debugging");
 	createAtlantisLookupValueXML(lookupNode, "1", "Part additional debugging");
@@ -2031,14 +2028,14 @@ void createSetupXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 	createAtlantisLookupValueXML(lookupNode, "5", "Do one iteration only");
 
 
-	createNode(fp, groupingNode, "availflag", "Switch to filter flows based on active groups", "", "Boolean", "1");
-	createNode(fp, groupingNode, "flagrandom", "Flag indicating whether add random wobble in aging/spawning dates", "", "Boolean", "1");
-	createNode(fp, groupingNode, "readin_popratio", "Switch to indicate whether loading pre-existing age distributions or not.", "", "Boolean", "0");
+	createNode(fp, groupingNode, "availflag", "Switch to filter flows based on active groups", "", BOOLEAN, "1");
+	createNode(fp, groupingNode, "flagrandom", "Flag indicating whether add random wobble in aging/spawning dates", "", BOOLEAN, "1");
+	createNode(fp, groupingNode, "readin_popratio", "Switch to indicate whether loading pre-existing age distributions or not.", "", BOOLEAN, "0");
 	createNode(fp, groupingNode, "flagresp",
-			"Switch to turn fish resperation on. If fish respiration is off then the fish model is essentially/very similar to a Deriso-Schnute", "", "Boolean", "1");
-	createNode(fp, groupingNode, "flagavgmig", "Switch to turn averaging of migrate sizes on/off.", "", "Boolean", "1");
-	createNode(fp, groupingNode, "flagkdrop", "Switch to turn cubic bacterial growth on/off.", "", "Boolean", "0");
-	createNode(fp, groupingNode, "flagbactstim", "Switch to turn stimulation of bacterial growth on/off", "", "Boolean", "0");
+			"Switch to turn fish resperation on. If fish respiration is off then the fish model is essentially/very similar to a Deriso-Schnute", "", BOOLEAN, "1");
+	createNode(fp, groupingNode, "flagavgmig", "Switch to turn averaging of migrate sizes on/off.", "", BOOLEAN, "1");
+	createNode(fp, groupingNode, "flagkdrop", "Switch to turn cubic bacterial growth on/off.", "", BOOLEAN, "0");
+	createNode(fp, groupingNode, "flagbactstim", "Switch to turn stimulation of bacterial growth on/off", "", BOOLEAN, "0");
 
 }
 
@@ -2049,61 +2046,61 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "PhysicalLimitation",
 			"Those determining which temperature, light, oxygen and nutrient limitation formulations are used ", "", "");
 
-	createNode(fp, groupingNode, "flagtrackpops", "Flag to indicate whether yearly stock value required", "", "Boolean", "1");
-	createNode(fp, groupingNode, "flagseason", "Flag to indicate seasonal change.", "", "Boolean", "1");
+	createNode(fp, groupingNode, "flagtrackpops", "Flag to indicate whether yearly stock value required", "", BOOLEAN, "1");
+	createNode(fp, groupingNode, "flagseason", "Flag to indicate seasonal change.", "", BOOLEAN, "1");
 	createNode(
 			fp,
 			groupingNode,
 			"flaglight",
 			"Light adaptation so that production is not so tightly bound to irradiance and captures algae's ability to adapt to a wide range of light conditions. Light adaptation: 1 = on, 0 = off",
-			"", "Boolean", "1");
+			"", BOOLEAN, "1");
 
 
-	node = createNode(fp, groupingNode, "flaglightopt", "The option to use when calculating the light intensity on the surface of each cell", "", "Lookup", "3");
+	node = createNode(fp, groupingNode, "flaglightopt", "The option to use when calculating the light intensity on the surface of each cell", "", LOOKUP, "3");
 	lookupNode = createAtlantisLookupXMLNode(node);
 	createAtlantisLookupValueXML(lookupNode, "0", "Original");
 	createAtlantisLookupValueXML(lookupNode, "1", "Bottom");
 	createAtlantisLookupValueXML(lookupNode, "2", "Top");
 	createAtlantisLookupValueXML(lookupNode, "3", "Mod-depth of cell");
 
-	node = createNode(fp, groupingNode, "flagmodeltemp", "The temperature model used.", "", "Lookup", "1'");
+	node = createNode(fp, groupingNode, "flagmodeltemp", "The temperature model used.", "", LOOKUP, "1'");
 	lookupNode = createAtlantisLookupXMLNode(node);
 	createAtlantisLookupValueXML(lookupNode, "0", "From Data");
 	createAtlantisLookupValueXML(lookupNode, "1", "Regression");
 	createAtlantisLookupValueXML(lookupNode, "2", "Fixed Baseline");
 
-	createNode(fp, groupingNode, "flagq10", "Switch to turn on Q10 corrections in the model", "", "Boolean", "1'");
-	node = createNode(fp, groupingNode, "O2case", "Oxygen limitation equation used", "", "Lookup", "3");
+	createNode(fp, groupingNode, "flagq10", "Switch to turn on Q10 corrections in the model", "", BOOLEAN, "1'");
+	node = createNode(fp, groupingNode, "O2case", "Oxygen limitation equation used", "", LOOKUP, "3");
 	lookupNode = createAtlantisLookupXMLNode(node);
 	createAtlantisLookupValueXML(lookupNode, "0", "Ambient");
 	createAtlantisLookupValueXML(lookupNode, "1", "Based on depth");
 	createAtlantisLookupValueXML(lookupNode, "2", "IGBEM");
 	createAtlantisLookupValueXML(lookupNode, "3", "Quadratic Limitation");
 
-	node = createNode(fp, groupingNode, "flagnut", "Option to indicate there is nutrient lim by micronutrient", "", "Lookup", "0");
+	node = createNode(fp, groupingNode, "flagnut", "Option to indicate there is nutrient lim by micronutrient", "", LOOKUP, "0");
 	lookupNode = createAtlantisLookupXMLNode(node);
 	createAtlantisLookupValueXML(lookupNode, "0", "Leibig (min)");
 	createAtlantisLookupValueXML(lookupNode, "1", "Multiplicative");
 	createAtlantisLookupValueXML(lookupNode, "2", "WQI");
 
-	createNode(fp, groupingNode, "flagtempchange", "Flag to indicate that the mean temperature can change", "", "Boolean", "0");
-	createNode(fp, groupingNode, "flagmicro", "Nutrient lim by micronutrient.", "", "Boolean", "0");
+	createNode(fp, groupingNode, "flagtempchange", "Flag to indicate that the mean temperature can change", "", BOOLEAN, "0");
+	createNode(fp, groupingNode, "flagmicro", "Nutrient lim by micronutrient.", "", BOOLEAN, "0");
 
-	createNode(fp, groupingNode, "flagsaltchange", "Flag to indicate that the mean salinity can change", "", "Boolean", "0");
-	createNode(fp, groupingNode, "flagstarve", "Flag to turn on starvation notices being printed to the log file", "", "Boolean", "0");
-	createNode(fp, groupingNode, "flagdegrade", "Flag to turn on degradation of coastal habitats, this will effect the growth of coastal groups", "", "Boolean", "0");
+	createNode(fp, groupingNode, "flagsaltchange", "Flag to indicate that the mean salinity can change", "", BOOLEAN, "0");
+	createNode(fp, groupingNode, "flagstarve", "Flag to turn on starvation notices being printed to the log file", "", BOOLEAN, "0");
+	createNode(fp, groupingNode, "flagdegrade", "Flag to turn on degradation of coastal habitats, this will effect the growth of coastal groups", "", BOOLEAN, "0");
 
 
-	node = createNode(fp, groupingNode, "flagroc", "Density dependant drop off option.", "", "Lookup", "0");
+	node = createNode(fp, groupingNode, "flagroc", "Density dependant drop off option.", "", LOOKUP, "0");
 	lookupNode = createAtlantisLookupXMLNode(node);
-	createAtlantisLookupValueXML(lookupNode, "0", "Non");
+	createAtlantisLookupValueXML(lookupNode, "0", "None");
 	createAtlantisLookupValueXML(lookupNode, "1", "Ratio drop off");
 	createAtlantisLookupValueXML(lookupNode, "2", "exponential decline");
 
-	createNode(fp, groupingNode, "flaghomog_sp", "Flag to indicate if body condition is homogenised across the entire area", "", "Boolean", "0");
-	createNode(fp, groupingNode, "flagagestruct", "Age structure option: FALSE = homogeneous cohorts, TRUE = track cohorts", "", "Boolean", "0");
-	createNode(fp, groupingNode, "flagsenesce", "Flag to indicate if oldest sub-part of final age group senesces", "", "Boolean", "0");
-	createNode(fp, groupingNode, "flagtsforcerecruit", "Flag to indicate forcing of recruitment of 1+ groups with environmental forcing", "", "Boolean", "0");
+	createNode(fp, groupingNode, "flaghomog_sp", "Flag to indicate if body condition is homogenised across the entire area", "", BOOLEAN, "0");
+	createNode(fp, groupingNode, "flagagestruct", "Age structure option: FALSE = homogeneous cohorts, TRUE = track cohorts", "", BOOLEAN, "0");
+	createNode(fp, groupingNode, "flagsenesce", "Flag to indicate if oldest sub-part of final age group senesces", "", BOOLEAN, "0");
+	createNode(fp, groupingNode, "flagtsforcerecruit", "Flag to indicate forcing of recruitment of 1+ groups with environmental forcing", "", BOOLEAN, "0");
 }
 
 void speciesXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -2112,9 +2109,9 @@ void speciesXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "FunctionalGroupFlags", "", "", "");
 
 	/* Create the species param nodes */
-	createSpeciesParamTypeXML(bm, fp, groupingNode, flag_id, "Group_Functioning_Flag", "^flag(j[A-Z]{3}|[A-Z]{2,3})$", "Groups functioning",
-			"", "Boolean");
-	createSpeciesParamTypeXML(
+	createSpeciesParamXML(bm, fp, groupingNode, flag_id, "Group_Functioning_Flag", "^flag(j[A-Z]{3}|[A-Z]{2,3})$", "Groups functioning",
+			"", BOOLEAN, "");
+	createSpeciesParamXML(
 			bm,
 			fp,
 			groupingNode,
@@ -2122,22 +2119,23 @@ void speciesXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 			"Preferred_Location_Trend_Flag",
 			"^flagdem",
 			"Preferred location trend (whether to weight vertical distributions towards surface or bottom layers when in depths where there were less than complete set of depth layers)",
-			"", "Boolean");
-	createSpeciesParamTypeXML(bm, fp, groupingNode, flagplankfish_id, "IsPlanktivore_Flag", "^flagplankfish",
-			"Flag indicating whether or not the vertebrate is a planktivore", "", "Boolean");
-	createSpeciesParamTypeXML(bm, fp, groupingNode, isbird_id, "IsBird_Flag", "^isbird",
-			"Identifier indicating whether vertebrate group is parameterised as a bird.", "", "Boolean");
-	createSpeciesParamTypeXML(bm, fp, groupingNode, isshark_id, "IsShark_Flag", "^isshark",
-			"Identifier indicating whether vertebrate group is parameterised as a shark", "", "Boolean");
-	createSpeciesParamTypeXML(bm, fp, groupingNode, ismammal_id, "IsMammal_Flag", "^ismammal",
-			"Identifier indicating whether vertebrate group is parameterised as a mammal", "", "Boolean");
+			"", BOOLEAN, "1");
+	createSpeciesParamXML(bm, fp, groupingNode, flagplankfish_id, "IsPlanktivore_Flag", "^flagplankfish",
+			"Flag indicating whether or not the vertebrate is a planktivore", "", BOOLEAN, "1");
+	createSpeciesParamXML(bm, fp, groupingNode, isbird_id, "IsBird_Flag", "^isbird",
+			"Identifier indicating whether vertebrate group is parameterised as a bird.", "", BOOLEAN, "0");
+	createSpeciesParamXML(bm, fp, groupingNode, isshark_id, "IsShark_Flag", "^isshark",
+			"Identifier indicating whether vertebrate group is parameterised as a shark", "", BOOLEAN, "0");
+	createSpeciesParamXML(bm, fp, groupingNode, ismammal_id, "IsMammal_Flag", "^ismammal",
+			"Identifier indicating whether vertebrate group is parameterised as a mammal", "", BOOLEAN, "0");
 
-	parseFileSingleLineType(bm, fp, groupingNode, "flaglim", "^flag.*lim$", "Flag to turn on population limitation for biomass groups.",
-			"", "Boolean", InitInvertSpeciesZeroValuesXML, PopulationLimitationXMLFunction);
+	parseFileSingleLine(bm, fp, groupingNode, "flaglim", "^flag.*lim$", "Flag to turn on population limitation for biomass groups.",
+			"", BOOLEAN, "0",
+			InitInvertSpeciesZeroValuesXML, PopulationLimitationXMLFunction);
 
-	createSpeciesParamTypeXML(bm, fp, groupingNode, flux_thresh_id, "Flux_Threshhold", "BBthresh$", "Threshold BB flux level where damping starts",
-			"mg N m-2 s-1", "Float");
-	createSpeciesParamTypeXML(bm, fp, groupingNode, flux_damp_id, "Flux_Damp", "BBdamp$", "Damping coefficient for group fluxes", "", "Float");
+	createSpeciesParamXML(bm, fp, groupingNode, flux_thresh_id, "Flux_Threshhold", "BBthresh$", "Threshold BB flux level where damping starts",
+			"mg N m-2 s-1", FLOAT, "0.1");
+	createSpeciesParamXML(bm, fp, groupingNode, flux_damp_id, "Flux_Damp", "BBdamp$", "Damping coefficient for group fluxes", "", FLOAT, "0.75");
 
 }
 void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -2147,116 +2145,128 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "PhysicalChemical", "Physical and chemical parameters", "", "");
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Bioturbation", "Bioturbation", "", "");
 
-	createNode(fp, childGoupingNode, "Enviro_turb", "Background level of bioturbation (physcial mixing)", "", "Float", "0.00002");
-	createNode(fp, childGoupingNode, "K_TUR", "Half saturation of bioturbation", "","Float", "116.0");
-	createNode(fp, childGoupingNode, "K_TUR_DEP", "Bioturbation depth", "m", "Float", "0.02");
-	createNode(fp, childGoupingNode, "K_MAX_TUR", "Maximum contributions to bioturbation", "", "Float", "10.0");
+	createNode(fp, childGoupingNode, "Enviro_turb", "Background level of bioturbation (physcial mixing)", "", FLOAT, "0.00002");
+	createNode(fp, childGoupingNode, "K_TUR", "Half saturation of bioturbation", "",FLOAT, "116.0");
+	createNode(fp, childGoupingNode, "K_TUR_DEP", "Bioturbation depth", "m", FLOAT, "0.02");
+	createNode(fp, childGoupingNode, "K_MAX_TUR", "Maximum contributions to bioturbation", "", FLOAT, "10.0");
 
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Bioirrigation", "Bioirrigation", "", "");
-	createNode(fp, childGoupingNode, "K_IRR", "Half saturation of bioirrigation", "", "Float", "101.0");
-	createNode(fp, childGoupingNode, "K_MAX_IRR", "Maximum contributions to bioirrigation", "", "Float", "10.0");
-	createNode(fp, childGoupingNode, "K_MIN_IRR", "Minimum contributions to bioirrigation ", "", "Float", "2.0");
+	createNode(fp, childGoupingNode, "K_IRR", "Half saturation of bioirrigation", "", FLOAT, "101.0");
+	createNode(fp, childGoupingNode, "K_MAX_IRR", "Maximum contributions to bioirrigation", "", FLOAT, "10.0");
+	createNode(fp, childGoupingNode, "K_MIN_IRR", "Minimum contributions to bioirrigation ", "", FLOAT, "2.0");
 
 	//TODO: Work out what to do about DR , DL and DC.
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "DetritusBreakdown",
 			"Detrital breakdown (DL and DR breakdown not used if bacteria groups are on)", "", "");
 
-	createNode(fp, childGoupingNode, "r_DC_T15", "Rate of carrion breakdown to detritus at 15 deg C ", "d-1", "Float");
-	createNode(fp, childGoupingNode, "r_DL_T15", "Rate of labile detrital breakdown at 15 deg C ", "d-1", "Float");
-	createNode(fp, childGoupingNode, "r_DR_T15", "Rate of ref detrital breakdown at 15 deg C", "d-1", "Float");
-	createNode(fp, childGoupingNode, "r_DON_T15", "Rate of DON breakdown at 15 deg C", "d-1", "Float");
-	createNode(fp, childGoupingNode, "r_DSi_T15", "Rate of detrital Si breakdown at 15 deg C", "d-1", "Float");
+	createNode(fp, childGoupingNode, "r_DC_T15", "Rate of carrion breakdown to detritus at 15 deg C ", "d-1", FLOAT, "0.5");
+	createNode(fp, childGoupingNode, "r_DL_T15", "Rate of labile detrital breakdown at 15 deg C ", "d-1", FLOAT, "0.1");
+	createNode(fp, childGoupingNode, "r_DR_T15", "Rate of ref detrital breakdown at 15 deg C", "d-1", FLOAT, "0.008");
+	createNode(fp, childGoupingNode, "r_DON_T15", "Rate of DON breakdown at 15 deg C", "d-1", FLOAT, "0.00176");
+	createNode(fp, childGoupingNode, "r_DSi_T15", "Rate of detrital Si breakdown at 15 deg C", "d-1", FLOAT, "0.5");
 
-	createNode(fp, childGoupingNode, "FDR_DC", "Fraction of carrion that breaks down to refractory detritus", "", "Float");
-	createNode(fp, childGoupingNode, "FDR_DL", "Fraction of lab detrit that breaks down to refractory detritus", "", "Float");
-	createNode(fp, childGoupingNode, "FDON_D", "Fraction of DON breakdown that becomes detritus", "", "Float");
+	createNode(fp, childGoupingNode, "FDR_DC", "Fraction of carrion that breaks down to refractory detritus", "", FLOAT, "0.1");
+	createNode(fp, childGoupingNode, "FDR_DL", "Fraction of lab detrit that breaks down to refractory detritus", "", FLOAT, "0.2");
+	createNode(fp, childGoupingNode, "FDON_D", "Fraction of DON breakdown that becomes detritus", "", FLOAT, "0.05");
 
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Nitrification_And_Denitrification", "Nitrification and denitrification", "", "");
 
-	createNode(fp, childGoupingNode, "R_0_T15", "Minimum rate of sediment respiration that supports nitrification", "", "Float");
-	createNode(fp, childGoupingNode, "R_D_T15", "Peak of nitrification-denitrification curve ", "", "Float");
-	createNode(fp, childGoupingNode, "Dmax", "Maximum rate of denitrification", "", "Float");
-	createNode(fp, childGoupingNode, "K_nit_T15", "Rate of nitrification by free bacteria", "", "Float");
-	createNode(fp, childGoupingNode, "K_conc", "Half concentration level for nitrification by PFB", "mg N m-3", "Float");
+	createNode(fp, childGoupingNode, "R_0_T15", "Minimum rate of sediment respiration that supports nitrification", "", FLOAT, "200 - 250");
+	createNode(fp, childGoupingNode, "R_D_T15", "Peak of nitrification-denitrification curve ", "", FLOAT, "10 - 20");
+	createNode(fp, childGoupingNode, "Dmax", "Maximum rate of denitrification", "", FLOAT, "0.25");
+	createNode(fp, childGoupingNode, "K_nit_T15", "Rate of nitrification by free bacteria", "", FLOAT, "0.01");
+	createNode(fp, childGoupingNode, "K_conc", "Half concentration level for nitrification by PFB", "mg N m-3", FLOAT, "2000.0");
 
-	createNode(fp, childGoupingNode, "p_NH_anad", "Proportion of NH4 adsorped to NH4 dissolved", "", "Float");
+	createNode(fp, childGoupingNode, "p_NH_anad", "Proportion of NH4 adsorped to NH4 dissolved", "", FLOAT, "3.0");
 
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Redfield", "Redfield parameters", "", "");
 
-	createNode(fp, childGoupingNode, "X_ON", "Redfield ratio of O:N", "", "Float");
-	createNode(fp, childGoupingNode, "X_CN", "Redfield ratio of C:N", "", "Float");
-	createNode(fp, childGoupingNode, "X_CHLN", "Ratio of chla to N", "", "Float");
-	createNode(fp, childGoupingNode, "X_SiN", "Redfield ratio of Si:N", "", "Float");
-	createNode(fp, childGoupingNode, "X_FeN", "Redfield ratio of Fe:N", "", "Float");
+	createNode(fp, childGoupingNode, "X_ON", "Redfield ratio of O:N", "", FLOAT, "16.0");
+	createNode(fp, childGoupingNode, "X_CN", "Redfield ratio of C:N", "", FLOAT, "5.7");
+	createNode(fp, childGoupingNode, "X_CHLN", "Ratio of chla to N", "", FLOAT, "7.0");
+	createNode(fp, childGoupingNode, "X_SiN", "Redfield ratio of Si:N", "", FLOAT, "3.0");
+	createNode(fp, childGoupingNode, "X_FeN", "Redfield ratio of Fe:N", "", FLOAT, "30000.0");
 
-	createNode(fp, groupingNode, "k_wetdry", "Ratio of Wet weight to AFDW", "", "Float");
+	createNode(fp, groupingNode, "k_wetdry", "Ratio of Wet weight to AFDW", "", FLOAT, "20.0");
 
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Light_Penetration", "Light penetration through the water column", "", "");
 
-	createNode(fp, childGoupingNode, "k_w_depth", "Bottom depth marking estuarine vs oceanic water (for light absorp)", "m", "Float");
-	createNode(fp, childGoupingNode, "k_w_cdepth", "Bottom depth marking coastal from oceanic water (for light absorp)", "m", "Float");
-	createNode(fp, childGoupingNode, "k_w_deep", "Coefficient of background light absorption due to oceanic water ", "", "Float");
-	createNode(fp, childGoupingNode, "k_w_shallow", "Coefficient of background light absorption due to coastal water ", "", "Float");
-	createNode(fp, childGoupingNode, "k_PN", "Particulate matter light absorbtion", "", "Float");
-	createNode(fp, childGoupingNode, "k_DON", " Coefficient of light absorption due to DON", "", "Float");
-	createNode(fp, childGoupingNode, "k_DL", "Coefficient of light absorption due to labile detritus", "", "Float");
-	createNode(fp, childGoupingNode, "k_IS", " Basic coefficient of light absorption", "", "Float");
-	createNode(fp, childGoupingNode, "KIOP_min", "Minimum level of light adaptation", "", "Float");
-	createNode(fp, childGoupingNode, "KIOP_shift", "Minimum rate of shift under light adaptation", "", "Float");
-	createNode(fp, childGoupingNode, "KI_avail", "Available light", "", "Float");
-	createNode(fp, childGoupingNode, "K_addepth", "Depth down to which adaptation occurs", "", "Float");
+	createNode(fp, childGoupingNode, "k_w_depth", "Bottom depth marking estuarine vs oceanic water (for light absorp)", "m", FLOAT, "55.0");
+	createNode(fp, childGoupingNode, "k_w_cdepth", "Bottom depth marking coastal from oceanic water (for light absorp)", "m", FLOAT, "205.0");
+	createNode(fp, childGoupingNode, "k_w_deep", "Coefficient of background light absorption due to oceanic water ", "", FLOAT, "0.005 - 0.016");
+	createNode(fp, childGoupingNode, "k_w_shallow", "Coefficient of background light absorption due to coastal water ", "", FLOAT, "0.016 - 0.078");
+	createNode(fp, childGoupingNode, "k_PN", "Coefficient of light absorption due to particulate matter", "", FLOAT, "0.0035");
+	createNode(fp, childGoupingNode, "k_DON", " Coefficient of light absorption due to DON", "", FLOAT, "0.0009");
+	createNode(fp, childGoupingNode, "k_DL", "Coefficient of light absorption due to labile detritus", "", FLOAT, "0.0038");
+	createNode(fp, childGoupingNode, "k_IS", " Basic coefficient of light absorption", "", FLOAT, "0.05");
+	createNode(fp, childGoupingNode, "KIOP_min", "Minimum level of light adaptation", "", FLOAT, "4.0");
+	createNode(fp, childGoupingNode, "KIOP_shift", "Minimum rate of shift under light adaptation", "", FLOAT, "0.25");
+	createNode(fp, childGoupingNode, "KI_avail", "Available light", "", FLOAT, "0.5");
+	createNode(fp, childGoupingNode, "K_addepth", "Depth down to which adaptation occurs", "", FLOAT, "10.0");
 
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Temperature_Effects", "Temperature effects", "", "");
 
-	createNode(fp, childGoupingNode, "Q10", "Exponent in temperature effect on rate parameters", "");
+	createNode(fp, childGoupingNode, "Q10", "Exponent in temperature effect on rate parameters", "", FLOAT, "2.0");
 
-	createNode(fp, childGoupingNode, "Tchange_max_num", "Number of changes in average base temperature", "", "Float");
+	createNode(fp, childGoupingNode, "Tchange_max_num", "Number of changes in average base temperature", "", INTEGER, "1");
+
 	createNodeValueNextLine(fp, childGoupingNode, "Tchange_start",
-			"Day changes in base temperature begins (must have same number of entries as given by Tchange_max_num)", "");
+			"Day changes in base temperature begins (must have same number of entries as given by Tchange_max_num)", "", FLOATARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "Tchange_period",
-			"Period of time changes in base temperature take (must have same number of entries as given by Tchange_max_num)", "");
+			"Period of time changes in base temperature take (must have same number of entries as given by Tchange_max_num)", "", FLOATARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "Tchange_mult",
-			"Scale of change in base temperature (must have same number of entries as given by Tchange_max_num)", "");
+			"Scale of change in base temperature (must have same number of entries as given by Tchange_max_num)", "", FLOATARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "vertTchange_mult",
-			"Differential scaling with depth (must be as many entries as number of water column layers * Tchange_max_num)", "");
+			"Differential scaling with depth (must be as many entries as number of water column layers * Tchange_max_num)", "", FLOATARRAY);
 
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Salinity_Effects", "Salinity effects", "", "");
-	createNode(fp, childGoupingNode, "Schange_max_num", "Number of changes in average base salinity", "");
+	createNode(fp, childGoupingNode, "Schange_max_num", "Number of changes in average base salinity", "", INTEGER, "1");
 	createNodeValueNextLine(fp, childGoupingNode, "Schange_start",
-			"Day changes in base salinity begins (must have same number of entries as given by Schange_max_num)", "");
+			"Day changes in base salinity begins (must have same number of entries as given by Schange_max_num)", "", FLOATARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "Schange_period",
-			"Period of time changes in base salinity take (must have same number of entries as given by Schange_max_num)", "");
+			"Period of time changes in base salinity take (must have same number of entries as given by Schange_max_num)", "", FLOATARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "Schange_mult",
-			"Scale of change in base salinity (must have same number of entries as given by Schange_max_num)", "");
+			"Scale of change in base salinity (must have same number of entries as given by Schange_max_num)", "", FLOATARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "vertSchange_mult",
-			"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "");
+			"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "", FLOATARRAY);
 
 }
 
 void createMovementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-	xmlNodePtr groupingNode;
+	xmlNodePtr groupingNode, node, lookupNode;
 
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Movement", "Group movement options", "", "");
 
-	createNode(fp, groupingNode, "roc_wgt", "Wgt factor for density dependent fish move", "");
-	createNode(fp, groupingNode, "k_roc_food", "Percent of body mass needed as food before disperse (ddepend move on)", "");
-	parseFile(bm, fp, groupingNode, "VerticalDistribution", "^VERTday|^VERTnight", "Vertical Distribution", "", InitVertDistributionXML,
-			VERTXMLFunction);
-	parseFile(bm, fp, groupingNode, "SeasonalDistribution", "^F.*_S[1234]$|^F.*_S[1234]juv$", "Seasonal distribution", "",
+	createNode(fp, groupingNode, "roc_wgt", "Wgt factor for density dependent fish move", "", FLOAT, "10000.0");
+	createNode(fp, groupingNode, "k_roc_food", "Percent of body mass needed as food before disperse (ddepend move on)", "", FLOAT, "0.5");
+	parseFile(bm, fp, groupingNode, "VerticalDistribution", "^VERTday|^VERTnight", "Vertical Distribution", "", FLOATARRAY, bm->wcnz,
+			InitVertDistributionXML, VERTXMLFunction);
+
+	parseFile(bm, fp, groupingNode, "SeasonalDistribution", "^F.*_S[1234]$|^F.*_S[1234]juv$", "Seasonal distribution", "", FLOATARRAY, bm->nbox,
 			InitVertSeasonalDistXML, VertSeasonalDistXMLFunction);
 
-	createSpeciesParamXML(bm, fp, groupingNode, Speed_id, "FLAG_SPEED", "^Speed_", "Swimming speed", "m.hr-1");
+	createSpeciesParamXML(bm, fp, groupingNode, Speed_id, "FLAG_SPEED", "^Speed_", "Swimming speed", "m.hr-1", FLOAT, "12500");
 
-	createSpeciesParamXML(bm, fp, groupingNode, max_move_temp_id, "FLAG_MAX_MOVE_TEMP", "_max_move_temp$", "Min tolerated temperatures", "deg C");
-	createSpeciesParamXML(bm, fp, groupingNode, min_move_temp_id, "FLAG_MIN_MOVE_TEMP", "_min_move_temp$", "Maximum tolerated temperatures", "deg C");
+	createSpeciesParamXML(bm, fp, groupingNode, max_move_temp_id, "FLAG_MAX_MOVE_TEMP", "_max_move_temp$", "Min tolerated temperatures", "deg C", FLOAT, "");
+	createSpeciesParamXML(bm, fp, groupingNode, min_move_temp_id, "FLAG_MIN_MOVE_TEMP", "_min_move_temp$", "Maximum tolerated temperatures", "deg C", FLOAT, "");
 
-	createNode(fp, groupingNode, "flagtempdepend", "0 = off, 1 = temperature preferences used", "Boolean: 0 = false, 1 = true");
-	createSpeciesParamXML(bm, fp, groupingNode, ddepend_move_id, "FLAG_DEPEND_MOVE", "_ddepend_move$",
-			"Vertebrate density dependent movement related flags. 0 = off, 1 = sedentary, 2 = on, 3 = sticky  4 = no explicit movement", "Lookup");
+	createNode(fp, groupingNode, "flagtempdepend", "Switch to trun on group temperature preferences", "", BOOLEAN, "0");
 
-	parseFileSingleLine(bm, fp, groupingNode, "MIN_DEPTH", "mindepth$", "Minimum depth deep benthic groups found at.", "m", InitMinDepthXML,
+
+	node = createSpeciesParamXML(bm, fp, groupingNode, ddepend_move_id, "FLAG_DEPEND_MOVE", "_ddepend_move$",
+			"Vertebrate density dependent movement related flags.", "", LOOKUP, "0");
+	lookupNode = createAtlantisLookupXMLNode(node);
+	createAtlantisLookupValueXML(lookupNode, "0", "Off");
+	createAtlantisLookupValueXML(lookupNode, "1", "Sedentary");
+	createAtlantisLookupValueXML(lookupNode, "2", "On");
+	createAtlantisLookupValueXML(lookupNode, "3", "Sticky");
+	createAtlantisLookupValueXML(lookupNode, "4", "No explicit movement");
+
+	parseFileSingleLine(bm, fp, groupingNode, "MIN_DEPTH", "mindepth$", "Minimum depth deep benthic groups found at.", "m", FLOAT, "150",
+			InitMinDepthXML,
 			MinDepthXMLFunction);
-	parseFileSingleLine(bm, fp, groupingNode, "MAX_DEPTH", "maxdepth$", "Maximum depth deep benthic groups found at.", "m", InitMaxDepthXML,
+	parseFileSingleLine(bm, fp, groupingNode, "MAX_DEPTH", "maxdepth$", "Maximum depth deep benthic groups found at.", "m", FLOAT, "250",
+			InitMaxDepthXML,
 			MaxDepthXMLFunction);
 
 }
@@ -2268,58 +2278,60 @@ void createMortalityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr gro
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Mortality", "Mortality Parameters", "", "");
 
 	InitPrimaryProducerSpeciesZeroValuesXML(bm, childGoupingNode, "FLAG_LYSIS_RATE", "Mircoalgae groups lysis rate", "mg O2 m-3");
-	createSpeciesParamXML(bm, fp, childGoupingNode, KLYS_id, "FLAG_LYSIS_RATE", "^KLYS_", "Mircoalgae groups lysis rate", "");
+	createSpeciesParamXML(bm, fp, childGoupingNode, KLYS_id, "FLAG_LYSIS_RATE", "^KLYS_", "Mircoalgae groups lysis rate", "d-1", FLOAT, "0.01 - 0.0001");
 
 	//# Extra macrophyte mortality (based on physical environment)
 	createSpeciesParamXML(bm, fp, childGoupingNode, mS_T15_id, "FLAG_mS_T15", "^mS_.*_T15$",
-			"Extra macrophyte mortality (based on physical environment)", "d-1");
+			"Extra macrophyte mortality (based on physical environment)", "d-1", FLOAT, "0.0 - 180");
 
 
 	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, childGoupingNode, "FLAG_ML_T15", "Linear mortality rate", "d-1", "");
 	InitBiomassSpeciesZeroValuesXML(bm, newnode);
 
-	createSpeciesCohortParamXML(bm, fp, doc, childGoupingNode, mQ_T15_id, "FLAG_ML_T15", "^mL_|^jmL_", "Linear mortality rate", "d-1");
+	createSpeciesCohortParamXML(bm, fp, doc, childGoupingNode, mL_T15_id, "FLAG_ML_T15", "^mL_|^jmL_", "Linear mortality rate", "d-1", FLOAT, "0.0 - 1.0");
 
 	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, childGoupingNode, "FLAG_MQ_T15", "Quadratic mortality rate", "d-1", "");
 	InitBiomassSpeciesZeroValuesXML(bm, newnode);
-	createSpeciesCohortParamXML(bm, fp, doc, childGoupingNode, mL_T15_id, "FLAG_MQ_T15", "^mQ_|^jmQ_", "Quadratic mortality rate", "d-1");
+	createSpeciesCohortParamXML(bm, fp, doc, childGoupingNode, mQ_T15_id, "FLAG_MQ_T15", "^mQ_|^jmQ_", "Quadratic mortality rate", "d-1", FLOAT, "0.0 - 0.2");
 
 	parseFile(bm, fp, childGoupingNode, "ImplicitSeabirdMortalityRate", "^mS_SB",
-			"Static seabird induced mortality of each fish group, per quarter, d-1", "", InitImplicitMortalityRateXML,
+			"Static seabird induced mortality of each fish group, per quarter, d-1", "", FLOATARRAY, 4,
+			InitImplicitMortalityRateXML,
 			ImplicitMortalityRateXMLFunction);
 	parseFile(bm, fp, childGoupingNode, "ImplicitFishMortalityRate", "^mS_FD",
-			"Static mammal induced mortality of each fish group, per quarter, d-1", "", InitImplicitMortalityRateXML,
+			"Static mammal induced mortality of each fish group, per quarter, d-1", "", FLOATARRAY, 4,
+			InitImplicitMortalityRateXML,
 			ImplicitMortalityRateXMLFunction);
 
-	createNode(fp, childGoupingNode, "mStarve", "Starvation mortality of fish", "d-1");
-	createNode(fp, childGoupingNode, "Kthreshm", "Threshold starvation level when mort starts ", "");
+	createNode(fp, childGoupingNode, "mStarve", "Starvation mortality of fish", "d-1", FLOAT, "0.005");
+	createNode(fp, childGoupingNode, "Kthreshm", "Threshold starvation level when mort starts ", "", FLOAT, "0.7");
 
 	/* Oxygen species parameters */
 	newChildGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, childGoupingNode, "Oxygen_Mortality", "Oxygen Mortality Parameters", "", "");
 
 	newnode = InitOxygenXML(bm, newChildGoupingNode, "FLAG_DEPTH_OXYGEN_MORTALITY",
 			"Half oxygen mortality depth for groups - based on depth and oxygen horizon", "m");
-	createSpeciesParamXML(bm, fp, newChildGoupingNode, mD_id, "FLAG_DEPTH_OXYGEN_MORTALITY", "^mD_", "", "");
+	createSpeciesParamXML(bm, fp, newChildGoupingNode, mD_id, "FLAG_DEPTH_OXYGEN_MORTALITY", "^mD_", "", "", FLOAT, "0 - 0.001");
 
 	newnode = InitOxygenXML(bm, newChildGoupingNode, "FLAG_OXYGEN_DEP_MORTALITY", "Oxygen dependent mortality for groups - based on ambient oxygen",
 			"d-1");
-	createSpeciesParamXML(bm, fp, newChildGoupingNode, mO_id, "FLAG_OXYGEN_DEP_MORTALITY", "^mO_", "", "");
+	createSpeciesParamXML(bm, fp, newChildGoupingNode, mO_id, "FLAG_OXYGEN_DEP_MORTALITY", "^mO_", "", "", FLOAT, "0.1 - 0.3");
 
 	newnode = InitOxygenXML(bm, newChildGoupingNode, "FLAG_LETHAL_OXYGEN", "Lethal oxygen level", "mg O2 m-3");
-	createSpeciesParamXML(bm, fp, newChildGoupingNode, KO2_id, "FLAG_LETHAL_OXYGEN", "^KO2_", "", "");
+	createSpeciesParamXML(bm, fp, newChildGoupingNode, KO2_id, "FLAG_LETHAL_OXYGEN", "^KO2_", "", "", FLOAT, "0.0");
 
 	newnode = InitOxygenXML(bm, newChildGoupingNode, "FLAG_LIMITING_OXYGEN", "Limiting oxygen level", "mg O2 m-3");
-	createSpeciesParamXML(bm, fp, newChildGoupingNode, KO2LIM_id, "FLAG_LIMITING_OXYGEN", "^KO2LIM_", "", "");
+	createSpeciesParamXML(bm, fp, newChildGoupingNode, KO2LIM_id, "FLAG_LIMITING_OXYGEN", "^KO2LIM_", "", "", FLOAT, "0.0");
 
 	/* Init the FSBDR values to 0 for all verts */
 	/* Create the new node */
 	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, childGoupingNode, "FLAG_FSBDR", "Seabird sloppy feeding - Proportion of seabird catch of each group lost", "", "");
 
 	InitVertSpeciesZeroValuesXML(bm, newnode);
-	createSpeciesParamXML(bm, fp, childGoupingNode, FSBDR_id, "FLAG_FSBDR", "^FSBDR_", "Seabird sloppy feedin", "");
+	createSpeciesParamXML(bm, fp, childGoupingNode, FSBDR_id, "FLAG_FSBDR", "^FSBDR_", "Seabird sloppy feedin", "", FLOAT, "0.05 - 0.2");
 
 	//# Demersal fish sloppy feeding
-	createNode(fp, childGoupingNode, "FFDDR", "Proportion of static demersal fish's planktivore prey that's lost", "");
+	createNode(fp, childGoupingNode, "FFDDR", "Proportion of static demersal fish's planktivore prey that's lost", "", FLOAT, "");
 }
 
 void createToleranceXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -2327,29 +2339,30 @@ void createToleranceXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr roo
 
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Tolerance", "Tolerances and boundaries", "", "");
 
-	createNode(fp, groupingNode, "RelTol", "Relative tolerance,Relative tolerance of the adaptive differentiation scheme", "mg N m-3");
-	createNode(fp, groupingNode, "Flux_tol", "Mass balence tolerence,Tolerance of mass balance assumption per cell", "");
-	createNode(fp, groupingNode, "min_pool", "Minimum pool size,Minimum pool size", "");
-	createNode(fp, groupingNode, "min_dens", "Minimum density,Minimum density of top predators and fish", "");
+	createNode(fp, groupingNode, "RelTol", "Relative tolerance of the adaptive differentiation scheme", "mg N m-3", FLOAT, "0.1");
+	createNode(fp, groupingNode, "Flux_tol", "Tolerance of mass balance assumption per cell", "", FLOAT, "0.1");
+	createNode(fp, groupingNode, "min_pool", "Minimum pool size", "", FLOAT, "0.00000001");
+	createNode(fp, groupingNode, "min_dens", "Minimum density of top predators and fish", "", FLOAT, "0.0001");
 
 }
+
 void createFishRespirationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Fish_Respiration", "Fish Respiration", "", "");
 
-	createNode(fp, groupingNode, "KST_fish", "Factor respiration reduced by when fish are starved", "");
-	createNode(fp, groupingNode, "KST_shark", "Factor respiration reduced by when sharks are starved", "");
-	createNode(fp, groupingNode, "KST_bird", "Factor respiration reduced by when seabirds are starved", "");
-	createNode(fp, groupingNode, "KST_mammal", "Factor respiration reduced by when mammals are starved", "");
+	createNode(fp, groupingNode, "KST_fish", "Factor respiration reduced by when fish are starved", "", FLOAT, "0.3");
+	createNode(fp, groupingNode, "KST_shark", "Factor respiration reduced by when sharks are starved", "", FLOAT, "0.3");
+	createNode(fp, groupingNode, "KST_bird", "Factor respiration reduced by when seabirds are starved", "", FLOAT, "0.3");
+	createNode(fp, groupingNode, "KST_mammal", "Factor respiration reduced by when mammals are starved", "", FLOAT, "0.3");
 
-	createNode(fp, groupingNode, "Ktmp_fish", "Factor relating temperature to respiration for fish", "");
-	createNode(fp, groupingNode, "Ktmp_shark", "Factor relating temperature to respiration for sharks", "");
-	createNode(fp, groupingNode, "Ktmp_bird", "Factor relating temperature to respiration for seabirds", "");
-	createNode(fp, groupingNode, "Ktmp_mammal", "Factor relating temperature to respiration for mammals", "");
+	createNode(fp, groupingNode, "Ktmp_fish", "Factor relating temperature to respiration for fish", "", FLOAT ,"0.08");
+	createNode(fp, groupingNode, "Ktmp_shark", "Factor relating temperature to respiration for sharks", "", FLOAT, "0.075");
+	createNode(fp, groupingNode, "Ktmp_bird", "Factor relating temperature to respiration for seabirds", "", FLOAT, "0.08");
+	createNode(fp, groupingNode, "Ktmp_mammal", "Factor relating temperature to respiration for mammals", "", FLOAT, "0.08");
 	createSpeciesParamXML(bm, fp, groupingNode, KA_id, "FLAG_KA", "^KA_",
-			"Fish respiration - Scaling coefft in allometry of resp vs weight for groups", "");
-	createSpeciesParamXML(bm, fp, groupingNode, KB_id, "FLAG_KB", "^KB_", "Fish respiration - Exponent in respiration vs weight for groups", "");
+			"Fish respiration - Scaling coefft in allometry of resp vs weight for groups", "", FLOAT, "0.01 - 0.025");
+	createSpeciesParamXML(bm, fp, groupingNode, KB_id, "FLAG_KB", "^KB_", "Fish respiration - Exponent in respiration vs weight for groups", "", FLOAT, "0.8 - 0.85");
 }
 
 void createPrimaryProduceXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr groupingNode) {
@@ -2357,27 +2370,37 @@ void createPrimaryProduceXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePt
 
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "PrimaryProduction", "Primary Producer Parameters", "", "");
 
-	createNode(fp, childGoupingNode, "MB_wc", "Scalar for microphytoben. growth in wc (reduced as not on substrate)", "");
-	createNode(fp, childGoupingNode, "eddy_scale", "Coefficient scaling eddy strength impact on phytoplankton growth", "");
-	createSpeciesParamXML(bm, fp, childGoupingNode, KTUR_id, "FLAG_KTUR", "^KTUR_", "Bioturbation contribution by the group.", "");
-	createSpeciesParamXML(bm, fp, childGoupingNode, KIRR_id, "FLAG_KIRR", "^KIRR_", "Bioirrigation contribution by the group", "");
-	createSpeciesParamXML(bm, fp, childGoupingNode, KN_id, "FLAG_DIN_HALF_SAT", "^KN_", "Half-sat const for group growth on DIN", "");
-	createSpeciesParamXML(bm, fp, childGoupingNode, KS_id, "FLAG_SI_HALF_SAT", "^KS_", "Half-sat const for group growth on Si", "");
+	createNode(fp, childGoupingNode, "MB_wc", "Scalar for microphytoben. growth in wc (reduced as not on substrate)", "", FLOAT, "0.1");
+	createNode(fp, childGoupingNode, "eddy_scale", "Coefficient scaling eddy strength impact on phytoplankton growth", "", FLOAT, "1.0");
+
+	createSpeciesParamXML(bm, fp, childGoupingNode, KTUR_id, "FLAG_KTUR", "^KTUR_", "Bioturbation contribution by the group.", "", FLOAT, "0.5 - 1.0");
+	createSpeciesParamXML(bm, fp, childGoupingNode, KIRR_id, "FLAG_KIRR", "^KIRR_", "Bioirrigation contribution by the group", "", FLOAT, "0.2 - 1.0");
+	createSpeciesParamXML(bm, fp, childGoupingNode, KN_id, "FLAG_DIN_HALF_SAT", "^KN_", "Half-sat const for group growth on DIN", "", FLOAT, "4.0 - 200.0");
+	createSpeciesParamXML(bm, fp, childGoupingNode, KS_id, "FLAG_SI_HALF_SAT", "^KS_", "Half-sat const for group growth on Si", "", FLOAT, "0 - 100");
 	createSpeciesParamXML(bm, fp, childGoupingNode, KF_id, "FLAG_MICRONUTRIENT_HALF_SAT", "^KF_",
-			"Half-sat const for group growth on Micro-nutrient ", "");
-	createSpeciesParamXML(bm, fp, childGoupingNode, KI_T15_id, "FLAG_KI_T15", "^KI_.*_T15$", "Primary producer light requirements ", "W m-2");
+			"Half-sat const for group growth on Micro-nutrient ", "", FLOAT, "0 - 100");
+	createSpeciesParamXML(bm, fp, childGoupingNode, KI_T15_id, "FLAG_KI_T15", "^KI_.*_T15$", "Primary producer light requirements ", "W m-2", FLOAT, "3 - 65");
 }
 
 void createBacteriaXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr groupingNode) {
-	xmlNodePtr childGoupingNode;
+	xmlNodePtr childGoupingNode, node, lookupNode;
 
 	childGoupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Bacteria", "Bacteria Parameters", "", "");
-	createNode(fp, childGoupingNode, "XPB_DL", "Maximum ratio of PB to DL biomass", "");
-	createNode(fp, childGoupingNode, "XBB_DL", "Maximum ratio of BB to DL biomass", "");
-	createNode(fp, childGoupingNode, "XPB_DR", "Maximum ratio of PB to DR biomass", "");
-	createNode(fp, childGoupingNode, "XBB_DR", "Maximum ratio of BB to DR biomass", "");
-	createNode(fp, childGoupingNode, "k_PB", "Shape of PB growth eq'n, 1 = linear, 3 = drop before max, 5 = drop at max", "");
-	createNode(fp, childGoupingNode, "k_BB", "Shape of BB growth eq'n, 1 = linear, 3 = drop before max, 5 = drop at max", "");
+	createNode(fp, childGoupingNode, "XPB_DL", "Maximum ratio of PB to DL biomass", "", FLOAT, "0.3 - 0.4");
+	createNode(fp, childGoupingNode, "XBB_DL", "Maximum ratio of BB to DL biomass", "", FLOAT, "0.15 - 0.2");
+	createNode(fp, childGoupingNode, "XPB_DR", "Maximum ratio of PB to DR biomass", "", FLOAT, "0.01 - 0.015");
+	createNode(fp, childGoupingNode, "XBB_DR", "Maximum ratio of BB to DR biomass", "", FLOAT, "0.005 - 0.01");
+	node = createNode(fp, childGoupingNode, "k_PB", "Shape of PB growth eq'n, 1 = linear, 3 = drop before max, 5 = drop at max", "", LOOKUP, "3.0");
+	lookupNode = createAtlantisLookupXMLNode(node);
+	createAtlantisLookupValueXML(lookupNode, "1", "Linear");
+	createAtlantisLookupValueXML(lookupNode, "3", "drop before max");
+	createAtlantisLookupValueXML(lookupNode, "5", "drop at max");
+
+	node = createNode(fp, childGoupingNode, "k_BB", "Shape of BB growth eq'n, 1 = linear, 3 = drop before max, 5 = drop at max", "", LOOKUP, "3.0");
+	lookupNode = createAtlantisLookupXMLNode(node);
+	createAtlantisLookupValueXML(lookupNode, "1", "Linear");
+	createAtlantisLookupValueXML(lookupNode, "3", "drop before max");
+	createAtlantisLookupValueXML(lookupNode, "5", "drop at max");
 }
 
 void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -2385,25 +2408,25 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 	xmlNodePtr childGoupingNode;
 
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Habitat", "Habitat parameters", "", "");
-	createNode(fp, groupingNode, "flaghabdepend", "general vertebrate demersal habitat dependency: 0 = no, 1 = yes", "Boolean: 0 = false, 1 = true");
+	createNode(fp, groupingNode, "flaghabdepend", "General vertebrate demersal habitat dependency", "", BOOLEAN, "0");
 
 	childGoupingNode
 			= createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP,
 					groupingNode,
 					"Habitat_Degradation",
 					"This represents effects on suitable bottom types used by macroalgae, seagrass and benthic filter feeders due to human activities (e.g. reef removal, dredging)", "", "");
-	createNode(fp, childGoupingNode, "REEFchange_max_num", "Number of changes in area of available reef habitat per coastal cell", "");
-	createNode(fp, childGoupingNode, "FLATchange_max_num", "Number of changes in area of available flat bottom per coastal cell", "");
-	createNode(fp, childGoupingNode, "SOFTchange_max_num", "Number of changes in area of available soft bottom per coastal cell", "");
+	createNode(fp, childGoupingNode, "REEFchange_max_num", "Number of changes in area of available reef habitat per coastal cell", "", INTEGER, "");
+	createNode(fp, childGoupingNode, "FLATchange_max_num", "Number of changes in area of available flat bottom per coastal cell", "", INTEGER, "");
+	createNode(fp, childGoupingNode, "SOFTchange_max_num", "Number of changes in area of available soft bottom per coastal cell", "", INTEGER, "");
 
 	childGoupingNode
 			= createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP,
 					groupingNode,
 					"Habitat_Change_Start",
 					"Arrays to indicate start of change in available habitat for each bed type. There must be as many entries in this array as there are number of changes in area for that bed type.", "", "");
-	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_start", "", "");
-	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_start", "",  "");
-	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_start", "",  "");
+	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_start", "", "d", INTEGERARRAY);
+	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_start", "", "d", INTEGERARRAY);
+	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_start", "", "d", INTEGERARRAY);
 
 	childGoupingNode
 			= createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP,
@@ -2411,33 +2434,33 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 					"Habitat_Change_Period",
 					"Arrays to indicate period of change in available habitat for each bed type. Number of entries is equal to the number of changes in area for this bed type.", "", "");
 
-	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_period", "",  "");
-	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_period", "",  "");
-	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_period", "",  "");
+	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_period", "", "d", INTEGERARRAY);
+	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_period", "", "d", INTEGERARRAY);
+	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_period", "", "d", INTEGERARRAY);
 
 	childGoupingNode
 			= createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP,
 					groupingNode,
 					"Habitat_Change_Mult",
 					"Arrays to indicate proportional of change in available habitat for each bed type. Number of entries is equal to the number of changes in area for this bed type.", "", "");
-	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_mult", "",  "");
-	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_mult", "",  "");
-	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_mult", "",  "");
+	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_mult", "",  "", FLOATARRAY);
+	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_mult", "",  "", FLOATARRAY);
+	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_mult", "",  "", FLOATARRAY);
 
-	createNodeValueNextLine(fp, groupingNode, "Box_degraded", "Array indicating cells effected by coastal degradation", "");
+	createNodeValueNextLine(fp, groupingNode, "Box_degraded", "Array indicating cells effected by coastal degradation", "", INTEGERARRAY);
 
 	createSpeciesParamXML(bm, fp, groupingNode, Kcov_juv_id, "FLAG_KCOV_JUV", "^Kcov_juv_",
-			"Exponent of refuge relationship with biogenic habitat - juv value", "");
+			"Exponent of refuge relationship with biogenic habitat - juv value", "", FLOAT, "3.0");
 	createSpeciesParamXML(bm, fp, groupingNode, Bcov_juv_id, "FLAG_BCOV_JUV", "^Bcov_juv_",
-			"Coefft of refuge relationship with biogenic habitat - juv value", "");
+			"Coefft of refuge relationship with biogenic habitat - juv value", "", FLOAT);
 	createSpeciesParamXML(bm, fp, groupingNode, Kcov_ad_id, "FLAG_KCOV_AD", "^Kcov_ad_",
-			"Exponent of refuge relationship with biogenic habitat - adult value", "");
+			"Exponent of refuge relationship with biogenic habitat - adult value", "", FLOAT);
 	createSpeciesParamXML(bm, fp, groupingNode, Bcov_ad_id, "FLAG_BCOV_AD", "^Bcov_ad_",
-			"Coefft of refuge relationship with biogenic habitat - adult value", "");
+			"Coefft of refuge relationship with biogenic habitat - adult value", "", FLOAT);
 
 	createSpeciesParamXML(bm, fp, groupingNode, habitat_dependent_id, "IsHabitat_Dependent_Flag", "_habdepend$",
 			"This flag specifies whether the presence of any species is linked to presence of a geologic or biogenic habitat type",
-			"Boolean: 0 = false, 1 = true");
+			"", BOOLEAN);
 
 	parseFile(
 			bm,
@@ -2449,434 +2472,434 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 			"", InitHabitatXML, HabitatXMLFunction);
 
 }
-
-void createSpatialThresholdXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-	xmlNodePtr groupingNode;
-	xmlNodePtr newnode;
-
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Spatial_Threshold", "Threshold spatial factors for filter feeders if using ERSEM formulation", "", "");
-
-	newnode = InitMaxLimitationSpeciesXML(bm, groupingNode, "FLAG_MAX", "Maximum Biomass", "mg.N.m-2");
-	createSpeciesParamXML(bm, fp, groupingNode, max_id, "FLAG_MAX", "[A-Z]{2,3}max$", "", "");
-	createSpeciesParamXML(bm, fp, groupingNode, sat_id, "FLAG_SAT", "_sat$", "Interference to uptake due to shading", "mg.N.m-2");
-	createSpeciesParamXML(bm, fp, groupingNode, thresh_id, "FLAG_THRESH", "[A-Z]{3}thresh$", "", "mg.N.m-2");
-	createSpeciesParamXML(bm, fp, groupingNode, low_id, "FLAG_LOW", "_low$", "Little space limitation (pop too small_num)", "mg.N.m-2");
-
-}
-
-void createMigrationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-	xmlNodePtr groupingNode;
-
-
-	/* migration information */
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Migration", "The migration information", "", "");
-
-	createSpeciesParamXML(
-			bm,
-			fp,
-			groupingNode,
-			num_migrate_id,
-			"FLAG_MIGRATE",
-			"Migrate$",
-			"Flags for invertebrate migration out of model domain (enter juveniles and adults separately for CEP and PWN - as may be separate groups, rather than age groups), 0=always remain within the model domain, 1+=migrate in/out of the model",
-			"");
-
-	parseFile(
-			bm,
-			fp,
-			groupingNode,
-			"MigrateIOBox",
-			"^MigIOBox_",
-			"Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)",
-			"", InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
-	parseFile(bm, fp, groupingNode, "MigrateReturn", "_Migrate_Return$", "Day of year the functional group returns to the model domain", "day",
-			InitMigrateXML, MigrateReturnXMLFunction);
-	parseFile(bm, fp, groupingNode, "MigratePeriod", "_Migrate_Period$", "Period of time migrating group exits/enters over", "days",
-			InitMigrateXML, MigrateReturnXMLFunction);
-	parseFile(bm, fp, groupingNode, "MigrateTime", "_Migrate_Time$", "Day of year the functional group leaves to the model domain", "day",
-			InitMigrateXML, MigrateReturnXMLFunction);
-
-	createNode(fp, groupingNode, "k_migslow", "0 = all migrators leave at once, 1 = migrators leave gradually", "");
-
-	parseFile(
-			bm,
-			fp,
-			groupingNode,
-			"MigrateStockReturn",
-			"_ReturnStock$",
-			"Migration return stock - set value to the integer number identifiying the stock the immigrating individuals enter. If set to 0 then the returning individuals will be spread uniformly across all stocks.",
-			"", InitStockMigrateXML, MigrateReturnXMLFunction);
-	parseFile(bm, fp, groupingNode, "MigrateProportionIncrease", "_FSMG$", "Proportional increases in size while outside model domain", "",
-			InitMigrateXML, MigrateReturnXMLFunction);
-	parseFile(bm, fp, groupingNode, "MigrateSurvivorshipProportion", "_FSM$",
-			"external/migration survivorship - proportion of migrating biomass that return to the model domain", "", InitMigrateXML,
-			MigrateReturnXMLFunction);
-
-	parseFile(bm, fp, groupingNode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$",
-			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
-			SpeciesLastXMLFunction);
-	parseFile(bm, fp, groupingNode, "KMIG_SN", "^KMIGa_[A-Z]{2,3}sn$",
-			"Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
-			KMIGXMLFunction);
-	parseFile(bm, fp, groupingNode, "KMIG_RN", "^KMIGa_[A-Z]{2,3}rn$",
-			"Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
-			KMIGXMLFunction);
-
-	createNodeValueNextLine(fp, groupingNode, "KMIGa_INVERT", "Invertebrate migration parameters - biomass beginning outside model domain", "");
-}
-
-void createVertBodyXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-	xmlNodePtr groupingNode;
-
-	/* migration information */
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "VertebrateBody", "Vertebrate body form and aging detail", "", "");
-
-	createNode(fp, groupingNode, "X_RS", "Ratio reserve to structure tissue in well fed vertebrates", "");
-	createNode(fp, groupingNode, "Kthresh1", "Threshhold rel. reserve when handling time is reduced", "");
-	createNode(fp, groupingNode, "Kthresh2", "Threshhold rel. reserve when costs reduce + handling time inc", "");
-	createNode(fp, groupingNode, "KHTD", "Factor handling time reduced by for thresh2<relres<thesh1", "");
-	createNode(fp, groupingNode, "KHTI", "Factor handling time increased by for relres<thresh2", "");
-}
-
-void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-	xmlNodePtr groupingNode, childGroupingNode;
-	xmlNodePtr newnode;
-
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Diet", "The group diet information", "", "");
-
-	// Predator species parameters
-	newnode = InitPredatorXML(bm, groupingNode, "FLAG_PREDCASE", "Predation formulation switches", "");
-	createSpeciesParamXML(bm, fp, groupingNode, predcase_id, "FLAG_PREDCASE", "^predcase", "Predation formulation switches", "");
-
-	createSpeciesParamXML(bm, fp, groupingNode, catcheater_id, "FLAG_CATCHEATE", "_catcheater$",
-			"Flags indicating whether large mammals steal from fisheries catches", "");
-
-	newnode = InitInvertConsumerXML(bm, groupingNode, "FLAG_ACTIVE",
-			"Period of activity for consumer groups. Active: 2 = no preference, 1 = day, 0 = night ", "", 2);
-	createSpeciesParamXML(bm, fp, groupingNode, flagactive_id, "FLAG_ACTIVE", "day$", "", "");
-
-	InitSedimentFoodAvailXML(bm, groupingNode, "DetritusSedimentFoodAvail", "", "");
-	parseFile(bm, fp, groupingNode, "VertebrateFoodAvail", "^pPREY[12]", "Vertebrate food availability", "", InitspVertEatXML,
-			spVERTEatXMLFunction);
-	parseFile(bm, fp, groupingNode, "InvertebrateFoodAvail", "^pPREY[A-Z]", "Invertebrate food availability", "", InitspInvertEatXML,
-			spInvertEatXMLFunction);
-
-	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
-
-	InitVertSpeciesZeroValuesXML(bm, newnode);
-	createSpeciesParamXML(bm, fp, groupingNode, age_structured_prey_id, "Cohort_Prey_Avail_Flag", "^age_structured_prey_",
-			"Flag to indicate that the group uses age structured prey.", "Boolean: 0 = false, 1 = true");
-
-	parseFile(bm, fp, groupingNode, "AgeDietAvail", "^p_(ZG|ZL|ZM|BC|BD|BF|BG|BM).*[^a-z]$", "Age Diet Avail", "", InitDietAvailXML,
-			AgeDietXMLFunction);
-
-	parseFile(bm, fp, groupingNode, "pStock", "^pSTOCK_", "Variable availability per stock", "", InitAdJuvVertSpeciesXML, pStockXMLFunction);
-
-	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Catch_Opportunity", "Availability of catch to opportunistic catch grazers (thieves)", "", "");
-
-	createNodeValueNextLine(fp, childGroupingNode, "pFCPIN", "", "");
-	createNodeValueNextLine(fp, childGroupingNode, "pFCWHT", "", "");
-	createNodeValueNextLine(fp, childGroupingNode, "pFCWHS", "", "");
-
-	createNode(fp, childGroupingNode, "p_linePIN", "Prop. of line catch exploitable by pinnipeds", "");
-	createNode(fp, childGroupingNode, "p_netPIN", "Prop. of gillnet catch exploitable by pinnipeds", "");
-	createNode(fp, childGroupingNode, "p_trawlPIN", "Prop. of trawl catch exploitable by pinniped", "");
-	createNode(fp, childGroupingNode, "p_mtrawlPIN", "Prop. of midwater trawl catch exploitable by pinnipeds", "");
-	createNode(fp, childGroupingNode, "p_lineWHT", "Prop. of line catch exploitable by toothed whaless", "");
-	createNode(fp, childGroupingNode, "p_lineWHS", "Prop. of line catch exploitable by toothed whales", "");
-
-	//Availability of bacteria being cleaned from ingested detritus
-	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Bacteria_availability", "Availability of bacteria being cleaned from ingested detritus", "", "");
-
-	createNode(fp, childGroupingNode, "p_BBfish", "Prop. of sed. bacteria taken when detrit eaten by verts.", "");
-	createNode(fp, childGroupingNode, "p_BBben", "Prop. of sed. bacteria taken when detrit eaten by benthos", "");
-	createNode(fp, childGroupingNode, "p_PBwc", "Prop. of pelag. bacteria taken when detrit eaten in wc", "");
-	createNode(fp, childGroupingNode, "p_PBben", "Prop. of pelag. bact. taken when detrit eaten by benthos", "");
-
-	createSpeciesParamXML(bm, fp, groupingNode, KDEP_id, "FLAG_KDEP", "^KDEP_([A-Z]{2,3})$", "Sediment penetration depth", "m");
-
-	createSpeciesParamXML(bm, fp, groupingNode, KUP_id, "FLAG_KLP", "^KLP_([A-Z]{2,3})$",
-			"Gape size for vertebrates, to determine available prey fish groups - Upper limit", "");
-	createSpeciesParamXML(bm, fp, groupingNode, KLP_id, "FLAG_KUP", "^KUP_([A-Z]{2,3})$",
-			"Gape size for vertebrates, to determine available prey fish groups - lower limit", "");
-
-	parseFileSingleLine(bm, fp, groupingNode, "InvertebrateSN", "_sn$",
-			"Size of fish eating invertebrates (needed here as required in ecology and assessment libraries", "", InitInvertSpeciesZeroValuesXML,
-			InvertebrateSNXMLFunction);
-
-	//
-	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Detritus_Handover", "Detritus handother deep demersal parameters", "", "");
-
-	parseFileSingleLine(bm, fp, childGroupingNode, "K_TRANS", "k_trans", "Damping coefficient on rate of detritus transferral by benthic filter feeders", "", InitSpeciesOneValuesXML,
-			KTransXMLFunction);
-
-	//createNode(fp, childGroupingNode, "k_trans", "Damping coefficient on rate of detritus transferral by benthic filter feeders", "");
-	createNode(fp, childGroupingNode, "k_refDL", "Reference labile detrit. level in water column (if higher availability to omnivores reduced)", "");
-	createNode(fp, childGroupingNode, "k_refDR", "Reference refract. detrit. level in water column (if higher availability to omnivores reduced)", "");
-	createNode(fp, childGroupingNode, "k_refsDL", "Reference labile detrit. level in sediments (if higher availability to omnivores reduced)", "");
-
-	/*# Clearance rate of each vertebrate group, per age class                mg3(mg N)-1 d-1*/
-	createNode(fp, groupingNode, "flagfishrates",
-			"Switch to show whether vertebrate clearance and growth rates are absolute=0, or as proportion of body mass=1 ", "");
-
-	parseFile(bm, fp, groupingNode, "ClearanceRate", "^C_[A-Z]{2,3}$", "Clearance Rate", "mg3(mg N)-1 d-1", InitVertSpeciesZeroValuesXML,
-			SpeciesLastXMLFunction);
-	parseFileSingleLine(bm, fp, groupingNode, "InvertebrateClearanceRate", "^C_.*_T15$", "Invertebrate Clearance Rate", "mg3(mg N)-1 d-1",
-			InitInvertSpeciesZeroValuesXML, InvertebrateClearanceRateXMLFunction);
-
-	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Growth_Rates", "Consumer growth - this is used by Holling type feeding (predcase 0, 1, 2)", "", "");
-	parseFile(bm, fp, childGroupingNode, "VertebrateGrowthRate", "^mum_[A-Z]{2,3}$",
-			"Vertebrate Growth Rate. These are not corrected for temperature before use.", "mg N d-1", InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
-	parseFileSingleLine(bm, fp, childGroupingNode, "InvertebrateGrowthRate", "^mum.*_T15$",
-			"Invertebrate Growth Rate. These are corrected for temperature before use.", "mg N d-1", InitInvertSpeciesZeroValuesXML,
-			InvertebrateClearanceRateXMLFunction);
-
-	createSpeciesParamXML(
-			bm,
-			fp,
-			groupingNode,
-			KL_id,
-			"FLAG_KL",
-			"^KL_([A-Z]{2,3})$",
-			"Seed bank/population refuge based on consumer intake if available food below this feeding slows/stops so can't eat out all food. This is used by min-max feeding (predcase 4)",
-			"mg N m-3");
-	createSpeciesParamXML(bm, fp, groupingNode, KU_id, "FLAG_KU", "^KU_([A-Z]{2,3})$",
-			"Saturation levels for consumer food intake. This is used by min-max feeding (predcase 4)", "mg N m-3");
-
-	/* These two are invert only paramaters */
-	newnode = InitInvertPredatorXML(bm, groupingNode, "FLAG_SEARCH_VOLUME", "Search volume - used by size specific Holling type III (predcase 5)",
-			"m3 d-1");
-	createSpeciesParamXML(bm, fp, groupingNode, vl_id, "FLAG_SEARCH_VOLUME", "^vl_", "", "");
-
-	createSpeciesParamXML(bm, fp, groupingNode, vla_T15_id, "FLAG_VLA_T15", "vla_[A-Z]{2,3}_T15$", "Coefficient of search volume", "");
-	createSpeciesParamXML(bm, fp, groupingNode, vlb_id, "FLAG_VLB", "^vlb_", "Exponent for search volume relation", "");
-
-	newnode = InitInvertPredatorXML(bm, groupingNode, "FLAG_HANDOVER_TIME",
-			"Handother deep demersal time - used by size specific Holling type III (predcase 5)", "d");
-	createSpeciesParamXML(bm, fp, groupingNode, ht_id, "FLAG_HANDOVER_TIME", "^ht_", "", "");
-
-	createSpeciesParamXML(bm, fp, groupingNode, hta_id, "FLAG_HTA", "^hta_", "Coefficient of handling deep demersal time", "");
-	createSpeciesParamXML(bm, fp, groupingNode, htb_id, "FLAG_HTB", "^htb_", "Exponent for handling time relation", "");
-
-	createSpeciesParamXML(bm, fp, groupingNode, pR_id, "FLAG_PR", "^pR_", "Vertebrate preference for rebuilding reserves over structure", "");
-	createSpeciesParamXML(bm, fp, groupingNode, li_a_id, "FLAG_LI_A", "^li_a_", "Coefficient of allometic length-weight relation", "");
-	createSpeciesParamXML(bm, fp, groupingNode, li_b_id, "FLAG_LI_B", "^li_b_", "Exponent in allometic length-weight relation", "");
-
-
-	/* Assimilation_Efficiency parameters */
-	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Assimilation_Efficiency", "Assimilation efficiency values", "", "");
-
-
-	//reateSpeciesParamXML(bm, fp, childGroupingNode, E2_id, "FLAG_EPLANT", "^EPlant_", "Assimilation efficiencies of consumers on plants", "");
-
-	createSpeciesParamXML(bm, fp, childGroupingNode, E1_id, "FLAG_E", "^E_([A-Z]{2,3})$",
-			"Assimilation efficiency of consumers on live food and carrion", "");
-
-	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_EDL", "Assimilation efficiency of consumers on labile detritus", "", "");
-	InitInvertSpeciesZeroValuesXML(bm, newnode);
-	createSpeciesParamXML(bm, fp, childGroupingNode, E3_id, "FLAG_EDL", "^EDL_([A-Z]{2,3})$","", "");
-
-	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_EDR", "Assimilation efficiency of consumers on refractory detritus", "", "");
-	InitInvertSpeciesZeroValuesXML(bm, newnode);
-	createSpeciesParamXML(bm, fp, childGroupingNode, E4_id, "FLAG_EDR", "^EDR_([A-Z]{2,3})$", "", "");
-
-	createSpeciesParamXML(bm, fp, childGroupingNode, E2_id, "FLAG_EPLANT", "^EPlant_", "Assimilation efficiencies of consumers on plants", "");
-
-	createSpeciesParamXML(bm, fp, childGroupingNode, flagq10eff_id, "FLAG_Q10EFF", "^flagq10eff",
-			"Switch indicating whether or not efficiency of assimilation is temperature dependent", "Boolean: 0 = false, 1 = true");
-
-}
-
-void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-	xmlNodePtr groupingNode;
-	int readinPopratioFlag;
-	xmlNodePtr groupAttribute, attributeNode;
-
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Recruitment", "Recruitment options", "", "");
-
-	createNode(fp, groupingNode, "flagtrecruitdistrib", "0=humped recruit arrival distrib, 1=flat distrib of recruits", "");
-
-	groupAttribute = parseFile(
-			bm,
-			fp,
-			groupingNode,
-			"KDENR",
-			"^KDENR_([FSRW]|PIN)",
-			"Total number of new recruits for the year (used if recruit flag is set to 1)  or number produced per adult (used if recruit flag is set to 12)",
-			"", InitAgeStructuredSpeciesXML, SpeciesLastXMLFunction);
-	parseFileSingleLine(bm, fp, groupAttribute, "KDENR", "^KDENR_(CEP|PWN)", "", NULL, NULL, SpeciesLastXMLFunction);
-
-	createSpeciesParamXML(bm, fp, groupingNode, PP_id, "FLAG_PP", "^PP_", "Primary production dependent recruitment", "");
-
-	createSpeciesParamXML(bm, fp, groupingNode, Ralpha_id, "FLAG_RALPHA", "^Ralpha_", "Alpha in Ricker recruitment", "");
-	createSpeciesParamXML(bm, fp, groupingNode, Rbeta_id, "FLAG_RBETA", "^Rbeta_", "Beta in Ricker recruitment", "");
-
-	createSpeciesParamXML(bm, fp, groupingNode, BHalpha_id, "FLAG_BHALPHA", "^BHalpha_", "Alpha in Beverton-Holt recruitment", "");
-	createSpeciesParamXML(bm, fp, groupingNode, BHbeta_id, "FLAG_BHBETA", "^BHbeta_", "Beta in Beverton-Holt recruitment", "");
-
-	parseFile(
-			bm,
-			fp,
-			groupingNode,
-			"recSTOCK",
-			"^recSTOCK_",
-			"Stock specific recruitment scalars - to represent differential recruitment effectiveness for different stocks. Maybe contributing factor for regional differences in stock size, but required in calibration occassionally. If don't believe there is stock specific differences set array cell contents to 1.0",
-			"", InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
-	createSpeciesParamXML(bm, fp, groupingNode, recover_mult_id, "FLAG_RECOVER_MULT", "^recover_mult_",
-			"Recruitment modifiers to 'encourage recovery' of stocks", "");
-
-	createNode(fp, groupingNode, "recover_trigger", "Prop. of init. stock remaining that triggers 'encourage recovery'", "");
-	createNode(fp, groupingNode, "recover_span", "Number of days from initial trigger until recover_mult used", "days");
-	createNode(fp, groupingNode, "recover_subseq", "Number of years in a row where get increased recruitment", "days");
-
-	createSpeciesParamXML(bm, fp, groupingNode, recover_start_id, "FLAG_RECOVERSTART", "^recover_start",
-			"Starting time of perscribed recruitment 'recovery' of stocks", "day");
-
-	//# Log-normal random recruitment
-	createNode(fp, groupingNode, "lognorm_mu", "Centre for lognormal distribution of the number of recruits", "");
-	createNode(fp, groupingNode, "lognorm_sigma", "Variation of lognormal distribution of the number of recruits", "");
-
-	createSpeciesParamXML(bm, fp, groupingNode, log_mult_id, "FLAG_LOG_MULT", "_log_mult$", "Log-normal random recruitment", "");
-
-	createSpeciesParamXML(bm, fp, groupingNode, KWSR_id, "FLAG_KWSR", "^KWSR_", "Structural weight of group recruits", "mg N m-3");
-	createSpeciesParamXML(bm, fp, groupingNode, KWRR_id, "FLAG_KWRR", "^KWRR_", "Reserve weight of group recruits", "mg N m-3");
-
-	createSpeciesParamXML(bm, fp, groupingNode, min_spawn_temp_id, "FLAG_MIN_SPAWN_TEMP", "_min_spawn_temp$", "Minimum spawning temperature", "deg C");
-	createSpeciesParamXML(bm, fp, groupingNode, max_spawn_temp_id, "FLAG_MAX_SPAWN_TEMP", "_max_spawn_temp$", "Maximum spawning temperature", "deg C");
-
-	createSpeciesParamXML(bm, fp, groupingNode, AgeClassSize_id, "FLAG_AGECLASSSIZE", "_AgeClassSize$",
-			"Number of years represented in each age class", "years");
-
-	groupAttribute = parseFile(bm, fp, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day",
-			InitAGESTRUCTUREDBIOMASSSpeciesXML, SpeciesLastXMLFunction);
-
-	createSpeciesParamXML(bm, fp, groupingNode, age_mat_id, "FLAG_AGE_MAT", "_age_mat$", "First mature age class", "");
-
-	/* These are only read in if the readin_popratio flag is true */
-	groupAttribute = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Setup");
-	if(groupAttribute == NULL)
-		quit("Node steup not found\n");
-	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupAttribute, "readin_popratio");
-	readinPopratioFlag = getAtlantisNodeValueInt(ATLANTIS_ATTRIBUTE, attributeNode);
-
-	if (readinPopratioFlag == TRUE)
-		parseFile(bm, fp, groupingNode, "popratioStock", "popratioStock[1234]$",
-				"Vectors of pre-existing age distirbutions (how numbers within age class are split up by years in that class)", "",
-				InitPopRatioStockXML, PopRatioStockXMLFunction);
-
-	parseFile(bm, fp, groupingNode, "VerticalRecruitLocation", "_recruit_vdistrib",
-			"Recruit location vertical distibutions - uses appropriate VERTday or VERTnight entry from movement parameters above", "",
-			InitVertSpeciesZeroValuesXML, SpeciesXMLFunction);
-}
-
-void createReproductionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-	xmlNodePtr groupingNode, parentNode;
-
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Reproduction", "Reproduction variables", "", "");
-
-	createSpeciesParamXML(
-			bm,
-			fp,
-			groupingNode,
-			flagmother_id,
-			"Provided_Parental_Care",
-			"^flagmother",
-			"Flag indicating whether the vertebrate group provides parental care for young until maturity (0 = no, 1 = yes, -1 = semelparous so die after reproduction)",
-			"");
-	createSpeciesParamXML(bm, fp, groupingNode, flagrecruit_id, "Recruitment_Function", "^flagrecruit",
-			"Vertebrate reproduction related flags. The flagrecruit entries refer to the recruitment function used.", "");
-	createSpeciesParamXML(bm, fp, groupingNode, flagrecpeak_id, "FLAG_RECPEAK", "^flagrecpeak", "Vertebrate reproduction strength flags", "");
-	createSpeciesParamXML(bm, fp, groupingNode, flaglocalrecruit_id, "FLAG_LOCALRECRUIT", "^flaglocalrecruit", "Local recruitment", "");
-
-	createSpeciesParamXML(bm, fp, groupingNode, flagbearlive_id, "Bearlive_Flag", "^flagbearlive",
-			"Flag indicating whether the vertebrate group bears live young", "");
-	createSpeciesParamXML(bm, fp, groupingNode, feed_while_spawn_id, "Feed_While_Spawn_Flag", "^feed_while_spawn",
-			"Flag indicating whether feed during the spawning period", "");
-	createSpeciesParamXML(bm, fp, groupingNode, flagtempsensitive_id, "Temp_Sensitive_Flag", "^flagtempsensitive",
-			"Temperature sensitivty of vertebrates and age structured biomass groups", "");
-
-	parentNode = createSpeciesCohortParamXML(bm, fp, doc, groupingNode, Time_Spawn_id, "FLAG_TIME_SPAWN", "_Time_Spawn$",
-			"Day of year the group spawns", "day");
-
-	/* Add the age structured biomass values*/
-	InitAGESTRUCTUREDBIOMASSSpeciesXML(bm, parentNode);
-	parseFile(bm, fp, parentNode, "FLAG_TIME_SPAWN", "^Time_Spawn_", "day", NULL, NULL, TimeSpawnFunction);
-
-	createSpeciesParamXML(bm, fp, groupingNode, spawn_period_id, "FLAG_SPAWN_PERIOD", "_spawn_period$", "Period of spawning in days", "days");
-	createSpeciesParamXML(bm, fp, groupingNode, Recruit_Time_id, "Recruitment_Function_TIME", "_Recruit_Time$", "Length of larval period in days", "days");
-	createSpeciesParamXML(bm, fp, groupingNode, Recruit_Period_id, "Recruitment_Function_PERIOD", "^Recruit_Period", "Length of time recruits arrive over",
-			"days");
-
-	createSpeciesParamXML(bm, fp, groupingNode, KSPA_id, "FLAG_KSPA", "^KSPA_", "Constant in spawning formulation", "");
-	createSpeciesParamXML(bm, fp, groupingNode, FSP_id, "FLAG_FSP", "^FSP_[A-Z]{2,3}$", "Fraction used in spawning formulation", "");
-
-	parseFile(bm, fp, groupingNode, "SpawningProportion", "^FSPB_", "Proportion of the population (per age) spawning", "", InitVertSpeciesZeroValuesXML,
-			SpeciesLastXMLFunction);
-
-	parseFile(bm, fp, groupingNode, "RecruitDistribution", "_recruit_hdistrib$", "Recruit location spatial distibutions", "", InitVertSpeciesZeroValuesXML,
-			SpeciesXMLFunction);
-
-	//# Distribution of recruits within recruitment period
-	createNode(fp, groupingNode, "rec_m", "", "");
-	createNode(fp, groupingNode, "rec_sigma", "", "");
-	createNode(fp, groupingNode, "recruitRange", "max relative cohort strength (multiplicative) for groups with strong year classes", "");
-	createNode(fp, groupingNode, "recruitRangeFlat", "max relative cohort strength (multiplicative) for groups without strong year classes", "");
-
-}
-void createStockStructureXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-	xmlNodePtr groupingNode;
-
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Stock_Structure", "Stock Structure", "", "");
-	parseFile(bm, fp, groupingNode, "StockStructure", "[A-Z]{2,3}_stock_struct$", "Stock Structure", "", InitVertSpeciesZeroValuesXML,
-			SpeciesXMLFunction);
-	parseFile(
-			bm,
-			fp,
-			groupingNode,
-			"VerticalStockStructure",
-			"[A-Z]{2,3}_vert_stock_struct$",
-			"Vertical Stock Structure First entry for each vector refers to water column layer closest to the sediment and then up through the watercolumn to surface most layer on the extreme right",
-			"", InitVertSpeciesZeroValuesXML, SpeciesXMLFunction);
-
-}
-void createDetritusConversionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
-	xmlNodePtr groupingNode;
-	xmlNodePtr newnode;
-
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Detritus_Conversion", "Conversion to detritus", "", "");
-
-	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "FLAG_FDG", "Fraction of non-assimilate lost to detritus  - Detrit contrib from unassim material ingested by group", "", "");
-	InitInvertSpeciesZeroValuesXML(bm, newnode);
-	createSpeciesParamXML(bm, fp, groupingNode, FDG_id, "FLAG_FDG", "^FDG_([A-Z]{2,3})$", "", "");
-
-	newnode = InitPredatorXML(bm, groupingNode, "FLAG_FDGDL",
-			"Fraction of non-assimilate from labile detrital food lost to detritus  - Detrit contrib from unassim lab detrit ingested by group", "");
-	createSpeciesParamXML(bm, fp, groupingNode, FDGDL_id, "FLAG_FDGDL", "^FDGDL_", "", "");
-
-	newnode = InitInvertPredatorXML(bm, groupingNode, "FLAG_FDGDR", "Fraction of non-assimilate from refractory detrital food lost to detritus ", "");
-	createSpeciesParamXML(bm, fp, groupingNode, FDGDR_id, "FLAG_FDGDR", "^FDGDR_", "", "");
-
-	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "FLAG_FDM", "Fraction of mortality products lost to detritus - Detrit contrib from mortality of group", "", "");
-	InitInvertSpeciesZeroValuesXML(bm, newnode);
-	createSpeciesParamXML(bm, fp, groupingNode, FDMort_id, "FLAG_FDM", "^FDM_([A-Z]{2,3}$)", "", "");
-
-	//# Split up of losses to detritus between labile and refractory detritus
-	createNode(fp, groupingNode, "FDL_fish", "Split between DL and DR for fish", "");
-	createNode(fp, groupingNode, "FDL_benth", "Split between DL and DR for benthos", "");
-	createNode(fp, groupingNode, "FDL_top", "Split between DL and DR for top predators", "");
-	createNode(fp, groupingNode, "FDL_wc", "Split between DL and DR for pelagic invertebrates", "");
-
-	//# Fraction of bacterial losses sent to detritus
-	createNode(fp, groupingNode, "FPB_DR", "Detrit contrib from pelagic bacteria", "");
-	createNode(fp, groupingNode, "FBB_DR", "Detrit contrib from sediment bacteria", "");
-
-	//# Fraction of bacterial losses sent to DON
-	createNode(fp, groupingNode, "FPB_DON", "DON contrib from pelagic bacteria", "");
-	createNode(fp, groupingNode, "FBB_DON", "DON contrib from sediment bacteria", "");
-
-	//# Fraction of infaunal NH involved in denitrification
-	createNode(fp, groupingNode, "Fben_den", "Fraction of NH release from OB and BD used in nitrif etc calcs", "");
-}
+//
+//void createSpatialThresholdXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+//	xmlNodePtr groupingNode;
+//	xmlNodePtr newnode;
+//
+//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Spatial_Threshold", "Threshold spatial factors for filter feeders if using ERSEM formulation", "", "");
+//
+//	newnode = InitMaxLimitationSpeciesXML(bm, groupingNode, "FLAG_MAX", "Maximum Biomass", "mg.N.m-2");
+//	createSpeciesParamXML(bm, fp, groupingNode, max_id, "FLAG_MAX", "[A-Z]{2,3}max$", "", "");
+//	createSpeciesParamXML(bm, fp, groupingNode, sat_id, "FLAG_SAT", "_sat$", "Interference to uptake due to shading", "mg.N.m-2");
+//	createSpeciesParamXML(bm, fp, groupingNode, thresh_id, "FLAG_THRESH", "[A-Z]{3}thresh$", "", "mg.N.m-2");
+//	createSpeciesParamXML(bm, fp, groupingNode, low_id, "FLAG_LOW", "_low$", "Little space limitation (pop too small_num)", "mg.N.m-2");
+//
+//}
+//
+//void createMigrationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+//	xmlNodePtr groupingNode;
+//
+//
+//	/* migration information */
+//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Migration", "The migration information", "", "");
+//
+//	createSpeciesParamXML(
+//			bm,
+//			fp,
+//			groupingNode,
+//			num_migrate_id,
+//			"FLAG_MIGRATE",
+//			"Migrate$",
+//			"Flags for invertebrate migration out of model domain (enter juveniles and adults separately for CEP and PWN - as may be separate groups, rather than age groups), 0=always remain within the model domain, 1+=migrate in/out of the model",
+//			"");
+//
+//	parseFile(
+//			bm,
+//			fp,
+//			groupingNode,
+//			"MigrateIOBox",
+//			"^MigIOBox_",
+//			"Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)",
+//			"", InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
+//	parseFile(bm, fp, groupingNode, "MigrateReturn", "_Migrate_Return$", "Day of year the functional group returns to the model domain", "day",
+//			InitMigrateXML, MigrateReturnXMLFunction);
+//	parseFile(bm, fp, groupingNode, "MigratePeriod", "_Migrate_Period$", "Period of time migrating group exits/enters over", "days",
+//			InitMigrateXML, MigrateReturnXMLFunction);
+//	parseFile(bm, fp, groupingNode, "MigrateTime", "_Migrate_Time$", "Day of year the functional group leaves to the model domain", "day",
+//			InitMigrateXML, MigrateReturnXMLFunction);
+//
+//	createNode(fp, groupingNode, "k_migslow", "0 = all migrators leave at once, 1 = migrators leave gradually", "");
+//
+//	parseFile(
+//			bm,
+//			fp,
+//			groupingNode,
+//			"MigrateStockReturn",
+//			"_ReturnStock$",
+//			"Migration return stock - set value to the integer number identifiying the stock the immigrating individuals enter. If set to 0 then the returning individuals will be spread uniformly across all stocks.",
+//			"", InitStockMigrateXML, MigrateReturnXMLFunction);
+//	parseFile(bm, fp, groupingNode, "MigrateProportionIncrease", "_FSMG$", "Proportional increases in size while outside model domain", "",
+//			InitMigrateXML, MigrateReturnXMLFunction);
+//	parseFile(bm, fp, groupingNode, "MigrateSurvivorshipProportion", "_FSM$",
+//			"external/migration survivorship - proportion of migrating biomass that return to the model domain", "", InitMigrateXML,
+//			MigrateReturnXMLFunction);
+//
+//	parseFile(bm, fp, groupingNode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$",
+//			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
+//			SpeciesLastXMLFunction);
+//	parseFile(bm, fp, groupingNode, "KMIG_SN", "^KMIGa_[A-Z]{2,3}sn$",
+//			"Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
+//			KMIGXMLFunction);
+//	parseFile(bm, fp, groupingNode, "KMIG_RN", "^KMIGa_[A-Z]{2,3}rn$",
+//			"Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "", InitVertSpeciesZeroValuesXML,
+//			KMIGXMLFunction);
+//
+//	createNodeValueNextLine(fp, groupingNode, "KMIGa_INVERT", "Invertebrate migration parameters - biomass beginning outside model domain", "");
+//}
+//
+//void createVertBodyXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+//	xmlNodePtr groupingNode;
+//
+//	/* migration information */
+//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "VertebrateBody", "Vertebrate body form and aging detail", "", "");
+//
+//	createNode(fp, groupingNode, "X_RS", "Ratio reserve to structure tissue in well fed vertebrates", "");
+//	createNode(fp, groupingNode, "Kthresh1", "Threshhold rel. reserve when handling time is reduced", "");
+//	createNode(fp, groupingNode, "Kthresh2", "Threshhold rel. reserve when costs reduce + handling time inc", "");
+//	createNode(fp, groupingNode, "KHTD", "Factor handling time reduced by for thresh2<relres<thesh1", "");
+//	createNode(fp, groupingNode, "KHTI", "Factor handling time increased by for relres<thresh2", "");
+//}
+//
+//void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+//	xmlNodePtr groupingNode, childGroupingNode;
+//	xmlNodePtr newnode;
+//
+//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Diet", "The group diet information", "", "");
+//
+//	// Predator species parameters
+//	newnode = InitPredatorXML(bm, groupingNode, "FLAG_PREDCASE", "Predation formulation switches", "");
+//	createSpeciesParamXML(bm, fp, groupingNode, predcase_id, "FLAG_PREDCASE", "^predcase", "Predation formulation switches", "", INTEGER);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, catcheater_id, "FLAG_CATCHEATE", "_catcheater$",
+//			"Flags indicating whether large mammals steal from fisheries catches", "", INTEGER);
+//
+//	newnode = InitInvertConsumerXML(bm, groupingNode, "FLAG_ACTIVE",
+//			"Period of activity for consumer groups. Active: 2 = no preference, 1 = day, 0 = night ", "", 2);
+//	createSpeciesParamXML(bm, fp, groupingNode, flagactive_id, "FLAG_ACTIVE", "day$", "", "", INTEGER);
+//
+//	InitSedimentFoodAvailXML(bm, groupingNode, "DetritusSedimentFoodAvail", "", "");
+//	parseFile(bm, fp, groupingNode, "VertebrateFoodAvail", "^pPREY[12]", "Vertebrate food availability", "", InitspVertEatXML,
+//			spVERTEatXMLFunction);
+//	parseFile(bm, fp, groupingNode, "InvertebrateFoodAvail", "^pPREY[A-Z]", "Invertebrate food availability", "", InitspInvertEatXML,
+//			spInvertEatXMLFunction);
+//
+//	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
+//
+//	InitVertSpeciesZeroValuesXML(bm, newnode);
+//	createSpeciesParamXML(bm, fp, groupingNode, age_structured_prey_id, "Cohort_Prey_Avail_Flag", "^age_structured_prey_",
+//			"Flag to indicate that the group uses age structured prey.", "", BOOLEAN);
+//
+//	parseFile(bm, fp, groupingNode, "AgeDietAvail", "^p_(ZG|ZL|ZM|BC|BD|BF|BG|BM).*[^a-z]$", "Age Diet Avail", "", InitDietAvailXML,
+//			AgeDietXMLFunction);
+//
+//	parseFile(bm, fp, groupingNode, "pStock", "^pSTOCK_", "Variable availability per stock", "", InitAdJuvVertSpeciesXML, pStockXMLFunction);
+//
+//	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Catch_Opportunity", "Availability of catch to opportunistic catch grazers (thieves)", "", "");
+//
+//	createNodeValueNextLine(fp, childGroupingNode, "pFCPIN", "", "");
+//	createNodeValueNextLine(fp, childGroupingNode, "pFCWHT", "", "");
+//	createNodeValueNextLine(fp, childGroupingNode, "pFCWHS", "", "");
+//
+//	createNode(fp, childGroupingNode, "p_linePIN", "Prop. of line catch exploitable by pinnipeds", "");
+//	createNode(fp, childGroupingNode, "p_netPIN", "Prop. of gillnet catch exploitable by pinnipeds", "");
+//	createNode(fp, childGroupingNode, "p_trawlPIN", "Prop. of trawl catch exploitable by pinniped", "");
+//	createNode(fp, childGroupingNode, "p_mtrawlPIN", "Prop. of midwater trawl catch exploitable by pinnipeds", "");
+//	createNode(fp, childGroupingNode, "p_lineWHT", "Prop. of line catch exploitable by toothed whaless", "");
+//	createNode(fp, childGroupingNode, "p_lineWHS", "Prop. of line catch exploitable by toothed whales", "");
+//
+//	//Availability of bacteria being cleaned from ingested detritus
+//	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Bacteria_availability", "Availability of bacteria being cleaned from ingested detritus", "", "");
+//
+//	createNode(fp, childGroupingNode, "p_BBfish", "Prop. of sed. bacteria taken when detrit eaten by verts.", "");
+//	createNode(fp, childGroupingNode, "p_BBben", "Prop. of sed. bacteria taken when detrit eaten by benthos", "");
+//	createNode(fp, childGroupingNode, "p_PBwc", "Prop. of pelag. bacteria taken when detrit eaten in wc", "");
+//	createNode(fp, childGroupingNode, "p_PBben", "Prop. of pelag. bact. taken when detrit eaten by benthos", "");
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, KDEP_id, "FLAG_KDEP", "^KDEP_([A-Z]{2,3})$", "Sediment penetration depth", "m");
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, KUP_id, "FLAG_KLP", "^KLP_([A-Z]{2,3})$",
+//			"Gape size for vertebrates, to determine available prey fish groups - Upper limit", "");
+//	createSpeciesParamXML(bm, fp, groupingNode, KLP_id, "FLAG_KUP", "^KUP_([A-Z]{2,3})$",
+//			"Gape size for vertebrates, to determine available prey fish groups - lower limit", "");
+//
+//	parseFileSingleLine(bm, fp, groupingNode, "InvertebrateSN", "_sn$",
+//			"Size of fish eating invertebrates (needed here as required in ecology and assessment libraries", "", InitInvertSpeciesZeroValuesXML,
+//			InvertebrateSNXMLFunction);
+//
+//	//
+//	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Detritus_Handover", "Detritus handother deep demersal parameters", "", "");
+//
+//	parseFileSingleLine(bm, fp, childGroupingNode, "K_TRANS", "k_trans", "Damping coefficient on rate of detritus transferral by benthic filter feeders", "", InitSpeciesOneValuesXML,
+//			KTransXMLFunction);
+//
+//	//createNode(fp, childGroupingNode, "k_trans", "Damping coefficient on rate of detritus transferral by benthic filter feeders", "");
+//	createNode(fp, childGroupingNode, "k_refDL", "Reference labile detrit. level in water column (if higher availability to omnivores reduced)", "");
+//	createNode(fp, childGroupingNode, "k_refDR", "Reference refract. detrit. level in water column (if higher availability to omnivores reduced)", "");
+//	createNode(fp, childGroupingNode, "k_refsDL", "Reference labile detrit. level in sediments (if higher availability to omnivores reduced)", "");
+//
+//	/*# Clearance rate of each vertebrate group, per age class                mg3(mg N)-1 d-1*/
+//	createNode(fp, groupingNode, "flagfishrates",
+//			"Switch to show whether vertebrate clearance and growth rates are absolute=0, or as proportion of body mass=1 ", "");
+//
+//	parseFile(bm, fp, groupingNode, "ClearanceRate", "^C_[A-Z]{2,3}$", "Clearance Rate", "mg3(mg N)-1 d-1", InitVertSpeciesZeroValuesXML,
+//			SpeciesLastXMLFunction);
+//	parseFileSingleLine(bm, fp, groupingNode, "InvertebrateClearanceRate", "^C_.*_T15$", "Invertebrate Clearance Rate", "mg3(mg N)-1 d-1",
+//			InitInvertSpeciesZeroValuesXML, InvertebrateClearanceRateXMLFunction);
+//
+//	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Growth_Rates", "Consumer growth - this is used by Holling type feeding (predcase 0, 1, 2)", "", "");
+//	parseFile(bm, fp, childGroupingNode, "VertebrateGrowthRate", "^mum_[A-Z]{2,3}$",
+//			"Vertebrate Growth Rate. These are not corrected for temperature before use.", "mg N d-1", InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
+//	parseFileSingleLine(bm, fp, childGroupingNode, "InvertebrateGrowthRate", "^mum.*_T15$",
+//			"Invertebrate Growth Rate. These are corrected for temperature before use.", "mg N d-1", InitInvertSpeciesZeroValuesXML,
+//			InvertebrateClearanceRateXMLFunction);
+//
+//	createSpeciesParamXML(
+//			bm,
+//			fp,
+//			groupingNode,
+//			KL_id,
+//			"FLAG_KL",
+//			"^KL_([A-Z]{2,3})$",
+//			"Seed bank/population refuge based on consumer intake if available food below this feeding slows/stops so can't eat out all food. This is used by min-max feeding (predcase 4)",
+//			"mg N m-3", FLOAT);
+//	createSpeciesParamXML(bm, fp, groupingNode, KU_id, "FLAG_KU", "^KU_([A-Z]{2,3})$",
+//			"Saturation levels for consumer food intake. This is used by min-max feeding (predcase 4)", "mg N m-3", FLOAT);
+//
+//	/* These two are invert only paramaters */
+//	newnode = InitInvertPredatorXML(bm, groupingNode, "FLAG_SEARCH_VOLUME", "Search volume - used by size specific Holling type III (predcase 5)",
+//			"m3 d-1");
+//	createSpeciesParamXML(bm, fp, groupingNode, vl_id, "FLAG_SEARCH_VOLUME", "^vl_", "", "", FLOAT);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, vla_T15_id, "FLAG_VLA_T15", "vla_[A-Z]{2,3}_T15$", "Coefficient of search volume", "", FLOAT);
+//	createSpeciesParamXML(bm, fp, groupingNode, vlb_id, "FLAG_VLB", "^vlb_", "Exponent for search volume relation", "", FLOAT);
+//
+//	newnode = InitInvertPredatorXML(bm, groupingNode, "FLAG_HANDOVER_TIME",
+//			"Handother deep demersal time - used by size specific Holling type III (predcase 5)", "d");
+//	createSpeciesParamXML(bm, fp, groupingNode, ht_id, "FLAG_HANDOVER_TIME", "^ht_", "", "", FLOAT);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, hta_id, "FLAG_HTA", "^hta_", "Coefficient of handling deep demersal time", "", FLOAT);
+//	createSpeciesParamXML(bm, fp, groupingNode, htb_id, "FLAG_HTB", "^htb_", "Exponent for handling time relation", "", FLOAT);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, pR_id, "FLAG_PR", "^pR_", "Vertebrate preference for rebuilding reserves over structure", "", FLOAT);
+//	createSpeciesParamXML(bm, fp, groupingNode, li_a_id, "FLAG_LI_A", "^li_a_", "Coefficient of allometic length-weight relation", "", FLOAT);
+//	createSpeciesParamXML(bm, fp, groupingNode, li_b_id, "FLAG_LI_B", "^li_b_", "Exponent in allometic length-weight relation", "", FLOAT);
+//
+//
+//	/* Assimilation_Efficiency parameters */
+//	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Assimilation_Efficiency", "Assimilation efficiency values", "", "");
+//
+//
+//	//reateSpeciesParamXML(bm, fp, childGroupingNode, E2_id, "FLAG_EPLANT", "^EPlant_", "Assimilation efficiencies of consumers on plants", "");
+//
+//	createSpeciesParamXML(bm, fp, childGroupingNode, E1_id, "FLAG_E", "^E_([A-Z]{2,3})$",
+//			"Assimilation efficiency of consumers on live food and carrion", "", FLOAT);
+//
+//	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_EDL", "Assimilation efficiency of consumers on labile detritus", "", "");
+//	InitInvertSpeciesZeroValuesXML(bm, newnode);
+//	createSpeciesParamXML(bm, fp, childGroupingNode, E3_id, "FLAG_EDL", "^EDL_([A-Z]{2,3})$","", "", FLOAT);
+//
+//	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_EDR", "Assimilation efficiency of consumers on refractory detritus", "", "");
+//	InitInvertSpeciesZeroValuesXML(bm, newnode);
+//	createSpeciesParamXML(bm, fp, childGroupingNode, E4_id, "FLAG_EDR", "^EDR_([A-Z]{2,3})$", "", "", FLOAT);
+//
+//	createSpeciesParamXML(bm, fp, childGroupingNode, E2_id, "FLAG_EPLANT", "^EPlant_", "Assimilation efficiencies of consumers on plants", "", FLOAT);
+//
+//	createSpeciesParamXML(bm, fp, childGroupingNode, flagq10eff_id, "FLAG_Q10EFF", "^flagq10eff",
+//			"Switch indicating whether or not efficiency of assimilation is temperature dependent", "", LOOKUP);
+//
+//}
+//
+//void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+//	xmlNodePtr groupingNode;
+//	int readinPopratioFlag;
+//	xmlNodePtr groupAttribute, attributeNode;
+//
+//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Recruitment", "Recruitment options", "", "");
+//
+//	createNode(fp, groupingNode, "flagtrecruitdistrib", "0=humped recruit arrival distrib, 1=flat distrib of recruits", "");
+//
+//	groupAttribute = parseFile(
+//			bm,
+//			fp,
+//			groupingNode,
+//			"KDENR",
+//			"^KDENR_([FSRW]|PIN)",
+//			"Total number of new recruits for the year (used if recruit flag is set to 1)  or number produced per adult (used if recruit flag is set to 12)",
+//			"", InitAgeStructuredSpeciesXML, SpeciesLastXMLFunction);
+//	parseFileSingleLine(bm, fp, groupAttribute, "KDENR", "^KDENR_(CEP|PWN)", "", NULL, NULL, SpeciesLastXMLFunction);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, PP_id, "FLAG_PP", "^PP_", "Primary production dependent recruitment", "", FLOAT);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, Ralpha_id, "FLAG_RALPHA", "^Ralpha_", "Alpha in Ricker recruitment", "", FLOAT);
+//	createSpeciesParamXML(bm, fp, groupingNode, Rbeta_id, "FLAG_RBETA", "^Rbeta_", "Beta in Ricker recruitment", "", FLOAT);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, BHalpha_id, "FLAG_BHALPHA", "^BHalpha_", "Alpha in Beverton-Holt recruitment", "", FLOAT);
+//	createSpeciesParamXML(bm, fp, groupingNode, BHbeta_id, "FLAG_BHBETA", "^BHbeta_", "Beta in Beverton-Holt recruitment", "", FLOAT);
+//
+//	parseFile(
+//			bm,
+//			fp,
+//			groupingNode,
+//			"recSTOCK",
+//			"^recSTOCK_",
+//			"Stock specific recruitment scalars - to represent differential recruitment effectiveness for different stocks. Maybe contributing factor for regional differences in stock size, but required in calibration occassionally. If don't believe there is stock specific differences set array cell contents to 1.0",
+//			"", InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
+//	createSpeciesParamXML(bm, fp, groupingNode, recover_mult_id, "FLAG_RECOVER_MULT", "^recover_mult_",
+//			"Recruitment modifiers to 'encourage recovery' of stocks", "", FLOAT);
+//
+//	createNode(fp, groupingNode, "recover_trigger", "Prop. of init. stock remaining that triggers 'encourage recovery'", "");
+//	createNode(fp, groupingNode, "recover_span", "Number of days from initial trigger until recover_mult used", "days");
+//	createNode(fp, groupingNode, "recover_subseq", "Number of years in a row where get increased recruitment", "days");
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, recover_start_id, "FLAG_RECOVERSTART", "^recover_start",
+//			"Starting time of perscribed recruitment 'recovery' of stocks", "day", INTEGER);
+//
+//	//# Log-normal random recruitment
+//	createNode(fp, groupingNode, "lognorm_mu", "Centre for lognormal distribution of the number of recruits", "");
+//	createNode(fp, groupingNode, "lognorm_sigma", "Variation of lognormal distribution of the number of recruits", "");
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, log_mult_id, "FLAG_LOG_MULT", "_log_mult$", "Log-normal random recruitment", "", FLOAT);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, KWSR_id, "FLAG_KWSR", "^KWSR_", "Structural weight of group recruits", "mg N m-3", FLOAT);
+//	createSpeciesParamXML(bm, fp, groupingNode, KWRR_id, "FLAG_KWRR", "^KWRR_", "Reserve weight of group recruits", "mg N m-3", FLOAT);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, min_spawn_temp_id, "FLAG_MIN_SPAWN_TEMP", "_min_spawn_temp$", "Minimum spawning temperature", "deg C", FLOAT);
+//	createSpeciesParamXML(bm, fp, groupingNode, max_spawn_temp_id, "FLAG_MAX_SPAWN_TEMP", "_max_spawn_temp$", "Maximum spawning temperature", "deg C", FLOAT);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, AgeClassSize_id, "FLAG_AGECLASSSIZE", "_AgeClassSize$",
+//			"Number of years represented in each age class", "years", FLOAT);
+//
+//	groupAttribute = parseFile(bm, fp, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day",
+//			InitAGESTRUCTUREDBIOMASSSpeciesXML, SpeciesLastXMLFunction);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, age_mat_id, "FLAG_AGE_MAT", "_age_mat$", "First mature age class", "", INTEGER);
+//
+//	/* These are only read in if the readin_popratio flag is true */
+//	groupAttribute = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Setup");
+//	if(groupAttribute == NULL)
+//		quit("Node steup not found\n");
+//	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupAttribute, "readin_popratio");
+//	readinPopratioFlag = getAtlantisNodeValueInt(ATLANTIS_ATTRIBUTE, attributeNode);
+//
+//	if (readinPopratioFlag == TRUE)
+//		parseFile(bm, fp, groupingNode, "popratioStock", "popratioStock[1234]$",
+//				"Vectors of pre-existing age distirbutions (how numbers within age class are split up by years in that class)", "",
+//				InitPopRatioStockXML, PopRatioStockXMLFunction);
+//
+//	parseFile(bm, fp, groupingNode, "VerticalRecruitLocation", "_recruit_vdistrib",
+//			"Recruit location vertical distibutions - uses appropriate VERTday or VERTnight entry from movement parameters above", "",
+//			InitVertSpeciesZeroValuesXML, SpeciesXMLFunction);
+//}
+//
+//void createReproductionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+//	xmlNodePtr groupingNode, parentNode;
+//
+//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Reproduction", "Reproduction variables", "", "");
+//
+//	createSpeciesParamXML(
+//			bm,
+//			fp,
+//			groupingNode,
+//			flagmother_id,
+//			"Provided_Parental_Care",
+//			"^flagmother",
+//			"Flag indicating whether the vertebrate group provides parental care for young until maturity (0 = no, 1 = yes, -1 = semelparous so die after reproduction)",
+//			"", INTEGER);
+//	createSpeciesParamXML(bm, fp, groupingNode, flagrecruit_id, "Recruitment_Function", "^flagrecruit",
+//			"Vertebrate reproduction related flags. The flagrecruit entries refer to the recruitment function used.", "", INTEGER);
+//	createSpeciesParamXML(bm, fp, groupingNode, flagrecpeak_id, "FLAG_RECPEAK", "^flagrecpeak", "Vertebrate reproduction strength flags", "", BOOLEAN);
+//	createSpeciesParamXML(bm, fp, groupingNode, flaglocalrecruit_id, "FLAG_LOCALRECRUIT", "^flaglocalrecruit", "Local recruitment", "", INTEGER);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, flagbearlive_id, "Bearlive_Flag", "^flagbearlive",
+//			"Flag indicating whether the vertebrate group bears live young", "", BOOLEAN);
+//	createSpeciesParamXML(bm, fp, groupingNode, feed_while_spawn_id, "Feed_While_Spawn_Flag", "^feed_while_spawn",
+//			"Flag indicating whether feed during the spawning period", "", BOOLEAN);
+//	createSpeciesParamXML(bm, fp, groupingNode, flagtempsensitive_id, "Temp_Sensitive_Flag", "^flagtempsensitive",
+//			"Temperature sensitivty of vertebrates and age structured biomass groups", "", BOOLEAN);
+//
+//	parentNode = createSpeciesCohortParamXML(bm, fp, doc, groupingNode, Time_Spawn_id, "FLAG_TIME_SPAWN", "_Time_Spawn$",
+//			"Day of year the group spawns", "day");
+//
+//	/* Add the age structured biomass values*/
+//	InitAGESTRUCTUREDBIOMASSSpeciesXML(bm, parentNode);
+//	parseFile(bm, fp, parentNode, "FLAG_TIME_SPAWN", "^Time_Spawn_", "day", NULL, NULL, TimeSpawnFunction);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, spawn_period_id, "FLAG_SPAWN_PERIOD", "_spawn_period$", "Period of spawning in days", "days", INTEGER);
+//	createSpeciesParamXML(bm, fp, groupingNode, Recruit_Time_id, "Recruitment_Function_TIME", "_Recruit_Time$", "Length of larval period in days", "days", INTEGER);
+//	createSpeciesParamXML(bm, fp, groupingNode, Recruit_Period_id, "Recruitment_Function_PERIOD", "^Recruit_Period", "Length of time recruits arrive over",
+//			"days", INTEGER);
+//
+//	createSpeciesParamXML(bm, fp, groupingNode, KSPA_id, "FLAG_KSPA", "^KSPA_", "Constant in spawning formulation", "", FLOAT);
+//	createSpeciesParamXML(bm, fp, groupingNode, FSP_id, "FLAG_FSP", "^FSP_[A-Z]{2,3}$", "Fraction used in spawning formulation", "", FLOAT);
+//
+//	parseFile(bm, fp, groupingNode, "SpawningProportion", "^FSPB_", "Proportion of the population (per age) spawning", "", InitVertSpeciesZeroValuesXML,
+//			SpeciesLastXMLFunction);
+//
+//	parseFile(bm, fp, groupingNode, "RecruitDistribution", "_recruit_hdistrib$", "Recruit location spatial distibutions", "", InitVertSpeciesZeroValuesXML,
+//			SpeciesXMLFunction);
+//
+//	//# Distribution of recruits within recruitment period
+//	createNode(fp, groupingNode, "rec_m", "", "");
+//	createNode(fp, groupingNode, "rec_sigma", "", "");
+//	createNode(fp, groupingNode, "recruitRange", "max relative cohort strength (multiplicative) for groups with strong year classes", "");
+//	createNode(fp, groupingNode, "recruitRangeFlat", "max relative cohort strength (multiplicative) for groups without strong year classes", "");
+//
+//}
+//void createStockStructureXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+//	xmlNodePtr groupingNode;
+//
+//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Stock_Structure", "Stock Structure", "", "");
+//	parseFile(bm, fp, groupingNode, "StockStructure", "[A-Z]{2,3}_stock_struct$", "Stock Structure", "", InitVertSpeciesZeroValuesXML,
+//			SpeciesXMLFunction);
+//	parseFile(
+//			bm,
+//			fp,
+//			groupingNode,
+//			"VerticalStockStructure",
+//			"[A-Z]{2,3}_vert_stock_struct$",
+//			"Vertical Stock Structure First entry for each vector refers to water column layer closest to the sediment and then up through the watercolumn to surface most layer on the extreme right",
+//			"", InitVertSpeciesZeroValuesXML, SpeciesXMLFunction);
+//
+//}
+//void createDetritusConversionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+//	xmlNodePtr groupingNode;
+//	xmlNodePtr newnode;
+//
+//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Detritus_Conversion", "Conversion to detritus", "", "");
+//
+//	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "FLAG_FDG", "Fraction of non-assimilate lost to detritus  - Detrit contrib from unassim material ingested by group", "", "");
+//	InitInvertSpeciesZeroValuesXML(bm, newnode);
+//	createSpeciesParamXML(bm, fp, groupingNode, FDG_id, "FLAG_FDG", "^FDG_([A-Z]{2,3})$", "", "");
+//
+//	newnode = InitPredatorXML(bm, groupingNode, "FLAG_FDGDL",
+//			"Fraction of non-assimilate from labile detrital food lost to detritus  - Detrit contrib from unassim lab detrit ingested by group", "");
+//	createSpeciesParamXML(bm, fp, groupingNode, FDGDL_id, "FLAG_FDGDL", "^FDGDL_", "", "", FLOAT);
+//
+//	newnode = InitInvertPredatorXML(bm, groupingNode, "FLAG_FDGDR", "Fraction of non-assimilate from refractory detrital food lost to detritus ", "");
+//	createSpeciesParamXML(bm, fp, groupingNode, FDGDR_id, "FLAG_FDGDR", "^FDGDR_", "", "", FLOAT);
+//
+//	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "FLAG_FDM", "Fraction of mortality products lost to detritus - Detrit contrib from mortality of group", "", "", FLOAT);
+//	InitInvertSpeciesZeroValuesXML(bm, newnode);
+//	createSpeciesParamXML(bm, fp, groupingNode, FDMort_id, "FLAG_FDM", "^FDM_([A-Z]{2,3}$)", "", "", FLOAT);
+//
+//	//# Split up of losses to detritus between labile and refractory detritus
+//	createNode(fp, groupingNode, "FDL_fish", "Split between DL and DR for fish", "");
+//	createNode(fp, groupingNode, "FDL_benth", "Split between DL and DR for benthos", "");
+//	createNode(fp, groupingNode, "FDL_top", "Split between DL and DR for top predators", "");
+//	createNode(fp, groupingNode, "FDL_wc", "Split between DL and DR for pelagic invertebrates", "");
+//
+//	//# Fraction of bacterial losses sent to detritus
+//	createNode(fp, groupingNode, "FPB_DR", "Detrit contrib from pelagic bacteria", "");
+//	createNode(fp, groupingNode, "FBB_DR", "Detrit contrib from sediment bacteria", "");
+//
+//	//# Fraction of bacterial losses sent to DON
+//	createNode(fp, groupingNode, "FPB_DON", "DON contrib from pelagic bacteria", "");
+//	createNode(fp, groupingNode, "FBB_DON", "DON contrib from sediment bacteria", "");
+//
+//	//# Fraction of infaunal NH involved in denitrification
+//	createNode(fp, groupingNode, "Fben_den", "Fraction of NH release from OB and BD used in nitrif etc calcs", "");
+//}
 
 void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlDocPtr doc;
@@ -2908,15 +2931,15 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	createPhysicalLimXML(bm, fp, doc, rootnode);
 	createPhysicalChemicalXML(bm, fp, doc, rootnode);
 	createToleranceXML(bm, fp, doc, rootnode);
-//
-//	createPrimaryProduceXML(bm, fp, doc, rootnode);
+
+	createPrimaryProduceXML(bm, fp, doc, rootnode);
 //	createBacteriaXML(bm, fp, doc, rootnode);
 //
 //	createHabitatXML(bm, fp, doc, rootnode);
 //
 //	createSpatialThresholdXML(bm, fp, doc, rootnode);
 //
-//	createMovementXML(bm, fp, doc, rootnode);
+	createMovementXML(bm, fp, doc, rootnode);
 //
 //	/* migration information */
 //	createMigrationXML(bm, fp, doc, rootnode);
@@ -2927,7 +2950,7 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 //	/* Fish Resperation */
 //	createFishRespirationXML(bm, fp, doc, rootnode);
 //
-//	createMortalityXML(bm, fp, doc, rootnode);
+	createMortalityXML(bm, fp, doc, rootnode);
 //	createDetritusConversionXML(bm, fp, doc, rootnode);
 //
 //	createRecruitmentXML(bm, fp, doc, rootnode);

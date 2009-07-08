@@ -63,6 +63,26 @@ char AtlantisXMLObjectNAMES[8][3][100] = {
 		{"FisheyGroupAttribute", "GroupName", "AttributeValue"}
 };
 
+
+//typedef enum {
+//    FLOAT = 0,
+//    INTEGER = 1,
+//    BOOLEAN = 2,
+//    FLOATARRAY = 3,
+//    INTEGERARRAY = 4
+//} AtlantisXMLATTRIBUTETYPES;
+
+
+char AtlantisXMLAttributeTypeStrings[5][100] = {
+		{"Float" },
+		{"Integer" },
+		{"Boolean" },
+		{"FloatArray" },
+		{"IntegerArray" },
+		{"Lookup"}
+};
+
+
 /* Comment out if attributes should be added as attributes not elements */
 //#define ELEMENT_ATTRIBUTE
 
@@ -157,7 +177,6 @@ xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathEx
 	if ((nsList != NULL) && (register_namespaces(xpathCtx, nsList) < 0)) {
 		fprintf(stderr, "Error: failed to register namespaces list \"%s\"\n", nsList);
 		xmlXPathFreeContext(xpathCtx);
-		//xmlFreeDoc(doc);
 		return (NULL);
 	}
 
@@ -166,14 +185,11 @@ xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathEx
 	if (xpathObj == NULL) {
 		fprintf(stderr, "Error: unable to evaluate xpath expression \"%s\"\n", xpathExpr);
 		xmlXPathFreeContext(xpathCtx);
-		//xmlFreeDoc(doc);
 		return (NULL);
 	}
 
 	/* Cleanup */
-	// xmlXPathFreeObject(xpathObj);
 	xmlXPathFreeContext(xpathCtx);
-	//    xmlFreeDoc(doc);
 
 	return xpathObj;
 }
@@ -187,7 +203,6 @@ void printNode(xmlNodePtr node) {
 	xmlBufferFree(buff);
 
 }
-
 
 /**
  * \Add a property to the given node.
@@ -218,9 +233,10 @@ void addCommentNode(xmlNodePtr rootNode, char *comment, char *units) {
 		strcat(commentString, ". Units = ");
 		strcat(commentString, units);
 	}
-	//commentNode = xmlNewComment((unsigned char *) commentString);
-	//xmlAddChild(rootNode, commentNode);
-
+	//if(strlen(commentString) > 0){
+		//commentNode = xmlNewComment((unsigned char *) commentString);
+		//xmlAddChild(rootNode, commentNode);
+	//}
 	if(strlen(units) > 0){
 		addNodeProperty(rootNode, "AttributeUnits", units);
 	}
@@ -244,7 +260,6 @@ void setNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attrib
 	char xpath[1000];
 	char *currentPath = (char *)xmlGetNodePath(attributeNode);
 	sprintf(xpath, "%s/%s", currentPath, (unsigned char *) attributeName);
-	printf("in setNodeProperty %s\n", xpath);
 	free(currentPath);
 
 	/* Need to see if the given attributeNode has a child called attributeName - if so then set its value */
@@ -356,7 +371,6 @@ xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeNam
 
 	//addCommentNode(parent, commentString, units);
 	attributeNode = xmlNewChild(parent, NULL, (unsigned char *) AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], (unsigned char *) "");
-
 	addNodeProperty(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 	addCommentNode(attributeNode, commentString, units);
 
@@ -558,7 +572,7 @@ char *getAtlantisNodeValueString(int type, xmlNodePtr node) {
  * and create a replacement node in the XML document.
  *
  */
-xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, char *type, char *recommendedValue) {
+xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, int type, char *recommendedValue) {
 	double value = 0;
 	char ch, buf[200], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
@@ -592,7 +606,7 @@ xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comme
 				//createAtlantisAttributeXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
 
 
-				addNodeProperty(returnNode, "AttributeType", type);
+				addNodeProperty(returnNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 				addNodeProperty(returnNode, "AttributeRecommendedValue", recommendedValue);
 
 
@@ -605,10 +619,12 @@ xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comme
 }
 
 
-void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units) {
+xmlNodePtr createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, int type) {
 	char ch, buf[2000], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
 	int buflen = 2000;
+	xmlNodePtr returnNode;
+	char lengthStr[100];
 
 	/* Loop for all lines */
 	fseek(infile, 0L, 0);
@@ -621,6 +637,9 @@ void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char
 			if (strcmp(varstr, valueName) == 0) {
 
 				valuestr = strtok(NULL, seps);
+				/* Copy the length string so we can use it later */
+				strcpy(lengthStr, valuestr);
+
 
 				if (valuestr == NULL)
 					quit("\n%s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
@@ -632,9 +651,13 @@ void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char
 				fgets(buf, buflen, infile);
 
 				/* Create the new node */
-				createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, buf);
+				returnNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, buf);
 
-				return;
+				addNodeProperty(returnNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+				addNodeProperty(returnNode, "ArrayLength", lengthStr);
+				//addNodeProperty(returnNode, "AttributeRecommendedValue", recommendedValue);
+
+				return returnNode;
 
 			}
 		}

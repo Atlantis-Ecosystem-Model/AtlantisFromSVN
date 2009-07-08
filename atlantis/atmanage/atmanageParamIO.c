@@ -360,6 +360,7 @@ void read2DArrayFirst
     free ( values );
 
 }
+
 void read2DArrayIntFirst
 (
 	MSEBoxModel *bm,
@@ -388,7 +389,7 @@ void read2DArrayIntFirst
 
     readArray ( &values, size, valueStr, fp, check, str );
     for ( i=0; i < size; i++ )
-        targetArray[fisheryIndex][i] = (int)values[i];
+    	targetArray[fisheryIndex][i] = (int)values[i];
 
     // Free allocated memory
     free ( values );

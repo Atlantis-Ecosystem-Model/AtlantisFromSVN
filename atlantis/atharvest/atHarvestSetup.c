@@ -32,7 +32,7 @@ void initHarvest(MSEBoxModel *bm, FILE *llogfp){
 	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
 
 	/* Convert the input file to XML */
-	convertHarvestToXML(bm, bm->fishprmIfname, convertedXMLFileName);
+	//convertHarvestToXML(bm, bm->fishprmIfname, convertedXMLFileName);
 
 	readModelHarvestParameters(bm, convertedXMLFileName);
 

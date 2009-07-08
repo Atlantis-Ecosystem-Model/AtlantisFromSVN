@@ -34,11 +34,22 @@ typedef enum {
 } AtlantisXMLATTRIBUTES;
 
 
+
+typedef enum {
+    FLOAT = 0,
+    INTEGER = 1,
+    BOOLEAN = 2,
+    FLOATARRAY = 3,
+    INTEGERARRAY = 4,
+    LOOKUP = 5
+} AtlantisXMLATTRIBUTETYPES;
+
 extern char AtlantisXMLObjectNAMES[8][3][100];
+extern char AtlantisXMLAttributeTypeStrings[5][100];
 
 /* General purpose functions */
-xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, char *type, char *recommendedValue);
-void createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units);
+xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, int type, char *recommendedValue);
+xmlNodePtr createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, int type);
 
 xmlXPathObjectPtr
 execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList);

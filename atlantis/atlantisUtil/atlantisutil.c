@@ -101,6 +101,7 @@
 #include <atlantisutil.h>
 #include <atecologylib.h>
 #include <atHarvestLib.h>
+#include <atImplementationLib.h>
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
@@ -634,8 +635,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		/* Setup the harvest model */
 		initHarvest(bm, logfp);
 
+		/* Setup the management implementation model */
+		initImplementation(bm, logfp);
+
 		/* Initialise management model */
 		initManage(bm, logfp);
+
 
 		if (bm->need_pops)
 			initPopulations(bm, logfp);

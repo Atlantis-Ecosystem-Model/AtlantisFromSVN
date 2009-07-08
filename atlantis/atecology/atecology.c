@@ -601,7 +601,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 			InitInvertProperties(bm, guild);
 		}
 	}
-	
+
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type == WC && (FunctGroupArray[guild].invert_type == PHYTOBEN
 				|| FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
@@ -3042,8 +3042,10 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 			if (FunctGroupArray[guild].invert_type != LAB_DET && FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type != CARRION) {
 				//TODO: Check with Beth about this - BO values are only updated when it_count ==1 but the diagTol value is 1 so it
 				// should be updated for each adaptive timestep - perhaps a bug in the original code.
-				if ((FunctGroupArray[guild].diagTol < 2 || (it_count == 1 && FunctGroupArray[guild].diagTol == 2)) && (!(guild == BOguild_id && it_count > 1))) {
+				//if ((FunctGroupArray[guild].diagTol < 2 || (it_count == 1 && FunctGroupArray[guild].diagTol == 2)) && (!(guild == BOguild_id && it_count > 1))) {
+				if ((FunctGroupArray[guild].diagTol < 2 || (it_count == 1 && FunctGroupArray[guild].diagTol == 2))) {
 
+					printf("guild = %d\n", guild);
 					bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] = 0;
 
 					if (FunctGroupArray[guild].habitatCoeffs[WC] > 0) {
@@ -3058,6 +3060,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 					if (FunctGroupArray[guild].habitatCoeffs[SED] > 0) {
 
 						bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] += -FunctGroupArray[guild].processProps[0].preyEaten[sed_id];
+
 						if (FunctGroupArray[guild].secondNutrientTracerIndex > 0) {
 							bm->atEcologyModule->sedFlux[FunctGroupArray[guild].secondNutrientTracerIndex]
 									+= -(FunctGroupArray[guild].processProps[0].preyEaten[sed_id] * FunctGroupArray[guild].secondNutrient);
