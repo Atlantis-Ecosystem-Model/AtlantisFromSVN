@@ -36,6 +36,9 @@ Added the SEAGRASS invertebrate type.
 06-07-2009 Bec Gorton
 Added support for the other species parameters to be read in using the atecology code. These species params are
 read in from the harvest and management input file.
+
+09-07-2009 Bec Gorton
+Changed the FLAG_MIGRATE species parameter tag to NUM_MIGRATIONS.
  *********************************************************************/
 
 /*  Open library routines */
@@ -169,7 +172,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] = {
 		{ "MAX_DEPTH", max_depth_id, no_checking, -1.0 },
 
 		/** Migration parameters */
-		{ "FLAG_MIGRATE", num_migrate_id, integer_check, 1.0 },
+		{ "NUM_MIGRATIONS", num_migrate_id, integer_check, 1.0 },
 
 		/** Detritus_Handover parameters */
 		{ "K_TRANS", k_trans_id, no_checking, 1.0 },
@@ -177,10 +180,6 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] = {
 		/** Fishery parameters - these are read in from harvest.xml file */
 		{ "GroupTargettingOptions", flagfish_id, binary_check, 1.0 },
 		{ "GroupWCAccess", access_thru_wc_id, binary_check, 1.0 },
-
-
-
-
 
 
 		//,
