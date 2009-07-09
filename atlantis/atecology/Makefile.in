@@ -68,9 +68,9 @@ am_libatecology_a_OBJECTS = atbiolUtil.$(OBJEXT) \
 	atprocess.$(OBJEXT) atq10.$(OBJEXT) attime.$(OBJEXT) \
 	atvertprocesses.$(OBJEXT) atbiolSpeciesParamIO.$(OBJEXT) \
 	outputEcologyArrays.$(OBJEXT) atBuildTracer.$(OBJEXT) \
-	saveEcologyModule.$(OBJEXT) atGroupProcesses.$(OBJEXT) \
-	atBiologyXMLParamIO.$(OBJEXT) atEcologyModule.$(OBJEXT) \
-	atNutrient.$(OBJEXT) atPhysChemIO.$(OBJEXT)
+	atGroupProcesses.$(OBJEXT) atBiologyXMLParamIO.$(OBJEXT) \
+	atEcologyModule.$(OBJEXT) atNutrient.$(OBJEXT) \
+	atPhysChemIO.$(OBJEXT)
 libatecology_a_OBJECTS = $(am_libatecology_a_OBJECTS)
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
@@ -191,7 +191,8 @@ OPT = -msse2 -mfpmath=sse
 DBG = -g
 # if you don't want small log files get rid of the definition of SMALL_LOG_FILE_SIZE
 DEFINES = -D PROJ4 -D SMALL_LOG_FILE_SIZE
-WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes
+WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes \
+	-Wno-unused-parameter -Werror
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatecology.a
 libatecology_adir = $(includedir)/atecology
@@ -199,7 +200,7 @@ libatecology_a_SOURCES = atbiolUtil.c atannualbiology.c atbiolmessage.c atbiolog
 	atbiophysics.c atcalibtools.c atecology.c atecologyts.c \
 	atfluxbreakdown.c atmovement.c atprocess.c atq10.c attime.c \
 	atvertprocesses.c atbiolSpeciesParamIO.c \
-	outputEcologyArrays.c atBuildTracer.c saveEcologyModule.c atGroupProcesses.c \
+	outputEcologyArrays.c atBuildTracer.c atGroupProcesses.c \
 	atBiologyXMLParamIO.c atEcologyModule.c atNutrient.c atPhysChemIO.c \
     atbiology.h atbiolParamIO.h atbiolsetup.h atbiolUtil.h atecology.h atecologylib.h \
     atecologyModeul.h atlog.h atnamelist.h atNutrient.h attime.h
@@ -300,7 +301,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/attime.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atvertprocesses.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/outputEcologyArrays.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/saveEcologyModule.Po@am__quote@
 
 .c.o:
 @am__fastdepCC_TRUE@	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ $<; \

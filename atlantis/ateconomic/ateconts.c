@@ -29,6 +29,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include "ateconomic.h"
+#include "atManageLib.h"
 
 /**************************************************************************//**
  *	\brief Reads a list of time series of economic statistics (e.g. GDP) from an ascii file.
@@ -134,6 +135,6 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
 
 void freeEconTimeSeries(FisheryTimeSeries **ts)
 {
-	tsFisheryTSFree(ts, 1);
+	tsFisheryTSFree(*ts, 1);
 }
 

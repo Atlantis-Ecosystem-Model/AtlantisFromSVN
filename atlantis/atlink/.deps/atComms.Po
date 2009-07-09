@@ -54,7 +54,8 @@ atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
   ../atlantisUtil/include/atXMLUtil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
-  ../atmanage/include/atManageLib.h ../atecology/include/attime.h \
+  ../atmanage/include/atManageLib.h ../atecology/include/atecologylib.h \
+  ../atecology/include/atNutrient.h ../atecology/include/attime.h \
   /usr/include/libcsoap-1.0/libcsoap/soap-ctx.h \
   /usr/include/nanohttp-1.0/nanohttp/nanohttp-common.h \
   /usr/include/nanohttp-1.0/nanohttp/nanohttp-server.h \
@@ -268,6 +269,10 @@ atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
 ../atlantisUtil/include/atFisheryStructure.h:
 
 ../atmanage/include/atManageLib.h:
+
+../atecology/include/atecologylib.h:
+
+../atecology/include/atNutrient.h:
 
 ../atecology/include/attime.h:
 

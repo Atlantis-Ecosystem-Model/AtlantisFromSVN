@@ -52,7 +52,7 @@ atprocess.o: atprocess.c /usr/include/stdio.h /usr/include/features.h \
   ../atlantisUtil/include/atXMLUtil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
   ../atecology/include/atecologylib.h ../atecology/include/atNutrient.h \
-  ../atecology/include/atbiolUtil.h
+  ../atharvest/include/atHarvestLib.h ../atecology/include/atbiolUtil.h
 
 /usr/include/stdio.h:
 
@@ -227,5 +227,7 @@ atprocess.o: atprocess.c /usr/include/stdio.h /usr/include/features.h \
 ../atecology/include/atecologylib.h:
 
 ../atecology/include/atNutrient.h:
+
+../atharvest/include/atHarvestLib.h:
 
 ../atecology/include/atbiolUtil.h:

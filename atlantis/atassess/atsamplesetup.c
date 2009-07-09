@@ -39,7 +39,7 @@
 				Changed the code that allocated the CPUETrend array. If pseudo_assess is true
 				then space is allocated for each year of the model run regardless of the
 				tassessstart value.
-				
+
 				22-04-2009 Bec Gorton
 				Added the atassesssModule code. This structure is used to contain the
 				assessment arrays and state data.
@@ -898,7 +898,6 @@ void setConstantSampleID(MSEBoxModel *bm)
 /******************** Free assessment arrays ***************************/
 void freeAssess(MSEBoxModel *bm)
 {
-	int b;
 	int i, j;
     c_free2d(spNetName);
     c_free2d(spInvName);

@@ -198,12 +198,8 @@ Added the SEAGRASS invertebrate type.
 
 FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int ij) {
 
-	FPTYPE numsec = 86400.0; /* number of seconds in a day */
 	FPTYPE step1, clear;
 	int prey, chrtstage;
-	//	FPTYPE VERTfoodAnim = 0.0;
-	//	FPTYPE VERTfoodPlant = 0.0;
-	//	FPTYPE VERTfoodDead  = 0.0;
 	FPTYPE invertPreyAmount;
 	FPTYPE E1_sp = FunctGroupArray[sp].speciesParams[E1_id];
 	FPTYPE E2_sp = FunctGroupArray[sp].speciesParams[E2_id];

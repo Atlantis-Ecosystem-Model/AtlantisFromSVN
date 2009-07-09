@@ -125,16 +125,15 @@ int main(int argc, char *argv[]) {
     MSEBoxModel bm;
 	FPTYPE dtscale = 0;
     int b = 0, halt = 0;
-    FPTYPE **biomass;
-    int i, j;
-    FPTYPE value;
-    int Soapargc = 2;
-    char *Soapargv[] = {
-    		"-NHTTPtimeout", "100"
-    	};
+//    int  i, j;
+//    FPTYPE value, biomass;
+//    int Soapargc = 2;
+//    char *Soapargv[] = {
+//    		"-NHTTPtimeout", "100"
+//    	};
 
 	FPTYPE execTime;
-	int sn, rn, den, n, k;
+	//int  rn, den, n, k;
 
 	//FPTYPE next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
@@ -157,7 +156,7 @@ int main(int argc, char *argv[]) {
 //			biomass[i][j] = i * j;
 //
 
-	/* Please ignore this code. Its used ot test the EwE linkage code. Should always be commented out.
+	/* Please ignore this code. Its used ot test the EwE linkage code. Should always be commented out. */
 	//TestLocal();
 	//setupEwECommunication();
 //	setBiomass("PL", biomass, 10, 10);
@@ -168,8 +167,6 @@ int main(int argc, char *argv[]) {
 	//sayHello(0, NULL);
 	//sayEwEHello(Soapargc, Soapargv);
 	//quit("");
-
-
 
 
 	/* Again this is code used to link to the CLAM model - it should also always be commented out */

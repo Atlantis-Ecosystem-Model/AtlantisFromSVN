@@ -53,6 +53,7 @@
 #include <atTracer.h>
 #include <atlantisutil.h>
 #include "atManageLib.h"
+#include "atecologylib.h"
 
 /***********************************************************************************
 Modelling variables for control of processes within the model
@@ -127,7 +128,7 @@ void InitialiseFCArrays(MSEBoxModel *bm);
 void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp);
 void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);
 void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp);
-void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts);
+
 
 /* Index routines */
 void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp);

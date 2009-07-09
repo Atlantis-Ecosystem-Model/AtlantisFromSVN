@@ -2016,7 +2016,7 @@ void readInvadingSpeciesValues(MSEBoxModel *bm, xmlNodePtr parent) {
 int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 	FILE *infile;
 	xmlDocPtr inputDoc;
-	int guild, sp, cohort, i;
+	int guild, sp;
 
 	inputDoc = xmlReadFile(filename, NULL, 0);
 

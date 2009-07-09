@@ -619,7 +619,7 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 			free(FunctGroupArray[i].invertProps);
 		}
 		free(FunctGroupArray[i].processProps);
-        d_free2d(FunctGroupArray[i].speciesParams);
+        d_free1d(FunctGroupArray[i].speciesParams);
 
         /* Free the group type dependant arrays */
         switch(FunctGroupArray[i].groupType){
@@ -631,10 +631,10 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 			   free2d(FunctGroupArray[i].cohortSpeciesParams);
 			   free3d(FunctGroupArray[i].pSPEat);
 			   free2d(FunctGroupArray[i].INVpopratio);
-			   free3d(FunctGroupArray[i].tempINVpopratio);
+			   free2d(FunctGroupArray[i].tempINVpopratio);
 
-			   free1d(FunctGroupArray[i].SpawnNow);
-			   free1d(FunctGroupArray[i].AgeNow);
+			   i_free1d(FunctGroupArray[i].SpawnNow);
+			   i_free1d(FunctGroupArray[i].AgeNow);
 
 			   break;
 		   case BIOMASS:
@@ -658,7 +658,7 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 void assignTracerArrays(MSEBoxModel *bm)
 {
 
-	int guild;
+//	int guild;
 
 //	for(guild = 0; guild < bm->K_num_tot_sp; guild++)
 //		if(FunctGroupArray[guild].isVertebrate == FALSE)

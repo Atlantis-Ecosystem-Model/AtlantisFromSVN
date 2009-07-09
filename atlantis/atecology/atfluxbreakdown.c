@@ -495,7 +495,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
 						for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
 							fprintf(llogfp,"sed%s-%d (%s-%d) N sedflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n, bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
  						}
-						printf(llogfp,"WARNING: Could be any of the %d cohorts doing this\n",FunctGroupArray[fgIndex].numCohorts);
+						fprintf(llogfp,"WARNING: Could be any of the %d cohorts doing this\n",FunctGroupArray[fgIndex].numCohorts);
 						break;
 					case BIOMASS:
 						fprintf(llogfp,"sed%s (%s) N sedflux: %.20e\n",  FunctGroupArray[fgIndex].fullName, FunctGroupArray[fgIndex].groupCode, bm->atEcologyModule->sedFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
@@ -737,18 +737,22 @@ void printPreyInfoValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, i
  */
 void printVertPreyInfoValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType)
 {
-    switch(habitat)
-    {
-        case wc_id:
-            fprintf(llogfp, "preyValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, VERTinfo[guild][habitat]);
-            break;
-        case sed_id:
-            fprintf(llogfp, "preyValue %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, VERTinfo[guild][habitat]);
-            break;
-        case epi_id:
-            fprintf(llogfp, "preyValue %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, VERTinfo[guild][habitat]);
-            break;
-    }
+	int cohort;
+
+	for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+		switch(habitat)
+		{
+			case wc_id:
+				fprintf(llogfp, "preyValue %s (%d:%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, cohort, VERTinfo[guild][cohort][habitat]);
+				break;
+			case sed_id:
+				fprintf(llogfp, "preyValue %s (%d:%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, cohort, VERTinfo[guild][cohort][habitat]);
+				break;
+			case epi_id:
+				fprintf(llogfp, "preyValue %s (%d:%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, cohort, VERTinfo[guild][cohort][habitat]);
+				break;
+		}
+	}
 }
 
 

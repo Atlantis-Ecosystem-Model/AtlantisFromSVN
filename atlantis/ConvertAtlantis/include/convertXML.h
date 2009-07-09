@@ -2,6 +2,8 @@
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
+int at_compileRegExpression(regex_t *regBuffer, char *str);
+
 void 		convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void 		convertHarvestToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void 		convertManagementToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
@@ -41,6 +43,12 @@ void 		createFishedSpeciesXMLNodes(MSEBoxModel *bm, xmlNodePtr parent);
 void 		FisheryLastXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr);
 void 		FisheriesNodeXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr, char *paramStr);
 void 		createFisheryXMLNodes(MSEBoxModel *bm, xmlNodePtr parent);
-xmlNodePtr 	createHarvestGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units);
-xmlNodePtr 	createHarvestFisheryGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units);
+xmlNodePtr 	createHarvestGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units,int type, char *recommendedValue);
+xmlNodePtr 	createHarvestFisheryGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units, int type);
 void 		createFishedGroupsChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr parent, char *paramName, char *comment);
+void 		padImpactedSpeciesValues(MSEBoxModel *bm, char *valueStr, char *newValueStr);
+void 		createFisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr parent, char *paramName, char *comment, char *multParam);
+
+xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent,
+			int paramID, char *tag, char *regEx, char *comment, char *units,
+			int type, char *recommendedValue);

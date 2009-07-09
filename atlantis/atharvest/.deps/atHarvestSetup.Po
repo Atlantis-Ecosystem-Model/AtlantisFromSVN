@@ -7,8 +7,8 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
   /usr/include/libio.h /usr/include/_G_config.h /usr/include/wchar.h \
   /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h \
   /usr/include/bits/stdio_lim.h /usr/include/bits/sys_errlist.h \
-  /usr/include/stdlib.h /usr/include/sys/types.h /usr/include/time.h \
-  /usr/include/endian.h /usr/include/bits/endian.h \
+  /usr/include/string.h /usr/include/stdlib.h /usr/include/sys/types.h \
+  /usr/include/time.h /usr/include/endian.h /usr/include/bits/endian.h \
   /usr/include/sys/select.h /usr/include/bits/select.h \
   /usr/include/bits/sigset.h /usr/include/bits/time.h \
   /usr/include/sys/sysmacros.h /usr/include/bits/pthreadtypes.h \
@@ -53,6 +53,8 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
   ../atlantisUtil/include/atXMLUtil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
+  ../atharvest/include/atHarvestLib.h ../atecology/include/atecologylib.h \
+  ../atecology/include/atNutrient.h \
   ../ConvertAtlantis/include/convertXML.h \
   ../atharvest/include/atHarvestParamIO.h
 
@@ -85,6 +87,8 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
 /usr/include/bits/stdio_lim.h:
 
 /usr/include/bits/sys_errlist.h:
+
+/usr/include/string.h:
 
 /usr/include/stdlib.h:
 
@@ -227,6 +231,12 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
 ../atlantisUtil/include/atXMLUtil.h:
 
 ../atlantisUtil/include/atFisheryStructure.h:
+
+../atharvest/include/atHarvestLib.h:
+
+../atecology/include/atecologylib.h:
+
+../atecology/include/atNutrient.h:
 
 ../ConvertAtlantis/include/convertXML.h:
 

@@ -33,13 +33,9 @@ int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
     char	ch,  buf[2000], seps[] = ",";
     char	*varStr;
 	FILE *inputFP;
-	int j;
     int debug = FALSE;
 	int numExpectedTokens = 3;
 	int count = 0;
-    int habitatIndex;
-    int guild;
-    int eatIndex= 0;
 
 	printf("fileName = %s\n", fileName);
 	FisheryArray = (FisheryStruct *)malloc(sizeof(FisheryStruct) * (bm->K_num_fisheries + 1));
@@ -129,9 +125,6 @@ int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
  */
 void freeFisheryMemory(MSEBoxModel *bm)
 {
-	int i;
-
-
 	free(FisheryArray);
 }
 

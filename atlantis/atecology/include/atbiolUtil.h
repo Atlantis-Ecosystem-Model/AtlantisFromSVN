@@ -11,7 +11,7 @@
  *
  */
 void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
-int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
+
 
 void setInitalVertVectors(MSEBoxModel *bm, FILE *llogfp);
 void freeTracerArray(MSEBoxModel *bm);
@@ -19,7 +19,6 @@ void freeEpiTracerArray(MSEBoxModel *bm);
 void buildTracerArray(MSEBoxModel *bm);
 void buildDdiagnamelist(MSEBoxModel *bm);
 void buildEPInameList(MSEBoxModel *bm);
-void allocateDiagArrays(MSEBoxModel *bm);
 void InitInvertProperties(MSEBoxModel *bm, int guild);
 void setEcologyFunctionPointers(MSEBoxModel *bm);
 void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp);

@@ -32,6 +32,7 @@
 char atConvertTag[] = "ATLANTIS_CONVERT_V1";
 static regmatch_t pmatch[32];
 
+
 int at_compileRegExpression(regex_t *regBuffer, char *str)
 {
 	int returnValue;

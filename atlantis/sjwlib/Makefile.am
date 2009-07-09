@@ -34,3 +34,6 @@ library_include_HEADERS = $(h_sources)
 
 # overide the -O2 flag
 CFLAGS=
+
+
+WARN += -Wno-error

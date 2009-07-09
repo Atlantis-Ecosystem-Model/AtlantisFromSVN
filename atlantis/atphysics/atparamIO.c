@@ -68,10 +68,9 @@
 
 void readRunParams(char *name, MSEBoxModel *bm)
 {
-	int counter = 0, sp = 0, dt_scale = 0;
+	int counter = 0, dt_scale = 0;
     FILE *fp;
 	char *init_scalars = "init_scalar";
-	FPTYPE *init_scalari;
 
 	printf("Opening run time parameters file %s\n", name);
 	/* Open the file */
@@ -132,7 +131,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"checkbiom",&bm->checkbiom);
 	readkeyprm_i(fp,"which_fleet",&bm->which_fleet);
 	readkeyprm_i(fp,"which_check",&bm->which_check);
-	readkeyprm_i(fp,"habitat_check",&bm->habitat_check);
+	readkeyprm_i(fp,"habitat_check",(int *)&bm->habitat_check);
 	readkeyprm_i(fp,"move_check",&bm->move_check);
 	readkeyprm_i(fp,"fishmove",&bm->fishmove);
 

@@ -12,6 +12,7 @@
 /*  Open library routines */
 /*  Open library routines */
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
@@ -25,14 +26,18 @@ void initImplementation(MSEBoxModel *bm, FILE *llogfp){
 
 	char convertedXMLFileName[50];
 
+	if ( !bm->flag_fisheries_on ){
+		return;
+	}
+
 	strcpy(convertedXMLFileName, "implementation.xml");
 
 	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
 
 
 	/* Convert the input file to XML */
-	//convertImplementationToXML(bm, bm->fishprmIfname, convertedXMLFileName);
+	convertImplementationToXML(bm, bm->fishprmIfname, convertedXMLFileName);
 
-	//readModelHarvestParameters(bm, convertedXMLFileName);
+	//readModelManagementImplementationParameters(bm, convertedXMLFileName);
 
 }

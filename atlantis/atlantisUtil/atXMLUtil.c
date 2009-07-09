@@ -47,6 +47,7 @@
 #include <atlantisboxmodel.h>
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
+#include <libxml/xpathInternals.h>
 #include <libxml/xpath.h>
 #include <atXMLUtil.h>
 #include <atlantisutil.h>
@@ -76,14 +77,15 @@ char AtlantisXMLObjectNAMES[8][3][100] = {
 //} AtlantisXMLATTRIBUTETYPES;
 
 
-char AtlantisXMLAttributeTypeStrings[5][100] = {
+char AtlantisXMLAttributeTypeStrings[8][100] = {
 		{"Float" },
 		{"Integer" },
 		{"Boolean" },
 		{"FloatArray" },
 		{"IntegerArray" },
 		{"Lookup"},
-		{"BooleanArray"}
+		{"BooleanArray"},
+		{"LookupArray"}
 };
 
 
@@ -141,7 +143,7 @@ int register_namespaces(xmlXPathContextPtr xpathCtx, const xmlChar* nsList) {
 		}
 
 		/* do register namespace */
-		if (xmlXPathRegisterNs(xpathCtx, prefix, href) != 0) {
+		if (xmlXPathRegisterNs(xpathCtx,(unsigned char *)prefix, (unsigned char *)href) != 0) {
 			fprintf(stderr, "Error: unable to register NS with prefix=\"%s\" and href=\"%s\"\n", prefix, href);
 			xmlFree(nsListDup);
 			return (-1);
@@ -225,7 +227,7 @@ void addNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attrib
 }
 
 void addCommentNode(xmlNodePtr rootNode, char *comment, char *units) {
-	xmlNodePtr commentNode;
+	//xmlNodePtr commentNode;
 	char commentString[20000];
 
 
@@ -614,12 +616,13 @@ xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comme
 				addNodeProperty(returnNode, "AttributeRecommendedValue", recommendedValue);
 
 
-				return returnNode;;
+				return returnNode;
 
 			}
 		}
 	}
 	quit("createNode: Could not find %s\n", valueName);
+	return NULL;
 }
 
 
@@ -667,6 +670,7 @@ xmlNodePtr createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName
 		}
 	}
 	quit("createNode: Could not find %s\n", valueName);
+	return NULL;
 }
 
 int doesNodeExist(xmlDocPtr doc, char *xpath) {
@@ -856,7 +860,7 @@ int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int si
 	node = execute_xpath_expression(doc, (unsigned char *) xpath, NULL);
 
 	if (node->nodesetval->nodeNr > 0) {
-		valueStr = (unsigned char *) xmlNodeGetContent(node->nodesetval->nodeTab[0]);
+		valueStr = (char *) xmlNodeGetContent(node->nodesetval->nodeTab[0]);
 	} else {
 		if (doQuit)
 			quit("ERROR: %s not found\n", xpath);

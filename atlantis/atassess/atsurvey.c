@@ -1305,7 +1305,7 @@ as the collected records */
 void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 {
 	int chrt = 0, z = 0, b = 0, bb = 0, i  = 0,j = 0, k = 0, samplen1 = 0, samplen2 = 0, nsample = 0, sp = 0, diffdz = 0, nzk = 0, relk = 0,
-		ltc = 0, cage = 0, matage = 0, fishery_id = 0, sp_AgeClassSize = 0, sp_stock_type = 0, stock_id = 0, ai = 0;
+		ltc = 0, cage = 0, matage = 0, fishery_id = 0, sp_AgeClassSize = 0, stock_id = 0, ai = 0;
 	FPTYPE rawn = 0, sample = 0, rawwgt = 0, q = 0, lngth = 0, avail = 0, bioms = 0, wgt = 0, rawlngth = 0, vol = 0,
 		raw = 0, sum = 0, step1 = 0, eaten = 0, min = 0, raw1 = 0, raw2 = 0, contrib1 = 0, contrib2 = 0, correct_size = 0;
 

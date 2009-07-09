@@ -101,14 +101,16 @@ void    setkill(void);
 
 void    setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
 void 	createTableOutput(MSEBoxModel *bm);
+void 	setupParamStrings(MSEBoxModel *bm);
+void 	checkFGValue(char *code, int value, int min, int max);
 
 /* Prototypes for routines used in this file */
 
 void    set_up_vvdistrib(MSEBoxModel *bm);
-int valueCheck(char *paramString, FPTYPE value, int checkType);
-int skipToKeyEndNoRewind(FILE *fp, char *key);
-char *getFisheryName(MSEBoxModel *bm, int fisheryIndex);
-int getFisheryIndex(MSEBoxModel *bm, char *str);
+int 	valueCheck(char *paramString, FPTYPE value, int checkType);
+int 	skipToKeyEndNoRewind(FILE *fp, char *key);
+char 	*getFisheryName(MSEBoxModel *bm, int fisheryIndex);
+int 	getFisheryIndex(MSEBoxModel *bm, char *str);
 
 /** Array function2 **/
 void Init5DArrayDouble(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value);
@@ -518,6 +520,7 @@ void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp);
 void freePhysioChemMemory(MSEBoxModel *bm);
 
 int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
+int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 void freeFunctionalGroupMemory(MSEBoxModel *bm);
 void assignTracerArrays(MSEBoxModel *bm);
 

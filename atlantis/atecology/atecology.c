@@ -3045,7 +3045,6 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 				//if ((FunctGroupArray[guild].diagTol < 2 || (it_count == 1 && FunctGroupArray[guild].diagTol == 2)) && (!(guild == BOguild_id && it_count > 1))) {
 				if ((FunctGroupArray[guild].diagTol < 2 || (it_count == 1 && FunctGroupArray[guild].diagTol == 2))) {
 
-					printf("guild = %d\n", guild);
 					bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] = 0;
 
 					if (FunctGroupArray[guild].habitatCoeffs[WC] > 0) {

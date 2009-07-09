@@ -185,7 +185,8 @@ OPT = -msse2 -mfpmath=sse
 DBG = -g
 # if you don't want small log files get rid of the definition of SMALL_LOG_FILE_SIZE
 DEFINES = -D PROJ4 -D SMALL_LOG_FILE_SIZE
-WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes
+WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes \
+	-Wno-unused-parameter -Werror
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libateconomic.a
 libateconomic_adir = $(includedir)/ateconomic

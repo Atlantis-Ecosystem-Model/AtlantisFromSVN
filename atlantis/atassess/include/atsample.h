@@ -64,6 +64,8 @@
 #include <atTracer.h>
 #include <atlantisboxmodel.h>
 #include <atlantisutil.h>
+#include <atecologylib.h>
+
 
 #define alpha 1.0
 #define beta 0.5

@@ -50,7 +50,8 @@ atassessprmIO.o: atassessprmIO.c /usr/include/stdio.h \
   /usr/include/libxml2/libxml/SAX2.h /usr/include/libxml2/libxml/xpath.h \
   /usr/include/regex.h ../atlantisUtil/include/hash.h \
   ../atlantisUtil/include/regExUtil.h ../atlantisUtil/include/atXMLUtil.h \
-  ../atlantisUtil/include/atFisheryStructure.h
+  ../atlantisUtil/include/atFisheryStructure.h \
+  ../atecology/include/atecologylib.h ../atecology/include/atNutrient.h
 
 /usr/include/stdio.h:
 
@@ -219,3 +220,7 @@ atassessprmIO.o: atassessprmIO.c /usr/include/stdio.h \
 ../atlantisUtil/include/atXMLUtil.h:
 
 ../atlantisUtil/include/atFisheryStructure.h:
+
+../atecology/include/atecologylib.h:
+
+../atecology/include/atNutrient.h:

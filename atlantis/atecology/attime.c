@@ -36,6 +36,10 @@
 #include "atlog.h"
 #include "atecology.h"
 
+
+int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
+void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
+
 /*************************************************************************//**
  *	This routine is the main time procedure in the ecological module.
  *	It is called by the main() function.

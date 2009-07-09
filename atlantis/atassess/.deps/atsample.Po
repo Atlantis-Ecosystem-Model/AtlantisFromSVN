@@ -54,7 +54,8 @@ atsample.o: atsample.c \
   /usr/include/libxml2/libxml/xpath.h /usr/include/regex.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
   ../atlantisUtil/include/atXMLUtil.h \
-  ../atlantisUtil/include/atFisheryStructure.h
+  ../atlantisUtil/include/atFisheryStructure.h \
+  ../atecology/include/atecologylib.h ../atecology/include/atNutrient.h
 
 /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h:
 
@@ -239,3 +240,7 @@ atsample.o: atsample.c \
 ../atlantisUtil/include/atXMLUtil.h:
 
 ../atlantisUtil/include/atFisheryStructure.h:
+
+../atecology/include/atecologylib.h:
+
+../atecology/include/atNutrient.h:

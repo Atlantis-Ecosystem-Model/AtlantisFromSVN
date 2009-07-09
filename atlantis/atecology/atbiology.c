@@ -199,6 +199,7 @@ Light							IRR	W m-2
 #include "atecology.h"
 #include "atbiology.h"
 
+void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp);
 
 
 /**************************************************************************//**

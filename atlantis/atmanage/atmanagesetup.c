@@ -285,7 +285,6 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
         bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_fishedtac_sp, 0.0 );
 		bm->inQuota = AllocInit2DArrayInt(bm->K_num_impacted_sp, nfleets, 0);
-		quit("returing");
         return;
     }
 

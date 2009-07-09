@@ -9,7 +9,7 @@ libatecology_a_SOURCES = atbiolUtil.c atannualbiology.c atbiolmessage.c atbiolog
 	atbiophysics.c atcalibtools.c atecology.c atecologyts.c \
 	atfluxbreakdown.c atmovement.c atprocess.c atq10.c attime.c \
 	atvertprocesses.c atbiolSpeciesParamIO.c \
-	outputEcologyArrays.c atBuildTracer.c saveEcologyModule.c atGroupProcesses.c \
+	outputEcologyArrays.c atBuildTracer.c atGroupProcesses.c \
 	atBiologyXMLParamIO.c atEcologyModule.c atNutrient.c atPhysChemIO.c \
     atbiology.h atbiolParamIO.h atbiolsetup.h atbiolUtil.h atecology.h atecologylib.h \
     atecologyModeul.h atlog.h atnamelist.h atNutrient.h attime.h

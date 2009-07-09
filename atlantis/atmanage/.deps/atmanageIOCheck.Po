@@ -55,7 +55,8 @@ atmanageIOCheck.o: atmanageIOCheck.c /usr/include/stdio.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
   ../atlantisUtil/include/atXMLUtil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
-  ../atmanage/include/atManageLib.h ../atmanage/include/atmanageParamIO.h
+  ../atmanage/include/atManageLib.h ../atecology/include/atecologylib.h \
+  ../atecology/include/atNutrient.h ../atmanage/include/atmanageParamIO.h
 
 /usr/include/stdio.h:
 
@@ -244,5 +245,9 @@ atmanageIOCheck.o: atmanageIOCheck.c /usr/include/stdio.h \
 ../atlantisUtil/include/atFisheryStructure.h:
 
 ../atmanage/include/atManageLib.h:
+
+../atecology/include/atecologylib.h:
+
+../atecology/include/atNutrient.h:
 
 ../atmanage/include/atmanageParamIO.h:

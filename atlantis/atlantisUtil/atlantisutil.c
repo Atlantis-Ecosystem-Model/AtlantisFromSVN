@@ -135,7 +135,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	FPTYPE startTime = 0, endTime = 0;
 	char tempStr[100];
 	int guild;
-	FILE *fp;
 
 	logfp = NULL;
 	haltfp = NULL;
@@ -153,7 +152,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	printf("argc = %d\n", argc);
 	/* Process arguments - where specified output filename used as basis for all output netcdf file names */
-	if (argc < 14)
+	if (argc < 18)
 		Usage();
 	while (--argc > 0) {
 		if ((*++argv)[0] == '-') {
@@ -324,11 +323,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	if (readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 
-
-
 	/* Read in theFishery parameters */
 	if (readFisheryInput(bm, bm->fisheryIfname, logfp) == FALSE)
-		quit("Failed to find Fishery file\n");
+		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
 
 
 	/*TODO: Fix so this isn't needed */
@@ -1321,7 +1318,7 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm){
 	/* Might need to close the file and then open it after we have checked its size */
 	/* Check the size of the diff file. */
 	stat(bm->logFileName, &buffer);
-	printf("buffer.st_size = %d\n",buffer.st_size);
+	printf("buffer.st_size = %d\n", (int)buffer.st_size);
 	if (buffer.st_size > MAX_LOG_FILE_SIZE) {
 
 		fflush(llogfp);
@@ -1634,7 +1631,7 @@ but without that part of the model (biology or physics)
 void Usage()
 {
     // Old code quit("Usage: bm -i input.nc dump -o output.nc -s summary.nc -g grow_eat.nc -c fishing.nc -d detailed_fishing.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Also check diagnostic_blank.nc appropriate bgm file present\n");
-	quit("Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.prm -p fisheries.csv\n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
+	quit("Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -a assess.prm -e economics.prm -s functionGroupFile.prm -p fisheries.csv\n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
 }
 
 void setkill()
@@ -1665,6 +1662,13 @@ char *getFisheryName(MSEBoxModel *bm, int fisheryIndex) {
 	return bm->fisheryNAME[fisheryIndex];
 }
 
+/**
+ * \brief Return the index of the given fishery code.
+ *
+ * This function will quit if the given string is not recognised.
+ *
+ *
+ */
 int getFisheryIndex(MSEBoxModel *bm, char *strPtr) {
 	int returnValue;
 
@@ -1675,6 +1679,8 @@ int getFisheryIndex(MSEBoxModel *bm, char *strPtr) {
 
 	if(returnValue == -1)
 		quit("getFisheryName - fishery code %s not recognised", strPtr);
+
+	return -1;
 }
 
 

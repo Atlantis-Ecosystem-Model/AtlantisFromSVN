@@ -49,7 +49,8 @@ ateconts.o: ateconts.c /usr/include/stdio.h /usr/include/features.h \
   /usr/include/libxml2/libxml/xpath.h /usr/include/regex.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
   ../atlantisUtil/include/atXMLUtil.h \
-  ../atlantisUtil/include/atFisheryStructure.h
+  ../atlantisUtil/include/atFisheryStructure.h \
+  ../atmanage/include/atManageLib.h
 
 /usr/include/stdio.h:
 
@@ -216,3 +217,5 @@ ateconts.o: ateconts.c /usr/include/stdio.h /usr/include/features.h \
 ../atlantisUtil/include/atXMLUtil.h:
 
 ../atlantisUtil/include/atFisheryStructure.h:
+
+../atmanage/include/atManageLib.h:

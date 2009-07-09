@@ -10,8 +10,16 @@
 #include <atecologyModule.h>
 #include "atNutrient.h"
 
-void  initBiology(MSEBoxModel *bm, FILE *llogfp);
-void  biology(MSEBoxModel *bm, Box *bx, FPTYPE t, FPTYPE dt, FILE *llogfp);
+/* Setup functions */
+void  	initBiology(MSEBoxModel *bm, FILE *llogfp);
+void 	allocateDiagArrays(MSEBoxModel *bm);
+
+/* IO Functions */
+void 	readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
+void	OutputMortEst(MSEBoxModel *bm, FILE *llogfp);
+void	OutputMortPerPredEst(MSEBoxModel *bm, FILE *llogfp);
+
+void  	biology(MSEBoxModel *bm, Box *bx, FPTYPE t, FPTYPE dt, FILE *llogfp);
 void    Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp);
 void	TotalAbundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp);
 
@@ -28,6 +36,9 @@ void    Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
 void    TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp);
 void    Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 
+
+FPTYPE Spawn(int species, FPTYPE KSPA_SP, FPTYPE FSP_SP, FPTYPE SN, FPTYPE RN, FPTYPE FSPB_SP, FILE *llogfp);
+int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 //TODO: will remove.
 //extern char **paramStrings;
 #endif /*ATECOLOGYLIB_H_*/

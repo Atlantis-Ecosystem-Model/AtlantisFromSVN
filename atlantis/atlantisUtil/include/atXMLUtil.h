@@ -44,11 +44,12 @@ typedef enum {
     FLOATARRAY = 3,
     INTEGERARRAY = 4,
     LOOKUP = 5,
-    BOOLEANARRAY = 6
+    BOOLEANARRAY = 6,
+    LOOKUPARRAY = 7
 } AtlantisXMLATTRIBUTETYPES;
 
 extern char AtlantisXMLObjectNAMES[8][3][100];
-extern char AtlantisXMLAttributeTypeStrings[5][100];
+extern char AtlantisXMLAttributeTypeStrings[8][100];
 
 /* General purpose functions */
 xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, int type, char *recommendedValue);
@@ -66,6 +67,8 @@ int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int si
 int readAtlantisXMLArrayChecked(int type, xmlNodePtr parent, int entry_type, char *key, double **p, int size);
 
 char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName);
+void setNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
+void addNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
 
 xmlNodePtr createAtlantisLookupXMLNode(xmlNodePtr parent);
 xmlNodePtr createAtlantisLookupValueXML(xmlNodePtr parent, char *value, char *description);

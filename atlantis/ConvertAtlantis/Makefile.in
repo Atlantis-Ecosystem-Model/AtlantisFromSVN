@@ -60,7 +60,8 @@ ARFLAGS = cru
 libatConvertAtlantis_a_AR = $(AR) $(ARFLAGS)
 libatConvertAtlantis_a_LIBADD =
 am_libatConvertAtlantis_a_OBJECTS = atBioltoXML.$(OBJEXT) \
-	atCreateXML.$(OBJEXT)
+	atCreateXML.$(OBJEXT) atHarvesttoXML.$(OBJEXT) \
+	atManagetoXML.$(OBJEXT) atImplementationtoXML.$(OBJEXT)
 libatConvertAtlantis_a_OBJECTS = $(am_libatConvertAtlantis_a_OBJECTS)
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
@@ -180,13 +181,12 @@ OPT = -msse2 -mfpmath=sse
 DBG = -g
 # if you don't want small log files get rid of the definition of SMALL_LOG_FILE_SIZE
 DEFINES = -D PROJ4 -D SMALL_LOG_FILE_SIZE
-WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes
+WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes \
+	-Wno-unused-parameter -Werror
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatConvertAtlantis.a
 libatConvertAtlantis_adir = $(includedir)/ConvertAtlantis
-
-#libatConvertAtlantis_a_SOURCES = atBioltoXML.c atCreateXML.c convertXML.h atHarvesttoXML.c atManagetoXML.c atImplementationtoXML.c
-libatConvertAtlantis_a_SOURCES = atBioltoXML.c atCreateXML.c convertXML.h 
+libatConvertAtlantis_a_SOURCES = atBioltoXML.c atCreateXML.c convertXML.h atHarvesttoXML.c atManagetoXML.c atImplementationtoXML.c
 all: all-am
 
 .SUFFIXES:
@@ -262,6 +262,9 @@ distclean-compile:
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atBioltoXML.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atCreateXML.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvesttoXML.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atImplementationtoXML.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atManagetoXML.Po@am__quote@
 
 .c.o:
 @am__fastdepCC_TRUE@	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ $<; \

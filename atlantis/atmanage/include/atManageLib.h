@@ -1,5 +1,6 @@
 
 void Annual_Management(MSEBoxModel *bm, FILE *llogfp);
+void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts);
 
 extern FPTYPE ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,

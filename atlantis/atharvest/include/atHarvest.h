@@ -18,6 +18,8 @@
 #include <atlantisboxmodel.h>
 #include <atTracer.h>
 #include <atlantisutil.h>
+#include <atHarvestLib.h>
+#include <atecologylib.h>
 
 /***********************************************************************************
 Modelling variables for control of processes within the model
@@ -77,3 +79,6 @@ extern int
 	Tot_Effort_FC31_i,
 	Tot_Effort_FC32_i,
 	Tot_Effort_Recfish_i;
+
+
+void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp);

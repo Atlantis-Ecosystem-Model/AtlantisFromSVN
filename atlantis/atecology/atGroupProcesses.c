@@ -510,7 +510,6 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 	FPTYPE *tracerArray = getTracerArray(bm, processType);
 	FPTYPE hO_SP;
 	FPTYPE O2;
-	FPTYPE avail_BB;
 	FPTYPE E2_sp, E3_sp, E4_sp;
 	FPTYPE bact_DL, bact_DR, sedbact_DL, sedbact_DR;
 	FPTYPE eatBiomass = -1;

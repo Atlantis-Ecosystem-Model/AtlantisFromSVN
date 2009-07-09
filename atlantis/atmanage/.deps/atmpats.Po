@@ -52,7 +52,8 @@ atmpats.o: atmpats.c /usr/include/stdio.h /usr/include/features.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
   ../atlantisUtil/include/atXMLUtil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
-  ../atmanage/include/atManageLib.h ../atmanage/include/atmanageParamIO.h
+  ../atmanage/include/atManageLib.h ../atecology/include/atecologylib.h \
+  ../atecology/include/atNutrient.h ../atmanage/include/atmanageParamIO.h
 
 /usr/include/stdio.h:
 
@@ -229,5 +230,9 @@ atmpats.o: atmpats.c /usr/include/stdio.h /usr/include/features.h \
 ../atlantisUtil/include/atFisheryStructure.h:
 
 ../atmanage/include/atManageLib.h:
+
+../atecology/include/atecologylib.h:
+
+../atecology/include/atNutrient.h:
 
 ../atmanage/include/atmanageParamIO.h:

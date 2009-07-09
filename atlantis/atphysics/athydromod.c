@@ -229,7 +229,6 @@ void open_hydro(MSEBoxModel *bm, char *name)
     char bmu[BMSLEN];
     long bytes;
     FPINPUTTYPE value;
-	FILE *fp;
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE;

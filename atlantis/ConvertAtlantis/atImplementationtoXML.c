@@ -28,9 +28,6 @@
 #include <libxml/xpath.h>
 
 
-static regmatch_t pmatch[32];
-
-
 extern int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
 
 
@@ -42,7 +39,7 @@ void ManagementImplementationChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc,
 	/* TAC changes */
 	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Fishing_Catchability_Change", "Mumber of changes of catchability", "", "");
 
-	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, TAC_num_changes_id, "TACChange", "^_TAC_changes", "Number of changes of fishing catchability.", "");
+	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, TAC_num_changes_id, "TACChange", "^_TAC_changes", "Number of changes of fishing catchability.", "", INTEGERARRAY);
 
 	createFishedGroupsChangeXML(bm, fp, doc, selGroupNode, "TACchange", "catchability");
 }
@@ -60,7 +57,7 @@ void convertImplementationToXML(MSEBoxModel *bm, char *fileName, char *outputFil
 		quit("Cannot open implementation input file. \n");
 	}
 
-	doc = xmlNewDoc("1.0");
+	doc = xmlNewDoc((unsigned char *)"1.0");
 
 	if (doc == NULL) {
 		fprintf(stderr, "Document not created successfully. \n");

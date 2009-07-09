@@ -56,7 +56,7 @@ atPhysChemIO.o: atPhysChemIO.c /usr/include/stdio.h \
   ../atlantisUtil/include/atXMLUtil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
   ../atecology/include/atecologylib.h ../atecology/include/atNutrient.h \
-  ../atecology/include/atbiolUtil.h
+  ../atharvest/include/atHarvestLib.h ../atecology/include/atbiolUtil.h
 
 /usr/include/stdio.h:
 
@@ -247,5 +247,7 @@ atPhysChemIO.o: atPhysChemIO.c /usr/include/stdio.h \
 ../atecology/include/atecologylib.h:
 
 ../atecology/include/atNutrient.h:
+
+../atharvest/include/atHarvestLib.h:
 
 ../atecology/include/atbiolUtil.h:

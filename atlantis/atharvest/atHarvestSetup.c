@@ -3,6 +3,7 @@
 /*  Open library routines */
 /*  Open library routines */
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
@@ -23,6 +24,9 @@ void initHarvest(MSEBoxModel *bm, FILE *llogfp){
 
 	setupFisheryPrmStrings(bm);
 
+	if ( !bm->flag_fisheries_on ){
+		return;
+	}
 	printf("bm->fishprmIfname = %s\n",bm->fishprmIfname);
 	/* Build the converted filename */
 	sprintf(convertedXMLFileName, "%s", bm->fishprmIfname);
@@ -32,7 +36,7 @@ void initHarvest(MSEBoxModel *bm, FILE *llogfp){
 	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
 
 	/* Convert the input file to XML */
-	//convertHarvestToXML(bm, bm->fishprmIfname, convertedXMLFileName);
+	convertHarvestToXML(bm, bm->fishprmIfname, convertedXMLFileName);
 
 	readModelHarvestParameters(bm, convertedXMLFileName);
 

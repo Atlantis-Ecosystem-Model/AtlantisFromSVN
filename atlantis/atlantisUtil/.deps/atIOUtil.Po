@@ -23,7 +23,7 @@ atIOUtil.o: atIOUtil.c /usr/include/stdio.h /usr/include/features.h \
   /usr/local/include/netcdf.h /usr/include/errno.h \
   /usr/include/bits/errno.h /usr/include/linux/errno.h \
   /usr/include/asm/errno.h /usr/include/asm-generic/errno.h \
-  /usr/include/asm-generic/errno-base.h ../atmanage/include/atmanage.h \
+  /usr/include/asm-generic/errno-base.h \
   ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
@@ -54,7 +54,8 @@ atIOUtil.o: atIOUtil.c /usr/include/stdio.h /usr/include/features.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
   ../atlantisUtil/include/atXMLUtil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
-  ../atmanage/include/atManageLib.h
+  ../atmanage/include/atManageLib.h ../atecology/include/atecologylib.h \
+  ../atecology/include/atNutrient.h ../atharvest/include/atHarvestLib.h
 
 /usr/include/stdio.h:
 
@@ -164,8 +165,6 @@ atIOUtil.o: atIOUtil.c /usr/include/stdio.h /usr/include/features.h \
 
 /usr/include/asm-generic/errno-base.h:
 
-../atmanage/include/atmanage.h:
-
 ../atlantismain/include/atlantisboxmodel.h:
 
 ../atlink/include/atLinkModule.h:
@@ -243,3 +242,9 @@ atIOUtil.o: atIOUtil.c /usr/include/stdio.h /usr/include/features.h \
 ../atlantisUtil/include/atFisheryStructure.h:
 
 ../atmanage/include/atManageLib.h:
+
+../atecology/include/atecologylib.h:
+
+../atecology/include/atNutrient.h:
+
+../atharvest/include/atHarvestLib.h:

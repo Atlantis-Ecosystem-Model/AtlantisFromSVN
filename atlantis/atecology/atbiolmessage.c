@@ -786,7 +786,7 @@ FILE * initVBiomFileReg(MSEBoxModel *bm)
 {
     FILE *fid;
     char fname[BMSLEN];
-   	int sp, flag_sp;
+   	int sp;
 
     /** Create filename **/
     sprintf(fname,"%sBiomReg.txt",bm->startfname);

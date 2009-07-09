@@ -318,7 +318,6 @@ Light							IRR	W m-2
 
 char **paramStrings;
 char **cohortParamStrings;
-//void setupParamStrings(void);
 void AllocateArrays(MSEBoxModel *bm);
 void readStockAvaliability(MSEBoxModel *bm, FILE *infile, int species);
 void preLoadArrayAllocation(MSEBoxModel *bm);
@@ -329,7 +328,7 @@ void SetupInvade(MSEBoxModel *bm);
 void setupPreyAvail(MSEBoxModel *bm, FILE *llogfp);
 int readStockParameters(MSEBoxModel *bm, char *filename);
 void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp);
-void FreeHomeRangeStructures(MSEBoxModel *bm, FILE *llogfp);
+void FreeHomeRangeStructures(MSEBoxModel *bm);
 
 
 void setpSPVERTeat(MSEBoxModel *bm,int guild, int prey, double *array)
@@ -397,7 +396,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	// Set up the parameter string array.
 	// This is used to find parameters in the input file.
-	setupParamStrings();
+	setupParamStrings(bm);
 	initialiseSpeciesParams(bm, llogfp);
 	allocateEcologyStruct(bm);
 
@@ -2325,14 +2324,11 @@ void freeEcology(MSEBoxModel *bm)
 {
 	printf("Freeing biology specific arrays\n");
 
-//	c_free2d(paramStrings);
-//    c_free2d(cohortParamStrings);
-
     freeTracerArray(bm);
     freeEpiTracerArray(bm);
 
 	printf("Freeing the home range structures */");
-	FreeHomeRangeStructures(bm, logfp);
+	FreeHomeRangeStructures(bm);
 
 	i_free1d(Fluxflag);
 	i_free1d(Tolflag);
@@ -2896,12 +2892,9 @@ void SetupInvade(MSEBoxModel *bm)
  *	This function is called to free up the home range memory.
  *
  *****************************************************************************/
-void FreeHomeRangeStructures(MSEBoxModel *bm, FILE *llogfp)
+void FreeHomeRangeStructures(MSEBoxModel *bm)
 {
 	int sp,b;
-
-	if(verbose > 1)
-		fprintf(llogfp, "Freeing the home range structure */");
 
 	/* Free home range related counters */
 	for(b=0; b<bm->nbox; b++){

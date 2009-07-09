@@ -51,7 +51,8 @@ atmanage.o: atmanage.c /usr/include/stdio.h /usr/include/features.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
   ../atlantisUtil/include/atXMLUtil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
-  ../atmanage/include/atManageLib.h
+  ../atmanage/include/atManageLib.h ../atecology/include/atecologylib.h \
+  ../atecology/include/atNutrient.h
 
 /usr/include/stdio.h:
 
@@ -224,3 +225,7 @@ atmanage.o: atmanage.c /usr/include/stdio.h /usr/include/features.h \
 ../atlantisUtil/include/atFisheryStructure.h:
 
 ../atmanage/include/atManageLib.h:
+
+../atecology/include/atecologylib.h:
+
+../atecology/include/atNutrient.h:

@@ -4,8 +4,7 @@ lib_LIBRARIES=libatConvertAtlantis.a
 
 libatConvertAtlantis_adir=$(includedir)/ConvertAtlantis
 
-#libatConvertAtlantis_a_SOURCES = atBioltoXML.c atCreateXML.c convertXML.h atHarvesttoXML.c atManagetoXML.c atImplementationtoXML.c
-libatConvertAtlantis_a_SOURCES = atBioltoXML.c atCreateXML.c convertXML.h 
+libatConvertAtlantis_a_SOURCES = atBioltoXML.c atCreateXML.c convertXML.h atHarvesttoXML.c atManagetoXML.c atImplementationtoXML.c
       
 #libatConvertAtlantis_a_HEADERS = convertXML.h 
 

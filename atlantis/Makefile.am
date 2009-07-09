@@ -1,6 +1,6 @@
 AUTOMAKE_OPTIONS = foreign
 SUBDIRS = ConvertAtlantis atassess atecology ateconomic atFileConvert atlantisUtil \
-	atlink atharvest atmanage atimplementation atphysics sjwlib atlantismain 
+	 atharvest atmanage atimplementation atphysics sjwlib atlink atlantismain 
 
  
 INCLUDES = $(shell pkg-config --cflags libcsoap) \

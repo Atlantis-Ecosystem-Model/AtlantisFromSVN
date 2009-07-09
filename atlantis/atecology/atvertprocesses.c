@@ -804,7 +804,6 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 	FPTYPE mL = 0, mQ = 0, FSBDR = 0, loadFSB = 0, loadFFDS = 0, SPtoSB = 0, SPtoFDS = 0, SBtoDR = 0, FDStoDR = 0, opt_cond = 0, starving = 0, nat_mort = 0,
 			pred_mort = 0, nums = 0;
 	int age_mat = (int) (FunctGroupArray[guildcase].speciesParams[age_mat_id]);
-	FPTYPE ImplicitMortality, SPtoImplicitMortality, ImplicitMortalitytoDR;
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
 	if (chrt < age_mat) {
@@ -2383,7 +2382,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
  *****************************************************************************/
 void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FPTYPE ***SPinfo, FILE *llogfp) {
 
-	int cohort = 0, k = 0, classize = 0, maxstock_id = 0, need_recupdate = 0, i = 0, ij = 0, diff = 0, relk = 0, sp_stock_type = 0, s_id = 0, b = 0,
+	int cohort = 0, k = 0, classize = 0, maxstock_id = 0, need_recupdate = 0, i = 0, ij = 0, diff = 0, relk = 0, s_id = 0, b = 0,
 			sp_recruitpeak = 0;
 	FPTYPE totsum = 0, totksum = 0, maxvalue = 0, sp_recruitRange = 0, sp_AgeClassSize = 0;
 
@@ -2611,7 +2610,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
  *****************************************************************************/
 void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FPTYPE ***SPinfo, FILE *llogfp) {
 
-	int cohort = 0, k = 0, classize = 0, maxstock_id = 0, i = 0, ij = 0, diff = 0, relk = 0, sp_stock_type = 0, s_id = 0, b = 0, sp_recruitpeak = 0;
+	int cohort = 0, k = 0, classize = 0, maxstock_id = 0, i = 0, ij = 0, diff = 0, relk = 0, s_id = 0, b = 0, sp_recruitpeak = 0;
 	FPTYPE totsum = 0, totksum = 0, maxvalue = 0, sp_recruitRange = 0, sp_AgeClassSize = 0;
 
 	if (verbose > 1)
@@ -2822,7 +2821,7 @@ void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend
  *
  *****************************************************************************/
 void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
-	int ij = 0, k = 0, stock_id = 0, diff = 0, relk = 0, sp_stock_type = 0, sp = 0, cohort = 0, age_mat = 0, sn = 0, rn = 0, den = 0, maxstock = 0,
+	int ij = 0, k = 0, stock_id = 0, diff = 0, relk = 0, sp = 0, cohort = 0, age_mat = 0, sn = 0, rn = 0, den = 0, maxstock = 0,
 			need_update = 0, sp_mignum = 0, fished_chrt = 0, juv_mig_status = 0, adult_mig_status = 0, wk = 0, do_debug = 0, pred;
 	FPTYPE dennow = 0, denup = 0, snnow = 0, rnnow = 0, totsum = 0, nextden = 0, sp_AgeSize = 0, sp_AgeClassSize = 0, oldden = 0, oldSN = 0, oldRN = 0,
 			finalmig = 0, avgsn = 0, avgrn = 0, totmig = 0;
@@ -3115,7 +3114,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
  *
  *****************************************************************************/
 void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
-	int ij = 0, k = 0, stock_id = 0, diff = 0, relk = 0, sp_stock_type = 0, cohort = 0, age_mat = 0, den = 0, maxstock = 0, sp_mignum = 0;
+	int ij = 0, k = 0, stock_id = 0, diff = 0, relk = 0, cohort = 0, age_mat = 0, den = 0, maxstock = 0, sp_mignum = 0;
 	FPTYPE sp_AgeSize = 0, sp_AgeClassSize = 0;
 
 	sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];

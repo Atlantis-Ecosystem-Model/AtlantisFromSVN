@@ -27,7 +27,14 @@
 #include <malloc.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include <atmanage.h>
+#include <sjwlib.h>
+#include <atlantisboxmodel.h>
+#include <atTracer.h>
+#include <atlantisutil.h>
+#include "atManageLib.h"
+#include "atecologylib.h"
+#include "atHarvestLib.h"
+
 
 int checkArray(FPTYPE **p, int sized, int entry_type, char *key);
 
@@ -452,7 +459,7 @@ void outputTracerData(MSEBoxModel *bm, FILE *logfp) {
 		/* Move water column data to model storage */
 		for (b = 0; b < bm->nbox; b++) {
 			for (k = 0; k < bm->wcnz; k++) {
-				printf("bm->wctr[%d][%d][%d] = %.14Lf\n", b, k, i, bm->wctr[b][k][i]);
+				printf("bm->wctr[%d][%d][%d] = %.14f\n", b, k, i, bm->wctr[b][k][i]);
 			}
 		}
 	}

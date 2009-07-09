@@ -70,6 +70,7 @@
 #include <atecologyModule.h>
 #include <atlantisutil.h>
 #include <atecologylib.h>
+#include <atHarvestLib.h>
 #include <atbiolUtil.h>
 /**********************************************************************************
 Variables defined in main routine area
@@ -330,7 +331,7 @@ void calculateSedBactScale(MSEBoxModel *bm, int processType);
 FPTYPE calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild);
 
 /* Biological prototypes */
-FPTYPE Spawn(int species, FPTYPE KSPA_SP, FPTYPE FSP_SP, FPTYPE SN, FPTYPE RN, FPTYPE FSPB_SP, FILE *llogfp);
+
 
 //void    Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp);
 void    Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE *availfish, FPTYPE ***SP);
@@ -353,8 +354,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 					   FPTYPE DL, FPTYPE DR, FPTYPE DLsed, FPTYPE DRsed,
 					   FPTYPE **spGRAZEinfo);
 
-void	OutputMortEst(MSEBoxModel *bm, FILE *llogfp);
-void	OutputMortPerPredEst(MSEBoxModel *bm, FILE *llogfp);
+
 void    OutputDietCheck(MSEBoxModel *bm, FILE *llogfp);
 
 void	ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,

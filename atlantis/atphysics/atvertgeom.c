@@ -90,7 +90,7 @@ void dz_from_volume(MSEBoxModel *bm)
 void nz_from_nomdz(MSEBoxModel *bm)
 {
     int b = 0;
-    FPTYPE totdz = 0, totnomdz = 0;
+
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
