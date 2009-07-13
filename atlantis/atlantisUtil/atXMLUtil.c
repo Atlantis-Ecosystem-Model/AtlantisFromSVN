@@ -32,6 +32,8 @@
  *	09-07-2009 Bec Gorton
  *	Added the AtlantisXMLAttributeTypeStrings array to store information about the possible attribute types.
  *
+ *	14-07-2009 Bec Gorton
+ *	Fixed the addCommentNode code to not concat the comment and unit string into a single string.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -228,17 +230,21 @@ void addNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attrib
 
 void addCommentNode(xmlNodePtr rootNode, char *comment, char *units) {
 	//xmlNodePtr commentNode;
-	char commentString[20000];
+	//char commentString[20000];
 
-
-	if(strlen(comment) > 2000){
-		quit("Comment is too long length = %d\n", strlen(comment));
+	if(comment != NULL){
+		if(strlen(comment) > 2000){
+			quit("Comment is too long length = %d\n", strlen(comment));
+		}
+		if(strlen(comment) > 0){
+			addNodeProperty(rootNode, "AttributeDescription", comment);
+		}
 	}
-	strcpy(commentString, comment);
-	if(strlen(units) > 0){
-		strcat(commentString, ". Units = ");
-		strcat(commentString, units);
-	}
+//	strcpy(commentString, comment);
+//	if(strlen(units) > 0){
+//		strcat(commentString, ". Units = ");
+//		strcat(commentString, units);
+//	}
 	//if(strlen(commentString) > 0){
 		//commentNode = xmlNewComment((unsigned char *) commentString);
 		//xmlAddChild(rootNode, commentNode);
@@ -247,9 +253,9 @@ void addCommentNode(xmlNodePtr rootNode, char *comment, char *units) {
 		addNodeProperty(rootNode, "AttributeUnits", units);
 	}
 
-	if(strlen(comment) > 0){
-		addNodeProperty(rootNode, "AttributeDescription", comment);
-	}
+//	if(strlen(comment) > 0){
+//		addNodeProperty(rootNode, "AttributeDescription", comment);
+//	}
 }
 
 
@@ -397,7 +403,7 @@ xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) 
 	 */
 	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 //		if (verbose > 0)
-//			printf("xpath = %s\n", xpath);
+			//printf("xpath = %s\n", xpath);
 
 	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
 
@@ -780,6 +786,7 @@ FPTYPE *parseIntoArray(char *paramName, char *valueStr, int size, int entry_type
 	FPTYPE val;
 	FPTYPE lastval = 0;
 
+	//printf("valueStr  = %s\n", valueStr);
 	// Read in value until size is reached.
 	for (i = 0; i < size; ++i) {
 
