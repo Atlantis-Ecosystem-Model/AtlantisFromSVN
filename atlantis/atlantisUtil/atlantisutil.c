@@ -1680,7 +1680,7 @@ int getFisheryIndex(MSEBoxModel *bm, char *strPtr) {
 	if(returnValue == -1)
 		quit("getFisheryName - fishery code %s not recognised", strPtr);
 
-	return -1;
+	return returnValue;
 }
 
 
