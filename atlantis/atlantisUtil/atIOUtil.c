@@ -16,6 +16,9 @@
 					22-04-2009 Bec Gorton
 					Added the readXMLValue function to read in XML values from the new XML input file.
 					Also moved all the the function that are IO related into here from atlantisUtil.c.
+
+					14-07-2009 Bec Gorton
+					Fixed a bug in at_buildArrayStruct that was generating a warning.
 *********************************************************************/
 
 /*  Open library routines */
@@ -90,7 +93,7 @@ void at_addToHash(HashArrayStruct *arrayStrings, int size, int index, hash *hash
 }
 
 void at_buildArrayStruct(HashArrayStruct *arrayStrings, int *index, char *paramString) {
-    sprintf(arrayStrings[*index].paramString, paramString);
+    sprintf(arrayStrings[*index].paramString, "%s", paramString);
     arrayStrings[*index].isLoaded = FALSE;
     (*index)++;
 }
