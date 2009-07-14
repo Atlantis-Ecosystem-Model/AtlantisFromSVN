@@ -225,7 +225,6 @@ void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, xmlNodePtr parent, char *par
 	int guild, fisheryIndex, cohort;
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
-	int b;
 
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
@@ -243,7 +242,7 @@ void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, xmlNodePtr parent, char *par
 
 		   for ( fisheryIndex=0; fisheryIndex<bm->K_num_fisheries; fisheryIndex++ )
 				for ( cohort=0; cohort < FunctGroupArray[guild].numCohorts; cohort++ )
-					arrayPtr[fisheryIndex][guild][cohort] = values[b];
+					arrayPtr[fisheryIndex][guild][cohort] = values[cohort];
 		}
 	}
 }
@@ -322,6 +321,63 @@ void readFisheryScenarioFlags(MSEBoxModel *bm, xmlNodePtr rootnode) {
 }
 
 
+/**
+ * General Vessel Characteristics
+ *
+ */
+void readGeneralVesselCharateristics(MSEBoxModel *bm, xmlNodePtr rootnode) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "General_Vessel_Characteristics");
+
+	bm->Speed_boat = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Speed_boat");
+	bm->Speed_recboat = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Speed_recboat");
+	bm->KDEP_fishery = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KDEP_fishery");
+}
+
+//
+///*
+// * Fisheries habitat association.
+// */
+//void readFisheryHabitat(MSEBoxModel *bm, xmlNodePtr rootnode) {
+//	xmlNodePtr groupingNode, childGroupingNode;
+//
+//	xmlNodePtr attributeGroupNode;
+//
+//	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Fishery_Habitat");
+//
+//	parseFile(
+//					bm,
+//					fp,
+//					groupingNode,
+//					"FisheryHabitats",
+//					"^habitat_",
+//					"Vectors indicating which habitats each fishery can operate in. \n1 = in the habitat, 0 = excluded from the habitat. \nThe list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon",
+//					"",
+//					BOOLEAN, bm->K_num_cover_types,
+//					createFisheryXMLNodes,	FisheryLastXMLFunction);
+//
+//
+//	//TODO possibly should be in management */
+//	createHarvestParamXML(bm, fp, groupingNode, maxFCdepth_id, "SweptAreaChangeFlag", "_maxdepth$", "Maximum seafloor depths fishery will act over (so if won't fish deeper than 1500m put 1500 here)", "m", FLOAT, "1 - 1805");
+//
+//	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Habitat_Patchiness", "Habitat patchiness parameters for fishing", "", "");
+//	createNode(fp, childGroupingNode, "k_pattern", "", "", FLOAT, "0.0");
+//	createNode(fp, childGroupingNode, "k_patches", "", "", FLOAT, "2.0");
+//
+//	parseFile(
+//			bm,fp, childGroupingNode,
+//			"BoxHabitatProportion",
+//			"^k_cover",
+//			"",
+//			"",
+//			FLOATARRAY, bm->nbox,
+//			createFisheryXMLNodes,
+//			FisheriesKCoverXML);
+//}
+//
+
+
 /**************************************************************************//**
  *	This routine reads all parameters of the ecological models
  *
@@ -335,6 +391,7 @@ int readModelHarvestParameters(MSEBoxModel *bm, char *filename) {
 	readFishingFlagValues(bm, inputDoc->children);
 	readFisheryCatchTimeXML(bm, inputDoc->children);
 	readFisheryScenarioFlags(bm, inputDoc->children);
+	readGeneralVesselCharateristics(bm, inputDoc->children);
 
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */
