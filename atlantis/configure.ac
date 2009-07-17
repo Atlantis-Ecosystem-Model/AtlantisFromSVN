@@ -134,8 +134,10 @@ AC_CONFIG_FILES([Makefile
                  ateconomic/Makefile
                  atlantisUtil/Makefile
                  atlantismain/Makefile
+                 atlantismain/atlantis.pc
                  atlink/Makefile
                  atmanage/Makefile
                  atphysics/Makefile
-                 sjwlib/Makefile])
+                 sjwlib/Makefile
+                 sjwlib/libsjwlib.pc])
 AC_OUTPUT
