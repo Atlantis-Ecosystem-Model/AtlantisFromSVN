@@ -15,6 +15,8 @@
  Changes:
 
 
+
+
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -997,7 +999,7 @@ void FisheryHabitat(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 
 
 	//TODO possibly should be in management */
-	createHarvestParamXML(bm, fp, groupingNode, maxFCdepth_id, "SweptAreaChangeFlag", "_maxdepth$", "Maximum seafloor depths fishery will act over (so if won't fish deeper than 1500m put 1500 here)", "m", FLOAT, "1 - 1805");
+	createHarvestParamXML(bm, fp, groupingNode, maxFCdepth_id, "MaxSeaFloorDepth", "_maxdepth$", "Maximum seafloor depths fishery will act over (so if won't fish deeper than 1500m put 1500 here)", "m", FLOAT, "1 - 1805");
 
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Habitat_Patchiness", "Habitat patchiness parameters for fishing", "", "");
 	createNode(fp, childGroupingNode, "k_pattern", "", "", FLOAT, "0.0");
@@ -1021,7 +1023,6 @@ void FisheryHabitat(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 void FisheryTimeValues(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Fishery_Times", "Fisheries time values", "", "");
-
 
 	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, imposecatchstart_id, "GroupFisheryStartDay", "^imposecatchstart_", "Catch time series start dates (day from run start)", "", INTEGER);
 	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, imposecatchend_id, "GroupFisheryEndDay", "^imposecatchend_", "Catch time series end dates (day from run start)", "", INTEGER);
