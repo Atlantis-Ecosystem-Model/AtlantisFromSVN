@@ -28,8 +28,8 @@ libsjwlib_adir=$(includedir)/sjwlib
 
 libsjwlib_a_SOURCES = $(h_sources) $(c_sources)
     
-#library_includedir=$(includedir)/$(GENERIC_LIBRARY_NAME)
-library_includedir=$(includedir)/
+library_includedir=$(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NAME)
+#library_includedir=$(includedir)/
 library_include_HEADERS = $(h_sources)
 
 # overide the -O2 flag

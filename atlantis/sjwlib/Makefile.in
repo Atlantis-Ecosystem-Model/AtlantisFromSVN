@@ -222,9 +222,8 @@ c_sources = cfft.c colourtable.c contour.c datafile.c decay.c dfcoords.c \
 lib_LIBRARIES = libsjwlib.a
 libsjwlib_adir = $(includedir)/sjwlib
 libsjwlib_a_SOURCES = $(h_sources) $(c_sources)
-
-#library_includedir=$(includedir)/$(GENERIC_LIBRARY_NAME)
-library_includedir = $(includedir)/
+library_includedir = $(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NAME)
+#library_includedir=$(includedir)/
 library_include_HEADERS = $(h_sources)
 all: all-am
 
@@ -239,9 +238,9 @@ $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am $(top_srcdir)/PreRules.am $(am__co
 	      exit 1;; \
 	  esac; \
 	done; \
-	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu  sjwlib/Makefile'; \
+	echo ' cd $(top_srcdir) && $(AUTOMAKE) --foreign  sjwlib/Makefile'; \
 	cd $(top_srcdir) && \
-	  $(AUTOMAKE) --gnu  sjwlib/Makefile
+	  $(AUTOMAKE) --foreign  sjwlib/Makefile
 .PRECIOUS: Makefile
 Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	@case '$?' in \
