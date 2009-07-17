@@ -2,7 +2,7 @@
 # Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.61)
-AC_INIT(Atlantis, 1.0, bec.gorton@csiro.au)
+AC_INIT(Atlantis, 2.0, bec.gorton@csiro.au)
 
 AC_CONFIG_SRCDIR([atlantismain/include/atlantisboxmodel.h])
 AC_CONFIG_HEADER([config.h])
@@ -15,14 +15,14 @@ dnl -----------------------------------------------
 GENERIC_LIBRARY_NAME=atlantis
 
 #release versioning
-GENERIC_MAJOR_VERSION=1
+GENERIC_MAJOR_VERSION=2
 GENERIC_MINOR_VERSION=0
 GENERIC_MICRO_VERSION=0
 
 
 
 #API version (often = GENERIC_MAJOR_VERSION.GENERIC_MINOR_VERSION)
-GENERIC_API_VERSION=1.0
+GENERIC_API_VERSION=2.0
 AC_SUBST(GENERIC_API_VERSION)
 
 
