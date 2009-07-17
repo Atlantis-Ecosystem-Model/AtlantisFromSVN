@@ -848,17 +848,17 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         return;
     }
 
-	at_readParams
-		(
-			bm,
-			infile,
-			numFirstPassParams,
-			numFirstPassParams + numSecondPassParams,
-			ManageParamStructArray,
-			&manageArrayStrings,
-			&manageArrayHashSize,
-			"atManageSetup"
-			);
+//	at_readParams
+//		(
+//			bm,
+//			infile,
+//			numFirstPassParams,
+//			numFirstPassParams + numSecondPassParams,
+//			ManageParamStructArray,
+//			&manageArrayStrings,
+//			&manageArrayHashSize,
+//			"atManageSetup"
+//			);
 
 
     fclose ( infile );
@@ -1728,12 +1728,12 @@ void getCatchIndex ( MSEBoxModel *bm )
 void managePreLoadArrayAllocation ( MSEBoxModel *bm )
 {
     int nimpactsp = bm->K_num_impacted_sp;
-    int ncells = bm->nbox;
+   // int ncells = bm->nbox;
     int nfleets = bm->K_num_fisheries;
 
 
     mEff = AllocInit2DArrayDouble ( 4, nfleets, 0.0 );
-    k_cover = AllocInit2DArrayDouble ( ncells, nfleets, 0.0 );
+    //k_cover = AllocInit2DArrayDouble ( ncells, nfleets, 0.0 );
     origEffort_vdistrib = AllocInit2DArrayDouble ( nfleets, bm->wcnz, 0.0 );
     gear_conflict = AllocInit2DArrayDouble ( nfleets, nfleets, 0.0 );
     bm->BiTAC_sp = AllocInit4DArrayDouble ( 2, bm->K_num_impacted_sp, totalreg_id+1, 6, 0.0 );
@@ -2106,7 +2106,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 {
     int index;
     FILE	*infile;
-    FPTYPE  numsechr = 3600.0;		/* number of seconds in a hour */
+   // FPTYPE  numsechr = 3600.0;		/* number of seconds in a hour */
     int  counter;					/* spare counter for use when reading in arrays */
     int  i, do_fish_prm,  nf, change2oneQ, change2oneF, change2oneD;
     int  nreg = bm->K_num_reg;
@@ -2124,25 +2124,25 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 
     /* Note: time dependent parameters adjusted from /d to /s */
 
-	manage_setUpTagStruct();
-
-	/* Read the rest of the input parameters */
-	at_readParams
-		(
-			bm,
-			infile,
-			0,
-			numFirstPassParams,
-			ManageParamStructArray,
-			&manageArrayStrings,
-			&manageArrayHashSize,
-			"atManageSetup"
-			);
-
-	for(index = 0; index < NUM_TAGS; index++)
-	{
-		manage_readGroupParams(bm, infile, index);
-	}
+//	manage_setUpTagStruct();
+//
+//	/* Read the rest of the input parameters */
+//	at_readParams
+//		(
+//			bm,
+//			infile,
+//			0,
+//			numFirstPassParams,
+//			ManageParamStructArray,
+//			&manageArrayStrings,
+//			&manageArrayHashSize,
+//			"atManageSetup"
+//			);
+//
+//	for(index = 0; index < NUM_TAGS; index++)
+//	{
+//		manage_readGroupParams(bm, infile, index);
+//	}
 
     /* Flags and switches */
     /* Those determining set-up and recording */
@@ -2274,12 +2274,12 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     /** Fisheries parameters **/
     /* Reduction in effectiveness of gear due to mismatch in watercolumn of
     gear and vertebrates */
-    k_mismatch = readFCValue ( bm->ecotest, infile, no_checking, "k_mismatch" );
+   // k_mismatch = readFCValue ( bm->ecotest, infile, no_checking, "k_mismatch" );
 
     /* Vessel characteristics */
-    bm->Speed_boat = readFCValue ( bm->ecotest, infile, no_checking, "Speed_boat" ) /numsechr;
-    bm->Speed_recboat = readFCValue ( bm->ecotest, infile, no_checking, "Speed_recboat" ) /numsechr;
-    bm->KDEP_fishery = readFCValue ( bm->ecotest, infile, no_checking, "KDEP_fishery" );
+//    bm->Speed_boat = readFCValue ( bm->ecotest, infile, no_checking, "Speed_boat" ) /numsechr;
+//    bm->Speed_recboat = readFCValue ( bm->ecotest, infile, no_checking, "Speed_recboat" ) /numsechr;
+//    bm->KDEP_fishery = readFCValue ( bm->ecotest, infile, no_checking, "KDEP_fishery" );
 
     /* Depth restrictions */
     bm->highgrade_thresh = readFCValue ( bm->ecotest, infile, no_checking, "highgrade_thresh" );
@@ -2289,8 +2289,8 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->salethresh = readFCValue ( bm->ecotest, infile, no_checking, "salethresh" );
 
     /* Habitat patchiness parameters for trawl mortality */
-    k_pattern = readFCValue ( bm->ecotest, infile, no_checking, "k_pattern" );
-    k_patches = readFCValue ( bm->ecotest, infile, no_checking, "k_patches" );
+   // k_pattern = readFCValue ( bm->ecotest, infile, no_checking, "k_pattern" );
+   // k_patches = readFCValue ( bm->ecotest, infile, no_checking, "k_patches" );
 
     bm->invert_incidmort = readFCValue ( bm->ecotest, infile, no_checking, "invert_incidmort" );
 
@@ -2497,7 +2497,7 @@ void freeFishery ( MSEBoxModel *bm )
     free2d ( FC_hdistrib );
     free3d ( FFCDR );
     free2d ( gear_conflict );
-    free2d ( k_cover );
+    //free2d ( k_cover );
     free2d ( mEff );
     free1d ( oldFishEndDay );
     free3d ( p_fishi );

@@ -40,6 +40,9 @@
  *				Changed references to fisheryPrmStrings with bm->fisheryParamNAME. This means these
  *				names can be refenced from the XML code.
  *
+ *				17-09-2009 Bec Gorton
+ *				Started moving the harvest parameters out of the management code that allocates and frees arrays.
+ *
  */
 
 
@@ -81,7 +84,7 @@ extern int it_count, waterboundary;
 Model  Parameters
 */
 
-FPTYPE k_mismatch, k_pattern, k_patches, k_proprecfish;
+FPTYPE k_proprecfish;
 
 extern FPTYPE k_wetdry, X_CN;
 

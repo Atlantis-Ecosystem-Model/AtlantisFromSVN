@@ -61,8 +61,7 @@ libatmanage_a_AR = $(AR) $(ARFLAGS)
 libatmanage_a_LIBADD =
 am_libatmanage_a_OBJECTS = atannualmanage.$(OBJEXT) atmanage.$(OBJEXT) \
 	atmanagesetup.$(OBJEXT) athmindx.$(OBJEXT) atmpats.$(OBJEXT) \
-	atmanageio.$(OBJEXT) atmanageParamIO.$(OBJEXT) \
-	atmanageIOCheck.$(OBJEXT) outputManageArrays.$(OBJEXT) \
+	atmanageio.$(OBJEXT) outputManageArrays.$(OBJEXT) \
 	atManageModule.$(OBJEXT)
 libatmanage_a_OBJECTS = $(am_libatmanage_a_OBJECTS)
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I$(top_builddir)
@@ -187,8 +186,7 @@ AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatmanage.a
 libatmanage_adir = $(includedir)/atmanage
 libatmanage_a_SOURCES = atannualmanage.c atmanage.c \
-	atmanagesetup.c athmindx.c atmpats.c atmanageio.c atmanageParamIO.c \
-	atmanageIOCheck.c outputManageArrays.c atManageModule.c \
+	atmanagesetup.c athmindx.c atmpats.c atmanageio.c outputManageArrays.c atManageModule.c \
     atmanage.h atManageModule.h atmanageParamIO.h atmanagesetup.h atmpasetup.h
 
 all: all-am
@@ -204,9 +202,9 @@ $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am $(top_srcdir)/PreRules.am $(am__co
 	      exit 1;; \
 	  esac; \
 	done; \
-	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu  atmanage/Makefile'; \
+	echo ' cd $(top_srcdir) && $(AUTOMAKE) --foreign  atmanage/Makefile'; \
 	cd $(top_srcdir) && \
-	  $(AUTOMAKE) --gnu  atmanage/Makefile
+	  $(AUTOMAKE) --foreign  atmanage/Makefile
 .PRECIOUS: Makefile
 Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	@case '$?' in \
@@ -268,8 +266,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atannualmanage.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/athmindx.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmanage.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmanageIOCheck.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmanageParamIO.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmanageio.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmanagesetup.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmpats.Po@am__quote@

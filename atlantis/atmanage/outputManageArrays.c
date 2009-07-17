@@ -117,7 +117,7 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 		output3DArray(fp, EFFORTchange, 4, Effort_max_num_changes, nfleets, "EFFORTchange");
 
 		//k_cover = (FPTYPE **)alloc2d(ncells, nfleets);
-		output2DArray(fp, k_cover, ncells, nfleets, "k_cover");
+		//output2DArray(fp, k_cover, ncells, nfleets, "k_cover");
 
 		//FFCDR = (FPTYPE ***)alloc3d(ncohorts, nfleets, nimpactsp);
 		output3DArray(fp, FFCDR, ncohorts, nfleets, nimpactsp, "FFCDR");
