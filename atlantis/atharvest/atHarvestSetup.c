@@ -18,11 +18,13 @@
 void setupFisheryPrmStrings(MSEBoxModel *bm);
 
 
+
 void initHarvest(MSEBoxModel *bm, FILE *llogfp){
 
 	char convertedXMLFileName[50];
 
 	setupFisheryPrmStrings(bm);
+	allocateHarvestStruct(bm);
 
 	if ( !bm->flag_fisheries_on ){
 		return;

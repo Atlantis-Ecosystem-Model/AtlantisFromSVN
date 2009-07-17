@@ -767,7 +767,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				fishery_dempel = (int)(bm->FISHERYprms[nf][flagdempelfishery_id]);
 				sp_dempel = (int)(FunctGroupArray[sp].speciesParams[flagdem_id]);
 	 			if((sp_dempel != fishery_dempel) && (access_thru_wc < 1))
-					q_pos_scale = k_mismatch;
+					q_pos_scale = bm->atHarvestModule->k_mismatch;
 				else
 					q_pos_scale = 1.0;
 				FCpressure = FCpressure * q_pos_scale;
@@ -775,7 +775,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				/**/
 				if(do_debug && bm->newweek){
 					fprintf(llogfp,"%s by %s in %d FCpressure: %e, fishery_dempel: %d, access_thru_wc: %d, k_mismatch: %e, q_pos_scale: %e\n",
-						bm->spNAME[sp], bm->fisheryNAME[nf], bm->current_box, FCpressure, fishery_dempel, access_thru_wc, k_mismatch, q_pos_scale);
+						bm->spNAME[sp], bm->fisheryNAME[nf], bm->current_box, FCpressure, fishery_dempel, access_thru_wc, bm->atHarvestModule->k_mismatch, q_pos_scale);
 				}
 				/**/
 
@@ -799,10 +799,10 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 						k_patches = total number of patches per box. Currently assumed to = 2
 						   (fished and not fished)
 						pop_prop = proportion untouched by fishing (i.e. 1 - availability) */
-					k_patchcover = k_cover[nf][bm->current_box] / (p_fished + small_num);
-					pop_prop = p_fished * exp(-k_patchcover * log(1.0 + q * k_pattern)
-						/ (k_pattern + small_num)) + 1.0 - p_fished;
-					FCpressure = FCpressure * (1.0 - min(1.0, pow(pop_prop, k_patches)));
+					k_patchcover = bm->atHarvestModule->k_cover[nf][bm->current_box] / (p_fished + small_num);
+					pop_prop = p_fished * exp(-k_patchcover * log(1.0 + q * bm->atHarvestModule->k_pattern)
+						/ (bm->atHarvestModule->k_pattern + small_num)) + 1.0 - p_fished;
+					FCpressure = FCpressure * (1.0 - min(1.0, pow(pop_prop, bm->atHarvestModule->k_patches)));
 					break;
 				default:
 					quit("No such habitat patchiness algorithm defined (%d) - value must be between 0 and 1 currently\n", flagsphabitat);
@@ -813,7 +813,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				/**/
 				if(do_debug && bm->newweek){
 					fprintf(llogfp,"%s by %s in %d FCpressure: %e, fishery_dempel: %d, access_thru_wc: %d, k_mismatch: %e, q_pos_scale: %e\n",
-						bm->spNAME[sp], bm->fisheryNAME[nf], bm->current_box, FCpressure, fishery_dempel, access_thru_wc, k_mismatch, q_pos_scale);
+						bm->spNAME[sp], bm->fisheryNAME[nf], bm->current_box, FCpressure, fishery_dempel, access_thru_wc, bm->atHarvestModule->k_mismatch, q_pos_scale);
 				}
 				/**/
 

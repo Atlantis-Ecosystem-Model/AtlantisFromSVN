@@ -13,15 +13,20 @@
 #include <sjwlib.h>
 #include "atHarvest.h"
 
-void allocateManageStruct(MSEBoxModel *bm){
+void allocateHarvestStruct(MSEBoxModel *bm){
 
-	bm->atHarvestModule = (atHavestStructure *)malloc(sizeof(atHarvestStructure));
+	bm->atHarvestModule = (atHarvestStructure *)malloc(sizeof(atHarvestStructure));
 
 	bm->atHarvestModule->anncatchfp = NULL;
 	bm->atHarvestModule->annreccatchfp = NULL;
 	bm->atHarvestModule->anncpffp = NULL;
 	bm->atHarvestModule->anndiscardfp = NULL;
 	bm->atHarvestModule->anneffortfp = NULL;
+
+	/* Allocate the arrays*/
+
+	bm->atHarvestModule->k_cover = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0 );
+
 }
 
 void closeHarvestFile(FILE *fp){
@@ -36,6 +41,10 @@ void freeHarvestStruct(MSEBoxModel *bm){
 	closeHarvestFile(bm->atHarvestModule->anncpffp);
 	closeHarvestFile(bm->atHarvestModule->anndiscardfp);
 	closeHarvestFile(bm->atHarvestModule->anneffortfp);
+
+	/* Free the arrays */
+
+	free2d ( bm->atHarvestModule->k_cover );
 
 	free(bm->atHarvestModule);
 }

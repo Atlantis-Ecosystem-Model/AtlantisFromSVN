@@ -62,7 +62,8 @@ libatharvest_a_LIBADD =
 am_libatharvest_a_OBJECTS = atAnnualHarvest.$(OBJEXT) \
 	atHarvest.$(OBJEXT) atHarvestIndex.$(OBJEXT) \
 	atHarvestIO.$(OBJEXT) atFisheriesTS.$(OBJEXT) \
-	atHarvestSetup.$(OBJEXT) atHarvestParamIO.$(OBJEXT)
+	atHarvestSetup.$(OBJEXT) atHarvestParamIO.$(OBJEXT) \
+	atHarvestModule.$(OBJEXT)
 libatharvest_a_OBJECTS = $(am_libatharvest_a_OBJECTS)
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
@@ -188,7 +189,7 @@ AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatharvest.a
 libatharvest_adir = $(includedir)/atharvest
 libatharvest_a_SOURCES = atAnnualHarvest.c atHarvest.c atHarvestIndex.c atHarvestIO.c atFisheriesTS.c \
-	atHarvest.h atHarvestLib.h atHarvestSetup.c atHarvestParamIO.c
+	atHarvest.h atHarvestLib.h atHarvestSetup.c atHarvestParamIO.c atHarvestModule.c
 
 all: all-am
 
@@ -203,9 +204,9 @@ $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am $(top_srcdir)/PreRules.am $(am__co
 	      exit 1;; \
 	  esac; \
 	done; \
-	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu  atharvest/Makefile'; \
+	echo ' cd $(top_srcdir) && $(AUTOMAKE) --foreign  atharvest/Makefile'; \
 	cd $(top_srcdir) && \
-	  $(AUTOMAKE) --gnu  atharvest/Makefile
+	  $(AUTOMAKE) --foreign  atharvest/Makefile
 .PRECIOUS: Makefile
 Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	@case '$?' in \
@@ -268,6 +269,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvest.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestIO.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestIndex.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestModule.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestParamIO.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestSetup.Po@am__quote@
 

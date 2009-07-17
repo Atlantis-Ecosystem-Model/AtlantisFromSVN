@@ -5,7 +5,7 @@ lib_LIBRARIES=libatharvest.a
 libatharvest_adir=$(includedir)/atharvest
 
 libatharvest_a_SOURCES = atAnnualHarvest.c atHarvest.c atHarvestIndex.c atHarvestIO.c atFisheriesTS.c \
-	atHarvest.h atHarvestLib.h atHarvestSetup.c atHarvestParamIO.c
+	atHarvest.h atHarvestLib.h atHarvestSetup.c atHarvestParamIO.c atHarvestModule.c
     
 #libatharvest_a_HEADERS= atHarvest.h atHarvestLib.h 
 

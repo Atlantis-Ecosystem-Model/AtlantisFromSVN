@@ -20,6 +20,16 @@ typedef struct {
 	FILE *anndiscardfp;
 	FILE *anneffortfp;
 
+	/* Arrays */
+
+	FPTYPE **k_cover;
+
+
+	FPTYPE k_pattern;
+	FPTYPE k_patches;
+	FPTYPE k_mismatch;
+
+
 }atHarvestStructure;
 
 

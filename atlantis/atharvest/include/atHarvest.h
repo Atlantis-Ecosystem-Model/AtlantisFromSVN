@@ -27,7 +27,7 @@ Modelling variables for control of processes within the model
 
 extern int **catchind, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-extern FPTYPE ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, ****TACchange,
+extern FPTYPE ***FFCDR, ***p_fishi, ***Effort_vdistrib, **CatchSum, ****TACchange,
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***MPAchange, ***SWEPTchange, **FC_hdistrib, **effort_scale,
 	***selectivity, ***Effort_hdistrib,***CAPchange,**origEffort_vdistrib;
@@ -43,7 +43,7 @@ extern FPTYPE k_wetdry, X_CN;
 
 /* From atmanage.h */
 extern int tsCatchwarned, tsDiscardwarned, first_data_done;
-extern FPTYPE k_mismatch, k_pattern, k_patches, k_proprecfish, KDEP_fishery;
+extern FPTYPE  k_proprecfish, KDEP_fishery;
 
 extern int
 	Tot_Effort_FC1_i,
@@ -82,3 +82,4 @@ extern int
 
 
 void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp);
+void allocateHarvestStruct(MSEBoxModel *bm);
