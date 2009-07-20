@@ -155,10 +155,10 @@ void setUpEntryNames(MSEBoxModel *bm)
 void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 {
 	char   economicsfile[120];
-	double this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0;
+	double this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0, loadDetFC = 0;
 	double divnumhr = 1.0 / 24.0;
 	int i = 0, b = 0, nf = 0, ns = 0, porti = 0, home_port = 0, mth = 0, sp = 0, spp_id = 0, quitcheck = 0, in_quota = 0,
-		trade_sp = 0;
+		trade_sp = 0, flagspdiscard = 0, chrt = 0;
 	int maxmonth = 12;
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
 	char convertedFileName[50];
@@ -302,6 +302,37 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				bm->QuotaAlloc[i][ns][sp][boatcatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (7.0 / 30.0);
 				bm->QuotaAlloc[i][ns][sp][cummonthcatch_id] = bm->BlackBook[i][ns][sp][0][hist_id];
 
+				/* Get expected discards */
+				if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){
+					flagspdiscard = (int)(bm->SP_FISHERYprms[sp][i][flagdiscard_id]);
+					chrt = (int)(bm->SP_prms[sp][age_mat_id]);
+					switch(flagspdiscard){
+					case fixed_discard:	/* Fixed proportion discarded */
+						loadDetFC = bm->SP_FISHERYprms[sp][i][FFCDR_id];
+						break;
+					case fixedage_discard: /* Fixed proportion per cohort discarded */
+						loadDetFC = bm->FFCDR[sp][i][chrt];
+						break;
+					case size_discard:	/* Size based */
+					case impose_discard: /* Read from time series */
+					case depend_discard: /* Dependent on catch of other groups */
+						/* Not coded as yet */
+						quit("No code for having bycatch taxation and this form of dicsarding (size-based, imposed or density dependent) - change flagdiscard or recode\n");
+						break;
+					}
+					bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (1 - loadDetFC) * bm->SP_prms[sp][spconcern_id];
+					for(mth=0; mth<12; mth++){
+						/* Set initial BlackBook bycatch values for the starting year */
+						bm->BlackBook[i][ns][sp][mth][bycatch_id] = bm->BlackBook[i][ns][sp][mth][hist_id] * (1 - loadDetFC) * bm->SP_prms[sp][spconcern_id];
+
+						for(b=0; b<bm->nbox; b++){
+							bm->SpatialDisPUE[i][ns][mth][b] = bm->SpatialCPUE[i][ns][mth][b] * (1 - loadDetFC) * bm->SP_prms[sp][spconcern_id];
+						}
+					}
+
+				} else
+					bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = 0;
+
 				//printf("bm->QuotaAlloc[%d][%d][%d][cummonthcatch_id] = %e\n", i, ns, sp, bm->QuotaAlloc[i][ns][sp][cummonthcatch_id]);
 				this_catch += bm->QuotaAlloc[i][ns][sp][boatcatch_id];
 			}
@@ -315,14 +346,14 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 
-	/*Spatial CPUE */
-	for(i=0; i<bm->nbox; i++){
-		/* Convert from pounds if necessary */
-		if(flaglbs){
+	/* Spatial CPUE and DisPUE - correct units (form pounds) for our American collegues */
+	if(flaglbs){
+		for(i=0; i<bm->nbox; i++){
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				for(ns=0; ns<bm->K_num_subfleet; ns++){
 					for(mth=0; mth<12; mth++){
-						bm->SpatialCPUE[b][ns][mth][i] /= 2.2;
+						bm->SpatialCPUE[nf][ns][mth][i] /= 2.2;
+						bm->SpatialDisPUE[nf][ns][mth][i] /= 2.2;
 					}
 				}
 			}
@@ -507,6 +538,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				/* Now normalise historical spatial effort to make it relative */
 				for(i=0; i<bm->nbox; i++){
 					bm->SpatialBlackBook[nf][ns][mth][i][hist_id] /= (bm->EffortSchedule[nf][ns][mth][hist_id] + small_num);
+					bm->SpatialBlackBook[nf][ns][mth][i][updated_id] = bm->SpatialBlackBook[nf][ns][mth][i][hist_id];
 				}
 			}
 		}
@@ -637,6 +669,7 @@ void setEconIndxNameID(MSEBoxModel *bm)
 	sprintf(bm->econindxNAME[avgboatsze_id], "%s", "AvgBoatSize");
 	sprintf(bm->econindxNAME[overallrent_id], "%s", "TotalRent");
 	sprintf(bm->econindxNAME[GrossVal_id], "%s", "GrossValue");
+	sprintf(bm->econindxNAME[GrossTax_id], "%s", "GrossTax");
 	sprintf(bm->econindxNAME[SubfleetCash_id], "%s", "CashPerSubfleet");
 	sprintf(bm->econindxNAME[LeaseVal_id], "%s", "LeaseValue");
 	sprintf(bm->econindxNAME[InvestReturn_id], "%s", "InvestReturn");
@@ -663,6 +696,7 @@ void setEconIndxNameID(MSEBoxModel *bm)
 	sprintf(bm->SUBFLEETeconindxNAME[res_cost_ind_id], "%s", "ResCost");
 	sprintf(bm->SUBFLEETeconindxNAME[discards_ind_id], "%s", "DiscrdInd");
 	sprintf(bm->SUBFLEETeconindxNAME[gvp_ind_id], "%s", "GVPInd");
+	sprintf(bm->SUBFLEETeconindxNAME[tax_ind_id], "%s", "TaxInd");
 	sprintf(bm->SUBFLEETeconindxNAME[rev_land_ind_id], "%s", "RevLandInd");
 	sprintf(bm->SUBFLEETeconindxNAME[rev_effort_ind_id], "%s", "RevEffortInd");
 	sprintf(bm->SUBFLEETeconindxNAME[revenue_ind_id], "%s", "RevenueInd");
@@ -832,7 +866,7 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 					bm->MargRent[nf][ns][sp][i] = 0;
 					bm->MargProfit[nf][ns][sp][i] = 0;
 					bm->MonthAlloc[nf][ns][sp][i] = 0;
-					for(j=0; j<3; j++){
+					for(j=0; j<4; j++){
 						bm->BlackBook[nf][ns][sp][i][j] = 0;
 					}
 				}
@@ -1213,6 +1247,12 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->prop_switch = readEconValue(bm->ecotest, infile, proportion_check, "prop_switch");
 	bm->prop_supp = readEconValue(bm->ecotest, infile, proportion_check, "prop_supp");
 	bm->prop_boatbound = readEconValue(bm->ecotest, infile, proportion_check, "prop_boatbound");
+
+	/* Bycatch incentive flags */
+	bm->UsingEffortIncentive = (int) readEconValue(bm->ecotest, infile, binary_check, "UsingEffortIncentive");
+	bm->BycatchCountDiscards = (int) readEconValue(bm->ecotest, infile, binary_check, "BycatchCountDiscards");
+	bm->TemporalBycatchAvoid = (int) readEconValue(bm->ecotest, infile, binary_check, "TemporalBycatchAvoid");
+	bm->SpatialBycatchAvoid = (int) readEconValue(bm->ecotest, infile, binary_check, "SpatialBycatchAvoid");
 
 	setUpEconTagStruct(bm);
 
@@ -1621,6 +1661,7 @@ void economicPreLoadArrayAllocation(MSEBoxModel *bm)
 	bm->QuotaAlloc = AllocInit4DArrayDouble(K_num_sp_econ_prms, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SpatialBlackBook = AllocInit5DArrayDouble(3, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SpatialCPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->SpatialDisPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SUBFISHERYtarget = (int ***)AllocInit3DArrayDouble(bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SUBFLEET_ECONprms = AllocInit3DArrayDouble(K_sub_fleet_params, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->Trades = AllocInit2DArrayInt(bm->K_num_fished_sp, 12, 0);

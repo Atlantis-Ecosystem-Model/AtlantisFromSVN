@@ -129,7 +129,7 @@ Light							IRR	W m-2
  *	Light falls off exponentially with depth.
  *	The light attenuation coefficient Kd is given by:
  *
- *	Kd = k_w + k_P * (PL + PS) + k_DON * DON + k_DL * (DL + DR) + k_IS
+ *	Kd = k_w + k_sed * SED + k_P * (PL + PS) + k_DON * DON + k_DL * (DL + DR) + k_IS
  *
  *	In any given cell, with an upper light intensity Itop, and thickness dz,
  *	the bottom light intensity is:
@@ -456,7 +456,12 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 			T_scale = 1.0;
 		}
 
-
+		/* If appropriate use a regression to define the seasonal signal 
+		   Note that would normally convert degrees to radians as 2pi/360, but as got 365 days
+		   in a revolution (one turn through the calendar) then divide by 365 instead. Also offset
+		   the peak value by 31 days as don't peak summer heat in the water column until after mid summer
+		   (so in February not January).
+		*/
 		if (bm->flagseason && bm->flagmodeltemp > 0){
 			if(!bm->flaghemisphere) // Southern hemisphere
 				surfH2Otemp = (bm->temp_amplitude*cos(2.0*3.1415926*(dayt-31.0)/365.0) + basetemp) * T_scale;

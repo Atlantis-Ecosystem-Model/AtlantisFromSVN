@@ -104,6 +104,7 @@ void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
 	for(k=0; k<bm->K_num_impacted_sp; k++){
 		for(n=0; n<bm->K_num_fisheries; n++){
 			bm->CumDiscards[k][n][ij] += bm->Discards[ij][k][n];
+			bm->TotCumDiscards[k][n] += bm->Discards[ij][k][n];
 			bm->Discards[ij][k][n] = 0.0;
 		}
 		for(n=0; n<bm->nbox; n++){
@@ -1172,12 +1173,12 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id] * discard_scale3;
 				break;
 			case fixedage_discard: /* Fixed proportion per cohort discarded */
-				loadDetFC = FFCDR[spcat][nf][chrt] * discard_scale3;
+				loadDetFC = bm->FFCDR[spcat][nf][chrt] * discard_scale3;
 
 				/**/
 				if(do_debug_dis){
 					fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with FFCDR[%d]: %e, discard_scale: %e)\n",
-						bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], loadDetFC, spcat, FFCDR[spcat][nf][chrt], discard_scale3);
+						bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], loadDetFC, spcat, bm->FFCDR[spcat][nf][chrt], discard_scale3);
 				}
 				/**/
 

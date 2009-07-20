@@ -101,6 +101,9 @@
 			6/12/2008 Beth Fulton
 				Added tEnd_id and tStart_id so can have start and end date for dynamic fisheries
 
+			16/6/2009 Beth Fulton
+				Replaced SP_of_Concern[sp] with bm->SP_prms[sp][spconcern_id]
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -273,7 +276,8 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
         bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_fishedtac_sp, 0.0 );
 		bm->inQuota = AllocInit2DArrayInt(bm->K_num_impacted_sp, nfleets, 0);
-        return;
+		bm->TotCumDiscards = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
+		return;
     }
 
     /* Initialise ID array */
@@ -476,7 +480,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     parameters exist) */
     for ( b=0; b<bm->K_num_impacted_sp; b++ )
     {
-        SP_of_Concerni[b] = ( int ) ( SP_of_Concernini[b] );
+        bm->SP_prms[sp][spconcern_id] = ( int ) ( SP_of_Concernini[b] );
     }
 
     maxdeep = bm->wcnz;
@@ -1806,7 +1810,8 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
     bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_fishedtac_sp, 0.0 );
     bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
     bm->TotCumBiCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
-
+	bm->TotCumDiscards = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
+    
 	BoxKeyMap = ( int ** ) i_alloc2d ( 2, ncells );
 
 	CAPchange = AllocInit3DArrayDouble ( 4, CAP_max_num_changes, nfleets, 0.0 );
@@ -1821,7 +1826,6 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
 	effort_scale = AllocInit2DArrayDouble( 4, nfleets, 0.0 );
 	Effort_vdistrib = AllocInit3DArrayDouble(nfleets, bm->wcnz, bm->nbox , 0.0);
 
-	FFCDR = AllocInit3DArrayDouble ( ncohorts, nfleets, nimpactsp, 0.0 );
 	flagdropeffort = AllocInit1DArrayInt(nfleets, 0);
     FC_hdistrib = AllocInit2DArrayDouble ( nfleets, ncells, 0.0 );
 
@@ -1844,8 +1848,7 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
 	scale_effort = AllocInit1DArrayDouble(nfleets, 0.0);
     SEASONAL = AllocInit2DArrayDouble(2, nfleets, 0.0 );
     SELchange = AllocInit3DArrayDouble ( 4, SEL_max_num_changes, nfleets, 0.0 );
-	 SP_of_Concerni = ( int * ) i_alloc1d ( nimpactsp );
-    SWEPTchange = AllocInit3DArrayDouble( 4, SWEPT_max_num_changes, nfleets, 0.0);
+	SWEPTchange = AllocInit3DArrayDouble( 4, SWEPT_max_num_changes, nfleets, 0.0);
 
     TACchange = AllocInit4DArrayDouble ( 3, TAC_max_num_changes, nfleets, nimpactsp, 0.0 );
 
@@ -1875,7 +1878,7 @@ void FreeFCParamArrays ( MSEBoxModel *bm )
 to species/time/cohort specific entries of larger arrays in the main setup code) */
 {
 
-    d_free1d ( SP_of_Concernini );
+    d_free1d ( SP_of_Concernini );  
     d_free1d ( RegSeasoni );
     d_free1d ( whichrefi );
 
@@ -2032,8 +2035,11 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(fisheryPrmStrings[selcurve_id], "%s", "_selcurve");
 	sprintf(fisheryPrmStrings[flagmanage_id], "%s", "_flagmanage");
 	sprintf(fisheryPrmStrings[flagTACpartipcate_id], "%s", "flagTACparticipate_");
-
+	sprintf(fisheryPrmStrings[flagDV_id], "%s", "_flagDV");
+	
 	sprintf(fisheryPrmStrings[flagcap_id], "%s", "_flagcap");
+	sprintf(fisheryPrmStrings[flagcap_peak_id], "%s", "_flagcap_peak");
+	sprintf(fisheryPrmStrings[flaguseall_id], "%s", "_flaguseall");
 	sprintf(fisheryPrmStrings[flagseasonal_id], "%s", "_flagseasonal");
 	sprintf(fisheryPrmStrings[flagmpa_id], "%s", "_flagmpa");
 	sprintf(fisheryPrmStrings[flagchangeSEL_id], "%s", "_changeSEL");
@@ -2072,6 +2078,7 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(fisheryPrmStrings[cap_id], "%s", "_cap");
 	sprintf(fisheryPrmStrings[seasonopen_id], "%s", "_seasonopen");
 	sprintf(fisheryPrmStrings[seasonclose_id], "%s", "_seasonclose");
+	sprintf(fisheryPrmStrings[mFCpeak_id], "%s", "_mFCpeak");
 
 	sprintf(fisheryPrmStrings[landallTAC_sp_id], "%s", "_landallTAC_sp");
 	sprintf(fisheryPrmStrings[max_num_sp_id], "%s", "_max_num_sp");
@@ -2079,6 +2086,7 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(fisheryPrmStrings[FC_restrict_id], "%s", "_FC_restrict");
 	sprintf(fisheryPrmStrings[FC_period_id], "%s", "_FC_period");
 	sprintf(fisheryPrmStrings[FC_period2_id], "%s", "_FC_period2");
+	sprintf(fisheryPrmStrings[deemedvalue_id], "%s", "_deemedvalue");
 
 	sprintf(fisheryPrmStrings[FC_restrict_endangered_id], "%s", "_FC_restrict_endangered");
 	sprintf(fisheryPrmStrings[FC_endanger_period_id], "%s", "_FC_endanger_period");
@@ -2161,7 +2169,11 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 			case SEL_num_changes_id:	//Selectivity curve changes
 			case P_num_changes_id:		//Fishing coverage changes
 			case SWEPT_num_changes_id:
-                //bm->FISHERYprms[midwcCEP_id][flageffortmodel_id] = readFCValue ( bm->ecotest, infile, integer_check, "midwcCEP_effortmodel" );
+            case flagcap_peak_id:		// Spatial effort caps being used
+			case flaguseall_id:			// Whether all species CPUE used in aggregate CPUE for directing effort model
+			case flagDV_id:				// Form of deemed values being used
+			case deemedvalue_id:		// Deemed values
+			    //bm->FISHERYprms[midwcCEP_id][flageffortmodel_id] = readFCValue ( bm->ecotest, infile, integer_check, "midwcCEP_effortmodel" );
                 sprintf ( str, "%s%s", fishStr, fisheryPrmStrings[paramID]);
                 checkValue = integer_check;
                 break;
@@ -2195,6 +2207,7 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 			case infringe_id:			//Spatial management
 			case FC_restrict_id:
 			case FC_restrict_endangered_id:
+			case mFCpeak_id:			// Magnitude of relative effort cap
 				sprintf ( str, "%s%s", fishStr, fisheryPrmStrings[paramID]);
                 checkValue = no_checking;
                 break;
@@ -2228,13 +2241,16 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
  */
 int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 {
-    int index;
+    int index, b;
     FILE	*infile;
     double  numsechr = 3600.0;		/* number of seconds in a hour */
     int  counter;					/* spare counter for use when reading in arrays */
     int  i, do_fish_prm,  nf, change2oneQ, change2oneF, change2oneD;
     int  nreg = bm->K_num_reg;
+	int ncells = bm->nbox;
 	int paramID;
+	int fisheryIndex;
+	char str[50];
 
     if ( ( infile = fopen ( filename, "rt" ) ) == NULL ){
         fprintf ( stderr, "Cannot open fisheries input file. \n" );
@@ -2301,6 +2317,8 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->flagchangepop = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagchangepop" ) );
 
     /** Fisheries flags **/
+	bm->DynDAS = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "dynDAS" ) );
+
 	for(paramID = 0; paramID < tot_fisheries_prms; paramID++){
 		if(strcmp(fisheryPrmStrings[paramID], "") != 0){
 			readFISHERYprmsData(bm, infile, paramID);
@@ -2816,6 +2834,22 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->tepcoefft = readFCValue ( bm->ecotest, infile, no_checking, "tepcoefft" );
     bm->sharkcoefft = readFCValue ( bm->ecotest, infile, no_checking, "sharkcoefft" );
 
+	/* Load fisheries specific effort penalties */
+	for(fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++)
+	{
+		double *values = 0;
+		sprintf(str, "EffortPenalty%s", getFisheryName(bm, fisheryIndex));
+		readkeyprm_darray_checked(infile, no_checking, str, &values, &ncells, bm->nbox);
+
+		printf("str = %s\n", str);
+		for(b=0; b<bm->nbox; b++){
+			bm->EffortPenalty[b][fisheryIndex] = values[b];
+		}
+		free(values);
+	}
+
+
+
     printf ( "****** done \n" );
 
     for ( nf=0; nf<bm->K_num_fisheries; nf++ ){
@@ -2904,7 +2938,6 @@ void freeFishery ( MSEBoxModel *bm )
     d_free3d ( EFFORTchange );
     i_free1d ( flagdropeffort );
     d_free2d ( FC_hdistrib );
-    d_free3d ( FFCDR );
     d_free2d ( gear_conflict );
     d_free2d ( k_cover );
     d_free2d ( mEff );
@@ -2918,7 +2951,6 @@ void freeFishery ( MSEBoxModel *bm )
     d_free2d ( SEASONAL );
     d_free3d ( SELchange );
     d_free3d ( selectivity );
-    i_free1d ( SP_of_Concerni );
     d_free3d ( SWEPTchange );
     d_free4d ( TACchange );
     i_free1d ( checkedbox );

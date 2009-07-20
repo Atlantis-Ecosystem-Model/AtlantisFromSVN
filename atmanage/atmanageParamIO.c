@@ -1433,15 +1433,15 @@ void FFCDRFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
         for ( i=0; i<bm->K_num_fisheries; i++ ){
             if ( K_num_invageclass < bm->K_num_cohorts ){
                 for ( b=0; b<K_num_invageclass; b++ ){
-                    FFCDR[speciesIndex][i][b] = values[b];
+                    bm->FFCDR[speciesIndex][i][b] = values[b];
                 }
                 for ( b=K_num_invageclass; b<bm->K_num_cohorts; b++ ){
-                    FFCDR[speciesIndex][i][b] = 1.0;
+                    bm->FFCDR[speciesIndex][i][b] = 1.0;
                 }
             }
             else{
                 for ( b=0; b<bm->K_num_cohorts; b++ ){
-                    FFCDR[speciesIndex][i][b] = values[b];
+                    bm->FFCDR[speciesIndex][i][b] = values[b];
                 }
             }
         }
@@ -1451,12 +1451,12 @@ void FFCDRFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
             for ( b=0; b<counter; b++ ){
                 if ( FC_case[speciesIndex][i] ){
                     if ( isB == TRUE ){
-                        FFCDR[speciesIndex][i][b] = values[b];
+                        bm->FFCDR[speciesIndex][i][b] = values[b];
                     }
                 }
                 else{
                     if ( isB == FALSE ){
-                        FFCDR[speciesIndex][i][b] = values[b];
+                        bm->FFCDR[speciesIndex][i][b] = values[b];
                     }
                 }
             }

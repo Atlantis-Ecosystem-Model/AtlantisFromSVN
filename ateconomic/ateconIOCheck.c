@@ -240,6 +240,34 @@ hash *addSalePriceChecks(MSEBoxModel *bm)
 }
 
 /*
+	*FPStax = "FPStax",
+*/
+hash *addtaxChecks(MSEBoxModel *bm)
+{
+	int speciesIndex;
+	char str[50];
+	hash *hash_fp;
+
+	econArrayHashSize = bm->K_num_vert_sp + 16;
+	hash_fp = at_initHashTable(&econArrayHashIndex, econArrayHashSize, &econArrayStrings);
+
+	// bm->K_num_vert_s + 11
+
+	for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++){
+		sprintf(str, "%stax", bm->spNAME[speciesIndex]);
+		at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
+	}
+
+	for(speciesIndex = CEPguild_id; speciesIndex <= ZGguild_id; speciesIndex++){
+		sprintf(str, "%stax", bm->spNAME[speciesIndex]);
+		at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
+	}
+
+	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addTaxChecks");
+	return hash_fp;
+}
+
+/*
 	*midwcCEP_flageconind = "midwcCEP_flageconind",
 */
 hash *addEconIndCheck(MSEBoxModel *bm)
