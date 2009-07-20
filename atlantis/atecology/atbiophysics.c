@@ -22,6 +22,12 @@
 				phytoplankton in the same order as the 'new' code so that floating point adding
 				issues are not obvious.
 
+				20-07-2009 Bec Gorton
+				Fixed a bug in the LightProcess code. This was missing the line:
+					Y1 = (double*) pBox->sm.tr[pBox->sm.topk];
+				to set the Y1 value to point to teh top of the sediment layer.
+				Thus the light value at the last water column (0) was being over written.
+
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -184,7 +190,7 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 
 	lightsurf = lighttop;
 
-/* Calculate thickness and light intensity on surfaces of water column cells */
+	/* Calculate thickness and light intensity on surfaces of water column cells */
 	/* Loop for all water column cells */
 	for (ij=numwclayer-1; ij>-1; ij--)  	{
 	    Y1 = (double*) pBox->tr[ij];
@@ -267,42 +273,42 @@ conditions - adaptation calculated here.
 		lighttop = lightbot;
 	}
 
-/* Save light intensity on surface of the first sediment cell. */
-
+	/* Save light intensity on surface of the first sediment cell. */
+	Y1 = (double*) pBox->sm.tr[pBox->sm.topk];
   	switch(bm->flaglightopt){
-	case light_orig:
-		lightbot = lightsurf*exp(-Kd*midwater_dz);
+		case light_orig:
+			lightbot = lightsurf*exp(-Kd*midwater_dz);
 
-		/* For estuarine and deep water use the surface light levels,
-		for the coastal water use the midwater light levels to reflect
-		fact some coastal reefs are in shallow enough water to recieve
-		some light. This is only really appropriate for use where
-		the shelf boxes are set quite deep with minimal layering */
+			/* For estuarine and deep water use the surface light levels,
+			for the coastal water use the midwater light levels to reflect
+			fact some coastal reefs are in shallow enough water to recieve
+			some light. This is only really appropriate for use where
+			the shelf boxes are set quite deep with minimal layering */
 
-		if(totdepth < k_w_cdepth)
-			Y1[Light_i] = max(small_num,lighttop);
-		else {
-			if(totdepth > k_w_depth)
+			if(totdepth < k_w_cdepth)
 				Y1[Light_i] = max(small_num,lighttop);
-			else
-				Y1[Light_i] = max(small_num,lightbot);
-		}
-		break;
-	case light_bott: /* Light from bottom of water column */
-		Y1[Light_i] = max(small_num,lightbot);
-		break;
-	case light_top:
-	case light_mid:
-					/* Light at top of sediment (same as lightbot as
-					lighttop set = lightbot at end of watercolumn
-					layer calcs */
-		Y1[Light_i] = max(small_num,lighttop);
-		break;
-	default:
-		quit("No such flaglightopt setting\n");
-		break;
+			else {
+				if(totdepth > k_w_depth)
+					Y1[Light_i] = max(small_num,lighttop);
+				else
+					Y1[Light_i] = max(small_num,lightbot);
+			}
+			break;
+		case light_bott: /* Light from bottom of water column */
+			Y1[Light_i] = max(small_num,lightbot);
+			break;
+		case light_top:
+		case light_mid:
+						/* Light at top of sediment (same as lightbot as
+						lighttop set = lightbot at end of watercolumn
+						layer calcs */
+			Y1[Light_i] = max(small_num,lighttop);
+			break;
+		default:
+			quit("No such flaglightopt setting\n");
+			break;
 
-		assert((_finite(Y1[Light_i])));
+			assert((_finite(Y1[Light_i])));
 	}
 
 	/* from the second sediment cell, LightIntensity is 0. */
@@ -311,6 +317,7 @@ conditions - adaptation calculated here.
 	   Y1 = (double*) pBox->sm.tr[ij];
 	   Y1[Light_i] = 0.0;
 	}
+
 	return;
 }
 
