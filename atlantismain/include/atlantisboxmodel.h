@@ -115,6 +115,9 @@
 					It was done this way to make for quicker testing - its easier to compare lots of small
 					files instead of many really big files.
 
+					20-07-2009 Bec Gorton
+					Added support for the user to provide more than one temperature and salinity input file.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -3063,8 +3066,12 @@ typedef struct
 	 * Input file management
 	 */
 	/*@{*/
-    char tempfname[BMSLEN]; /**< Temperature file name */
-    char saltfname[BMSLEN]; /**< Temperature file name */
+	int 	ntempFiles;
+	int 	nsaltFiles;
+    char **tempfname; /**< Temperature file names */
+    char **saltfname; /**< Temperature file names */
+    int curTempFile;           /**< Index of currently used temperature file */
+    int curSaltFile;           /**< Index of currently used salnity file */
 	/*@}*/
 
     /**@name
