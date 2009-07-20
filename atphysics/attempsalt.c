@@ -120,8 +120,12 @@ void tempsalt_init(MSEBoxModel *bm)
     bm->tsinput.curTempFile = 0;
     bm->tsinput.curSaltFile = 0;
 
-    open_tempsalt(bm,bm->tsinput.tempfname[0],bm->tsinput.saltfname[0]);
-
+    if(bm->use_tempfiles){
+    	open_tempsalt(bm,bm->tsinput.tempfname[0],0);
+    }
+    if(bm->use_saltfiles){
+    	open_tempsalt(bm, 0,bm->tsinput.saltfname[0]);
+    }
     /* Read first set of data */
     get_temp(bm);
 }
