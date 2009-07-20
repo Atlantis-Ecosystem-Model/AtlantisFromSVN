@@ -25,12 +25,15 @@
 			27/2/2007 Fixed the back-to-front companion TAC calculation code and added the
 			  flagdyn_coupdate option
 
-		    15-04-2008 Beth Fulton
+		    15/4/2008 Beth Fulton
 				In Apply_Annual_Fisheries_Mgmt, for the in_quota check corrected id misread from nf to fishery_id
 
-			26-05-2008 Bec Gorton
+			26/5/2008 Bec Gorton
 				Changed all references from bm->VERTind to the tracer arrays associated with
 				each functional group.
+						
+			16/6/2009 Beth Fulton
+				Replaced SP_of_Concern[sp] with bm->SP_prms[sp][spconcern_id]
 
 
 ******************************************************************************************/
@@ -153,7 +156,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		Cslope = 0, Num_yr = 0, CPUE_now = 0, CPUE_start = 0, CPUE_ratio = 0, FTARG = 0, RBC = 0, Blim = 0, FrefC = 0,
 		totTAC = 0, TACorig = 0, TAC_prop = 0, TAC_scale = 0, RBC_alloc = 0, olddiff = 0, newdiff = 0,
 		FC_ratio = 0, FC2_ratio = 0, spA_TAC = 0, spB_TAC = 0, spC_TAC = 0, expect_spB = 0, expect_spC = 0,
-		end_date = 0, start_date = 0, period = 0;
+		end_date = 0, start_date = 0, period = 0, totcatch = 0, avg_DAS = 0, num_DAS = 0;
+;
 
 	if(verbose)
 		printf("Making management decisions\n");
@@ -180,6 +184,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		nid = bm->SPid[sp];
 		cue_spatial_closure = 0;
+		bm->DAScalc[sp] = 0;
 
 		assess_flag_sp = (int)(bm->SP_prms[nid][assess_flag_id]);
 		if(!assess_flag_sp)
@@ -324,18 +329,27 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Get total quota for the previous year */
 		totTAC = 0;
-		for(nf=0; nf<bm->K_num_fisheries; nf++){
+		totcatch = 0;
+		for(nf=0; nf<bm->K_num_fisheries; nf++){ 
 			flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
 			in_quota = bm->inQuota[nf][sp];
-			if(!flagrecfish && in_quota){
-				/* Don't include recfishing in quota allocation for now (as often not quota-ed)
-				FIX - may have to change this if recfishing becomes quota allocated group
-				*/
+			if(!flagrecfish){
+				if(in_quota){
+					/* Don't include recfishing in quota allocation for now (as often not quota-ed)
+					FIX - may have to change this if recfishing becomes quota allocated group
+					*/
 
-				/* Also update annual reporting and storage of old quotas */
-				bm->TACamt[sp][nf][old_id] = bm->TACamt[sp][nf][now_id];
+					/* Also update annual reporting and storage of old quotas */
+					bm->TACamt[sp][nf][old_id] = bm->TACamt[sp][nf][now_id];
 
-				totTAC += bm->TACamt[nid][nf][now_id];
+					totTAC += bm->TACamt[nid][nf][now_id];
+				}
+				if(bm->SP_prms[nid][spconcern_id]){
+					totcatch += bm->TotCumCatch[sp][nf];
+					if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
+						totcatch += bm->TotCumDiscards[sp][nf];
+					}
+				}
 			}
 		}
 
@@ -366,6 +380,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 
+	/* When calculating days-at-sea cap resets only include species of concern and species where catch is actually taken */
+		if(bm->SP_prms[nid][spconcern_id] && (totcatch > 0)){
+			bm->DAScalc[sp] = RBC / (totcatch + small_num);
+		}
+
 	/* For all other tiers don't shift TAC unless sufficiently different from current TAC */
 		if(fabs(RBC - totTAC) < bm->TAC_crit_change){
 			continue;
@@ -374,21 +393,21 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	/* FIX - add multi-year quotas */
 
 	/* FIX - dynamic phase out rules needed */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
 		/* If phase out date elapsed turn off ability to have TAC for the group */
-		if(bm->SP_FISHERYprms[nid][nf][phase_out_id] > bm->dayt){
-			bm->phased_out[nid][nf] = 0.0;
-		} else if(bm->SP_FISHERYprms[nid][nf][phase_start_id] > bm->dayt){
-			end_date = bm->SP_FISHERYprms[nid][nf][phase_out_id];
-			start_date = bm->SP_FISHERYprms[nid][nf][phase_start_id];
-			period = end_date - start_date;
-			TAC_scale = 1.0 - (bm->dayt - start_date) / period;
-			bm->phased_out[nid][nf] = TAC_scale;
-		} else {
-			/* Do nothing so keep as 1.0 */
-			bm->phased_out[nid][nf] = 1.0;
+			if(bm->SP_FISHERYprms[nid][nf][phase_out_id] > bm->dayt){
+				bm->phased_out[nid][nf] = 0.0;
+			} else if(bm->SP_FISHERYprms[nid][nf][phase_start_id] > bm->dayt){
+				end_date = bm->SP_FISHERYprms[nid][nf][phase_out_id];
+				start_date = bm->SP_FISHERYprms[nid][nf][phase_start_id];
+				period = end_date - start_date;
+				TAC_scale = 1.0 - (bm->dayt - start_date) / period;
+				bm->phased_out[nid][nf] = TAC_scale;
+			} else {
+				/* Do nothing so keep as 1.0 */
+				bm->phased_out[nid][nf] = 1.0;
+			}
 		}
-	}
 
 	/* Set total quota changes - checking for "phased out" fisheries.
 	   Then allocate across the fisheries.
@@ -623,6 +642,27 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	/* Report new TACs */
 	Report_TACs(bm, llogfp);
 
+	/* Reset Days-At-Sea caps */
+	if(bm->DynDAS || bm->UsingEffortIncentive){
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			avg_DAS = 0;
+			num_DAS = 0;
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				spid = bm->SPid[sp];
+				if(bm->SP_prms[nid][spconcern_id]){
+					avg_DAS += bm->DAScalc[sp];
+					num_DAS++;
+				}
+			}
+
+			/* Rescale effort cap based on average ratio of RBC and last year's catch (across species) */
+			if(num_DAS > 0){
+				avg_DAS /= num_DAS;
+				bm->FISHERYprms[nf][cap_id] *= avg_DAS;
+			}
+		}
+	}
+
 	return;
 
 }
@@ -767,7 +807,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		if(bm->flagendangered){
 			end_trigger_tripped = 0;
 			for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-				if(SP_of_Concerni[sp]){
+				if(bm->SP_prms[sp][spconcern_id]){
 					snid = sp;
 					for(nf=0; nf<bm->K_num_fisheries; nf++){
 						FC_thresh = bm->SP_FISHERYprms[sp][fishery_id][FC_thresh_id];
@@ -1245,6 +1285,7 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 		for(b=0; b<bm->nbox; b++){
 			bm->OldCumEffort[k][b] = bm->CumEffort[k][b];
 			bm->CumEffort[k][b] = 0;
+			bm->GhostEffort[b][k] = 0;
 		}
 		for(b=0; b<K_num_harvest_indx; b++){
 			bm->harvestindx[k][b] = 0;
@@ -1256,6 +1297,7 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 			for(b=0; b<bm->nbox; b++){
 				bm->CumDiscards[k][n][b] = 0;
 			}
+			bm->TotCumDiscards[k][n] = 0.0;
 		}
 	}
 

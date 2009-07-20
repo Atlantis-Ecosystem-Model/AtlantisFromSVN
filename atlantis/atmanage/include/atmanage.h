@@ -50,9 +50,9 @@
 Modelling variables for control of processes within the model
 */
 extern int knife_curve, need_discard;
-extern int **catchind, *flagdropeffort, *SP_of_Concerni, **BoxKeyMap, *MPAKeyMap, *checkedbox;
+extern int **catchind, *flagdropeffort, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-extern double ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
+extern double ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***SWEPTchange, ***selectivity, ***Effort_hdistrib,
 	**mEff, **FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale, ***CAPchange,

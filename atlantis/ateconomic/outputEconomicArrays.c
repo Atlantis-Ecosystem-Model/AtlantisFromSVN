@@ -36,20 +36,24 @@ void outputEconomicData(MSEBoxModel *bm, FILE *fp)
 		output3DArray( fp, bm->ECON_INDprms, K_num_entry_indabc, K_ecolharvest_indicators, K_econ_indicators, "bm->ECON_INDprms");
 
 		//bm->QuotaAlloc = (double ****)d_alloc4d(K_num_sp_econ_prms, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries);
-		output4DArray( fp, bm->QuotaAlloc, K_num_sp_econ_prms, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, "bm->QuotaAlloc");
+		output4DArray( fp, bm->QuotaAlloc, K_num_sp_econ_prms, bm->K_num_impacted_sp, bm->K_num_subfleet, bm->K_num_fisheries, "bm->QuotaAlloc");
 
 		/*bm->BlackBook = (double *****)d_alloc5d
-		(3, 12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries);
+		(3, 12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries); Now updated to 4, 12.... as inclduing bycatch not just expect/current/hist etc
 		*/
-		output5DArray( fp, bm->BlackBook,3, 12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, "bm->BlackBook");
+		output5DArray( fp, bm->BlackBook, K_num_BBook_prms, 12, bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, "bm->BlackBook");
 
 		//bm->SpatialBlackBook = (double *****)d_alloc5d
 		//	(3, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries);
-		output5DArray( fp, bm->SpatialBlackBook ,3, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, "bm->SpatialBlackBook");
+		output5DArray( fp, bm->SpatialBlackBook , K_num_BBook_prms, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, "bm->SpatialBlackBook");
 
 		//bm->SpatialCPUE = (double ****)d_alloc4d
 		//	(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries);
 		output4DArray( fp, bm->SpatialCPUE, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, "bm->SpatialCPUE");
+
+		//bm->SpatialDisPUE = (double ****)d_alloc4d
+		//	(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries);
+		output4DArray( fp, bm->SpatialDisPUE, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, "bm->SpatialDisPUE");
 
 		//prop_tow_time = (double ***)d_alloc3d(bm->nbox, bm->K_num_subfleet, bm->K_num_fisheries);
 		output3DArray( fp, prop_tow_time, bm->nbox, bm->K_num_subfleet, bm->K_num_fisheries, "prop_tow_time");

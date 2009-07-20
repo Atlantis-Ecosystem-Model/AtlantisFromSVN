@@ -108,13 +108,6 @@
 
 					The new lim_sun_hours has also be added. This is read in from the biology input file.
 
-					02-06-2009 Bec Gorton
-					Added support for log files to be rolled over when they get to a default size.
-					By default the max size is MAX_LOG_FILE_SIZE 1.024e9. If the code is compiled
-					with -D SMALL_LOG_FILE_SIZE then the max log file size is  MAX_LOG_FILE_SIZE 1.024e3.
-					It was done this way to make for quicker testing - its easier to compare lots of small
-					files instead of many really big files.
-
 					20-07-2009 Bec Gorton
 					Added support for the user to provide more than one temperature and salinity input file.
 
@@ -1795,8 +1788,9 @@ Parameter IDS for parameter arrays
 #define trip_lim_id 40
 #define phase_out_id 41					/* Day of run when TAC should be phased out completely */
 #define phase_start_id 42				/* Day of run when TAC phase out begins */
+#define tax_id 43
 
-#define tot_sp_specif_fishing_prms 43
+#define tot_sp_specif_fishing_prms 44
 
 /* id numbers for fisheries parameters */
 #define fisheriesactive_id 0
@@ -1879,8 +1873,13 @@ Parameter IDS for parameter arrays
 #define fisheries_need_port_id 77
 #define tStart_id 78
 #define tEnd_id 79
+#define flagcap_peak_id 80
+#define mFCpeak_id 81
+#define flaguseall_id 82
+#define flagDV_id 83
+#define deemedvalue_id 84
 
-#define tot_fisheries_prms 80
+#define tot_fisheries_prms 85
 
 /* IDs identifying whether weighting is simple or compound */
 #define simple_id 0
@@ -1929,6 +1928,10 @@ Parameter IDS for parameter arrays
 #define prime_market_id 10
 
 #define K_num_port_prm 11
+
+/* Portcontrib id numbers */
+#define pvalue_id 0
+#define clipped_id 1
 
 /* Market and fuel parameter id numbers */
 #define fuel_intercept_id 0
@@ -2113,24 +2116,25 @@ Parameter IDS for parameter arrays
 #define revenue_ind_id 63
 #define minrev_ind_id 64
 #define maxleased_Q_val_ind_id 65
-#define tol_debt_id 66
-#define last_pi_id 67				/* Previous years expected profitability */
-#define months_crippled_id 68		/* Number of months under crippling debt */
-#define cripples_lost_id 69			/* Number of extra cripples lost within the year */
-#define FCwgtscale_id 70
-#define flexweight_orig_id 71		/* So can restore flexweights once historical effort forcing period is over */
-#define choicebuffer_id 72			/* So can buffer effort reductions if catch exceeds expectations */
-#define lasttot_cash_id 73
-#define propbuyback_id 74
-#define fleet_thresh_id 75
-#define nboat_orig_id 76
-#define betarev_id 77
-#define minprob_id 78
-#define supp_cost_id 79				/* Cost of flexibly using gear type of choice */
-#define mgmt_cost_id 80
-#define hold_capacity_id 81			/* Capacity of hold of avaerge vessel in the subfleet */
+#define tax_ind_id 66
+#define tol_debt_id 67
+#define last_pi_id 68				/* Previous years expected profitability */
+#define months_crippled_id 69		/* Number of months under crippling debt */
+#define cripples_lost_id 70			/* Number of extra cripples lost within the year */
+#define FCwgtscale_id 71
+#define flexweight_orig_id 72		/* So can restore flexweights once historical effort forcing period is over */
+#define choicebuffer_id 73			/* So can buffer effort reductions if catch exceeds expectations */
+#define lasttot_cash_id 74
+#define propbuyback_id 75
+#define fleet_thresh_id 76
+#define nboat_orig_id 77
+#define betarev_id 78
+#define minprob_id 79
+#define supp_cost_id 80				/* Cost of flexibly using gear type of choice */
+#define mgmt_cost_id 81
+#define hold_capacity_id 82			/* Capacity of hold of avaerge vessel in the subfleet */
 
-#define K_sub_fleet_params 82
+#define K_sub_fleet_params 83
 #define K_sub_fleet_reporting 66	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
 
 #define K_ecolharvest_indicators 9
@@ -2210,19 +2214,29 @@ discards_id
 #define cummonthcatch_id 19
 #define newleased_id 20				/* Quota leased in since last lease price calculation */
 #define oldleased_id 21				/* So can track what is leased in since last lease price calculation */
+#define cummonthbycatch_id 22
 
-#define K_num_sp_econ_prms 22
+#define K_num_sp_econ_prms 23
 
 /* Black book ids */
 #define expect_id 0
-#define hist_id 1
+#define hist_id 1			// Starting values - for now only kept at original levels for SpatialBlackBook, may need to do this for BlackBook too
 #define current_id 2
+#define bycatch_id 3
+#define updated_id 4		// As need to keep historical values for when recent records fail
+
+#define K_num_BBook_prms 5
 
 #define today_effort 12   // Entered at end of array after the monthly entries
 #define calc_effort 13    // Entered at end of array after the monthly and current entries so can do calculations
 #define new_today_effort 14   // Entered at end of array after the monthly entries so can update immediate effort allocation
 
 #define K_num_effort_entries 15
+
+/* Deemed values ID */
+#define noDV_id 0
+#define simpleDV_id 1
+#define complexDV_id 2
 
 /******* Ecological parameter IDs *******/
 
@@ -2366,8 +2380,9 @@ discards_id
 #define maxdepth_id 137
 #define homerangerad_id 138
 #define rangeoverlap_id 139
+#define spconcern_id 140
 
-#define tot_prms 140 // total params
+#define tot_prms 141 // total params
 
 
 /******* Management model indices *******/
@@ -2619,8 +2634,9 @@ Performance Measure Ids
 #define RevPerT_id 8
 #define TradeExtent_id 9
 #define RevPerEffort_id 10
+#define GrossTax_id 11
 
-#define K_num_econ_indx 11
+#define K_num_econ_indx 12
 
 #define portwgt_id 0
 #define portpop_id 1
@@ -3248,6 +3264,7 @@ typedef struct
     double      toutinc;    /* output time increment for biological and physical data */
     double      toutfinc;   /* output time increment for fisheries data */
     double      dt;         /* time step */
+	double      tburnday;	/* day of run where burn-in conditions relaxed */
 
     /* Physical  parameters */
 	int       tidal;	  /* Whether model tidal or not - based on dt used (if dr < 43200) */
@@ -3742,7 +3759,7 @@ typedef struct
 
 	double **Port_info;		/* Port information */
 	double **Port_distance;	/* Distance from each point to each box */
-	double **PortContrib;	/* Contribution of each port to effort of each fleet - taking into account distance as measure of cost */
+	double ***PortContrib;	/* Contribution of each port to effort of each fleet - taking into account distance as measure of cost */
 	double **totPortContrib; /* Sum of port contributions (totaled per fishery) so proportional allocation can be made) */
 
 	/** Fisheries and management model information **/
@@ -3801,6 +3818,7 @@ typedef struct
 							   TAC calculations */
 	int dynanyway;			/**< Flag indicating whether want dynamic effort allocation and pseudo assessment or
 							   pseudo movement to go with the pseudo assessment */
+	int DynDAS;				/**< Flag indicating whether using dynamic days-at-sea */
 
 	int flagTACincludeDiscard; /* Flag indicating whether TACs include discards in the account keeping */
 	int flagForceRec;		/* Flag indicating whether using forced recreational fishing or economically driven version */
@@ -3875,6 +3893,7 @@ typedef struct
 	double ****CatchQueue;    /**< List fo recent catches - for use in LastCatch */
 	double ****MPAlist;		  /**< List of potential zoning (spatial management) */
 	double **MPA;			  /**< Active zoning (spatial management) */
+	double ***FFCDR;		  /**< Array of discard rates */
 	double ***Discards;		  /**< Current time-step fine scale discard statistics */
 	double ***CumDiscards;	  /**< Cumulative fine scale discard statistics */
 	double ***CatchTS_agedistrib;       /**< Proportion of time series catch due to each age group */
@@ -3896,6 +3915,9 @@ typedef struct
 										   expend exploratory fishing in adjacent cells, if fleet
 										   dynamics model uses exploratory fishing */
 	double **CumEffort;		  /**< Cumulative effort statistics */
+	double **GhostEffort;	  /**< Cumulative effort statistics - including effort penalties if using effort cap and spatial incentives */
+	double **EffortPenalty;	  /**< Spatial incentives/penalties */
+
 	double **OldCumEffort;	  /**< Previous year's cumulative effort statistics */
 	double *TotOldCumEffort;  /**< Total of pervious year's cumulative effort statistics for each fishery */
 	double **Effort;		  /**< Current time-step effort statistics */
@@ -3913,18 +3935,20 @@ typedef struct
 							     and targeting of trips */
 	double *TotCumRecCatch;	  /**< Total cumulative recreational catch over the entire region (or stock) */
 	double **TotCumCatch;	  /**< Total cumulative catch over the entire region (or stock) */
-	double **TotCumBiCatch;	  /**< Total cumulative bimonthly catch over the entire region (or stock) */
+	double **TotCumBiCatch;	  /**< Total cumulative bimonthly catch over the entire region (or stock) - per fishery */
 	double **TripCatch;       /**< Total catch taken in this trip - mainly for economically driven effort model */
 	double *totcatch;		  /**< Total catch per species in local box - for output storage */
 	double *totCPUE;		  /**< Total previous CPUE (to normalise distribution used for
 							     conditioning fisheries effort allocation and targeting of trips */
 	double *totdiscards;	  /**< Total discards per species in local box - for output storage */
+	double **TotCumDiscards;	  /**< Total cumulative discards over the entire region (or stock) - per fishery */
 	double *totinitpop;		  /**< Array of overall (per species) virgin biomasses */
 	double *totfishpop;		  /**< Current per species biomasses */
 	double *totOldEffort;	  /**< Array of previous effort levels (for use when
 								 buffering effort changes) */
 	double *totNewEffort;	  /**< Array of near future effort levels (for use
 								 when buffering effort changes) */
+	double *DAScalc;		 /**<Array for calculation new days-at-sea */
 
 	double ***POPchange;	  /**< Array storing human population change information */
 
@@ -4116,6 +4140,8 @@ typedef struct
 	int		sp_by_sp;			   /**< Flag indicating whether trading model treats
 									  species independently or as a single unit */
 
+	int		flagLoadDiscardHist;   /* Flag indicating on whether loading discards black book style or creating them from quasi-perfect knowledge */
+
 	int		flagLease;			   /* Flag indicating which lease price model to use */
 	int		max_month_effort;	   /* Maximum effort possible per month */
 	int		min_month_effort;	   /* Minimum effort possible per month */
@@ -4151,6 +4177,7 @@ typedef struct
 	double ****MonthAlloc;		   /**< Monthly allocations of fishing effort and expected catch */
 	double ****BoxAlloc;		   /**< Array used in effort allocation calculations */
 	double ****SpatialCPUE;		   /**< Spatial CPUE map */
+	double ****SpatialDisPUE;	   /**< Spatial discards map */
 	double ***MARKETprms;		   /**< Market specific parameters - usually to do with fish prices */
 	double ***MARKETmonth;		   /**< Month specific market parameters - to capture seasonality
 									  in prices due to demand cycles */
@@ -4239,6 +4266,14 @@ typedef struct
 	double sharkcoefft;			   /**< Coefficient for shark impacts on social acceptance index */
 	double habcoefft;			   /**< Coefficient for habitat impacts on social acceptance index */
 	double enforce_coefft;		   /**< Coefficient for enforcement costs of spatial vs TAC management */
+
+	/**< Bycatch incentive parameters */
+	int UsingEffortIncentive;		/**< Flag indicating whether using effort-based incentives */
+	int BycatchCountDiscards;		/**< Flag indicating whether bycatch counts discards */
+	int	TemporalBycatchAvoid;		/**< Flag indicating whether using economic penalties to encourage avoidance of bycatch, by
+									       directing effort away from months where expecte high bycatch */
+	int SpatialBycatchAvoid;		/**< Flag indicating whether using economic penalties to encourage avoidance of bycatch, by
+									       directing effort away from locations where expecte high bycatch */
 
 	/**< Linking model parameters */
 	//double *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */

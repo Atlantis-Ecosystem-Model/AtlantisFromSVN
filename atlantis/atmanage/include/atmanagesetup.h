@@ -45,9 +45,9 @@ Modelling variables for control of processes within the model
 */
 int knife_curve;
 
-int **catchind = 0, *flagdropeffort = 0, *SP_of_Concerni = 0, **BoxKeyMap = 0, *MPAKeyMap = 0, *checkedbox = 0, need_discard;
+int **catchind = 0, *flagdropeffort = 0, **BoxKeyMap = 0, *MPAKeyMap = 0, *checkedbox = 0, need_discard;
 
-double ***FFCDR = 0, ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****TACchange = 0,
+double ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****TACchange = 0,
 	****Qchange = 0, ****DISCRDchange = 0, ****p_fish_origi = 0, ****mFCchange = 0, ***SELchange = 0,
 	***EFFORTchange = 0, ***Pchange = 0, ***SWEPTchange = 0, ***selectivity = 0, ***Effort_hdistrib = 0,
 	**mEff = 0, **FC_hdistrib = 0, **MPAendangered = 0, **SEASONAL = 0, **effort_scale = 0, ***CAPchange = 0,

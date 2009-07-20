@@ -630,10 +630,9 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 				/* Do the rescaling - if necessary */
 				if(do_rescale){
 					for(month=0; month<maxmonth; month++){
-						for(i=0; i<bm->nbox; i++){
-							/* Rescale to maximum humanly possible */
-							bm->SpatialBlackBook[nf][ns][month][i][hist_id] *= (new_boats / (old_boats + small_num));
-						}
+						/* Rescale to maximum humanly possible - don't rescale the spatial effort
+						   as that is already proportions for resistributing the bulk effort across the boxes */
+						bm->EffortSchedule[nf][ns][month][hist_id] *= (new_boats / (old_boats + small_num));
 					}
 				}
 			}
@@ -816,7 +815,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 	double cpueval = 0, totcatch = 0, thiscatch = 0, oldcpue = 0, newcpue = 0, target_scale = 0, sp_catchkg = 0,
 		cumCatch = 0, prop_olease = 0, prop_tlease = 0, ownQuota = 0, leaseQuota = 0, sp_avail = 0,
 		propstop = 0, spareend = 0, tottotcatch = 0, totdiscard = 0, totthisspcatch = 0, thisspcatch = 0,
-		oldspcatch = 0;
+		oldspcatch = 0, sp_bycatchkg = 0, oldDISpue = 0, newDISpue = 0;
 
 	if((bm->debug == debug_econeffort) || (bm->debug == debug_econ) || (bm->debug == debug_quota)){
 		do_debug_base = 1;
@@ -858,7 +857,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 					for(b=0; b<bm->nbox; b++){
 						totcatch = 0;
 						totthisspcatch = 0;
-						totdiscard += bm->Discards[b][nid][nf];
+						sp_bycatchkg = bm->Discards[b][nid][nf] * bm->X_CN * mg_2_kg;
 						if(bm->Effort_hdistrib[b][nf][today_effort]){
 							for(ij=0; ij<bm->boxes[b].nz; ij++){
 								nreg = bm->regID[ij];
@@ -891,15 +890,26 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 							bm->QuotaAlloc[nf][ns][sp][boatcatch_id] += totthisspcatch;
 							bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += totthisspcatch;
 							bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] += totthisspcatch;
+							
+							/* Update bycatch information too - only store it for species of concern however */
+							bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] += sp_bycatchkg * bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id] * bm->SP_prms[sp][spconcern_id];
 
 							if((bm->debug == debug_econeffort) || (bm->debug == debug_econ))
 								fprintf(llogfp,"Time: %e, %s-%d for %s Cumcatch: %e, totthisspcatch: %e\n",
 									bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], totthisspcatch);
 
+							/* Update spatial CPUE - including effort penalty if need be for days-at-sea incentive schemes
+							  (set penalty = 1.0 if not using it
+							 */
 							bm->BlackBook[nf][ns][sp][bm->MofY][current_id] += totthisspcatch;
 							oldcpue = bm->SpatialCPUE[nf][ns][bm->MofY][b];
-							newcpue = totcatch / (bm->Effort_hdistrib[b][nf][today_effort] + small_num);
+							newcpue = totcatch / (bm->Effort_hdistrib[b][nf][today_effort] * bm->EffortPenalty[b][nf] + small_num);
 							bm->SpatialCPUE[nf][ns][bm->MofY][b] = bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] * (newcpue - oldcpue) + oldcpue;
+
+							/* Update spatial Discards */
+							oldDISpue = bm->SpatialCPUE[nf][ns][bm->MofY][b];
+							newDISpue = sp_bycatchkg / (bm->Effort_hdistrib[b][nf][today_effort] + small_num);
+							bm->SpatialDisPUE[nf][ns][bm->MofY][b] = bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] * (newDISpue - oldDISpue) + oldDISpue;
 						}
 					}
 
@@ -939,14 +949,14 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 					/* Update cumulative realised effort expenditure */
 					bm->SUBFLEET_ECONprms[nf][ns][AnnualEffort_id] += bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id];
 
-					/* Update expected effort */
+					/* Update expected historical effort */
 					if(bm->EffortSchedule[nf][ns][bm->lastMofY][expect_id] > 0){
 						bm->EffortSchedule[nf][ns][bm->lastMofY][hist_id] = (bm->EffortSchedule[nf][ns][bm->lastMofY][hist_id]
 							* bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id] + bm->EffortSchedule[nf][ns][bm->lastMofY][expect_id]) / (1 + bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id]);
 
 					}
 
-					/* Update expected catch and CPUE */
+					/* Update expected catch, discards and CPUE */
 					cpueval = 0;
 					if(bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] > 0){
 						for(sp=0; sp<bm->K_num_fished_sp; sp++){
@@ -963,6 +973,17 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 							*/
 							bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id] = bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id] * (bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] - bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id]) + bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id];
 							cpueval += bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id] / bm->EffortSchedule[nf][ns][bm->lastMofY][hist_id];
+
+							/* For species of concern update bycatch in the BlackBook */
+							bm->BlackBook[nf][ns][sp][bm->lastMofY][bycatch_id] = (bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id] * (bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] - bm->BlackBook[nf][ns][sp][bm->lastMofY][bycatch_id]) + bm->BlackBook[nf][ns][sp][bm->lastMofY][bycatch_id]) * bm->SP_prms[sp][spconcern_id];
+
+							/* Also update the spatial allocation of effort - not that any incentives-based
+							   avoidance of bycatch will already be reflected in the current spatial
+							   distribution and need not be explicitly included again here (would be quasi double
+							   counting) */
+							for(b=0; b<bm->nbox; b++){
+								bm->SpatialBlackBook[nf][ns][bm->lastMofY][b][updated_id] = bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id] * (bm->SpatialBlackBook[nf][ns][bm->lastMofY][b][current_id] - bm->SpatialBlackBook[nf][ns][bm->lastMofY][b][updated_id]) + bm->SpatialBlackBook[nf][ns][bm->lastMofY][b][updated_id];
+							}
 						}
 					}
 
