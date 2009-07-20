@@ -1157,7 +1157,6 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm){
 	/* Might need to close the file and then open it after we have checked its size */
 	/* Check the size of the diff file. */
 	stat(bm->logFileName, &buffer);
-	printf("buffer.st_size = %d\n",buffer.st_size);
 	if (buffer.st_size > MAX_LOG_FILE_SIZE) {
 
 		fflush(llogfp);
