@@ -28,6 +28,10 @@
 
 					24/4/2005 EA Fulton
 					Added constrain_wc
+
+					21-07-2009 Bec Gorton
+					Changed the error generated when the psschange array in the input file is too small. A more meaningful error
+					message is now displayed.
 *********************************************************************/
 
 #include <stdio.h>
@@ -332,9 +336,11 @@ void initPhysics(MSEBoxModel *bm)
 		/* Read the psschange list (pss - point source/sink) */
 		sprintf(key,"psschange");
 	    skipToKeyEnd(pfp,key);
-		for(k=0; k<bm->npss; k++)
-			if( fscanf(pfp,"%d",&bm->psschange[k]) != 1 )
-				quit("initPhysics: Can't read %s\n",key);
+		for(k=0; k<bm->npss; k++){
+			if( fscanf(pfp,"%d",&bm->psschange[k]) != 1 ){
+				quit("initPhysics: Can't read the %dth value in %s.\nThe psschange array must of npss %d values\n",k, key, bm->npss);
+			}
+		}
 
 		/* Read the rest of the nutrient change parameters */
 		readkeyprm_d(pfp,"pss_mult",&bm->nut_mult);
