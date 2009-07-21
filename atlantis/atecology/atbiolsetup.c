@@ -149,6 +149,10 @@
 				Added code to check that the projection has been set in the bgm file is the
 				lim_sun_flag is set to true. If there is no projection in the bgm file
 				then the model will quit with an error message.
+
+				22-07-2009 Bec Gorton
+				Change many of the log messages to go to the log file instead of stdout. Also changed
+				the setup code to initialise many of the invert variables.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -1508,7 +1512,7 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
         id = trIndex(bm->tinfo,bm->ntracer,trnamelist[ij].name);
 
         if( id < 0 )
-            quit("setVariableIndex: Can't find variable %s\n", trnamelist[ij].name);
+            quit("setVariableIndex: Can't find tracer %d, variable %s\n", ij,  trnamelist[ij].name);
         *(trnamelist[ij].index) = id;
 
 		/* set flag values in wc and sm tracers */
@@ -1543,11 +1547,10 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
     int ij = 0, id = 0;
 
 	if( verbose > 0 )
-		printf("Set epibenthic ids\n");
+		fprintf(llogfp, "Set epibenthic ids\n");
 
 	for(ij=0; epinamelist[ij].name != NULL; ij++) {
 
-        printf("epinamelist[ij].name = %s\n", epinamelist[ij].name);
         id = epiIndex(bm->einfo, bm->nepi, epinamelist[ij].name);
         if( id < 0 )
             quit("setEpibenIndex: Can't find variable %s\n", epinamelist[ij].name);
@@ -1556,9 +1559,7 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 		sprintf(Varname[id+2*numwcvar].name, "%s %s", epinamelist[ij].name, "in epi");
 
 		if(verbose > 1)
-			fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar].name);
-
-        printf("Found %s, %d\n", Varname[id+2*numwcvar].name, id);
+			fprintf(llogfp, "Found %s, %d\n", Varname[id+2*numwcvar].name, id);
 
 		Fluxflag[id+2*numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id+2*numwcvar] = epinamelist[ij].Tol;
@@ -1585,7 +1586,7 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 	maxid = 0;
 
 	if( verbose > 0 )
-		printf("Set fisheries stats ids\n");
+		fprintf(llogfp, "Set fisheries stats ids\n");
 
 	for(ij=0; fstatnamelist[ij].name != NULL; ij++) {
         id = fstatIndex(bm->finfo,bm->nfstat,fstatnamelist[ij].name);
@@ -1596,8 +1597,6 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		/* set flag values in wc and sm tracers */
 		sprintf(DiagVarname[id+numdiagvar].name, "%s", fstatnamelist[ij].name);
-
-       // fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
 
 		if(verbose > 1)
 			fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
@@ -1831,8 +1830,6 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 	/* Then epibenthic variables */
 	for(ij=0; epinamelist[ij].name != NULL; ij++) {
         id = epiIndex(bm->einfo, bm->nepi, epinamelist[ij].name);
-
-        printf("epinamelist[ij].name = %s\n",epinamelist[ij].name);
 
 		if(Bioflag[id+2*numwcvar]){
 			/* Find out which groupis being checked */
@@ -2292,6 +2289,8 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Check size spectra parameters make sense */
+	// COMMENTED OUT FOR MARIES MODEL
+
 	if(bm->smallID < 0)
 		quit("No suitable small vertebrate found for size spectra (smallID: %d)\n", bm->smallID);
 	if(bm->largeID < 0)
@@ -2320,6 +2319,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Output name of smallest and largest vertebrates */
+	// COMMENTED OUT FOR MARIES MODEL
 	fprintf(llogfp,"%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n",
 		bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg, initVERTinfo[bm->smallID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->smallID][bm->K_num_cohorts-1][RN_id]);
 	printf("%s is smallest vertebrate (at %e kg)\n", bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg);
@@ -2770,6 +2770,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagtrackpops = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtrackpops");
 	bm->flagseason = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagseason");
 	bm->flaglight = (int) readValue(bm->ecotest, 1, infile, binary_check, "flaglight");
+	//bm->flagIsEstuary = (int)readValue(bm->ecotest, 1, infile, binary_check, "flagIsEstuary");
 	bm->flaglightopt = (int) readValue(bm->ecotest, 1, infile, integer_check, "flaglightopt");
 	bm->lim_sun_hours = (int) readValue(bm->ecotest, 1, infile, integer_check, "lim_sun_hours");
 	bm->flagmodeltemp = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagmodeltemp");
@@ -2997,6 +2998,8 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	k_DON = readValue(bm->ecotest, 1, infile, no_checking, "k_DON");
 	k_DL = readValue(bm->ecotest, 1, infile, no_checking, "k_DL");
 	k_IS = readValue(bm->ecotest, 1, infile, no_checking, "k_IS");
+	//k_SED = readValue(bm->ecotest, 1, infile, no_checking, "k_SED");
+
 	KIOP_min = readValue(bm->ecotest, 1, infile, no_checking, "KIOP_min");
 	KIOP_shift = readValue(bm->ecotest, 1, infile, no_checking, "KIOP_shift")/numsec;
 	KI_avail = readValue(bm->ecotest, 1, infile, no_checking, "KI_avail");
@@ -3059,6 +3062,20 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
 		if(FunctGroupArray[guild].isVertebrate == FALSE){
+
+			FunctGroupArray[guild].invertProps->KN = 0.0;
+			FunctGroupArray[guild].invertProps->KS = 0.0;
+			FunctGroupArray[guild].invertProps->KF = 0.0;
+			FunctGroupArray[guild].invertProps->KI_T15 = 0.0;
+			FunctGroupArray[guild].invertProps->KLYS = 0.0;
+			FunctGroupArray[guild].invertProps->mD = 0.0;
+			FunctGroupArray[guild].invertProps->mO = 0.0;
+			FunctGroupArray[guild].invertProps->KO2 = 0.0;
+			FunctGroupArray[guild].invertProps->KO2LIM = 0.0;
+			FunctGroupArray[guild].invertProps->low = 0.0;
+			FunctGroupArray[guild].invertProps->max = 0.0;
+			FunctGroupArray[guild].invertProps->thresh = 0.0;
+			FunctGroupArray[guild].invertProps->sat = 0.0;
 
 			switch(FunctGroupArray[guild].invert_type){
 				case LG_PHY:
@@ -3126,7 +3143,6 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
                     FunctGroupArray[guild].invertProps->thresh = readValue(bm->ecotest, 0, infile, no_checking, str);
 
 					/* Note - no break here on purpose */
-
 
 				case LG_INF:
 				case SM_INF:
@@ -3383,6 +3399,10 @@ and reference levels for omnivores supplementing on detritus) */
 /* Search volume */
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
 		if(FunctGroupArray[guild].isVertebrate == FALSE){
+			FunctGroupArray[guild].invertProps->sn = 0.0;
+			FunctGroupArray[guild].invertProps->vl = 0.0;
+			FunctGroupArray[guild].invertProps->ht = 0.0;
+
 			if(	FunctGroupArray[guild].isGrazer == TRUE &&
 				FunctGroupArray[guild].invert_type != PL_BACT && FunctGroupArray[guild].invert_type != SED_BACT){
 
