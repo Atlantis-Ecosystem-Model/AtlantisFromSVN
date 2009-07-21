@@ -60,7 +60,7 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 		output1DArrayInt(fp, flagdropeffort,  nfleets, "flagdropeffort");
 
 		///SP_of_Concerni = ( int * ) i_alloc1d ( nimpactsp );
-		output1DArrayInt(fp, SP_of_Concerni, nimpactsp, "SP_of_Concerni");
+		//output1DArrayInt(fp, SP_of_Concerni, nimpactsp, "SP_of_Concerni");
 
 		//BoxKeyMap = ( int ** ) i_alloc2d ( 2, ncells );
 		output2DArrayInt(fp, BoxKeyMap, 2, ncells, "BoxKeyMap");
@@ -126,7 +126,7 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 		output2DArray(fp, k_cover, ncells, nfleets, "k_cover");
 
 		//FFCDR = (double ***)d_alloc3d(ncohorts, nfleets, nimpactsp);
-		output3DArray(fp, FFCDR, ncohorts, nfleets, nimpactsp, "FFCDR");
+		//output3DArray(fp, FFCDR, ncohorts, nfleets, nimpactsp, "FFCDR");
 
 		//mEff = (double **)d_alloc2d(4, nfleets);
 		output2DArray(fp, mEff, 4, nfleets, "mEff");
