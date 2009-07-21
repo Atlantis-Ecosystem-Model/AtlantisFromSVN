@@ -1023,11 +1023,11 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 
 	bm->GhostEffort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->FFCDR = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0 );
-	
+
 	bm->FC_HABITATlike = AllocInit2DArrayInt(bm->K_num_cover_types, bm->K_num_fisheries, 0);
 	bm->FISHERYtarget = AllocInit2DArrayInt(bm->K_num_fished_sp, bm->K_num_fisheries, 0);
 	bm->LastCatch = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
-	
+
 	bm->OldCumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
 	bm->OldEffort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 
@@ -1129,7 +1129,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->harvestindxNAME = (char **)c_alloc2d(20, K_num_harvest_indx);
 	bm->manageindxNAME = (char **)c_alloc2d(20, K_num_manage_indx);
 	bm->econindxNAME = (char **)c_alloc2d(20, K_num_econ_indx);
-	bm->SUBFLEETeconindxNAME = (char **)c_alloc2d(20, K_sub_fleet_reporting);
+	//bm->SUBFLEETeconindxNAME = (char **)c_alloc2d(20, K_sub_fleet_reporting);
+	bm->SUBFLEETeconindxNAME = (char **)c_alloc2d(20, K_sub_fleet_params);
+
 	bm->portindxNAME = (char **)c_alloc2d(20, K_num_port_indx);
 
 	setEcolIndxNameID(bm);
