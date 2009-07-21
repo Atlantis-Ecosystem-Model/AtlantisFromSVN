@@ -147,24 +147,30 @@ void freeEpiTracerArray(MSEBoxModel *bm)
 void buildTracerArray(MSEBoxModel *bm)
 {
 	int fgIndex, cohort;
-	int size = 44;
+	int size = 0;
 	int index = 0;
 	char str[100];
 
-
-	printf("buildTracerArray\n");
 	/* work out the number of tracers that should be found */
+	size = bm->K_num_physiochem + 7 + 1;
 
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-		printf("FunctGroupArray[%d] = %s\n", fgIndex, FunctGroupArray[fgIndex].name);
 		if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
 			// add the totNTracers
 			if(FunctGroupArray[fgIndex].isVertebrate ){
 				size += 1;
 				size += (FunctGroupArray[fgIndex].numCohorts * 3);
 			}
+			else{
+				if( FunctGroupArray[fgIndex].habitat_type != EPIFAUNA){
+					size += FunctGroupArray[fgIndex].numCohorts;
+
+
+				}
+			}
 		}
 	}
+
 
 	trnamelist = (Namelist  *)malloc(size * sizeof(Namelist));
 
@@ -173,6 +179,8 @@ void buildTracerArray(MSEBoxModel *bm)
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_PL", &Light_Adaptn_PL_i, 0, 0, 0);
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_PS", &Light_Adaptn_PS_i, 0, 0, 0);
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_MB", &Light_Adaptn_MB_i, 0, 0, 0);
+
+	//5
    // addTracerToArray(&trnamelist, index++, "Light_Adaptn_DF", &Light_Adaptn_DF_i, 0, 0, 0);
 
     for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
@@ -245,7 +253,6 @@ void buildTracerArray(MSEBoxModel *bm)
                         }
 
                         break;
-
                 }
             }
         }
@@ -254,6 +261,7 @@ void buildTracerArray(MSEBoxModel *bm)
     addTracerToArray(&trnamelist, index++, "MicroPB_S", &MicroPB_S_i, 0, 1, 1);
 	addTracerToArray(&trnamelist, index++, "Diatom_S", &Diatom_S_i, 0, 1, 1);
 
+	//7
 
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
 		if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
