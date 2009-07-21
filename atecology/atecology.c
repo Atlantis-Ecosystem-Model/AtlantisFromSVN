@@ -139,6 +139,9 @@
                 Changed the order of the DR, DL rate of change calculations so the different functional group
                 components are done in the same order as the new code - thus the same ans
 
+				21-07-2009 Bec Gorton
+				Fixed a couple of bugs in the sp_IRR value calculations. These are not used at present but needed to be fixed
+				to stop valgrind warnings.
 **************************************************************************************
 
   General Notes:
@@ -469,7 +472,7 @@ Transfer tracer values from array argument to local variables
     }
 
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
-		if(FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type == WC &&
+		if(FunctGroupArray[guild].isVertebrate == FALSE && (FunctGroupArray[guild].habitat_type == WC || FunctGroupArray[guild].habitat_type == SED) &&
 			(FunctGroupArray[guild].invert_type == PHYTOBEN ||
 				FunctGroupArray[guild].invert_type == LG_PHY ||
 				FunctGroupArray[guild].invert_type == SM_PHY
@@ -703,8 +706,6 @@ Note that only lysis assumed in the water column, mortality (rather than lysis) 
 the sediment
 **/
     /** Large phytoplankton **/
-
-
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
 
 		/* This needs to be simplified */
@@ -2444,7 +2445,7 @@ Begin by transferring tracer values from array argument to local variables
 				FunctGroupArray[guild].invert_type == SM_PHY
 				)
 				){
-					FunctGroupArray[guild].invertProps->SP_IRR = bm->atEcologyModule->localTracer[FunctGroupArray[guild].invertProps->Light_Adaptn_TracerID];
+					FunctGroupArray[guild].invertProps->SP_IRR = bm->atEcologyModule->localSed[FunctGroupArray[guild].invertProps->Light_Adaptn_TracerID];
 				}
 	}
 /**
