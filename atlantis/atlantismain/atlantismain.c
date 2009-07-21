@@ -83,6 +83,9 @@
 					that knows what data is expected so that can check on readin for
 					obvious parameter errors
 
+					22-07-2009 Bec Gorton
+					Got rid of lots of crap that was being written to stdout.
+
 
 *********************************************************************/
 
@@ -114,8 +117,8 @@ int main(int argc, char *argv[]) {
     MSEBoxModel bm;
 	double dtscale = 0;
     int b = 0, halt = 0;
-    double **biomass;
-    int i, j;
+   // double **biomass;
+   // int i, j;
 
 	double execTime;
 
@@ -206,6 +209,7 @@ int main(int argc, char *argv[]) {
     }
 
     //killed = TRUE;
+    printf("t = %.10g, hd.t = %.10g, TofY: %d\n",bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
     /* Loop for each time step */
     while( !killed && (bm.t<bm.tstop) && !halt) {
 
