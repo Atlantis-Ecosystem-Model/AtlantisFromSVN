@@ -28,6 +28,11 @@
 				to set the Y1 value to point to teh top of the sediment layer.
 				Thus the light value at the last water column (0) was being over written.
 
+				22-07-2009 Bec Gorton
+				Added a commented out version of the new sediment code - this will change the
+				light process code by including a sediment coefficient.
+
+
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -156,6 +161,7 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	double totdepth = pBox->botz;
 	int	numwclayer = pBox->nz;		/* Number of cells in WC */
 	int	numsmlayer = pBox->sm.nz;	/* Number of cells in Sm */
+	double layerSEDValue = 0.0;
 
 	double addepth = 0, adfactor = 0, derivative = 0, KI_PL_aint = 0, KI_PS_aint = 0, KI_MB_aint = 0,
 		KI_DF_aint = 0, ddepth = 0;
@@ -203,14 +209,17 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	    DL  = Y1[FunctGroupArray[DLguild_id].totNTracers[0]];
 	    DR  = Y1[FunctGroupArray[DRguild_id].totNTracers[0]];
 
+	    //if(bm->flagIsEstuary)
+	    //	layerSEDValue = Y1[SED_i] + k_SED;
+
 
 
 /* Depth related water absorption of light to reflect difference between
 coastal k_w and open ocean k_w */
 		if(totdepth < k_w_depth)
-		    Kd = k_w_deep + k_PN*(MB + PL + DF + PS)+ k_DON*DON + k_DL*(DL+DR) + k_IS;
+		    Kd = k_w_deep + k_PN*(MB + PL + DF + PS)+ k_DON*DON + k_DL*(DL+DR) + k_IS + layerSEDValue;
 		else
-			Kd = k_w_shallow + k_PN*(MB + PL + DF + PS)+ k_DON*DON + k_DL*(DL+DR) + k_IS;
+			Kd = k_w_shallow + k_PN*(MB + PL + DF + PS)+ k_DON*DON + k_DL*(DL+DR) + k_IS + layerSEDValue;
 
 		if( bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 			fprintf(llogfp, "phytoBiomass = %.20e, Kd = %.20e\n", (MB + PL + DF + PS), Kd);
@@ -456,7 +465,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 			T_scale = 1.0;
 		}
 
-		/* If appropriate use a regression to define the seasonal signal 
+		/* If appropriate use a regression to define the seasonal signal
 		   Note that would normally convert degrees to radians as 2pi/360, but as got 365 days
 		   in a revolution (one turn through the calendar) then divide by 365 instead. Also offset
 		   the peak value by 31 days as don't peak summer heat in the water column until after mid summer
