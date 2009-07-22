@@ -128,6 +128,7 @@ int (*trI) (void *, char *)
         /* Data */
         sprintf(key,"pss%d.data",i);
 		readkeyprm_s(fp,key,buf);
+		/* Read in the data */
         tsRead(buf,&p[i].ts);
 		if(verbose > 1)
 			tsPrintInfo(&p[i].ts,stderr);
