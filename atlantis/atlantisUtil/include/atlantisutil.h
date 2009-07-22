@@ -226,9 +226,6 @@ typedef struct {
 typedef struct {
 
     /* These are temporary variables that are calculated during the process functions */
-	//double growth;
-	//double mortality;
-	//double lysis;
 	double uptakeNH;
 	double uptakeNO;
 	double uptakeSi;
