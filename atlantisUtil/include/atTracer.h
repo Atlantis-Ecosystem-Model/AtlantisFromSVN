@@ -15,7 +15,7 @@
 /*******************************************************************************
 Tracer indices
 */
-extern int 
+extern int
     //Diatom_N_i,
     Diatom_S_i,
    // MicroPB_N_i,
@@ -43,7 +43,7 @@ extern int
    // FunctGroupArray[DRguild_id].totNTracers[0],
   //  FunctGroupArray[DLguild_id].totNTracers[0],
     //FunctGroupArray[DCguild_id].totNTracers[0],
-    
+
 //    Macrobenth_Shallow_N_i,
 //    Macrobenth_Deep_N_i,
 //    Megazoobenthos_N_i,
@@ -53,7 +53,7 @@ extern int
 //    Filter_Other_N_i,
 //    Macroalgae_N_i,
 //    Seagrass_N_i,
-//    
+//
 //    Filter_Shallow_Cover_i,
 //    Filter_Other_Cover_i,
 //    Filter_Deep_Cover_i,
@@ -65,8 +65,8 @@ extern int
     Det_Si_i,
     Light_i,
     Temp_i,
-    
- 
+    SED_i,
+
     Denitrification_i,
     Nitrification_i,
     PercentDenitri_i,
@@ -76,7 +76,7 @@ extern int
     Water_i,
     Salinity_i,
 
-  
+
     Light_Adaptn_PL_i,
     Light_Adaptn_PS_i,
     Light_Adaptn_MB_i,
