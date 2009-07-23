@@ -32,6 +32,10 @@
 				Added a commented out version of the new sediment code - this will change the
 				light process code by including a sediment coefficient.
 
+				23-07-2009 Bec Gorton
+				Uncommented out the new light attenuation due to sediment in the water column coefficient in
+				the light process function.
+
 
 **************************************************************************
 
@@ -134,7 +138,7 @@ Light							IRR	W m-2
  *	Light falls off exponentially with depth.
  *	The light attenuation coefficient Kd is given by:
  *
- *	Kd = k_w + k_sed * SED + k_P * (PL + PS) + k_DON * DON + k_DL * (DL + DR) + k_IS
+ *	Kd = k_w + k_sed * SED + k_P * (PL + PS) + k_DON * DON + k_DL * (DL + DR) + k_IS + SED*K_SED
  *
  *	In any given cell, with an upper light intensity Itop, and thickness dz,
  *	the bottom light intensity is:
@@ -209,10 +213,15 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	    DL  = Y1[FunctGroupArray[DLguild_id].totNTracers[0]];
 	    DR  = Y1[FunctGroupArray[DRguild_id].totNTracers[0]];
 
-	    //if(bm->flagIsEstuary)
-	    //	layerSEDValue = Y1[SED_i] + k_SED;
+	    /* Calculate the light attenuation due to sediments in the water column
+	     * If flagIsEstuary is false this value will just be 0.0
+	     * */
+	    if(bm->flagIsEstuary)
+	    	layerSEDValue = Y1[SED_i] * k_SED;
 
-
+	    if(verbose > 1){
+	    	fprintf(llogfp, "Calculating light coefficient due to sediment box %d:%d - k_SED = %e, Sed Tracer = %e, sediment light coefficient = %e\n", pBox->n, ij, k_SED, Y1[SED_i], layerSEDValue);
+	    }
 
 /* Depth related water absorption of light to reflect difference between
 coastal k_w and open ocean k_w */
