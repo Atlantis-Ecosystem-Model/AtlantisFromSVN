@@ -293,7 +293,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 
-	/* Get Physiochemcial properties */
+	/* Get Physiochemical properties */
 	assignPhysioChem(bm, logfp);
 
 	/* Open input netCDF file */
@@ -541,7 +541,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		/* Store initial stress values if not already loaded */
 
 		if(!bm->supplied_stress){
-			/* FIX - if not supplied in initial conditons file then
+			/* FIX - if not supplied in initial conditions file then
 			need to have it so that if stress file is there than
 			read in otherwise set to zero  i.e. need to base it on
 			outcome of above call. */
@@ -564,7 +564,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 	}
 
-	printf("allocating memort\n");
+	printf("allocating memory\n");
 	/* Initialise remaining BoxModel arrays */
 	AllocateArrayMemory(bm, logfp);
 
