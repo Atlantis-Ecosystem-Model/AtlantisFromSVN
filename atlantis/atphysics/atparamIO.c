@@ -48,6 +48,13 @@
 						constant as always want tit to be the highest/last entry
 						in the totbiom, totfishpop, totinitpop arrays.
 
+					23-07-2009 Bec Gorton
+					Added the new flagIsEstuary flag to the run prm file. If this is true
+					the initial conditions file must have the new SED tracer - this is then
+					used in the light attenuation equation in biophysics to model light attenuation
+					due to sediment in the water column.
+
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -243,6 +250,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 
 	/* Identify hemisphere model is in */
 	readkeyprm_i(fp,"flaghemisphere",&bm->flaghemisphere);
+	readkeyprm_i(fp,"flagIsEstuary",&bm->flagIsEstuary);
 
 	/* In case of emergencies (such as emocc) have vertebrate density scalar
 	to bring values in cdf up to actual values intended */
