@@ -63,7 +63,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
     int i = 0;
     int n = 0;
     double vol = 0;
-	double nut_scale, end_date;
+	double nut_scale = 0.0, end_date;
     //static FILE *inpfp = NULL;
     //static double *totinp;
 
@@ -166,8 +166,9 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 								} else {
 									nut_scale = bm->nut_mult2;
 								}
-							} else
+							} else{
 								nut_scale = bm->nut_mult;
+							}
 						} else {
 							nut_scale = bm->nut_mult*((bm->t - (bm->pss_start*86400.0))/(bm->pss_period*86400.0));
 						}
