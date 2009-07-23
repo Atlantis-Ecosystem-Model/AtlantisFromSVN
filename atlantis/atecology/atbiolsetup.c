@@ -153,6 +153,10 @@
 				22-07-2009 Bec Gorton
 				Change many of the log messages to go to the log file instead of stdout. Also changed
 				the setup code to initialise many of the invert variables.
+
+				23-07-2009 Bec Gorton
+				Added support for the light attenuation due to sediment in the water column. Changes
+				to input files are required and documented on the wiki.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -264,7 +268,7 @@ void allocatePoprations(MSEBoxModel *bm);
 void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr);
 void SetupInvade(MSEBoxModel *bm);
 void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp);
-void FreeHomeRangeStructures(MSEBoxModel *bm, FILE *llogfp);
+void FreeHomeRangeStructures(MSEBoxModel *bm);
 
 
 void setpSPVERTeat(MSEBoxModel *bm,int guild, int prey, double *array)
@@ -2770,7 +2774,6 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagtrackpops = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtrackpops");
 	bm->flagseason = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagseason");
 	bm->flaglight = (int) readValue(bm->ecotest, 1, infile, binary_check, "flaglight");
-	//bm->flagIsEstuary = (int)readValue(bm->ecotest, 1, infile, binary_check, "flagIsEstuary");
 	bm->flaglightopt = (int) readValue(bm->ecotest, 1, infile, integer_check, "flaglightopt");
 	bm->lim_sun_hours = (int) readValue(bm->ecotest, 1, infile, integer_check, "lim_sun_hours");
 	bm->flagmodeltemp = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagmodeltemp");
@@ -2998,7 +3001,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	k_DON = readValue(bm->ecotest, 1, infile, no_checking, "k_DON");
 	k_DL = readValue(bm->ecotest, 1, infile, no_checking, "k_DL");
 	k_IS = readValue(bm->ecotest, 1, infile, no_checking, "k_IS");
-	//k_SED = readValue(bm->ecotest, 1, infile, no_checking, "k_SED");
+	k_SED = readValue(bm->ecotest, 1, infile, no_checking, "k_SED");
 
 	KIOP_min = readValue(bm->ecotest, 1, infile, no_checking, "KIOP_min");
 	KIOP_shift = readValue(bm->ecotest, 1, infile, no_checking, "KIOP_shift")/numsec;
@@ -3719,7 +3722,7 @@ void freeEcology(MSEBoxModel *bm)
 
 
 	printf("Freeing the home range structures */");
-	FreeHomeRangeStructures(bm, logfp);
+	FreeHomeRangeStructures(bm);
 	c_free2d(paramStrings);
 
 
@@ -4470,7 +4473,7 @@ void SetupInvade(MSEBoxModel *bm)
  *	This function is called to free up the home range memory.
  *
  *****************************************************************************/
-void FreeHomeRangeStructures(MSEBoxModel *bm, FILE *llogfp)
+void FreeHomeRangeStructures(MSEBoxModel *bm)
 {
 	int sp,b;
 
