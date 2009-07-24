@@ -32,6 +32,10 @@
 					21-07-2009 Bec Gorton
 					Changed the error generated when the psschange array in the input file is too small. A more meaningful error
 					message is now displayed.
+
+					24-07-2009 Bec Gorton
+					Changed the code that reads in the pss_mult, pss_start, pss_period, pss_mult2, pss_start2, and pss_period2 code
+					to read in arrays of length npss instead of reading in single values. This allows the user to scale each point source differently.
 *********************************************************************/
 
 #include <stdio.h>
@@ -333,37 +337,56 @@ void initPhysics(MSEBoxModel *bm)
 		if( bm->psschange==NULL)
 			quit("initPhysics: Can't allocate memory for psschange\n");
 
+		bm->nut_mult = AllocInit1DArrayDouble(bm->npss, 0.0);
+		bm->pss_period = AllocInit1DArrayInt(bm->npss, 0);
+		bm->pss_start = AllocInit1DArrayInt(bm->npss, 0);
+
+		bm->nut_mult2 = AllocInit1DArrayDouble(bm->npss, 0.0);
+		bm->pss_period2 = AllocInit1DArrayInt(bm->npss, 0);
+		bm->pss_start2 = AllocInit1DArrayInt(bm->npss, 0);
+
+
 		/* Read the psschange list (pss - point source/sink) */
-		sprintf(key,"psschange");
-	    skipToKeyEnd(pfp,key);
-		for(k=0; k<bm->npss; k++){
-			if( fscanf(pfp,"%d",&bm->psschange[k]) != 1 ){
-				quit("initPhysics: Can't read the %dth value in %s.\nThe psschange array must of npss %d values\n",k, key, bm->npss);
-			}
-		}
+		counter = 0;
+		keyprm_verbose = 1;
+		readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange, &counter, bm->npss);
 
 		/* Read the rest of the nutrient change parameters */
-		readkeyprm_d(pfp,"pss_mult",&bm->nut_mult);
-		if(bm->nut_mult < 0)
-			quit("pss_mult must be >0, if not using it set it to 1.0\n");
+		readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->nut_mult, &counter, bm->npss);
 
-		readkeyprm_i(pfp,"pss_period",&bm->pss_period);
-		if(bm->pss_period == 0)
-			quit("pss_period must be >0, if not using it set it to 1\n");
+		for(k=0; k<bm->npss; k++){
+			printf("bm->psschange[%d] = %e\n", k, bm->nut_mult[k] );
+			if(bm->psschange[k] && bm->nut_mult[k] < 0)
+				quit("pss_mult values must be >0 for point sources that are being scaled.\n");
+		}
 
-		readkeyprm_i(pfp,"pss_start",&bm->pss_start);
+		readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period, &counter, bm->npss);
+		for(k=0; k<bm->npss; k++){
+			if(bm->psschange[k] && bm->pss_period[k] <= 0)
+				quit("pss_period values must be >0 for point sources that are being scaled.\n");
+		}
+
+		readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start, &counter, bm->npss);
 
 		readkeyprm_i(pfp,"nutrientchange2",&bm->change2);
+		if(bm->change2){
 
-		readkeyprm_d(pfp,"pss_mult2",&bm->nut_mult2);
-		if(bm->nut_mult2 < 0)
-			quit("pss_mult2 must be >0, if not using it set it to 1.0\n");
+			readkeyprm_darray_checked(pfp, no_checking, "pss_mult2", &bm->nut_mult2, &counter, bm->npss);
 
-		readkeyprm_i(pfp,"pss_period2",&bm->pss_period2);
-		if(bm->pss_period2 == 0)
-			quit("pss_period2 must be >0, if not using it set it to 1\n");
+			for(k=0; k<bm->npss; k++){
+				printf("bm->psschange[%d] = %e\n", k, bm->nut_mult2[k] );
+				if(bm->psschange[k] && bm->nut_mult2[k] < 0)
+					quit("pss_mult2 values must be >0 for point sources that are being scaled.\n");
+			}
 
-		readkeyprm_i(pfp,"pss_start2",&bm->pss_start2);
+			readkeyprm_darray_checked(pfp, no_checking, "pss_period2", &bm->pss_period2, &counter, bm->npss);
+			for(k=0; k<bm->npss; k++){
+				if(bm->psschange[k] && bm->pss_period2[k] <= 0)
+					quit("pss_period2 values must be >0 for point sources that are being scaled.\n");
+			}
+
+			readkeyprm_darray_checked(pfp, no_checking, "pss_start2", &bm->pss_start2, &counter, bm->npss);
+		}
 
 
 	/* Calculate initial sediment parameters such as
