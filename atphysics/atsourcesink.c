@@ -42,6 +42,11 @@
 					Also changed the call to read in the Solar_radiation to produce an
 					error if these parameters are not found.
 
+					24-07-2009 Bec Gorton
+					Changed the souresink function to use the new arrays for the mult, start and period
+					values instead of using a single set of values for all point sources.
+					This allows the user to scale each point source differently.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -147,10 +152,10 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 				if( n >= 0 && bm->tinfo[n].inwc && n != bm->waterid ) {
 					double mass = bm->dt*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
 
-					if( bm->nutrientchange && bm->psschange[s] && (bm->t >= (bm->pss_start*86400.0)) ){
+					if( bm->nutrientchange && bm->psschange[s] && (bm->t >= (bm->pss_start[s]*86400.0)) ){
 						/* Must correct nutrient change period into seconds as that's what bm works in */
-						end_date = (bm->pss_period + bm->pss_start)*86400.0;
-						if((strcasecmp(pss->ts.varname[i],"Si") == 0) || (bm->nut_mult == 1.0) ) {
+						end_date = (bm->pss_period[s] + bm->pss_start[s])*86400.0;
+						if((strcasecmp(pss->ts.varname[i],"Si") == 0) || (bm->nut_mult[s] == 1.0) ) {
 							nut_scale = 1.0;
 						}
 						else if( end_date < bm->t ){
@@ -158,21 +163,26 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 								nut_scale = 1.0;
 							}
 							else if( bm->change2 ){
-								if( (bm->pss_start2*86400.0 + bm->pss_period2*86400.0) > bm->t ){
-									if( bm->nut_mult2 > bm->nut_mult)
-										nut_scale = bm->nut_mult + (bm->nut_mult2 - bm->nut_mult)*((bm->t - (bm->pss_start2*86400.0))/(bm->pss_period2*86400.0));
+								if( (bm->pss_start2[s]*86400.0 + bm->pss_period2[s]*86400.0) > bm->t ){
+									if( bm->nut_mult2[s] > bm->nut_mult[s])
+										nut_scale = bm->nut_mult[s] + (bm->nut_mult2[s] - bm->nut_mult[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
 									else
-										nut_scale = bm->nut_mult - (bm->nut_mult - bm->nut_mult2)*((bm->t - (bm->pss_start2*86400.0))/(bm->pss_period2*86400.0));
+										nut_scale = bm->nut_mult[s] - (bm->nut_mult[s] - bm->nut_mult2[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
 								} else {
-									nut_scale = bm->nut_mult2;
+									nut_scale = bm->nut_mult2[s];
 								}
 							} else{
-								nut_scale = bm->nut_mult;
+								nut_scale = bm->nut_mult[s];
 							}
 						} else {
-							nut_scale = bm->nut_mult*((bm->t - (bm->pss_start*86400.0))/(bm->pss_period*86400.0));
+							nut_scale = bm->nut_mult[s]*((bm->t - (bm->pss_start[s]*86400.0))/(bm->pss_period[s]*86400.0));
 						}
 
+						if(verbose > 1){
+							fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s scaling factor = %e. Unscaled mass = %e, scaled mass = %e",
+									 bm->t, b, k, bm->pss[s].name, nut_scale, mass, (mass * nut_scale));
+
+						}
 						mass = mass * nut_scale;
 
 					} //if
