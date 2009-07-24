@@ -111,6 +111,9 @@
 					20-07-2009 Bec Gorton
 					Added support for the user to provide more than one temperature and salinity input file.
 
+					24-07-2009 Bec Gorton
+					Changed the point source scaling to store a value per point source instead of a single mult, period and start
+					value for all sources. Will require changes to input files - documented on the wiki.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -3466,15 +3469,15 @@ typedef struct
 	/*@{*/
     int    npss;            /**< Number of point source/sinks */
     PointSourceSink *pss;   /**< List of point source/sinks */
-	double nut_mult;        /**< Multiplier for gradually inc/dec nutrient inputs */
-	int    pss_period;      /**< Period over which point source nutrients inc/dec */
-	int    pss_start;       /**< Day increase/decreas of nutrients will begin */
+	double *nut_mult;        /**< Multiplier for gradually inc/dec nutrient inputs */
+	int    *pss_period;      /**< Period over which point source nutrients inc/dec */
+	int    *pss_start;       /**< Day increase/decreas of nutrients will begin */
 	int    nutrientchange;  /**< Switch to turn gradual nutrient change on */
 	int    pulsechange;     /**< Switch to turn pulse of nutrient change on */
 
-	double nut_mult2;       /**< Multiplier for second round of gradually inc/dec nutrient inputs */
-	int    pss_period2;     /**< Period over which second round of point source nutrients inc/dec */
-	int    pss_start2;      /**< Day second round of increase/decreas of nutrients will begin */
+	double *nut_mult2;       /**< Multiplier for second round of gradually inc/dec nutrient inputs */
+	int    *pss_period2;     /**< Period over which second round of point source nutrients inc/dec */
+	int    *pss_start2;      /**< Day second round of increase/decreas of nutrients will begin */
 	int    change2;         /**< Switch to turn second gradual nutrient change on */
 
     int    *psschange;  	/**< array of flags indicating whether pss can be scaled */
@@ -4329,6 +4332,7 @@ void	writeFaceGeom(FILE *fp, Face *f);
 int		createBMDataFile(char *name, MSEBoxModel *bm, int dtype);
 int		createBMSummaryDataFile(char *name, MSEBoxModel *bm);
 int	    readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, int *size, int verifsize);
+int 	readkeyprm_iarray_checked(FILE *fp, int entry_type, char *key, int **p, int *size, int verifsize);
 void    alloc_names(MSEBoxModel *bm);
 void    readBMEpiData(int fid, int dump, MSEBoxModel *bm);
 void    readBMEpiInfo(int fid, MSEBoxModel *bm);
