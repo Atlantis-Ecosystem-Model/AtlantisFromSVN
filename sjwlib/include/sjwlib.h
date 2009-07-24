@@ -12,6 +12,10 @@
     Revisions:      18/06/97 JRW
 		    Added dumfile.h
 
+
+		    24-07-2009 Bec Gorton
+		    Added the readkeyprm_iarray function so that we can read in integer arrays using a generic function.
+
     $Id$
 
 *********************************************************************/
@@ -88,6 +92,7 @@ int     skipToKeyEnd(FILE *fp, char *key);
 int     readkeyprm_i(FILE *fp, char *key, int *p);
 int     readkeyprm_d(FILE *fp, char *key, double *p);
 int	    readkeyprm_darray(FILE *fp, char *key, double **p, int *size);
+int		readkeyprm_iarray(FILE *fp, char *key, int **p, int *size);
 int     readkeyprm_s(FILE *fp, char *key, char *p);
 int     keyfscanf(FILE *fp, char *key, char *format, ...);
 int	    nc_dimid(int cdfid, const char* name);
