@@ -60,6 +60,8 @@
 					It was done this way to make for quicker testing - its easier to compare lots of small
 					files instead of many really big files.
 
+					24-07-2009 Bec Gorton
+					Added the readkeyprm_iarray_checked function that was be used to read in a checked integer array.
 *********************************************************************/
 
 #include <stdio.h>
@@ -1432,6 +1434,62 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, i
 
 	return ans;
 }
+
+
+
+/**
+ * \brief Routine to error check size of array as its read in
+ *
+ *	entry_type indicates what parameter assertion checks have to be made
+ *	0 = none
+ *	1 = values are 1 or 0 only (as is a flag)
+ *	2 = values are [0,1]
+ *	3 = values are [0,1] and sum of values is 1.0
+ */
+int readkeyprm_iarray_checked(FILE *fp, int entry_type, char *key, int **p, int *size, int verifsize)
+{
+	int i = 0, sized = 0;
+	int ans = 1;
+
+	ans = readkeyprm_iarray(fp, key, p, size);
+	sized = *size;
+
+	if( verifsize > 0 && sized != verifsize ){
+		quit("Array %s is wrong size (expecting %d and got %d as defined size from param file)\n", key, verifsize, sized);
+		ans = 0;
+	}
+	else if ((sized != 1) && (verifsize > -2) && (verifsize < 1)){
+		fprintf(stderr,"\n");
+		warn("No verification of size possible for %s\n", key);
+	}
+
+	if(!ans)
+		quit("\n");
+
+	switch(entry_type){
+	case no_checking:
+		/* No checks needed */
+		break;
+	case binary_check:
+		/* Flag values only (i.e. either 1 or 0 only) */
+		for(i=0; i<sized; i++){
+			if((*p)[i] != 0 && (*p)[i] != 1)
+				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %d\n", key, i, (*p)[i]);
+		}
+		break;
+	case proportion_check:
+	case probability_check:
+	case integer_check:
+		/* Do nothing */
+		break;
+	default:
+		quit("Check id for array check must be 0, 1, 2 or 3. You have set %d, so recode\n", entry_type);
+		break;
+	}
+
+	return ans;
+}
+
 
 /**
  * \brief This routine makes one last call to textfiles before shutdown
