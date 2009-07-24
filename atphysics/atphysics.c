@@ -355,7 +355,6 @@ void initPhysics(MSEBoxModel *bm)
 		readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->nut_mult, &counter, bm->npss);
 
 		for(k=0; k<bm->npss; k++){
-			printf("bm->psschange[%d] = %e\n", k, bm->nut_mult[k] );
 			if(bm->psschange[k] && bm->nut_mult[k] < 0)
 				quit("pss_mult values must be >0 for point sources that are being scaled.\n");
 		}
