@@ -1,21 +1,25 @@
 /*
 
     File:           keyfile.c
-    
+
     Created:        Tue Nov 8 13:28:29 EST 1994
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines to handle ascii keyword
 		    files. These files are commonly
 		    used by me to read key - parameter
 		    pairs in various programs
-    
+
     Arguments:      See each routine below.
 
     Revisions:      30/04/98 JRW
 		    Permit parameters to be independent of case.
+
+				24-07-2009 Bec Gorton
+				Added the readkeyprm_iarray function so that we can read in integer arrays using a generic function.
+
 
     $Id$
 
@@ -91,7 +95,7 @@ int skipToKeyStart(FILE *fp, char *key)
     /* seek to start of line */
     if( fseek(fp,fpos,0) < 0 )
 	return(0);
-    
+
     return(1);
 }
 
@@ -141,7 +145,7 @@ int skipToKeyEnd(FILE *fp, char *key)
     /* seek to character after key */
     if( fseek(fp,fpos+len,0) < 0 )
 	return(0);
-    
+
     return(1);
 }
 
@@ -165,7 +169,7 @@ int readkeyprm_i(FILE *fp, char *key, int *p)
     /* Echo to stdout if verbose enough */
     if( keyprm_verbose > 1 )
 	printf("%s  %d\n",key,*p);
-    
+
     return(1);
 }
 
@@ -264,6 +268,78 @@ int i=0;
     return 1;
 }
 
+
+
+/** Read an array of int values following a key.
+  *
+  * @param fp pointer to stdio FILE structure.
+  * @param key keyname to locate in file.
+  * @param p pointer to returned array of int values.
+  * @param size pointer to returned array size.
+  * @return non-zero if successful.
+  */
+int
+readkeyprm_iarray(FILE *fp, char *key, int **p, int *size)
+{
+int i=0;
+
+    /* Read parameter */
+    if( !skipToKeyEnd(fp,key) )
+	return(0);
+
+    if( fscanf(fp,"%d",size) != 1  || *size < 0) {
+	keyprm_errfn("readkeyprm_iarray: Parameter %s array size format bad\n",
+			key);
+	return -1;
+    }
+
+    if (*size > 0) {
+       int val = 0.0;
+       int lastval = 0.0;
+
+/* allocate memory for the array if required */
+
+       if( *p==NULL && (*p=(int *)malloc((*size)*sizeof(int))) == NULL ) {
+           keyprm_errfn("readkeyprm_iarray: %s: Can't read array value\n",key);
+           return(-1);
+       }
+
+/**** Now populate the array, if we run out of values, then pad
+ **** to end with the last value
+ ****/
+       for (i=0; i<(*size); ++i) {
+	   if(fscanf(fp,"%d",&val) != 1 ) {
+	      if ( i == 0 ) {
+	         keyprm_errfn("readkeyprm_iarray: %s: Can't read any array values\n", key);
+		 return -1;
+	      }
+	      else {
+/* not enough values - fill remainder with last value */
+                 warn("readkeyprm_iarray: %s: Filling to end of array with last value, %d\n",key, lastval);
+                 for(; i<(*size); ++i)
+                    (*p)[i] = lastval;
+		 break;
+	      }
+	   }
+	   else {
+/* A single value was located, so populate the array */
+	      (*p)[i] = val;
+	      lastval = val;
+	   }
+       }
+    }
+
+
+       /* Echo to stdout if verbose enough */
+    if( keyprm_verbose > 1 ) {
+        printf("%s  %d\n",key, *size);
+	for (i=0; i<(*size); ++i)
+	   printf("%d\n", (*p)[i]);
+    }
+
+    return 1;
+}
+
 /** Read a character string following a key.
   *
   * @param fp pointer to stdio FILE structure.
@@ -283,7 +359,7 @@ int readkeyprm_s(FILE *fp, char *key, char *p)
 
     if( fgets(line,MAXLINELEN,fp) != line )
 	quit("readkeyprm_s: Can't read %s\n",key);
-    
+
     /* Strip leading space */
     for(s=line; *s && isspace(*s); s++) /* loop */;
 
