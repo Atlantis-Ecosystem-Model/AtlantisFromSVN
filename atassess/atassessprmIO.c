@@ -61,6 +61,10 @@
 					Changed the loading of the avail, randM, randF and randM values to
 					be read in a loop.
 
+					24-07-2009 Bec Gorton
+					Set the error function to quit to force users to have parameters in input files. If these were not rea din then
+					there are memory problems in atlantis - better to force users to specify these values.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -86,6 +90,8 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
 		printf("# Assessment parameters\n");
 		keyprm_verbose = max(0,verbose - 2);
     }
+
+    set_keyprm_errfn(quit);
 
     /* This is where the parameters are read. */
 	/* Data and sampling model definitions */
