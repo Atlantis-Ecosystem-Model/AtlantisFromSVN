@@ -91,7 +91,6 @@ void nz_from_nomdz(MSEBoxModel *bm)
 {
     int b = 0;
 
-
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
