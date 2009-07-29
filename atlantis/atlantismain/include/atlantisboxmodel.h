@@ -167,6 +167,8 @@
 					Added the FC_case_id fishery parameters - the FC_case values will now be stored in bm->SP_FISHERYprms array.
 					Added the harvestModuel structure to the box model structure.
 
+					20-07-2009 Bec Gorton
+					Added support for the user to provide more than one temperature and salinity input file.
 
 
 *********************************************************************/
@@ -3148,8 +3150,12 @@ typedef struct
 	 * Input file management
 	 */
 	/*@{*/
-    char tempfname[BMSLEN]; /**< Temperature file name */
-    char saltfname[BMSLEN]; /**< Temperature file name */
+	int 	ntempFiles;
+	int 	nsaltFiles;
+	char **tempfname; /**< Temperature file names */
+	char **saltfname; /**< Temperature file names */
+	int curTempFile;           /**< Index of currently used temperature file */
+	int curSaltFile;           /**< Index of currently used salnity file */
 	/*@}*/
 
     /**@name
