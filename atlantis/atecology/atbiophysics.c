@@ -22,6 +22,12 @@
 				phytoplankton in the same order as the 'new' code so that floating point adding
 				issues are not obvious.
 
+				20-07-2009 Bec Gorton
+				Fixed a bug in the LightProcess code. This was missing the line:
+					Y1 = (double*) pBox->sm.tr[pBox->sm.topk];
+				to set the Y1 value to point to teh top of the sediment layer.
+				Thus the light value at the last water column (0) was being over written.
+
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -188,7 +194,7 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 
 	lightsurf = lighttop;
 
-/* Calculate thickness and light intensity on surfaces of water column cells */
+	/* Calculate thickness and light intensity on surfaces of water column cells */
 	/* Loop for all water column cells */
 	for (ij=numwclayer-1; ij>-1; ij--)  	{
 	    Y1 = (FPTYPE*) pBox->tr[ij];
@@ -278,8 +284,8 @@ conditions - adaptation calculated here.
 		lighttop = lightbot;
 	}
 
-/* Save light intensity on surface of the first sediment cell. */
-
+	/* Save light intensity on surface of the first sediment cell. */
+	Y1 = (double*) pBox->sm.tr[pBox->sm.topk];
   	switch(bm->flaglightopt){
 	case light_orig:
 		lightbot = lightsurf*exp(-Kd*midwater_dz);
