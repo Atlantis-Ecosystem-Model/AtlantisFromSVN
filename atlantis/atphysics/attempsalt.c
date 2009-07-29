@@ -19,6 +19,12 @@
 					Changed the ncopen calls to use sjw_ncopen. This function checks that the
 					netcdf file exits before calling ncopen which will crash if the file is not
 					found.
+
+					19-07-2009 Bec Gorton
+					Changed the temperature and salinity code to allow for more than
+					a single temperature and salinity file to be specified in the forcing input file.
+					This will require changes to all model run files - documentation will be on the wiki for users.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -65,12 +71,47 @@ void tempsalt_init(MSEBoxModel *bm)
 	readkeyprm_i(fp,"use_tempfiles",&bm->use_tempfiles);
 	if(bm->use_tempfiles){
 		printf("use_tempfiles: %d\n", bm->use_tempfiles);
-	    readkeyprm_s(fp,"Temperature",bm->tsinput.tempfname);
+
+		/* Read the number of files */
+		readkeyprm_i(fp,"ntempfiles",&bm->tsinput.ntempFiles);
+		if( bm->tsinput.ntempFiles < 1 )
+			quit("tempsalt_init: Must be at least 1 temperature input file (%d in %s)\n",bm->tsinput.ntempFiles,bm->forceIfname);
+
+		printf("bm->tsinput.ntempFiles  = %d\n", bm->tsinput.ntempFiles);
+		/* Allocate memory for file names if necessary */
+		bm->tsinput.tempfname = c_alloc2d(BMSLEN,bm->tsinput.ntempFiles);
+
+	   // readkeyprm_s(fp,"Temperature",bm->tsinput.tempfname);
+
+	    /* Read the list of files */
+		for(i=0; i<bm->tsinput.ntempFiles; i++) {
+			char key[BMSLEN];
+			sprintf(key,"Temperature%d.name",i);
+			printf("key = %s\n", key);
+			readkeyprm_s(fp,key,bm->tsinput.tempfname[i]);
+		}
 	}
 
 	readkeyprm_i(fp,"use_saltfiles",&bm->use_saltfiles);
-	if(bm->use_saltfiles)
-	    readkeyprm_s(fp,"Salinity",bm->tsinput.saltfname);
+	if(bm->use_saltfiles){
+	    /* Read the number of files */
+		readkeyprm_i(fp,"nsaltfiles",&bm->tsinput.nsaltFiles);
+		if( bm->tsinput.nsaltFiles < 1 )
+			quit("tempsalt_init: Must be at least 1 salinity input file (%d in %s)\n",bm->tsinput.nsaltFiles, bm->forceIfname);
+
+		/* Allocate memory for file names if necessary */
+		bm->tsinput.saltfname = c_alloc2d(BMSLEN,bm->tsinput.nsaltFiles);
+
+	   // readkeyprm_s(fp,"Temperature",bm->tsinput.tempfname);
+
+		/* Read the list of files */
+		for(i=0; i<bm->tsinput.nsaltFiles; i++) {
+			char key[BMSLEN];
+			sprintf(key,"Salinity%d.name",i);
+			readkeyprm_s(fp,key,bm->tsinput.saltfname[i]);
+		}
+	}
+
 
     /* Close the parameter file */
     fclose(fp);
@@ -78,6 +119,10 @@ void tempsalt_init(MSEBoxModel *bm)
 
     warn("tempsalt_init: Starting from beginning of salt and temp inputs\n"
 	 "This will probably be incorrect for a 'hot' start of the model\n\n");
+
+    bm->tsinput.curTempFile = 0;
+    bm->tsinput.curSaltFile = 0;
+
 
     open_tempsalt(bm,bm->tsinput.tempfname,bm->tsinput.saltfname);
 
@@ -107,7 +152,8 @@ void get_temp(MSEBoxModel *bm)
     if( tstepnum >= bm->tsinput.tnstep ) {
 	/* Yes - close it and open the next one */
 		close_tempsalt(bm,0);
-		open_tempsalt(bm,bm->tsinput.tempfname,0);
+		bm->tsinput.curTempFile = (bm->tsinput.curTempFile+1)%bm->tsinput.ntempFiles;
+		open_tempsalt(bm,bm->tsinput.tempfname[bm->tsinput.curTempFile],0);
 		tstepnum = bm->tsinput.tnextrec;
     }
 
@@ -195,7 +241,9 @@ void get_salt(MSEBoxModel *bm)
     if( sstepnum >= bm->tsinput.snstep ) {
 	/* Yes - close it and open the next one */
 		close_tempsalt(bm,1);
-		open_tempsalt(bm,0,bm->tsinput.saltfname);
+		bm->tsinput.curSaltFile = (bm->tsinput.curSaltFile+1)%bm->tsinput.nsaltFiles;
+		open_tempsalt(bm,0,bm->tsinput.saltfname[bm->tsinput.curSaltFile]);
+
 		sstepnum = bm->tsinput.snextrec;
     }
 
@@ -477,7 +525,7 @@ void close_tempsalt(MSEBoxModel *bm, int index)
 	if(!index && bm->use_tempfiles){
 		/* Close temperature file */
 		if( bm->tsinput.tempfid >= 0 )
-		ncclose(bm->tsinput.tempfid);
+			ncclose(bm->tsinput.tempfid);
 		bm->tsinput.tempfid = -1;
 
 		/* Free buffers */
