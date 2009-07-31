@@ -29,6 +29,8 @@ typedef struct {
 	FPTYPE k_patches;
 	FPTYPE k_mismatch;
 
+	FPTYPE ***selectivity;
+
 
 }atHarvestStructure;
 

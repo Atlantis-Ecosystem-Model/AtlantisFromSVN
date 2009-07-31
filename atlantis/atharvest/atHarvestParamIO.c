@@ -331,8 +331,6 @@ void readFisheryParamXMLFloat(MSEBoxModel *bm, xmlNodePtr parent, char *paramNam
 }
 
 
-
-
 void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, int checkType, FPTYPE ***arrayPtr){
 	int guild, fisheryIndex, cohort;
 	xmlNodePtr attributeGroup;
@@ -360,32 +358,33 @@ void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, xmlNodePtr parent, char *par
 }
 
 
-void readGroupcohortFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent){
+void readGroupCohortFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, double ***targetArray){
 	int guild;
-	xmlNodePtr attributeGroup, cohortNode;
+	xmlNodePtr attributeGroup, speciesNode;
 	FPTYPE *values = 0;
 	int b, cohort;
 
-
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, "ConstantAgeGroupSelectivity");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
-		quit("readGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, "ConstantAgeGroupSelectivity");
+		quit("readGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
 
-	printf("Read fisheries groups parameters ConstantAgeGroupSelectivity\n");
+	if(verbose > 1)
+		printf("Read fisheries groups parameters %s\n", paramName);
 
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
 		if(FunctGroupArray[guild].isImpacted == TRUE){
+			speciesNode = getAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, FunctGroupArray[guild].groupCode);
+			if (speciesNode == NULL)
+					quit("readGroupCohortFisheryParamXML - %s/%s attribute group not found.\n", paramName, FunctGroupArray[guild].groupCode);
+
 			for(cohort = 0; cohort < 2; cohort++){
-				cohortNode = getAtlantisXMLNode(ATLANTIS_AGE_CLASS_ATTRIBUTE, attributeGroup, cohortStrings[cohort]);
-
-
-				readAtlantisXMLArrayChecked(ATLANTIS_FISHERY_GROUP_ATTRIBUTE,
-						attributeGroup,
+				readAtlantisXMLArrayChecked(ATLANTIS_AGE_CLASS_ATTRIBUTE,
+						speciesNode,
 						no_checking,
-						FunctGroupArray[guild].groupCode, &values, bm->K_num_fisheries);
+						cohortStrings[cohort], &values, bm->K_num_fisheries);
 
 				for (b = 0; b < bm->K_num_fisheries; b++) {
-					selectivity[guild][b][cohort] = values[b];
+					targetArray[guild][b][cohort] = values[b];
 				}
 				free(values);
 			}
@@ -541,7 +540,7 @@ void readFishingSelectivityXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Fishing_Selectivity");
 
 	readGroupFisheryParamXML(bm, groupingNode, sel_id);
-	readGroupcohortFisheryParamXML(bm, groupingNode);
+	readGroupCohortFisheryParamXML(bm, groupingNode, "ConstantAgeGroupSelectivity", bm->atHarvestModule->selectivity);
 
 	selGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Selectivity_Curve");
 
@@ -557,6 +556,8 @@ void readFishingSelectivityXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	readFisheryParamXML(bm, selGroupNode, sel_bilsm1_id);
 	readFisheryParamXML(bm, selGroupNode, sel_bilsm2_id);
 }
+
+
 
 
 /**************************************************************************//**
@@ -577,6 +578,8 @@ int readModelHarvestParameters(MSEBoxModel *bm, char *filename) {
 	readFisheryTimeValues(bm, inputDoc->children);
 	readCatchReportingValues(bm, inputDoc->children);
 	readFishingMortalityXML(bm, inputDoc->children);
+	readFishingSelectivityXML(bm, inputDoc->children);
+
 
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */

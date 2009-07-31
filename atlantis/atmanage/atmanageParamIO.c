@@ -1503,7 +1503,7 @@ void selectivityFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp 
 
     readArray ( &values, bm->K_num_fisheries, valueStr, fp, checkType, str );
     for ( i=0; i < bm->K_num_fisheries; i++ )
-        selectivity[speciesIndex][i][adultIndex] = values[i];
+        bm->atHarvest->selectivity[speciesIndex][i][adultIndex] = values[i];
 
     // Free allocated memory
     free ( values );

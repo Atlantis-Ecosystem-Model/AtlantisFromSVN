@@ -619,7 +619,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					sel = bm->SP_FISHERYprms[sp][nf][sel_id] + addlsm;
 					break;
 				case q_ageconst_id:	/* Constant proportion of maturity stage - also used for stages in cephalopods */
-					sel = selectivity[sp][nf][stage] + addlsm;
+					sel = bm->atHarvestModule->selectivity[sp][nf][stage] + addlsm;
 					break;
 				case q_logistic_id:	/* Dynamic so selectivity based on size, logistic */
 					sel_b = bm->FISHERYprms[nf][sel_b_id] + addsigma;
@@ -648,11 +648,11 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				case q_knife_id: /* Knife edged */
 					if(sp < CEPguild_id){
 						/* For vertebrates check to see if over minimum length */
-						sel_lsm = selectivity[sp][nf][juv_id];;
+						sel_lsm = bm->atHarvestModule->selectivity[sp][nf][juv_id];;
 						if(li < sel_lsm)
 							sel = 0.0;
 						else
-							sel = selectivity[sp][nf][adult_id] + addlsm;
+							sel = bm->atHarvestModule->selectivity[sp][nf][adult_id] + addlsm;
 					} else {
 						/* For invertebrates assume all equally available as no size check possible */
 						sel = bm->SP_FISHERYprms[sp][nf][sel_id] + addlsm;
@@ -2695,7 +2695,7 @@ void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
     							spbiom = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 
     							/* Get catch per fishery */
-    							sel = selectivity[sp][nf][stage];
+    							sel = bm->atHarvestModule->selectivity[sp][nf][stage];
     							q = bm->SP_FISHERYprms[sp][nf][q_id];
     							loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id];
     							spfishing = FCpressure * sel* q * spbiom * (1.0 - loadDetFC) * swept_area;
@@ -2714,7 +2714,7 @@ void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
 					spbiom = bm->boxes[ij].tr[k][pid];
 
 					/* Get catch per fishery */
-					sel = selectivity[sp][nf][stage];
+					sel = bm->atHarvestModule->selectivity[sp][nf][stage];
 					q = bm->SP_FISHERYprms[sp][nf][q_id];
 					loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id];
 					spfishing = FCpressure * sel* q * spbiom * (1.0 - loadDetFC) * swept_area;
@@ -2729,7 +2729,7 @@ void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
 					spbiom = bm->boxes[ij].tr[k][pid];
 
 					/* Get catch per fishery */
-					sel = selectivity[sp][nf][stage];
+					sel = bm->atHarvestModule->selectivity[sp][nf][stage];
 					q = bm->SP_FISHERYprms[sp][nf][q_id];
 					loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id];
 					spfishing = FCpressure * sel* q * spbiom * (1.0 - loadDetFC) * swept_area;
@@ -2757,7 +2757,7 @@ void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
 						spbiom = bm->boxes[ij].epi[pid];
 						/* Get catch per fishery */
 						for(nf=0; nf<bm->K_num_fisheries; nf++){
-							sel = selectivity[sp][nf][stage];
+							sel = bm->atHarvestModule->selectivity[sp][nf][stage];
 							q = bm->SP_FISHERYprms[sp][nf][q_id];
 							loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id];
 							spfishing = FCpressure * sel* q * spbiom * (1.0 - loadDetFC) * swept_area;

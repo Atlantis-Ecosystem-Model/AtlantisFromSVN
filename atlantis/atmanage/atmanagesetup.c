@@ -883,30 +883,30 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         }
     }
 
-    /* Constant selectivity parameters */
-    for ( i=0; i<nfleets; i++ )
-    {
-        for ( b=0; b<2; b++ )
-        {
-            selectivity[BCguild_id][i][b] = bm->SP_FISHERYprms[BCguild_id][i][sel_id];//sel_BCi[i];
-            selectivity[BDguild_id][i][b] = bm->SP_FISHERYprms[BDguild_id][i][sel_id];//sel_BDi[i];
-            selectivity[BFSguild_id][i][b] = bm->SP_FISHERYprms[BFSguild_id][i][sel_id];//sel_BFSi[i];
-            selectivity[BFFguild_id][i][b] = bm->SP_FISHERYprms[BFFguild_id][i][sel_id];//sel_BFFi[i];
-            selectivity[BFDguild_id][i][b] = bm->SP_FISHERYprms[BFDguild_id][i][sel_id];//sel_BFDi[i];
-            selectivity[BGguild_id][i][b] = bm->SP_FISHERYprms[BGguild_id][i][sel_id];//sel_BGi[i];
-            selectivity[BMSguild_id][i][b] = bm->SP_FISHERYprms[BMSguild_id][i][sel_id];//sel_BMSi[i];
-            selectivity[BMLguild_id][i][b] = bm->SP_FISHERYprms[BMLguild_id][i][sel_id];//sel_BMLi[i];
-            selectivity[BMDguild_id][i][b] = bm->SP_FISHERYprms[BMDguild_id][i][sel_id];//sel_BMDi[i];
-            selectivity[MAguild_id][i][b] = bm->SP_FISHERYprms[MAguild_id][i][sel_id];//sel_MAi[i];
-            selectivity[SGguild_id][i][b] = bm->SP_FISHERYprms[SGguild_id][i][sel_id];//sel_SGi[i];
-            selectivity[ZGguild_id][i][b] = bm->SP_FISHERYprms[ZGguild_id][i][sel_id];//sel_ZGi[i];
-            selectivity[ZLguild_id][i][b] = bm->SP_FISHERYprms[ZLguild_id][i][sel_id];//sel_ZLi[i];
-            selectivity[MBguild_id][i][b] = bm->SP_FISHERYprms[MBguild_id][i][sel_id];//sel_MBi[i];
-        }
-
-        /* Reset checks */
-        bm->FISHERYprms[i][reset_id] = 1;
-    }
+//    /* Constant selectivity parameters */
+//    for ( i=0; i<nfleets; i++ )
+//    {
+//        for ( b=0; b<2; b++ )
+//        {
+//            selectivity[BCguild_id][i][b] = bm->SP_FISHERYprms[BCguild_id][i][sel_id];//sel_BCi[i];
+//            selectivity[BDguild_id][i][b] = bm->SP_FISHERYprms[BDguild_id][i][sel_id];//sel_BDi[i];
+//            selectivity[BFSguild_id][i][b] = bm->SP_FISHERYprms[BFSguild_id][i][sel_id];//sel_BFSi[i];
+//            selectivity[BFFguild_id][i][b] = bm->SP_FISHERYprms[BFFguild_id][i][sel_id];//sel_BFFi[i];
+//            selectivity[BFDguild_id][i][b] = bm->SP_FISHERYprms[BFDguild_id][i][sel_id];//sel_BFDi[i];
+//            selectivity[BGguild_id][i][b] = bm->SP_FISHERYprms[BGguild_id][i][sel_id];//sel_BGi[i];
+//            selectivity[BMSguild_id][i][b] = bm->SP_FISHERYprms[BMSguild_id][i][sel_id];//sel_BMSi[i];
+//            selectivity[BMLguild_id][i][b] = bm->SP_FISHERYprms[BMLguild_id][i][sel_id];//sel_BMLi[i];
+//            selectivity[BMDguild_id][i][b] = bm->SP_FISHERYprms[BMDguild_id][i][sel_id];//sel_BMDi[i];
+//            selectivity[MAguild_id][i][b] = bm->SP_FISHERYprms[MAguild_id][i][sel_id];//sel_MAi[i];
+//            selectivity[SGguild_id][i][b] = bm->SP_FISHERYprms[SGguild_id][i][sel_id];//sel_SGi[i];
+//            selectivity[ZGguild_id][i][b] = bm->SP_FISHERYprms[ZGguild_id][i][sel_id];//sel_ZGi[i];
+//            selectivity[ZLguild_id][i][b] = bm->SP_FISHERYprms[ZLguild_id][i][sel_id];//sel_ZLi[i];
+//            selectivity[MBguild_id][i][b] = bm->SP_FISHERYprms[MBguild_id][i][sel_id];//sel_MBi[i];
+//        }
+//
+//        /* Reset checks */
+//        bm->FISHERYprms[i][reset_id] = 1;
+//    }
 
 
     /* Sanity check on port activation */
@@ -1727,7 +1727,7 @@ void getCatchIndex ( MSEBoxModel *bm )
 
 void managePreLoadArrayAllocation ( MSEBoxModel *bm )
 {
-    int nimpactsp = bm->K_num_impacted_sp;
+   // int nimpactsp = bm->K_num_impacted_sp;
    // int ncells = bm->nbox;
     int nfleets = bm->K_num_fisheries;
 
@@ -1738,7 +1738,7 @@ void managePreLoadArrayAllocation ( MSEBoxModel *bm )
     gear_conflict = AllocInit2DArrayDouble ( nfleets, nfleets, 0.0 );
     bm->BiTAC_sp = AllocInit4DArrayDouble ( 2, bm->K_num_impacted_sp, totalreg_id+1, 6, 0.0 );
     FC_case = AllocInit2DArrayDouble ( bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
-    selectivity = AllocInit3DArrayDouble ( 2, nfleets, nimpactsp, 0.0 );
+    //selectivity = AllocInit3DArrayDouble ( 2, nfleets, nimpactsp, 0.0 );
 
 }
 

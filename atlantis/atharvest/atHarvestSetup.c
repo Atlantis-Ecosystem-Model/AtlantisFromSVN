@@ -20,7 +20,7 @@ void setupFisheryPrmStrings(MSEBoxModel *bm);
 
 
 void initHarvest(MSEBoxModel *bm, FILE *llogfp){
-
+	int i,b;
 	char convertedXMLFileName[50];
 
 	setupFisheryPrmStrings(bm);
@@ -41,6 +41,34 @@ void initHarvest(MSEBoxModel *bm, FILE *llogfp){
 	convertHarvestToXML(bm, bm->fishprmIfname, convertedXMLFileName);
 
 	readModelHarvestParameters(bm, convertedXMLFileName);
+
+
+	/* Constant selectivity parameters */
+	for ( i=0; i<bm->K_num_fisheries; i++ )
+	{
+		for ( b=0; b<2; b++ )
+		{
+			bm->atHarvestModule->selectivity[BCguild_id][i][b] = bm->SP_FISHERYprms[BCguild_id][i][sel_id];//sel_BCi[i];
+			bm->atHarvestModule->selectivity[BDguild_id][i][b] = bm->SP_FISHERYprms[BDguild_id][i][sel_id];//sel_BDi[i];
+			bm->atHarvestModule->selectivity[BFSguild_id][i][b] = bm->SP_FISHERYprms[BFSguild_id][i][sel_id];//sel_BFSi[i];
+			bm->atHarvestModule->selectivity[BFFguild_id][i][b] = bm->SP_FISHERYprms[BFFguild_id][i][sel_id];//sel_BFFi[i];
+			bm->atHarvestModule->selectivity[BFDguild_id][i][b] = bm->SP_FISHERYprms[BFDguild_id][i][sel_id];//sel_BFDi[i];
+			bm->atHarvestModule->selectivity[BGguild_id][i][b] = bm->SP_FISHERYprms[BGguild_id][i][sel_id];//sel_BGi[i];
+			bm->atHarvestModule->selectivity[BMSguild_id][i][b] = bm->SP_FISHERYprms[BMSguild_id][i][sel_id];//sel_BMSi[i];
+			bm->atHarvestModule->selectivity[BMLguild_id][i][b] = bm->SP_FISHERYprms[BMLguild_id][i][sel_id];//sel_BMLi[i];
+			bm->atHarvestModule->selectivity[BMDguild_id][i][b] = bm->SP_FISHERYprms[BMDguild_id][i][sel_id];//sel_BMDi[i];
+			bm->atHarvestModule->selectivity[MAguild_id][i][b] = bm->SP_FISHERYprms[MAguild_id][i][sel_id];//sel_MAi[i];
+			bm->atHarvestModule->selectivity[SGguild_id][i][b] = bm->SP_FISHERYprms[SGguild_id][i][sel_id];//sel_SGi[i];
+			bm->atHarvestModule->selectivity[ZGguild_id][i][b] = bm->SP_FISHERYprms[ZGguild_id][i][sel_id];//sel_ZGi[i];
+			bm->atHarvestModule->selectivity[ZLguild_id][i][b] = bm->SP_FISHERYprms[ZLguild_id][i][sel_id];//sel_ZLi[i];
+			bm->atHarvestModule->selectivity[MBguild_id][i][b] = bm->SP_FISHERYprms[MBguild_id][i][sel_id];//sel_MBi[i];
+		}
+
+		/* Reset checks */
+		bm->FISHERYprms[i][reset_id] = 1;
+	}
+
+
 
 }
 
@@ -67,8 +95,12 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(bm->fisheryParamNAME[selcurve_id], "%s", "_selcurve");
 	sprintf(bm->fisheryParamNAME[flagmanage_id], "%s", "_flagmanage");
 	sprintf(bm->fisheryParamNAME[flagTACpartipcate_id], "%s", "flagTACparticipate_");
+	//sprintf(bm->fisheryParamNAME[flagDV_id], "%s", "_flagDV");
 
 	sprintf(bm->fisheryParamNAME[flagcap_id], "%s", "_flagcap");
+	//sprintf(bm->fisheryParamNAME[flagcap_peak_id], "%s", "_flagcap_peak");
+	//sprintf(bm->fisheryParamNAME[flaguseall_id], "%s", "_flaguseall");
+
 	sprintf(bm->fisheryParamNAME[flagseasonal_id], "%s", "_flagseasonal");
 	sprintf(bm->fisheryParamNAME[flagmpa_id], "%s", "_flagmpa");
 	sprintf(bm->fisheryParamNAME[flagchangeSEL_id], "%s", "_changeSEL");
@@ -109,6 +141,7 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(bm->fisheryParamNAME[cap_id], "%s", "_cap");
 	sprintf(bm->fisheryParamNAME[seasonopen_id], "%s", "_seasonopen");
 	sprintf(bm->fisheryParamNAME[seasonclose_id], "%s", "_seasonclose");
+	//sprintf(bm->fisheryParamNAME[mFCpeak_id], "%s", "_mFCpeak");
 
 	sprintf(bm->fisheryParamNAME[landallTAC_sp_id], "%s", "_landallTAC_sp");
 	sprintf(bm->fisheryParamNAME[max_num_sp_id], "%s", "_max_num_sp");
@@ -116,6 +149,7 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(bm->fisheryParamNAME[FC_restrict_id], "%s", "_FC_restrict");
 	sprintf(bm->fisheryParamNAME[FC_period_id], "%s", "_FC_period");
 	sprintf(bm->fisheryParamNAME[FC_period2_id], "%s", "_FC_period2");
+	//sprintf(bm->fisheryParamNAME[deemedvalue_id], "%s", "_deemedvalue");
 
 	sprintf(bm->fisheryParamNAME[FC_restrict_endangered_id], "%s", "_FC_restrict_endangered");
 	sprintf(bm->fisheryParamNAME[FC_endanger_period_id], "%s", "_FC_endanger_period");

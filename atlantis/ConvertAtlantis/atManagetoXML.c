@@ -314,8 +314,6 @@ void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 	createHarvestParamXML(bm, fp, groupingNode, mEff_thresh_top_id, "EffortTopThreshold", "_mEff_thresh_top$", "CPUE threshold", "", FLOAT, "1.0");
 	createHarvestParamXML(bm, fp, groupingNode, mEff_shift_id, "EffortShift", "_mEff_shift$", "Effort decrease will be (1-mEff_prop) and increase will be (1+mEff_prop)", "", FLOAT, "0.0");
 
-
-
 	createHarvestParamXML(bm, fp, groupingNode, mFCscale_id, "DistanceScaler", "_mFCscale$", "Distance scalar for each fishery (this scales impact of travel on effort allocation)", "", FLOAT, "1.0");
 
 	createHarvestParamXML(bm, fp, groupingNode, EffortLevel_id, "EffortCoefficient", "_Effort$", "Effort per day for each fishery (so this is effort in total days per day fished by the fishery)", "", FLOAT, "0 - 20800");

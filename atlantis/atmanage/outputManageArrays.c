@@ -21,7 +21,7 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 	int nfishedsp = bm->K_num_fished_sp;
 	int nfishedtacsp = bm->K_num_fishedtac_sp;
 	int nimpactsp = bm->K_num_impacted_sp;
-	int ncohorts = bm->K_num_cohorts;
+//	int ncohorts = bm->K_num_cohorts;
 	int nports = bm->K_num_ports;
 	int nbasket = bm->K_num_basket;
 	int i;
@@ -119,8 +119,6 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 		//k_cover = (FPTYPE **)alloc2d(ncells, nfleets);
 		//output2DArray(fp, k_cover, ncells, nfleets, "k_cover");
 
-		//FFCDR = (FPTYPE ***)alloc3d(ncohorts, nfleets, nimpactsp);
-		output3DArray(fp, FFCDR, ncohorts, nfleets, nimpactsp, "FFCDR");
 
 		//mEff = (FPTYPE **)alloc2d(4, nfleets);
 		output2DArray(fp, mEff, 4, nfleets, "mEff");
@@ -139,9 +137,6 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 
 		//SELchange = (FPTYPE ***)alloc3d(4, SEL_max_num_changes, nfleets);
 		output3DArray(fp, SELchange, 4, SEL_max_num_changes, nfleets, "SELchange");
-
-		//selectivity = (FPTYPE ***)alloc3d(2, nfleets, nimpactsp);
-		output3DArray(fp, selectivity, 2, nfleets, nimpactsp, "selectivity");
 
 		//SWEPTchange = (FPTYPE ***)alloc3d(4, SWEPT_max_num_changes, nfleets);
 		output3DArray(fp, SWEPTchange, 4, SWEPT_max_num_changes, nfleets, "SWEPTchange");

@@ -30,7 +30,7 @@ extern int **catchind, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 extern FPTYPE ***FFCDR, ***p_fishi, ***Effort_vdistrib, **CatchSum, ****TACchange,
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***MPAchange, ***SWEPTchange, **FC_hdistrib, **effort_scale,
-	***selectivity, ***Effort_hdistrib,***CAPchange,**origEffort_vdistrib;
+	/****selectivity, */ ***Effort_hdistrib,***CAPchange,**origEffort_vdistrib;
 
 extern FPTYPE H2Otemp, tot_model_area;
 extern  FPTYPE   wcLayerThick, smLayerThick;

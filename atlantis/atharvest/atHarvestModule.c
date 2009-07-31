@@ -24,9 +24,8 @@ void allocateHarvestStruct(MSEBoxModel *bm){
 	bm->atHarvestModule->anneffortfp = NULL;
 
 	/* Allocate the arrays*/
-
 	bm->atHarvestModule->k_cover = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0 );
-
+	bm->atHarvestModule->selectivity = AllocInit3DArrayDouble ( 2, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
 }
 
 void closeHarvestFile(FILE *fp){

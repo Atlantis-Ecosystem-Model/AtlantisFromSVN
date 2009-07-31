@@ -65,7 +65,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	bm->MPAoverfishedlist = AllocInit2DArrayDouble(nfished, ncells, 1.0);
 	MPAKeyMap = AllocInit1DArrayInt(ncells, -1);
 
-	/* Load simple species specific MPA info */
+	/* Load simple fisheries specific MPA info */
 	for(fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++)
 	{
 		FPTYPE *values = 0;
