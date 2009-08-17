@@ -26,6 +26,9 @@
 	Changed the code that frees up the regular expressions in convertEcologyFile to also free up the
 	speciesParam regular expressions. This was generating an error when valgrind was used.
 
+	16-08-2009 Bec Gorton
+	Added the q10 species parameter.
+
 ******************************************************************************/
 /*  Open library routines */
 #include <stdio.h>
@@ -177,6 +180,8 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAXDEPTH",				"_maxdepth$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HOMERANGE",				"_homerangerad$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_OVERLAP",					"_overlap$");
+
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10",					 	"^q10_");
 
 }
 
