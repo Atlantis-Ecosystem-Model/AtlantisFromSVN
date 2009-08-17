@@ -14,6 +14,7 @@
 
 @SET_MAKE@
 
+
 VPATH = @srcdir@
 pkgdatadir = $(datadir)/@PACKAGE@
 pkglibdir = $(libdir)/@PACKAGE@
@@ -30,8 +31,8 @@ POST_INSTALL = :
 NORMAL_UNINSTALL = :
 PRE_UNINSTALL = :
 POST_UNINSTALL = :
-DIST_COMMON = $(srcdir)/Makefile.am $(srcdir)/Makefile.in \
-	$(top_srcdir)/PreRules.am
+DIST_COMMON = $(library_include_HEADERS) $(srcdir)/Makefile.am \
+	$(srcdir)/Makefile.in $(top_srcdir)/PreRules.am
 subdir = atecology
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
@@ -46,25 +47,27 @@ am__vpath_adj = case $$p in \
     *) f=$$p;; \
   esac;
 am__strip_dir = `echo $$p | sed -e 's|^.*/||'`;
-am__installdirs = "$(DESTDIR)$(libdir)"
+am__installdirs = "$(DESTDIR)$(libdir)" \
+	"$(DESTDIR)$(library_includedir)"
 libLIBRARIES_INSTALL = $(INSTALL_DATA)
 LIBRARIES = $(lib_LIBRARIES)
 AR = ar
 ARFLAGS = cru
 libatecology_a_AR = $(AR) $(ARFLAGS)
 libatecology_a_LIBADD =
-am_libatecology_a_OBJECTS = atbiolUtil.$(OBJEXT) \
-	atannualbiology.$(OBJEXT) atbiolmessage.$(OBJEXT) \
-	atbiology.$(OBJEXT) atbiolsetup.$(OBJEXT) \
-	atbiophysics.$(OBJEXT) atcalibtools.$(OBJEXT) \
-	atecology.$(OBJEXT) atecologyts.$(OBJEXT) \
-	atfluxbreakdown.$(OBJEXT) atmovement.$(OBJEXT) \
-	atprocess.$(OBJEXT) atq10.$(OBJEXT) attime.$(OBJEXT) \
-	atvertprocesses.$(OBJEXT) atbiolParamIO.$(OBJEXT) \
-	atbiolIOCheck.$(OBJEXT) atbiolSpeciesParamIO.$(OBJEXT) \
-	outputEcologyArrays.$(OBJEXT) atBuildTracer.$(OBJEXT) \
-	saveEcologyModule.$(OBJEXT) atGroupProcesses.$(OBJEXT) \
-	atEcologyModule.$(OBJEXT)
+am__objects_1 = atbiolUtil.$(OBJEXT) atannualbiology.$(OBJEXT) \
+	atbiolmessage.$(OBJEXT) atbiology.$(OBJEXT) \
+	atbiolsetup.$(OBJEXT) atbiophysics.$(OBJEXT) \
+	atcalibtools.$(OBJEXT) atecology.$(OBJEXT) \
+	atecologyts.$(OBJEXT) atfluxbreakdown.$(OBJEXT) \
+	atmovement.$(OBJEXT) atprocess.$(OBJEXT) atq10.$(OBJEXT) \
+	attime.$(OBJEXT) atvertprocesses.$(OBJEXT) \
+	atbiolParamIO.$(OBJEXT) atbiolIOCheck.$(OBJEXT) \
+	atbiolSpeciesParamIO.$(OBJEXT) outputEcologyArrays.$(OBJEXT) \
+	atBuildTracer.$(OBJEXT) saveEcologyModule.$(OBJEXT) \
+	atGroupProcesses.$(OBJEXT) atEcologyModule.$(OBJEXT)
+am__objects_2 =
+am_libatecology_a_OBJECTS = $(am__objects_1) $(am__objects_2)
 libatecology_a_OBJECTS = $(am_libatecology_a_OBJECTS)
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
@@ -75,6 +78,8 @@ CCLD = $(CC)
 LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
 SOURCES = $(libatecology_a_SOURCES)
 DIST_SOURCES = $(libatecology_a_SOURCES)
+library_includeHEADERS_INSTALL = $(INSTALL_HEADER)
+HEADERS = $(library_include_HEADERS)
 ETAGS = etags
 CTAGS = ctags
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
@@ -86,9 +91,6 @@ AUTOMAKE = @AUTOMAKE@
 AWK = @AWK@
 CC = gcc
 CCDEPMODE = @CCDEPMODE@
-
-#libatecology_a_HEADERS= atbiology.h atbiolParamIO.h atbiolsetup.h atbiolUtil.h atecology.h atecologylib.h \
-#atecologyModeul.h atlog.h atnamelist.h atNutrient.h attime.h
 
 # overide the -O2 flag
 CFLAGS = 
@@ -192,15 +194,22 @@ WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatecology.a
 libatecology_adir = $(includedir)/atecology
-libatecology_a_SOURCES = atbiolUtil.c atannualbiology.c atbiolmessage.c atbiology.c atbiolsetup.c \
+h_sources = $(top_srcdir)/atecology/include/atecologyModule.h
+c_sources = atbiolUtil.c atannualbiology.c atbiolmessage.c atbiology.c atbiolsetup.c \
 	atbiophysics.c atcalibtools.c atecology.c atecologyts.c \
 	atfluxbreakdown.c atmovement.c atprocess.c atq10.c attime.c \
 	atvertprocesses.c atbiolParamIO.c atbiolIOCheck.c atbiolSpeciesParamIO.c \
 	outputEcologyArrays.c atBuildTracer.c saveEcologyModule.c atGroupProcesses.c \
-	atEcologyModule.c \
-    atbiology.h atbiolParamIO.h atbiolsetup.h atbiolUtil.h atecology.h atecologylib.h \
-    atecologyModeul.h atlog.h atnamelist.h atNutrient.h attime.h
+	atEcologyModule.c 
 
+libatecology_a_SOURCES = $(c_sources) $(h_sources)
+
+# atbiology.h atbiolParamIO.h atbiolsetup.h atbiolUtil.h atecology.h atecologylib.h \
+#    atecologyModeul.h atlog.h atnamelist.h atNutrient.h attime.h
+#libatecology_a_HEADERS= 
+library_includedir = $(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NAME)
+#library_includedir=$(includedir)/
+library_include_HEADERS = $(h_sources)
 all: all-am
 
 .SUFFIXES:
@@ -311,6 +320,23 @@ distclean-compile:
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(COMPILE) -c `$(CYGPATH_W) '$<'`
+install-library_includeHEADERS: $(library_include_HEADERS)
+	@$(NORMAL_INSTALL)
+	test -z "$(library_includedir)" || $(MKDIR_P) "$(DESTDIR)$(library_includedir)"
+	@list='$(library_include_HEADERS)'; for p in $$list; do \
+	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
+	  f=$(am__strip_dir) \
+	  echo " $(library_includeHEADERS_INSTALL) '$$d$$p' '$(DESTDIR)$(library_includedir)/$$f'"; \
+	  $(library_includeHEADERS_INSTALL) "$$d$$p" "$(DESTDIR)$(library_includedir)/$$f"; \
+	done
+
+uninstall-library_includeHEADERS:
+	@$(NORMAL_UNINSTALL)
+	@list='$(library_include_HEADERS)'; for p in $$list; do \
+	  f=$(am__strip_dir) \
+	  echo " rm -f '$(DESTDIR)$(library_includedir)/$$f'"; \
+	  rm -f "$(DESTDIR)$(library_includedir)/$$f"; \
+	done
 
 ID: $(HEADERS) $(SOURCES) $(LISP) $(TAGS_FILES)
 	list='$(SOURCES) $(HEADERS) $(LISP) $(TAGS_FILES)'; \
@@ -387,9 +413,9 @@ distdir: $(DISTFILES)
 	done
 check-am: all-am
 check: check-am
-all-am: Makefile $(LIBRARIES)
+all-am: Makefile $(LIBRARIES) $(HEADERS)
 installdirs:
-	for dir in "$(DESTDIR)$(libdir)"; do \
+	for dir in "$(DESTDIR)$(libdir)" "$(DESTDIR)$(library_includedir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: install-am
@@ -436,7 +462,7 @@ info: info-am
 
 info-am:
 
-install-data-am:
+install-data-am: install-library_includeHEADERS
 
 install-dvi: install-dvi-am
 
@@ -471,7 +497,7 @@ ps: ps-am
 
 ps-am:
 
-uninstall-am: uninstall-libLIBRARIES
+uninstall-am: uninstall-libLIBRARIES uninstall-library_includeHEADERS
 
 .MAKE: install-am install-strip
 
@@ -481,12 +507,14 @@ uninstall-am: uninstall-libLIBRARIES
 	html-am info info-am install install-am install-data \
 	install-data-am install-dvi install-dvi-am install-exec \
 	install-exec-am install-html install-html-am install-info \
-	install-info-am install-libLIBRARIES install-man install-pdf \
+	install-info-am install-libLIBRARIES \
+	install-library_includeHEADERS install-man install-pdf \
 	install-pdf-am install-ps install-ps-am install-strip \
 	installcheck installcheck-am installdirs maintainer-clean \
 	maintainer-clean-generic mostlyclean mostlyclean-compile \
 	mostlyclean-generic pdf pdf-am ps ps-am tags uninstall \
-	uninstall-am uninstall-libLIBRARIES
+	uninstall-am uninstall-libLIBRARIES \
+	uninstall-library_includeHEADERS
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

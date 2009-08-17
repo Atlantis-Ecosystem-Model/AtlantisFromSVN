@@ -322,7 +322,7 @@ on `(hostname || uname -n) 2>/dev/null | sed 1q`
 "
 
 # Files that config.status was made for.
-config_files=" Makefile atFileConvert/Makefile atassess/Makefile atecology/Makefile ateconomic/Makefile atlantisUtil/Makefile atlantismain/Makefile atlink/Makefile atmanage/Makefile atphysics/Makefile sjwlib/Makefile"
+config_files=" Makefile atFileConvert/Makefile atassess/Makefile atecology/Makefile ateconomic/Makefile atlantisUtil/Makefile atlantismain/Makefile atlantismain/atlantis.pc atlink/Makefile atmanage/Makefile atphysics/Makefile sjwlib/Makefile sjwlib/libsjwlib.pc"
 config_headers=" config.h"
 config_commands=" depfiles"
 
@@ -475,10 +475,12 @@ do
     "ateconomic/Makefile") CONFIG_FILES="$CONFIG_FILES ateconomic/Makefile" ;;
     "atlantisUtil/Makefile") CONFIG_FILES="$CONFIG_FILES atlantisUtil/Makefile" ;;
     "atlantismain/Makefile") CONFIG_FILES="$CONFIG_FILES atlantismain/Makefile" ;;
+    "atlantismain/atlantis.pc") CONFIG_FILES="$CONFIG_FILES atlantismain/atlantis.pc" ;;
     "atlink/Makefile") CONFIG_FILES="$CONFIG_FILES atlink/Makefile" ;;
     "atmanage/Makefile") CONFIG_FILES="$CONFIG_FILES atmanage/Makefile" ;;
     "atphysics/Makefile") CONFIG_FILES="$CONFIG_FILES atphysics/Makefile" ;;
     "sjwlib/Makefile") CONFIG_FILES="$CONFIG_FILES sjwlib/Makefile" ;;
+    "sjwlib/libsjwlib.pc") CONFIG_FILES="$CONFIG_FILES sjwlib/libsjwlib.pc" ;;
 
   *) { { $as_echo "$as_me:$LINENO: error: invalid argument: $ac_config_target" >&5
 $as_echo "$as_me: error: invalid argument: $ac_config_target" >&2;}

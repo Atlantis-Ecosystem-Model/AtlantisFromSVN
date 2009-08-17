@@ -73,6 +73,10 @@ ingroup atecology
 
 				17-04-2009 Bec Gorton
 				Changed the order of the plankton calculation.
+
+				16-08-2009 Bec Gorton
+				Changed the spawned_biomass calculation to use the species specific values
+				calculated in ParameterQ10.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -1195,8 +1199,11 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
                     const_recruit, BevHolt_rand_recruit, Ricker_recruit);
             }
 
+           /* if(temp_sensitive_sp)
+                spawned_biomass *= bm->temp_influence;*/
+
             if(temp_sensitive_sp)
-                spawned_biomass *= bm->temp_influence;
+            	spawned_biomass *= FunctGroupArray[species].Tcorr;
 
             /* Update yoy sum */
             if(species == CEPguild_id)
