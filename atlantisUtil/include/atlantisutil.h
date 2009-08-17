@@ -34,8 +34,9 @@
  *  and just store the tracer in the PhysioChemStruct structure instead of a reference. But this
  *	will work for now.
  *
- *
- *
+ *	16-08-2009 Bec Gorton
+ *	Added support for the species specific Tcorr value to be stored in the FunctGroupArray structure for
+ *	use in reproduction calculation.
  *
  *
  *
@@ -382,7 +383,7 @@ typedef struct {
 
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
-    double **speciesParams;
+    FPTYPE Tcorr;
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

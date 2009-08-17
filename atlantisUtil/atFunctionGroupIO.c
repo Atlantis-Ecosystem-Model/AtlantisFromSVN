@@ -377,17 +377,17 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 
        FunctGroupArray[i].processProps =  (ProcessProps *)malloc(sizeof(ProcessProps) * FunctGroupArray[i].numCohorts);
 
-       switch(FunctGroupArray[i].groupType){
-            case AGE_STRUCTURED:
-                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, 1, 0.0);
-                break;
-            case AGE_STRUCTURED_BIOMASS:
-                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, FunctGroupArray[i].numCohorts, 0.0);
-                break;
-            case BIOMASS:
-                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, 1, 0.0);
-                break;
-       }
+//       switch(FunctGroupArray[i].groupType){
+//            case AGE_STRUCTURED:
+//                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, 1, 0.0);
+//                break;
+//            case AGE_STRUCTURED_BIOMASS:
+//                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, FunctGroupArray[i].numCohorts, 0.0);
+//                break;
+//            case BIOMASS:
+//                FunctGroupArray[i].speciesParams = AllocInit2DArrayDouble(tot_prms, 1, 0.0);
+//                break;
+//       }
 	}
 	fclose(inputFP);
 
@@ -425,7 +425,7 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 			free(FunctGroupArray[i].invertProps);
 		}
 		free(FunctGroupArray[i].processProps);
-        d_free2d(FunctGroupArray[i].speciesParams);
+       // d_free2d(FunctGroupArray[i].speciesParams);
 	}
 
 	free(FunctGroupArray);
