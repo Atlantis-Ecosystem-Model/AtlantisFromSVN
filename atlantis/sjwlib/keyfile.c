@@ -213,12 +213,12 @@ int i=0;
 
     /* Read parameter */
     if( !skipToKeyEnd(fp,key) )
-	return(0);
+    	return(0);
 
     if( fscanf(fp,"%d",size) != 1  || *size < 0) {
-	keyprm_errfn("readkeyprm_darray: Parameter %s array size format bad\n",
-			key);
-	return -1;
+		keyprm_errfn("readkeyprm_darray: Parameter %s array size format bad\n",
+				key);
+		return -1;
     }
 
     if (*size > 0) {
@@ -236,24 +236,26 @@ int i=0;
  **** to end with the last value
  ****/
        for (i=0; i<(*size); ++i) {
-	   if(fscanf(fp,"%lf",&val) != 1 ) {
-	      if ( i == 0 ) {
-	         keyprm_errfn("readkeyprm_darray: %s: Can't read any array values\n", key);
-		 return -1;
-	      }
-	      else {
-/* not enough values - fill remainder with last value */
-                 warn("readkeyprm_darray: %s: Filling to end of array with last value, %f\n",key, lastval);
-                 for(; i<(*size); ++i)
-                    (*p)[i] = lastval;
-		 break;
-	      }
-	   }
-	   else {
-/* A single value was located, so populate the array */
-	      (*p)[i] = val;
-	      lastval = val;
-	   }
+		   if(fscanf(fp,"%lf",&val) != 1 ) {
+			  if ( i == 0 ) {
+				 keyprm_errfn("readkeyprm_darray: %s: Can't read any array values\n", key);
+				 return -1;
+			  }
+			  else {
+	/* not enough values - fill remainder with last value */
+					 warn("readkeyprm_darray: %s: Filling to end of array with last value, %f\n",key, lastval);
+					 for(; i<(*size); ++i)
+						(*p)[i] = lastval;
+			 break;
+			  }
+		   }
+		   else {
+			   /* A single value was located, so populate the array */
+			   if((*p) == NULL)
+				   quit("readkeyprm_darray array is null. Should have been a double array of length %d\n", *size);
+			  (*p)[i] = val;
+			  lastval = val;
+		   }
        }
     }
 
