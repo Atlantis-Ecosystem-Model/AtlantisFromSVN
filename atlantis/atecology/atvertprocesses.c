@@ -124,6 +124,10 @@
                 03-02-2009 Bec Gorton
                 Added additional debugging messages in Vert_mortality.
 
+				16-08-2009 Bec Gorton
+				Changed the Vertebrate_Reproduction function to use the species specific
+				value calculated in ParameterQ10 instead of the general temp_influence.
+
 ***************************************************************************************
 
 Table 1. Summary of Model State Variables.
@@ -1126,7 +1130,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	/**/
 	if(_isnan(FunctGroupArray[guildcase].processProps[chrt].GrazeLive)){
 
-		fprintf(llogfp, "%s, sp_GrazeLive: %e, spGRAZEinfo[DCsedinv_id]: %e, spGRAZEinfo[DCinv_id]: %e, eatfish: %e, eatcatch: %e, eatBact: %e\n",
+		fprintf(llogfp, "%s, sp_GrazeLive: %e, spGRAZEinfo[DCSed]: %e, spGRAZEinfo[DCWC]: %e, eatfish: %e, eatcatch: %e, eatBact: %e\n",
 			bm->spNAME[guildcase], FunctGroupArray[guildcase].processProps[chrt].GrazeLive, spGRAZEinfo[DCsedinv_id], spGRAZEinfo[DCinv_id], eatfish, eatcatch, eatBact);
 		for(i=0; i<nprey_id; i++)
 			fprintf(llogfp,"%s grazes on %s = %e\n", bm->spNAME[guildcase], bm->spNAME[i], spGRAZEinfo[i]);
@@ -1283,8 +1287,17 @@ Get initial values for vertebrate vectors
 
     /* Plankton in this sense represents the plankton groups that are really
     fish larvae or feed on by fish larvae */
-    plankton = bm->atEcologyModule->localTracer[FunctGroupArray[PLguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZSguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZMguild_id].totNTracers[0]];
 
+	plankton = bm->atEcologyModule->localTracer[FunctGroupArray[PLguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZSguild_id].totNTracers[0]] + bm->atEcologyModule->localTracer[FunctGroupArray[ZMguild_id].totNTracers[0]];
+
+    // BEC - added ZL and ZG - commented out.
+//    plankton = bm->atEcologyModule->localTracer[FunctGroupArray[PLguild_id].totNTracers[0]]
+             //  + bm->atEcologyModule->localTracer[FunctGroupArray[ZLguild_id].totNTracers[0]]
+               //+ bm->atEcologyModule->localTracer[FunctGroupArray[ZGguild_id].totNTracers[0]]
+//               + bm->atEcologyModule->localTracer[FunctGroupArray[ZSguild_id].totNTracers[0]]
+//               + bm->atEcologyModule->localTracer[FunctGroupArray[ZMguild_id].totNTracers[0]];
+
+   // fprintf(llogfp, "plankton = %.20e\n", plankton);
     for(species=0; species<nvertsp; species++){
         for(cohort=0; cohort<ncohorts; cohort++){
             for(i=0; i<3; i++)
@@ -1607,11 +1620,18 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 
                 /* Temperature effects */
                 if(temp_sensitive_sp){
+//                    if(sp_q10eff == 1){
+//                        temprec *= bm->temp_influence;
+//                    } else if(sp_q10eff == 2) {
+//                        temprec /= bm->temp_influence;
+//                    }
+
                     if(sp_q10eff == 1){
-                        temprec *= bm->temp_influence;
+					   temprec *= FunctGroupArray[species].Tcorr;
                     } else if(sp_q10eff == 2) {
-                        temprec /= bm->temp_influence;
+					   temprec /= FunctGroupArray[species].Tcorr;
                     }
+
 
                     if(H2Otemp < min_spawntemp_sp)
                         temprec *= 0.0;

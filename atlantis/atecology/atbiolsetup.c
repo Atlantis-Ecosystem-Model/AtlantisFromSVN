@@ -157,6 +157,10 @@
 				23-07-2009 Bec Gorton
 				Added support for the light attenuation due to sediment in the water column. Changes
 				to input files are required and documented on the wiki.
+
+				16-08-2009 Bec Gorton
+				Added support for the Q10 parameter to be specified for each functional group.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -2791,6 +2795,13 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagsenesce = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagsenesce");
 	bm->flagtsforcerecruit = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtsforcerecruit");
 
+	/* The default Q10 value */
+	Q10 = readValue(bm->ecotest, 1, infile, no_checking, "Q10");
+
+	/* Use this value for each species in case there are no values read in */
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++)
+		bm->SP_prms[guild][q10_id] = Q10;
+
 	/*
 		Read in the speciesParamters
 	*/
@@ -3009,7 +3020,7 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	K_addepth = readValue(bm->ecotest, 1, infile, no_checking, "K_addepth");
 
 /* Temperature effects */
-	Q10 = readValue(bm->ecotest, 1, infile, no_checking, "Q10");
+	//Q10 = readValue(bm->ecotest, 1, infile, no_checking, "Q10");
 
 	Tchange_max_num = (int) readValue(bm->ecotest, 1, infile, no_checking, "Tchange_max_num");
 	counter = Tchange_max_num;
@@ -3972,6 +3983,8 @@ void setupParamStrings()
 	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
 	sprintf(paramStrings[homerangerad_id], "%s", "_homerangerad");
 	sprintf(paramStrings[rangeoverlap_id], "%s", "_rangeoverlap");
+
+	sprintf(paramStrings[q10_id], "%s", "q10_");
 }
 
 /**************************************************************************//**

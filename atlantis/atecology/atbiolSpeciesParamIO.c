@@ -21,6 +21,10 @@
 					Simplified how the number of species parameters is set. This is all now set in the
 					atlantisboxmodel.h header file.
 
+					16-08-2009 Bec Gorton
+					Added support for the Q10 parameter to be specified for each functional group.
+					Also added an additional warning in the code that reads in the species parameters.
+
 *********************************************************************/
 
 /*  Open library routines */
@@ -124,7 +128,8 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 	{"FLAG_MINDEPTH",				mindepth_id},
 	{"FLAG_MAXDEPTH",				maxdepth_id},
 	{"FLAG_HOMERANGE",				homerangerad_id},
-	{"FLAG_OVERLAP",				rangeoverlap_id}
+	{"FLAG_OVERLAP",				rangeoverlap_id},
+	{"FLAG_Q10",					q10_id}
 
 };
 
@@ -158,6 +163,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
     int		checkValue = 0;				/* The type of check that will be used to check each data value */
     int	    buflen = 500;
 	int     must_have = FALSE;
+	int		found  = FALSE;
     char    ch,  buf[500], seps[] = " ,\t\n";
     char    *varStr, *valueStr;
     double  value;
@@ -176,6 +182,9 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
     fseek(inputFP, 0L, 0);
 
     while (skipToKeyEndNoRewind ( inputFP, tag ) != 0) {
+
+    	/* Found the tag in the input file */
+    	found = TRUE;
         // Skip the rest of the line.
         fgets ( buf, buflen, inputFP );
 
@@ -315,6 +324,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case KSPA_id:
             case FSP_id:
             case vlb_id:
+            case q10_id:
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = no_checking;
                 break;
@@ -399,6 +409,11 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
         }
     }
 
+    /* Check that we at least found the tag in the input file */
+    //TODO: Change to fail.
+    if(found == FALSE){
+    	warn("atbiolsetup failed to load the %s parameters from the biology input file\n", tag);
+    }
     // Check that the data was loaded for this parameter.
     //if (paramID == flagmother_id)
 	if(must_have == TRUE){
