@@ -14,7 +14,7 @@ lib_LIBRARIES=libatassess.a
 
 libatassess_adir=$(includedir)/atassess
 
-libatassess_a_SOURCES = $(c_source) $(h_source)
+libatassess_a_SOURCES = $(c_sources) $(h_sources)
 library_includedir=$(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NAME)
 #library_includedir=$(includedir)/
 library_include_HEADERS = $(h_sources)
