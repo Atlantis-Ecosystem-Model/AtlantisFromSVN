@@ -147,7 +147,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 79
+#define numSpeciesParams 80
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -2384,8 +2384,9 @@ discards_id
 #define homerangerad_id 138
 #define rangeoverlap_id 139
 #define spconcern_id 140
+#define q10_id 141
 
-#define tot_prms 141 // total params
+#define tot_prms 142 // total params
 
 
 /******* Management model indices *******/
