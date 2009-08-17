@@ -169,7 +169,7 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 						fprintf ( outputFP, "%s\n", convertRegEx[i].tag );
 						currentRegEx = i;
 
-						/* Write out the comments assoicated with this tag to the database output file */
+						/* Write out the comments associated with this tag to the database output file */
 						if(databaseOutput != NULL)
 							writeDatabaseOutput(inputFP, databaseOutput, commentFilePosition, convertRegEx[i].tag);
 
