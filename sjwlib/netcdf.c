@@ -262,6 +262,7 @@ int sjw_ncopen(const char* name ,int mode){
 		fclose(fp);
 	}
 
+
     /* Open the file */
     if( (fp=ncopen(name,mode)) < 0 )
 	   quit("sjw_ncopen: Can't open netcdf model input data file %s\n",name);
