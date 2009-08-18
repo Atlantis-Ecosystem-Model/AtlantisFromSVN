@@ -50,7 +50,7 @@ int getMonthIndex(char *str)
 void setUpEconTagStruct(MSEBoxModel *bm)
 {
 	// Work out how many regular expressions there will be.
-	numEconomicParams = 10;
+	numEconomicParams = 11;
 	EconomicParamStructArray = (TagParamStruct *)malloc(sizeof(TagParamStruct) * numEconomicParams);
 
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_MARKET",			marketFunction,					addMarketChecks);

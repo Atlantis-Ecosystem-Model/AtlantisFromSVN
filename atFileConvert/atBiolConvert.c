@@ -145,6 +145,7 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PR",						"^pR_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_LI_A",					"^li_a_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_LI_B",					"^li_b_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_LI_MAT",				"^min_li_b_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KA",						"^KA_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KB",						"^KB_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KSPA",					"^KSPA_");

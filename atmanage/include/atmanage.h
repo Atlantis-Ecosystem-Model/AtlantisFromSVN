@@ -132,7 +132,7 @@ void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
 void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
-void writeAnnTAC(FILE *fid, MSEBoxModel *bm);
+void writeAnnTAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writePMeasure(FILE *fid, MSEBoxModel *bm);
 
 /* Output files */

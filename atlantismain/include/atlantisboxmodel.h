@@ -147,7 +147,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 80
+#define numSpeciesParams 81
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -1792,8 +1792,9 @@ Parameter IDS for parameter arrays
 #define phase_out_id 41					/* Day of run when TAC should be phased out completely */
 #define phase_start_id 42				/* Day of run when TAC phase out begins */
 #define tax_id 43
+#define deemprice_id 44
 
-#define tot_sp_specif_fishing_prms 44
+#define tot_sp_specif_fishing_prms 45
 
 /* id numbers for fisheries parameters */
 #define fisheriesactive_id 0
@@ -1891,6 +1892,9 @@ Parameter IDS for parameter arrays
 /* Quota storage ids */
 #define old_id 0
 #define now_id 1
+
+#define source_id 0
+#define sink_id 1
 
 /* Quota price model ids */
 #define RichModel 0
@@ -2119,26 +2123,29 @@ Parameter IDS for parameter arrays
 #define revenue_ind_id 63
 #define minrev_ind_id 64
 #define maxleased_Q_val_ind_id 65
-#define tax_ind_id 66
-#define tol_debt_id 67
-#define last_pi_id 68				/* Previous years expected profitability */
-#define months_crippled_id 69		/* Number of months under crippling debt */
-#define cripples_lost_id 70			/* Number of extra cripples lost within the year */
-#define FCwgtscale_id 71
-#define flexweight_orig_id 72		/* So can restore flexweights once historical effort forcing period is over */
-#define choicebuffer_id 73			/* So can buffer effort reductions if catch exceeds expectations */
-#define lasttot_cash_id 74
-#define propbuyback_id 75
-#define fleet_thresh_id 76
-#define nboat_orig_id 77
-#define betarev_id 78
-#define minprob_id 79
-#define supp_cost_id 80				/* Cost of flexibly using gear type of choice */
-#define mgmt_cost_id 81
-#define hold_capacity_id 82			/* Capacity of hold of avaerge vessel in the subfleet */
+#define effortquotaprice_id 66
+#define eleased_Q_val_ind_id 67
+#define margprofit_id 68
+#define tax_ind_id 69
+#define tol_debt_id 70
+#define last_pi_id 71				/* Previous years expected profitability */
+#define months_crippled_id 72		/* Number of months under crippling debt */
+#define cripples_lost_id 73			/* Number of extra cripples lost within the year */
+#define FCwgtscale_id 74
+#define flexweight_orig_id 75		/* So can restore flexweights once historical effort forcing period is over */
+#define choicebuffer_id 76			/* So can buffer effort reductions if catch exceeds expectations */
+#define lasttot_cash_id 77
+#define propbuyback_id 78
+#define fleet_thresh_id 79
+#define nboat_orig_id 80
+#define betarev_id 81
+#define minprob_id 82
+#define supp_cost_id 83				/* Cost of flexibly using gear type of choice */
+#define mgmt_cost_id 84
+#define hold_capacity_id 85			/* Capacity of hold of avaerge vessel in the subfleet */
 
-#define K_sub_fleet_params 83
-#define K_sub_fleet_reporting 66	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
+#define K_sub_fleet_params 86
+#define K_sub_fleet_reporting 69	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
 
 #define K_ecolharvest_indicators 9
 
@@ -2385,8 +2392,9 @@ discards_id
 #define rangeoverlap_id 139
 #define spconcern_id 140
 #define q10_id 141
+#define min_li_mat_id 142
 
-#define tot_prms 142 // total params
+#define tot_prms 143 // total params
 
 
 /******* Management model indices *******/
@@ -3825,6 +3833,7 @@ typedef struct
 	int dynanyway;			/**< Flag indicating whether want dynamic effort allocation and pseudo assessment or
 							   pseudo movement to go with the pseudo assessment */
 	int DynDAS;				/**< Flag indicating whether using dynamic days-at-sea */
+	int TradeEffort;		/**< Flag indicating whether using ITE tradable effort model */
 
 	int flagTACincludeDiscard; /* Flag indicating whether TACs include discards in the account keeping */
 	int flagForceRec;		/* Flag indicating whether using forced recreational fishing or economically driven version */
@@ -4189,7 +4198,8 @@ typedef struct
 									  in prices due to demand cycles */
 	double *FUELprms;		       /**< Fuel specific parameters - usually to do with fish prices */
 	double *FUELmonth;			   /**< Month specific fuel parameters - to capture seasonality in fuel prices */
-	int **Trades;				   /**< Record of number of trades per month */
+	int **Trades;				   /**< Record of number of trades per month at a species level */
+	int ***EffortTrades;			/**< Record of number of effort trades per month at a fishery level */
 
 	double *****ECONexprice;	   /**< Region specific prices */
 

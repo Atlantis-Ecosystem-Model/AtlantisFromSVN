@@ -133,6 +133,9 @@
 				RelativePath=".\ateconts.c">
 			</File>
 			<File
+				RelativePath=".\ateffortquota.c">
+			</File>
+			<File
 				RelativePath=".\atquota.c">
 			</File>
 			<File

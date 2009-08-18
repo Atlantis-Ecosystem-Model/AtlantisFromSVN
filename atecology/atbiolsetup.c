@@ -3939,6 +3939,7 @@ void setupParamStrings()
 
 	sprintf(paramStrings[li_a_id], "%s", "li_a_");
 	sprintf(paramStrings[li_b_id], "%s", "li_b_");
+	sprintf(paramStrings[min_li_mat_id], "%s", "min_li_mat_");
 	sprintf(paramStrings[KA_id], "%s", "KA_");
 	sprintf(paramStrings[KB_id], "%s", "KB_");
 
@@ -4697,44 +4698,55 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 			bm->boxes[b].HomeRangeInfo[sp].rangewgt = (double *)d_alloc1d(bm->boxes[b].HomeRangeInfo[sp].n);
 			bm->boxes[b].HomeRangeInfo[sp].rangenum = (double **)d_alloc2d(bm->boxes[b].HomeRangeInfo[sp].n, bm->K_num_cohorts);
 
-
 			if(bm->boxes[b].type != BOUNDARY){
-				/* Work out relative weights for cells in the home range */
-
-				//fprintf(llogfp,"Box: %d %s has %d home ranges\n", b, bm->spNAME[sp], bm->boxes[b].HomeRangeInfo[sp].n);
-
+				/* Initialise the arrays */
 				for(rij = 0; rij<bm->boxes[b].HomeRangeInfo[sp].n; rij++){
-					idnum = bm->boxes[b].HomeRangeInfo[sp].ids[rij];
-
-					totarea = 0;
-					for(ij=0; ij<bm->nbox; ij++){
-						for(nij=0; nij<bm->boxes[ij].HomeRangeInfo[sp].n; nij++){
-							if(bm->boxes[ij].HomeRangeInfo[sp].ids[rij] == idnum)
-								totarea += bm->boxes[ij].area;
-
-							//fprintf(llogfp,"Box-%d (vs Box-%d) - homerange: %d (vs %d), boxarea: %e, totarea: %e\n",
-							//	b, ij, idnum, bm->boxes[ij].HomeRangeInfo[sp].ids[rij], bm->boxes[ij].area, totarea);
-						}
-					}
-					bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij] = bm->boxes[b].area / totarea;
-					for(n=0; n<bm->K_num_cohorts; n++){
-						bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] = 0.0;
-					}
-					fprintf(llogfp, "Box: %d homerange-%d (%d) has wgt: %e\n", b, rij, idnum, bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij]);
+					bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij] = 0;
+					bm->boxes[b].HomeRangeInfo[sp].rangenum[rij] = 0;
 				}
-
-				/* Work out numbers in each home range */
+				
+				/* Now figure out real values for species using home ranges */
 				sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
 				if(sp_ddepend_move == homerange_move){
-					for(n=0; n<bm->K_num_cohorts; n++){
-						den = FunctGroupArray[sp].NumsTracers[n];
-						for(k=0; k<bm->boxes[b].nz; k++){
-							for(rij=0; rij<bm->boxes[b].HomeRangeInfo[sp].n; rij++){
-								/* Distribute individuals in the box evenly over the starting home ranges */
-								bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] += bm->boxes[b].tr[k][den] / bm->boxes[b].HomeRangeInfo[sp].n;
 
-								fprintf(llogfp, "Box: %d homerange-%d %s-%d has num: %e (den: %e, n: %d)\n", b, rij, bm->spNAME[sp], n, bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij], bm->boxes[b].tr[k][den], bm->boxes[b].HomeRangeInfo[sp].n);
+					/* Work out relative weights for cells in the home range */
+					fprintf(llogfp,"Box: %d %s has %d home ranges\n", b, bm->spNAME[sp], bm->boxes[b].HomeRangeInfo[sp].n);
 
+					for(rij = 0; rij<bm->boxes[b].HomeRangeInfo[sp].n; rij++){
+						idnum = bm->boxes[b].HomeRangeInfo[sp].ids[rij];
+
+						totarea = 0;
+						for(ij=0; ij<bm->nbox; ij++){
+							for(nij=0; nij<bm->boxes[ij].HomeRangeInfo[sp].n; nij++){
+								if(bm->boxes[ij].HomeRangeInfo[sp].ids[rij] == idnum){
+									totarea += bm->boxes[ij].area;
+
+									//fprintf(llogfp,"Box-%d (vs Box-%d) - homerange: %d (vs %d), boxarea: %e, totarea: %e\n",
+									//	b, ij, idnum, bm->boxes[ij].HomeRangeInfo[sp].ids[rij], bm->boxes[ij].area, totarea);
+								}
+							}
+						}
+						bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij] = bm->boxes[b].area / totarea;
+						for(n=0; n<bm->K_num_cohorts; n++){
+							bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] = 0.0;
+						}
+						fprintf(llogfp, "Box: %d homerange-%d (%d) has wgt: %e\n", b, rij, idnum, bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij]);
+					}
+
+					/* Work out numbers in each home range */
+					sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
+					if(sp_ddepend_move == homerange_move){
+						for(n=0; n<bm->K_num_cohorts; n++){
+							den = FunctGroupArray[sp].NumsTracers[n];
+							for(k=0; k<bm->boxes[b].nz; k++){
+								for(rij=0; rij<bm->boxes[b].HomeRangeInfo[sp].n; rij++){
+									/* Distribute individuals in the box evenly over the starting home ranges */
+									bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] += bm->boxes[b].tr[k][den] / bm->boxes[b].HomeRangeInfo[sp].n;
+
+									//fprintf(llogfp, "Box: %d-%d homerange-%d (of %d) %s-%d has num: %e (den: %e, n: %d)\n", 
+									//	b, k, rij, bm->boxes[b].HomeRangeInfo[sp].n, bm->spNAME[sp], n, bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij], bm->boxes[b].tr[k][den], bm->boxes[b].HomeRangeInfo[sp].n);
+
+								}
 							}
 						}
 					}

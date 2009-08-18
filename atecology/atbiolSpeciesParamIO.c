@@ -95,41 +95,42 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
     {"FLAG_PR",						pR_id},
     {"FLAG_LI_A",					li_a_id},
     {"FLAG_LI_B",					li_b_id},
+    {"FLAG_MIN_LI_MAT",				min_li_mat_id},
     {"FLAG_KA",						KA_id},
     {"FLAG_KB",						KB_id},
     {"FLAG_KSPA",					KSPA_id},
     {"FLAG_FSP",					FSP_id},
-    {"FLAG_VLB",					vlb_id},	//55
+    {"FLAG_VLB",					vlb_id},	//56
 
     {"FLAG_MAX_MOVE_TEMP",			max_move_temp_id},
     {"FLAG_MIN_MOVE_TEMP",			min_move_temp_id},
     {"FLAG_LOG_MULT",				log_mult_id},
     {"FLAG_MIN_SPAWN_TEMP",			min_spawn_temp_id},
     {"FLAG_MAX_SPAWN_TEMP",			max_spawn_temp_id},
-    {"FLAG_AGECLASSSIZE",			AgeClassSize_id},	//61
+    {"FLAG_AGECLASSSIZE",			AgeClassSize_id},	//62
 
     {"FLAG_E",						E1_id},
     {"FLAG_EPLANT",					E2_id},
     {"FLAG_EDL",					E3_id},
     {"FLAG_EDR",					E4_id},
     {"FLAG_FDM",					FDMort_id},
-    {"FLAG_FDG",					FDG_id},	//67
+    {"FLAG_FDG",					FDG_id},	//68
 
     {"FLAG_ML_T15",					mL_T15_id},
     {"FLAG_JML_T15",				jmL_T15_id},
     {"FLAG_MQ_T15",					mQ_T15_id},
-    {"FLAG_JMQ_T15",				jmQ_T15_id}, //71
+    {"FLAG_JMQ_T15",				jmQ_T15_id}, //72
 
-    {"FLAG_SPEED",					Speed_id}, //72
-	{"FLAG_FDGDL",					FDGDL_id}, //73
-	{"FLAG_FDGDR",					FDGDR_id},//, //74
+    {"FLAG_SPEED",					Speed_id}, //73
+	{"FLAG_FDGDL",					FDGDL_id}, //74
+	{"FLAG_FDGDR",					FDGDR_id},// //75
 
-	{"FLAG_CHANNEL",				flagchannel_id}, //75
+	{"FLAG_CHANNEL",				flagchannel_id}, //76
 	{"FLAG_MINDEPTH",				mindepth_id},
 	{"FLAG_MAXDEPTH",				maxdepth_id},
 	{"FLAG_HOMERANGE",				homerangerad_id},
 	{"FLAG_OVERLAP",				rangeoverlap_id},
-	{"FLAG_Q10",					q10_id}
+	{"FLAG_Q10",					q10_id}  //81
 
 };
 
@@ -319,6 +320,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case pR_id:
             case li_a_id:
             case li_b_id:
+            case min_li_mat_id:
             case KA_id:
             case KB_id:
             case KSPA_id:
