@@ -24,6 +24,7 @@
 #include "sjwlib.h"
 
 
+
 /** Opens and reads a colour table file, and returns an
   * instance of a colourtable structure.
   * @param fname colourtable file name.
