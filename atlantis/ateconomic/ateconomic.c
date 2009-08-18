@@ -144,7 +144,13 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 
-	if((trip_on || bm->newweek) && bm->flagday){\
+	if((trip_on || bm->newweek) && bm->flagday){
+
+		/* If using ITE then trade effort */
+		if(bm->TradeEffort)
+			Effort_Quota_trade(bm, llogfp);
+
+		/* Trade catch quota */
 		Quota_trade(bm, llogfp);
 		/** Calculate final realised effort allocation **/
 		Allocate_Final_Effort(bm, llogfp);

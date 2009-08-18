@@ -84,6 +84,7 @@ void	Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp);
 void	trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, double demand,
 			  double supply, int buyerMonth, int sellerMonth, double max_month_effort, double *remain_demand,
 			  double *remain_supply, FILE *llogfp);
+void	Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp);
 void	Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp);
 
 /* Economic indicator calculation routines */
@@ -99,6 +100,7 @@ void	writeEconInd(FILE *fid, MSEBoxModel *bm);
 void    writeEconMeas(FILE *fid, MSEBoxModel *bm);
 void	writeEffortScehdule(FILE *fid, MSEBoxModel *bm);
 void    writePortMeas(FILE *fid, MSEBoxModel *bm);
+void	writePrices(FILE *fid, MSEBoxModel *bm);
 void	writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm);
 void	writeTrades(FILE *fid, MSEBoxModel *bm);
 
@@ -107,6 +109,7 @@ FILE * initEconIndFile(MSEBoxModel *bm);
 FILE * initEconMeasFile(MSEBoxModel *bm);
 FILE * initEffortScheduleFile(MSEBoxModel *bm);
 FILE * initPortMeasFile(MSEBoxModel *bm);
+FILE * initPriceFile(MSEBoxModel *bm);
 FILE * initRealEffortScheduleFile(MSEBoxModel *bm);
 FILE * initTradesFile(MSEBoxModel *bm);
 

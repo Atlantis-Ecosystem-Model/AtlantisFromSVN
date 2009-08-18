@@ -490,7 +490,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			continue;
 		}
 
+		fprintf(llogfp,"Time: %e, looking at %s vs co_sp: %s, co_sp2: %s, flagdyn_coupdate: %d\n", 
+			bm->dayt, bm->spNAME[sp], bm->spNAME[co_sp], bm->spNAME[co_sp2], bm->flagdyn_coupdate);
+
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
+
 			if(bm->flagdyn_coupdate){
 				/* Update catch ratios */
 				if(co_sp != Not_fished_id){
@@ -508,10 +512,26 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			}
 			spA_TAC = bm->TACamt[nid][nf][now_id];
 
+			if((nf == dtrawlBMS_id) && ((co_sp == FPO_id) || (co_sp2 == FPO_id))){
+				fprintf(llogfp, "Time: %e, %s, FC_ratio: %e, FC2_ratio: %e, spA_TAC: %e\n", bm->dayt, bm->fisheryNAME[nf], FC_ratio, FC2_ratio, spA_TAC);
+				fprintf(llogfp, "TotCumCatch%s: %e, TotCumCatch%s: %e, TotCumCatch%s: %e, co_sp_catch: %e, co_sp_Catch2: %e\n",
+					bm->spNAME[sp], bm->TotCumCatch[sp][nf], bm->spNAME[co_sp], bm->TotCumCatch[co_sp][nf], bm->spNAME[co_sp2], bm->TotCumCatch[co_sp2][nf], bm->SP_FISHERYprms[nid][nf][co_sp_catch_id], bm->SP_FISHERYprms[nid][nf][co_sp_catch2_id]);
+			}
+
+			/* Cope with zero catches when quota still available */
+			if((bm->TotCumCatch[sp][nf] == 0) && spA_TAC){
+				FC_ratio = max(1.0, bm->SP_FISHERYprms[nid][nf][co_sp_catch_id]);
+				FC2_ratio = max(1.0, bm->SP_FISHERYprms[nid][nf][co_sp_catch2_id]);
+			}
+
 			if(co_sp != Not_fished_id){
 				spB_TAC = bm->TACamt[co_sp][nf][now_id];
 				expect_spB = FC_ratio * spA_TAC;			// What expected TAC of companion to A should be
 				dont_scale = 0;
+
+				/* For those cases where there is no actual catch despite woning quota don't play with the TACs */
+				if(!bm->TotCumCatch[co_sp][nf] && spB_TAC)
+					dont_scale = 1;
 			} else
 				dont_scale = 1;
 
@@ -519,8 +539,17 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				spC_TAC = bm->TACamt[co_sp2][nf][now_id];
 				expect_spC = FC2_ratio * spA_TAC;			// What expected TAC of companion to A should be
 				dont_scale2 = 0;
+
+				/* For those cases where there is no actual catch despite woning quota don't play with the TACs */
+				if(!bm->TotCumCatch[co_sp2][nf] && spC_TAC)
+					dont_scale2 = 1;
 			} else
 				dont_scale2 = 1;
+
+			if((nf == dtrawlBMS_id) && ((co_sp == FPO_id) || (co_sp2 == FPO_id))){
+				fprintf(llogfp,"Time: %e, spB_TAC: %e, expect_spB: %e, dont_scale: %d, spC_TAC: %e, expect_spC: %e, dont_scale2: %d\n",
+					bm->dayt, spB_TAC, expect_spB, dont_scale, spC_TAC, expect_spC, dont_scale2);
+			}
 
 			/* Reset TACs dependent on TAC of companion group */
 			switch(co_TYPE){
@@ -529,14 +558,16 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 					bm->TACamt[co_sp][nf][now_id] = expect_spB;
 					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
 
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num));
+					fprintf(llogfp,"Time: %e, TAC for %s in %s was changed by %e (WLtrig_scalar: %e, expect_spB: %e, spB_Tac: %e) to %e\n", 
+						bm->dayt, bm->spNAME[co_sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num), bm->TAC_trigger[nf][triggered_scalar_id], expect_spB, spB_TAC, bm->TACamt[co_sp][nf][now_id]);
 
 				}
 				if(!dont_scale2 && (spC_TAC > expect_spC)){
 					bm->TACamt[co_sp2][nf][now_id] = expect_spC;
 					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small_num);
 
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small_num));
+					fprintf(llogfp,"Time: %e, TAC for %s in %s was changed by %e (WLtrig_scalar: %e, expect_spB: %e, spC_Tac: %e) to %e\n", 
+						bm->dayt, bm->spNAME[co_sp2], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small_num), bm->TAC_trigger[nf][triggered_scalar_id], expect_spC, spC_TAC, bm->TACamt[co_sp2][nf][now_id]);
 				}
 				break;
 			case Strongest_link:	/* Set TAC based on strongest link in the pair */
@@ -544,13 +575,15 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 					bm->TACamt[co_sp][nf][now_id] = expect_spB;
 					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
 
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num));
+					fprintf(llogfp,"Time: %e, TAC for %s in %s was changed by %e (SLtrig_scalar: %e, expect_spB: %e, spB_Tac: %e) to %e\n", 
+						bm->dayt, bm->spNAME[co_sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num), bm->TAC_trigger[nf][triggered_scalar_id], expect_spB, spB_TAC, bm->TACamt[co_sp][nf][now_id]);
 				}
 				if(!dont_scale2 && (spC_TAC < expect_spC)){
 					bm->TACamt[co_sp2][nf][now_id] = expect_spC;
 					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small_num);
 
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small_num));
+					fprintf(llogfp,"Time: %e, TAC for %s in %s was changed by %e (SLtrig_scalar: %e, expect_spB: %e, spC_Tac: %e) to %e\n",
+						bm->dayt, bm->spNAME[co_sp2], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small_num), bm->TAC_trigger[nf][triggered_scalar_id], expect_spC, spC_TAC, bm->TACamt[co_sp2][nf][now_id]);
 				}
 				break;
 			default:
@@ -560,7 +593,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Output simple list of new TACs */
 			if((!dont_scale) || (!dont_scale2))
-				fprintf(llogfp,"Time: %e, sp %s in %s coTAC = %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id]);
+				fprintf(llogfp,"Time: %e, sp %s in %s coTAC = %e (%s-TAC: %e, %s-TAC: %e)\n", 
+				bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], bm->spNAME[co_sp], bm->TACamt[co_sp][nf][now_id], bm->spNAME[co_sp2], bm->TACamt[co_sp2][nf][now_id]);
 		}
 	}
 

@@ -326,7 +326,7 @@ conditions - adaptation calculated here.
 			quit("No such flaglightopt setting\n");
 			break;
 
-			assert((_finite(Y1[Light_i])));
+		assert((_finite(Y1[Light_i])));
 	}
 
 	/* from the second sediment cell, LightIntensity is 0. */

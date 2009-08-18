@@ -27,7 +27,7 @@
 #include "atFileConvert.h"
 
 int econConvertParamIndex  = 0;
-int numEconomicParams = 10;
+int numEconomicParams = 11;
 FileConvertRegExStruct *EconomicConvertArray;
 
 void econ_convertSetup(void)
@@ -49,6 +49,7 @@ void econ_convertSetup(void)
 	at_FCaddConvertTag(EconomicConvertArray, &econConvertParamIndex, "FLAG_EFFORT",			"Effort_");
 	at_FCaddConvertTag(EconomicConvertArray, &econConvertParamIndex, "FLAG_CPUE",			"CPUE_");
 	at_FCaddConvertTag(EconomicConvertArray, &econConvertParamIndex, "FLAG_SALEPRICE",		"saleprice$");
+	at_FCaddConvertTag(EconomicConvertArray, &econConvertParamIndex, "FLAG_TAX",		"tax$");
 
 	*str = '\0';
 	for(i = 0; i <K_sub_fleet_params; i++)
@@ -109,7 +110,6 @@ int econ_convertFile ( char *inputFileName, char *outputFileName )
 
 	fclose(inputFP);
 	fclose(outputFP);
-
 
 	// Now free up the memory
 	for(i = 0; i < numEconomicParams; i++)

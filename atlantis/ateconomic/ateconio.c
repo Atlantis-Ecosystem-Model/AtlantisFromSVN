@@ -40,9 +40,12 @@ void Output_Econ_Indx(MSEBoxModel *bm)
 	/* Initialise files if necessary */
 	if( !bm->atEconomicModule->anneconindfp )
 		bm->atEconomicModule->anneconindfp = initEconIndFile(bm);
+	if( !bm->atEconomicModule->pricesfp )
+		bm->atEconomicModule->pricesfp = initPriceFile(bm);
 
 	/* Write output */
 	writeEconInd(bm->atEconomicModule->anneconindfp, bm);
+	writePrices(bm->atEconomicModule->pricesfp,bm);
 
 	return;
 }
@@ -475,6 +478,86 @@ void writePortMeas(FILE *fid, MSEBoxModel *bm)
 			fprintf(fid," %e", bm->portindx[nm][sp]);
 		}
 		fprintf(fid,"\n");
+	}
+
+	return;
+}
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise fishery price measure information file
+ *
+ *****************************************************************************/
+FILE * initPriceFile(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int sp = 0;
+
+	/** Create filename **/
+	sprintf(fname,"%sPrices.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+	quit("initPriceFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time Fleet Subfleet");
+
+	/* Sale prices */
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		fprintf(fid," SalePrice-%s", bm->spNAME[sp]);
+	}
+
+	/* Deemed values */
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		fprintf(fid," DeemVal-%s", bm->spNAME[sp]);
+	}
+
+	/* Quota prices */
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		fprintf(fid," QuotaPrice-%s", bm->spNAME[sp]);
+	}
+
+	fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+void writePrices(FILE *fid, MSEBoxModel *bm)
+{
+    int sp = 0, nf = 0, ns = 0, spp_id = 0;
+
+	if( verbose > 1)
+		fprintf(stderr,"Write market performance measures\n");
+
+	/* Write prices */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+
+			/* Write time and fleet info */
+			fprintf(fid,"%e %s %d", bm->dayt, bm->fisheryNAME[nf], ns);
+
+			/* Sale prices */
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				spp_id = bm->SPid[sp];
+				fprintf(fid," %e", bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
+			}
+
+			/* Deemed values */
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				spp_id = bm->SPid[sp];
+				fprintf(fid," %e", bm->SP_FISHERYprms[spp_id][nf][deemprice_id]);
+			}
+
+			/* Quota prices */
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				fprintf(fid," %e", bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
+			}
+			fprintf(fid,"\n");
+		}
 	}
 
 	return;

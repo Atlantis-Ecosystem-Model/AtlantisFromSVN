@@ -2035,7 +2035,6 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(fisheryPrmStrings[selcurve_id], "%s", "_selcurve");
 	sprintf(fisheryPrmStrings[flagmanage_id], "%s", "_flagmanage");
 	sprintf(fisheryPrmStrings[flagTACpartipcate_id], "%s", "flagTACparticipate_");
-	sprintf(fisheryPrmStrings[flagDV_id], "%s", "_flagDV");
 	
 	sprintf(fisheryPrmStrings[flagcap_id], "%s", "_flagcap");
 	sprintf(fisheryPrmStrings[flagcap_peak_id], "%s", "_flagcap_peak");
@@ -2086,7 +2085,6 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(fisheryPrmStrings[FC_restrict_id], "%s", "_FC_restrict");
 	sprintf(fisheryPrmStrings[FC_period_id], "%s", "_FC_period");
 	sprintf(fisheryPrmStrings[FC_period2_id], "%s", "_FC_period2");
-	sprintf(fisheryPrmStrings[deemedvalue_id], "%s", "_deemedvalue");
 
 	sprintf(fisheryPrmStrings[FC_restrict_endangered_id], "%s", "_FC_restrict_endangered");
 	sprintf(fisheryPrmStrings[FC_endanger_period_id], "%s", "_FC_endanger_period");
@@ -2171,8 +2169,6 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 			case SWEPT_num_changes_id:
             case flagcap_peak_id:		// Spatial effort caps being used
 			case flaguseall_id:			// Whether all species CPUE used in aggregate CPUE for directing effort model
-			case flagDV_id:				// Form of deemed values being used
-			case deemedvalue_id:		// Deemed values
 			    //bm->FISHERYprms[midwcCEP_id][flageffortmodel_id] = readFCValue ( bm->ecotest, infile, integer_check, "midwcCEP_effortmodel" );
                 sprintf ( str, "%s%s", fishStr, fisheryPrmStrings[paramID]);
                 checkValue = integer_check;

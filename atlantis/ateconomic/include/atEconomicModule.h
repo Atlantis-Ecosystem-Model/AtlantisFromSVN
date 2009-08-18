@@ -12,6 +12,9 @@ typedef struct {
 	//@{
 	FILE *anneconindfp;
 
+	/* Quota and market prices */
+	FILE *pricesfp;
+
 	/* Effort schedule reporting output file*/
 	FILE *efftschedfp;
 
