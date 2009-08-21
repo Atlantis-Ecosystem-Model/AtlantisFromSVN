@@ -7,7 +7,7 @@ libateconomic_adir=$(includedir)/ateconomic
 c_sources = ateconhelp.c ateconindicator.c ateconomic.c ateconomicsetup.c \
     ateconresponse.c ateconts.c atquota.c ateconeffort.c \
     ateconio.c ateconParamIO.c ateconIOCheck.c outputEconomicArrays.c \
-    atEconomicModule.c
+    atEconomicModule.c ateffortquota.c
     
 h_sources = $(top_srcdir)/ateconomic/include/atEconomicModule.h
 
