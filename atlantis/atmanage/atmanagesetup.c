@@ -2029,7 +2029,6 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(fisheryPrmStrings[tStart_id], "%s", "_tStart");
 	sprintf(fisheryPrmStrings[tEnd_id], "%s", "_tEnd");
 	sprintf(fisheryPrmStrings[flageffortmodel_id], "%s", "_effortmodel");
-	sprintf(fisheryPrmStrings[flageffortmodel_id], "%s", "_effortmodel");
 	sprintf(fisheryPrmStrings[flagexplore_id], "%s", "_explore");
 	sprintf(fisheryPrmStrings[flagdropEFF_id], "%s", "_effortdrop");
 	sprintf(fisheryPrmStrings[selcurve_id], "%s", "_selcurve");

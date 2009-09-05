@@ -512,11 +512,13 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			}
 			spA_TAC = bm->TACamt[nid][nf][now_id];
 
+			/*
 			if((nf == dtrawlBMS_id) && ((co_sp == FPO_id) || (co_sp2 == FPO_id))){
 				fprintf(llogfp, "Time: %e, %s, FC_ratio: %e, FC2_ratio: %e, spA_TAC: %e\n", bm->dayt, bm->fisheryNAME[nf], FC_ratio, FC2_ratio, spA_TAC);
 				fprintf(llogfp, "TotCumCatch%s: %e, TotCumCatch%s: %e, TotCumCatch%s: %e, co_sp_catch: %e, co_sp_Catch2: %e\n",
 					bm->spNAME[sp], bm->TotCumCatch[sp][nf], bm->spNAME[co_sp], bm->TotCumCatch[co_sp][nf], bm->spNAME[co_sp2], bm->TotCumCatch[co_sp2][nf], bm->SP_FISHERYprms[nid][nf][co_sp_catch_id], bm->SP_FISHERYprms[nid][nf][co_sp_catch2_id]);
 			}
+			*/
 
 			/* Cope with zero catches when quota still available */
 			if((bm->TotCumCatch[sp][nf] == 0) && spA_TAC){
@@ -546,10 +548,12 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			} else
 				dont_scale2 = 1;
 
+			/*
 			if((nf == dtrawlBMS_id) && ((co_sp == FPO_id) || (co_sp2 == FPO_id))){
 				fprintf(llogfp,"Time: %e, spB_TAC: %e, expect_spB: %e, dont_scale: %d, spC_TAC: %e, expect_spC: %e, dont_scale2: %d\n",
 					bm->dayt, spB_TAC, expect_spB, dont_scale, spC_TAC, expect_spC, dont_scale2);
 			}
+			*/
 
 			/* Reset TACs dependent on TAC of companion group */
 			switch(co_TYPE){

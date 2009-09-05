@@ -2195,9 +2195,9 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 									sizeMinMax[max_RN_id] = bm->boxes[ij].tr[k][rn];
 							}
 							/**/
-							if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-								fprintf(llogfp,"SN-%d: %e RN-%d %e DEN-%d %e\n",
-									n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], n, bm->boxes[ij].tr[k][den]);
+							if(bm->debug && ((bm->debug > debug_stock) && ((sp == bm->which_check) || (sp > bm->K_num_tot_sp)))){
+								fprintf(llogfp,"%s SN-%d: %e RN-%d %e DEN-%d %e\n",
+									bm->spNAME[sp], n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], n, bm->boxes[ij].tr[k][den]);
 							}
 							/**/
 						}
@@ -2236,9 +2236,9 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					}
 
 					/**/
-					if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-						fprintf(llogfp,"mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e (%d, %d, %d, %d)\n",
-							k, n, Migration[spmig][k][n][SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id], bm->debug, debug_stock, sp, bm->which_check);
+					if(bm->debug && ((bm->debug > debug_stock) && ((sp == bm->which_check) || (sp > bm->K_num_tot_sp)))){
+						fprintf(llogfp,"%s mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e (%d, %d, %d, %d)\n",
+							bm->spNAME[sp], k, n, Migration[spmig][k][n][SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id], bm->debug, debug_stock, sp, bm->which_check);
 					}
 					/**/
 
@@ -2794,6 +2794,9 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagagestruct = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagagestruct");
 	bm->flagsenesce = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagsenesce");
 	bm->flagtsforcerecruit = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtsforcerecruit");
+
+	if((bm->flagmodeltemp == 1) && (!bm->flaghemisphere))
+		quit("Regression temperature model only works in southern hemisphere\n");
 
 	/* The default Q10 value */
 	Q10 = readValue(bm->ecotest, 1, infile, no_checking, "Q10");

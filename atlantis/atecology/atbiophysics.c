@@ -418,8 +418,10 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	checked_already = bm->checkedalready[pBox->n][clayer+flagmodel*bm->wcnz];
 	*ansH2Otemp = 15.0;
 
+	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e\n", bm->dayt, pBox->n, basetemp);
+
 	/* Regression and southern hemisphere */
-	if((bm->flagmodeltemp == 1) && !bm->flaghemisphere){
+	if((bm->flagmodeltemp == 1) && (!bm->flaghemisphere)){
 		/* Determine sea surface temperature using linear regression
 		equations determined from CARS data. Assumes midpoint is
 		the value in metres of the latitude (-ve metres as -ve latitude) */
@@ -434,6 +436,9 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	} else {
 		basetemp = Y1[Temp_i];
 	}
+
+	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, flaghemisphere: %d (Y1: %e)\n",
+	//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flaghemisphere, Y1[Temp_i]);
 
 	if(!checked_already){		/* Only do calculations if haven't already */
 		/* If general change in average base temperature through time (gradual change) calculate
@@ -489,6 +494,8 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 			surfH2Otemp = basetemp * T_scale;
 		}
 
+		//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
+		//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
 
 		H2Otemp = surfH2Otemp;
 

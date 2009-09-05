@@ -75,6 +75,8 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 		double *values = 0;
 		sprintf(str, "MPA%s", getFisheryName(bm, fisheryIndex));
 		flagF = 0;
+
+		printf("Doing %s read-in base MPA ", str);
 		for(index=0; index<bm->K_num_impacted_sp; index++){
 			flagF += (int)(bm->SP_FISHERYprms[index][fisheryIndex][flagF_id]);
 		}

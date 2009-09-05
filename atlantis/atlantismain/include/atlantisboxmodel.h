@@ -4133,6 +4133,9 @@ typedef struct
 	 */
 	/*@{*/
 	atEconomicStructure *atEconomicModule;
+	int		UseConstPrice;		   /**< Whether use constant fish prices through time (1) or dynamically update using market prices */
+	int		UseEconQuotaDefine;	   /**< Whether using econ file TAC in place of harvest file TAC (1) or adding them (0) */
+	int		UseMinValue;		   /**< Whether to use minimum value for a fish in setting quota price (i) or ignore price terms if price is zero (0) */
 	int		MultiPlanEffort;	   /**< Economic model in use - Fulton = 1, Holland = 0 */
 	int		reset_month_val;	   /**< Flag to indicate whether or not to reset monthly values - need to do this after indicators calculated */
 	int		econweekly;			   /**< Whether finest economically driven effort allocation is weekly or otherwise */
@@ -4211,6 +4214,7 @@ typedef struct
 	double effort_reduction;       /**< Proportion of boats that don't fish each month once debt is crippling */
 	double cripple_nboat;		   /**< Proportion of boats that leave the fishery once debt is crippling */
 	int cripple_period;			   /**< Number of months before debt considered crippling */
+								   
 								   /**< Coefficients for Newell et al lease price model */
 	double price_Coefft;
 	double price_CoefftSq;
@@ -4223,6 +4227,8 @@ typedef struct
 	double tac_trend_Coefft;
 	double const_Coefft;
 	double GDP_Coefft;
+
+	double minValue;			  /**< Minimum value (cents) of a fish per kg */
 
 	double decom_return_coefft;	   /**< Coefficients for vessel exiting model - from Thebaud et al 2006 */
 	double resale_coeff;
@@ -4516,7 +4522,7 @@ void	Assess_resources(MSEBoxModel *bm, FILE *llogfp);
 void    FisheryActive(MSEBoxModel *bm, FILE *llogfp);
 void    Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS,
 		 double **FishingRes, double *numsdead, double *waste, int maxdeep, int totaldeep, int nz);
-void    Init_Fisheries_Arrays(MSEBoxModel *bm, int ij);
+void    Init_Fisheries_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp);
 void	Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp);
 void	Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp);
 void	refresh_FC(MSEBoxModel *bm);

@@ -582,7 +582,7 @@ EpibenthicBox().
 
                                 bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
 
-                                bm->FCcaughttemp[guild][nf][cohort] += bm->FishingResults[nf][CatchAtAge_result_id];
+								bm->FCcaughttemp[guild][nf][cohort] += bm->FishingResults[nf][CatchAtAge_result_id];
                                 bm->SizeCatch[guild][cohort][nf][bm->current_box] += bm->FishingResults[nf][CatchAtAge_result_id];
                                 bm->SizeDiscard[guild][cohort][nf][bm->current_box] += bm->FishingResults[nf][DiscardsAtAge_result_id];
                             } else {
@@ -948,9 +948,7 @@ Reconcile global consumption, and detritus and nutrient flows for adaptive times
 */
     if(it_count != 1){
         for(guild=0; guild<nprey_id; guild++){
-
             bm->INVERT_PREYeaten[guild] += bm->INVERT_PREYeatenGlobal[WC][guild];
-
         }
         for(guild=0; guild<K_num_global_nonliving; guild++){
             for(kij=0; kij<EPIFAUNA; kij++){
@@ -3643,6 +3641,11 @@ Reconcile global consumption for adaptive timestep
 	if(it_count != 1){
 		for(guild=0; guild<nprey_id; guild++){
 			bm->INVERT_PREYeaten[guild] += bm->INVERT_PREYeatenGlobal[EPIFAUNA][guild];
+
+			if(guild == ZSguild_id){
+				fprintf(llogfp,"Time: %e, it_count: %d, %s bm->INVERT_PREYeaten: %e, EPIglobal: %e)\n",
+					bm->dayt, it_count, bm->spNAME[guild], bm->INVERT_PREYeaten[guild], bm->INVERT_PREYeatenGlobal[EPIFAUNA][guild]);
+			}
 		}
 		for(guild=0; guild<K_num_global_nonliving; guild++){
 			for(kij=0; kij<EPIFAUNA; kij++){

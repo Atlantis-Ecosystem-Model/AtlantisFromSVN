@@ -89,7 +89,10 @@
 					intialisation of avgsn etc accordingly
 
 				02-02-2009 Bec Gorton
-				Fixed the invertebrate migration code. This had never been used.
+					Fixed the invertebrate migration code. This had never been used.
+
+				23-05-2009 Beth Fulton
+					Added tidal movement routines and checks\
 
 ************************************************************************************
 

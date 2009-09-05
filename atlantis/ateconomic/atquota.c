@@ -15,6 +15,13 @@
 			8/9/2006 Put in test on boatcatch so only species actually caught taken
 			  into profit and cost calculations.
 
+		    24/7/2009 Beth Fulton
+			   Added all the deemed value and other econoomic incentive calculations
+
+		    25/8/2009 Beth Fulton
+			   Added UseConstPrice so don't have to use market prices (for Dan Holland
+			   bioeconmic model using quota price model for instance)
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -43,6 +50,11 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 
 	if(verbose > 1)
 		printf("Calculating fish prices\n");
+
+	if(bm->UseConstPrice){
+		/* Using prices read in at set-up so skip in here */
+		return;
+	}
 
 	if((bm->debug == debug_quota) || (bm->debug == debug_econeffort))
 		do_debug = 1;
@@ -403,15 +415,26 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 					}
 
 					/* Add small_num to anything that will be logged so that don't run the risk of trying to log zero */
+					price = bm->SP_FISHERYprms[spp_id][nf][saleprice_id];
+					if(price < bm->minValue){
+						if(bm->UseMinValue){
+							/* Use a minimum value */
+							price = bm->minValue;
+						} else {
+							/*Ignore price related terms if the fish has no landed value */
+							price_coefft = 0;
+							bind_coefft = 0;
+							price = small_num; 
+						}
+					}
 
-					price = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] + small_num;
 					cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] + small_num;
 					last_catch = bm->QuotaAlloc[nf][ns][sp][oldcatch_id] + small_num;
 					prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
 					prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
 					last_quota = bm->QuotaAlloc[nf][ns][sp][oldquota_id];
 					this_quota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id];
-					cumCatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
+					cumCatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];  // This can include discards if flagTACincludeDiscard is set to 1
 					last_totQuota = bm->TACamt[sp][nf][old_id];
 					this_totQuota = bm->TACamt[sp][nf][now_id];
 
@@ -428,20 +451,29 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 					totLeasePrice += bm->QuotaAlloc[nf][ns][sp][newleased_id] * bm->QuotaAlloc[nf][ns][sp][quotaprice_id];
 
 					if((bm->debug == debug_quota) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
-						fprintf(llogfp,"%s-%d %s quotaprice: %e, price_coefft: %e, price: %e, log(price): %e, price_coefftsq: %e\n",
-							bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][quotaprice_id], price_coefft, price, log(price), price_coefftsq);
-						fprintf(llogfp,"%s-%d %s cost_coefft: %e, cost: %e, log(cost): %e, prev_fill_coefft: %e, last_catch: %e, last_quota: %e\n",
-							bm->fisheryNAME[nf], ns, bm->spNAME[sp], cost_coefft, cost, log(cost), prev_fill_coefft, last_catch, last_quota);
-						fprintf(llogfp,"%s-%d %s prev_fill_coefftsq: %e, part_fill_coefft: %e, this_cum_catch: %e, this_quota: %e, past_cum_catch: %e\n",
-							bm->fisheryNAME[nf], ns, bm->spNAME[sp], prev_fill_coefftsq, part_fill_coefft, this_cum_catch, this_quota, past_cum_catch);
-						fprintf(llogfp,"%s-%d %s part_fill_coefftsq: %e, bind_coefft: %e, log(p*lc/lq): %e, gdp_coefft: %e, GDP: %e, log(current_GDP): %e\n",
-							bm->fisheryNAME[nf], ns, bm->spNAME[sp], part_fill_coefftsq, bind_coefft, log(price * (last_catch / (last_quota + small_num))), gdp_coefft, current_GDP, log(current_GDP));
-						fprintf(llogfp,"%s-%d %s tac_trend_coefft: %e, const_coefft: %e, ownq: %e, propl: %e, popo: %e, leased: %e\n",
-							bm->fisheryNAME[nf], ns, bm->spNAME[sp], tac_trend_coefft, const_coefft, bm->QuotaAlloc[nf][ns][sp][owned_id], prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][leased_id]);
+					//if((sp == FPO_id) && (bm->newweek)){
+						fprintf(llogfp,"Time: %e %s-%d %s last_quota: %e, last_totQuota: %e, this_quota: %e (polease: %e, ptlease: %e, owned: %e, leased: %e), this_totQuota: %e\n",
+							bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], last_quota, last_totQuota, this_quota, prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][owned_id], bm->QuotaAlloc[nf][ns][sp][leased_id], this_totQuota);
+						fprintf(llogfp,"Time: %e %s-%d %s quotaprice: %e, price_coefft: %e, price: %e, log(price): %e, price_coefftsq: %e\n",
+							bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][quotaprice_id], price_coefft, price, log(price), price_coefftsq);
+						fprintf(llogfp,"Time: %e %s-%d %s cost_coefft: %e, cost: %e, log(cost): %e, prev_fill_coefft: %e, last_catch: %e, last_quota: %e\n",
+							bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], cost_coefft, cost, log(cost), prev_fill_coefft, last_catch, last_quota);
+						fprintf(llogfp,"Time: %e %s-%d %s prev_fill_coefftsq: %e, part_fill_coefft: %e, this_cum_catch: %e, this_quota: %e, past_cum_catch: %e\n",
+							bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], prev_fill_coefftsq, part_fill_coefft, this_cum_catch, this_quota, past_cum_catch);
+						fprintf(llogfp,"Time: %e %s-%d %s part_fill_coefftsq: %e, bind_coefft: %e, log(p*lc/lq): %e, gdp_coefft: %e, GDP: %e, log(current_GDP): %e\n",
+							bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], part_fill_coefftsq, bind_coefft, log(price * (last_catch / (last_quota + small_num))), gdp_coefft, current_GDP, log(current_GDP));
+						fprintf(llogfp,"Time: %e %s-%d %s tac_trend_coefft: %e, const_coefft: %e, ownq: %e, propl: %e, popo: %e, leased: %e\n",
+							bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], tac_trend_coefft, const_coefft, bm->QuotaAlloc[nf][ns][sp][owned_id], prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][leased_id]);
 					}
 
 					/* Reset the oldlease value so can calculate what is newly leased in for next time */
 					bm->QuotaAlloc[nf][ns][sp][oldleased_id] = bm->QuotaAlloc[nf][ns][sp][leased_id];
+
+					/*
+					if((sp == FPO_id) && (bm->newweek))
+						fprintf(llogfp,"%s-%d %s this_quota: %e, this_totQuota: %e, cumCatch: %e, quota_price: %e\n",
+								bm->fisheryNAME[nf], ns, bm->spNAME[sp], this_quota, this_totQuota, cumCatch, bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
+					*/
 				}
 				/* So cumulative through time - with some quota being cheaper than others to buy - depending on scarcity */
 				bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id] += totLeasePrice;

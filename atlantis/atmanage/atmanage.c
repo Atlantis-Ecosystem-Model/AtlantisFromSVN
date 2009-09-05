@@ -320,8 +320,9 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 					scale_effort[fishery_id] = EFF_scale1 * EFF_scale2 * EFF_scale3 * EFF_scale4;
 
 					if(do_debug_nf){
-						fprintf(llogfp,"%s in %d FCpressure: %e, EFF_scale1: %e, EFF_scale2: %e, EFF_scale3: %e, EFF_scale4: %e\n",
-							bm->fisheryNAME[fishery_id], ij, FCpressure, EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4);
+					//if(fishery_id == trapBMS_id)
+						fprintf(llogfp,"Time: %e box %d %s in %d FCpressure: %e, EFF_scale1: %e, EFF_scale2: %e, EFF_scale3: %e, EFF_scale4: %e\n",
+							bm->dayt, ij, bm->fisheryNAME[fishery_id], ij, FCpressure, EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4);
 					}
 
 					/* Spatial management */
@@ -329,7 +330,8 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 					FCpressure = FCpressure * bm->MPA[ij][fishery_id];
 
 					if(do_debug_nf){
-						fprintf(llogfp,"%s FCpressure (with MPA_scale): %e\n", bm->fisheryNAME[fishery_id], FCpressure);
+					//if(fishery_id == trapBMS_id)
+						fprintf(llogfp,"Time: %e, box %d %s FCpressure: %e (with MPA_scale: %e)\n", bm->dayt, ij, bm->fisheryNAME[fishery_id], FCpressure, bm->MPA[ij][fishery_id]);
 					}
 
 					/* Potential infringement (if using spatial management) is calculated
@@ -699,7 +701,8 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 					TAC = (regTAC_scale * bm->TACamt[sp][fishery_id][now_id] * kg_2_mg) / bm->X_CN;
 					if((bm->TotCumCatch[sp][fishery_id] * regC_scale) > TAC){
 						bm->TAC_over[sp][fishery_id][nreg] = 1;
-						fprintf(llogfp,"time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", bm->dayt, bm->spNAME[sp], (bm->TotCumCatch[sp][fishery_id] * regC_scale), TAC, bm->fisheryNAME[fishery_id], nreg);
+						fprintf(llogfp,"time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", 
+							bm->dayt, bm->spNAME[sp], (bm->TotCumCatch[sp][fishery_id] * regC_scale), TAC, bm->fisheryNAME[fishery_id], nreg);
 					}
 				}
 			}
@@ -1429,6 +1432,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		}
 
 		if(do_debug){
+		//if(fishery_id == trapBMS_id){
 			fprintf(llogfp,"Time: %e, %s %d applied FCpressure: %e (Effort_hdistrib: %e vs forced: %e)\n",
 				bm->dayt, bm->fisheryNAME[fishery_id], ij, FCpressure, bm->Effort_hdistrib[ij][fishery_id][today_effort], bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id]);
 		}
@@ -1905,6 +1909,10 @@ void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 		TAC_cosp1 = 0, TAC_cosp2 = 0, CumCatch_cosp1 = 0, CumCatch_cosp2 = 0, prop_yr_changed = 0, catch_ratio_cosp = 0,
 		catch_ratio_cosp2 = 0;
 
+	/* If no council needed do not enter this routine */
+	if(!bm->Council_needed)
+		return;
+
 	/** Only continue if relevant and in new bi-month period **/
 	if(bm->newmonth){
 		switch(bm->MofY){
@@ -2110,7 +2118,7 @@ void Visit_Council(MSEBoxModel *bm, FILE *llogfp)
 							}
 						}
 
-						/* Check if scaled up CumCatch for comapnions would exceed TAC */
+						/* Check if scaled up CumCatch for companions would exceed TAC */
 						prop_yr_changed = (1.0 - implement_BiM / 6.0);
 						CumCatch_cosp1 *= 1.0 + ((1 / (catch_ratio + small_num)) * prop_yr_changed);
 						CumCatch_cosp2 *= 1.0 + ((1 / (catch_ratio + small_num)) * prop_yr_changed);

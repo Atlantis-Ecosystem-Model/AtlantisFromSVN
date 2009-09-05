@@ -102,6 +102,9 @@ FILE *haltfp;
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 {
     int fid = 0, fid2 = 0, fid3 = 0, fid4 = 0, fid5 = 0, b = 0, k = 0, totname = 0, totnz = 0;
+	double cellvol = 0;
+	int ij = 0, traceid = 0, den = 0, rn = 0, sn = 0, fgIndex = 0;
+
     long n = 0;
     char *progname = argv[0];
 	char endname[] = ".nc";
@@ -813,6 +816,33 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	if(bm->flag_skip_phys){
 		do_physics = 0;
 	}
+
+	/* Before start model run make sure any updates to vertebrate numbers due to run.prm rescaling
+	   are reflected in NTracers before printout first value
+     */
+
+	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+		if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
+			for(n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++){
+				sn = FunctGroupArray[fgIndex].structNTracers[n];
+				rn = FunctGroupArray[fgIndex].resNTracers[n];
+				den = FunctGroupArray[fgIndex].NumsTracers[n];
+				traceid = FunctGroupArray[fgIndex].totNTracers[0];
+
+		        for (ij=0; ij<bm->nbox; ij++) {
+					for (k=0; k<bm->boxes[ij].nz; k++) {
+						cellvol = bm->boxes[ij].area * bm->boxes[ij].dz[k];
+
+						if(!n)
+							bm->boxes[ij].tr[k][traceid] = 0;
+
+						bm->boxes[ij].tr[k][traceid] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * bm->X_CN * mg_2_tonne / cellvol;
+					}
+				}
+			}
+		}
+	}
+	   
 
 	return;
 }

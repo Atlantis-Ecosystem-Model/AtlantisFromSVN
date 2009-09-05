@@ -77,7 +77,8 @@ void Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 	/** Trading **/
 
 	/* Following work is based on Rich Little's quota trading model *
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		spp_id = bm->SPid[sp];
 		quota_sp = 0;
 		aggDemand = 0;
@@ -87,26 +88,28 @@ void Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Initialise linearPI *
 		for(ns=0; ns<totpi; ns++){
-			linearPI[sp][linPI_id][ns] = 0;
-			linearPI[sp][idd_id][ns] = 0;
+			linearPI[nf][linPI_id][ns] = 0;
+			linearPI[nf][idd_id][ns] = 0;
 			ax[ns] = 0;
 			bx[ns] = 0;
 		}
 
 		idp = 0;
-		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){ /* Only commerical fisheries trade quota */
-				/* Identify quota mix and rank subfleets/fisheries */
-				/* Only bother continuing if a quota species *
-				if(bm->SP_FISHERYprms[spp_id][nf][flagquota_id]){
-					quota_sp = 1;
-					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-						/* If no boats in the subfleet currently skip ahead *
-						if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
-							continue;
-						}
-						TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
-						TripCost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
+		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){ /* Only commerical fisheries trade quota */
+			/* Only bother continuing if an ITE present *
+			if(bm->FISHERYprms[nf][flagcap_id]){
+				for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+					/* If no boats in the subfleet currently skip ahead *
+					if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
+						continue;
+					}
+					TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
+					TripCost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
+
+
+					// FROM HERE GET CPUE PER MONTH AND PUT MOST EFFORT IN MONTH WITH HIGHEST CPUE
+
+
 
 						/* Identify if anyone actually needs to trade this species rightly now *
 						if(bm->QuotaAlloc[nf][ns][sp][within_id])

@@ -412,13 +412,18 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			*/
 			for(ij=0; ij<bm->nbox; ij++){
 				if(bm->boxes[ij].type != BOUNDARY){
-					/* Only increment gvp if quota price not set to high_price (as that is an artificial
-					   penalty imposed to condition the model not an actual economic fee to be paid.
-
-					   Do this increment using market value ignoring quota pirces, this is not 100%
+					/* Do this increment using market value ignoring quota pirces, this is not 100%
 					   correct, but was getting ridiculous values if used the expected value
 				     */
-					//if(bm->QuotaAlloc[nf][ns][sp][quotaprice_id] < bm->high_price)
+
+					/*
+					if(bm->QuotaAlloc[nf][ns][sp][quotaprice_id] < bm->high_price)
+
+					Only increment gvp if quota price not set to high_price (as that is an artificial
+					   penalty imposed to condition the model not an actual economic fee to be paid.
+
+					Actually No can do it regardless as not using quotaprice in this calculation   
+				   */
 					gvp += bm->ECONexprice[nf][ns][sp][ij][hist_id] * bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id]
 						* bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] / (bm->FISHERYprms[nf][nsubfleets_id] + small_num);
 

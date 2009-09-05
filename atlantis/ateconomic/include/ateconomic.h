@@ -30,7 +30,7 @@ Modelling variables for control of processes within the model
 extern double ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_tow_time,
 	**tot_marg_rent, **totland,	**tot_cumcatch, **quota_left, ***net_return,
 	*ax, *bx, *cx, *portweight, *maxTargetCatch, *all_pi, *max_demand, *any2spare,
-	*old_effort, *new_effort, *orig_pi, *raw_pi, *tradeable_quota;
+	*old_effort, *new_effort, *orig_pi, *raw_pi, *tradeable_quota, *quota_check;
 
 extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
 

@@ -113,20 +113,24 @@
 				Using setInitalVertVectors(bm, Pool); in atbiolUtil to set the initial value of
 				VERTinfo instead of setting the values for each functional group.
 
-			  26-05-2008 Bec Gorton
+			 26-05-2008 Bec Gorton
 				Changed all references from bm->VERTind to the tracer arrays associated with
 				each functional group.
 
-				18/07/2008 Bec Gorton
+			18/07/2008 Bec Gorton
                 Changing the code within and called by BioProcess to use the temporary data
                 stores in the EcologyModule instead of Pool and NetFLUX.
 
-                03-02-2009 Bec Gorton
+            03-02-2009 Bec Gorton
                 Added additional debugging messages in Vert_mortality.
 
-				16-08-2009 Bec Gorton
+			16-08-2009 Bec Gorton
 				Changed the Vertebrate_Reproduction function to use the species specific
 				value calculated in ParameterQ10 instead of the general temp_influence.
+
+			19/8/2009
+				Added minimum size of reproduction for vertebrates
+
 
 ***************************************************************************************
 
@@ -949,6 +953,14 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 						prey = spPREYid[sp];
 						bm->calcMnumPerPred[prey][guildcase][current_id] += GRAZEinfo[sp];
 					}
+
+					/*
+					if((bm->dayt > 100.0)& (bm->current_box == 7)){
+						fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e bm->INVERT_PREYeatenGlobal: %e (sp: %d, availfish: %d)\n",
+							bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guildcase], bm->calcMnumPerPred[prey][guildcase][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], bm->INVERT_PREYeatenGlobal[level_id][sp], sp, availfish_id);
+					}
+					*/
+
 				}
 				//printf("GRAZEinfo[PBinv_id] = %.10e\n", GRAZEinfo[PBinv_id]);
 				//printf("bm->INVERT_PREYeaten[PBinv_id] = %.10e\n", bm->INVERT_PREYeaten[PBinv_id]);
@@ -985,7 +997,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
         printEatDiagnostics(bm, logfp, guildcase, level_id, 2);
         printEatDiagnostics(bm, logfp, guildcase, level_id, 1);
     }
-	totSP[guildcase] = TotSP;
+	totSP[guildcase] = TotSP * bm->X_CN * mg_2_tonne;
 
 	return;
 
@@ -1455,7 +1467,8 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 							wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
 							w_on_a = wi / (li_a + small_num);
 							li = pow(w_on_a, li_b);
-							if(li < (bm->SP_prms[species][min_li_mat_id]));
+							if(li < (bm->SP_prms[species][min_li_mat_id]))
+								allowed_to_spawn = 0;
 
 							if(!allowed_to_spawn)  // If not big enough to spawn skip ahead
 								continue;
@@ -1489,7 +1502,8 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 					wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
 					w_on_a = wi / (li_a + small_num);
 					li = pow(w_on_a, li_b);
-					if(li < (bm->SP_prms[species][min_li_mat_id]));
+					if(li < (bm->SP_prms[species][min_li_mat_id]))
+						allowed_to_spawn = 0;
 
 					if(!allowed_to_spawn)  // If not big enough to spawn skip ahead
 						continue;
