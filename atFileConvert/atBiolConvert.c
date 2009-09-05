@@ -95,7 +95,7 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BEARLIVE",				"^flagbearlive");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FEED_WHILE_SPAWN",		"^feed_while_spawn");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_TEMPSENSITIVE",			"^flagtempsensitive");	//9
-
+	
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MOTHER",					"^flagmother");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT",					"^flagrecruit");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECPEAK",					"^flagrecpeak");
@@ -145,7 +145,7 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PR",						"^pR_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_LI_A",					"^li_a_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_LI_B",					"^li_b_");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_LI_MAT",				"^min_li_b_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_LI_MAT",				"^min_li_mat_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KA",						"^KA_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KB",						"^KB_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KSPA",					"^KSPA_");
@@ -176,7 +176,7 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDL",					"^FDGDL_"); //70
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDR",					"^FDGDR_"); //71
 
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_CHANNEL",					"^channel");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_CHANNEL",					"^flagchannel");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MINDEPTH",				"_mindepth$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAXDEPTH",				"_maxdepth$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HOMERANGE",				"_homerangerad$");

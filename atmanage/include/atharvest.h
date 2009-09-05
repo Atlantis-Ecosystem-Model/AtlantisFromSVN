@@ -21,6 +21,7 @@ extern double ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, ****TACchan
 	***EFFORTchange, ***Pchange, ***MPAchange, ***SWEPTchange, **FC_hdistrib, **effort_scale,
 	***selectivity, ***Effort_hdistrib,***CAPchange,**origEffort_vdistrib;
 
+extern double ****RegCatch;	// From economics library
 
 extern double H2Otemp, tot_model_area;
 extern  double   wcLayerThick, smLayerThick;

@@ -1000,11 +1000,13 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 			start_N = 0;
 			end_N = 0;
 			for(z=0; z<bm->nfzones; z++){
+				/*
                  if(sp == FPO_id){
                     fprintf(ofp, "individVERTinfo[istocknums_id][maxnc][sp][z][sample_id] = %e\n",individVERTinfo[istocknums_id][maxnc][sp][z][sample_id]);
                     fprintf(ofp, "stockinfo[sstocknums_id][sp][z][sample_id] = %e\n",stockinfo[sstocknums_id][sp][z][sample_id]);
                     fprintf(ofp, "popratio = %e\n", popratio);
                  }
+				 */
 				popratio = zoneVERTpopratio[sp][maxnc][max_remain][z];
 				start_N += individVERTinfo[istocknums_id][maxnc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 				popratio = zoneVERTpopratio[sp][minnc][min_remain][z];

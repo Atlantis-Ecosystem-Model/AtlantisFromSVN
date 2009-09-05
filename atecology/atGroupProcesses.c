@@ -494,14 +494,14 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			if(sp < availfish_id){
 				prey = spPREYid[sp];
 				bm->calcMnumPerPred[prey][guild][current_id] += GRAZEinfo[sp];
-
-				/**
-				if(sp == PLinv_id){
-					fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e\n",
-						bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], GRAZEinfo[sp]);
-				}
-				**/
 			}
+
+			/**
+			if((bm->dayt > 100.0)& (bm->current_box == 7)){
+				fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e (sp: %d, availfish: %d)\n",
+					bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], sp, availfish_id);
+			}
+			**/
 			if (addGrazeInfo == TRUE) {
 				if (sp < DLinv_id || sp == MBwcinv_id)
 					FunctGroupArray[guild].processProps[cohort].GrazeLive
@@ -512,10 +512,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				if (FunctGroupArray[guild].invert_type == CEP)
 					bm->INVERT_PREYeatenGlobal[wc_id][sp] += GRAZEinfo[sp];
 				else
-					bm->INVERT_PREYeatenGlobal[processType][sp]
-							+= GRAZEinfo[sp];
-
-
+					bm->INVERT_PREYeatenGlobal[processType][sp] += GRAZEinfo[sp];
 
 			}
 		}
@@ -707,6 +704,7 @@ int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 				= FunctGroupArray[guild].processProps[cohort].growth;
 		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].grazing;
+	
 		break;
 	case SED:
 
@@ -875,14 +873,14 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 				if(sp < availfish_id){
 					prey = spPREYid[sp];
 					bm->calcMnumPerPred[prey][guild][current_id] += (GRAZEinfo[sp] * DFscale);
-
-					/**
-					if(sp == PLinv_id){
-						fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e\n",
-							bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], GRAZEinfo[sp]);
-					}
-					**/
 				}
+
+				/**
+				if((bm->dayt > 100.0)& (bm->current_box == 7)){
+					fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e (sp: %d, availfish: %d)\n",
+						bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], bm->INVERT_PREYeaten[sp], GRAZEinfo[sp], sp, availfish_id);
+				}
+				**/
 			}
 
 			DFgrazeTot = FunctGroupArray[guild].processProps[cohort].GrazeLive
@@ -1346,9 +1344,9 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			}
 
 			/**
-			if(sp == PLinv_id){
-				fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e\n",
-					bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], GRAZEinfo[sp]);
+			if((bm->dayt > 100.0)& (bm->current_box == 7)){
+				fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e (sp: %d, availfish: %d)\n",
+					bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], sp, availfish_id);
 			}
 			**/
 
@@ -1571,14 +1569,14 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				if(sp < availfish_id){
 					prey = spPREYid[sp];
 					bm->calcMnumPerPred[prey][guild][current_id] += GRAZEinfo[sp];
-
-					/**
-					if(sp == PLinv_id){
-						fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e\n",
-							bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], GRAZEinfo[sp]);
-					}
-					**/
 				}
+
+				/**
+				if((bm->dayt > 100.0)& (bm->current_box == 7)){
+					fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e (sp: %d, availfish: %d)\n",
+						bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guild], bm->calcMnumPerPred[prey][guild][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], sp, availfish_id);
+				}
+				**/
 			}
 		}
 

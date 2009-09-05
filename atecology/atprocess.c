@@ -538,7 +538,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
         }
 
 		/**
-		//if((spGRAZEinfo[i] > 0.0 ) && (i == ZLinv_id) && (bm->dayt > 183))
+		if((bm->dayt > 100.0)& (bm->current_box == 7) && (i == ZSinv_id) && (sp_id == ZLguild_id))
 			fprintf(llogfp, "Time: %e box%d-%d %s on %s graze_live = %e, spGRAZEinfo = %e\n",
 				bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp_id], bm->spNAME[spPREYid[i]], graze_live, spGRAZEinfo[i]);
 		**/
@@ -649,11 +649,11 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 		+ EDL_SP * (spGRAZEinfo[DLinv_id] + spGRAZEinfo[DLsedinv_id]);
 
 	/**
-	if(sp_id == PWNguild_id || sp_id == jPWNguild_id){
+	if((bm->dayt > 100.0)& (bm->current_box == 7) && (sp_id == ZSguild_id)){
 		fprintf(llogfp,"Time: %e, box%d-layer%d %smort: %e, mL: %e, mQ: %e, SP: %e\n",
 			bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp_id], SPmort, mL_SP, mQ_SP, SP);
 		fprintf(llogfp,"%sgrowth: %e, E_SP: %e grazeLive: %e (grazePB: %e, grazeBB: %e), EDL_SP: %e\n",
-			bm->spNAME[sp_id], *SPgrowth, E_SP, FunctGroupArray[sp_id].processProps->GrazeLive, SPgrazePB, SPgrazeBB, EDL_SP);
+			bm->spNAME[sp_id], FunctGroupArray[guild].processProps[cohort].growth, E_SP, FunctGroupArray[sp_id].processProps->GrazeLive, SPgrazePB, SPgrazeBB, EDL_SP);
 		fprintf(llogfp,"grazeDL: %e, EDR_SP: %e, grazeDR: %e, wcLayerThick: %e, smLayerThick: %e\n",
 			spGRAZEinfo[DLinv_id] + spGRAZEinfo[DLsedinv_id], EDR_SP, spGRAZEinfo[DRinv_id] + spGRAZEinfo[DRsedinv_id], wcLayerThick, smLayerThick);
 	}
@@ -691,11 +691,11 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 
 
 	/**
-	if(sp_id == PWNguild_id || sp_id == jPWNguild_id){
+	if((bm->dayt > 100.0)& (bm->current_box == 7) && (sp_id == ZSguild_id)){
 		fprintf(llogfp,"%sreleaseNH: %e, mortNH: %e grazeLive: %e, grazeDL: %e, grazeDR: %e\n",
-			bm->spNAME[sp_id], *SPreleaseNH, SPmortNH, FunctGroupArray[sp_id].processProps->GrazeLive, spGRAZEinfo[DLinv_id] + spGRAZEinfo[DLsedinv_id], spGRAZEinfo[DRinv_id] + spGRAZEinfo[DRsedinv_id]);
+			bm->spNAME[sp_id], FunctGroupArray[sp_id].invertProps->releaseNH, SPmortNH, FunctGroupArray[sp_id].processProps->GrazeLive, spGRAZEinfo[DLinv_id] + spGRAZEinfo[DLsedinv_id], spGRAZEinfo[DRinv_id] + spGRAZEinfo[DRsedinv_id]);
 		fprintf(llogfp,"%sprodDL: %e, %sprodDR: %e, SPprodDET: %e, FDL: %e\n",
-			bm->spNAME[sp_id], *SPprodnDL, bm->spNAME[sp_id], *SPprodnDR, SPprodnDET, FDL_SP);
+			bm->spNAME[sp_id], FunctGroupArray[sp_id].invertProps->prodnDL, bm->spNAME[sp_id], FunctGroupArray[sp_id].invertProps->prodnDR, SPprodnDET, FDL_SP);
 	}
 	**/
 

@@ -32,6 +32,9 @@
 				03-04-2009 Bec Gorton
 				Changed the initEconomic function to not allocate any memory unless bm->flagecon_on is true.
 
+				27-08-2009 Beth Fulton
+				Added option so clear whether TAC from harvest file is added to or superseded by infor from econ.prm
+
 ******************************************************************************/
 
 
@@ -247,6 +250,15 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				bm->inQuota[i][sp] = 0;
 				spp_id = bm->SPid[sp];
 				bm->SP_FISHERYprms[spp_id][i][catch_allowed] = 0;
+
+				/* If superseding TAC from harvest prm with that from econ prm warn the user */
+				if(bm->UseEconQuotaDefine){
+					bm->TACamt[sp][i][now_id] = 0;
+					warn("Using TAC from econ.prm in place of that from harvest.prm\n");
+				} else {
+					warn ("Adding quota from econ.prm to that from harvest.prm\n");
+				}
+
 				for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
 					if(bm->QuotaAlloc[i][b][sp][owned_id] < no_quota)
 						bm->inQuota[i][sp] = 1;
@@ -257,7 +269,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 					bm->TACamt[sp][i][now_id] += bm->QuotaAlloc[i][b][sp][owned_id];
 				}
 
-				//fprintf(llogfp,"Quota on %s is %e mg (%e kg) for %s\n", bm->spNAME[spp_id], bm->TACamt[sp][i][now_id], (bm->TACamt[sp][i][now_id] *  bm->X_CN * mg_2_kg), bm->fisheryNAME[i]);
+				fprintf(llogfp,"Quota on %s is %e kg for %s\n", bm->spNAME[spp_id], bm->TACamt[sp][i][now_id], bm->fisheryNAME[i]);
 
 				trade_sp = (int)(bm->SP_FISHERYprms[sp][i][flagquota_id]);
 				/*if(trade_sp != bm->inQuota[i][sp]){
@@ -625,7 +637,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				/* Don't count recfishing in this as only want commercial quota */
 				tot_TAC += bm->TACamt[sp][nf][now_id];
 
-				//fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", bm->spNAME[sp], bm->fisheryNAME[nf], (bm->TACamt[sp][nf][now_id] * mg_2_kg * bm->X_CN), (tot_TAC * mg_2_kg * bm->X_CN));
+				//fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], tot_TAC);
 
 				for(i=0; i<bm->FISHERYprms[nf][nsubfleets_id]; i++){
 					tot_quota_owned += bm->QuotaAlloc[nf][i][sp][owned_id];
@@ -634,7 +646,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 		}
-		//fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", bm->spNAME[spp_id], (tot_TAC * mg_2_kg * bm->X_CN), tot_quota_owned);
+		//fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", bm->spNAME[spp_id], mg_2_kg, tot_quota_owned);
 		bm->SP_prms[spp_id][TACorig_id] = tot_quota_owned;
 	}
 	for(sp=bm->K_num_fished_sp; sp<bm->K_num_impacted_sp; sp++){
@@ -645,6 +657,21 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				for(i=0; i<bm->FISHERYprms[nf][nsubfleets_id]; i++){
 					bm->QuotaAlloc[nf][i][sp][owned_id] = 1000000000.0;
 				}
+			}
+		}
+	}
+
+	/* To keep harvest and economic libaries in synch, find new max price off prices 
+	   read in from the economics parameter file
+	 */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		bm->FISHERYprms[nf][maxsaleprice_id] = 0;
+	}
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		spp_id = bm->SPid[sp];
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			if(bm->SP_FISHERYprms[spp_id][nf][saleprice_id] > bm->FISHERYprms[nf][maxsaleprice_id]){
+				bm->FISHERYprms[nf][maxsaleprice_id] = bm->SP_FISHERYprms[spp_id][nf][saleprice_id];
 			}
 		}
 	}
@@ -1226,6 +1253,9 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	fflush(stdout);
 
 	/* General economic fleet dynamics flags */
+	bm->UseConstPrice = (int) readEconValue(bm->ecotest, infile, binary_check, "UseConstPrice");
+	bm->UseEconQuotaDefine = (int) readEconValue(bm->ecotest, infile, binary_check, "UseEconQuotaDefine");
+	bm->UseMinValue = (int) readEconValue(bm->ecotest, infile, binary_check, "UseMinValue");
 	bm->MultiPlanEffort = (int) readEconValue(bm->ecotest, infile, binary_check, "MultiPlanEffort");
 	bm->econweekly = (int) readEconValue(bm->ecotest, infile, binary_check, "econweekly");
 	bm->quota_trading = (int) readEconValue(bm->ecotest, infile, binary_check, "quota_trading");
@@ -1320,6 +1350,11 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->tac_trend_Coefft = readEconValue(bm->ecotest, infile, no_checking, "tac_trend_Coefft");
 	bm->const_Coefft = readEconValue(bm->ecotest, infile, no_checking, "const_Coefft");
 	bm->GDP_Coefft = readEconValue(bm->ecotest, infile, no_checking, "GDP_Coefft");
+
+	bm->minValue = readEconValue(bm->ecotest, infile, no_checking, "minValue");
+
+	if(!bm->minValue && bm->UseMinValue && (bm->flagLease == NZmodel))
+		quit("Can not have zero minimum value for Newell quota model as will need to take the log, please set to a balue (e.g. 0.01)\n");
 
 	/* Fleet switching and decomission parameters - from Thebaud et al 2006 and Guyader 2002 */
 	bm->decom_return_coefft = readEconValue(bm->ecotest, infile, no_checking, "decom_return_coefft");
@@ -1606,6 +1641,7 @@ void freeEconomic(MSEBoxModel *bm)
 	d_free2d(tot_cumcatch);
 	d_free2d(quota_left);
 	d_free2d(totland);
+	d_free1d(quota_check);
 
 	d_free5d(bm->BlackBook);
 	d_free4d(bm->BoxAlloc);
@@ -1709,6 +1745,7 @@ void economicPostLoadArrayAllocation(MSEBoxModel *bm)
 	portweight = AllocInit1DArrayDouble(bm->K_num_ports, 0.0);
 	prop_tow_time = AllocInit3DArrayDouble(bm->nbox, bm->K_num_subfleet, bm->K_num_fisheries, 1.0);
 	quota_left = AllocInit2DArrayDouble(bm->K_num_reg, bm->K_num_fished_sp, 0.0);
+	quota_check = AllocInit1DArrayDouble(bm->K_num_fished_sp, 0.0);
 	raw_pi = AllocInit1DArrayDouble(bm->K_num_fished_sp, 0.0);
 	redo_effort = AllocInit1DArrayInt(12, 0);
 	RegCatch = AllocInit4DArrayDouble(bm->K_num_fished_sp, bm->K_num_reg, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);

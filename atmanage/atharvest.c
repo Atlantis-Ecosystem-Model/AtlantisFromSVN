@@ -76,7 +76,7 @@
  *	These routines are called from BioProcess() and initialise the fisheries arrays for use in
  *	that cell or layer
  *****************************************************************************/
-void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
+void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp)
 {
 	int k = 0, n = 0, sp = 0;
 
@@ -97,6 +97,14 @@ void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
 			sp = bm->SPid[k];
 			for(n=0; n<bm->K_num_fisheries; n++){
 				bm->TotCumCatch[k][n] += bm->Discards[ij][sp][n];
+
+				/**
+				if((k == FPO_id) &&  (bm->Discards[ij][sp][n] > 0))
+					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e (regcatch: %e) Discards: %e \n",
+						bm->dayt, bm->spNAME[k], bm->fisheryNAME[n], ij, bm->TotCumCatch[k][n] * bm->X_CN * mg_2_kg, RegCatch[n][0][0][k], bm->Discards[ij][sp][n] * bm->X_CN * mg_2_kg);
+				**/
+
+	
 			}
 		}
 	}
@@ -109,6 +117,12 @@ void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
 		}
 		for(n=0; n<bm->nbox; n++){
 			bm->TotCumCatch[k][recfish_id] += bm->RecCatch[n][k];
+
+			/**
+			if((k == FPO_id) && (bm->RecCatch[n][k] > 0))
+				fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e (regcatch: %e) reccatch: %e \n",
+					bm->dayt, bm->spNAME[k], bm->fisheryNAME[recfish_id], n, bm->TotCumCatch[k][recfish_id] * bm->X_CN * mg_2_kg, RegCatch[recfish_id][0][0][k], bm->RecCatch[n][k] * bm->X_CN * mg_2_kg);
+			**/
 		}
 	}
 
@@ -148,6 +162,13 @@ void  Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp)
 			bm->TotCumCatch[k][n] += bm->Catch[ij][k][n][nl];
 			bm->TotCumBiCatch[k][n] += bm->Catch[ij][k][n][nl];
 			bm->CumCatch[k][n][ij][nl] += bm->Catch[ij][k][n][nl];
+
+			/**
+			if(k == FPO_id &&  bm->Catch[ij][k][n][nl] > 0)
+				fprintf(llogfp, "Time: %e, %s %s box-%d-%d TotCumCatch: %e (regcatch: %e) Catch: %e\n",
+					bm->dayt, bm->spNAME[k], bm->fisheryNAME[n], ij, nl, bm->TotCumCatch[k][n] * bm->X_CN * mg_2_kg, RegCatch[n][0][0][k], bm->Catch[ij][k][n][nl] * bm->X_CN * mg_2_kg);
+			**/
+
 			bm->Catch[ij][k][n][nl] = 0.0;
 		}
 	}
