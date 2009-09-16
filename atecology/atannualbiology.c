@@ -737,9 +737,9 @@ void InitMortEst(MSEBoxModel *bm, FILE *llogfp)
 	int sp = 0, pred = 0;
 
 	/* Re-initialise mortality array for biomass pool invertebrates */
-    for(sp = 0; sp < bm->K_num_tot_sp; sp++)
-    {
- 	/* For biomass pool invertebrates store starting biomass */
+    for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+
+        /* For biomass pool invertebrates store starting biomass */
 		if((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupType == BIOMASS)){
 			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
