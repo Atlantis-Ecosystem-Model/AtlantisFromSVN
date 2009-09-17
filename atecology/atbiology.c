@@ -898,6 +898,7 @@ void IntegrateDynamicVariables(MSEBoxModel *bm, double *tracerArray, double *flu
 {
 	int i;
 
+
 	for(i = 0; i < numVariables; i++){
 		/* Check for those groups notactive */
         if(bm->do_availflag && DiagBioflag[i + offset])
