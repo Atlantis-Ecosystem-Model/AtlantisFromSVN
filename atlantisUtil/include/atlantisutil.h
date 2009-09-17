@@ -315,9 +315,13 @@ typedef struct {
     double growth;
     double grazing;
     double lysis;
-	double nat_mort_est;
-	double mort_iterations;
-	double init_biomass;
+	//double nat_mort_est;
+	//double mort_iterations;
+	//double init_biomass;
+
+
+
+
 
 }ProcessProps;
 /**
@@ -362,7 +366,7 @@ typedef struct {
     int *CatchTracers;
     int *DiscardTracers;
     int SpawnSizeTracer;
-    int *totNTracers;		// Only used for inverts.
+    int *totNTracers;		// The _N tracer in the output file.
     int *prodnTracers;		// Only used for inverts.
     int *GrazingTracers;	// Only used for inverts.
     int CoverTracer;
