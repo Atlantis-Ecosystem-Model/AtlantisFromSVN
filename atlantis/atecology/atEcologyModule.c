@@ -4,6 +4,16 @@
  *
  *
  *	@author Bec Gorton 28/Nov/2008
+ *
+ *
+ *	Changes:
+ *
+ *	Added code to allocate and free the linkage arrays. These are used to store mortality values returned
+ *	from the linked EwE model.
+ *
+ *
+ *
+ *
  */
 
 #include <stdio.h>
@@ -13,6 +23,14 @@
 #include <sjwlib.h>
 #include "atbiology.h"
 
+/**
+ * \brief Allocate the ecology structure.
+ *
+ *
+ * This structure is used to store the ecology arrays and file pointers.
+ *
+ *
+ */
 void allocateEcologyStruct(MSEBoxModel *bm){
 
 	bm->atEcologyModule = (atEcologyStructure *)malloc(sizeof(atEcologyStructure));
@@ -43,6 +61,12 @@ void allocateEcologyStruct(MSEBoxModel *bm){
 
 	bm->atEcologyModule->deadGlobal = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 
+	bm->atEcologyModule->linkageWCDetritusFlux = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
+	bm->atEcologyModule->linkageSEDDetritusFlux = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
+
+	bm->atEcologyModule->linkageWCMortality = AllocInit4DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
+	bm->atEcologyModule->linkageSEDMortality = AllocInit4DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, bm->sednz, bm->nbox, 0.0);
+	bm->atEcologyModule->linkageEPIMortality = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, bm->nbox, 0.0);
 }
 
 void closeEcologyFile(FILE *fp)
@@ -51,6 +75,13 @@ void closeEcologyFile(FILE *fp)
 		fclose(fp);
 
 }
+
+
+/**
+ * \brief Free the ecology structure arrays and close any files that might be left open.
+ *
+ *
+ */
 void freeEcologyStruct(MSEBoxModel *bm){
 
 	closeEcologyFile(bm->atEcologyModule->vbiomfp);
@@ -72,6 +103,13 @@ void freeEcologyStruct(MSEBoxModel *bm){
 	d_free1d(bm->atEcologyModule->fishFlux);
 	d_free2d(bm->atEcologyModule->deadGlobal);
 
+
+	/* Free the linkage arrays */
+	d_free3d(bm->atEcologyModule->linkageWCDetritusFlux);
+	d_free3d(bm->atEcologyModule->linkageSEDDetritusFlux);
+    d_free4d(bm->atEcologyModule->linkageWCMortality);
+    d_free4d(bm->atEcologyModule->linkageSEDMortality);
+    d_free3d(bm->atEcologyModule->linkageEPIMortality);
 
 	free(bm->atEcologyModule);
 }
