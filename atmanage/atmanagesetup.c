@@ -1811,7 +1811,7 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
     bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
     bm->TotCumBiCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
 	bm->TotCumDiscards = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
-    
+
 	BoxKeyMap = ( int ** ) i_alloc2d ( 2, ncells );
 
 	CAPchange = AllocInit3DArrayDouble ( 4, CAP_max_num_changes, nfleets, 0.0 );
@@ -1878,7 +1878,7 @@ void FreeFCParamArrays ( MSEBoxModel *bm )
 to species/time/cohort specific entries of larger arrays in the main setup code) */
 {
 
-    d_free1d ( SP_of_Concernini );  
+    d_free1d ( SP_of_Concernini );
     d_free1d ( RegSeasoni );
     d_free1d ( whichrefi );
 
@@ -2034,7 +2034,7 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(fisheryPrmStrings[selcurve_id], "%s", "_selcurve");
 	sprintf(fisheryPrmStrings[flagmanage_id], "%s", "_flagmanage");
 	sprintf(fisheryPrmStrings[flagTACpartipcate_id], "%s", "flagTACparticipate_");
-	
+
 	sprintf(fisheryPrmStrings[flagcap_id], "%s", "_flagcap");
 	sprintf(fisheryPrmStrings[flagcap_peak_id], "%s", "_flagcap_peak");
 	sprintf(fisheryPrmStrings[flaguseall_id], "%s", "_flaguseall");
@@ -2912,9 +2912,20 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 */
 void freeFishery ( MSEBoxModel *bm )
 {
+	i_free1d ( bm->SPtoGUILD );
+    i_free1d ( bm->GUILDtoSP );
+    d_free2d(bm->TripCatch);
+    c_free2d(fisheryPrmStrings);
+    i_free1d ( bm->reg_season );
+
+
     if ( !bm->flag_fisheries_on )
     {
         /* If not using fishing don't bother with any of these arrays */
+
+    	/* Free the management module */
+    	freeManageStruct(bm);
+
         return;
     }
 
@@ -2949,12 +2960,9 @@ void freeFishery ( MSEBoxModel *bm )
     d_free3d ( SWEPTchange );
     d_free4d ( TACchange );
     i_free1d ( checkedbox );
-    i_free1d ( bm->SPtoGUILD );
-    i_free1d ( bm->GUILDtoSP );
-    i_free1d ( bm->reg_season );
+
+
     d_free2d ( FC_case );
-    c_free2d(fisheryPrmStrings);
-    d_free2d(bm->TripCatch);
 
     /** Free the fisheries time series memory */
     tsFisheryTSFree(bm->tsResid, bm->ntsResid);
