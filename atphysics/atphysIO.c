@@ -206,16 +206,16 @@ void freeBMphysInfo(MSEBoxModel *bm)
 
     /* Deallocate memory for vertical arrays */
     for(n=0; n<bm->nbox; n++) {
-	d_free1d(bm->boxes[n].gridz);
-	d_free1d(bm->boxes[n].cellz);
-	d_free1d(bm->boxes[n].kz);
-	d_free1d(bm->boxes[n].sm.gridz);
-	d_free1d(bm->boxes[n].sm.cellz);
-	d_free1d(bm->boxes[n].sm.filltime);
-	d_free1d(bm->boxes[n].sm.css);
-	d_free1d(bm->boxes[n].sm.er);
-	d_free1d(bm->boxes[n].sm.dissol_kz);
-	d_free1d(bm->boxes[n].sm.partic_kz);
+		d_free1d(bm->boxes[n].gridz);
+		d_free1d(bm->boxes[n].cellz);
+		d_free1d(bm->boxes[n].kz);
+		d_free1d(bm->boxes[n].sm.gridz);
+		d_free1d(bm->boxes[n].sm.cellz);
+		d_free1d(bm->boxes[n].sm.filltime);
+		d_free1d(bm->boxes[n].sm.css);
+		d_free1d(bm->boxes[n].sm.er);
+		d_free1d(bm->boxes[n].sm.dissol_kz);
+		d_free1d(bm->boxes[n].sm.partic_kz);
     }
 }
 
