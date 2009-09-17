@@ -1,3 +1,20 @@
+/**
+ *
+ * \brief The Ecology Module.
+ *
+ *
+ * This is used to store eoclogy arrays and file pointers.
+ *
+ *
+ *  Changes:
+ *
+ *      17-09-2009 Bec Gorton
+ *      Added the arrays to store the mortality and detritus flux from the EwE model.
+ *
+ *
+ *
+ */
+
 #ifndef ATECOLOGYMODULE_H_
 #define ATECOLOGYMODULE_H_
 
@@ -37,11 +54,25 @@ typedef struct
 	FILE *SSBfp;
 	FILE *yoyfp;
 
-
 	/* The mortality array output file*/
 	FILE *mortfp;
 	/* The mortality per predator array file*/
 	FILE *mortppfp;
+
+
+	/*
+	 * The additional mortality values that are used when atlantis links to other models such as EwE
+	 */
+	double ****linkageWCMortality;
+	double ****linkageSEDMortality;
+	double ***linkageEPIMortality;
+
+	/* The additional detritus flux values that are used to change the atlantis detritus biomass values
+	 * when Atlantis links with other models such as EwE
+	 */
+
+	double ***linkageWCDetritusFlux;
+	double ***linkageSEDDetritusFlux;
 
 
 
