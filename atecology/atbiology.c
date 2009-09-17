@@ -409,6 +409,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 			if(verbose > 1)
 				fprintf(llogfp, "processing sediment layer ij %d\n", ij);
 
+			bm->current_layer = ij;
 			sporosity = (double) pBox->sm.porosity[ij];
 
 			fprintf(llogfp, "sporosity = %.20e\n", sporosity);
@@ -978,8 +979,8 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
     it_count = 0;
 
     /* Loop for testing model results */
-    while (time_left > 0)
-    {
+    while (time_left > 0){
+
         it_count = it_count + 1;
 
         /* Check the tracer values */
@@ -1066,16 +1067,18 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 	int prey = 0, pred = 0;
 
 	for(prey=0; prey<bm->K_num_tot_sp; prey++){
+	    //double total = 0.0;
 		if((FunctGroupArray[prey].isOncePerDt == TRUE) && (it_count == 1)){
 			for(pred=0; pred<bm->K_num_tot_sp; pred++){
-			/* Add the current entry to the cumulative total - correcting for the period of time
-			   the mortality has been calculated for (in most cases one time step, but in some it
-			   will be one adaptive time step)
+			    /* Add the current entry to the cumulative total - correcting for the period of time
+                   the mortality has been calculated for (in most cases one time step, but in some it
+                   will be one adaptive time step)
 
-			   Also reset for next iteration.
-			 */
-				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * bm->dt;
-				
+                   Also reset for next iteration.
+			     */
+			    bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * bm->dt;
+
+				//total += bm->calcMnumPerPred[prey][pred][expect_id];
 				/*
 				if(pred == BMSguild_id)
 					fprintf(llogfp,"Time: %e, box: %d-%d, it_count: %d, calcM-%s by %s expect: %e, adding %e (current: %e, dt: %e)\n",
@@ -1086,12 +1089,23 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 
 			}
 			bm->calcMnum[prey][expect_id] += bm->calcMnum[prey][current_id] * bm->dt;
+
+			/* Add a check to make sure things balance */
+//            if(abs(total - bm->calcMnum[prey][expect_id]) > small_num){
+//                fprintf(llogfp, "species = %s, calcMnum = %e, total = %e\n", FunctGroupArray[prey].groupCode, bm->calcMnum[prey][expect_id], total);
+//
+//
+//                for(pred=0; pred<bm->K_num_tot_sp; pred++){
+//                    fprintf(llogfp, "bm->calcMnumPerPred[%d][%d][expect_id] = %e\n", prey, pred, bm->calcMnumPerPred[prey][pred][expect_id]);
+//                }
+//            }
 			bm->calcMnum[prey][current_id] = 0;
 			bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
 			bm->calcFnum[prey][current_id] = 0;
 		} else {
 			for(pred=0; pred<bm->K_num_tot_sp; pred++){
 				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * dtsz;
+				//total += bm->calcMnumPerPred[prey][pred][expect_id];
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
 
 				/*
@@ -1100,7 +1114,25 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 						bm->dayt, bm->current_box, bm->current_layer, it_count, bm->spNAME[prey], bm->spNAME[pred], bm->calcMnumPerPred[prey][pred][expect_id], bm->calcMnumPerPred[prey][pred][current_id] * dtsz, bm->calcMnumPerPred[prey][pred][current_id], dtsz);
 				*/
 			}
+
+			//fprintf(llogfp, "before add - species = %s, calcMnum = %e, total = %e\n", FunctGroupArray[prey].groupCode, bm->calcMnum[prey][expect_id], total);
+
 			bm->calcMnum[prey][expect_id] += bm->calcMnum[prey][current_id] * dtsz;
+
+//			/* Add a check to make sure things balance */
+//			if(it_count == 1){
+//                if(abs(total - bm->calcMnum[prey][expect_id]) > small_num){
+//                    fprintf(llogfp, "species = %s, calcMnum = %e, total = %e\n", FunctGroupArray[prey].groupCode, bm->calcMnum[prey][expect_id], total);
+//                    fprintf(llogfp, "bm->calcMnum[prey][current_id] = %e\n", bm->calcMnum[prey][current_id]);
+//
+//
+//                    for(pred=0; pred<bm->K_num_tot_sp; pred++){
+//                        fprintf(llogfp, "bm->calcMnumPerPred[%d][%d][expect_id] = %e\n", prey, pred, bm->calcMnumPerPred[prey][pred][expect_id]);
+//                    }
+//
+//                }
+//			}
+
 			bm->calcMnum[prey][current_id] = 0;
 			if(it_count == 1){ /* Fishing only done once per timestep */
 				bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
