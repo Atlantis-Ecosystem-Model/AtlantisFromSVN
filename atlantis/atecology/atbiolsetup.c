@@ -2627,8 +2627,8 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	d_free1d(VERTnight_ZSi);
 
 
-	if(bm->K_num_stocks_per_sp > 1)
-		d_free1d(regIDi);
+	//if(bm->K_num_stocks_per_sp > 1)
+	d_free1d(regIDi);
 
 	return;
 }
@@ -4231,7 +4231,8 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	bm->reg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
 	roc = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 
-	Schange = (double **)d_alloc2d(3, Schange_max_num);
+	if(Schange_max_num > 0)
+		Schange = (double **)d_alloc2d(3, Schange_max_num);
 	shiftVERT = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
 	shiftVERTON = AllocInit1DArrayInt(nvertsp, 0);
 	sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
@@ -4709,7 +4710,7 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 						bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] = 0.0;
 					}
 				}
-				
+
 				/* Now figure out real values for species using home ranges */
 				sp_ddepend_move = (int)(bm->SP_prms[sp][ddepend_move_id]);
 				if(sp_ddepend_move == homerange_move){
@@ -4748,7 +4749,7 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 									/* Distribute individuals in the box evenly over the starting home ranges */
 									bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] += bm->boxes[b].tr[k][den] / bm->boxes[b].HomeRangeInfo[sp].n;
 
-									//fprintf(llogfp, "Box: %d-%d homerange-%d (of %d) %s-%d has num: %e (den: %e, n: %d)\n", 
+									//fprintf(llogfp, "Box: %d-%d homerange-%d (of %d) %s-%d has num: %e (den: %e, n: %d)\n",
 									//	b, k, rij, bm->boxes[b].HomeRangeInfo[sp].n, bm->spNAME[sp], n, bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij], bm->boxes[b].tr[k][den], bm->boxes[b].HomeRangeInfo[sp].n);
 
 								}
