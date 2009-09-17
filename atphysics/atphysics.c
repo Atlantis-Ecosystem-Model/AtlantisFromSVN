@@ -36,6 +36,10 @@
 					24-07-2009 Bec Gorton
 					Changed the code that reads in the pss_mult, pss_start, pss_period, pss_mult2, pss_start2, and pss_period2 code
 					to read in arrays of length npss instead of reading in single values. This allows the user to scale each point source differently.
+
+					17-09-2009 Bec Gorton
+					Added a check of the number of point sources before allocating arrays for the pss_mult, pss_period etc arrays.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -160,8 +164,6 @@ void initPhysics(MSEBoxModel *bm)
      * the range nominal_dz*(1 +- tol)
      */
 	readkeyprm_d(pfp,"wc_dz_tol",&bm->wc_dz_tol);
-
-
 
     /* Read sediment related parameters if necessary */
 	if( bm->sednz > 0 ) {
@@ -337,14 +339,15 @@ void initPhysics(MSEBoxModel *bm)
 		if( bm->psschange==NULL)
 			quit("initPhysics: Can't allocate memory for psschange\n");
 
-		bm->nut_mult = AllocInit1DArrayDouble(bm->npss, 0.0);
-		bm->pss_period = AllocInit1DArrayInt(bm->npss, 0);
-		bm->pss_start = AllocInit1DArrayInt(bm->npss, 0);
+		if(bm->npss > 0){
+			bm->nut_mult = AllocInit1DArrayDouble(bm->npss, 0.0);
+			bm->pss_period = AllocInit1DArrayInt(bm->npss, 0);
+			bm->pss_start = AllocInit1DArrayInt(bm->npss, 0);
 
-		bm->nut_mult2 = AllocInit1DArrayDouble(bm->npss, 0.0);
-		bm->pss_period2 = AllocInit1DArrayInt(bm->npss, 0);
-		bm->pss_start2 = AllocInit1DArrayInt(bm->npss, 0);
-
+			bm->nut_mult2 = AllocInit1DArrayDouble(bm->npss, 0.0);
+			bm->pss_period2 = AllocInit1DArrayInt(bm->npss, 0);
+			bm->pss_start2 = AllocInit1DArrayInt(bm->npss, 0);
+		}
 
 		/* Read the psschange list (pss - point source/sink) */
 		counter = 0;
@@ -388,9 +391,9 @@ void initPhysics(MSEBoxModel *bm)
 		}
 
 
-	/* Calculate initial sediment parameters such as
-	 * porosity and critical shear stress.
-	 */
+        /* Calculate initial sediment parameters such as
+         * porosity and critical shear stress.
+         */
 		for(b=0; b<bm->nbox; b++) {
 			// Get the index of the top layer
 			k = bm->boxes[b].sm.topk;
