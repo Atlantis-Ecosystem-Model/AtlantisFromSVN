@@ -43,6 +43,10 @@
 			Added a debug state check around the debugging code that prints out the BSSslope
 			 values to the log file in TotalAbundance.
 
+              17-09-2009 Bec Gorton
+              Fixed a formatting issue in the mortality files. Got rid of the additional space before
+              the first functional group.
+
 
 **************************************************************************/
 
@@ -905,7 +909,7 @@ FILE * initMortEstFile(MSEBoxModel *bm)
         quit("initMortFile: Can't open %s\n",fname);
 
     /** Column definitions **/
-    fprintf(fid,"Time ");
+    fprintf(fid,"Time");
 
     /* Active group names for M and F */
     for (sp=0; sp<totnum; sp++) {
@@ -1018,7 +1022,7 @@ FILE * initMortPerPredEstFile(MSEBoxModel *bm)
 
     /** Column definitions **/
     fprintf(fid,"Note rows are prey, columns are predators - all groups printed out as predator and prey for convenience (if not a consumer)\n");
-	fprintf(fid,"Prey ");
+	fprintf(fid,"Prey");
 
     /* Active group names for M and F */
     for (sp=0; sp<totnum; sp++) {
