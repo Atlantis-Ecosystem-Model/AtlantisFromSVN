@@ -35,6 +35,11 @@
 					17-06-2009 Bec Gorton
 					Uncommented a check to see if the number of layers calculated makes sense.
 
+					27-08-2009 Bec Gorton
+					Added code to set the numLayers value after the nz has been calculated. This means that from then
+					on in the numLayers values should be correct and the numlayers value written to the output netcdf file
+					will be correct. This is important as cdfDistiller (which can be used to create a new input netcdf file from
+					an output file) will use the numLayers value that is read in to slide the nz values.
 
 *********************************************************************/
 
@@ -129,6 +134,8 @@ void nz_from_nomdz(MSEBoxModel *bm)
 
 		if(bp->nz != bp->numlayers)
 			warn("The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
+
+		bp->numlayers = bp->nz;
     }
 }
 
