@@ -542,6 +542,11 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				else
 					pid = 1;
 
+				/*
+				if(do_debug2){
+					fprintf(llogfp, "Species %s:%d. spmigrate = %d, MigrateIO[sp][pid][ij][Period_id] = %e.\n", bm->spNAME[sp], n, spmigrate, MigrateIO[sp][pid][ij][Period_id]);
+				}
+				*/
 				/* Migrating species returing to the model */
 				if( (spmigrate && (MigrateIO[sp][pid][ij][Period_id] > 0)) && (bm->TofY >= MigrateBack[ij][pid][sp]) && (bm->TofY <= (MigrateBack[ij][pid][sp]+MigrateIO[sp][pid][ij][Period_id])) && (bm->t/86400.0 > 0.0) ){
 
@@ -696,8 +701,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				do_debug2 = 0;
 
 			/* Skip over groups not in the model */
-			if(!flagsp)
+			if(!flagsp){
 				continue;
+			}
 
 			Init2DArrayDouble(VERTfoodAnim, ncohorts, bm->nbox, 0.0);
 			Init2DArrayDouble(VERTfoodPlant, ncohorts, bm->nbox, 0.0);
@@ -1444,20 +1450,16 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				- so can be read in output file */
 				if(spmigrate){
 
-					sn = FunctGroupArray[sp].structNTracers[n];
-					rn = FunctGroupArray[sp].resNTracers[n];
-					den = FunctGroupArray[sp].NumsTracers[n];
+					for(n=0; n<ncohorts; n++){
+						sn = FunctGroupArray[sp].structNTracers[n];
+						rn = FunctGroupArray[sp].resNTracers[n];
+						den = FunctGroupArray[sp].NumsTracers[n];
 
 
-					bm->boxes[0].tr[0][sn] = 0;
-					bm->boxes[0].tr[0][rn] = 0;
-					bm->boxes[0].tr[0][den] = 0;
-
-
-
-	//				bm->boxes[0].tr[k][sn] = 0;
-	//				bm->boxes[0].tr[k][rn] = 0;
-	//				bm->boxes[0].tr[k][den] = 0;
+						bm->boxes[0].tr[0][sn] = 0;
+						bm->boxes[0].tr[0][rn] = 0;
+						bm->boxes[0].tr[0][den] = 0;
+					}
 				}
 				finalmig = 0;
 				avgsn = 0;
@@ -1680,6 +1682,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 				/* Finalise migration now all boxes iterated through */
 				if(spmigrate){
+
 					for(n=0; n<ncohorts; n++){
 						dynsn = VERTinfo[sp][n][SN_id];
 						dynrn = VERTinfo[sp][n][RN_id];
