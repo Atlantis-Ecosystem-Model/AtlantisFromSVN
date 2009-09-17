@@ -19,6 +19,10 @@
 		10-03-2009 Bec Gorton
 		Changed the FilterFeederProcess to EpibenthicInvertProcess.
 
+		07-09-2009 Bec Gorton
+		Added the additional linkageMortality values to the rate of change equations.
+		Also changed some of the loss debug values to sum the lost biomass values together.
+
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -272,16 +276,21 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 	switch (processType) {
 	case WC:
 
-		fluxTracer[FunctGroupArray[guild].totNTracers[0]]
+	   fluxTracer[FunctGroupArray[guild].totNTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth
 						- FunctGroupArray[guild].processProps[cohort].lysis
+						- bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+
+
 		bm->DebugFluxInfo[guild][gain_id]
 				= FunctGroupArray[guild].processProps[cohort].growth;
 
 		bm->DebugFluxInfo[guild][loss_id]
 				= FunctGroupArray[guild].processProps[cohort].lysis
-						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+						+ bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
+						+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+
 		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth;
 
@@ -291,9 +300,11 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 				= FunctGroupArray[guild].processProps[cohort].growth
 						- FunctGroupArray[guild].processProps[cohort].lysis
 						- FunctGroupArray[guild].processProps[cohort].mortality
+						- bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 		bm->DebugFluxInfo[guild][loss_id]
 				= FunctGroupArray[guild].processProps[cohort].mortality
+				+ bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
 						+ bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
 		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
@@ -302,9 +313,12 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 	case EPIFAUNA:
 
 		bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
-				+= -bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+				+= -bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
+				   - bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][cohort];
+
 		bm->DebugFluxInfo[guild][loss_id]
-				= bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+				= bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
+				  + bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][cohort];;
 
 		bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]]
 				+= -FunctGroupArray[guild].invertProps->BGgrazeSed;
@@ -533,6 +547,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
 			bm->calcMnumPerPred[PBguild_id][guild][current_id] += GRAZEinfo[PBinv_id];
+
 			bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
 			bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
 			bm->DetritusProd[wc_id][DLdet_id]
@@ -692,19 +707,21 @@ int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 		bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth
 						- FunctGroupArray[guild].processProps[cohort].mortality
+						- bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
 		bm->DebugFluxInfo[guild][gain_id]
 				= FunctGroupArray[guild].processProps[cohort].growth;
 		bm->DebugFluxInfo[guild][loss_id]
 				= FunctGroupArray[guild].processProps[cohort].mortality
-						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+						+ bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
+						+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 
 		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth;
 		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].grazing;
-	
+
 		break;
 	case SED:
 
@@ -713,12 +730,14 @@ int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 			fluxArray[FunctGroupArray[guild].totNTracers[0]]
 					= FunctGroupArray[guild].processProps[cohort].growth
 							- FunctGroupArray[guild].processProps[cohort].mortality
+							- bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
 							- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
 			bm->DebugFluxInfo[guild][gain_id]
 					= FunctGroupArray[guild].processProps[cohort].growth;
 			bm->DebugFluxInfo[guild][loss_id]
 					= FunctGroupArray[guild].processProps[cohort].mortality
+							+ bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
 							+ bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
 			bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
@@ -729,9 +748,12 @@ int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 		break;
 	case EPIFAUNA:
 		bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
-				+= -bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+				+= (-bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
+				   - bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][cohort]);
+
 		bm->DebugFluxInfo[guild][loss_id]
-				= bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+				= bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
+				  + bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][cohort];
 
 		break;
 	}
@@ -747,13 +769,15 @@ int DinoFlagChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 		bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth
 						- FunctGroupArray[guild].processProps[cohort].lysis
+						- bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
 		bm->DebugFluxInfo[DFguild_id][gain_id]
 				= FunctGroupArray[guild].processProps[cohort].growth;
 		bm->DebugFluxInfo[DFguild_id][loss_id]
 				= FunctGroupArray[guild].processProps[cohort].lysis
-						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+						+ bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
+						+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 
 		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth;
@@ -763,9 +787,11 @@ int DinoFlagChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 	case SED:
 		fluxArray[FunctGroupArray[guild].totNTracers[0]] = 0
 				- FunctGroupArray[guild].processProps[cohort].mortality
+				- bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
 				- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 		bm->DebugFluxInfo[guild][loss_id]
 				= FunctGroupArray[guild].processProps[cohort].mortality
+				+ bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
 						+ bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
 		break;
@@ -1059,12 +1085,14 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		bm->atEcologyModule->tracerFlux[FunctGroupArray[PBguild_id].totNTracers[0]]
 				= FunctGroupArray[guild].processProps[cohort].growth
-						- FunctGroupArray[guild].processProps[cohort].mortality;
+						- FunctGroupArray[guild].processProps[cohort].mortality
+						- bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 
 		bm->DebugFluxInfo[PBguild_id][gain_id]
 				= FunctGroupArray[guild].processProps[cohort].growth;
 		bm->DebugFluxInfo[PBguild_id][loss_id]
 				= FunctGroupArray[guild].processProps[cohort].mortality;
+				+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 
 		if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 			fprintf(llogfp, "PelagicBactProcess outcomes: growth = %e, uptakeDL = %e, uptakeDR = %e, mortality = %e, prodnDR = %e, prodnDON = %e, releaseNH = %e, nitrif = %e \n",
@@ -1203,6 +1231,7 @@ int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 	bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]]
 			= FunctGroupArray[guild].processProps[cohort].growth
 					- FunctGroupArray[guild].processProps[cohort].mortality
+					- bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
 					- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
 	if (bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] > BBthresh)
@@ -1213,6 +1242,7 @@ int SedBactChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 			= FunctGroupArray[guild].processProps[cohort].growth;
 	bm->DebugFluxInfo[guild][loss_id]
 			= FunctGroupArray[guild].processProps[cohort].mortality
+			+ bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
 					+ bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
 	bm->atEcologyModule->diagFlux[FunctGroupArray[BBguild_id].prodnTracers[0]]
