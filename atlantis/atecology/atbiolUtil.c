@@ -20,7 +20,6 @@
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
-#include "atecologyModule.h"
 
 
 /**
