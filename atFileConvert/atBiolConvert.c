@@ -199,16 +199,9 @@ int convertEcologyFile ( char *inputFileName, char *outputFileName )
 	char databaseOutputStr[200];
 	int i;
 
-	printf("before ecol_convertSetup\n");
-
-	printf("inputFileName = %s\n",inputFileName);
-
 	sprintf(databaseOutputStr, "%s_%s", "dbOut", inputFileName);
 
-	printf("databaseOutputStr = %s\n",databaseOutputStr);
 	ecol_convertSetup();
-
-	printf("after ecol_convertSetup\n");
 
     // Open the file.
     if ( ( inputFP = fopen ( inputFileName, "rt" ) ) == NULL ) {
