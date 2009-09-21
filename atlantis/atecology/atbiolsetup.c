@@ -2795,8 +2795,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagsenesce = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagsenesce");
 	bm->flagtsforcerecruit = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtsforcerecruit");
 
-	if((bm->flagmodeltemp == 1) && (!bm->flaghemisphere))
-		quit("Regression temperature model only works in southern hemisphere\n");
+	if((bm->flagmodeltemp == 1) && (bm->flaghemisphere == 1))
+		quit("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
 
 	/* The default Q10 value */
 	Q10 = readValue(bm->ecotest, 1, infile, no_checking, "Q10");
