@@ -290,6 +290,7 @@ int new_nargs;
 char **new_args;
 MapProjection *mp = NULL;
 char *projname= PROJECTION_NAME(nargs, args);
+char errorString[400];
 
 /* Check for those projections that can be handled outside of 'proj'. */
 
@@ -443,9 +444,16 @@ char *projname= PROJECTION_NAME(nargs, args);
       mp->inverse = proj_inverse;
       mp->private_data = mp->init(mp, nargs, args);
 
-      if(mp->private_data == NULL)
-    	  quit("mp->private_data is NULL");
+      if(mp->private_data == NULL){
+          int i;
 
+          for(i = 0; i < nargs; i++){
+              strcat(errorString, args[i]);
+          }
+    	  fprintf(stderr, "\n\nERROR: There is a problem with the projection string in your bgm file.\n'%s' \n\nPlease look on the wiki for projection string information.\n", errorString);
+    	  fprintf(stderr, "The projection string should be a set of space seperated values.\n\n");
+    	  quit("");
+      }
    }
 
 #else
