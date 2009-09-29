@@ -519,8 +519,8 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				orig_val = bm->HomeRangeTotal[sp][n][rij];
 				bm->HomeRangeTotal[sp][n][rij] /= (totden[sp][n] + small_num);
 
-				if(sp == REP_id)
-					fprintf(llogfp,"Time: %e, %s-%d rij: %d, tot: %e (totden: %e, orig_val: %e)\n", bm->dayt, bm->spNAME[sp], n, rij, bm->HomeRangeTotal[sp][n][rij], totden[sp][n], orig_val);
+				//if(sp == REP_id)
+				//	fprintf(llogfp,"Time: %e, %s-%d rij: %d, tot: %e (totden: %e, orig_val: %e)\n", bm->dayt, bm->spNAME[sp], n, rij, bm->HomeRangeTotal[sp][n][rij], totden[sp][n], orig_val);
 			}
 		}
 
@@ -1433,6 +1433,12 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									/* Sum over current distribution of adult age groups */
 									bm->recruit_hdistrib[ij][sp] += newden[sp][n][k][ij] * temp_effect;
 									totad += newden[sp][n][k][ij] * temp_effect;
+									
+									/*
+									if(sp == REP_id)
+										fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (newden-%d in %d-%d: %e, temp_effect: %e)\n", 
+											bm->dayt, bm->spNAME[sp], ij, bm->recruit_hdistrib[ij][sp], n, ij, k, newden[sp][n][k][ij], temp_effect);
+									*/
 								}
 							}
 						}
@@ -1480,6 +1486,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							and any skew due to temperature effects is desired and shouldn't be normalised away,
 							but just to be safe for now */
 							bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] / (totad + small_num);
+
+							//if(sp == REP_id)
+							//	fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e\n", bm->dayt, bm->spNAME[sp], ij, bm->recruit_hdistrib[ij][sp]);
 						}
 
 						diff = bm->wcnz - bm->boxes[ij].nz;

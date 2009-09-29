@@ -1566,12 +1566,13 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
                         VERTembryo[species][stock_id] += recSTOCK[species][stock_id] * KDENR_sp * bm->FSPB[species][cohort] * VERTinfo[species][cohort][DEN_id];
 
-                        /*
+                        /**/
                         if(do_debug && (bm->which_check == species)){
-                            fprintf(llogfp,"species %s, case: %d, VERTembryo[%d][%d]: %e, KDENR_sp: %e, FSPB-%d: %e, den-%d: %e\n",
-                                bm->spNAME[species], recruit_sp, species, stock_id, VERTembryo[species][stock_id], KDENR_sp, cohort, bm->FSPB[species][cohort], cohort, VERTinfo[species][cohort][DEN_id]);
+						//if(species == REP_id){
+							fprintf(llogfp,"Time: %e box%d species %s, case: %d, VERTembryo[%d][%d]: %e, recSTOCK: %e, KDENR_sp: %e, FSPB-%d: %e, den-%d: %e\n",
+                                bm->dayt, bm->current_box, bm->spNAME[species], recruit_sp, species, stock_id, VERTembryo[species][stock_id], recSTOCK[species][stock_id], KDENR_sp, cohort, bm->FSPB[species][cohort], cohort, VERTinfo[species][cohort][DEN_id]);
                         }
-                        */
+                        /**/
                     }
                     break;
                 case ts_recruit:/* Read in timeseries of recruitment */
@@ -1742,6 +1743,12 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     have localised recruitment) */
                     num_recruits[bm->current_box][wclayer][species] = temprec *
                         vertdistrib * bm->recruit_hdistrib[bm->current_box][species];
+
+					/*
+					if(species == REP_id)
+						fprintf(llogfp,"Time: %e, %s box%d-%d num_rec: %e (temprec: %e, vdistrib: %e, hdistrib: %e)\n", 
+							bm->dayt, bm->spNAME[species], bm->current_box, wclayer, num_recruits[bm->current_box][wclayer][species], temprec, vertdistrib, bm->recruit_hdistrib[bm->current_box][species]);
+					*/
 
                     totrecruit[species][stock_id] += num_recruits[bm->current_box][wclayer][species];
                     break;
@@ -2294,8 +2301,9 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 
             /**/
             if((recruitSPden > 0) && do_debug && (bm->which_check == species)){
-                fprintf(llogfp,"Time: %e, %s shiftVERT-SN: %e, KWSR_sp: %e, recruitSPden: %e, VERTinfo-SN: %e, starting_num: %e, new_num: %e\n",
-                    bm->dayt, bm->spNAME[species], shiftVERT[species][cohort][SN_id], KWSR_sp, recruitSPden, VERTinfo[species][cohort][SN_id], starting_num, new_num);
+			//if((recruitSPden > 0) && (species == REP_id)){
+                fprintf(llogfp,"Time: %e, box%d %s shiftVERT-SN: %e, KWSR_sp: %e, recruitSPden: %e, VERTinfo-SN: %e, starting_num: %e, new_num: %e\n",
+                    bm->dayt, bm->current_box, bm->spNAME[species], shiftVERT[species][cohort][SN_id], KWSR_sp, recruitSPden, VERTinfo[species][cohort][SN_id], starting_num, new_num);
             }
             /**/
 
@@ -2337,12 +2345,13 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     bm->atEcologyModule->localTracer[vidr] = shiftVERT[species][i][RN_id];
                     bm->atEcologyModule->localTracer[vidd] += recruitSPden;
 
-                    /*
+                    /**/
                     if((recruitSPden > 0) && do_debug && (species == bm->which_check)){
-                        fprintf(llogfp, "Time: %e, %s-%d Pool[vidd]: %e, recruitSPden: %e\n",
-                            bm->dayt, bm->spNAME[species], cohort, Pool[vidd], recruitSPden);
+					//if((recruitSPden > 0) && (species == REP_id)){
+                        fprintf(llogfp, "Time: %e, box%d %s-%d newden: %e, recruitSPden: %e\n",
+                            bm->dayt, bm->current_box, bm->spNAME[species], cohort, bm->atEcologyModule->localTracer[vidd], recruitSPden);
                     }
-                    */
+                    /**/
                 }
 
                 if(do_debug && (bm->which_check == species)){
