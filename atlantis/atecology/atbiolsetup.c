@@ -1519,6 +1519,8 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 	for(ij=0; trnamelist[ij].name != NULL; ij++) {
         id = trIndex(bm->tinfo,bm->ntracer,trnamelist[ij].name);
 
+		fprintf(llogfp,"Doing %s\n",  trnamelist[ij].name);
+
         if( id < 0 )
             quit("setVariableIndex: Can't find tracer %d, variable %s\n", ij,  trnamelist[ij].name);
         *(trnamelist[ij].index) = id;
