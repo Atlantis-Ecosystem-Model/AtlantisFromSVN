@@ -40,6 +40,8 @@
 					17-09-2009 Bec Gorton
 					Added a check of the number of point sources before allocating arrays for the pss_mult, pss_period etc arrays.
 
+					30-09-2009 Bec Gorton
+					Added a bit of code to free up new arrays - leaks found by valgrind.
 *********************************************************************/
 
 #include <stdio.h>
@@ -77,15 +79,25 @@ void freePhysics(MSEBoxModel *bm)
 {
 	freeSourceSink(bm);
 	free(bm->psschange);
+
+	if(bm->npss > 0){
+		d_free1d(bm->nut_mult);
+		i_free1d(bm->pss_period);
+		i_free1d(bm->pss_start);
+
+		d_free1d(bm->nut_mult2);
+		i_free1d(bm->pss_period2);
+		i_free1d(bm->pss_start2);
+	}
+
 	d_free2d(bm->eddy_seasonal);
 
     /* Close the hydro file */
     closeHydroFinal(bm);
     /* Close the temperature file */
-    close_tempsalt(bm, 0);
-    /* Close the salinity file */
-    close_tempsalt(bm, 1);
+    freeTempSalt(bm);
 
+    /* Free up the memory allocated to the temperature and salt names */
     d_free1d(bm->hc);
     d_free1d(bm->hx);
     d_free1d(bm->hk);
@@ -99,7 +111,6 @@ once, after the box model structure has been set up.
 *********************************************************************/
 void initPhysics(MSEBoxModel *bm)
 {
-    char key[BMSLEN];
     int b = 0;
     int k = 0;
 	int i = 0;
