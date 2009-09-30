@@ -21,6 +21,9 @@
 					a single temperature and salinity file to be specified in the forcing input file.
 					This will require changes to all model run files - documentation will be on the wiki for users.
 
+					30-09-2009 Bec Gorton
+					Added a new function freeTempSalt to free up the new arrays bm->tsinput.tempfname
+					and bm->tsinput.saltfname. This is called by freePhysics().
 *********************************************************************/
 
 #include <stdio.h>
@@ -129,6 +132,22 @@ void tempsalt_init(MSEBoxModel *bm)
     /* Read first set of data */
     get_temp(bm);
 }
+
+
+/**
+ * \brief This will close the temeprature and salinity files as well
+ * as free up any memory allocated.
+ *
+ */
+void freeTempSalt(MSEBoxModel *bm)
+{
+	close_tempsalt(bm, 0);
+	close_tempsalt(bm, 1);
+	c_free2d(bm->tsinput.saltfname);
+	c_free2d(bm->tsinput.tempfname);
+
+}
+
 
 /* Routine to get the temperature data for this time step.
  * This may involve reading the netCDF input file if the
@@ -546,6 +565,11 @@ void close_tempsalt(MSEBoxModel *bm, int index)
 		bm->tsinput.saltbuf = NULL;
 	}
 }
+
+
+
+
+
 
 /*********************************************************************/
 void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwc)
