@@ -85,7 +85,7 @@ isblankline(char *line)
 int parseline(char *line, char **str, int max)
 {
     int quote;
-    int n;
+    int n = -1;
     
     /* Skip whitespace */
     while( *line && isspace(*line) ) line++;
