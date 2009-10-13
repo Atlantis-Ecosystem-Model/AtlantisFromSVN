@@ -52,7 +52,7 @@ double ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****TACchange = 0,
 	***EFFORTchange = 0, ***Pchange = 0, ***SWEPTchange = 0, ***selectivity = 0, ***Effort_hdistrib = 0,
 	**mEff = 0, **FC_hdistrib = 0, **MPAendangered = 0, **SEASONAL = 0, **effort_scale = 0, ***CAPchange = 0,
 	**CatchSum = 0, **gear_conflict = 0, *oldFishEndDay = 0, *scale_effort = 0, *prev_mult = 0,
-	**origEffort_vdistrib = 0, **FC_case, *DistPeak = 0;
+	**origEffort_vdistrib = 0, **FC_case, *DistPeak = 0, *FrefAi = 0;
 
 /*******************************************************************
 Defining keys to arrays for preference and fish distribution parameters.
@@ -65,6 +65,7 @@ char
 	*ports_markets = "ports_markets",
 	*SP_Concern = "SP_Concern",
 	*estVirginBiom = "estBo",
+	*refF_level = "Fref",
 	*RegSeason = "RegSeason",
 	*whichref = "whichref";
 

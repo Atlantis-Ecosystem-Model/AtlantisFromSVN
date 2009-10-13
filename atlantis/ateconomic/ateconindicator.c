@@ -245,7 +245,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 		current_catch = 0, cost = 0, trade_extent = 0,numexchange = 0, prop_olease = 0, prop_tlease = 0,
 		lease_cost = 0, quota_avail = 0, invest = 0, big_expenditure = 0, fuel_intercept = 0, in_quota = 0,
 		trend_coefft = 0, month_coefft = 0, auto_coefft = 0, resid = 0, unload_cost = 0, catch_in_hold = 0,
-		maxlease_cost = 0, minrevenue = 0, tax_revenue = 0, quota = 0, catch_count = 0;
+		maxlease_cost = 0, minrevenue = 0, tax_revenue = 0, quota = 0, catch_count = 0, dv_sum = 0, dvprice = 0;
 
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
 	double totcatch = bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id];
@@ -375,6 +375,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	numTAC = 0;
 	gvp = 0;
 	tax_revenue = 0;
+	dv_sum = 0;
 	trade_extent = 0;
 	numexchange = 0;
 	bm->SUBFLEET_ECONprms[nf][ns][totQuota_id] = 0;
@@ -414,9 +415,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 				if(bm->boxes[ij].type != BOUNDARY){
 					/* Do this increment using market value ignoring quota pirces, this is not 100%
 					   correct, but was getting ridiculous values if used the expected value
-				     */
 
-					/*
 					if(bm->QuotaAlloc[nf][ns][sp][quotaprice_id] < bm->high_price)
 
 					Only increment gvp if quota price not set to high_price (as that is an artificial
@@ -436,9 +435,10 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 		}
 
 		/* Taxes - if using those as penalty for going over quota */
+		quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
+		catch_count = bm->TotCumCatch[sp][nf];
+
 		if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){
-			quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-			catch_count = bm->TotCumCatch[sp][nf];
 			if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
 				/* Include discards in the count if they are a aspecies of concern and they aren't already counted (don't want to double dip) */
 					catch_count += bm->SP_prms[sp][spconcern_id] * bm->TotCumDiscards[sp][nf];
@@ -451,6 +451,14 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			}
 
 		}
+
+		/* Deemed values */
+		if(catch_count > quota){
+			dvprice = bm->SP_FISHERYprms[spp_id][nf][deemprice_id];
+			current_catch = bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
+			dv_sum += dvprice * current_catch;
+		}
+
 		/* Magnitude of trading extent */
 		prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
 		prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
@@ -473,6 +481,8 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	/* Gross tax revenue */
 	bm->SUBFLEET_ECONprms[nf][ns][tax_ind_id] += tax_revenue;
 
+	/* Sum of deemed values */
+	bm->SUBFLEET_ECONprms[nf][ns][dv_ind_id] += dv_sum;
 
 	/* Management costs */
 	if(bm->MultiPlanEffort){
@@ -647,6 +657,7 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 			bm->econindx[nf][InvestReturn_id] = 0;
 			bm->econindx[nf][GrossVal_id] = 0;
 			bm->econindx[nf][GrossTax_id] = 0;
+			bm->econindx[nf][GrossDV_id] = 0;
 		}
 		/* These reinitialised each time as cumulative values used to calculate it */
 		bm->econindx[nf][TradeExtent_id] = 0;
@@ -680,6 +691,9 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Gross value */
 			bm->econindx[nf][GrossTax_id] += bm->SUBFLEET_ECONprms[nf][ns][tax_ind_id];
+
+			/* Gross deemed value contributions */
+			bm->econindx[nf][GrossDV_id] += bm->SUBFLEET_ECONprms[nf][ns][dv_ind_id];
 
 			/* Boat cash */
 			bm->econindx[nf][SubfleetCash_id] += bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id];
