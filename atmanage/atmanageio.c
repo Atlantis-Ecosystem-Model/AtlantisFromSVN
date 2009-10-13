@@ -48,6 +48,8 @@ void Report_Annual_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
 		bm->atManageModule->anndiscardfp = initAnnDiscardFile(bm);
 	if( !bm->atManageModule->anncpffp )
 		bm->atManageModule->anncpffp = initAnnCatchPerFisheryFile(bm);
+	if( !bm->atManageModule->anndpffp )
+		bm->atManageModule->anndpffp = initAnnDiscardPerFisheryFile(bm);
 	if( !bm->atManageModule->anneffortfp )
 		bm->atManageModule->anneffortfp = initAnnEffortFile(bm);
 
@@ -55,6 +57,7 @@ void Report_Annual_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
 	writeAnnCatch(bm->atManageModule->anncatchfp,bm->atManageModule->anndiscardfp,
 			bm->atManageModule->annreccatchfp,bm,llogfp);
 	writeAnnCatchPerFishery(bm->atManageModule->anncpffp,bm,llogfp);
+	writeAnnDiscardPerFishery(bm->atManageModule->anndpffp,bm,llogfp);
 	writeAnnEffort(bm->atManageModule->anneffortfp,bm,llogfp);
 
 	return;
@@ -217,6 +220,37 @@ FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm)
     return(fid);
 }
 
+FILE * initAnnDiscardPerFisheryFile(MSEBoxModel *bm)
+/* Routine to initialise discard information file */
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int sp, flag_sp, spid;
+
+	/** Create filename **/
+	sprintf(fname,"%sDiscardPerFishery.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+	quit("initAnnDiscardFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time Fishery ");
+
+	/* Species caught name */
+	for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
+		spid = bm->SPid[sp];
+		flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+		if(flag_sp)
+			fprintf(fid," %s", bm->spNAME[spid]);
+	}
+
+	fprintf(fid,"\n");
+    /* Return file pointer */
+    return(fid);
+}
+
 FILE * initAnnEffortFile(MSEBoxModel *bm)
 /* Routine to initialise catch information file */
 {
@@ -354,6 +388,32 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 					catch_2_print = bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne;
 					fprintf(fid," %f", catch_2_print);
 				}
+			}
+		}
+		fprintf(fid,"\n");
+	}
+
+	return;
+}
+
+void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
+{
+    int sp = 0, flag_sp = 0, spid = 0, fishery_id = 0;
+	double discard_2_print = 0;
+
+	if( verbose > 1)
+		fprintf(stderr,"Write discards per fishery information\n");
+	fprintf(llogfp,"Write discards per fishery information\n");
+
+	/* Write discard values */
+	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
+		fprintf(fid,"%e %s", bm->dayt, bm->fisheryNAME[fishery_id]);
+		for(sp=0; sp<bm->K_num_fishedtac_sp; sp++){
+			spid = bm->SPid[sp];
+			flag_sp = (int)(bm->SP_prms[spid][flag_id]);
+			if(flag_sp){
+				discard_2_print = bm->TotCumDiscards[sp][fishery_id] * bm->X_CN * mg_2_tonne;
+				fprintf(fid," %f", discard_2_print);
 			}
 		}
 		fprintf(fid,"\n");

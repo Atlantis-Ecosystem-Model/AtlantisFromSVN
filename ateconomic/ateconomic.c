@@ -65,6 +65,7 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 		bm->econindx[nf][InvestReturn_id] = 0;
 		bm->econindx[nf][GrossVal_id] = 0;
 		bm->econindx[nf][GrossTax_id] = 0;
+		bm->econindx[nf][GrossDV_id] = 0;
 
 		/* Initialise regional cumulative catch */
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
@@ -76,6 +77,7 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 			}
 			bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id] = 0;
 			bm->SUBFLEET_ECONprms[nf][ns][tax_ind_id] = 0;
+			bm->SUBFLEET_ECONprms[nf][ns][dv_ind_id] = 0;
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				for(regid=0; regid<bm->K_num_active_reg; regid++){
 					RegCatch[nf][ns][regid][sp] = 0;

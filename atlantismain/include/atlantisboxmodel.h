@@ -2127,25 +2127,26 @@ Parameter IDS for parameter arrays
 #define eleased_Q_val_ind_id 67
 #define margprofit_id 68
 #define tax_ind_id 69
-#define tol_debt_id 70
-#define last_pi_id 71				/* Previous years expected profitability */
-#define months_crippled_id 72		/* Number of months under crippling debt */
-#define cripples_lost_id 73			/* Number of extra cripples lost within the year */
-#define FCwgtscale_id 74
-#define flexweight_orig_id 75		/* So can restore flexweights once historical effort forcing period is over */
-#define choicebuffer_id 76			/* So can buffer effort reductions if catch exceeds expectations */
-#define lasttot_cash_id 77
-#define propbuyback_id 78
-#define fleet_thresh_id 79
-#define nboat_orig_id 80
-#define betarev_id 81
-#define minprob_id 82
-#define supp_cost_id 83				/* Cost of flexibly using gear type of choice */
-#define mgmt_cost_id 84
-#define hold_capacity_id 85			/* Capacity of hold of avaerge vessel in the subfleet */
+#define dv_ind_id 70
+#define tol_debt_id 71
+#define last_pi_id 72				/* Previous years expected profitability */
+#define months_crippled_id 73		/* Number of months under crippling debt */
+#define cripples_lost_id 74			/* Number of extra cripples lost within the year */
+#define FCwgtscale_id 75
+#define flexweight_orig_id 76		/* So can restore flexweights once historical effort forcing period is over */
+#define choicebuffer_id 77			/* So can buffer effort reductions if catch exceeds expectations */
+#define lasttot_cash_id 78
+#define propbuyback_id 79
+#define fleet_thresh_id 80
+#define nboat_orig_id 81
+#define betarev_id 82
+#define minprob_id 83
+#define supp_cost_id 84				/* Cost of flexibly using gear type of choice */
+#define mgmt_cost_id 85
+#define hold_capacity_id 86			/* Capacity of hold of avaerge vessel in the subfleet */
 
-#define K_sub_fleet_params 86
-#define K_sub_fleet_reporting 69	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
+#define K_sub_fleet_params 87
+#define K_sub_fleet_reporting 70	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
 
 #define K_ecolharvest_indicators 9
 
@@ -2393,8 +2394,10 @@ discards_id
 #define spconcern_id 140
 #define q10_id 141
 #define min_li_mat_id 142
+#define flagFonly_id 143
+#define FrefA_id 144
 
-#define tot_prms 143 // total params
+#define tot_prms 145 // total params
 
 
 /******* Management model indices *******/
@@ -2647,8 +2650,9 @@ Performance Measure Ids
 #define TradeExtent_id 9
 #define RevPerEffort_id 10
 #define GrossTax_id 11
+#define GrossDV_id 12
 
-#define K_num_econ_indx 12
+#define K_num_econ_indx 13
 
 #define portwgt_id 0
 #define portpop_id 1
@@ -4531,6 +4535,7 @@ void	setSPid(MSEBoxModel *bm);
 void	Total_effort(MSEBoxModel *bm, FILE *llogfp);
 void	Visit_Council(MSEBoxModel *bm, FILE *llogfp);
 void    Update_Habitat_Overlap(MSEBoxModel *bm, int b);
+void    UpdateTempCatchArray(MSEBoxModel *bm, FILE *llogfp);
 
 /* Sampling error routines */
 double  Add_Error(int er_case, double true_val, double a, double v);

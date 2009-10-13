@@ -105,6 +105,7 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_t
 /* Management routines */
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
+void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
 
 /* Initialisation routines */
 double readFCValue(int localecotest, FILE *infile, int entry_type, char  *valueName);
@@ -131,6 +132,7 @@ void Output_Indices(MSEBoxModel *bm);
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
 void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
+void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnTAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writePMeasure(FILE *fid, MSEBoxModel *bm);
@@ -139,6 +141,7 @@ void writePMeasure(FILE *fid, MSEBoxModel *bm);
 FILE * initAnnCatchFile(MSEBoxModel *bm);
 FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm);
 FILE * initAnnDiscardFile(MSEBoxModel *bm);
+FILE * initAnnDiscardPerFisheryFile(MSEBoxModel *bm);
 FILE * initAnnEffortFile(MSEBoxModel *bm);
 FILE * initAnnRecCatchFile(MSEBoxModel *bm);
 FILE * initAnnTACFile(MSEBoxModel *bm);

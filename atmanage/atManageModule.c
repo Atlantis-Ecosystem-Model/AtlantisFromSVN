@@ -20,6 +20,7 @@ void allocateManageStruct(MSEBoxModel *bm){
 	bm->atManageModule->anncatchfp = NULL;
 	bm->atManageModule->annreccatchfp = NULL;
 	bm->atManageModule->anncpffp = NULL;
+	bm->atManageModule->anndpffp = NULL;
 	bm->atManageModule->anndiscardfp = NULL;
 	bm->atManageModule->anneffortfp = NULL;
 
@@ -40,6 +41,7 @@ void freeManageStruct(MSEBoxModel *bm){
 	closeManageFile(bm->atManageModule->anncatchfp);
 	closeManageFile(bm->atManageModule->annreccatchfp);
 	closeManageFile(bm->atManageModule->anncpffp);
+	closeManageFile(bm->atManageModule->anndpffp);
 	closeManageFile(bm->atManageModule->anndiscardfp);
 	closeManageFile(bm->atManageModule->anneffortfp);
 

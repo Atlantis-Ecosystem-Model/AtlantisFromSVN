@@ -134,7 +134,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 					quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
 					catch_count = bm->TotCumCatch[sp][nf];
 					if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
-						/* Include discards in the count if they are a aspecies of concern and they aren't already counted (don't want to double dip) */
+						/* Include discards in the count if they are a species of concern and they aren't already counted (don't want to double dip) */
 						catch_count += bm->SP_prms[sp][spconcern_id] * bm->TotCumDiscards[sp][nf];
 					}
 					if(catch_count > quota){

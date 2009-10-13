@@ -726,6 +726,7 @@ void setEconIndxNameID(MSEBoxModel *bm)
 	sprintf(bm->SUBFLEETeconindxNAME[discards_ind_id], "%s", "DiscrdInd");
 	sprintf(bm->SUBFLEETeconindxNAME[gvp_ind_id], "%s", "GVPInd");
 	sprintf(bm->SUBFLEETeconindxNAME[tax_ind_id], "%s", "TaxInd");
+	sprintf(bm->SUBFLEETeconindxNAME[dv_ind_id], "%s", "DVInd");
 	sprintf(bm->SUBFLEETeconindxNAME[rev_land_ind_id], "%s", "RevLandInd");
 	sprintf(bm->SUBFLEETeconindxNAME[rev_effort_ind_id], "%s", "RevEffortInd");
 	sprintf(bm->SUBFLEETeconindxNAME[revenue_ind_id], "%s", "RevenueInd");
