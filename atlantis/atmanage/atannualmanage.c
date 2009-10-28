@@ -36,6 +36,8 @@
 			Got rid of the bm->SPid array. The isImpacted variable in the FunctGroupArray is not used to determine
 			if a group is impacted by fishing.
 
+			28-10-2009 Bec Gorton
+			Removed references to the K_num_impacted_sp and K_num_fished_sp variables.
 
 ******************************************************************************************/
 
@@ -150,7 +152,7 @@ void Annual_Management(MSEBoxModel *bm, FILE *llogfp)
  *****************************************************************************/
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp = 0, nid = 0, sp_basket_mem = 0, tier = 0, nf = 0, spid = 0, flag_sp = 0, flagrecfish = 0,
+	int sp = 0, sp_basket_mem = 0, tier = 0, nf = 0, flag_sp = 0, flagrecfish = 0,
 		co_sp = 0, co_sp2 = 0, co_TYPE = 0, dont_scale = 0, dont_scale2 = 0, do_assess = 0, assess_flag_sp = 0,
 		cue_spatial_closure = 0, bim = 0, in_quota = 0;
 	FPTYPE RBC_scale = 0, BrefA = 0, BrefB = 0, BrefC = 0, BrefD = 0, Bcurr = 0, FrefA = 0, Fcurr = 0, M = 0, Ccurr = 0,
@@ -181,253 +183,153 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		bm->TAC_trigger[nf][triggered_scalar_id] = 1.0;
 	}
 
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		nid = bm->SPid[sp];
-		cue_spatial_closure = 0;
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			cue_spatial_closure = 0;
 
-		assess_flag_sp = (int)(FunctGroupArray[nid].speciesParams[assess_flag_id]);
-		if(!assess_flag_sp)
-			continue;
+			assess_flag_sp = (int)(FunctGroupArray[sp].speciesParams[assess_flag_id]);
+			if(!assess_flag_sp)
+				continue;
 
-	/* Set Basket TACs - No changes at present so skip to next species */
-	/* FIX - in future make it dynamic too */
-		sp_basket_mem = (int)(FunctGroupArray[nid].speciesParams[basketSP_id]);
-		if(sp_basket_mem)
-			continue;
+		/* Set Basket TACs - No changes at present so skip to next species */
+		/* FIX - in future make it dynamic too */
+			sp_basket_mem = (int)(FunctGroupArray[sp].speciesParams[basketSP_id]);
+			if(sp_basket_mem)
+				continue;
 
-	/* If using pseudo assessment then can't change value of invert TACs
-	   FIX - Make this more flexible!
-	*/
-		if(bm->pseudo_assess){
-			if(sp < bm->K_num_vert_sp)
-				Psuedo_Estimate_Prm(bm, sp, llogfp);
-			else
+		/* If using pseudo assessment then can't change value of invert TACs
+		   FIX - Make this more flexible!
+		*/
+			if(bm->pseudo_assess){
+				if(sp < bm->K_num_vert_sp)
+					Psuedo_Estimate_Prm(bm, sp, llogfp);
+				else
+					break;
+			}
+
+		/** Make decisions on effort and total quota **/
+		/* Use assessment model output to determine changes needed.
+			Target reference point RefA is typically 40% and
+			Limit reference point RefB is typically 20%
+
+			Assumes all biomasses in tonnes until get final RBC which is then
+			converted to kg.
+
+		*/
+			RBC_scale = 1.0;
+			TACorig = FunctGroupArray[sp].speciesParams[TACorig_id];
+			tier = (int)(FunctGroupArray[sp].speciesParams[tier_id]);
+			BrefA = FunctGroupArray[sp].speciesParams[BrefA_id] * bm->estinitpop[sp];
+			BrefB = FunctGroupArray[sp].speciesParams[BrefB_id] * bm->estinitpop[sp];
+			BrefC = FunctGroupArray[sp].speciesParams[BrefC_id] * bm->estinitpop[sp];
+			BrefD = FunctGroupArray[sp].speciesParams[BrefD_id] * bm->estinitpop[sp];
+			Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estinitpop[sp];
+			Bcurr = bm->NAssess[sp][est_med_stock_id];
+			FrefA = bm->NAssess[sp][est_FrefA_id];
+			FrefC = bm->NAssess[sp][est_FrefC_id];
+			Fcurr = bm->NAssess[sp][est_Fcurr_id];
+			M = bm->NAssess[sp][est_M_id];
+			Ccurr = bm->NAssess[sp][est_Ccurr_id];
+			Cslope = bm->NAssess[sp][est_Cslope_id];
+			Num_yr = bm->NAssess[sp][est_numyr_id];
+			CPUE_now = bm->NAssess[sp][est_CPUEnow_id];
+			CPUE_start = bm->NAssess[sp][est_CPUEstart_id];
+
+			switch(tier){
+			case tier_orig: /* Historical TAC setting based on CPUE trend.
+				If TAC changed reset est_numyr = 0 for next round
+				*/
+				CPUE_ratio = CPUE_now / CPUE_start;
+				if((Cslope > 0) && (Num_yr >= bm->TAC_multiyr)){
+					RBC_scale = bm->prop_incTAC;
+					bm->NAssess[sp][est_numyr_id] = 0;
+				}
+				if((Cslope < 0) && (CPUE_ratio < bm->critCPUE) && (Num_yr >= bm->TAC_multiyr)){
+					RBC_scale = bm->prop_decTAC;
+					bm->NAssess[sp][est_numyr_id] = 0;
+				}
 				break;
-		}
-
-	/** Make decisions on effort and total quota **/
-	/* Use assessment model output to determine changes needed.
-		Target reference point RefA is typically 40% and
-		Limit reference point RefB is typically 20%
-
-		Assumes all biomasses in tonnes until get final RBC which is then
-		converted to kg.
-
-	*/
-		RBC_scale = 1.0;
-		TACorig = FunctGroupArray[nid].speciesParams[TACorig_id];
-		tier = (int)(FunctGroupArray[nid].speciesParams[tier_id]);
-		BrefA = FunctGroupArray[nid].speciesParams[BrefA_id] * bm->estinitpop[nid];
-		BrefB = FunctGroupArray[nid].speciesParams[BrefB_id] * bm->estinitpop[nid];
-		BrefC = FunctGroupArray[nid].speciesParams[BrefC_id] * bm->estinitpop[nid];
-		BrefD = FunctGroupArray[nid].speciesParams[BrefD_id] * bm->estinitpop[nid];
-		Blim = FunctGroupArray[nid].speciesParams[Blim_id] * bm->estinitpop[nid];
-		Bcurr = bm->NAssess[nid][est_med_stock_id];
-		FrefA = bm->NAssess[nid][est_FrefA_id];
-		FrefC = bm->NAssess[nid][est_FrefC_id];
-		Fcurr = bm->NAssess[nid][est_Fcurr_id];
-		M = bm->NAssess[nid][est_M_id];
-		Ccurr = bm->NAssess[nid][est_Ccurr_id];
-		Cslope = bm->NAssess[nid][est_Cslope_id];
-		Num_yr = bm->NAssess[nid][est_numyr_id];
-		CPUE_now = bm->NAssess[nid][est_CPUEnow_id];
-		CPUE_start = bm->NAssess[nid][est_CPUEstart_id];
-
-		switch(tier){
-		case tier_orig: /* Historical TAC setting based on CPUE trend.
-			If TAC changed reset est_numyr = 0 for next round
-			*/
-			CPUE_ratio = CPUE_now / CPUE_start;
-			if((Cslope > 0) && (Num_yr >= bm->TAC_multiyr)){
-				RBC_scale = bm->prop_incTAC;
-				bm->NAssess[nid][est_numyr_id] = 0;
-			}
-			if((Cslope < 0) && (CPUE_ratio < bm->critCPUE) && (Num_yr >= bm->TAC_multiyr)){
-				RBC_scale = bm->prop_decTAC;
-				bm->NAssess[nid][est_numyr_id] = 0;
-			}
-			break;
-		case tier1:		/* Tier 1 - Best quantitative assessment available */
-			if(Bcurr >= BrefA){
-				/* Greater than BrefA (e.g. B48) so use F48 */
-				FTARG = FrefA;
-			} else if((Bcurr < BrefA) && (Bcurr >= BrefB)){
-				/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
-				FTARG = FrefA;
-			} else if((Bcurr < BrefB) && (Bcurr > Blim)){
-				/* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
-				FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
-			} else {
-				/* Less than Blim so set F = 0 */
-				FTARG = 0;
-			}
-			RBC = Bcurr * (1.0 - exp(-FTARG));
-
-			if(bm->debug == debug_assess){
-				fprintf(llogfp,"Time: %e %s tier: %d, RBC: %e, Bcurr: %e, FTARG: %e (BrefA: %e, BrefB: %e, Blim: %e)\n",
-					bm->dayt, bm->spNAME[sp], tier, RBC, Bcurr, FTARG, BrefA, BrefB, Blim);
-			}
-			break;
-		case tier2:		/* Tier 2 - Out of date or lower quality analysis */
-			if(Bcurr >= BrefC){
-				/* Greater than BrefC (e.g. B60) so use F60 */
-				FTARG = FrefC;
-			} else if ((Bcurr < BrefC) &&  (Bcurr >= BrefD)){
-				/* Less than BrefC and greater than BrefD (e.g. B50), for stability remain at F60 */
-				FTARG = FrefC;
-			} else if ((Bcurr < BrefD) &&  (Bcurr >= Blim)){
-				/* Less than BrefD and greater than Blim (e.g. B20) so reduce F rate */
-				FTARG = FrefC * ((Bcurr - Blim) / (BrefD - Blim));
-			} else {
-				/* Less than Blim so set F = 0 */
-				FTARG = 0;
-			}
-			RBC = Bcurr * (1.0 - exp(-FTARG));
-
-			if(bm->debug == debug_assess){
-				fprintf(llogfp,"Time: %e %s tier: %d, RBC: %e, Bcurr: %e, FTARG: %e (BrefC: %e, BrefD: %e, Blim: %e)\n",
-					bm->dayt, bm->spNAME[sp], tier, RBC, Bcurr, FTARG, BrefC, BrefD, Blim);
-			}
-			break;
-		case tier3:		/* Tier 3 - Catch based */
-			if(Fcurr <= 0.5 * M)
-				RBC = 1.2 * Ccurr;
-			else if((Fcurr <= 0.75 * M) && (Fcurr > 0.5 * M))
-				RBC = 1.1 * Ccurr;
-			else if((Fcurr <= M) && (Fcurr > 0.75 * M))
-				RBC = Ccurr;
-			else if((Fcurr <= 1.25 * M) && (Fcurr > M))
-				RBC = 0.9 * Ccurr;
-			else if((Fcurr <= 1.5 * M) && (Fcurr > 1.25 * M))
-				RBC = 0.8 * Ccurr;
-			else if((Fcurr < 2.0 * M) && (Fcurr > 1.5 * M))
-				RBC = 0.5 * Ccurr;
-			else
-				RBC = 0;
-			break;
-		case tier4:		/* Tier 4 - Catch trends */
-			/* In assessment code first calculate:
-				Ccurr (average catch over last NC (e.g. 4) years)
-				Cslope (trend in CPUE over last NS (e.g. 4) years)
-			   Now calculate RBC
-			*/
-			RBC = (1.0 + bm->RBCalpha * Cslope) * Ccurr;
-			break;
-		case tier5:		/* Tier 5 - ERA-like analysis only. FIX - Finish (using ecological indicators) */
-			quit("No actual code for this tier yet - %s tier5", bm->spNAME[nid]);
-			break;
-		case tier6:		/* US management system */
-			quit("Beth to finish this code\n");
-		default:
-			quit("No such management tier (%d) currently defined - species %s\n", tier, bm->spNAME[nid]);
-			break;
-		}
-
-		/* Convert RBC to kg from tonnes */
-		RBC *= 1000.0;
-
-		/* Get total quota for the previous year */
-		totTAC = 0;
-		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
-			in_quota = bm->inQuota[nf][sp];
-			if(!flagrecfish && in_quota){
-				/* Don't include recfishing in quota allocation for now (as often not quota-ed)
-				FIX - may have to change this if recfishing becomes quota allocated group
-				*/
-
-				/* Also update annual reporting and storage of old quotas */
-				bm->TACamt[sp][nf][old_id] = bm->TACamt[sp][nf][now_id];
-
-				totTAC += bm->TACamt[nid][nf][now_id];
-			}
-		}
-
-	/* If historical TAC setting then scale current TAC based on long-term CPUE trends */
-		if(tier == tier_orig){
-			RBC = totTAC * RBC_scale;
-		} else {
-	/* Else check if moderation of TAC change required */
-			if(RBC > (bm->prop_incTAC * totTAC))
-				RBC = bm->prop_incTAC * totTAC;
-			else if(RBC < (bm->prop_decTAC * totTAC)){
-				RBC = bm->prop_decTAC * totTAC;
-				if(bm->flagTradeTACvsMPA){
-					cue_spatial_closure = 1;
+			case tier1:		/* Tier 1 - Best quantitative assessment available */
+				if(Bcurr >= BrefA){
+					/* Greater than BrefA (e.g. B48) so use F48 */
+					FTARG = FrefA;
+				} else if((Bcurr < BrefA) && (Bcurr >= BrefB)){
+					/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
+					FTARG = FrefA;
+				} else if((Bcurr < BrefB) && (Bcurr > Blim)){
+					/* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
+					FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
+				} else {
+					/* Less than Blim so set F = 0 */
+					FTARG = 0;
 				}
-			} else {
-				/* Not changing by much and spatial closures already in place then they should continue */
-				for(nf=0; nf<bm->K_num_fisheries; nf++){
-					if(bm->SP_FISHERYprms[nid][nf][TACvsMPA_id])
-						cue_spatial_closure = 1;
+				RBC = Bcurr * (1.0 - exp(-FTARG));
+
+				if(bm->debug == debug_assess){
+					fprintf(llogfp,"Time: %e %s tier: %d, RBC: %e, Bcurr: %e, FTARG: %e (BrefA: %e, BrefB: %e, Blim: %e)\n",
+						bm->dayt, bm->spNAME[sp], tier, RBC, Bcurr, FTARG, BrefA, BrefB, Blim);
 				}
-			}
+				break;
+			case tier2:		/* Tier 2 - Out of date or lower quality analysis */
+				if(Bcurr >= BrefC){
+					/* Greater than BrefC (e.g. B60) so use F60 */
+					FTARG = FrefC;
+				} else if ((Bcurr < BrefC) &&  (Bcurr >= BrefD)){
+					/* Less than BrefC and greater than BrefD (e.g. B50), for stability remain at F60 */
+					FTARG = FrefC;
+				} else if ((Bcurr < BrefD) &&  (Bcurr >= Blim)){
+					/* Less than BrefD and greater than Blim (e.g. B20) so reduce F rate */
+					FTARG = FrefC * ((Bcurr - Blim) / (BrefD - Blim));
+				} else {
+					/* Less than Blim so set F = 0 */
+					FTARG = 0;
+				}
+				RBC = Bcurr * (1.0 - exp(-FTARG));
 
-			if(RBC > (bm->TACbound * TACorig)){
-				RBC = bm->TACbound * TACorig;
-
-				fprintf(llogfp,"Time: %e, RBC: %e, TACbound: %e, TACorig: %e\n", bm->dayt, RBC, bm->TACbound, TACorig);
-			}
-		}
-
-	/* For all other tiers don't shift TAC unless sufficiently different from current TAC */
-		if(fabs(RBC - totTAC) < bm->TAC_crit_change){
-			continue;
-		}
-
-	/* FIX - add multi-year quotas */
-
-	/* FIX - dynamic phase out rules needed */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		/* If phase out date elapsed turn off ability to have TAC for the group */
-		if(bm->SP_FISHERYprms[nid][nf][phase_out_id] > bm->dayt){
-			bm->phased_out[nid][nf] = 0.0;
-		} else if(bm->SP_FISHERYprms[nid][nf][phase_start_id] > bm->dayt){
-			end_date = bm->SP_FISHERYprms[nid][nf][phase_out_id];
-			start_date = bm->SP_FISHERYprms[nid][nf][phase_start_id];
-			period = end_date - start_date;
-			TAC_scale = 1.0 - (bm->dayt - start_date) / period;
-			bm->phased_out[nid][nf] = TAC_scale;
-		} else {
-			/* Do nothing so keep as 1.0 */
-			bm->phased_out[nid][nf] = 1.0;
-		}
-	}
-
-	/* Set total quota changes - checking for "phased out" fisheries.
-	   Then allocate across the fisheries.
-	*/
-		RBC_alloc = 0;
-		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
-			in_quota = bm->inQuota[nf][sp];
-			if(!flagrecfish && in_quota){
-				/* Don't include recfishing in quota allocation for now (as often not quota-ed)
-				FIX - may have to change this if recfishing becomes quota allocated group
+				if(bm->debug == debug_assess){
+					fprintf(llogfp,"Time: %e %s tier: %d, RBC: %e, Bcurr: %e, FTARG: %e (BrefC: %e, BrefD: %e, Blim: %e)\n",
+						bm->dayt, bm->spNAME[sp], tier, RBC, Bcurr, FTARG, BrefC, BrefD, Blim);
+				}
+				break;
+			case tier3:		/* Tier 3 - Catch based */
+				if(Fcurr <= 0.5 * M)
+					RBC = 1.2 * Ccurr;
+				else if((Fcurr <= 0.75 * M) && (Fcurr > 0.5 * M))
+					RBC = 1.1 * Ccurr;
+				else if((Fcurr <= M) && (Fcurr > 0.75 * M))
+					RBC = Ccurr;
+				else if((Fcurr <= 1.25 * M) && (Fcurr > M))
+					RBC = 0.9 * Ccurr;
+				else if((Fcurr <= 1.5 * M) && (Fcurr > 1.25 * M))
+					RBC = 0.8 * Ccurr;
+				else if((Fcurr < 2.0 * M) && (Fcurr > 1.5 * M))
+					RBC = 0.5 * Ccurr;
+				else
+					RBC = 0;
+				break;
+			case tier4:		/* Tier 4 - Catch trends */
+				/* In assessment code first calculate:
+					Ccurr (average catch over last NC (e.g. 4) years)
+					Cslope (trend in CPUE over last NS (e.g. 4) years)
+				   Now calculate RBC
 				*/
-
-				TACorig = bm->TACamt[sp][nf][old_id];
-				TAC_prop =TACorig * bm->phased_out[nid][nf] / totTAC;
-				bm->TACamt[sp][nf][now_id] = TAC_prop * RBC;
-				TAC_scale = bm->TACamt[sp][nf][now_id] / (bm->TACamt[nid][nf][old_id] + small_num);
-				RBC_alloc += bm->TACamt[sp][nf][now_id];
-
-			/* Check for magnitude of TAC change */
-				olddiff = fabs(1.0 - bm->TAC_trigger[nf][triggered_scalar_id]);
-				newdiff = fabs(1.0 - TAC_scale);
-				if(newdiff > olddiff)
-					bm->TAC_trigger[nf][triggered_scalar_id] = TAC_scale;
-
-				/* Output simple list of new TACs */
-				fprintf(llogfp,"Time: %e, sp %s in %s new TAC = %e (TAC_prop: %e, RBC: %e, TAC_scale: %e, TACold: %e, RBC_alloc: %e)\n",
-					bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], TAC_prop, RBC, TAC_scale, bm->TACamt[nid][nf][old_id], RBC_alloc);
+				RBC = (1.0 + bm->RBCalpha * Cslope) * Ccurr;
+				break;
+			case tier5:		/* Tier 5 - ERA-like analysis only. FIX - Finish (using ecological indicators) */
+				quit("No actual code for this tier yet - %s tier5", bm->spNAME[sp]);
+				break;
+			case tier6:		/* US management system */
+				quit("Beth to finish this code\n");
+			default:
+				quit("No such management tier (%d) currently defined - species %s\n", tier, bm->spNAME[sp]);
+				break;
 			}
-		}
 
-		if(fabs(RBC_alloc - RBC) > buffer_rounding){
-			/* If some fisheries phased out will need to
-			   rescale here so don't under allocate in total
-			*/
+			/* Convert RBC to kg from tonnes */
+			RBC *= 1000.0;
+
+			/* Get total quota for the previous year */
+			totTAC = 0;
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
 				in_quota = bm->inQuota[nf][sp];
@@ -435,133 +337,235 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 					/* Don't include recfishing in quota allocation for now (as often not quota-ed)
 					FIX - may have to change this if recfishing becomes quota allocated group
 					*/
-					bm->TACamt[sp][nf][now_id] *= RBC / (RBC_alloc + small_num);
 
-					/* Output simple list of new TACs */
-					fprintf(llogfp,"Time: %e, sp %s in %s new updated TAC = %e (RBC: %e, RBC_alloc: %e)\n",
-						bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], RBC, RBC_alloc);
+					/* Also update annual reporting and storage of old quotas */
+					bm->TACamt[sp][nf][old_id] = bm->TACamt[sp][nf][now_id];
+
+					totTAC += bm->TACamt[sp][nf][now_id];
 				}
+			}
+
+		/* If historical TAC setting then scale current TAC based on long-term CPUE trends */
+			if(tier == tier_orig){
+				RBC = totTAC * RBC_scale;
+			} else {
+		/* Else check if moderation of TAC change required */
+				if(RBC > (bm->prop_incTAC * totTAC))
+					RBC = bm->prop_incTAC * totTAC;
+				else if(RBC < (bm->prop_decTAC * totTAC)){
+					RBC = bm->prop_decTAC * totTAC;
+					if(bm->flagTradeTACvsMPA){
+						cue_spatial_closure = 1;
+					}
+				} else {
+					/* Not changing by much and spatial closures already in place then they should continue */
+					for(nf=0; nf<bm->K_num_fisheries; nf++){
+						if(bm->SP_FISHERYprms[sp][nf][TACvsMPA_id])
+							cue_spatial_closure = 1;
+					}
+				}
+
+				if(RBC > (bm->TACbound * TACorig)){
+					RBC = bm->TACbound * TACorig;
+
+					fprintf(llogfp,"Time: %e, RBC: %e, TACbound: %e, TACorig: %e\n", bm->dayt, RBC, bm->TACbound, TACorig);
+				}
+			}
+
+		/* For all other tiers don't shift TAC unless sufficiently different from current TAC */
+			if(fabs(RBC - totTAC) < bm->TAC_crit_change){
+				continue;
+			}
+
+		/* FIX - add multi-year quotas */
+
+		/* FIX - dynamic phase out rules needed */
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			/* If phase out date elapsed turn off ability to have TAC for the group */
+			if(bm->SP_FISHERYprms[sp][nf][phase_out_id] > bm->dayt){
+				bm->phased_out[sp][nf] = 0.0;
+			} else if(bm->SP_FISHERYprms[sp][nf][phase_start_id] > bm->dayt){
+				end_date = bm->SP_FISHERYprms[sp][nf][phase_out_id];
+				start_date = bm->SP_FISHERYprms[sp][nf][phase_start_id];
+				period = end_date - start_date;
+				TAC_scale = 1.0 - (bm->dayt - start_date) / period;
+				bm->phased_out[sp][nf] = TAC_scale;
+			} else {
+				/* Do nothing so keep as 1.0 */
+				bm->phased_out[sp][nf] = 1.0;
 			}
 		}
 
-		/* Output simple list of new TACs */
-		fprintf(llogfp,"Time: %e, sp %s RBC (t): %e (old TAC (t): %e, RBC_alloc: %e)\n", bm->dayt, bm->spNAME[sp], RBC / 1000.0, totTAC / 1000.0, RBC_alloc);
+		/* Set total quota changes - checking for "phased out" fisheries.
+		   Then allocate across the fisheries.
+		*/
+			RBC_alloc = 0;
+			for(nf=0; nf<bm->K_num_fisheries; nf++){
+				flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
+				in_quota = bm->inQuota[nf][sp];
+				if(!flagrecfish && in_quota){
+					/* Don't include recfishing in quota allocation for now (as often not quota-ed)
+					FIX - may have to change this if recfishing becomes quota allocated group
+					*/
 
-		/* If trading seasonal spatial closure of group for reduced TAC put in marker now */
-		if(cue_spatial_closure){
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				bm->SP_FISHERYprms[nid][nf][TACvsMPA_id] = 1;
+					TACorig = bm->TACamt[sp][nf][old_id];
+					TAC_prop =TACorig * bm->phased_out[sp][nf] / totTAC;
+					bm->TACamt[sp][nf][now_id] = TAC_prop * RBC;
+					TAC_scale = bm->TACamt[sp][nf][now_id] / (bm->TACamt[sp][nf][old_id] + small_num);
+					RBC_alloc += bm->TACamt[sp][nf][now_id];
+
+				/* Check for magnitude of TAC change */
+					olddiff = fabs(1.0 - bm->TAC_trigger[nf][triggered_scalar_id]);
+					newdiff = fabs(1.0 - TAC_scale);
+					if(newdiff > olddiff)
+						bm->TAC_trigger[nf][triggered_scalar_id] = TAC_scale;
+
+					/* Output simple list of new TACs */
+					fprintf(llogfp,"Time: %e, sp %s in %s new TAC = %e (TAC_prop: %e, RBC: %e, TAC_scale: %e, TACold: %e, RBC_alloc: %e)\n",
+						bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], TAC_prop, RBC, TAC_scale, bm->TACamt[sp][nf][old_id], RBC_alloc);
+				}
 			}
-		} else {
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				bm->SP_FISHERYprms[nid][nf][TACvsMPA_id] = 0;
+
+			if(fabs(RBC_alloc - RBC) > buffer_rounding){
+				/* If some fisheries phased out will need to
+				   rescale here so don't under allocate in total
+				*/
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
+					in_quota = bm->inQuota[nf][sp];
+					if(!flagrecfish && in_quota){
+						/* Don't include recfishing in quota allocation for now (as often not quota-ed)
+						FIX - may have to change this if recfishing becomes quota allocated group
+						*/
+						bm->TACamt[sp][nf][now_id] *= RBC / (RBC_alloc + small_num);
+
+						/* Output simple list of new TACs */
+						fprintf(llogfp,"Time: %e, sp %s in %s new updated TAC = %e (RBC: %e, RBC_alloc: %e)\n",
+							bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], RBC, RBC_alloc);
+					}
+				}
+			}
+
+			/* Output simple list of new TACs */
+			fprintf(llogfp,"Time: %e, sp %s RBC (t): %e (old TAC (t): %e, RBC_alloc: %e)\n", bm->dayt, bm->spNAME[sp], RBC / 1000.0, totTAC / 1000.0, RBC_alloc);
+
+			/* If trading seasonal spatial closure of group for reduced TAC put in marker now */
+			if(cue_spatial_closure){
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					bm->SP_FISHERYprms[sp][nf][TACvsMPA_id] = 1;
+				}
+			} else {
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					bm->SP_FISHERYprms[sp][nf][TACvsMPA_id] = 0;
+				}
 			}
 		}
 	}
 
 	/* Set Companion TACs */
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
 
-		nid = bm->SPid[sp];
+			co_sp = (int)(FunctGroupArray[sp].speciesParams[co_sp_id]);
+			co_sp2 = (int)(FunctGroupArray[sp].speciesParams[co_sp2_id]);
+			co_TYPE = (int)(FunctGroupArray[sp].speciesParams[coType_id]);
 
-		co_sp = (int)(FunctGroupArray[nid].speciesParams[co_sp_id]);
-		co_sp2 = (int)(FunctGroupArray[nid].speciesParams[co_sp2_id]);
-		co_TYPE = (int)(FunctGroupArray[nid].speciesParams[coType_id]);
-
-		if((co_sp != Not_fished_id) || (co_sp2 != Not_fished_id)){
-			/* Do nothing as want to continue */
-		} else {
-			/* No companions so skip */
-			continue;
-		}
-
-		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			if(bm->flagdyn_coupdate){
-				/* Update catch ratios */
-				if(co_sp != Not_fished_id){
-					FC_ratio = bm->TotCumCatch[co_sp][nf] / (bm->TotCumCatch[sp][nf] + small_num);
-				} else
-					FC_ratio = 1.0;
-				if(co_sp2 != Not_fished_id){
-					FC2_ratio = bm->TotCumCatch[co_sp2][nf] / (bm->TotCumCatch[sp][nf] + small_num);
-				} else
-					FC2_ratio = 1.0;
+			if((co_sp != Not_fished_id) || (co_sp2 != Not_fished_id)){
+				/* Do nothing as want to continue */
 			} else {
-				/* Always use initial (read-in) catch ratios */
-				FC_ratio = bm->SP_FISHERYprms[nid][nf][co_sp_catch_id];
-				FC2_ratio = bm->SP_FISHERYprms[nid][nf][co_sp_catch2_id];
-			}
-			spA_TAC = bm->TACamt[nid][nf][now_id];
-
-			if(co_sp != Not_fished_id){
-				spB_TAC = bm->TACamt[co_sp][nf][now_id];
-				expect_spB = FC_ratio * spA_TAC;			// What expected TAC of companion to A should be
-				dont_scale = 0;
-			} else
-				dont_scale = 1;
-
-			if(co_sp2 != Not_fished_id){
-				spC_TAC = bm->TACamt[co_sp2][nf][now_id];
-				expect_spC = FC2_ratio * spA_TAC;			// What expected TAC of companion to A should be
-				dont_scale2 = 0;
-			} else
-				dont_scale2 = 1;
-
-			/* Reset TACs dependent on TAC of companion group */
-			switch(co_TYPE){
-			case Weakest_Link:		/* Set TAC based on weakest link in the pair */
-				if(!dont_scale && (spB_TAC > expect_spB)){
-					bm->TACamt[co_sp][nf][now_id] = expect_spB;
-					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
-
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num));
-
-				}
-				if(!dont_scale2 && (spC_TAC > expect_spC)){
-					bm->TACamt[co_sp2][nf][now_id] = expect_spC;
-					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small_num);
-
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small_num));
-				}
-				break;
-			case Strongest_link:	/* Set TAC based on strongest link in the pair */
-				if(!dont_scale && (spB_TAC < expect_spB)){
-					bm->TACamt[co_sp][nf][now_id] = expect_spB;
-					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
-
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num));
-				}
-				if(!dont_scale2 && (spC_TAC < expect_spC)){
-					bm->TACamt[co_sp2][nf][now_id] = expect_spC;
-					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small_num);
-
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small_num));
-				}
-				break;
-			default:
-				quit("No such companion TAC option as yet. Must chose either weakest (0) or strongest (1) link\n");
-
+				/* No companions so skip */
+				continue;
 			}
 
-			/* Output simple list of new TACs */
-			if((!dont_scale) || (!dont_scale2))
-				fprintf(llogfp,"Time: %e, sp %s in %s coTAC = %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id]);
+			for(nf=0; nf<bm->K_num_fisheries; nf++){
+				if(bm->flagdyn_coupdate){
+					/* Update catch ratios */
+					if(co_sp != Not_fished_id){
+						FC_ratio = bm->TotCumCatch[co_sp][nf] / (bm->TotCumCatch[sp][nf] + small_num);
+					} else
+						FC_ratio = 1.0;
+					if(co_sp2 != Not_fished_id){
+						FC2_ratio = bm->TotCumCatch[co_sp2][nf] / (bm->TotCumCatch[sp][nf] + small_num);
+					} else
+						FC2_ratio = 1.0;
+				} else {
+					/* Always use initial (read-in) catch ratios */
+					FC_ratio = bm->SP_FISHERYprms[sp][nf][co_sp_catch_id];
+					FC2_ratio = bm->SP_FISHERYprms[sp][nf][co_sp_catch2_id];
+				}
+				spA_TAC = bm->TACamt[sp][nf][now_id];
+
+				if(co_sp != Not_fished_id){
+					spB_TAC = bm->TACamt[co_sp][nf][now_id];
+					expect_spB = FC_ratio * spA_TAC;			// What expected TAC of companion to A should be
+					dont_scale = 0;
+				} else
+					dont_scale = 1;
+
+				if(co_sp2 != Not_fished_id){
+					spC_TAC = bm->TACamt[co_sp2][nf][now_id];
+					expect_spC = FC2_ratio * spA_TAC;			// What expected TAC of companion to A should be
+					dont_scale2 = 0;
+				} else
+					dont_scale2 = 1;
+
+				/* Reset TACs dependent on TAC of companion group */
+				switch(co_TYPE){
+				case Weakest_Link:		/* Set TAC based on weakest link in the pair */
+					if(!dont_scale && (spB_TAC > expect_spB)){
+						bm->TACamt[co_sp][nf][now_id] = expect_spB;
+						bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
+
+						fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num));
+
+					}
+					if(!dont_scale2 && (spC_TAC > expect_spC)){
+						bm->TACamt[co_sp2][nf][now_id] = expect_spC;
+						bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small_num);
+
+						fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small_num));
+					}
+					break;
+				case Strongest_link:	/* Set TAC based on strongest link in the pair */
+					if(!dont_scale && (spB_TAC < expect_spB)){
+						bm->TACamt[co_sp][nf][now_id] = expect_spB;
+						bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
+
+						fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num));
+					}
+					if(!dont_scale2 && (spC_TAC < expect_spC)){
+						bm->TACamt[co_sp2][nf][now_id] = expect_spC;
+						bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small_num);
+
+						fprintf(llogfp,"Time: %e, TAC for %s in %s was reduced by %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small_num));
+					}
+					break;
+				default:
+					quit("No such companion TAC option as yet. Must chose either weakest (0) or strongest (1) link\n");
+
+				}
+
+				/* Output simple list of new TACs */
+				if((!dont_scale) || (!dont_scale2))
+					fprintf(llogfp,"Time: %e, sp %s in %s coTAC = %e\n", bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id]);
+			}
 		}
 	}
 
 	/* Set for Dan Holland-like Bimonthly trip limits */
 	if(!bm->MultiPlanEffort){
-		for(sp=0; sp<bm->K_num_fished_sp; sp++){
-			nid = bm->SPid[sp];
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				for(bim=0; bim<6; bim++){
-					/* Store last values */
-					bm->BiTACamt[bim][sp][nf][old_id] = bm->BiTACamt[bim][sp][nf][now_id];
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isFished == TRUE){
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					for(bim=0; bim<6; bim++){
+						/* Store last values */
+						bm->BiTACamt[bim][sp][nf][old_id] = bm->BiTACamt[bim][sp][nf][now_id];
 
-					/* Update with new values - use fixed read-in distribution as old could be reset to zero by dynamic management,
-					   but need reset every year here.
-					*/
-					bm->BiTACamt[bim][sp][nf][now_id] = bm->BiTAC_sp[bim][totalreg_id][nid][old_id] * bm->TACamt[sp][nf][now_id];
+						/* Update with new values - use fixed read-in distribution as old could be reset to zero by dynamic management,
+						   but need reset every year here.
+						*/
+						bm->BiTACamt[bim][sp][nf][now_id] = bm->BiTAC_sp[bim][totalreg_id][sp][old_id] * bm->TACamt[sp][nf][now_id];
+					}
 				}
 			}
 		}
@@ -600,27 +604,28 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	/* Check TAC values */
 	//if(bm->debug == debug_assess){
 		for(sp=0; sp<bm->K_num_fished_sp; sp++){
-			spid = bm->SPid[sp];
-			flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
-			if(flag_sp){
-				totTAC = 0;
-				fprintf(llogfp,"Time: %e %s", bm->dayt, bm->spNAME[spid]);
-				for(nf=0; nf<bm->K_num_fisheries; nf++){
-					flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
-					in_quota = bm->inQuota[nf][sp];
-					if(!flagrecfish && in_quota){
-						/* Don't include recfishing in quota allocation for now (as often not quota-ed)
-						FIX - may have to change this if recfishing becomes quota allocated group
-						*/
-						totTAC += bm->TACamt[sp][nf][now_id];
-						fprintf(llogfp," %s=%e", bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id]);
-					}
-				}
-				if(totTAC < 0)
+			if(FunctGroupArray[sp].isFished == TRUE){
+				flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+				if(flag_sp){
 					totTAC = 0;
-				fprintf(llogfp," TAC = %e (%e)", totTAC / 1000.0, totTAC / 1000.0);		/* Convert kg to tonnes */
+					fprintf(llogfp,"Time: %e %s", bm->dayt, bm->spNAME[sp]);
+					for(nf=0; nf<bm->K_num_fisheries; nf++){
+						flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
+						in_quota = bm->inQuota[nf][sp];
+						if(!flagrecfish && in_quota){
+							/* Don't include recfishing in quota allocation for now (as often not quota-ed)
+							FIX - may have to change this if recfishing becomes quota allocated group
+							*/
+							totTAC += bm->TACamt[sp][nf][now_id];
+							fprintf(llogfp," %s=%e", bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id]);
+						}
+					}
+					if(totTAC < 0)
+						totTAC = 0;
+					fprintf(llogfp," TAC = %e (%e)", totTAC / 1000.0, totTAC / 1000.0);		/* Convert kg to tonnes */
+				}
+				fprintf(llogfp,"\n");
 			}
-			fprintf(llogfp,"\n");
 		}
 	//}
 
