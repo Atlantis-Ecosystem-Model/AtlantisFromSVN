@@ -448,21 +448,6 @@ void detritusXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) 
 		FLOAT, bm->K_num_tot_sp,
 		InitSpeciesZeroValuesXML,
 		createVertebrateSpeciesParam);
-
-
-//	parseFile(
-//		bm, fp,	groupingNode,
-//		"Allometic_Bin_Size",
-//		"li_bin",
-//		"Size (cm) of the size (length) bins",	"cm",
-//		FLOAT, bm->K_num_tot_sp,
-//		InitSpeciesZeroValuesXML,
-//		createVertebrateSpeciesParam);
-//
-//
-//	padVertebrateCEPNode(bm, fp, groupingNode, "R_max", "PBR (Potential Biological Removals) parameter for each vertebrate and cephalopods", "", FLOAT);
-//	padInvertebrateNode(bm, fp, groupingNode, "avg_inv_size", "avgerage invertebrate length (mm). Zero values for vertebrates.", "mm", FLOAT);
-
 }
 
 
@@ -473,6 +458,7 @@ void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 
 	createNode(fp,groupingNode, "Assess_Tol", "Fractional convergence tolerance of minimisation", "", FLOAT, "1");
 	createNode(fp,groupingNode, "Assess_Btol", "Acceptable proportional buffer on convergence", "", INTEGER, "1");
+	createNode(fp,groupingNode, "Assess_Max_Int", "Maxiumum number of iterations of Amoeba ", "", INTEGER, "1");
 	createNode(fp,groupingNode, "AssessNyr", "Length of longrun projections in Fref estimation", "", FLOAT, "1");
 
 
