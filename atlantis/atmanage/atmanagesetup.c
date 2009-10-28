@@ -114,6 +114,17 @@
 			Moved the setupFisheryPrmStrings function into the new atHarvest module. These values
 			are need when reading in the harvest input parameters.
 
+			12-08-2009 Bec Gorton
+			Change the
+			origEffort_vdistrib = AllocInit2DArrayDouble ( nfleets, bm->wcnz, 0.0 );
+			to:
+			origEffort_vdistrib = AllocInit2DArrayDouble ( bm->wcnz, nfleets,  0.0 );
+			so that i could use generic loading functions.
+
+			28-10-2009 Bec Gorton
+			Started removing references to K_num_fished_sp and K_num_impacted_sp.
+			Change references to arrays that have been moved into a module structure.
+			Change the input parsing code to use the new XML parsing code.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -211,13 +222,13 @@ Light							IRR	W m-2
 #include "atmanageParamIO.h"
 #include <convertXML.h>
 
-
+int initModelFCParameter ( MSEBoxModel *bm, FILE *llogfp );
 void managePreLoadArrayAllocation ( MSEBoxModel *bm );
-void managePostLoadArrayAllocation ( MSEBoxModel *bm );
+void managePostLoadArrayAlloc( MSEBoxModel *bm );
 void postLoadFISHERYParams ( MSEBoxModel *bm, int guild, int i );
 int  getMaxFISHERYParmValue ( MSEBoxModel *bm, int paramIndex );
 int  getMaxSP_FISHERYParmValue ( MSEBoxModel *bm, int paramIndex );
-//void setupFisheryPrmStrings(MSEBoxModel *bm);
+void determineEffortDepth(MSEBoxModel *bm );
 
 
 /********************************************************************//**
@@ -237,22 +248,18 @@ int  getMaxSP_FISHERYParmValue ( MSEBoxModel *bm, int paramIndex );
  */
 void initManage ( MSEBoxModel *bm, FILE *llogfp )
 {
-	char convertedFileName[120];
+
 	char   fisheriesfile[120];
 	char convertedXMLFileName[50];
 	int *impose_classes;	// local array used in setting of flagimposeglobal
 
 	FPTYPE Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0,
-		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumnz1 = 0, sumnz2 = 0, vertdistrib = 0, sumBiTAC = 0;
-	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0,
+		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumBiTAC = 0;
+	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0,
 		nummigsp = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
 		nbasket = 0, count_it = 0, ij = 0, age50 = 0, age95 = 0, chrt = 0, sn = 0, rn = 0, sel_curve = 0, age_mat = 0,
-		stage = 0, spid = 0, flag_sp = 0, flagspeffortmodel = 0, nimp = 0, maximp = 0, bim = 0, maxdeep = 0,
-		totaldeep = 0, diffdeep = 0, layerk = 0, k = 0, in_quota = 0, Kreg = 0;
+		stage = 0, spid = 0, flag_sp = 0, flagspeffortmodel = 0, nimp = 0, maximp = 0, bim = 0, in_quota = 0, Kreg = 0;
 	int nfleets = bm->K_num_fisheries;
-	int nfishedtacsp = bm->K_num_fishedtac_sp;
-	int nimpactsp = bm->K_num_impacted_sp;
-	FILE *infile;
 
     first_data_done = 0;
     bm->flagimposeglobal = 0;
@@ -274,17 +281,17 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         setSPid ( bm );
         /* Create basket quota management arrays */
         nbasket = 1;
-        bm->phased_out = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 1.0 );
-        bm->sp_basket = AllocInit2DArrayInt( nbasket,nimpactsp, Not_fished_id );
-        bm->BiTAC_sp = ( FPTYPE **** ) alloc4d ( 2, bm->K_num_impacted_sp, totalreg_id+1, 6 );
-        bm->BiTACamt = AllocInit4DArrayDouble ( 6, 2, nfleets, nfishedtacsp , 0.0);
-        bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, nfishedtacsp, 0.0 );
-        bm->TAC_over = AllocInit3DArrayInt( nbasket, nfleets, nfishedtacsp, 0);
-        bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
-        bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_fishedtac_sp, 0.0 );
-        bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
-        bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_fishedtac_sp, 0.0 );
-		bm->inQuota = AllocInit2DArrayInt(bm->K_num_impacted_sp, nfleets, 0);
+        bm->phased_out = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 1.0 );
+        bm->sp_basket = AllocInit2DArrayInt( nbasket,bm->K_num_tot_sp, Not_fished_id );
+        bm->BiTAC_sp = ( FPTYPE **** ) alloc4d ( 2, bm->K_num_tot_sp, totalreg_id+1, 6 );
+        bm->BiTACamt = AllocInit4DArrayDouble ( 6, 2, nfleets, bm->K_num_tot_sp , 0.0);
+        bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, bm->K_num_tot_sp, 0.0 );
+        bm->TAC_over = AllocInit3DArrayInt( nbasket, nfleets, bm->K_num_tot_sp, 0);
+        bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
+        bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_tot_sp, 0.0 );
+        bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
+        bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0 );
+		bm->inQuota = AllocInit2DArrayInt(bm->K_num_tot_sp, nfleets, 0);
         return;
     }
 
@@ -301,7 +308,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     strcpy ( fisheriesfile, bm->fishprmIfname );
 
 	// Build the converted filename
-	sprintf(convertedFileName, "con_%s", fisheriesfile);
+	//sprintf(convertedFileName, "con_%s", fisheriesfile);
 	// Convert the file.
 
 	/* Build the converted filename */
@@ -310,74 +317,15 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
 
 	/* Convert the input file to XML */
-	//convertManagementToXML(bm, bm->fishprmIfname, convertedXMLFileName);
+	convertManagementToXML(bm, bm->fishprmIfname, convertedXMLFileName);
 
-	// 0 is return is the file is already converted, else 1 is returned.
-	if(manage_convertFile(fisheriesfile, convertedFileName) == 1)
-	{
-		strcpy(fisheriesfile, convertedFileName);
-	}
+	readModelManageParameters(bm, convertedXMLFileName);
 
     /* Read fisheries parameters ***************************************************/
     printf ( "Start reading fisheries parameters from %s.\n", fisheriesfile );
-    if ( readModelFCParameter ( bm, fisheriesfile, llogfp ) == FALSE )
-    {
-        fprintf ( llogfp,"Error in fisheries parameter file !! \n" );
-        quit ( "Error in fisheries parameter file !! \n" );
-    }
+    initModelFCParameter ( bm, llogfp );
 
-    Q_max_num_changes = 1;
-    if ( bm->flagchangeq )
-        Q_max_num_changes = getMaxSP_FISHERYParmValue(bm, Q_num_changes_id) + 1;
-
-    // Get the max number of discard changes.
-    DISCRD_max_num_changes = 1;
-    if ( bm->flagchangediscard )
-        DISCRD_max_num_changes = getMaxSP_FISHERYParmValue(bm,DISCRD_num_changes_id)  + 1;
-
-    Effort_max_num_changes = 1;
-    if ( bm->flagchangeeffort )
-        Effort_max_num_changes = getMaxFISHERYParmValue ( bm, EFF_num_changes_id );
-
-    mFC_max_num_changes = getMaxSP_FISHERYParmValue(bm, mFC_num_changes_id) + 1;
-
-    /* Make sure maximum number of events set correctly so arrays don't fail */
-
-    SEL_max_num_changes = 1;
-    if ( bm->flagchangesel )
-        SEL_max_num_changes = getMaxFISHERYParmValue(bm, SEL_num_changes_id ) + 1;
-
-    P_max_num_changes = 1;
-    if ( bm->flagchangep )
-        P_max_num_changes = getMaxFISHERYParmValue(bm, P_num_changes_id ) + 1;
-
-    CAP_max_num_changes = 1;
-    if ( bm->flagchangecap )
-        CAP_max_num_changes = getMaxFISHERYParmValue(bm, CAP_num_changes_id ) + 1;
-
-    SWEPT_max_num_changes = 1;
-    if ( bm->flagchangeswept )
-        SWEPT_max_num_changes = getMaxFISHERYParmValue(bm, SWEPT_num_changes_id ) + 1;
-
-    TAC_max_num_changes = getMaxFISHERYParmValue(bm, TAC_num_changes_id ) + 1;
-
-	//TODO: This might be a bug - should POP_changes be set to 0 intially?
-    POP_changes = 1;
-    for ( i=0; i<bm->K_num_ports; i++ )
-    {
-        POP_changes = (int)max ( (FPTYPE) POP_changes, bm->Port_info[i][POP_num_changes_id] );
-    }
-
-    if ( POP_changes > 0 )
-        bm->flagchangepop = 0;
-
-    POP_max_num_changes = 1;
-    if ( bm->flagchangepop )
-		POP_max_num_changes = POP_changes + 1;
-
-    /* Init arrays */
-    managePostLoadArrayAllocation ( bm );
-
+    managePostLoadArrayAlloc(bm);
     nbasket = bm->K_num_basket;
 
     /* Check fishing flag ok */
@@ -493,73 +441,9 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     /* Set vertebrate array values (i.e. populate the array with values, which are
     actual parameter values read in previously or defaults to be used if no
     parameters exist) */
-    for ( b=0; b<bm->K_num_impacted_sp; b++ )
-    {
-        SP_of_Concerni[b] = ( int ) ( SP_of_Concernini[b] );
-    }
 
-    maxdeep = bm->wcnz;
-    for ( b=0; b<bm->wcnz; b++ )
-    {
-        /* Determine how much of the effort in the box is applied actually at this depth.
-        If considering a an area that is too shallow to have all
-        the water column layers present	rescale (done in set-up, result read-in here */
 
-        for ( nf=0; nf<bm->K_num_fisheries; nf++ )
-        {
-            for ( ij=0; ij<bm->nbox; ij++ )
-            {
-                totaldeep = bm->boxes[ij].nz;
-                if ( b < totaldeep )
-                {
-                    diffdeep = 0;
-                    layerk = 0;
-                    if ( totaldeep < maxdeep )
-                    {
-                        diffdeep = maxdeep - totaldeep;
-                        sumnz1 = 0.0;
-                        sumnz2 = 0.0;
-                        for ( k=0; k<bm->boxes[ij].nz; k++ )
-                        {
-                            layerk = k + diffdeep;
-                            sumnz1 += origEffort_vdistrib[layerk][nf];
-                            sumnz2 += origEffort_vdistrib[k][nf];
-                        }
-                        if ( sumnz1 < sumnz2 )
-                        {
-                            vertdistrib = origEffort_vdistrib[b][nf] / sumnz2;
-                        }
-                        else if ( !sumnz1 )
-                        {
-                            if ( bm->FISHERYprms[nf][flagdempelfishery_id] && ( b == 0 ) )
-                            {
-                                vertdistrib = 1;
-                            }
-                            else if ( !bm->FISHERYprms[nf][flagdempelfishery_id] && ( b == totaldeep - 1 ) )
-                            {
-                                vertdistrib = 1;
-                            }
-                            else
-                            {
-                                vertdistrib = 0;
-                            }
-                        }
-                        else
-                        {
-                            layerk = b + diffdeep;
-                            vertdistrib = origEffort_vdistrib[layerk][nf] / sumnz1;
-                        }
-                    }
-                    else
-                        vertdistrib = origEffort_vdistrib[b][nf];
-                }
-                else
-                    vertdistrib = 0;
-                Effort_vdistrib[ij][b][nf] = vertdistrib;
-            }
-        }
-    }
-    free2d ( origEffort_vdistrib );
+    determineEffortDepth(bm);
 
     /* Set up initial BiTAC and regional scalars based on BiTACReg1 and BiTACReg2 */
 
@@ -654,7 +538,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 
         for ( fishery_id=0; fishery_id<nfleets; fishery_id++ )
         {
-            if(gear_conflict[i][fishery_id])
+            if(bm->atManageModule->gear_conflict[i][fishery_id])
                 bm->FISHERYprms[i][flagconflict_id] = 1;
         }
     }
@@ -682,142 +566,128 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         }
     }
 
-    for ( i=0; i<bm->K_num_fished_sp; i++ )
-    {
-        b = 0;
-        for ( fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++ )
-        {
-            if ( bm->SP_FISHERYprms[i][fishery_id][flagimposecatch_id] > 0 )
-                b++;
-            if ( ( !bm->SP_FISHERYprms[i][fishery_id][FC_reportscale_id] ) && ( bm->SP_FISHERYprms[i][fishery_id][flagimposecatch_id] > 0 ) )
-            {
-                warn ( "%s fishing for %s imposed catches on, but got reportscale = 0 so no effective catch possible!\n", bm->spNAME[i], bm->fisheryNAME[fishery_id] );
-            }
-        }
-        if ( b > 1 )
-            quit ( "%s has > 1 fishery with flagimposecatch = 1 - with current code this will produce erroneously large catch, reset or recode\n", bm->spNAME[i] );
+    for ( i=0; i<bm->K_num_tot_sp; i++ ){
+    	if(FunctGroupArray[i].isFished == TRUE){
+			b = 0;
+			for ( fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++ )
+			{
+				if ( bm->SP_FISHERYprms[i][fishery_id][flagimposecatch_id] > 0 )
+					b++;
+				if ( ( !bm->SP_FISHERYprms[i][fishery_id][FC_reportscale_id] ) && ( bm->SP_FISHERYprms[i][fishery_id][flagimposecatch_id] > 0 ) )
+				{
+					warn ( "%s fishing for %s imposed catches on, but got reportscale = 0 so no effective catch possible!\n", bm->spNAME[i], bm->fisheryNAME[fishery_id] );
+				}
+			}
+			if ( b > 1 )
+				quit ( "%s has > 1 fishery with flagimposecatch = 1 - with current code this will produce erroneously large catch, reset or recode\n", bm->spNAME[i] );
+		}
     }
 
     /* TAC and Fisheries_Indices Check */
-    if ( bm->debug == debug_assess )
-    {
-        for ( sp=0; sp<bm->K_num_fished_sp; sp++ )
-        {
-            spid = bm->SPid[sp];
-            flag_sp = ( int ) ( FunctGroupArray[spid].speciesParams[flag_id] );
-            if ( flag_sp )
-            {
-                totTAC = 0;
-                fprintf ( llogfp,"Time: %e %s", bm->dayt, bm->spNAME[spid] );
-                for ( nf=0; nf<bm->K_num_fisheries; nf++ )
-                {
-					in_quota = bm->inQuota[nf][sp];
-					if(in_quota){
-                   		totTAC += bm->TACamt[sp][nf][now_id];
-                    	fprintf ( llogfp," %s=%e", bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id] );
+    if ( bm->debug == debug_assess ){
+        for ( sp = 0; sp<bm->K_num_tot_sp; sp++ ){
+        	if(FunctGroupArray[sp].isFished == TRUE){
+				flag_sp = ( int ) ( FunctGroupArray[sp].speciesParams[flag_id] );
+				if ( flag_sp ){
+					totTAC = 0;
+					fprintf ( llogfp,"Time: %e %s", bm->dayt, bm->spNAME[sp] );
+					for ( nf=0; nf<bm->K_num_fisheries; nf++ )
+					{
+						in_quota = bm->inQuota[nf][sp];
+						if(in_quota){
+							totTAC += bm->TACamt[sp][nf][now_id];
+							fprintf ( llogfp," %s=%e", bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id] );
+						}
 					}
-                }
-                if ( totTAC < 0 )
-                    totTAC = 0;
-                fprintf ( llogfp," TAC = %f (%e)", totTAC, totTAC );		/* No conversion necessary as already in tonnes */
-                FunctGroupArray[spid].speciesParams[TACorig_id] = totTAC;
-            }
-            fprintf ( llogfp,"\n" );
+					if ( totTAC < 0 )
+						totTAC = 0;
+					fprintf ( llogfp," TAC = %f (%e)", totTAC, totTAC );		/* No conversion necessary as already in tonnes */
+					FunctGroupArray[spid].speciesParams[TACorig_id] = totTAC;
+				}
+				fprintf ( llogfp,"\n" );
+        	}
         }
     }
 
     /* Make sure old and new TACs match in the beginning */
-    for ( sp=0; sp<bm->K_num_fishedtac_sp; sp++ ){
-        for ( b=0; b<nfleets; b++ ) {
-            bm->TACamt[sp][b][old_id] = bm->TACamt[sp][b][now_id];
-            for ( bim=0; bim<6; bim++ )
-            {
-                bm->BiTACamt[bim][sp][b][old_id] = bm->BiTACamt[bim][sp][b][now_id];
-            }
-        }
+    for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
+    	if(FunctGroupArray[sp].isTAC == TRUE){
+			for ( b=0; b<nfleets; b++ ) {
+				bm->TACamt[sp][b][old_id] = bm->TACamt[sp][b][now_id];
+				for ( bim=0; bim<6; bim++ )
+				{
+					bm->BiTACamt[bim][sp][b][old_id] = bm->BiTACamt[bim][sp][b][now_id];
+				}
+			}
+    	}
     }
 
     /* Set flag to say whether any catch imposed on the group and check
        whether discarding settings make sense if imposing catch */
-    for ( sp=0; sp<bm->K_num_fished_sp; sp++ )
-    {
-        for ( i=0;i<bm->K_num_fisheries; i++ )
-        {
-            /* Check if catch imposed */
-            if ( bm->SP_FISHERYprms[sp][i][flagimposecatch_id] > 0 )
-            {
-                FunctGroupArray[sp].speciesParams[flagimpose_id] = 1;
-                /* Check for sensible discarding parameters */
-                if ( !bm->SP_FISHERYprms[sp][i][flagdiscard_id] && bm->SP_FISHERYprms[sp][i][FFCDR_id] > 0.1 )
-                {
-                    warn ( "%s on %s has imposed catch, but also constant discarding that is > 0.1 (%e) - is that correct?\n", bm->fisheryNAME[i], bm->spNAME[sp], bm->SP_FISHERYprms[sp][i][FFCDR_id] );
-                }
-            }
-        }
+    for ( sp=0; sp<bm->K_num_tot_sp; sp++ ) {
+		if(FunctGroupArray[sp].isFished == TRUE){
+			for ( i=0;i<bm->K_num_fisheries; i++ ){
+				/* Check if catch imposed */
+				if ( bm->SP_FISHERYprms[sp][i][flagimposecatch_id] > 0 ){
+					FunctGroupArray[sp].speciesParams[flagimpose_id] = 1;
+					/* Check for sensible discarding parameters */
+					if ( !bm->SP_FISHERYprms[sp][i][flagdiscard_id] && bm->SP_FISHERYprms[sp][i][FFCDR_id] > 0.1 ){
+						warn ( "%s on %s has imposed catch, but also constant discarding that is > 0.1 (%e) - is that correct?\n", bm->fisheryNAME[i], bm->spNAME[sp], bm->SP_FISHERYprms[sp][i][FFCDR_id] );
+					}
+				}
+			}
 
-        /* Identify target and limit reference points */
-        if ( whichrefi[sp] )
-        {
-            /* Target species reference points */
-            FunctGroupArray[sp].speciesParams[BrefA_id] = bm->targ_refA;
-            FunctGroupArray[sp].speciesParams[BrefB_id] = bm->targ_refB;
-            FunctGroupArray[sp].speciesParams[BrefC_id] = bm->targ_refC;
-            FunctGroupArray[sp].speciesParams[BrefD_id] = bm->targ_refD;
-            FunctGroupArray[sp].speciesParams[Blim_id] = bm->lim_ref;
-        }
-        else
-        {
-            /* Forage species reference points */
-            FunctGroupArray[sp].speciesParams[BrefA_id] = bm->forage_refA;
-            FunctGroupArray[sp].speciesParams[BrefB_id] = bm->forage_refB;
-            FunctGroupArray[sp].speciesParams[BrefC_id] = bm->forage_refC;
-            FunctGroupArray[sp].speciesParams[BrefD_id] = bm->forage_refD;
-            FunctGroupArray[sp].speciesParams[Blim_id] = bm->forage_lim_ref;
-        }
+			/* Identify target and limit reference points */
+			if ( bm->atManageModule->whichrefi[sp] ){
+				/* Target species reference points */
+				FunctGroupArray[sp].speciesParams[BrefA_id] = bm->targ_refA;
+				FunctGroupArray[sp].speciesParams[BrefB_id] = bm->targ_refB;
+				FunctGroupArray[sp].speciesParams[BrefC_id] = bm->targ_refC;
+				FunctGroupArray[sp].speciesParams[BrefD_id] = bm->targ_refD;
+				FunctGroupArray[sp].speciesParams[Blim_id] = bm->lim_ref;
+			}
+			else{
+				/* Forage species reference points */
+				FunctGroupArray[sp].speciesParams[BrefA_id] = bm->forage_refA;
+				FunctGroupArray[sp].speciesParams[BrefB_id] = bm->forage_refB;
+				FunctGroupArray[sp].speciesParams[BrefC_id] = bm->forage_refC;
+				FunctGroupArray[sp].speciesParams[BrefD_id] = bm->forage_refD;
+				FunctGroupArray[sp].speciesParams[Blim_id] = bm->forage_lim_ref;
+			}
+		}
     }
 
-    for ( i=0; i<nfleets; i++ )
-    {
+    for ( i=0; i<nfleets; i++ ){
         count_it = 0;
-        for ( sp=0; sp<bm->K_num_fished_sp; sp++ )
-        {
-            if ( bm->FISHERYtarget[i][sp] )
-                count_it++;
+        for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
+        	if(FunctGroupArray[sp].isFished == TRUE){
+				if ( bm->FISHERYtarget[i][sp] )
+					count_it++;
+        	}
         }
         bm->FISHERYprms[i][ntargets_id] = count_it;
     }
 
-    for ( i=0; i<nfleets; i++ )
-    {
-        for ( b=0; b<bm->K_num_cohorts; b++ )
-        {
-            for ( guild=0; guild<bm->K_num_vert_sp; guild++ )
-            {
-                bm->CatchTS_agedistribOrig[i][guild][b] = bm->CatchTS_agedistrib[i][guild][b];
-                bm->DiscardTS_agedistribOrig[i][guild][b] = bm->DiscardTS_agedistrib[i][guild][b];
-            }
+    for ( i=0; i<nfleets; i++ ){
+    	for ( guild=0; guild<bm->K_num_tot_sp; guild++ ) {
+			if(FunctGroupArray[guild].groupType == AGE_STRUCTURED ||  FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS){
 
-            /* Cephalopod and Prawn values */
-            if ( b < K_num_invageclass )
-            {
-                bm->CatchTS_agedistribOrig[i][CEPguild_id][b] = bm->CatchTS_agedistrib[i][CEPguild_id][b];
-                bm->CatchTS_agedistribOrig[i][PWNguild_id][b] = bm->CatchTS_agedistrib[i][PWNguild_id][b];
-                bm->DiscardTS_agedistribOrig[i][CEPguild_id][b] = bm->DiscardTS_agedistrib[i][CEPguild_id][b];
-                bm->DiscardTS_agedistribOrig[i][PWNguild_id][b] = bm->DiscardTS_agedistrib[i][PWNguild_id][b];
-            }
+				for ( b=0; b<FunctGroupArray[guild].numCohorts; b++ ){
+					bm->CatchTS_agedistribOrig[i][guild][b] = bm->CatchTS_agedistrib[i][guild][b];
+					bm->DiscardTS_agedistribOrig[i][guild][b] = bm->DiscardTS_agedistrib[i][guild][b];
+				}
+			}
         }
     }
 
     /* Load regional seasonal closure use */
-    for ( i=0; i<bm->K_num_reg; i++ )
-    {
-        bm->reg_season[i] = RegSeason[i];
-    }
+//    for ( i=0; i<bm->K_num_reg; i++ )
+//    {
+//        bm->reg_season[i] = RegSeason[i];
+//    }
 
-    for ( i=0; i<POP_max_num_changes; i++ )
-    {
-        for ( b=0; b<bm->K_num_ports; b++ )
-        {
+    for ( i=0; i<POP_max_num_changes; i++ ){
+        for ( b=0; b<bm->K_num_ports; b++ ){
             bm->POPchange[b][i][start_id] = 0;
             bm->POPchange[b][i][period_id] = 1;
             bm->POPchange[b][i][mult_id] = 1;
@@ -826,105 +696,47 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 
     /* Get discard co-occuring ids if needed */
     need_discard = 0;
-    for ( sp=0; sp<bm->K_num_impacted_sp; sp++ )
-    {
-        for ( fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++ )
-        {
-            if ( bm->SP_FISHERYprms[sp][fishery_id][flagdiscard_id] == depend_discard )
-            {
-                need_discard++;
-            }
-        }
+    for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
+    	if(FunctGroupArray[sp].isImpacted == TRUE){
+			for ( fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++ ){
+				if ( bm->SP_FISHERYprms[sp][fishery_id][flagdiscard_id] == depend_discard ){
+					need_discard++;
+				}
+			}
+    	}
     }
 
-    /*
-		Read in the second batchs of parameters.
-		These are read in a second pass as they rely on values read in the first pass
-	*/
-
-    if ( ( infile = fopen ( fisheriesfile, "rt" ) ) == NULL )
-    {
-        fprintf ( stderr, "Cannot open fisheries input file. \n" );
-        return;
-    }
-
-//	at_readParams
-//		(
-//			bm,
-//			infile,
-//			numFirstPassParams,
-//			numFirstPassParams + numSecondPassParams,
-//			ManageParamStructArray,
-//			&manageArrayStrings,
-//			&manageArrayHashSize,
-//			"atManageSetup"
-//			);
-
-
-    fclose ( infile );
-
-    /*
+       /*
     	Check the change effort values are valid
     */
-    if ( bm->flagchangeeffort )
-    {
+    if ( bm->flagchangeeffort ){
 
         int fisheryIndex;
 
-        for ( fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++ )
-        {
-            for ( i=0; i<bm->FISHERYprms[fisheryIndex][EFF_num_changes_id]; i++ )
-            {
-                if ( EFFORTchange[fisheryIndex][i][mult_id] < 0 )
+        for ( fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++ ){
+            for ( i=0; i<bm->FISHERYprms[fisheryIndex][EFF_num_changes_id]; i++ ){
+                if ( bm->atManageModule->EFFORTchange[fisheryIndex][i][mult_id] < 0 )
                     quit ( "Effort_mult_%s must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n", getFisheryName ( bm, fisheryIndex ) );
-                if ( EFFORTchange[fisheryIndex][i][period_id] == 0 )
+                if ( bm->atManageModule->EFFORTchange[fisheryIndex][i][period_id] == 0 )
                     quit ( "EffortChange_period_%s must be >0, if not using it set it to 1, if want decrease make it a fraction\n", getFisheryName ( bm, fisheryIndex ) );
             }
         }
     }
 
-//    /* Constant selectivity parameters */
-//    for ( i=0; i<nfleets; i++ )
-//    {
-//        for ( b=0; b<2; b++ )
-//        {
-//            selectivity[BCguild_id][i][b] = bm->SP_FISHERYprms[BCguild_id][i][sel_id];//sel_BCi[i];
-//            selectivity[BDguild_id][i][b] = bm->SP_FISHERYprms[BDguild_id][i][sel_id];//sel_BDi[i];
-//            selectivity[BFSguild_id][i][b] = bm->SP_FISHERYprms[BFSguild_id][i][sel_id];//sel_BFSi[i];
-//            selectivity[BFFguild_id][i][b] = bm->SP_FISHERYprms[BFFguild_id][i][sel_id];//sel_BFFi[i];
-//            selectivity[BFDguild_id][i][b] = bm->SP_FISHERYprms[BFDguild_id][i][sel_id];//sel_BFDi[i];
-//            selectivity[BGguild_id][i][b] = bm->SP_FISHERYprms[BGguild_id][i][sel_id];//sel_BGi[i];
-//            selectivity[BMSguild_id][i][b] = bm->SP_FISHERYprms[BMSguild_id][i][sel_id];//sel_BMSi[i];
-//            selectivity[BMLguild_id][i][b] = bm->SP_FISHERYprms[BMLguild_id][i][sel_id];//sel_BMLi[i];
-//            selectivity[BMDguild_id][i][b] = bm->SP_FISHERYprms[BMDguild_id][i][sel_id];//sel_BMDi[i];
-//            selectivity[MAguild_id][i][b] = bm->SP_FISHERYprms[MAguild_id][i][sel_id];//sel_MAi[i];
-//            selectivity[SGguild_id][i][b] = bm->SP_FISHERYprms[SGguild_id][i][sel_id];//sel_SGi[i];
-//            selectivity[ZGguild_id][i][b] = bm->SP_FISHERYprms[ZGguild_id][i][sel_id];//sel_ZGi[i];
-//            selectivity[ZLguild_id][i][b] = bm->SP_FISHERYprms[ZLguild_id][i][sel_id];//sel_ZLi[i];
-//            selectivity[MBguild_id][i][b] = bm->SP_FISHERYprms[MBguild_id][i][sel_id];//sel_MBi[i];
-//        }
-//
-//        /* Reset checks */
-//        bm->FISHERYprms[i][reset_id] = 1;
-//    }
-
 
     /* Sanity check on port activation */
-    for ( i=0; i<bm->K_num_ports; i++ )
-    {
+    for ( i=0; i<bm->K_num_ports; i++ ) {
         if ( bm->Port_info[i][port_start_id] > 0 )
             warn ( "Port %d will not start to day %e - OK if delayed start intended\n", i, bm->Port_info[i][port_start_id] );
     }
 
     /* Initialise fishery seasons */
-    for ( sp=0; sp<bm->K_num_fisheries; sp++ )
-    {
+    for ( sp=0; sp<bm->K_num_fisheries; sp++ ){
         SEASONAL[sp][0] = ( int ) ( bm->FISHERYprms[sp][seasonopen_id] );
         SEASONAL[sp][1] = ( int ) ( bm->FISHERYprms[sp][seasonclose_id] );
     }
 
-    for ( b=0; b<bm->nbox; b++ )
-    {
+    for ( b=0; b<bm->nbox; b++ ){
         /* Determine overlap with fisheries */
         Basic_Habitat_Overlap ( bm, b, llogfp );
     }
@@ -932,10 +744,8 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     /* Initialise catch and effort timeseries - start with checking if needed */
     flagimposecatch = 0;
     flagimposediscard = 0;
-    for ( b=0; b<bm->K_num_fisheries; b++ )
-    {
-        for ( sp=0; sp<bm->K_num_tot_sp; sp++ )
-        {
+    for ( b=0; b<bm->K_num_fisheries; b++ ){
+        for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
             if ( bm->SP_FISHERYprms[sp][b][flagimposecatch_id] > 0 )
                 flagimposecatch = 1;
             if ( bm->SP_FISHERYprms[sp][b][flagdiscard_id] == impose_discard )
@@ -944,56 +754,47 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         }
     }
     flagimposeeffort = 0;
-    for ( b=0; b<bm->K_num_fisheries; b++ )
-    {
+    for ( b=0; b<bm->K_num_fisheries; b++ ){
         if ( ( int ) ( bm->FISHERYprms[b][flageffortmodel_id] ) == readts_effort )
             flagimposeeffort = 1;
     }
 
     /* Load catch time series */
-    if ( flagimposecatch )
-    {
+    if ( flagimposecatch ){
         tsCatchwarned = 0;
         readFisheriesTimeSeries ( bm->forceIfname, "Catch", bm->t_units, &bm->tsCatch, &bm->ntsCatch, &bm->tsCatchtype );
 
-        if ( bm->ntsCatch )
-        {
+        if ( bm->ntsCatch ){
             FisheryTimeSeries *this_ts = &bm->tsCatch[0];
 
             /* Assign species ids */
-            for ( sp=0; sp<bm->K_num_fished_sp; sp++ )
-            {
-                bm->tscatchid[sp] = -1;
-                nid = bm->SPid[sp];
-                for ( b=0; b<this_ts->ts.nv; b++ )
-                {
-                    if ( ( bm->debug == debug_fishing ) || ( bm->debug == debug_histfishing ) )
-                    {
-                        fprintf ( llogfp,"checking %s vs %s (sp = %d b = %d)\n",
-                                  bm->spNAME[nid], this_ts->ts.varname[b], sp, b );
-                    }
+            for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
+            	if(FunctGroupArray[sp].isFished == TRUE){
+					bm->tscatchid[sp] = -1;
+					for ( b=0; b<this_ts->ts.nv; b++ ){
+						if ( ( bm->debug == debug_fishing ) || ( bm->debug == debug_histfishing ) ){
+							fprintf ( llogfp,"checking %s vs %s (sp = %d b = %d)\n",
+									  bm->spNAME[sp], this_ts->ts.varname[b], sp, b );
+						}
 
-                    if ( strcmp ( bm->spNAME[nid],this_ts->ts.varname[b] ) == 0 )
-                    {
-                        bm->tscatchid[sp] = b;
-                        if ( bm->debug == debug_fishing )
-                        {
-                            fprintf ( llogfp,"tscatchid for %s is %d\n",
-                                      bm->spNAME[nid], bm->tscatchid[sp] );
-                        }
-                        break;
-                    }
-                }
-                if ( bm->tscatchid[sp] < 0 )
-                    quit ( "Did not find time series of catches for %s - check catch ts files contain it\n", bm->spNAME[nid] );
+						if ( strcmp ( bm->spNAME[sp],this_ts->ts.varname[b] ) == 0 ){
+							bm->tscatchid[sp] = b;
+							if ( bm->debug == debug_fishing ){
+								fprintf ( llogfp,"tscatchid for %s is %d\n",
+										  bm->spNAME[sp], bm->tscatchid[sp] );
+							}
+							break;
+						}
+					}
+					if ( bm->tscatchid[sp] < 0 )
+						quit ( "Did not find time series of catches for %s - check catch ts files contain it\n", bm->spNAME[sp] );
+            	}
             }
 
             /* Assign box map ids */
-            if ( bm->flagimposeglobal == 1 )
-            {
+            if ( bm->flagimposeglobal == 1 ){
                 /* If a global entry then one entry for all */
-                for ( b=0; b<bm->nbox; b++ )
-                {
+                for ( b=0; b<bm->nbox; b++ ){
                     BoxKeyMap[b][catchkey_id] = 0;
                 }
 
@@ -1001,15 +802,11 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
                     quit ( "flagimposeglobal = 1 assumes a single over all timeseries of catch being used, instead %d given\n", bm->ntsCatch );
 
             }
-            else
-            {
+            else{
                 /* If explicit then have explicit IDs */
-                for ( b=0; b<bm->nbox; b++ )
-                {
-                    for ( sp=0; sp<bm->ntsCatch; sp++ )
-                    {
-                        if ( b == bm->tsCatch[sp].b )
-                        {
+                for ( b=0; b<bm->nbox; b++ ){
+                    for ( sp=0; sp<bm->ntsCatch; sp++ ){
+                        if ( b == bm->tsCatch[sp].b ){
                             BoxKeyMap[b][catchkey_id] = sp;
                         }
                     }
@@ -1023,47 +820,38 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         bm->tsCatch = NULL;
 
     /* Load discard time series */
-    if ( flagimposediscard )
-    {
+    if ( flagimposediscard ){
         tsDiscardwarned = 0;
         readFisheriesTimeSeries ( bm->forceIfname, "Discard", bm->t_units, &bm->tsDiscard, &bm->ntsDiscard, &bm->tsDiscardtype );
 
-        if ( bm->ntsDiscard )
-        {
+        if ( bm->ntsDiscard ){
             FisheryTimeSeries *this_ts = &bm->tsDiscard[0];
 
             /* Assign species ids */
-            for ( sp=0; sp<bm->K_num_fished_sp; sp++ )
-            {
-                bm->tsdiscardid[sp] = -1;
-                nid = bm->SPid[sp];
-                for ( b=0; b<this_ts->ts.nv; b++ )
-                {
-                    if ( strcmp ( bm->spNAME[nid],this_ts->ts.varname[b] ) == 0 )
-                        bm->tsdiscardid[sp] = b;
-                }
-                if ( bm->tsdiscardid[sp] == -1 )
-                    quit ( "Did not find time series of discardes for %s - check discard ts files contain it\n", bm->spNAME[nid] );
+            for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
+            	if(FunctGroupArray[sp].isFished == TRUE){
+					bm->tsdiscardid[sp] = -1;
+					for ( b=0; b<this_ts->ts.nv; b++ ){
+						if ( strcmp ( bm->spNAME[sp],this_ts->ts.varname[b] ) == 0 )
+							bm->tsdiscardid[sp] = b;
+					}
+					if ( bm->tsdiscardid[sp] == -1 )
+						quit ( "Did not find time series of discardes for %s - check discard ts files contain it\n", bm->spNAME[sp] );
+            	}
             }
 
             /* Assign box map ids */
-            if ( bm->flagimposeglobal == 1 )
-            {
+            if ( bm->flagimposeglobal == 1 ){
                 /* If a global entry then one entry for all */
-                for ( b=0; b<bm->nbox; b++ )
-                {
+                for ( b=0; b<bm->nbox; b++ ){
                     BoxKeyMap[b][discardkey_id] = 0;
                 }
             }
-            else
-            {
+            else{
                 /* If explicit then have explicit IDs */
-                for ( b=0; b<bm->nbox; b++ )
-                {
-                    for ( sp=0; sp<bm->ntsDiscard; sp++ )
-                    {
-                        if ( b == bm->tsDiscard[sp].b )
-                        {
+                for ( b=0; b<bm->nbox; b++ ) {
+                    for ( sp=0; sp<bm->ntsDiscard; sp++ ) {
+                        if ( b == bm->tsDiscard[sp].b ){
                             BoxKeyMap[b][discardkey_id] = sp;
                         }
                     }
@@ -1106,185 +894,173 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 
     /* Get residuals - only one time series allowed for now */
     readFisheriesTimeSeries ( bm->forceIfname, "Residuals", bm->t_units, &bm->tsResid, &bm->ntsResid, &bm->tsResidtype );
-    if ( bm->ntsResid )
-    {
+    if ( bm->ntsResid ){
         FisheryTimeSeries *this_ts = &bm->tsResid[0];
 
-        for ( sp=0; sp<bm->K_num_fished_sp; sp++ )
-        {
-            bm->tseconid[sp] = -1;
-            nid = bm->SPid[sp];
-            for ( b=0; b<this_ts->ts.nv; b++ )
-            {
-                if ( strcmp ( bm->spNAME[nid],this_ts->ts.varname[b] ) == 0 )
-                    bm->tseconid[sp] = b;
-            }
-            if ( bm->tseconid[sp] == -1 )
-                warn ( "Did not find time series of price residuals for %s\n", bm->spNAME[sp] );
+        for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
+			if(FunctGroupArray[sp].isFished == TRUE){
+				bm->tseconid[sp] = -1;
+				for ( b=0; b<this_ts->ts.nv; b++ )
+				{
+					if ( strcmp ( bm->spNAME[sp],this_ts->ts.varname[b] ) == 0 )
+						bm->tseconid[sp] = b;
+				}
+				if ( bm->tseconid[sp] == -1 )
+					warn ( "Did not find time series of price residuals for %s\n", bm->spNAME[sp] );
+			}
         }
     }
 
     /* Set up desired cohorts for high grading purposes */
-    if ( bm->flaghighgrading )
-    {
-        for ( nid=0; nid<bm->K_num_fished_sp; nid++ )
-        {
-            fishery_id = 0;
-            sp = bm->SPid[nid];
-            for ( ij=bm->K_num_cohorts-1; ij>=0; ij-- )
-            {
-                if ( bm->CatchTS_agedistrib[fishery_id][sp][ij] > bm->highgrade_thresh )
-                {
-                    bm->SP_FISHERYprms[sp][fishery_id][desired_chrt_id] = ij;
-                }
-            }
+    if ( bm->flaghighgrading ){
+        for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
+        	if(FunctGroupArray[sp].isFished == TRUE){
+				fishery_id = 0;
+				for ( ij=bm->K_num_cohorts-1; ij>=0; ij-- ){
+					if ( bm->CatchTS_agedistrib[fishery_id][sp][ij] > bm->highgrade_thresh ){
+						bm->SP_FISHERYprms[sp][fishery_id][desired_chrt_id] = ij;
+					}
+				}
 
-            /* Let all fisheries impacting the group know the new desired size for high grading */
-            for ( fishery_id=1; fishery_id<bm->K_num_fisheries; fishery_id++ )
-            {
-                bm->SP_FISHERYprms[sp][fishery_id][desired_chrt_id] = bm->SP_FISHERYprms[sp][0][desired_chrt_id];
-            }
+				/* Let all fisheries impacting the group know the new desired size for high grading */
+				for ( fishery_id=1; fishery_id<bm->K_num_fisheries; fishery_id++ ){
+					bm->SP_FISHERYprms[sp][fishery_id][desired_chrt_id] = bm->SP_FISHERYprms[sp][0][desired_chrt_id];
+				}
+        	}
         }
     }
 
     /* Calculate age of 50% and 95% capture defaults */
-    for ( sp=0; sp<bm->K_num_vert_sp; sp++ )
-    {
-        li_a = FunctGroupArray[sp].speciesParams[li_a_id];
-        li_b = 1.0 / ( FunctGroupArray[sp].speciesParams[li_b_id] + small_num );
-        age50 = bm->K_num_cohorts-1;
-        age95 = bm->K_num_cohorts-1;
-        age_mat = ( int ) ( FunctGroupArray[sp].speciesParams[age_mat_id] );
-        for ( chrt=0; chrt<bm->K_num_cohorts; chrt++ )
-        {
-            if ( chrt < age_mat )
-                stage = 0;
-            else
-                stage = 1;
+    for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
+    	if(FunctGroupArray[sp].groupType == AGE_STRUCTURED ){
+			li_a = FunctGroupArray[sp].speciesParams[li_a_id];
+			li_b = 1.0 / ( FunctGroupArray[sp].speciesParams[li_b_id] + small_num );
+			age50 = bm->K_num_cohorts-1;
+			age95 = bm->K_num_cohorts-1;
+			age_mat = ( int ) ( FunctGroupArray[sp].speciesParams[age_mat_id] );
+			for ( chrt=0; chrt<FunctGroupArray[sp].numCohorts; chrt++ ){
+				if ( chrt < age_mat )
+					stage = 0;
+				else
+					stage = 1;
 
-			sn = FunctGroupArray[sp].structNTracers[chrt];
-			rn = FunctGroupArray[sp].resNTracers[chrt];
+				sn = FunctGroupArray[sp].structNTracers[chrt];
+				rn = FunctGroupArray[sp].resNTracers[chrt];
 
-            Wgt = bm->boxes[0].tr[0][sn] + bm->boxes[0].tr[0][rn];
-            wi = ( Wgt * k_wetdry * bm->X_CN ) / 1000.0;
-            w_on_a = wi / ( li_a + small_num );
-            li = pow ( w_on_a, li_b );
-            for ( nf=0; nf<bm->K_num_fisheries; nf++ )
-            {
-                sel_curve = ( int ) ( bm->FISHERYprms[nf][selcurve_id] );
-                switch ( sel_curve )
-                {
-                    case q_const_id:	/* Group specific constant */
-                        sel = bm->SP_FISHERYprms[sp][nf][sel_id];
-                        break;
-                    case q_ageconst_id:	/* Constant proportion of maturity stage - also used for stages in cephalopods */
-                        sel = selectivity[sp][nf][stage];
-                        break;
-                    case q_logistic_id:	/* Dynamic so selectivity based on size, logistic */
-                        sel_b = bm->FISHERYprms[nf][sel_b_id];
-                        sel_lsm = bm->FISHERYprms[nf][sel_lsm_id];
-                        sel = 1.0 / ( 1.0 + exp ( -sel_b * ( li - sel_lsm ) ) );
-                        break;
-                    case q_norm_id:	/* Dynamic so selectivity based on size, normal */
-                        sel_lsm = bm->FISHERYprms[nf][sel_normlsm_id];
-                        sel_sigma = bm->FISHERYprms[nf][sel_normsigma_id];
-                        step1 = li - sel_lsm;
-                        step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
-                        sel = exp ( step2 );
-                        break;
-                    case q_lognorm_id:	/* Dynamic so selectivity based on size, lognormal */
-                        sel_lsm = bm->FISHERYprms[nf][sel_lognormlsm_id];
-                        sel_sigma = bm->FISHERYprms[nf][sel_lognormsigma_id];
-                        sel = lognorm_distrib ( sel_lsm, sel_sigma, li );
-                        break;
-                    case q_gamma_id:	/* Dynamic so selectivity based on size, gamma */
-                        sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + small_num;
-                        sel_sigma = bm->FISHERYprms[nf][sel_gammasigma_id];
-                        step1 = sel_lsm * sel_lsm + 4.0 * sel_sigma * sel_sigma;
-                        step2 = ( sqrt ( step1 ) - sel_lsm ) / 2.0 + small_num;
-                        sel = pow ( ( li / sel_lsm ), ( sel_lsm / step2 ) ) * exp ( ( sel_lsm - li ) / step2 );
-                        break;
-                    case q_knife_id: /* Knife edged */
-                        if ( sp < CEPguild_id )
-                        {
-                            /* For vertebrates check to see if over minimum length */
-                            sel_lsm = selectivity[sp][nf][juv_id];
-                            if ( li < sel_lsm )
-                                sel = 0.0;
-                            else
-                                sel = selectivity[sp][nf][adult_id];
-                        }
-                        else
-                        {
-                            /* For invertebrates assume all equally available as no size check possible */
-                            sel = bm->SP_FISHERYprms[sp][nf][sel_id];
-                        }
-                        break;
-                    case q_bimodal_id:	/* Bimodal "normal" selectivity curve based on size */
-                        sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
-                        sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
-                        step1 = li - sel_lsm;
-                        step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
-                        sel1 = exp ( step2 );
-                        sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id];
-                        step1 = li - sel_lsm;
-                        step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
-                        sel2 = exp ( step2 );
-                        sel = max ( sel1, sel2 );
-                        break;
-                    default:
-                        quit ( "No such selectivity curve defined (%d) - value must be between 0 and 6 currently\n", sel_curve );
-                        break;
-                }
+				Wgt = bm->boxes[0].tr[0][sn] + bm->boxes[0].tr[0][rn];
+				wi = ( Wgt * k_wetdry * bm->X_CN ) / 1000.0;
+				w_on_a = wi / ( li_a + small_num );
+				li = pow ( w_on_a, li_b );
+				for ( nf=0; nf<bm->K_num_fisheries; nf++ ){
 
-                /* Ensure selecitivity is bounded between zero and one */
-                if ( sel > 1.0 )
-                    sel = 1.0;
-                if ( sel < 0.0 )
-                    sel = 0.0;
+					sel_curve = ( int ) ( bm->FISHERYprms[nf][selcurve_id] );
+					switch ( sel_curve )
+					{
+						case q_const_id:	/* Group specific constant */
+							sel = bm->SP_FISHERYprms[sp][nf][sel_id];
+							break;
+						case q_ageconst_id:	/* Constant proportion of maturity stage - also used for stages in cephalopods */
+							sel = bm->atHarvestModule->selectivity[sp][nf][stage];
+							break;
+						case q_logistic_id:	/* Dynamic so selectivity based on size, logistic */
+							sel_b = bm->FISHERYprms[nf][sel_b_id];
+							sel_lsm = bm->FISHERYprms[nf][sel_lsm_id];
+							sel = 1.0 / ( 1.0 + exp ( -sel_b * ( li - sel_lsm ) ) );
+							break;
+						case q_norm_id:	/* Dynamic so selectivity based on size, normal */
+							sel_lsm = bm->FISHERYprms[nf][sel_normlsm_id];
+							sel_sigma = bm->FISHERYprms[nf][sel_normsigma_id];
+							step1 = li - sel_lsm;
+							step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
+							sel = exp ( step2 );
+							break;
+						case q_lognorm_id:	/* Dynamic so selectivity based on size, lognormal */
+							sel_lsm = bm->FISHERYprms[nf][sel_lognormlsm_id];
+							sel_sigma = bm->FISHERYprms[nf][sel_lognormsigma_id];
+							sel = lognorm_distrib ( sel_lsm, sel_sigma, li );
+							break;
+						case q_gamma_id:	/* Dynamic so selectivity based on size, gamma */
+							sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + small_num;
+							sel_sigma = bm->FISHERYprms[nf][sel_gammasigma_id];
+							step1 = sel_lsm * sel_lsm + 4.0 * sel_sigma * sel_sigma;
+							step2 = ( sqrt ( step1 ) - sel_lsm ) / 2.0 + small_num;
+							sel = pow ( ( li / sel_lsm ), ( sel_lsm / step2 ) ) * exp ( ( sel_lsm - li ) / step2 );
+							break;
+						case q_knife_id: /* Knife edged */
+							if(FunctGroupArray[sp].groupType == AGE_STRUCTURED){
+								/* For vertebrates check to see if over minimum length */
+								sel_lsm = bm->atHarvestModule->selectivity[sp][nf][juv_id];
+								if ( li < sel_lsm )
+									sel = 0.0;
+								else
+									sel = bm->atHarvestModule->selectivity[sp][nf][adult_id];
+							}
+							else
+							{
+								/* For invertebrates assume all equally available as no size check possible */
+								sel = bm->SP_FISHERYprms[sp][nf][sel_id];
+							}
+							break;
+						case q_bimodal_id:	/* Bimodal "normal" selectivity curve based on size */
+							sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
+							sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
+							step1 = li - sel_lsm;
+							step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
+							sel1 = exp ( step2 );
+							sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id];
+							step1 = li - sel_lsm;
+							step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
+							sel2 = exp ( step2 );
+							sel = max ( sel1, sel2 );
+							break;
+						default:
+							quit ( "No such selectivity curve defined (%d) - value must be between 0 and 6 currently\n", sel_curve );
+							break;
+					}
 
-                //fprintf(llogfp, "For %s-%d in %s get sel = %e\n",
-                //	bm->spNAME[sp], chrt, bm->fisheryNAME[nf], sel);
+					/* Ensure selecitivity is bounded between zero and one */
+					if ( sel > 1.0 )
+						sel = 1.0;
+					if ( sel < 0.0 )
+						sel = 0.0;
+
+					//fprintf(llogfp, "For %s-%d in %s get sel = %e\n",
+					//	bm->spNAME[sp], chrt, bm->fisheryNAME[nf], sel);
 
 
-                /* 50% vulnerability to the fisheries */
-                if ( ( sel > 0.50 ) && ( chrt < age50 ) )
-                {
-                    FunctGroupArray[sp].speciesParams[Age50pcntV_id] = chrt;
-                    age50 = chrt;
-                }
-                /* 95% vulnerability to the fisheries */
-                if ( ( sel > 0.95 ) && ( chrt < age95 ) )
-                {
-                    FunctGroupArray[sp].speciesParams[Age95pcntV_id] = chrt;
-                    age95 = chrt;
-                }
-            }
-        }
-        if ( verbose )
-        {
-            fprintf ( llogfp, "For %s setting Vage50 = %e, Vage95 = %e\n",
-                      bm->spNAME[sp], FunctGroupArray[sp].speciesParams[Age50pcntV_id], FunctGroupArray[sp].speciesParams[Age95pcntV_id] );
-        }
+					/* 50% vulnerability to the fisheries */
+					if ( ( sel > 0.50 ) && ( chrt < age50 ) ){
+						FunctGroupArray[sp].speciesParams[Age50pcntV_id] = chrt;
+						age50 = chrt;
+					}
+					/* 95% vulnerability to the fisheries */
+					if ( ( sel > 0.95 ) && ( chrt < age95 ) ){
+						FunctGroupArray[sp].speciesParams[Age95pcntV_id] = chrt;
+						age95 = chrt;
+					}
+				}
+			}
+			if ( verbose ){
+				fprintf ( llogfp, "For %s setting Vage50 = %e, Vage95 = %e\n",
+						  bm->spNAME[sp], FunctGroupArray[sp].speciesParams[Age50pcntV_id], FunctGroupArray[sp].speciesParams[Age95pcntV_id] );
+			}
+		}
     }
 
 
     /* Check to see what recreational fishing model is in use - important for population updating */
     bm->flagForceRec = 0;
-    for ( fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++ )
-    {
+    for ( fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++ ){
         bm->FISHERYprms[fishery_id][flagrecfish_id] = 0;
 
         /* Determine effort model type */
         flagspeffortmodel = ( int ) ( bm->FISHERYprms[fishery_id][flageffortmodel_id] );
 
-        if ( flagspeffortmodel == rec_effort )
-        {
+        if ( flagspeffortmodel == rec_effort ){
             bm->flagForceRec = 1;
             bm->FISHERYprms[fishery_id][flagrecfish_id] = 1;
         }
-        else if ( flagspeffortmodel == rec_econ_model )
-        {
+        else if ( flagspeffortmodel == rec_econ_model ){
             bm->FISHERYprms[fishery_id][flagrecfish_id] = 1;
         }
 
@@ -1324,8 +1100,69 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	free(ManageParamStructArray);
     return;
 }
+/**
+ * Determine how much of the effort in the box is applied actually at this depth.
+ * If considering a an area that is too shallow to have all
+ * the water column layers present	rescale (done in set-up, result read-in here
+ */
 
+void determineEffortDepth(MSEBoxModel *bm ){
 
+	int maxdeep, totaldeep, diffdeep, layerk, ij, b, k, nf;
+	FPTYPE vertdistrib, sumnz1, sumnz2;
+
+	maxdeep = bm->wcnz;
+	for ( b=0; b<bm->wcnz; b++ ){
+		/* Determine how much of the effort in the box is applied actually at this depth.
+		If considering a an area that is too shallow to have all
+		the water column layers present	rescale (done in set-up, result read-in here */
+
+		for ( nf=0; nf<bm->K_num_fisheries; nf++ ){
+			for ( ij=0; ij<bm->nbox; ij++ ){
+				totaldeep = bm->boxes[ij].nz;
+				if ( b < totaldeep ){
+					diffdeep = 0;
+					layerk = 0;
+					if ( totaldeep < maxdeep ){
+						diffdeep = maxdeep - totaldeep;
+						sumnz1 = 0.0;
+						sumnz2 = 0.0;
+						for ( k=0; k<bm->boxes[ij].nz; k++ ){
+							layerk = k + diffdeep;
+							sumnz1 += bm->atManageModule->origEffort_vdistrib[nf][layerk];
+							sumnz2 += bm->atManageModule->origEffort_vdistrib[nf][k];
+						}
+						if ( sumnz1 < sumnz2 ){
+							vertdistrib = bm->atManageModule->origEffort_vdistrib[nf][b] / sumnz2;
+						}
+						else if ( !sumnz1 ){
+							if ( bm->FISHERYprms[nf][flagdempelfishery_id] && ( b == 0 ) ){
+								vertdistrib = 1;
+							}
+							else if ( !bm->FISHERYprms[nf][flagdempelfishery_id] && ( b == totaldeep - 1 ) ){
+								vertdistrib = 1;
+							}
+							else{
+								vertdistrib = 0;
+							}
+						}
+						else{
+							layerk = b + diffdeep;
+							vertdistrib = bm->atManageModule->origEffort_vdistrib[nf][layerk] / sumnz1;
+						}
+					}
+					else
+						vertdistrib = bm->atManageModule->origEffort_vdistrib[nf][b];
+				}
+				else
+					vertdistrib = 0;
+				Effort_vdistrib[ij][b][nf] = vertdistrib;
+			}
+		}
+	}
+	free2d ( bm->atManageModule->origEffort_vdistrib );
+
+}
 void setfisheryNameID ( MSEBoxModel *bm )
 {
     /* Pair up fisheries and their names as strings (to aid in error messages) */
@@ -1730,95 +1567,80 @@ void managePreLoadArrayAllocation ( MSEBoxModel *bm )
    // int nimpactsp = bm->K_num_impacted_sp;
    // int ncells = bm->nbox;
     int nfleets = bm->K_num_fisheries;
+    //int nbasket = bm->K_num_basket;
 
-
-    mEff = AllocInit2DArrayDouble ( 4, nfleets, 0.0 );
+   // bm->atManageModule->mEff = AllocInit2DArrayDouble ( 4, nfleets, 0.0 );
     //k_cover = AllocInit2DArrayDouble ( ncells, nfleets, 0.0 );
-    origEffort_vdistrib = AllocInit2DArrayDouble ( nfleets, bm->wcnz, 0.0 );
-    gear_conflict = AllocInit2DArrayDouble ( nfleets, nfleets, 0.0 );
-    bm->BiTAC_sp = AllocInit4DArrayDouble ( 2, bm->K_num_impacted_sp, totalreg_id+1, 6, 0.0 );
+   // bm->atManageModule->origEffort_vdistrib = AllocInit2DArrayDouble ( bm->wcnz, nfleets,0.0 );
+    //bm->atManageModule->gear_conflict = AllocInit2DArrayDouble ( nfleets, nfleets, 0.0 );
+    bm->BiTAC_sp = AllocInit4DArrayDouble ( 2, bm->K_num_tot_sp, totalreg_id+1, 6, 0.0 );
     FC_case = AllocInit2DArrayDouble ( bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
     //selectivity = AllocInit3DArrayDouble ( 2, nfleets, nimpactsp, 0.0 );
 
-}
-
-void managePostLoadArrayAllocation ( MSEBoxModel *bm )
-{
-    int nimpactsp = bm->K_num_impacted_sp;
-    int ncells = bm->nbox;
-    int nfleets = bm->K_num_fisheries;
-    int ncohorts = bm->K_num_cohorts;
-	int nbasket = bm->K_num_basket;
-	int nfishedtacsp = bm->K_num_fishedtac_sp;
-	int nfishedsp = bm->K_num_fished_sp;
-	int nports = bm->K_num_ports;
 
     /* Create basket quota management arrays */
-    bm->sp_basket = AllocInit2DArrayInt( nbasket,nimpactsp, Not_fished_id );
-    bm->BiTACamt = AllocInit4DArrayDouble ( 6, 2, nfleets, nfishedtacsp , 0.0);
-    //bm->BiTAC_sp = (FPTYPE ****)alloc4d(2, bm->K_num_impacted_sp, totalreg_id+1, 6);
-    bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, nfishedtacsp, 0.0 );
-    bm->TAC_over = AllocInit3DArrayInt( nbasket, nfleets, nfishedtacsp, 0);
-    bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
-    bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_fishedtac_sp, 0.0 );
-    bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
-    bm->TotCumBiCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
+	//bm->sp_basket = AllocInit2DArrayInt( nbasket,bm->K_num_tot_sp, Not_fished_id );
+	bm->BiTACamt = AllocInit4DArrayDouble ( 6, 2, nfleets, bm->K_num_tot_sp , 0.0);
+	//bm->BiTAC_sp = (FPTYPE ****)alloc4d(2, bm->K_num_impacted_sp, totalreg_id+1, 6);
+	bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, bm->K_num_tot_sp, 0.0 );
 
-	BoxKeyMap = ( int ** ) i_alloc2d ( 2, ncells );
+	bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
+	bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_tot_sp, 0.0 );
+	bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
+	bm->TotCumBiCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
 
-	CAPchange = AllocInit3DArrayDouble ( 4, CAP_max_num_changes, nfleets, 0.0 );
-	catchind = AllocInit2DArrayInt( nfleets, nfishedsp, 0);
-    CatchSum = AllocInit2DArrayDouble ( 3, nimpactsp , 0.0);
-    checkedbox = ( int * ) i_alloc1d ( bm->nbox );
+
+	/* Allocate and init memory for default MPAs and read-in MPA arrays */
+	bm->MPA = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 1.0);
+
+	BoxKeyMap = ( int ** ) i_alloc2d ( 2, bm->nbox );
+	catchind = AllocInit2DArrayInt( nfleets, bm->K_num_tot_sp, 0);
+	//CatchSum = AllocInit2DArrayDouble ( 3, bm->K_num_tot_sp , 0.0);
+	//checkedbox = ( int * ) i_alloc1d ( bm->nbox );
 
 	DistPeak = AllocInit1DArrayDouble(nfleets, 0.0);
-	DISCRDchange = AllocInit4DArrayDouble ( 4, DISCRD_max_num_changes, nfleets, nimpactsp, 0.0 );
 
-	EFFORTchange = AllocInit3DArrayDouble ( 4, Effort_max_num_changes, nfleets, 0.0 );
+
 	effort_scale = AllocInit2DArrayDouble( 4, nfleets, 0.0 );
 	Effort_vdistrib = AllocInit3DArrayDouble(nfleets, bm->wcnz, bm->nbox , 0.0);
 
-	FFCDR = AllocInit3DArrayDouble ( ncohorts, nfleets, nimpactsp, 0.0 );
+
 	flagdropeffort = AllocInit1DArrayInt(nfleets, 0);
-    FC_hdistrib = AllocInit2DArrayDouble ( nfleets, ncells, 0.0 );
+	FC_hdistrib = AllocInit2DArrayDouble ( nfleets, bm->nbox, 0.0 );
 
-	bm->inQuota = AllocInit2DArrayInt(bm->K_num_impacted_sp, nfleets, 0);
+	bm->inQuota = AllocInit2DArrayInt(bm->K_num_tot_sp, nfleets, 0);
 
-    mFCchange =  AllocInit4DArrayDouble ( 3, mFC_max_num_changes, nfleets, nimpactsp, 0.0 );
+
 	oldFishEndDay = AllocInit1DArrayDouble( nfleets, 0.0);
 
-	bm->POPchange = ( FPTYPE *** ) alloc3d ( 3, POP_max_num_changes, nports );
-	Pchange = AllocInit3DArrayDouble ( 4, P_max_num_changes, nfleets, 0.0 );
-	p_fishi = AllocInit3DArrayDouble( nfleets, 2, nimpactsp, 0.0 );
-    p_fish_origi = AllocInit4DArrayDouble(nfleets, 2, nimpactsp, ncells, 0.0);
-    bm->phased_out = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 1.0 );
+
+
+	p_fishi = AllocInit3DArrayDouble( nfleets, 2, bm->K_num_tot_sp, 0.0 );
+	p_fish_origi = AllocInit4DArrayDouble(nfleets, 2, bm->K_num_tot_sp, bm->nbox, 0.0);
+	bm->phased_out = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 1.0 );
 
 	prev_mult = AllocInit1DArrayDouble(nfleets, 1.0);
 
-	Qchange = AllocInit4DArrayDouble ( 3, Q_max_num_changes, nfleets, nimpactsp, 0.0 );
-	bm->reg_season = ( int * ) i_alloc1d ( bm->K_num_reg );
+
+	//bm->reg_season = ( int * ) i_alloc1d ( bm->K_num_reg );
 
 	scale_effort = AllocInit1DArrayDouble(nfleets, 0.0);
-    SEASONAL = AllocInit2DArrayDouble(2, nfleets, 0.0 );
-    SELchange = AllocInit3DArrayDouble ( 4, SEL_max_num_changes, nfleets, 0.0 );
-	 SP_of_Concerni = ( int * ) i_alloc1d ( nimpactsp );
-    SWEPTchange = AllocInit3DArrayDouble( 4, SWEPT_max_num_changes, nfleets, 0.0);
-
-    TACchange = AllocInit4DArrayDouble ( 3, TAC_max_num_changes, nfleets, nimpactsp, 0.0 );
-
+	SEASONAL = AllocInit2DArrayDouble(2, nfleets, 0.0 );
 }
 
 
+void managePostLoadArrayAlloc(MSEBoxModel *bm ){
+
+	bm->TAC_over = AllocInit3DArrayInt( bm->K_num_basket, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+}
 /* Array initialisation ********************************************************************/
 void InitialiseFCArrays ( MSEBoxModel *bm )
 /* Initialise parameter arrays */
 {
     int sp, i;
 
-    for ( sp=0; sp<bm->K_num_fisheries; sp++ )
-    {
-        for ( i=0; i<2; i++ )
-        {
+    for ( sp=0; sp<bm->K_num_fisheries; sp++ ){
+        for ( i=0; i<2; i++ ){
             effort_scale[sp][i] = 1;
             effort_scale[sp][i+2] = 0;
 		}
@@ -1831,10 +1653,7 @@ void FreeFCParamArrays ( MSEBoxModel *bm )
 /* Free memory for those parameter arrays no longer needed (as allocated
 to species/time/cohort specific entries of larger arrays in the main setup code) */
 {
-
-    free1d ( SP_of_Concernini );
-    free1d ( RegSeasoni );
-    free1d ( whichrefi );
+    free1d ( bm->atManageModule->whichrefi );
 
     return;
 }
@@ -1984,15 +1803,13 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 	FPTYPE mult = 1.0;
 	FPTYPE  numsec = 86400.0;		/* number of seconds in a day */
 
-    for ( fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++ )
-    {
+    for ( fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++ ){
          if(fisheryIndex == recfish_id)
             strcpy(fishStr, "REC");
         else
             sprintf(fishStr, "%s", bm->fisheryNAME[fisheryIndex] );
 
-        switch ( paramID )
-		{
+        switch ( paramID ){
 
             case fisheriesflagactive_id:	//Period of activity for fisheries
                 //bm->FISHERYprms[midwcCEP_id][fisheriesflagactive_id] = readFCValue ( bm->ecotest, infile, integer_check, "flagmidwcCEPday" );
@@ -2102,203 +1919,14 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
  *  Input:  char *filename: pointer to constant filename
  *
  */
-int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
+int initModelFCParameter ( MSEBoxModel *bm, FILE *llogfp )
 {
     int index;
-    FILE	*infile;
-   // FPTYPE  numsechr = 3600.0;		/* number of seconds in a hour */
-    int  counter;					/* spare counter for use when reading in arrays */
-    int  i, do_fish_prm,  nf, change2oneQ, change2oneF, change2oneD;
-    int  nreg = bm->K_num_reg;
-	int paramID;
-    char str[100];
-    int sp;
-
-    if ( ( infile = fopen ( filename, "rt" ) ) == NULL ){
-        fprintf ( stderr, "Cannot open fisheries input file. \n" );
-        return FALSE;
-    }
-    printf("filename = %s\n", filename);
-
-    max_co_sp = ( int ) ( readFCValue ( bm->ecotest, infile, integer_check, "max_co_sp" ) );
-
-    /* Note: time dependent parameters adjusted from /d to /s */
-
-//	manage_setUpTagStruct();
-//
-//	/* Read the rest of the input parameters */
-//	at_readParams
-//		(
-//			bm,
-//			infile,
-//			0,
-//			numFirstPassParams,
-//			ManageParamStructArray,
-//			&manageArrayStrings,
-//			&manageArrayHashSize,
-//			"atManageSetup"
-//			);
-//
-//	for(index = 0; index < NUM_TAGS; index++)
-//	{
-//		manage_readGroupParams(bm, infile, index);
-//	}
-
-    /* Flags and switches */
-    /* Those determining set-up and recording */
-    printf ( "Fisheries parameter file loading\n" );
-    printf ( "0                                 100\n" );
-    printf ( "***" );
-    fflush ( stdout );
-
-    /* General harvest related flags */
-    bm->flagincidmort = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagincidmort" ) );
-    bm->flaghighgrading = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flaghighgrading" ) );
-    bm->flagmarketdiscard = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagmarketdiscard" ) );
-
-    /* General management related flags */
-    bm->flagendangered = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagendangered" ) );
-    bm->flagmpa = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagmpa" ) );
-    bm->flaginfringe = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flaginfringe" ) );
-    bm->flagdisplace = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagdisplace" ) );
-    bm->flagreinitpop = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagreinitpop" ) );
-    bm->pseudo_assess = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "pseudo_assess" ) );
-
-    /* Scenario painting switches */
-    bm->flagbuffereffort = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagbuffereffort" ) );
-    bm->flagchangeeffort = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagchangeeffort" ) );
-    bm->flagchangediscard = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagchangediscrd" ) );
-    bm->flagchangesel = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagchangesel" ) );
-    bm->flagchangeF = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagchangeF" ) );
-    bm->flagchangeq = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagchangeq" ) );
-    bm->flagchangep = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagchangep" ) );
-    bm->flagchangecap = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagchangecap" ) );
-    bm->flagchangeswept = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagchangeswept" ) );
-    bm->flagnewport = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagnewport" ) );
-    bm->flagchangepop = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagchangepop" ) );
-
-    /** Fisheries flags **/
-	for(paramID = 0; paramID < tot_fisheries_prms; paramID++){
-		if(strcmp(bm->fisheryParamNAME[paramID], "") != 0){
-			readFISHERYprmsData(bm, infile, paramID);
-		}
-	}
-
-    /* Groups specific fishing related flags */
-    for(sp = 0; sp < bm->K_num_fished_sp; sp++){
-        sprintf(str, "flagfish%s", FunctGroupArray[sp].groupCode);
-        FunctGroupArray[sp].speciesParams[flagfish_id] = readFCValue ( bm->ecotest, infile, binary_check, str );
-    }
-
-    /* Set flagfinfish and check it matches the flagfish settings above */
-    bm->flagfinfish = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagfinfish" ) );
-
-    do_fish_prm = 0;
-    bm->flag_fisheries_on = 0;
-    for ( i=0; i<bm->K_num_vert_sp; i++ ){
-        if ( FunctGroupArray[i].speciesParams[flagfish_id] ){
-            do_fish_prm = 1;
-            bm->flag_fisheries_on = 1;
-        }
-    }
-
-    if ( do_fish_prm != bm->flagfinfish )
-        quit ( "flagfinfish and flagfish mismatch. If fishing any vertebrates (flagfish set to 1 above) then set flagfinfish = 1 otherwise set = 0\n" );
-
-    for ( i=bm->K_num_vert_sp; i<bm->K_num_tot_sp; i++ ){
-        if ( FunctGroupArray[i].speciesParams[flagfish_id] ){
-            bm->flag_fisheries_on = 1;
-        }
-    }
-
-    printf ( "*****" );
-    fflush ( stdout );
-
-    bm->dynanyway = ( int ) ( readFCValue ( bm->ecotest, infile, integer_check, "dynanyway" ) );
-
-    knife_curve = 0;
-    for ( i=0; i<bm->K_num_fisheries; i++ ){
-        if ( bm->FISHERYprms[i][selcurve_id] == q_knife_id ){
-            knife_curve++;
-            break;
-        }
-    }
-
-    /* Access identifier - whether a species can be accessed throughout	the water column
-    	regardless of respective vertical distributions (1=yes, 0=no) */
-
-     for(sp = 0; sp < bm->K_num_fished_sp; sp++){
-        sprintf(str, "flag_access_thru_wc_%s", FunctGroupArray[sp].groupCode);
-        FunctGroupArray[sp].speciesParams[access_thru_wc_id] = readFCValue ( bm->ecotest, infile, integer_check, str );
-    }
-
-    printf ( "*****" );
-    fflush ( stdout );
-
-    /** Management flags **/
-    bm->flagTACincludeDiscard = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagTACincludeDiscard" ) );
-    bm->flagdyn_coupdate = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagdyn_coupdate" ) );
-    bm->flagTradeTACvsMPA = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagTradeTACvsMPA" ) );
-
-    for ( nf=0; nf<bm->K_num_fisheries; nf++ )
-    {
-        if ( bm->FISHERYprms[nf][flagchangeSEL_id] && !bm->flagchangesel )
-        {
-            warn ( "As flagchangeSEL > 0 for a fishery then setting general flagchangesel = 1\n" );
-            bm->flagchangesel = 1;
-        }
-
-        if ( bm->FISHERYprms[nf][flagchangeP_id] && !bm->flagchangep )
-        {
-            warn ( "As flagchangeP > 0 for a fishery then setting general flagchangep = 1\n" );
-            bm->flagchangep = 1;
-        }
-
-        if ( bm->FISHERYprms[nf][flagchangeSWEPT_id] && !bm->flagchangeswept )
-        {
-            warn ( "As flagchangeSWEPT > 0 for a fishery then setting general flagchangeswept = 1\n" );
-            bm->flagchangeswept = 1;
-        }
-
-        if ( bm->FISHERYprms[nf][flagchangeEFF_id] && !bm->flagchangeeffort )
-        {
-            warn ( "As flagchangeEFF > 0 for a fishery then setting general flagchangeeffort = 1\n" );
-            bm->flagchangeeffort = 1;
-        }
-    }
+    int  i,  nf, change2oneQ, change2oneF, change2oneD;
 
 
-    printf ( "*****" );
-    fflush ( stdout );
-
-    /** Fisheries parameters **/
-    /* Reduction in effectiveness of gear due to mismatch in watercolumn of
-    gear and vertebrates */
-   // k_mismatch = readFCValue ( bm->ecotest, infile, no_checking, "k_mismatch" );
-
-    /* Vessel characteristics */
-//    bm->Speed_boat = readFCValue ( bm->ecotest, infile, no_checking, "Speed_boat" ) /numsechr;
-//    bm->Speed_recboat = readFCValue ( bm->ecotest, infile, no_checking, "Speed_recboat" ) /numsechr;
-//    bm->KDEP_fishery = readFCValue ( bm->ecotest, infile, no_checking, "KDEP_fishery" );
-
-    /* Depth restrictions */
-    bm->highgrade_thresh = readFCValue ( bm->ecotest, infile, no_checking, "highgrade_thresh" );
-
-    /* Discarding parameters */
-    bm->prop_within = readFCValue ( bm->ecotest, infile, no_checking, "prop_within" );
-    bm->salethresh = readFCValue ( bm->ecotest, infile, no_checking, "salethresh" );
-
-    /* Habitat patchiness parameters for trawl mortality */
-   // k_pattern = readFCValue ( bm->ecotest, infile, no_checking, "k_pattern" );
-   // k_patches = readFCValue ( bm->ecotest, infile, no_checking, "k_patches" );
-
-    bm->invert_incidmort = readFCValue ( bm->ecotest, infile, no_checking, "invert_incidmort" );
-
-    /** Port information **/
-    /* Fishery ports */
-    counter = bm->K_num_ports;
-
-    k_proprecfish = readFCValue ( bm->ecotest, infile, no_checking, "k_proprecfish" );
+    /* This is never used */
+    //bm->invert_incidmort = readFCValue ( bm->ecotest, infile, no_checking, "invert_incidmort" );
 
     for ( nf=0; nf<bm->K_num_ports; nf++ )
     {
@@ -2309,100 +1937,12 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
         }
     }
 
-    /** Management parameters **/
-    /* General management reference points */
-    bm->targ_refA = readFCValue ( bm->ecotest, infile, proportion_check, "targ_refA" );
-    bm->targ_refB = readFCValue ( bm->ecotest, infile, proportion_check, "targ_refB" );
-    bm->targ_refC = readFCValue ( bm->ecotest, infile, proportion_check, "targ_refC" );
-    bm->targ_refD = readFCValue ( bm->ecotest, infile, proportion_check, "targ_refD" );
-    bm->lim_ref = readFCValue ( bm->ecotest, infile, proportion_check, "lim_ref" );
-    bm->forage_refA = readFCValue ( bm->ecotest, infile, proportion_check, "forage_refA" );
-    bm->forage_refB = readFCValue ( bm->ecotest, infile, proportion_check, "forage_refB" );
-    bm->forage_refC = readFCValue ( bm->ecotest, infile, proportion_check, "forage_refC" );
-    bm->forage_refD = readFCValue ( bm->ecotest, infile, proportion_check, "forage_refD" );
-    bm->forage_lim_ref = readFCValue ( bm->ecotest, infile, proportion_check, "forage_lim_ref" );
-    counter = bm->K_num_fished_sp;
-    readkeyprm_darray_checked ( infile, binary_check, whichref, &whichrefi, &counter, bm->K_num_fished_sp );
-
-    bm->TAC_multiyr = readFCValue ( bm->ecotest, infile, no_checking, "TAC_multiyr" );
-    bm->critCPUE = readFCValue ( bm->ecotest, infile, no_checking, "critCPUE" );
-    bm->TACbound = readFCValue ( bm->ecotest, infile, no_checking, "TACbound" );
-    bm->prop_incTAC = readFCValue ( bm->ecotest, infile, no_checking, "prop_incTAC" );
-    bm->prop_decTAC = readFCValue ( bm->ecotest, infile, no_checking, "prop_decTAC" );
-    bm->RBCalpha = readFCValue ( bm->ecotest, infile, no_checking, "RBCalpha" );
-    bm->TAC_crit_change = readFCValue ( bm->ecotest, infile, no_checking, "TAC_crit_change" );
-    counter = bm->K_num_vert_sp;
-    readkeyprm_darray_checked ( infile, no_checking, estVirginBiom, &bm->estBo, &counter, bm->K_num_vert_sp );
-
-    /* Harvest management assessment tire */
-     for(sp = 0; sp < bm->K_num_fished_sp; sp++){
-        sprintf(str, "tier%s", FunctGroupArray[sp].groupCode);
-        FunctGroupArray[sp].speciesParams[tier_id] = readFCValue ( bm->ecotest, infile, integer_check, str );
-    }
-
-    /* Seasonal fishery parameters */
-    readkeyprm_darray_checked ( infile, integer_check, RegSeason, &RegSeasoni, &nreg, bm->K_num_reg );
-
-    /* Flag to indicate whether a regional quota member */
-    for(sp = 0; sp < bm->K_num_fished_sp; sp++){
-        sprintf(str, "regionalSP%s", FunctGroupArray[sp].groupCode);
-        FunctGroupArray[sp].speciesParams[regionalSP_id] = readFCValue ( bm->ecotest, infile, binary_check, str );
-    }
-
-    bm->manage_reg = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "manage_reg" ) );
-
-    /* Flag to indicate whether a basket quota member */
-    for(sp = 0; sp < bm->K_num_fished_sp; sp++){
-        sprintf(str, "basketSP%s", FunctGroupArray[sp].groupCode);
-        FunctGroupArray[sp].speciesParams[basketSP_id] = readFCValue ( bm->ecotest, infile, binary_check, str );
-    }
-
-    /* Basket quotas - FIX these may need to be SP_FISHERYprms not SP_prms */
-    for(sp = 0; sp < bm->K_num_fished_sp; sp++){
-        sprintf(str, "basket_size%s", FunctGroupArray[sp].groupCode);
-        FunctGroupArray[sp].speciesParams[basket_size_id] = readFCValue ( bm->ecotest, infile, integer_check, str );
-    }
-
     bm->K_num_basket = 1;
-    for ( i=0; i<bm->K_num_impacted_sp; i++ )
-    {
+    for ( i=0; i<bm->K_num_impacted_sp; i++ )    {
 
         if ( FunctGroupArray[i].speciesParams[basket_size_id] > bm->K_num_basket )
             bm->K_num_basket = ( int ) ( FunctGroupArray[i].speciesParams[basket_size_id] );
     }
-
-     for(sp = 0; sp < bm->K_num_fished_sp; sp++){
-        sprintf(str, "coType_%s", FunctGroupArray[sp].groupCode);
-        FunctGroupArray[sp].speciesParams[coType_id] = readFCValue ( bm->ecotest, infile, integer_check, str );
-    }
-
-
-    /* Identification of species of concern */
-    counter = bm->K_num_impacted_sp;
-    readkeyprm_darray_checked ( infile, binary_check, SP_Concern, &SP_of_Concernini, &counter, bm->K_num_impacted_sp );
-
-    /* Spatial management */
-    printf ( "****" );
-    fflush ( stdout );
-
-    bm->reinit_pop_day = readFCValue ( bm->ecotest, infile, no_checking, "reinit_pop_day" );
-
-    /* Fishing coverage changes */
-    /* Changes in human population size for each port */
-    counter = bm->K_num_ports;
-    //readkeyprm_darray_checked ( infile, no_checking, ports_popchange, &ports_popchangei, &counter, bm->K_num_ports );
-   // readkeyprm_darray_checked ( infile, integer_check, ports_popnumchange, &ports_popnumchangei, &counter, bm->K_num_ports );
-
-    printf ( "****" );
-    fflush ( stdout );
-
-    /* Performance Measure coefficients */
-    bm->enforce_coefft = readFCValue ( bm->ecotest, infile, no_checking, "enforce_coefft" );
-    bm->habcoefft = readFCValue ( bm->ecotest, infile, no_checking, "habcoefft" );
-    bm->tepcoefft = readFCValue ( bm->ecotest, infile, no_checking, "tepcoefft" );
-    bm->sharkcoefft = readFCValue ( bm->ecotest, infile, no_checking, "sharkcoefft" );
-
-    printf ( "****** done \n" );
 
     for ( nf=0; nf<bm->K_num_fisheries; nf++ ){
         change2oneQ = 0;
@@ -2455,11 +1995,10 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     }
 
     /* Read-in and populate MPA changes matrix, including changes in zoning for each box per fishery */
-    printf ( "Loading MPA lists\n" );
+    printf ( "Setting up MPA lists\n" );
 
-    Setup_MPA_Lists ( bm, infile, llogfp );
+    Setup_MPA_Lists ( bm, llogfp );
 
-    fclose ( infile );
     return TRUE;
 }
 
@@ -2483,36 +2022,34 @@ void freeFishery ( MSEBoxModel *bm )
 
     i_free2d ( BoxKeyMap );
     i_free1d ( MPAKeyMap );
-    d_free3d (CAPchange);
+    //d_free3d (CAPchange);
     i_free2d ( catchind );
-    free2d ( CatchSum );
+    //free2d ( CatchSum );
 	free1d ( DistPeak );
-    free4d ( DISCRDchange );
-    free4d ( mFCchange );
+   // free4d ( DISCRDchange );
+    //free4d ( mFCchange );
     free2d ( effort_scale );
     free3d ( Effort_vdistrib );
-    free3d ( EFFORTchange );
+
 
     i_free1d ( flagdropeffort );
     free2d ( FC_hdistrib );
-    free3d ( FFCDR );
-    free2d ( gear_conflict );
-    //free2d ( k_cover );
-    free2d ( mEff );
+
+
     free1d ( oldFishEndDay );
     free3d ( p_fishi );
     free4d ( p_fish_origi );
-    free3d ( Pchange );
+    //free3d ( Pchange );
     free1d ( prev_mult );
-    free4d ( Qchange );
+    //free4d ( Qchange );
     free1d ( scale_effort );
     free2d ( SEASONAL );
-    free3d ( SELchange );
-    free3d ( selectivity );
-    i_free1d ( SP_of_Concerni );
-    free3d ( SWEPTchange );
-    free4d ( TACchange );
-    i_free1d ( checkedbox );
+  //  free3d ( SELchange );
+    //free3d ( selectivity );
+
+    //free3d ( SWEPTchange );
+
+    //i_free1d ( checkedbox );
 	//c_free2d(fisheryPrmStrings);
     d_free2d(bm->TripCatch);
     free2d ( FC_case );
