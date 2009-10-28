@@ -12,6 +12,14 @@
  *
  *   Revisions: 27/10/2004 Created the file
  *
+ *   28-10-2009 Bec Gorton
+ *   The following arrays were moved into the atHarvestModule:
+ *   	SELchange
+ *   	Qchange
+ *    	Pchange
+ *		SWEPTchange
+ *		DISCRDchange
+ *
  */
 
 
@@ -42,7 +50,7 @@ extern FPTYPE H2Otemp, tot_model_area, X_CN, k_avgcatch, k_varcatch;
 
 extern int it_count, waterboundary, flagcatch, flaglbs;
 
-extern FPTYPE ***SELchange, ****Qchange, ***Pchange, ***SWEPTchange, ****DISCRDchange;
+//extern FPTYPE  ****DISCRDchange;
 
 FPTYPE k_initEffortThresh;
 
