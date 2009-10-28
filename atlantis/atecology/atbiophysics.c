@@ -179,7 +179,7 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	   lighttop = pBox->swr;
 	else {
 		/* Default light level - FIX put this in if required by some one */
-		quit("No non-seasonal light options available as yet. Eitehr make the model seasonal (flagseason = 1 in biol.prm) or code in Io\n");
+		quit("No non-seasonal light options available as yet. Either make the model seasonal (flagseason = 1 in biol.prm) or code in Io\n");
 		lighttop = Io;
 	}
 
@@ -215,8 +215,9 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	    }
 
 
-/* Depth related water absorption of light to reflect difference between
-coastal k_w and open ocean k_w */
+/*
+	 Depth related water absorption of light to reflect difference between
+	coastal k_w and open ocean k_w */
 		if(totdepth < k_w_depth)
 		    Kd = k_w_deep + k_PN* phytoBiomass + k_DON*DON + k_DL*(DL+DR) + k_IS;
 		else
