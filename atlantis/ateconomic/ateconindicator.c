@@ -20,6 +20,11 @@
 			02-02-2009 Bec Gorton
 			Removed a stray semicolon in Dynamic_Econ_Indicators.
 
+			29-10-2009 Bec Gorton
+			Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
+			size have been resized to K_num_tot_sp.
+			Also changed the references to arrays that have been moved into the atHarvestModule.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -239,7 +244,7 @@ FPTYPE EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharv
  *****************************************************************************/
 void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
-	int flagfcmpa = 0, ij = 0, flagchangeON = 0, Num_changes = 0, i = 0, nid = 0, tierid = 0, sp = 0, spp_id = 0, do_debug = 0;
+	int flagfcmpa = 0, ij = 0, flagchangeON = 0, Num_changes = 0, i = 0, tierid = 0, sp = 0, do_debug = 0;
 	FPTYPE totMPA = 0, numMPA = 0, gear_change = 0, numTAC = 0, tier = 0, reswork = 0, fuel_cost_scalar = 0,
 		fuel_cost = 0, capital_cost = 0, gear_cost = 0, fixed_cost = 0, var_cost = 0, revenue = 0, gvp = 0,
 		current_catch = 0, cost = 0, trade_extent = 0,numexchange = 0, prop_olease = 0, prop_tlease = 0,
@@ -258,8 +263,10 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 		do_debug = 0;
 
 	catch_in_hold = 0;
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		catch_in_hold += bm->QuotaAlloc[nf][ns][sp][boatcatch_id];
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			catch_in_hold += bm->QuotaAlloc[nf][ns][sp][boatcatch_id];
+		}
 	}
 
 	/* Cost per day - fixed + variable costs (Note haven't put crew share in here, but it is in
@@ -324,18 +331,19 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	flagchangeON = (int)(bm->FISHERYprms[nf][flagchangeSEL_id]);
 	Num_changes = (int)(bm->FISHERYprms[nf][SEL_num_changes_id]);
 	for(i=0; i<Num_changes; i++){
-		if( (SELchange[nf][i][start_id] > (bm->dayt - 365)) && (SELchange[nf][i][start_id] < bm->dayt+1)){
+		if( (bm->atHarvestModule->SELchange[nf][i][start_id] > (bm->dayt - 365)) && (bm->atHarvestModule->SELchange[nf][i][start_id] < bm->dayt+1)){
 			gear_change++;
 		}
 	}
 
 	flagchangeON = (int)(bm->FISHERYprms[nf][flagQchange_id]);
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		spp_id = bm->SPid[sp];
-		Num_changes = (int)(bm->SP_FISHERYprms[spp_id][nf][Q_num_changes_id]);
-		for(i=0; i<Num_changes; i++){
-			if((Qchange[sp][nf][i][start_id] > (bm->dayt - 365)) && (Qchange[sp][nf][i][start_id] < bm->dayt+1)){
-				gear_change++;
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isImpacted == TRUE){
+			Num_changes = (int)(bm->SP_FISHERYprms[sp][nf][Q_num_changes_id]);
+			for(i=0; i<Num_changes; i++){
+				if((bm->atHarvestModule->Qchange[sp][nf][i][start_id] > (bm->dayt - 365)) && (bm->atHarvestModule->Qchange[sp][nf][i][start_id] < bm->dayt+1)){
+					gear_change++;
+				}
 			}
 		}
 	}
@@ -343,18 +351,19 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	flagchangeON = (int)(bm->FISHERYprms[nf][flagchangeSWEPT_id]);
 	Num_changes = (int)(bm->FISHERYprms[nf][SWEPT_num_changes_id]);
 	for(i=0; i<Num_changes; i++){
-		if( (SWEPTchange[nf][i][start_id] > (bm->dayt - 365)) && (SWEPTchange[nf][i][start_id] < bm->dayt+1)){
+		if( (bm->atHarvestModule->SWEPTchange[nf][i][start_id] > (bm->dayt - 365)) && (bm->atHarvestModule->SWEPTchange[nf][i][start_id] < bm->dayt+1)){
 			gear_change++;
 		}
 	}
 
 	flagchangeON = (int)(bm->FISHERYprms[nf][flagchangeDISCRD_id]);
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		spp_id = bm->SPid[sp];
-		Num_changes = (int)(bm->SP_FISHERYprms[spp_id][nf][DISCRD_num_changes_id]);
-		for(i=0; i<Num_changes; i++){
-			if( (DISCRDchange[sp][nf][i][start_id] > (bm->dayt - 365)) && (DISCRDchange[sp][nf][i][start_id] < bm->dayt+1)){
-				gear_change++;
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isImpacted == TRUE){
+			Num_changes = (int)(bm->SP_FISHERYprms[sp][nf][DISCRD_num_changes_id]);
+			for(i=0; i<Num_changes; i++){
+				if( (bm->atHarvestModule->DISCRDchange[sp][nf][i][start_id] > (bm->dayt - 365)) && (bm->atHarvestModule->DISCRDchange[sp][nf][i][start_id] < bm->dayt+1)){
+					gear_change++;
+				}
 			}
 		}
 	}
@@ -362,7 +371,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	flagchangeON = (int)(bm->FISHERYprms[nf][flagchangeP_id]);
 	Num_changes = (int)(bm->FISHERYprms[nf][P_num_changes_id]);
 	for(i=0; i<Num_changes; i++){
-		if( (Pchange[nf][i][start_id] > (bm->dayt - 365)) && (Pchange[nf][i][start_id] < bm->dayt+1)){
+		if( (bm->atHarvestModule->Pchange[nf][i][start_id] > (bm->dayt - 365)) && (bm->atHarvestModule->Pchange[nf][i][start_id] < bm->dayt+1)){
 			gear_change++;
 		}
 	}
@@ -378,72 +387,71 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	numexchange = 0;
 	bm->SUBFLEET_ECONprms[nf][ns][totQuota_id] = 0;
 	bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id] = 0;
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		/* Management costs */
-		nid = bm->SPid[sp];
-		tierid = (int)(FunctGroupArray[nid].speciesParams[tier_id]);
-		if(tierid == tier_orig)
-			tier = tier4;
-		else
-			tier = FunctGroupArray[nid].speciesParams[tier_id];
-		in_quota = bm->inQuota[nf][sp];
-		if(in_quota){
-			numTAC++;
-			reswork += 1.0 / (tier + small_num);
-		}
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			/* Management costs */
+			tierid = (int)(FunctGroupArray[sp].speciesParams[tier_id]);
+			if(tierid == tier_orig)
+				tier = tier4;
+			else
+				tier = FunctGroupArray[sp].speciesParams[tier_id];
+			in_quota = bm->inQuota[nf][sp];
+			if(in_quota){
+				numTAC++;
+				reswork += 1.0 / (tier + small_num);
+			}
 
-		/* GVP information - use cumulative monthly catch given done once per month */
-		spp_id = bm->SPid[sp];
-		if(bm->MultiPlanEffort){
-			/* Basic value calculation used with base economic model */
-			saleprice = bm->SP_FISHERYprms[spp_id][nf][saleprice_id];
-			current_catch = bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
-			gvp += saleprice * current_catch;
+			/* GVP information - use cumulative monthly catch given done once per month */
+			if(bm->MultiPlanEffort){
+				/* Basic value calculation used with base economic model */
+				saleprice = bm->SP_FISHERYprms[sp][nf][saleprice_id];
+				current_catch = bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
+				gvp += saleprice * current_catch;
 
-			//fprintf(llogfp,"Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n",
-			//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
+				//fprintf(llogfp,"Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n",
+				//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
 
-		} else {
-			/* Dan Holland fleet revenue calculation - uses area specific
-			   prices and catches, across all subfleets. Use proportional
-			   distribution stored in SpatialBlackBook to map overall
-			   monthly cumulative catch to box-level catch.
-			*/
-			for(ij=0; ij<bm->nbox; ij++){
-				if(bm->boxes[ij].type != BOUNDARY){
-					/* Only increment gvp if quota price not set to high_price (as that is an artificial
-					   penalty imposed to condition the model not an actual economic fee to be paid.
+			} else {
+				/* Dan Holland fleet revenue calculation - uses area specific
+				   prices and catches, across all subfleets. Use proportional
+				   distribution stored in SpatialBlackBook to map overall
+				   monthly cumulative catch to box-level catch.
+				*/
+				for(ij=0; ij<bm->nbox; ij++){
+					if(bm->boxes[ij].type != BOUNDARY){
+						/* Only increment gvp if quota price not set to high_price (as that is an artificial
+						   penalty imposed to condition the model not an actual economic fee to be paid.
 
-					   Do this increment using market value ignoring quota pirces, this is not 100%
-					   correct, but was getting ridiculous values if used the expected value
-				     */
-					//if(bm->QuotaAlloc[nf][ns][sp][quotaprice_id] < bm->high_price)
-					gvp += bm->ECONexprice[nf][ns][sp][ij][hist_id] * bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id]
-						* bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] / (bm->FISHERYprms[nf][nsubfleets_id] + small_num);
+						   Do this increment using market value ignoring quota pirces, this is not 100%
+						   correct, but was getting ridiculous values if used the expected value
+						 */
+						//if(bm->QuotaAlloc[nf][ns][sp][quotaprice_id] < bm->high_price)
+						gvp += bm->ECONexprice[nf][ns][sp][ij][hist_id] * bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id]
+							* bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] / (bm->FISHERYprms[nf][nsubfleets_id] + small_num);
 
-					if(do_debug){
-						fprintf(llogfp,"Time: %e, box: %d, %s-%d %s mth: %d gvp: %e, price: %e, BBook: %e, Cumcatch: %e, nsub: %e\n",
-							bm->dayt, ij, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->MofY, gvp, bm->ECONexprice[nf][ns][sp][ij][hist_id], bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], bm->FISHERYprms[nf][nsubfleets_id]);
+						if(do_debug){
+							fprintf(llogfp,"Time: %e, box: %d, %s-%d %s mth: %d gvp: %e, price: %e, BBook: %e, Cumcatch: %e, nsub: %e\n",
+								bm->dayt, ij, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->MofY, gvp, bm->ECONexprice[nf][ns][sp][ij][hist_id], bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], bm->FISHERYprms[nf][nsubfleets_id]);
+						}
 					}
 				}
 			}
+
+			/* Magnitude of trading extent */
+			prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
+			prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
+			trade_extent += (prop_olease + prop_tlease);
+			numexchange++;
+
+			/* Total quota */
+			quota_avail = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id];
+			bm->SUBFLEET_ECONprms[nf][ns][totQuota_id] += quota_avail;
+
+			/* Get max lease cost - (price_of_lease_per_kg * kg_leased) */
+			bm->SUBFLEET_ECONprms[nf][ns][maxleased_Q_val_ind_id] += bm->QuotaAlloc[nf][ns][sp][leased_id] * bm->QuotaAlloc[nf][ns][sp][quotaprice_id];
+			maxlease_cost = bm->SUBFLEET_ECONprms[nf][ns][maxleased_Q_val_ind_id];
 		}
-
-		/* Magnitude of trading extent */
-		prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
-		prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
-		trade_extent += (prop_olease + prop_tlease);
-		numexchange++;
-
-		/* Total quota */
-		quota_avail = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id];
-		bm->SUBFLEET_ECONprms[nf][ns][totQuota_id] += quota_avail;
-
-		/* Get max lease cost - (price_of_lease_per_kg * kg_leased) */
-		bm->SUBFLEET_ECONprms[nf][ns][maxleased_Q_val_ind_id] += bm->QuotaAlloc[nf][ns][sp][leased_id] * bm->QuotaAlloc[nf][ns][sp][quotaprice_id];
-		maxlease_cost = bm->SUBFLEET_ECONprms[nf][ns][maxleased_Q_val_ind_id];
 	}
-
 
 	/* Gross value */
 	bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id] += gvp;
@@ -541,8 +549,10 @@ void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	FisheryTimeSeries *this_fuel = &bm->tsGDP[key_id];
 
 	catch_in_hold = 0;
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		catch_in_hold += bm->QuotaAlloc[nf][ns][sp][boatcatch_id];
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			catch_in_hold += bm->QuotaAlloc[nf][ns][sp][boatcatch_id];
+		}
 	}
 
 	/* Expected cost - fixed + variable costs (Note haven't put crew share in here, but it is in
@@ -663,16 +673,18 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 			/* Return on investment */
 			bm->econindx[nf][InvestReturn_id] += bm->SUBFLEET_ECONprms[nf][ns][invest_return_ind_id];
 
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				/* Revenue per tonne */
-				totcatch += bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
+			for(sp=0; sp<bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isFished == TRUE){
+					/* Revenue per tonne */
+					totcatch += bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id];
 
-				/* Trading extent */
-				prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
-				prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
+					/* Trading extent */
+					prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
+					prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
 
-				bm->econindx[nf][TradeExtent_id] += (prop_olease + prop_tlease);
-				numexchange++;
+					bm->econindx[nf][TradeExtent_id] += (prop_olease + prop_tlease);
+					numexchange++;
+				}
 			}
 		}
 		if(!totcatch)
