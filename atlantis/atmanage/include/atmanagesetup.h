@@ -36,6 +36,10 @@
  *
  *				22-04-2009 Bec Gorton
  *				Removed the ports_popnumchangei and ports_popchangei arrays.
+ *
+ *				28-10-2009 Bec Gorton
+ *				Removed reference to array that are no longer global but are now in the atManageModule.
+ *				Also removed the temp arrays that are used in param loading.
  */
 
 #ifndef _WIN32
@@ -46,35 +50,18 @@
 /******************************************************************
 Modelling variables for control of processes within the model
 */
-int knife_curve;
 
-int **catchind = 0, *flagdropeffort = 0, *SP_of_Concerni = 0, **BoxKeyMap = 0, *MPAKeyMap = 0, *checkedbox = 0, need_discard;
+int **catchind = 0, *flagdropeffort = 0, **BoxKeyMap = 0, *MPAKeyMap = 0, *checkedbox = 0, need_discard;
 
-FPTYPE ***FFCDR = 0, ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****TACchange = 0,
-	****Qchange = 0, ****DISCRDchange = 0, ****p_fish_origi = 0, ****mFCchange = 0, ***SELchange = 0,
-	***EFFORTchange = 0, ***Pchange = 0, ***SWEPTchange = 0, ***selectivity = 0, ***Effort_hdistrib = 0,
-	**mEff = 0, **FC_hdistrib = 0, **MPAendangered = 0, **SEASONAL = 0, **effort_scale = 0, ***CAPchange = 0,
-	**CatchSum = 0, **gear_conflict = 0, *oldFishEndDay = 0, *scale_effort = 0, *prev_mult = 0,
-	**origEffort_vdistrib = 0, **FC_case, *DistPeak = 0;
+FPTYPE ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****p_fish_origi = 0,
+	***EFFORTchange = 0,   ***Effort_hdistrib = 0,
+	**FC_hdistrib = 0, **MPAendangered = 0, **SEASONAL = 0, **effort_scale = 0,
+	 *oldFishEndDay = 0, *scale_effort = 0, *prev_mult = 0,
+	 **FC_case, *DistPeak = 0;
 
 /*******************************************************************
 Defining keys to arrays for preference and fish distribution parameters.
 These are exactly the same as the names used in the parameter file.
 */
 
-char
-	*ports_popchange = "ports_popchange",
-	*ports_popnumchange = "ports_popnumchange",
-	*ports_markets = "ports_markets",
-	*SP_Concern = "SP_Concern",
-	*estVirginBiom = "estBo",
-	*RegSeason = "RegSeason",
-	*whichref = "whichref";
-
-/* Initialisation arrays - for paramater readins then they are freed */
-
-FPTYPE
-		*flagpulseRECi = 0,
-		*SP_of_Concernini = 0,
-		*whichrefi = 0, *RegSeasoni = 0;
-
+int readModelManageParameters(MSEBoxModel *bm, char *filename);
