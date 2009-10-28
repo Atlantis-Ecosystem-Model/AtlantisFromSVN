@@ -34,6 +34,10 @@
  *
  *	14-07-2009 Bec Gorton
  *	Fixed the addCommentNode code to not concat the comment and unit string into a single string.
+ *
+ *	28-10-2009 Bec Gorton
+ *	Changed the AtlantisXMLObjectNAMES values and fixed memory issues highlighted by valgrind.
+ *
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -58,17 +62,30 @@ char *writeIntoArray(char *paramName, FPTYPE *valueArray, int size);
 FPTYPE *parseIntoArray(char *paramName, char *valueStr, int size, int entry_type);
 char *replaceStringEntry(char *valueStr, char *replaceStr, int size, int replaceIndex);
 
-char AtlantisXMLObjectNAMES[8][3][100] = {
-		{"AttributeGroup", "AttributeGroupName", "" },
-		{"Attribute", "AttributeName", "AttributeValue" },
-		{"GroupAttribute", "GroupName", "AttributeValue" },
-		{"AgeClassAttribute", "AgeClassName", "AttributeValue" },
-		{"TemporalAttribute", "AttributeName", "AttributeValue" },
-		{"CohortAttribute", "CohortName", "AttributeValue" },
-		{"FisheryArribute", "FisheyName", "AttributeValue" },
-		{"FisheyGroupAttribute", "GroupName", "AttributeValue"}
-};
+//char AtlantisXMLObjectNAMES[8][3][100] = {
+//		{"AttributeGroup", "AttributeGroupName", "" },
+//		{"Attribute", "AttributeName", "AttributeValue" },
+//		{"GroupAttribute", "GroupName", "AttributeValue" },
+//		{"AgeClassAttribute", "AgeClassName", "AttributeValue" },
+//		{"TemporalAttribute", "AttributeName", "AttributeValue" },
+//		{"CohortAttribute", "CohortName", "AttributeValue" },
+//		{"FisheryArribute", "FisheyName", "AttributeValue" },
+//		{"FisheyGroupAttribute", "GroupName", "AttributeValue"}
+//};
 
+
+
+char AtlantisXMLObjectNAMES[9][3][100] = {
+		{"AttributeGroup", "AttributeGroupName", "" },
+		{"AttributeSubGroup", "AttributeGroupName", "" },
+		{"Attribute", "AttributeName", "AttributeValue" },
+		{"GroupValue", "GroupName", "AttributeValue" },
+		{"AgeClassValue", "AgeClassName", "AttributeValue" },
+		{"TemporalValue", "AttributeName", "AttributeValue" },
+		{"CohortValue", "CohortName", "AttributeValue" },
+		{"FisheryValue", "FisheyName", "AttributeValue" },
+		{"FisheyGroupValue", "GroupName", "AttributeValue"}
+};
 
 //typedef enum {
 //    FLOAT = 0,
@@ -413,6 +430,7 @@ xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) 
 	if (attributeNode->nodesetval->nodeNr > 0) {
 		returnValue = attributeNode->nodesetval->nodeTab[0];
 	} else {
+		xmlXPathFreeObject(attributeNode);
 		return NULL;
 	}
 	xmlXPathFreeObject(attributeNode);
@@ -468,6 +486,8 @@ void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attribute
 		newNodeValue = replaceStringEntry(currentValue, value, size, replaceIndex);
 		setNodeProperty(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], newNodeValue);
 
+		free(currentValue);
+		free(newNodeValue);
 
 	}else{
 		printf("creating a new node value = %s\n", value);
@@ -479,6 +499,9 @@ void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attribute
 		newNodeValue = replaceStringEntry(currentValue, value, size, replaceIndex);
 		printf("newNodeValue = %s\n",newNodeValue);
 		createAtlantisXMLNode(type, parent, attributeName, "", "", newNodeValue);
+
+		free(currentValue);
+		free(newNodeValue);
 
 	}
 
@@ -530,52 +553,6 @@ char *getAtlantisNodeValueString(int type, xmlNodePtr node) {
 	char *value = getNodeProperty(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 	return value;
 }
-//
-///**
-// * \brief Create a new node appended to the cur node.
-// *
-// * This function will search through the original input file
-// * and create a replacement node in the XML document.
-// *
-// */
-//void createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units) {
-//	double value = 0;
-//	char ch, buf[200], seps[] = " ,\t\n";
-//	char *varstr, *valuestr;
-//	int buflen = 200;
-//
-//	/* Loop for all lines */
-//	fseek(infile, 0L, 0);
-//	while (fgets(buf, buflen, infile) != NULL) {
-//		ch = buf[0];
-//		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
-//			/* it's a parameter line */
-//			varstr = strtok(buf, seps);
-//
-//			if (strcmp(varstr, valueName) == 0) {
-//
-//				valuestr = strtok(NULL, seps);
-//
-//				if (valuestr == NULL)
-//					quit("\ncreateNode: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
-//				if (strlen(valuestr) == 0) {
-//					quit("\ncreateNode: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
-//				}
-//
-//				value = (double) atof(valuestr);
-//				//printf("valuestr = %s\n",valuestr);
-//
-//
-//				/* Create the new node */
-//				createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
-//				//createAtlantisAttributeXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
-//				return;
-//
-//			}
-//		}
-//	}
-//	quit("createNode: Could not find %s\n", valueName);
-//}
 
 /**
  * \brief Create a new node appended to the cur node.
@@ -837,12 +814,15 @@ int readAtlantisXMLArrayChecked(int type, xmlNodePtr parent, int entry_type, cha
 	char *values;
 
 	attributeNode = getAtlantisXMLNode(type, parent, key);
+	if(attributeNode == NULL)
+		quit("readAtlantisXMLArrayChecked - attribute node not found %s\n", key);
 	values = getAtlantisNodeValueString(type, attributeNode);
 
 	// Read the data into a temp array.
 	*p = parseIntoArray(key, values, size, entry_type);
 	return TRUE;
 }
+
 
 /**
  *	\brief Read in an array of size from the given XML document at location xpath.
