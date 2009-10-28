@@ -39,6 +39,9 @@ read in from the harvest and management input file.
 
 09-07-2009 Bec Gorton
 Changed the FLAG_MIGRATE species parameter tag to NUM_MIGRATIONS.
+
+28-10-2009 Bec Gorton
+Started adding the assessment and management species parameters.
  *********************************************************************/
 
 /*  Open library routines */
@@ -181,6 +184,27 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] = {
 		{ "GroupTargettingOptions", flagfish_id, binary_check, 1.0 },
 		{ "GroupWCAccess", access_thru_wc_id, binary_check, 1.0 },
 
+		/** Mangement parameters - these are read in from the management input file */
+		{ "GroupHarvestStrategyTier", tier_id, integer_check, 1.0 },
+		{ "RegionalQuotaFlag", regionalSP_id, binary_check, 1.0},
+		{"SP_Concern", sp_concern_id, binary_check, 1.0},
+		{"BasketQuotaFlag", basketSP_id, binary_check, 1.0},
+		{"BasketSize", basket_size_id, integer_check, 1.0 },
+		{"CompanionTACType", coType_id, integer_check, 1.0 },
+
+		/* Assessment parameters */
+		{"SampleSize", samplesize_id, integer_check, 1.0 },
+		{"Allometic_Coefficient", allometic_li_a_id, no_checking, 1.0 },
+		{"Allometic_Exponent", allometic_li_b_id, no_checking, 1.0 },
+		{"Allometic_Bin_Size", allometic_bin_size_id, no_checking, 1.0 },
+		{"Allometic_Bin_Start", allometic_bin_start_id, no_checking, 1.0 },
+		{"Max_Length", max_length_id, no_checking, 1.0 },
+
+
+		{"R_max", r_max_id, no_checking, 1.0 },
+		{"avg_inv_size", max_length_id, no_checking, 1.0 }
+
+
 
 		//,
 		//			{"FLAG_CHANNEL", flagchannel_id},
@@ -282,11 +306,13 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 	xmlNodePtr attributeGroup;
 	int index;
 
+
 	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
 	 * values in speciesParamStructArray don't have to be in any particular order
 	 */
 	index = getSpeciesParamIndex(speciesParamStructArray, tot_prms, paramID);
 	printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
+
 
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag);
 	if (attributeGroup == NULL)
@@ -352,6 +378,13 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 
 		case age_structured_prey_id:
 		case FSBDR_id:
+
+		/* Assessment params */
+		case samplesize_id:
+		case allometic_li_a_id:
+		case  allometic_li_b_id:
+		case allometic_bin_start_id:
+		case allometic_bin_size_id:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isVertebrate == TRUE)
 					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
@@ -644,8 +677,24 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		/* The fishing input variables */
 		case flagfish_id:
 		case access_thru_wc_id:
+		case sp_concern_id:
+		case tier_id:
+		case regionalSP_id:
+		case basketSP_id:
+		case basket_size_id:
+		case coType_id:
+
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].isFished == TRUE){
+					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+				}
+			}
+			break;
+
+			/* Impacted species variables */
+		case max_length_id:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].isImpacted == TRUE){
 					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
