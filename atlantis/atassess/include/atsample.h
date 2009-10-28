@@ -107,8 +107,8 @@ extern FPTYPE *CONii;
 extern FPTYPE **detrit_import;
 extern FPTYPE **dietpref;
 extern FPTYPE *DiscardFate;
-extern FPTYPE *limaxi;
-extern FPTYPE **lwprm;
+//extern FPTYPE *limaxi;
+//extern FPTYPE **lwprm;
 
 extern FPTYPE **qprm;
 extern FPTYPE *Rmax;

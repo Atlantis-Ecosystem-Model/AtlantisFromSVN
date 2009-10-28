@@ -2,14 +2,14 @@
 \file
 \brief  Include file for assessment code arrays for Box Model
     File:           atsamplesetup.h
-    
+
     Created:        18/5/2006
-    
+
     Author:         Beth Fulton
-    
+
     Purpose:        Include file for assessment code arrays for Box Model
-    
-    Revisions:      					
+
+    Revisions:
 
 *********************************************************************/
 
@@ -33,8 +33,8 @@ FPTYPE *CONii = 0;
 FPTYPE **detrit_import = 0;
 FPTYPE **dietpref = 0;
 FPTYPE *DiscardFate = 0;
-FPTYPE *limaxi = 0;
-FPTYPE **lwprm = 0;
+//FPTYPE *limaxi = 0;
+//FPTYPE **lwprm = 0;
 FPTYPE *pZSi = 0;
 FPTYPE *pZMi = 0;
 FPTYPE *pZLi = 0;
@@ -255,3 +255,5 @@ typedef struct
 } biolInfoStruct;
 
 biolInfoStruct ***bioInfoArray ; // size is [species][cohort][box]
+
+int readModelAssessmentParameters(MSEBoxModel *bm, char *filename);

@@ -759,7 +759,7 @@ mammal groups (mammals and birds) */
 					/* Stock*/
 					sample = samplenums[chrt][samplestock_id] * totn[samplestock_id];
 					samplen1 = (int)(ceil(sample));
-					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplestock_id]));
+					samplen2 = (int)floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[samplesize_id] * samplenums[chrt][samplestock_id]));
 
 
 					if(!samplen2 && (samplen1 > 0))
@@ -791,9 +791,9 @@ mammal groups (mammals and birds) */
 					/* Catch */
 					sample = samplenums[chrt][samplecatch_id] * totn[samplecatch_id];
 					samplen1 = (int)(ceil(sample));
-					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplecatch_id]));
+					samplen2 = (int)floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[samplesize_id] * samplenums[chrt][samplecatch_id]));
 
-                   // printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplecatch_id] = %e \n", samplen2, samplesize[sp], samplenums[chrt][samplecatch_id]);
+                   // printf("samplen2 = %d, FunctGroupArray[sp].speciesParams[samplesize_id] = %d, samplenums[chrt][samplecatch_id] = %e \n", samplen2, FunctGroupArray[sp].speciesParams[samplesize_id], samplenums[chrt][samplecatch_id]);
 
 
 					if(!samplen2 && (samplen1 > 0))
@@ -814,9 +814,9 @@ mammal groups (mammals and birds) */
 					/* Discards */
 					sample = samplenums[chrt][samplediscard_id] * totn[samplediscard_id];
 					samplen1 = (int)(ceil(sample));
-					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplediscard_id]));
+					samplen2 = (int)floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[samplesize_id] * samplenums[chrt][samplediscard_id]));
 
-                    //printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplediscard_id] = %e \n", samplen2, samplesize[sp], samplenums[chrt][samplediscard_id]);
+                    //printf("samplen2 = %d, FunctGroupArray[sp].speciesParams[samplesize_id] = %d, samplenums[chrt][samplediscard_id] = %e \n", samplen2, FunctGroupArray[sp].speciesParams[samplesize_id], samplenums[chrt][samplediscard_id]);
 
 					if(!samplen2 && (samplen1 > 0))
 						samplen2 = 1;
@@ -1156,9 +1156,9 @@ as the collected records */
 					rawwgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
 					sample = samplenums[chrt][samplecatch_id] * totn[samplecatch_id];
 					samplen1 = (int)(ceil(sample));
-					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplecatch_id]));
+					samplen2 = (int)floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[samplesize_id] * samplenums[chrt][samplecatch_id]));
 
-                   // printf("samplen2 = %d, samplesize[sp] = %d, samplenums[chrt][samplecatch_id] = %e \n", samplen2, samplesize[sp], samplenums[chrt][samplecatch_id]);
+                   // printf("samplen2 = %d, FunctGroupArray[sp].speciesParams[samplesize_id] = %d, samplenums[chrt][samplecatch_id] = %e \n", samplen2, FunctGroupArray[sp].speciesParams[samplesize_id], samplenums[chrt][samplecatch_id]);
 
 
 					if(!samplen2 && (samplen1 > 0))
@@ -1187,7 +1187,7 @@ as the collected records */
 
 					sample = samplenums[chrt][samplediscard_id] * totn[samplediscard_id];
 					samplen1 = (int)(ceil(sample));
-					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplediscard_id]));
+					samplen2 = (int)floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[samplesize_id] * samplenums[chrt][samplediscard_id]));
 
 
 					if(!samplen2 && (samplen1 > 0))
@@ -1421,7 +1421,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 					bioms = sample * q * rawwgt;
 					biom[sp][z][sample_id] += bioms;
 					samplen1 = (int)ceil(sample * q);
-					samplen2 = (int)floor(ROUNDGUARD + (samplesize[sp] * samplenums[chrt][samplestock_id]));
+					samplen2 = (int)floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[samplesize_id] * samplenums[chrt][samplestock_id]));
 
 
 					if(!samplen1 && (samplen2 > 0))
@@ -1655,7 +1655,7 @@ void SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishery_
 	FPTYPE val = 0, q = 0;
 
 	while((chk == 0) && (k < ci)){
-		val = lwprm[3][i] + lwprm[2][i] * (k+1);
+		val = FunctGroupArray[i].speciesParams[allometic_bin_start_id] + FunctGroupArray[i].speciesParams[allometic_bin_size_id] * (k+1);
 		if(l <= val){
 			if(flag == 0)
 				sizebins[ni][i][z][k][casetype][id] += num;
@@ -1707,7 +1707,7 @@ void LengthAgeKey(int z, int i, int ni, FPTYPE l, int c, int cmax, FPTYPE n, int
 		samplec = cmax;
 
 	while((chk == 0) && (k < ni)){
-		val = lwprm[3][i] + lwprm[2][i] * (k+1);
+		val = FunctGroupArray[i].speciesParams[allometic_bin_start_id] + FunctGroupArray[i].speciesParams[allometic_bin_size_id] * (k+1);
 		if(l <= val){
 			agebins[i][z][samplec][k][id] += n;
 			chk = 1;
@@ -1755,13 +1755,13 @@ FPTYPE Add_Error(int er_case, FPTYPE true_val, FPTYPE a, FPTYPE v)
 	return(ans);
 }
 
-FPTYPE GetLength(FPTYPE w, int i)
+FPTYPE GetLength(FPTYPE w, int sp)
 {
 	FPTYPE ans = 0, wgt = 0, w_on_a = 0, lt = 0, bpow = 0;
 
 	wgt = w * 5.7 * mg_2_g;
-	w_on_a = wgt / lwprm[0][i];
-	bpow = (1.0 / (lwprm[1][i] + TINY));
+	w_on_a = wgt / FunctGroupArray[sp].speciesParams[allometic_li_a_id];
+	bpow = (1.0 / (FunctGroupArray[sp].speciesParams[allometic_li_b_id] + TINY));
 	lt = pow(w_on_a,bpow);
     ans = ceil(lt * 100.0);
 	ans /= 100.0;
@@ -1769,12 +1769,12 @@ FPTYPE GetLength(FPTYPE w, int i)
 	return(ans);
 }
 
-FPTYPE GetWeight(FPTYPE l, int i)
+FPTYPE GetWeight(FPTYPE l, int sp)
 {
 	FPTYPE ans = 0, wgt = 0, bpow = 0;
 
-	bpow = lwprm[1][i];
-	wgt = lwprm[0][i] * pow(l,bpow);
+	bpow = FunctGroupArray[sp].speciesParams[allometic_li_b_id];
+	wgt = FunctGroupArray[sp].speciesParams[allometic_li_a_id] * pow(l,bpow);
 	ans = wgt;
 
 	return(ans);

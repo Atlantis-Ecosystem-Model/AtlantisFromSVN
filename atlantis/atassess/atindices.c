@@ -27,6 +27,15 @@
 
 					19/1/2005 Added Microphytobenthos
 
+					27-10-2009 Bec Gorton
+					Moved the following parameters into the species params.
+						lwprm[0][vert] = li_a = coefficient in allometric relationship between weight and length
+						lwprm[1][vert] = li_b = exponent in allometric relationship between weight and length
+						lwprm[2][vert] = size of length bin
+						lwprm[3][vert] = size length bin start with (so if 0 then first bin size <= length bin
+						but if x then first bin size <= length bin + x
+
+					Also moved the max length information into the species params.
 *********************************************************************/
 
 #include <stdio.h>
@@ -219,14 +228,14 @@ size of the animals caught.
 
 	maxlngth = 0;
 	for(i=0; i<bm->K_num_vert_sp; i++)
-		maxlngth += (stockinfo[stotcatch_id][i][z][id] / (zonearea[z] + TINY)) * limaxi[i] / (totcatch + TINY);
+		maxlngth += (stockinfo[stotcatch_id][i][z][id] / (zonearea[z] + TINY)) * FunctGroupArray[i].speciesParams[max_length_id] / (totcatch + TINY);
 
 	for(i=0; i<bm->K_num_invfished; i++){ // Targeted invertebrates only
 		sp = i + CEPguild_id;
 		if(sp > ZLguild_id)
 			break;
 
-		maxlngth += (invstockinfo[fcatch_id][i][z][id] / (zonearea[z] + TINY)) * limaxi[sp] / (totcatch + TINY);
+		maxlngth += (invstockinfo[fcatch_id][i][z][id] / (zonearea[z] + TINY)) * FunctGroupArray[sp].speciesParams[max_length_id] / (totcatch + TINY);
 	}
 
 	max_lngth[z][0] = maxlngth;
@@ -238,7 +247,7 @@ size of the animals caught.
 	for(i=0; i<bm->K_num_vert_sp; i++){
 		if(FunctGroupArray[i].speciesParams[isbird_id] > 0){
 			/* Treat seabirds a little differently to the rest */
-			maxlngth += (stockinfo[stotcatch_id][i][z][id] / (zonearea[z] + TINY)) * limaxi[i] / (totcatch + TINY);
+			maxlngth += (stockinfo[stotcatch_id][i][z][id] / (zonearea[z] + TINY)) * FunctGroupArray[i].speciesParams[max_length_id] / (totcatch + TINY);
 		} else {
 			maxwgt = 1;
 			for(j=0; j<bm->K_num_size; j++){
@@ -260,7 +269,7 @@ size of the animals caught.
 		if(sp > ZLguild_id)
 			break;
 
-		maxlngth =+ (invstockinfo[fcatch_id][i][z][id] / (zonearea[z] + TINY)) * limaxi[sp] / (totcatch + TINY);
+		maxlngth =+ (invstockinfo[fcatch_id][i][z][id] / (zonearea[z] + TINY)) * FunctGroupArray[sp].speciesParams[max_length_id] / (totcatch + TINY);
 	}
 
 	max_lngth[z][1] = maxlngth + maxlngth1;
@@ -462,15 +471,15 @@ sedbin[3] = Macrophytes
 			staybig = 0;
 			staysmall = 0;
 			/* Determine starting bin and number of size classes per size bin */
-			if(lwprm[3][sp] < 210.0){
-				startbin = (int)(floor(lwprm[3][sp] / 10.0));
-				numbin = lwprm[2][sp] / 10.0;
+			if(FunctGroupArray[sp].speciesParams[allometic_bin_start_id] < 210.0){
+				startbin = (int)(floor(FunctGroupArray[sp].speciesParams[allometic_bin_start_id] / 10.0));
+				numbin = FunctGroupArray[sp].speciesParams[allometic_bin_size_id] / 10.0;
 				staysmall = 1;
-				if(lwprm[2][sp] * (bm->K_num_size-1) > 210.0)
+				if(FunctGroupArray[sp].speciesParams[allometic_bin_size_id] * (bm->K_num_size-1) > 210.0)
 					staysmall = 0;
 			} else {
-				startbin = (int)(floor((lwprm[3][sp] - 200.0) / 50.0)) + pelbinbig;
-				numbin = lwprm[2][sp] / 50.0;
+				startbin = (int)(floor((FunctGroupArray[sp].speciesParams[allometic_bin_start_id] - 200.0) / 50.0)) + pelbinbig;
+				numbin = FunctGroupArray[sp].speciesParams[allometic_bin_size_id] / 50.0;
 				staybig = 1;
 			}
 
@@ -498,7 +507,7 @@ sedbin[3] = Macrophytes
 				}
 			} else {
 				/* Set up info for transition case */
-				numbinB = lwprm[2][sp] / 50.0;
+				numbinB = FunctGroupArray[sp].speciesParams[allometic_bin_size_id] / 50.0;
 				if(numbinB > 1)
 					prop_binB = 1.0 / numbinB;
 				else {

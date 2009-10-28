@@ -194,7 +194,7 @@ void readSpParamsAccess(MSEBoxModel *bm, FILE *fp, char *str, int paramID)
 
 	readkeyprm_darray_checked(fp,no_checking,str,&assessprms,&counter,bm->K_num_fished_sp);
 	for(b=0; b<bm->K_num_fished_sp; b++){
-		indx = bm->SPid[b]; 
+		indx = bm->SPid[b];
         FunctGroupArray[indx].speciesParams[paramID] = assessprms[b];
 	}
 
@@ -211,10 +211,10 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	char   *zs = "zones";
 	char   *nssi = "sites_intense";
 	char   *nsso = "sites_other";
-	char   *li_a = "li_a";
-	char   *li_b = "li_b";
-	char   *li_start = "li_start";
-	char   *li_bin = "li_bin";
+//	char   *li_a = "li_a";
+//	char   *li_b = "li_b";
+//	char   *li_start = "li_start";
+//	char   *li_bin = "li_bin";
 	char   *selcurve = "selcurve";
 	char   *q_lsm = "q_lsm";
 	char   *q_sigma = "q_sigma";
@@ -428,25 +428,25 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	if( verbose )
 		printf("Read in vertebrate length-weight relationship parameteres\n");
 
-	readkeyprm_darray_checked(fp,no_checking,li_a,&llprms,&counter,bm->K_num_vert_sp);
-	for(b=0; b<bm->K_num_vert_sp; b++){
-		lwprm[0][b] = llprms[b];
-	}
-
-	readkeyprm_darray_checked(fp,no_checking,li_b,&llprms,&counter,bm->K_num_vert_sp);
-	for(b=0; b<bm->K_num_vert_sp; b++){
-		lwprm[1][b] = llprms[b];
-	}
-
-	readkeyprm_darray_checked(fp,no_checking,li_bin,&llprms,&counter,bm->K_num_vert_sp);
-	for(b=0; b<bm->K_num_vert_sp; b++){
-		lwprm[2][b] = llprms[b];
-	}
-
-	readkeyprm_darray_checked(fp,no_checking,li_start,&llprms,&counter,bm->K_num_vert_sp);
-	for(b=0; b<bm->K_num_vert_sp; b++){
-		lwprm[3][b] = llprms[b];
-	}
+//	readkeyprm_darray_checked(fp,no_checking,li_a,&llprms,&counter,bm->K_num_vert_sp);
+//	for(b=0; b<bm->K_num_vert_sp; b++){
+//		lwprm[0][b] = llprms[b];
+//	}
+//
+//	readkeyprm_darray_checked(fp,no_checking,li_b,&llprms,&counter,bm->K_num_vert_sp);
+//	for(b=0; b<bm->K_num_vert_sp; b++){
+//		lwprm[1][b] = llprms[b];
+//	}
+//
+//	readkeyprm_darray_checked(fp,no_checking,li_bin,&llprms,&counter,bm->K_num_vert_sp);
+//	for(b=0; b<bm->K_num_vert_sp; b++){
+//		lwprm[2][b] = llprms[b];
+//	}
+//
+//	readkeyprm_darray_checked(fp,no_checking,li_start,&llprms,&counter,bm->K_num_vert_sp);
+//	for(b=0; b<bm->K_num_vert_sp; b++){
+//		lwprm[3][b] = llprms[b];
+//	}
 
 	counter = bm->K_num_impacted_sp;
 	readkeyprm_darray_checked(fp,no_checking,limax,&limaxi,&counter,bm->K_num_impacted_sp);
@@ -538,31 +538,31 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	counter = bm->K_num_fished_sp;
 	readkeyprm_darray_checked(fp,integer_check,assessflag,&assessprms,&counter,bm->K_num_fished_sp);
 	for(b=0; b<bm->K_num_fished_sp; b++){
-        
+
 		indx = bm->SPid[b];
-        
+
         switch(FunctGroupArray[indx].groupType)
         {
             case AGE_STRUCTURED_BIOMASS:
                 /* So far only doing estimates for vertebrate species */
                 if(assessprms[b] == TRUE)
                     warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", bm->spNAME[b]);
-                
+
                 FunctGroupArray[indx].speciesParams[assess_flag_id] = 0.0;
                 break;
             case BIOMASS:
                 /* So far only doing estimates for vertebrate species */
                 if(assessprms[b] == TRUE)
                     warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", bm->spNAME[b]);
-                
+
                 FunctGroupArray[indx].speciesParams[assess_flag_id] = 0.0;
-                
+
                 break;
-            
-            case AGE_STRUCTURED:  
-                FunctGroupArray[indx].speciesParams[assess_flag_id]  = assessprms[b]; 
+
+            case AGE_STRUCTURED:
+                FunctGroupArray[indx].speciesParams[assess_flag_id]  = assessprms[b];
                 break;
-            
+
         }
 	}
 

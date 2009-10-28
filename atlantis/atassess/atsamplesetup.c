@@ -57,12 +57,14 @@
 #include <sjwlib.h>
 #include "atsample.h"
 #include "atsamplesetup.h"
+#include <convertXML.h>
 
 /******************** Assessment models main call routined ***************************/
 void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
     int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples, nsb, sp, nf, j;
 	FPTYPE max_avail = 0;
+	char convertedXMLFileName[50];
 
     if ( verbose )
         fprintf(stderr,"Initialise assessment model\n");
@@ -73,8 +75,16 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     /* Allocate memory for the assess structure */
     allocateAssessStruct(bm);
 
+    /* Build the converted filename */
+	sprintf(convertedXMLFileName, "%s", "assessment.xml");
+
+	/* Convert the input file to XML */
+	convertAssessToXML(bm, bm->assessprmIfname, convertedXMLFileName);
+
+	readModelAssessmentParameters(bm, convertedXMLFileName);
+
     /* Read the model run parameters */
-    readAssessParams1st(bm->assessprmIfname,bm);
+    //readAssessParams1st(bm->assessprmIfname,bm);
 
     /* Set up group name vectors (for error message clarity) */
     spNetName = (char **)c_alloc2d(15, bm->K_num_tot_assess);
@@ -95,8 +105,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     but if x then first bin size <= length bin + x
     */
     printf("Create global assessment parameter arrays\n");
-    lwprm = (FPTYPE **)alloc2d(bm->K_num_vert_sp,4);
-    limaxi = (FPTYPE *)alloc1d(bm->K_num_impacted_sp);
+   // lwprm = (FPTYPE **)alloc2d(bm->K_num_vert_sp,4);
+    //limaxi = (FPTYPE *)alloc1d(bm->K_num_impacted_sp);
     /* form of qprm assumes
     qprm[0][fish] = q_lsm = length half the population is selected
     qprm[1][fish] = q_sigma = spread of selectivity curve
@@ -139,7 +149,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     /* Read the rest of the model run parameters */
     printf("Read the rest of the parameter values\n");
 
-    readAssessParams2nd(bm->assessprmIfname,bm);
+    //readAssessParams2nd(bm->assessprmIfname,bm);
 
     /* Setup preference matrix array */
     dietpref = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
@@ -451,7 +461,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
             WriteRandom(bm, numyears, numsamples);
         } else {
             /* Read in random numbers */
-            readRandParams(bm->assessprmIfname,bm, numsamples, numyears);
+            //readRandParams(bm->assessprmIfname,bm, numsamples, numyears);
         }
     } else {
         /* No randomisation so make all scalars 1.0 */
@@ -901,8 +911,8 @@ void freeAssess(MSEBoxModel *bm)
 	int i, j;
     c_free2d(spNetName);
     c_free2d(spInvName);
-    free2d(lwprm);
-    free1d(limaxi);
+    //free2d(lwprm);
+   // free1d(limaxi);
     free2d(qprm);
     free2d(aprm);
     i_free1d(samplesize);;
