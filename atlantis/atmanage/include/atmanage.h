@@ -43,6 +43,9 @@
  *				17-09-2009 Bec Gorton
  *				Started moving the harvest parameters out of the management code that allocates and frees arrays.
  *
+ *				28-10-2009 Bec Gorton
+ *				Removed many parameter definitions as they are only used in a single file and thus can be local
+ *				in that file.
  */
 
 
@@ -61,15 +64,9 @@
 /***********************************************************************************
 Modelling variables for control of processes within the model
 */
-extern int knife_curve, need_discard;
-extern int **catchind, *flagdropeffort, /**SP_of_Concerni,*/ **BoxKeyMap, *MPAKeyMap, *checkedbox;
+extern int need_discard;
+extern int **catchind, *flagdropeffort, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-//extern FPTYPE ***FFCDR, ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
-//	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
-//	***EFFORTchange, ***Pchange, ***SWEPTchange, ***selectivity, ***Effort_hdistrib,
-//	**mEff, **FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale, ***CAPchange,
-//	**CatchSum, **gear_conflict, *oldFishEndDay, *scale_effort, *prev_mult,**origEffort_vdistrib,
-//	**FC_case, *DistPeak;
 
 /* External parameters */
 extern FPTYPE H2Otemp, tot_model_area;
@@ -88,10 +85,8 @@ FPTYPE k_proprecfish;
 
 extern FPTYPE k_wetdry, X_CN;
 
-int DISCRD_changes, Q_changes, POP_changes, tsCatchwarned, tsDiscardwarned, first_data_done,
-	Effort_max_num_changes, MPA_max_num_changes, SEL_max_num_changes, POP_max_num_changes,
-	P_max_num_changes, DISCRD_max_num_changes, Q_max_num_changes, SWEPT_max_num_changes,
-	mFC_max_num_changes, mFC_changes, CAP_max_num_changes, max_co_sp, TAC_changes, TAC_max_num_changes;
+int tsCatchwarned, tsDiscardwarned, first_data_done, POP_max_num_changes,
+	max_co_sp;
 
 /**************************************************************************
   Function prototypes
@@ -130,7 +125,7 @@ void getCatchIndex(MSEBoxModel *bm);
 void InitialiseFCArrays(MSEBoxModel *bm);
 void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp);
 void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);
-void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp);
+void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp);
 
 
 /* Index routines */
