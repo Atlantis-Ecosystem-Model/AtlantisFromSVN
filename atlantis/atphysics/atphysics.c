@@ -28,6 +28,11 @@
 
 					24/4/2005 EA Fulton
 					Added constrain_wc
+
+
+					28-10-2009 Bec Gorton
+					Added code to close the salinity and temperature files a final time. This
+					will also free up the array of file names.
 *********************************************************************/
 
 #include <stdio.h>
@@ -72,9 +77,9 @@ void freePhysics(MSEBoxModel *bm)
     /* Close the hydro file */
     closeHydroFinal(bm);
     /* Close the temperature file */
-    close_tempsalt(bm, 0);
+    closeTempSaltFinal(bm, 0);
     /* Close the salinity file */
-    close_tempsalt(bm, 1);
+    closeTempSaltFinal(bm, 1);
 
     d_free1d(bm->hc);
     d_free1d(bm->hx);
