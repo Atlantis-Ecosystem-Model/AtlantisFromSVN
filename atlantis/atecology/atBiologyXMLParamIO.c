@@ -36,6 +36,9 @@ See Jira task around this for more information.
 
 10-06-2009 Bec Gorton
 Added the SEAGRASS invertebrate type.
+
+28-10-2009 Bec Gorton
+Change many of the attribute_groups to attribute_sub_groups.
  *********************************************************************/
 
 /*  Open library routines */
@@ -168,7 +171,7 @@ void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, xmlNodePtr parent, char *par
 void readSetupValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 	xmlNodePtr attributeGroupNode;
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Setup");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Setup");
 	if (attributeGroupNode == NULL)
 		quit("Setup attribute group not found.\n");
 
@@ -187,7 +190,7 @@ void readFunctionalGroupFlags(MSEBoxModel *bm, xmlNodePtr parent) {
 	int guild;
 	xmlNodePtr attributeGroupNode, attributeNode;
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "FunctionalGroupFlags");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "FunctionalGroupFlags");
 	if (attributeGroupNode == NULL)
 		quit("FunctionalGroupFlags attribute group not found.\n");
 
@@ -224,7 +227,7 @@ void readFunctionalGroupFlags(MSEBoxModel *bm, xmlNodePtr parent) {
 void readPhysicalLimitation(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 	xmlNodePtr attributeGroupNode;
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "PhysicalLimitation");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalLimitation");
 	if (attributeGroupNode == NULL)
 		quit("PhysicalLimitation attribute group not found.\n");
 
@@ -257,12 +260,12 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 	/** Biophysical constants ****************************************************************************************/
 	xmlNodePtr attributeGroupNode, attributeGroup;
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "PhysicalChemical");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalChemical");
 	if (attributeGroupNode == NULL)
 		quit("Chemical_Limitation attribute group not found.\n");
 
 	/* Bioturbation */
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Bioturbation");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Bioturbation");
 	if (attributeGroup == NULL)
 		quit("Bioturbation attribute group not found.\n");
 
@@ -272,7 +275,7 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	K_MAX_TUR = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_MAX_TUR");
 
 	/* Bioirrigation */
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Bioirrigation");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Bioirrigation");
 	if (attributeGroup == NULL)
 		quit("Bioirrigation attribute group not found.\n");
 
@@ -281,7 +284,7 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	K_MIN_IRR = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_MIN_IRR");
 
 	/* Detrital breakdown */
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "DetritusBreakdown");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "DetritusBreakdown");
 	if (attributeGroup == NULL)
 		quit("DetritusBreakdown attribute group not found.\n");
 
@@ -296,7 +299,7 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	FDON_D = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "FDON_D");
 
 	/* Nitrification and denitrification */
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Nitrification_And_Denitrification");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Nitrification_And_Denitrification");
 	if (attributeGroup == NULL)
 		quit("Nitrification_And_Denitrification attribute group not found.\n");
 
@@ -312,7 +315,7 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	p_NH_anad = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "p_NH_anad");
 
 	/* Redfield */
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Redfield");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Redfield");
 	if (attributeGroup == NULL)
 		quit("Redfield attribute group not found.\n");
 
@@ -326,7 +329,7 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 	/* Light penetration through the water column. Note that the coastal-ocean split
 	 depth is multipled by -1 as depths must be negative and program reads in positives */
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Light_Penetration");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Light_Penetration");
 	if (attributeGroup == NULL)
 		quit("Light_Penetration attribute group not found.\n");
 
@@ -344,7 +347,7 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	K_addepth = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_addepth");
 
 	/* Temperature effects */
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Temperature_Effects");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Temperature_Effects");
 	if (attributeGroup == NULL)
 		quit("Temperature_Effects attribute group not found.\n");
 
@@ -356,7 +359,7 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Tchange_mult", &Tchange_multi, Tchange_max_num);
 
 	/* Salinity effects */
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Salinity_Effects");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Salinity_Effects");
 	if (attributeGroup == NULL)
 		quit("Salinity_Effects attribute group not found.\n");
 
@@ -370,7 +373,7 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	Vchange_max_num = max(Schange_max_num, Tchange_max_num);
 
 	/* Temperature effects */
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Temperature_Effects");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Temperature_Effects");
 	if (attributeGroup == NULL)
 		quit("Temperature_Effects attribute group not found.\n");
 
@@ -384,7 +387,7 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 		quit("Incomplete set of entries for vertTchange_mult (says there are %e entries instead of %e = %d * %d (Vchange_num * wcnz)\n", nset, base, Vchange_max_num, bm->wcnz);
 	}
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Salinity_Effects");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Salinity_Effects");
 	if (attributeGroup == NULL)
 		quit("Salinity_Effects attribute group not found.\n");
 
@@ -401,10 +404,9 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 void readToleranceValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Tolerance");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Tolerance");
 	if (attributeGroupNode == NULL)
 		quit("Tolerance attribute group not found.\n");
-
 
 	/* Tolerances and boundaries */
 	RelTol = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "RelTol");
@@ -416,7 +418,7 @@ void readToleranceValues(MSEBoxModel *bm, xmlNodePtr parent) {
 void readPrimaryProducerValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "PrimaryProduction");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "PrimaryProduction");
 	if (attributeGroupNode == NULL)
 		quit("PrimaryProduction attribute group not found.\n");
 
@@ -435,7 +437,7 @@ void readPrimaryProducerValues(MSEBoxModel *bm, xmlNodePtr parent) {
 void readBacteriaValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Bacteria");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Bacteria");
 	if (attributeGroupNode == NULL)
 		quit("Bacteria attribute group not found.\n");
 
@@ -515,7 +517,7 @@ void readHabitatValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode, attributeGroup;
 
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Habitat");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Habitat");
 	if (attributeGroupNode == NULL)
 		quit("Habitat attribute group not found.\n");
 
@@ -523,7 +525,7 @@ void readHabitatValues(MSEBoxModel *bm, xmlNodePtr parent) {
 
 
 	/* Habitat degradation effects */
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Habitat_Degradation");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Degradation");
 	if (attributeGroup == NULL)
 		quit("Habitat_Degradation attribute group not found.\n");
 
@@ -531,7 +533,7 @@ void readHabitatValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	FLATchange_max_num = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "FLATchange_max_num");
 	SOFTchange_max_num = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "SOFTchange_max_num");
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Habitat_Change_Start");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change_Start");
 	if (attributeGroup == NULL)
 		quit("Habitat_Change_Start attribute group not found.\n");
 
@@ -539,7 +541,7 @@ void readHabitatValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "FLATchange_start", &FLATchange_starti, FLATchange_max_num);
 	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "SOFTchange_start", &SOFTchange_starti, SOFTchange_max_num);
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Habitat_Change_Period");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change_Period");
 	if (attributeGroup == NULL)
 		quit("Habitat_Change_Period attribute group not found.\n");
 
@@ -548,7 +550,7 @@ void readHabitatValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "SOFTchange_period", &SOFTchange_periodi, SOFTchange_max_num);
 
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Habitat_Change_Mult");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change_Mult");
 	if (attributeGroup == NULL)
 		quit("Habitat_Change_Period attribute group not found.\n");
 
@@ -572,7 +574,7 @@ void readSpatialThresholdValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
 
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Spatial_Threshold");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Spatial_Threshold");
 	if (attributeGroupNode == NULL)
 		quit("Spatial_Threshold attribute group not found.\n");
 
@@ -716,7 +718,7 @@ void ReadSesonalDistXML(MSEBoxModel *bm, xmlNodePtr parent) {
 void readMovementValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Movement");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Movement");
 	if (attributeGroupNode == NULL)
 		quit("Movement attribute group not found.\n");
 
@@ -902,7 +904,7 @@ void readMigrationInformation(MSEBoxModel *bm, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
 
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Migration");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Migration");
 	if (attributeGroupNode == NULL)
 		quit("Migration attribute group not found.\n");
 
@@ -933,7 +935,7 @@ void readVertBodyValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
 
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "VertebrateBody");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "VertebrateBody");
 	if (attributeGroupNode == NULL)
 		quit("VertebrateBody attribute group not found.\n");
 
@@ -1418,7 +1420,7 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	if(verbose)
 		printf("Reading the Diet values\n");
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Diet");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Diet");
 	if (attributeGroupNode == NULL)
 		quit("Diet attribute group not found.\n");
 
@@ -1434,7 +1436,7 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	ReadAgeDietAvailXML(bm, attributeGroupNode);
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Catch_Opportunity");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Catch_Opportunity");
 	if (attributeGroup == NULL)
 		quit("Diet/Catch_Opportunity attribute group not found.\n");
 
@@ -1454,7 +1456,7 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Availability of bacteria being cleaned from ingested detritus is done on
 	 a general medium rather than group based level */
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Bacteria_availability");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Bacteria_availability");
 	if (attributeGroup == NULL)
 		quit("Diet/Bacteria_availability attribute group not found.\n");
 
@@ -1481,7 +1483,7 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Detritus handling parameters (transfer rates to sediment by filter feeders,
 	 and reference levels for omnivores supplementing on detritus) */
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Detritus_Handover");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Detritus_Handover");
 	if (attributeGroup == NULL)
 		quit("Diet/Detritus_Handover attribute group not found.\n");
 
@@ -1496,7 +1498,7 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	ReadClearanceRatesXML(bm, attributeGroupNode);
 	ReadInvertebrateClearanceRatesXML(bm, attributeGroupNode);
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Growth_Rates");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Growth_Rates");
 	if (attributeGroup == NULL)
 		quit("Diet/Growth_Rates attribute group not found.\n");
 
@@ -1516,7 +1518,7 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	readSpeciesParamValues(bm, attributeGroupNode, li_b_id);
 
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Assimilation_Efficiency");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Assimilation_Efficiency");
 	if (attributeGroup == NULL)
 		quit("Diet/Assimilation_Efficiency attribute group not found.\n");
 
@@ -1535,7 +1537,6 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 			FunctGroupArray[sp].speciesParams[E4orig_id] = FunctGroupArray[sp].speciesParams[E4_id];
 		}
 	}
-
 }
 
 void readFishRespirationValues(MSEBoxModel *bm, xmlNodePtr parent) {
@@ -1545,7 +1546,7 @@ void readFishRespirationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	if(verbose)
 		printf("Reading the Fish_Respiration values\n");
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Fish_Respiration");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Fish_Respiration");
 	if (attributeGroupNode == NULL)
 		quit("Fish_Respiration attribute group not found.\n");
 
@@ -1631,7 +1632,7 @@ void readMortalityValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	if(verbose)
 		printf("Reading the Mortality values\n");
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Mortality");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Mortality");
 	if (attributeGroupNode == NULL)
 		quit("Mortality attribute group not found.\n");
 
@@ -1647,7 +1648,7 @@ void readMortalityValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	mStarve = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "mStarve") / numsec;
 	Kthreshm = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Kthreshm");
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, attributeGroupNode, "Oxygen_Mortality");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Oxygen_Mortality");
 	if (attributeGroup == NULL)
 		quit("Mortality/Oxygen_Mortality attribute group not found.\n");
 
@@ -1669,7 +1670,7 @@ void readDetritusConversionValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	if(verbose)
 		printf("Reading the Detritus_Conversion values\n");
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Detritus_Conversion");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Detritus_Conversion");
 	if (attributeGroupNode == NULL)
 		quit("Detritus_Conversion attribute group not found.\n");
 
@@ -1881,7 +1882,7 @@ void readRecruitmentValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	if(verbose)
 		printf("Reading the Recruitment values\n");
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Recruitment");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Recruitment");
 	if (attributeGroupNode == NULL)
 		quit("Recruitment attribute group not found.\n");
 
@@ -1929,14 +1930,14 @@ void readStockStructureValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	if(verbose)
 		printf("Reading the Stock_Structure values\n");
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Stock_Structure");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Stock_Structure");
 	if (attributeGroupNode == NULL)
 		quit("Stock_Structure attribute group not found.\n");
-
 
 	ReadVertSpeciesIntegerXML(bm, attributeGroupNode, "StockStructure", bm->stock_struct, bm->nbox, integer_check);
 	ReadVertSpeciesIntegerXML(bm, attributeGroupNode, "VerticalStockStructure", bm->v_stock_struct, bm->wcnz, integer_check);
 
+	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroupNode, integer_check, regids, &regIDi, bm->nbox);
 }
 
 
@@ -1946,7 +1947,7 @@ void readReproductionValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	if(verbose)
 		printf("Reading the Reproduction values\n");
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Reproduction");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Reproduction");
 	if (attributeGroupNode == NULL)
 		quit("Reproduction attribute group not found.\n");
 
@@ -1978,6 +1979,8 @@ void readReproductionValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	bm->recruitRange = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "recruitRange");
 	bm->recruitRangeFlat = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "recruitRangeFlat");
 
+	ref_chl = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "ref_chl");
+
 }
 
 
@@ -1988,7 +1991,7 @@ void readInvadingSpeciesValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	if(verbose)
 		printf("Reading the Invading_Species values\n");
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Invading_Species");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Invading_Species");
 	if (attributeGroupNode == NULL)
 		quit("Invading_Species attribute group not found.\n");
 
@@ -2068,9 +2071,9 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 	readStockStructureValues(bm, inputDoc->children);
 	readReproductionValues(bm, inputDoc->children);
 
-	ref_chl = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, inputDoc->children, no_checking, "ref_chl");
 
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, inputDoc->children, integer_check, regids, &regIDi, bm->nbox);
+
+
 	//output1DArray(bm->logFile, regIDi, bm->nbox, "regids");
 	readInvadingSpeciesValues(bm, inputDoc->children);
 
@@ -2188,7 +2191,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 int readStockParameters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
 	xmlNodePtr attributeGroupNode, parent;
-	inputDoc = xmlReadFile(filename, NULL, 0);
+	inputDoc = xmlReadFile(filename, NULL, XML_PARSE_PEDANTIC);
 
 
 	parent = inputDoc->children;
@@ -2196,7 +2199,7 @@ int readStockParameters(MSEBoxModel *bm, char *filename) {
 	if(verbose)
 		printf("Reading the Recruitment values\n");
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Recruitment");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Recruitment");
 	if (attributeGroupNode == NULL)
 		quit("Recruitment attribute group not found.\n");
 
@@ -2210,7 +2213,7 @@ int readStockParameters(MSEBoxModel *bm, char *filename) {
 	if(verbose)
 		printf("Reading the Diet values\n");
 
-	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, parent, "Diet");
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Diet");
 	if (attributeGroupNode == NULL)
 		quit("Diet attribute group not found.\n");
 
