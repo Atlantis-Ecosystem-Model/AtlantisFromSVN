@@ -59,6 +59,9 @@
  *			24-06-2009 Bec Gorton
  *			Changed the size of the FunctGroupArray to bm->K_tot_num_sp + 1
  *			to allow for DIN.
+ *
+ *			21-10-2009 Bec Gorton
+ *			Added the isTAC parameter so i can get rid of the K_num_fishedTac value.
 
 ***************************************************************************/
 /*  Open library routines */
@@ -143,7 +146,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	FILE *inputFP;
 	int j;
     int debug = FALSE;
-	int numExpectedTokens = 24;
+	int numExpectedTokens = 25;
 	int count = 0;
     int habitatIndex;
     int guild;
@@ -312,6 +315,13 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			FunctGroupArray[i].isImpacted = atoi(varStr);
             if(debug)
                fprintf(llogfp, "FunctGroupArray[%d].isImpacted = %d\n", i, FunctGroupArray[i].isImpacted);
+
+            //isImpacted
+			varStr = strtok ( NULL, seps );
+			FunctGroupArray[i].isTAC = atoi(varStr);
+			  if(debug)
+				 fprintf(llogfp, "FunctGroupArray[%d].isTAC = %d\n", i, FunctGroupArray[i].isTAC);
+
 
 			//invert type
 			varStr = strtok ( NULL, seps );
