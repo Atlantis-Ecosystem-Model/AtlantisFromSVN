@@ -1,3 +1,19 @@
+/**
+ *	\file The C file containing the harvest setup code.
+ *
+ *
+ *
+ *	@author Bec Gorton 28/Nov/2008
+ *
+ *	Revisions:
+ *
+ *
+ *	28-10-2009 Bec Gorton
+ *	Finished rewriting the code to read in the input parameters from the XML file.
+ *
+ *
+ *
+ */
 
 
 /*  Open library routines */
@@ -15,12 +31,11 @@
 #include "atHarvestParamIO.h"
 
 
+
 void setupFisheryPrmStrings(MSEBoxModel *bm);
 
-
-
 void initHarvest(MSEBoxModel *bm, FILE *llogfp){
-	int i,b;
+	int i,b, nf;
 	char convertedXMLFileName[50];
 
 	setupFisheryPrmStrings(bm);
@@ -29,19 +44,17 @@ void initHarvest(MSEBoxModel *bm, FILE *llogfp){
 	if ( !bm->flag_fisheries_on ){
 		return;
 	}
-	printf("bm->fishprmIfname = %s\n",bm->fishprmIfname);
+
 	/* Build the converted filename */
 	sprintf(convertedXMLFileName, "%s", bm->fishprmIfname);
 	*(strstr(convertedXMLFileName, ".prm")) = '\0';
 	strcat(convertedXMLFileName, ".xml");
 
-	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
-
 	/* Convert the input file to XML */
 	convertHarvestToXML(bm, bm->fishprmIfname, convertedXMLFileName);
 
+	/* Do the first pass of the input file */
 	readModelHarvestParameters(bm, convertedXMLFileName);
-
 
 	/* Constant selectivity parameters */
 	for ( i=0; i<bm->K_num_fisheries; i++ )
@@ -69,7 +82,34 @@ void initHarvest(MSEBoxModel *bm, FILE *llogfp){
 	}
 
 
+	for ( nf=0; nf<bm->K_num_fisheries; nf++ ){
+		if (bm->FISHERYprms[nf][flagchangeSEL_id] && !bm->flagchangesel) {
+			warn("As flagchangeSEL > 0 for a fishery then setting general flagchangesel = 1\n");
+			bm->flagchangesel = 1;
+		}
 
+		if (bm->FISHERYprms[nf][flagchangeP_id] && !bm->flagchangep) {
+			warn("As flagchangeP > 0 for a fishery then setting general flagchangep = 1\n");
+			bm->flagchangep = 1;
+		}
+
+		if (bm->FISHERYprms[nf][flagchangeSWEPT_id] && !bm->flagchangeswept) {
+			warn("As flagchangeSWEPT > 0 for a fishery then setting general flagchangeswept = 1\n");
+			bm->flagchangeswept = 1;
+		}
+
+		if (bm->FISHERYprms[nf][flagchangeEFF_id] && !bm->flagchangeeffort) {
+			warn("As flagchangeEFF > 0 for a fishery then setting general flagchangeeffort = 1\n");
+			bm->flagchangeeffort = 1;
+		}
+	}
+
+
+}
+
+void freeHarvest(MSEBoxModel *bm){
+
+	freeHarvestStruct(bm);
 }
 
 
