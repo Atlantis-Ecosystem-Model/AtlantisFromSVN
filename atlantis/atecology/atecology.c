@@ -154,6 +154,9 @@
  10-06-2009 Bec Gorton
  Added the SEAGRASS invertebrate type.
 
+
+28-10-2009 Bec Gorton
+Removed references to K_num_fished_sp and K_num_impacted_sp
  **************************************************************************************
 
  General Notes:
@@ -1047,16 +1050,20 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 
 		/*** Update total catch and discards ***/
 		if (bm->flag_fisheries_on && (it_count == 1)) {
-			for (guild = 0; guild < bm->K_num_impacted_sp; guild++) {
-				bm->totdiscards[guild] = 0;
-				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-					bm->totdiscards[guild] += bm->Discards[bm->current_box][guild][nf];
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if(FunctGroupArray[guild].isImpacted == TRUE){
+					bm->totdiscards[guild] = 0;
+					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+						bm->totdiscards[guild] += bm->Discards[bm->current_box][guild][nf];
+					}
 				}
 			}
-			for (guild = 0; guild < bm->K_num_fished_sp; guild++) {
-				bm->totcatch[guild] = 0;
-				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-					bm->totcatch[guild] += bm->Catch[bm->current_box][guild][nf][bm->current_layer];
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if(FunctGroupArray[guild].isFished == TRUE){
+					bm->totcatch[guild] = 0;
+					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+						bm->totcatch[guild] += bm->Catch[bm->current_box][guild][nf][bm->current_layer];
+					}
 				}
 			}
 			/**
@@ -2817,7 +2824,6 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 						updateCatch(bm, llogfp, fgIndex, 0, maxdeep, totaldeep, nz, initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[0]], smLayerThick,
 								wcLayerThick);
 						break;
-
 					case WC:
 						//do nothing.
 						break;
@@ -3042,8 +3048,8 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 			if (FunctGroupArray[guild].invert_type != LAB_DET && FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type != CARRION) {
 				//TODO: Check with Beth about this - BO values are only updated when it_count ==1 but the diagTol value is 1 so it
 				// should be updated for each adaptive timestep - perhaps a bug in the original code.
-				//if ((FunctGroupArray[guild].diagTol < 2 || (it_count == 1 && FunctGroupArray[guild].diagTol == 2)) && (!(guild == BOguild_id && it_count > 1))) {
-				if ((FunctGroupArray[guild].diagTol < 2 || (it_count == 1 && FunctGroupArray[guild].diagTol == 2))) {
+				if ((FunctGroupArray[guild].diagTol < 2 || (it_count == 1 && FunctGroupArray[guild].diagTol == 2)) && (!(guild == BOguild_id && it_count > 1))) {
+				//if ((FunctGroupArray[guild].diagTol < 2 || (it_count == 1 && FunctGroupArray[guild].diagTol == 2))) {
 
 					bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] = 0;
 
