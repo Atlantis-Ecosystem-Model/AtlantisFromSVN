@@ -17,6 +17,11 @@
 			  29-04-2009 Bec Gorton
 			  Added the economicModule code to the svn repository.
 
+			  28-10-2009 Bec Gorton
+			  Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
+		      size have been resized to K_num_tot_sp.
+
+
 
 ******************************************************************************/
 
@@ -312,15 +317,17 @@ void writeTrades(FILE *fid, MSEBoxModel *bm)
 		fprintf(stderr,"Write gross trades\n");
 
 	/* Write Trades */
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		/* Write time and group */
-		fprintf(fid,"%e %s", bm->dayt, bm->spNAME[sp]);
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			/* Write time and group */
+			fprintf(fid,"%e %s", bm->dayt, bm->spNAME[sp]);
 
-		/* Trades per month */
-		for(month=0; month<12; month++){
-			fprintf(fid," %d", bm->Trades[month][sp]);
+			/* Trades per month */
+			for(month=0; month<12; month++){
+				fprintf(fid," %d", bm->Trades[month][sp]);
+			}
+			fprintf(fid,"\n");
 		}
-		fprintf(fid,"\n");
 	}
 
 	return;
