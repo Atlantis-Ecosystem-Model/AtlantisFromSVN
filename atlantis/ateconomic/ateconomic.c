@@ -16,6 +16,9 @@
 			  14-04-2008 Beth Fulton
 				Moved bm->SUBFLEET_ECONprms weekly reinitialisation into the ns loop
 
+			  28-10-2009 Bec Gorton
+			  Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
+		      size have been resized to K_num_tot_sp.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -73,9 +76,11 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 				bm->SUBFLEET_ECONprms[nf][ns][lasttot_cash_id] = bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id];
 				bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id] = 0;
 			}
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				for(regid=0; regid<bm->K_num_active_reg; regid++){
-					RegCatch[nf][ns][regid][sp] = 0;
+			for(sp=0; sp<bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isFished == TRUE){
+					for(regid=0; regid<bm->K_num_active_reg; regid++){
+						RegCatch[nf][ns][regid][sp] = 0;
+					}
 				}
 			}
 		}
@@ -155,8 +160,10 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->newweek){
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-				for(sp=0; sp<bm->K_num_fished_sp; sp++){
-					bm->QuotaAlloc[nf][ns][sp][boatcatch_id] = 0;
+				for(sp=0; sp<bm->K_num_tot_sp; sp++){
+					if(FunctGroupArray[sp].isFished == TRUE){
+						bm->QuotaAlloc[nf][ns][sp][boatcatch_id] = 0;
+					}
 				}
 				bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] = 0;
 				bm->SUBFLEET_ECONprms[nf][ns][discards_ind_id] = 0;
@@ -166,8 +173,10 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->newmonth && bm->reset_month_val){
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-				for(sp=0; sp<bm->K_num_fished_sp; sp++){
-					bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] = 0;
+				for(sp=0; sp<bm->K_num_tot_sp; sp++){
+					if(FunctGroupArray[sp].isFished == TRUE){
+						bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] = 0;
+					}
 				}
 			}
 		}
