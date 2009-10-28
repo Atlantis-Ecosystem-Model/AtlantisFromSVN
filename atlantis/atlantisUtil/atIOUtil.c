@@ -19,6 +19,9 @@
 
 					14-07-2009 Bec Gorton
 					Fixed a bug in at_buildArrayStruct that was generating a warning.
+
+					28-10-2009 Bec Gorton
+					Removed the readXMLArrayChecked function.
 *********************************************************************/
 
 /*  Open library routines */
@@ -600,17 +603,17 @@ void createTableOutput(MSEBoxModel *bm){
  *	2 = values are [0,1]
  *	3 = values are [0,1] and sum of values is 1.0
  */
-int readXMLArrayChecked(xmlDocPtr doc, int entry_type, char *key, double **p, int *size, int verifsize)
-{
-	char xpath[100];
-
-	sprintf(xpath, "/AtlantisBiology/%s", key);
-
-	// Read the data into a temp array.
-	readXMLArray(doc, xpath, TRUE, p, *size, entry_type);
-
-	return TRUE;
-}
+//int readXMLArrayChecked(xmlDocPtr doc, int entry_type, char *key, double **p, int *size, int verifsize)
+//{
+//	char xpath[100];
+//
+//	sprintf(xpath, "/AtlantisBiology/%s", key);
+//
+//	// Read the data into a temp array.
+//	readXMLArray(doc, xpath, TRUE, p, *size, entry_type);
+//
+//	return TRUE;
+//}
 
 
 /**
