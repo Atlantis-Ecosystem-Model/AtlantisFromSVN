@@ -11,6 +11,10 @@
 	25-06-2009 Bec Gorton
 	Split the management module into management, harvest and management implementation.
 
+	28-10-2009 Bec Gorton
+	Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
+	size have been resized to K_num_tot_sp.
+	Also changed references to the arrays that have been moved into one of the modules.
 
 ******************************************************************************************/
 
@@ -64,44 +68,48 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp){
 	Report_Fisheries_Stats(bm, llogfp);
 
 	/* Report on extra catch and discards and reset for the new year */
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		for(b=0; b<bm->nbox; b++){
-			did_printout = 0;
-			if(bm->FCtsCarryOver[b][tscocatch_id][sp] > 0){
-				did_printout = 1;
-				fprintf(llogfp,"Time: %e, box %d %s had %e t undercatch",
-					bm->dayt, b, bm->spNAME[sp], bm->FCtsCarryOver[b][tscocatch_id][sp] * bm->cell_vol * bm->X_CN * mg_2_tonne);
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isImpacted == TRUE){
+			for(b=0; b<bm->nbox; b++){
+				did_printout = 0;
+				if(bm->FCtsCarryOver[b][tscocatch_id][sp] > 0){
+					did_printout = 1;
+					fprintf(llogfp,"Time: %e, box %d %s had %e t undercatch",
+						bm->dayt, b, bm->spNAME[sp], bm->FCtsCarryOver[b][tscocatch_id][sp] * bm->cell_vol * bm->X_CN * mg_2_tonne);
+				}
+				if(bm->FCtsCarryOver[b][tscodiscard_id][sp] > 0){
+					if(did_printout)
+						fprintf(llogfp," and %e t underdiscard", bm->FCtsCarryOver[b][tscodiscard_id][sp] * bm->cell_vol *  bm->X_CN * mg_2_tonne);
+					else
+						fprintf(llogfp,"Time: %e, box %d %s had %e t underdiscard", bm->dayt, b, bm->spNAME[sp], bm->FCtsCarryOver[b][tscodiscard_id][sp] * bm->cell_vol * bm->dt * bm->X_CN * mg_2_tonne);
+					did_printout = 1;
+				}
+				if(did_printout){
+					fprintf(llogfp,"\n");
+				}
+				bm->FCtsCarryOver[b][tscocatch_id][sp] = 0;
+				bm->FCtsCarryOver[b][tscodiscard_id][sp] = 0;
 			}
-			if(bm->FCtsCarryOver[b][tscodiscard_id][sp] > 0){
-				if(did_printout)
-					fprintf(llogfp," and %e t underdiscard", bm->FCtsCarryOver[b][tscodiscard_id][sp] * bm->cell_vol *  bm->X_CN * mg_2_tonne);
-				else
-					fprintf(llogfp,"Time: %e, box %d %s had %e t underdiscard", bm->dayt, b, bm->spNAME[sp], bm->FCtsCarryOver[b][tscodiscard_id][sp] * bm->cell_vol * bm->dt * bm->X_CN * mg_2_tonne);
-				did_printout = 1;
+			/* Report and reset global totals */
+			if((bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] > 0) || (bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] > 0)){
+				fprintf(llogfp,"Time: %e, %s had %e t undercatch and %e t underdiscard\n",
+					bm->dayt, bm->spNAME[sp], bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] * bm->X_CN * mg_2_tonne, bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] * bm->dt * bm->X_CN * mg_2_tonne);
 			}
-			if(did_printout){
-				fprintf(llogfp,"\n");
-			}
-			bm->FCtsCarryOver[b][tscocatch_id][sp] = 0;
-			bm->FCtsCarryOver[b][tscodiscard_id][sp] = 0;
+			bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] = 0;
+			bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] = 0;
 		}
-		/* Report and reset global totals */
-		if((bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] > 0) || (bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] > 0)){
-			fprintf(llogfp,"Time: %e, %s had %e t undercatch and %e t underdiscard\n",
-				bm->dayt, bm->spNAME[sp], bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] * bm->X_CN * mg_2_tonne, bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] * bm->dt * bm->X_CN * mg_2_tonne);
-		}
-		bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] = 0;
-		bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] = 0;
 	}
 
 	/* Report annual catch statistics */
 	Report_Annual_Fisheries_Stats(bm,llogfp);
 
 	/* Reset annual catch statistics */
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
-		CatchSum[sp][tscocatch_id] = 0;
-		CatchSum[sp][tscodiscard_id] = 0;
-		CatchSum[sp][tsactcatch_id] = 0;
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isImpacted == TRUE){
+			bm->atHarvestModule->CatchSum[sp][tscocatch_id] = 0;
+			bm->atHarvestModule->CatchSum[sp][tscodiscard_id] = 0;
+			bm->atHarvestModule->CatchSum[sp][tsactcatch_id] = 0;
+		}
 	}
 }
 
@@ -116,10 +124,10 @@ void Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
 	int sp = 0;
 
 	/* Report catch statistics for current year to date */
-	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isImpacted == TRUE){
 			fprintf(llogfp,"Time: %e, %s catch %e t discards %e t\n",
-					bm->dayt, bm->spNAME[sp], CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne, CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
+					bm->dayt, bm->spNAME[sp], bm->atHarvestModule->CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne, bm->atHarvestModule->CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
 		}
 	}
 
@@ -141,9 +149,11 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 		if((flagspeffortmodel == alt_cpue_effort) || (flagspeffortmodel == alt_cpue_scale_effort)){
 			/* Get annual CPUE */
 			totcatch = 0;
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				if(bm->FISHERYtarget[nf][sp]){
-					totcatch +=	bm->TotCumCatch[sp][nf];
+			for(sp=0; sp<bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isFished == TRUE){
+					if(bm->FISHERYtarget[nf][sp]){
+						totcatch +=	bm->TotCumCatch[sp][nf];
+					}
 				}
 			}
 
@@ -231,23 +241,27 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Reset catch and cumulative statistics for the year */
-	for(k=0; k<bm->K_num_impacted_sp; k++){
-		for(n=0; n<bm->K_num_fisheries; n++){
-			for(b=0; b<bm->nbox; b++){
-				for(ij=0; ij<bm->wcnz; ij++){
-					bm->Catch[b][k][n][ij] = 0.0;
-					bm->CumCatch[k][n][b][ij] = 0.0;
+	for(k=0; k<bm->K_num_tot_sp; k++){
+		if(FunctGroupArray[k].isImpacted == TRUE){
+			for(n=0; n<bm->K_num_fisheries; n++){
+				for(b=0; b<bm->nbox; b++){
+					for(ij=0; ij<bm->wcnz; ij++){
+						bm->Catch[b][k][n][ij] = 0.0;
+						bm->CumCatch[k][n][b][ij] = 0.0;
+					}
 				}
 			}
 		}
 	}
 
-	for(k=0; k<bm->K_num_fishedtac_sp; k++){
-		for(n=0; n<bm->K_num_fisheries; n++){
-			bm->TotCumCatch[k][n] = 0.0;
-			bm->TripCatch[k][n] = 0.0;			// Reset here incase economic module not on, but still want the behaviour
+	for(k=0; k<bm->K_num_tot_sp; k++){
+		if(FunctGroupArray[k].isTAC == TRUE){
+			for(n=0; n<bm->K_num_fisheries; n++){
+				bm->TotCumCatch[k][n] = 0.0;
+				bm->TripCatch[k][n] = 0.0;			// Reset here incase economic module not on, but still want the behaviour
+			}
+			bm->TotCumRecCatch[k] = 0.0;
 		}
-		bm->TotCumRecCatch[k] = 0.0;
 	}
 
 	for(k=0; k<bm->K_num_fisheries; k++){
@@ -260,10 +274,12 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-	for(k=0; k<bm->K_num_impacted_sp; k++){
-		for(n=0; n<bm->K_num_fisheries; n++){
-			for(b=0; b<bm->nbox; b++){
-				bm->CumDiscards[k][n][b] = 0;
+	for(k=0; k<bm->K_num_tot_sp; k++){
+		if(FunctGroupArray[k].isImpacted == TRUE){
+			for(n=0; n<bm->K_num_fisheries; n++){
+				for(b=0; b<bm->nbox; b++){
+					bm->CumDiscards[k][n][b] = 0;
+				}
 			}
 		}
 	}
