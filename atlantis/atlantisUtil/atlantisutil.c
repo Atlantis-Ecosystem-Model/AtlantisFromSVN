@@ -84,8 +84,11 @@
 	an additional command line argument - the fishery definition file. Useage now includes:
 		-p fisheries.csv
 
-
+	28-10-2009 Bec Gorton
+	Changed array sizes and references to get rid of the K_num_fished_sp, K_num_impacted_sp
+	and K_num_fishedTac references.
  *********************************************************************/
+
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -135,6 +138,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	FPTYPE startTime = 0, endTime = 0;
 	char tempStr[100];
 	int guild;
+
 
 	logfp = NULL;
 	haltfp = NULL;
@@ -560,18 +564,17 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	printf("Initialise physics\n");
 
 	/* Initialise the physics */
+
+	//TODO: Move this all into one function.
 	bm->HowFar = 0;
 	bm->QofY = 0;
 
 	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-	printf("execTime before initPhysics  = %e\n", execTime);
 
 	if (do_physics) {
 		startTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
 		initPhysics(bm);
 		endTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-
-		printf("initPhysics exec time = %e\n", endTime - startTime);
 
 		/* Set transport arrays for tracer and volume changes to zero */
 		dvol = AllocInit2DArrayDouble(bm->wcnz, bm->nbox, 0.0);
@@ -615,7 +618,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	}
 
-	printf("allocating memort\n");
+	printf("allocating memory\n");
 	/* Initialise remaining BoxModel arrays */
 	AllocateArrayMemory(bm, logfp);
 
@@ -637,7 +640,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 		/* Initialise management model */
 		initManage(bm, logfp);
-
+		//quit("");
 
 		if (bm->need_pops)
 			initPopulations(bm, logfp);
@@ -918,48 +921,6 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 					}
 				}
 			}
-
-//
-//			/* Vertebrate distribution */
-//			for (sp = 0; sp < bm->K_num_vert_sp; sp++) {
-//				for (ij = 0; ij < bm->K_num_cohorts; ij++) {
-//					if (bm->boxes[b].type != BOUNDARY) {
-//
-//						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
-//					} else {
-//						bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
-//					}
-//				}
-//			}
-//
-//			/* Invertebrate distribution - for those groups that are fished */
-//			for (sp = bm->K_num_vert_sp; sp < bm->K_num_impacted_sp; sp++) {
-//
-//				if ((sp == CEPguild_id) || (sp == PWNguild_id) || (sp == ZLguild_id) || (sp == ZGguild_id)) {
-//					for (ij = 0; ij < K_num_invageclass; ij++) {
-//						if (bm->boxes[b].type != BOUNDARY) {
-//							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
-//						} else {
-//							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
-//						}
-//					}
-//					for (ij = K_num_invageclass; ij < bm->K_num_cohorts; ij++) {
-//						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
-//					}
-//				} else {
-//
-//					for (ij = 0; ij < K_num_invageclass; ij++) {
-//						/* Put everything else in bottom of the water column as sediment associated */
-//						if (!k)
-//							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
-//						else
-//							bm->boxes[b].vert_vdistrib[sp][ij][k] = 0.0;
-//					}
-//					for (ij = K_num_invageclass; ij < bm->K_num_cohorts; ij++) {
-//						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
-//					}
-//				}
-//			}
 		}
 	}
 
@@ -1043,8 +1004,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->FCcaught = (double **)d_alloc2d(bm->K_num_cohorts,bm->K_num_tot_sp);
 	bm->FCdiscard = (double **)d_alloc2d(bm->K_num_cohorts,bm->K_num_tot_sp);
 	bm->FCcaughttemp = (double ***)d_alloc3d(bm->K_num_cohorts,bm->K_num_fisheries,bm->K_num_tot_sp);
-	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_impacted_sp,bm->K_num_impacted_sp, 0.0);
-	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_impacted_sp, 2, bm->nbox+1+bm->K_num_stocks_per_sp, 0.0);
+	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
+	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_tot_sp, 2, bm->nbox+1+bm->K_num_stocks_per_sp, 0.0);
 
 	bm->calcMnum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
 	bm->calcMnumPerPred = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
@@ -1052,22 +1013,22 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 	bm->calcNstartPerPred = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 
-	bm->Catch =  AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
-	bm->CatchQueue =  AllocInit4DArrayDouble(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
+	bm->Catch =  AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
+	bm->CatchQueue =  AllocInit4DArrayDouble(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 
-	bm->CumCatch = AllocInit4DArrayDouble(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
-	bm->CumDiscards = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
+	bm->CumCatch = AllocInit4DArrayDouble(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	bm->CumDiscards = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 	bm->CumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
 	bm->CatchTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
 	bm->CatchTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
 	bm->DiscardTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
 	bm->DiscardTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
-	bm->Discards = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
+	bm->Discards = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->Effort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0); // 12 months + one entry for today_effort and one entry for calc_effort
 	bm->estinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	bm->LastCatch = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
+	bm->LastCatch = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	bm->FC_HABITATlike = AllocInit2DArrayInt(bm->K_num_cover_types, bm->K_num_fisheries, 0);
 
@@ -1082,9 +1043,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->totPortContrib = AllocInit2DArrayDouble(2, bm->K_num_fisheries, 0.0);
 
 	// Not initialised.
-	bm->RecCatch = (FPTYPE **) alloc2d(bm->K_num_impacted_sp, bm->nbox);
-	bm->RegionalData = AllocInit3DArrayDouble(2, nreg, bm->K_num_impacted_sp, 1.0);
-	//bm->RegionalData = (FPTYPE ***)alloc3d(2,nreg,bm->K_num_impacted_sp);
+	bm->RecCatch = (FPTYPE **) alloc2d(bm->K_num_tot_sp, bm->nbox);
+	bm->RegionalData = AllocInit3DArrayDouble(2, nreg, bm->K_num_tot_sp, 1.0);
 
 	// The following are used but never set.
 	bm->SizeCatch = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
@@ -1095,7 +1055,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->TempCPUE = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->totcatch = AllocInit1DArrayDouble(bm->K_num_fished_sp, 0.0);
 	bm->totCPUE = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
-	bm->totdiscards = AllocInit1DArrayDouble(bm->K_num_impacted_sp, 0.0);
+	bm->totdiscards = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 	bm->totNewEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
 	bm->TotOldCumEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
 	bm->totOldEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
@@ -1141,7 +1101,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->NAssessNAME = (char **) c_alloc2d(20, K_num_assess_prms);
 	setAssessNameID(bm);
 
-	bm->SPid = AllocInit1DArrayInt(bm->K_num_impacted_sp, 0);
+	bm->SPid = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	bm->SPtoCATid = AllocInit1DArrayInt(bm->K_num_tot_sp, Not_fished_id);
 
 	/* Set-up debugging arrays */
@@ -1404,6 +1364,7 @@ void modelshutdown(MSEBoxModel *bm)
 
 	c_free2d(paramStrings);
     c_free2d(cohortParamStrings);
+    c_free2d(bm->SP_FISHERYprmsName);
 
 	freeBMTracerInfo(bm);
 	freeBMphysInfo(bm);
@@ -1419,6 +1380,7 @@ void modelshutdown(MSEBoxModel *bm)
 	if(do_economics)
 		freeEconomic(bm);
 	freeFishery(bm);
+	freeHarvest(bm);
 	freePhysics(bm);
 
 	/* Free memory allocated for the geometry. */
@@ -1520,8 +1482,8 @@ void modelshutdown(MSEBoxModel *bm)
 	if (bm->flag_fisheries_on) {
 		free2d(bm->MPA);
 		free4d(bm->MPAlist);
-		free3d(bm->MPAendangeredlist);
-		free2d(bm->MPAoverfishedlist);
+		//free3d(bm->MPAendangeredlist);
+		//free2d(bm->MPAoverfishedlist);
 		free3d(bm->POPchange);
 	}
 
@@ -1534,7 +1496,7 @@ void modelshutdown(MSEBoxModel *bm)
 	free2d(bm->PortContrib);
 	free2d(bm->totPortContrib);
     i_free1d(bm->reg_season);
-    free2d(bm->TripCatch);
+   // free2d(bm->TripCatch);
 	free2d(bm->phased_out);
 	free2d(bm->RecCatch);
 	free3d(bm->RegionalData);
@@ -1604,6 +1566,9 @@ void modelshutdown(MSEBoxModel *bm)
 
 	printf("Freeing physiochem property memory\n");
 	freePhysioChemMemory(bm);
+
+	printf("Freeing fishery group memory\n");
+	freeFisheryMemory(bm);
 
 	return;
 
@@ -1853,6 +1818,8 @@ void setupParamStrings(MSEBoxModel *bm)
 	sprintf(bm->SP_FISHERYprmsName[prop_spawn_close_id],"%s","prop_spawn_close_");
 	sprintf(bm->SP_FISHERYprmsName[TAC_id],"%s", "TAC_");
 	sprintf(bm->SP_FISHERYprmsName[FC_case_id],"%s", "FC_case");
+	sprintf(bm->SP_FISHERYprmsName[avail_id],"%s", "avail_");
+
 
 
 
