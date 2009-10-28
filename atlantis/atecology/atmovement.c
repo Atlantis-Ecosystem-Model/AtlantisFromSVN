@@ -1832,12 +1832,6 @@ void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 
 				sp_geo_move = FunctGroupArray[fgIndex].sp_geo_move;
 
-//				if(sp_geo_move == FALSE)
-//					spcat = bm->K_num_impacted_sp;
-//				else
-//					spcat = bm->SPtoCATid[sp];
-
-
 				if((sp_ddepend_move > sedentary_move) && (sp_ddepend_move != no_move))
 					quit("No density- or forage- dependent movement for invertebrates yet, set ddepend_move flag to 0 or 1 for %s or set to 4 for no geographic movement\n", FunctGroupArray[sp].groupCode);
 
