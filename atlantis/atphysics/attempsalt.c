@@ -25,6 +25,9 @@
 					a single temperature and salinity file to be specified in the forcing input file.
 					This will require changes to all model run files - documentation will be on the wiki for users.
 
+					28-10-2009 Bec Gorton
+					Added the close_tempSaltFinal - this will free up the arrays
+					allocated to store the file names and then close any open files.
 *********************************************************************/
 
 #include <stdio.h>
@@ -244,7 +247,7 @@ void get_salt(MSEBoxModel *bm)
 
     /* Have we finished this salinity file? */
     if( sstepnum >= bm->tsinput.snstep ) {
-	/* Yes - close it and open the next one */
+    	/* Yes - close it and open the next one */
 		close_tempsalt(bm,1);
 		bm->tsinput.curSaltFile = (bm->tsinput.curSaltFile+1)%bm->tsinput.nsaltFiles;
 		open_tempsalt(bm,0,bm->tsinput.saltfname[bm->tsinput.curSaltFile]);
@@ -522,6 +525,23 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names)
 
     /* Reset netCDF error handling */
     ncopts = NC_VERBOSE | NC_FATAL;
+}
+
+/**
+ * This function is called at the end of the model run to close the hydro files and
+ * free the bm->hd.fname array.
+ *
+ */
+void closeTempSaltFinal(MSEBoxModel *bm, int index)
+{
+	if(!index && bm->use_tempfiles){
+		c_free2d(bm->tsinput.tempfname);
+	}
+	else if(bm->use_saltfiles){
+		c_free2d(bm->tsinput.saltfname);
+	}
+	close_tempsalt(bm, index);
+
 }
 
 /* Routine to close an already open hydrodynamic input file */
