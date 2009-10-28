@@ -170,7 +170,10 @@
 					20-07-2009 Bec Gorton
 					Added support for the user to provide more than one temperature and salinity input file.
 
-
+					28-10-2009 Bec Gorton
+					Added new species params that have been created. These were values that were stored in seperate arrays
+					but could easily be moved into the speciesParam array.
+					Also change the fishing params to be an enum instead of a set of #define values.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -181,6 +184,7 @@
 #include <atAssessModule.h>
 #include <atPhysicsModule.h>
 #include <atManageModule.h>
+#include <atImplementationModule.h>
 #include <atHarvestModule.h>
 #include <atecologyModule.h>
 #include <atEconomicModule.h>
@@ -198,6 +202,7 @@
 #define MAX_GROUPCODE_LENGTH 50 /* The max length of the group code to be read in from the functional group input file */
 #define MAX_FISHERYCODE_LENGTH 50 /* The max length of the group code to be read in from the functional group input file */
 #define MAX_XML_COMMENT_LENGTH 20000
+#define STRLEN 2000
 
 /** This allows for setting at compilation */
 #ifndef SMALL_LOG_FILE_SIZE
@@ -1850,92 +1855,182 @@ Parameter IDS for parameter arrays
 #define phase_out_id 41					/* Day of run when TAC should be phased out completely */
 #define phase_start_id 42				/* Day of run when TAC phase out begins */
 #define FC_case_id 43
-#define tot_sp_specif_fishing_prms 44
+#define avail_id 44
+#define tot_sp_specif_fishing_prms 45
 
 /* id numbers for fisheries parameters */
-#define fisheriesactive_id 0
-#define flagchangeSEL_id 1
-#define SEL_num_changes_id 2
-#define sel_b_id 3
-#define sel_lsm_id 4
-#define sel_normlsm_id 5
-#define sel_normsigma_id 6
-#define sel_lognormlsm_id 7
-#define sel_lognormsigma_id 8
-#define sel_gammalsm_id 9
-#define sel_gammasigma_id 10
-#define flagmanage_id 11
-#define flagchangeP_id 12
-#define P_num_changes_id 13
-#define flageffortmodel_id 14
-#define max_num_sp_id 15
-#define flagchangeEFF_id 16
-#define EFF_num_changes_id 17
-#define flagseasonal_id 18
-#define mEff_max_id 19
-#define mEff_a_id 20
-#define flagmpa_id 21
-#define max_mpa_sequence_id 22
-#define infringe_id 23
-#define FC_restrict_id 24
-#define FC_period_id 25
-#define FC_period2_id 26
-#define FC_restrict_endangered_id 27
-#define FC_endanger_period_id 28
-#define TACchange_id 29
-#define flagchangeseason_id 30
-#define seasonopen_id 31
-#define seasonclose_id 32
-#define selcurve_id 33
-#define mFCscale_id 34
-#define flagchangeSWEPT_id 35
-#define SWEPT_num_changes_id 36
-#define swept_area_id 37
-#define mEff_offset_id 38
-#define mEff_thresh_id 39
 
-#define mEff_thresh_top_id 40
-#define mEff_shift_id 41
-#define mEff_testfish_id 42
-#define flagdropEFF_id 43
-#define fisheriesflagactive_id 44
-#define sel_bilsm1_id 45
-#define sel_bilsm2_id 46
-#define sel_bisigma_id 47
-#define flagdempelfishery_id 48
-#define nvessel_id 49
-#define flagconflict_id 50
-#define nsubfleets_id 51
-#define nlicence_id 52
-#define relconflict_id 53
-#define conflict_contrib_id 54
-#define maxsaleprice_id 55
-#define EffortLevel_id 56
-#define CPUE_effort_scale_id 57
-#define CPUE_effort_thresh_id 58
-#define flagcap_id 59
-#define flagchangeCAP_id 60
-#define CAP_num_changes_id 61
-#define cap_id 62
-#define ntargets_id 63
-#define reset_id 64
-#define closenotice_id 65
-#define maxFCdepth_id 66
-#define flagexplore_id 67
-#define flagrecfish_id 68
-#define flagMultiSpEffort_id 69
-#define landallTAC_sp_id 70
-#define buybackdate_id 71
-#define flagTACpartipcate_id 72
-#define flaguse_preveffort_id 73
-#define visitcouncil_id 74
-#define mpadepth_id 75
-#define depthoption_id 76
-#define fisheries_need_port_id 77
-#define tStart_id 78
-#define tEnd_id 79
+typedef enum{
+	fisheriesactive_id,
+	flagchangeSEL_id,
+	SEL_num_changes_id,
+	sel_b_id,
+	sel_lsm_id,
+	sel_normlsm_id,
+	sel_normsigma_id,
+	sel_lognormlsm_id,
+	sel_lognormsigma_id,
+	sel_gammalsm_id,
+	sel_gammasigma_id,
+	flagmanage_id,
+	flagchangeP_id,
+	P_num_changes_id,
+	flageffortmodel_id,
+	max_num_sp_id,
+	flagchangeEFF_id,
+	EFF_num_changes_id,
+	flagseasonal_id,
+	mEff_max_id,
+	mEff_a_id,
+	flagmpa_id,
+	max_mpa_sequence_id,
+	infringe_id,
+	FC_restrict_id,
+	FC_period_id,
+	FC_period2_id,
+	FC_restrict_endangered_id,
+	FC_endanger_period_id,
+	TACchange_id,
+	flagchangeseason_id,
+	seasonopen_id,
+	seasonclose_id,
+	selcurve_id,
+	mFCscale_id,
+	flagchangeSWEPT_id,
+	SWEPT_num_changes_id,
+	swept_area_id,
+	mEff_offset_id,
+	mEff_thresh_id,
+	mEff_thresh_top_id,
+	mEff_shift_id,
+	mEff_testfish_id,
+	flagdropEFF_id,
+	fisheriesflagactive_id,
+	sel_bilsm1_id,
+	sel_bilsm2_id,
+	sel_bisigma_id,
+	flagdempelfishery_id,
+	nvessel_id,
+	flagconflict_id,
+	nsubfleets_id,
+	nlicence_id,
+	relconflict_id,
+	conflict_contrib_id,
+	maxsaleprice_id,
+	EffortLevel_id,
+	CPUE_effort_scale_id,
+	CPUE_effort_thresh_id,
+	flagcap_id,
+	flagchangeCAP_id,
+	CAP_num_changes_id,
+	cap_id,
+	ntargets_id,
+	reset_id,
+	closenotice_id,
+	maxFCdepth_id,
+	flagexplore_id,
+	flagrecfish_id,
+	flagMultiSpEffort_id,
+	landallTAC_sp_id,
+	buybackdate_id,
+	flagTACpartipcate_id,
+	flaguse_preveffort_id,
+	visitcouncil_id,
+	mpadepth_id,
+	depthoption_id,
+	fisheries_need_port_id,
+	tStart_id,
+	tEnd_id,
+	q_lsm_id,
+	q_sigma_id,
+	assess_selcurve_id, /* Need to talk to beth about why this is different to the harvest values */
 
-#define tot_fisheries_prms 80
+	tot_fisheries_prms	/* The total number of values should always be last */
+} FISHERY_PARAMS;
+
+//#define fisheriesactive_id 0
+//#define flagchangeSEL_id 1
+//#define SEL_num_changes_id 2
+//#define sel_b_id 3
+//#define sel_lsm_id 4
+//#define sel_normlsm_id 5
+//#define sel_normsigma_id 6
+//#define sel_lognormlsm_id 7
+//#define sel_lognormsigma_id 8
+//#define sel_gammalsm_id 9
+//#define sel_gammasigma_id 10
+//#define flagmanage_id 11
+//#define flagchangeP_id 12
+//#define P_num_changes_id 13
+//#define flageffortmodel_id 14
+//#define max_num_sp_id 15
+//#define flagchangeEFF_id 16
+//#define EFF_num_changes_id 17
+//#define flagseasonal_id 18
+//#define mEff_max_id 19
+//#define mEff_a_id 20
+//#define flagmpa_id 21
+//#define max_mpa_sequence_id 22
+//#define infringe_id 23
+//#define FC_restrict_id 24
+//#define FC_period_id 25
+//#define FC_period2_id 26
+//#define FC_restrict_endangered_id 27
+//#define FC_endanger_period_id 28
+//#define TACchange_id 29
+//#define flagchangeseason_id 30
+//#define seasonopen_id 31
+//#define seasonclose_id 32
+//#define selcurve_id 33
+//#define mFCscale_id 34
+//#define flagchangeSWEPT_id 35
+//#define SWEPT_num_changes_id 36
+//#define swept_area_id 37
+//#define mEff_offset_id 38
+//#define mEff_thresh_id 39
+//
+//#define mEff_thresh_top_id 40
+//#define mEff_shift_id 41
+//#define mEff_testfish_id 42
+//#define flagdropEFF_id 43
+//#define fisheriesflagactive_id 44
+//#define sel_bilsm1_id 45
+//#define sel_bilsm2_id 46
+//#define sel_bisigma_id 47
+//#define flagdempelfishery_id 48
+//#define nvessel_id 49
+//#define flagconflict_id 50
+//#define nsubfleets_id 51
+//#define nlicence_id 52
+//#define relconflict_id 53
+//#define conflict_contrib_id 54
+//#define maxsaleprice_id 55
+//#define EffortLevel_id 56
+//#define CPUE_effort_scale_id 57
+//#define CPUE_effort_thresh_id 58
+//#define flagcap_id 59
+//#define flagchangeCAP_id 60
+//#define CAP_num_changes_id 61
+//#define cap_id 62
+//#define ntargets_id 63
+//#define reset_id 64
+//#define closenotice_id 65
+//#define maxFCdepth_id 66
+//#define flagexplore_id 67
+//#define flagrecfish_id 68
+//#define flagMultiSpEffort_id 69
+//#define landallTAC_sp_id 70
+//#define buybackdate_id 71
+//#define flagTACpartipcate_id 72
+//#define flaguse_preveffort_id 73
+//#define visitcouncil_id 74
+//#define mpadepth_id 75
+//#define depthoption_id 76
+//#define fisheries_need_port_id 77
+//#define tStart_id 78
+//#define tEnd_id 79
+
+//#define tot_fisheries_prms 80
 
 /* IDs identifying whether weighting is simple or compound */
 #define simple_id 0
@@ -2281,7 +2376,7 @@ discards_id
 #define K_num_effort_entries 15
 
 /******* Ecological parameter IDs *******/
-#define tot_prms 155 // total params
+#define tot_prms 163 // total params
 #define cohortDepParams 11
 
 /* id numbers for parameters, groups and properties */
@@ -2341,7 +2436,8 @@ typedef enum {
  li_a_id ,
  li_b_id ,
  flagfish_id ,
- access_thru_wc_id ,
+ access_thru_wc_id ,   /* Access identifier - whether a species can be accessed throughout	the water column
+    	regardless of respective vertical distributions (1=yes, 0=no) */
  assess_flag_id ,
  assess_bootstrap_id ,
  assess_nat_mort_id ,
@@ -2380,7 +2476,7 @@ typedef enum {
  stockstruct_type_id ,
  hstockstruct_id ,
  vstockstruct_id ,
- basket_size_id ,
+ basket_size_id ,	/* Basket quotas - FIX these may need to be SP_FISHERYprms not SP_prms */
  envforce_id ,
  feed_while_spawn_id ,
  spawn_period_id ,
@@ -2390,13 +2486,13 @@ typedef enum {
  firstrecday_id ,
  flagrecpeak_id ,
  flagimpose_id ,
- basketSP_id ,
- tier_id ,
+ basketSP_id ,	/* Flag to indicate whether a basket quota member */
+ tier_id ,		/* Harvest management assessment tire */
  coType_id ,
  isbiogenhab_id ,
  Age50pcntV_id ,
  Age95pcntV_id ,
- regionalSP_id ,
+ regionalSP_id ,	/* Flag to indicate whether a regional quota member */
  co_sp_id ,
  co_sp2_id ,
  calcupdate_date_id ,
@@ -2441,7 +2537,18 @@ typedef enum {
  mindepth_id,
  maxdepth_id,
  homerangerad_id,
- rangeoverlap_id
+ rangeoverlap_id,
+ sp_concern_id,	/* Identification of species of concern */
+ /* Assessment params */
+ samplesize_id,
+ allometic_li_a_id,
+ allometic_li_b_id,
+ allometic_bin_size_id,
+ allometic_bin_start_id,
+ max_length_id,
+ r_max_id,
+ avg_inv_size_id
+
 } SPECIES_PARAMS;
 
 
@@ -3828,6 +3935,9 @@ typedef struct
 	/* Harvest Information */
 	atHarvestStructure *atHarvestModule; /* The harvest structure */
 
+	/* The management implementation module */
+	atImplementationStructure *atImplementationModule;/* The management implementation module */
+
 	/** Fisheries and management model information **/
 	atManageStructure *atManageModule; /* The management structure */
 	FPTYPE invert_incidmort; /* Proportion of discarded iverts that survive */
@@ -3839,7 +3949,7 @@ typedef struct
 	int K_num_subfleet;		/* Maximum number of subfleets (vessel types) in the model */
 	int K_num_impacted_sp;  /* Maximum number of groups impacted by fishing directly or indirectly */
 	int	K_num_fished_sp;    /* Maximum number of groups directly impacted by fisheries */
-	int	K_num_fishedtac_sp; /* Maximum number of groups under a TAC in the model */
+	//int	K_num_fishedtac_sp; /* Maximum number of groups under a TAC in the model */
 	int K_max_num_zoning;   /* Maximum number of fisheries zonings in the model */
 	int K_num_basket;       /* Maximum number of groups in a basket or companion quota in the model */
 	int K_num_catchqueue;   /* Length of the catch queue in days for use in running average of
@@ -3968,8 +4078,8 @@ typedef struct
 	FPTYPE ***Effort_hdistrib;          /**< Relative spatial distribution of effort - if read in it is
 										   by quarter, but if calculated by the economics model it is
 										   per month */
-	FPTYPE ***MPAendangeredlist;        /**< List of potential zoning (spatial management) based on
-								           PET species needs */
+//	FPTYPE ***MPAendangeredlist;        /**< List of potential zoning (spatial management) based on
+//								           PET species needs */
 
 	FPTYPE **MPAoverfishedlist;         /* List of potential zoning (spatial management) based on
 								           overfished species (for US-like system) */
@@ -4418,6 +4528,7 @@ void    initPhysics(MSEBoxModel *bm);
 void 	freePhysics(MSEBoxModel *bm);
 void    closeHydroFinal(MSEBoxModel *bm);
 void    close_tempsalt(MSEBoxModel *bm, int index);
+void 	closeTempSaltFinal(MSEBoxModel *bm, int index);
 void    initPopulations(MSEBoxModel *bm, FILE *llogfp);
 void    setAssessNameID(MSEBoxModel *bm);
 void    setEcolIndxNameID(MSEBoxModel *bm);
