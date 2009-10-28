@@ -4,7 +4,11 @@ lib_LIBRARIES=libatimplementation.a
 
 libatimplementation_adir=$(includedir)/atimplementation
 
-libatimplementation_a_SOURCES = atAnnualImplementation.c atImplementationLib.h atImplementation.h atImplementationSetup.c
+c_sources = atAnnualImplementation.c  atImplementationSetup.c atImplementationModule.c atImplementationParamIO.c 
+	
+h_sources = atImplementationLib.h atImplementation.h atImplementationModule.h
+
+libatimplementation_a_SOURCES = $(c_sources) $(h_sources)
     
 #libimplementation_a_HEADERS= atImplementationLib.h atImplementation.h
 
