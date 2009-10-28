@@ -1339,7 +1339,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 		}
 
 		/* Calculate the plankton value */
-		if (FunctGroupArray[species].invert_type == LG_PHY || FunctGroupArray[species].invert_type == LG_ZOO || FunctGroupArray[species].invert_type == SM_ZOO) {
+		if (FunctGroupArray[species].invert_type == LG_PHY
+				|| FunctGroupArray[species].invert_type == LG_ZOO
+				|| FunctGroupArray[species].invert_type == SM_ZOO) {
 			plankton += bm->atEcologyModule->localTracer[FunctGroupArray[species].totNTracers[0]];
 			//printf("species  = %d\n", species);
 		}
