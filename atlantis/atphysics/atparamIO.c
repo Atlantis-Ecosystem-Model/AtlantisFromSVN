@@ -57,6 +57,8 @@
 					Removed the bm->spSTRNAME array.
 
 
+					28-10-2009 Bec Gorton
+					Removed the code that set the bm->K_num_fishedtac_sp value.
 *********************************************************************/
 
 #include <stdio.h>
@@ -242,11 +244,11 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	if(bm->K_num_fisheries != No_such_fishery_id)
 		quit("The code assumes K_num_fisheries = %d. Please reset the parameters to match this assumption\n", No_such_fishery_id);
 
-	bm->K_num_fishedtac_sp = bm->K_num_fished_sp + K_num_extra_tac;
-	if(bm->K_num_fishedtac_sp < bm->K_num_impacted_sp){
-		bm->K_num_fishedtac_sp = bm->K_num_impacted_sp;
-		warn("Increasing K_num_fishedtac_sp to %d\n", bm->K_num_fishedtac_sp);
-	}
+//	bm->K_num_fishedtac_sp = bm->K_num_fished_sp + K_num_extra_tac;
+//	if(bm->K_num_fishedtac_sp < bm->K_num_impacted_sp){
+//		bm->K_num_fishedtac_sp = bm->K_num_impacted_sp;
+//		warn("Increasing K_num_fishedtac_sp to %d\n", bm->K_num_fishedtac_sp);
+//	}
 
 
 	/* Identify hemisphere model is in */
