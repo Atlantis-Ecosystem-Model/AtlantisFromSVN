@@ -18,6 +18,12 @@
 		Changed the atmpats code to use the standard allocInit functions.
 		Moved the data read code into loops.
 
+	28-10-2009 Bec Gorton
+	Started removing references to K_num_fished_sp and K_num_impacted_sp.
+	Change references to arrays that have been moved into a module structure.
+	Change the input parsing code to use the new XML parsing code.
+	Changed the arrays that are allocated to use the K_num_tot_sp value instead
+	of the K_num_fished_sp or K_num_impacted_sp value.
 
 ************************************************************************************/
 
@@ -34,87 +40,26 @@
 #include "atmanage.h"
 #include "atmanageParamIO.h"
 
-/* Basic MPA list setup *************************************************************/
-void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
+/*
+ * Basic MPA list setup
+ *
+ * Values are loaded with the rest of the management values.
+ *	This function just sets array values.
+ *
+ *
+ */
+void Setup_MPA_Lists(MSEBoxModel *bm,  FILE *llogfp)
 {
-	int fisheryIndex;
-	char str[50];
-
-	int index, speciesIndex, flagF;
 	int nfleets = bm->K_num_fisheries;
 	int ncells = bm->nbox;
-	int nfished = bm->K_num_fished_sp;
-	int fishery_id = 0, flagfcmpa = 0, thisday = 0, b = 0, ij = 0, nyr = 0, nyears = 0, loading_done = 0,
+	int fishery_id = 0, flagfcmpa = 0, thisday = 0, /*b = 0, */ij = 0, nyr = 0, nyears = 0, loading_done = 0,
 		flagmanage = 0, flagtriptrigger = 0;
-
-
-	int speciesList[] = {FPScat_id, FPLcat_id,FPOcat_id,FVDcat_id,FVVcat_id,FVScat_id,FVBcat_id,
-		FVTcat_id, FVOcat_id, FMMcat_id, FMNcat_id, FBPcat_id, FDDcat_id, FDScat_id, FDBcat_id,
-	FDCcat_id, FDOcat_id, FDEcat_id, FDFcat_id, FDMcat_id, FDPcat_id, SHBcat_id, SHDcat_id,
-	SHCcat_id, SHPcat_id,SHRcat_id, SSKcat_id, SBcat_id, SPcat_id, REPcat_id, WDGcat_id, PINcat_id,
-	WHBcat_id, WHTcat_id, WHScat_id, CEPcat_id, BFScat_id, BFDcat_id, BGcat_id, BMScat_id, BMDcat_id,
-	BDcat_id, MAcat_id, BFFcat_id, PWNcat_id, BMLcat_id, ZLcat_id};
 
 	nyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
 
 	/* Allocate and init memory for default MPAs and read-in MPA arrays */
-	bm->MPA = AllocInit2DArrayDouble(nfleets, ncells, 1.0);
-	MPAendangered = AllocInit2DArrayDouble(nfleets, ncells, 1.0);
 	bm->MPAlist = AllocInit4DArrayDouble(nfleets, ncells, 365, nyears, 1.0);
-	bm->MPAendangeredlist = AllocInit3DArrayDouble(nfleets, ncells, 365, 1.0);
-	bm->MPAoverfishedlist = AllocInit2DArrayDouble(nfished, ncells, 1.0);
 	MPAKeyMap = AllocInit1DArrayInt(ncells, -1);
-
-	/* Load simple fisheries specific MPA info */
-	for(fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++)
-	{
-		FPTYPE *values = 0;
-		sprintf(str, "MPA%s", getFisheryName(bm, fisheryIndex));
-		flagF = 0;
-		for(index=0; index<bm->K_num_impacted_sp; index++){
-			flagF += (int)(bm->SP_FISHERYprms[index][fisheryIndex][flagF_id]);
-		}
-		if(flagF > 0)
-			readkeyprm_darray_checked(infile, no_checking, str, &values, &ncells, bm->nbox);
-		else
-			readkeyprm_darray_checked(infile, proportion_check, str, &values, &ncells, bm->nbox);
-
-		printf("str = %s\n", str);
-		for(b=0; b<bm->nbox; b++){
-			/* Zoning for each box per fishery */
-			bm->MPA[b][fisheryIndex] = values[b];
-			if(values[b] > 1.0)
-				warn("MPA value for %s in box %d > 1.0 (this is ok if *fishing the line*, but otherwise may want to reset <= 1.0)\n", getFisheryName(bm, fisheryIndex), b);
-		}
-		free(values);
-	}
-
-	/* Zoning for each box per fishery when	trigger to protect
-		   endangered groups is set off */
-	for(fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++)
-	{
-		FPTYPE *values =0;
-		sprintf(str, "MPAendangered%s", getFisheryName(bm, fisheryIndex));
-		readkeyprm_darray_checked(infile, proportion_check, str, &values, &ncells, bm->nbox);
-		for(b=0; b<bm->nbox; b++){
-			MPAendangered[b][fisheryIndex] = values[b];
-		}
-		free(values);
-	}
-	/* Zoning for each box per fishery when	trip limit trigger to protect
-		qoverfished groups is set off */
-	for(index = 0; index < 47; index++)
-	{
-		FPTYPE *values =0;
-		speciesIndex = speciesList[index];
-		sprintf(str, "MPAoverfished%s", bm->spNAME[speciesIndex]);
-		readkeyprm_darray_checked(infile, proportion_check, str, &values, &ncells, bm->nbox);
-		for(b=0; b<bm->nbox; b++){
-			bm->MPAoverfishedlist[b][speciesIndex] = values[b];
-		}
-		free(values);
-
-	}
 
 	/* Find out if there are rolling MPAs */
 	bm->flagrollingmpa = 0;
@@ -218,17 +163,8 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 			break;
 		}
 
-		/* Set up MPAendangered list - one set only assumed regardless of flagmpa option */
-		for(thisday = 0; thisday<365; thisday++){
-			for(ij=0; ij<bm->nbox; ij++){
-				bm->MPAendangeredlist[thisday][ij][fishery_id] = MPAendangered[ij][fishery_id];
-			}
-		}
 
 	}
-
-	/* Free read-in MPA arrays that are no longer needed */
-	free2d(MPAendangered);
 
 	return;
 }
