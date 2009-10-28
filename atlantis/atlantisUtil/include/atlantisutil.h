@@ -56,6 +56,9 @@
  *
  *	30-06-2009 Bec Gorton
  *	Moved the SpeciesParamStruct structure into this header so it can be used to read in the fishery parameters.
+ *
+ *	28-10-2009 Bec Gorton
+ *	Added the isTAC functional group variable.
  */
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
@@ -150,7 +153,7 @@ void output5DArray(FILE *fp, FPTYPE *****array, int dim1, int dim2, int dim3, in
  *
  * XML IO functions
  */
-int readXMLArrayChecked(xmlDocPtr doc, int entry_type, char *key, double **p, int *size, int verifsize);
+//int readXMLArrayChecked(xmlDocPtr doc, int entry_type, char *key, double **p, int *size, int verifsize);
 
 /*********************************************************************\\**
 \struct
@@ -391,6 +394,7 @@ typedef struct {
     int migrationID;					/**< */
     int isImpacted;						/**< True if the functional group is impacted by fishing.*/
     int isFished;						/**< True if the functional group is fished.*/
+    int isTAC;							/**< True if the functional groups is under a TAC */
     int isProducer;                     /**< True if this functional group produces */
     int isPrey;                         /**< True if this functional group is prey */
     int isCover;                        /**< True if this functional group is a cover species */
@@ -521,6 +525,7 @@ void freePhysioChemMemory(MSEBoxModel *bm);
 
 int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
+void freeFisheryMemory(MSEBoxModel *bm);
 void freeFunctionalGroupMemory(MSEBoxModel *bm);
 void assignTracerArrays(MSEBoxModel *bm);
 
