@@ -382,7 +382,9 @@ void readDietInformationXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 void readDetritusXML(MSEBoxModel *bm,  xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Detritus_Input", "Detritus inputs to each zone", "", "");
+	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Detritus_Input");
+	if (groupingNode == NULL)
+		quit("readDetritusXML: Detritus_Input attribute group not found.\n");
 
 	readZoneXML(bm, groupingNode, "input_DLwc", 0);
 	readZoneXML(bm, groupingNode, "input_DRwc", 1);
@@ -393,23 +395,58 @@ void readDetritusXML(MSEBoxModel *bm,  xmlNodePtr rootnode) {
 
 	readSpeciesParamValues(bm, groupingNode, r_max_id);
 	readSpeciesParamValues(bm, groupingNode, avg_inv_size_id);
-
-
-
-//
-//	createNodeValueNextLine(fp, groupingNode, "input_DLwc", "Water column DL input into each zone.", "", FLOAT);
-//	createNodeValueNextLine(fp, groupingNode, "input_DRwc", "Water colume DR input into each zone.", "", FLOAT);
-//	createNodeValueNextLine(fp, groupingNode, "input_DLsed", "Sediment DL input into each zone.", "", FLOAT);
-//	createNodeValueNextLine(fp, groupingNode, "input_DRsed", "Sediment DR input into each zone.", "", FLOAT);
-//	createNodeValueNextLine(fp, groupingNode, "Discard_Fate", "Proportion of discards flowing to each of the detritus pools", "", FLOAT);
-
-//	readSpeciesParamValues(bm, groupingNode, r_max_id);
-//	readSpeciesParamValues(bm, groupingNode, avg_inv_size_id);
-//
-//	padVertebrateCEPNode(bm, fp, groupingNode, "R_max", "PBR (Potential Biological Removals) parameter for each vertebrate and cephalopods", "", FLOAT);
-//	padInvertebrateNode(bm, fp, groupingNode, "avg_inv_size", "avgerage invertebrate length (mm). Zero values for vertebrates.", "mm", FLOAT);
-
 }
+
+
+
+void readAssessmentParamsXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
+
+	int sp;
+	xmlNodePtr groupingNode;
+	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Assessment_Parameters");
+	if (groupingNode == NULL)
+		quit("readAssessmentParamsXML: Assessment_Parameters attribute group not found.\n");
+
+		/* Assessment parameters */
+	bm->Assess_Tol = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "Assess_Tol");
+	bm->Assess_Btol = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "Assess_Btol");
+	bm->Assess_Max_Int = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "Assess_Max_Int");
+
+	/* Length of assessment model run out */
+	bm->assessnyr = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "AssessNyr");
+
+
+	readSpeciesParamValues(bm, groupingNode, assess_flag_id);
+
+	/* Now check these values and change if required */
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+
+		switch(FunctGroupArray[sp].groupType)
+		{
+			case AGE_STRUCTURED_BIOMASS:	/* intentional fall though */
+			case BIOMASS:
+				/* So far only doing estimates for vertebrate species */
+				if(FunctGroupArray[sp].speciesParams[assess_flag_id] == TRUE)
+					warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", bm->spNAME[sp]);
+
+				FunctGroupArray[sp].speciesParams[assess_flag_id] = 0.0;
+				break;
+
+			case AGE_STRUCTURED:
+				/* Do nothing */
+				break;
+
+		}
+	}
+
+
+	readSpeciesParamValues(bm, groupingNode, assess_bootstrap_id);
+	readSpeciesParamValues(bm, groupingNode, assess_nat_mort_id);
+	readSpeciesParamValues(bm, groupingNode, flag_prod_model_id);
+	readSpeciesParamValues(bm, groupingNode, top_pcnt_id);
+	readSpeciesParamValues(bm, groupingNode, bot_pcnt_id);
+}
+
 
 
 /**************************************************************************//**
@@ -462,8 +499,9 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 
 	/* detritus inputs and flows */
 	printf("Create assessment detritus flow vectors\n");
-	detrit_import = (FPTYPE **) alloc2d(bm->nfzones, bm->K_num_detritus);
-	DiscardFate = (FPTYPE *) alloc1d(bm->K_num_detritus);
+
+	detrit_import = (FPTYPE **) alloc2d(bm->nfzones, bm->K_num_detritus * 2);
+	DiscardFate = (FPTYPE *) alloc1d(bm->K_num_detritus * 2);
 
 	/* PBR parameters */
 	printf("Create assessment PBR parameter vector\n");
@@ -487,6 +525,7 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	readAssessFishingSelectivityXML(bm, inputDoc->children);
 	readDietInformationXML(bm, inputDoc->children);
 	readDetritusXML(bm, inputDoc->children);
+	readAssessmentParamsXML(bm, inputDoc->children);
 
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */
