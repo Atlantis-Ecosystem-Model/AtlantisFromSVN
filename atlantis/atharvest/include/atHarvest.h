@@ -3,14 +3,36 @@
  *   Author: Beth Fulton
  *   CSIRO Marine Laboratories,  2004
  *
- *   Revisions: 8/8/2004 Created from the semanage.h file
+ *   Revisions:
  *
- *				16/8/2004 Cut back to include only those integers and FPTYPEs actually
- *                 used in atharvest.c
+ *   8/8/2004 Created from the semanage.h file
+ *
+ *	16/8/2004 Cut back to include only those integers and FPTYPEs actually used in atharvest.c
  *
  *
- *              22-04-2009 Bec Gorton
- *              Removed the sec_in_tsz variable.
+ * 	22-04-2009 Bec Gorton
+ *  Removed the sec_in_tsz variable.
+ *
+ *  28-10-2009 Bec Gorton
+ *  Moved the following arrays into the atHarvestModule.
+ *  	FFCDR
+ *		checkedbox
+ *		Qchange
+ *		DISCRDchange
+ *		mFCchange
+ *		SELchange
+ *		Pchange
+ *		SWEPTchange
+ *
+ *	Moved the following arrays into the atImplementationModule
+ *		CatchSum
+ *
+ *	Moved the following arrays into the atManageModule:
+ *		EFFORTchange
+ *		CAPchange
+ *		origEffort_vdistrib
+ *
+ *
  */
 
 
@@ -20,17 +42,16 @@
 #include <atlantisutil.h>
 #include <atHarvestLib.h>
 #include <atecologylib.h>
+#include <atManageLib.h>
 
 /***********************************************************************************
 Modelling variables for control of processes within the model
 */
 
-extern int **catchind, **BoxKeyMap, *MPAKeyMap, *checkedbox;
+extern int **catchind, **BoxKeyMap, *MPAKeyMap;
 
-extern FPTYPE ***FFCDR, ***p_fishi, ***Effort_vdistrib, **CatchSum, ****TACchange,
-	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
-	***EFFORTchange, ***Pchange, ***MPAchange, ***SWEPTchange, **FC_hdistrib, **effort_scale,
-	/****selectivity, */ ***Effort_hdistrib,***CAPchange,**origEffort_vdistrib;
+extern FPTYPE ***p_fishi, ***Effort_vdistrib, ****p_fish_origi, ***MPAchange, **FC_hdistrib, **effort_scale,
+	***Effort_hdistrib;
 
 extern FPTYPE H2Otemp, tot_model_area;
 extern  FPTYPE   wcLayerThick, smLayerThick;
@@ -83,3 +104,4 @@ extern int
 
 void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp);
 void allocateHarvestStruct(MSEBoxModel *bm);
+void freeHarvestStruct(MSEBoxModel *bm);
