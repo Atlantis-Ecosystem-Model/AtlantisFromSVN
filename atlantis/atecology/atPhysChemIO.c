@@ -32,7 +32,6 @@ void addPhyioChemTracer(MSEBoxModel *bm, FILE *llogfp, int index,
         void (*fp)(MSEBoxModel *bm, FILE *llogfp, int processType, int index))
 {
 	strcpy(PhysioChemArray[index].name, name);
-	//(*tracerArray)[index].index = tracerIndex;
 
 	PhysioChemArray[index].tracerIndex = tracerIndex;
 	PhysioChemArray[index].diagTol = tol;
