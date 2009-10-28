@@ -7,6 +7,9 @@
 	 29-06-2009 Bec Gorton
 	 Created the fisheries input file.
 
+	 28-10-2009 Bec Gorton
+	 Added code to close the fishery input file.
+
 ***************************************************************************/
 /*  Open library routines */
 #include <stdio.h>
@@ -115,9 +118,9 @@ int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	if(debug)
         quit("");
 
+	fclose(inputFP);
 	return TRUE;
 }
-
 /**
  *\brief Free up the FisheryArray memory.
  *
