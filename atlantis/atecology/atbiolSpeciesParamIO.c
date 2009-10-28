@@ -202,8 +202,14 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] = {
 
 
 		{"R_max", r_max_id, no_checking, 1.0 },
-		{"avg_inv_size", max_length_id, no_checking, 1.0 }
+		{"avg_inv_size", avg_inv_size_id, no_checking, 1.0 },
 
+		{"flag_assess", assess_flag_id, integer_check, 1.0 },
+		{"assess_bootstrap", assess_bootstrap_id, no_checking, 1.0 },
+		{"assess_nat_mort", assess_nat_mort_id, no_checking, 1.0 },
+		{"flag_prod_model", flag_prod_model_id, no_checking, 1.0 },
+		{"top_pcnt", top_pcnt_id, no_checking, 1.0 },
+		{"bot_pcnt", bot_pcnt_id, no_checking, 1.0 }
 
 
 		//,
@@ -411,6 +417,9 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 			/* All functional groups */
 		case FDMort_id:
 		case FDG_id:
+		case r_max_id:
+		case avg_inv_size_id:
+
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 					if (strlen(FunctGroupArray[guild].name) > 0)
@@ -683,6 +692,12 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		case basketSP_id:
 		case basket_size_id:
 		case coType_id:
+		case assess_bootstrap_id:
+		case assess_nat_mort_id:
+		case flag_prod_model_id:
+		case top_pcnt_id:
+		case bot_pcnt_id:
+		case assess_flag_id:
 
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].isFished == TRUE){
