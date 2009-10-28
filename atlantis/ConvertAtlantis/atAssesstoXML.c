@@ -1,0 +1,589 @@
+/**
+
+ \file
+ \brief This file contains functions to convert the harvest prm file to the implemention.XML file. Only the management implementation parameters will be pulled
+	 into the new XML file.
+
+ Changes:
+
+
+ */
+/*  Open library routines */
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <stdarg.h>
+#include <math.h>
+#include <ctype.h>
+#include <malloc.h>
+#include <assert.h>
+#include <netcdf.h>
+#include <sjwlib.h>
+#include <atlantisboxmodel.h>
+#include <atlantisutil.h>
+//#include <atAssessLib.h>
+#include "convertXML.h"
+#include <libxml/xmlmemory.h>
+#include <libxml/parser.h>
+#include <libxml/xpath.h>
+
+
+extern int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
+
+
+
+
+void createVertCEPSpeciesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+
+	//char newValueStr[STRLEN];	/* the value string once it has been padded with 0 values for the non impacted groups */
+	int speciesIndex;
+	char	*varstr;
+	char seps[] = " ";
+
+	/* Pad the valueStr*/
+	//padImpactedSpeciesValues(bm, valueStr, newValueStr);
+
+	/* Now find the node for each group and use the appropriate value in the list */
+	for(speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++){
+
+		if(FunctGroupArray[speciesIndex].isVertebrate || FunctGroupArray[speciesIndex].invert_type == CEP){
+			if(speciesIndex == 0)
+				varstr = strtok( valueStr, seps);
+			else
+				varstr = strtok(NULL, seps);
+
+			/* get the species node */
+			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
+		}
+		else{
+			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, "0.0");
+		}
+
+	}
+}
+
+void padInvertebrateNode(MSEBoxModel *bm, FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, int type) {
+	char	seps[] = " ";
+	char	*varstr, *valueStr;
+	int guild;
+	int 	flag = TRUE;
+	xmlNodePtr newNode;
+	char newValueStr[5000] = "";
+
+	newNode = createNodeValueNextLine(infile, cur, valueName, comment, units, type);
+
+	varstr = NULL;
+	/* Get the current value */
+	valueStr = getNodeProperty(newNode, AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE][ATTRIBUTE_VALUE]);
+
+	/* OK for now there should be bm->K_num_fished_sp values */
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isDetritus == FALSE){
+			/* Pull the next token off the list and insert into the new array */
+			if(flag){
+				varstr = strtok( valueStr, seps);
+			}else{
+				varstr = strtok( NULL, seps);
+				strcat(newValueStr, " ");
+			}
+			flag = FALSE;
+
+			strcat(newValueStr, varstr);
+		}else{
+			strcat(newValueStr, " 0");
+		}
+	}
+	setNodeProperty(newNode, AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE][ATTRIBUTE_VALUE], newValueStr);
+
+	sprintf(newValueStr, "%d",  bm->K_num_tot_sp);
+	setNodeProperty(newNode, "ArrayLength", newValueStr);
+}
+
+
+void AssessFlagXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode, node, lookupNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Assess_Run_Params", "Run parameters", "", "");
+
+	createNode(fp, groupingNode, "tassessstart", "Assesment start day", "d", FLOAT, "1");
+	createNode(fp, groupingNode, "tassessinc", "Basic assessment increment - Collect data every x days", "d", FLOAT, "1");
+	createNode(fp, groupingNode, "teatassessinc", "Collect diet information every x number of timesteps", "d", FLOAT, "1");
+
+	createNode(fp, groupingNode, "flaggen", "Whether to generate random numbers (1) or read them in (0)", "", BOOLEAN, "1");
+	createNode(fp, groupingNode, "flagpatchy", "Whether want patchy temporal sampling (1) or monitoring at a regular frequency (0)", "", BOOLEAN, "1");
+	createNode(fp, groupingNode, "flagcont", "Whether want to have within year continuous sampling (1) or vertebrate surveys only annual (0) even if physical properties collected more frequently", "", BOOLEAN, "1");
+	createNode(fp, groupingNode, "flagareacorrect", "hether to average sampling totals over space and time (1) or just number of sampling trips in the year (0) ", "", BOOLEAN, "1");
+
+	createNode(fp, groupingNode, "minfreq", "Minimum frequency of sampling", "d", FLOAT, "1");
+	createNode(fp, groupingNode, "maxfreq", "Maximum frequency of sampling", "d", FLOAT, "1");
+
+	createNode(fp, groupingNode, "flagecosysassess", "Whether assessing ecosystem as well as specific species", "", BOOLEAN, "1");
+	createNode(fp, groupingNode, "flagobsdata", "Whether using on board observers to collect catch information (for size distributions of catch etc)", "", BOOLEAN, "1");
+
+	createNode(fp, groupingNode, "nfzones", "Number of fishing zones", "", INTEGER, "1");
+	createNode(fp, groupingNode, "nsbox_i", "MNumber of sampling boxes (intensive sampling - or only sampling if only one design used)", "", INTEGER, "1");
+	createNode(fp, groupingNode, "nsbox_o", "Number of sampling boxes (less intensive sampling)", "", INTEGER, "1");
+	createNode(fp, groupingNode, "crit_depth", "Depth defining inshore-offshore split", "m", FLOAT, "1");
+
+	createNode(fp, groupingNode, "K_num_tot_assess", "Total number of biological groups in the assessment model (juveniles and adults handled separately for vertebrates)", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_live", "Total number of living groups in the model (flora and fauna)", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_eweinvert", "Total number of invertebrate groups considered in the network calculations", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_charis", "Total number of charismatic groups in the model (birds and mammals)", "", INTEGER, "1");
+
+	createNode(fp, groupingNode, "K_num_sampleage", "Total number of separate age classes sampled per group by the sampling model", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_prod", "Total number of invertebrates production info is collected for (including flora)", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_eat", "Total number of invertebrates consumption info is collected for (including flora)", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_invfished", "Total number of invertebrate groups impacted by fishing (including flora)", "", INTEGER, "1");
+
+	createNode(fp, groupingNode, "maxage", "Maximum number of age classes tracked per group in the sampling model's agelengthkey", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_stomaches", "Maximum number of stomaches sampled", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_size", "Maximum number of size classes tracked per group in the sampling model's agelengthkey", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_pelbin", "Number of bins used in the pelagic biomass size spectra analysis", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_sedbin", "Number of bins used in the benthic biomass size spectra analysis", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_abcbin", "Number of bins used in the abundance-biomass curve analysis", "", INTEGER, "1");
+	createNode(fp, groupingNode, "K_num_trophbin", "Number of bins used in the trophic spectra curve analysis", "", INTEGER, "1");
+	createNode(fp, groupingNode, "maxTL", "Maxium number of trophic levels considered in Lindeman network analysis", "", INTEGER, "1");
+
+	createNode(fp, groupingNode, "samplediet", "Flag indicating whether sampled diets are output: 0 = no, 1 = yes", "", INTEGER, "1");
+	createNode(fp, groupingNode, "ageout", "Flag indicating whether sampled age structures are output: 0 = no, 1 = yes", "", INTEGER, "1");
+
+	createNodeValueNextLine(fp, groupingNode, "zones", "Zone each box belongs to", "", INTEGER);
+	createNodeValueNextLine(fp, groupingNode, "sites_intense", "Identity of each of the intensive sampling boxes (or only set if using one design only)", "", INTEGER);
+	createNodeValueNextLine(fp, groupingNode, "sites_other", "Identity of the other sites", "", INTEGER);
+
+	node = createNodeValueNextLine(fp, groupingNode, "InOffshore", "Zone each box belongs to (1=inshore, 0 = offshore)", "", INTEGER);
+	lookupNode = createAtlantisLookupXMLNode(node);
+	createAtlantisLookupValueXML(lookupNode, "0", "Offshore");
+	createAtlantisLookupValueXML(lookupNode, "1", "Inshore");
+}
+
+void ErrorStructureXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Error_Structure", "Flags for setting the error structure used", "", "");
+
+	createNode(fp,groupingNode, "flagphys", "Flag for setting error structure used for physical and processes: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flaginvpbiom", "Flag for setting error structure used for pelagic invertebrate biomass: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flagepibiom", "Flag for setting error structure used for benthic epifauna invertebrate biomass: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flaginfbiom", "Flag for setting error structure used for benthic infauna invertebrate biomass: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flagdetbiom", "Flag for setting error structure used for detritus: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flagfishbiom", "Flag for setting error structure used for detritus: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flagverts", "Flag for setting error structure used for vertebrate info: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flagprod", "Flag for setting error structure used for production: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flageat", "Flag for setting error structure used for consumption: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flagcatch", "Flag for setting error structure used for catch: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flageffort", "Flag for setting error structure used for effort: 0 = uniform, 1 = normal,2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flagdiscrd", "Flag for setting error structure used for discard: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flagcount", "Flag for setting error structure used for bird counts: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flagcurve", "Flag for setting error structure used for selectivity curve estimate: 0 = uniform, 1 = normal, 2 = lognormal, 4 = know correct curve", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flagprms", "Flag for setting error structure used for selectivity curve parameters: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+	createNode(fp,groupingNode, "flagage", "Flag for setting error structure used for aging: 0 = uniform, 1 = normal, 2 = lognormal", "", INTEGER, "1");
+}
+
+void BiasedSampleXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Biased_Sample", "Biased sample mean as percentage of true mean", "", "");
+
+	createNode(fp,groupingNode, "k_avgsalt", "For salinity", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgphys", "For physical properties (light, oxygen)", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgnuts", "For nutrients", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgprocs", "For processes (denitrification, nitrification) and chlorophyll a", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgphytl", "For large phytoplankton", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgphyts", "For small phytoplankton", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgzoops", "For small zooplankton", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgzoopl", "For large zooplankton", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgcep", "For cephalopods", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgpbact", "For pelagic bacteria", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgsbact", "For sediment bacteria", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avginfs", "For small infauna (meiobenthos)", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avginfl", "For large infauna (deposit feeders and infaunal carnivores)", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgepif1", "For epifauna type 1 (filter feeders and grazers)", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgepif2", "For epifauna type 2 (macrozoobenthos)", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgppben", "For benthic primary producers", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgrdet", "For refractory detritus", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgldet", "For labile detritus", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgfish", "For fish and other vertebrate biomass", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgpelpp", "For pelagic primary production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgzoopp", "For zooplankton production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgcepp", "For cephalopod production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgpbactp", "For pelagic bacterial production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgsbactp", "For sediment bacterial production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avginfsp", "For small infauna (meiobenthos) production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avginflp", "For large infauna (deposit feeders and infaunal carnivores) production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgepi1p", "For epifauna type 1(filter feeder) production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgepi2p", "For epifauna type 2 (grazers and macrozoobenthos) production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgbenpp", "For benthic primary production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgzoopeat", "For zooplankton consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgcepeat", "For cephalopod consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgpbacteat", "For pelagic bacterial consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgsbacteat", "For sediment bacterial consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avginfseat", "For small infauna (meiobenthos) consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avginfleat", "For large infauna (deposit feeders and infaunal carnivores) consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgepi1eat", "For epifauna type 1 (filter feeder) consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgepi2eat", "For epifauna type 2 (grazers and macrozoobenthos) consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgweight", "For vertebrate weights", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgprodn", "For vertebrate production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgeat", "For vertebrate consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgdiscrd", "For vertebrate discard rates", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgcatch", "For vertebrate total catch", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgeffort", "For vertebrate total effort", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgtdiscrd", "For vertebrate total discards", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgcount", "For counts", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgcobs", "For numbers observed in the catch", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgcurve", "For selectivity curve used", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgprms", "For parameters of selectivity curves", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_avgage", "For aging", "", INTEGER, "1");
+}
+
+void ErrorVarianceXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Error_Variance", "Error variance (as percentage of mean)", "", "");
+
+	createNode(fp,groupingNode, "k_varsalt", "For salinity", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varphys", "For physical properties (light, oxygen)", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varnuts", "For nutrients", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varprocs", "For processes (denitrification, nitrification) and chlorophyll a", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varphytl", "For large phytoplankton", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varphyts", "For small phytoplankton", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varzoops", "For small zooplankton", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varzoopl", "For large zooplankton", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varcep", "For cephalopods", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varpbact", "For pelagic bacteria", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varsbact", "For sediment bacteria", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varinfs", "For small infauna (meiobenthos)", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varinfl", "For large infauna (deposit feeders and infaunal carnivores)", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varepif1", "For epifauna type 1 (filter feeders and grazers)", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varepif2", "For epifauna type 2 (macrozoobenthos)", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varppben", "For benthic primary producers", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varrdet", "For refractory detritus", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varldet", "For labile detritus", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varfish", "For fish and other vertebrate biomass", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varpelpp", "For pelagic primary production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varzoopp", "For zooplankton production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varcepp", "For cephalopod production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varpbactp", "For pelagic bacterial production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varsbactp", "For sediment bacterial production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varinfsp", "For small infauna (meiobenthos) production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varinflp", "For large infauna (deposit feeders and infaunal carnivores) production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varepi1p", "For epifauna type 1 (filter feeder) production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varepi2p", "For epifauna type 2 (grazers and macrozoobenthos) production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varbenpp", "For benthic primary production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varzoopeat", "For zooplankton consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varcepeat", "For cephalopod consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varpbacteat", "For pelagic bacterial consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varsbacteat", "For sediment bacterial consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varinfseat", "For small infauna (meiobenthos) consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varinfleat", "For large infauna (deposit feeders and infaunal carnivores) consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varepi1eat", "For epifauna type 1 (filter feeder) consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varepi2eat", "For epifauna type 2 (grazers and macrozoobenthos) consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varweight", "For vertebrate weights", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varprodn", "For vertebrate production", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_vareat", "For vertebrate consumption", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_vardiscrd", "For vertebrate discards", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varcatch", "For vertebrate total catch", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_vareffort", "For vertebrate total effort", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_vartdiscrd", "For vertebrate total discards", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varcount", "For counts", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varcobs", "For numbers observed in the catch", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varcurve", "For selectivity curve used", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varprms", "For parameters of selectivity curves", "", INTEGER, "1");
+	createNode(fp,groupingNode, "k_varage", "For aging", "", INTEGER, "1");
+}
+
+void VertParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Size_Parameters", "", "", "");
+
+	parseFile(
+		bm, fp,	groupingNode,
+		"SampleSize",
+		"samplesize",
+		"Sample sizes for catch sub-samplings",	"",
+		INTEGER, bm->K_num_tot_sp,
+		InitVertSpeciesZeroValuesXML,
+		createVertebrateSpeciesParam);
+	parseFile(
+		bm, fp,	groupingNode,
+		"Allometic_Coefficient",
+		"li_a",
+		"Coefficient of allometic length-weight relation",	"",
+		FLOAT, bm->K_num_tot_sp,
+		InitVertSpeciesZeroValuesXML,
+		createVertebrateSpeciesParam);
+	parseFile(
+		bm, fp,	groupingNode,
+		"Allometic_Exponent",
+		"li_b",
+		"Exponent in allometic length-weight relation",	"",
+		FLOAT, bm->K_num_tot_sp,
+		InitVertSpeciesZeroValuesXML,
+		createVertebrateSpeciesParam);
+
+	parseFile(
+		bm, fp,	groupingNode,
+		"Allometic_Bin_Size",
+		"li_bin",
+		"Size (cm) of the size (length) bins",	"cm",
+		FLOAT, bm->K_num_tot_sp,
+		InitVertSpeciesZeroValuesXML,
+		createVertebrateSpeciesParam);
+
+	parseFile(
+		bm, fp,	groupingNode,
+		"Allometic_Bin_Start",
+		"li_start",
+		"Size (cm) of smallest size bin",	"cm",
+		FLOAT, bm->K_num_tot_sp,
+		InitVertSpeciesZeroValuesXML,
+		createVertebrateSpeciesParam);
+
+	parseFile(
+		bm, fp,	groupingNode,
+		"Max_Length",
+		"li_max",
+		"Maximum length of each harvested group (cm) - vertebrates and invertebrates",	"cm",
+		FLOAT, 1,
+		createImpactedSpeciesXMLNodes,
+		createImpactedSpeciesParam);
+}
+
+
+void assessFishingSelectivityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode, node, lookupNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Selectivity", "Fishing selectivity information for each fishery", "", "");
+
+
+	parseFile(
+			bm,
+			fp,
+			groupingNode,
+			"Population_Half_Length",
+			"q_lsm",
+			"Length half the population is selected",
+			"",
+			FLOAT, 1,
+			createFisheryXMLNodes,
+			createFisheriesParam);
+
+	parseFile(
+			bm,
+			fp,
+			groupingNode,
+			"Selectivity_Spread",
+			"q_sigma",
+			"Spread of the selectivity curve",
+			"",
+			FLOAT, 1,
+			createFisheryXMLNodes,
+			createFisheriesParam);
+
+	node = parseFile(
+			bm,
+			fp,
+			groupingNode,
+			"Selectivity_Option",
+			"selcurve",
+			"flag for selectivity curve",
+			"",
+			FLOAT, 1,
+			createFisheryXMLNodes,
+			createFisheriesParam);
+
+
+
+//	createNodeValueNextLine(fp, groupingNode, "q_lsm", "", "", FLOAT);
+//	createNodeValueNextLine(fp, groupingNode, "q_sigma", "", "", FLOAT);
+//	node = createNodeValueNextLine(fp, groupingNode, "selcurve", "", "", FLOAT);
+	lookupNode = createAtlantisLookupXMLNode(node);
+	createAtlantisLookupValueXML(lookupNode, "0", "Use constant selectivity");
+	createAtlantisLookupValueXML(lookupNode, "1", "use logistic selectivity");
+	createAtlantisLookupValueXML(lookupNode, "2", "use normal selectivity");
+	createAtlantisLookupValueXML(lookupNode, "3", "use lognormal selectivity");
+	createAtlantisLookupValueXML(lookupNode, "4", "use gamma selectivity");
+
+	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, avail_id, "StockAvailability", "^avail_", "Availabilty (acessibility of stock) of fish, per fishery", "", FLOAT);
+
+}
+
+void dietInformationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Diet_Information", "Information about a groups diet", "", "");
+
+
+	createNodeValueNextLine(fp, groupingNode, "CONid", "Vector identifying each group as a consumer (1) or non-consumer (0)", "", BOOLEAN);
+}
+
+
+void detritusXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Detritus_Input", "Detritus inputs to each zone", "", "");
+
+
+	createNodeValueNextLine(fp, groupingNode, "input_DLwc", "Water column DL input into each zone.", "", FLOAT);
+	createNodeValueNextLine(fp, groupingNode, "input_DRwc", "Water colume DR input into each zone.", "", FLOAT);
+	createNodeValueNextLine(fp, groupingNode, "input_DLsed", "Sediment DL input into each zone.", "", FLOAT);
+	createNodeValueNextLine(fp, groupingNode, "input_DRsed", "Sediment DR input into each zone.", "", FLOAT);
+	createNodeValueNextLine(fp, groupingNode, "Discard_Fate", "Proportion of discards flowing to each of the detritus pools", "", FLOAT);
+
+	parseFile(
+		bm, fp,	groupingNode,
+		"R_max",
+		"R_max",
+		"PBR (Potential Biological Removals) parameter for each vertebrate and cephalopods",	"",
+		FLOAT, bm->K_num_tot_sp,
+		InitSpeciesZeroValuesXML,
+		createVertCEPSpeciesParam);
+
+	parseFile(
+		bm, fp,	groupingNode,
+		"avg_inv_size",
+		"avg_inv_size",
+		"Average invertebrate length (mm). Zero values for vertebrates.",	"mm",
+		FLOAT, bm->K_num_tot_sp,
+		InitSpeciesZeroValuesXML,
+		createVertebrateSpeciesParam);
+
+
+//	parseFile(
+//		bm, fp,	groupingNode,
+//		"Allometic_Bin_Size",
+//		"li_bin",
+//		"Size (cm) of the size (length) bins",	"cm",
+//		FLOAT, bm->K_num_tot_sp,
+//		InitSpeciesZeroValuesXML,
+//		createVertebrateSpeciesParam);
+//
+//
+//	padVertebrateCEPNode(bm, fp, groupingNode, "R_max", "PBR (Potential Biological Removals) parameter for each vertebrate and cephalopods", "", FLOAT);
+//	padInvertebrateNode(bm, fp, groupingNode, "avg_inv_size", "avgerage invertebrate length (mm). Zero values for vertebrates.", "mm", FLOAT);
+
+}
+
+
+void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode, node, lookupNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Assessment_Parameters", "", "", "");
+
+	createNode(fp,groupingNode, "Assess_Tol", "Fractional convergence tolerance of minimisation", "", FLOAT, "1");
+	createNode(fp,groupingNode, "Assess_Btol", "Acceptable proportional buffer on convergence", "", INTEGER, "1");
+	createNode(fp,groupingNode, "AssessNyr", "Length of longrun projections in Fref estimation", "", FLOAT, "1");
+
+
+	node = parseFile(
+		bm,
+		fp,
+		groupingNode,
+		"flag_assess",
+		"flag_assess",
+		"Assessment parameter set-up for fished group",
+		"",
+		LOOKUPARRAY, bm->K_num_tot_sp,
+		createFishedSpeciesXMLNodes,
+		createFishedSpeciesParam);
+
+
+	lookupNode = createAtlantisLookupXMLNode(node);
+	createAtlantisLookupValueXML(lookupNode, "0", "None");
+	createAtlantisLookupValueXML(lookupNode, "1", "Schafer model");
+	createAtlantisLookupValueXML(lookupNode, "2", "Adapt VPA");
+	createAtlantisLookupValueXML(lookupNode, "3", "MSVPA");
+	createAtlantisLookupValueXML(lookupNode, "4", "CAB");
+	createAtlantisLookupValueXML(lookupNode, "5", "CAB mimic");
+	createAtlantisLookupValueXML(lookupNode, "6", "qlinear regression");
+	createAtlantisLookupValueXML(lookupNode, "7", "CPUE linear regression");
+
+	parseFile(
+		bm, fp,	groupingNode,
+		"assess_bootstrap",
+		"assess_bootstrap",
+		"",	"",
+		INTEGER, bm->K_num_tot_sp,
+		createFishedSpeciesXMLNodes,
+		createFishedSpeciesParam);
+	parseFile(
+		bm, fp,	groupingNode,
+		"assess_nat_mort",
+		"assess_nat_mort",
+		"",	"",
+		FLOAT, bm->K_num_tot_sp,
+		createFishedSpeciesXMLNodes,
+		createFishedSpeciesParam);
+	parseFile(
+		bm, fp,	groupingNode,
+		"flag_prod_model",
+		"flag_prod_model",
+		"",	"",
+		INTEGER, bm->K_num_tot_sp,
+		createFishedSpeciesXMLNodes,
+		createFishedSpeciesParam);
+
+	parseFile(
+		bm, fp,	groupingNode,
+		"top_pcnt",
+		"top_pcnt",
+		"",	"",
+		INTEGER, bm->K_num_tot_sp,
+		createFishedSpeciesXMLNodes,
+		createFishedSpeciesParam);
+	parseFile(
+		bm, fp,	groupingNode,
+		"bot_pcnt",
+		"bot_pcnt",
+		"",	"",
+		INTEGER, bm->K_num_tot_sp,
+		createFishedSpeciesXMLNodes,
+		createFishedSpeciesParam);
+}
+
+void convertAssessToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
+	xmlDocPtr doc;
+	xmlNodePtr rootnode;
+	FILE *fp;
+
+	/* Init libxml */
+	xmlInitParser();
+	LIBXML_TEST_VERSION
+
+	if ((fp = fopen(fileName, "rt")) == NULL) {
+		quit("Cannot open assess input file. \n");
+	}
+
+	doc = xmlNewDoc((unsigned char *)"1.0");
+
+	if (doc == NULL) {
+		fprintf(stderr, "Document not created successfully. \n");
+		return;
+	}
+
+	rootnode = xmlNewDocNode(doc, NULL, (const xmlChar*) "AtlantisAssess", NULL);
+	xmlDocSetRootElement(doc, rootnode);
+
+	AssessFlagXML(bm, fp, doc, rootnode);
+	ErrorStructureXML(bm, fp, doc, rootnode);
+	BiasedSampleXML(bm, fp, doc, rootnode);
+	ErrorVarianceXML(bm, fp, doc, rootnode);
+	VertParamsXML(bm, fp, doc, rootnode);
+	assessFishingSelectivityXML(bm, fp, doc, rootnode);
+	dietInformationXML(bm, fp, doc, rootnode);
+	detritusXML(bm, fp, doc, rootnode);
+	assessmentParamsXML(bm, fp, doc, rootnode);
+
+	/* Save to the output file */
+	xmlSaveFile(outputFileName, doc);
+	xmlFreeDoc(doc);
+	fclose(fp);
+
+	/* Shutdown libxml */
+	xmlCleanupParser();
+	// quit("");
+
+	return;
+}
+

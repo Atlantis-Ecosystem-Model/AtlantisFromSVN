@@ -34,10 +34,10 @@ extern int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values,
 void ManagementImplementationChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, selGroupNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, rootnode, "Management_implementation_Change", "Changes in catchability through time", "", "");
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Management_implementation_Change", "Changes in catchability through time", "", "");
 
 	/* TAC changes */
-	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, groupingNode, "Fishing_Catchability_Change", "Mumber of changes of catchability", "", "");
+	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Fishing_Catchability_Change", "Mumber of changes of catchability", "", "");
 
 	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, TAC_num_changes_id, "TACChange", "^_TAC_changes", "Number of changes of fishing catchability.", "", INTEGERARRAY);
 
