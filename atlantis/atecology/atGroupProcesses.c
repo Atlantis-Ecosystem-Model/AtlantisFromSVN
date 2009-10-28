@@ -714,7 +714,8 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
             }
 		}
 
-	    /* Should this be added?
+	    /*
+	     *  Should this be added?
 	     *	When calculating the living prey carrion is added
 	     *	But when updating grazeLive carrion not added in eat - but its added below?
 	     *
