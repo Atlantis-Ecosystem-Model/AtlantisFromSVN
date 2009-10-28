@@ -1,9 +1,8 @@
-warn.o: warn.c \
-  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h \
+warn.o: warn.c /usr/lib/gcc/i486-linux-gnu/4.3.3/include/stdarg.h \
   /usr/include/stdio.h /usr/include/features.h /usr/include/sys/cdefs.h \
   /usr/include/bits/wordsize.h /usr/include/gnu/stubs.h \
   /usr/include/gnu/stubs-32.h \
-  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stddef.h \
+  /usr/lib/gcc/i486-linux-gnu/4.3.3/include/stddef.h \
   /usr/include/bits/types.h /usr/include/bits/typesizes.h \
   /usr/include/libio.h /usr/include/_G_config.h /usr/include/wchar.h \
   /usr/include/bits/stdio_lim.h /usr/include/bits/sys_errlist.h \
@@ -15,7 +14,7 @@ warn.o: warn.c \
   ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
   ../sjwlib/include/gridlib.h
 
-/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h:
+/usr/lib/gcc/i486-linux-gnu/4.3.3/include/stdarg.h:
 
 /usr/include/stdio.h:
 
@@ -29,7 +28,7 @@ warn.o: warn.c \
 
 /usr/include/gnu/stubs-32.h:
 
-/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stddef.h:
+/usr/lib/gcc/i486-linux-gnu/4.3.3/include/stddef.h:
 
 /usr/include/bits/types.h:
 
