@@ -33,8 +33,6 @@ void readImpactedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int pa
 void readFishedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
 void readVertebrateGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
 
-
-
 /**
  * will only read in values for the impacted and age structured groups.
  *
@@ -530,6 +528,6 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */
 	xmlCleanupParser();
-	quit("");
+	//quit("");
 	return TRUE;
 }
