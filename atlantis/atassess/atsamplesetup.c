@@ -62,7 +62,8 @@
 /******************** Assessment models main call routined ***************************/
 void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
-    int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples, nsb, sp, nf, j;
+   // int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples, nsb, sp, nf, j;
+    int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples, sp, nf, j;
 	FPTYPE max_avail = 0;
 	char convertedXMLFileName[50];
 
@@ -88,23 +89,23 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
     /* Set up group name vectors (for error message clarity) */
     spNetName = (char **)c_alloc2d(15, bm->K_num_tot_assess);
-    spInvName = (char **)c_alloc2d(15, bm->K_num_invert+bm->K_num_detritus);
+    spInvName = (char **)c_alloc2d(15, bm->K_num_invert+(bm->K_num_detritus*2));
 
-    printf("Create global assessment box arrays\n");
-	nsb = max(bm->nsbox_i, bm->nsbox_o);
-    bm->nsboxes = (int *)i_alloc1d(nsb); //number of sampling locations
-
-	bm->nsboxes_other = (int *)i_alloc1d(bm->nsbox_o); //number of sampling locations
-	bm->nsboxes_intense = (int *)i_alloc1d(bm->nsbox_i); //number of sampling locations
-
-    /* form of lwprm assumes
-    lwprm[0][vert] = li_a = coefficient in allometric relationship between weight and length
-    lwprm[1][vert] = li_b = exponent in allometric relationship between weight and length
-    lwprm[2][vert] = size of length bin
-    lwprm[3][vert] = size length bin start with (so if 0 then first bin size <= length bin
-    but if x then first bin size <= length bin + x
-    */
-    printf("Create global assessment parameter arrays\n");
+//    printf("Create global assessment box arrays\n");
+//	nsb = max(bm->nsbox_i, bm->nsbox_o);
+//    bm->nsboxes = (int *)i_alloc1d(nsb); //number of sampling locations
+//
+//	bm->nsboxes_other = (int *)i_alloc1d(bm->nsbox_o); //number of sampling locations
+//	bm->nsboxes_intense = (int *)i_alloc1d(bm->nsbox_i); //number of sampling locations
+//
+//    /* form of lwprm assumes
+//    lwprm[0][vert] = li_a = coefficient in allometric relationship between weight and length
+//    lwprm[1][vert] = li_b = exponent in allometric relationship between weight and length
+//    lwprm[2][vert] = size of length bin
+//    lwprm[3][vert] = size length bin start with (so if 0 then first bin size <= length bin
+//    but if x then first bin size <= length bin + x
+//    */
+//    printf("Create global assessment parameter arrays\n");
    // lwprm = (FPTYPE **)alloc2d(bm->K_num_vert_sp,4);
     //limaxi = (FPTYPE *)alloc1d(bm->K_num_impacted_sp);
     /* form of qprm assumes
@@ -112,39 +113,39 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     qprm[1][fish] = q_sigma = spread of selectivity curve
     qprm[2][fish] = selcurve = flag for selectivity curve
     */
-    qprm = (FPTYPE **)alloc2d(bm->K_num_fisheries,3);
-
-    /* form of qprm assumes
-    qprm[chrt][fish] = availability of chrt of fish to fishing gear
-    (to save memory, adults treated as same chrt as have same availability)
-    */
-    aprm = (FPTYPE **)alloc2d(bm->K_num_fisheries,bm->K_num_vert_sp);
-
-    /* sub-sample size */
-    printf("Create assessment sample size vector\n");
-    samplesize = (int *)i_alloc1d(bm->K_num_vert_sp);
-
-    /* identifier as producer or consumer
-    CON = 0 if a non-consumer, 1 for consumer */
-    printf("Create assessment consumer parameter vectors\n");
-    CON = (int *)i_alloc1d(bm->K_num_tot_assess);
-
-    /* detritus inputs and flows */
-    printf("Create assessment detritus flow vectors\n");
-    detrit_import = (FPTYPE **)alloc2d(bm->nfzones,bm->K_num_detritus);
-    DiscardFate = (FPTYPE *)alloc1d(bm->K_num_detritus);
-
-    /* PBR parameters */
-    printf("Create assessment PBR parameter vector\n");
-    Rmax = (FPTYPE *)alloc1d(bm->K_num_vert_sp+1);
-
-    /* Create vector of average invertebrate sizes */
-    printf("Create assessment average invertebrate size parameter vector\n");
-    avginvsze = (FPTYPE *)alloc1d(bm->K_num_invert);
-
-    /* Classification of zone as inshore or offshore */
-    printf("Create assessment inshore-offshore classification vector\n");
-    InOffshorei = (int *)i_alloc1d(bm->nfzones);
+//    qprm = (FPTYPE **)alloc2d(bm->K_num_fisheries,3);
+//
+//    /* form of qprm assumes
+//    qprm[chrt][fish] = availability of chrt of fish to fishing gear
+//    (to save memory, adults treated as same chrt as have same availability)
+//    */
+//    aprm = (FPTYPE **)alloc2d(bm->K_num_fisheries,bm->K_num_vert_sp);
+//
+//    /* sub-sample size */
+//    printf("Create assessment sample size vector\n");
+//    samplesize = (int *)i_alloc1d(bm->K_num_vert_sp);
+//
+//    /* identifier as producer or consumer
+//    CON = 0 if a non-consumer, 1 for consumer */
+//    printf("Create assessment consumer parameter vectors\n");
+//    CON = (int *)i_alloc1d(bm->K_num_tot_assess);
+//
+//    /* detritus inputs and flows */
+//    printf("Create assessment detritus flow vectors\n");
+//    detrit_import = (FPTYPE **)alloc2d(bm->nfzones,bm->K_num_detritus);
+//    DiscardFate = (FPTYPE *)alloc1d(bm->K_num_detritus);
+//
+//    /* PBR parameters */
+//    printf("Create assessment PBR parameter vector\n");
+//    Rmax = (FPTYPE *)alloc1d(bm->K_num_vert_sp+1);
+//
+//    /* Create vector of average invertebrate sizes */
+//    printf("Create assessment average invertebrate size parameter vector\n");
+//    avginvsze = (FPTYPE *)alloc1d(bm->K_num_invert);
+//
+//    /* Classification of zone as inshore or offshore */
+//    printf("Create assessment inshore-offshore classification vector\n");
+//    InOffshorei = (int *)i_alloc1d(bm->nfzones);
 
     /* Read the rest of the model run parameters */
     printf("Read the rest of the parameter values\n");
@@ -156,8 +157,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
     /* Copy over consumer status to integer vector and free read-in vector
     in setPreferenceMatrix() */
-    for (i=0; i<bm->K_num_tot_assess; i++)
-        CON[i] = (int)(CONii[i]);
+//    for (i=0; i<bm->K_num_tot_assess; i++)
+//        CON[i] = (int)(CONii[i]);
 
     /**** Memory allocation *******************************************************/
     /* NOTES on arrays - particularly sampling arrays and what each vetcor is storing
@@ -253,6 +254,21 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     tottruediet = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
     TL = (FPTYPE **)alloc2d(bm->K_num_tot_assess,6);
     trueTL = (FPTYPE **)alloc2d(bm->K_num_tot_assess,6);
+
+
+
+    /*
+     * Replace K_num_tot_assess with
+     * [k_num_tot_sp][2] to allow for adult juv values.
+     * Just not sure what to do about the sediment values
+     * If i include these i end up with a 6D array which is just silly
+     *
+     * I could just have a WC or SED value for the prey as detritus is not a predator.
+     *
+     * So it would be:
+     * K_num_tot_sp, 2, K_num_tot_sp, 2, 2
+     */
+    inshorediet = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
 
     /* Temporary data processing arrays */
     maxageclass = 0;
