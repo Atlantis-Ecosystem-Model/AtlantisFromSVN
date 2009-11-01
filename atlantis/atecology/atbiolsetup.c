@@ -215,6 +215,8 @@
  				06-07-2009 Bec Gorton
  				Moved the code that sets up the species param strings into the atlantisUtil lib.
 
+				02-11-2009 Bec Gorton
+				Fixed a bug in the diet matrix setup code.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -600,22 +602,24 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Set up the diet matrix */
     for(sp = 0; sp  < bm->K_num_tot_sp; sp++){
-        for(prey=0; prey<bm->K_num_tot_sp; prey++){
-            /* Don't do anything with the detritus values */
-        	if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
-        		for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-                    if(FunctGroupArray[prey].isDetritus == FALSE){
-					   FunctGroupArray[sp].pSPEat[cohort][prey][sed_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
-                    }
-                    FunctGroupArray[sp].pSPEat[cohort][prey][epi_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
-        		}
-        	}else{
-        		cohort = 0;
-                if(FunctGroupArray[prey].isDetritus == FALSE){
-        		  FunctGroupArray[sp].pSPEat[cohort][prey][sed_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
-                }
-                FunctGroupArray[sp].pSPEat[cohort][prey][epi_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
+    	if(FunctGroupArray[sp].isVertebrate == FALSE){
+    		for(prey=0; prey<bm->K_num_tot_sp; prey++){
+				/* Don't do anything with the detritus values */
+				if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
+					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+						if(FunctGroupArray[prey].isDetritus == FALSE){
+						   FunctGroupArray[sp].pSPEat[cohort][prey][sed_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
+						}
+						FunctGroupArray[sp].pSPEat[cohort][prey][epi_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
+					}
+				}else{
+					cohort = 0;
+					if(FunctGroupArray[prey].isDetritus == FALSE){
+						FunctGroupArray[sp].pSPEat[cohort][prey][sed_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
+					}
+					FunctGroupArray[sp].pSPEat[cohort][prey][epi_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
 
+				}
         	}
         }
     }
@@ -646,6 +650,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		printEatDiagnostics(bm, llogfp, 0, sed_id, 3);
 		printEatDiagnostics(bm, llogfp, 0, epi_id, 3);
 	}
+
 	/* Enter diet parameters for fish catch */
 	for(pred=0; pred<bm->K_num_tot_sp; pred++){
 			if(FunctGroupArray[pred].isVertebrate == TRUE){
