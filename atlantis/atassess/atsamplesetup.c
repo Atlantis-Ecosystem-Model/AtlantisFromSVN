@@ -44,6 +44,9 @@
 				Added the atassesssModule code. This structure is used to contain the
 				assessment arrays and state data.
 
+				02-11-2009 Bec Gorton
+				Changed the assessment xml file to use the management input file name as a guide.
+
 *************************************************************************/
 
 
@@ -77,7 +80,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     allocateAssessStruct(bm);
 
     /* Build the converted filename */
-	sprintf(convertedXMLFileName, "%s", "assessment.xml");
+    sprintf(convertedXMLFileName, "%s", bm->assessprmIfname);
+	*(strstr(convertedXMLFileName, ".prm")) = '\0';
+	strcat(convertedXMLFileName, ".xml");
 
 	/* Convert the input file to XML */
 	convertAssessToXML(bm, bm->assessprmIfname, convertedXMLFileName);
