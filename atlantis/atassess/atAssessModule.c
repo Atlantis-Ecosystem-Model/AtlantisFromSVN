@@ -4,6 +4,10 @@
  *
  *
  *	@author Bec Gorton 28/Nov/2008
+ *
+ *
+ *	Revisions:
+ *	Removed the closeAttributeFile function. The generic closeAtlantisOutputFile function is now used.
  */
 
 #include <stdio.h>
@@ -91,81 +95,75 @@ void allocateAssessStruct(MSEBoxModel *bm){
 
 }
 
-void closeAttributeFile(FILE *fp)
-{
-	if(fp != NULL)
-		fclose(fp);
-
-}
 void freeAssessStruct(MSEBoxModel *bm){
 
-	closeAttributeFile(bm->atAssessModule->stnumsfp);
-	closeAttributeFile(bm->atAssessModule->stepfp);
-	closeAttributeFile(bm->atAssessModule->stszfp);
-	closeAttributeFile(bm->atAssessModule->stffp);
-	closeAttributeFile(bm->atAssessModule->ifp);
-	closeAttributeFile(bm->atAssessModule->bfp);
-	closeAttributeFile(bm->atAssessModule->cfp);
-	closeAttributeFile(bm->atAssessModule->pfp);
-	closeAttributeFile(bm->atAssessModule->efp);
-	closeAttributeFile(bm->atAssessModule->bbfp);
-	closeAttributeFile(bm->atAssessModule->bafp);
-	closeAttributeFile(bm->atAssessModule->dfp);
-	closeAttributeFile(bm->atAssessModule->atlfp);
-	closeAttributeFile(bm->atAssessModule->tlsfp);
-	closeAttributeFile(bm->atAssessModule->TL2fp);
-	closeAttributeFile(bm->atAssessModule->sofp);
-	closeAttributeFile(bm->atAssessModule->phfp);
-	closeAttributeFile(bm->atAssessModule->popfp);
-	closeAttributeFile(bm->atAssessModule->netfp);
+	closeAtlantisOutputFile(bm->atAssessModule->stnumsfp);
+	closeAtlantisOutputFile(bm->atAssessModule->stepfp);
+	closeAtlantisOutputFile(bm->atAssessModule->stszfp);
+	closeAtlantisOutputFile(bm->atAssessModule->stffp);
+	closeAtlantisOutputFile(bm->atAssessModule->ifp);
+	closeAtlantisOutputFile(bm->atAssessModule->bfp);
+	closeAtlantisOutputFile(bm->atAssessModule->cfp);
+	closeAtlantisOutputFile(bm->atAssessModule->pfp);
+	closeAtlantisOutputFile(bm->atAssessModule->efp);
+	closeAtlantisOutputFile(bm->atAssessModule->bbfp);
+	closeAtlantisOutputFile(bm->atAssessModule->bafp);
+	closeAtlantisOutputFile(bm->atAssessModule->dfp);
+	closeAtlantisOutputFile(bm->atAssessModule->atlfp);
+	closeAtlantisOutputFile(bm->atAssessModule->tlsfp);
+	closeAtlantisOutputFile(bm->atAssessModule->TL2fp);
+	closeAtlantisOutputFile(bm->atAssessModule->sofp);
+	closeAtlantisOutputFile(bm->atAssessModule->phfp);
+	closeAtlantisOutputFile(bm->atAssessModule->popfp);
+	closeAtlantisOutputFile(bm->atAssessModule->netfp);
 
 	/* close the diet out files */
-	closeAttributeFile(bm->atAssessModule->indfp);
-	closeAttributeFile(bm->atAssessModule->offdfp);
-	closeAttributeFile(bm->atAssessModule->oofp);
+	closeAtlantisOutputFile(bm->atAssessModule->indfp);
+	closeAtlantisOutputFile(bm->atAssessModule->offdfp);
+	closeAtlantisOutputFile(bm->atAssessModule->oofp);
 
-	closeAttributeFile(bm->atAssessModule->indietfp);
-	closeAttributeFile(bm->atAssessModule->offdietfp);
-	closeAttributeFile(bm->atAssessModule->oifp);
+	closeAtlantisOutputFile(bm->atAssessModule->indietfp);
+	closeAtlantisOutputFile(bm->atAssessModule->offdietfp);
+	closeAtlantisOutputFile(bm->atAssessModule->oifp);
 
 	/* The sample output files */
-	closeAttributeFile(bm->atAssessModule->stocknumfp);
-	closeAttributeFile(bm->atAssessModule->stockepfp);
-	closeAttributeFile(bm->atAssessModule->stockszfp);
-	closeAttributeFile(bm->atAssessModule->stockffp);
-	closeAttributeFile(bm->atAssessModule->individfp);
-	closeAttributeFile(bm->atAssessModule->agefp);
-	closeAttributeFile(bm->atAssessModule->physfp);
-	closeAttributeFile(bm->atAssessModule->biomfp);
-	closeAttributeFile(bm->atAssessModule->catchfp);
-	closeAttributeFile(bm->atAssessModule->prodfp);
-	closeAttributeFile(bm->atAssessModule->eatfp);
-	closeAttributeFile(bm->atAssessModule->discardfp);
-	closeAttributeFile(bm->atAssessModule->pbrfp);
-	closeAttributeFile(bm->atAssessModule->binbiomfp);
-	closeAttributeFile(bm->atAssessModule->binabundfp);
-	closeAttributeFile(bm->atAssessModule->abcfp);
-	closeAttributeFile(bm->atAssessModule->cvtfp);
-	closeAttributeFile(bm->atAssessModule->divfp);
-	closeAttributeFile(bm->atAssessModule->habfp);
-	closeAttributeFile(bm->atAssessModule->fledgefp);
-	closeAttributeFile(bm->atAssessModule->monbetfp);
-	closeAttributeFile(bm->atAssessModule->pdfp);
-	closeAttributeFile(bm->atAssessModule->nppbfp);
-	closeAttributeFile(bm->atAssessModule->avgtlfp);
-	closeAttributeFile(bm->atAssessModule->trophspectfp);
-	closeAttributeFile(bm->atAssessModule->popfractfp);
-	closeAttributeFile(bm->atAssessModule->nifp);
-	closeAttributeFile(bm->atAssessModule->TLfp);
-	closeAttributeFile(bm->atAssessModule->soifp);
-	closeAttributeFile(bm->atAssessModule->mortfp);
-	closeAttributeFile(bm->atAssessModule->totbiomfp);
-	closeAttributeFile(bm->atAssessModule->maxlfp);
+	closeAtlantisOutputFile(bm->atAssessModule->stocknumfp);
+	closeAtlantisOutputFile(bm->atAssessModule->stockepfp);
+	closeAtlantisOutputFile(bm->atAssessModule->stockszfp);
+	closeAtlantisOutputFile(bm->atAssessModule->stockffp);
+	closeAtlantisOutputFile(bm->atAssessModule->individfp);
+	closeAtlantisOutputFile(bm->atAssessModule->agefp);
+	closeAtlantisOutputFile(bm->atAssessModule->physfp);
+	closeAtlantisOutputFile(bm->atAssessModule->biomfp);
+	closeAtlantisOutputFile(bm->atAssessModule->catchfp);
+	closeAtlantisOutputFile(bm->atAssessModule->prodfp);
+	closeAtlantisOutputFile(bm->atAssessModule->eatfp);
+	closeAtlantisOutputFile(bm->atAssessModule->discardfp);
+	closeAtlantisOutputFile(bm->atAssessModule->pbrfp);
+	closeAtlantisOutputFile(bm->atAssessModule->binbiomfp);
+	closeAtlantisOutputFile(bm->atAssessModule->binabundfp);
+	closeAtlantisOutputFile(bm->atAssessModule->abcfp);
+	closeAtlantisOutputFile(bm->atAssessModule->cvtfp);
+	closeAtlantisOutputFile(bm->atAssessModule->divfp);
+	closeAtlantisOutputFile(bm->atAssessModule->habfp);
+	closeAtlantisOutputFile(bm->atAssessModule->fledgefp);
+	closeAtlantisOutputFile(bm->atAssessModule->monbetfp);
+	closeAtlantisOutputFile(bm->atAssessModule->pdfp);
+	closeAtlantisOutputFile(bm->atAssessModule->nppbfp);
+	closeAtlantisOutputFile(bm->atAssessModule->avgtlfp);
+	closeAtlantisOutputFile(bm->atAssessModule->trophspectfp);
+	closeAtlantisOutputFile(bm->atAssessModule->popfractfp);
+	closeAtlantisOutputFile(bm->atAssessModule->nifp);
+	closeAtlantisOutputFile(bm->atAssessModule->TLfp);
+	closeAtlantisOutputFile(bm->atAssessModule->soifp);
+	closeAtlantisOutputFile(bm->atAssessModule->mortfp);
+	closeAtlantisOutputFile(bm->atAssessModule->totbiomfp);
+	closeAtlantisOutputFile(bm->atAssessModule->maxlfp);
 
 
-	closeAttributeFile(bm->atAssessModule->randoutfp);
+	closeAtlantisOutputFile(bm->atAssessModule->randoutfp);
 
-	closeAttributeFile(bm->atAssessModule->assessfp);
+	closeAtlantisOutputFile(bm->atAssessModule->assessfp);
 
 
 	free(bm->atAssessModule);
