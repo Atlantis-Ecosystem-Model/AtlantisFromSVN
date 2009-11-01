@@ -10,6 +10,8 @@
  *	allocatEcologyStruct and freed in freeEcologyStruct. The diet check output file is closed at the end of the
  *	model run in freeEcologyStruct.
  *
+ *	02-11-2009 Bec Gorton
+ *	Removed the closeEcologyFile function and replaced it with the generic closeAtlantisOutputFile function.
  *
  *
  *	@author Bec Gorton 28/Nov/2008
@@ -79,15 +81,6 @@ void allocateEcologyStruct(MSEBoxModel *bm){
 	bm->atEcologyModule->DebugFluxInfo = AllocInit3DArrayDouble(2, 3, totfluxout, 0.0);
 
 }
-/**
- * \brief Close the given output file.
- */
-void closeEcologyFile(FILE *fp)
-{
-	if(fp != NULL)
-		fclose(fp);
-
-}
 
 /**
  * \brief Free any arrays associated with the Ecology Structure and close any output files.
@@ -102,13 +95,13 @@ void freeEcologyStruct(MSEBoxModel *bm){
 
 	if(verbose > 1)
 		printf("freeing Ecology struct\n");
-	closeEcologyFile(bm->atEcologyModule->vbiomfp);
-	closeEcologyFile(bm->atEcologyModule->vbiomRfp);
-	closeEcologyFile(bm->atEcologyModule->SSBfp);
-	closeEcologyFile(bm->atEcologyModule->yoyfp);
-	closeEcologyFile(bm->atEcologyModule->mortfp);
-	closeEcologyFile(bm->atEcologyModule->mortppfp);
-	closeEcologyFile(bm->atEcologyModule->dietCheckfp);
+	closeAtlantisOutputFile(bm->atEcologyModule->vbiomfp);
+	closeAtlantisOutputFile(bm->atEcologyModule->vbiomRfp);
+	closeAtlantisOutputFile(bm->atEcologyModule->SSBfp);
+	closeAtlantisOutputFile(bm->atEcologyModule->yoyfp);
+	closeAtlantisOutputFile(bm->atEcologyModule->mortfp);
+	closeAtlantisOutputFile(bm->atEcologyModule->mortppfp);
+	closeAtlantisOutputFile(bm->atEcologyModule->dietCheckfp);
 
 	d_free1d(bm->atEcologyModule->localTracer);
 	d_free1d(bm->atEcologyModule->tracerFlux);
