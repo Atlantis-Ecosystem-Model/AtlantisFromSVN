@@ -157,6 +157,9 @@
 
 28-10-2009 Bec Gorton
 Removed references to K_num_fished_sp and K_num_impacted_sp
+
+02-11-2009 Bec Gorton
+Fixed a bug in the debug flux output code. The water column values were being used in the sediment code.
  **************************************************************************************
 
  General Notes:
@@ -290,6 +293,13 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType) {
 								+ bm->VERT_PREYeaten[guild][cohort]);
 					}
 
+					if(bm->newmonth && (bm->which_check == guild)){
+							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
+								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guild], cohort,
+								(FunctGroupArray[guild].processProps[cohort].dead + bm->VERT_PREYeaten[guild][cohort]),
+								FunctGroupArray[guild].processProps[cohort].dead, bm->VERT_PREYeaten[guild][cohort]);
+						}
+
 				}
 			}
 		}
@@ -320,6 +330,14 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType) {
 					bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] = -(FunctGroupArray[guild].processProps[cohort].dead
 							+ bm->VERT_PREYeaten[guild][cohort]);
 
+					if(bm->newmonth && (bm->which_check == guild)){
+						fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
+							bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guild], cohort,
+							(FunctGroupArray[guild].processProps[cohort].dead + bm->VERT_PREYeaten[guild][cohort]),
+							FunctGroupArray[guild].processProps[cohort].dead, bm->VERT_PREYeaten[guild][cohort]);
+					}
+
+
 				}
 			}
 		}
@@ -339,7 +357,6 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType) {
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-
 			bm->atEcologyModule->localTracer[FunctGroupArray[guild].totNTracers[0]] = TotVERT[guild];
 		}
 	}
@@ -709,6 +726,8 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 
 							Fishing_And_Bycatch(bm, llogfp, guild, cohort, VERTinfo[guild][cohort][SN_id], VERTinfo[guild][cohort][RN_id],
 									VERTinfo[guild][cohort][DEN_id], bm->FishingResults, &Vmortality, &ProdDCchrt, maxdeep, totaldeep, nz);
+
+							//fprintf(llogfp, "guild = %d, cohort = %d, ProdDCchrt = %e\n", guild, cohort, ProdDCchrt);
 
 							for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 								if (nf != recfish_id) {
@@ -1899,6 +1918,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 		}
 	}
 
+
 	//TODO: Rewrite to allow for age structured biomass groups.
 	/* Update mortality estimates - Start with vertebrates */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -1953,7 +1973,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 	bm->atEcologyModule->tracerFlux[Nitrification_i] = FunctGroupArray[bm->atEcologyModule->pelagicBactIndex].invertProps->nitrif;
 
 	/* check diagnostics */
-	if (bm->which_check < not_tracking_flux) {
+	if (bm->which_check < not_tracking_flux && bm->habitat_check == WC) {
 
 		if (it_count == 1) {
 			bm->atEcologyModule->localTracer[DiagNGain_i] = bm->atEcologyModule->DebugFluxInfo[bm->which_check][bm->habitat_check][gain_id] * dtsz;
@@ -2535,7 +2555,7 @@ void SedimentBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE dts
 	} else
 		flux_correct = 1.0;
 
-	if (bm->which_check < not_tracking_flux) {
+	if (bm->which_check < not_tracking_flux  && bm->habitat_check == SED) {
 
 		if (it_count == 1) {
 			bm->atEcologyModule->localSed[DiagNGain_i] = ((bm->atEcologyModule->DebugFluxInfo[bm->which_check][bm->habitat_check][gain_id]) / flux_correct)
@@ -3443,7 +3463,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 	bm->atEcologyModule->localSed[Stress_i] = surf_stress;
 
 	/** check diagnostics **/
-	if (bm->which_check < not_tracking_flux) {
+	if (bm->which_check < not_tracking_flux)  {
 
 		/* Only += here as done basic assignment (=) in WaterColumnBox() or SedimentBox() */
 		bm->atEcologyModule->localTracer[DiagNGain_i] += bm->atEcologyModule->DebugFluxInfo[bm->which_check][bm->habitat_check][gain_id] * dtsz;
