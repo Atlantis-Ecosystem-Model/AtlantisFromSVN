@@ -15,6 +15,9 @@
 	Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
 	size have been resized to K_num_tot_sp.
 
+	02-11-2009 Bec Gorton
+	Removed more references to K_num_fished_sp and K_num_impacted_sp.
+
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -48,21 +51,18 @@ void Annual_Mgmt_Implementation(MSEBoxModel *bm, FILE *llogfp){
  *****************************************************************************/
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
-    int cohort;
-	int fishery_id = 0, flagmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0,
+   // int cohort;
+	int fishery_id = 0, flagmanage = 0, trigger_tripped = 0, sp = 0, /*nid = 0, */nf = 0, nstock = 0, nreg = 0, ij = 0,
 		diff = 0, k = 0, relk = 0, end_trigger_tripped = 0, flagTACchange = 0, flagseasonal = 0, flagSEASONchange = 0,
 		fishstartday = 0, fishendday = 0, season_length = 0, new_length = 0, high_trigger_tripped = 0,
 		high_end_trigger_tripped = 0, chrt = 0, TAC_num_changes = 0, i = 0, past_change = 0, now_change = 0, n = 0,
-		fished_chrt = 0, flag_sp = 0,	sn = 0, rn = 0, den = 0, pid = 0, sid = 0, pseudo_survey_trip = 0,
+		/*fished_chrt = 0, flag_sp = 0,	*/sn = 0, rn = 0, den = 0, pid = 0, /*sid = 0, */pseudo_survey_trip = 0,
 		in_quota = 0;
 
 	FPTYPE FC_restrict = 0, FC_period = 0, FC_period2 = 0, EFF_scale = 0, FC_thresh = 0, startpop = 0, fishnowpop = 0,
 		step1 = 0, TACorig = 0, TAC_scale = 0, SEASON_scale = 0, tempendday = 0, newfishendday = 0, FC_high_thresh = 0,
 		end_date = 0, TACmultA = 0, TACmultB = 0, TACstart = 0, TACperiod = 0, regtot = 0;
-	//FPTYPE biomass;
-
-	int nvertsp = bm->K_num_vert_sp;
-	int ncohorts = bm->K_num_cohorts;
+	FPTYPE biomass;
 
 	if(verbose)
 		printf("Annual fisheries management\n");
@@ -191,7 +191,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 								if(fishnowpop < FC_thresh * startpop){
 									end_trigger_tripped = 1;
 									fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels (%.2f)\n",
-										bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+										bm->dayt, bm->spNAME[sp], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 									break;
 								} else if(fishnowpop < FC_high_thresh * startpop) {
 									high_end_trigger_tripped = 0;
@@ -199,7 +199,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 								} else {
 									if(verbose > 1)
 										fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is larger than upper reference level (%.2f)\n",
-											bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+											bm->dayt, bm->spNAME[sp], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 								}
 								pseudo_survey_trip = 1;
 							} else {
@@ -207,12 +207,12 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 								if(bm->TAC_trigger[fishery_id][triggered_scalar_id] < 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
 									end_trigger_tripped = 1;
 									fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels so fishery effort impacted (%.2f)\n",
-										bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+										bm->dayt, bm->spNAME[sp], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 									break;
 								} else if(bm->TAC_trigger[fishery_id][triggered_scalar_id] > 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
 									if(verbose > 1)
 										fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is not endangered any more (%.2f)\n",
-											bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+											bm->dayt, bm->spNAME[sp], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 								} else {
 									high_end_trigger_tripped = 0;
 								}
@@ -315,10 +315,9 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 					}
 
 					/* Get new TAC */
-					nid = bm->SPid[sp];
 					for(nf=0; nf<bm->K_num_fisheries; nf++){
 						if(bm->dayt < 366 || (high_trigger_tripped && high_end_trigger_tripped))
-							TACorig = bm->SP_FISHERYprms[nid][nf][TAC_id];
+							TACorig = bm->SP_FISHERYprms[sp][nf][TAC_id];
 						else
 							TACorig = bm->TACamt[sp][nf][old_id];
 						bm->TACamt[sp][nf][now_id] = TACorig * TAC_scale;
@@ -333,219 +332,213 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		/* Set regional TAC - can't have regional TACs or stocks for invertebrates as yet
 		   FIX - allow multiple stocks and regional TACs for all groups
 		*/
-		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			if(!bm->flagecon_on || bm->MultiPlanEffort){
-				nid = bm->SPid[sp];
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isVertebrate == TRUE){
+				if(!bm->flagecon_on || bm->MultiPlanEffort){
+					//nid = bm->SPid[sp];
 
-				if(bm->manage_reg){
-					/* As not using stocks figure out relative biomass in each area so can put in relative proportion of TAC */
-					nstock = bm->K_num_active_reg;
+					if(bm->manage_reg){
+						/* As not using stocks figure out relative biomass in each area so can put in relative proportion of TAC */
+						nstock = bm->K_num_active_reg;
 
-					for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
-						bm->lastreg_prop[sp][nreg] = bm->RegionalData[nid][nreg][reg_tac_id];
-						bm->initreg_prop[sp][nreg] = 0.0;
-					}
+						for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
+							bm->lastreg_prop[sp][nreg] = bm->RegionalData[sp][nreg][reg_tac_id];
+							bm->initreg_prop[sp][nreg] = 0.0;
+						}
 
-					for(ij=0; ij<bm->nbox; ij++){
-						nreg = bm->regID[ij];
-						if(bm->boxes[ij].type != BOUNDARY){
+						for(ij=0; ij<bm->nbox; ij++){
+							nreg = bm->regID[ij];
+							if(bm->boxes[ij].type != BOUNDARY){
 
-//							diff = bm->wcnz - bm->boxes[ij].nz;
-//							for(k=0; k<bm->boxes[ij].nz; k++){	// loop through each layer in this box.
-//								relk = k + diff;
-//								for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-//									 switch(FunctGroupArray[sp].groupType){
-//										case AGE_STRUCTURED:
-//											for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+								diff = bm->wcnz - bm->boxes[ij].nz;
+								for(k=0; k<bm->boxes[ij].nz; k++){	// loop through each layer in this box.
+									relk = k + diff;
+									for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+										 switch(FunctGroupArray[sp].groupType){
+											case AGE_STRUCTURED:
+												for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+													sn = FunctGroupArray[sp].structNTracers[n];
+													rn = FunctGroupArray[sp].resNTracers[n];
+													den = FunctGroupArray[sp].NumsTracers[n];
+													biomass = (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
+
+													bm->initreg_prop[sp][nreg] += biomass;
+
+												}
+												break;
+											case AGE_STRUCTURED_BIOMASS:
+											case BIOMASS:
+												if(FunctGroupArray[sp].invert_type != REF_DET  && FunctGroupArray[sp].invert_type != LAB_DET){
+													for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+														pid = FunctGroupArray[sp].totNTracers[n];
+														biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+
+														bm->initreg_prop[sp][nreg] += biomass;
+													}
+												}
+												break;
+										 }
+									 }
+
+									pid = NH3_i;			/* Water column DIN - use hardwired references as above and
+														beyond dynamic numbers used for prey elsewhere in the code */
+									//nid = bm->DIN_id;
+									bm->initreg_prop[bm->DIN_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+									pid = NO3_i;
+									//nid = bm->DIN_id;
+									bm->initreg_prop[bm->DIN_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+								}
+
+								for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
+									for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+										switch(FunctGroupArray[sp].groupType){
+											case AGE_STRUCTURED:
+											case AGE_STRUCTURED_BIOMASS:
+												/* Do nothing  - this is not yet supported.*/
+											   break;
+											case BIOMASS:
+												//TODO: Fix this.
+												if(FunctGroupArray[sp].invert_type != LG_PHY && FunctGroupArray[sp].invert_type != SM_PHY){
+
+													pid = FunctGroupArray[sp].totNTracers[0];
+													/* Calculate the biomass of this group in this cell */
+													biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+
+													bm->initreg_prop[sp][nreg] += biomass;
+												}
+												break;
+										}
+									}
+								}
+
+								/* The eipbenthic layer */
+								for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+									switch(FunctGroupArray[sp].groupType){
+										case AGE_STRUCTURED:
+										case AGE_STRUCTURED_BIOMASS:
+											/* Do nothing  - this is not yet supported.*/
+										   break;
+										case BIOMASS:
+											pid = FunctGroupArray[sp].totNTracers[0];
+											 /* Calculate the biomass of this group in this cell */
+											 if(FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
+												biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+											else
+												biomass = 0.0;
+
+											bm->initreg_prop[sp][nreg] += biomass;
+											break;
+									}
+								}
+
+//
+//								diff = bm->wcnz - bm->boxes[ij].nz;
+//								for(k=0; k<bm->boxes[ij].nz; k++){
+//									relk = k + diff;
+//									for(sp=0; sp<bm->K_num_tot_sp; sp++){  /* Vertebrates */
+//										if(FunctGroupArray[sp].isVertebrate == TRUE){
+//											for(n=0; n<FunctGroupArray[sp].numCohorts; n++){
+//												fished_chrt = (int)(FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
+//												if(fished_chrt < (bm->K_num_cohorts/2))
+//													fished_chrt = (bm->K_num_cohorts/2);
+//												flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+//
 //												sn = FunctGroupArray[sp].structNTracers[n];
 //												rn = FunctGroupArray[sp].resNTracers[n];
 //												den = FunctGroupArray[sp].NumsTracers[n];
-//												biomass = (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
 //
-//												bm->initreg_prop[sp][nreg] += biomass;
-//
+//												bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 //											}
-//											break;
-//										case AGE_STRUCTURED_BIOMASS:
-//											for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-//												pid = FunctGroupArray[sp].totNTracers[n];
-//												biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-//
-//												bm->initreg_prop[sp][nreg] += biomass;
-//											}
-//											break;
-//										 case BIOMASS:
-//
-//											if(FunctGroupArray[sp].invert_type != REF_DET  && FunctGroupArray[sp].invert_type != LAB_DET){
-//												pid = FunctGroupArray[sp].totNTracers[0];
-//												biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-//
-//												bm->initreg_prop[sp][nreg] += biomass;
-//											}
-//											break;
-//									 }
-//								 }
-//
-//								pid = NH3_i;			/* Water column DIN - use hardwired references as above and
-//													beyond dynamic numbers used for prey elsewhere in the code */
-//								nid = bm->DIN_id;
-//								bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//								pid = NO3_i;
-//								nid = bm->DIN_id;
-//								bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//							}
-//
-//							for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
-//								for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-//									switch(FunctGroupArray[sp].groupType){
-//										case AGE_STRUCTURED:
-//											/* Do nothing  - this is not yet supported.*/
-//										   break;
-//										case AGE_STRUCTURED_BIOMASS:
-//										   /* Do nothing  - this is not yet supported.*/
-//											break;
-//										case BIOMASS:
-//											//TODO: Fix this.
-//											if(FunctGroupArray[sp].invert_type != LG_PHY && FunctGroupArray[sp].invert_type != SM_PHY){
-//
-//												pid = FunctGroupArray[sp].totNTracers[0];
-//												/* Calculate the biomass of this group in this cell */
-//												biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
-//
-//												bm->initreg_prop[sp][nreg] += biomass;
-//											}
-//											break;
+//										}
 //									}
-//								}
-//							}
+//									for(n=0; n<aCEP_id; n++){			   /* Pelagic Invertebrates */
+//										pid = bm->PREYid[n];
+//										sid = 2*bm->K_num_vert_sp + n;
+//										nid = bm->SPnid2guild[sid];
+//										bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//									}
+//									pid = bm->PREYid[PS_id];
+//									bm->initreg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 //
-//							/* The eipbenthic layer */
-//							for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-//								switch(FunctGroupArray[sp].groupType){
-//									case AGE_STRUCTURED:
-//										/* Do nothing  - this is not yet supported.*/
-//									   break;
-//									case AGE_STRUCTURED_BIOMASS:
-//									   /* Do nothing  - this is not yet supported.*/
-//										break;
-//									case BIOMASS:
-//										pid = FunctGroupArray[sp].totNTracers[0];
-//										 /* Calculate the biomass of this group in this cell */
-//										 if(FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
-//											biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-//										else
-//											biomass = 0.0;
+//									pid = bm->PREYid[DF_id];
+//									bm->initreg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 //
-//										bm->initreg_prop[sp][nreg] += biomass;
-//										break;
+//									pid = bm->PREYid[PB_id];
+//									bm->initreg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//
+//									for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+//										if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
+//											pid = FunctGroupArray[sp].totNTracers[cohort];
+//											bm->initreg_prop[sp][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//										}
+//									}
+//
+//									pid = bm->PREYid[DC_id];			/* Discards from fisheries */
+//									bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//
+//									pid = NH3_i;			/* Water column DIN - use hardwired references as above and
+//														beyond dynamic numbers used for prey elsewhere in the code */
+//									nid = bm->DIN_id;
+//									bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//
+//									pid = NO3_i;
+//									nid = bm->DIN_id;
+//									bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 //								}
-//							}
-
-
-							diff = bm->wcnz - bm->boxes[ij].nz;
-							for(k=0; k<bm->boxes[ij].nz; k++){
-								relk = k + diff;
-								for(n=0; n<ncohorts; n++){
-									for(sp=0; sp<bm->K_num_vert_sp; sp++){  /* Vertebrates */
-										fished_chrt = (int)(FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-										if(fished_chrt < (bm->K_num_cohorts/2))
-											fished_chrt = (bm->K_num_cohorts/2);
-										flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
-
-										sn = FunctGroupArray[sp].structNTracers[n];
-										rn = FunctGroupArray[sp].resNTracers[n];
-										den = FunctGroupArray[sp].NumsTracers[n];
-
-										bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
-									}
-								}
-								for(n=0; n<aCEP_id; n++){			   /* Pelagic Invertebrates */
-									pid = bm->PREYid[n];
-									sid = 2*nvertsp + n;
-									nid = bm->SPnid2guild[sid];
-									bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-								}
-								pid = bm->PREYid[PS_id];
-								bm->initreg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
-								pid = bm->PREYid[DF_id];
-								bm->initreg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
-								pid = bm->PREYid[PB_id];
-								bm->initreg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
-                                for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-                                    if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
-                                        pid = FunctGroupArray[sp].totNTracers[cohort];
-                                        bm->initreg_prop[sp][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                                    }
-                                }
-
-								pid = bm->PREYid[DC_id];			/* Discards from fisheries */
-								bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
-								pid = NH3_i;			/* Water column DIN - use hardwired references as above and
-													beyond dynamic numbers used for prey elsewhere in the code */
-								nid = bm->DIN_id;
-								bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-
-								pid = NO3_i;
-								nid = bm->DIN_id;
-								bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+//								for(k=0; k<bm->boxes[ij].sm.nz; k++){
+//									for(n=BO_id; n<BG_id; n++){			/* Benthic Invertebrates */
+//										pid = bm->PREYid[n];
+//										sid = 2*bm->K_num_vert_sp + n;
+//										nid = bm->SPnid2guild[sid];
+//										bm->initreg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//									}
+//									pid = bm->PREYid[BB_id];
+//									bm->initreg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//
+//									pid = bm->PREYid[DL_id];			/* Sediment labile detritus */
+//									bm->initreg_prop[DLguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//
+//									pid = bm->PREYid[DR_id];			/* Sediment refractory detritus */
+//									bm->initreg_prop[DRguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//
+//									pid = bm->PREYid[DC_id];			/* Sediment carrion */
+//									bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+//								}
+//								for(n=BG_id; n<DL_id; n++){				/* Epibenthos */
+//									pid = bm->PREYid[n];
+//									sid = 2*bm->K_num_vert_sp + n;
+//									nid = bm->SPnid2guild[sid];
+//									bm->initreg_prop[nid][nreg] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+//								}
 							}
-							for(k=0; k<bm->boxes[ij].sm.nz; k++){
-								for(n=BO_id; n<BG_id; n++){			/* Benthic Invertebrates */
-									pid = bm->PREYid[n];
-									sid = 2*nvertsp + n;
-									nid = bm->SPnid2guild[sid];
-									bm->initreg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-								}
-								pid = bm->PREYid[BB_id];
-								bm->initreg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+						}
 
-								pid = bm->PREYid[DL_id];			/* Sediment labile detritus */
-								bm->initreg_prop[DLguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-
-								pid = bm->PREYid[DR_id];			/* Sediment refractory detritus */
-								bm->initreg_prop[DRguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-
-								pid = bm->PREYid[DC_id];			/* Sediment carrion */
-								bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+						regtot = 0;
+						for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
+							regtot += bm->initreg_prop[sp][nreg];
+						}
+						/* Make reg_prop trully proportions */
+						for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
+							if(bm->lastreg_prop[sp][nreg] < no_quota){		// So can have regions where no TAC used
+								bm->RegionalData[sp][nreg][reg_tac_id] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
 							}
-							for(n=BG_id; n<DL_id; n++){				/* Epibenthos */
-								pid = bm->PREYid[n];
-								sid = 2*nvertsp + n;
-								nid = bm->SPnid2guild[sid];
-								bm->initreg_prop[nid][nreg] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+						}
+
+					} else {
+						nstock = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
+						for(nreg=0; nreg<nstock; nreg++){
+							/* Get regional scaling */
+							for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
+								bm->RegionalData[sp][nreg][reg_tac_id] += bm->stock_struct_prop[sp][chrt][nreg] / bm->K_num_cohorts;
 							}
 						}
 					}
-
-					regtot = 0;
-					for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
-						regtot += bm->initreg_prop[sp][nreg];
-					}
-					/* Make reg_prop trully proportions */
-					for(nreg=0; nreg<bm->K_num_active_reg; nreg++){
-						if(bm->lastreg_prop[sp][nreg] < no_quota){		// So can have regions where no TAC used
-							bm->RegionalData[nid][nreg][reg_tac_id] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
-						}
-					}
-
 				} else {
-					nstock = (int)(FunctGroupArray[sp].speciesParams[numstock_id]);
-					for(nreg=0; nreg<nstock; nreg++){
-						/* Get regional scaling */
-						for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
-							bm->RegionalData[nid][nreg][reg_tac_id] += bm->stock_struct_prop[nid][chrt][nreg] / bm->K_num_cohorts;
-						}
-					}
+					/* Dan Holland's model currently assumes US system, which this caricatures */
+					Visit_Council(bm, llogfp);
 				}
-			} else {
-				/* Dan Holland's model currently assumes US system, which this caricatures */
-				Visit_Council(bm, llogfp);
 			}
 		}
 
