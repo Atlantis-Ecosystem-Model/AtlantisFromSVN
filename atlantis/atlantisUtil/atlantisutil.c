@@ -87,6 +87,10 @@
 	28-10-2009 Bec Gorton
 	Changed array sizes and references to get rid of the K_num_fished_sp, K_num_impacted_sp
 	and K_num_fishedTac references.
+
+	30-10-2009 Bec Gorton
+	Added the closeAtlantisOutputFile function.
+
  *********************************************************************/
 
 
@@ -630,6 +634,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	printf("execTime before initBiology  = %e\n", execTime);
 
 	if (do_biology) {
+
 		initBiology(bm, logfp);
 
 		/* Setup the harvest model */
@@ -1625,6 +1630,13 @@ char *getFisheryName(MSEBoxModel *bm, int fisheryIndex) {
 	if (fisheryIndex == recfish_id)
 		return "REC";
 	return bm->fisheryNAME[fisheryIndex];
+}
+
+
+void closeAtlantisOutputFile(FILE *fp) {
+	if (fp != NULL)
+		fclose(fp);
+
 }
 
 /**
