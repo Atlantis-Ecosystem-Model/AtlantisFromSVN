@@ -61,6 +61,9 @@
 				Arrays that were this size have been resized to K_num_tot_sp.
 				Also changed references to the arrays that have been moved into one of the modules.
 
+			02-11-2009 Bec Gorton
+			Removed more references to K_num_fished and K_num_impacted.
+
 ***************************************************************************************/
 
 /*  Open library routines */
@@ -143,19 +146,21 @@ void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
  *****************************************************************************/
 void  Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp)
 {
-	int k = 0, n = 0;
+	int sp = 0, n = 0;
 
 	if(verbose > 1)
 		printf("Initialise fisheries arrays\n");
 
-	for(k=0; k<bm->K_num_fished_sp; k++){
-		for(n=0; n<bm->K_num_fisheries; n++){
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			for(n=0; n<bm->K_num_fisheries; n++){
 
-			bm->TripCatch[k][n] += bm->Catch[ij][k][n][nl];
-			bm->TotCumCatch[k][n] += bm->Catch[ij][k][n][nl];
-			bm->TotCumBiCatch[k][n] += bm->Catch[ij][k][n][nl];
-			bm->CumCatch[k][n][ij][nl] += bm->Catch[ij][k][n][nl];
-			bm->Catch[ij][k][n][nl] = 0.0;
+				bm->TripCatch[sp][n] += bm->Catch[ij][sp][n][nl];
+				bm->TotCumCatch[sp][n] += bm->Catch[ij][sp][n][nl];
+				bm->TotCumBiCatch[sp][n] += bm->Catch[ij][sp][n][nl];
+				bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
+				bm->Catch[ij][sp][n][nl] = 0.0;
+			}
 		}
 	}
 	return;
@@ -169,7 +174,7 @@ void  Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp)
  *****************************************************************************/
 void    UpdateTempCatchArray(MSEBoxModel *bm, FILE *llogfp)
 {
-	int k = 0, n = 0, ij = 0, nl = 0;
+	int sp = 0, n = 0, ij = 0, nl = 0;
 	int d = bm->K_num_catchqueue-1;
 	double list_length = (double)(bm->K_num_catchqueue);
 
@@ -180,26 +185,28 @@ void    UpdateTempCatchArray(MSEBoxModel *bm, FILE *llogfp)
 	   Also setting up first value of LastCatch to work from.
      */
 	if(bm->dayt < (2.0 * bm->dt)){
-		for(k=0; k<bm->K_num_fished_sp; k++){
-			for(n=0; n<bm->K_num_fisheries; n++){
-				for(ij=0; ij<bm->nbox; ij++){
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isFished == TRUE){
+				for(n=0; n<bm->K_num_fisheries; n++){
+					for(ij=0; ij<bm->nbox; ij++){
 
-					/* Set up the catch queue */
-					for(d=0; d<bm->K_num_catchqueue; d++){
-						bm->CatchQueue[k][n][ij][d] = 0;
-						for(nl=0; nl<bm->boxes[ij].nz; nl++){
-							bm->CatchQueue[k][n][ij][d] += (bm->Catch[ij][k][n][nl] / list_length);
+						/* Set up the catch queue */
+						for(d=0; d<bm->K_num_catchqueue; d++){
+							bm->CatchQueue[sp][n][ij][d] = 0;
+							for(nl=0; nl<bm->boxes[ij].nz; nl++){
+								bm->CatchQueue[sp][n][ij][d] += (bm->Catch[ij][sp][n][nl] / list_length);
+							}
 						}
-					}
 
-					/* Store the first value of LastCatch (could simply sum over the catch
-					   too, but hard to guess which is faster when both numlayers and
-					   queue length can vary so stick with queue length here - once off
-					   calculation so not too expensive anyway).
-				     */
-					bm->LastCatch[k][n][ij] = 0.0;
-					for(d=0; d<bm->K_num_catchqueue; d++){
-						bm->LastCatch[k][n][ij] += bm->CatchQueue[k][n][ij][d];
+						/* Store the first value of LastCatch (could simply sum over the catch
+						   too, but hard to guess which is faster when both numlayers and
+						   queue length can vary so stick with queue length here - once off
+						   calculation so not too expensive anyway).
+						 */
+						bm->LastCatch[sp][n][ij] = 0.0;
+						for(d=0; d<bm->K_num_catchqueue; d++){
+							bm->LastCatch[sp][n][ij] += bm->CatchQueue[sp][n][ij][d];
+						}
 					}
 				}
 			}
@@ -207,25 +214,27 @@ void    UpdateTempCatchArray(MSEBoxModel *bm, FILE *llogfp)
 
 	} else {
 		/* Standard case - once queue initialised */
-		for(k=0; k<bm->K_num_fished_sp; k++){
-			for(n=0; n<bm->K_num_fisheries; n++){
-				for(ij=0; ij<bm->nbox; ij++){
-					bm->LastCatch[k][n][ij] -= bm->CatchQueue[k][n][ij][d];
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isFished == TRUE){
+				for(n=0; n<bm->K_num_fisheries; n++){
+					for(ij=0; ij<bm->nbox; ij++){
+						bm->LastCatch[sp][n][ij] -= bm->CatchQueue[sp][n][ij][d];
 
-					/* Shift everything along the CatchQueue one spot */
-					for(d=0; d<bm->K_num_catchqueue-1; d++){
-						bm->CatchQueue[k][n][ij][d+1]=bm->CatchQueue[k][n][ij][d];
+						/* Shift everything along the CatchQueue one spot */
+						for(d=0; d<bm->K_num_catchqueue-1; d++){
+							bm->CatchQueue[sp][n][ij][d+1]=bm->CatchQueue[sp][n][ij][d];
+						}
+						/* Reinitialise first (most recent) spot in the queue as about to fill it */
+						bm->CatchQueue[sp][n][ij][0] = 0;
+
+						for(nl=0; nl<bm->boxes[ij].nz; nl++){
+							bm->CatchQueue[sp][n][ij][0] += (bm->Catch[ij][sp][n][nl] / list_length);
+						}
+
+						/* Update LastCatch */
+						bm->LastCatch[sp][n][ij] += bm->CatchQueue[sp][n][ij][0];
+
 					}
-					/* Reinitialise first (most recent) spot in the queue as about to fill it */
-					bm->CatchQueue[k][n][ij][0] = 0;
-
-					for(nl=0; nl<bm->boxes[ij].nz; nl++){
-						bm->CatchQueue[k][n][ij][0] += (bm->Catch[ij][k][n][nl] / list_length);
-					}
-
-					/* Update LastCatch */
-					bm->LastCatch[k][n][ij] += bm->CatchQueue[k][n][ij][0];
-
 				}
 			}
 		}
@@ -331,7 +340,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 	x = bm->boxes[bm->current_box].inside.x;
 	y = bm->boxes[bm->current_box].inside.y;
 	/* Determine local biomass for vertebrates (invertebrates assume SC entry = Biomass */
-	if(guildcase < bm->K_num_vert_sp){
+	if(FunctGroupArray[guildcase].isVertebrate == TRUE){
 		Wgt = SC + RC;
 		if(Wgt < small_num)
 			Wgt = small_num;     /* To avoid divide by zero problems - Biom will
@@ -369,7 +378,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 		stage = 1;
 
 	/* Convert model weight (mg AFDSW) into g wet weight and then length in cm */
-	if(guildcase < bm->K_num_vert_sp){
+	if(FunctGroupArray[guildcase].isVertebrate == TRUE){
 		wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
 		w_on_a = wi / (li_a + small_num);
 		li = pow(w_on_a, li_b);
@@ -386,7 +395,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 	}
 
 	/* Identify the stock under consideration */
-	if(sp > bm->K_num_vert_sp - 1){
+	if(FunctGroupArray[sp].isVertebrate == FALSE){
 		/* No stock structure for invert stocks yet */
 		this_stock = 0;
 	} else {
@@ -449,7 +458,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			if(flagimposecatch || depend_dis)
 				boxkey_id = BoxKeyMap[bm->current_box][catchkey_id];
 
-			if(flagimposecatch && (guildcase >= bm->K_num_fished_sp)){
+			if(flagimposecatch && FunctGroupArray[guildcase].isFished == FALSE){
 					quit("%s can not have catch imposed, use another option or recode\n", bm->spNAME[guildcase]);
 			}
 			histcatch = 0;
@@ -478,17 +487,25 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				continue;
 			}
 
+
 			mpa_losses = 0.0;
 			if(!flagimposecatch && !flagF){
+
 				/* Determine how much of the effort in the box is applied actually at this depth.
 				If considering a an area that is too shallow to have all
 				the water column layers present	rescale (done in set-up, result read-in here */
 				vertdistrib = Effort_vdistrib[bm->current_box][bm->current_layer][nf];
+//				fprintf(llogfp, "vertdistrib = %e\n", vertdistrib);
+//				fprintf(llogfp, "bm->Effort[bm->current_box][nf] = %e\n", bm->Effort[bm->current_box][nf]);
+
 
 				/* Read total effort for the box from effort matrix and adjust for depth using
 				vertdistrib value from above. Also check if pressure is now zero, if it is skip to next
 				fishery */
 				FCpressure =  bm->Effort[bm->current_box][nf] * vertdistrib;
+
+				fprintf(llogfp, "bm->Effort[bm->current_box][nf] = %e\n",bm->Effort[bm->current_box][nf]);
+
 
 				/**/
 				if(do_debug && bm->newweek){
@@ -531,7 +548,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				}
 
 				/* Make sure invertebrates restricted to constant selectivity options */
-				if((guildcase >= bm->K_num_vert_sp) && (sel_curve > 1)){
+				if((FunctGroupArray[guildcase].isVertebrate == FALSE) && (sel_curve > 1)){
 					/* Scale back addlsm if necessary */
 					if(addlsm != 0.0){
 						switch(sel_curve)
@@ -761,7 +778,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				if(bm->SP_FISHERYprms[sp][nf][TACvsMPA_id] || (flagfcmpa > mix_fix_rolling_mpa)){
 					if(FunctGroupArray[sp].speciesParams[spawn_now_id]){
 						/* In the spawning season then adjust q if a reproductively mature adult age class */
-						if(sp < bm->K_num_vert_sp)
+						if(FunctGroupArray[sp].isVertebrate == TRUE)
 							prop_spawn = bm->FSPB[sp][chrt];
 						else if(stage)
 							prop_spawn = 1;
@@ -950,7 +967,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					/* Load size of catch to impose - currently assume one dump for all
 					fisheries,	FIX - will need to allow for this to be fishery specific
 					(by doing (i*j + i) kind of index allocation) */
-					if((sp < bm->K_num_vert_sp) || (sp == CEPguild_id) || (sp == PWNguild_id))
+					if(FunctGroupArray[sp].groupType == AGE_STRUCTURED || FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS)
 						age_scale_catch = bm->CatchTS_agedistrib[nf][guildcase][chrt];
 					else
 						age_scale_catch = 1.0;
@@ -1074,7 +1091,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				/* Get fishing mortality - corrected from (day-1) to (s-1) */
 				mFC_start_age = (int)(bm->SP_FISHERYprms[sp][nf][mFC_start_age_id]);
 				mFC = bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0;
-				if((sp < bm->K_num_vert_sp) || (sp == CEPguild_id) || (sp == PWNguild_id)){
+				if(FunctGroupArray[sp].groupType == AGE_STRUCTURED || FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
 					if(chrt < mFC_start_age)
 						/* Actually too young to be caught so don't apply the mortality here */
 						mFC = 0;
@@ -1195,7 +1212,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					/* Load size of discards to impose - currently assume one dump for all
 					fisheries,	FIX - will need to allow for this to be fishery specific
 					(by doing (i*j + i) kind of index allocation) */
-					if((sp < bm->K_num_vert_sp) || (sp == CEPguild_id) || (sp == PWNguild_id))
+					if(FunctGroupArray[sp].groupType == AGE_STRUCTURED || FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS)
 						age_scale_catch = bm->DiscardTS_agedistrib[nf][guildcase][chrt];
 					else
 						age_scale_catch = 1.0;
@@ -1230,7 +1247,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				/* Load size of discards to impose - currently assume one dump for all
 				fisheries,	FIX - will need to allow for this to be fishery specific
 				(by doing (i*j + i) kind of index allocation) */
-				if((sp < bm->K_num_vert_sp) || (sp == CEPguild_id) || (sp == PWNguild_id))
+				if(FunctGroupArray[sp].groupType == AGE_STRUCTURED || FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS)
 					age_scale_catch = bm->DiscardTS_agedistrib[nf][guildcase][chrt];
 				else
 					age_scale_catch = 1.0;
@@ -1685,11 +1702,11 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			(*waste) += FCtoDR;
 
 			/**/
-			if(!(_finite(*waste))){
+			//if(!(_finite(*waste))){
 				fprintf(llogfp,"Time: %e, %d-%d %s-%d (sp%d-cat%d) %s waste: %e, loatDetFC final: %e (FCtoDR: %e, SPtoFC: %e, prop_dis_dead: %e)\n",
 					bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, sp, spcat, bm->fisheryNAME[nf], (*waste), loadDetFC, FCtoDR, SPtoFC, prop_dis_dead);
 
-			}
+			//}
 			/**/
 
 			/* Total landed catch */
