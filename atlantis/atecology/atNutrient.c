@@ -213,7 +213,8 @@ void CarrionROC(MSEBoxModel *bm, FILE *llogfp, int processType) {
 
     switch (processType) {
     case WC:
-        bm->atEcologyModule->tracerFlux[FunctGroupArray[bm->atEcologyModule->CarrionIndex].totNTracers[0]] = bm->DetritusProd[wc_id][DCdet_id]
+        bm->atEcologyModule->tracerFlux[FunctGroupArray[bm->atEcologyModule->CarrionIndex].totNTracers[0]] =
+        	  bm->DetritusProd[wc_id][DCdet_id]
             - FunctGroupArray[bm->atEcologyModule->CarrionIndex].invertProps->brokenDown
             - FunctGroupArray[bm->atEcologyModule->CarrionIndex].processProps[0].preyEaten[WC];
 
