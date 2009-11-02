@@ -11,7 +11,8 @@
  *	28-10-2009 Bec Gorton
  *	Added the new arrays that have been moved into this module.
  *
- *
+ *	02-11-2009 Bec Gorton
+ *	Removed references to closeHarvestFile - this has been replaced with the generic closeAtlantisOutputFile function.
  *
  */
 
@@ -22,6 +23,10 @@
 #include <sjwlib.h>
 #include "atHarvest.h"
 
+/**
+ * \brief Allocate the harvest structure.
+ *
+ */
 void allocateHarvestStruct(MSEBoxModel *bm) {
 
 	bm->atHarvestModule = (atHarvestStructure *) malloc(sizeof(atHarvestStructure));
@@ -43,25 +48,22 @@ void allocateHarvestStruct(MSEBoxModel *bm) {
 
 }
 
-void closeHarvestFile(FILE *fp) {
-	if (fp != NULL)
-		fclose(fp);
-
-}
 void freeHarvestStruct(MSEBoxModel *bm) {
 
-	closeHarvestFile(bm->atHarvestModule->anncatchfp);
-	closeHarvestFile(bm->atHarvestModule->annreccatchfp);
-	closeHarvestFile(bm->atHarvestModule->anncpffp);
-	closeHarvestFile(bm->atHarvestModule->anndiscardfp);
-	closeHarvestFile(bm->atHarvestModule->anneffortfp);
-
-
+	closeAtlantisOutputFile(bm->atHarvestModule->anncatchfp);
+	closeAtlantisOutputFile(bm->atHarvestModule->annreccatchfp);
+	closeAtlantisOutputFile(bm->atHarvestModule->anncpffp);
+	closeAtlantisOutputFile(bm->atHarvestModule->anndiscardfp);
+	closeAtlantisOutputFile(bm->atHarvestModule->anneffortfp);
 
 	/* Free the arrays */
 	free3d(bm->atHarvestModule->selectivity);
 	free2d(bm->atHarvestModule->k_cover);
 	free3d(bm->atHarvestModule->FFCDR);
+	free2d(bm->atHarvestModule->CatchSum);
+	i_free1d(bm->atHarvestModule->checkedbox);
+
+
 
 	free3d(bm->atHarvestModule->SELchange);
 	free3d(bm->atHarvestModule->Pchange);
@@ -69,8 +71,7 @@ void freeHarvestStruct(MSEBoxModel *bm) {
 	free4d(bm->atHarvestModule->Qchange);
 	free4d(bm->atHarvestModule->mFCchange);
 	free4d(bm->atHarvestModule->DISCRDchange);
-	free2d(bm->atHarvestModule->CatchSum);
-	i_free1d(bm->atHarvestModule->checkedbox);
+
 
 	free(bm->atHarvestModule);
 }
