@@ -47,8 +47,6 @@ void Annual_Harvest(MSEBoxModel *bm, FILE *llogfp){
 	//Output_Indices(bm);
 
 	return;
-
-
 }
 /**
  *
@@ -113,8 +111,6 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp){
 	}
 }
 
-
-
 /**
   *	A routine to report the aggregate fisheries statistics to date - called from
   *	Check_Gape() in atecology.lib
@@ -130,9 +126,7 @@ void Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
 					bm->dayt, bm->spNAME[sp], bm->atHarvestModule->CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne, bm->atHarvestModule->CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
 		}
 	}
-
 }
-
 
 /**************************************************************************//**
  *	Annual fisheries reset
@@ -146,6 +140,7 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		flagspeffortmodel = (int)(bm->FISHERYprms[nf][flageffortmodel_id]);
 		effort_scale = bm->FISHERYprms[nf][CPUE_effort_scale_id];
+
 		if((flagspeffortmodel == alt_cpue_effort) || (flagspeffortmodel == alt_cpue_scale_effort)){
 			/* Get annual CPUE */
 			totcatch = 0;
