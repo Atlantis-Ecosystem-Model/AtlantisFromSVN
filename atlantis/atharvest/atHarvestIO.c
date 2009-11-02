@@ -16,6 +16,9 @@
 	Arrays that were this size have been resized to K_num_tot_sp.
 	Also changed references to the arrays that have been moved into one of the modules.
 
+	02-11-2009 Bec Gorton
+	Removed more references to K_num_fished and K_num_impacted.
+
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -254,7 +257,7 @@ FILE * initAnnEffortFile(MSEBoxModel *bm){
 FILE * initAnnTACFile(MSEBoxModel *bm){
     FILE *fid;
     char fname[BMSLEN];
-	int sp, flag_sp, spid;
+	int sp, flag_sp;
 
 	/** Create filename **/
 	sprintf(fname,"%sTAC.txt",bm->startfname);
@@ -268,11 +271,12 @@ FILE * initAnnTACFile(MSEBoxModel *bm){
     fprintf(fid,"Time ");
 
 	/* Species caught name */
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp)
-			fprintf(fid," %s", bm->spNAME[spid]);
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+			if(flag_sp)
+				fprintf(fid," %s", bm->spNAME[sp]);
+		}
 	}
 
 	fprintf(fid,"\n");
