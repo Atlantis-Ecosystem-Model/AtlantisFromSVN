@@ -6,6 +6,10 @@
  *	28-10-2009 Bec Gorton
  *	Finished rewriting the management input file parsing code to read in values from the new XML input file.
  *
+ *
+ *	02-11-2009 Bec Gorton
+ *	Fixed a bug in the PrescribedEffortDistribution code.
+ *
  */
 
 /*  Open library routines */
@@ -66,8 +70,10 @@ void ReadPrescribedEffortDistributionXML(MSEBoxModel *bm, xmlNodePtr parent) {
 			sprintf(str, "season%d",season);
 			readAtlantisXMLArrayChecked(ATLANTIS_TEMPORAL_ATTRIBUTE, fisheryNode, proportion_check, str, &values,  bm->nbox);
 
-			for (b = 0; b < bm->nbox; b++)
-				bm->Effort_hdistrib[b][fisheryIndex][season] = values[b];
+			for (b = 0; b < bm->nbox; b++){
+				bm->Effort_hdistrib[b][fisheryIndex][season - 1] = values[b];
+				//fprintf(bm->logFile, "bm->Effort_hdistrib[%d][%d][%d] = %e\n", b, fisheryIndex, season, bm->Effort_hdistrib[b][fisheryIndex][season]);
+			}
 
 			free(values);
 		}
@@ -462,9 +468,11 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	if (do_fish_prm != bm->flagfinfish)
 		quit("flagfinfish and flagfish mismatch. If fishing any vertebrates (flagfish set to 1 above) then set flagfinfish = 1 otherwise set = 0\n");
 
-	for (i = bm->K_num_vert_sp; i < bm->K_num_tot_sp; i++) {
-		if (FunctGroupArray[i].speciesParams[flagfish_id]) {
-			bm->flag_fisheries_on = 1;
+	for (i = 0; i < bm->K_num_vert_sp; i++) {
+		if(FunctGroupArray[i].isVertebrate == FALSE){
+			if (FunctGroupArray[i].speciesParams[flagfish_id]) {
+				bm->flag_fisheries_on = 1;
+			}
 		}
 	}
 
@@ -592,7 +600,7 @@ void readTACXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	bm->RBCalpha = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode,  no_checking, "RBCalpha" );
 	bm->TAC_crit_change = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode,  no_checking, "TAC_crit_change" );
 
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, childGroupingNode, no_checking, "estBo", &bm->estBo, bm->K_num_vert_sp );
+	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, childGroupingNode, no_checking, "estBo", &bm->estBo, bm->K_num_tot_sp );
 
 	readSpeciesParamValues(bm, groupingNode, tier_id);
 
