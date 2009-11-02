@@ -100,6 +100,9 @@ ingroup atecology
 
 				10-06-2009 Bec Gorton
 				Added the SEAGRASS invertebrate type.
+
+				02-11-2009 Bec Gorton
+				Removed references to the bm->K_num_invcohorts value.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -1391,7 +1394,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 
 					/*
 					if(do_debug && spawnupdate){
-						for(chrt=0; chrt<bm->K_num_invcohorts; chrt++){
+						for(chrt=0; chrt<bm->FunctGroupArray[species].numCohorts; chrt++){
 							fprintf(llogfp,"Time: %e, %s doing %d with chrt: %d, startjpopratio: %e (jsp: %e), apopratio: %e (asp: %e)\n",
 								bm->dayt, FunctGroupArray[species].groupCode, i, chrt, INVpopratio[sp][chrt][juv_id], j_sp, INVpopratio[sp][chrt][adult_id], a_sp);
 						}
