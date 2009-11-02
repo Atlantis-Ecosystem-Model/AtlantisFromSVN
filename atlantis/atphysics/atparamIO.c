@@ -59,6 +59,9 @@
 
 					28-10-2009 Bec Gorton
 					Removed the code that set the bm->K_num_fishedtac_sp value.
+
+					30-10-2009 Bec Gorton
+					Removed the K_num_invcohorts value.
 *********************************************************************/
 
 #include <stdio.h>
