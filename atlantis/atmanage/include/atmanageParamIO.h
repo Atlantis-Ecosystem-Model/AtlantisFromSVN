@@ -1,7 +1,7 @@
 //
 // C++ Interface: atecologyInputConvert
 //
-// Description: 
+// Description:
 //
 //
 // Author: Bec Gorton,,,, <gor171@C000445-HF-LIN>, (C) 2008
@@ -13,7 +13,7 @@
 
 /*
 	This structure holds information about the parameters to read into the bm->SP_FISHERYprms array.
-	These structures are used to build a single large regular expression. 
+	These structures are used to build a single large regular expression.
 	When any tags are found that match this regular expression in the input file are found they
 	are enclosed in a specified start and end tag.
 	The manage_readParams function then looks for instances of the start tag and calls the groupSpecificFunction
@@ -54,39 +54,39 @@ extern struct GroupSpecificTags manageTags[NUM_TAGS];
 
 enum endFlag {END, START};
 
-
-
-/* Check functions */
-hash *addGroupSpecificChecks(MSEBoxModel *bm, int index);
-hash *addmEffChecks ( MSEBoxModel *bm );
-hash *addk_coverChecks ( MSEBoxModel *bm );
-hash *addEffort_hdistribChecks ( MSEBoxModel *bm );
-hash *addEffort_vdistribChecks( MSEBoxModel *bm );
-hash *addFC_HABITATlikeChecks ( MSEBoxModel *bm );
-hash *addFgear_conflictChecks ( MSEBoxModel *bm );
-hash *addco_spChecks ( MSEBoxModel *bm );
-hash *addTargetChecks ( MSEBoxModel *bm );
-hash *addTS_agedistribChecks ( MSEBoxModel *bm );
-hash *addRegTACChecks ( MSEBoxModel *bm );
-hash *addBiTAC_RegChecks ( MSEBoxModel *bm );
-hash *addFC_caseChecks ( MSEBoxModel *bm );
-hash *addPortsChecks ( MSEBoxModel *bm );
-
-/* Tag functions */
-void groupSpecificFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void mEffFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void k_coverFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void Effort_hdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void origEffort_vdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void FC_HABITATlikeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void gear_conflictFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void co_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void targetFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void TS_agedistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void RegTACFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void BiTAC_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void FC_caseFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void PortsFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//
+//
+///* Check functions */
+//hash *addGroupSpecificChecks(MSEBoxModel *bm, int index);
+//hash *addmEffChecks ( MSEBoxModel *bm );
+//hash *addk_coverChecks ( MSEBoxModel *bm );
+//hash *addEffort_hdistribChecks ( MSEBoxModel *bm );
+//hash *addEffort_vdistribChecks( MSEBoxModel *bm );
+//hash *addFC_HABITATlikeChecks ( MSEBoxModel *bm );
+//hash *addFgear_conflictChecks ( MSEBoxModel *bm );
+//hash *addco_spChecks ( MSEBoxModel *bm );
+//hash *addTargetChecks ( MSEBoxModel *bm );
+//hash *addTS_agedistribChecks ( MSEBoxModel *bm );
+//hash *addRegTACChecks ( MSEBoxModel *bm );
+//hash *addBiTAC_RegChecks ( MSEBoxModel *bm );
+//hash *addFC_caseChecks ( MSEBoxModel *bm );
+//hash *addPortsChecks ( MSEBoxModel *bm );
+//
+///* Tag functions */
+//void groupSpecificFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void mEffFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void k_coverFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void Effort_hdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void origEffort_vdistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void FC_HABITATlikeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void gear_conflictFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void co_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void targetFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void TS_agedistribFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void RegTACFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void BiTAC_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void FC_caseFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void PortsFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
 
 
 /* Second pass  */
