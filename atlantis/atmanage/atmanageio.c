@@ -10,6 +10,9 @@
 	28/11/2008 Bec Gorton
 	Moved the static files into the manageModule so that they can be freed at the
 	end of the model run.
+
+	02-11-2009 Bec Gorton
+	 Removed references to the K_num_impacted_sp and K_num_fished_sp variables.
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -386,7 +389,7 @@ void Report_TACs(MSEBoxModel *bm, FILE *llogfp)
 
 void writeAnnTAC(FILE *fid, MSEBoxModel *bm)
 {
-    int sp = 0, flag_sp = 0, spid = 0, nf = 0, flagrecfish = 0, in_quota = 0;
+    int sp = 0, flag_sp = 0, nf = 0, flagrecfish = 0, in_quota = 0;
 	FPTYPE totTAC = 0;
 
 	if( verbose > 1)
@@ -397,24 +400,25 @@ void writeAnnTAC(FILE *fid, MSEBoxModel *bm)
 
 	/* Write TAC values */
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		spid = bm->SPid[sp];
-		flag_sp = (int)(FunctGroupArray[spid].speciesParams[flag_id]);
-		if(flag_sp){
-			totTAC = 0;
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
-				in_quota = bm->inQuota[nf][sp];
-				if(!flagrecfish && in_quota){
-					/* Don't include recfishing in quota allocation for now (as often not quota-ed)
-					FIX - may have to change this if recfishing becomes quota allocated group
-					*/
-					/* Convert kg to tonnes */
-					totTAC += bm->TACamt[sp][nf][now_id] / 1000.0;
-				}
-			}
-			if(totTAC < 0)
+		if(FunctGroupArray[sp].isFished == TRUE){
+			flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+			if(flag_sp){
 				totTAC = 0;
-			fprintf(fid," %f", totTAC);		/* No conversion necessary as already in tonnes */
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
+					in_quota = bm->inQuota[nf][sp];
+					if(!flagrecfish && in_quota){
+						/* Don't include recfishing in quota allocation for now (as often not quota-ed)
+						FIX - may have to change this if recfishing becomes quota allocated group
+						*/
+						/* Convert kg to tonnes */
+						totTAC += bm->TACamt[sp][nf][now_id] / 1000.0;
+					}
+				}
+				if(totTAC < 0)
+					totTAC = 0;
+				fprintf(fid," %f", totTAC);		/* No conversion necessary as already in tonnes */
+			}
 		}
 	}
 	fprintf(fid,"\n");
