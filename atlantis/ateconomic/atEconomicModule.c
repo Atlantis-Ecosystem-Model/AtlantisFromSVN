@@ -2,6 +2,10 @@
  *	\file The C file containing the functions that allocation and free the atEconomicStructure.
  *
  *
+ * Revisions:
+ *
+ *	02-11-2009 Bec Gorton
+ *	Removed the closeEconomicFile function and replaced it with the generic closeAtlantisOutputFile function.
  *
  *	@author Bec Gorton 01/Dec/2008
  */
@@ -28,20 +32,14 @@ void allocateEconomicStruct(MSEBoxModel *bm){
 
 }
 
-void closeEconomicFile(FILE *fp)
-{
-	if(fp != NULL)
-		fclose(fp);
-
-}
 void freeEconomicStruct(MSEBoxModel *bm){
 
-	closeEconomicFile(bm->atEconomicModule->anneconindfp);
-	closeEconomicFile(bm->atEconomicModule->efftschedfp);
-	closeEconomicFile(bm->atEconomicModule->realefftschedfp);
-	closeEconomicFile(bm->atEconomicModule->tradefp);
-	closeEconomicFile(bm->atEconomicModule->anneconfp);
-	closeEconomicFile(bm->atEconomicModule->annportfp);
+	closeAtlantisOutputFile(bm->atEconomicModule->anneconindfp);
+	closeAtlantisOutputFile(bm->atEconomicModule->efftschedfp);
+	closeAtlantisOutputFile(bm->atEconomicModule->realefftschedfp);
+	closeAtlantisOutputFile(bm->atEconomicModule->tradefp);
+	closeAtlantisOutputFile(bm->atEconomicModule->anneconfp);
+	closeAtlantisOutputFile(bm->atEconomicModule->annportfp);
 
 	free(bm->atEconomicModule);
 }
