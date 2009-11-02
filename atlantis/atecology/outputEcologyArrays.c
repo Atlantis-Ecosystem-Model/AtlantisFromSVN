@@ -90,7 +90,6 @@ void outputEcologyData(MSEBoxModel *bm, FILE *fp)
 	totalNumberDynVars = 2*numwcvar+numepivar;
 	totalNumberDiagVars = numdiagvar+numfstatvar;
 
-//	ninvcohort = bm->K_num_invcohorts;
 	nummigsp = bm->K_num_tot_sp;
 
 	nprey = nprey_id;   // Number of Invertebrate prey + detritus and availfish
