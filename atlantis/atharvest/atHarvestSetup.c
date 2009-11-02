@@ -11,7 +11,9 @@
  *	28-10-2009 Bec Gorton
  *	Finished rewriting the code to read in the input parameters from the XML file.
  *
- *
+ *	02-11-2009 Bec Gorton
+ *	Added some function comments, changed where the allocateHarvestStruct function is called to ensure
+ *	things are not allocated if the fisheries module is not 'on'.
  *
  */
 
@@ -31,22 +33,25 @@
 #include "atHarvestParamIO.h"
 
 
-
 void setupFisheryPrmStrings(MSEBoxModel *bm);
 
+/**
+ * \brief Initialise the harvest module.
+ */
 void initHarvest(MSEBoxModel *bm, FILE *llogfp){
-	int i,b, nf;
+	int i,b, nf, sp;
 	char convertedXMLFileName[50];
 
 	setupFisheryPrmStrings(bm);
-	allocateHarvestStruct(bm);
+
 
 	if ( !bm->flag_fisheries_on ){
 		return;
 	}
 
+	allocateHarvestStruct(bm);
 	/* Build the converted filename */
-	sprintf(convertedXMLFileName, "%s", bm->fishprmIfname);
+	sprintf(convertedXMLFileName, "%s",bm->fishprmIfname);
 	*(strstr(convertedXMLFileName, ".prm")) = '\0';
 	strcat(convertedXMLFileName, ".xml");
 
@@ -61,20 +66,25 @@ void initHarvest(MSEBoxModel *bm, FILE *llogfp){
 	{
 		for ( b=0; b<2; b++ )
 		{
-			bm->atHarvestModule->selectivity[BCguild_id][i][b] = bm->SP_FISHERYprms[BCguild_id][i][sel_id];//sel_BCi[i];
-			bm->atHarvestModule->selectivity[BDguild_id][i][b] = bm->SP_FISHERYprms[BDguild_id][i][sel_id];//sel_BDi[i];
-			bm->atHarvestModule->selectivity[BFSguild_id][i][b] = bm->SP_FISHERYprms[BFSguild_id][i][sel_id];//sel_BFSi[i];
-			bm->atHarvestModule->selectivity[BFFguild_id][i][b] = bm->SP_FISHERYprms[BFFguild_id][i][sel_id];//sel_BFFi[i];
-			bm->atHarvestModule->selectivity[BFDguild_id][i][b] = bm->SP_FISHERYprms[BFDguild_id][i][sel_id];//sel_BFDi[i];
-			bm->atHarvestModule->selectivity[BGguild_id][i][b] = bm->SP_FISHERYprms[BGguild_id][i][sel_id];//sel_BGi[i];
-			bm->atHarvestModule->selectivity[BMSguild_id][i][b] = bm->SP_FISHERYprms[BMSguild_id][i][sel_id];//sel_BMSi[i];
-			bm->atHarvestModule->selectivity[BMLguild_id][i][b] = bm->SP_FISHERYprms[BMLguild_id][i][sel_id];//sel_BMLi[i];
-			bm->atHarvestModule->selectivity[BMDguild_id][i][b] = bm->SP_FISHERYprms[BMDguild_id][i][sel_id];//sel_BMDi[i];
-			bm->atHarvestModule->selectivity[MAguild_id][i][b] = bm->SP_FISHERYprms[MAguild_id][i][sel_id];//sel_MAi[i];
-			bm->atHarvestModule->selectivity[SGguild_id][i][b] = bm->SP_FISHERYprms[SGguild_id][i][sel_id];//sel_SGi[i];
-			bm->atHarvestModule->selectivity[ZGguild_id][i][b] = bm->SP_FISHERYprms[ZGguild_id][i][sel_id];//sel_ZGi[i];
-			bm->atHarvestModule->selectivity[ZLguild_id][i][b] = bm->SP_FISHERYprms[ZLguild_id][i][sel_id];//sel_ZLi[i];
-			bm->atHarvestModule->selectivity[MBguild_id][i][b] = bm->SP_FISHERYprms[MBguild_id][i][sel_id];//sel_MBi[i];
+			for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].groupType == BIOMASS && FunctGroupArray[sp].isImpacted == TRUE){
+					bm->atHarvestModule->selectivity[sp][i][b] = bm->SP_FISHERYprms[sp][i][sel_id];//sel_BCi[i];
+				}
+			}
+//			bm->atHarvestModule->selectivity[BCguild_id][i][b] = bm->SP_FISHERYprms[BCguild_id][i][sel_id];//sel_BCi[i];
+//			bm->atHarvestModule->selectivity[BDguild_id][i][b] = bm->SP_FISHERYprms[BDguild_id][i][sel_id];//sel_BDi[i];
+//			bm->atHarvestModule->selectivity[BFSguild_id][i][b] = bm->SP_FISHERYprms[BFSguild_id][i][sel_id];//sel_BFSi[i];
+//			bm->atHarvestModule->selectivity[BFFguild_id][i][b] = bm->SP_FISHERYprms[BFFguild_id][i][sel_id];//sel_BFFi[i];
+//			bm->atHarvestModule->selectivity[BFDguild_id][i][b] = bm->SP_FISHERYprms[BFDguild_id][i][sel_id];//sel_BFDi[i];
+//			bm->atHarvestModule->selectivity[BGguild_id][i][b] = bm->SP_FISHERYprms[BGguild_id][i][sel_id];//sel_BGi[i];
+//			bm->atHarvestModule->selectivity[BMSguild_id][i][b] = bm->SP_FISHERYprms[BMSguild_id][i][sel_id];//sel_BMSi[i];
+//			bm->atHarvestModule->selectivity[BMLguild_id][i][b] = bm->SP_FISHERYprms[BMLguild_id][i][sel_id];//sel_BMLi[i];
+//			bm->atHarvestModule->selectivity[BMDguild_id][i][b] = bm->SP_FISHERYprms[BMDguild_id][i][sel_id];//sel_BMDi[i];
+//			bm->atHarvestModule->selectivity[MAguild_id][i][b] = bm->SP_FISHERYprms[MAguild_id][i][sel_id];//sel_MAi[i];
+//			bm->atHarvestModule->selectivity[SGguild_id][i][b] = bm->SP_FISHERYprms[SGguild_id][i][sel_id];//sel_SGi[i];
+//			bm->atHarvestModule->selectivity[ZGguild_id][i][b] = bm->SP_FISHERYprms[ZGguild_id][i][sel_id];//sel_ZGi[i];
+//			bm->atHarvestModule->selectivity[ZLguild_id][i][b] = bm->SP_FISHERYprms[ZLguild_id][i][sel_id];//sel_ZLi[i];
+//			bm->atHarvestModule->selectivity[MBguild_id][i][b] = bm->SP_FISHERYprms[MBguild_id][i][sel_id];//sel_MBi[i];
 		}
 
 		/* Reset checks */
@@ -106,16 +116,26 @@ void initHarvest(MSEBoxModel *bm, FILE *llogfp){
 
 
 }
-
+/**
+ * \brief Free the harvest library.
+ *
+ *
+ */
 void freeHarvest(MSEBoxModel *bm){
+
+	if ( !bm->flag_fisheries_on ){
+			return;
+		}
 
 	freeHarvestStruct(bm);
 }
 
-
-
-
-
+/*
+ * \brief Setup the names of the fishery parameters.
+ *
+ *
+ *
+ */
 void setupFisheryPrmStrings(MSEBoxModel *bm)
 {
 	int i;
