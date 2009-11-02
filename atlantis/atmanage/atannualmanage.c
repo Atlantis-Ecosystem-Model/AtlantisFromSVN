@@ -201,7 +201,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		   FIX - Make this more flexible!
 		*/
 			if(bm->pseudo_assess){
-				if(sp < bm->K_num_vert_sp)
+				if(FunctGroupArray[sp].isVertebrate == TRUE)
 					Psuedo_Estimate_Prm(bm, sp, llogfp);
 				else
 					break;
@@ -463,7 +463,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Set Companion TACs */
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isFished == TRUE){
 
 			co_sp = (int)(FunctGroupArray[sp].speciesParams[co_sp_id]);
@@ -603,7 +603,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Check TAC values */
 	//if(bm->debug == debug_assess){
-		for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
 			if(FunctGroupArray[sp].isFished == TRUE){
 				flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
 				if(flag_sp){
