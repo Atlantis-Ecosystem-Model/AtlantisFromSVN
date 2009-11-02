@@ -16,6 +16,8 @@
 	bm->atManageModule->origEffort_vdistrib = AllocInit2DArrayDouble ( bm->wcnz, bm->K_num_fisheries,0.0 );
 
 
+	02-11-2009 Bec Gorton
+	Removed the closeManageFile and replaced it with the generic closeAtlantisOutputFile function.
 
  */
 
@@ -45,25 +47,15 @@ void allocateManageStruct(MSEBoxModel *bm){
 
 }
 /**
- * \brief Close the given file.
- *
- */
-void closeManageFile(FILE *fp)
-{
-	if(fp != NULL)
-		fclose(fp);
-}
-
-/**
  * \brief Free up the atManageStructure and any arrays contained in the structure.
  */
 void freeManageStruct(MSEBoxModel *bm){
 
 	/* Close the annual TAC reporting file */
-	closeManageFile(bm->atManageModule->anntacfp);
+	closeAtlantisOutputFile(bm->atManageModule->anntacfp);
 
 	/* Close the management and fisheries reporting file */
-	closeManageFile(bm->atManageModule->annhmindxfp);
+	closeAtlantisOutputFile(bm->atManageModule->annhmindxfp);
 
 	d_free3d (bm->atManageModule->CAPchange);
 	free3d ( bm->atManageModule->EFFORTchange );
