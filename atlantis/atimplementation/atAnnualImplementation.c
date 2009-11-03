@@ -18,6 +18,9 @@
 	02-11-2009 Bec Gorton
 	Removed more references to K_num_fished_sp and K_num_impacted_sp.
 
+	03-11-2009 Bec Gorton
+	Fixed a stuffed reference to the TACChange array - this has been moved into the harvestModule structure.
+
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -285,21 +288,21 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 					/* Get forced species specific TAC scaling */
 					if(flagTACchange == 2){
 						TAC_num_changes = (int)(bm->SP_FISHERYprms[sp][fishery_id][TAC_num_changes_id]);
-						if((bm->dayt >= TACchange[sp][fishery_id][0][start_id]) && (TACchange[sp][fishery_id][0][start_id] != 0)){
+						if((bm->dayt >= bm->atImplementationModule->TACchange[sp][fishery_id][0][start_id]) && (bm->atImplementationModule->TACchange[sp][fishery_id][0][start_id] != 0)){
 							for(i=0; i<TAC_num_changes; i++){
-								if( bm->dayt >= TACchange[sp][fishery_id][i][start_id])
+								if( bm->dayt >= bm->atImplementationModule->TACchange[sp][fishery_id][i][start_id])
 									now_change = i;
 							}
-							end_date = (TACchange[sp][fishery_id][now_change][start_id]
-								+ TACchange[sp][fishery_id][now_change][period_id]);
+							end_date = (bm->atImplementationModule->TACchange[sp][fishery_id][now_change][start_id]
+								+ bm->atImplementationModule->TACchange[sp][fishery_id][now_change][period_id]);
 							past_change = now_change - 1;
-							TACmultA = TACchange[sp][fishery_id][now_change][mult_id];
+							TACmultA = bm->atImplementationModule->TACchange[sp][fishery_id][now_change][mult_id];
 							if(now_change > 0)
-								TACmultB = TACchange[sp][fishery_id][past_change][mult_id];
+								TACmultB = bm->atImplementationModule->TACchange[sp][fishery_id][past_change][mult_id];
 							else
 								TACmultB = 1.0;
-							TACstart = TACchange[sp][fishery_id][now_change][start_id];
-							TACperiod = TACchange[sp][fishery_id][now_change][period_id] + small_num;
+							TACstart = bm->atImplementationModule->TACchange[sp][fishery_id][now_change][start_id];
+							TACperiod = bm->atImplementationModule->TACchange[sp][fishery_id][now_change][period_id] + small_num;
 
 							if( end_date < bm->dayt )
 								TAC_scale = TACmultA;
@@ -391,7 +394,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 
 								}
 
-								for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
+								/* Loop through each sediment layer */
+								for(k=0; k<bm->boxes[ij].sm.nz; k++){
 									for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 										switch(FunctGroupArray[sp].groupType){
 											case AGE_STRUCTURED:
