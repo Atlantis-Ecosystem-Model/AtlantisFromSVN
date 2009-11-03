@@ -175,6 +175,9 @@
 					but could easily be moved into the speciesParam array.
 					Also change the fishing params to be an enum instead of a set of #define values.
 
+					30-10-2009 Bec Gorton
+					Removed the K_num_invcohorts value.
+
 					03-11-2009 Bec Gorton
 					Removed the SPtoCATid array as these values are no longer required
 
