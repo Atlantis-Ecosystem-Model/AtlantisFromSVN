@@ -601,23 +601,23 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Set up the diet matrix */
-    for(sp = 0; sp  < bm->K_num_tot_sp; sp++){
+    for(pred = 0; pred  < bm->K_num_tot_sp; pred++){
     	if(FunctGroupArray[sp].isVertebrate == FALSE){
     		for(prey=0; prey<bm->K_num_tot_sp; prey++){
 				/* Don't do anything with the detritus values */
 				if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
 					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
 						if(FunctGroupArray[prey].isDetritus == FALSE){
-						   FunctGroupArray[sp].pSPEat[cohort][prey][sed_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
+						   FunctGroupArray[pred].pSPEat[cohort][prey][sed_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
 						}
-						FunctGroupArray[sp].pSPEat[cohort][prey][epi_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
+						FunctGroupArray[pred].pSPEat[cohort][prey][epi_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
 					}
 				}else{
 					cohort = 0;
 					if(FunctGroupArray[prey].isDetritus == FALSE){
-						FunctGroupArray[sp].pSPEat[cohort][prey][sed_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
+						FunctGroupArray[pred].pSPEat[cohort][prey][sed_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
 					}
-					FunctGroupArray[sp].pSPEat[cohort][prey][epi_id] = FunctGroupArray[sp].pSPEat[cohort][prey][wc_id];
+					FunctGroupArray[pred].pSPEat[cohort][prey][epi_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
 
 				}
         	}
