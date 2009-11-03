@@ -103,6 +103,9 @@ ingroup atecology
 
 				02-11-2009 Bec Gorton
 				Removed references to the bm->K_num_invcohorts value.
+
+				03-11-2009 Bec Gorton
+				Removed references to bm->SPtoCATid..
 ******************************************************************************/
 
 /*  Open library routines */
@@ -1710,12 +1713,11 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
 {
     FPTYPE tracertoDL;
     FPTYPE dummy;
-    int flagimposecatch, guildcat, flag_sp;
+    int flagimposecatch, flag_sp;
     int nf;
 
     flagimposecatch = (int)(FunctGroupArray[guild].speciesParams[flagimpose_id]);
 
-    guildcat = bm->SPtoCATid[guild];
     flag_sp = (int)(FunctGroupArray[guild].speciesParams[flag_id]);
 
     FunctGroupArray[guild].processProps[cohort].dead = 0.0;
@@ -1736,7 +1738,7 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
 
         for(nf=0; nf<bm->K_num_fisheries; nf++){
             if(nf != recfish_id){
-                bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
+                bm->Catch[bm->current_box][guild][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
             } else {
                 bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
             }
