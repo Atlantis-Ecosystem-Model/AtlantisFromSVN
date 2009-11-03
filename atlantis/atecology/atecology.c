@@ -160,6 +160,9 @@ Removed references to K_num_fished_sp and K_num_impacted_sp
 
 02-11-2009 Bec Gorton
 Fixed a bug in the debug flux output code. The water column values were being used in the sediment code.
+
+03-11-2009 Bec Gorton
+Removed references to bm->SPtoCATid.
  **************************************************************************************
 
  General Notes:
@@ -550,7 +553,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 	/* Define pool = 0, flux and flag names */
 	FPTYPE wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFishing = 0;
 
-	int guild = 0, guildcat = 0, cohort = 0, kij = 0, active_sp = 0, flag_sp = 0, nf = 0, present_here = 0, spdem = 0, spplank = 0, spfish = 0,
+	int guild = 0, cohort = 0, kij = 0, active_sp = 0, flag_sp = 0, nf = 0, present_here = 0, spdem = 0, spplank = 0, spfish = 0,
 			fished_chrt = 0, flagimposecatch = 0;
 
 	int max_flux_id = -1;
@@ -731,9 +734,8 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 
 							for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 								if (nf != recfish_id) {
-									guildcat = bm->SPtoCATid[guild];
 
-									bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
+									bm->Catch[bm->current_box][guild][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
 
 									bm->FCcaughttemp[guild][nf][cohort] += bm->FishingResults[nf][CatchAtAge_result_id];
 									bm->SizeCatch[guild][cohort][nf][bm->current_box] += bm->FishingResults[nf][CatchAtAge_result_id];
@@ -2044,10 +2046,9 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == AGE_STRUCTURED
 						|| FunctGroupArray[guild].invert_type == LG_ZOO) {
 
-					guildcat = bm->SPtoCATid[guild];
 					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 						if (nf != recfish_id) {
-							wcFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
+							wcFishing += bm->Catch[bm->current_box][guild][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
 						} else {
 							wcFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small_num);
 						}
@@ -2696,7 +2697,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 	FPTYPE wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFlux4 = 0, smFlux = 0, smFlux1 = 0, smFlux2 = 0, epiFlux = 0, epiFlux1 = 0, epiFlux2 = 0,
 			epiFishing = 0, TotFlux = 0;
 
-	int guild = 0, guildcat = 0, kij = 0, i = 0, now_change = 0, past_change = 0, flag_sp = 0, active_sp = 0, nf = 0, fished_chrt = 0;
+	int guild = 0, kij = 0, i = 0, now_change = 0, past_change = 0, flag_sp = 0, active_sp = 0, nf = 0, fished_chrt = 0;
 
 	int max_flux_id = -1;
 	int flux_model_id = -1;
@@ -3565,10 +3566,9 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 					/* select the vertebrate, age structured groups and large zooplankton */
 					if (FunctGroupArray[guild].habitat_type == EPIFAUNA || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type
 							== MICROPHTYBENTHOS) {
-						guildcat = bm->SPtoCATid[guild];
 						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 							if (nf != recfish_id) {
-								epiFishing += bm->Catch[bm->current_box][guildcat][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
+								epiFishing += bm->Catch[bm->current_box][guild][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
 							} else {
 								epiFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small_num);
 							}
