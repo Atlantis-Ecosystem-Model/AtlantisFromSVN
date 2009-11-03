@@ -91,6 +91,8 @@
 	30-10-2009 Bec Gorton
 	Added the closeAtlantisOutputFile function.
 
+	03-11-2009 Bec Gorton
+	Removed the SPtoCATid array as these values are no longer required
  *********************************************************************/
 
 
@@ -1107,7 +1109,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	setAssessNameID(bm);
 
 	bm->SPid = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
-	bm->SPtoCATid = AllocInit1DArrayInt(bm->K_num_tot_sp, Not_fished_id);
 
 	/* Set-up debugging arrays */
 	totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
@@ -1360,7 +1361,6 @@ void modelshutdown(MSEBoxModel *bm)
     c_free2d(bm->portindxNAME);
 
     free1d(bm->estinitpop);
-    i_free1d(bm->SPtoCATid);
     free2d(bm->diagnost);
     i_free1d(bm->SPid);
 
