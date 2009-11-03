@@ -48,7 +48,7 @@
 Modelling variables for control of processes within the model
 */
 
-extern int **catchind, **BoxKeyMap, *MPAKeyMap;
+extern int /***catchind,*/ **BoxKeyMap, *MPAKeyMap;
 
 extern FPTYPE ***p_fishi, ***Effort_vdistrib, ****p_fish_origi, ***MPAchange, **FC_hdistrib, **effort_scale,
 	***Effort_hdistrib;
