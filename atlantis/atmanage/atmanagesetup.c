@@ -128,6 +128,10 @@
 
 			02-11-2009 Bec Gorton
 			Removed additional references to K_num_vert_sp, K_num_impacted_sp and K_num_fished_sp.
+
+			03-11-2009 Bec Gorton
+			Removed the readFCTargetValue() function and the declaration of the bm->SPtoCATid array.
+			Also removed the readFCValue function.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -232,6 +236,8 @@ void postLoadFISHERYParams ( MSEBoxModel *bm, int guild, int i );
 int  getMaxFISHERYParmValue ( MSEBoxModel *bm, int paramIndex );
 int  getMaxSP_FISHERYParmValue ( MSEBoxModel *bm, int paramIndex );
 void determineEffortDepth(MSEBoxModel *bm );
+void calculateflagimpose(MSEBoxModel *bm);
+void calculateAgeVulnerability(MSEBoxModel *bm, FILE *llogfp );
 
 
 /********************************************************************//**
@@ -254,14 +260,12 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 
 	char   fisheriesfile[120];
 	char convertedXMLFileName[50];
-	int *impose_classes;	// local array used in setting of flagimposeglobal
 
-	FPTYPE Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0,
-		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumBiTAC = 0;
+	FPTYPE totTAC = 0, sumBiTAC = 0;
 	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0,
-		nummigsp = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
-		nbasket = 0, count_it = 0, ij = 0, age50 = 0, age95 = 0, chrt = 0, sn = 0, rn = 0, sel_curve = 0, age_mat = 0,
-		stage = 0, spid = 0, flag_sp = 0, flagspeffortmodel = 0, nimp = 0, maximp = 0, bim = 0, in_quota = 0, Kreg = 0;
+		sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
+		nbasket = 0, count_it = 0, ij = 0,
+		spid = 0, flag_sp = 0, flagspeffortmodel = 0, bim = 0, in_quota = 0, Kreg = 0;
 	int nfleets = bm->K_num_fisheries;
 
     first_data_done = 0;
@@ -278,8 +282,6 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     {
         /* If not using fishing don't bother with any of the parameters, set the ID match and leave */
         printf ( "Skipping fisheries as not active\n" );
-      //  bm->SPtoGUILD = ( int * ) i_alloc1d ( K_num_prey );
-      //  bm->GUILDtoSP = ( int * ) i_alloc1d ( bm->K_num_tot_sp );
         bm->reg_season = ( int * ) i_alloc1d ( bm->K_num_reg );
         setSPid ( bm );
         /* Create basket quota management arrays */
@@ -310,16 +312,10 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
     strcpy ( fisheriesfile, bm->fishprmIfname );
 
-	// Build the converted filename
-	//sprintf(convertedFileName, "con_%s", fisheriesfile);
-	// Convert the file.
-
 	/* Build the converted filename */
-
-    strcpy(convertedXMLFileName, "management.xml");
-    //sprintf(convertedXMLFileName, "%s", "management");
-	//*(strstr(convertedXMLFileName, ".prm")) = '\0';
-	//strcat(convertedXMLFileName, ".xml");
+    sprintf(convertedXMLFileName, "%s",bm->ncOfname);
+	*(strstr(convertedXMLFileName, ".nc")) = '\0';
+	strcat(convertedXMLFileName, "_management.xml");
 
 	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
 
@@ -370,20 +366,17 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     }
 
     /* Parameter check *************************************************************/
-    if ( bm->FISHERYprms[recfish_id][flageffortmodel_id] == 5 || bm->FISHERYprms[recfish_id][flageffortmodel_id] == 3 )
-    {
+    if ( bm->FISHERYprms[recfish_id][flageffortmodel_id] == 5 || bm->FISHERYprms[recfish_id][flageffortmodel_id] == 3 ){
         bm->FISHERYprms[recfish_id][flageffortmodel_id] = 4;
         fprintf ( llogfp,"Effort model for recreational fishing was set to dynamic effort, this is only appropriate for commerical fleets, so effort model reset to 4\n" );
         warn ( "Effort model for recreational fishing was set to dynamic effort, this is only appropriate for commerical fleets, so effort model reset to 4\n" );
     }
 
     bm->Council_needed = 0;
-    for ( nf=0; nf<bm->K_num_fisheries; nf++ )
-    {
+    for ( nf=0; nf<bm->K_num_fisheries; nf++ ){
         /* Check whether effort model uses previous days effort in setting new effort */
         flagspeffortmodel = ( int ) ( bm->FISHERYprms[nf][flageffortmodel_id] );
-        if ( ( flagspeffortmodel < wgt_effort ) || ( flagspeffortmodel == ideal_distrib_effort ) )
-        {
+        if ( ( flagspeffortmodel < wgt_effort ) || ( flagspeffortmodel == ideal_distrib_effort ) ){
             bm->FISHERYprms[nf][flaguse_preveffort_id] = 0;
         }
         else
@@ -391,8 +384,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         /* Check to see if need to visit councils in a US-like system */
         flagspeffortmodel = ( int ) ( bm->FISHERYprms[nf][flagmanage_id] );
         bm->FISHERYprms[nf][visitcouncil_id] = 0;
-        if ( flagspeffortmodel == cumTACclosure_mgmt )
-        {
+        if ( flagspeffortmodel == cumTACclosure_mgmt ){
             bm->Council_needed = 1;
             bm->FISHERYprms[nf][visitcouncil_id] = 1;
         }
@@ -432,16 +424,11 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     /* Setup memory for arrays ***********************************************************/
     printf ( "Create fisheries arrays\n" );
 
-    /* Indices needed to define array size */
-   // i = 2*bm->K_num_vert_sp + K_num_prey;
-    nummigsp = 2*bm->K_num_migout+1;
-    sp = 2*bm->K_num_migout+1;
-	impose_classes = AllocInit1DArrayInt(K_num_impose_classes, 0 );
 
 
     /* Set indices of all tracers and variables */
     InitialiseFCArrays ( bm );
-    getCatchIndex ( bm );
+    //getCatchIndex ( bm );
 
     printf ( "Populate fisheries arrays\n" );
 
@@ -535,13 +522,6 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 				  for ( bim=0; bim<6; bim++ )
 					  bm->BiTACamt[bim][sp][i][now_id] = no_quota;
 				}
-
-				/* Find out what setting of flagimpose global should be */
-				for ( nimp=0; nimp <K_num_impose_classes; nimp++ )
-				{
-					if ( bm->SP_FISHERYprms[sp][i][flagimposecatch_id] > 0 )
-						impose_classes[nimp] += 1;
-				}
 			}
 		}
         if ( !i )
@@ -568,16 +548,9 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 			}
 		}
 	}
-    /* Find final flagimposeglobal setting - most common result across all groups */
-    maximp = 0;
-    for ( nimp=0; nimp<K_num_impose_classes; nimp++ )
-    {
-        if ( impose_classes[nimp] > maximp )
-        {
-            maximp = impose_classes[nimp];
-            bm->flagimposeglobal = nimp;
-        }
-    }
+
+	/* Calculate the global flagimpose value */
+	calculateflagimpose(bm);
 
     for ( i=0; i<bm->K_num_tot_sp; i++ ){
     	if(FunctGroupArray[i].isFished == TRUE){
@@ -943,124 +916,9 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         }
     }
 
-    /* Calculate age of 50% and 95% capture defaults */
-    for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
-    	if(FunctGroupArray[sp].groupType == AGE_STRUCTURED ){
-			li_a = FunctGroupArray[sp].speciesParams[li_a_id];
-			li_b = 1.0 / ( FunctGroupArray[sp].speciesParams[li_b_id] + small_num );
-			age50 = bm->K_num_cohorts-1;
-			age95 = bm->K_num_cohorts-1;
-			age_mat = ( int ) ( FunctGroupArray[sp].speciesParams[age_mat_id] );
-			for ( chrt=0; chrt<FunctGroupArray[sp].numCohorts; chrt++ ){
-				if ( chrt < age_mat )
-					stage = 0;
-				else
-					stage = 1;
 
-				sn = FunctGroupArray[sp].structNTracers[chrt];
-				rn = FunctGroupArray[sp].resNTracers[chrt];
-
-				Wgt = bm->boxes[0].tr[0][sn] + bm->boxes[0].tr[0][rn];
-				wi = ( Wgt * k_wetdry * bm->X_CN ) / 1000.0;
-				w_on_a = wi / ( li_a + small_num );
-				li = pow ( w_on_a, li_b );
-				for ( nf=0; nf<bm->K_num_fisheries; nf++ ){
-
-					sel_curve = ( int ) ( bm->FISHERYprms[nf][selcurve_id] );
-
-					fprintf(llogfp, "bm->atHarvestModule->selectivity[%d][%d][%d] = %e\n", sp, nf, stage, bm->atHarvestModule->selectivity[sp][nf][stage]);
-
-					switch ( sel_curve )
-					{
-						case q_const_id:	/* Group specific constant */
-							sel = bm->SP_FISHERYprms[sp][nf][sel_id];
-							break;
-						case q_ageconst_id:	/* Constant proportion of maturity stage - also used for stages in cephalopods */
-							sel = bm->atHarvestModule->selectivity[sp][nf][stage];
-							break;
-						case q_logistic_id:	/* Dynamic so selectivity based on size, logistic */
-							sel_b = bm->FISHERYprms[nf][sel_b_id];
-							sel_lsm = bm->FISHERYprms[nf][sel_lsm_id];
-							sel = 1.0 / ( 1.0 + exp ( -sel_b * ( li - sel_lsm ) ) );
-							break;
-						case q_norm_id:	/* Dynamic so selectivity based on size, normal */
-							sel_lsm = bm->FISHERYprms[nf][sel_normlsm_id];
-							sel_sigma = bm->FISHERYprms[nf][sel_normsigma_id];
-							step1 = li - sel_lsm;
-							step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
-							sel = exp ( step2 );
-							break;
-						case q_lognorm_id:	/* Dynamic so selectivity based on size, lognormal */
-							sel_lsm = bm->FISHERYprms[nf][sel_lognormlsm_id];
-							sel_sigma = bm->FISHERYprms[nf][sel_lognormsigma_id];
-							sel = lognorm_distrib ( sel_lsm, sel_sigma, li );
-							break;
-						case q_gamma_id:	/* Dynamic so selectivity based on size, gamma */
-							sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + small_num;
-							sel_sigma = bm->FISHERYprms[nf][sel_gammasigma_id];
-							step1 = sel_lsm * sel_lsm + 4.0 * sel_sigma * sel_sigma;
-							step2 = ( sqrt ( step1 ) - sel_lsm ) / 2.0 + small_num;
-							sel = pow ( ( li / sel_lsm ), ( sel_lsm / step2 ) ) * exp ( ( sel_lsm - li ) / step2 );
-							break;
-						case q_knife_id: /* Knife edged */
-							if(FunctGroupArray[sp].groupType == AGE_STRUCTURED){
-								/* For vertebrates check to see if over minimum length */
-								sel_lsm = bm->atHarvestModule->selectivity[sp][nf][juv_id];
-								if ( li < sel_lsm )
-									sel = 0.0;
-								else
-									sel = bm->atHarvestModule->selectivity[sp][nf][adult_id];
-							}
-							else
-							{
-								/* For invertebrates assume all equally available as no size check possible */
-								sel = bm->SP_FISHERYprms[sp][nf][sel_id];
-							}
-							break;
-						case q_bimodal_id:	/* Bimodal "normal" selectivity curve based on size */
-							sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
-							sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
-							step1 = li - sel_lsm;
-							step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
-							sel1 = exp ( step2 );
-							sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id];
-							step1 = li - sel_lsm;
-							step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
-							sel2 = exp ( step2 );
-							sel = max ( sel1, sel2 );
-							break;
-						default:
-							quit ( "No such selectivity curve defined (%d) - value must be between 0 and 6 currently\n", sel_curve );
-							break;
-					}
-
-					/* Ensure selecitivity is bounded between zero and one */
-					if ( sel > 1.0 )
-						sel = 1.0;
-					if ( sel < 0.0 )
-						sel = 0.0;
-
-					//fprintf(llogfp, "For %s-%d in %s get sel = %e\n", bm->spNAME[sp], chrt, bm->fisheryNAME[nf], sel);
-
-
-					/* 50% vulnerability to the fisheries */
-					if ( ( sel > 0.50 ) && ( chrt < age50 ) ){
-						FunctGroupArray[sp].speciesParams[Age50pcntV_id] = chrt;
-						age50 = chrt;
-					}
-					/* 95% vulnerability to the fisheries */
-					if ( ( sel > 0.95 ) && ( chrt < age95 ) ){
-						FunctGroupArray[sp].speciesParams[Age95pcntV_id] = chrt;
-						age95 = chrt;
-					}
-				}
-			}
-			if ( verbose ){
-				fprintf ( llogfp, "For %s setting Vage50 = %e, Vage95 = %e\n",
-						  bm->spNAME[sp], FunctGroupArray[sp].speciesParams[Age50pcntV_id], FunctGroupArray[sp].speciesParams[Age95pcntV_id] );
-			}
-		}
-    }
+    /* Calculate the 95% and 50% vulnerability */
+    calculateAgeVulnerability(bm, llogfp);
 
 
     /* Check to see what recreational fishing model is in use - important for population updating */
@@ -1109,8 +967,6 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     printf ( "Free unneeded memory\n" );
     FreeFCParamArrays ( bm );
 
-    /* Free local array */
-    i_free1d ( impose_classes );
 
 	free(ManageParamStructArray);
     return;
@@ -1274,329 +1130,264 @@ void setSPid ( MSEBoxModel *bm )
     bm->SPid[BCcat_id] = BCguild_id;
     bm->SPid[ZGcat_id] = ZGguild_id;
 
-    /* Matching cat_ids to basic species (guild ids) */
-    bm->SPtoCATid[FPL_id] = FPLcat_id;
-    bm->SPtoCATid[FPS_id] = FPScat_id;
-    bm->SPtoCATid[FPO_id] = FPOcat_id;
-    bm->SPtoCATid[FVD_id] = FVDcat_id;
-    bm->SPtoCATid[FVV_id] = FVVcat_id;
-    bm->SPtoCATid[FVS_id] = FVScat_id;
-    bm->SPtoCATid[FVT_id] = FVTcat_id;
-    bm->SPtoCATid[FVO_id] = FVOcat_id;
-    bm->SPtoCATid[FVB_id] = FVBcat_id;
-    bm->SPtoCATid[FMM_id] = FMMcat_id;
-    bm->SPtoCATid[FMN_id] = FMNcat_id;
-    bm->SPtoCATid[FBP_id] = FBPcat_id;
-    bm->SPtoCATid[FDD_id] = FDDcat_id;
-    bm->SPtoCATid[FDS_id] = FDScat_id;
-    bm->SPtoCATid[FDB_id] = FDBcat_id;
-    bm->SPtoCATid[FDC_id] = FDCcat_id;
-    bm->SPtoCATid[FDO_id] = FDOcat_id;
-    bm->SPtoCATid[FDE_id] = FDEcat_id;
-    bm->SPtoCATid[FDF_id] = FDFcat_id;
-    bm->SPtoCATid[FDP_id] = FDPcat_id;
-    bm->SPtoCATid[FDM_id] = FDMcat_id;
-    bm->SPtoCATid[SHB_id] = SHBcat_id;
-    bm->SPtoCATid[SHR_id] = SHRcat_id;
-    bm->SPtoCATid[SHD_id] = SHDcat_id;
-    bm->SPtoCATid[SHC_id] = SHCcat_id;
-    bm->SPtoCATid[SHP_id] = SHPcat_id;
-    bm->SPtoCATid[SSK_id] = SSKcat_id;
-    bm->SPtoCATid[PIN_id] = PINcat_id;
-    bm->SPtoCATid[WDG_id] = WDGcat_id;
-    bm->SPtoCATid[REP_id] = REPcat_id;
-    bm->SPtoCATid[SB_id] = SBcat_id;
-    bm->SPtoCATid[SP_id] = SPcat_id;
-    bm->SPtoCATid[WHB_id] = WHBcat_id;
-    bm->SPtoCATid[WHT_id] = WHTcat_id;
-    bm->SPtoCATid[WHS_id] = WHScat_id;
-    bm->SPtoCATid[CEPguild_id] = CEPcat_id;
-    bm->SPtoCATid[BGguild_id] = BGcat_id;
-    bm->SPtoCATid[BFSguild_id] = BFScat_id;
-    bm->SPtoCATid[BFDguild_id] = BFDcat_id;
-    bm->SPtoCATid[BFFguild_id] = BFFcat_id;
-    bm->SPtoCATid[BMSguild_id] = BMScat_id;
-    bm->SPtoCATid[BMDguild_id] = BMDcat_id;
-    bm->SPtoCATid[BMLguild_id] = BMLcat_id;
-    bm->SPtoCATid[PWNguild_id] = PWNcat_id;
-    bm->SPtoCATid[ZLguild_id] = ZLcat_id;
-    bm->SPtoCATid[BDguild_id] = BDcat_id;
-    bm->SPtoCATid[MAguild_id] = MAcat_id;
-    bm->SPtoCATid[SGguild_id] = SGcat_id;
-    bm->SPtoCATid[ZGguild_id] = ZGcat_id;
-    bm->SPtoCATid[BCguild_id] = BCcat_id;
-    bm->SPtoCATid[MBguild_id] = MBcat_id;
-
     return;
 }
 
-
-/* Index determination routines **********************************************************
-The routine setCatchIndex(MSEBoxModel *pbm) is called by initManage.
-**/
-
-void getCatchIndex ( MSEBoxModel *bm )
-/* This sets up arrays of fish info and fish prey indices
- * to speed up fish movement and averaging process
- */
-{
-
-    /* Get tracer indices for commerical fisheries */
-    catchind[BDcat_id][BDdredge_id] = BD_Catch_FC4_i;
-    catchind[BDcat_id][BDdive_id] = BD_Catch_FC22_i;
-    catchind[BFScat_id][BFSdredge_id] = BFS_Catch_FC4_i;
-    catchind[BFFcat_id][BFFdredge_id] = BFF_Catch_FC4_i;
-    catchind[BFFcat_id][BFFdive_id] = BFF_Catch_FC22_i;
-    catchind[BGcat_id][BGdredge_id] = BG_Catch_FC4_i;
-    catchind[BGcat_id][BGdive_id] = BG_Catch_FC22_i;
-    catchind[BMScat_id][BMStrap_id] = BMS_Catch_FC10_i;
-    catchind[BMScat_id][BMStrawl_id] = BMS_Catch_FC12_i;
-    catchind[BMScat_id][BMSdive_id] = BMS_Catch_FC22_i;
-    catchind[BMScat_id][BMSptrawl_id] = BMS_Catch_FC26_i;
-    catchind[BMLcat_id][BMLtrap_id] = BML_Catch_FC10_i;
-    catchind[BMLcat_id][BMLdive_id] = BML_Catch_FC22_i;
-    catchind[BMLcat_id][BMLptrawl_id] = BML_Catch_FC26_i;
-    catchind[CEPcat_id][CEPmidwc_id] = CEP_Catch_FC1_i;
-    catchind[CEPcat_id][CEPjig_id] = CEP_Catch_FC2_i;
-    catchind[CEPcat_id][CEPtrawl_id] = CEP_Catch_FC13_i;
-    catchind[MAcat_id][MAmow_id] = MA_Catch_FC32_i;
-    catchind[PWNcat_id][PWNtrap_id] = PWN_Catch_FC10_i;
-    catchind[PWNcat_id][PWNmidwc_id] = PWN_Catch_FC25_i;
-    catchind[PWNcat_id][PWNptrawl_id] = PWN_Catch_FC26_i;
-    catchind[ZLcat_id][ZLmidwc_id] = ZL_Catch_FC28_i;
-    catchind[FPLcat_id][FPLmidwc_id] = FPL_Catch_FC3_i;
-    catchind[FPLcat_id][FPLpseine_id] = FPL_Catch_FC9_i;
-    catchind[FPLcat_id][FPLmidwc4_id] = FPL_Catch_FC17_i;
-    catchind[FPLcat_id][FPLtrawl_id] = FPL_Catch_FC27_i;
-    catchind[FPScat_id][FPSmidwc_id] = FPS_Catch_FC3_i;
-    catchind[FPScat_id][FPSpseine_id] = FPS_Catch_FC9_i;
-    catchind[FPLcat_id][FPSmidwc4_id] = FPS_Catch_FC17_i;
-    catchind[FPScat_id][FPStrawl_id] = FPS_Catch_FC27_i;
-    catchind[FPOcat_id][FPOmidwc_id] = FPO_Catch_FC3_i;
-    catchind[FPOcat_id][FPOpseine_id] = FPO_Catch_FC9_i;
-    catchind[FPOcat_id][FPOtrawl3_id] = FPO_Catch_FC14_i;
-    catchind[FPOcat_id][FPOtrawl4_id] = FPO_Catch_FC15_i;
-    catchind[FPOcat_id][FPOdseine_id] = FPO_Catch_FC18_i;
-    catchind[FPOcat_id][FPOpseine_id] = FPO_Catch_FC23_i;
-    catchind[FPOcat_id][FPOtrawl_id] = FPO_Catch_FC27_i;
-    catchind[FPOcat_id][FPOtrap_id] = FPO_Catch_FC29_i;
-    catchind[FPOcat_id][FPOdline_id] = FPO_Catch_FC30_i;
-    catchind[FPOcat_id][FPOnet_id] = FPO_Catch_FC31_i;
-    catchind[FDDcat_id][FDDnet_id] = FDD_Catch_FC5_i;
-    catchind[FDDcat_id][FDDtrap_id] = FDD_Catch_FC11_i;
-    catchind[FDDcat_id][FDDtrawl_id] = FDD_Catch_FC14_i;
-    catchind[FDDcat_id][FDDmidwc_id] = FDD_Catch_FC17_i;
-    catchind[FDDcat_id][FDDdline_id] = FDD_Catch_FC19_i;
-    catchind[FDDcat_id][FDDtrap2_id] = FDD_Catch_FC29_i;
-    catchind[FDDcat_id][FDDnet2_id] = FDD_Catch_FC31_i;
-    catchind[FDScat_id][FDSmidwc_id] = FDS_Catch_FC1_i;
-    catchind[FDScat_id][FDSnet_id] = FDS_Catch_FC5_i;
-    catchind[FDScat_id][FDStrawl2_id] = FDS_Catch_FC14_i;
-    catchind[FDScat_id][FDStrawl_id] = FDS_Catch_FC15_i;
-    catchind[FDScat_id][FDStrawl3_id] = FDS_Catch_FC16_i;
-    catchind[FDScat_id][FDSmidwc2_id] = FDS_Catch_FC17_i;
-    catchind[FDScat_id][FDSdseine_id] = FDS_Catch_FC18_i;
-    catchind[FDScat_id][FDSline_id] = FDS_Catch_FC19_i;
-    catchind[FDScat_id][FDSpseine_id] = FDS_Catch_FC23_i;
-    catchind[FDScat_id][FDStrap3_id] = FDS_Catch_FC29_i;
-    catchind[FDScat_id][FDSline3_id] = FDS_Catch_FC30_i;
-    catchind[FDScat_id][FDSnet2_id] = FDS_Catch_FC31_i;
-    catchind[FDBcat_id][FDBtrawl2_id] = FDB_Catch_FC14_i;
-    catchind[FDBcat_id][FDBtrawl_id] = FDB_Catch_FC15_i;
-    catchind[FDBcat_id][FDBdseine_id] = FDB_Catch_FC18_i;
-    catchind[FDBcat_id][FDBpseine_id] = FDB_Catch_FC23_i;
-    catchind[FDBcat_id][FDBtrap_id] = FDB_Catch_FC29_i;
-    catchind[FDBcat_id][FDBdline_id] = FDB_Catch_FC30_i;
-    catchind[FDBcat_id][FDBnet_id] = FDB_Catch_FC31_i;
-    catchind[FDCcat_id][FDCnet_id] = FDC_Catch_FC5_i;
-    catchind[FDCcat_id][FDCtrap_id] = FDC_Catch_FC11_i;
-    catchind[FDCcat_id][FDCtrawl_id] = FDC_Catch_FC14_i;
-    catchind[FDCcat_id][FDCtrawl4_id] = FDC_Catch_FC19_i;
-    catchind[FDOcat_id][FDOtrawl2_id] = FDO_Catch_FC14_i;
-    catchind[FDOcat_id][FDOtrawl_id] = FDO_Catch_FC16_i;
-    catchind[FDEcat_id][FDEmidwc_id] = FDE_Catch_FC3_i;
-    catchind[FDEcat_id][FDEseine_id] = FDE_Catch_FC9_i;
-    catchind[FDEcat_id][FDEtrawl3_id] = FDE_Catch_FC14_i;
-    catchind[FDEcat_id][FDEtrawl_id] = FDE_Catch_FC15_i;
-    catchind[FDEcat_id][FDEmidwc2_id] = FDE_Catch_FC17_i;
-    catchind[FDEcat_id][FDEtrawl2_id] = FDE_Catch_FC27_i;
-    catchind[FDEcat_id][FDEtrap_id] = FDE_Catch_FC29_i;
-    catchind[FDEcat_id][FDEline_id] = FDE_Catch_FC30_i;
-    catchind[FDEcat_id][FDEnet_id] = FDE_Catch_FC31_i;
-    catchind[FDFcat_id][FDFnet_id] = FDF_Catch_FC5_i;
-    catchind[FDFcat_id][FDFtrawl_id] = FDF_Catch_FC14_i;
-    catchind[FDFcat_id][FDFline_id] = FDF_Catch_FC19_i;
-    catchind[FDFcat_id][FDFline3_id] = FDF_Catch_FC30_i;
-    catchind[FDMcat_id][FDMtrawl_id] = FDM_Catch_FC14_i;
-    catchind[FDMcat_id][FDMtrawl3_id] = FDM_Catch_FC15_i;
-    catchind[FDMcat_id][FDMdseine_id] = FDM_Catch_FC18_i;
-    catchind[FDMcat_id][FDMpseine_id] = FDM_Catch_FC23_i;
-    catchind[FDMcat_id][FDMtrap2_id] = FDM_Catch_FC29_i;
-    catchind[FDMcat_id][FDMdline_id] = FDM_Catch_FC30_i;
-    catchind[FDMcat_id][FDMnet_id] = FDM_Catch_FC31_i;
-    catchind[FDPcat_id][FDPmidwc_id] = FDP_Catch_FC1_i;
-    catchind[FDPcat_id][FDPnet_id] = FDP_Catch_FC6_i;
-    catchind[FDPcat_id][FDPtrap_id] = FDP_Catch_FC10_i;
-    catchind[FDPcat_id][FDPtrap2_id] = FDP_Catch_FC11_i;
-    catchind[FDPcat_id][FDPtrawl_id] = FDP_Catch_FC14_i;
-    catchind[FDPcat_id][FDPtrawl2_id] = FDP_Catch_FC15_i;
-    catchind[FDPcat_id][FDPtrawl3_id] = FDP_Catch_FC16_i;
-    catchind[FDPcat_id][FDPmidwc2_id] = FDP_Catch_FC17_i;
-    catchind[FDPcat_id][FDPline_id] = FDP_Catch_FC20_i;
-    catchind[FDPcat_id][FDPpseine_id] = FDP_Catch_FC23_i;
-    catchind[FDPcat_id][FDPptrawl_id] = FDP_Catch_FC26_i;
-    catchind[FDPcat_id][FDPtrap3_id] = FDP_Catch_FC29_i;
-    catchind[FDPcat_id][FDPline2_id] = FDP_Catch_FC30_i;
-    catchind[FMMcat_id][FMMmidwc2_id] = FMM_Catch_FC1_i;
-    catchind[FMMcat_id][FMMtrawl_id] = FMM_Catch_FC14_i;
-    catchind[FMMcat_id][FMMtrawl3_id] = FMM_Catch_FC16_i;
-    catchind[FMMcat_id][FMMmidwc_id] = FMM_Catch_FC17_i;
-    catchind[FMMcat_id][FMMtrap_id] = FMM_Catch_FC29_i;
-    catchind[FMNcat_id][FMNtrap_id] = FMN_Catch_FC11_i;
-    catchind[FMNcat_id][FMNtrawl_id] = FMN_Catch_FC14_i;
-    catchind[FMNcat_id][FMNtrawl3_id] = FMN_Catch_FC16_i;
-    catchind[FMNcat_id][FMNline_id] = FMN_Catch_FC30_i;
-    catchind[FBPcat_id][FBPmidwc_id] = FBP_Catch_FC3_i;
-    catchind[FBPcat_id][FBPpseine_id] = FBP_Catch_FC9_i;
-    catchind[FBPcat_id][FBPmidwc4_id] = FBP_Catch_FC17_i;
-    catchind[FBPcat_id][FBPtrawl_id] = FBP_Catch_FC27_i;
-    catchind[FVOcat_id][FVOnet_id] = FVO_Catch_FC6_i;
-    catchind[FVOcat_id][FVOpline_id] = FVO_Catch_FC7_i;
-    catchind[FVOcat_id][FVOpseine_id] = FVO_Catch_FC8_i;
-    catchind[FVOcat_id][FVOtrawl_id] = FVO_Catch_FC12_i;
-    catchind[FVOcat_id][FVOtrawl2_id] = FVO_Catch_FC15_i;
-    catchind[FVOcat_id][FVOnet3_id] = FVO_Catch_FC31_i;
-    catchind[FVDcat_id][FVDtrawl_id] = FVD_Catch_FC14_i;
-    catchind[FVDcat_id][FVDtrawl3_id] = FVD_Catch_FC15_i;
-    catchind[FVDcat_id][FVDtrawl4_id] = FVD_Catch_FC16_i;
-    catchind[FVDcat_id][FVDmidwc_id] = FVD_Catch_FC17_i;
-    catchind[FVDcat_id][FVDdline_id] = FVD_Catch_FC19_i;
-    catchind[FVDcat_id][FVDdline2_id] = FVD_Catch_FC20_i;
-    catchind[FVDcat_id][FVDtrap_id] = FVD_Catch_FC29_i;
-    catchind[FVVcat_id][FVVtrawl_id] = FVV_Catch_FC14_i;
-    catchind[FVVcat_id][FVVtrawl2_id] = FVV_Catch_FC15_i;
-    catchind[FVVcat_id][FVVtrawl3_id] = FVV_Catch_FC16_i;
-    catchind[FVVcat_id][FVVdline_id] = FVV_Catch_FC19_i;
-    catchind[FVVcat_id][FVVdline2_id] = FVV_Catch_FC20_i;
-    catchind[FVScat_id][FVStrawl_id] = FVS_Catch_FC14_i;
-    catchind[FVScat_id][FVStrawl3_id] = FVS_Catch_FC16_i;
-    catchind[FVScat_id][FVSdline_id] = FVS_Catch_FC20_i;
-    catchind[FVScat_id][FVSpseine_id] = FVS_Catch_FC23_i;
-    catchind[FVScat_id][FVSdline2_id] = FVS_Catch_FC30_i;
-    catchind[FVBcat_id][FVBmidwc_id] = FVB_Catch_FC3_i;
-    catchind[FVBcat_id][FVBseine2_id] = FVB_Catch_FC8_i;
-    catchind[FVBcat_id][FVBseine3_id] = FVB_Catch_FC9_i;
-    catchind[FVBcat_id][FVBtrawl_id] = FVB_Catch_FC14_i;
-    catchind[FVBcat_id][FVBline_id] = FVB_Catch_FC20_i;
-    catchind[FVBcat_id][FVBseine_id] = FVB_Catch_FC23_i;
-    catchind[FVBcat_id][FVBtrawl6_id] = FVB_Catch_FC27_i;
-    catchind[FVBcat_id][FVBtrap_id] = FVB_Catch_FC29_i;
-    catchind[FVBcat_id][FVBnet_id] = FVB_Catch_FC31_i;
-    catchind[FVTcat_id][FVTpline_id] = FVT_Catch_FC7_i;
-    catchind[FVTcat_id][FVTpseine_id] = FVT_Catch_FC8_i;
-    catchind[FVTcat_id][FVTtrawl_id] = FVT_Catch_FC12_i;
-    catchind[FVTcat_id][FVTpseine2_id] = FVT_Catch_FC23_i;
-    catchind[PINcat_id][PINcull_id] = PIN_Catch_FC24_i;
-    catchind[SPcat_id][SPmidwc2_id] = SP_Catch_FC3_i;
-    catchind[SPcat_id][SPseine2_id] = SP_Catch_FC9_i;
-    catchind[SPcat_id][SPtrawl3_id] = SP_Catch_FC27_i;
-    catchind[SHBcat_id][SHBnet_id] = SHB_Catch_FC6_i;
-    catchind[SHBcat_id][SHBtrawl_id] = SHB_Catch_FC15_i;
-    catchind[SHBcat_id][SHBmidwc2_id] = SHB_Catch_FC17_i;
-    catchind[SHBcat_id][SHBdline_id] = SHB_Catch_FC21_i;
-    catchind[SHCcat_id][SHCnet_id] = SHC_Catch_FC6_i;
-    catchind[SHCcat_id][SHCdline_id] = SHC_Catch_FC21_i;
-    catchind[SHCcat_id][SHCdline3_id] = SHC_Catch_FC30_i;
-    catchind[SHDcat_id][SHDnet_id] = SHD_Catch_FC6_i;
-    catchind[SHDcat_id][SHDpline_id] = SHD_Catch_FC7_i;
-    catchind[SHDcat_id][SHDseine_id] = SHD_Catch_FC8_i;
-    catchind[SHDcat_id][SHDdline_id] = SHD_Catch_FC21_i;
-    catchind[SHPcat_id][SHPnet2_id] = SHP_Catch_FC5_i;
-    catchind[SHPcat_id][SHPnet_id] = SHP_Catch_FC7_i;
-    catchind[SHPcat_id][SHPline2_id] = SHP_Catch_FC19_i;
-    catchind[SHPcat_id][SHPline3_id] = SHP_Catch_FC21_i;
-    catchind[SHPcat_id][SHPseine_id] = SHP_Catch_FC23_i;
-    catchind[SHRcat_id][SHRnet_id] = SHR_Catch_FC6_i;
-    catchind[SHRcat_id][SHRtrawl_id] = SHR_Catch_FC14_i;
-    catchind[SHRcat_id][SHRtrawl3_id] = SHR_Catch_FC16_i;
-    catchind[SHRcat_id][SHRline_id] = SHR_Catch_FC21_i;
-    catchind[SHRcat_id][SHRseine_id] = SHR_Catch_FC23_i;
-    catchind[SHRcat_id][SHRnet2_id] = SHR_Catch_FC31_i;
-    catchind[SSKcat_id][SSKtrawl_id] = SSK_Catch_FC14_i;
-    catchind[WHBcat_id][WHBcull_id] = WHB_Catch_FC24_i;
-    catchind[WHTcat_id][WHTcull_id] = WHT_Catch_FC24_i;
-
-    /* Get tracer indices for recreational fisheries */
-    catchind[BDcat_id][BDrec_id] = Tot_BD_RecCatch_i;
-    catchind[BFScat_id][BFSrec_id] = Tot_BFS_RecCatch_i;
-    catchind[BFFcat_id][BFFrec_id] = Tot_BFF_RecCatch_i;
-    catchind[BGcat_id][BGrec_id] = Tot_BG_RecCatch_i;
-    catchind[BMScat_id][BMSrec_id] = Tot_BMS_RecCatch_i;
-    catchind[BMLcat_id][BMLrec_id] = Tot_BML_RecCatch_i;
-    catchind[CEPcat_id][CEPrec_id] = Tot_CEP_RecCatch_i;
-    catchind[MAcat_id][MArec_id] = Tot_MA_RecCatch_i;
-    catchind[PWNcat_id][PWNrec_id] = Tot_PWN_RecCatch_i;
-    catchind[ZLcat_id][ZLrec_id] = Tot_ZL_RecCatch_i;
-    catchind[FPLcat_id][FPLrec_id] = Tot_FPL_RecCatch_i;
-    catchind[FPScat_id][FPSrec_id] = Tot_FPS_RecCatch_i;
-    catchind[FPOcat_id][FPOrec_id] = Tot_FPO_RecCatch_i;
-    catchind[FVDcat_id][FVDrec_id] = Tot_FVD_RecCatch_i;
-    catchind[FVVcat_id][FVVrec_id] = Tot_FVV_RecCatch_i;
-    catchind[FVScat_id][FVSrec_id] = Tot_FVS_RecCatch_i;
-    catchind[FVBcat_id][FVBrec_id] = Tot_FVB_RecCatch_i;
-    catchind[FVTcat_id][FVTrec_id] = Tot_FVT_RecCatch_i;
-    catchind[FVOcat_id][FVOrec_id] = Tot_FVO_RecCatch_i;
-    catchind[FMMcat_id][FMMrec_id] = Tot_FMM_RecCatch_i;
-    catchind[FMNcat_id][FMNrec_id] = Tot_FMN_RecCatch_i;
-    catchind[FBPcat_id][FBPrec_id] = Tot_FBP_RecCatch_i;
-    catchind[FDDcat_id][FDDrec_id] = Tot_FDD_RecCatch_i;
-    catchind[FDScat_id][FDSrec_id] = Tot_FDS_RecCatch_i;
-    catchind[FDBcat_id][FDBrec_id] = Tot_FDB_RecCatch_i;
-    catchind[FDCcat_id][FDCrec_id] = Tot_FDC_RecCatch_i;
-    catchind[FDEcat_id][FDErec_id] = Tot_FDE_RecCatch_i;
-    catchind[FDFcat_id][FDFrec_id] = Tot_FDF_RecCatch_i;
-    catchind[FDMcat_id][FDMrec_id] = Tot_FDM_RecCatch_i;
-    catchind[FDOcat_id][FDOrec_id] = Tot_FDO_RecCatch_i;
-    catchind[FDPcat_id][FDPrec_id] = Tot_FDP_RecCatch_i;
-    catchind[SHBcat_id][SHBrec_id] = Tot_SHB_RecCatch_i;
-    catchind[SHDcat_id][SHDrec_id] = Tot_SHD_RecCatch_i;
-    catchind[SHCcat_id][SHCrec_id] = Tot_SHC_RecCatch_i;
-    catchind[SHPcat_id][SHPrec_id] = Tot_SHP_RecCatch_i;
-    catchind[SHRcat_id][SHRrec_id] = Tot_SHR_RecCatch_i;
-    catchind[SSKcat_id][SSKrec_id] = Tot_SSK_RecCatch_i;
-    catchind[SBcat_id][SBrec_id] = Tot_SB_RecCatch_i;
-    catchind[SPcat_id][SPrec_id] = Tot_SP_RecCatch_i;
-    catchind[REPcat_id][REPrec_id] = Tot_REP_RecCatch_i;
-    catchind[PINcat_id][PINrec_id] = Tot_PIN_RecCatch_i;
-    catchind[WDGcat_id][WDGrec_id] = Tot_WDG_RecCatch_i;
-    catchind[WHBcat_id][WHBrec_id] = Tot_WHB_RecCatch_i;
-    catchind[WHTcat_id][WHTrec_id] = Tot_WHT_RecCatch_i;
-    catchind[WHScat_id][WHSrec_id] = Tot_WHS_RecCatch_i;
-
-    return;
-
-}
+//
+///* Index determination routines **********************************************************
+//The routine setCatchIndex(MSEBoxModel *pbm) is called by initManage.
+//**/
+//
+//void getCatchIndex ( MSEBoxModel *bm )
+///* This sets up arrays of fish info and fish prey indices
+// * to speed up fish movement and averaging process
+// */
+//{
+//
+//    /* Get tracer indices for commerical fisheries */
+//    catchind[BDcat_id][BDdredge_id] = BD_Catch_FC4_i;
+//    catchind[BDcat_id][BDdive_id] = BD_Catch_FC22_i;
+//    catchind[BFScat_id][BFSdredge_id] = BFS_Catch_FC4_i;
+//    catchind[BFFcat_id][BFFdredge_id] = BFF_Catch_FC4_i;
+//    catchind[BFFcat_id][BFFdive_id] = BFF_Catch_FC22_i;
+//    catchind[BGcat_id][BGdredge_id] = BG_Catch_FC4_i;
+//    catchind[BGcat_id][BGdive_id] = BG_Catch_FC22_i;
+//    catchind[BMScat_id][BMStrap_id] = BMS_Catch_FC10_i;
+//    catchind[BMScat_id][BMStrawl_id] = BMS_Catch_FC12_i;
+//    catchind[BMScat_id][BMSdive_id] = BMS_Catch_FC22_i;
+//    catchind[BMScat_id][BMSptrawl_id] = BMS_Catch_FC26_i;
+//    catchind[BMLcat_id][BMLtrap_id] = BML_Catch_FC10_i;
+//    catchind[BMLcat_id][BMLdive_id] = BML_Catch_FC22_i;
+//    catchind[BMLcat_id][BMLptrawl_id] = BML_Catch_FC26_i;
+//    catchind[CEPcat_id][CEPmidwc_id] = CEP_Catch_FC1_i;
+//    catchind[CEPcat_id][CEPjig_id] = CEP_Catch_FC2_i;
+//    catchind[CEPcat_id][CEPtrawl_id] = CEP_Catch_FC13_i;
+//    catchind[MAcat_id][MAmow_id] = MA_Catch_FC32_i;
+//    catchind[PWNcat_id][PWNtrap_id] = PWN_Catch_FC10_i;
+//    catchind[PWNcat_id][PWNmidwc_id] = PWN_Catch_FC25_i;
+//    catchind[PWNcat_id][PWNptrawl_id] = PWN_Catch_FC26_i;
+//    catchind[ZLcat_id][ZLmidwc_id] = ZL_Catch_FC28_i;
+//    catchind[FPLcat_id][FPLmidwc_id] = FPL_Catch_FC3_i;
+//    catchind[FPLcat_id][FPLpseine_id] = FPL_Catch_FC9_i;
+//    catchind[FPLcat_id][FPLmidwc4_id] = FPL_Catch_FC17_i;
+//    catchind[FPLcat_id][FPLtrawl_id] = FPL_Catch_FC27_i;
+//    catchind[FPScat_id][FPSmidwc_id] = FPS_Catch_FC3_i;
+//    catchind[FPScat_id][FPSpseine_id] = FPS_Catch_FC9_i;
+//    catchind[FPLcat_id][FPSmidwc4_id] = FPS_Catch_FC17_i;
+//    catchind[FPScat_id][FPStrawl_id] = FPS_Catch_FC27_i;
+//    catchind[FPOcat_id][FPOmidwc_id] = FPO_Catch_FC3_i;
+//    catchind[FPOcat_id][FPOpseine_id] = FPO_Catch_FC9_i;
+//    catchind[FPOcat_id][FPOtrawl3_id] = FPO_Catch_FC14_i;
+//    catchind[FPOcat_id][FPOtrawl4_id] = FPO_Catch_FC15_i;
+//    catchind[FPOcat_id][FPOdseine_id] = FPO_Catch_FC18_i;
+//    catchind[FPOcat_id][FPOpseine_id] = FPO_Catch_FC23_i;
+//    catchind[FPOcat_id][FPOtrawl_id] = FPO_Catch_FC27_i;
+//    catchind[FPOcat_id][FPOtrap_id] = FPO_Catch_FC29_i;
+//    catchind[FPOcat_id][FPOdline_id] = FPO_Catch_FC30_i;
+//    catchind[FPOcat_id][FPOnet_id] = FPO_Catch_FC31_i;
+//    catchind[FDDcat_id][FDDnet_id] = FDD_Catch_FC5_i;
+//    catchind[FDDcat_id][FDDtrap_id] = FDD_Catch_FC11_i;
+//    catchind[FDDcat_id][FDDtrawl_id] = FDD_Catch_FC14_i;
+//    catchind[FDDcat_id][FDDmidwc_id] = FDD_Catch_FC17_i;
+//    catchind[FDDcat_id][FDDdline_id] = FDD_Catch_FC19_i;
+//    catchind[FDDcat_id][FDDtrap2_id] = FDD_Catch_FC29_i;
+//    catchind[FDDcat_id][FDDnet2_id] = FDD_Catch_FC31_i;
+//    catchind[FDScat_id][FDSmidwc_id] = FDS_Catch_FC1_i;
+//    catchind[FDScat_id][FDSnet_id] = FDS_Catch_FC5_i;
+//    catchind[FDScat_id][FDStrawl2_id] = FDS_Catch_FC14_i;
+//    catchind[FDScat_id][FDStrawl_id] = FDS_Catch_FC15_i;
+//    catchind[FDScat_id][FDStrawl3_id] = FDS_Catch_FC16_i;
+//    catchind[FDScat_id][FDSmidwc2_id] = FDS_Catch_FC17_i;
+//    catchind[FDScat_id][FDSdseine_id] = FDS_Catch_FC18_i;
+//    catchind[FDScat_id][FDSline_id] = FDS_Catch_FC19_i;
+//    catchind[FDScat_id][FDSpseine_id] = FDS_Catch_FC23_i;
+//    catchind[FDScat_id][FDStrap3_id] = FDS_Catch_FC29_i;
+//    catchind[FDScat_id][FDSline3_id] = FDS_Catch_FC30_i;
+//    catchind[FDScat_id][FDSnet2_id] = FDS_Catch_FC31_i;
+//    catchind[FDBcat_id][FDBtrawl2_id] = FDB_Catch_FC14_i;
+//    catchind[FDBcat_id][FDBtrawl_id] = FDB_Catch_FC15_i;
+//    catchind[FDBcat_id][FDBdseine_id] = FDB_Catch_FC18_i;
+//    catchind[FDBcat_id][FDBpseine_id] = FDB_Catch_FC23_i;
+//    catchind[FDBcat_id][FDBtrap_id] = FDB_Catch_FC29_i;
+//    catchind[FDBcat_id][FDBdline_id] = FDB_Catch_FC30_i;
+//    catchind[FDBcat_id][FDBnet_id] = FDB_Catch_FC31_i;
+//    catchind[FDCcat_id][FDCnet_id] = FDC_Catch_FC5_i;
+//    catchind[FDCcat_id][FDCtrap_id] = FDC_Catch_FC11_i;
+//    catchind[FDCcat_id][FDCtrawl_id] = FDC_Catch_FC14_i;
+//    catchind[FDCcat_id][FDCtrawl4_id] = FDC_Catch_FC19_i;
+//    catchind[FDOcat_id][FDOtrawl2_id] = FDO_Catch_FC14_i;
+//    catchind[FDOcat_id][FDOtrawl_id] = FDO_Catch_FC16_i;
+//    catchind[FDEcat_id][FDEmidwc_id] = FDE_Catch_FC3_i;
+//    catchind[FDEcat_id][FDEseine_id] = FDE_Catch_FC9_i;
+//    catchind[FDEcat_id][FDEtrawl3_id] = FDE_Catch_FC14_i;
+//    catchind[FDEcat_id][FDEtrawl_id] = FDE_Catch_FC15_i;
+//    catchind[FDEcat_id][FDEmidwc2_id] = FDE_Catch_FC17_i;
+//    catchind[FDEcat_id][FDEtrawl2_id] = FDE_Catch_FC27_i;
+//    catchind[FDEcat_id][FDEtrap_id] = FDE_Catch_FC29_i;
+//    catchind[FDEcat_id][FDEline_id] = FDE_Catch_FC30_i;
+//    catchind[FDEcat_id][FDEnet_id] = FDE_Catch_FC31_i;
+//    catchind[FDFcat_id][FDFnet_id] = FDF_Catch_FC5_i;
+//    catchind[FDFcat_id][FDFtrawl_id] = FDF_Catch_FC14_i;
+//    catchind[FDFcat_id][FDFline_id] = FDF_Catch_FC19_i;
+//    catchind[FDFcat_id][FDFline3_id] = FDF_Catch_FC30_i;
+//    catchind[FDMcat_id][FDMtrawl_id] = FDM_Catch_FC14_i;
+//    catchind[FDMcat_id][FDMtrawl3_id] = FDM_Catch_FC15_i;
+//    catchind[FDMcat_id][FDMdseine_id] = FDM_Catch_FC18_i;
+//    catchind[FDMcat_id][FDMpseine_id] = FDM_Catch_FC23_i;
+//    catchind[FDMcat_id][FDMtrap2_id] = FDM_Catch_FC29_i;
+//    catchind[FDMcat_id][FDMdline_id] = FDM_Catch_FC30_i;
+//    catchind[FDMcat_id][FDMnet_id] = FDM_Catch_FC31_i;
+//    catchind[FDPcat_id][FDPmidwc_id] = FDP_Catch_FC1_i;
+//    catchind[FDPcat_id][FDPnet_id] = FDP_Catch_FC6_i;
+//    catchind[FDPcat_id][FDPtrap_id] = FDP_Catch_FC10_i;
+//    catchind[FDPcat_id][FDPtrap2_id] = FDP_Catch_FC11_i;
+//    catchind[FDPcat_id][FDPtrawl_id] = FDP_Catch_FC14_i;
+//    catchind[FDPcat_id][FDPtrawl2_id] = FDP_Catch_FC15_i;
+//    catchind[FDPcat_id][FDPtrawl3_id] = FDP_Catch_FC16_i;
+//    catchind[FDPcat_id][FDPmidwc2_id] = FDP_Catch_FC17_i;
+//    catchind[FDPcat_id][FDPline_id] = FDP_Catch_FC20_i;
+//    catchind[FDPcat_id][FDPpseine_id] = FDP_Catch_FC23_i;
+//    catchind[FDPcat_id][FDPptrawl_id] = FDP_Catch_FC26_i;
+//    catchind[FDPcat_id][FDPtrap3_id] = FDP_Catch_FC29_i;
+//    catchind[FDPcat_id][FDPline2_id] = FDP_Catch_FC30_i;
+//    catchind[FMMcat_id][FMMmidwc2_id] = FMM_Catch_FC1_i;
+//    catchind[FMMcat_id][FMMtrawl_id] = FMM_Catch_FC14_i;
+//    catchind[FMMcat_id][FMMtrawl3_id] = FMM_Catch_FC16_i;
+//    catchind[FMMcat_id][FMMmidwc_id] = FMM_Catch_FC17_i;
+//    catchind[FMMcat_id][FMMtrap_id] = FMM_Catch_FC29_i;
+//    catchind[FMNcat_id][FMNtrap_id] = FMN_Catch_FC11_i;
+//    catchind[FMNcat_id][FMNtrawl_id] = FMN_Catch_FC14_i;
+//    catchind[FMNcat_id][FMNtrawl3_id] = FMN_Catch_FC16_i;
+//    catchind[FMNcat_id][FMNline_id] = FMN_Catch_FC30_i;
+//    catchind[FBPcat_id][FBPmidwc_id] = FBP_Catch_FC3_i;
+//    catchind[FBPcat_id][FBPpseine_id] = FBP_Catch_FC9_i;
+//    catchind[FBPcat_id][FBPmidwc4_id] = FBP_Catch_FC17_i;
+//    catchind[FBPcat_id][FBPtrawl_id] = FBP_Catch_FC27_i;
+//    catchind[FVOcat_id][FVOnet_id] = FVO_Catch_FC6_i;
+//    catchind[FVOcat_id][FVOpline_id] = FVO_Catch_FC7_i;
+//    catchind[FVOcat_id][FVOpseine_id] = FVO_Catch_FC8_i;
+//    catchind[FVOcat_id][FVOtrawl_id] = FVO_Catch_FC12_i;
+//    catchind[FVOcat_id][FVOtrawl2_id] = FVO_Catch_FC15_i;
+//    catchind[FVOcat_id][FVOnet3_id] = FVO_Catch_FC31_i;
+//    catchind[FVDcat_id][FVDtrawl_id] = FVD_Catch_FC14_i;
+//    catchind[FVDcat_id][FVDtrawl3_id] = FVD_Catch_FC15_i;
+//    catchind[FVDcat_id][FVDtrawl4_id] = FVD_Catch_FC16_i;
+//    catchind[FVDcat_id][FVDmidwc_id] = FVD_Catch_FC17_i;
+//    catchind[FVDcat_id][FVDdline_id] = FVD_Catch_FC19_i;
+//    catchind[FVDcat_id][FVDdline2_id] = FVD_Catch_FC20_i;
+//    catchind[FVDcat_id][FVDtrap_id] = FVD_Catch_FC29_i;
+//    catchind[FVVcat_id][FVVtrawl_id] = FVV_Catch_FC14_i;
+//    catchind[FVVcat_id][FVVtrawl2_id] = FVV_Catch_FC15_i;
+//    catchind[FVVcat_id][FVVtrawl3_id] = FVV_Catch_FC16_i;
+//    catchind[FVVcat_id][FVVdline_id] = FVV_Catch_FC19_i;
+//    catchind[FVVcat_id][FVVdline2_id] = FVV_Catch_FC20_i;
+//    catchind[FVScat_id][FVStrawl_id] = FVS_Catch_FC14_i;
+//    catchind[FVScat_id][FVStrawl3_id] = FVS_Catch_FC16_i;
+//    catchind[FVScat_id][FVSdline_id] = FVS_Catch_FC20_i;
+//    catchind[FVScat_id][FVSpseine_id] = FVS_Catch_FC23_i;
+//    catchind[FVScat_id][FVSdline2_id] = FVS_Catch_FC30_i;
+//    catchind[FVBcat_id][FVBmidwc_id] = FVB_Catch_FC3_i;
+//    catchind[FVBcat_id][FVBseine2_id] = FVB_Catch_FC8_i;
+//    catchind[FVBcat_id][FVBseine3_id] = FVB_Catch_FC9_i;
+//    catchind[FVBcat_id][FVBtrawl_id] = FVB_Catch_FC14_i;
+//    catchind[FVBcat_id][FVBline_id] = FVB_Catch_FC20_i;
+//    catchind[FVBcat_id][FVBseine_id] = FVB_Catch_FC23_i;
+//    catchind[FVBcat_id][FVBtrawl6_id] = FVB_Catch_FC27_i;
+//    catchind[FVBcat_id][FVBtrap_id] = FVB_Catch_FC29_i;
+//    catchind[FVBcat_id][FVBnet_id] = FVB_Catch_FC31_i;
+//    catchind[FVTcat_id][FVTpline_id] = FVT_Catch_FC7_i;
+//    catchind[FVTcat_id][FVTpseine_id] = FVT_Catch_FC8_i;
+//    catchind[FVTcat_id][FVTtrawl_id] = FVT_Catch_FC12_i;
+//    catchind[FVTcat_id][FVTpseine2_id] = FVT_Catch_FC23_i;
+//    catchind[PINcat_id][PINcull_id] = PIN_Catch_FC24_i;
+//    catchind[SPcat_id][SPmidwc2_id] = SP_Catch_FC3_i;
+//    catchind[SPcat_id][SPseine2_id] = SP_Catch_FC9_i;
+//    catchind[SPcat_id][SPtrawl3_id] = SP_Catch_FC27_i;
+//    catchind[SHBcat_id][SHBnet_id] = SHB_Catch_FC6_i;
+//    catchind[SHBcat_id][SHBtrawl_id] = SHB_Catch_FC15_i;
+//    catchind[SHBcat_id][SHBmidwc2_id] = SHB_Catch_FC17_i;
+//    catchind[SHBcat_id][SHBdline_id] = SHB_Catch_FC21_i;
+//    catchind[SHCcat_id][SHCnet_id] = SHC_Catch_FC6_i;
+//    catchind[SHCcat_id][SHCdline_id] = SHC_Catch_FC21_i;
+//    catchind[SHCcat_id][SHCdline3_id] = SHC_Catch_FC30_i;
+//    catchind[SHDcat_id][SHDnet_id] = SHD_Catch_FC6_i;
+//    catchind[SHDcat_id][SHDpline_id] = SHD_Catch_FC7_i;
+//    catchind[SHDcat_id][SHDseine_id] = SHD_Catch_FC8_i;
+//    catchind[SHDcat_id][SHDdline_id] = SHD_Catch_FC21_i;
+//    catchind[SHPcat_id][SHPnet2_id] = SHP_Catch_FC5_i;
+//    catchind[SHPcat_id][SHPnet_id] = SHP_Catch_FC7_i;
+//    catchind[SHPcat_id][SHPline2_id] = SHP_Catch_FC19_i;
+//    catchind[SHPcat_id][SHPline3_id] = SHP_Catch_FC21_i;
+//    catchind[SHPcat_id][SHPseine_id] = SHP_Catch_FC23_i;
+//    catchind[SHRcat_id][SHRnet_id] = SHR_Catch_FC6_i;
+//    catchind[SHRcat_id][SHRtrawl_id] = SHR_Catch_FC14_i;
+//    catchind[SHRcat_id][SHRtrawl3_id] = SHR_Catch_FC16_i;
+//    catchind[SHRcat_id][SHRline_id] = SHR_Catch_FC21_i;
+//    catchind[SHRcat_id][SHRseine_id] = SHR_Catch_FC23_i;
+//    catchind[SHRcat_id][SHRnet2_id] = SHR_Catch_FC31_i;
+//    catchind[SSKcat_id][SSKtrawl_id] = SSK_Catch_FC14_i;
+//    catchind[WHBcat_id][WHBcull_id] = WHB_Catch_FC24_i;
+//    catchind[WHTcat_id][WHTcull_id] = WHT_Catch_FC24_i;
+//
+//    /* Get tracer indices for recreational fisheries */
+//    catchind[BDcat_id][BDrec_id] = Tot_BD_RecCatch_i;
+//    catchind[BFScat_id][BFSrec_id] = Tot_BFS_RecCatch_i;
+//    catchind[BFFcat_id][BFFrec_id] = Tot_BFF_RecCatch_i;
+//    catchind[BGcat_id][BGrec_id] = Tot_BG_RecCatch_i;
+//    catchind[BMScat_id][BMSrec_id] = Tot_BMS_RecCatch_i;
+//    catchind[BMLcat_id][BMLrec_id] = Tot_BML_RecCatch_i;
+//    catchind[CEPcat_id][CEPrec_id] = Tot_CEP_RecCatch_i;
+//    catchind[MAcat_id][MArec_id] = Tot_MA_RecCatch_i;
+//    catchind[PWNcat_id][PWNrec_id] = Tot_PWN_RecCatch_i;
+//    catchind[ZLcat_id][ZLrec_id] = Tot_ZL_RecCatch_i;
+//    catchind[FPLcat_id][FPLrec_id] = Tot_FPL_RecCatch_i;
+//    catchind[FPScat_id][FPSrec_id] = Tot_FPS_RecCatch_i;
+//    catchind[FPOcat_id][FPOrec_id] = Tot_FPO_RecCatch_i;
+//    catchind[FVDcat_id][FVDrec_id] = Tot_FVD_RecCatch_i;
+//    catchind[FVVcat_id][FVVrec_id] = Tot_FVV_RecCatch_i;
+//    catchind[FVScat_id][FVSrec_id] = Tot_FVS_RecCatch_i;
+//    catchind[FVBcat_id][FVBrec_id] = Tot_FVB_RecCatch_i;
+//    catchind[FVTcat_id][FVTrec_id] = Tot_FVT_RecCatch_i;
+//    catchind[FVOcat_id][FVOrec_id] = Tot_FVO_RecCatch_i;
+//    catchind[FMMcat_id][FMMrec_id] = Tot_FMM_RecCatch_i;
+//    catchind[FMNcat_id][FMNrec_id] = Tot_FMN_RecCatch_i;
+//    catchind[FBPcat_id][FBPrec_id] = Tot_FBP_RecCatch_i;
+//    catchind[FDDcat_id][FDDrec_id] = Tot_FDD_RecCatch_i;
+//    catchind[FDScat_id][FDSrec_id] = Tot_FDS_RecCatch_i;
+//    catchind[FDBcat_id][FDBrec_id] = Tot_FDB_RecCatch_i;
+//    catchind[FDCcat_id][FDCrec_id] = Tot_FDC_RecCatch_i;
+//    catchind[FDEcat_id][FDErec_id] = Tot_FDE_RecCatch_i;
+//    catchind[FDFcat_id][FDFrec_id] = Tot_FDF_RecCatch_i;
+//    catchind[FDMcat_id][FDMrec_id] = Tot_FDM_RecCatch_i;
+//    catchind[FDOcat_id][FDOrec_id] = Tot_FDO_RecCatch_i;
+//    catchind[FDPcat_id][FDPrec_id] = Tot_FDP_RecCatch_i;
+//    catchind[SHBcat_id][SHBrec_id] = Tot_SHB_RecCatch_i;
+//    catchind[SHDcat_id][SHDrec_id] = Tot_SHD_RecCatch_i;
+//    catchind[SHCcat_id][SHCrec_id] = Tot_SHC_RecCatch_i;
+//    catchind[SHPcat_id][SHPrec_id] = Tot_SHP_RecCatch_i;
+//    catchind[SHRcat_id][SHRrec_id] = Tot_SHR_RecCatch_i;
+//    catchind[SSKcat_id][SSKrec_id] = Tot_SSK_RecCatch_i;
+//    catchind[SBcat_id][SBrec_id] = Tot_SB_RecCatch_i;
+//    catchind[SPcat_id][SPrec_id] = Tot_SP_RecCatch_i;
+//    catchind[REPcat_id][REPrec_id] = Tot_REP_RecCatch_i;
+//    catchind[PINcat_id][PINrec_id] = Tot_PIN_RecCatch_i;
+//    catchind[WDGcat_id][WDGrec_id] = Tot_WDG_RecCatch_i;
+//    catchind[WHBcat_id][WHBrec_id] = Tot_WHB_RecCatch_i;
+//    catchind[WHTcat_id][WHTrec_id] = Tot_WHT_RecCatch_i;
+//    catchind[WHScat_id][WHSrec_id] = Tot_WHS_RecCatch_i;
+//
+//    return;
+//
+//}
 
 void managePreLoadArrayAllocation ( MSEBoxModel *bm )
 {
-   // int nimpactsp = bm->K_num_impacted_sp;
-   // int ncells = bm->nbox;
-    int nfleets = bm->K_num_fisheries;
-    //int nbasket = bm->K_num_basket;
 
-   // bm->atManageModule->mEff = AllocInit2DArrayDouble ( 4, nfleets, 0.0 );
-    //k_cover = AllocInit2DArrayDouble ( ncells, nfleets, 0.0 );
-   // bm->atManageModule->origEffort_vdistrib = AllocInit2DArrayDouble ( bm->wcnz, nfleets,0.0 );
-    //bm->atManageModule->gear_conflict = AllocInit2DArrayDouble ( nfleets, nfleets, 0.0 );
+    int nfleets = bm->K_num_fisheries;
+
     bm->BiTAC_sp = AllocInit4DArrayDouble ( 2, bm->K_num_tot_sp, totalreg_id+1, 6, 0.0 );
     FC_case = AllocInit2DArrayDouble ( bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
-    //selectivity = AllocInit3DArrayDouble ( 2, nfleets, nimpactsp, 0.0 );
-
-
-    /* Create basket quota management arrays */
-	//bm->sp_basket = AllocInit2DArrayInt( nbasket,bm->K_num_tot_sp, Not_fished_id );
 	bm->BiTACamt = AllocInit4DArrayDouble ( 6, 2, nfleets, bm->K_num_tot_sp , 0.0);
-	//bm->BiTAC_sp = (FPTYPE ****)alloc4d(2, bm->K_num_impacted_sp, totalreg_id+1, 6);
 	bm->TACamt = AllocInit3DArrayDouble ( 2, nfleets, bm->K_num_tot_sp, 0.0 );
 
 	bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
@@ -1609,36 +1400,23 @@ void managePreLoadArrayAllocation ( MSEBoxModel *bm )
 	bm->MPA = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 1.0);
 
 	BoxKeyMap = ( int ** ) i_alloc2d ( 2, bm->nbox );
-	catchind = AllocInit2DArrayInt( nfleets, bm->K_num_tot_sp, 0);
-	//CatchSum = AllocInit2DArrayDouble ( 3, bm->K_num_tot_sp , 0.0);
-	//checkedbox = ( int * ) i_alloc1d ( bm->nbox );
-
+	//catchind = AllocInit2DArrayInt( nfleets, bm->K_num_tot_sp, 0);
 	DistPeak = AllocInit1DArrayDouble(nfleets, 0.0);
-
 
 	effort_scale = AllocInit2DArrayDouble( 4, nfleets, 0.0 );
 	Effort_vdistrib = AllocInit3DArrayDouble(nfleets, bm->wcnz, bm->nbox , 0.0);
-
 
 	flagdropeffort = AllocInit1DArrayInt(nfleets, 0);
 	FC_hdistrib = AllocInit2DArrayDouble ( nfleets, bm->nbox, 0.0 );
 
 	bm->inQuota = AllocInit2DArrayInt(bm->K_num_tot_sp, nfleets, 0);
-
-
 	oldFishEndDay = AllocInit1DArrayDouble( nfleets, 0.0);
-
-
 
 	p_fishi = AllocInit3DArrayDouble( nfleets, 2, bm->K_num_tot_sp, 0.0 );
 	p_fish_origi = AllocInit4DArrayDouble(nfleets, 2, bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->phased_out = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 1.0 );
 
 	prev_mult = AllocInit1DArrayDouble(nfleets, 1.0);
-
-
-	//bm->reg_season = ( int * ) i_alloc1d ( bm->K_num_reg );
-
 	scale_effort = AllocInit1DArrayDouble(nfleets, 0.0);
 	SEASONAL = AllocInit2DArrayDouble(2, nfleets, 0.0 );
 }
@@ -1649,8 +1427,10 @@ void managePostLoadArrayAlloc(MSEBoxModel *bm ){
 	bm->TAC_over = AllocInit3DArrayInt( bm->K_num_basket, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
 }
 /* Array initialisation ********************************************************************/
+/**
+ * \brief Initialise parameter arrays
+ */
 void InitialiseFCArrays ( MSEBoxModel *bm )
-/* Initialise parameter arrays */
 {
     int sp, i;
 
@@ -1664,268 +1444,209 @@ void InitialiseFCArrays ( MSEBoxModel *bm )
 }
 
 /* Memory rationalisation ************************************************************/
-void FreeFCParamArrays ( MSEBoxModel *bm )
-/* Free memory for those parameter arrays no longer needed (as allocated
-to species/time/cohort specific entries of larger arrays in the main setup code) */
-{
+/**
+ * \brief Free memory for those parameter arrays no longer needed (as allocated
+ * to species/time/cohort specific entries of larger arrays in the main setup code)
+ */
+void FreeFCParamArrays ( MSEBoxModel *bm ){
     free1d ( bm->atManageModule->whichrefi );
 
     return;
 }
-
-/* Parameter reading **********************************************************************/
-
-FPTYPE  readFCValue ( int localecotest, FILE *infile, int entry_type, char *valueName )
-/*  This routine reads a parameter value of harvest and management models and
-    modelling process according to its name, by searching from
-    the begining of the file.
-
-    Inputs: FILE  *infile:  handle of input file,
-	 	    char  *valueName: parameter name.
-    Output: returned value of the parameter, or 0.0 if it's not found.
- */
-{
-    FPTYPE	value, base, diff;
-    char	ch,  buf[200], seps[] = " ,\t\n";
-    char	*varstr, *valuestr;
-    int		buflen = 200;
-
-    /* Loop for all lines */
-    fseek ( infile, 0L, 0 );
-    while ( fgets ( buf, buflen, infile ) != NULL )
-    {
-        ch = buf[0];
-        if ( ( ch != '#' ) && ( ch != ' ' ) &&
-                ( ch != '\n' ) && ( ch != '\t' ) )
-        {
-            /* it's a parameter line */
-
-            varstr = strtok ( buf, seps );
-
-            if ( strcmp ( varstr, valueName ) == 0 )
-            {
-                valuestr = strtok ( NULL, seps );
-                if ( localecotest > 2 )
-                    printf ( "Fisheries parameter: %s = %s\n", varstr, valuestr );
-                value = ( FPTYPE ) atof ( valuestr );
-                if ( value < 0.0 )
-                    quit ( "Error: Parameter %s with an invalid value: %e\n",varstr, value );
-                switch ( entry_type )
-                {
-                    case no_checking:
-                        /* No check necessary */
-                        break;
-                    case binary_check:
-                        /* flag value so either 1 or 0 */
-                        if ( value != 0.0 && value != 1.0 )
-                            quit ( "Error: flag %s must be either 1 or 0\n", valueName );
-                        break;
-                    case proportion_check:
-                        /* value must be between 0 and 1 */
-                        if ( value < 0.0 && value > 1.0 )
-                            quit ( "Error: flag %s must be between 0 and 1 (currently %e)\n", valueName, value );
-                        break;
-                    case integer_check:
-                        /* value must be an integer */
-                        base = floor ( value );
-                        diff = fabs ( base - value );
-                        if ( diff > 0 )
-                            quit ( "Error: %s must be an integer value (currently %e)\n", valueName, value );
-                        break;
-                    default:
-                        quit ( "Error: entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (entry type 3 only makes sense for arrays as it is a sum check, no use for single values)\n", entry_type, valueName );
-                        break;
-                }
-
-                return value;
-            }
-        }
-    }
-    quit ( "Error: Cannot find harvest or management parameter %s.\n", valueName );
-    return 0.0;
-}
-
-int readFCTargetValue ( MSEBoxModel *bm, int localecotest, FILE *infile, char *valueName )
-/*  This routine reads a parameter string value (target species code) according
-	 to parameter's name, by searching from the begining of the file.
-
-    Inputs: FILE  *infile:  handle of input file,
-	 	    char  *valueName: parameter name.
-    Output: returned id of the target species or failed_id if not found
- */
-{
-
-    int		value;
-    char	ch,  buf[200], seps[] = " ,\t\n";
-    char	*varstr, *valuestr;
-    int		buflen = 200;
-    int		idnum, matched;
-    int		totsp = bm->K_num_tot_sp;
-
-    /* Loop for all lines */
-    fseek ( infile, 0L, 0 );
-    while ( fgets ( buf, buflen, infile ) != NULL )
-    {
-        ch = buf[0];
-        if ( ( ch != '#' ) && ( ch != ' ' ) &&
-                ( ch != '\n' ) && ( ch != '\t' ) )
-        {
-            /* it's a parameter line */
-
-            varstr = strtok ( buf, seps );
-
-            if ( strcmp ( varstr, valueName ) == 0 )
-            {
-                valuestr = strtok ( NULL, seps );
-                if ( localecotest > 2 )
-                    printf ( "Fisheries parameter: %s = %s\n", varstr, valuestr );
-
-                matched = 0;
-                for ( idnum=0; idnum<totsp; idnum++ )
-                {
-                    if ( !strcmp ( valuestr,bm->spNAME[idnum] ) )
-                    {
-                        value = bm->SPtoCATid[idnum];
-                        matched = 1;
-                        break;
-                    }
-                }
-
-                if ( matched )
-                    return value;
-
-                if ( !matched && !strcmp ( valuestr, "NONE" ) )
-                    return Not_fished_id;
-            }
-        }
-    }
-    quit ( "Error: Cannot find matching target group info for\n", valueName );
-    return failed_id;
-}
-/**
- *
- * @param bm
- * @param filename
- * @param paramID
- * @return
- */
-int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
-{
-    char str[100];
-    int fisheryIndex;
-    int checkValue = 0;
-    char fishStr[50];
-	FPTYPE mult = 1.0;
-	FPTYPE  numsec = 86400.0;		/* number of seconds in a day */
-
-    for ( fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++ ){
-         if(fisheryIndex == recfish_id)
-            strcpy(fishStr, "REC");
-        else
-            sprintf(fishStr, "%s", bm->fisheryNAME[fisheryIndex] );
-
-        switch ( paramID ){
-
-            case fisheriesflagactive_id:	//Period of activity for fisheries
-                //bm->FISHERYprms[midwcCEP_id][fisheriesflagactive_id] = readFCValue ( bm->ecotest, infile, integer_check, "flagmidwcCEPday" );
-                sprintf ( str, "flag%sday", fishStr );
-                checkValue = integer_check;
-                break;
-
-            case flagdempelfishery_id:	/* This sets the flag for each group and fishery to show whether it is benthic or pelagic.
-											0 = pelagic, 1 = demersal */
-                // bm->FISHERYprms[midwcCEP_id][flagdempelfishery_id] = readFCValue ( bm->ecotest, infile, binary_check, "midwcCEP_flagdempelfishery" );
-                sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
-                checkValue = binary_check;
-                break;
-
-			case flagTACpartipcate_id:	//Whether fishery particpating in common pool TAC
-				sprintf ( str, "%s%s", bm->fisheryParamNAME[paramID], fishStr);
-                checkValue = integer_check;
-                break;
-
-            case flageffortmodel_id:
-			case flagexplore_id:
-			case flagdropEFF_id:
-			case selcurve_id:
-			case flagmanage_id:
-			case flagcap_id:
-			case flagseasonal_id:
-			case flagmpa_id:
-			case flagchangeSEL_id:		//Scenario specification flags
-			case flagchangeP_id:
-			case flagchangeSWEPT_id:
-			case flagchangeEFF_id:
-			case flagchangeseason_id:
-			case TACchange_id:
-			case maxFCdepth_id:			//Depth restrictions
-			case landallTAC_sp_id:
-			case max_num_sp_id:
-			case FC_period_id:
-			case FC_period2_id:
-			case FC_endanger_period_id:
-			case EFF_num_changes_id:	//Changes in fishing pressure
-			case CAP_num_changes_id:	//Fishing effort cap changes
-			case SEL_num_changes_id:	//Selectivity curve changes
-			case P_num_changes_id:		//Fishing coverage changes
-			case SWEPT_num_changes_id:
-                //bm->FISHERYprms[midwcCEP_id][flageffortmodel_id] = readFCValue ( bm->ecotest, infile, integer_check, "midwcCEP_effortmodel" );
-                sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
-                checkValue = integer_check;
-                break;
-
-			case sel_b_id:				//Selectivity curve parameters
-			case sel_lsm_id:
-			case sel_normsigma_id:
-			case sel_normlsm_id:
-			case sel_gammasigma_id:
-			case sel_gammalsm_id:
-			case sel_bisigma_id:
-			case sel_bilsm1_id:
-			case sel_bilsm2_id:
-			case swept_area_id:			//Swept area parameters
-			case maxsaleprice_id:		//Initialising max prices per fishery
-			case mEff_max_id:			//Simple effort model
-			case mEff_a_id:
-			case mEff_offset_id:
-			case mEff_testfish_id:		//Exploratory fishing effort
-			case mEff_thresh_id:		//Effort threshold for reducing effort
-			case mEff_thresh_top_id:	//Effort threshold for increasing effort
-			case mEff_shift_id:		    //Effort shift once outside CPUE band
-			case mFCscale_id:			//Fuel cost penalty
-			case EffortLevel_id:		//Starting effort levels to go with effort spatial vectors
-			case CPUE_effort_thresh_id:	//CPUE threshold for effort shifts
-			case CPUE_effort_scale_id:	//CPUE scalar for effort shifts
-			case tStart_id:				//Start of fishery (e.g. if reproducing history and sequential start of some fisheries)
-			case tEnd_id:				//End of fishery (e.g. if closing an international fishery)
-			case seasonopen_id:			//Seasonal fishery parameter
-			case seasonclose_id:
-			case infringe_id:			//Spatial management
-			case FC_restrict_id:
-			case FC_restrict_endangered_id:
-				sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
-                checkValue = no_checking;
-                break;
-
-			case cap_id:				//Effort caps
-				sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
-                checkValue = integer_check;
-				mult = numsec;
-                break;
-			default:
-				quit("paramID = %d not found.\n", paramID);
-
-        }
-        bm->FISHERYprms[fisheryIndex][paramID] = readFCValue ( bm->ecotest, infile, checkValue, str);
-		if(mult != 1.0)
-		{
-			bm->FISHERYprms[fisheryIndex][paramID]*=mult;
-
-		}
-    }
-	return 1;
-
-}
+//
+///* Parameter reading **********************************************************************/
+//
+//FPTYPE  readFCValue ( int localecotest, FILE *infile, int entry_type, char *valueName )
+///*  This routine reads a parameter value of harvest and management models and
+//    modelling process according to its name, by searching from
+//    the begining of the file.
+//
+//    Inputs: FILE  *infile:  handle of input file,
+//	 	    char  *valueName: parameter name.
+//    Output: returned value of the parameter, or 0.0 if it's not found.
+// */
+//{
+//    FPTYPE	value, base, diff;
+//    char	ch,  buf[200], seps[] = " ,\t\n";
+//    char	*varstr, *valuestr;
+//    int		buflen = 200;
+//
+//    /* Loop for all lines */
+//    fseek ( infile, 0L, 0 );
+//    while ( fgets ( buf, buflen, infile ) != NULL )
+//    {
+//        ch = buf[0];
+//        if ( ( ch != '#' ) && ( ch != ' ' ) &&
+//                ( ch != '\n' ) && ( ch != '\t' ) )
+//        {
+//            /* it's a parameter line */
+//
+//            varstr = strtok ( buf, seps );
+//
+//            if ( strcmp ( varstr, valueName ) == 0 )
+//            {
+//                valuestr = strtok ( NULL, seps );
+//                if ( localecotest > 2 )
+//                    printf ( "Fisheries parameter: %s = %s\n", varstr, valuestr );
+//                value = ( FPTYPE ) atof ( valuestr );
+//                if ( value < 0.0 )
+//                    quit ( "Error: Parameter %s with an invalid value: %e\n",varstr, value );
+//                switch ( entry_type )
+//                {
+//                    case no_checking:
+//                        /* No check necessary */
+//                        break;
+//                    case binary_check:
+//                        /* flag value so either 1 or 0 */
+//                        if ( value != 0.0 && value != 1.0 )
+//                            quit ( "Error: flag %s must be either 1 or 0\n", valueName );
+//                        break;
+//                    case proportion_check:
+//                        /* value must be between 0 and 1 */
+//                        if ( value < 0.0 && value > 1.0 )
+//                            quit ( "Error: flag %s must be between 0 and 1 (currently %e)\n", valueName, value );
+//                        break;
+//                    case integer_check:
+//                        /* value must be an integer */
+//                        base = floor ( value );
+//                        diff = fabs ( base - value );
+//                        if ( diff > 0 )
+//                            quit ( "Error: %s must be an integer value (currently %e)\n", valueName, value );
+//                        break;
+//                    default:
+//                        quit ( "Error: entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (entry type 3 only makes sense for arrays as it is a sum check, no use for single values)\n", entry_type, valueName );
+//                        break;
+//                }
+//
+//                return value;
+//            }
+//        }
+//    }
+//    quit ( "Error: Cannot find harvest or management parameter %s.\n", valueName );
+//    return 0.0;
+//}
+//
+///**
+// *
+// * @param bm
+// * @param filename
+// * @param paramID
+// * @return
+// */
+//int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
+//{
+//    char str[100];
+//    int fisheryIndex;
+//    int checkValue = 0;
+//    char fishStr[50];
+//	FPTYPE mult = 1.0;
+//	FPTYPE  numsec = 86400.0;		/* number of seconds in a day */
+//
+//    for ( fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++ ){
+//         if(fisheryIndex == recfish_id)
+//            strcpy(fishStr, "REC");
+//        else
+//            sprintf(fishStr, "%s", bm->fisheryNAME[fisheryIndex] );
+//
+//        switch ( paramID ){
+//
+//            case fisheriesflagactive_id:	//Period of activity for fisheries
+//                sprintf ( str, "flag%sday", fishStr );
+//                checkValue = integer_check;
+//                break;
+//
+//            case flagdempelfishery_id:	/* This sets the flag for each group and fishery to show whether it is benthic or pelagic.
+//											0 = pelagic, 1 = demersal */
+//                sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
+//                checkValue = binary_check;
+//                break;
+//
+//			case flagTACpartipcate_id:	//Whether fishery particpating in common pool TAC
+//				sprintf ( str, "%s%s", bm->fisheryParamNAME[paramID], fishStr);
+//                checkValue = integer_check;
+//                break;
+//
+//            case flageffortmodel_id:
+//			case flagexplore_id:
+//			case flagdropEFF_id:
+//			case selcurve_id:
+//			case flagmanage_id:
+//			case flagcap_id:
+//			case flagseasonal_id:
+//			case flagmpa_id:
+//			case flagchangeSEL_id:		//Scenario specification flags
+//			case flagchangeP_id:
+//			case flagchangeSWEPT_id:
+//			case flagchangeEFF_id:
+//			case flagchangeseason_id:
+//			case TACchange_id:
+//			case maxFCdepth_id:			//Depth restrictions
+//			case landallTAC_sp_id:
+//			case max_num_sp_id:
+//			case FC_period_id:
+//			case FC_period2_id:
+//			case FC_endanger_period_id:
+//			case EFF_num_changes_id:	//Changes in fishing pressure
+//			case CAP_num_changes_id:	//Fishing effort cap changes
+//			case SEL_num_changes_id:	//Selectivity curve changes
+//			case P_num_changes_id:		//Fishing coverage changes
+//			case SWEPT_num_changes_id:
+//                sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
+//                checkValue = integer_check;
+//                break;
+//
+//			case sel_b_id:				//Selectivity curve parameters
+//			case sel_lsm_id:
+//			case sel_normsigma_id:
+//			case sel_normlsm_id:
+//			case sel_gammasigma_id:
+//			case sel_gammalsm_id:
+//			case sel_bisigma_id:
+//			case sel_bilsm1_id:
+//			case sel_bilsm2_id:
+//			case swept_area_id:			//Swept area parameters
+//			case maxsaleprice_id:		//Initialising max prices per fishery
+//			case mEff_max_id:			//Simple effort model
+//			case mEff_a_id:
+//			case mEff_offset_id:
+//			case mEff_testfish_id:		//Exploratory fishing effort
+//			case mEff_thresh_id:		//Effort threshold for reducing effort
+//			case mEff_thresh_top_id:	//Effort threshold for increasing effort
+//			case mEff_shift_id:		    //Effort shift once outside CPUE band
+//			case mFCscale_id:			//Fuel cost penalty
+//			case EffortLevel_id:		//Starting effort levels to go with effort spatial vectors
+//			case CPUE_effort_thresh_id:	//CPUE threshold for effort shifts
+//			case CPUE_effort_scale_id:	//CPUE scalar for effort shifts
+//			case tStart_id:				//Start of fishery (e.g. if reproducing history and sequential start of some fisheries)
+//			case tEnd_id:				//End of fishery (e.g. if closing an international fishery)
+//			case seasonopen_id:			//Seasonal fishery parameter
+//			case seasonclose_id:
+//			case infringe_id:			//Spatial management
+//			case FC_restrict_id:
+//			case FC_restrict_endangered_id:
+//				sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
+//                checkValue = no_checking;
+//                break;
+//
+//			case cap_id:				//Effort caps
+//				sprintf ( str, "%s%s", fishStr, bm->fisheryParamNAME[paramID]);
+//                checkValue = integer_check;
+//				mult = numsec;
+//                break;
+//			default:
+//				quit("paramID = %d not found.\n", paramID);
+//
+//        }
+//        bm->FISHERYprms[fisheryIndex][paramID] = readFCValue ( bm->ecotest, infile, checkValue, str);
+//		if(mult != 1.0)
+//		{
+//			bm->FISHERYprms[fisheryIndex][paramID]*=mult;
+//
+//		}
+//    }
+//	return 1;
+//
+//}
 
 /**
  *
@@ -1943,11 +1664,8 @@ int initModelFCParameter ( MSEBoxModel *bm, FILE *llogfp )
     /* This is never used */
     //bm->invert_incidmort = readFCValue ( bm->ecotest, infile, no_checking, "invert_incidmort" );
 
-    for ( nf=0; nf<bm->K_num_ports; nf++ )
-    {
-        //if(ports_start[nf] > 0){
-        if ( bm->Port_info[nf][port_start_id] > 0 )
-        {
+    for ( nf=0; nf<bm->K_num_ports; nf++ ){
+        if ( bm->Port_info[nf][port_start_id] > 0 ){
             bm->flagnewport = 1;
         }
     }
@@ -2026,49 +1744,30 @@ int initModelFCParameter ( MSEBoxModel *bm, FILE *llogfp )
 void freeFishery ( MSEBoxModel *bm )
 {
 
-
-    if ( !bm->flag_fisheries_on )
-    {
+    if ( !bm->flag_fisheries_on ){
         /* If not using fishing don't bother with any of these arrays */
-
         return;
     }
-    //c_free2d(fisheryPrmStrings);
-        freeManageStruct(bm);
+    freeManageStruct(bm);
 
     printf ( "Freeing fishery specific arrays\n" );
 
     i_free2d ( BoxKeyMap );
     i_free1d ( MPAKeyMap );
-    //d_free3d (CAPchange);
-    i_free2d ( catchind );
-    //free2d ( CatchSum );
+   // i_free2d ( catchind );
 	free1d ( DistPeak );
-   // free4d ( DISCRDchange );
-    //free4d ( mFCchange );
     free2d ( effort_scale );
     free3d ( Effort_vdistrib );
-
 
     i_free1d ( flagdropeffort );
     free2d ( FC_hdistrib );
 
-
     free1d ( oldFishEndDay );
     free3d ( p_fishi );
     free4d ( p_fish_origi );
-    //free3d ( Pchange );
     free1d ( prev_mult );
-    //free4d ( Qchange );
     free1d ( scale_effort );
     free2d ( SEASONAL );
-  //  free3d ( SELchange );
-    //free3d ( selectivity );
-
-    //free3d ( SWEPTchange );
-
-    //i_free1d ( checkedbox );
-	//c_free2d(fisheryPrmStrings);
     d_free2d(bm->TripCatch);
     free2d ( FC_case );
 
@@ -2079,7 +1778,7 @@ void freeFishery ( MSEBoxModel *bm )
 }
 
 /**
- *	This function sets a raneg of values. These can't be set until after the
+ *	This function sets a range of values. These can't be set until after the
  *	bm->SP_FISHERYprms values have been loaded.
  *
  */
@@ -2165,4 +1864,166 @@ int getMaxSP_FISHERYParmValue ( MSEBoxModel *bm, int paramIndex )
         }
     }
     return maxValue;
+}
+
+
+
+void calculateflagimpose(MSEBoxModel *bm){
+
+	int fleet, sp, nimp, maximp;
+	int *impose_classes;	// local array used in setting of flagimposeglobal
+
+	 /* Indices needed to define array size */
+	impose_classes = AllocInit1DArrayInt(K_num_impose_classes, 0 );
+
+	for ( fleet=0; fleet<bm->K_num_fisheries; fleet++ ){
+		for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
+			if(FunctGroupArray[sp].isImpacted == TRUE){
+				/* Find out what setting of flagimpose global should be */
+				for ( nimp=0; nimp <K_num_impose_classes; nimp++ )
+				{
+					if ( bm->SP_FISHERYprms[sp][fleet][flagimposecatch_id] > 0 )
+						impose_classes[nimp] += 1;
+				}
+			}
+		}
+	}
+
+	/* Find final flagimposeglobal setting - most common result across all groups */
+	maximp = 0;
+	for ( nimp=0; nimp<K_num_impose_classes; nimp++ ){
+		if ( impose_classes[nimp] > maximp ){
+			maximp = impose_classes[nimp];
+			bm->flagimposeglobal = nimp;
+		}
+	}
+
+	 /* Free local array */
+	 i_free1d ( impose_classes );
+
+}
+
+void calculateAgeVulnerability(MSEBoxModel *bm, FILE *llogfp ){
+
+	FPTYPE Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0,
+		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0;
+	int sp = 0, nf = 0, age50 = 0, age95 = 0, chrt = 0, sn = 0, rn = 0, sel_curve = 0, age_mat = 0,
+		stage = 0;
+
+	/* Calculate age of 50% and 95% capture defaults */
+	for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
+		if(FunctGroupArray[sp].groupType == AGE_STRUCTURED ){
+			li_a = FunctGroupArray[sp].speciesParams[li_a_id];
+			li_b = 1.0 / ( FunctGroupArray[sp].speciesParams[li_b_id] + small_num );
+			age50 = bm->K_num_cohorts-1;
+			age95 = bm->K_num_cohorts-1;
+			age_mat = ( int ) ( FunctGroupArray[sp].speciesParams[age_mat_id] );
+			for ( chrt=0; chrt<FunctGroupArray[sp].numCohorts; chrt++ ){
+				if ( chrt < age_mat )
+					stage = 0;
+				else
+					stage = 1;
+
+				sn = FunctGroupArray[sp].structNTracers[chrt];
+				rn = FunctGroupArray[sp].resNTracers[chrt];
+
+				Wgt = bm->boxes[0].tr[0][sn] + bm->boxes[0].tr[0][rn];
+				wi = ( Wgt * k_wetdry * bm->X_CN ) / 1000.0;
+				w_on_a = wi / ( li_a + small_num );
+				li = pow ( w_on_a, li_b );
+				for ( nf=0; nf<bm->K_num_fisheries; nf++ ){
+
+					sel_curve = ( int ) ( bm->FISHERYprms[nf][selcurve_id] );
+
+					switch ( sel_curve )
+					{
+						case q_const_id:	/* Group specific constant */
+							sel = bm->SP_FISHERYprms[sp][nf][sel_id];
+							break;
+						case q_ageconst_id:	/* Constant proportion of maturity stage - also used for stages in cephalopods */
+							sel = bm->atHarvestModule->selectivity[sp][nf][stage];
+							break;
+						case q_logistic_id:	/* Dynamic so selectivity based on size, logistic */
+							sel_b = bm->FISHERYprms[nf][sel_b_id];
+							sel_lsm = bm->FISHERYprms[nf][sel_lsm_id];
+							sel = 1.0 / ( 1.0 + exp ( -sel_b * ( li - sel_lsm ) ) );
+							break;
+						case q_norm_id:	/* Dynamic so selectivity based on size, normal */
+							sel_lsm = bm->FISHERYprms[nf][sel_normlsm_id];
+							sel_sigma = bm->FISHERYprms[nf][sel_normsigma_id];
+							step1 = li - sel_lsm;
+							step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
+							sel = exp ( step2 );
+							break;
+						case q_lognorm_id:	/* Dynamic so selectivity based on size, lognormal */
+							sel_lsm = bm->FISHERYprms[nf][sel_lognormlsm_id];
+							sel_sigma = bm->FISHERYprms[nf][sel_lognormsigma_id];
+							sel = lognorm_distrib ( sel_lsm, sel_sigma, li );
+							break;
+						case q_gamma_id:	/* Dynamic so selectivity based on size, gamma */
+							sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + small_num;
+							sel_sigma = bm->FISHERYprms[nf][sel_gammasigma_id];
+							step1 = sel_lsm * sel_lsm + 4.0 * sel_sigma * sel_sigma;
+							step2 = ( sqrt ( step1 ) - sel_lsm ) / 2.0 + small_num;
+							sel = pow ( ( li / sel_lsm ), ( sel_lsm / step2 ) ) * exp ( ( sel_lsm - li ) / step2 );
+							break;
+						case q_knife_id: /* Knife edged */
+							if(FunctGroupArray[sp].groupType == AGE_STRUCTURED){
+								/* For vertebrates check to see if over minimum length */
+								sel_lsm = bm->atHarvestModule->selectivity[sp][nf][juv_id];
+								if ( li < sel_lsm )
+									sel = 0.0;
+								else
+									sel = bm->atHarvestModule->selectivity[sp][nf][adult_id];
+							}
+							else
+							{
+								/* For invertebrates assume all equally available as no size check possible */
+								sel = bm->SP_FISHERYprms[sp][nf][sel_id];
+							}
+							break;
+						case q_bimodal_id:	/* Bimodal "normal" selectivity curve based on size */
+							sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
+							sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
+							step1 = li - sel_lsm;
+							step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
+							sel1 = exp ( step2 );
+							sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id];
+							step1 = li - sel_lsm;
+							step2 = - ( step1 * step1 ) / ( 2.0 * sel_sigma * sel_sigma + small_num );
+							sel2 = exp ( step2 );
+							sel = max ( sel1, sel2 );
+							break;
+						default:
+							quit ( "No such selectivity curve defined (%d) - value must be between 0 and 6 currently\n", sel_curve );
+							break;
+					}
+
+					/* Ensure selecitivity is bounded between zero and one */
+					if ( sel > 1.0 )
+						sel = 1.0;
+					if ( sel < 0.0 )
+						sel = 0.0;
+
+					//fprintf(llogfp, "For %s-%d in %s get sel = %e\n", bm->spNAME[sp], chrt, bm->fisheryNAME[nf], sel);
+
+
+					/* 50% vulnerability to the fisheries */
+					if ( ( sel > 0.50 ) && ( chrt < age50 ) ){
+						FunctGroupArray[sp].speciesParams[Age50pcntV_id] = chrt;
+						age50 = chrt;
+					}
+					/* 95% vulnerability to the fisheries */
+					if ( ( sel > 0.95 ) && ( chrt < age95 ) ){
+						FunctGroupArray[sp].speciesParams[Age95pcntV_id] = chrt;
+						age95 = chrt;
+					}
+				}
+			}
+			if ( verbose ){
+				fprintf ( llogfp, "For %s setting Vage50 = %e, Vage95 = %e\n",
+						  bm->spNAME[sp], FunctGroupArray[sp].speciesParams[Age50pcntV_id], FunctGroupArray[sp].speciesParams[Age95pcntV_id] );
+			}
+		}
+	}
 }
