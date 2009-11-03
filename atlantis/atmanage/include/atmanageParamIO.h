@@ -87,38 +87,38 @@ enum endFlag {END, START};
 //void BiTAC_spFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
 //void FC_caseFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
 //void PortsFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-
-
-/* Second pass  */
-
-hash *addQchangeChecks ( MSEBoxModel *bm );
-hash *addTACchangeChecks ( MSEBoxModel *bm );
-
-hash *addEFFORTchangeChecks ( MSEBoxModel *bm );
-hash *addmFCchangeChecks ( MSEBoxModel *bm );
-hash *addFFCDRChecks ( MSEBoxModel *bm );
-hash *addselectivityChecks ( MSEBoxModel *bm );
-hash *addbasketTACChecks ( MSEBoxModel *bm );
-hash *addPChangeChecks ( MSEBoxModel *bm );
-hash *addCAPChangeChecks ( MSEBoxModel *bm );
-hash *addSELChangeChecks ( MSEBoxModel *bm );
-hash *addSWEPTChangeChecks ( MSEBoxModel *bm );
-hash *addDISCRDchangeChecks ( MSEBoxModel *bm );
-hash *addPortPopChecks ( MSEBoxModel *bm );
-hash *addFCcocatchChecks ( MSEBoxModel *bm );
-
-void QchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void DISCRDchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void EFFORTchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void mFCchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void FFCDRFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void selectivityFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void sp_basketFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void SELchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void PchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void CAPchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void SWEPTchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void TACchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void POPchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
-void FCcocatchFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//
+//
+///* Second pass  */
+//
+//hash *addQchangeChecks ( MSEBoxModel *bm );
+//hash *addTACchangeChecks ( MSEBoxModel *bm );
+//
+//hash *addEFFORTchangeChecks ( MSEBoxModel *bm );
+//hash *addmFCchangeChecks ( MSEBoxModel *bm );
+//hash *addFFCDRChecks ( MSEBoxModel *bm );
+//hash *addselectivityChecks ( MSEBoxModel *bm );
+//hash *addbasketTACChecks ( MSEBoxModel *bm );
+//hash *addPChangeChecks ( MSEBoxModel *bm );
+//hash *addCAPChangeChecks ( MSEBoxModel *bm );
+//hash *addSELChangeChecks ( MSEBoxModel *bm );
+//hash *addSWEPTChangeChecks ( MSEBoxModel *bm );
+//hash *addDISCRDchangeChecks ( MSEBoxModel *bm );
+//hash *addPortPopChecks ( MSEBoxModel *bm );
+//hash *addFCcocatchChecks ( MSEBoxModel *bm );
+//
+//void QchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void DISCRDchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void EFFORTchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void mFCchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void FFCDRFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void selectivityFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void sp_basketFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void SELchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void PchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void CAPchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void SWEPTchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void TACchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void POPchangeFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
+//void FCcocatchFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp );
 
