@@ -174,6 +174,10 @@
 					Added new species params that have been created. These were values that were stored in seperate arrays
 					but could easily be moved into the speciesParam array.
 					Also change the fishing params to be an enum instead of a set of #define values.
+
+					03-11-2009 Bec Gorton
+					Removed the SPtoCATid array as these values are no longer required
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -4042,7 +4046,7 @@ typedef struct
 	FPTYPE ***SP_FISHERYprms; /**< Array of species specific fisheries parameters */
 	char **SP_FISHERYprmsName;	  /**< Array of species specific fisheries parameters names*/
 	int	*SPid;				  /**< ID mapping of species ids to fisheries species ids */
-	int *SPtoCATid;			  /**< ID mapping of fisheries species ids to species ids */
+
 	int **sp_basket;		  /**< ID of species in basket */
 	int **FISHERYtarget;      /**< Fishery targeting (flag indicating whether group is targeted by fishery) */
 	int ***SUBFISHERYtarget;  /**< Targeting per subfishery - used in the effort model to weight interest in fishing */
