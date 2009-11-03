@@ -1096,6 +1096,7 @@ void ReadInvertebrateFoodAvail(MSEBoxModel *bm, xmlNodePtr parent) {
 
 
 
+				/* Predator cohort */
 				for (cohort = 0; cohort < 2; cohort++) {
 
 
