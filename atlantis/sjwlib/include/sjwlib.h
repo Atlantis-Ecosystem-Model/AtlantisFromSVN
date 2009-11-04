@@ -89,6 +89,7 @@ int     skipToKeyEnd(FILE *fp, char *key);
 int     readkeyprm_i(FILE *fp, char *key, int *p);
 int     readkeyprm_d(FILE *fp, char *key, FPTYPE *p);
 int	    readkeyprm_darray(FILE *fp, char *key, FPTYPE **p, int *size);
+int 	readkeyprm_iarray(FILE *fp, char *key, int **p, int *size);
 int     readkeyprm_s(FILE *fp, char *key, char *p);
 int     keyfscanf(FILE *fp, char *key, char *format, ...);
 int	    nc_dimid(int cdfid, const char* name);

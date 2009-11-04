@@ -264,6 +264,78 @@ int i=0;
     return 1;
 }
 
+
+
+/** Read an array of int values following a key.
+  *
+  * @param fp pointer to stdio FILE structure.
+  * @param key keyname to locate in file.
+  * @param p pointer to returned array of int values.
+  * @param size pointer to returned array size.
+  * @return non-zero if successful.
+  */
+int
+readkeyprm_iarray(FILE *fp, char *key, int **p, int *size)
+{
+int i=0;
+
+    /* Read parameter */
+    if( !skipToKeyEnd(fp,key) )
+	return(0);
+
+    if( fscanf(fp,"%d",size) != 1  || *size < 0) {
+	keyprm_errfn("readkeyprm_iarray: Parameter %s array size format bad\n",
+			key);
+	return -1;
+    }
+
+    if (*size > 0) {
+       int val = 0.0;
+       int lastval = 0.0;
+
+/* allocate memory for the array if required */
+
+       if( *p==NULL && (*p=(int *)malloc((*size)*sizeof(int))) == NULL ) {
+           keyprm_errfn("readkeyprm_iarray: %s: Can't read array value\n",key);
+           return(-1);
+       }
+
+/**** Now populate the array, if we run out of values, then pad
+ **** to end with the last value
+ ****/
+       for (i=0; i<(*size); ++i) {
+	   if(fscanf(fp,"%d",&val) != 1 ) {
+	      if ( i == 0 ) {
+	         keyprm_errfn("readkeyprm_iarray: %s: Can't read any array values\n", key);
+		 return -1;
+	      }
+	      else {
+/* not enough values - fill remainder with last value */
+                 warn("readkeyprm_iarray: %s: Filling to end of array with last value, %d\n",key, lastval);
+                 for(; i<(*size); ++i)
+                    (*p)[i] = lastval;
+		 break;
+	      }
+	   }
+	   else {
+/* A single value was located, so populate the array */
+	      (*p)[i] = val;
+	      lastval = val;
+	   }
+       }
+    }
+
+
+       /* Echo to stdout if verbose enough */
+    if( keyprm_verbose > 1 ) {
+        printf("%s  %d\n",key, *size);
+	for (i=0; i<(*size); ++i)
+	   printf("%d\n", (*p)[i]);
+    }
+
+    return 1;
+}
+
 /** Read a character string following a key.
   *
   * @param fp pointer to stdio FILE structure.
