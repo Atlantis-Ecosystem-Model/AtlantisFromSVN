@@ -8,49 +8,50 @@
 
  Changes:
 
- 31-03-2009 Bec Gorton
- Got rid of the getNodeValue function as it did not allow for freeing the memory allocated in the execute_xpath_expression
- function call. This has been replaced by doesNodeExist which can be used to check if a node exists.
- Have created a new function where you pass a string to it and the node string is copied into that string. This means
- we can free the node allocated in the execute_xpath_expression function.
+	31-03-2009 Bec Gorton
+	Got rid of the getNodeValue function as it did not allow for freeing the memory allocated in the execute_xpath_expression
+	function call. This has been replaced by doesNodeExist which can be used to check if a node exists.
+	Have created a new function where you pass a string to it and the node string is copied into that string. This means
+	we can free the node allocated in the execute_xpath_expression function.
 
 
- 14-04-2009 Bec Gorton
- Added code to split the normal prey avail and the detritus prey avail. These values are now stored in the DetritusSedimentFoodAvail
- xml element.
+	14-04-2009 Bec Gorton
+	Added code to split the normal prey avail and the detritus prey avail. These values are now stored in the DetritusSedimentFoodAvail
+	xml element.
 
- 15-05-2009 Bec Gorton
- Changed the structure of the XML document to use a more generic Attribute structure.
- Also started changing the names of the species attributes to get rid of the
- constant use of the word flag - this will now only be used when
- the attribute is a boolean.
+	15-05-2009 Bec Gorton
+	Changed the structure of the XML document to use a more generic Attribute structure.
+	constant use of the word flag - this will now only be used when
+	the attribute is a boolean.
 
- 10-06-2009 Bec Gorton
- Change the names of many of the attributes to try and have a similar structure throughout the document.
-
-
-10-06-2009 Bec Gorton
-Added the SEAGRASS invertebrate type.
+	10-06-2009 Bec Gorton
+	Change the names of many of the attributes to try and have a similar structure throughout the document.
 
 
-10-06-2009 Bec Gorton
-Added the SEAGRASS invertebrate type.
+	10-06-2009 Bec Gorton
+	Added the SEAGRASS invertebrate type.
 
-15-06-2009 Bec Gorton
-Changed the k_trans value to be a species parameter. The k_trans value is now used for the
-BFS, BFF and BFD values. For the rest of the groups 1.0 is used. parseFileSingleLine is used in convertAtlantis
-to create the new XML.
 
-09-07-2009 Bec Gorton
-Change the biology XML to contain a number of additional values:
+	10-06-2009 Bec Gorton
+	Added the SEAGRASS invertebrate type.
+
+	15-06-2009 Bec Gorton
+	Changed the k_trans value to be a species parameter. The k_trans value is now used for the
+	BFS, BFF and BFD values. For the rest of the groups 1.0 is used. parseFileSingleLine is used in convertAtlantis
+	to create the new XML.
+
+	09-07-2009 Bec Gorton
+	Change the biology XML to contain a number of additional values:
 	- the type of the parameters are stored. The possible types are defined in AtlantisXMLAttributeTypeStrings.
 	- the possible value are also added with the LOOKUP attribute type.
 	- the recommended values
 
-
-
 	04-11-2009 Bec Gorton
 	Merged the k_SED functionality in the trunk into the bec-dev branch.
+
+	16-08-2009 Bec Gorton
+	Merged in the q10 species parameter.
+
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -134,6 +135,34 @@ void InitInvertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode,  "", "", "0");
 		}
 	}
+}
+
+void InitSpeciesQ10ValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
+	char valueStr[20];
+	xmlNodePtr attributeGroupNode, attributeGroup;
+	FPTYPE Q10;
+	int guild;
+
+	/* Get the generic Q10 value */
+	/* Temperature effects */
+	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent->doc->children, "PhysicalChemical");
+	if (attributeGroupNode == NULL)
+		quit("Chemical_Limitation attribute group not found.\n");
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Temperature_Effects");
+	if (attributeGroup == NULL)
+		quit("Temperature_Effects attribute group not found.\n");
+
+	Q10 = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Q10");
+
+	sprintf(valueStr, "%f", Q10);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE && strlen(FunctGroupArray[guild].name) > 0) {
+			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode,  "", "", "0");
+		}
+	}
+
 }
 
 /**
@@ -537,6 +566,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 				case flagrecpeak_id:
 				case flaglocalrecruit_id:
 				case flagq10eff_id:
+				case q10_id:
 				case predcase_id:
 				case recover_start_id:
 				case Recruit_Period_id:
@@ -591,6 +621,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 				case KO2LIM_id:
 				case FSBDR_id:
 				case age_structured_prey_id:
+
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 
@@ -2742,6 +2773,12 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	createAtlantisLookupValueXML(lookupNode, "1", "poorer when cooler");
 	createAtlantisLookupValueXML(lookupNode, "2", "poorer when warmer");
 
+
+
+	parseFile(bm, fp, childGroupingNode, "FLAG_Q10", "^q10_",
+			"Exponent in temperature effect on rate parameters", "",
+			FLOATARRAY, bm->K_num_tot_sp,
+			InitSpeciesQ10ValuesXML, SpeciesLastXMLFunction);
 }
 
 void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
