@@ -188,6 +188,10 @@
 					04-11-2009 Bec Gorton
 					Merged in Beths fishing bycatch incentive code. - revision 961.
 
+					05-11-2009 Bec Gorton
+					Removed the #defined tot_prms value and added it to the end of the enum for
+					the species params.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -2411,7 +2415,6 @@ discards_id
 #define complexDV_id 2
 
 /******* Ecological parameter IDs *******/
-#define tot_prms 163 // total params
 #define cohortDepParams 11
 
 /* id numbers for parameters, groups and properties */
@@ -2582,7 +2585,9 @@ typedef enum {
  allometic_bin_start_id,
  max_length_id,
  r_max_id,
- avg_inv_size_id
+ avg_inv_size_id,
+ q10_id,
+ tot_prms
 
 } SPECIES_PARAMS;
 
