@@ -18,6 +18,9 @@
 			28-10-2009
 			Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
 			size have been resized to K_num_tot_sp.
+
+			04-11-2009 Bec Gorton
+			Merged Beths new bycatch incentive code - revision 961.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -39,9 +42,10 @@
  *****************************************************************************/
 void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp = 0, nmarket = 0, ts_id = 0, nf = 0, do_debug = 0;
+	int sp = 0, nmarket = 0, ts_id = 0, nf = 0, do_debug = 0, fdv = 0;
 	FPTYPE market_wgt = 0, market_intercept = 0, trend_coefft = 0, month_coefft = 0,
-		auto_coefft = 0, resid = 0;
+		auto_coefft = 0, resid = 0, FinalDV = 0, quota = 0, catch_count = 0,
+		DVscale = 0;
 
 	if(verbose > 1)
 		printf("Calculating fish prices\n");
@@ -98,6 +102,49 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 						if(do_debug && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
 							fprintf(llogfp,"Time: %e %s by %s price: %e, market_wgt: %e, market_intercept: %e, trend_coefft: %e, thisyear: %d, month_coefft: %e, auto_coefft: %e, resid: %e (intercept: %e, origprice: %e)\n",
 								bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->SP_FISHERYprms[sp][nf][saleprice_id], market_wgt, market_intercept, trend_coefft, bm->thisyear, month_coefft, auto_coefft, resid, bm->MARKETprms[nmarket][sp][market_intercept_id], bm->SP_FISHERYprms[sp][nf][origprice_id]);
+						}
+						/* If using deemed values implement them here */
+						fdv = (int)(bm->FISHERYprms[nf][flagDV_id]);
+						switch(fdv){
+							case noDV_id: /* No use of deemed values so do nothing */
+								DVscale = 0.0;
+								break;
+							case simpleDV_id: /* Deemed value is simple proportion of price, using constant proportions */
+								DVscale = bm->FISHERYprms[nf][deemedvalue_id];
+								break;
+							case complexDV_id: /* Deemed value is a proportion estimated explicitly
+											   from costs of landing, price of stock, crew share.
+											   Trying to give an additional incentive to land rather
+											   than discard, so trying to represent a small return
+											   to the quota owner
+
+											   Base the crew share on the first subfleet - FIX may want to generalise this in future
+											   */
+								DVscale = (1.0 - bm->SUBFLEET_ECONprms[nf][0][crewshare_id] - bm->FISHERYprms[nf][deemedvalue_id]);
+								break;
+						}
+						FinalDV = 0;
+						quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
+						catch_count = bm->TotCumCatch[sp][nf];
+						if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
+							/* Include discards in the count if they are a aspecies of concern and they aren't already counted (don't want to double dip) */
+							catch_count += bm->SP_prms[sp][spconcern_id] * bm->TotCumDiscards[sp][nf];
+						}
+						if(catch_count > quota){
+							FinalDV = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * DVscale;
+
+							/* For complex deemed values need to take into account marketing costs too */
+							if(fdv == complexDV_id){
+								 FinalDV -= bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id];
+							}
+						}
+						bm->SP_FISHERYprms[spp_id][nf][saleprice_id] -= FinalDV;
+
+						/* Or if using taxes and have exceeded the quota then the price becomes a tax instead */
+						if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){
+							if(catch_count > quota){
+								bm->SP_FISHERYprms[spp_id][nf][saleprice_id] = -1.0 * bm->SP_FISHERYprms[spp_id][nf][tax_id];
+							}
 						}
 					}
 				}
