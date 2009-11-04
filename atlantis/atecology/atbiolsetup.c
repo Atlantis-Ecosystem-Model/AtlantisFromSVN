@@ -215,6 +215,10 @@
  				06-07-2009 Bec Gorton
  				Moved the code that sets up the species param strings into the atlantisUtil lib.
 
+				23-07-2009 Bec Gorton
+				Added support for the light attenuation due to sediment in the water column. Changes
+				to input files are required and documented on the wiki.
+
 				02-11-2009 Bec Gorton
 				Fixed a bug in the diet matrix setup code.
 ************************************************************************************
