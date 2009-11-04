@@ -143,8 +143,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	char *progname = argv[0];
 	char endname[] = ".nc";
 	char *pdest;
-	FPTYPE execTime = 0;
-	FPTYPE startTime = 0, endTime = 0;
 	char tempStr[100];
 	int guild;
 
@@ -163,7 +161,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	memset(bm, 0, sizeof(MSEBoxModel));
 	bm->ncIfdump = -1;
 
-	printf("argc = %d\n", argc);
 	/* Process arguments - where specified output filename used as basis for all output netcdf file names */
 	if (argc < 18)
 		Usage();
@@ -326,9 +323,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Create halt file */
 	initHaltFile(bm);
 
-	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-	printf("execTime before readRunParams  = %e\n", execTime);
-
 	/* Read the model run parameters */
 	readRunParams(bm->runprmIfname, bm);
 
@@ -366,9 +360,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Read the model geometry */
 	ncattget(fid, NC_GLOBAL, "geometry", bm->geomIfname);
 
-	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-	printf("execTime before readMSEBoxModelGeom  = %e\n", execTime);
-
 	readMSEBoxModelGeom(bm->geomIfname, bm);
 	/* Echo geometry to stdout if verbose */
 	if (verbose > 1)
@@ -380,8 +371,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	 * as it reads the number of water column and sediment layers
 	 * from the input netCDF file
 	 */
-	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-	printf("execTime before readBMphysInfo  = %e\n", execTime);
 	readBMphysInfo(fid, bm);
 	readBMTracerInfo(fid, bm);
 	readBMEpiInfo(fid, bm);
@@ -441,9 +430,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Read data */
 	printf("Read in starting data\n");
 
-	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-	printf("execTime before readBMphysData  = %e\n", execTime);
-
 	readBMphysData(fid, bm->ncIfdump, bm, logfp);
 	readBMTracerData(fid, bm->ncIfdump, bm);
 	readBMEpiData(fid, bm->ncIfdump, bm);
@@ -466,9 +452,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Read data */
 	printf("Read in fisheries statistic place holders\n");
-
-	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-	printf("execTime before readBMFisheriesInfo  = %e\n", execTime);
 
 	readBMFisheriesInfo(fid, bm);
 
@@ -551,8 +534,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
      * the source/sink inputs so that the hydrodynamic time units are known
      */
     printf("Initialise hydrodynamics\n");
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
-	printf("execTime before hydro_init  = %f\n", execTime );
 
     hydro_init(bm);
 
@@ -578,12 +559,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	bm->HowFar = 0;
 	bm->QofY = 0;
 
-	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-
 	if (do_physics) {
-		startTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
 		initPhysics(bm);
-		endTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
 
 		/* Set transport arrays for tracer and volume changes to zero */
 		dvol = AllocInit2DArrayDouble(bm->wcnz, bm->nbox, 0.0);
@@ -635,9 +612,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	bm->thisyear = -1;
 
 	/* Initialise the biology */
-	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-	printf("execTime before initBiology  = %e\n", execTime);
-
 	if (do_biology) {
 
 		initBiology(bm, logfp);
@@ -875,9 +849,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	ncopts = NC_VERBOSE | NC_FATAL;
 
 	/* Check for cryptic biomass */
-	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-	printf("execTime before boundary_check  = %e\n", execTime);
-
 	boundary_check(bm, logfp);
 
 	/* Now everything initialised if you skip biology set do_biology and do_physics == 0 */
