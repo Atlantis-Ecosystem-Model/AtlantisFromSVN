@@ -170,6 +170,10 @@
 					20-07-2009 Bec Gorton
 					Added support for the user to provide more than one temperature and salinity input file.
 
+					24-07-2009 Bec Gorton
+					Changed the point source scaling to store a value per point source instead of a single mult, period and start
+					value for all sources. Will require changes to input files - documented on the wiki.
+
 					28-10-2009 Bec Gorton
 					Added new species params that have been created. These were values that were stored in seperate arrays
 					but could easily be moved into the speciesParam array.
@@ -3678,15 +3682,15 @@ typedef struct
 	/*@{*/
     int    npss;            /**< Number of point source/sinks */
     PointSourceSink *pss;   /**< List of point source/sinks */
-	FPTYPE nut_mult;        /**< Multiplier for gradually inc/dec nutrient inputs */
-	int    pss_period;      /**< Period over which point source nutrients inc/dec */
-	int    pss_start;       /**< Day increase/decreas of nutrients will begin */
+	FPTYPE *nut_mult;        /**< Multiplier for gradually inc/dec nutrient inputs */
+	int    *pss_period;      /**< Period over which point source nutrients inc/dec */
+	int    *pss_start;       /**< Day increase/decreas of nutrients will begin */
 	int    nutrientchange;  /**< Switch to turn gradual nutrient change on */
 	int    pulsechange;     /**< Switch to turn pulse of nutrient change on */
 
-	FPTYPE nut_mult2;       /**< Multiplier for second round of gradually inc/dec nutrient inputs */
-	int    pss_period2;     /**< Period over which second round of point source nutrients inc/dec */
-	int    pss_start2;      /**< Day second round of increase/decreas of nutrients will begin */
+	FPTYPE *nut_mult2;       /**< Multiplier for second round of gradually inc/dec nutrient inputs */
+	int    *pss_period2;     /**< Period over which second round of point source nutrients inc/dec */
+	int    *pss_start2;      /**< Day second round of increase/decreas of nutrients will begin */
 	int    change2;         /**< Switch to turn second gradual nutrient change on */
 
     int    *psschange;  	/**< array of flags indicating whether pss can be scaled */
