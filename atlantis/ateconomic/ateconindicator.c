@@ -25,6 +25,8 @@
 			size have been resized to K_num_tot_sp.
 			Also changed the references to arrays that have been moved into the atHarvestModule.
 
+			04-11-2009 Bec Gorton
+			Merged in Beths new bycatch incentive code - revision 961.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -250,7 +252,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 		current_catch = 0, cost = 0, trade_extent = 0,numexchange = 0, prop_olease = 0, prop_tlease = 0,
 		lease_cost = 0, quota_avail = 0, invest = 0, big_expenditure = 0, fuel_intercept = 0, in_quota = 0,
 		trend_coefft = 0, month_coefft = 0, auto_coefft = 0, resid = 0, unload_cost = 0, catch_in_hold = 0,
-		maxlease_cost = 0, minrevenue =0;
+		maxlease_cost = 0, minrevenue =0, tax_revenue = 0, quota = 0, catch_count = 0;
 
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
 	FPTYPE totcatch = bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id];
@@ -383,10 +385,11 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	reswork = 0;
 	numTAC = 0;
 	gvp = 0;
+	tax_revenue = 0;
 	trade_extent = 0;
 	numexchange = 0;
 	bm->SUBFLEET_ECONprms[nf][ns][totQuota_id] = 0;
-	bm->SUBFLEET_ECONprms[nf][ns][leased_Q_val_ind_id] = 0;
+	bm->SUBFLEET_ECONprms[nf][ns][maxleased_Q_val_ind_id] = 0;
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isFished == TRUE){
 			/* Management costs */
@@ -437,6 +440,22 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 				}
 			}
 
+			/* Taxes - if using those as penalty for going over quota */
+			if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){
+				quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
+				catch_count = bm->TotCumCatch[sp][nf];
+				if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
+					/* Include discards in the count if they are a aspecies of concern and they aren't already counted (don't want to double dip) */
+						catch_count += bm->SP_prms[sp][spconcern_id] * bm->TotCumDiscards[sp][nf];
+				}
+				if(catch_count > quota){
+					tax_revenue += bm->SP_FISHERYprms[sp][nf][tax_id] * bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
+					if(bm->BycatchCountDiscards){
+						tax_revenue += bm->SP_FISHERYprms[sp][nf][tax_id] * bm->SP_prms[sp][spconcern_id] * bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id];
+					}
+				}
+			}
+
 			/* Magnitude of trading extent */
 			prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
 			prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
@@ -454,7 +473,10 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	}
 
 	/* Gross value */
-	bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id] += gvp;
+	bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id] += gvp - tax_revenue;
+
+	/* Gross tax revenue */
+	bm->SUBFLEET_ECONprms[nf][ns][tax_ind_id] += tax_revenue;
 
 	/* Management costs */
 	if(bm->MultiPlanEffort){
@@ -630,6 +652,7 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 			bm->econindx[nf][LeaseVal_id] = 0;
 			bm->econindx[nf][InvestReturn_id] = 0;
 			bm->econindx[nf][GrossVal_id] = 0;
+			bm->econindx[nf][GrossTax_id] = 0;
 		}
 		/* These reinitialised each time as cumulative values used to calculate it */
 		bm->econindx[nf][TradeExtent_id] = 0;
@@ -660,6 +683,9 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Gross value */
 			bm->econindx[nf][GrossVal_id] += bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id];
+
+			/* Gross value */
+			bm->econindx[nf][GrossTax_id] += bm->SUBFLEET_ECONprms[nf][ns][tax_ind_id];
 
 			/* Boat cash */
 			bm->econindx[nf][SubfleetCash_id] += bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id];
