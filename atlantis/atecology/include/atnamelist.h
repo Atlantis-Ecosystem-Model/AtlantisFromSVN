@@ -81,7 +81,7 @@ int 	NO3_i,
 	Det_Si_i,
 	Light_i,
 	Temp_i,
-
+	SED_i,
 	Denitrification_i,
 	Nitrification_i,
 	PercentDenitri_i,
