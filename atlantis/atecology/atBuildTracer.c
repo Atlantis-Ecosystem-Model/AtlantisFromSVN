@@ -144,21 +144,27 @@ void freeEpiTracerArray(MSEBoxModel *bm)
 void buildTracerArray(MSEBoxModel *bm)
 {
 	int fgIndex, cohort;
-	int size = 44;
+	int size = 0;
 	int index = 0;
 	char str[100];
 
-
 	printf("buildTracerArray\n");
 	/* work out the number of tracers that should be found */
+	size = bm->K_num_physiochem + 7 + 1;
 
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-		printf("FunctGroupArray[%d] = %s\n", fgIndex, FunctGroupArray[fgIndex].name);
 		if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
 			// add the totNTracers
 			if(FunctGroupArray[fgIndex].isVertebrate ){
 				size += 1;
 				size += (FunctGroupArray[fgIndex].numCohorts * 3);
+			}
+			else{
+				if( FunctGroupArray[fgIndex].habitat_type != EPIFAUNA){
+					size += FunctGroupArray[fgIndex].numCohorts;
+
+
+				}
 			}
 		}
 	}
